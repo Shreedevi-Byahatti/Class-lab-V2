@@ -793,8 +793,9 @@
       {
         "id": "exit-check",
         "conceptIds": [
-          "steps-vs-examples",
-          "guess-then-check"
+          "guess-then-check",
+          "predict-then-run",
+          "steps-vs-examples"
         ]
       },
       {
@@ -831,6 +832,7 @@
       {
         "id": "ready-not-perfect",
         "conceptIds": [
+          "checked-event",
           "honest-claim"
         ]
       },
@@ -851,16 +853,16 @@
       {
         "id": "approve-then-share",
         "conceptIds": [
-          "honest-claim",
-          "approved-before-shared"
+          "approved-before-shared",
+          "honest-claim"
         ]
       },
       {
         "id": "exit-check",
         "conceptIds": [
+          "approved-before-shared",
           "checked-event",
-          "first-mismatch",
-          "honest-claim"
+          "first-mismatch"
         ]
       },
       {
@@ -914,9 +916,9 @@
       {
         "id": "exit-check",
         "conceptIds": [
-          "teaching-example",
+          "guess-then-check",
           "saving-vs-teaching",
-          "guess-then-check"
+          "teaching-example"
         ]
       },
       {
@@ -974,8 +976,9 @@
       {
         "id": "exit-check",
         "conceptIds": [
-          "new-test",
-          "honest-record"
+          "behaviour-not-person",
+          "honest-record",
+          "new-test"
         ]
       },
       {
@@ -1033,8 +1036,8 @@
       {
         "id": "exit-check",
         "conceptIds": [
-          "useful-variation",
-          "honest-record"
+          "honest-record",
+          "useful-variation"
         ]
       },
       {
@@ -1126,6 +1129,7 @@
       {
         "id": "guess-not-command",
         "conceptIds": [
+          "human-approval-gate",
           "two-names-limit"
         ]
       },
@@ -1146,8 +1150,9 @@
       {
         "id": "exit-check",
         "conceptIds": [
-          "two-names-limit",
-          "guess-then-check"
+          "guess-then-check",
+          "human-approval-gate",
+          "two-names-limit"
         ]
       },
       {
@@ -1209,7 +1214,7 @@
         "id": "exit-check",
         "conceptIds": [
           "checked-event",
-          "guess-then-check"
+          "human-approval-gate"
         ]
       },
       {
@@ -1245,8 +1250,8 @@
       {
         "id": "give-a-useful-review",
         "conceptIds": [
-          "honest-record",
-          "behaviour-not-person"
+          "behaviour-not-person",
+          "honest-record"
         ]
       },
       {
@@ -1272,8 +1277,8 @@
       {
         "id": "exit-check",
         "conceptIds": [
-          "first-mismatch",
-          "honest-record"
+          "behaviour-not-person",
+          "first-mismatch"
         ]
       },
       {
@@ -1330,8 +1335,9 @@
       {
         "id": "exit-check",
         "conceptIds": [
-          "honest-claim",
-          "clear-directions"
+          "clear-directions",
+          "finish-what-matters",
+          "honest-claim"
         ]
       },
       {

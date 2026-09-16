@@ -181,8 +181,8 @@
         "teaches": "A useful review names the behaviour that happened, never the person who made it."
       },
       "conceptIds": [
-        "honest-record",
-        "behaviour-not-person"
+        "behaviour-not-person",
+        "honest-record"
       ],
       "instructions": "Say what you expected. Say what happened. Ask one question.",
       "stageType": "teach",
@@ -206,24 +206,27 @@
           },
           {
             "type": "question",
-            "caption": "Which review helps the maker?",
-            "say": "Which review helps the maker?",
+            "caption": "Your guest drew a circle and nothing happened at all. Which review helps you most?",
+            "say": "Your guest drew a circle and nothing happened at all. Which review helps you most?",
             "teacherNote": "Replace it is bad or it is perfect with a concrete behaviour.",
-            "concept": "honest-record",
-            "level": "recognize",
+            "concept": "behaviour-not-person",
+            "level": "apply",
             "options": [
               {
-                "label": "I expected Ocean. I saw Space.",
+                "label": "I expected a fish. Nothing moved.",
                 "correct": true,
-                "feedback": "Yes. That names a behaviour."
+                "feedback": "Yes. That names what happened."
               },
               {
-                "label": "It is bad.",
-                "feedback": "That names nothing. Say what you saw.",
-                "misconception": "vague-review"
+                "label": "Your circle was messy.",
+                "feedback": "That is about the person, not the behaviour."
+              },
+              {
+                "label": "It is broken.",
+                "feedback": "That gives you nowhere to look. Say what you saw."
               }
             ],
-            "reveal": "Specific observations help. Ratings do not."
+            "reveal": "Name what you expected and what actually happened. That tells the maker where to look. A rating tells them nothing."
           }
         ]
       },
@@ -261,11 +264,11 @@
           },
           {
             "type": "question",
-            "caption": "The guess was wrong but the blocks matched the plan. Look at…",
+            "caption": "The guess was wrong but the blocks matched the plan. What do you look at?",
             "say": "The guess was wrong but the blocks matched the plan. What do you look at?",
             "teacherNote": "Do not retrain to fix a mapping, nor edit blocks to fix a guess.",
             "concept": "first-mismatch",
-            "level": "recognize",
+            "level": "apply",
             "options": [
               {
                 "label": "The examples",
@@ -274,18 +277,22 @@
               },
               {
                 "label": "The blocks",
-                "feedback": "The blocks did what the plan said. The guess was the first difference.",
-                "misconception": "fix-blocks-for-guess"
+                "feedback": "The blocks did what the plan said. The guess went wrong first."
+              },
+              {
+                "label": "The world art",
+                "feedback": "The art cannot change a guess."
               }
-            ]
+            ],
+            "reveal": "Read left to right. The first disagreement is between the drawing and the guess, so the fix is in what you taught it."
           },
           {
             "type": "question",
-            "caption": "The guess was right but the wrong world opened. Look at…",
+            "caption": "The guess was right but the wrong world opened. What do you look at?",
             "say": "The guess was right but the wrong world opened. What do you look at?",
             "teacherNote": "Inspect the event and action mapping.",
             "concept": "first-mismatch",
-            "level": "recognize",
+            "level": "apply",
             "options": [
               {
                 "label": "The blocks",
@@ -294,10 +301,14 @@
               },
               {
                 "label": "The examples",
-                "feedback": "The guess was right. More examples change nothing here.",
-                "misconception": "retrain-for-mapping"
+                "feedback": "The guess was right. More examples change nothing here."
+              },
+              {
+                "label": "The drawing",
+                "feedback": "The drawing was fine, and so was the guess."
               }
-            ]
+            ],
+            "reveal": "Everything up to the check was correct, so the mistake is further along, in the rule you wrote."
           }
         ]
       },
@@ -424,8 +435,8 @@
       "track": "core",
       "estimatedMinutes": 3,
       "conceptIds": [
-        "first-mismatch",
-        "honest-record"
+        "behaviour-not-person",
+        "first-mismatch"
       ],
       "instructions": "Three quick questions.",
       "stageType": "teach",
@@ -439,8 +450,8 @@
         "beats": [
           {
             "type": "question",
-            "caption": "Drawing 🔺, guess ⭕, blocks ran Ocean. First mismatch?",
-            "say": "Drawing triangle, guess circle, the blocks ran Ocean. Where is the first mismatch?",
+            "caption": "Drawing triangle, guess circle, the blocks ran Ocean. Where is the FIRST mismatch?",
+            "say": "Drawing triangle, guess circle, the blocks ran Ocean. Where is the FIRST mismatch?",
             "teacherNote": "Follow the trace from left to right.",
             "concept": "first-mismatch",
             "level": "recognize",
@@ -452,53 +463,65 @@
               },
               {
                 "label": "The blocks",
-                "feedback": "The blocks did what the confirmed label said.",
-                "misconception": "blocks-first"
+                "feedback": "The blocks did what the confirmed label said."
+              },
+              {
+                "label": "The drawing",
+                "feedback": "The drawing was a fine triangle. Read on to the guess."
               }
             ],
-            "objective": "Locate a guess problem"
+            "objective": "Locate a guess problem",
+            "reveal": "Read left to right and stop at the first place two things disagree. Here the drawing and the guess already disagree, so everything after it followed a wrong name."
           },
           {
             "type": "question",
-            "caption": "A wrong world opened after a RIGHT guess. Fix by…",
-            "say": "A wrong world opened after a right guess. How do you fix it?",
+            "caption": "A wrong world opened after a RIGHT guess. How do you fix it?",
+            "say": "A wrong world opened after a RIGHT guess. How do you fix it?",
             "teacherNote": "Inspect the mapping.",
             "concept": "first-mismatch",
-            "level": "recognize",
+            "level": "apply",
             "options": [
               {
-                "label": "Changing the blocks",
+                "label": "Change the blocks",
                 "correct": true,
                 "feedback": "Yes. That is a program problem."
               },
               {
-                "label": "Adding more examples",
-                "feedback": "The guess was right. Examples change nothing here.",
-                "misconception": "retrain-for-mapping"
+                "label": "Add more examples",
+                "feedback": "The guess was right. Examples change nothing here."
+              },
+              {
+                "label": "Press Teach again",
+                "feedback": "Teaching again cannot change which world your blocks open."
               }
             ],
-            "objective": "Locate a program problem"
+            "objective": "Locate a program problem",
+            "reveal": "The guess was right, so the learner did its job. Everything after the check is your blocks, so that is where the fix lives."
           },
           {
             "type": "question",
-            "caption": "What did the guest notice? Say it as…",
+            "caption": "How do we say what the guest noticed?",
             "say": "How do we say what the guest noticed?",
             "teacherNote": "Reward a coherent evidence trail, not a dramatic claim.",
-            "concept": "honest-record",
+            "concept": "behaviour-not-person",
             "level": "recognize",
             "options": [
               {
-                "label": "I expected… I saw…",
+                "label": "I expected ocean. I saw space.",
                 "correct": true,
                 "feedback": "Yes. A behaviour, not a rating."
               },
               {
                 "label": "It got smarter",
-                "feedback": "That is not a behaviour. Name the picture or block.",
-                "misconception": "got-smarter"
+                "feedback": "That is not a behaviour. Name the picture or the block."
+              },
+              {
+                "label": "My guest did it wrong",
+                "feedback": "That is about the person. Name what happened instead."
               }
             ],
-            "objective": "Report a guest observation"
+            "objective": "Report a guest observation",
+            "reveal": "Say what you expected and what you saw. That gives the maker somewhere to look. A rating gives them nothing."
           }
         ]
       }

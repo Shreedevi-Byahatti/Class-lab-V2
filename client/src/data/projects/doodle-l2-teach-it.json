@@ -242,14 +242,17 @@
             "level": "recognize",
             "options": [
               {
-                "label": "Yes, the four saved cards taught it",
-                "feedback": "No. Saving puts a card in a tray. Teaching happens when you press Teach.",
-                "misconception": "saved-equals-taught"
-              },
-              {
                 "label": "No, the cards were only saved",
                 "correct": true,
                 "feedback": "Yes. Saving is not teaching."
+              },
+              {
+                "label": "Yes, the four saved cards taught it",
+                "feedback": "No. Saving puts a card in a tray. Teaching happens when you press Teach."
+              },
+              {
+                "label": "Yes, it learns each card as you save it",
+                "feedback": "No. Nothing reaches the learner until you press Teach."
               }
             ],
             "reveal": "Saving a card and teaching the learner are two different actions. The cards sat in the trays doing nothing until you pressed Teach."
@@ -410,9 +413,9 @@
       "track": "core",
       "estimatedMinutes": 5,
       "conceptIds": [
-        "teaching-example",
+        "guess-then-check",
         "saving-vs-teaching",
-        "guess-then-check"
+        "teaching-example"
       ],
       "instructions": "Three quick questions.",
       "stageType": "teach",
@@ -433,64 +436,71 @@
             "level": "recognize",
             "options": [
               {
-                "label": "Drawing only",
-                "feedback": "A drawing with no name teaches nothing.",
-                "misconception": "drawing-only"
-              },
-              {
-                "label": "Name only",
-                "feedback": "A name with no drawing teaches nothing.",
-                "misconception": "name-only"
-              },
-              {
                 "label": "Drawing and name",
                 "correct": true,
                 "feedback": "Yes. Together they teach."
-              }
-            ],
-            "objective": "Name the two parts of an example"
-          },
-          {
-            "type": "question",
-            "caption": "You added more examples. Now what?",
-            "say": "You added more examples. What must happen?",
-            "teacherNote": "Accept a demonstration with the real Teach button.",
-            "concept": "saving-vs-teaching",
-            "level": "recognize",
-            "options": [
-              {
-                "label": "It is already retrained",
-                "feedback": "No. Saved cards wait until Teach.",
-                "misconception": "auto-retrain"
               },
               {
-                "label": "Press Teach to update",
-                "correct": true,
-                "feedback": "Yes. New examples need Teach again."
+                "label": "Drawing only",
+                "feedback": "A drawing with no name teaches nothing."
+              },
+              {
+                "label": "Name only",
+                "feedback": "A name with no drawing teaches nothing."
               }
             ],
-            "objective": "Know that new examples need Teach"
+            "objective": "Name the two parts of an example",
+            "reveal": "A teaching example is two things joined. The drawing shows what it looks like; the name says which group it belongs to. One without the other teaches nothing."
           },
           {
             "type": "question",
-            "caption": "One guess tells…",
+            "caption": "You drew two more cards and saved them. Is the learner different yet?",
+            "say": "You drew two more cards and saved them. Is the learner different yet?",
+            "teacherNote": "Accept a demonstration with the real Teach button.",
+            "concept": "saving-vs-teaching",
+            "level": "apply",
+            "options": [
+              {
+                "label": "No, not until I press Teach",
+                "correct": true,
+                "feedback": "Yes. Saved cards wait in the tray."
+              },
+              {
+                "label": "Yes, it changed as I saved them",
+                "feedback": "No. Saving does not reach the learner."
+              },
+              {
+                "label": "Yes, but only a little",
+                "feedback": "Not at all. It is unchanged until you press Teach."
+              }
+            ],
+            "objective": "Know that new examples need Teach",
+            "reveal": "The learner is built from your collection at the moment you press Teach. Saving a card only puts it in the tray."
+          },
+          {
+            "type": "question",
+            "caption": "One guess tells us what?",
             "say": "One guess tells us what?",
             "teacherNote": "Celebrate checking, not an accuracy claim.",
             "concept": "guess-then-check",
             "level": "recognize",
             "options": [
               {
-                "label": "The whole story",
-                "feedback": "One guess is one try.",
-                "misconception": "one-guess-whole-story"
-              },
-              {
-                "label": "Only one try",
+                "label": "Only about that one try",
                 "correct": true,
                 "feedback": "Yes. One guess is one try. We test more."
+              },
+              {
+                "label": "The whole story",
+                "feedback": "One guess is one try."
+              },
+              {
+                "label": "Nothing at all",
+                "feedback": "It does tell you something, just about that one try."
               }
             ],
-            "objective": "Treat one guess as one try"
+            "objective": "Treat one guess as one try",
+            "reveal": "One try is real evidence about that try. It is not evidence about every drawing you could make."
           }
         ]
       }

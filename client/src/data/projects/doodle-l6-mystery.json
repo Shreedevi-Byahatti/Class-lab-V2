@@ -187,6 +187,7 @@
         "teaches": "A guess is a suggestion, not an instruction. Nothing in the world moves until a person confirms it."
       },
       "conceptIds": [
+        "human-approval-gate",
         "two-names-limit"
       ],
       "instructions": "A wrong guess should not control everything.",
@@ -210,24 +211,27 @@
           },
           {
             "type": "question",
-            "caption": "A wrong guess should…",
-            "say": "A wrong guess should do what?",
+            "caption": "Your guest drew a cloud and the tool said Circle. What happens next?",
+            "say": "Your guest drew a cloud and the tool said Circle. What happens next?",
             "teacherNote": "The check controls are supplied; children learn to use and explain them.",
-            "concept": "two-names-limit",
-            "level": "recognize",
+            "concept": "human-approval-gate",
+            "level": "apply",
             "options": [
               {
-                "label": "Wait for a person to check",
+                "label": "Nothing, until a person decides",
                 "correct": true,
-                "feedback": "Yes. Nothing happens until a person checks."
+                "feedback": "Yes. A guess waits for a person."
               },
               {
-                "label": "Make the world react right away",
-                "feedback": "A wrong guess would make the wrong thing happen. Check first.",
-                "misconception": "guess-acts"
+                "label": "The circle world opens",
+                "feedback": "Not yet. Nothing moves until someone checks."
+              },
+              {
+                "label": "The tool learns the word cloud",
+                "feedback": "It learns nothing here. It only guessed."
               }
             ],
-            "reveal": "Only a checked signal can make the world react."
+            "reveal": "A guess is a suggestion. Nothing in your world moves until a person confirms it, and for a cloud the honest answer is neither."
           }
         ]
       }
@@ -352,8 +356,9 @@
       "track": "core",
       "estimatedMinutes": 5,
       "conceptIds": [
-        "two-names-limit",
-        "guess-then-check"
+        "guess-then-check",
+        "human-approval-gate",
+        "two-names-limit"
       ],
       "instructions": "Three quick questions.",
       "stageType": "teach",
@@ -368,44 +373,52 @@
           {
             "type": "question",
             "caption": "You tapped Neither. Did the learner learn a third group?",
-            "say": "Did the learner learn a third group when you tapped Neither?",
+            "say": "You tapped Neither. Did the learner learn a third group?",
             "teacherNote": "Correct the misconception explicitly.",
             "concept": "two-names-limit",
             "level": "recognize",
             "options": [
               {
-                "label": "No",
+                "label": "No. Neither is your choice, not a new group.",
                 "correct": true,
-                "feedback": "Yes. Neither is your choice, not a new group."
+                "feedback": "Yes. Tapping Neither teaches it nothing."
               },
               {
-                "label": "Yes",
-                "feedback": "Clicking Neither trains nothing. It is a human decision.",
-                "misconception": "neither-trains"
+                "label": "Yes, it now knows a third name",
+                "feedback": "Tapping Neither trains nothing. It is a human decision."
+              },
+              {
+                "label": "Yes, but only for that drawing",
+                "feedback": "It learns nothing at all from Neither."
               }
             ],
-            "objective": "Know Neither is not a trained group"
+            "objective": "Know Neither is not a trained group",
+            "reveal": "Neither is something YOU decide. The learner still knows exactly two names, and it learns only when you press Teach."
           },
           {
             "type": "question",
-            "caption": "After Neither, what happens in the world?",
-            "say": "After Neither, what happens in the world?",
+            "caption": "You tapped Neither. What did the tool get?",
+            "say": "You tapped Neither. What did the tool get?",
             "teacherNote": "Look for whether the checked-signal indicator turned on.",
-            "concept": "two-names-limit",
+            "concept": "human-approval-gate",
             "level": "recognize",
             "options": [
               {
-                "label": "Nothing new",
+                "label": "Nothing",
                 "correct": true,
-                "feedback": "Yes. No signal, no reaction."
+                "feedback": "Yes. Neither stops there. Nothing is passed on."
               },
               {
-                "label": "The world reacts",
-                "feedback": "Neither sends no signal. The world stays as it is.",
-                "misconception": "neither-reacts"
+                "label": "It got circle anyway",
+                "feedback": "No. Neither means no name is passed on at all."
+              },
+              {
+                "label": "It got a new name",
+                "feedback": "Neither is not a name. Nothing is passed on."
               }
             ],
-            "objective": "Know Neither sends no signal"
+            "objective": "Know Neither sends no signal",
+            "reveal": "Use, correct, neither. Only the first two pass a name on. Neither stops at the check."
           },
           {
             "type": "question",
@@ -413,7 +426,7 @@
             "say": "A cloud gets the name Circle. Who decides if that fits?",
             "teacherNote": "Point to the machine's result and your decision.",
             "concept": "guess-then-check",
-            "level": "recognize",
+            "level": "apply",
             "options": [
               {
                 "label": "The person",
@@ -422,11 +435,15 @@
               },
               {
                 "label": "The tool",
-                "feedback": "The tool only guesses. The person decides.",
-                "misconception": "tool-decides"
+                "feedback": "The tool only guesses. The person decides."
+              },
+              {
+                "label": "Nobody, it is automatic",
+                "feedback": "Nothing is automatic here. A person always checks."
               }
             ],
-            "objective": "Say who decides"
+            "objective": "Say who decides",
+            "reveal": "The tool always answers with one of its two names, even for a cloud. Deciding whether that name fits is a person's job."
           }
         ]
       }

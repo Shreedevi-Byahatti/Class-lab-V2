@@ -212,24 +212,27 @@
           },
           {
             "type": "question",
-            "caption": "Four tries matched. What can we say?",
-            "say": "Four tries matched. What can we say?",
+            "caption": "Three tries matched and one did not. What can we say?",
+            "say": "Three tries matched and one did not. What can we say?",
             "teacherNote": "Do not let a small test become a universal claim.",
             "concept": "honest-record",
-            "level": "recognize",
+            "level": "apply",
             "options": [
               {
-                "label": "It matched these four tries",
+                "label": "It matched three of these four tries",
                 "correct": true,
-                "feedback": "Yes. We can say what happened in these tries."
+                "feedback": "Yes. Say the number you actually saw."
               },
               {
-                "label": "It is always right",
-                "feedback": "Did we try every drawing in the world? Only four.",
-                "misconception": "small-test-means-always"
+                "label": "It is mostly right",
+                "feedback": "Mostly is a feeling. Your record has a number."
+              },
+              {
+                "label": "It is broken",
+                "feedback": "One miss is not broken. Say what happened."
               }
             ],
-            "reveal": "A small test tells us about those tries. We can investigate more."
+            "reveal": "Your record holds four results. The honest sentence uses them exactly: three matched, one did not."
           }
         ]
       }
@@ -352,8 +355,9 @@
       "track": "core",
       "estimatedMinutes": 5,
       "conceptIds": [
-        "new-test",
-        "honest-record"
+        "behaviour-not-person",
+        "honest-record",
+        "new-test"
       ],
       "instructions": "Three quick questions.",
       "stageType": "teach",
@@ -380,53 +384,65 @@
               },
               {
                 "label": "It will always be right",
-                "feedback": "A small test tells us about those tries only.",
-                "misconception": "always-right"
+                "feedback": "A small test tells us about those tries only."
+              },
+              {
+                "label": "It is broken",
+                "feedback": "The record does not say that either. Say what happened."
               }
             ],
-            "objective": "Make a claim that matches the evidence"
+            "objective": "Make a claim that matches the evidence",
+            "reveal": "Your record covers the tries you ran. Say exactly that, and no more."
           },
           {
             "type": "question",
-            "caption": "Which is a fresh test?",
-            "say": "Which is a fresh test?",
+            "caption": "You want to test it again. Which drawing do you use?",
+            "say": "You want to test it again. Which drawing do you use?",
             "teacherNote": "Which picture did the tool receive during teaching?",
             "concept": "new-test",
-            "level": "recognize",
+            "level": "apply",
             "options": [
               {
-                "label": "A new drawing",
+                "label": "A new one you have not drawn before",
                 "correct": true,
-                "feedback": "Yes. The learner never saw it."
+                "feedback": "Yes. Fresh means it has never seen it."
               },
               {
-                "label": "A copy of a tray card",
-                "feedback": "A copy was already in the tray. It is not new.",
-                "misconception": "copy-is-new"
+                "label": "One from your teaching tray",
+                "feedback": "It already learned that one. That is not a test."
+              },
+              {
+                "label": "The same one with a new name",
+                "feedback": "A new name does not make it a new picture."
               }
             ],
-            "objective": "Tell a fresh test from a copy"
+            "objective": "Tell a fresh test from a copy",
+            "reveal": "A test only tells you something if the learner has never seen the picture before. Anything from the tray it has already been taught."
           },
           {
             "type": "question",
-            "caption": "No mismatch today. What do we write?",
-            "say": "No mismatch today. What do we write?",
+            "caption": "A guest's drawing got a wrong guess. What do you write?",
+            "say": "A guest's drawing got a wrong guess. What do you write?",
             "teacherNote": "Celebrate an honest card as much as a confusion card.",
-            "concept": "honest-record",
+            "concept": "behaviour-not-person",
             "level": "recognize",
             "options": [
               {
-                "label": "No mismatch found in these tries",
+                "label": "I expected circle. I saw triangle.",
                 "correct": true,
-                "feedback": "Yes. We say what happened."
+                "feedback": "Yes. That names what happened."
               },
               {
-                "label": "Make one up",
-                "feedback": "Never invent a mistake. Write what happened.",
-                "misconception": "invent-mistake"
+                "label": "My guest draws badly.",
+                "feedback": "That is about the person, not the behaviour."
+              },
+              {
+                "label": "The tool is useless.",
+                "feedback": "That is a rating, not something anyone can look at."
               }
             ],
-            "objective": "Report honestly when nothing went wrong"
+            "objective": "Report honestly when nothing went wrong",
+            "reveal": "A useful note names the behaviour you saw, so someone can go and look at it. It never rates the person who drew."
           }
         ]
       }

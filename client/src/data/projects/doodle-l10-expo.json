@@ -167,6 +167,7 @@
         "teaches": "Ready means the thing works and the person stays in charge. It does not mean every guess is correct."
       },
       "conceptIds": [
+        "checked-event",
         "honest-claim"
       ],
       "instructions": "A useful exhibit still tells the truth about mistakes.",
@@ -192,23 +193,27 @@
           },
           {
             "type": "question",
-            "caption": "An exhibit is ready when…",
+            "caption": "An exhibit is ready when what?",
             "say": "An exhibit is ready when what?",
             "teacherNote": "Do not require a perfect live classifier run.",
-            "concept": "honest-claim",
+            "concept": "checked-event",
             "level": "recognize",
             "options": [
               {
-                "label": "Both signals work and the check is in place",
+                "label": "Both signals work and a person checks",
                 "correct": true,
-                "feedback": "Yes. Ready is not perfect guesses."
+                "feedback": "Yes. Ready is not the same as perfect."
               },
               {
                 "label": "Every guess is right",
-                "feedback": "No tool is always right. Ready means it works and tells the truth.",
-                "misconception": "ready-means-perfect"
+                "feedback": "No tool gets everything right. Ready does not mean perfect."
+              },
+              {
+                "label": "It looks the prettiest",
+                "feedback": "Pretty is not the same as working."
               }
-            ]
+            ],
+            "reveal": "Ready means it works and the person stays in charge. It never means the guessing became perfect."
           }
         ]
       }
@@ -321,8 +326,8 @@
         "teaches": "Sharing needs two separate things: an adult's approval, and a link that really opens. Pressing a button is neither."
       },
       "conceptIds": [
-        "honest-claim",
-        "approved-before-shared"
+        "approved-before-shared",
+        "honest-claim"
       ],
       "instructions": "Check the title, evidence and privacy. An adult approves who can open your exhibit.",
       "stageType": "teach",
@@ -347,24 +352,27 @@
           },
           {
             "type": "question",
-            "caption": "Your page is shared when…",
-            "say": "Your page is shared when what?",
+            "caption": "You finished your exhibit and saved it. Who can open it now?",
+            "say": "You finished your exhibit and saved it. Who can open it now?",
             "teacherNote": "Never publish a diagnostic copy. A child needing another try keeps a private draft and a next step.",
-            "concept": "honest-claim",
-            "level": "recognize",
+            "concept": "approved-before-shared",
+            "level": "apply",
             "options": [
               {
-                "label": "An adult approves and the link works",
+                "label": "Nobody yet, a grown-up decides",
                 "correct": true,
-                "feedback": "Yes. Never before."
+                "feedback": "Yes. Saving keeps it. It does not share it."
               },
               {
-                "label": "You press a button",
-                "feedback": "Sharing is an adult's decision, and only a working link counts.",
-                "misconception": "share-button"
+                "label": "Anyone with the link",
+                "feedback": "There is no working link until a grown-up approves one."
+              },
+              {
+                "label": "Everyone in your class",
+                "feedback": "Not until a grown-up says who may open it."
               }
             ],
-            "reveal": "Draft, ready, approved, shared are four different states."
+            "reveal": "Finishing and sharing are two separate steps. A grown-up decides who may open it, and a link counts only when it really opens."
           }
         ]
       },
@@ -377,9 +385,9 @@
       "track": "core",
       "estimatedMinutes": 3,
       "conceptIds": [
+        "approved-before-shared",
         "checked-event",
-        "first-mismatch",
-        "honest-claim"
+        "first-mismatch"
       ],
       "instructions": "Three quick questions.",
       "stageType": "teach",
@@ -393,6 +401,31 @@
         "beats": [
           {
             "type": "question",
+            "caption": "The wrong world opened on the copy. What was the fix?",
+            "say": "The wrong world opened on the copy. What was the fix?",
+            "teacherNote": "Compare the confirmed label with the selected world.",
+            "concept": "first-mismatch",
+            "level": "apply",
+            "options": [
+              {
+                "label": "Change the open-world block",
+                "correct": true,
+                "feedback": "Yes. A program problem."
+              },
+              {
+                "label": "Teach the learner again",
+                "feedback": "The label was right. Teaching again changes nothing here."
+              },
+              {
+                "label": "Draw the shape more neatly",
+                "feedback": "The drawing and the guess were both fine. The fix is in the blocks."
+              }
+            ],
+            "objective": "Fix a mapping error",
+            "reveal": "The check had already confirmed the right name, so the mistake was further along, in the blocks that run after it."
+          },
+          {
+            "type": "question",
             "caption": "Which block controls which world opens?",
             "say": "Which block controls which world opens?",
             "teacherNote": "Point to the block in the child's own program.",
@@ -400,59 +433,46 @@
             "level": "recognize",
             "options": [
               {
-                "label": "open world",
+                "label": "Open world",
                 "correct": true,
                 "feedback": "Yes. The open-world block."
               },
               {
                 "label": "The guess",
-                "feedback": "A guess is a label. Your block opens the world.",
-                "misconception": "guess-opens"
-              }
-            ],
-            "objective": "Name the block that opens a world"
-          },
-          {
-            "type": "question",
-            "caption": "The wrong world opened on the copy. The fix was…",
-            "say": "The wrong world opened on the copy. What was the fix?",
-            "teacherNote": "Compare the confirmed label with the selected world.",
-            "concept": "first-mismatch",
-            "level": "recognize",
-            "options": [
-              {
-                "label": "Changing the open-world block",
-                "correct": true,
-                "feedback": "Yes. A program problem."
+                "feedback": "A guess is a label. Your block opens the world."
               },
               {
-                "label": "Retraining the learner",
-                "feedback": "The label was right. Retraining changes nothing here.",
-                "misconception": "retrain-fix"
+                "label": "Play",
+                "feedback": "Play runs the action once the world is already open."
               }
             ],
-            "objective": "Fix a mapping error"
+            "objective": "Name the block that opens a world",
+            "reveal": "The learner never chooses a world. Your open-world block does, and you can change it whenever you like."
           },
           {
             "type": "question",
-            "caption": "What is yours in this exhibit?",
-            "say": "What is yours in this exhibit?",
+            "caption": "Your exhibit is finished. Can people open it now?",
+            "say": "Your exhibit is finished. Can people open it now?",
             "teacherNote": "Honest attribution.",
-            "concept": "honest-claim",
+            "concept": "approved-before-shared",
             "level": "recognize",
             "options": [
               {
-                "label": "My drawings and my blocks",
+                "label": "Not yet. A grown-up decides who can open it.",
                 "correct": true,
-                "feedback": "Yes. And the studio supplied the rest."
+                "feedback": "Yes. Finished and shared are two different things."
               },
               {
-                "label": "Everything, including the picture tool",
-                "feedback": "People built the picture tool before you started.",
-                "misconception": "everything-mine"
+                "label": "Yes, finished means shared",
+                "feedback": "No. Finishing it does not put it online."
+              },
+              {
+                "label": "Yes, as soon as I press save",
+                "feedback": "Saving keeps it. It does not share it."
               }
             ],
-            "objective": "Say what is mine"
+            "objective": "Say what is mine",
+            "reveal": "Done and shared are separate steps. A grown-up checks it and decides who may open it, and the link counts only when it really opens."
           }
         ]
       }

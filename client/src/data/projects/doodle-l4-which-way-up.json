@@ -210,7 +210,7 @@
           },
           {
             "type": "question",
-            "caption": "The learner missed an upside-down triangle. What could help?",
+            "caption": "What could help the learner with upside-down triangles?",
             "say": "What could help the learner with upside-down triangles?",
             "teacherNote": "Neatness is not the variable. Which way up is.",
             "concept": "useful-variation",
@@ -219,15 +219,18 @@
               {
                 "label": "Add an upside-down triangle example",
                 "correct": true,
-                "feedback": "Yes. That covers a kind it never saw."
+                "feedback": "Yes. It can only match what its examples show."
               },
               {
-                "label": "Draw neater",
-                "feedback": "Neatness is not the point. It never saw that way up.",
-                "misconception": "neater-helps"
+                "label": "Draw them neater",
+                "feedback": "Neatness is not the thing that changed."
+              },
+              {
+                "label": "Add four more circles",
+                "feedback": "More circles say nothing about triangles."
               }
             ],
-            "reveal": "Cover the kind it never saw. Then test again."
+            "reveal": "The learner matches a new picture against the examples it has. If it has never seen that way up, give it one."
           }
         ]
       }
@@ -362,8 +365,8 @@
       "track": "core",
       "estimatedMinutes": 5,
       "conceptIds": [
-        "useful-variation",
-        "honest-record"
+        "honest-record",
+        "useful-variation"
       ],
       "instructions": "Three quick questions.",
       "stageType": "teach",
@@ -390,36 +393,44 @@
               },
               {
                 "label": "Brand new drawings",
-                "feedback": "New drawings are new tests, not retests.",
-                "misconception": "retest-is-new"
-              }
-            ],
-            "objective": "Tell a retest from a new test"
-          },
-          {
-            "type": "question",
-            "caption": "Your record says: stayed the same. What do you choose?",
-            "say": "Your record says stayed the same. What do you choose?",
-            "teacherNote": "Your record, not the answer we hoped for, decides.",
-            "concept": "honest-record",
-            "level": "recognize",
-            "options": [
-              {
-                "label": "Stayed the same",
-                "correct": true,
-                "feedback": "Yes. The record decides."
+                "feedback": "New drawings are new tests, not retests."
               },
               {
-                "label": "Better, because I hoped so",
-                "feedback": "Hope is not evidence. The record decides.",
-                "misconception": "hope-decides"
+                "label": "The cards in your teaching tray",
+                "feedback": "Those are examples, not tests at all."
               }
             ],
-            "objective": "Let the record decide the conclusion"
+            "objective": "Tell a retest from a new test",
+            "reveal": "A retest runs a picture you already ran, so you can see whether the answer changed. A new drawing tests something else."
           },
           {
             "type": "question",
-            "caption": "One small test tells us about…",
+            "caption": "You added ONE upside-down triangle. What does that change?",
+            "say": "You added ONE upside-down triangle. What does that change?",
+            "teacherNote": "Your record, not the answer we hoped for, decides.",
+            "concept": "useful-variation",
+            "level": "apply",
+            "options": [
+              {
+                "label": "The learner now has an example of that way up",
+                "correct": true,
+                "feedback": "Yes. It can only match what its examples show."
+              },
+              {
+                "label": "Every guess becomes right",
+                "feedback": "One example is not a promise. You still have to test."
+              },
+              {
+                "label": "Nothing, it is the same shape",
+                "feedback": "The learner compares pictures, and that picture looks different."
+              }
+            ],
+            "objective": "Let the record decide the conclusion",
+            "reveal": "The learner matches a new drawing against the examples it has. Adding a way up it had never seen gives it something to match. Whether it helps is a question for your test."
+          },
+          {
+            "type": "question",
+            "caption": "One small test tells us about what?",
             "say": "One small test tells us about what?",
             "teacherNote": "Do not turn a tiny local result into a claim about all handwriting.",
             "concept": "honest-record",
@@ -432,11 +443,15 @@
               },
               {
                 "label": "All drawings in the world",
-                "feedback": "A tiny result is not a claim about all drawings.",
-                "misconception": "tiny-to-all"
+                "feedback": "A tiny result is not a claim about all drawings."
+              },
+              {
+                "label": "What will happen tomorrow",
+                "feedback": "A test tells you about the tries you ran, not the future."
               }
             ],
-            "objective": "Keep a small claim small"
+            "objective": "Keep a small claim small",
+            "reveal": "Four tries is four tries. It is honest to say what they showed and nothing wider."
           }
         ]
       }

@@ -252,15 +252,18 @@
               {
                 "label": "I did",
                 "correct": true,
-                "feedback": "Yes. The program is your decision."
+                "feedback": "Yes. Your blocks are your decision."
               },
               {
                 "label": "The guess did",
-                "feedback": "A guess is a label. It writes nothing.",
-                "misconception": "guess-writes-code"
+                "feedback": "A guess is a label, not code."
+              },
+              {
+                "label": "The studio did",
+                "feedback": "The studio made the worlds. You wrote the rule."
               }
             ],
-            "reveal": "Training a learner does not write the actions. You do."
+            "reveal": "The learner supplies a name. What that name DOES is the part you built, and you can change it whenever you like."
           }
         ]
       }
@@ -390,7 +393,7 @@
       "estimatedMinutes": 4,
       "conceptIds": [
         "checked-event",
-        "guess-then-check"
+        "human-approval-gate"
       ],
       "instructions": "Three quick questions.",
       "stageType": "teach",
@@ -407,7 +410,7 @@
             "caption": "What comes right after the machine's guess?",
             "say": "What comes right after the machine's guess?",
             "teacherNote": "Point to the check gate.",
-            "concept": "guess-then-check",
+            "concept": "human-approval-gate",
             "level": "recognize",
             "options": [
               {
@@ -417,11 +420,15 @@
               },
               {
                 "label": "The world reacts",
-                "feedback": "Not yet. A person checks first.",
-                "misconception": "guess-then-world"
+                "feedback": "Not yet. A person checks first."
+              },
+              {
+                "label": "The blocks run",
+                "feedback": "Not yet. Your blocks wait for a checked drawing."
               }
             ],
-            "objective": "Order guess, check, response"
+            "objective": "Order guess, check, response",
+            "reveal": "A guess is a suggestion. It becomes a checked signal only when a person says yes, and only then can it reach your blocks."
           },
           {
             "type": "question",
@@ -438,32 +445,40 @@
               },
               {
                 "label": "Play fish swim",
-                "feedback": "Play is an action. The event starts the rule.",
-                "misconception": "action-starts"
+                "feedback": "Play is an action. The event starts the rule."
+              },
+              {
+                "label": "Open world",
+                "feedback": "Open world is an action too. Something has to start it."
               }
             ],
-            "objective": "Name the event block"
+            "objective": "Name the event block",
+            "reveal": "A rule needs something to wait for. The when-block waits; the other two do things once it fires."
           },
           {
             "type": "question",
-            "caption": "Did the guess write your blocks?",
-            "say": "Did the guess write your blocks?",
+            "caption": "Your circle is checked. Which of your blocks runs FIRST?",
+            "say": "Your circle is checked. Which of your blocks runs FIRST?",
             "teacherNote": "The mentor did not write them either.",
             "concept": "checked-event",
-            "level": "recognize",
+            "level": "apply",
             "options": [
               {
-                "label": "No, I did",
+                "label": "When a checked drawing is circle",
                 "correct": true,
-                "feedback": "Yes. Your blocks are your decision."
+                "feedback": "Yes. The event block hears it first."
               },
               {
-                "label": "Yes, the guess did",
-                "feedback": "A guess is a label, not code.",
-                "misconception": "guess-writes-code"
+                "label": "Open world",
+                "feedback": "That runs after the event block hears the signal."
+              },
+              {
+                "label": "Play",
+                "feedback": "Play is last. The world has to open first."
               }
             ],
-            "objective": "Own the program"
+            "objective": "Own the program",
+            "reveal": "The order is always the same: the event hears the checked drawing, then the world opens, then the action plays."
           }
         ]
       }

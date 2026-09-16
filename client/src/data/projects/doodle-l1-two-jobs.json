@@ -246,7 +246,7 @@
           },
           {
             "type": "question",
-            "caption": "After a try, what do we say?",
+            "caption": "What do we say after one good try?",
             "say": "What do we say after one good try?",
             "teacherNote": "Listen for 'in this try'. Correct 'it knows' gently.",
             "concept": "guess-then-check",
@@ -259,11 +259,14 @@
               },
               {
                 "label": "Now it knows triangles",
-                "feedback": "It matched once. Next try, we check again.",
-                "misconception": "one-match-means-knows"
+                "feedback": "One try does not teach it anything."
+              },
+              {
+                "label": "It is trained now",
+                "feedback": "It was already trained. One try just tests it."
               }
             ],
-            "reveal": "One match is one try. The next drawing gets checked too."
+            "reveal": "One try is evidence about that one try. Say what happened, and test more if you want to know more."
           },
           {
             "type": "demo",
@@ -352,8 +355,9 @@
       "track": "core",
       "estimatedMinutes": 5,
       "conceptIds": [
-        "steps-vs-examples",
-        "guess-then-check"
+        "guess-then-check",
+        "predict-then-run",
+        "steps-vs-examples"
       ],
       "instructions": "Three quick questions.",
       "stageType": "teach",
@@ -367,7 +371,7 @@
         "beats": [
           {
             "type": "question",
-            "caption": "Which helps teach picture groups?",
+            "caption": "Which one helps teach picture groups?",
             "say": "Which one helps teach picture groups?",
             "teacherNote": "Point to the pictures with their group names.",
             "concept": "steps-vs-examples",
@@ -380,53 +384,65 @@
               },
               {
                 "label": "Arrow steps",
-                "feedback": "Arrow steps tell an action. They do not name a picture.",
-                "misconception": "steps-teach-pictures"
+                "feedback": "Arrow steps tell an action. They do not name a picture."
+              },
+              {
+                "label": "Drawing them neater",
+                "feedback": "Neat or wobbly, it still needs a name."
               }
             ],
-            "objective": "Tell labelled examples from written steps"
+            "objective": "Tell labelled examples from written steps",
+            "reveal": "A picture learner learns from pictures that already carry their group name. Arrow steps tell a character what to DO; they never say what a picture is."
           },
           {
             "type": "question",
-            "caption": "After a guess, what do we do?",
-            "say": "After a guess, what do we do?",
+            "caption": "You said it would guess Triangle. It guessed Circle. What now?",
+            "say": "You said it would guess Triangle. It guessed Circle. What now?",
             "teacherNote": "Ask: could a guess ever need changing?",
             "concept": "guess-then-check",
-            "level": "recognize",
+            "level": "apply",
             "options": [
               {
-                "label": "Accept every guess",
-                "feedback": "A guess can be wrong. We check it.",
-                "misconception": "accept-every-guess"
+                "label": "Look at my drawing and decide",
+                "correct": true,
+                "feedback": "Yes. You check the guess against what you drew."
               },
               {
-                "label": "Compare it with the drawing",
-                "correct": true,
-                "feedback": "Yes. We check the guess against the drawing."
+                "label": "Change what I predicted",
+                "feedback": "Your prediction is a record. Do not rewrite it."
+              },
+              {
+                "label": "Trust the tool, it knows best",
+                "feedback": "A guess can be wrong. That is why you check."
               }
             ],
-            "objective": "Check a guess against the drawing"
+            "objective": "Check a guess against the drawing",
+            "reveal": "A surprise is the useful kind of result. Keep your prediction as it was, look at the drawing, and decide whether the name fits."
           },
           {
             "type": "question",
-            "caption": "A guess is…",
-            "say": "A guess is what?",
+            "caption": "When do you say what you think it will guess?",
+            "say": "When do you say what you think it will guess?",
             "teacherNote": "Keep it concrete. Point to a card from today.",
-            "concept": "guess-then-check",
+            "concept": "predict-then-run",
             "level": "recognize",
             "options": [
               {
-                "label": "Always right",
-                "feedback": "No. A guess can miss.",
-                "misconception": "guess-always-right"
+                "label": "Before you press Guess",
+                "correct": true,
+                "feedback": "Yes. Saying it first makes the answer mean something."
               },
               {
-                "label": "Something we check",
-                "correct": true,
-                "feedback": "Yes. A guess is something we check."
+                "label": "After you see the guess",
+                "feedback": "Then it is too easy to think you knew all along."
+              },
+              {
+                "label": "You never say it",
+                "feedback": "Saying it first is how you find a surprise."
               }
             ],
-            "objective": "Say what a guess is"
+            "objective": "Say what a guess is",
+            "reveal": "If you say it first, the result either matches what you said or surprises you. Both are useful. If you only look afterwards, every result feels expected."
           }
         ]
       }

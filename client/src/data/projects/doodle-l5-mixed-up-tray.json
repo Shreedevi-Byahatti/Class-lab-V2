@@ -194,15 +194,18 @@
               {
                 "label": "No, the label matches",
                 "correct": true,
-                "feedback": "Yes. Wobbly is not wrong."
+                "feedback": "Yes. Wobbly is not a wrong label."
               },
               {
                 "label": "Yes, it is messy",
-                "feedback": "Neatness does not decide the label. The group does.",
-                "misconception": "tidy-equals-correct"
+                "feedback": "Messy is not wrong. Ask what the maker meant."
+              },
+              {
+                "label": "Yes, label it CIRCLE",
+                "feedback": "It is a triangle. That would make the label wrong."
               }
             ],
-            "reveal": "The label should match the intended group, not a neatness score."
+            "reveal": "Ask what the maker meant to draw. They meant a triangle, so TRIANGLE is right however shaky the lines are."
           }
         ]
       },
@@ -303,30 +306,38 @@
               },
               {
                 "label": "Nothing, it updates itself",
-                "feedback": "Saved changes do nothing until Teach.",
-                "misconception": "auto-updates"
+                "feedback": "Saved changes do nothing until Teach."
+              },
+              {
+                "label": "Start a brand new collection",
+                "feedback": "You do not need new cards. Just teach the fixed ones."
               }
-            ]
+            ],
+            "reveal": "The learner is built from your collection at the moment you press Teach. Change the collection, and it keeps the old version until you teach again."
           },
           {
             "type": "question",
-            "caption": "You changed nothing. Now what?",
-            "say": "You changed nothing. Now what?",
+            "caption": "You checked every card and changed nothing. Now what?",
+            "say": "You checked every card and changed nothing. Now what?",
             "teacherNote": "Record audit, no label changes.",
             "concept": "saving-vs-teaching",
-            "level": "recognize",
+            "level": "apply",
             "options": [
               {
                 "label": "Keep the same learner",
                 "correct": true,
-                "feedback": "Yes. Nothing changed, so nothing to teach."
+                "feedback": "Yes. Nothing changed, so there is nothing to teach."
               },
               {
                 "label": "Teach again anyway",
-                "feedback": "Same data makes the same learner. Nothing to redo.",
-                "misconception": "teach-anyway"
+                "feedback": "The same cards make the same learner. Nothing would change."
+              },
+              {
+                "label": "Add a card so something changes",
+                "feedback": "Never add a card just to have something to do."
               }
-            ]
+            ],
+            "reveal": "Teaching again on an unchanged collection gives you exactly the same learner. A clean check is finished work."
           }
         ]
       },
@@ -373,53 +384,65 @@
               },
               {
                 "label": "A wobbly triangle labelled TRIANGLE",
-                "feedback": "Wobbly is not wrong. The label matches.",
-                "misconception": "wobbly-is-wrong"
+                "feedback": "Wobbly is not wrong. The label matches."
+              },
+              {
+                "label": "A small circle labelled CIRCLE",
+                "feedback": "Small is still a circle. The label matches."
               }
             ],
-            "objective": "Tell a wrong label from a wobbly drawing"
+            "objective": "Tell a wrong label from a wobbly drawing",
+            "reveal": "A label is wrong when it names a different group from the one the maker meant. Untidy and small are not wrong."
           },
           {
             "type": "question",
-            "caption": "Should neatness decide the label?",
-            "say": "Should neatness decide the label?",
+            "caption": "You fixed one label. What must you do next?",
+            "say": "You fixed one label. What must you do next?",
             "teacherNote": "Ask what the maker intended this drawing to be.",
-            "concept": "label-is-a-choice",
+            "concept": "saving-vs-teaching",
             "level": "recognize",
             "options": [
               {
-                "label": "No",
+                "label": "Press Teach again",
                 "correct": true,
-                "feedback": "Yes. The intended group decides."
+                "feedback": "Yes. A changed collection needs teaching again."
               },
               {
-                "label": "Yes",
-                "feedback": "Neatness is not the group. Ask what the maker meant.",
-                "misconception": "neatness-decides"
+                "label": "Nothing, it updates itself",
+                "feedback": "No. The learner keeps the old version until you press Teach."
+              },
+              {
+                "label": "Draw four more cards",
+                "feedback": "You do not need new cards. You need to teach the fixed ones."
               }
             ],
-            "objective": "Say what decides a label"
+            "objective": "Say what decides a label",
+            "reveal": "The learner is built from your collection at the moment you press Teach. Change the collection and it keeps the old version until you teach again."
           },
           {
             "type": "question",
-            "caption": "Your audit found no mistakes. Is that finished work?",
-            "say": "Your audit found no mistakes. Is that finished work?",
+            "caption": "A wobbly triangle is sitting in the TRIANGLE tray. What do you do?",
+            "say": "A wobbly triangle is sitting in the TRIANGLE tray. What do you do?",
             "teacherNote": "Celebrate a clean audit equally with a correction.",
-            "concept": "honest-record",
-            "level": "recognize",
+            "concept": "label-is-a-choice",
+            "level": "apply",
             "options": [
               {
-                "label": "Yes, checked and clean",
+                "label": "Leave it. The label matches.",
                 "correct": true,
-                "feedback": "Yes. Checking is the work."
+                "feedback": "Yes. Wobbly is not a wrong label."
               },
               {
-                "label": "No, find a mistake anyway",
-                "feedback": "Never invent a mistake to finish.",
-                "misconception": "must-find-mistake"
+                "label": "Move it to the CIRCLE tray",
+                "feedback": "It is a triangle. Moving it would make the label wrong."
+              },
+              {
+                "label": "Take it out of the collection",
+                "feedback": "A wobbly example is still a real triangle, and useful."
               }
             ],
-            "objective": "Accept a clean audit as complete"
+            "objective": "Accept a clean audit as complete",
+            "reveal": "Ask what the maker meant to draw. They meant a triangle, so TRIANGLE is the right label, however shaky the lines are."
           }
         ]
       }

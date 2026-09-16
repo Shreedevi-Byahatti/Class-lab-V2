@@ -199,23 +199,27 @@
           },
           {
             "type": "question",
-            "caption": "A good exhibit page shows…",
-            "say": "A good exhibit page shows what?",
+            "caption": "Your tool got a cloud wrong. What goes on your page?",
+            "say": "Your tool got a cloud wrong. What goes on your page?",
             "teacherNote": "Distinguish original drawings and code from supplied scenery and infrastructure.",
             "concept": "honest-claim",
-            "level": "recognize",
+            "level": "apply",
             "options": [
               {
-                "label": "Something that worked AND a limit",
+                "label": "A result that worked, and the cloud",
                 "correct": true,
-                "feedback": "Yes. Judgment, not a highlight reel."
+                "feedback": "Yes. Both are true, so both belong."
               },
               {
-                "label": "Only the best results",
-                "feedback": "Hiding the misses hides the learning.",
-                "misconception": "only-best"
+                "label": "Only the results that worked",
+                "feedback": "Hiding the misses hides the learning."
+              },
+              {
+                "label": "Nothing, until it stops getting things wrong",
+                "feedback": "It will always have limits. Say what they are."
               }
-            ]
+            ],
+            "reveal": "An honest page shows a real result and a real limit. Showing only the wins is advertising, not evidence."
           }
         ]
       }
@@ -334,8 +338,9 @@
       "track": "core",
       "estimatedMinutes": 4,
       "conceptIds": [
-        "honest-claim",
-        "clear-directions"
+        "clear-directions",
+        "finish-what-matters",
+        "honest-claim"
       ],
       "instructions": "Three quick questions.",
       "stageType": "teach",
@@ -362,53 +367,65 @@
               },
               {
                 "label": "I built every part and it is always right",
-                "feedback": "The studio supplied the tool; a guess can be wrong.",
-                "misconception": "built-everything"
+                "feedback": "The studio supplied the tool, and a guess can be wrong."
+              },
+              {
+                "label": "I built the picture learner myself",
+                "feedback": "People built that before you started. Your drawings and blocks are yours."
               }
             ],
-            "objective": "Choose the honest claim"
+            "objective": "Choose the honest claim",
+            "reveal": "Claim what you actually did. The drawings and the blocks are yours. The tool, the pad and the worlds were already here."
           },
           {
             "type": "question",
-            "caption": "What must a guest do before the world reacts?",
-            "say": "What must a guest do before the world reacts?",
+            "caption": "Your guest has never seen this. What goes on your stand?",
+            "say": "Your guest has never seen this. What goes on your stand?",
             "teacherNote": "Point to the check step in the directions.",
             "concept": "clear-directions",
             "level": "recognize",
             "options": [
               {
-                "label": "Check the guess",
+                "label": "Four picture steps, in order",
                 "correct": true,
-                "feedback": "Yes. Check before discover."
+                "feedback": "Yes. They can follow pictures without reading."
               },
               {
-                "label": "Nothing, it reacts by itself",
-                "feedback": "Only a checked signal reaches the program.",
-                "misconception": "auto-react"
+                "label": "Your best drawing",
+                "feedback": "Nice to show, but it does not tell them what to do."
+              },
+              {
+                "label": "A list of how many guesses matched",
+                "feedback": "That is your record, not a direction."
               }
             ],
-            "objective": "Order check before discover"
+            "objective": "Order check before discover",
+            "reveal": "A guest has not taken these lessons. Everything they need in order to start has to be visible on the stand."
           },
           {
             "type": "question",
-            "caption": "Name one limit of your tool.",
-            "say": "Name one limit of your tool.",
+            "caption": "A button does nothing, and your colours are plain. What do you fix first?",
+            "say": "A button does nothing, and your colours are plain. What do you fix first?",
             "teacherNote": "Two supported groups, or a possible wrong guess.",
-            "concept": "honest-claim",
-            "level": "recognize",
+            "concept": "finish-what-matters",
+            "level": "apply",
             "options": [
               {
-                "label": "It has only two groups",
+                "label": "The button",
                 "correct": true,
-                "feedback": "Yes. Two names cannot name everything."
+                "feedback": "Yes. A broken control stops the guest completely."
               },
               {
-                "label": "It has no limits",
-                "feedback": "Every tool has a limit. Yours has two names.",
-                "misconception": "no-limits"
+                "label": "The colours",
+                "feedback": "Pretty is nice, but the guest can still use plain colours."
+              },
+              {
+                "label": "Both at the same time",
+                "feedback": "Time runs out. Fix what stops the guest first."
               }
             ],
-            "objective": "Name a limit"
+            "objective": "Name a limit",
+            "reveal": "Sort your list: what stops it working, what stops it being understood, and what is only nice. Do them in that order."
           }
         ]
       }
