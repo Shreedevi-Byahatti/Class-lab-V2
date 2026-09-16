@@ -192,6 +192,16 @@ function WorldIcon({ name, night, dim, bare, w = 88 }: { name: string; night?: b
           </linearGradient>
         </defs>
         <rect x={2} y={2} width={88} height={54} rx={8} fill={`url(#${id})`} stroke={EDGE} strokeWidth={2} />
+        {/* Without these a night world is a near-black rectangle and a dimmed
+         *  one is a flat grey slab — both read as a failed image rather than a
+         *  place. A few marks is all it takes to say "sky". */}
+        {night
+          ? [[20, 14], [38, 22], [58, 12], [72, 26], [30, 32], [66, 36]].map(([cx, cy], i) => (
+              <circle key={i} cx={cx} cy={cy} r={i % 2 ? 1 : 1.5} fill="#fff" opacity={0.85} />
+            ))
+          : [[26, 18, 7], [40, 16, 9], [54, 19, 6]].map(([cx, cy, r], i) => (
+              <circle key={i} cx={cx} cy={cy} r={r} fill="#fff" opacity={0.42} />
+            ))}
         <path d="M 2 44 h 88 v 8 a 8 8 0 0 1 -8 8 h -72 a 8 8 0 0 1 -8 -8 z" fill={night ? "#151033" : "#0f5c8f"} opacity={0.8} />
       </svg>
       {bare ? null : <span style={{ fontSize: 10.5, fontWeight: 700, color: MUTED }}>{name}</span>}
@@ -245,9 +255,12 @@ function StandIcon({ children, w = 160 }: { children?: ReactNode; w?: number }) 
  *  hands and backs, so a drawn face here would be the only one anywhere. */
 function GuestIcon({ tone = MUTED, size = 44 }: { tone?: string; size?: number }) {
   return (
+    // The shoulders used to peak at y≈36 under a head ending at y≈22.5 — a 14px
+    // gap in a 50px box, so the head read as a circle floating on its own and
+    // the body as an unrelated stroke. The arc now closes to a neck.
     <svg viewBox="0 0 44 50" width={size} height={(size * 50) / 44}>
       <circle cx={22} cy={13} r={9.5} fill="none" stroke={tone} strokeWidth={2.4} />
-      <path d="M 6 46 q 16 -20 32 0" fill="none" stroke={tone} strokeWidth={2.4} strokeLinecap="round" />
+      <path d="M 2.5 46 a 19.5 19.5 0 0 1 39 0" fill="none" stroke={tone} strokeWidth={2.4} strokeLinecap="round" />
     </svg>
   );
 }
@@ -594,7 +607,7 @@ const ExpoDay = () => (
     <Row gap={14}>
       <StandIcon w={146}><PadIcon kind="circle" size={42} /></StandIcon>
       <GuestIcon size={40} />
-      <GuestIcon size={40} tone={EDGE} />
+      <GuestIcon size={40} tone="#a89fc4" />
       <StandIcon w={104} />
     </Row>
     <Cap text="Today it stops being a project and becomes an exhibit someone else uses." />
