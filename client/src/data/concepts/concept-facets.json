@@ -365,5 +365,45 @@
       "core": true,
       "explain": "Neither is the person's judgment; it sends no signal."
     }
+  },
+  "checked-event": {
+    "event-starts-it": {
+      "core": true,
+      "explain": "A checked drawing is the signal; the rule under it runs."
+    },
+    "open-before-play": {
+      "core": true,
+      "explain": "The world must be open before its action plays."
+    }
+  },
+  "first-mismatch": {
+    "read-left-to-right": {
+      "core": true,
+      "explain": "Follow the trace in order and find the first difference."
+    },
+    "guess-vs-program": {
+      "core": true,
+      "explain": "A wrong guess and a wrong response are different problems."
+    }
+  },
+  "clear-directions": {
+    "four-steps": {
+      "core": true,
+      "explain": "Draw, guess, check, discover, in that order."
+    },
+    "say-the-limit": {
+      "core": true,
+      "explain": "Tell a guest what the tool cannot do."
+    }
+  },
+  "honest-claim": {
+    "point-to-evidence": {
+      "core": true,
+      "explain": "Every claim points at a saved item."
+    },
+    "mine-vs-supplied": {
+      "core": true,
+      "explain": "Say what you made and what the studio supplied."
+    }
   }
 }

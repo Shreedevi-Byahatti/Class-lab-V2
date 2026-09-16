@@ -27,6 +27,7 @@ import { DoodleStage } from "@/lib/blockly/stages/DoodleStage";
 import type { DoodleConfig } from "@/data/projects/schema";
 import { emptyLedger, type DoodleLedger } from "@/lib/doodle/types";
 import { isDoodleProject } from "@/lib/doodleWorld";
+import { seededL2Ledger } from "@/lib/doodle/devSeed";
 import { ProjectIntroOverlay } from "@/components/workspace/ProjectIntroOverlay";
 import { RoboOnboardingOverlay } from "@/components/workspace/RoboOnboardingOverlay";
 import { getOnboarding } from "@/data/projects/onboarding";
@@ -132,6 +133,15 @@ export function ProjectWorkspacePage() {
   // Notes/Console drawer. Code/Python projects keep the theme-aware chrome so
   // their dark-mode console text stays readable.
   const tinyDesign = /^tiny-l\d/.test(projectId) || projectId === "robo-big-day-out";
+  // DEV-only hooks for the browser playtests (tree-shaken out of prod, like
+  // AppLabPanel's __ws): jump to a step, and seed a taught Lesson-2 learner.
+  useEffect(() => {
+    if (!import.meta.env.DEV) return;
+    const w = window as unknown as { __selectTask?: (id: string) => void; __doodleSeed?: () => void };
+    w.__selectTask = (id: string) => useStore.getState().setCurrentTask(projectId, id);
+    w.__doodleSeed = () => useStore.getState().doodleApply("doodle-l2-teach-it", () => seededL2Ledger());
+    return () => { delete w.__selectTask; delete w.__doodleSeed; };
+  }, [projectId]);
   // Route-level gate for Tiny lessons (mirrors the LandingPage grid + the
   // server's PUT /progress 403 and AI-endpoint checks):
   //   • DEMO student  → never allowed into tiny-* at all.
@@ -2218,9 +2228,9 @@ export function ProjectWorkspacePage() {
         // shared/cumulative program can opt out with `sharedWorkspace: true`.
         perTaskRetain={(lesson as { sharedWorkspace?: boolean }).sharedWorkspace !== true}
         onWin={handleMazeWin}
-        embeddedStage={lesson.sidebarMode === "stepFocus" || lesson.sidebarMode === "shell"}
+        embeddedStage={(lesson.sidebarMode === "stepFocus" || lesson.sidebarMode === "shell") && !lesson.stageInPanel}
         externalMazeStageRef={
-          lesson.sidebarMode === "stepFocus" || lesson.sidebarMode === "shell" ? mazeStageRef : undefined
+          (lesson.sidebarMode === "stepFocus" || lesson.sidebarMode === "shell") && !lesson.stageInPanel ? mazeStageRef : undefined
         }
         externalTapRef={characterTapRef}
         onConsole={pushBlocklyConsole}

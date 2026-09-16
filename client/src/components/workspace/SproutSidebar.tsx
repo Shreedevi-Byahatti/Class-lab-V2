@@ -565,7 +565,7 @@ export function SproutSidebar({
       {/* ── Stage, full-bleed game viewport (sky / maze / teach prompt).
        *  Step title + instruction sit ABOVE; dock below. ── */}
       <div
-        className={`relative flex-1 min-h-0 focus-hide-ipad ${["sky", "maze", "toyroom", "turtle", "sink", "pizza", "candy", "tower", "bridge", "coord", "shootout", "workshop", "archery", "probability", "linear", "doodle"].includes((currentTask?.stageType ?? lesson.stage) ?? "") || lesson.stage === "pizza" || lesson.stage === "candy" || lesson.stage === "tower" || lesson.stage === "bridge" || lesson.stage === "coord" || lesson.stage === "probability" || lesson.stage === "linear" ? "" : "flex items-center justify-center p-4"}`}
+        className={`relative flex-1 min-h-0 focus-hide-ipad ${["sky", "maze", "toyroom", "turtle", "sink", "pizza", "candy", "tower", "bridge", "coord", "shootout", "workshop", "archery", "probability", "linear", "doodle", "world"].includes((currentTask?.stageType ?? lesson.stage) ?? "") || lesson.stage === "pizza" || lesson.stage === "candy" || lesson.stage === "tower" || lesson.stage === "bridge" || lesson.stage === "coord" || lesson.stage === "probability" || lesson.stage === "linear" ? "" : "flex items-center justify-center p-4"}`}
         style={{ background: "#ffffff" }}
       >
         {(() => {

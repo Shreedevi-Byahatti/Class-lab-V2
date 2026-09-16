@@ -394,7 +394,11 @@
         "doodle-l3-tester",
         "doodle-l4-which-way-up",
         "doodle-l5-mixed-up-tray",
-        "doodle-l6-mystery"
+        "doodle-l6-mystery",
+        "doodle-l7-make-it-do",
+        "doodle-l8-studio-swap",
+        "doodle-l9-ready-for-guests",
+        "doodle-l10-expo"
       ]
     }
   ],
@@ -1390,6 +1394,116 @@
           "order": 6
         }
       ]
+    },
+    {
+      "id": "doodle-l7-make-it-do",
+      "title": "Lesson 7 · Make Drawings Do Something",
+      "subtitle": "A checked drawing is a signal. You write two rules: when a checked drawing is a circle, open a world and play an action. Your worlds, your blocks.",
+      "ageBand": "1-2",
+      "estimatedMinutes": 45,
+      "thumbnail": null,
+      "stage": "world",
+      "sidebarMode": "stepFocus",
+      "status": "draft",
+      "taskCount": 9,
+      "concepts": [
+        "checked-event",
+        "guess-then-check"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g1-2-paid",
+          "module": "teach-the-machine",
+          "audience": "paid",
+          "gradeBand": "1-2",
+          "order": 7
+        }
+      ]
+    },
+    {
+      "id": "doodle-l8-studio-swap",
+      "title": "Lesson 8 · The Studio Swap",
+      "subtitle": "Someone else draws differently. Was it a guess problem or a program problem? Find the first place the trace goes wrong and change one thing for a reason.",
+      "ageBand": "1-2",
+      "estimatedMinutes": 45,
+      "thumbnail": null,
+      "stage": "world",
+      "sidebarMode": "stepFocus",
+      "status": "draft",
+      "taskCount": 9,
+      "concepts": [
+        "checked-event",
+        "first-mismatch",
+        "guess-then-check",
+        "honest-record"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g1-2-paid",
+          "module": "teach-the-machine",
+          "audience": "paid",
+          "gradeBand": "1-2",
+          "order": 8
+        }
+      ]
+    },
+    {
+      "id": "doodle-l9-ready-for-guests",
+      "title": "Lesson 9 · Make It Ready for Guests",
+      "subtitle": "A guest will not know our lessons. You write four picture directions, build your exhibit page from real evidence, and watch a visitor use it.",
+      "ageBand": "1-2",
+      "estimatedMinutes": 45,
+      "thumbnail": null,
+      "stage": "world",
+      "sidebarMode": "stepFocus",
+      "status": "draft",
+      "taskCount": 8,
+      "concepts": [
+        "clear-directions",
+        "guess-then-check",
+        "honest-claim"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g1-2-paid",
+          "module": "teach-the-machine",
+          "audience": "paid",
+          "gradeBand": "1-2",
+          "order": 9
+        }
+      ]
+    },
+    {
+      "id": "doodle-l10-expo",
+      "title": "Lesson 10 · The Doodle Expo",
+      "subtitle": "Expo day. You make one final change yourself, test it with a visitor, explain your work, and repair a small code surprise.",
+      "ageBand": "1-2",
+      "estimatedMinutes": 45,
+      "thumbnail": null,
+      "stage": "world",
+      "sidebarMode": "stepFocus",
+      "status": "draft",
+      "taskCount": 9,
+      "concepts": [
+        "checked-event",
+        "clear-directions",
+        "first-mismatch",
+        "guess-then-check",
+        "honest-claim"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g1-2-paid",
+          "module": "teach-the-machine",
+          "audience": "paid",
+          "gradeBand": "1-2",
+          "order": 10
+        }
+      ]
     }
   ],
   "conceptsUsed": {
@@ -1431,6 +1545,16 @@
     "broadcasting": {
       "title": "Broadcasting",
       "category": "engineering",
+      "level": "basic"
+    },
+    "checked-event": {
+      "title": "A Checked Signal Is an Event",
+      "category": "ml-basics",
+      "level": "basic"
+    },
+    "clear-directions": {
+      "title": "Directions a Guest Can Follow",
+      "category": "ml-basics",
       "level": "basic"
     },
     "commands": {
@@ -1533,6 +1657,11 @@
       "category": "python",
       "level": "intermediate"
     },
+    "first-mismatch": {
+      "title": "Find the First Mismatch",
+      "category": "ml-basics",
+      "level": "basic"
+    },
     "four-quadrants": {
       "title": "The Four Quadrants",
       "category": "math",
@@ -1555,6 +1684,11 @@
     },
     "guess-then-check": {
       "title": "Guess, Then Check",
+      "category": "ml-basics",
+      "level": "basic"
+    },
+    "honest-claim": {
+      "title": "Say What I Made",
       "category": "ml-basics",
       "level": "basic"
     },

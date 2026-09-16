@@ -20,6 +20,9 @@ import "@/lib/blockly/blocks-workshop"; // registers workshop_paint_part + JS ge
 import "@/lib/blockly/blocks-shootout"; // registers shootout_set_aim/set_power/change_power/shoot + reporters
 import "@/lib/blockly/blocks-shootout-events"; // registers shootout when-whistle/receive hats + feint/broadcast
 import "@/lib/blockly/blocks-archery"; // registers archery glide/nudge/add_score/when-space/shoot/touching/broadcast
+import { setDoodleClasses } from "@/lib/blockly/blocks-world"; // registers doodle_when_checked / world_open / world_play
+import { WorldStage } from "@/lib/blockly/stages/WorldStage";
+import type { WorldConfig } from "@/data/projects/schema";
 import { MazeStage, type MazeStageRef, type MazeConfig } from "@/lib/blockly/stages/MazeStage";
 import { ScavengeStage, type ScavengeConfig } from "@/lib/blockly/stages/ScavengeStage";
 import { WorkshopStage, type WorkshopConfig } from "@/lib/blockly/stages/WorkshopStage";
@@ -82,12 +85,21 @@ const HAT_TYPES = new Set([
   // Archery SPACE/broadcast hats — lockstep with runCode.ts HAT_BLOCKS so blocks
   // nested under `when space` count toward masteryStars / requireBlockType forcing.
   "archery_when_space", "archery_when_get",
+  // Teach the Machine (G1-2) — lockstep with runCode.ts HAT_BLOCKS.
+  "doodle_when_checked",
 ]);
 /** (C4 · one event grammar) Palettes whose ONLY driver is the 🔔 whistle hat.
  *  On these the no-empty-canvas guard must re-seed the WHISTLE, not the green
  *  flag — the flag isn't even in the palette, and re-inserting it would put the
  *  second grammar back on a world-driven step. */
 const WHISTLE_ONLY_TOOLBOXES = new Set(["shootout-5", "shootout-9", "shootout-10"]);
+/** Palettes whose only driver is ANOTHER hat: the no-empty-canvas guard seeds
+ *  that hat, not the green flag (which is not even in the palette). */
+const DRIVER_HAT_BY_TOOLBOX: Record<string, string> = {
+  "shootout-5": "event_when_whistle", "shootout-9": "event_when_whistle", "shootout-10": "event_when_whistle",
+  "world-l7": "doodle_when_checked",
+};
+const hatFor = (toolboxName?: string) => DRIVER_HAT_BY_TOOLBOX[toolboxName ?? ""] ?? (WHISTLE_ONLY_TOOLBOXES.has(toolboxName ?? "") ? "event_when_whistle" : undefined);
 /** No-empty-canvas guard: a kid's workspace must always hold at least a start
  *  hat. If a load (or a delete-everything) left the canvas with no hat block,
  *  drop a fresh one in — the green flag by default, or the palette's own
@@ -296,6 +308,9 @@ export function AppLabPanel({
     // toolbox palette eats ~280-360px from the left edge of the BlockLab
     // area, so the workspace itself needs more room by default, give
     // the stage 28% (clamped 260–440) instead of 42%.
+    // The doodle world needs room for a pad, a gate and a scene: ~46% of the
+    // viewport (clamped 360–820) instead of the maze's 28%.
+    if (stageType === "world") return Math.min(820, Math.max(360, Math.round(window.innerWidth * 0.46)));
     return Math.min(440, Math.max(260, Math.round(window.innerWidth * 0.28)));
   });
 
@@ -385,6 +400,7 @@ export function AppLabPanel({
       // Slot-aware drawer shadows: the flyout only offers aim-word shadows
       // when THIS task's sim actually has an aim slot (see toolbox.ts).
       setShootoutVariableSlots(stageConfig?.variableSlots as Array<"power" | "aim"> | undefined);
+      setDoodleClasses((stageConfig as { classes?: { id: string; label: string; emoji: string }[] } | undefined)?.classes);
       registerShootoutVariablesFlyout(ws);
       if (needsVarFlyout) {
         try {
@@ -740,7 +756,7 @@ export function AppLabPanel({
       }
       // never leave the canvas blank after a Reset — with the palette's own
       // driver hat on whistle-only steps (C4).
-      ensureHat(ws, WHISTLE_ONLY_TOOLBOXES.has(toolboxName ?? "") ? "event_when_whistle" : undefined);
+      ensureHat(ws, hatFor(toolboxName));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projectId, stageType, starterBlocks, toolboxName]);
@@ -767,6 +783,18 @@ export function AppLabPanel({
     };
     window.addEventListener("archery:key", onArcheryKey);
     return () => window.removeEventListener("archery:key", onArcheryKey);
+  }, []);
+
+  // Teach the Machine: a CONFIRMED label (or a Check-My-Code test event) from
+  // the WorldStage's bench → the kid's `when a checked drawing is …` hat.
+  // Window event, so the stage needs no ref to this panel.
+  useEffect(() => {
+    const onChecked = (e: Event) => {
+      const label = (e as CustomEvent<{ label: string }>).detail?.label;
+      if (label) runRef.current?.fire(`checked:${label}`);
+    };
+    window.addEventListener("doodle:checked", onChecked);
+    return () => window.removeEventListener("doodle:checked", onChecked);
   }, []);
 
   /* ── Per-step palette LOCKING (Robo only) ─────────────────────────────
@@ -895,7 +923,7 @@ export function AppLabPanel({
           loadedTaskRef.current = currentTaskId;
           ws.clear();
           if (restore) Blockly.serialization.workspaces.load(restore as object, ws);
-          ensureHat(ws, WHISTLE_ONLY_TOOLBOXES.has(toolboxName ?? "") ? "event_when_whistle" : undefined);
+          ensureHat(ws, hatFor(toolboxName));
         } catch (e) {
           console.warn("[applab] per-task load failed:", e);
         }
@@ -1292,6 +1320,14 @@ export function AppLabPanel({
                 <ArcheryStage
                   ref={mazeStageRef}
                   config={(stageConfig ?? {}) as ArcheryConfig}
+                />
+              ) : stageType === "world" ? (
+                <WorldStage
+                  ref={mazeStageRef}
+                  config={(stageConfig ?? { mode: "check", classes: [{ id: "circle", label: "Circle", emoji: "⭕" }, { id: "triangle", label: "Triangle", emoji: "🔺" }] }) as WorldConfig}
+                  projectId={projectId}
+                  taskId={project?.currentTaskId ?? ""}
+                  running={status === "running"}
                 />
               ) : stageType === "cockpit" ? (
                 <CockpitStage

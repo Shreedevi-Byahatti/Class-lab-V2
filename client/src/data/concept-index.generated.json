@@ -806,6 +806,69 @@
     ]
   },
   {
+    "id": "doodle-l10-expo",
+    "tasks": [
+      {
+        "id": "your-stand",
+        "conceptIds": [
+          "honest-claim"
+        ]
+      },
+      {
+        "id": "choose-final-change",
+        "conceptIds": [
+          "checked-event"
+        ]
+      },
+      {
+        "id": "build-the-change",
+        "conceptIds": [
+          "checked-event"
+        ]
+      },
+      {
+        "id": "ready-not-perfect",
+        "conceptIds": [
+          "honest-claim"
+        ]
+      },
+      {
+        "id": "final-visitor-test",
+        "conceptIds": [
+          "guess-then-check",
+          "clear-directions"
+        ]
+      },
+      {
+        "id": "maker-microphone",
+        "conceptIds": [
+          "first-mismatch",
+          "checked-event"
+        ]
+      },
+      {
+        "id": "approve-then-share",
+        "conceptIds": [
+          "honest-claim"
+        ]
+      },
+      {
+        "id": "exit-check",
+        "conceptIds": [
+          "checked-event",
+          "first-mismatch",
+          "honest-claim"
+        ]
+      },
+      {
+        "id": "first-ai-exhibit",
+        "conceptIds": [
+          "honest-claim"
+        ]
+      }
+    ]
+  },
+  {
     "id": "doodle-l2-teach-it",
     "tasks": [
       {
@@ -1085,6 +1148,186 @@
         "id": "person-in-charge",
         "conceptIds": [
           "two-names-limit"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "doodle-l7-make-it-do",
+    "tasks": [
+      {
+        "id": "signals-need-a-response",
+        "conceptIds": [
+          "checked-event"
+        ]
+      },
+      {
+        "id": "what-runs-first",
+        "conceptIds": [
+          "checked-event"
+        ]
+      },
+      {
+        "id": "choose-two-worlds",
+        "conceptIds": [
+          "checked-event"
+        ]
+      },
+      {
+        "id": "build-response-one",
+        "conceptIds": [
+          "checked-event"
+        ]
+      },
+      {
+        "id": "program-is-your-decision",
+        "conceptIds": [
+          "checked-event"
+        ]
+      },
+      {
+        "id": "make-both-work",
+        "conceptIds": [
+          "checked-event"
+        ]
+      },
+      {
+        "id": "draw-check-discover",
+        "conceptIds": [
+          "checked-event",
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "exit-check",
+        "conceptIds": [
+          "checked-event",
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "creation-taking-shape",
+        "conceptIds": [
+          "checked-event"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "doodle-l8-studio-swap",
+    "tasks": [
+      {
+        "id": "let-another-person-try",
+        "conceptIds": [
+          "first-mismatch"
+        ]
+      },
+      {
+        "id": "guess-or-program",
+        "conceptIds": [
+          "first-mismatch"
+        ]
+      },
+      {
+        "id": "fresh-hand-fresh-test",
+        "conceptIds": [
+          "first-mismatch",
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "give-a-useful-review",
+        "conceptIds": [
+          "honest-record"
+        ]
+      },
+      {
+        "id": "choose-a-reasoned-step",
+        "conceptIds": [
+          "first-mismatch"
+        ]
+      },
+      {
+        "id": "revise-with-a-reason",
+        "conceptIds": [
+          "first-mismatch",
+          "checked-event"
+        ]
+      },
+      {
+        "id": "ask-a-guest-again",
+        "conceptIds": [
+          "first-mismatch",
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "exit-check",
+        "conceptIds": [
+          "first-mismatch",
+          "honest-record"
+        ]
+      },
+      {
+        "id": "met-a-real-user",
+        "conceptIds": [
+          "first-mismatch"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "doodle-l9-ready-for-guests",
+    "tasks": [
+      {
+        "id": "guest-wont-know",
+        "conceptIds": [
+          "clear-directions"
+        ]
+      },
+      {
+        "id": "guests-four-steps",
+        "conceptIds": [
+          "clear-directions"
+        ]
+      },
+      {
+        "id": "make-your-portfolio-page",
+        "conceptIds": [
+          "honest-claim",
+          "clear-directions"
+        ]
+      },
+      {
+        "id": "tell-the-whole-story",
+        "conceptIds": [
+          "honest-claim"
+        ]
+      },
+      {
+        "id": "watch-a-guest",
+        "conceptIds": [
+          "clear-directions",
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "finish-important-first",
+        "conceptIds": [
+          "clear-directions"
+        ]
+      },
+      {
+        "id": "exit-check",
+        "conceptIds": [
+          "honest-claim",
+          "clear-directions"
+        ]
+      },
+      {
+        "id": "ready-for-expo",
+        "conceptIds": [
+          "honest-claim"
         ]
       }
     ]

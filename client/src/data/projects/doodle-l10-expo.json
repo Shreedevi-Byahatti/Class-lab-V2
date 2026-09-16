@@ -1,0 +1,479 @@
+{
+  "id": "doodle-l10-expo",
+  "title": "Lesson 10 · The Doodle Expo",
+  "subtitle": "Expo day. You make one final change yourself, test it with a visitor, explain your work, and repair a small code surprise.",
+  "ageBand": "1-2",
+  "estimatedMinutes": 45,
+  "stage": "world",
+  "toolbox": "world-l7",
+  "stageInPanel": true,
+  "sidebarMode": "stepFocus",
+  "focusMode": true,
+  "railCollapsible": true,
+  "status": "draft",
+  "badge": "Exhibitor",
+  "outcomes": {
+    "skills": [
+      "Make a meaningful final change",
+      "Run a final visitor test",
+      "Explain what you made and what confuses it"
+    ],
+    "concepts": [
+      "A Checked Signal Is an Event",
+      "Find the First Mismatch",
+      "Say What I Made"
+    ],
+    "tools": [
+      "My Picture Learner",
+      "BlockLab"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "your-stand",
+      "title": "Your stand, your creation",
+      "stepType": "story",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "conceptIds": [
+        "honest-claim"
+      ],
+      "instructions": "Listen to the story.",
+      "stageType": "teach",
+      "theory": {
+        "title": "Your stand, your creation",
+        "body": "",
+        "beats": [
+          {
+            "type": "story",
+            "say": "Today your creation becomes an exhibit. You make a final change. You test it. Then you show what you understand about your build.",
+            "explainer": {
+              "term": "🎪 Today your creation becomes an exhibit",
+              "text": "You will make a final change and test it. Then show what you understand."
+            },
+            "teacherNote": "A supportive celebration, not a high-pressure exam. The mentor gives no solutions today."
+          },
+          {
+            "type": "story",
+            "say": "The picture learner still runs. The blocks are yours. Let us open your final build.",
+            "explainer": {
+              "term": "🙌 Your build",
+              "text": "The picture learner still runs. The blocks are yours."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "choose-final-change",
+      "title": "Choose a meaningful final change",
+      "stepType": "teach",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "checked-event"
+      ],
+      "instructions": "Choose one change that makes the exhibit yours. Keep both signals working.",
+      "stageType": "teach",
+      "theory": {
+        "title": "Choose a meaningful final change",
+        "body": "",
+        "beats": [
+          {
+            "type": "concept",
+            "say": "Choose one change that makes the exhibit yours. Say what should happen before you edit. Keep both signals working.",
+            "explainer": {
+              "term": "✏️ One change that makes it yours",
+              "text": "Change an action, move a signal to a new world, or swap the two.",
+              "points": [
+                "Change one world's action",
+                "Move one signal to a new world",
+                "Swap the two responses"
+              ]
+            }
+          },
+          {
+            "type": "demo",
+            "interaction": "doodle-expo-brief",
+            "say": "Pick your Expo brief.",
+            "teacherNote": "A title change alone is not the build task."
+          }
+        ]
+      }
+    },
+    {
+      "id": "build-the-change",
+      "title": "Build the change yourself",
+      "stepType": "practice",
+      "track": "core",
+      "difficulty": "medium",
+      "estimatedMinutes": 10,
+      "conceptIds": [
+        "checked-event"
+      ],
+      "instructions": "Change your blocks to match your new plan. Press ▶ GO and check both signals. No hints today.",
+      "stageType": "world",
+      "stageConfig": {
+        "mode": "check",
+        "classes": [
+          {
+            "id": "circle",
+            "label": "Circle",
+            "emoji": "⭕"
+          },
+          {
+            "id": "triangle",
+            "label": "Triangle",
+            "emoji": "🔺"
+          }
+        ],
+        "labelsNeeded": 2,
+        "k": 1
+      },
+      "success": "A meaningful functional change with both code checks passing.",
+      "intendedSolution": "Edit the relevant blocks, GO, both code checks.",
+      "teacherKey": {
+        "teaches": "The final change is the child's own; both code checks prove both signals still work."
+      },
+      "teacherNote": "No adaptive hints. Read-aloud is fine; record any leading help.",
+      "theory": {
+        "title": "Build the change yourself",
+        "body": "",
+        "beats": [
+          {
+            "type": "demo",
+            "say": "Change your plan and the matching blocks. Press GO. Run a check for both signals. Show the difference between before and now.",
+            "explainer": {
+              "term": "🧩 Build it yourself",
+              "text": "Change the blocks. Check both signals. Show the difference."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "ready-not-perfect",
+      "title": "Ready does not mean perfect guesses",
+      "stepType": "teach",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "conceptIds": [
+        "honest-claim"
+      ],
+      "instructions": "A useful exhibit still tells the truth about mistakes.",
+      "stageType": "teach",
+      "theory": {
+        "title": "Ready does not mean perfect guesses",
+        "body": "",
+        "beats": [
+          {
+            "type": "concept",
+            "say": "A useful exhibit still tells the truth about mistakes. Keep the person's check before every response. Make sure a guest can understand your limits.",
+            "explainer": {
+              "term": "✅ Works · checked · explained · limits visible",
+              "text": "Keep the person's check before every response.",
+              "points": [
+                "Works",
+                "Checked",
+                "Explained",
+                "Limits visible"
+              ]
+            }
+          },
+          {
+            "type": "question",
+            "caption": "An exhibit is ready when…",
+            "say": "An exhibit is ready when what?",
+            "teacherNote": "Do not require a perfect live classifier run.",
+            "concept": "honest-claim",
+            "level": "recognize",
+            "options": [
+              {
+                "label": "Both signals work and the check is in place",
+                "correct": true,
+                "feedback": "Yes. Ready is not perfect guesses."
+              },
+              {
+                "label": "Every guess is right",
+                "feedback": "No tool is always right. Ready means it works and tells the truth.",
+                "misconception": "ready-means-perfect"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "final-visitor-test",
+      "title": "Let a visitor use the final version",
+      "stepType": "practice",
+      "track": "core",
+      "difficulty": "medium",
+      "estimatedMinutes": 8,
+      "conceptIds": [
+        "guess-then-check",
+        "clear-directions"
+      ],
+      "instructions": "Press ▶ GO. The visitor tries each supported shape, then one outside drawing. Keep the actual results.",
+      "stageType": "world",
+      "stageConfig": {
+        "mode": "live",
+        "classes": [
+          {
+            "id": "circle",
+            "label": "Circle",
+            "emoji": "⭕"
+          },
+          {
+            "id": "triangle",
+            "label": "Triangle",
+            "emoji": "🔺"
+          }
+        ],
+        "liveChecks": 2,
+        "k": 1
+      },
+      "success": "Two supported visitor trials traced; one outside drawing declined.",
+      "intendedSolution": "GO; visitor draws; check honestly; Neither for the outside one.",
+      "teacherKey": {
+        "teaches": "The final record keeps what matched and what did not."
+      },
+      "teacherNote": "If the model guesses wrong, use the correction path; never hide the trial.",
+      "theory": {
+        "title": "Let a visitor use the final version",
+        "body": "",
+        "beats": [
+          {
+            "type": "demo",
+            "say": "Let a guest try each supported symbol. Also try something outside your two groups. Keep the actual results in your final record.",
+            "explainer": {
+              "term": "🧑‍🤝‍🧑 The final visitor",
+              "text": "Each supported symbol, then something outside. Keep every result."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "maker-microphone",
+      "title": "The maker microphone",
+      "stepType": "teach",
+      "track": "core",
+      "estimatedMinutes": 8,
+      "conceptIds": [
+        "first-mismatch",
+        "checked-event"
+      ],
+      "instructions": "Show one example and the response you programmed. Explain a limit. Find and repair one small code surprise.",
+      "stageType": "teach",
+      "theory": {
+        "title": "The maker microphone",
+        "body": "",
+        "beats": [
+          {
+            "type": "concept",
+            "say": "Show one example and the response you programmed. Explain a limit and the change you made today. Then find and repair one small code surprise, on a copy.",
+            "explainer": {
+              "term": "🎤 Show, explain, repair",
+              "text": "One example. One limit. One repair on a copy.",
+              "points": [
+                "Your project is never changed here.",
+                "Retraining is not the fix."
+              ]
+            }
+          },
+          {
+            "type": "demo",
+            "interaction": "doodle-expo-repair",
+            "say": "The Expo code challenge: fix the diagnostic copy.",
+            "teacherNote": "Use the copy only. Ask the same explanation questions of every child. No coaching from listeners."
+          }
+        ]
+      },
+      "facets": [
+        "guess-vs-program",
+        "open-before-play"
+      ],
+      "teacherKey": {
+        "teaches": "On a copy, the wrong open-world block is found and restored; the classifier is not the fix."
+      },
+      "teacherNote": "About four minutes per child. Listeners notice one choice and one limit."
+    },
+    {
+      "id": "approve-then-share",
+      "title": "Approve the exhibit, then share",
+      "stepType": "teach",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "honest-claim"
+      ],
+      "instructions": "Check the title, evidence and privacy. An adult approves who can open your exhibit.",
+      "stageType": "teach",
+      "theory": {
+        "title": "Approve the exhibit, then share",
+        "body": "",
+        "beats": [
+          {
+            "type": "concept",
+            "say": "Check the title, the evidence and the privacy setting. An adult approves who can open your exhibit. A link appears only when it really works.",
+            "explainer": {
+              "term": "🔒 Private draft → teacher review → approved",
+              "text": "A real link appears only after sharing really works.",
+              "points": [
+                "Draft",
+                "Ready for review",
+                "Approved by an adult",
+                "Shared, when the link works"
+              ]
+            }
+          },
+          {
+            "type": "question",
+            "caption": "Your page is shared when…",
+            "say": "Your page is shared when what?",
+            "teacherNote": "Never publish a diagnostic copy. A child needing another try keeps a private draft and a next step.",
+            "concept": "honest-claim",
+            "level": "recognize",
+            "options": [
+              {
+                "label": "An adult approves and the link works",
+                "correct": true,
+                "feedback": "Yes. Never before."
+              },
+              {
+                "label": "You press a button",
+                "feedback": "Sharing is an adult's decision, and only a working link counts.",
+                "misconception": "share-button"
+              }
+            ],
+            "reveal": "Draft, ready, approved, shared are four different states."
+          }
+        ]
+      }
+    },
+    {
+      "id": "exit-check",
+      "title": "Show what you noticed",
+      "stepType": "checkpoint",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "conceptIds": [
+        "checked-event",
+        "first-mismatch",
+        "honest-claim"
+      ],
+      "instructions": "Three quick questions.",
+      "stageType": "teach",
+      "teacherKey": {
+        "teaches": "The open-world block controls the world; a mapping error is fixed in blocks; honest attribution."
+      },
+      "teacherNote": "Ask the same core questions of every child; no public ranking.",
+      "theory": {
+        "title": "Exit check",
+        "body": "",
+        "beats": [
+          {
+            "type": "question",
+            "caption": "Which block controls which world opens?",
+            "say": "Which block controls which world opens?",
+            "teacherNote": "Point to the block in the child's own program.",
+            "concept": "checked-event",
+            "level": "recognize",
+            "options": [
+              {
+                "label": "open world",
+                "correct": true,
+                "feedback": "Yes. The open-world block."
+              },
+              {
+                "label": "The guess",
+                "feedback": "A guess is a label. Your block opens the world.",
+                "misconception": "guess-opens"
+              }
+            ],
+            "objective": "Name the block that opens a world"
+          },
+          {
+            "type": "question",
+            "caption": "The wrong world opened on the copy. The fix was…",
+            "say": "The wrong world opened on the copy. What was the fix?",
+            "teacherNote": "Compare the confirmed label with the selected world.",
+            "concept": "first-mismatch",
+            "level": "recognize",
+            "options": [
+              {
+                "label": "Changing the open-world block",
+                "correct": true,
+                "feedback": "Yes. A program problem."
+              },
+              {
+                "label": "Retraining the learner",
+                "feedback": "The label was right. Retraining changes nothing here.",
+                "misconception": "retrain-fix"
+              }
+            ],
+            "objective": "Fix a mapping error"
+          },
+          {
+            "type": "question",
+            "caption": "What is yours in this exhibit?",
+            "say": "What is yours in this exhibit?",
+            "teacherNote": "Honest attribution.",
+            "concept": "honest-claim",
+            "level": "recognize",
+            "options": [
+              {
+                "label": "My drawings and my blocks",
+                "correct": true,
+                "feedback": "Yes. And the studio supplied the rest."
+              },
+              {
+                "label": "Everything, including the picture tool",
+                "feedback": "People built the picture tool before our class.",
+                "misconception": "everything-mine"
+              }
+            ],
+            "objective": "Say what is mine"
+          }
+        ]
+      }
+    },
+    {
+      "id": "first-ai-exhibit",
+      "title": "A maker's first AI exhibit",
+      "stepType": "celebrate",
+      "track": "core",
+      "estimatedMinutes": 2,
+      "conceptIds": [
+        "honest-claim"
+      ],
+      "instructions": "Saved.",
+      "stageType": "teach",
+      "quietWin": true,
+      "teacherNote": "Read the actual state: shared, approved, or draft with a next step. No fictional badge.",
+      "theory": {
+        "title": "A maker's first AI exhibit",
+        "body": "",
+        "beats": [
+          {
+            "type": "celebrate",
+            "say": "You taught examples. You checked guesses. You wrote responses. Your exhibit shows your work and your discoveries.",
+            "explainer": {
+              "term": "🎉 You taught examples, checked guesses and wrote responses",
+              "text": "Your exhibit shows your work and your discoveries."
+            }
+          },
+          {
+            "type": "cliffhanger",
+            "say": "What would you investigate in your next version? Save that idea. Your studio stays open.",
+            "explainer": {
+              "term": "➡️ Your next version",
+              "text": "What would you investigate next?"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

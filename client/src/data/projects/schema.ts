@@ -61,7 +61,7 @@ const WorkshopSlotId = z.enum(["rocket", "nose", "body", "fins", "window", "deca
 /** Scavenge scenes, keep in sync with `ScavengeScene` in ScavengeStage.tsx. */
 const ScavengeScene = z.enum(["meadow", "cave", "forest", "rocky", "night"]);
 
-export const STAGE_TYPES = ["sprite", "maze", "scavenge", "workshop", "cockpit", "teach", "sky", "toyroom", "turtle", "sink", "pizza", "candy", "tower", "bridge", "coord", "shootout", "archery", "probability", "linear", "trainer", "doodle"] as const;
+export const STAGE_TYPES = ["sprite", "maze", "scavenge", "workshop", "cockpit", "teach", "sky", "toyroom", "turtle", "sink", "pizza", "candy", "tower", "bridge", "coord", "shootout", "archery", "probability", "linear", "trainer", "doodle", "world"] as const;
 export const StageType = z.enum(STAGE_TYPES);
 
 // ---------------------------------------------------------------------------
@@ -1249,8 +1249,33 @@ export const DoodleConfig = z
   });
 export type DoodleConfig = z.infer<typeof DoodleConfig>;
 
+/** The "world" stage — Teach the Machine Lessons 7–10: the child's two
+ *  `when a checked drawing is …` stacks open a world and play an action.
+ *  `mode: "check"` = Check My Code only (labelled test events, no model);
+ *  `mode: "live"` = a guest draws, the model guesses, a PERSON confirms, then
+ *  the program hears it. Neither emits nothing and preserves the world. */
+export const WorldConfig = z
+  .object({
+    mode: z.enum(["check", "live"]),
+    classes: z.array(DoodleClass).length(2),
+    /** which worlds the palette offers (default all six) */
+    worlds: z.array(z.enum(["ocean", "space", "garden", "castle", "jungle", "snow"])).min(2).max(6).optional(),
+    /** check: how many DISTINCT labels must be traced by code checks (1 = build
+     *  the first rule only; default 2 = both stacks) */
+    labelsNeeded: z.number().int().min(1).max(2).optional(),
+    /** live: how many CONFIRMED live signals finish the step (default 1) */
+    liveChecks: z.number().int().positive().max(6).optional(),
+    /** generated scene art per world (placeholders otherwise) */
+    art: z.record(z.string()).optional(),
+    inkThreshold: z.number().positive().max(0.2).optional(),
+    k: z.literal(1).optional(),
+  })
+  .strict();
+export type WorldConfig = z.infer<typeof WorldConfig>;
+
 const STAGE_CONFIG_SCHEMAS: Record<(typeof STAGE_TYPES)[number], z.ZodTypeAny> = {
   doodle: DoodleConfig,
+  world: WorldConfig,
   maze: MazeConfig,
   workshop: WorkshopConfig,
   scavenge: ScavengeConfig,
@@ -2054,6 +2079,10 @@ export const ProjectSchema = z.object({
    *  disabled, blocks are tapped in and auto-connected. Omit = native drag
    *  Blockly (every existing project). Enum so a typo fails validation loudly. */
   authoring: z.enum(["tap"]).optional(),
+  /** Blockly lessons whose stage must sit in the BlockLab panel's stage column
+   *  (not the narrow right rail), e.g. the doodle worlds: a drawing pad, a
+   *  human-check gate and a scene do not fit a rail. */
+  stageInPanel: z.boolean().optional(),
   /** Immersive beats: the LabConcepts board fills the whole panel with the
    *  title + caption + navigation overlaid on top (more room for content).
    *  Opt-in per project; unset = the classic card layout. */

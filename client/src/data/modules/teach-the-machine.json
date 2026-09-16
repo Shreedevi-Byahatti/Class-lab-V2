@@ -107,7 +107,8 @@
         "Build two event programs",
         "Check my code, then try the real thing"
       ],
-      "status": "placeholder"
+      "status": "open",
+      "projectId": "doodle-l7-make-it-do"
     },
     {
       "n": 8,
@@ -120,7 +121,8 @@
         "Tell a guess problem from a program problem",
         "Make one reasoned change"
       ],
-      "status": "placeholder"
+      "status": "open",
+      "projectId": "doodle-l8-studio-swap"
     },
     {
       "n": 9,
@@ -133,7 +135,8 @@
         "Build an honest exhibit page",
         "Watch a guest and fix one real thing"
       ],
-      "status": "placeholder"
+      "status": "open",
+      "projectId": "doodle-l9-ready-for-guests"
     },
     {
       "n": 10,
@@ -146,7 +149,8 @@
         "Run a final visitor test",
         "Explain what you made and what confuses it"
       ],
-      "status": "placeholder"
+      "status": "open",
+      "projectId": "doodle-l10-expo"
     }
   ]
 }

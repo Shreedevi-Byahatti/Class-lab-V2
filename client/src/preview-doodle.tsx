@@ -15,10 +15,7 @@ import { createRoot } from "react-dom/client";
 import { DoodleBench } from "@/lib/blockly/stages/DoodleBench";
 import { DoodleConfig } from "@/data/projects/schema";
 import { emptyLedger, type DoodleLedger } from "@/lib/doodle/types";
-import { addCard, mintDataset, mintModel } from "@/lib/doodle/ledger";
-import { getPack } from "@/lib/trainer/packs";
-import { rasterize } from "@/lib/trainer/raster";
-import { packPixels } from "@/lib/trainer/pack64";
+import { seededL2Ledger } from "@/lib/doodle/devSeed";
 import l1 from "@/data/projects/doodle-l1-two-jobs.json";
 import l2 from "@/data/projects/doodle-l2-teach-it.json";
 import l3 from "@/data/projects/doodle-l3-tester.json";
@@ -34,22 +31,6 @@ const STEPS = LESSONS.flatMap((L, li) =>
     goal: t.instructions as string | undefined, config: t.stageConfig,
   })),
 );
-
-/** Harness-only: a taught 4+4 Lesson-2 ledger from the prepared packs. */
-function seededL2(): DoodleLedger {
-  let l = emptyLedger("doodle-l2-teach-it");
-  const ids: string[] = []; const labels: Record<string, string> = {};
-  const cards = [...(getPack("doodle-l1-teacher")?.cards ?? []), ...(getPack("doodle-l1-tray")?.cards.filter((c) => !c.tag) ?? [])];
-  for (const pc of cards) {
-    const r = addCard(l, { source: "child", drawnAs: "train", intendedClassId: pc.classId, b64: packPixels(rasterize(pc.doodle)) });
-    if (!r.ok) continue;
-    l = r.ledger; ids.push(r.id); labels[r.id] = pc.classId;
-  }
-  const d = mintDataset(l, { cardIds: ids, labels, classOrder: ["circle", "triangle"], reason: "first-teach", basedOn: null });
-  if (!d.ok) return l;
-  const m = mintModel(d.ledger, { datasetId: d.id, k: 1, classOrder: ["circle", "triangle"], source: "child" });
-  return m.ok ? m.ledger : d.ledger;
-}
 
 const want = new URLSearchParams(location.search).get("step");
 const step = STEPS.find((s) => s.id === want) ?? STEPS[0];
@@ -72,7 +53,7 @@ function App() {
         {STEPS.map((s) => <a key={s.id} href={`?step=${s.id}`} style={pill(s.id === step.id)}>{s.title}</a>)}
       </div>
       <div style={{ display: "flex", gap: 8, padding: "6px 12px", alignItems: "center", borderBottom: "1px solid #e7e0f5" }}>
-        <button type="button" onClick={() => { setLedgers((m) => ({ ...m, "doodle-l2-teach-it": seededL2() })); setResetKey((n) => n + 1); }} style={{ fontSize: 12, fontWeight: 800, padding: "4px 10px", borderRadius: 999, border: "1px solid #cbbdf0", background: "#fff" }}>seed 4+4 (taught)</button>
+        <button type="button" onClick={() => { setLedgers((m) => ({ ...m, "doodle-l2-teach-it": seededL2Ledger() })); setResetKey((n) => n + 1); }} style={{ fontSize: 12, fontWeight: 800, padding: "4px 10px", borderRadius: 999, border: "1px solid #cbbdf0", background: "#fff" }}>seed 4+4 (taught)</button>
         <button type="button" onClick={() => { setLedgers(() => ({})); setResetKey((n) => n + 1); }} style={{ fontSize: 12, fontWeight: 800, padding: "4px 10px", borderRadius: 999, border: "1px solid #cbbdf0", background: "#fff" }}>reset ledger</button>
         <code style={{ fontSize: 11, color: "#6b6478", marginLeft: "auto" }}>{step.lesson} · cards {ledger.cards.length} · models {ledger.modelVersions.length} · trials {ledger.trials.length} · siblings {Object.keys(siblings).length}</code>
       </div>

@@ -379,6 +379,7 @@ export type LessonProject = {
   /** Authoring surface (additive + gated). "tap" = Level-1 tap-to-connect
    *  tray for pre-readers (no drag flyout, pan disabled). Omit = drag Blockly. */
   authoring?: "tap";
+  stageInPanel?: boolean;
   /** Immersive beats: LabConcepts board fills the panel with title + caption +
    *  navigation overlaid (opt-in; unset = classic card layout). */
   immersiveBeats?: boolean;

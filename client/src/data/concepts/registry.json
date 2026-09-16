@@ -2345,6 +2345,42 @@
       "icon": "🚫",
       "summary": "The learner always answers with one of its two names. Neither is your choice.",
       "body": "Your learner knows two names: circle and triangle. Draw a cloud, and it still says circle or triangle. It **always** picks one.\n\nSo a person checks first. **Use** the guess, **correct** it, or choose **neither**. Neither is your judgment, not a third group the learner learned.\n\n## Remember\n- Two names cannot name everything.\n- A guess is not a command.\n- Neither sends no signal."
+    },
+    {
+      "id": "checked-event",
+      "title": "A Checked Signal Is an Event",
+      "category": "ml-basics",
+      "level": "basic",
+      "icon": "✅",
+      "summary": "When a checked drawing is X, do this. Your blocks decide what happens.",
+      "body": "A **checked signal** is an event. When a person has checked the guess and said 'circle', your rule runs.\n\nThe guess did not write your blocks. **You** did. Open the world first, then play its action.\n\n## Remember\n- When a checked drawing is X → do.\n- Open a world before its action.\n- A code check tests your blocks without the model."
+    },
+    {
+      "id": "first-mismatch",
+      "title": "Find the First Mismatch",
+      "category": "ml-basics",
+      "level": "basic",
+      "icon": "🔎",
+      "summary": "Read the trace left to right. A guess problem is not a program problem.",
+      "body": "Read the trace from left to right: drawing, guess, check, response.\n\nIf the **guess** differs from the drawing, that is a guess problem. More examples might help.\n\nIf the guess was right but the **wrong world** opened, that is a program problem. Fix the blocks. Retraining will not.\n\n## Remember\n- Find the FIRST place the trace goes wrong.\n- Guess problem → look at examples.\n- Program problem → look at blocks."
+    },
+    {
+      "id": "clear-directions",
+      "title": "Directions a Guest Can Follow",
+      "category": "ml-basics",
+      "level": "basic",
+      "icon": "🪧",
+      "summary": "Draw, guess, check, discover. Say the limit too.",
+      "body": "A guest has not taken this class. They need four steps: **draw** a supported shape, **guess**, **check**, **discover** the world.\n\nAnd they need the limit: other pictures may get a wrong guess. You can choose neither.\n\n## Remember\n- Four steps, in order.\n- Check comes before discover.\n- Say what the tool cannot do."
+    },
+    {
+      "id": "honest-claim",
+      "title": "Say What I Made",
+      "category": "ml-basics",
+      "level": "basic",
+      "icon": "🏷️",
+      "summary": "I drew these examples and wrote these blocks. The studio supplied the rest.",
+      "body": "A strong portfolio says what you did and what you found, without pretending.\n\n**I** drew the teaching examples. **I** wrote the response blocks. **I** tested and changed it. The studio supplied the picture learner, the pad, the world art and the page.\n\n## Remember\n- Point to real evidence.\n- Name one limit.\n- Say what is yours and what was supplied."
     }
   ]
 }

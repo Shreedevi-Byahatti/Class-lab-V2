@@ -60,3 +60,45 @@ export const DOODLE_L6_SLIDES = deck([
 export const DOODLE_L6_CONCEPT_CHIPS: OnboardingChip[] = [
   { icon: "🚫", label: "Two Names Cannot Name Everything" }, { icon: "👀", label: "Guess, Then Check" },
 ];
+
+export const DOODLE_L7_SLIDES = deck([
+  ["✅", "A checked drawing is a signal.", "The learner guesses. A person checks. Then YOUR rule runs."],
+  ["🗺️", "Two worlds. Your choice.", "A circle could open the ocean. A triangle could launch a rocket. You decide."],
+  ["🧩", "When → open → play.", "One hat, one open-world block, one play block. That is a rule."],
+  ["🧪", "Check my code first.", "Test your blocks without the learner. Then try the real drawing."],
+  ["🌍", "Draw, check, discover.", "Draw one of your shapes. Check the guess. Watch your world react."],
+], "Open BlockLab 🧩");
+export const DOODLE_L7_CONCEPT_CHIPS: OnboardingChip[] = [
+  { icon: "✅", label: "A Checked Signal Is an Event" }, { icon: "👀", label: "Guess, Then Check" },
+];
+
+export const DOODLE_L8_SLIDES = deck([
+  ["🧑‍🤝‍🧑", "Someone else draws differently.", "Today a guest tries your creation. You watch, and you do not guide their hand."],
+  ["🔎", "Guess problem, or program problem?", "Read the trace left to right. Find the FIRST place it goes wrong."],
+  ["💬", "I expected. I saw. Could you try.", "A useful review names a behaviour. Never a person."],
+  ["🔧", "One change, one reason.", "Examples, blocks, or directions. Or keep it, and say why."],
+  ["🔁", "Ask a guest again.", "Did the evidence support your decision? A fresh drawing tells."],
+], "Open my studio 🔧");
+export const DOODLE_L8_CONCEPT_CHIPS: OnboardingChip[] = [
+  { icon: "🔎", label: "Find the First Mismatch" }, { icon: "✅", label: "A Checked Signal Is an Event" }, { icon: "📓", label: "Say What Happened" },
+];
+export const DOODLE_L9_SLIDES = deck([
+  ["🚪", "A guest will not know our lessons.", "They need a clear way to begin, and the truth about the limits."],
+  ["🪧", "Draw, guess, check, discover.", "Four picture directions. Check comes before discover."],
+  ["🎪", "Build your exhibit page.", "Your real cards, your real test, one real evidence card, honest credits."],
+  ["👀", "Watch a guest use it.", "Watch before you explain. Where do they pause?"],
+  ["🔧", "Finish the important things first.", "A broken control beats decoration. Wishes go to the next version."],
+], "Open my exhibit 🎪");
+export const DOODLE_L9_CONCEPT_CHIPS: OnboardingChip[] = [
+  { icon: "🪧", label: "Directions a Guest Can Follow" }, { icon: "🏷️", label: "Say What I Made" }, { icon: "👀", label: "Guess, Then Check" },
+];
+export const DOODLE_L10_SLIDES = deck([
+  ["🎪", "Expo day.", "Your creation becomes an exhibit. You make one final change and test it."],
+  ["✏️", "One change that makes it yours.", "Change an action, move a signal, or swap the two. Keep both signals working."],
+  ["🧑‍🤝‍🧑", "A final visitor.", "Each supported shape, then something outside. Keep the real results."],
+  ["🎤", "Show, explain, repair.", "One example. One limit. One small code surprise, fixed on a copy."],
+  ["🔒", "Approved, then shared.", "An adult approves who can open it. A link only when it really works."],
+], "Open the Expo 🎪");
+export const DOODLE_L10_CONCEPT_CHIPS: OnboardingChip[] = [
+  { icon: "✅", label: "A Checked Signal Is an Event" }, { icon: "🔎", label: "Find the First Mismatch" }, { icon: "🏷️", label: "Say What I Made" },
+];
