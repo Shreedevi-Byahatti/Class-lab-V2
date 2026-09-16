@@ -34,7 +34,7 @@ import { resolveDoodleWorld, roleForNewTrial } from "@/lib/doodle/fold";
 import { GATE_INITIAL, reduceGate, type GateState } from "@/lib/doodle/checkGate";
 import type { DoodleLedger, Judgment } from "@/lib/doodle/types";
 import { DOODLE_LESSON_ORDER, LEARNER_TOOL_NAME } from "@/lib/doodleWorld";
-import { BIG, CARD, GHOST, GREEN, INK, MUTED, OFF, Pill, PixelThumb, TrialStrip, cardPixels, makeApply, modelExamples, refusal, sameSet, type ModeProps } from "./DoodleBenchKit";
+import { BIG, CARD, GHOST, GREEN, INK, MUTED, MemoryNote, OFF, Pill, PixelThumb, TrialStrip, cardPixels, makeApply, modelExamples, refusal, sameSet, type ModeProps } from "./DoodleBenchKit";
 import { AuditMode, CompareMode, EvidenceMode } from "./DoodleBenchMore";
 
 export { cardPixels, modelExamples, LEARNER_TOOL_NAME };
@@ -77,7 +77,10 @@ export function DoodleBench({ config, ledger, siblings, onLedger, taskId, onWin,
   );
 
   return (
-    <div className="w-full h-full" style={{ overflow: "auto", padding: 12, background: "#f7f3ff", fontFamily: "inherit" }}>
+    // paddingBottom, not padding: the workspace floats a "Tips" strip over the
+    // bottom of this panel, and the bench's last control (L5's "Finish my
+    // audit", the "Next →" door) was rendering underneath it, cut in half.
+    <div className="w-full h-full" style={{ overflow: "auto", padding: 12, paddingBottom: 56, background: "#f7f3ff", fontFamily: "inherit" }}>
       {header}
       {config.mode === "learn" && <LearnMode {...mp} />}
       {config.mode === "test" && <TestMode {...mp} />}
@@ -87,7 +90,12 @@ export function DoodleBench({ config, ledger, siblings, onLedger, taskId, onWin,
       {config.mode === "audit" && <AuditMode {...mp} />}
       {note && <div role="status" style={{ marginTop: 8, fontWeight: 800, fontSize: 14, color: "#9a3412" }}>{note}</div>}
       {won && onAdvance && (
-        <div style={{ marginTop: 12 }}><button type="button" aria-label="Next drawing" style={BIG} onClick={onAdvance}>Next →</button></div>
+        // In a card, not loose on the background: a bare pill floating under
+        // the last panel read as a stray control rather than the way on.
+        <div style={{ ...CARD, marginTop: 12, display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+          <span style={{ fontWeight: 800, fontSize: 14, color: MUTED }}>✅ This step is done.</span>
+          <button type="button" aria-label="Next drawing" style={BIG} onClick={onAdvance}>Next →</button>
+        </div>
       )}
     </div>
   );
@@ -239,15 +247,17 @@ function TestMode({ config, ledger, world, apply, a, b, classOrder, classOf, win
       <div style={{ ...CARD, display: "flex", gap: 14, alignItems: "flex-start", flexWrap: "wrap" }}>
         <div className="flex flex-col gap-2">
           <div style={{ fontWeight: 900, fontSize: 15, color: INK }}>✏️ Test pad <Pill tone="#1d4ed8" bg="#dbeafe">not a teaching tray</Pill></div>
-          <DrawPad strokes={strokes} onChange={(s) => { setStrokes(s); }} onStrokeStart={() => { setVerdict(null); setGate((g) => reduceGate(g, { type: "strokes-changed" }).state); }} label="Draw a test" size={190} testId="doodle-test-pad" />
+          <DrawPad strokes={strokes} onChange={(s) => { setStrokes(s); }} onStrokeStart={() => { setVerdict(null); setGate((g) => reduceGate(g, { type: "strokes-changed" }).state); }} label="Draw a test" size={240} testId="doodle-test-pad" />
           <DrawPadControls strokes={strokes} onChange={(s) => { setStrokes(s); setVerdict(null); setGate((g) => reduceGate(g, { type: "strokes-changed" }).state); }} />
         </div>
         <div className="flex flex-col gap-2" style={{ flex: 1, minWidth: 240 }}>
           {!verdict ? (
             <>
-              <div style={{ fontWeight: 800, fontSize: 14, color: MUTED }}>{prompt ?? "Draw ONE new shape. Then ask for a guess."}</div>
+              <div style={{ fontWeight: 800, fontSize: 15, color: INK }}>{prompt ?? "Draw ONE new shape. Then ask for a guess."}</div>
               <button type="button" data-testid="doodle-guess" style={{ ...BIG, ...(blank ? OFF : {}) }} disabled={blank} onClick={guess}>🔍 Guess</button>
-              <div style={{ fontSize: 13, fontWeight: 700, color: "#6b7280" }}>Tests so far: {judged} of {need}</div>
+              {/* the count used to be a grey line here; the strip below carries
+                  it now, as places that fill in */}
+              <MemoryNote world={world} a={a} b={b} />
             </>
           ) : (
             <div className="flex flex-col gap-2" data-testid="doodle-verdict">
@@ -274,7 +284,7 @@ function TestMode({ config, ledger, world, apply, a, b, classOrder, classOf, win
           )}
         </div>
       </div>
-      <TrialStrip world={world} modelId={model.id} taskId={taskId} classOf={classOf} />
+      <TrialStrip world={world} modelId={model.id} taskId={taskId} classOf={classOf} slots={need} />
     </div>
   );
 }

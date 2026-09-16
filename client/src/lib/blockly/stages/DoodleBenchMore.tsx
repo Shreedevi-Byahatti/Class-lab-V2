@@ -296,9 +296,15 @@ export function AuditMode(p: ModeProps) {
               );
             })}
           </div>
-          <button type="button" data-testid="doodle-audit-finish" style={{ ...(changed ? GREEN : BIG), marginTop: 10, ...(allReviewed && !teaching ? {} : OFF) }} disabled={!allReviewed || teaching} onClick={finish}>
-            {teaching ? "Saving…" : changed ? `⚡ Teach again (${changed} label${changed > 1 ? "s" : ""} changed)` : "✅ Finish my audit (no changes needed)"}
-          </button>
+          {/* Sticky: eight cards push this past the fold, and the child was
+           *  left looking at a half-hidden button under the Tips strip with no
+           *  sign the step had a way out. A bigger tray only makes that worse,
+           *  so pin the way out instead of trimming rows to fit today's eight. */}
+          <div style={{ position: "sticky", bottom: -12, marginTop: 10, padding: "10px 0 12px", background: "#fff", borderTop: "2px solid #f1ecfb" }}>
+            <button type="button" data-testid="doodle-audit-finish" style={{ ...(changed ? GREEN : BIG), ...(allReviewed && !teaching ? {} : OFF) }} disabled={!allReviewed || teaching} onClick={finish}>
+              {teaching ? "Saving…" : changed ? `⚡ Teach again (${changed} label${changed > 1 ? "s" : ""} changed)` : "✅ Finish my audit (no changes needed)"}
+            </button>
+          </div>
         </div>
       ) : (
         <div style={{ ...CARD, fontWeight: 900, color: "#065f46" }} data-testid="doodle-audit-done">

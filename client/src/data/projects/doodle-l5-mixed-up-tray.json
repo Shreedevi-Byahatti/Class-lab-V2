@@ -29,7 +29,7 @@
   "tasks": [
     {
       "id": "inspect-before-repair",
-      "title": "Inspect before you repair",
+      "title": "Look before you fix",
       "stepType": "story",
       "track": "core",
       "estimatedMinutes": 3,
@@ -154,7 +154,7 @@
     },
     {
       "id": "wobbly-not-wrong",
-      "title": "A strange drawing is not always mislabeled",
+      "title": "Wobbly is not wrong",
       "stepType": "teach",
       "track": "core",
       "estimatedMinutes": 3,
@@ -215,7 +215,7 @@
     },
     {
       "id": "audit-my-tray",
-      "title": "Give your tray a careful check",
+      "title": "Check every card",
       "stepType": "practice",
       "track": "core",
       "difficulty": "hard",
@@ -278,7 +278,7 @@
     },
     {
       "id": "teach-again-only-if",
-      "title": "Does a change need teaching again?",
+      "title": "Teach again or not?",
       "stepType": "teach",
       "track": "core",
       "estimatedMinutes": 4,
@@ -449,7 +449,7 @@
     },
     {
       "id": "checked-collection",
-      "title": "A checked collection is useful work",
+      "title": "A checked collection",
       "stepType": "celebrate",
       "track": "core",
       "estimatedMinutes": 5,

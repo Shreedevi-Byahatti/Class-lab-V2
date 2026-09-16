@@ -95,24 +95,59 @@ export type ModeProps = {
 export const judgmentWord = (j: Judgment) => j === "matches" ? "✅ matched" : j === "not-what-i-drew" ? "❌ did not match" : j === "neither" ? "🚫 neither" : j === "unclear" ? "🤷 not sure" : "⚠️ no result";
 
 /* ── the truthful record: what happened in THESE tries ─────────────────── */
-export function TrialStrip({ world, modelId, taskId, classOf, title = "📓 What happened in these tries" }: { world: DoodleWorld; modelId: string; taskId?: string; classOf: ModeProps["classOf"]; title?: string }) {
+export function TrialStrip({ world, modelId, taskId, classOf, title = "📓 What happened in these tries", slots }: { world: DoodleWorld; modelId: string; taskId?: string; classOf: ModeProps["classOf"]; title?: string; slots?: number }) {
   const trials = (world.trialsByModel.get(modelId) ?? []).filter((t) => !taskId || t.taskId === taskId);
-  if (trials.length === 0) return null;
+  // `slots` = how many tries this step asks for. With it the strip is on screen
+  // from the FIRST moment, showing the shape of the work as empty places that
+  // fill in — the child can see "four fair tries" instead of reading it in a
+  // line of grey text under the button, and the bench is not two-thirds empty
+  // before they start. Without it the strip stays a pure record and hides when
+  // there is nothing to record.
+  const empty = Math.max(0, (slots ?? 0) - trials.length);
+  if (trials.length === 0 && empty === 0) return null;
   return (
     <div style={CARD} data-testid="doodle-trials">
-      <div style={{ fontWeight: 900, fontSize: 14, color: INK, marginBottom: 6 }}>{title}</div>
-      <div className="flex flex-wrap gap-3">
+      <div className="flex items-center gap-2" style={{ marginBottom: 8 }}>
+        <div style={{ fontWeight: 900, fontSize: 14, color: INK }}>{title}</div>
+        {slots ? <Pill tone="#1d4ed8" bg="#dbeafe">{trials.length} of {slots} done</Pill> : null}
+      </div>
+      <div className="flex flex-wrap" style={{ gap: 10 }}>
         {trials.map((t) => {
           const card = t.cardId ? world.cards.get(t.cardId) : undefined;
           const got = classOf(t.returned);
           return (
-            <div key={t.id} className="flex items-center gap-2" style={{ fontSize: 13, fontWeight: 700, color: MUTED }}>
+            <div key={t.id} className="flex items-center gap-2" style={{ fontSize: 13, fontWeight: 700, color: MUTED, background: "#faf7ff", border: "2px solid #ece5fb", borderRadius: 12, padding: "6px 10px" }}>
               <PixelThumb pixels={card ? cardPixels(card) : null} size={40} />
               <span>guess {got?.emoji ?? "?"} · {judgmentWord(t.judgment)}{t.role === "tried-before" ? " · tried before" : ""}</span>
             </div>
           );
         })}
+        {Array.from({ length: empty }, (_, i) => (
+          <div key={`slot-${i}`} className="flex items-center gap-2" aria-label={`try ${trials.length + i + 1}, not done yet`}
+            style={{ fontSize: 13, fontWeight: 700, color: "#9b93b4", border: "2px dashed #d8cff0", borderRadius: 12, padding: "6px 10px" }}>
+            <div style={{ width: 40, height: 40, borderRadius: 10, border: "2px dashed #d8cff0", display: "grid", placeItems: "center", fontSize: 17 }} aria-hidden>✏️</div>
+            <span>try {trials.length + i + 1}</span>
+          </div>
+        ))}
       </div>
+    </div>
+  );
+}
+
+/** What the learner actually remembers, shown as the two groups and their
+ *  counts. Before the first guess the test bench had nothing but a button on
+ *  that side of the card; this is the honest answer to "where does the guess
+ *  come from" and it is the same move the Grades 3-5 Lab makes with its
+ *  "may study these" panel. */
+export function MemoryNote({ world, a, b }: { world: DoodleWorld; a: DoodleClass; b: DoodleClass }) {
+  const ds = world.currentDataset;
+  if (!ds) return null;
+  const count = (id: string) => ds.cardIds.filter((c) => ds.labels[c] === id).length;
+  return (
+    <div className="flex items-center flex-wrap gap-2" style={{ fontSize: 13, fontWeight: 700, color: MUTED }}>
+      <span>It can only answer with what it remembers:</span>
+      <Pill tone="#3730a3" bg="#eef2ff">{a.emoji} {a.label} · {count(a.id)}</Pill>
+      <Pill tone="#3730a3" bg="#eef2ff">{b.emoji} {b.label} · {count(b.id)}</Pill>
     </div>
   );
 }

@@ -29,7 +29,7 @@
   "tasks": [
     {
       "id": "your-examples",
-      "title": "Your examples, your machine",
+      "title": "Your drawings teach it",
       "stepType": "story",
       "track": "core",
       "estimatedMinutes": 3,
@@ -262,7 +262,7 @@
     },
     {
       "id": "four-and-four-teach",
-      "title": "Make the collection ready",
+      "title": "Four and four",
       "stepType": "practice",
       "track": "core",
       "difficulty": "medium",
@@ -507,7 +507,7 @@
     },
     {
       "id": "first-model",
-      "title": "First model, not final model",
+      "title": "Your first model",
       "stepType": "celebrate",
       "track": "core",
       "estimatedMinutes": 4,

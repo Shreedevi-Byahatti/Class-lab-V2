@@ -66,7 +66,7 @@
     },
     {
       "id": "guess-or-program",
-      "title": "A guess problem or a program problem?",
+      "title": "Guess or program?",
       "stepType": "teach",
       "track": "core",
       "estimatedMinutes": 6,
@@ -117,7 +117,7 @@
     },
     {
       "id": "fresh-hand-fresh-test",
-      "title": "A fresh hand, a fresh test",
+      "title": "A fresh pair of hands",
       "stepType": "practice",
       "track": "core",
       "difficulty": "medium",
@@ -236,7 +236,7 @@
     },
     {
       "id": "choose-a-reasoned-step",
-      "title": "Choose a reasoned next step",
+      "title": "Choose your next step",
       "stepType": "teach",
       "track": "core",
       "estimatedMinutes": 5,
@@ -532,7 +532,7 @@
     },
     {
       "id": "met-a-real-user",
-      "title": "Your creation met a real user",
+      "title": "It met a real user",
       "stepType": "celebrate",
       "track": "core",
       "estimatedMinutes": 2,

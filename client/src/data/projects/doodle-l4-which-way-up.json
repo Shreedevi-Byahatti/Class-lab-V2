@@ -29,7 +29,7 @@
   "tasks": [
     {
       "id": "the-guest-draws-differently",
-      "title": "The guest draws differently",
+      "title": "A different way up",
       "stepType": "story",
       "track": "core",
       "estimatedMinutes": 3,
@@ -66,7 +66,7 @@
     },
     {
       "id": "more-ways-up",
-      "title": "More copies or more kinds?",
+      "title": "More kinds, not copies",
       "stepType": "teach",
       "track": "core",
       "estimatedMinutes": 6,
@@ -237,7 +237,7 @@
     },
     {
       "id": "add-with-a-purpose",
-      "title": "Add examples with a purpose",
+      "title": "Add one on purpose",
       "stepType": "practice",
       "track": "core",
       "difficulty": "medium",
@@ -300,7 +300,7 @@
     },
     {
       "id": "compare",
-      "title": "Retest, then try something fresh",
+      "title": "Retest, then test new",
       "stepType": "practice",
       "track": "core",
       "difficulty": "hard",
@@ -458,7 +458,7 @@
     },
     {
       "id": "changed-for-a-reason",
-      "title": "You changed something for a reason",
+      "title": "Changed for a reason",
       "stepType": "celebrate",
       "track": "core",
       "estimatedMinutes": 3,

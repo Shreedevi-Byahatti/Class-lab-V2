@@ -66,7 +66,7 @@
     },
     {
       "id": "new-or-same",
-      "title": "New picture, or the same picture?",
+      "title": "New picture or same?",
       "stepType": "teach",
       "track": "core",
       "estimatedMinutes": 6,
@@ -291,7 +291,7 @@
     },
     {
       "id": "confusion-card",
-      "title": "Start the confusion collection",
+      "title": "Save a mix-up",
       "stepType": "practice",
       "track": "core",
       "difficulty": "hard",
@@ -449,7 +449,7 @@
     },
     {
       "id": "notebook-truth",
-      "title": "Your notebook tells the truth",
+      "title": "Your honest notebook",
       "stepType": "celebrate",
       "track": "core",
       "estimatedMinutes": 5,

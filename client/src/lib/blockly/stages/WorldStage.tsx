@@ -199,17 +199,18 @@ export const WorldStage = forwardRef<MazeStageRef, Props>(function WorldStage({ 
       </div>
       {/* ── bench ── */}
       <div style={{ flex: 1, minHeight: 0, overflow: "auto", padding: 10, background: "#f7f3ff" }}>
-        <CheckBench config={config} projectId={projectId} taskId={taskId} classOrder={classOrder} classOf={classOf} listening={listening} busy={busy} emit={emit} traces={traces} />
+        <CheckBench config={config} projectId={projectId} taskId={taskId} classOrder={classOrder} classOf={classOf} listening={listening} busy={busy} emit={emit} traces={traces} plan={savedPlan} />
       </div>
     </div>
   );
 });
 
 /* ── the check bench: pad → guess → gate; Check My Code; the trace strip ── */
-function CheckBench({ config, projectId, taskId, classOrder, classOf, listening, busy, emit, traces }: {
+function CheckBench({ config, projectId, taskId, classOrder, classOf, listening, busy, emit, traces, plan }: {
   config: WorldConfig; projectId: string; taskId: string; classOrder: string[];
   classOf: (id: string | null | undefined) => WorldConfig["classes"][number] | null;
   listening: boolean; busy: boolean; emit: (e: GateEmit) => void; traces: Trace[];
+  plan: DoodleWorld["plan"];
 }) {
   const [a, b] = config.classes;
   const projects = useStore((s) => s.projects);
@@ -334,6 +335,21 @@ function CheckBench({ config, projectId, taskId, classOrder, classOf, listening,
             <button type="button" data-testid={`codecheck-${b.id}`} style={GHOST} onClick={() => codecheck(b.id)}>{b.emoji} test {b.label}</button>
           </div>
         </div>
+        {/* The plan the child wrote in Lesson 7 is what they are building the
+         *  blocks to match, and getResult already marks a code check against
+         *  it — but it was only ever visible on the step where they chose it,
+         *  leaving this rail blank below the check card while they built from
+         *  memory. */}
+        {plan && (
+          <div style={{ ...CARD, minWidth: 220 }} data-testid="doodle-plan">
+            <div style={{ fontWeight: 900, fontSize: 14, color: INK, marginBottom: 6 }}>📋 Your plan</div>
+            {[plan.a, plan.b].map((side) => (
+              <div key={side.classId} style={{ fontSize: 13, fontWeight: 700, color: MUTED, lineHeight: 1.7 }}>
+                {classOf(side.classId)?.emoji} {classOf(side.classId)?.label} → 🌍 {WORLDS[side.world]?.label ?? side.world} → 🎬 {ACTIONS[side.action]?.label ?? side.action}
+              </div>
+            ))}
+          </div>
+        )}
       </div>
       {note && <div role="status" style={{ fontWeight: 800, fontSize: 13.5, color: "#9a3412" }}>{note}</div>}
       {traces.length > 0 && (

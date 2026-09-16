@@ -28,7 +28,7 @@
   "tasks": [
     {
       "id": "the-invitation",
-      "title": "An invitation for a maker",
+      "title": "An invitation",
       "stepType": "story",
       "track": "core",
       "estimatedMinutes": 3,
@@ -131,7 +131,7 @@
     },
     {
       "id": "meet-the-picture-learner",
-      "title": "Meet the picture learner",
+      "title": "Meet the learner",
       "stepType": "guided",
       "track": "core",
       "difficulty": "medium",
@@ -205,7 +205,7 @@
     },
     {
       "id": "still-a-guess",
-      "title": "A result is still a guess",
+      "title": "Still just a guess",
       "stepType": "teach",
       "track": "core",
       "estimatedMinutes": 3,
@@ -279,7 +279,7 @@
     },
     {
       "id": "try-your-own-drawing",
-      "title": "Try your own drawing on it",
+      "title": "Try your own drawing",
       "stepType": "practice",
       "track": "core",
       "difficulty": "medium",

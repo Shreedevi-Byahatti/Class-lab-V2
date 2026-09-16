@@ -28,7 +28,7 @@
   "tasks": [
     {
       "id": "signals-need-a-response",
-      "title": "Your signals need a response",
+      "title": "Make something happen",
       "stepType": "story",
       "track": "core",
       "estimatedMinutes": 3,
@@ -212,7 +212,7 @@
     },
     {
       "id": "program-is-your-decision",
-      "title": "The program is your decision",
+      "title": "You decide the program",
       "stepType": "teach",
       "track": "core",
       "estimatedMinutes": 3,
@@ -485,7 +485,7 @@
     },
     {
       "id": "creation-taking-shape",
-      "title": "A real creation is taking shape",
+      "title": "It is taking shape",
       "stepType": "celebrate",
       "track": "core",
       "estimatedMinutes": 2,

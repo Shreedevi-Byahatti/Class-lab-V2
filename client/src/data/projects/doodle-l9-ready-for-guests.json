@@ -29,7 +29,7 @@
   "tasks": [
     {
       "id": "guest-wont-know",
-      "title": "A guest will not know our lessons",
+      "title": "A guest knows nothing",
       "stepType": "story",
       "track": "core",
       "estimatedMinutes": 3,
@@ -169,7 +169,7 @@
     },
     {
       "id": "tell-the-whole-story",
-      "title": "Tell the whole maker story",
+      "title": "Tell the whole story",
       "stepType": "teach",
       "track": "core",
       "estimatedMinutes": 3,
@@ -282,7 +282,7 @@
     },
     {
       "id": "finish-important-first",
-      "title": "Finish the important things first",
+      "title": "Most important first",
       "stepType": "teach",
       "track": "core",
       "estimatedMinutes": 5,
@@ -432,7 +432,7 @@
     },
     {
       "id": "ready-for-expo",
-      "title": "Ready for a final build and show",
+      "title": "Ready for the Expo",
       "stepType": "celebrate",
       "track": "core",
       "estimatedMinutes": 3,

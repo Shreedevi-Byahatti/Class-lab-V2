@@ -65,7 +65,7 @@
     },
     {
       "id": "missing-third-drawer",
-      "title": "The missing third drawer",
+      "title": "No third drawer",
       "stepType": "teach",
       "track": "core",
       "estimatedMinutes": 6,
@@ -115,7 +115,7 @@
     },
     {
       "id": "mystery-trials",
-      "title": "Try something outside the groups",
+      "title": "Draw something else",
       "stepType": "practice",
       "track": "core",
       "difficulty": "hard",
@@ -179,7 +179,7 @@
     },
     {
       "id": "guess-not-command",
-      "title": "A guess is not a command",
+      "title": "A guess is not an order",
       "stepType": "teach",
       "track": "core",
       "estimatedMinutes": 3,
@@ -238,7 +238,7 @@
     },
     {
       "id": "use-correct-decline",
-      "title": "Use it, correct it, or decline",
+      "title": "Use, fix, or say no",
       "stepType": "teach",
       "track": "core",
       "estimatedMinutes": 8,
@@ -290,7 +290,7 @@
     },
     {
       "id": "explain-the-limit",
-      "title": "Explain the limit to a guest",
+      "title": "Explain your limit",
       "stepType": "practice",
       "track": "core",
       "difficulty": "medium",
@@ -450,7 +450,7 @@
     },
     {
       "id": "person-in-charge",
-      "title": "You kept the person in charge",
+      "title": "You stayed in charge",
       "stepType": "celebrate",
       "track": "core",
       "estimatedMinutes": 5,
