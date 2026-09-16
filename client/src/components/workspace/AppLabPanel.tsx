@@ -6,6 +6,7 @@ import type { ConsoleEntry } from "@/components/workspace/ConsolePanel";
 import "blockly/blocks";
 import { javascriptGenerator } from "blockly/javascript";
 import { installBlocklyLocale } from "@/lib/blockly/locale";
+import { registerBlocklyChaffHider } from "@/lib/blockly/chaff";
 // @blockly/continuous-toolbox renders the toolbox + flyout as Scratch's
 // always-open palette UX. The plugin REQUIRES registerContinuousToolbox()
 // to be called once at module load so Blockly knows the string component
@@ -24,14 +25,10 @@ import { setDoodleClasses } from "@/lib/blockly/blocks-world"; // registers dood
 import { WorldStage } from "@/lib/blockly/stages/WorldStage";
 import type { WorldConfig } from "@/data/projects/schema";
 import { MazeStage, type MazeStageRef, type MazeConfig } from "@/lib/blockly/stages/MazeStage";
-import { ScavengeStage, type ScavengeConfig } from "@/lib/blockly/stages/ScavengeStage";
 import { WorkshopStage, type WorkshopConfig } from "@/lib/blockly/stages/WorkshopStage";
 import { ShootoutStage } from "@/lib/blockly/stages/ShootoutStage";
 import { type ShootoutConfig, resolveStrikerConfig } from "@/lib/blockly/stages/shootoutSim";
 import { ArcheryStage, type ArcheryConfig } from "@/lib/blockly/stages/ArcheryStage";
-import { CockpitStage, type CockpitConfig } from "@/lib/blockly/stages/CockpitStage";
-import { ToyRoomStage, type ToyRoomConfig } from "@/lib/blockly/stages/ToyRoomStage";
-import { TurtleStage, type TurtleConfig } from "@/lib/blockly/stages/TurtleStage";
 import { SinkStage, type SinkConfig } from "@/lib/blockly/stages/SinkStage";
 import { type StageType, isPathStage, hasGetResult } from "@/lib/blockly/stages/registry";
 import { refreshAssetPicker } from "@/lib/blockly/blocks";
@@ -51,6 +48,12 @@ const TAP_TRAY_H = 112;
 
 // Wire English translations (+ kid-vocabulary overrides) into Blockly.
 installBlocklyLocale();
+// Let Blockly-free chunks (LevelCompleteSplash) force-close an open field
+// editor without importing blockly/core (see lib/blockly/chaff.ts).
+registerBlocklyChaffHider(() => {
+  Blockly.WidgetDiv.hide();
+  Blockly.DropDownDiv.hideWithoutAnimation();
+});
 
 /**
  * Built-in pet roster, the kid picks one as their character on first open
@@ -269,7 +272,7 @@ export function AppLabPanel({
    *  still read the stage's handlers + getResult at run time. */
   externalMazeStageRef?: React.MutableRefObject<MazeStageRef | null>;
   /** When the stage is embedded in the parent (SproutSidebar), tap events on
-   *  a tappable stage (e.g. the L4 ToyRoomStage toy) must still reach this
+   *  a tappable stage (e.g. the L4 SinkStage toy) must still reach this
    *  panel's AppLabRun. The parent shares this ref; we point it at our
    *  onCharacterTap so the embedded stage can fire taps into the worker. */
   externalTapRef?: React.MutableRefObject<((spriteId: string) => void) | null>;
@@ -813,7 +816,7 @@ export function AppLabPanel({
     runRef.current?.tap(spriteId);
   }, []);
   // Share the tap fn with the parent so a stage embedded in SproutSidebar
-  // (e.g. the L4 ToyRoomStage toy) can route taps into this panel's run.
+  // (e.g. the L4 SinkStage toy) can route taps into this panel's run.
   useEffect(() => {
     if (externalTapRef) externalTapRef.current = onCharacterTap;
     return () => { if (externalTapRef) externalTapRef.current = null; };
@@ -1333,16 +1336,6 @@ export function AppLabPanel({
             >
               {showPetPicker ? (
                 <PetPicker onPick={pickPet} />
-              ) : stageType === "scavenge" ? (
-                <ScavengeStage
-                  ref={mazeStageRef}
-                  config={(stageConfig ?? {
-                    gridSize: { cols: 6, rows: 3 },
-                    startPos: { x: 0, y: 1 },
-                    targetPos: { x: 5, y: 1 },
-                    obstacles: [],
-                  }) as ScavengeConfig}
-                />
               ) : stageType === "workshop" ? (
                 <WorkshopStage
                   ref={mazeStageRef}
@@ -1369,11 +1362,6 @@ export function AppLabPanel({
                   taskId={project?.currentTaskId ?? ""}
                   running={status === "running"}
                 />
-              ) : stageType === "cockpit" ? (
-                <CockpitStage
-                  ref={mazeStageRef}
-                  config={(stageConfig ?? {}) as CockpitConfig}
-                />
               ) : stageType === "maze" ? (
                 <MazeStage
                   ref={mazeStageRef}
@@ -1383,17 +1371,6 @@ export function AppLabPanel({
                     targetPos: { x: 0, y: 0 },
                     obstacles: [],
                   }) as MazeConfig}
-                />
-              ) : stageType === "toyroom" ? (
-                <ToyRoomStage
-                  ref={mazeStageRef}
-                  config={(stageConfig ?? { length: 5 }) as ToyRoomConfig}
-                  onToyTap={onCharacterTap}
-                />
-              ) : stageType === "turtle" ? (
-                <TurtleStage
-                  ref={mazeStageRef}
-                  config={(stageConfig ?? { free: true }) as TurtleConfig}
                 />
               ) : stageType === "sink" ? (
                 <SinkStage

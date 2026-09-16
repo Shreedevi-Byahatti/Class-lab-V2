@@ -1,117 +1,10 @@
 /**
- * Pre-loaded Blockly workspace for the `magic-pet` lesson.
+ * Seed Blockly workspaces for App Lab projects. AppLabPanel loads the matching
+ * seed on first-open, when a project has nothing saved yet.
  *
- * Encodes the game template the kid sees the first time they open App Lab
- * for this project. They can hit ▶ right away and play; tasks 3 + 4 ask
- * them to TWEAK one block and ADD one block respectively (not build from
- * scratch, way too much for Grade 1 in 30 min).
- *
- * The shape mirrors `Blockly.serialization.workspaces.save()` output so we
- * can feed it straight to `Blockly.serialization.workspaces.load(seed, ws)`.
- *
- * The game loop (read top-to-bottom in the Blockly UI):
- *   when 🟢 clicked
- *     set [score] to 0
- *     repeat 5 times:
- *       if (show_answer_buttons (ask_math_problem easy))
- *         change [score] by 1
- *         character says "Yes!" for 1 sec
- *       else
- *         character says "Try again!" for 1 sec
- *
- * Task 3 ("make it harder") asks the kid to change the math-problem
- * dropdown from "easy" to "medium". Task 4 ("add a prize") asks them to
- * drop in an `if score = 5 → generate sticker → set background` chain.
+ * (Legacy filename: this module once carried the parked `magic-pet` seed too;
+ * today it holds the shared green-flag-hat seed for the Robo and Tiny modules.)
  */
-
-export const MAGIC_PET_SEED = {
-  blocks: {
-    languageVersion: 0,
-    blocks: [
-      {
-        type: "event_when_flag_clicked",
-        id: "seed_hat",
-        x: 24,
-        y: 24,
-        next: {
-          block: {
-            type: "variables_set",
-            id: "seed_init_score",
-            fields: { VAR: { id: "var_score", name: "score" } },
-            inputs: {
-              VALUE: {
-                shadow: { type: "math_number", id: "seed_zero", fields: { NUM: 0 } },
-              },
-            },
-            next: {
-              block: {
-                type: "controls_repeat_ext",
-                id: "seed_loop",
-                inputs: {
-                  TIMES: {
-                    shadow: { type: "math_number", id: "seed_five", fields: { NUM: 5 } },
-                  },
-                  DO: {
-                    block: {
-                      type: "controls_if",
-                      id: "seed_if_correct",
-                      inputs: {
-                        IF0: {
-                          block: {
-                            type: "gameui_show_answer_buttons",
-                            id: "seed_buttons",
-                            inputs: {
-                              PROBLEM: {
-                                block: {
-                                  type: "ai_ask_math_problem",
-                                  id: "seed_math",
-                                  fields: { LEVEL: "easy" },
-                                },
-                              },
-                            },
-                          },
-                        },
-                        DO0: {
-                          block: {
-                            type: "math_change",
-                            id: "seed_incr_score",
-                            fields: { VAR: { id: "var_score", name: "score" } },
-                            inputs: {
-                              DELTA: {
-                                shadow: { type: "math_number", id: "seed_one", fields: { NUM: 1 } },
-                              },
-                            },
-                            next: {
-                              block: {
-                                type: "looks_say_for_seconds",
-                                id: "seed_say_yes",
-                                inputs: {
-                                  TEXT: {
-                                    shadow: { type: "text", id: "seed_yes_t", fields: { TEXT: "Yes!" } },
-                                  },
-                                  DURATION: {
-                                    shadow: { type: "math_number", id: "seed_say_yes_d", fields: { NUM: 1 } },
-                                  },
-                                },
-                              },
-                            },
-                          },
-                        },
-                      },
-                    },
-                  },
-                },
-              },
-            },
-          },
-        },
-      },
-    ],
-  },
-  variables: [
-    { name: "score", id: "var_score" },
-  ],
-};
 
 /**
  * Robot Home seed, just the green-flag hat block, sitting empty. The kid
@@ -139,9 +32,6 @@ export const ROBOT_HOME_SEED = {
  * first-open when nothing is saved yet.
  */
 export const SEED_BY_PROJECT: Record<string, unknown> = {
-  // PARKED: magic-pet, project hidden from the catalog (see
-  // data/projects/PARKED.md). Restore this entry to re-enable its seed.
-  // "magic-pet": MAGIC_PET_SEED,
   "robot-home": ROBOT_HOME_SEED,
   // Robo's Big Day Out uses the same empty-canvas seed as Robot Home ,
   // a fresh green-flag hat per level so the kid builds from scratch.
@@ -166,7 +56,3 @@ export const SEED_BY_PROJECT: Record<string, unknown> = {
   // semantics can't make the canvas un-winnable.
   "archery-game": ROBOT_HOME_SEED,
 };
-
-// Keep TS happy while the entry above is parked, MAGIC_PET_SEED stays
-// exported for the day magic-pet returns to the catalog.
-void MAGIC_PET_SEED;

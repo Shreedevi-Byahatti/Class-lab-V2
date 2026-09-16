@@ -847,7 +847,7 @@ const CF = { pink: "#f5588f", blue: "#5b8def", gold: "#f4b942", empty: "#fdeede"
  *  the part that completed the ten: on "8 + 5", the 2 that finishes the frame
  *  and the 3 left over were both blue, so the split of the 5 into 2 + 3 — the
  *  whole reason the 5 was broken up — was invisible. Gold marks the leftover. */
-function TenFrameFig({ frame, a, b, extra = 0, extraFilled, sentence, token, inQuestion }: { frame: number; a: number; b: number; extra?: number; extraFilled?: number; sentence?: string; token?: string; inQuestion?: boolean }) {
+function TenFrameFig({ frame, a, b, extra = 0, extraFilled, sentence, token, inQuestion, extraColor = "gold" }: { frame: number; a: number; b: number; extra?: number; extraFilled?: number; sentence?: string; token?: string; inQuestion?: boolean; extraColor?: "gold" | "blue" }) {
   const lit = extraFilled ?? extra; // default: the loose candies are ones the child HAS
   const rows = frame > 5 ? 2 : 1;
   const cols = Math.ceil(frame / rows);
@@ -876,7 +876,7 @@ function TenFrameFig({ frame, a, b, extra = 0, extraFilled, sentence, token, inQ
   const line = sentence !== undefined
     ? (sentence ? <span>{sentence}</span> : null)
     : isMakeTen
-      ? <span><Num v={a} col={CF.pink} /> + <Num v={b} col={CF.blue} /> = {frame}, and <Num v={extra} col="#b8860b" /> more = {frame + extra}</span>
+      ? <span><Num v={a} col={CF.pink} /> + <Num v={b} col={CF.blue} /> = {frame}, and <Num v={extra} col={extraColor === "blue" ? CF.blue : "#b8860b"} /> more = {frame + extra}</span>
       : null;
   return (
     <div style={{ display: "inline-flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
@@ -888,7 +888,7 @@ function TenFrameFig({ frame, a, b, extra = 0, extraFilled, sentence, token, inQ
           <>
             <span aria-hidden style={{ fontSize: 22, fontWeight: 900, color: "#7a8296" }}>+</span>
             <div style={{ display: "inline-flex", gap: 7 }}>
-              {Array.from({ length: extra }, (_, i) => <Cell key={i} c={i < lit ? "g" : "e"} loose />)}
+              {Array.from({ length: extra }, (_, i) => <Cell key={i} c={i < lit ? (extraColor === "blue" ? "b" : "g") : "e"} loose />)}
             </div>
           </>
         ) : null}
@@ -1496,7 +1496,7 @@ export function QuestionFigure({ figure, compact, projectId }: { figure: NonNull
   if (figure.kind === "linearGraph") return <LinearGraphFigure window={figure.window} equalAxis={figure.equalAxis} xLabel={figure.xLabel} yLabel={figure.yLabel} lines={figure.lines} triangles={figure.triangles} points={figure.points} compact={compact} />;
   // Authored keys the mirror type does not carry yet — see BeatExtras/FigureExtras.
   const ex = figure as NonNullable<LessonTheoryBeat["figure"]> & FigureExtras;
-  if (figure.kind === "tenFrame") return <TenFrameFig frame={figure.frame} a={figure.a} b={figure.b ?? 0} extra={figure.extra ?? 0} extraFilled={figure.extraFilled} sentence={ex.sentence} token={ex.token} inQuestion={compact} />;
+  if (figure.kind === "tenFrame") return <TenFrameFig frame={figure.frame} a={figure.a} b={figure.b ?? 0} extra={figure.extra ?? 0} extraFilled={figure.extraFilled} extraColor={figure.extraColor} sentence={ex.sentence} token={ex.token} inQuestion={compact} />;
   if (figure.kind === "bondCherry") return <BondCherryFig whole={figure.whole} a={figure.a} b={figure.b} />;
   if (figure.kind === "bondStaircase") return <BondStaircaseFig whole={figure.whole} filled={figure.filled ?? 0} caption={ex.caption} />;
   // In a QUESTION the card must fit stem + figure + 3 options, so bondScene renders as

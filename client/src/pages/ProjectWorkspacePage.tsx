@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazyRetry } from "@/lib/lazyRetry";
 import { LevelCompleteSplash } from "@/components/workspace/LevelCompleteSplash";
 import { ChapterCompleteSplash } from "@/components/workspace/ChapterCompleteSplash";
 import { useNavigate, useParams } from "react-router-dom";
@@ -13,15 +14,14 @@ import { ShellSidebar } from "@/components/workspace/ShellSidebar";
 import { CodeLabSidebar } from "@/components/workspace/CodeLabSidebar";
 import { PhonePreview, type PhonePreviewHandle, type PreviewMsg } from "@/components/workspace/PhonePreview";
 import { assembleDoc, type WebFile } from "@/lib/webPreview";
-import { WebBlockLab } from "@/components/workspace/WebBlockLab";
 import type { MazeStageRef } from "@/lib/blockly/stages/MazeStage";
-import { PizzaStage, type PizzaConfig } from "@/lib/blockly/stages/PizzaStage";
-import { CandyStage, type CandyConfig } from "@/lib/blockly/stages/CandyStage";
-import { TowerStage, type TowerStageConfig } from "@/lib/blockly/stages/TowerStage";
-import { ProbabilityStage, type ProbabilityConfig } from "@/lib/blockly/stages/ProbabilityStage";
-import { LinearStage, type LinearConfig } from "@/lib/blockly/stages/LinearStage";
-import { BridgeStage, type BridgeConfig } from "@/lib/blockly/stages/BridgeStage";
-import { CoordStage, type CoordConfig } from "@/lib/blockly/stages/CoordStage";
+import type { PizzaConfig } from "@/lib/blockly/stages/PizzaStage";
+import type { CandyConfig } from "@/lib/blockly/stages/CandyStage";
+import type { TowerStageConfig } from "@/lib/blockly/stages/TowerStage";
+import type { ProbabilityConfig } from "@/lib/blockly/stages/ProbabilityStage";
+import type { LinearConfig } from "@/lib/blockly/stages/LinearStage";
+import type { BridgeConfig } from "@/lib/blockly/stages/BridgeStage";
+import type { CoordConfig } from "@/lib/blockly/stages/CoordStage";
 import { TrainerStage, resolveTrainerConfig, packPixels, type TrainerConfig } from "@/lib/blockly/stages/TrainerStage";
 import { DoodleStage } from "@/lib/blockly/stages/DoodleStage";
 import type { DoodleConfig } from "@/data/projects/schema";
@@ -33,7 +33,6 @@ import { RoboOnboardingOverlay } from "@/components/workspace/RoboOnboardingOver
 import { getOnboarding } from "@/data/projects/onboarding";
 import { QuizModal } from "@/components/workspace/QuizModal";
 import { ChatPanel } from "@/components/workspace/ChatPanel";
-import { AppLabPanel } from "@/components/workspace/AppLabPanel";
 // (AppLabSidebarToolbox kept in repo for reference; not used now that
 // continuous-toolbox renders the category rail + palette natively.)
 // NotesPanel intentionally un-mounted (P0.2): Notes was dropped from the bottom
@@ -90,17 +89,46 @@ function blipCardsForBench(
 import { GenerateVideoModal } from "@/components/tools/GenerateVideoModal";
 import { NewCodeFileModal } from "@/components/tools/NewCodeFileModal";
 import { UploadModal } from "@/components/tools/UploadModal";
-import { getPyodide, runPython, gradeSolution, uint8ToBase64, uint8ToDataUrl } from "@/lib/pyodide";
+import { getPyodide, isPyodideReady, runPython, gradeSolution, uint8ToBase64, uint8ToDataUrl } from "@/lib/pyodide";
 import { shouldPersist } from "@/lib/runOutputs";
 import { apiListLibrary, apiSaveOutput, apiWhoami } from "@/lib/api";
 import { isStudentSession, getStudentInfo } from "@/lib/studentSession";
 import { computeBypass } from "@/components/auth/AuthGate";
 import { isK2AgeBand } from "@/lib/gradeMode";
-import { isRoboProject } from "@/lib/blockly/toolbox";
 import { isPaidContent, isStudentVisible } from "@/lib/catalog";
 import { TeacherKeyFab } from "@/components/workspace/TeacherKeyCard";
 import projectIndex from "@/data/projects/index.json";
 import { HATCH_NAME, resolveBlipCards } from "@/lib/blipCarry";
+
+// The two Blockly hosts are their own chunks: every lesson used to download
+// Blockly (+ every custom block set) inside this page's chunk, including the
+// math lessons that never show a block. Module scope, so the components keep
+// their identity across renders.
+const AppLabPanel = lazy(() => lazyRetry(() => import("@/components/workspace/AppLabPanel").then((m) => ({ default: m.AppLabPanel }))));
+const WebBlockLab = lazy(() => lazyRetry(() => import("@/components/workspace/WebBlockLab").then((m) => ({ default: m.WebBlockLab }))));
+
+// The math/game stage boards are code-split for the same reason: a pizza lesson
+// no longer ships the tower, coord, probability, linear, … boards it never
+// renders (they used to all sit in this page's chunk). Each is a named export,
+// hence the default-remap shim; lazyRetry survives a mid-download wifi blip the
+// same way the two hosts above do. (TrainerStage stays static for now — its
+// helpers are called synchronously in render; it splits in a follow-up.)
+const PizzaStage = lazy(() => lazyRetry(() => import("@/lib/blockly/stages/PizzaStage").then((m) => ({ default: m.PizzaStage }))));
+const CandyStage = lazy(() => lazyRetry(() => import("@/lib/blockly/stages/CandyStage").then((m) => ({ default: m.CandyStage }))));
+const TowerStage = lazy(() => lazyRetry(() => import("@/lib/blockly/stages/TowerStage").then((m) => ({ default: m.TowerStage }))));
+const ProbabilityStage = lazy(() => lazyRetry(() => import("@/lib/blockly/stages/ProbabilityStage").then((m) => ({ default: m.ProbabilityStage }))));
+const LinearStage = lazy(() => lazyRetry(() => import("@/lib/blockly/stages/LinearStage").then((m) => ({ default: m.LinearStage }))));
+const BridgeStage = lazy(() => lazyRetry(() => import("@/lib/blockly/stages/BridgeStage").then((m) => ({ default: m.BridgeStage }))));
+const CoordStage = lazy(() => lazyRetry(() => import("@/lib/blockly/stages/CoordStage").then((m) => ({ default: m.CoordStage }))));
+
+/** Fills the BlockLab tab slot while its chunk downloads (first open per session). */
+function BlockLabLoading() {
+  return (
+    <div className="flex-1 min-h-0 w-full h-full flex items-center justify-center text-sm" style={{ color: "var(--ctp-subtext0)" }}>
+      Loading BlockLab…
+    </div>
+  );
+}
 
 /** Only catalog-listed projects are loadable, parked projects keep their
  *  code + JSON in the repo (see data/projects/PARKED.md) but can't be
@@ -185,6 +213,16 @@ export function ProjectWorkspacePage() {
       !(routeStudent?.unlocked ?? []).includes(projectId)
     );
   const [lesson, setLesson] = useState<LessonProject | null>(null);
+
+  // Per-page browser title: the lesson name, so tabs are identifiable (teachers
+  // often run several ClassLab tabs at once) and any distilled/reader-mode view
+  // shows the lesson instead of the generic "build, code, ship" tagline. Restore
+  // the default on unmount.
+  useEffect(() => {
+    const prev = document.title;
+    document.title = lesson?.title ? `${lesson.title} · ClassLab` : "ClassLab";
+    return () => { document.title = prev; };
+  }, [lesson?.title]);
 
   const navigate = useNavigate();
   const markProjectComplete = useStore((s) => s.markProjectComplete);
@@ -444,16 +482,33 @@ export function ProjectWorkspacePage() {
     })();
   }, [projectId, ensureProject, loadProject, loadBlipCarry, putAssets, setCurrentTask, startTimer]);
 
-  // Warm Pyodide on workspace entry. Moved off the global App mount so
-  // landing/rooms/concepts/library never fetch the multi-MB CDN wasm; only
-  // ProjectWorkspacePage runs Python (runPython below), and getPyodide() is a
-  // window singleton so re-mounts are no-ops. This is the earliest point a
-  // Python lesson could need it, so there's no cold-start regression.
+  // Warm Pyodide on workspace entry, but ONLY when this lesson can actually run
+  // Python: a python-runtime lesson with a python code tab (same rule as the
+  // tab list below: starterCode or a saved buffer, language python/default), or
+  // a project that already holds a free `code:` file. Math and Blockly lessons
+  // (pizza, tiny, robo, ...) never run Python, and the multi-MB CDN wasm was
+  // competing with their lesson art on classroom networks. run() and
+  // gradeSolution() call getPyodide() themselves, so a lesson that needs Python
+  // later still works: it just pays the download on its first Run (with a
+  // console note, see run()). getPyodide() is a window singleton, so re-mounts
+  // and repeat warms are no-ops.
+  const lessonCanRunPython = useMemo(() => {
+    if (!lesson || lesson.runtime === "web") return false;
+    const buffers = project?.codeBuffers ?? {};
+    const hasPythonTask = lesson.tasks.some(
+      (t) => (t.language ?? "python") === "python" && (t.starterCode !== undefined || buffers[t.id] !== undefined),
+    );
+    // Same suffix rule as the free-file tabs below: .html and .js files are not
+    // Python, so creating one must not pull the runtime.
+    const hasFreeFile = Object.keys(buffers).some((id) => id.startsWith("code:") && !id.endsWith(".html") && !id.endsWith(".js"));
+    return hasPythonTask || hasFreeFile;
+  }, [lesson, project?.codeBuffers]);
   useEffect(() => {
+    if (!lessonCanRunPython) return;
     getPyodide()
       .then(() => setPyodideReady(true))
       .catch((e) => console.warn("[pyodide] warm-up failed:", e));
-  }, [setPyodideReady]);
+  }, [lessonCanRunPython, setPyodideReady]);
 
   // All code files that EXIST in this project (used by FilesPanel for the
   // explorer list). Includes lesson tasks with starterCode + any "free"
@@ -773,6 +828,14 @@ export function ProjectWorkspacePage() {
           },
         ]);
         return;
+      }
+
+      // The runtime is warmed on entry only for lessons that declare Python
+      // (see lessonCanRunPython); a free file created in any other lesson pays
+      // the CDN download here on its first Run, so say so instead of sitting
+      // silent behind "Running…".
+      if (!isPyodideReady()) {
+        setOutput((c) => [...c, { kind: "info", text: "🐍 Starting Python… the first run downloads the runtime, this can take a minute.", ts: Date.now() }]);
       }
 
       // Fetch project files as input files for Pyodide. Precedence: real assets
@@ -2243,8 +2306,9 @@ export function ProjectWorkspacePage() {
   ) : null;
 
   const appLabNode = isMathStage
-    ? mathBoardNode
+    ? <Suspense fallback={<BlockLabLoading />}>{mathBoardNode}</Suspense>
     : (lesson.stage || lesson.tasks.some((t) => t.cta?.action === "applab")) ? (
+      <Suspense fallback={<BlockLabLoading />}>
       <AppLabPanel
         projectId={projectId}
         authoring={lesson.authoring}
@@ -2286,6 +2350,7 @@ export function ProjectWorkspacePage() {
         externalTapRef={characterTapRef}
         onConsole={pushBlocklyConsole}
       />
+      </Suspense>
     ) : null;
 
   // runtime:"web" block steps host the block canvas as the BlockLab center TAB
@@ -2293,6 +2358,7 @@ export function ProjectWorkspacePage() {
   // step navigation all stay — the canvas replaces only the editor, not the shell.
   const webBlockLabNode =
     isBlocksStep && currentTaskDef ? (
+      <Suspense fallback={<BlockLabLoading />}>
       <WebBlockLab
         teacherKeyAllowed={teacherKeyAllowed}
         teacherSolutionBlocks={(() => { const t = lesson.tasks.find((x) => x.id === project?.currentTaskId) as { stepType?: string; solutionBlocks?: object } | undefined; return t?.stepType === "create" ? undefined : t?.solutionBlocks; })()}
@@ -2310,6 +2376,7 @@ export function ProjectWorkspacePage() {
         checkMsg={webCheckMsg}
         hints={currentTaskDef.hints}
       />
+      </Suspense>
     ) : null;
 
   // G7 — durable "Your comic.pdf ⬇" chip for the comic rail's Output band.

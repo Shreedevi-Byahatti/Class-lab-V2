@@ -5,9 +5,11 @@
  * (the way Bridge teaches fractions plank by plank). Five scenes:
  *
  *   "rate"     — Plan A appears month by month under the child's finger: tap
- *                the next month, the point lands, the table fills, the +$2
- *                step announces itself. Then the fee toggle slides the whole
- *                line: SAME RATE, DIFFERENT START, answered by the child.
+ *                the next month, the point lands, the table fills. A mid-way
+ *                prediction (month 6) and a NAME-THE-RATE gate come before
+ *                any conclusion is shown. Then the fee toggle shifts the whole
+ *                line: the y-intercept changes, the slope does not, answered
+ *                by the child in those words.
  *   "triangle" — two handles ride the line; stretch the rise/run triangle and
  *                the ratio stays pinned (8.EE.B.6). Then higher-vs-steeper:
  *                predict, and unit triangles on both lines settle it.
@@ -21,7 +23,11 @@
  * Every scene: prediction gates INSIDE the board before reveals; equation,
  * table and Ria's year-bill answer every snap of a drag; the win is HELD ~2s
  * (confetti, the fairy lights, Ria naming the maths) with a pending-flush on
- * unmount. Fixed 1200x720 design space scaled uniformly; equal-axis windows.
+ * unmount. Fixed 1200x720 design space scaled uniformly; EVERY window is
+ * equal-axis and the grid draws unit cells on both axes, so a month and a
+ * dollar are the same physical length everywhere (content review 2026-09).
+ * The words on the board are the Grade 8 words: slope, y-intercept, rate of
+ * change, initial value. "Tilt" and "slide" are gone.
  * Pure geometry/grading lives in linearEngine.ts.
  */
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
@@ -258,17 +264,23 @@ function Pill(props: { onClick?: () => void; disabled?: boolean; children: React
 
 function Grid({ w }: { w: Window }) {
   const els: React.ReactNode[] = [];
-  const xStep = 2, yStep = (w.y1 - w.y0) <= 26 ? 4 : (w.y1 - w.y0) <= 36 ? 5 : 10;
-  const yFirst = Math.ceil(w.y0 / yStep) * yStep;
+  /* SQUARE CELLS. One thin line per unit on BOTH axes, a bolder line every 2
+     units on both, so a cell is visibly the same size across as it is up.
+     The windows were already equal-axis (px per unit identical), but the old
+     grid drew y lines every 4-5 units and x lines every 1, so the cells READ
+     as tall rectangles and the content review flagged every board as
+     "not square-scaled". Labels every 2 units where a unit is 18px+, else 4. */
+  const bold = 2;
+  const labelEvery = w.yScale >= 18 ? 2 : 4;
   for (let gx = w.x0; gx <= w.x1; gx += 1) {
     const p = toPx(w, gx, w.y0), q = toPx(w, gx, w.y1);
-    els.push(<line key={`vx${gx}`} x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke={gx % xStep === 0 ? PL.gridBold : PL.grid} strokeWidth={1} />);
-    if (gx % xStep === 0) els.push(<text key={`vt${gx}`} x={p.x} y={p.y + 20} textAnchor="middle" fontSize={12} fill={PL.inkSoft}>{gx}</text>);
+    els.push(<line key={`vx${gx}`} x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke={gx % bold === 0 ? PL.gridBold : PL.grid} strokeWidth={gx % bold === 0 ? 1.2 : 0.8} />);
+    if (gx % bold === 0) els.push(<text key={`vt${gx}`} x={p.x} y={p.y + 20} textAnchor="middle" fontSize={12} fill={PL.inkSoft}>{gx}</text>);
   }
-  for (let gy = yFirst; gy <= w.y1; gy += yStep) {
+  for (let gy = Math.ceil(w.y0); gy <= w.y1; gy += 1) {
     const p = toPx(w, w.x0, gy), q = toPx(w, w.x1, gy);
-    els.push(<line key={`hy${gy}`} x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke={gy === 0 ? PL.axis : PL.grid} strokeWidth={gy === 0 ? 1.5 : 1} />);
-    els.push(<text key={`ht${gy}`} x={p.x - 8} y={p.y + 4} textAnchor="end" fontSize={12} fill={PL.inkSoft}>{gy}</text>);
+    els.push(<line key={`hy${gy}`} x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke={gy === 0 ? PL.axis : gy % bold === 0 ? PL.gridBold : PL.grid} strokeWidth={gy === 0 ? 1.5 : gy % bold === 0 ? 1.2 : 0.8} />);
+    if (gy % labelEvery === 0) els.push(<text key={`ht${gy}`} x={p.x - 8} y={p.y + 4} textAnchor="end" fontSize={12} fill={PL.inkSoft}>{gy}</text>);
   }
   const bl = toPx(w, w.x0, w.y0), tr = toPx(w, w.x1, w.y1);
   els.push(<rect key="fr" x={bl.x} y={tr.y} width={tr.x - bl.x} height={bl.y - tr.y} fill="none" stroke={PL.axis} strokeWidth={1.5} rx={2} />);
@@ -285,9 +297,9 @@ function LinePath({ l, w, color, width = 3.5, dash, upTo }: { l: Line; w: Window
 }
 
 /** A draggable grab-point: big hit area, ring, pulse until first use. */
-function Handle({ cx, cy, color, label, onDown, pulse, testId, disabled }: {
+function Handle({ cx, cy, color, label, onDown, pulse, testId, disabled, labelSide = "right" }: {
   cx: number; cy: number; color: string; label?: string; pulse?: boolean; disabled?: boolean;
-  onDown: (e: React.PointerEvent) => void; testId: string;
+  onDown: (e: React.PointerEvent) => void; testId: string; labelSide?: "left" | "right";
 }) {
   return (
     <g data-testid={testId}
@@ -298,7 +310,10 @@ function Handle({ cx, cy, color, label, onDown, pulse, testId, disabled }: {
         <circle cx={cx} cy={cy} r={11} fill="#fff" stroke={color} strokeWidth={4} />
         <circle cx={cx} cy={cy} r={4} fill={color} />
       </g>
-      {label && <text x={cx + 16} y={Math.max(cy - 12, 118)} fontSize={13} fontWeight={900} fill={color}>{label}</text>}
+      {label && (
+        <text x={labelSide === "left" ? cx - 16 : cx + 16} y={Math.max(cy - 12, 118)} textAnchor={labelSide === "left" ? "end" : "start"}
+              fontSize={13} fontWeight={900} fill={color} style={{ paintOrder: "stroke", stroke: "#fff", strokeWidth: 4 }}>{label}</text>
+      )}
     </g>
   );
 }
@@ -306,7 +321,7 @@ function Handle({ cx, cy, color, label, onDown, pulse, testId, disabled }: {
 /* ── the stage ──────────────────────────────────────────────────────────── */
 
 type Phase =
-  /* rate */     | { k: "r-predict" } | { k: "r-steps" } | { k: "r-lock" } | { k: "r-toggle" } | { k: "r-ask" }
+  /* rate */     | { k: "r-predict" } | { k: "r-steps" } | { k: "r-mid" } | { k: "r-rate" } | { k: "r-toggle" } | { k: "r-ask" }
   /* triangle */ | { k: "t-predict" } | { k: "t-drag" } | { k: "t-reveal" } | { k: "t-cmp-predict" } | { k: "t-cmp-reveal" }
   /* handles */  | { k: "h-predict"; ci: number } | { k: "h-drag"; ci: number }
   /* matcher */  | { k: "m-match" } | { k: "m-clue" }
@@ -333,7 +348,7 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
     const RIA_HELLO: Record<string, string> = {
       rate: "That is my plan, live. Watch what it does to my money.",
       triangle: "Everyone says the slope is the same everywhere on a line. Prove it to me.",
-      handles: "Four challenges. Each one is solved by only ONE of the two handles.",
+      handles: "Four challenges. Each one is solved by changing only ONE of m and b.",
       matcher: "One story, told four ways. Find the three that truly match it.",
       build: "I want to SEE Plan B before I pick. Build it for me?",
     };
@@ -351,10 +366,16 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
     const [toggles, setToggles] = useState(0);
     /* predictions: stored so the next coach line can quote them back */
     const [predicted, setPredicted] = useState<string | null>(null);
+    /* rate scene: the month-6 prediction made after three taps */
+    const [predicted6, setPredicted6] = useState<string | null>(null);
     /* triangle scene: widths only count when a drag is RELEASED at them
        (one long pull must not defeat the gate) */
     const [tri, setTri] = useState<[number, number]>([2, 3]);
     const [widths, setWidths] = useState<number[]>([1]);
+    /* every triangle the child RELEASED stays on the graph as a faint outline,
+       so the sizes are compared side by side, not remembered (the storyboard's
+       "both triangles persistent, both visible at once") */
+    const [triSeen, setTriSeen] = useState<[number, number][]>([[2, 3]]);
     /* nonce so an identical coach line still re-shakes (matcher re-checks) */
     const [coachNonce, setCoachNonce] = useState(0);
     /* matcher scene: two story rounds when matcher2 is authored */
@@ -369,11 +390,11 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
       const rows = (rate: number, start: number) => [0, 1, 2].map((x) => [String(x), `$${start + rate * x}`]);
       const pool: MCard[] = [
         { cat: "table", v: rows(m, b), correct: true, mismatch: "" },
-        { cat: "table", v: rows(m - 1, b), correct: false, mismatch: `Check the jumps in that table: it grows $${m - 1} each ${unit}. The story grows $${m}.` },
+        { cat: "table", v: rows(m - 1, b), correct: false, mismatch: `Check the changes in that table: its rate is $${m - 1} per ${unit}. The story's rate is $${m} per ${unit}.` },
         { cat: "graph", v: { m, b }, correct: true, mismatch: "" },
-        { cat: "graph", v: { m, b: 0 }, correct: false, mismatch: `That line starts at $0. The story starts with $${b} already saved.` },
+        { cat: "graph", v: { m, b: 0 }, correct: false, mismatch: `That graph's initial value is $0. The story's initial value is $${b}.` },
         { cat: "equation", v: `y = ${m}x + ${b}`, correct: true, mismatch: "" },
-        { cat: "equation", v: `y = ${b}x + ${m}`, correct: false, mismatch: `y = ${b}x + ${m} starts at $${m} and grows $${b} each ${unit}. The numbers are swapped.` },
+        { cat: "equation", v: `y = ${b}x + ${m}`, correct: false, mismatch: `y = ${b}x + ${m} has initial value $${m} and rate $${b} per ${unit}. The numbers are swapped.` },
       ];
       const seed = m * 7 + b * 3;
       for (let i = pool.length - 1; i > 0; i--) {
@@ -403,6 +424,11 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
     const onWinRef = useRef(onWin);
     onWinRef.current = onWin;
     const winTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+    /* the rate scene lets a right fee answer land for 1.8s before solve():
+       tracked here so a step change inside that window flushes the EARNED win
+       to this task instead of firing solve() on a dead instance (which would
+       credit whatever task is current 2s later) */
+    const answerTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
     const winFlushed = useRef(false);
     const flushWin = useCallback(() => {
       if (winFlushed.current) return;
@@ -411,17 +437,29 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
     }, []);
     useEffect(() => () => {
       if (winTimer.current) clearTimeout(winTimer.current);
+      if (answerTimer.current) {
+        clearTimeout(answerTimer.current);
+        answerTimer.current = null;
+        wonRef.current = true; // the answer was right: the win is earned
+      }
       if (wonRef.current) flushWin();
     }, [flushWin]);
 
     const WIN_LINE: Record<string, string> = {
-      rate: `That is the whole secret of Plan A: it starts at $${plan.b} and rises $${plan.m} every single month.`,
-      triangle: `Any triangle on this line says the same thing: $${plan.m} per month. Slope belongs to the line.`,
-      handles: `${M_GLYPH} tilt changes the rate. ${B_GLYPH} start slides the line. They never do each other's jobs.`,
-      matcher: "One story, four faces: the words, the table, the graph and the equation all agree.",
-      build: target ? `That is ${target.label} exactly: $${target.m} each month from $${target.b}. Now I have both models. Thank you!` : "Built.",
+      rate: `Plan A in one line: the y-intercept is $${plan.b} (the cost at month 0) and the slope is $${plan.m} per month (the rate of change).`,
+      triangle: compare
+        ? `Every pair of points on the same line gives the same slope. Line A's slope is $${compare.a.m} per month and Line B's is $${compare.b.m} per month: slope belongs to the line, not to the triangle.`
+        : `Every pair of points on this line gives the same slope: rise ÷ run = ${plan.m}, so $${plan.m} per month. Slope belongs to the line, not to the triangle.`,
+      handles: `${M_GLYPH} m controls the slope, the rate of change. ${B_GLYPH} b controls the y-intercept, the initial value. Changing one never changes the other.`,
+      matcher: `${matcher ? `${mRound === 2 ? "Ben" : "Ana"}: rate of change $${matcher.m} per ${matcher.unit}, initial value $${matcher.b}. ` : ""}The four representations match because they share the same rate of change and the same initial value.`,
+      build: target ? `That is ${target.label} exactly: y = ${target.m}x + ${target.b}. Check: at 12 months, ${target.m}(12) + ${target.b} = $${yAt(target, 12)}. Now I have both models. Thank you!` : "Built.",
     };
 
+    /* solve() is memoised, so it reads the win line through a ref: the
+       matcher's line names the CURRENT story (Ana or Ben), which a closure
+       captured on the first render would get wrong */
+    const winLineRef = useRef(WIN_LINE);
+    winLineRef.current = WIN_LINE;
     const solve = useCallback(() => {
       if (wonRef.current) return;
       wonRef.current = true;
@@ -431,7 +469,7 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
       playOrderComplete();
       /* the rate scene's fee answer already owns the coach line; every other
          scene gets the win line here */
-      if (scene !== "rate") setCoach({ text: WIN_LINE[scene] ?? "Done.", tone: "good" });
+      if (scene !== "rate") setCoach({ text: winLineRef.current[scene] ?? "Done.", tone: "good" });
       setPhase({ k: "done" });
       winTimer.current = setTimeout(flushWin, 2000);
       // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -441,12 +479,13 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
       wonRef.current = false;
       winFlushed.current = false;
       if (winTimer.current) { clearTimeout(winTimer.current); winTimer.current = null; }
+      if (answerTimer.current) { clearTimeout(answerTimer.current); answerTimer.current = null; }
       setWon(false); setCelebrating(false);
       setPhase(START_PHASE[scene] ?? { k: "done" });
       setLine(plan); setChallengeStart(plan);
       setStepped(0); setFee(true); setToggles(0);
-      setPredicted(null); setCoachNonce(0);
-      setTri([2, 3]); setWidths([1]);
+      setPredicted(null); setPredicted6(null); setCoachNonce(0);
+      setTri([2, 3]); setWidths([1]); setTriSeen([[2, 3]]);
       setSel([]); setMRound(1); setDragging(null);
       setCoach({ text: config.orderText ?? "Ready when you are.", tone: "info" });
     }, [plan, config.orderText, scene]);
@@ -461,7 +500,7 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
 
     /* the fairy lights track progress inside the scene (0..3) */
     const progress = won ? 3
-      : scene === "rate" ? (phase.k === "r-predict" ? 0 : phase.k === "r-steps" ? 1 : 2)
+      : scene === "rate" ? (phase.k === "r-predict" ? 0 : phase.k === "r-steps" || phase.k === "r-mid" || phase.k === "r-rate" ? 1 : 2)
       : scene === "triangle" ? (phase.k === "t-predict" ? 0 : phase.k === "t-drag" ? 1 : 2)
       : scene === "handles" ? Math.min(3, ("ci" in phase ? phase.ci : 0))
       : scene === "matcher" ? Math.min(3, (mRound - 1) * 2 + (phase.k === "m-clue" ? 1 : 0) + (mRound === 2 ? 1 : 0))
@@ -495,13 +534,13 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
     useEffect(() => {
       if (passNow && !passWas.current && !wonRef.current) {
         const react: Record<string, string> = {
-          steeper: "Steeper, and the start never moved. ✓",
-          shift: "It slid, and the tilt never changed. ✓",
-          falling: "Falling: y drops as x grows. ✓",
-          flat: "Flat: the value never changes. ✓",
+          steeper: "Steeper: m increased, and b stayed the same. ✓",
+          shift: "The line shifted vertically: b changed, and the slope m stayed the same. ✓",
+          falling: "Decreasing: m is negative, so y goes down as x goes up. ✓",
+          flat: "Flat: m = 0, so y stays constant as x increases. ✓",
         };
         setCoach(scene === "build"
-          ? { text: `That is ${target?.label ?? "it"} exactly. ✓`, tone: "good" }
+          ? { text: `That is ${target?.label ?? "it"} exactly: y = ${target?.m}x + ${target?.b}. ✓`, tone: "good" }
           : { text: react[challenge?.id ?? ""] ?? "There it is. ✓", tone: "good" });
       }
       passWas.current = passNow;
@@ -551,6 +590,7 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
       if (dragging === "t1" || dragging === "t2") {
         const wdt = tri[1] - tri[0];
         setWidths((ws) => (ws.includes(wdt) ? ws : [...ws, wdt]));
+        setTriSeen((ts) => (ts.some(([a, b2]) => a === tri[0] && b2 === tri[1]) ? ts : [...ts, tri]));
       }
       if (scene === "handles" && liveVerdict && !liveVerdict.pass && (line.m !== challengeStart.m || line.b !== challengeStart.b)) {
         setCoach({ text: liveVerdict.note, tone: "nudge" });
@@ -561,10 +601,10 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
           sNope();
           setCoach({
             text: wrongM && wrongB
-              ? `Not yet. ${target.label} charges $${target.m} each month and starts at $${target.b}.`
+              ? `Not yet. ${target.label} has a rate of $${target.m} per month and an initial value of $${target.b}.`
               : wrongM
-                ? `The start is right. ${target.label} charges $${target.m} each month; the tilt is at ${line.m}.`
-                : `The rate is right. ${target.label} starts at $${target.b}; the start is at ${line.b}.`,
+                ? `The y-intercept is right. ${target.label}'s rate is $${target.m} per month; m is at ${line.m}.`
+                : `The slope is right. ${target.label}'s initial value is $${target.b}; b is at ${line.b}.`,
             tone: "nudge",
           });
         }
@@ -596,8 +636,8 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
       playDing();
       if (mRound === 2) {
         /* round 2 is the speed-run: the proof question was answered ninety
-           seconds ago — asking it again with the same answer was a dead beat */
-        setCoach({ text: `Set matched again, no hints needed: rate $${matcher?.m}, start $${matcher?.b}. ✓`, tone: "good" });
+           seconds ago — asking it again with the same answer was a dead beat.
+           solve() speaks the win line, which names Ben's numbers. */
         setPhase({ k: "done" });
         solve();
         return;
@@ -607,7 +647,9 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
     };
 
     /* the live representations: table + Ria's bill */
-    const liveTable = (l: Line, upTo?: number, maxMonth = 4) => (
+    const liveTable = (l: Line, opts: { upTo?: number; maxMonth?: number; hideStep?: boolean; hideYear?: boolean } = {}) => {
+      const { upTo, maxMonth = 4, hideStep, hideYear } = opts;
+      return (
       <div data-testid="live-table" style={{ background: PL.paper, border: `1.5px solid ${PL.paperEdge}`, borderRadius: 10, boxShadow: PL.paperShadow, padding: "10px 14px", display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
         <table style={{ borderCollapse: "collapse", fontSize: 14.5, fontWeight: 800, color: PL.ink, fontVariantNumeric: "tabular-nums" }}>
           <tbody>
@@ -626,12 +668,30 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
           </tbody>
         </table>
         <div>
-          {(upTo == null || upTo >= 3) && (
-            <div style={{ fontSize: 13.5, fontWeight: 800, color: PL.m }}>step: {l.m >= 0 ? "+" : ""}{l.m} each month</div>
+          {!hideStep && (
+            <div style={{ fontSize: 13.5, fontWeight: 800, color: PL.m }}>rate of change: {l.m >= 0 ? "+" : "-"}${Math.abs(l.m)} per month</div>
           )}
+          {/* month 12 is what the MODEL predicts, and says so: never an assessed
+              value, never "?" once the rate is known. A negative cost is named
+              as the model's number, not a bill (content review, challenge 3). */}
           <div data-testid="bill" style={{ fontSize: 13.5, fontWeight: 800, color: PL.b, marginTop: 2 }}>
-            {l.m < 0 ? `at month 12: $${yAt(l, 12)}` : `a whole year: ${upTo != null && upTo < 12 ? "?" : `$${yAt(l, 12)}`}`}
+            {hideYear ? "month 12: ?" : l.m < 0 ? `month 12, by the model: -$${Math.abs(yAt(l, 12))} (a negative cost is not a real bill)` : `month 12, predicted by the model: $${yAt(l, 12)}`}
           </div>
+        </div>
+      </div>
+      );
+    };
+
+    /* the two parameters, live and NAMED: the handles are m and b, and the
+       child reads their values here while dragging (content review: label the
+       controls m and b, never only "tilt" and "start") */
+    const paramChips = (l: Line) => (
+      <div data-testid="param-chips" style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+        <div style={{ padding: "7px 14px", borderRadius: 999, fontSize: 14.5, fontWeight: 900, background: PL.mSoft, color: PL.m, border: `1.5px solid ${PL.m}`, fontVariantNumeric: "tabular-nums" }}>
+          {M_GLYPH} m = {l.m} · slope
+        </div>
+        <div style={{ padding: "7px 14px", borderRadius: 999, fontSize: 14.5, fontWeight: 900, background: PL.bSoft, color: PL.b, border: `1.5px solid ${PL.b}`, fontVariantNumeric: "tabular-nums" }}>
+          {B_GLYPH} b = {l.b} · y-intercept
         </div>
       </div>
     );
@@ -672,11 +732,11 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
     const mission: { do: string; sub?: string } = (() => {
       if (won) {
         const wonLine: Record<string, string> = {
-          rate: "Rate found: $2 every single month.",
-          triangle: "Slope proven: the same at every size.",
-          handles: "All four challenges, one handle each.",
+          rate: "Rate of change found: $2 per month. The fee changed the y-intercept only.",
+          triangle: "Slope proven: rise ÷ run is the same at every size.",
+          handles: "All four challenges: m for the slope, b for the y-intercept.",
           matcher: "Both sets matched and proven.",
-          build: "Plan B built and sent to Ria.",
+          build: "Plan B built: y = 4x + 2, sent to Ria.",
         };
         return { do: wonLine[scene] ?? "Done." };
       }
@@ -684,29 +744,30 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
         case "rate":
           if (phase.k === "r-predict") return { do: "Month 0 costs $10. What will month 1 cost?", sub: "Tap your prediction below. It is never marked." };
           if (phase.k === "r-steps") return { do: `Tap month ${Math.min(stepped + 1, 6)} on the graph`, sub: `${6 - stepped} tap${6 - stepped === 1 ? "" : "s"} to go. Watch the table.` };
-          if (phase.k === "r-lock") return { do: "Six equal steps of $2. Lock the rate in." };
-          if (phase.k === "r-toggle") return { do: "Flip the $10 fee. Watch what moves.", sub: "Dashed green = no fee (y = 2x). Indigo = the real Plan A. Flip it at least twice." };
-          return { do: "So: what did the fee change?", sub: "Dashed green = no fee. Indigo = the real Plan A." };
+          if (phase.k === "r-mid") return { do: "Three months, three changes. What will month 6 cost?", sub: "Use the pattern in the table. Your prediction is never marked." };
+          if (phase.k === "r-rate") return { do: "What is Plan A's constant rate of change?", sub: "The change in cost for every 1-month increase." };
+          if (phase.k === "r-toggle") return { do: "Remove the $10 starting fee. What changes?", sub: "Green: y = 2x, no fee. Indigo: y = 2x + 10, the real Plan A. Remove it and put it back at least twice." };
+          return { do: "What did the starting fee change?", sub: "Both equations stay on the graph. Compare the two lines." };
         case "triangle":
           if (phase.k === "t-predict") return { do: "If the triangle changes size, what happens to rise ÷ run?", sub: "Predict below. It is never marked." };
           if (phase.k === "t-drag") return widths.length < 3
-            ? { do: "Resize the triangle: drag a handle on the graph.", sub: `Try ${3 - widths.length} more size${3 - widths.length === 1 ? "" : "s"}. Release to count it.` }
-            : { do: "Same ratio at every size. Lock it in." };
-          if (phase.k === "t-cmp-predict") return { do: "Two new lines. Which has the greater slope?", sub: "Higher is not the same as steeper. Tap your pick." };
-          return { do: "The unit triangles have answered. Finish it." };
+            ? { do: "Resize the triangle: drag a handle on the graph.", sub: `Try ${3 - widths.length} more size${3 - widths.length === 1 ? "" : "s"}. Release to count it. Each released triangle stays on the graph.` }
+            : { do: "The rise ÷ run ratio stays constant at every size. Lock it in." };
+          if (phase.k === "t-cmp-predict") return { do: "Two new lines. Which has the greater slope?", sub: "Higher on the graph is not the same as steeper. Tap your pick." };
+          return { do: "Slopes compared: 1 against 3. Finish it." };
         case "handles":
-          if (phase.k === "h-predict") return { do: challenge?.text ?? "", sub: "First: which handle will do it? Tap one below." };
+          if (phase.k === "h-predict") return { do: challenge?.text ?? "", sub: "First: which parameter will do it, m or b? Tap one below." };
           if (phase.k === "h-drag") return liveVerdict?.pass
             ? { do: "That is it. Lock it in.", sub: challenge?.text }
             : { do: challenge?.text ?? "", sub: "Drag your handle until the line does it." };
-          return { do: "All four locked. Finish it." };
+          return { do: "All four locked: m for the slope, b for the y-intercept. Finish it." };
         case "matcher":
           if (phase.k === "m-match") return { do: "Pick the table, the graph and the equation for THIS story.", sub: `${sel.length}/3 picked. Tap a card again to put it back.` };
-          return { do: "Which clue PROVES your set?", sub: "Only one of these is real evidence." };
+          return { do: "Which mathematical clue PROVES your set?", sub: "Only one of these is evidence." };
         default:
           return buildMatched
-            ? { do: "It matches. Send it to Ria." }
-            : { do: target ? `Drag the line until it IS ${target.label}` : (config.orderText ?? ""), sub: target ? `${target.label}: $${target.b} to start, $${target.m} each month. ● slides, ▲ tilts.` : undefined };
+            ? { do: target ? `${target.label} matches: y = ${target.m}x + ${target.b}. Send it to Ria.` : "It matches. Send it to Ria." }
+            : { do: target ? `Change Plan A's line into ${target.label}` : (config.orderText ?? ""), sub: target ? `Target: ${target.label} is y = ${target.m}x + ${target.b} (initial value $${target.b}, rate $${target.m} per month). ${B_GLYPH} b sets the y-intercept, ${M_GLYPH} m sets the slope.` : undefined };
       }
     })();
 
@@ -739,7 +800,7 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
               border: "2.5px dashed rgba(255,255,255,0.65)",
               boxShadow: "0 4px 16px rgba(22,163,74,0.45), 0 0 0 4px rgba(22,163,74,0.9)",
             }}>
-              {scene === "rate" ? "Rate found: $2 per month ✓" : scene === "triangle" ? "Slope, proven ✓"
+              {scene === "rate" ? "Rate of change: $2 per month ✓" : scene === "triangle" ? "Slope, proven ✓"
                 : scene === "handles" ? "All 4 challenges ✓" : scene === "matcher" ? "Set matched ✓" : "Sent to Ria ✓"}
             </div>
           )}
@@ -779,7 +840,7 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
               <div style={{ fontSize: 24, fontWeight: 900, color: PL.ink, lineHeight: 1.35 }}>{matcher.story}</div>
               {mRound === 1 && (
                 <div style={{ fontSize: 15, fontWeight: 700, color: PL.inkSoft, lineHeight: 1.5 }}>
-                  x counts {matcher.unit}s. y is the dollars saved.
+                  x = number of {matcher.unit}s. y = dollars saved.
                 </div>
               )}
               {mRound === 1 ? (
@@ -830,7 +891,7 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
             )}
 
             {/* rate: the line GROWS with the child's taps, then the toggle slides it */}
-            {scene === "rate" && (phase.k === "r-predict" || phase.k === "r-steps" || phase.k === "r-lock") && (
+            {scene === "rate" && (phase.k === "r-predict" || phase.k === "r-steps" || phase.k === "r-mid" || phase.k === "r-rate") && (
               <g>
                 <LinePath l={plan} w={window_} color={PL.line} width={4} upTo={stepped} />
                 {Array.from({ length: stepped + 1 }, (_, mth) => {
@@ -838,7 +899,7 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
                   return <circle key={mth} cx={p.x} cy={p.y} r={6} fill={PL.line} stroke="#fff" strokeWidth={2} />;
                 })}
                 {/* the NEXT month pulses, waiting for the tap */}
-                {phase.k === "r-steps" && stepped < 11 && (() => {
+                {phase.k === "r-steps" && stepped < 6 && (() => {
                   const nxt = stepped + 1;
                   const p = toPx(window_, nxt, yAt(plan, nxt));
                   return (
@@ -848,8 +909,9 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
                          const n = stepped + 1;
                          setStepped(n);
                          if (n === 1) setCoach({ text: `There it is: $12.${predicted && predicted !== "No way to tell yet" ? ` You said ${predicted}.` : ""} The table answered.`, tone: predicted === "$12" ? "good" : "info" });
-                         else if (n >= 6) { playDing(); setPhase({ k: "r-lock" }); setCoach({ text: "Six months, six steps of exactly $2. Lock it in.", tone: "good" }); }
-                         else if (n >= 2) setCoach({ text: `Up $2 again. That is ${n} months, ${n} steps of $2.`, tone: "info" });
+                         else if (n === 3) { playDing(); setPhase({ k: "r-mid" }); setCoach({ text: "Three months, and the change was the same size every time. Before you tap on: predict month 6.", tone: "info" }); }
+                         else if (n >= 6) { playDing(); setPhase({ k: "r-rate" }); setCoach({ text: `Month 6 is $${yAt(plan, 6)}.${predicted6 ? ` You predicted ${predicted6}.` : ""} Now name the rate.`, tone: predicted6 === `$${yAt(plan, 6)}` ? "good" : "info" }); }
+                         else if (n >= 2) setCoach({ text: `Month ${n}: $${yAt(plan, n)}. The change was the same size again.`, tone: "info" });
                        }}>
                       <circle cx={p.x} cy={p.y} r={20} fill="transparent" />
                       <g style={{ transformOrigin: `${p.x}px ${p.y}px`, animation: "lab-pulse 1.4s ease-in-out infinite" }}>
@@ -864,12 +926,21 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
             {scene === "rate" && (phase.k === "r-toggle" || phase.k === "r-ask" || phase.k === "done") && (
               <g>
                 {/* y = 2x stays as the reference; the fee line is the SAME line
-                    slid up — the tilt visibly cannot change */}
+                    shifted up. Both equations stay labelled on the plot so the
+                    child reads the change in b, never only a colour. */}
                 <LinePath l={{ m: plan.m, b: 0 }} w={window_} color={PL.tri1} width={2.6} dash={fee ? "6 5" : undefined} />
                 <g style={{ transform: `translateY(${fee ? 0 : plan.b * window_.yScale}px)`, transition: "transform 500ms ease" }}>
                   <LinePath l={plan} w={window_} color={PL.line} width={4} />
+                  {fee && (() => {
+                    /* below-right of the line, so it never clips at the plot's
+                       left edge and never collides with the y = 2x label. With
+                       the fee OFF the indigo line lies on y = 2x, so only the
+                       green label may name it (two labels on one line lied). */
+                    const lp = toPx(window_, 4, yAt(plan, 4));
+                    return <text x={lp.x + 12} y={lp.y + 18} textAnchor="start" fontSize={12.5} fontWeight={900} fill={PL.line} style={{ paintOrder: "stroke", stroke: "#fff", strokeWidth: 4 }}>y = {plan.m}x + {plan.b}</text>;
+                  })()}
                 </g>
-                <text x={378} y={toPx(window_, 11, yAt({ m: plan.m, b: 0 }, 11)).y + 18} textAnchor="end" fontSize={12} fontWeight={800} fill={PL.tri1}>y = {plan.m}x</text>
+                <text x={378} y={toPx(window_, 11, yAt({ m: plan.m, b: 0 }, 11)).y + 18} textAnchor="end" fontSize={12.5} fontWeight={900} fill={PL.tri1} style={{ paintOrder: "stroke", stroke: "#fff", strokeWidth: 4 }}>y = {plan.m}x</text>
               </g>
             )}
 
@@ -877,13 +948,27 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
             {scene === "triangle" && !cmpMode && (
               <g>
                 <LinePath l={plan} w={window_} color={PL.line} width={4} />
+                {/* every RELEASED size stays as a faint outline with its ratio,
+                    so the child compares triangles side by side */}
+                {triSeen.filter(([a, b2]) => !(a === tri[0] && b2 === tri[1])).map(([a, b2]) => {
+                  const p1 = toPx(window_, a, yAt(plan, a)), p2 = toPx(window_, b2, yAt(plan, b2)), c = toPx(window_, b2, yAt(plan, a));
+                  return (
+                    <g key={`seen-${a}-${b2}`} opacity={0.55}>
+                      <path d={`M ${p1.x} ${p1.y} L ${c.x} ${c.y} L ${p2.x} ${p2.y} Z`} fill={PL.tri2Soft} fillOpacity={0.5} stroke={PL.tri2} strokeWidth={1.8} strokeDasharray="5 4" />
+                      <text x={c.x + 6} y={(c.y + p2.y) / 2 + 4} fontSize={11.5} fontWeight={900} fill={PL.tri2} style={{ paintOrder: "stroke", stroke: "#fff", strokeWidth: 3 }}>{plan.m * (b2 - a)}/{b2 - a}</text>
+                    </g>
+                  );
+                })}
                 {(true) && (
                   <g>
                     <path d={`M ${t1Pt.x} ${t1Pt.y} L ${triCorner.x} ${triCorner.y} L ${t2Pt.x} ${t2Pt.y} Z`} fill={PL.tri1Soft} fillOpacity={0.6} />
                     <line x1={t1Pt.x} y1={t1Pt.y} x2={triCorner.x} y2={triCorner.y} stroke={PL.tri1} strokeWidth={3.5} />
                     <line x1={triCorner.x} y1={triCorner.y} x2={t2Pt.x} y2={t2Pt.y} stroke={PL.tri1} strokeWidth={3.5} />
-                    <text x={(t1Pt.x + triCorner.x) / 2} y={triCorner.y + 20} textAnchor="middle" fontSize={14} fontWeight={900} fill={PL.tri1}>run {run}</text>
-                    <text x={triCorner.x + 10} y={(triCorner.y + t2Pt.y) / 2 + 4} fontSize={14} fontWeight={900} fill={PL.tri1}>rise ${rise}</text>
+                    <text x={(t1Pt.x + triCorner.x) / 2} y={triCorner.y + 20} textAnchor="middle" fontSize={14} fontWeight={900} fill={PL.tri1} style={{ paintOrder: "stroke", stroke: "#fff", strokeWidth: 4 }}>run {run}</text>
+                    <text x={triCorner.x + 10} y={(triCorner.y + t2Pt.y) / 2 + 4} fontSize={14} fontWeight={900} fill={PL.tri1} style={{ paintOrder: "stroke", stroke: "#fff", strokeWidth: 4 }}>rise {rise}</text>
+                    {/* the numeric ratio rides WITH the triangle (storyboard: the
+                        visual triangle and the numeric ratio, never one alone) */}
+                    <text x={triCorner.x + 10} y={(triCorner.y + t2Pt.y) / 2 + 22} fontSize={12.5} fontWeight={900} fill={PL.ink} style={{ paintOrder: "stroke", stroke: "#fff", strokeWidth: 4 }}>{rise}/{run} = {rise / run}</text>
                     <Handle cx={t1Pt.x} cy={t1Pt.y} color={PL.tri1} onDown={beginDrag("t1")} testId="handle-t1"
                             pulse={widths.length < 2 && !dragging} disabled={!triDragOn} />
                     <Handle cx={t2Pt.x} cy={t2Pt.y} color={PL.tri2} onDown={beginDrag("t2")} testId="handle-t2"
@@ -900,8 +985,8 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
                   const aStart = toPx(window_, 0.4, yAt(compare.a, 0.4));
                   const bStart = toPx(window_, 0.4, yAt(compare.b, 0.4));
                   return (<g>
-                    <text x={aStart.x + 6} y={aStart.y - 10} fontSize={13} fontWeight={900} fill={PL.tri1}>Line A</text>
-                    <text x={bStart.x + 6} y={bStart.y + 20} fontSize={13} fontWeight={900} fill={PL.tri2}>Line B</text>
+                    <text x={aStart.x + 6} y={aStart.y + 20} fontSize={13} fontWeight={900} fill={PL.tri1} style={{ paintOrder: "stroke", stroke: "#fff", strokeWidth: 4 }}>Line A</text>
+                    <text x={bStart.x + 6} y={bStart.y + 20} fontSize={13} fontWeight={900} fill={PL.tri2} style={{ paintOrder: "stroke", stroke: "#fff", strokeWidth: 4 }}>Line B</text>
                   </g>);
                 })()}
                 {/* the unit triangles appear only with the verdict — drawn AWAY
@@ -919,11 +1004,14 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
                   const p2 = toPx(window_, x2, yAt(l, x2));
                   const c = toPx(window_, x2, yAt(l, x1));
                   const col = i === 0 ? PL.tri1 : PL.tri2;
+                  const riseV = yAt(l, x2) - yAt(l, x1);
                   return (
                     <g key={i}>
                       <line x1={p1.x} y1={p1.y} x2={c.x} y2={c.y} stroke={col} strokeWidth={2.6} />
                       <line x1={c.x} y1={c.y} x2={p2.x} y2={p2.y} stroke={col} strokeWidth={2.6} />
-                      <text x={c.x + 8} y={(c.y + p2.y) / 2 + 4} fontSize={12.5} fontWeight={900} fill={col} style={{ paintOrder: "stroke", stroke: "#fff", strokeWidth: 3 }}>rise {yAt(l, x2) - yAt(l, x1)}</text>
+                      {/* rise, run and the slope value together: A reads to the
+                          right of its triangle, B (at the right edge) to the left */}
+                      <text x={i === 0 ? c.x + 8 : p1.x - 8} y={(c.y + p2.y) / 2 + 4} textAnchor={i === 0 ? "start" : "end"} fontSize={12.5} fontWeight={900} fill={col} style={{ paintOrder: "stroke", stroke: "#fff", strokeWidth: 3 }}>rise {riseV} ÷ run 1 = {l.m}</text>
                     </g>
                   );
                 })}
@@ -949,17 +1037,33 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
             {(scene === "handles" || scene === "build") && (
               <g>
                 <LinePath l={line} w={window_} color={PL.line} width={4} />
-                <Handle cx={startPt.x} cy={startPt.y} color={PL.b} label={`${B_GLYPH} start`}
+                <Handle cx={startPt.x} cy={startPt.y} color={PL.b}
                         onDown={beginDrag("start")} testId="handle-start"
                         pulse={!dragging && line.b === challengeStart.b && line.m === challengeStart.m}
                         disabled={!lineDragOn} />
-                <Handle cx={tiltPt.x} cy={tiltPt.y} color={PL.m} label={`${M_GLYPH} tilt`}
+                <Handle cx={tiltPt.x} cy={tiltPt.y} color={PL.m}
                         onDown={beginDrag("tilt")} testId="handle-tilt"
                         pulse={!dragging && line.b === challengeStart.b && line.m === challengeStart.m}
                         disabled={!lineDragOn} />
               </g>
             )}
             </g>
+            {/* the handle NAMES live outside the plot clip: the plot is ~160px
+                wide and an 85px label clipped at either edge for steep lines;
+                the panel is 440px, so to the right of the handle always fits */}
+            {(scene === "handles" || scene === "build") && (
+              <g style={{ pointerEvents: "none", opacity: lineDragOn ? 1 : 0.35 }}>
+                {/* a name sits above its handle, but drops BELOW it near the plot's
+                    top so it never lands on the before / now legend (y ≈ 116) */}
+                {(() => {
+                  const labelY = (cy: number) => (cy - 12 < 136 ? cy + 26 : cy - 12);
+                  return (<>
+                    <text x={startPt.x + 16} y={labelY(startPt.y)} fontSize={13} fontWeight={900} fill={PL.b} style={{ paintOrder: "stroke", stroke: "#fff", strokeWidth: 4 }}>{B_GLYPH} b · y-intercept</text>
+                    <text x={tiltPt.x + 16} y={labelY(tiltPt.y)} fontSize={13} fontWeight={900} fill={PL.m} style={{ paintOrder: "stroke", stroke: "#fff", strokeWidth: 4 }}>{M_GLYPH} m · slope</text>
+                  </>);
+                })()}
+              </g>
+            )}
           </svg>
 
           {/* THE STEPPER — where am I in this board? done / current / next */}
@@ -968,8 +1072,8 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
               const seq = (labels: string[], cur: number): { label: string; state: "done" | "now" | "todo" }[] =>
                 labels.map((label, i) => ({ label, state: i < cur ? "done" : i === cur ? "now" : "todo" }));
               if (scene === "rate") {
-                const cur = phase.k === "r-predict" ? 0 : phase.k === "r-steps" ? 1 : phase.k === "r-lock" ? 2 : phase.k === "r-toggle" ? 3 : phase.k === "r-ask" ? 4 : 5;
-                return seq(["Predict", "Tap months", "Lock", "The fee", "Answer"], cur);
+                const cur = phase.k === "r-predict" ? 0 : phase.k === "r-steps" || phase.k === "r-mid" ? 1 : phase.k === "r-rate" ? 2 : phase.k === "r-toggle" ? 3 : phase.k === "r-ask" ? 4 : 5;
+                return seq(["Predict", "Tap months", "Name the rate", "The fee", "Answer"], cur);
               }
               if (scene === "triangle") {
                 const cur = phase.k === "t-predict" ? 0 : phase.k === "t-drag" || phase.k === "t-reveal" ? 1 : phase.k === "t-cmp-predict" ? 2 : phase.k === "t-cmp-reveal" ? 3 : 4;
@@ -977,7 +1081,7 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
               }
               if (scene === "handles") {
                 const doneN = phase.k === "done" ? challenges.length : ci;
-                const CHIP_WORD: Record<string, string> = { steeper: "Steeper", shift: "Slide", falling: "Falling", flat: "Flat" };
+                const CHIP_WORD: Record<string, string> = { steeper: "Steeper", shift: "Shift", falling: "Decreasing", flat: "Flat" };
                 return challenges.map((c, i) => ({ label: CHIP_WORD[c.id], state: i < doneN ? "done" : i === doneN && phase.k !== "done" ? "now" : "todo" }));
               }
               if (scene === "matcher") {
@@ -1029,21 +1133,51 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
             {scene === "rate" && phase.k === "r-steps" && (
               <>
                 <GraphBanner text={mission.do} sub={mission.sub} />
-                {liveTable(plan, stepped)}
+                {/* the table fills THROUGH month 6, in step with the taps; the
+                    rate line stays hidden until the child names it */}
+                {liveTable(plan, { upTo: stepped, maxMonth: 6, hideStep: true, hideYear: true })}
               </>
             )}
-            {scene === "rate" && phase.k === "r-lock" && (
+            {scene === "rate" && phase.k === "r-mid" && (
               <>
                 <Card tint={PL.line}>
-                  <Head text={mission.do} />
-                  <Pill tone="line" big testId="r-lock" onClick={() => {
-                    playDing();
-                    setPhase({ k: "r-toggle" });
-                    setFee(true); setToggles(0);
-                    setCoach({ text: "Locked. Now watch the fee closely.", tone: "info" });
-                  }}>It rises $2 every month. Lock it in ✓</Pill>
+                  <Head text={mission.do} sub={mission.sub} />
+                  <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+                    {["$20", "$22", "$24", "$32"].map((t, i) => (
+                      <Pill key={t} big testId={`r-mid-${i}`} onClick={() => {
+                        setPredicted6(t);
+                        setPhase({ k: "r-steps" });
+                        setCoach({ text: "Locked in. Three more taps will answer it.", tone: "info" });
+                      }}>{t}</Pill>
+                    ))}
+                  </div>
                 </Card>
-                {liveTable(plan)}
+                {liveTable(plan, { upTo: stepped, maxMonth: 6, hideStep: true, hideYear: true })}
+              </>
+            )}
+            {scene === "rate" && phase.k === "r-rate" && (
+              <>
+                <Card tint={PL.line}>
+                  <Head text={mission.do} sub={mission.sub} />
+                  <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+                    {["+$1 per month", "+$2 per month", "+$4 per month", "+$10 per month"].map((t, i) => (
+                      <Pill key={t} big testId={`r-rate-${i}`} onClick={() => {
+                        const right = t === "+$2 per month";
+                        if (!right) {
+                          sNope();
+                          setCoachNonce((n) => n + 1);
+                          setCoach({ text: "Compare two rows next to each other: $10 to $12, then $12 to $14. How much does the cost change each month?", tone: "nudge" });
+                          return;
+                        }
+                        playDing();
+                        setPhase({ k: "r-toggle" });
+                        setFee(true); setToggles(0);
+                        setCoach({ text: "Rate of change: $2 per month, the same for every month. Now watch the starting fee.", tone: "good" });
+                      }}>{t}</Pill>
+                    ))}
+                  </div>
+                </Card>
+                {liveTable(plan, { maxMonth: 6, hideStep: true, hideYear: true })}
               </>
             )}
             {scene === "rate" && (phase.k === "r-toggle" || phase.k === "r-ask" || phase.k === "done") && (
@@ -1057,34 +1191,48 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
                       const n = toggles + 1;
                       setToggles(n);
                       if (n >= 2) setPhase({ k: "r-ask" });
-                    }}>{fee ? "Take the $10 fee away" : "Put the $10 fee back"}</Pill>
+                    }}>{fee ? "Remove the $10 starting fee" : "Put the $10 starting fee back"}</Pill>
                   )}
                 </div>
                 {phase.k === "r-ask" && (
                   <div>
                     <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
-                      {["How fast the cost grows", "Where the cost starts", "Both of them"].map((t, i) => (
+                      {["The slope", "The y-intercept", "Both the slope and the y-intercept"].map((t, i) => (
                         <Pill key={t} testId={`fee-ask-${i}`} onClick={() => {
                           setFee(true);
-                          const right = t === "Where the cost starts";
+                          const right = t === "The y-intercept";
                           /* a wrong pick retries — celebrating a wrong answer on
                              the FIRST board taught the child answers don't matter */
                           if (!right) {
                             sNope();
-                            setCoach({ text: "Look once more: the tilt never moved. Flip the fee again and watch where the line starts.", tone: "nudge" });
+                            setCoachNonce((n) => n + 1);
+                            setCoach({ text: "Look once more: the two lines are parallel, so the slope did not change. Which feature moved when the fee came off?", tone: "nudge" });
                             return;
                           }
-                          setCoach({ text: "Right: the whole line slid by $10. The tilt never moved.", tone: "good" });
+                          setCoach({ text: "Right: the line shifted by $10, so the y-intercept changed from 0 to 10. The slope stayed 2.", tone: "good" });
                           /* let the answer land before the celebration takes over */
                           setPhase({ k: "done" });
-                          setTimeout(solve, 1800);
+                          answerTimer.current = setTimeout(() => { answerTimer.current = null; solve(); }, 1800);
                         }}>{t}</Pill>
                       ))}
                     </div>
                   </div>
                 )}
-                {phase.k === "done" && <div style={{ marginTop: 14, fontSize: 16, fontWeight: 900, color: PL.good }}>Same rate. Different start. ✓</div>}
+                {phase.k === "done" && (
+                  <div style={{ marginTop: 14, fontSize: 16, fontWeight: 900, color: PL.good }}>
+                    Changing the starting fee changes the y-intercept, not the slope. ✓
+                    <div style={{ marginTop: 6, fontSize: 14, fontWeight: 800, color: PL.ink, fontVariantNumeric: "tabular-nums" }}>
+                      y = 2x + 0 <span style={{ color: PL.inkSoft }}>→</span> y = 2x + 10 <span style={{ color: PL.inkSoft }}>· m = 2 both times, b went 0 to 10</span>
+                    </div>
+                  </div>
+                )}
               </Card>
+            )}
+            {/* the table follows the toggle (graph and table synchronised), and
+                now that the rate is named it shows the rate line and the
+                model's month-12 prediction */}
+            {scene === "rate" && (phase.k === "r-toggle" || phase.k === "r-ask" || phase.k === "done") && (
+              liveTable(fee ? plan : { m: plan.m, b: 0 }, { maxMonth: 6 })
             )}
 
             {/* TRIANGLE: predict → stretch → lock → compare predict → verdict */}
@@ -1110,9 +1258,9 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
                     <Pill tone="line" big testId="lock-r1" onClick={() => {
                       playDing();
                       setPhase({ k: "t-cmp-predict" });
-                      setCoach({ text: `You predicted: ${(predicted ?? "...").toLowerCase()}. Every size gave the same slope: $${plan.m} per month. Now two NEW lines.`, tone: "good" });
+                      setCoach({ text: `You predicted: ${(predicted ?? "...").toLowerCase()}. Every size gave rise ÷ run = ${plan.m}: the slope is $${plan.m} per month. Now two NEW lines.`, tone: "good" });
                       setPredicted(null);
-                    }}>Lock it in ✓</Pill>
+                    }}>rise ÷ run = {plan.m} at every size. Lock it in ✓</Pill>
                   </Card>
                 ) : (
                   <GraphBanner text={mission.do} sub={mission.sub} />
@@ -1125,7 +1273,7 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
                     rise ${rise} ÷ run {run} = <span style={{ color: PL.tri1, marginLeft: 8 }}>${rise / run} per month</span>
                   </div>
                   <div style={{ marginTop: 12, fontSize: 15, fontWeight: 700, color: PL.inkSoft }}>
-                    Sizes you have tried (run): {widths.slice().sort((a, b2) => a - b2).join(" · ")}
+                    Runs you have tried: {widths.slice().sort((a, b2) => a - b2).join(" · ")}
                     {widths.length < 3 && <span> · try {3 - widths.length} more</span>}
                   </div>
                 </Card>
@@ -1140,7 +1288,7 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
                       playDing();
                       setPredicted(t);
                       setPhase({ k: "t-cmp-reveal" });
-                      setCoach({ text: `You picked ${t}. One step to the right on each line decides it.`, tone: "info" });
+                      setCoach({ text: `You picked ${t}. One unit to the right on each line: compare the rises.`, tone: "info" });
                     }}>{t}</Pill>
                   ))}
                 </div>
@@ -1151,8 +1299,9 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
                 <Head text={mission.do} />
                 <div style={{ fontSize: 16, color: PL.ink, lineHeight: 1.5 }}>
                   {predicted && <span>You picked <b>{predicted}</b>.{" "}</span>}
-                  One step to the right: Line A rises <b>${compare.a.m}</b>, Line B rises <b>${compare.b.m}</b>.<br />
-                  Height is where a line IS. Slope is how fast it climbs. <b>Line B wins.</b>
+                  Line A: rise {compare.a.m} ÷ run 1 = <b>{compare.a.m}</b>, so it rises ${compare.a.m} per month. Line B: rise {compare.b.m} ÷ run 1 = <b>{compare.b.m}</b>, so it rises ${compare.b.m} per month.
+                  {" "}Since {compare.b.m} &gt; {compare.a.m}, <b>Line B has the greater slope.</b><br />
+                  A line's position comes from its y-intercept. Its slope tells how fast y changes as x changes.
                 </div>
                 <div style={{ marginTop: 16 }}>
                   <Pill tone="good" big testId="finish" onClick={solve}>Got it. Finish ✓</Pill>
@@ -1165,11 +1314,11 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
               <Card tint={PL.line}>
                 <Head text={mission.do} sub={mission.sub} />
                 <div style={{ display: "flex", gap: 14 }}>
-                  <Pill tone="m" big testId="pick-m" onClick={() => { setPhase({ k: "h-drag", ci }); setCoach({ text: `You picked ${M_GLYPH} tilt. Drag it and watch the graph, the table and the equation update.`, tone: "info" }); }}>
-                    {M_GLYPH} the tilt handle
+                  <Pill tone="m" big testId="pick-m" onClick={() => { setPhase({ k: "h-drag", ci }); setCoach({ text: `You picked ${M_GLYPH} m, the slope. Drag it: the graph, the table and the equation update together.`, tone: "info" }); }}>
+                    {M_GLYPH} m, the slope
                   </Pill>
-                  <Pill tone="b" big testId="pick-b" onClick={() => { setPhase({ k: "h-drag", ci }); setCoach({ text: `You picked ${B_GLYPH} start. Drag it and watch the graph, the table and the equation update.`, tone: "info" }); }}>
-                    {B_GLYPH} the start handle
+                  <Pill tone="b" big testId="pick-b" onClick={() => { setPhase({ k: "h-drag", ci }); setCoach({ text: `You picked ${B_GLYPH} b, the y-intercept. Drag it: the graph, the table and the equation update together.`, tone: "info" }); }}>
+                    {B_GLYPH} b, the y-intercept
                   </Pill>
                 </div>
               </Card>
@@ -1184,7 +1333,10 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
                 ) : (
                   <GraphBanner text={mission.do} sub={mission.sub} />
                 )}
-                {liveTable(line)}
+                {paramChips(line)}
+                {/* month 3 CAP: the child can drag this line to y = 4x + 2 (Plan B),
+                    and Plan B's month 4 is $18, the protected crossing value */}
+                {liveTable(line, { maxMonth: 3 })}
               </>
             )}
             {scene === "handles" && phase.k === "done" && !won && (
@@ -1251,16 +1403,34 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
                           </table>
                         )}
                         {cand.cat === "graph" && (() => {
+                          /* every graph card shares ONE window (0..3 units, 0..yMax
+                             dollars) with tick labels on both axes, so the slope
+                             and the y-intercept are read from numbers, never from
+                             an unlabelled sketch (content review) */
                           const g = cand.v as { m: number; b: number };
-                          const gw = 132, gh = 64, pad = 9;
+                          const gw = 150, gh = 84, padL = 26, padR = 8, padT = 6, padB = 18;
                           const yMax = matcher.b + matcher.m * 3 + 2;
-                          const gpy = (y: number) => gh - pad - (y / yMax) * (gh - 2 * pad);
-                          const gpx = (x: number) => pad + (x / 3) * (gw - 2 * pad);
+                          const yTick = yMax > 12 ? 5 : 2;
+                          const gpy = (y: number) => gh - padB - (y / yMax) * (gh - padT - padB);
+                          const gpx = (x: number) => padL + (x / 3) * (gw - padL - padR);
                           const y0 = Math.max(0, Math.min(yMax, g.b)), y3 = Math.max(0, Math.min(yMax, g.m * 3 + g.b));
                           return (
-                            <svg viewBox={`0 0 ${gw} ${gh}`} width={gw} height={gh} role="img" aria-label={`candidate graph ${kWithin + 1}`}>
-                              <line x1={pad} y1={gh - pad} x2={gw - pad} y2={gh - pad} stroke={PL.axis} strokeWidth={1.2} />
-                              <line x1={pad} y1={pad} x2={pad} y2={gh - pad} stroke={PL.axis} strokeWidth={1.2} />
+                            <svg viewBox={`0 0 ${gw} ${gh}`} width={gw} height={gh} role="img" aria-label={`candidate graph ${kWithin + 1}: initial value $${g.b}, rate $${g.m} per ${matcher.unit}`}>
+                              {[0, 1, 2, 3].map((x) => (
+                                <g key={`x${x}`}>
+                                  <line x1={gpx(x)} y1={padT} x2={gpx(x)} y2={gh - padB} stroke={PL.grid} strokeWidth={1} />
+                                  <text x={gpx(x)} y={gh - padB + 11} textAnchor="middle" fontSize={8.5} fill={PL.inkSoft}>{x}</text>
+                                </g>
+                              ))}
+                              {Array.from({ length: Math.floor(yMax / yTick) + 1 }, (_, k) => k * yTick).map((y) => (
+                                <g key={`y${y}`}>
+                                  <line x1={padL} y1={gpy(y)} x2={gw - padR} y2={gpy(y)} stroke={PL.grid} strokeWidth={1} />
+                                  <text x={padL - 3} y={gpy(y) + 3} textAnchor="end" fontSize={8.5} fill={PL.inkSoft}>${y}</text>
+                                </g>
+                              ))}
+                              <line x1={padL} y1={gh - padB} x2={gw - padR} y2={gh - padB} stroke={PL.axis} strokeWidth={1.2} />
+                              <line x1={padL} y1={padT} x2={padL} y2={gh - padB} stroke={PL.axis} strokeWidth={1.2} />
+                              <text x={gw - padR} y={gh - 1} textAnchor="end" fontSize={8} fontWeight={700} fill={PL.inkSoft}>{matcher.unit}s</text>
                               <line x1={gpx(0)} y1={gpy(y0)} x2={gpx(3)} y2={gpy(y3)} stroke={PL.line} strokeWidth={2.6} strokeLinecap="round" />
                               <circle cx={gpx(0)} cy={gpy(y0)} r={3.5} fill="#fff" stroke={PL.ink} strokeWidth={1.8} />
                             </svg>
@@ -1294,9 +1464,9 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
                 )}
                 <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                   {[
-                    { t: "They use the same two numbers", note: "The swapped equation uses the same two numbers and is wrong. Numbers alone prove nothing." },
-                    { t: "The rate matches AND the start matches", note: "" },
-                    { t: "The four cards look alike", note: "Looks are not a clue. Name the numbers that agree." },
+                    { t: "They use the same two numbers", note: `Having the same numbers is not enough: y = ${matcher?.b}x + ${matcher?.m} uses the same two numbers and is a different line. Check whether the rate of change AND the initial value match.` },
+                    { t: "The rate of change matches AND the initial value matches", note: "" },
+                    { t: "The four cards look alike", note: "Looks can mislead. Use the rate of change and the initial value to verify the match." },
                   ].map((o, i) => (
                     <Pill key={i} testId={`clue-${i}`} disabled={phase.k === "done"}
                       tone={phase.k === "done" && i === 1 ? "good" : "plain"}
@@ -1307,9 +1477,11 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
                             setMRound(2);
                             setSel([]);
                             setPhase({ k: "m-match" });
-                            setCoach({ text: `Proof accepted: rate $${matcher?.m}, start $${matcher?.b}. One more story: faster this time, no hints.`, tone: "good" });
+                            /* this line sits beside BEN's board: name Ana, or the
+                               numbers read as Ben's (content review, Major) */
+                            setCoach({ text: `Ana's set is proved: rate $${matcher?.m} per ${matcher?.unit}, initial value $${matcher?.b}. Story 2 is Ben: same job, no hints.`, tone: "good" });
                           } else {
-                            setCoach({ text: `Rate $${matcher?.m} each ${matcher?.unit} and start $${matcher?.b}: both match on all four cards. That is the proof.`, tone: "good" });
+                            setCoach({ text: `Rate of change $${matcher?.m} per ${matcher?.unit} and initial value $${matcher?.b}: both match on all four cards. That is the proof.`, tone: "good" });
                             solve();
                           }
                         } else {
@@ -1327,7 +1499,7 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
               <>
                 {won ? (
                   <Card tint={PL.good}>
-                    <Head text="Sent to Ria ✓" />
+                    <Head text="Sent to Ria ✓" sub={target ? `${target.label} matches: rate $${target.m} per month, initial value $${target.b}. y = ${target.m}x + ${target.b}.` : undefined} />
                   </Card>
                 ) : buildMatched ? (
                   <Card tint={PL.good}>
@@ -1340,14 +1512,14 @@ export const LinearStage = forwardRef<MazeStageRef, { config: LinearConfig; onWi
                 {/* month 4 CAPPED here: the target is Plan B, and Plan B at
                     month 4 is $18 — the other half of the protected (4, $18)
                     intersection must never be surfaced */}
-                {liveTable(line, undefined, 3)}
+                {liveTable(line, { maxMonth: 3 })}
                 {target && (
                   <div data-testid="target-readout" style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-                    <div style={{ padding: "7px 14px", borderRadius: 999, fontSize: 14, fontWeight: 800, background: line.m === target.m ? PL.goodSoft : PL.paper, color: line.m === target.m ? PL.good : PL.inkSoft, border: `1.5px solid ${line.m === target.m ? PL.good : PL.paperEdge}`, boxShadow: "0 2px 5px rgba(61,42,20,0.18)" }}>
-                      rate ${target.m} each month {line.m === target.m ? "✓" : `(now ${line.m})`}
+                    <div style={{ padding: "7px 14px", borderRadius: 999, fontSize: 14, fontWeight: 800, background: line.m === target.m ? PL.goodSoft : PL.mSoft, color: line.m === target.m ? PL.good : PL.m, border: `1.5px solid ${line.m === target.m ? PL.good : PL.m}`, boxShadow: "0 2px 5px rgba(61,42,20,0.18)", fontVariantNumeric: "tabular-nums" }}>
+                      {M_GLYPH} m · rate: {line.m === target.m ? `$${target.m} per month ✓` : `now $${line.m}, target $${target.m} per month`}
                     </div>
-                    <div style={{ padding: "7px 14px", borderRadius: 999, fontSize: 14, fontWeight: 800, background: line.b === target.b ? PL.goodSoft : PL.paper, color: line.b === target.b ? PL.good : PL.inkSoft, border: `1.5px solid ${line.b === target.b ? PL.good : PL.paperEdge}`, boxShadow: "0 2px 5px rgba(61,42,20,0.18)" }}>
-                      start ${target.b} {line.b === target.b ? "✓" : `(now ${line.b})`}
+                    <div style={{ padding: "7px 14px", borderRadius: 999, fontSize: 14, fontWeight: 800, background: line.b === target.b ? PL.goodSoft : PL.bSoft, color: line.b === target.b ? PL.good : PL.b, border: `1.5px solid ${line.b === target.b ? PL.good : PL.b}`, boxShadow: "0 2px 5px rgba(61,42,20,0.18)", fontVariantNumeric: "tabular-nums" }}>
+                      {B_GLYPH} b · initial value: {line.b === target.b ? `$${target.b} ✓` : `now $${line.b}, target $${target.b}`}
                     </div>
                   </div>
                 )}

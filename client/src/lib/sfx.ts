@@ -1,8 +1,8 @@
 /**
  * Tiny Web Audio synthesizer for game SFX. Zero asset files, every sound
  * is generated with oscillators on demand. Designed so any component can
- * call `playPaintSfx()` / `playLaunchSfx()` / `playAsteroidWhoosh()` with
- * no setup; the shared AudioContext is lazily created on first call.
+ * call `playPaintSfx()` / `playLaunchSfx()` with no setup; the shared
+ * AudioContext is lazily created on first call.
  *
  * Why synth instead of audio files:
  *   - No network fetch, no decoding latency, sounds fire instantly even
@@ -98,8 +98,8 @@ export function playPaintSfx(): void {
   }
 }
 
-/** Big swelling whoosh + ignition rumble, fires when Robo's rocket
- *  launches at the end of the Cockpit step. ~1.4 s total. */
+/** Big swelling whoosh + ignition rumble, fires on a rocket/launch beat.
+ *  ~1.4 s total. */
 export function playLaunchSfx(): void {
   const c = getCtx();
   if (!c) return;
@@ -115,18 +115,6 @@ export function playLaunchSfx(): void {
     note(c, 1567.98, 360, 1000, "sine",    0.10); // G6 harmonic
   } catch {
     /* silently ignore */
-  }
-}
-
-/** Quick low-pitched whoosh, fires when an asteroid passes the rocket.
- *  Used cosmetically in CockpitStage. ~220 ms. */
-export function playAsteroidWhoosh(): void {
-  const c = getCtx();
-  if (!c) return;
-  try {
-    sweep(c, 320, 80, 220, 0, "sawtooth", 0.09);
-  } catch {
-    /* ignore */
   }
 }
 

@@ -17,7 +17,7 @@ screenshot; enough to recreate or redesign the layout.
 |---|---|---|
 | 1. Progress strip | full width, very top (y≈10, h≈5) | 12 LED segments. Data-bound: a block of segments lights per completed round; all of them chase on the final win. |
 | 2. Chrome bar | y≈24–64, full width | LEFT: a small pill naming the scene or round ("Challenge 1 of 4"). RIGHT: the live equation tag (white chip, `Plan A · y = 2x + 10`), always visible, updates as the child works. NO instruction text lives here. |
-| 3. Graph panel | left 24, top 72, **440 × 636** (~37% width, full height) | White rounded panel with soft glow shadow. The interactive graph: line(s), draggable handles (● start, ▲ tilt), tappable points, axis labels inside the panel. |
+| 3. Graph panel | left 24, top 72, **440 × 636** (~37% width, full height) | White rounded panel with soft glow shadow. The interactive graph: line(s), draggable handles named for their parameters (● b · y-intercept, ▲ m · slope), tappable points, axis labels inside the panel. The grid draws unit cells on BOTH axes: one month and one dollar are the same physical length on every board. |
 | 4. Stepper | right column top (x 488, y≈72) | Chip row showing the board's internal phases (e.g. Predict → Tap months → Lock → The fee → Answer). Three states: done (green ✓), current (indigo, glowing), upcoming (dim). |
 | 5. Action block | right column (x 488, w 688), **vertically centered** between stepper and coach | THE core rule — one block holds the instruction AND its controls. Two modes, visually distinct: (a) **white action card** when the child acts here: question as the card's headline (≈21px bold), one small sub-hint, answer chips / buttons directly beneath — question and options are never separated; (b) **glass banner with a pulsing 👈** when the child must act on the graph ("Drag the line until it IS Plan B") — deliberately looks un-tappable. Evidence (live value table, status chips) stacks quietly below the block. The banner flips into a green card with a button the moment the child earns an action (e.g. the line matches). |
 | 6. Coach | pinned bottom of the right column | Ria (small character) + one white speech bubble. **Reactions and feedback only, never instructions.** Green tint on success, yellow shake on a miss. |
@@ -42,8 +42,10 @@ screenshot; enough to recreate or redesign the layout.
 
 - Ink `#1e293b` on white panels; headline 21/900, body 15/700, sub 13.5/700.
 - Lesson tint indigo `#4f46e5` (line, current-step glow); slope/rate amber
-  `#d97706` (▲); intercept/start blue `#2563eb` (●); success green
-  `#16a34a`. m and b always get glyph + colour, never colour alone.
+  `#d97706` (▲ m); y-intercept/initial-value blue `#2563eb` (● b); success green
+  `#16a34a`. m and b always get glyph + letter + colour, never colour alone.
+  The words on the board are the Grade 8 words (slope, y-intercept, rate of
+  change, initial value); "tilt" and "slide" never appear.
 - Dark world: `#2b2a5e → #1b1c44 → #101432`; glow text `#c7d2fe`/`#a5b4fc`.
 
 ## Motion (all slow, staggered)

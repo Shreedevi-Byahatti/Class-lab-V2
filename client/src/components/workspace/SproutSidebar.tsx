@@ -1,32 +1,42 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
+import { lazyRetry } from "@/lib/lazyRetry";
 import { useStore } from "@/store";
 import { HATCH_NAME, resolveBlipCards } from "@/lib/blipCarry";
 import { BlipFace, PixelThumb, unpackPixels } from "@/lib/blockly/stages/TrainerStage";
 import { getPack, PACKS } from "@/lib/trainer/packs";
 import { rasterize } from "@/lib/trainer/raster";
 import { BLIP_LESSON_IDS } from "@/lib/blipCarry";
-import { MazeStage, type MazeConfig, type MazeStageRef } from "@/lib/blockly/stages/MazeStage";
-import { ScavengeStage, type ScavengeConfig } from "@/lib/blockly/stages/ScavengeStage";
-import { WorkshopStage, type WorkshopConfig } from "@/lib/blockly/stages/WorkshopStage";
-import { CockpitStage, type CockpitConfig } from "@/lib/blockly/stages/CockpitStage";
-import { SkyStage, type SkyConfig } from "@/lib/blockly/stages/SkyStage";
-import { ToyRoomStage, type ToyRoomConfig } from "@/lib/blockly/stages/ToyRoomStage";
-import { TurtleStage, type TurtleConfig } from "@/lib/blockly/stages/TurtleStage";
-import { SinkStage, type SinkConfig } from "@/lib/blockly/stages/SinkStage";
-import { PixelMazeStage } from "@/lib/blockly/stages/PixelMazeStage";
-import { PizzaStage, type PizzaConfig, type RailFocus, type RailTime } from "@/lib/blockly/stages/PizzaStage";
-import { CandyStage, type CandyConfig } from "@/lib/blockly/stages/CandyStage";
-import { TowerRail, type TowerStageConfig } from "@/lib/blockly/stages/TowerStage";
-import { BridgeStage } from "@/lib/blockly/stages/BridgeStage";
-import { CoordStage } from "@/lib/blockly/stages/CoordStage";
-import { ShootoutStage } from "@/lib/blockly/stages/ShootoutStage";
-import { ArcheryStage, type ArcheryConfig } from "@/lib/blockly/stages/ArcheryStage";
-import { WorldStage } from "@/lib/blockly/stages/WorldStage";
+import type { MazeConfig, MazeStageRef } from "@/lib/blockly/stages/MazeStage";
+import type { WorkshopConfig } from "@/lib/blockly/stages/WorkshopStage";
+import type { SinkConfig } from "@/lib/blockly/stages/SinkStage";
+import type { PizzaConfig, RailFocus, RailTime } from "@/lib/blockly/stages/PizzaStage";
+import type { CandyConfig } from "@/lib/blockly/stages/CandyStage";
+import type { TowerStageConfig } from "@/lib/blockly/stages/TowerStage";
+import type { ArcheryConfig } from "@/lib/blockly/stages/ArcheryStage";
 import type { WorldConfig } from "@/data/projects/schema";
 import type { ShootoutConfig } from "@/lib/blockly/stages/shootoutSim";
 import { resolveStrikerConfig } from "@/lib/blockly/stages/shootoutSim";
 import type { RailReaction, RailCast } from "@/lib/blockly/stages/pizzaScene";
 import type { LessonProject, LessonTask } from "./LessonSidebar";
+
+// Stage boards are code-split so this rail downloads only the board(s) a lesson
+// actually shows — it used to statically bundle all ~16 into the workspace
+// chunk. Each is a named export (hence the default-remap shim); lazyRetry
+// survives a mid-download wifi blip. The trainer BITS (BlipFace / PixelThumb /
+// unpackPixels, imported statically above) stay eager — they render
+// synchronously in the Blip rail; only the heavy TrainerScene board is split
+// (in the workspace page).
+const MazeStage = lazy(() => lazyRetry(() => import("@/lib/blockly/stages/MazeStage").then((m) => ({ default: m.MazeStage }))));
+const WorkshopStage = lazy(() => lazyRetry(() => import("@/lib/blockly/stages/WorkshopStage").then((m) => ({ default: m.WorkshopStage }))));
+const SinkStage = lazy(() => lazyRetry(() => import("@/lib/blockly/stages/SinkStage").then((m) => ({ default: m.SinkStage }))));
+const PizzaStage = lazy(() => lazyRetry(() => import("@/lib/blockly/stages/PizzaStage").then((m) => ({ default: m.PizzaStage }))));
+const CandyStage = lazy(() => lazyRetry(() => import("@/lib/blockly/stages/CandyStage").then((m) => ({ default: m.CandyStage }))));
+const TowerRail = lazy(() => lazyRetry(() => import("@/lib/blockly/stages/TowerStage").then((m) => ({ default: m.TowerRail }))));
+const BridgeStage = lazy(() => lazyRetry(() => import("@/lib/blockly/stages/BridgeStage").then((m) => ({ default: m.BridgeStage }))));
+const CoordStage = lazy(() => lazyRetry(() => import("@/lib/blockly/stages/CoordStage").then((m) => ({ default: m.CoordStage }))));
+const ShootoutStage = lazy(() => lazyRetry(() => import("@/lib/blockly/stages/ShootoutStage").then((m) => ({ default: m.ShootoutStage }))));
+const ArcheryStage = lazy(() => lazyRetry(() => import("@/lib/blockly/stages/ArcheryStage").then((m) => ({ default: m.ArcheryStage }))));
+const WorldStage = lazy(() => lazyRetry(() => import("@/lib/blockly/stages/WorldStage").then((m) => ({ default: m.WorldStage }))));
 
 /** Where the ambient pizzeria rail zooms/spotlights for THIS step, so the world
  *  reacts step-to-step instead of sitting still. An explicit `railFocus` on the
@@ -155,7 +165,7 @@ export function SproutSidebar({
 }: {
   lesson: LessonProject;
   mazeStageRef: React.MutableRefObject<MazeStageRef | null>;
-  /** Routes a stage tap (e.g. the L4 ToyRoomStage toy) up to AppLabPanel's
+  /** Routes a stage tap (e.g. the L4 SinkStage toy) up to AppLabPanel's
    *  run.tap so the kid's `when toy tapped` handler fires. */
   onCharacterTap?: (spriteId: string) => void;
   onSelectTask: (taskId: string) => void;
@@ -564,12 +574,13 @@ export function SproutSidebar({
         <CrewRail crew={lesson.crew} rescued={rescued} />
       )}
 
-      {/* ── Stage, full-bleed game viewport (sky / maze / teach prompt).
+      {/* ── Stage, full-bleed game viewport (maze / teach prompt).
        *  Step title + instruction sit ABOVE; dock below. ── */}
       <div
-        className={`relative flex-1 min-h-0 focus-hide-ipad ${["sky", "maze", "toyroom", "turtle", "sink", "pizza", "candy", "tower", "bridge", "coord", "shootout", "workshop", "archery", "probability", "linear", "doodle", "world"].includes((currentTask?.stageType ?? lesson.stage) ?? "") || lesson.stage === "pizza" || lesson.stage === "candy" || lesson.stage === "tower" || lesson.stage === "bridge" || lesson.stage === "coord" || lesson.stage === "probability" || lesson.stage === "linear" ? "" : "flex items-center justify-center p-4"}`}
+        className={`relative flex-1 min-h-0 focus-hide-ipad ${["maze", "sink", "pizza", "candy", "tower", "bridge", "coord", "shootout", "workshop", "archery", "probability", "linear", "doodle", "world"].includes((currentTask?.stageType ?? lesson.stage) ?? "") || lesson.stage === "pizza" || lesson.stage === "candy" || lesson.stage === "tower" || lesson.stage === "bridge" || lesson.stage === "coord" || lesson.stage === "probability" || lesson.stage === "linear" ? "" : "flex items-center justify-center p-4"}`}
         style={{ background: "#ffffff" }}
       >
+        <Suspense fallback={<div className="w-full h-full" style={{ background: "#fff" }} />}>
         {(() => {
           // Per-task stage override > lesson default. Scavenge and Maze
           // share the same imperative ref shape (MazeStageRef), so the
@@ -832,32 +843,6 @@ export function SproutSidebar({
               </div>
             );
           }
-          if (activeStageType === "sky") {
-            return (
-              <SkyStage
-                ref={mazeStageRef}
-                config={currentTask.stageConfig as unknown as SkyConfig}
-                solved={isDone}
-              />
-            );
-          }
-          if (activeStageType === "toyroom") {
-            return (
-              <ToyRoomStage
-                ref={mazeStageRef}
-                config={currentTask.stageConfig as unknown as ToyRoomConfig}
-                onToyTap={onCharacterTap}
-              />
-            );
-          }
-          if (activeStageType === "turtle") {
-            return (
-              <TurtleStage
-                ref={mazeStageRef}
-                config={currentTask.stageConfig as unknown as TurtleConfig}
-              />
-            );
-          }
           if (activeStageType === "sink") {
             return (
               <SinkStage
@@ -867,30 +852,12 @@ export function SproutSidebar({
               />
             );
           }
-          if (activeStageType === "scavenge") {
-            return (
-              <ScavengeStage
-                ref={mazeStageRef}
-                config={currentTask.stageConfig as unknown as ScavengeConfig}
-                solved={isDone}
-              />
-            );
-          }
           if (activeStageType === "workshop") {
             return (
               <WorkshopStage
                 ref={mazeStageRef}
                 config={currentTask.stageConfig as unknown as WorkshopConfig}
                 projectId={lesson.id}
-                solved={isDone}
-              />
-            );
-          }
-          if (activeStageType === "cockpit") {
-            return (
-              <CockpitStage
-                ref={mazeStageRef}
-                config={currentTask.stageConfig as unknown as CockpitConfig}
                 solved={isDone}
               />
             );
@@ -940,18 +907,6 @@ export function SproutSidebar({
             return <CoordStage key={`story-${currentTask.id}`} config={{ scene: "ambient" }} />;
           }
           if (activeStageType === "maze") {
-            // SPIKE: the test copy renders the pixel-world maze so it can be
-            // compared against live Robo's emoji maze. Same MazeConfig + ref
-            // contract, different renderer.
-            if (lesson.id === "robo-big-day-out-copy") {
-              return (
-                <PixelMazeStage
-                  ref={mazeStageRef}
-                  config={currentTask.stageConfig as unknown as MazeConfig}
-                  solved={isDone}
-                />
-              );
-            }
             return (
               <MazeStage
                 ref={mazeStageRef}
@@ -1025,6 +980,7 @@ export function SproutSidebar({
             </div>
           );
         })()}
+        </Suspense>
       </div>
 
       {/* ── Nav arrows + "I did it!" ────────────────────────────────── */}
