@@ -2015,14 +2015,24 @@ export function ProjectWorkspacePage() {
   // key line, the solution) still needs a home: the same bottom strip, with
   // only the teacher-gated 💡 Tips tab on it. focusTeacherAllowed is false for
   // every /play student, so a child never sees the strip on these lessons.
-  // OFF. The bottom strip was hidden on purpose on 2026-09-02 — see the comment
-  // at the render site: "Tips → relocating to a new position + function (TBD)".
-  // The trainer commit and then the doodle commit each re-enabled it for their
-  // own stage, which put 💡 Tips back along the bottom of every AI Studio lesson
-  // — the one place it had been decided it should not live. Nothing is deleted:
-  // TipsPanel, the tab strip and all the state stay wired, and the condition
-  // below is the single switch that turns them back on once the new home is
-  // chosen.
+  // OFF, for trainer AND doodle. DECIDED — do not re-enable to "restore" it.
+  //
+  // The bottom strip was hidden on purpose on 2026-09-02; the render site says
+  // "Tips → relocating to a new position + function (TBD)". A trainer commit and
+  // then a doodle commit each re-enabled it for their own stage, which put
+  // 💡 Tips back along the bottom of every AI Studio lesson — the one place it
+  // had been decided it should not live.
+  //
+  // This DOES cost the Blip (trainer) lessons something real: `consolePanelVisible`
+  // is false on a math stage, so this flag was the only producer of
+  // `bottomStripVisible` there, and Blip teachers lose the say-this script,
+  // `intendedSolution` and `commonError` on board steps. Raised with Suneet on
+  // 2026-09-16 with exactly that cost stated. Answer: keep it off — the bottom
+  // nav is the wrong home for tips, and the feature returns once a new location
+  // is designed. Losing it for now is the intended trade, not an oversight.
+  //
+  // Nothing is deleted: TipsPanel, the tab strip and all the state stay wired.
+  // This constant is the single switch that turns them back on.
   const TEACHER_TIPS_STRIP = false;
   const teacherStripOnly = TEACHER_TIPS_STRIP && (isTrainerStage || isDoodleStage) && focusTeacherAllowed && onCodeSurface;
   const bottomStripVisible = consolePanelVisible || teacherStripOnly;
