@@ -9,7 +9,7 @@
   "sidebarMode": "stepFocus",
   "focusMode": true,
   "railCollapsible": true,
-  "status": "published",
+  "status": "teacher-preview",
   "outcomes": {
     "skills": [
       "Train a real classifier from example cards",

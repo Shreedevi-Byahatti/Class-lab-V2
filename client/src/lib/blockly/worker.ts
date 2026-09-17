@@ -157,13 +157,6 @@ export type StageHandlers = {
    *  this back belongs to: the stage ignores toggles for a front that is no
    *  longer showing, so a superseded run can't clear the live run's pill. */
   setKitBackLoading?(loading: boolean, forFront: string): void;
-  /** Teach the Machine (WorldStage, G1-2): open one of the six worlds. */
-  openWorld?(world: string): Promise<void>;
-  /** Teach the Machine: play one of the world's two small actions. */
-  playAction?(action: string): Promise<void>;
-  /** Teach the Machine: the EVENTS driver — resolve when enough checked
-   *  signals have been handled (or the run is stopped). */
-  awaitChecks?(): Promise<void>;
 };
 
 export type EcosystemHandlers = {
@@ -448,18 +441,6 @@ export class AppLabRun {
               : false;
             return reply(cr);
           }
-          case "openWorld": {
-            if (typeof stage.openWorld === "function") await stage.openWorld(String(msg.world));
-            return reply();
-          }
-          case "playAction": {
-            if (typeof stage.playAction === "function") await stage.playAction(String(msg.action));
-            return reply();
-          }
-          case "awaitChecks": {
-            if (typeof stage.awaitChecks === "function") await stage.awaitChecks();
-            return reply();
-          }
           case "wait": {
             // Stealth (L5), "tiptoe": Tiny waits out the cat's stare, then
             // steps one tile. Halt on win, a tiptoe can be the final step,
@@ -661,13 +642,6 @@ export class AppLabRun {
    *  hat, registered under "key:<key>"). */
   pressKey(key: string): void {
     this.worker?.postMessage({ type: "key", key });
-  }
-
-  /** Inject a named event into the running program (Teach the Machine: a
-   *  CONFIRMED label "checked:<id>", or a Check-My-Code test event). Only a
-   *  running program can hear it — `done` terminates the worker. */
-  fire(message: string): void {
-    this.worker?.postMessage({ type: "event", message });
   }
 
   /**

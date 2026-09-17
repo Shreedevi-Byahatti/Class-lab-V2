@@ -11,8 +11,6 @@ import type { LessonTheoryBeat } from "@/components/workspace/LessonSidebar";
 import { RecipeCard } from "@/components/concepts/RecipeCard";
 import { StoryCaption } from "@/components/concepts/StoryCaption";
 import { Spinner8, ProbLine, PROBABILITY_DIAGRAMS } from "@/components/concepts/ProbabilityDiagrams";
-import { DOODLE_DIAGRAMS } from "@/components/concepts/DoodleDiagrams";
-import { DOODLE_STORY_DIAGRAMS } from "@/components/concepts/DoodleStoryDiagrams";
 import { BLIP_DIAGRAMS } from "@/components/concepts/BlipDiagrams";
 import { LESSON_DIAGRAMS, JOURNEY_ICONS, WcChampionsScene, Frame, TagPill, Caption, fx, INK, OPEN_GREEN } from "@/components/concepts/LessonDiagrams";
 import { LearnBoard } from "./LearnBoard";
@@ -21,10 +19,6 @@ import { PlaceChart } from "./PlaceChart";
 import { LESSON_INTERACTIONS } from "@/components/concepts/LessonInteractions";
 import { PROBABILITY_INTERACTIONS } from "@/components/concepts/ProbabilityInteractions";
 import { LINEAR_INTERACTIONS } from "@/components/concepts/LinearInteractions";
-import { DOODLE_INTERACTIONS } from "@/components/concepts/DoodleInteractions";
-import { DOODLE_INTERACTIONS_B } from "@/components/concepts/DoodleInteractionsB";
-import { DOODLE_INTERACTIONS_C } from "@/components/concepts/DoodleInteractionsC";
-import { DOODLE_INTERACTIONS_D } from "@/components/concepts/DoodleInteractionsD";
 import { LINEAR_DIAGRAMS, LinearGraphFigure } from "@/components/concepts/LinearDiagrams";
 import { OptImage } from "@/components/shared/OptImage";
 import { EqualPartsPizza, FractionBar, NumberLineFill, FD } from "@/lib/fractions/FractionDiagrams";
@@ -52,10 +46,10 @@ const SUB = "#475069";
  *  sparse authoring becomes a sparse board — the G8 2/10 layout lesson. */
 export const SlideDensityCtx = createContext<"classic" | "filled">("classic");
 
-const ALL_DIAGRAMS: Record<string, ComponentType<{ projectId?: string }>> = { ...LESSON_DIAGRAMS, ...PROBABILITY_DIAGRAMS, ...LINEAR_DIAGRAMS, ...BLIP_DIAGRAMS, ...DOODLE_DIAGRAMS, ...DOODLE_STORY_DIAGRAMS };
+const ALL_DIAGRAMS: Record<string, ComponentType<{ projectId?: string }>> = { ...LESSON_DIAGRAMS, ...PROBABILITY_DIAGRAMS, ...LINEAR_DIAGRAMS, ...BLIP_DIAGRAMS };
 /** Same merge-at-the-lookup-site rule as the diagrams, for the same reason. */
 const ALL_INTERACTIONS: Record<string, ComponentType<{ onDone: () => void; projectId?: string }>> =
-  { ...LESSON_INTERACTIONS, ...PROBABILITY_INTERACTIONS, ...LINEAR_INTERACTIONS, ...DOODLE_INTERACTIONS, ...DOODLE_INTERACTIONS_B, ...DOODLE_INTERACTIONS_C, ...DOODLE_INTERACTIONS_D };
+  { ...LESSON_INTERACTIONS, ...PROBABILITY_INTERACTIONS, ...LINEAR_INTERACTIONS };
 
 /** Beat/figure keys that `client/src/data/projects/schema.ts` (the contract the
  *  lesson JSON is validated against) defines but the hand-written mirror type
@@ -590,11 +584,6 @@ export function ConceptBeatsPlayer({
 
   return (
     <div
-      // A stable hook for the beat surface. scripts/doodle-beatwalk.mjs scopes
-      // its "did this beat actually paint anything?" checks to this element;
-      // without it a test has to match on Tailwind classes, which silently stop
-      // matching the moment someone restyles the panel.
-      data-beat-panel=""
       className={`select-none relative ${fill ? "flex flex-col items-center" : ""} ${className}`}
     >
       {/* Classic fill mode: the measurer IS the full-bleed stage surface —
@@ -751,7 +740,6 @@ export function ConceptBeatsPlayer({
           )
         ) : !isLast ? (
           <button
-            aria-label={isQuestion ? "Next question" : "Next part of this step"}
             type="button"
             onClick={() => setIdx((i) => Math.min(i + 1, beats.length - 1))}
             className="shrink-0 px-5 py-2.5 rounded-full font-extrabold text-[14px] press-bounce whitespace-nowrap"
@@ -2089,15 +2077,14 @@ export function ExplainerSlide({
     return (
       <div className="absolute inset-0 flex items-center justify-center gap-8 px-8 py-6 overflow-hidden">
         <div className="flex items-center justify-center" style={{ flex: "1 1 55%", minWidth: 0, maxWidth: "56%" }}>
-          {DiagramCmp ? <div data-figure={diagram} style={{ width: "100%" }}><DiagramCmp /></div>
+          {DiagramCmp ? <div style={{ width: "100%" }}><DiagramCmp /></div>
             : <img src={image} alt="" style={{ maxWidth: "100%", maxHeight: 340, objectFit: "contain" }} draggable={false} />}
         </div>
         <div className="flex flex-col items-start text-left gap-3" style={{ flex: "1 1 42%", minWidth: 0 }}>
           {term ? (
             <div className="flex items-center gap-2">
-              <span className="font-extrabold leading-tight" style={{ fontSize: 21, color: accent ?? "var(--ctp-mauve)", textWrap: "balance" }}>
-                <span aria-hidden style={{ marginRight: 8 }}>📖</span>{renderCaption(term)}
-              </span>
+              <span style={{ fontSize: 24 }} aria-hidden>📖</span>
+              <span className="font-extrabold leading-tight" style={{ fontSize: 21, color: accent ?? "var(--ctp-mauve)", textWrap: "balance" }}>{renderCaption(term)}</span>
             </div>
           ) : null}
           {text ? (
@@ -2121,15 +2108,9 @@ export function ExplainerSlide({
   return (
     <div className="absolute inset-0 flex flex-col items-center justify-center text-center gap-3 px-6 py-5 overflow-hidden">
       {term ? (
-        // The 📖 used to be a flex SIBLING of the heading. A heading short
-        // enough to sit on one line looked right; one that wrapped left the
-        // emoji stranded at the far edge of the row while the balanced text
-        // centred itself inside its own box (L10 "Approve, then share"). Inline
-        // it flows and centres with the first word, at any length.
         <div className="flex items-center justify-center gap-2">
-          <span className="font-extrabold leading-tight" style={{ fontSize: filled ? 21 : 20, color: accent ?? "var(--ctp-mauve)", textWrap: "balance" }}>
-            <span aria-hidden style={{ marginRight: 8 }}>📖</span>{renderCaption(term)}
-          </span>
+          <span style={{ fontSize: 22 }} aria-hidden>📖</span>
+          <span className="font-extrabold leading-tight" style={{ fontSize: filled ? 21 : 20, color: accent ?? "var(--ctp-mauve)", textWrap: "balance" }}>{renderCaption(term)}</span>
         </div>
       ) : null}
       {/* pre-line: an authored line break becomes a real one. The review asked
@@ -2156,7 +2137,7 @@ export function ExplainerSlide({
       {blocks ? <BlockBeat blocks={blocks} /> : null}
 
       {/* World Cup coded concept diagram (registry-keyed; other lessons don't set it). */}
-      {DiagramCmp ? <div data-figure={diagram}><DiagramCmp projectId={projectId} /></div> : null}
+      {DiagramCmp ? <DiagramCmp projectId={projectId} /> : null}
 
       {/* the coded model:
           · model + numberLine → area pizza + NUMBER LINE side by side (compact); the

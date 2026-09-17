@@ -140,22 +140,5 @@
       "blip-l4-new-eyes",
       "blip-l5-break-it"
     ]
-  },
-  {
-    "id": "teach-the-machine",
-    "curriculum": "coding-g1-2-paid",
-    "title": "Teach the Machine",
-    "lessonIds": [
-      "doodle-l1-two-jobs",
-      "doodle-l2-teach-it",
-      "doodle-l3-tester",
-      "doodle-l4-which-way-up",
-      "doodle-l5-mixed-up-tray",
-      "doodle-l6-mystery",
-      "doodle-l7-make-it-do",
-      "doodle-l8-studio-swap",
-      "doodle-l9-ready-for-guests",
-      "doodle-l10-expo"
-    ]
   }
 ]

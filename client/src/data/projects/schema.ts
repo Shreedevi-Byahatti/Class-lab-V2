@@ -56,7 +56,7 @@ const ThemeName = z.enum([
 /** Workshop slot ids, keep in sync with `WorkshopSlotId` in WorkshopStage.tsx. */
 const WorkshopSlotId = z.enum(["rocket", "nose", "body", "fins", "window", "decal"]);
 
-export const STAGE_TYPES = ["sprite", "maze", "workshop", "teach", "sink", "pizza", "candy", "tower", "bridge", "coord", "shootout", "archery", "probability", "linear", "trainer", "doodle", "world"] as const;
+export const STAGE_TYPES = ["sprite", "maze", "workshop", "teach", "sink", "pizza", "candy", "tower", "bridge", "coord", "shootout", "archery", "probability", "linear", "trainer"] as const;
 export const StageType = z.enum(STAGE_TYPES);
 
 // ---------------------------------------------------------------------------
@@ -1087,99 +1087,7 @@ const LinearConfig = z
       need(c.plan.m < 4, "lab: plan.m must be below 4 or the steeper challenge cannot be won", "plan");
   });
 
-/** The "doodle" stage — Teach the Machine (Grades 1–2), "My Picture Learner".
- *  Three modes, one bench, one per-lesson ledger (lib/doodle):
- *    demo   a PREPARED teacher model (seedPack) and a tray the child predicts
- *           on, one card at a time — recorded as source:"prepared", never as
- *           the child's own model
- *    learn  the child draws labelled examples into two trays; Teach (when
- *           `teach` is not false) freezes a dataset + model version
- *    test   a SEPARATE test pad: draw → Guess → human check
- *  Results are never authored: every verdict comes from lib/trainer/engine
- *  over the child's own cards, k = 1 ("closest memory wins"). */
-const DoodleClass = z.object({
-  id: z.string().min(1).max(32),
-  label: z.string().min(1).max(24),
-  emoji: z.string().min(1),
-}).strict();
-export const DoodleConfig = z
-  .object({
-    mode: z.enum(["demo", "learn", "test", "evidence", "compare", "audit"]),
-    /** exactly two groups — the module's whole point is a two-label learner */
-    classes: z.array(DoodleClass).length(2),
-    /** demo: the prepared teacher pack (lib/trainer/packs.ts) */
-    seedPack: z.string().min(1).optional(),
-    /** demo: the tray the child predicts on, one card at a time */
-    tray: z.string().min(1).optional(),
-    /** shown over the prepared shelf, e.g. "Teacher's example" */
-    seedTitle: z.string().max(40).optional(),
-    /** learn: Teach wakes up at this many drawings per group (default 4) */
-    minPerClass: z.number().int().positive().max(10).optional(),
-    /** learn: false = a save-only step (saving is not teaching) */
-    teach: z.boolean().optional(),
-    /** test: how many judged fresh tests finish the step (default 1) */
-    tests: z.number().int().positive().max(6).optional(),
-    /** test: one child-facing prompt per test, in order ("Draw a triangle upside down") */
-    prompts: z.array(z.string().min(1).max(60)).max(6).optional(),
-    /** compare / audit: fresh tests required after the retest / the audit (default 2) */
-    fresh: z.number().int().nonnegative().max(4).optional(),
-    /** pinned at 1 for this module: the child's mental model is
-     *  "closest memory wins", and the wall shows the card that won */
-    k: z.literal(1).optional(),
-    inkThreshold: z.number().positive().max(0.2).optional(),
-  })
-  .strict()
-  .superRefine((c, ctx) => {
-    if (c.mode === "demo" && (!c.seedPack || !c.tray))
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "doodle demo needs seedPack and tray", path: ["mode"] });
-    if (c.mode !== "demo" && (c.seedPack || c.tray))
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "seedPack/tray are demo-only (the child's model is their own cards)", path: ["seedPack"] });
-    if (c.mode !== "learn" && (c.minPerClass !== undefined || c.teach !== undefined))
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "minPerClass/teach are learn-only", path: ["minPerClass"] });
-    if (c.mode !== "test" && (c.tests !== undefined || c.prompts !== undefined))
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "tests/prompts are test-only", path: ["tests"] });
-    if (c.mode === "test" && c.prompts && c.prompts.length !== (c.tests ?? 1))
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "one prompt per test", path: ["prompts"] });
-    if (c.mode !== "compare" && c.mode !== "audit" && c.fresh !== undefined)
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "fresh is compare/audit-only", path: ["fresh"] });
-    if (c.classes[0].id === c.classes[1].id)
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "the two groups must differ", path: ["classes"] });
-  });
-export type DoodleConfig = z.infer<typeof DoodleConfig>;
-
-/** The "world" stage — Teach the Machine Lessons 7–10: the child's two
- *  `when a checked drawing is …` stacks open a world and play an action.
- *  `mode: "check"` = Check My Code only (labelled test events, no model);
- *  `mode: "live"` = a guest draws, the model guesses, a PERSON confirms, then
- *  the program hears it. Neither emits nothing and preserves the world. */
-export const WorldConfig = z
-  .object({
-    mode: z.enum(["check", "live"]),
-    classes: z.array(DoodleClass).length(2),
-    /** which worlds the palette offers (default all six) */
-    worlds: z.array(z.enum(["ocean", "space", "garden", "castle", "jungle", "snow"])).min(2).max(6).optional(),
-    /** check: how many DISTINCT labels must be traced by code checks (1 = build
-     *  the first rule only; default 2 = both stacks) */
-    labelsNeeded: z.number().int().min(1).max(2).optional(),
-    /** live: how many CONFIRMED live signals finish the step (default 1) */
-    liveChecks: z.number().int().positive().max(6).optional(),
-    /** live: a pack of drawings made by somebody who is NOT the child, offered
-     *  beside the pad. Lessons 8-10 ask whether the exhibit works for OTHER
-     *  people, and a child cannot answer that with their own hand. The
-     *  curriculum's answer was a second person at the device; a live online
-     *  class does not have one. See packs.ts "doodle-visitor". */
-    visitorPack: z.string().min(1).max(48).optional(),
-    /** generated scene art per world (placeholders otherwise) */
-    art: z.record(z.string()).optional(),
-    inkThreshold: z.number().positive().max(0.2).optional(),
-    k: z.literal(1).optional(),
-  })
-  .strict();
-export type WorldConfig = z.infer<typeof WorldConfig>;
-
 const STAGE_CONFIG_SCHEMAS: Record<(typeof STAGE_TYPES)[number], z.ZodTypeAny> = {
-  doodle: DoodleConfig,
-  world: WorldConfig,
   maze: MazeConfig,
   workshop: WorkshopConfig,
   sprite: SpriteConfig,
@@ -1983,9 +1891,6 @@ export const ProjectSchema = z.object({
    *  disabled, blocks are tapped in and auto-connected. Omit = native drag
    *  Blockly (every existing project). Enum so a typo fails validation loudly. */
   authoring: z.enum(["tap"]).optional(),
-  /** Blockly lessons whose stage must sit in the BlockLab panel's stage column
-   *  (not the narrow right rail), e.g. the doodle worlds: a drawing pad, a
-   *  human-check gate and a scene do not fit a rail. */
   /** Immersive beats: the LabConcepts board fills the whole panel with the
    *  title + caption + navigation overlaid on top (more room for content).
    *  Opt-in per project; unset = the classic card layout. */
