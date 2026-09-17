@@ -106,6 +106,7 @@ import { HATCH_NAME, resolveBlipCards } from "@/lib/blipCarry";
 // their identity across renders.
 const AppLabPanel = lazy(() => lazyRetry(() => import("@/components/workspace/AppLabPanel").then((m) => ({ default: m.AppLabPanel }))));
 const WebBlockLab = lazy(() => lazyRetry(() => import("@/components/workspace/WebBlockLab").then((m) => ({ default: m.WebBlockLab }))));
+const PyBlockLab = lazy(() => lazyRetry(() => import("@/components/workspace/PyBlockLab").then((m) => ({ default: m.PyBlockLab }))));
 
 // The math/game stage boards are code-split for the same reason: a pizza lesson
 // no longer ships the tower, coord, probability, linear, … boards it never
@@ -465,7 +466,7 @@ export function ProjectWorkspacePage() {
           // A block step lands on the canvas (BlockLab); every other codeLab step
           // lands on its LabConcepts reader.
           const cur = l.tasks.find((t) => t.id === useStore.getState().projects[projectId]?.currentTaskId);
-          const onBlockStep = l.runtime === "web" && !!cur?.blockCanvas;
+          const onBlockStep = !!cur?.blockCanvas;
           setActiveTabId(onBlockStep ? PSEUDO_TAB.applab : PSEUDO_TAB.concepts);
           return;
         }
@@ -496,7 +497,7 @@ export function ProjectWorkspacePage() {
     if (!lesson || lesson.runtime === "web") return false;
     const buffers = project?.codeBuffers ?? {};
     const hasPythonTask = lesson.tasks.some(
-      (t) => (t.language ?? "python") === "python" && (t.starterCode !== undefined || buffers[t.id] !== undefined),
+      (t) => (t.language ?? "python") === "python" && (t.starterCode !== undefined || buffers[t.id] !== undefined || !!t.blockCanvas),
     );
     // Same suffix rule as the free-file tabs below: .html and .js files are not
     // Python, so creating one must not pull the runtime.
@@ -526,7 +527,7 @@ export function ProjectWorkspacePage() {
       }));
     }
     const taskTabs: EditorTab[] = lesson.tasks
-      .filter((t) => t.starterCode !== undefined || project?.codeBuffers[t.id] !== undefined)
+      .filter((t) => !t.blockCanvas && (t.starterCode !== undefined || project?.codeBuffers[t.id] !== undefined))
       .map((t) => ({
         id: t.id,
         filename: `${t.id}.${(t.language ?? "python") === "python" ? "py" : "js"}`,
@@ -760,9 +761,15 @@ export function ProjectWorkspacePage() {
     // pseudo-tab (Concepts / LabChat), fall back to THIS step's code file.
     // NO tabs[0] fallback beyond that: silently running some OTHER step's file
     // grades the wrong task — better to say "open your file" than lie.
-    const activeTab =
-      tabs.find((t) => t.id === activeTabId) ??
-      tabs.find((t) => t.id === project?.currentTaskId);
+    // Python block step: the blocks own the program (there is no file tab), so
+    // grade the CURRENT step's generated buffer, which PyBlockLab flushes right
+    // before Check. Everything below then runs the unchanged Pyodide path.
+    // (runtime:"web" returned above, so a blockCanvas step here is a Python one.)
+    const pyBlockTask = lesson?.tasks.find((t) => t.id === project?.currentTaskId && !!t.blockCanvas);
+    const activeTab: EditorTab | undefined = pyBlockTask
+      ? { id: pyBlockTask.id, filename: `${pyBlockTask.id}.py`, language: "python" }
+      : (tabs.find((t) => t.id === activeTabId) ??
+        tabs.find((t) => t.id === project?.currentTaskId));
     if (!activeTab) {
       setOutput((c) => [
         ...c,
@@ -973,6 +980,7 @@ export function ProjectWorkspacePage() {
       // the Concepts pseudo-tab used to look up a non-task id → the step graded
       // nothing and silently never completed.
       const activeTaskDef = lesson?.tasks.find((t) => t.id === activeTab.id);
+      if (pyBlockTask) setWebCheckMsg(result.ok ? null : { ok: false, text: "Python hit an error — read the red message in Output, fix that block, then Run again." });
       if (result.ok && activeTaskDef?.validator) {
         const verdict = await gradeSolution(activeTaskDef.validator, {
           stdout: result.stdout,
@@ -1014,6 +1022,12 @@ export function ProjectWorkspacePage() {
               if (lesson.outputInRail) setActiveTabId(PSEUDO_TAB.concepts);
             }
           }
+        } else if (pyBlockTask) {
+          setWebCheckMsg({ ok: false, text: "Not done yet — peek at the 💡 hints, add the missing block, then tap ▶ Run & Check again." });
+          setOutput((c) => [
+            ...c,
+            { kind: "info", text: `Not done yet — ${verdict.message ?? "your code ran, but it doesn't meet this step's goal."} Peek at the 💡 hints, add the missing block, then Run again.`, ts: Date.now() },
+          ]);
         } else if (lesson?.sidebarMode === "codeLab") {
           // Visible failure nudge, the old path silently showed nothing when a
           // validator failed, so a gameable/near-miss run looked like success.
@@ -1446,7 +1460,7 @@ export function ProjectWorkspacePage() {
       if (isActivityStep(t)) {
         return { kind: "activity", activityType: activityTypeOf(t), title: t.title, instructions: t.instructions, projectId, taskId: t.id };
       }
-      const isBuild = lesson.runtime === "web" && !!t.blockCanvas;
+      const isBuild = !!t.blockCanvas;
       return {
         kind: "theory",
         theory: t.theory ?? { title: t.title, body: t.instructions ?? "" },
@@ -1469,7 +1483,7 @@ export function ProjectWorkspacePage() {
     // A block step → the canvas (BlockLab); a teach/story/concept step → its
     // LabConcepts reader. Applies to lessons that use teach steps (Tiny) OR block
     // steps (planner-blocks); Robo (neither) keeps its own no-auto-sync flow.
-    const onBlockStep = lesson.runtime === "web" && !!t.blockCanvas;
+    const onBlockStep = !!t.blockCanvas;
     const usesTeachOrBlocks = lesson.tasks.some((x) => x.stageType === "teach" || !!x.blockCanvas);
     // browsingConceptsRef is set by the reader's ‹ › arrows/dots (loadAt): the
     // child chose to PAGE within the reader, so honor the concepts tab instead
@@ -1813,6 +1827,9 @@ export function ProjectWorkspacePage() {
   // every other step / lesson / runtime is untouched.
   const currentTaskDef = lesson.tasks.find((t) => t.id === project?.currentTaskId);
   const isBlocksStep = lesson.runtime === "web" && !!currentTaskDef?.blockCanvas;
+  // Python lesson (no `runtime:"web"`) whose step declares `blockCanvas`: the
+  // EduBlocks-style Python canvas (PyBlockLab) replaces the code editor.
+  const isPyBlocksStep = lesson.runtime !== "web" && !!currentTaskDef?.blockCanvas;
   // The 3-hat canvas seed (first block step's starterBlocks), with the pick's
   // {planner_title} filled so the block face + phone show the chosen title. Only
   // used on the FIRST canvas mount; the saved project-level `blocks` wins after.
@@ -1969,7 +1986,7 @@ export function ProjectWorkspacePage() {
           }
           // Block step: the finish button sends the kid to the canvas — it never
           // advances (completion is via ✓ Check), so name it "Build it".
-          if (cur && lesson.runtime === "web" && cur.blockCanvas) return "🧩 Build it →";
+          if (cur && cur.blockCanvas) return "🧩 Build it →";
           // codeLab: the last beat's button IS the step's action, so name it for
           // that action (open the editor / capture the sheet / generate / ship).
           const act = cur?.cta?.action;
@@ -2424,6 +2441,31 @@ export function ProjectWorkspacePage() {
       </Suspense>
     ) : null;
 
+  // Python block steps: the same BlockLab tab slot, the Python canvas. The
+  // generated program is written into THIS step's codeBuffers entry (no file
+  // tab); ▶ Run & Check grades it through the unchanged Pyodide run() path.
+  const pyBlockLabNode =
+    isPyBlocksStep && currentTaskDef ? (
+      <Suspense fallback={<BlockLabLoading />}>
+      <PyBlockLab
+        teacherKeyAllowed={teacherKeyAllowed}
+        teacherSolutionBlocks={(() => { const t = currentTaskDef as { stepType?: string; solutionBlocks?: object }; return t.stepType === "create" ? undefined : t.solutionBlocks; })()}
+        teacherKey={(currentTaskDef as { teacherKey?: { teaches?: string } }).teacherKey}
+        key={projectId}
+        projectId={projectId}
+        toolbox={currentTaskDef.blockCanvas?.toolbox}
+        initialBlocks={project?.appLabProjects?.[projectId]?.blocks}
+        starterBlocks={blockSeed}
+        onSource={(code) => { const cur = useStore.getState().projects[projectId]?.currentTaskId; if (cur) setCode(projectId, cur, code); }}
+        onSaveBlocks={(b) => setAppLabBlocks(projectId, b)}
+        onCheck={run}
+        running={running}
+        checkMsg={webCheckMsg}
+        hints={currentTaskDef.hints}
+      />
+      </Suspense>
+    ) : null;
+
   // G7 — durable "Your comic.pdf ⬇" chip for the comic rail's Output band.
   // Backed by the persisted lastPdf (store), NOT the ephemeral console entries,
   // so it survives Clear / remounts / step navigation and is still there on the
@@ -2487,7 +2529,7 @@ export function ProjectWorkspacePage() {
             projectId={projectId}
             /* Block steps: the blocks own the code, so hide the editable file tabs
              * (the read-only "See the code" panel lives inside the canvas). */
-            tabs={isBlocksStep ? [] : tabs}
+            tabs={isBlocksStep || isPyBlocksStep ? [] : tabs}
             activeTabId={activeTabId}
             onActivate={(id) => {
               setActiveTabId(id);
@@ -2505,10 +2547,10 @@ export function ProjectWorkspacePage() {
             chatbotPanel={chatbotNode}
             whiteboardPanel={isCodeLab ? undefined : whiteboardNode}
             conceptsPanel={conceptsNode}
-            appLabPanel={isBlocksStep ? webBlockLabNode : isCodeLab ? undefined : appLabNode}
+            appLabPanel={isBlocksStep ? webBlockLabNode : isPyBlocksStep ? pyBlockLabNode : isCodeLab ? undefined : appLabNode}
             appLabTab={
-              isBlocksStep
-                ? { label: "🧩 Build with blocks", text: "Blocks", tint: "#7C4DFF" }
+              isBlocksStep || isPyBlocksStep
+                ? { label: "🧩 Build with blocks", text: "Blocks", tint: isPyBlocksStep ? "#3B82F6" : "#7C4DFF" }
                 : isMathStage
                   ? isCandyStage
                     ? { label: "🍬 Tiny's Candy Shop", text: "Candy Shop", tint: "#f5588f" }

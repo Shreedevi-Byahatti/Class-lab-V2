@@ -47,7 +47,8 @@
     "eval:grader": "pnpm -F @class-lab/api exec tsx ../scripts/eval-grader-semantics.ts",
     "eval:grader:browser": "node scripts/eval-grader-browser.mjs",
     "eval:art": "pnpm -F @class-lab/api exec tsx ../scripts/eval-art-review.ts",
-    "check:blockly-order": "node scripts/blockly-inject-order-check.mjs"
+    "check:blockly-order": "node scripts/blockly-inject-order-check.mjs",
+    "check:pyblocks": "node scripts/pyblocks-check.mjs"
   },
   "devDependencies": {
     "concurrently": "^9.0.1",

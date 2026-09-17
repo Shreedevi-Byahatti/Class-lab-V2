@@ -252,7 +252,7 @@ export type LessonTask = {
    *  loads when the child ARRIVES at this task and hasn't solved it yet, e.g.
    *  a BROKEN plan for a debugging step to fix. No-op for tasks without it. */
   starterBlocks?: object;
-  /** runtime:"web" only — present ⇒ this step edits with the Blockly block
+  /** runtime:"web" (WebBlockLab) or a python lesson (PyBlockLab) — present ⇒ this step edits with the Blockly block
    *  canvas (WebBlockLab) instead of the code editor. `toolbox` names the web
    *  palette. Generated HTML/CSS/JS is written into the same codeBuffers, so
    *  grading/preview/download are unchanged. */
