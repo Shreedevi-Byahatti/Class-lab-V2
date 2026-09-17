@@ -999,6 +999,17 @@ a:not([class]):hover { text-decoration: underline; color: var(--ctp-sapphire, #7
   padding: 4px 2px !important;
 }
 .web-block-lab .blocklyToolboxCategory {
+  /* Blockly fixes the category row at a 22px BORDER-box height. Adding 8px
+     padding to that eats the whole content box, so the icon + label rendered
+     ~7px BELOW the white card — the label visibly spilled out of the pill and
+     read as misaligned. `height: auto` lets the card grow to wrap its own
+     padded content (the continuous-toolbox plugin does the same thing with
+     `height: initial`). The flex centring below then aligns icon and label on
+     one baseline inside the card. */
+  height: auto !important;
+  display: flex !important;
+  align-items: center !important;
+  box-sizing: border-box !important;
   margin: 5px 6px !important;
   padding: 8px 8px !important;
   border-radius: 12px !important;
@@ -1013,9 +1024,22 @@ a:not([class]):hover { text-decoration: underline; color: var(--ctp-sapphire, #7
   box-shadow: 0 4px 10px rgba(80, 60, 140, 0.18) !important;
   transform: translateY(-1px);
 }
+.web-block-lab .blocklyTreeRowContentContainer {
+  /* Sits inside the flex card now, so it must not re-impose its own box: let
+     it hug the icon + label instead of stretching past the card's edge. */
+  display: flex !important;
+  align-items: center !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
 .web-block-lab .blocklyToolboxCategoryLabel {
   font-size: 14px !important;
   font-weight: 800 !important;
+  /* Long drawer names ("JavaScript") must not push past the card. */
+  min-width: 0 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
 }
 /* …and RE-INK them. The palette colours further up are tuned for AppLab's DARK
    panel: `#cdd6f4` plus a dark text-shadow, set on bare
