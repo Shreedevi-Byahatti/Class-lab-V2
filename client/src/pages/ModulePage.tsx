@@ -1,14 +1,101 @@
 import { Link, useParams, Navigate } from "react-router-dom";
 import codingFundamentals from "@/data/modules/coding-fundamentals.json";
 import howAiWorks from "@/data/modules/how-ai-works.json";
+import teachTheMachine from "@/data/modules/teach-the-machine.json";
 import { useStore } from "@/store";
 import { isStudentSession } from "@/lib/studentSession";
 import { getLesson } from "@/lib/catalog";
+import { OptImage } from "@/components/shared/OptImage";
 
 /** An "open" lesson whose catalog status is teacher-preview: teachers can play
  *  it, students are turned away at the door, so the page must say so. */
 function isTeacherPreview(projectId?: string): boolean {
   return !!projectId && getLesson(projectId)?.status === "teacher-preview";
+}
+
+/** Cover art for a lesson, if the catalog has any. */
+function thumbOf(projectId?: string): string | undefined {
+  return (projectId && getLesson(projectId)?.thumbnail) || undefined;
+}
+
+/**
+ * The SMALL variant of a cover, written beside it by scripts/gen-lesson-tiles.mjs
+ * and enforced by `pnpm gen:tiles --check`.
+ *
+ * This page draws covers at 104x60 and 168x96. The full-size cover is ~57 KB —
+ * 588 KB of art on a ten-lesson module page, for pictures the size of a stamp.
+ * The tile is ~10 KB and still 360px wide, so it stays crisp on a retina iPad.
+ * Keep this replacement in lockstep with tilePath() in that script.
+ */
+function tileFor(src: string): string {
+  return src.replace(/\.(webp|jpe?g|png)$/i, "-tile.webp");
+}
+
+/**
+ * The lesson's tile. A module page is the first thing a teacher sees of a
+ * module, and a column of numbered dots tells them nothing about what the ten
+ * lessons actually are — so where the lesson HAS cover art, the tile becomes
+ * that art with the step number badged onto it. Lessons with no art (and the
+ * placeholder "coming soon" rows) keep the plain numbered square, so nothing
+ * regresses for a module whose lessons are not illustrated yet.
+ */
+function LessonTile({ lesson, done, open }: { lesson: Lesson; done: boolean; open: boolean }) {
+  const src = open ? thumbOf(lesson.projectId) : undefined;
+  // Only the DONE tick. The number used to sit here too, over the artwork,
+  // repeating the "Lesson 3 · Testing" line two centimetres to its right. The
+  // tick is not repeated anywhere, so it stays — and on a lesson not yet
+  // finished the thumbnail is now just the thumbnail.
+  const badge = done ? (
+    <span
+      className="grid place-items-center font-extrabold rounded-lg"
+      style={{
+        width: 26,
+        height: 26,
+        fontSize: 15,
+        backgroundColor: "var(--ctp-mauve)",
+        color: "#11111b",
+      }}
+    >
+      ✓
+    </span>
+  ) : null;
+  // No artwork. Two different cases share this branch and they must not say the
+  // same thing:
+  //   · a "coming soon" placeholder → 🔒, which is what the module header
+  //     already counts with ("🔒 4 coming soon").
+  //   · an OPEN, playable lesson that simply has no cover art yet → its number.
+  //     A lock there would tell a child a lesson they can play is locked. No
+  //     shipped lesson hits this today (every open row has a catalog thumbnail),
+  //     which is exactly why it would ship unnoticed the day one does not.
+  if (!src) {
+    return (
+      <div
+        className="w-10 h-10 rounded-xl grid place-items-center shrink-0"
+        style={{
+          backgroundColor: open ? "var(--ctp-mauve)" : "var(--ctp-surface0)",
+          color: open ? "#11111b" : "var(--ctp-overlay1)",
+          fontSize: 15,
+        }}
+        aria-hidden
+      >
+        {done ? "✓" : open ? lesson.n : "🔒"}
+      </div>
+    );
+  }
+  return (
+    <div
+      className="relative rounded-xl overflow-hidden shrink-0"
+      style={{ width: 104, height: 60, backgroundColor: "var(--ctp-surface0)" }}
+    >
+      <OptImage
+        src={tileFor(src)}
+        alt=""
+        loading="lazy"
+        className="absolute inset-0 w-full h-full object-cover"
+      />
+      {badge && <div className="absolute left-1 bottom-1">{badge}</div>}
+    </div>
+  );
 }
 
 /** A structured, multi-lesson course (net-new layer above projects). One module
@@ -20,7 +107,6 @@ type Lesson = {
   n: number;
   title: string;
   concept: string;
-  wing: string;
   summary: string;
   objectives: string[];
   status: string; // "open" | "placeholder"
@@ -43,6 +129,7 @@ type ModuleData = {
 const MODULES: Record<string, ModuleData> = {
   "coding-fundamentals": codingFundamentals as ModuleData,
   "how-ai-works": howAiWorks as ModuleData,
+  "teach-the-machine": teachTheMachine as ModuleData,
 };
 
 export function ModulePage() {
@@ -75,12 +162,29 @@ export function ModulePage() {
           className="rounded-lg p-6 mb-8 flex items-start gap-4"
           style={{ backgroundColor: "var(--ctp-mantle)", border: "1px solid var(--ctp-surface0)" }}
         >
-          <div
-            className="w-16 h-16 rounded-2xl grid place-items-center text-4xl shrink-0"
-            style={{ backgroundColor: "var(--ctp-base)", border: "1px solid var(--ctp-surface0)" }}
-          >
-            {mod.emoji}
-          </div>
+          {(() => {
+            // The module's own face: the first ready lesson's cover, falling
+            // back to the emoji tile for a module with no art yet.
+            const cover = thumbOf(mod.lessons.find((l) => l.status === "open")?.projectId);
+            if (!cover) {
+              return (
+                <div
+                  className="w-16 h-16 rounded-2xl grid place-items-center text-4xl shrink-0"
+                  style={{ backgroundColor: "var(--ctp-base)", border: "1px solid var(--ctp-surface0)" }}
+                >
+                  {mod.emoji}
+                </div>
+              );
+            }
+            return (
+              <div
+                className="rounded-2xl overflow-hidden shrink-0"
+                style={{ width: 168, height: 96, border: "1px solid var(--ctp-surface0)" }}
+              >
+                <OptImage src={tileFor(cover)} alt="" className="w-full h-full object-cover" />
+              </div>
+            );
+          })()}
           <div className="flex-1 min-w-0">
             <div
               className="text-[10px] uppercase tracking-wider font-bold mb-1"
@@ -136,15 +240,7 @@ function LessonRow({ lesson, done }: { lesson: Lesson; done: boolean }) {
         opacity: open ? 1 : 0.6,
       }}
     >
-      <div
-        className="w-10 h-10 rounded-xl grid place-items-center font-extrabold shrink-0"
-        style={{
-          backgroundColor: open ? "var(--ctp-mauve)" : "var(--ctp-surface0)",
-          color: open ? "#11111b" : "var(--ctp-overlay1)",
-        }}
-      >
-        {done ? "✓" : lesson.n}
-      </div>
+      <LessonTile lesson={lesson} done={done} open={open} />
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
           <span
@@ -180,21 +276,23 @@ function LessonRow({ lesson, done }: { lesson: Lesson; done: boolean }) {
           {lesson.summary?.replace(/^PLACEHOLDER\s*,?\s*/, "")}
         </p>
       </div>
-      {/* right column, wing badge + Play stacked & right-aligned so they line up */}
+      {/* right column: the one control, right-aligned.
+          There used to be a yellow "Guard 🏅" / "Golden 🏅" / "Ghost-Hunter 🏅"
+          chip above it — a per-lesson `wing` label that named nothing the child
+          or the teacher can act on and that no other screen ever showed. It
+          stacked a third badge onto a row that already carries the concept and
+          the access state, so it went, along with the field behind it. */}
       <div className="shrink-0 self-center flex flex-col items-end gap-2">
-        <span
-          className="text-[11px] px-2 py-0.5 rounded font-bold"
-          style={{ backgroundColor: "var(--ctp-surface0)", color: "var(--ctp-yellow)" }}
-        >
-          {`${lesson.wing} 🏅`}
-        </span>
         {open && lesson.projectId && (
           <Link
             to={`/projects/${lesson.projectId}`}
             className="inline-block px-6 py-2.5 rounded-full font-extrabold text-[13px] text-center press-bounce"
             style={{ background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))", color: "#11111b" }}
           >
-            {preview ? "▶ Preview" : "▶ Play"}
+            {/* Always "Play". A teacher-preview lesson opens the REAL, complete,
+                playable lesson — "Preview" promised something lesser and named
+                the access state a second time, which the badge already does. */}
+            ▶ Play
           </Link>
         )}
       </div>

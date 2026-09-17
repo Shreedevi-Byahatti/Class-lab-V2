@@ -1025,6 +1025,7 @@ function TheoryBody({
         {showFinish && onLetsTry && (
           <div className="mt-8 flex justify-center">
             <button
+              aria-label={finishLabel ? finishLabel.replace(/\s*→\s*$/, "") : "Next part of this step"}
               type="button"
               onClick={onLetsTry}
               className="inline-flex items-center gap-2 px-7 py-3 rounded-full text-[15px] font-extrabold press-bounce"
@@ -1495,6 +1496,7 @@ function QuizBody({
                 {picked === null ? "Pick an answer to continue" : `${correctCount}/${step + 1} so far`}
               </span>
               <button
+                aria-label={step + 1 < total ? "Next question" : "Finish quiz"}
                 onClick={next}
                 disabled={picked === null}
                 className="px-5 py-2 rounded-full text-[13px] font-extrabold press-bounce disabled:opacity-50 disabled:cursor-not-allowed"

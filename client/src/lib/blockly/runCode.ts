@@ -31,6 +31,10 @@ const HAT_BLOCKS = [
   // entirely, so SPACE did nothing and every event step was unwinnable.
   "archery_when_space",
   "archery_when_get",
+  // Teach the Machine (G1-2): `when a checked drawing is …`. Compiles to
+  // `registerWhen("checked:<id>", …)` + the shared `await rt.awaitChecks()`
+  // driver, so it sorts LAST with the other drivers (see isDriverHat).
+  "doodle_when_checked",
 ];
 
 /**
@@ -61,7 +65,7 @@ export function generateRunCode(
   // hat compiles first, its run finishes before those handlers register, so a
   // tap/receive DURING the run hits a null handler (the L4 dodge; a future
   // give-and-go). Emit BOTH driver hats LAST so every handler is set first.
-  const isDriverHat = (t: string) => t === "event_when_flag_clicked" || t === "event_when_whistle";
+  const isDriverHat = (t: string) => t === "event_when_flag_clicked" || t === "event_when_whistle" || t === "doodle_when_checked";
   const ordered = hats
     .slice()
     .sort((a, b) => (isDriverHat(a.type) ? 1 : 0) - (isDriverHat(b.type) ? 1 : 0));
