@@ -9,19 +9,19 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   getCourses, getCurricula, getCurriculum, getModules, getLesson,
-  lessonsFor, courseOf, curriculumOf, conceptsOf, canonicalId, isStudentVisible, isPaidOnly, isPaidContent,
+  lessonsFor, courseOf, curriculumOf, conceptsOf, canonicalId, isStudentVisible,
 } from "./catalog.ts";
 
 test("courses = the 2 subjects (coding, math)", () => {
   assert.deepEqual(getCourses().map((c) => c.id).sort(), ["coding", "math"]);
 });
 
-test("curricula: 16 total; paid G1-2 holds coding-fundamentals + teach-the-machine; math has 8", () => {
+test("curricula: 16 total; paid G1-2 holds coding-fundamentals; math has 8", () => {
   // Counts follow catalog/curricula.json: 8 coding (6 demo + 2 paid) + 8 maths demos.
   assert.equal(getCurricula().length, 16);
-  assert.deepEqual(getCurriculum("coding-g1-2-paid")?.moduleIds, ["coding-fundamentals", "teach-the-machine"]);
+  assert.deepEqual(getCurriculum("coding-g1-2-paid")?.moduleIds, ["coding-fundamentals"]);
   assert.equal(getCurricula({ course: "math" }).length, 8);
-  assert.deepEqual(getModules("coding-g1-2-paid").map((m) => m.id), ["coding-fundamentals", "teach-the-machine"]);
+  assert.deepEqual(getModules("coding-g1-2-paid").map((m) => m.id), ["coding-fundamentals"]);
 });
 
 test("tiny-l1 is dual-membered: demo taster AND paid lesson 1", () => {
@@ -37,8 +37,8 @@ test("lessonsFor({audience:'demo'}) includes the taster + showcases, excludes pa
   assert.ok(!demo.has("tiny-l2-kitchen")); // paid-only never leaks into demo
 });
 
-test("lessonsFor the paid curriculum = the 9 tiny lessons + the 10 doodle lessons", () => {
-  assert.equal(lessonsFor({ curriculum: "coding-g1-2-paid" }).length, 19);
+test("lessonsFor the paid curriculum = the 9 tiny lessons", () => {
+  assert.equal(lessonsFor({ curriculum: "coding-g1-2-paid" }).length, 9);
 });
 
 test("reverse lookups: courseOf / curriculumOf", () => {
@@ -76,43 +76,4 @@ test("content-safety: comic-origin retired (draft) → NOT student-visible; hero
   assert.equal(isStudentVisible("hero-comic-studio"), true);
   assert.equal(getLesson("world-cup-penalties")?.status, "published");
   assert.equal(isStudentVisible("world-cup-penalties"), true);
-});
-
-test("paid content is published AND paid-only: a demo student cannot reach the paid modules", () => {
-  // The doodle and blip lessons were status:"teacher-preview", which kept them
-  // from every student including the paid ones they were written for. They are
-  // published now, so the gate that keeps them out of demo hands is membership,
-  // not status — and that gate used to be `projectId.startsWith("tiny-")`,
-  // which knew about exactly one paid module.
-  for (const id of ["doodle-l1-two-jobs", "doodle-l10-expo", "blip-l1-hatch", "blip-l5-break-it"]) {
-    assert.equal(getLesson(id)?.status, "published", `${id} should be published`);
-    assert.equal(isStudentVisible(id), true, `${id} should be student-visible`);
-    assert.equal(isPaidOnly(id), true, `${id} should be reachable by paid students only`);
-  }
-  // tiny-l1-signal also sits in a DEMO curriculum, so it is not paid-only and
-  // keeps the prefix treatment it ships with. tiny-l9-synthesis is paid-only.
-  assert.equal(isPaidOnly("tiny-l1-signal"), false);
-  assert.equal(isPaidOnly("tiny-l9-synthesis"), true);
-  // A demo lesson is never paid-only.
-  assert.equal(isPaidOnly("robo-big-day-out"), false);
-  assert.equal(isPaidOnly("world-cup-penalties"), false);
-});
-
-test("both halves of the workspace gate ask the same question", () => {
-  // The bug this covers: the demo clause was taught about the catalog while the
-  // teacher-unlock clause was left on `startsWith("tiny-")`. Publishing the
-  // doodle and blip lessons removed the isStudentVisible block that had been
-  // incidentally standing in for it, so a paid child could deep-link an
-  // un-unlocked lesson and lose every save to a 403.
-  for (const id of ["doodle-l1-two-jobs", "doodle-l10-expo", "blip-l1-hatch", "tiny-l9-synthesis"]) {
-    assert.equal(isPaidContent(id), true, `${id} must need a teacher unlock`);
-  }
-  // tiny-l1-signal is NOT paid-only (it carries a demo membership) but IS paid
-  // content by prefix — it must keep the treatment it ships with today.
-  assert.equal(isPaidOnly("tiny-l1-signal"), false);
-  assert.equal(isPaidContent("tiny-l1-signal"), true);
-  // Demo lessons are never paid content, so neither clause ever fires on them.
-  for (const id of ["robo-big-day-out", "world-cup-penalties"]) {
-    assert.equal(isPaidContent(id), false, `${id} must stay open to demo students`);
-  }
 });

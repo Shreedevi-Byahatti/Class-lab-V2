@@ -16,6 +16,7 @@
       "n": 1,
       "title": "The Hatch",
       "concept": "Learning from Examples",
+      "wing": "Trainer",
       "summary": "A crate washes up behind the school. Inside is a bot with no rule slot at all. Every computer so far did exactly what it was told. Here is one that can only be shown.",
       "objectives": [
         "Teach a machine by showing it examples",
@@ -30,6 +31,7 @@
       "n": 2,
       "title": "Feed It Examples",
       "concept": "Training Data",
+      "wing": "Collector",
       "summary": "The town's sticker drop needs sorting: rockets, robots and donuts. Hatch knows none of them, so you build its whole world out of examples you choose and name yourself.",
       "objectives": [
         "Build your own set of examples, three kinds deep",
@@ -44,6 +46,7 @@
       "n": 3,
       "title": "Train It, Test It",
       "concept": "Testing and Accuracy",
+      "wing": "Tester",
       "summary": "You think it learned. Today you find out, with a tray of cards it has never seen, and you make the score go up on purpose by feeding exactly the kind that is failing.",
       "objectives": [
         "Test a model on cards it has never seen",
@@ -58,6 +61,7 @@
       "n": 4,
       "title": "The New-Eyes Test",
       "concept": "New Eyes",
+      "wing": "Explorer",
       "summary": "Hatch aces cards drawn like its starter set. Then it meets drawings by people who draw nothing like you, and you find out whether it learned what a rocket is, or only what its starter rockets look like.",
       "objectives": [
         "Predict a score before you measure it",
@@ -72,6 +76,7 @@
       "n": 5,
       "title": "Break It on Purpose",
       "concept": "Bad Data In, Bad Answers Out",
+      "wing": "Breaker",
       "summary": "Somebody put wrong cards in your crates overnight. You break a Hatch yourself, on purpose, so you can recognise it when it happens to you, and you follow every mistake back to the card that caused it.",
       "objectives": [
         "Break a model on purpose and predict how",
@@ -86,6 +91,7 @@
       "n": 6,
       "title": "The Unfair Machine",
       "concept": "Dataset Bias",
+      "wing": "Balancer",
       "summary": "A crewmate's robot sticker keeps reading as a rocket. Nobody was careless and nobody was unfair on purpose, but the shelves hold eighteen rockets and six robots, and that is enough.",
       "objectives": [
         "Count what is actually in each pile",
@@ -99,6 +105,7 @@
       "n": 7,
       "title": "Ghosts in Its Eyes",
       "concept": "Confidence vs Correctness",
+      "wing": "Ghost-Hunter",
       "summary": "A flyer it has never seen in its life comes back ROBOT, and the bar is nearly full. Bright is not the same as right, and that check never retires.",
       "objectives": [
         "Tell how sure it is apart from whether it is right",
@@ -112,6 +119,7 @@
       "n": 8,
       "title": "The Ghost Map",
       "concept": "Error Analysis",
+      "wing": "Mapmaker",
       "summary": "Every mistake your Hatch has ever made, on one grid. Find the worst pair, repair it, and prove the repair with numbers.",
       "objectives": [
         "Build a confusion grid from real results",
@@ -125,6 +133,7 @@
       "n": 9,
       "title": "Drop Day",
       "concept": "All eight, together",
+      "wing": "Showrunner",
       "summary": "Ship day. An audience plays the Drop Sorter on Hatch, you train a new class live on a visitor's drawing, and any ghost that shows up gets explained, not hidden.",
       "objectives": [
         "Run your model for a real audience",

@@ -12,8 +12,6 @@ import { apiGetRoomStudent } from "@/lib/api";
 import { subscribeStudentProgress, subscribeStudentQuizEvents } from "@/lib/realtime/roomPresence";
 import { extractAiImages } from "@/lib/studentArtifacts";
 import { ReadOnlyBlocklyMirror } from "./ReadOnlyBlocklyMirror";
-import { DoodlePeek } from "./DoodlePeek";
-import { isDoodleProject } from "@/lib/doodleWorld";
 
 type PeekData = {
   student: { id: string; name: string; grade: number | null };
@@ -320,11 +318,6 @@ export function PeekPanel({
             </div>
             {isQuizStep ? (
               <QuizReview answers={quizForStep} />
-            ) : isDoodleProject(data?.progress?.project_id) ? (
-              /* Teach the Machine L1-L6 draw on a canvas bench, not Blockly —
-                 the mirror below would be a blank workspace on exactly the
-                 steps the teacher is supposed to be watching. */
-              <DoodlePeek extra={data?.progress?.extra} taskId={selectedTaskId} />
             ) : isCodeLesson ? (
               <div
                 className="rounded-lg flex items-center justify-center text-center text-[12px] px-4"

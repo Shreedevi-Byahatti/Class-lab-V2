@@ -13,10 +13,7 @@
  * Lives outside AppLabPanel so `preview-key.tsx` renders the REAL card (not a
  * lookalike) against real lesson JSON, with no auth and no DB.
  */
-// `useState` is for TeacherKeyFab's popover; everything else here follows
-// prod's split — the real-blocks canvas lives in its own lazy chunk so this
-// card never drags Blockly into the workspace bundle.
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense } from "react";
 import { lazyRetry } from "@/lib/lazyRetry";
 
 // The real-blocks canvas is the only part of the key that needs blockly/core;
@@ -57,57 +54,6 @@ function Label({ children }: { children: React.ReactNode }) {
   return (
     <div className="text-[11px] font-extrabold tracking-wide mb-1.5" style={{ color: "var(--ctp-overlay1)" }}>
       {children}
-    </div>
-  );
-}
-
-/** The 🗝️ button + popover, floating over a BOARD (trainer · doodle · maths).
- *
- *  There are three other key surfaces — the concepts reader, BlockLab and the
- *  codeLab editor — and a board step had none of them. On trainer lessons the
- *  key line was smuggled into the bottom Tips strip ("Key idea: …"), so when
- *  that strip was switched off the key went with it. The key is not a tip: a
- *  teacher needs it while the child is on the board, which is exactly when the
- *  concepts reader is not on screen. */
-export function TeacherKeyFab({ teaches, solution, note }: { teaches?: string; solution?: string; note?: string }) {
-  const [open, setOpen] = useState(false);
-  if (!teaches && !solution && !note) return null;
-  return (
-    <div className="absolute top-3 right-3 z-30">
-      <div className="relative">
-        <button
-          onClick={() => setOpen((v) => !v)}
-          aria-label="Teacher key — the intended solution"
-          title="Teacher key"
-          className="w-11 h-11 rounded-full inline-flex items-center justify-center press-bounce transition-all"
-          aria-expanded={open}
-          aria-haspopup="dialog"
-          style={{
-            background: "linear-gradient(135deg, #8b5cf6, #7c3aed)", color: "white", border: "3px solid white",
-            boxShadow: "0 6px 18px rgba(124,58,237,0.5), inset 0 -3px 0 rgba(0,0,0,0.18)",
-          }}
-        >
-          <IconKey />
-        </button>
-        {open && (
-          <div
-            className="absolute right-0 top-full mt-2 w-[24rem] max-w-[80vw] rounded-2xl p-3 text-left z-30 overflow-y-auto"
-            style={{ background: "var(--ctp-base)", border: "1px solid color-mix(in srgb, var(--ctp-mauve) 40%, transparent)", boxShadow: "0 16px 36px rgba(0,0,0,0.18)", maxHeight: "min(70vh, 520px)" }}
-          >
-            <div className="text-[13px] font-extrabold mb-2" style={{ color: "var(--ctp-mauve)" }}>Teacher key</div>
-            <TeacherKeyCard teaches={teaches} solutionCode={solution} />
-            {note && (
-              <div className="mt-2 pt-2" style={{ borderTop: "1px solid #efe9fb" }}>
-                <div className="text-[11px] font-extrabold mb-1" style={{ color: "#8a7aa8" }}>Why / watch for</div>
-                <p className="text-[12.5px] leading-snug whitespace-pre-wrap" style={{ color: "#6b5f85", margin: 0 }}>{note}</p>
-              </div>
-            )}
-            <div className="flex items-center justify-end mt-2">
-              <button onClick={() => setOpen(false)} className="text-[12px] font-extrabold" style={{ color: "var(--ctp-overlay1)" }}>Got it</button>
-            </div>
-          </div>
-        )}
-      </div>
     </div>
   );
 }

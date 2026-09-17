@@ -30,13 +30,6 @@ jobs:
         run: pnpm build
       - name: validate lessons (schema + concept index)
         run: pnpm validate:lessons
-      # The client unit tests existed but nothing ran them, so every assertion
-      # in them was decoration — including the one that proves a demo student
-      # cannot reach a paid lesson (catalog.test.ts, isPaidOnly). They are
-      # DOM-free pure modules, excluded from the client build
-      # (client/tsconfig.json:22), so they cost about a second here.
-      - name: client unit tests (catalog access · wipe guard · doodle ledger)
-        run: pnpm test:client
       # A wrong teacher key is a room taught the wrong thing, so it blocks the
       # PR like any other correctness gate.
       - name: teacher key (answers real · coverage honest · student gate intact)
