@@ -15,16 +15,22 @@
 import * as Blockly from "blockly/core";
 import { javascriptGenerator } from "blockly/javascript";
 import { ACTION_ORDER, ACTIONS, WORLD_ORDER, WORLDS } from "./stages/worlds";
-import { getDoodleClasses } from "./doodleClasses";
 
 const COLOR_EVENT = "#FFAB19";
 const COLOR_WORLD = "#4EA1FF";
 const COLOR_PLAY = "#9966FF";
 
-/** The lesson's two groups live in ./doodleClasses — a module with NO Blockly
- *  import — so AppLabPanel can import THIS file for side effects only, the way
- *  it imports every other block set. See doodleClasses.ts for why that matters. */
-const classOptions = (): [string, string][] => getDoodleClasses().map((c) => [`${c.emoji} ${c.label}`, c.id]);
+/** The lesson's two groups, set by AppLabPanel from the step's stageConfig
+ *  (the same pattern as setShootoutVariableSlots). Dropdown options are a
+ *  function, so a workspace re-render after the set picks them up. */
+let doodleClasses: { id: string; label: string; emoji: string }[] = [
+  { id: "circle", label: "circle", emoji: "⭕" },
+  { id: "triangle", label: "triangle", emoji: "🔺" },
+];
+export function setDoodleClasses(classes?: { id: string; label: string; emoji: string }[]) {
+  if (classes && classes.length >= 2) doodleClasses = classes;
+}
+const classOptions = (): [string, string][] => doodleClasses.map((c) => [`${c.emoji} ${c.label}`, c.id]);
 
 Blockly.Blocks["doodle_when_checked"] = {
   init(this: Blockly.Block) {
@@ -42,7 +48,7 @@ Blockly.Blocks["doodle_when_checked"] = {
   },
 };
 javascriptGenerator.forBlock["doodle_when_checked"] = function (block) {
-  const label = block.getFieldValue("LABEL") || getDoodleClasses()[0]?.id || "circle";
+  const label = block.getFieldValue("LABEL") || doodleClasses[0]?.id || "circle";
   const body = javascriptGenerator.statementToCode(block, "DO");
   // NOT awaited inline: an `await` here would block the NEXT hat's registerWhen
   // until the hold resolved, so stack B would never hear anything. The runtime
