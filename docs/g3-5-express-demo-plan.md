@@ -1,8 +1,7 @@
 # Grade 3-5 "Express" demo for late joiners: findings and platform flow
 
 **Status:** PLAN, no lesson code written yet. Date: 2026-09-17.
-**Branch:** `agent/grade8-demo` (cut fresh from `claude/relaxed-galileo-vspgn` at `4aa607f`; the
-old branch tip `0324d62` was already merged into production, so nothing was lost).
+**Branch:** `agent/g3-5-express-demo` (cut fresh from `claude/relaxed-galileo-vspgn` at `4aa607f`).
 **Problem:** in Grade 3-5 demo classes many children join late. The full demo cannot finish in
 the time left, so the late child never reaches the finale and never feels the product.
 **Reference material read:** the BrightCHAMPS deck "Multiplication Table, Demo Grade 5-6"
