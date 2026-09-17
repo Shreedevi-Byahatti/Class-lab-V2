@@ -147,7 +147,7 @@
         "variables",
         "print"
       ],
-      "instructions": "From **📦 Variables**, drag **number = 7** under your print line. Then from **🖨️ Print**, drag the **print( number * 5 )** block below it and Run. The machine remembers 7 and works out 7 x 5.",
+      "instructions": "From **📦 Variables**, drag **number = 7** under your print line. Then from **🖨️ Print**, drag the second print block, the one that multiplies number by 5, below it and Run. The machine remembers 7 and works out 7 x 5.",
       "teacherNote": "Two blocks: number = 7 stores a value in a named box, print(number * 5) uses it. Ask before they Run: what will it print? Then Run: 35. Then ask them to change the 7 to another number and Run again, the answer follows. That is the whole idea of a variable.",
       "estimatedMinutes": 3,
       "blockCanvas": {
@@ -212,7 +212,6 @@
       "introducesConcept": "functions",
       "conceptIds": [
         "functions",
-        "function-calling",
         "loops-for",
         "range"
       ],
@@ -257,15 +256,13 @@
       "stepType": "practice",
       "difficulty": "medium",
       "whatYoullLearn": "def writes the recipe once; the loop inside does ten lines; the call runs it.",
-      "introducesConcept": "function-calling",
       "conceptIds": [
         "functions",
-        "function-calling",
         "loops-for",
         "range",
         "variables"
       ],
-      "instructions": "Drag the old **print( number * 5 )** block to the bin. From **🧰 Functions**, add **def print_table( number ):** under **number = 7**. Inside it put a **for i in range( 1, 11 ):** loop from **🔁 Loops**, and inside THAT a **print( )** with `number, \"x\", i, \"=\", number * i`. Last, add **print_table( number )** at the bottom and Run.",
+      "instructions": "Drag the old print block (number times 5) to the bin. From **🧰 Functions**, add **def print_table( number ):** under **number = 7**. Inside it put a **for i in range( 1, 11 ):** loop from **🔁 Loops**, and inside THAT a **print( )** block. Change the print text to: number, \"x\", i, \"=\", number * i. Last, add **print_table( number )** at the bottom, under the def, and Run.",
       "teacherNote": "The build has a shape: def wraps for wraps print, then the call sits OUTSIDE the def at the bottom. The common miss is the call snapped inside the def (nothing prints, the recipe never runs). Second miss: the print block still says number * 5, it must be number, \"x\", i, \"=\", number * i. Read the finished code panel together: five lines, and it printed ten.",
       "estimatedMinutes": 5,
       "blockCanvas": {
@@ -362,10 +359,9 @@
       "introducesConcept": "user-input",
       "conceptIds": [
         "user-input",
-        "variables",
-        "function-calling"
+        "variables"
       ],
-      "instructions": "Anya cannot edit code, so let her type. Bin the **number = 7** block. From the new **⌨️ Input** drawer, drag **number = int(input( \" \" ))** into its place and write the question inside the quotes, like `Which table? `. Run: the machine now ASKS, then prints that table.",
+      "instructions": "Anya cannot edit code, so let her type. Bin the **number = 7** block. From the new **⌨️ Input** drawer, drag **number = int(input( \" \" ))** into its place and write the question inside the quotes, for example Which table? Run: the machine now ASKS, then prints that table.",
       "teacherNote": "When they Run, the browser shows a small box with their question in it. Type a number and press OK. The Output band shows the question and then the table. Ask what int() is for: input gives back typed TEXT, and the loop needs a NUMBER to multiply. If someone types a word instead of a number, Python complains in red: that is a real error, read it together.",
       "estimatedMinutes": 4,
       "blockCanvas": {
@@ -460,7 +456,6 @@
       "whatYoullLearn": "Say the three ideas back like a programmer: define, call, count.",
       "conceptIds": [
         "functions",
-        "function-calling",
         "range"
       ],
       "instructions": "Three quick questions about your machine. Tap the right answer to move on.",
@@ -498,7 +493,7 @@
           },
           {
             "type": "question",
-            "concept": "function-calling",
+            "concept": "functions",
             "level": "apply",
             "objective": "A call by name runs the recipe with the value handed in.",
             "caption": "Tomorrow Anya needs the 8s. What is the ONE change?",
@@ -690,7 +685,7 @@
         "lists",
         "loops-for"
       ],
-      "instructions": "Fast finisher? Make the machine KEEP the answers, not just print them. Inside the def, before the loop, add **table = []** from 📦 Variables. Inside the loop, add **table.append( number * i )** from the new **📋 Lists** drawer. After the loop (still inside the def), add **print( table )**. Run: the whole table comes back as one list.",
+      "instructions": "Fast finisher? Make the machine KEEP the answers, not just print them. Inside the def, before the loop, add **table = []** from 📦 Variables. Inside the loop, add the **table.append( )** block from the new **📋 Lists** drawer, with number * i inside. After the loop, still inside the def, add **print( table )**. Run: the whole table comes back as one list.",
       "teacherNote": "Optional, for children who finish early. The idea is one box that holds many values: table = [] makes it empty, append adds one answer each time round, print(table) shows all of them in square brackets. The append line must be INSIDE the loop, the print(table) line must be after it.",
       "estimatedMinutes": 5,
       "blockCanvas": {
@@ -831,7 +826,6 @@
         "print",
         "variables",
         "functions",
-        "function-calling",
         "loops-for",
         "range",
         "user-input",

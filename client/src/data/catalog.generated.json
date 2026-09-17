@@ -1544,7 +1544,6 @@
       "taskCount": 10,
       "concepts": [
         "function-args",
-        "function-calling",
         "functions",
         "lists",
         "loops-for",
@@ -1750,11 +1749,6 @@
       "title": "Function Arguments",
       "category": "python",
       "level": "basic"
-    },
-    "function-calling": {
-      "title": "Function Calling",
-      "category": "gen-ai",
-      "level": "intermediate"
     },
     "functions": {
       "title": "Functions",
