@@ -1017,3 +1017,19 @@ a:not([class]):hover { text-decoration: underline; color: var(--ctp-sapphire, #7
   font-size: 14px !important;
   font-weight: 800 !important;
 }
+/* …and RE-INK them. The palette colours further up are tuned for AppLab's DARK
+   panel: `#cdd6f4` plus a dark text-shadow, set on bare
+   `.blocklyToolboxCategoryLabel` / `.blocklyToolboxCategory *`, so they land on
+   every Blockly toolbox in the app. WebBlockLab's drawers are WHITE cards
+   (background: #ffffff above), so that pale ink rendered as ghost text and the
+   planner palette read as disabled — HTML / CSS / JavaScript were barely
+   legible. The selected row is included because the global selected rule forces
+   #ffffff, which disappears completely on a white card. */
+.web-block-lab .blocklyToolboxCategory *,
+.web-block-lab .blocklyTreeLabel,
+.web-block-lab .blocklyToolboxCategoryLabel,
+.web-block-lab .blocklyToolboxCategory.blocklyToolboxSelected .blocklyTreeLabel,
+.web-block-lab .blocklyToolboxCategory.blocklyToolboxSelected .blocklyToolboxCategoryLabel {
+  color: #3a3f55 !important;
+  text-shadow: none !important;
+}

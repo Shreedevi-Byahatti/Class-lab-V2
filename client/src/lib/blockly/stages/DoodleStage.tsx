@@ -1,0 +1,48 @@
+/**
+ * DoodleStage — the registry wrapper for `stageType: "doodle"` (Teach the
+ * Machine, Grades 1–2). Same imperative contract as every board stage
+ * (`MazeStageRef`: handlers · reset · getResult); the bench itself is
+ * DoodleBench. No Blockly runs on this stage, so `handlers` are no-ops.
+ */
+import { forwardRef, useCallback, useImperativeHandle, useRef, useState } from "react";
+import type { MazeStageRef } from "./MazeStage";
+import type { StageHandlers } from "../worker";
+import type { DoodleConfig } from "@/data/projects/schema";
+import type { DoodleLedger } from "@/lib/doodle/types";
+import { DoodleBench } from "./DoodleBench";
+
+const NOOP = {} as StageHandlers;
+
+export type DoodleStageProps = {
+  config: DoodleConfig;
+  ledger: DoodleLedger;
+  siblings?: Record<string, DoodleLedger>;
+  onLedger: (next: DoodleLedger) => void;
+  taskId: string;
+  goal?: string;
+  onWin?: () => void;
+  onAdvance?: () => void;
+};
+
+export const DoodleStage = forwardRef<MazeStageRef, DoodleStageProps>(function DoodleStage(
+  { config, ledger, siblings, onLedger, taskId, goal, onWin, onAdvance },
+  ref,
+) {
+  const wonRef = useRef(false);
+  const [resetKey, setResetKey] = useState(0);
+  const solve = useCallback(() => {
+    if (wonRef.current) return;
+    wonRef.current = true;
+    onWin?.();
+  }, [onWin]);
+  const reset = useCallback(() => {
+    wonRef.current = false;
+    setResetKey((k) => k + 1);
+  }, []);
+  useImperativeHandle(ref, () => ({ handlers: NOOP, reset, getResult: () => (wonRef.current ? "win" : "running") }), [reset]);
+  return (
+    <div className="relative w-full h-full overflow-hidden">
+      <DoodleBench key={`${taskId}:${resetKey}`} config={config} ledger={ledger} siblings={siblings} onLedger={onLedger} taskId={taskId} goal={goal} onWin={solve} onAdvance={onAdvance} />
+    </div>
+  );
+});

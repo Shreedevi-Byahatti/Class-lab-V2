@@ -13,6 +13,8 @@ import { getStudentToken, isStudentSession } from "./lib/studentSession";
 import { getRoomContext } from "./lib/roomContext";
 import { clearQuizProgress } from "./lib/quizProgress";
 import { BLIP_LESSON_IDS, isBlipProject, mergeBlipCardSlots, type BlipSlots } from "./lib/blipCarry";
+import { mergeDoodleLedger } from "./lib/doodle/merge";
+import { emptyLedger, type DoodleLedger } from "./lib/doodle/types";
 import {
   AvatarId,
   BadgeId,
@@ -160,6 +162,11 @@ export type ProjectStateLocal = {
    *  the rail never needs a cross-lesson class registry). Feeds the take-home
    *  card and the ship-day confusion report. */
   trainerMisses?: Record<string, { n: number; gotEmoji: string; expEmoji: string }>;
+  /** Teach the Machine (Grades 1–2): this lesson's append-only ledger of the
+   *  child's doodle cards, dataset/model versions, trials, evidence and
+   *  artifact events (lib/doodle). Folded across the module's lessons into one
+   *  read model; merged server⇄local by union-by-id (lib/doodle/merge). */
+  doodle?: DoodleLedger;
   /** Persistent chat history with the project's AI buddy. */
   chatMessages: ChatMessage[];
   /** Whiteboard snapshots collected via "Snap" in the LabBoard tab. Each
@@ -377,6 +384,9 @@ export type StoreState = {
   setCharacterField(projectId: string, key: string, value: string): void;
   /** Keep one doodle the child drew and labelled on the AI Studio bench. */
   addAiStudioDrawing(projectId: string, classId: string, b64: string): void;
+  /** Apply a lib/doodle reducer result to this lesson's ledger (the ONLY
+   *  writer of `doodle`; the bench never mutates it directly). */
+  doodleApply(projectId: string, fn: (ledger: DoodleLedger) => DoodleLedger): void;
   noteTrainerScore(projectId: string, taskId: string, right: number): void;
   /** Count a misread tray card (Module 7), keeping what it was misread as. */
   noteTrayMisses(projectId: string, misses: { cardId: string; gotEmoji: string; expEmoji: string }[]): void;
@@ -1191,6 +1201,14 @@ export const useStore = create<StoreState>()(
           return { projects: { ...s.projects, [projectId]: { ...p, aiStudioDrawings: next } } };
         }),
 
+      doodleApply: (projectId, fn) =>
+        set((s) => {
+          const p = s.projects[projectId] ?? newProject(projectId);
+          const next = fn(p.doodle ?? emptyLedger(projectId));
+          if (next === p.doodle) return {};
+          return { projects: { ...s.projects, [projectId]: { ...p, doodle: next } } };
+        }),
+
       setCharacterField: (projectId, key, value) =>
         set((s) => {
           const p = s.projects[projectId] ?? newProject(projectId);
@@ -1631,6 +1649,7 @@ export const useStore = create<StoreState>()(
                   artDecisions: { ...(serverState.artDecisions ?? {}), ...(local?.artDecisions ?? {}) },
                   artRequests: { ...(serverState.artRequests ?? {}), ...(local?.artRequests ?? {}) },
                   aiStudioDrawings: mergeBlipCardSlots(serverState.aiStudioDrawings, local?.aiStudioDrawings),
+                  doodle: mergeDoodleLedger(serverState.doodle, local?.doodle, projectId),
                   // `...serverState` above would take the server's map whole,
                   // resurrecting evidence a local deletion or failed save had
                   // invalidated. Absence of a local key is treated as
@@ -1676,6 +1695,7 @@ export const useStore = create<StoreState>()(
                   artDecisions: { ...(serverState.artDecisions ?? {}), ...(local?.artDecisions ?? {}) },
                   artRequests: { ...(serverState.artRequests ?? {}), ...(local?.artRequests ?? {}) },
                   aiStudioDrawings: mergeBlipCardSlots(serverState.aiStudioDrawings, local?.aiStudioDrawings),
+                  doodle: mergeDoodleLedger(serverState.doodle, local?.doodle, projectId),
                   // `...serverState` above would take the server's map whole,
                   // resurrecting evidence a local deletion or failed save had
                   // invalidated. Absence of a local key is treated as
@@ -1832,6 +1852,7 @@ export const useStore = create<StoreState>()(
               artDecisions: { ...(serverState.artDecisions ?? {}), ...(local?.artDecisions ?? {}) },
               artRequests: { ...(serverState.artRequests ?? {}), ...(local?.artRequests ?? {}) },
               aiStudioDrawings: mergeBlipCardSlots(serverState.aiStudioDrawings, local?.aiStudioDrawings),
+              doodle: mergeDoodleLedger(serverState.doodle, local?.doodle, projectId),
               chatMessages: local?.chatMessages ?? serverState.chatMessages ?? [],
               whiteboardSnapshots: union(local?.whiteboardSnapshots, serverState.whiteboardSnapshots),
               xpAwardedTaskIds: union(local?.xpAwardedTaskIds, serverState.xpAwardedTaskIds),

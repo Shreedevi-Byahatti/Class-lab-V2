@@ -32,6 +32,9 @@ const HAT_TYPES = new Set([
   "event_when_tapped",
   "event_when_character_tapped",
   "event_when_toy_tapped",
+  // lockstep with AppLabPanel / runCode
+  "event_when_whistle", "event_when_receive", "event_when_saved", "event_when_goal",
+  "archery_when_space", "archery_when_get", "doodle_when_checked",
 ]);
 
 /** Big-button label + emoji per block type. Falls back to a generic tile so a
@@ -44,6 +47,8 @@ const BUTTON_LABELS: Record<string, { emoji: string; label: string }> = {
   movement_jump:  { emoji: "⤴️", label: "Jump" },
   controls_repeat_ext: { emoji: "🔁", label: "Repeat" },
   tiny_call:      { emoji: "📣", label: "Call" },
+  world_open:     { emoji: "🌍", label: "Open world" },
+  world_play:     { emoji: "🎬", label: "Play" },
 };
 
 type PaletteBlock = {
