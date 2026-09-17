@@ -58,7 +58,8 @@
     "record:cassettes": "node scripts/record-cassettes.mjs",
     "check:gates-self-test": "node scripts/blockly-inject-order-check.mjs --self-test && node scripts/step-title-check.mjs --self-test && node scripts/hands-on-pacing-check.mjs --self-test && node scripts/assessment-check.mjs --self-test && node scripts/vocabulary-check.mjs --self-test && node scripts/format-check.mjs --self-test",
     "check:format": "node scripts/format-check.mjs",
-    "check:pagelayout": "node scripts/page-layout-check.mjs"
+    "check:pagelayout": "node scripts/page-layout-check.mjs",
+    "check:pyblocks": "node scripts/pyblocks-check.mjs"
   },
   "devDependencies": {
     "concurrently": "^9.0.1",

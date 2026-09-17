@@ -191,5 +191,13 @@
       "m8-l9-publish-numbers",
       "m8-l10-ship-day"
     ]
+  },
+  {
+    "id": "python-lab",
+    "curriculum": "coding-g5-6-demo",
+    "title": "Python Lab",
+    "lessonIds": [
+      "times-table-machine"
+    ]
   }
 ]

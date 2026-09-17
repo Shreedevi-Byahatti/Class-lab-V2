@@ -2526,6 +2526,94 @@
     ]
   },
   {
+    "id": "times-table-machine",
+    "tasks": [
+      {
+        "id": "anyas-homework",
+        "conceptIds": [
+          "print"
+        ]
+      },
+      {
+        "id": "say-hello",
+        "conceptIds": [
+          "print"
+        ]
+      },
+      {
+        "id": "remember-the-table",
+        "conceptIds": [
+          "variables",
+          "print"
+        ]
+      },
+      {
+        "id": "what-is-a-function",
+        "conceptIds": [
+          "functions",
+          "function-calling",
+          "loops-for",
+          "range"
+        ]
+      },
+      {
+        "id": "build-the-machine",
+        "conceptIds": [
+          "functions",
+          "function-calling",
+          "loops-for",
+          "range",
+          "variables"
+        ]
+      },
+      {
+        "id": "let-anya-choose",
+        "conceptIds": [
+          "user-input",
+          "variables",
+          "function-calling"
+        ]
+      },
+      {
+        "id": "machine-check",
+        "conceptIds": [
+          "functions",
+          "function-calling",
+          "range"
+        ]
+      },
+      {
+        "id": "any-part-of-the-table",
+        "conceptIds": [
+          "function-args",
+          "functions",
+          "range",
+          "user-input"
+        ]
+      },
+      {
+        "id": "keep-the-answers",
+        "conceptIds": [
+          "lists",
+          "loops-for"
+        ]
+      },
+      {
+        "id": "machine-built",
+        "conceptIds": [
+          "print",
+          "variables",
+          "functions",
+          "function-calling",
+          "loops-for",
+          "range",
+          "user-input",
+          "function-args"
+        ]
+      }
+    ]
+  },
+  {
     "id": "tiny-l1-signal",
     "tasks": [
       {

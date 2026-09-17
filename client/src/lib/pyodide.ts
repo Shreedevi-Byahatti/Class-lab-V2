@@ -147,7 +147,19 @@ export async function runPython(
   // Reset stdio buffers
   let stdout = "";
   let stderr = "";
-  py.setStdout({ batched: (s: string) => (stdout += s + "\n") });
+  // The last stdout line doubles as the dialog text for input(): Python flushes
+  // the prompt to stdout right before it reads a line, so the child sees THEIR
+  // program's question ("Which table? ") rather than a generic box. Cancel
+  // returns "" (the program then raises, and the traceback explains itself).
+  let lastLine = "";
+  py.setStdout({ batched: (s: string) => { stdout += s + "\n"; lastLine = s; } });
+  py.setStdin({
+    stdin: () => {
+      const ask = lastLine.trim() || "Your program is asking for input:";
+      const answer = typeof window !== "undefined" && typeof window.prompt === "function" ? window.prompt(ask) : null;
+      return answer ?? "";
+    },
+  });
   py.setStderr({ batched: (s: string) => (stderr += s + "\n") });
 
   // Write inputs FIRST, then snapshot. The snapshot has to include the staged
