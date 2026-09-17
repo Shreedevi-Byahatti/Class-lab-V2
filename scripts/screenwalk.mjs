@@ -18,6 +18,19 @@
  *   <lesson>-NN-<task>-work.png    after the "Let's try!" handoff (the rail or
  *                                  BlockLab the child then works in)
  *
+ * ⚠ THIS TOOL ONLY RUNS ON A BRANCH THAT HAS ITS INSTRUMENTATION.
+ * It drives the lesson with `window.__selectTask` and asserts on
+ * `[data-beat-panel]`. Both were added by the Teach the Machine branch; NEITHER
+ * exists on production. Point this at a prod checkout and it waits 30s for the
+ * hook, throws, and writes ZERO screenshots — while a wrapping script that only
+ * greps the summary line reports nothing wrong. A "branch vs prod" comparison
+ * built on it is one side and an empty set, and that mistake was made and
+ * reported as evidence before it was caught.
+ *
+ * For any cross-commit comparison use scripts/screenwalk-any.mjs, which clicks
+ * the rail's "Next step" arrow (identical accessible name on both trees) and
+ * asserts on generic DOM, so both sides are measured by the same ruler.
+ *
  * MANUAL tool: needs the client dev server on PORT (default 5186) + Playwright.
  *     pnpm -F @class-lab/client dev --port 5186 --strictPort
  *     node scripts/screenwalk.mjs doodle-l1-two-jobs,doodle-l2-teach-it
