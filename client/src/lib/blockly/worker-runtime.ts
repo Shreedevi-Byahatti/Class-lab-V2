@@ -30,6 +30,10 @@ let onTap: ((spriteId: string) => void) | null = null;
 // the `playShootout` driver + `broadcast` fire them. Module-level (like `onTap`)
 // because `rt` is a module const and can't see a run-local var.
 const whenHandlers = new Map<string, Array<() => Promise<void>>>();
+// Teach the Machine (G1-2): ONE shared hold per run. Both `when a checked
+// drawing is …` hats emit `await rt.awaitChecks()`; sharing the promise means
+// the program waits once, not once per stack.
+let checksHold: Promise<unknown> | null = null;
 const registerWhen = (msg: string, fn: () => Promise<void>) => {
   const a = whenHandlers.get(msg) ?? [];
   a.push(fn);
@@ -168,6 +172,17 @@ const rt = {
   // Kit designer (P4), print a real name + number on the finished jersey.
   kitName: (name: string, number: number) =>
     rpc("kitName", { name, number }),
+  // Teach the Machine (WorldStage, G1-2). openWorld/playAction = the child's
+  // two response verbs; awaitChecks = the EVENTS driver that keeps the program
+  // alive while a guest draws and a person confirms a label (the main thread
+  // injects `{type:"event", message:"checked:<id>"}` per confirmation).
+  openWorld: (world: string) => rpc("openWorld", { world }),
+  playAction: (action: string) => rpc("playAction", { action }),
+  awaitChecks: () => {
+    checksHold ??= rpc("awaitChecks");
+    checksHold.catch(() => {}); // the unawaited caller must not surface STOP as unhandled
+    return checksHold;
+  },
   // Ecosystem
   useAsset: (filename: string) => rpc<string>("useAsset", { filename }),
   markTaskDone: () => rpc("markTaskDone"),
@@ -189,6 +204,13 @@ self.addEventListener("message", (e: MessageEvent) => {
     onTap?.(msg.spriteId ?? "MY_PET");
     return;
   }
+  if (msg?.type === "event") {
+    // A CONFIRMED label (or a Check-My-Code test event) → the kid's matching
+    // `when a checked drawing is …` hat(s). Fire-and-forget, like `key`.
+    if (stopped) return;
+    for (const h of whenHandlers.get(String(msg.message)) ?? []) h().catch(() => {});
+    return;
+  }
   if (msg?.type === "key") {
     // Archery SPACE press → fire the kid's `when space` hat(s), registered
     // under "key:<key>". Fire-and-forget (guarded by `stopped` inside rpc).
@@ -205,6 +227,7 @@ self.addEventListener("message", (e: MessageEvent) => {
   }
   if (msg?.type === "run") {
     stopped = false;
+    checksHold = null;
     whenHandlers.clear(); // a Map accumulates, clear stale handlers each run
     runProgram(msg.code as string).catch((err: Error) => {
       if (err.message !== "STOP") {
@@ -258,6 +281,9 @@ async function runProgram(code: string) {
     rt.setVar,
   );
   await promise;
+  // Teach the Machine: the hats only STARTED the shared hold; keep the program
+  // alive until the stage says enough checked signals were handled.
+  if (checksHold) await checksHold;
 }
 
 export {}; // make this a module for ?worker import

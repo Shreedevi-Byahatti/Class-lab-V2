@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { StoryCaption } from "@/components/concepts/StoryCaption";
-import { OptImage } from "@/components/shared/OptImage";
+import { OptImage, webpFor } from "@/components/shared/OptImage";
 import { type RoboSlide } from "@/data/projects/robo-big-day-out-slides";
 import type { LessonProject } from "./LessonSidebar";
 
@@ -115,10 +115,16 @@ export function RoboOnboardingOverlay({
       if (pct < 100) raf = window.requestAnimationFrame(tick);
     });
 
-    // Advance after SLIDE_MS.
-    const advance = window.setTimeout(() => {
-      if (!cancelled) setIdx((i) => (i + 1) % total);
-    }, SLIDE_MS);
+    // Advance after SLIDE_MS — but STOP on the last slide. This used to wrap
+    // (`(i + 1) % total`), so a deck left alone rolled past the final slide back
+    // to slide 1 and looped for ever: a child who simply watched never reached
+    // the lesson, and the closing call to action scrolled away every few
+    // seconds. The last slide now holds until they tap it.
+    const advance = idx >= total - 1
+      ? undefined
+      : window.setTimeout(() => {
+          if (!cancelled) setIdx((i) => Math.min(i + 1, total - 1));
+        }, SLIDE_MS);
 
     // Voice (silent today since voice.ts is stubbed), fire-and-forget.
     void import("@/lib/voice").then(({ speak, cancel }) => {
@@ -132,7 +138,7 @@ export function RoboOnboardingOverlay({
 
     return () => {
       cancelled = true;
-      window.clearTimeout(advance);
+      if (advance !== undefined) window.clearTimeout(advance);
       window.cancelAnimationFrame(raf);
       void import("@/lib/voice").then(({ cancel }) => cancel());
     };
@@ -465,6 +471,21 @@ function StoryCard({
 }) {
   const slide = slides[idx];
   const advances = !!slide.cta && idx < total - 1;
+
+  // Only the CURRENT slide is mounted, so without this the next picture is not
+  // fetched until the child taps Next — a visible blank-then-pop on every
+  // advance, with the narration for the new slide already talking over it.
+  // Warm the next one (and the first) in the background instead. The browser
+  // picks the .webp for a local raster path exactly as OptImage's <picture>
+  // does, so this primes the same cache entry the <img> will ask for.
+  useEffect(() => {
+    const next = slides[idx + 1]?.image;
+    if (!next) return;
+    const img = new Image();
+    img.decoding = "async";
+    img.src = next.startsWith("/") ? webpFor(next) : next;
+  }, [idx, slides]);
+
   return (
     <div>
       {/* Header row with skip back to BlockLab */}

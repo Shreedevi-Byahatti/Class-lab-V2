@@ -23,6 +23,11 @@ import type { LinearConfig } from "@/lib/blockly/stages/LinearStage";
 import type { BridgeConfig } from "@/lib/blockly/stages/BridgeStage";
 import type { CoordConfig } from "@/lib/blockly/stages/CoordStage";
 import { TrainerStage, resolveTrainerConfig, packPixels, type TrainerConfig } from "@/lib/blockly/stages/TrainerStage";
+import { DoodleStage } from "@/lib/blockly/stages/DoodleStage";
+import type { DoodleConfig } from "@/data/projects/schema";
+import { emptyLedger, type DoodleLedger } from "@/lib/doodle/types";
+import { isDoodleProject } from "@/lib/doodleWorld";
+import { seededL2Ledger, seededL7Plan } from "@/lib/doodle/devSeed";
 import { ProjectIntroOverlay } from "@/components/workspace/ProjectIntroOverlay";
 import { RoboOnboardingOverlay } from "@/components/workspace/RoboOnboardingOverlay";
 import { getOnboarding } from "@/data/projects/onboarding";
@@ -90,7 +95,8 @@ import { apiListLibrary, apiSaveOutput, apiWhoami } from "@/lib/api";
 import { isStudentSession, getStudentInfo } from "@/lib/studentSession";
 import { computeBypass } from "@/components/auth/AuthGate";
 import { isK2AgeBand } from "@/lib/gradeMode";
-import { isStudentVisible } from "@/lib/catalog";
+import { isPaidContent, isStudentVisible } from "@/lib/catalog";
+import { TeacherKeyFab } from "@/components/workspace/TeacherKeyCard";
 import projectIndex from "@/data/projects/index.json";
 import { HATCH_NAME, resolveBlipCards } from "@/lib/blipCarry";
 
@@ -156,6 +162,20 @@ export function ProjectWorkspacePage() {
   // Notes/Console drawer. Code/Python projects keep the theme-aware chrome so
   // their dark-mode console text stays readable.
   const tinyDesign = /^tiny-l\d/.test(projectId) || projectId === "robo-big-day-out";
+  // DEV-only hooks for the browser playtests (tree-shaken out of prod, like
+  // AppLabPanel's __ws): jump to a step, and seed a taught Lesson-2 learner.
+  useEffect(() => {
+    if (!import.meta.env.DEV) return;
+    const w = window as unknown as { __selectTask?: (id: string) => void; __doodleSeed?: () => void };
+    w.__selectTask = (id: string) => useStore.getState().setCurrentTask(projectId, id);
+    w.__doodleSeed = () => {
+      useStore.getState().doodleApply("doodle-l2-teach-it", () => seededL2Ledger());
+      // L8-L10 read the Lesson-7 plan; seed it too, or those steps correctly
+      // refuse to run (they no longer invent one).
+      useStore.getState().doodleApply("doodle-l7-make-it-do", () => seededL7Plan());
+    };
+    return () => { delete w.__selectTask; delete w.__doodleSeed; };
+  }, [projectId]);
   // Route-level gate for Tiny lessons (mirrors the LandingPage grid + the
   // server's PUT /progress 403 and AI-endpoint checks):
   //   • DEMO student  → never allowed into tiny-* at all.
@@ -181,10 +201,15 @@ export function ProjectWorkspacePage() {
       // gate turned a child's own finished work into "This project isn't
       // available", at the moment of celebration. Both halves land together,
       // log-only behind PROJECTID_ENFORCE, once the real rate is known.
-    !(isStudentSession() && projectId.startsWith("tiny-") && !routeIsPaid) &&
+    // Paid content, paid students. `startsWith("tiny-")` was the whole test, so
+    // every paid module added after Tiny was unguarded. BOTH clauses ask the
+    // catalog now, through one predicate — an earlier pass fixed only the first
+    // and left the teacher-unlock backstop on the prefix, which let a paid child
+    // deep-link an un-unlocked doodle or blip lesson (see isPaidContent).
+    !(isStudentSession() && isPaidContent(projectId) && !routeIsPaid) &&
     !(
       routeIsPaid &&
-      projectId.startsWith("tiny-") &&
+      isPaidContent(projectId) &&
       !(routeStudent?.unlocked ?? []).includes(projectId)
     );
   const [lesson, setLesson] = useState<LessonProject | null>(null);
@@ -1657,7 +1682,7 @@ export function ProjectWorkspacePage() {
     // could never see their own result. Credit the step here (the record must
     // not depend on which door they leave by), then stay put: the board's own
     // success strip and the rail CTA carry them forward when they are ready.
-    if (winTask?.stageType === "trainer") {
+    if (winTask?.stageType === "trainer" || winTask?.stageType === "doodle") {
       markTaskComplete(projectId, tid);
       unlockConcepts(winTask?.conceptIds ?? [], projectId, tid);
       return;
@@ -1909,6 +1934,7 @@ export function ProjectWorkspacePage() {
             // it plainly ("Make the pizza") instead of the generic "Let's try".
             if (cur.stageType === "pizza") return "🍕 Make the pizza! →";
             if (cur.stageType === "trainer") return "⚡ Train time! →";
+            if (cur.stageType === "doodle") return "✏️ Let's try! →";
             return "Let's try! →";
           }
           // Block step: the finish button sends the kid to the canvas — it never
@@ -2028,7 +2054,17 @@ export function ProjectWorkspacePage() {
   const isProbStage = lesson.stage === "probability";
   const isTrainerStage = lesson.stage === "trainer";
   const isLinearStage = lesson.stage === "linear";
-  const isMathStage = lesson.stage === "pizza" || isCandyStage || isTowerStage || isBridgeStage || isCoordStage || isProbStage || isTrainerStage || isLinearStage;
+  // Teach the Machine (G1-2): the doodle bench is a board like the trainer.
+  //
+  // Per TASK, not just per lesson. Lessons 7-10 are `stage: "world"` — BlockLab
+  // in the centre, the world bench in the rail — which meant the capstone could
+  // not ask the child to teach the machine at all: a module called Teach the
+  // Machine whose final assessment exercised only its second half. A step that
+  // declares `stageType: "doodle"` now opens the bench in the centre wherever
+  // it lives, and every other step of that lesson is untouched.
+  const currentTask = lesson.tasks.find((t) => t.id === project?.currentTaskId);
+  const isDoodleStage = lesson.stage === "doodle" || currentTask?.stageType === "doodle";
+  const isMathStage = lesson.stage === "pizza" || isCandyStage || isTowerStage || isBridgeStage || isCoordStage || isProbStage || isTrainerStage || isLinearStage || isDoodleStage;
   // The Console strip appears ONLY where a console is meaningful — the BlockLab
   // tab or an open code file — and is HIDDEN on the LabConcepts / LabBoard /
   // LabChat pseudo-tabs (they aren't code). It also stays off math boards and
@@ -2043,22 +2079,74 @@ export function ProjectWorkspacePage() {
   // key line, the solution) still needs a home: the same bottom strip, with
   // only the teacher-gated 💡 Tips tab on it. focusTeacherAllowed is false for
   // every /play student, so a child never sees the strip on these lessons.
-  const teacherStripOnly = isTrainerStage && focusTeacherAllowed && onCodeSurface;
+  // OFF, for trainer AND doodle. DECIDED — do not re-enable to "restore" it.
+  //
+  // The bottom strip was hidden on purpose on 2026-09-02; the render site says
+  // "Tips → relocating to a new position + function (TBD)". A trainer commit and
+  // then a doodle commit each re-enabled it for their own stage, which put
+  // 💡 Tips back along the bottom of every AI Studio lesson — the one place it
+  // had been decided it should not live.
+  //
+  // This DOES cost the Blip (trainer) lessons something real: `consolePanelVisible`
+  // is false on a math stage, so this flag was the only producer of
+  // `bottomStripVisible` there, and Blip teachers lose the say-this script,
+  // `intendedSolution` and `commonError` on board steps. Raised with Suneet on
+  // 2026-09-16 with exactly that cost stated. Answer: keep it off — the bottom
+  // nav is the wrong home for tips, and the feature returns once a new location
+  // is designed. Losing it for now is the intended trade, not an oversight.
+  //
+  // Nothing is deleted: TipsPanel, the tab strip and all the state stay wired.
+  // This constant is the single switch that turns them back on.
+  const TEACHER_TIPS_STRIP = false;
+  const teacherStripOnly = TEACHER_TIPS_STRIP && (isTrainerStage || isDoodleStage) && focusTeacherAllowed && onCodeSurface;
   const bottomStripVisible = consolePanelVisible || teacherStripOnly;
   // Problems tab = the error subset of the same console stream (no new state).
   const problemEntries = consoleEntries.filter((e) => e.kind === "stderr" || e.kind === "traceback");
-  const mathBoardTask = lesson.tasks.find((t) => t.id === project?.currentTaskId);
+  const mathBoardTask = currentTask;
   // Only a PUZZLE step (a math stage with a stageConfig) shows an activity; a
   // teach/story step shows a friendly empty scene (the story plays on the left,
   // and "Let's try!" on a puzzle step brings the child in here).
-  const isMathPuzzle = (mathBoardTask?.stageType === "pizza" || mathBoardTask?.stageType === "candy" || mathBoardTask?.stageType === "tower" || mathBoardTask?.stageType === "bridge" || mathBoardTask?.stageType === "coord" || mathBoardTask?.stageType === "probability" || mathBoardTask?.stageType === "trainer" || mathBoardTask?.stageType === "linear") && !!mathBoardTask?.stageConfig;
+  const isMathPuzzle = (mathBoardTask?.stageType === "pizza" || mathBoardTask?.stageType === "candy" || mathBoardTask?.stageType === "tower" || mathBoardTask?.stageType === "bridge" || mathBoardTask?.stageType === "coord" || mathBoardTask?.stageType === "probability" || mathBoardTask?.stageType === "trainer" || mathBoardTask?.stageType === "linear" || mathBoardTask?.stageType === "doodle") && !!mathBoardTask?.stageConfig;
   // Hoisted so the Blip's own cards can be filtered against this bench's
   // buckets before they are handed to the stage (see blipCardsForBench).
   const trainerCfg = mathBoardTask?.stageConfig as unknown as TrainerConfig;
+  // The 🗝️ over a BOARD step. The concepts reader, BlockLab and the codeLab
+  // editor each have their own key; a board step had none, and on trainer
+  // lessons the key line rode along inside the Tips strip — so switching that
+  // strip off took the key with it. A key is not a tip.
+  const boardKey = (() => {
+    if (!teacherKeyAllowed) return null;
+    const t = mathBoardTask as { stepType?: string; intendedSolution?: string; teacherNote?: string; teacherKey?: { teaches?: string } } | undefined;
+    // A `create` step is open-ended and offers no key, same as the other three surfaces.
+    if (!t || t.stepType === "create") return null;
+    return <TeacherKeyFab teaches={t.teacherKey?.teaches} solution={t.intendedSolution} note={t.teacherNote} />;
+  })();
+
   const mathBoardNode = isMathStage ? (
-    <div className="flex-1 min-h-0 w-full" style={{ background: isCandyStage ? "#ffe9dd" : isTowerStage ? "#efdcb6" : isBridgeStage ? "#e7f2fb" : isCoordStage ? "#8fd6cf" : isProbStage ? "#f1f5f9" : isTrainerStage ? "#f3f0fb" : isLinearStage ? "#101432" : "#2a1a12" }}>
+    <div className="relative flex-1 min-h-0 w-full" style={{ background: isCandyStage ? "#ffe9dd" : isTowerStage ? "#efdcb6" : isBridgeStage ? "#e7f2fb" : isCoordStage ? "#8fd6cf" : isProbStage ? "#f1f5f9" : isTrainerStage ? "#f3f0fb" : isDoodleStage ? "#f7f3ff" : isLinearStage ? "#101432" : "#2a1a12" }}>
+      {boardKey}
       {isMathPuzzle ? (
-        isTrainerStage ? (
+        isDoodleStage ? (
+          <DoodleStage
+            key={mathBoardTask?.id ?? "doodle-board"}
+            ref={mazeStageRef}
+            config={mathBoardTask?.stageConfig as unknown as DoodleConfig}
+            ledger={project?.doodle ?? emptyLedger(projectId)}
+            // Lesson 3 tests the model Lesson 2 taught: hand the bench the
+            // module's OTHER lessons' ledgers from the local store (the
+            // server-side gather across devices comes with the play lane).
+            siblings={Object.fromEntries(Object.values(useStore.getState().projects).filter((p) => isDoodleProject(p.projectId) && p.projectId !== projectId && p.doodle).map((p) => [p.projectId, p.doodle as DoodleLedger]))}
+            onLedger={(next) => useStore.getState().doodleApply(projectId, () => next)}
+            taskId={mathBoardTask?.id ?? ""}
+            goal={mathBoardTask?.instructions}
+            onWin={handleMazeWin}
+            onAdvance={() => {
+              const idx = lesson.tasks.findIndex((t) => t.id === mathBoardTask?.id);
+              const nextT = lesson.tasks[idx + 1];
+              if (nextT) selectTask(nextT.id);
+            }}
+          />
+        ) : isTrainerStage ? (
           <TrainerStage
             key={mathBoardTask?.id ?? "trainer-board"}
             ref={mazeStageRef}
@@ -2182,6 +2270,15 @@ export function ProjectWorkspacePage() {
           <div className="text-sm max-w-xs" style={{ color: "#2f7a68", lineHeight: 1.5 }}>
             Read the story on the left. When there's a place to find, tap{" "}
             <b style={{ color: "#1f9e86" }}>Let's try! →</b> to read the grid and plot the point.
+          </div>
+        </div>
+      ) : isDoodleStage ? (
+        <div className="w-full h-full flex flex-col items-center justify-center gap-3 text-center px-8">
+          <div style={{ fontSize: 56 }}>🎨</div>
+          <div className="text-lg font-extrabold" style={{ color: "#2e1065" }}>The studio bench is waiting</div>
+          <div className="text-sm max-w-xs" style={{ color: "#6f688c", lineHeight: 1.5 }}>
+            Read the story on the left. When there is drawing to do, tap{" "}
+            <b style={{ color: "#7c3aed" }}>Let's try! →</b> and the bench opens here.
           </div>
         </div>
       ) : isTrainerStage ? (
@@ -2378,6 +2475,8 @@ export function ProjectWorkspacePage() {
                           ? { label: "🗺️ City Map", text: "Map", tint: "#1f9e86" }
                           : isProbStage
                             ? { label: "🎲 Probability Lab", text: "Probability Lab", tint: "#3b82f6" }
+                            : isDoodleStage
+                              ? { label: "🎨 Doodle Studio", text: "Studio", tint: "#7c3aed" }
                             : isLinearStage
                               ? { label: "📈 The Line Lab", text: "Line Lab", tint: "#4f46e5" }
                             : lesson.stage === "pizza"
