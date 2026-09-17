@@ -1951,7 +1951,6 @@
         "id": "what-is-a-function",
         "conceptIds": [
           "functions",
-          "function-calling",
           "loops-for",
           "range"
         ]
@@ -1960,7 +1959,6 @@
         "id": "build-the-machine",
         "conceptIds": [
           "functions",
-          "function-calling",
           "loops-for",
           "range",
           "variables"
@@ -1970,15 +1968,13 @@
         "id": "let-anya-choose",
         "conceptIds": [
           "user-input",
-          "variables",
-          "function-calling"
+          "variables"
         ]
       },
       {
         "id": "machine-check",
         "conceptIds": [
           "functions",
-          "function-calling",
           "range"
         ]
       },
@@ -2004,7 +2000,6 @@
           "print",
           "variables",
           "functions",
-          "function-calling",
           "loops-for",
           "range",
           "user-input",
