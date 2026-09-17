@@ -6,6 +6,11 @@
 // raw coordinates and then visibly snap to center. Now we center only
 // on the first load and preserve the teacher's scroll/zoom afterwards.
 import { useEffect, useRef } from "react";
+// Blockly latches its stylesheet on the first inject(); injectBlockly() owns that
+// ordering (and registers the scoped continuous-toolbox CSS) so no surface can
+// inject before it. Never call Blockly.inject() directly — see lib/blockly/inject.ts.
+import { injectBlockly } from "@/lib/blockly/inject";
+
 import * as Blockly from "blockly/core";
 import "blockly/blocks";
 import { installBlocklyLocale } from "@/lib/blockly/locale";
@@ -46,7 +51,7 @@ export function ReadOnlyBlocklyMirror({
   // there are blocks to show).
   useEffect(() => {
     if (!hasBlocks || !containerRef.current) return;
-    const ws = Blockly.inject(containerRef.current, {
+    const ws = injectBlockly(containerRef.current, {
       readOnly: true,
       theme: READONLY_THEME,
       renderer: "zelos",

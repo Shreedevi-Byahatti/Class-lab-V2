@@ -5,6 +5,11 @@
  * actually carries `solutionBlocks`, i.e. only for teachers on block lessons.
  */
 import { useEffect, useRef } from "react";
+// Blockly latches its stylesheet on the first inject(); injectBlockly() owns that
+// ordering (and registers the scoped continuous-toolbox CSS) so no surface can
+// inject before it. Never call Blockly.inject() directly — see lib/blockly/inject.ts.
+import { injectBlockly } from "@/lib/blockly/inject";
+
 import * as Blockly from "blockly/core";
 import "blockly/blocks";
 import { CLASSLAB_THEME } from "@/lib/blockly/theme";
@@ -31,7 +36,7 @@ export default function TeacherKeyBlocks({ blocks, height = 300 }: { blocks: obj
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return;
-    const ws = Blockly.inject(host, {
+    const ws = injectBlockly(host, {
       readOnly: true,
       renderer: "zelos",
       theme: CLASSLAB_THEME,

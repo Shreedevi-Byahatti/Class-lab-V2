@@ -1,3 +1,8 @@
+// Blockly latches its stylesheet on the first inject(); injectBlockly() owns that
+// ordering (and registers the scoped continuous-toolbox CSS) so no surface can
+// inject before it. Never call Blockly.inject() directly — see lib/blockly/inject.ts.
+import { injectBlockly } from "@/lib/blockly/inject";
+
 import type { ComponentType } from "react";
 import { Fragment, createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import * as voice from "@/lib/voice";
@@ -1961,7 +1966,7 @@ function BlockBeat({ blocks, maxH = 206 }: { blocks: unknown; maxH?: number }) {
         hidden.style.cssText = "position:absolute;left:-99999px;top:-99999px;width:900px;height:700px;pointer-events:none;";
         document.body.appendChild(hidden);
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const injected = Blockly.inject(hidden, { renderer: "zelos", readOnly: true, sounds: false, trashcan: false, move: { scrollbars: false, drag: false, wheel: false } }) as any;
+        const injected = injectBlockly(hidden, { renderer: "zelos", readOnly: true, sounds: false, trashcan: false, move: { scrollbars: false, drag: false, wheel: false } }) as any;
         ws = injected as PreviewWs;
         // Append EACH top block at the origin (transform-free) and capture its
         // own svgRoot + bbox — the proven useBlockPreviews technique. (Loading a

@@ -9,7 +9,7 @@
     "typecheck": "pnpm -r typecheck",
     "gen:concept-index": "node scripts/gen-concept-index.mjs",
     "gen:catalog": "node scripts/gen-catalog.mjs",
-    "validate:lessons": "node scripts/gen-concept-index.mjs --check && node scripts/gen-catalog.mjs --check && pnpm -F @class-lab/api exec tsx ../scripts/validate-lessons.ts",
+    "validate:lessons": "node scripts/blockly-inject-order-check.mjs && node scripts/gen-concept-index.mjs --check && node scripts/gen-catalog.mjs --check && pnpm -F @class-lab/api exec tsx ../scripts/validate-lessons.ts",
     "check:teacher-key": "node scripts/teacher-key-check.mjs",
     "eval:trainer": "pnpm -F @class-lab/api exec tsx ../scripts/eval-trainer.ts",
     "playtest:trainer": "node scripts/trainer-playtest.mjs",
@@ -30,7 +30,8 @@
     "eval:predicates": "node scripts/eval-e2e3-predicates.mjs",
     "eval:grader": "pnpm -F @class-lab/api exec tsx ../scripts/eval-grader-semantics.ts",
     "eval:grader:browser": "node scripts/eval-grader-browser.mjs",
-    "eval:art": "pnpm -F @class-lab/api exec tsx ../scripts/eval-art-review.ts"
+    "eval:art": "pnpm -F @class-lab/api exec tsx ../scripts/eval-art-review.ts",
+    "check:blockly-order": "node scripts/blockly-inject-order-check.mjs"
   },
   "devDependencies": {
     "concurrently": "^9.0.1",

@@ -1,4 +1,9 @@
 import { useEffect, useRef, useState } from "react";
+// Blockly latches its stylesheet on the first inject(); injectBlockly() owns that
+// ordering (and registers the scoped continuous-toolbox CSS) so no surface can
+// inject before it. Never call Blockly.inject() directly — see lib/blockly/inject.ts.
+import { injectBlockly } from "@/lib/blockly/inject";
+
 import * as Blockly from "blockly/core";
 import "@/lib/blockly/blocks"; // ensure custom blocks + JS generators are registered
 import { TOOLBOX } from "@/lib/blockly/toolbox";
@@ -95,7 +100,7 @@ function useBlockPreviews(): Map<string, BlockPreview> {
     const captured = new Map<string, BlockPreview>();
 
     try {
-      ws = Blockly.inject(hiddenDiv, {
+      ws = injectBlockly(hiddenDiv, {
         renderer: "zelos",
         readOnly: true,
         sounds: false,
