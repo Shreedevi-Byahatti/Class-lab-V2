@@ -24,6 +24,9 @@ jobs:
         # extension crashes the deployed function at load. This catches that
         # class in <1s. (Incident 2026-08-08 — teachers locked out.)
         run: node scripts/check-api-esm-imports.mjs
+      - name: blockly inject-order invariant (CSS already injected guard)
+        run: node scripts/blockly-inject-order-check.mjs
+
       - name: typecheck
         run: pnpm typecheck
       - name: build

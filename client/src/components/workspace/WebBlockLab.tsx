@@ -1,4 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+// Blockly latches its stylesheet on the first inject(); injectBlockly() owns that
+// ordering (and registers the scoped continuous-toolbox CSS) so no surface can
+// inject before it. Never call Blockly.inject() directly — see lib/blockly/inject.ts.
+import { injectBlockly } from "@/lib/blockly/inject";
+
 import * as Blockly from "blockly/core";
 import { resolveWebToolbox, generateWebFiles, webGenerator } from "@/lib/blockly/blocks-web"; // registers web blocks + generator
 import { TeacherKeyCard, IconKey } from "@/components/workspace/TeacherKeyCard";
@@ -167,7 +172,7 @@ export function WebBlockLab({ projectId, toolbox, initialBlocks, starterBlocks, 
 
   useEffect(() => {
     if (!containerRef.current) return;
-    const ws = Blockly.inject(containerRef.current, {
+    const ws = injectBlockly(containerRef.current, {
       renderer: "zelos",
       theme: WEB_THEME,
       toolbox: resolveWebToolbox(toolbox) as unknown as Blockly.utils.toolbox.ToolboxDefinition,
