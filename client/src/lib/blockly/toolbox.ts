@@ -1069,7 +1069,20 @@ export function registerShootoutVariablesFlyout(ws: Blockly.WorkspaceSvg): void 
   });
 }
 
+/** Teach the Machine (G1-2) Lessons 7-10: the child's whole contract is one
+ *  hat + two statement blocks. Two DIFFERENT worlds are the lesson's rule; the
+ *  palette offers every world and action so the choice is the child's. */
+export const TOOLBOX_WORLD = {
+  kind: "categoryToolbox",
+  contents: [
+    { kind: "category", name: "✅ When", colour: "#FFAB19", contents: [{ kind: "block", type: "doodle_when_checked" }] },
+    { kind: "category", name: "🌍 World", colour: "#4EA1FF", contents: [{ kind: "block", type: "world_open" }] },
+    { kind: "category", name: "🎬 Play", colour: "#9966FF", contents: [{ kind: "block", type: "world_play" }] },
+  ],
+};
+
 const TOOLBOXES_BY_NAME: Record<string, { kind: string; contents: unknown[] }> = {
+  "world-l7": TOOLBOX_WORLD,
   "archery-1": TOOLBOX_ARCHERY_1,
   "archery-2": TOOLBOX_ARCHERY_2,
   "archery-events": TOOLBOX_ARCHERY_EVENTS,
@@ -1104,11 +1117,10 @@ const TOOLBOXES_BY_NAME: Record<string, { kind: string; contents: unknown[] }> =
 };
 
 /** Pick the toolbox for a given project. A lesson's declared `toolbox` name
- *  wins (data-driven); otherwise fall back to the legacy id mapping so Robo /
- *  robot-home stay byte-for-byte unchanged. Magic-Pet toolbox is the default. */
+ *  wins (data-driven); otherwise fall back to the legacy id mapping so Robo
+ *  stays byte-for-byte unchanged. The default toolbox covers the rest. */
 export function toolboxForProject(projectId: string, toolboxName?: string) {
   if (toolboxName && TOOLBOXES_BY_NAME[toolboxName]) return TOOLBOXES_BY_NAME[toolboxName];
-  if (projectId === "robot-home") return TOOLBOX_ROBOT_HOME;
   if (isRoboProject(projectId)) return TOOLBOX_ROBO_BIG_DAY_OUT;
   return TOOLBOX;
 }

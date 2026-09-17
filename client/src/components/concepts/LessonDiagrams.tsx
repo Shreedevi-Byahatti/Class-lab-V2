@@ -32,7 +32,7 @@ export const LOOP_ORANGE = "#e8862f";
 export const EVENT_YELLOW = "#d9a012";
 export const SENSE_TEAL = "#0e9488";
 const GRAY = "#64748b";
-const SUB = "#475069";
+export const SUB = "#475069";
 
 /**
  * The concept colors, brightened for legibility as text/tint on a DARK
@@ -65,7 +65,7 @@ const EASE = "cubic-bezier(.22,.8,.36,1)";
 
 /** One keyframe set shared by every diagram (injected by <Frame>; duplicate
  *  <style> tags are harmless — one diagram mounts at a time). */
-const LD_KEYFRAMES = `
+export const LD_KEYFRAMES = `
 @keyframes ld-pop { 0% { opacity:0; transform:scale(.5) } 70% { opacity:1; transform:scale(1.08) } 100% { opacity:1; transform:scale(1) } }
 @keyframes ld-rise { from { opacity:0; transform:translateY(9px) } to { opacity:1; transform:none } }
 @keyframes ld-drop { 0% { opacity:0; transform:translateY(-16px) } 70% { opacity:1; transform:translateY(3px) } 100% { opacity:1; transform:none } }

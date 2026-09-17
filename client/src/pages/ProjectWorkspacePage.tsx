@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazyRetry } from "@/lib/lazyRetry";
 import { LevelCompleteSplash } from "@/components/workspace/LevelCompleteSplash";
 import { ChapterCompleteSplash } from "@/components/workspace/ChapterCompleteSplash";
 import { useNavigate, useParams } from "react-router-dom";
@@ -13,22 +14,25 @@ import { ShellSidebar } from "@/components/workspace/ShellSidebar";
 import { CodeLabSidebar } from "@/components/workspace/CodeLabSidebar";
 import { PhonePreview, type PhonePreviewHandle, type PreviewMsg } from "@/components/workspace/PhonePreview";
 import { assembleDoc, type WebFile } from "@/lib/webPreview";
-import { WebBlockLab } from "@/components/workspace/WebBlockLab";
 import type { MazeStageRef } from "@/lib/blockly/stages/MazeStage";
-import { PizzaStage, type PizzaConfig } from "@/lib/blockly/stages/PizzaStage";
-import { CandyStage, type CandyConfig } from "@/lib/blockly/stages/CandyStage";
-import { TowerStage, type TowerStageConfig } from "@/lib/blockly/stages/TowerStage";
-import { ProbabilityStage, type ProbabilityConfig } from "@/lib/blockly/stages/ProbabilityStage";
-import { LinearStage, type LinearConfig } from "@/lib/blockly/stages/LinearStage";
-import { BridgeStage, type BridgeConfig } from "@/lib/blockly/stages/BridgeStage";
-import { CoordStage, type CoordConfig } from "@/lib/blockly/stages/CoordStage";
+import type { PizzaConfig } from "@/lib/blockly/stages/PizzaStage";
+import type { CandyConfig } from "@/lib/blockly/stages/CandyStage";
+import type { TowerStageConfig } from "@/lib/blockly/stages/TowerStage";
+import type { ProbabilityConfig } from "@/lib/blockly/stages/ProbabilityStage";
+import type { LinearConfig } from "@/lib/blockly/stages/LinearStage";
+import type { BridgeConfig } from "@/lib/blockly/stages/BridgeStage";
+import type { CoordConfig } from "@/lib/blockly/stages/CoordStage";
 import { TrainerStage, resolveTrainerConfig, packPixels, type TrainerConfig } from "@/lib/blockly/stages/TrainerStage";
+import { DoodleStage } from "@/lib/blockly/stages/DoodleStage";
+import type { DoodleConfig } from "@/data/projects/schema";
+import { emptyLedger, type DoodleLedger } from "@/lib/doodle/types";
+import { isDoodleProject } from "@/lib/doodleWorld";
+import { seededL2Ledger, seededL7Plan } from "@/lib/doodle/devSeed";
 import { ProjectIntroOverlay } from "@/components/workspace/ProjectIntroOverlay";
 import { RoboOnboardingOverlay } from "@/components/workspace/RoboOnboardingOverlay";
 import { getOnboarding } from "@/data/projects/onboarding";
 import { QuizModal } from "@/components/workspace/QuizModal";
 import { ChatPanel } from "@/components/workspace/ChatPanel";
-import { AppLabPanel } from "@/components/workspace/AppLabPanel";
 // (AppLabSidebarToolbox kept in repo for reference; not used now that
 // continuous-toolbox renders the category rail + palette natively.)
 // NotesPanel intentionally un-mounted (P0.2): Notes was dropped from the bottom
@@ -85,16 +89,46 @@ function blipCardsForBench(
 import { GenerateVideoModal } from "@/components/tools/GenerateVideoModal";
 import { NewCodeFileModal } from "@/components/tools/NewCodeFileModal";
 import { UploadModal } from "@/components/tools/UploadModal";
-import { getPyodide, runPython, gradeSolution, uint8ToBase64, uint8ToDataUrl } from "@/lib/pyodide";
+import { getPyodide, isPyodideReady, runPython, gradeSolution, uint8ToBase64, uint8ToDataUrl } from "@/lib/pyodide";
 import { shouldPersist } from "@/lib/runOutputs";
 import { apiListLibrary, apiSaveOutput, apiWhoami } from "@/lib/api";
 import { isStudentSession, getStudentInfo } from "@/lib/studentSession";
 import { computeBypass } from "@/components/auth/AuthGate";
 import { isK2AgeBand } from "@/lib/gradeMode";
-import { isRoboProject } from "@/lib/blockly/toolbox";
-import { isStudentVisible } from "@/lib/catalog";
+import { isPaidContent, isStudentVisible } from "@/lib/catalog";
+import { TeacherKeyFab } from "@/components/workspace/TeacherKeyCard";
 import projectIndex from "@/data/projects/index.json";
 import { HATCH_NAME, resolveBlipCards } from "@/lib/blipCarry";
+
+// The two Blockly hosts are their own chunks: every lesson used to download
+// Blockly (+ every custom block set) inside this page's chunk, including the
+// math lessons that never show a block. Module scope, so the components keep
+// their identity across renders.
+const AppLabPanel = lazy(() => lazyRetry(() => import("@/components/workspace/AppLabPanel").then((m) => ({ default: m.AppLabPanel }))));
+const WebBlockLab = lazy(() => lazyRetry(() => import("@/components/workspace/WebBlockLab").then((m) => ({ default: m.WebBlockLab }))));
+
+// The math/game stage boards are code-split for the same reason: a pizza lesson
+// no longer ships the tower, coord, probability, linear, … boards it never
+// renders (they used to all sit in this page's chunk). Each is a named export,
+// hence the default-remap shim; lazyRetry survives a mid-download wifi blip the
+// same way the two hosts above do. (TrainerStage stays static for now — its
+// helpers are called synchronously in render; it splits in a follow-up.)
+const PizzaStage = lazy(() => lazyRetry(() => import("@/lib/blockly/stages/PizzaStage").then((m) => ({ default: m.PizzaStage }))));
+const CandyStage = lazy(() => lazyRetry(() => import("@/lib/blockly/stages/CandyStage").then((m) => ({ default: m.CandyStage }))));
+const TowerStage = lazy(() => lazyRetry(() => import("@/lib/blockly/stages/TowerStage").then((m) => ({ default: m.TowerStage }))));
+const ProbabilityStage = lazy(() => lazyRetry(() => import("@/lib/blockly/stages/ProbabilityStage").then((m) => ({ default: m.ProbabilityStage }))));
+const LinearStage = lazy(() => lazyRetry(() => import("@/lib/blockly/stages/LinearStage").then((m) => ({ default: m.LinearStage }))));
+const BridgeStage = lazy(() => lazyRetry(() => import("@/lib/blockly/stages/BridgeStage").then((m) => ({ default: m.BridgeStage }))));
+const CoordStage = lazy(() => lazyRetry(() => import("@/lib/blockly/stages/CoordStage").then((m) => ({ default: m.CoordStage }))));
+
+/** Fills the BlockLab tab slot while its chunk downloads (first open per session). */
+function BlockLabLoading() {
+  return (
+    <div className="flex-1 min-h-0 w-full h-full flex items-center justify-center text-sm" style={{ color: "var(--ctp-subtext0)" }}>
+      Loading BlockLab…
+    </div>
+  );
+}
 
 /** Only catalog-listed projects are loadable, parked projects keep their
  *  code + JSON in the repo (see data/projects/PARKED.md) but can't be
@@ -128,6 +162,20 @@ export function ProjectWorkspacePage() {
   // Notes/Console drawer. Code/Python projects keep the theme-aware chrome so
   // their dark-mode console text stays readable.
   const tinyDesign = /^tiny-l\d/.test(projectId) || projectId === "robo-big-day-out";
+  // DEV-only hooks for the browser playtests (tree-shaken out of prod, like
+  // AppLabPanel's __ws): jump to a step, and seed a taught Lesson-2 learner.
+  useEffect(() => {
+    if (!import.meta.env.DEV) return;
+    const w = window as unknown as { __selectTask?: (id: string) => void; __doodleSeed?: () => void };
+    w.__selectTask = (id: string) => useStore.getState().setCurrentTask(projectId, id);
+    w.__doodleSeed = () => {
+      useStore.getState().doodleApply("doodle-l2-teach-it", () => seededL2Ledger());
+      // L8-L10 read the Lesson-7 plan; seed it too, or those steps correctly
+      // refuse to run (they no longer invent one).
+      useStore.getState().doodleApply("doodle-l7-make-it-do", () => seededL7Plan());
+    };
+    return () => { delete w.__selectTask; delete w.__doodleSeed; };
+  }, [projectId]);
   // Route-level gate for Tiny lessons (mirrors the LandingPage grid + the
   // server's PUT /progress 403 and AI-endpoint checks):
   //   • DEMO student  → never allowed into tiny-* at all.
@@ -153,13 +201,28 @@ export function ProjectWorkspacePage() {
       // gate turned a child's own finished work into "This project isn't
       // available", at the moment of celebration. Both halves land together,
       // log-only behind PROJECTID_ENFORCE, once the real rate is known.
-    !(isStudentSession() && projectId.startsWith("tiny-") && !routeIsPaid) &&
+    // Paid content, paid students. `startsWith("tiny-")` was the whole test, so
+    // every paid module added after Tiny was unguarded. BOTH clauses ask the
+    // catalog now, through one predicate — an earlier pass fixed only the first
+    // and left the teacher-unlock backstop on the prefix, which let a paid child
+    // deep-link an un-unlocked doodle or blip lesson (see isPaidContent).
+    !(isStudentSession() && isPaidContent(projectId) && !routeIsPaid) &&
     !(
       routeIsPaid &&
-      projectId.startsWith("tiny-") &&
+      isPaidContent(projectId) &&
       !(routeStudent?.unlocked ?? []).includes(projectId)
     );
   const [lesson, setLesson] = useState<LessonProject | null>(null);
+
+  // Per-page browser title: the lesson name, so tabs are identifiable (teachers
+  // often run several ClassLab tabs at once) and any distilled/reader-mode view
+  // shows the lesson instead of the generic "build, code, ship" tagline. Restore
+  // the default on unmount.
+  useEffect(() => {
+    const prev = document.title;
+    document.title = lesson?.title ? `${lesson.title} · ClassLab` : "ClassLab";
+    return () => { document.title = prev; };
+  }, [lesson?.title]);
 
   const navigate = useNavigate();
   const markProjectComplete = useStore((s) => s.markProjectComplete);
@@ -419,16 +482,33 @@ export function ProjectWorkspacePage() {
     })();
   }, [projectId, ensureProject, loadProject, loadBlipCarry, putAssets, setCurrentTask, startTimer]);
 
-  // Warm Pyodide on workspace entry. Moved off the global App mount so
-  // landing/rooms/concepts/library never fetch the multi-MB CDN wasm; only
-  // ProjectWorkspacePage runs Python (runPython below), and getPyodide() is a
-  // window singleton so re-mounts are no-ops. This is the earliest point a
-  // Python lesson could need it, so there's no cold-start regression.
+  // Warm Pyodide on workspace entry, but ONLY when this lesson can actually run
+  // Python: a python-runtime lesson with a python code tab (same rule as the
+  // tab list below: starterCode or a saved buffer, language python/default), or
+  // a project that already holds a free `code:` file. Math and Blockly lessons
+  // (pizza, tiny, robo, ...) never run Python, and the multi-MB CDN wasm was
+  // competing with their lesson art on classroom networks. run() and
+  // gradeSolution() call getPyodide() themselves, so a lesson that needs Python
+  // later still works: it just pays the download on its first Run (with a
+  // console note, see run()). getPyodide() is a window singleton, so re-mounts
+  // and repeat warms are no-ops.
+  const lessonCanRunPython = useMemo(() => {
+    if (!lesson || lesson.runtime === "web") return false;
+    const buffers = project?.codeBuffers ?? {};
+    const hasPythonTask = lesson.tasks.some(
+      (t) => (t.language ?? "python") === "python" && (t.starterCode !== undefined || buffers[t.id] !== undefined),
+    );
+    // Same suffix rule as the free-file tabs below: .html and .js files are not
+    // Python, so creating one must not pull the runtime.
+    const hasFreeFile = Object.keys(buffers).some((id) => id.startsWith("code:") && !id.endsWith(".html") && !id.endsWith(".js"));
+    return hasPythonTask || hasFreeFile;
+  }, [lesson, project?.codeBuffers]);
   useEffect(() => {
+    if (!lessonCanRunPython) return;
     getPyodide()
       .then(() => setPyodideReady(true))
       .catch((e) => console.warn("[pyodide] warm-up failed:", e));
-  }, [setPyodideReady]);
+  }, [lessonCanRunPython, setPyodideReady]);
 
   // All code files that EXIST in this project (used by FilesPanel for the
   // explorer list). Includes lesson tasks with starterCode + any "free"
@@ -748,6 +828,14 @@ export function ProjectWorkspacePage() {
           },
         ]);
         return;
+      }
+
+      // The runtime is warmed on entry only for lessons that declare Python
+      // (see lessonCanRunPython); a free file created in any other lesson pays
+      // the CDN download here on its first Run, so say so instead of sitting
+      // silent behind "Running…".
+      if (!isPyodideReady()) {
+        setOutput((c) => [...c, { kind: "info", text: "🐍 Starting Python… the first run downloads the runtime, this can take a minute.", ts: Date.now() }]);
       }
 
       // Fetch project files as input files for Pyodide. Precedence: real assets
@@ -1594,7 +1682,7 @@ export function ProjectWorkspacePage() {
     // could never see their own result. Credit the step here (the record must
     // not depend on which door they leave by), then stay put: the board's own
     // success strip and the rail CTA carry them forward when they are ready.
-    if (winTask?.stageType === "trainer") {
+    if (winTask?.stageType === "trainer" || winTask?.stageType === "doodle") {
       markTaskComplete(projectId, tid);
       unlockConcepts(winTask?.conceptIds ?? [], projectId, tid);
       return;
@@ -1846,6 +1934,7 @@ export function ProjectWorkspacePage() {
             // it plainly ("Make the pizza") instead of the generic "Let's try".
             if (cur.stageType === "pizza") return "🍕 Make the pizza! →";
             if (cur.stageType === "trainer") return "⚡ Train time! →";
+            if (cur.stageType === "doodle") return "✏️ Let's try! →";
             return "Let's try! →";
           }
           // Block step: the finish button sends the kid to the canvas — it never
@@ -1965,7 +2054,17 @@ export function ProjectWorkspacePage() {
   const isProbStage = lesson.stage === "probability";
   const isTrainerStage = lesson.stage === "trainer";
   const isLinearStage = lesson.stage === "linear";
-  const isMathStage = lesson.stage === "pizza" || isCandyStage || isTowerStage || isBridgeStage || isCoordStage || isProbStage || isTrainerStage || isLinearStage;
+  // Teach the Machine (G1-2): the doodle bench is a board like the trainer.
+  //
+  // Per TASK, not just per lesson. Lessons 7-10 are `stage: "world"` — BlockLab
+  // in the centre, the world bench in the rail — which meant the capstone could
+  // not ask the child to teach the machine at all: a module called Teach the
+  // Machine whose final assessment exercised only its second half. A step that
+  // declares `stageType: "doodle"` now opens the bench in the centre wherever
+  // it lives, and every other step of that lesson is untouched.
+  const currentTask = lesson.tasks.find((t) => t.id === project?.currentTaskId);
+  const isDoodleStage = lesson.stage === "doodle" || currentTask?.stageType === "doodle";
+  const isMathStage = lesson.stage === "pizza" || isCandyStage || isTowerStage || isBridgeStage || isCoordStage || isProbStage || isTrainerStage || isLinearStage || isDoodleStage;
   // The Console strip appears ONLY where a console is meaningful — the BlockLab
   // tab or an open code file — and is HIDDEN on the LabConcepts / LabBoard /
   // LabChat pseudo-tabs (they aren't code). It also stays off math boards and
@@ -1980,22 +2079,74 @@ export function ProjectWorkspacePage() {
   // key line, the solution) still needs a home: the same bottom strip, with
   // only the teacher-gated 💡 Tips tab on it. focusTeacherAllowed is false for
   // every /play student, so a child never sees the strip on these lessons.
-  const teacherStripOnly = isTrainerStage && focusTeacherAllowed && onCodeSurface;
+  // OFF, for trainer AND doodle. DECIDED — do not re-enable to "restore" it.
+  //
+  // The bottom strip was hidden on purpose on 2026-09-02; the render site says
+  // "Tips → relocating to a new position + function (TBD)". A trainer commit and
+  // then a doodle commit each re-enabled it for their own stage, which put
+  // 💡 Tips back along the bottom of every AI Studio lesson — the one place it
+  // had been decided it should not live.
+  //
+  // This DOES cost the Blip (trainer) lessons something real: `consolePanelVisible`
+  // is false on a math stage, so this flag was the only producer of
+  // `bottomStripVisible` there, and Blip teachers lose the say-this script,
+  // `intendedSolution` and `commonError` on board steps. Raised with Suneet on
+  // 2026-09-16 with exactly that cost stated. Answer: keep it off — the bottom
+  // nav is the wrong home for tips, and the feature returns once a new location
+  // is designed. Losing it for now is the intended trade, not an oversight.
+  //
+  // Nothing is deleted: TipsPanel, the tab strip and all the state stay wired.
+  // This constant is the single switch that turns them back on.
+  const TEACHER_TIPS_STRIP = false;
+  const teacherStripOnly = TEACHER_TIPS_STRIP && (isTrainerStage || isDoodleStage) && focusTeacherAllowed && onCodeSurface;
   const bottomStripVisible = consolePanelVisible || teacherStripOnly;
   // Problems tab = the error subset of the same console stream (no new state).
   const problemEntries = consoleEntries.filter((e) => e.kind === "stderr" || e.kind === "traceback");
-  const mathBoardTask = lesson.tasks.find((t) => t.id === project?.currentTaskId);
+  const mathBoardTask = currentTask;
   // Only a PUZZLE step (a math stage with a stageConfig) shows an activity; a
   // teach/story step shows a friendly empty scene (the story plays on the left,
   // and "Let's try!" on a puzzle step brings the child in here).
-  const isMathPuzzle = (mathBoardTask?.stageType === "pizza" || mathBoardTask?.stageType === "candy" || mathBoardTask?.stageType === "tower" || mathBoardTask?.stageType === "bridge" || mathBoardTask?.stageType === "coord" || mathBoardTask?.stageType === "probability" || mathBoardTask?.stageType === "trainer" || mathBoardTask?.stageType === "linear") && !!mathBoardTask?.stageConfig;
+  const isMathPuzzle = (mathBoardTask?.stageType === "pizza" || mathBoardTask?.stageType === "candy" || mathBoardTask?.stageType === "tower" || mathBoardTask?.stageType === "bridge" || mathBoardTask?.stageType === "coord" || mathBoardTask?.stageType === "probability" || mathBoardTask?.stageType === "trainer" || mathBoardTask?.stageType === "linear" || mathBoardTask?.stageType === "doodle") && !!mathBoardTask?.stageConfig;
   // Hoisted so the Blip's own cards can be filtered against this bench's
   // buckets before they are handed to the stage (see blipCardsForBench).
   const trainerCfg = mathBoardTask?.stageConfig as unknown as TrainerConfig;
+  // The 🗝️ over a BOARD step. The concepts reader, BlockLab and the codeLab
+  // editor each have their own key; a board step had none, and on trainer
+  // lessons the key line rode along inside the Tips strip — so switching that
+  // strip off took the key with it. A key is not a tip.
+  const boardKey = (() => {
+    if (!teacherKeyAllowed) return null;
+    const t = mathBoardTask as { stepType?: string; intendedSolution?: string; teacherNote?: string; teacherKey?: { teaches?: string } } | undefined;
+    // A `create` step is open-ended and offers no key, same as the other three surfaces.
+    if (!t || t.stepType === "create") return null;
+    return <TeacherKeyFab teaches={t.teacherKey?.teaches} solution={t.intendedSolution} note={t.teacherNote} />;
+  })();
+
   const mathBoardNode = isMathStage ? (
-    <div className="flex-1 min-h-0 w-full" style={{ background: isCandyStage ? "#ffe9dd" : isTowerStage ? "#efdcb6" : isBridgeStage ? "#e7f2fb" : isCoordStage ? "#8fd6cf" : isProbStage ? "#f1f5f9" : isTrainerStage ? "#f3f0fb" : isLinearStage ? "#101432" : "#2a1a12" }}>
+    <div className="relative flex-1 min-h-0 w-full" style={{ background: isCandyStage ? "#ffe9dd" : isTowerStage ? "#efdcb6" : isBridgeStage ? "#e7f2fb" : isCoordStage ? "#8fd6cf" : isProbStage ? "#f1f5f9" : isTrainerStage ? "#f3f0fb" : isDoodleStage ? "#f7f3ff" : isLinearStage ? "#101432" : "#2a1a12" }}>
+      {boardKey}
       {isMathPuzzle ? (
-        isTrainerStage ? (
+        isDoodleStage ? (
+          <DoodleStage
+            key={mathBoardTask?.id ?? "doodle-board"}
+            ref={mazeStageRef}
+            config={mathBoardTask?.stageConfig as unknown as DoodleConfig}
+            ledger={project?.doodle ?? emptyLedger(projectId)}
+            // Lesson 3 tests the model Lesson 2 taught: hand the bench the
+            // module's OTHER lessons' ledgers from the local store (the
+            // server-side gather across devices comes with the play lane).
+            siblings={Object.fromEntries(Object.values(useStore.getState().projects).filter((p) => isDoodleProject(p.projectId) && p.projectId !== projectId && p.doodle).map((p) => [p.projectId, p.doodle as DoodleLedger]))}
+            onLedger={(next) => useStore.getState().doodleApply(projectId, () => next)}
+            taskId={mathBoardTask?.id ?? ""}
+            goal={mathBoardTask?.instructions}
+            onWin={handleMazeWin}
+            onAdvance={() => {
+              const idx = lesson.tasks.findIndex((t) => t.id === mathBoardTask?.id);
+              const nextT = lesson.tasks[idx + 1];
+              if (nextT) selectTask(nextT.id);
+            }}
+          />
+        ) : isTrainerStage ? (
           <TrainerStage
             key={mathBoardTask?.id ?? "trainer-board"}
             ref={mazeStageRef}
@@ -2121,6 +2272,15 @@ export function ProjectWorkspacePage() {
             <b style={{ color: "#1f9e86" }}>Let's try! →</b> to read the grid and plot the point.
           </div>
         </div>
+      ) : isDoodleStage ? (
+        <div className="w-full h-full flex flex-col items-center justify-center gap-3 text-center px-8">
+          <div style={{ fontSize: 56 }}>🎨</div>
+          <div className="text-lg font-extrabold" style={{ color: "#2e1065" }}>The studio bench is waiting</div>
+          <div className="text-sm max-w-xs" style={{ color: "#6f688c", lineHeight: 1.5 }}>
+            Read the story on the left. When there is drawing to do, tap{" "}
+            <b style={{ color: "#7c3aed" }}>Let's try! →</b> and the bench opens here.
+          </div>
+        </div>
       ) : isTrainerStage ? (
         <div className="w-full h-full flex flex-col items-center justify-center gap-3 text-center px-8">
           <div style={{ fontSize: 56 }}>🤖</div>
@@ -2146,8 +2306,9 @@ export function ProjectWorkspacePage() {
   ) : null;
 
   const appLabNode = isMathStage
-    ? mathBoardNode
+    ? <Suspense fallback={<BlockLabLoading />}>{mathBoardNode}</Suspense>
     : (lesson.stage || lesson.tasks.some((t) => t.cta?.action === "applab")) ? (
+      <Suspense fallback={<BlockLabLoading />}>
       <AppLabPanel
         projectId={projectId}
         authoring={lesson.authoring}
@@ -2189,6 +2350,7 @@ export function ProjectWorkspacePage() {
         externalTapRef={characterTapRef}
         onConsole={pushBlocklyConsole}
       />
+      </Suspense>
     ) : null;
 
   // runtime:"web" block steps host the block canvas as the BlockLab center TAB
@@ -2196,6 +2358,7 @@ export function ProjectWorkspacePage() {
   // step navigation all stay — the canvas replaces only the editor, not the shell.
   const webBlockLabNode =
     isBlocksStep && currentTaskDef ? (
+      <Suspense fallback={<BlockLabLoading />}>
       <WebBlockLab
         teacherKeyAllowed={teacherKeyAllowed}
         teacherSolutionBlocks={(() => { const t = lesson.tasks.find((x) => x.id === project?.currentTaskId) as { stepType?: string; solutionBlocks?: object } | undefined; return t?.stepType === "create" ? undefined : t?.solutionBlocks; })()}
@@ -2213,6 +2376,7 @@ export function ProjectWorkspacePage() {
         checkMsg={webCheckMsg}
         hints={currentTaskDef.hints}
       />
+      </Suspense>
     ) : null;
 
   // G7 — durable "Your comic.pdf ⬇" chip for the comic rail's Output band.
@@ -2311,6 +2475,8 @@ export function ProjectWorkspacePage() {
                           ? { label: "🗺️ City Map", text: "Map", tint: "#1f9e86" }
                           : isProbStage
                             ? { label: "🎲 Probability Lab", text: "Probability Lab", tint: "#3b82f6" }
+                            : isDoodleStage
+                              ? { label: "🎨 Doodle Studio", text: "Studio", tint: "#7c3aed" }
                             : isLinearStage
                               ? { label: "📈 The Line Lab", text: "Line Lab", tint: "#4f46e5" }
                             : lesson.stage === "pizza"

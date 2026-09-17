@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import * as Blockly from "blockly/core";
+import { hideBlocklyChaff } from "@/lib/blockly/chaff";
 
 /**
  * Fullscreen "level complete" celebration that pops over the workspace
@@ -51,10 +51,9 @@ export function LevelCompleteSplash({
     // a kid clicked a field while the rocket was generating) its text floats on
     // top of the celebration. WidgetDiv.hide() is the unconditional force-close
     // (hideChaff()'s owner-scoped hide does NOT work in our setup).
-    try {
-      Blockly.WidgetDiv.hide();
-      Blockly.DropDownDiv.hideWithoutAnimation();
-    } catch { /* Blockly not mounted; nothing to hide */ }
+    // Goes through lib/blockly/chaff so this splash (shown on Blockly-free
+    // lessons too) never imports blockly/core itself.
+    hideBlocklyChaff();
     playWinJingle(audioCtxRef);
     // Friend voice line, fired ~700 ms after the jingle so the two
     // don't fight for the kid's ear. Lazy-imported so the voice helper

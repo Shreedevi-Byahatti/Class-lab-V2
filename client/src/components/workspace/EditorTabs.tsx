@@ -1,15 +1,15 @@
-import { useRef, useState } from "react";
-import CodeMirror from "@uiw/react-codemirror";
-import { python } from "@codemirror/lang-python";
-import { javascript } from "@codemirror/lang-javascript";
-import { html } from "@codemirror/lang-html";
-import { css } from "@codemirror/lang-css";
-import { oneDark } from "@codemirror/theme-one-dark";
+import { lazy, Suspense, useRef, useState } from "react";
 import { useStore } from "@/store";
+import { lazyRetry } from "@/lib/lazyRetry";
 import { apiAiCode } from "@/lib/api";
 import { CREDIT_COST } from "@/lib/credits";
 import { EditorContextMenu, EditorMenuAction } from "./EditorContextMenu";
 import { BugReportButton } from "./BugReportButton";
+
+// The CodeMirror pane is its own chunk (see CodeEditorPane.tsx): lessons with no
+// code files (every math + Blockly lesson) never download the editor bundle.
+// Module scope, NOT inside the component, or the editor would remount per render.
+const CodeEditorPane = lazy(() => lazyRetry(() => import("./CodeEditorPane")));
 
 export type EditorTab = {
   id: string;
@@ -32,14 +32,6 @@ function isPseudo(id: string): id is PseudoTabId {
     || id === PSEUDO_TAB.whiteboard
     || id === PSEUDO_TAB.concepts
     || id === PSEUDO_TAB.applab;
-}
-
-function langExt(lang: EditorTab["language"]) {
-  if (lang === "python") return [python()];
-  if (lang === "javascript" || lang === "p5js") return [javascript()];
-  if (lang === "html") return [html()];
-  if (lang === "css") return [css()];
-  return [];
 }
 
 export function EditorTabs({
@@ -364,15 +356,14 @@ export function EditorTabs({
             className={`absolute inset-0 overflow-auto thin-scroll${editorFontSize ? " cm-rail-scroll" : ""}`}
             onContextMenu={handleEditorContextMenu}
           >
-            <CodeMirror
-              value={value}
-              onChange={(v) => setCode(projectId, activeFile.id, v)}
-              extensions={langExt(activeFile.language)}
-              theme={oneDark}
-              basicSetup={{ lineNumbers: true, foldGutter: true, autocompletion: true }}
-              height="100%"
-              style={{ height: "100%", fontSize: editorFontSize ?? 13 }}
-            />
+            <Suspense fallback={<div className="p-3 text-[12px]" style={{ color: "var(--ctp-subtext0)" }}>Loading editor…</div>}>
+              <CodeEditorPane
+                value={value}
+                language={activeFile.language}
+                fontSize={editorFontSize}
+                onChange={(v) => setCode(projectId, activeFile.id, v)}
+              />
+            </Suspense>
           </div>
           {ctxMenu && (
             <EditorContextMenu

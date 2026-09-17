@@ -126,7 +126,7 @@
     {
       "id": "signal-lock",
       "title": "Make your 4-panel strip (same hero!) 🎨",
-      "whatYoullLearn": "Reuse ONE source image and the AI keeps your hero identical in every panel",
+      "whatYoullLearn": "Reuse ONE source image so the AI usually keeps your hero looking the same, then check every panel",
       "conceptIds": [
         "batch-vs-single-call"
       ],
@@ -150,14 +150,14 @@
       },
       "theory": {
         "title": "One image, one hero, four panels",
-        "body": "Ask an AI for four pictures separately and you get **four strangers**. Attach ONE source picture of your hero, and the same face survives every panel.\n\n## One source keeps your hero consistent\n\nYour `hero.png` rides along as the **source image**. The AI redraws YOUR hero four times instead of inventing a new hero each time. The trick: reuse one **source image**.\n\n![Four strangers vs one locked hero](/demo/comic/consistency.png){full}\n\nBonus: one image in a 2x2 grid costs about a **quarter** of four separate calls.",
+        "body": "Ask an AI for four pictures separately and you get **four strangers**. Attach ONE source picture of your hero, and the same face usually survives every panel.\n\n## One source keeps your hero consistent\n\nYour `hero.png` rides along as the **source image**. The AI redraws YOUR hero four times instead of inventing a new hero each time. The trick: reuse one **source image**.\n\n![Four strangers vs one locked hero](/demo/comic/consistency.png){full}\n\n**Usually, not always.** An AI draws what it thinks you mean, so sometimes a face changes, or you get three or five panels. That is the AI missing, not you. When your strip lands, check it on the grid: four panels, your hero in each one. If not, Make it again.\n\nBonus: one image in a 2x2 grid costs about a **quarter** of four separate calls.",
         "check": {
           "question": "Why does your `hero.png` ride along as the **source** image?",
           "options": [
             {
-              "label": "So the SAME face survives all four panels",
+              "label": "So the same face carries into all four panels",
               "correct": true,
-              "feedback": "Right. The AI redraws your hero instead of inventing a new one, and one image costs a quarter of four."
+              "feedback": "Right. The AI redraws your hero instead of inventing a new one, and one image costs a quarter of four. It can still miss, so you check the strip."
             },
             {
               "label": "Because it makes generating faster",
@@ -174,7 +174,7 @@
           ]
         }
       },
-      "teacherNote": "Answer: just Generate; hero.png is attached as the source image, so the AI redraws the SAME hero across the four panels. Four separate asks give four strangers, one attached source keeps the identity (and costs about a quarter). Before they generate, ask out loud: 'what happens to your hero's face without the source?'"
+      "teacherNote": "Answer: just Generate; hero.png is attached as the source image, so the AI redraws the same hero across the four panels most of the time. Four separate asks give four strangers; one attached source usually keeps the identity (and costs about a quarter). The AI can still miss: a changed face, three panels, five panels. That is the model, not the child, so the check card asks them to count the panels and compare the face before the step counts. Before they generate, ask out loud: 'what happens to your hero's face without the source?'"
     },
     {
       "id": "first-code",
@@ -443,7 +443,7 @@
             {
               "label": "Remix from ONE source image of your hero",
               "correct": true,
-              "feedback": "That is the source-image trick. One source, reused: same hero, every panel. You taught it."
+              "feedback": "That is the source-image trick. One source, reused: the same hero in every panel, and you checked it."
             },
             {
               "label": "Keep generating until the panels happen to match",
@@ -466,7 +466,7 @@
   "outcomes": {
     "skills": [
       "Direct an image AI with a precise prompt",
-      "Keep one hero identical across 4 panels",
+      "Keep one hero looking the same across 4 panels, and check the AI's work",
       "Read and edit real Python",
       "Crop, loop, paste, sign, and bind a PDF"
     ],

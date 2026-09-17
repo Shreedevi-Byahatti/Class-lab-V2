@@ -10,7 +10,7 @@
  *  townsfolk), generated one-image-per-character for consistency, keyed to
  *  transparent + packed FEET-FLUSH into a uniform grid (scratchpad/slice_sheet.py).
  */
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { bgUrl } from "@/components/shared/OptImage";
 import { playSettleJingle, playServedSfx } from "@/lib/sfx";
 
@@ -457,7 +457,7 @@ function PizzaStack({ n, w, baked, style }: { n: number; w: number; baked: boole
 
 /** The brick-oven fire, a living flame: a hot glow, three dancing flame tongues
  *  (red→orange→yellow), and sparks flying up. Bigger + faster while a pizza bakes. */
-function OvenFire({ baking, x, bottom, size, play }: { baking: boolean; x: number; bottom: number; size: number; play: string }) {
+const OvenFire = memo(function OvenFire({ baking, x, bottom, size, play }: { baking: boolean; x: number; bottom: number; size: number; play: string }) {
   const boost = baking ? 1.28 : 1;
   const flames = [
     { c: "255,78,20", w: 1.7, h: 2.2, dur: 0.62 }, // outer red-orange
@@ -479,7 +479,7 @@ function OvenFire({ baking, x, bottom, size, play }: { baking: boolean; x: numbe
       ))}
     </>
   );
-}
+});
 
 /** The animated character layer. Rendered INSIDE the pinned image rect, so `%`
  *  positions are building-image fractions; feet sit on FLOORS. `rectW` is the
@@ -552,6 +552,55 @@ export function SceneAgents({ rectH, paused, debug = false, reaction = "idle", c
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
   }, [paused]);
+
+  // The keyframes block only depends on rectH (ember rise height); building the
+  // template string on every ~22fps commit made React diff a ~45-line text node
+  // for nothing. Hook order: this must stay above the early return below.
+  const keyframesCss = useMemo(() => `
+        @keyframes pz-firepulse { 0%,100% { transform: scale(1); opacity: 0.85; } 50% { transform: scale(1.18); opacity: 1; } }
+        @keyframes pz-flame { 0%,100% { transform: scaleY(1) scaleX(1) translateX(0); } 28% { transform: scaleY(1.28) scaleX(0.88) translateX(-1px); } 62% { transform: scaleY(0.9) scaleX(1.1) translateX(1px); } }
+        @keyframes pz-walkbob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+        @keyframes pz-ember { 0% { transform: translateY(0) scale(1); opacity: 0.95; } 100% { transform: translateY(-${(rectH * 0.09).toFixed(0)}px) scale(0.3); opacity: 0; } }
+        @keyframes pz-pop { 0% { transform: scale(0) rotate(-30deg); opacity: 0; } 100% { transform: scale(1) rotate(0); opacity: 1; } }
+        /* baked pizza rises out of the fire, hovers a beat, then vanishes (served) */
+        @keyframes pz-emerge { 0% { transform: translateY(8px) scale(0.3); opacity: 0; } 30% { transform: translateY(-2px) scale(1); opacity: 1; } 65% { transform: translateY(-6px) scale(1); opacity: 1; } 100% { transform: translateY(-22px) scale(0.85); opacity: 0; } }
+        @keyframes pz-nod { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-2px) rotate(-1.5deg); } }
+        @keyframes pz-cheer { 0%,100% { transform: translateY(0) rotate(0deg); } 30% { transform: translateY(-9px) rotate(3deg); } 65% { transform: translateY(-3px) rotate(-3deg); } }
+        @keyframes pz-happy { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-1.5px) rotate(1deg); } }
+        /* Nonna working her dough: a 2-beat rock (left-bob, right-bob). */
+        @keyframes pz-nonna-work {
+          0%, 100% { transform: translateY(0) rotate(0deg); }
+          25% { transform: translateY(-2.5px) rotate(-2deg); }
+          50% { transform: translateY(0) rotate(0deg); }
+          75% { transform: translateY(-2.5px) rotate(2deg); }
+        }
+        /* the tossed dough: flies up, spins like a pizzaiolo, comes back down. */
+        @keyframes pz-nonna-toss {
+          0% { transform: translateY(0) scale(1) rotate(0deg); }
+          50% { transform: translateY(-40px) scale(0.82) rotate(180deg); }
+          100% { transform: translateY(0) scale(1) rotate(360deg); }
+        }
+        @keyframes pz-praise { 0% { transform: translateX(-50%) translateY(6px) scale(0.6); opacity: 0; } 45% { opacity: 1; } 100% { transform: translateX(-50%) translateY(-11px) scale(1.15); opacity: 0; } }
+        @keyframes pz-crossover { 0% { transform: translateX(340%); opacity: 0; } 18% { opacity: 1; } 100% { transform: translateX(0); opacity: 1; } }
+        @keyframes pz-lampin { 0% { opacity: 0; } 100% { opacity: 0.8; } }
+        @keyframes pz-eat { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-1.5px) rotate(-1.5deg); } }
+        @keyframes pz-idlebob { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-2px) rotate(-1deg); } }
+        /* ~3s of joyful bouncing IN PLACE, then a 1.3s walk-out (70% ≈ 3s of 4.3s). */
+        @keyframes pz-celebrate-leave {
+          0% { transform: translateX(0) translateY(0); opacity: 1; }
+          8% { transform: translateY(-11px); }
+          18% { transform: translateY(0); }
+          28% { transform: translateY(-9px); }
+          38% { transform: translateY(0); }
+          48% { transform: translateY(-7px); }
+          58% { transform: translateY(0); }
+          70% { transform: translateX(0) translateY(0); opacity: 1; }
+          100% { transform: translateX(85%) translateY(0); opacity: 0; }
+        }
+        @keyframes pz-serve-rise { 0% { transform: translateY(16px) scale(0.3); opacity: 0; } 45% { transform: translateY(0) scale(1); opacity: 1; } 100% { transform: translateY(-2px) scale(1); opacity: 1; } }
+        /* the customer celebrating in place, a joyful, endless little bounce. */
+        @keyframes pz-party { 0%,100% { transform: translateY(0) rotate(0deg); } 40% { transform: translateY(-10px) rotate(-3deg); } 72% { transform: translateY(-2px) rotate(3deg); } }
+      `, [rectH]);
 
   if (rectH === 0) return null;
   // pick the floor calibration for the current backdrop (outside vs inside cutaway)
@@ -723,51 +772,7 @@ export function SceneAgents({ rectH, paused, debug = false, reaction = "idle", c
           </>
         );
       })()}
-      <style>{`
-        @keyframes pz-firepulse { 0%,100% { transform: scale(1); opacity: 0.85; } 50% { transform: scale(1.18); opacity: 1; } }
-        @keyframes pz-flame { 0%,100% { transform: scaleY(1) scaleX(1) translateX(0); } 28% { transform: scaleY(1.28) scaleX(0.88) translateX(-1px); } 62% { transform: scaleY(0.9) scaleX(1.1) translateX(1px); } }
-        @keyframes pz-walkbob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
-        @keyframes pz-ember { 0% { transform: translateY(0) scale(1); opacity: 0.95; } 100% { transform: translateY(-${(rectH * 0.09).toFixed(0)}px) scale(0.3); opacity: 0; } }
-        @keyframes pz-pop { 0% { transform: scale(0) rotate(-30deg); opacity: 0; } 100% { transform: scale(1) rotate(0); opacity: 1; } }
-        /* baked pizza rises out of the fire, hovers a beat, then vanishes (served) */
-        @keyframes pz-emerge { 0% { transform: translateY(8px) scale(0.3); opacity: 0; } 30% { transform: translateY(-2px) scale(1); opacity: 1; } 65% { transform: translateY(-6px) scale(1); opacity: 1; } 100% { transform: translateY(-22px) scale(0.85); opacity: 0; } }
-        @keyframes pz-nod { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-2px) rotate(-1.5deg); } }
-        @keyframes pz-cheer { 0%,100% { transform: translateY(0) rotate(0deg); } 30% { transform: translateY(-9px) rotate(3deg); } 65% { transform: translateY(-3px) rotate(-3deg); } }
-        @keyframes pz-happy { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-1.5px) rotate(1deg); } }
-        /* Nonna working her dough: a 2-beat rock (left-bob, right-bob). */
-        @keyframes pz-nonna-work {
-          0%, 100% { transform: translateY(0) rotate(0deg); }
-          25% { transform: translateY(-2.5px) rotate(-2deg); }
-          50% { transform: translateY(0) rotate(0deg); }
-          75% { transform: translateY(-2.5px) rotate(2deg); }
-        }
-        /* the tossed dough: flies up, spins like a pizzaiolo, comes back down. */
-        @keyframes pz-nonna-toss {
-          0% { transform: translateY(0) scale(1) rotate(0deg); }
-          50% { transform: translateY(-40px) scale(0.82) rotate(180deg); }
-          100% { transform: translateY(0) scale(1) rotate(360deg); }
-        }
-        @keyframes pz-praise { 0% { transform: translateX(-50%) translateY(6px) scale(0.6); opacity: 0; } 45% { opacity: 1; } 100% { transform: translateX(-50%) translateY(-11px) scale(1.15); opacity: 0; } }
-        @keyframes pz-crossover { 0% { transform: translateX(340%); opacity: 0; } 18% { opacity: 1; } 100% { transform: translateX(0); opacity: 1; } }
-        @keyframes pz-lampin { 0% { opacity: 0; } 100% { opacity: 0.8; } }
-        @keyframes pz-eat { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-1.5px) rotate(-1.5deg); } }
-        @keyframes pz-idlebob { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-2px) rotate(-1deg); } }
-        /* ~3s of joyful bouncing IN PLACE, then a 1.3s walk-out (70% ≈ 3s of 4.3s). */
-        @keyframes pz-celebrate-leave {
-          0% { transform: translateX(0) translateY(0); opacity: 1; }
-          8% { transform: translateY(-11px); }
-          18% { transform: translateY(0); }
-          28% { transform: translateY(-9px); }
-          38% { transform: translateY(0); }
-          48% { transform: translateY(-7px); }
-          58% { transform: translateY(0); }
-          70% { transform: translateX(0) translateY(0); opacity: 1; }
-          100% { transform: translateX(85%) translateY(0); opacity: 0; }
-        }
-        @keyframes pz-serve-rise { 0% { transform: translateY(16px) scale(0.3); opacity: 0; } 45% { transform: translateY(0) scale(1); opacity: 1; } 100% { transform: translateY(-2px) scale(1); opacity: 1; } }
-        /* the customer celebrating in place, a joyful, endless little bounce. */
-        @keyframes pz-party { 0%,100% { transform: translateY(0) rotate(0deg); } 40% { transform: translateY(-10px) rotate(-3deg); } 72% { transform: translateY(-2px) rotate(3deg); } }
-      `}</style>
+      <style>{keyframesCss}</style>
 
       {debug &&
         (Object.keys(FL) as FloorKey[]).map((f) => (

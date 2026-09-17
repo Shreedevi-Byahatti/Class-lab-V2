@@ -58,6 +58,11 @@ function injectScript(): Promise<void> {
   });
 }
 
+/** True once the runtime singleton has finished loading (no download on first Run). */
+export function isPyodideReady(): boolean {
+  return !!window.__classlabPyodide;
+}
+
 export async function getPyodide(): Promise<any> {
   if (window.__classlabPyodide) return window.__classlabPyodide;
   if (window.__classlabPyodideLoading) return window.__classlabPyodideLoading;

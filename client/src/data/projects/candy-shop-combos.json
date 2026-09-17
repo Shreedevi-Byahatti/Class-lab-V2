@@ -436,50 +436,49 @@
           },
           {
             "type": "question",
-            "caption": "Poppy puts **8** in the pink jar. She wants **13**. How many **blue** does she need?",
-            "say": "Count on from 8 up to 13, or count the blue boxes waiting: how many make 13?",
+            "caption": "Poppy puts **8** in the pink jar. How many **more** make a whole **ten**?",
+            "say": "The ten-frame has 8 pink candies. Count the empty boxes: how many more fill a whole ten?",
             "figure": {
               "kind": "tenFrame",
               "frame": 10,
               "a": 8,
-              "b": 0,
-              "extra": 5,
-              "extraFilled": 0
+              "b": 0
             },
             "options": [
               {
-                "label": "5 blue",
+                "label": "2",
                 "correct": true,
-                "feedback": "Yes! 8 pink and 5 blue make 13. That is 8 + 5."
+                "feedback": "Yes! 8 and 2 more fill a whole ten. 8 + 2 = 10."
               },
               {
-                "label": "3 blue",
-                "feedback": "Count on from 8: 9, 10, 11, 12, 13. That is 5 more, not 3."
+                "label": "1",
+                "feedback": "Look again — there are 2 empty boxes to fill the ten."
               },
               {
-                "label": "13 blue",
-                "feedback": "13 is the whole box. She already has 8 pink, so she needs fewer."
+                "label": "3",
+                "feedback": "That is one too many. 8 and 2 make ten, not 8 and 3."
               },
               {
-                "label": "2 blue",
-                "feedback": "2 only fills the ten. She needs enough to reach 13."
+                "label": "5",
+                "feedback": "5 is how many Poppy wants to add in all. First just fill the ten: how many more make 10?"
               }
             ],
-            "teacherNote": "ANSWER: 5. Whole 13, one part 8, so the missing part is 13 - 8 = 5. Let them count on or count the 5 waiting boxes. Next beat turns those 5 into a make-a-ten (2 finish the ten, 3 left)."
+            "teacherNote": "ANSWER: 2. The bond to ten: 8 needs 2 to make 10. This is the make-a-ten bridge — next we add the rest of Poppy's 5 (that is 3 more) to reach 13."
           },
           {
             "type": "concept",
-            "caption": "**Make a ten**, then a few more! 🔟",
-            "say": "You found it: 5 blue! But adding 5 in your head is tricky. Here is the trick: slide 2 of the 5 blue into the frame to make a whole TEN. That makes 10, and 3 blue are left. 10 and 3 more is 13.",
+            "caption": "A whole **ten**, then a few more! 🔟",
+            "say": "You found it — 8 needs 2 more to fill a whole ten! Slide those 2 blue in, and the frame shows 10. Poppy wanted 5 more in all, so 3 blue are still left. A whole ten and 3 more makes 13.",
             "figure": {
               "kind": "tenFrame",
               "frame": 10,
               "a": 8,
               "b": 2,
               "extra": 3,
-              "extraFilled": 3
+              "extraFilled": 3,
+              "extraColor": "blue"
             },
-            "teacherNote": "Teach the make-a-ten trick. The frame shows 8 pink, then 2 blue finishing the ten. Say those 2 came out of Poppy's 5. That leaves 3 loose beside the frame. A full ten and 3 more makes 13."
+            "teacherNote": "The make-a-ten trick: 8 pink + 2 blue fills the frame (10), and the other 3 of Poppy's 5 blue sit loose beside it. A full ten and 3 more makes 13. The number sentence 8 + 2 = 10, and 3 more = 13 shows the 5 split into 2 + 3."
           },
           {
             "type": "question",

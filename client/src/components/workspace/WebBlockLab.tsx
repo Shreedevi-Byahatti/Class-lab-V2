@@ -2,6 +2,17 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as Blockly from "blockly/core";
 import { resolveWebToolbox, generateWebFiles, webGenerator } from "@/lib/blockly/blocks-web"; // registers web blocks + generator
 import { TeacherKeyCard, IconKey } from "@/components/workspace/TeacherKeyCard";
+import { installBlocklyLocale } from "@/lib/blockly/locale";
+import { registerBlocklyChaffHider } from "@/lib/blockly/chaff";
+
+// This module is loaded lazily (its own chunk), so it can no longer rely on
+// AppLabPanel's module-scope setup having run first: wire the locale (idempotent)
+// and the chaff hider itself, exactly as AppLabPanel does.
+installBlocklyLocale();
+registerBlocklyChaffHider(() => {
+  Blockly.WidgetDiv.hide();
+  Blockly.DropDownDiv.hideWithoutAnimation();
+});
 
 /**
  * WebBlockLab — the EduBlocks-style block host for `runtime:"web"` steps that
