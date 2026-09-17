@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" role="img" aria-label="The Times-Table Machine">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f172a"/><stop offset="1" stop-color="#1e3a8a"/>
+    </linearGradient>
+    <linearGradient id="screen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1e1e2e"/><stop offset="1" stop-color="#11111b"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <g opacity="0.12" fill="#93c5fd" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="44" font-weight="700">
+    <text x="60" y="120">7 x 1 = 7</text><text x="60" y="190">7 x 2 = 14</text><text x="60" y="260">7 x 3 = 21</text>
+    <text x="60" y="330">7 x 4 = 28</text><text x="60" y="400">7 x 5 = 35</text><text x="60" y="470">7 x 6 = 42</text>
+    <text x="60" y="540">7 x 7 = 49</text><text x="60" y="610">7 x 8 = 56</text><text x="60" y="680">7 x 9 = 63</text>
+  </g>
+  <rect x="640" y="90" width="560" height="380" rx="24" fill="url(#screen)" stroke="#334155" stroke-width="4"/>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="26">
+    <text x="676" y="150" fill="#6c7086"># Start code here</text>
+    <text x="676" y="196" fill="#89b4fa">def <tspan fill="#a6e3a1">print_table</tspan><tspan fill="#cdd6f4">(number):</tspan></text>
+    <text x="716" y="242" fill="#cba6f7">for <tspan fill="#cdd6f4">i</tspan> in <tspan fill="#89b4fa">range</tspan><tspan fill="#cdd6f4">(1, 11):</tspan></text>
+    <text x="756" y="288" fill="#f9e2af">print<tspan fill="#cdd6f4">(number, "x", i, "=", number * i)</tspan></text>
+    <text x="676" y="346" fill="#cdd6f4">number = <tspan fill="#89b4fa">int</tspan>(<tspan fill="#89b4fa">input</tspan>(<tspan fill="#a6e3a1">"Which table? "</tspan>))</text>
+    <text x="676" y="392" fill="#a6e3a1">print_table<tspan fill="#cdd6f4">(number)</tspan></text>
+  </g>
+  <rect x="640" y="500" width="150" height="46" rx="10" fill="#F59E0B"/><text x="662" y="531" font-family="system-ui, sans-serif" font-size="22" font-weight="800" fill="#fff">print( )</text>
+  <rect x="804" y="500" width="150" height="46" rx="10" fill="#3B82F6"/><text x="826" y="531" font-family="system-ui, sans-serif" font-size="22" font-weight="800" fill="#fff">number =</text>
+  <rect x="968" y="500" width="120" height="46" rx="10" fill="#8B5CF6"/><text x="990" y="531" font-family="system-ui, sans-serif" font-size="22" font-weight="800" fill="#fff">for i in</text>
+  <rect x="1102" y="500" width="98" height="46" rx="10" fill="#16A34A"/><text x="1124" y="531" font-family="system-ui, sans-serif" font-size="22" font-weight="800" fill="#fff">def</text>
+  <text x="640" y="640" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="58" font-weight="900" fill="#ffffff">The Times-Table Machine</text>
+  <text x="640" y="686" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="26" font-weight="600" fill="#bfdbfe">Snap real Python together. Grades 5-6 · 30 min</text>
+</svg>

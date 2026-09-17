@@ -1739,7 +1739,7 @@ const KNOWN_TASK_KEYS: ReadonlySet<string> = new Set([
   // answer as a misspelling.
   "solutionBlocks", "theory", "cta",
   // text-coding fields:
-  "starterCode", "language", "validator", "quiz", "blockCanvas",
+  "starterCode", "language", "validator", "quiz", "blockCanvas", "forcingProof",
 ]);
 
 // ---------------------------------------------------------------------------
@@ -1832,11 +1832,20 @@ const Task = z
     language: CodeLanguage.optional(),
     validator: ValidatorRule.optional(),
     quiz: Quiz.optional(),
-    /** runtime:"web" only — switches THIS step's editing surface from the code
-     *  editor to the Blockly block-canvas (WebBlockLab). Presence = blocks mode.
-     *  Generated HTML/CSS/JS is written into the SAME codeBuffers as the typed
-     *  path, so grading/preview/download are unchanged. */
+    /** Switches THIS step's editing surface from the code editor to a Blockly
+     *  block-canvas. Presence = blocks mode. runtime:"web" → WebBlockLab (HTML/
+     *  CSS/JS, toolbox names `web-*`); a python lesson → PyBlockLab (EduBlocks-
+     *  style Python, toolbox names `py-*`). Either way the generated source is
+     *  written into the SAME codeBuffers as the typed path, so grading is
+     *  unchanged. */
     blockCanvas: z.object({ toolbox: z.string().default("web-core") }).strict().optional(),
+    /** Python-blocks steps: an honest declaration that this step's validator
+     *  cannot reject the PREVIOUS step's program (the grader has no op for what
+     *  the step adds). `scripts/pyblocks-check.mjs` then reports the gap as a
+     *  warning instead of failing; without the flag a non-forcing step fails
+     *  the proof. Never a reason to skip strengthening a validator that CAN be
+     *  strengthened. */
+    forcingProof: z.enum(["weak"]).optional(),
     cta: z
       .object({
         action: z.string(),

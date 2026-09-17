@@ -25,6 +25,7 @@ const PROJECTS: readonly ProjectOption[] = [
   { id: "linear-plans-g8", label: "📈 Two Plans, One Choice", grades: "Grade 8", course: "Mathematics" },
   { id: "world-cup-penalties", label: "⚽ World Cup Shootout", grades: "Grades 3–5", course: "Coding" },
   { id: "archery-game", label: "🏹 Hawkeye: One Night to Save the City", grades: "Grades 5–6", course: "Coding" },
+  { id: "times-table-machine", label: "🧮 The Times-Table Machine", grades: "Grades 5–6", course: "Coding" },
   { id: "planner-blocks", label: "🗓️ Build Your Planner", grades: "Grades 5–7", course: "Coding" },
   { id: "hero-comic-studio", label: "🦸 Code Your Hero Comic", grades: "Grades 7–8", course: "Coding" },
 ];
