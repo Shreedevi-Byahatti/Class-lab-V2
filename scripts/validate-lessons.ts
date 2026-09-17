@@ -39,6 +39,8 @@ function readDiagramKeys(root: string): Set<string> {
     "client/src/components/concepts/ProbabilityDiagrams.tsx",
     "client/src/components/concepts/BlipDiagrams.tsx",
     "client/src/components/concepts/LinearDiagrams.tsx",
+    "client/src/components/concepts/DoodleDiagrams.tsx",
+  "client/src/components/concepts/DoodleStoryDiagrams.tsx",
   ];
   const keys = new Set<string>();
   for (const f of files) {
@@ -322,18 +324,21 @@ function main(): number {
     // about to walk the child through anyway. 45 is roughly the point where a
     // narration stops being read and starts being skipped; the module now
     // averages 25. Scoped to blip-* so it does not retro-fail other lessons.
-    if (slug.startsWith("blip-")) {
+    if (slug.startsWith("blip-") || slug.startsWith("doodle-")) {
+      // Teach the Machine is Grades 1-2: a six-year-old's attention is shorter
+      // still, so the doodle family caps a read-aloud at 32 words.
+      const SAY_MAX = slug.startsWith("doodle-") ? 32 : 45;
       const wordy: string[] = [];
       for (const task of project.tasks) {
         (task.theory?.beats ?? []).forEach((beat: Record<string, unknown>, bi: number) => {
           const say = typeof beat.say === "string" ? beat.say : "";
           const n = say.split(/\s+/).filter(Boolean).length;
-          if (n > 45) wordy.push(`${task.id} beat ${bi}: ${n} words`);
+          if (n > SAY_MAX) wordy.push(`${task.id} beat ${bi}: ${n} words`);
         });
       }
       if (wordy.length) {
         console.log(`${RED("✗")} ${slug}`);
-        console.log(RED("  a slide is too long to read aloud to an 8-year-old (max 45 words):"));
+        console.log(RED(`  a slide is too long to read aloud (max ${SAY_MAX} words for this family):`));
         for (const w of wordy) console.log(`    · ${w}`);
         console.log("");
         errorCount++;
@@ -353,7 +358,7 @@ function main(): number {
     // Scoped to Module 7. One live lesson (probability-claims-g7) has three of
     // these too; retiring a key on a lesson already in front of teachers is a
     // separate call for its author, not a side effect of this module's work.
-    if (slug.startsWith("blip-")) {
+    if (slug.startsWith("blip-") || slug.startsWith("doodle-")) {
       const NEVER = new Set(["story", "reflect", "celebrate", "create"]);
       const stray: string[] = [];
       for (const task of project.tasks) {
@@ -374,7 +379,7 @@ function main(): number {
     // Same convention as above, on the lesson file itself: every string, the
     // teacher's read-aloud included, because `say` is spoken to the room.
     // Scoped to blip-* so a live lesson keeps its own author's punctuation.
-    if (slug.startsWith("blip-")) {
+    if (slug.startsWith("blip-") || slug.startsWith("doodle-")) {
       const hits: string[] = [];
       const scanDash = (v: unknown, where: string): void => {
         if (typeof v === "string") { if (/[—–]/.test(v)) hits.push(`${where}: "${v.slice(0, 60)}"`); return; }
@@ -385,6 +390,29 @@ function main(): number {
       if (hits.length) {
         console.log(`${RED("✗")} ${slug}`);
         console.log(RED("  em-dashes in the lesson file:"));
+        for (const h of hits.slice(0, 8)) console.log(`    · ${h}`);
+        console.log("");
+        errorCount++;
+        continue;
+      }
+    }
+
+    // ---- Teach the Machine (G1-2): the mentor has ONE name, in copy only ----
+    // lib/doodleWorld.ts MENTOR_NAME is the single source. Any other mentor or
+    // world name in a doodle lesson's strings is a hard error, so a rename is
+    // a one-line change caught here rather than a Blip→Hatch hunt.
+    if (slug.startsWith("doodle-")) {
+      const OTHER = /\b(Hatch|Blips?|Blorp|Tiny|Pib|Junior|Robo)\b/;
+      const hits: string[] = [];
+      const scanName = (v: unknown, where: string): void => {
+        if (typeof v === "string") { if (OTHER.test(v)) hits.push(`${where}: "${v.slice(0, 60)}"`); return; }
+        if (Array.isArray(v)) { v.forEach((x, i) => scanName(x, `${where}[${i}]`)); return; }
+        if (v && typeof v === "object") for (const [k, x] of Object.entries(v as Record<string, unknown>)) { if (k === "id" || k === "interaction" || k === "scene" || k === "image" || k === "diagram" || k.endsWith("Id") || k.endsWith("Ids")) continue; scanName(x, where ? `${where}.${k}` : k); }
+      };
+      scanName(project, "");
+      if (hits.length) {
+        console.log(`${RED("✗")} ${slug}`);
+        console.log(RED("  another mentor or world name in a Teach the Machine lesson (the mentor is lib/doodleWorld MENTOR_NAME):"));
         for (const h of hits.slice(0, 8)) console.log(`    · ${h}`);
         console.log("");
         errorCount++;

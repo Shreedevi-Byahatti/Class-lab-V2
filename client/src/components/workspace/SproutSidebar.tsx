@@ -13,6 +13,7 @@ import type { PizzaConfig, RailFocus, RailTime } from "@/lib/blockly/stages/Pizz
 import type { CandyConfig } from "@/lib/blockly/stages/CandyStage";
 import type { TowerStageConfig } from "@/lib/blockly/stages/TowerStage";
 import type { ArcheryConfig } from "@/lib/blockly/stages/ArcheryStage";
+import type { WorldConfig } from "@/data/projects/schema";
 import type { ShootoutConfig } from "@/lib/blockly/stages/shootoutSim";
 import { resolveStrikerConfig } from "@/lib/blockly/stages/shootoutSim";
 import type { RailReaction, RailCast } from "@/lib/blockly/stages/pizzaScene";
@@ -35,6 +36,7 @@ const BridgeStage = lazy(() => lazyRetry(() => import("@/lib/blockly/stages/Brid
 const CoordStage = lazy(() => lazyRetry(() => import("@/lib/blockly/stages/CoordStage").then((m) => ({ default: m.CoordStage }))));
 const ShootoutStage = lazy(() => lazyRetry(() => import("@/lib/blockly/stages/ShootoutStage").then((m) => ({ default: m.ShootoutStage }))));
 const ArcheryStage = lazy(() => lazyRetry(() => import("@/lib/blockly/stages/ArcheryStage").then((m) => ({ default: m.ArcheryStage }))));
+const WorldStage = lazy(() => lazyRetry(() => import("@/lib/blockly/stages/WorldStage").then((m) => ({ default: m.WorldStage }))));
 
 /** Where the ambient pizzeria rail zooms/spotlights for THIS step, so the world
  *  reacts step-to-step instead of sitting still. An explicit `railFocus` on the
@@ -575,7 +577,7 @@ export function SproutSidebar({
       {/* ── Stage, full-bleed game viewport (maze / teach prompt).
        *  Step title + instruction sit ABOVE; dock below. ── */}
       <div
-        className={`relative flex-1 min-h-0 focus-hide-ipad ${["maze", "sink", "pizza", "candy", "tower", "bridge", "coord", "shootout", "workshop", "archery", "probability", "linear"].includes((currentTask?.stageType ?? lesson.stage) ?? "") || lesson.stage === "pizza" || lesson.stage === "candy" || lesson.stage === "tower" || lesson.stage === "bridge" || lesson.stage === "coord" || lesson.stage === "probability" || lesson.stage === "linear" ? "" : "flex items-center justify-center p-4"}`}
+        className={`relative flex-1 min-h-0 focus-hide-ipad ${["maze", "sink", "pizza", "candy", "tower", "bridge", "coord", "shootout", "workshop", "archery", "probability", "linear", "doodle", "world"].includes((currentTask?.stageType ?? lesson.stage) ?? "") || lesson.stage === "pizza" || lesson.stage === "candy" || lesson.stage === "tower" || lesson.stage === "bridge" || lesson.stage === "coord" || lesson.stage === "probability" || lesson.stage === "linear" ? "" : "flex items-center justify-center p-4"}`}
         style={{ background: "#ffffff" }}
       >
         <Suspense fallback={<div className="w-full h-full" style={{ background: "#fff" }} />}>
@@ -635,6 +637,19 @@ export function SproutSidebar({
             }
             // Other lessons: no game on a teach step, the beats play BIG in the
             // center panel. Fill the rail with the whole-lesson list.
+            return (
+              <div className="w-full h-full overflow-y-auto p-3 space-y-2.5 thin-scroll" style={{ background: "#fff" }}>
+                {tocItems()}
+              </div>
+            );
+          }
+          // Teach the Machine: a `doodle` step puts the bench in the CENTRE (the
+          // Studio tab), exactly as Lessons 1-6 do, so the rail's job here is
+          // the same as on a teach step — be the map of the lesson. Without
+          // this branch the Lesson 10 teaching step fell through to the
+          // terminal fallback below and showed a child at the Doodle Expo
+          // "🚀 MISSION COMPLETE · Robo is HOME!", from a different lesson.
+          if (activeStageType === "doodle") {
             return (
               <div className="w-full h-full overflow-y-auto p-3 space-y-2.5 thin-scroll" style={{ background: "#fff" }}>
                 {tocItems()}
@@ -933,7 +948,37 @@ export function SproutSidebar({
               </div>
             );
           }
-          return renderFinaleCard();
+          if (activeStageType === "world") {
+            // Teach the Machine L7-L10 — the doodle pad + human-check gate + the
+            // world the child's blocks open. Same arrangement Hawkeye and World
+            // Cup use: the STAGE is the right rail and BlockLab owns the whole
+            // centre. These lessons used to set `stageInPanel`, which put the
+            // stage inside the BlockLab column instead — that left the column
+            // 536px wide at 1280, and the `when a checked drawing is` hat block
+            // is 388px on its own, so a child could not assemble three blocks.
+            return (
+              <div className="absolute inset-0">
+                <WorldStage
+                  key={currentTask.id}
+                  ref={mazeStageRef}
+                  config={currentTask.stageConfig as unknown as WorldConfig}
+                  projectId={lesson.id}
+                  taskId={currentTask.id}
+                />
+              </div>
+            );
+          }
+          // Reaching here means the step HAS an activity the rail does not host.
+          // That used to render Robo's finale — a wrong, confident screen for a
+          // lesson that has nothing to do with Robo, and silent, because the
+          // stage list above is hand-maintained (CLAUDE.md §7). The lesson map
+          // is the honest answer, and DEV says so out loud.
+          if (import.meta.env.DEV) console.warn(`[SproutSidebar] no rail for stageType "${activeStageType}", showing the step list`);
+          return (
+            <div className="w-full h-full overflow-y-auto p-3 space-y-2.5 thin-scroll" style={{ background: "#fff" }}>
+              {tocItems()}
+            </div>
+          );
         })()}
         </Suspense>
       </div>
@@ -1004,12 +1049,38 @@ export function SproutSidebar({
             // have no program to run — the child plays the board directly. On
             // pizza, candy, tower, bridge and probability it told them to do
             // something the lesson never asks for.
-            const directPlay = ["pizza", "candy", "tower", "bridge", "coord", "probability", "linear", "trainer"].includes(currentTask.stageType ?? "");
+            const directPlay = ["pizza", "candy", "tower", "bridge", "coord", "probability", "linear", "trainer", "doodle"].includes(currentTask.stageType ?? "");
             // A trainer step has no program and no Run button, so the generic
             // "Run your program first" sent children hunting for a control
             // that does not exist on this board.
+            // The lock has to name the thing the child has NOT done. One label
+            // per stageType was too blunt: a `doodle` step said "Finish the
+            // drawing first" on the Lesson 1 prediction demo and the Lesson 3
+            // evidence card, neither of which has a drawing to make, and on the
+            // Lesson 4 probe step where the real blocker was "1 of 2 tests run".
+            // The doodle and world stages each run several modes; the mode is
+            // what the child is actually being asked for.
+            const mode = (currentTask.stageConfig as { mode?: string } | undefined)?.mode;
+            const doodleLocked: Record<string, string> = {
+              demo: "Try all the drawings first",
+              learn: "Finish the drawing first",
+              test: "Finish the tests first",
+              evidence: "Keep one try first",
+              compare: "Finish before and after first",
+              audit: "Finish checking your tray first",
+            };
+            const worldLocked: Record<string, string> = {
+              check: "Check your code first",
+              // Not "a REAL drawing": in Lessons 8-10 the drawing legitimately
+              // comes from the visitor's sheet, and calling that unreal told the
+              // child the thing they had just correctly done did not count. What
+              // the step is waiting for is a CHECKED one.
+              live: "Check a drawing first",
+            };
             const lockedLabel = currentTask.stageType === "trainer"
               ? "Finish the training first"
+              : currentTask.stageType === "doodle" ? (doodleLocked[mode ?? ""] ?? "Finish the activity first")
+              : currentTask.stageType === "world" ? (worldLocked[mode ?? ""] ?? "Run your program first")
               : directPlay ? "Finish the activity first" : "Run your program first";
             const canProceed = isDone || !requiresWin || wonHere;
             if (!canProceed) {
@@ -1020,6 +1091,7 @@ export function SproutSidebar({
                   aria-disabled
                   title={currentTask.stageType === "trainer"
                     ? "Finish the training on the board first."
+                    : currentTask.stageType === "doodle" || currentTask.stageType === "world" ? `${lockedLabel}.`
                     : directPlay ? "Finish the activity on the right first." : "Run your program and reach the goal first."}
                   className="flex-1 py-2.5 rounded-full font-extrabold text-[14px] inline-flex items-center justify-center gap-2"
                   style={{ background: "#e3e8f0", color: "#a4adc0", cursor: "not-allowed" }}

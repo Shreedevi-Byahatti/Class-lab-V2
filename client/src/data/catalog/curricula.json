@@ -26,7 +26,8 @@
     "audience": "paid",
     "title": "Coding Fundamentals · Grades 1-2",
     "moduleIds": [
-      "coding-fundamentals"
+      "coding-fundamentals",
+      "teach-the-machine"
     ]
   },
   {
