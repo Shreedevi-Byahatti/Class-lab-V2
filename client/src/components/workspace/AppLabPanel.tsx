@@ -21,7 +21,12 @@ import "@/lib/blockly/blocks-workshop"; // registers workshop_paint_part + JS ge
 import "@/lib/blockly/blocks-shootout"; // registers shootout_set_aim/set_power/change_power/shoot + reporters
 import "@/lib/blockly/blocks-shootout-events"; // registers shootout when-whistle/receive hats + feint/broadcast
 import "@/lib/blockly/blocks-archery"; // registers archery glide/nudge/add_score/when-space/shoot/touching/broadcast
-import { setDoodleClasses } from "@/lib/blockly/blocks-world"; // registers doodle_when_checked / world_open / world_play
+import "@/lib/blockly/blocks-world"; // registers doodle_when_checked / world_open / world_play
+// SIDE-EFFECT import above, named import below from a Blockly-free module. A
+// named binding on blocks-world moved it out of the block-set chunk and made
+// Blockly's Css.register run after injection ("CSS already injected" →
+// "Something didn't load" on every block lesson). See doodleClasses.ts.
+import { setDoodleClasses } from "@/lib/blockly/doodleClasses";
 import { WorldStage } from "@/lib/blockly/stages/WorldStage";
 import type { WorldConfig } from "@/data/projects/schema";
 import { MazeStage, type MazeStageRef, type MazeConfig } from "@/lib/blockly/stages/MazeStage";
