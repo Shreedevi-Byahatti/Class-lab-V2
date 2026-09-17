@@ -19,8 +19,9 @@
  * tile path unconditionally (see tileFor() there) instead of guessing whether a
  * given module has small art.
  */
-import { readFileSync, existsSync, statSync, readdirSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync, statSync, readdirSync } from "node:fs";
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -31,6 +32,23 @@ const PROJECTS_DIR = join(ROOT, "client", "src", "data", "projects");
 const TILE_W = 360;
 const TILE_Q = 78;
 const CHECK = process.argv.includes("--check");
+
+/** Which source each committed tile was built from, by content.
+ *
+ *  This USED to be `tile.mtime >= source.mtime`, which is not a fact about the
+ *  files at all: git does not record mtimes, so a fresh clone stamps every file
+ *  with its checkout time in whatever order the checkout happened to write them.
+ *  The gate therefore passed on the machine that generated the tiles and failed
+ *  in CI on byte-identical content (PR #136) — a false alarm that says nothing
+ *  about whether a tile is actually out of date.
+ *
+ *  Hashing the SOURCE is the real question ("was this tile built from this
+ *  artwork?"), and unlike re-encoding the tile to compare bytes it does not
+ *  break when Pillow or libwebp changes version. */
+const MANIFEST = join(dirname(fileURLToPath(import.meta.url)), "lesson-tiles.manifest.json");
+const sha = (p) => createHash("sha256").update(readFileSync(p)).digest("hex").slice(0, 16);
+const manifest = existsSync(MANIFEST) ? JSON.parse(readFileSync(MANIFEST, "utf8")) : {};
+const nextManifest = {};
 
 /** "/tiny/doodle/l1-4.webp" → "/tiny/doodle/l1-4-tile.webp". Kept in lockstep
  *  with tileFor() in client/src/pages/ModulePage.tsx. */
@@ -91,11 +109,15 @@ for (const c of covers) {
     stale.push(c.lesson);
     continue;
   }
-  const dst = join(PUBLIC, tilePath(c.thumbnail).replace(/^\//, ""));
-  const fresh = existsSync(dst) && statSync(dst).mtimeMs >= statSync(src).mtimeMs;
+  const key = tilePath(c.thumbnail);
+  const dst = join(PUBLIC, key.replace(/^\//, ""));
+  const want = `${sha(src)}:${TILE_W}:${TILE_Q}`;
+  const fresh = existsSync(dst) && manifest[key] === want;
+  nextManifest[key] = want;
   if (!fresh) {
     if (CHECK) {
-      stale.push(`${c.lesson} (${existsSync(dst) ? "stale" : "missing"}: ${tilePath(c.thumbnail)})`);
+      const why = !existsSync(dst) ? "missing" : manifest[key] ? "source changed" : "not in manifest";
+      stale.push(`${c.lesson} (${why}: ${key})`);
       continue;
     }
     if (!writeTile(src, dst)) {
@@ -108,6 +130,17 @@ for (const c of covers) {
   const fullWebp = join(PUBLIC, c.thumbnail.replace(/^\//, "").replace(/\.(jpe?g|png)$/i, ".webp"));
   if (existsSync(fullWebp)) bytesFull += statSync(fullWebp).size;
   if (existsSync(dst)) bytesTile += statSync(dst).size;
+}
+
+// Sorted, so the committed manifest is a stable diff rather than a reshuffle.
+const sorted = Object.fromEntries(Object.keys(nextManifest).sort().map((k) => [k, nextManifest[k]]));
+const serialised = JSON.stringify(sorted, null, 2) + "\n";
+if (!CHECK && stale.length === 0) {
+  writeFileSync(MANIFEST, serialised);
+} else if (CHECK && stale.length === 0 && serialised !== (existsSync(MANIFEST) ? readFileSync(MANIFEST, "utf8") : "")) {
+  // Every tile is right but the manifest lists covers that no longer exist (or
+  // is missing ones) — regenerate so the committed record matches the lessons.
+  stale.push("lesson-tiles.manifest.json is out of step with the module covers");
 }
 
 if (stale.length) {
