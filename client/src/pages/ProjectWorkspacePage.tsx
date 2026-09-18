@@ -816,7 +816,7 @@ export function ProjectWorkspacePage() {
     // EXPAND the drawer if collapsed — "watch them pop out" must actually be
     // visible; a 32px tab strip hid every image/pdf result.
     setBottomTab("console");
-    setConsoleHeight((h) => (h < 80 ? EXPANDED_CONSOLE_H : h));
+    setConsoleHeight((h) => (h < 80 ? preferredExpandedH.current : h));
     try {
       if (activeTab.language !== "python") {
         setOutput((c) => [
@@ -1219,25 +1219,41 @@ export function ProjectWorkspacePage() {
   // Storage key is -v2 so the old default (192, auto-saved before this
   // change) doesn't override the new collapsed default.
   const COLLAPSED_CONSOLE_H = 32;
-  const [consoleHeight, setConsoleHeight] = useState<number>(() => {
-    if (typeof window === "undefined") return COLLAPSED_CONSOLE_H;
-    const saved = Number(localStorage.getItem("classlab-console-h-v2"));
-    // Only an explicit expand (> 80) is remembered; otherwise stay collapsed.
-    return saved && saved > 80 ? saved : COLLAPSED_CONSOLE_H;
-  });
+  // ALWAYS start collapsed. This used to restore the saved height, so any value
+  // over 80 reopened the drawer on every lesson, for ever — and the old
+  // run-start auto-expand wrote 220 into every teacher's browser without them
+  // ever asking for it. That is why the console still "showed open" for
+  // teachers after the auto-expand itself was removed: the damage was already
+  // persisted in localStorage and kept restoring itself.
+  //
+  // The dragged height is still remembered — as the height to reopen AT, not as
+  // a reason to be open. Opening is now always a deliberate act.
+  const [consoleHeight, setConsoleHeight] = useState<number>(COLLAPSED_CONSOLE_H);
+  const preferredExpandedH = useRef<number>(
+    (() => {
+      if (typeof window === "undefined") return 220;
+      const saved = Number(localStorage.getItem("classlab-console-h-v2"));
+      return saved && saved > 80 ? saved : 220;
+    })(),
+  );
   useEffect(() => {
-    if (typeof window !== "undefined") localStorage.setItem("classlab-console-h-v2", String(consoleHeight));
+    // Persist only a real expand, so a collapse never overwrites the remembered
+    // height with 32 (which would lose the teacher's sizing on the next open).
+    if (typeof window !== "undefined" && consoleHeight > 80) {
+      preferredExpandedH.current = consoleHeight;
+      localStorage.setItem("classlab-console-h-v2", String(consoleHeight));
+    }
   }, [consoleHeight]);
   // Bottom drawer open/close. The drawer is an OVERLAY (floats over the content
   // instead of squeezing it), so the only way to collapse it is the tab: click
   // a tab to open it to a comfy height; click the already-open tab to close.
-  const EXPANDED_CONSOLE_H = 220;
   const toggleBottomPanel = (tab: "console" | "problems" | "tips") => {
     if (consoleHeight > 80 && bottomTab === tab) {
       setConsoleHeight(COLLAPSED_CONSOLE_H); // clicking the open tab collapses it
     } else {
       setBottomTab(tab);
-      if (consoleHeight < 80) setConsoleHeight(EXPANDED_CONSOLE_H);
+      // Reopen at whatever height they last dragged it to, not a fixed 220.
+      if (consoleHeight < 80) setConsoleHeight(preferredExpandedH.current);
     }
   };
 
@@ -2087,7 +2103,22 @@ export function ProjectWorkspacePage() {
     activeTabId !== PSEUDO_TAB.chatbot &&
     activeTabId !== PSEUDO_TAB.whiteboard &&
     activeTabId !== PSEUDO_TAB.concepts;
+  // The bottom console belongs to lessons whose OUTPUT IS THE LESSON — i.e. a
+  // web runtime, where the child's own app prints messages and errors worth
+  // reading. That is planner-blocks today, and any future web lesson.
+  //
+  // It is NOT for block lessons. Hawkeye, World Cup, Robo and the tiny module
+  // teach through the STAGE: the arrow flies, the robot walks. A console there
+  // is noise the teacher has to keep closing, and because the drawer OVERLAYS
+  // the canvas it covers the very thing the class is watching. Teachers asked
+  // for it gone; this is that.
+  //
+  // Unaffected surfaces, for the avoidance of doubt: the G7-8 Python codeLab
+  // console lives in CodeLabSidebar, not this strip; hero-comic-studio puts its
+  // output in the rail (outputInRail); trainer/doodle keep their teacher-only
+  // Tips strip through teacherStripOnly below, which is a separate flag.
   const consolePanelVisible =
+    lesson.runtime === "web" &&
     !lesson.outputInRail && !isMathStage && !isK2AgeBand(lesson.ageBand) && onCodeSurface;
   // A trainer lesson has no console, but its teacher layer (step notes, the
   // key line, the solution) still needs a home: the same bottom strip, with
