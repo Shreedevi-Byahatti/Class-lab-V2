@@ -48,6 +48,48 @@ const MILESTONES: Record<string, Milestone[]> = {
       continueLabel: "Continue to the World Cup",
     },
   ],
+  // Hawkeye is a story about being NAMED — it ends by naming you Hawkeye. So its
+  // mid-lesson moments are RANKS in that story, not part-markers. That matters
+  // for the reason teachers raised: the lesson runs ~58 minutes and a slower
+  // class will not finish it, and a progress bar ("part one complete") tells a
+  // child what they did NOT do. A rank is a thing you keep. A child who stops
+  // after the check leaves as a Recruit; after the panel, a Marksman.
+  //
+  // The two afterTasks are the arc boundaries the content already has —
+  // [1-5 quiz] · [6-8] · [9-11 test] · [12 name] — so nothing is invented:
+  // `vegas-check` closes aim/events/score, `clear-the-whole-panel` closes the
+  // conditionals run before broadcasting starts. `continueLabel` keeps going an
+  // invitation from the story rather than an instruction from the product.
+  "archery-game": [
+    {
+      afterTask: "vegas-check",
+      hero: "/demo/archery/p-beacon.png",
+      over: "Vega promotes you",
+      title: "Recruit",
+      sub: "Three powers, and the first district has light.",
+      builtChips: [
+        { label: "aim: glide to a spot", color: "#4ea1ff" },
+        { label: "when SPACE: fire on cue", color: "#ffab19" },
+        { label: "score: the total climbs", color: "#b794f6" },
+      ],
+      nextChips: ["reading the rings", "a misfire to fix", "the whole panel"],
+      continueLabel: "The Shadow is still out there →",
+    },
+    {
+      afterTask: "clear-the-whole-panel",
+      hero: "/demo/archery/p-nevermiss.png",
+      over: "Vega promotes you",
+      title: "Marksman",
+      sub: "Every ring covered. The bow decides for itself now.",
+      builtChips: [
+        { label: "if / else: choosing", color: "#22a34a" },
+        { label: "debugging: finding the fault", color: "#f4a259" },
+        { label: "random: never twice the same", color: "#e879f9" },
+      ],
+      nextChips: ["the signal", "the duel", "the Marksman's Test"],
+      continueLabel: "Face the Shadow →",
+    },
+  ],
 };
 
 export function MilestoneCelebration() {

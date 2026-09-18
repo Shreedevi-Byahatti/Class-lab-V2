@@ -982,7 +982,7 @@
       "title": "Hawkeye: One Night to Save the City",
       "subtitle": "Relight the city before dawn using coordinates, variables and if-decisions.",
       "ageBand": "5-6",
-      "estimatedMinutes": 45,
+      "estimatedMinutes": 60,
       "thumbnail": "/demo/archery/onb-5-become.webp",
       "stage": "archery",
       "sidebarMode": "stepFocus",

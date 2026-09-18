@@ -3,7 +3,7 @@
   "title": "Hawkeye: One Night to Save the City",
   "subtitle": "Relight the city before dawn using coordinates, variables and if-decisions.",
   "ageBand": "5-6",
-  "estimatedMinutes": 45,
+  "estimatedMinutes": 60,
   "thumbnail": "/demo/archery/onb-5-become.webp",
   "stage": "archery",
   "toolbox": "archery-1",
@@ -21,7 +21,9 @@
       "Events run code the moment something happens",
       "A variable is a box that remembers a number",
       "An if makes a decision from a true/false test",
-      "Broadcasts let sprites talk to each other"
+      "Broadcasts let sprites talk to each other",
+    "Random picks a different number every time",
+    "Debugging is finding the one rule that is wrong"
     ],
     "tools": [
       "ClassLab BlockLab (Blockly)",
@@ -694,7 +696,7 @@
         "events",
         "variables"
       ],
-      "teacherNote": "Answers: glide moves the aim; when SPACE fires on your cue; three signal lights at 200 volts reach 600. Watch for guess-tapping: vote by hand first, and when the class splits, have a kid recall which block did that job on the last rooftop.",
+      "teacherNote": "Answers: glide moves the aim; when SPACE fires on your cue; three signal lights at 200 volts reach 600. Watch for guess-tapping: vote by hand first, and when the class splits, have a kid recall which block did that job on the last rooftop. A clean place to stop if the class is slow: the child leaves as a Recruit, with three powers closed off by the check.",
       "teacherKey": {
         "teaches": "Each power has one job: glide aims, when SPACE fires, score keeps the total."
       }
@@ -1831,7 +1833,7 @@
           ]
         }
       },
-      "teacherNote": "Answer: four ifs inside when-SPACE (gold 200, red 150, blue 100, black 50), then end with a glide to pick random -58 to 58 for x and y; five shots reach 600. A random aim cannot be predicted, so cover every ring. When the total stalls, ask 'which ring did that arrow hit, and where is OUR rule?'",
+      "teacherNote": "Answer: four ifs inside when-SPACE (gold 200, red 150, blue 100, black 50), then end with a glide to pick random -58 to 58 for x and y; five shots reach 600. A random aim cannot be predicted, so cover every ring. When the total stalls, ask 'which ring did that arrow hit, and where is OUR rule?' The conditionals arc ends here. If time is short, stop at Marksman rather than starting the duel.",
       "teacherKey": {
         "teaches": "A random spot cannot be predicted, so the program covers every ring it might hit."
       }
