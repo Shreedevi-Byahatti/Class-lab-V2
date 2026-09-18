@@ -1248,9 +1248,23 @@ export function ProjectWorkspacePage() {
   // so the child sees output land; the stage-header banner still fires too.
   const pushBlocklyConsole = useCallback((e: ConsoleEntry) => {
     setOutput((c) => [...c, e]);
+    // Select the tab so that OPENING the drawer lands on the right one — but do
+    // NOT expand it. Every Blockly run emits an "▶️ Running…" info line, so
+    // expanding here made the console shove itself open on EVERY run of EVERY
+    // block lesson (Hawkeye, World Cup, Robo…), including the many where the
+    // console is not part of the lesson at all: the stage is what the child
+    // watches, and the drawer overlays it.
+    //
+    // Nothing is hidden by this. A real crash still raises the ⚠️ Problems tab
+    // (it only renders when problemEntries is non-empty) with a count badge, the
+    // 💻 Console tab carries its own entry-count badge, and the stage-header
+    // banner fires independently. The child (or teacher) opens the drawer when
+    // they want it — which is the behaviour everywhere else: the web-lesson run
+    // path sets the tab without expanding too. The one place expanding IS right
+    // is the Python codeLab run, where the output IS the lesson; that path has
+    // its own expand and is untouched.
     if ((e.kind === "info" && e.text.startsWith("▶️")) || e.kind === "stderr" || e.kind === "traceback") {
       setBottomTab("console");
-      setConsoleHeight((h) => (h < 80 ? EXPANDED_CONSOLE_H : h));
     }
   }, []);
 
