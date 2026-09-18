@@ -63,7 +63,7 @@ const MILESTONES: Record<string, Milestone[]> = {
   "archery-game": [
     {
       afterTask: "vegas-check",
-      hero: "/demo/archery/p-beacon.png",
+      hero: "/demo/archery/rank-recruit.png",
       over: "Vega promotes you",
       title: "Recruit",
       sub: "Three powers, and the first district has light.",
@@ -77,7 +77,7 @@ const MILESTONES: Record<string, Milestone[]> = {
     },
     {
       afterTask: "clear-the-whole-panel",
-      hero: "/demo/archery/p-nevermiss.png",
+      hero: "/demo/archery/rank-marksman.png",
       over: "Vega promotes you",
       title: "Marksman",
       sub: "Every ring covered. The bow decides for itself now.",

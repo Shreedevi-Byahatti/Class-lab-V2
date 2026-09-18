@@ -57,6 +57,13 @@ const JOBS = {
   "p-halftime": { chars: HERO + " " + MENTOR, aspect: "16:9", refKey: ["ref-cole", "ref-coach"], scene: "COLE and VEGA take a breather on a rooftop ledge at night, Vega giving an encouraging nod, both cool and confident, bows resting, the glittering neon city spread out behind them. A calm mid-mission checkpoint." },
   "p-read": { chars: HERO, aspect: "16:9", refKey: "ref-cole", scene: "COLE on a DARK NIGHT rooftop (deep navy-black sky, NO sunset, NO orange) studies a rooftop target intently, reading the rings: the gold center glowing brightest, then red, blue and black outward, a glowing thought-line linking his sharp masked eye to the gold. ONE single real hawk perched nearby. Moody dark blackout city behind with only scattered lights, cold blue tones, focus and decision." },
   "p-nevermiss": { chars: HERO, aspect: "16:9", refKey: "ref-cole", scene: "COLE mid trick-shot with a confident smirk, a tidy fan of arrows all clustered dead-center in the gold of a rooftop target, energy sparks and speed lines, the hawk soaring, neon skyline. Effortless mastery." },
+  // ── RANK PROMOTIONS (16:9) — the mid-lesson cards ──
+  // Hawkeye names you at the end; these are the two ranks on the way there, shown
+  // when a child finishes the check (step 5) and the whole panel (step 8). Each
+  // must read as an EARNED moment on its own, because a child may stop here.
+  "rank-recruit": { chars: HERO + " " + MENTOR, aspect: "16:9", refKey: ["ref-cole", "ref-coach"], scene: "A proud promotion beat on a rooftop at night: VEGA the veteran archer grips COLE's shoulder with an approving nod, and behind them ONE district of the skyline has just blazed back to life, a warm band of glowing windows and street light cutting across an otherwise dark city. Cole stands tall with his bow lowered, masked, quietly proud, a real hawk wheeling high above. The first win of a long night, earned and warm, most of the city still dark beyond the lit district." },
+  "rank-marksman": { chars: HERO, aspect: "16:9", refKey: "ref-cole", scene: "COLE the masked archer stands calm and centered on a rooftop, bow lowered after a perfect volley, facing a big concentric ring target where four arrows have landed cleanly, one in each coloured band from the gold centre outward. He is relaxed and precise, the look of someone who has covered every case. Behind him much more of the neon skyline is lit than before, though a few dark blocks remain. Confident mastery, cool and composed." },
+
   "p-call": { chars: HERO, aspect: "16:9", refKey: "ref-cole", scene: "COLE theatrically CALLS his shot, pointing a confident flourish at a distant target across the rooftops, the hawk companion screeching a signal, a fresh glowing arrow nocking, neon city night, showman-hero energy." },
   "p-bigshow": { chars: HERO, aspect: "16:9", refKey: "ref-cole", scene: "EPIC neon-night rooftop showdown: COLE alone on the edge of the tallest rooftop under a huge moon and blazing neon, bow drawn toward a distant glowing target across a wide gap, the entire glittering city spread far below, dramatic low hero-angle, the single biggest most important shot. Cinematic climax." },
   "p-hawkeye": { chars: HERO, aspect: "16:9", refKey: "ref-cole", scene: "COLE triumphant on the rooftop, bow raised high, a real hawk circling majestically above him against the blazing neon skyline, the whole city lit up celebrating below. The hero moment where his name is born. Joyful and epic." },
@@ -122,6 +129,7 @@ const ALL = [
   "onb-1-runaway", "onb-2-lights", "onb-3-the-act", "onb-4-the-coach", "onb-5-become",
   "p-runaway", "p-pickup", "p-steady", "p-coachseye", "p-score", "p-climb", "p-cue",
   "p-halftime", "p-read", "p-nevermiss", "p-call", "p-bigshow", "p-hawkeye",
+  "rank-recruit", "rank-marksman",
   "bg-day", "bg-night", "hawk",
 ];
 const order = process.argv.slice(2).length ? process.argv.slice(2) : ALL;
