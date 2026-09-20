@@ -294,6 +294,17 @@ export class AppLabRun {
         this.worker = null;
         return;
       }
+      // Archery shot acknowledgement: the kid's `when space` hat for the last
+      // press has finished, so the stage may accept the next press. This MUST
+      // be handled here, above the switch, like done/error — it carries no
+      // `id`, so falling through to the dispatch would hit `default:` and post
+      // a bogus rpc-reply (id undefined) on every single shot. Routed as a
+      // window event to mirror the inbound "archery:key" path, so no stage ref
+      // or RunOpts plumbing is needed.
+      if (msg.type === "keyDone") {
+        window.dispatchEvent(new CustomEvent("archery:keydone", { detail: { key: msg.key } }));
+        return;
+      }
       // RPC dispatch, each branch handles ONE block type and replies with
       // the request id so the Worker's awaiting promise resolves.
       const id = msg.id as number;
