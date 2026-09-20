@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useStore } from "@/store";
 import { Confetti } from "./Confetti";
@@ -97,10 +97,29 @@ export function MilestoneCelebration() {
   const markMilestoneCelebrated = useStore((s) => s.markMilestoneCelebrated);
   const navigate = useNavigate();
   const [active, setActive] = useState<{ projectId: string; m: Milestone } | null>(null);
+  // A REF, not the `active` state. markMilestoneCelebrated writes zustand
+  // synchronously, which re-runs this effect BEFORE React has committed
+  // setActive - so a state-based guard still reads null and the next rank
+  // overwrites the card that is going up. Measured on a production build:
+  // "SET-ACTIVE Recruit" then "SET-ACTIVE Marksman" 1ms apart, with only
+  // Marksman ever drawn and Recruit marked as shown. A ref flips in the same
+  // tick, so the second pass sees it.
+  const showing = useRef(false);
+  const dismiss = () => { showing.current = false; setActive(null); };
 
   // Detect a fresh milestone completion; persist "shown" immediately so a
   // reload mid-overlay never replays it (the completion-finale pattern).
+  //
+  // QUEUE them, never stomp. A lesson can carry more than one rank, and steps
+  // are freely selectable (`selectTask` in ProjectWorkspacePage has no gate, so
+  // one click goes from step 5 to step 8). A child can therefore jump ahead,
+  // win the later rank's step, come back and close the earlier one - leaving
+  // BOTH uncelebrated in the same tick. Without this guard the second setActive
+  // replaced the first card instantly: Recruit was marked as shown and never
+  // seen. Holding while a card is up, then re-running when it closes, awards
+  // them one at a time in ladder order. Hence `active` in the deps.
   useEffect(() => {
+    if (showing.current) return; // a card is up - let the child finish with it
     for (const [id, p] of Object.entries(projects)) {
       for (const m of MILESTONES[id] ?? []) {
         if (
@@ -108,13 +127,14 @@ export function MilestoneCelebration() {
           !p.completedAt && // the END finale owns a finished project
           !(p.celebratedMilestoneIds ?? []).includes(m.afterTask)
         ) {
+          showing.current = true;
           setActive({ projectId: id, m });
           markMilestoneCelebrated(id, m.afterTask);
           return;
         }
       }
     }
-  }, [projects, markMilestoneCelebrated]);
+  }, [projects, markMilestoneCelebrated, active]);
 
   if (!active) return null;
   const { m } = active;
@@ -185,14 +205,14 @@ export function MilestoneCelebration() {
             {/* The choice — Continue matches the global finale's CTA; Stop is the
                 mid-summary's own "end the session here" option. */}
             <button
-              onClick={() => setActive(null)}
+              onClick={dismiss}
               className="w-full px-4 py-3 rounded-full text-[14px] font-extrabold press-bounce transition-colors"
               style={{ background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))", color: "#11111b" }}
             >
               {m.continueLabel}
             </button>
             <button
-              onClick={() => { setActive(null); navigate("/projects"); }}
+              onClick={() => { dismiss(); navigate("/projects"); }}
               className="w-full mt-2 px-4 py-2.5 rounded-full text-[13px] font-extrabold press-bounce"
               style={{ background: "var(--ctp-surface0)", color: "var(--ctp-subtext1)" }}
             >
