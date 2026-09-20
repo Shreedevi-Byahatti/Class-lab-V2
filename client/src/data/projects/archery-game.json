@@ -22,8 +22,8 @@
       "A variable is a box that remembers a number",
       "An if makes a decision from a true/false test",
       "Broadcasts let sprites talk to each other",
-    "Random picks a different number every time",
-    "Debugging is finding the one rule that is wrong"
+      "Random picks a different number every time",
+      "Debugging is finding the one rule that is wrong"
     ],
     "tools": [
       "ClassLab BlockLab (Blockly)",
@@ -65,7 +65,7 @@
         ],
         "body": "Meet Cole. No home, no team, just the sharpest eyes in the city. Every night he climbs the fire escape to watch a masked archer flip across the rooftops, landing shots nobody else could dream of."
       },
-      "teacherNote": "Nothing to build: the Shadow is snuffing the signal lights and Vega recruits the player to relight the city by dawn. The five-skills slide (Aim, Power, Timing, Read, Signal) is the night's syllabus, name each one. Watch for skimming to the bow: the framing buys investment in the harder middle steps."
+      "teacherNote": "Nothing to build: the Shadow is snuffing the signal lights and Vega recruits the player to relight the city by dawn. The five-skills slide (Aim, Power, Timing, Read, Signal) is the night's syllabus, name each one. Watch for skimming to the bow: the framing buys investment in the harder middle steps. Pacing: this lesson is 60 minutes and a slower class will not finish it. That is planned for. There are three places to stop, and each one ends on a win. Step 5 (about 21 minutes) ends with the child made a Recruit: coordinates, events and variables are done. Step 8 (about 39 minutes) ends as a Marksman: if/else, debugging and random are done. Step 12 names the child Hawkeye. Each rank appears on screen and offers to stop for the day, so a class that ends early still ends finished, not half-done. Slow class: stop at step 5 and spend the time on the archery examples on the concept pages. Steady class: reach step 8. Quick class: keep going."
     },
     {
       "id": "light-the-first-beacon",
