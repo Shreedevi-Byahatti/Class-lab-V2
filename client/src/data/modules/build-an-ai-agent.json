@@ -43,27 +43,39 @@
    "title": "The Prompt Is Source Code",
    "concept": "Prompt versioning",
    "summary": "A prompt is an artifact you version, diff and review.",
-   "objectives": [],
-   "status": "placeholder",
-   "projectId": null
+   "objectives": [
+    "Say why a prompt is a versioned artifact",
+    "Constrain the shape of an answer",
+    "Give three useful notes on a prompt"
+   ],
+   "status": "open",
+   "projectId": "agent-l3-prompt-is-code"
   },
   {
    "n": 4,
    "title": "Give It Hands",
    "concept": "Tool calling",
    "summary": "You write a function. The model decides to call it.",
-   "objectives": [],
-   "status": "placeholder",
-   "projectId": null
+   "objectives": [
+    "Register a Python function as a tool",
+    "Read which tool the model chose and why",
+    "Run the tool and read the trace"
+   ],
+   "status": "open",
+   "projectId": "agent-l4-give-it-hands"
   },
   {
    "n": 5,
    "title": "The Wrong Tool",
    "concept": "Untrusted callers",
    "summary": "It calls the wrong tool with the wrong arguments. You harden the boundary.",
-   "objectives": [],
-   "status": "placeholder",
-   "projectId": null
+   "objectives": [
+    "Validate the model's arguments before using them",
+    "Handle a tool the model invented",
+    "Refuse a bad call instead of crashing"
+   ],
+   "status": "open",
+   "projectId": "agent-l5-wrong-tool"
   },
   {
    "n": 6,

@@ -421,7 +421,10 @@
       "title": "Build an AI Agent",
       "lessonIds": [
         "agent-l1-full-command",
-        "agent-l2-structure"
+        "agent-l2-structure",
+        "agent-l3-prompt-is-code",
+        "agent-l4-give-it-hands",
+        "agent-l5-wrong-tool"
       ]
     }
   ],
@@ -1595,6 +1598,89 @@
           "order": 2
         }
       ]
+    },
+    {
+      "id": "agent-l3-prompt-is-code",
+      "title": "The Prompt Is Source Code 📝",
+      "subtitle": "A prompt is not a message. It is an artifact you version, diff and review — and you already know how to review.",
+      "ageBand": "7-8",
+      "estimatedMinutes": 45,
+      "thumbnail": null,
+      "stage": null,
+      "sidebarMode": "codeLab",
+      "status": "teacher-preview",
+      "taskCount": 4,
+      "concepts": [
+        "ai-engineering",
+        "prompt-anatomy",
+        "prompt-engineering"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g6-8-paid",
+          "module": "build-an-ai-agent",
+          "audience": "paid",
+          "gradeBand": "6-8",
+          "order": 3
+        }
+      ]
+    },
+    {
+      "id": "agent-l4-give-it-hands",
+      "title": "Give It Hands 🤖",
+      "subtitle": "Until now it could only talk. You write a function, describe it, and the model decides to call it.",
+      "ageBand": "7-8",
+      "estimatedMinutes": 45,
+      "thumbnail": null,
+      "stage": null,
+      "sidebarMode": "codeLab",
+      "status": "teacher-preview",
+      "taskCount": 4,
+      "concepts": [
+        "ai-engineering",
+        "debugging",
+        "function-calling",
+        "tool-calling"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g6-8-paid",
+          "module": "build-an-ai-agent",
+          "audience": "paid",
+          "gradeBand": "6-8",
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": "agent-l5-wrong-tool",
+      "title": "The Wrong Tool 🧯",
+      "subtitle": "It calls the wrong function, with the wrong arguments, or one you never wrote. Treat it as an untrusted caller.",
+      "ageBand": "7-8",
+      "estimatedMinutes": 45,
+      "thumbnail": null,
+      "stage": null,
+      "sidebarMode": "codeLab",
+      "status": "teacher-preview",
+      "taskCount": 4,
+      "concepts": [
+        "ai-engineering",
+        "debugging",
+        "hallucination-mitigation",
+        "tool-calling"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g6-8-paid",
+          "module": "build-an-ai-agent",
+          "audience": "paid",
+          "gradeBand": "6-8",
+          "order": 5
+        }
+      ]
     }
   ],
   "conceptsUsed": {
@@ -1788,6 +1874,11 @@
       "category": "math",
       "level": "basic"
     },
+    "function-calling": {
+      "title": "Function Calling",
+      "category": "gen-ai",
+      "level": "intermediate"
+    },
     "garbage-in-garbage-out": {
       "title": "Bad Data In, Bad Answers Out",
       "category": "ml-basics",
@@ -1928,6 +2019,11 @@
       "category": "gen-ai",
       "level": "basic"
     },
+    "prompt-engineering": {
+      "title": "Prompt Engineering",
+      "category": "gen-ai",
+      "level": "intermediate"
+    },
     "randomness": {
       "title": "Randomness",
       "category": "engineering",
@@ -2001,6 +2097,11 @@
     "theoretical-probability": {
       "title": "Theoretical Probability",
       "category": "math",
+      "level": "intermediate"
+    },
+    "tool-calling": {
+      "title": "Tool Calling",
+      "category": "gen-ai",
       "level": "intermediate"
     },
     "training-data": {

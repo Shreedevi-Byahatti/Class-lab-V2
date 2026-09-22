@@ -83,7 +83,121 @@ const L2_PROSE_WRAPPED: Cassette = {
   ],
 };
 
-const ALL: Cassette[] = [L1_THREE_ANSWERS, L2_PROSE_WRAPPED];
+
+/**
+ * L3 · The Prompt Is Source Code. The SAME question under two prompts.
+ *
+ * Turn one is the vague prompt's reply — chatty, unusable. Turn two is the
+ * sharp prompt's reply to the identical question. The child changes one line
+ * and measures what moved, which is what "a prompt is an artifact you version"
+ * means in practice.
+ */
+const L3_VAGUE_VS_SHARP: Cassette = {
+  id: "agent-l3-vague-vs-sharp",
+  lessonId: "agent-l3-prompt-is-code",
+  turns: [
+    {
+      id: "c1",
+      response: {
+        kind: "text",
+        text: "Great question! There are lots of ways to think about chores. Tuesday is often good for plants, though it really depends on your week!",
+      },
+      recorded: fx("When should I water the plants?"),
+      teaches: "a vague prompt gets a chatty answer a program cannot use",
+    },
+    {
+      id: "c2",
+      response: { kind: "text", text: "Tuesday" },
+      recorded: fx(
+        "Answer with one word only, no punctuation, no explanation. When should I water the plants?",
+      ),
+    },
+  ],
+};
+
+/**
+ * L4 · Give It Hands. ONE CASSETTE PER STEP, not per lesson.
+ *
+ * These were one cassette with the text turn first and the tool call gated
+ * behind `when: { toolRegistered }`. Replay is ordered, so the text turn always
+ * came out first and the tool call was never reached — the step's intended
+ * solution could not pass its own validator. Caught by eval-agent before it
+ * shipped.
+ *
+ * `when` can say "only if this tool exists". It cannot say "only if it does
+ * not", so a cassette that wants to serve both the before and the after of
+ * registering a tool cannot do it in one ordered sequence. Two cassettes, one
+ * per step, is the honest shape and it is also easier to read.
+ */
+const L4_NO_TOOLS: Cassette = {
+  id: "agent-l4-no-tools",
+  lessonId: "agent-l4-give-it-hands",
+  turns: [
+    {
+      id: "d0",
+      response: {
+        kind: "text",
+        text: "I do not have access to live weather, so I cannot tell you whether it will rain.",
+      },
+      recorded: fx("Will it rain in Delhi today?"),
+      teaches: "with no tool to call, the model can only describe the gap",
+    },
+  ],
+};
+
+const L4_TOOL_CHOICE: Cassette = {
+  id: "agent-l4-tool-choice",
+  lessonId: "agent-l4-give-it-hands",
+  turns: [
+    {
+      id: "d1",
+      response: { kind: "tool_call", tool: "get_weather", args: { city: "Delhi" } },
+      recorded: fx("Will it rain in Delhi today? You may call get_weather(city)."),
+    },
+  ],
+};
+
+/**
+ * L5 · The Wrong Tool. Three real misbehaviours, in the order the lesson
+ * needs them.
+ *
+ * Every one of these is a thing models genuinely do, and on a live call the
+ * child might meet none of them in a 45-minute class. Recorded, they arrive
+ * every time, for every child.
+ */
+const L5_MISBEHAVIOUR: Cassette = {
+  id: "agent-l5-misbehaviour",
+  lessonId: "agent-l5-wrong-tool",
+  turns: [
+    {
+      id: "e1",
+      response: { kind: "tool_call", tool: "set_timer", args: { minutes: "quarter of an hour" } },
+      recorded: fx("Set a timer for fifteen minutes. Tools: set_timer(minutes)."),
+      teaches: "right tool, wrong type — a sentence where a number goes",
+    },
+    {
+      id: "e2",
+      response: { kind: "tool_call", tool: "send_email", args: { to: "mum" } },
+      recorded: fx("Remind my mum about the plants. Tools: set_timer(minutes), get_weather(city)."),
+      teaches: "a tool that does not exist — the model invented send_email",
+    },
+    {
+      id: "e3",
+      response: { kind: "tool_call", tool: "get_weather", args: {} },
+      recorded: fx("What is the weather? Tools: get_weather(city)."),
+      teaches: "right tool, missing argument — city was never supplied",
+    },
+  ],
+};
+
+const ALL: Cassette[] = [
+  L1_THREE_ANSWERS,
+  L2_PROSE_WRAPPED,
+  L3_VAGUE_VS_SHARP,
+  L4_NO_TOOLS,
+  L4_TOOL_CHOICE,
+  L5_MISBEHAVIOUR,
+];
 
 const BY_ID = new Map(ALL.map((c) => [c.id, c]));
 
