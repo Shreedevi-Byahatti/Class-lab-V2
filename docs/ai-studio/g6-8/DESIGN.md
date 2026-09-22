@@ -73,81 +73,97 @@ baby-talk."*
 
 ---
 
-## 2. What Grades 1-2 got right, and what Grades 3-5 got wrong
+## 2. The thumb rule: a portfolio-worthy project by the end of every module
 
-The user asked for this comparison and it is the most useful page in the
-document, because the two bands were built from outlines of the same shape and
-one of them is complete.
+**This is the rule the whole band is built against, and it is the reason
+Grades 3-5 is pending.** Every module in this curriculum exists to ship one
+thing the child can put in a portfolio and stand behind. The outline states it
+per module in the "tangible outcome" column; that column is the contract.
 
-### The scoreboard
+So a module is not a sequence of lessons that happens to end. **It is a
+project, decomposed backwards into lessons.**
 
-| | **G1-2 · Teach the Machine** (outline module 8) | **G3-5 · How AI Actually Works** (outline module 7) |
-|---|---|---|
-| Classes in the outline | 10 | 9 |
-| Lessons built | **10** | **5** |
-| The outline's named artifact | *"a list of what confuses it"* | *"a 'where it gets confused' report"* |
-| Did it ship? | **Yes — and it appears in LESSON 3**, not at the end (`doodle-l3-tester`: "make a confusion or investigation card") | **No.** The Ghost Map is still unbuilt, and lessons 6-9 are `"status": "placeholder"` |
+### What that means for how these three modules are built
 
-Both outlines promise almost exactly the same artifact. One band built it third
-and shipped. The other scheduled it last, made it depend on unbuilt platform
-work, and **shipped the lessons without the thing the curriculum sells.**
+**D1 · Design backwards from the ship.** Start at the portfolio project, work
+out what the child must be able to do on the day they build it, and only then
+decide what the earlier lessons teach. Any lesson that does not feed the ship
+is a lesson to cut.
 
-### The seven architecture decisions to copy from Grades 1-2
+**D2 · Protect the ship lessons.** The last two or three classes of each module
+are the build and the handover. They are not a wrap-up and they cannot absorb
+overrun from earlier lessons.
 
-1. **One class, one lesson, exactly.** 10 outline classes → 10 lesson files.
-   No padding, no compression.
-2. **Build the promised artifact EARLY and let it accrete.** The confusion card
-   exists from lesson 3 and every later lesson adds to it. An artifact that
-   only exists in the final lesson is an artifact that gets cut.
-3. **Put the model INSIDE something the child built.** G1-2 did not stop at a
-   trained classifier — lessons 7-10 move onto a `world` stage where the
-   model's checked guess fires an event and a world reacts. The model became an
-   ingredient, not the endpoint.
-4. **Cover the outline's bullets, then expand where the platform can carry
-   more.** All six of the outline's bullets land, and three extra lessons
-   (events, debugging, clear directions) spiral back onto Foundation-track
-   skills inside the AI module.
-5. **A first-class append-only ledger for the cumulative artifact**
-   (`client/src/lib/doodle/`): every lesson appends facts, one fold produces the
-   read model, nothing is ever rewritten, and **no claim about the child is
-   stored — only evidence**. This is NORTH-STAR commitment 2, implemented.
-6. **Bespoke validators for the band's real failure modes**, each written
+**D3 · Build the SHIP LESSON'S capability first of all.** This is the specific
+fix for what happened in Grades 3-5. That module's portfolio project was Drop
+Day plus the Ghost Map, and its two platform dependencies — `grid` mode and the
+printable map — were scheduled **last** in the engineering track. Lessons were
+authored front to back, the budget ran out at lesson 5, and the thing the
+curriculum actually sells was never reached. Lessons 6-9 are still
+`"status": "placeholder"`. **A module that runs out of time should be missing
+a middle lesson, never its project.**
+
+**D4 · The project needs somewhere to live — and that surface is future
+work, not this plan's blocker.** Today the portfolio is undifferentiated:
+`PortfolioPage` lists project *completion states* (`apiListStates`), so every
+finished lesson lands there equally, and only the two comic lessons register a
+durable artifact at all (`comic-origin` and `hero-comic-studio`, each a
+`comic.pdf` with a `portfolioThumbnail` — `schema.ts:2021-2026`). Neither
+shipped AI module declares `outputs`; both end in an in-class demo.
+
+**Curriculum v2 (Suneet, future release) makes the portfolio project a
+first-class thing with its own shareable link.** These three modules should be
+designed so they plug straight into that when it lands:
+
+- each module's project produces **one durable, exportable artifact** — a file
+  or a deployed thing that outlives the class, not a demo that only existed in
+  the room;
+- that artifact is declared through `outputs` rather than living in lesson
+  state, so a later portfolio surface can find it without re-authoring;
+- **do not block a module on portfolio v2**, and do not write lesson copy that
+  promises a public link until sharing actually ships — sharing is disabled
+  product-wide today.
+
+### The three portfolio projects, which the outline already fixes
+
+| Module | The portfolio project | Built in | The artifact that has to persist |
+|---|---|---|---|
+| **7** | An agent that automates a real task, **adopted by a named real person**, with a report back after a week | classes 73-75 | the running agent + the Agent Card (handover doc) + the week-later report |
+| **8** | An AI feature live inside their own module-6 app, **with the eval results published beside it** | classes 83-85 | the deployed app + the eval suite and its scores |
+| **9** | A produced explainer film, or a released EP with artwork | classes 92-95 | the finished piece, exported and durable |
+
+Everything in §4-§6 is the decomposition of those three.
+
+### What Grades 1-2 is worth copying for anyway
+
+It is the only AI module that reached its last lesson, and four of its
+engineering decisions are worth taking regardless of the portfolio question:
+
+1. **One outline class, one lesson, exactly** — 10 classes, 10 lesson files.
+2. **An append-only evidence ledger** (`client/src/lib/doodle/`, `fold.ts`):
+   every lesson appends facts, one fold produces the read model, nothing is
+   rewritten, and **no claim about the child is stored, only evidence**.
+   That is the right substrate for a project that accretes across ten classes.
+3. **Bespoke validators for the band's real failure modes**, each written
    against a defect that actually shipped: vocabulary defined before use ·
-   assessment that can actually measure (≥3 options, a reason on every reveal,
-   every concept assessed) · hands-on minutes ≥45% · rail titles that fit and
-   one name per step.
-7. **Mint concepts pitched at the band** rather than reusing an adult id.
-
-### The two failure modes to design out, from Grades 3-5
-
-- **The artifact scheduled last, behind unbuilt platform work.** Fix: §3's
-  artifact-first rule.
-- **Lesson specs written against a config surface that did not exist.**
-  `TrainerConfig` is `.strict()`, so those specs are not "close" — they are
-  unauthorable, which is why that module is frozen at 5 of 9. Fix: the
-  ordering law in `engineering-track.md` — **the capability ships before the
-  lesson that needs it.**
+   assessment that can measure (≥3 options, a reason on every reveal, every
+   concept assessed) · hands-on minutes ≥45% · rail titles that fit, one name
+   per step. All four are engine-agnostic.
+4. **Put the model inside something the child built** rather than ending at the
+   model — its lessons 7-10 move onto a `world` stage where a checked guess
+   fires an event. For this band that is not a nice-to-have: module 8's whole
+   premise is the AI feature living inside their own app.
 
 ---
 
-## 3. The three rules this track runs on
-
-**R1 · Artifact-first.** Each module's curriculum-named outcome is created in
-the first third of the module and grows every lesson after:
-
-| Module | The artifact | First appears |
-|---|---|---|
-| 7 | **The Agent Card** — what it does, what it may touch, what it costs, what to do when it fails | **L2** |
-| 8 | **The Eval Suite** — the child's own test cases and the score they produce | **L3** |
-| 9 | **The Brief + Style Bible** — audience, one idea, and the rules the whole piece obeys | **L1-L3** |
+## 3. The other two rules this track runs on
 
 **R2 · Fixtures, not luck (the never-fake doctrine, adapted).** A model is
 non-deterministic, so no gate may depend on what it says. Instead: **every
 lesson ships recorded real model responses — including the bad ones — and the
 child's code is graded against those, deterministically, in CI.** Live calls
 give the experience; recorded fixtures give the proof. This is how
-forcing-by-construction survives contact with an LLM, and it is the single most
-important architectural decision on this page. Details in
+forcing-by-construction survives contact with an LLM. Details in
 `engineering-track.md` §2.
 
 **R3 · The gate is on the child's engineering, never on the model's output.**
@@ -293,5 +309,11 @@ stand behind. Nothing in it is a claim about the child; all of it is evidence.
 4. **Where the child's code runs.** Pyodide exists (main thread, Pillow) but
    **cannot call a model today**. Module 7 is unbuildable until it can —
    `engineering-track.md` G1.
-5. **Sequencing against Grades 3-5.** That band's module 7 is 5 of 9 with its
-   promised artifact unbuilt. Both tracks want the same weeks.
+5. **Sequencing against Grades 3-5.** That band's module 7 is 5 of 9 and has
+   never reached its portfolio project. Both tracks want the same weeks, and
+   by the thumb rule that module is the one currently failing it.
+6. **Curriculum v2's portfolio surface** — a first-class portfolio project with
+   its own shareable link — is future work. These modules are designed to plug
+   into it (D4) and are not blocked on it. Worth confirming the intended shape
+   before M7's artifact format is frozen, since changing it later means
+   re-authoring.
