@@ -40,7 +40,13 @@ export const VALIDATOR_OPS = [
   // --- AST structural forcing (the text analog of requireBlockType) ---
   "require_def", //         payload: function name that must be `def`-ined
   "require_call", //        payload: function/method name that must be called
-  "require_construct", //   payload: for | while | if | comprehension
+  "require_construct", //   payload: for | while | if | comprehension | try
+  "require_except", //      payload: an exception type name that must be caught by
+  //                        NAME, e.g. "KeyError". A bare `except:` FAILS: it
+  //                        catches everything, so it cannot tell the failure the
+  //                        step is about from any other, and the agent module has
+  //                        two steps (a malformed JSON parse, a tool the model
+  //                        invented) whose entire point is knowing which one.
   // --- web runtime (runtime:"web" lessons) ---
   // Source-based: they read the student's file buffers, NOT the rendered DOM (a
   // sandbox="allow-scripts" iframe is an opaque origin the parent can't query).

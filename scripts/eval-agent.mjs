@@ -178,6 +178,63 @@ print(await ai.ask("a"))
   },
 ];
 
+/**
+ * LESSON FORCING PAIRS. The proof a code lesson actually teaches:
+ *   the starterCode must FAIL the validator, and the intendedSolution must PASS.
+ * A starter that already passes is a step completable by pressing Run, which is
+ * how a lesson ships green and teaches nothing. Both halves run through the real
+ * grader with the lesson's own validator string.
+ */
+const L2_CASSETTE = [
+  {
+    id: "l2-prose",
+    response: { kind: "json", raw: 'Sure! Here is the JSON you asked for: {"task":"water plants","day":"Tuesday"}' },
+    recorded: prov("Reply with JSON: task and day."),
+    teaches: "valid JSON wrapped in prose — json.loads on the raw reply crashes",
+  },
+];
+
+const FORCING = [
+  {
+    name: "M7 L2 · a naive parse crashes; the intended solution survives it",
+    cassette: L2_CASSETTE,
+    validator: "stdout_contains_all:water plants && require_except:JSONDecodeError",
+    starter: `
+from classlab import ai
+import json
+
+raw = await ai.ask_json("Reply with JSON: task and day.")
+data = json.loads(raw)          # YOUR TURN: this crashes. Why?
+print(data["task"])
+`,
+    intended: `
+from classlab import ai
+import json
+
+raw = await ai.ask_json("Reply with JSON: task and day.")
+try:
+    data = json.loads(raw)
+except json.JSONDecodeError:
+    start = raw.find("{")
+    end = raw.rfind("}")
+    data = json.loads(raw[start:end + 1])
+print(data["task"])
+`,
+    /** A bare `except:` must NOT pass: it hides which failure happened. */
+    gameable: `
+from classlab import ai
+import json
+
+raw = await ai.ask_json("Reply with JSON: task and day.")
+try:
+    data = json.loads(raw)
+except:
+    data = {"task": "water plants"}
+print(data["task"])
+`,
+  },
+];
+
 const browser = await chromium.launch({ executablePath: EXEC }).catch(() => chromium.launch());
 let pass = 0;
 const failures = [];
@@ -226,8 +283,61 @@ for (const s of SCENARIOS) {
   await page.close();
 }
 
+// ── forcing pairs ───────────────────────────────────────────────────────────
+console.log("");
+let forcePass = 0;
+for (const f of FORCING) {
+  const page = await browser.newPage();
+  page.on("pageerror", (e) => {
+    if (/supabaseUrl is required/i.test(e.message)) return;
+    failures.push(`${f.name}: pageerror ${e.message}`);
+  });
+  await page.goto(`http://${HOST}:${PORT}/`, { waitUntil: "domcontentloaded", timeout: 60000 });
+
+  const r = await page.evaluate(async ({ cassette, validator, variants }) => {
+    const { getPyodide, runPython, gradeSolution } = await import("/src/lib/pyodide.ts");
+    const { AgentSession } = await import("/src/lib/agent/session.ts");
+    const { installAgentRuntime } = await import("/src/lib/agent/runtime.ts");
+    const out = {};
+    for (const [label, code] of Object.entries(variants)) {
+      // A fresh session per variant: the cassette must replay from the top for
+      // each one, or the second variant reads the first one's leftovers.
+      const session = new AgentSession({ mode: "replay", cassette: { id: "c", lessonId: "m7-l2", turns: cassette } });
+      const py = await getPyodide();
+      await installAgentRuntime(py, session);
+      const run = await runPython(code);
+      // gradeSolution(rule, ctx) — ctx carries the run's stdout, the files it
+      // left, the source (for the AST ops) and which files THIS run produced.
+      const verdict = await gradeSolution(validator, {
+        stdout: run.stdout,
+        files: run.allFiles ?? [],
+        code,
+        producedNames: (run.newFiles ?? []).map((f) => f.name),
+      });
+      out[label] = { ran: run.ok, graded: verdict.ok, message: verdict.message || "" };
+    }
+    return out;
+  }, { cassette: f.cassette, validator: f.validator, variants: { starter: f.starter, intended: f.intended, gameable: f.gameable } });
+
+  const ok =
+    r.starter.graded === false &&
+    r.intended.graded === true &&
+    r.gameable.graded === false;
+  if (ok) {
+    forcePass += 1;
+    console.log(`  ✓ ${f.name}`);
+    console.log(`      starter  fails: ${r.starter.message.slice(0, 70)}`);
+    console.log(`      gameable fails: ${r.gameable.message.slice(0, 70)}`);
+  } else {
+    console.log(`  ✗ ${f.name}`);
+    failures.push(`${f.name}\n      ${JSON.stringify(r, null, 2).replace(/\n/g, "\n      ")}`);
+  }
+  await page.close();
+}
+
 await browser.close();
 console.log(`\n${pass}/${SCENARIOS.length} agent-runtime scenarios pass`);
+console.log(`${forcePass}/${FORCING.length} lesson forcing pairs proven`);
 if (failures.length) {
   console.error("\nFAILURES:\n  - " + failures.join("\n  - "));
   process.exit(1);

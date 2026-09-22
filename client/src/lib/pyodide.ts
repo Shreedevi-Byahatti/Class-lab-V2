@@ -317,7 +317,12 @@ export type AstInspection = {
   parseError: boolean;
   defs: string[]; //       function names defined via def / async def
   calls: string[]; //      called names (bare `foo(` and method `x.foo(`)
-  constructs: string[]; // any of: for | while | if | comprehension
+  constructs: string[]; // any of: for | while | if | comprehension | try
+  /** Exception type names named in `except` handlers, e.g. ["KeyError"].
+   *  A BARE `except:` contributes the sentinel "*", so a gate can refuse it:
+   *  catching everything is how a child passes an error-handling step without
+   *  learning which error they are handling. */
+  excepts: string[];
 };
 
 const AST_ANALYZER_PY = `
@@ -326,8 +331,8 @@ def _cl_inspect(_src):
     try:
         _t = _ast.parse(_src)
     except Exception:
-        return _json.dumps({"parseError": True, "defs": [], "calls": [], "constructs": []})
-    _defs, _calls, _cons = [], [], set()
+        return _json.dumps({"parseError": True, "defs": [], "calls": [], "constructs": [], "excepts": []})
+    _defs, _calls, _cons, _exc = [], [], set(), set()
     for _n in _ast.walk(_t):
         if isinstance(_n, (_ast.FunctionDef, _ast.AsyncFunctionDef)):
             _defs.append(_n.name)
@@ -345,7 +350,23 @@ def _cl_inspect(_src):
             _cons.add("if")
         elif isinstance(_n, (_ast.ListComp, _ast.SetComp, _ast.DictComp, _ast.GeneratorExp)):
             _cons.add("comprehension")
-    return _json.dumps({"parseError": False, "defs": _defs, "calls": _calls, "constructs": sorted(_cons)})
+        elif isinstance(_n, _ast.Try):
+            _cons.add("try")
+            for _h in _n.handlers:
+                _ht = _h.type
+                if _ht is None:
+                    _exc.add("*")          # bare except:
+                elif isinstance(_ht, _ast.Name):
+                    _exc.add(_ht.id)
+                elif isinstance(_ht, _ast.Attribute):
+                    _exc.add(_ht.attr)     # e.g. json.JSONDecodeError
+                elif isinstance(_ht, _ast.Tuple):
+                    for _e in _ht.elts:
+                        if isinstance(_e, _ast.Name):
+                            _exc.add(_e.id)
+                        elif isinstance(_e, _ast.Attribute):
+                            _exc.add(_e.attr)
+    return _json.dumps({"parseError": False, "defs": _defs, "calls": _calls, "constructs": sorted(_cons), "excepts": sorted(_exc)})
 _cl_inspect(__classlab_src)
 `;
 
@@ -356,7 +377,7 @@ export async function astInspect(code: string): Promise<AstInspection> {
     const json = await py.runPythonAsync(AST_ANALYZER_PY);
     return JSON.parse(json) as AstInspection;
   } catch {
-    return { parseError: true, defs: [], calls: [], constructs: [] };
+    return { parseError: true, defs: [], calls: [], constructs: [], excepts: [] };
   } finally {
     try {
       py.globals.delete("__classlab_src");
@@ -603,6 +624,27 @@ export async function gradeSolution(
         if (!ast || !ast.calls.includes(payload)) return { ok: false, message: `your code needs to call ${payload}(). Don't hard-code the result, use the real operation.` };
         break;
       }
+      case "require_except": {
+        // Forces a SPECIFIC exception type. `require_construct:try` alone is
+        // satisfied by `except:`, which catches everything and teaches nothing
+        // about the failure the step is actually about — the agent module has
+        // two steps (a malformed JSON parse, an invented tool) whose whole
+        // point is knowing WHICH error you are handling.
+        const want = payload.trim();
+        const caught = ast?.excepts ?? [];
+        if (caught.includes(want)) break;
+        if (caught.includes("*")) {
+          return {
+            ok: false,
+            message: `this step wants you to catch \`${want}\` specifically. A bare \`except:\` hides which error happened, so you cannot tell this failure from any other.`,
+          };
+        }
+        return {
+          ok: false,
+          message: `this step wants a \`try\` that catches \`${want}\`.`,
+        };
+      }
+
       case "require_construct": {
         const want = payload.trim();
         // A comprehension IS a loop, so `[f(x) for x in xs]` satisfies a
@@ -613,7 +655,7 @@ export async function gradeSolution(
           (ast.constructs.includes(want) ||
             (want === "for" && ast.constructs.includes("comprehension")));
         if (!satisfied) {
-          const label = want === "for" ? "a `for` loop" : want === "while" ? "a `while` loop" : want === "if" ? "an `if`" : `a ${want}`;
+          const label = want === "for" ? "a `for` loop" : want === "while" ? "a `while` loop" : want === "if" ? "an `if`" : want === "try" ? "a `try`" : `a ${want}`;
           return { ok: false, message: `this step wants you to use ${label}, repeating the code by hand won't count here.` };
         }
         break;
