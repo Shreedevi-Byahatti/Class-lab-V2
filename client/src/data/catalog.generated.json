@@ -12,7 +12,8 @@
         "coding-g5-6-demo",
         "coding-g5-7-demo",
         "coding-g7-8-demo",
-        "coding-g3-5-paid"
+        "coding-g3-5-paid",
+        "coding-g6-8-paid"
       ]
     },
     {
@@ -187,6 +188,16 @@
       "title": "AI Studio · Grades 3-5",
       "moduleIds": [
         "how-ai-works"
+      ]
+    },
+    {
+      "id": "coding-g6-8-paid",
+      "course": "coding",
+      "gradeBand": "6-8",
+      "audience": "paid",
+      "title": "AI Studio · Grades 6-8",
+      "moduleIds": [
+        "build-an-ai-agent"
       ]
     }
   ],
@@ -399,6 +410,18 @@
         "doodle-l8-studio-swap",
         "doodle-l9-ready-for-guests",
         "doodle-l10-expo"
+      ]
+    },
+    {
+      "id": "build-an-ai-agent",
+      "curriculum": "coding-g6-8-paid",
+      "course": "coding",
+      "gradeBand": "6-8",
+      "audience": "paid",
+      "title": "Build an AI Agent",
+      "lessonIds": [
+        "agent-l1-full-command",
+        "agent-l2-structure"
       ]
     }
   ],
@@ -1518,6 +1541,60 @@
           "order": 10
         }
       ]
+    },
+    {
+      "id": "agent-l1-full-command",
+      "title": "Full Command 🔓",
+      "subtitle": "Fifty classes with AI switched off. Today you call one from your own code — and find out why it is not like any API you have used.",
+      "ageBand": "7-8",
+      "estimatedMinutes": 45,
+      "thumbnail": null,
+      "stage": null,
+      "sidebarMode": "codeLab",
+      "status": "teacher-preview",
+      "taskCount": 5,
+      "concepts": [
+        "ai-as-tool",
+        "hallucination-mitigation",
+        "temperature"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g6-8-paid",
+          "module": "build-an-ai-agent",
+          "audience": "paid",
+          "gradeBand": "6-8",
+          "order": 1
+        }
+      ]
+    },
+    {
+      "id": "agent-l2-structure",
+      "title": "Text Is Not Data 🧱",
+      "subtitle": "Your program cannot use a paragraph. Make the model answer in JSON — then survive the day it does not.",
+      "ageBand": "7-8",
+      "estimatedMinutes": 45,
+      "thumbnail": null,
+      "stage": null,
+      "sidebarMode": "codeLab",
+      "status": "teacher-preview",
+      "taskCount": 4,
+      "concepts": [
+        "ai-engineering",
+        "evaluation-metrics",
+        "structured-outputs"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g6-8-paid",
+          "module": "build-an-ai-agent",
+          "audience": "paid",
+          "gradeBand": "6-8",
+          "order": 2
+        }
+      ]
     }
   ],
   "conceptsUsed": {
@@ -1535,6 +1612,11 @@
       "title": "AI is a Tool",
       "category": "gen-ai",
       "level": "basic"
+    },
+    "ai-engineering": {
+      "title": "AI Engineering",
+      "category": "gen-ai",
+      "level": "advanced"
     },
     "ai-vs-rule-based": {
       "title": "AI vs. Rule-Based",
@@ -1656,6 +1738,11 @@
       "category": "math",
       "level": "advanced"
     },
+    "evaluation-metrics": {
+      "title": "Eval Metrics",
+      "category": "gen-ai",
+      "level": "advanced"
+    },
     "events": {
       "title": "Events",
       "category": "engineering",
@@ -1715,6 +1802,11 @@
       "title": "Guess, Then Check",
       "category": "ml-basics",
       "level": "basic"
+    },
+    "hallucination-mitigation": {
+      "title": "Hallucinations",
+      "category": "gen-ai",
+      "level": "advanced"
     },
     "honest-claim": {
       "title": "Say What I Made",
@@ -1886,6 +1978,11 @@
       "category": "ml-basics",
       "level": "basic"
     },
+    "structured-outputs": {
+      "title": "Structured Outputs",
+      "category": "gen-ai",
+      "level": "intermediate"
+    },
     "subtract-like-fractions": {
       "title": "Subtracting Like Fractions",
       "category": "math",
@@ -1894,6 +1991,11 @@
     "teaching-example": {
       "title": "A Teaching Example",
       "category": "ml-basics",
+      "level": "basic"
+    },
+    "temperature": {
+      "title": "Temperature",
+      "category": "gen-ai",
       "level": "basic"
     },
     "theoretical-probability": {

@@ -157,5 +157,14 @@
       "doodle-l9-ready-for-guests",
       "doodle-l10-expo"
     ]
+  },
+  {
+    "id": "build-an-ai-agent",
+    "curriculum": "coding-g6-8-paid",
+    "title": "Build an AI Agent",
+    "lessonIds": [
+      "agent-l1-full-command",
+      "agent-l2-structure"
+    ]
   }
 ]

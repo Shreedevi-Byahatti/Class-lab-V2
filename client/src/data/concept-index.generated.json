@@ -1,5 +1,71 @@
 [
   {
+    "id": "agent-l1-full-command",
+    "tasks": [
+      {
+        "id": "the-switch",
+        "conceptIds": [
+          "ai-as-tool"
+        ]
+      },
+      {
+        "id": "first-call",
+        "conceptIds": [
+          "ai-as-tool"
+        ]
+      },
+      {
+        "id": "three-times",
+        "conceptIds": [
+          "ai-as-tool",
+          "temperature"
+        ]
+      },
+      {
+        "id": "no-error",
+        "conceptIds": [
+          "hallucination-mitigation"
+        ]
+      },
+      {
+        "id": "wrap",
+        "conceptIds": [
+          "ai-as-tool"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "agent-l2-structure",
+    "tasks": [
+      {
+        "id": "paragraph-problem",
+        "conceptIds": [
+          "structured-outputs"
+        ]
+      },
+      {
+        "id": "naive-parse",
+        "conceptIds": [
+          "structured-outputs"
+        ]
+      },
+      {
+        "id": "handle-it",
+        "conceptIds": [
+          "structured-outputs",
+          "evaluation-metrics"
+        ]
+      },
+      {
+        "id": "agent-card",
+        "conceptIds": [
+          "ai-engineering"
+        ]
+      }
+    ]
+  },
+  {
     "id": "archery-game",
     "tasks": [
       {

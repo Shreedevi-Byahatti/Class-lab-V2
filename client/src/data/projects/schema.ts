@@ -1739,7 +1739,7 @@ const KNOWN_TASK_KEYS: ReadonlySet<string> = new Set([
   // answer as a misspelling.
   "solutionBlocks", "theory", "cta",
   // text-coding fields:
-  "starterCode", "language", "validator", "quiz", "blockCanvas",
+  "starterCode", "language", "validator", "quiz", "blockCanvas", "cassette",
 ]);
 
 // ---------------------------------------------------------------------------
@@ -1828,6 +1828,12 @@ const Task = z
     theory: Theory.optional(),
     /** ── Text-coding arm (Python IDE tasks). First-class + validated (see the
      *  strict sub-schemas above); no longer silently stripped. ── */
+    /** Names a recorded conversation in lib/agent/cassettes.ts. A step that
+     *  declares one gets the classlab.ai runtime installed before the learner's
+     *  code runs, and every model call replays from the recording — so the step
+     *  grades the same way for every child, in CI, offline, and costs nothing.
+     *  See lib/agent/cassette.ts for why recordings rather than live calls. */
+    cassette: z.string().optional(),
     starterCode: z.string().optional(),
     language: CodeLanguage.optional(),
     validator: ValidatorRule.optional(),

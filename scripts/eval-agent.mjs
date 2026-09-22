@@ -179,61 +179,61 @@ print(await ai.ask("a"))
 ];
 
 /**
- * LESSON FORCING PAIRS. The proof a code lesson actually teaches:
+ * LESSON FORCING PAIRS, read from the REAL lesson files.
+ *
+ * The proof a code lesson teaches anything:
  *   the starterCode must FAIL the validator, and the intendedSolution must PASS.
  * A starter that already passes is a step completable by pressing Run, which is
- * how a lesson ships green and teaches nothing. Both halves run through the real
- * grader with the lesson's own validator string.
+ * how a lesson ships green and teaches nothing.
+ *
+ * Read from the JSON rather than retyped here, because a copy in the harness
+ * proves the copy, not the lesson. Every code step that names a cassette is
+ * picked up automatically, so a new step cannot be added without being proven.
  */
-const L2_CASSETTE = [
-  {
-    id: "l2-prose",
-    response: { kind: "json", raw: 'Sure! Here is the JSON you asked for: {"task":"water plants","day":"Tuesday"}' },
-    recorded: prov("Reply with JSON: task and day."),
-    teaches: "valid JSON wrapped in prose — json.loads on the raw reply crashes",
-  },
-];
+const { readFile, readdir } = await import("node:fs/promises");
+const PROJ = new URL("../client/src/data/projects/", import.meta.url);
 
-const FORCING = [
-  {
-    name: "M7 L2 · a naive parse crashes; the intended solution survives it",
-    cassette: L2_CASSETTE,
-    validator: "stdout_contains_all:water plants && require_except:JSONDecodeError",
-    starter: `
+const lessonFiles = (await readdir(PROJ)).filter((f) => /^agent-l\d+.*\.json$/.test(f));
+const FORCING = [];
+const RUN_AS_IS = [];
+for (const f of lessonFiles.sort()) {
+  const lesson = JSON.parse(await readFile(new URL(f, PROJ), "utf8"));
+  for (const t of lesson.tasks) {
+    if (!t.cassette || !t.starterCode || !t.validator || !t.intendedSolution) continue;
+    // A step whose starter IS the intended solution is a DECLARED run-as-is
+    // step (lesson 1's first call: the point is that a model call feels
+    // ordinary). Identity is the declaration — anything else and the forcing
+    // pair must hold, so an unforced step cannot hide behind "it was meant to
+    // be like that".
+    if (t.starterCode.trim() === t.intendedSolution.trim()) {
+      RUN_AS_IS.push(`${lesson.id} · ${t.id}`);
+      continue;
+    }
+    FORCING.push({
+      name: `${lesson.id} · ${t.id}`,
+      cassetteId: t.cassette,
+      validator: t.validator,
+      starter: t.starterCode,
+      intended: t.intendedSolution,
+    });
+  }
+}
+
+/** Plausible shortcuts that MUST be refused. Keyed by step id; a step with no
+ *  entry is only checked for the starter/intended pair. */
+const GAMEABLE = {
+  "handle-it": `
 from classlab import ai
 import json
 
-raw = await ai.ask_json("Reply with JSON: task and day.")
-data = json.loads(raw)          # YOUR TURN: this crashes. Why?
-print(data["task"])
-`,
-    intended: `
-from classlab import ai
-import json
-
-raw = await ai.ask_json("Reply with JSON: task and day.")
-try:
-    data = json.loads(raw)
-except json.JSONDecodeError:
-    start = raw.find("{")
-    end = raw.rfind("}")
-    data = json.loads(raw[start:end + 1])
-print(data["task"])
-`,
-    /** A bare `except:` must NOT pass: it hides which failure happened. */
-    gameable: `
-from classlab import ai
-import json
-
-raw = await ai.ask_json("Reply with JSON: task and day.")
+raw = await ai.ask_json("x")
 try:
     data = json.loads(raw)
 except:
-    data = {"task": "water plants"}
-print(data["task"])
+    data = {"task": "water the plants"}
+print("task is:", data["task"])
 `,
-  },
-];
+};
 
 const browser = await chromium.launch({ executablePath: EXEC }).catch(() => chromium.launch());
 let pass = 0;
@@ -294,40 +294,61 @@ for (const f of FORCING) {
   });
   await page.goto(`http://${HOST}:${PORT}/`, { waitUntil: "domcontentloaded", timeout: 60000 });
 
-  const r = await page.evaluate(async ({ cassette, validator, variants }) => {
+  const r = await page.evaluate(async ({ cassetteId, validator, variants }) => {
     const { getPyodide, runPython, gradeSolution } = await import("/src/lib/pyodide.ts");
     const { AgentSession } = await import("/src/lib/agent/session.ts");
     const { installAgentRuntime } = await import("/src/lib/agent/runtime.ts");
+    const { getCassette } = await import("/src/lib/agent/cassettes.ts");
+    const cassette = getCassette(cassetteId);
+    if (!cassette) return { __missing: cassetteId };
     const out = {};
     for (const [label, code] of Object.entries(variants)) {
       // A fresh session per variant: the cassette must replay from the top for
       // each one, or the second variant reads the first one's leftovers.
-      const session = new AgentSession({ mode: "replay", cassette: { id: "c", lessonId: "m7-l2", turns: cassette } });
+      const session = new AgentSession({ mode: "replay", cassette });
       const py = await getPyodide();
       await installAgentRuntime(py, session);
       const run = await runPython(code);
       // gradeSolution(rule, ctx) — ctx carries the run's stdout, the files it
       // left, the source (for the AST ops) and which files THIS run produced.
-      const verdict = await gradeSolution(validator, {
-        stdout: run.stdout,
-        files: run.allFiles ?? [],
-        code,
-        producedNames: (run.newFiles ?? []).map((f) => f.name),
-      });
+      // MIRROR THE APP: it grades only `if (result.ok && ...)`
+      // (ProjectWorkspacePage.tsx:1006). Grading a crashed run here reported a
+      // starter as "passing" because its debug print happened to contain the
+      // expected substring before the crash.
+      const verdict = run.ok
+        ? await gradeSolution(validator, {
+            stdout: run.stdout,
+            files: run.allFiles ?? [],
+            code,
+            producedNames: (run.newFiles ?? []).map((f) => f.name),
+          })
+        : { ok: false, message: "the run crashed, so the step cannot pass" };
       out[label] = { ran: run.ok, graded: verdict.ok, message: verdict.message || "" };
     }
     return out;
-  }, { cassette: f.cassette, validator: f.validator, variants: { starter: f.starter, intended: f.intended, gameable: f.gameable } });
+  }, {
+    cassetteId: f.cassetteId,
+    validator: f.validator,
+    variants: GAMEABLE[f.name.split(" · ")[1]]
+      ? { starter: f.starter, intended: f.intended, gameable: GAMEABLE[f.name.split(" · ")[1]] }
+      : { starter: f.starter, intended: f.intended },
+  });
 
+  if (r.__missing) {
+    console.log(`  ✗ ${f.name}`);
+    failures.push(`${f.name}: cassette "${r.__missing}" is not in the registry`);
+    await page.close();
+    continue;
+  }
   const ok =
     r.starter.graded === false &&
     r.intended.graded === true &&
-    r.gameable.graded === false;
+    (!r.gameable || r.gameable.graded === false);
   if (ok) {
     forcePass += 1;
     console.log(`  ✓ ${f.name}`);
-    console.log(`      starter  fails: ${r.starter.message.slice(0, 70)}`);
-    console.log(`      gameable fails: ${r.gameable.message.slice(0, 70)}`);
+    console.log(`      starter  fails: ${r.starter.message.slice(0, 68)}`);
+    if (r.gameable) console.log(`      gameable fails: ${r.gameable.message.slice(0, 68)}`);
   } else {
     console.log(`  ✗ ${f.name}`);
     failures.push(`${f.name}\n      ${JSON.stringify(r, null, 2).replace(/\n/g, "\n      ")}`);
@@ -338,6 +359,10 @@ for (const f of FORCING) {
 await browser.close();
 console.log(`\n${pass}/${SCENARIOS.length} agent-runtime scenarios pass`);
 console.log(`${forcePass}/${FORCING.length} lesson forcing pairs proven`);
+if (RUN_AS_IS.length) {
+  console.log(`${RUN_AS_IS.length} step(s) DECLARED run-as-is (starter === solution):`);
+  for (const n of RUN_AS_IS) console.log(`    · ${n}`);
+}
 if (failures.length) {
   console.error("\nFAILURES:\n  - " + failures.join("\n  - "));
   process.exit(1);

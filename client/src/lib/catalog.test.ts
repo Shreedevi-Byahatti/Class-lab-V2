@@ -16,12 +16,32 @@ test("courses = the 2 subjects (coding, math)", () => {
   assert.deepEqual(getCourses().map((c) => c.id).sort(), ["coding", "math"]);
 });
 
-test("curricula: 16 total; paid G1-2 holds coding-fundamentals + teach-the-machine; math has 8", () => {
-  // Counts follow catalog/curricula.json: 8 coding (6 demo + 2 paid) + 8 maths demos.
-  assert.equal(getCurricula().length, 16);
+test("curricula: 17 total; paid G1-2 holds coding-fundamentals + teach-the-machine; math has 8", () => {
+  // Counts follow catalog/curricula.json: 9 coding (6 demo + 3 paid) + 8 maths demos.
+  assert.equal(getCurricula().length, 17);
   assert.deepEqual(getCurriculum("coding-g1-2-paid")?.moduleIds, ["coding-fundamentals", "teach-the-machine"]);
   assert.equal(getCurricula({ course: "math" }).length, 8);
   assert.deepEqual(getModules("coding-g1-2-paid").map((m) => m.id), ["coding-fundamentals", "teach-the-machine"]);
+});
+
+test("the G6-8 paid curriculum is reachable from its course", () => {
+  // courses.json is a SEPARATE list from curricula.json, and a curriculum
+  // missing from it is invisible in the UI while every other check stays green
+  // — the orphan bug that already bit math-g5 and math-g6.
+  const c = getCurriculum("coding-g6-8-paid");
+  assert.ok(c, "coding-g6-8-paid resolves");
+  assert.equal(c!.audience, "paid");
+  assert.deepEqual(getModules("coding-g6-8-paid").map((m) => m.id), ["build-an-ai-agent"]);
+  assert.ok(
+    getCourses().find((x) => x.id === "coding")!.curriculumIds.includes("coding-g6-8-paid"),
+    "coding-g6-8-paid must be listed in courses.json or it is an orphan",
+  );
+});
+
+test("the agent lessons are paid-only and never leak into demo", () => {
+  const demo = new Set(lessonsFor({ audience: "demo" }).map((l) => l.id));
+  assert.ok(!demo.has("agent-l1-full-command"));
+  assert.ok(!demo.has("agent-l2-structure"));
 });
 
 test("tiny-l1 is dual-membered: demo taster AND paid lesson 1", () => {
