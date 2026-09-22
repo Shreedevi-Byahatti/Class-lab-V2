@@ -109,7 +109,7 @@ Consequences, all of them good:
 | **G2** | **Structured output** — schema-constrained JSON, exposed as `ask_json(schema)`, with validation errors surfaced to the child rather than swallowed | **C + AI** | M7 L2. The lesson needs the *failure* path too, so the API must be able to return a malformed response, not hide one |
 | **G3** | **Tool calling** — the child registers a Python function, the model chooses to call it, the runtime dispatches it in the Pyodide sandbox and returns the result | **C + AI** | M7 L4-L5, the module's centrepiece and the largest single build. Arguments crossing the boundary are **untrusted input** |
 | **G4** | **Budgets, re-sized and durable** — per-module allowance, per-student and per-room ceilings, teacher top-up, and accounting that survives multiple serverless instances | **C (money)** | Blocks L1. The 50¢ lifetime cap is not a tuning problem, it is a different design |
-| **G5** | **The Agent Card** — accreting artifact + print/export, on screen from M7 L2 | B | **R1.** The Grades 3-5 Ghost Map was scheduled last and never shipped |
+| **G5** | **Ship-lesson capability, built FIRST** — the Agent Card / handover doc, its export, and the week-later report surface | B | **D3.** The Grades 3-5 portfolio project (Drop Day + the Ghost Map) had its platform work scheduled LAST and was never reached; the module is still 5 of 9. Build the last lesson's dependency before the middle lessons' |
 | **G6** | **The engineering logbook** — one append-only ledger across all 30 classes, modelled on `client/src/lib/doodle/` (`fold.ts`), extended for cards, suites, costs and logs | B | Chosen over `blipCarry`: newer, evidence-shaped, already survives a change of device |
 | **G7** | **Lesson/stage surface for code-plus-agent lessons** — extend `codeLab` with a run log, a tool-call trace and a cost readout | B | The trace view is what makes L5-L6 teachable at all: an agent you cannot watch think is an agent you cannot debug |
 | **G8** | **`scripts/eval-agent.ts`** — runs every lesson's starter code + cassette and asserts the teaching outcome before the JSON is written | tooling | The `eval-trainer` law, for this band |
@@ -119,7 +119,16 @@ Consequences, all of them good:
 | **G12** | **Teacher layer renders on the new surface** — verify once, at the start | B | Grades 3-5 authored 51 `teacherKey` lines of which 36 were unreachable, because the stage fell inside `isMathStage` (`ProjectWorkspacePage.tsx:2097`) |
 
 **Critical path:** `G0 ─► G1 + G4 ─► G2 ─► G3 ─► L1 authored`, with
-G1a/G8/G9/G10 landing in parallel and G5/G6/G7 before L2.
+G1a/G8/G9/G10 in parallel and G6/G7 before L2.
+
+**G5 is deliberately NOT last.** Per `DESIGN.md` D3, the ship lesson's
+capability is built before the middle lessons', because when a module runs out
+of budget the thing it should be missing is a middle lesson, never its
+portfolio project. Each module's artifact is declared through `outputs` so
+that curriculum v2's portfolio surface (a first-class project with its own
+shareable link, future release) can pick it up without re-authoring — but **no
+module is blocked on that surface, and no lesson copy promises a link until
+sharing ships.**
 
 ---
 
