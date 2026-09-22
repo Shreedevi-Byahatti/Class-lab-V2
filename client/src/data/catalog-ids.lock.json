@@ -1,6 +1,8 @@
 {
   "note": "Published catalog ids — an id may never disappear (ADR-001 one-way door #1). Additions OK; retirement = status flip + alias, never delete. Regenerate via scripts/gen-catalog.mjs.",
   "ids": [
+    "agent-l1-full-command",
+    "agent-l2-structure",
     "archery-game",
     "blip-l1-hatch",
     "blip-l2-feed-it",
@@ -8,6 +10,7 @@
     "blip-l4-new-eyes",
     "blip-l5-break-it",
     "bridge-builder",
+    "build-an-ai-agent",
     "candy-shop-combos",
     "coding",
     "coding-fundamentals",
@@ -17,6 +20,7 @@
     "coding-g3-5-paid",
     "coding-g5-6-demo",
     "coding-g5-7-demo",
+    "coding-g6-8-paid",
     "coding-g7-8-demo",
     "coding-gk-2-demo",
     "coding-taster",

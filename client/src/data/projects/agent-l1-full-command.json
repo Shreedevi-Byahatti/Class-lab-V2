@@ -1,0 +1,137 @@
+{
+  "id": "agent-l1-full-command",
+  "status": "teacher-preview",
+  "title": "Full Command 🔓",
+  "subtitle": "Fifty classes with AI switched off. Today you call one from your own code — and find out why it is not like any API you have used.",
+  "ageBand": "7-8",
+  "estimatedMinutes": 45,
+  "sidebarMode": "codeLab",
+  "outcomes": {
+    "skills": [
+      "Call a language model from inside a Python program",
+      "Show that the same request can return a different answer",
+      "Say why a model is not like the APIs you already know"
+    ],
+    "concepts": [
+      "A model is a dependency",
+      "Non-determinism",
+      "No status code for wrong"
+    ],
+    "tools": [
+      "Python",
+      "classlab.ai",
+      "ClassLab workspace"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "the-switch",
+      "title": "The switch flips",
+      "whatYoullLearn": "From here, AI is a tool you command — and you own what it does",
+      "estimatedMinutes": 6,
+      "conceptIds": [
+        "ai-as-tool"
+      ],
+      "instructions": "Read the panel, then move on. No code in this step.",
+      "theory": {
+        "title": "The switch flips",
+        "body": "For fifty classes AI has been switched off or restricted. You typed every line of your command-line tool, your website, your API app and your database app, and you explained them.\n\nThat stops now. From this module you have **full command** of AI.\n\nThere are two AIs in this room and you must never confuse them.\n\n**Concy** is your mentor. Concy will not write your code. It asks the next question and reviews what you wrote.\n\n**The model in your program** is different. It is a dependency you call, like the weather API in module 5. It will do anything you ask it to, including the wrong thing. **You own what it does.**\n\nThat is the whole deal. You get the power, and you carry the responsibility for the output."
+      },
+      "teacherNote": "Spend the time here. Fifty classes of restriction ending is a real moment for them and it sets up the accountability rule the whole module runs on. The Concy-vs-the-model distinction matters: Concy refuses to do their work, the model refuses nothing.",
+      "teacherKey": {
+        "teaches": "AI moves to full command from this module, and the child is accountable for what their program's model does."
+      }
+    },
+    {
+      "id": "first-call",
+      "title": "Your first call",
+      "whatYoullLearn": "A model call is just another call from your program",
+      "estimatedMinutes": 8,
+      "conceptIds": [
+        "ai-as-tool"
+      ],
+      "language": "python",
+      "cassette": "agent-l1-three-answers",
+      "instructions": "Run the code. You are calling a language model from your own program. Then read what came back.",
+      "starterCode": "from classlab import ai\n\n# await, because a model call is a network call.\n# You met await in module 5. Same idea.\nanswer = await ai.ask(\"In one sentence: what makes a good sandwich?\")\nprint(answer)\n",
+      "validator": "stdout_contains_all:sandwich",
+      "intendedSolution": "from classlab import ai\n\n# await, because a model call is a network call.\n# You met await in module 5. Same idea.\nanswer = await ai.ask(\"In one sentence: what makes a good sandwich?\")\nprint(answer)\n",
+      "theory": {
+        "title": "It is just a call",
+        "body": "`ai.ask(...)` sends your text to a language model and gives you back its reply.\n\nYou `await` it because it is a network call, exactly like the `fetch` you wrote in module 5.\n\nNothing here is new. That is the point of this step — the surprise is in the next one."
+      },
+      "teacherNote": "Answer: run it as-is, it is complete. The only goal is that a model call feels ordinary before the next step makes it strange.",
+      "teacherKey": {
+        "teaches": "Calling a model is an ordinary awaited call from your own program."
+      },
+      "cta": {
+        "action": "open-editor",
+        "label": "Open first_call.py"
+      }
+    },
+    {
+      "id": "three-times",
+      "title": "Run it three times",
+      "whatYoullLearn": "The same request can return a different answer every time",
+      "estimatedMinutes": 10,
+      "conceptIds": [
+        "ai-as-tool",
+        "temperature"
+      ],
+      "language": "python",
+      "cassette": "agent-l1-three-answers",
+      "instructions": "Ask the SAME question three times in a loop and print all three answers. Use a for loop.",
+      "starterCode": "from classlab import ai\n\nquestion = \"In one sentence: what makes a good sandwich?\"\n\n# YOUR TURN: ask the same question 3 times and print each answer.\n# Use a for loop. Print the answer number too, like:  1: <answer>\nanswer = await ai.ask(question)\nprint(answer)\n",
+      "validator": "stdout_contains_all:1:,2:,3: && require_construct:for",
+      "intendedSolution": "from classlab import ai\n\nquestion = \"In one sentence: what makes a good sandwich?\"\n\nfor n in range(3):\n    answer = await ai.ask(question)\n    print(str(n + 1) + \": \" + answer)\n",
+      "theory": {
+        "title": "Same question. Different answers.",
+        "body": "You just sent the **identical** request three times and got three different replies.\n\nNothing broke. This is what a model does.\n\nEvery API you have called before this was a promise: same request, same response. `GET /weather?city=Delhi` returns the same weather to you and to the person next to you.\n\nA model makes no such promise. It is **non-deterministic** — there is randomness inside it, on purpose, because that is what makes it useful for writing rather than looking up.\n\nSo every habit you built in module 5 needs re-examining. Starting with the biggest one, in the next step."
+      },
+      "teacherNote": "Answer: a for loop over range(3), printing n+1 and the answer. Do not let them conclude something is broken. Three different answers to one question IS the correct behaviour, and the whole module is about engineering on top of it.",
+      "teacherKey": {
+        "teaches": "A model is non-deterministic: the identical request can return a different answer each time."
+      },
+      "cta": {
+        "action": "open-editor",
+        "label": "Open three_times.py"
+      }
+    },
+    {
+      "id": "no-error",
+      "title": "No status code for wrong",
+      "whatYoullLearn": "A model never returns an error when it is simply wrong",
+      "estimatedMinutes": 11,
+      "conceptIds": [
+        "hallucination-mitigation"
+      ],
+      "instructions": "Read the panel and answer the question. No code in this step.",
+      "theory": {
+        "title": "The failure you cannot catch",
+        "body": "In module 5 you handled failure with status codes. `404` means it is not there. `500` means the server broke. `429` means slow down. Your code checked the status and reacted.\n\nA model gives you **200 OK** and a confident, well-written, completely wrong answer.\n\nThere is no status code for *wrong*. There is no exception to catch. The reply that is false looks exactly like the reply that is true — same shape, same confidence, same 200.\n\nThat is the problem this whole module is about. You already know how to call an API. This one lies to you and never errors.\n\nEverything you build from here — structured output, tools, guardrails — exists because of this one fact."
+      },
+      "teacherNote": "This is the module's thesis. Ask them directly: 'how would your module 5 error handling catch a wrong answer?' The answer is that it cannot, and sitting in that for a minute is the point.",
+      "teacherKey": {
+        "teaches": "A wrong answer arrives as a successful response, so no status-code check can catch it."
+      }
+    },
+    {
+      "id": "wrap",
+      "title": "What you now own",
+      "whatYoullLearn": "You can call a model from code, and you know what it does not promise",
+      "estimatedMinutes": 10,
+      "conceptIds": [
+        "ai-as-tool"
+      ],
+      "instructions": "Read the panel. Next class you make the reply something a program can actually use.",
+      "theory": {
+        "title": "Where this goes",
+        "body": "Today you called a model from your own program, proved it answers differently every time, and named the reason your module 5 habits will not save you: **there is no status code for wrong**.\n\nRight now you have a machine that produces a paragraph. A paragraph is useless to a program — you cannot index it, loop over it, or store it in your database.\n\nNext class you make it produce something your code can actually use. And you meet the first way it will let you down."
+      },
+      "teacherNote": "Close on the gap: a paragraph is not data. That is exactly what lesson 2 opens on.",
+      "teacherKey": {
+        "teaches": "A model returns prose; a program needs structure, which is the next lesson."
+      }
+    }
+  ]
+}

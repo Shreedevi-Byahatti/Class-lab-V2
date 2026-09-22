@@ -90,6 +90,9 @@ import { GenerateVideoModal } from "@/components/tools/GenerateVideoModal";
 import { NewCodeFileModal } from "@/components/tools/NewCodeFileModal";
 import { UploadModal } from "@/components/tools/UploadModal";
 import { getPyodide, isPyodideReady, runPython, gradeSolution, uint8ToBase64, uint8ToDataUrl } from "@/lib/pyodide";
+import { getCassette } from "@/lib/agent/cassettes";
+import { AgentSession } from "@/lib/agent/session";
+import { installAgentRuntime } from "@/lib/agent/runtime";
 import { shouldPersist } from "@/lib/runOutputs";
 import { apiListLibrary, apiSaveOutput, apiWhoami } from "@/lib/api";
 import { isStudentSession, getStudentInfo } from "@/lib/studentSession";
@@ -885,6 +888,33 @@ export function ProjectWorkspacePage() {
       }
       for (const s of lesson?.seedAssets ?? []) {
         await fetchInput(s.url, s.filename);
+      }
+
+      // A step that names a cassette gets the classlab.ai runtime installed
+      // BEFORE its code runs, with a FRESH session each Run: the recording has
+      // to replay from the top every time, or a second Run reads the first
+      // one's leftovers and the child sees a different lesson than their
+      // neighbour. Steps without a cassette are untouched.
+      const runTask = lesson?.tasks.find((t) => t.id === project?.currentTaskId) as
+        | { cassette?: string }
+        | undefined;
+      const cassetteId = runTask?.cassette;
+      if (cassetteId) {
+        const cassette = getCassette(cassetteId);
+        if (!cassette) {
+          // Fail loudly and stop. Running the step anyway would hand the child
+          // a NameError from inside classlab.ai and send them debugging their
+          // own correct code.
+          setOutput((c) => [...c, {
+            kind: "stderr",
+            text: `This step's recorded conversation ("${cassetteId}") is missing. Tell your teacher.`,
+            ts: Date.now(),
+          }]);
+          setRunning(false);
+          return;
+        }
+        const py = await getPyodide();
+        await installAgentRuntime(py, new AgentSession({ mode: "replay", cassette }));
       }
 
       const result = await runPython(code, inputFiles);
