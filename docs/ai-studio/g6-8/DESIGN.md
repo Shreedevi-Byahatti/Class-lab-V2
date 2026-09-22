@@ -1,374 +1,297 @@
-# AI Studio · Grades 6-8 — track design record ("The Oracle")
+# AI Studio · Grades 6-8 (Senior Champs) — modules 7, 8, 9
 
-**Date:** 2026-09-22 · **Status:** design record, nothing ships code by itself ·
-**Branch:** `agent/ai-studio-g6-8` off prod `72ea4dc8`
+**Date:** 2026-09-22 · **Status:** plan · **Branch:** `agent/ai-studio-g6-8`
+off prod `72ea4dc8` · Source of truth for scope: *CodeAI Studio · Grades 6-8
+(Senior Champs)*, 150 classes / 14 modules / 5 tracks.
 
-Third paid program (`coding-g6-8-paid`). Companion to
-[`../STATE-2026-09-22.md`](../STATE-2026-09-22.md), which is the ground-truth
-record of the two live modules this one inherits from. Lesson-level specs for
-Module 7 live in [`module-7-lessons.md`](./module-7-lessons.md); platform work
-in [`engineering-track.md`](./engineering-track.md).
+**Scope, fixed by the curriculum, not by me:**
 
-**Locked inputs (Suneet, 2026-09-22):**
-- Plan Modules 7, 8 and 9 before building anything; then build **Module 7
-  end to end**, the way Grades 1-2 was built.
-- **New world, new cohort** — this band enters cold, not as graduates of The
-  Hatch.
-- The generative-AI question was mine to decide against the world's best
-  curricula. §C is the decision and §B is the evidence.
-- Module 7's last lesson (the portfolio/expo lesson) may be deferred if it is
-  expensive. It must still be **planned** now.
+| # | Module | Classes | The tangible outcome the curriculum sells |
+|---|---|---|---|
+| **7** | **Build an AI Agent** | **66-75 (10)** | **an agent that automates a real task and saves somebody real time each week** |
+| **8** | **AI Inside Your Product** | **76-85 (10)** | **their own app with a working AI feature, and a test that proves it behaves** |
+| **9** | **Longer-Form Media** | **86-95 (10)** | **a produced explainer film, or a released EP with artwork, to a publishable standard** |
 
----
+30 classes, 30 lessons, 1:1. Band theme: **engineer with the machine** — "the
+child moves from making things to building software other people rely on."
 
-## A0. Open input — the programme outline for this band does not exist
-
-Grades 3-5 could write a "what does class 66 already know" section because a
-150-class programme outline existed for that band (`../DESIGN.md` §A0). **No
-equivalent outline for Grades 6-8 exists anywhere in this repo** — searched
-`docs/`, `BACKLOG.md` and the module manifests; the only hit on this band is
-`docs/grade78-demo-analysis.md`, which is a single demo lesson's analysis, not
-a programme.
-
-So §A below is written against a **stated assumption**, not a source, and it
-is the one input this plan most needs from Suneet:
-
-> **Assumed:** Grades 6-8 arrive having done a coding track of roughly the same
-> shape as Grades 3-5 — sequence/loops/conditions, variables/events,
-> debugging, HTML+CSS, JavaScript, and Python typed by hand — and arrive at the
-> AI modules around class 60-70 of their own programme. Module numbering
-> (7, 8, 9) follows the Grades 3-5 convention.
-
-If the real outline differs — particularly if this band has had AI **on** for
-earlier modules, or has *not* reached Python — §A, the vocabulary ladder and
-Module 7's opening contrast all need a revision pass. Everything else holds.
+Platform work: [`engineering-track.md`](./engineering-track.md). Ground truth
+on the two shipped AI modules: [`../STATE-2026-09-22.md`](../STATE-2026-09-22.md).
+The earlier "Oracle" plan in `_superseded/` was written before this outline was
+available and is wrong for this band.
 
 ---
 
-## A. Who is in the room (the calibration pass)
+## 1. What class 66 knows — and why it changes everything
 
-Eleven to fourteen. The band where three things are true at once, and all three
-are design constraints:
+This is not an AI-literacy cohort. By class 66, per the outline, the child has
+**shipped six products**:
 
-**1. They can finally reason about what they cannot see.** This is the
-cognitive shift middle school is named for, and it is why every serious
-framework treats 11-14 as the canonical AI-literacy target rather than a
-stepping stone. Grades 3-5 had to meet a model as *a thing that eats cards*.
-This band can meet it as **a function over a context window**, and be held to
-it. Mechanism, not metaphor.
-
-**2. The maths ceiling lifts, and this is the single biggest opening the band
-offers.** Grades 3-5 were forbidden percentages (a Grade 6 topic) — confidence
-was a bar and the words *very close / close / not close*, scores were fractions
-of a tray. At Grades 6-8, **percentages, ratios, proportional reasoning,
-simple probability and reading a two-way table are all in band**. That means
-this track can put in a child's hands the things every K-12 curriculum in the
-world describes and none of them let a student *operate*:
-
-- a real accuracy number, and the difference between 90% on easy data and 90%
-  on hard data;
-- a **confusion matrix as an actual matrix**, not a story about one;
-- a held-out test set with a real split;
-- **probability as the thing the machine is literally doing** — "the next word
-  is 40% likely to be X" is a sentence this band can read, and it is the
-  mechanism.
-
-**3. They are already using it, already being harmed by it, and already
-overtrusting it.** This is not a hypothetical audience. As of 2026:
-
-| Finding | Source |
-|---|---|
-| 60.2% of US teens 13-17 have used a conversational AI chatbot; 11.4% daily | FAU national study, 2026 |
-| Top reasons: entertainment 85%, **advice 65.6%**, friendship 60.1% | same |
-| **47.1% report at least one of 13 harms** | same |
-| 32.3% were asked for uncomfortable personal information; 23.1% felt manipulated or pressured; **17.1% were given false information** | same |
-| **The youngest teens — 13-year-olds — are the most exposed** | same |
-| Children systematically *overtrust* generative AI, and their trust shifts only after seeing it fail | Children's Overtrust and Shifting Perspectives of Generative AI (arXiv 2404.14511) |
-
-Read those two rows together: **65.6% take advice from it, and 17.1% have been
-lied to by it.** The most valuable hour we can give an eleven-year-old in 2026
-is not a prompting tip. It is the hour where **they build the lying part
-themselves and watch it lie**, because the research says that is the only
-thing that actually moves their trust.
-
-**Culturally**, this band lives in creator economies — Roblox (380M users) and
-Fortnite (650M registered) are places you *build and publish in*, not just
-play; 85% game daily, most watch other people make things. The aspiration at
-11-14 is a **rig, a channel and an audience**, not a pet. Grades 3-5 bonded
-with a creature they raised. This band bonds with **a machine they built,
-tuned, and put in front of people**.
-
-**Register:** they are meme-literate, cynical about being sold to, and
-instantly allergic to baby-talk. `docs/grade78-demo-analysis.md` already
-landed this: *"Name real concepts ('this is a function; engineers call this
-DRY'), drop the baby-talk."* Real vocabulary, first use, no apology.
-
----
-
-## B. What the best AI curriculum in the world actually is (and where it stops)
-
-I checked the leaders rather than assuming. As of September 2026:
-
-| Programme | Shape | Grades 6-8 content |
+| Module | Classes | What they now own |
 |---|---|---|
-| **MIT RAISE · Day of AI** — the largest, aligned to the UNESCO framework | 12 units, spiral, free, teacher-led | G6 *Behind the Screens*: supervised learning, "develop their own machine-learning model" · G7 *Thinking Critically About AI*: rule-based vs data-driven, **"investigate why generative AI can produce convincing but inaccurate information"** · G8 *AI and Human Oversight*: dependencies, societal impact |
-| **Experience AI** — Raspberry Pi Foundation + Google DeepMind; 180 countries, 19 languages | Units of 4-6 lessons: slide decks, videos, activities | *Understanding AI* (11-14, 4 lessons) · *Solving Problems with AI* (11-14) · problem-first framing: decide whether AI is even the right tool |
-| **Code.org AI** | Free modules + *Coding with AI* | AI foundations, ethics, AI-assisted coding |
-| **UNESCO AI Competency Framework for Students** (2024) — what the others align to | 12 competencies × 4 dimensions × **3 levels: Understand · Apply · Create** | The framework everyone cites |
+| 1 · Algorithms and Efficiency | 1-8 | search, sort, **Big-O**, choosing an approach |
+| 2 · Reading Code | 9-15 | tracing unfamiliar code, naming and structure, **judging AI output — reviewing generated code as if a stranger wrote it**, giving and taking a review |
+| 3 · Python, Properly | 16-28 | lists/dicts/sets/tuples, functions, files, **errors and exceptions**, modules, **classes**, **testing**. Ships a CLI tool other people install |
+| 4 · Frontend Engineering | 29-41 | semantic HTML, flexbox/grid, responsive, JS + DOM, forms, accessibility, **deployment** |
+| 5 · Talking to the Internet | 42-53 | **APIs, JSON, requests/responses/status codes, async, handling failure, keys and limits** |
+| 6 · Storing Things | 54-65 | data modelling, tables and relationships, **CRUD**, **users and accounts**, hashing |
 
-These are genuinely good, and two things about them are decisive for us:
+> **"AI is restricted through the entire Languages track, modules 3 to 6. That
+> is 50 classes where the child types the code and explains it. Full command
+> from module 7."**
 
-**First, they are lesson plans, not products.** Slide decks, videos,
-discussion protocols, printable worksheets — built to be handed to a teacher
-who has never taught AI, in a 45-minute period, with no guarantee of a device.
-That is the right design for their distribution problem. It is not our
-distribution problem: we have a live 1:1 teacher, a device, and an engine.
+Five consequences, and the first two are the whole design:
 
-**Second — and this is the gap, and the research literature names it, not
-me.** The 2026 reviews of K-12 AI literacy converge on the same finding:
+**1. They already know how to call an API. Module 7's real subject is that
+this one is different.** Everything they learned in module 5 half-breaks: the
+same request returns a different response; there is no status code for *wrong*;
+the failure mode is a confident, well-formed lie, not a 500. **The spine of
+Module 7 is therefore: *you know how to call an API — this one lies to you and
+never errors. Engineer around that.*** That framing is available to us and to
+nobody else, because no other curriculum's students have shipped an API app
+first.
 
-> "learning experiences in schools have focused mainly on technical and applied
-> skills limited to a specific domain **without rigorously assessing student
-> learning outcomes**" · "AI literacy in K-12 still **lacks standardized
-> frameworks, rigorous assessment strategies**" · a persistent
-> theory-practice gap where frameworks give teachers no actionable path
-> — 2026 systematic/umbrella reviews; Stanford SCALE found only ~20
-> high-quality causal studies in the whole field
+**2. Do not teach them what AI is.** They have already reviewed AI-generated
+code as if a stranger wrote it (module 2) and been kept off AI for 50 classes.
+The Grades 3-5 module (`blip-*`) exists to explain training, bias and
+hallucination; **none of that is Module 7's job**. Where a mechanism is needed,
+name it in one line as an engineer would and move on.
 
-So: on UNESCO's own three-level ladder, **the world's best middle-school AI
-curricula deliver Understand, gesture at Apply, and essentially never reach
-Create** — and none of them can prove what a given child learned.
+**3. Full command starts here, and that is a dramatic beat worth spending.**
+Fifty classes of typing it by hand, then the handcuffs come off. Lesson 1 of
+Module 7 should feel like that, and the rule it replaces the ban with is:
+*you may use it, and you are accountable for what it does.*
 
-Which is precisely, and almost eerily, the hill ClassLab already chose.
-NORTH-STAR commitment 2 is *evidence over activity*; the platform's rare asset
-is *forcing-by-construction*, where the win requires the concept; the Grades
-3-5 module already ships a **headless proof harness that asserts the pedagogy
-through the real engine in CI** (`scripts/eval-trainer.ts`) — an artifact no
-K-12 AI curriculum in the world has, because a slide deck cannot have one.
+**4. Every maths and CS tool is in band.** Percentages, ratios, probability,
+Big-O, compounding error, cost per unit. Module 7 L6 computes
+`0.9⁴ = 0.66` and that is an in-band, load-bearing calculation.
 
-### C. The decision, and the thesis
+**5. Register: engineer to engineer.** Real terms at first use, no
+mascot, no baby-talk. `docs/grade78-demo-analysis.md` already set this bar:
+*"Name real concepts ('this is a function; engineers call this DRY'), drop the
+baby-talk."*
 
-The single most important sentence in the table above is Day of AI's Grade 7:
-students **"investigate why generative AI can produce convincing but
-inaccurate information."**
+---
 
-That is the right topic. It is the most valuable thing an eleven-year-old can
-learn in 2026, the research on overtrust says so, and the harm data says so.
-And it is taught, by the best programme in the world, **through discussion and
-a worksheet.**
+## 2. What Grades 1-2 got right, and what Grades 3-5 got wrong
 
-> **The thesis: we will not teach a child *about* the machine that lies
-> confidently. We will have them BUILD it, in their own hands, from text they
-> chose, and watch it lie — and then build the instrument that catches it.**
+The user asked for this comparison and it is the most useful page in the
+document, because the two bands were built from outlines of the same shape and
+one of them is complete.
 
-**The generative question, decided: Module 7 is generative in mechanism and
-non-generative in infrastructure.**
+### The scoreboard
 
-A next-word predictor over a corpus the child chooses is:
-
-- **real** — it genuinely predicts the next word from context; nothing is
-  scripted, nothing is faked, honouring the never-fake doctrine;
-- **the actual mechanism** — predict the next token from a context window,
-  sample with randomness, no notion of truth anywhere in the loop, fluency and
-  confidence by construction. That *is* why chatbots hallucinate;
-- **deterministic given a seed** — so the set-pieces can be proven headlessly
-  in CI through the real engine, exactly as `eval-trainer` does today;
-- **pure client-side TypeScript with no dependency and no API call** — no
-  child text leaves the device, no model provider, no spend, **no moderation
-  surface, and therefore no E10 gate**. Module 7 can start now;
-- **an honest small model, and the lesson says so out loud** — this is the
-  "state the limit in the same breath" doctrine that Grades 3-5 already
-  enforces. The claim a child may carry: *it predicts what comes next from
-  what it has read, and nothing in it knows what is true.* The claim they may
-  NOT carry: *this is what ChatGPT is.*
-
-That last constraint is not a weakness of the plan; it is the plan. Grades 3-5
-proved a small honest engine beats a big opaque one, because the small one can
-be *proven* — and proof is the entire product.
-
-Generative infrastructure (a real LLM) arrives in **Module 8**, behind E10, and
-by then the child has built the mechanism and can be trusted with the tool.
-This also sequences the platform work correctly: Module 7 buys us the time to
-write the safety case properly instead of writing it under content pressure.
-
-### C1. How this beats the best, line by line
-
-| | World's best (Day of AI, Experience AI) | AI Studio · Grades 6-8 |
+| | **G1-2 · Teach the Machine** (outline module 8) | **G3-5 · How AI Actually Works** (outline module 7) |
 |---|---|---|
-| Generative AI | *Investigate why* it produces convincing falsehoods — discussion, video, worksheet | **Build the predictor. Feed it your own text. Watch it produce a confident falsehood. Find the line in the corpus it came from.** |
-| Assessment | Self-report, teacher judgement; the literature says rigorous assessment is missing | Per-concept evidence events, forcing gates where the wrong state is unrepresentable, and **CI proof that each set-piece teaches what it claims** |
-| Maths | Described qualitatively | Real accuracy on a real held-out split, a real confusion matrix, probability as the mechanism |
-| UNESCO level | Understand → some Apply | **Understand → Apply → Create**, with Create as the default mode |
-| Delivery | Teacher with slides | Live 1:1 teacher + a machine the child owns, tunes and ships |
-| Duration | 4-12 lessons, standalone | **26 classes across three modules**, one artifact accreting through all of them |
+| Classes in the outline | 10 | 9 |
+| Lessons built | **10** | **5** |
+| The outline's named artifact | *"a list of what confuses it"* | *"a 'where it gets confused' report"* |
+| Did it ship? | **Yes — and it appears in LESSON 3**, not at the end (`doodle-l3-tester`: "make a confusion or investigation card") | **No.** The Ghost Map is still unbuilt, and lessons 6-9 are `"status": "placeholder"` |
+
+Both outlines promise almost exactly the same artifact. One band built it third
+and shipped. The other scheduled it last, made it depend on unbuilt platform
+work, and **shipped the lessons without the thing the curriculum sells.**
+
+### The seven architecture decisions to copy from Grades 1-2
+
+1. **One class, one lesson, exactly.** 10 outline classes → 10 lesson files.
+   No padding, no compression.
+2. **Build the promised artifact EARLY and let it accrete.** The confusion card
+   exists from lesson 3 and every later lesson adds to it. An artifact that
+   only exists in the final lesson is an artifact that gets cut.
+3. **Put the model INSIDE something the child built.** G1-2 did not stop at a
+   trained classifier — lessons 7-10 move onto a `world` stage where the
+   model's checked guess fires an event and a world reacts. The model became an
+   ingredient, not the endpoint.
+4. **Cover the outline's bullets, then expand where the platform can carry
+   more.** All six of the outline's bullets land, and three extra lessons
+   (events, debugging, clear directions) spiral back onto Foundation-track
+   skills inside the AI module.
+5. **A first-class append-only ledger for the cumulative artifact**
+   (`client/src/lib/doodle/`): every lesson appends facts, one fold produces the
+   read model, nothing is ever rewritten, and **no claim about the child is
+   stored — only evidence**. This is NORTH-STAR commitment 2, implemented.
+6. **Bespoke validators for the band's real failure modes**, each written
+   against a defect that actually shipped: vocabulary defined before use ·
+   assessment that can actually measure (≥3 options, a reason on every reveal,
+   every concept assessed) · hands-on minutes ≥45% · rail titles that fit and
+   one name per step.
+7. **Mint concepts pitched at the band** rather than reusing an adult id.
+
+### The two failure modes to design out, from Grades 3-5
+
+- **The artifact scheduled last, behind unbuilt platform work.** Fix: §3's
+  artifact-first rule.
+- **Lesson specs written against a config surface that did not exist.**
+  `TrainerConfig` is `.strict()`, so those specs are not "close" — they are
+  unauthorable, which is why that module is frozen at 5 of 9. Fix: the
+  ordering law in `engineering-track.md` — **the capability ships before the
+  lesson that needs it.**
 
 ---
 
-## D. The world — "The Oracle"
+## 3. The three rules this track runs on
 
-**The law used to pick it:** *the concept IS the place's logic* (inherited
-story doctrine). Not a mascot with a theme, a place whose physics are the
-mechanism.
+**R1 · Artifact-first.** Each module's curriculum-named outcome is created in
+the first third of the module and grows every lesson after:
 
-A machine that reads what came before and tells you what comes next, in a
-showman's voice, with total confidence and no idea whether it is true. That
-is a language model. It is also, exactly, **a fairground fortune-telling
-machine** — and that coincidence is the whole world.
+| Module | The artifact | First appears |
+|---|---|---|
+| 7 | **The Agent Card** — what it does, what it may touch, what it costs, what to do when it fails | **L2** |
+| 8 | **The Eval Suite** — the child's own test cases and the score they produce | **L3** |
+| 9 | **The Brief + Style Bible** — audience, one idea, and the rules the whole piece obeys | **L1-L3** |
 
-**The setup.** At the back of a dead arcade, behind a roll of carpet, is a
-battered brass-and-bulbs fortune machine: **ORACLE**. It has been unplugged
-for years. The child gets it working. It does not contain a fortune teller and
-it never did — it contains a **drum of text** and a rule for what comes next.
-Feed it different text, it tells different fortunes. That is the reveal of
-Lesson 1 and it is the whole module in one object.
+**R2 · Fixtures, not luck (the never-fake doctrine, adapted).** A model is
+non-deterministic, so no gate may depend on what it says. Instead: **every
+lesson ships recorded real model responses — including the bad ones — and the
+child's code is graded against those, deterministically, in CI.** Live calls
+give the experience; recorded fixtures give the proof. This is how
+forcing-by-construction survives contact with an LLM, and it is the single most
+important architectural decision on this page. Details in
+`engineering-track.md` §2.
 
-**The turn, which is the module's spine.** The Oracle works. People start
-queueing. And then people start *believing it* — someone in town makes a real
-decision on a fortune the Oracle invented out of nothing. The child is the
-only person alive who knows what is actually inside the cabinet. That is the
-module's stake, and it is deliberately the same stake as the 65.6%-take-advice
-statistic in §A3, wearing a costume.
-
-**Why a fortune machine and not a chatbot skin:**
-- Prediction is *visible and physical* — a drum of text, a window that slides,
-  a needle that lands. The mechanism can be shown, not described.
-- Confidence is a *performance* — brass voice, certainty, no hedging. The
-  child can see that confidence is a property of the cabinet, not of the truth.
-- The cabinet is **tunable** — a context dial, a randomness dial, a swappable
-  drum. Those are the three knobs that actually matter in a language model,
-  and here they are levers you can put your hand on.
-- A queue of real people gives evaluation a *reason*: you check fortunes
-  against what actually happened, because someone is standing there.
-- The aesthetic (liminal arcade, retro brass, warm bulbs, a bit broken) reads
-  as cool, not childish, to eleven-to-fourteen.
-
-**Vocabulary the world carries** — in-world word first, real term named at or
-before the reflect step of the lesson that earns it (ANCHOR → NAME, never
-definition-first):
-
-| In-world | The real term |
-|---|---|
-| the **drum** | the training corpus |
-| the **window** | the context window / n-gram order |
-| the **wobble** dial | temperature / sampling randomness |
-| a **fortune from nowhere** | a hallucination |
-| the **ledger** (what actually happened) | ground truth / held-out test set |
-| the **honesty card** on the cabinet | the model card / eval report |
-
-**Cast, kept small:** the child is **the Operator** (role evolves per module:
-Operator → Director → Handler). **ORACLE** is the machine — not a pet, not a
-friend, never given feelings; it is a device the child owns and is responsible
-for. The arcade's owner is the adult who trusts it too much, and is not a
-villain — they are the audience.
-
-**The threat is not a rival factory.** Grades 3-5 had SlopWorks because 8-year
--olds need an external antagonist. At 11-14 the antagonist is **your own
-machine being believed**, which is more interesting, more true, and needs no
-cartoon.
-
-**No named real AI products in child copy**, and ORACLE stays the only named
-machine — same rule as Grades 3-5 (`validate-lessons.ts` enforces the
-one-name rule for `blip-*`; the equivalent rule gets added for this module).
+**R3 · The gate is on the child's engineering, never on the model's output.**
+"Your parser survives a malformed response" is provable. "The model returns
+valid JSON" is not a thing the child controls and not a thing we may grade.
 
 ---
 
-## E. Track arc — three modules, 26 classes
+## 4. Module 7 · Build an AI Agent — classes 66-75
 
-Each module lights one panel on the cabinet.
+> **Ships:** an agent that automates a real task and saves somebody real time
+> each week. **Ship day: a real person adopts it and reports back after a week.**
 
-| Module | Classes | Panel | The child builds | Ship day | Gate |
-|---|---|---|---|---|---|
-| **M7 · How the Machine Talks** (9) | 66-74 | **The Drum** | a working next-word predictor over a corpus they chose, tuned, tested against a held-out split, with a published **Honesty Card** | **Open Night** — the Oracle takes questions from a real audience with its Honesty Card on the glass | none new |
-| **M8 · Directing the Machine** (8) | 75-82 | **The Voice** | a real LLM under rules they wrote, **and their own eval set that scores it** | **The Handover** — a classmate uses their bot cold and reports what broke | **E10 safety case** |
-| **M9 · The Machine With Hands** (9) | 83-91 | **The Arm** | a tool-using assistant with an approval gate they designed | **The Audit** — they run someone else's assistant and file the incident report | E10 + tool sandbox |
+Outline bullets: *calling a model from code · structure · tools · chaining ·
+guardrails · ship day.*
 
-**Why this order beats Day of AI's** (ML → critical thinking → societal
-impact): every module here ends with a **working thing plus a measurement of
-how it fails**, and each module's measurement becomes the next module's
-starting instrument. Societal impact is not a final unit — it is the stake in
-every lesson, because a real audience is standing in front of the machine from
-Lesson 1.
+| # | Class | Lesson | The engineering idea | Covers |
+|---|---|---|---|---|
+| L1 | 66 | **Full Command** | Fifty classes of AI off, ending now. First call to a model **from their own code**. Then: run the identical call three times, get three different answers. The API contract they have relied on since module 5 does not hold here | *calling a model from code* |
+| L2 | 67 | **Text Is Not Data** | Free prose cannot be used by a program. Ask for JSON, get JSON *plus an apology paragraph*. Define a schema, validate, retry, fail loudly. Their module-3 exception handling against a caller that is wrong without erroring. **★ The Agent Card is created here** | *structure* |
+| L3 | 68 | **The Prompt Is Source Code** | The system prompt is an artifact: versioned, diffed, reviewed. They already review code (module 2) — now they review a prompt. Change one line, measure what moved | *structure* |
+| L4 | 69 | **Give It Hands** | They write a Python function. They describe it to the model. **The model decides to call it.** The module's centrepiece | *tools* |
+| L5 | 70 | **The Wrong Tool** | It calls the wrong tool, passes garbage arguments, or invents a tool that does not exist. Validate every argument at the boundary. **Treat the model as an untrusted caller** — which is the real lesson and a genuine security habit | *tools* |
+| L6 | 71 | **Chaining, and Why It Decays** | Plan → act → check, across steps. Then the arithmetic: four steps at 90% is **66%**. Reliability is multiplicative, and that is why agents fail | *chaining* |
+| L7 | 72 | **Guardrails** | Allow-lists, argument bounds, a spend ceiling, a kill switch, and the **approval gate**: which actions must stop and ask a human? Blast radius as a design input. Their "keys and limits" habit from module 5, with teeth | *guardrails* |
+| L8 | 73 | **Find the Real Task** | Interview a real person about something that wastes their time every week. Scope it to what can ship in two classes. **The curriculum's outcome is a person saved real time — so a real person has to be chosen here, by name** | *ship day* |
+| L9 | 74 | **Build** | Their agent, their task, their tools, their guardrails. The teacher is a reviewer, not a driver | — |
+| L10 | 75 | **Handover** | The real person runs it, unaided. The child ships the **Agent Card** as the handover doc: what it does, what it will not do, what it costs, what to do when it breaks. Then the week-later report-back | *ship day* |
 
-### M8 · Directing the Machine — arc level
-The child's Oracle gets a real voice (an LLM behind our server). They write
-its rules; the rules are compiled server-side into a system prompt, never
-raw-injected (E13). **The lesson the world does not teach: they build an eval
-set.** Ten questions with known-good answers, written by them, run against
-their bot after every rule change, scored. That is AI engineering, at twelve,
-and it is the direct answer to the literature's "lacks rigorous assessment".
-Beats: rules that hold vs rules that fold · the bot that agrees with everything
-you say (sycophancy — the 23.1% *felt manipulated* statistic, made visible) ·
-refusal and why a good bot says no · the handover test.
+**Three lessons the outline does not name (L3, L8, L9) and why they are
+required:** L8 and L9 exist because "a real person adopts it and reports back
+after a week" is unachievable if task-selection and building are squeezed into
+ship day — this is the difference between the outcome being real and being a
+claim. L3 exists because a prompt that is never versioned cannot be reviewed,
+and review is this band's established habit.
 
-### M9 · The Machine With Hands — arc level
-Tools. The assistant can now *do* things — look something up, run a
-calculation, write to a file, act. The concepts: tool calling, the difference
-between a wrong answer and a wrong *action*, the approval gate, and the audit
-trail. The set-piece: **their assistant, being confidently wrong, while
-holding something.** Ends with them auditing a peer's assistant and filing a
-real incident report — Module 3's bug report, grown up, which is also the
-motif Grades 3-5 uses.
-
-### The artifact that accretes
-One cabinet, three panels, and **one Honesty Card that grows for 26 classes**:
-M7 adds *what it is and what it cannot know*, M8 adds *the rules and the eval
-scores*, M9 adds *what it is allowed to do and who approves it*. The child
-leaves with a document that is, genuinely, a model card — the thing
-professional AI engineers ship, written by a thirteen-year-old about a machine
-they built.
-
-**Learning from the Ghost Map:** Grades 3-5 promised a confusion report in its
-module subtitle and has not shipped it, because it was scheduled last and
-depended on unbuilt platform work (`../STATE-2026-09-22.md` §1). **The Honesty
-Card is therefore built FIRST in this track** — a stub of it exists from
-Lesson 2 and every later lesson adds one line. It cannot be dropped, because
-by Lesson 3 it is already on screen.
+**The week-later report-back is an operational requirement, not a lesson
+beat.** It needs a place to live outside the 45 minutes — teacher-prompted at
+the start of module 8, L1. Named here so it is not discovered later.
 
 ---
 
-## F. Reconciliations and standing constraints
+## 5. Module 8 · AI Inside Your Product — classes 76-85
 
-1. **NORTH-STAR H5.** Module 7 complies by construction — client-side,
-   no model API, no child text leaving the device, **no camera** (the Grades
-   3-5 clause carries over verbatim and for the same reason). M8 and M9 do
-   **not** comply by construction and are hard-gated on **E10, the written
-   child-safety case**, which is unwritten. See
-   [`engineering-track.md`](./engineering-track.md).
-2. **Spend caps.** The 50¢ lifetime per-student cap is in-instance memory
-   (`api/_utils/limits.ts:30-33`) and is not sized for M8/M9. E17 already
-   flags this for the Grades 3-5 image module; it becomes blocking here.
-3. **Sharing is disabled product-wide.** Open Night, the Handover and the
-   Audit are all in-room with a real audience plus a printable artifact. **No
-   lesson copy may promise a public link.**
-4. **Catalog taxonomy:** course `coding` → curriculum `coding-g6-8-paid` →
-   modules `how-machines-talk` / `directing-machines` / `machines-with-hands`
-   → lessons. The new curriculum **must also be listed in `courses.json`** —
-   the known orphan bug that already bit math-g5/g6.
-5. **ADR-001:** ids freeze at first publish. Lesson id prefix and the machine
-   name are decided **before** Lesson 1 is authored, not after. Proposed
-   prefix `oracle-l1…l9`; the machine is **ORACLE**, one fixed name for every
-   child, no naming step — the Grades 3-5 naming disaster
-   (`validate-lessons.ts:235-265` is a build error about it) is not repeated.
-6. **Grades 3-5 M7 is still 5 of 9 lessons** with its promised artifact
-   unbuilt. This plan does not fix that and does not depend on it — but every
-   week this track runs is a week that one does not.
-7. **The four Grades 1-2 validators are the inheritance, not the trainer
-   stage.** `check:doodlevocab` · `check:doodleassess` (≥3 options, a `reveal`
-   reason, every concept assessed, ≥1 `apply` per exit check, no question
-   answered by the slide before it) · `check:doodlepacing` (hands-on ≥45%) ·
-   `check:doodletitles` (rail fits, one step one name). They are
-   engine-agnostic and every one of them exists because of a shipped defect.
-   Module 7 adopts all four on day one rather than earning them the hard way.
+> **Ships:** their own app with a working AI feature, **and a test that proves
+> it behaves.**
+
+Outline bullets: *choosing the feature · designing the interaction ·
+evaluating · cost and speed · when it fails · ship day.*
+
+**The continuity that makes this module work:** in module 6 (classes 54-65)
+they shipped *a web app with user accounts and saved data*. **Module 8 puts
+the AI feature into that app.** Not a new toy — their own product, with their
+own users.
+
+| # | Class | Lesson | The engineering idea | Covers |
+|---|---|---|---|---|
+| L1 | 76 | **Where AI Actually Helps** | Audit their own module-6 app. Propose three AI features, then **kill two**. The test: does it remove work a user is doing by hand, or is it decoration? Opens with the module-7 report-back | *choosing the feature* |
+| L2 | 77 | **Designing the Interaction** | What the user sees while it thinks, what they control, what they can undo, and what happens on a slow network. Latency is a design problem before it is a cost problem | *designing the interaction* |
+| L3 | 78 | **Build It, Then Write Down What Good Looks Like** | v1 of the feature ships rough. **★ The Eval Suite is created here:** 10-20 real cases with a known-good outcome, written by the child, before the tuning starts | *evaluating* |
+| L4 | 79 | **You Cannot Assert Equals** | They have written tests since module 3 — and `assertEqual` is useless here. So what *can* you assert? Exact match · contains · a rubric · a model as judge, each with its honest failure mode | *evaluating* |
+| L5 | 80 | **Run the Suite** | Score the feature. A real pass rate on real cases. The number is the product's first honest fact about itself | *evaluating* |
+| L6 | 81 | **The Regression** | Change the prompt. Re-run. Watch the score move — sometimes down. **Ship only if the suite holds.** This converts prompting from vibes into engineering, and it is the single most professional habit in the whole band | *evaluating* |
+| L7 | 82 | **Cost and Speed** | Cost per call, per user, per month, at their real usage. Latency budget. Caching. Then: swap to a cheaper model, re-run the suite, and **measure exactly what you gave up** | *cost and speed* |
+| L8 | 83 | **Designing for the Wrong Answer** | Fallbacks, confidence thresholds, "report this", human-in-the-loop, graceful degradation. The feature must be usable on the day the model is wrong, because that day is every day | *when it fails* |
+| L9 | 84 | **Polish** | Accessibility, empty states, error copy — their module-4 habits applied to an AI surface | — |
+| L10 | 85 | **Ship Day** | The feature live in their own app, **and the eval results published alongside it.** The curriculum sells "a test that proves it behaves"; the test result is half the deliverable and is presented as such | *ship day* |
+
+**Why this is ahead of the field:** writing tests for a non-deterministic
+system is a skill most professional teams do badly. Teaching it at twelve,
+with a real pass rate on their own product, is UNESCO's *Create* level and the
+direct answer to what the 2026 K-12 reviews say is missing — rigorous
+assessment (`_superseded/DESIGN-oracle-SUPERSEDED.md` §B kept the citations).
 
 ---
 
-## G. Sources
+## 6. Module 9 · Longer-Form Media — classes 86-95
 
-- [Day of AI curriculum](https://dayofai.org/curriculum-resources) · [MIT RAISE](https://raise.mit.edu/resources/curricula/day-of-ai/)
-- [Experience AI units](https://experience-ai.org/en/units) · [Raspberry Pi Foundation](https://www.raspberrypi.org/blog/experience-ai-evolves-with-flexible-resources-for-every-classroom/)
-- [Code.org AI](https://code.org/en-US/artificial-intelligence)
-- [UNESCO AI competency framework for students](https://www.unesco.org/en/articles/ai-competency-framework-students)
-- [FAU national study — 60% of US teens have tried AI chatbots](https://www.fau.edu/newsdesk/articles/chatbot-ai-study-teens) · [Cyberbullying Research Center — nearly half report harm](https://cyberbullying.org/teen-ai-chatbot-harm-national-study)
-- [Pew Research Center — How Teens Use and View AI (2026)](https://www.pewresearch.org/internet/2026/02/24/how-teens-use-and-view-ai/)
-- [Children's Overtrust and Shifting Perspectives of Generative AI](https://arxiv.org/pdf/2404.14511)
-- [AI literacy for K-12: an international Delphi study](https://www.tandfonline.com/doi/full/10.1080/10494820.2026.2649553) · [AI in K-12: an umbrella review](https://www.sciencedirect.com/science/article/pii/S2666920X25001596) · [Stanford SCALE — evidence base](https://scale.stanford.edu/research-in-action/understanding-evidence-base-ai-k12-education)
+> **Ships:** a produced explainer film, **or** a released EP with artwork, to a
+> publishable standard.
+
+Outline bullets: *brief and audience · script and structure · production ·
+sound and music · identity · ship day.*
+
+**The hard part at this level is not generating an asset — it is holding a
+long piece together.** Consistency, direction and taste. Two tracks, chosen at
+L1 and not mixed: **Film** or **EP**.
+
+| # | Class | Lesson | The production idea | Covers |
+|---|---|---|---|---|
+| L1 | 86 | **The Brief** | Who is it for, what should they feel, what is the one idea. Track chosen. **★ The Brief is the artifact that governs every later decision** | *brief and audience* |
+| L2 | 87 | **Write It** | Script or lyrics, **by the student**. Structure, beats, timing. Nothing is generated this class | *script and structure* |
+| L3 | 88 | **Identity** | The style bible: palette, reference, rules, the sound. Written down, because a rule you cannot hand to someone else will not survive ten minutes of material | *identity* |
+| L4 | 89 | **Production I — Directing** | Generating **to a brief**, not to a whim. The iteration log: what I asked, what I got, why I rejected it. Selection is the skill | *production* |
+| L5 | 90 | **Consistency** | The real problem: the same character, style or voice across many shots. Seeds, references, style locks, and what to do when it drifts | *production* |
+| L6 | 91 | **Sound** | Original composition and mixing. Sound against picture. **Never a real person's voice** — the rule carries from Grades 1-2 | *sound and music* |
+| L7 | 92 | **Assembly** | The timeline. Pacing. What to cut — and cutting your own good work is the lesson | *production* |
+| L8 | 93 | **Take the Notes** | Show it to someone. Take three notes without defending — the skill from module 2, on their own art, which is much harder | *ship day* |
+| L9 | 94 | **Finish** | To a publishable standard. Titles, credits, levels, export | — |
+| L10 | 95 | **Release** | Published to a real audience, with real feedback collected | *ship day* |
+
+**Two constraints that shape this module more than the pedagogy does:**
+sharing is disabled product-wide (so "published" means in-room plus a
+durable file the family holds), and **audio/music generation does not exist on
+the platform at all**. §6 of `engineering-track.md` treats M9 as the most
+platform-expensive of the three by a wide margin.
+
+---
+
+## 7. The cumulative artifact — one ledger, 30 classes
+
+Copying Grades 1-2's best architectural decision (`lib/doodle`, append-only,
+folded, evidence-only), the band keeps **one engineering logbook** across all
+three modules:
+
+- **M7** appends: the Agent Card, the tool registry, the guardrail list, the
+  handover note, the week-later report.
+- **M8** appends: the eval suite, every run's score, the cost model, the
+  regression history.
+- **M9** appends: the brief, the style bible, the iteration log, the release.
+
+What the child leaves module 9 with is a **portfolio of engineering evidence**
+— a spec, a test suite with results, a cost model and a production log — which
+is exactly the portfolio the outline's modules 13 and 14 will ask them to
+stand behind. Nothing in it is a claim about the child; all of it is evidence.
+
+---
+
+## 8. The decisions this plan needs from Suneet
+
+1. **E10, the written child-safety case, gates all three modules and is
+   unwritten.** Unlike the superseded plan, **there is no non-generative
+   escape here** — module 7 lesson 1 is a child calling a model from code.
+   This is the critical path. See `engineering-track.md` §1.
+2. **Budget.** The student cap is **50¢ lifetime**, in-instance memory
+   (`api/_utils/limits.ts:30-33`). Thirty classes of agent building, eval runs
+   and film production is orders of magnitude above that. A per-module
+   allowance and durable accounting are required before L1, and the *price per
+   child for this band* is a business decision, not an engineering one.
+3. **Module 9 track.** Film and EP need substantially different platform work
+   (video assembly vs music generation + mixing). Building both doubles §6's
+   cost. Ship one first?
+4. **Where the child's code runs.** Pyodide exists (main thread, Pillow) but
+   **cannot call a model today**. Module 7 is unbuildable until it can —
+   `engineering-track.md` G1.
+5. **Sequencing against Grades 3-5.** That band's module 7 is 5 of 9 with its
+   promised artifact unbuilt. Both tracks want the same weeks.
