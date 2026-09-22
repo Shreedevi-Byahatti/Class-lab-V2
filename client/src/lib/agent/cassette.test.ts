@@ -8,7 +8,8 @@ import {
   type Cassette,
 } from "./cassette";
 
-const prov = { model: "gpt-4o-mini", at: "2026-09-22T10:00:00Z", prompt: "p" };
+const prov = { source: "model" as const, model: "gpt-4o-mini", at: "2026-09-22T10:00:00Z", prompt: "p" };
+const fixture = { ...prov, source: "fixture" as const };
 
 function cass(turns: Cassette["turns"]): Cassette {
   return { id: "c1", lessonId: "agent-l2-structure", turns };
@@ -23,7 +24,7 @@ test("a turn without provenance is rejected — that is a fabricated response", 
 
 test("provenance must carry model, time AND the prompt that provoked it", () => {
   const c = cass([
-    { id: "t1", response: { kind: "text", text: "hi" }, recorded: { model: "m", at: "2026-09-22T10:00:00Z", prompt: "" } },
+    { id: "t1", response: { kind: "text", text: "hi" }, recorded: { source: "model", model: "m", at: "2026-09-22T10:00:00Z", prompt: "" } },
   ]);
   assert.match(validateCassette(c)[0]!.problem, /missing provenance/);
 });
@@ -122,4 +123,28 @@ test("a `when` turn is filtered by which tools the child registered", () => {
 test("isParseableJson tells valid JSON from JSON wrapped in prose", () => {
   assert.equal(isParseableJson('{"a":1}'), true);
   assert.equal(isParseableJson('Sure! Here you go: {"a":1}'), false);
+});
+
+test("a hand-written fixture is REFUSED on the shipping path", () => {
+  const c = cass([{ id: "t1", response: { kind: "text", text: "hi" }, recorded: fixture }]);
+  const probs = validateCassette(c).map((i) => i.problem);
+  assert.ok(probs.some((p) => /hand-written fixture/.test(p)), probs.join(" | "));
+});
+
+test("a fixture is allowed only when authoring explicitly asks for it", () => {
+  const c = cass([{ id: "t1", response: { kind: "text", text: "hi" }, recorded: fixture }]);
+  assert.deepEqual(validateCassette(c, { allowFixtures: true }), []);
+});
+
+test("a real recording needs no opt-in", () => {
+  const c = cass([{ id: "t1", response: { kind: "text", text: "hi" }, recorded: prov }]);
+  assert.deepEqual(validateCassette(c), []);
+});
+
+test("an unknown provenance source is rejected", () => {
+  const c = cass([
+    { id: "t1", response: { kind: "text", text: "hi" }, recorded: { ...prov, source: "vibes" as never } },
+  ]);
+  const probs = validateCassette(c, { allowFixtures: true }).map((i) => i.problem);
+  assert.ok(probs.some((p) => /source must be/.test(p)), probs.join(" | "));
 });

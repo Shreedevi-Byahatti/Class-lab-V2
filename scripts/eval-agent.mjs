@@ -30,7 +30,9 @@ const { requirePreviewServer } = await import("./lib/preflight-preview.mjs");
 await requirePreviewServer(PORT, HOST);
 const EXEC = process.env.CHROMIUM || "/opt/pw-browsers/chromium";
 
-const prov = (prompt) => ({ model: "fixture", at: "2026-09-22T10:00:00Z", prompt });
+// Harness-local turns. Marked as fixtures so they can never be mistaken for
+// recordings, and so validateCassette would refuse them on a shipping path.
+const prov = (prompt) => ({ source: "fixture", model: "gpt-4o-mini", at: "2026-09-22T10:00:00Z", prompt });
 
 /** Scenarios. Each drives the shim the way a lesson step would. */
 const SCENARIOS = [

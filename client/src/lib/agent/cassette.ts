@@ -50,9 +50,27 @@ export type CassetteResponse =
   /** The provider itself failed. L8 of module 8 needs these to be real. */
   | { kind: "error"; status: number; message: string };
 
-/** Provenance. Without this a turn is a fabrication, not a recording. */
+/**
+ * Provenance. Without this a turn is a fabrication, not a recording.
+ *
+ * `source` exists so authoring can start before the recorder is wired, WITHOUT
+ * quietly weakening the rule. A "fixture" turn is hand-written by an author; it
+ * is legal while a lesson is being built and is a HARD FAILURE the moment the
+ * lesson ships, because `validateCassette` defaults to refusing it. There is no
+ * flag on the shipping path that turns fixtures back on — the only way to
+ * publish is to replace them with real recordings.
+ *
+ * The alternative was to let hand-written turns through unmarked, which is how
+ * a fabricated model response ends up in a live lesson with nobody able to tell
+ * it from a real one.
+ */
 export type CassetteProvenance = {
-  /** Model id as the provider reported it, e.g. "gpt-4o-mini". */
+  /** "model" — captured from a real provider call. "fixture" — hand-written by
+   *  an author, dev only, never publishable. */
+  source: "model" | "fixture";
+  /** Model id as the provider reported it, e.g. "gpt-4o-mini". For a fixture,
+   *  the model it is STANDING IN FOR, so the replacement recording is like for
+   *  like. */
   model: string;
   /** ISO-8601 capture time. */
   at: string;
@@ -91,7 +109,12 @@ const ISO = /^\d{4}-\d{2}-\d{2}T[\d:.]+Z?$/;
  * cassette that would teach nothing, or that contains an invented response,
  * cannot ship.
  */
-export function validateCassette(c: Cassette): CassetteIssue[] {
+export type ValidateOpts = {
+  /** Authoring only. The shipping path never passes this. */
+  allowFixtures?: boolean;
+};
+
+export function validateCassette(c: Cassette, opts: ValidateOpts = {}): CassetteIssue[] {
   const issues: CassetteIssue[] = [];
   if (!c.id) issues.push({ turnId: null, problem: "cassette has no id" });
   if (!c.lessonId) issues.push({ turnId: null, problem: "cassette has no lessonId" });
@@ -108,6 +131,16 @@ export function validateCassette(c: Cassette): CassetteIssue[] {
 
     // Provenance is the never-fake rule, enforced.
     const p = t.recorded;
+    if (p && p.source !== "model" && p.source !== "fixture") {
+      issues.push({ turnId: t.id, problem: `provenance source must be "model" or "fixture", got "${p.source}"` });
+    }
+    if (p && p.source === "fixture" && !opts.allowFixtures) {
+      issues.push({
+        turnId: t.id,
+        problem:
+          "hand-written fixture in a shipping cassette — record this turn from a real model before publishing. Fixtures are an authoring-time state only.",
+      });
+    }
     if (!p || !p.model || !p.at || !p.prompt) {
       issues.push({
         turnId: t.id,
