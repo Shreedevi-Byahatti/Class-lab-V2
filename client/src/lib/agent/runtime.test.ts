@@ -5,7 +5,7 @@ import { BRIDGE_GLOBAL, CLASSLAB_AI_PY } from "./pythonShim";
 import { AgentSession } from "./session";
 import type { Cassette } from "./cassette";
 
-const prov = { model: "m", at: "2026-09-22T10:00:00Z", prompt: "p" };
+const prov = { source: "model" as const, model: "m", at: "2026-09-22T10:00:00Z", prompt: "p" };
 const cass = (turns: Cassette["turns"]): Cassette => ({ id: "c", lessonId: "l", turns });
 
 test("the bridge hands Python a JSON string, never a proxy", async () => {

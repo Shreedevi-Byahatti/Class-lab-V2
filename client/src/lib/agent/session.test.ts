@@ -8,7 +8,7 @@ import {
 } from "./session";
 import type { Cassette, CassetteResponse } from "./cassette";
 
-const prov = { model: "gpt-4o-mini", at: "2026-09-22T10:00:00Z", prompt: "p" };
+const prov = { source: "model" as const, model: "gpt-4o-mini", at: "2026-09-22T10:00:00Z", prompt: "p" };
 const cass = (turns: Cassette["turns"]): Cassette => ({ id: "c", lessonId: "l", turns });
 const replay = (c: Cassette, max?: number) =>
   new AgentSession({ mode: "replay", cassette: c, maxCalls: max });
