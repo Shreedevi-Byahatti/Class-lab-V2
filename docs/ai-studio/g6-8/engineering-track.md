@@ -168,11 +168,21 @@ choosing **one** of film or EP is the decision that makes it possible.
   preview before merge; schema-diff empty; written rollback.
 - **Workflow:** local → Suneet review on local port → staging → production.
 
-## 7. The four questions that decide the schedule
+## 7. Items surfaced by the master positioning doc
+
+| # | Item | Class | Notes |
+|---|---|---|---|
+| G40 | **Junior vs Concy.** The master doc names the child's AI mentor **Junior** ("Socratic by design, it will not write the code"); the live platform persona is **Concy** (`api/_generation/aiAssist.ts`, the student chat route). Resolve before any lesson copy is written | B | ADR-001 id-freeze risk. `DESIGN.md` §1.1 makes the Junior/model distinction load-bearing in M7 L1, so the name has to be settled first |
+| G41 | **The weekly visible signal.** Every lesson names what leaves the room (D5); the churn window is weeks two to four of every module. A surface that captures and shows that per-lesson artifact to a parent | B | Named in the risk register as an unbuilt platform gap, not just a content habit |
+| G42 | **The week-later report-back** after M7 L10 — a place for a real person's answer to land, outside the 45 minutes, read at the start of M8 L1 | B | Without it, "saves somebody real time each week" is a claim rather than the outcome |
+| G43 | **Under-13 provider limits.** The master doc's open items include COPPA review and *"provider age limits on generative AI tools, which needs education agreements or a walled-garden layer."* Grades 6-8 spans 11-14, so part of the band is under 13 | **C + AI** | Folds into G0. It may constrain *which* provider can serve this band at all, which is a procurement question, not only an engineering one |
+| G44 | **Re-entry.** A child joining at class 76 has no path in; the risk register names this as a weekly operational reality with nothing designed | B | Out of scope for these three modules, recorded so it is not rediscovered |
+
+## 8. The four questions that decide the schedule
 
 1. **When does E10 get written, and by whom?** Nothing ships until it exists.
 2. **What is the per-child AI budget for this band?** A business decision that
    sets the ceiling on every lesson design in modules 7-9.
-3. **Film or EP for Module 9** — or both, at roughly double the Phase 2 cost?
+3. **Film or EP for Module 9** — or both, at roughly double the Phase 2 cost? **Recommendation: Film first.** It carries the risk register's "make the outputs useful" fix, it is one of the band's two headline sellers, and EP needs music generation, which does not exist at all today.
 4. **Grades 3-5 module 7 is 5 of 9 with its artifact unbuilt.** Both tracks
    want the same weeks.
