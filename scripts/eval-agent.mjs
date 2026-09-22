@@ -222,6 +222,39 @@ for (const f of lessonFiles.sort()) {
 /** Plausible shortcuts that MUST be refused. Keyed by step id; a step with no
  *  entry is only checked for the starter/intended pair. */
 const GAMEABLE = {
+  "wrong-type": `
+from classlab import ai
+
+@ai.tool
+def set_timer(minutes):
+    return "Timer set for " + str(int(minutes)) + " minutes"
+
+step = await ai.step("x")
+print("ARGS:", step.args)
+try:
+    print(ai.run_tool(step.tool, step.args))
+except:
+    print("REFUSED: something went wrong")
+`,
+  "invented-tool": `
+from classlab import ai
+
+@ai.tool
+def set_timer(minutes):
+    return "Timer set"
+
+@ai.tool
+def get_weather(city):
+    return "Sunny in " + city
+
+await ai.step("a")
+step = await ai.step("b")
+print("MODEL WANTED:", step.tool)
+try:
+    ai.run_tool(step.tool, step.args)
+except:
+    print("UNKNOWN TOOL: send_email")
+`,
   "handle-it": `
 from classlab import ai
 import json

@@ -39,5 +39,8 @@
   "doodle-l9-ready-for-guests",
   "doodle-l10-expo",
   "agent-l1-full-command",
-  "agent-l2-structure"
+  "agent-l2-structure",
+  "agent-l3-prompt-is-code",
+  "agent-l4-give-it-hands",
+  "agent-l5-wrong-tool"
 ]

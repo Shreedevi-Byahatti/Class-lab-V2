@@ -1,0 +1,119 @@
+{
+  "id": "agent-l5-wrong-tool",
+  "status": "teacher-preview",
+  "title": "The Wrong Tool 🧯",
+  "subtitle": "It calls the wrong function, with the wrong arguments, or one you never wrote. Treat it as an untrusted caller.",
+  "ageBand": "7-8",
+  "estimatedMinutes": 45,
+  "sidebarMode": "codeLab",
+  "outcomes": {
+    "skills": [
+      "Validate the model's arguments before using them",
+      "Handle a tool the model invented",
+      "Report a bad call instead of crashing on it"
+    ],
+    "concepts": [
+      "Untrusted input",
+      "Boundary validation",
+      "Failing safely"
+    ],
+    "tools": [
+      "Python",
+      "classlab.ai"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "untrusted",
+      "title": "An untrusted caller",
+      "whatYoullLearn": "The model is a caller you do not control",
+      "estimatedMinutes": 6,
+      "conceptIds": [
+        "tool-calling"
+      ],
+      "instructions": "Read the panel, then move on.",
+      "theory": {
+        "title": "Who is calling your function?",
+        "body": "Last class the model called your function with exactly the right argument, and it felt like magic.\n\nIt is not a promise. The model is a **caller you do not control**. It will pass a sentence where you wanted a number. It will leave an argument out. It will call a function you never wrote.\n\nYou have met this before. In module 4 you validated what a user typed into a form, because a user can type anything. In module 6 you were careful about what reached your database.\n\nSame rule, new caller. Everything crossing into your function is untrusted until you check it."
+      },
+      "teacherNote": "Name the continuity out loud: form validation in module 4, careful writes in module 6. This is not a new principle, it is an old one pointed at a new source.",
+      "teacherKey": {
+        "teaches": "Arguments from the model are untrusted input and must be validated at the boundary."
+      }
+    },
+    {
+      "id": "wrong-type",
+      "title": "The wrong type",
+      "whatYoullLearn": "Catch a bad argument instead of crashing on it",
+      "estimatedMinutes": 14,
+      "conceptIds": [
+        "tool-calling",
+        "debugging"
+      ],
+      "language": "python",
+      "cassette": "agent-l5-misbehaviour",
+      "instructions": "Run it and read the crash. Then catch ValueError by name and print REFUSED: with the reason, so the agent survives a bad call.",
+      "starterCode": "from classlab import ai\n\n@ai.tool\ndef set_timer(minutes):\n    return \"Timer set for \" + str(int(minutes)) + \" minutes\"\n\nstep = await ai.step(\"Set a timer for fifteen minutes. Tools: set_timer(minutes).\")\nprint(\"ARGS:\", step.args)\n\n# YOUR TURN: this crashes. Catch ValueError by name and print\n#   REFUSED: <something useful>\n# instead of letting the whole agent die.\nprint(ai.run_tool(step.tool, step.args))\n",
+      "validator": "stdout_contains_all:ARGS:,REFUSED: && require_construct:try && require_except:ValueError",
+      "intendedSolution": "from classlab import ai\n\n@ai.tool\ndef set_timer(minutes):\n    return \"Timer set for \" + str(int(minutes)) + \" minutes\"\n\nstep = await ai.step(\"Set a timer for fifteen minutes. Tools: set_timer(minutes).\")\nprint(\"ARGS:\", step.args)\n\ntry:\n    print(ai.run_tool(step.tool, step.args))\nexcept ValueError:\n    print(\"REFUSED: minutes was not a number, I got\", repr(step.args.get(\"minutes\")))\n",
+      "theory": {
+        "title": "It passed you a sentence",
+        "body": "You asked for fifteen minutes. The model passed `\"quarter of an hour\"`.\n\nIt is not wrong, exactly. It is just not a number, and `int()` does not read English.\n\nNotice what the runtime did NOT do: it did not convert it for you, and it did not quietly skip the call. It handed your function exactly what the model produced, because the check belongs to you.\n\nA crash here kills the whole agent. **Refusing the call and saying why** keeps it alive, and leaves a line in the trace that tells you what happened."
+      },
+      "teacherNote": "Answer: wrap ai.run_tool in try/except ValueError and print a REFUSED: line naming the bad value. A bare except: is refused by this step deliberately — they must catch ValueError by name.",
+      "teacherKey": {
+        "teaches": "Catch the specific error a bad argument raises and refuse the call instead of crashing."
+      },
+      "cta": {
+        "action": "open-editor",
+        "label": "Open wrong_type.py"
+      }
+    },
+    {
+      "id": "invented-tool",
+      "title": "A tool you never wrote",
+      "whatYoullLearn": "Handle the model inventing a function",
+      "estimatedMinutes": 14,
+      "conceptIds": [
+        "tool-calling",
+        "hallucination-mitigation"
+      ],
+      "language": "python",
+      "cassette": "agent-l5-misbehaviour",
+      "instructions": "The second call names a tool you never registered. Catch KeyError by name and print UNKNOWN TOOL: with its name. Skip the first call with ai.step() before it.",
+      "starterCode": "from classlab import ai\n\n@ai.tool\ndef set_timer(minutes):\n    return \"Timer set\"\n\n@ai.tool\ndef get_weather(city):\n    return \"Sunny in \" + city\n\nawait ai.step(\"Set a timer for fifteen minutes. Tools: set_timer(minutes).\")\n\nstep = await ai.step(\"Remind my mum about the plants. Tools: set_timer(minutes), get_weather(city).\")\nprint(\"MODEL WANTED:\", step.tool)\n\n# YOUR TURN: you never wrote that function. Catch KeyError by name and print\n#   UNKNOWN TOOL: <name>\n",
+      "validator": "stdout_contains_all:MODEL WANTED:,UNKNOWN TOOL: send_email && require_construct:try && require_except:KeyError",
+      "intendedSolution": "from classlab import ai\n\n@ai.tool\ndef set_timer(minutes):\n    return \"Timer set\"\n\n@ai.tool\ndef get_weather(city):\n    return \"Sunny in \" + city\n\nawait ai.step(\"Set a timer for fifteen minutes. Tools: set_timer(minutes).\")\n\nstep = await ai.step(\"Remind my mum about the plants. Tools: set_timer(minutes), get_weather(city).\")\nprint(\"MODEL WANTED:\", step.tool)\n\ntry:\n    ai.run_tool(step.tool, step.args)\nexcept KeyError:\n    print(\"UNKNOWN TOOL:\", step.tool)\n",
+      "theory": {
+        "title": "It made one up",
+        "body": "You gave it two tools. It asked for `send_email`, which you never wrote.\n\nThis is the same behaviour as lesson 1's confident wrong answer, wearing different clothes. The model produced something plausible. Plausible is not the same as real.\n\nIt matters more here than it did in lesson 1, because a tool call is an **action**. A wrong sentence is embarrassing. A wrong action is a thing that actually happened to somebody.\n\nSo the rule for the rest of the module: **nothing runs that you did not write.**"
+      },
+      "teacherNote": "Answer: try ai.run_tool(...) except KeyError: print UNKNOWN TOOL: and the name. The first ai.step is there to consume the earlier recorded call so this one arrives. Land the sentence about a wrong action versus a wrong answer; lesson 7's guardrails are built on it.",
+      "teacherKey": {
+        "teaches": "A model can name a tool that does not exist, so a call must fail safely when the tool is unknown."
+      },
+      "cta": {
+        "action": "open-editor",
+        "label": "Open invented_tool.py"
+      }
+    },
+    {
+      "id": "card-refuse",
+      "title": "Agent Card: what it refuses",
+      "whatYoullLearn": "Every refusal you built is a promise worth writing down",
+      "estimatedMinutes": 11,
+      "conceptIds": [
+        "ai-engineering"
+      ],
+      "instructions": "Add today's line to your Agent Card.",
+      "theory": {
+        "title": "Write down what it will not do",
+        "body": "Today your agent stopped dying. Add that to the card:\n\n**What happens when the model gets it wrong.** One line. It refuses the call, says why, and keeps running.\n\nThat sentence is worth more to the person adopting your agent than any feature you could list. It is the difference between software that fails safely and software that fails on them."
+      },
+      "teacherNote": "This is the first line on the card that describes behaviour under failure, which is what a handover document is actually for.",
+      "teacherKey": {
+        "teaches": "The card states what the agent does when the model gets it wrong."
+      }
+    }
+  ]
+}

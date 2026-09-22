@@ -3,6 +3,9 @@
   "ids": [
     "agent-l1-full-command",
     "agent-l2-structure",
+    "agent-l3-prompt-is-code",
+    "agent-l4-give-it-hands",
+    "agent-l5-wrong-tool",
     "archery-game",
     "blip-l1-hatch",
     "blip-l2-feed-it",

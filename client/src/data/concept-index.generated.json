@@ -66,6 +66,98 @@
     ]
   },
   {
+    "id": "agent-l3-prompt-is-code",
+    "tasks": [
+      {
+        "id": "not-a-message",
+        "conceptIds": [
+          "prompt-anatomy"
+        ]
+      },
+      {
+        "id": "vague-vs-sharp",
+        "conceptIds": [
+          "prompt-anatomy",
+          "prompt-engineering"
+        ]
+      },
+      {
+        "id": "review-it",
+        "conceptIds": [
+          "prompt-engineering"
+        ]
+      },
+      {
+        "id": "card-line",
+        "conceptIds": [
+          "ai-engineering"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "agent-l4-give-it-hands",
+    "tasks": [
+      {
+        "id": "the-gap",
+        "conceptIds": [
+          "tool-calling"
+        ]
+      },
+      {
+        "id": "register-tool",
+        "conceptIds": [
+          "tool-calling",
+          "function-calling"
+        ]
+      },
+      {
+        "id": "read-trace",
+        "conceptIds": [
+          "tool-calling",
+          "debugging"
+        ]
+      },
+      {
+        "id": "card-touch",
+        "conceptIds": [
+          "ai-engineering"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "agent-l5-wrong-tool",
+    "tasks": [
+      {
+        "id": "untrusted",
+        "conceptIds": [
+          "tool-calling"
+        ]
+      },
+      {
+        "id": "wrong-type",
+        "conceptIds": [
+          "tool-calling",
+          "debugging"
+        ]
+      },
+      {
+        "id": "invented-tool",
+        "conceptIds": [
+          "tool-calling",
+          "hallucination-mitigation"
+        ]
+      },
+      {
+        "id": "card-refuse",
+        "conceptIds": [
+          "ai-engineering"
+        ]
+      }
+    ]
+  },
+  {
     "id": "archery-game",
     "tasks": [
       {
