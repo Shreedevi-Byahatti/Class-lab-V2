@@ -4,7 +4,7 @@
     "course": "coding",
     "gradeBand": "K-2",
     "audience": "demo",
-    "title": "Coding \u00b7 Grades K-2 (Demo)",
+    "title": "Coding · Grades K-2 (Demo)",
     "moduleIds": [
       "robo-adventures"
     ]
@@ -14,7 +14,7 @@
     "course": "coding",
     "gradeBand": "1-2",
     "audience": "demo",
-    "title": "Coding \u00b7 Grades 1-2 (Demo)",
+    "title": "Coding · Grades 1-2 (Demo)",
     "moduleIds": [
       "coding-taster"
     ]
@@ -24,7 +24,7 @@
     "course": "coding",
     "gradeBand": "1-2",
     "audience": "paid",
-    "title": "Coding Fundamentals \u00b7 Grades 1-2",
+    "title": "Coding Fundamentals · Grades 1-2",
     "moduleIds": [
       "coding-fundamentals",
       "teach-the-machine"
@@ -35,7 +35,7 @@
     "course": "coding",
     "gradeBand": "3-5",
     "audience": "demo",
-    "title": "Coding \u00b7 Grades 3-5 (Demo)",
+    "title": "Coding · Grades 3-5 (Demo)",
     "moduleIds": [
       "game-makers"
     ]
@@ -45,7 +45,7 @@
     "course": "coding",
     "gradeBand": "5-6",
     "audience": "demo",
-    "title": "Coding \u00b7 Grades 5-6 (Demo)",
+    "title": "Coding · Grades 5-6 (Demo)",
     "moduleIds": [
       "hero-arcade"
     ]
@@ -55,7 +55,7 @@
     "course": "coding",
     "gradeBand": "7-8",
     "audience": "demo",
-    "title": "Coding \u00b7 Grades 7-8 (Demo)",
+    "title": "Coding · Grades 7-8 (Demo)",
     "moduleIds": [
       "python-studio"
     ]
@@ -65,7 +65,7 @@
     "course": "coding",
     "gradeBand": "5-7",
     "audience": "demo",
-    "title": "Coding \u00b7 Grades 5-7 (Demo)",
+    "title": "Coding · Grades 5-7 (Demo)",
     "moduleIds": [
       "web-builders"
     ]
@@ -75,7 +75,7 @@
     "course": "math",
     "gradeBand": "1",
     "audience": "demo",
-    "title": "Math \u00b7 Grade 1 (Demo)",
+    "title": "Math · Grade 1 (Demo)",
     "moduleIds": [
       "number-bonds"
     ]
@@ -85,7 +85,7 @@
     "course": "math",
     "gradeBand": "2",
     "audience": "demo",
-    "title": "Math \u00b7 Grade 2 (Demo)",
+    "title": "Math · Grade 2 (Demo)",
     "moduleIds": [
       "place-value"
     ]
@@ -95,7 +95,7 @@
     "course": "math",
     "gradeBand": "3",
     "audience": "demo",
-    "title": "Math \u00b7 Grade 3 (Demo)",
+    "title": "Math · Grade 3 (Demo)",
     "moduleIds": [
       "fractions"
     ]
@@ -105,7 +105,7 @@
     "course": "math",
     "gradeBand": "4",
     "audience": "demo",
-    "title": "Math \u00b7 Grade 4 (Demo)",
+    "title": "Math · Grade 4 (Demo)",
     "moduleIds": [
       "fraction-operations"
     ]
@@ -115,7 +115,7 @@
     "course": "math",
     "gradeBand": "5",
     "audience": "demo",
-    "title": "Math \u00b7 Grade 5 (Demo)",
+    "title": "Math · Grade 5 (Demo)",
     "moduleIds": [
       "coordinate-plane"
     ]
@@ -125,7 +125,7 @@
     "course": "math",
     "gradeBand": "6",
     "audience": "demo",
-    "title": "Math \u00b7 Grade 6 (Demo)",
+    "title": "Math · Grade 6 (Demo)",
     "moduleIds": [
       "four-quadrant-plane"
     ]
@@ -135,7 +135,7 @@
     "course": "math",
     "gradeBand": "7",
     "audience": "demo",
-    "title": "Maths \u00b7 Grade 7 (Demo)",
+    "title": "Maths · Grade 7 (Demo)",
     "moduleIds": [
       "probability-simple-events"
     ]
@@ -145,7 +145,7 @@
     "course": "math",
     "gradeBand": "8",
     "audience": "demo",
-    "title": "Maths \u00b7 Grade 8 (Demo)",
+    "title": "Maths · Grade 8 (Demo)",
     "moduleIds": [
       "linear-relationships"
     ]
@@ -155,7 +155,7 @@
     "course": "coding",
     "gradeBand": "3-5",
     "audience": "paid",
-    "title": "AI Studio \u00b7 Grades 3-5",
+    "title": "AI Studio · Grades 3-5",
     "moduleIds": [
       "how-ai-works"
     ]
@@ -165,7 +165,7 @@
     "course": "coding",
     "gradeBand": "6-8",
     "audience": "paid",
-    "title": "AI Studio \u00b7 Grades 6-8",
+    "title": "AI Studio · Grades 6-8",
     "moduleIds": [
       "build-an-ai-agent"
     ]
