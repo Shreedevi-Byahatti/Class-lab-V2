@@ -72,6 +72,8 @@ const browser = await chromium.launch({ ...(process.env.CHROMIUM ? { executableP
   check("no page errors on the way in", jErrors.length === 0, jErrors.slice(0, 2).join(" | "));
   await ctx.close();
 }
+// One report is enough to prove the path; ten would just be noise in the table.
+let reportSent = false;
 const files = (await readdir(DIR)).filter((f) => /^agent-l\d.*\.json$/.test(f)).sort(
   (a, b) => (+a.match(/l(\d+)/)[1]) - (+b.match(/l(\d+)/)[1]),
 );
@@ -103,6 +105,30 @@ for (const f of files) {
     if (await start.count()) await start.click();
     await page.waitForTimeout(1500);
     check("intro overlay closes", (await page.locator("div.fixed.inset-0").count()) === 0);
+  }
+
+  // Report-a-problem is teacher/admin only (lib/roles.ts), so it must be there
+  // for the session this runs as. Assert the RESPONSE, not the confirmation:
+  // submit is fire-and-forget, so the modal says "Thanks, sent!" even when the
+  // POST failed, and the happy message alone proves nothing.
+  const reportBtn = page.locator('button[aria-label="Report a problem"]');
+  check("Report a problem is reachable from the lesson", (await reportBtn.count()) > 0);
+  if (!reportSent && (await reportBtn.count())) {
+    reportSent = true;
+    let status = 0;
+    page.on("response", (r) => { if (r.url().includes("/api/report")) status = r.status(); });
+    await reportBtn.click();
+    await page.waitForTimeout(800);
+    const area = page.locator("button").filter({ hasText: "Lesson text" }).first();
+    check("the report modal offers an area to pick", (await area.count()) > 0);
+    if (await area.count()) {
+      await area.click();
+      await page.waitForTimeout(300);
+      await page.locator("button").filter({ hasText: "Send report" }).first().click({ force: true });
+      for (let k = 0; k < 12 && !status; k++) await page.waitForTimeout(500);
+      check("the report reaches the API", status === 200, `POST /api/report -> ${status || "no request"}`);
+      check("and the modal confirms it", (await page.locator("body").innerText()).includes("Thanks, sent!"));
+    }
   }
 
   // Walk the lesson SEQUENTIALLY, the way a student does: each step is reached
@@ -210,6 +236,34 @@ for (const f of files) {
 
   const realErrors = pageErrors.filter((e) => !/supabaseUrl/i.test(e));
   check("no page errors", realErrors.length === 0, realErrors.slice(0, 2).join(" | "));
+
+  /* ── phase 2: the way OUT ────────────────────────────────────────────────
+   * A lesson does not end on its last step. The work is supposed to land in
+   * the portfolio, and a teacher who hits a problem reaches for Report. Like
+   * the journey in, neither surface was opened once while this module was
+   * built, so neither was known to work for it. Both are checked here, in the
+   * context that just finished the lesson, so they cost no extra playthrough. */
+  const shipped = await page.evaluate((id) => {
+    try {
+      const s = JSON.parse(localStorage.getItem("class-lab-v1") || "{}");
+      return s?.state?.projects?.[id]?.completedAt ?? null;
+    } catch { return null; }
+  }, lesson.id);
+  check("finishing the last step SHIPS the lesson", !!shipped);
+
+  // The portfolio is where the finished lesson is supposed to appear.
+  await page.goto(`http://localhost:${PORT}/portfolio`, { waitUntil: "domcontentloaded", timeout: 60000 });
+  await page.waitForTimeout(2500);
+  const card = page.locator(`a[href="/projects/${lesson.id}"]`).first();
+  check("the portfolio has a card for the lesson", (await card.count()) > 0);
+  if (await card.count()) {
+    // innerText applies text-transform, so the status reads COMPLETED here.
+    const txt = (await card.innerText()).replace(/\s+/g, " ").trim();
+    const plain = lesson.title.replace(/\s*\p{Extended_Pictographic}.*$/u, "").trim();
+    check("the card names the lesson, not its id", new RegExp(plain.slice(0, 18).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i").test(txt), txt.slice(0, 90));
+    check("the card says the lesson is shipped", /completed/i.test(txt) && /shipped/i.test(txt), txt.slice(0, 90));
+  }
+
   await ctx.close();
 }
 
