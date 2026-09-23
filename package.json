@@ -9,7 +9,7 @@
     "typecheck": "pnpm -r typecheck",
     "gen:concept-index": "node scripts/gen-concept-index.mjs",
     "gen:catalog": "node scripts/gen-catalog.mjs",
-    "validate:lessons": "node scripts/blockly-inject-order-check.mjs && node scripts/gen-concept-index.mjs --check && node scripts/gen-catalog.mjs --check && node scripts/teacher-key-check.mjs && node scripts/gen-lesson-tiles.mjs --check && node scripts/doodle-vocab-check.mjs && node scripts/doodle-assessment-check.mjs && node scripts/doodle-title-check.mjs && node scripts/doodle-pacing-check.mjs && node scripts/cassette-check.mjs && pnpm -F @class-lab/api exec tsx ../scripts/validate-lessons.ts",
+    "validate:lessons": "node scripts/blockly-inject-order-check.mjs && node scripts/gen-concept-index.mjs --check && node scripts/gen-catalog.mjs --check && node scripts/teacher-key-check.mjs && node scripts/gen-lesson-tiles.mjs --check && node scripts/doodle-vocab-check.mjs && node scripts/doodle-assessment-check.mjs && node scripts/doodle-title-check.mjs && node scripts/doodle-pacing-check.mjs && node scripts/cassette-check.mjs && node scripts/lesson-consistency-check.mjs && pnpm -F @class-lab/api exec tsx ../scripts/validate-lessons.ts",
     "check:teacher-key": "node scripts/teacher-key-check.mjs",
     "eval:trainer": "pnpm -F @class-lab/api exec tsx ../scripts/eval-trainer.ts",
     "check:doodle": "pnpm -F @class-lab/api exec tsx ../scripts/doodle-check.ts",
@@ -50,6 +50,7 @@
     "check:blockly-order": "node scripts/blockly-inject-order-check.mjs",
     "eval:agent": "node scripts/eval-agent.mjs",
     "check:cassettes": "node scripts/cassette-check.mjs",
+    "check:consistency": "node scripts/lesson-consistency-check.mjs",
     "playtest:agent": "node scripts/agent-playtest.mjs",
     "record:cassettes": "node scripts/record-cassettes.mjs"
   },
