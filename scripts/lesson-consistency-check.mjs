@@ -67,6 +67,16 @@ const EXT_MIME = {
 
 let labelsChecked = 0;
 let outputsChecked = 0;
+let carriesChecked = 0;
+// Every lesson by id, so a carryFiles reference can be resolved to the lesson
+// that is supposed to write the file.
+const byId = {};
+for (const f of (await readdir(PROJ)).filter((n) => n.endsWith(".json"))) {
+  try {
+    const l = JSON.parse(await readFile(new URL(f, PROJ), "utf8"));
+    if (l && l.id) byId[l.id] = l;
+  } catch { /* the per-lesson loop reports unreadable files */ }
+}
 
 for (const f of (await readdir(PROJ)).filter((n) => n.endsWith(".json"))) {
   let lesson;
@@ -123,7 +133,26 @@ for (const f of (await readdir(PROJ)).filter((n) => n.endsWith(".json"))) {
       }
     }
   }
-  for (const name of produced) {
+    // ── THE LEDGER: every carryFiles.from must name a real lesson, and some
+  //    step of it must actually write the file. A typo here is silent: the
+  //    carry simply never happens and the child is handed a blank card in a
+  //    lesson that says it is finishing last week's work.
+  for (const c of lesson.carryFiles ?? []) {
+    carriesChecked += 1;
+    const src = byId[c.from];
+    if (!src) {
+      problems.push(`${lesson.id}: carryFiles names "${c.from}", which is not a lesson`);
+      continue;
+    }
+    const writes = (src.tasks ?? []).some(
+      (t) => (t.intendedSolution ?? "").includes(c.file) || (t.starterCode ?? "").includes(c.file),
+    );
+    if (!writes) {
+      problems.push(`${lesson.id}: carries "${c.file}" from ${c.from}, but no step there writes it`);
+    }
+  }
+
+for (const name of produced) {
     outputsChecked += 1;
     const ext = (name.split(".").pop() ?? "").toLowerCase();
     const mime = EXT_MIME[ext];
@@ -180,5 +209,6 @@ if (problems.length) {
 console.log(
   `✓ lesson consistency: ${labelsChecked} cta label(s) name their real file · ` +
     `${outputsChecked} declared output(s) are storable · ` +
+    `${carriesChecked} carried file(s) resolve · ` +
     `${manifestLessons} manifest lesson(s) match their file`,
 );

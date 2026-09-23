@@ -34,6 +34,11 @@ export function buildBugReportRow(b: Record<string, unknown>, userAgent: string 
       let working: Record<string, unknown> = ctx;
       for (const key of SHED_ORDER) {
         if (JSON.stringify(working).length <= MAX_CONTEXT) break;
+        // Only shed a key that is actually THERE. Marking an absent one added
+        // ~35 bytes to a blob we are trying to shrink, and told triage a field
+        // had been dropped when it was never sent — a Blockly lesson has no
+        // `code`, a report filed before any Run has no `run_output`.
+        if (!(key in working)) continue;
         working = { ...working, [key]: marker(ctx[key]) };
       }
       // Still over after every rung: store it anyway rather than losing the
