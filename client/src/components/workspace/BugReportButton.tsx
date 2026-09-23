@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { apiReportBug } from "@/lib/api";
 import { useStore } from "@/store";
-import { getReportContext } from "@/lib/reportContext";
+import { buildCodeSnapshot, getReportContext } from "@/lib/reportContext";
 import { canReportBugs } from "@/lib/roles";
 
 /**
@@ -36,12 +36,16 @@ export function BugReportButton({
   taskId,
   stepLabel,
   activeTab,
+  codeTabs,
 }: {
   projectId: string;
   taskId?: string;
   stepLabel?: string;
   /** Which surface/tab is focused (id), so the report records where they were. */
   activeTab?: string;
+  /** The open code files, so the report can carry what the child actually
+   *  typed. Ids match the `codeBuffers` keys; filenames are the tab labels. */
+  codeTabs?: { id: string; filename: string }[];
 }) {
   const project = useStore((s) => s.projects[projectId]);
   const program = project?.appLabProjects?.[projectId]?.blocks;
@@ -88,6 +92,10 @@ export function BugReportButton({
           run_result: taskId ? (won ? "won" : completed ? "completed" : "not-solved") : null,
           // The kid's current block program, lets us re-run the exact failure.
           program: program ?? null,
+          // …and the same thing for a code lesson: the source in the editor.
+          // Without this a Python lesson reported `program: null` and nothing
+          // else, so triage could not see the code that failed.
+          code: buildCodeSnapshot(project?.codeBuffers, codeTabs, activeTab),
         },
       });
     } catch {

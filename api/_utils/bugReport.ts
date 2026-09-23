@@ -15,7 +15,8 @@ const MAX_CONTEXT = 60_000;
 export function buildBugReportRow(b: Record<string, unknown>, userAgent: string | undefined) {
   // Cap the context blob, but preserve the HIGH-VALUE diagnostics (device, open
   // beat, run result, recent console errors). The bloat is almost always the
-  // kid's Blockly `program`, so shed that first, then console_errors as a last
+  // kid's Blockly `program`, so shed that first, then their `code` (already
+  // capped client-side, so this is a backstop), then console_errors as a last
   // resort — never blind triage by dropping the whole blob.
   let context: unknown = null;
   try {
@@ -31,13 +32,21 @@ export function buildBugReportRow(b: Record<string, unknown>, userAgent: string 
         if (JSON.stringify(noProgram).length <= MAX_CONTEXT) {
           context = noProgram;
         } else {
-          context = {
+          const noCode = {
             ...noProgram,
-            console_errors: {
-              dropped: true,
-              count: Array.isArray(ctx.console_errors) ? ctx.console_errors.length : 0,
-            },
+            code: { dropped: true, bytes: JSON.stringify(ctx.code ?? null).length },
           };
+          if (JSON.stringify(noCode).length <= MAX_CONTEXT) {
+            context = noCode;
+          } else {
+            context = {
+              ...noCode,
+              console_errors: {
+                dropped: true,
+                count: Array.isArray(ctx.console_errors) ? ctx.console_errors.length : 0,
+              },
+            };
+          }
         }
       }
     }
