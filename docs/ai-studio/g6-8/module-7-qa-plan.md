@@ -414,3 +414,62 @@ ahead, or a new device.
 
 **Verdict: pass.** Worth knowing rather than fixing: if a future lesson opens on
 a code step, it inherits this and the reading-time cushion will not be there.
+
+## T7 · Accessibility & device — PASS at 1024 and above, FAIL at 768
+
+### Viewports
+
+Automated reachability passed everywhere — every control present, no horizontal
+document scroll, nothing offscreen at 1440, 1280, 1024 or 768. **Then I looked
+at the screenshots, and 768 is not usable.**
+
+| Size | Verdict |
+|---|---|
+| 1440 laptop | fine |
+| 1280 small laptop | fine |
+| **1024 iPad landscape** | **usable** — 620px editor; long lines clip at the right edge |
+| **768 iPad portrait** | **NOT usable for code steps** |
+
+At 768 the code is cut mid-line (`answer = await ai.a…`) and the Key / ✨AI /
+Run buttons sit **on top of** the first lines of code. The editor holds a 620px
+width at both sizes, so the centre column is simply clipped by the viewport —
+and **collapsing the Files panel does not rescue it** (620px → 620px at 768;
+620 → 637 at 1024).
+
+**The long-line clipping is not our content.** Our longest starter line is 94
+characters; the shipped `hero-comic-studio` runs to 121. This is the platform's
+three-column layout, not Module 7.
+
+**Recommendation:** state 1024 landscape as the minimum supported size for
+code steps, rather than pretending portrait works. A real fix is a responsive
+layout change, which is platform work well beyond this module.
+
+### Keyboard
+
+- **The step CTA is firable by keyboard alone** — tab to it, Enter, step
+  completes. Verified.
+- Visible focus indicators are present.
+- **The intro modal does not trap focus.** Its own button is tab stop **24**,
+  after 23 stops through the controls sitting behind it. Reachable, so not a
+  blocker, but it is a genuine weakness and it is platform-level
+  (`ProjectIntroOverlay`), not Module 7.
+
+*Correction to my own first run:* I initially reported "step CTA NOT firable".
+That was my test, not the product — my intro-dismissal regex `/let's/` matched
+**"I understand, let's go"** (the step CTA, behind the modal) and consumed it
+before the second loop could find it. The same wrong-button class of bug that
+bit the playtest earlier.
+
+## T8 · Cross-browser — PASS
+
+This repo has two paid-for Safari scars, and Pyodide + CodeMirror + Pillow is a
+heavier stack than either of them. Both engines had to be installed
+(`browsers:install` fetches chromium only).
+
+| Engine | Intro | Editor | Pyodide run completes | Output |
+|---|---|---|---|---|
+| **WebKit (Safari)** | y | y | **YES** | `ANSWER: Fresh, crunchy ingredients for texture.` |
+| **Firefox** | y | y | **YES** | same |
+
+No page errors in either. A full code step — cassette replay, Python execution,
+grading and completion — works on all three engines.
