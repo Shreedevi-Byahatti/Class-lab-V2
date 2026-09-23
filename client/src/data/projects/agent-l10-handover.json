@@ -58,6 +58,9 @@
       "teacherNote": "Hold the line on silence — the instinct to jump in is enormous. If the person cannot be there in class, a classmate stands in and the real handover happens at home.",
       "teacherKey": {
         "teaches": "A real user's hesitations are defects in the software, not in the user."
+      },
+      "handsOnOffScreen": {
+        "leaves": "a written list of every place the person hesitated"
       }
     },
     {
@@ -106,6 +109,9 @@
       "teacherNote": "Put the day in writing somewhere the child will see it. The report-back lands at the start of module 8 lesson 1, and without it the module's outcome is a claim rather than a result.",
       "teacherKey": {
         "teaches": "Hand over the card, then agree a date to collect the three report-back questions."
+      },
+      "handsOnOffScreen": {
+        "leaves": "the printed card in their hands, and an agreed day to ask"
       }
     },
     {

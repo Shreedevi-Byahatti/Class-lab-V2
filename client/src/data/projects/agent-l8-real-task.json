@@ -77,6 +77,9 @@
       "teacherNote": "If the person is not available in class, the child can use a task they have watched that person do — but they must confirm it with them before lesson 10.",
       "teacherKey": {
         "teaches": "Four interview questions, and the fourth one sets the design constraint."
+      },
+      "handsOnOffScreen": {
+        "leaves": "the four answers, written in the person's own words"
       }
     },
     {
@@ -125,6 +128,9 @@
       "teacherNote": "Be ruthless here. A child who leaves this class with a two-tool, two-step job will ship in lesson 10. A child with an ambitious brief will not, and the module's whole outcome is the handover.",
       "teacherKey": {
         "teaches": "Scope is cut to what can be built in one class, and the cut is written down."
+      },
+      "handsOnOffScreen": {
+        "leaves": "the cut-down job sentence, on the Agent Card"
       }
     }
   ],

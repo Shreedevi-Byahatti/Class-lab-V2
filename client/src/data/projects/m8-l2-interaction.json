@@ -25,7 +25,7 @@
   "tasks": [
     {
       "id": "three-seconds",
-      "title": "Three seconds is a long time",
+      "title": "Three seconds",
       "whatYoullLearn": "Why latency is a design problem first",
       "estimatedMinutes": 8,
       "conceptIds": [

@@ -25,7 +25,7 @@
   "tasks": [
     {
       "id": "assert-equal",
-      "title": "assertEqual is useless here",
+      "title": "assertEqual fails you",
       "whatYoullLearn": "Why your usual test does not work",
       "estimatedMinutes": 8,
       "conceptIds": [
@@ -82,7 +82,7 @@
     },
     {
       "id": "three-graders",
-      "title": "Grade one reply, three ways",
+      "title": "One reply, three ways",
       "whatYoullLearn": "Watching graders disagree",
       "estimatedMinutes": 16,
       "conceptIds": [

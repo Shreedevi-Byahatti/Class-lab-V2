@@ -61,7 +61,7 @@
     },
     {
       "id": "it-came-back-wrong",
-      "title": "When you cannot use the reply",
+      "title": "An unusable reply",
       "whatYoullLearn": "Detecting a bad reply before showing it",
       "estimatedMinutes": 16,
       "conceptIds": [
@@ -87,7 +87,7 @@
     },
     {
       "id": "api-down",
-      "title": "When there is no reply at all",
+      "title": "No reply at all",
       "whatYoullLearn": "Surviving the API being down",
       "estimatedMinutes": 14,
       "conceptIds": [
@@ -113,7 +113,7 @@
     },
     {
       "id": "card-line",
-      "title": "What happens when it is wrong",
+      "title": "Card: on a bad day",
       "whatYoullLearn": "The most reassuring line on the sheet",
       "estimatedMinutes": 7,
       "conceptIds": [

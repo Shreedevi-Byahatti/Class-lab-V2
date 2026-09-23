@@ -25,7 +25,7 @@
   "tasks": [
     {
       "id": "same-prompt-twice",
-      "title": "Nothing changed, and it moved",
+      "title": "It moved on its own",
       "whatYoullLearn": "Why one run is not a fact",
       "estimatedMinutes": 8,
       "conceptIds": [
@@ -61,7 +61,7 @@
     },
     {
       "id": "three-runs",
-      "title": "Score the same prompt, three times",
+      "title": "Score it three times",
       "whatYoullLearn": "Measuring the spread",
       "estimatedMinutes": 18,
       "conceptIds": [
@@ -113,7 +113,7 @@
     },
     {
       "id": "peer-review",
-      "title": "Somebody else reads your suite",
+      "title": "Swap suites",
       "whatYoullLearn": "The review that catches what you forgot to test",
       "estimatedMinutes": 5,
       "conceptIds": [

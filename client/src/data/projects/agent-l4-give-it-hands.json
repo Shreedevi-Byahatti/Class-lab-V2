@@ -121,7 +121,7 @@
     },
     {
       "id": "card-touch",
-      "title": "Agent Card: what it may touch",
+      "title": "Card: what it touches",
       "whatYoullLearn": "Tools are the agent's reach, and reach belongs on the card",
       "estimatedMinutes": 10,
       "conceptIds": [

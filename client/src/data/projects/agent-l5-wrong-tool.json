@@ -138,7 +138,7 @@
     },
     {
       "id": "card-refuse",
-      "title": "Agent Card: what it refuses",
+      "title": "Card: what it refuses",
       "whatYoullLearn": "Every refusal you built is a promise worth writing down",
       "estimatedMinutes": 11,
       "conceptIds": [

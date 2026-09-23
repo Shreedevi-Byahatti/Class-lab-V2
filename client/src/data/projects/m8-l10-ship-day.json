@@ -58,6 +58,9 @@
       "cta": {
         "action": "next",
         "label": "Continue"
+      },
+      "handsOnOffScreen": {
+        "leaves": "a written list of where both users hesitated"
       }
     },
     {
@@ -106,6 +109,9 @@
       "cta": {
         "action": "next",
         "label": "Continue"
+      },
+      "handsOnOffScreen": {
+        "leaves": "the printed results sheet, and an agreed day to ask"
       }
     },
     {
