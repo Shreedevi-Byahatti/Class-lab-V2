@@ -208,19 +208,35 @@ is a compile error rather than a gate quietly reading the wrong list.
 
 ---
 
-## G-F · Playing is part of done, not a special occasion
+## G-F · Playing is part of done, not a special occasion  — BUILT
 
-`pnpm playtest:agent` exists and plays all ten lessons. It is the only gate that
-found any of this, and it needs three things to stay useful:
+**Done.** `pnpm playtest:agent:all` (`scripts/agent-playtest-all.mjs`) brings up
+vite and the API, plays, and tears both down. The ladder is written into
+`engineering-track.md`.
 
-1. **It runs before any lesson is called done** — added to the module's gate
-   ladder in `engineering-track.md`.
-2. **It needs the API up against staging.** `.env.staging` + no AI keys loaded.
-   Worth a `pnpm playtest:agent:setup` that starts both servers correctly, since
-   the three failed attempts at the start were all environment, not lessons.
-3. **Its assertions read the store, not the screen.** These lessons render no
-   console drawer, so `"Step complete"` never appears in the DOM. Anyone writing
-   a new playtest will hit this; it is written down in the script's header.
+The setup script exists because **a playtest that is hard to start correctly is
+a playtest nobody runs**, and the first three attempts here failed for
+environment reasons and none for lesson reasons: the client env was in
+`client/.env.local` when vite's `envDir` is the repo root, and the API was down,
+which leaves Run a silent no-op because these lessons render no console drawer.
+
+**Its most important behaviour is refusing to run.** CLAUDE.md section 4: `.env`,
+`api/.env` and `client/.env` all still point at PRODUCTION Supabase, so an API
+started by accident with those would let a playtest write to real classroom
+data. The script therefore:
+
+- reads staging credentials **only** from `.env.staging` (`STAGING_*`), never
+  falling back to `api/.env`;
+- compares the resolved URL against every Supabase URL in the production env
+  files and **aborts on a match**;
+- passes **no** AI provider key to the API, so nothing can spend.
+
+Both abort paths are tested and exit 2:
+
+```
+ABORT: the staging Supabase URL is identical to one configured in a production env file.
+Refusing to start an API that would write to real classroom data.
+```
 
 ---
 
