@@ -377,3 +377,40 @@ headers. Raise it as its own piece of work, not inside this module.
 The `ai-as-tool` concept card now renders on L1 step 3 reading *"AI is a tool.
 You bring the idea. AI does the drawing."* That copy was written for the
 image-generation lessons and is wrong for an agent module. Content track.
+
+## T9 · Performance in a real class — PASS
+
+Measured against the **production build** (`vite preview`), not the dev server.
+That distinction mattered: the first measurement showed 21.5 MB of "app" bytes,
+which was vite serving hundreds of unminified modules. The real figure is 5.3 MB.
+
+| Profile | Lesson on screen | Python runtime ready | Run → verdict |
+|---|---|---|---|
+| office broadband | 0.3s | ~2s | **0.5s** |
+| school wifi 5 Mbps / 100ms | 3.1s | **17s** | 0.5s |
+| poor wifi 1.5 Mbps / 300ms | 9.9s | **54s** | 0.5s |
+
+**Bytes (production):** app **5.3 MB** · Pyodide + Pillow **12.5 MB** from the
+CDN · ~18 MB on a first visit, and the runtime is cached thereafter.
+
+**Run-to-verdict is 0.5s once warm**, comfortably inside the 3s bar.
+
+### Why the 54s does not bite, and the one place it could
+
+The runtime downloads eagerly on mount while the child reads. **Nine of the ten
+lessons open with 6 to 18 minutes of reading before the first code step**, so
+the download is invisible:
+
+| Lesson | Opens on | Minutes before the first code step |
+|---|---|---|
+| L1, L2, L3, L5, L6, L7, L8, L9, L10 | a teach step | 6 – 18 |
+| **L4 · Give It Hands** | **a code step** | **0** |
+
+L4 is the single lesson where a child could sit in front of an editor waiting
+for the runtime. In practice it is **lesson four**: by then L1 to L3 have each
+warmed the same CDN files and the browser has them cached. The exposure is a
+child who starts at L4 on a cold cache and a poor connection — a teacher jumping
+ahead, or a new device.
+
+**Verdict: pass.** Worth knowing rather than fixing: if a future lesson opens on
+a code step, it inherits this and the reading-time cushion will not be there.
