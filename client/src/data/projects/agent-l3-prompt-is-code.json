@@ -29,7 +29,7 @@
       "whatYoullLearn": "A prompt lives in your repo, so it is code",
       "estimatedMinutes": 8,
       "conceptIds": [
-        "prompt-anatomy"
+        "model-vs-prompt"
       ],
       "instructions": "Read the panel, then move on.",
       "theory": {
@@ -65,7 +65,7 @@
       "whatYoullLearn": "A constrained prompt returns something a program can use",
       "estimatedMinutes": 14,
       "conceptIds": [
-        "prompt-anatomy",
+        "model-vs-prompt",
         "prompt-engineering"
       ],
       "language": "python",
@@ -76,9 +76,9 @@
       "intendedSolution": "from classlab import ai\n\nPROMPT_V1 = \"When should I water the plants?\"\nPROMPT_V2 = (\n    \"Answer with one word only, no punctuation, no explanation. \"\n    \"When should I water the plants?\"\n)\n\nprint(\"V1:\", await ai.ask(PROMPT_V1))\nprint(\"V2:\", await ai.ask(PROMPT_V2))\n",
       "theory": {
         "title": "Say what shape the answer must be",
-        "body": "V1 asked a question. V2 asked a question **and specified the answer's shape**.\n\nV2 says three things V1 did not: how long the answer may be, that punctuation is out, and that explanation is out. Each one removes a way for the reply to be unusable."
+        "body": "V1 asked a question. V2 asked a question **and specified the answer's shape**.\n\nV2 says three things V1 did not: how long the answer may be, that punctuation is out, and that explanation is out. Each one removes a way for the reply to be unusable.\n\n**About these answers.** They are a real recording of a model, played back in the order they were captured. If you change the question, you will still get the recorded answers back, because the recording cannot hear you. That is how this lesson stays the same for everybody, and it is worth knowing so a strange answer does not confuse you."
       },
-      "teacherNote": "Answer: PROMPT_V2 constrains length and forbids extras, e.g. \"Answer with one word only, no punctuation, no explanation.\" then the same question. Then print both with the V1: / V2: labels. Push back on vague constraints like \"be brief\" — brief is not a shape.",
+      "teacherNote": "Answer: PROMPT_V2 constrains length and forbids extras, e.g. \"Answer with one word only, no punctuation, no explanation.\" then the same question. Then print both with the V1: / V2: labels. Push back on vague constraints like \"be brief\" — brief is not a shape. RECORDED REPLAY: replies come back by call ORDER from a real recording, not by matching the prompt (lib/agent/cassette.ts). A child who edits the question still gets the recorded reply and the step still passes, so expect \"why did it say that?\" — the answer is that they are hearing a recording, and the code they wrote is what is being marked.",
       "teacherKey": {
         "teaches": "Constraining the answer's shape in the prompt is what makes the reply usable by a program."
       },

@@ -38,9 +38,9 @@
       "intendedSolution": "from classlab import ai\n\nnote = \"washing machine man coming sat morning, need to be in\"\n\nreply = await ai.ask(\"Tidy this note.\\n\\nNote: \" + note)\nprint(\"TIDY:\", reply)\n",
       "theory": {
         "title": "v1 works, and it is not good",
-        "body": "It ran. Now read it as a program would.\n\nIt came back as a **sentence**, not a list. Ask the same thing again and it might come back as bullets, or a numbered list, or with a bold heading. Your feature cannot rely on any of that."
+        "body": "It ran. Now read it as a program would.\n\nIt came back as a **sentence**, not a list. Ask the same thing again and it might come back as bullets, or a numbered list, or with a bold heading. Your feature cannot rely on any of that.\n\n**About these answers.** They are a real recording of a model, played back in the order they were captured. If you change the question, you will still get the recorded answers back, because the recording cannot hear you. That is how this lesson stays the same for everybody, and it is worth knowing so a strange answer does not confuse you."
       },
-      "teacherNote": "Answer: `reply = await ai.ask(\"Tidy this note.\\n\\nNote: \" + note)`. The recorded reply is a paragraph, on purpose. Do not fix it this lesson.",
+      "teacherNote": "Answer: `reply = await ai.ask(\"Tidy this note.\\n\\nNote: \" + note)`. The recorded reply is a paragraph, on purpose. Do not fix it this lesson. RECORDED REPLAY: replies come back by call ORDER from a real recording, not by matching the prompt (lib/agent/cassette.ts). A child who edits the question still gets the recorded reply and the step still passes, so expect \"why did it say that?\" — the answer is that they are hearing a recording, and the code they wrote is what is being marked.",
       "teacherKey": {
         "teaches": "v1 runs end to end and returns something a program cannot depend on."
       },

@@ -219,18 +219,18 @@ function PassRateDiagram() {
 }
 
 /* ── L6 · a change has to beat the WOBBLE ────────────────────────────────
- * The numbers on this figure are the real recording, not an illustration:
- * client/src/data/recordings/m8-notetidy-outputs.json, three identical runs
- * of one prompt scoring 13, 12 and 12 out of 16. The first draft of this
- * figure showed a tidy 67 -> 50 -> 83 regression, and three recording runs
- * proved no such regression existed. */
+ * These are the numbers the CHILD computes in the same lesson, from the real
+ * recordings embedded in their starter code: 5, 4 and 5 out of 6, three
+ * identical runs of one prompt. An earlier draft of this figure showed a tidy
+ * 67 -> 50 -> 83 regression that no recording supported, and then percentages
+ * from a larger sample than the child ever sees. Same measurement, one scale. */
 function RegressionDiagram() {
   const runs = [
-    { x: 30,  pct: 81, label: "run 1" },
-    { x: 118, pct: 75, label: "run 2" },
-    { x: 206, pct: 75, label: "run 3" },
+    { x: 30,  kept: 5, label: "run 1" },
+    { x: 118, kept: 4, label: "run 2" },
+    { x: 206, kept: 5, label: "run 3" },
   ];
-  const H = (p: number) => Math.round(p * 0.9);
+  const H = (k: number) => Math.round((k / 6) * 78);
   return (
     <Frame w={520} h={240}>
       <svg viewBox="0 0 520 240" width="100%" height="100%" className="absolute inset-0">
@@ -238,22 +238,20 @@ function RegressionDiagram() {
         <line x1={20} y1={152} x2={290} y2={152} stroke="#cbd5e1" strokeWidth={1.5} />
         {runs.map((r, i) => (
           <g key={r.label} style={fx("ld-rise", i * 0.14)}>
-            <rect x={r.x} y={152 - H(r.pct)} width={62} height={H(r.pct)} rx={7} fill="#94a3b8" />
-            <text x={r.x + 31} y={152 - H(r.pct) - 8} textAnchor="middle" fontSize={13} fontWeight="800" fill={INK}>{r.pct}%</text>
+            <rect x={r.x} y={152 - H(r.kept)} width={62} height={H(r.kept)} rx={7} fill="#94a3b8" />
+            <text x={r.x + 31} y={152 - H(r.kept) - 8} textAnchor="middle" fontSize={13} fontWeight="800" fill={INK}>{r.kept} of 6</text>
             <text x={r.x + 31} y={170} textAnchor="middle" fontSize={10} fontWeight="800" fill={SUB}>{r.label}</text>
           </g>
         ))}
-        {/* the band the noise lives in */}
         <g style={fx("ld-pop", 0.5)}>
-          <rect x={20} y={152 - H(81)} width={270} height={H(81) - H(75)} fill={GUARD} opacity={0.28} />
-          <text x={155} y={186} textAnchor="middle" fontSize={10} fontWeight="800" fill={INK}>six points of wobble</text>
+          <rect x={20} y={152 - H(5)} width={270} height={H(5) - H(4)} fill={GUARD} opacity={0.28} />
+          <text x={155} y={186} textAnchor="middle" fontSize={10} fontWeight="800" fill={INK}>one whole case of wobble</text>
         </g>
 
-        {/* a change that lands inside it */}
         <g style={fx("ld-rise", 0.62)}>
           <text x={412} y={26} textAnchor="middle" fontSize={10.5} fontWeight="800" fill={SUB}>YOUR NEW PROMPT</text>
-          <rect x={372} y={152 - H(79)} width={80} height={H(79)} rx={7} fill={MODEL} />
-          <text x={412} y={152 - H(79) - 8} textAnchor="middle" fontSize={13} fontWeight="800" fill={INK}>79%</text>
+          <rect x={372} y={152 - H(5)} width={80} height={H(5)} rx={7} fill={MODEL} />
+          <text x={412} y={152 - H(5) - 8} textAnchor="middle" fontSize={13} fontWeight="800" fill={INK}>5 of 6</text>
           <text x={412} y={170} textAnchor="middle" fontSize={10} fontWeight="800" fill={SUB}>v2</text>
         </g>
         <g style={fx("ld-pop", 0.78)}>
@@ -261,7 +259,7 @@ function RegressionDiagram() {
           <text x={412} y={198} textAnchor="middle" fontSize={10} fontWeight="800" fill={COVER_RED}>inside the wobble</text>
         </g>
         <g style={fx("ld-rise", 0.88)}>
-          <Caption cx={260} y={228} text="79% is not better than 75%. It is the same prompt on a different day." />
+          <Caption cx={260} y={228} text="5 is not better than 4. It is the same prompt on a different day." />
         </g>
       </svg>
     </Frame>
@@ -270,11 +268,14 @@ function RegressionDiagram() {
 
 /* ── L7 · what one user costs you ────────────────────────────────────────── */
 function CostModelDiagram() {
+  // Arithmetic checked, because this figure was wrong by 4.3x: "1 user" was
+  // already the monthly number and the last box multiplied by 4.3 a second
+  // time. 0.0004 x 8 = 0.0032 a week; x 4.3 = 0.0138 a month; x 30 = 0.41.
   const steps = [
-    { x: 16,  label: "1 call",   val: "$0.0004" },
-    { x: 148, label: "8 a week", val: "$0.0032" },
-    { x: 280, label: "1 user",   val: "$0.014" },
-    { x: 412, label: "a month",  val: "$0.06" },
+    { x: 16,  label: "1 call",        val: "$0.0004" },
+    { x: 148, label: "8 a week",      val: "$0.0032" },
+    { x: 280, label: "1 user, a month", val: "$0.014" },
+    { x: 412, label: "30 users",      val: "$0.41" },
   ];
   return (
     <Frame w={520} h={220}>
@@ -294,7 +295,7 @@ function CostModelDiagram() {
         <g style={fx("ld-rise", 0.62)}>
           <rect x={92} y={136} width={336} height={30} rx={15} fill="#f3eefe" stroke={YOU} strokeWidth={1.4} />
           <text x={260} y={156} textAnchor="middle" fontSize={11.5} fontWeight="800" fill={INK}>
-            30 users is about $1.80 a month
+            about 41 cents a month for a class of thirty
           </text>
         </g>
         <g style={fx("ld-rise", 0.76)}>
@@ -314,19 +315,19 @@ function TradeDiagram() {
           <rect x={26} y={40} width={200} height={104} rx={12} fill="#ffffff" stroke={MODEL} strokeWidth={2} />
           <text x={126} y={32} textAnchor="middle" fontSize={10.5} fontWeight="800" fill={SUB}>the bigger model</text>
           <text x={126} y={78} textAnchor="middle" fontSize={24} fontWeight="800" fill={INK}>83%</text>
-          <text x={126} y={104} textAnchor="middle" fontSize={12} fontWeight="800" fill={SUB}>$0.06 / user / month</text>
+          <text x={126} y={104} textAnchor="middle" fontSize={12} fontWeight="800" fill={SUB}>$0.014 / user / month</text>
           <text x={126} y={126} textAnchor="middle" fontSize={10} fontWeight="700" fill={SUB}>2.1s a call</text>
         </g>
         <g style={fx("ld-rise", 0.18)}>
           <rect x={294} y={40} width={200} height={104} rx={12} fill="#ffffff" stroke={GUARD} strokeWidth={2} />
           <text x={394} y={32} textAnchor="middle" fontSize={10.5} fontWeight="800" fill={SUB}>the cheaper model</text>
           <text x={394} y={78} textAnchor="middle" fontSize={24} fontWeight="800" fill={INK}>75%</text>
-          <text x={394} y={104} textAnchor="middle" fontSize={12} fontWeight="800" fill={SUB}>$0.01 / user / month</text>
+          <text x={394} y={104} textAnchor="middle" fontSize={12} fontWeight="800" fill={SUB}>$0.002 / user / month</text>
           <text x={394} y={126} textAnchor="middle" fontSize={10} fontWeight="700" fill={SUB}>0.9s a call</text>
         </g>
         <g style={fx("ld-pop", 0.44)}>
           <rect x={186} y={154} width={148} height={26} rx={13} fill={INK} />
-          <text x={260} y={172} textAnchor="middle" fontSize={11} fontWeight="800" fill="#ffffff">8 points, for 6x the price</text>
+          <text x={260} y={172} textAnchor="middle" fontSize={11} fontWeight="800" fill="#ffffff">8 points, for 7x the price</text>
         </g>
         <g style={fx("ld-rise", 0.62)}>
           <Caption cx={260} y={202} text="A decision now, not a guess. Your suite is what made it sayable." />
@@ -379,7 +380,7 @@ function ResultsPanelDiagram() {
     { label: "tested on",       val: "12 real notes" },
     { label: "pass rate",       val: "83%" },
     { label: "where it fails",  val: "long notes, and lists with dates" },
-    { label: "what it costs",   val: "$0.06 per user per month" },
+    { label: "what it costs",   val: "$0.014 per user per month" },
   ];
   return (
     <Frame w={520} h={238}>

@@ -1583,7 +1583,7 @@
       "status": "teacher-preview",
       "taskCount": 5,
       "concepts": [
-        "ai-as-tool",
+        "ai-engineering",
         "hallucination-mitigation",
         "temperature"
       ],
@@ -1638,7 +1638,7 @@
       "taskCount": 4,
       "concepts": [
         "ai-engineering",
-        "prompt-anatomy",
+        "model-vs-prompt",
         "prompt-engineering"
       ],
       "memberships": [
@@ -1747,7 +1747,6 @@
       "status": "teacher-preview",
       "taskCount": 4,
       "concepts": [
-        "ai-as-tool",
         "ai-engineering",
         "debugging",
         "safety-filters"
@@ -2407,6 +2406,11 @@
       "title": "Model Selection",
       "category": "gen-ai",
       "level": "advanced"
+    },
+    "model-vs-prompt": {
+      "title": "Model vs. Prompt",
+      "category": "gen-ai",
+      "level": "basic"
     },
     "motion": {
       "title": "Motion & Coordinates",

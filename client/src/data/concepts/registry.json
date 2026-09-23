@@ -933,7 +933,7 @@
       "category": "gen-ai",
       "level": "advanced",
       "icon": "📊",
-      "summary": "BLEU, ROUGE, win-rate, human eval, measuring 'did the model do well?'"
+      "summary": "Cases with a known-good answer, a grader, and a score you can defend."
     },
     {
       "id": "fallback-models",

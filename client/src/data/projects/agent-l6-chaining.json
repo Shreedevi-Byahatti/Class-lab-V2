@@ -74,9 +74,9 @@
       "intendedSolution": "from classlab import ai\n\nsteps = [\n    (\"PLAN\", \"PLAN the job: watering the plants. List what is involved.\"),\n    (\"DO\", \"DO the next step.\"),\n    (\"CHECK\", \"CHECK the work.\"),\n]\n\nlast = \"\"\nfor label, prompt in steps:\n    answer = await ai.ask(prompt + \" Previous: \" + last)\n    print(label + \":\", answer)\n    last = answer\n",
       "theory": {
         "title": "Carry the answer forward",
-        "body": "The loop is the easy half. The half that matters is the variable you carry.\n\nWithout it, step two has no idea what step one decided, and you have three unrelated answers rather than one job getting done."
+        "body": "The loop is the easy half. The half that matters is the variable you carry.\n\nWithout it, step two has no idea what step one decided, and you have three unrelated answers rather than one job getting done.\n\n**About these answers.** They are a real recording of a model, played back in the order they were captured. If you change the question, you will still get the recorded answers back, because the recording cannot hear you. That is how this lesson stays the same for everybody, and it is worth knowing so a strange answer does not confuse you."
       },
-      "teacherNote": "Answer: a for loop over steps, with a `last` variable holding the previous answer and appended to the next prompt. A child who loops but does not carry `last` still passes the printed markers, so ask them what step two would know without it.",
+      "teacherNote": "Answer: a for loop over steps, with a `last` variable holding the previous answer and appended to the next prompt. A child who loops but does not carry `last` still passes the printed markers, so ask them what step two would know without it. RECORDED REPLAY: replies come back by call ORDER from a real recording, not by matching the prompt (lib/agent/cassette.ts). A child who edits the question still gets the recorded reply and the step still passes, so expect \"why did it say that?\" — the answer is that they are hearing a recording, and the code they wrote is what is being marked.",
       "teacherKey": {
         "teaches": "A chain carries each step's answer into the next step's prompt."
       },

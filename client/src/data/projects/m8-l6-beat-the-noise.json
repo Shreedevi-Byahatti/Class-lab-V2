@@ -95,14 +95,14 @@
       ],
       "language": "python",
       "instructions": "Compare your new prompt's score against the wobble and print KEPT: or REJECTED: with a reason. Then Run.",
-      "starterCode": "BEST_UNCHANGED = 13   # the best the old prompt managed\nWORST_UNCHANGED = 12  # the worst it managed, same prompt, same notes\nNEW_PROMPT_SCORE = 13 # your clever new prompt, scored once\n\n# YOUR TURN: decide. A score inside the old range has proved nothing.\n# Print either  KEPT: <reason>  or  REJECTED: <reason>\n",
+      "starterCode": "BEST_UNCHANGED = 5    # the best the old prompt managed\nWORST_UNCHANGED = 4   # the worst it managed, same prompt, same notes\nNEW_PROMPT_SCORE = 5  # your clever new prompt, scored once\n\n# YOUR TURN: decide. A score inside the old range has proved nothing.\n# Print either  KEPT: <reason>  or  REJECTED: <reason>\n",
       "validator": "require_construct:if && stdout_contains_all:REJECTED:",
-      "intendedSolution": "BEST_UNCHANGED = 13\nWORST_UNCHANGED = 12\nNEW_PROMPT_SCORE = 13\n\nif NEW_PROMPT_SCORE > BEST_UNCHANGED:\n    print(\"KEPT: it beat every run of the old prompt\")\nelse:\n    print(\"REJECTED: 13 is inside the old range of 12 to 13, so this proved nothing\")\n",
+      "intendedSolution": "BEST_UNCHANGED = 5\nWORST_UNCHANGED = 4\nNEW_PROMPT_SCORE = 5\n\nif NEW_PROMPT_SCORE > BEST_UNCHANGED:\n    print(\"KEPT: it beat every run of the old prompt\")\nelse:\n    print(\"REJECTED: 5 is inside the old range of 4 to 5, so this proved nothing\")\n",
       "theory": {
         "title": "Inside the range is a rejection",
-        "body": "Your new prompt scored 13. The old one scored between 12 and 13 without being changed at all.\n\nSo you have no evidence. Rejecting a change you were proud of is the whole skill."
+        "body": "Your new prompt scored 5. The old one scored between 4 and 5 without being changed at all.\n\nSo you have no evidence. Rejecting a change you were proud of is the whole skill."
       },
-      "teacherNote": "Answer: REJECTED, because 13 sits inside 12 to 13. Children will want to keep it. That argument IS the lesson, and losing it is the point.",
+      "teacherNote": "Answer: REJECTED, because 5 sits inside the 4 to 5 range they measured in the step before. Children will want to keep it. That argument IS the lesson, and losing it is the point.",
       "teacherKey": {
         "teaches": "A change inside the measured noise is rejected, not kept on a hunch."
       },

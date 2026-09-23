@@ -5,19 +5,19 @@
       {
         "id": "the-switch",
         "conceptIds": [
-          "ai-as-tool"
+          "ai-engineering"
         ]
       },
       {
         "id": "first-call",
         "conceptIds": [
-          "ai-as-tool"
+          "ai-engineering"
         ]
       },
       {
         "id": "three-times",
         "conceptIds": [
-          "ai-as-tool",
+          "ai-engineering",
           "temperature"
         ]
       },
@@ -30,7 +30,7 @@
       {
         "id": "wrap",
         "conceptIds": [
-          "ai-as-tool"
+          "ai-engineering"
         ]
       }
     ]
@@ -100,13 +100,13 @@
       {
         "id": "not-a-message",
         "conceptIds": [
-          "prompt-anatomy"
+          "model-vs-prompt"
         ]
       },
       {
         "id": "vague-vs-sharp",
         "conceptIds": [
-          "prompt-anatomy",
+          "model-vs-prompt",
           "prompt-engineering"
         ]
       },
@@ -221,20 +221,20 @@
       {
         "id": "blast-radius",
         "conceptIds": [
-          "ai-as-tool"
+          "ai-engineering"
         ]
       },
       {
         "id": "approval-gate",
         "conceptIds": [
-          "ai-as-tool",
+          "ai-engineering",
           "safety-filters"
         ]
       },
       {
         "id": "bounds",
         "conceptIds": [
-          "ai-as-tool",
+          "ai-engineering",
           "debugging"
         ]
       },
