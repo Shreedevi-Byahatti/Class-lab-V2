@@ -190,5 +190,7 @@ _mod = _types.ModuleType("classlab")
 _mod.ai = ai
 _mod.Step = Step
 _sys.modules["classlab"] = _mod
-_sys.modules["classlab.ai"] = ai
+# NOT sys.modules["classlab.ai"]: "from classlab import ai" resolves through
+# _mod.ai, so registering the object itself bought nothing and put a non-module
+# where importlib expects a module.
 `;

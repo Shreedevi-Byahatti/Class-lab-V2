@@ -93,7 +93,7 @@ import { UploadModal } from "@/components/tools/UploadModal";
 import { getPyodide, isPyodideReady, runPython, gradeSolution, uint8ToBase64, uint8ToDataUrl } from "@/lib/pyodide";
 import { getCassette } from "@/lib/agent/cassettes";
 import { AgentSession } from "@/lib/agent/session";
-import { installAgentRuntime } from "@/lib/agent/runtime";
+import { installAgentRuntime, uninstallAgentRuntime } from "@/lib/agent/runtime";
 import { shouldPersist } from "@/lib/runOutputs";
 import { apiListLibrary, apiPlayListOutputs, apiSaveOutput, apiWhoami } from "@/lib/api";
 import { isStudentSession, getStudentInfo } from "@/lib/studentSession";
@@ -648,14 +648,37 @@ export function ProjectWorkspacePage() {
   const filesAutoOpenedFor = useRef<string | null>(null);
   useEffect(() => {
     if (lesson?.sidebarMode !== "codeLab") return;
+    // Already auto-opened once this visit: never again, so a child who
+    // collapses it afterwards keeps it collapsed however many files the next
+    // Run writes.
+    if (filesAutoOpenedFor.current === projectId) return;
+
+    // "Something in it" means something OTHER than this lesson's own step
+    // files, which the rail already opens for you:
+    //   • assets    a picture they uploaded or generated
+    //   • outputs   a file their program wrote
+    //   • seedAssets  art the LESSON stages for them (the comic's hero.png) —
+    //     missed on the first cut, which collapsed the panel on comic-origin
+    //     and hero-comic-studio where production opened it, and the upload CTA
+    //     lives inside that panel
+    //   • files     a runtime:"web" lesson's own app files (planner-blocks),
+    //     which ARE the artifact there, not scaffolding
     const hasArtifacts =
-      (project?.assetIds?.length ?? 0) > 0 || (project?.outputIds?.length ?? 0) > 0;
-    if (!hasArtifacts || filesAutoOpenedFor.current === projectId) return;
+      (project?.assetIds?.length ?? 0) > 0 ||
+      (project?.outputIds?.length ?? 0) > 0 ||
+      (lesson?.seedAssets?.length ?? 0) > 0 ||
+      (lesson?.files?.length ?? 0) > 0;
+    // Nothing yet. Do NOT arm: the one auto-open is still owed, and it should
+    // land the moment the first Run produces a file — that is the "watch where
+    // comic.pdf appears" moment this whole behaviour exists for.
+    if (!hasArtifacts) return;
+
     filesAutoOpenedFor.current = projectId;
     if (!useStore.getState().leftSidebarOpen) {
       useStore.setState({ leftSidebarOpen: true });
     }
-  }, [lesson?.sidebarMode, projectId, project?.assetIds?.length, project?.outputIds?.length]);
+  }, [lesson?.sidebarMode, lesson?.seedAssets?.length, lesson?.files?.length,
+      projectId, project?.assetIds?.length, project?.outputIds?.length]);
 
   function selectTask(taskId: string) {
     // Stop previous timer, start this one's
@@ -779,6 +802,10 @@ export function ProjectWorkspacePage() {
   }
 
   async function run() {
+    // Set when the agent runtime goes in, read by the `finally` that takes it
+    // back out. Declared here, not inside the try, so the cleanup can see it.
+    // A step with no cassette never installs and never cleans up.
+    let installedAgentRuntime = false;
     // runtime:"web": entirely separate assemble→preview→grade path. Early return
     // so the Python runner below is never touched for web lessons (and vice-versa
     // for the comic + all existing lessons, which have no `runtime`).
@@ -970,6 +997,7 @@ export function ProjectWorkspacePage() {
         }
         const py = await getPyodide();
         await installAgentRuntime(py, new AgentSession({ mode: "replay", cassette }));
+        installedAgentRuntime = true;
       }
 
       const result = await runPython(code, inputFiles);
@@ -1122,6 +1150,22 @@ export function ProjectWorkspacePage() {
     } catch (e: any) {
       setOutput((c) => [...c, { kind: "stderr", text: e?.message ?? "run failed", ts: Date.now() }]);
     } finally {
+      // Withdraw the agent runtime. getPyodide() is a tab-wide SINGLETON, so
+      // without this an agent lesson leaves `classlab` in sys.modules and seven
+      // names bound for every lesson the child opens next in the same tab.
+      // Nothing collides today — but that is the guarantee the Blockly plugin
+      // had the day before it broke production for every teacher, and this is
+      // the cheap way to make it an invariant instead.
+      //
+      // In `finally`, so a crashed Run cleans up too, and inside its own guard
+      // because a cleanup failure must never replace the child's real error.
+      if (installedAgentRuntime) {
+        try {
+          await uninstallAgentRuntime(await getPyodide());
+        } catch (e) {
+          console.warn("[run] agent runtime cleanup failed:", e);
+        }
+      }
       setRunning(false);
     }
   }
