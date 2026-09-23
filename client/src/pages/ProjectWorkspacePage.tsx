@@ -895,7 +895,13 @@ export function ProjectWorkspacePage() {
       // to replay from the top every time, or a second Run reads the first
       // one's leftovers and the child sees a different lesson than their
       // neighbour. Steps without a cassette are untouched.
-      const runTask = lesson?.tasks.find((t) => t.id === project?.currentTaskId) as
+      // Keyed on activeTab, NOT currentTaskId. The code that runs is
+      // codeBuffers[activeTab.id] (:780) and the code that GRADES is
+      // activeTab's task (:1005), so the recorded conversation has to belong to
+      // the same file. Keying it on the rail's current step meant a student who
+      // opened a different file got the wrong cassette, or none at all, and
+      // their correct solution failed on an import they never wrote.
+      const runTask = lesson?.tasks.find((t) => t.id === activeTab.id) as
         | { cassette?: string }
         | undefined;
       const cassetteId = runTask?.cassette;

@@ -50,6 +50,7 @@
     "check:blockly-order": "node scripts/blockly-inject-order-check.mjs",
     "eval:agent": "node scripts/eval-agent.mjs",
     "check:cassettes": "node scripts/cassette-check.mjs",
+    "playtest:agent": "node scripts/agent-playtest.mjs",
     "record:cassettes": "node scripts/record-cassettes.mjs"
   },
   "devDependencies": {

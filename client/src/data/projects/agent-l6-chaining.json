@@ -68,7 +68,7 @@
       },
       "cta": {
         "action": "open-editor",
-        "label": "Open chain.py"
+        "label": "Open build-chain.py"
       }
     },
     {

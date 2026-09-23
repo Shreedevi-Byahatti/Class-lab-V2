@@ -70,7 +70,7 @@
       },
       "cta": {
         "action": "open-editor",
-        "label": "Open wrong_type.py"
+        "label": "Open asked-back.py"
       }
     },
     {
@@ -98,7 +98,7 @@
       },
       "cta": {
         "action": "open-editor",
-        "label": "Open invented_tool.py"
+        "label": "Open invented-tool.py"
       }
     },
     {
