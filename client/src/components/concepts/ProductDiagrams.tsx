@@ -218,46 +218,50 @@ function PassRateDiagram() {
   );
 }
 
-/* ── L6 · a change is not an improvement until the suite says so ─────────── */
+/* ── L6 · a change has to beat the WOBBLE ────────────────────────────────
+ * The numbers on this figure are the real recording, not an illustration:
+ * client/src/data/recordings/m8-notetidy-outputs.json, three identical runs
+ * of one prompt scoring 13, 12 and 12 out of 16. The first draft of this
+ * figure showed a tidy 67 -> 50 -> 83 regression, and three recording runs
+ * proved no such regression existed. */
 function RegressionDiagram() {
   const runs = [
-    { x: 40,  h: 62, pct: "67%", label: "v1", tone: "#94a3b8", verdict: null },
-    { x: 200, h: 44, pct: "50%", label: "v2", tone: COVER_RED, verdict: "rejected" },
-    { x: 360, h: 78, pct: "83%", label: "v3", tone: OPEN_GREEN, verdict: "kept" },
+    { x: 30,  pct: 81, label: "run 1" },
+    { x: 118, pct: 75, label: "run 2" },
+    { x: 206, pct: 75, label: "run 3" },
   ];
+  const H = (p: number) => Math.round(p * 0.9);
   return (
-    <Frame w={520} h={236}>
-      <svg viewBox="0 0 520 236" width="100%" height="100%" className="absolute inset-0">
-        <line x1={20} y1={150} x2={500} y2={150} stroke="#cbd5e1" strokeWidth={1.5} />
+    <Frame w={520} h={240}>
+      <svg viewBox="0 0 520 240" width="100%" height="100%" className="absolute inset-0">
+        <text x={150} y={26} textAnchor="middle" fontSize={10.5} fontWeight="800" fill={SUB}>THE SAME PROMPT, NOTHING CHANGED</text>
+        <line x1={20} y1={152} x2={290} y2={152} stroke="#cbd5e1" strokeWidth={1.5} />
         {runs.map((r, i) => (
-          <g key={r.label}>
-            <g style={fx("ld-rise", i * 0.16)}>
-              <rect x={r.x} y={150 - r.h} width={96} height={r.h} rx={8} fill={r.tone} />
-              <text x={r.x + 48} y={150 - r.h - 10} textAnchor="middle" fontSize={15} fontWeight="800" fill={INK}>{r.pct}</text>
-              <text x={r.x + 48} y={168} textAnchor="middle" fontSize={11} fontWeight="800" fill={SUB}>{r.label}</text>
-            </g>
-            {r.verdict && (
-              <g style={fx("ld-pop", 0.4 + i * 0.16)}>
-                <rect x={r.x + 14} y={178} width={68} height={22} rx={11}
-                  fill={r.verdict === "kept" ? "#e9f7ef" : "#fdeaea"}
-                  stroke={r.verdict === "kept" ? OPEN_GREEN : COVER_RED} strokeWidth={1.4} />
-                <text x={r.x + 48} y={193} textAnchor="middle" fontSize={10} fontWeight="800"
-                  fill={r.verdict === "kept" ? OPEN_GREEN : COVER_RED}>{r.verdict}</text>
-              </g>
-            )}
+          <g key={r.label} style={fx("ld-rise", i * 0.14)}>
+            <rect x={r.x} y={152 - H(r.pct)} width={62} height={H(r.pct)} rx={7} fill="#94a3b8" />
+            <text x={r.x + 31} y={152 - H(r.pct) - 8} textAnchor="middle" fontSize={13} fontWeight="800" fill={INK}>{r.pct}%</text>
+            <text x={r.x + 31} y={170} textAnchor="middle" fontSize={10} fontWeight="800" fill={SUB}>{r.label}</text>
           </g>
         ))}
-        <g style={fx("ld-rise", 0.24)}>
-          <text x={260} y={28} textAnchor="middle" fontSize={11} fontWeight="800" fill={SUB}>
-            same suite, three prompts
-          </text>
-        </g>
+        {/* the band the noise lives in */}
         <g style={fx("ld-pop", 0.5)}>
-          <path d="M136,88 C168,88 168,106 196,106" stroke={COVER_RED} strokeWidth={2} fill="none" strokeDasharray="5 4" />
-          <text x={166} y={78} textAnchor="middle" fontSize={10} fontWeight="800" fill={COVER_RED}>it went DOWN</text>
+          <rect x={20} y={152 - H(81)} width={270} height={H(81) - H(75)} fill={GUARD} opacity={0.28} />
+          <text x={155} y={186} textAnchor="middle" fontSize={10} fontWeight="800" fill={INK}>six points of wobble</text>
         </g>
-        <g style={fx("ld-rise", 0.82)}>
-          <Caption cx={260} y={224} text="A change is not an improvement until the suite says so." />
+
+        {/* a change that lands inside it */}
+        <g style={fx("ld-rise", 0.62)}>
+          <text x={412} y={26} textAnchor="middle" fontSize={10.5} fontWeight="800" fill={SUB}>YOUR NEW PROMPT</text>
+          <rect x={372} y={152 - H(79)} width={80} height={H(79)} rx={7} fill={MODEL} />
+          <text x={412} y={152 - H(79) - 8} textAnchor="middle" fontSize={13} fontWeight="800" fill={INK}>79%</text>
+          <text x={412} y={170} textAnchor="middle" fontSize={10} fontWeight="800" fill={SUB}>v2</text>
+        </g>
+        <g style={fx("ld-pop", 0.78)}>
+          <rect x={352} y={182} width={120} height={24} rx={12} fill="#fdeaea" stroke={COVER_RED} strokeWidth={1.4} />
+          <text x={412} y={198} textAnchor="middle" fontSize={10} fontWeight="800" fill={COVER_RED}>inside the wobble</text>
+        </g>
+        <g style={fx("ld-rise", 0.88)}>
+          <Caption cx={260} y={228} text="79% is not better than 75%. It is the same prompt on a different day." />
         </g>
       </svg>
     </Frame>
