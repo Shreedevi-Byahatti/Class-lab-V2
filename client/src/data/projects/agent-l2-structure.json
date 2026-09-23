@@ -3,7 +3,7 @@
   "status": "teacher-preview",
   "title": "Text Is Not Data 🧱",
   "subtitle": "Your program cannot use a paragraph. Make the model answer in JSON — then survive the day it does not.",
-  "ageBand": "7-8",
+  "ageBand": "6-8",
   "estimatedMinutes": 45,
   "sidebarMode": "codeLab",
   "outcomes": {
@@ -40,6 +40,10 @@
       "teacherNote": "Connect straight back to module 5. They have parsed JSON from a real API many times; the new part is that here the JSON is produced by something that does not have to obey.",
       "teacherKey": {
         "teaches": "A program needs structured data, and JSON is the structure they already know."
+      },
+      "cta": {
+        "action": "next",
+        "label": "Continue"
       }
     },
     {
@@ -114,6 +118,10 @@
       "teacherNote": "Do this on paper or in the notes panel. One sentence is enough today. The card is the module's portfolio artifact and it is started in lesson 2 on purpose, so it is never the thing that gets dropped when time runs short.",
       "teacherKey": {
         "teaches": "The agent's handover document starts in lesson 2 and grows every class."
+      },
+      "cta": {
+        "action": "next",
+        "label": "Start my Agent Card"
       }
     }
   ]

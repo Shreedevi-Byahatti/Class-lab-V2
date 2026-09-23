@@ -3,7 +3,7 @@
   "status": "teacher-preview",
   "title": "The Wrong Tool 🧯",
   "subtitle": "It calls the wrong function, with the wrong arguments, or one you never wrote. Treat it as an untrusted caller.",
-  "ageBand": "7-8",
+  "ageBand": "6-8",
   "estimatedMinutes": 45,
   "sidebarMode": "codeLab",
   "outcomes": {
@@ -39,6 +39,10 @@
       "teacherNote": "Name the continuity out loud: form validation in module 4, careful writes in module 6. This is not a new principle, it is an old one pointed at a new source.",
       "teacherKey": {
         "teaches": "Arguments from the model are untrusted input and must be validated at the boundary."
+      },
+      "cta": {
+        "action": "next",
+        "label": "Continue"
       }
     },
     {
@@ -113,6 +117,10 @@
       "teacherNote": "This is the first line on the card that describes behaviour under failure, which is what a handover document is actually for.",
       "teacherKey": {
         "teaches": "The card states what the agent does when the model gets it wrong."
+      },
+      "cta": {
+        "action": "next",
+        "label": "Add the line"
       }
     }
   ]
