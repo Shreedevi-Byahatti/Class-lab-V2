@@ -39,7 +39,7 @@
       "instructions": "Read the panel. Then let your person use it while you say nothing.",
       "theory": {
         "title": "Say nothing",
-        "body": "Your person sits down and uses your agent. You do not touch the keyboard and you do not explain.\n\nThis will be uncomfortable and it is the most useful fifteen minutes in the whole module. Every place they hesitate is a place your software is unclear, and you cannot see those while you are driving.\n\nWrite down what they get stuck on. Do not fix anything yet, and do not argue with it.",
+        "body": "They use it, you say nothing. Every place they hesitate is a place your software is unclear.",
         "beats": [
           {
             "type": "concept",
@@ -75,7 +75,7 @@
       "intendedSolution": "from PIL import Image, ImageDraw, ImageFont\nimport textwrap\n\nFOR_WHO    = \"Dad\"\nTHE_JOB    = \"Checks the weather each Sunday and says whether the garden needs watering.\"\nNOT_DOING  = \"It never messages anyone and it never buys anything.\"\nSTEPS      = 2\nRUNS_ALONE  = \"get_weather only\"\nALWAYS_ASKS = \"anything that sends a message\"\nWHEN_WRONG  = \"It refuses the call, says why, and keeps running.\"\nIF_BROKEN   = \"Run it again. If it still fails, tell me and I will look at the trace.\"\n\nsections = [\n    (\"For\", FOR_WHO),\n    (\"Job\", THE_JOB),\n    (\"Not doing\", NOT_DOING),\n    (\"Steps\", str(STEPS)),\n    (\"Runs alone\", RUNS_ALONE),\n    (\"Always asks\", ALWAYS_ASKS),\n    (\"When wrong\", WHEN_WRONG),\n    (\"If broken\", IF_BROKEN),\n]\n\npage = Image.new(\"RGB\", (1000, 1500), \"white\")\ndraw = ImageDraw.Draw(page)\ntitle = ImageFont.load_default(size=52)\nbody = ImageFont.load_default(size=30)\n\ndef draw_block(y, label, value):\n    \"\"\"Draws one section and returns the y to carry on from.\n    Written for you: it wraps long lines so nothing gets cut off.\"\"\"\n    draw.text((60, y), label + \":\", fill=\"black\", font=body)\n    lines = textwrap.wrap(value, 58) or [\"\"]\n    for i, line in enumerate(lines):\n        draw.text((60, y + 40 + i * 36), line, fill=\"black\", font=body)\n    return y + 40 + len(lines) * 36 + 28\n\ndraw.text((60, 50), \"AGENT CARD\", fill=\"black\", font=title)\n\ny = 170\nfor label, value in sections:\n    y = draw_block(y, label, value)\n    print(label + \": \" + value)\n\npage.save(\"agent_card.pdf\")\nprint(\"card printed\")\n",
       "theory": {
         "title": "Eight lines somebody can hold",
-        "body": "This is the card you printed in lesson 8, finished: four sections became eight.\n\nEvery line on it answers a question the person using it will actually have.\n\nWhat is it for. What will it not do. How often does it fail. What runs without asking. What always asks. What happens when the model is wrong. What to do when it breaks.\n\nYou are printing it as a **PDF** because a handover document is a thing somebody KEEPS. A file only you can open is not a handover.\n\nThis is what goes in your portfolio. Not a screenshot of it working."
+        "body": "The card from lesson 8, finished: four sections became eight.\n\nWhat it is for. What it will not do. How often it fails. What runs without asking. What always asks. What happens when the model is wrong. What to do when it breaks.\n\nIt is a **PDF** because a handover document is a thing somebody keeps. This is what goes in your portfolio, not a screenshot of it working."
       },
       "teacherNote": "Answer: append the four remaining tuples to `sections`, then `y = 170` and a for loop calling `y = draw_block(y, label, value)`, then page.save(\"agent_card.pdf\"). draw_block is given because this lesson is about the handover, not typography; it wraps so a long Job sentence is not cut off.",
       "teacherKey": {
@@ -101,7 +101,7 @@
       "instructions": "Give your person the card and agree when you will ask them how it went.",
       "theory": {
         "title": "Agree the week",
-        "body": "Hand over the card and say one sentence: what it does, and what it will not do on its own.\n\nThen agree a day. Next week you are going to ask them three questions:\n\n**Did you use it?** **Did it save you any time?** **What broke?**\n\nAgreeing the day now is what makes that happen. An agent nobody used is not a failure you should hide, it is the most useful thing you could find out, and you can only find it out if you ask."
+        "body": "Hand over the card and say one sentence: what it does, and what it will not do on its own.\n\nThen agree a day. Next week you ask three questions: **did you use it? Did it save you any time? What broke?**\n\nAn agent nobody used is the most useful thing you could find out."
       },
       "teacherNote": "Put the day in writing somewhere the child will see it. The report-back lands at the start of module 8 lesson 1, and without it the module's outcome is a claim rather than a result.",
       "teacherKey": {
@@ -123,7 +123,7 @@
       "instructions": "Read the panel. Next module you put an AI feature inside an app you already built.",
       "theory": {
         "title": "Ten classes ago",
-        "body": "Ten classes ago you had never called a model from code.\n\nSince then: you proved it answers differently every time, made it return something a program can use, versioned a prompt, gave it a function to call, caught it calling one that did not exist, worked out that four steps at ninety percent is sixty-six, stopped it acting without permission, and handed the result to a real person with a document.\n\nThat is not a demo. That is engineering on top of something unreliable, which is the actual job.\n\nNext module you take an app you already built, put an AI feature inside it, and do the part almost nobody does: **prove it behaves**."
+        "body": "Ten classes ago you had never called a model from code.\n\nSince then you proved it answers differently every time, made it return something a program can use, versioned a prompt, gave it a function to call, caught it calling one that did not exist, worked out that four steps at ninety percent is sixty-six, stopped it acting without permission, and handed the result to a real person with a document.\n\nThat is engineering on top of something unreliable, which is the actual job."
       },
       "teacherNote": "Close on the eight things by name. The bridge to module 8 matters: they own an app with accounts and a database from module 6, and that is where the feature goes.",
       "teacherKey": {

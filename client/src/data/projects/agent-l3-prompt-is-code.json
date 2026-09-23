@@ -34,7 +34,7 @@
       "instructions": "Read the panel, then move on.",
       "theory": {
         "title": "It is in your repo",
-        "body": "The text you send the model is not a chat message. It is a **string literal in your source file**.\n\nThat means everything you already do to code applies to it. It has a version. It shows up in a diff. Somebody can review it. When the agent starts behaving badly, it is one of the things you bisect.\n\nSo stop thinking of it as *asking nicely*. You are writing a specification for a component that has no type signature, and the only way to know whether your specification works is to change it and measure.",
+        "body": "The text you send is a string literal in your source file, so everything you already do to code applies to it.",
         "beats": [
           {
             "type": "concept",
@@ -76,7 +76,7 @@
       "intendedSolution": "from classlab import ai\n\nPROMPT_V1 = \"When should I water the plants?\"\nPROMPT_V2 = (\n    \"Answer with one word only, no punctuation, no explanation. \"\n    \"When should I water the plants?\"\n)\n\nprint(\"V1:\", await ai.ask(PROMPT_V1))\nprint(\"V2:\", await ai.ask(PROMPT_V2))\n",
       "theory": {
         "title": "Say what shape the answer must be",
-        "body": "V1 asked a question. V2 asked a question **and specified the answer's shape**.\n\nLook at what V1 gave you: a friendly paragraph with a hedge in it. Your program cannot use that. Now look at V2: `Morning`.\n\nThe difference is not politeness. V2 says three things V1 did not, how long the answer may be, that punctuation is out, and that explanation is out. Each one removes a way for the reply to be unusable.\n\nThis is the same instinct as writing a function signature. You are telling the caller what you will accept."
+        "body": "V1 asked a question. V2 asked a question **and specified the answer's shape**.\n\nV2 says three things V1 did not: how long the answer may be, that punctuation is out, and that explanation is out. Each one removes a way for the reply to be unusable."
       },
       "teacherNote": "Answer: PROMPT_V2 constrains length and forbids extras, e.g. \"Answer with one word only, no punctuation, no explanation.\" then the same question. Then print both with the V1: / V2: labels. Push back on vague constraints like \"be brief\" — brief is not a shape.",
       "teacherKey": {
@@ -98,7 +98,7 @@
       "instructions": "Read the panel. With your teacher, give three notes on the prompt shown.",
       "theory": {
         "title": "Three notes, like any review",
-        "body": "Here is a prompt from another student's agent:\n\n> *\"You are a helpful assistant. Help the user with their chores and be nice. Give good answers.\"*\n\nReview it the way you reviewed code in module 2. Three notes that actually help.\n\nThings worth looking for: **What shape must the answer be?** **What should it do when it does not know?** **What is it not allowed to do?** **Is any word in here doing no work?**\n\n\"Be nice\" and \"give good answers\" are not instructions. Neither is testable, so neither can be wrong, so neither changes anything."
+        "body": "Here is a prompt from another student's agent:\n\n> *\"You are a helpful assistant. Help the user with their chores and be nice. Give good answers.\"*\n\nThree notes. Worth looking for: **what shape must the answer be?** **What should it do when it does not know?** **What is it not allowed to do?**\n\n\"Be nice\" is not testable, so it cannot be wrong, so it changes nothing."
       },
       "teacherNote": "Steer to: no output shape specified; no instruction for the unknown case; \"helpful\", \"nice\" and \"good\" are untestable filler. The point is that an untestable instruction is not an instruction. Practise taking the note too, which module 2 named as the harder half.",
       "teacherKey": {
@@ -120,7 +120,7 @@
       "instructions": "Add today's line to your Agent Card.",
       "theory": {
         "title": "Write the scope down",
-        "body": "Your Agent Card already says what the agent is for. Today you sharpen it with the same discipline you just applied to the prompt.\n\nAdd one line: **what this agent will NOT answer.**\n\nAn agent that claims to do everything is an agent nobody can check. A scope is a promise you can be held to, and it is the first thing the person who adopts it will want to know."
+        "body": "Add one line: **what this agent will NOT answer.**\n\nAn agent that claims to do everything is an agent nobody can check."
       },
       "teacherNote": "One sentence. Resist the urge to make the agent sound impressive; a narrow scope is what makes lesson 10's handover survive contact with a real person.",
       "teacherKey": {

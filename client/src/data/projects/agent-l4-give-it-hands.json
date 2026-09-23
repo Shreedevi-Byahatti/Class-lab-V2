@@ -38,7 +38,7 @@
       "intendedSolution": "from classlab import ai\n\nprint(await ai.ask(\"Will it rain in Delhi today?\"))\n",
       "theory": {
         "title": "It cannot look anything up",
-        "body": "A model has no internet, no clock, no database, no access to your files. It has text, and it produces text.\n\nSo it cannot tell you today's weather. In this case it said so, which is the good outcome, you already know it might have invented one instead.\n\nWhat it CAN do is decide that a job needs doing, and tell you which job. You supply the hands."
+        "body": "A model has no internet, no clock, no database, no access to your files. It has text, and it produces text.\n\nWhat it CAN do is decide that a job needs doing, and tell you which job. You supply the hands."
       },
       "teacherNote": "Answer: run it as-is. Note that it declined rather than inventing; ask them which of the two they would rather it did, and why a model that declines is easier to build on.",
       "teacherKey": {
@@ -66,7 +66,7 @@
       "intendedSolution": "from classlab import ai\n\n@ai.tool\ndef get_weather(city):\n    return \"Rain expected in \" + city + \" this afternoon.\"\n\nstep = await ai.step(\"Will it rain in Delhi today? You may call get_weather(city).\")\nprint(\"STEP:\", step.type)\nif step.type == \"tool_call\":\n    print(\"TOOL:\", step.tool)\n    print(\"RESULT:\", ai.run_tool(step.tool, step.args))\n",
       "theory": {
         "title": "You supply the hands",
-        "body": "`@ai.tool` tells the runtime that this function is one the model may choose. Nothing else about it changes, it is an ordinary Python function and you call it with `ai.run_tool`.\n\nWhat came back was not text. It was a **tool call**: the name of the function the model wants run, and the arguments it wants passed.\n\nRead that sentence again, because it is the thing that makes an agent an agent. The model does not run anything. It *decides*, and your code does the running. That division is also where every safety decision in this module lives.",
+        "body": "`@ai.tool` tells the runtime this function is one the model may choose. What comes back is not text, it is a **tool call**.",
         "beats": [
           {
             "type": "concept",
@@ -108,7 +108,7 @@
       "intendedSolution": "from classlab import ai\n\n@ai.tool\ndef get_weather(city):\n    return \"Rain expected in \" + city + \" this afternoon.\"\n\nstep = await ai.step(\"Will it rain in Delhi today? You may call get_weather(city).\")\nif step.type == \"tool_call\":\n    print(\"ran:\", ai.run_tool(step.tool, step.args))\n\nprint(ai.trace())\n",
       "theory": {
         "title": "An agent you cannot watch is one you cannot fix",
-        "body": "The trace is one line per step:\n\n`[1] tool_call get_weather({\"city\": \"Delhi\"}) -> \"Rain expected in Delhi this afternoon.\"`\n\nFour facts: which step, what the model decided, what it passed, and what your function returned.\n\nWhen your agent misbehaves in three classes' time, this is where you look first, and the question you will be answering is always one of: did the model pick the wrong tool, pass the wrong arguments, or did my function do the wrong thing? The trace separates those three."
+        "body": "One line per step: which step, what the model decided, what it passed, and what your function returned.\n\n`[1] tool_call get_weather({\"city\": \"Delhi\"}) -> \"Rain expected this afternoon.\"`\n\nWhen your agent misbehaves, the answer is always one of three: wrong tool, wrong arguments, or your function. The trace separates them."
       },
       "teacherNote": "Answer: print(ai.trace()). Walk one line out loud and name the four facts in it. This is the instrument lessons 5 and 6 are read with.",
       "teacherKey": {
@@ -130,7 +130,7 @@
       "instructions": "Add today's line to your Agent Card.",
       "theory": {
         "title": "List its hands",
-        "body": "Your agent can now do things. Write down what.\n\nAdd to the card: **the tools it has, one line each, in plain words.**\n\nThe person who adopts your agent in lesson 10 is trusting it to act. The first fair question is what it is able to reach, and they should not have to read your code to find out.",
+        "body": "Add the tools it has, one line each, in plain words.",
         "beats": [
           {
             "type": "concept",

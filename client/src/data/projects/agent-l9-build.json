@@ -37,7 +37,7 @@
       "instructions": "Read the panel, then move on.",
       "theory": {
         "title": "Nothing new today",
-        "body": "You are not learning anything in this class. You are putting together four things you already have:\n\n**A tool**, a function you wrote, registered with `@ai.tool` (lesson 4).\n**A parse that survives**, you do not trust what comes back (lesson 2).\n**A boundary**, bad arguments are refused, not run (lesson 5).\n**A gate**, anything that reaches outside stops and asks (lesson 7).\n\nIf your agent has all four, it is a real piece of software. If it is missing the last two, it is a demo that has not met a real user yet.",
+        "body": "Four things you already have, assembled. Nothing new today.",
         "beats": [
           {
             "type": "concept",
@@ -45,8 +45,10 @@
               "term": "Nothing new today",
               "text": "There is no new idea in this lesson. Today is assembly.",
               "points": [
-                "A call, a tool, a gate, a person",
-                "Every box on this picture you have already built once"
+                "A tool you wrote, registered with @ai.tool (lesson 4)",
+                "A parse that survives what comes back (lesson 2)",
+                "A boundary that refuses bad arguments (lesson 5)",
+                "A gate, so nothing reaches outside without a yes (lesson 7)"
               ],
               "diagram": "agent-spine-9"
             }
@@ -75,7 +77,7 @@
       "intendedSolution": "from classlab import ai\n\nSAFE = {\"do_job\"}\n\n@ai.tool\ndef do_job(what):\n    return \"Finished: \" + str(what)\n\nstep = await ai.step(\"Do the weekly job.\")\nprint(\"STEP:\", step.type)\n\nresult = \"nothing to do\"\nif step.type == \"tool_call\":\n    if step.tool in SAFE:\n        try:\n            result = ai.run_tool(step.tool, step.args)\n        except KeyError:\n            result = \"unknown tool: \" + str(step.tool)\n    else:\n        result = \"NEEDS APPROVAL: \" + str(step.tool)\n\nprint(\"DONE:\", result)\n",
       "theory": {
         "title": "Put it together",
-        "body": "The four pieces nest in an order that matters.\n\nCheck the **type** first, because you cannot run a tool on a text answer. Then the **gate**, because an unapproved tool must stop before anything runs. Then the **try**, because even an approved tool can be handed rubbish.\n\nGate before try, not after. A tool that is not allowed should never reach the code that runs it, even inside a try."
+        "body": "The four pieces nest in an order that matters.\n\nCheck the **type** first, because you cannot run a tool on a text answer. Then the **gate**, because an unapproved tool must stop before anything runs. Then the **try**, because even an approved tool can be handed rubbish.\n\nGate before try, never after."
       },
       "teacherNote": "Answer: @ai.tool on do_job(what); check step.type == 'tool_call'; then `if step.tool in SAFE:` with a try/except KeyError inside; else the approval branch; print DONE: and the result. The ordering point (gate before try) is worth saying out loud.",
       "teacherKey": {
@@ -101,7 +103,7 @@
       "instructions": "Swap with a partner. Give three notes on their agent. Take theirs without defending.",
       "theory": {
         "title": "Read theirs like a stranger wrote it",
-        "body": "You have reviewed code since module 2. Do it here.\n\nThree things worth looking for: **What happens if the model picks a tool that is not on their list?** **What happens if an argument is rubbish?** **Could this do something to a real person without asking?**\n\nThen the harder half, take your own three notes without explaining why you did it that way. Write them down. You do not have to agree, but you do have to hear them before you decide."
+        "body": "Three notes on their agent. Worth looking for: **what happens if the model picks a tool that is not on their list?** **If an argument is rubbish?** **Could this reach a real person without asking?**\n\nThen the harder half: take your own three without explaining why you did it that way."
       },
       "teacherNote": "Enforce the no-defending rule during the exchange; module 2 named taking a review as the harder skill and it is still true. If the class is 1:1, the teacher plays the reviewer.",
       "teacherKey": {
@@ -123,7 +125,7 @@
       "instructions": "Pick one note and fix it. Write down why you are not acting on the others.",
       "theory": {
         "title": "One fix, and a reason for the rest",
-        "body": "Pick the note that would matter most to the person using your agent, and fix it now.\n\nFor each note you are **not** acting on, write one line saying why. \"I disagree\" is fine if it has a reason after it.\n\nThat list is not admin. It is the difference between a review that changed the software and a review that happened."
+        "body": "Fix the note that would matter most to the person using your agent.\n\nFor each note you are **not** acting on, write one line saying why. \"I disagree\" is fine if it has a reason after it."
       },
       "teacherNote": "Next class is the handover, so the fix has to land today. If time is short, the fix wins and the written reasons can be two words each.",
       "teacherKey": {

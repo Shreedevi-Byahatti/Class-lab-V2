@@ -35,7 +35,7 @@
       "instructions": "Read the panel, then move on.",
       "theory": {
         "title": "You cannot index a sentence",
-        "body": "Last class the model handed you a sentence. Lovely to read. Useless to your code.\n\nYou cannot write `answer[\"day\"]` on a paragraph. You cannot store it in the database you built in module 6. You cannot loop over it.\n\nYou already know the shape a program wants, because you read it from a real API for twelve classes: **JSON**.\n\nSo ask for JSON. That is the whole idea, and it nearly works.",
+        "body": "A paragraph cannot be indexed, looped over, or stored. JSON can.",
         "beats": [
           {
             "type": "concept",
@@ -76,17 +76,29 @@
       "intendedSolution": "from classlab import ai\nimport json\n\nraw = await ai.ask_json('Reply with JSON only: {\"task\": ..., \"day\": ...} for a weekly chore.')\nprint(\"RAW:\", raw)\n\nstart = raw.find(\"{\")\nend = raw.rfind(\"}\")\ndata = json.loads(raw[start:end + 1])\nprint(\"TASK:\", data[\"task\"])\n",
       "theory": {
         "title": "It said yes, and then said more",
-        "body": "You asked for JSON only. Look at what came back:\n\n```\nHere's a JSON representation for a weekly chore:\n\n```json\n{ \"task\": \"Vacuum the living room\", \"day\": \"Saturday\" }\n```\n```\n\nThe JSON is in there. It is also wrapped in a sentence AND fenced in backticks, and `json.loads` does not care how helpful that is. It raises **JSONDecodeError** on the first character.\n\nThis is not a rare bug. It is one of the most common things a model does, and it is why \"just ask it for JSON\" is not an answer.\n\nGet the answer out. The braces tell you where it starts and ends.",
+        "body": "The reply contains JSON, wrapped in a sentence and fenced in backticks, and `json.loads` raises on the first character.",
         "hints": [],
         "beats": [
           {
             "type": "concept",
             "explainer": {
-              "term": "Why slicing breaks",
+              "term": "It said yes, and then said more",
+              "text": "You asked for JSON only. The JSON is in there, wrapped in a sentence and fenced in backticks.",
+              "points": [
+                "json.loads raises on the first character",
+                "\"Just ask it for JSON\" is not an answer"
+              ],
+              "diagram": "agent-json-wrapped"
+            }
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "So do not slice it out",
               "text": "This is the bug that passes every test you write on Monday.",
               "points": [
                 "Your indices are fixed, the model's wording is not",
-                "Nothing raises, so it travels all the way to your user"
+                "Find the braces instead. They tell you where it starts and ends"
               ],
               "diagram": "agent-parse-trap"
             }
@@ -119,7 +131,7 @@
       "intendedSolution": "from classlab import ai\nimport json\n\nraw = await ai.ask_json('Reply with JSON only: {\"task\": ..., \"day\": ...} for a weekly chore.')\n\ntry:\n    data = json.loads(raw)\nexcept json.JSONDecodeError:\n    start = raw.find(\"{\")\n    end = raw.rfind(\"}\")\n    data = json.loads(raw[start:end + 1])\n\nprint(\"task is:\", data[\"task\"])\n",
       "theory": {
         "title": "Catch the error you mean",
-        "body": "You could write `except:` and catch everything. Do not.\n\n`except:` swallows the typo in your own code, the network dropping, and the model being weird, all as one silent event. Then when something breaks at home, you have no idea which of the three happened.\n\n`except json.JSONDecodeError:` says exactly one thing: *the reply was not JSON*. Anything else still crashes, loudly, which is what you want, because a crash you can read beats a wrong answer you cannot see.\n\nThis is the same rule you learned in module 3. It matters more here, because the thing failing is not your code, it is something that fails differently every time."
+        "body": "`except:` swallows the typo in your own code, the network dropping and the model being weird, all as one silent event.\n\n`except json.JSONDecodeError:` says exactly one thing: *the reply was not JSON*. Anything else still crashes, loudly, which is what you want."
       },
       "teacherNote": "Answer: try json.loads(raw); except json.JSONDecodeError: slice between raw.find('{') and raw.rfind('}') and parse that. A bare except: is REFUSED by this step's check, deliberately — if they try it, the message explains why and that conversation is the lesson.",
       "teacherKey": {
@@ -141,7 +153,7 @@
       "instructions": "Read the panel and write the first line of your Agent Card with your teacher.",
       "theory": {
         "title": "The Agent Card",
-        "body": "In eight classes you are handing this thing to a real person who will use it without you sitting next to them.\n\nWhat they get is not a demo. It is a **handover document**, the Agent Card, and you start it today, with one line:\n\n> **What this agent is for.** One sentence. The job it does for somebody.\n\nEvery class from here adds a line: what it is allowed to touch, what it refuses to do on its own, what it costs, what to do when it breaks.\n\nWrite it as you build, not at the end. An engineer who documents at the end documents what they wish they had built."
+        "body": "In eight classes you hand this to a real person. What they get is a **handover document**, the Agent Card, and it starts today with one line: **what this agent is for.**\n\nEvery class adds a line. Write it as you build, not at the end."
       },
       "teacherNote": "Do this on paper or in the notes panel. One sentence is enough today. The card is the module's portfolio artifact and it is started in lesson 2 on purpose, so it is never the thing that gets dropped when time runs short.",
       "teacherKey": {

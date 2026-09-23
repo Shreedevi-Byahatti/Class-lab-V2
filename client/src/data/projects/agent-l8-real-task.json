@@ -36,7 +36,7 @@
       "instructions": "Read the panel, then move on.",
       "theory": {
         "title": "Name them",
-        "body": "In two classes you hand this to somebody who will use it **without you sitting next to them**, and a week later you will ask whether it actually saved them time.\n\nSo it cannot be an imaginary user. Pick a real person you can talk to this week, a parent, a sibling, a teacher.\n\nAnd pick something **small and repeated**. Not \"help with homework\". Something that happens every week, takes a few minutes, and is slightly annoying. Small and real beats big and impressive, because only one of the two will still be in use next Friday.",
+        "body": "Pick a real person you can talk to this week, and something small and repeated. Small and real beats big and impressive.",
         "beats": [
           {
             "type": "concept",
@@ -72,7 +72,7 @@
       "instructions": "Read the panel. Ask your person the four questions and write the answers down.",
       "theory": {
         "title": "Ask, do not guess",
-        "body": "Four questions. Ask them exactly, and write the answers in their words, not yours.\n\n**1. What do you do every week that is a bit annoying?**\n**2. How long does it take?**\n**3. What makes it annoying, is it boring, fiddly, or easy to forget?**\n**4. What would have to be true for you to actually use something that helped?**\n\nQuestion four is the one people skip and the one that decides whether your agent survives the week. Somebody who says \"only if it does not need me to type anything\" has just written your design brief."
+        "body": "Ask these exactly, and write the answers in their words:\n\n**1. What do you do every week that is a bit annoying?**\n**2. How long does it take?**\n**3. What makes it annoying: boring, fiddly, or easy to forget?**\n**4. What would have to be true for you to actually use something that helped?**\n\nQuestion four decides whether your agent survives the week."
       },
       "teacherNote": "If the person is not available in class, the child can use a task they have watched that person do — but they must confirm it with them before lesson 10.",
       "teacherKey": {
@@ -94,7 +94,7 @@
       "intendedSolution": "from PIL import Image, ImageDraw, ImageFont\nimport textwrap\n\nFOR_WHO   = \"Dad\"\nTHE_JOB   = \"Checks the weather each Sunday and says whether the garden needs watering.\"\nNOT_DOING = \"It never messages anyone on its own.\"\nSTEPS     = 2\n\nsections = [\n    (\"For\", FOR_WHO),\n    (\"Job\", THE_JOB),\n    (\"Not doing\", NOT_DOING),\n    (\"Steps\", str(STEPS)),\n]\n\npage = Image.new(\"RGB\", (1000, 1500), \"white\")\ndraw = ImageDraw.Draw(page)\ntitle = ImageFont.load_default(size=52)\nbody = ImageFont.load_default(size=30)\n\ndef draw_block(y, label, value):\n    \"\"\"Draws one section and returns the y to carry on from.\n    Written for you: it wraps long lines so nothing gets cut off.\"\"\"\n    draw.text((60, y), label + \":\", fill=\"black\", font=body)\n    lines = textwrap.wrap(value, 58) or [\"\"]\n    for i, line in enumerate(lines):\n        draw.text((60, y + 40 + i * 36), line, fill=\"black\", font=body)\n    return y + 40 + len(lines) * 36 + 28\n\ndraw.text((60, 50), \"AGENT CARD\", fill=\"black\", font=title)\n\ny = 170\nfor label, value in sections:\n    y = draw_block(y, label, value)\n    print(label + \": \" + value)\n\npage.save(\"agent_card.pdf\")\nprint(\"card drafted\")\n",
       "theory": {
         "title": "One card, printed twice",
-        "body": "Everything you have written down since lesson 2 becomes a real page today.\n\nIt holds four lines now. In lesson 10 it holds eight, and that printed page is what you hand to the person who is going to use your agent.\n\nSame card, printed twice. Write it as if somebody else has to read it, because somebody will."
+        "body": "Everything you have written down since lesson 2 becomes a real page today. Four lines now, eight in lesson 10.\n\nSame card, printed twice. Write it as if somebody else has to read it, because somebody will."
       },
       "teacherNote": "Answer: add (\"Not doing\", NOT_DOING) and (\"Steps\", str(STEPS)) to sections, then y = 170 and a for loop calling y = draw_block(y, label, value), then page.save(\"agent_card.pdf\"). draw_block is given: this lesson is about naming the job, not typography. The same card is reprinted with eight sections in lesson 10.",
       "teacherKey": {
@@ -120,7 +120,7 @@
       "instructions": "Read the panel, then cut your job down with your teacher.",
       "theory": {
         "title": "Out of scope is a decision",
-        "body": "You have two classes. One to build, one to hand over.\n\nSo look at your job sentence and cut it. Whatever is left should be buildable in a single class, by you, with the pieces you already have: one or two tools, a parse that survives, an approval gate.\n\n\"Not doing\" is not a weakness on your card. It is the line that makes the rest of it believable, and it is the difference between something that works on Friday and something that was nearly finished."
+        "body": "You have two classes: one to build, one to hand over. So cut your job down to something buildable in a single class with the pieces you already have.\n\n\"Not doing\" is the line that makes the rest of the card believable."
       },
       "teacherNote": "Be ruthless here. A child who leaves this class with a two-tool, two-step job will ship in lesson 10. A child with an ambitious brief will not, and the module's whole outcome is the handover.",
       "teacherKey": {

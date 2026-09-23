@@ -203,6 +203,42 @@ function ParseTrapDiagram() {
   );
 }
 
+/* ── L2 · "reply with JSON only", and what actually comes back ───────────── */
+function JsonWrappedDiagram() {
+  return (
+    <Frame w={520} h={248}>
+      <svg viewBox="0 0 520 248" width="100%" height="100%" className="absolute inset-0">
+        <g style={fx("ld-rise", 0)}>
+          <text x={16} y={20} fontSize={10.5} fontWeight="800" fill={SUB}>YOU ASKED</text>
+          <rect x={16} y={28} width={488} height={28} rx={7} fill="#f1f5f9" stroke="#cbd5e1" strokeWidth={1.2} />
+          <text x={30} y={47} fontSize={11} fontWeight="700" fill={INK} fontFamily="ui-monospace, monospace">Reply with JSON only.</text>
+        </g>
+
+        <g style={fx("ld-rise", 0.16)}>
+          <text x={16} y={80} fontSize={10.5} fontWeight="800" fill={SUB}>WHAT CAME BACK</text>
+          <rect x={16} y={88} width={488} height={84} rx={8} fill="#0f172a" />
+          {/* the helpful sentence nobody asked for */}
+          <text x={30} y={108} fontSize={10.5} fontWeight="700" fill="#fca5a5" fontFamily="ui-monospace, monospace">Here&apos;s a JSON representation for you:</text>
+          <text x={30} y={126} fontSize={10.5} fontWeight="700" fill="#fca5a5" fontFamily="ui-monospace, monospace">```json</text>
+          <text x={30} y={144} fontSize={10.5} fontWeight="700" fill="#a5b4fc" fontFamily="ui-monospace, monospace">{'{ "task": "Vacuum", "day": "Saturday" }'}</text>
+          <text x={30} y={162} fontSize={10.5} fontWeight="700" fill="#fca5a5" fontFamily="ui-monospace, monospace">```</text>
+        </g>
+
+        <g style={fx("ld-flow", 0.42)}><VArrow x={150} y1={178} y2={196} /></g>
+        <g style={fx("ld-rise", 0.5)}><Box x={62} y={198} w={176} h={34} label="json.loads(reply)" color={YOU} /></g>
+        <g style={fx("ld-pop", 0.62)}><Mark cx={258} cy={215} ok={false} /></g>
+        <g style={fx("ld-rise", 0.68)}>
+          <text x={286} y={211} fontSize={11} fontWeight="800" fill={COVER_RED}>JSONDecodeError</text>
+          <text x={286} y={226} fontSize={9.5} fontWeight="700" fill={SUB}>line 1 column 1</text>
+        </g>
+        <g style={fx("ld-rise", 0.78)}>
+          <Caption cx={260} y={244} text="The JSON is in there. json.loads does not care how helpful the sentence is." fs={11} />
+        </g>
+      </svg>
+    </Frame>
+  );
+}
+
 /* ── L3 · the prompt is source code ──────────────────────────────────────── */
 function PromptDiffDiagram() {
   return (
@@ -312,6 +348,46 @@ function UnhandledBranchDiagram() {
 
         <g style={fx("ld-rise", 0.76)}>
           <Caption cx={260} y={214} text="It is allowed to just answer. If your code assumes a tool call, that is your bug." />
+        </g>
+      </svg>
+    </Frame>
+  );
+}
+
+/* ── L6 · one call is not an agent ──────────────────────────────────────── */
+function ChainDiagram() {
+  const steps = [
+    { x: 20,  label: "plan",  sub: "what needs doing?" },
+    { x: 188, label: "act",   sub: "do it" },
+    { x: 356, label: "check", sub: "did it work?" },
+  ];
+  return (
+    <Frame w={520} h={216}>
+      <svg viewBox="0 0 520 216" width="100%" height="100%" className="absolute inset-0">
+        {steps.map((st, i) => (
+          <g key={st.label}>
+            <g style={fx("ld-rise", i * 0.14)}>
+              <Box x={st.x} y={54} w={144} h={50} label={st.label} sub={st.sub} color={MODEL} />
+            </g>
+            {i < steps.length - 1 && (
+              <>
+                <g style={fx("ld-flow", 0.1 + i * 0.14)}><HArrow x1={st.x + 148} x2={st.x + 184} y={79} /></g>
+                {/* the carried value IS the difference between a chain and
+                 *  three unrelated calls */}
+                <g style={fx("ld-pop", 0.34 + i * 0.14)}>
+                  <rect x={st.x + 112} y={116} width={104} height={26} rx={13} fill="#ffffff" stroke={YOU} strokeWidth={1.8} />
+                  <text x={st.x + 164} y={133} textAnchor="middle" fontSize={9.5} fontWeight="800" fill={YOU}>what it found</text>
+                  <path d={`M${st.x + 164},114 L${st.x + 164},104`} stroke={YOU} strokeWidth={1.6} fill="none" />
+                  <path d={`M${st.x + 164},144 L${st.x + 164},154 L${st.x + 260},154 L${st.x + 260},108`}
+                    stroke={YOU} strokeWidth={1.6} fill="none" strokeDasharray="4 3" />
+                </g>
+              </>
+            )}
+          </g>
+        ))}
+        <g style={fx("ld-rise", 0.7)}>
+          <Caption cx={260} y={186} text="Three calls, and each one needs what the last one found." />
+          <Caption cx={260} y={204} text="Drop the carried value and you have three unrelated answers." />
         </g>
       </svg>
     </Frame>
@@ -514,10 +590,12 @@ export const AGENT_DIAGRAMS: Record<string, ComponentType> = {
   "agent-call": CallDiagram,
   "agent-no-error": NoErrorDiagram,
   "agent-prose-vs-json": ProseVsJsonDiagram,
+  "agent-json-wrapped": JsonWrappedDiagram,
   "agent-parse-trap": ParseTrapDiagram,
   "agent-prompt-diff": PromptDiffDiagram,
   "agent-tool-loop": ToolLoopDiagram,
   "agent-unhandled-branch": UnhandledBranchDiagram,
+  "agent-chain": ChainDiagram,
   "agent-chain-decay": ChainDecayDiagram,
   "agent-guardrail": GuardrailDiagram,
   "agent-task-shape": TaskShapeDiagram,
