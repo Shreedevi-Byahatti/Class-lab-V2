@@ -190,3 +190,63 @@ Any one of these and the module does not go to students:
 - **Test with a teacher or a child.** The only real test of T6 and T4 is
   somebody who has never seen it.
 - **Verify the Output panel without a real session.** Dev bypass 401s on save.
+
+---
+
+# Results
+
+## T0 · Ship gate — PASS, with one correction to a claim I had been making
+
+**Traced adversarially.** `lib/agent/` makes no network call of any kind. The
+workspace constructs `mode: "replay"` and nothing else
+(`ProjectWorkspacePage.tsx:923`). No lesson references an AI route. The recorder
+appears in `client/src` only as the name of a script inside a comment. The built
+bundle contains no key material.
+
+**Conclusion: Module 7 makes no live model call, so E10 does not gate it,
+nothing spends, and it can go to students on content review alone.**
+
+**The correction.** I had been saying "no child data leaves the device". That is
+true of the *lesson* and false of the *runtime*. A child's Python can reach the
+network through Pyodide's JS bridge — measured, not assumed:
+
+```
+import js
+r = js.fetch("https://example.com")     ->  FETCH REACHABLE: PyodideFuture
+external requests seen: ... 'https://example.com/'
+```
+
+This is a **pre-existing property of every Pyodide lesson in the product**,
+including the shipped comic lessons, not something Module 7 introduces, and no
+lesson teaches it. It does not block this release. But the accurate sentence is
+*"no lesson sends anything, and there is no key for a child to send it with"*,
+not *"nothing can leave the device"*. Worth writing into the safety case when
+E10 is eventually drafted, because that document will want the true version.
+
+## T1 · Tech build & regression — PASS
+
+The four shared files I changed (`pyodide.ts`, `validatorOps.ts`,
+`ProjectWorkspacePage.tsx`, `schema.ts`) are exercised by every other lesson.
+
+| Check | Result |
+|---|---|
+| `typecheck` · `build` · `test:client` 77 | pass |
+| `validate:lessons` 49 (incl. `check:cassettes`, `check:consistency`) | pass |
+| `eval:grader` · `eval:grader:browser` 12/12 | pass |
+| `eval:trainer` · `check:doodle` | ALL PROOFS PASS |
+| `check:diagrams` | all clean |
+| `playtest:doodle` · `playtest:world` · `playtest:beats` | ALL PLAYED / ALL BEATS RENDER |
+| `playtest:trainer` · `check:blipart` · `check:hatchgame` | pass |
+| `check:firsttrain` | **FAIL — pre-existing** |
+
+**A correction to an earlier conclusion of mine.** I previously reported eight
+browser checks as an unfixable "environment limitation" because they failed
+identically on clean prod. The cause was right and the conclusion was lazy: they
+needed the client env at the **repo root** (vite's `envDir`) and the **API up**.
+With both, **seven of the eight now run and pass**, and they are real regression
+gates rather than permanently-red noise.
+
+**`check:firsttrain` is genuinely broken, and it is not ours.** It fails at
+`FAIL  and reaches the panel` — a Grades 3-5 trainer step — **identically on a
+clean worktree of production `72ea4dc8`**. A red check on prod today. Out of
+scope for this module; raise it separately.
