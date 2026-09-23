@@ -39,7 +39,21 @@
       "instructions": "Read the panel. Then let your person use it while you say nothing.",
       "theory": {
         "title": "Say nothing",
-        "body": "Your person sits down and uses your agent. You do not touch the keyboard and you do not explain.\n\nThis will be uncomfortable and it is the most useful fifteen minutes in the whole module. Every place they hesitate is a place your software is unclear, and you cannot see those while you are driving.\n\nWrite down what they get stuck on. Do not fix anything yet, and do not argue with it."
+        "body": "Your person sits down and uses your agent. You do not touch the keyboard and you do not explain.\n\nThis will be uncomfortable and it is the most useful fifteen minutes in the whole module. Every place they hesitate is a place your software is unclear, and you cannot see those while you are driving.\n\nWrite down what they get stuck on. Do not fix anything yet, and do not argue with it.",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Say nothing",
+              "text": "This will be uncomfortable, and it is the most useful fifteen minutes in the module.",
+              "points": [
+                "Write down where they stop",
+                "Do not fix anything yet, and do not argue with it"
+              ],
+              "diagram": "agent-handover"
+            }
+          }
+        ]
       },
       "teacherNote": "Hold the line on silence — the instinct to jump in is enormous. If the person cannot be there in class, a classmate stands in and the real handover happens at home.",
       "teacherKey": {

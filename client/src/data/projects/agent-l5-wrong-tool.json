@@ -34,7 +34,41 @@
       "instructions": "Read the panel, then move on.",
       "theory": {
         "title": "Who is calling your function?",
-        "body": "Last class the model called your function with exactly the right argument, and it felt like magic.\n\nIt is not a promise. The model is a **caller you do not control**, and there are two ways that bites.\n\nSometimes it will **not call your tool at all**, and answer with a question instead.\n\nSometimes it will call a tool **your code has never heard of**.\n\nYou have met this shape before. In module 4 you validated what a user typed into a form, because a user can type anything. Same rule, new caller: nothing crossing into your code is trusted until you have checked it."
+        "body": "Last class the model called your function with exactly the right argument, and it felt like magic.\n\nIt is not a promise. The model is a **caller you do not control**, and there are two ways that bites.\n\nSometimes it will **not call your tool at all**, and answer with a question instead.\n\nSometimes it will call a tool **your code has never heard of**.\n\nYou have met this shape before. In module 4 you validated what a user typed into a form, because a user can type anything. Same rule, new caller: nothing crossing into your code is trusted until you have checked it.",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "An untrusted caller",
+              "text": "Your function now has a caller you did not write and cannot fix.",
+              "points": [
+                "Check the shape before you use it",
+                "Handle the branch you did not plan for"
+              ],
+              "diagram": "agent-unhandled-branch"
+            }
+          },
+          {
+            "type": "question",
+            "caption": "Your code does `name = reply.tool`. The model replies with a plain sentence instead of asking for a tool. What happens?",
+            "say": "Who wrote the line that breaks?",
+            "options": [
+              {
+                "label": "Your program crashes, and it is your bug.",
+                "correct": true,
+                "feedback": "Yes. The model did nothing wrong. It is allowed to answer. Your code assumed a shape it never checked."
+              },
+              {
+                "label": "The model returns an error you can catch.",
+                "feedback": "No. Answering in plain text is normal behaviour, not an error."
+              },
+              {
+                "label": "Nothing. reply.tool is just empty.",
+                "feedback": "No. There is no tool on the reply at all, so reading it is what breaks."
+              }
+            ]
+          }
+        ]
       },
       "teacherNote": "Name the continuity out loud: form validation in module 4, careful writes in module 6. This is not a new principle, it is an old one pointed at a new source.",
       "teacherKey": {

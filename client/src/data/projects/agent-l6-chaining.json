@@ -86,7 +86,21 @@
       "intendedSolution": "PER_STEP = 0.9\n\nfor n in range(1, 5):\n    chance = PER_STEP ** n\n    print(str(n) + \" steps: \" + str(round(chance * 100)) + \"%\")\n",
       "theory": {
         "title": "Ninety percent, four times, is sixty-six",
-        "body": "A step that works 9 times out of 10 sounds fine. Four of them in a row work **66%** of the time. That is one run in three failing somewhere.\n\nReliability **multiplies**. It does not average.\n\nThis is why most agent demos look brilliant once and disappoint on the fifth try, and it is the single most useful number in this module.\n\nThe engineering conclusion is unglamorous: **fewer steps is a reliability decision.** When you design your own agent in three classes, every step you can remove buys you accuracy you cannot get any other way."
+        "body": "A step that works 9 times out of 10 sounds fine. Four of them in a row work **66%** of the time. That is one run in three failing somewhere.\n\nReliability **multiplies**. It does not average.\n\nThis is why most agent demos look brilliant once and disappoint on the fifth try, and it is the single most useful number in this module.\n\nThe engineering conclusion is unglamorous: **fewer steps is a reliability decision.** When you design your own agent in three classes, every step you can remove buys you accuracy you cannot get any other way.",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Why it decays",
+              "text": "Every step in a chain looks fine on its own. That is what makes this one hard to see.",
+              "points": [
+                "Nothing failed. It multiplied",
+                "Use fewer steps, or check between them"
+              ],
+              "diagram": "agent-chain-decay"
+            }
+          }
+        ]
       },
       "teacherNote": "Answer: for n in range(1, 5), chance = PER_STEP ** n, print n, the rounded percentage and a % sign. Make them say the 66% out loud. It is in band and it is the number they should remember from this module.",
       "teacherKey": {

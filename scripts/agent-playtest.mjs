@@ -210,10 +210,16 @@ for (const f of files) {
     const openLabel = (task.cta?.label ?? `Open ${task.id}.py`).replace(/\s*→\s*$/, "");
     const opened = await clickByText(openLabel);
     check(`${label}: its "${openLabel}" button exists`, opened);
-    await page.waitForTimeout(1500);
 
+    // WAIT FOR the editor, do not sleep at it. CodeMirror is a lazily-loaded
+    // chunk (CodeEditorPane.tsx), so how long it takes to appear depends on
+    // what else the page is fetching — and a fixed 1.5s reported a perfectly
+    // working editor as broken whenever the machine was busy. It surfaced as
+    // one failed lesson in a ten-lesson run that passed on its own, which is
+    // the most expensive kind of red: it looks like a content bug.
     const editor = page.locator(".cm-content").first();
-    const hasEditor = await editor.count().then((c) => c > 0);
+    const hasEditor = await editor.waitFor({ state: "visible", timeout: 20000 })
+      .then(() => true).catch(() => false);
     check(`${label}: the editor opens`, hasEditor);
     if (!hasEditor) continue;
 

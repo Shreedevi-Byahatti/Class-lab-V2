@@ -5,6 +5,7 @@ import { ChapterCompleteSplash } from "@/components/workspace/ChapterCompleteSpl
 import { useNavigate, useParams } from "react-router-dom";
 import { useStore } from "@/store";
 import { takePendingFlush } from "@/lib/wipeGuard";
+import { setRunOutput } from "@/lib/reportContext";
 import { FilesPanel } from "@/components/workspace/FilesPanel";
 import { EditorTabs, EditorTab, PSEUDO_TAB } from "@/components/workspace/EditorTabs";
 import { ConsolePanel, ConsoleEntry } from "@/components/workspace/ConsolePanel";
@@ -297,6 +298,12 @@ export function ProjectWorkspacePage() {
   // sidebar's "Open …" CTA).
   const [openTabIds, setOpenTabIds] = useState<string[]>([]);
   const [consoleEntries, setOutput] = useState<ConsoleEntry[]>([]);
+  // Mirror what the program printed into the report buffer, so Report-a-problem
+  // can say what HAPPENED and not only that the step was unsolved. One effect
+  // rather than a prop threaded through the tab strip, matching how the same
+  // module already collects console errors and the open beat. setRunOutput
+  // sanitises and caps — an image/pdf entry's base64 dataUrl never goes with it.
+  useEffect(() => { setRunOutput(consoleEntries); }, [consoleEntries]);
   const [running, setRunning] = useState(false);
   // Gate Run on hydration: after a reload the editor is interactive long before
   // the Output files are restored, and a program that opens one then fails with

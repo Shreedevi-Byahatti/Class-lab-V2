@@ -35,7 +35,21 @@
       "instructions": "Read the panel, then move on. No code in this step.",
       "theory": {
         "title": "The switch flips",
-        "body": "For fifty classes AI has been switched off or restricted. You typed every line of your command-line tool, your website, your API app and your database app, and you explained them.\n\nThat stops now. From this module you have **full command** of AI.\n\nThere are two AIs in this room and you must never confuse them.\n\n**Concy** is your mentor. Concy will not write your code. It asks the next question and reviews what you wrote.\n\n**The model in your program** is different. It is a dependency you call, like the weather API in module 5. It will do anything you ask it to, including the wrong thing. **You own what it does.**\n\nThat is the whole deal. You get the power, and you carry the responsibility for the output."
+        "body": "For fifty classes AI has been switched off or restricted. You typed every line of your command-line tool, your website, your API app and your database app, and you explained them.\n\nThat stops now. From this module you have **full command** of AI.\n\nThere are two AIs in this room and you must never confuse them.\n\n**Concy** is your mentor. Concy will not write your code. It asks the next question and reviews what you wrote.\n\n**The model in your program** is different. It is a dependency you call, like the weather API in module 5. It will do anything you ask it to, including the wrong thing. **You own what it does.**\n\nThat is the whole deal. You get the power, and you carry the responsibility for the output.",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "What you are building 🔧",
+              "text": "This is the whole module on one page. You build it box by box, and the last box is a person who uses it.",
+              "points": [
+                "Concy reviews your work. The model in your program refuses nothing",
+                "You own what it does, not the model"
+              ],
+              "diagram": "agent-spine-1"
+            }
+          }
+        ]
       },
       "teacherNote": "Spend the time here. Fifty classes of restriction ending is a real moment for them and it sets up the accountability rule the whole module runs on. The Concy-vs-the-model distinction matters: Concy refuses to do their work, the model refuses nothing.",
       "teacherKey": {
@@ -62,7 +76,21 @@
       "intendedSolution": "from classlab import ai\n\n# await, because a model call is a network call.\n# You met await in module 5. Same idea.\nanswer = await ai.ask(\"Name ONE thing that makes a sandwich great.\")\nprint(\"ANSWER:\", answer)\n",
       "theory": {
         "title": "It is just a call",
-        "body": "`ai.ask(...)` sends your text to a language model and gives you back its reply.\n\nYou `await` it because it is a network call, exactly like the `fetch` you wrote in module 5.\n\nNothing here is new. That is the point of this step, the surprise is in the next one."
+        "body": "`ai.ask(...)` sends your text to a language model and gives you back its reply.\n\nYou `await` it because it is a network call, exactly like the `fetch` you wrote in module 5.\n\nNothing here is new. That is the point of this step, the surprise is in the next one.",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "A call like any other",
+              "text": "Nothing in this step is new, and that is the point of it.",
+              "points": [
+                "The same shape as the API you called in module 5",
+                "The surprise is in the next step, not this one"
+              ],
+              "diagram": "agent-call"
+            }
+          }
+        ]
       },
       "teacherNote": "Answer: run it as-is, it is complete. The only goal is that a model call feels ordinary before the next step makes it strange.",
       "teacherKey": {
@@ -112,7 +140,41 @@
       "instructions": "Read the panel and answer the question. No code in this step.",
       "theory": {
         "title": "The failure you cannot catch",
-        "body": "In module 5 you handled failure with status codes. `404` means it is not there. `500` means the server broke. `429` means slow down. Your code checked the status and reacted.\n\nA model gives you **200 OK** and a confident, well-written, completely wrong answer.\n\nThere is no status code for *wrong*. There is no exception to catch. The reply that is false looks exactly like the reply that is true, same shape, same confidence, same 200.\n\nThat is the problem this whole module is about. You already know how to call an API. This one lies to you and never errors.\n\nEverything you build from here, structured output, tools, guardrails, exists because of this one fact."
+        "body": "In module 5 you handled failure with status codes. `404` means it is not there. `500` means the server broke. `429` means slow down. Your code checked the status and reacted.\n\nA model gives you **200 OK** and a confident, well-written, completely wrong answer.\n\nThere is no status code for *wrong*. There is no exception to catch. The reply that is false looks exactly like the reply that is true, same shape, same confidence, same 200.\n\nThat is the problem this whole module is about. You already know how to call an API. This one lies to you and never errors.\n\nEverything you build from here, structured output, tools, guardrails, exists because of this one fact.",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "The failure with no error code",
+              "text": "Every other API you have ever called tells you when something went wrong. This one cannot.",
+              "points": [
+                "Your try and except never fire",
+                "Checking the answer is your job, in your code"
+              ],
+              "diagram": "agent-no-error"
+            }
+          },
+          {
+            "type": "question",
+            "caption": "Your program asks a model for a city's population and gets back a confident number that is wrong. What does your `except` block see?",
+            "say": "Think about what actually reaches your code.",
+            "options": [
+              {
+                "label": "Nothing. The call succeeded.",
+                "correct": true,
+                "feedback": "Right. Wrong is not an error. Nothing was raised, so nothing was caught, and the false number is now in your program."
+              },
+              {
+                "label": "A ValueError you can catch.",
+                "feedback": "No. The model returned a perfectly normal string. Python has no way to know the number in it is false."
+              },
+              {
+                "label": "A 500 from the API.",
+                "feedback": "No. A 500 means the service broke. This service worked, and told you something untrue."
+              }
+            ]
+          }
+        ]
       },
       "teacherNote": "This is the module's thesis. Ask them directly: 'how would your module 5 error handling catch a wrong answer?' The answer is that it cannot, and sitting in that for a minute is the point.",
       "teacherKey": {

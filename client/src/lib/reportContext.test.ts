@@ -8,7 +8,7 @@
  */
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { buildCodeSnapshot } from "./reportContext.ts";
+import { buildCodeSnapshot, getReportContext, setRunOutput } from "./reportContext.ts";
 
 describe("buildCodeSnapshot", () => {
   const tabs = [
@@ -67,5 +67,61 @@ describe("buildCodeSnapshot", () => {
   it("says nothing about omissions when nothing was omitted", () => {
     const snap = buildCodeSnapshot({ "first-call": "print(1)" }, tabs, "first-call");
     assert.equal(snap?.omitted, undefined);
+  });
+});
+
+describe("setRunOutput", () => {
+  const run = (entries: unknown[]) => {
+    setRunOutput(entries);
+    return getReportContext().run_output;
+  };
+
+  it("carries what the program printed", () => {
+    const out = run([
+      { kind: "info", text: "▶️ Running…", ts: 1 },
+      { kind: "stdout", text: "ANSWER: mustard", ts: 2 },
+      { kind: "stderr", text: "TypeError: not a string", ts: 3 },
+    ]);
+    assert.deepEqual(out, [
+      { kind: "info", text: "▶️ Running…" },
+      { kind: "stdout", text: "ANSWER: mustard" },
+      { kind: "stderr", text: "TypeError: not a string" },
+    ]);
+  });
+
+  it("NEVER carries an image or pdf dataUrl", () => {
+    const dataUrl = "data:image/png;base64," + "A".repeat(500_000);
+    const out = run([{ kind: "image", name: "card.png", dataUrl, ts: 1 }]);
+    const blob = JSON.stringify(out);
+    assert.ok(!blob.includes("AAAA"), "the base64 payload must not appear anywhere");
+    assert.ok(blob.length < 200, `marker only, got ${blob.length} chars`);
+    assert.ok(out![0].text.includes("card.png"));
+    assert.ok(out![0].text.includes("base64 chars"), "size is the useful part");
+  });
+
+  it("keeps the END of a long run, which is where the failure is", () => {
+    const entries = Array.from({ length: 200 }, (_, i) => ({ kind: "stdout", text: `line ${i}`, ts: i }));
+    const out = run(entries);
+    assert.ok(out!.length <= 40);
+    assert.equal(out![out!.length - 1].text, "line 199");
+  });
+
+  it("truncates one enormous line instead of dropping it", () => {
+    const out = run([{ kind: "stdout", text: "z".repeat(5000), ts: 1 }]);
+    assert.ok(out![0].text.length <= 601);
+    assert.ok(out![0].text.endsWith("…"));
+  });
+
+  it("respects the total budget across many big lines", () => {
+    const entries = Array.from({ length: 40 }, (_, i) => ({ kind: "stdout", text: "y".repeat(600), ts: i }));
+    const out = run(entries);
+    const total = out!.reduce((n, l) => n + l.text.length, 0);
+    assert.ok(total <= 8_000, `total ${total} must respect the cap`);
+  });
+
+  it("reports nothing when nothing ran", () => {
+    assert.equal(run([]), null);
+    // A blank line is not output.
+    assert.equal(run([{ kind: "stdout", text: "", ts: 1 }]), null);
   });
 });

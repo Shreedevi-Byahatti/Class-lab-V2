@@ -75,6 +75,56 @@ function getDevice() {
   };
 }
 
+/* ── What the program printed ────────────────────────────────────────────────
+ * The source says what the child wrote; the run output says what happened when
+ * they ran it. A report carried the verdict (`run_result`: won / completed /
+ * not-solved) but never the output, so triage could see that a step failed and
+ * not what it printed while failing.
+ *
+ * SANITISED, not copied. An `image` or `pdf` console entry carries a base64
+ * `dataUrl` that runs to megabytes — exactly the payload class that has broken
+ * this product before — so those become a one-line marker and the bytes never
+ * leave the browser. A `traceback` keeps its message and drops its `code`,
+ * which the code snapshot already carries. */
+const RUN_MAX_LINES = 40;
+const RUN_MAX_LINE_CHARS = 600;
+const RUN_MAX_TOTAL_CHARS = 8_000;
+
+export type RunLine = { kind: string; text: string };
+
+let runOutput: RunLine[] = [];
+
+/** Mirror the console entries for the open project. Called with whatever the
+ *  workspace currently shows; the capping happens here, once, so no caller has
+ *  to remember it. Pass an empty array to clear. */
+export function setRunOutput(entries: readonly unknown[] | null | undefined): void {
+  const rows = Array.isArray(entries) ? entries : [];
+  const lines: RunLine[] = [];
+  // Newest lines matter most for a failure, so keep the TAIL.
+  for (const raw of rows.slice(-RUN_MAX_LINES)) {
+    const e = (raw ?? {}) as Record<string, unknown>;
+    const kind = typeof e.kind === "string" ? e.kind : "unknown";
+    let text: string;
+    if (kind === "image" || kind === "pdf") {
+      // Never the dataUrl. Its SIZE is the useful diagnostic anyway.
+      const bytes = typeof e.dataUrl === "string" ? e.dataUrl.length : 0;
+      text = `<${kind} ${typeof e.name === "string" ? e.name : "unnamed"}${bytes ? `, ${bytes} base64 chars` : ""}>`;
+    } else {
+      text = typeof e.text === "string" ? e.text : "";
+    }
+    if (!text) continue;
+    lines.push({ kind, text: text.length > RUN_MAX_LINE_CHARS ? `${text.slice(0, RUN_MAX_LINE_CHARS)}…` : text });
+  }
+  // Trim from the FRONT until the whole thing fits, so the last thing that
+  // happened before they reported is always the thing that survives.
+  let total = lines.reduce((n, l) => n + l.text.length, 0);
+  while (lines.length > 1 && total > RUN_MAX_TOTAL_CHARS) {
+    total -= lines[0].text.length;
+    lines.shift();
+  }
+  runOutput = lines;
+}
+
 /* ── The child's code ────────────────────────────────────────────────────────
  * A report used to carry the Blockly `program` and nothing else, so on a
  * code lesson the one artifact triage actually needs — what the child typed —
@@ -145,6 +195,8 @@ export function getReportContext() {
     beat_index: beat?.index ?? null,
     beat_id: beat?.id ?? null,
     console_errors: ERRORS.slice(-8),
+    // What their program printed on the last run (sanitised, see setRunOutput).
+    run_output: runOutput.length ? runOutput : null,
     viewport: typeof window !== "undefined" ? { w: window.innerWidth, h: window.innerHeight } : null,
     zoom: typeof window !== "undefined" ? Math.round((window.devicePixelRatio ?? 1) * 100) / 100 : null,
     build_sha: env.VITE_BUILD_SHA ?? null,

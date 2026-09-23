@@ -66,7 +66,21 @@
       "intendedSolution": "from classlab import ai\n\n@ai.tool\ndef get_weather(city):\n    return \"Rain expected in \" + city + \" this afternoon.\"\n\nstep = await ai.step(\"Will it rain in Delhi today? You may call get_weather(city).\")\nprint(\"STEP:\", step.type)\nif step.type == \"tool_call\":\n    print(\"TOOL:\", step.tool)\n    print(\"RESULT:\", ai.run_tool(step.tool, step.args))\n",
       "theory": {
         "title": "You supply the hands",
-        "body": "`@ai.tool` tells the runtime that this function is one the model may choose. Nothing else about it changes, it is an ordinary Python function and you call it with `ai.run_tool`.\n\nWhat came back was not text. It was a **tool call**: the name of the function the model wants run, and the arguments it wants passed.\n\nRead that sentence again, because it is the thing that makes an agent an agent. The model does not run anything. It *decides*, and your code does the running. That division is also where every safety decision in this module lives."
+        "body": "`@ai.tool` tells the runtime that this function is one the model may choose. Nothing else about it changes, it is an ordinary Python function and you call it with `ai.run_tool`.\n\nWhat came back was not text. It was a **tool call**: the name of the function the model wants run, and the arguments it wants passed.\n\nRead that sentence again, because it is the thing that makes an agent an agent. The model does not run anything. It *decides*, and your code does the running. That division is also where every safety decision in this module lives.",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "The loop",
+              "text": "A tool is not something the model gains. It is a function you already wrote, plus a promise to run it.",
+              "points": [
+                "It never touches the network itself",
+                "Every action is code you wrote and can read"
+              ],
+              "diagram": "agent-tool-loop"
+            }
+          }
+        ]
       },
       "teacherNote": "Answer: def get_weather(city) with @ai.tool above it; then check step.type == 'tool_call', print step.tool, and call ai.run_tool(step.tool, step.args). Make sure they see that the model supplied the argument Delhi — it read it out of the question.",
       "teacherKey": {
@@ -116,7 +130,21 @@
       "instructions": "Add today's line to your Agent Card.",
       "theory": {
         "title": "List its hands",
-        "body": "Your agent can now do things. Write down what.\n\nAdd to the card: **the tools it has, one line each, in plain words.**\n\nThe person who adopts your agent in lesson 10 is trusting it to act. The first fair question is what it is able to reach, and they should not have to read your code to find out."
+        "body": "Your agent can now do things. Write down what.\n\nAdd to the card: **the tools it has, one line each, in plain words.**\n\nThe person who adopts your agent in lesson 10 is trusting it to act. The first fair question is what it is able to reach, and they should not have to read your code to find out.",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Your tool is in",
+              "text": "Second box is in.",
+              "points": [
+                "Write down every hand you have given it",
+                "A tool you forget to list is a tool nobody reviews"
+              ],
+              "diagram": "agent-spine-4"
+            }
+          }
+        ]
       },
       "teacherNote": "One line per tool. If they have one tool, one line is correct and complete.",
       "teacherKey": {
