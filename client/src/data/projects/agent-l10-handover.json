@@ -7,12 +7,12 @@
   "title": "Handover 📦",
   "subtitle": "A real person uses it without you. What they take away is not a demo, it is the card.",
   "outputs": {
-    "primary": "agent_card.txt"
+    "primary": "agent_card.pdf"
   },
   "outcomes": {
     "skills": [
       "Watch someone use your software without helping",
-      "Finish a handover document",
+      "Finish a handover document and print it",
       "Collect a report a week later"
     ],
     "concepts": [
@@ -48,24 +48,24 @@
     },
     {
       "id": "finish-card",
-      "title": "Finish the card",
-      "whatYoullLearn": "The handover document, complete",
+      "title": "Print the card",
+      "whatYoullLearn": "The handover document, finished and printable",
       "estimatedMinutes": 17,
       "conceptIds": [
         "ai-engineering"
       ],
       "language": "python",
-      "instructions": "Fill in every FILL ME and Run. This writes the final agent_card.txt, the thing you hand over.",
-      "starterCode": "# The finished Agent Card. Everything you have written down since lesson 2.\n# Replace every FILL ME, add the last two sections, then Run.\n\nFOR_WHO   = \"FILL ME\"\nTHE_JOB   = \"FILL ME\"\nNOT_DOING = \"FILL ME\"\nSTEPS     = 0\nRUNS_ALONE = \"FILL ME\"     # tools that run on their own (lesson 7)\nALWAYS_ASKS = \"FILL ME\"    # what always stops and asks a person first\nWHEN_WRONG = \"FILL ME\"     # what it does when the model gets it wrong (lesson 5)\nIF_BROKEN  = \"FILL ME\"     # what they should do if it stops working\n\nsections = [\n    (\"For\", FOR_WHO),\n    (\"Job\", THE_JOB),\n    (\"Not doing\", NOT_DOING),\n    (\"Steps\", str(STEPS)),\n]\n\nprint(\"sections so far:\", len(sections))\n\n# YOUR TURN: add the last four sections to the list, build the card with a for\n# loop, write it to agent_card.txt and print it.\n",
-      "validator": "files_exist:agent_card.txt && file_min_bytes:agent_card.txt,300 && stdout_contains_all:For:,Job:,Not doing:,Steps:,Runs alone:,Always asks:,When wrong:,If broken: && require_construct:for && require_call:open",
-      "intendedSolution": "FOR_WHO   = \"Dad\"\nTHE_JOB   = \"Checks the weather each Sunday and says whether the garden needs watering.\"\nNOT_DOING = \"It never messages anyone and it never buys anything.\"\nSTEPS     = 2\nRUNS_ALONE = \"get_weather only\"\nALWAYS_ASKS = \"anything that sends a message\"\nWHEN_WRONG = \"It refuses the call, says why, and keeps running.\"\nIF_BROKEN  = \"Run it again. If it still fails, tell me and I will look at the trace.\"\n\nsections = [\n    (\"For\", FOR_WHO),\n    (\"Job\", THE_JOB),\n    (\"Not doing\", NOT_DOING),\n    (\"Steps\", str(STEPS)),\n    (\"Runs alone\", RUNS_ALONE),\n    (\"Always asks\", ALWAYS_ASKS),\n    (\"When wrong\", WHEN_WRONG),\n    (\"If broken\", IF_BROKEN),\n]\n\ncard = \"AGENT CARD\\n\"\nfor label, value in sections:\n    card += label + \": \" + value + \"\\n\"\n\nwith open(\"agent_card.txt\", \"w\") as f:\n    f.write(card)\n\nprint(card)\n",
+      "instructions": "Fill in every FILL ME and Run. This writes agent_card.pdf, the page you hand over.",
+      "starterCode": "from PIL import Image, ImageDraw, ImageFont\n\n# The finished Agent Card. Everything you have written down since lesson 2.\n# Replace every FILL ME, add the last four sections, then Run.\n\nFOR_WHO    = \"FILL ME\"\nTHE_JOB    = \"FILL ME\"\nNOT_DOING  = \"FILL ME\"\nSTEPS      = 0\nRUNS_ALONE = \"FILL ME\"     # tools that run on their own (lesson 7)\nALWAYS_ASKS = \"FILL ME\"    # what always stops and asks a person first\nWHEN_WRONG = \"FILL ME\"     # what it does when the model gets it wrong (lesson 5)\nIF_BROKEN  = \"FILL ME\"     # what they should do if it stops working\n\nsections = [\n    (\"For\", FOR_WHO),\n    (\"Job\", THE_JOB),\n    (\"Not doing\", NOT_DOING),\n    (\"Steps\", str(STEPS)),\n]\n\n# YOUR TURN:\n#   1. add the last four sections to the list\n#   2. draw every one onto the page with a for loop\n#   3. save it as agent_card.pdf\n\npage = Image.new(\"RGB\", (1000, 1400), \"white\")\ndraw = ImageDraw.Draw(page)\ntitle = ImageFont.load_default(size=56)\nbody = ImageFont.load_default(size=34)\n\ndraw.text((60, 60), \"AGENT CARD\", fill=\"black\", font=title)\nprint(\"sections so far:\", len(sections))\n",
+      "validator": "files_exist:agent_card.pdf && pdf_valid:agent_card.pdf && stdout_contains_all:For:,Job:,Not doing:,Steps:,Runs alone:,Always asks:,When wrong:,If broken:,card printed && require_construct:for && require_call:save",
+      "intendedSolution": "from PIL import Image, ImageDraw, ImageFont\n\nFOR_WHO    = \"Dad\"\nTHE_JOB    = \"Checks the weather each Sunday and says whether the garden needs watering.\"\nNOT_DOING  = \"It never messages anyone and it never buys anything.\"\nSTEPS      = 2\nRUNS_ALONE = \"get_weather only\"\nALWAYS_ASKS = \"anything that sends a message\"\nWHEN_WRONG = \"It refuses the call, says why, and keeps running.\"\nIF_BROKEN  = \"Run it again. If it still fails, tell me and I will look at the trace.\"\n\nsections = [\n    (\"For\", FOR_WHO),\n    (\"Job\", THE_JOB),\n    (\"Not doing\", NOT_DOING),\n    (\"Steps\", str(STEPS)),\n    (\"Runs alone\", RUNS_ALONE),\n    (\"Always asks\", ALWAYS_ASKS),\n    (\"When wrong\", WHEN_WRONG),\n    (\"If broken\", IF_BROKEN),\n]\n\npage = Image.new(\"RGB\", (1000, 1400), \"white\")\ndraw = ImageDraw.Draw(page)\ntitle = ImageFont.load_default(size=56)\nbody = ImageFont.load_default(size=34)\n\ndraw.text((60, 60), \"AGENT CARD\", fill=\"black\", font=title)\n\ny = 180\nfor label, value in sections:\n    draw.text((60, y), label + \":\", fill=\"black\", font=body)\n    draw.text((60, y + 44), value[:70], fill=\"black\", font=body)\n    print(label + \": \" + value)\n    y += 130\n\npage.save(\"agent_card.pdf\")\nprint(\"card printed\")\n",
       "theory": {
-        "title": "Eight lines somebody can act on",
-        "body": "Every line on this card answers a question the person using it will actually have.\n\nWhat is it for. What will it not do. How often does it fail. What runs without asking. What always asks. What happens when the model is wrong. What to do when it breaks.\n\nThat is a **handover document**, and professional engineers ship one with anything other people depend on. Yours is written by you, about software you built, for a person you named.\n\nThis is the thing that goes in your portfolio. Not a screenshot of it working."
+        "title": "Eight lines somebody can hold",
+        "body": "Every line on this card answers a question the person using it will actually have.\n\nWhat is it for. What will it not do. How often does it fail. What runs without asking. What always asks. What happens when the model is wrong. What to do when it breaks.\n\nYou are printing it as a **PDF** because a handover document is a thing somebody KEEPS. A file only you can open is not a handover.\n\nThis is what goes in your portfolio. Not a screenshot of it working."
       },
-      "teacherNote": "Answer: append the four remaining tuples to `sections`, build the card with a for loop over it, write with open(\"agent_card.txt\", \"w\"), print it. The check needs 300 bytes and all eight labels, so stubs will not pass; the answers have to be their real ones.",
+      "teacherNote": "Answer: append the four remaining tuples to `sections`, loop over it drawing label and value, then page.save(\"agent_card.pdf\"). The check needs a real PDF and all eight labels printed, so stubs will not pass. Pillow is already loaded; this is the same save idiom as the comic lesson.",
       "teacherKey": {
-        "teaches": "The finished handover document answers the eight questions a real user will have."
+        "teaches": "The handover document is printed as a PDF, because a handover is something the other person keeps."
       },
       "cta": {
         "action": "open-editor",
