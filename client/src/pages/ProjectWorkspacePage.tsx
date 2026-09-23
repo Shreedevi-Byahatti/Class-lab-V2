@@ -95,7 +95,7 @@ import { getCassette } from "@/lib/agent/cassettes";
 import { AgentSession } from "@/lib/agent/session";
 import { installAgentRuntime } from "@/lib/agent/runtime";
 import { shouldPersist } from "@/lib/runOutputs";
-import { apiListLibrary, apiSaveOutput, apiWhoami } from "@/lib/api";
+import { apiListLibrary, apiPlayListOutputs, apiSaveOutput, apiWhoami } from "@/lib/api";
 import { isStudentSession, getStudentInfo } from "@/lib/studentSession";
 import { computeBypass } from "@/components/auth/AuthGate";
 import { isK2AgeBand } from "@/lib/gradeMode";
@@ -913,6 +913,28 @@ export function ProjectWorkspacePage() {
         const a = assets[id];
         if (a) await fetchInput(a.public_url, a.filename);
       }
+      // THE LEDGER: files an earlier lesson's program wrote, so the child's own
+      // code can open work they did last week. Staged AFTER this project's own
+      // outputs, and fetchInput is first-wins by name, so anything they have
+      // already written in THIS lesson beats the carried copy.
+      //
+      // A missing carried file is deliberately NOT an error. A child who missed
+      // the earlier class still has to be able to work, so the lesson's code
+      // copes with absence and this just logs.
+      for (const c of lesson?.carryFiles ?? []) {
+        if (seenInput.has(c.file)) continue;
+        try {
+          const rows = isStudentSession()
+            ? (await apiPlayListOutputs(c.from)).assets
+            : (await apiListLibrary({ projectId: c.from })).assets;
+          const a = rows.find((x) => x.filename === c.file);
+          if (a?.public_url) await fetchInput(a.public_url, c.file);
+          else console.info(`[run] nothing carried: ${c.file} from ${c.from}`);
+        } catch (e) {
+          console.warn(`[run] could not carry ${c.file} from ${c.from}:`, e);
+        }
+      }
+
       for (const s of lesson?.seedAssets ?? []) {
         await fetchInput(s.url, s.filename);
       }

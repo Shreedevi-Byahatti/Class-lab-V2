@@ -2003,6 +2003,27 @@ export const ProjectSchema = z.object({
   /** Bundled fallback input files fed to the code runtime when a matching real
    *  asset isn't present (offline / no-AI play + classroom insurance). */
   seedAssets: z.array(z.object({ filename: z.string().min(1), url: z.string().min(1) }).strict()).optional(),
+  /** THE LEDGER. Files an EARLIER lesson's program wrote, staged into this
+   *  lesson's filesystem so the child's own code can open them.
+   *
+   *  A module is meant to be a series, not an anthology. Without this, lesson 8
+   *  had the child write four fields of their Agent Card and lesson 10 handed
+   *  back eight blank ones, citing lessons they no longer had the files from.
+   *  Inputs are otherwise staged only from THIS project's assets and outputs
+   *  (ProjectWorkspacePage run()), so nothing a child made last week could
+   *  reach them.
+   *
+   *  `from` is the lesson id that produced the file; `file` is its exact
+   *  filename. Staged AFTER this project's own outputs, and staging is
+   *  first-wins by name, so a file the child has already written in THIS lesson
+   *  always beats the carried copy. A missing carried file is not an error —
+   *  a child who skipped the earlier lesson must still be able to work, so the
+   *  lesson's own code has to cope with it not being there. */
+  carryFiles: z.array(z.object({
+    from: z.string().min(1),
+    file: z.string().min(1),
+  }).strict()).optional(),
+
   /** Code runtime for text-coding (sidebarMode "codeLab") projects. "python" =
    *  Pyodide (the comic/default path); "web" = the student's HTML/CSS/JS files
    *  assembled into the sandboxed phone-frame live preview. Omitted = "python",

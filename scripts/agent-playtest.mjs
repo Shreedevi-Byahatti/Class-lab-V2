@@ -118,6 +118,33 @@ for (const f of files) {
   await page.getByText(lesson.title.replace(/\s*\p{Extended_Pictographic}.*$/u, "").trim()).first()
     .waitFor({ timeout: 30000 }).catch(() => {});
 
+  // THE LEDGER. This lesson may expect a file an EARLIER lesson's program
+  // wrote; the app stages those from storage at run time (carryFiles), which
+  // needs an authenticated session and a previous save, and this harness has
+  // neither. So seed the same file straight into the page's Pyodide FS — the
+  // singleton the Run button will use — by running the producing lesson's own
+  // solution. Without it lesson 10 opens a card that was never written and
+  // fails a step that is fine in a classroom.
+  const carry = lesson.carryFiles ?? [];
+  if (carry.length) {
+    for (const c of carry) {
+      const srcPath = new URL(`${c.from}.json`, DIR);
+      let producer = null;
+      try {
+        const src = JSON.parse(await readFile(srcPath, "utf8"));
+        producer = (src.tasks ?? []).find((t) => t.intendedSolution?.includes(c.file))?.intendedSolution ?? null;
+      } catch { /* reported below */ }
+      check(`carries ${c.file} from ${c.from}`, !!producer, producer ? "" : "no step there writes it");
+      if (producer) {
+        await page.evaluate(async (code) => {
+          const { getPyodide, runPython } = await import("/src/lib/pyodide.ts");
+          await getPyodide();
+          await runPython(code);
+        }, producer);
+      }
+    }
+  }
+
   // The intro overlay is what a student meets first.
   // Scope to the overlay. A page-wide lookup matched the rail's "I understand,
   // let's go" button sitting BEHIND the overlay, so the click was intercepted

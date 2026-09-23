@@ -193,7 +193,39 @@ print(await ai.ask("a"))
 const { readFile, readdir } = await import("node:fs/promises");
 const PROJ = new URL("../client/src/data/projects/", import.meta.url);
 
+/** THE LEDGER, proven rather than assumed.
+ *
+ *  A lesson that declares `carryFiles` expects a file an EARLIER lesson's
+ *  program wrote. Its intended solution cannot pass in isolation, and it should
+ *  not: lesson 10 reads the Agent Card lesson 8 saved. So before grading such a
+ *  step, this runs the SOURCE lesson's own intended solution in the same
+ *  Pyodide filesystem, which is exactly what the app stages at run time.
+ *
+ *  That makes the chain a gated claim: if lesson 8 ever stops writing the file
+ *  lesson 10 opens, this fails, instead of the break surfacing as a child
+ *  retyping four fields in a classroom. */
+function carryPreludeFor(lesson, byId) {
+  const codes = [];
+  for (const c of lesson.carryFiles ?? []) {
+    const src = byId[c.from];
+    if (!src) { console.log(`  ! ${lesson.id}: carryFiles names "${c.from}", which is not a lesson here`); continue; }
+    const producer = (src.tasks ?? []).find(
+      (t) => t.intendedSolution && t.intendedSolution.includes(c.file),
+    );
+    if (!producer) { console.log(`  ! ${lesson.id}: no step of ${c.from} writes ${c.file}`); continue; }
+    codes.push(producer.intendedSolution);
+  }
+  return codes;
+}
+
 const lessonFiles = (await readdir(PROJ)).filter((f) => /^(?:agent|m8)-l\d+.*\.json$/.test(f));
+// Every lesson, by id, so a step that carries a file from an earlier lesson can
+// find the step that writes it (see carryPreludeFor).
+const LESSONS_BY_ID = {};
+for (const f of lessonFiles) {
+  const l = JSON.parse(await readFile(new URL(f, PROJ), "utf8"));
+  LESSONS_BY_ID[l.id] = l;
+}
 const FORCING = [];
 const RUN_AS_IS = [];
 const CODE_STEPS = [];
@@ -232,6 +264,7 @@ for (const f of lessonFiles.sort()) {
       name: `${lesson.id} · ${t.id}`,
       cassetteId: t.cassette ?? null,
       validator: t.validator,
+      prelude: carryPreludeFor(lesson, LESSONS_BY_ID),
       starter: t.starterCode,
       intended: t.intendedSolution,
     });
@@ -381,7 +414,7 @@ for (const f of FORCING) {
   });
   await page.goto(`http://${HOST}:${PORT}/`, { waitUntil: "domcontentloaded", timeout: 60000 });
 
-  const r = await page.evaluate(async ({ cassetteId, validator, variants }) => {
+  const r = await page.evaluate(async ({ cassetteId, validator, variants, prelude }) => {
     const { getPyodide, runPython, gradeSolution } = await import("/src/lib/pyodide.ts");
     const { AgentSession } = await import("/src/lib/agent/session.ts");
     const { installAgentRuntime } = await import("/src/lib/agent/runtime.ts");
@@ -398,6 +431,9 @@ for (const f of FORCING) {
       if (cassette) {
         await installAgentRuntime(py, new AgentSession({ mode: "replay", cassette }));
       }
+      // Carried files first: the earlier lesson's program writes them into the
+      // same filesystem, the way the app stages them at run time.
+      for (const before of prelude ?? []) await runPython(before);
       const run = await runPython(code);
       // gradeSolution(rule, ctx) — ctx carries the run's stdout, the files it
       // left, the source (for the AST ops) and which files THIS run produced.
@@ -419,6 +455,7 @@ for (const f of FORCING) {
   }, {
     cassetteId: f.cassetteId,
     validator: f.validator,
+    prelude: f.prelude,
     variants: GAMEABLE[f.name.split(" · ")[1]]
       ? { starter: f.starter, intended: f.intended, gameable: GAMEABLE[f.name.split(" · ")[1]] }
       : { starter: f.starter, intended: f.intended },

@@ -574,7 +574,13 @@ const PlayOutputBody = z.object({
   // contentType like text/html or image/svg+xml would hand any play-token
   // holder a world-readable active-content URL. PDF is included because the
   // lesson's final artifact is one.
-  mimeType: z.enum(["image/png", "image/jpeg", "image/webp", "image/gif", "application/pdf"]),
+  //
+  // application/json is here for the LEDGER — a lesson saving structured work
+  // that a LATER lesson's code opens (schema.ts `carryFiles`). It fits the rule
+  // above rather than bending it: JSON is inert in a browser, which is the
+  // whole test this list applies. A browser shows it, it does not run it, so it
+  // cannot become the active-content URL this allowlist exists to prevent.
+  mimeType: z.enum(["image/png", "image/jpeg", "image/webp", "image/gif", "application/pdf", "application/json"]),
   // The serverless body cap is 4mb; a larger payload is rejected upstream as an
   // opaque 413, so bound it here and say something useful instead.
   dataBase64: z.string().min(1).max(4 * 1024 * 1024),
