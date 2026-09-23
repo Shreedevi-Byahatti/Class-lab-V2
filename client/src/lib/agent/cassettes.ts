@@ -37,6 +37,9 @@ import l6Chain from "./recordings/agent-l6-chain.json";
 import l7Guardrails from "./recordings/agent-l7-guardrails.json";
 import l7Bounds from "./recordings/agent-l7-bounds.json";
 import l9Build from "./recordings/agent-l9-build.json";
+// Module 8 (AI Inside Your Product). Derived from the NoteTidy recordings by
+// scripts/build-m8-cassette.mjs, so the provenance is the same capture run.
+import m8FirstTidy from "./recordings/m8-l3-first-tidy.json";
 
 const ALL = [
   l1ThreeAnswers,
@@ -50,6 +53,7 @@ const ALL = [
   l7Guardrails,
   l7Bounds,
   l9Build,
+  m8FirstTidy,
 ] as unknown as Cassette[];
 
 const BY_ID = new Map(ALL.map((c) => [c.id, c]));

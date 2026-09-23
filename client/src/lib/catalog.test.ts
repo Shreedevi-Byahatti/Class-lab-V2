@@ -31,17 +31,28 @@ test("the G6-8 paid curriculum is reachable from its course", () => {
   const c = getCurriculum("coding-g6-8-paid");
   assert.ok(c, "coding-g6-8-paid resolves");
   assert.equal(c!.audience, "paid");
-  assert.deepEqual(getModules("coding-g6-8-paid").map((m) => m.id), ["build-an-ai-agent"]);
+  // Both AI Studio modules, in teaching order. Pinned as a LIST because the
+  // order is what the module page walks; a third module added here is a
+  // deliberate edit, not an accident.
+  assert.deepEqual(getModules("coding-g6-8-paid").map((m) => m.id),
+    ["build-an-ai-agent", "ai-inside-your-product"]);
   assert.ok(
     getCourses().find((x) => x.id === "coding")!.curriculumIds.includes("coding-g6-8-paid"),
     "coding-g6-8-paid must be listed in courses.json or it is an orphan",
   );
 });
 
-test("the agent lessons are paid-only and never leak into demo", () => {
+test("the G6-8 AI Studio lessons are paid-only and never leak into demo", () => {
   const demo = new Set(lessonsFor({ audience: "demo" }).map((l) => l.id));
-  assert.ok(!demo.has("agent-l1-full-command"));
-  assert.ok(!demo.has("agent-l2-structure"));
+  // Both modules. Module 8 was added later, and a new module that quietly
+  // lands in the demo curriculum is exactly the leak this test exists for.
+  for (const id of [
+    "agent-l1-full-command", "agent-l2-structure", "agent-l10-handover",
+    "m8-l1-where-ai-helps", "m8-l5-run-the-suite", "m8-l10-ship-day",
+  ]) {
+    assert.ok(!demo.has(id), `${id} must never be reachable by a demo student`);
+    assert.equal(isPaidOnly(id), true, `${id} should be paid-only`);
+  }
 });
 
 test("tiny-l1 is dual-membered: demo taster AND paid lesson 1", () => {

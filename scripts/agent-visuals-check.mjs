@@ -54,7 +54,7 @@ function overlap(a, b) {
 }
 
 const caps = await captionsByKey();
-const files = (await readdir(DIR)).filter((f) => /^agent-l\d.*\.json$/.test(f)).sort();
+const files = (await readdir(DIR)).filter((f) => /^(?:agent|m8)-l\d.*\.json$/.test(f)).sort();
 if (!files.length) { console.error("no agent lessons found"); process.exit(2); }
 
 let figures = 0, questions = 0;

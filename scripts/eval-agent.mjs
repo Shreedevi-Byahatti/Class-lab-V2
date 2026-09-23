@@ -193,7 +193,7 @@ print(await ai.ask("a"))
 const { readFile, readdir } = await import("node:fs/promises");
 const PROJ = new URL("../client/src/data/projects/", import.meta.url);
 
-const lessonFiles = (await readdir(PROJ)).filter((f) => /^agent-l\d+.*\.json$/.test(f));
+const lessonFiles = (await readdir(PROJ)).filter((f) => /^(?:agent|m8)-l\d+.*\.json$/.test(f));
 const FORCING = [];
 const RUN_AS_IS = [];
 const CODE_STEPS = [];

@@ -32,7 +32,7 @@ try {
   const r = await fetch(`http://localhost:${PORT}/api/state`, { headers: { "X-Classlab-Bypass": "1" } });
   if (r.ok) {
     const { projectStates = [] } = await r.json();
-    const saved = projectStates.filter((s) => s.project_id?.startsWith("agent-l"));
+    const saved = projectStates.filter((s) => /^(?:agent|m8)-l\d/.test(s.project_id ?? ""));
     if (saved.length) {
       console.log(
         `\n!!  The API is authenticated and already holds saved progress for ${saved.length} agent lesson(s):\n` +
@@ -97,8 +97,9 @@ const browser = await chromium.launch({ ...(process.env.CHROMIUM ? { executableP
 }
 // One report is enough to prove the path; ten would just be noise in the table.
 let reportSent = false;
-const files = (await readdir(DIR)).filter((f) => /^agent-l\d.*\.json$/.test(f)).sort(
-  (a, b) => (+a.match(/l(\d+)/)[1]) - (+b.match(/l(\d+)/)[1]),
+const files = (await readdir(DIR)).filter((f) => /^(?:agent|m8)-l\d.*\.json$/.test(f)).sort(
+  // module first, then lesson number inside it
+  (a, b) => a.slice(0, 2).localeCompare(b.slice(0, 2)) || (+a.match(/l(\d+)/)[1]) - (+b.match(/l(\d+)/)[1]),
 );
 
 for (const f of files) {
@@ -229,7 +230,17 @@ for (const f of files) {
     await page.keyboard.insertText(task.intendedSolution);
     await page.waitForTimeout(500);
 
-    check(`${label}: Run button present`, await clickByText("Run", true));
+    // WAIT FOR Run, the same way we wait for the editor. The button belongs to
+    // the editor pane, which is a lazily-loaded chunk, so on a busy machine the
+    // click can land before it exists — it surfaced as "Run button present"
+    // failing on a step that plays perfectly by hand, which reads like a broken
+    // lesson and is not one.
+    let clickedRun = false;
+    for (let k = 0; k < 20 && !clickedRun; k++) {
+      clickedRun = await clickByText("Run", true);
+      if (!clickedRun) await page.waitForTimeout(500);
+    }
+    check(`${label}: Run button present`, clickedRun);
 
     let done = false;
     for (let t = 0; t < 75; t++) {
