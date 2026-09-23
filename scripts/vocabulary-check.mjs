@@ -30,6 +30,7 @@
  * defines it, and when a BANNED word appears in child-facing copy at all.
  *
  *   node scripts/vocabulary-check.mjs
+ *   node scripts/vocabulary-check.mjs --self-test
  */
 import { readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
@@ -85,77 +86,114 @@ function childStrings(task) {
   return out;
 }
 
-const errors = [];
-const firstUse = {};
-const definedAt = {};
+/** The STRONG contract (G1-2): a term must be explained with its sentence, at
+ *  or before first use. PURE over its input. */
+export function checkExplained(lessons, terms = TERMS, banned = BANNED) {
+  const errors = [];
+  const firstUse = {};
+  const definedAt = {};
+  lessons.forEach((lesson, li) => {
+    for (const task of lesson.tasks ?? []) {
+      for (const [where, text] of childStrings(task)) {
+        for (const [term, [pattern, definition]] of Object.entries(terms)) {
+          if (!firstUse[term] && pattern.test(text)) firstUse[term] = { n: li + 1, task: task.id, where, text };
+          if (!definedAt[term] && text.includes(definition)) definedAt[term] = { n: li + 1, task: task.id };
+        }
+        for (const [word, fix] of Object.entries(banned)) {
+          if (new RegExp(`\\b${word}\\b`, "i").test(text)) {
+            errors.push(`L${li + 1} ${task.id} · ${where}: "${word}" is adult vocabulary — ${fix}\n      ${text.slice(0, 90)}`);
+          }
+        }
+      }
+    }
+  });
+  for (const term of Object.keys(terms)) {
+    const used = firstUse[term], def = definedAt[term];
+    if (!used) continue;
+    if (!def) errors.push(`"${term}" is used at L${used.n} ${used.task} (${used.where}) and never explained to the child\n      ${used.text.slice(0, 90)}`);
+    else if (def.n > used.n) errors.push(`"${term}" is used at L${used.n} ${used.task} but not explained until L${def.n} ${def.task}\n      ${used.text.slice(0, 90)}`);
+  }
+  return { errors, firstUse, definedAt };
+}
+
+/** The ORDERING contract (G6-8): a term may not appear in child copy before the
+ *  lesson that teaches it. PURE over its input. */
+export function checkOrdering(cohorts) {
+  const errors = [];
+  let ordered = 0;
+  for (const cohort of cohorts) {
+    if (!cohort.terms) continue;
+    const index = new Map(cohort.lessonObjs.map((x, i) => [x.id, i]));
+    for (const [term, teachesIn] of Object.entries(cohort.terms)) {
+      ordered++;
+      const taughtAt = index.get(teachesIn);
+      if (taughtAt === undefined) {
+        errors.push(`${cohort.id}: "${term}" says it is taught in ${teachesIn}, which is not one of its lessons`);
+        continue;
+      }
+      const re = new RegExp(`\\b${term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}s?\\b`, "i");
+      let first = null;
+      cohort.lessonObjs.forEach(({ id, lesson }, li) => {
+        if (first || !lesson) return;
+        for (const task of lesson.tasks ?? []) {
+          for (const [where, text] of childStrings(task)) {
+            if (re.test(text)) { first = { li, id, task: task.id, where, text }; return; }
+          }
+        }
+      });
+      if (first && first.li < taughtAt) {
+        errors.push(`${cohort.id}: "${term}" is put in front of the child in ${first.id} (${first.task} · ${first.where}) but is not taught until ${teachesIn}\n      ${first.text.slice(0, 90)}`);
+      }
+    }
+  }
+  return { errors, ordered };
+}
+
+if (process.argv.includes("--self-test")) {
+  const T = { widget: [/\bwidgets?\b/i, "A widget is a thing you can press."] };
+  const cases = [
+    ["a term used and never explained",
+      () => checkExplained([{ tasks: [{ id: "t", instructions: "Press the widget." }] }], T, {})],
+    ["a term explained AFTER it is used",
+      () => checkExplained([
+        { tasks: [{ id: "a", instructions: "Press the widget." }] },
+        { tasks: [{ id: "b", instructions: "A widget is a thing you can press." }] }], T, {})],
+    ["an adult word with a child equivalent",
+      () => checkExplained([{ tasks: [{ id: "t", instructions: "Open your portfolio." }] }], {}, { portfolio: "say exhibit" })],
+    ["a G6-8 term used before the lesson that teaches it",
+      () => checkOrdering([{ id: "c", terms: { rubric: "L2" }, lessonObjs: [
+        { id: "L1", lesson: { tasks: [{ id: "t", instructions: "Pick a rubric." }] } },
+        { id: "L2", lesson: { tasks: [{ id: "t", instructions: "A rubric is what a human checks." }] } }] }])],
+    ["a term bound to a lesson the cohort does not have",
+      () => checkOrdering([{ id: "c", terms: { rubric: "L9" }, lessonObjs: [
+        { id: "L1", lesson: { tasks: [] } }] }])],
+  ];
+  let missed = 0;
+  for (const [name, run] of cases) {
+    const caught = run().errors.length > 0;
+    if (!caught) missed++;
+    console.log(`  ${caught ? "✓ caught" : "✗ MISSED"}  ${name}`);
+  }
+  const quiet =
+    checkExplained([{ tasks: [{ id: "t", instructions: "A widget is a thing you can press. Press the widget." }] }], T, {}).errors.length === 0 &&
+    checkOrdering([{ id: "c", terms: { rubric: "L1" }, lessonObjs: [
+      { id: "L1", lesson: { tasks: [{ id: "t", instructions: "A rubric is what a human checks." }] } }] }]).errors.length === 0;
+  if (!quiet) missed++;
+  console.log(`  ${quiet ? "✓ quiet" : "✗ FIRES"}   when every term is taught before it is used`);
+  console.log(missed ? `\n✗ self-test: ${missed} rule(s) do not behave` : "\n✓ self-test: every rule fires, and none fires wrongly");
+  process.exit(missed ? 1 : 0);
+}
 
 assertCoverage();
-
-ORDER.forEach((id, li) => {
-  const lesson = JSON.parse(readFileSync(join(DIR, `${id}.json`), "utf8"));
-  for (const task of lesson.tasks ?? []) {
-    for (const [where, text] of childStrings(task)) {
-      for (const [term, [pattern, definition]] of Object.entries(TERMS)) {
-        if (!firstUse[term] && pattern.test(text)) firstUse[term] = { n: li + 1, task: task.id, where, text };
-        if (!definedAt[term] && text.includes(definition)) definedAt[term] = { n: li + 1, task: task.id };
-      }
-      for (const [word, fix] of Object.entries(BANNED)) {
-        if (new RegExp(`\\b${word}\\b`, "i").test(text)) {
-          errors.push(`L${li + 1} ${task.id} · ${where}: "${word}" is adult vocabulary — ${fix}\n      ${text.slice(0, 90)}`);
-        }
-      }
-    }
-  }
-});
-
-for (const term of Object.keys(TERMS)) {
-  const used = firstUse[term];
-  const def = definedAt[term];
-  if (!used) continue;
-  if (!def) {
-    errors.push(`"${term}" is used at L${used.n} ${used.task} (${used.where}) and never explained to the child\n      ${used.text.slice(0, 90)}`);
-  } else if (def.n > used.n) {
-    errors.push(`"${term}" is used at L${used.n} ${used.task} but not explained until L${def.n} ${def.task}\n      ${used.text.slice(0, 90)}`);
-  }
-}
-
-// ── the ORDERING contract, for cohorts that declare `terms` ────────────────
-let ordered = 0;
-for (const cohort of cohortsFor("vocab")) {
-  if (!cohort.terms) continue;
-  const index = new Map(cohort.lessons.map((id, i) => [id, i]));
-  for (const [term, teachesIn] of Object.entries(cohort.terms)) {
-    ordered++;
-    const taughtAt = index.get(teachesIn);
-    if (taughtAt === undefined) {
-      errors.push(`${cohort.id}: "${term}" says it is taught in ${teachesIn}, which is not one of its lessons`);
-      continue;
-    }
-    const re = new RegExp(`\\b${term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}s?\\b`, "i");
-    let first = null;
-    cohort.lessons.forEach((id, li) => {
-      if (first) return;
-      const lesson = readLesson(id);
-      if (!lesson) return;
-      for (const task of lesson.tasks ?? []) {
-        for (const [where, text] of childStrings(task)) {
-          if (re.test(text)) { first = { li, id, task: task.id, where, text }; return; }
-        }
-      }
-    });
-    if (first && first.li < taughtAt) {
-      errors.push(
-        `${cohort.id}: "${term}" is put in front of the child in ${first.id} (${first.task} · ${first.where}) ` +
-        `but is not taught until ${teachesIn}\n      ${first.text.slice(0, 90)}`,
-      );
-    }
-  }
-}
-
+const g12 = checkExplained(ORDER.map((id) => JSON.parse(readFileSync(join(DIR, `${id}.json`), "utf8"))));
+const g68 = checkOrdering(
+  cohortsFor("vocab").map((c) => ({ ...c, lessonObjs: c.lessons.map((id) => ({ id, lesson: readLesson(id) })) })),
+);
+const errors = [...g12.errors, ...g68.errors];
 if (errors.length) {
   console.error(`\n✗ vocabulary check FAILED — ${errors.length} problem(s):`);
   for (const e of errors) console.error(`  • ${e}`);
   process.exit(1);
 }
-const lines = Object.keys(TERMS).filter((t) => firstUse[t]).map((t) => `${t} (L${definedAt[t].n})`);
-console.log(`✓ vocabulary: ${lines.length} G1-2 term(s) explained at or before first use — ${lines.join(", ")}; ${ordered} G6-8 term(s) never used before the lesson that teaches them`);
+const lines = Object.keys(TERMS).filter((t) => g12.firstUse[t]).map((t) => `${t} (L${g12.definedAt[t].n})`);
+console.log(`✓ vocabulary: ${lines.length} G1-2 term(s) explained at or before first use — ${lines.join(", ")}; ${g68.ordered} G6-8 term(s) never used before the lesson that teaches them`);

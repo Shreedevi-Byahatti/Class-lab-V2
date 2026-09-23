@@ -29,6 +29,7 @@
  * separate, deliberate decision. See docs/teach-the-machine-fix-plan.md.
  *
  *   node scripts/step-title-check.mjs
+ *   node scripts/step-title-check.mjs --self-test
  */
 import { cohortsFor, readLesson, report, assertCoverage } from "./lib/quality-cohorts.mjs";
 
@@ -36,35 +37,63 @@ import { cohortsFor, readLesson, report, assertCoverage } from "./lib/quality-co
 // SCREEN, not about any one module, so every enrolled cohort is held to it.
 const MAX = 23;
 
-assertCoverage();
-const errors = [];
-let titles = 0;
-let longest = 0;
-let lessons = 0;
-
-for (const cohort of cohortsFor("titles")) {
-  cohort.lessons.forEach((id, li) => {
-    const lesson = readLesson(id);
-    if (!lesson) return;                    // a manifest row with no file yet
-    lessons++;
-    for (const task of lesson.tasks ?? []) {
-      const t = task.title ?? "";
-      titles++;
-      longest = Math.max(longest, t.length);
-      if (t.length > MAX) {
-        errors.push(`${cohort.id} L${li + 1} ${task.id}: ${t.length} chars, ${t.length - MAX} over — the rail shows "${t.slice(0, MAX - 1)}…"\n      ${t}`);
+/** PURE over its input, so --self-test can feed it a fabricated violation.
+ *  `cohorts` is [{ id, oneNamePerStep, lessonObjs: [lesson, …] }]. */
+export function check(cohorts) {
+  const errors = [];
+  let titles = 0, longest = 0, lessons = 0;
+  for (const cohort of cohorts) {
+    cohort.lessonObjs.forEach((lesson, li) => {
+      lessons++;
+      for (const task of lesson.tasks ?? []) {
+        const t = task.title ?? "";
+        titles++;
+        longest = Math.max(longest, t.length);
+        if (t.length > MAX) {
+          errors.push(`${cohort.id} L${li + 1} ${task.id}: ${t.length} chars, ${t.length - MAX} over — the rail shows "${t.slice(0, MAX - 1)}…"\n      ${t}`);
+        }
+        // Only where a cohort's grammar says the rail and the panel name the
+        // same thing (quality-cohorts.mjs).
+        const head = cohort.oneNamePerStep ? task.theory?.title : undefined;
+        if (typeof head === "string" && head !== t) {
+          errors.push(`${cohort.id} L${li + 1} ${task.id}: two names for one step — the rail says "${t}", the panel heading says "${head}"`);
+        }
       }
-      // Only for cohorts whose grammar says the rail and the panel name the
-      // same thing (see quality-cohorts.mjs). Where a module deliberately uses
-      // a short rail label and a teaching headline, this is not a defect.
-      const head = cohort.oneNamePerStep ? task.theory?.title : undefined;
-      if (typeof head === "string" && head !== t) {
-        errors.push(`${cohort.id} L${li + 1} ${task.id}: two names for one step — the rail says "${t}", the panel heading says "${head}"`);
-      }
-    }
-  });
+    });
+  }
+  return { errors, titles, longest, lessons };
 }
 
+const resolve = () =>
+  cohortsFor("titles").map((c) => ({ ...c, lessonObjs: c.lessons.map(readLesson).filter(Boolean) }));
+
+if (process.argv.includes("--self-test")) {
+  // Every rule, fed a violation it must catch. Written because three gates in
+  // this repo were green about something they were not reading, and each was
+  // only ever proven to PASS.
+  const cases = [
+    ["a title too long for the rail", [{ id: "c", oneNamePerStep: false, lessonObjs: [
+      { tasks: [{ id: "t", title: "A step title far too long for the rail to show" }] }] }]],
+    ["two names for one step", [{ id: "c", oneNamePerStep: true, lessonObjs: [
+      { tasks: [{ id: "t", title: "Short", theory: { title: "Different" } }] }] }]],
+  ];
+  let missed = 0;
+  for (const [name, input] of cases) {
+    const caught = check(input).errors.length > 0;
+    if (!caught) missed++;
+    console.log(`  ${caught ? "✓ caught" : "✗ MISSED"}  ${name}`);
+  }
+  // …and a clean input must NOT fire, or the gate is just noise.
+  const quiet = check([{ id: "c", oneNamePerStep: true, lessonObjs: [
+    { tasks: [{ id: "t", title: "Short", theory: { title: "Short" } }] }] }]).errors.length === 0;
+  if (!quiet) missed++;
+  console.log(`  ${quiet ? "✓ quiet" : "✗ FIRES"}   on a clean lesson`);
+  console.log(missed ? `\n✗ self-test: ${missed} rule(s) do not behave` : "\n✓ self-test: every rule fires, and none fires wrongly");
+  process.exit(missed ? 1 : 0);
+}
+
+assertCoverage();
+const { errors, titles, longest, lessons } = check(resolve());
 report(
   "step title check",
   errors,
