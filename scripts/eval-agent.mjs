@@ -204,7 +204,7 @@ const PROJ = new URL("../client/src/data/projects/", import.meta.url);
  *  That makes the chain a gated claim: if lesson 8 ever stops writing the file
  *  lesson 10 opens, this fails, instead of the break surfacing as a child
  *  retyping four fields in a classroom. */
-function carryPreludeFor(lesson, byId) {
+function carryPreludeFor(lesson, byId, seen = new Set()) {
   const codes = [];
   for (const c of lesson.carryFiles ?? []) {
     const src = byId[c.from];
@@ -213,6 +213,15 @@ function carryPreludeFor(lesson, byId) {
       (t) => t.intendedSolution && t.intendedSolution.includes(c.file),
     );
     if (!producer) { console.log(`  ! ${lesson.id}: no step of ${c.from} writes ${c.file}`); continue; }
+    // TRANSITIVE. Module 8's chain is three deep — lesson 3 writes the cases,
+    // lesson 9 counts them into the results, lesson 10 prints the sheet — so
+    // running only the direct source would run lesson 9 without ITS input and
+    // grade a fallback path as though it were the real one. `seen` guards a
+    // carryFiles cycle rather than hanging on one.
+    if (!seen.has(src.id)) {
+      seen.add(src.id);
+      codes.push(...carryPreludeFor(src, byId, seen));
+    }
     codes.push(producer.intendedSolution);
   }
   return codes;

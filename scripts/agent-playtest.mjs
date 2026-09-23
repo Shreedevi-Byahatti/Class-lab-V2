@@ -125,25 +125,24 @@ for (const f of files) {
   // singleton the Run button will use — by running the producing lesson's own
   // solution. Without it lesson 10 opens a card that was never written and
   // fails a step that is fine in a classroom.
-  const carry = lesson.carryFiles ?? [];
-  if (carry.length) {
-    for (const c of carry) {
-      const srcPath = new URL(`${c.from}.json`, DIR);
-      let producer = null;
-      try {
-        const src = JSON.parse(await readFile(srcPath, "utf8"));
-        producer = (src.tasks ?? []).find((t) => t.intendedSolution?.includes(c.file))?.intendedSolution ?? null;
-      } catch { /* reported below */ }
+  // Transitive: module 8's chain is lesson 3 -> lesson 9 -> lesson 10, so
+  // seeding only the direct source would run lesson 9 without ITS input.
+  const seedCarry = async (les, seen = new Set()) => {
+    for (const c of les.carryFiles ?? []) {
+      let src = null;
+      try { src = JSON.parse(await readFile(new URL(`${c.from}.json`, DIR), "utf8")); } catch { /* reported */ }
+      const producer = src && (src.tasks ?? []).find((t) => t.intendedSolution?.includes(c.file))?.intendedSolution;
       check(`carries ${c.file} from ${c.from}`, !!producer, producer ? "" : "no step there writes it");
-      if (producer) {
-        await page.evaluate(async (code) => {
-          const { getPyodide, runPython } = await import("/src/lib/pyodide.ts");
-          await getPyodide();
-          await runPython(code);
-        }, producer);
-      }
+      if (!producer) continue;
+      if (!seen.has(c.from)) { seen.add(c.from); await seedCarry(src, seen); }
+      await page.evaluate(async (code) => {
+        const { getPyodide, runPython } = await import("/src/lib/pyodide.ts");
+        await getPyodide();
+        await runPython(code);
+      }, producer);
     }
-  }
+  };
+  await seedCarry(lesson);
 
   // The intro overlay is what a student meets first.
   // Scope to the overlay. A page-wide lookup matched the rail's "I understand,
