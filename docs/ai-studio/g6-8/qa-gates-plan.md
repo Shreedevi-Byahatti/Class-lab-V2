@@ -158,27 +158,31 @@ own.
 
 ---
 
-## G-D · One question, one answer  *(defect 4)*
+## G-D · ~~One question, one answer~~ — DOWNGRADED  *(defect 4)*
 
-The run path asked "which task is this?" **three times** and one of them
-disagreed: the code that runs is `codeBuffers[activeTab.id]`, the code that
-grades is `activeTab`'s task, and the cassette was resolved from
-`project.currentTaskId`.
+The plan claimed "three call sites answer the same question and one disagreed",
+and proposed extracting `taskForRun()`. I then counted them.
 
-**Rule — the fix is structural, not a test.** Extract
+The run path is now **internally consistent**: every site that asks which file
+is being run or graded reads `activeTab.id` — `:780` (the code), `:904` (the
+cassette, after the fix), `:1011` (the grade), `:1030-1041` (complete, unlock,
+advance), `:1069`. The other `currentTaskId` references answer a **different
+question** — which step the student is NAVIGATED to, for timers, restore and the
+step rail. Those two questions are both legitimate and they are not duplicates.
 
-```ts
-export function taskForRun(lesson, activeTabId, currentTaskId): Task | undefined
-```
+So the original diagnosis was imprecise. The bug was not three copies drifting;
+it was **one site answering a run-time question with the navigation answer**.
+That single site is fixed, and the run path now has exactly one answer.
 
-into a small pure module, use it at all three sites, and unit-test it in
-`test:client`. A test on the 2,200-line component would be brittle; a pure
-function cannot drift.
+**Extracting a helper would be refactoring a 2,200-line component to prevent a
+hypothetical regression.** The guard that already exists is better: the playtest
+caught this bug once, and it would catch it again for the same reason — the
+wrong cassette means the import fails, the step does not complete, and the run
+goes red. Cheap, real, already running.
 
-**Cost.** ~30 lines plus tests. Removes the class of bug rather than the
-instance — *enable, don't script*.
-
----
+**Downgraded to:** the comment at `:898` explaining WHY the keying is
+`activeTab`, which is committed, plus `playtest:agent` as the regression guard.
+Revisit only if a fourth consumer appears.
 
 ## G-E · A declared output must be storable  *(defect 5)*
 
@@ -189,11 +193,18 @@ application/pdf`. **`text/plain` is excluded deliberately** (public-read bucket,
 no client-chosen active-content URLs), which is why `agent_card.txt` could never
 have persisted.
 
-**Where.** Same consistency check as G-A, reading the enum **out of the API
-source** rather than restating it, so the two cannot drift.
+**Where.** Same consistency check as G-A.
 
-**Cost.** ~25 lines. Repo-wide; only `comic-origin`, `hero-comic-studio` and
-`agent-l10-handover` declare outputs today, and all three are PDFs.
+**How, revised after testing it.** The first idea was to regex the enum out of
+`play.routes.ts`. That parses, but there are **two** `mimeType: z.enum([...])`
+in the file — the image route and the code-output route — and a gate that picks
+"the second one" breaks silently the day someone adds a third. So: **export a
+named `CODE_OUTPUT_MIME_TYPES` from the API, build the zod enum from it, and
+import it in the gate.** One source of truth, no parsing, and the failure mode
+is a compile error rather than a gate quietly reading the wrong list.
+
+**Cost.** ~25 lines plus a one-line API export. Repo-wide; only `comic-origin`,
+`hero-comic-studio` and `agent-l10-handover` declare outputs today, all PDFs.
 
 ---
 
@@ -217,14 +228,25 @@ found any of this, and it needs three things to stay useful:
 
 | Order | Item | Why |
 |---|---|---|
-| 1 | **G-C** (closed set) | ~10 lines, and it is the meta-gate. The experiment in G-B proves it alone prevents BOTH defect 2 and defect 3 |
-| 2 | **G-A + G-E** (one consistency script) | both are cross-field comparisons, both repo-wide, both measured at zero blast radius |
-| 3 | **G-D** (`taskForRun`) | the only structural fix. Touches a heavy shared file, so it goes alone, with the playtest as its proof |
+| 1 | **G-C** (closed set) | ~10 lines, and it is the meta-gate. The G-B experiment proves it alone prevents BOTH defect 2 and defect 3 |
+| 2 | **G-A + G-E** (one consistency script + one API export) | cross-field comparisons, repo-wide, both measured at zero blast radius |
 | — | **G-F** | a ladder line and a setup script, no code risk |
-| ~~—~~ | ~~G-B~~ | **cut.** `eval:agent` already does it, and better |
+| ~~—~~ | ~~G-B~~ | **cut.** `eval:agent` already does it, and sees the ops a string check cannot |
+| ~~—~~ | ~~G-D~~ | **downgraded.** The run path is already internally consistent; `playtest:agent` is the guard |
 
-Four gates, not six, and one of them is ten lines. The plan got smaller by
-testing it.
+**Two gates and a doc line, down from six.** Every cut came from measuring the
+premise instead of trusting it: one from corrupting a recording, one from
+counting the call sites, one from parsing the enum and finding two of them.
+
+## A defect this review introduced, and caught
+
+Making L10 print a PDF left L8 writing `agent_card.txt` while telling the child
+it was *"the document you hand over in lesson 10"* — two different files,
+presented as one. Fixed by naming L8's output what it is: **a draft**, which
+lesson 10 finishes and prints. Worth recording because it is the ordinary cost
+of a late change to an artifact that accretes across lessons, and nothing
+automated would have caught it: both files exist, both steps pass, and only the
+copy was lying.
 
 ## What is deliberately NOT gated
 

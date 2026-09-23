@@ -67,24 +67,24 @@
     },
     {
       "id": "write-spec",
-      "title": "Write the job down",
-      "whatYoullLearn": "Your Agent Card becomes a real file",
+      "title": "Draft the card",
+      "whatYoullLearn": "Your Agent Card starts as a real file",
       "estimatedMinutes": 16,
       "conceptIds": [
         "ai-engineering"
       ],
       "language": "python",
-      "instructions": "Fill in every FILL ME and run it. It writes agent_card.txt, the document you hand over in lesson 10.",
+      "instructions": "Fill in every FILL ME and run it. This writes agent_card.txt, the draft you will print in lesson 10.",
       "starterCode": "# Your Agent Card. This writes a real file you will hand to a real person.\n# Replace every FILL ME with your own answer, then Run.\n\nFOR_WHO = \"FILL ME\"          # the person, by name\nTHE_JOB = \"FILL ME\"          # one sentence: what it does for them\nNOT_DOING = \"FILL ME\"        # one thing it deliberately will NOT do\nSTEPS = 0                    # how many model calls (lesson 6)\n\ncard = \"AGENT CARD\\n\"\ncard += \"For: \" + FOR_WHO + \"\\n\"\ncard += \"Job: \" + THE_JOB + \"\\n\"\n\nprint(card)\n\n# YOUR TURN: add two more lines to the card, \"Not doing: \" and \"Steps: \",\n# then write the whole thing to agent_card.txt and print it.\n",
       "validator": "files_exist:agent_card.txt && file_min_bytes:agent_card.txt,120 && stdout_contains_all:AGENT CARD,For:,Job:,Not doing:,Steps: && require_call:open",
       "intendedSolution": "FOR_WHO = \"Dad\"\nTHE_JOB = \"Checks the weather each Sunday and tells him whether to water the garden.\"\nNOT_DOING = \"It never sends anyone a message on its own.\"\nSTEPS = 2\n\ncard = \"AGENT CARD\\n\"\ncard += \"For: \" + FOR_WHO + \"\\n\"\ncard += \"Job: \" + THE_JOB + \"\\n\"\ncard += \"Not doing: \" + NOT_DOING + \"\\n\"\ncard += \"Steps: \" + str(STEPS) + \"\\n\"\n\nwith open(\"agent_card.txt\", \"w\") as f:\n    f.write(card)\n\nprint(card)\n",
       "theory": {
-        "title": "A document, not a demo",
-        "body": "Everything you have written down since lesson 2 becomes a file today.\n\nNot because a file is impressive, but because in lesson 10 somebody takes this away and uses your agent when you are not there. What they have in their hand is this card.\n\nA demo needs you standing next to it. A handover document does not. That is the whole difference, and it is what makes this a portfolio project rather than a classroom exercise."
+        "title": "A draft you can keep adding to",
+        "body": "Everything you have written down since lesson 2 becomes a file today.\n\nNot because a file is impressive, but because you are going to keep adding to it. Today it holds four lines. By lesson 10 it holds eight, and you **print it** as the page you actually hand to the person who is going to use your agent.\n\nSo this is the draft. Write it as if somebody else has to read it, because somebody will."
       },
-      "teacherNote": "Answer: append \"Not doing: \" + NOT_DOING and \"Steps: \" + str(STEPS) to `card`, then `with open(\"agent_card.txt\", \"w\") as f: f.write(card)` and print it. The check requires a file of at least 120 bytes, so a card left as FILL ME stubs will not pass — the content has to be real.",
+      "teacherNote": "Answer: append \"Not doing: \" + NOT_DOING and \"Steps: \" + str(STEPS) to `card`, then `with open(\"agent_card.txt\", \"w\") as f: f.write(card)` and print it. The check needs a file of at least 120 bytes, so FILL ME stubs will not pass. Be clear that this is a DRAFT: lesson 10 prints the finished card as a PDF, which is the artifact they hand over.",
       "teacherKey": {
-        "teaches": "The Agent Card is written to a real file the child hands over."
+        "teaches": "The Agent Card starts as a real draft file and is printed in lesson 10."
       },
       "cta": {
         "action": "open-editor",
