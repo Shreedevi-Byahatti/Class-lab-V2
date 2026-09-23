@@ -196,9 +196,23 @@ const PROJ = new URL("../client/src/data/projects/", import.meta.url);
 const lessonFiles = (await readdir(PROJ)).filter((f) => /^agent-l\d+.*\.json$/.test(f));
 const FORCING = [];
 const RUN_AS_IS = [];
+const CODE_STEPS = [];
+const UNPROVEN = [];
 for (const f of lessonFiles.sort()) {
   const lesson = JSON.parse(await readFile(new URL(f, PROJ), "utf8"));
   for (const t of lesson.tasks) {
+    // G-C, the closed set. A step with code AND a validator is a step a child
+    // must be able to complete, so it has to be PROVEN by something. Before
+    // this, a `continue` here silently excluded any such step that was missing
+    // an intendedSolution, and the run-as-is branch below excluded more. That
+    // is how L1's first-call shipped uncompletable with every gate green.
+    // Count it FIRST, then decide whether anything can prove it, so the
+    // arithmetic in the summary reads honestly.
+    if (t.starterCode !== undefined && t.validator) CODE_STEPS.push(`${lesson.id} · ${t.id}`);
+    if (t.starterCode !== undefined && t.validator && !t.intendedSolution) {
+      UNPROVEN.push(`${lesson.id} · ${t.id} (has starterCode + validator but no intendedSolution, so nothing can prove it)`);
+      continue;
+    }
     if (!t.starterCode || !t.validator || !t.intendedSolution) continue;
     // A step whose starter IS the intended solution is a DECLARED run-as-is
     // step (lesson 1's first call: the point is that a model call feels
@@ -434,7 +448,19 @@ for (const f of FORCING) {
 
 await browser.close();
 console.log(`\n${pass}/${SCENARIOS.length} agent-runtime scenarios pass`);
+console.log(`${asIsPass}/${RUN_AS_IS.length} declared run-as-is step(s) complete on their starter`);
 console.log(`${forcePass}/${FORCING.length} lesson forcing pairs proven`);
+
+// ── G-C: the closed set. Every code step is proven by something, or this fails.
+const accounted = FORCING.length + RUN_AS_IS.length;
+if (UNPROVEN.length || accounted !== CODE_STEPS.length) {
+  console.log(`✗ coverage: ${CODE_STEPS.length} code step(s) with a validator, only ${accounted} proven ` +
+    `(${FORCING.length} forcing + ${RUN_AS_IS.length} run-as-is)`);
+  for (const u of UNPROVEN) console.log(`    · ${u}`);
+  failures.push(`coverage: ${CODE_STEPS.length - accounted} code step(s) proven by nothing`);
+} else {
+  console.log(`✓ coverage: all ${CODE_STEPS.length} code step(s) proven (${FORCING.length} forcing + ${RUN_AS_IS.length} run-as-is)`);
+}
 if (failures.length) {
   console.error("\nFAILURES:\n  - " + failures.join("\n  - "));
   process.exit(1);
