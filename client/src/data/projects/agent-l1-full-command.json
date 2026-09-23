@@ -86,7 +86,7 @@
       "cassette": "agent-l1-three-answers",
       "instructions": "Ask the SAME question three times in a loop and print all three answers. Use a for loop.",
       "starterCode": "from classlab import ai\n\nquestion = \"Name ONE thing that makes a sandwich great.\"\n\n# YOUR TURN: ask the same question 3 times and print each answer.\n# Use a for loop. Print the answer number too, like:  1: <answer>\nanswer = await ai.ask(question)\nprint(answer)\n",
-      "validator": "stdout_contains_all:1:,2:,3: && require_construct:for",
+      "validator": "stdout_contains_all:1:,2:,3: && require_construct:for && require_call:ask",
       "intendedSolution": "from classlab import ai\n\nquestion = \"Name ONE thing that makes a sandwich great.\"\n\nfor n in range(3):\n    answer = await ai.ask(question)\n    print(str(n + 1) + \": \" + answer)\n",
       "theory": {
         "title": "Same question. Different answers.",

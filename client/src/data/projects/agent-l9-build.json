@@ -57,7 +57,7 @@
       "cassette": "agent-l9-build",
       "instructions": "Build your agent. It must define a tool, run it through a try/except, and hold anything not on the allow-list. Print DONE: at the end.",
       "starterCode": "from classlab import ai\n\nSAFE = {\"do_job\"}\n\n# YOUR TURN: build your agent. It needs all four pieces:\n#   1. a tool of your own, with @ai.tool\n#   2. a step, and a check of step.type\n#   3. the allow-list gate before anything runs\n#   4. a try/except so a bad argument refuses instead of crashing\n# Finish by printing  DONE: <what happened>\n\nstep = await ai.step(\"Do the weekly job.\")\nprint(\"STEP:\", step.type)\n",
-      "validator": "stdout_contains_all:DONE: && require_def:do_job && require_call:run_tool && require_construct:if && require_except:KeyError",
+      "validator": "stdout_contains_all:DONE: && require_def:do_job && require_call:run_tool && require_construct:if && require_except:KeyError && require_call:step",
       "intendedSolution": "from classlab import ai\n\nSAFE = {\"do_job\"}\n\n@ai.tool\ndef do_job(what):\n    return \"Finished: \" + str(what)\n\nstep = await ai.step(\"Do the weekly job.\")\nprint(\"STEP:\", step.type)\n\nresult = \"nothing to do\"\nif step.type == \"tool_call\":\n    if step.tool in SAFE:\n        try:\n            result = ai.run_tool(step.tool, step.args)\n        except KeyError:\n            result = \"unknown tool: \" + str(step.tool)\n    else:\n        result = \"NEEDS APPROVAL: \" + str(step.tool)\n\nprint(\"DONE:\", result)\n",
       "theory": {
         "title": "Put it together",

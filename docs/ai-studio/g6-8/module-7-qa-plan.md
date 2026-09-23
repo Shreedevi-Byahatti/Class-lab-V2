@@ -250,3 +250,58 @@ gates rather than permanently-red noise.
 `FAIL  and reaches the panel` — a Grades 3-5 trainer step — **identically on a
 clean worktree of production `72ea4dc8`**. A red check on prod today. Out of
 scope for this module; raise it separately.
+
+## T3 · Pedagogy & forcing — FINDING, not a pass
+
+**Measured, twice.** A plausible cheat was written for all 17 code steps and run
+through the real grader.
+
+| Round | Cheat | Result |
+|---|---|---|
+| 1 | print the expected strings | **14 of 17 passed** |
+| 2 | print them AND make the calls the AST now requires | **16 of 17 passed** |
+
+Between the rounds I added 17 `require_call` clauses forcing the mechanism
+(`ask`, `ask_json`, `step`, `run_tool`, `loads`, `draw_block`). Round 2 shows
+what that did and did not buy.
+
+**The structural truth: `stdout_contains_all` on free-text Python can never be
+cheat-proof.** A child can always `print("the expected thing")`. No AST rule
+fixes that, because the AST cannot say "this value came from that call".
+
+**This is not a Module 7 defect. It is how every code lesson in this product is
+graded.** Tested against a shipped, on-prod lesson rather than asserted:
+
+```
+hero-comic-studio/first-code   (SHIPPED)
+  validator: stdout_contains_all:hero size,opened strip.png && require_call:open
+  hardcoded cheat passes? YES
+```
+
+**What the hardening is still worth.** The cheat is now strictly *more code than
+the real solution* on most steps, and it forces the child to invoke the
+mechanism at least once — so they have run the model call, seen the output, and
+then chosen to fake it. That is a different act from never engaging. It also
+narrows the honest solution slightly (requiring `loads` rules out a
+`JSONDecoder()` alternative), which is an acceptable trade at this level.
+
+**The one thing that WOULD close it, and it is a decision, not a task.**
+`AgentSession` already knows how many model calls a run made and which tools
+actually ran. A validator op reading that runtime fact — `agent_calls_min:3`,
+`agent_tool_ran:get_weather` — **cannot be spoofed by printing**, because you
+cannot fake three model calls without making them. It would make the steps that
+are *about calling a model* genuinely forced:
+
+| Step | Op | Why it matters |
+|---|---|---|
+| `three-times` | `agent_calls_min:3` | the entire lesson is "run it three times" |
+| `build-chain` | `agent_calls_min:3` | a chain is three calls or it is not a chain |
+| `register-tool`, `assemble` | `agent_tool_ran:<name>` | proves the model's call reached their function |
+
+**Cost:** plumbing the session's trace into `gradeSolution`'s ctx, plus 2-3 new
+ops. B-class, and it touches the shared grader a third time. **Recommended, but
+it should be an explicit decision rather than scope creep inside a QA pass.**
+
+**Verdict:** no stop-ship. The module meets the platform's existing bar and the
+1:1 teacher is the real gate — but "forced by construction" is a claim this
+module cannot make about its code steps, and the docs should not imply it.

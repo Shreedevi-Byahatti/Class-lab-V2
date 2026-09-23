@@ -58,7 +58,7 @@
       "cassette": "agent-l2-prose-wrapped",
       "instructions": "Run this. It asks the model for JSON and parses it. Read the error, then get the answer out so it prints TASK: Vacuum the living room.",
       "starterCode": "from classlab import ai\nimport json\n\nraw = await ai.ask_json('Reply with JSON only: {\"task\": ..., \"day\": ...} for a weekly chore.')\nprint(\"RAW:\", raw)\n\ndata = json.loads(raw)\nprint(\"TASK:\", data[\"task\"])\n",
-      "validator": "stdout_contains_all:TASK: Vacuum the living room",
+      "validator": "stdout_contains_all:TASK: Vacuum the living room && require_call:ask_json && require_call:loads",
       "intendedSolution": "from classlab import ai\nimport json\n\nraw = await ai.ask_json('Reply with JSON only: {\"task\": ..., \"day\": ...} for a weekly chore.')\nprint(\"RAW:\", raw)\n\nstart = raw.find(\"{\")\nend = raw.rfind(\"}\")\ndata = json.loads(raw[start:end + 1])\nprint(\"TASK:\", data[\"task\"])\n",
       "theory": {
         "title": "It said yes, and then said more",
@@ -87,7 +87,7 @@
       "cassette": "agent-l2-prose-wrapped",
       "instructions": "Rewrite it so the normal case is plain and the broken case is handled. Try json.loads first. Catch JSONDecodeError by name, and only then go hunting for the braces.",
       "starterCode": "from classlab import ai\nimport json\n\nraw = await ai.ask_json('Reply with JSON only: {\"task\": ..., \"day\": ...} for a weekly chore.')\n\n# YOUR TURN:\n#   1. try json.loads(raw) first, most of the time it just works\n#   2. except json.JSONDecodeError, and ONLY that one\n#   3. inside the except, rescue the JSON from between the braces\nprint(\"task is:\")\n",
-      "validator": "stdout_contains_all:task is:,Vacuum the living room && require_construct:try && require_except:JSONDecodeError",
+      "validator": "stdout_contains_all:task is:,Vacuum the living room && require_construct:try && require_except:JSONDecodeError && require_call:ask_json && require_call:loads",
       "intendedSolution": "from classlab import ai\nimport json\n\nraw = await ai.ask_json('Reply with JSON only: {\"task\": ..., \"day\": ...} for a weekly chore.')\n\ntry:\n    data = json.loads(raw)\nexcept json.JSONDecodeError:\n    start = raw.find(\"{\")\n    end = raw.rfind(\"}\")\n    data = json.loads(raw[start:end + 1])\n\nprint(\"task is:\", data[\"task\"])\n",
       "theory": {
         "title": "Catch the error you mean",
