@@ -40,7 +40,7 @@
             "type": "concept",
             "explainer": {
               "term": "Four ways it breaks",
-              "text": "Your feature has to be usable on the day the model is not.",
+              "text": "Your pass rate already told you how often this is wrong. Today you design for the person who meets one of those.",
               "points": [
                 "The user's task must still be completable in every one",
                 "A feature that only works when the AI works is a demo"

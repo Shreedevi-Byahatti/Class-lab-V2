@@ -124,10 +124,15 @@ export function CardBox({ cx, y, label }: { cx: number; y: number; label: string
 }
 
 export function HArrow({ x1, x2, y, color = GRAY }: { x1: number; x2: number; y: number; color?: string }) {
+  // The head points the way the arrow TRAVELS. It used to be hard-coded to
+  // point right, so an arrow drawn right-to-left (x2 < x1) carried a head
+  // pointing back the way it came — which is how module 7's "the model does not
+  // act, it ASKS" reply ended up pointing at the model instead of at your code.
+  const dir = x2 >= x1 ? 1 : -1;
   return (
     <>
-      <line x1={x1} y1={y} x2={x2 - 8} y2={y} stroke={color} strokeWidth={2.5} />
-      <polygon points={`${x2},${y} ${x2 - 10},${y - 5} ${x2 - 10},${y + 5}`} fill={color} />
+      <line x1={x1} y1={y} x2={x2 - 8 * dir} y2={y} stroke={color} strokeWidth={2.5} />
+      <polygon points={`${x2},${y} ${x2 - 10 * dir},${y - 5} ${x2 - 10 * dir},${y + 5}`} fill={color} />
     </>
   );
 }
