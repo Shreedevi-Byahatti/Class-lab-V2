@@ -35,7 +35,21 @@
       "instructions": "Read the panel, then move on.",
       "theory": {
         "title": "You cannot index a sentence",
-        "body": "Last class the model handed you a sentence. Lovely to read. Useless to your code.\n\nYou cannot write `answer[\"day\"]` on a paragraph. You cannot store it in the database you built in module 6. You cannot loop over it.\n\nYou already know the shape a program wants, because you read it from a real API for twelve classes: **JSON**.\n\nSo ask for JSON. That is the whole idea, and it nearly works."
+        "body": "Last class the model handed you a sentence. Lovely to read. Useless to your code.\n\nYou cannot write `answer[\"day\"]` on a paragraph. You cannot store it in the database you built in module 6. You cannot loop over it.\n\nYou already know the shape a program wants, because you read it from a real API for twelve classes: **JSON**.\n\nSo ask for JSON. That is the whole idea, and it nearly works.",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Text is not data",
+              "text": "You already know how to read JSON. The real question is why the model would hand you any.",
+              "points": [
+                "You cannot index a sentence",
+                "Ask for the shape you intend to read"
+              ],
+              "diagram": "agent-prose-vs-json"
+            }
+          }
+        ]
       },
       "teacherNote": "Connect straight back to module 5. They have parsed JSON from a real API many times; the new part is that here the JSON is produced by something that does not have to obey.",
       "teacherKey": {
@@ -63,7 +77,21 @@
       "theory": {
         "title": "It said yes, and then said more",
         "body": "You asked for JSON only. Look at what came back:\n\n```\nHere's a JSON representation for a weekly chore:\n\n```json\n{ \"task\": \"Vacuum the living room\", \"day\": \"Saturday\" }\n```\n```\n\nThe JSON is in there. It is also wrapped in a sentence AND fenced in backticks, and `json.loads` does not care how helpful that is. It raises **JSONDecodeError** on the first character.\n\nThis is not a rare bug. It is one of the most common things a model does, and it is why \"just ask it for JSON\" is not an answer.\n\nGet the answer out. The braces tell you where it starts and ends.",
-        "hints": []
+        "hints": [],
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Why slicing breaks",
+              "text": "This is the bug that passes every test you write on Monday.",
+              "points": [
+                "Your indices are fixed, the model's wording is not",
+                "Nothing raises, so it travels all the way to your user"
+              ],
+              "diagram": "agent-parse-trap"
+            }
+          }
+        ]
       },
       "teacherNote": "Answer: find the first '{' and the last '}' with raw.find and raw.rfind, slice between them, then json.loads that slice. Make them READ the traceback first. This reply is a real recording, and the backtick fence around the JSON is exactly what makes the naive parse fail.",
       "teacherKey": {

@@ -30,6 +30,7 @@
     "playtest:trainer": "node scripts/trainer-playtest.mjs",
     "playtest:module7": "node scripts/module-7-playthrough.mjs",
     "check:blipcarry": "node scripts/blipcarry-check.mjs",
+    "check:agentvisuals": "node scripts/agent-visuals-check.mjs",
     "check:blipcarry:staging": "node scripts/blipcarry-staging.mjs",
     "browsers:install": "playwright install chromium",
     "check:blipart": "node scripts/blip-diagram-check.mjs",

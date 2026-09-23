@@ -36,7 +36,21 @@
       "instructions": "Read the panel, then move on.",
       "theory": {
         "title": "Name them",
-        "body": "In two classes you hand this to somebody who will use it **without you sitting next to them**, and a week later you will ask whether it actually saved them time.\n\nSo it cannot be an imaginary user. Pick a real person you can talk to this week, a parent, a sibling, a teacher.\n\nAnd pick something **small and repeated**. Not \"help with homework\". Something that happens every week, takes a few minutes, and is slightly annoying. Small and real beats big and impressive, because only one of the two will still be in use next Friday."
+        "body": "In two classes you hand this to somebody who will use it **without you sitting next to them**, and a week later you will ask whether it actually saved them time.\n\nSo it cannot be an imaginary user. Pick a real person you can talk to this week, a parent, a sibling, a teacher.\n\nAnd pick something **small and repeated**. Not \"help with homework\". Something that happens every week, takes a few minutes, and is slightly annoying. Small and real beats big and impressive, because only one of the two will still be in use next Friday.",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "A task worth automating",
+              "text": "Pick the wrong task and the best engineering in the world will not save it.",
+              "points": [
+                "Repeated and boring, or it is not worth building",
+                "Checkable, or you cannot hand it to a person"
+              ],
+              "diagram": "agent-task-shape"
+            }
+          }
+        ]
       },
       "teacherNote": "Push hard against ambitious scope here. The most common failure is a child picking something that could not be finished in two classes, and then having nothing to hand over in lesson 10.",
       "teacherKey": {

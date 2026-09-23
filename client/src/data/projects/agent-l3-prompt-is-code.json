@@ -34,7 +34,21 @@
       "instructions": "Read the panel, then move on.",
       "theory": {
         "title": "It is in your repo",
-        "body": "The text you send the model is not a chat message. It is a **string literal in your source file**.\n\nThat means everything you already do to code applies to it. It has a version. It shows up in a diff. Somebody can review it. When the agent starts behaving badly, it is one of the things you bisect.\n\nSo stop thinking of it as *asking nicely*. You are writing a specification for a component that has no type signature, and the only way to know whether your specification works is to change it and measure."
+        "body": "The text you send the model is not a chat message. It is a **string literal in your source file**.\n\nThat means everything you already do to code applies to it. It has a version. It shows up in a diff. Somebody can review it. When the agent starts behaving badly, it is one of the things you bisect.\n\nSo stop thinking of it as *asking nicely*. You are writing a specification for a component that has no type signature, and the only way to know whether your specification works is to change it and measure.",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "The prompt is source code",
+              "text": "Treat a prompt like a message and it ends up in a chat window where nobody can review it.",
+              "points": [
+                "A prompt change is a behaviour change",
+                "Version it, diff it, review it, like any other line"
+              ],
+              "diagram": "agent-prompt-diff"
+            }
+          }
+        ]
       },
       "teacherNote": "The reframe is the whole step. They have reviewed code since module 2; the move is realising the prompt is in scope for that same skill.",
       "teacherKey": {

@@ -37,7 +37,21 @@
       "instructions": "Read the panel, then move on.",
       "theory": {
         "title": "Nothing new today",
-        "body": "You are not learning anything in this class. You are putting together four things you already have:\n\n**A tool**, a function you wrote, registered with `@ai.tool` (lesson 4).\n**A parse that survives**, you do not trust what comes back (lesson 2).\n**A boundary**, bad arguments are refused, not run (lesson 5).\n**A gate**, anything that reaches outside stops and asks (lesson 7).\n\nIf your agent has all four, it is a real piece of software. If it is missing the last two, it is a demo that has not met a real user yet."
+        "body": "You are not learning anything in this class. You are putting together four things you already have:\n\n**A tool**, a function you wrote, registered with `@ai.tool` (lesson 4).\n**A parse that survives**, you do not trust what comes back (lesson 2).\n**A boundary**, bad arguments are refused, not run (lesson 5).\n**A gate**, anything that reaches outside stops and asks (lesson 7).\n\nIf your agent has all four, it is a real piece of software. If it is missing the last two, it is a demo that has not met a real user yet.",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Nothing new today",
+              "text": "There is no new idea in this lesson. Today is assembly.",
+              "points": [
+                "A call, a tool, a gate, a person",
+                "Every box on this picture you have already built once"
+              ],
+              "diagram": "agent-spine-9"
+            }
+          }
+        ]
       },
       "teacherNote": "Have them physically list the four against their own plan before opening the editor. The most common gap is the gate, because their own tool feels safe to them.",
       "teacherKey": {
