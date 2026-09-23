@@ -3,7 +3,7 @@
   "status": "teacher-preview",
   "title": "The Prompt Is Source Code 📝",
   "subtitle": "A prompt is not a message. It is an artifact you version, diff and review — and you already know how to review.",
-  "ageBand": "7-8",
+  "ageBand": "6-8",
   "estimatedMinutes": 45,
   "sidebarMode": "codeLab",
   "outcomes": {
@@ -39,6 +39,10 @@
       "teacherNote": "The reframe is the whole step. They have reviewed code since module 2; the move is realising the prompt is in scope for that same skill.",
       "teacherKey": {
         "teaches": "A prompt is a versioned artifact in the source, not a message."
+      },
+      "cta": {
+        "action": "next",
+        "label": "Continue"
       }
     },
     {
@@ -85,6 +89,10 @@
       "teacherNote": "Steer to: no output shape specified; no instruction for the unknown case; \"helpful\", \"nice\" and \"good\" are untestable filler. The point is that an untestable instruction is not an instruction. Practise taking the note too, which module 2 named as the harder half.",
       "teacherKey": {
         "teaches": "A prompt instruction that cannot be tested cannot be wrong, so it changes nothing."
+      },
+      "cta": {
+        "action": "next",
+        "label": "Continue"
       }
     },
     {
@@ -103,6 +111,10 @@
       "teacherNote": "One sentence. Resist the urge to make the agent sound impressive; a narrow scope is what makes lesson 10's handover survive contact with a real person.",
       "teacherKey": {
         "teaches": "An agent's scope includes what it refuses to answer."
+      },
+      "cta": {
+        "action": "next",
+        "label": "Add the line"
       }
     }
   ]

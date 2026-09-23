@@ -3,7 +3,7 @@
   "status": "teacher-preview",
   "title": "Full Command 🔓",
   "subtitle": "Fifty classes with AI switched off. Today you call one from your own code — and find out why it is not like any API you have used.",
-  "ageBand": "7-8",
+  "ageBand": "6-8",
   "estimatedMinutes": 45,
   "sidebarMode": "codeLab",
   "outcomes": {
@@ -40,6 +40,10 @@
       "teacherNote": "Spend the time here. Fifty classes of restriction ending is a real moment for them and it sets up the accountability rule the whole module runs on. The Concy-vs-the-model distinction matters: Concy refuses to do their work, the model refuses nothing.",
       "teacherKey": {
         "teaches": "AI moves to full command from this module, and the child is accountable for what their program's model does."
+      },
+      "cta": {
+        "action": "next",
+        "label": "I understand — let's go"
       }
     },
     {
@@ -113,6 +117,10 @@
       "teacherNote": "This is the module's thesis. Ask them directly: 'how would your module 5 error handling catch a wrong answer?' The answer is that it cannot, and sitting in that for a minute is the point.",
       "teacherKey": {
         "teaches": "A wrong answer arrives as a successful response, so no status-code check can catch it."
+      },
+      "cta": {
+        "action": "next",
+        "label": "Continue"
       }
     },
     {
@@ -131,6 +139,10 @@
       "teacherNote": "Close on the gap: a paragraph is not data. That is exactly what lesson 2 opens on.",
       "teacherKey": {
         "teaches": "A model returns prose; a program needs structure, which is the next lesson."
+      },
+      "cta": {
+        "action": "next",
+        "label": "Finish the lesson"
       }
     }
   ]
