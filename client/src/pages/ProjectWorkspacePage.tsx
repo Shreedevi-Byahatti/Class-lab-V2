@@ -95,7 +95,7 @@ import { getCassette } from "@/lib/agent/cassettes";
 import { AgentSession } from "@/lib/agent/session";
 import { installAgentRuntime } from "@/lib/agent/runtime";
 import { shouldPersist } from "@/lib/runOutputs";
-import { apiListLibrary, apiSaveOutput, apiWhoami } from "@/lib/api";
+import { apiListLibrary, apiPlayListOutputs, apiSaveOutput, apiWhoami } from "@/lib/api";
 import { isStudentSession, getStudentInfo } from "@/lib/studentSession";
 import { computeBypass } from "@/components/auth/AuthGate";
 import { isK2AgeBand } from "@/lib/gradeMode";
@@ -628,14 +628,34 @@ export function ProjectWorkspacePage() {
   }, [lesson, projectId, project, setCode]);
 
   // codeLab: the artifact chain lives in Files (Assets → Code → Output), so the
-  // panel starts OPEN — a first-timer must see where hero.png lands and where
-  // comic.pdf appears, not hunt for a 9px chevron. Direct setState (not the
-  // toggle) so a StrictMode double-run can't flip it back shut.
+  // panel opens as soon as there is something IN it — a first-timer must see
+  // where hero.png lands and where comic.pdf appears, not hunt for a 9px
+  // chevron.
+  //
+  // It used to open on EVERY codeLab lesson, unconditionally. That was written
+  // for the comic, where a picture is waiting on arrival; on a lesson that has
+  // no assets and no outputs yet it spent a whole column restating the step
+  // files the rail already opens for you. Empty panels teach nothing and the
+  // editor is what the child came for, so the default is collapsed and the
+  // panel earns its space by having contents.
+  //
+  // Auto-opens ONCE per project per visit, so collapsing it during a lesson
+  // sticks for the rest of that lesson however many files the next Run writes.
+  // A fresh visit to a project that ALREADY has artifacts opens it again, which
+  // is the behaviour asked for: the panel is open when it has something to
+  // show. Direct setState (not the toggle) so a StrictMode double-run cannot
+  // flip it back shut.
+  const filesAutoOpenedFor = useRef<string | null>(null);
   useEffect(() => {
-    if (lesson?.sidebarMode === "codeLab" && !useStore.getState().leftSidebarOpen) {
+    if (lesson?.sidebarMode !== "codeLab") return;
+    const hasArtifacts =
+      (project?.assetIds?.length ?? 0) > 0 || (project?.outputIds?.length ?? 0) > 0;
+    if (!hasArtifacts || filesAutoOpenedFor.current === projectId) return;
+    filesAutoOpenedFor.current = projectId;
+    if (!useStore.getState().leftSidebarOpen) {
       useStore.setState({ leftSidebarOpen: true });
     }
-  }, [lesson?.sidebarMode]);
+  }, [lesson?.sidebarMode, projectId, project?.assetIds?.length, project?.outputIds?.length]);
 
   function selectTask(taskId: string) {
     // Stop previous timer, start this one's
@@ -893,6 +913,28 @@ export function ProjectWorkspacePage() {
         const a = assets[id];
         if (a) await fetchInput(a.public_url, a.filename);
       }
+      // THE LEDGER: files an earlier lesson's program wrote, so the child's own
+      // code can open work they did last week. Staged AFTER this project's own
+      // outputs, and fetchInput is first-wins by name, so anything they have
+      // already written in THIS lesson beats the carried copy.
+      //
+      // A missing carried file is deliberately NOT an error. A child who missed
+      // the earlier class still has to be able to work, so the lesson's code
+      // copes with absence and this just logs.
+      for (const c of lesson?.carryFiles ?? []) {
+        if (seenInput.has(c.file)) continue;
+        try {
+          const rows = isStudentSession()
+            ? (await apiPlayListOutputs(c.from)).assets
+            : (await apiListLibrary({ projectId: c.from })).assets;
+          const a = rows.find((x) => x.filename === c.file);
+          if (a?.public_url) await fetchInput(a.public_url, c.file);
+          else console.info(`[run] nothing carried: ${c.file} from ${c.from}`);
+        } catch (e) {
+          console.warn(`[run] could not carry ${c.file} from ${c.from}:`, e);
+        }
+      }
+
       for (const s of lesson?.seedAssets ?? []) {
         await fetchInput(s.url, s.filename);
       }

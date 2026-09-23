@@ -47,5 +47,15 @@
   "agent-l7-guardrails",
   "agent-l8-real-task",
   "agent-l9-build",
-  "agent-l10-handover"
+  "agent-l10-handover",
+  "m8-l1-where-ai-helps",
+  "m8-l2-interaction",
+  "m8-l3-rough-then-good",
+  "m8-l4-cannot-assert-equals",
+  "m8-l5-run-the-suite",
+  "m8-l6-beat-the-noise",
+  "m8-l7-cost-and-speed",
+  "m8-l8-wrong-answer",
+  "m8-l9-publish-numbers",
+  "m8-l10-ship-day"
 ]

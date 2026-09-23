@@ -1,0 +1,137 @@
+{
+  "id": "m8-l5-run-the-suite",
+  "status": "teacher-preview",
+  "title": "Run the Suite 📊",
+  "subtitle": "A number. The first honest fact your product has ever stated about itself.",
+  "ageBand": "6-8",
+  "estimatedMinutes": 45,
+  "sidebarMode": "codeLab",
+  "outcomes": {
+    "skills": [
+      "Run every case and score the whole suite",
+      "Read the failures instead of the pass rate",
+      "Group failures into named categories"
+    ],
+    "concepts": [
+      "Pass rate",
+      "Failure analysis"
+    ],
+    "tools": [
+      "Python",
+      "classlab.ai"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "a-number",
+      "title": "The first honest number",
+      "whatYoullLearn": "Why the failures matter more than the score",
+      "estimatedMinutes": 8,
+      "conceptIds": [
+        "evaluation-metrics"
+      ],
+      "instructions": "Read the panel, then move on.",
+      "theory": {
+        "title": "A number, and what is under it",
+        "body": "Running the suite gives you a percentage. That is the least interesting thing it gives you.\n\nThe failures are the useful half, because each one is a sentence about what your feature cannot do yet.",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "The number is not the point",
+              "text": "A pass rate tells you where you are. The failures tell you what to do on Monday.",
+              "points": [
+                "Group them: a prompt problem, an odd input, a wrong grader",
+                "One fix at a time, then run it again"
+              ],
+              "diagram": "m8-pass-rate"
+            }
+          }
+        ]
+      },
+      "teacherNote": "Resist the urge to celebrate or panic at the percentage. Spend the time on the failures.",
+      "teacherKey": {
+        "teaches": "A pass rate is a starting point; the grouped failures are the working material."
+      },
+      "cta": {
+        "action": "next",
+        "label": "Continue"
+      }
+    },
+    {
+      "id": "run-it",
+      "title": "Run every case",
+      "whatYoullLearn": "Scoring a whole suite",
+      "estimatedMinutes": 16,
+      "conceptIds": [
+        "evaluation-metrics"
+      ],
+      "language": "python",
+      "instructions": "Score all three recorded replies and print PASS RATE: N%. Then Run.",
+      "starterCode": "SUITE = [\n    {\"note\": \"milk eggs, call gran, bins tues\",\n     \"must_have\": \"Tuesday\",\n     \"reply\": \"Title: To-Do List\\n\\n- Buy milk and eggs  \\n- Call Gran  \\n- Take out bins on Tuesday  \\n\\nACTION: Complete tasks by the end of the week.\"},\n    {\"note\": \"car service due, tyres, mot expires end of month\",\n     \"must_have\": \"MOT\",\n     \"reply\": \"**Car Service and Maintenance Reminder**  \\n- Car service is due soon.  \\n- Tyres need to be checked.  \\n- MOT expires at the end of the month.  \\nACTION: Schedule service appointment and check tyres.  \"},\n    {\"note\": \"ok so before friday: ring the school about the trip money, sam needs new shoes and a named PE kit, mum's birthday sunday so card and flowers and ring her before six, bins are tuesday now not wednesday, and the washing machine man is coming saturday morning so someone has to be in\",\n     \"must_have\": \"Tuesday\",\n     \"reply\": \"**Action Items Before Friday**\\n\\n- Call the school about the trip money.  \\n- Buy new shoes and a named PE kit for Sam.  \\n- Prepare a card and flowers for Mum's birthday on Sunday, and call her before 6 PM.  \\n\\nACTION: Ensure someone is home for the washing machine repair on Saturday morning.\"},\n]\n\ndef grade(case):\n    # YOUR TURN: pass when the must_have survived in the reply.\n    return False\n\n# YOUR TURN: score every case, then print the rate exactly like  PASS RATE: 67%\n",
+      "validator": "require_construct:for && stdout_regex:PASS RATE: \\d+%",
+      "intendedSolution": "SUITE = [\n    {\"note\": \"milk eggs, call gran, bins tues\",\n     \"must_have\": \"Tuesday\",\n     \"reply\": \"Title: To-Do List\\n\\n- Buy milk and eggs  \\n- Call Gran  \\n- Take out bins on Tuesday  \\n\\nACTION: Complete tasks by the end of the week.\"},\n    {\"note\": \"car service due, tyres, mot expires end of month\",\n     \"must_have\": \"MOT\",\n     \"reply\": \"**Car Service and Maintenance Reminder**  \\n- Car service is due soon.  \\n- Tyres need to be checked.  \\n- MOT expires at the end of the month.  \\nACTION: Schedule service appointment and check tyres.  \"},\n    {\"note\": \"ok so before friday: ring the school about the trip money, sam needs new shoes and a named PE kit, mum's birthday sunday so card and flowers and ring her before six, bins are tuesday now not wednesday, and the washing machine man is coming saturday morning so someone has to be in\",\n     \"must_have\": \"Tuesday\",\n     \"reply\": \"**Action Items Before Friday**\\n\\n- Call the school about the trip money.  \\n- Buy new shoes and a named PE kit for Sam.  \\n- Prepare a card and flowers for Mum's birthday on Sunday, and call her before 6 PM.  \\n\\nACTION: Ensure someone is home for the washing machine repair on Saturday morning.\"},\n]\n\ndef grade(case):\n    return case[\"must_have\"] in case[\"reply\"]\n\npassed = 0\nfor c in SUITE:\n    ok = grade(c)\n    print(\"pass\" if ok else \"FAIL\", \"-\", c[\"note\"][:40])\n    if ok:\n        passed += 1\n\nprint(\"PASS RATE: \" + str(round(100 * passed / len(SUITE))) + \"%\")\n",
+      "theory": {
+        "title": "Three real replies, scored",
+        "body": "These are real replies your feature produced, recorded from the model.\n\nOne of them fails, and it is worth knowing which one before you read on."
+      },
+      "teacherNote": "Answer: `return case[\"must_have\"] in case[\"reply\"]`, a loop, and a printed rate. The long note fails: 'exactly three bullets' made the model drop the bins entirely.",
+      "teacherKey": {
+        "teaches": "The suite runs end to end and produces a score the child can read."
+      },
+      "cta": {
+        "action": "open-editor",
+        "label": "Open run-it.py"
+      }
+    },
+    {
+      "id": "read-the-failures",
+      "title": "Name the failures",
+      "whatYoullLearn": "Turning a failure into a category",
+      "estimatedMinutes": 14,
+      "conceptIds": [
+        "evaluation-metrics"
+      ],
+      "language": "python",
+      "instructions": "Group the failures by cause and print FAILURES BY CATEGORY. Then Run.",
+      "starterCode": "SUITE = [\n    {\"note\": \"milk eggs, call gran, bins tues\",\n     \"must_have\": \"Tuesday\",\n     \"reply\": \"Title: To-Do List\\n\\n- Buy milk and eggs  \\n- Call Gran  \\n- Take out bins on Tuesday  \\n\\nACTION: Complete tasks by the end of the week.\"},\n    {\"note\": \"car service due, tyres, mot expires end of month\",\n     \"must_have\": \"MOT\",\n     \"reply\": \"**Car Service and Maintenance Reminder**  \\n- Car service is due soon.  \\n- Tyres need to be checked.  \\n- MOT expires at the end of the month.  \\nACTION: Schedule service appointment and check tyres.  \"},\n    {\"note\": \"ok so before friday: ring the school about the trip money, sam needs new shoes and a named PE kit, mum's birthday sunday so card and flowers and ring her before six, bins are tuesday now not wednesday, and the washing machine man is coming saturday morning so someone has to be in\",\n     \"must_have\": \"Tuesday\",\n     \"reply\": \"**Action Items Before Friday**\\n\\n- Call the school about the trip money.  \\n- Buy new shoes and a named PE kit for Sam.  \\n- Prepare a card and flowers for Mum's birthday on Sunday, and call her before 6 PM.  \\n\\nACTION: Ensure someone is home for the washing machine repair on Saturday morning.\"},\n]\n\ndef grade(case):\n    return case[\"must_have\"] in case[\"reply\"]\n\n# YOUR TURN: for each FAILING case, decide the category and count it.\n# Categories worth using: \"long note\", \"odd wording\", \"grader too strict\".\n",
+      "validator": "require_construct:for && stdout_contains_all:FAILURES BY CATEGORY",
+      "intendedSolution": "SUITE = [\n    {\"note\": \"milk eggs, call gran, bins tues\",\n     \"must_have\": \"Tuesday\",\n     \"reply\": \"Title: To-Do List\\n\\n- Buy milk and eggs  \\n- Call Gran  \\n- Take out bins on Tuesday  \\n\\nACTION: Complete tasks by the end of the week.\"},\n    {\"note\": \"car service due, tyres, mot expires end of month\",\n     \"must_have\": \"MOT\",\n     \"reply\": \"**Car Service and Maintenance Reminder**  \\n- Car service is due soon.  \\n- Tyres need to be checked.  \\n- MOT expires at the end of the month.  \\nACTION: Schedule service appointment and check tyres.  \"},\n    {\"note\": \"ok so before friday: ring the school about the trip money, sam needs new shoes and a named PE kit, mum's birthday sunday so card and flowers and ring her before six, bins are tuesday now not wednesday, and the washing machine man is coming saturday morning so someone has to be in\",\n     \"must_have\": \"Tuesday\",\n     \"reply\": \"**Action Items Before Friday**\\n\\n- Call the school about the trip money.  \\n- Buy new shoes and a named PE kit for Sam.  \\n- Prepare a card and flowers for Mum's birthday on Sunday, and call her before 6 PM.  \\n\\nACTION: Ensure someone is home for the washing machine repair on Saturday morning.\"},\n]\n\ndef grade(case):\n    return case[\"must_have\"] in case[\"reply\"]\n\ncategories = {}\nfor c in SUITE:\n    if grade(c):\n        continue\n    kind = \"long note\" if len(c[\"note\"]) > 90 else \"odd wording\"\n    categories[kind] = categories.get(kind, 0) + 1\n\nprint(\"FAILURES BY CATEGORY\")\nfor kind, n in categories.items():\n    print(\" \", kind, \"-\", n)\n",
+      "theory": {
+        "title": "One fix, not five",
+        "body": "Failures group. Three failures with one cause is one afternoon's work; three failures with three causes is three.\n\nThe category is what tells you which one you are in."
+      },
+      "teacherNote": "Answer: the long note is the failure, because 'exactly three bullets' cannot hold six items. Let them find that rather than telling them.",
+      "teacherKey": {
+        "teaches": "Failures are grouped into named categories before anything is fixed."
+      },
+      "cta": {
+        "action": "open-editor",
+        "label": "Open read-the-failures.py"
+      }
+    },
+    {
+      "id": "card-line",
+      "title": "Write the number down",
+      "whatYoullLearn": "Your first pass rate, on the sheet",
+      "estimatedMinutes": 7,
+      "conceptIds": [
+        "evaluation-metrics"
+      ],
+      "instructions": "Add today's line to your results sheet.",
+      "theory": {
+        "title": "Even if it is low",
+        "body": "Add your pass rate to the sheet, and the date.\n\nWrite it down even if it is low, especially if it is low. Next class you find out how much that number moves on its own."
+      },
+      "teacherNote": "A low first number is good news; it means the suite is finding things. Praise the honest write-down.",
+      "teacherKey": {
+        "teaches": "The first pass rate is recorded, with its date."
+      },
+      "cta": {
+        "action": "next",
+        "label": "Continue"
+      }
+    }
+  ],
+  "outputInRail": true
+}

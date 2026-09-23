@@ -41,6 +41,12 @@ export const VALIDATOR_OPS = [
   "require_def", //         payload: function name that must be `def`-ined
   "require_call", //        payload: function/method name that must be called
   "require_construct", //   payload: for | while | if | comprehension | try
+  "require_collection_min", // payload: "NAME,N" — a list/tuple/set/dict LITERAL
+  //                        assigned to NAME must spell out at least N entries.
+  //                        Static, on purpose: an eval suite's size is the one
+  //                        fact stdout cannot be trusted for, because printing
+  //                        "10 cases" is one line of typing. [{}] * 10 does not
+  //                        count either, so the child writes the cases.
   "require_except", //      payload: an exception type name that must be caught by
   //                        NAME, e.g. "KeyError". A bare `except:` FAILS: it
   //                        catches everything, so it cannot tell the failure the

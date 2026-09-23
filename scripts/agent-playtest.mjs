@@ -32,7 +32,7 @@ try {
   const r = await fetch(`http://localhost:${PORT}/api/state`, { headers: { "X-Classlab-Bypass": "1" } });
   if (r.ok) {
     const { projectStates = [] } = await r.json();
-    const saved = projectStates.filter((s) => s.project_id?.startsWith("agent-l"));
+    const saved = projectStates.filter((s) => /^(?:agent|m8)-l\d/.test(s.project_id ?? ""));
     if (saved.length) {
       console.log(
         `\n!!  The API is authenticated and already holds saved progress for ${saved.length} agent lesson(s):\n` +
@@ -97,8 +97,9 @@ const browser = await chromium.launch({ ...(process.env.CHROMIUM ? { executableP
 }
 // One report is enough to prove the path; ten would just be noise in the table.
 let reportSent = false;
-const files = (await readdir(DIR)).filter((f) => /^agent-l\d.*\.json$/.test(f)).sort(
-  (a, b) => (+a.match(/l(\d+)/)[1]) - (+b.match(/l(\d+)/)[1]),
+const files = (await readdir(DIR)).filter((f) => /^(?:agent|m8)-l\d.*\.json$/.test(f)).sort(
+  // module first, then lesson number inside it
+  (a, b) => a.slice(0, 2).localeCompare(b.slice(0, 2)) || (+a.match(/l(\d+)/)[1]) - (+b.match(/l(\d+)/)[1]),
 );
 
 for (const f of files) {
@@ -116,6 +117,32 @@ for (const f of files) {
   // A reload happens when ?bypass=on persists the flag; wait for the real thing.
   await page.getByText(lesson.title.replace(/\s*\p{Extended_Pictographic}.*$/u, "").trim()).first()
     .waitFor({ timeout: 30000 }).catch(() => {});
+
+  // THE LEDGER. This lesson may expect a file an EARLIER lesson's program
+  // wrote; the app stages those from storage at run time (carryFiles), which
+  // needs an authenticated session and a previous save, and this harness has
+  // neither. So seed the same file straight into the page's Pyodide FS — the
+  // singleton the Run button will use — by running the producing lesson's own
+  // solution. Without it lesson 10 opens a card that was never written and
+  // fails a step that is fine in a classroom.
+  // Transitive: module 8's chain is lesson 3 -> lesson 9 -> lesson 10, so
+  // seeding only the direct source would run lesson 9 without ITS input.
+  const seedCarry = async (les, seen = new Set()) => {
+    for (const c of les.carryFiles ?? []) {
+      let src = null;
+      try { src = JSON.parse(await readFile(new URL(`${c.from}.json`, DIR), "utf8")); } catch { /* reported */ }
+      const producer = src && (src.tasks ?? []).find((t) => t.intendedSolution?.includes(c.file))?.intendedSolution;
+      check(`carries ${c.file} from ${c.from}`, !!producer, producer ? "" : "no step there writes it");
+      if (!producer) continue;
+      if (!seen.has(c.from)) { seen.add(c.from); await seedCarry(src, seen); }
+      await page.evaluate(async (code) => {
+        const { getPyodide, runPython } = await import("/src/lib/pyodide.ts");
+        await getPyodide();
+        await runPython(code);
+      }, producer);
+    }
+  };
+  await seedCarry(lesson);
 
   // The intro overlay is what a student meets first.
   // Scope to the overlay. A page-wide lookup matched the rail's "I understand,
@@ -229,7 +256,17 @@ for (const f of files) {
     await page.keyboard.insertText(task.intendedSolution);
     await page.waitForTimeout(500);
 
-    check(`${label}: Run button present`, await clickByText("Run", true));
+    // WAIT FOR Run, the same way we wait for the editor. The button belongs to
+    // the editor pane, which is a lazily-loaded chunk, so on a busy machine the
+    // click can land before it exists — it surfaced as "Run button present"
+    // failing on a step that plays perfectly by hand, which reads like a broken
+    // lesson and is not one.
+    let clickedRun = false;
+    for (let k = 0; k < 20 && !clickedRun; k++) {
+      clickedRun = await clickByText("Run", true);
+      if (!clickedRun) await page.waitForTimeout(500);
+    }
+    check(`${label}: Run button present`, clickedRun);
 
     let done = false;
     for (let t = 0; t < 75; t++) {

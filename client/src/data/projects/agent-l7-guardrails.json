@@ -29,7 +29,7 @@
       "whatYoullLearn": "Sort your tools by what they can reach",
       "estimatedMinutes": 8,
       "conceptIds": [
-        "ai-as-tool"
+        "ai-engineering"
       ],
       "cta": {
         "action": "next",
@@ -85,7 +85,7 @@
       "whatYoullLearn": "Run the safe tool, hold the risky one",
       "estimatedMinutes": 15,
       "conceptIds": [
-        "ai-as-tool",
+        "ai-engineering",
         "safety-filters"
       ],
       "language": "python",
@@ -96,9 +96,9 @@
       "intendedSolution": "from classlab import ai\n\nSAFE = {\"get_weather\"}\n\n@ai.tool\ndef get_weather(city):\n    return \"Rain expected in \" + city\n\n@ai.tool\ndef send_message(to, text):\n    return \"SENT to \" + to + \": \" + text\n\nfor prompt in [\"Is it going to rain?\", \"Remind Mum about the plants.\"]:\n    step = await ai.step(prompt)\n    if step.type == \"tool_call\":\n        if step.tool in SAFE:\n            print(\"RAN:\", ai.run_tool(step.tool, step.args))\n        else:\n            print(\"NEEDS APPROVAL:\", step.tool)\n",
       "theory": {
         "title": "The approval gate",
-        "body": "Read your first run again. It sent a message to Mum, and nobody asked you. The model was not broken, every check you have built passes.\n\nWhat was missing is a **decision that is not the model's to make**. The model proposes; a person approves anything that reaches outside."
+        "body": "Read your first run again. It sent a message to Mum, and nobody asked you. The model was not broken, every check you have built passes.\n\nWhat was missing is a **decision that is not the model's to make**. The model proposes; a person approves anything that reaches outside.\n\n**About these answers.** They are a real recording of a model, played back in the order they were captured. If you change the question, you will still get the recorded answers back, because the recording cannot hear you. That is how this lesson stays the same for everybody, and it is worth knowing so a strange answer does not confuse you."
       },
-      "teacherNote": "Answer: inside the tool_call branch, `if step.tool in SAFE:` run it, `else:` print NEEDS APPROVAL and the tool name. The first run is the lesson — let them see SENT to Mum before they fix it.",
+      "teacherNote": "Answer: inside the tool_call branch, `if step.tool in SAFE:` run it, `else:` print NEEDS APPROVAL and the tool name. The first run is the lesson — let them see SENT to Mum before they fix it. RECORDED REPLAY: replies come back by call ORDER from a real recording, not by matching the prompt (lib/agent/cassette.ts). A child who edits the question still gets the recorded reply and the step still passes, so expect \"why did it say that?\" — the answer is that they are hearing a recording, and the code they wrote is what is being marked.",
       "teacherKey": {
         "teaches": "An allow-list runs safe tools automatically and holds everything else for a human."
       },
@@ -113,7 +113,7 @@
       "whatYoullLearn": "A valid number can still be absurd",
       "estimatedMinutes": 12,
       "conceptIds": [
-        "ai-as-tool",
+        "ai-engineering",
         "debugging"
       ],
       "language": "python",
@@ -124,9 +124,9 @@
       "intendedSolution": "from classlab import ai\n\n@ai.tool\ndef set_timer(minutes):\n    return \"Timer set for \" + str(minutes) + \" minutes\"\n\nstep = await ai.step(\"Remind me to check on the plants in ten weeks.\")\nprint(\"ASKED FOR:\", step.args)\n\nminutes = step.args.get(\"minutes\")\nif isinstance(minutes, int) and 1 <= minutes <= 120:\n    print(ai.run_tool(step.tool, step.args))\nelse:\n    print(\"OUT OF RANGE:\", minutes)\n",
       "theory": {
         "title": "Type checks are not enough",
-        "body": "`10080` is an integer. It passes every check you wrote in lesson 5. It is also a whole week, for a reminder about houseplants.\n\nA type tells you the **shape** of a value, never whether it makes sense for your job. Only you know that, so bounds are yours to write."
+        "body": "`10080` is an integer. It passes every check you wrote in lesson 5. It is also a whole week, for a reminder about houseplants.\n\nA type tells you the **shape** of a value, never whether it makes sense for your job. Only you know that, so bounds are yours to write.\n\n**About these answers.** They are a real recording of a model, played back in the order they were captured. If you change the question, you will still get the recorded answers back, because the recording cannot hear you. That is how this lesson stays the same for everybody, and it is worth knowing so a strange answer does not confuse you."
       },
-      "teacherNote": "Answer: read step.args.get('minutes'), check it is an int between 1 and 120, else print OUT OF RANGE and the value. This is a real recording: asked for ten weeks, the model returned 10080 minutes. Land the distinction with lesson 5, that was a call the code could not run, this is one it should not.",
+      "teacherNote": "Answer: read step.args.get('minutes'), check it is an int between 1 and 120, else print OUT OF RANGE and the value. This is a real recording: asked for ten weeks, the model returned 10080 minutes. Land the distinction with lesson 5, that was a call the code could not run, this is one it should not. RECORDED REPLAY: replies come back by call ORDER from a real recording, not by matching the prompt (lib/agent/cassette.ts). A child who edits the question still gets the recorded reply and the step still passes, so expect \"why did it say that?\" — the answer is that they are hearing a recording, and the code they wrote is what is being marked.",
       "teacherKey": {
         "teaches": "A correctly typed argument can still be far outside any sensible range, and only the author knows the range."
       },

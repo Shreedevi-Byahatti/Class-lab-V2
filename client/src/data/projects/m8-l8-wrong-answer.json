@@ -1,0 +1,138 @@
+{
+  "id": "m8-l8-wrong-answer",
+  "status": "teacher-preview",
+  "title": "Designing for the Wrong Answer 🧯",
+  "subtitle": "The model will be wrong in front of a real user. Build the feature that survives that day.",
+  "ageBand": "6-8",
+  "estimatedMinutes": 45,
+  "sidebarMode": "codeLab",
+  "outcomes": {
+    "skills": [
+      "Detect a reply your feature cannot use, and fall back",
+      "Keep the user's task completable when the API is down",
+      "Make being wrong cost the user nothing"
+    ],
+    "concepts": [
+      "Fallback",
+      "Graceful degradation",
+      "The report path"
+    ],
+    "tools": [
+      "Python",
+      "classlab.ai"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "every-day",
+      "title": "That day is every day",
+      "whatYoullLearn": "Four ways it breaks, and four ways you survive",
+      "estimatedMinutes": 8,
+      "conceptIds": [
+        "fallback-models"
+      ],
+      "instructions": "Read the panel, then move on.",
+      "theory": {
+        "title": "It will be wrong in front of somebody",
+        "body": "Not might. Will. Your suite already told you how often.\n\nSo the question is not how to stop it, it is what your user can still do when it happens.",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Four ways it breaks",
+              "text": "Your pass rate already told you how often this is wrong. Today you design for the person who meets one of those.",
+              "points": [
+                "The user's task must still be completable in every one",
+                "A feature that only works when the AI works is a demo"
+              ],
+              "diagram": "m8-fallback"
+            }
+          }
+        ]
+      },
+      "teacherNote": "Tie this straight back to the pass rate. If their suite says 75%, one user in four meets a failure on their first try.",
+      "teacherKey": {
+        "teaches": "Failure is expected and designed for, not exceptional."
+      },
+      "cta": {
+        "action": "next",
+        "label": "Continue"
+      }
+    },
+    {
+      "id": "it-came-back-wrong",
+      "title": "When you cannot use the reply",
+      "whatYoullLearn": "Detecting a bad reply before showing it",
+      "estimatedMinutes": 16,
+      "conceptIds": [
+        "fallback-models"
+      ],
+      "language": "python",
+      "instructions": "This is a real reply your feature produced. Detect that it is unusable and fall back. Then Run.",
+      "starterCode": "# A real reply, recorded. Your feature needs a list; this is a paragraph.\nREPLY = \"Note: The washing machine technician is coming on Saturday morning. I need to be home.\"\n\ndef usable(reply):\n    # YOUR TURN: your feature needs at least three bullet lines.\n    return True\n\n# YOUR TURN: if it is not usable, print a FALLBACK: line that still\n# leaves the user able to finish. Their own note is not lost.\nprint(REPLY)\n",
+      "validator": "require_construct:if && require_def:usable && stdout_contains_all:FALLBACK:",
+      "intendedSolution": "REPLY = \"Note: The washing machine technician is coming on Saturday morning. I need to be home.\"\nORIGINAL = \"washing machine man coming sat morning, need to be in\"\n\ndef usable(reply):\n    return reply.count(\"- \") >= 3\n\nif usable(REPLY):\n    print(REPLY)\nelse:\n    print(\"FALLBACK: tidying did not work this time. Here is your note, unchanged:\")\n    print(ORIGINAL)\n",
+      "theory": {
+        "title": "Check before you show",
+        "body": "The reply arrived. It is a paragraph, and your feature needs a list.\n\nShowing it anyway is the bug. Checking first costs one function."
+      },
+      "teacherNote": "Answer: usable() counts bullets, and the else branch shows the original. Push on the fallback text: 'Error' is not a fallback, their own note is.",
+      "teacherKey": {
+        "teaches": "A reply is checked for usability before it is shown, with a fallback that keeps the task completable."
+      },
+      "cta": {
+        "action": "open-editor",
+        "label": "Open it-came-back-wrong.py"
+      }
+    },
+    {
+      "id": "api-down",
+      "title": "When there is no reply at all",
+      "whatYoullLearn": "Surviving the API being down",
+      "estimatedMinutes": 14,
+      "conceptIds": [
+        "fallback-models"
+      ],
+      "language": "python",
+      "instructions": "The call fails. Catch it and keep the user working. Then Run.",
+      "starterCode": "def call_model(note):\n    # Today the API is down. This is what that feels like in your code.\n    raise RuntimeError(\"model unavailable\")\n\nnote = \"milk eggs, call gran, bins tues\"\n\n# YOUR TURN: catch the failure and print a YOU CAN STILL line.\n# A crash is not a design. Their note must survive.\nprint(call_model(note))\n",
+      "validator": "require_construct:try && require_except:RuntimeError && stdout_contains_all:YOU CAN STILL",
+      "intendedSolution": "def call_model(note):\n    raise RuntimeError(\"model unavailable\")\n\nnote = \"milk eggs, call gran, bins tues\"\n\ntry:\n    print(call_model(note))\nexcept RuntimeError:\n    print(\"Tidying is off just now.\")\n    print(\"YOU CAN STILL write your list yourself. Here is your note:\")\n    print(note)\n",
+      "theory": {
+        "title": "Down is a state, not a crash",
+        "body": "`failed` was one of the five states you built in lesson 2. This is where it earns its place.\n\nCatch the exact error, say what happened, and leave the user able to do the job by hand."
+      },
+      "teacherNote": "Answer: try/except RuntimeError. A bare except would hide their own bugs too, which is why the gate asks for the named one.",
+      "teacherKey": {
+        "teaches": "The feature degrades to a usable manual path when the model cannot be reached."
+      },
+      "cta": {
+        "action": "open-editor",
+        "label": "Open api-down.py"
+      }
+    },
+    {
+      "id": "card-line",
+      "title": "What happens when it is wrong",
+      "whatYoullLearn": "The most reassuring line on the sheet",
+      "estimatedMinutes": 7,
+      "conceptIds": [
+        "fallback-models"
+      ],
+      "instructions": "Add today's line to your results sheet.",
+      "theory": {
+        "title": "Say what it does on a bad day",
+        "body": "Add one line: **what your feature does when the model is wrong or missing.**\n\nThe person who adopts your feature cares about this more than about your pass rate, because this is the line that tells them it is safe to rely on."
+      },
+      "teacherNote": "This line and the cost line are the two a parent actually reads.",
+      "teacherKey": {
+        "teaches": "The results sheet states the failure behaviour, not only the success rate."
+      },
+      "cta": {
+        "action": "next",
+        "label": "Continue"
+      }
+    }
+  ],
+  "outputInRail": true
+}

@@ -1,0 +1,141 @@
+{
+  "id": "m8-l10-ship-day",
+  "status": "teacher-preview",
+  "title": "Ship Day 🚀",
+  "subtitle": "Two real people use your feature while you say nothing. Then you hand over the numbers.",
+  "ageBand": "6-8",
+  "estimatedMinutes": 45,
+  "sidebarMode": "codeLab",
+  "outcomes": {
+    "skills": [
+      "Watch two real users complete a task without your help",
+      "Print a results sheet somebody can keep",
+      "Demo the feature, the evidence, the limits and the cost"
+    ],
+    "concepts": [
+      "Ship day",
+      "User testing",
+      "Honest reporting"
+    ],
+    "tools": [
+      "Python",
+      "Pillow",
+      "classlab.ai"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "two-users",
+      "title": "Two people, no help",
+      "whatYoullLearn": "What watching without helping tells you",
+      "estimatedMinutes": 10,
+      "conceptIds": [
+        "ai-engineering"
+      ],
+      "instructions": "Read the panel. Then let two people use it while you say nothing.",
+      "theory": {
+        "title": "Hands off, again",
+        "body": "Two real users, a real task, and you saying nothing. You did this in module 7 and it was the most useful fifteen minutes of that module.\n\nWrite down where they hesitate. Do not fix anything while they are sitting there.",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Two users, without you",
+              "text": "Last box. The feature, the suite, the score and two people who used it.",
+              "points": [
+                "Write down every hesitation, fix nothing yet",
+                "A feature two strangers can finish is a shipped feature"
+              ],
+              "diagram": "m8-spine-10"
+            }
+          }
+        ]
+      },
+      "teacherNote": "Family counts. The rule is only that they did not build it and you do not help.",
+      "teacherKey": {
+        "teaches": "Two real users complete the task unaided; hesitations are recorded, not fixed live."
+      },
+      "cta": {
+        "action": "next",
+        "label": "Continue"
+      }
+    },
+    {
+      "id": "print-sheet",
+      "title": "Print the results sheet",
+      "whatYoullLearn": "The page that goes in your portfolio",
+      "estimatedMinutes": 16,
+      "conceptIds": [
+        "evaluation-metrics"
+      ],
+      "language": "python",
+      "instructions": "Your lesson 9 numbers are already here. Fill in the three NEW lines and Run. This writes results_sheet.pdf, the page you hand over.",
+      "starterCode": "from PIL import Image, ImageDraw, ImageFont\nimport textwrap, json\n\n# The five lines you wrote in lesson 9, read back from the file your own\n# program saved. You do not type them again.\ntry:\n    with open(\"results.json\") as f:\n        earlier = json.load(f)\nexcept (FileNotFoundError, json.JSONDecodeError):\n    earlier = {}\n    print(\"No results from lesson 9 here, so fill in all eight yourself.\")\n\nWHAT_IT_DOES   = earlier.get(\"what it does\", \"FILL ME\")\nTESTED_ON      = earlier.get(\"tested on\", \"FILL ME\")\nPASS_RATE      = earlier.get(\"pass rate\", \"FILL ME\")\nWHERE_IT_FAILS = earlier.get(\"where it fails\", \"FILL ME\")\nWHAT_IT_COSTS  = earlier.get(\"what it costs\", \"FILL ME\")\n\nHOW_GRADED     = \"FILL ME\"\nTHE_WOBBLE     = \"FILL ME\"\nWHEN_IT_BREAKS = \"FILL ME\"\n\nsections = [\n    (\"What it does\", WHAT_IT_DOES),\n    (\"Tested on\", TESTED_ON),\n    (\"How it is graded\", HOW_GRADED),\n    (\"Pass rate\", PASS_RATE),\n    (\"How much it wobbles\", THE_WOBBLE),\n    (\"Where it fails\", WHERE_IT_FAILS),\n    (\"What it costs\", WHAT_IT_COSTS),\n    (\"When it breaks\", WHEN_IT_BREAKS),\n]\n\npage = Image.new(\"RGB\", (1000, 1500), \"white\")\ndraw = ImageDraw.Draw(page)\ntitle = ImageFont.load_default(size=52)\nbody = ImageFont.load_default(size=30)\n\ndef draw_block(y, label, value):\n    \"\"\"Draws one section and returns the y to carry on from.\n    Written for you: it wraps long lines so nothing gets cut off.\"\"\"\n    draw.text((60, y), label + \":\", fill=\"black\", font=body)\n    lines = textwrap.wrap(value, 58) or [\"\"]\n    for i, line in enumerate(lines):\n        draw.text((60, y + 40 + i * 36), line, fill=\"black\", font=body)\n    return y + 40 + len(lines) * 36 + 28\n\ndraw.text((60, 50), \"RESULTS\", fill=\"black\", font=title)\n\ny = 170\nfor label, value in sections:\n    y = draw_block(y, label, value)\n    print(label + \": \" + value)\n\npage.save(\"results_sheet.pdf\")\nprint(\"sheet printed\")\n",
+      "validator": "files_exist:results_sheet.pdf && pdf_valid:results_sheet.pdf && stdout_contains_all:What it does:,Tested on:,Pass rate:,How much it wobbles:,Where it fails:,What it costs:,sheet printed && stdout_regex:^(?![\\s\\S]*FILL ME)[\\s\\S]*sheet printed && require_construct:for && require_call:save && require_call:draw_block && require_call:load",
+      "intendedSolution": "from PIL import Image, ImageDraw, ImageFont\nimport textwrap, json\n\n# The five lines you wrote in lesson 9, read back from the file your own\n# program saved. You do not type them again.\ntry:\n    with open(\"results.json\") as f:\n        earlier = json.load(f)\nexcept (FileNotFoundError, json.JSONDecodeError):\n    earlier = {}\n    print(\"No results from lesson 9 here, so fill in all eight yourself.\")\n\nWHAT_IT_DOES   = earlier.get(\"what it does\", \"FILL ME\")\nTESTED_ON      = earlier.get(\"tested on\", \"FILL ME\")\nPASS_RATE      = earlier.get(\"pass rate\", \"FILL ME\")\nWHERE_IT_FAILS = earlier.get(\"where it fails\", \"FILL ME\")\nWHAT_IT_COSTS  = earlier.get(\"what it costs\", \"FILL ME\")\n\nHOW_GRADED     = \"Each case names one word that must survive. Long notes use a rubric.\"\nTHE_WOBBLE     = \"About one case either way, with nothing changed.\"\nWHEN_IT_BREAKS = \"It says so and shows your note unchanged, so you can write it yourself.\"\n\nsections = [\n    (\"What it does\", WHAT_IT_DOES),\n    (\"Tested on\", TESTED_ON),\n    (\"How it is graded\", HOW_GRADED),\n    (\"Pass rate\", PASS_RATE),\n    (\"How much it wobbles\", THE_WOBBLE),\n    (\"Where it fails\", WHERE_IT_FAILS),\n    (\"What it costs\", WHAT_IT_COSTS),\n    (\"When it breaks\", WHEN_IT_BREAKS),\n]\n\npage = Image.new(\"RGB\", (1000, 1500), \"white\")\ndraw = ImageDraw.Draw(page)\ntitle = ImageFont.load_default(size=52)\nbody = ImageFont.load_default(size=30)\n\ndef draw_block(y, label, value):\n    \"\"\"Draws one section and returns the y to carry on from.\n    Written for you: it wraps long lines so nothing gets cut off.\"\"\"\n    draw.text((60, y), label + \":\", fill=\"black\", font=body)\n    lines = textwrap.wrap(value, 58) or [\"\"]\n    for i, line in enumerate(lines):\n        draw.text((60, y + 40 + i * 36), line, fill=\"black\", font=body)\n    return y + 40 + len(lines) * 36 + 28\n\ndraw.text((60, 50), \"RESULTS\", fill=\"black\", font=title)\n\ny = 170\nfor label, value in sections:\n    y = draw_block(y, label, value)\n    print(label + \": \" + value)\n\npage.save(\"results_sheet.pdf\")\nprint(\"sheet printed\")\n",
+      "theory": {
+        "title": "Eight lines somebody can hold",
+        "body": "A PDF, because a handover is a thing somebody keeps. A file only you can open is not a handover.\n\nThis is what goes in your portfolio. Not a screenshot of it working."
+      },
+      "teacherNote": "Answer: every FILL ME replaced with their own measured values. The wobble line is the one that marks this module out; do not let them skip it.",
+      "teacherKey": {
+        "teaches": "The results sheet prints as a durable PDF carrying measured values."
+      },
+      "cta": {
+        "action": "open-editor",
+        "label": "Open print-sheet.py"
+      }
+    },
+    {
+      "id": "hand-it-over",
+      "title": "Hand it over",
+      "whatYoullLearn": "The demo, and the week that follows",
+      "estimatedMinutes": 8,
+      "conceptIds": [
+        "ai-engineering"
+      ],
+      "instructions": "Give them the sheet and agree when you will ask how it went.",
+      "theory": {
+        "title": "Four things, in order",
+        "body": "Demo it in four sentences: **here is the feature, here is what it was tested on, here is where it fails, here is what it costs.**\n\nThen agree a day next week to ask: did you use it, did it save you time, what broke?"
+      },
+      "teacherNote": "The four-sentence demo is the assessable moment. Limits and cost are not optional parts of it.",
+      "teacherKey": {
+        "teaches": "The demo covers feature, evidence, limits and cost, and a follow-up day is agreed."
+      },
+      "cta": {
+        "action": "next",
+        "label": "Continue"
+      }
+    },
+    {
+      "id": "what-you-built",
+      "title": "What you built",
+      "whatYoullLearn": "Where this goes next",
+      "estimatedMinutes": 6,
+      "conceptIds": [
+        "ai-engineering"
+      ],
+      "instructions": "Read the panel. Next module you make something longer: a film or an EP.",
+      "theory": {
+        "title": "You can say how well it works",
+        "body": "Ten classes ago you had a feature idea. Since then you killed two of them, built the states before the feature, wrote ten cases before tuning, watched four graders disagree, scored a suite, found out the score wobbles, priced it per user per month, and survived the API being down.\n\nAlmost nobody who ships an AI feature can say how well it works. You can, with a number and a page."
+      },
+      "teacherNote": "Close on the results sheet, not the demo. The sheet is the thing no other course produces.",
+      "teacherKey": {
+        "teaches": "The module's real output is a measured, published claim about their own software."
+      },
+      "cta": {
+        "action": "next",
+        "label": "Continue"
+      }
+    }
+  ],
+  "outputInRail": true,
+  "carryFiles": [
+    {
+      "from": "m8-l9-publish-numbers",
+      "file": "results.json"
+    }
+  ]
+}

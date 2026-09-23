@@ -203,8 +203,28 @@ workspace constructs `mode: "replay"` and nothing else
 appears in `client/src` only as the name of a script inside a comment. The built
 bundle contains no key material.
 
-**Conclusion: Module 7 makes no live model call, so E10 does not gate it,
-nothing spends, and it can go to students on content review alone.**
+**Conclusion, as originally written: "Module 7 makes no live model call, so E10
+does not gate it, nothing spends, and it can go to students on content review
+alone."**
+
+**That conclusion was wrong, and this is the correction (2026-09-23).** It is
+true of `ai.ask()` and false of the workspace the child sits in. **`💬 LabChat`
+is a tab on every step of every one of these lessons, and it is a live, paid
+model call** — `apiChat` routes to `/api/play/ai/chat` for a student and
+`/api/ai/chat` for a teacher (`client/src/lib/api.ts:304-306`). The band spans
+ages 11-14, so part of it is under 13.
+
+So the accurate sentence is: *the lesson's own `ai.ask()` is cassette-only and
+spends nothing; the workspace around it carries a live model surface that
+predates these modules and is capped in-memory at 30 calls/hour and 50 cents
+lifetime per student.* **E10 (the written child-safety case) therefore does
+gate this track, exactly as `engineering-track.md` recorded, and this module
+cannot go to students on content review alone.**
+
+Found by an external QA pass, not by me. I traced `lib/agent/` adversarially and
+then generalised from "the lesson makes no call" to "the module makes no call",
+which is the same class of mistake as reading a lesson file and crediting it
+with teaching that never renders.
 
 **The correction.** I had been saying "no child data leaves the device". That is
 true of the *lesson* and false of the *runtime*. A child's Python can reach the

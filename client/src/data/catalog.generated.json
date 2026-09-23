@@ -197,7 +197,8 @@
       "audience": "paid",
       "title": "AI Studio · Grades 6-8",
       "moduleIds": [
-        "build-an-ai-agent"
+        "build-an-ai-agent",
+        "ai-inside-your-product"
       ]
     }
   ],
@@ -430,6 +431,26 @@
         "agent-l8-real-task",
         "agent-l9-build",
         "agent-l10-handover"
+      ]
+    },
+    {
+      "id": "ai-inside-your-product",
+      "curriculum": "coding-g6-8-paid",
+      "course": "coding",
+      "gradeBand": "6-8",
+      "audience": "paid",
+      "title": "AI Inside Your Product",
+      "lessonIds": [
+        "m8-l1-where-ai-helps",
+        "m8-l2-interaction",
+        "m8-l3-rough-then-good",
+        "m8-l4-cannot-assert-equals",
+        "m8-l5-run-the-suite",
+        "m8-l6-beat-the-noise",
+        "m8-l7-cost-and-speed",
+        "m8-l8-wrong-answer",
+        "m8-l9-publish-numbers",
+        "m8-l10-ship-day"
       ]
     }
   ],
@@ -1562,7 +1583,7 @@
       "status": "teacher-preview",
       "taskCount": 5,
       "concepts": [
-        "ai-as-tool",
+        "ai-engineering",
         "hallucination-mitigation",
         "temperature"
       ],
@@ -1617,7 +1638,7 @@
       "taskCount": 4,
       "concepts": [
         "ai-engineering",
-        "prompt-anatomy",
+        "model-vs-prompt",
         "prompt-engineering"
       ],
       "memberships": [
@@ -1726,7 +1747,6 @@
       "status": "teacher-preview",
       "taskCount": 4,
       "concepts": [
-        "ai-as-tool",
         "ai-engineering",
         "debugging",
         "safety-filters"
@@ -1813,6 +1833,262 @@
           "course": "coding",
           "curriculum": "coding-g6-8-paid",
           "module": "build-an-ai-agent",
+          "audience": "paid",
+          "gradeBand": "6-8",
+          "order": 10
+        }
+      ]
+    },
+    {
+      "id": "m8-l1-where-ai-helps",
+      "title": "Where AI Actually Helps 🔍",
+      "subtitle": "Your own product, and the one question that separates a feature from decoration.",
+      "ageBand": "6-8",
+      "estimatedMinutes": 45,
+      "thumbnail": null,
+      "stage": null,
+      "sidebarMode": "codeLab",
+      "status": "teacher-preview",
+      "taskCount": 4,
+      "concepts": [
+        "ai-engineering"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g6-8-paid",
+          "module": "ai-inside-your-product",
+          "audience": "paid",
+          "gradeBand": "6-8",
+          "order": 1
+        }
+      ]
+    },
+    {
+      "id": "m8-l2-interaction",
+      "title": "Designing the Interaction 🎛️",
+      "subtitle": "The model takes three seconds and is sometimes wrong. Design for that before you write it.",
+      "ageBand": "6-8",
+      "estimatedMinutes": 45,
+      "thumbnail": null,
+      "stage": null,
+      "sidebarMode": "codeLab",
+      "status": "teacher-preview",
+      "taskCount": 4,
+      "concepts": [
+        "ai-engineering"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g6-8-paid",
+          "module": "ai-inside-your-product",
+          "audience": "paid",
+          "gradeBand": "6-8",
+          "order": 2
+        }
+      ]
+    },
+    {
+      "id": "m8-l3-rough-then-good",
+      "title": "Ship It Rough, Then Say What Good Looks Like 📋",
+      "subtitle": "Wire the feature end to end, then write down what good would mean before you touch it.",
+      "ageBand": "6-8",
+      "estimatedMinutes": 45,
+      "thumbnail": null,
+      "stage": null,
+      "sidebarMode": "codeLab",
+      "status": "teacher-preview",
+      "taskCount": 4,
+      "concepts": [
+        "ai-engineering",
+        "evaluation-metrics",
+        "testing-basics"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g6-8-paid",
+          "module": "ai-inside-your-product",
+          "audience": "paid",
+          "gradeBand": "6-8",
+          "order": 3
+        }
+      ]
+    },
+    {
+      "id": "m8-l4-cannot-assert-equals",
+      "title": "You Cannot Assert Equals ⚖️",
+      "subtitle": "You have written tests since module 3. None of them work here. So what can you actually assert?",
+      "ageBand": "6-8",
+      "estimatedMinutes": 45,
+      "thumbnail": null,
+      "stage": null,
+      "sidebarMode": "codeLab",
+      "status": "teacher-preview",
+      "taskCount": 4,
+      "concepts": [
+        "evaluation-metrics",
+        "unit-vs-integration-test"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g6-8-paid",
+          "module": "ai-inside-your-product",
+          "audience": "paid",
+          "gradeBand": "6-8",
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": "m8-l5-run-the-suite",
+      "title": "Run the Suite 📊",
+      "subtitle": "A number. The first honest fact your product has ever stated about itself.",
+      "ageBand": "6-8",
+      "estimatedMinutes": 45,
+      "thumbnail": null,
+      "stage": null,
+      "sidebarMode": "codeLab",
+      "status": "teacher-preview",
+      "taskCount": 4,
+      "concepts": [
+        "evaluation-metrics"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g6-8-paid",
+          "module": "ai-inside-your-product",
+          "audience": "paid",
+          "gradeBand": "6-8",
+          "order": 5
+        }
+      ]
+    },
+    {
+      "id": "m8-l6-beat-the-noise",
+      "title": "Beat the Noise 📉",
+      "subtitle": "Run the same suite twice and the number moves. So how big does a change have to be before you believe it?",
+      "ageBand": "6-8",
+      "estimatedMinutes": 45,
+      "thumbnail": null,
+      "stage": null,
+      "sidebarMode": "codeLab",
+      "status": "teacher-preview",
+      "taskCount": 4,
+      "concepts": [
+        "evaluation-metrics"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g6-8-paid",
+          "module": "ai-inside-your-product",
+          "audience": "paid",
+          "gradeBand": "6-8",
+          "order": 6
+        }
+      ]
+    },
+    {
+      "id": "m8-l7-cost-and-speed",
+      "title": "Cost and Speed 💷",
+      "subtitle": "What does one user cost you a month? Nobody hands you that number.",
+      "ageBand": "6-8",
+      "estimatedMinutes": 45,
+      "thumbnail": null,
+      "stage": null,
+      "sidebarMode": "codeLab",
+      "status": "teacher-preview",
+      "taskCount": 4,
+      "concepts": [
+        "cost-optimization",
+        "cost-per-call",
+        "model-selection"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g6-8-paid",
+          "module": "ai-inside-your-product",
+          "audience": "paid",
+          "gradeBand": "6-8",
+          "order": 7
+        }
+      ]
+    },
+    {
+      "id": "m8-l8-wrong-answer",
+      "title": "Designing for the Wrong Answer 🧯",
+      "subtitle": "The model will be wrong in front of a real user. Build the feature that survives that day.",
+      "ageBand": "6-8",
+      "estimatedMinutes": 45,
+      "thumbnail": null,
+      "stage": null,
+      "sidebarMode": "codeLab",
+      "status": "teacher-preview",
+      "taskCount": 4,
+      "concepts": [
+        "fallback-models"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g6-8-paid",
+          "module": "ai-inside-your-product",
+          "audience": "paid",
+          "gradeBand": "6-8",
+          "order": 8
+        }
+      ]
+    },
+    {
+      "id": "m8-l9-publish-numbers",
+      "title": "Polish and Publish the Numbers 📄",
+      "subtitle": "The results are half the deliverable, and the failures go on the page too.",
+      "ageBand": "6-8",
+      "estimatedMinutes": 45,
+      "thumbnail": null,
+      "stage": null,
+      "sidebarMode": "codeLab",
+      "status": "teacher-preview",
+      "taskCount": 4,
+      "concepts": [
+        "evaluation-metrics"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g6-8-paid",
+          "module": "ai-inside-your-product",
+          "audience": "paid",
+          "gradeBand": "6-8",
+          "order": 9
+        }
+      ]
+    },
+    {
+      "id": "m8-l10-ship-day",
+      "title": "Ship Day 🚀",
+      "subtitle": "Two real people use your feature while you say nothing. Then you hand over the numbers.",
+      "ageBand": "6-8",
+      "estimatedMinutes": 45,
+      "thumbnail": null,
+      "stage": null,
+      "sidebarMode": "codeLab",
+      "status": "teacher-preview",
+      "taskCount": 4,
+      "concepts": [
+        "ai-engineering",
+        "evaluation-metrics"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g6-8-paid",
+          "module": "ai-inside-your-product",
           "audience": "paid",
           "gradeBand": "6-8",
           "order": 10
@@ -1916,6 +2192,16 @@
       "category": "math",
       "level": "basic"
     },
+    "cost-optimization": {
+      "title": "Cost Optimization",
+      "category": "gen-ai",
+      "level": "advanced"
+    },
+    "cost-per-call": {
+      "title": "Cost Per Call",
+      "category": "gen-ai",
+      "level": "basic"
+    },
     "counting": {
       "title": "Counting",
       "category": "engineering",
@@ -1990,6 +2276,11 @@
       "title": "Export Formats",
       "category": "design",
       "level": "intermediate"
+    },
+    "fallback-models": {
+      "title": "Fallback Models",
+      "category": "gen-ai",
+      "level": "advanced"
     },
     "file-io": {
       "title": "File I/O",
@@ -2109,6 +2400,16 @@
     "missing-part": {
       "title": "Missing Part",
       "category": "math",
+      "level": "basic"
+    },
+    "model-selection": {
+      "title": "Model Selection",
+      "category": "gen-ai",
+      "level": "advanced"
+    },
+    "model-vs-prompt": {
+      "title": "Model vs. Prompt",
+      "category": "gen-ai",
       "level": "basic"
     },
     "motion": {
@@ -2241,6 +2542,11 @@
       "category": "gen-ai",
       "level": "basic"
     },
+    "testing-basics": {
+      "title": "Testing Basics",
+      "category": "engineering",
+      "level": "intermediate"
+    },
     "theoretical-probability": {
       "title": "Theoretical Probability",
       "category": "math",
@@ -2265,6 +2571,11 @@
       "title": "Typography",
       "category": "design",
       "level": "basic"
+    },
+    "unit-vs-integration-test": {
+      "title": "Unit vs. Integration",
+      "category": "engineering",
+      "level": "intermediate"
     },
     "useful-variation": {
       "title": "Different Ways, Same Group",

@@ -21,7 +21,13 @@
 import { readFile, readdir } from "node:fs/promises";
 
 const DIR = new URL("../client/src/data/projects/", import.meta.url);
-const TSX = new URL("../client/src/components/concepts/AgentDiagrams.tsx", import.meta.url);
+// BOTH diagram files. This read AgentDiagrams only, so rule D never once ran
+// against module 8: the gate reported 31 figures while knowing the captions of
+// 17 of them, and said "no repeats" about work it had not looked at.
+const TSX = [
+  new URL("../client/src/components/concepts/AgentDiagrams.tsx", import.meta.url),
+  new URL("../client/src/components/concepts/ProductDiagrams.tsx", import.meta.url),
+];
 
 const problems = [];
 const note = (lesson, msg) => problems.push(`${lesson}: ${msg}`);
@@ -30,7 +36,7 @@ const note = (lesson, msg) => problems.push(`${lesson}: ${msg}`);
  *  Read textually — the component reaches through the "@/" alias, which no
  *  script resolves. */
 async function captionsByKey() {
-  const src = await readFile(TSX, "utf8");
+  const src = (await Promise.all(TSX.map((u) => readFile(u, "utf8")))).join("\n");
   const out = {};
   // Each diagram is one function; the registry maps key -> that function.
   const fns = [...src.matchAll(/function (\w+)\([^)]*\)\s*\{([\s\S]*?)\n\}/g)];
@@ -54,7 +60,7 @@ function overlap(a, b) {
 }
 
 const caps = await captionsByKey();
-const files = (await readdir(DIR)).filter((f) => /^agent-l\d.*\.json$/.test(f)).sort();
+const files = (await readdir(DIR)).filter((f) => /^(?:agent|m8)-l\d.*\.json$/.test(f)).sort();
 if (!files.length) { console.error("no agent lessons found"); process.exit(2); }
 
 let figures = 0, questions = 0;
