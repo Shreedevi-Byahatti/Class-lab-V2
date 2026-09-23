@@ -30,6 +30,52 @@ actually playing — already exists and is the reason we know.
 
 ---
 
+## Review of the five fixes themselves
+
+Before gating anything, the fixes deserve the same scepticism. Three hold, one
+was papering over a platform limit, and one was shipped without being looked at.
+
+**Fix 1 · CTA labels → `Open <task.id>.py`. Holds, but it is a workaround.**
+For Python lessons the editor filename is **hardcoded** as `${task.id}.py`
+(`ProjectWorkspacePage.tsx:531-536`); a lesson cannot name its own file. So
+renaming 15 labels to match was the only option that did not touch a 2,200-line
+component. The cost is that **task ids are now child-visible filenames** —
+`asked-back.py`, `write-spec.py` — and they were chosen as ids, not as names a
+twelve-year-old reads. Adding a `filename` field is a B-class change to a heavy
+file for a cosmetic gain, so the honest resolution is an **authoring rule**:
+*a task id is a filename; name it like one.* Not worth re-freezing ids now.
+
+**Fix 2 · L1 gated on `ANSWER:` instead of `sandwich`. Holds, with a caveat
+worth stating.** The step now checks a marker the child's own code prints, so it
+survives re-recording. It is also **weaker forcing** — `require_call:ask` plus a
+printed literal would pass. That is acceptable *only because this is a declared
+run-as-is step where the starter is the solution and there is nothing to force*.
+The same trade on a real code step would be wrong.
+
+**Fix 3 · run-as-is assertion. Holds, and is the load-bearing one** (see G-B).
+
+**Fix 4 · cassette keyed on `activeTab.id`. Correct, but it treats the symptom.**
+Three call sites independently answer "which task is this run about?" and one of
+them disagreed. Copying the right selector into the third site leaves three
+copies that can drift again. G-D is the actual fix.
+
+**Fix 5 · Agent Card as PDF. Right call, shipped with a defect I did not look
+at.** The first version drew `value[:70]`, truncating by character count on a
+1000px page, so the child's own Job sentence was clipped mid-word — *"whether
+the garde"* — on the document they hand to a real person. Found only by
+rendering the page and looking at it, which is the "view before claim" rule I
+had skipped. **Now fixed:** the lesson is given a `draw_block` helper that wraps
+with `textwrap`, the page is taller, and the rendered card shows all eight
+sections complete with nothing cut. Re-verified by rendering it again.
+
+*The alternative considered and rejected:* adding `text/plain` to the output
+allowlist. It is arguably safe (unlike the `text/html` and `image/svg+xml` the
+comment warns about, plain text is not active content), but it is a C-class API
+change that widens what any play-token holder can store in a public-read bucket,
+to rescue a worse artifact. A printable PDF is the better handover anyway.
+
+---
+
 ## G-A · CTA labels must name a file that exists  *(defect 1)*
 
 **Rule.** If a code task's `cta.label` names a file, that file must be the one
@@ -45,40 +91,52 @@ and would have caught all 15 of mine.
 
 ---
 
-## G-B · A re-recording may not silently break a validator  *(defect 2)*
+## G-B · ~~A re-recording may not silently break a validator~~ — CUT
 
-This is the subtle one and the naive version is wrong.
+**This gate was wrong and the experiment killed it.** Recorded here because the
+reasoning is the useful part.
 
-**The naive rule** — "a validator must not expect text that came from the model"
-— is wrong, because that coupling is often exactly what forces the concept.
-Measured on today's lessons, **5 validators are coupled**, and each is
-load-bearing:
+The plan proposed a recorder pre-flight: before overwriting a recording, check
+every `stdout_contains_all` string the affected steps depend on, and refuse the
+re-record if the new response no longer contains one.
 
-| Step | Expects | Why the coupling is the point |
+Then I tested the assumption it rests on — that nothing else catches this. I
+corrupted a real recording (removed "Job done" from `agent-l6-chain`, the exact
+L1 failure mode on a step that is not run-as-is) and ran the existing harness:
+
+```
+✗ agent-l6-chaining · build-chain
+14/15 lesson forcing pairs proven
+```
+
+**`eval-agent` already catches it, and catches it better.** It runs the real
+solution through the real grader, so it sees `require_except`, `pdf_valid`,
+`files_exist` and every AST op. A string-containment pre-flight sees none of
+those and would have been a second, weaker copy of a check we already have.
+
+**So defect 2 was never a missing gate. It was caused entirely by defect 3.**
+L1's broken validator was invisible only because `eval-agent` skipped
+run-as-is steps. Close that hole and the same harness that just caught the
+corrupted chain would have caught L1 on the day it broke.
+
+**What replaces G-B: one line in the ladder.** `eval:agent` runs after any
+re-record, before the recording is committed. No new gate, no new heuristic,
+no second source of truth about what a lesson expects.
+
+**The coupling manifest is still worth printing.** Five validators depend on
+recorded model text, and every one is load-bearing — expecting the parsed value
+is what proves the child parsed it rather than printing a marker:
+
+| Step | Expects | Why the coupling IS the forcing |
 |---|---|---|
-| `handle-it` | `Vacuum the living room` | proves they PARSED the reply, not just printed a marker |
-| `vague-vs-sharp` | `Morning` | proves the sharp prompt actually constrained the answer |
+| `handle-it` | `Vacuum the living room` | proves they parsed the reply |
+| `vague-vs-sharp` | `Morning` | proves the sharp prompt constrained the answer |
 | `register-tool` | `Delhi` | proves the model's argument reached their function |
 | `build-chain` | `Job done` | proves the third chain step ran |
 | `the-gap` | `rain` | proves output happened at all |
 
-Banning that would make the steps weaker. **The real defect is not coupling —
-it is coupling that nobody is told about when the recording changes.**
-
-**Rule.** `record-cassettes.mjs` gains a pre-flight: before overwriting a
-recording, collect every `stdout_contains_all` string in every step that uses
-that cassette, and **refuse the re-record if the new response no longer contains
-one of them**, naming the step. The author then fixes the lesson or re-provokes
-the turn — the same "change the lesson, never hand-write the turn" rule the
-recorder already enforces, extended to the lesson's own expectations.
-
-**Plus** `check:cassettes` emits the coupling manifest, so the list is visible
-rather than discovered.
-
-**Cost.** ~40 lines in the recorder. Catches exactly the L1 failure at the
-moment it is created, instead of a fortnight later in a classroom.
-
----
+`check:cassettes` should print that list so an author re-recording knows what
+they are touching. Informational, not a gate — the gate is `eval:agent`.
 
 ## G-C · No code step may be silently uncovered  *(defect 3)*
 
@@ -157,15 +215,16 @@ found any of this, and it needs three things to stay useful:
 
 ## Sequencing
 
-| Order | Item | Why first |
+| Order | Item | Why |
 |---|---|---|
-| 1 | **G-C** (closed set) | 10 lines, and it is the meta-gate: it makes the harness admit what it is not checking |
-| 2 | **G-A + G-E** (one consistency script) | both are cross-field comparisons, both repo-wide, both zero blast radius today |
-| 3 | **G-B** (recorder pre-flight) | the highest-value one, and the only one that needs real design |
-| 4 | **G-D** (`taskForRun`) | touches a heavy shared file, so it goes last and alone, with the playtest as its proof |
-| — | **G-F** | documentation + a setup script, no code risk |
+| 1 | **G-C** (closed set) | ~10 lines, and it is the meta-gate. The experiment in G-B proves it alone prevents BOTH defect 2 and defect 3 |
+| 2 | **G-A + G-E** (one consistency script) | both are cross-field comparisons, both repo-wide, both measured at zero blast radius |
+| 3 | **G-D** (`taskForRun`) | the only structural fix. Touches a heavy shared file, so it goes alone, with the playtest as its proof |
+| — | **G-F** | a ladder line and a setup script, no code risk |
+| ~~—~~ | ~~G-B~~ | **cut.** `eval:agent` already does it, and better |
 
-Estimated: G-A/C/E in one sitting, G-B in one more, G-D on its own branch.
+Four gates, not six, and one of them is ten lines. The plan got smaller by
+testing it.
 
 ## What is deliberately NOT gated
 
