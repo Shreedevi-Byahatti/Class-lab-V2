@@ -323,6 +323,12 @@ export type AstInspection = {
    *  catching everything is how a child passes an error-handling step without
    *  learning which error they are handling. */
   excepts: string[];
+  /** Named collection LITERALS -> how many entries are written out, e.g.
+   *  `{ CASES: 12 }`. Only spelled-out elements count: `[{}] * 10` is a BinOp
+   *  and contributes nothing, so "at least N cases" cannot be satisfied by
+   *  multiplication or by printing a number. The eval-suite module gates its
+   *  whole spine on this. */
+  collections: Record<string, number>;
 };
 
 const AST_ANALYZER_PY = `
@@ -331,8 +337,14 @@ def _cl_inspect(_src):
     try:
         _t = _ast.parse(_src)
     except Exception:
-        return _json.dumps({"parseError": True, "defs": [], "calls": [], "constructs": [], "excepts": []})
+        return _json.dumps({"parseError": True, "defs": [], "calls": [], "constructs": [], "excepts": [], "collections": {}})
     _defs, _calls, _cons, _exc = [], [], set(), set()
+    # Named collection LITERALS and how many entries each one spells out. The
+    # eval-suite module gates on "at least N real cases exist", and stdout
+    # cannot carry that honestly: printing "10 cases" is one line of typing.
+    # A literal is counted only where its elements are written out, so
+    # [{}] * 10 contributes nothing and the child has to write the cases.
+    _colls = {}
     for _n in _ast.walk(_t):
         if isinstance(_n, (_ast.FunctionDef, _ast.AsyncFunctionDef)):
             _defs.append(_n.name)
@@ -350,6 +362,13 @@ def _cl_inspect(_src):
             _cons.add("if")
         elif isinstance(_n, (_ast.ListComp, _ast.SetComp, _ast.DictComp, _ast.GeneratorExp)):
             _cons.add("comprehension")
+        elif isinstance(_n, (_ast.Assign, _ast.AnnAssign)):
+            _tg = _n.targets[0] if isinstance(_n, _ast.Assign) and _n.targets else getattr(_n, "target", None)
+            _v = _n.value
+            if isinstance(_tg, _ast.Name) and isinstance(_v, (_ast.List, _ast.Tuple, _ast.Set)):
+                _colls[_tg.id] = max(_colls.get(_tg.id, 0), len(_v.elts))
+            elif isinstance(_tg, _ast.Name) and isinstance(_v, _ast.Dict):
+                _colls[_tg.id] = max(_colls.get(_tg.id, 0), len(_v.keys))
         elif isinstance(_n, _ast.Try):
             _cons.add("try")
             for _h in _n.handlers:
@@ -366,7 +385,7 @@ def _cl_inspect(_src):
                             _exc.add(_e.id)
                         elif isinstance(_e, _ast.Attribute):
                             _exc.add(_e.attr)
-    return _json.dumps({"parseError": False, "defs": _defs, "calls": _calls, "constructs": sorted(_cons), "excepts": sorted(_exc)})
+    return _json.dumps({"parseError": False, "defs": _defs, "calls": _calls, "constructs": sorted(_cons), "excepts": sorted(_exc), "collections": _colls})
 _cl_inspect(__classlab_src)
 `;
 
@@ -377,7 +396,7 @@ export async function astInspect(code: string): Promise<AstInspection> {
     const json = await py.runPythonAsync(AST_ANALYZER_PY);
     return JSON.parse(json) as AstInspection;
   } catch {
-    return { parseError: true, defs: [], calls: [], constructs: [], excepts: [] };
+    return { parseError: true, defs: [], calls: [], constructs: [], excepts: [], collections: {} };
   } finally {
     try {
       py.globals.delete("__classlab_src");
@@ -622,6 +641,32 @@ export async function gradeSolution(
       }
       case "require_call": {
         if (!ast || !ast.calls.includes(payload)) return { ok: false, message: `your code needs to call ${payload}(). Don't hard-code the result, use the real operation.` };
+        break;
+      }
+      case "require_collection_min": {
+        // The eval-suite module's spine: "at least N real cases exist". stdout
+        // cannot carry that — printing "10 cases" is one line of typing — and
+        // neither can a multiplied literal, so this reads the AST and counts
+        // only entries the child actually wrote out.
+        const [rawName, rawN] = payload.split(",");
+        const name = (rawName ?? "").trim();
+        const want = Number((rawN ?? "").trim());
+        if (!name || !Number.isFinite(want)) {
+          return { ok: false, message: `This step's check is malformed ("require_collection_min:${payload}"). It needs a name and a number.` };
+        }
+        const have = ast?.collections?.[name];
+        if (have === undefined) {
+          return {
+            ok: false,
+            message: `I could not find a list called \`${name}\` with its entries written out. Build it as a literal, like \`${name} = [ ... ]\`.`,
+          };
+        }
+        if (have < want) {
+          return {
+            ok: false,
+            message: `\`${name}\` has ${have} ${have === 1 ? "entry" : "entries"}, and this step needs at least ${want}. Write the real ones — a shortcut like \`[{}] * ${want}\` does not count.`,
+          };
+        }
         break;
       }
       case "require_except": {
