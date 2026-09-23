@@ -116,5 +116,6 @@
         "teaches": "The module's eight skills, and the bridge to putting a tested AI feature in their own app."
       }
     }
-  ]
+  ],
+  "outputInRail": true
 }

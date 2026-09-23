@@ -113,5 +113,6 @@
         "teaches": "Scope is cut to what can be built in one class, and the cut is written down."
       }
     }
-  ]
+  ],
+  "outputInRail": true
 }

@@ -145,5 +145,6 @@
         "label": "Finish the lesson"
       }
     }
-  ]
+  ],
+  "outputInRail": true
 }

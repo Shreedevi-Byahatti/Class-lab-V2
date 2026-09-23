@@ -83,10 +83,18 @@ for (const f of files) {
     await page.locator("button").nth(n).click({ force: true }).catch(() => {});
     return true;
   };
+  /** The rail has two layouts. Without `outputInRail` it heads the panel
+   *  "THIS STEP"; with it (which every agent lesson now sets, so the child can
+   *  actually SEE what their code printed) it heads "Step N of M" and the title
+   *  is the next line. Reading only the first form reported all 39 steps as
+   *  failures the moment the lessons gained an output panel. */
   const currentStep = async () => {
+    const t = await page.locator("aside").last().innerText().catch(() => "");
+    const m = t.match(/Step\s+\d+\s+of\s+\d+\s*\n([^\n]+)/) || t.match(/THIS STEP\s*\n([^\n]+)/);
+    if (m) return m[1].trim();
     const b = await page.locator("body").innerText();
-    const m = b.match(/THIS STEP\s*\n([^\n]+)/);
-    return (m ? m[1] : "").trim();
+    const m2 = b.match(/Step\s+\d+\s+of\s+\d+\s*\n([^\n]+)/) || b.match(/THIS STEP\s*\n([^\n]+)/);
+    return (m2 ? m2[1] : "").trim();
   };
   /** Completion read from the STORE, not the screen. The console drawer is not
    *  rendered on these lessons, so "Step complete" never appears in the DOM and
