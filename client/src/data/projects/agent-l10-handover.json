@@ -59,7 +59,9 @@
       "teacherKey": {
         "teaches": "A real user's hesitations are defects in the software, not in the user."
       },
-      "handsOnOffScreen": true
+      "handsOnOffScreen": {
+        "leaves": "a written list of every place the person hesitated"
+      }
     },
     {
       "id": "finish-card",
@@ -108,7 +110,9 @@
       "teacherKey": {
         "teaches": "Hand over the card, then agree a date to collect the three report-back questions."
       },
-      "handsOnOffScreen": true
+      "handsOnOffScreen": {
+        "leaves": "the printed card in their hands, and an agreed day to ask"
+      }
     },
     {
       "id": "what-you-built",

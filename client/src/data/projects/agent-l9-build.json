@@ -109,7 +109,9 @@
       "teacherKey": {
         "teaches": "Review an agent for unknown tools, bad arguments and unapproved reach."
       },
-      "handsOnOffScreen": true
+      "handsOnOffScreen": {
+        "leaves": "three written notes taken from a partner"
+      }
     },
     {
       "id": "act-on-it",
@@ -132,7 +134,9 @@
       "teacherKey": {
         "teaches": "Act on the highest-impact review note and record a reason for each one you decline."
       },
-      "handsOnOffScreen": true
+      "handsOnOffScreen": {
+        "leaves": "one fix made, and a written reason for each note refused"
+      }
     }
   ],
   "outputInRail": true

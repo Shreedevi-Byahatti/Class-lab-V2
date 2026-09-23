@@ -59,7 +59,9 @@
         "action": "next",
         "label": "Continue"
       },
-      "handsOnOffScreen": true
+      "handsOnOffScreen": {
+        "leaves": "a written list of where both users hesitated"
+      }
     },
     {
       "id": "print-sheet",
@@ -108,7 +110,9 @@
         "action": "next",
         "label": "Continue"
       },
-      "handsOnOffScreen": true
+      "handsOnOffScreen": {
+        "leaves": "the printed results sheet, and an agreed day to ask"
+      }
     },
     {
       "id": "what-you-built",

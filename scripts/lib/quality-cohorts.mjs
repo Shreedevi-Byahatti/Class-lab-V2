@@ -133,6 +133,40 @@ export const UNASSESSED_CONCEPTS = new Set([
   "fallback-models",
 ]);
 
+/**
+ * OFF-SCREEN ACTIVITY CLAIMS, named and frozen — 2026-09-23.
+ *
+ * `handsOnOffScreen` lets a step say its work happens away from the screen:
+ * interviewing the person the agent is for, watching two users finish without
+ * help, taking a partner's notes. That work is real and counting it is right.
+ *
+ * It is also the one input to the one gate that measures something the AUTHOR
+ * controls, and for one commit it was a bare boolean. A review caught what that
+ * meant: the annotation was load-bearing on agent-l3 — 31% and failing without
+ * it, 60% and passing with it — on the lesson a design review had already named
+ * the worst-paced in the band, where the annotated step produced nothing.
+ *
+ * Two defences now. The claim must NAME what leaves the room (schema.ts), and
+ * the set is frozen here: a new claim fails the build until it is added
+ * deliberately, with a human looking at whether the step earns it. Assessment
+ * debt was named and frozen while pacing debt was invisible; this closes that.
+ *
+ * Dropped on the audit that produced this list, because nothing left the room:
+ *   m8-l1  report-back  "Answer out loud with your class, then move on"
+ *   m8-l6  peer-review  "Three notes each, then move on" — spoken, none kept
+ */
+export const OFF_SCREEN_CLAIMS = new Set([
+  "agent-l3-prompt-is-code/review-it",
+  "agent-l8-real-task/interview",
+  "agent-l8-real-task/out-of-scope",
+  "agent-l9-build/peer-review",
+  "agent-l9-build/act-on-it",
+  "agent-l10-handover/hands-off",
+  "agent-l10-handover/hand-it-over",
+  "m8-l10-ship-day/two-users",
+  "m8-l10-ship-day/hand-it-over",
+]);
+
 /** Cohorts = modules, read from the catalog so a new one cannot hide. */
 export function allModules() {
   const mods = JSON.parse(readFileSync(MODULES, "utf8"));

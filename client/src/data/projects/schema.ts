@@ -1589,19 +1589,6 @@ const TheoryBeat = z.object({
    *  it's on screen (e.g. "actually clap 5 together; then ask: did we say clap
    *  five times, or clap-5?"). Facilitator-only; never shown to the child. */
   teacherNote: z.string().optional(),
-  /** This step's activity happens AWAY from the screen: interviewing the person
-   *  the agent is for, watching two real users finish a task without help,
-   *  swapping suites with a partner, handing the card over.
-   *
-   *  The pacing gate counts a board, an in-panel puzzle and a code editor as
-   *  the child DOING something, and would otherwise score the ship-day lessons
-   *  as pure reading — when watching somebody use your software without helping
-   *  is the most hands-on fifteen minutes in the module.
-   *
-   *  It is a CLAIM, and a reviewable one: the step's instructions have to ask
-   *  the child to do something WITH A PERSON. Not for a step that says "think
-   *  about it". */
-  handsOnOffScreen: z.boolean().optional(),
   /** Optional explicit beat type tag (self-describing; otherwise inferred from
    *  which fields are present). */
   type: z
@@ -1804,6 +1791,32 @@ const Task = z
     paletteGate: z.boolean().optional(),
     /** Teacher "cheat note" for a CODING step (facilitator guidance for the
      *  activity, how to run it, what to watch for). Never shown to the child. */
+    /** This step's activity happens AWAY from the screen: interviewing the person
+     *  the agent is for, watching two real users finish a task without help,
+     *  swapping suites with a partner, handing the card over.
+     *
+     *  The pacing gate counts a board, an in-panel puzzle and a code editor as
+     *  the child DOING something, and would otherwise score the ship-day lessons
+     *  as pure reading — when watching somebody use your software without helping
+     *  is the most hands-on fifteen minutes in the module.
+     *
+     *  `leaves` NAMES WHAT LEAVES THE ROOM, and it is required.
+     *
+     *  This was a bare boolean for one commit, and a review caught what that
+     *  meant: on the single gate measuring a property the author controls, the
+     *  author could assert the answer. It was load-bearing on agent-l3 — 31% and
+     *  failing without the annotation, 60% and passing with it — which is the
+     *  lesson a design review had already named the worst-paced in the band, and
+     *  the annotated step produced nothing at all.
+     *
+     *  So the claim now has to carry its evidence: a written note, a captured
+     *  name, a card handed over, a decision recorded. "Answer out loud, then move
+     *  on" does not qualify — it leaves nothing, and a step that leaves nothing
+     *  is a step the child read. */
+    handsOnOffScreen: z.object({
+      /** What the child physically has, or has written, when the step ends. */
+      leaves: z.string().min(12),
+    }).strict().optional(),
     teacherNote: z.string().optional(),
     /** Structured teacher key (v2): the ONE plain line naming the idea this
      *  step lands. It is the only authored field the key renders — the answer

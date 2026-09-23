@@ -26,7 +26,7 @@
  *
  *   node scripts/hands-on-pacing-check.mjs
  */
-import { cohortsFor, readLesson, report, assertCoverage } from "./lib/quality-cohorts.mjs";
+import { cohortsFor, readLesson, report, assertCoverage, OFF_SCREEN_CLAIMS } from "./lib/quality-cohorts.mjs";
 
 const FLOOR = 45;
 const CEILING = 85;
@@ -49,7 +49,18 @@ for (const cohort of cohortsFor("pacing")) {
       const board = task.stageType && task.stageType !== "teach";        // a stage
       const panel = (task.theory?.beats ?? []).some((b) => b.interaction); // a tap puzzle
       const code = task.starterCode !== undefined;                        // an editor
-      const offScreen = task.handsOnOffScreen === true;                   // a person
+      // A person — but only when the claim carries its evidence AND is on the
+      // frozen list. Either half missing and the step counts as reading, which
+      // is what it looks like to a child who is not doing anything.
+      const claim = task.handsOnOffScreen;
+      const key = `${id}/${task.id}`;
+      const offScreen = !!claim?.leaves && OFF_SCREEN_CLAIMS.has(key);
+      if (claim && !OFF_SCREEN_CLAIMS.has(key)) {
+        errors.push(`${cohort.id} ${key}: claims off-screen activity but is not on the frozen list in quality-cohorts.mjs — add it deliberately, or drop the claim`);
+      }
+      if (OFF_SCREEN_CLAIMS.has(key) && !claim) {
+        errors.push(`${cohort.id} ${key}: is on the frozen off-screen list but no longer claims it — delete the line from quality-cohorts.mjs`);
+      }
       if (board || panel || code || offScreen) doing += m;
     }
     const pct = total ? Math.round((100 * doing) / total) : 0;

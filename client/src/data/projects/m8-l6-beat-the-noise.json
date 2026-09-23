@@ -145,8 +145,7 @@
       "cta": {
         "action": "next",
         "label": "Continue"
-      },
-      "handsOnOffScreen": true
+      }
     }
   ],
   "outputInRail": true

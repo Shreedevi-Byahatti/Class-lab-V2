@@ -78,7 +78,9 @@
       "teacherKey": {
         "teaches": "Four interview questions, and the fourth one sets the design constraint."
       },
-      "handsOnOffScreen": true
+      "handsOnOffScreen": {
+        "leaves": "the four answers, written in the person's own words"
+      }
     },
     {
       "id": "write-spec",
@@ -127,7 +129,9 @@
       "teacherKey": {
         "teaches": "Scope is cut to what can be built in one class, and the cut is written down."
       },
-      "handsOnOffScreen": true
+      "handsOnOffScreen": {
+        "leaves": "the cut-down job sentence, on the Agent Card"
+      }
     }
   ],
   "outputInRail": true

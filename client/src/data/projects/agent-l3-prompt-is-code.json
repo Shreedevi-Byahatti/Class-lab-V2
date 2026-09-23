@@ -95,7 +95,7 @@
       "conceptIds": [
         "prompt-engineering"
       ],
-      "instructions": "Read the panel. With your teacher, give three notes on the prompt shown.",
+      "instructions": "Read the panel. Write three notes on the prompt shown, in your own words, then compare them with your teacher's.",
       "theory": {
         "title": "Three notes, like any review",
         "body": "Here is a prompt from another student's agent:\n\n> *\"You are a helpful assistant. Help the user with their chores and be nice. Give good answers.\"*\n\nThree notes. Worth looking for: **what shape must the answer be?** **What should it do when it does not know?** **What is it not allowed to do?**\n\n\"Be nice\" is not testable, so it cannot be wrong, so it changes nothing."
@@ -108,7 +108,9 @@
         "action": "next",
         "label": "Continue"
       },
-      "handsOnOffScreen": true
+      "handsOnOffScreen": {
+        "leaves": "three notes written on the prompt, in their own words"
+      }
     },
     {
       "id": "card-line",
