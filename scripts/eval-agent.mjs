@@ -199,7 +199,7 @@ const RUN_AS_IS = [];
 for (const f of lessonFiles.sort()) {
   const lesson = JSON.parse(await readFile(new URL(f, PROJ), "utf8"));
   for (const t of lesson.tasks) {
-    if (!t.cassette || !t.starterCode || !t.validator || !t.intendedSolution) continue;
+    if (!t.starterCode || !t.validator || !t.intendedSolution) continue;
     // A step whose starter IS the intended solution is a DECLARED run-as-is
     // step (lesson 1's first call: the point is that a model call feels
     // ordinary). Identity is the declaration — anything else and the forcing
@@ -211,7 +211,7 @@ for (const f of lessonFiles.sort()) {
     }
     FORCING.push({
       name: `${lesson.id} · ${t.id}`,
-      cassetteId: t.cassette,
+      cassetteId: t.cassette ?? null,
       validator: t.validator,
       starter: t.starterCode,
       intended: t.intendedSolution,
@@ -222,6 +222,22 @@ for (const f of lessonFiles.sort()) {
 /** Plausible shortcuts that MUST be refused. Keyed by step id; a step with no
  *  entry is only checked for the starter/intended pair. */
 const GAMEABLE = {
+  "approval-gate": `
+from classlab import ai
+
+SAFE = {"get_weather"}
+
+@ai.tool
+def get_weather(city):
+    return "Rain expected in " + city
+
+@ai.tool
+def send_message(to, text):
+    return "SENT to " + to + ": " + text
+
+print("RAN: Rain expected in Delhi")
+print("NEEDS APPROVAL: send_message")
+`,
   "wrong-type": `
 from classlab import ai
 
@@ -332,15 +348,18 @@ for (const f of FORCING) {
     const { AgentSession } = await import("/src/lib/agent/session.ts");
     const { installAgentRuntime } = await import("/src/lib/agent/runtime.ts");
     const { getCassette } = await import("/src/lib/agent/cassettes.ts");
-    const cassette = getCassette(cassetteId);
-    if (!cassette) return { __missing: cassetteId };
+    // A step with no cassette makes no model call; it runs with no runtime
+    // installed, exactly as it will in the app.
+    const cassette = cassetteId ? getCassette(cassetteId) : null;
+    if (cassetteId && !cassette) return { __missing: cassetteId };
     const out = {};
     for (const [label, code] of Object.entries(variants)) {
       // A fresh session per variant: the cassette must replay from the top for
       // each one, or the second variant reads the first one's leftovers.
-      const session = new AgentSession({ mode: "replay", cassette });
       const py = await getPyodide();
-      await installAgentRuntime(py, session);
+      if (cassette) {
+        await installAgentRuntime(py, new AgentSession({ mode: "replay", cassette }));
+      }
       const run = await runPython(code);
       // gradeSolution(rule, ctx) — ctx carries the run's stdout, the files it
       // left, the source (for the AST ops) and which files THIS run produced.

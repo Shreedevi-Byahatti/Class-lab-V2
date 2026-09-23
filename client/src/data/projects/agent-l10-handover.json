@@ -1,0 +1,120 @@
+{
+  "ageBand": "6-8",
+  "estimatedMinutes": 45,
+  "sidebarMode": "codeLab",
+  "status": "teacher-preview",
+  "id": "agent-l10-handover",
+  "title": "Handover 📦",
+  "subtitle": "A real person uses it without you. What they take away is not a demo, it is the card.",
+  "outputs": {
+    "primary": "agent_card.txt"
+  },
+  "outcomes": {
+    "skills": [
+      "Watch someone use your software without helping",
+      "Finish a handover document",
+      "Collect a report a week later"
+    ],
+    "concepts": [
+      "Handover",
+      "Shipping"
+    ],
+    "tools": [
+      "Python"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "hands-off",
+      "title": "Hands off the keyboard",
+      "whatYoullLearn": "Watching without helping is the test",
+      "estimatedMinutes": 8,
+      "conceptIds": [
+        "ai-engineering"
+      ],
+      "cta": {
+        "action": "next",
+        "label": "I am ready to watch"
+      },
+      "instructions": "Read the panel. Then let your person use it while you say nothing.",
+      "theory": {
+        "title": "Say nothing",
+        "body": "Your person sits down and uses your agent. You do not touch the keyboard and you do not explain.\n\nThis will be uncomfortable and it is the most useful fifteen minutes in the whole module. Every place they hesitate is a place your software is unclear, and you cannot see those while you are driving.\n\nWrite down what they get stuck on. Do not fix anything yet, and do not argue with it."
+      },
+      "teacherNote": "Hold the line on silence — the instinct to jump in is enormous. If the person cannot be there in class, a classmate stands in and the real handover happens at home.",
+      "teacherKey": {
+        "teaches": "A real user's hesitations are defects in the software, not in the user."
+      }
+    },
+    {
+      "id": "finish-card",
+      "title": "Finish the card",
+      "whatYoullLearn": "The handover document, complete",
+      "estimatedMinutes": 17,
+      "conceptIds": [
+        "ai-engineering"
+      ],
+      "language": "python",
+      "instructions": "Fill in every FILL ME and Run. This writes the final agent_card.txt, the thing you hand over.",
+      "starterCode": "# The finished Agent Card. Everything you have written down since lesson 2.\n# Replace every FILL ME, add the last two sections, then Run.\n\nFOR_WHO   = \"FILL ME\"\nTHE_JOB   = \"FILL ME\"\nNOT_DOING = \"FILL ME\"\nSTEPS     = 0\nRUNS_ALONE = \"FILL ME\"     # tools that run on their own (lesson 7)\nALWAYS_ASKS = \"FILL ME\"    # what always stops and asks a person first\nWHEN_WRONG = \"FILL ME\"     # what it does when the model gets it wrong (lesson 5)\nIF_BROKEN  = \"FILL ME\"     # what they should do if it stops working\n\nsections = [\n    (\"For\", FOR_WHO),\n    (\"Job\", THE_JOB),\n    (\"Not doing\", NOT_DOING),\n    (\"Steps\", str(STEPS)),\n]\n\nprint(\"sections so far:\", len(sections))\n\n# YOUR TURN: add the last four sections to the list, build the card with a for\n# loop, write it to agent_card.txt and print it.\n",
+      "validator": "files_exist:agent_card.txt && file_min_bytes:agent_card.txt,300 && stdout_contains_all:For:,Job:,Not doing:,Steps:,Runs alone:,Always asks:,When wrong:,If broken: && require_construct:for && require_call:open",
+      "intendedSolution": "FOR_WHO   = \"Dad\"\nTHE_JOB   = \"Checks the weather each Sunday and says whether the garden needs watering.\"\nNOT_DOING = \"It never messages anyone and it never buys anything.\"\nSTEPS     = 2\nRUNS_ALONE = \"get_weather only\"\nALWAYS_ASKS = \"anything that sends a message\"\nWHEN_WRONG = \"It refuses the call, says why, and keeps running.\"\nIF_BROKEN  = \"Run it again. If it still fails, tell me and I will look at the trace.\"\n\nsections = [\n    (\"For\", FOR_WHO),\n    (\"Job\", THE_JOB),\n    (\"Not doing\", NOT_DOING),\n    (\"Steps\", str(STEPS)),\n    (\"Runs alone\", RUNS_ALONE),\n    (\"Always asks\", ALWAYS_ASKS),\n    (\"When wrong\", WHEN_WRONG),\n    (\"If broken\", IF_BROKEN),\n]\n\ncard = \"AGENT CARD\\n\"\nfor label, value in sections:\n    card += label + \": \" + value + \"\\n\"\n\nwith open(\"agent_card.txt\", \"w\") as f:\n    f.write(card)\n\nprint(card)\n",
+      "theory": {
+        "title": "Eight lines somebody can act on",
+        "body": "Every line on this card answers a question the person using it will actually have.\n\nWhat is it for. What will it not do. How often does it fail. What runs without asking. What always asks. What happens when the model is wrong. What to do when it breaks.\n\nThat is a **handover document**, and professional engineers ship one with anything other people depend on. Yours is written by you, about software you built, for a person you named.\n\nThis is the thing that goes in your portfolio. Not a screenshot of it working."
+      },
+      "teacherNote": "Answer: append the four remaining tuples to `sections`, build the card with a for loop over it, write with open(\"agent_card.txt\", \"w\"), print it. The check needs 300 bytes and all eight labels, so stubs will not pass; the answers have to be their real ones.",
+      "teacherKey": {
+        "teaches": "The finished handover document answers the eight questions a real user will have."
+      },
+      "cta": {
+        "action": "open-editor",
+        "label": "Open final_card.py"
+      }
+    },
+    {
+      "id": "hand-it-over",
+      "title": "Hand it over",
+      "whatYoullLearn": "Give them the card, not a demonstration",
+      "estimatedMinutes": 10,
+      "conceptIds": [
+        "ai-engineering"
+      ],
+      "cta": {
+        "action": "next",
+        "label": "Handed over"
+      },
+      "instructions": "Give your person the card and agree when you will ask them how it went.",
+      "theory": {
+        "title": "Agree the week",
+        "body": "Hand over the card and say one sentence: what it does, and what it will not do on its own.\n\nThen agree a day. Next week you are going to ask them three questions:\n\n**Did you use it?** **Did it save you any time?** **What broke?**\n\nAgreeing the day now is what makes that happen. An agent nobody used is not a failure you should hide, it is the most useful thing you could find out, and you can only find it out if you ask."
+      },
+      "teacherNote": "Put the day in writing somewhere the child will see it. The report-back lands at the start of module 8 lesson 1, and without it the module's outcome is a claim rather than a result.",
+      "teacherKey": {
+        "teaches": "Hand over the card, then agree a date to collect the three report-back questions."
+      }
+    },
+    {
+      "id": "what-you-built",
+      "title": "What you built",
+      "whatYoullLearn": "Name the eight things you now know",
+      "estimatedMinutes": 10,
+      "conceptIds": [
+        "ai-engineering"
+      ],
+      "cta": {
+        "action": "next",
+        "label": "Finish the module"
+      },
+      "instructions": "Read the panel. Next module you put an AI feature inside an app you already built.",
+      "theory": {
+        "title": "Ten classes ago",
+        "body": "Ten classes ago you had never called a model from code.\n\nSince then: you proved it answers differently every time, made it return something a program can use, versioned a prompt, gave it a function to call, caught it calling one that did not exist, worked out that four steps at ninety percent is sixty-six, stopped it acting without permission, and handed the result to a real person with a document.\n\nThat is not a demo. That is engineering on top of something unreliable, which is the actual job.\n\nNext module you take an app you already built, put an AI feature inside it, and do the part almost nobody does: **prove it behaves**."
+      },
+      "teacherNote": "Close on the eight things by name. The bridge to module 8 matters: they own an app with accounts and a database from module 6, and that is where the feature goes.",
+      "teacherKey": {
+        "teaches": "The module's eight skills, and the bridge to putting a tested AI feature in their own app."
+      }
+    }
+  ]
+}

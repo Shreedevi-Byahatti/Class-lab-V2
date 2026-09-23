@@ -424,7 +424,12 @@
         "agent-l2-structure",
         "agent-l3-prompt-is-code",
         "agent-l4-give-it-hands",
-        "agent-l5-wrong-tool"
+        "agent-l5-wrong-tool",
+        "agent-l6-chaining",
+        "agent-l7-guardrails",
+        "agent-l8-real-task",
+        "agent-l9-build",
+        "agent-l10-handover"
       ]
     }
   ],
@@ -1548,7 +1553,7 @@
     {
       "id": "agent-l1-full-command",
       "title": "Full Command 🔓",
-      "subtitle": "Fifty classes with AI switched off. Today you call one from your own code — and find out why it is not like any API you have used.",
+      "subtitle": "Fifty classes with AI switched off. Today you call one from your own code, and find out why it is not like any API you have used.",
       "ageBand": "6-8",
       "estimatedMinutes": 45,
       "thumbnail": null,
@@ -1575,7 +1580,7 @@
     {
       "id": "agent-l2-structure",
       "title": "Text Is Not Data 🧱",
-      "subtitle": "Your program cannot use a paragraph. Make the model answer in JSON — then survive the day it does not.",
+      "subtitle": "Your program cannot use a paragraph. Make the model answer in JSON, then survive the day it does not.",
       "ageBand": "6-8",
       "estimatedMinutes": 45,
       "thumbnail": null,
@@ -1602,7 +1607,7 @@
     {
       "id": "agent-l3-prompt-is-code",
       "title": "The Prompt Is Source Code 📝",
-      "subtitle": "A prompt is not a message. It is an artifact you version, diff and review — and you already know how to review.",
+      "subtitle": "A prompt is not a message. It is an artifact you version, diff and review, and you already know how to review.",
       "ageBand": "6-8",
       "estimatedMinutes": 45,
       "thumbnail": null,
@@ -1681,6 +1686,138 @@
           "order": 5
         }
       ]
+    },
+    {
+      "id": "agent-l6-chaining",
+      "title": "Chaining, and Why It Decays ⛓️",
+      "subtitle": "One call is a toy. An agent plans, acts and checks, and every step you add makes it less reliable.",
+      "ageBand": "6-8",
+      "estimatedMinutes": 45,
+      "thumbnail": null,
+      "stage": null,
+      "sidebarMode": "codeLab",
+      "status": "teacher-preview",
+      "taskCount": 4,
+      "concepts": [
+        "agentic-workflows",
+        "ai-engineering",
+        "evaluation-metrics"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g6-8-paid",
+          "module": "build-an-ai-agent",
+          "audience": "paid",
+          "gradeBand": "6-8",
+          "order": 6
+        }
+      ]
+    },
+    {
+      "id": "agent-l7-guardrails",
+      "title": "Guardrails 🚧",
+      "subtitle": "It can act now. The question is no longer whether it is right, it is what happens if it is wrong.",
+      "ageBand": "6-8",
+      "estimatedMinutes": 45,
+      "thumbnail": null,
+      "stage": null,
+      "sidebarMode": "codeLab",
+      "status": "teacher-preview",
+      "taskCount": 4,
+      "concepts": [
+        "ai-as-tool",
+        "ai-engineering",
+        "debugging",
+        "safety-filters"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g6-8-paid",
+          "module": "build-an-ai-agent",
+          "audience": "paid",
+          "gradeBand": "6-8",
+          "order": 7
+        }
+      ]
+    },
+    {
+      "id": "agent-l8-real-task",
+      "title": "Find the Real Task 🎯",
+      "subtitle": "Whose time are you saving? Name them. Then cut the idea down to what can actually ship.",
+      "ageBand": "6-8",
+      "estimatedMinutes": 45,
+      "thumbnail": null,
+      "stage": null,
+      "sidebarMode": "codeLab",
+      "status": "teacher-preview",
+      "taskCount": 4,
+      "concepts": [
+        "ai-engineering"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g6-8-paid",
+          "module": "build-an-ai-agent",
+          "audience": "paid",
+          "gradeBand": "6-8",
+          "order": 8
+        }
+      ]
+    },
+    {
+      "id": "agent-l9-build",
+      "title": "Build It 🔨",
+      "subtitle": "Your agent, your task, your tools, your guardrails. Everything from the last seven classes, in one file.",
+      "ageBand": "6-8",
+      "estimatedMinutes": 45,
+      "thumbnail": null,
+      "stage": null,
+      "sidebarMode": "codeLab",
+      "status": "teacher-preview",
+      "taskCount": 4,
+      "concepts": [
+        "ai-engineering",
+        "debugging",
+        "tool-calling"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g6-8-paid",
+          "module": "build-an-ai-agent",
+          "audience": "paid",
+          "gradeBand": "6-8",
+          "order": 9
+        }
+      ]
+    },
+    {
+      "id": "agent-l10-handover",
+      "title": "Handover 📦",
+      "subtitle": "A real person uses it without you. What they take away is not a demo, it is the card.",
+      "ageBand": "6-8",
+      "estimatedMinutes": 45,
+      "thumbnail": null,
+      "stage": null,
+      "sidebarMode": "codeLab",
+      "status": "teacher-preview",
+      "taskCount": 4,
+      "concepts": [
+        "ai-engineering"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g6-8-paid",
+          "module": "build-an-ai-agent",
+          "audience": "paid",
+          "gradeBand": "6-8",
+          "order": 10
+        }
+      ]
     }
   ],
   "conceptsUsed": {
@@ -1693,6 +1830,11 @@
       "title": "Adding Like Fractions",
       "category": "math",
       "level": "intermediate"
+    },
+    "agentic-workflows": {
+      "title": "Agentic Workflows",
+      "category": "gen-ai",
+      "level": "advanced"
     },
     "ai-as-tool": {
       "title": "AI is a Tool",
@@ -2043,6 +2185,11 @@
       "title": "Regrouping",
       "category": "math",
       "level": "basic"
+    },
+    "safety-filters": {
+      "title": "Safety Filters",
+      "category": "gen-ai",
+      "level": "advanced"
     },
     "saving-vs-teaching": {
       "title": "Saving Is Not Teaching",

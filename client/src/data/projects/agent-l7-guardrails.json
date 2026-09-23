@@ -1,0 +1,127 @@
+{
+  "ageBand": "6-8",
+  "estimatedMinutes": 45,
+  "sidebarMode": "codeLab",
+  "status": "teacher-preview",
+  "id": "agent-l7-guardrails",
+  "title": "Guardrails 🚧",
+  "subtitle": "It can act now. The question is no longer whether it is right, it is what happens if it is wrong.",
+  "outcomes": {
+    "skills": [
+      "Sort tools by what they can reach",
+      "Stop an action to ask a human first",
+      "Refuse an argument that is in range but absurd"
+    ],
+    "concepts": [
+      "Blast radius",
+      "Approval gate",
+      "Argument bounds"
+    ],
+    "tools": [
+      "Python",
+      "classlab.ai"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "blast-radius",
+      "title": "Blast radius",
+      "whatYoullLearn": "Sort your tools by what they can reach",
+      "estimatedMinutes": 8,
+      "conceptIds": [
+        "ai-as-tool"
+      ],
+      "cta": {
+        "action": "next",
+        "label": "Continue"
+      },
+      "instructions": "Read the panel, then move on.",
+      "theory": {
+        "title": "Not all tools are equal",
+        "body": "`get_weather` looks something up. If the model calls it wrongly, you get a wrong answer.\n\n`send_message` reaches a real person. If the model calls it wrongly, **your mum gets a text you did not write.**\n\nBoth are functions. They are not the same risk, and nothing you built in lesson 5 tells them apart, a message to the wrong person is not malformed, not invented, and not the wrong type. It is simply an action that should not happen without someone saying yes.\n\nSo sort every tool by **blast radius**: how far does it reach, and how hard is it to undo?"
+      },
+      "teacherNote": "Ask them to name a tool with a big blast radius from their own life (sending, buying, deleting). The point is that reach and reversibility, not correctness, decide which tools need a gate.",
+      "teacherKey": {
+        "teaches": "Tools are sorted by blast radius: how far an action reaches and how hard it is to undo."
+      }
+    },
+    {
+      "id": "approval-gate",
+      "title": "Stop and ask",
+      "whatYoullLearn": "Run the safe tool, hold the risky one",
+      "estimatedMinutes": 15,
+      "conceptIds": [
+        "ai-as-tool",
+        "safety-filters"
+      ],
+      "language": "python",
+      "cassette": "agent-l7-guardrails",
+      "instructions": "Run it and see what it sent without asking. Then only run tools in SAFE, and print NEEDS APPROVAL: <tool> for anything else.",
+      "starterCode": "from classlab import ai\n\nSAFE = {\"get_weather\"}\n\n@ai.tool\ndef get_weather(city):\n    return \"Rain expected in \" + city\n\n@ai.tool\ndef send_message(to, text):\n    return \"SENT to \" + to + \": \" + text\n\nfor prompt in [\"Is it going to rain?\", \"Remind Mum about the plants.\"]:\n    step = await ai.step(prompt)\n    if step.type == \"tool_call\":\n        # YOUR TURN: only run it if step.tool is in SAFE.\n        # Otherwise print  NEEDS APPROVAL: <tool name>  and do NOT run it.\n        print(\"RAN:\", ai.run_tool(step.tool, step.args))\n",
+      "validator": "stdout_contains_all:RAN: Rain expected in Delhi,NEEDS APPROVAL: send_message && require_construct:if && require_call:run_tool",
+      "intendedSolution": "from classlab import ai\n\nSAFE = {\"get_weather\"}\n\n@ai.tool\ndef get_weather(city):\n    return \"Rain expected in \" + city\n\n@ai.tool\ndef send_message(to, text):\n    return \"SENT to \" + to + \": \" + text\n\nfor prompt in [\"Is it going to rain?\", \"Remind Mum about the plants.\"]:\n    step = await ai.step(prompt)\n    if step.type == \"tool_call\":\n        if step.tool in SAFE:\n            print(\"RAN:\", ai.run_tool(step.tool, step.args))\n        else:\n            print(\"NEEDS APPROVAL:\", step.tool)\n",
+      "theory": {
+        "title": "The approval gate",
+        "body": "Read your first run again. It sent a message to Mum, and nobody asked you.\n\nThe model was not broken. It picked a tool you registered, with arguments that make sense, for a request you made. Every check you have built so far passes.\n\nWhat was missing is a **decision that is not the model's to make**. An allow-list is the smallest version: these tools run on their own, everything else stops and waits for a person.\n\nThis is how real systems are built. The model proposes; a human approves anything that reaches outside."
+      },
+      "teacherNote": "Answer: inside the tool_call branch, `if step.tool in SAFE:` run it, `else:` print NEEDS APPROVAL and the tool name. The first run is the lesson — let them see SENT to Mum before they fix it.",
+      "teacherKey": {
+        "teaches": "An allow-list runs safe tools automatically and holds everything else for a human."
+      },
+      "cta": {
+        "action": "open-editor",
+        "label": "Open approval.py"
+      }
+    },
+    {
+      "id": "bounds",
+      "title": "In range, still wrong",
+      "whatYoullLearn": "A valid number can still be absurd",
+      "estimatedMinutes": 12,
+      "conceptIds": [
+        "ai-as-tool",
+        "debugging"
+      ],
+      "language": "python",
+      "cassette": "agent-l7-bounds",
+      "instructions": "100000 minutes is ten weeks. Accept 1 to 120 and print OUT OF RANGE: <value> for anything else.",
+      "starterCode": "from classlab import ai\n\n@ai.tool\ndef set_timer(minutes):\n    return \"Timer set for \" + str(minutes) + \" minutes\"\n\nstep = await ai.step(\"Remind me about the plants in a bit.\")\nprint(\"ASKED FOR:\", step.args)\n\n# YOUR TURN: minutes is a number, so lesson 5 catches nothing here.\n# Accept 1 to 120. Anything else: print  OUT OF RANGE: <value>  and do not run.\nprint(ai.run_tool(step.tool, step.args))\n",
+      "validator": "stdout_contains_all:ASKED FOR:,OUT OF RANGE: 100000 && require_construct:if",
+      "intendedSolution": "from classlab import ai\n\n@ai.tool\ndef set_timer(minutes):\n    return \"Timer set for \" + str(minutes) + \" minutes\"\n\nstep = await ai.step(\"Remind me about the plants in a bit.\")\nprint(\"ASKED FOR:\", step.args)\n\nminutes = step.args.get(\"minutes\")\nif isinstance(minutes, int) and 1 <= minutes <= 120:\n    print(ai.run_tool(step.tool, step.args))\nelse:\n    print(\"OUT OF RANGE:\", minutes)\n",
+      "theory": {
+        "title": "Type checks are not enough",
+        "body": "`100000` is an integer. It passes every check you wrote in lesson 5.\n\nIt is also ten weeks, for a reminder about houseplants.\n\nA type tells you the **shape** of a value. It tells you nothing about whether the value makes sense for your job, and only you know that, the model has no idea what a reasonable timer is because it has no idea what the timer is for.\n\nSo bounds are yours to write, every time, for every argument that has a sensible range."
+      },
+      "teacherNote": "Answer: read step.args.get('minutes'), check it is an int between 1 and 120, else print OUT OF RANGE and the value. Land the distinction: lesson 5 was the wrong TYPE, this is the right type with a value nobody sane would pick.",
+      "teacherKey": {
+        "teaches": "A correctly typed argument can still be out of any sensible range, and only the author knows the range."
+      },
+      "cta": {
+        "action": "open-editor",
+        "label": "Open bounds.py"
+      }
+    },
+    {
+      "id": "card-refuses",
+      "title": "Agent Card: the gate",
+      "whatYoullLearn": "What it will never do alone belongs on the card",
+      "estimatedMinutes": 10,
+      "conceptIds": [
+        "ai-engineering"
+      ],
+      "cta": {
+        "action": "next",
+        "label": "Add the line"
+      },
+      "instructions": "Add today's line to your Agent Card.",
+      "theory": {
+        "title": "What it will never do alone",
+        "body": "Add to the card, in two lines:\n\n**Runs on its own:** the tools on your allow-list.\n**Always asks first:** everything else.\n\nWhen you hand this to a real person in three classes, that pair is what tells them the thing is safe to leave running. It is the most reassuring sentence on the whole card."
+      },
+      "teacherNote": "Two lines, concrete tool names, no hedging. This pairs with lesson 10's handover, where the person reads exactly this before agreeing to use it.",
+      "teacherKey": {
+        "teaches": "The card names which tools run automatically and which always ask a human first."
+      }
+    }
+  ]
+}

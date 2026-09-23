@@ -167,7 +167,12 @@
       "agent-l2-structure",
       "agent-l3-prompt-is-code",
       "agent-l4-give-it-hands",
-      "agent-l5-wrong-tool"
+      "agent-l5-wrong-tool",
+      "agent-l6-chaining",
+      "agent-l7-guardrails",
+      "agent-l8-real-task",
+      "agent-l9-build",
+      "agent-l10-handover"
     ]
   }
 ]
