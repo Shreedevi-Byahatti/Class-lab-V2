@@ -116,5 +116,6 @@
         "teaches": "Act on the highest-impact review note and record a reason for each one you decline."
       }
     }
-  ]
+  ],
+  "outputInRail": true
 }

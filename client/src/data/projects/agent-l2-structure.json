@@ -124,5 +124,6 @@
         "label": "Start my Agent Card"
       }
     }
-  ]
+  ],
+  "outputInRail": true
 }

@@ -123,5 +123,6 @@
         "label": "Add the line"
       }
     }
-  ]
+  ],
+  "outputInRail": true
 }

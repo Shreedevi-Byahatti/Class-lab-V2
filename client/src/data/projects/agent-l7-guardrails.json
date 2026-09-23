@@ -123,5 +123,6 @@
         "teaches": "The card names which tools run automatically and which always ask a human first."
       }
     }
-  ]
+  ],
+  "outputInRail": true
 }

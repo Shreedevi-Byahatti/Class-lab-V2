@@ -305,3 +305,75 @@ it should be an explicit decision rather than scope creep inside a QA pass.**
 **Verdict:** no stop-ship. The module meets the platform's existing bar and the
 1:1 teacher is the real gate — but "forced by construction" is a claim this
 module cannot make about its code steps, and the docs should not imply it.
+
+## T4 · UX & unhappy paths — ONE MAJOR DEFECT FIXED, one platform risk raised
+
+### The defect: the child could not see their own output
+
+**A codeLab lesson without `outputInRail: true` renders no output surface at
+all.** The rail's Output band sits inside an early-return branch of
+`CodeLabSidebar`; `hero-comic-studio` sets the flag, and none of the ten agent
+lessons did. So `print()`, tracebacks and `SyntaxError` all went nowhere.
+
+Every one of the 17 code steps asks the child to *read what came back* — "read
+the three answers", "read the error carefully", "read the trace". There was
+nowhere to read it. A child with a typo pressed Run and **the screen did not
+change**.
+
+**The playtest did not catch it, and the reason matters.** It reads completion
+from `completedTaskIds` in the store, which was the right call for detection —
+and it meant the harness was blind to the entire visible surface. A gate that
+watches state cannot see a missing panel.
+
+**Fixed:** all ten lessons now set `outputInRail: true`. Verified by looking:
+
+```
+OUTPUT
+  SYSTEM  ▶ Running…
+  STDOUT  ANSWER: Fresh, crunchy ingredients for texture.
+  SYSTEM  ✓ Task complete: Your first call
+```
+
+Syntax errors, name errors and the cassette-exhaustion message are all visible
+to the child now; before the fix, none were.
+
+### Verified good
+
+| Case | Result |
+|---|---|
+| Run an empty buffer | stays on the step, guidance shown |
+| Syntax error | `SyntaxError` visible in Output |
+| Name error | traceback visible |
+| Over-run the cassette | the named "your loop is not stopping" error is shown |
+| Refresh mid-step | progress, current step and the half-typed buffer all survive |
+| Full playthrough after the change | all ten lessons ALL PLAYED |
+
+### The platform risk: `while True: pass` freezes the tab
+
+Measured, not assumed. Pyodide's interrupt needs `SharedArrayBuffer`, which
+needs cross-origin isolation:
+
+```
+crossOriginIsolated: false     hasSAB: false
+grep -i "cross-origin|COOP|COEP" vercel.json client/vite.config.*  ->  nothing
+```
+
+**No isolation headers are configured anywhere, so this is true in production
+too**, and `pyodide.ts:24-30` documents the fallback: the Promise.race timeout
+"cannot break a pure main-thread busy loop". A child who writes an infinite loop
+loses the tab; progress is saved, the unsaved buffer is not.
+
+**Pre-existing and platform-wide — every Python lesson has it.** But this is a
+coding module for 11-14s where `while True` is an ordinary beginner mistake, so
+the exposure is higher here than on the comic lessons.
+
+**Not stop-ship** (recoverable by reloading, and it is the product's existing
+behaviour), **but the fix is not trivial either**: enabling COEP would require
+every cross-origin resource — including the Pyodide CDN itself — to send CORP
+headers. Raise it as its own piece of work, not inside this module.
+
+### Also surfaced, for T2
+
+The `ai-as-tool` concept card now renders on L1 step 3 reading *"AI is a tool.
+You bring the idea. AI does the drawing."* That copy was written for the
+image-generation lessons and is wrong for an agent module. Content track.

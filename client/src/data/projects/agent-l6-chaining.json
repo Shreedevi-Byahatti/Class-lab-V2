@@ -119,5 +119,6 @@
         "teaches": "The card states the agent's step count and therefore how often it fails."
       }
     }
-  ]
+  ],
+  "outputInRail": true
 }
