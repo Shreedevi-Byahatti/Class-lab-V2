@@ -52,6 +52,7 @@
     "check:cassettes": "node scripts/cassette-check.mjs",
     "check:consistency": "node scripts/lesson-consistency-check.mjs",
     "playtest:agent": "node scripts/agent-playtest.mjs",
+    "playtest:agent:all": "node scripts/agent-playtest-all.mjs",
     "record:cassettes": "node scripts/record-cassettes.mjs"
   },
   "devDependencies": {
