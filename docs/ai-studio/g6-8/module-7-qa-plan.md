@@ -1,0 +1,192 @@
+# Module 7 — final QA plan
+
+**Date:** 2026-09-23 · Subject: `build-an-ai-agent`, 10 lessons, 39 steps,
+17 code steps · Currently on staging, `status: "teacher-preview"`.
+
+## 0. What is actually being gated — check this first
+
+**Module 7 as built makes ZERO live model calls.** Every `classlab.ai` call
+replays a recording; the workspace constructs only `mode: "replay"`
+(`ProjectWorkspacePage.tsx:923`), no lesson references an AI route, and the
+recorder is an author-time tool that never runs in a classroom.
+
+That matters more than any other line in this plan, because the release
+conversation has been assuming otherwise:
+
+- **E10, the written child-safety case, does not gate this module.** It gates
+  *live* child-facing AI. There is none here.
+- **No spend.** Nothing in a classroom run costs money, so the 50¢ lifetime
+  student cap is not a constraint either.
+- **No child text leaves the device.** Same posture as the Grades 3-5 trainer.
+
+**T0 is to confirm that claim adversarially and write it down**, because if it
+holds, Module 7 can go to students on content review alone. If it does not, the
+whole release is blocked. Nothing else in this plan matters as much.
+
+---
+
+## The tracks
+
+Ten tracks. The five asked for, plus five I would argue for. Each states the
+question it answers, who can answer it, and what "pass" means — a track with no
+exit criterion is a vibe, not a gate.
+
+### T0 · Ship-gate determination  🔴 blocking
+**Question.** What actually blocks this going to students?
+**Method.** Grep every path from a lesson step to a network call; confirm the
+runtime cannot reach a provider; list every server route the module touches;
+re-read NORTH-STAR H5 against what is actually shipped.
+**Who.** Me, then Suneet confirms the conclusion.
+**Pass.** A written, cited answer to "can this ship to students, and on whose
+sign-off". **Stop-ship if:** any classroom path can reach a model.
+
+### T1 · Tech build & regression  🔴 blocking
+**Question.** Did this module break anything else?
+**Why it is not optional.** I changed four shared files: `pyodide.ts` (AST +
+grader), `validatorOps.ts`, `ProjectWorkspacePage.tsx` (the run path), and
+`schema.ts`. Every other lesson in the catalogue runs through those.
+**Method.** Full ladder + the other modules' own harnesses: `eval:grader`,
+`eval:grader:browser`, `eval:trainer`, `check:doodle`, `playtest:doodle`,
+plus a run of one comic lesson and one maze lesson in the browser.
+**Pass.** Every pre-existing check green, and a non-agent code lesson still
+grades correctly end to end.
+
+### T2 · Content & copy
+**Question.** Is every word right, at the right level, for this band?
+**Method.** Read all 39 steps end to end as a reader, not an author. Check:
+reading level for 11-14 (no baby-talk, no undefined jargon); every term used is
+earned; factual claims about models are true and limited in the same breath;
+no em-dashes in child copy; consistent naming (Concy, not Junior); the
+real-world hooks do not overclaim.
+**Who.** Me first, then a human read — I wrote it, so I am the worst reviewer
+of it.
+**Pass.** No factual error, no undefined term, no step whose instructions and
+theory disagree.
+
+### T3 · Pedagogy & forcing
+**Question.** Does it teach, and can it be passed without learning?
+**Why separate from Content.** Copy can be lovely and teach nothing.
+**Method.** Concept coverage via `eval-lesson.mjs`; per-step "what must the
+child understand to pass this?"; write a **gameable variant for every one of
+the 17 code steps** (today only 4 have one) and confirm each is refused;
+check the 45-minute budget per lesson and the hands-on ratio.
+**Pass.** Every code step has a proven shortcut that fails. **This is the
+biggest known gap** — 13 of 17 steps have never been attacked.
+
+### T4 · UX & flow
+**Question.** Can a student move through a lesson without getting stuck?
+**Method.** `playtest:agent:all` is the floor, not the ceiling — it proves the
+happy path. Beyond it: wrong answers, partial code, running out of order,
+refreshing mid-step, closing a file tab, clicking Run with an empty buffer,
+the back button, resuming a half-done lesson.
+**Pass.** No dead end. Every failure state says what to do next.
+
+### T5 · Design & visual
+**Question.** Does it look like the rest of the product?
+**Method.** Screenshot every step at 1440px; compare against a shipped lesson
+(`hero-comic-studio`) for typography, spacing, panel balance; check the theory
+panels are not walls of text; check the printed Agent Card is something a
+child would be pleased to hand over.
+**Who.** Me for the capture and the obvious breakage; **Suneet for the
+judgement** — I can see a layout bug, not a taste problem.
+
+### T6 · Teacher readiness
+**Question.** Can a teacher actually run this class?
+**Why I would add it.** This is a live 1:1 teacher-led product. It is the
+largest blind spot in everything done so far, and the Grades 3-5 module shipped
+51 teacher keys of which 36 were unreachable.
+**Method.** Confirm every `teacherNote` and `teacherKey` RENDERS on these steps
+(the Grades 3-5 defect was authored-but-invisible); read them as a teacher who
+has never seen the lesson; check the plain-English bar for ESL teachers; check
+the 45-minute pacing is honest; check every step's "answer" line is actually
+the answer.
+**Pass.** A teacher could run lesson 5 cold, from the notes alone.
+
+### T7 · Accessibility & device
+**Question.** Does it work on a classroom iPad and for a child who does not
+use a mouse?
+**Method.** 1024px and 768px layouts; keyboard-only traversal of a lesson;
+focus visibility; colour contrast on the rail and the editor; the code editor
+on a touch device.
+**Pass.** A lesson is completable at 1024px and by keyboard. **Known risk:**
+CodeMirror on touch, and a 17-step module built entirely at 1440px.
+
+### T8 · Cross-browser
+**Question.** Safari.
+**Why.** This repo has two paid-for Safari scars (blank COLRv1 emoji, blank
+maze). Pyodide, CodeMirror and PIL are heavier dependencies than either.
+**Method.** One full lesson in WebKit and Firefox via Playwright.
+**Pass.** A code step completes in WebKit.
+
+### T9 · Performance in a real class
+**Question.** Does a 45-minute lesson fit in 45 minutes?
+**Method.** Measure Pyodide cold start, first Run latency, and Run-to-verdict
+on a mid-range profile with network throttling. Count how long step 2 of
+lesson 1 takes from a cold browser.
+**Pass.** First Run under ~15s cold; subsequent Runs under ~3s. **Known risk:**
+Pyodide + Pillow is a multi-megabyte CDN download on a classroom network.
+
+### T10 · Data, persistence & privacy
+**Question.** Does the child's work survive, and does anything leak?
+**Method.** Complete a lesson, reload, confirm progress and buffers; change
+device; confirm `agent_card.pdf` actually persists to Output with a real
+session (**the one claim still unverified**); audit what is stored and what
+the recordings contain (`mum@example.com` is in a recorded tool call — is that
+acceptable to show a child?).
+**Pass.** Progress survives a reload and a device change; the card persists; no
+PII in shipped data.
+
+### T11 · Bug bash (exploratory, unscripted)
+**Question.** What did the scripts not think of?
+**Method.** Time-boxed, deliberately hostile. Paste junk into the editor. Run
+a step's code on the wrong step. Delete everything and Run. Spam Run. Type an
+infinite loop. Open two tabs on the same lesson. Go offline mid-Run.
+**Pass.** Nothing corrupts saved state; nothing needs a teacher to fix.
+
+### T12 · Curriculum alignment
+**Question.** Does it deliver what the curriculum sells?
+**Method.** Read the Senior Champs outline's module 7 row and its six bullets
+against the ten lessons. Confirm the outcome is real: *an agent that automates
+a real task and saves somebody real time each week*, with a portfolio artifact.
+**Pass.** Every outline bullet is taught; the ship-day outcome is achievable in
+the two classes allotted.
+
+---
+
+## Sequence
+
+Cheapest and most blocking first; the ones needing a human last so they are not
+the bottleneck.
+
+| Order | Track | Why here | Automated? |
+|---|---|---|---|
+| 1 | **T0** ship gate | changes what the rest of QA is even for | yes |
+| 2 | **T1** regression | I touched four shared files; this protects other people's lessons | yes |
+| 3 | **T3** forcing | the known gap: 13 of 17 steps never attacked | yes |
+| 4 | **T4** UX / unhappy paths | the playtest only proves the happy path | yes |
+| 5 | **T9** performance | a hard classroom constraint, cheap to measure | yes |
+| 6 | **T7 + T8** device + browser | one Playwright matrix | yes |
+| 7 | **T10** persistence | partly needs a real session | mixed |
+| 8 | **T11** bug bash | after the scripted work, so it targets the gaps | me, manual |
+| 9 | **T2 + T6** content + teacher | I am the wrong reviewer of my own copy | **needs a human** |
+| 10 | **T5** design | taste, not correctness | **needs Suneet** |
+| 11 | **T12** alignment | the final read-back before shipping | Suneet |
+
+## Stop-ship criteria
+
+Any one of these and the module does not go to students:
+
+1. A classroom path can reach a model (T0).
+2. Any pre-existing lesson regressed (T1).
+3. A step can be passed without doing the thing it teaches (T3).
+4. A dead end with no way forward (T4).
+5. A teacher cannot run a lesson from the notes (T6).
+6. The portfolio artifact does not persist (T10).
+
+## What I cannot do, and should not pretend to
+
+- **Judge the design.** I can capture and compare; taste is Suneet's.
+- **Review my own copy.** I wrote all 39 steps. A second reader is not optional.
+- **Test with a teacher or a child.** The only real test of T6 and T4 is
+  somebody who has never seen it.
+- **Verify the Output panel without a real session.** Dev bypass 401s on save.
