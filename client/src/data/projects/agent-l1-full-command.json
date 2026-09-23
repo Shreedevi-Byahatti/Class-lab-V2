@@ -2,7 +2,7 @@
   "id": "agent-l1-full-command",
   "status": "teacher-preview",
   "title": "Full Command 🔓",
-  "subtitle": "Fifty classes with AI switched off. Today you call one from your own code — and find out why it is not like any API you have used.",
+  "subtitle": "Fifty classes with AI switched off. Today you call one from your own code, and find out why it is not like any API you have used.",
   "ageBand": "6-8",
   "estimatedMinutes": 45,
   "sidebarMode": "codeLab",
@@ -27,7 +27,7 @@
     {
       "id": "the-switch",
       "title": "The switch flips",
-      "whatYoullLearn": "From here, AI is a tool you command — and you own what it does",
+      "whatYoullLearn": "From here, AI is a tool you command, and you own what it does",
       "estimatedMinutes": 6,
       "conceptIds": [
         "ai-as-tool"
@@ -43,7 +43,7 @@
       },
       "cta": {
         "action": "next",
-        "label": "I understand — let's go"
+        "label": "I understand, let's go"
       }
     },
     {
@@ -62,7 +62,7 @@
       "intendedSolution": "from classlab import ai\n\n# await, because a model call is a network call.\n# You met await in module 5. Same idea.\nanswer = await ai.ask(\"In one sentence: what makes a good sandwich?\")\nprint(answer)\n",
       "theory": {
         "title": "It is just a call",
-        "body": "`ai.ask(...)` sends your text to a language model and gives you back its reply.\n\nYou `await` it because it is a network call, exactly like the `fetch` you wrote in module 5.\n\nNothing here is new. That is the point of this step — the surprise is in the next one."
+        "body": "`ai.ask(...)` sends your text to a language model and gives you back its reply.\n\nYou `await` it because it is a network call, exactly like the `fetch` you wrote in module 5.\n\nNothing here is new. That is the point of this step, the surprise is in the next one."
       },
       "teacherNote": "Answer: run it as-is, it is complete. The only goal is that a model call feels ordinary before the next step makes it strange.",
       "teacherKey": {
@@ -90,7 +90,7 @@
       "intendedSolution": "from classlab import ai\n\nquestion = \"In one sentence: what makes a good sandwich?\"\n\nfor n in range(3):\n    answer = await ai.ask(question)\n    print(str(n + 1) + \": \" + answer)\n",
       "theory": {
         "title": "Same question. Different answers.",
-        "body": "You just sent the **identical** request three times and got three different replies.\n\nNothing broke. This is what a model does.\n\nEvery API you have called before this was a promise: same request, same response. `GET /weather?city=Delhi` returns the same weather to you and to the person next to you.\n\nA model makes no such promise. It is **non-deterministic** — there is randomness inside it, on purpose, because that is what makes it useful for writing rather than looking up.\n\nSo every habit you built in module 5 needs re-examining. Starting with the biggest one, in the next step."
+        "body": "You just sent the **identical** request three times and got three different replies.\n\nNothing broke. This is what a model does.\n\nEvery API you have called before this was a promise: same request, same response. `GET /weather?city=Delhi` returns the same weather to you and to the person next to you.\n\nA model makes no such promise. It is **non-deterministic**, there is randomness inside it, on purpose, because that is what makes it useful for writing rather than looking up.\n\nSo every habit you built in module 5 needs re-examining. Starting with the biggest one, in the next step."
       },
       "teacherNote": "Answer: a for loop over range(3), printing n+1 and the answer. Do not let them conclude something is broken. Three different answers to one question IS the correct behaviour, and the whole module is about engineering on top of it.",
       "teacherKey": {
@@ -112,7 +112,7 @@
       "instructions": "Read the panel and answer the question. No code in this step.",
       "theory": {
         "title": "The failure you cannot catch",
-        "body": "In module 5 you handled failure with status codes. `404` means it is not there. `500` means the server broke. `429` means slow down. Your code checked the status and reacted.\n\nA model gives you **200 OK** and a confident, well-written, completely wrong answer.\n\nThere is no status code for *wrong*. There is no exception to catch. The reply that is false looks exactly like the reply that is true — same shape, same confidence, same 200.\n\nThat is the problem this whole module is about. You already know how to call an API. This one lies to you and never errors.\n\nEverything you build from here — structured output, tools, guardrails — exists because of this one fact."
+        "body": "In module 5 you handled failure with status codes. `404` means it is not there. `500` means the server broke. `429` means slow down. Your code checked the status and reacted.\n\nA model gives you **200 OK** and a confident, well-written, completely wrong answer.\n\nThere is no status code for *wrong*. There is no exception to catch. The reply that is false looks exactly like the reply that is true, same shape, same confidence, same 200.\n\nThat is the problem this whole module is about. You already know how to call an API. This one lies to you and never errors.\n\nEverything you build from here, structured output, tools, guardrails, exists because of this one fact."
       },
       "teacherNote": "This is the module's thesis. Ask them directly: 'how would your module 5 error handling catch a wrong answer?' The answer is that it cannot, and sitting in that for a minute is the point.",
       "teacherKey": {
@@ -134,7 +134,7 @@
       "instructions": "Read the panel. Next class you make the reply something a program can actually use.",
       "theory": {
         "title": "Where this goes",
-        "body": "Today you called a model from your own program, proved it answers differently every time, and named the reason your module 5 habits will not save you: **there is no status code for wrong**.\n\nRight now you have a machine that produces a paragraph. A paragraph is useless to a program — you cannot index it, loop over it, or store it in your database.\n\nNext class you make it produce something your code can actually use. And you meet the first way it will let you down."
+        "body": "Today you called a model from your own program, proved it answers differently every time, and named the reason your module 5 habits will not save you: **there is no status code for wrong**.\n\nRight now you have a machine that produces a paragraph. A paragraph is useless to a program, you cannot index it, loop over it, or store it in your database.\n\nNext class you make it produce something your code can actually use. And you meet the first way it will let you down."
       },
       "teacherNote": "Close on the gap: a paragraph is not data. That is exactly what lesson 2 opens on.",
       "teacherKey": {

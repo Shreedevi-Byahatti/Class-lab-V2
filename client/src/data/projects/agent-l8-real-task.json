@@ -1,0 +1,117 @@
+{
+  "ageBand": "6-8",
+  "estimatedMinutes": 45,
+  "sidebarMode": "codeLab",
+  "status": "teacher-preview",
+  "id": "agent-l8-real-task",
+  "title": "Find the Real Task 🎯",
+  "subtitle": "Whose time are you saving? Name them. Then cut the idea down to what can actually ship.",
+  "outcomes": {
+    "skills": [
+      "Interview a real person about a repeated task",
+      "Write a one-sentence job",
+      "Decide what is out of scope, on purpose"
+    ],
+    "concepts": [
+      "Scoping",
+      "Problem selection"
+    ],
+    "tools": [
+      "Python"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "whose-time",
+      "title": "Whose time?",
+      "whatYoullLearn": "A real agent needs a real person",
+      "estimatedMinutes": 8,
+      "conceptIds": [
+        "ai-engineering"
+      ],
+      "cta": {
+        "action": "next",
+        "label": "Continue"
+      },
+      "instructions": "Read the panel, then move on.",
+      "theory": {
+        "title": "Name them",
+        "body": "In two classes you hand this to somebody who will use it **without you sitting next to them**, and a week later you will ask whether it actually saved them time.\n\nSo it cannot be an imaginary user. Pick a real person you can talk to this week, a parent, a sibling, a teacher.\n\nAnd pick something **small and repeated**. Not \"help with homework\". Something that happens every week, takes a few minutes, and is slightly annoying. Small and real beats big and impressive, because only one of the two will still be in use next Friday."
+      },
+      "teacherNote": "Push hard against ambitious scope here. The most common failure is a child picking something that could not be finished in two classes, and then having nothing to hand over in lesson 10.",
+      "teacherKey": {
+        "teaches": "The agent must serve a named real person doing a small repeated task."
+      }
+    },
+    {
+      "id": "interview",
+      "title": "The four questions",
+      "whatYoullLearn": "Find the task by asking, not guessing",
+      "estimatedMinutes": 10,
+      "conceptIds": [
+        "ai-engineering"
+      ],
+      "cta": {
+        "action": "next",
+        "label": "I have my answers"
+      },
+      "instructions": "Read the panel. Ask your person the four questions and write the answers down.",
+      "theory": {
+        "title": "Ask, do not guess",
+        "body": "Four questions. Ask them exactly, and write the answers in their words, not yours.\n\n**1. What do you do every week that is a bit annoying?**\n**2. How long does it take?**\n**3. What makes it annoying, is it boring, fiddly, or easy to forget?**\n**4. What would have to be true for you to actually use something that helped?**\n\nQuestion four is the one people skip and the one that decides whether your agent survives the week. Somebody who says \"only if it does not need me to type anything\" has just written your design brief."
+      },
+      "teacherNote": "If the person is not available in class, the child can use a task they have watched that person do — but they must confirm it with them before lesson 10.",
+      "teacherKey": {
+        "teaches": "Four interview questions, and the fourth one sets the design constraint."
+      }
+    },
+    {
+      "id": "write-spec",
+      "title": "Write the job down",
+      "whatYoullLearn": "Your Agent Card becomes a real file",
+      "estimatedMinutes": 16,
+      "conceptIds": [
+        "ai-engineering"
+      ],
+      "language": "python",
+      "instructions": "Fill in every FILL ME and run it. It writes agent_card.txt, the document you hand over in lesson 10.",
+      "starterCode": "# Your Agent Card. This writes a real file you will hand to a real person.\n# Replace every FILL ME with your own answer, then Run.\n\nFOR_WHO = \"FILL ME\"          # the person, by name\nTHE_JOB = \"FILL ME\"          # one sentence: what it does for them\nNOT_DOING = \"FILL ME\"        # one thing it deliberately will NOT do\nSTEPS = 0                    # how many model calls (lesson 6)\n\ncard = \"AGENT CARD\\n\"\ncard += \"For: \" + FOR_WHO + \"\\n\"\ncard += \"Job: \" + THE_JOB + \"\\n\"\n\nprint(card)\n\n# YOUR TURN: add two more lines to the card, \"Not doing: \" and \"Steps: \",\n# then write the whole thing to agent_card.txt and print it.\n",
+      "validator": "files_exist:agent_card.txt && file_min_bytes:agent_card.txt,120 && stdout_contains_all:AGENT CARD,For:,Job:,Not doing:,Steps: && require_call:open",
+      "intendedSolution": "FOR_WHO = \"Dad\"\nTHE_JOB = \"Checks the weather each Sunday and tells him whether to water the garden.\"\nNOT_DOING = \"It never sends anyone a message on its own.\"\nSTEPS = 2\n\ncard = \"AGENT CARD\\n\"\ncard += \"For: \" + FOR_WHO + \"\\n\"\ncard += \"Job: \" + THE_JOB + \"\\n\"\ncard += \"Not doing: \" + NOT_DOING + \"\\n\"\ncard += \"Steps: \" + str(STEPS) + \"\\n\"\n\nwith open(\"agent_card.txt\", \"w\") as f:\n    f.write(card)\n\nprint(card)\n",
+      "theory": {
+        "title": "A document, not a demo",
+        "body": "Everything you have written down since lesson 2 becomes a file today.\n\nNot because a file is impressive, but because in lesson 10 somebody takes this away and uses your agent when you are not there. What they have in their hand is this card.\n\nA demo needs you standing next to it. A handover document does not. That is the whole difference, and it is what makes this a portfolio project rather than a classroom exercise."
+      },
+      "teacherNote": "Answer: append \"Not doing: \" + NOT_DOING and \"Steps: \" + str(STEPS) to `card`, then `with open(\"agent_card.txt\", \"w\") as f: f.write(card)` and print it. The check requires a file of at least 120 bytes, so a card left as FILL ME stubs will not pass — the content has to be real.",
+      "teacherKey": {
+        "teaches": "The Agent Card is written to a real file the child hands over."
+      },
+      "cta": {
+        "action": "open-editor",
+        "label": "Open agent_card.py"
+      }
+    },
+    {
+      "id": "out-of-scope",
+      "title": "Cut it down",
+      "whatYoullLearn": "Deciding what not to build is the work",
+      "estimatedMinutes": 11,
+      "conceptIds": [
+        "ai-engineering"
+      ],
+      "cta": {
+        "action": "next",
+        "label": "My scope is set"
+      },
+      "instructions": "Read the panel, then cut your job down with your teacher.",
+      "theory": {
+        "title": "Out of scope is a decision",
+        "body": "You have two classes. One to build, one to hand over.\n\nSo look at your job sentence and cut it. Whatever is left should be buildable in a single class, by you, with the pieces you already have: one or two tools, a parse that survives, an approval gate.\n\n\"Not doing\" is not a weakness on your card. It is the line that makes the rest of it believable, and it is the difference between something that works on Friday and something that was nearly finished."
+      },
+      "teacherNote": "Be ruthless here. A child who leaves this class with a two-tool, two-step job will ship in lesson 10. A child with an ambitious brief will not, and the module's whole outcome is the handover.",
+      "teacherKey": {
+        "teaches": "Scope is cut to what can be built in one class, and the cut is written down."
+      }
+    }
+  ]
+}

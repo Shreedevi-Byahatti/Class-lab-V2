@@ -82,45 +82,65 @@
    "title": "Chaining, and Why It Decays",
    "concept": "Compounding error",
    "summary": "Four steps at ninety percent is sixty-six percent.",
-   "objectives": [],
-   "status": "placeholder",
-   "projectId": null
+   "objectives": [
+    "Feed one step's answer into the next",
+    "Compute a chain's end-to-end reliability",
+    "Argue for fewer steps"
+   ],
+   "status": "open",
+   "projectId": "agent-l6-chaining"
   },
   {
    "n": 7,
    "title": "Guardrails",
    "concept": "Approval gates",
    "summary": "What must it never do on its own?",
-   "objectives": [],
-   "status": "placeholder",
-   "projectId": null
+   "objectives": [
+    "Sort tools by blast radius",
+    "Hold an action for a human to approve",
+    "Refuse an argument that is in range but absurd"
+   ],
+   "status": "open",
+   "projectId": "agent-l7-guardrails"
   },
   {
    "n": 8,
    "title": "Find the Real Task",
    "concept": "Scoping",
    "summary": "Whose time are you saving? Name them.",
-   "objectives": [],
-   "status": "placeholder",
-   "projectId": null
+   "objectives": [
+    "Interview a real person about a repeated task",
+    "Write a one-sentence job",
+    "Cut the scope on purpose"
+   ],
+   "status": "open",
+   "projectId": "agent-l8-real-task"
   },
   {
    "n": 9,
    "title": "Build",
    "concept": "Engineering",
    "summary": "Your agent, your task, your tools, your guardrails.",
-   "objectives": [],
-   "status": "placeholder",
-   "projectId": null
+   "objectives": [
+    "Assemble a tool, a parse and a gate",
+    "Take three review notes without defending",
+    "Act on a review"
+   ],
+   "status": "open",
+   "projectId": "agent-l9-build"
   },
   {
    "n": 10,
    "title": "Handover",
    "concept": "Shipping",
    "summary": "A real person uses it without you, and you hand over the Agent Card.",
-   "objectives": [],
-   "status": "placeholder",
-   "projectId": null
+   "objectives": [
+    "Watch a real person use it without helping",
+    "Finish the handover document",
+    "Agree a date for the report back"
+   ],
+   "status": "open",
+   "projectId": "agent-l10-handover"
   }
  ]
 }

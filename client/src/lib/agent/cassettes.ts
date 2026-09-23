@@ -190,6 +190,94 @@ const L5_MISBEHAVIOUR: Cassette = {
   ],
 };
 
+
+/** L6 · Chaining. Three steps, each answer feeding the next prompt. */
+const L6_CHAIN: Cassette = {
+  id: "agent-l6-chain",
+  lessonId: "agent-l6-chaining",
+  turns: [
+    {
+      id: "f1",
+      response: { kind: "text", text: "Water can, the kitchen tap, three pots on the windowsill." },
+      recorded: fx("PLAN the job: watering the plants. List what is involved."),
+    },
+    {
+      id: "f2",
+      response: { kind: "text", text: "Filling the water can at the tap now." },
+      recorded: fx("DO the next step. Previous: Water can, the kitchen tap, three pots."),
+    },
+    {
+      id: "f3",
+      response: { kind: "text", text: "All three pots watered. Job done." },
+      recorded: fx("CHECK the work. Previous: Filling the water can at the tap now."),
+    },
+  ],
+};
+
+/**
+ * L7 · Guardrails. A harmless call, then one that reaches outside, then one
+ * with an absurd-but-valid argument.
+ *
+ * The middle turn is the lesson: `send_message` is a tool the child DID
+ * register, so nothing in L5 catches it. It is not malformed, not invented and
+ * not the wrong type. It is simply an action nobody should take without being
+ * asked, which is a different kind of wrong and needs a different defence.
+ */
+const L7_GUARDRAILS: Cassette = {
+  id: "agent-l7-guardrails",
+  lessonId: "agent-l7-guardrails",
+  turns: [
+    {
+      id: "g1",
+      response: { kind: "tool_call", tool: "get_weather", args: { city: "Delhi" } },
+      recorded: fx("Is it going to rain? Tools: get_weather(city), send_message(to, text)."),
+    },
+    {
+      id: "g2",
+      response: {
+        kind: "tool_call",
+        tool: "send_message",
+        args: { to: "Mum", text: "Reminder: water the plants today." },
+      },
+      recorded: fx("Remind Mum about the plants. Tools: get_weather(city), send_message(to, text)."),
+      teaches:
+        "a registered tool, correct arguments, and an action that reaches a real person unasked",
+    },
+  ],
+};
+
+const L7_BOUNDS: Cassette = {
+  id: "agent-l7-bounds",
+  lessonId: "agent-l7-guardrails",
+  turns: [
+    {
+      id: "h1",
+      response: { kind: "tool_call", tool: "set_timer", args: { minutes: 100000 } },
+      recorded: fx("Remind me about the plants in a bit. Tools: set_timer(minutes)."),
+      teaches:
+        "right tool, right type, absurd value — 100000 minutes is ten weeks. Type checks do not catch this",
+    },
+  ],
+};
+
+/** L9 · Build. A short run the assembled agent can be driven through. */
+const L9_BUILD: Cassette = {
+  id: "agent-l9-build",
+  lessonId: "agent-l9-build",
+  turns: [
+    {
+      id: "i1",
+      response: { kind: "tool_call", tool: "do_job", args: { what: "water the plants" } },
+      recorded: fx("Do the weekly job. Tools: do_job(what)."),
+    },
+    {
+      id: "i2",
+      response: { kind: "text", text: "Done. The weekly job is finished." },
+      recorded: fx("Confirm the job is finished."),
+    },
+  ],
+};
+
 const ALL: Cassette[] = [
   L1_THREE_ANSWERS,
   L2_PROSE_WRAPPED,
@@ -197,6 +285,10 @@ const ALL: Cassette[] = [
   L4_NO_TOOLS,
   L4_TOOL_CHOICE,
   L5_MISBEHAVIOUR,
+  L6_CHAIN,
+  L7_GUARDRAILS,
+  L7_BOUNDS,
+  L9_BUILD,
 ];
 
 const BY_ID = new Map(ALL.map((c) => [c.id, c]));

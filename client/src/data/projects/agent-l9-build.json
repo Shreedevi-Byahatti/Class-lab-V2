@@ -1,0 +1,120 @@
+{
+  "ageBand": "6-8",
+  "estimatedMinutes": 45,
+  "sidebarMode": "codeLab",
+  "status": "teacher-preview",
+  "id": "agent-l9-build",
+  "title": "Build It 🔨",
+  "subtitle": "Your agent, your task, your tools, your guardrails. Everything from the last seven classes, in one file.",
+  "outcomes": {
+    "skills": [
+      "Assemble a tool, a parse and a gate into one program",
+      "Take three review notes without defending",
+      "Act on a review"
+    ],
+    "concepts": [
+      "Assembly",
+      "Code review"
+    ],
+    "tools": [
+      "Python",
+      "classlab.ai"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "the-parts",
+      "title": "What you are assembling",
+      "whatYoullLearn": "Your agent is four pieces you already built",
+      "estimatedMinutes": 7,
+      "conceptIds": [
+        "ai-engineering"
+      ],
+      "cta": {
+        "action": "next",
+        "label": "Continue"
+      },
+      "instructions": "Read the panel, then move on.",
+      "theory": {
+        "title": "Nothing new today",
+        "body": "You are not learning anything in this class. You are putting together four things you already have:\n\n**A tool**, a function you wrote, registered with `@ai.tool` (lesson 4).\n**A parse that survives**, you do not trust what comes back (lesson 2).\n**A boundary**, bad arguments are refused, not run (lesson 5).\n**A gate**, anything that reaches outside stops and asks (lesson 7).\n\nIf your agent has all four, it is a real piece of software. If it is missing the last two, it is a demo that has not met a real user yet."
+      },
+      "teacherNote": "Have them physically list the four against their own plan before opening the editor. The most common gap is the gate, because their own tool feels safe to them.",
+      "teacherKey": {
+        "teaches": "An agent assembles a tool, a resilient parse, a boundary check and an approval gate."
+      }
+    },
+    {
+      "id": "assemble",
+      "title": "Assemble it",
+      "whatYoullLearn": "All four pieces, running together",
+      "estimatedMinutes": 18,
+      "conceptIds": [
+        "ai-engineering",
+        "tool-calling"
+      ],
+      "language": "python",
+      "cassette": "agent-l9-build",
+      "instructions": "Build your agent. It must define a tool, run it through a try/except, and hold anything not on the allow-list. Print DONE: at the end.",
+      "starterCode": "from classlab import ai\n\nSAFE = {\"do_job\"}\n\n# YOUR TURN: build your agent. It needs all four pieces:\n#   1. a tool of your own, with @ai.tool\n#   2. a step, and a check of step.type\n#   3. the allow-list gate before anything runs\n#   4. a try/except so a bad argument refuses instead of crashing\n# Finish by printing  DONE: <what happened>\n\nstep = await ai.step(\"Do the weekly job.\")\nprint(\"STEP:\", step.type)\n",
+      "validator": "stdout_contains_all:DONE: && require_def:do_job && require_call:run_tool && require_construct:if && require_except:KeyError",
+      "intendedSolution": "from classlab import ai\n\nSAFE = {\"do_job\"}\n\n@ai.tool\ndef do_job(what):\n    return \"Finished: \" + str(what)\n\nstep = await ai.step(\"Do the weekly job.\")\nprint(\"STEP:\", step.type)\n\nresult = \"nothing to do\"\nif step.type == \"tool_call\":\n    if step.tool in SAFE:\n        try:\n            result = ai.run_tool(step.tool, step.args)\n        except KeyError:\n            result = \"unknown tool: \" + str(step.tool)\n    else:\n        result = \"NEEDS APPROVAL: \" + str(step.tool)\n\nprint(\"DONE:\", result)\n",
+      "theory": {
+        "title": "Put it together",
+        "body": "The four pieces nest in an order that matters.\n\nCheck the **type** first, because you cannot run a tool on a text answer. Then the **gate**, because an unapproved tool must stop before anything runs. Then the **try**, because even an approved tool can be handed rubbish.\n\nGate before try, not after. A tool that is not allowed should never reach the code that runs it, even inside a try."
+      },
+      "teacherNote": "Answer: @ai.tool on do_job(what); check step.type == 'tool_call'; then `if step.tool in SAFE:` with a try/except KeyError inside; else the approval branch; print DONE: and the result. The ordering point (gate before try) is worth saying out loud.",
+      "teacherKey": {
+        "teaches": "Check the step type, then the allow-list gate, then the try, in that order."
+      },
+      "cta": {
+        "action": "open-editor",
+        "label": "Open my_agent.py"
+      }
+    },
+    {
+      "id": "peer-review",
+      "title": "Three notes",
+      "whatYoullLearn": "Review somebody else's agent, and take theirs",
+      "estimatedMinutes": 12,
+      "conceptIds": [
+        "debugging"
+      ],
+      "cta": {
+        "action": "next",
+        "label": "Notes exchanged"
+      },
+      "instructions": "Swap with a partner. Give three notes on their agent. Take theirs without defending.",
+      "theory": {
+        "title": "Read theirs like a stranger wrote it",
+        "body": "You have reviewed code since module 2. Do it here.\n\nThree things worth looking for: **What happens if the model picks a tool that is not on their list?** **What happens if an argument is rubbish?** **Could this do something to a real person without asking?**\n\nThen the harder half, take your own three notes without explaining why you did it that way. Write them down. You do not have to agree, but you do have to hear them before you decide."
+      },
+      "teacherNote": "Enforce the no-defending rule during the exchange; module 2 named taking a review as the harder skill and it is still true. If the class is 1:1, the teacher plays the reviewer.",
+      "teacherKey": {
+        "teaches": "Review an agent for unknown tools, bad arguments and unapproved reach."
+      }
+    },
+    {
+      "id": "act-on-it",
+      "title": "Act on one",
+      "whatYoullLearn": "A review you act on is worth something",
+      "estimatedMinutes": 8,
+      "conceptIds": [
+        "debugging"
+      ],
+      "cta": {
+        "action": "next",
+        "label": "Fixed and ready"
+      },
+      "instructions": "Pick one note and fix it. Write down why you are not acting on the others.",
+      "theory": {
+        "title": "One fix, and a reason for the rest",
+        "body": "Pick the note that would matter most to the person using your agent, and fix it now.\n\nFor each note you are **not** acting on, write one line saying why. \"I disagree\" is fine if it has a reason after it.\n\nThat list is not admin. It is the difference between a review that changed the software and a review that happened."
+      },
+      "teacherNote": "Next class is the handover, so the fix has to land today. If time is short, the fix wins and the written reasons can be two words each.",
+      "teacherKey": {
+        "teaches": "Act on the highest-impact review note and record a reason for each one you decline."
+      }
+    }
+  ]
+}

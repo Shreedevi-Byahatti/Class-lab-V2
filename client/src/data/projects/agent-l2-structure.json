@@ -2,7 +2,7 @@
   "id": "agent-l2-structure",
   "status": "teacher-preview",
   "title": "Text Is Not Data 🧱",
-  "subtitle": "Your program cannot use a paragraph. Make the model answer in JSON — then survive the day it does not.",
+  "subtitle": "Your program cannot use a paragraph. Make the model answer in JSON, then survive the day it does not.",
   "ageBand": "6-8",
   "estimatedMinutes": 45,
   "sidebarMode": "codeLab",
@@ -62,7 +62,7 @@
       "intendedSolution": "from classlab import ai\nimport json\n\nraw = await ai.ask_json('Reply with JSON only: {\"task\": ..., \"day\": ...} for a weekly chore.')\nprint(\"RAW:\", raw)\n\nstart = raw.find(\"{\")\nend = raw.rfind(\"}\")\ndata = json.loads(raw[start:end + 1])\nprint(\"TASK:\", data[\"task\"])\n",
       "theory": {
         "title": "It said yes, and then said more",
-        "body": "You asked for JSON only. Look at what came back:\n\n`Sure! Here is the JSON you asked for: {\"task\":\"water the plants\",\"day\":\"Tuesday\"}`\n\nThe JSON is in there. It is also wrapped in a friendly sentence, and `json.loads` does not care how friendly it is — it raises **JSONDecodeError** on the first character.\n\nThis is not a rare bug. It is one of the most common things a model does, and it is why 'just ask it for JSON' is not an answer.\n\nGet the answer out. The braces tell you where it starts and ends.",
+        "body": "You asked for JSON only. Look at what came back:\n\n`Sure! Here is the JSON you asked for: {\"task\":\"water the plants\",\"day\":\"Tuesday\"}`\n\nThe JSON is in there. It is also wrapped in a friendly sentence, and `json.loads` does not care how friendly it is, it raises **JSONDecodeError** on the first character.\n\nThis is not a rare bug. It is one of the most common things a model does, and it is why 'just ask it for JSON' is not an answer.\n\nGet the answer out. The braces tell you where it starts and ends.",
         "hints": []
       },
       "teacherNote": "Answer: find the first '{' and the last '}' with raw.find and raw.rfind, slice between them, then json.loads that slice. Make them READ the traceback first — JSONDecodeError naming the position is the evidence, and this cohort has been reading tracebacks since module 3.",
@@ -86,12 +86,12 @@
       "language": "python",
       "cassette": "agent-l2-prose-wrapped",
       "instructions": "Rewrite it so the normal case is plain and the broken case is handled. Try json.loads first. Catch JSONDecodeError by name, and only then go hunting for the braces.",
-      "starterCode": "from classlab import ai\nimport json\n\nraw = await ai.ask_json('Reply with JSON only: {\"task\": ..., \"day\": ...} for a weekly chore.')\n\n# YOUR TURN:\n#   1. try json.loads(raw) first — most of the time it just works\n#   2. except json.JSONDecodeError — and ONLY that one\n#   3. inside the except, rescue the JSON from between the braces\nprint(\"task is:\")\n",
+      "starterCode": "from classlab import ai\nimport json\n\nraw = await ai.ask_json('Reply with JSON only: {\"task\": ..., \"day\": ...} for a weekly chore.')\n\n# YOUR TURN:\n#   1. try json.loads(raw) first, most of the time it just works\n#   2. except json.JSONDecodeError, and ONLY that one\n#   3. inside the except, rescue the JSON from between the braces\nprint(\"task is:\")\n",
       "validator": "stdout_contains_all:task is:,water the plants && require_construct:try && require_except:JSONDecodeError",
       "intendedSolution": "from classlab import ai\nimport json\n\nraw = await ai.ask_json('Reply with JSON only: {\"task\": ..., \"day\": ...} for a weekly chore.')\n\ntry:\n    data = json.loads(raw)\nexcept json.JSONDecodeError:\n    start = raw.find(\"{\")\n    end = raw.rfind(\"}\")\n    data = json.loads(raw[start:end + 1])\n\nprint(\"task is:\", data[\"task\"])\n",
       "theory": {
         "title": "Catch the error you mean",
-        "body": "You could write `except:` and catch everything. Do not.\n\n`except:` swallows the typo in your own code, the network dropping, and the model being weird — all as one silent event. Then when something breaks at home, you have no idea which of the three happened.\n\n`except json.JSONDecodeError:` says exactly one thing: *the reply was not JSON*. Anything else still crashes, loudly, which is what you want, because a crash you can read beats a wrong answer you cannot see.\n\nThis is the same rule you learned in module 3. It matters more here, because the thing failing is not your code — it is something that fails differently every time."
+        "body": "You could write `except:` and catch everything. Do not.\n\n`except:` swallows the typo in your own code, the network dropping, and the model being weird, all as one silent event. Then when something breaks at home, you have no idea which of the three happened.\n\n`except json.JSONDecodeError:` says exactly one thing: *the reply was not JSON*. Anything else still crashes, loudly, which is what you want, because a crash you can read beats a wrong answer you cannot see.\n\nThis is the same rule you learned in module 3. It matters more here, because the thing failing is not your code, it is something that fails differently every time."
       },
       "teacherNote": "Answer: try json.loads(raw); except json.JSONDecodeError: slice between raw.find('{') and raw.rfind('}') and parse that. A bare except: is REFUSED by this step's check, deliberately — if they try it, the message explains why and that conversation is the lesson.",
       "teacherKey": {
@@ -113,7 +113,7 @@
       "instructions": "Read the panel and write the first line of your Agent Card with your teacher.",
       "theory": {
         "title": "The Agent Card",
-        "body": "In eight classes you are handing this thing to a real person who will use it without you sitting next to them.\n\nWhat they get is not a demo. It is a **handover document** — the Agent Card — and you start it today, with one line:\n\n> **What this agent is for.** One sentence. The job it does for somebody.\n\nEvery class from here adds a line: what it is allowed to touch, what it refuses to do on its own, what it costs, what to do when it breaks.\n\nWrite it as you build, not at the end. An engineer who documents at the end documents what they wish they had built."
+        "body": "In eight classes you are handing this thing to a real person who will use it without you sitting next to them.\n\nWhat they get is not a demo. It is a **handover document**, the Agent Card, and you start it today, with one line:\n\n> **What this agent is for.** One sentence. The job it does for somebody.\n\nEvery class from here adds a line: what it is allowed to touch, what it refuses to do on its own, what it costs, what to do when it breaks.\n\nWrite it as you build, not at the end. An engineer who documents at the end documents what they wish they had built."
       },
       "teacherNote": "Do this on paper or in the notes panel. One sentence is enough today. The card is the module's portfolio artifact and it is started in lesson 2 on purpose, so it is never the thing that gets dropped when time runs short.",
       "teacherKey": {

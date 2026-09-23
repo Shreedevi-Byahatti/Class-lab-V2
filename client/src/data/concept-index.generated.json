@@ -36,6 +36,35 @@
     ]
   },
   {
+    "id": "agent-l10-handover",
+    "tasks": [
+      {
+        "id": "hands-off",
+        "conceptIds": [
+          "ai-engineering"
+        ]
+      },
+      {
+        "id": "finish-card",
+        "conceptIds": [
+          "ai-engineering"
+        ]
+      },
+      {
+        "id": "hand-it-over",
+        "conceptIds": [
+          "ai-engineering"
+        ]
+      },
+      {
+        "id": "what-you-built",
+        "conceptIds": [
+          "ai-engineering"
+        ]
+      }
+    ]
+  },
+  {
     "id": "agent-l2-structure",
     "tasks": [
       {
@@ -153,6 +182,125 @@
         "id": "card-refuse",
         "conceptIds": [
           "ai-engineering"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "agent-l6-chaining",
+    "tasks": [
+      {
+        "id": "what-is-a-chain",
+        "conceptIds": [
+          "agentic-workflows"
+        ]
+      },
+      {
+        "id": "build-chain",
+        "conceptIds": [
+          "agentic-workflows"
+        ]
+      },
+      {
+        "id": "decay",
+        "conceptIds": [
+          "evaluation-metrics"
+        ]
+      },
+      {
+        "id": "card-steps",
+        "conceptIds": [
+          "ai-engineering"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "agent-l7-guardrails",
+    "tasks": [
+      {
+        "id": "blast-radius",
+        "conceptIds": [
+          "ai-as-tool"
+        ]
+      },
+      {
+        "id": "approval-gate",
+        "conceptIds": [
+          "ai-as-tool",
+          "safety-filters"
+        ]
+      },
+      {
+        "id": "bounds",
+        "conceptIds": [
+          "ai-as-tool",
+          "debugging"
+        ]
+      },
+      {
+        "id": "card-refuses",
+        "conceptIds": [
+          "ai-engineering"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "agent-l8-real-task",
+    "tasks": [
+      {
+        "id": "whose-time",
+        "conceptIds": [
+          "ai-engineering"
+        ]
+      },
+      {
+        "id": "interview",
+        "conceptIds": [
+          "ai-engineering"
+        ]
+      },
+      {
+        "id": "write-spec",
+        "conceptIds": [
+          "ai-engineering"
+        ]
+      },
+      {
+        "id": "out-of-scope",
+        "conceptIds": [
+          "ai-engineering"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "agent-l9-build",
+    "tasks": [
+      {
+        "id": "the-parts",
+        "conceptIds": [
+          "ai-engineering"
+        ]
+      },
+      {
+        "id": "assemble",
+        "conceptIds": [
+          "ai-engineering",
+          "tool-calling"
+        ]
+      },
+      {
+        "id": "peer-review",
+        "conceptIds": [
+          "debugging"
+        ]
+      },
+      {
+        "id": "act-on-it",
+        "conceptIds": [
+          "debugging"
         ]
       }
     ]

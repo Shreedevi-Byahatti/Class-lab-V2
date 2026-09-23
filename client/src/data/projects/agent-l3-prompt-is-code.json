@@ -2,7 +2,7 @@
   "id": "agent-l3-prompt-is-code",
   "status": "teacher-preview",
   "title": "The Prompt Is Source Code 📝",
-  "subtitle": "A prompt is not a message. It is an artifact you version, diff and review — and you already know how to review.",
+  "subtitle": "A prompt is not a message. It is an artifact you version, diff and review, and you already know how to review.",
   "ageBand": "6-8",
   "estimatedMinutes": 45,
   "sidebarMode": "codeLab",
@@ -62,7 +62,7 @@
       "intendedSolution": "from classlab import ai\n\nPROMPT_V1 = \"When should I water the plants?\"\nPROMPT_V2 = (\n    \"Answer with one word only, no punctuation, no explanation. \"\n    \"When should I water the plants?\"\n)\n\nprint(\"V1:\", await ai.ask(PROMPT_V1))\nprint(\"V2:\", await ai.ask(PROMPT_V2))\n",
       "theory": {
         "title": "Say what shape the answer must be",
-        "body": "V1 asked a question. V2 asked a question **and specified the answer's shape**.\n\nLook at what V1 gave you: a friendly paragraph with a hedge in it. Your program cannot use that. Now look at V2: `Tuesday`.\n\nThe difference is not politeness. V2 says three things V1 did not — how long the answer may be, that punctuation is out, and that explanation is out. Each one removes a way for the reply to be unusable.\n\nThis is the same instinct as writing a function signature. You are telling the caller what you will accept."
+        "body": "V1 asked a question. V2 asked a question **and specified the answer's shape**.\n\nLook at what V1 gave you: a friendly paragraph with a hedge in it. Your program cannot use that. Now look at V2: `Tuesday`.\n\nThe difference is not politeness. V2 says three things V1 did not, how long the answer may be, that punctuation is out, and that explanation is out. Each one removes a way for the reply to be unusable.\n\nThis is the same instinct as writing a function signature. You are telling the caller what you will accept."
       },
       "teacherNote": "Answer: PROMPT_V2 constrains length and forbids extras, e.g. \"Answer with one word only, no punctuation, no explanation.\" then the same question. Then print both with the V1: / V2: labels. Push back on vague constraints like \"be brief\" — brief is not a shape.",
       "teacherKey": {
