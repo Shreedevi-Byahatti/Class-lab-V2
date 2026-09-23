@@ -628,14 +628,34 @@ export function ProjectWorkspacePage() {
   }, [lesson, projectId, project, setCode]);
 
   // codeLab: the artifact chain lives in Files (Assets → Code → Output), so the
-  // panel starts OPEN — a first-timer must see where hero.png lands and where
-  // comic.pdf appears, not hunt for a 9px chevron. Direct setState (not the
-  // toggle) so a StrictMode double-run can't flip it back shut.
+  // panel opens as soon as there is something IN it — a first-timer must see
+  // where hero.png lands and where comic.pdf appears, not hunt for a 9px
+  // chevron.
+  //
+  // It used to open on EVERY codeLab lesson, unconditionally. That was written
+  // for the comic, where a picture is waiting on arrival; on a lesson that has
+  // no assets and no outputs yet it spent a whole column restating the step
+  // files the rail already opens for you. Empty panels teach nothing and the
+  // editor is what the child came for, so the default is collapsed and the
+  // panel earns its space by having contents.
+  //
+  // Auto-opens ONCE per project per visit, so collapsing it during a lesson
+  // sticks for the rest of that lesson however many files the next Run writes.
+  // A fresh visit to a project that ALREADY has artifacts opens it again, which
+  // is the behaviour asked for: the panel is open when it has something to
+  // show. Direct setState (not the toggle) so a StrictMode double-run cannot
+  // flip it back shut.
+  const filesAutoOpenedFor = useRef<string | null>(null);
   useEffect(() => {
-    if (lesson?.sidebarMode === "codeLab" && !useStore.getState().leftSidebarOpen) {
+    if (lesson?.sidebarMode !== "codeLab") return;
+    const hasArtifacts =
+      (project?.assetIds?.length ?? 0) > 0 || (project?.outputIds?.length ?? 0) > 0;
+    if (!hasArtifacts || filesAutoOpenedFor.current === projectId) return;
+    filesAutoOpenedFor.current = projectId;
+    if (!useStore.getState().leftSidebarOpen) {
       useStore.setState({ leftSidebarOpen: true });
     }
-  }, [lesson?.sidebarMode]);
+  }, [lesson?.sidebarMode, projectId, project?.assetIds?.length, project?.outputIds?.length]);
 
   function selectTask(taskId: string) {
     // Stop previous timer, start this one's
