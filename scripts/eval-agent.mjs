@@ -206,7 +206,12 @@ for (const f of lessonFiles.sort()) {
     // pair must hold, so an unforced step cannot hide behind "it was meant to
     // be like that".
     if (t.starterCode.trim() === t.intendedSolution.trim()) {
-      RUN_AS_IS.push(`${lesson.id} · ${t.id}`);
+      // A declared run-as-is step is exempt from the FORCING pair, not from
+      // being checked. Skipping it entirely is how L1's first-call shipped with
+      // a validator no run could satisfy: it wanted the word "sandwich" and the
+      // re-recorded answers no longer contained it, so the step was
+      // uncompletable and every gate stayed green.
+      RUN_AS_IS.push({ name: `${lesson.id} · ${t.id}`, cassetteId: t.cassette ?? null, validator: t.validator, code: t.starterCode });
       continue;
     }
     FORCING.push({
@@ -274,7 +279,7 @@ raw = await ai.ask_json("x")
 try:
     data = json.loads(raw)
 except:
-    data = {"task": "water the plants"}
+    data = {"task": "Vacuum the living room"}
 print("task is:", data["task"])
 `,
 };
@@ -324,6 +329,30 @@ for (const s of SCENARIOS) {
     );
     console.log(`  ✗ ${s.name}`);
   }
+  await page.close();
+}
+
+// ── declared run-as-is steps: their starter MUST pass ───────────────────────
+console.log("");
+let asIsPass = 0;
+for (const r of RUN_AS_IS) {
+  const page = await browser.newPage();
+  page.on("pageerror", (e) => { if (!/supabaseUrl is required/i.test(e.message)) failures.push(`${r.name}: ${e.message}`); });
+  await page.goto(`http://${HOST}:${PORT}/`, { waitUntil: "domcontentloaded", timeout: 60000 });
+  const v = await page.evaluate(async ({ cassetteId, validator, code }) => {
+    const { getPyodide, runPython, gradeSolution } = await import("/src/lib/pyodide.ts");
+    const { AgentSession } = await import("/src/lib/agent/session.ts");
+    const { installAgentRuntime } = await import("/src/lib/agent/runtime.ts");
+    const { getCassette } = await import("/src/lib/agent/cassettes.ts");
+    const py = await getPyodide();
+    if (cassetteId) await installAgentRuntime(py, new AgentSession({ mode: "replay", cassette: getCassette(cassetteId) }));
+    const run = await runPython(code);
+    if (!run.ok) return { ok: false, why: "the run crashed" };
+    const verdict = await gradeSolution(validator, { stdout: run.stdout, files: run.allFiles ?? [], code, producedNames: (run.newFiles ?? []).map((f) => f.name) });
+    return { ok: verdict.ok, why: verdict.message || "", out: (run.stdout || "").trim().slice(0, 70) };
+  }, r);
+  if (v.ok) { asIsPass += 1; console.log(`  ✓ ${r.name} (run-as-is) completes on its own starter`); }
+  else { console.log(`  ✗ ${r.name} (run-as-is)`); failures.push(`${r.name} (run-as-is): ${v.why} | stdout: ${v.out ?? ""}`); }
   await page.close();
 }
 
@@ -406,10 +435,6 @@ for (const f of FORCING) {
 await browser.close();
 console.log(`\n${pass}/${SCENARIOS.length} agent-runtime scenarios pass`);
 console.log(`${forcePass}/${FORCING.length} lesson forcing pairs proven`);
-if (RUN_AS_IS.length) {
-  console.log(`${RUN_AS_IS.length} step(s) DECLARED run-as-is (starter === solution):`);
-  for (const n of RUN_AS_IS) console.log(`    · ${n}`);
-}
 if (failures.length) {
   console.error("\nFAILURES:\n  - " + failures.join("\n  - "));
   process.exit(1);

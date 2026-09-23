@@ -69,7 +69,7 @@
       },
       "cta": {
         "action": "open-editor",
-        "label": "Open my_agent.py"
+        "label": "Open assemble.py"
       }
     },
     {

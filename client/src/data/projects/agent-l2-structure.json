@@ -71,7 +71,7 @@
       },
       "cta": {
         "action": "open-editor",
-        "label": "Open ask_json.py"
+        "label": "Open naive-parse.py"
       }
     },
     {
@@ -99,7 +99,7 @@
       },
       "cta": {
         "action": "open-editor",
-        "label": "Open handle_it.py"
+        "label": "Open handle-it.py"
       }
     },
     {

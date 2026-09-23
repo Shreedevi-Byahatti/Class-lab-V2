@@ -1,0 +1,169 @@
+#!/usr/bin/env node
+/**
+ * agent-playtest — plays every Build an AI Agent lesson in the REAL workspace,
+ * like a student, and asserts what they would SEE.
+ *
+ * Not a harness page and not a unit test: it opens /projects/<id>, dismisses the
+ * intro overlay, walks every step in order, types each code step's solution into
+ * the real CodeMirror editor, presses the real Run button, and checks the step
+ * actually completes. eval-agent proves the GRADER; this proves the LESSON is
+ * playable, which is a different question and the one that has bitten this repo
+ * before (four Grades 3-5 steps shipped that no input could complete).
+ *
+ *   node .env.local  ->  VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY (dummy is fine)
+ *   cd client && npx vite --port 5191 --strictPort
+ *   node scripts/agent-playtest.mjs [--only agent-l3-prompt-is-code]
+ */
+import { chromium } from "playwright";
+import { readFile, readdir } from "node:fs/promises";
+
+const PORT = process.env.PORT || "5191";
+const { requirePreviewServer } = await import("./lib/preflight-preview.mjs");
+await requirePreviewServer(PORT);
+const DIR = new URL("../client/src/data/projects/", import.meta.url);
+const only = process.argv.includes("--only") ? process.argv[process.argv.indexOf("--only") + 1] : null;
+const SHOTS = process.env.SHOTS;
+
+let fails = 0;
+const check = (name, ok, detail = "") => {
+  console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${detail ? ` — ${detail}` : ""}`);
+  if (!ok) fails++;
+};
+
+const browser = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}) });
+const files = (await readdir(DIR)).filter((f) => /^agent-l\d.*\.json$/.test(f)).sort(
+  (a, b) => (+a.match(/l(\d+)/)[1]) - (+b.match(/l(\d+)/)[1]),
+);
+
+for (const f of files) {
+  const lesson = JSON.parse(await readFile(new URL(f, DIR), "utf8"));
+  if (only && lesson.id !== only) continue;
+  console.log(`\n=== ${lesson.id} · ${lesson.title} ===`);
+
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 950 } });
+  const page = await ctx.newPage();
+  const pageErrors = [];
+  page.on("pageerror", (e) => pageErrors.push(e.message.slice(0, 160)));
+
+  await page.goto(`http://localhost:${PORT}/projects/${lesson.id}?bypass=on`, { waitUntil: "domcontentloaded", timeout: 60000 });
+  await page.waitForTimeout(1500);
+  // A reload happens when ?bypass=on persists the flag; wait for the real thing.
+  await page.getByText(lesson.title.replace(/\s*\p{Extended_Pictographic}.*$/u, "").trim()).first()
+    .waitFor({ timeout: 30000 }).catch(() => {});
+
+  // The intro overlay is what a student meets first.
+  // Scope to the overlay. A page-wide lookup matched the rail's "I understand,
+  // let's go" button sitting BEHIND the overlay, so the click was intercepted
+  // and every later step timed out on an overlay that never closed.
+  const intro = page.locator("div.fixed.inset-0").first();
+  if (await intro.count()) {
+    const start = intro.getByRole("button").last();
+    check("intro overlay has a way in", await start.count() > 0);
+    if (await start.count()) await start.click();
+    await page.waitForTimeout(1500);
+    check("intro overlay closes", (await page.locator("div.fixed.inset-0").count()) === 0);
+  }
+
+  // Walk the lesson SEQUENTIALLY, the way a student does: each step is reached
+  // by finishing the one before it. The steps rail is a collapsed accordion and
+  // the editor only exists while a code step is current, so there is no way to
+  // jump around, and a test that jumped would not be testing the real path.
+  /** The rail renders the step's primary CTA prefixed with a sparkle, and the
+   *  centre panel carries a plain-text twin of the same label. Only the rail one
+   *  advances the step, so prefer it; clicking the twin looked like a working
+   *  button that silently did nothing. */
+  const clickByText = async (needle, exact = false) => {
+    const n = await page.locator("button").evaluateAll((bs, { needle, exact }) => {
+      const norm = (x) => (x.innerText || "").replace(/\s+/g, " ").trim();
+      const match = (x) => (exact ? norm(x) === needle : norm(x).includes(needle));
+      const starred = bs.findIndex((x) => match(x) && norm(x).startsWith("✨"));
+      return starred >= 0 ? starred : bs.findIndex(match);
+    }, { needle, exact });
+    if (n < 0) return false;
+    await page.locator("button").nth(n).click({ force: true }).catch(() => {});
+    return true;
+  };
+  const currentStep = async () => {
+    const b = await page.locator("body").innerText();
+    const m = b.match(/THIS STEP\s*\n([^\n]+)/);
+    return (m ? m[1] : "").trim();
+  };
+  /** Completion read from the STORE, not the screen. The console drawer is not
+   *  rendered on these lessons, so "Step complete" never appears in the DOM and
+   *  a text probe reports every passing step as a failure. completedTaskIds is
+   *  what the product itself treats as done. */
+  const completed = async () => page.evaluate((id) => {
+    try {
+      const s = JSON.parse(localStorage.getItem("class-lab-v1") || "{}");
+      return s?.state?.projects?.[id]?.completedTaskIds ?? [];
+    } catch { return []; }
+  }, lesson.id);
+
+  for (const [i, task] of lesson.tasks.entries()) {
+    const label = `step ${i + 1} ${task.id}`;
+    const heading = task.title.replace(/\s*\p{Extended_Pictographic}.*$/u, "").trim();
+
+    const cur = await currentStep();
+    check(`${label}: is the current step`, cur.startsWith(heading.slice(0, 16)), `rail says "${cur}"`);
+
+    const body = await page.locator("body").innerText();
+    check(`${label}: its teaching text is on screen`, body.includes(heading.slice(0, 16)));
+
+    if (!task.starterCode) {
+      const ctaLabel = (task.cta?.label ?? "Continue").replace(/\s*→\s*$/, "");
+      const clicked = await clickByText(ctaLabel);
+      check(`${label}: has a way forward ("${ctaLabel}")`, clicked);
+      // Poll: a step that follows a code step can still be settling when the
+      // click lands, and a single fixed wait reported a working button as broken.
+      let marked = false;
+      for (let k = 0; k < 12; k++) {
+        await page.waitForTimeout(700);
+        if ((await completed()).includes(task.id)) { marked = true; break; }
+        if (k === 5) await clickByText(ctaLabel);   // one retry, then give up
+      }
+      check(`${label}: marks itself done`, marked);
+      continue;
+    }
+
+    // A code step does not open its own editor; the student clicks the step's
+    // CTA. That button names the file, so this also proves the label points at
+    // a file that exists.
+    const openLabel = (task.cta?.label ?? `Open ${task.id}.py`).replace(/\s*→\s*$/, "");
+    const opened = await clickByText(openLabel);
+    check(`${label}: its "${openLabel}" button exists`, opened);
+    await page.waitForTimeout(1500);
+
+    const editor = page.locator(".cm-content").first();
+    const hasEditor = await editor.count().then((c) => c > 0);
+    check(`${label}: the editor opens`, hasEditor);
+    if (!hasEditor) continue;
+
+    await editor.click();
+    await page.keyboard.press(process.platform === "darwin" ? "Meta+A" : "Control+A");
+    // insertText, not type(): CodeMirror auto-indent mangles Python blocks.
+    await page.keyboard.insertText(task.intendedSolution);
+    await page.waitForTimeout(500);
+
+    check(`${label}: Run button present`, await clickByText("Run", true));
+
+    let done = false;
+    for (let t = 0; t < 75; t++) {
+      await page.waitForTimeout(1000);
+      if ((await completed()).includes(task.id)) { done = true; break; }
+    }
+    check(`${label}: the solution COMPLETES the step`, done);
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/${lesson.id}-${task.id}.png` });
+
+    // Advance past a finished code step.
+    await clickByText("Next");
+    await page.waitForTimeout(1200);
+  }
+
+  const realErrors = pageErrors.filter((e) => !/supabaseUrl/i.test(e));
+  check("no page errors", realErrors.length === 0, realErrors.slice(0, 2).join(" | "));
+  await ctx.close();
+}
+
+await browser.close();
+console.log(`\n${fails === 0 ? "ALL PLAYED" : `${fails} FAILURE(S)`}`);
+process.exit(fails ? 1 : 0);

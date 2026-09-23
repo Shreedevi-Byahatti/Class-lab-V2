@@ -70,7 +70,7 @@
       },
       "cta": {
         "action": "open-editor",
-        "label": "Open approval.py"
+        "label": "Open approval-gate.py"
       }
     },
     {

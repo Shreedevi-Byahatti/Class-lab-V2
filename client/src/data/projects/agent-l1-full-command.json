@@ -57,9 +57,9 @@
       "language": "python",
       "cassette": "agent-l1-three-answers",
       "instructions": "Run the code. You are calling a language model from your own program. Then read what came back.",
-      "starterCode": "from classlab import ai\n\n# await, because a model call is a network call.\n# You met await in module 5. Same idea.\nanswer = await ai.ask(\"In one sentence: what makes a good sandwich?\")\nprint(answer)\n",
-      "validator": "stdout_contains_all:sandwich",
-      "intendedSolution": "from classlab import ai\n\n# await, because a model call is a network call.\n# You met await in module 5. Same idea.\nanswer = await ai.ask(\"In one sentence: what makes a good sandwich?\")\nprint(answer)\n",
+      "starterCode": "from classlab import ai\n\n# await, because a model call is a network call.\n# You met await in module 5. Same idea.\nanswer = await ai.ask(\"Name ONE thing that makes a sandwich great.\")\nprint(\"ANSWER:\", answer)\n",
+      "validator": "stdout_contains_all:ANSWER: && require_call:ask",
+      "intendedSolution": "from classlab import ai\n\n# await, because a model call is a network call.\n# You met await in module 5. Same idea.\nanswer = await ai.ask(\"Name ONE thing that makes a sandwich great.\")\nprint(\"ANSWER:\", answer)\n",
       "theory": {
         "title": "It is just a call",
         "body": "`ai.ask(...)` sends your text to a language model and gives you back its reply.\n\nYou `await` it because it is a network call, exactly like the `fetch` you wrote in module 5.\n\nNothing here is new. That is the point of this step, the surprise is in the next one."
@@ -70,7 +70,7 @@
       },
       "cta": {
         "action": "open-editor",
-        "label": "Open first_call.py"
+        "label": "Open first-call.py"
       }
     },
     {
@@ -85,9 +85,9 @@
       "language": "python",
       "cassette": "agent-l1-three-answers",
       "instructions": "Ask the SAME question three times in a loop and print all three answers. Use a for loop.",
-      "starterCode": "from classlab import ai\n\nquestion = \"In one sentence: what makes a good sandwich?\"\n\n# YOUR TURN: ask the same question 3 times and print each answer.\n# Use a for loop. Print the answer number too, like:  1: <answer>\nanswer = await ai.ask(question)\nprint(answer)\n",
+      "starterCode": "from classlab import ai\n\nquestion = \"Name ONE thing that makes a sandwich great.\"\n\n# YOUR TURN: ask the same question 3 times and print each answer.\n# Use a for loop. Print the answer number too, like:  1: <answer>\nanswer = await ai.ask(question)\nprint(answer)\n",
       "validator": "stdout_contains_all:1:,2:,3: && require_construct:for",
-      "intendedSolution": "from classlab import ai\n\nquestion = \"In one sentence: what makes a good sandwich?\"\n\nfor n in range(3):\n    answer = await ai.ask(question)\n    print(str(n + 1) + \": \" + answer)\n",
+      "intendedSolution": "from classlab import ai\n\nquestion = \"Name ONE thing that makes a sandwich great.\"\n\nfor n in range(3):\n    answer = await ai.ask(question)\n    print(str(n + 1) + \": \" + answer)\n",
       "theory": {
         "title": "Same question. Different answers.",
         "body": "You just sent the **identical** request three times and got three different replies.\n\nNothing broke. This is what a model does.\n\nEvery API you have called before this was a promise: same request, same response. `GET /weather?city=Delhi` returns the same weather to you and to the person next to you.\n\nA model makes no such promise. It is **non-deterministic**, there is randomness inside it, on purpose, because that is what makes it useful for writing rather than looking up.\n\nSo every habit you built in module 5 needs re-examining. Starting with the biggest one, in the next step."
@@ -98,7 +98,7 @@
       },
       "cta": {
         "action": "open-editor",
-        "label": "Open three_times.py"
+        "label": "Open three-times.py"
       }
     },
     {
