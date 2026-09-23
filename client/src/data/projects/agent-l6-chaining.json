@@ -56,7 +56,7 @@
       "cassette": "agent-l6-chain",
       "instructions": "Run all three steps in a for loop, feeding the previous answer into the next prompt. Print each one labelled PLAN:, DO:, CHECK:.",
       "starterCode": "from classlab import ai\n\nsteps = [\n    (\"PLAN\", \"PLAN the job: watering the plants. List what is involved.\"),\n    (\"DO\", \"DO the next step.\"),\n    (\"CHECK\", \"CHECK the work.\"),\n]\n\n# YOUR TURN: loop over steps. Keep the last answer in a variable and add it to\n# the next prompt, so each step knows what the one before it found.\nlabel, prompt = steps[0]\nprint(label + \":\", await ai.ask(prompt))\n",
-      "validator": "stdout_contains_all:PLAN:,DO:,CHECK:,Job done && require_construct:for",
+      "validator": "stdout_contains_all:PLAN:,DO:,CHECK:,Job done && require_construct:for && require_call:ask",
       "intendedSolution": "from classlab import ai\n\nsteps = [\n    (\"PLAN\", \"PLAN the job: watering the plants. List what is involved.\"),\n    (\"DO\", \"DO the next step.\"),\n    (\"CHECK\", \"CHECK the work.\"),\n]\n\nlast = \"\"\nfor label, prompt in steps:\n    answer = await ai.ask(prompt + \" Previous: \" + last)\n    print(label + \":\", answer)\n    last = answer\n",
       "theory": {
         "title": "Carry the answer forward",
