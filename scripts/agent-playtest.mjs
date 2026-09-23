@@ -21,6 +21,29 @@ const PORT = process.env.PORT || "5191";
 const { requirePreviewServer } = await import("./lib/preflight-preview.mjs");
 await requirePreviewServer(PORT);
 const DIR = new URL("../client/src/data/projects/", import.meta.url);
+
+/* The harness assumes every lesson opens UNPLAYED. It does, as long as the API
+ * has no CLASSLAB_BYPASS_USER_ID: without an identity /api/state 401s, nothing
+ * is saved, and each context starts clean. Point it at a real account and the
+ * workspace hydrates that account's saved progress instead — a finished lesson
+ * then re-opens on its LAST step and every step assertion fails at once, which
+ * reads like fourteen broken steps rather than one wrong env var. Say so. */
+try {
+  const r = await fetch(`http://localhost:${PORT}/api/state`, { headers: { "X-Classlab-Bypass": "1" } });
+  if (r.ok) {
+    const { projectStates = [] } = await r.json();
+    const saved = projectStates.filter((s) => s.project_id?.startsWith("agent-l"));
+    if (saved.length) {
+      console.log(
+        `\n!!  The API is authenticated and already holds saved progress for ${saved.length} agent lesson(s):\n` +
+        `!!  ${saved.map((s) => s.project_id).join(", ")}\n` +
+        `!!  Those lessons will RESUME instead of starting clean and their step checks will fail.\n` +
+        `!!  Restart the API without CLASSLAB_BYPASS_USER_ID to play them from the top.\n`,
+      );
+    }
+  }
+} catch { /* no API at all is the normal, expected case */ }
+
 const only = process.argv.includes("--only") ? process.argv[process.argv.indexOf("--only") + 1] : null;
 const SHOTS = process.env.SHOTS;
 
@@ -72,6 +95,8 @@ const browser = await chromium.launch({ ...(process.env.CHROMIUM ? { executableP
   check("no page errors on the way in", jErrors.length === 0, jErrors.slice(0, 2).join(" | "));
   await ctx.close();
 }
+// One report is enough to prove the path; ten would just be noise in the table.
+let reportSent = false;
 const files = (await readdir(DIR)).filter((f) => /^agent-l\d.*\.json$/.test(f)).sort(
   (a, b) => (+a.match(/l(\d+)/)[1]) - (+b.match(/l(\d+)/)[1]),
 );
@@ -104,6 +129,11 @@ for (const f of files) {
     await page.waitForTimeout(1500);
     check("intro overlay closes", (await page.locator("div.fixed.inset-0").count()) === 0);
   }
+
+  // Report-a-problem is teacher/admin only (lib/roles.ts), so it must be there
+  // for the session this runs as.
+  const reportBtn = page.locator('button[aria-label="Report a problem"]');
+  check("Report a problem is reachable from the lesson", (await reportBtn.count()) > 0);
 
   // Walk the lesson SEQUENTIALLY, the way a student does: each step is reached
   // by finishing the one before it. The steps rail is a collapsed accordion and
@@ -201,6 +231,31 @@ for (const f of files) {
       if ((await completed()).includes(task.id)) { done = true; break; }
     }
     check(`${label}: the solution COMPLETES the step`, done);
+
+    // File one report from a solved code step, so it carries code the child
+    // actually typed. Assert the RESPONSE, not the confirmation: submit is
+    // fire-and-forget, so the modal says "Thanks, sent!" even when the POST
+    // failed, and the happy message on its own proves nothing.
+    if (!reportSent && done) {
+      reportSent = true;
+      let status = 0;
+      page.on("response", (r) => { if (r.url().includes("/api/report")) status = r.status(); });
+      await page.locator('button[aria-label="Report a problem"]').click({ force: true });
+      await page.waitForTimeout(800);
+      const area = page.locator("button").filter({ hasText: "Lesson text" }).first();
+      check(`${label}: the report modal offers an area to pick`, (await area.count()) > 0);
+      if (await area.count()) {
+        await area.click();
+        await page.waitForTimeout(300);
+        await page.locator("button").filter({ hasText: "Send report" }).first().click({ force: true });
+        for (let k = 0; k < 12 && !status; k++) await page.waitForTimeout(500);
+        check(`${label}: the report reaches the API`, status === 200, `POST /api/report -> ${status || "no request"}`);
+        check(`${label}: and the modal confirms it`, (await page.locator("body").innerText()).includes("Thanks, sent!"));
+        await page.keyboard.press("Escape");
+        await page.waitForTimeout(400);
+      }
+    }
+
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/${lesson.id}-${task.id}.png` });
 
     // Advance past a finished code step.
@@ -210,6 +265,34 @@ for (const f of files) {
 
   const realErrors = pageErrors.filter((e) => !/supabaseUrl/i.test(e));
   check("no page errors", realErrors.length === 0, realErrors.slice(0, 2).join(" | "));
+
+  /* ── phase 2: the way OUT ────────────────────────────────────────────────
+   * A lesson does not end on its last step. The work is supposed to land in
+   * the portfolio, and a teacher who hits a problem reaches for Report. Like
+   * the journey in, neither surface was opened once while this module was
+   * built, so neither was known to work for it. Both are checked here, in the
+   * context that just finished the lesson, so they cost no extra playthrough. */
+  const shipped = await page.evaluate((id) => {
+    try {
+      const s = JSON.parse(localStorage.getItem("class-lab-v1") || "{}");
+      return s?.state?.projects?.[id]?.completedAt ?? null;
+    } catch { return null; }
+  }, lesson.id);
+  check("finishing the last step SHIPS the lesson", !!shipped);
+
+  // The portfolio is where the finished lesson is supposed to appear.
+  await page.goto(`http://localhost:${PORT}/portfolio`, { waitUntil: "domcontentloaded", timeout: 60000 });
+  await page.waitForTimeout(2500);
+  const card = page.locator(`a[href="/projects/${lesson.id}"]`).first();
+  check("the portfolio has a card for the lesson", (await card.count()) > 0);
+  if (await card.count()) {
+    // innerText applies text-transform, so the status reads COMPLETED here.
+    const txt = (await card.innerText()).replace(/\s+/g, " ").trim();
+    const plain = lesson.title.replace(/\s*\p{Extended_Pictographic}.*$/u, "").trim();
+    check("the card names the lesson, not its id", new RegExp(plain.slice(0, 18).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i").test(txt), txt.slice(0, 90));
+    check("the card says the lesson is shipped", /completed/i.test(txt) && /shipped/i.test(txt), txt.slice(0, 90));
+  }
+
   await ctx.close();
 }
 
