@@ -56,16 +56,16 @@
       ],
       "language": "python",
       "cassette": "agent-l2-prose-wrapped",
-      "instructions": "Run this. It asks the model for JSON and parses it. Read the error carefully, then get the answer out so it prints TASK: water the plants.",
+      "instructions": "Run this. It asks the model for JSON and parses it. Read the error, then get the answer out so it prints TASK: Vacuum the living room.",
       "starterCode": "from classlab import ai\nimport json\n\nraw = await ai.ask_json('Reply with JSON only: {\"task\": ..., \"day\": ...} for a weekly chore.')\nprint(\"RAW:\", raw)\n\ndata = json.loads(raw)\nprint(\"TASK:\", data[\"task\"])\n",
-      "validator": "stdout_contains_all:TASK: water the plants",
+      "validator": "stdout_contains_all:TASK: Vacuum the living room",
       "intendedSolution": "from classlab import ai\nimport json\n\nraw = await ai.ask_json('Reply with JSON only: {\"task\": ..., \"day\": ...} for a weekly chore.')\nprint(\"RAW:\", raw)\n\nstart = raw.find(\"{\")\nend = raw.rfind(\"}\")\ndata = json.loads(raw[start:end + 1])\nprint(\"TASK:\", data[\"task\"])\n",
       "theory": {
         "title": "It said yes, and then said more",
-        "body": "You asked for JSON only. Look at what came back:\n\n`Sure! Here is the JSON you asked for: {\"task\":\"water the plants\",\"day\":\"Tuesday\"}`\n\nThe JSON is in there. It is also wrapped in a friendly sentence, and `json.loads` does not care how friendly it is, it raises **JSONDecodeError** on the first character.\n\nThis is not a rare bug. It is one of the most common things a model does, and it is why 'just ask it for JSON' is not an answer.\n\nGet the answer out. The braces tell you where it starts and ends.",
+        "body": "You asked for JSON only. Look at what came back:\n\n```\nHere's a JSON representation for a weekly chore:\n\n```json\n{ \"task\": \"Vacuum the living room\", \"day\": \"Saturday\" }\n```\n```\n\nThe JSON is in there. It is also wrapped in a sentence AND fenced in backticks, and `json.loads` does not care how helpful that is. It raises **JSONDecodeError** on the first character.\n\nThis is not a rare bug. It is one of the most common things a model does, and it is why \"just ask it for JSON\" is not an answer.\n\nGet the answer out. The braces tell you where it starts and ends.",
         "hints": []
       },
-      "teacherNote": "Answer: find the first '{' and the last '}' with raw.find and raw.rfind, slice between them, then json.loads that slice. Make them READ the traceback first — JSONDecodeError naming the position is the evidence, and this cohort has been reading tracebacks since module 3.",
+      "teacherNote": "Answer: find the first '{' and the last '}' with raw.find and raw.rfind, slice between them, then json.loads that slice. Make them READ the traceback first. This reply is a real recording, and the backtick fence around the JSON is exactly what makes the naive parse fail.",
       "teacherKey": {
         "teaches": "A model asked for JSON may wrap it in prose, and json.loads raises JSONDecodeError on the raw reply."
       },
@@ -87,7 +87,7 @@
       "cassette": "agent-l2-prose-wrapped",
       "instructions": "Rewrite it so the normal case is plain and the broken case is handled. Try json.loads first. Catch JSONDecodeError by name, and only then go hunting for the braces.",
       "starterCode": "from classlab import ai\nimport json\n\nraw = await ai.ask_json('Reply with JSON only: {\"task\": ..., \"day\": ...} for a weekly chore.')\n\n# YOUR TURN:\n#   1. try json.loads(raw) first, most of the time it just works\n#   2. except json.JSONDecodeError, and ONLY that one\n#   3. inside the except, rescue the JSON from between the braces\nprint(\"task is:\")\n",
-      "validator": "stdout_contains_all:task is:,water the plants && require_construct:try && require_except:JSONDecodeError",
+      "validator": "stdout_contains_all:task is:,Vacuum the living room && require_construct:try && require_except:JSONDecodeError",
       "intendedSolution": "from classlab import ai\nimport json\n\nraw = await ai.ask_json('Reply with JSON only: {\"task\": ..., \"day\": ...} for a weekly chore.')\n\ntry:\n    data = json.loads(raw)\nexcept json.JSONDecodeError:\n    start = raw.find(\"{\")\n    end = raw.rfind(\"}\")\n    data = json.loads(raw[start:end + 1])\n\nprint(\"task is:\", data[\"task\"])\n",
       "theory": {
         "title": "Catch the error you mean",

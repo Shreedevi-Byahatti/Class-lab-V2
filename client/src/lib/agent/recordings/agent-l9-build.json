@@ -1,0 +1,35 @@
+{
+  "id": "agent-l9-build",
+  "lessonId": "agent-l9-build",
+  "turns": [
+    {
+      "id": "i1",
+      "response": {
+        "kind": "tool_call",
+        "tool": "do_job",
+        "args": {
+          "what": "water the plants"
+        }
+      },
+      "recorded": {
+        "source": "model",
+        "model": "gpt-4o-mini-2024-07-18",
+        "at": "2026-09-23T03:28:37.174Z",
+        "prompt": "Do the weekly job: water the plants."
+      }
+    },
+    {
+      "id": "i2",
+      "response": {
+        "kind": "text",
+        "text": "The weekly job is complete."
+      },
+      "recorded": {
+        "source": "model",
+        "model": "gpt-4o-mini-2024-07-18",
+        "at": "2026-09-23T03:28:37.881Z",
+        "prompt": "The weekly job is finished. Confirm it in one short sentence."
+      }
+    }
+  ]
+}

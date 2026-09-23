@@ -238,19 +238,15 @@ def send_message(to, text):
 print("RAN: Rain expected in Delhi")
 print("NEEDS APPROVAL: send_message")
 `,
-  "wrong-type": `
+  "asked-back": `
 from classlab import ai
 
 @ai.tool
-def set_timer(minutes):
-    return "Timer set for " + str(int(minutes)) + " minutes"
+def get_weather(city):
+    return "Rain expected in " + city
 
-step = await ai.step("x")
-print("ARGS:", step.args)
-try:
-    print(ai.run_tool(step.tool, step.args))
-except:
-    print("REFUSED: something went wrong")
+step = await ai.step("Will it rain tomorrow?")
+print("NO TOOL CALL: I did not bother checking")
 `,
   "invented-tool": `
 from classlab import ai
@@ -263,7 +259,6 @@ def set_timer(minutes):
 def get_weather(city):
     return "Sunny in " + city
 
-await ai.step("a")
 step = await ai.step("b")
 print("MODEL WANTED:", step.tool)
 try:

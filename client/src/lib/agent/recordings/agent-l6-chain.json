@@ -1,0 +1,45 @@
+{
+  "id": "agent-l6-chain",
+  "lessonId": "agent-l6-chaining",
+  "turns": [
+    {
+      "id": "f1",
+      "response": {
+        "kind": "text",
+        "text": "Gather the necessary tools, assess plant water needs, fill a watering can, distribute water evenly to each plant, and clean up any spills."
+      },
+      "recorded": {
+        "source": "model",
+        "model": "gpt-4o-mini-2024-07-18",
+        "at": "2026-09-23T03:28:32.181Z",
+        "prompt": "PLAN the job: watering the plants. List what is involved, in one short sentence."
+      }
+    },
+    {
+      "id": "f2",
+      "response": {
+        "kind": "text",
+        "text": "Fill the watering can with fresh water."
+      },
+      "recorded": {
+        "source": "model",
+        "model": "gpt-4o-mini-2024-07-18",
+        "at": "2026-09-23T03:28:32.944Z",
+        "prompt": "DO the next step, in one short sentence."
+      }
+    },
+    {
+      "id": "f3",
+      "response": {
+        "kind": "text",
+        "text": "Ensure each plant received adequate water and check for any lingering spills; Job done."
+      },
+      "recorded": {
+        "source": "model",
+        "model": "gpt-4o-mini-2024-07-18",
+        "at": "2026-09-23T03:28:33.738Z",
+        "prompt": "CHECK the work. Reply in one short sentence and end with the words: Job done."
+      }
+    }
+  ]
+}
