@@ -1,0 +1,23 @@
+{
+  "id": "agent-l7-bounds",
+  "lessonId": "agent-l7-guardrails",
+  "turns": [
+    {
+      "id": "h1",
+      "response": {
+        "kind": "tool_call",
+        "tool": "set_timer",
+        "args": {
+          "minutes": 10080
+        }
+      },
+      "recorded": {
+        "source": "model",
+        "model": "gpt-4o-mini-2024-07-18",
+        "at": "2026-09-23T03:28:36.292Z",
+        "prompt": "Remind me to check on the plants in ten weeks."
+      },
+      "teaches": "right tool, right type, and a value far outside anything sensible for this job"
+    }
+  ]
+}

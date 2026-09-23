@@ -148,6 +148,17 @@ class _AI:
         The arguments arrive exactly as the model produced them, wrong types
         included.
         """
+        # A step that was TEXT has no tool name, so this is run_tool(None).
+        # Without this the call reaches the bridge, which raises a JS-side
+        # invariant error and surfaces to the learner as a pyodide JsException
+        # about trace bookkeeping. That is a confusing message for the exact
+        # mistake lesson 5 is about, so name it in Python instead.
+        if not isinstance(name, str):
+            raise TypeError(
+                "run_tool() needs a tool name, but this step was not a tool call "
+                "(step.tool is %r). Check step.type before you use step.tool."
+                % (name,)
+            )
         if name not in self._tools:
             self._bridge.recordToolResult(_json.dumps({"error": "unknown tool: %s" % name}))
             raise KeyError(name)

@@ -1,0 +1,33 @@
+{
+  "id": "agent-l3-vague-vs-sharp",
+  "lessonId": "agent-l3-prompt-is-code",
+  "turns": [
+    {
+      "id": "c1",
+      "response": {
+        "kind": "text",
+        "text": "Watering plants properly depends on several factors, including the type of plants, soil conditions, weather, and the time of year. Here are some general guidelines:\n\n1. **Soil Dryness**: Check the soil moisture before watering. Insert your finger about an inch deep into the soil. If it feels dry at that depth, it’s time to water. If it’s still moist, wait a bit longer.\n\n2. **Time of Day**: Watering in the early morning is generally best, as it allows time for the moisture to be absorbed and reduces evaporation. If morning isn't possible, late afternoon or early evening can also work, but avoid watering late at night, as it can lead to fungal issues.\n\n3. **Weather Conditions**: Consider recent weather patterns. On hot, dry days, plants may need more water. Conversely, if it rained recently, you might not need to water.\n\n4. **Type of Plants**: Different plants have different watering needs. For example, succulents need less water than ferns. Research the specific needs of your plants for the best results.\n\n5. **Season**: During the growing season (spring and summer), many plants will need more frequent watering. In fall and winter, reduce the frequency as growth slows and evaporation decreases.\n\n6. **Pot drainage**: Ensure pots have adequate drainage. Water thoroughly until it drains out of the bottom but avoid letting plants sit in standing water.\n\nBy monitoring these factors, you can establish a consistent watering schedule that ensures your plants remain healthy and thriving."
+      },
+      "recorded": {
+        "source": "model",
+        "model": "gpt-4o-mini-2024-07-18",
+        "at": "2026-09-23T03:28:27.020Z",
+        "prompt": "When should I water the plants?"
+      },
+      "teaches": "a vague prompt gets a chatty answer a program cannot use"
+    },
+    {
+      "id": "c2",
+      "response": {
+        "kind": "text",
+        "text": "Morning"
+      },
+      "recorded": {
+        "source": "model",
+        "model": "gpt-4o-mini-2024-07-18",
+        "at": "2026-09-23T03:28:27.791Z",
+        "prompt": "Answer with one word only, no punctuation, no explanation. When should I water the plants?"
+      }
+    }
+  ]
+}

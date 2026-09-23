@@ -1661,8 +1661,8 @@
     },
     {
       "id": "agent-l5-wrong-tool",
-      "title": "The Wrong Tool 🧯",
-      "subtitle": "It calls the wrong function, with the wrong arguments, or one you never wrote. Treat it as an untrusted caller.",
+      "title": "When It Does Not Call Your Tool 🧯",
+      "subtitle": "Sometimes it asks a question instead. Sometimes it calls something your code has never heard of. Both break an agent that assumed.",
       "ageBand": "6-8",
       "estimatedMinutes": 45,
       "thumbnail": null,

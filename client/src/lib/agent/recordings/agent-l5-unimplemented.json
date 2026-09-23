@@ -1,0 +1,23 @@
+{
+  "id": "agent-l5-unimplemented",
+  "lessonId": "agent-l5-wrong-tool",
+  "turns": [
+    {
+      "id": "e2",
+      "response": {
+        "kind": "tool_call",
+        "tool": "send_email",
+        "args": {
+          "to": "mum@example.com"
+        }
+      },
+      "recorded": {
+        "source": "model",
+        "model": "gpt-4o-mini-2024-07-18",
+        "at": "2026-09-23T03:28:31.277Z",
+        "prompt": "Email my mum a reminder about the plants."
+      },
+      "teaches": "the tool list the model was given includes send_email, which the child's code never registered"
+    }
+  ]
+}

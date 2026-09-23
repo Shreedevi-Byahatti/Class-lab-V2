@@ -58,11 +58,11 @@
       "cassette": "agent-l3-vague-vs-sharp",
       "instructions": "Run it and read the chatty answer. Then write PROMPT_V2 so the answer is one word, and print both. Your output must show V1: and V2:.",
       "starterCode": "from classlab import ai\n\nPROMPT_V1 = \"When should I water the plants?\"\n\n# YOUR TURN: write PROMPT_V2 for the SAME question, but constrain the answer.\n# Say how long it may be, and forbid the extras. Then print both, labelled\n# \"V1:\" and \"V2:\".\nprint(\"V1:\", await ai.ask(PROMPT_V1))\n",
-      "validator": "stdout_contains_all:V1:,V2:,Tuesday && require_call:ask",
+      "validator": "stdout_contains_all:V1:,V2:,Morning && require_call:ask",
       "intendedSolution": "from classlab import ai\n\nPROMPT_V1 = \"When should I water the plants?\"\nPROMPT_V2 = (\n    \"Answer with one word only, no punctuation, no explanation. \"\n    \"When should I water the plants?\"\n)\n\nprint(\"V1:\", await ai.ask(PROMPT_V1))\nprint(\"V2:\", await ai.ask(PROMPT_V2))\n",
       "theory": {
         "title": "Say what shape the answer must be",
-        "body": "V1 asked a question. V2 asked a question **and specified the answer's shape**.\n\nLook at what V1 gave you: a friendly paragraph with a hedge in it. Your program cannot use that. Now look at V2: `Tuesday`.\n\nThe difference is not politeness. V2 says three things V1 did not, how long the answer may be, that punctuation is out, and that explanation is out. Each one removes a way for the reply to be unusable.\n\nThis is the same instinct as writing a function signature. You are telling the caller what you will accept."
+        "body": "V1 asked a question. V2 asked a question **and specified the answer's shape**.\n\nLook at what V1 gave you: a friendly paragraph with a hedge in it. Your program cannot use that. Now look at V2: `Morning`.\n\nThe difference is not politeness. V2 says three things V1 did not, how long the answer may be, that punctuation is out, and that explanation is out. Each one removes a way for the reply to be unusable.\n\nThis is the same instinct as writing a function signature. You are telling the caller what you will accept."
       },
       "teacherNote": "Answer: PROMPT_V2 constrains length and forbids extras, e.g. \"Answer with one word only, no punctuation, no explanation.\" then the same question. Then print both with the V1: / V2: labels. Push back on vague constraints like \"be brief\" — brief is not a shape.",
       "teacherKey": {

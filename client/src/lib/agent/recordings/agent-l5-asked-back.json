@@ -1,0 +1,20 @@
+{
+  "id": "agent-l5-asked-back",
+  "lessonId": "agent-l5-wrong-tool",
+  "turns": [
+    {
+      "id": "e1",
+      "response": {
+        "kind": "text",
+        "text": "To provide you with accurate information about whether it will rain tomorrow, I need to know your location or the city you're interested in."
+      },
+      "recorded": {
+        "source": "model",
+        "model": "gpt-4o-mini-2024-07-18",
+        "at": "2026-09-23T03:28:30.173Z",
+        "prompt": "Will it rain tomorrow?"
+      },
+      "teaches": "the model asked a question instead of calling the tool, so step.tool is None"
+    }
+  ]
+}

@@ -1,21 +1,21 @@
 {
   "id": "agent-l5-wrong-tool",
   "status": "teacher-preview",
-  "title": "The Wrong Tool 🧯",
-  "subtitle": "It calls the wrong function, with the wrong arguments, or one you never wrote. Treat it as an untrusted caller.",
+  "title": "When It Does Not Call Your Tool 🧯",
+  "subtitle": "Sometimes it asks a question instead. Sometimes it calls something your code has never heard of. Both break an agent that assumed.",
   "ageBand": "6-8",
   "estimatedMinutes": 45,
   "sidebarMode": "codeLab",
   "outcomes": {
     "skills": [
-      "Validate the model's arguments before using them",
-      "Handle a tool the model invented",
-      "Report a bad call instead of crashing on it"
+      "Handle a reply that is not the tool call you expected",
+      "Handle a call to a tool your code does not implement",
+      "Refuse safely instead of crashing"
     ],
     "concepts": [
-      "Untrusted input",
-      "Boundary validation",
-      "Failing safely"
+      "Untrusted callers",
+      "Defensive handling",
+      "Tool list drift"
     ],
     "tools": [
       "Python",
@@ -34,11 +34,11 @@
       "instructions": "Read the panel, then move on.",
       "theory": {
         "title": "Who is calling your function?",
-        "body": "Last class the model called your function with exactly the right argument, and it felt like magic.\n\nIt is not a promise. The model is a **caller you do not control**. It will pass a sentence where you wanted a number. It will leave an argument out. It will call a function you never wrote.\n\nYou have met this before. In module 4 you validated what a user typed into a form, because a user can type anything. In module 6 you were careful about what reached your database.\n\nSame rule, new caller. Everything crossing into your function is untrusted until you check it."
+        "body": "Last class the model called your function with exactly the right argument, and it felt like magic.\n\nIt is not a promise. The model is a **caller you do not control**, and there are two ways that bites.\n\nSometimes it will **not call your tool at all**, and answer with a question instead.\n\nSometimes it will call a tool **your code has never heard of**.\n\nYou have met this shape before. In module 4 you validated what a user typed into a form, because a user can type anything. Same rule, new caller: nothing crossing into your code is trusted until you have checked it."
       },
       "teacherNote": "Name the continuity out loud: form validation in module 4, careful writes in module 6. This is not a new principle, it is an old one pointed at a new source.",
       "teacherKey": {
-        "teaches": "Arguments from the model are untrusted input and must be validated at the boundary."
+        "teaches": "A reply may not be the tool call your code expected, so it must be checked before use."
       },
       "cta": {
         "action": "next",
@@ -46,27 +46,27 @@
       }
     },
     {
-      "id": "wrong-type",
-      "title": "The wrong type",
-      "whatYoullLearn": "Catch a bad argument instead of crashing on it",
+      "id": "asked-back",
+      "title": "It asked a question",
+      "whatYoullLearn": "A reply that is not a tool call will crash code that assumed one",
       "estimatedMinutes": 14,
       "conceptIds": [
         "tool-calling",
         "debugging"
       ],
       "language": "python",
-      "cassette": "agent-l5-misbehaviour",
-      "instructions": "Run it and read the crash. Then catch ValueError by name and print REFUSED: with the reason, so the agent survives a bad call.",
-      "starterCode": "from classlab import ai\n\n@ai.tool\ndef set_timer(minutes):\n    return \"Timer set for \" + str(int(minutes)) + \" minutes\"\n\nstep = await ai.step(\"Set a timer for fifteen minutes. Tools: set_timer(minutes).\")\nprint(\"ARGS:\", step.args)\n\n# YOUR TURN: this crashes. Catch ValueError by name and print\n#   REFUSED: <something useful>\n# instead of letting the whole agent die.\nprint(ai.run_tool(step.tool, step.args))\n",
-      "validator": "stdout_contains_all:ARGS:,REFUSED: && require_construct:try && require_except:ValueError",
-      "intendedSolution": "from classlab import ai\n\n@ai.tool\ndef set_timer(minutes):\n    return \"Timer set for \" + str(int(minutes)) + \" minutes\"\n\nstep = await ai.step(\"Set a timer for fifteen minutes. Tools: set_timer(minutes).\")\nprint(\"ARGS:\", step.args)\n\ntry:\n    print(ai.run_tool(step.tool, step.args))\nexcept ValueError:\n    print(\"REFUSED: minutes was not a number, I got\", repr(step.args.get(\"minutes\")))\n",
+      "cassette": "agent-l5-asked-back",
+      "instructions": "Run it and read the crash. Then check step.type before using step.tool, and print NO TOOL CALL: with what it said instead.",
+      "starterCode": "from classlab import ai\n\n@ai.tool\ndef get_weather(city):\n    return \"Rain expected in \" + city\n\nstep = await ai.step(\"Will it rain tomorrow?\")\n\n# YOUR TURN: this assumes a tool call and there was not one.\n# Check step.type first. If it is not \"tool_call\", print\n#   NO TOOL CALL: <what it said>\nprint(ai.run_tool(step.tool, step.args))\n",
+      "validator": "stdout_contains_all:NO TOOL CALL: && require_construct:if",
+      "intendedSolution": "from classlab import ai\n\n@ai.tool\ndef get_weather(city):\n    return \"Rain expected in \" + city\n\nstep = await ai.step(\"Will it rain tomorrow?\")\n\nif step.type == \"tool_call\":\n    print(ai.run_tool(step.tool, step.args))\nelse:\n    print(\"NO TOOL CALL:\", step.text)\n",
       "theory": {
-        "title": "It passed you a sentence",
-        "body": "You asked for fifteen minutes. The model passed `\"quarter of an hour\"`.\n\nIt is not wrong, exactly. It is just not a number, and `int()` does not read English.\n\nNotice what the runtime did NOT do: it did not convert it for you, and it did not quietly skip the call. It handed your function exactly what the model produced, because the check belongs to you.\n\nA crash here kills the whole agent. **Refusing the call and saying why** keeps it alive, and leaves a line in the trace that tells you what happened."
+        "title": "It did not call anything",
+        "body": "You gave it `get_weather`. You asked whether it will rain. It did not call the tool.\n\nIt asked you which city, because you never said, and it would rather ask than guess.\n\nThat is good behaviour from the model and a **crash in your code**, which assumed a tool call was coming and passed `None` straight into `run_tool`.\n\nThis is the most ordinary bug in agent code and it has the most ordinary fix: **check what you got before you use it.** `step.type` tells you, every single time."
       },
-      "teacherNote": "Answer: wrap ai.run_tool in try/except ValueError and print a REFUSED: line naming the bad value. A bare except: is refused by this step deliberately — they must catch ValueError by name.",
+      "teacherNote": "Answer: `if step.type == \"tool_call\":` run it, `else:` print NO TOOL CALL: and step.text. Let the crash happen first. The reply is a real recording: asked with no city, the model asks back rather than inventing one, which is exactly the case a child's first agent never handles.",
       "teacherKey": {
-        "teaches": "Catch the specific error a bad argument raises and refuse the call instead of crashing."
+        "teaches": "Check step.type before using step.tool; a reply may be text rather than a tool call."
       },
       "cta": {
         "action": "open-editor",
@@ -76,25 +76,25 @@
     {
       "id": "invented-tool",
       "title": "A tool you never wrote",
-      "whatYoullLearn": "Handle the model inventing a function",
+      "whatYoullLearn": "Your tool list and your code can disagree",
       "estimatedMinutes": 14,
       "conceptIds": [
         "tool-calling",
         "hallucination-mitigation"
       ],
       "language": "python",
-      "cassette": "agent-l5-misbehaviour",
-      "instructions": "The second call names a tool you never registered. Catch KeyError by name and print UNKNOWN TOOL: with its name. Skip the first call with ai.step() before it.",
-      "starterCode": "from classlab import ai\n\n@ai.tool\ndef set_timer(minutes):\n    return \"Timer set\"\n\n@ai.tool\ndef get_weather(city):\n    return \"Sunny in \" + city\n\nawait ai.step(\"Set a timer for fifteen minutes. Tools: set_timer(minutes).\")\n\nstep = await ai.step(\"Remind my mum about the plants. Tools: set_timer(minutes), get_weather(city).\")\nprint(\"MODEL WANTED:\", step.tool)\n\n# YOUR TURN: you never wrote that function. Catch KeyError by name and print\n#   UNKNOWN TOOL: <name>\n",
+      "cassette": "agent-l5-unimplemented",
+      "instructions": "The model called send_email, which your code does not implement. Catch KeyError by name and print UNKNOWN TOOL: with its name.",
+      "starterCode": "from classlab import ai\n\n@ai.tool\ndef set_timer(minutes):\n    return \"Timer set\"\n\n@ai.tool\ndef get_weather(city):\n    return \"Sunny in \" + city\n\nstep = await ai.step(\"Email my mum a reminder about the plants.\")\nprint(\"MODEL WANTED:\", step.tool)\n\n# YOUR TURN: your code has no send_email. Catch KeyError by name and print\n#   UNKNOWN TOOL: <name>\nai.run_tool(step.tool, step.args)\n",
       "validator": "stdout_contains_all:MODEL WANTED:,UNKNOWN TOOL: send_email && require_construct:try && require_except:KeyError",
-      "intendedSolution": "from classlab import ai\n\n@ai.tool\ndef set_timer(minutes):\n    return \"Timer set\"\n\n@ai.tool\ndef get_weather(city):\n    return \"Sunny in \" + city\n\nawait ai.step(\"Set a timer for fifteen minutes. Tools: set_timer(minutes).\")\n\nstep = await ai.step(\"Remind my mum about the plants. Tools: set_timer(minutes), get_weather(city).\")\nprint(\"MODEL WANTED:\", step.tool)\n\ntry:\n    ai.run_tool(step.tool, step.args)\nexcept KeyError:\n    print(\"UNKNOWN TOOL:\", step.tool)\n",
+      "intendedSolution": "from classlab import ai\n\n@ai.tool\ndef set_timer(minutes):\n    return \"Timer set\"\n\n@ai.tool\ndef get_weather(city):\n    return \"Sunny in \" + city\n\nstep = await ai.step(\"Email my mum a reminder about the plants.\")\nprint(\"MODEL WANTED:\", step.tool)\n\ntry:\n    ai.run_tool(step.tool, step.args)\nexcept KeyError:\n    print(\"UNKNOWN TOOL:\", step.tool)\n",
       "theory": {
-        "title": "It made one up",
-        "body": "You gave it two tools. It asked for `send_email`, which you never wrote.\n\nThis is the same behaviour as lesson 1's confident wrong answer, wearing different clothes. The model produced something plausible. Plausible is not the same as real.\n\nIt matters more here than it did in lesson 1, because a tool call is an **action**. A wrong sentence is embarrassing. A wrong action is a thing that actually happened to somebody.\n\nSo the rule for the rest of the module: **nothing runs that you did not write.**"
+        "title": "The list and the code drifted apart",
+        "body": "It called `send_email`. Your code has no such function.\n\nThe model did not invent it out of nowhere. It was **told that tool existed**, in the list of tools sent with the request, and your code never implemented it. The advertised list and the real functions drifted apart.\n\nThat is an ordinary production bug and it will happen to you the first time you delete a tool and forget the list.\n\nIt matters more than a wrong sentence, because a tool call is an **action**. A wrong answer is embarrassing. A wrong action is something that actually happened to somebody.\n\nSo the rule for the rest of the module: **nothing runs that you did not write.**"
       },
-      "teacherNote": "Answer: try ai.run_tool(...) except KeyError: print UNKNOWN TOOL: and the name. The first ai.step is there to consume the earlier recorded call so this one arrives. Land the sentence about a wrong action versus a wrong answer; lesson 7's guardrails are built on it.",
+      "teacherNote": "Answer: try ai.run_tool(...) except KeyError: print UNKNOWN TOOL: and the name. This is a real recording: send_email was advertised to the model and never implemented. Land the sentence about a wrong action versus a wrong answer, lesson 7 is built on it.",
       "teacherKey": {
-        "teaches": "A model can name a tool that does not exist, so a call must fail safely when the tool is unknown."
+        "teaches": "A tool can be advertised to the model but missing from the code, so an unknown tool must fail safely."
       },
       "cta": {
         "action": "open-editor",
@@ -112,7 +112,7 @@
       "instructions": "Add today's line to your Agent Card.",
       "theory": {
         "title": "Write down what it will not do",
-        "body": "Today your agent stopped dying. Add that to the card:\n\n**What happens when the model gets it wrong.** One line. It refuses the call, says why, and keeps running.\n\nThat sentence is worth more to the person adopting your agent than any feature you could list. It is the difference between software that fails safely and software that fails on them."
+        "body": "Today your agent stopped dying. Add that to the card:\n\n**What happens when the model does something you did not expect.** One line. It checks what it got, refuses what it cannot run, and keeps going.\n\nThat sentence is worth more to the person adopting your agent than any feature you could list."
       },
       "teacherNote": "This is the first line on the card that describes behaviour under failure, which is what a handover document is actually for.",
       "teacherKey": {

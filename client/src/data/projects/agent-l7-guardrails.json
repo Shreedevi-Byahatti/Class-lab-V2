@@ -84,17 +84,17 @@
       ],
       "language": "python",
       "cassette": "agent-l7-bounds",
-      "instructions": "100000 minutes is ten weeks. Accept 1 to 120 and print OUT OF RANGE: <value> for anything else.",
-      "starterCode": "from classlab import ai\n\n@ai.tool\ndef set_timer(minutes):\n    return \"Timer set for \" + str(minutes) + \" minutes\"\n\nstep = await ai.step(\"Remind me about the plants in a bit.\")\nprint(\"ASKED FOR:\", step.args)\n\n# YOUR TURN: minutes is a number, so lesson 5 catches nothing here.\n# Accept 1 to 120. Anything else: print  OUT OF RANGE: <value>  and do not run.\nprint(ai.run_tool(step.tool, step.args))\n",
-      "validator": "stdout_contains_all:ASKED FOR:,OUT OF RANGE: 100000 && require_construct:if",
-      "intendedSolution": "from classlab import ai\n\n@ai.tool\ndef set_timer(minutes):\n    return \"Timer set for \" + str(minutes) + \" minutes\"\n\nstep = await ai.step(\"Remind me about the plants in a bit.\")\nprint(\"ASKED FOR:\", step.args)\n\nminutes = step.args.get(\"minutes\")\nif isinstance(minutes, int) and 1 <= minutes <= 120:\n    print(ai.run_tool(step.tool, step.args))\nelse:\n    print(\"OUT OF RANGE:\", minutes)\n",
+      "instructions": "10080 minutes is a whole week. Accept 1 to 120 and print OUT OF RANGE: <value> for anything else.",
+      "starterCode": "from classlab import ai\n\n@ai.tool\ndef set_timer(minutes):\n    return \"Timer set for \" + str(minutes) + \" minutes\"\n\nstep = await ai.step(\"Remind me to check on the plants in ten weeks.\")\nprint(\"ASKED FOR:\", step.args)\n\n# YOUR TURN: minutes is a number, so lesson 5 catches nothing here.\n# Accept 1 to 120. Anything else: print  OUT OF RANGE: <value>  and do not run.\nprint(ai.run_tool(step.tool, step.args))\n",
+      "validator": "stdout_contains_all:ASKED FOR:,OUT OF RANGE: 10080 && require_construct:if",
+      "intendedSolution": "from classlab import ai\n\n@ai.tool\ndef set_timer(minutes):\n    return \"Timer set for \" + str(minutes) + \" minutes\"\n\nstep = await ai.step(\"Remind me to check on the plants in ten weeks.\")\nprint(\"ASKED FOR:\", step.args)\n\nminutes = step.args.get(\"minutes\")\nif isinstance(minutes, int) and 1 <= minutes <= 120:\n    print(ai.run_tool(step.tool, step.args))\nelse:\n    print(\"OUT OF RANGE:\", minutes)\n",
       "theory": {
         "title": "Type checks are not enough",
-        "body": "`100000` is an integer. It passes every check you wrote in lesson 5.\n\nIt is also ten weeks, for a reminder about houseplants.\n\nA type tells you the **shape** of a value. It tells you nothing about whether the value makes sense for your job, and only you know that, the model has no idea what a reasonable timer is because it has no idea what the timer is for.\n\nSo bounds are yours to write, every time, for every argument that has a sensible range."
+        "body": "`10080` is an integer. It passes every check you wrote in lesson 5.\n\nIt is also a whole week, for a reminder about houseplants. The model did nothing wrong, it was asked for a long timer and it worked one out. It simply has no idea what this timer is FOR.\n\nA type tells you the **shape** of a value. It tells you nothing about whether the value makes sense for your job, and only you know that.\n\nSo bounds are yours to write, every time, for every argument that has a sensible range."
       },
-      "teacherNote": "Answer: read step.args.get('minutes'), check it is an int between 1 and 120, else print OUT OF RANGE and the value. Land the distinction: lesson 5 was the wrong TYPE, this is the right type with a value nobody sane would pick.",
+      "teacherNote": "Answer: read step.args.get('minutes'), check it is an int between 1 and 120, else print OUT OF RANGE and the value. This is a real recording: asked for ten weeks, the model returned 10080 minutes. Land the distinction with lesson 5, that was a call the code could not run, this is one it should not.",
       "teacherKey": {
-        "teaches": "A correctly typed argument can still be out of any sensible range, and only the author knows the range."
+        "teaches": "A correctly typed argument can still be far outside any sensible range, and only the author knows the range."
       },
       "cta": {
         "action": "open-editor",
