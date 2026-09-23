@@ -34,7 +34,7 @@
       "instructions": "Read the panel, then move on.",
       "theory": {
         "title": "Who is calling your function?",
-        "body": "Last class the model called your function with exactly the right argument, and it felt like magic.\n\nIt is not a promise. The model is a **caller you do not control**, and there are two ways that bites.\n\nSometimes it will **not call your tool at all**, and answer with a question instead.\n\nSometimes it will call a tool **your code has never heard of**.\n\nYou have met this shape before. In module 4 you validated what a user typed into a form, because a user can type anything. Same rule, new caller: nothing crossing into your code is trusted until you have checked it.",
+        "body": "The model is a caller you do not control. Sometimes it will not call your tool at all; sometimes it will call one your code has never heard of.",
         "beats": [
           {
             "type": "concept",
@@ -43,6 +43,7 @@
               "text": "Your function now has a caller you did not write and cannot fix.",
               "points": [
                 "Check the shape before you use it",
+                "Sometimes it calls a tool your code has never heard of",
                 "Handle the branch you did not plan for"
               ],
               "diagram": "agent-unhandled-branch"
@@ -96,7 +97,7 @@
       "intendedSolution": "from classlab import ai\n\n@ai.tool\ndef get_weather(city):\n    return \"Rain expected in \" + city\n\nstep = await ai.step(\"Will it rain tomorrow?\")\n\nif step.type == \"tool_call\":\n    print(ai.run_tool(step.tool, step.args))\nelse:\n    print(\"NO TOOL CALL:\", step.text)\n",
       "theory": {
         "title": "It did not call anything",
-        "body": "You gave it `get_weather`. You asked whether it will rain. It did not call the tool.\n\nIt asked you which city, because you never said, and it would rather ask than guess.\n\nThat is good behaviour from the model and a **crash in your code**, which assumed a tool call was coming and passed `None` straight into `run_tool`.\n\nThis is the most ordinary bug in agent code and it has the most ordinary fix: **check what you got before you use it.** `step.type` tells you, every single time."
+        "body": "You asked whether it will rain. It did not call the tool, it asked you which city, because you never said.\n\nGood behaviour from the model, and a **crash in your code**, which assumed a tool call was coming. `step.type` tells you what you got, every single time."
       },
       "teacherNote": "Answer: `if step.type == \"tool_call\":` run it, `else:` print NO TOOL CALL: and step.text. Let the crash happen first. The reply is a real recording: asked with no city, the model asks back rather than inventing one, which is exactly the case a child's first agent never handles.",
       "teacherKey": {
@@ -124,7 +125,7 @@
       "intendedSolution": "from classlab import ai\n\n@ai.tool\ndef set_timer(minutes):\n    return \"Timer set\"\n\n@ai.tool\ndef get_weather(city):\n    return \"Sunny in \" + city\n\nstep = await ai.step(\"Email my mum a reminder about the plants.\")\nprint(\"MODEL WANTED:\", step.tool)\n\ntry:\n    ai.run_tool(step.tool, step.args)\nexcept KeyError:\n    print(\"UNKNOWN TOOL:\", step.tool)\n",
       "theory": {
         "title": "The list and the code drifted apart",
-        "body": "It called `send_email`. Your code has no such function.\n\nThe model did not invent it out of nowhere. It was **told that tool existed**, in the list of tools sent with the request, and your code never implemented it. The advertised list and the real functions drifted apart.\n\nThat is an ordinary production bug and it will happen to you the first time you delete a tool and forget the list.\n\nIt matters more than a wrong sentence, because a tool call is an **action**. A wrong answer is embarrassing. A wrong action is something that actually happened to somebody.\n\nSo the rule for the rest of the module: **nothing runs that you did not write.**"
+        "body": "It called `send_email`. Your code has no such function, because the advertised tool list and the real functions drifted apart.\n\nThat matters more than a wrong sentence: a wrong answer is embarrassing, a wrong **action** is something that happened to somebody.\n\nSo: **nothing runs that you did not write.**"
       },
       "teacherNote": "Answer: try ai.run_tool(...) except KeyError: print UNKNOWN TOOL: and the name. This is a real recording: send_email was advertised to the model and never implemented. Land the sentence about a wrong action versus a wrong answer, lesson 7 is built on it.",
       "teacherKey": {
@@ -146,7 +147,7 @@
       "instructions": "Add today's line to your Agent Card.",
       "theory": {
         "title": "Write down what it will not do",
-        "body": "Today your agent stopped dying. Add that to the card:\n\n**What happens when the model does something you did not expect.** One line. It checks what it got, refuses what it cannot run, and keeps going.\n\nThat sentence is worth more to the person adopting your agent than any feature you could list."
+        "body": "Add one line: **what happens when the model does something you did not expect.** It checks what it got, refuses what it cannot run, and keeps going."
       },
       "teacherNote": "This is the first line on the card that describes behaviour under failure, which is what a handover document is actually for.",
       "teacherKey": {

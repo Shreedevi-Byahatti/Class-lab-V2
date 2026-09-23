@@ -35,7 +35,7 @@
       "instructions": "Read the panel, then move on. No code in this step.",
       "theory": {
         "title": "The switch flips",
-        "body": "For fifty classes AI has been switched off or restricted. You typed every line of your command-line tool, your website, your API app and your database app, and you explained them.\n\nThat stops now. From this module you have **full command** of AI.\n\nThere are two AIs in this room and you must never confuse them.\n\n**Concy** is your mentor. Concy will not write your code. It asks the next question and reviews what you wrote.\n\n**The model in your program** is different. It is a dependency you call, like the weather API in module 5. It will do anything you ask it to, including the wrong thing. **You own what it does.**\n\nThat is the whole deal. You get the power, and you carry the responsibility for the output.",
+        "body": "AI stops being restricted from this module. Concy still refuses to write your code. The model in your program refuses nothing, and you own what it does.",
         "beats": [
           {
             "type": "concept",
@@ -76,7 +76,7 @@
       "intendedSolution": "from classlab import ai\n\n# await, because a model call is a network call.\n# You met await in module 5. Same idea.\nanswer = await ai.ask(\"Name ONE thing that makes a sandwich great.\")\nprint(\"ANSWER:\", answer)\n",
       "theory": {
         "title": "It is just a call",
-        "body": "`ai.ask(...)` sends your text to a language model and gives you back its reply.\n\nYou `await` it because it is a network call, exactly like the `fetch` you wrote in module 5.\n\nNothing here is new. That is the point of this step, the surprise is in the next one.",
+        "body": "`ai.ask(...)` sends your text to a model and hands back its reply. You `await` it because it is a network call.",
         "beats": [
           {
             "type": "concept",
@@ -118,7 +118,7 @@
       "intendedSolution": "from classlab import ai\n\nquestion = \"Name ONE thing that makes a sandwich great.\"\n\nfor n in range(3):\n    answer = await ai.ask(question)\n    print(str(n + 1) + \": \" + answer)\n",
       "theory": {
         "title": "Same question. Different answers.",
-        "body": "You just sent the **identical** request three times and got three different replies.\n\nNothing broke. This is what a model does.\n\nEvery API you have called before this was a promise: same request, same response. `GET /weather?city=Delhi` returns the same weather to you and to the person next to you.\n\nA model makes no such promise. It is **non-deterministic**, there is randomness inside it, on purpose, because that is what makes it useful for writing rather than looking up.\n\nSo every habit you built in module 5 needs re-examining. Starting with the biggest one, in the next step."
+        "body": "You sent the **identical** request three times and got three different replies. Nothing broke.\n\nEvery API before this one promised: same request, same response. A model makes no such promise. It is **non-deterministic** on purpose, and that is what makes it useful for writing rather than looking up."
       },
       "teacherNote": "Answer: a for loop over range(3), printing n+1 and the answer. Do not let them conclude something is broken. Three different answers to one question IS the correct behaviour, and the whole module is about engineering on top of it.",
       "teacherKey": {
@@ -140,7 +140,7 @@
       "instructions": "Read the panel and answer the question. No code in this step.",
       "theory": {
         "title": "The failure you cannot catch",
-        "body": "In module 5 you handled failure with status codes. `404` means it is not there. `500` means the server broke. `429` means slow down. Your code checked the status and reacted.\n\nA model gives you **200 OK** and a confident, well-written, completely wrong answer.\n\nThere is no status code for *wrong*. There is no exception to catch. The reply that is false looks exactly like the reply that is true, same shape, same confidence, same 200.\n\nThat is the problem this whole module is about. You already know how to call an API. This one lies to you and never errors.\n\nEverything you build from here, structured output, tools, guardrails, exists because of this one fact.",
+        "body": "There is no status code for wrong. The false reply and the true one are both 200.",
         "beats": [
           {
             "type": "concept",
@@ -196,7 +196,7 @@
       "instructions": "Read the panel. Next class you make the reply something a program can actually use.",
       "theory": {
         "title": "Where this goes",
-        "body": "Today you called a model from your own program, proved it answers differently every time, and named the reason your module 5 habits will not save you: **there is no status code for wrong**.\n\nRight now you have a machine that produces a paragraph. A paragraph is useless to a program, you cannot index it, loop over it, or store it in your database.\n\nNext class you make it produce something your code can actually use. And you meet the first way it will let you down."
+        "body": "Today you called a model from your own program, proved it answers differently every time, and named the reason your module 5 habits will not save you.\n\nNext class you make the reply into something a program can actually use."
       },
       "teacherNote": "Close on the gap: a paragraph is not data. That is exactly what lesson 2 opens on.",
       "teacherKey": {
