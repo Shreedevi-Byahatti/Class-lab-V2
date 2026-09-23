@@ -142,11 +142,43 @@ for (const f of (await readdir(PROJ)).filter((n) => n.endsWith(".json"))) {
   }
 }
 
+/* ── C · a module manifest must agree with its lesson files ─────────────── */
+// The manifest is what a TEACHER reads on the module page; the lesson file is
+// what a child plays. Nothing compared them, so renaming a lesson left the
+// module page advertising the old title, concept and summary. Caught only by
+// opening the page.
+const MODDIR = new URL("../client/src/data/modules/", import.meta.url);
+let manifestLessons = 0;
+for (const f of (await readdir(MODDIR)).filter((n) => n.endsWith(".json"))) {
+  let mod;
+  try { mod = JSON.parse(await readFile(new URL(f, MODDIR), "utf8")); } catch { continue; }
+  for (const l of mod.lessons ?? []) {
+    // A "placeholder" entry is a deliberate coming-soon row; it may name a
+    // projectId that does not exist yet (tiny-l10-capstone does).
+    if (!l.projectId || l.status === "placeholder") continue;
+    manifestLessons += 1;
+    let lesson;
+    try { lesson = JSON.parse(await readFile(new URL(`${l.projectId}.json`, PROJ), "utf8")); }
+    catch { problems.push(`${mod.id}: lesson ${l.n} is not a placeholder but names projectId "${l.projectId}", which has no lesson file`); continue; }
+    // Two shipped conventions, neither of them drift: the lesson file may lead
+    // with "Lesson N · " (the module page renders the number itself) and may
+    // end with an emoji. Strip both, then the names must match.
+    const clean = (lesson.title || "")
+      .replace(/^\s*Lesson\s+\d+\s*[·:\-]\s*/iu, "")
+      .replace(/\s*\p{Extended_Pictographic}[\uFE0F\u200D\p{Extended_Pictographic}]*\s*$/u, "")
+      .trim();
+    if (l.title && clean && l.title.trim() !== clean) {
+      problems.push(`${mod.id}: lesson ${l.n} is "${l.title}" in the module manifest but "${clean}" in the lesson file — the module page would advertise the wrong name`);
+    }
+  }
+}
+
 if (problems.length) {
   console.error("\n✗ lesson consistency FAILED\n  - " + problems.join("\n  - ") + "\n");
   process.exit(1);
 }
 console.log(
   `✓ lesson consistency: ${labelsChecked} cta label(s) name their real file · ` +
-    `${outputsChecked} declared output(s) are storable`,
+    `${outputsChecked} declared output(s) are storable · ` +
+    `${manifestLessons} manifest lesson(s) match their file`,
 );

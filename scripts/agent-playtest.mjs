@@ -31,6 +31,47 @@ const check = (name, ok, detail = "") => {
 };
 
 const browser = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}) });
+
+/* ── phase 0: the JOURNEY, before any lesson ─────────────────────────────────
+ * Every track of this module's QA deep-linked to /projects/<id>, so the path a
+ * person actually takes — projects list, module card, module page, Play — was
+ * never loaded once. Two bugs shipped to staging in that gap: the module page
+ * redirected to /projects because ModulePage held a hand-written map of
+ * manifests, and lesson 5's name in the module manifest was the one it had
+ * before it was rewritten. Both are invisible from inside a lesson.
+ *
+ * So the harness now enters the way a teacher does, and "ALL PLAYED" means the
+ * lessons were reached, not just opened by URL. */
+{
+  const modPath = new URL("../client/src/data/modules/build-an-ai-agent.json", import.meta.url);
+  const mod = JSON.parse(await readFile(modPath, "utf8"));
+  console.log(`\n=== the journey in ===`);
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 950 } });
+  const page = await ctx.newPage();
+  const jErrors = [];
+  page.on("pageerror", (e) => { if (!/supabaseUrl/i.test(e.message)) jErrors.push(e.message.slice(0, 90)); });
+
+  await page.goto(`http://localhost:${PORT}/projects?bypass=on`, { waitUntil: "domcontentloaded", timeout: 60000 });
+  await page.waitForTimeout(5000);
+  check("the projects page lists the module", (await page.locator("body").innerText()).includes(mod.title));
+
+  const card = page.locator("a,button").filter({ hasText: mod.title }).first();
+  check("the module card is clickable", (await card.count()) > 0);
+  if (await card.count()) { await card.click({ force: true }); await page.waitForTimeout(4000); }
+  check(`it reaches /modules/${mod.id}`, page.url().includes(`/modules/${mod.id}`), page.url());
+
+  const modBody = await page.locator("body").innerText();
+  for (const l of mod.lessons) {
+    if (!l.projectId) continue;
+    check(`lesson ${l.n} is advertised as "${l.title}"`, modBody.includes(l.title));
+  }
+  const first = mod.lessons.find((l) => l.projectId);
+  const play = page.locator("a,button").filter({ hasText: /Play/ }).first();
+  if (await play.count()) { await play.click({ force: true }); await page.waitForTimeout(4500); }
+  check(`Play opens ${first.projectId}`, page.url().includes(`/projects/${first.projectId}`), page.url());
+  check("no page errors on the way in", jErrors.length === 0, jErrors.slice(0, 2).join(" | "));
+  await ctx.close();
+}
 const files = (await readdir(DIR)).filter((f) => /^agent-l\d.*\.json$/.test(f)).sort(
   (a, b) => (+a.match(/l(\d+)/)[1]) - (+b.match(/l(\d+)/)[1]),
 );

@@ -66,12 +66,12 @@
   },
   {
    "n": 5,
-   "title": "The Wrong Tool",
+   "title": "When It Does Not Call Your Tool",
    "concept": "Untrusted callers",
-   "summary": "It calls the wrong tool with the wrong arguments. You harden the boundary.",
+   "summary": "Sometimes it asks a question instead of calling your tool. Sometimes it calls one your code has never heard of. Both break an agent that assumed.",
    "objectives": [
-    "Validate the model's arguments before using them",
-    "Handle a tool the model invented",
+    "Handle a reply that is not the tool call you expected",
+    "Handle a call to a tool your code does not implement",
     "Refuse a bad call instead of crashing"
    ],
    "status": "open",
@@ -118,7 +118,7 @@
   },
   {
    "n": 9,
-   "title": "Build",
+   "title": "Build It",
    "concept": "Engineering",
    "summary": "Your agent, your task, your tools, your guardrails.",
    "objectives": [
