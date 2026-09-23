@@ -473,3 +473,58 @@ heavier stack than either of them. Both engines had to be installed
 
 No page errors in either. A full code step — cassette replay, Python execution,
 grading and completion — works on all three engines.
+
+## T10 · Data, persistence & privacy — PASS, and the last open claim is closed
+
+**`agent_card.pdf` persists.** This was the one thing in the whole module
+resting on reading the route rather than seeing it work. Driven over real HTTP
+against the student output routes, with a minted staging student:
+
+```
+POST agent_card.pdf   -> 200 ACCEPTED
+POST agent_card.txt   -> 400 REJECTED (text/plain is not allowlisted)
+GET  /play/outputs    -> 200  returns: ["agent_card.pdf"]
+```
+
+The second line also **confirms the T4/QA finding retrospectively**: the `.txt`
+the module originally declared really would have been refused on every run. The
+PDF change was necessary, not cosmetic.
+
+*Left behind in staging:* one demo room ("M7 Output Check Room") and one demo
+student, the same footprint `eval-student-outputs-staging.mjs` leaves. Harmless,
+and noted rather than silently abandoned.
+
+**Persistence** (from T4): progress, current step and a half-typed buffer all
+survive a reload, and the lesson resumes on the right step.
+
+**Privacy.** Every recorded response was scanned for emails, phone numbers and
+URLs. One hit: `mum@example.com`, in the L5 tool call. `example.com` is the
+IANA-reserved documentation domain — non-routable and safe to show a child.
+Nothing else.
+
+## T11 · Bug bash — PASS, nothing corrupts
+
+Deliberately hostile, in the real workspace.
+
+| # | Attack | Result |
+|---|---|---|
+| B1 | six rapid Run clicks | completes once, state sane |
+| B2 | 400,000 characters of output | page stays alive |
+| B3 | emoji / accents / CJK in code | renders, and completes with a real call |
+| B4 | two browser tabs on the same lesson | no progress lost |
+| B5 | **offline during a Run** | **completes anyway** |
+| B6 | Run a *later* step's file from an earlier step | grades the file that ran; the cassette follows it |
+| B7 | navigate away mid-Run and return | app alive, progress intact |
+
+**B5 is worth stating as a feature, not just a pass: these lessons work
+offline once loaded**, because every model call replays a local recording.
+On a classroom network that drops, a child keeps working.
+
+**B6 is a regression test for a real bug.** The cassette used to be keyed on the
+rail's current step rather than the file being run; if that regressed, this
+attack would fail on an import the child never wrote. It now grades the file
+that actually ran.
+
+One earlier "failure" was my test, not the product: B3 reported `completed:false`
+because the probe printed the marker without calling `ask`, which
+`require_call:ask` correctly refuses. Re-run with a real call, it completes.
