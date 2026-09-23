@@ -1589,6 +1589,19 @@ const TheoryBeat = z.object({
    *  it's on screen (e.g. "actually clap 5 together; then ask: did we say clap
    *  five times, or clap-5?"). Facilitator-only; never shown to the child. */
   teacherNote: z.string().optional(),
+  /** This step's activity happens AWAY from the screen: interviewing the person
+   *  the agent is for, watching two real users finish a task without help,
+   *  swapping suites with a partner, handing the card over.
+   *
+   *  The pacing gate counts a board, an in-panel puzzle and a code editor as
+   *  the child DOING something, and would otherwise score the ship-day lessons
+   *  as pure reading — when watching somebody use your software without helping
+   *  is the most hands-on fifteen minutes in the module.
+   *
+   *  It is a CLAIM, and a reviewable one: the step's instructions have to ask
+   *  the child to do something WITH A PERSON. Not for a step that says "think
+   *  about it". */
+  handsOnOffScreen: z.boolean().optional(),
   /** Optional explicit beat type tag (self-describing; otherwise inferred from
    *  which fields are present). */
   type: z

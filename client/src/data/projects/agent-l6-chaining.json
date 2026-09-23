@@ -127,7 +127,7 @@
     },
     {
       "id": "card-steps",
-      "title": "Agent Card: how many steps",
+      "title": "Card: how many steps",
       "whatYoullLearn": "Step count is a number worth publishing",
       "estimatedMinutes": 10,
       "conceptIds": [

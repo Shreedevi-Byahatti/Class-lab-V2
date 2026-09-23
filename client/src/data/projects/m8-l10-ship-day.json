@@ -58,7 +58,8 @@
       "cta": {
         "action": "next",
         "label": "Continue"
-      }
+      },
+      "handsOnOffScreen": true
     },
     {
       "id": "print-sheet",
@@ -106,7 +107,8 @@
       "cta": {
         "action": "next",
         "label": "Continue"
-      }
+      },
+      "handsOnOffScreen": true
     },
     {
       "id": "what-you-built",

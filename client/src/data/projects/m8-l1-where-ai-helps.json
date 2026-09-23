@@ -43,7 +43,8 @@
       "cta": {
         "action": "next",
         "label": "Continue"
-      }
+      },
+      "handsOnOffScreen": true
     },
     {
       "id": "decoration-or-job",

@@ -1,7 +1,20 @@
 #!/usr/bin/env node
 /**
- * Every word Teach the Machine asks a six-year-old to use must be explained to
- * them, in the lesson where they first meet it or earlier.
+ * Every word a lesson asks a child to USE must be explained to them first.
+ *
+ * TWO CONTRACTS, because two bands need different strictness.
+ *
+ * Teach the Machine (G1-2) uses the strong one: a term must be explained with
+ * a specific sentence, and that sentence must appear at or before first use.
+ * A six-year-old cannot infer "audit" from context.
+ *
+ * Grades 6-8 uses the ORDERING contract: a term may not appear in child copy
+ * before the lesson that teaches it. Weaker on purpose — an 11-14 year old can
+ * carry a term from a figure or a worked example, so demanding an exact
+ * sentence would be false precision. It still catches the thing that was
+ * actually wrong: a design review found five terms in use before they were
+ * explained, with "rubric" appearing only inside starter code and the child
+ * then asked to choose one.
  *
  * This is not a style rule. Before it existed, the module asked children to
  * "name one limit of your tool" in a Lesson 9 exit check without the word
@@ -16,11 +29,12 @@
  * check fails when a term is used in an earlier lesson than the one that
  * defines it, and when a BANNED word appears in child-facing copy at all.
  *
- *   node scripts/doodle-vocab-check.mjs
+ *   node scripts/vocabulary-check.mjs
  */
 import { readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { cohortsFor, readLesson, assertCoverage } from "./lib/quality-cohorts.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const DIR = join(ROOT, "client", "src", "data", "projects");
@@ -50,6 +64,11 @@ const BANNED = {
 function childStrings(task) {
   const out = [];
   for (const k of ["title", "instructions"]) if (typeof task[k] === "string") out.push([k, task[k]]);
+  // STARTER CODE IS CHILD COPY. It sits in their editor with comments written
+  // straight at them ("# YOUR TURN: pick contains or rubric for each"). A
+  // design review found "rubric" living only there, with the child then asked
+  // to choose one — and this check could not see it.
+  if (typeof task.starterCode === "string") out.push(["starterCode", task.starterCode]);
   // The panel heading is child-facing copy too. It was NOT read here, and
   // "Make your portfolio page" sat in it for the whole of Lesson 9 while this
   // check reported the module clean of the word.
@@ -69,6 +88,8 @@ function childStrings(task) {
 const errors = [];
 const firstUse = {};
 const definedAt = {};
+
+assertCoverage();
 
 ORDER.forEach((id, li) => {
   const lesson = JSON.parse(readFileSync(join(DIR, `${id}.json`), "utf8"));
@@ -90,7 +111,7 @@ ORDER.forEach((id, li) => {
 for (const term of Object.keys(TERMS)) {
   const used = firstUse[term];
   const def = definedAt[term];
-  if (!used) continue; // not used at all is fine
+  if (!used) continue;
   if (!def) {
     errors.push(`"${term}" is used at L${used.n} ${used.task} (${used.where}) and never explained to the child\n      ${used.text.slice(0, 90)}`);
   } else if (def.n > used.n) {
@@ -98,12 +119,43 @@ for (const term of Object.keys(TERMS)) {
   }
 }
 
+// ── the ORDERING contract, for cohorts that declare `terms` ────────────────
+let ordered = 0;
+for (const cohort of cohortsFor("vocab")) {
+  if (!cohort.terms) continue;
+  const index = new Map(cohort.lessons.map((id, i) => [id, i]));
+  for (const [term, teachesIn] of Object.entries(cohort.terms)) {
+    ordered++;
+    const taughtAt = index.get(teachesIn);
+    if (taughtAt === undefined) {
+      errors.push(`${cohort.id}: "${term}" says it is taught in ${teachesIn}, which is not one of its lessons`);
+      continue;
+    }
+    const re = new RegExp(`\\b${term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}s?\\b`, "i");
+    let first = null;
+    cohort.lessons.forEach((id, li) => {
+      if (first) return;
+      const lesson = readLesson(id);
+      if (!lesson) return;
+      for (const task of lesson.tasks ?? []) {
+        for (const [where, text] of childStrings(task)) {
+          if (re.test(text)) { first = { li, id, task: task.id, where, text }; return; }
+        }
+      }
+    });
+    if (first && first.li < taughtAt) {
+      errors.push(
+        `${cohort.id}: "${term}" is put in front of the child in ${first.id} (${first.task} · ${first.where}) ` +
+        `but is not taught until ${teachesIn}\n      ${first.text.slice(0, 90)}`,
+      );
+    }
+  }
+}
+
 if (errors.length) {
-  console.error(`\n✗ doodle vocabulary check FAILED — ${errors.length} problem(s):`);
+  console.error(`\n✗ vocabulary check FAILED — ${errors.length} problem(s):`);
   for (const e of errors) console.error(`  • ${e}`);
   process.exit(1);
 }
-const lines = Object.keys(TERMS)
-  .filter((t) => firstUse[t])
-  .map((t) => `${t} (L${definedAt[t].n})`);
-console.log(`✓ doodle vocabulary: ${lines.length} term(s) explained at or before first use — ${lines.join(", ")}; no adult vocabulary in child copy`);
+const lines = Object.keys(TERMS).filter((t) => firstUse[t]).map((t) => `${t} (L${definedAt[t].n})`);
+console.log(`✓ vocabulary: ${lines.length} G1-2 term(s) explained at or before first use — ${lines.join(", ")}; ${ordered} G6-8 term(s) never used before the lesson that teaches them`);

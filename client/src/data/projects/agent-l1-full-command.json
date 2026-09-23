@@ -105,7 +105,7 @@
       "id": "three-times",
       "title": "Run it three times",
       "whatYoullLearn": "The same request can return a different answer every time",
-      "estimatedMinutes": 10,
+      "estimatedMinutes": 15,
       "conceptIds": [
         "ai-engineering",
         "temperature"
@@ -131,7 +131,7 @@
     },
     {
       "id": "no-error",
-      "title": "No status code for wrong",
+      "title": "No code for wrong",
       "whatYoullLearn": "A model never returns an error when it is simply wrong",
       "estimatedMinutes": 11,
       "conceptIds": [
@@ -189,7 +189,7 @@
       "id": "wrap",
       "title": "What you now own",
       "whatYoullLearn": "You can call a model from code, and you know what it does not promise",
-      "estimatedMinutes": 10,
+      "estimatedMinutes": 5,
       "conceptIds": [
         "ai-engineering"
       ],

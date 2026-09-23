@@ -1,0 +1,189 @@
+/**
+ * Who the pedagogical gates cover — and, just as importantly, who they do not.
+ *
+ * WHY THIS EXISTS. Four quality gates (titles, pacing, assessment, vocabulary)
+ * were written while Teach the Machine was being built, each with the ten
+ * doodle lesson ids hard-coded at the top. They encode properties that are not
+ * about doodle at all: a title has to fit the rail, a 45-minute class has to
+ * have the child doing something, a question has to be able to measure
+ * something, a word has to be explained before it is used.
+ *
+ * Because the ids were hard-coded, twenty Grades 6-8 lessons were authored,
+ * reviewed, gated, shipped to staging and reviewed twice more entirely OUTSIDE
+ * every pedagogical gate this repo owns. Three separate reviews said so before
+ * it was fixed. `engineering-track.md` (G9) had recorded on day one that these
+ * four should be adopted "rather than earning them again"; zero were.
+ *
+ * So enrolment is now a DECISION, not an accident:
+ *   - every module in the catalog must appear below
+ *   - it either lists the gates it is held to, or states why it is not
+ *   - `assertCoverage()` fails the build when a new module appears in neither,
+ *     which is the property that stops this recurring for module 9
+ *
+ * An exemption is a debt with a name on it, not an exclusion.
+ */
+import { readFileSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+
+export const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+export const PROJ = join(ROOT, "client", "src", "data", "projects");
+const MODULES = join(ROOT, "client", "src", "data", "catalog", "modules.json");
+
+/** Every gate this registry governs. */
+export const GATES = ["titles", "pacing", "assessment", "vocab"];
+
+/**
+ * Per-module enrolment. `gates` lists what it is held to; `why` explains an
+ * empty list. `terms` is the vocabulary map for the `vocab` gate: a word the
+ * lessons use, and the lesson id by which it must have been explained.
+ */
+const ENROLMENT = {
+  // ── Grades 1-2, the module these gates were written for ──────────────────
+  "teach-the-machine": {
+    gates: ["titles", "pacing", "assessment", "vocab"],
+    // A six-year-old reads the rail label and the panel heading as the same
+    // thing, so they must BE the same thing.
+    oneNamePerStep: true,
+  },
+
+  // ── Grades 6-8 AI Studio. Enrolled here for the first time, which is the
+  //    whole point of the rescope. `terms` is this band's vocabulary contract:
+  //    a word the lessons put in front of a child, and the lesson by which it
+  //    must have been explained to them. ──────────────────────────────────
+  "build-an-ai-agent": {
+    gates: ["titles", "pacing", "assessment", "vocab"],
+    // NOT oneNamePerStep, and this is a decision rather than an oversight.
+    // The rail here is a LABEL in a list ("Read the trace") and the panel is a
+    // teaching HEADLINE on a slide ("An agent you cannot watch is one you
+    // cannot fix"). For 11-14s reading a slide beside a step list that is a
+    // deliberate two-level structure. The length rule still applies to the
+    // rail title, because truncation is a fact about the screen either way.
+    oneNamePerStep: false,
+    terms: {
+      "cassette": "agent-l1-full-command",
+      "tool call": "agent-l4-give-it-hands",
+      "guardrail": "agent-l7-guardrails",
+      "blast radius": "agent-l7-guardrails",
+      "trace": "agent-l4-give-it-hands",
+      "chain": "agent-l6-chaining",
+    },
+  },
+  "ai-inside-your-product": {
+    gates: ["titles", "pacing", "assessment", "vocab"],
+    // NOT oneNamePerStep, and this is a decision rather than an oversight.
+    // The rail here is a LABEL in a list ("Read the trace") and the panel is a
+    // teaching HEADLINE on a slide ("An agent you cannot watch is one you
+    // cannot fix"). For 11-14s reading a slide beside a step list that is a
+    // deliberate two-level structure. The length rule still applies to the
+    // rail title, because truncation is a fact about the screen either way.
+    oneNamePerStep: false,
+    terms: {
+      "eval case": "m8-l3-rough-then-good",
+      "grader": "m8-l4-cannot-assert-equals",
+      "rubric": "m8-l4-cannot-assert-equals",
+      "pass rate": "m8-l5-run-the-suite",
+      "wobble": "m8-l6-beat-the-noise",
+      "fallback": "m8-l8-wrong-answer",
+    },
+  },
+
+  // ── Shipped before these gates existed. Named debts, not silence: enrolling
+  //    any of these means editing lessons that are live in production, which
+  //    is real content work and belongs in its own change. ────────────────
+  "coding-fundamentals":       { gates: [], why: "9 Blockly lessons live in production since 2026-08" },
+  "how-ai-works":              { gates: [], why: "the 5 blip lessons, shipped before these gates" },
+  "web-builders":              { gates: [], why: "planner-blocks: runtime:web, no beats surface to measure" },
+  "python-studio":             { gates: [], why: "comic lessons, shipped before these gates" },
+  "robo-adventures":           { gates: [], why: "demo showcase, 2 lessons, live" },
+  "coding-taster":             { gates: [], why: "single demo taster lesson" },
+  "game-makers":               { gates: [], why: "single demo showcase lesson" },
+  "hero-arcade":               { gates: [], why: "single demo showcase lesson" },
+  // The maths demos are one lesson each, built to a different (board-led)
+  // grammar with its own gates (check:diagrams, validate:lessons figures).
+  "number-bonds":              { gates: [], why: "maths demo, board-led grammar with its own gates" },
+  "place-value":               { gates: [], why: "maths demo, board-led grammar with its own gates" },
+  "fractions":                 { gates: [], why: "maths demo, board-led grammar with its own gates" },
+  "fraction-operations":       { gates: [], why: "maths demo, board-led grammar with its own gates" },
+  "coordinate-plane":          { gates: [], why: "maths demo, board-led grammar with its own gates" },
+  "four-quadrant-plane":       { gates: [], why: "maths demo, board-led grammar with its own gates" },
+  "probability-simple-events": { gates: [], why: "maths demo, board-led grammar with its own gates" },
+  "linear-relationships":      { gates: [], why: "maths demo, board-led grammar with its own gates" },
+};
+
+/**
+ * ASSESSMENT DEBT, named and frozen — 2026-09-23.
+ *
+ * Rescoping the assessment gate onto Grades 6-8 found 13 concepts that the
+ * lessons DECLARE and no question anywhere assesses. That is the design
+ * review's "2 comprehension questions across 10 lessons" stated precisely, and
+ * it is real: a child can finish both modules without once being asked whether
+ * they followed.
+ *
+ * This list is a RATCHET, not an excuse. Every concept in it is already
+ * unassessed today; the gate fails the moment a NEW one joins them, so the
+ * debt can shrink and cannot grow. Deleting a line here is how it gets paid.
+ *
+ * Doodle carries none of this: it assesses 18 of 18.
+ */
+export const UNASSESSED_CONCEPTS = new Set([
+  "temperature", "structured-outputs", "model-vs-prompt", "prompt-engineering",
+  "function-calling", "debugging", "agentic-workflows", "safety-filters",
+  "testing-basics", "cost-per-call", "cost-optimization", "model-selection",
+  "fallback-models",
+]);
+
+/** Cohorts = modules, read from the catalog so a new one cannot hide. */
+export function allModules() {
+  const mods = JSON.parse(readFileSync(MODULES, "utf8"));
+  return mods.map((m) => ({ id: m.id, title: m.title, lessons: m.lessonIds ?? [] }));
+}
+
+/**
+ * Fails when a module is in the catalog but in neither list. This is the check
+ * that makes "lessons I did not write" a population the gates cover: a module
+ * cannot ship without someone deciding, in writing, what it is held to.
+ */
+export function assertCoverage() {
+  const missing = allModules().filter((m) => !ENROLMENT[m.id]);
+  if (missing.length) {
+    console.error(
+      `\n✗ quality-gate coverage: ${missing.length} module(s) are in the catalog but not in ` +
+      `scripts/lib/quality-cohorts.mjs:\n` +
+      missing.map((m) => `    · ${m.id} (${m.lessons.length} lessons)`).join("\n") +
+      `\n\n  Add each one with the gates it is held to, or with a \`why\` saying it is not.\n` +
+      `  An exemption is fine. Silence is what let twenty lessons ship outside every\n` +
+      `  pedagogical gate in this repo.\n`,
+    );
+    process.exit(1);
+  }
+  return true;
+}
+
+/** The cohorts enrolled for one gate, with their lessons resolved. */
+export function cohortsFor(gate) {
+  if (!GATES.includes(gate)) throw new Error(`unknown gate "${gate}"`);
+  return allModules()
+    .filter((m) => (ENROLMENT[m.id]?.gates ?? []).includes(gate))
+    .map((m) => ({
+      ...m,
+      terms: ENROLMENT[m.id]?.terms ?? null,
+      oneNamePerStep: ENROLMENT[m.id]?.oneNamePerStep === true,
+    }));
+}
+
+/** Read one lesson, or null when the file is missing (a placeholder row). */
+export function readLesson(id) {
+  try { return JSON.parse(readFileSync(join(PROJ, `${id}.json`), "utf8")); }
+  catch { return null; }
+}
+
+/** Shared reporting so four gates speak with one voice. */
+export function report(name, errors, summary) {
+  if (errors.length) {
+    console.error(`\n✗ ${name} FAILED — ${errors.length} problem(s):`);
+    for (const e of errors) console.error(`  • ${e}`);
+    process.exit(1);
+  }
+  console.log(`✓ ${summary}`);
+}

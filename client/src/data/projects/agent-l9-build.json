@@ -108,7 +108,8 @@
       "teacherNote": "Enforce the no-defending rule during the exchange; module 2 named taking a review as the harder skill and it is still true. If the class is 1:1, the teacher plays the reviewer.",
       "teacherKey": {
         "teaches": "Review an agent for unknown tools, bad arguments and unapproved reach."
-      }
+      },
+      "handsOnOffScreen": true
     },
     {
       "id": "act-on-it",
@@ -130,7 +131,8 @@
       "teacherNote": "Next class is the handover, so the fix has to land today. If time is short, the fix wins and the written reasons can be two words each.",
       "teacherKey": {
         "teaches": "Act on the highest-impact review note and record a reason for each one you decline."
-      }
+      },
+      "handsOnOffScreen": true
     }
   ],
   "outputInRail": true

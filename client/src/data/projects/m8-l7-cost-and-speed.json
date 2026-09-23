@@ -25,7 +25,7 @@
   "tasks": [
     {
       "id": "per-user",
-      "title": "What does one user cost?",
+      "title": "What one user costs",
       "whatYoullLearn": "Turning a price per call into a real bill",
       "estimatedMinutes": 8,
       "conceptIds": [

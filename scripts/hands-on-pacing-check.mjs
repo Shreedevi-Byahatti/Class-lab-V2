@@ -1,0 +1,66 @@
+#!/usr/bin/env node
+/**
+ * How much of a 45-minute class is the child DOING something?
+ *
+ * ENGINE-AGNOSTIC. "Doing something" is not one mechanism: a G1-2 lesson does
+ * it on a board or an in-panel tap puzzle, a G6-8 codeLab lesson does it by
+ * writing and running Python. Counting only boards would have reported every
+ * agent lesson at 0% and been useless, which is one reason these gates never
+ * reached them. Each cohort declares how its hands-on time is spent.
+ *
+ * WHY THIS EXISTS, AND WHY IT DISAGREES WITH AN EARLIER AUDIT. A first pass at
+ * this counted only steps with a board (`stageType` other than "teach") and
+ * reported six of ten lessons under the 45% bar — Lesson 5 at 27%. That number
+ * was wrong. It ignored the module's 22 in-panel tap puzzles: Lesson 5's
+ * "spare-repair" is an eight-card label audit the child works through by hand,
+ * and it was being counted as talking because its activity lives in the
+ * teaching panel rather than the right rail. eval-lesson.mjs says as much in
+ * its own comments — an `interaction` beat is "a V2 hands-on try-it panel — the
+ * child DOES the concept".
+ *
+ * So hands-on minutes = minutes on a step with a board + minutes on a step
+ * whose beats declare an `interaction`. Counted that way the module runs 56-80%
+ * and every lesson clears the bar. The check exists so the next person does not
+ * have to re-derive this, and so a lesson cannot quietly drift into being a
+ * talk: it FAILS under 45% and warns over 85% (all doing, no teaching).
+ *
+ *   node scripts/hands-on-pacing-check.mjs
+ */
+import { cohortsFor, readLesson, report, assertCoverage } from "./lib/quality-cohorts.mjs";
+
+const FLOOR = 45;
+const CEILING = 85;
+
+assertCoverage();
+const errors = [];
+const rows = [];
+let lessons = 0;
+
+for (const cohort of cohortsFor("pacing")) {
+  cohort.lessons.forEach((id, li) => {
+    const lesson = readLesson(id);
+    if (!lesson) return;
+    lessons++;
+    let total = 0, doing = 0;
+    for (const task of lesson.tasks ?? []) {
+      const m = task.estimatedMinutes ?? 0;
+      total += m;
+      // Three ways a child can be DOING rather than reading, one per engine:
+      const board = task.stageType && task.stageType !== "teach";        // a stage
+      const panel = (task.theory?.beats ?? []).some((b) => b.interaction); // a tap puzzle
+      const code = task.starterCode !== undefined;                        // an editor
+      const offScreen = task.handsOnOffScreen === true;                   // a person
+      if (board || panel || code || offScreen) doing += m;
+    }
+    const pct = total ? Math.round((100 * doing) / total) : 0;
+    rows.push(`${cohort.id} L${li + 1} ${String(pct).padStart(3)}%  ${doing}m of ${total}m`);
+    if (pct < FLOOR) {
+      errors.push(`${cohort.id} L${li + 1} ${id}: ${pct}% hands-on (${doing}m of ${total}m) — under the ${FLOOR}% floor, the child is being talked at`);
+    }
+    if (pct > CEILING) {
+      errors.push(`${cohort.id} L${li + 1} ${id}: ${pct}% hands-on — over the ${CEILING}% ceiling, there is no teaching left in it`);
+    }
+  });
+}
+
+report("hands-on pacing check", errors, `hands-on pacing: ${lessons} lessons between ${FLOOR}% and ${CEILING}%`);

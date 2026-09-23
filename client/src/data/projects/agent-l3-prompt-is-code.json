@@ -107,11 +107,12 @@
       "cta": {
         "action": "next",
         "label": "Continue"
-      }
+      },
+      "handsOnOffScreen": true
     },
     {
       "id": "card-line",
-      "title": "Agent Card: what it is for",
+      "title": "Card: what it is for",
       "whatYoullLearn": "Your card gains the line that scopes the agent",
       "estimatedMinutes": 10,
       "conceptIds": [
