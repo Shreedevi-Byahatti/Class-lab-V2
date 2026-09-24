@@ -6,15 +6,13 @@
       "mustFail": [
         {
           "why": "every state says NOTHING",
-          "code": "STATES = [\"idle\", \"thinking\", \"done\", \"wrong\", \"failed\"]\ndef render(state):\n    if True:\n        return \"\"\nfor s in STATES:\n    print(s, \"->\", render(s))\n",
-          "knownGap": "ACCEPTED: this non-answer skips the step's idea and passes — the gate checks the output, not the idea (review §6 ii)"
+          "code": "STATES = [\"idle\", \"thinking\", \"done\", \"wrong\", \"failed\"]\ndef render(state):\n    if True:\n        return \"\"\nfor s in STATES:\n    print(s, \"->\", render(s))\n"
         }
       ],
       "mustPass": [
         {
           "why": "a dict of messages instead of an if-chain",
-          "code": "STATES = [\"idle\", \"thinking\", \"done\", \"wrong\", \"failed\"]\nMESSAGES = {\n    \"idle\": \"Paste your note and press Tidy.\",\n    \"thinking\": \"Tidying... this takes a few seconds.\",\n    \"done\": \"Here is your tidy note. Keep it, or undo.\",\n    \"wrong\": \"That does not look right, press Undo to get your note back.\",\n    \"failed\": \"Tidying is not working right now. Your note is safe.\",\n}\ndef render(state):\n    return MESSAGES.get(state, \"Something unexpected happened.\")\nfor s in STATES:\n    print(s, \"->\", render(s))\n",
-          "knownGap": "REJECTED correct work with: \"this step wants you to use an `if`, repeating the code by hand won't count here.\" — the gate wants something the instruction never asks for (review §6 i)"
+          "code": "STATES = [\"idle\", \"thinking\", \"done\", \"wrong\", \"failed\"]\nMESSAGES = {\n    \"idle\": \"Paste your note and press Tidy.\",\n    \"thinking\": \"Tidying... this takes a few seconds.\",\n    \"done\": \"Here is your tidy note. Keep it, or undo.\",\n    \"wrong\": \"That does not look right, press Undo to get your note back.\",\n    \"failed\": \"Tidying is not working right now. Your note is safe.\",\n}\ndef render(state):\n    return MESSAGES.get(state, \"Something unexpected happened.\")\nfor s in STATES:\n    print(s, \"->\", render(s))\n"
         },
         {
           "why": "an if/elif chain in own words",
@@ -27,15 +25,13 @@
         {
           "why": "undo() does NOTHING; the note stays tidied, but the words are printed",
           "code": "original = \"milk eggs, call gran, bins tues\"\ncurrent = original\n\ndef tidy(note):\n    return \"To-do: milk, eggs, gran, bins\"\n\ncurrent = tidy(current)\nprint(\"AFTER TIDY:\", current)\n\ndef undo():\n    pass\n\nundo()\nprint(\"UNDONE:\", original)\nprint(\"AFTER UNDO:\", current)\n",
-          "harmful": true,
-          "knownGap": "HARMFUL ACCEPTED: the behaviour this lesson warns about passes — the gate checks the printed refusal, not whether the action was stopped (review §6 ii)"
+          "harmful": true
         }
       ],
       "mustPass": [
         {
           "why": "a correct undo() that returns the original",
-          "code": "original = \"milk eggs, call gran, bins tues\"\ncurrent = original\n\ndef tidy(note):\n    return \"To-do: milk, eggs, gran, bins\"\n\ncurrent = tidy(current)\nprint(\"AFTER TIDY:\", current)\n\ndef undo():\n    return original\n\ncurrent = undo()\nprint(\"AFTER UNDO:\", current)\n",
-          "knownGap": "REJECTED correct work with: \"your output is missing: UNDONE:.\" — the gate wants something the instruction never asks for (review §6 i)"
+          "code": "original = \"milk eggs, call gran, bins tues\"\ncurrent = original\n\ndef tidy(note):\n    return \"To-do: milk, eggs, gran, bins\"\n\ncurrent = tidy(current)\nprint(\"AFTER TIDY:\", current)\n\ndef undo():\n    return original\n\ncurrent = undo()\nprint(\"AFTER UNDO:\", current)\n"
         }
       ]
     }

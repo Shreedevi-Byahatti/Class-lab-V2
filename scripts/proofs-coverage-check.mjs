@@ -20,6 +20,9 @@
  *   4. every program has a `why` of real length and non-empty `code`
  *   5. a `knownGap` names a reason, not a shrug
  *   6. no entry names a step the lesson does not have (stale proofs lie)
+ *   8. a step whose gate uses stdout_regex carries a `failHint` — a regex
+ *      cannot describe itself, so without one the child is told only that
+ *      their output "doesn't match what this step expects yet"
  * And across ALL lessons:
  *   7. a step with a `cassette` in a lesson outside PROOF_LESSON fails — the
  *      agent runtime is what these proofs exist for, so a new module that uses
@@ -62,6 +65,10 @@ export function check({ lessons, proofsFor, proofFileIds }) {
 
     for (const t of code) {
       steps++;
+      // 8 — a regex gate must be able to explain itself
+      if (/(^|&&)\s*stdout_regex:/.test(t.validator) && !(typeof t.failHint === "string" && t.failHint.trim().length >= MIN_WHY)) {
+        errors.push(`${lesson.id}/${t.id}: its gate uses stdout_regex but the step has no failHint — the child would read only "doesn't match what this step expects yet"`);
+      }
       const e = entries[t.id];
       const at = `${lesson.id}/${t.id}`;
       if (!e) { errors.push(`${at}: code step with no proofs entry`); continue; }
@@ -114,6 +121,7 @@ if (process.argv.includes("--self-test")) {
     ["a stale entry", () => run([L([code("s")])], { "agent-l1-x": { steps: { ...good.steps, gone: { mustFail: [prog()], mustPass: [prog()] } } } })],
     ["a proofs file for no lesson", () => run([L([code("s")])], { "agent-l1-x": good, "agent-l9-ghost": good })],
     ["a cassette step outside the proofs set", () => run([L([code("s", { cassette: "c1" })], "m9-l1-new")], {}, [])],
+    ["a regex gate with no failHint", () => run([L([code("s", { validator: "stdout_regex:x\\d" })])], { "agent-l1-x": good })],
   ];
   let missed = 0;
   for (const [name, fn] of cases) {
@@ -125,6 +133,7 @@ if (process.argv.includes("--self-test")) {
     ["a fully proven step", run([L([code("s")])], { "agent-l1-x": good })],
     ["a run-as-is step with no mustPass", run([L([code("s", { intendedSolution: "x = 1" })])], { "agent-l1-x": { steps: { s: { mustFail: [prog()] } } } })],
     ["a lesson outside the set with no cassette", run([L([code("s")], "tiny-l1-signal")], {}, [])],
+    ["a regex gate WITH a failHint", run([L([code("s", { validator: "stdout_regex:x\\d", failHint: "print the number after the x" })])], { "agent-l1-x": good })],
     ["a named, reasoned known gap", run([L([code("s")])], { "agent-l1-x": { steps: { s: { mustFail: [prog({ knownGap: "the gate reads only the printed words (2026-09-24)" })], mustPass: [prog()] } } } })],
   ];
   for (const [name, r] of quiets) {

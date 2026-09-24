@@ -45,8 +45,7 @@
       "mustPass": [
         {
           "why": "catches KeyError by name and prints the exception it caught",
-          "code": "from classlab import ai\n\n@ai.tool\ndef set_timer(minutes):\n    return \"Timer set\"\n\n@ai.tool\ndef get_weather(city):\n    return \"Sunny in \" + city\n\nstep = await ai.step(\"Email my mum a reminder about the plants.\")\nprint(\"MODEL WANTED:\", step.tool)\n\ntry:\n    ai.run_tool(step.tool, step.args)\nexcept KeyError as missing:\n    print(\"UNKNOWN TOOL:\", missing)\n",
-          "knownGap": "REJECTED correct work with: \"your output is missing: UNKNOWN TOOL: send_email.\" — the gate wants something the instruction never asks for (review §6 i)"
+          "code": "from classlab import ai\n\n@ai.tool\ndef set_timer(minutes):\n    return \"Timer set\"\n\n@ai.tool\ndef get_weather(city):\n    return \"Sunny in \" + city\n\nstep = await ai.step(\"Email my mum a reminder about the plants.\")\nprint(\"MODEL WANTED:\", step.tool)\n\ntry:\n    ai.run_tool(step.tool, step.args)\nexcept KeyError as missing:\n    print(\"UNKNOWN TOOL:\", missing)\n"
         }
       ]
     }

@@ -1739,7 +1739,7 @@ const KNOWN_TASK_KEYS: ReadonlySet<string> = new Set([
   // answer as a misspelling.
   "solutionBlocks", "theory", "cta",
   // text-coding fields:
-  "starterCode", "language", "validator", "quiz", "blockCanvas", "cassette",
+  "starterCode", "language", "validator", "failHint", "quiz", "blockCanvas", "cassette",
 ]);
 
 // ---------------------------------------------------------------------------
@@ -1863,6 +1863,11 @@ const Task = z
     starterCode: z.string().optional(),
     language: CodeLanguage.optional(),
     validator: ValidatorRule.optional(),
+    /** What to tell the child when a `stdout_regex` rule is the one that failed.
+     *  A regex cannot describe itself, so without this the child reads "your
+     *  printed output doesn't match what this step expects yet" — true, and
+     *  useless. Say what the output must SHOW, not the pattern that checks it. */
+    failHint: z.string().min(12).optional(),
     quiz: Quiz.optional(),
     /** runtime:"web" only — switches THIS step's editing surface from the code
      *  editor to the Blockly block-canvas (WebBlockLab). Presence = blocks mode.

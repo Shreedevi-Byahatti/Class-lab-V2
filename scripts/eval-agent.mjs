@@ -425,7 +425,12 @@ for (const st of [...RUN_AS_IS, ...FORCING]) {
   const lines = [];
   for (const [i, p] of programs.entries()) {
     const r = res.out[i];
-    if (r.skipped) continue;
+    if (r.skipped) {
+      // A probe that no longer exists cannot still be a known gap: a flag left
+      // behind here would sit in the file forever, looking like a live defect.
+      if (p.knownGap) { stepOk = false; failures.push(`${st.name} ${p.label}: has a knownGap flag, but this step's rule no longer names any literal to type, so there is no shortcut to probe — delete the flag in proofs/${st.lessonId}.json`); }
+      continue;
+    }
     progCount.total++;
     const where = `${st.name} ${p.label}${p.harmful ? " (HARMFUL)" : ""}`;
     // the shortcut probe cannot test a gate when the starter crashes before the prints

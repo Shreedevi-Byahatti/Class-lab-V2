@@ -55,7 +55,7 @@
       "language": "python",
       "instructions": "Fill in all five lines of your results panel with your own real numbers. Then Run. The count comes from your lesson 3 file, not from memory.",
       "starterCode": "import json\n\n# The cases you wrote in lesson 3, read back from your own file. The\n# \"tested on\" line is COUNTED from them, not typed, so it cannot drift.\ntry:\n    with open(\"eval_cases.json\") as f:\n        cases = json.load(f)\nexcept (FileNotFoundError, json.JSONDecodeError):\n    cases = []\n    print(\"No case file from lesson 3 here, so write the count yourself.\")\n\nRESULTS = {\n    \"what it does\": \"\",\n    \"tested on\": \"\",\n}\n\n# YOUR TURN: five lines, not two. Add \"pass rate\", \"where it fails\" and\n# \"what it costs\", then fill every one in with your own real numbers.\n\nfor label, value in RESULTS.items():\n    print(label + \": \" + value)\n\n# YOUR TURN: save RESULTS to results.json so lesson 10 can print it.\n",
-      "validator": "require_collection_min:RESULTS,5 && require_construct:for && stdout_regex:pass rate: \\S && files_exist:results.json && require_call:dump && require_call:load",
+      "validator": "require_collection_min:RESULTS,5 && require_construct:for && stdout_regex:^(?=[\\s\\S]*(?:^|\\n)what it does: \\S)(?=[\\s\\S]*(?:^|\\n)tested on: \\S)(?=[\\s\\S]*(?:^|\\n)pass rate: [^\\n]*\\d)(?=[\\s\\S]*(?:^|\\n)where it fails: \\S)(?=[\\s\\S]*(?:^|\\n)what it costs: \\S) && files_exist:results.json && require_call:dump && require_call:load",
       "intendedSolution": "import json\n\n# The cases you wrote in lesson 3, read back from your own file. The\n# \"tested on\" line is COUNTED from them, not typed, so it cannot drift.\ntry:\n    with open(\"eval_cases.json\") as f:\n        cases = json.load(f)\nexcept (FileNotFoundError, json.JSONDecodeError):\n    cases = []\n    print(\"No case file from lesson 3 here, so write the count yourself.\")\n\nRESULTS = {\n    \"what it does\": \"turns a messy note into a title, three bullets and one action\",\n    \"tested on\": str(len(cases)) + \" real notes from my mum's phone\",\n    \"pass rate\": \"75 percent, and it moves by about one case between runs\",\n    \"where it fails\": \"long notes, because three bullets cannot hold six things\",\n    \"what it costs\": \"about 1.4 cents per user per month\",\n}\n\nfor label, value in RESULTS.items():\n    print(label + \": \" + value)\n\nwith open(\"results.json\", \"w\") as f:\n    json.dump(RESULTS, f)\n",
       "theory": {
         "title": "Five lines, all true",
@@ -68,7 +68,8 @@
       "cta": {
         "action": "open-editor",
         "label": "Open results-panel.py"
-      }
+      },
+      "failHint": "all five lines need real words, and the pass rate line needs your actual number from lesson 5."
     },
     {
       "id": "honest-failures",

@@ -38,13 +38,11 @@
       "mustPass": [
         {
           "why": "\"return any sensible string\", exactly as the starter comment says",
-          "code": "from classlab import ai\n\n@ai.tool\ndef get_weather(city):\n    return \"It will be sunny with a light breeze.\"\n\nstep = await ai.step(\"Will it rain in Delhi today? You may call get_weather(city).\")\nprint(\"STEP:\", step.type)\nprint(\"TOOL:\", step.tool)\nprint(ai.run_tool(step.tool, step.args))\n",
-          "knownGap": "REJECTED correct work with: \"your output is missing: Delhi.\" — the gate wants something the instruction never asks for (review §6 i)"
+          "code": "from classlab import ai\n\n@ai.tool\ndef get_weather(city):\n    return \"It will be sunny with a light breeze.\"\n\nstep = await ai.step(\"Will it rain in Delhi today? You may call get_weather(city).\")\nprint(\"STEP:\", step.type)\nprint(\"TOOL:\", step.tool)\nprint(ai.run_tool(step.tool, step.args))\n"
         },
         {
           "why": "same, but names the choice in its own words",
-          "code": "from classlab import ai\n\n@ai.tool\ndef get_weather(city):\n    return \"Rain expected in \" + city + \" this afternoon.\"\n\nstep = await ai.step(\"Will it rain in Delhi today? You may call get_weather(city).\")\nif step.type == \"tool_call\":\n    print(\"The model chose:\", step.tool)\n    print(\"Result:\", ai.run_tool(step.tool, step.args))\n",
-          "knownGap": "REJECTED correct work with: \"your output is missing: TOOL: get_weather.\" — the gate wants something the instruction never asks for (review §6 i)"
+          "code": "from classlab import ai\n\n@ai.tool\ndef get_weather(city):\n    return \"Rain expected in \" + city + \" this afternoon.\"\n\nstep = await ai.step(\"Will it rain in Delhi today? You may call get_weather(city).\")\nif step.type == \"tool_call\":\n    print(\"The model chose:\", step.tool)\n    print(\"Result:\", ai.run_tool(step.tool, step.args))\n"
         }
       ]
     },

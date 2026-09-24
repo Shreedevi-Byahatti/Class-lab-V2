@@ -82,7 +82,7 @@
       "language": "python",
       "instructions": "Each step works 9 times out of 10. Print the chance that ALL the steps work, for chains of 1, 2, 3 and 4 steps. Use a for loop.",
       "starterCode": "PER_STEP = 0.9\n\n# YOUR TURN: for chains of 1, 2, 3 and 4 steps, print the chance that EVERY\n# step works. Use a for loop over range(1, 5) and print lines like:\n#   4 steps: 66%\nprint(\"1 steps: \" + str(round(PER_STEP * 100)) + \"%\")\n",
-      "validator": "stdout_contains_all:1 steps: 90%,2 steps: 81%,3 steps: 73%,4 steps: 66% && require_construct:for",
+      "validator": "stdout_regex:1 steps: 90%[\\s\\S]*2 steps: 81%[\\s\\S]*3 steps: 73%[\\s\\S]*4 steps: 66% && require_construct:for",
       "intendedSolution": "PER_STEP = 0.9\n\nfor n in range(1, 5):\n    chance = PER_STEP ** n\n    print(str(n) + \" steps: \" + str(round(chance * 100)) + \"%\")\n",
       "theory": {
         "title": "Ninety percent, four times, is sixty-six",
@@ -95,7 +95,8 @@
       "cta": {
         "action": "open-editor",
         "label": "Open decay.py"
-      }
+      },
+      "failHint": "print one line for each chain length from 1 to 4, like 1 steps: 90%, working each chance out from PER_STEP and rounding to a whole number."
     },
     {
       "id": "card-steps",

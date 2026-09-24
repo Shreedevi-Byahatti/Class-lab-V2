@@ -411,7 +411,11 @@ export async function astInspect(code: string): Promise<AstInspection> {
 // clause-based evaluator: EVERY clause must pass, and an UNKNOWN op FAILS.
 // ---------------------------------------------------------------------------
 
-export type GradeVerdict = { ok: boolean; message?: string };
+/** `op` names the rule that failed, when that rule's own message cannot say
+ *  anything useful. Today only stdout_regex sets it: a regex has no way to
+ *  describe itself to a child, so the Run handler swaps in the step's authored
+ *  `failHint` instead of the generic line. */
+export type GradeVerdict = { ok: boolean; message?: string; op?: string };
 
 function hasFile(files: { name: string }[], name: string): boolean {
   return files.some((f) => f.name === name);
@@ -550,7 +554,7 @@ export async function gradeSolution(
         } catch {
           return { ok: false, message: `this step's check has an invalid pattern.` };
         }
-        if (!re.test(ctx.stdout)) return { ok: false, message: `your printed output doesn't match what this step expects yet.` };
+        if (!re.test(ctx.stdout)) return { ok: false, op: "stdout_regex", message: `your printed output doesn't match what this step expects yet.` };
         break;
       }
       case "files_exist": {

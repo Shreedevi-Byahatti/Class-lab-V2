@@ -6,15 +6,13 @@
       "mustFail": [
         {
           "why": "returns 0, prints a dollar sign",
-          "code": "COST_PER_CALL = 0.0004\nCALLS_PER_WEEK = 8\n\ndef monthly_cost(cost_per_call, calls_per_week):\n    return 0\n\nprint(\"one user: $0\")\n",
-          "knownGap": "ACCEPTED: this non-answer skips the step's idea and passes — the gate checks the output, not the idea (review §6 ii)"
+          "code": "COST_PER_CALL = 0.0004\nCALLS_PER_WEEK = 8\n\ndef monthly_cost(cost_per_call, calls_per_week):\n    return 0\n\nprint(\"one user: $0\")\n"
         }
       ],
       "mustPass": [
         {
           "why": "correct maths, printed in words",
-          "code": "COST_PER_CALL = 0.0004\nCALLS_PER_WEEK = 8\n\ndef monthly_cost(cost_per_call, calls_per_week):\n    return cost_per_call * calls_per_week * 4.3\n\none = monthly_cost(COST_PER_CALL, CALLS_PER_WEEK)\nprint(\"one user:\", round(one, 4), \"dollars a month\")\nprint(\"thirty users:\", round(one * 30, 2), \"dollars a month\")\n",
-          "knownGap": "REJECTED correct work with: \"your printed output doesn't match what this step expects yet.\" — the gate wants something the instruction never asks for (review §6 i)"
+          "code": "COST_PER_CALL = 0.0004\nCALLS_PER_WEEK = 8\n\ndef monthly_cost(cost_per_call, calls_per_week):\n    return cost_per_call * calls_per_week * 4.3\n\none = monthly_cost(COST_PER_CALL, CALLS_PER_WEEK)\nprint(\"one user:\", round(one, 4), \"dollars a month\")\nprint(\"thirty users:\", round(one * 30, 2), \"dollars a month\")\n"
         },
         {
           "why": "correct maths with a dollar sign",

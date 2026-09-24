@@ -1136,7 +1136,8 @@ export function ProjectWorkspacePage() {
             ...c,
             {
               kind: "info",
-              text: `Not done yet, ${verdict.message ?? "your code ran, but it doesn't meet this step's goal."} Tap ✨ AI next to Run if you want help, then Run again.`,
+              // A failed regex cannot explain itself; the step's own hint can.
+              text: `Not done yet, ${(verdict.op === "stdout_regex" && activeTaskDef.failHint) || verdict.message || "your code ran, but it doesn't meet this step's goal."} Tap ✨ AI next to Run if you want help, then Run again.`,
               ts: Date.now(),
             },
           ]);

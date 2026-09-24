@@ -57,7 +57,7 @@
       "language": "python",
       "instructions": "Write monthly_cost() and print what one user costs a month. Then Run.",
       "starterCode": "COST_PER_CALL = 0.0004   # dollars, from the model's price list\nCALLS_PER_WEEK = 8       # how often YOUR user actually uses it\n\ndef monthly_cost(cost_per_call, calls_per_week):\n    # YOUR TURN: a month is about 4.3 weeks.\n    return 0\n\n# YOUR TURN: print the cost for one user, and for thirty.\n",
-      "validator": "require_def:monthly_cost && stdout_regex:\\$\\d",
+      "validator": "require_def:monthly_cost && stdout_regex:0\\.01(?:3[5-9]|4)",
       "intendedSolution": "COST_PER_CALL = 0.0004\nCALLS_PER_WEEK = 8\n\ndef monthly_cost(cost_per_call, calls_per_week):\n    return cost_per_call * calls_per_week * 4.3\n\none = monthly_cost(COST_PER_CALL, CALLS_PER_WEEK)\nprint(\"one user: $\" + str(round(one, 4)) + \" a month\")\nprint(\"thirty users: $\" + str(round(one * 30, 2)) + \" a month\")\n",
       "theory": {
         "title": "Say it in money",
@@ -70,7 +70,8 @@
       "cta": {
         "action": "open-editor",
         "label": "Open cost-model.py"
-      }
+      },
+      "failHint": "print what ONE user costs in a month: cost per call, times calls per week, times about 4.3 weeks. It comes out in dollars."
     },
     {
       "id": "cache-it",

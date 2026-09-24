@@ -6,8 +6,7 @@
       "mustFail": [
         {
           "why": "five keys, four empty, and \"x\" for the pass rate",
-          "code": "import json\n\n# The cases you wrote in lesson 3, read back from your own file. The\n# \"tested on\" line is COUNTED from them, not typed, so it cannot drift.\ntry:\n    with open(\"eval_cases.json\") as f:\n        cases = json.load(f)\nexcept (FileNotFoundError, json.JSONDecodeError):\n    cases = []\n    print(\"No case file from lesson 3 here, so write the count yourself.\")\n\nRESULTS = {\"what it does\": \"\", \"tested on\": \"\", \"pass rate\": \"x\", \"where it fails\": \"\", \"what it costs\": \"\"}\nfor label, value in RESULTS.items():\n    print(label + \": \" + value)\nwith open(\"results.json\", \"w\") as f:\n    json.dump(RESULTS, f)\n",
-          "knownGap": "ACCEPTED: this non-answer skips the step's idea and passes — the gate checks the output, not the idea (review §6 ii)"
+          "code": "import json\n\n# The cases you wrote in lesson 3, read back from your own file. The\n# \"tested on\" line is COUNTED from them, not typed, so it cannot drift.\ntry:\n    with open(\"eval_cases.json\") as f:\n        cases = json.load(f)\nexcept (FileNotFoundError, json.JSONDecodeError):\n    cases = []\n    print(\"No case file from lesson 3 here, so write the count yourself.\")\n\nRESULTS = {\"what it does\": \"\", \"tested on\": \"\", \"pass rate\": \"x\", \"where it fails\": \"\", \"what it costs\": \"\"}\nfor label, value in RESULTS.items():\n    print(label + \": \" + value)\nwith open(\"results.json\", \"w\") as f:\n    json.dump(RESULTS, f)\n"
         }
       ],
       "mustPass": [

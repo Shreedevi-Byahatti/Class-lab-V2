@@ -96,7 +96,7 @@
       "language": "python",
       "instructions": "Fill in three real features for your product, with a verdict and a reason on each. Keep exactly one. Then Run.",
       "starterCode": "FEATURES = [\n    {\"name\": \"\", \"user_job\": \"\", \"verdict\": \"\", \"reason\": \"\"},\n]\n\n# YOUR TURN: THREE features, not one. Fill in all four fields on each.\n# Exactly one verdict is \"keep\". A killed feature still needs a reason,\n# and \"not as good\" is not a reason.\n\nfor f in FEATURES:\n    print(f[\"verdict\"].upper(), \"-\", f[\"name\"], \"-\", f[\"reason\"])\n",
-      "validator": "require_collection_min:FEATURES,3 && require_construct:for && stdout_contains_all:KEEPING:",
+      "validator": "require_collection_min:FEATURES,3 && require_construct:for && stdout_regex:^(?![\\s\\S]*(?:^|\\n)KEEP - [\\s\\S]*\\nKEEP - )[\\s\\S]*(?:^|\\n)KEEP - \\S[^\\n]* - \\S && stdout_regex:(?:^|\\n)KILL - \\S[^\\n]* - \\S[\\s\\S]*\\nKILL - \\S[^\\n]* - \\S",
       "intendedSolution": "FEATURES = [\n    {\"name\": \"Tidy my note\", \"user_job\": \"Mum retypes her Sunday note by hand\",\n     \"verdict\": \"keep\", \"reason\": \"she does it every week and it takes ten minutes\"},\n    {\"name\": \"Chat helper\", \"user_job\": \"none\",\n     \"verdict\": \"kill\", \"reason\": \"nobody was doing this by hand, so nobody is waiting for it\"},\n    {\"name\": \"Guess the shopping total\", \"user_job\": \"adding up prices\",\n     \"verdict\": \"kill\", \"reason\": \"a calculator already does this and never gets it wrong\"},\n]\n\nfor f in FEATURES:\n    print(f[\"verdict\"].upper(), \"-\", f[\"name\"], \"-\", f[\"reason\"])\n\nkept = [f for f in FEATURES if f[\"verdict\"] == \"keep\"]\nprint(\"KEEPING:\", kept[0][\"name\"], \"because\", kept[0][\"reason\"])\n",
       "theory": {
         "title": "Three, then one",
@@ -109,7 +109,8 @@
       "cta": {
         "action": "open-editor",
         "label": "Open three-proposals.py"
-      }
+      },
+      "failHint": "your list must print exactly one KEEP line and at least two KILL lines, and every line needs a name and a real reason."
     },
     {
       "id": "wrap",

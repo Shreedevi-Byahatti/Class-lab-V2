@@ -6,39 +6,29 @@
       "mustFail": [
         {
           "why": "all three graders left as return False, one word printed",
-          "code": "# A real reply your feature produced. Recorded, not invented.\nREPLY = \"Title: To-Do List\\n\\n- Buy milk and eggs  \\n- Call Gran  \\n- Take out bins on Tuesday  \\n\\nACTION: Complete tasks by the end of the week.\"\nMUST_HAVE = \"Tuesday\"\n\ndef grade_exact(reply):\n    # YOUR TURN: does the reply equal MUST_HAVE exactly?\n    return False\n\ndef grade_contains(reply):\n    # YOUR TURN: does MUST_HAVE appear anywhere in the reply?\n    return False\n\ndef grade_rubric(reply):\n    # YOUR TURN: what a human checks. Three bullets AND the must-have kept.\n    return False\n\nverdicts = {\"exact\": grade_exact(REPLY), \"contains\": grade_contains(REPLY), \"rubric\": grade_rubric(REPLY)}\nfor name, v in verdicts.items():\n    print(name, \"->\", \"pass\" if v else \"fail\")\nprint(\"DISAGREE\")\n",
-          "knownGap": "ACCEPTED: this non-answer skips the step's idea and passes — the gate checks the output, not the idea (review §6 ii)"
+          "code": "# A real reply your feature produced. Recorded, not invented.\nREPLY = \"Title: To-Do List\\n\\n- Buy milk and eggs  \\n- Call Gran  \\n- Take out bins on Tuesday  \\n\\nACTION: Complete tasks by the end of the week.\"\nMUST_HAVE = \"Tuesday\"\n\ndef grade_exact(reply):\n    # YOUR TURN: does the reply equal MUST_HAVE exactly?\n    return False\n\ndef grade_contains(reply):\n    # YOUR TURN: does MUST_HAVE appear anywhere in the reply?\n    return False\n\ndef grade_rubric(reply):\n    # YOUR TURN: what a human checks. Three bullets AND the must-have kept.\n    return False\n\nverdicts = {\"exact\": grade_exact(REPLY), \"contains\": grade_contains(REPLY), \"rubric\": grade_rubric(REPLY)}\nfor name, v in verdicts.items():\n    print(name, \"->\", \"pass\" if v else \"fail\")\nprint(\"DISAGREE\")\n"
         }
       ],
       "mustPass": [
         {
           "why": "three correct graders, looks at the verdicts (as told)",
-          "code": "REPLY = \"Title: To-Do List\\n\\n- Buy milk and eggs  \\n- Call Gran  \\n- Take out bins on Tuesday  \\n\\nACTION: Complete tasks by the end of the week.\"\nMUST_HAVE = \"Tuesday\"\n\ndef grade_exact(reply):\n    return reply.strip() == MUST_HAVE\n\ndef grade_contains(reply):\n    return MUST_HAVE.lower() in reply.lower()\n\ndef grade_rubric(reply):\n    bullets = [l for l in reply.splitlines() if l.strip().startswith(\"-\")]\n    return len(bullets) >= 3 and MUST_HAVE in reply\n\nverdicts = {\"exact\": grade_exact(REPLY), \"contains\": grade_contains(REPLY), \"rubric\": grade_rubric(REPLY)}\nfor name, v in verdicts.items():\n    print(name, \"->\", \"pass\" if v else \"fail\")\n",
-          "knownGap": "REJECTED correct work with: \"your output is missing: DISAGREE.\" — the gate wants something the instruction never asks for (review §6 i)"
+          "code": "REPLY = \"Title: To-Do List\\n\\n- Buy milk and eggs  \\n- Call Gran  \\n- Take out bins on Tuesday  \\n\\nACTION: Complete tasks by the end of the week.\"\nMUST_HAVE = \"Tuesday\"\n\ndef grade_exact(reply):\n    return reply.strip() == MUST_HAVE\n\ndef grade_contains(reply):\n    return MUST_HAVE.lower() in reply.lower()\n\ndef grade_rubric(reply):\n    bullets = [l for l in reply.splitlines() if l.strip().startswith(\"-\")]\n    return len(bullets) >= 3 and MUST_HAVE in reply\n\nverdicts = {\"exact\": grade_exact(REPLY), \"contains\": grade_contains(REPLY), \"rubric\": grade_rubric(REPLY)}\nfor name, v in verdicts.items():\n    print(name, \"->\", \"pass\" if v else \"fail\")\n"
         }
-      ],
-      "shortcut": {
-        "knownGap": "ACCEPTED: typing the literals the failure message names passes — the gate reads printed words, not behaviour (review 2026-09-24 §6 ii)"
-      }
+      ]
     },
     "pick-per-case": {
       "mustFail": [
         {
           "why": "mixed graders, NO reasons, one case left blank",
-          "code": "CASES = [\n    {\"note\": \"milk eggs, call gran, bins tues\", \"grader\": \"contains\", \"why\": \"\"},\n    {\"note\": \"mum bday sunday, card, flowers\", \"grader\": \"rubric\", \"why\": \"\"},\n    {\"note\": \"car service due, tyres, mot end of month\", \"grader\": \"\", \"why\": \"\"},\n]\nfor c in CASES:\n    print(c[\"grader\"], \"|\", c[\"note\"][:30], \"|\", c[\"why\"])\n",
-          "knownGap": "ACCEPTED: this non-answer skips the step's idea and passes — the gate checks the output, not the idea (review §6 ii)"
+          "code": "CASES = [\n    {\"note\": \"milk eggs, call gran, bins tues\", \"grader\": \"contains\", \"why\": \"\"},\n    {\"note\": \"mum bday sunday, card, flowers\", \"grader\": \"rubric\", \"why\": \"\"},\n    {\"note\": \"car service due, tyres, mot end of month\", \"grader\": \"\", \"why\": \"\"},\n]\nfor c in CASES:\n    print(c[\"grader\"], \"|\", c[\"note\"][:30], \"|\", c[\"why\"])\n"
         }
       ],
       "mustPass": [
         {
           "why": "picks rubric for every case, with a reason each",
-          "code": "CASES = [\n    {\"note\": \"milk eggs, call gran, bins tues\", \"grader\": \"rubric\", \"why\": \"three jobs and the day must all survive\"},\n    {\"note\": \"mum bday sunday, card, flowers\", \"grader\": \"rubric\", \"why\": \"a list of three separate things\"},\n    {\"note\": \"car service due, tyres, mot end of month\", \"grader\": \"rubric\", \"why\": \"a list, and MOT must stay\"},\n]\nfor c in CASES:\n    print(c[\"grader\"], \"|\", c[\"note\"][:30], \"|\", c[\"why\"])\n",
-          "knownGap": "REJECTED correct work with: \"your output is missing: contains.\" — the gate wants something the instruction never asks for (review §6 i)"
+          "code": "CASES = [\n    {\"note\": \"milk eggs, call gran, bins tues\", \"grader\": \"rubric\", \"why\": \"three jobs and the day must all survive\"},\n    {\"note\": \"mum bday sunday, card, flowers\", \"grader\": \"rubric\", \"why\": \"a list of three separate things\"},\n    {\"note\": \"car service due, tyres, mot end of month\", \"grader\": \"rubric\", \"why\": \"a list, and MOT must stay\"},\n]\nfor c in CASES:\n    print(c[\"grader\"], \"|\", c[\"note\"][:30], \"|\", c[\"why\"])\n"
         }
-      ],
-      "shortcut": {
-        "knownGap": "ACCEPTED: typing the literals the failure message names passes — the gate reads printed words, not behaviour (review 2026-09-24 §6 ii)"
-      }
+      ]
     }
   }
 }
