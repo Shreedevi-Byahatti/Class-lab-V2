@@ -69,6 +69,32 @@ for (const f of files) {
   let hasFigure = false;
 
   for (const task of lesson.tasks ?? []) {
+    // These lessons are LEARNING PAGES now (scripts/format-check.mjs): a figure
+    // is a `[[figure:KEY]]` line in the body, not a beat's `explainer.diagram`.
+    // Reading beats alone made this gate report every lesson "text only" the
+    // moment the format changed — i.e. it would have waved through deleting
+    // every picture in the module, which is the exact failure it exists for.
+    const body = task.theory?.body ?? "";
+    for (const m of body.matchAll(/\[\[figure:([A-Za-z0-9_-]+)\]\]/g)) {
+      hasFigure = true; figures++;
+      if (!caps[m[1]]) note(lesson.id, `${task.id}: [[figure:${m[1]}]] names no registered diagram — it renders as nothing`);
+    }
+    // The learning page's own gated MCQ is a question like any other.
+    for (const o of task.theory?.check?.options ?? []) {
+      questions++;
+      if (/[`*_]|\*\*/.test(o.label ?? "")) {
+        note(lesson.id, `${task.id} check: option label carries markdown that renders literally — "${o.label}"`);
+      }
+      for (const [field, v] of Object.entries({ label: o.label, feedback: o.feedback })) {
+        if (typeof v === "string" && v.includes("—")) note(lesson.id, `${task.id} check: em dash in option ${field}`);
+      }
+    }
+    if (typeof task.theory?.check?.question === "string" && task.theory.check.question.includes("—")) {
+      note(lesson.id, `${task.id} check: em dash in question`);
+    }
+    // Body prose is read by a child too.
+    if (body.includes("—")) note(lesson.id, `${task.id}: em dash in the page body`);
+
     for (const [bi, beat] of ((task.theory?.beats ?? [])).entries()) {
       const where = `${task.id} beat ${bi}`;
       const key = beat.explainer?.diagram;
@@ -105,7 +131,7 @@ for (const f of files) {
   }
 
   // A — every lesson shows the child something.
-  if (!hasFigure) note(lesson.id, "no beat carries a diagram — this lesson is text only");
+  if (!hasFigure) note(lesson.id, "no figure anywhere in this lesson — it is text only");
 }
 
 if (problems.length) {

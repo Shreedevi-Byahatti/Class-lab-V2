@@ -35,21 +35,7 @@
       "instructions": "Read the panel, then move on. No code in this step.",
       "theory": {
         "title": "The switch flips",
-        "body": "AI stops being restricted from this module. Concy still refuses to write your code. The model in your program refuses nothing, and you own what it does.",
-        "beats": [
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "What you are building 🔧",
-              "text": "This is the whole module on one page. You build it box by box, and the last box is a person who uses it.",
-              "points": [
-                "Concy reviews your work. The model in your program refuses nothing",
-                "You own what it does, not the model"
-              ],
-              "diagram": "agent-spine-1"
-            }
-          }
-        ]
+        "body": "AI stops being restricted from this module. Concy still refuses to write your code. The model in your program refuses nothing, and you own what it does.\n\n## What you are building 🔧\n\nThis is the whole module on one page. You build it box by box, and the last box is a person who uses it.\n\n[[figure:agent-spine-1]]\n\n- Concy reviews your work. The model in your program refuses nothing\n- You own what it does, not the model"
       },
       "teacherNote": "Spend the time here. Fifty classes of restriction ending is a real moment for them and it sets up the accountability rule the whole module runs on. The Concy-vs-the-model distinction matters: Concy refuses to do their work, the model refuses nothing.",
       "teacherKey": {
@@ -76,21 +62,7 @@
       "intendedSolution": "from classlab import ai\n\n# await, because a model call is a network call.\n# You met await in module 5. Same idea.\nanswer = await ai.ask(\"Name ONE thing that makes a sandwich great.\")\nprint(\"ANSWER:\", answer)\n",
       "theory": {
         "title": "It is just a call",
-        "body": "`ai.ask(...)` sends your text to a model and hands back its reply. You `await` it because it is a network call.\n\n**About these answers.** They are a real recording of a model, played back in the order they were captured. If you change the question, you will still get the recorded answers back, because the recording cannot hear you. That is how this lesson stays the same for everybody, and it is worth knowing so a strange answer does not confuse you.",
-        "beats": [
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "A call like any other",
-              "text": "Nothing in this step is new, and that is the point of it.",
-              "points": [
-                "The same shape as the API you called in module 5",
-                "The surprise is in the next step, not this one"
-              ],
-              "diagram": "agent-call"
-            }
-          }
-        ]
+        "body": "`ai.ask(...)` sends your text to a model and hands back its reply. You `await` it because it is a network call.\n\n**About these answers.** They are a real recording of a model, played back in the order they were captured. If you change the question, you will still get the recorded answers back, because the recording cannot hear you. That is how this lesson stays the same for everybody, and it is worth knowing so a strange answer does not confuse you.\n\n## A call like any other\n\nNothing in this step is new, and that is the point of it.\n\n[[figure:agent-call]]\n\n- The same shape as the API you called in module 5\n- The surprise is in the next step, not this one"
       },
       "teacherNote": "Answer: run it as-is, it is complete. The only goal is that a model call feels ordinary before the next step makes it strange. RECORDED REPLAY: replies come back by call ORDER from a real recording, not by matching the prompt (lib/agent/cassette.ts). A child who edits the question still gets the recorded reply and the step still passes, so expect \"why did it say that?\" — the answer is that they are hearing a recording, and the code they wrote is what is being marked.",
       "teacherKey": {
@@ -140,41 +112,25 @@
       "instructions": "Read the panel and answer the question. No code in this step.",
       "theory": {
         "title": "The failure you cannot catch",
-        "body": "There is no status code for wrong. The false reply and the true one are both 200.",
-        "beats": [
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "The failure with no error code",
-              "text": "Every other API you have ever called tells you when something went wrong. This one cannot.",
-              "points": [
-                "Your try and except never fire",
-                "Checking the answer is your job, in your code"
-              ],
-              "diagram": "agent-no-error"
+        "body": "There is no status code for wrong. The false reply and the true one are both 200.\n\n## The failure with no error code\n\nEvery other API you have ever called tells you when something went wrong. This one cannot.\n\n[[figure:agent-no-error]]\n\n- Your try and except never fire\n- Checking the answer is your job, in your code",
+        "check": {
+          "question": "Your program asks a model for a city's population and gets back a confident number that is wrong. What does your `except` block see? Think about what actually reaches your code.",
+          "options": [
+            {
+              "label": "Nothing. The call succeeded.",
+              "correct": true,
+              "feedback": "Right. Wrong is not an error. Nothing was raised, so nothing was caught, and the false number is now in your program."
+            },
+            {
+              "label": "A ValueError you can catch.",
+              "feedback": "No. The model returned a perfectly normal string. Python has no way to know the number in it is false."
+            },
+            {
+              "label": "A 500 from the API.",
+              "feedback": "No. A 500 means the service broke. This service worked, and told you something untrue."
             }
-          },
-          {
-            "type": "question",
-            "caption": "Your program asks a model for a city's population and gets back a confident number that is wrong. What does your `except` block see?",
-            "say": "Think about what actually reaches your code.",
-            "options": [
-              {
-                "label": "Nothing. The call succeeded.",
-                "correct": true,
-                "feedback": "Right. Wrong is not an error. Nothing was raised, so nothing was caught, and the false number is now in your program."
-              },
-              {
-                "label": "A ValueError you can catch.",
-                "feedback": "No. The model returned a perfectly normal string. Python has no way to know the number in it is false."
-              },
-              {
-                "label": "A 500 from the API.",
-                "feedback": "No. A 500 means the service broke. This service worked, and told you something untrue."
-              }
-            ]
-          }
-        ]
+          ]
+        }
       },
       "teacherNote": "This is the module's thesis. Ask them directly: 'how would your module 5 error handling catch a wrong answer?' The answer is that it cannot, and sitting in that for a minute is the point.",
       "teacherKey": {

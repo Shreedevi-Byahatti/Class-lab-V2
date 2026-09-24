@@ -34,21 +34,7 @@
       "instructions": "Read the panel, then move on.",
       "theory": {
         "title": "From a fraction of a penny to a bill",
-        "body": "One call costs a fraction of a penny, which feels like nothing. Multiply it by how often your user actually uses it, and by how many users you hope for, and it becomes a number somebody has to pay.",
-        "beats": [
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "Per call, per user, per month",
-              "text": "The number nobody hands you, and the one every real product knows.",
-              "points": [
-                "Use YOUR real usage, not a guess",
-                "A feature you cannot afford is not a feature"
-              ],
-              "diagram": "m8-cost-model"
-            }
-          }
-        ]
+        "body": "One call costs a fraction of a penny, which feels like nothing. Multiply it by how often your user actually uses it, and by how many users you hope for, and it becomes a number somebody has to pay.\n\n## Per call, per user, per month\n\nThe number nobody hands you, and the one every real product knows.\n\n[[figure:m8-cost-model]]\n\n- Use YOUR real usage, not a guess\n- A feature you cannot afford is not a feature"
       },
       "teacherNote": "The point is that they can state it at all. Almost no twelve-year-old can say what their software costs to run.",
       "teacherKey": {
@@ -124,21 +110,7 @@
       "instructions": "Read the panel, then add today's line to your results sheet.",
       "theory": {
         "title": "Eight points, for six times the price",
-        "body": "A cheaper model is not automatically the wrong choice, and neither is the expensive one.\n\nIt is only a decision if you have both numbers, and your suite is the thing that gives you the first one.",
-        "beats": [
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "Now it is a decision",
-              "text": "Without a suite this is a matter of taste. With one it is arithmetic.",
-              "points": [
-                "Run the same cases on both models",
-                "Write the price next to the score, always"
-              ],
-              "diagram": "m8-trade"
-            }
-          }
-        ]
+        "body": "A cheaper model is not automatically the wrong choice, and neither is the expensive one.\n\nIt is only a decision if you have both numbers, and your suite is the thing that gives you the first one.\n\n## Now it is a decision\n\nWithout a suite this is a matter of taste. With one it is arithmetic.\n\n[[figure:m8-trade]]\n\n- Run the same cases on both models\n- Write the price next to the score, always"
       },
       "teacherNote": "If time allows, have them argue for the cheaper model and defend it with the numbers.",
       "teacherKey": {

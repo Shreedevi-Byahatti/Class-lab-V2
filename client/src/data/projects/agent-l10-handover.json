@@ -39,21 +39,7 @@
       "instructions": "Read the panel. Then let your person use it while you say nothing.",
       "theory": {
         "title": "Say nothing",
-        "body": "They use it, you say nothing. Every place they hesitate is a place your software is unclear.",
-        "beats": [
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "Say nothing",
-              "text": "This will be uncomfortable, and it is the most useful fifteen minutes in the module.",
-              "points": [
-                "Write down where they stop",
-                "Do not fix anything yet, and do not argue with it"
-              ],
-              "diagram": "agent-handover"
-            }
-          }
-        ]
+        "body": "They use it, you say nothing. Every place they hesitate is a place your software is unclear.\n\nThis will be uncomfortable, and it is the most useful fifteen minutes in the module.\n\n[[figure:agent-handover]]\n\n- Write down where they stop\n- Do not fix anything yet, and do not argue with it"
       },
       "teacherNote": "Hold the line on silence — the instinct to jump in is enormous. If the person cannot be there in class, a classmate stands in and the real handover happens at home.",
       "teacherKey": {

@@ -33,21 +33,7 @@
       "instructions": "Read the panel, then move on.",
       "theory": {
         "title": "A number, and what is under it",
-        "body": "Running the suite gives you a percentage. That is the least interesting thing it gives you.\n\nThe failures are the useful half, because each one is a sentence about what your feature cannot do yet.",
-        "beats": [
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "The number is not the point",
-              "text": "A pass rate tells you where you are. The failures tell you what to do on Monday.",
-              "points": [
-                "Group them: a prompt problem, an odd input, a wrong grader",
-                "One fix at a time, then run it again"
-              ],
-              "diagram": "m8-pass-rate"
-            }
-          }
-        ]
+        "body": "Running the suite gives you a percentage. That is the least interesting thing it gives you.\n\nThe failures are the useful half, because each one is a sentence about what your feature cannot do yet.\n\n## The number is not the point\n\nA pass rate tells you where you are. The failures tell you what to do on Monday.\n\n[[figure:m8-pass-rate]]\n\n- Group them: a prompt problem, an odd input, a wrong grader\n- One fix at a time, then run it again"
       },
       "teacherNote": "Resist the urge to celebrate or panic at the percentage. Spend the time on the failures.",
       "teacherKey": {

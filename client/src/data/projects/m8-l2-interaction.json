@@ -34,21 +34,7 @@
       "instructions": "Read the panel, then move on.",
       "theory": {
         "title": "It is slow, and sometimes wrong",
-        "body": "A model call takes seconds, not milliseconds. And unlike the API you called in module 5, it can come back confidently wrong.\n\nSo the screen has more than one story to tell, and only one of them is the happy one.",
-        "beats": [
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "Five states, not one",
-              "text": "Your module 4 habits apply directly here. A screen that only knows how to succeed is a screen that has not been designed.",
-              "points": [
-                "Build them with the model stubbed out, before it works",
-                "A loading state written afterwards is one nobody designed"
-              ],
-              "diagram": "m8-five-states"
-            }
-          }
-        ]
+        "body": "A model call takes seconds, not milliseconds. And unlike the API you called in module 5, it can come back confidently wrong.\n\nSo the screen has more than one story to tell, and only one of them is the happy one.\n\n## Five states, not one\n\nYour module 4 habits apply directly here. A screen that only knows how to succeed is a screen that has not been designed.\n\n[[figure:m8-five-states]]\n\n- Build them with the model stubbed out, before it works\n- A loading state written afterwards is one nobody designed"
       },
       "teacherNote": "The stub is the point. Building the states before the feature works is the habit; retrofitting them is what everybody does and why AI features feel broken.",
       "teacherKey": {
@@ -122,21 +108,7 @@
       "instructions": "Read the panel and write the first line of your results sheet.",
       "theory": {
         "title": "The sheet starts today",
-        "body": "In eight classes you hand somebody a page: what this does, what it was tested on, how often it fails, what it costs.\n\nStart it now with one line: **what your feature does, in a sentence a user would say.**",
-        "beats": [
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "Your feature is in",
-              "text": "First box on the picture. The rest of the module is proof.",
-              "points": [
-                "Write the sheet as you build, not at the end",
-                "An engineer who documents at the end documents what they wish they had built"
-              ],
-              "diagram": "m8-spine-2"
-            }
-          }
-        ]
+        "body": "In eight classes you hand somebody a page: what this does, what it was tested on, how often it fails, what it costs.\n\nStart it now with one line: **what your feature does, in a sentence a user would say.**\n\n## Your feature is in\n\nFirst box on the picture. The rest of the module is proof.\n\n[[figure:m8-spine-2]]\n\n- Write the sheet as you build, not at the end\n- An engineer who documents at the end documents what they wish they had built"
       },
       "teacherNote": "Same discipline as module 7's Agent Card. The sheet grows one line per lesson and becomes the portfolio artifact in lesson 10.",
       "teacherKey": {

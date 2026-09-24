@@ -56,41 +56,25 @@
       "instructions": "Read the panel and answer the question.",
       "theory": {
         "title": "The test",
-        "body": "Everyone is adding AI to things. Most of it is decoration.\n\nThe test is not whether it looks impressive. It is whether somebody was doing that work by hand yesterday.",
-        "beats": [
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "A job, or decoration",
-              "text": "There is one question worth asking about any AI feature, and it is not about the AI.",
-              "points": [
-                "Name the person and the work it removes",
-                "If nobody was doing it by hand, nobody will miss it"
-              ],
-              "diagram": "m8-decoration"
+        "body": "Everyone is adding AI to things. Most of it is decoration.\n\nThe test is not whether it looks impressive. It is whether somebody was doing that work by hand yesterday.\n\n## A job, or decoration\n\nThere is one question worth asking about any AI feature, and it is not about the AI.\n\n[[figure:m8-decoration]]\n\n- Name the person and the work it removes\n- If nobody was doing it by hand, nobody will miss it",
+        "check": {
+          "question": "Two ideas for a homework app. Which one is a **user job**? One of these removes work somebody is already doing.",
+          "options": [
+            {
+              "label": "It turns the messy notes they type into a tidy list they can tick off.",
+              "correct": true,
+              "feedback": "Yes. They were already retyping those notes on Sunday. The feature removes that work."
+            },
+            {
+              "label": "A chat box in the corner, so students can ask it anything.",
+              "feedback": "No. Nobody was doing that by hand, so nobody is waiting for it. That is decoration, and it will be the first thing that gets switched off."
+            },
+            {
+              "label": "Both. Any AI feature helps a bit.",
+              "feedback": "No. A feature that removes no work costs you money and attention and gives nothing back."
             }
-          },
-          {
-            "type": "question",
-            "caption": "Two ideas for a homework app. Which one is a **user job**?",
-            "say": "One of these removes work somebody is already doing.",
-            "options": [
-              {
-                "label": "It turns the messy notes they type into a tidy list they can tick off.",
-                "correct": true,
-                "feedback": "Yes. They were already retyping those notes on Sunday. The feature removes that work."
-              },
-              {
-                "label": "A chat box in the corner, so students can ask it anything.",
-                "feedback": "No. Nobody was doing that by hand, so nobody is waiting for it. That is decoration, and it will be the first thing that gets switched off."
-              },
-              {
-                "label": "Both. Any AI feature helps a bit.",
-                "feedback": "No. A feature that removes no work costs you money and attention and gives nothing back."
-              }
-            ]
-          }
-        ]
+          ]
+        }
       },
       "teacherNote": "The killing is the lesson, not the choosing. A child who cannot say whose work disappears does not have a feature yet.",
       "teacherKey": {

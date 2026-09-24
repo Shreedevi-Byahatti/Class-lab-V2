@@ -35,21 +35,7 @@
       "instructions": "Read the panel, then move on.",
       "theory": {
         "title": "You cannot index a sentence",
-        "body": "A paragraph cannot be indexed, looped over, or stored. JSON can.",
-        "beats": [
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "Text is not data",
-              "text": "You already know how to read JSON. The real question is why the model would hand you any.",
-              "points": [
-                "You cannot index a sentence",
-                "Ask for the shape you intend to read"
-              ],
-              "diagram": "agent-prose-vs-json"
-            }
-          }
-        ]
+        "body": "A paragraph cannot be indexed, looped over, or stored. JSON can.\n\n## Text is not data\n\nYou already know how to read JSON. The real question is why the model would hand you any.\n\n[[figure:agent-prose-vs-json]]\n\n- You cannot index a sentence\n- Ask for the shape you intend to read"
       },
       "teacherNote": "Connect straight back to module 5. They have parsed JSON from a real API many times; the new part is that here the JSON is produced by something that does not have to obey.",
       "teacherKey": {
@@ -76,34 +62,8 @@
       "intendedSolution": "from classlab import ai\nimport json\n\nraw = await ai.ask_json('Reply with JSON only: {\"task\": ..., \"day\": ...} for a weekly chore.')\nprint(\"RAW:\", raw)\n\nstart = raw.find(\"{\")\nend = raw.rfind(\"}\")\ndata = json.loads(raw[start:end + 1])\nprint(\"TASK:\", data[\"task\"])\n",
       "theory": {
         "title": "It said yes, and then said more",
-        "body": "The reply contains JSON, wrapped in a sentence and fenced in backticks, and `json.loads` raises on the first character.\n\n**About these answers.** They are a real recording of a model, played back in the order they were captured. If you change the question, you will still get the recorded answers back, because the recording cannot hear you. That is how this lesson stays the same for everybody, and it is worth knowing so a strange answer does not confuse you.",
-        "hints": [],
-        "beats": [
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "It said yes, and then said more",
-              "text": "You asked for JSON only. The JSON is in there, wrapped in a sentence and fenced in backticks.",
-              "points": [
-                "json.loads raises on the first character",
-                "\"Just ask it for JSON\" is not an answer"
-              ],
-              "diagram": "agent-json-wrapped"
-            }
-          },
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "So do not slice it out",
-              "text": "This is the bug that passes every test you write on Monday.",
-              "points": [
-                "Your indices are fixed, the model's wording is not",
-                "Find the braces instead. They tell you where it starts and ends"
-              ],
-              "diagram": "agent-parse-trap"
-            }
-          }
-        ]
+        "body": "The reply contains JSON, wrapped in a sentence and fenced in backticks, and `json.loads` raises on the first character.\n\n**About these answers.** They are a real recording of a model, played back in the order they were captured. If you change the question, you will still get the recorded answers back, because the recording cannot hear you. That is how this lesson stays the same for everybody, and it is worth knowing so a strange answer does not confuse you.\n\nYou asked for JSON only. The JSON is in there, wrapped in a sentence and fenced in backticks.\n\n[[figure:agent-json-wrapped]]\n\n- json.loads raises on the first character\n- \"Just ask it for JSON\" is not an answer\n\n## So do not slice it out\n\nThis is the bug that passes every test you write on Monday.\n\n[[figure:agent-parse-trap]]\n\n- Your indices are fixed, the model's wording is not\n- Find the braces instead. They tell you where it starts and ends",
+        "hints": []
       },
       "teacherNote": "Answer: find the first '{' and the last '}' with raw.find and raw.rfind, slice between them, then json.loads that slice. Make them READ the traceback first. This reply is a real recording, and the backtick fence around the JSON is exactly what makes the naive parse fail. RECORDED REPLAY: replies come back by call ORDER from a real recording, not by matching the prompt (lib/agent/cassette.ts). A child who edits the question still gets the recorded reply and the step still passes, so expect \"why did it say that?\" — the answer is that they are hearing a recording, and the code they wrote is what is being marked.",
       "teacherKey": {

@@ -37,23 +37,7 @@
       "instructions": "Read the panel, then move on.",
       "theory": {
         "title": "Nothing new today",
-        "body": "Four things you already have, assembled. Nothing new today.",
-        "beats": [
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "Nothing new today",
-              "text": "There is no new idea in this lesson. Today is assembly.",
-              "points": [
-                "A tool you wrote, registered with @ai.tool (lesson 4)",
-                "A parse that survives what comes back (lesson 2)",
-                "A boundary that refuses bad arguments (lesson 5)",
-                "A gate, so nothing reaches outside without a yes (lesson 7)"
-              ],
-              "diagram": "agent-spine-9"
-            }
-          }
-        ]
+        "body": "Four things you already have, assembled. Nothing new today.\n\nThere is no new idea in this lesson. Today is assembly.\n\n[[figure:agent-spine-9]]\n\n- A tool you wrote, registered with @ai.tool (lesson 4)\n- A parse that survives what comes back (lesson 2)\n- A boundary that refuses bad arguments (lesson 5)\n- A gate, so nothing reaches outside without a yes (lesson 7)"
       },
       "teacherNote": "Have them physically list the four against their own plan before opening the editor. The most common gap is the gate, because their own tool feels safe to them.",
       "teacherKey": {

@@ -33,21 +33,7 @@
       "instructions": "Read the panel, then move on.",
       "theory": {
         "title": "The part nobody publishes",
-        "body": "Everybody demos the feature. Almost nobody publishes what it was tested on, how often it fails, and what it costs.\n\nYou can, because you measured it. That is the whole difference.",
-        "beats": [
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "Written for a user",
-              "text": "Five lines, in plain words, including the ones that do not flatter you.",
-              "points": [
-                "The failures go on it too",
-                "A number with no test set behind it is marketing"
-              ],
-              "diagram": "m8-results-panel"
-            }
-          }
-        ]
+        "body": "Everybody demos the feature. Almost nobody publishes what it was tested on, how often it fails, and what it costs.\n\nYou can, because you measured it. That is the whole difference.\n\n## Written for a user\n\nFive lines, in plain words, including the ones that do not flatter you.\n\n[[figure:m8-results-panel]]\n\n- The failures go on it too\n- A number with no test set behind it is marketing"
       },
       "teacherNote": "Insist on plain language. 'Rubric-graded eval suite' is not for the person using it.",
       "teacherKey": {

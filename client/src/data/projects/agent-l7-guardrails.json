@@ -38,41 +38,25 @@
       "instructions": "Read the panel, then move on.",
       "theory": {
         "title": "Not all tools are equal",
-        "body": "`get_weather` looks something up. `send_message` reaches a real person, and your mum gets a text you did not write. Sort every tool by how far it reaches and how hard it is to undo.",
-        "beats": [
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "A gate you wrote",
-              "text": "Some tools read. Some tools destroy. The model cannot tell the difference, and does not have to.",
-              "points": [
-                "Ask: is it on the list, is it reversible, is it the right size",
-                "Refuse loudly, and log the refusal"
-              ],
-              "diagram": "agent-guardrail"
+        "body": "`get_weather` looks something up. `send_message` reaches a real person, and your mum gets a text you did not write. Sort every tool by how far it reaches and how hard it is to undo.\n\n## A gate you wrote\n\nSome tools read. Some tools destroy. The model cannot tell the difference, and does not have to.\n\n[[figure:agent-guardrail]]\n\n- Ask: is it on the list, is it reversible, is it the right size\n- Refuse loudly, and log the refusal",
+        "check": {
+          "question": "Which of these actually stops an agent deleting a file it should not touch? One of these is a wish. One is code.",
+          "options": [
+            {
+              "label": "An if-statement in your code that checks the path against a list you wrote.",
+              "correct": true,
+              "feedback": "Yes. It runs every time, and you can read it. That is what makes it a guardrail."
+            },
+            {
+              "label": "A line in the prompt saying \"never delete anything important\".",
+              "feedback": "No. That is a request. The model can follow it, misread it, or be talked out of it by the input."
+            },
+            {
+              "label": "Asking the model to double-check itself before acting.",
+              "feedback": "No. You are asking the same untrusted thing to mark its own work."
             }
-          },
-          {
-            "type": "question",
-            "caption": "Which of these actually stops an agent deleting a file it should not touch?",
-            "say": "One of these is a wish. One is code.",
-            "options": [
-              {
-                "label": "An if-statement in your code that checks the path against a list you wrote.",
-                "correct": true,
-                "feedback": "Yes. It runs every time, and you can read it. That is what makes it a guardrail."
-              },
-              {
-                "label": "A line in the prompt saying \"never delete anything important\".",
-                "feedback": "No. That is a request. The model can follow it, misread it, or be talked out of it by the input."
-              },
-              {
-                "label": "Asking the model to double-check itself before acting.",
-                "feedback": "No. You are asking the same untrusted thing to mark its own work."
-              }
-            ]
-          }
-        ]
+          ]
+        }
       },
       "teacherNote": "Ask them to name a tool with a big blast radius from their own life (sending, buying, deleting). The point is that reach and reversibility, not correctness, decide which tools need a gate.",
       "teacherKey": {
@@ -150,21 +134,7 @@
       "instructions": "Add today's line to your Agent Card.",
       "theory": {
         "title": "What it will never do alone",
-        "body": "Two lines: **runs on its own** (the allow-list) and **always asks first** (everything else).",
-        "beats": [
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "Nothing gets through unchecked",
-              "text": "Third box is in.",
-              "points": [
-                "The gate runs on every action, every time",
-                "Write down what it will never do alone"
-              ],
-              "diagram": "agent-spine-7"
-            }
-          }
-        ]
+        "body": "Two lines: **runs on its own** (the allow-list) and **always asks first** (everything else).\n\n## Nothing gets through unchecked\n\nThird box is in.\n\n[[figure:agent-spine-7]]\n\n- The gate runs on every action, every time\n- Write down what it will never do alone"
       },
       "teacherNote": "Two lines, concrete tool names, no hedging. This pairs with lesson 10's handover, where the person reads exactly this before agreeing to use it.",
       "teacherKey": {
