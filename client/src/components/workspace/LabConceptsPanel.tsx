@@ -973,9 +973,13 @@ function TheoryBody({
          *  `[[scene]]` marker sits (next to the idea it teaches) — not a shrunken
          *  float-right thumbnail. SceneFit scales the landscape scene to the band
          *  width (≈1:1), so it reads at full size. A step is a learning page if
-         *  it has a scene/check OR its body uses markdown blocks; classic codeLab
-         *  prose (plain paragraphs) keeps the local renderer byte-identical. */}
-        {theory.scene || theory.check || /(^|\n)\s*(#{1,3}\s|```|[-*•]\s)/.test(theory.body || "") ? (
+         *  it has a scene/check OR its body uses markdown blocks OR it names a
+         *  figure; classic codeLab prose (plain paragraphs) keeps the local
+         *  renderer byte-identical. The figure clause is not optional: only the
+         *  doc renderer resolves `[[figure:KEY]]`, so a plain-prose page that
+         *  named one printed the token to the child as literal text, and every
+         *  static gate passed. */}
+        {theory.scene || theory.check || /(^|\n)\s*(#{1,3}\s|```|[-*•]\s)|\[\[figure:/.test(theory.body || "") ? (
           <div style={{ color: "var(--ctp-subtext1)" }}>
             <DocMarkdown
               body={theory.body}
