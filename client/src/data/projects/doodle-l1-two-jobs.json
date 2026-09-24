@@ -43,6 +43,13 @@
         "beats": [
           {
             "type": "story",
+            "image": "/tiny/doodle/beats/l1-the-invitation.jpg",
+            "caption": "A stand, waiting for you!",
+            "say": "Look at this empty stand. At the Doodle Expo, people will come and try what you make. Today it is empty. Soon it will not be.",
+            "teacherNote": "Point at the empty stand. Everything that ends up on it, the child will have made."
+          },
+          {
+            "type": "story",
             "say": "Hello, maker. I am Concy. The Doodle Expo is coming. People will come to try things. What will you make?",
             "explainer": {
               "term": "🎪 The Doodle Expo",
@@ -179,6 +186,13 @@
         "title": "Meet the learner",
         "body": "",
         "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/doodle/beats/l1-meet-the-picture-learner.jpg",
+            "caption": "Say it first!",
+            "say": "Here is a new drawing. What will the picture learner say? Say your guess out loud first. Then press Guess.",
+            "teacherNote": "Every child says a guess before pressing Guess. That is the habit this step builds."
+          },
           {
             "type": "concept",
             "say": "People built this picture tool before you started. These drawings show it your two groups. Circle. Triangle.",
@@ -329,6 +343,13 @@
         "title": "Try your own drawing",
         "body": "",
         "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/doodle/beats/l1-try-your-own-drawing.jpg",
+            "caption": "Now your own drawing.",
+            "say": "This time you draw it. Draw one shape. Say what you think it will guess. Then check.",
+            "teacherNote": "Their drawing, the ready-made learner. Nothing has been taught yet."
+          },
           {
             "type": "demo",
             "say": "That collection is not yours yet. But the drawing can be. Draw one, and see what it says.",
@@ -539,6 +560,13 @@
         "title": "Your studio has begun",
         "body": "",
         "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/doodle/beats/l1-studio-begun.jpg",
+            "caption": "Your studio has begun!",
+            "say": "One card is up on your stand. It is a small start, and it is yours.",
+            "teacherNote": "Praise the plan they made today. It shapes every lesson after this one."
+          },
           {
             "type": "celebrate",
             "say": "Today you planned something people can use. Your maker plan is saved.",

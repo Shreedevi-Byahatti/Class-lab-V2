@@ -44,6 +44,13 @@
         "beats": [
           {
             "type": "story",
+            "image": "/tiny/doodle/beats/l4-the-guest-draws-differently.jpg",
+            "caption": "Upside down is still a triangle.",
+            "say": "People draw shapes in different ways. A triangle can point down. It is still a triangle.",
+            "teacherNote": "Point at the pointing-down triangle. Ask: is this still a triangle?"
+          },
+          {
+            "type": "story",
             "say": "People do not draw everything the same way. Some draw a triangle pointing up. Some draw it pointing down. It is still a triangle.",
             "explainer": {
               "term": "🙃 People do not draw everything the same way",
@@ -167,6 +174,13 @@
         "body": "",
         "beats": [
           {
+            "type": "story",
+            "image": "/tiny/doodle/beats/l4-before-test.jpg",
+            "caption": "Test before you change.",
+            "say": "First, test the learner as it is. Draw a triangle pointing down. See what it says, and save it.",
+            "teacherNote": "If it already gets it right, that is a real result too. Write it down."
+          },
+          {
             "type": "demo",
             "say": "Two new tests on the learner as it is now. A triangle upside down. A circle any way you like. Say what you think might happen. Then find out.",
             "explainer": {
@@ -288,6 +302,13 @@
         "body": "",
         "beats": [
           {
+            "type": "story",
+            "image": "/tiny/doodle/beats/l4-add-with-a-purpose.jpg",
+            "caption": "Add one on purpose.",
+            "say": "Add ONE triangle that points down to your triangle tray. You are adding it for a reason.",
+            "teacherNote": "Ask each child to say the reason for the card they add."
+          },
+          {
             "type": "demo",
             "say": "Draw one upside-down triangle and one new circle. Keep your test pictures out of the trays. Then press Teach. That makes a new version.",
             "explainer": {
@@ -350,6 +371,13 @@
         "title": "Retest, then test new",
         "body": "",
         "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/doodle/beats/l4-compare.jpg",
+            "caption": "Before and after.",
+            "say": "Try the same drawings again on the new learner. Did the guess change, stay the same, or surprise you?",
+            "teacherNote": "All three answers are fine. Only a test can say which one happened."
+          },
           {
             "type": "demo",
             "say": "First, try the same challenge again on the new learner. Then draw something new for each group. Did the result change, stay the same, or surprise you?",
@@ -482,6 +510,13 @@
         "title": "Changed for a reason",
         "body": "",
         "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/doodle/beats/l4-changed-for-a-reason.jpg",
+            "caption": "You changed it for a reason.",
+            "say": "You tested, you added one example on purpose, and you tested again. That is how makers improve things.",
+            "teacherNote": "Name the order: test, change, test again."
+          },
           {
             "type": "celebrate",
             "say": "You made a change with a reason. Your evidence shows what happened next. That is how makers investigate.",

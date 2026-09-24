@@ -44,6 +44,13 @@
         "beats": [
           {
             "type": "story",
+            "image": "/tiny/doodle/beats/l8-let-another-person-try.jpg",
+            "caption": "Let someone else try.",
+            "say": "Another person draws in their own way. Watch quietly. Do not help. Just notice.",
+            "teacherNote": "Hold the line on not helping. Noticing is the job today."
+          },
+          {
+            "type": "story",
             "say": "You know how you draw. A guest may draw differently. Today someone else tries your creation, and you watch.",
             "explainer": {
               "term": "🧑‍🤝‍🧑 You know how you draw",
@@ -144,7 +151,15 @@
         ],
         "liveChecks": 2,
         "k": 1,
-        "visitorPack": "doodle-visitor"
+        "visitorPack": "doodle-visitor",
+        "art": {
+          "ocean": "/tiny/doodle/worlds/ocean.webp",
+          "space": "/tiny/doodle/worlds/space.webp",
+          "garden": "/tiny/doodle/worlds/garden.webp",
+          "castle": "/tiny/doodle/worlds/castle.webp",
+          "jungle": "/tiny/doodle/worlds/jungle.webp",
+          "snow": "/tiny/doodle/worlds/snow.webp"
+        }
       },
       "success": "Two visitor drawings, two real guesses, two honest checks, two world responses.",
       "intendedSolution": "GO; pick a visitor drawing; Guess; Use it or correct it; watch; repeat.",
@@ -156,6 +171,13 @@
         "title": "A fresh pair of hands",
         "body": "",
         "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/doodle/beats/l8-fresh-hand-fresh-test.jpg",
+            "caption": "A fresh pair of hands.",
+            "say": "Take drawings from the visitor's sheet. Check each guess honestly and watch what your world does.",
+            "teacherNote": "The visitor's sheet stands in for another person in an online class."
+          },
           {
             "type": "demo",
             "say": "The visitor's sheet holds drawings somebody else made. Let your learner try two of them. You check each guess. Then watch what your program does.",
@@ -349,7 +371,15 @@
           }
         ],
         "labelsNeeded": 2,
-        "k": 1
+        "k": 1,
+        "art": {
+          "ocean": "/tiny/doodle/worlds/ocean.webp",
+          "space": "/tiny/doodle/worlds/space.webp",
+          "garden": "/tiny/doodle/worlds/garden.webp",
+          "castle": "/tiny/doodle/worlds/castle.webp",
+          "jungle": "/tiny/doodle/worlds/jungle.webp",
+          "snow": "/tiny/doodle/worlds/snow.webp"
+        }
       },
       "success": "Both signals pass a code check after the change or the keep decision.",
       "intendedSolution": "Edit one block (or keep), GO, both code checks.",
@@ -361,6 +391,13 @@
         "title": "Revise with a reason",
         "body": "",
         "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/doodle/beats/l8-revise-with-a-reason.jpg",
+            "caption": "One change, for a reason.",
+            "say": "Make one change. Change a block, or keep it and say why. Then test again.",
+            "teacherNote": "One change at a time, and the child says the reason out loud."
+          },
           {
             "type": "demo",
             "say": "Make one change for a reason. Or keep it, and say why. Then press GO and test both signals with Check my code.",
@@ -406,7 +443,15 @@
         ],
         "liveChecks": 1,
         "k": 1,
-        "visitorPack": "doodle-visitor"
+        "visitorPack": "doodle-visitor",
+        "art": {
+          "ocean": "/tiny/doodle/worlds/ocean.webp",
+          "space": "/tiny/doodle/worlds/space.webp",
+          "garden": "/tiny/doodle/worlds/garden.webp",
+          "castle": "/tiny/doodle/worlds/castle.webp",
+          "jungle": "/tiny/doodle/worlds/jungle.webp",
+          "snow": "/tiny/doodle/worlds/snow.webp"
+        }
       },
       "success": "One more visitor trial after the change.",
       "intendedSolution": "GO; pick a visitor drawing; check; watch.",
@@ -418,6 +463,13 @@
         "title": "Try another visitor",
         "body": "",
         "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/doodle/beats/l8-ask-a-guest-again.jpg",
+            "caption": "Did it help?",
+            "say": "Try one more drawing from the visitor. Check the guess. Did your change help?",
+            "teacherNote": "Any answer is fine if it comes from the test."
+          },
           {
             "type": "demo",
             "say": "Take one more drawing from the visitor's sheet. Check the guess. Watch the world. Did your change help?",
@@ -549,6 +601,13 @@
         "title": "It met a real user",
         "body": "",
         "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/doodle/beats/l8-met-a-real-user.jpg",
+            "caption": "It met a real person!",
+            "say": "Someone else tried what you made. You watched, you learned, and you made it better.",
+            "teacherNote": "Celebrate what they learned from watching."
+          },
           {
             "type": "celebrate",
             "say": "Someone else tried your creation. Their experience helped you investigate it. That is what makers do.",

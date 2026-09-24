@@ -38,6 +38,7 @@ import { readFileSync, existsSync, unlinkSync, statSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { STUDIO, DEVICE, STYLE } from "./lib/doodle-art-sheets";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT_DIR = join(ROOT, "client", "public", "tiny", "doodle");
@@ -68,27 +69,7 @@ if (!DRY && !FAL_KEY) {
 }
 if (FAL_KEY) fal.config({ credentials: FAL_KEY });
 
-/* ── the two sheets, repeated verbatim in every prompt ───────────────────── */
-
-const STUDIO =
-  "The setting is a child's maker stand at a bright indoor craft fair called the Doodle Expo: a pale birch " +
-  "workbench at a small child's height, strung paper bunting overhead, shallow wooden trays, loose paper " +
-  "cards, chunky wax crayons, and warm afternoon light falling through a high window";
-
-const DEVICE =
-  "On the bench sits the picture learner: a small tabletop machine the size of a bread bin, pale birch wood " +
-  "with soft violet-grey metal corners, a large rounded glass screen like a vintage television, one brass " +
-  "dial and a single small round lamp. It is plainly an INSTRUMENT: it has NO face, NO eyes, NO mouth, NO " +
-  "limbs and no expression of any kind";
-
-const STYLE =
-  "Cinematic 3D storybook illustration, Pixar-like soft rendering, shallow depth of field, warm golden light " +
-  "against gentle cool shadow, bright cheerful colour, wholesome and inviting, made for 6-8 year olds. " +
-  "16:9 widescreen, the subject small in a big friendly world with generous negative space. " +
-  "Hands and backs of heads only, never a child's face. " +
-  "Absolutely no text, no words, no letters, no numbers, no logos, no watermark, no UI, no captions. " +
-  "Every sign, banner, bunting flag, label plate, name tag and box front in frame is BLANK or carries " +
-  "only a simple drawn shape — never lettering of any kind, not even blurred or in the background.";
+/* ── the two sheets and the style: scripts/lib/doodle-art-sheets.ts ─────── */
 
 /* ── the fifty shots ─────────────────────────────────────────────────────── */
 
