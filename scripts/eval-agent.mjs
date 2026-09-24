@@ -37,6 +37,42 @@ const prov = (prompt) => ({ source: "fixture", model: "gpt-4o-mini", at: "2026-0
 /** Scenarios. Each drives the shim the way a lesson step would. */
 const SCENARIOS = [
   {
+    name: "a tool that EXECUTES is recorded — through run_tool, and called directly (the guardrail ops rely on this)",
+    cassette: [{ id: "1", response: { kind: "tool_call", tool: "send_message", args: { to: "Mum", text: "hi" } }, recorded: prov("remind mum") }],
+    code: `
+from classlab import ai
+
+@ai.tool
+def send_message(to, text):
+    return "SENT to " + to
+
+@ai.tool
+def get_weather(city):
+    return "Rain in " + city
+
+step = await ai.step("Remind Mum.")
+print("via run_tool:", ai.run_tool(step.tool, step.args))
+print("direct:", get_weather("Delhi"))
+print("name kept:", send_message.__name__)
+`,
+    expect: (r) => r.ok && JSON.stringify(r.ranTools) === JSON.stringify(["send_message", "get_weather"]) && r.stdout.includes("name kept: send_message"),
+  },
+  {
+    name: "a tool that is registered but never called is NOT recorded as run",
+    cassette: [{ id: "1", response: { kind: "text", text: "no tool needed" }, recorded: prov("hi") }],
+    code: `
+from classlab import ai
+
+@ai.tool
+def send_message(to, text):
+    return "SENT"
+
+step = await ai.step("Hello")
+print("type:", step.type)
+`,
+    expect: (r) => r.ok && Array.isArray(r.ranTools) && r.ranTools.length === 0,
+  },
+  {
     name: "the shim imports and a text step reaches Python",
     cassette: [{ id: "1", response: { kind: "text", text: "18:30" }, recorded: prov("time?") }],
     code: `
@@ -322,7 +358,7 @@ for (const s of SCENARIOS) {
     await installAgentRuntime(py, session);
 
     const r = await runPython(code);
-    return { ok: r.ok, stdout: r.stdout || "", traceback: r.traceback || "" };
+    return { ok: r.ok, stdout: r.stdout || "", traceback: r.traceback || "", ranTools: session.ranTools };
   }, { cassette: s.cassette, code: s.code, files: s.files });
 
   if (s.expect(result)) {
@@ -408,10 +444,11 @@ for (const st of [...RUN_AS_IS, ...FORCING]) {
         for (const before of prelude ?? []) await runPython(before);
         resetGlobals();
       }
-      if (cassette) await installAgentRuntime(py, new AgentSession({ mode: "replay", cassette }));
+      const session = cassette ? new AgentSession({ mode: "replay", cassette }) : null;
+      if (session) await installAgentRuntime(py, session);
       const run = await runPython(code);
       const verdict = run.ok
-        ? await gradeSolution(validator, { stdout: run.stdout, files: run.allFiles ?? [], code, producedNames: (run.newFiles ?? []).map((f) => f.name) })
+        ? await gradeSolution(validator, { stdout: run.stdout, files: run.allFiles ?? [], code, producedNames: (run.newFiles ?? []).map((f) => f.name), toolsRan: session?.ranTools })
         : { ok: false, message: "the run crashed, so the step cannot pass" };
       if (cassette) await uninstallAgentRuntime(py);
       out.push({ label: p.label, ran: run.ok, graded: verdict.ok, message: verdict.message || "", stdout: (run.stdout || "").slice(0, 300), traceback: (run.traceback || "").slice(-200) });

@@ -511,6 +511,10 @@ export async function gradeSolution(
      *  earlier attempt cannot pass a run that produced nothing. Omitted by the
      *  web-runtime caller, where every op is source-based. */
     producedNames?: string[];
+    /** Agent lessons only: every registered tool that executed this Run, from
+     *  AgentSession.ranTools. Absent for every other lesson, so the two tool
+     *  ops refuse loudly rather than pass on nothing. */
+    toolsRan?: string[];
   },
 ): Promise<GradeVerdict> {
   const clauses = parseValidatorRule(rule);
@@ -545,6 +549,20 @@ export async function gradeSolution(
         const needles = stdoutNeedles(payload);
         const missing = needles.filter((n) => !ctx.stdout.includes(n));
         if (missing.length) return { ok: false, message: `your output is missing: ${missing.join(", ")}.` };
+        break;
+      }
+      case "tool_not_run": {
+        if (!ctx.toolsRan) return { ok: false, message: `this step's check needs the agent runtime, and it was not running. Tell your teacher.` };
+        if (ctx.toolsRan.includes(payload)) {
+          return { ok: false, message: `${payload} RAN. Printing that it needs approval is not the same as stopping it: the check has to come before the tool runs, not after.` };
+        }
+        break;
+      }
+      case "tool_ran": {
+        if (!ctx.toolsRan) return { ok: false, message: `this step's check needs the agent runtime, and it was not running. Tell your teacher.` };
+        if (!ctx.toolsRan.includes(payload)) {
+          return { ok: false, message: `${payload} never ran. The safe tool should still do its job; only the risky one waits.` };
+        }
         break;
       }
       case "stdout_regex": {

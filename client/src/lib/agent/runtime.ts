@@ -23,7 +23,7 @@ export type PyLike = {
 
 /** Every name the install leaves in the interpreter, so the uninstall can be
  *  read against the shim rather than remembered. */
-const INSTALLED_GLOBALS = ["ai", "Step", "_AI", "_mod", "_json", "_sys", "_types", BRIDGE_GLOBAL];
+const INSTALLED_GLOBALS = ["ai", "Step", "_AI", "_mod", "_json", "_functools", "_sys", "_types", BRIDGE_GLOBAL];
 
 /** Builds the JS half of the bridge. Exported so it can be tested without
  *  Pyodide, which is most of what could go wrong here. */
@@ -35,6 +35,7 @@ export function makeBridge(session: AgentSession): AgentBridge {
       const parsed = JSON.parse(json) as { value?: unknown; error?: string };
       session.recordToolResult(parsed);
     },
+    recordToolRan: (name: string) => session.recordToolRan(name),
     trace: () => session.formatTrace(),
   };
 }

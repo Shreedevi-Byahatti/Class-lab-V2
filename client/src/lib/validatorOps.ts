@@ -53,6 +53,14 @@ export const VALIDATOR_OPS = [
   //                        step is about from any other, and the agent module has
   //                        two steps (a malformed JSON parse, a tool the model
   //                        invented) whose entire point is knowing which one.
+  // --- agent runtime (lessons with a cassette) ---
+  "tool_ran", //            payload: a registered tool name that must have
+  //                        EXECUTED this Run (AgentSession.ranTools). Agent
+  //                        lessons only; refuses loudly anywhere else.
+  "tool_not_run", //        payload: a registered tool name that must NOT have
+  //                        executed. A guardrail is judged on whether the action
+  //                        happened: a printed "NEEDS APPROVAL" after the send
+  //                        passes every stdout rule and fails this one.
   // --- web runtime (runtime:"web" lessons) ---
   // Source-based: they read the student's file buffers, NOT the rendered DOM (a
   // sandbox="allow-scripts" iframe is an opaque origin the parent can't query).

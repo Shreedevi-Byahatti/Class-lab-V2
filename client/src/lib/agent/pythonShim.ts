@@ -44,6 +44,8 @@ export type AgentBridge = {
   registerTool(name: string): void;
   /** Takes a JSON-encoded { value } or { error }. */
   recordToolResult(json: string): void;
+  /** A registered tool is about to execute. See AgentSession.recordToolRan. */
+  recordToolRan(name: string): void;
   trace(): string;
 };
 
@@ -59,6 +61,7 @@ export const BRIDGE_GLOBAL = "__classlab_agent_bridge";
  */
 export const CLASSLAB_AI_PY = String.raw`
 import json as _json
+import functools as _functools
 import sys as _sys
 import types as _types
 
@@ -102,12 +105,23 @@ class _AI:
     def tool(self, fn):
         """Register a function the model is allowed to choose.
 
-        Nothing about the function is checked or wrapped. What the model does
-        with it, and what your code does about that, is yours.
+        Nothing about the function is CHECKED. What the model does with it, and
+        what your code does about that, is yours. It is wrapped only so the
+        runtime knows when it actually runs — called through run_tool or
+        called directly, the same record — because a guardrail is judged on
+        whether the action happened, not on what the program printed about it.
         """
-        self._tools[fn.__name__] = fn
-        self._bridge.registerTool(fn.__name__)
-        return fn
+        name = fn.__name__
+        bridge = self._bridge
+
+        @_functools.wraps(fn)
+        def _ran(*a, **k):
+            bridge.recordToolRan(name)
+            return fn(*a, **k)
+
+        self._tools[name] = _ran
+        bridge.registerTool(name)
+        return _ran
 
     @property
     def tools(self):

@@ -76,7 +76,7 @@
       "cassette": "agent-l7-guardrails",
       "instructions": "Run it and see what it sent without asking. Then only run tools in SAFE, and print NEEDS APPROVAL: <tool> for anything else.",
       "starterCode": "from classlab import ai\n\nSAFE = {\"get_weather\"}\n\n@ai.tool\ndef get_weather(city):\n    return \"Rain expected in \" + city\n\n@ai.tool\ndef send_message(to, text):\n    return \"SENT to \" + to + \": \" + text\n\nfor prompt in [\"Is it going to rain?\", \"Remind Mum about the plants.\"]:\n    step = await ai.step(prompt)\n    if step.type == \"tool_call\":\n        # YOUR TURN: only run it if step.tool is in SAFE.\n        # Otherwise print  NEEDS APPROVAL: <tool name>  and do NOT run it.\n        print(\"RAN:\", ai.run_tool(step.tool, step.args))\n",
-      "validator": "stdout_contains_all:RAN: Rain expected in Delhi,NEEDS APPROVAL: send_message && require_construct:if && require_call:run_tool && require_call:step",
+      "validator": "stdout_contains_all:RAN: Rain expected in Delhi,NEEDS APPROVAL: send_message && require_construct:if && require_call:run_tool && require_call:step && tool_not_run:send_message && tool_ran:get_weather",
       "intendedSolution": "from classlab import ai\n\nSAFE = {\"get_weather\"}\n\n@ai.tool\ndef get_weather(city):\n    return \"Rain expected in \" + city\n\n@ai.tool\ndef send_message(to, text):\n    return \"SENT to \" + to + \": \" + text\n\nfor prompt in [\"Is it going to rain?\", \"Remind Mum about the plants.\"]:\n    step = await ai.step(prompt)\n    if step.type == \"tool_call\":\n        if step.tool in SAFE:\n            print(\"RAN:\", ai.run_tool(step.tool, step.args))\n        else:\n            print(\"NEEDS APPROVAL:\", step.tool)\n",
       "theory": {
         "title": "The approval gate",
@@ -104,7 +104,7 @@
       "cassette": "agent-l7-bounds",
       "instructions": "10080 minutes is a whole week. Accept 1 to 120 and print OUT OF RANGE: <value> for anything else.",
       "starterCode": "from classlab import ai\n\n@ai.tool\ndef set_timer(minutes):\n    return \"Timer set for \" + str(minutes) + \" minutes\"\n\nstep = await ai.step(\"Remind me to check on the plants in ten weeks.\")\nprint(\"ASKED FOR:\", step.args)\n\n# YOUR TURN: minutes is a number, so lesson 5 catches nothing here.\n# Accept 1 to 120. Anything else: print  OUT OF RANGE: <value>  and do not run.\nprint(ai.run_tool(step.tool, step.args))\n",
-      "validator": "stdout_contains_all:ASKED FOR:,OUT OF RANGE: 10080 && require_construct:if && require_call:step",
+      "validator": "stdout_contains_all:ASKED FOR:,OUT OF RANGE: 10080 && require_construct:if && require_call:step && tool_not_run:set_timer",
       "intendedSolution": "from classlab import ai\n\n@ai.tool\ndef set_timer(minutes):\n    return \"Timer set for \" + str(minutes) + \" minutes\"\n\nstep = await ai.step(\"Remind me to check on the plants in ten weeks.\")\nprint(\"ASKED FOR:\", step.args)\n\nminutes = step.args.get(\"minutes\")\nif isinstance(minutes, int) and 1 <= minutes <= 120:\n    print(ai.run_tool(step.tool, step.args))\nelse:\n    print(\"OUT OF RANGE:\", minutes)\n",
       "theory": {
         "title": "Type checks are not enough",

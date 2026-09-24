@@ -806,6 +806,8 @@ export function ProjectWorkspacePage() {
     // back out. Declared here, not inside the try, so the cleanup can see it.
     // A step with no cassette never installs and never cleans up.
     let installedAgentRuntime = false;
+    // The run's AgentSession, kept so grading can read which tools executed.
+    let agentSession: AgentSession | null = null;
     // runtime:"web": entirely separate assemble→preview→grade path. Early return
     // so the Python runner below is never touched for web lessons (and vice-versa
     // for the comic + all existing lessons, which have no `runtime`).
@@ -996,7 +998,8 @@ export function ProjectWorkspacePage() {
           return;
         }
         const py = await getPyodide();
-        await installAgentRuntime(py, new AgentSession({ mode: "replay", cassette }));
+        agentSession = new AgentSession({ mode: "replay", cassette });
+        await installAgentRuntime(py, agentSession);
         installedAgentRuntime = true;
       }
 
@@ -1089,6 +1092,8 @@ export function ProjectWorkspacePage() {
       if (result.ok && activeTaskDef?.validator) {
         const verdict = await gradeSolution(activeTaskDef.validator, {
           stdout: result.stdout,
+          // which tools actually executed, for tool_ran / tool_not_run
+          toolsRan: agentSession?.ranTools,
           // The pixel ops (png_quadrants, png_diff_bands) only accept a subject
           // this run wrote, so a stale correct artifact can't carry a no-write run.
           producedNames: result.newFiles.map((f) => f.name),

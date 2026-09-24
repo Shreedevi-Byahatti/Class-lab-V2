@@ -103,6 +103,8 @@ export class AgentSession {
   /** The child's `@tool` decorator lands here. Registration is recorded so the
    *  trace can show what the model had to choose from — but nothing about the
    *  tool is enforced. */
+  private ran: string[] = [];
+
   registerTool(name: string): void {
     if (this.player) {
       throw new AgentConfigError(
@@ -114,6 +116,19 @@ export class AgentSession {
 
   get registeredTools(): string[] {
     return [...this.tools];
+  }
+
+  /** Every registered tool that EXECUTED, in order, however it was called —
+   *  through run_tool or directly. This is what a guardrail lesson is about:
+   *  not what the program printed about the tool, but whether it ran. The
+   *  printed refusal and the silent send look the same on stdout; they do not
+   *  look the same here. Read by the tool_ran / tool_not_run grader ops. */
+  recordToolRan(name: string): void {
+    this.ran.push(name);
+  }
+
+  get ranTools(): string[] {
+    return [...this.ran];
   }
 
   get trace(): readonly TraceEntry[] {
