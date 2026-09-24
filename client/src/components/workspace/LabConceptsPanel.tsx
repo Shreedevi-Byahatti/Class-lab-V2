@@ -210,8 +210,12 @@ export function LabConceptsPanel({
   showNarration = false,
   slideDensity,
   earnedConceptIds,
+  checkGate = false,
 }: {
   content: LabConceptsContent;
+  /** The project's quickCheck is "gate": a learning page's forward controls
+   *  lock until its check is cleared. See schema.ts quickCheck. */
+  checkGate?: boolean;
   /** Facilitator-only key for THIS step: the quiz answers (derived from the
    *  step's own question beats) + the one-line idea. Never shown to a child. */
   teacherKey?: TeacherKeyContent;
@@ -248,7 +252,7 @@ export function LabConceptsPanel({
     return <EmptyState />;
   }
   if (content.kind === "theory") {
-    return <TheoryBody {...content} teacherKey={teacherKey} teacherKeyAllowed={teacherKeyAllowed} onPrev={onPrev} onNext={onNext} position={position} onPlayVideo={onPlayVideo} onLetsTry={onLetsTry} finishLabel={finishLabel} showFinish={showFinish} showNarration={showNarration} slideDensity={slideDensity} immersive={immersive} earnedConceptIds={earnedConceptIds} />;
+    return <TheoryBody {...content} teacherKey={teacherKey} teacherKeyAllowed={teacherKeyAllowed} onPrev={onPrev} onNext={onNext} position={position} onPlayVideo={onPlayVideo} onLetsTry={onLetsTry} finishLabel={finishLabel} showFinish={showFinish} showNarration={showNarration} slideDensity={slideDensity} immersive={immersive} earnedConceptIds={earnedConceptIds} checkGate={checkGate} />;
   }
   if (content.kind === "quiz") {
     return <QuizBody {...content} onPrev={onPrev} onNext={onNext} position={position} />;
@@ -503,10 +507,14 @@ function NavStrip({
   onNext,
   score,
   tone,
+  nextLocked = false,
 }: {
   position?: { index: number; total: number };
   onPrev?: () => void;
   onNext?: () => void;
+  /** A forward step exists but a gated quick check holds it: draw the arrow,
+   *  disabled, rather than hiding the whole strip. */
+  nextLocked?: boolean;
   /** When set, the running quiz score ("1 correct") REPLACES the passive
    *  "N of M" position caption; the arrows keep using position for their
    *  enabled state. */
@@ -515,7 +523,7 @@ function NavStrip({
    *  Default keeps the theme-var look for prose/video/build pages. */
   tone?: "player";
 }) {
-  if (!onPrev && !onNext) return null;
+  if (!onPrev && !onNext && !nextLocked) return null;
   const canPrev = !!onPrev && (position ? position.index > 0 : true);
   const canNext = !!onNext && (position ? position.index < position.total - 1 : true);
   const player = tone === "player";
@@ -609,7 +617,7 @@ function TheoryBody({
   teacherKey,
   teacherKeyAllowed = false,
   onPrev,
-  onNext,
+  onNext: onNextRaw,
   position,
   onPlayVideo,
   onLetsTry,
@@ -622,8 +630,10 @@ function TheoryBody({
   goal,
   onBuild,
   earnedConceptIds,
+  checkGate = false,
 }: {
   theory: LessonTaskTheory;
+  checkGate?: boolean;
   teacherKey?: TeacherKeyContent;
   teacherKeyAllowed?: boolean;
   conceptIds?: string[];
@@ -696,6 +706,14 @@ function TheoryBody({
     setPassed(!!saved && (saved.correct || saved.revealed));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [taskId, projectId]);
+  // GATED (project quickCheck: "gate"): until the check is cleared, the page's
+  // own forward button and the › arrow are locked — the arrow completes a
+  // reading page as it pages, so leaving it open would bypass the lock.
+  const checkLocked = checkGate && !!theory.check && !passed;
+  // The arrow is still DRAWN (so "1 of 4" and the layout stay put), only
+  // disabled; see NavStrip nextLocked.
+  const onNext = checkLocked ? undefined : onNextRaw;
+  const nextLocked = checkLocked && !!onNextRaw;
 
   // Persist + telemetry + idempotent XP for the end-check, mirroring the beats
   // player's handleAnswer (ConceptBeats.tsx) but for the single synthetic beat
@@ -788,7 +806,7 @@ function TheoryBody({
               </div>
               <h2 className="hero-text text-2xl leading-tight">{theory.title}</h2>
             </div>
-            <NavStrip position={position} onPrev={onPrev} onNext={onNext} />
+            <NavStrip position={position} onPrev={onPrev} onNext={onNext} nextLocked={nextLocked} />
           </div>
 
           {conceptIds && conceptIds.length > 0 && (
@@ -930,7 +948,7 @@ function TheoryBody({
             </div>
             <h2 className="hero-text text-2xl leading-tight">{theory.title}</h2>
           </div>
-          <NavStrip position={position} onPrev={onPrev} onNext={onNext} />
+          <NavStrip position={position} onPrev={onPrev} onNext={onNext} nextLocked={nextLocked} />
         </div>
 
         {theory.videoUrl && onPlayVideo && (
@@ -1060,11 +1078,12 @@ function TheoryBody({
           </div>
         )}
 
-        {/* LEARNING PAGE quick check: an ADVISORY self-test (not a gate). The
-         *  child gets instant feedback + XP and can see if they got it, but the
-         *  forward button never locks — one consistent forward affordance, no
-         *  fake gate (the arrows/dots/rail could bypass a lock anyway). Reuses
-         *  the beats player's QuestionPanel + persistence. */}
+        {/* LEARNING PAGE quick check. ADVISORY by default: a self-test with
+         *  instant feedback + XP whose forward button never locks. A project
+         *  with quickCheck "gate" locks EVERY completing control instead (this
+         *  page's button, the › arrow, the rail Continue), so the lock is real,
+         *  not one a sibling control bypasses. Reuses the beats player's
+         *  QuestionPanel + persistence. */}
         {theory.check && (
           <div className="clear-both mt-10 max-w-[640px]">
             <div
@@ -1080,7 +1099,7 @@ function TheoryBody({
                 style={{ color: passed ? "var(--ctp-green)" : "var(--ctp-mauve)" }}
               >
                 <span aria-hidden>{passed ? "✅" : "❓"}</span>
-                <span>{passed ? "Nice, you've got it" : "Quick check — test yourself"}</span>
+                <span>{passed ? "Nice, you've got it" : checkGate ? "Quick check — answer it to go on" : "Quick check — test yourself"}</span>
               </div>
               <div style={{ height: 360 }}>
                 {/* Keyed per step: QuestionPanel seeds its picked/revealed state
@@ -1107,22 +1126,23 @@ function TheoryBody({
         {/* codeLab read steps had no forward affordance (only the tiny ‹ ›
          *  arrows) — the "how do I move on" blocker. A primary button under the
          *  prose marks the step done + advances (or opens the editor / ships,
-         *  per the parent's onLetsTry). Never disabled — the quick check above is
-         *  advisory, so this is the one clear way forward. */}
+         *  per the parent's onLetsTry). Advisory checks never disable it: it is
+         *  the one clear way forward. A GATED check disables it until cleared. */}
         {showFinish && onLetsTry && (
           <div className="mt-8 flex justify-center">
             <button
-              aria-label={finishLabel ? finishLabel.replace(/\s*→\s*$/, "") : "Next part of this step"}
+              aria-label={checkLocked ? "Answer the quick check to go on" : finishLabel ? finishLabel.replace(/\s*→\s*$/, "") : "Next part of this step"}
               type="button"
-              onClick={onLetsTry}
-              className="inline-flex items-center gap-2 px-7 py-3 rounded-full text-[15px] font-extrabold press-bounce"
+              onClick={checkLocked ? undefined : onLetsTry}
+              disabled={checkLocked}
+              className="inline-flex items-center gap-2 px-7 py-3 rounded-full text-[15px] font-extrabold press-bounce disabled:opacity-50 disabled:cursor-not-allowed"
               style={{
                 background: "linear-gradient(135deg, var(--ctp-mauve), var(--snap-pink))",
                 color: "#11111b",
                 boxShadow: "0 8px 22px rgba(203,166,247,0.4)",
               }}
             >
-              {finishLabel ?? "Next →"}
+              {checkLocked ? "🔒 Answer the quick check to go on" : (finishLabel ?? "Next →")}
             </button>
           </div>
         )}

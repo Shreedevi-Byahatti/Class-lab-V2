@@ -6,6 +6,7 @@
   "ageBand": "6-8",
   "estimatedMinutes": 45,
   "sidebarMode": "codeLab",
+  "quickCheck": "gate",
   "outcomes": {
     "skills": [
       "Handle a reply that is not the tool call you expected",
@@ -31,7 +32,7 @@
       "conceptIds": [
         "tool-calling"
       ],
-      "instructions": "Read the panel, then move on.",
+      "instructions": "Read the panel and answer the quick check at the bottom, then move on.",
       "theory": {
         "title": "Who is calling your function?",
         "body": "The model is a caller you do not control. Sometimes it will not call your tool at all; sometimes it will call one your code has never heard of.\n\n## An untrusted caller\n\nYour function now has a caller you did not write and cannot fix.\n\n[[figure:agent-unhandled-branch]]\n\n- Check the shape before you use it\n- Sometimes it calls a tool your code has never heard of\n- Handle the branch you did not plan for",

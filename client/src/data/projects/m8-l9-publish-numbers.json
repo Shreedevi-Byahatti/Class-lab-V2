@@ -6,6 +6,7 @@
   "ageBand": "6-8",
   "estimatedMinutes": 45,
   "sidebarMode": "codeLab",
+  "quickCheck": "gate",
   "outcomes": {
     "skills": [
       "Build a results panel a user can read",

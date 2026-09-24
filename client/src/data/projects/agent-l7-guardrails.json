@@ -2,6 +2,7 @@
   "ageBand": "6-8",
   "estimatedMinutes": 45,
   "sidebarMode": "codeLab",
+  "quickCheck": "gate",
   "status": "teacher-preview",
   "id": "agent-l7-guardrails",
   "title": "Guardrails 🚧",
@@ -35,7 +36,7 @@
         "action": "next",
         "label": "Continue"
       },
-      "instructions": "Read the panel, then move on.",
+      "instructions": "Read the panel and answer the quick check at the bottom, then move on.",
       "theory": {
         "title": "Not all tools are equal",
         "body": "`get_weather` looks something up. `send_message` reaches a real person, and your mum gets a text you did not write. Sort every tool by how far it reaches and how hard it is to undo.\n\n## A gate you wrote\n\nSome tools read. Some tools destroy. The model cannot tell the difference, and does not have to.\n\n[[figure:agent-guardrail]]\n\n- Ask: is it on the list, is it reversible, is it the right size\n- Refuse loudly, and log the refusal",

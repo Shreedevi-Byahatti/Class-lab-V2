@@ -2,6 +2,7 @@
   "ageBand": "6-8",
   "estimatedMinutes": 45,
   "sidebarMode": "codeLab",
+  "quickCheck": "gate",
   "status": "teacher-preview",
   "id": "agent-l10-handover",
   "title": "Handover 📦",

@@ -217,6 +217,20 @@ for (const f of files) {
 
     if (!task.starterCode) {
       const ctaLabel = (task.cta?.label ?? "Continue").replace(/\s*→\s*$/, "");
+      // A GATED quick check (lesson.quickCheck "gate", schema.ts) must hold the
+      // way forward until it is answered, and then let go. Played like a child:
+      // prove the lock, answer the question, prove the unlock.
+      if (lesson.quickCheck === "gate" && task.theory?.check) {
+        const lock = page.locator("aside").last().getByRole("button", { name: /Answer the quick check first/ }).first();
+        check(`${label}: its quick check locks the way forward`, (await lock.count()) > 0 && (await lock.isDisabled()));
+        const right = task.theory.check.options.find((o) => o.correct)?.label ?? "";
+        await page.getByText(right, { exact: true }).first().click({ force: true }).catch(() => {});
+        await page.waitForTimeout(300);
+        const submit = page.getByRole("button", { name: /^(Check|Submit|Lock it in|Check answer)/i }).first();
+        if (await submit.count()) await submit.click({ force: true }).catch(() => {});
+        await page.waitForTimeout(900);
+        check(`${label}: answering it unlocks the way forward`, (await lock.count()) === 0);
+      }
       const clicked = await clickByText(ctaLabel);
       check(`${label}: has a way forward ("${ctaLabel}")`, clicked);
       // Poll: a step that follows a code step can still be settling when the

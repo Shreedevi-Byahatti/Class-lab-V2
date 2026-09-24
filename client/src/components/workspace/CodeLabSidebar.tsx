@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useStore } from "@/store";
 import { ConsoleEntry } from "./ConsolePanel";
 import type { EditorTab } from "./EditorTabs";
 import type { LessonProject, LessonTask, LessonTaskCta } from "./LessonSidebar";
 import { StepTracker } from "./StepTracker";
+import { isCheckCleared, onQuizAnswer } from "@/lib/quizProgress";
 
 /**
  * CodeLabSidebar - the right rail for grade 7-8 TEXT-CODING lessons
@@ -80,6 +81,12 @@ export function CodeLabSidebar({
 
   const doneCount = completed.size;
   const total = lesson.tasks.length;
+  // A gated quick check (lesson.quickCheck "gate") locks the rail Continue
+  // until it is cleared; re-read whenever an answer is saved.
+  const [, setQuizTick] = useState(0);
+  useEffect(() => onQuizAnswer(() => setQuizTick((n) => n + 1)), []);
+  const checkLocked = (t: LessonTask | undefined) =>
+    lesson.quickCheck === "gate" && !!t?.theory?.check && !isCheckCleared(projectId, t.id);
   const pct = total > 0 ? Math.round((doneCount / total) * 100) : 0;
 
   // ── runtime:"web" rail (previewSlot present) ──────────────────────────────
@@ -112,6 +119,7 @@ export function CodeLabSidebar({
             <WebStepBody
               key={currentTask.id}
               task={currentTask}
+              checkLocked={checkLocked(currentTask)}
               isDone={completed.has(currentTask.id)}
               activeTabId={activeTabId}
               onOpenFile={onOpenFile}
@@ -545,12 +553,15 @@ function renderInstr(text: string, boldColor = "var(--ctp-blue)"): React.ReactNo
  *  per step via a `key` in the parent, so the hint reveal starts fresh each step. */
 function WebStepBody({
   task,
+  checkLocked = false,
   isDone,
   activeTabId,
   onOpenFile,
   onCtaAction,
 }: {
   task: LessonTask;
+  /** A gated quick check on this page is not cleared yet: Continue locks. */
+  checkLocked?: boolean;
   isDone: boolean;
   activeTabId: string;
   onOpenFile: (id: string) => void;
@@ -634,12 +645,14 @@ function WebStepBody({
           the pick/ship steps have. */}
       {!webOpenFile && !isBlockStep && task.cta?.action === "next" && !isDone && (
         <button
-          onClick={fireCta}
-          className="w-full inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-[13px] font-extrabold press-bounce"
+          onClick={checkLocked ? undefined : fireCta}
+          disabled={checkLocked}
+          className="w-full inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-[13px] font-extrabold press-bounce disabled:opacity-50 disabled:cursor-not-allowed"
           style={{ color: "#fff", background: "#8839ef", boxShadow: "0 6px 16px rgba(136,57,239,0.28)" }}
         >
-          <span>{task.cta.label ?? "Continue"}</span>
-          <span aria-hidden>→</span>
+          {checkLocked
+            ? <span>🔒 Answer the quick check first</span>
+            : <><span>{task.cta.label ?? "Continue"}</span><span aria-hidden>→</span></>}
         </button>
       )}
       {(webOpenFile || isCtaStep) && task.cta?.hint && !isDone && (

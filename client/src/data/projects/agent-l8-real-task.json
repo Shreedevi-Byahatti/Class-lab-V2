@@ -2,6 +2,7 @@
   "ageBand": "6-8",
   "estimatedMinutes": 45,
   "sidebarMode": "codeLab",
+  "quickCheck": "gate",
   "status": "teacher-preview",
   "id": "agent-l8-real-task",
   "title": "Find the Real Task 🎯",

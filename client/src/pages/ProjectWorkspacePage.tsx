@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { isCheckCleared, onQuizAnswer } from "@/lib/quizProgress";
 import { lazyRetry } from "@/lib/lazyRetry";
 import { LevelCompleteSplash } from "@/components/workspace/LevelCompleteSplash";
 import { ChapterCompleteSplash } from "@/components/workspace/ChapterCompleteSplash";
@@ -251,6 +252,10 @@ export function ProjectWorkspacePage() {
   const setCurrentTask = useStore((s) => s.setCurrentTask);
   const markTaskComplete = useStore((s) => s.markTaskComplete);
   const unmarkTaskComplete = useStore((s) => s.unmarkTaskComplete);
+  // A saved quick-check answer re-renders the workspace, so every completing
+  // path below reads the gate fresh (see schema.ts quickCheck).
+  const [, setQuizTick] = useState(0);
+  useEffect(() => onQuizAnswer(() => setQuizTick((n) => n + 1)), []);
   const markCheckpointSeen = useStore((s) => s.markCheckpointSeen);
   const startTimer = useStore((s) => s.startTimer);
   const stopTimer = useStore((s) => s.stopTimer);
@@ -1286,6 +1291,12 @@ export function ProjectWorkspacePage() {
         return;
       }
       case "next": {
+        // A gated quick check that is not cleared: complete nothing, and show
+        // the page the check is on instead.
+        if (lesson?.quickCheck === "gate" && task.theory?.check && !isCheckCleared(projectId, task.id)) {
+          setActiveTabId(PSEUDO_TAB.concepts);
+          return;
+        }
         // Advance to the next task. A "next" step is a teach/read page (no
         // block canvas), so mark it done + unlock its concepts here too — the
         // rail Continue button then records real progress (completion + concept
@@ -2026,7 +2037,9 @@ export function ProjectWorkspacePage() {
         !leaving.task.blockCanvas &&
         !leaving.task.stageType &&
         (!leaving.task.cta || leaving.task.cta.action === "next");
-      if (idx > currentConceptIdx && leavingIsReadPage && leaving) {
+      const leavingChecked =
+        !leaving || lesson.quickCheck !== "gate" || !leaving.task.theory?.check || isCheckCleared(projectId, leaving.task.id);
+      if (idx > currentConceptIdx && leavingIsReadPage && leaving && leavingChecked) {
         const lt = leaving.task;
         if (!(project?.completedTaskIds ?? []).includes(lt.id)) {
           stopTimer(projectId, lt.id);
@@ -2087,6 +2100,7 @@ export function ProjectWorkspacePage() {
         })()}
         immersive={!!lesson.immersiveBeats}
         showFinish={lesson.sidebarMode === "codeLab"}
+        checkGate={lesson.quickCheck === "gate"}
         showNarration={lesson.sidebarMode === "codeLab" || lesson.showNarration === true}
         slideDensity={lesson.slideLayout === "filled" ? "filled" : undefined}
         finishLabel={(() => {
@@ -2190,6 +2204,9 @@ export function ProjectWorkspacePage() {
               // the file (like the rail's "Open <file>" button). Completion still
               // comes from Running the code, so do NOT mark done here.
               handleTaskCta(act, t);
+            } else if (lesson.quickCheck === "gate" && t.theory?.check && !isCheckCleared(projectId, t.id)) {
+              // gated check not cleared: the page's button is disabled; refuse here too
+              return;
             } else {
               stopTimer(projectId, t.id);
               markTaskComplete(projectId, t.id);

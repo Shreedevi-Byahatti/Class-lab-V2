@@ -2055,6 +2055,16 @@ export const ProjectSchema = z.object({
     file: z.string().min(1),
   }).strict()).optional(),
 
+  /** A learning page's quick check (theory.check). Omitted = "advisory": a
+   *  self-test that never locks anything (the 2026-08-08 planner-blocks
+   *  decision, kept for every lesson that does not opt in). "gate": the step
+   *  cannot be COMPLETED until the check is cleared (correct, or the answer
+   *  revealed after the retry), and the lock holds on EVERY control that
+   *  completes a reading page — the rail Continue, the page's own button and
+   *  the forward arrow — because a lock one control bypasses is a fake gate.
+   *  Jumping between steps stays open; it completes nothing. */
+  quickCheck: z.enum(["advisory", "gate"]).optional(),
+
   /** Code runtime for text-coding (sidebarMode "codeLab") projects. "python" =
    *  Pyodide (the comic/default path); "web" = the student's HTML/CSS/JS files
    *  assembled into the sandboxed phone-frame live preview. Omitted = "python",
