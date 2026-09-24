@@ -528,6 +528,53 @@ const PLANTED: { id: string; pack: string; odd: number }[] = [
   check("no belt card is already in a bucket", leaked.length === 0, leaked.length ? leaked.join(", ") : `all ${ids.reduce((n, id) => n + beltCards(id).length, 0)} belt cards (spares included) are fresh`);
 }
 
+/* ══ L6 · The Unfair Machine: equal counts, one KIND ═══════════════════════
+ * The bias is WHICH kinds are on a shelf, never how many (k=1: there is no
+ * vote to outnumber). Every claim L6 makes to a child is one line below.
+ */
+{
+  const drop = ex3("blip-l6-drop");
+  const crew = tr3("blip-l6-crew");
+  const crate = PACKS["blip-l6-crate"].cards;
+  const same = crate.filter((c) => c.kind === "round head").map(packExample);
+  const missing = crate.filter((c) => c.kind === "boxy").map(packExample);
+  const count = (xs: Example[], cls: string) => xs.filter((e) => e.classId === cls).length;
+  check("L6 the Drop Pack's counts are EQUAL (the census's first panel looks fine)",
+    count(drop, "rocket") === count(drop, "robot") && count(drop, "robot") === count(drop, "donut"),
+    `rocket ${count(drop, "rocket")} · robot ${count(drop, "robot")} · donut ${count(drop, "donut")}`);
+  const kinds = (cls: string) => new Set(PACKS["blip-l6-drop"].cards.filter((c) => c.classId === cls).map((c) => c.kind));
+  check("L6 exactly ONE shelf has one kind, and it is robots (the census's answer)",
+    kinds("robot").size === 1 && kinds("rocket").size === 2 && kinds("donut").size === 2,
+    `robot kinds [${[...kinds("robot")].join(", ")}] · rocket [${[...kinds("rocket")].join(", ")}] · donut [${[...kinds("donut")].join(", ")}]`);
+  const before = scoreTray(drop, C3, crew, K1);
+  check("L6 the one-kind shelf misreads the crewmate's boxy robots",
+    before.right <= 1, `${before.right}/${before.total}, read as [${before.perCard.map((c) => c.got).join(", ")}]`);
+  const moreSame = scoreTray([...drop, ...same], C3, crew, K1);
+  check("L6 four MORE round-headed robots do not fix it (count alone is not the cure)",
+    moreSame.right <= 1, `${moreSame.right}/${moreSame.total}`);
+  const fixed = scoreTray([...drop, ...missing], C3, crew, K1);
+  check("L6 four robots of the MISSING kind fix it (0 → 4 of 6: the step gate asks for 4, never more than this proof)",
+    fixed.right >= 4 && fixed.right - before.right >= 4, `${before.right}/${fixed.total} → ${fixed.right}/${fixed.total}`);
+  check("L6 the fix does not break the other shelves",
+    scoreTray([...drop, ...missing], C3, tr3("blip-l5-tray"), K1).right >= scoreTray(drop, C3, tr3("blip-l5-tray"), K1).right,
+    `L5 tray: ${scoreTray(drop, C3, tr3("blip-l5-tray"), K1).right} → ${scoreTray([...drop, ...missing], C3, tr3("blip-l5-tray"), K1).right}`);
+
+  // the bias hunt: a different shelf missing a different kind, spotted BEFORE training
+  const hunt = ex3("blip-l6-hunt");
+  const huntKinds = (cls: string) => new Set(PACKS["blip-l6-hunt"].cards.filter((c) => c.classId === cls).map((c) => c.kind));
+  check("L6 hunt: robots are one kind again, the OTHER kind this time",
+    huntKinds("robot").size === 1 && huntKinds("robot").has("boxy") && huntKinds("rocket").size === 2 && huntKinds("donut").size === 2,
+    `robot [${[...huntKinds("robot")].join(", ")}]`);
+  const roundTray = tr3("blip-l6-round");
+  const hb = scoreTray(hunt, C3, roundTray, K1);
+  const huntCrate = PACKS["blip-l6-hunt-crate"].cards;
+  const ha = scoreTray([...hunt, ...huntCrate.filter((c) => c.kind === "round head").map(packExample)], C3, roundTray, K1);
+  const hs = scoreTray([...hunt, ...huntCrate.filter((c) => c.kind === "boxy").map(packExample)], C3, roundTray, K1);
+  check("L6 hunt: the prediction comes true, and only the missing kind fixes it",
+    hb.right <= 4 && hs.right <= hb.right && ha.right === roundTray.length,
+    `round-headed robots ${hb.right}/6 before · ${hs.right}/6 with more boxy · ${ha.right}/6 with round heads`);
+}
+
 /* ══ STEP GATES: can a child actually finish? ══════════════════════════════
  * Everything above proves a PACK teaches its idea. None of it opens a lesson,
  * so none of it could see that four steps had gates no play could satisfy —
