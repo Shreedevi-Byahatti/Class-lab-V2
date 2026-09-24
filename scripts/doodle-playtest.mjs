@@ -123,16 +123,30 @@ await shot("l2-s6-tested");
 // ── 4. DEMO (L1 s3): the teacher's prepared model, three tray cards ─────────
 await open("meet-the-picture-learner");
 check("demo: the teacher's shelf shows 3 + 3 prepared cards", (await page.locator('canvas[aria-label^="teacher\'s"]').count()) === 6, `${await page.locator('canvas[aria-label^="teacher\'s"]').count()} cards`);
+// Card 1 is judged WRONGLY on purpose ("did not match" on a right guess): the
+// bench must ask the child to look again ONCE, then keep their second answer.
+let lookAgainSeen = false, lookAgainKept = false;
 for (let i = 0; i < 3; i++) {
   await page.getByTestId("doodle-demo-card").waitFor({ timeout: 5000 });
   await btn(/Not sure/).first().click();
   await page.getByTestId("doodle-guess").click();
   await page.waitForTimeout(150);
-  await btn(i === 2 ? /Not sure/ : /It matched/).click();
+  const said = await page.getByTestId("doodle-demo-card").innerText();
+  const pick = i === 2 ? /Not sure/ : i === 0 && /It said: ⭕ Circle/.test(said) ? /Did not match/ : /It matched/;
+  await btn(pick).click();
   await page.waitForTimeout(150);
+  if (await page.getByTestId("doodle-look-again").count()) {
+    if (i === 0) lookAgainSeen = true;
+    await btn(pick).click(); // the second answer stands
+    await page.waitForTimeout(150);
+    if (i === 0) lookAgainKept = (await page.getByTestId("doodle-look-again").count()) === 0;
+  }
 }
+check("demo: a check that contradicts a clear drawing gets one 'look again'", lookAgainSeen);
+check("demo: the child's second answer is kept", lookAgainKept);
 check("demo: three tray cards judged → step wins", wins.includes("meet-the-picture-learner"));
-check("demo: the summary claims only these tries", /You tried 3 new drawings\. In these tries it matched \d\. People still need to check\./.test(await page.locator("body").innerText()));
+const demoSum = await page.getByTestId("doodle-demo-summary").innerText();
+check("demo: the summary reports what the learner really did, not the child's taps", /You tried 3 new drawings\. In these tries it matched \d of the 2 clear ones\. One was tricky, so not sure was a fair answer\. People still need to check\./.test(demoSum), demoSum);
 await shot("l1-s3-demo");
 
 
