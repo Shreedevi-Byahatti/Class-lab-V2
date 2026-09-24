@@ -19,6 +19,7 @@ import { Markdown as DocMarkdown } from "@/lib/markdown";
 import { PLANNER_SCENES } from "@/components/concepts/scenes/plannerScenes";
 import { COMIC_SCENES } from "@/components/concepts/scenes/comicScenes";
 import { BeatCaptionContext } from "@/components/concepts/scenes/tinyScenes";
+import { ALL_DIAGRAMS } from "@/components/concepts/diagramRegistry";
 import { quizKey, getQuizAnswer, saveQuizAnswer } from "@/lib/quizProgress";
 import { apiPlayEvent } from "@/lib/api";
 import { isStudentSession } from "@/lib/studentSession";
@@ -914,6 +915,23 @@ function TheoryBody({
             <DocMarkdown
               body={theory.body}
               variant="doc"
+              // `[[figure:KEY]]` → the coded diagram, in the reading flow, in the
+              // same white band the scene uses so a page with both reads as one
+              // document. This is what lets an elder-kid lesson keep its figures
+              // WITHOUT becoming a slide deck.
+              figure={(key) => {
+                const Fig = ALL_DIAGRAMS[key];
+                if (!Fig) return null;
+                return (
+                  <div className="mx-auto max-w-[720px] rounded-2xl overflow-hidden" style={{ background: "#fff", border: "1px solid var(--ctp-surface1)", boxShadow: "0 6px 20px rgba(24,17,45,0.10)" }}>
+                    <SceneFit>
+                      <BeatCaptionContext.Provider value={undefined}>
+                        <Fig projectId={projectId} />
+                      </BeatCaptionContext.Provider>
+                    </SceneFit>
+                  </div>
+                );
+              }}
               scene={LearningScene ? (
                 <figure className="my-10 mx-auto max-w-[720px] rounded-2xl overflow-hidden" style={{ background: "#fff", border: "1px solid var(--ctp-surface1)", boxShadow: "0 6px 20px rgba(24,17,45,0.10)" }}>
                   <SceneFit>
