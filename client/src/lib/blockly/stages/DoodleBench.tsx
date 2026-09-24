@@ -67,7 +67,9 @@ export function DoodleBench({ config, ledger, siblings, onLedger, taskId, onWin,
   const childVersion = world.models.filter((m) => m.source === "child").length;
 
   const header = (
-    <div className="flex items-center gap-3 flex-wrap" style={{ marginBottom: 10 }}>
+    // paddingRight clears the teacher's 🗝️ (TeacherKeyFab, 44px at top-right),
+    // which otherwise sat on top of the end of the goal line.
+    <div className="flex items-center gap-3 flex-wrap" style={{ marginBottom: 10, paddingRight: 52 }}>
       <div style={{ fontWeight: 900, fontSize: 18, color: INK }}>🧠 {LEARNER_TOOL_NAME}</div>
       {config.mode === "demo" ? <Pill tone="#9a3412" bg="#ffedd5">{config.seedTitle ?? "Ready-made example"}</Pill>
         : world.currentModel ? <Pill tone="#065f46" bg="#d1fae5">Taught with {world.currentDataset?.cardIds.length ?? 0} drawings{childVersion > 1 ? ` · version ${childVersion}` : ""}</Pill>
@@ -292,12 +294,38 @@ function TestMode({ config, ledger, world, apply, a, b, classOrder, classOf, win
   );
 }
 
+/* ── DEMO helpers (pure, exported for tests) ────────────────────────────── */
+type TrayCard = { id: string; classId: string; tag?: string };
+
+/** A child's check contradicts a CLEAR tray card when they say "did not match"
+ *  to a right guess, or "it matched" to a wrong one. Tricky (ambiguous) cards
+ *  and "not sure" never contradict anything. */
+export function demoCheckContradicts(j: "matches" | "not-what-i-drew" | "unclear", returned: string, card: TrayCard): boolean {
+  if (card.tag === "ambiguous" || j === "unclear") return false;
+  const right = returned === card.classId;
+  return (j === "matches" && !right) || (j === "not-what-i-drew" && right);
+}
+
+/** The end-of-tray line. It reports what the learner REALLY did on these
+ *  tries (the tray cards' groups are known), not a count of the child's taps:
+ *  a child who tapped "not sure" three times used to be told "it matched 0"
+ *  about a learner that got every clear drawing right. */
+export function demoSummary(cards: TrayCard[], returned: (string | null | undefined)[]): string {
+  const clear = cards.map((c, i) => ({ c, r: returned[i] })).filter(({ c }) => c.tag !== "ambiguous");
+  const right = clear.filter(({ c, r }) => r === c.classId).length;
+  const tricky = cards.length - clear.length;
+  const trickyLine = tricky === 1 ? " One was tricky, so not sure was a fair answer." : tricky > 1 ? ` ${tricky} were tricky, so not sure was a fair answer.` : "";
+  return `You tried ${cards.length} new drawings. In these tries it matched ${right} of the ${clear.length} clear ones.${trickyLine} People still need to check.`;
+}
+
 /* ── DEMO: the teacher's model, predict → guess → judge, one card at a time ─ */
 function DemoMode({ config, ledger, world, apply, a, b, classOrder, classOf, win, setNote, taskId }: ModeProps) {
   const seed = getPack(config.seedPack!);
   const tray = getPack(config.tray!);
   const [predicted, setPredicted] = useState<string | null | undefined>(undefined); // undefined = not chosen yet
   const [verdict, setVerdict] = useState<Verdict | null>(null);
+  // the tray card we already asked the child to look at again (once per card)
+  const [hinted, setHinted] = useState<string | null>(null);
   const prepared = world.models.find((m) => m.source === "prepared");
   const done = prepared ? (world.trialsByModel.get(prepared.id) ?? []).filter((t) => t.taskId === taskId) : [];
   const idx = done.length;
@@ -340,6 +368,10 @@ function DemoMode({ config, ledger, world, apply, a, b, classOrder, classOf, win
   };
   const judge = (j: "matches" | "not-what-i-drew" | "unclear") => {
     if (!card || !verdict) return;
+    // The tray card's real group is known, so a check that contradicts a CLEAR
+    // drawing gets one "look again". The child's second answer always stands:
+    // the judgement is theirs, the bench only makes sure they looked.
+    if (demoCheckContradicts(j, verdict.classId, card) && hinted !== card.id) { setHinted(card.id); return; }
     const c = apply(addCard(ledger, { source: "prepared", drawnAs: "practice", intendedClassId: card.classId, pack: { id: tray.id, cardId: card.id } }));
     if (!c) return;
     apply(recordTrial(c.ledger, { modelId: prepared.id, cardId: c.id, predicted: predicted ?? null, returned: verdict.classId, judgment: j, corrected: j === "not-what-i-drew" ? card.classId : null, role: "practice", taskId }));
@@ -386,6 +418,11 @@ function DemoMode({ config, ledger, world, apply, a, b, classOrder, classOf, win
               <>
                 <div style={{ fontWeight: 900, fontSize: 17, color: INK }}>It said: {got?.emoji} {got?.label}</div>
                 <div style={{ fontWeight: 800, fontSize: 14, color: MUTED }}>{ambiguous ? "This one is tricky. Is it a circle? Is it a triangle? Not sure is allowed." : "Look at the drawing. Did the guess match?"}</div>
+                {hinted === card.id && (
+                  <div role="status" data-testid="doodle-look-again" style={{ fontWeight: 800, fontSize: 14, color: "#9a3412", background: "#ffedd5", borderRadius: 10, padding: "6px 10px" }}>
+                    👀 Look again. The drawing is a {classOf(card.classId)?.emoji} {classOf(card.classId)?.label}. It said {got?.emoji} {got?.label}. Did it match?
+                  </div>
+                )}
                 <div className="flex flex-wrap gap-2">
                   <button type="button" style={GREEN} onClick={() => judge("matches")}>✅ It matched</button>
                   <button type="button" style={GHOST} onClick={() => judge("not-what-i-drew")}>❌ Did not match</button>
@@ -396,7 +433,7 @@ function DemoMode({ config, ledger, world, apply, a, b, classOrder, classOf, win
           </div>
         </div>
       ) : (
-        <div style={{ ...CARD, fontWeight: 800, color: "#065f46" }}>You tried {tray.cards.length} new drawings. In these tries it matched {done.filter((t) => t.judgment === "matches").length}. People still need to check.</div>
+        <div style={{ ...CARD, fontWeight: 800, color: "#065f46" }} data-testid="doodle-demo-summary">{demoSummary(tray.cards, done.map((t) => t.returned))}</div>
       )}
       <TrialStrip world={world} modelId={prepared.id} taskId={taskId} classOf={classOf} />
     </div>

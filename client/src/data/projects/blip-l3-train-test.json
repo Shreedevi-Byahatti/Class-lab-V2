@@ -55,7 +55,7 @@
             "type": "concept",
             "caption": "You **cannot** look inside.",
             "say": "You cannot open its head and read the rule. There is no rule to read. The only thing you can do is give it cards it has never seen, and count.",
-            "teacherNote": "Remind them of yesterday: the rule is hidden, and it stays hidden forever.",
+            "teacherNote": "Remind them of yesterday: there is no rule inside to read. Hatch keeps memories, and testing is the only window.",
             "explainer": {
               "term": "You cannot look inside 🔒",
               "text": "There is no rule written down anywhere, so there is nothing to read.",

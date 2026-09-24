@@ -160,7 +160,7 @@
       ],
       "teacherNote": "The moment the bars light up is the key moment. Point at the wall and say: nobody typed what a star looks like. Hatch saved six labelled memories and now compares a new card with them.",
       "teacherKey": {
-        "teaches": "Hatch learns the rule from examples, nobody types the rule in."
+        "teaches": "Hatch learns from examples. Nobody types a rule in."
       },
       "stageType": "trainer",
       "stageConfig": {
@@ -542,7 +542,7 @@
       ],
       "instructions": "Answer the three questions.",
       "teacherKey": {
-        "teaches": "Training means examples in, rule out, and the rule stays hidden."
+        "teaches": "Training means examples in. Hatch keeps them as memories and names a new card by its closest one."
       },
       "stageType": "teach",
       "theory": {
@@ -559,7 +559,7 @@
               {
                 "label": "Show it examples",
                 "correct": true,
-                "feedback": "Yes! Examples in, rule out."
+                "feedback": "Yes! Show it examples. It keeps them as memories."
               },
               {
                 "label": "Type a rule into it",
@@ -572,7 +572,7 @@
                 "misconception": "confuses telling with showing"
               }
             ],
-            "reveal": "Hatch has no rule slot. You feed it example cards and it finds its own rule. That is training.",
+            "reveal": "Hatch has no rule slot. You feed it example cards and it keeps them as memories. That is training.",
             "say": "How do you teach Hatch?",
             "teacherNote": "If anyone picks the rule option, go back to the crate moment and ask: where would the rule even go?"
           },
@@ -590,7 +590,7 @@
               },
               {
                 "label": "Pulling TRAIN extra times",
-                "feedback": "The lever with the same cards makes the same rule.",
+                "feedback": "The lever with the same cards keeps the same memories.",
                 "misconception": "thinks the lever does the learning instead of the data"
               },
               {
@@ -611,10 +611,10 @@
           },
           {
             "type": "question",
-            "caption": "Can you **read** the rule Hatch made?",
+            "caption": "Is there a rule inside Hatch you can **read**?",
             "concept": "learning-from-examples",
             "level": "reason",
-            "objective": "Reason that the learned rule has no words to read, yet every answer is traceable to a remembered card.",
+            "objective": "Reason that Hatch holds no rule in words, yet every answer is traceable to a remembered card.",
             "options": [
               {
                 "label": "No, you can only test it",
@@ -633,7 +633,7 @@
               }
             ],
             "reveal": "Hatch writes no rule in words, so there is nothing to open and read. But it is not magic: every answer traces back to a card it remembers, and testing shows what it learned.",
-            "say": "Can you read the rule Hatch made?",
+            "say": "Is there a rule inside Hatch you can read?",
             "teacherNote": "This is the hardest question. It prepares lesson 3: testing is the only way to know what the model learned."
           }
         ]
@@ -664,7 +664,7 @@
       ],
       "teacherNote": "The planted card is heart shaped but sits in the star bucket. The miss it causes matches that card. Talk the class through that link: the mistake points at the bad card.",
       "teacherKey": {
-        "teaches": "A junk example confuses the rule, remove it and retrain."
+        "teaches": "A junk example becomes a junk memory. Remove it and retrain."
       },
       "stageType": "trainer",
       "stageConfig": {
@@ -782,11 +782,11 @@
               "text": "You never wrote a single rule for this machine.",
               "points": [
                 "You chose the cards.",
-                "The rule came out of the cards."
+                "The answers came out of the cards."
               ],
               "diagram": "blip-rules-vs-examples"
             },
-            "say": "You never wrote a single rule for this machine. You chose the cards, and the rule came out of the cards. That is what a trainer does.",
+            "say": "You never wrote a single rule for this machine. You chose the cards, and the answers came out of the cards. That is what a trainer does.",
             "teacherNote": "Compare it with BlockLab out loud: there they wrote the steps, here they chose the examples. Same child, two different jobs."
           }
         ]
@@ -810,7 +810,7 @@
       ],
       "instructions": "Show what you know, five questions.",
       "teacherKey": {
-        "teaches": "Training builds a hidden rule from examples, testing is how you check it."
+        "teaches": "Training keeps the examples as memories. Testing is how you check them."
       },
       "stageType": "teach",
       "theory": {
@@ -822,12 +822,12 @@
             "caption": "What does the **TRAIN** lever do?",
             "concept": "learning-from-examples",
             "level": "recognize",
-            "objective": "Recall that training builds a rule from the current examples.",
+            "objective": "Recall that training keeps the current examples as memories.",
             "options": [
               {
-                "label": "It learns a rule from the example cards",
+                "label": "It keeps the example cards as memories",
                 "correct": true,
-                "feedback": "Yes, examples in, rule out."
+                "feedback": "Yes. Examples in, kept as memories."
               },
               {
                 "label": "It saves your drawing",
@@ -836,11 +836,11 @@
               },
               {
                 "label": "It answers one card",
-                "feedback": "That is testing. TRAIN builds the rule that testing checks.",
+                "feedback": "That is testing. TRAIN keeps the memories that testing checks.",
                 "misconception": "confuses training with classifying"
               }
             ],
-            "reveal": "TRAIN takes everything in the buckets and builds the hidden rule. Testing afterwards checks what that rule learned.",
+            "reveal": "TRAIN takes everything in the buckets and keeps it as memories. Testing afterwards shows what those memories get right.",
             "say": "What does the train lever do?",
             "teacherNote": "Watch for the answer about saving your drawing. Kids who tapped Add all day may pick it."
           },
@@ -877,10 +877,10 @@
             "caption": "A **heart** got into the star bucket. So?",
             "concept": "learning-from-examples",
             "level": "apply",
-            "objective": "Predict that junk data teaches a junk rule.",
+            "objective": "Predict that junk data makes junk memories.",
             "options": [
               {
-                "label": "It can teach a wrong rule",
+                "label": "Hearts can start coming out as stars",
                 "correct": true,
                 "feedback": "Exactly what your junk hunt showed."
               },
@@ -895,7 +895,7 @@
                 "misconception": "confuses examples with classes"
               }
             ],
-            "reveal": "Hatch believes its buckets completely. One junk card in stars quietly bends the star rule, which is why trainers check their data.",
+            "reveal": "Hatch believes its buckets completely. A heart in the star bucket is a star memory now, so a new heart that looks like it comes out as a star. That is why trainers check their data.",
             "say": "A scribble got into the star bucket. What happens?",
             "teacherNote": "This links back to the junk card step. Ask who found the junk card by reading the error pattern."
           },
@@ -973,7 +973,7 @@
         "beats": [
           {
             "type": "recap",
-            "say": "Hatch learns from examples, and only from examples. Feed it, train it, test it. One card flops, about eight good ones work. The rule stays hidden, and testing is the only window.",
+            "say": "Hatch learns from examples, and only from examples. Feed it, train it, test it. One card flops, about eight good ones work. Hatch cannot tell you why, and testing is the only window.",
             "teacherNote": "Have kids finish the motto out loud: feed it examples, it eats nothing else.",
             "scene": "blip-loop",
             "caption": "Feed, **train**, test. That is training."
@@ -982,7 +982,7 @@
             "type": "concept",
             "explainer": {
               "term": "So THAT is what AI means 🤖",
-              "text": "A machine that learns its rule from examples instead of being told.",
+              "text": "A machine that learns from examples instead of being told the rules.",
               "points": [
                 "Until today, a computer only did what somebody typed.",
                 "Today you typed none. You chose the cards."
@@ -1011,14 +1011,14 @@
             "type": "recap",
             "explainer": {
               "term": "That job has a name: TRAINER 🎖️",
-              "text": "Hatch found the rule. Every choice was yours.",
+              "text": "Hatch did the matching. Every choice was yours.",
               "points": [
                 "You chose the examples, caught the junk, read the tests.",
                 "By the end of this module you hand in a report of where Hatch gets confused."
               ],
               "diagram": "blip-trainer-job"
             },
-            "say": "Hatch found the rule. Every choice was yours. You picked the examples, you caught the junk, you read the tests. That job has a name: Trainer.",
+            "say": "Hatch did the matching. Every choice was yours. You picked the examples, you caught the junk, you read the tests. That job has a name: Trainer.",
             "teacherNote": "Naming the end goal now helps the nine lessons feel like one journey. The report is the final product of this module."
           }
         ]
