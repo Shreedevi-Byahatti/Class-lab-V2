@@ -35,21 +35,7 @@
       "instructions": "Read the panel. Then let two people use it while you say nothing.",
       "theory": {
         "title": "Hands off, again",
-        "body": "Two real users, a real task, and you saying nothing. You did this in module 7 and it was the most useful fifteen minutes of that module.\n\nWrite down where they hesitate. Do not fix anything while they are sitting there.",
-        "beats": [
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "Two users, without you",
-              "text": "Last box. The feature, the suite, the score and two people who used it.",
-              "points": [
-                "Write down every hesitation, fix nothing yet",
-                "A feature two strangers can finish is a shipped feature"
-              ],
-              "diagram": "m8-spine-10"
-            }
-          }
-        ]
+        "body": "Two real users, a real task, and you saying nothing. You did this in module 7 and it was the most useful fifteen minutes of that module.\n\nWrite down where they hesitate. Do not fix anything while they are sitting there.\n\n## Two users, without you\n\nLast box. The feature, the suite, the score and two people who used it.\n\n[[figure:m8-spine-10]]\n\n- Write down every hesitation, fix nothing yet\n- A feature two strangers can finish is a shipped feature"
       },
       "teacherNote": "Family counts. The rule is only that they did not build it and you do not help.",
       "teacherKey": {

@@ -36,21 +36,7 @@
       "instructions": "Read the panel, then move on.",
       "theory": {
         "title": "Name them",
-        "body": "Pick a real person you can talk to this week, and something small and repeated. Small and real beats big and impressive.",
-        "beats": [
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "A task worth automating",
-              "text": "Pick the wrong task and the best engineering in the world will not save it.",
-              "points": [
-                "Repeated and boring, or it is not worth building",
-                "Checkable, or you cannot hand it to a person"
-              ],
-              "diagram": "agent-task-shape"
-            }
-          }
-        ]
+        "body": "Pick a real person you can talk to this week, and something small and repeated. Small and real beats big and impressive.\n\n## A task worth automating\n\nPick the wrong task and the best engineering in the world will not save it.\n\n[[figure:agent-task-shape]]\n\n- Repeated and boring, or it is not worth building\n- Checkable, or you cannot hand it to a person"
       },
       "teacherNote": "Push hard against ambitious scope here. The most common failure is a child picking something that could not be finished in two classes, and then having nothing to hand over in lesson 10.",
       "teacherKey": {

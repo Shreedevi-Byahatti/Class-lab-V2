@@ -35,41 +35,25 @@
       "instructions": "Read the panel and answer the question.",
       "theory": {
         "title": "There is no one right answer",
-        "body": "Your tests since module 3 compared a value to the value you expected. There is no single expected string here: the same note can be tidied ten good ways.\n\nSo you need a grader, and every grader is wrong in its own way.",
-        "beats": [
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "Four graders, four ways to be fooled",
-              "text": "None of these is neutral. Each one decides what you are able to see.",
-              "points": [
-                "Exact match is brittle, contains is easily fooled",
-                "A model judging a model can be wrong in the same direction"
-              ],
-              "diagram": "m8-four-graders"
+        "body": "Your tests since module 3 compared a value to the value you expected. There is no single expected string here: the same note can be tidied ten good ways.\n\nSo you need a grader, and every grader is wrong in its own way.\n\n## Four graders, four ways to be fooled\n\nNone of these is neutral. Each one decides what you are able to see.\n\n[[figure:m8-four-graders]]\n\n- Exact match is brittle, contains is easily fooled\n- A model judging a model can be wrong in the same direction",
+        "check": {
+          "question": "Your grader checks that the word **Saturday** appears. A reply says \"Saturday is fine, I cancelled it.\" What does your grader say? Think about what the check can actually see.",
+          "options": [
+            {
+              "label": "It passes, and it is wrong.",
+              "correct": true,
+              "feedback": "Yes. `contains` cannot tell the difference between keeping the appointment and cancelling it. Cheap to write, easy to fool."
+            },
+            {
+              "label": "It fails, because the meaning changed.",
+              "feedback": "No. The check looks for the characters, and they are there. It has no idea what the sentence means."
+            },
+            {
+              "label": "It errors, because the answer is ambiguous.",
+              "feedback": "No. A grader that cannot tell does not complain. It quietly returns a pass, which is the dangerous part."
             }
-          },
-          {
-            "type": "question",
-            "caption": "Your grader checks that the word **Saturday** appears. A reply says \"Saturday is fine, I cancelled it.\" What does your grader say?",
-            "say": "Think about what the check can actually see.",
-            "options": [
-              {
-                "label": "It passes, and it is wrong.",
-                "correct": true,
-                "feedback": "Yes. `contains` cannot tell the difference between keeping the appointment and cancelling it. Cheap to write, easy to fool."
-              },
-              {
-                "label": "It fails, because the meaning changed.",
-                "feedback": "No. The check looks for the characters, and they are there. It has no idea what the sentence means."
-              },
-              {
-                "label": "It errors, because the answer is ambiguous.",
-                "feedback": "No. A grader that cannot tell does not complain. It quietly returns a pass, which is the dangerous part."
-              }
-            ]
-          }
-        ]
+          ]
+        }
       },
       "teacherNote": "The disagreement is the lesson. A child who picks one grader and never sees it fail has not met the idea.",
       "teacherKey": {

@@ -37,21 +37,7 @@
       "instructions": "Read the panel, then move on.",
       "theory": {
         "title": "One call is not an agent",
-        "body": "A job has parts: work out what needs doing, do it, check it worked. Three calls, not one.",
-        "beats": [
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "One call is not an agent",
-              "text": "Everything so far has been one call and one answer. A job is bigger than one answer.",
-              "points": [
-                "The output of step one becomes part of the prompt for step two",
-                "That is a chain, and it is where agents start to get fragile"
-              ],
-              "diagram": "agent-chain"
-            }
-          }
-        ]
+        "body": "A job has parts: work out what needs doing, do it, check it worked. Three calls, not one.\n\nEverything so far has been one call and one answer. A job is bigger than one answer.\n\n[[figure:agent-chain]]\n\n- The output of step one becomes part of the prompt for step two\n- That is a chain, and it is where agents start to get fragile"
       },
       "teacherNote": "Keep this short. The real content is in the two code steps; this is the frame.",
       "teacherKey": {
@@ -100,21 +86,7 @@
       "intendedSolution": "PER_STEP = 0.9\n\nfor n in range(1, 5):\n    chance = PER_STEP ** n\n    print(str(n) + \" steps: \" + str(round(chance * 100)) + \"%\")\n",
       "theory": {
         "title": "Ninety percent, four times, is sixty-six",
-        "body": "Four steps at ninety percent work 66% of the time. Reliability multiplies, it does not average.",
-        "beats": [
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "Why it decays",
-              "text": "Every step in a chain looks fine on its own. That is what makes this one hard to see.",
-              "points": [
-                "Nothing failed. It multiplied",
-                "Use fewer steps, or check between them"
-              ],
-              "diagram": "agent-chain-decay"
-            }
-          }
-        ]
+        "body": "Four steps at ninety percent work 66% of the time. Reliability multiplies, it does not average.\n\n## Why it decays\n\nEvery step in a chain looks fine on its own. That is what makes this one hard to see.\n\n[[figure:agent-chain-decay]]\n\n- Nothing failed. It multiplied\n- Use fewer steps, or check between them"
       },
       "teacherNote": "Answer: for n in range(1, 5), chance = PER_STEP ** n, print n, the rounded percentage and a % sign. Make them say the 66% out loud. It is in band and it is the number they should remember from this module.",
       "teacherKey": {

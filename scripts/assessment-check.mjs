@@ -42,11 +42,20 @@ export function check(cohorts, debt = UNASSESSED_CONCEPTS) {
       for (const task of lesson.tasks ?? []) {
         for (const c of task.conceptIds ?? []) declared.add(c);
         const beats = task.theory?.beats ?? [];
-        beats.forEach((b, bi) => {
+        // A learning page's gated MCQ (`theory.check`) is an assessment too.
+        // It was invisible here until the G6-8 modules moved to that format,
+        // and the gate promptly reported five well-formed questions as missing
+        // — the gate knew one renderer, not the concept of "a question".
+        const items = [
+          ...beats.map((b, bi) => ({ q: b, where: `${L} ${task.id} beat ${bi}`, before: beats[bi - 1] })),
+          ...(task.theory?.check
+            ? [{ q: task.theory.check, where: `${L} ${task.id} theory.check`, page: task.theory.body }]
+            : []),
+        ];
+        items.forEach(({ q: b, where, before: prev, page }) => {
           if (!b.options?.length) return;
           questions++;
           for (const c of task.conceptIds ?? []) assessed.add(c);
-          const where = `${L} ${task.id} beat ${bi}`;
           // A two-option item gives ONE try (ConceptBeats.tsx), so a wrong tap
           // immediately reveals the answer and measures nothing.
           if (b.options.length < 3) {
@@ -57,9 +66,13 @@ export function check(cohorts, debt = UNASSESSED_CONCEPTS) {
             errors.push(`${where}: ${noReason.length} option(s) with no written reason — a wrong answer shows a highlight and nothing else`);
           }
           const correct = (b.options.find((o) => o.correct)?.label ?? "").toLowerCase();
-          const prev = beats[bi - 1];
-          const before = [prev?.caption, prev?.say, prev?.explainer?.text, ...(prev?.explainer?.points ?? [])]
-            .filter(Boolean).join(" ").toLowerCase();
+          // What the child just read: the beat before it, or — on a learning
+          // page, where the question sits at the foot of the page — the page.
+          const before = (page
+            ? page
+            : [prev?.caption, prev?.say, prev?.explainer?.text, ...(prev?.explainer?.points ?? [])]
+                .filter(Boolean).join(" ")
+          ).toLowerCase();
           const words = correct.split(/\W+/).filter((w) => w.length > 4);
           if (words.length >= 3 && words.filter((w) => before.includes(w)).length / words.length > 0.8) {
             errors.push(`${where}: the beat before it states the answer almost verbatim ("${correct}") — change the SCENARIO, not the wording`);
@@ -91,6 +104,11 @@ if (process.argv.includes("--self-test")) {
   const q = (options, extra = {}) => [{ id: "c", lessonObjs: [
     { tasks: [{ id: "t", conceptIds: ["k"], theory: { beats: [{ ...extra }, { options }] } }] }] }];
   const ok = [{ label: "a", correct: true, feedback: "why" }, { label: "b", feedback: "why" }, { label: "c", feedback: "why" }];
+  // Same lesson shape, but the question lives on a LEARNING PAGE. The rules
+  // have to bite here identically: this path was unguarded until the G6-8
+  // modules moved onto it.
+  const pg = (options, body = "") => [{ id: "c", lessonObjs: [
+    { tasks: [{ id: "t", conceptIds: ["k"], theory: { body, check: { question: "q?", options } } }] }] }];
   const cases = [
     ["a two-option question", () => check(q([{ label: "a", correct: true, feedback: "w" }, { label: "b", feedback: "w" }]), new Set())],
     ["an option with no written reason", () => check(q([{ label: "a", correct: true }, { label: "b", feedback: "w" }, { label: "c", feedback: "w" }]), new Set())],
@@ -99,6 +117,11 @@ if (process.argv.includes("--self-test")) {
         { explainer: { text: "because reliability multiplies downward" } }), new Set())],
     ["a NEW unassessed concept", () => check([{ id: "c", lessonObjs: [{ tasks: [{ id: "t", conceptIds: ["never-asked"] }] }] }], new Set())],
     ["a debt entry that is now assessed", () => check(q(ok), new Set(["k"]))],
+    ["a learning page's two-option check", () => check(pg([{ label: "a", correct: true, feedback: "w" }, { label: "b", feedback: "w" }]), new Set())],
+    ["a learning page's check with no written reason", () => check(pg([{ label: "a", correct: true }, { label: "b", feedback: "w" }, { label: "c", feedback: "w" }]), new Set())],
+    ["a learning page whose body states the answer", () => check(
+      pg([{ label: "because reliability multiplies downward", correct: true, feedback: "w" }, { label: "b", feedback: "w" }, { label: "c", feedback: "w" }],
+        "the page explains that because reliability multiplies downward you must check"), new Set())],
   ];
   let missed = 0;
   for (const [name, run] of cases) {
@@ -109,6 +132,9 @@ if (process.argv.includes("--self-test")) {
   const quiet = check(q(ok), new Set()).errors.length === 0;
   if (!quiet) missed++;
   console.log(`  ${quiet ? "✓ quiet" : "✗ FIRES"}   on a well-formed question`);
+  const quietPg = check(pg(ok, "a page that teaches without handing over the label"), new Set()).errors.length === 0;
+  if (!quietPg) missed++;
+  console.log(`  ${quietPg ? "✓ quiet" : "✗ FIRES"}   on a well-formed learning-page check`);
   console.log(missed ? `\n✗ self-test: ${missed} rule(s) do not behave` : "\n✓ self-test: every rule fires, and none fires wrongly");
   process.exit(missed ? 1 : 0);
 }

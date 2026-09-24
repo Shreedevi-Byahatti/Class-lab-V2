@@ -34,21 +34,7 @@
       "instructions": "Read the panel, then move on.",
       "theory": {
         "title": "One run is not a fact",
-        "body": "In module 7 you sent the same question three times and got three different answers. That has been waiting to matter, and here is where it does.\n\nRun the same suite, with the same prompt, on the same notes, and the score moves.",
-        "beats": [
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "The wobble is real",
-              "text": "These numbers are your own feature, recorded three times with nothing changed between runs.",
-              "points": [
-                "A change has to beat the wobble before it means anything",
-                "Inside the wobble is a rejection, not a maybe"
-              ],
-              "diagram": "m8-regression"
-            }
-          }
-        ]
+        "body": "In module 7 you sent the same question three times and got three different answers. That has been waiting to matter, and here is where it does.\n\nRun the same suite, with the same prompt, on the same notes, and the score moves.\n\n## The wobble is real\n\nThese numbers are your own feature, recorded three times with nothing changed between runs.\n\n[[figure:m8-regression]]\n\n- A change has to beat the wobble before it means anything\n- Inside the wobble is a rejection, not a maybe"
       },
       "teacherNote": "This is the most advanced idea in the module and it is genuinely how the field works. The recorded runs are real: 13, 12 and 12 out of 16.",
       "teacherKey": {
@@ -122,21 +108,7 @@
       "instructions": "Swap suites with a partner. Three notes each, then move on.",
       "theory": {
         "title": "Three notes on their suite",
-        "body": "Swap. Read their cases like a stranger who has to trust the number.\n\n**Are these real notes? Is the grader fair? What did they forget to test?**\n\nThe third question is the valuable one, and it is the one only somebody else can answer.",
-        "beats": [
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "A score you can defend",
-              "text": "Third box. You have a number, and a reason to believe it.",
-              "points": [
-                "A suite nobody else has read is a suite that tests what you remembered",
-                "Take the notes without explaining yourself"
-              ],
-              "diagram": "m8-spine-6"
-            }
-          }
-        ]
+        "body": "Swap. Read their cases like a stranger who has to trust the number.\n\n**Are these real notes? Is the grader fair? What did they forget to test?**\n\nThe third question is the valuable one, and it is the one only somebody else can answer.\n\n## A score you can defend\n\nThird box. You have a number, and a reason to believe it.\n\n[[figure:m8-spine-6]]\n\n- A suite nobody else has read is a suite that tests what you remembered\n- Take the notes without explaining yourself"
       },
       "teacherNote": "Hold the line on taking notes without defending. Ten minutes if you have it.",
       "teacherKey": {

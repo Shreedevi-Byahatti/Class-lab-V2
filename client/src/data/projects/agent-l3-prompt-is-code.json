@@ -34,21 +34,7 @@
       "instructions": "Read the panel, then move on.",
       "theory": {
         "title": "It is in your repo",
-        "body": "The text you send is a string literal in your source file, so everything you already do to code applies to it.",
-        "beats": [
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "The prompt is source code",
-              "text": "Treat a prompt like a message and it ends up in a chat window where nobody can review it.",
-              "points": [
-                "A prompt change is a behaviour change",
-                "Version it, diff it, review it, like any other line"
-              ],
-              "diagram": "agent-prompt-diff"
-            }
-          }
-        ]
+        "body": "The text you send is a string literal in your source file, so everything you already do to code applies to it.\n\n## The prompt is source code\n\nTreat a prompt like a message and it ends up in a chat window where nobody can review it.\n\n[[figure:agent-prompt-diff]]\n\n- A prompt change is a behaviour change\n- Version it, diff it, review it, like any other line"
       },
       "teacherNote": "The reframe is the whole step. They have reviewed code since module 2; the move is realising the prompt is in scope for that same skill.",
       "teacherKey": {

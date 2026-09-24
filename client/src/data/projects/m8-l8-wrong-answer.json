@@ -34,21 +34,7 @@
       "instructions": "Read the panel, then move on.",
       "theory": {
         "title": "It will be wrong in front of somebody",
-        "body": "Not might. Will. Your suite already told you how often.\n\nSo the question is not how to stop it, it is what your user can still do when it happens.",
-        "beats": [
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "Four ways it breaks",
-              "text": "Your pass rate already told you how often this is wrong. Today you design for the person who meets one of those.",
-              "points": [
-                "The user's task must still be completable in every one",
-                "A feature that only works when the AI works is a demo"
-              ],
-              "diagram": "m8-fallback"
-            }
-          }
-        ]
+        "body": "Not might. Will. Your suite already told you how often.\n\nSo the question is not how to stop it, it is what your user can still do when it happens.\n\n## Four ways it breaks\n\nYour pass rate already told you how often this is wrong. Today you design for the person who meets one of those.\n\n[[figure:m8-fallback]]\n\n- The user's task must still be completable in every one\n- A feature that only works when the AI works is a demo"
       },
       "teacherNote": "Tie this straight back to the pass rate. If their suite says 75%, one user in four meets a failure on their first try.",
       "teacherKey": {

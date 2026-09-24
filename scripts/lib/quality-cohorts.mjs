@@ -31,17 +31,21 @@ export const PROJ = join(ROOT, "client", "src", "data", "projects");
 const MODULES = join(ROOT, "client", "src", "data", "catalog", "modules.json");
 
 /** Every gate this registry governs. */
-export const GATES = ["titles", "pacing", "assessment", "vocab"];
+export const GATES = ["titles", "pacing", "assessment", "vocab", "format"];
 
 /**
- * Per-module enrolment. `gates` lists what it is held to; `why` explains an
- * empty list. `terms` is the vocabulary map for the `vocab` gate: a word the
- * lessons use, and the lesson id by which it must have been explained.
+ * Per-module enrolment. `gates` lists what it is held to; `why` explains a
+ * module held to `format` ALONE — i.e. waived from the four content-quality
+ * bars because it shipped before them. `format` itself is never waived: it is
+ * the structural invariant that one lesson uses one teaching renderer, it costs
+ * nothing to satisfy, and every module in the catalog satisfies it today.
+ * `terms` is the vocabulary map for the `vocab` gate: a word the lessons use,
+ * and the lesson id by which it must have been explained.
  */
 const ENROLMENT = {
   // ── Grades 1-2, the module these gates were written for ──────────────────
   "teach-the-machine": {
-    gates: ["titles", "pacing", "assessment", "vocab"],
+    gates: ["titles", "pacing", "assessment", "vocab", "format"],
     // A six-year-old reads the rail label and the panel heading as the same
     // thing, so they must BE the same thing.
     oneNamePerStep: true,
@@ -52,7 +56,7 @@ const ENROLMENT = {
   //    a word the lessons put in front of a child, and the lesson by which it
   //    must have been explained to them. ──────────────────────────────────
   "build-an-ai-agent": {
-    gates: ["titles", "pacing", "assessment", "vocab"],
+    gates: ["titles", "pacing", "assessment", "vocab", "format"],
     // NOT oneNamePerStep, and this is a decision rather than an oversight.
     // The rail here is a LABEL in a list ("Read the trace") and the panel is a
     // teaching HEADLINE on a slide ("An agent you cannot watch is one you
@@ -70,7 +74,7 @@ const ENROLMENT = {
     },
   },
   "ai-inside-your-product": {
-    gates: ["titles", "pacing", "assessment", "vocab"],
+    gates: ["titles", "pacing", "assessment", "vocab", "format"],
     // NOT oneNamePerStep, and this is a decision rather than an oversight.
     // The rail here is a LABEL in a list ("Read the trace") and the panel is a
     // teaching HEADLINE on a slide ("An agent you cannot watch is one you
@@ -91,24 +95,24 @@ const ENROLMENT = {
   // ── Shipped before these gates existed. Named debts, not silence: enrolling
   //    any of these means editing lessons that are live in production, which
   //    is real content work and belongs in its own change. ────────────────
-  "coding-fundamentals":       { gates: [], why: "9 Blockly lessons live in production since 2026-08" },
-  "how-ai-works":              { gates: [], why: "the 5 blip lessons, shipped before these gates" },
-  "web-builders":              { gates: [], why: "planner-blocks: runtime:web, no beats surface to measure" },
-  "python-studio":             { gates: [], why: "comic lessons, shipped before these gates" },
-  "robo-adventures":           { gates: [], why: "demo showcase, 2 lessons, live" },
-  "coding-taster":             { gates: [], why: "single demo taster lesson" },
-  "game-makers":               { gates: [], why: "single demo showcase lesson" },
-  "hero-arcade":               { gates: [], why: "single demo showcase lesson" },
+  "coding-fundamentals":       { gates: ["format"], why: "9 Blockly lessons live in production since 2026-08" },
+  "how-ai-works":              { gates: ["format"], why: "the 5 blip lessons, shipped before these gates" },
+  "web-builders":              { gates: ["format"], why: "planner-blocks: runtime:web, no beats surface to measure" },
+  "python-studio":             { gates: ["format"], why: "comic lessons, shipped before these gates" },
+  "robo-adventures":           { gates: ["format"], why: "demo showcase, 2 lessons, live" },
+  "coding-taster":             { gates: ["format"], why: "single demo taster lesson" },
+  "game-makers":               { gates: ["format"], why: "single demo showcase lesson" },
+  "hero-arcade":               { gates: ["format"], why: "single demo showcase lesson" },
   // The maths demos are one lesson each, built to a different (board-led)
   // grammar with its own gates (check:diagrams, validate:lessons figures).
-  "number-bonds":              { gates: [], why: "maths demo, board-led grammar with its own gates" },
-  "place-value":               { gates: [], why: "maths demo, board-led grammar with its own gates" },
-  "fractions":                 { gates: [], why: "maths demo, board-led grammar with its own gates" },
-  "fraction-operations":       { gates: [], why: "maths demo, board-led grammar with its own gates" },
-  "coordinate-plane":          { gates: [], why: "maths demo, board-led grammar with its own gates" },
-  "four-quadrant-plane":       { gates: [], why: "maths demo, board-led grammar with its own gates" },
-  "probability-simple-events": { gates: [], why: "maths demo, board-led grammar with its own gates" },
-  "linear-relationships":      { gates: [], why: "maths demo, board-led grammar with its own gates" },
+  "number-bonds":              { gates: ["format"], why: "maths demo, board-led grammar with its own gates" },
+  "place-value":               { gates: ["format"], why: "maths demo, board-led grammar with its own gates" },
+  "fractions":                 { gates: ["format"], why: "maths demo, board-led grammar with its own gates" },
+  "fraction-operations":       { gates: ["format"], why: "maths demo, board-led grammar with its own gates" },
+  "coordinate-plane":          { gates: ["format"], why: "maths demo, board-led grammar with its own gates" },
+  "four-quadrant-plane":       { gates: ["format"], why: "maths demo, board-led grammar with its own gates" },
+  "probability-simple-events": { gates: ["format"], why: "maths demo, board-led grammar with its own gates" },
+  "linear-relationships":      { gates: ["format"], why: "maths demo, board-led grammar with its own gates" },
 };
 
 /**

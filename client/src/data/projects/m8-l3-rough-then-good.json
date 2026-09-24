@@ -61,21 +61,7 @@
       "instructions": "Read the panel, then move on.",
       "theory": {
         "title": "Before you touch it",
-        "body": "You are about to want to fix it. Do not.\n\nFirst write down what good means, in cases, with real notes you have actually seen.",
-        "beats": [
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "One case",
-              "text": "An eval case is not a vibe. It is an input, what a good answer must contain, and what a bad one looks like.",
-              "points": [
-                "Write them before any tuning",
-                "Ten of these is a suite you can defend"
-              ],
-              "diagram": "m8-eval-case"
-            }
-          }
-        ]
+        "body": "You are about to want to fix it. Do not.\n\nFirst write down what good means, in cases, with real notes you have actually seen.\n\n## One case\n\nAn eval case is not a vibe. It is an input, what a good answer must contain, and what a bad one looks like.\n\n[[figure:m8-eval-case]]\n\n- Write them before any tuning\n- Ten of these is a suite you can defend"
       },
       "teacherNote": "The order is the whole lesson. Tuning first and testing after is how teams talk themselves into changes that did nothing.",
       "teacherKey": {
@@ -124,21 +110,7 @@
       "instructions": "Add today's line to your results sheet.",
       "theory": {
         "title": "Tested on what?",
-        "body": "Add one line: **what your feature was tested on.** Ten notes, and where they came from.\n\nA number with no test set behind it is a number nobody should believe.",
-        "beats": [
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "You have cases now",
-              "text": "Second box. Nothing is measured yet, and that is next class.",
-              "points": [
-                "Cases are the part nobody else writes",
-                "The suite only counts if the cases are real"
-              ],
-              "diagram": "m8-spine-3"
-            }
-          }
-        ]
+        "body": "Add one line: **what your feature was tested on.** Ten notes, and where they came from.\n\nA number with no test set behind it is a number nobody should believe.\n\n## You have cases now\n\nSecond box. Nothing is measured yet, and that is next class.\n\n[[figure:m8-spine-3]]\n\n- Cases are the part nobody else writes\n- The suite only counts if the cases are real"
       },
       "teacherNote": "The sheet now has two lines. Keep it visible in the room.",
       "teacherKey": {
