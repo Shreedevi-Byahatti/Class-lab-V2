@@ -110,6 +110,20 @@ for (const lesson of lessons) {
         note(`${at}: figure ${fi} is off-centre in the column — ${Math.round(gapL)}px left vs ${Math.round(gapR)}px right`);
       }
       if (f.band.h < 40) note(`${at}: figure ${fi} band is only ${Math.round(f.band.h)}px tall — collapsed`);
+      // THE RULE THIS GATE WAS MISSING. "Inside its band" and "the band is
+      // centred" were both true while every figure sat at 76% of the band's
+      // width, pinned left with 168px of dead space — because I measured the
+      // container and never the content's place inside it. An external QA pass
+      // found it by measuring what I did not. So measure the fill, and the two
+      // gutters, which is what "it looks right" actually means here.
+      const fill = f.svg.w / f.band.w;
+      if (fill < 0.85) {
+        note(`${at}: figure ${fi} fills only ${Math.round(fill * 100)}% of its band's width — ${Math.round(f.band.w - f.svg.w)}px of dead space`);
+      }
+      const inL = f.svg.l - f.band.l, inR = f.band.r - f.svg.r;
+      if (Math.abs(inL - inR) > TOL) {
+        note(`${at}: figure ${fi} is not centred IN its band — ${Math.round(inL)}px left vs ${Math.round(inR)}px right`);
+      }
     }
 
     if (m.quiz) {

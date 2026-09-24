@@ -79,6 +79,50 @@ function SceneFit({ children }: { children: React.ReactNode }) {
   );
 }
 
+/**
+ * FigureFit — SceneFit's rule, applied to a figure that knows its OWN size.
+ *
+ * SceneFit scales a FIXED 680x320 design box, which is right for comic and
+ * planner scenes: they are authored to fill it (`w-full h-full`). A coded
+ * diagram is not. Its `Frame` renders at an authored pixel width (~500-543px)
+ * with `max-width:100%`, so inside a 680-wide box it sat at natural size in the
+ * top-left corner: measured live at 76% of the band's width and ~72% of its
+ * height, with 168px of dead space pinned to the right, on all 31 figures.
+ *
+ * So measure the child instead of assuming it. The figure scales to the band's
+ * full width and the band takes the figure's real height — no dead space, and
+ * the diagrams' small captions come up with it, which is the point at this
+ * reading age.
+ */
+function FigureFit({ children }: { children: React.ReactNode }) {
+  const outer = useRef<HTMLDivElement | null>(null);
+  const inner = useRef<HTMLDivElement | null>(null);
+  const [box, setBox] = useState<{ scale: number; h: number }>({ scale: 1, h: 0 });
+  useLayoutEffect(() => {
+    const o = outer.current, i = inner.current;
+    if (!o || !i) return;
+    const measure = () => {
+      const avail = o.getBoundingClientRect().width;
+      // offsetWidth/Height are the UNTRANSFORMED natural size, so this does not
+      // feed back on its own scale (the loop SceneFit avoids with a fixed box).
+      const nw = i.offsetWidth, nh = i.offsetHeight;
+      if (avail > 4 && nw > 4) setBox({ scale: avail / nw, h: nh * (avail / nw) });
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(o);
+    ro.observe(i);
+    return () => ro.disconnect();
+  }, [children]);
+  return (
+    <div ref={outer} style={{ width: "100%", height: box.h || undefined, position: "relative", overflow: "hidden" }}>
+      <div ref={inner} style={{ position: "absolute", top: 0, left: 0, transform: `scale(${box.scale})`, transformOrigin: "top left" }}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
 /** Graphic ids that use the wide/below-the-text layout (vs. the compact
  *  right-floated one). Diagrams that need the full row to read. */
 const WIDE_GRAPHICS = ["sequencing", "exhausting-stack", "loops", "decisions"];
@@ -923,12 +967,12 @@ function TheoryBody({
                 const Fig = ALL_DIAGRAMS[key];
                 if (!Fig) return null;
                 return (
-                  <div className="mx-auto max-w-[720px] rounded-2xl overflow-hidden" style={{ background: "#fff", border: "1px solid var(--ctp-surface1)", boxShadow: "0 6px 20px rgba(24,17,45,0.10)" }}>
-                    <SceneFit>
+                  <div className="mx-auto max-w-[720px] rounded-2xl overflow-hidden p-4" style={{ background: "#fff", border: "1px solid var(--ctp-surface1)", boxShadow: "0 6px 20px rgba(24,17,45,0.10)" }}>
+                    <FigureFit>
                       <BeatCaptionContext.Provider value={undefined}>
                         <Fig projectId={projectId} />
                       </BeatCaptionContext.Provider>
-                    </SceneFit>
+                    </FigureFit>
                   </div>
                 );
               }}
