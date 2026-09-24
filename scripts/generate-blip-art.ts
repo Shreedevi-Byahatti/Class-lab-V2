@@ -364,6 +364,44 @@ const SHOTS: Shot[] = [
       `${BLIP_SHEET}. Exactly one robot in the room; the rest are flat drawings. Warm afternoon light. ` +
       `Mood: fair, and earned by noticing. ${STYLE}`,
   },
+
+/* ── Lesson 7 · Ghosts in Its Eyes. The ghost is a FLAT drawing of a mailbox
+ *    (a box on a box on a post, with a flag) that a child drew. Never a real
+ *    mailbox, never a second robot: Hatch is the only robot in the room. ── */
+
+  {
+    file: "l7-ghost.png", lesson: "blip-l7-ghosts", beat: "the-ghost/0",
+    caption: "A mailbox on the belt. Hatch says **robot**.",
+    spec: "Night in the workroom: a flat crayon drawing of a mailbox on a post lies on the sorting belt, the robot staring at it with eyes blazing gold. Mood: eerie certainty.",
+    prompt:
+      `Night in a quiet school workroom lit by one warm lamp. A simple wooden sorting belt runs across the frame. ` +
+      `On it lies ONE flat crayon drawing on white paper: a mailbox on a post, a small box on top of a bigger box ` +
+      `with a little flag, clearly a mailbox. A small robot stands at the belt staring at the drawing, its two eyes ` +
+      `blazing bright gold with total certainty. ${BLIP_SHEET}. Exactly one robot in the room; the mailbox is a ` +
+      `flat drawing on paper. Blue night shadows, gold light from the eyes. Mood: eerie certainty about the wrong thing. ${STYLE}`,
+  },
+  {
+    file: "l7-always-answer.png", lesson: "blip-l7-ghosts",
+    slide: { file: "client/src/data/projects/blip-l7-ghosts-slides.ts", caption: "It has to answer." },
+    caption: "It has to answer.",
+    spec: "Three open sorting bins labelled only by pictures (a rocket, a robot, a donut drawing taped on each), the robot holding the mailbox drawing over them, unsure where to drop it. Mood: no right bin.",
+    prompt:
+      `Three open wooden sorting bins stand side by side on a workbench. A flat crayon drawing is taped to the front ` +
+      `of each: a rocket, a boxy robot, a ring donut. A small robot holds ONE flat crayon drawing of a mailbox above ` +
+      `the bins, hovering over the robot bin. ${BLIP_SHEET}. Its eyes glow gold. There is no fourth bin. Exactly one ` +
+      `robot in the room; every other robot is a flat drawing. Soft evening light. Mood: it has to choose, and ` +
+      `none of the bins is right. ${STYLE}`,
+  },
+  {
+    file: "l7-ghost-hunter.png", lesson: "blip-l7-ghosts", beat: "done/0",
+    caption: "You can catch a **ghost**.",
+    spec: "A child holding the mailbox drawing up beside the robot and pointing at it knowingly, the robot's eyes a calm gold. Mood: caught it.",
+    prompt:
+      `A child of about nine holds up a flat crayon drawing of a mailbox on a post and points at it with a knowing ` +
+      `half-smile, as if saying: I know what that really is. Beside them a small robot looks at the drawing, its eyes ` +
+      `a calm, steady gold. ${BLIP_SHEET}. The robot is SMALL, no taller than the child's knee, with a boxy head on a small boxy body and two short legs, standing on the floor beside the child. A fourth wooden bin with a basket of odd drawings (a house, a ball, a ` +
+      `fridge) sits behind them. Exactly one robot in the room. Warm morning light. Mood: caught it. ${STYLE}`,
+  },
 ];
 
 async function exists(p: string) {

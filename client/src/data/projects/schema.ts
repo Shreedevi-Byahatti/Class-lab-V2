@@ -920,6 +920,9 @@ const TrainerConfig = z
        *  one-kind shelf before anything can be added. Needs a seedPack whose
        *  cards carry `kind`; eval-trainer proves exactly one shelf is one kind. */
       census: z.boolean().optional(),
+      /** L7's encore: show this many of your own drawings and check each
+       *  answer (right or wrong) before it counts. Needs the draw pad. */
+      showMin: z.number().int().positive().max(12).optional(),
       beforeAfter: z.boolean().optional(),
       drawnPerClass: z.number().int().positive().max(10).optional(),
       cleanupTagged: z.boolean().optional(),
@@ -975,6 +978,9 @@ const TrainerConfig = z
     }
     if (c.gates?.roundMin && c.mode !== "game") {
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "roundMin gate is game-mode only (it scores the conveyor belt)", path: ["gates", "roundMin"] });
+    }
+    if (c.gates?.showMin && c.allowDraw === false) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "showMin needs the draw pad (allowDraw)", path: ["gates", "showMin"] });
     }
     if (c.gates?.census && !c.seedPack) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "census gate needs a seedPack (it reads the kinds on the seeded shelves)", path: ["gates", "census"] });

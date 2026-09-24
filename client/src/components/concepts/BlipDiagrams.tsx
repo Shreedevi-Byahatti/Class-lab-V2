@@ -923,7 +923,7 @@ function SubtleJunk() {
  *  `variant` lights the row that lesson's idea lives in. It replaced three
  *  one-off "real world" drawings (a chatbot, a picture-maker, a scored loop)
  *  that each pointed the child at a different machine and never repeated. */
-type SameMachineVariant = "rule" | "chosen" | "scored" | "tested-on-whom" | "poisoned" | "missing-kind";
+type SameMachineVariant = "rule" | "chosen" | "scored" | "tested-on-whom" | "poisoned" | "missing-kind" | "ghost";
 
 const MACHINES: { glyph: string; name: string; examples: string[]; answer: string }[] = [
   { glyph: "🤖", name: "Hatch", examples: ["🚀", "🤖", "🍩"], answer: "🚀 rocket" },
@@ -939,12 +939,13 @@ const VARIANT_LINE: Record<SameMachineVariant, string> = {
   "tested-on-whom": "tested on what? drawn by who?",
   poisoned: "spoil the pile, and any of them learns it",
   "missing-kind": "leave a kind out of the pile, and any of them gets that kind wrong",
+  ghost: "every one of them must answer, and can sound sure while it is wrong",
 };
 
 function SameMachine({ variant }: { variant: SameMachineVariant }) {
   const litExamples = variant === "chosen" || variant === "tested-on-whom" || variant === "poisoned" || variant === "missing-kind";
   const litRule = variant === "rule";
-  const litAnswer = variant === "scored";
+  const litAnswer = variant === "scored" || variant === "ghost";
   const lit = (on: boolean) => (on ? BLOCK_PURPLE : EDGE);
   return (
     <D h={224}>
@@ -990,9 +991,9 @@ function SameMachine({ variant }: { variant: SameMachineVariant }) {
             <Flow d={`M ${cx} 152 L ${cx} 164`} delay={0.7 + d} tone={MUTED} />
             {/* answer out */}
             <g style={fx("ld-rise", 0.8 + d)}>
-              <rect x={x} y={166} width={w} height={24} rx={12} fill={litAnswer ? OPEN_GREEN : "#f4f1fb"} />
+              <rect x={x} y={166} width={w} height={24} rx={12} fill={litAnswer ? (variant === "ghost" ? COVER_RED : OPEN_GREEN) : "#f4f1fb"} />
               <text x={cx} y={182} textAnchor="middle" fontSize={9.5} fontWeight="800" fill={litAnswer ? "#fff" : INK}>
-                {variant === "scored" ? (i === 0 ? "tested 11 / 12" : "tested, then shipped") : m.answer}
+                {variant === "scored" ? (i === 0 ? "tested 11 / 12" : "tested, then shipped") : variant === "ghost" ? (i === 0 ? "robot, very close" : i === 1 ? "sure, and made up" : m.answer) : m.answer}
               </text>
             </g>
           </g>
@@ -1160,6 +1161,70 @@ function TraceTheKind() {
   );
 }
 
+/* ─── lesson 7 · ghosts: sure, and wrong ──────────────────────────────────── */
+
+/** The same strokes as packs.ts JUNK_SHAPES.mailbox: a box on a box on a post. */
+const MAILBOX_STROKES: Pt[][] = [[[0.5, 0.04], [0.5, 0.14], [0.62, 0.10], [0.5, 0.14]], [[0.34, 0.16], [0.66, 0.16], [0.66, 0.42], [0.34, 0.42], [0.34, 0.16]], [[0.30, 0.46], [0.70, 0.46], [0.70, 0.76], [0.30, 0.76], [0.30, 0.46]], [[0.5, 0.76], [0.5, 0.94]]];
+KIND_STROKES["mailbox"] = MAILBOX_STROKES;
+KIND_STROKES["house"] = [[[0.2, 0.45], [0.5, 0.12], [0.8, 0.45]], [[0.26, 0.45], [0.74, 0.45], [0.74, 0.88], [0.26, 0.88], [0.26, 0.45]], [[0.44, 0.88], [0.44, 0.66], [0.56, 0.66], [0.56, 0.88]]];
+KIND_STROKES["ball"] = [ring(0.5, 0.5, 0.34, 20), [[0.2, 0.4], [0.8, 0.4]], [[0.2, 0.62], [0.8, 0.62]]];
+KIND_STROKES["fridge"] = [[[0.30, 0.10], [0.70, 0.10], [0.70, 0.84], [0.30, 0.84], [0.30, 0.10]], [[0.30, 0.40], [0.70, 0.40]], [[0.62, 0.20], [0.62, 0.32]], [[0.62, 0.50], [0.62, 0.64]]];
+
+/** Three bins, and a card that belongs in none of them still lands in one. */
+function MustAnswer() {
+  return (
+    <D h={210}>
+      <g style={fx("ld-drop", 0)}><KindCard x={226} y={10} s={50} kind="mailbox" tone={LOOP_ORANGE} /></g>
+      <Flow d="M 251 66 L 251 92" delay={0.2} tone={MUTED} />
+      <g style={fx("ld-pop", 0.3)}><Bucket x={56} y={100} w={112} glyph="🚀" label="Rockets" /></g>
+      <g style={fx("ld-pop", 0.36)}><Bucket x={195} y={100} w={112} glyph="🤖" label="Robots" warn /></g>
+      <g style={fx("ld-pop", 0.42)}><Bucket x={334} y={100} w={112} glyph="🍩" label="Donuts" /></g>
+      <g style={fx("ld-rise", 0.6)}><Caption cx={250} y={186} text="no bin for mailboxes, so it goes in one of these three" fs={11.5} /></g>
+    </D>
+  );
+}
+
+/** A ghost: the bar reads very close, and the answer is wrong. */
+function Ghost() {
+  return (
+    <D h={206}>
+      <g style={fx("ld-pop", 0)}><KindCard x={24} y={46} s={72} kind="mailbox" tone={COVER_RED} /></g>
+      <g style={fx("ld-rise", 0.1)}><Caption cx={60} y={140} text="a mailbox" fs={11} /></g>
+      <Flow d="M 108 82 L 150 82" delay={0.2} tone={MUTED} />
+      <g style={fx("ld-rise", 0.3)}>
+        <Bar x={186} y={46} w={170} p={0.2} glyph="🚀" faint />
+        <Bar x={186} y={74} w={170} p={0.95} glyph="🤖" tone={BLOCK_PURPLE} />
+        <Bar x={186} y={102} w={170} p={0.25} glyph="🍩" faint />
+        <text x={364} y={86} fontSize={11} fontWeight="800" fill={BLOCK_PURPLE}>very close</text>
+      </g>
+      <g style={fx("ld-pop", 0.56)}><Tick x={450} y={82} ok={false} /></g>
+      <g style={fx("ld-pop", 0.66)}><TagPill cx={250} y={156} label="👻 GHOST: sure, and wrong" color={COVER_RED} fs={10.5} /></g>
+      <g style={fx("ld-rise", 0.78)}><Caption cx={250} y={192} text="the bar says how close, never how right" fs={11.5} /></g>
+    </D>
+  );
+}
+
+/** Something Else: a fourth bin, and it catches only the kinds it was shown. */
+function SomethingElse() {
+  return (
+    <D h={214}>
+      <g style={fx("ld-pop", 0)}><Bucket x={14} y={96} w={100} glyph="🚀" label="Rockets" /></g>
+      <g style={fx("ld-pop", 0.06)}><Bucket x={128} y={96} w={100} glyph="🤖" label="Robots" /></g>
+      <g style={fx("ld-pop", 0.12)}><Bucket x={242} y={96} w={100} glyph="🍩" label="Donuts" /></g>
+      <g style={fx("ld-pop", 0.2)}><Bucket x={360} y={96} w={126} glyph="🧺" label="Something Else" tone={OPEN_GREEN} /></g>
+      {["house", "ball", "fridge"].map((k, i) => (
+        <g key={k} style={fx("ld-drop", 0.3 + i * 0.08)}><KindCard x={366 + i * 40} y={40} s={34} kind={k} tone={OPEN_GREEN} /></g>
+      ))}
+      <g style={fx("ld-drop", 0.6)}><KindCard x={158} y={34} s={42} kind="mailbox" tone={COVER_RED} /></g>
+      <g style={fx("ld-rise", 0.7)}>
+        <Caption cx={423} y={180} text="the kinds you showed it" fs={10.5} />
+        <Caption cx={178} y={180} text="a mailbox still looks like a robot" fs={10.5} />
+      </g>
+      <g style={fx("ld-rise", 0.84)}><Caption cx={250} y={204} text="Something Else only catches what it has seen" fs={11.5} /></g>
+    </D>
+  );
+}
+
 /* ─── registry ───────────────────────────────────────────────────────────── */
 
 /* Typed WITH projectId, like BLIP_SCENES (blipScenes.tsx:1020): the renderer
@@ -1209,9 +1274,14 @@ export const BLIP_DIAGRAMS: Record<string, ComponentType<{ projectId?: string }>
   "blip-same-machine-tested-on-whom": () => <SameMachine variant="tested-on-whom" />,
   "blip-same-machine-poisoned": () => <SameMachine variant="poisoned" />,
   "blip-same-machine-missing-kind": () => <SameMachine variant="missing-kind" />,
+  "blip-same-machine-ghost": () => <SameMachine variant="ghost" />,
   "blip-no-rule-inside": NoRuleInside,
   // lesson 6 — which kinds, not how many
   "blip-census": Census,
   "blip-one-kind-shelf": OneKindShelf,
   "blip-trace-the-kind": TraceTheKind,
+  // lesson 7 — sure, and wrong
+  "blip-must-answer": MustAnswer,
+  "blip-ghost": Ghost,
+  "blip-something-else": SomethingElse,
 };

@@ -169,7 +169,7 @@ const FLOP_PAIR: Example[] = [
 const C3 = ["rocket", "robot", "donut"];
 /** Every Module 7 lesson file the lesson-walking audits below open. A lesson
  *  joins this list the day its JSON lands, so no step ships unaudited. */
-const MODULE7_LESSONS = ["blip-l1-hatch", "blip-l2-feed-it", "blip-l3-train-test", "blip-l4-new-eyes", "blip-l5-break-it", "blip-l6-unfair"];
+const MODULE7_LESSONS = ["blip-l1-hatch", "blip-l2-feed-it", "blip-l3-train-test", "blip-l4-new-eyes", "blip-l5-break-it", "blip-l6-unfair", "blip-l7-ghosts"];
 const ex3 = (p: string) => PACKS[p].cards.map(packExample);
 const tr3 = (p: string) => PACKS[p].cards.map((c) => ({ pixels: rasterize(c.doodle), classId: c.classId }));
 /** right/total plus the confusion the lesson depends on. */

@@ -62,6 +62,10 @@ export type TrainerGates = {
    *  Kinds come from pack metadata (`PackCard.kind`); the answer is computed
    *  from the seeded shelves, never authored. */
   census?: boolean;
+  /** L7's encore ("try to ghost it"): the child shows this many of their OWN
+   *  drawings and marks each answer right or wrong. The mark is the work, so
+   *  a show only counts once it is checked, and the pad clears for a new one. */
+  showMin?: number;
   /** The child must READ the wall, not just beat a score: after a run they
    *  pick the card their Blip was least sure about. A score gate alone lets
    *  them hit 6/6 without ever looking at a confidence bar. */
@@ -634,13 +638,30 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
     }, 1700);
   };
 
+  /* "Try to ghost it": each show waits for the child's check before it counts. */
+  const [pendingShow, setPendingShow] = useState<{ pixels: Float32Array; got: string; word: string } | null>(null);
+  const [wildLog, setWildLog] = useState<{ pixels: Float32Array; got: string; word: string; saidRight: boolean }[]>([]);
   const showBlip = () => {
     if (!trained) { setNote("Pull the TRAIN lever first!"); return; }
     const px = capture();
     if (!px || inkLevel(px) < ink) { setNote("Draw something to show first."); return; }
     setLastInput(px);
-    setVerdict(classify(examples, classOrder, px, k));
+    const v = classify(examples, classOrder, px, k);
+    setVerdict(v);
+    if (gates.showMin && v) setPendingShow({ pixels: px, got: v.classId, word: matchWord(v.confidence) });
     setNote(null);
+  };
+  const markShow = (saidRight: boolean) => {
+    if (!pendingShow) return;
+    const row = { ...pendingShow, saidRight };
+    setWildLog((l) => [...l, row]);
+    setPendingShow(null);
+    clearCanvas();
+    // The child is the judge here: there is no answer key for a drawing only
+    // they know the meaning of, so a ghost is logged when THEY say wrong and
+    // the word still read close or very close.
+    const emoji = classes.find((c) => c.id === row.got)?.emoji ?? "❓";
+    onJournal?.([{ cardId: `wild-${wildLog.length + 1}`, gotEmoji: emoji, word: row.word, ok: saidRight, childSaidRight: true, ghost: isGhost(saidRight, row.word) }]);
   };
 
   const runTray = () => {
@@ -798,6 +819,7 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
    *  backwards, which is the thing the gate exists to prevent. */
   const feedLocked = crateLocked || addLocked;
   const gateRows: { label: string; ok: boolean }[] = [];
+  if (gates.showMin) gateRows.push({ label: `Try to ghost it: ${Math.min(wildLog.length, gates.showMin)}/${gates.showMin} drawings checked`, ok: wildLog.length >= gates.showMin });
   if (gates.census) gateRows.push({ label: censusOk ? "Census read: you found the one-kind shelf" : "Read the census: which shelf has only ONE kind?", ok: censusOk });
   if (gates.minPerClass) for (const c of gatedClasses) gateRows.push({ label: `${c.emoji} ${c.label}: ${Math.min(countBy(c.id), gates.minPerClass)}/${gates.minPerClass} examples`, ok: countBy(c.id) >= gates.minPerClass });
   // A step that gates ONE class ("draw two of the failing kind") must not print
@@ -1914,17 +1936,42 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
                 )}
               </div>
               <div className="grid grid-cols-2 gap-1.5 flex-1" style={{ minWidth: 200 }}>
-                {classes.map((c, ci) => { const ik = classInk(ci); return (
+                {!gates.showMin && classes.map((c, ci) => { const ik = classInk(ci); return (
                   <button key={c.id} type="button" onClick={() => addDrawing(c.id)} disabled={!hasInk || addLocked} className="press-bounce rounded-full text-[12px] font-extrabold" style={{ padding: "12px 6px", minHeight: 44, background: ik.tint, color: ik.ink, border: `1px solid ${ik.edge}`, opacity: hasInk && !addLocked ? 1 : 0.45 }}>
                     Add to {c.emoji}
                   </button>
                 );})}
-                <button type="button" onClick={showBlip} disabled={!hasInk || !trained} className="press-bounce rounded-full text-[12px] font-extrabold truncate" style={{ padding: "12px 6px", minHeight: 44, background: "#f3ecff", color: "#8839ef", border: "1px solid #ddc9f6", opacity: hasInk && trained ? 1 : 0.45 }}>
+                <button type="button" onClick={showBlip} disabled={!hasInk || !trained || !!pendingShow} className="press-bounce rounded-full text-[12px] font-extrabold truncate" style={{ padding: "12px 6px", minHeight: 44, background: "#f3ecff", color: "#8839ef", border: "1px solid #ddc9f6", opacity: hasInk && trained ? 1 : 0.45 }}>
                   Show {name} 👀
                 </button>
                 <button type="button" onClick={clearCanvas} className="press-bounce rounded-full text-[12px] font-bold" style={{ padding: "12px 6px", minHeight: 44, background: "#f0edf9", color: "#6f688c", border: "none" }}>Clear</button>
               </div>
               </div>
+              {gates.showMin && pendingShow && (
+                <div role="group" aria-label="Check Hatch's answer" className="rounded-xl px-3 py-2 flex items-center gap-2 flex-wrap" style={{ background: "#fff", border: "1.5px solid #ddc9f6" }}>
+                  <span className="text-[13.5px] font-extrabold" style={{ color: "#38324f", flex: "1 1 200px" }}>
+                    {name} says {classes.find((c) => c.id === pendingShow.got)?.emoji} {classes.find((c) => c.id === pendingShow.got)?.label}, and its word says <span style={{ color: "#b45309" }}>{pendingShow.word}</span>. Is that right?
+                  </span>
+                  <button type="button" onClick={() => markShow(true)} aria-label={`${name} got my drawing right`} className="press-bounce rounded-full font-extrabold text-[13px]" style={{ padding: "10px 18px", minHeight: 44, background: "#1c7c3c", color: "#fff", border: "none" }}>✓ Right</button>
+                  <button type="button" onClick={() => markShow(false)} aria-label={`${name} got my drawing wrong`} className="press-bounce rounded-full font-extrabold text-[13px]" style={{ padding: "10px 18px", minHeight: 44, background: "#c02626", color: "#fff", border: "none" }}>✗ Wrong</button>
+                </div>
+              )}
+              {gates.showMin && wildLog.length > 0 && (
+                <div aria-label="My ghost hunt" className="flex flex-col gap-1">
+                  {wildLog.map((r, i) => {
+                    const cls = classes.find((c) => c.id === r.got);
+                    const ghost = isGhost(r.saidRight, r.word);
+                    return (
+                      <div key={i} className="flex items-center gap-2 flex-wrap text-[12.5px] font-bold" style={{ color: "#4a4466" }}>
+                        <PixelThumb pixels={r.pixels} size={28} ring={r.saidRight ? "#7fd292" : "#f3a1a1"} alt={`my drawing ${i + 1}`} />
+                        <span>{cls?.emoji} {cls?.label}, <span style={{ color: "#b45309" }}>{r.word}</span></span>
+                        <span style={{ color: r.saidRight ? "#1c7c3c" : "#c02626" }}>{r.saidRight ? "✓ right" : "✗ wrong"}</span>
+                        {ghost && <span className="rounded-full px-2 py-0.5 text-[11.5px] font-black" style={{ background: "#fff4e5", color: "#b45309", border: "1px solid #f2d39a" }}>👻 you ghosted it</span>}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -2119,7 +2166,7 @@ function GhostJournal({ name, rows, classes }: { name: string; rows: { cardId: s
             <span>{name} said {cls?.emoji} {cls?.label}, <span style={{ color: "#b45309" }}>{r.word}</span></span>
             <span style={{ color: r.ok ? "#1c7c3c" : "#c02626" }}>{r.ok ? "✓ right" : "✗ wrong"}</span>
             {ghost && <span className="rounded-full px-2 py-0.5 text-[11.5px] font-black" style={{ background: "#fff4e5", color: "#b45309", border: "1px solid #f2d39a" }}>👻 ghost: sure, and wrong</span>}
-            <span style={{ color: r.judgedRight ? "#1c7c3c" : "#c02626", marginLeft: "auto" }}>{r.judgedRight ? "you caught it" : "you missed it"}</span>
+            <span style={{ color: r.judgedRight ? "#1c7c3c" : "#c02626", marginLeft: "auto" }}>{!r.judgedRight ? "you missed it" : r.ok ? "you checked it" : "you caught it"}</span>
           </div>
         );
       })}
