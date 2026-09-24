@@ -608,6 +608,35 @@ const L8_REPAIR_CRATE: PackCard[] = [
   ...[0, 1, 2, 3].map((i) => gridCard(`l8fix-robot-${i + 1}`, L7_V4.filter((c) => c.classId === "robot")[i], GRID_BASE + 5000 + i * 53, i)),
   ...[0, 1, 2, 3].map((i) => gridCard(`l8fix-donut-${i + 1}`, L7_V4.filter((c) => c.classId === "donut")[i], GRID_BASE + 7000 + i * 53, i)),
 ];
+// ── L9 · Drop Day: the show ──────────────────────────────────────────────
+// Measured on Model v4 (eval-trainer L9). Drop Day must work with nobody but
+// the child in the room, so the visitors' drawings are built in.
+const visitorCard = (id: string, kind: string, seed: number, hand: keyof typeof HAND): PackCard => {
+  const src = L7_V4.find((c) => c.kind === kind) ?? { classId: "else", doodle: JUNK_SHAPES[kind] } as PackCard;
+  return { id, classId: src.classId, kind, doodle: vary(src.doodle, seed, HAND[hand]) };
+};
+/** The sound check: eight steady cards a ready Hatch reads right (8/8). */
+const L9_CHECK_TRAY: PackCard[] = [
+  visitorCard("l9check-rocket-1", "fins", 900071, "steady"),
+  visitorCard("l9check-rocket-2", "boosters", 900000, "steady"),
+  visitorCard("l9check-robot-1", "boxy", 900142, "steady"),
+  visitorCard("l9check-robot-2", "round head", 900142, "steady"),
+  visitorCard("l9check-donut-1", "plain", 900071, "steady"),
+  visitorCard("l9check-donut-2", "sprinkles", 900000, "steady"),
+  visitorCard("l9check-else-1", "ball", 900071, "steady"),
+  visitorCard("l9check-else-2", "presents", 900071, "steady"),
+];
+/** The visitors' belt: four drawings Hatch reads right, a tilted house it
+ *  misreads, and a visitor's mailbox, the ghost, read "robot, close". */
+const L9_VISITORS: PackCard[] = [
+  visitorCard("l9visit-rocket-1", "boosters", 900000, "steady"),
+  visitorCard("l9visit-robot-1", "round head", 900000, "steady"),
+  { id: "l9visit-else-1", classId: "else", kind: "mailbox", doodle: vary(L7_BAIT_TRAY[0].doodle, 901000, HAND.steady), bait: true },
+  visitorCard("l9visit-donut-1", "sprinkles", 900071, "steady"),
+  visitorCard("l9visit-else-2", "house", 900000, "tilted"),
+  visitorCard("l9visit-robot-2", "round body", 900000, "steady"),
+];
+
 /** The fair shift. Loaded with the kinds the one-kind shelf used to miss (boxy
  *  and round-bodied robots): Model v3 sorts five, the Drop-Pack model two. The
  *  sixth, a boxy robot drawn at a tilt, still reads rocket on v3, so a child
@@ -1064,6 +1093,10 @@ export const PACKS: Record<string, Pack> = {
   // ── L8 · The Ghost Map ──────────────────────────────────────────────────
   "blip-l8-grid": { id: "blip-l8-grid", title: "The grid tray", cards: L8_GRID_TRAY },
   "blip-l8-repair": { id: "blip-l8-repair", title: "Cards to repair with", cards: L8_REPAIR_CRATE },
+
+  // ── L9 · Drop Day ───────────────────────────────────────────────────────
+  "blip-l9-check": { id: "blip-l9-check", title: "Sound check", cards: L9_CHECK_TRAY },
+  "blip-l9-visitors": { id: "blip-l9-visitors", title: "The visitors' drawings", cards: L9_VISITORS },
 
   // ── Teach the Machine (G1-2) ────────────────────────────────────────────
   "doodle-l1-teacher": {

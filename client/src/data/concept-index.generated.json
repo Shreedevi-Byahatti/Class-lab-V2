@@ -1012,6 +1012,117 @@
     ]
   },
   {
+    "id": "blip-l9-drop-day",
+    "tasks": [
+      {
+        "id": "doors-open",
+        "conceptIds": [
+          "learning-from-examples",
+          "training-data",
+          "accuracy-testing",
+          "generalization",
+          "garbage-in-garbage-out",
+          "dataset-bias",
+          "confidence-vs-correctness",
+          "error-analysis"
+        ]
+      },
+      {
+        "id": "pitch-rehearsal",
+        "conceptIds": [
+          "learning-from-examples",
+          "error-analysis"
+        ]
+      },
+      {
+        "id": "sound-check",
+        "conceptIds": [
+          "accuracy-testing"
+        ]
+      },
+      {
+        "id": "the-show",
+        "conceptIds": [
+          "confidence-vs-correctness",
+          "error-analysis"
+        ]
+      },
+      {
+        "id": "visitor-encore",
+        "conceptIds": [
+          "confidence-vs-correctness"
+        ]
+      },
+      {
+        "id": "audience-questions",
+        "conceptIds": [
+          "learning-from-examples",
+          "confidence-vs-correctness",
+          "error-analysis"
+        ]
+      },
+      {
+        "id": "quick-check",
+        "conceptIds": [
+          "confidence-vs-correctness",
+          "error-analysis"
+        ]
+      },
+      {
+        "id": "present-the-map",
+        "conceptIds": [
+          "learning-from-examples",
+          "training-data",
+          "accuracy-testing",
+          "generalization",
+          "garbage-in-garbage-out",
+          "dataset-bias",
+          "confidence-vs-correctness",
+          "error-analysis"
+        ]
+      },
+      {
+        "id": "big-check",
+        "conceptIds": [
+          "learning-from-examples",
+          "training-data",
+          "accuracy-testing",
+          "generalization",
+          "garbage-in-garbage-out",
+          "dataset-bias",
+          "confidence-vs-correctness",
+          "error-analysis"
+        ]
+      },
+      {
+        "id": "what-we-learned",
+        "conceptIds": [
+          "learning-from-examples",
+          "training-data",
+          "accuracy-testing",
+          "generalization",
+          "garbage-in-garbage-out",
+          "dataset-bias",
+          "confidence-vs-correctness",
+          "error-analysis"
+        ]
+      },
+      {
+        "id": "done",
+        "conceptIds": [
+          "learning-from-examples",
+          "training-data",
+          "accuracy-testing",
+          "generalization",
+          "garbage-in-garbage-out",
+          "dataset-bias",
+          "confidence-vs-correctness",
+          "error-analysis"
+        ]
+      }
+    ]
+  },
+  {
     "id": "bridge-builder",
     "tasks": [
       {

@@ -20,6 +20,7 @@ import blipL5 from "@/data/projects/blip-l5-break-it.json";
 import blipL6 from "@/data/projects/blip-l6-unfair.json";
 import blipL7 from "@/data/projects/blip-l7-ghosts.json";
 import blipL8 from "@/data/projects/blip-l8-ghost-map.json";
+import blipL9 from "@/data/projects/blip-l9-drop-day.json";
 import type { LessonProject } from "@/components/workspace/LessonSidebar";
 
 const PROJECTS: Record<string, unknown> = {
@@ -32,6 +33,7 @@ const PROJECTS: Record<string, unknown> = {
   "blip-l6-unfair": blipL6,
   "blip-l7-ghosts": blipL7,
   "blip-l8-ghost-map": blipL8,
+  "blip-l9-drop-day": blipL9,
 };
 const lessonId = new URLSearchParams(location.search).get("lesson") ?? "candy-shop-combos";
 const project = (PROJECTS[lessonId] ?? candyProject) as unknown as LessonProject;

@@ -23,7 +23,7 @@ const PORT = process.env.PORT || "5174";
 const { requirePreviewServer } = await import("./lib/preflight-preview.mjs");
 await requirePreviewServer(PORT);
 const EXEC = process.env.CHROMIUM || "/opt/pw-browsers/chromium";
-const ALL = ["blip-l1-hatch", "blip-l2-feed-it", "blip-l3-train-test", "blip-l4-new-eyes", "blip-l5-break-it", "blip-l6-unfair", "blip-l7-ghosts", "blip-l8-ghost-map"];
+const ALL = ["blip-l1-hatch", "blip-l2-feed-it", "blip-l3-train-test", "blip-l4-new-eyes", "blip-l5-break-it", "blip-l6-unfair", "blip-l7-ghosts", "blip-l8-ghost-map", "blip-l9-drop-day"];
 // LESSON=blip-l3-train-test runs one lesson — a full sweep of 30 steps takes
 // longer than most command timeouts allow.
 const LESSONS = process.env.LESSON ? [process.env.LESSON] : ALL;
@@ -142,7 +142,10 @@ for (const lessonId of LESSONS) {
         const b = p.getByText(/Run the tray →/).first();
         if (!(await b.count())) return;
         await b.click({ timeout: 15000 }).catch(() => {});
-        await p.waitForTimeout(900);
+        // The old fixed pause stays as the floor: the focused benches (L1, L3,
+        // L4, L5) never print Testing..., so the finish check alone read them
+        // mid-run. The check on top covers trays longer than the floor.
+        await p.waitForTimeout(430 * 14 + 900);
         await p.waitForFunction(() => ![...document.querySelectorAll("button")].some((e) => /Testing…/.test(e.textContent || "")), { timeout: 30000 }).catch(() => {});
         await p.waitForTimeout(600);
       };

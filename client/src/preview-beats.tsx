@@ -28,6 +28,7 @@ import blipL5 from "@/data/projects/blip-l5-break-it.json";
 import blipL6 from "@/data/projects/blip-l6-unfair.json";
 import blipL7 from "@/data/projects/blip-l7-ghosts.json";
 import blipL8 from "@/data/projects/blip-l8-ghost-map.json";
+import blipL9 from "@/data/projects/blip-l9-drop-day.json";
 import linearProject from "@/data/projects/linear-plans-g8.json";
 
 const params = new URLSearchParams(location.search);
@@ -52,6 +53,7 @@ const LESSONS: Record<string, unknown> = {
   "blip-l6-unfair": blipL6, l6: blipL6,
   "blip-l7-ghosts": blipL7, l7: blipL7,
   "blip-l8-ghost-map": blipL8, l8: blipL8,
+  "blip-l9-drop-day": blipL9, l9: blipL9,
   "linear-plans-g8": linearProject, linear: linearProject,
 };
 const project = (wanted && LESSONS[wanted]) ?? pizzaProject;
