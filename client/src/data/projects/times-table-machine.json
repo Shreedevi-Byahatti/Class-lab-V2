@@ -11,22 +11,23 @@
   "outcomes": {
     "skills": [
       "Build a working Python program from line-level blocks and read the real code it makes",
-      "Write a function once and call it with different numbers",
+      "Take a number from the user with input() and turn it into an int",
       "Use a for loop over a range instead of writing ten lines by hand",
-      "Take a number from the user with input() and turn it into an int"
+      "Write a function once and call it with different numbers",
+      "Edit real Python text by hand"
     ],
     "concepts": [
       "print()",
       "Variables",
-      "Functions and function calls",
-      "for loops and range()",
       "input() and int()",
-      "Function parameters",
+      "for loops and range()",
+      "Functions and parameters",
       "Lists (bonus)"
     ],
     "tools": [
       "Python",
-      "ClassLab block canvas"
+      "ClassLab block canvas",
+      "ClassLab Python editor"
     ]
   },
   "tasks": [
@@ -38,9 +39,9 @@
       "conceptIds": [
         "print"
       ],
-      "instructions": "Read Anya's problem, answer the one question, then tap **Start building**.",
-      "teacherNote": "Two minutes of story, one minute of check. The hook is that the child automates a boring job for someone younger. Ask the room who has ever written out a times table by hand. Make sure they read the finished output at the bottom of the page: that is what their machine will print by step 6.",
-      "estimatedMinutes": 3,
+      "instructions": "Read Anya's problem, then tap **Start building**.",
+      "teacherNote": "Two minutes, no more. The hook is that the child automates a boring job for someone younger. Ask who has ever written out a times table by hand. Point at the three levels: Level 1 alone is a finished machine, so a late or slow child still ends with something that works.",
+      "estimatedMinutes": 2,
       "cta": {
         "action": "next",
         "label": "Start building",
@@ -48,29 +49,7 @@
       },
       "theory": {
         "title": "Anya's homework",
-        "body": "Your cousin **Anya** is in Grade 2. Her teacher set the whole class the same homework: **write out a times table every night**, by hand, from the 7s all the way to the 12s.\n\nAnya is on night one. She is already bored. Ten lines of `7 x 1 = 7`, `7 x 2 = 14`, and her pencil is only on line four.\n\nYou say the thing every programmer eventually says:\n\n> *\"I could make the computer do that.\"*\n\n## What you will build\n\nA **Times-Table Machine**. Anya types a number. The machine prints the whole table before she can blink:\n\n```text\nWhich table? 7\n7 x 1 = 7\n7 x 2 = 14\n7 x 3 = 21\n7 x 4 = 28\n7 x 5 = 35\n7 x 6 = 42\n7 x 7 = 49\n7 x 8 = 56\n7 x 9 = 63\n7 x 10 = 70\n```\n\n## How you will build it\n\nYou will not type Python. You will **snap blocks together**, and every block you drop is **one real line of Python**. The code writes itself on the right side of the canvas, so you can read exactly what the computer will run.\n\nFive ideas, one at a time: **print**, a **variable**, a **loop**, a **function**, and **input**. Each one arrives the moment the machine needs it.",
-        "check": {
-          "question": "What will the machine need to get from Anya before it can print her table?",
-          "options": [
-            {
-              "label": "A number, which table she wants",
-              "correct": true,
-              "feedback": "Yes. The machine asks for a number and does the rest. That question is the last thing you will build."
-            },
-            {
-              "label": "All ten answers, so it can check them",
-              "correct": false,
-              "feedback": "If Anya has to work out the answers, the machine is not doing the job. It only needs the number.",
-              "misconception": "thinks the computer checks answers rather than computes them"
-            },
-            {
-              "label": "Nothing, it prints every table at once",
-              "correct": false,
-              "feedback": "It could, but Anya wants ONE table a night. The machine asks which one.",
-              "misconception": "does not see that input makes a program reusable"
-            }
-          ]
-        }
+        "body": "Your cousin **Anya** is in Grade 2. Her teacher set the whole class the same homework: **write out a times table every night**, by hand, from the 7s all the way to the 12s.\n\nAnya is on night one. She is already bored. Ten lines of `7 x 1 = 7`, `7 x 2 = 14`, and her pencil is only on line four.\n\nYou say the thing every programmer eventually says:\n\n> *\"I could make the computer do that.\"*\n\n## What you will build\n\nA **Times-Table Machine**. Anya types a number. The machine prints the whole table before she can blink:\n\n```text\nWhich table? 7\n7 x 1 = 7\n7 x 2 = 14\n7 x 3 = 21\n7 x 4 = 28\n7 x 5 = 35\n7 x 6 = 42\n7 x 7 = 49\n7 x 8 = 56\n7 x 9 = 63\n7 x 10 = 70\n```\n\n## Three levels\n\n- **Level 1: the machine works.** print, a variable, input, a loop. Anya can use it.\n- **Level 2: the machine is reusable.** A function, so it works for any table and any part of it.\n- **Level 3: extras.** Keep the answers in a list, then edit the real Python by hand.\n\nYou will not type Python until the very end. You will **snap blocks together**, and every block you drop is **one real line of Python**. The code writes itself on the right side of the canvas, so you can read exactly what the computer will run."
       }
     },
     {
@@ -88,19 +67,6 @@
       "estimatedMinutes": 2,
       "blockCanvas": {
         "toolbox": "py-basics"
-      },
-      "starterBlocks": {
-        "blocks": {
-          "languageVersion": 0,
-          "blocks": [
-            {
-              "type": "py_start",
-              "id": "start",
-              "x": 24,
-              "y": 24
-            }
-          ]
-        }
       },
       "hints": [
         "Tap the 🖨️ Print drawer on the left. The first block prints words.",
@@ -134,6 +100,19 @@
       },
       "teacherKey": {
         "teaches": "print sends whatever sits inside its brackets to the screen."
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "py_start",
+              "id": "start",
+              "x": 24,
+              "y": 24
+            }
+          ]
+        }
       }
     },
     {
@@ -149,7 +128,7 @@
       ],
       "instructions": "From **📦 Variables**, drag **number = 7** under your print line. Then from **🖨️ Print**, drag the second print block, the one that multiplies number by 5, below it and Run. The machine remembers 7 and works out 7 x 5.",
       "teacherNote": "Two blocks: number = 7 stores a value in a named box, print(number * 5) uses it. Ask before they Run: what will it print? Then Run: 35. Then ask them to change the 7 to another number and Run again, the answer follows. That is the whole idea of a variable.",
-      "estimatedMinutes": 3,
+      "estimatedMinutes": 2,
       "blockCanvas": {
         "toolbox": "py-basics"
       },
@@ -205,34 +184,262 @@
       }
     },
     {
+      "id": "let-anya-choose",
+      "title": "Let Anya choose",
+      "stepType": "practice",
+      "difficulty": "easy",
+      "whatYoullLearn": "input( ) pauses the program and waits for the user; int( ) turns what they typed into a number.",
+      "introducesConcept": "user-input",
+      "conceptIds": [
+        "user-input",
+        "variables"
+      ],
+      "instructions": "Anya cannot edit code, so let her type. Bin the **number = 7** block. From the new **⌨️ Input** drawer, drag **number = int(input( \" \" ))** into its place and write the question inside the quotes, for example Which table? Run: the machine now ASKS, then works out that number times 5.",
+      "teacherNote": "When they Run, the browser shows a small box with their question in it. Type a number and press OK. Ask what int() is for: input gives back typed TEXT, and multiplying needs a NUMBER. If someone types a word instead of a number, Python complains in red: that is a real error, read it together.",
+      "estimatedMinutes": 3,
+      "blockCanvas": {
+        "toolbox": "py-input"
+      },
+      "hints": [
+        "Bin number = 7. The machine should not decide the table, Anya should.",
+        "Open ⌨️ Input. Drag number = int(input( \" \" )) into the gap where number = 7 was.",
+        "Type Which table? inside the quotes and Run. Answer the box with a number."
+      ],
+      "validator": "require_call:input && require_call:print && stdout_regex:\\d",
+      "success": "The machine asks a question, waits, then prints an answer for whatever number was typed.",
+      "intendedSolution": "# Start code here\nprint(\"Times-Table Machine\")\nnumber = int(input(\"Which table? \"))\nprint(number * 5)\n",
+      "commonError": "Keeping number = 7 as well as the input line, so the typed number is thrown away by the line below it.",
+      "solutionBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "py_start",
+              "id": "start",
+              "x": 24,
+              "y": 24,
+              "next": {
+                "block": {
+                  "type": "py_print_text",
+                  "fields": {
+                    "TEXT": "Times-Table Machine"
+                  },
+                  "next": {
+                    "block": {
+                      "type": "py_input_int",
+                      "fields": {
+                        "NAME": "number",
+                        "PROMPT": "Which table? "
+                      },
+                      "next": {
+                        "block": {
+                          "type": "py_print",
+                          "fields": {
+                            "EXPR": "number * 5"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "teacherKey": {
+        "teaches": "input pauses the program and waits for the user, and int turns the typed text into a number."
+      }
+    },
+    {
+      "id": "ten-lines-in-one",
+      "title": "Ten lines in one",
+      "stepType": "practice",
+      "difficulty": "medium",
+      "whatYoullLearn": "A for loop over range( ) runs one line again and again, so ten lines become one.",
+      "introducesConcept": "loops-for",
+      "conceptIds": [
+        "loops-for",
+        "range",
+        "user-input"
+      ],
+      "instructions": "Ten answers by hand would be Anya's homework again. Bin the print block that multiplies by 5. From the new **🔁 Loops** drawer, drag **for i in range( 1, 11 ):** under the input line. Inside its mouth put a **print( )** block and change its text to: number, \"x\", i, \"=\", number * i. Run and type a number: the whole table prints. **Level 1 complete.**",
+      "teacherNote": "The one idea of Level 1's last step: range(1, 11) counts 1 to 10 and the indented print line runs once for each. Ask before they Run: how many lines will print? Count the output together, then ask why the last line says x 10 and not x 11. This finishes Level 1: a child who stops here has a working machine.",
+      "estimatedMinutes": 4,
+      "blockCanvas": {
+        "toolbox": "py-loops"
+      },
+      "hints": [
+        "Bin the print( number * 5 ) block. Open 🔁 Loops and drag for i in range( 1, 11 ): under the input line.",
+        "Drop a print( ) block INSIDE the loop's mouth. Change its text to: number, \"x\", i, \"=\", number * i",
+        "Run, type 7, and count: ten lines, 7 x 1 = 7 to 7 x 10 = 70."
+      ],
+      "validator": "require_construct:for && require_call:input && stdout_contains_all:x 10 =",
+      "success": "Level 1 complete: the machine asks for a number and prints its whole table, ten lines from one.",
+      "intendedSolution": "# Start code here\nprint(\"Times-Table Machine\")\nnumber = int(input(\"Which table? \"))\nfor i in range(1, 11):\n  print(number, \"x\", i, \"=\", number * i)\n",
+      "commonError": "The print block snapped BELOW the loop instead of inside its mouth, so the loop runs ten times and prints nothing.",
+      "solutionBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "py_start",
+              "id": "start",
+              "x": 24,
+              "y": 24,
+              "next": {
+                "block": {
+                  "type": "py_print_text",
+                  "fields": {
+                    "TEXT": "Times-Table Machine"
+                  },
+                  "next": {
+                    "block": {
+                      "type": "py_input_int",
+                      "fields": {
+                        "NAME": "number",
+                        "PROMPT": "Which table? "
+                      },
+                      "next": {
+                        "block": {
+                          "type": "py_for_range",
+                          "fields": {
+                            "VAR": "i",
+                            "ARGS": "1, 11"
+                          },
+                          "inputs": {
+                            "BODY": {
+                              "block": {
+                                "type": "py_print",
+                                "fields": {
+                                  "EXPR": "number, \"x\", i, \"=\", number * i"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "teacherKey": {
+        "teaches": "A for loop over range(1, 11) runs its one indented line ten times, once for each number."
+      }
+    },
+    {
+      "id": "level-1-check",
+      "title": "Level 1 complete: the machine works",
+      "stepType": "checkpoint",
+      "whatYoullLearn": "Say the two ideas back like a programmer: count with range, ask with input.",
+      "conceptIds": [
+        "range",
+        "user-input"
+      ],
+      "instructions": "Two quick questions about the machine you just built. Tap the right answer to move on.",
+      "teacherNote": "The one pace check in the lesson. A child who gets both first time is ready for functions. A child who misses the range question should count their own output again. This is also the honest stopping point for a late or slow child: Level 1 is a finished machine.",
+      "estimatedMinutes": 2,
+      "cta": {
+        "action": "next",
+        "label": "On to Level 2"
+      },
+      "theory": {
+        "title": "Level 1 complete",
+        "body": "Your machine works. Two questions before Level 2.",
+        "beats": [
+          {
+            "type": "question",
+            "concept": "range",
+            "level": "recognize",
+            "objective": "range(1, 11) counts from 1 up to 10; the stop number is not included.",
+            "caption": "How many lines does **for i in range(1, 11):** print?",
+            "say": "Count with the computer: range one to eleven. How many times does the loop go round?",
+            "options": [
+              {
+                "label": "10 lines, from 1 up to 10",
+                "correct": true,
+                "feedback": "Yes. range stops just BEFORE the second number, so 1 to 10 is ten times round."
+              },
+              {
+                "label": "11 lines, from 1 up to 11",
+                "correct": false,
+                "feedback": "Close. range stops just before 11, so the last line is x 10.",
+                "misconception": "thinks the stop value is included"
+              },
+              {
+                "label": "1 line, with i = 11",
+                "correct": false,
+                "feedback": "The loop runs once for EACH number in the range, not once in total.",
+                "misconception": "does not see iteration"
+              }
+            ],
+            "reveal": "range(1, 11) gives 1, 2, 3 up to 10. The loop line runs once for each, so ten lines print."
+          },
+          {
+            "type": "question",
+            "concept": "user-input",
+            "level": "apply",
+            "objective": "input returns text; int turns it into a number the program can multiply.",
+            "caption": "Why is it **int(input(...))** and not just **input(...)**?",
+            "say": "Look at the line that asks Anya the question. Why is input wrapped in int?",
+            "options": [
+              {
+                "label": "input gives back text, and int turns it into a number we can multiply",
+                "correct": true,
+                "feedback": "Exactly. Anya types characters. int makes them a number the loop can multiply."
+              },
+              {
+                "label": "int makes the question appear on the screen",
+                "correct": false,
+                "feedback": "input shows the question. int only changes what comes back.",
+                "misconception": "confuses the prompt with the conversion"
+              },
+              {
+                "label": "It is decoration, Python does not need it",
+                "correct": false,
+                "feedback": "Try multiplying text by 3 in Python: you get the text three times, not a table. int is needed.",
+                "misconception": "does not distinguish text from numbers"
+              }
+            ],
+            "reveal": "input always hands back text. int converts that text to a number, so number * i is a real multiplication."
+          }
+        ]
+      },
+      "teacherKey": {
+        "teaches": "range(1, 11) counts one to ten, and int turns the text input returns into a number."
+      }
+    },
+    {
       "id": "what-is-a-function",
-      "title": "One recipe, any number",
+      "title": "Level 2: one recipe, any number",
       "stepType": "teach",
       "whatYoullLearn": "A function is a named recipe: def writes it once, and calling it runs it.",
       "introducesConcept": "functions",
       "conceptIds": [
-        "functions",
-        "loops-for",
-        "range"
+        "functions"
       ],
-      "instructions": "Read how a function and a loop work together, answer the question, then tap **Build the machine**.",
-      "teacherNote": "This replaces the deck's ten minutes of slides. Three ideas on one page: def names a recipe, the indented lines are its steps, and calling it by name runs the steps. The for loop inside is what stops the child writing ten print lines. Read the code aloud top to bottom with them: the computer skips the recipe until it is called on the last line.",
-      "estimatedMinutes": 4,
+      "instructions": "Read how a function wraps the loop you already built, answer the question, then tap **Build the function**.",
+      "teacherNote": "One new idea only: the loop already exists, the function gives it a name. Read the code aloud top to bottom with them: the computer skips the recipe until it is called on the last line. Tomorrow means print_table(8), no rebuilding.",
+      "estimatedMinutes": 3,
       "cta": {
         "action": "next",
-        "label": "Build the machine",
-        "hint": "The canvas opens with new drawers"
+        "label": "Build the function",
+        "hint": "The canvas opens with a new drawer"
       },
       "theory": {
         "title": "One recipe, any number",
-        "body": "Your machine can do one sum. Anya needs **ten** lines, and tomorrow she needs ten more for the 8s. Writing ten print blocks would just be her homework again, on a screen.\n\nProgrammers solve this with two ideas.\n\n## 1. A loop does the repeating\n\n```python\nfor i in range(1, 11):\n  print(number, \"x\", i, \"=\", number * i)\n```\n\n`range(1, 11)` counts **1, 2, 3 … 10** (it stops just before 11). Each time round, `i` holds the next number, and the one indented print line runs again with it. One line, ten answers.\n\n## 2. A function gives the recipe a name\n\n```python\ndef print_table(number):\n  for i in range(1, 11):\n    print(number, \"x\", i, \"=\", number * i)\n\nprint_table(7)\n```\n\n- `def print_table(number):` **defines** the recipe and names it. `number` is the ingredient it needs.\n- The indented lines are the **steps** of the recipe. The computer reads them but does **not** run them yet.\n- `print_table(7)` **calls** the recipe with 7. NOW the steps run, with `number` set to 7.\n\nTomorrow: `print_table(8)`. No rebuilding. That is why programmers love functions: **write it once, use it forever.**",
+        "body": "Your machine works. But tomorrow Anya needs the 8s, and her friend wants a machine too. Programmers do not copy code around. They give it a **name**.\n\n## A function gives the recipe a name\n\nThis is your loop, wrapped in a function:\n\n```python\ndef print_table(number):\n  for i in range(1, 11):\n    print(number, \"x\", i, \"=\", number * i)\n\nprint_table(number)\n```\n\n- `def print_table(number):` **defines** the recipe and names it. `number` is the ingredient it needs.\n- The indented lines are the **steps** of the recipe. The computer reads them but does **not** run them yet.\n- `print_table(number)` **calls** the recipe. NOW the steps run, with the number Anya typed.\n\nSame ten lines of output. But now the recipe has a name, and anything can call it: `print_table(8)`, `print_table(12)`, a button, another program. That is why programmers love functions: **write it once, use it forever.**",
         "check": {
           "question": "Which line actually RUNS the recipe and prints the table?",
           "options": [
             {
-              "label": "print_table(7)",
+              "label": "print_table(number)",
               "correct": true,
-              "feedback": "Yes. def only writes the recipe down. Calling print_table(7) is what runs it, with number set to 7."
+              "feedback": "Yes. def only writes the recipe down. Calling print_table(number) is what runs it."
             },
             {
               "label": "def print_table(number):",
@@ -251,131 +458,30 @@
       }
     },
     {
-      "id": "build-the-machine",
-      "title": "Build the machine",
+      "id": "build-the-function",
+      "title": "Build the function",
       "stepType": "practice",
       "difficulty": "medium",
-      "whatYoullLearn": "def writes the recipe once; the loop inside does ten lines; the call runs it.",
+      "whatYoullLearn": "def writes the recipe once; the call at the bottom runs it.",
       "conceptIds": [
         "functions",
-        "loops-for",
-        "range",
-        "variables"
+        "loops-for"
       ],
-      "instructions": "Drag the old print block (number times 5) to the bin. From **🧰 Functions**, add **def print_table( number ):** under **number = 7**. Inside it put a **for i in range( 1, 11 ):** loop from **🔁 Loops**, and inside THAT a **print( )** block. Change the print text to: number, \"x\", i, \"=\", number * i. Last, add **print_table( number )** at the bottom, under the def, and Run.",
-      "teacherNote": "The build has a shape: def wraps for wraps print, then the call sits OUTSIDE the def at the bottom. The common miss is the call snapped inside the def (nothing prints, the recipe never runs). Second miss: the print block still says number * 5, it must be number, \"x\", i, \"=\", number * i. Read the finished code panel together: five lines, and it printed ten.",
-      "estimatedMinutes": 5,
+      "instructions": "From the new **🧰 Functions** drawer, drag **def print_table( number ):** under the input line. Move your whole **for** loop INSIDE the def's mouth. Then add **print_table( number )** at the bottom, under the def, not inside it. Run: same table, but now the recipe has a name.",
+      "teacherNote": "The shape matters: def wraps the loop, the call sits OUTSIDE the def at the bottom. The common miss is the call snapped inside the def, which prints nothing because the recipe never runs. Second miss: the loop left outside the def, which still prints but teaches nothing. Read the code panel together: def, indented loop, indented print, then the call alone at the bottom.",
+      "estimatedMinutes": 4,
       "blockCanvas": {
         "toolbox": "py-functions"
       },
       "hints": [
-        "Bin the print( number * 5 ) block. Then from 🧰 Functions drag def print_table( number ): under number = 7.",
-        "From 🔁 Loops drop for i in range( 1, 11 ): INSIDE the def's mouth. Then a print( ) block inside the loop's mouth, and change its text to: number, \"x\", i, \"=\", number * i",
-        "Finish with print_table( number ) UNDER the def, not inside it. Run: ten lines, 7 x 1 = 7 to 7 x 10 = 70."
+        "Open 🧰 Functions. Drag def print_table( number ): under the input line.",
+        "Drag your for loop (grab it by the for word) INSIDE the def's mouth.",
+        "Add print_table( number ) at the very bottom, under the def. Run: the same table prints."
       ],
-      "validator": "require_def:print_table && require_construct:for && require_call:print_table && stdout_contains_all:7 x 10 = 70",
-      "success": "Ten lines print, from 7 x 1 = 7 to 7 x 10 = 70, from a five-line program.",
-      "intendedSolution": "# Start code here\nprint(\"Times-Table Machine\")\nnumber = 7\ndef print_table(number):\n  for i in range(1, 11):\n    print(number, \"x\", i, \"=\", number * i)\nprint_table(number)\n",
-      "commonError": "The print_table( number ) call snapped inside the def, so the recipe is written but never run and nothing prints.",
-      "solutionBlocks": {
-        "blocks": {
-          "languageVersion": 0,
-          "blocks": [
-            {
-              "type": "py_start",
-              "id": "start",
-              "x": 24,
-              "y": 24,
-              "next": {
-                "block": {
-                  "type": "py_print_text",
-                  "fields": {
-                    "TEXT": "Times-Table Machine"
-                  },
-                  "next": {
-                    "block": {
-                      "type": "py_set",
-                      "fields": {
-                        "NAME": "number",
-                        "VALUE": "7"
-                      },
-                      "next": {
-                        "block": {
-                          "type": "py_def",
-                          "fields": {
-                            "NAME": "print_table",
-                            "PARAMS": "number"
-                          },
-                          "inputs": {
-                            "BODY": {
-                              "block": {
-                                "type": "py_for_range",
-                                "fields": {
-                                  "VAR": "i",
-                                  "ARGS": "1, 11"
-                                },
-                                "inputs": {
-                                  "BODY": {
-                                    "block": {
-                                      "type": "py_print",
-                                      "fields": {
-                                        "EXPR": "number, \"x\", i, \"=\", number * i"
-                                      }
-                                    }
-                                  }
-                                }
-                              }
-                            }
-                          },
-                          "next": {
-                            "block": {
-                              "type": "py_call",
-                              "fields": {
-                                "NAME": "print_table",
-                                "ARGS": "number"
-                              }
-                            }
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          ]
-        }
-      },
-      "teacherKey": {
-        "teaches": "def writes the recipe once, the loop inside repeats one line ten times, and the call at the bottom runs it."
-      }
-    },
-    {
-      "id": "let-anya-choose",
-      "title": "Let Anya choose",
-      "stepType": "practice",
-      "difficulty": "medium",
-      "whatYoullLearn": "input( ) pauses the program and waits for the user; int( ) turns what they typed into a number.",
-      "introducesConcept": "user-input",
-      "conceptIds": [
-        "user-input",
-        "variables"
-      ],
-      "instructions": "Anya cannot edit code, so let her type. Bin the **number = 7** block. From the new **⌨️ Input** drawer, drag **number = int(input( \" \" ))** into its place and write the question inside the quotes, for example Which table? Run: the machine now ASKS, then prints that table.",
-      "teacherNote": "When they Run, the browser shows a small box with their question in it. Type a number and press OK. The Output band shows the question and then the table. Ask what int() is for: input gives back typed TEXT, and the loop needs a NUMBER to multiply. If someone types a word instead of a number, Python complains in red: that is a real error, read it together.",
-      "estimatedMinutes": 4,
-      "blockCanvas": {
-        "toolbox": "py-input"
-      },
-      "hints": [
-        "Bin number = 7. The machine should not decide the table, Anya should.",
-        "Open ⌨️ Input. Drag number = int(input( \" \" )) into the gap where number = 7 was, above the def.",
-        "Type Which table? inside the quotes and Run. Answer the box with a number. The table prints."
-      ],
-      "validator": "require_call:input && require_call:print_table && stdout_regex:x 10 =",
-      "success": "The machine asks a question, waits, then prints the table for whatever number was typed.",
+      "validator": "require_def:print_table && require_call:print_table && require_construct:for && stdout_contains_all:x 10 =",
+      "success": "The recipe has a name, and calling it prints the whole table.",
       "intendedSolution": "# Start code here\nprint(\"Times-Table Machine\")\nnumber = int(input(\"Which table? \"))\ndef print_table(number):\n  for i in range(1, 11):\n    print(number, \"x\", i, \"=\", number * i)\nprint_table(number)\n",
-      "commonError": "Keeping number = 7 as well as the input line, so the typed number is thrown away by the line below it.",
+      "commonError": "The print_table( number ) call snapped inside the def, so the recipe is written but never run and nothing prints.",
       "solutionBlocks": {
         "blocks": {
           "languageVersion": 0,
@@ -446,111 +552,7 @@
         }
       },
       "teacherKey": {
-        "teaches": "input pauses the program and waits for the user, and int turns the typed text into a number."
-      }
-    },
-    {
-      "id": "machine-check",
-      "title": "Machine check",
-      "stepType": "checkpoint",
-      "whatYoullLearn": "Say the three ideas back like a programmer: define, call, count.",
-      "conceptIds": [
-        "functions",
-        "range"
-      ],
-      "instructions": "Three quick questions about your machine. Tap the right answer to move on.",
-      "teacherNote": "The deck's assessment, without the marks. A child who gets all three first time is ready for the range step. A child who misses the def-versus-call question should be sent back to look at their own code panel: the def is written at the top, the call sits alone at the bottom.",
-      "estimatedMinutes": 2,
-      "cta": {
-        "action": "next",
-        "label": "Keep building"
-      },
-      "theory": {
-        "title": "Machine check",
-        "body": "Three questions about the machine you just built.",
-        "beats": [
-          {
-            "type": "question",
-            "concept": "functions",
-            "level": "recognize",
-            "objective": "def names and stores a recipe; it does not run it.",
-            "caption": "What does **def print_table(number):** do?",
-            "say": "Look at your code panel. What does the def line actually do?",
-            "options": [
-              {
-                "label": "Writes down a recipe called print_table and gives it a name",
-                "correct": true,
-                "feedback": "Yes. def defines the recipe. The steps under it wait until the recipe is called."
-              },
-              {
-                "label": "Prints the table straight away",
-                "correct": false,
-                "feedback": "Not yet. def only writes the recipe. The table prints when the recipe is called.",
-                "misconception": "thinks def executes its body"
-              }
-            ],
-            "reveal": "def writes the recipe and names it. Nothing inside it runs until the name is called on its own line."
-          },
-          {
-            "type": "question",
-            "concept": "functions",
-            "level": "apply",
-            "objective": "A call by name runs the recipe with the value handed in.",
-            "caption": "Tomorrow Anya needs the 8s. What is the ONE change?",
-            "say": "Anya comes back tomorrow and needs the 8 times table. What changes?",
-            "options": [
-              {
-                "label": "Type 8 when the machine asks, nothing in the code changes",
-                "correct": true,
-                "feedback": "Exactly. The recipe is written once. The call hands it a different number."
-              },
-              {
-                "label": "Build a new def called print_table_8",
-                "correct": false,
-                "feedback": "That is rebuilding the machine. The recipe already works for any number you hand it.",
-                "misconception": "one function per value"
-              },
-              {
-                "label": "Change every print line from 7 to 8",
-                "correct": false,
-                "feedback": "There is only ONE print line, inside the loop, and it uses number. Nothing to change.",
-                "misconception": "does not see the loop replaces repeated lines"
-              }
-            ],
-            "reveal": "The recipe takes number as its ingredient. Hand it 8 and every line uses 8. Write once, use forever."
-          },
-          {
-            "type": "question",
-            "concept": "range",
-            "level": "recognize",
-            "objective": "range(1, 11) counts from 1 up to 10; the stop number is not included.",
-            "caption": "How many lines does **for i in range(1, 11):** print?",
-            "say": "Count with the computer: range one to eleven. How many times does the loop go round?",
-            "options": [
-              {
-                "label": "10 lines, from 1 up to 10",
-                "correct": true,
-                "feedback": "Yes. range stops just BEFORE the second number, so 1 to 10 is ten times round."
-              },
-              {
-                "label": "11 lines, from 1 up to 11",
-                "correct": false,
-                "feedback": "Close. range stops just before 11, so the last line is x 10.",
-                "misconception": "thinks the stop value is included"
-              },
-              {
-                "label": "1 line, with i = 11",
-                "correct": false,
-                "feedback": "The loop runs once for EACH number in the range, not once in total.",
-                "misconception": "does not see iteration"
-              }
-            ],
-            "reveal": "range(1, 11) gives 1, 2, 3 up to 10. The loop line runs once for each, so ten lines print."
-          }
-        ]
-      },
-      "teacherKey": {
-        "teaches": "def writes a recipe, calling it by name runs it, and range(1, 11) counts one to ten."
+        "teaches": "def writes the recipe once, and the call at the bottom is what runs it."
       }
     },
     {
@@ -563,14 +565,13 @@
       "conceptIds": [
         "function-args",
         "functions",
-        "range",
-        "user-input"
+        "range"
       ],
       "instructions": "Anya's teacher only wants **3 to 8** tonight. Add two more **⌨️ Input** blocks under the first: **start = int(input( \"Start at? \" ))** and **end = int(input( \"End at? \" ))**. Change the def to **print_table( number, start, end )**, the loop to **range( start, end + 1 )**, and the call to **print_table( number, start, end )**. Run and answer the three questions.",
-      "teacherNote": "Three edits to the same three lines: the def's brackets, the range, the call's brackets. They must match: three ingredients in, three handed over. The end + 1 is the moment to revisit the checkpoint: range stops before its second number, so end + 1 makes end the last line. When they Run, three boxes appear in turn. Try 7, 3, 8 first so everyone sees six lines. Note for the platform: the check on this step cannot tell a three-input machine from the one-input machine of the step before, so a child who only presses Run again will pass it. Look at the code panel: three input lines and three ingredients in the def.",
-      "estimatedMinutes": 5,
+      "teacherNote": "Three edits to the same three lines: the def's brackets, the range, the call's brackets. They must match: three ingredients in, three handed over. The end + 1 is the moment to revisit the Level 1 check: range stops before its second number, so end + 1 makes end the last line. Try 7, 3, 8 first so everyone sees six lines. Note for the platform: the check on this step cannot tell a three-input machine from the one-input machine of the step before, so a child who only presses Run again will pass it. Look at the code panel: three input lines and three ingredients in the def.",
+      "estimatedMinutes": 4,
       "blockCanvas": {
-        "toolbox": "py-input"
+        "toolbox": "py-functions"
       },
       "hints": [
         "Two more ⌨️ Input blocks under the first one. Name them start and end, with questions like Start at? and End at?",
@@ -675,9 +676,8 @@
     },
     {
       "id": "keep-the-answers",
-      "title": "Bonus: keep the answers",
+      "title": "Level 3 bonus: keep the answers",
       "stepType": "practice",
-      "track": "bonus",
       "difficulty": "hard",
       "whatYoullLearn": "A list collects many values in one box, and append adds one more to the end.",
       "introducesConcept": "lists",
@@ -815,6 +815,45 @@
       },
       "teacherKey": {
         "teaches": "A list is one box for many values, and append adds the next answer to the end of it."
+      },
+      "track": "bonus"
+    },
+    {
+      "id": "type-it-yourself",
+      "title": "Level 3: type it yourself",
+      "stepType": "practice",
+      "difficulty": "medium",
+      "whatYoullLearn": "The blocks were writing real Python all along. Text can be edited directly.",
+      "conceptIds": [
+        "print"
+      ],
+      "instructions": "This is YOUR program, the one your blocks wrote, in a real Python editor. Find the print line inside the loop and change **\"x\"** to **\"times\"** by typing. Then press **Run** and answer the questions: 7 times 3 = 21.",
+      "teacherNote": "The parent moment: the child edits real Python text. Keep the change tiny, one word inside quotes, so a typo cannot derail it. If Python complains in red, the quotes are the usual culprit: both must be straight double quotes. A child who finishes fast can change the question text or the range too.",
+      "estimatedMinutes": 3,
+      "cta": {
+        "action": "open-editor",
+        "label": "Open my Python",
+        "hint": "Your program opens as text"
+      },
+      "language": "python",
+      "starterCode": "# Start code here\nprint(\"Times-Table Machine\")\nnumber = int(input(\"Which table? \"))\nstart = int(input(\"Start at? \"))\nend = int(input(\"End at? \"))\ndef print_table(number, start, end):\n  for i in range(start, end + 1):\n    print(number, \"x\", i, \"=\", number * i)\nprint_table(number, start, end)\n",
+      "seedFromTask": [
+        "keep-the-answers",
+        "any-part-of-the-table",
+        "build-the-function",
+        "ten-lines-in-one"
+      ],
+      "hints": [
+        "Tap Open my Python. The program is the same one your blocks made.",
+        "Find the line that starts with print( inside the loop. Change the \"x\" to \"times\", keep the quotes.",
+        "Press Run, answer 7, 3, 8. The output now reads 7 times 3 = 21."
+      ],
+      "validator": "stdout_regex:times \\d+ =",
+      "success": "You edited real Python by hand and the machine printed 7 times 3 = 21.",
+      "intendedSolution": "# Start code here\nprint(\"Times-Table Machine\")\nnumber = int(input(\"Which table? \"))\nstart = int(input(\"Start at? \"))\nend = int(input(\"End at? \"))\ndef print_table(number, start, end):\n  for i in range(start, end + 1):\n    print(number, \"times\", i, \"=\", number * i)\nprint_table(number, start, end)\n",
+      "commonError": "Deleting one of the quote marks around times, which turns the whole line into a syntax error.",
+      "teacherKey": {
+        "teaches": "The blocks were writing real Python all along, and the text can be edited directly."
       }
     },
     {
@@ -825,40 +864,18 @@
       "conceptIds": [
         "print",
         "variables",
-        "functions",
+        "user-input",
         "loops-for",
         "range",
-        "user-input",
+        "functions",
         "function-args"
       ],
       "instructions": "Hand the machine to Anya. Then read what you actually built.",
-      "teacherNote": "Let one child run the machine for the room and type a table nobody has tried. Then read the recap together and ask each child to say ONE of the five ideas in their own words. If time is left, the bonus list step is behind them in the rail.",
-      "estimatedMinutes": 2,
+      "teacherNote": "Let one child run the machine for the room and type a table nobody has tried. Then read the recap and ask each child to say ONE of the ideas in their own words.",
+      "estimatedMinutes": 1,
       "theory": {
         "title": "Machine built",
-        "body": "Anya types **7**, then **1**, then **12**. The machine prints twelve lines before she can blink. Night one of her homework: done. Night two: `8`. Night three: `9`. She never writes a table by hand again.\n\n## What you actually built\n\nLook at your code panel. Seven lines of **real Python**, and you built every one of them:\n\n- **print( )** put words on the screen\n- a **variable** gave the machine a memory: `number`\n- a **for loop** over `range( )` did the repeating, one line instead of ten\n- a **function**, `def print_table`, wrote the recipe once so it works for any number\n- **input( )** let Anya type, and `int( )` turned her typing into a number\n- **parameters** (`number, start, end`) let one recipe do any part of any table\n\n## Where this goes next\n\nEvery real program is made of exactly these pieces, just more of them. A game loop is a `for`. A score is a variable. Every button in every app calls a function. You have now built with all of them.\n\nWhat else in your life is a boring, repeated job a machine could do? That is your next program.",
-        "check": {
-          "question": "Why did we write print_table as a function instead of just ten print lines?",
-          "options": [
-            {
-              "label": "So it is written once and works for any number Anya types",
-              "correct": true,
-              "feedback": "That is the whole reason. Write it once, call it with anything."
-            },
-            {
-              "label": "Because Python cannot print ten lines without one",
-              "correct": false,
-              "feedback": "It can. A function is not required, it is smart: one recipe instead of a copy for every table.",
-              "misconception": "thinks functions are a language rule rather than a design choice"
-            },
-            {
-              "label": "To make the program longer",
-              "correct": false,
-              "feedback": "The opposite. The function made a ten-line job into one recipe.",
-              "misconception": "does not connect functions to reuse"
-            }
-          ]
-        }
+        "body": "Anya types **7**, then **1**, then **12**. The machine prints twelve lines before she can blink. Night one of her homework: done. Night two: `8`. Night three: `9`. She never writes a table by hand again.\n\n## What you actually built\n\nLook at your code panel. A handful of lines of **real Python**, and you built every one of them:\n\n- **Level 1:** **print( )** put words on the screen, a **variable** gave the machine a memory, **input( )** let Anya type, and a **for loop** over `range( )` did the repeating, one line instead of ten\n- **Level 2:** a **function**, `def print_table`, wrote the recipe once, and **parameters** (`number, start, end`) let it do any part of any table\n- **Level 3:** a **list** kept the answers, and you edited the Python **by hand**\n\n## Where this goes next\n\nEvery real program is made of exactly these pieces, just more of them. A game loop is a `for`. A score is a variable. Every button in every app calls a function. You have now built with all of them.\n\nWhat else in your life is a boring, repeated job a machine could do? That is your next program."
       }
     }
   ]

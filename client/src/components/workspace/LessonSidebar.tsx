@@ -266,6 +266,8 @@ export type LessonTask = {
    *  palette. Generated HTML/CSS/JS is written into the same codeBuffers, so
    *  grading/preview/download are unchanged. */
   blockCanvas?: { toolbox: string };
+  /** Typed step seeded from the child's own block-generated program (see schema). */
+  seedFromTask?: string[];
   /** Optional per-task override for which Stage component to mount. When
    *  unset, the lesson-level `stage` is used. Lets a single project mix
    *  stage flavors step-by-step (e.g. Robo uses "maze" for path-walking

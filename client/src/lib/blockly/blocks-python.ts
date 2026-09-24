@@ -188,17 +188,21 @@ const CAT_LISTS = {
 };
 
 const tb = (...cats: unknown[]) => ({ kind: "categoryToolbox", contents: cats });
+// Cumulative, in the order the lesson meets the ideas: print/variables → input
+// → loops (Level 1) → functions (Level 2) → lists (Level 3).
 export const PY_TB_BASICS = tb(CAT_BASICS, CAT_VARS);
-export const PY_TB_FUNCTIONS = tb(CAT_BASICS, CAT_VARS, CAT_LOOPS, CAT_FUNCS);
-export const PY_TB_INPUT = tb(CAT_BASICS, CAT_VARS, CAT_INPUT, CAT_LOOPS, CAT_FUNCS);
+export const PY_TB_INPUT = tb(CAT_BASICS, CAT_VARS, CAT_INPUT);
+export const PY_TB_LOOPS = tb(CAT_BASICS, CAT_VARS, CAT_INPUT, CAT_LOOPS);
+export const PY_TB_FUNCTIONS = tb(CAT_BASICS, CAT_VARS, CAT_INPUT, CAT_LOOPS, CAT_FUNCS);
 export const PY_TB_LISTS = tb(CAT_BASICS, CAT_VARS, CAT_INPUT, CAT_LOOPS, CAT_FUNCS, CAT_LISTS);
 
 /** Name → toolbox: the per-step palette a lesson names via `blockCanvas.toolbox`.
  *  A python lesson's toolbox names all start with `py-`. */
 export const PY_TOOLBOXES: Record<string, unknown> = {
   "py-basics": PY_TB_BASICS,
-  "py-functions": PY_TB_FUNCTIONS,
   "py-input": PY_TB_INPUT,
+  "py-loops": PY_TB_LOOPS,
+  "py-functions": PY_TB_FUNCTIONS,
   "py-lists": PY_TB_LISTS,
 };
 export function resolvePyToolbox(name?: string): unknown {

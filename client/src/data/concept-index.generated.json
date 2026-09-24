@@ -2548,23 +2548,6 @@
         ]
       },
       {
-        "id": "what-is-a-function",
-        "conceptIds": [
-          "functions",
-          "loops-for",
-          "range"
-        ]
-      },
-      {
-        "id": "build-the-machine",
-        "conceptIds": [
-          "functions",
-          "loops-for",
-          "range",
-          "variables"
-        ]
-      },
-      {
         "id": "let-anya-choose",
         "conceptIds": [
           "user-input",
@@ -2572,10 +2555,31 @@
         ]
       },
       {
-        "id": "machine-check",
+        "id": "ten-lines-in-one",
+        "conceptIds": [
+          "loops-for",
+          "range",
+          "user-input"
+        ]
+      },
+      {
+        "id": "level-1-check",
+        "conceptIds": [
+          "range",
+          "user-input"
+        ]
+      },
+      {
+        "id": "what-is-a-function",
+        "conceptIds": [
+          "functions"
+        ]
+      },
+      {
+        "id": "build-the-function",
         "conceptIds": [
           "functions",
-          "range"
+          "loops-for"
         ]
       },
       {
@@ -2583,8 +2587,7 @@
         "conceptIds": [
           "function-args",
           "functions",
-          "range",
-          "user-input"
+          "range"
         ]
       },
       {
@@ -2595,14 +2598,20 @@
         ]
       },
       {
+        "id": "type-it-yourself",
+        "conceptIds": [
+          "print"
+        ]
+      },
+      {
         "id": "machine-built",
         "conceptIds": [
           "print",
           "variables",
-          "functions",
+          "user-input",
           "loops-for",
           "range",
-          "user-input",
+          "functions",
           "function-args"
         ]
       }
