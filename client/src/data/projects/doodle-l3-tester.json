@@ -148,7 +148,13 @@
           "Draw another circle, a new way",
           "Draw another triangle, a new way"
         ],
-        "k": 1
+        "k": 1,
+        "expects": [
+          "circle",
+          "triangle",
+          "circle",
+          "triangle"
+        ]
       },
       "success": "Four fresh drawings judged on the same learner; the record shows what happened, match or not.",
       "intendedSolution": "Draw, Guess, judge, four times. Unclear stays unclear. Nothing gets deleted.",

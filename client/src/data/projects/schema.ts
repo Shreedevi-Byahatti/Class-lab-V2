@@ -1121,6 +1121,16 @@ export const DoodleConfig = z
     tests: z.number().int().positive().max(6).optional(),
     /** test: one child-facing prompt per test, in order ("Draw a triangle upside down") */
     prompts: z.array(z.string().min(1).max(60)).max(6).optional(),
+    /** test: per prompt, the group that prompt asks for, or "outside" (fits
+     *  neither group). When the child's check contradicts it (a cloud accepted
+     *  as a circle), the bench asks them to look again ONCE; their second
+     *  answer stands. The judgement stays the child's; this only makes sure
+     *  they looked. Same length as `prompts`. */
+    expects: z.array(z.string().min(1).max(24)).max(6).optional(),
+    /** learn: after the child adds a card to THIS group, ask this yes/no
+     *  question ("Does your new triangle point down?"). "Not yet" takes the
+     *  card back out so they can draw the one the step asked for. */
+    confirmAdd: z.object({ classId: z.string().min(1), question: z.string().min(1).max(60) }).strict().optional(),
     /** compare / audit: fresh tests required after the retest / the audit (default 2) */
     fresh: z.number().int().nonnegative().max(4).optional(),
     /** pinned at 1 for this module: the child's mental model is
@@ -1140,6 +1150,14 @@ export const DoodleConfig = z
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "tests/prompts are test-only", path: ["tests"] });
     if (c.mode === "test" && c.prompts && c.prompts.length !== (c.tests ?? 1))
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "one prompt per test", path: ["prompts"] });
+    if (c.expects !== undefined) {
+      if (c.mode !== "test" || !c.prompts || c.expects.length !== c.prompts.length)
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message: "expects is test-only, one per prompt", path: ["expects"] });
+      const ok = new Set([c.classes[0].id, c.classes[1].id, "outside"]);
+      c.expects.forEach((e, i) => { if (!ok.has(e)) ctx.addIssue({ code: z.ZodIssueCode.custom, message: `expects[${i}] "${e}" is not one of the two groups or "outside"`, path: ["expects", i] }); });
+    }
+    if (c.confirmAdd !== undefined && (c.mode !== "learn" || ![c.classes[0].id, c.classes[1].id].includes(c.confirmAdd.classId)))
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "confirmAdd is learn-only and names one of the two groups", path: ["confirmAdd"] });
     if (c.mode !== "compare" && c.mode !== "audit" && c.fresh !== undefined)
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "fresh is compare/audit-only", path: ["fresh"] });
     if (c.classes[0].id === c.classes[1].id)
