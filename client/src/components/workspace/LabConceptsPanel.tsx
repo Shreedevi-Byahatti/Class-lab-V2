@@ -20,6 +20,7 @@ import { PLANNER_SCENES } from "@/components/concepts/scenes/plannerScenes";
 import { COMIC_SCENES } from "@/components/concepts/scenes/comicScenes";
 import { BeatCaptionContext } from "@/components/concepts/scenes/tinyScenes";
 import { ALL_DIAGRAMS } from "@/components/concepts/diagramRegistry";
+import { FIGURE_VIEWBOXES, type FigureBox } from "@/components/concepts/figureViewBoxes";
 import { quizKey, getQuizAnswer, saveQuizAnswer } from "@/lib/quizProgress";
 import { apiPlayEvent } from "@/lib/api";
 import { isStudentSession } from "@/lib/studentSession";
@@ -94,99 +95,49 @@ function SceneFit({ children }: { children: React.ReactNode }) {
  * the diagrams' small captions come up with it, which is the point at this
  * reading age.
  */
-function FigureFit({ children }: { children: React.ReactNode }) {
+function FigureFit({ box, children }: { box?: FigureBox; children: React.ReactNode }) {
   const outer = useRef<HTMLDivElement | null>(null);
   const inner = useRef<HTMLDivElement | null>(null);
-  const [box, setBox] = useState<{ scale: number; h: number }>({ scale: 1, h: 0 });
+  const [fit, setFit] = useState<{ scale: number; h: number }>({ scale: 1, h: 0 });
+
+  // Apply the GENERATED tight viewBox. A constant from the build, set in a
+  // layout effect (before paint), so there is nothing to race: no font timing,
+  // no animation frame, no reflow under the child's eyes, and the same figure
+  // in every engine. The previous version measured the drawing in the child's
+  // browser and re-cropped twice; it read on-screen boxes that MOVE with the
+  // diagrams' entrance animations, so the crop depended on which frame it
+  // caught — and it was only ever checked in Chromium.
+  useLayoutEffect(() => {
+    const svg = inner.current?.querySelector("svg");
+    if (!box || !(svg instanceof SVGSVGElement)) return;
+    svg.setAttribute("viewBox", box.viewBox);
+    // The diagrams' own Frame sets aspect-ratio on the wrapper; leaving it stale
+    // letterboxes the newly-tight viewBox back into the old, looser shape.
+    const frame = svg.parentElement;
+    if (frame instanceof HTMLElement) frame.style.aspectRatio = box.aspect;
+  }, [box]);
+
+  // Scale the figure up to the band's width. Reads only the element's own
+  // untransformed size, which the constant above fully determines — so this is
+  // a layout fit, not a measurement of the drawing.
   useLayoutEffect(() => {
     const o = outer.current, i = inner.current;
     if (!o || !i) return;
-    // CROP THE BAND TO THE DRAWING. Filling the band with the <svg> FRAME is not
-    // the same as filling it with the picture: several viewBoxes carry vertical
-    // slack, so the drawing sat at 45-67% of the band's height, top-heavy. An
-    // <svg> always fills its frame, which is why a frame-based check could not
-    // see it. getBBox() is USER-SPACE, so it is unaffected by our own scaling
-    // and by the CSS keyframes the diagrams animate with — no feedback loop.
-    const PAD = 6; // user units: keep a little air, do not shrink-wrap the ink
-    const tighten = () => {
-      const svg = i.querySelector("svg");
-      if (!(svg instanceof SVGSVGElement)) return;
-      // Always crop from the ORIGINAL viewBox. Re-fitting from an already-tight
-      // one compounds, and we DO re-fit: text metrics change when the webfont
-      // lands, and a one-shot crop measured before that left every figure with
-      // the same ~26px bias — uniform across all 31, which is what gave the
-      // cause away. Same-value writes are skipped so this cannot oscillate.
-      const orig = svg.dataset.vb0 ?? svg.getAttribute("viewBox") ?? "";
-      if (!orig) return;
-      svg.dataset.vb0 = orig;
-      svg.setAttribute("viewBox", orig);
-      // Restore the frame's ORIGINAL aspect too. Resetting the viewBox alone
-      // leaves the svg letterboxed inside the previous fit, and the px->user
-      // conversion below assumes the viewBox maps 1:1 to the box width — which
-      // it does not while an aspect mismatch is in force. Skipping this made
-      // the re-fit crop INSIDE the real ink and overflow the band.
-      const frame0 = svg.parentElement;
-      if (frame0 instanceof HTMLElement) {
-        if (frame0.dataset.ar0 === undefined) frame0.dataset.ar0 = frame0.style.aspectRatio || "";
-        frame0.style.aspectRatio = frame0.dataset.ar0;
-      }
-      // Measure with the SAME instrument the layout gate uses — the union of the
-      // drawn descendants' client rects — then convert to user units. getBBox()
-      // ignores text ascender/descender metrics, so cropping to it left the ink
-      // sitting ~25px high in its own band: the fix and the check disagreeing
-      // about where the picture actually is.
-      const vb = svg.viewBox.baseVal;
-      const box = svg.getBoundingClientRect();
-      if (!vb || vb.width < 1 || box.width < 1) return;
-      const u = vb.width / box.width; // user units per CSS px
-      let l = Infinity, t = Infinity, r = -Infinity, b2 = -Infinity;
-      for (const n of svg.querySelectorAll("rect,circle,ellipse,line,path,polygon,polyline,text,image,foreignObject")) {
-        const k = n.getBoundingClientRect();
-        if (k.width < 0.5 || k.height < 0.5) continue;
-        l = Math.min(l, k.left); t = Math.min(t, k.top);
-        r = Math.max(r, k.right); b2 = Math.max(b2, k.bottom);
-      }
-      if (!isFinite(l)) return;
-      const bb = {
-        x: vb.x + (l - box.left) * u, y: vb.y + (t - box.top) * u,
-        width: (r - l) * u, height: (b2 - t) * u,
-      };
-      if (bb.width < 1 || bb.height < 1) return;
-      const next = `${bb.x - PAD} ${bb.y - PAD} ${bb.width + 2 * PAD} ${bb.height + 2 * PAD}`;
-      svg.setAttribute("viewBox", next);
-      // The diagrams' own Frame sets aspect-ratio on the wrapper; leave it stale
-      // and the newly-tight viewBox just letterboxes inside the old shape.
-      const frame = svg.parentElement;
-      if (frame instanceof HTMLElement) {
-        frame.style.aspectRatio = `${bb.width + 2 * PAD} / ${bb.height + 2 * PAD}`;
-      }
-    };
     const measure = () => {
-      tighten();
       const avail = o.getBoundingClientRect().width;
-      // offsetWidth/Height are the UNTRANSFORMED natural size, so this does not
-      // feed back on its own scale (the loop SceneFit avoids with a fixed box).
       const nw = i.offsetWidth, nh = i.offsetHeight;
-      if (avail > 4 && nw > 4) setBox({ scale: avail / nw, h: nh * (avail / nw) });
+      if (avail > 4 && nw > 4) setFit({ scale: avail / nw, h: nh * (avail / nw) });
     };
     measure();
-    // Re-fit once more after the browser has actually painted. fonts.ready
-    // resolves IMMEDIATELY for a figure mounted later in the session (step 4,
-    // reached by navigation), so that path alone re-fits before layout settles
-    // and the figure keeps the pre-font crop.
-    let alive = true;
-    requestAnimationFrame(() => requestAnimationFrame(() => { if (alive) measure(); }));
-    (document as Document & { fonts?: FontFaceSet }).fonts?.ready
-      .then(() => { if (alive) measure(); })
-      .catch(() => {});
     const ro = new ResizeObserver(measure);
     ro.observe(o);
     ro.observe(i);
-    return () => { alive = false; ro.disconnect(); };
-  }, [children]);
+    return () => ro.disconnect();
+  }, [children, box]);
+
   return (
-    <div ref={outer} style={{ width: "100%", height: box.h || undefined, position: "relative", overflow: "hidden" }}>
-      <div ref={inner} style={{ position: "absolute", top: 0, left: 0, transform: `scale(${box.scale})`, transformOrigin: "top left" }}>
+    <div ref={outer} style={{ width: "100%", height: fit.h || undefined, position: "relative", overflow: "hidden" }}>
+      <div ref={inner} style={{ position: "absolute", top: 0, left: 0, transform: `scale(${fit.scale})`, transformOrigin: "top left" }}>
         {children}
       </div>
     </div>
@@ -1038,7 +989,7 @@ function TheoryBody({
                 if (!Fig) return null;
                 return (
                   <div className="mx-auto max-w-[720px] rounded-2xl overflow-hidden p-4" style={{ background: "#fff", border: "1px solid var(--ctp-surface1)", boxShadow: "0 6px 20px rgba(24,17,45,0.10)" }}>
-                    <FigureFit>
+                    <FigureFit box={FIGURE_VIEWBOXES[key]}>
                       <BeatCaptionContext.Provider value={undefined}>
                         <Fig projectId={projectId} />
                       </BeatCaptionContext.Provider>

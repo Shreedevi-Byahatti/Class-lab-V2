@@ -40,20 +40,13 @@ const INK_MIN_W = Number(process.env.INK_MIN_W ?? 0.80);
 const INK_MIN_H = Number(process.env.INK_MIN_H ?? 0.70);
 
 /**
- * A RATCHET, not an excuse (same idiom as UNASSESSED_CONCEPTS). These five
- * steps still carry a cosmetic vertical offset after the crop-to-ink fix took
- * the set from 21 failures to 5: a ~25px top bias on two, and one shared short
- * figure at 69% height on three. Nothing overflows and no width check fails.
- * Frozen 2026-09-24. A NEW offender fails the gate; fixing one of these means
- * deleting it from here, or it rots into a permanent exemption.
+ * A RATCHET, not an excuse (same idiom as UNASSESSED_CONCEPTS). EMPTY, and it
+ * should stay that way: the five entries that were here were timing artefacts
+ * of cropping figures in the child's browser. The viewBoxes are generated at
+ * build time now, so a figure that sits badly is a fact about the table, not a
+ * race, and it can be fixed rather than frozen.
  */
-const KNOWN_VERTICAL_DEBT = new Set([
-  "agent-l1-full-command/no-error",
-  "agent-l4-give-it-hands/register-tool",
-  "m8-l2-interaction/card-line",
-  "m8-l3-rough-then-good/card-line",
-  "m8-l6-beat-the-noise/peer-review",
-]);
+const KNOWN_VERTICAL_DEBT = new Set([]);
 
 const browser = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}) });
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });

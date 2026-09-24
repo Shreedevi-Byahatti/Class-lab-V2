@@ -21,7 +21,7 @@ function App() {
         {KEYS.map((k) => {
           const Cmp = PRODUCT_DIAGRAMS[k];
           return (
-            <div key={k} style={{ background: "#fff", borderRadius: 16, padding: 16, boxShadow: "0 6px 18px rgba(43,51,80,.14)" }}>
+            <div key={k} data-figure={k} style={{ background: "#fff", borderRadius: 16, padding: 16, boxShadow: "0 6px 18px rgba(43,51,80,.14)" }}>
               <div style={{ fontSize: 12, fontWeight: 800, color: "#475069", marginBottom: 8 }}>{k}</div>
               {Cmp ? <Cmp /> : <div style={{ color: "red" }}>MISSING</div>}
             </div>
