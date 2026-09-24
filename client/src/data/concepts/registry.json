@@ -1657,6 +1657,15 @@
       "body": "Count every shelf and the numbers can look perfectly fair: eight rockets, eight robots, eight donuts. It can still be unfair, because **which kinds** are on a shelf matter as much as **how many**.\n\nIf every robot on the shelf has a round head, a boxy robot has nothing close to match. Its closest memory is something else, so it goes in the wrong bin. Nobody chose that. The shelves did.\n\n## The census\n- **How many** cards are on each shelf?\n- **Which kinds** of card are they?\n\nAsk both, in that order, before you train.\n\n## The fix\nAdd the kind that is missing. More of the kind it already has changes nothing.\n\n## When the census looks fine\nIt only lists the kinds somebody thought of. Read the mistakes: if every miss is the same kind of card, that is the kind nobody drew.\n\n## The word for it\nWhen a machine keeps getting one kind wrong because of what it was shown, that is called **bias**. In the wider world the most common kind is having far more of one kind than another. Both come from the shelves.\n\n## The question worth keeping\nWho is missing from the shelves?"
     },
     {
+      "id": "confidence-vs-correctness",
+      "title": "Bright Is Not Right",
+      "category": "ml-basics",
+      "level": "intermediate",
+      "icon": "👻",
+      "summary": "A machine that must answer can sound very sure while it is wrong. Checking never retires.",
+      "body": "Hatch has a bin for every kind it knows, and no bin for anything else. So when it sees something it never learned, it still has to choose one of its bins. A mailbox becomes a robot.\n\nIts match word says how close the new card is to its closest memory. It never says whether the answer is right. A wrong answer that still says close or very close is a **ghost**.\n\n## Catching a ghost\n- Look at the real thing.\n- Compare it with the answer.\n- Do it every time, even when the word says very close.\n\n## Something Else\nGive the machine a bin for everything that is none of its kinds, filled with lots of examples. It helps, but it only catches the kinds of things you put in it. Some ghosts always get through.\n\n## Too humble\nPut real cards in the Something Else bin and it starts swallowing real answers. Too sure makes ghosts. Too humble loses answers.\n\n## A ghost in words\nA chatbot has no Something Else bin. It must answer every question, so when it does not know, it says something that sounds right. Grown-ups call that a **hallucination**. Check it the same way."
+    },
+    {
       "id": "generalization",
       "title": "New Eyes",
       "category": "ml-basics",

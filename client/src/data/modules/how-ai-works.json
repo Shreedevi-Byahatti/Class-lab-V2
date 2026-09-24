@@ -100,14 +100,15 @@
       "n": 7,
       "title": "Ghosts in Its Eyes",
       "concept": "Confidence vs Correctness",
-      "summary": "A flyer it has never seen in its life comes back ROBOT, and the bar is nearly full. Bright is not the same as right, and that check never retires.",
+      "summary": "A mailbox it has never seen comes back robot, very close. It has to answer, so it answers, and it sounds sure. Bright is not the same as right, and that check never retires.",
       "objectives": [
-        "Tell how sure it is apart from whether it is right",
-        "Keep a log of confident wrong answers",
+        "Tell how sure it sounds apart from whether it is right",
+        "Keep a Ghost Journal of sure, wrong answers",
         "Build a Something Else class",
-        "Keep checking after the fix"
+        "Check a chatbot's sure answers the same way"
       ],
-      "status": "placeholder"
+      "status": "open",
+      "projectId": "blip-l7-ghosts"
     },
     {
       "n": 8,

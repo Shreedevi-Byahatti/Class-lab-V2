@@ -34,6 +34,7 @@ import blipL3 from "@/data/projects/blip-l3-train-test.json";
 import blipL4 from "@/data/projects/blip-l4-new-eyes.json";
 import blipL5 from "@/data/projects/blip-l5-break-it.json";
 import blipL6 from "@/data/projects/blip-l6-unfair.json";
+import blipL7 from "@/data/projects/blip-l7-ghosts.json";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const LESSONS: Record<string, any> = {
@@ -49,6 +50,7 @@ const LESSONS: Record<string, any> = {
   "blip-l4-new-eyes": blipL4,
   "blip-l5-break-it": blipL5,
   "blip-l6-unfair": blipL6,
+  "blip-l7-ghosts": blipL7,
 };
 
 installBlocklyLocale();

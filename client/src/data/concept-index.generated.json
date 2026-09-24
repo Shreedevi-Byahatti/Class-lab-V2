@@ -859,6 +859,86 @@
     ]
   },
   {
+    "id": "blip-l7-ghosts",
+    "tasks": [
+      {
+        "id": "the-ghost",
+        "conceptIds": [
+          "confidence-vs-correctness"
+        ]
+      },
+      {
+        "id": "always-answer",
+        "conceptIds": [
+          "confidence-vs-correctness"
+        ]
+      },
+      {
+        "id": "meet-the-ghost",
+        "conceptIds": [
+          "confidence-vs-correctness"
+        ]
+      },
+      {
+        "id": "ghost-journal",
+        "conceptIds": [
+          "confidence-vs-correctness"
+        ]
+      },
+      {
+        "id": "something-else",
+        "conceptIds": [
+          "confidence-vs-correctness",
+          "training-data"
+        ]
+      },
+      {
+        "id": "still-a-ghost",
+        "conceptIds": [
+          "confidence-vs-correctness",
+          "hallucination-mitigation"
+        ]
+      },
+      {
+        "id": "quick-check",
+        "conceptIds": [
+          "confidence-vs-correctness"
+        ]
+      },
+      {
+        "id": "too-humble",
+        "conceptIds": [
+          "confidence-vs-correctness",
+          "debugging"
+        ]
+      },
+      {
+        "id": "wild-inputs",
+        "conceptIds": [
+          "confidence-vs-correctness"
+        ]
+      },
+      {
+        "id": "big-check",
+        "conceptIds": [
+          "confidence-vs-correctness"
+        ]
+      },
+      {
+        "id": "what-we-learned",
+        "conceptIds": [
+          "confidence-vs-correctness"
+        ]
+      },
+      {
+        "id": "done",
+        "conceptIds": [
+          "confidence-vs-correctness"
+        ]
+      }
+    ]
+  },
+  {
     "id": "bridge-builder",
     "tasks": [
       {

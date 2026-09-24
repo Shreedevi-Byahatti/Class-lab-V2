@@ -431,5 +431,27 @@
       "core": false,
       "explain": "In the wider world, far more of one kind than another is the most common bias. Both come from the data."
     }
+  },
+  "confidence-vs-correctness": {
+    "must-answer": {
+      "core": true,
+      "explain": "A classifier must always pick one of its classes, even for something it never learned."
+    },
+    "confidence-not-truth": {
+      "core": true,
+      "explain": "The match word shows how close, not how right. Sure and wrong is a ghost."
+    },
+    "ghost-check": {
+      "core": true,
+      "explain": "Check every answer against the real thing, however sure the word sounds."
+    },
+    "something-else-class": {
+      "core": true,
+      "explain": "A Something Else bin gives it a way out, but only for the kinds of things you put in it."
+    },
+    "chatbot-ghost": {
+      "core": true,
+      "explain": "A chatbot must always answer, so when it does not know it says something that sounds right."
+    }
   }
 }

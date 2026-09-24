@@ -392,7 +392,8 @@
         "blip-l3-train-test",
         "blip-l4-new-eyes",
         "blip-l5-break-it",
-        "blip-l6-unfair"
+        "blip-l6-unfair",
+        "blip-l7-ghosts"
       ]
     },
     {
@@ -1296,6 +1297,34 @@
           "audience": "paid",
           "gradeBand": "3-5",
           "order": 6
+        }
+      ]
+    },
+    {
+      "id": "blip-l7-ghosts",
+      "title": "Lesson 7 · Ghosts in Its Eyes",
+      "subtitle": "A mailbox rides the belt and Hatch calls it a robot, very close. Today you learn why it must answer, why sure is not right, and how to catch a ghost.",
+      "ageBand": "3-5",
+      "estimatedMinutes": 45,
+      "thumbnail": "/tiny/blip/l7-ghost.jpg",
+      "stage": "trainer",
+      "sidebarMode": "stepFocus",
+      "status": "published",
+      "taskCount": 12,
+      "concepts": [
+        "confidence-vs-correctness",
+        "debugging",
+        "hallucination-mitigation",
+        "training-data"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g3-5-paid",
+          "module": "how-ai-works",
+          "audience": "paid",
+          "gradeBand": "3-5",
+          "order": 7
         }
       ]
     },
@@ -2254,6 +2283,11 @@
       "title": "Conditionals",
       "category": "engineering",
       "level": "basic"
+    },
+    "confidence-vs-correctness": {
+      "title": "Bright Is Not Right",
+      "category": "ml-basics",
+      "level": "intermediate"
     },
     "coordinate-distance": {
       "title": "Distance on the Grid",

@@ -55,6 +55,7 @@ import { BeatCaptionContext } from "./tinyScenes";
 const LESSON_ORDER = [
   "blip-l1-hatch", "blip-l2-feed-it", "blip-l3-train-test",
   "blip-l4-new-eyes", "blip-l5-break-it", "blip-l6-unfair",
+  "blip-l7-ghosts",
 ] as const;
 type LessonId = (typeof LESSON_ORDER)[number];
 /** 0-based position of a lesson in the module. Unknown project → L1. */
@@ -185,6 +186,21 @@ const FLAVOUR: Record<string, Flavour> = {
       open: "A crewmate's robot keeps going to Rockets.",
       done: "You found who was missing.",
       next: "Next: it sounds sure, and it is wrong.",
+    },
+  },
+  "blip-l7-ghosts": {
+    cards: ["🚀", "🤖", "🍩"],
+    buckets: [["🤖 Robots", "🤖"], ["🧺 Something Else", "🧺"]],
+    manual: { title: "BEWARE THE GHOST.", sub: "It shines brightest where it knows least." },
+    badge: { glyph: "👻", name: "GHOST-HUNTER" },
+    gain: "THE CHECK · FOREVER",
+    trayOf: 6,
+    drop: "night",
+    next: "night-visit",
+    caps: {
+      open: "A mailbox on the belt. Hatch says robot.",
+      done: "You can catch a ghost.",
+      next: "Next: map every mistake.",
     },
   },
 };

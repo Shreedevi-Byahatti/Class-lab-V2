@@ -23,7 +23,7 @@ const PORT = process.env.PORT || "5174";
 const { requirePreviewServer } = await import("./lib/preflight-preview.mjs");
 await requirePreviewServer(PORT);
 const EXEC = process.env.CHROMIUM || "/opt/pw-browsers/chromium";
-const ALL = ["blip-l1-hatch", "blip-l2-feed-it", "blip-l3-train-test", "blip-l4-new-eyes", "blip-l5-break-it", "blip-l6-unfair"];
+const ALL = ["blip-l1-hatch", "blip-l2-feed-it", "blip-l3-train-test", "blip-l4-new-eyes", "blip-l5-break-it", "blip-l6-unfair", "blip-l7-ghosts"];
 // LESSON=blip-l3-train-test runs one lesson — a full sweep of 30 steps takes
 // longer than most command timeouts allow.
 const LESSONS = process.env.LESSON ? [process.env.LESSON] : ALL;
@@ -297,6 +297,18 @@ for (const lessonId of LESSONS) {
       }
 
       await train(); await tray();
+
+      // L7's encore: show your own drawings and check each answer.
+      if (g.showMin) {
+        for (let n = 0; n < g.showMin; n++) {
+          if (!(await doodle(n))) break;
+          const show = p.getByRole("button", { name: /^Show .* 👀$/ });
+          if (await show.count()) { await show.first().click({ timeout: 4000 }).catch(() => {}); await p.waitForTimeout(300); }
+          const mark = p.getByRole("button", { name: /got my drawing (right|wrong)/ }).nth(n % 2);
+          if (await mark.count()) { await mark.click({ timeout: 4000 }).catch(() => {}); await p.waitForTimeout(250); }
+        }
+        note.push(`showed ${g.showMin}`);
+      }
 
       if (g.readWallWrong) {
         // the confident-lying hunt: among the ✗ tiles, tap the BRIGHTEST band
