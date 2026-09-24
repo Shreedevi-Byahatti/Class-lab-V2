@@ -1225,6 +1225,90 @@ function SomethingElse() {
   );
 }
 
+/* ─── lesson 8 · the ghost map: every mistake on one grid ────────────────── */
+
+/** A small confusion grid. `cells[r][c]` counts; the diagonal is right. */
+function MiniGrid({ x, y, cells, labels, size = 34, hot, warn }: { x: number; y: number; cells: number[][]; labels: string[]; size?: number; hot?: [number, number]; warn?: boolean }) {
+  const peak = Math.max(1, ...cells.flatMap((row, r) => row.filter((_, c) => c !== r)));
+  return (
+    <g>
+      {labels.map((l, c) => <text key={`h${c}`} x={x + 30 + c * (size + 4) + size / 2} y={y - 6} textAnchor="middle" fontSize={13}>{l}</text>)}
+      {cells.map((row, r) => (
+        <g key={r}>
+          <text x={x + 12} y={y + r * (size + 4) + size / 2 + 5} textAnchor="middle" fontSize={13}>{labels[r]}</text>
+          {row.map((n, c) => {
+            const diag = r === c;
+            const isHot = !!hot && hot[0] === r && hot[1] === c;
+            const fill = diag ? (warn ? "#e3f5e8" : `rgba(28,124,60,${0.15 + 0.1 * n})`) : n ? `rgba(192,38,38,${0.15 + 0.55 * (n / peak)})` : "#faf8ff";
+            return (
+              <g key={c}>
+                <rect x={x + 30 + c * (size + 4)} y={y + r * (size + 4)} width={size} height={size} rx={6} fill={fill} stroke={isHot ? COVER_RED : "#ece7f8"} strokeWidth={isHot ? 3 : 1} />
+                <text x={x + 30 + c * (size + 4) + size / 2} y={y + r * (size + 4) + size / 2 + 5} textAnchor="middle" fontSize={13} fontWeight="800" fill={diag ? "#14532d" : n ? "#7f1d1d" : "#c5bfd8"}>{n || "·"}</text>
+              </g>
+            );
+          })}
+        </g>
+      ))}
+    </g>
+  );
+}
+
+/** How to read the grid: the green line is right, the biggest red is the worst pair. */
+function GridRead() {
+  return (
+    <D h={214}>
+      <g style={fx("ld-rise", 0)}><MiniGrid x={40} y={40} labels={["🚀", "🤖", "🍩"]} cells={[[6, 0, 0], [3, 3, 0], [0, 0, 6]]} hot={[1, 0]} /></g>
+      <g style={fx("ld-rise", 0.3)}>
+        <text x={260} y={56} fontSize={11.5} fontWeight="800" fill={OPEN_GREEN}>green line: right answers</text>
+        <text x={260} y={94} fontSize={11.5} fontWeight="800" fill={COVER_RED}>biggest red: the worst pair</text>
+        <text x={260} y={112} fontSize={10.5} fontWeight="700" fill={MUTED}>robots read as rockets, 3 times</text>
+        <text x={260} y={146} fontSize={11.5} fontWeight="800" fill={MUTED}>a dot: a mistake it never made</text>
+      </g>
+      <g style={fx("ld-rise", 0.5)}><Caption cx={250} y={200} text="rows: what it really is · columns: what Hatch said" fs={11} /></g>
+    </D>
+  );
+}
+
+/** Too good to be true: a perfect grid from a tray of its own cards. */
+function TooGood() {
+  return (
+    <D h={222}>
+      <g style={fx("ld-rise", 0)}>
+        <text x={126} y={22} textAnchor="middle" fontSize={11} fontWeight="800" fill={COVER_RED}>tested on cards it already knew</text>
+        <MiniGrid x={44} y={40} labels={["🚀", "🤖", "🍩"]} cells={[[8, 0, 0], [0, 8, 0], [0, 0, 8]]} size={30} warn />
+      </g>
+      <g style={fx("ld-pop", 0.3)}><TagPill cx={126} y={180} label="perfect: suspicious" color={COVER_RED} fs={10} /></g>
+      <g style={fx("ld-rise", 0.4)}>
+        <text x={372} y={22} textAnchor="middle" fontSize={11} fontWeight="800" fill={OPEN_GREEN}>tested on new cards</text>
+        <MiniGrid x={290} y={40} labels={["🚀", "🤖", "🍩"]} cells={[[6, 0, 0], [3, 3, 0], [0, 0, 5]]} size={30} />
+      </g>
+      <g style={fx("ld-pop", 0.6)}><TagPill cx={372} y={180} label="mistakes: honest" color={OPEN_GREEN} fs={10} /></g>
+      <g style={fx("ld-rise", 0.75)}><Caption cx={250} y={210} text="a perfect score usually means the test used training cards" fs={11} /></g>
+    </D>
+  );
+}
+
+/** A fix can move a mistake: the worst cell drops, another cell grows. The
+ *  numbers are blip-l8-grid's measured ones (eval-trainer L8). */
+function FixMoves() {
+  return (
+    <D h={200}>
+      <g style={fx("ld-rise", 0)}>
+        <rect x={40} y={44} width={190} height={74} rx={12} fill="#f2fbf4" stroke={OPEN_GREEN} strokeWidth={2.2} />
+        <text x={135} y={70} textAnchor="middle" fontSize={12} fontWeight="800" fill={INK}>🤖 read as 🚀</text>
+        <text x={135} y={100} textAnchor="middle" fontSize={20} fontWeight="900" fill={OPEN_GREEN}>3 → 0</text>
+      </g>
+      <g style={fx("ld-rise", 0.3)}>
+        <rect x={270} y={44} width={190} height={74} rx={12} fill="#fdf3f4" stroke={COVER_RED} strokeWidth={2.2} />
+        <text x={365} y={70} textAnchor="middle" fontSize={12} fontWeight="800" fill={INK}>🧺 read as 🤖</text>
+        <text x={365} y={100} textAnchor="middle" fontSize={20} fontWeight="900" fill={COVER_RED}>1 → 3</text>
+      </g>
+      <g style={fx("ld-pop", 0.5)}><TagPill cx={250} y={148} label="four more robots" color={BLOCK_PURPLE} fs={10.5} /></g>
+      <g style={fx("ld-rise", 0.65)}><Caption cx={250} y={186} text="a fix can move a mistake somewhere else, so grid it again" fs={11.5} /></g>
+    </D>
+  );
+}
+
 /* ─── registry ───────────────────────────────────────────────────────────── */
 
 /* Typed WITH projectId, like BLIP_SCENES (blipScenes.tsx:1020): the renderer
@@ -1284,4 +1368,8 @@ export const BLIP_DIAGRAMS: Record<string, ComponentType<{ projectId?: string }>
   "blip-must-answer": MustAnswer,
   "blip-ghost": Ghost,
   "blip-something-else": SomethingElse,
+  // lesson 8 — every mistake on one grid
+  "blip-grid": GridRead,
+  "blip-too-good": TooGood,
+  "blip-fix-moves": FixMoves,
 };

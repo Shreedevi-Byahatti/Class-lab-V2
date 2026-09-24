@@ -832,6 +832,9 @@ const TrainerConfig = z
      *  word and the child's mark is logged; a wrong call that still reads
      *  close or very close is named a ghost, and the journal is carried. */
     journal: z.boolean().optional(),
+    /** L8: draw the tray's results as a confusion grid (rows = true class,
+     *  columns = Hatch's answer). eval-trainer requires >= 4 cards per row. */
+    grid: z.boolean().optional(),
     /** A guided, one-card-at-a-time label choice. The class is the pack's
      *  ground truth; this simply chooses which collection turn to render. */
     mission: z.enum(["collect", "test", "new-eyes"]).optional(),
@@ -923,6 +926,10 @@ const TrainerConfig = z
       /** L7's encore: show this many of your own drawings and check each
        *  answer (right or wrong) before it counts. Needs the draw pad. */
       showMin: z.number().int().positive().max(12).optional(),
+      /** L8: tap the worst pair on the grid (any cell tied for biggest). */
+      gridRead: z.boolean().optional(),
+      /** L8: the first grid's worst pair shows fewer mistakes after repair. */
+      gridImprove: z.boolean().optional(),
       beforeAfter: z.boolean().optional(),
       drawnPerClass: z.number().int().positive().max(10).optional(),
       cleanupTagged: z.boolean().optional(),
@@ -978,6 +985,12 @@ const TrainerConfig = z
     }
     if (c.gates?.roundMin && c.mode !== "game") {
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "roundMin gate is game-mode only (it scores the conveyor belt)", path: ["gates", "roundMin"] });
+    }
+    if ((c.gates?.gridRead || c.gates?.gridImprove) && !c.grid) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "gridRead / gridImprove need grid: true", path: ["gates"] });
+    }
+    if (c.gates?.gridImprove && !c.gates?.beforeAfter) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "gridImprove needs beforeAfter (there must be a before grid)", path: ["gates", "gridImprove"] });
     }
     if (c.gates?.showMin && c.allowDraw === false) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "showMin needs the draw pad (allowDraw)", path: ["gates", "showMin"] });

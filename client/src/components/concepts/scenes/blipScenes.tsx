@@ -55,7 +55,7 @@ import { BeatCaptionContext } from "./tinyScenes";
 const LESSON_ORDER = [
   "blip-l1-hatch", "blip-l2-feed-it", "blip-l3-train-test",
   "blip-l4-new-eyes", "blip-l5-break-it", "blip-l6-unfair",
-  "blip-l7-ghosts",
+  "blip-l7-ghosts", "blip-l8-ghost-map",
 ] as const;
 type LessonId = (typeof LESSON_ORDER)[number];
 /** 0-based position of a lesson in the module. Unknown project → L1. */
@@ -201,6 +201,21 @@ const FLAVOUR: Record<string, Flavour> = {
       open: "A mailbox on the belt. Hatch says robot.",
       done: "You can catch a ghost.",
       next: "Next: map every mistake.",
+    },
+  },
+  "blip-l8-ghost-map": {
+    cards: ["🚀", "🤖", "🍩"],
+    buckets: [["🚀 Rockets", "🚀"], ["🤖 Robots", "🤖"]],
+    manual: { title: "NO DROP SHIPS\nWITHOUT ITS MAP.", sub: "Write down where it fails." },
+    badge: { glyph: "🗺️", name: "MAPMAKER" },
+    gain: "THE MAP · DRAWN",
+    trayOf: 24,
+    drop: "shift",
+    next: "night-visit",
+    caps: {
+      open: "Drop Day is tomorrow.",
+      done: "You made the map.",
+      next: "Next: Drop Day.",
     },
   },
 };

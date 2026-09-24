@@ -380,7 +380,8 @@
         "blip-l4-new-eyes",
         "blip-l5-break-it",
         "blip-l6-unfair",
-        "blip-l7-ghosts"
+        "blip-l7-ghosts",
+        "blip-l8-ghost-map"
       ]
     },
     {
@@ -1264,6 +1265,33 @@
       ]
     },
     {
+      "id": "blip-l8-ghost-map",
+      "title": "Lesson 8 · The Ghost Map",
+      "subtitle": "Every mistake Hatch makes, on one grid. Find the worst pair, fix it, check again, and write it all down before Drop Day.",
+      "ageBand": "3-5",
+      "estimatedMinutes": 45,
+      "thumbnail": "/tiny/blip/l8-map-eve.jpg",
+      "stage": "trainer",
+      "sidebarMode": "stepFocus",
+      "status": "published",
+      "taskCount": 11,
+      "concepts": [
+        "error-analysis",
+        "evaluation-metrics",
+        "generalization"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g3-5-paid",
+          "module": "how-ai-works",
+          "audience": "paid",
+          "gradeBand": "3-5",
+          "order": 8
+        }
+      ]
+    },
+    {
       "id": "linear-plans-g8",
       "title": "Two Plans, One Choice",
       "subtitle": "Read a linear relationship four ways: story, table, graph and equation, then use it to choose.",
@@ -1718,9 +1746,19 @@
       "category": "math",
       "level": "intermediate"
     },
+    "error-analysis": {
+      "title": "The Ghost Map",
+      "category": "ml-basics",
+      "level": "intermediate"
+    },
     "evaluating-claims": {
       "title": "Judging a Claim with Data",
       "category": "math",
+      "level": "advanced"
+    },
+    "evaluation-metrics": {
+      "title": "Eval Metrics",
+      "category": "gen-ai",
       "level": "advanced"
     },
     "events": {

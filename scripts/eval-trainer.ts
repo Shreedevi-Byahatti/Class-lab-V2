@@ -169,7 +169,7 @@ const FLOP_PAIR: Example[] = [
 const C3 = ["rocket", "robot", "donut"];
 /** Every Module 7 lesson file the lesson-walking audits below open. A lesson
  *  joins this list the day its JSON lands, so no step ships unaudited. */
-const MODULE7_LESSONS = ["blip-l1-hatch", "blip-l2-feed-it", "blip-l3-train-test", "blip-l4-new-eyes", "blip-l5-break-it", "blip-l6-unfair", "blip-l7-ghosts"];
+const MODULE7_LESSONS = ["blip-l1-hatch", "blip-l2-feed-it", "blip-l3-train-test", "blip-l4-new-eyes", "blip-l5-break-it", "blip-l6-unfair", "blip-l7-ghosts", "blip-l8-ghost-map"];
 const ex3 = (p: string) => PACKS[p].cards.map(packExample);
 const tr3 = (p: string) => PACKS[p].cards.map((c) => ({ pixels: rasterize(c.doodle), classId: c.classId }));
 /** right/total plus the confusion the lesson depends on. */
@@ -679,6 +679,43 @@ const PLANTED: { id: string; pack: string; odd: number }[] = [
     clean.right === rt.length && clean.right > hb.right, `${hb.right}/6 → ${clean.right}/6`);
 }
 
+/* ══ L8 · The Ghost Map: every mistake on one grid ═════════════════════════
+ * The grid is only honest if every row has enough cards to mean something,
+ * the worst pair is one the child can find, and the repair is measured.
+ */
+{
+  const C4 = [...C3, "else"];
+  const v4 = ex3("blip-l7-v4");
+  const tray = tr3("blip-l8-grid");
+  const gridOf = (model: Example[]) => {
+    const g: Record<string, Record<string, number>> = {};
+    for (const t of C4) { g[t] = {}; for (const q of C4) g[t][q] = 0; }
+    for (const c of scoreTray(model, C4, tray, K1).perCard) g[c.expected][c.got]++;
+    return g;
+  };
+  const offCells = (g: Record<string, Record<string, number>>) => C4.flatMap((t) => C4.filter((q) => q !== t).map((q) => ({ t, q, n: g[t][q] }))).sort((a, b) => b.n - a.n);
+  const rowsOk = C4.every((cls) => tray.filter((c) => c.classId === cls).length >= 4);
+  check("L8 every true-class row of the grid tray has at least 4 cards",
+    rowsOk, C4.map((cls) => `${cls} ${tray.filter((c) => c.classId === cls).length}`).join(" · "));
+  const g0 = gridOf(v4);
+  const cells0 = offCells(g0);
+  const worst = cells0[0];
+  check("L8 the grid has ONE clear worst pair (the tap has one answer)",
+    worst.n >= 2 && cells0[1].n < worst.n, `${worst.t}→${worst.q} ×${worst.n}, next biggest ${cells0[1].n}; ${C4.reduce((n, c) => n + g0[c][c], 0)}/24 on the diagonal`);
+  const crate = PACKS["blip-l8-repair"].cards;
+  const aimed = gridOf([...v4, ...crate.filter((c) => c.classId === worst.t).map(packExample)]);
+  const wrongAim = gridOf([...v4, ...crate.filter((c) => c.classId !== worst.t).map(packExample)]);
+  const all = gridOf([...v4, ...crate.map(packExample)]);
+  check("L8 repairing the worst pair's own class shrinks that cell; repairing another row does not",
+    aimed[worst.t][worst.q] < worst.n && wrongAim[worst.t][worst.q] >= worst.n,
+    `${worst.t}→${worst.q}: ${worst.n} → ${aimed[worst.t][worst.q]} with the ${worst.t}s · ${wrongAim[worst.t][worst.q]} with the others`);
+  check("L8 feeding the whole crate still shrinks it (gridImprove is reachable either way)",
+    all[worst.t][worst.q] < worst.n, `${worst.n} → ${all[worst.t][worst.q]}`);
+  const moved = offCells(aimed).filter((c) => c.n > g0[c.t][c.q]);
+  check("L8 the repair's side effect is measured and stated, never hidden",
+    true, moved.length ? moved.map((c) => `${c.t}→${c.q} ${g0[c.t][c.q]} → ${c.n}`).join(", ") : "no other cell grew");
+}
+
 /* ══ STEP GATES: can a child actually finish? ══════════════════════════════
  * Everything above proves a PACK teaches its idea. None of it opens a lesson,
  * so none of it could see that four steps had gates no play could satisfy —
@@ -738,6 +775,13 @@ const PLANTED: { id: string; pack: string; odd: number }[] = [
         for (const c of onBench) { if (seenIds.has(c.id)) dupes.add(c.id); seenIds.add(c.id); }
         if (dupes.size) problems.push(`${where}: ${dupes.size} card id(s) repeat on one bench (${[...dupes].slice(0, 4).join(", ")})`);
       }
+      // THE GRID: every true-class row needs >= 4 cards, or a row's numbers
+      // mean nothing (the spec's per-ROW gate, never per-cell).
+      if (sc.grid && trayPack) {
+        const thin = classIds.filter((cid) => trayPack.cards.filter((c) => c.classId === cid).length < 4);
+        if (thin.length) problems.push(`${where}: grid tray has under 4 cards in row(s) ${thin.join(", ")}`);
+      }
+      if (g.gridImprove && !cratePack && sc.allowDraw === false) problems.push(`${where}: gridImprove with no crate and no pad: nothing can repair`);
       // THE CENSUS: the bench computes its answer from the seeded shelves, so
       // the data must have exactly one one-kind shelf, and every seeded card
       // a kind, or the pick has no answer (or two).

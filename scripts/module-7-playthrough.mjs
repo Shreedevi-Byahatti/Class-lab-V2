@@ -23,7 +23,7 @@ const PORT = process.env.PORT || "5174";
 const { requirePreviewServer } = await import("./lib/preflight-preview.mjs");
 await requirePreviewServer(PORT);
 const EXEC = process.env.CHROMIUM || "/opt/pw-browsers/chromium";
-const ALL = ["blip-l1-hatch", "blip-l2-feed-it", "blip-l3-train-test", "blip-l4-new-eyes", "blip-l5-break-it", "blip-l6-unfair", "blip-l7-ghosts"];
+const ALL = ["blip-l1-hatch", "blip-l2-feed-it", "blip-l3-train-test", "blip-l4-new-eyes", "blip-l5-break-it", "blip-l6-unfair", "blip-l7-ghosts", "blip-l8-ghost-map"];
 // LESSON=blip-l3-train-test runs one lesson — a full sweep of 30 steps takes
 // longer than most command timeouts allow.
 const LESSONS = process.env.LESSON ? [process.env.LESSON] : ALL;
@@ -136,7 +136,16 @@ for (const lessonId of LESSONS) {
           if (!focusMoved) { fails++; note.push("FOCUS LOST after TRAIN"); }
         }
       };
-      const tray = async () => { const b = p.getByText(/Run the tray →/).first(); if (await b.count()) { await b.click({ timeout: 15000 }).catch(() => {}); await p.waitForTimeout(430 * 14 + 900); } };
+      // Wait for the run to FINISH rather than a fixed pause: a fixed 7s
+      // covered a 12-card tray and silently read L8's 24-card grid half-run.
+      const tray = async () => {
+        const b = p.getByText(/Run the tray →/).first();
+        if (!(await b.count())) return;
+        await b.click({ timeout: 15000 }).catch(() => {});
+        await p.waitForTimeout(900);
+        await p.waitForFunction(() => ![...document.querySelectorAll("button")].some((e) => /Testing…/.test(e.textContent || "")), { timeout: 30000 }).catch(() => {});
+        await p.waitForTimeout(600);
+      };
       const feedAll = async () => { let n = 0;
         if (sc.mission === "collect") {
           const target = sc.classes.find((c) => c.id === sc.collectionClass);
@@ -308,6 +317,23 @@ for (const lessonId of LESSONS) {
           if (await mark.count()) { await mark.click({ timeout: 4000 }).catch(() => {}); await p.waitForTimeout(250); }
         }
         note.push(`showed ${g.showMin}`);
+      }
+
+      // L8's grid: read it the way a child does, the biggest number off the
+      // green line, from the cells' own accessible names.
+      if (g.gridRead || g.gridImprove) {
+        const readCell = async () => {
+          const cells = p.getByRole("button", { name: / read as .*: \d+$/ });
+          let best = -1, bestN = -1;
+          for (let i = 0; i < (await cells.count()); i++) {
+            const n = Number(((await cells.nth(i).getAttribute("aria-label")) ?? "").match(/: (\d+)$/)?.[1] ?? -1);
+            if (n > bestN) { bestN = n; best = i; }
+          }
+          if (best >= 0) { await cells.nth(best).click({ timeout: 4000 }).catch(() => {}); await p.waitForTimeout(300); }
+          return bestN;
+        };
+        if (g.gridRead) note.push(`worst pair ${await readCell()}`);
+        if (g.gridImprove) note.push("re-gridded");
       }
 
       if (g.readWallWrong) {

@@ -114,14 +114,15 @@
       "n": 8,
       "title": "The Ghost Map",
       "concept": "Error Analysis",
-      "summary": "Every mistake your Hatch has ever made, on one grid. Find the worst pair, repair it, and prove the repair with numbers.",
+      "summary": "Every mistake Hatch makes, on one grid. Find the worst pair, repair it, check the whole grid again, and write your Ghost Map before Drop Day.",
       "objectives": [
         "Build a confusion grid from real results",
         "Find the worst pair on it",
         "Repair that pair and measure the change",
         "Write watch-out lines from evidence"
       ],
-      "status": "placeholder"
+      "status": "open",
+      "projectId": "blip-l8-ghost-map"
     },
     {
       "n": 9,

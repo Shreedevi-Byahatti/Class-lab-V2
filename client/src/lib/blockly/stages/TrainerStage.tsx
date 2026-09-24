@@ -66,6 +66,13 @@ export type TrainerGates = {
    *  drawings and marks each answer right or wrong. The mark is the work, so
    *  a show only counts once it is checked, and the pad clears for a new one. */
   showMin?: number;
+  /** L8: tap the worst pair on the confusion grid (the biggest number off
+   *  the diagonal). Any cell tied for biggest passes: the child reads the
+   *  numbers, and a tie is not theirs to break. Needs `grid`. */
+  gridRead?: boolean;
+  /** L8: after a repair, the worst pair from the FIRST grid must show fewer
+   *  mistakes on the latest one. Pair with beforeAfter so a before exists. */
+  gridImprove?: boolean;
   /** The child must READ the wall, not just beat a score: after a run they
    *  pick the card their Blip was least sure about. A score gate alone lets
    *  them hit 6/6 without ever looking at a confidence bar. */
@@ -103,6 +110,9 @@ export type TrainerConfig = {
    *  word still says close or very close is named a ghost. The journal is
    *  handed up when the shift ends, so it can travel to the Ghost Map. */
   journal?: boolean;
+  /** L8's Ghost Map grid: the tray's results drawn as a confusion grid
+   *  (rows = what the card really is, columns = what Hatch said). */
+  grid?: boolean;
   /** A guided, one-card-at-a-time sorting turn. The child chooses the label;
    *  the pack card's class remains the engine's ground truth. */
   mission?: "collect" | "test" | "new-eyes";
@@ -358,8 +368,24 @@ export type GhostEntry = { cardId: string; gotEmoji: string; word: string; ok: b
 /** A ghost is a WRONG answer that still reads close or very close: bright is
  *  not right. Exported so the Ghost Map counts ghosts the same way. */
 export const isGhost = (ok: boolean, word: string) => !ok && (word === "close" || word === "very close");
+/** A confusion grid: counts[trueClass][saidClass]. */
+export type GhostGrid = { classes: { id: string; emoji: string; label: string }[]; counts: Record<string, Record<string, number>> };
+export function buildGrid(classes: { id: string; emoji: string; label: string }[], results: { expected: string; got: string }[]): GhostGrid {
+  const counts: Record<string, Record<string, number>> = {};
+  for (const t of classes) { counts[t.id] = {}; for (const q of classes) counts[t.id][q.id] = 0; }
+  for (const r of results) if (counts[r.expected] && counts[r.expected][r.got] !== undefined) counts[r.expected][r.got]++;
+  return { classes: classes.map((c) => ({ id: c.id, emoji: c.emoji, label: c.label })), counts };
+}
+/** The biggest number off the diagonal, and every cell that ties it. */
+export function worstCells(g: GhostGrid): { max: number; cells: [string, string][] } {
+  let max = 0;
+  for (const t of g.classes) for (const q of g.classes) if (t.id !== q.id) max = Math.max(max, g.counts[t.id][q.id]);
+  const cells: [string, string][] = [];
+  if (max > 0) for (const t of g.classes) for (const q of g.classes) if (t.id !== q.id && g.counts[t.id][q.id] === max) cells.push([t.id, q.id]);
+  return { max, cells };
+}
 
-export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore, onJournal, onStartOver }: { config: TrainerConfig; onWin: () => void; onAdvance?: () => void; onDrawing?: (classId: string, pixels: Float32Array) => void; onTrayScore?: (right: number, misses?: TrayMiss[]) => void; onJournal?: (entries: GhostEntry[]) => void; onStartOver?: () => void }) {
+export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore, onJournal, onGrid, onStartOver }: { config: TrainerConfig; onWin: () => void; onAdvance?: () => void; onDrawing?: (classId: string, pixels: Float32Array) => void; onTrayScore?: (right: number, misses?: TrayMiss[]) => void; onJournal?: (entries: GhostEntry[]) => void; onGrid?: (grid: GhostGrid) => void; onStartOver?: () => void }) {
   const classes = config.classes;
   const classOrder = useMemo(() => classes.map((c) => c.id), [classes]);
   const k = config.k ?? 1;
@@ -784,6 +810,32 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
   // "add to bucket" buttons until there is a before, exactly as the flop step
   // shuts the crate. The pad still draws, and Show me still works.
   const beforeLocked = (!!gates.beforeAfter || !!gates.sabotage) && trayHistory.length === 0;
+  /* THE GRID (L8). Built from the run on screen, so it can only be read by
+     running the tray; the first finished run is kept as the "before". */
+  const gridOn = !!config.grid;
+  const latestGrid = useMemo(() => (gridOn && trayResults && tray && trayResults.length === tray.cards.length && !runningTray ? buildGrid(classes, trayResults) : null),
+    [gridOn, trayResults, tray, runningTray, classes]);
+  const [firstGrid, setFirstGrid] = useState<GhostGrid | null>(null);
+  useEffect(() => {
+    if (!latestGrid) return;
+    setFirstGrid((g) => g ?? latestGrid);
+    onGrid?.(latestGrid);
+  }, [latestGrid, onGrid]);
+  const [gridPick, setGridPick] = useState<[string, string] | null>(null);
+  const [gridNote, setGridNote] = useState<string | null>(null);
+  const worstNow = latestGrid ? worstCells(latestGrid) : null;
+  const gridPickOk = !!gridPick && !!worstNow && worstNow.cells.some(([t, q]) => t === gridPick[0] && q === gridPick[1]);
+  const pickGridCell = (t: string, q: string) => {
+    if (!latestGrid || t === q) return;
+    setGridPick([t, q]);
+    const w = worstCells(latestGrid);
+    setGridNote(w.cells.some(([a, b]) => a === t && b === q) ? null : "Look again. Find the biggest number that is NOT on the green line.");
+  };
+  const firstWorst = firstGrid ? worstCells(firstGrid) : null;
+  const firstWorstCell = firstWorst?.cells[0] ?? null;
+  const firstWorstCount = firstWorst?.max ?? 0;
+  const latestAtFirstWorst = firstWorstCell && latestGrid ? latestGrid.counts[firstWorstCell[0]][firstWorstCell[1]] : firstWorstCount;
+  const gridImproved = trayHistory.length >= 2 && !!firstWorstCell && latestAtFirstWorst < firstWorstCount;
   /* THE CENSUS (L6). Every shelf holds the same number of cards, so "feed it
      more" looks like the cure and is not: at k=1 there is no vote to outnumber.
      The shelf that fails is the one holding only ONE kind of thing. The answer
@@ -819,6 +871,13 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
    *  backwards, which is the thing the gate exists to prevent. */
   const feedLocked = crateLocked || addLocked;
   const gateRows: { label: string; ok: boolean }[] = [];
+  if (gates.gridRead) gateRows.push({ label: gridPickOk ? "You found the worst pair" : "Find the worst pair: the biggest number off the green line", ok: gridPickOk });
+  if (gates.gridImprove) gateRows.push({
+    label: gridImproved
+      ? `Worst pair fixed: ${firstWorstCount} → ${latestAtFirstWorst}`
+      : firstGrid ? "Repair the worst pair, then run the grid again" : "Run the grid first, for a before",
+    ok: gridImproved,
+  });
   if (gates.showMin) gateRows.push({ label: `Try to ghost it: ${Math.min(wildLog.length, gates.showMin)}/${gates.showMin} drawings checked`, ok: wildLog.length >= gates.showMin });
   if (gates.census) gateRows.push({ label: censusOk ? "Census read: you found the one-kind shelf" : "Read the census: which shelf has only ONE kind?", ok: censusOk });
   if (gates.minPerClass) for (const c of gatedClasses) gateRows.push({ label: `${c.emoji} ${c.label}: ${Math.min(countBy(c.id), gates.minPerClass)}/${gates.minPerClass} examples`, ok: countBy(c.id) >= gates.minPerClass });
@@ -1749,6 +1808,18 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
                   </span>
                 </div>
               )}
+              {gridOn && latestGrid && (
+                <GhostGridPanel
+                  grid={latestGrid}
+                  before={trayHistory.length >= 2 ? firstGrid : null}
+                  picking={!!gates.gridRead && !gridPickOk}
+                  pick={gridPick}
+                  pickOk={gridPickOk}
+                  note={gridNote}
+                  onPick={pickGridCell}
+                  name={name}
+                />
+              )}
               {trayResults?.length ? (
                 <>
                 <div className="flex flex-wrap items-start gap-2.5">
@@ -2138,6 +2209,76 @@ function CensusPanel({ classes, examples, kindOf, kindsOpen, onOpenKinds, pick, 
             </span>
           )}
         </>
+      )}
+    </section>
+  );
+}
+
+/** L8's confusion grid. Rows are what each card really is, columns are what
+ *  Hatch said. The green diagonal is every right answer; every other number is
+ *  a kind of mistake, and an empty square is a mistake it never made. After a
+ *  repair, each changed square shows before → after, so a fix that moved a
+ *  mistake somewhere else is visible rather than hidden in a total. */
+function GhostGridPanel({ grid, before, picking, pick, pickOk, note, onPick, name }: {
+  grid: GhostGrid; before: GhostGrid | null; picking: boolean; pick: [string, string] | null; pickOk: boolean; note: string | null;
+  onPick: (t: string, q: string) => void; name: string;
+}) {
+  const w = worstCells(grid);
+  const peak = Math.max(1, w.max);
+  const right = grid.classes.reduce((n, c) => n + grid.counts[c.id][c.id], 0);
+  const total = grid.classes.reduce((n, t) => n + grid.classes.reduce((m, q) => m + grid.counts[t.id][q.id], 0), 0);
+  return (
+    <section aria-label="Ghost Map grid" className="rounded-xl px-3 py-2.5 flex flex-col gap-2" style={{ background: "#fff", border: "1.5px solid #d9d2ee" }}>
+      <div className="flex items-center justify-between gap-2 flex-wrap">
+        <span className="text-[14px] font-black" style={{ color: "#38324f" }}>🗺️ The grid · {right} of {total} on the green line</span>
+        <span className="text-[12px] font-bold" style={{ color: "#6f688c" }}>rows: what it really is · columns: what {name} said</span>
+      </div>
+      <div style={{ overflowX: "auto" }}>
+        <table style={{ borderCollapse: "separate", borderSpacing: 4 }}>
+          <thead>
+            <tr>
+              <th />
+              {grid.classes.map((q) => <th key={q.id} scope="col" className="text-[12px] font-black" style={{ color: "#6f688c", padding: "0 4px" }}>said {q.emoji}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {grid.classes.map((t) => (
+              <tr key={t.id}>
+                <th scope="row" className="text-[12.5px] font-black text-left" style={{ color: "#38324f", paddingRight: 6, whiteSpace: "nowrap" }}>{t.emoji} {t.label}</th>
+                {grid.classes.map((q) => {
+                  const n = grid.counts[t.id][q.id];
+                  const diag = t.id === q.id;
+                  const was = before ? before.counts[t.id][q.id] : null;
+                  const isPick = !!pick && pick[0] === t.id && pick[1] === q.id;
+                  const bg = diag ? `rgba(28,124,60,${0.10 + 0.5 * (n / 6)})` : n ? `rgba(192,38,38,${0.12 + 0.55 * (n / peak)})` : "#faf8ff";
+                  const cell = (
+                    <span className="grid place-items-center rounded-lg tabular-nums" style={{
+                      width: 58, height: 44, background: bg, fontWeight: 900, fontSize: 15,
+                      color: diag ? "#14532d" : n ? "#7f1d1d" : "#c5bfd8",
+                      border: `2px solid ${isPick ? (pickOk ? "#1c7c3c" : "#e08a3c") : "transparent"}`,
+                    }}>
+                      {was !== null && was !== n ? <span style={{ fontSize: 12.5 }}>{was}→{n}</span> : n || "·"}
+                    </span>
+                  );
+                  return (
+                    <td key={q.id} style={{ padding: 0 }}>
+                      {picking && !diag ? (
+                        <button type="button" onClick={() => onPick(t.id, q.id)} aria-label={`${t.label} read as ${q.label}: ${n}`} className="press-bounce" style={{ background: "none", border: "none", padding: 0, cursor: "pointer" }}>{cell}</button>
+                      ) : cell}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <span className="text-[12.5px] font-bold" style={{ color: "#6f688c" }}>A dot is a mistake {name} never made. That is a result too.</span>
+      {note && <span role="status" className="text-[13px] font-bold" style={{ color: "#b45309" }}>{note}</span>}
+      {pickOk && pick && (
+        <span role="status" className="text-[13.5px] font-extrabold" style={{ color: "#1c7c3c" }}>
+          Worst pair: {grid.classes.find((c) => c.id === pick[0])?.label} read as {grid.classes.find((c) => c.id === pick[1])?.label}, {grid.counts[pick[0]][pick[1]]} times.
+        </span>
       )}
     </section>
   );
@@ -3150,8 +3291,8 @@ export function unpackPixels(b64: string): Float32Array {
 
 /* ── registry wrapper (CoordStage pattern) ─────────────────────────────── */
 
-export const TrainerStage = forwardRef<MazeStageRef, { config: TrainerConfig; onWin?: () => void; onAdvance?: () => void; onDrawing?: (classId: string, pixels: Float32Array) => void; onTrayScore?: (right: number, misses?: TrayMiss[]) => void; onJournal?: (entries: GhostEntry[]) => void }>(
-  function TrainerStage({ config, onWin, onAdvance, onDrawing, onTrayScore, onJournal }, ref) {
+export const TrainerStage = forwardRef<MazeStageRef, { config: TrainerConfig; onWin?: () => void; onAdvance?: () => void; onDrawing?: (classId: string, pixels: Float32Array) => void; onTrayScore?: (right: number, misses?: TrayMiss[]) => void; onJournal?: (entries: GhostEntry[]) => void; onGrid?: (grid: GhostGrid) => void }>(
+  function TrainerStage({ config, onWin, onAdvance, onDrawing, onTrayScore, onJournal, onGrid }, ref) {
     const wonRef = useRef(false);
     const [resetKey, setResetKey] = useState(0);
     const solve = useCallback(() => {
@@ -3170,7 +3311,7 @@ export const TrainerStage = forwardRef<MazeStageRef, { config: TrainerConfig; on
     );
     return (
       <div className="relative w-full h-full overflow-hidden">
-        <TrainerScene key={resetKey} config={config} onWin={solve} onAdvance={onAdvance} onDrawing={onDrawing} onTrayScore={onTrayScore} onJournal={onJournal} onStartOver={reset} />
+        <TrainerScene key={resetKey} config={config} onWin={solve} onAdvance={onAdvance} onDrawing={onDrawing} onTrayScore={onTrayScore} onJournal={onJournal} onGrid={onGrid} onStartOver={reset} />
       </div>
     );
   },

@@ -586,6 +586,28 @@ const L7_HUMBLE: PackCard[] = [
   ...[0, 1, 3].map((i, n) => ({ id: `l7humble-else-${n + 1}`, classId: "else", kind: "robot", tag: "mislabel", doodle: nearTwin(L7_ROBOT_TRAY[i], 7700 + n) })),
 ];
 
+// ── L8 · The Ghost Map: every mistake on one grid ────────────────────────
+// A 24-card tray, six of each true class, drawn in the crew's steady hand
+// with every third card tilted. Measured on Model v4 (eval-trainer L8): the
+// worst pair is robot -> rocket, the designed confusable pair, and four more
+// boxy robots take it to zero while pushing a junk card toward robot, which
+// is why the lesson re-grids after every repair.
+const GRID_BASE = 856000;
+const gridHand = (i: number): keyof typeof HAND => (i % 3 === 2 ? "tilted" : "steady");
+const L7V4Of = (kind: string) => L7_V4.filter((c) => c.kind === kind);
+const gridCard = (id: string, from: PackCard, seed: number, i: number): PackCard => ({ id, classId: from.classId, kind: from.kind, doodle: vary(from.doodle, seed, HAND[gridHand(i)]) });
+const L8_GRID_TRAY: PackCard[] = [
+  ...["fins", "boosters", "fins", "boosters", "fins", "boosters"].map((k, i) => gridCard(`l8grid-rocket-${i + 1}`, L7V4Of(k)[i % 4], GRID_BASE + i * 37, i)),
+  ...["boxy", "round head", "round body", "boxy", "round head", "round body"].map((k, i) => gridCard(`l8grid-robot-${i + 1}`, L7V4Of(k)[i % 4], GRID_BASE + 300 + i * 37, i)),
+  ...["plain", "sprinkles", "plain", "sprinkles", "plain", "sprinkles"].map((k, i) => gridCard(`l8grid-donut-${i + 1}`, L7V4Of(k)[i % 4], GRID_BASE + 600 + i * 37, i)),
+  ...["house", "fridge", "ball", "tv", "presents", "chair"].map((k, i) => gridCard(`l8grid-else-${i + 1}`, L7V4Of(k)[1], GRID_BASE + 900 + i * 37, i)),
+];
+/** The repair crate: four boxy robots (the fix for the worst pair) and four
+ *  donuts (a repair aimed at a row that was already fine). */
+const L8_REPAIR_CRATE: PackCard[] = [
+  ...[0, 1, 2, 3].map((i) => gridCard(`l8fix-robot-${i + 1}`, L7_V4.filter((c) => c.classId === "robot")[i], GRID_BASE + 5000 + i * 53, i)),
+  ...[0, 1, 2, 3].map((i) => gridCard(`l8fix-donut-${i + 1}`, L7_V4.filter((c) => c.classId === "donut")[i], GRID_BASE + 7000 + i * 53, i)),
+];
 /** The fair shift. Loaded with the kinds the one-kind shelf used to miss (boxy
  *  and round-bodied robots): Model v3 sorts five, the Drop-Pack model two. The
  *  sixth, a boxy robot drawn at a tilt, still reads rocket on v3, so a child
@@ -1038,6 +1060,10 @@ export const PACKS: Record<string, Pack> = {
   "blip-l7-survivor": { id: "blip-l7-survivor", title: "Test tray", cards: L7_SURVIVOR_TRAY },
   "blip-l7-robots": { id: "blip-l7-robots", title: "Test tray", cards: L7_ROBOT_TRAY },
   "blip-l7-humble": { id: "blip-l7-humble", title: "Model v4, too humble", cards: L7_HUMBLE },
+
+  // ── L8 · The Ghost Map ──────────────────────────────────────────────────
+  "blip-l8-grid": { id: "blip-l8-grid", title: "The grid tray", cards: L8_GRID_TRAY },
+  "blip-l8-repair": { id: "blip-l8-repair", title: "Cards to repair with", cards: L8_REPAIR_CRATE },
 
   // ── Teach the Machine (G1-2) ────────────────────────────────────────────
   "doodle-l1-teacher": {

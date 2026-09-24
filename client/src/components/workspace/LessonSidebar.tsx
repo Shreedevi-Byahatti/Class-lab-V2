@@ -22,6 +22,7 @@ export type LessonTaskCta = {
     | "watch-video"   // open a project-level video in the LabConcepts tab
     | "applab"        // open the App Lab pseudo-tab (Blockly-based projects)
     | "character-sheet" // open the Character Sheet capture modal (persists per-project)
+    | "ghost-map"      // Module 7: open the printable Ghost Map (GhostMapModal)
     | "external";     // open an external link
   /** Button label shown to the student */
   label: string;

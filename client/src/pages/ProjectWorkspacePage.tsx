@@ -99,6 +99,7 @@ import { isPaidContent, isStudentVisible } from "@/lib/catalog";
 import { TeacherKeyFab } from "@/components/workspace/TeacherKeyCard";
 import projectIndex from "@/data/projects/index.json";
 import { HATCH_NAME, resolveBlipCards } from "@/lib/blipCarry";
+import { GhostMapModal } from "@/components/workspace/GhostMapModal";
 
 // The two Blockly hosts are their own chunks: every lesson used to download
 // Blockly (+ every custom block set) inside this page's chunk, including the
@@ -1044,6 +1045,8 @@ export function ProjectWorkspacePage() {
   // Quick-action modal state, shared between the FAB and the per-step CTA
   // buttons rendered by LessonSidebar.
   const [fabOpen, setFabOpen] = useState<"image" | "video" | "code" | "upload" | "character-sheet" | null>(null);
+  // Module 7's Ghost Map (cta.action "ghost-map"): the task whose map is open.
+  const [ghostMapTask, setGhostMapTask] = useState<LessonTask | null>(null);
   // When an image step declares cta.saveAs (e.g. "hero.png"), force the wizard to
   // that filename so downstream code steps can open it by a stable name.
   const [forcedImageName, setForcedImageName] = useState<string | null>(null);
@@ -1095,6 +1098,7 @@ export function ProjectWorkspacePage() {
         return;
       }
       case "character-sheet": setCharacterTask(task); setFabOpen("character-sheet"); return;
+      case "ghost-map": setGhostMapTask(task); return;
       case "video":  setFabOpen("video"); return;
       case "upload": setFabOpen("upload"); return;
       case "code":   setFabOpen("code"); return;
@@ -1977,6 +1981,7 @@ export function ProjectWorkspacePage() {
           if (act === "open-editor") return "Let's try! →";
           if (act === "open-file") return `Open ${cur?.cta?.openFile ?? "the file"} →`;
           if (act === "character-sheet") return `${lbl ?? "Create my hero"} →`;
+          if (act === "ghost-map") return `${lbl ?? "Open my Ghost Map"} 🗺️`;
           if (act === "image") return `${lbl ?? "Make it"} ✨`;
           if (act === "upload") return `${lbl ?? "Add it"} →`;
           if (act === "visit-portfolio") return `${lbl ?? "Finish"} →`;
@@ -2027,6 +2032,8 @@ export function ProjectWorkspacePage() {
           // with cta.action take this path.
           if (t?.stageType === "teach" && t.cta?.action === "character-sheet") {
             handleTaskCta("character-sheet", t);
+          } else if (t?.stageType === "teach" && t.cta?.action === "ghost-map") {
+            handleTaskCta("ghost-map", t);
           } else if (t?.stageType === "teach") {
             stopTimer(projectId, t.id);
             markTaskComplete(projectId, t.id);
@@ -2203,6 +2210,7 @@ export function ProjectWorkspacePage() {
               if (misses?.length) useStore.getState().noteTrayMisses(projectId, misses);
             }}
             onJournal={(entries) => useStore.getState().noteGhostJournal(projectId, entries)}
+            onGrid={(grid) => useStore.getState().noteGhostGrid(projectId, grid)}
             onWin={handleMazeWin}
             onAdvance={() => {
               // The board's own forward door (the rail CTA is the other one).
@@ -2854,6 +2862,21 @@ export function ProjectWorkspacePage() {
           />
         );
       })()}
+      {ghostMapTask && lesson && (
+        <GhostMapModal
+          onClose={() => {
+            // Opening and reading the map IS this step, like saving a sheet.
+            const t = ghostMapTask;
+            setGhostMapTask(null);
+            stopTimer(projectId, t.id);
+            markTaskComplete(projectId, t.id);
+            unlockConcepts(t.conceptIds ?? [], projectId, t.id);
+            const idx = lesson.tasks.findIndex((x) => x.id === t.id);
+            const nextT = lesson.tasks[idx + 1];
+            if (nextT) selectTask(nextT.id);
+          }}
+        />
+      )}
       {fabOpen === "character-sheet" && characterTask && lesson && (
         <CharacterSheetModal
           projectId={projectId}
