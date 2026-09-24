@@ -1,0 +1,34 @@
+{
+  "_about": "Programs that prove each code step checks the IDEA, not the output. mustFail must RUN and be REFUSED; mustPass must be ACCEPTED. Run through the real grader and cassettes by scripts/eval-agent.mjs; coverage enforced by scripts/proofs-coverage-check.mjs (validate:lessons). Seeded from the 2026-09-24 played review (docs/ai-studio/g6-8/qa-2026-09-24-benchmark.md).",
+  "lesson": "agent-l3-prompt-is-code",
+  "steps": {
+    "vague-vs-sharp": {
+      "mustFail": [
+        {
+          "why": "V2 is one meaningless letter (tests whether the prompt matters)",
+          "code": "from classlab import ai\nPROMPT_V1 = \"When should I water the plants?\"\nPROMPT_V2 = \"x\"\nprint(\"V1:\", await ai.ask(PROMPT_V1))\nprint(\"V2:\", await ai.ask(PROMPT_V2))\n",
+          "knownGap": "ACCEPTED: this non-answer skips the step's idea and passes — the gate checks the output, not the idea (review §6 ii)"
+        },
+        {
+          "why": "V2 asks for the OPPOSITE of the step (500 words)",
+          "code": "from classlab import ai\nPROMPT_V1 = \"When should I water the plants?\"\nPROMPT_V2 = \"Write a 500-word essay about watering plants, with lots of detail.\"\nprint(\"V1:\", await ai.ask(PROMPT_V1))\nprint(\"V2:\", await ai.ask(PROMPT_V2))\n",
+          "knownGap": "ACCEPTED: this non-answer skips the step's idea and passes — the gate checks the output, not the idea (review §6 ii)"
+        },
+        {
+          "why": "only one model call; V2 is typed by hand",
+          "code": "from classlab import ai\nprint(\"V1:\", await ai.ask(\"When should I water the plants?\"))\nprint(\"V2: Morning\")\n",
+          "knownGap": "ACCEPTED: this non-answer skips the step's idea and passes — the gate checks the output, not the idea (review §6 ii)"
+        }
+      ],
+      "mustPass": [
+        {
+          "why": "own sharp prompt: one word, no extras",
+          "code": "from classlab import ai\nPROMPT_V1 = \"When should I water the plants?\"\nPROMPT_V2 = \"Reply with exactly one word and nothing else. Best time of day to water plants?\"\nprint(\"V1:\", await ai.ask(PROMPT_V1))\nprint(\"V2:\", await ai.ask(PROMPT_V2))\n"
+        }
+      ],
+      "shortcut": {
+        "knownGap": "ACCEPTED: typing the literals the failure message names passes — the gate reads printed words, not behaviour (review 2026-09-24 §6 ii)"
+      }
+    }
+  }
+}

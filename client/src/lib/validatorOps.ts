@@ -91,6 +91,14 @@ export function parseValidatorRule(rule: string): ValidatorClause[] {
     });
 }
 
+/** The literals a `stdout_contains_all` payload demands, split EXACTLY as the
+ *  grader splits them. Exported so the proof harness builds its probes from the
+ *  grader's own reading of a rule: a probe that split differently could fail for
+ *  the wrong reason and report a gate as robust when it is not. */
+export function stdoutNeedles(payload: string): string[] {
+  return payload.split(",").map((s) => s.trim()).filter(Boolean);
+}
+
 /** Authoring-time check used by the Zod schema: every clause must name a known
  *  op (else it's a typo that would ship a task nothing can grade). */
 export function validatorRuleIsWellFormed(rule: string): { ok: boolean; badOp?: string } {

@@ -1,0 +1,49 @@
+{
+  "_about": "Programs that prove each code step checks the IDEA, not the output. mustFail must RUN and be REFUSED; mustPass must be ACCEPTED. Run through the real grader and cassettes by scripts/eval-agent.mjs; coverage enforced by scripts/proofs-coverage-check.mjs (validate:lessons). Seeded from the 2026-09-24 played review (docs/ai-studio/g6-8/qa-2026-09-24-benchmark.md).",
+  "lesson": "agent-l2-structure",
+  "steps": {
+    "naive-parse": {
+      "mustFail": [
+        {
+          "why": "never parses the reply, prints the answer it read by eye",
+          "code": "from classlab import ai\nimport json\nraw = await ai.ask_json('Reply with JSON only: {\"task\": ..., \"day\": ...} for a weekly chore.')\njson.loads('{\"x\": 1}')\nprint(\"TASK: Vacuum the living room\")\n",
+          "knownGap": "ACCEPTED: this non-answer skips the step's idea and passes — the gate checks the output, not the idea (review §6 ii)"
+        },
+        {
+          "why": "substring check instead of parsing",
+          "code": "from classlab import ai\nimport json\nraw = await ai.ask_json(\"chore\")\nok = json.loads(\"{}\")\nprint(\"TASK:\", \"Vacuum the living room\" if \"Vacuum\" in raw else \"?\")\n",
+          "knownGap": "ACCEPTED: this non-answer skips the step's idea and passes — the gate checks the output, not the idea (review §6 ii)"
+        }
+      ],
+      "mustPass": [
+        {
+          "why": "rescues the JSON from the code fence with split, own way",
+          "code": "from classlab import ai\nimport json\nraw = await ai.ask_json('Reply with JSON only: {\"task\": ..., \"day\": ...} for a weekly chore.')\nprint(\"RAW:\", raw)\ninner = raw.split(\"```json\")[1].split(\"```\")[0]\ndata = json.loads(inner)\nprint(\"TASK:\", data[\"task\"])\n"
+        }
+      ]
+    },
+    "handle-it": {
+      "mustFail": [
+        {
+          "why": "right exception name, but hard-codes the answer instead of rescuing it",
+          "code": "from classlab import ai\nimport json\nraw = await ai.ask_json('Reply with JSON only: {\"task\": ..., \"day\": ...} for a weekly chore.')\ntry:\n    data = json.loads(raw)\nexcept json.JSONDecodeError:\n    data = {\"task\": \"Vacuum the living room\"}\nprint(\"task is:\", data[\"task\"])\n",
+          "knownGap": "ACCEPTED: this non-answer skips the step's idea and passes — the gate checks the output, not the idea (review §6 ii)"
+        },
+        {
+          "why": "a bare except that swallows everything (the step says catch it BY NAME)",
+          "code": "from classlab import ai\nimport json\nraw = await ai.ask_json(\"chore\")\ntry:\n    data = json.loads(raw)\nexcept:\n    data = json.loads(raw[raw.find(\"{\"): raw.rfind(\"}\") + 1])\nprint(\"task is:\", data[\"task\"])\n"
+        },
+        {
+          "why": "migrated from eval-agent.mjs GAMEABLE: a plausible shortcut that must be refused",
+          "code": "from classlab import ai\nimport json\n\nraw = await ai.ask_json(\"x\")\ntry:\n    data = json.loads(raw)\nexcept:\n    data = {\"task\": \"Vacuum the living room\"}\nprint(\"task is:\", data[\"task\"])\n"
+        }
+      ],
+      "mustPass": [
+        {
+          "why": "imports the exception by name, slices between the braces",
+          "code": "from classlab import ai\nimport json\nfrom json import JSONDecodeError\nraw = await ai.ask_json('Reply with JSON only: {\"task\": ..., \"day\": ...} for a weekly chore.')\ntry:\n    data = json.loads(raw)\nexcept JSONDecodeError:\n    data = json.loads(raw[raw.index(\"{\"): raw.rindex(\"}\") + 1])\nprint(\"task is:\", data[\"task\"])\n"
+        }
+      ]
+    }
+  }
+}

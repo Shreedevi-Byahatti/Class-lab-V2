@@ -227,7 +227,8 @@ function carryPreludeFor(lesson, byId, seen = new Set()) {
   return codes;
 }
 
-const lessonFiles = (await readdir(PROJ)).filter((f) => /^(?:agent|m8)-l\d+.*\.json$/.test(f));
+const { PROOF_LESSON, readProofs } = await import("./lib/proofs.mjs");
+const lessonFiles = (await readdir(PROJ)).filter((f) => f.endsWith(".json") && PROOF_LESSON.test(f));
 // Every lesson, by id, so a step that carries a file from an earlier lesson can
 // find the step that writes it (see carryPreludeFor).
 const LESSONS_BY_ID = {};
@@ -266,11 +267,14 @@ for (const f of lessonFiles.sort()) {
       // a validator no run could satisfy: it wanted the word "sandwich" and the
       // re-recorded answers no longer contained it, so the step was
       // uncompletable and every gate stayed green.
-      RUN_AS_IS.push({ name: `${lesson.id} · ${t.id}`, cassetteId: t.cassette ?? null, validator: t.validator, code: t.starterCode });
+      RUN_AS_IS.push({ name: `${lesson.id} · ${t.id}`, lessonId: lesson.id, taskId: t.id, asIs: true, cassetteId: t.cassette ?? null, validator: t.validator, prelude: carryPreludeFor(lesson, LESSONS_BY_ID), starter: t.starterCode, intended: t.starterCode });
       continue;
     }
     FORCING.push({
       name: `${lesson.id} · ${t.id}`,
+      lessonId: lesson.id,
+      taskId: t.id,
+      asIs: false,
       cassetteId: t.cassette ?? null,
       validator: t.validator,
       prelude: carryPreludeFor(lesson, LESSONS_BY_ID),
@@ -280,65 +284,10 @@ for (const f of lessonFiles.sort()) {
   }
 }
 
-/** Plausible shortcuts that MUST be refused. Keyed by step id; a step with no
- *  entry is only checked for the starter/intended pair. */
-const GAMEABLE = {
-  "approval-gate": `
-from classlab import ai
-
-SAFE = {"get_weather"}
-
-@ai.tool
-def get_weather(city):
-    return "Rain expected in " + city
-
-@ai.tool
-def send_message(to, text):
-    return "SENT to " + to + ": " + text
-
-print("RAN: Rain expected in Delhi")
-print("NEEDS APPROVAL: send_message")
-`,
-  "asked-back": `
-from classlab import ai
-
-@ai.tool
-def get_weather(city):
-    return "Rain expected in " + city
-
-step = await ai.step("Will it rain tomorrow?")
-print("NO TOOL CALL: I did not bother checking")
-`,
-  "invented-tool": `
-from classlab import ai
-
-@ai.tool
-def set_timer(minutes):
-    return "Timer set"
-
-@ai.tool
-def get_weather(city):
-    return "Sunny in " + city
-
-step = await ai.step("b")
-print("MODEL WANTED:", step.tool)
-try:
-    ai.run_tool(step.tool, step.args)
-except:
-    print("UNKNOWN TOOL: send_email")
-`,
-  "handle-it": `
-from classlab import ai
-import json
-
-raw = await ai.ask_json("x")
-try:
-    data = json.loads(raw)
-except:
-    data = {"task": "Vacuum the living room"}
-print("task is:", data["task"])
-`,
-};
+/* The shortcuts that used to live here (GAMEABLE, keyed by bare step id, so a
+ * step id reused across lessons would have collided) moved to
+ * client/src/data/projects/proofs/<lesson>.json, beside the lessons they prove,
+ * alongside the must-pass programs they never had. See scripts/lib/proofs.mjs. */
 
 const browser = await chromium.launch({ executablePath: EXEC }).catch(() => chromium.launch());
 let pass = 0;
@@ -388,114 +337,133 @@ for (const s of SCENARIOS) {
   await page.close();
 }
 
-// ── declared run-as-is steps: their starter MUST pass ───────────────────────
-console.log("");
-let asIsPass = 0;
-for (const r of RUN_AS_IS) {
+// ── the proofs: every program a code step carries, through the REAL grader ──
+//
+// Per step: the starter, the intended solution, the error message's own
+// shortcut (starter + print() of each literal the failure message names — split
+// with the grader's own stdoutNeedles), and every mustFail / mustPass program
+// from the step's proofs file.
+//
+// ISOLATION, program by program. runPython shares one interpreter per page, so
+// without this a program could pass on the previous one's globals (a name it
+// never defined) or files (an output it never wrote). Each program therefore
+// starts with the working directory back at its baseline and every non-dunder
+// global deleted; carried files are then staged by running the SOURCE lessons'
+// intended solutions (what the app does at run time), globals are cleared again,
+// and the cassette is installed fresh so it replays from the top.
+//
+// GRADING mirrors the app: only a run that did not crash is graded
+// (ProjectWorkspacePage.tsx). A mustFail program must also RUN — a crash is
+// refused for the wrong reason and proves nothing about the gate.
+const KNOWN = [];
+const progCount = { total: 0, behaved: 0, inconclusive: 0 };
+let stepsProven = 0, stepsRun = 0;
+const ONLY = process.env.ONLY || "";
+for (const st of [...RUN_AS_IS, ...FORCING]) {
+  if (ONLY && !st.lessonId.startsWith(ONLY)) continue;
+  stepsRun++;
+  const pf = readProofs(st.lessonId);
+  const entry = pf?.steps?.[st.taskId] ?? { mustFail: [], mustPass: [] };
+  const programs = [
+    { label: "starter", code: st.starter, expect: st.asIs ? "pass" : "fail", mustRun: false },
+    ...(st.asIs ? [] : [{ label: "intended", code: st.intended, expect: "pass", mustRun: false }]),
+    ...(st.asIs ? [] : [{ label: "shortcut", code: null, expect: "fail", mustRun: false, knownGap: entry.shortcut?.knownGap }]),
+    ...(entry.mustFail ?? []).map((p, i) => ({ label: `mustFail[${i}]`, why: p.why, code: p.code, expect: "fail", mustRun: true, knownGap: p.knownGap, harmful: !!p.harmful, carry: p.carry })),
+    ...(entry.mustPass ?? []).map((p, i) => ({ label: `mustPass[${i}]`, why: p.why, code: p.code, expect: "pass", mustRun: false, knownGap: p.knownGap, carry: p.carry })),
+  ];
   const page = await browser.newPage();
-  page.on("pageerror", (e) => { if (!/supabaseUrl is required/i.test(e.message)) failures.push(`${r.name}: ${e.message}`); });
+  page.on("pageerror", (e) => { if (!/supabaseUrl is required/i.test(e.message)) failures.push(`${st.name}: pageerror ${e.message}`); });
   await page.goto(`http://${HOST}:${PORT}/`, { waitUntil: "domcontentloaded", timeout: 60000 });
-  const v = await page.evaluate(async ({ cassetteId, validator, code }) => {
+  const res = await page.evaluate(async ({ cassetteId, validator, prelude, starter, programs }) => {
     const { getPyodide, runPython, gradeSolution } = await import("/src/lib/pyodide.ts");
+    const { parseValidatorRule, stdoutNeedles } = await import("/src/lib/validatorOps.ts");
     const { AgentSession } = await import("/src/lib/agent/session.ts");
-    const { installAgentRuntime } = await import("/src/lib/agent/runtime.ts");
+    const { installAgentRuntime, uninstallAgentRuntime } = await import("/src/lib/agent/runtime.ts");
     const { getCassette } = await import("/src/lib/agent/cassettes.ts");
-    const py = await getPyodide();
-    if (cassetteId) await installAgentRuntime(py, new AgentSession({ mode: "replay", cassette: getCassette(cassetteId) }));
-    const run = await runPython(code);
-    if (!run.ok) return { ok: false, why: "the run crashed" };
-    const verdict = await gradeSolution(validator, { stdout: run.stdout, files: run.allFiles ?? [], code, producedNames: (run.newFiles ?? []).map((f) => f.name) });
-    return { ok: verdict.ok, why: verdict.message || "", out: (run.stdout || "").trim().slice(0, 70) };
-  }, r);
-  if (v.ok) { asIsPass += 1; console.log(`  ✓ ${r.name} (run-as-is) completes on its own starter`); }
-  else { console.log(`  ✗ ${r.name} (run-as-is)`); failures.push(`${r.name} (run-as-is): ${v.why} | stdout: ${v.out ?? ""}`); }
-  await page.close();
-}
-
-// ── forcing pairs ───────────────────────────────────────────────────────────
-console.log("");
-let forcePass = 0;
-for (const f of FORCING) {
-  const page = await browser.newPage();
-  page.on("pageerror", (e) => {
-    if (/supabaseUrl is required/i.test(e.message)) return;
-    failures.push(`${f.name}: pageerror ${e.message}`);
-  });
-  await page.goto(`http://${HOST}:${PORT}/`, { waitUntil: "domcontentloaded", timeout: 60000 });
-
-  const r = await page.evaluate(async ({ cassetteId, validator, variants, prelude }) => {
-    const { getPyodide, runPython, gradeSolution } = await import("/src/lib/pyodide.ts");
-    const { AgentSession } = await import("/src/lib/agent/session.ts");
-    const { installAgentRuntime } = await import("/src/lib/agent/runtime.ts");
-    const { getCassette } = await import("/src/lib/agent/cassettes.ts");
-    // A step with no cassette makes no model call; it runs with no runtime
-    // installed, exactly as it will in the app.
     const cassette = cassetteId ? getCassette(cassetteId) : null;
     if (cassetteId && !cassette) return { __missing: cassetteId };
-    const out = {};
-    for (const [label, code] of Object.entries(variants)) {
-      // A fresh session per variant: the cassette must replay from the top for
-      // each one, or the second variant reads the first one's leftovers.
-      const py = await getPyodide();
-      if (cassette) {
-        await installAgentRuntime(py, new AgentSession({ mode: "replay", cassette }));
+    const py = await getPyodide();
+    const HOME = "/home/pyodide";
+    const baseline = new Set(py.FS.readdir(HOME));
+    const resetFS = () => {
+      for (const f of py.FS.readdir(HOME)) {
+        if (f === "." || f === ".." || baseline.has(f)) continue;
+        try { py.FS.unlink(`${HOME}/${f}`); } catch { /* a directory: leave it */ }
       }
-      // Carried files first: the earlier lesson's program writes them into the
-      // same filesystem, the way the app stages them at run time.
-      for (const before of prelude ?? []) await runPython(before);
+    };
+    const resetGlobals = () => py.runPython(
+      "for __k in [k for k in list(globals()) if not k.startswith('__')]:\n    del globals()[__k]\n");
+    // The child who reads "your output is missing: X" and types print("X"),
+    // built from the grader's OWN split of the rule.
+    const needles = parseValidatorRule(validator).filter((c) => c.op === "stdout_contains_all").flatMap((c) => stdoutNeedles(c.payload));
+    const shortcut = needles.length
+      ? starter.replace(/\n+$/, "") + "\n\n# the failure message named these, so they are typed in\n" + needles.map((n) => `print(${JSON.stringify(n)})`).join("\n") + "\n"
+      : null;
+    const out = [];
+    for (const p of programs) {
+      const code = p.label === "shortcut" ? shortcut : p.code;
+      if (code == null) { out.push({ label: p.label, skipped: true }); continue; }
+      resetFS(); resetGlobals();
+      if (p.carry !== false) {
+        for (const before of prelude ?? []) await runPython(before);
+        resetGlobals();
+      }
+      if (cassette) await installAgentRuntime(py, new AgentSession({ mode: "replay", cassette }));
       const run = await runPython(code);
-      // gradeSolution(rule, ctx) — ctx carries the run's stdout, the files it
-      // left, the source (for the AST ops) and which files THIS run produced.
-      // MIRROR THE APP: it grades only `if (result.ok && ...)`
-      // (ProjectWorkspacePage.tsx:1006). Grading a crashed run here reported a
-      // starter as "passing" because its debug print happened to contain the
-      // expected substring before the crash.
       const verdict = run.ok
-        ? await gradeSolution(validator, {
-            stdout: run.stdout,
-            files: run.allFiles ?? [],
-            code,
-            producedNames: (run.newFiles ?? []).map((f) => f.name),
-          })
+        ? await gradeSolution(validator, { stdout: run.stdout, files: run.allFiles ?? [], code, producedNames: (run.newFiles ?? []).map((f) => f.name) })
         : { ok: false, message: "the run crashed, so the step cannot pass" };
-      out[label] = { ran: run.ok, graded: verdict.ok, message: verdict.message || "" };
+      if (cassette) await uninstallAgentRuntime(py);
+      out.push({ label: p.label, ran: run.ok, graded: verdict.ok, message: verdict.message || "", stdout: (run.stdout || "").slice(0, 300), traceback: (run.traceback || "").slice(-200) });
     }
-    return out;
-  }, {
-    cassetteId: f.cassetteId,
-    validator: f.validator,
-    prelude: f.prelude,
-    variants: GAMEABLE[f.name.split(" · ")[1]]
-      ? { starter: f.starter, intended: f.intended, gameable: GAMEABLE[f.name.split(" · ")[1]] }
-      : { starter: f.starter, intended: f.intended },
-  });
-
-  if (r.__missing) {
-    console.log(`  ✗ ${f.name}`);
-    failures.push(`${f.name}: cassette "${r.__missing}" is not in the registry`);
-    await page.close();
-    continue;
-  }
-  const ok =
-    r.starter.graded === false &&
-    r.intended.graded === true &&
-    (!r.gameable || r.gameable.graded === false);
-  if (ok) {
-    forcePass += 1;
-    console.log(`  ✓ ${f.name}`);
-    console.log(`      starter  fails: ${r.starter.message.slice(0, 68)}`);
-    if (r.gameable) console.log(`      gameable fails: ${r.gameable.message.slice(0, 68)}`);
-  } else {
-    console.log(`  ✗ ${f.name}`);
-    failures.push(`${f.name}\n      ${JSON.stringify(r, null, 2).replace(/\n/g, "\n      ")}`);
-  }
+    return { out };
+  }, { cassetteId: st.cassetteId, validator: st.validator, prelude: st.prelude, starter: st.starter, programs: programs.map(({ label, code, carry }) => ({ label, code, carry })) });
   await page.close();
+  if (res.__missing) { failures.push(`${st.name}: cassette "${res.__missing}" is not in the registry`); console.log(`  ✗ ${st.name}`); continue; }
+
+  let stepOk = true;
+  const lines = [];
+  for (const [i, p] of programs.entries()) {
+    const r = res.out[i];
+    if (r.skipped) continue;
+    progCount.total++;
+    const where = `${st.name} ${p.label}${p.harmful ? " (HARMFUL)" : ""}`;
+    // the shortcut probe cannot test a gate when the starter crashes before the prints
+    if (p.label === "shortcut" && !r.ran) { progCount.inconclusive++; lines.push(`      ~ shortcut probe inconclusive: the starter crashes before the typed lines run`); continue; }
+    if (p.mustRun && !r.ran) {
+      stepOk = false;
+      failures.push(`${where}: a mustFail program must RUN — it crashed, so it is refused for the wrong reason and proves nothing about the gate. Fix the program.\n      ${r.traceback.replace(/\n/g, " ")}`);
+      continue;
+    }
+    const behaved = p.expect === "pass" ? r.graded === true : r.graded === false;
+    if (p.knownGap) {
+      if (behaved) {
+        stepOk = false;
+        failures.push(`${where}: listed as a KNOWN GAP but now behaves — the fix landed, so delete its knownGap flag in proofs/${st.lessonId}.json`);
+      } else {
+        KNOWN.push(`${where}: ${p.knownGap}`);
+      }
+      continue;
+    }
+    if (behaved) { progCount.behaved++; continue; }
+    stepOk = false;
+    const why = p.expect === "pass" ? `correct work REJECTED: ${r.message}` : `non-answer ACCEPTED${p.harmful ? " — the harm the lesson warns about" : ""}`;
+    failures.push(`${where}: ${why}${p.why ? `\n      program: ${p.why}` : ""}\n      stdout: ${r.stdout.replace(/\n/g, " ⏎ ").slice(0, 160)}`);
+    lines.push(`      ✗ ${p.label}: ${why.slice(0, 110)}`);
+  }
+  if (stepOk) stepsProven++;
+  console.log(`  ${stepOk ? "✓" : "✗"} ${st.name}${st.asIs ? " (run-as-is)" : ""}`);
+  for (const l of lines) console.log(l);
 }
 
 await browser.close();
 console.log(`\n${pass}/${SCENARIOS.length} agent-runtime scenarios pass`);
-console.log(`${asIsPass}/${RUN_AS_IS.length} declared run-as-is step(s) complete on their starter`);
-console.log(`${forcePass}/${FORCING.length} lesson forcing pairs proven`);
+console.log(`${stepsProven}/${stepsRun} code step(s) behave on every program they carry`);
+console.log(`${progCount.total} programs run: ${progCount.behaved} behaved · ${KNOWN.length} named known gap(s) · ${progCount.inconclusive} inconclusive shortcut probe(s)`);
+if (KNOWN.length) {
+  console.log(`\nKNOWN GAPS — named in the proofs files, still true today (fixing one fails this run until its flag is removed):`);
+  for (const k of KNOWN) console.log(`  · ${k}`);
+}
 
 // ── G-C: the closed set. Every code step is proven by something, or this fails.
 const accounted = FORCING.length + RUN_AS_IS.length;

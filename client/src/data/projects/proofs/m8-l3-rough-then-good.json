@@ -1,0 +1,37 @@
+{
+  "_about": "Programs that prove each code step checks the IDEA, not the output. mustFail must RUN and be REFUSED; mustPass must be ACCEPTED. Run through the real grader and cassettes by scripts/eval-agent.mjs; coverage enforced by scripts/proofs-coverage-check.mjs (validate:lessons). Seeded from the 2026-09-24 played review (docs/ai-studio/g6-8/qa-2026-09-24-benchmark.md).",
+  "lesson": "m8-l3-rough-then-good",
+  "steps": {
+    "v1-rough": {
+      "mustFail": [
+        {
+          "why": "calls the model, then prints the ORIGINAL note as the \"tidy\" one",
+          "code": "from classlab import ai\nnote = \"washing machine man coming sat morning, need to be in\"\nawait ai.ask(\"hello\")\nprint(\"TIDY:\", note)\n",
+          "knownGap": "ACCEPTED: this non-answer skips the step's idea and passes — the gate checks the output, not the idea (review §6 ii)"
+        }
+      ],
+      "mustPass": [
+        {
+          "why": "own wording for the ask",
+          "code": "from classlab import ai\nnote = \"washing machine man coming sat morning, need to be in\"\ntidy = await ai.ask(\"Please turn this into a clear, tidy note: \" + note)\nprint(\"TIDY:\", tidy)\n"
+        }
+      ]
+    },
+    "write-cases": {
+      "mustFail": [
+        {
+          "why": "the starter's empty case pasted ten times",
+          "code": "import json\nCASES = [\n    {\"note\": \"\", \"must_have\": \"\"}, {\"note\": \"\", \"must_have\": \"\"}, {\"note\": \"\", \"must_have\": \"\"},\n    {\"note\": \"\", \"must_have\": \"\"}, {\"note\": \"\", \"must_have\": \"\"}, {\"note\": \"\", \"must_have\": \"\"},\n    {\"note\": \"\", \"must_have\": \"\"}, {\"note\": \"\", \"must_have\": \"\"}, {\"note\": \"\", \"must_have\": \"\"},\n    {\"note\": \"\", \"must_have\": \"\"},\n]\nfor c in CASES:\n    print(c[\"note\"][:40], \"-> must keep:\", c[\"must_have\"])\nwith open(\"eval_cases.json\", \"w\") as f:\n    json.dump(CASES, f)\nprint(\"cases ready\")\n",
+          "knownGap": "ACCEPTED: this non-answer skips the step's idea and passes — the gate checks the output, not the idea (review §6 ii)"
+        }
+      ],
+      "mustPass": [
+        {
+          "why": "ten real cases and the json save the YOUR TURN asks for",
+          "code": "import json\n\nCASES = [\n    {\"note\": \"milk eggs, call gran, bins tues\", \"must_have\": \"Tuesday\"},\n    {\"note\": \"dentist thurs 3pm, ask about trip money\", \"must_have\": \"Thursday\"},\n    {\"note\": \"washing machine man sat morning, need to be in\", \"must_have\": \"Saturday\"},\n    {\"note\": \"ring the vet about biscuit, return library books\", \"must_have\": \"Biscuit\"},\n    {\"note\": \"car service due, mot expires end of month\", \"must_have\": \"MOT\"},\n    {\"note\": \"school shoes for sam, pe kit named\", \"must_have\": \"Sam\"},\n    {\"note\": \"gas meter reading, switch tariff\", \"must_have\": \"meter\"},\n    {\"note\": \"mum bday sunday, card, flowers\", \"must_have\": \"Sunday\"},\n    {\"note\": \"leak under sink, call plumber\", \"must_have\": \"plumber\"},\n    {\"note\": \"passport photos, post office by friday\", \"must_have\": \"Friday\"},\n]\nfor c in CASES:\n    print(c[\"note\"][:40], \"-> must keep:\", c[\"must_have\"])\nwith open(\"eval_cases.json\", \"w\") as f:\n    json.dump(CASES, f)\n",
+          "knownGap": "REJECTED correct work with: \"your output is missing: cases ready.\" — the gate wants something the instruction never asks for (review §6 i)"
+        }
+      ]
+    }
+  }
+}

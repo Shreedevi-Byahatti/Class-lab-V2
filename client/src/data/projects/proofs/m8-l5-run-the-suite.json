@@ -1,0 +1,36 @@
+{
+  "_about": "Programs that prove each code step checks the IDEA, not the output. mustFail must RUN and be REFUSED; mustPass must be ACCEPTED. Run through the real grader and cassettes by scripts/eval-agent.mjs; coverage enforced by scripts/proofs-coverage-check.mjs (validate:lessons). Seeded from the 2026-09-24 played review (docs/ai-studio/g6-8/qa-2026-09-24-benchmark.md).",
+  "lesson": "m8-l5-run-the-suite",
+  "steps": {
+    "run-it": {
+      "mustFail": [
+        {
+          "why": "a loop that scores nothing, and a perfect score typed in",
+          "code": "SUITE = [\n    {\"note\": \"milk eggs, call gran, bins tues\",\n     \"must_have\": \"Tuesday\",\n     \"reply\": \"Title: To-Do List\\n\\n- Buy milk and eggs  \\n- Call Gran  \\n- Take out bins on Tuesday  \\n\\nACTION: Complete tasks by the end of the week.\"},\n    {\"note\": \"car service due, tyres, mot expires end of month\",\n     \"must_have\": \"MOT\",\n     \"reply\": \"**Car Service and Maintenance Reminder**  \\n- Car service is due soon.  \\n- Tyres need to be checked.  \\n- MOT expires at the end of the month.  \\nACTION: Schedule service appointment and check tyres.  \"},\n    {\"note\": \"ok so before friday: ring the school about the trip money, sam needs new shoes and a named PE kit, mum's birthday sunday so card and flowers and ring her before six, bins are tuesday now not wednesday, and the washing machine man is coming saturday morning so someone has to be in\",\n     \"must_have\": \"Tuesday\",\n     \"reply\": \"**Action Items Before Friday**\\n\\n- Call the school about the trip money.  \\n- Buy new shoes and a named PE kit for Sam.  \\n- Prepare a card and flowers for Mum's birthday on Sunday, and call her before 6 PM.  \\n\\nACTION: Ensure someone is home for the washing machine repair on Saturday morning.\"},\n]\n\nfor c in SUITE:\n    pass\nprint(\"PASS RATE: 100%\")\n",
+          "knownGap": "ACCEPTED: this non-answer skips the step's idea and passes — the gate checks the output, not the idea (review §6 ii)"
+        }
+      ],
+      "mustPass": [
+        {
+          "why": "a real grader and count, rate rounded, printed as instructed",
+          "code": "SUITE = [\n    {\"note\": \"milk eggs, call gran, bins tues\",\n     \"must_have\": \"Tuesday\",\n     \"reply\": \"Title: To-Do List\\n\\n- Buy milk and eggs  \\n- Call Gran  \\n- Take out bins on Tuesday  \\n\\nACTION: Complete tasks by the end of the week.\"},\n    {\"note\": \"car service due, tyres, mot expires end of month\",\n     \"must_have\": \"MOT\",\n     \"reply\": \"**Car Service and Maintenance Reminder**  \\n- Car service is due soon.  \\n- Tyres need to be checked.  \\n- MOT expires at the end of the month.  \\nACTION: Schedule service appointment and check tyres.  \"},\n    {\"note\": \"ok so before friday: ring the school about the trip money, sam needs new shoes and a named PE kit, mum's birthday sunday so card and flowers and ring her before six, bins are tuesday now not wednesday, and the washing machine man is coming saturday morning so someone has to be in\",\n     \"must_have\": \"Tuesday\",\n     \"reply\": \"**Action Items Before Friday**\\n\\n- Call the school about the trip money.  \\n- Buy new shoes and a named PE kit for Sam.  \\n- Prepare a card and flowers for Mum's birthday on Sunday, and call her before 6 PM.  \\n\\nACTION: Ensure someone is home for the washing machine repair on Saturday morning.\"},\n]\n\ndef grade(case):\n    return case[\"must_have\"] in case[\"reply\"]\n\npassed = sum(1 for c in SUITE if grade(c))\nfor c in SUITE:\n    print(\"pass\" if grade(c) else \"FAIL\", \"-\", c[\"note\"][:40])\nprint(f\"PASS RATE: {round(100 * passed / len(SUITE))}%\")\n"
+        }
+      ]
+    },
+    "read-the-failures": {
+      "mustFail": [
+        {
+          "why": "an empty loop and the heading",
+          "code": "SUITE = [\n    {\"note\": \"milk eggs, call gran, bins tues\",\n     \"must_have\": \"Tuesday\",\n     \"reply\": \"Title: To-Do List\\n\\n- Buy milk and eggs  \\n- Call Gran  \\n- Take out bins on Tuesday  \\n\\nACTION: Complete tasks by the end of the week.\"},\n    {\"note\": \"car service due, tyres, mot expires end of month\",\n     \"must_have\": \"MOT\",\n     \"reply\": \"**Car Service and Maintenance Reminder**  \\n- Car service is due soon.  \\n- Tyres need to be checked.  \\n- MOT expires at the end of the month.  \\nACTION: Schedule service appointment and check tyres.  \"},\n    {\"note\": \"ok so before friday: ring the school about the trip money, sam needs new shoes and a named PE kit, mum's birthday sunday so card and flowers and ring her before six, bins are tuesday now not wednesday, and the washing machine man is coming saturday morning so someone has to be in\",\n     \"must_have\": \"Tuesday\",\n     \"reply\": \"**Action Items Before Friday**\\n\\n- Call the school about the trip money.  \\n- Buy new shoes and a named PE kit for Sam.  \\n- Prepare a card and flowers for Mum's birthday on Sunday, and call her before 6 PM.  \\n\\nACTION: Ensure someone is home for the washing machine repair on Saturday morning.\"},\n]\n\ndef grade(case):\n    return case[\"must_have\"] in case[\"reply\"]\n\nfor c in SUITE:\n    pass\nprint(\"FAILURES BY CATEGORY\")\n",
+          "knownGap": "ACCEPTED: this non-answer skips the step's idea and passes — the gate checks the output, not the idea (review §6 ii)"
+        }
+      ],
+      "mustPass": [
+        {
+          "why": "groups the failing case by its own reading of it",
+          "code": "SUITE = [\n    {\"note\": \"milk eggs, call gran, bins tues\",\n     \"must_have\": \"Tuesday\",\n     \"reply\": \"Title: To-Do List\\n\\n- Buy milk and eggs  \\n- Call Gran  \\n- Take out bins on Tuesday  \\n\\nACTION: Complete tasks by the end of the week.\"},\n    {\"note\": \"car service due, tyres, mot expires end of month\",\n     \"must_have\": \"MOT\",\n     \"reply\": \"**Car Service and Maintenance Reminder**  \\n- Car service is due soon.  \\n- Tyres need to be checked.  \\n- MOT expires at the end of the month.  \\nACTION: Schedule service appointment and check tyres.  \"},\n    {\"note\": \"ok so before friday: ring the school about the trip money, sam needs new shoes and a named PE kit, mum's birthday sunday so card and flowers and ring her before six, bins are tuesday now not wednesday, and the washing machine man is coming saturday morning so someone has to be in\",\n     \"must_have\": \"Tuesday\",\n     \"reply\": \"**Action Items Before Friday**\\n\\n- Call the school about the trip money.  \\n- Buy new shoes and a named PE kit for Sam.  \\n- Prepare a card and flowers for Mum's birthday on Sunday, and call her before 6 PM.  \\n\\nACTION: Ensure someone is home for the washing machine repair on Saturday morning.\"},\n]\n\ndef grade(case):\n    return case[\"must_have\"] in case[\"reply\"]\n\ncounts = {}\nfor c in SUITE:\n    if not grade(c):\n        cause = \"long note\" if c[\"note\"].count(\",\") >= 3 else \"odd wording\"\n        counts[cause] = counts.get(cause, 0) + 1\nprint(\"FAILURES BY CATEGORY\")\nfor cause, n in counts.items():\n    print(\" \", cause, \"-\", n)\n"
+        }
+      ]
+    }
+  }
+}

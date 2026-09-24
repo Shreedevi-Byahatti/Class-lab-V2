@@ -1,0 +1,40 @@
+{
+  "_about": "Programs that prove each code step checks the IDEA, not the output. mustFail must RUN and be REFUSED; mustPass must be ACCEPTED. Run through the real grader and cassettes by scripts/eval-agent.mjs; coverage enforced by scripts/proofs-coverage-check.mjs (validate:lessons). Seeded from the 2026-09-24 played review (docs/ai-studio/g6-8/qa-2026-09-24-benchmark.md).",
+  "lesson": "m8-l6-beat-the-noise",
+  "steps": {
+    "three-runs": {
+      "mustFail": [
+        {
+          "why": "an empty loop and an impossible wobble",
+          "code": "MUST_HAVE = [\"Sunday\", \"Tuesday\", \"Sam\", \"Thursday\", \"Biscuit\", \"Gran\"]\n\nRUNS = [\n    # run 1 of the SAME prompt, nothing changed\n    [\n        \"**To-Do Before Friday**  \\n- Call the school about the trip money  \\n- Buy new shoes and a named PE kit for Sam  \\n- Get a card and flowers for Mum's birthday, and call her before 6 PM  \\n\\nACTION: Ensure someone is home for the washing machine technician Saturday morning.\",\n        \"### To-Do List\\n\\n- Buy milk, eggs, bread, butter, and cat food (biscuit brand)  \\n- Pick up prescription and inquire about overdue library books  \\n- Confirm with gran if she still needs a lift on Sunday  \\n\\nACTION: Dentist appointment on Thursday at 3 PM.\",\n    ],\n    # run 2 of the SAME prompt, nothing changed\n    [\n        \"**To-Do List Before Friday**  \\n- Call the school about the trip money  \\n- Buy new shoes and a named PE kit for Sam  \\n- Purchase a card and flowers for Mum's birthday, and call her before six  \\n\\nACTION: Ensure someone is home for the washing machine repairman on Saturday morning.\",\n        \"### To-Do List\\n\\n- Buy milk, eggs, bread, and butter  \\n- Pick up prescription and check on library books  \\n- Ask gran if she still needs a lift on Sunday  \\n\\nACTION: Confirm dentist appointment for Thursday at 3pm.\",\n    ],\n    # run 3 of the SAME prompt, nothing changed\n    [\n        \"**To-Do List Before Friday**\\n\\n- Call the school about the trip money.  \\n- Buy new shoes and a named PE kit for Sam.  \\n- Prepare a card and flowers for Mum's birthday, and call her before 6 PM.  \\n\\nACTION: Ensure someone is home for the washing machine repair on Saturday morning.\",\n        \"Title: To-Do List\\n\\n- Buy milk, eggs, bread, butter, and cat food (biscuit's preferred)  \\n- Pick up prescription and check on overdue library books  \\n- Confirm with Gran about the lift on Sunday  \\n\\nACTION: Dentist appointment is now on Thursday at 3 PM.\",\n    ],\n]\n\nfor r in RUNS:\n    pass\nprint(\"WOBBLE: 99 to 0\")\n",
+          "knownGap": "ACCEPTED: this non-answer skips the step's idea and passes — the gate checks the output, not the idea (review §6 ii)"
+        }
+      ],
+      "mustPass": [
+        {
+          "why": "grades exactly as lesson 5 taught (case-sensitive `in`)",
+          "code": "MUST_HAVE = [\"Sunday\", \"Tuesday\", \"Sam\", \"Thursday\", \"Biscuit\", \"Gran\"]\n\nRUNS = [\n    # run 1 of the SAME prompt, nothing changed\n    [\n        \"**To-Do Before Friday**  \\n- Call the school about the trip money  \\n- Buy new shoes and a named PE kit for Sam  \\n- Get a card and flowers for Mum's birthday, and call her before 6 PM  \\n\\nACTION: Ensure someone is home for the washing machine technician Saturday morning.\",\n        \"### To-Do List\\n\\n- Buy milk, eggs, bread, butter, and cat food (biscuit brand)  \\n- Pick up prescription and inquire about overdue library books  \\n- Confirm with gran if she still needs a lift on Sunday  \\n\\nACTION: Dentist appointment on Thursday at 3 PM.\",\n    ],\n    # run 2 of the SAME prompt, nothing changed\n    [\n        \"**To-Do List Before Friday**  \\n- Call the school about the trip money  \\n- Buy new shoes and a named PE kit for Sam  \\n- Purchase a card and flowers for Mum's birthday, and call her before six  \\n\\nACTION: Ensure someone is home for the washing machine repairman on Saturday morning.\",\n        \"### To-Do List\\n\\n- Buy milk, eggs, bread, and butter  \\n- Pick up prescription and check on library books  \\n- Ask gran if she still needs a lift on Sunday  \\n\\nACTION: Confirm dentist appointment for Thursday at 3pm.\",\n    ],\n    # run 3 of the SAME prompt, nothing changed\n    [\n        \"**To-Do List Before Friday**\\n\\n- Call the school about the trip money.  \\n- Buy new shoes and a named PE kit for Sam.  \\n- Prepare a card and flowers for Mum's birthday, and call her before 6 PM.  \\n\\nACTION: Ensure someone is home for the washing machine repair on Saturday morning.\",\n        \"Title: To-Do List\\n\\n- Buy milk, eggs, bread, butter, and cat food (biscuit's preferred)  \\n- Pick up prescription and check on overdue library books  \\n- Confirm with Gran about the lift on Sunday  \\n\\nACTION: Dentist appointment is now on Thursday at 3 PM.\",\n    ],\n]\n\ndef score(outputs):\n    joined = \" \".join(outputs)\n    return sum(1 for word in MUST_HAVE if word in joined)\n\nscores = []\nfor i, outputs in enumerate(RUNS):\n    s = score(outputs)\n    scores.append(s)\n    print(\"run\", i + 1, \"scored\", s, \"of\", len(MUST_HAVE))\nprint(\"WOBBLE:\", max(scores), \"to\", min(scores))\n"
+        }
+      ]
+    },
+    "beat-the-wobble": {
+      "mustFail": [
+        {
+          "why": "decides nothing, prints the verdict word",
+          "code": "if True:\n    print(\"REJECTED:\")\n",
+          "knownGap": "ACCEPTED: this non-answer skips the step's idea and passes — the gate checks the output, not the idea (review §6 ii)"
+        },
+        {
+          "why": "the honest misconception (it matched the best, so keep it)",
+          "code": "BEST_UNCHANGED = 5\nWORST_UNCHANGED = 4\nNEW_PROMPT_SCORE = 5\nif NEW_PROMPT_SCORE >= BEST_UNCHANGED:\n    print(\"KEPT: the new prompt matched the best score\")\n"
+        }
+      ],
+      "mustPass": [
+        {
+          "why": "compares against the range and rejects, with the reason",
+          "code": "BEST_UNCHANGED = 5\nWORST_UNCHANGED = 4\nNEW_PROMPT_SCORE = 5\nif NEW_PROMPT_SCORE <= BEST_UNCHANGED:\n    print(\"REJECTED: a 5 is inside the old prompt's own range of 4 to 5, so it proves nothing\")\nelse:\n    print(\"KEPT: it beat the old prompt's best\")\n"
+        }
+      ]
+    }
+  }
+}

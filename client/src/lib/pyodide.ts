@@ -1,7 +1,7 @@
 // Pyodide singleton + helpers.
 // Loaded from CDN via a global <script>; we just await window.loadPyodide().
 
-import { parseValidatorRule } from "./validatorOps";
+import { parseValidatorRule, stdoutNeedles } from "./validatorOps";
 import { classifyProduced, snapshotEntry, type RunSnapshot, type PostRunFile } from "./runOutputs";
 import { decodePng, type RgbImage } from "./pngDecode";
 import { checkDiffBands, checkQuadrants } from "./artifactChecks";
@@ -538,7 +538,7 @@ export async function gradeSolution(
   for (const { op, payload } of clauses) {
     switch (op) {
       case "stdout_contains_all": {
-        const needles = payload.split(",").map((s) => s.trim()).filter(Boolean);
+        const needles = stdoutNeedles(payload);
         const missing = needles.filter((n) => !ctx.stdout.includes(n));
         if (missing.length) return { ok: false, message: `your output is missing: ${missing.join(", ")}.` };
         break;

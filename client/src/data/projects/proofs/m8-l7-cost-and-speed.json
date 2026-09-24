@@ -1,0 +1,41 @@
+{
+  "_about": "Programs that prove each code step checks the IDEA, not the output. mustFail must RUN and be REFUSED; mustPass must be ACCEPTED. Run through the real grader and cassettes by scripts/eval-agent.mjs; coverage enforced by scripts/proofs-coverage-check.mjs (validate:lessons). Seeded from the 2026-09-24 played review (docs/ai-studio/g6-8/qa-2026-09-24-benchmark.md).",
+  "lesson": "m8-l7-cost-and-speed",
+  "steps": {
+    "cost-model": {
+      "mustFail": [
+        {
+          "why": "returns 0, prints a dollar sign",
+          "code": "COST_PER_CALL = 0.0004\nCALLS_PER_WEEK = 8\n\ndef monthly_cost(cost_per_call, calls_per_week):\n    return 0\n\nprint(\"one user: $0\")\n",
+          "knownGap": "ACCEPTED: this non-answer skips the step's idea and passes — the gate checks the output, not the idea (review §6 ii)"
+        }
+      ],
+      "mustPass": [
+        {
+          "why": "correct maths, printed in words",
+          "code": "COST_PER_CALL = 0.0004\nCALLS_PER_WEEK = 8\n\ndef monthly_cost(cost_per_call, calls_per_week):\n    return cost_per_call * calls_per_week * 4.3\n\none = monthly_cost(COST_PER_CALL, CALLS_PER_WEEK)\nprint(\"one user:\", round(one, 4), \"dollars a month\")\nprint(\"thirty users:\", round(one * 30, 2), \"dollars a month\")\n",
+          "knownGap": "REJECTED correct work with: \"your printed output doesn't match what this step expects yet.\" — the gate wants something the instruction never asks for (review §6 i)"
+        },
+        {
+          "why": "correct maths with a dollar sign",
+          "code": "COST_PER_CALL = 0.0004\nCALLS_PER_WEEK = 8\n\ndef monthly_cost(cost_per_call, calls_per_week):\n    return cost_per_call * calls_per_week * 4.3\n\none = monthly_cost(COST_PER_CALL, CALLS_PER_WEEK)\nprint(f\"one user: ${one:.4f} a month\")\nprint(f\"thirty users: ${one * 30:.2f} a month\")\n"
+        }
+      ]
+    },
+    "cache-it": {
+      "mustFail": [
+        {
+          "why": "no cache: pays every time, then sets the counter by hand",
+          "code": "cache = {}\ncalls_made = 0\n\ndef tidy(note):\n    global calls_made\n    calls_made += 1\n    return \"tidied: \" + note\n\nfor note in [\"bins tues\", \"milk eggs\", \"bins tues\", \"bins tues\"]:\n    print(tidy(note))\nif True:\n    print(\"CACHE HIT\")\ncalls_made = 2\nprint(\"calls made:\", calls_made)\n",
+          "knownGap": "ACCEPTED: this non-answer skips the step's idea and passes — the gate checks the output, not the idea (review §6 ii)"
+        }
+      ],
+      "mustPass": [
+        {
+          "why": "a cache in its own words",
+          "code": "cache = {}\ncalls_made = 0\n\ndef tidy(note):\n    global calls_made\n    if note in cache:\n        print(\"CACHE HIT for\", note)\n        return cache[note]\n    calls_made += 1\n    cache[note] = \"tidied: \" + note\n    return cache[note]\n\nfor note in [\"bins tues\", \"milk eggs\", \"bins tues\", \"bins tues\"]:\n    print(tidy(note))\nprint(\"calls made:\", calls_made)\n"
+        }
+      ]
+    }
+  }
+}

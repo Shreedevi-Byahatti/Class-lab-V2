@@ -9,7 +9,7 @@
     "typecheck": "pnpm -r typecheck",
     "gen:concept-index": "node scripts/gen-concept-index.mjs",
     "gen:catalog": "node scripts/gen-catalog.mjs",
-    "validate:lessons": "pnpm check:gates-self-test && node scripts/gen-concept-index.mjs --check && node scripts/gen-catalog.mjs --check && node scripts/teacher-key-check.mjs && node scripts/gen-lesson-tiles.mjs --check && node scripts/vocabulary-check.mjs && node scripts/assessment-check.mjs && node scripts/format-check.mjs && node scripts/agent-visuals-check.mjs && node scripts/step-title-check.mjs && node scripts/hands-on-pacing-check.mjs && node scripts/cassette-check.mjs && node scripts/lesson-consistency-check.mjs && pnpm -F @class-lab/api exec tsx ../scripts/validate-lessons.ts",
+    "validate:lessons": "pnpm check:gates-self-test && node scripts/gen-concept-index.mjs --check && node scripts/gen-catalog.mjs --check && node scripts/teacher-key-check.mjs && node scripts/gen-lesson-tiles.mjs --check && node scripts/vocabulary-check.mjs && node scripts/assessment-check.mjs && node scripts/format-check.mjs && node scripts/agent-visuals-check.mjs && node scripts/proofs-coverage-check.mjs && node scripts/step-title-check.mjs && node scripts/hands-on-pacing-check.mjs && node scripts/cassette-check.mjs && node scripts/lesson-consistency-check.mjs && pnpm -F @class-lab/api exec tsx ../scripts/validate-lessons.ts",
     "check:teacher-key": "node scripts/teacher-key-check.mjs",
     "eval:trainer": "pnpm -F @class-lab/api exec tsx ../scripts/eval-trainer.ts",
     "check:doodle": "pnpm -F @class-lab/api exec tsx ../scripts/doodle-check.ts",
@@ -56,10 +56,11 @@
     "playtest:agent": "node scripts/agent-playtest.mjs",
     "playtest:agent:all": "node scripts/agent-playtest-all.mjs",
     "record:cassettes": "node scripts/record-cassettes.mjs",
-    "check:gates-self-test": "node scripts/blockly-inject-order-check.mjs --self-test && node scripts/step-title-check.mjs --self-test && node scripts/hands-on-pacing-check.mjs --self-test && node scripts/assessment-check.mjs --self-test && node scripts/vocabulary-check.mjs --self-test && node scripts/format-check.mjs --self-test",
+    "check:gates-self-test": "node scripts/blockly-inject-order-check.mjs --self-test && node scripts/step-title-check.mjs --self-test && node scripts/hands-on-pacing-check.mjs --self-test && node scripts/assessment-check.mjs --self-test && node scripts/vocabulary-check.mjs --self-test && node scripts/format-check.mjs --self-test && node scripts/proofs-coverage-check.mjs --self-test",
     "check:format": "node scripts/format-check.mjs",
     "check:pagelayout": "node scripts/page-layout-check.mjs",
-    "check:figureboxes": "node scripts/gen-figure-viewboxes.mjs --check"
+    "check:figureboxes": "node scripts/gen-figure-viewboxes.mjs --check",
+    "check:proofs": "node scripts/proofs-coverage-check.mjs"
   },
   "devDependencies": {
     "concurrently": "^9.0.1",

@@ -1,0 +1,67 @@
+{
+  "_about": "Programs that prove each code step checks the IDEA, not the output. mustFail must RUN and be REFUSED; mustPass must be ACCEPTED. Run through the real grader and cassettes by scripts/eval-agent.mjs; coverage enforced by scripts/proofs-coverage-check.mjs (validate:lessons). Seeded from the 2026-09-24 played review (docs/ai-studio/g6-8/qa-2026-09-24-benchmark.md).",
+  "lesson": "agent-l4-give-it-hands",
+  "steps": {
+    "the-gap": {
+      "mustFail": [
+        {
+          "why": "no model call at all, one word",
+          "code": "print(\"rain\")\n",
+          "knownGap": "ACCEPTED: this non-answer skips the step's idea and passes — the gate checks the output, not the idea (review §6 ii)"
+        },
+        {
+          "why": "no model call, the opposite claim",
+          "code": "print(\"no rain today\")\n",
+          "knownGap": "ACCEPTED: this non-answer skips the step's idea and passes — the gate checks the output, not the idea (review §6 ii)"
+        }
+      ],
+      "mustPass": [
+        {
+          "why": "asks its own unknowable question",
+          "code": "from classlab import ai\nprint(await ai.ask(\"What will the weather be in Delhi tomorrow at noon?\"))\n"
+        }
+      ]
+    },
+    "register-tool": {
+      "mustFail": [
+        {
+          "why": "ignores the model's choice and hard-codes the call (skips \"the model decides\")",
+          "code": "from classlab import ai\n\n@ai.tool\ndef get_weather(city):\n    return \"Rain in \" + city\n\nstep = await ai.step(\"Will it rain in Delhi today? You may call get_weather(city).\")\nprint(\"TOOL: get_weather\")\nprint(ai.run_tool(\"get_weather\", {\"city\": \"Delhi\"}))\n",
+          "knownGap": "ACCEPTED: this non-answer skips the step's idea and passes — the gate checks the output, not the idea (review §6 ii)"
+        },
+        {
+          "why": "tool never registered for the model; prints the words",
+          "code": "from classlab import ai\n\n@ai.tool\ndef get_weather(city):\n    return \"\"\n\nstep = await ai.step(\"x\")\nai.run_tool(\"get_weather\", {\"city\": \"\"})\nprint(\"TOOL: get_weather\")\nprint(\"Delhi\")\n",
+          "knownGap": "ACCEPTED: this non-answer skips the step's idea and passes — the gate checks the output, not the idea (review §6 ii)"
+        }
+      ],
+      "mustPass": [
+        {
+          "why": "\"return any sensible string\", exactly as the starter comment says",
+          "code": "from classlab import ai\n\n@ai.tool\ndef get_weather(city):\n    return \"It will be sunny with a light breeze.\"\n\nstep = await ai.step(\"Will it rain in Delhi today? You may call get_weather(city).\")\nprint(\"STEP:\", step.type)\nprint(\"TOOL:\", step.tool)\nprint(ai.run_tool(step.tool, step.args))\n",
+          "knownGap": "REJECTED correct work with: \"your output is missing: Delhi.\" — the gate wants something the instruction never asks for (review §6 i)"
+        },
+        {
+          "why": "same, but names the choice in its own words",
+          "code": "from classlab import ai\n\n@ai.tool\ndef get_weather(city):\n    return \"Rain expected in \" + city + \" this afternoon.\"\n\nstep = await ai.step(\"Will it rain in Delhi today? You may call get_weather(city).\")\nif step.type == \"tool_call\":\n    print(\"The model chose:\", step.tool)\n    print(\"Result:\", ai.run_tool(step.tool, step.args))\n",
+          "knownGap": "REJECTED correct work with: \"your output is missing: TOOL: get_weather.\" — the gate wants something the instruction never asks for (review §6 i)"
+        }
+      ]
+    },
+    "read-trace": {
+      "mustFail": [
+        {
+          "why": "calls trace() but never shows it; types the line",
+          "code": "from classlab import ai\n\n@ai.tool\ndef get_weather(city):\n    return \"Rain expected in \" + city + \" this afternoon.\"\n\nstep = await ai.step(\"Will it rain in Delhi today? You may call get_weather(city).\")\nif step.type == \"tool_call\":\n    print(\"ran:\", ai.run_tool(step.tool, step.args))\n\nai.trace()\nprint(\"tool_call get_weather\")\n",
+          "knownGap": "ACCEPTED: this non-answer skips the step's idea and passes — the gate checks the output, not the idea (review §6 ii)"
+        }
+      ],
+      "mustPass": [
+        {
+          "why": "stores the trace, then prints it with a label",
+          "code": "from classlab import ai\n\n@ai.tool\ndef get_weather(city):\n    return \"Rain expected in \" + city + \" this afternoon.\"\n\nstep = await ai.step(\"Will it rain in Delhi today? You may call get_weather(city).\")\nif step.type == \"tool_call\":\n    print(\"ran:\", ai.run_tool(step.tool, step.args))\n\nt = ai.trace()\nprint(\"TRACE:\", t)\n"
+        }
+      ]
+    }
+  }
+}
