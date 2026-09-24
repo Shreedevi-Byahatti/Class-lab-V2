@@ -276,6 +276,10 @@ export type PackCard = {
   tag?: string;
   /** conveyor packs: the card authored to be misread, the one a spare replaces (belt.ts) */
   bait?: boolean;
+  /** L6's census: which KIND of its class this card is ("boxy", "round head").
+   *  A shape kind, never a size: embed() crops to the ink, so size is
+   *  invisible to Hatch and a "tiny robots only" shelf would be no bias at all. */
+  kind?: string;
 };
 export type Pack = {
   id: string;
@@ -405,6 +409,57 @@ export const L1_FIRST_LOOK = {
   fed: ["crate-star-1", "crate-heart-1", "crate-star-2", "crate-heart-2"],
   probes: "blip-l1-probe",
 } as const;
+
+// ── L6 · The Unfair Machine: equal counts, one KIND ───────────────────────
+// The spec's first design was a COUNT skew (18 rockets / 6 robots). On this
+// engine that bites nowhere: every step runs k=1, there is no vote to
+// outnumber, and extra copies act only through coverage. So the unfairness
+// lives where the engine demonstrably responds: WHICH kinds are on the shelf.
+// Every set-piece below is proven in scripts/eval-trainer.ts (L6 section).
+const L6_KIND_NAMES = {
+  rocket: { base: "fins", alt: "boosters" },
+  robot: { base: "boxy", alt: "round head" },
+  donut: { base: "plain", alt: "sprinkles" },
+} as const;
+/** n cards of ONE kind of one class, each in its own seeded hand. */
+const kindCards = (prefix: string, classId: DropClass, style: "base" | "alt", seed: number, n: number, hand?: keyof typeof HAND): PackCard[] =>
+  Array.from({ length: n }, (_, i) => ({
+    id: `${prefix}-${classId}-${style === "base" ? "a" : "b"}${i + 1}`,
+    classId,
+    kind: L6_KIND_NAMES[classId][style],
+    doodle: vary(style === "alt" ? DROP_BY_ID[classId].alt : DROP_BY_ID[classId].base, seed + i * 97, hand ? HAND[hand] : undefined),
+  }));
+// Which one-kind shelves actually bite was MEASURED, not assumed (eval-trainer
+// L6): round-headed-only robots → boxy robots read 0/6; boxy-only → round
+// heads 3/6; fins-only rockets → boosters 4/6; donuts show no bias either way.
+// So the lesson's shelf is the strongest one, and the hunt the next strongest.
+/** The Drop Pack Hatch was built on: eight of each class, and every robot the
+ *  round-headed kind. The counts are fine. Which kinds are not. */
+const L6_DROP_CARDS: PackCard[] = [
+  ...kindCards("l6drop", "rocket", "base", 600100, 4), ...kindCards("l6drop", "rocket", "alt", 600500, 4),
+  ...kindCards("l6drop", "robot", "alt", 601100, 8),
+  ...kindCards("l6drop", "donut", "base", 602100, 4), ...kindCards("l6drop", "donut", "alt", 602500, 4),
+];
+/** The crewmate's robots: the everyday boxy kind, which nobody put on the shelf. */
+const L6_CREW_TRAY: PackCard[] = [...kindCards("l6crew", "robot", "base", 603100, 3, "steady"), ...kindCards("l6crew", "robot", "base", 603500, 3, "tilted")];
+/** Robots to choose from: four more of the kind the shelf already has, four of
+ *  the kind it is missing (in two hands, so they cover the tray's two hands).
+ *  Only one of those choices moves the tray. */
+const L6_CRATE_CARDS: PackCard[] = [
+  ...kindCards("l6crate", "robot", "alt", 604100, 4),
+  ...kindCards("l6crate", "robot", "base", 604500, 2, "steady"), ...kindCards("l6crate", "robot", "base", 604900, 2, "tilted"),
+];
+/** Bias hunt: a new shelf missing the OTHER robot kind, read before training. */
+const L6_HUNT_CARDS: PackCard[] = [
+  ...kindCards("l6hunt", "rocket", "base", 605100, 4), ...kindCards("l6hunt", "rocket", "alt", 605500, 4),
+  ...kindCards("l6hunt", "robot", "base", 606100, 8),
+  ...kindCards("l6hunt", "donut", "base", 607100, 4), ...kindCards("l6hunt", "donut", "alt", 607500, 4),
+];
+const L6_ROUND_TRAY: PackCard[] = [...kindCards("l6round", "robot", "alt", 608100, 3, "steady"), ...kindCards("l6round", "robot", "alt", 608500, 3, "tilted")];
+const L6_HUNT_CRATE: PackCard[] = [
+  ...kindCards("l6huntcrate", "robot", "base", 609100, 4),
+  ...kindCards("l6huntcrate", "robot", "alt", 609500, 2, "steady"), ...kindCards("l6huntcrate", "robot", "alt", 609900, 2, "tilted"),
+];
 
 export const PACKS: Record<string, Pack> = {
   "blip-l1-crate": {
@@ -821,6 +876,14 @@ export const PACKS: Record<string, Pack> = {
     title: "Test tray",
     cards: L5_TRAY_CARDS,
   },
+
+  // ── L6 · The Unfair Machine ─────────────────────────────────────────────
+  "blip-l6-drop": { id: "blip-l6-drop", title: "The Drop Pack", cards: L6_DROP_CARDS },
+  "blip-l6-crew": { id: "blip-l6-crew", title: "The crewmate's robots", cards: L6_CREW_TRAY },
+  "blip-l6-crate": { id: "blip-l6-crate", title: "More robots to choose from", cards: L6_CRATE_CARDS },
+  "blip-l6-hunt": { id: "blip-l6-hunt", title: "A new shelf", cards: L6_HUNT_CARDS },
+  "blip-l6-round": { id: "blip-l6-round", title: "Round-headed robots", cards: L6_ROUND_TRAY },
+  "blip-l6-hunt-crate": { id: "blip-l6-hunt-crate", title: "More robots to choose from", cards: L6_HUNT_CRATE },
 
   // ── Teach the Machine (G1-2) ────────────────────────────────────────────
   "doodle-l1-teacher": {
