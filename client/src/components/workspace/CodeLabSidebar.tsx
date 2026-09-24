@@ -214,6 +214,11 @@ export function CodeLabSidebar({
             {lesson.tasks.map((t, i) => {
               const isDone = completed.has(t.id);
               const isCurrent = t.id === currentTaskId;
+              // A code step (own starterCode file, or a validator) completes ONLY
+              // by Running it and passing its check (ProjectWorkspacePage's run
+              // loop), so the rail never offers a one-click mark-done for it —
+              // the same rule as LessonSidebar/SproutSidebar's win gate.
+              const canMarkDone = t.starterCode === undefined && !t.validator;
               return (
                 <StepRow
                   key={t.id}
@@ -223,7 +228,7 @@ export function CodeLabSidebar({
                   isCurrent={isCurrent}
                   onClick={() => onSelectTask(t.id)}
                   onMarkDone={
-                    isDone
+                    isDone || !canMarkDone
                       ? undefined
                       : () => {
                           stopTimer(projectId, t.id);
