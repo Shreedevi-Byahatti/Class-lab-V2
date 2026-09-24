@@ -315,7 +315,11 @@
           "Draw a circle you have not drawn today",
           "Draw a triangle you have not drawn today"
         ],
-        "k": 1
+        "k": 1,
+        "expects": [
+          "circle",
+          "triangle"
+        ]
       },
       "success": "Two fresh tests judged on the new version.",
       "intendedSolution": "Draw, Guess, then Use it or say Not what I drew, whichever is true.",

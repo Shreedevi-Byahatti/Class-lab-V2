@@ -191,7 +191,19 @@ await page.waitForTimeout(200);
 check("L4: two BEFORE probes saved", wins.includes("before-test"));
 await open("add-with-a-purpose");
 check("L4: Teach sleeps at 4 and 4 when the step asks for 5 and 5", await page.getByTestId("doodle-teach").isDisabled());
+// confirmAdd: adding a triangle asks whether it points down. "Not yet" takes
+// that card back out; "Yes" keeps it. Teach waits for the answer.
+const triTray = async () => Number(((await page.locator("body").innerText()).match(/Triangle tray\s*(\d+) of/) ?? [])[1]);
+const before = await triTray();
 await stroke("doodle-pad", trianglePts(0.5, 0.5, 0.3, Math.PI / 2)); await btn(/Add to .*Triangle/).click();
+await page.getByTestId("doodle-confirm-add").waitFor({ timeout: 5000 });
+check("L4: adding a triangle asks whether it points down", /Does your new triangle point down\?/.test(await page.getByTestId("doodle-confirm-add").innerText()));
+await btn(/Not yet/).click(); await page.waitForTimeout(250);
+check("L4: 'Not yet' takes that card back out", (await triTray()) === before, `${before} → ${await triTray()}`);
+await stroke("doodle-pad", trianglePts(0.5, 0.5, 0.3, Math.PI / 2)); await btn(/Add to .*Triangle/).click();
+await page.getByTestId("doodle-confirm-add").waitFor({ timeout: 5000 });
+await btn(/^✅ Yes$/).click(); await page.waitForTimeout(250);
+check("L4: 'Yes' keeps it", (await triTray()) === before + 1, `${before} → ${await triTray()}`);
 await stroke("doodle-pad", circlePts(0.5, 0.5, 0.25)); await btn(/Add to .*Circle/).click();
 await page.waitForTimeout(200);
 await page.getByTestId("doodle-teach").click(); await page.waitForTimeout(1200);
@@ -235,13 +247,24 @@ await shot("l5-audit");
 
 // ── 8. LESSON 6 · mystery drawings: a two-name learner still answers ──────────
 await open("mystery-trials");
+let l6i = 0;
 for (const pts of [zigzagPts, [[0.2, 0.6], [0.4, 0.4], [0.6, 0.6], [0.8, 0.4]], [...circlePts(0.35, 0.5, 0.2), ...trianglePts(0.65, 0.5, 0.2)]]) {
   await stroke("doodle-test-pad", pts); await page.getByTestId("doodle-guess").click(); await page.getByTestId("doodle-verdict").waitFor();
   const v = await page.getByTestId("doodle-verdict").innerText();
   check("L6: an outside-group drawing still gets one of the two names", /My guess: .*(Circle|Triangle)/.test(v.split("\n")[0]));
-  await btn(/Neither group/).click(); await page.waitForTimeout(200);
+  if (l6i === 0) {
+    // "Draw a cloud", then accept one of the two names: the prompt asked for
+    // something outside both groups, so the bench asks once, then keeps it.
+    await btn(/Yes, it matches/).click(); await page.waitForTimeout(200);
+    check("L6: accepting a name for 'Draw a cloud' gets one look-again", (await page.getByTestId("doodle-look-again").count()) === 1 && /The board asked: "Draw a cloud"/.test(await page.getByTestId("doodle-look-again").innerText()));
+    await btn(/Yes, it matches/).click(); await page.waitForTimeout(200);
+    check("L6: the child's second answer is recorded as they gave it", /✅ matched/.test(await page.getByTestId("doodle-trials").innerText()));
+  } else {
+    await btn(/Neither group/).click(); await page.waitForTimeout(200);
+  }
+  l6i++;
 }
-check("L6: three Neither judgments recorded, step wins", (await page.getByTestId("doodle-trials").innerText()).split("🚫 neither").length - 1 === 3 && wins.includes("mystery-trials"));
+check("L6: two Neither judgments recorded, step wins", (await page.getByTestId("doodle-trials").innerText()).split("🚫 neither").length - 1 === 2 && wins.includes("mystery-trials"));
 await shot("l6-mystery");
 
 check("no page errors", pageErrors.length === 0, pageErrors.join(" | "));

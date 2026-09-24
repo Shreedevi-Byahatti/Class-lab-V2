@@ -309,6 +309,10 @@
         "prompts": [
           "Draw a circle, any way you like",
           "Draw a triangle, any way you like"
+        ],
+        "expects": [
+          "circle",
+          "triangle"
         ]
       },
       "success": "Two drawings of your own, two real guesses, two honest checks.",

@@ -146,7 +146,11 @@
           "Draw a triangle upside down",
           "Draw a circle, any way you like"
         ],
-        "k": 1
+        "k": 1,
+        "expects": [
+          "triangle",
+          "circle"
+        ]
       },
       "success": "Two probe trials saved on the current learner: an upside-down triangle and a circle.",
       "intendedSolution": "Draw, Guess, judge honestly, twice. These are the BEFORE results.",
@@ -263,7 +267,11 @@
           }
         ],
         "minPerClass": 5,
-        "k": 1
+        "k": 1,
+        "confirmAdd": {
+          "classId": "triangle",
+          "question": "Does your new triangle point down?"
+        }
       },
       "success": "Five per group, including an upside-down triangle, and a new learner version taught.",
       "intendedSolution": "One upside-down triangle into the triangle tray, one circle into the circle tray, Teach.",

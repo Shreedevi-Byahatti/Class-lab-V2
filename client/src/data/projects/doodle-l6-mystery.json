@@ -146,7 +146,12 @@
           "Draw a zigzag",
           "Draw a circle AND a triangle together"
         ],
-        "k": 1
+        "k": 1,
+        "expects": [
+          "outside",
+          "outside",
+          "outside"
+        ]
       },
       "success": "Three honest outside-group trials with the person's judgment on each.",
       "intendedSolution": "Draw, Guess, then Neither for the cloud and zigzag; unclear or neither for the composite.",
