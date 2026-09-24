@@ -101,7 +101,68 @@ function FigureFit({ children }: { children: React.ReactNode }) {
   useLayoutEffect(() => {
     const o = outer.current, i = inner.current;
     if (!o || !i) return;
+    // CROP THE BAND TO THE DRAWING. Filling the band with the <svg> FRAME is not
+    // the same as filling it with the picture: several viewBoxes carry vertical
+    // slack, so the drawing sat at 45-67% of the band's height, top-heavy. An
+    // <svg> always fills its frame, which is why a frame-based check could not
+    // see it. getBBox() is USER-SPACE, so it is unaffected by our own scaling
+    // and by the CSS keyframes the diagrams animate with — no feedback loop.
+    const PAD = 6; // user units: keep a little air, do not shrink-wrap the ink
+    const tighten = () => {
+      const svg = i.querySelector("svg");
+      if (!(svg instanceof SVGSVGElement)) return;
+      // Always crop from the ORIGINAL viewBox. Re-fitting from an already-tight
+      // one compounds, and we DO re-fit: text metrics change when the webfont
+      // lands, and a one-shot crop measured before that left every figure with
+      // the same ~26px bias — uniform across all 31, which is what gave the
+      // cause away. Same-value writes are skipped so this cannot oscillate.
+      const orig = svg.dataset.vb0 ?? svg.getAttribute("viewBox") ?? "";
+      if (!orig) return;
+      svg.dataset.vb0 = orig;
+      svg.setAttribute("viewBox", orig);
+      // Restore the frame's ORIGINAL aspect too. Resetting the viewBox alone
+      // leaves the svg letterboxed inside the previous fit, and the px->user
+      // conversion below assumes the viewBox maps 1:1 to the box width — which
+      // it does not while an aspect mismatch is in force. Skipping this made
+      // the re-fit crop INSIDE the real ink and overflow the band.
+      const frame0 = svg.parentElement;
+      if (frame0 instanceof HTMLElement) {
+        if (frame0.dataset.ar0 === undefined) frame0.dataset.ar0 = frame0.style.aspectRatio || "";
+        frame0.style.aspectRatio = frame0.dataset.ar0;
+      }
+      // Measure with the SAME instrument the layout gate uses — the union of the
+      // drawn descendants' client rects — then convert to user units. getBBox()
+      // ignores text ascender/descender metrics, so cropping to it left the ink
+      // sitting ~25px high in its own band: the fix and the check disagreeing
+      // about where the picture actually is.
+      const vb = svg.viewBox.baseVal;
+      const box = svg.getBoundingClientRect();
+      if (!vb || vb.width < 1 || box.width < 1) return;
+      const u = vb.width / box.width; // user units per CSS px
+      let l = Infinity, t = Infinity, r = -Infinity, b2 = -Infinity;
+      for (const n of svg.querySelectorAll("rect,circle,ellipse,line,path,polygon,polyline,text,image,foreignObject")) {
+        const k = n.getBoundingClientRect();
+        if (k.width < 0.5 || k.height < 0.5) continue;
+        l = Math.min(l, k.left); t = Math.min(t, k.top);
+        r = Math.max(r, k.right); b2 = Math.max(b2, k.bottom);
+      }
+      if (!isFinite(l)) return;
+      const bb = {
+        x: vb.x + (l - box.left) * u, y: vb.y + (t - box.top) * u,
+        width: (r - l) * u, height: (b2 - t) * u,
+      };
+      if (bb.width < 1 || bb.height < 1) return;
+      const next = `${bb.x - PAD} ${bb.y - PAD} ${bb.width + 2 * PAD} ${bb.height + 2 * PAD}`;
+      svg.setAttribute("viewBox", next);
+      // The diagrams' own Frame sets aspect-ratio on the wrapper; leave it stale
+      // and the newly-tight viewBox just letterboxes inside the old shape.
+      const frame = svg.parentElement;
+      if (frame instanceof HTMLElement) {
+        frame.style.aspectRatio = `${bb.width + 2 * PAD} / ${bb.height + 2 * PAD}`;
+      }
+    };
     const measure = () => {
+      tighten();
       const avail = o.getBoundingClientRect().width;
       // offsetWidth/Height are the UNTRANSFORMED natural size, so this does not
       // feed back on its own scale (the loop SceneFit avoids with a fixed box).
@@ -109,10 +170,19 @@ function FigureFit({ children }: { children: React.ReactNode }) {
       if (avail > 4 && nw > 4) setBox({ scale: avail / nw, h: nh * (avail / nw) });
     };
     measure();
+    // Re-fit once more after the browser has actually painted. fonts.ready
+    // resolves IMMEDIATELY for a figure mounted later in the session (step 4,
+    // reached by navigation), so that path alone re-fits before layout settles
+    // and the figure keeps the pre-font crop.
+    let alive = true;
+    requestAnimationFrame(() => requestAnimationFrame(() => { if (alive) measure(); }));
+    (document as Document & { fonts?: FontFaceSet }).fonts?.ready
+      .then(() => { if (alive) measure(); })
+      .catch(() => {});
     const ro = new ResizeObserver(measure);
     ro.observe(o);
     ro.observe(i);
-    return () => ro.disconnect();
+    return () => { alive = false; ro.disconnect(); };
   }, [children]);
   return (
     <div ref={outer} style={{ width: "100%", height: box.h || undefined, position: "relative", overflow: "hidden" }}>
