@@ -39,6 +39,7 @@
     "check:firsttrain": "node scripts/first-train-check.mjs",
     "art:blip": "pnpm -F @class-lab/api exec tsx ../scripts/generate-blip-art.ts",
     "art:doodle": "pnpm -F @class-lab/api exec tsx ../scripts/generate-doodle-art.ts",
+    "art:doodle-lesson": "pnpm -F @class-lab/api exec tsx ../scripts/generate-doodle-lesson-art.ts",
     "art:optimize": "node scripts/optimize-blip-art.mjs",
     "eval:outputs": "pnpm -F @class-lab/api exec tsx ../scripts/eval-output-freshness.ts",
     "eval:provenance": "node scripts/eval-run-provenance.mjs",

@@ -23,11 +23,14 @@
  *   1. the 50 onboarding slide images the decks derive  (/tiny/doodle/<l>-<n>.jpg)
  *   2. the 10 lesson `thumbnail` fields, each with the small -tile.webp the
  *      module page asks for
- *   3. no orphans — every file in public/tiny/doodle is referenced by something
+ *   2c. the in-lesson story beats (/tiny/doodle/beats/, .jpg + .webp twin) and
+ *       every world step's painted backgrounds (/tiny/doodle/worlds/, .webp)
+ *   3. no orphans — every file in public/tiny/doodle (and its beats/ and
+ *      worlds/ folders) is referenced by something
  *
  *   node scripts/doodle-art-check.mjs
  */
-import { readFileSync, existsSync, readdirSync } from "node:fs";
+import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -112,13 +115,37 @@ for (const id of LESSONS) {
   }
 }
 
-// 3 · orphans — art we pay to generate but nothing shows.
-if (existsSync(ART_DIR)) {
-  for (const name of readdirSync(ART_DIR)) {
-    const full = join(ART_DIR, name);
-    if (name === ".DS_Store") continue;
-    if (/\.png$/i.test(name)) errors.push(`${name}: raw .png left in public — optimize drops these (pnpm art:doodle)`);
-    else if (!referenced.has(full)) errors.push(`${name}: on disk but referenced by nothing`);
+// 2c · in-lesson art (scripts/generate-doodle-lesson-art.ts). Story beats go
+//      through OptImage, so each needs its .webp twin like a slide. World
+//      backgrounds are a plain <img> in WorldStage, so they ship as .webp only.
+const WORLD_IDS = ["ocean", "space", "garden", "castle", "jungle", "snow"];
+for (const id of LESSONS) {
+  const json = JSON.parse(readFileSync(join(ROOT, "client", "src", "data", "projects", `${id}.json`), "utf8"));
+  for (const task of json.tasks ?? []) {
+    (task.theory?.beats ?? []).forEach((b, i) => {
+      if (typeof b.image === "string" && b.image.startsWith("/tiny/doodle/")) requirePair(b.image, `${id} ${task.id} beat ${i}`);
+    });
+    const art = task.stageType === "world" ? task.stageConfig?.art : undefined;
+    if (task.stageType === "world" && !art) errors.push(`${id} ${task.id}: a world step with no painted art`);
+    for (const [world, p] of Object.entries(art ?? {})) {
+      if (!WORLD_IDS.includes(world)) errors.push(`${id} ${task.id}: art for unknown world "${world}"`);
+      const file = join(PUBLIC, String(p).replace(/^\//, ""));
+      referenced.add(file);
+      if (!existsSync(file)) errors.push(`${id} ${task.id}: missing world art ${p}`);
+    }
+  }
+}
+
+// 3 · orphans — art we pay to generate but nothing shows. The two sub-folders
+//     are walked too; a folder itself is not an orphan.
+for (const dir of [ART_DIR, join(ART_DIR, "beats"), join(ART_DIR, "worlds")]) {
+  if (!existsSync(dir)) continue;
+  for (const name of readdirSync(dir)) {
+    const full = join(dir, name);
+    if (name === ".DS_Store" || statSync(full).isDirectory()) continue;
+    const shown = full.slice(ART_DIR.length + 1);
+    if (/\.png$/i.test(name)) errors.push(`${shown}: raw .png left in public — optimize drops these (pnpm art:doodle / art:doodle-lesson)`);
+    else if (!referenced.has(full)) errors.push(`${shown}: on disk but referenced by nothing`);
   }
 }
 
@@ -127,5 +154,6 @@ if (errors.length) {
   for (const e of errors) console.error(`  • ${e}`);
   process.exit(1);
 }
-const count = existsSync(ART_DIR) ? readdirSync(ART_DIR).filter((f) => f.endsWith(".jpg")).length : 0;
-console.log(`✓ doodle art: ${count} images, all with .webp twins; 50 slides + 10 thumbnails (+ tiles) resolve; no orphans`);
+const jpgs = (d) => (existsSync(d) ? readdirSync(d).filter((f) => f.endsWith(".jpg")).length : 0);
+const worlds = existsSync(join(ART_DIR, "worlds")) ? readdirSync(join(ART_DIR, "worlds")).filter((f) => f.endsWith(".webp")).length : 0;
+console.log(`✓ doodle art: ${jpgs(ART_DIR)} slide/cover images + ${jpgs(join(ART_DIR, "beats"))} lesson beats, all with .webp twins; ${worlds} world backgrounds; no orphans`);
