@@ -14,7 +14,7 @@
  *
  * Open /preview-blipcarry.html, or let scripts/blipcarry-check.mjs drive it.
  */
-import { resolveBlipCards, type BlipCard } from "./lib/blipCarry";
+import { resolveBlipCards, BLIP_LESSON_IDS, type BlipCard } from "./lib/blipCarry";
 
 const lines: string[] = [];
 let failures = 0;
@@ -90,8 +90,11 @@ async function main() {
   await st().loadBlipCarry("blip-l2-feed-it");
   const cardsAfter = resolveBlipCards("blip-l2-feed-it", undefined, st().projects, st().blipCarry) ?? [];
   check("the cards a child drew reach a second device", cardsAfter.length === 3, `${cardsAfter.length} of 3`);
-  check("it asked for the four siblings and only those",
-    calls.length === 4 && !calls.some((c) => c.includes("blip-l2-feed-it")),
+  // Every OTHER lesson of the module, however many there are: the module
+  // grows (L6 made it five), and a hardcoded four went red on a correct fetch.
+  const siblings = BLIP_LESSON_IDS.filter((id) => id !== "blip-l2-feed-it");
+  check(`it asked for the ${siblings.length} siblings and only those`,
+    calls.length === siblings.length && siblings.every((id) => calls.some((c) => c.includes(`projectId=${id}`))) && !calls.some((c) => c.includes("blip-l2-feed-it")),
     calls.join(" | "));
 
   // ── B. Lesson order: this lesson's own cards must survive the cap ────────

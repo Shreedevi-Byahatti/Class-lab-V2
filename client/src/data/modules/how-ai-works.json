@@ -86,14 +86,15 @@
       "n": 6,
       "title": "The Unfair Machine",
       "concept": "Dataset Bias",
-      "summary": "A crewmate's robot sticker keeps reading as a rocket. Nobody was careless and nobody was unfair on purpose, but the shelves hold eighteen rockets and six robots, and that is enough.",
+      "summary": "A crewmate's robot sticker keeps reading as a rocket. Nobody was careless and nobody was unfair on purpose. Every shelf holds the same number of cards, so you look at which kinds are on them, and find who is missing.",
       "objectives": [
-        "Count what is actually in each pile",
-        "See how uneven data makes an unfair machine",
-        "Balance a set by count and by style",
-        "Prove the fix on the cards that used to fail"
+        "Read a shelf census: how many, then which kinds",
+        "Predict who a model will get wrong before training",
+        "Fix unfairness by adding the kind that is missing",
+        "Follow the misses to a kind nobody drew"
       ],
-      "status": "placeholder"
+      "status": "open",
+      "projectId": "blip-l6-unfair"
     },
     {
       "n": 7,

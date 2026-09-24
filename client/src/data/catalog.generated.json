@@ -378,7 +378,8 @@
         "blip-l2-feed-it",
         "blip-l3-train-test",
         "blip-l4-new-eyes",
-        "blip-l5-break-it"
+        "blip-l5-break-it",
+        "blip-l6-unfair"
       ]
     },
     {
@@ -1207,6 +1208,33 @@
       ]
     },
     {
+      "id": "blip-l6-unfair",
+      "title": "Lesson 6 · The Unfair Machine",
+      "subtitle": "Every shelf has the same number of cards, and Hatch still keeps sorting Juno's robots wrong. Today you find out who is missing.",
+      "ageBand": "3-5",
+      "estimatedMinutes": 45,
+      "thumbnail": "/tiny/blip/l6-wrong-bin.jpg",
+      "stage": "trainer",
+      "sidebarMode": "stepFocus",
+      "status": "published",
+      "taskCount": 11,
+      "concepts": [
+        "dataset-bias",
+        "debugging",
+        "training-data"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g3-5-paid",
+          "module": "how-ai-works",
+          "audience": "paid",
+          "gradeBand": "3-5",
+          "order": 6
+        }
+      ]
+    },
+    {
       "id": "linear-plans-g8",
       "title": "Two Plans, One Choice",
       "subtitle": "Read a linear relationship four ways: story, table, graph and equation, then use it to choose.",
@@ -1615,6 +1643,11 @@
       "title": "CSS Style",
       "category": "design",
       "level": "basic"
+    },
+    "dataset-bias": {
+      "title": "Only as Fair as Its Shelves",
+      "category": "ml-basics",
+      "level": "intermediate"
     },
     "debugging": {
       "title": "Debugging",

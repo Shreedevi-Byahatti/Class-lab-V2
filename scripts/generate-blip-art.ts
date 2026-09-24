@@ -50,9 +50,12 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 function resolveFalKey(): string | null {
   const fromEnv = process.env.FAL_KEY?.trim();
   if (isUsable(fromEnv)) return fromEnv!;
-  for (const rel of ["api/.env", ".env"]) {
+  // A worktree has no api/.env of its own; FAL_KEY_FILE points at one that
+  // does (only its FAL_KEY line is read, and it is never printed).
+  const files = process.env.FAL_KEY_FILE ? [process.env.FAL_KEY_FILE] : [join(ROOT, "api/.env"), join(ROOT, ".env")];
+  for (const rel of files) {
     try {
-      const line = readFileSync(join(ROOT, rel), "utf8")
+      const line = readFileSync(rel, "utf8")
         .split(/\r?\n/)
         .find((l) => l.startsWith("FAL_KEY="));
       const v = line?.slice("FAL_KEY=".length).trim().replace(/^["']|["']$/g, "");
@@ -319,6 +322,47 @@ const SHOTS: Shot[] = [
       `overflowing bins and drifting into the street like snow. No people anywhere, no robot in frame. Cold white ` +
       `and sodium light against deep blue night; the town's few warm little windows tiny in the foreground. ` +
       `Mood: not evil, just endless and indifferent. ${STYLE}`,
+  },
+
+/* ── Lesson 6 · The Unfair Machine. The drawings in frame are FLAT crayon
+ *    sketches on paper, never sculpted robots, so the one robot in the room is
+ *    always Hatch. The kinds must read by eye: boxy robots have a square head
+ *    on a square body; the shelf's robots all have a round head. ── */
+
+  {
+    file: "l6-wrong-bin.png", lesson: "blip-l6-unfair", beat: "the-wrong-bin/0",
+    caption: "Juno's robot keeps going to **Rockets**.",
+    spec: "A girl holding up her flat crayon drawing of a boxy robot, puzzled, while the robot places a copy of it on the rocket pile. Mood: unfair, and nobody to blame.",
+    prompt:
+      `A bright school workroom by day. On a long table sit three neat piles of flat crayon drawings on white paper: ` +
+      `rockets, round-headed robots, and ring donuts. A girl of about nine stands at the table holding up her own flat ` +
+      `crayon drawing of a BOXY robot with a square head on a square body, her face puzzled. Beside the piles a small ` +
+      `robot is gently placing another boxy-robot drawing on top of the ROCKET pile. ${BLIP_SHEET}. Its eyes glow warm ` +
+      `gold. Exactly one robot in the room, and it is this one; every other robot is a flat drawing on paper. ` +
+      `Mood: something quietly unfair, and nobody to blame. ${STYLE}`,
+  },
+  {
+    file: "l6-census.png", lesson: "blip-l6-unfair",
+    slide: { file: "client/src/data/projects/blip-l6-unfair-slides.ts", caption: "The same number on every shelf." },
+    caption: "The same number on every shelf.",
+    spec: "Three equal stacks of paper drawings on a shelf, a child counting them with a pointing finger, the robot watching. Mood: it looks fair.",
+    prompt:
+      `A wooden shelf in a calm classroom with three equal, neat rows of flat crayon drawings pinned side by side: ` +
+      `a row of rockets, a row of robots that ALL have the same round head, and a row of ring donuts. A child's hand ` +
+      `points along the rows, counting. A small robot sits on the end of the shelf watching. ${BLIP_SHEET}. Its eyes ` +
+      `glow soft gold. Exactly one robot in the room; the rest are flat drawings. Even, soft morning light. ` +
+      `Mood: everything looks perfectly fair. ${STYLE}`,
+  },
+  {
+    file: "l6-fair-shelves.png", lesson: "blip-l6-unfair", beat: "done/0",
+    caption: "You found who was **missing**.",
+    spec: "The same shelf, now with robot drawings of many kinds side by side, a child pinning up one more, the robot glowing. Mood: fair, and earned.",
+    prompt:
+      `A wooden shelf of flat crayon drawings on paper, and the robot row now shows MANY different kinds of robot ` +
+      `side by side: boxy ones with square heads, round-headed ones, one with a big round body. A child's hand pins ` +
+      `one more boxy-robot drawing into place. A small robot sits beside the shelf, eyes glowing steady warm gold. ` +
+      `${BLIP_SHEET}. Exactly one robot in the room; the rest are flat drawings. Warm afternoon light. ` +
+      `Mood: fair, and earned by noticing. ${STYLE}`,
   },
 ];
 

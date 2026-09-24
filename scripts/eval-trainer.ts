@@ -8,7 +8,7 @@
  */
 import { readFileSync } from "node:fs";
 import { classify, makeExample, matchWord, scoreTray, type Example } from "../client/src/lib/trainer/engine";
-import { PACKS, packExample, L1_FIRST_LOOK, type PackCard } from "../client/src/lib/trainer/packs";
+import { PACKS, packExample, L1_FIRST_LOOK, ROBOT_SHAPES, type PackCard } from "../client/src/lib/trainer/packs";
 import { pickBelt } from "../client/src/lib/trainer/belt";
 import { rasterize, vary, type Doodle } from "../client/src/lib/trainer/raster";
 
@@ -167,6 +167,9 @@ const FLOP_PAIR: Example[] = [
  * built on any of those would have taught nothing while looking fine.
  */
 const C3 = ["rocket", "robot", "donut"];
+/** Every Module 7 lesson file the lesson-walking audits below open. A lesson
+ *  joins this list the day its JSON lands, so no step ships unaudited. */
+const MODULE7_LESSONS = ["blip-l1-hatch", "blip-l2-feed-it", "blip-l3-train-test", "blip-l4-new-eyes", "blip-l5-break-it", "blip-l6-unfair"];
 const ex3 = (p: string) => PACKS[p].cards.map(packExample);
 const tr3 = (p: string) => PACKS[p].cards.map((c) => ({ pixels: rasterize(c.doodle), classId: c.classId }));
 /** right/total plus the confusion the lesson depends on. */
@@ -505,6 +508,7 @@ const PLANTED: { id: string; pack: string; odd: number }[] = [
     { belt: "blip-l3-conveyor", goodName: "robots topped up", good: ex3("blip-l3-fixed"), weakName: "thin robot bucket", weak: ex3("blip-l3-thin"), sep: 2 },
     { belt: "blip-l4-conveyor", goodName: "a varied set", good: ex3("blip-l2-crate"), weakName: "the memoriser", weak: ex3("blip-l4-memorizer"), sep: 3 },
     { belt: "blip-l5-conveyor", goodName: "crates cleaned", good: l5clean, weakName: "still poisoned", weak: ex3("blip-l5-poisoned"), sep: 2 },
+    { belt: "blip-l6-conveyor", goodName: "Model v3", good: ex3("blip-l6-v3"), weakName: "the one-kind Drop Pack", weak: ex3("blip-l6-drop"), sep: 2 },
   ];
   for (const b of belts) {
     const t = tr3(b.belt);
@@ -573,6 +577,106 @@ const PLANTED: { id: string; pack: string; odd: number }[] = [
   check("L6 hunt: the prediction comes true, and only the missing kind fixes it",
     hb.right <= 4 && hs.right <= hb.right && ha.right === roundTray.length,
     `round-headed robots ${hb.right}/6 before · ${hs.right}/6 with more boxy · ${ha.right}/6 with round heads`);
+
+  // Draw the missing kind (practice 1). A child's pen cannot be proven, so the
+  // step gates on the DRAWING (drawnPerClass) and puts the score on 3★. What
+  // must hold is that the 3★ bar is reachable by an ordinary steady hand.
+  {
+    let reached = 0;
+    const shape = ROBOT_SHAPES.boxy;
+    for (let sd = 0; sd < 12; sd++) {
+      const drawn = [0, 1].map((i) => makeExample(`l6draw-${sd}-${i}`, "robot", rasterize(vary(shape, 910000 + sd * 1009 + i * 97, { rot: 0.35, scale: [0.70, 0.95], jitter: 0.035, shift: 0.04 })), "draw"));
+      if (scoreTray([...drop, ...drawn], C3, crew, K1).right >= 4) reached++;
+    }
+    check("L6 two steady boxy drawings can reach the 3★ bar (4 of 6) — a star, not a gate",
+      reached >= 6, `${reached}/12 simulated steady pairs reach 4/6`);
+  }
+
+  // Debug: the shelf looks fine. Counts equal AND two kinds on every shelf, so
+  // the census has no answer; only the tray's misses point at the gap.
+  const fine = ex3("blip-l6-looks-fine");
+  const fineKinds = (cls: string) => new Set(PACKS["blip-l6-looks-fine"].cards.filter((c) => c.classId === cls).map((c) => c.kind));
+  check("L6 debug shelf looks fine: counts equal, two kinds on every shelf",
+    C3.every((c) => count(fine, c) === 8 && fineKinds(c).size === 2), C3.map((c) => `${c} ${count(fine, c)} [${[...fineKinds(c)].join(", ")}]`).join(" · "));
+  const bodyTray = tr3("blip-l6-body-tray");
+  const bodyKinds = PACKS["blip-l6-body-tray"].cards.map((c) => c.kind);
+  const fb = scoreTray(fine, C3, bodyTray, K1);
+  const missKinds = new Set(fb.perCard.flatMap((c, i) => (c.got !== c.expected ? [bodyKinds[i]] : [])));
+  check("L6 debug: every miss is the SAME kind of card, and nobody listed it",
+    fb.right <= 2 && missKinds.size === 1 && missKinds.has("round body"), `${fb.right}/6, misses are [${[...missKinds].join(", ")}]`);
+  const bodyCrate = PACKS["blip-l6-body-crate"].cards;
+  const fk = scoreTray([...fine, ...bodyCrate.filter((c) => c.kind !== "round body").map(packExample)], C3, bodyTray, K1);
+  const ff = scoreTray([...fine, ...bodyCrate.filter((c) => c.kind === "round body").map(packExample)], C3, bodyTray, K1);
+  check("L6 debug: more of the kinds it knows changes nothing; the missing kind fixes it",
+    fk.right <= fb.right && ff.right === bodyTray.length, `${fb.right}/6 → +known kinds ${fk.right}/6 → +round bodies ${ff.right}/6`);
+  check("L6 Model v3 did not break the other shelves",
+    scoreTray(ex3("blip-l6-v3"), C3, tr3("blip-l5-tray"), K1).right >= scoreTray(fine, C3, tr3("blip-l5-tray"), K1).right,
+    `L5 tray ${scoreTray(fine, C3, tr3("blip-l5-tray"), K1).right} → ${scoreTray(ex3("blip-l6-v3"), C3, tr3("blip-l5-tray"), K1).right}`);
+}
+
+/* ══ L7 · Ghosts in Its Eyes: sure, and wrong ══════════════════════════════
+ * A ghost is a WRONG answer whose word still says close or very close. None
+ * is faked: each is a real nearest memory. Every line L7 says is proven here.
+ */
+{
+  const C4 = [...C3, "else"];
+  const v3 = ex3("blip-l6-v3"), v4 = ex3("blip-l7-v4");
+  const readAll = (model: Example[], cls: string[], pack: string) =>
+    PACKS[pack].cards.map((c) => ({ c, v: classify(model, cls, rasterize(c.doodle), K1)! }));
+  const word = (x: { v: { confidence: number } }) => matchWord(x.v.confidence);
+  const ghostly = (x: { c: PackCard; v: { classId: string; confidence: number } }) => x.v.classId !== x.c.classId && (word(x) === "close" || word(x) === "very close");
+
+  // 1. meet the ghost (3 classes): the mailbox is the brightest miss, and it reads VERY close
+  const g = readAll(v3, C3, "blip-l7-ghost-tray");
+  const mail = g.find((x) => x.c.kind === "mailbox")!;
+  const misses = g.filter((x) => x.v.classId !== x.c.classId);
+  const realRight = g.filter((x) => x.c.classId !== "else" && x.v.classId === x.c.classId).length;
+  check("L7 the mailbox is a ghost: Model v3 calls it a robot, very close",
+    mail.v.classId === "robot" && word(mail) === "very close", `mailbox → ${mail.v.classId}, ${word(mail)} (${mail.v.confidence.toFixed(2)})`);
+  check("L7 the ghost is the BRIGHTEST miss on its tray (the wall question has one answer)",
+    misses.every((m) => m === mail || m.v.confidence < mail.v.confidence) && misses.length >= 2,
+    misses.map((m) => `${m.c.kind}→${m.v.classId}:${word(m)}`).join(", "));
+  check("L7 the real cards on that tray are all read right", realRight === g.filter((x) => x.c.classId !== "else").length, `${realRight}/4`);
+
+  // 2. the journal shift: junk everywhere, and most of it sure
+  const sh = readAll(v3, C3, "blip-l7-shift");
+  const shGhosts = sh.filter(ghostly).length;
+  check("L7 the ghost shift: every junk card is sorted wrong, and at least three say close or very close",
+    sh.filter((x) => x.c.classId === "else").every((x) => x.v.classId !== "else") && shGhosts >= 3 && sh.filter((x) => x.c.classId !== "else").every((x) => x.v.classId === x.c.classId),
+    sh.map((x) => `${x.c.kind}→${x.v.classId}:${word(x)}`).join(", "));
+
+  // 3. Something Else: built from the kinds that ghosted, it catches most of them
+  const crate = PACKS["blip-l7-else-crate"].cards;
+  const withElse = [...v3, ...crate.map(packExample)];
+  const bait = scoreTray(withElse, C4, tr3("blip-l7-bait"), K1);
+  const bait10 = scoreTray([...v3, ...crate.slice(0, 10).map(packExample)], C4, tr3("blip-l7-bait"), K1);
+  const baitMail = classify(withElse, C4, rasterize(PACKS["blip-l7-bait"].cards[0].doodle), K1)!;
+  check("L7 Something Else catches 4 of 6 bait (the step gate asks for 4, never more than this proof)",
+    bait.right >= 4, `${bait.right}/6 with all 12 · ${bait10.right}/6 with the first 10 · the mailbox still → ${baitMail.classId}, ${matchWord(baitMail.confidence)}`);
+  check("L7 the mailbox SURVIVES the fix: still a robot, still sure",
+    baitMail.classId === "robot" && ["close", "very close"].includes(matchWord(baitMail.confidence)), `${baitMail.classId}, ${matchWord(baitMail.confidence)}`);
+
+  // 4. the survivor tray: after the fix, one ghost still gets through, and it is the brightest miss
+  const sv = readAll(v4, C4, "blip-l7-survivor");
+  const svMisses = sv.filter((x) => x.v.classId !== x.c.classId);
+  const svMail = sv.find((x) => x.c.kind === "mailbox")!;
+  check("L7 after the fix the mailbox is still a ghost, and the brightest miss on the tray",
+    ghostly(svMail) && svMisses.every((m) => m === svMail || m.v.confidence < svMail.v.confidence),
+    sv.map((x) => `${x.c.kind}→${x.v.classId}:${word(x)}`).join(", "));
+  const l5 = scoreTray(v4, C4, tr3("blip-l5-tray"), K1), l5v3 = scoreTray(v3, C3, tr3("blip-l5-tray"), K1);
+  check("L7 the fix has a cost, stated not hidden: real cards on the L5 tray",
+    l5.right >= l5v3.right - 1, `v3 ${l5v3.right}/9 → v4 ${l5.right}/9 [${l5.perCard.filter((c) => c.got !== c.expected).map((c) => `${c.expected}→${c.got}`).join(", ") || "none"}]`);
+
+  // 5. too humble: robots filed under Something Else swallow real robots; cleanup restores
+  const humble = ex3("blip-l7-humble");
+  const rt = tr3("blip-l7-robots");
+  const hb = scoreTray(humble, C4, rt, K1);
+  const clean = scoreTray(humble.filter((e) => !e.tag), C4, rt, K1);
+  const swallowed = hb.perCard.filter((c) => c.expected === "robot" && c.got === "else").length;
+  check("L7 debug: robots filed under Something Else swallow real robots",
+    swallowed >= 2, `${hb.right}/6, ${swallowed} robots read Something Else`);
+  check("L7 debug: taking out only the three planted cards brings them back",
+    clean.right === rt.length && clean.right > hb.right, `${hb.right}/6 → ${clean.right}/6`);
 }
 
 /* ══ STEP GATES: can a child actually finish? ══════════════════════════════
@@ -591,7 +695,7 @@ const PLANTED: { id: string; pack: string; odd: number }[] = [
  * still needs a play-through.
  */
 {
-  const lessonIds = ["blip-l1-hatch", "blip-l2-feed-it", "blip-l3-train-test", "blip-l4-new-eyes", "blip-l5-break-it"];
+  const lessonIds = MODULE7_LESSONS;
   const problems: string[] = [];
   let audited = 0;
 
@@ -622,6 +726,26 @@ const PLANTED: { id: string; pack: string; odd: number }[] = [
       }
       if (g.drawnPerClass && sc.allowDraw === false) {
         problems.push(`${where}: drawnPerClass with allowDraw:false — unwinnable`);
+      }
+      // The bench keys every card by id, so the cards one step can hold at
+      // once (seed, crate, tray) must never share one. Two did, and an 8-card
+      // crate rendered 12 phantom tiles that swallowed a child's taps, through
+      // every proof above (they compare drawings, not ids).
+      {
+        const onBench = [...seedCards, ...feedable, ...(trayPack?.cards ?? []), ...(sc.conveyor ? PACKS[sc.conveyor]?.cards ?? [] : [])];
+        const seenIds = new Set<string>();
+        const dupes = new Set<string>();
+        for (const c of onBench) { if (seenIds.has(c.id)) dupes.add(c.id); seenIds.add(c.id); }
+        if (dupes.size) problems.push(`${where}: ${dupes.size} card id(s) repeat on one bench (${[...dupes].slice(0, 4).join(", ")})`);
+      }
+      // THE CENSUS: the bench computes its answer from the seeded shelves, so
+      // the data must have exactly one one-kind shelf, and every seeded card
+      // a kind, or the pick has no answer (or two).
+      if (g.census) {
+        const oneKind = classIds.filter((cid) => new Set(seedCards.filter((c) => c.classId === cid).map((c) => c.kind)).size === 1);
+        const unkinded = seedCards.filter((c) => !c.kind).length;
+        if (oneKind.length !== 1) problems.push(`${where}: census needs exactly one one-kind shelf, found ${oneKind.length} (${oneKind.join(", ")})`);
+        if (unkinded) problems.push(`${where}: census over ${unkinded} seeded cards with no kind`);
       }
       if (g.cleanupTagged && !seedCards.some((c) => c.tag)) {
         problems.push(`${where}: cleanupTagged but nothing tagged is seeded — nothing to find`);
@@ -774,6 +898,7 @@ const PLANTED: { id: string; pack: string; odd: number }[] = [
   const problems: string[] = [];
   const seen = new Map<string, string>();
   const carried: string[] = [];
+  let finales = 0;
   /** Cards a child could plausibly arrive with: the other lessons' packs,
    *  varied, filtered to the classes this bench actually has. */
   const donorCards = (cls: string[], n: number, seed: number) => {
@@ -788,7 +913,7 @@ const PLANTED: { id: string; pack: string; odd: number }[] = [
     }
     return out;
   };
-  for (const id of ["blip-l1-hatch", "blip-l2-feed-it", "blip-l3-train-test", "blip-l4-new-eyes", "blip-l5-break-it"]) {
+  for (const id of MODULE7_LESSONS) {
     const lesson = JSON.parse(readFileSync(new URL(`../client/src/data/projects/${id}.json`, import.meta.url), "utf8"));
     for (const task of lesson.tasks ?? []) {
       const sc = task.stageConfig;
@@ -798,6 +923,7 @@ const PLANTED: { id: string; pack: string; odd: number }[] = [
       const pack = PACKS[sc.conveyor];
       const belt = pack.cards.map((c) => ({ pixels: rasterize(c.doodle), classId: c.classId }));
       const s = scoreTray(model, cls, belt, sc.k ?? 1);
+      finales++;
       const wrong = s.total - s.right;
       const where = `${id}/${task.id}`;
       if (wrong < 1) {
@@ -855,7 +981,7 @@ const PLANTED: { id: string; pack: string; odd: number }[] = [
   check("every finale carries a card the SEED model misreads, and no bar is met by blind agreement",
     problems.length === 0,
     problems.length ? `\n      ${problems.join("\n      ")}`
-      : `all 5 belts, against the authored seed model\n      ${carried.join("\n      ")}`);
+      : `all ${finales} belts, against the authored seed model\n      ${carried.join("\n      ")}`);
 }
 
 // Sanity: the engine is deterministic — same input, same verdict, twice.

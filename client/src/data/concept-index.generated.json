@@ -480,6 +480,79 @@
     ]
   },
   {
+    "id": "blip-l6-unfair",
+    "tasks": [
+      {
+        "id": "the-wrong-bin",
+        "conceptIds": [
+          "dataset-bias"
+        ]
+      },
+      {
+        "id": "one-kind-of-robot",
+        "conceptIds": [
+          "dataset-bias"
+        ]
+      },
+      {
+        "id": "count-the-shelves",
+        "conceptIds": [
+          "dataset-bias",
+          "training-data"
+        ]
+      },
+      {
+        "id": "draw-the-missing-kind",
+        "conceptIds": [
+          "dataset-bias"
+        ]
+      },
+      {
+        "id": "bias-hunt",
+        "conceptIds": [
+          "dataset-bias"
+        ]
+      },
+      {
+        "id": "quick-check",
+        "conceptIds": [
+          "dataset-bias"
+        ]
+      },
+      {
+        "id": "looks-fine",
+        "conceptIds": [
+          "dataset-bias",
+          "debugging"
+        ]
+      },
+      {
+        "id": "fair-shift",
+        "conceptIds": [
+          "dataset-bias"
+        ]
+      },
+      {
+        "id": "big-check",
+        "conceptIds": [
+          "dataset-bias"
+        ]
+      },
+      {
+        "id": "what-we-learned",
+        "conceptIds": [
+          "dataset-bias"
+        ]
+      },
+      {
+        "id": "done",
+        "conceptIds": [
+          "dataset-bias"
+        ]
+      }
+    ]
+  },
+  {
     "id": "bridge-builder",
     "tasks": [
       {
