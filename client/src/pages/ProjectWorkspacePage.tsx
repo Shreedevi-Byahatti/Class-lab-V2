@@ -528,6 +528,10 @@ export function ProjectWorkspacePage() {
     }
     const taskTabs: EditorTab[] = lesson.tasks
       .filter((t) => !t.blockCanvas && (t.starterCode !== undefined || project?.codeBuffers[t.id] !== undefined))
+      // A seedFromTask step is listed only once it has been seeded on arrival:
+      // before that its file would open EMPTY (the eager starter seed skips it)
+      // and its name would spoil a step the child has not reached.
+      .filter((t) => !t.seedFromTask || project?.codeBuffers[t.id] !== undefined)
       .map((t) => ({
         id: t.id,
         filename: `${t.id}.${(t.language ?? "python") === "python" ? "py" : "js"}`,
@@ -581,6 +585,9 @@ export function ProjectWorkspacePage() {
     const sheet = project.characterSheet ?? {};
     for (const task of lesson.tasks) {
       if (!task.starterCode) continue;
+      // A seedFromTask step is seeded on ARRIVAL from the child's own program
+      // (below); filling it here at mount would hand them the canonical starter.
+      if (task.seedFromTask) continue;
       const buf = project.codeBuffers[task.id];
       if (buf === undefined) {
         // Fill {hero_name} etc. from the Character Sheet (known keys only, so a
@@ -1453,6 +1460,17 @@ export function ProjectWorkspacePage() {
     // A block step → the canvas (BlockLab); a teach/story/concept step → its
     // LabConcepts reader. Applies to lessons that use teach steps (Tiny) OR block
     // steps (planner-blocks); Robo (neither) keeps its own no-auto-sync flow.
+    // Typed graduation step: seed its buffer ONCE, on arrival, from the child's
+    // own block-generated program (first listed source with a buffer), else the
+    // authored starterCode. Their program, in the real editor.
+    if (t.seedFromTask) {
+      const bufs = useStore.getState().projects[projectId]?.codeBuffers ?? {};
+      if (bufs[t.id] === undefined) {
+        const src = t.seedFromTask.map((id) => bufs[id]).find((c) => typeof c === "string" && c.trim().length > 0);
+        const seed = src ?? t.starterCode;
+        if (seed !== undefined) setCode(projectId, t.id, seed);
+      }
+    }
     const onBlockStep = !!t.blockCanvas;
     const usesTeachOrBlocks = lesson.tasks.some((x) => x.stageType === "teach" || !!x.blockCanvas);
     // browsingConceptsRef is set by the reader's ‹ › arrows/dots (loadAt): the

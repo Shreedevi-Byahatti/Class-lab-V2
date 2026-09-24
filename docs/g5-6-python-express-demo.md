@@ -1,6 +1,6 @@
 # The Times-Table Machine: a 30-minute Grade 5-6 Python-blocks demo
 
-**Status:** DESIGN + BUILD in progress on `agent/g5-6-python-demo` (cut from production
+**Status:** BUILT on `agent/g5-6-python-demo`, restructured 2026-09-24 after the product-feedback report; awaiting a real-Pyodide click-through on the preview (cut from production
 `claude/relaxed-galileo-vspgn` at `4aa607f`). Date: 2026-09-17.
 **Source:** the BrightCHAMPS deck "Multiplication Table, Demo Grade 5-6" (41 slides, EduBlocks
 Python, 55 minutes) and its final program (functions, `int(input())`, `for … in range`, a list
@@ -51,50 +51,52 @@ night one and already bored. You say the thing every programmer eventually says:
 the computer do that."* Thirty minutes later you hand her a machine: she types a number, and
 the whole table appears before she can blink.
 
-Why this frame for Grade 5-6: it is *their* superpower moment (automating a boring job for
-someone younger), the payoff is a real thing they can hand over, and every coding idea arrives
-as a need, not a definition:
+Every coding idea arrives as a need, not a definition, and **each step introduces one idea**:
 
 | The problem in the story | The idea it forces | Python that appears |
 |---|---|---|
 | "Make the computer say something." | print | `print("Times-Table Machine")` |
 | "The machine has to remember which table." | variables | `number = 7` · `print(number * 5)` |
-| "Ten lines by hand is just Anya's homework again." | for + range | `for i in range(1, 11):` |
-| "Anya will want the 8s tomorrow. Do not rebuild it." | functions | `def print_table(number):` |
 | "Anya cannot edit code. Let her type." | input | `number = int(input("Which table? "))` |
+| "Ten lines by hand is just Anya's homework again." | for + range | `for i in range(1, 11):` |
+| "Tomorrow the 8s, and her friend wants one. Do not copy code." | functions | `def print_table(number):` |
 | "Her teacher only wants 3 to 8 tonight." | parameters | `def print_table(number, start, end):` |
 | Bonus: "Keep the answers, do not just print them." | lists | `table.append(number * i)` |
+| "It was real Python all along. Edit it by hand." | text editing | `"x"` → `"times"` in the real editor |
 
-The child never types free Python. Every block is one real line; the "See the code" panel is
-open by default, because seeing the Python you built IS the lesson.
+## 4. Three levels, twelve steps (30 minutes core, 5 bonus)
 
-## 4. The beats, step by step (30 minutes core, 5 bonus)
+The structure follows the product-feedback report on the original demo (2026-09): embedded
+levels, each a complete outcome, one new concept per step, and a defined minimum (Level 1).
+Two check moments only, because it is a short demo.
 
-ClassLab surfaces used: **learning page** (scrollable teach page with a gated check question,
-the Grade 5-7 planner format, `schema.ts` `Theory.scene/check`), **build step** (block canvas
-+ ▶ Run & Check, hints in the canvas, teacher key), **checkpoint** (question beats),
-**celebrate**.
-
-| # | id | kind | min | palette | what the child does | proof (validator) |
+| Level | # | id | kind | min | palette | proof (validator) |
 |---|---|---|---|---|---|---|
-| 1 | `anyas-homework` | learning page | 3 | | The hook, the finished machine's output shown as text, "every block is one line of real Python". Check: what will the machine need from Anya? (a number) | check gate |
-| 2 | `say-hello` | build | 2 | py-basics | Drag `print("…")` under `# Start code here`, type a name for the machine, Run. First Python runs. | `require_call:print && stdout_regex:\S` |
-| 3 | `remember-the-table` | build | 3 | py-basics | `number = 7` then `print(number * 5)`. The machine remembers. | `stdout_contains_all:35 && require_call:print` |
-| 4 | `what-is-a-function` | learning page | 4 | | Functions as a recipe with a name: `def` writes it once, calling it runs it, the loop inside does ten lines. Code shown. Check: which line RUNS the recipe? | check gate |
-| 5 | `build-the-machine` | build | 5 | py-functions | `def print_table(number):` › `for i in range(1, 11):` › `print(number, "x", i, "=", number * i)`; then `print_table(7)`. The whole table prints. | `require_def:print_table && require_construct:for && require_call:print_table && stdout_contains_all:7 x 10 = 70` |
-| 6 | `let-anya-choose` | build | 4 | py-input | Replace `print_table(7)` with `number = int(input("Which table? "))` + `print_table(number)`. The program ASKS. | `require_call:input && require_call:print_table && stdout_regex:x 10 =` |
-| 7 | `machine-check` | checkpoint | 2 | | Three questions, the deck's assessments in kid words: what def does · what a call does · what `range(1, 11)` gives. | question beats |
-| 8 | `any-part-of-the-table` | build | 5 | py-input | Two more inputs, `start` and `end`; `def print_table(number, start, end)` with `range(start, end + 1)`. | `require_def:print_table && require_construct:for && require_call:input && stdout_regex:\d+ x \d+ = \d+` |
-| 9 | `keep-the-answers` | build, **bonus** | 5 | py-lists | `table = []` before the loop, `table.append(number * i)` inside, `print(table)` after. | `require_call:append && stdout_regex:\[` |
-| 10 | `machine-built` | celebrate | 2 | | Hand it to Anya. Recap the five ideas. What you could build next. | |
+| | 1 | `anyas-homework` | story page | 2 | | |
+| **1 · the machine works** | 2 | `say-hello` | build | 2 | py-basics | `require_call:print && stdout_regex:\S` |
+| | 3 | `remember-the-table` | build | 2 | py-basics | `require_call:print && stdout_contains_all:35` |
+| | 4 | `let-anya-choose` | build | 3 | py-input | `require_call:input && require_call:print && stdout_regex:\d` |
+| | 5 | `ten-lines-in-one` | build | 4 | py-loops | `require_construct:for && require_call:input && stdout_contains_all:x 10 =` |
+| | 6 | `level-1-check` | checkpoint, 2 questions | 2 | | question beats |
+| **2 · reusable** | 7 | `what-is-a-function` | teach page, 1 check | 3 | | check gate |
+| | 8 | `build-the-function` | build | 4 | py-functions | `require_def:print_table && require_call:print_table && require_construct:for && stdout_contains_all:x 10 =` |
+| | 9 | `any-part-of-the-table` | build | 4 | py-functions | `require_def … && require_call:input && stdout_regex:\d+ x \d+ = \d+` (declared weak) |
+| **3 · extras** | 10 | `keep-the-answers` | build, **bonus** | 5 | py-lists | `require_call:append && stdout_regex:\[` |
+| | 11 | `type-it-yourself` | typed, seeded from the child's own program | 3 | editor | `stdout_regex:times \d+ =` |
+| | 12 | `machine-built` | celebrate | 1 | | |
 
-Core sum: 3+2+3+4+5+4+2+5+2 = **30**. Authored `estimatedMinutes: 30` (the honest sum, unlike
-the two live coding demos whose steps sum to 65 and 58 against an authored 45). The bonus step
-carries `track: "bonus"` and is skippable from the rail.
+Core sum: **30**. Level 1 alone (steps 1 to 6) is 15 minutes and ends with a working machine,
+which is the stopping point for a late or slow child. Level 2 is 11 more. The bonus is
+skippable from the rail.
+
+**The typed graduation step** answers the report's "text-based programming" positioning: the
+child's own block-generated program opens in the real Python editor (`seedFromTask`, seeded on
+arrival, falling back to `starterCode`), and they change one word by typing. A parent sees the
+blocks were writing real Python all along.
 
 Deviations from the deck, on purpose:
 - `print(number, "x", i, "=", number * i)` instead of `str(number) + " x " + …`. Same output,
-  one idea fewer (no `str()` casting) in a 30-minute slot. Reverting is a text-field change.
+  one idea fewer in a 30-minute slot.
 - The list activity keeps a plain list of answers, not a list of tuples printed with indexes.
 - No slide-read: every idea is taught inside the step that needs it, then proven by the grader.
 

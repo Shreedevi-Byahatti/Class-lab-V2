@@ -1739,7 +1739,7 @@ const KNOWN_TASK_KEYS: ReadonlySet<string> = new Set([
   // answer as a misspelling.
   "solutionBlocks", "theory", "cta",
   // text-coding fields:
-  "starterCode", "language", "validator", "quiz", "blockCanvas", "forcingProof",
+  "starterCode", "language", "validator", "quiz", "blockCanvas", "forcingProof", "seedFromTask",
 ]);
 
 // ---------------------------------------------------------------------------
@@ -1846,6 +1846,12 @@ const Task = z
      *  the proof. Never a reason to skip strengthening a validator that CAN be
      *  strengthened. */
     forcingProof: z.enum(["weak"]).optional(),
+    /** A typed-Python step that opens the CHILD'S OWN program: on arrival its
+     *  buffer is seeded from the first listed task that has a buffer (a block
+     *  step's generated Python), falling back to `starterCode` when none has.
+     *  The graduation step of a blocks lesson: "the blocks were writing real
+     *  Python all along, now edit it by hand". Seeded once, like starterCode. */
+    seedFromTask: z.array(z.string().min(1)).nonempty().optional(),
     cta: z
       .object({
         action: z.string(),
