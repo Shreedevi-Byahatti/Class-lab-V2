@@ -204,7 +204,10 @@ function ParseTrapDiagram() {
 }
 
 /* ── L2 · "reply with JSON only", and what actually comes back ───────────── */
-function JsonWrappedDiagram() {
+/** `ask`: the form for the page read BEFORE the child runs json.loads on the
+ *  reply — what came back, and a question where the crash will be. The crash
+ *  itself is the debrief, on the next page. */
+function JsonWrappedDiagram({ ask = false }: { ask?: boolean }) {
   return (
     <Frame w={520} h={248}>
       <svg viewBox="0 0 520 248" width="100%" height="100%" className="absolute inset-0">
@@ -226,14 +229,25 @@ function JsonWrappedDiagram() {
 
         <g style={fx("ld-flow", 0.42)}><VArrow x={150} y1={178} y2={196} /></g>
         <g style={fx("ld-rise", 0.5)}><Box x={62} y={198} w={176} h={34} label="json.loads(reply)" color={YOU} /></g>
-        <g style={fx("ld-pop", 0.62)}><Mark cx={258} cy={215} ok={false} /></g>
-        <g style={fx("ld-rise", 0.68)}>
-          <text x={286} y={211} fontSize={11} fontWeight="800" fill={COVER_RED}>JSONDecodeError</text>
-          <text x={286} y={226} fontSize={9.5} fontWeight="700" fill={SUB}>line 1 column 1</text>
-        </g>
-        <g style={fx("ld-rise", 0.78)}>
-          <Caption cx={260} y={244} text="The JSON is in there. json.loads does not care how helpful the sentence is." fs={11} />
-        </g>
+        {ask ? (
+          <>
+            <g style={fx("ld-pop", 0.62)}><text x={258} y={222} textAnchor="middle" fontSize={20} fontWeight="800" fill={SUB}>?</text></g>
+            <g style={fx("ld-rise", 0.78)}>
+              <Caption cx={260} y={244} text="The JSON is in there. Run it and see what json.loads makes of the rest." fs={11} />
+            </g>
+          </>
+        ) : (
+          <>
+            <g style={fx("ld-pop", 0.62)}><Mark cx={258} cy={215} ok={false} /></g>
+            <g style={fx("ld-rise", 0.68)}>
+              <text x={286} y={211} fontSize={11} fontWeight="800" fill={COVER_RED}>JSONDecodeError</text>
+              <text x={286} y={226} fontSize={9.5} fontWeight="700" fill={SUB}>line 1 column 1</text>
+            </g>
+            <g style={fx("ld-rise", 0.78)}>
+              <Caption cx={260} y={244} text="The JSON is in there. json.loads does not care how helpful the sentence is." fs={11} />
+            </g>
+          </>
+        )}
       </svg>
     </Frame>
   );
@@ -591,6 +605,7 @@ export const AGENT_DIAGRAMS: Record<string, ComponentType> = {
   "agent-no-error": NoErrorDiagram,
   "agent-prose-vs-json": ProseVsJsonDiagram,
   "agent-json-wrapped": JsonWrappedDiagram,
+  "agent-json-wrapped-ask": () => <JsonWrappedDiagram ask />,
   "agent-parse-trap": ParseTrapDiagram,
   "agent-prompt-diff": PromptDiffDiagram,
   "agent-tool-loop": ToolLoopDiagram,

@@ -34,7 +34,7 @@
       "instructions": "Read the panel, then move on.",
       "theory": {
         "title": "From a fraction of a penny to a bill",
-        "body": "One call costs a fraction of a penny, which feels like nothing. Multiply it by how often your user actually uses it, and by how many users you hope for, and it becomes a number somebody has to pay.\n\n## Per call, per user, per month\n\nThe number nobody hands you, and the one every real product knows.\n\n[[figure:m8-cost-model]]\n\n- Use YOUR real usage, not a guess\n- A feature you cannot afford is not a feature"
+        "body": "One call costs a fraction of a penny, which feels like nothing. Multiply it by how often your user actually uses it, and by how many users you hope for, and it becomes a number somebody has to pay.\n\n## Per call, per user, per month\n\nThe number nobody hands you, and the one every real product knows.\n\n[[figure:m8-cost-model-ask]]\n\n- Use YOUR real usage, not a guess\n- A feature you cannot afford is not a feature"
       },
       "teacherNote": "The point is that they can state it at all. Almost no twelve-year-old can say what their software costs to run.",
       "teacherKey": {
@@ -61,7 +61,7 @@
       "intendedSolution": "COST_PER_CALL = 0.0004\nCALLS_PER_WEEK = 8\n\ndef monthly_cost(cost_per_call, calls_per_week):\n    return cost_per_call * calls_per_week * 4.3\n\none = monthly_cost(COST_PER_CALL, CALLS_PER_WEEK)\nprint(\"one user: $\" + str(round(one, 4)) + \" a month\")\nprint(\"thirty users: $\" + str(round(one * 30, 2)) + \" a month\")\n",
       "theory": {
         "title": "Say it in money",
-        "body": "Your feature now has a price, in money, at your own usage.\n\nThat sentence goes on the results sheet, and it is one almost nobody your age can say about their own software."
+        "body": "When this runs, your feature has a price, in money, at your own usage.\n\nThat sentence goes on the results sheet, and it is one almost nobody your age can say about their own software."
       },
       "teacherNote": "Answer: cost_per_call * calls_per_week * 4.3. Let them use their own usage number from lesson 1 if they have one.",
       "teacherKey": {
@@ -88,7 +88,7 @@
       "intendedSolution": "cache = {}\ncalls_made = 0\n\ndef tidy(note):\n    global calls_made\n    if note in cache:\n        print(\"CACHE HIT:\", note)\n        return cache[note]\n    calls_made += 1\n    result = \"tidied: \" + note\n    cache[note] = result\n    return result\n\nfor note in [\"bins tues\", \"milk eggs\", \"bins tues\", \"bins tues\"]:\n    print(tidy(note))\n\nprint(\"calls made:\", calls_made)\n",
       "theory": {
         "title": "The same note twice",
-        "body": "Four requests, two of them identical to one you already answered.\n\nA cache is four lines, and it is the difference between paying once and paying every time."
+        "body": "## What you worked out\n\n[[figure:m8-cost-model]]\n\nThat is the bill before you do anything clever. Now make it smaller.\n\n## The same note twice\n\nFour requests, two of them identical to one you already answered.\n\nA cache is four lines, and it is the difference between paying once and paying every time."
       },
       "teacherNote": "Answer: a dict lookup before the call. Four requests become two calls. Ask them what happens if the note changes by one character.",
       "teacherKey": {

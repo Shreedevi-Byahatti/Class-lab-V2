@@ -224,7 +224,10 @@ function PassRateDiagram() {
  * identical runs of one prompt. An earlier draft of this figure showed a tidy
  * 67 -> 50 -> 83 regression that no recording supported, and then percentages
  * from a larger sample than the child ever sees. Same measurement, one scale. */
-function RegressionDiagram() {
+/** `ask`: the form for the page read BEFORE the child scores the runs — the
+ *  same three runs, unscored, so the page sets the question instead of
+ *  answering it. The scored form is the debrief, on a later page. */
+function RegressionDiagram({ ask = false }: { ask?: boolean }) {
   const runs = [
     { x: 30,  kept: 5, label: "run 1" },
     { x: 118, kept: 4, label: "run 2" },
@@ -238,11 +241,28 @@ function RegressionDiagram() {
         <line x1={20} y1={152} x2={290} y2={152} stroke="#cbd5e1" strokeWidth={1.5} />
         {runs.map((r, i) => (
           <g key={r.label} style={fx("ld-rise", i * 0.14)}>
-            <rect x={r.x} y={152 - H(r.kept)} width={62} height={H(r.kept)} rx={7} fill="#94a3b8" />
-            <text x={r.x + 31} y={152 - H(r.kept) - 8} textAnchor="middle" fontSize={13} fontWeight="800" fill={INK}>{r.kept} of 6</text>
+            {ask ? (
+              <>
+                <rect x={r.x} y={152 - H(6)} width={62} height={H(6)} rx={7} fill="none" stroke="#94a3b8" strokeWidth={1.5} strokeDasharray="4 4" />
+                <text x={r.x + 31} y={152 - H(3)} textAnchor="middle" fontSize={20} fontWeight="800" fill={SUB}>?</text>
+              </>
+            ) : (
+              <>
+                <rect x={r.x} y={152 - H(r.kept)} width={62} height={H(r.kept)} rx={7} fill="#94a3b8" />
+                <text x={r.x + 31} y={152 - H(r.kept) - 8} textAnchor="middle" fontSize={13} fontWeight="800" fill={INK}>{r.kept} of 6</text>
+              </>
+            )}
             <text x={r.x + 31} y={170} textAnchor="middle" fontSize={10} fontWeight="800" fill={SUB}>{r.label}</text>
           </g>
         ))}
+        {ask ? (
+          <g style={fx("ld-rise", 0.5)}>
+            <text x={400} y={96} textAnchor="middle" fontSize={12} fontWeight="800" fill={INK}>Same prompt.</text>
+            <text x={400} y={114} textAnchor="middle" fontSize={12} fontWeight="800" fill={INK}>Same notes.</text>
+            <text x={400} y={132} textAnchor="middle" fontSize={12} fontWeight="800" fill={INK}>Same code.</text>
+            <Caption cx={260} y={210} text="Before you score them: will all three runs get the same number?" />
+          </g>
+        ) : (<>
         <g style={fx("ld-pop", 0.5)}>
           <rect x={20} y={152 - H(5)} width={270} height={H(5) - H(4)} fill={GUARD} opacity={0.28} />
           <text x={155} y={186} textAnchor="middle" fontSize={10} fontWeight="800" fill={INK}>one whole case of wobble</text>
@@ -261,13 +281,17 @@ function RegressionDiagram() {
         <g style={fx("ld-rise", 0.88)}>
           <Caption cx={260} y={228} text="5 is not better than 4. It is the same prompt on a different day." />
         </g>
+        </>)}
       </svg>
     </Frame>
   );
 }
 
 /* ── L7 · what one user costs you ────────────────────────────────────────── */
-function CostModelDiagram() {
+/** `ask`: the form for the page read BEFORE the child builds monthly_cost() —
+ *  only the price of one call is given; every number they will work out is a
+ *  question mark. The filled form is the debrief, on a later page. */
+function CostModelDiagram({ ask = false }: { ask?: boolean }) {
   // Arithmetic checked, because this figure was wrong by 4.3x: "1 user" was
   // already the monthly number and the last box multiplied by 4.3 a second
   // time. 0.0004 x 8 = 0.0032 a week; x 4.3 = 0.0138 a month; x 30 = 0.41.
@@ -285,7 +309,7 @@ function CostModelDiagram() {
             <g style={fx("ld-rise", i * 0.13)}>
               <rect x={s.x} y={52} width={92} height={62} rx={10} fill="#ffffff" stroke={YOU} strokeWidth={1.8} />
               <text x={s.x + 46} y={76} textAnchor="middle" fontSize={10.5} fontWeight="800" fill={SUB}>{s.label}</text>
-              <text x={s.x + 46} y={98} textAnchor="middle" fontSize={13} fontWeight="800" fill={INK}>{s.val}</text>
+              <text x={s.x + 46} y={98} textAnchor="middle" fontSize={13} fontWeight="800" fill={ask && i > 0 ? SUB : INK}>{ask && i > 0 ? "?" : s.val}</text>
             </g>
             {i < steps.length - 1 && (
               <g style={fx("ld-flow", 0.08 + i * 0.13)}><HArrow x1={s.x + 96} x2={s.x + 128} y={83} /></g>
@@ -295,11 +319,13 @@ function CostModelDiagram() {
         <g style={fx("ld-rise", 0.62)}>
           <rect x={92} y={136} width={336} height={30} rx={15} fill="#f3eefe" stroke={YOU} strokeWidth={1.4} />
           <text x={260} y={156} textAnchor="middle" fontSize={11.5} fontWeight="800" fill={INK}>
-            about 41 cents a month for a class of thirty
+            {ask ? "and for a class of thirty?" : "about 41 cents a month for a class of thirty"}
           </text>
         </g>
         <g style={fx("ld-rise", 0.76)}>
-          <Caption cx={260} y={196} text="Nobody hands you this number. You work it out from your own usage." />
+          {ask
+            ? <Caption cx={260} y={196} text="Only the first box is given. You work out the rest in the next step." />
+            : <Caption cx={260} y={196} text="Nobody hands you this number. You work it out from your own usage." />}
         </g>
       </svg>
     </Frame>
@@ -460,7 +486,9 @@ export const PRODUCT_DIAGRAMS: Record<string, ComponentType> = {
   "m8-four-graders": FourGradersDiagram,
   "m8-pass-rate": PassRateDiagram,
   "m8-regression": RegressionDiagram,
+  "m8-regression-ask": () => <RegressionDiagram ask />,
   "m8-cost-model": CostModelDiagram,
+  "m8-cost-model-ask": () => <CostModelDiagram ask />,
   "m8-trade": TradeDiagram,
   "m8-fallback": FallbackDiagram,
   "m8-results-panel": ResultsPanelDiagram,

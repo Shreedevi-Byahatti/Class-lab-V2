@@ -89,8 +89,8 @@
       "validator": "stdout_contains_all:1:,2:,3: && require_construct:for && require_call:ask",
       "intendedSolution": "from classlab import ai\n\nquestion = \"Name ONE thing that makes a sandwich great.\"\n\nfor n in range(3):\n    answer = await ai.ask(question)\n    print(str(n + 1) + \": \" + answer)\n",
       "theory": {
-        "title": "Same question. Different answers.",
-        "body": "You sent the **identical** request three times and got three different replies. Nothing broke.\n\nEvery API before this one promised: same request, same response. A model makes no such promise. It is **non-deterministic** on purpose, and that is what makes it useful for writing rather than looking up.\n\n**About these answers.** They are a real recording of a model, played back in the order they were captured. If you change the question, you will still get the recorded answers back, because the recording cannot hear you. That is how this lesson stays the same for everybody, and it is worth knowing so a strange answer does not confuse you."
+        "title": "Ask it three times",
+        "body": "Every API before this one promised: same request, same response.\n\nNow send a model the **identical** question three times in a row. **Before you run it, decide:** will the three replies match?\n\n**About these answers.** They are a real recording of a model, played back in the order they were captured. If you change the question, you will still get the recorded answers back, because the recording cannot hear you. That is how this lesson stays the same for everybody, and it is worth knowing so a strange answer does not confuse you."
       },
       "teacherNote": "Answer: a for loop over range(3), printing n+1 and the answer. Do not let them conclude something is broken. Three different answers to one question IS the correct behaviour, and the whole module is about engineering on top of it. RECORDED REPLAY: replies come back by call ORDER from a real recording, not by matching the prompt (lib/agent/cassette.ts). A child who edits the question still gets the recorded reply and the step still passes, so expect \"why did it say that?\" — the answer is that they are hearing a recording, and the code they wrote is what is being marked.",
       "teacherKey": {
@@ -112,7 +112,7 @@
       "instructions": "Read the panel and answer the question. No code in this step.",
       "theory": {
         "title": "The failure you cannot catch",
-        "body": "There is no status code for wrong. The false reply and the true one are both 200.\n\n## The failure with no error code\n\nEvery other API you have ever called tells you when something went wrong. This one cannot.\n\n[[figure:agent-no-error]]\n\n- Your try and except never fire\n- Checking the answer is your job, in your code",
+        "body": "## What you just saw\n\nYou sent the **identical** request three times and got three different replies, and nothing broke. A model makes no same-request, same-response promise. It is **non-deterministic** on purpose, and that is what makes it useful for writing rather than looking up.\n\nNow the harder part. There is no status code for wrong. The false reply and the true one are both 200.\n\n## The failure with no error code\n\nEvery other API you have ever called tells you when something went wrong. This one cannot.\n\n[[figure:agent-no-error]]\n\n- Your try and except never fire\n- Checking the answer is your job, in your code",
         "check": {
           "question": "Your program asks a model for a city's population and gets back a confident number that is wrong. What does your `except` block see? Think about what actually reaches your code.",
           "options": [
