@@ -48,7 +48,7 @@ let failed = 0;
 }
 
 // ── 2. and they draw inside the real beat card ────────────────────────────
-for (const l of ["l1", "l2", "l3", "l4", "l5", "l6", "l7", "l8"]) {
+for (const l of ["l1", "l2", "l3", "l4", "l5", "l6", "l7", "l8", "l9"]) {
   const page = await browser.newPage({ viewport: { width: 900, height: 900 } });
   const errs = [];
   page.on("pageerror", (e) => errs.push(e.message));

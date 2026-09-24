@@ -1,5 +1,8 @@
 # Module 7 (G3-5) · Lessons 6-9 build plan · 2026-09-24
 
+> **BUILT 2026-09-24** on `agent/blip-l6-l9`. What shipped differs from the plan below where the
+> engine said so; §5 lists every change. The proofs live in `scripts/eval-trainer.ts` (L6-L9).
+
 Closes *How AI Actually Works*: L6-L9 plus the promised **"where it gets confused"
 report** (the Ghost Map). Specs: [`module-7-lessons.md`](./module-7-lessons.md) §L6-L9.
 Blockers: [`engineering-track.md`](./engineering-track.md) E1a, E9.
@@ -68,3 +71,22 @@ or deploy-affecting change is needed.
 Every milestone passes: typecheck · build · validate:lessons · eval:trainer ·
 playtest:trainer · playtest:module7 (extended to the new lessons) · check:blipcarry ·
 check:blipart · check:hatchgame.
+
+## 5. As built (2026-09-24): what changed, measured
+
+| Plan said | Built | Why (measured) |
+|---|---|---|
+| L6 coverage gate (centroid distance) | dropped; outcome gates (beforeAfter + trayMin) | distance cannot separate a new KIND from a new HAND (round-head 0.17-0.34 vs tilted boxy 0.20-0.30) |
+| L6 boundary tray (practice 2) | replaced by "draw the missing kind" + a round-bodied-robot debug | a fins-only rocket shelf still reads boosters 5/6: only the robot kinds bite |
+| L6 draw step gated on the score | gated on the drawing; score is the 3rd star | steady pairs reach 4/6 (10/12), wobbly ones 0-3: a pen cannot be proven |
+| L7 Something Else, generic junk | built from the KINDS that ghosted | generic junk caught 0-1 of 6; kind-matched catches 4 of 6 |
+| L7 "ghosts drop, not to zero" | proven: the mailbox survives the fix | still "robot, very close" on v4 |
+| L7 fix cost | stated on screen | one real L5-tray robot reads Something Else (9 -> 8) |
+| L8 worst pair "not guaranteed" | found by the child, one clear answer | robot -> rocket x3, next biggest 1 |
+| L8 repair | taught with its side effect | robot -> rocket 3 -> 0, Something Else -> robot 1 -> 3 |
+| L8 Drop Sorter step | moved to L9 | L9 runs the sorter for an audience; building it twice teaches nothing new |
+| L8 "too good" debug | a reading step (two grids + diagnosis) | a near-perfect grid has no worst pair to tap, so no honest bench gate exists |
+| L9 live new class | dropped (spec already struck it) | class cap is 4 and L7 spends the last slot |
+
+New surfaces: `gates.census` · `journal` (Ghost Journal) + `ghostJournal` slot · `gates.showMin` ·
+`grid` + `gates.gridRead` / `gridImprove` + `ghostGrid` slot · `cta.action: "ghost-map"` (GhostMapModal).

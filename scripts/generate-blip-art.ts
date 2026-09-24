@@ -429,6 +429,33 @@ const SHOTS: Shot[] = [
       `${BLIP_SHEET}. Exactly one robot in the room. No readable text or numbers anywhere. Warm morning light. ` +
       `Mood: ready, and proud of being honest. ${STYLE}`,
   },
+
+/* ── Lesson 9 · Drop Day. Families at a school hall stand. The robot is the
+ *    only robot; the map is a hand-drawn grid on paper; no readable text. ── */
+
+  {
+    file: "l9-doors-open.png", lesson: "blip-l9-drop-day", beat: "doors-open/0",
+    caption: "Drop Day. The **doors open**.",
+    spec: "A busy school hall with a small stand, families gathered round, the robot on a table in the middle, a hand-drawn grid chart pinned up behind it. Mood: excitement, and nerves.",
+    prompt:
+      `A busy, warmly lit school hall on a festival day, bunting overhead. At a small stand made of a table and a ` +
+      `cork board, a group of parents and children of different ages crowd round, smiling and curious. On the table ` +
+      `in the middle sits a small robot, eyes glowing bright gold, no taller than a school backpack, with a boxy head ` +
+      `on a small boxy body. ${BLIP_SHEET}. Behind it, pinned to the board, a hand-drawn grid chart on paper and a ` +
+      `few flat crayon drawings of rockets and robots. Exactly one robot in the scene. No readable text, words, or ` +
+      `numbers anywhere, including on signs. Mood: excitement, and a little nervousness. ${STYLE}`,
+  },
+  {
+    file: "l9-showrunner.png", lesson: "blip-l9-drop-day", beat: "done/0",
+    caption: "The **Eye** is lit.",
+    spec: "The robot on the stand after the show, the first of four small round chest sockets blazing gold and three dark, confetti on the floor, the grid chart pinned behind it. Mood: done, and proud.",
+    prompt:
+      `After a school festival, a quiet stand in a hall with paper confetti on the floor. A small robot stands proudly ` +
+      `on the table, a boxy head on a small boxy body, eyes glowing a calm happy gold. ${BLIP_SHEET}. On its chest ` +
+      `is a row of FOUR small round sockets: the first one blazes warm gold, the other three are dark. Behind it, a ` +
+      `hand-drawn grid chart on paper is pinned to a cork board. Exactly one robot. No readable text or numbers. ` +
+      `Golden evening light. Mood: done, and proud. ${STYLE}`,
+  },
 ];
 
 async function exists(p: string) {

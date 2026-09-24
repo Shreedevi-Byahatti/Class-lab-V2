@@ -169,7 +169,7 @@ const FLOP_PAIR: Example[] = [
 const C3 = ["rocket", "robot", "donut"];
 /** Every Module 7 lesson file the lesson-walking audits below open. A lesson
  *  joins this list the day its JSON lands, so no step ships unaudited. */
-const MODULE7_LESSONS = ["blip-l1-hatch", "blip-l2-feed-it", "blip-l3-train-test", "blip-l4-new-eyes", "blip-l5-break-it", "blip-l6-unfair", "blip-l7-ghosts", "blip-l8-ghost-map"];
+const MODULE7_LESSONS = ["blip-l1-hatch", "blip-l2-feed-it", "blip-l3-train-test", "blip-l4-new-eyes", "blip-l5-break-it", "blip-l6-unfair", "blip-l7-ghosts", "blip-l8-ghost-map", "blip-l9-drop-day"];
 const ex3 = (p: string) => PACKS[p].cards.map(packExample);
 const tr3 = (p: string) => PACKS[p].cards.map((c) => ({ pixels: rasterize(c.doodle), classId: c.classId }));
 /** right/total plus the confusion the lesson depends on. */
@@ -714,6 +714,20 @@ const PLANTED: { id: string; pack: string; odd: number }[] = [
   const moved = offCells(aimed).filter((c) => c.n > g0[c.t][c.q]);
   check("L8 the repair's side effect is measured and stated, never hidden",
     true, moved.length ? moved.map((c) => `${c.t}→${c.q} ${g0[c.t][c.q]} → ${c.n}`).join(", ") : "no other cell grew");
+}
+
+/* ══ L9 · Drop Day: the show must work alone, and must be losable ══════════ */
+{
+  const C4 = [...C3, "else"];
+  const v4 = ex3("blip-l7-v4");
+  const sound = scoreTray(v4, C4, tr3("blip-l9-check"), K1);
+  check("L9 the sound check: a ready Hatch reads the whole check tray", sound.right === sound.total, `${sound.right}/${sound.total}`);
+  const vis = PACKS["blip-l9-visitors"].cards.map((c) => ({ c, v: classify(v4, C4, rasterize(c.doodle), K1)! }));
+  const right = vis.filter((x) => x.v.classId === x.c.classId).length;
+  const mail = vis.find((x) => x.c.kind === "mailbox")!;
+  check("L9 the visitors' belt carries a real ghost (a mailbox read as robot, close or very close)",
+    mail.v.classId === "robot" && ["close", "very close"].includes(matchWord(mail.v.confidence)), `mailbox → ${mail.v.classId}, ${matchWord(mail.v.confidence)}`);
+  check("L9 agreeing with every visitor call cannot pass the show", right < vis.length, `Hatch ${right}/${vis.length}: ${vis.map((x) => `${x.c.kind}→${x.v.classId}`).join(", ")}`);
 }
 
 /* ══ STEP GATES: can a child actually finish? ══════════════════════════════

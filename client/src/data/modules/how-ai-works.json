@@ -128,14 +128,15 @@
       "n": 9,
       "title": "Drop Day",
       "concept": "All eight, together",
-      "summary": "Ship day. An audience plays the Drop Sorter on Hatch, you train a new class live on a visitor's drawing, and any ghost that shows up gets explained, not hidden.",
+      "summary": "Ship day. Visitors play with Hatch and try to fool it, and any ghost that shows up gets explained from your Ghost Map, not hidden. Works with a family member, or on your own.",
       "objectives": [
-        "Run your model for a real audience",
-        "Train a new class live",
-        "Explain a mistake instead of hiding it",
+        "Check a machine before you show it",
+        "Run the show and explain every mistake",
+        "Answer the questions visitors really ask",
         "Present your Ghost Map"
       ],
-      "status": "placeholder"
+      "status": "open",
+      "projectId": "blip-l9-drop-day"
     }
   ]
 }

@@ -55,7 +55,7 @@ import { BeatCaptionContext } from "./tinyScenes";
 const LESSON_ORDER = [
   "blip-l1-hatch", "blip-l2-feed-it", "blip-l3-train-test",
   "blip-l4-new-eyes", "blip-l5-break-it", "blip-l6-unfair",
-  "blip-l7-ghosts", "blip-l8-ghost-map",
+  "blip-l7-ghosts", "blip-l8-ghost-map", "blip-l9-drop-day",
 ] as const;
 type LessonId = (typeof LESSON_ORDER)[number];
 /** 0-based position of a lesson in the module. Unknown project → L1. */
@@ -216,6 +216,21 @@ const FLAVOUR: Record<string, Flavour> = {
       open: "Drop Day is tomorrow.",
       done: "You made the map.",
       next: "Next: Drop Day.",
+    },
+  },
+  "blip-l9-drop-day": {
+    cards: ["🚀", "🤖", "🍩"],
+    buckets: [["🤖 Robots", "🤖"], ["🧺 Something Else", "🧺"]],
+    manual: { title: "A TRAINED HATCH\nIS A PROMISE.", sub: "Keep it." },
+    badge: { glyph: "🌟", name: "SHOWRUNNER" },
+    gain: "THE EYE · LIT",
+    trayOf: 8,
+    drop: "swap",
+    next: "three-crates",
+    caps: {
+      open: "Drop Day. The doors open.",
+      done: "The Eye is lit.",
+      next: "Three sockets are still dark.",
     },
   },
 };
