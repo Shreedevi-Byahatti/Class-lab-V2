@@ -453,5 +453,27 @@
       "core": true,
       "explain": "A chatbot must always answer, so when it does not know it says something that sounds right."
     }
+  },
+  "error-analysis": {
+    "confusion-pairs": {
+      "core": true,
+      "explain": "The biggest number off the line is the pair it mixes up most."
+    },
+    "empty-cell-is-a-result": {
+      "core": true,
+      "explain": "A square with a dot is a mistake it never made. That is a result too."
+    },
+    "regrid-after-repair": {
+      "core": true,
+      "explain": "A fix can move a mistake somewhere else, so run the grid again after every repair."
+    },
+    "too-good-check": {
+      "core": true,
+      "explain": "A perfect score usually means the test used cards it already knew."
+    },
+    "report-honestly": {
+      "core": true,
+      "explain": "A good engineer writes down what fails, and says it out loud."
+    }
   }
 }

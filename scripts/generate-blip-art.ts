@@ -402,6 +402,33 @@ const SHOTS: Shot[] = [
       `a calm, steady gold. ${BLIP_SHEET}. The robot is SMALL, no taller than the child's knee, with a boxy head on a small boxy body and two short legs, standing on the floor beside the child. A fourth wooden bin with a basket of odd drawings (a house, a ball, a ` +
       `fridge) sits behind them. Exactly one robot in the room. Warm morning light. Mood: caught it. ${STYLE}`,
   },
+
+/* ── Lesson 8 · The Ghost Map. The map is a HAND-DRAWN grid on paper (rows and
+ *    columns of little tally squares), never a screen, and never with legible
+ *    words or numbers: the style bans text in frame. ── */
+
+  {
+    file: "l8-map-eve.png", lesson: "blip-l8-ghost-map", beat: "map-eve/0",
+    caption: "Drop Day is **tomorrow**.",
+    spec: "Dusk in the workroom: a big sheet of paper with a hand-drawn grid of squares on the table, some squares shaded, drawings of rockets and robots around it, the robot glowing beside it. Mood: getting ready, honestly.",
+    prompt:
+      `Dusk in a cosy school workroom. On a long table lies a large sheet of paper with a hand-drawn grid of empty and ` +
+      `lightly shaded squares, like a big tally chart, surrounded by small flat crayon drawings of rockets, robots and ` +
+      `donuts. A small robot sits on the table beside the grid, eyes glowing a thoughtful warm gold. ${BLIP_SHEET}. ` +
+      `Through the window, a string of festival bunting is being hung for tomorrow. Exactly one robot in the room; the ` +
+      `rest are flat drawings. No readable text or numbers anywhere. Mood: getting ready, honestly. ${STYLE}`,
+  },
+  {
+    file: "l8-mapmaker.png", lesson: "blip-l8-ghost-map", beat: "done/0",
+    caption: "You made the **map**.",
+    spec: "A child pinning a finished hand-drawn grid chart onto a cork board, the small robot beside them looking up at it, eyes a proud gold. Mood: ready, and proud of the honesty.",
+    prompt:
+      `A child of about nine stands on tiptoe pinning a finished hand-drawn grid chart onto a cork board: a sheet of ` +
+      `paper with rows and columns of squares, a few shaded red and a diagonal of green. A small robot stands on the ` +
+      `floor beside them, no taller than the child's knee, with a boxy HEAD on a separate small boxy BODY and two short legs, no mouth, looking up at the chart with eyes a proud steady gold. ` +
+      `${BLIP_SHEET}. Exactly one robot in the room. No readable text or numbers anywhere. Warm morning light. ` +
+      `Mood: ready, and proud of being honest. ${STYLE}`,
+  },
 ];
 
 async function exists(p: string) {

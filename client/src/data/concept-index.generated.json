@@ -939,6 +939,79 @@
     ]
   },
   {
+    "id": "blip-l8-ghost-map",
+    "tasks": [
+      {
+        "id": "map-eve",
+        "conceptIds": [
+          "error-analysis"
+        ]
+      },
+      {
+        "id": "paper-grid",
+        "conceptIds": [
+          "error-analysis"
+        ]
+      },
+      {
+        "id": "run-the-grid",
+        "conceptIds": [
+          "error-analysis",
+          "evaluation-metrics"
+        ]
+      },
+      {
+        "id": "fix-the-worst",
+        "conceptIds": [
+          "error-analysis"
+        ]
+      },
+      {
+        "id": "watch-outs",
+        "conceptIds": [
+          "error-analysis"
+        ]
+      },
+      {
+        "id": "quick-check",
+        "conceptIds": [
+          "error-analysis"
+        ]
+      },
+      {
+        "id": "too-good",
+        "conceptIds": [
+          "error-analysis",
+          "generalization"
+        ]
+      },
+      {
+        "id": "ghost-map",
+        "conceptIds": [
+          "error-analysis"
+        ]
+      },
+      {
+        "id": "big-check",
+        "conceptIds": [
+          "error-analysis"
+        ]
+      },
+      {
+        "id": "what-we-learned",
+        "conceptIds": [
+          "error-analysis"
+        ]
+      },
+      {
+        "id": "done",
+        "conceptIds": [
+          "error-analysis"
+        ]
+      }
+    ]
+  },
+  {
     "id": "bridge-builder",
     "tasks": [
       {
