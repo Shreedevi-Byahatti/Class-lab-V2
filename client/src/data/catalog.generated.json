@@ -1541,7 +1541,7 @@
       "stage": null,
       "sidebarMode": "codeLab",
       "status": "published",
-      "taskCount": 10,
+      "taskCount": 12,
       "concepts": [
         "function-args",
         "functions",

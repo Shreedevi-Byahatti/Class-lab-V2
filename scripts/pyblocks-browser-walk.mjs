@@ -19,7 +19,7 @@ import { spawnSync } from "node:child_process";
 const { chromium } = await import("playwright");
 
 const OUT = process.env.OUT ?? "/tmp/pyblocks-walk";
-const URL = process.env.URL ?? `http://127.0.0.1:${process.env.PORT ?? "5190"}/projects/times-table-machine`;
+const PAGE_URL = process.env.URL ?? `http://127.0.0.1:${process.env.PORT ?? "5190"}/projects/times-table-machine`;
 mkdirSync(OUT, { recursive: true });
 const lesson = JSON.parse(readFileSync(new URL("../client/src/data/projects/times-table-machine.json", import.meta.url), "utf8"));
 const build = lesson.tasks.filter((t) => t.blockCanvas);
@@ -77,85 +77,91 @@ async function ensureCanvas() {
   return (await page.locator(".py-block-lab").count()) > 0;
 }
 
-await page.goto(URL, { waitUntil: "domcontentloaded", timeout: 60000 });
+await page.goto(PAGE_URL, { waitUntil: "domcontentloaded", timeout: 60000 });
 await page.waitForTimeout(3000);
 await click("Let's gooo →");
 console.log("start:", await step());
+const byId = Object.fromEntries(lesson.tasks.map((t) => [t.id, t]));
 
-// 1 story page
-await answer("A number, which table she wants"); await snap("s1-answered");
+// 1 story (no quiz)
+await snap("s01-story");
 console.log("s1 cta:", await click("Start building"), "→", await step());
 
-// 2 say-hello
-await snap("s2-enter");
+// 2 say-hello: hint + key, wrong path (empty program), then solution
 console.log("s2 canvas:", await ensureCanvas(), "| hint:", await click("Hint"), "| key:", await click("Teacher key"));
-await snap("s2-hint-key-open");
-await click("Got it"); await click("Got it");
-// wrong path first: empty program (just the hat)
+await snap("s02-hint-key"); await click("Got it"); await click("Got it");
 await run(); console.log("s2 empty run → header:", await header(), "| step:", await step());
-await snap("s2-empty-run");
-console.log("s2 load:", await load(build[0])); await run();
-console.log("s2 solution run → step:", await step(), "| console:", await lastConsole());
-await snap("s2-after");
+console.log("s2 load:", await load(byId["say-hello"])); await run();
+console.log("s2 →", await step(), "|", await lastConsole()); await snap("s02-after");
 
-// 3 remember-the-table
-console.log("s3 canvas:", await ensureCanvas(), "| toolbox drawers:", (await page.locator(".blocklyToolboxCategory").allInnerTexts()).join(","));
-console.log("s3 load:", await load(build[1])); await run();
-console.log("s3 → step:", await step(), "| console:", await lastConsole());
-await snap("s3-after");
+// 3 remember
+console.log("s3 canvas:", await ensureCanvas(), "| drawers:", (await page.locator(".blocklyToolboxCategory").allInnerTexts()).join(","));
+console.log("s3 load:", await load(byId["remember-the-table"])); await run();
+console.log("s3 →", await step(), "|", await lastConsole()); await snap("s03-after");
 
-// 4 teach page
-await snap("s4-enter");
-await page.mouse.wheel(0, 2000); await page.waitForTimeout(500); await snap("s4-scrolled");
-await answer("print_table(7)"); await snap("s4-answered");
-console.log("s4 cta:", await click("Build the machine"), "→", await step());
+// 4 input
+console.log("s4 canvas:", await ensureCanvas(), "| drawers:", (await page.locator(".blocklyToolboxCategory").allInnerTexts()).join(","));
+console.log("s4 load:", await load(byId["let-anya-choose"])); await run();
+console.log("s4 →", await step(), "| dialogs:", JSON.stringify(dialogs), "|", await lastConsole()); await snap("s04-after");
 
-// 5 build-the-machine: wrong first (previous program), then solution
+// 5 loop: stale first, then solution
 console.log("s5 canvas:", await ensureCanvas(), "| drawers:", (await page.locator(".blocklyToolboxCategory").allInnerTexts()).join(","));
 await run(); console.log("s5 stale run → header:", await header(), "| step:", await step());
-await snap("s5-stale-run");
-console.log("s5 load:", await load(build[2])); await run();
-console.log("s5 → step:", await step(), "| console:", await lastConsole());
-await snap("s5-after");
+console.log("s5 load:", await load(byId["ten-lines-in-one"])); await run();
+console.log("s5 →", await step(), "|", await lastConsole()); await snap("s05-after");
 
-// 6 let-anya-choose
-console.log("s6 canvas:", await ensureCanvas(), "| drawers:", (await page.locator(".blocklyToolboxCategory").allInnerTexts()).join(","));
-console.log("s6 load:", await load(build[3])); await run();
-console.log("s6 → step:", await step(), "| dialogs:", JSON.stringify(dialogs), "| console:", await lastConsole());
-await snap("s6-after");
-
-// 7 machine-check
-await snap("s7-enter");
-for (const [i, b] of lesson.tasks[6].theory.beats.entries()) {
-  const ok = await answer(b.options.find((o) => o.correct).label);
-  console.log(`s7 q${i + 1} answered:`, ok);
-  await snap(`s7-q${i + 1}`);
-  if (i < 2) console.log("  next question:", await click("Next question"));
+// 6 Level 1 check (2 questions)
+await snap("s06-check");
+for (const [i, b] of byId["level-1-check"].theory.beats.entries()) {
+  console.log(`s6 q${i + 1} answered:`, await answer(b.options.find((o) => o.correct).label));
+  await snap(`s06-q${i + 1}`);
+  if (i === 0) console.log("  next question:", await click("Next question"));
 }
-console.log("s7 after q3 buttons:", (await page.locator("button").allInnerTexts()).map((t) => t.trim()).filter((t) => t && t.length < 30).join(" | "));
-console.log("s7 cta:", await click("Keep building"), "→", await step());
-await snap("s7-done");
+console.log("s6 cta:", await click("On to Level 2"), "→", await step());
 
-// 8 any-part
-console.log("s8 canvas:", await ensureCanvas());
-await snap("s8-enter");
-console.log("s8 load:", await load(build[4])); await run();
-console.log("s8 → step:", await step(), "| dialogs:", dialogs.length, "| console:", await lastConsole());
-await snap("s8-after");
+// 7 teach page
+await snap("s07-teach"); await page.mouse.wheel(0, 2000); await page.waitForTimeout(400); await snap("s07-teach-scrolled");
+await answer("print_table(number)");
+console.log("s7 cta:", await click("Build the function"), "→", await step());
 
-// 9 bonus
-console.log("s9 canvas:", await ensureCanvas(), "| drawers:", (await page.locator(".blocklyToolboxCategory").allInnerTexts()).join(","));
-await snap("s9-enter");
-console.log("s9 load:", await load(build[5])); await run();
-console.log("s9 → step:", await step(), "| console:", await lastConsole());
-await snap("s9-after");
+// 8 function
+console.log("s8 canvas:", await ensureCanvas(), "| drawers:", (await page.locator(".blocklyToolboxCategory").allInnerTexts()).join(","));
+await run(); console.log("s8 stale run → header:", await header());
+console.log("s8 load:", await load(byId["build-the-function"])); await run();
+console.log("s8 →", await step(), "|", await lastConsole()); await snap("s08-after");
 
-// 10 celebrate
-await snap("s10-enter");
-await page.mouse.wheel(0, 2000); await page.waitForTimeout(500); await snap("s10-scrolled");
-await answer("So it is written once and works for any number Anya types");
-console.log("s10 finish:", await click("Finish"), "→", await step());
-await snap("s10-finished");
+// 9 params
+console.log("s9 canvas:", await ensureCanvas());
+console.log("s9 load:", await load(byId["any-part-of-the-table"])); await run();
+console.log("s9 →", await step(), "| dialogs:", dialogs.length, "|", await lastConsole()); await snap("s09-after");
+
+// 10 bonus list
+console.log("s10 canvas:", await ensureCanvas(), "| drawers:", (await page.locator(".blocklyToolboxCategory").allInnerTexts()).join(","));
+console.log("s10 load:", await load(byId["keep-the-answers"])); await run();
+console.log("s10 →", await step(), "|", await lastConsole()); await snap("s10-after");
+
+// 11 typed graduation: the editor must open with the CHILD'S program (the bonus one)
+await snap("s11-enter");
+console.log("s11 buttons:", (await page.locator("button").allInnerTexts()).map((t) => t.trim()).filter((t) => t && t.length < 32).join(" | "));
+console.log("s11 open:", await click("Open my Python") || await click("Let's try!"));
+await page.waitForTimeout(800);
+const editorText = await page.locator(".cm-content").first().innerText().catch(() => "(no editor)");
+console.log("s11 editor has child's list program:", editorText.includes("table.append"), "| first lines:", editorText.split("\n").slice(0, 3).join(" / "));
+await snap("s11-editor");
+// edit by "typing": replace "x" with "times" in the CodeMirror doc
+const cm = page.locator(".cm-content").first();
+await cm.click(); await page.keyboard.press("Control+A");
+await page.keyboard.insertText(editorText.replace(/"x"/g, '"times"'));
+await page.waitForTimeout(600);
+console.log("s11 run button:", (await page.locator("button").allInnerTexts()).filter((t) => /run/i.test(t)).map((t) => t.trim()).join(" | "));
+await click("Run", true) || await click("▶ Run") || await page.locator("button", { hasText: /^▶?\s*Run$/ }).first().click().catch(() => console.log("  ! no Run button"));
+await page.waitForTimeout(2500);
+console.log("s11 →", await step(), "|", await lastConsole()); await snap("s11-after");
+
+// 12 celebrate
+await snap("s12-celebrate");
+console.log("s12 finish:", await click("Finish"), "→", await step());
+await snap("s12-finished");
 
 console.log("\nERRORS:", errs.length); for (const e of [...new Set(errs)].slice(0, 20)) console.log("  " + e);
 await browser.close();

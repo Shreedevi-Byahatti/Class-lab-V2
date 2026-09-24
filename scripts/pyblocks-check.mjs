@@ -185,6 +185,24 @@ for (const lesson of lessons) {
     }
     prev = { id: t.id, code };
   }
+
+  // Typed steps seeded from the child's program (seedFromTask): prove the
+  // authored intendedSolution runs and passes, and that the untouched seed
+  // (starterCode) does NOT, so "open it and press Run" cannot advance.
+  for (const t of lesson.tasks.filter((t) => t.seedFromTask && t.validator)) {
+    if (!t.intendedSolution || !t.starterCode) { fail(`${t.id}: typed step needs intendedSolution + starterCode`); continue; }
+    const missing = t.seedFromTask.filter((id) => !lesson.tasks.some((x) => x.id === id && x.blockCanvas));
+    if (missing.length) fail(`${t.id}: seedFromTask names non-block steps: ${missing.join(", ")}`);
+    const run = runPython(t.intendedSolution);
+    if (!run.ok) { fail(`${t.id}: intendedSolution failed:\n${run.stderr}`); continue; }
+    const v = grade(t.validator, { code: t.intendedSolution, stdout: run.stdout });
+    if (!v.ok) fail(`${t.id}: intendedSolution FAILS its validator (${v.why})`);
+    else ok(`${t.id}: typed solution runs and passes`);
+    const seedRun = runPython(t.starterCode);
+    const carried = grade(t.validator, { code: t.starterCode, stdout: seedRun.stdout });
+    if (carried.ok) fail(`${t.id}: the untouched seed already passes — the step forces nothing`);
+    else ok(`${t.id}: forcing — the untouched seed is rejected (${carried.why})`);
+  }
 }
 
 console.log(failures ? `\npyblocks-check: ${failures} failure(s)` : "\npyblocks-check: ALL PROOFS PASS");
