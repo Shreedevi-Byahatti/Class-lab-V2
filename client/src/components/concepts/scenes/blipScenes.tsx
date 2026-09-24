@@ -54,7 +54,7 @@ import { BeatCaptionContext } from "./tinyScenes";
  *  add its FLAVOUR entry and the pictures grow by themselves. */
 const LESSON_ORDER = [
   "blip-l1-hatch", "blip-l2-feed-it", "blip-l3-train-test",
-  "blip-l4-new-eyes", "blip-l5-break-it",
+  "blip-l4-new-eyes", "blip-l5-break-it", "blip-l6-unfair",
 ] as const;
 type LessonId = (typeof LESSON_ORDER)[number];
 /** 0-based position of a lesson in the module. Unknown project → L1. */
@@ -170,6 +170,21 @@ const FLAVOUR: Record<string, Flavour> = {
       open: "Somebody has been at the crates.",
       done: "You broke it. Then you fixed it.",
       next: "Next: nobody did anything wrong.",
+    },
+  },
+  "blip-l6-unfair": {
+    cards: ["🚀", "🤖", "🍩"],
+    buckets: [["🚀 Rockets", "🚀"], ["🤖 Robots", "🤖"]],
+    manual: { title: "IT IS ONLY AS FAIR\nAS ITS SHELVES.", sub: "Count the kinds, not just the cards." },
+    badge: { glyph: "⚖️", name: "BALANCER" },
+    gain: "THE SHELVES · FAIR",
+    trayOf: 6,
+    drop: "shift",
+    next: "night-visit",
+    caps: {
+      open: "A crewmate's robot keeps going to Rockets.",
+      done: "You found who was missing.",
+      next: "Next: it sounds sure, and it is wrong.",
     },
   },
 };

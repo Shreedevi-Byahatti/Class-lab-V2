@@ -23,7 +23,7 @@ const PORT = process.env.PORT || "5174";
 const { requirePreviewServer } = await import("./lib/preflight-preview.mjs");
 await requirePreviewServer(PORT);
 const EXEC = process.env.CHROMIUM || "/opt/pw-browsers/chromium";
-const ALL = ["blip-l1-hatch", "blip-l2-feed-it", "blip-l3-train-test", "blip-l4-new-eyes", "blip-l5-break-it"];
+const ALL = ["blip-l1-hatch", "blip-l2-feed-it", "blip-l3-train-test", "blip-l4-new-eyes", "blip-l5-break-it", "blip-l6-unfair"];
 // LESSON=blip-l3-train-test runs one lesson — a full sweep of 30 steps takes
 // longer than most command timeouts allow.
 const LESSONS = process.env.LESSON ? [process.env.LESSON] : ALL;
@@ -35,7 +35,9 @@ const proj = (id) => JSON.parse(readFileSync(new URL(`../client/src/data/project
 // read from a checked-in file, so it can never drift from the real packs.
 const tagRaw = execFileSync("pnpm",
   ["-F", "@class-lab/api", "exec", "tsx", "../scripts/gen-tagmap.ts"],
-  { encoding: "utf8", cwd: new URL("..", import.meta.url).pathname });
+  // The map carries every tray's strokes, and past L6 it outgrew the 1 MB
+  // default buffer (ENOBUFS, nothing played). 64 MB is headroom, not a target.
+  { encoding: "utf8", cwd: new URL("..", import.meta.url).pathname, maxBuffer: 64 * 1024 * 1024 });
 const TAGS = JSON.parse(tagRaw.slice(tagRaw.indexOf("{")));
 
 const rows = [];
@@ -185,6 +187,29 @@ for (const lessonId of LESSONS) {
       // tray once: beforeAfter wants a "before", requireFailFirst wants them to
       // feel the flop. Feeding before that run silently does nothing.
       if (g.beforeAfter || g.requireFailFirst || g.sabotage) { await train(); await tray(); }
+      // THE CENSUS (L6): the crate stays shut until it is read. Read it the
+      // way a child does: open the kinds, then tap the shelf whose kinds list
+      // has ONE entry. The shelf's accessible name is that list, so this reads
+      // the same evidence the child sees, never the answer key.
+      if (g.census) {
+        const locked = await p.locator('button[aria-label="feed card"]:not([disabled])').count();
+        if (locked) { fails++; note.push("CRATE OPEN BEFORE THE CENSUS WAS READ"); }
+        const open = p.getByRole("button", { name: "Now look at the kinds →" });
+        if (!(await open.count())) { fails++; note.push("MISSING census 'look at the kinds'"); }
+        else {
+          await open.click({ timeout: 4000 }).catch(() => {});
+          await p.waitForTimeout(250);
+          const shelves = p.getByRole("button", { name: / shelf: / });
+          let picked = false;
+          for (let i = 0; i < (await shelves.count()); i++) {
+            const name = (await shelves.nth(i).getAttribute("aria-label")) ?? "";
+            if (!name.split(": ")[1]?.includes(",")) { await shelves.nth(i).click({ timeout: 4000 }).catch(() => {}); picked = true; break; }
+          }
+          await p.waitForTimeout(250);
+          if (!picked || !(await p.getByText("Census read: you found the one-kind shelf").count())) { fails++; note.push("CENSUS NOT SOLVED"); }
+          else note.push("census read");
+        }
+      }
       const fed = await feedAll();
       await shot("fed");
 

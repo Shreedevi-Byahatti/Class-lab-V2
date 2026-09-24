@@ -923,7 +923,7 @@ function SubtleJunk() {
  *  `variant` lights the row that lesson's idea lives in. It replaced three
  *  one-off "real world" drawings (a chatbot, a picture-maker, a scored loop)
  *  that each pointed the child at a different machine and never repeated. */
-type SameMachineVariant = "rule" | "chosen" | "scored" | "tested-on-whom" | "poisoned";
+type SameMachineVariant = "rule" | "chosen" | "scored" | "tested-on-whom" | "poisoned" | "missing-kind";
 
 const MACHINES: { glyph: string; name: string; examples: string[]; answer: string }[] = [
   { glyph: "🤖", name: "Hatch", examples: ["🚀", "🤖", "🍩"], answer: "🚀 rocket" },
@@ -938,10 +938,11 @@ const VARIANT_LINE: Record<SameMachineVariant, string> = {
   scored: "somebody tested every one on things it had never seen",
   "tested-on-whom": "tested on what? drawn by who?",
   poisoned: "spoil the pile, and any of them learns it",
+  "missing-kind": "leave a kind out of the pile, and any of them gets that kind wrong",
 };
 
 function SameMachine({ variant }: { variant: SameMachineVariant }) {
-  const litExamples = variant === "chosen" || variant === "tested-on-whom" || variant === "poisoned";
+  const litExamples = variant === "chosen" || variant === "tested-on-whom" || variant === "poisoned" || variant === "missing-kind";
   const litRule = variant === "rule";
   const litAnswer = variant === "scored";
   const lit = (on: boolean) => (on ? BLOCK_PURPLE : EDGE);
@@ -964,9 +965,11 @@ function SameMachine({ variant }: { variant: SameMachineVariant }) {
               <rect x={x} y={48} width={w} height={54} rx={9} fill={litExamples ? "#f7f3ff" : PAPER} stroke={lit(litExamples)} strokeWidth={litExamples ? 2.6 : 1.8} />
               {m.examples.map((g, j) => {
                 const spoiled = variant === "poisoned" && j === 1;
+                // L6: the pile is fine as far as it goes; one kind was never in it
+                const missing = variant === "missing-kind" && j === 2;
                 return (
                   <g key={j}>
-                    <Card x={x + 8 + j * 33} y={54} s={26} glyph={spoiled ? "✗" : g} tone={spoiled ? COVER_RED : variant === "chosen" ? BLOCK_PURPLE : undefined} />
+                    <Card x={x + 8 + j * 33} y={54} s={26} glyph={spoiled ? "✗" : missing ? "?" : g} dim={missing} tone={spoiled || missing ? COVER_RED : variant === "chosen" ? BLOCK_PURPLE : undefined} />
                     {variant === "chosen" && (
                       <rect x={x + 11 + j * 33} y={83} width={20} height={6} rx={3} fill={BLOCK_PURPLE} />
                     )}
@@ -1028,6 +1031,135 @@ function NoRuleInside() {
   );
 }
 
+/* ─── lesson 6 · the unfair machine: which KINDS, not how many ─────────────── */
+
+type Pt = [number, number];
+const ring = (cx: number, cy: number, r: number, n = 18): Pt[] =>
+  Array.from({ length: n + 1 }, (_, i) => { const t = (i / n) * Math.PI * 2; return [cx + Math.cos(t) * r, cy + Math.sin(t) * r]; });
+/** The SAME strokes the packs draw (lib/trainer/packs.ts ROBOT, ROBOT_ALT,
+ *  ROBOT_BODY, ROCKET, ROCKET_ALT), so a kind on a slide is the kind on the
+ *  bench. An emoji cannot tell a boxy robot from a round-headed one. */
+const KIND_STROKES: Record<string, Pt[][]> = {
+  "boxy": [[[0.5, 0.06], [0.5, 0.16]], [[0.34, 0.16], [0.66, 0.16], [0.66, 0.42], [0.34, 0.42], [0.34, 0.16]], [[0.30, 0.46], [0.70, 0.46], [0.70, 0.76], [0.30, 0.76], [0.30, 0.46]], [[0.40, 0.76], [0.40, 0.92]], [[0.60, 0.76], [0.60, 0.92]]],
+  "round head": [[[0.5, 0.04], [0.5, 0.12]], ring(0.5, 0.24, 0.13), [[0.20, 0.40], [0.80, 0.40], [0.80, 0.68], [0.20, 0.68], [0.20, 0.40]], [[0.20, 0.46], [0.06, 0.58]], [[0.80, 0.46], [0.94, 0.58]], [[0.34, 0.68], [0.34, 0.90]], [[0.66, 0.68], [0.66, 0.90]]],
+  "round body": [[[0.5, 0.02], [0.5, 0.10]], [[0.40, 0.10], [0.60, 0.10], [0.60, 0.26], [0.40, 0.26], [0.40, 0.10]], ring(0.5, 0.54, 0.25), [[0.40, 0.77], [0.38, 0.95]], [[0.60, 0.77], [0.62, 0.95]]],
+  "fins": [[[0.5, 0.08], [0.66, 0.34], [0.66, 0.72], [0.34, 0.72], [0.34, 0.34], [0.5, 0.08]], [[0.34, 0.52], [0.18, 0.76], [0.34, 0.72]], [[0.66, 0.52], [0.82, 0.76], [0.66, 0.72]], [[0.42, 0.72], [0.46, 0.90]], [[0.58, 0.72], [0.54, 0.90]]],
+  "boosters": [[[0.5, 0.10], [0.63, 0.32], [0.63, 0.74], [0.37, 0.74], [0.37, 0.32], [0.5, 0.10]], [[0.26, 0.40], [0.33, 0.40], [0.33, 0.78], [0.26, 0.78], [0.26, 0.40]], [[0.74, 0.40], [0.67, 0.40], [0.67, 0.78], [0.74, 0.78], [0.74, 0.40]], [[0.5, 0.74], [0.5, 0.90]]],
+  "plain": [ring(0.5, 0.5, 0.40, 22), ring(0.5, 0.5, 0.16, 16)],
+  "sprinkles": [ring(0.5, 0.5, 0.40, 22), ring(0.5, 0.5, 0.16, 16), [[0.34, 0.24], [0.40, 0.20]], [[0.60, 0.22], [0.66, 0.27]], [[0.24, 0.44], [0.22, 0.51]], [[0.72, 0.55], [0.77, 0.50]]],
+};
+
+/** A card with a real kind drawn on it, in the bench's ink. */
+function KindCard({ x, y, s = 44, kind, tone, tilt = 0, dim }: { x: number; y: number; s?: number; kind: string; tone?: string; tilt?: number; dim?: boolean }) {
+  const pad = s * 0.12, inner = s - pad * 2;
+  return (
+    <g transform={`rotate(${tilt} ${x + s / 2} ${y + s / 2})`} opacity={dim ? 0.42 : 1}>
+      <rect x={x} y={y} width={s} height={s} rx={7} fill={PAPER} stroke={tone ?? EDGE} strokeWidth={tone ? 2.6 : 2} />
+      {(KIND_STROKES[kind] ?? []).map((st, i) => (
+        <polyline key={i} points={st.map(([px, py]) => `${x + pad + px * inner},${y + pad + py * inner}`).join(" ")}
+          fill="none" stroke={CHROME_DK} strokeWidth={Math.max(1.4, s * 0.045)} strokeLinecap="round" strokeLinejoin="round" />
+      ))}
+    </g>
+  );
+}
+
+/** The census: how many looks fair, which kinds does not. Counts are the
+ *  Drop Pack's real ones (8 of each, blip-l6-drop in packs.ts). */
+function Census() {
+  const shelves: { glyph: string; label: string; kinds: string[] }[] = [
+    { glyph: "🚀", label: "Rockets", kinds: ["fins", "boosters"] },
+    { glyph: "🤖", label: "Robots", kinds: ["round head"] },
+    { glyph: "🍩", label: "Donuts", kinds: ["plain", "sprinkles"] },
+  ];
+  return (
+    <D h={222}>
+      <g style={fx("ld-rise", 0)}>
+        <text x={24} y={24} fontSize={11} fontWeight="800" fill={MUTED}>1 · HOW MANY?</text>
+        <text x={268} y={24} fontSize={11} fontWeight="800" fill={MUTED}>2 · WHICH KINDS?</text>
+      </g>
+      {shelves.map((sh, i) => (
+        <g key={sh.label} style={fx("ld-rise", 0.08 + i * 0.08)}>
+          <text x={36} y={56 + i * 50} textAnchor="middle" fontSize={17}>{sh.glyph}</text>
+          <rect x={54} y={45 + i * 50} width={150} height={14} rx={7} fill="#eee9fa" />
+          <rect x={54} y={45 + i * 50} width={150} height={14} rx={7} fill={BLOCK_PURPLE} />
+          <text x={222} y={57 + i * 50} textAnchor="middle" fontSize={14} fontWeight="800" fill={INK}>8</text>
+        </g>
+      ))}
+      <g style={fx("ld-pop", 0.36)}><TagPill cx={128} y={194} label="equal: looks fair" color={OPEN_GREEN} fs={10} /></g>
+      {shelves.map((sh, i) => {
+        const one = sh.kinds.length === 1;
+        return (
+          <g key={`k${sh.label}`} style={fx("ld-pop", 0.5 + i * 0.1)}>
+            <rect x={262} y={36 + i * 50} width={224} height={42} rx={10} fill={one ? "#fdf3f4" : "#faf8ff"} stroke={one ? COVER_RED : EDGE} strokeWidth={one ? 2.6 : 1.6} />
+            {(one ? [sh.kinds[0], sh.kinds[0], sh.kinds[0], sh.kinds[0]] : [sh.kinds[0], sh.kinds[1], sh.kinds[0], sh.kinds[1]]).map((k, j) => (
+              <KindCard key={j} x={270 + j * 38} y={40 + i * 50} s={34} kind={k} />
+            ))}
+            <text x={478} y={62 + i * 50} textAnchor="end" fontSize={10.5} fontWeight="800" fill={one ? COVER_RED : MUTED}>{one ? "ONE kind" : "2 kinds"}</text>
+          </g>
+        );
+      })}
+      <g style={fx("ld-pop", 0.86)}><TagPill cx={374} y={194} label="every robot is round-headed" color={COVER_RED} fs={10} /></g>
+    </D>
+  );
+}
+
+/** Why a boxy robot reads rocket: its closest memory is not on the robot shelf.
+ *  Measured, not drawn for effect: on blip-l6-drop every crew robot's nearest
+ *  memory is a BOOSTERS rocket (its side tanks are two tall boxes). */
+function OneKindShelf() {
+  return (
+    <D h={214}>
+      <g style={fx("ld-pop", 0)}><KindCard x={26} y={70} s={60} kind="boxy" tone={LOOP_ORANGE} /></g>
+      <g style={fx("ld-rise", 0.1)}><Caption cx={56} y={152} text="a new robot" fs={11} /></g>
+      <Flow d="M 96 100 L 180 70" delay={0.24} tone={COVER_RED} />
+      <Flow d="M 96 100 L 180 150" delay={0.3} tone={MUTED} />
+      <g style={fx("ld-pop", 0.36)}>
+        <rect x={188} y={34} width={180} height={62} rx={12} fill="#fdf3f4" stroke={COVER_RED} strokeWidth={2.6} />
+        <text x={200} y={52} fontSize={10.5} fontWeight="800" fill={COVER_RED}>🚀 closest memory</text>
+        <KindCard x={314} y={41} s={48} kind="boosters" tone={COVER_RED} />
+        <text x={200} y={74} fontSize={10.5} fontWeight="700" fill={COVER_RED}>a rocket</text>
+      </g>
+      <g style={fx("ld-pop", 0.44)}>
+        <rect x={188} y={116} width={180} height={62} rx={12} fill="#faf8ff" stroke={EDGE} strokeWidth={1.8} />
+        <text x={200} y={134} fontSize={10.5} fontWeight="800" fill={MUTED}>🤖 robot shelf</text>
+        {[0, 1, 2].map((j) => <KindCard key={j} x={228 + j * 44} y={138} s={34} kind="round head" dim />)}
+      </g>
+      <g style={fx("ld-pop", 0.62)}>
+        <HatchBot x={392} y={70} s={0.9} mood="on" />
+        <text x={418} y={146} textAnchor="middle" fontSize={13} fontWeight="800" fill={COVER_RED}>“rocket”</text>
+      </g>
+      <g style={fx("ld-rise", 0.8)}><Caption cx={250} y={202} text="no memory on the robot shelf looks like this one" fs={11.5} /></g>
+    </D>
+  );
+}
+
+/** The debug read: every miss on the tray is the same kind of card. */
+function TraceTheKind() {
+  const tray: { kind: string; ok: boolean }[] = [
+    // blip-l6-body-tray in its real order, with the real marks from blip-l6-looks-fine
+    { kind: "round body", ok: false }, { kind: "round body", ok: false }, { kind: "round body", ok: false },
+    { kind: "round body", ok: false }, { kind: "boosters", ok: true }, { kind: "sprinkles", ok: true },
+  ];
+  return (
+    <D h={206}>
+      {tray.map((c, i) => (
+        <g key={i} style={fx("ld-pop", i * 0.07)}>
+          <KindCard x={16 + i * 58} y={34} s={48} kind={c.kind} tone={c.ok ? OPEN_GREEN : COVER_RED} />
+          <Tick x={40 + i * 58} y={100} ok={c.ok} />
+        </g>
+      ))}
+      <Flow d="M 362 58 L 394 58" delay={0.5} tone={COVER_RED} />
+      <g style={fx("ld-pop", 0.58)}>
+        <rect x={398} y={24} width={94} height={88} rx={12} fill="#fdf3f4" stroke={COVER_RED} strokeWidth={2.4} />
+        <KindCard x={421} y={32} s={48} kind="round body" />
+        <text x={445} y={100} textAnchor="middle" fontSize={10} fontWeight="800" fill={COVER_RED}>nobody drew it</text>
+      </g>
+      <g style={fx("ld-rise", 0.74)}><Caption cx={250} y={148} text="every ✗ is the same kind of robot" fs={12} /></g>
+      <g style={fx("ld-pop", 0.86)}><TagPill cx={250} y={176} label="follow the misses to the missing kind" color={BLOCK_PURPLE} fs={10} /></g>
+    </D>
+  );
+}
+
 /* ─── registry ───────────────────────────────────────────────────────────── */
 
 /* Typed WITH projectId, like BLIP_SCENES (blipScenes.tsx:1020): the renderer
@@ -1076,5 +1208,10 @@ export const BLIP_DIAGRAMS: Record<string, ComponentType<{ projectId?: string }>
   "blip-same-machine-scored": () => <SameMachine variant="scored" />,
   "blip-same-machine-tested-on-whom": () => <SameMachine variant="tested-on-whom" />,
   "blip-same-machine-poisoned": () => <SameMachine variant="poisoned" />,
+  "blip-same-machine-missing-kind": () => <SameMachine variant="missing-kind" />,
   "blip-no-rule-inside": NoRuleInside,
+  // lesson 6 — which kinds, not how many
+  "blip-census": Census,
+  "blip-one-kind-shelf": OneKindShelf,
+  "blip-trace-the-kind": TraceTheKind,
 };

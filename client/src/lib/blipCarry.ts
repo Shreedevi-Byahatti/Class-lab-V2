@@ -52,6 +52,9 @@ export type BlipSlots = {
   aiStudioDrawings?: BlipCard[];
   trainerBest?: Record<string, number>;
   trainerMisses?: Record<string, { n: number; gotEmoji: string; expEmoji: string }>;
+  /** L7's Ghost Journal, per belt card: what Hatch called it, how close its
+   *  word read, and whether the child caught it. The Ghost Map's raw feed. */
+  ghostJournal?: Record<string, { gotEmoji: string; word: string; ok: boolean; childSaidRight: boolean; ghost: boolean }>;
 };
 
 export function isBlipProject(id: string): boolean {

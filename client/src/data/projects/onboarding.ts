@@ -22,6 +22,7 @@ import { BLIP_L2_SLIDES, BLIP_L2_CONCEPT_CHIPS } from "./blip-l2-feed-it-slides"
 import { BLIP_L3_SLIDES, BLIP_L3_CONCEPT_CHIPS } from "./blip-l3-train-test-slides";
 import { BLIP_L4_SLIDES, BLIP_L4_CONCEPT_CHIPS } from "./blip-l4-new-eyes-slides";
 import { BLIP_L5_SLIDES, BLIP_L5_CONCEPT_CHIPS } from "./blip-l5-break-it-slides";
+import { BLIP_L6_SLIDES, BLIP_L6_CONCEPT_CHIPS } from "./blip-l6-unfair-slides";
 import { CANDY_SLIDES, CANDY_CONCEPT_CHIPS } from "./candy-shop-combos-slides";
 import { WORLDCUP_SLIDES, WORLDCUP_CONCEPT_CHIPS } from "./world-cup-penalties-slides";
 import { COMIC_DEMO_SLIDES, COMIC_DEMO_CONCEPT_CHIPS } from "./comic-origin-slides";
@@ -298,6 +299,15 @@ const BLIP_L5: Onboarding = {
   ctaLabel: "Find the poison 🕵️",
 };
 
+const BLIP_L6: Onboarding = {
+  slides: BLIP_L6_SLIDES,
+  chips: BLIP_L6_CONCEPT_CHIPS,
+  titleEmoji: "⚖️",
+  kicker: "Every shelf is equal, and it is still unfair",
+  storyLabel: "The Wrong Bin",
+  ctaLabel: "Read the census 📋",
+};
+
 const LINEAR: Onboarding = {
   slides: LINEAR_SLIDES,
   chips: LINEAR_CONCEPT_CHIPS,
@@ -375,6 +385,7 @@ export function getOnboarding(projectId: string): Onboarding | null {
   if (projectId === "blip-l3-train-test") return BLIP_L3;
   if (projectId === "blip-l4-new-eyes") return BLIP_L4;
   if (projectId === "blip-l5-break-it") return BLIP_L5;
+  if (projectId === "blip-l6-unfair") return BLIP_L6;
   if (projectId === "linear-plans-g8") return LINEAR;
   return null;
 }

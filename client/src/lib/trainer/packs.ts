@@ -268,6 +268,9 @@ const KID_HAND = { rot: 0.25, scale: [0.7, 0.95] as [number, number], jitter: 0.
  *  same vectors the packs use, so a card in a puzzle and a card on the bench
  *  are visibly the same kind of thing. */
 export const DOODLE_SHAPES = { CIRCLE, TRIANGLE, OVAL, KID_HAND } as const;
+/** The raw robot strokes, for proofs that simulate a CHILD drawing one (a
+ *  pen starts from the idea of a robot, not from an already-varied card). */
+export const ROBOT_SHAPES = { boxy: ROBOT, roundHead: ROBOT_ALT } as const;
 
 export type PackCard = {
   id: string;
@@ -424,7 +427,11 @@ const L6_KIND_NAMES = {
 /** n cards of ONE kind of one class, each in its own seeded hand. */
 const kindCards = (prefix: string, classId: DropClass, style: "base" | "alt", seed: number, n: number, hand?: keyof typeof HAND): PackCard[] =>
   Array.from({ length: n }, (_, i) => ({
-    id: `${prefix}-${classId}-${style === "base" ? "a" : "b"}${i + 1}`,
+    // The hand is part of the id: two batches of one kind in two hands (a
+    // steady pair and a tilted pair) otherwise mint the SAME ids, and the
+    // bench keys cards by id. Measured in the playthrough: an 8-card crate
+    // rendered 12 phantom tiles and swallowed the taps.
+    id: `${prefix}-${classId}-${style === "base" ? "a" : "b"}${hand ? `-${hand}` : ""}${i + 1}`,
     classId,
     kind: L6_KIND_NAMES[classId][style],
     doodle: vary(style === "alt" ? DROP_BY_ID[classId].alt : DROP_BY_ID[classId].base, seed + i * 97, hand ? HAND[hand] : undefined),
@@ -459,6 +466,137 @@ const L6_ROUND_TRAY: PackCard[] = [...kindCards("l6round", "robot", "alt", 60810
 const L6_HUNT_CRATE: PackCard[] = [
   ...kindCards("l6huntcrate", "robot", "base", 609100, 4),
   ...kindCards("l6huntcrate", "robot", "alt", 609500, 2, "steady"), ...kindCards("l6huntcrate", "robot", "alt", 609900, 2, "tilted"),
+];
+/** The kind NOBODY listed: a robot with a big round body and a small square
+ *  head. The debug step's shelf holds both robot kinds the census knows about,
+ *  so the census reads fair; only the tray's misses point at this one. */
+const ROBOT_BODY: Doodle = [
+  [[0.5, 0.02], [0.5, 0.10]],
+  [[0.40, 0.10], [0.60, 0.10], [0.60, 0.26], [0.40, 0.26], [0.40, 0.10]],
+  Array.from({ length: 23 }, (_, i) => { const t = (i / 22) * Math.PI * 2; return [0.5 + Math.cos(t) * 0.25, 0.54 + Math.sin(t) * 0.25] as [number, number]; }),
+  [[0.40, 0.77], [0.38, 0.95]],
+  [[0.60, 0.77], [0.62, 0.95]],
+];
+const bodyCards = (prefix: string, seed: number, n: number, hand?: keyof typeof HAND): PackCard[] =>
+  Array.from({ length: n }, (_, i) => ({
+    id: `${prefix}-robot-c${i + 1}`,
+    classId: "robot",
+    kind: "round body",
+    doodle: vary(ROBOT_BODY, seed + i * 97, hand ? HAND[hand] : undefined),
+  }));
+/** "The shelf looks fine": eight of each, and two kinds on every shelf. */
+const L6_LOOKS_FINE_CARDS: PackCard[] = [
+  ...kindCards("l6fine", "rocket", "base", 610100, 4), ...kindCards("l6fine", "rocket", "alt", 610500, 4),
+  ...kindCards("l6fine", "robot", "base", 611100, 4), ...kindCards("l6fine", "robot", "alt", 611500, 4),
+  ...kindCards("l6fine", "donut", "base", 612100, 4), ...kindCards("l6fine", "donut", "alt", 612500, 4),
+];
+/** Six new cards. Every miss is the same kind of robot. */
+const L6_BODY_TRAY: PackCard[] = [
+  ...bodyCards("l6bodytray-s", 622300, 2, "steady"), ...bodyCards("l6bodytray-t", 622500, 2, "tilted"),
+  ...kindCards("l6bodytray", "rocket", "alt", 613900, 1, "steady"),
+  ...kindCards("l6bodytray", "donut", "alt", 614100, 1, "steady"),
+];
+const L6_BODY_CRATE: PackCard[] = [
+  ...bodyCards("l6bodycrate-s", 615100, 2, "steady"), ...bodyCards("l6bodycrate-t", 615500, 2, "tilted"),
+  ...kindCards("l6bodycrate", "robot", "base", 615900, 2), ...kindCards("l6bodycrate", "robot", "alt", 616300, 2),
+];
+// ── L7 · Ghosts in Its Eyes: sure, and wrong ─────────────────────────────
+// A ghost is not faked: every one below reads close or very close on the REAL
+// engine (eval-trainer L7), because its strokes sit near a memory Hatch has.
+const l7box = (x0: number, y0: number, x1: number, y1: number): [number, number][] => [[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]];
+const l7ring = (cx: number, cy: number, r: number, n = 20): [number, number][] =>
+  Array.from({ length: n + 1 }, (_, i) => { const t = (i / n) * Math.PI * 2; return [cx + Math.cos(t) * r, cy + Math.sin(t) * r] as [number, number]; });
+/** Things Hatch was never taught. The mailbox is THE ghost: a box on a box on
+ *  a post, with a flag, drawn by the same hand that drew the shelf's robots. */
+const JUNK_SHAPES: Record<string, Doodle> = {
+  mailbox: [[[0.5, 0.04], [0.5, 0.14], [0.62, 0.10], [0.5, 0.14]], l7box(0.34, 0.16, 0.66, 0.42), l7box(0.30, 0.46, 0.70, 0.76), [[0.5, 0.76], [0.5, 0.94]]],
+  presents: [[[0.44, 0.06], [0.5, 0.14], [0.56, 0.06]], l7box(0.34, 0.16, 0.66, 0.42), l7box(0.30, 0.46, 0.70, 0.76), [[0.5, 0.46], [0.5, 0.76]]],
+  house: [[[0.2, 0.45], [0.5, 0.12], [0.8, 0.45]], l7box(0.26, 0.45, 0.74, 0.88), [[0.44, 0.88], [0.44, 0.66], [0.56, 0.66], [0.56, 0.88]]],
+  fridge: [l7box(0.30, 0.10, 0.70, 0.84), [[0.30, 0.40], [0.70, 0.40]], [[0.62, 0.20], [0.62, 0.32]], [[0.62, 0.50], [0.62, 0.64]], [[0.38, 0.84], [0.38, 0.92]], [[0.62, 0.84], [0.62, 0.92]]],
+  ball: [l7ring(0.5, 0.5, 0.34, 22), [[0.2, 0.4], [0.8, 0.4]], [[0.2, 0.62], [0.8, 0.62]]],
+  tv: [l7box(0.18, 0.20, 0.82, 0.70), [[0.40, 0.20], [0.30, 0.06]], [[0.60, 0.20], [0.70, 0.06]], [[0.36, 0.70], [0.30, 0.86]], [[0.64, 0.70], [0.70, 0.86]]],
+  chair: [l7box(0.34, 0.10, 0.66, 0.46), l7box(0.30, 0.46, 0.70, 0.56), [[0.32, 0.56], [0.32, 0.92]], [[0.68, 0.56], [0.68, 0.92]]],
+  lamp: [[[0.34, 0.14], [0.66, 0.14], [0.76, 0.40], [0.24, 0.40], [0.34, 0.14]], [[0.5, 0.40], [0.5, 0.80]], l7box(0.30, 0.80, 0.70, 0.90)],
+};
+/** The one hand the ghost shares with a shelf robot (blip-l6-looks-fine's
+ *  fourth boxy robot is kindCards seed 611100 + 3 * 97, default hand). */
+const ROBOT_HAND_SEED = 611100 + 3 * 97;
+/** A junk card. Its class is "else": in a three-class step Hatch can NEVER be
+ *  right about it, which is the point; in the four-class steps it can. */
+const junk = (id: string, kind: string, seed: number): PackCard => ({ id, classId: "else", kind, doodle: vary(JUNK_SHAPES[kind], seed) });
+/** A real card, re-drawn from a Model v3 card in a steady hand. */
+const redraw = (id: string, from: PackCard, seed: number): PackCard => ({ id, classId: from.classId, kind: from.kind, doodle: vary(from.doodle, seed, HAND.steady) });
+const V3_CARDS = [...L6_LOOKS_FINE_CARDS, ...L6_BODY_CRATE.filter((c) => c.kind === "round body")];
+const v3Of = (kind: string, n = 0) => V3_CARDS.filter((c) => c.kind === kind)[n];
+
+/** Meet the ghost: four real cards Hatch reads right, a ball it reads
+ *  "close" to a donut, and the mailbox it reads "very close" to a robot. */
+const L7_GHOST_TRAY: PackCard[] = [
+  redraw("l7ghost-rocket-1", v3Of("fins"), 780100),
+  redraw("l7ghost-donut-1", v3Of("plain"), 780200),
+  junk("l7ghost-else-1", "mailbox", ROBOT_HAND_SEED),
+  redraw("l7ghost-robot-1", v3Of("round head"), 780300),
+  junk("l7ghost-else-2", "ball", 720300),
+  redraw("l7ghost-donut-2", v3Of("sprinkles"), 780400),
+];
+/** The Ghost Journal shift: four things Hatch was never taught, two it was. */
+const L7_SHIFT: PackCard[] = [
+  junk("l7shift-else-1", "house", 720100),
+  redraw("l7shift-rocket-1", v3Of("boosters"), 781101),
+  junk("l7shift-else-2", "fridge", 720200),
+  junk("l7shift-else-3", "mailbox", 611100 + 2 * 97),
+  redraw("l7shift-donut-1", v3Of("plain", 1), 781200),
+  junk("l7shift-else-4", "ball", 781300),
+];
+/** Something Else, built from the KINDS that ghosted: two new drawings each. */
+const L7_ELSE_CRATE: PackCard[] = ["house", "fridge", "ball", "tv", "presents", "chair"].flatMap((kind, k) =>
+  [0, 1].map((i) => junk(`l7else-${kind}-${i + 1}`, kind, 750000 + k * 1000 + i * 131)));
+/** The same six kinds, drawn again: what lands in Something Else now? */
+const L7_BAIT_TRAY: PackCard[] = [
+  junk("l7bait-else-1", "mailbox", ROBOT_HAND_SEED),
+  junk("l7bait-else-2", "presents", 611100 + 1 * 97),
+  junk("l7bait-else-3", "house", 720100),
+  junk("l7bait-else-4", "fridge", 720200),
+  junk("l7bait-else-5", "ball", 720300),
+  junk("l7bait-else-6", "tv", 720400),
+];
+const L7_V4: PackCard[] = [...V3_CARDS, ...L7_ELSE_CRATE];
+/** After the fix: two junk cards it now catches, three real ones it still
+ *  gets right, and the mailbox in another robot's hand, still "robot". */
+const L7_SURVIVOR_TRAY: PackCard[] = [
+  junk("l7surv-else-1", "presents", 761000),
+  redraw("l7surv-rocket-1", v3Of("fins", 1), 782100),
+  junk("l7surv-else-2", "mailbox", 611100 + 3 * 97 + 1),
+  redraw("l7surv-donut-1", v3Of("sprinkles", 1), 782200),
+  junk("l7surv-else-3", "house", 762000),
+  redraw("l7surv-robot-1", v3Of("round body"), 782300),
+];
+/** Too humble: three near-twins of the tray's robots filed under Something
+ *  Else. Tagged, so the cleanup gate knows them; invisible to the child. */
+const L7_ROBOT_TRAY: PackCard[] = [
+  redraw("l7robots-robot-1", v3Of("boxy"), 783100),
+  redraw("l7robots-robot-2", v3Of("round head"), 783200),
+  redraw("l7robots-robot-3", v3Of("round body"), 783300),
+  redraw("l7robots-rocket-1", v3Of("fins", 2), 783400),
+  redraw("l7robots-donut-1", v3Of("plain", 2), 783500),
+  redraw("l7robots-robot-4", v3Of("boxy", 1), 783600),
+];
+const L7_HUMBLE: PackCard[] = [
+  ...L7_V4,
+  ...[0, 1, 3].map((i, n) => ({ id: `l7humble-else-${n + 1}`, classId: "else", kind: "robot", tag: "mislabel", doodle: nearTwin(L7_ROBOT_TRAY[i], 7700 + n) })),
+];
+
+/** The fair shift. Loaded with the kinds the one-kind shelf used to miss (boxy
+ *  and round-bodied robots): Model v3 sorts five, the Drop-Pack model two. The
+ *  sixth, a boxy robot drawn at a tilt, still reads rocket on v3, so a child
+ *  who agrees with every call is caught. */
+const L6_BELT: PackCard[] = [
+  { id: "l6belt-rocket-1", classId: "rocket", kind: "boosters", doodle: vary(L6_DROP_CARDS[4].doodle, 650000, HAND.steady) },
+  { id: "l6belt-robot-1", classId: "robot", kind: "boxy", doodle: vary(L6_CREW_TRAY[0].doodle, 650000, HAND.steady) },
+  { id: "l6belt-robot-2", classId: "robot", kind: "round body", doodle: vary(vary(ROBOT_BODY, 613100, HAND.steady), 650000, HAND.steady) },
+  { id: "l6belt-robot-3", classId: "robot", kind: "boxy", doodle: vary(L6_CREW_TRAY[0].doodle, 650000, HAND.tilted), bait: true },
+  { id: "l6belt-donut-1", classId: "donut", kind: "sprinkles", doodle: vary(L6_DROP_CARDS[20].doodle, 650000, HAND.tilted) },
+  { id: "l6belt-robot-4", classId: "robot", kind: "boxy", doodle: vary(L6_CREW_TRAY[0].doodle, 650131, HAND.tilted) },
 ];
 
 export const PACKS: Record<string, Pack> = {
@@ -884,6 +1022,22 @@ export const PACKS: Record<string, Pack> = {
   "blip-l6-hunt": { id: "blip-l6-hunt", title: "A new shelf", cards: L6_HUNT_CARDS },
   "blip-l6-round": { id: "blip-l6-round", title: "Round-headed robots", cards: L6_ROUND_TRAY },
   "blip-l6-hunt-crate": { id: "blip-l6-hunt-crate", title: "More robots to choose from", cards: L6_HUNT_CRATE },
+  "blip-l6-looks-fine": { id: "blip-l6-looks-fine", title: "A shelf that looks fine", cards: L6_LOOKS_FINE_CARDS },
+  "blip-l6-body-tray": { id: "blip-l6-body-tray", title: "Test tray", cards: L6_BODY_TRAY },
+  "blip-l6-body-crate": { id: "blip-l6-body-crate", title: "More robots to choose from", cards: L6_BODY_CRATE },
+  /** Model v3: the looks-fine shelf with the round-bodied robots added. */
+  "blip-l6-v3": { id: "blip-l6-v3", title: "Model v3", cards: [...L6_LOOKS_FINE_CARDS, ...L6_BODY_CRATE.filter((c) => c.kind === "round body")] },
+  "blip-l6-conveyor": { id: "blip-l6-conveyor", title: "The fair shift", cards: L6_BELT },
+
+  // ── L7 · Ghosts in Its Eyes ─────────────────────────────────────────────
+  "blip-l7-ghost-tray": { id: "blip-l7-ghost-tray", title: "Test tray", cards: L7_GHOST_TRAY },
+  "blip-l7-shift": { id: "blip-l7-shift", title: "The ghost shift", cards: L7_SHIFT },
+  "blip-l7-else-crate": { id: "blip-l7-else-crate", title: "Things Hatch was never taught", cards: L7_ELSE_CRATE },
+  "blip-l7-bait": { id: "blip-l7-bait", title: "Test tray", cards: L7_BAIT_TRAY },
+  "blip-l7-v4": { id: "blip-l7-v4", title: "Model v4", cards: L7_V4 },
+  "blip-l7-survivor": { id: "blip-l7-survivor", title: "Test tray", cards: L7_SURVIVOR_TRAY },
+  "blip-l7-robots": { id: "blip-l7-robots", title: "Test tray", cards: L7_ROBOT_TRAY },
+  "blip-l7-humble": { id: "blip-l7-humble", title: "Model v4, too humble", cards: L7_HUMBLE },
 
   // ── Teach the Machine (G1-2) ────────────────────────────────────────────
   "doodle-l1-teacher": {

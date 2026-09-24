@@ -405,5 +405,31 @@
       "core": true,
       "explain": "Say what you made and what the studio supplied."
     }
+  },
+  "dataset-bias": {
+    "which-kinds": {
+      "core": true,
+      "explain": "Equal counts can still be unfair. Check which kinds are on each shelf, not just how many."
+    },
+    "unfair-without-meaning": {
+      "core": true,
+      "explain": "Nobody chose to be unfair. The shelves did it, and it is still unfair to the kind that is missing."
+    },
+    "fix-the-missing-kind": {
+      "core": true,
+      "explain": "Add the kind that is missing. More of the kind it already has changes nothing."
+    },
+    "read-before-training": {
+      "core": true,
+      "explain": "Read the shelves before training and name what is missing, so nobody is sorted wrong first."
+    },
+    "trace-to-the-gap": {
+      "core": true,
+      "explain": "When the census looks fine, read the misses. If they are all one kind, nobody drew that kind."
+    },
+    "count-bias-is-real": {
+      "core": false,
+      "explain": "In the wider world, far more of one kind than another is the most common bias. Both come from the data."
+    }
   }
 }

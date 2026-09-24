@@ -2554,6 +2554,7 @@ export function ProjectWorkspacePage() {
               useStore.getState().noteTrainerScore(projectId, mathBoardTask.id, right);
               if (misses?.length) useStore.getState().noteTrayMisses(projectId, misses);
             }}
+            onJournal={(entries) => useStore.getState().noteGhostJournal(projectId, entries)}
             onWin={handleMazeWin}
             onAdvance={() => {
               // The board's own forward door (the rail CTA is the other one).
