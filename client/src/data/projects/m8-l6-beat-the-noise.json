@@ -36,7 +36,7 @@
         "title": "One run is not a fact",
         "body": "In module 7 you sent the same question three times and got three different answers. That has been waiting to matter, and here is where it does.\n\nRun the same suite, with the same prompt, on the same notes, and the score moves.\n\n## The wobble is real\n\nThese numbers are your own feature, recorded three times with nothing changed between runs.\n\n[[figure:m8-regression]]\n\n- A change has to beat the wobble before it means anything\n- Inside the wobble is a rejection, not a maybe"
       },
-      "teacherNote": "This is the most advanced idea in the module and it is genuinely how the field works. The recorded runs are real: 13, 12 and 12 out of 16.",
+      "teacherNote": "This is the most advanced idea in the module and it is genuinely how the field works. The recorded runs are real: 5, 4 and 5 out of 6, the numbers on the screen.",
       "teacherKey": {
         "teaches": "A single suite run is a sample, not a fact; changes must exceed the run-to-run spread."
       },

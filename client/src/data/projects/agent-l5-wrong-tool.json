@@ -36,7 +36,7 @@
         "title": "Who is calling your function?",
         "body": "The model is a caller you do not control. Sometimes it will not call your tool at all; sometimes it will call one your code has never heard of.\n\n## An untrusted caller\n\nYour function now has a caller you did not write and cannot fix.\n\n[[figure:agent-unhandled-branch]]\n\n- Check the shape before you use it\n- Sometimes it calls a tool your code has never heard of\n- Handle the branch you did not plan for",
         "check": {
-          "question": "Your code does `name = reply.tool`. The model replies with a plain sentence instead of asking for a tool. What happens? Who wrote the line that breaks?",
+          "question": "Your code does `ai.run_tool(step.tool, step.args)`. The model replies with a plain sentence instead of asking for a tool. What happens? Who wrote the line that breaks?",
           "options": [
             {
               "label": "Your program crashes, and it is your bug.",
@@ -48,8 +48,8 @@
               "feedback": "No. Answering in plain text is normal behaviour, not an error."
             },
             {
-              "label": "Nothing. reply.tool is just empty.",
-              "feedback": "No. There is no tool on the reply at all, so reading it is what breaks."
+              "label": "Nothing. step.tool is just empty.",
+              "feedback": "Half right. step.tool IS empty (it is None), and reading it is fine. Handing None to run_tool is the line that breaks."
             }
           ]
         }

@@ -113,12 +113,12 @@
         "action": "next",
         "label": "Finish the module"
       },
-      "instructions": "Read the panel. Next module you put an AI feature inside an app you already built.",
+      "instructions": "Read the panel. Next module you build a small app of your own, put an AI feature inside it, and write the test that proves it behaves.",
       "theory": {
         "title": "Ten classes ago",
         "body": "Ten classes ago you had never called a model from code.\n\nSince then you proved it answers differently every time, made it return something a program can use, versioned a prompt, gave it a function to call, caught it calling one that did not exist, worked out that four steps at ninety percent is sixty-six, stopped it acting without permission, and handed the result to a real person with a document.\n\nThat is engineering on top of something unreliable, which is the actual job."
       },
-      "teacherNote": "Close on the eight things by name. The bridge to module 8 matters: they own an app with accounts and a database from module 6, and that is where the feature goes.",
+      "teacherNote": "Close on the eight things by name. The bridge to module 8 matters: module 8 has them build a small app of their own in its first two lessons, and the feature goes there (ADR-001: the module 6 web app does not exist on ClassLab, so nothing may promise it).",
       "teacherKey": {
         "teaches": "The module's eight skills, and the bridge to putting a tested AI feature in their own app."
       }

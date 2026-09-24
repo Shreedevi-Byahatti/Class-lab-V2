@@ -202,11 +202,11 @@ function PassRateDiagram() {
         <g style={fx("ld-pop", 0.72)}>
           <rect x={360} y={44} width={140} height={80} rx={12} fill={INK} />
           <text x={430} y={82} textAnchor="middle" fontSize={26} fontWeight="800" fill="#ffffff">67%</text>
-          <text x={430} y={102} textAnchor="middle" fontSize={10} fontWeight="700" fill="#cbd5e1">8 of 12 passed</text>
+          <text x={430} y={102} textAnchor="middle" fontSize={10} fontWeight="700" fill="#cbd5e1">2 of 3 passed</text>
         </g>
         <g style={fx("ld-rise", 0.84)}>
           <rect x={360} y={134} width={140} height={44} rx={10} fill="#fdeaea" stroke={COVER_RED} strokeWidth={1.6} />
-          <text x={430} y={152} textAnchor="middle" fontSize={11} fontWeight="800" fill={COVER_RED}>the 4 that failed</text>
+          <text x={430} y={152} textAnchor="middle" fontSize={11} fontWeight="800" fill={COVER_RED}>the 1 that failed</text>
           <text x={430} y={168} textAnchor="middle" fontSize={9.5} fontWeight="700" fill={SUB}>this is the useful half</text>
         </g>
         <g style={fx("ld-rise", 0.92)}>
@@ -377,8 +377,8 @@ function FallbackDiagram() {
 function ResultsPanelDiagram() {
   const lines = [
     { label: "what it does",    val: "tidies a messy note" },
-    { label: "tested on",       val: "12 real notes" },
-    { label: "pass rate",       val: "83%" },
+    { label: "tested on",       val: "10 real notes" },
+    { label: "pass rate",       val: "67%" },
     { label: "where it fails",  val: "long notes, and lists with dates" },
     { label: "what it costs",   val: "$0.014 per user per month" },
   ];
@@ -419,7 +419,7 @@ function Spine({ stage }: { stage: 2 | 3 | 6 | 10 }) {
     { need: 6,  x: 280, label: "a score",      sub: "lesson 6",  color: MODEL },
     { need: 10, x: 412, label: "two users",    sub: "lesson 10", color: OPEN_GREEN },
   ];
-  const done: Record<number, string> = { 2: "it runs", 3: "12 real cases", 6: "and it held", 10: "without you" };
+  const done: Record<number, string> = { 2: "it runs", 3: "10 real cases", 6: "and it held", 10: "without you" };
   return (
     <Frame w={520} h={210}>
       <svg viewBox="0 0 520 210" width="100%" height="100%" className="absolute inset-0">
