@@ -9,7 +9,7 @@
  * throwaway sandboxed frame (same sandbox as the phone, never shown, never
  * saved) and does what a person would:
  *   1. types "ClassLab check" and presses Add       → add
- *   2. taps the new task                             → crossoff
+ *   2. adds a second task, then taps the first       → crossoff
  *   3. closes the app and opens it again, with the   → remember
  *      storage it saved (the preview storage stand-in)
  * The grader ops add_works / crossoff_works / remember_works read the result,
@@ -53,6 +53,14 @@ function probeScript(mode: "act" | "reopen"): string {
           var s=window.__classlabSubmit||{}, li=list.lastElementChild;
           r.add=!!s.appStopped && !s.errored && list.children.length===before+1 && !!li && li.textContent===TASK;
           if(r.add){
+            // Add a SECOND task before tapping the first: ☑️ nested inside the
+            // Add handler attaches one more click listener per Add, so after
+            // two Adds a tap toggles twice and nothing crosses off. One Add
+            // would hide that (the real app breaks from the second task on).
+            box.value=TASK+" 2";
+            var ev2; try{ ev2=new SubmitEvent("submit",{bubbles:true,cancelable:true,submitter:form.querySelector("button")}); }catch(_){ ev2=new Event("submit",{bubbles:true,cancelable:true}); }
+            form.dispatchEvent(ev2);
+            li=Array.prototype.find.call(list.children,function(x){ return x.textContent===TASK; })||li;
             li.click();
             var cs=getComputedStyle(li), drawn=/line-through/.test(cs.textDecorationLine||cs.textDecoration||"");
             // Firefox can hand back stale computed style in a hidden frame, so

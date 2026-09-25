@@ -131,6 +131,27 @@ export const getPreviewStorage = (projectId: string): Record<string, string> => 
 export const setPreviewStorage = (projectId: string, s: Record<string, string>) => void previewStorage.set(projectId, s);
 export const clearPreviewStorage = (projectId: string) => void previewStorage.delete(projectId);
 
+/** Fill still-literal `{key}` placeholders for a PREVIEW: the child's pick
+ *  (sheet) where made, else the lesson's declared field `default`s. Buffers
+ *  are never changed by this, so the real pick still fills them later. */
+export function fillPreviewPlaceholders(files: WebFile[], defaults: Record<string, string>, sheet: Record<string, string>): WebFile[] {
+  const vals: Record<string, string> = { ...defaults };
+  for (const [k, v] of Object.entries(sheet)) if (v) vals[k] = v;
+  if (!Object.keys(vals).length) return files;
+  return files.map((f) => {
+    let text = f.text;
+    for (const [k, v] of Object.entries(vals)) text = text.split(`{${k}}`).join(v);
+    return { ...f, text };
+  });
+}
+
+/** The `default` of every character-sheet field a lesson declares. */
+export function previewDefaults(tasks: { cta?: { fields?: { key: string; default?: string }[] } }[]): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const t of tasks) for (const f of t.cta?.fields ?? []) if (f.default) out[f.key] = f.default;
+  return out;
+}
+
 /** Neutralize a closing `</script>`/`</style>` inside user text so the wrapping
  *  tag can't be terminated early. */
 function escClose(s: string, tag: "script" | "style"): string {
