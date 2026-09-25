@@ -65,7 +65,7 @@
       "theory": {
         "title": "What even IS an app?",
         "scene": "planner-three-files",
-        "body": "Every app on your phone was built by a person. Today, that person is **you**.\n\nYour homework is in one place. Your practice is somewhere else. Your chores are on a sticky note. Your brain is juggling ten things at once. What if **one app** held them all?\n\nThat is what you will build today: a real **planner**, made by snapping blocks together. You will not type any code, but every block you drag is a real line of real code.\n\n![The planner you will build](/demo/planner/ob-one-planner.webp)\n\n## Every app is three files\n\nBig or small, almost every app is built from the same three files:\n\n- **index.html** is the bones: the structure and the words\n- **style.css** is the skin: the colours and the look\n- **script.js** is the brain: the actions, like adding a task\n\n[[scene]]\n\nYou will build all three, one block at a time, and watch your app come alive on the phone.\n\n## Three milestones\n\nYou will reach three milestones. Each one is a real app you can keep:\n\n- **Styled planner**: the page and your colour (HTML and CSS)\n- **Add works**: type a task, press Add, and it appears (JavaScript)\n- **Full planner**: cross tasks off, make it remember, and ship it",
+        "body": "Every app on your phone was built by a person. Today, that person is **you**.\n\nYour homework is in one place. Your practice is somewhere else. Your chores are on a sticky note. Your brain is juggling ten things at once. What if **one app** held them all?\n\nThat is what you will build today: a real **planner**, made by snapping blocks together. You will not type any code, but every block you drag is a real line of real code.\n\n![The planner you will build](/demo/planner/ob-one-planner.webp)\n\n## Every app is three files\n\nBig or small, almost every app is built from the same three files:\n\n- **index.html** is the bones: the structure and the words\n- **style.css** is the skin: the colours and the look\n- **script.js** is the brain: the actions, like adding a task\n\n[[scene]]\n\nYou will build all three, one block at a time, and watch your app come alive on the phone.",
         "check": {
           "question": "An app is built from three files. Which one is the **structure**, the bones?",
           "options": [
@@ -525,10 +525,9 @@
         "teaches": "A CSS rule is two parts: the selector picks what, the declaration says how."
       },
       "milestone": {
-        "level": "minimum",
-        "over": "Milestone 1 of 3",
-        "title": "Styled planner!",
-        "sub": "Your planner has bones and skin: a real page, in your colour.",
+        "over": "New title earned",
+        "title": "Web Designer",
+        "sub": "You built the bones and the skin: a real page, in your colour.",
         "next": [
           {
             "task": "events-teach",
@@ -546,7 +545,6 @@
             "concept": "shipping-an-app"
           }
         ],
-        "teacherNote": "Minimum outcome. Knows: HTML gives the page its structure (a form with a text box and a button, and a list), and a CSS rule is a selector plus a declaration. Can build: the planner page with the top bar in their colour. Done when: the Paint your planner check passes and the top bar shows their colour.",
         "learned": [
           {
             "concept": "web-app-anatomy",
@@ -561,7 +559,7 @@
             "color": "#0EA5E9"
           }
         ],
-        "continueLabel": "Make it DO things →"
+        "continueLabel": "Now give it a brain →"
       }
     },
     {
@@ -759,10 +757,9 @@
         "teaches": "An event ties code to something the user does, here submitting the Add form."
       },
       "milestone": {
-        "level": "core",
-        "over": "Milestone 2 of 3",
-        "title": "Add works!",
-        "sub": "Type a task, press Add, and it appears. That is JavaScript. Next class: cross tasks off!",
+        "over": "New title earned",
+        "title": "Web Developer",
+        "sub": "Type a task, press Add, and it appears. Your planner has a brain.",
         "next": [
           {
             "task": "crossoff-teach"
@@ -776,14 +773,13 @@
             "concept": "shipping-an-app"
           }
         ],
-        "teacherNote": "Core outcome. Knows: an event (the Add form being sent) runs steps in order: stop the reload, read the box, check it is not empty, make a row, fill it, add it, clear the box. Can build: a working Add button. Done when: the Make Add work check passes (ClassLab really presses Add in their app). A good place to download the planner and stop: next class, cross tasks off.",
         "learned": [
           {
             "concept": "dom-events",
             "color": "#F59E0B"
           }
         ],
-        "continueLabel": "Cross it off →"
+        "continueLabel": "Finish your app and ship it →"
       }
     },
     {
@@ -1202,7 +1198,7 @@
       },
       "theory": {
         "title": "Ship your planner 🚀",
-        "body": "**Milestone 3 of 3: the full planner.** Bones, skin, and brain: you built all three. This is a real app, and you made it by hand.\n\n![You built a real app](/demo/planner/celebrate.png){full}\n\n## Look what you built\n\nYou used the same skills that build **every** website:\n\n- **HTML** gave it structure: a form, a text box, and a list\n- **CSS** gave it your colour and the cross-off style\n- **JavaScript** gave it actions: listen for a tap, make a row, cross it off\n- **Storage** made it remember, so your tasks are still there tomorrow\n\nAdd a few real tasks for tomorrow and cross some off in the phone. Then answer one last question and ship it.\n\n## Test it like a real app\nOnce it downloads, open the file, add a task, then **close the tab and open the file again**. Your tasks are still there. That is your app remembering, on your own computer, with nobody else involved. Some browsers, like Safari, will not let a file remember. If your tasks vanish, open the file in Chrome.\n\n## What is next\n\nYour planner could keep growing: due dates, reminders, sharing with a friend. Every big app started right where you are now.",
+        "body": "Bones, skin, and brain: you built all three. This is a real app, and you made it by hand. That makes you an **App Maker**.\n\n![You built a real app](/demo/planner/celebrate.png){full}\n\n## Look what you built\n\nYou used the same skills that build **every** website:\n\n- **HTML** gave it structure: a form, a text box, and a list\n- **CSS** gave it your colour and the cross-off style\n- **JavaScript** gave it actions: listen for a tap, make a row, cross it off\n- **Storage** made it remember, so your tasks are still there tomorrow\n\nAdd a few real tasks for tomorrow and cross some off in the phone. Then answer one last question and ship it.\n\n## Test it like a real app\nOnce it downloads, open the file, add a task, then **close the tab and open the file again**. Your tasks are still there. That is your app remembering, on your own computer, with nobody else involved. Some browsers, like Safari, will not let a file remember. If your tasks vanish, open the file in Chrome.\n\n## What is next\n\nYour planner could keep growing: due dates, reminders, sharing with a friend. Every big app started right where you are now.",
         "check": {
           "question": "What does it mean to **ship** your app?",
           "options": [

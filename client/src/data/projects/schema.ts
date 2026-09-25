@@ -1783,18 +1783,19 @@ const Task = z
     quietWin: z.boolean().optional(),
     /** core = everyone · bonus = Challenge-Bank (fast finishers). */
     track: z.enum(["core", "bonus"]).optional(),
-    /** LEARNER-LEVEL MILESTONE: completing this step is a real place to stop.
-     *  Children move at different speeds, so a lesson can name a Minimum and a
-     *  Core outcome before the full build (the lesson's last step is the
-     *  Extended outcome and keeps its own finale). Completing the step shows a
-     *  milestone card (stop here for today, or keep going), and the teacher's
-     *  room view shows how far each child got. Rules (project refine below):
-     *  at most one per level, minimum before core, never on the last step. */
+    /** A mid-lesson RANK the child earns: completing this step is a real place
+     *  to stop. Demo lessons run one session and a slower class will not finish,
+     *  so the stopping points are titles in the lesson's own story (Hawkeye's
+     *  Recruit and Marksman), never a progress marker like "Milestone 1 of 3" or
+     *  a slow/medium/fast label: those tell a child what they did NOT do, and a
+     *  title is something they keep. The shared checkpoint card shows it, with
+     *  keep going (an invitation from the story) or stop here for today. The
+     *  lesson's last step is the finale and never carries one (refine below). */
     milestone: z
       .object({
-        level: z.enum(["minimum", "core"]),
-        /** Overline, e.g. "Milestone 1 of 3". */
+        /** Overline, e.g. "New title earned". */
         over: z.string(),
+        /** The title itself, e.g. "Web Designer". */
         title: z.string(),
         sub: z.string(),
         /** The checkpoint card's "✓ You learned": concept IDS from the concept
@@ -1810,11 +1811,9 @@ const Task = z
          *  the step's own title (a step that is not one new concept). Step
          *  numbers are derived from the ids, so they never drift. */
         next: z.array(z.object({ task: z.string(), concept: z.string().optional() }).strict()).min(1),
-        /** The keep-going button (defaults to "Keep going"). */
+        /** The keep-going button: an invitation from the story (defaults to
+         *  "Keep going"). */
         continueLabel: z.string().optional(),
-        /** For the teacher: what the child knows, can build, and what counts
-         *  as done at this level. Shown on the room view's milestone chip. */
-        teacherNote: z.string(),
       })
       .strict()
       .optional(),
@@ -2112,17 +2111,12 @@ export const ProjectSchema = z.object({
    *  (It shipped wrong twice: inserting an image beat at position 0 during an art
    *  pass silently shifted every later index by one.) */
   .superRefine((project, ctx) => {
-    // Milestones: at most one per level, minimum before core, never the last
-    // step (that is the Extended outcome, the lesson's own finale).
-    const levels: string[] = [];
+    // Ranks: never on the last step (that is the lesson's own finale).
     project.tasks.forEach((t, ti) => {
       const m = t.milestone;
       if (!m) return;
       const at = ["tasks", ti, "milestone"];
-      if (ti === project.tasks.length - 1) ctx.addIssue({ code: z.ZodIssueCode.custom, path: at, message: "milestone on the LAST step: the final step is the Extended outcome and has its own finale" });
-      if (levels.includes(m.level)) ctx.addIssue({ code: z.ZodIssueCode.custom, path: at, message: `a second "${m.level}" milestone; use at most one per level` });
-      if (m.level === "minimum" && levels.includes("core")) ctx.addIssue({ code: z.ZodIssueCode.custom, path: at, message: "the minimum milestone must come before the core one" });
-      levels.push(m.level);
+      if (ti === project.tasks.length - 1) ctx.addIssue({ code: z.ZodIssueCode.custom, path: at, message: "milestone on the LAST step: the final step is the lesson's finale and has its own card" });
       // "You learned" must be concepts the lesson has actually taught by now.
       const taught = new Set(project.tasks.slice(0, ti + 1).flatMap((x) => x.conceptIds ?? []));
       m.learned.forEach((l, li) => {

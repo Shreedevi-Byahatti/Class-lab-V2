@@ -18,10 +18,24 @@ const errors = (p: unknown) => {
 };
 const idx = (p: { tasks: { id: string }[] }, id: string) => p.tasks.findIndex((t) => t.id === id);
 
-test("the shipped planner declares Minimum then Core and is valid", () => {
-  const levels = planner.tasks.filter((t: { milestone?: unknown }) => t.milestone).map((t: { milestone: { level: string } }) => t.milestone.level);
-  assert.deepEqual(levels, ["minimum", "core"]);
+test("the shipped planner earns two ranks, as titles, and is valid", () => {
+  const titles = planner.tasks.filter((t: { milestone?: unknown }) => t.milestone).map((t: { milestone: { title: string } }) => t.milestone.title);
+  assert.deepEqual(titles, ["Web Designer", "Web Developer"]);
   assert.deepEqual(errors(planner), []);
+});
+
+// A demo lesson runs ONE session: nothing a child reads may frame a stop as
+// unfinished work or promise a later class (Hawkeye's rule: a title, not a
+// progress marker).
+test("rank copy never frames a stop as unfinished or promises a next class", () => {
+  const banned = /milestone \d|of 3|next class|next lesson|minimum|core|part one|slow|medium|fast/i;
+  for (const t of planner.tasks) {
+    const m = t.milestone;
+    if (!m) continue;
+    for (const k of ["over", "title", "sub", "continueLabel"]) assert.ok(!banned.test(m[k] ?? ""), `${t.id}.milestone.${k}: "${m[k]}"`);
+  }
+  const shipped = JSON.stringify(planner.tasks.map((t: { theory?: unknown }) => t.theory));
+  assert.ok(!/Milestone \d of|next class/i.test(shipped), "lesson pages mention a milestone number or a next class");
 });
 
 test("a milestone on the last step is rejected", () => {
@@ -29,19 +43,6 @@ test("a milestone on the last step is rejected", () => {
   p.tasks[p.tasks.length - 1].milestone = { ...p.tasks[idx(p, "make-add-work")].milestone };
   delete p.tasks[idx(p, "make-add-work")].milestone;
   assert.ok(errors(p).some((m) => /LAST step/.test(m)));
-});
-
-test("two milestones of one level are rejected", () => {
-  const p = clone();
-  p.tasks[idx(p, "make-add-work")].milestone.level = "minimum";
-  assert.ok(errors(p).some((m) => /second "minimum"/.test(m)));
-});
-
-test("core before minimum is rejected", () => {
-  const p = clone();
-  p.tasks[idx(p, "paint-it")].milestone.level = "core";
-  p.tasks[idx(p, "make-add-work")].milestone.level = "minimum";
-  assert.ok(errors(p).some((m) => /must come before/.test(m)));
 });
 
 // Scene ids are plain strings in the JSON; a typo renders nothing at all.

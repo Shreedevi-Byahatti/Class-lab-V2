@@ -220,11 +220,11 @@ export type LessonTheoryBeat = {
 export type LessonTask = {
   id: string;
   title: string;
-  /** Learner-level milestone (schema.ts `milestone`): a real place to stop. */
+  /** A mid-lesson rank the child earns (schema.ts `milestone`): a real place to stop. */
   milestone?: {
-    level: "minimum" | "core"; over: string; title: string; sub: string;
+    over: string; title: string; sub: string;
     learned: { concept: string; color: string }[]; next: { task: string; concept?: string }[];
-    continueLabel?: string; teacherNote: string;
+    continueLabel?: string;
   };
   whatYoullLearn?: string;
   instructions?: string;
