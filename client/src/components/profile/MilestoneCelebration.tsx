@@ -78,8 +78,56 @@ export function MilestoneCelebration() {
   const { m } = active;
 
   return (
+    <MilestoneCard
+      over={m.over}
+      title={m.title}
+      sub={m.sub}
+      hero={<OptImage src={m.hero} alt="" draggable={false} className="w-full object-cover" style={{ height: 180 }} />}
+      builtChips={m.builtChips}
+      nextChips={m.nextChips}
+      continueLabel={m.continueLabel}
+      onContinue={() => setActive(null)}
+      onStop={() => { setActive(null); navigate("/projects"); }}
+    />
+  );
+}
+
+/**
+ * The milestone story-card itself, shared by World Cup's mid-lesson finale
+ * (above) and the lesson-data milestones (LessonMilestones, e.g. Build Your
+ * Planner's Minimum / Core outcomes). Same structure as the global completion
+ * summary: overline + hero title, a framed hero, what you built, what is next,
+ * and the stop-or-continue choice. `extra` sits above the choice (the planner
+ * puts "Download my planner so far" there).
+ */
+export function MilestoneCard({
+  over,
+  title,
+  sub,
+  hero,
+  builtChips,
+  nextChips,
+  continueLabel,
+  onContinue,
+  onStop,
+  extra,
+}: {
+  over: string;
+  title: string;
+  sub: string;
+  hero: React.ReactNode;
+  builtChips: { label: string; color: string }[];
+  nextChips: string[];
+  continueLabel: string;
+  onContinue: () => void;
+  onStop: () => void;
+  extra?: React.ReactNode;
+}) {
+  return (
     <div
       className="fixed inset-0 z-[200] flex items-center justify-center p-6 animate-fade-in"
+      role="dialog"
+      aria-label={`${over}: ${title}`}
       style={{ background: "radial-gradient(ellipse at center, rgba(255,45,135,0.3) 0%, rgba(17,17,27,0.96) 70%)" }}
     >
       <Confetti pieces={70} />
@@ -97,31 +145,31 @@ export function MilestoneCelebration() {
             {/* Header — overline + hero title (finale structure) */}
             <div className="text-center mb-4">
               <div className="text-[14px] uppercase tracking-[0.2em] font-extrabold" style={{ color: "var(--snap-pink)" }}>
-                {m.over}
+                {over}
               </div>
-              <h1 className="hero-text text-3xl mt-1">{m.title}</h1>
+              <h1 className="hero-text text-3xl mt-1">{title}</h1>
             </div>
 
-            {/* Hero — the qualifier art, framed like the finale's creation */}
+            {/* Hero, framed like the finale's creation */}
             <div
               className="w-full rounded-2xl overflow-hidden mb-4 flex items-center justify-center"
               style={{ backgroundColor: "var(--ctp-mantle)", border: "2px solid var(--ctp-surface0)" }}
             >
-              <OptImage src={m.hero} alt="" draggable={false} className="w-full object-cover" style={{ height: 180 }} />
+              {hero}
             </div>
 
             <div className="text-center font-extrabold mb-4" style={{ color: "var(--ctp-text)", fontSize: 16 }}>
-              {m.sub}
+              {sub}
             </div>
 
             {/* What you've built so far — the mid's version of the stats row */}
             <div className="flex flex-wrap justify-center gap-1.5 mb-5">
-              {m.builtChips.map((c) => (
+              {builtChips.map((c) => (
                 <span key={c.label} className="rounded-full font-extrabold" style={{ fontSize: 12.5, padding: "4px 13px", ...CONCEPT_CHIP(c.color) }}>
                   {c.label}
                 </span>
               ))}
-              {m.nextChips.map((c) => (
+              {nextChips.map((c) => (
                 <span
                   key={c}
                   className="rounded-full font-extrabold"
@@ -140,17 +188,19 @@ export function MilestoneCelebration() {
               ))}
             </div>
 
+            {extra}
+
             {/* The choice — Continue matches the global finale's CTA; Stop is the
                 mid-summary's own "end the session here" option. */}
             <button
-              onClick={() => setActive(null)}
+              onClick={onContinue}
               className="w-full px-4 py-3 rounded-full text-[14px] font-extrabold press-bounce transition-colors"
               style={{ background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))", color: "#11111b" }}
             >
-              {m.continueLabel}
+              {continueLabel}
             </button>
             <button
-              onClick={() => { setActive(null); navigate("/projects"); }}
+              onClick={onStop}
               className="w-full mt-2 px-4 py-2.5 rounded-full text-[13px] font-extrabold press-bounce"
               style={{ background: "var(--ctp-surface0)", color: "var(--ctp-subtext1)" }}
             >
