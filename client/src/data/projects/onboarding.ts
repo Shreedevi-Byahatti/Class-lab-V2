@@ -26,6 +26,7 @@ import { CANDY_SLIDES, CANDY_CONCEPT_CHIPS } from "./candy-shop-combos-slides";
 import { WORLDCUP_SLIDES, WORLDCUP_CONCEPT_CHIPS } from "./world-cup-penalties-slides";
 import { COMIC_DEMO_SLIDES, COMIC_DEMO_CONCEPT_CHIPS } from "./comic-origin-slides";
 import { ARCHERY_SLIDES, ARCHERY_CHIPS } from "./archery-slides";
+import { TTM_SLIDES, TTM_CHIPS } from "./times-table-machine-slides";
 import { ROBO_JR_SLIDES, ROBO_JR_CONCEPT_CHIPS } from "./robo-junior-slides";
 import { TOWER_SLIDES, TOWER_CONCEPT_CHIPS } from "./maya-tower-crew-slides";
 import { BRIDGE_SLIDES, BRIDGE_CONCEPT_CHIPS } from "./bridge-builder-slides";
@@ -183,6 +184,16 @@ const ARCHERY: Onboarding = {
   kicker: "Train the world's greatest marksman",
   storyLabel: "Hawkeye: One Night to Save the City",
   ctaLabel: "Pick up the bow",
+};
+
+// Story-led like Hawkeye: same storyboard shape, CTA in the story's own words.
+const TTM: Onboarding = {
+  slides: TTM_SLIDES,
+  chips: TTM_CHIPS,
+  titleEmoji: "",
+  kicker: "Code a machine that never gets tired",
+  storyLabel: "The Times-Table Machine",
+  ctaLabel: "Switch it on",
 };
 
 const ROBO_JR: Onboarding = {
@@ -357,6 +368,7 @@ export function getOnboarding(projectId: string): Onboarding | null {
   if (projectId === "world-cup-penalties") return WORLDCUP;
   if (projectId === "comic-origin") return COMIC_DEMO;
   if (projectId === "archery-game") return ARCHERY;
+  if (projectId === "times-table-machine") return TTM;
   if (projectId === "probability-claims-g7") return PROB;
   if (projectId === "blip-l1-hatch") return BLIP_L1;
   if (projectId === "blip-l2-feed-it") return BLIP_L2;

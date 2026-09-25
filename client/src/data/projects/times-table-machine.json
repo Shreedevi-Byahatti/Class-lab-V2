@@ -41,49 +41,28 @@
   "tasks": [
     {
       "id": "anyas-homework",
-      "title": "Anya's homework",
+      "title": "The plan",
       "stepType": "story",
       "estimatedMinutes": 3,
       "conceptIds": [],
       "instructions": "Tap through the story, then press Next.",
       "theory": {
-        "title": "Anya's homework",
+        "title": "The plan",
         "body": "Anya has to write out a times table by hand, every night. Her big cousin Arjun has a better idea.",
         "beats": [
           {
             "type": "story",
-            "image": "/demo/ttm/onb-1-homework.png",
-            "imageDescription": "Anya sits alone at the kitchen table late at night, chin on her fist, surrounded by stacks of worksheets.",
-            "caption": "Meet Anya.\nIt is late.",
-            "say": "This is your little cousin Anya. Every night her teacher sets the same homework: write out a whole times table by hand, all ten lines. Tonight it is the sevens, and her pencil is only on line four."
+            "image": "/demo/ttm/p-blueprint.png",
+            "imageDescription": "Arjun and Anya lean over a blueprint of the Machine spread across the workbench under a lamp.",
+            "caption": "First, the plan.",
+            "say": "Arjun spreads the blueprint across the bench: a box that asks Anya which table she wants, a printer that writes every row, and a tray that keeps the answers. Anya is already choosing her first table."
           },
           {
             "type": "story",
-            "image": "/demo/ttm/onb-2-tower.png",
-            "imageDescription": "Anya looks up at towers of worksheets rising like skyscrapers in her dark bedroom.",
-            "caption": "Night after night.\nTable after table.",
-            "say": "Tomorrow the eights. Then the nines, then the twelves. The pile of homework is getting taller than Anya."
-          },
-          {
-            "type": "story",
-            "image": "/demo/ttm/onb-3-idea.png",
-            "imageDescription": "Arjun leans in the doorway with his laptop and a half-smile while Anya looks up from her worksheets.",
-            "caption": "Then Arjun has an idea.",
-            "say": "You are Arjun, her big cousin. You lean in the doorway with your laptop and say the thing every programmer says: I could make the computer do that."
-          },
-          {
-            "type": "story",
-            "image": "/demo/ttm/onb-4-blocks.png",
-            "imageDescription": "Glowing code blocks stream out of Arjun's laptop and snap into a half-built machine in his rooftop workshop.",
-            "caption": "Blocks become Python.",
-            "say": "You will not type any code. You will snap coloured blocks together, and every block you drop becomes one real line of Python."
-          },
-          {
-            "type": "story",
-            "image": "/demo/ttm/onb-5-machine.png",
-            "imageDescription": "The finished Machine fires a long paper ribbon across the workshop; Anya catches it while Arjun leans on the bench.",
-            "caption": "The Times-Table Machine!",
-            "say": "Anya types a number, and the Machine prints the whole table before she can blink. Tonight you build it, one block at a time."
+            "image": "/demo/ttm/p-silent.png",
+            "imageDescription": "The finished Machine stands dark and silent, plugged into Arjun's laptop, as Arjun and Anya face it.",
+            "caption": "Built. But silent.",
+            "say": "The Machine is built, but it cannot do a single thing yet. A machine only follows instructions, and it has none. Your blocks will be its instructions, one line at a time."
           },
           {
             "type": "concept",

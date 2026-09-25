@@ -104,7 +104,9 @@ async function ensureCanvas() {
 
 await page.goto(PAGE_URL, { waitUntil: "domcontentloaded", timeout: 60000 });
 await page.waitForTimeout(3000);
-await click("Let's gooo →");
+// Story onboarding (like Hawkeye): open the storyboard, then its CTA starts the lesson.
+await click("Begin the story");
+await click("Start the game");
 const byId = Object.fromEntries(lesson.tasks.map((t) => [t.id, t]));
 const sheetStatus = async () => (await page.locator(".pym-lamp").first().locator("xpath=../..").innerText().catch(() => "")).replace(/\s+/g, " ").trim();
 
