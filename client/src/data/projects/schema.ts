@@ -1646,6 +1646,13 @@ const Theory = z
     check: z
       .object({
         question: z.string(),
+        /** A real code snippet to READ before answering: the World Cup
+         *  "read the code, then reason" pattern teachers asked for. Rendered
+         *  highlighted above the answer card (learning pages only). */
+        code: z
+          .object({ lang: z.enum(["html", "css", "javascript"]), source: z.string().min(1) })
+          .strict()
+          .optional(),
         options: z.array(TheoryOption),
         figure: TheoryFigure.optional(),
       })
@@ -1730,7 +1737,7 @@ const SuggestedTool = z
  *  the Task object below. */
 const KNOWN_TASK_KEYS: ReadonlySet<string> = new Set([
   "id", "title", "instructions", "whatYoullLearn", "conceptIds", "introducesConcept",
-  "stepType", "facets", "difficulty", "track", "success", "intendedSolution",
+  "stepType", "facets", "difficulty", "track", "milestone", "success", "intendedSolution",
   "commonError", "paletteGate", "teacherNote", "teacherKey", "interaction", "rescuesFriend",
   "estimatedMinutes", "hints", "toolbox", "stageType", "stageConfig", "starterBlocks",
   // solutionBlocks belongs here too: a text-coding step can carry a BLOCK
@@ -1776,6 +1783,40 @@ const Task = z
     quietWin: z.boolean().optional(),
     /** core = everyone · bonus = Challenge-Bank (fast finishers). */
     track: z.enum(["core", "bonus"]).optional(),
+    /** A mid-lesson RANK the child earns: completing this step is a real place
+     *  to stop. Demo lessons run one session and a slower class will not finish,
+     *  so the stopping points are titles in the lesson's own story (Hawkeye's
+     *  Recruit and Marksman), never a progress marker like "Milestone 1 of 3" or
+     *  a slow/medium/fast label: those tell a child what they did NOT do, and a
+     *  title is something they keep. The shared checkpoint card shows it, with
+     *  keep going (an invitation from the story) or stop here for today. The
+     *  lesson's last step is the finale and never carries one (refine below). */
+    milestone: z
+      .object({
+        /** Overline, e.g. "New title earned". */
+        over: z.string(),
+        /** The title itself, e.g. "Web Designer". */
+        title: z.string(),
+        sub: z.string(),
+        /** The checkpoint card's "✓ You learned": concept IDS from the concept
+         *  registry, so each chip reads exactly as that concept's LabConcepts
+         *  page is titled (the checkpoint format's rule). `color` is a hex
+         *  (the chip style adds alpha to it). Each must be taught at or
+         *  before this step (refine below). */
+        learned: z
+          .array(z.object({ concept: z.string(), color: z.string().regex(/^#[0-9a-fA-F]{6}$/) }).strict())
+          .min(1),
+        /** "Up next · steps a to b": later step ids. The chip is the concept's
+         *  title when `concept` is given (a concept that step teaches), else
+         *  the step's own title (a step that is not one new concept). Step
+         *  numbers are derived from the ids, so they never drift. */
+        next: z.array(z.object({ task: z.string(), concept: z.string().optional() }).strict()).min(1),
+        /** The keep-going button: an invitation from the story (defaults to
+         *  "Keep going"). */
+        continueLabel: z.string().optional(),
+      })
+      .strict()
+      .optional(),
     /** The win condition in words (coding steps). */
     success: z.string().optional(),
     /** The target program in words/pseudo (coding steps), also the auto-playtest oracle. */
@@ -1904,6 +1945,11 @@ const Task = z
                 /** Fixed options rendered as tap-to-pick swatches/chips instead
                  *  of free text (e.g. signature colours). */
                 choices: z.array(z.string()).optional(),
+                /** runtime:"web" — stands in for this field in the PHONE PREVIEW
+                 *  only, until the child picks (so step 1 shows "My Planner", not a
+                 *  raw `{planner_title}`). Never written into the code buffers,
+                 *  so the child's pick still fills them. */
+                default: z.string().optional(),
               })
               .strict()
           )
@@ -2093,6 +2139,27 @@ export const ProjectSchema = z.object({
    *  (It shipped wrong twice: inserting an image beat at position 0 during an art
    *  pass silently shifted every later index by one.) */
   .superRefine((project, ctx) => {
+    // Ranks: never on the last step (that is the lesson's own finale).
+    project.tasks.forEach((t, ti) => {
+      const m = t.milestone;
+      if (!m) return;
+      const at = ["tasks", ti, "milestone"];
+      if (ti === project.tasks.length - 1) ctx.addIssue({ code: z.ZodIssueCode.custom, path: at, message: "milestone on the LAST step: the final step is the lesson's finale and has its own card" });
+      // "You learned" must be concepts the lesson has actually taught by now.
+      const taught = new Set(project.tasks.slice(0, ti + 1).flatMap((x) => x.conceptIds ?? []));
+      m.learned.forEach((l, li) => {
+        if (!taught.has(l.concept)) ctx.addIssue({ code: z.ZodIssueCode.custom, path: [...at, "learned", li], message: `"${l.concept}" is not taught at or before this step` });
+      });
+      // "Up next" = later steps, in order; a named concept must be one that step teaches.
+      let prev = ti;
+      m.next.forEach((n, ni) => {
+        const j = project.tasks.findIndex((x) => x.id === n.task);
+        if (j === -1) ctx.addIssue({ code: z.ZodIssueCode.custom, path: [...at, "next", ni], message: `next step "${n.task}" does not exist` });
+        else if (j <= prev) ctx.addIssue({ code: z.ZodIssueCode.custom, path: [...at, "next", ni], message: `next step "${n.task}" must come after this step and after the one before it` });
+        else if (n.concept && !(project.tasks[j].conceptIds ?? []).includes(n.concept)) ctx.addIssue({ code: z.ZodIssueCode.custom, path: [...at, "next", ni], message: `step "${n.task}" does not teach "${n.concept}"` });
+        if (j > prev) prev = j;
+      });
+    });
     const byId = new Map(project.tasks.map((t) => [t.id, t]));
     project.tasks.forEach((task, ti) => {
       (task.theory?.beats ?? []).forEach((beat, bi) => {

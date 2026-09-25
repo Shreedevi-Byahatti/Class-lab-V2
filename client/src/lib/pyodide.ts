@@ -573,6 +573,10 @@ export async function gradeSolution(
     // Run threw. Optional so every existing Python caller compiles unchanged.
     web?: { html: string; css: string; js: string };
     previewOk?: boolean;
+    /** runtime:"web" — what happened when the grader used the app in a hidden
+     *  frame (webBehaviour.ts). Missing = not measured, and the behaviour ops
+     *  then FAIL rather than pass. */
+    behaviour?: { add: boolean; crossoff: boolean; remember: boolean };
     /** Names of the files THIS run wrote (RunResult.newFiles). The pixel ops
      *  require their subject to be in here, so a correct artifact left by an
      *  earlier attempt cannot pass a run that produced nothing. Omitted by the
@@ -769,6 +773,24 @@ export async function gradeSolution(
       }
       case "preview_ok":
         if (ctx.previewOk === false) return { ok: false, message: `your app hit a runtime error — check the Console, fix it, then Run again.` };
+        break;
+      case "html_inside": {
+        // Parsed with the browser's own HTML parser (the grader runs in the page).
+        const [container, kids] = payload.split("|");
+        const doc = new DOMParser().parseFromString(ctx.web?.html ?? "", "text/html");
+        const box = doc.querySelector(container.trim());
+        const missing = (kids ?? "").split(",").map((k) => k.trim()).filter(Boolean).filter((k) => !box || !box.querySelector(k));
+        if (missing.length) return { ok: false, message: `in index.html, ${missing.join(" and ")} must go INSIDE ${container.trim()}.` };
+        break;
+      }
+      case "add_works":
+        if (ctx.behaviour?.add !== true) return { ok: false, message: `pressing Add in your app doesn't add the task yet.` };
+        break;
+      case "crossoff_works":
+        if (ctx.behaviour?.crossoff !== true) return { ok: false, message: `tapping a task in your app doesn't cross it off yet.` };
+        break;
+      case "remember_works":
+        if (ctx.behaviour?.remember !== true) return { ok: false, message: `your app doesn't bring your tasks back when it opens again yet.` };
         break;
       default:
         // UNKNOWN OP FAILS. The old grader returned true here, which is exactly

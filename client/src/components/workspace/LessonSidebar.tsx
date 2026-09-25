@@ -47,7 +47,7 @@ export type LessonTaskCta = {
   artCheck?: { title?: string; grid?: "2x2"; checks: string[] };
   /** For action="character-sheet", the fields to capture (persisted per-project
    *  and reused into AI prompts + starter code). */
-  fields?: { key: string; label: string; placeholder?: string; maxLength?: number; choices?: string[] }[];
+  fields?: { key: string; label: string; placeholder?: string; maxLength?: number; choices?: string[]; default?: string }[];
   /** For action="character-sheet", override the capture modal's header copy
    *  (else it defaults to the comic hero flow's "Character Sheet / Who is your hero?"). */
   title?: string;
@@ -100,6 +100,9 @@ export type LessonTaskTheory = {
   scene?: string;
   check?: {
     question: string;
+    /** A real code snippet to read before answering (World Cup-style
+     *  "read the code, then reason"), shown above the answer card. */
+    code?: { lang: "html" | "css" | "javascript"; source: string };
     options: { label: string; correct?: boolean; feedback?: string; misconception?: string }[];
     figure?:
       | { kind: "pizza"; n: number; shaded?: number; eaten?: number }
@@ -195,6 +198,9 @@ export type LessonTheoryBeat = {
    *  blocks rendered loose) shown via the BlockBeat renderer — e.g. the L9
    *  whistle-hat vs loose-block trace item. */
   blocks?: unknown;
+  /** A real code snippet to READ with a question (learning-page checks):
+   *  rendered centered above the question, like `blocks` is for Blockly. */
+  code?: { lang: "html" | "css" | "javascript"; source: string };
   /** When present, this beat is a hands-on micro-interaction (e.g. "tiny-step":
    *  tap a command, watch Tiny obey). Advancing is gated until it's done. */
   interaction?: string;
@@ -217,6 +223,12 @@ export type LessonTheoryBeat = {
 export type LessonTask = {
   id: string;
   title: string;
+  /** A mid-lesson rank the child earns (schema.ts `milestone`): a real place to stop. */
+  milestone?: {
+    over: string; title: string; sub: string;
+    learned: { concept: string; color: string }[]; next: { task: string; concept?: string }[];
+    continueLabel?: string;
+  };
   whatYoullLearn?: string;
   instructions?: string;
   estimatedMinutes: number;

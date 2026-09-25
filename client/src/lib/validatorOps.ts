@@ -55,6 +55,19 @@ export const VALIDATOR_OPS = [
   //                        so a child could pass step 11 with a planner that
   //                        strikes its own title and never crosses a task off.
   "preview_ok", //          no payload: the last Run reported no uncaught JS error
+  "html_inside", //         payload: "#container|#a,#b" — each of #a, #b must sit INSIDE
+  //                        #container in index.html. html_contains cannot see
+  //                        nesting: a planner whose Add button was dropped below
+  //                        the list (outside the form) passed every Check while
+  //                        pressing Add did nothing (a button outside a form does
+  //                        not send it).
+  // --- web runtime BEHAVIOUR (see webBehaviour.ts) ---
+  // Source can lie (a program can contain every needle and still throw on Add),
+  // so these read what happened when the grader really used the app in a
+  // hidden sandboxed frame just before grading.
+  "add_works", //           no payload: typing a task + pressing Add added that row
+  "crossoff_works", //      no payload: tapping the new row crossed it off (line-through)
+  "remember_works", //      no payload: reopening the app with its saved storage brought the row back
 ] as const;
 
 export type ValidatorOp = (typeof VALIDATOR_OPS)[number];

@@ -23,9 +23,9 @@ import { CONCEPT_CHIP } from "@/components/concepts/LessonDiagrams";
 /** A chip is a TITLE and nothing else. Concepts use the title their
  *  LabConcepts page uses, so a child or teacher can go and find it; a step that
  *  is not one concept (the duel, a test) uses the step's own title. */
-type LearnedChip = { concept: string; color: string };
+export type LearnedChip = { concept: string; color: string };
 /** `step` is not printed per chip: it feeds the header's "steps a to b". */
-type NextChip = { step: number; concept: string };
+export type NextChip = { step: number; concept: string };
 
 type Milestone = {
   /** completing this task fires the overlay */
@@ -203,7 +203,57 @@ export function MilestoneCelebration() {
   const { m } = active;
 
   return (
+    <MilestoneCard
+      hero={<OptImage src={m.hero} alt="" draggable={false} className="absolute inset-0 w-full h-full object-cover" style={{ objectPosition: m.heroFocus ?? "center" }} />}
+      over={m.over}
+      title={m.title}
+      sub={m.sub}
+      learned={m.learned}
+      next={m.next}
+      continueLabel={m.continueLabel}
+      onContinue={dismiss}
+      onStop={() => { dismiss(); navigate("/projects"); }}
+    />
+  );
+}
+
+/**
+ * The checkpoint card itself (the landscape format: the earned picture left,
+ * "You learned" + "Up next · steps a to b" right, then keep going or stop).
+ * Shared by the code-keyed ranks/milestones above (World Cup, Hawkeye) and the
+ * lesson-JSON milestones (LessonMilestones: Build Your Planner). The markup is
+ * production's, moved here unchanged; `extra` sits above the choice (the
+ * planner puts "Download my planner so far" there).
+ */
+export function MilestoneCard({
+  hero,
+  over,
+  title,
+  sub,
+  learned,
+  next,
+  continueLabel,
+  onContinue,
+  onStop,
+  extra,
+}: {
+  hero: React.ReactNode;
+  over: string;
+  title: string;
+  sub: string;
+  learned: LearnedChip[];
+  next: NextChip[];
+  continueLabel: string;
+  onContinue: () => void;
+  onStop: () => void;
+  extra?: React.ReactNode;
+}) {
+  const m = { over, title, sub, learned, next, continueLabel };
+  return (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={`${over}: ${title}`}
       className="fixed inset-0 z-[200] flex items-center justify-center p-6 animate-fade-in"
       style={{ background: "radial-gradient(ellipse at center, rgba(255,45,135,0.3) 0%, rgba(17,17,27,0.96) 70%)" }}
     >
@@ -223,7 +273,7 @@ export function MilestoneCelebration() {
           <div className="rounded-3xl grid md:grid-cols-[1.3fr_1fr] overflow-hidden" style={{ backgroundColor: "var(--ctp-base)" }}>
             {/* the earned picture, full height of the card */}
             <div className="relative min-h-[220px] md:min-h-[400px]" style={{ backgroundColor: "var(--ctp-mantle)" }}>
-              <OptImage src={m.hero} alt="" draggable={false} className="absolute inset-0 w-full h-full object-cover" style={{ objectPosition: m.heroFocus ?? "center" }} />
+              {hero}
             </div>
 
             <div className="p-6 md:p-7 flex flex-col gap-4">
@@ -265,15 +315,16 @@ export function MilestoneCelebration() {
 
               {/* The choice: keep going, or end the session here on a win. */}
               <div className="mt-auto pt-1 flex flex-col gap-2">
+                {extra}
                 <button
-                  onClick={dismiss}
+                  onClick={onContinue}
                   className="w-full px-4 py-3 rounded-full text-[14px] font-extrabold press-bounce transition-colors"
                   style={{ background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))", color: "#11111b" }}
                 >
                   {m.continueLabel}
                 </button>
                 <button
-                  onClick={() => { dismiss(); navigate("/projects"); }}
+                  onClick={onStop}
                   className="w-full px-4 py-2.5 rounded-full text-[13px] font-extrabold press-bounce"
                   style={{ background: "var(--ctp-surface0)", color: "var(--ctp-subtext1)" }}
                 >

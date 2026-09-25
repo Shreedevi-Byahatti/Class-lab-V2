@@ -10,6 +10,11 @@ import { Confetti } from "./Confetti";
 export function Toaster() {
   const toasts = useStore((s) => s.toasts);
   const dismiss = useStore((s) => s.dismissToast);
+  // "left" while a runtime:"web" lesson is open (set by ProjectWorkspacePage):
+  // bottom-right is the phone preview, and the stack covered its task list.
+  // There the toasts are also click-through, because bottom-left is the block
+  // canvas and a toast must never block a drag; they still auto-dismiss.
+  const left = useStore((s) => s.toastCorner === "left");
 
   // Fire confetti every time a level-up or badge toast appears.
   const [confettiKey, setConfettiKey] = useState<number | null>(null);
@@ -34,7 +39,7 @@ export function Toaster() {
       {confettiKey !== null && <Confetti key={confettiKey} />}
       {toasts.length > 0 && (
         <div
-          className="fixed bottom-4 right-4 z-[150] flex flex-col gap-2 items-end pointer-events-none"
+          className={`fixed bottom-4 z-[150] flex flex-col gap-2 pointer-events-none ${left ? "left-4 items-start [&_*]:!pointer-events-none" : "right-4 items-end"}`}
           role="status"
           aria-live="polite"
         >

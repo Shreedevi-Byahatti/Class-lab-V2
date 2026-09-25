@@ -12,8 +12,12 @@ import { LessonSidebar, LessonProject, LessonTask } from "@/components/workspace
 import { SproutSidebar } from "@/components/workspace/SproutSidebar";
 import { ShellSidebar } from "@/components/workspace/ShellSidebar";
 import { CodeLabSidebar } from "@/components/workspace/CodeLabSidebar";
-import { PhonePreview, type PhonePreviewHandle, type PreviewMsg } from "@/components/workspace/PhonePreview";
-import { assembleDoc, type WebFile } from "@/lib/webPreview";
+import { PhonePreview, type PhonePreviewHandle, type PreviewMsg, type ReloadInfo } from "@/components/workspace/PhonePreview";
+import { assembleDoc, fillPreviewPlaceholders, previewDefaults, type WebFile } from "@/lib/webPreview";
+import { probeWebApp } from "@/lib/webBehaviour";
+import { downloadWebApp } from "@/lib/webDownload";
+import { parseValidatorRule } from "@/lib/validatorOps";
+import { helpForClause } from "@/lib/blockly/webClauseHelp";
 import type { MazeStageRef } from "@/lib/blockly/stages/MazeStage";
 import type { PizzaConfig } from "@/lib/blockly/stages/PizzaStage";
 import type { CandyConfig } from "@/lib/blockly/stages/CandyStage";
@@ -29,6 +33,7 @@ import { emptyLedger, type DoodleLedger } from "@/lib/doodle/types";
 import { isDoodleProject } from "@/lib/doodleWorld";
 import { seededL2Ledger, seededL7Plan } from "@/lib/doodle/devSeed";
 import { ProjectIntroOverlay } from "@/components/workspace/ProjectIntroOverlay";
+import { LessonMilestones } from "@/components/workspace/LessonMilestones";
 import { RoboOnboardingOverlay } from "@/components/workspace/RoboOnboardingOverlay";
 import { getOnboarding } from "@/data/projects/onboarding";
 import { QuizModal } from "@/components/workspace/QuizModal";
@@ -356,6 +361,16 @@ export function ProjectWorkspacePage() {
   const appendPreviewMsg = useCallback((m: PreviewMsg) => {
     setOutput((c) => [...c, { kind: m.kind === "error" ? "stderr" : "stdout", text: m.text, ts: Date.now() }]);
   }, []);
+  // The line on the phone after an acted-out reload (a form send nothing
+  // stopped; see webPreview.ts shim). Worded from the child's own script so it
+  // never blames a missing 🚫 that is actually there.
+  const explainReload = useCallback((info: ReloadInfo) => {
+    const js = (useStore.getState().projects[projectId]?.codeBuffers ?? {})["script.js"] ?? "";
+    if (!js.includes('form.addEventListener("submit"')) return "Add isn't wired up yet, so the page just reloaded. JavaScript makes it work.";
+    if (info.errored) return "Your Add code hit an error, so the page reloaded. Check the order of your blocks.";
+    if (js.includes("e.preventDefault();")) return "The page reloaded. Put 🚫 stop the page reloading FIRST inside ▶ when the Add form is sent.";
+    return "Your page reloaded and wiped your task. The 🚫 stop the page reloading block fixes that.";
+  }, [projectId]);
   // LabConcepts tab content: theory or quiz to render inline. Cleared via the
   // panel's "Close" button.
   const [labConcepts, setLabConcepts] = useState<LabConceptsContent>(null);
@@ -651,6 +666,14 @@ export function ProjectWorkspacePage() {
     }
   }, [lesson, projectId, project, setCode]);
 
+  // runtime:"web": toasts go bottom-LEFT, off the phone preview's task list.
+  // Reset on leave so every other lesson keeps bottom-right.
+  useEffect(() => {
+    if (lesson?.runtime !== "web") return;
+    useStore.getState().setToastCorner("left");
+    return () => useStore.getState().setToastCorner("right");
+  }, [lesson?.runtime]);
+
   // codeLab: the artifact chain lives in Files (Assets → Code → Output), so the
   // panel starts OPEN — a first-timer must see where hero.png lands and where
   // comic.pdf appears, not hunt for a 9px chevron. Direct setState (not the
@@ -679,6 +702,21 @@ export function ProjectWorkspacePage() {
     if (lesson?.stage === "trainer") setActiveTabId(PSEUDO_TAB.concepts);
   }
 
+  // runtime:"web" preview files: the buffers, with any still-literal
+  // {placeholder} a character-sheet field declares a `default` for filled in
+  // (step 1 used to show a raw "{planner_title}" before the pick). Preview
+  // only: buffers and the block seed keep their placeholders so the pick still
+  // fills them. EVERY preview caller goes through here, so the same source
+  // always assembles to the same doc (PhonePreview dedupes by hash).
+  function previewFiles(files: WebFile[]): WebFile[] {
+    const defaults = previewDefaults(lesson?.tasks ?? []);
+    if (!Object.keys(defaults).length) return files;
+    return fillPreviewPlaceholders(files, defaults, project?.characterSheet ?? {});
+  }
+  function previewDoc(files: WebFile[]): string {
+    return assembleDoc(previewFiles(files));
+  }
+
   // runtime:"web" Run: assemble the 3 project files → render in the phone-frame
   // preview → grade the CURRENT step (web files are project-level, so we grade
   // currentTaskId, NOT the focused file tab). Source-based validators read the
@@ -695,7 +733,7 @@ export function ProjectWorkspacePage() {
       language: f.language,
       text: bufs[f.name] ?? "",
     }));
-    const doc = assembleDoc(webFiles);
+    const doc = previewDoc(webFiles);
     const byLang = (lang: string) =>
       webFiles.filter((f) => f.language === lang).map((f) => f.text).join("\n");
     const web = { html: byLang("html"), css: byLang("css"), js: byLang("javascript") };
@@ -716,13 +754,13 @@ export function ProjectWorkspacePage() {
     const taskDef = lesson.tasks.find((t) => t.id === curId);
     try {
       if (curId && taskDef?.validator) {
-        const verdict = await gradeSolution(taskDef.validator, {
-          stdout: "",
-          files: [],
-          code: "",
-          web,
-          previewOk,
-        });
+        // Behaviour ops: really use the app (hidden frame) before grading, so
+        // "Add works" means Add works, not "the code contains the words".
+        const behaviour = /\b(add|crossoff|remember)_works\b/.test(taskDef.validator)
+          ? await probeWebApp(previewFiles(webFiles))
+          : undefined;
+        const gradeCtx = { stdout: "", files: [], code: "", web, previewOk, behaviour };
+        const verdict = await gradeSolution(taskDef.validator, gradeCtx);
         if (verdict.ok) {
           stopTimer(projectId, curId);
           markTaskComplete(projectId, curId);
@@ -737,8 +775,22 @@ export function ProjectWorkspacePage() {
         } else {
           const blockStep = lesson.runtime === "web" && !!taskDef?.blockCanvas;
           const why = verdict.message ?? "your app ran, but it doesn't meet this step's goal yet.";
-          // Block steps hide the Console, so surface the miss in the canvas header.
-          if (blockStep) setWebCheckMsg({ ok: false, text: "Not done yet — peek at the 💡 hints, add the missing block, then tap ✓ Check again." });
+          // Block steps hide the Console, so surface the miss in the canvas
+          // header, naming the block. The grader stops at the FIRST failing
+          // clause, so grading clause by clause in order finds that same one.
+          if (blockStep) {
+            let help: string | null = null;
+            for (const c of parseValidatorRule(taskDef.validator)) {
+              const one = await gradeSolution(c.payload ? `${c.op}:${c.payload}` : c.op, gradeCtx);
+              if (!one.ok) { help = helpForClause(c); break; }
+            }
+            setWebCheckMsg({
+              ok: false,
+              text: help
+                ? `Not done yet. ${help}`
+                : "Not done yet. Peek at the 💡 hints, add the missing block, then tap ✓ Check again.",
+            });
+          }
           setOutput((c) => [
             ...c,
             {
@@ -765,6 +817,10 @@ export function ProjectWorkspacePage() {
   // then refresh the live phone preview WITHOUT grading (grading is on Check →
   // run()). Files without a block-hat (e.g. style.css) keep their seeded starter.
   function handleBlockSource(g: { html?: string; css?: string; js?: string }) {
+    // The child is acting on a "Not done yet. Missing: ..." line: once the
+    // blocks change, that line may already be wrong (it named 🧹 while 🧹 sat
+    // right there on the canvas), so clear it until the next Check.
+    setWebCheckMsg((m) => (m && !m.ok ? null : m));
     // Fill the pick ({planner_title}/{theme_color}) into the block-generated
     // source, so the base CSS's `--theme` + the title reflect the student's pick.
     const sheet = project?.characterSheet ?? {};
@@ -783,7 +839,7 @@ export function ProjectWorkspacePage() {
       const genText = pick(f.language);
       return { name: f.name, language: f.language, text: genText ?? bufs[f.name] ?? "" };
     });
-    void phonePreviewRef.current?.run(assembleDoc(webFiles)).catch(() => {});
+    void phonePreviewRef.current?.run(previewDoc(webFiles)).catch(() => {});
   }
 
   // `sheetAnswers`: a Python-blocks step's answers for input(), from the
@@ -1264,21 +1320,9 @@ export function ProjectWorkspacePage() {
           language: f.language,
           text: project?.codeBuffers[f.name] ?? "",
         }));
-        // shim:false — a shipped app is the CHILD's code, not an instrumented
-        // preview. With it, every downloaded planner carried ClassLab's
-        // postMessage shim and a monkey-patched console, dead weight the moment
-        // the file is opened outside the iframe.
-        const doc = assembleDoc(webFiles, { shim: false });
-        const blob = new Blob([doc], { type: "text/html" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download =
-          ((project?.characterSheet?.planner_title || "my-planner").replace(/[^a-z0-9]+/gi, "-").replace(/^-+|-+$/g, "").toLowerCase() || "my-planner") + ".html";
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
+        // Filled like the phone (a child who skipped the pick must not ship a
+        // literal "{planner_title}").
+        downloadWebApp(previewFiles(webFiles), project?.characterSheet?.planner_title);
         stopTimer(projectId, task.id);
         markTaskComplete(projectId, task.id);
         unlockConcepts(task.conceptIds ?? [], projectId, task.id);
@@ -1607,7 +1651,7 @@ export function ProjectWorkspacePage() {
     const webFiles: WebFile[] = (lesson.files ?? []).map((f) => ({ name: f.name, language: f.language, text: bufs[f.name] ?? "" }));
     if (webFiles.every((f) => !f.text)) return; // nothing built yet
     const t = window.setTimeout(() => {
-      void phonePreviewRef.current?.run(assembleDoc(webFiles)).catch(() => {});
+      void phonePreviewRef.current?.run(previewDoc(webFiles)).catch(() => {});
     }, 250);
     return () => window.clearTimeout(t);
   }, [lesson, currentTaskIdForSync, projectId, webCodeBuffers]);
@@ -2866,7 +2910,7 @@ export function ProjectWorkspacePage() {
           activeTabId={activeTabId}
           previewSlot={
             lesson.runtime === "web" ? (
-              <PhonePreview ref={phonePreviewRef} onMessage={appendPreviewMsg} />
+              <PhonePreview ref={phonePreviewRef} onMessage={appendPreviewMsg} storageKey={projectId} explainReload={explainReload} />
             ) : lesson.outputInRail ? (
               // comic-code: the run output console sits in the pinned band where a
               // web lesson shows its phone preview, so the code rail matches planner.
@@ -2998,6 +3042,8 @@ export function ProjectWorkspacePage() {
           />
         );
       })()}
+      {/* Learner-level milestones from the lesson JSON (Minimum / Core). */}
+      {lesson && lesson.tasks.some((t) => t.milestone) && <LessonMilestones lesson={lesson} projectId={projectId} />}
       {fabOpen === "character-sheet" && characterTask && lesson && (
         <CharacterSheetModal
           projectId={projectId}
