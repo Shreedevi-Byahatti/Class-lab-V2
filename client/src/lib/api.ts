@@ -607,7 +607,12 @@ async function playRequest<T>(method: string, path: string, body?: unknown, opts
       clearStudentSession();
       window.location.replace(`/play/${token}`);
     }
-    throw new Error(json?.error ?? `play api ${r.status}`);
+    // status + body ride along so a caller can read a structured refusal
+    // (e.g. 402 not_enough_credits carries the real balance).
+    const err: any = new Error(json?.error ?? `play api ${r.status}`);
+    err.status = r.status;
+    err.body = json;
+    throw err;
   }
   return json as T;
 }
@@ -665,6 +670,23 @@ export function apiPlayPing() {
 
 export function apiPlayEvent(type: string, payload?: Record<string, unknown>) {
   return playRequest<{ ok: boolean }>("POST", "/api/play/event", { type, payload });
+}
+
+// ── Credits, kept on the server (migration 021) ──────────────────────────
+// The app names the action; the server prices it. A 503 credits_unavailable
+// means the server has no credits table yet and the browser wallet stays.
+export type CreditApply = { status: "applied" | "duplicate"; balance: number; cost?: number };
+
+export function apiPlayCredits() {
+  return playRequest<{ balance: number; granted: number }>("GET", "/api/play/credits");
+}
+
+export function apiPlaySpendCredits(op: string, key: string | undefined, reason?: string) {
+  return playRequest<CreditApply>("POST", "/api/play/credits/spend", { op, key, reason });
+}
+
+export function apiPlayRefundCredits(op: string, key: string, reason?: string) {
+  return playRequest<CreditApply>("POST", "/api/play/credits/refund", { op, key, reason });
 }
 
 // ── Rooms (the teacher's classroom container) ────────────────────────

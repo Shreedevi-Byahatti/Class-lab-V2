@@ -1,7 +1,7 @@
 // Student-facing API — authenticated by the play-link token, not a JWT.
 // Everything here writes through the service-role client; teacher-vs-
 // teacher isolation is enforced by RLS on the dashboard read side.
-import { Router } from "express";
+import { Router, type Response } from "express";
 import { z } from "zod";
 import { supabaseAdmin } from "../_utils/supabase.js";
 import { requireStudent, resolveStudentToken, touchLastSeen } from "../_utils/playAuth.js";
@@ -18,6 +18,15 @@ import {
   noteSpend,
   reserveSpend,
 } from "../_utils/limits.js";
+import {
+  getStudentCredits,
+  spendStudentCredits,
+  refundStudentCredits,
+  CreditsUnavailable,
+  CREDIT_KEY_RE,
+  REFUNDABLE_OPS,
+} from "../_utils/studentCredits.js";
+import { CREDIT_OPS } from "../_utils/creditCosts.js";
 
 const HOUR = 60 * 60 * 1000;
 // Kid-friendly cap message — the worker surfaces `error` to the stage.
@@ -315,6 +324,68 @@ router.post("/event", requireStudent, async (req, res) => {
     return res.status(500).json({ error: `event insert failed: ${error.message}` });
   }
   res.json({ ok: true });
+});
+
+// ── Credits, kept on the server (migration 021) ───────────────────────
+// The balance is the server's number, so credits added from the backend
+// (scripts/credits.mjs) reach the child. Prices come from the server's own
+// table (creditCosts.ts): the app says WHICH action, never how much.
+// 503 credits_unavailable = migration not applied; the app keeps its
+// browser wallet, exactly as before this route existed.
+const creditsUnavailable = (res: Response, e: unknown) => {
+  if (e instanceof CreditsUnavailable) {
+    console.warn("[play] credits unavailable:", e.message);
+    return res.status(503).json({ error: "credits_unavailable" });
+  }
+  throw e;
+};
+
+router.get("/credits", requireStudent, async (req, res) => {
+  try {
+    res.json(await getStudentCredits(req.student!.id));
+  } catch (e) {
+    creditsUnavailable(res, e);
+  }
+});
+
+const SpendCreditsBody = z.object({
+  op: z.enum(CREDIT_OPS),
+  key: z.string().regex(CREDIT_KEY_RE).optional(),
+  reason: z.string().max(160).optional(),
+});
+
+router.post("/credits/spend", requireStudent, async (req, res) => {
+  const parsed = SpendCreditsBody.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: "invalid request body" });
+  const { op, key, reason } = parsed.data;
+  try {
+    const r = await spendStudentCredits(req.student!.id, op, key ?? null, reason ?? null);
+    if (r.status === "insufficient") {
+      return res.status(402).json({ error: "not_enough_credits", balance: r.balance, cost: r.cost });
+    }
+    res.json(r);
+  } catch (e) {
+    creditsUnavailable(res, e);
+  }
+});
+
+const RefundCreditsBody = z.object({
+  op: z.enum(REFUNDABLE_OPS),
+  key: z.string().regex(CREDIT_KEY_RE),
+  reason: z.string().max(160).optional(),
+});
+
+router.post("/credits/refund", requireStudent, async (req, res) => {
+  const parsed = RefundCreditsBody.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: "invalid request body" });
+  const { op, key, reason } = parsed.data;
+  try {
+    const r = await refundStudentCredits(req.student!.id, op, key, reason ?? null);
+    if (r.status === "not_found") return res.status(404).json({ error: "no_such_spend", balance: r.balance });
+    res.json(r);
+  } catch (e) {
+    creditsUnavailable(res, e);
+  }
 });
 
 // ── POST /api/play/report — student-filed bug report ──────────────────
