@@ -100,6 +100,9 @@ export type LessonTaskTheory = {
   scene?: string;
   check?: {
     question: string;
+    /** A real code snippet to read before answering (World Cup-style
+     *  "read the code, then reason"), shown above the answer card. */
+    code?: { lang: "html" | "css" | "javascript"; source: string };
     options: { label: string; correct?: boolean; feedback?: string; misconception?: string }[];
     figure?:
       | { kind: "pizza"; n: number; shaded?: number; eaten?: number }
@@ -217,6 +220,8 @@ export type LessonTheoryBeat = {
 export type LessonTask = {
   id: string;
   title: string;
+  /** Learner-level milestone (schema.ts `milestone`): a real place to stop. */
+  milestone?: { level: "minimum" | "core"; over: string; title: string; sub: string; built: string[]; next: string[]; teacherNote: string };
   whatYoullLearn?: string;
   instructions?: string;
   estimatedMinutes: number;
