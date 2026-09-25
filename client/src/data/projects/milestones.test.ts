@@ -80,3 +80,15 @@ test("'You learned' must already be taught; 'Up next' must point forward", () =>
   r.tasks[idx(r, "make-add-work")].milestone.next[0] = { task: "crossoff-teach", concept: "web-storage" };
   assert.ok(errors(r).some((m) => /does not teach/.test(m)));
 });
+
+// The intro card prints outcomes.concepts as-is: it must be the concept NAMES
+// (as their LabConcepts pages title them), one per concept the lesson teaches,
+// never raw registry ids like "web-app-anatomy".
+test("the intro lists every taught concept by its name, not its id", () => {
+  const reg = JSON.parse(readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), "../concepts/registry.json"), "utf8"));
+  const list: { id: string; title: string }[] = Array.isArray(reg) ? reg : reg.concepts ?? Object.values(reg);
+  const taught = [...new Set(planner.tasks.flatMap((t: { conceptIds?: string[] }) => t.conceptIds ?? []))] as string[];
+  const want = taught.map((id) => list.find((c) => c.id === id)!.title);
+  assert.deepEqual(planner.outcomes.concepts, want);
+  for (const c of planner.outcomes.concepts) assert.ok(!/^[a-z0-9]+(-[a-z0-9]+)+$/.test(c), `raw id in intro: ${c}`);
+});

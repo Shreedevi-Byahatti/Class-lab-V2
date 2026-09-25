@@ -32,11 +32,12 @@
       "Handling clicks and form events"
     ],
     "concepts": [
-      "web-app-anatomy",
-      "html-structure",
-      "css-styling",
-      "dom-events",
-      "shipping-an-app"
+      "What an App Is Made Of",
+      "HTML Tags",
+      "CSS Style",
+      "Clicks & Events",
+      "Remembering with Storage",
+      "Shipping Your App"
     ],
     "tools": [
       "Block canvas",

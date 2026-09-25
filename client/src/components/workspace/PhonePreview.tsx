@@ -309,11 +309,16 @@ export const PhonePreview = forwardRef<PhonePreviewHandle, Props>(
             {big ? "✕ Smaller" : "⤢ Bigger"}
           </button>
         </div>
-        {hasMemory && !big && (
-          <div className="text-center mt-1.5" style={{ fontSize: 10.5, color: "#8a8fa0", maxWidth: 232 }}>
-            💾 Your app's saved tasks are kept here until you leave ClassLab.
-          </div>
-        )}
+        {/* Always takes its space (hidden until the app saves something): when
+            it popped in, the phone jumped ~18px under the child's finger and
+            the next tap on Add or a task landed on the wrong thing. */}
+        <div
+          aria-hidden={!hasMemory || big}
+          className="text-center mt-1.5"
+          style={{ fontSize: 10.5, color: "#8a8fa0", maxWidth: 232, visibility: hasMemory && !big ? "visible" : "hidden" }}
+        >
+          💾 Your app's saved tasks are kept here until you leave ClassLab.
+        </div>
       </div>
     );
   },
