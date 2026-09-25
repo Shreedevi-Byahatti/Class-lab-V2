@@ -90,7 +90,7 @@ import { GenerateVideoModal } from "@/components/tools/GenerateVideoModal";
 import { NewCodeFileModal } from "@/components/tools/NewCodeFileModal";
 import { UploadModal } from "@/components/tools/UploadModal";
 import { getPyodide, isPyodideReady, runPython, gradeSolution, uint8ToBase64, uint8ToDataUrl, tracebackLine } from "@/lib/pyodide";
-import type { PyRun } from "@/components/workspace/PyMachineCard";
+import type { PyRun, SheetGoal } from "@/components/workspace/PySheet";
 import { shouldPersist } from "@/lib/runOutputs";
 import { apiListLibrary, apiSaveOutput, apiWhoami } from "@/lib/api";
 import { isStudentSession, getStudentInfo } from "@/lib/studentSession";
@@ -329,6 +329,17 @@ export function ProjectWorkspacePage() {
   const [webCheckMsg, setWebCheckMsg] = useState<{ ok: boolean; text: string } | null>(null);
   // Python-blocks steps: the last Run, replayed on PyBlockLab's machine card.
   const [pyRun, setPyRun] = useState<PyRun | null>(null);
+  // The homework sheet's live preview: runs the child's program with the
+  // sheet's answers, capped, and NEVER grades, completes or writes Output.
+  const liveSeqRef = useRef(0);
+  const runPyLive = useCallback(async (code: string, answers: string[]): Promise<PyRun | null> => {
+    try {
+      const r = await runPython(code, [], { stdin: answers, maxOutputLines: 200 });
+      return { id: ++liveSeqRef.current, live: true, stdout: r.stdout, ok: r.ok, traceback: r.traceback, errorLine: tracebackLine(r.traceback), inputs: r.inputs, passed: null };
+    } catch {
+      return null;
+    }
+  }, []);
   // runtime:"web" — imperative handle to the phone-frame preview (set a fresh
   // srcDoc + resolve on load/error). Logs/errors from the sandbox flow here.
   const phonePreviewRef = useRef<PhonePreviewHandle | null>(null);
@@ -469,7 +480,9 @@ export function ProjectWorkspacePage() {
           // A block step lands on the canvas (BlockLab); every other codeLab step
           // lands on its LabConcepts reader.
           const cur = l.tasks.find((t) => t.id === useStore.getState().projects[projectId]?.currentTaskId);
-          const onBlockStep = !!cur?.blockCanvas;
+          // A Python-blocks step with slides plays them first (Hawkeye style);
+          // their finish button then drops the child onto the canvas.
+          const onBlockStep = !!cur?.blockCanvas && !(l.runtime !== "web" && cur?.theory?.beats?.length);
           setActiveTabId(onBlockStep ? PSEUDO_TAB.applab : PSEUDO_TAB.concepts);
           return;
         }
@@ -759,7 +772,11 @@ export function ProjectWorkspacePage() {
     void phonePreviewRef.current?.run(assembleDoc(webFiles)).catch(() => {});
   }
 
-  async function run() {
+  // `sheetAnswers`: a Python-blocks step's answers for input(), from the
+  // homework sheet. run() is also wired straight to onClick handlers elsewhere,
+  // so anything that is not an array (a click event) means "no answers".
+  async function run(sheetAnswers?: unknown) {
+    const stdinAnswers = Array.isArray(sheetAnswers) ? sheetAnswers.map(String) : undefined;
     // runtime:"web": entirely separate assemble→preview→grade path. Early return
     // so the Python runner below is never touched for web lessons (and vice-versa
     // for the comic + all existing lessons, which have no `runtime`).
@@ -909,7 +926,7 @@ export function ProjectWorkspacePage() {
         await fetchInput(s.url, s.filename);
       }
 
-      const result = await runPython(code, inputFiles);
+      const result = await runPython(code, inputFiles, pyBlockTask && stdinAnswers ? { stdin: stdinAnswers, maxOutputLines: 400 } : {});
       const entries: ConsoleEntry[] = [];
       if (result.stdout) entries.push({ kind: "stdout", text: result.stdout, ts: Date.now() });
       if (result.stderr) entries.push({ kind: "stderr", text: result.stderr, ts: Date.now() });
@@ -1029,11 +1046,11 @@ export function ProjectWorkspacePage() {
           if (lesson?.sidebarMode === "codeLab" && activeTab.id === project?.currentTaskId) {
             const idx = lesson.tasks.findIndex((t) => t.id === activeTab.id);
             const nextT = lesson.tasks[idx + 1];
-            // Python blocks: when the next step is a READING page, hold on the
-            // canvas so the child watches their machine print (the card offers
-            // "Next →"). Auto-advancing here swapped the canvas for the next
-            // page before the Machine v1 payoff was ever seen.
-            const holdOnMachine = !!pyBlockTask && !nextT?.blockCanvas;
+            // Python blocks: HOLD on the canvas after a pass, so the child sees
+            // the finished homework sheet and Anya's reaction; the sheet's
+            // "Next →" opens the next step's slides. Auto-advancing swapped the
+            // canvas away before the payoff was ever seen.
+            const holdOnMachine = !!pyBlockTask;
             if (nextT && !holdOnMachine) {
               selectTask(nextT.id);
               // hero-comic-studio (outputInRail): the step is DONE (code ran +
@@ -1495,7 +1512,7 @@ export function ProjectWorkspacePage() {
       if (isActivityStep(t)) {
         return { kind: "activity", activityType: activityTypeOf(t), title: t.title, instructions: t.instructions, projectId, taskId: t.id };
       }
-      const isBuild = !!t.blockCanvas;
+      const isBuild = !!t.blockCanvas && !t.theory?.beats?.length;
       return {
         kind: "theory",
         theory: t.theory ?? { title: t.title, body: t.instructions ?? "" },
@@ -1529,7 +1546,8 @@ export function ProjectWorkspacePage() {
         if (seed !== undefined) setCode(projectId, t.id, seed);
       }
     }
-    const onBlockStep = !!t.blockCanvas;
+    // A Python-blocks step with slides lands on its slides first (see above).
+    const onBlockStep = !!t.blockCanvas && !(lesson.runtime !== "web" && t.theory?.beats?.length);
     const usesTeachOrBlocks = lesson.tasks.some((x) => x.stageType === "teach" || !!x.blockCanvas);
     // browsingConceptsRef is set by the reader's ‹ › arrows/dots (loadAt): the
     // child chose to PAGE within the reader, so honor the concepts tab instead
@@ -2101,7 +2119,7 @@ export function ProjectWorkspacePage() {
             // codeLab: the beats deliver the student into the code — open + focus
             // the task's .py file. Completion still comes from running the code.
             handleTaskCta("open-editor", t);
-          } else if (lesson.sidebarMode === "codeLab" && t && lesson.runtime === "web" && t.blockCanvas) {
+          } else if (lesson.sidebarMode === "codeLab" && t && t.blockCanvas) {
             // Block step: the finish button sends the kid to the canvas to BUILD.
             // It must NEVER mark-complete/advance — that would skip the coding. The
             // step completes ONLY via ✓ Check (runWeb grading).
@@ -2490,12 +2508,12 @@ export function ProjectWorkspacePage() {
   // Python block steps: the same BlockLab tab slot, the Python canvas. The
   // generated program is written into THIS step's codeBuffers entry (no file
   // tab); ▶ Run & Check grades it through the unchanged Pyodide run() path.
-  // A finished Python-blocks step whose next step is a reading page is held on
-  // the canvas (see run()); the machine card carries the child on from there.
+  // A finished Python-blocks step is held on the canvas (see run()); the
+  // homework sheet's "Next →" carries the child on to the next step's slides.
   const pyNextIdx = isPyBlocksStep && currentTaskDef ? lesson.tasks.findIndex((t) => t.id === currentTaskDef.id) + 1 : -1;
   const pyNextTask = pyNextIdx > 0 ? lesson.tasks[pyNextIdx] : undefined;
   const pyContinue =
-    currentTaskDef && pyNextTask && !pyNextTask.blockCanvas && project?.completedTaskIds?.includes(currentTaskDef.id)
+    currentTaskDef && pyNextTask && project?.completedTaskIds?.includes(currentTaskDef.id)
       ? { label: `Next: ${pyNextTask.title} →`, go: () => { selectTask(pyNextTask.id); if (lesson.outputInRail) setActiveTabId(PSEUDO_TAB.concepts); } }
       : undefined;
   const pyBlockLabNode =
@@ -2512,7 +2530,10 @@ export function ProjectWorkspacePage() {
         starterBlocks={blockSeed}
         onSource={(code) => { const cur = useStore.getState().projects[projectId]?.currentTaskId; if (cur) setCode(projectId, cur, code); }}
         onSaveBlocks={(b) => setAppLabBlocks(projectId, b)}
-        onCheck={run}
+        onCheck={(answers) => void run(answers)}
+        runLive={runPyLive}
+        sheetGoal={(currentTaskDef as { pySheet?: { goal?: SheetGoal } }).pySheet?.goal}
+        defaultAnswers={lesson.pyMachine?.answers}
         running={running}
         checkMsg={webCheckMsg}
         hints={currentTaskDef.hints}

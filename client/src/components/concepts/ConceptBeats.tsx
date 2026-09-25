@@ -19,6 +19,7 @@ import { Spinner8, ProbLine, PROBABILITY_DIAGRAMS } from "@/components/concepts/
 import { DOODLE_DIAGRAMS } from "@/components/concepts/DoodleDiagrams";
 import { DOODLE_STORY_DIAGRAMS } from "@/components/concepts/DoodleStoryDiagrams";
 import { BLIP_DIAGRAMS } from "@/components/concepts/BlipDiagrams";
+import { TTM_DIAGRAMS } from "@/components/concepts/TtmDiagrams";
 import { LESSON_DIAGRAMS, JOURNEY_ICONS, WcChampionsScene, Frame, TagPill, Caption, fx, INK, OPEN_GREEN } from "@/components/concepts/LessonDiagrams";
 import { LearnBoard } from "./LearnBoard";
 import { TowerLearnBoard } from "./TowerLearnBoard";
@@ -57,7 +58,7 @@ const SUB = "#475069";
  *  sparse authoring becomes a sparse board — the G8 2/10 layout lesson. */
 export const SlideDensityCtx = createContext<"classic" | "filled">("classic");
 
-const ALL_DIAGRAMS: Record<string, ComponentType<{ projectId?: string }>> = { ...LESSON_DIAGRAMS, ...PROBABILITY_DIAGRAMS, ...LINEAR_DIAGRAMS, ...BLIP_DIAGRAMS, ...DOODLE_DIAGRAMS, ...DOODLE_STORY_DIAGRAMS };
+const ALL_DIAGRAMS: Record<string, ComponentType<{ projectId?: string }>> = { ...LESSON_DIAGRAMS, ...PROBABILITY_DIAGRAMS, ...LINEAR_DIAGRAMS, ...BLIP_DIAGRAMS, ...DOODLE_DIAGRAMS, ...DOODLE_STORY_DIAGRAMS, ...TTM_DIAGRAMS };
 /** Same merge-at-the-lookup-site rule as the diagrams, for the same reason. */
 const ALL_INTERACTIONS: Record<string, ComponentType<{ onDone: () => void; projectId?: string }>> =
   { ...LESSON_INTERACTIONS, ...PROBABILITY_INTERACTIONS, ...LINEAR_INTERACTIONS, ...DOODLE_INTERACTIONS, ...DOODLE_INTERACTIONS_B, ...DOODLE_INTERACTIONS_C, ...DOODLE_INTERACTIONS_D };
@@ -1958,6 +1959,12 @@ function ShareWholeFig({ n, parts, equation, bar }: { n: number; parts: { slices
  */
 function BlockBeat({ blocks, maxH = 206 }: { blocks: unknown; maxH?: number }) {
   const [svg, setSvg] = useState<string>("");
+  // Blockly scopes its field CSS to the renderer + theme classes on the
+  // injection div (`.zelos-renderer.classic-theme .blocklyEditableField>rect`).
+  // The copied SVG lives outside that div, so a text-input field drew as a
+  // solid BLACK box. Python line blocks are all text fields, so their figures
+  // are wrapped in those classes; other lessons' figures are left as they ship.
+  const [scopeCls, setScopeCls] = useState("");
   const [failed, setFailed] = useState(false);
   const key = JSON.stringify(blocks);
   useEffect(() => {
@@ -1973,6 +1980,8 @@ function BlockBeat({ blocks, maxH = 206 }: { blocks: unknown; maxH?: number }) {
         // register the shootout block defs (the World Cup quiz code figures)
         await import("@/lib/blockly/blocks-shootout");
         await import("@/lib/blockly/blocks-shootout-events");
+        // the Python line blocks (Times-Table Machine slides show the REAL blocks)
+        await import("@/lib/blockly/blocks-python");
         if (cancelled) return; // unmounted during the async imports — don't inject
         hidden = document.createElement("div");
         hidden.style.cssText = "position:absolute;left:-99999px;top:-99999px;width:900px;height:700px;pointer-events:none;";
@@ -1991,6 +2000,8 @@ function BlockBeat({ blocks, maxH = 206 }: { blocks: unknown; maxH?: number }) {
         const list = state?.blocks?.blocks ?? (state?.type ? [state] : []);
         if (!list.length) throw new Error("no blocks");
         const defs = injected.getParentSvg().querySelector("defs")?.outerHTML ?? "";
+        const isPy = JSON.stringify(list).includes('"py_');
+        const injCls = (hidden.querySelector(".injectionDiv")?.className ?? "").split(/\s+/).filter((c) => c && c !== "injectionDiv").join(" ");
         const shots: { svg: string; w: number; h: number; x: number; y: number }[] = [];
         for (const raw of list) {
           const one = { ...raw }; delete one.x; delete one.y;
@@ -2019,7 +2030,7 @@ function BlockBeat({ blocks, maxH = 206 }: { blocks: unknown; maxH?: number }) {
           `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.ceil(vbW)}" height="${Math.ceil(vbH)}" ` +
           `viewBox="0 0 ${vbW} ${vbH}" ` +
           `style="display:block;max-width:100%;height:auto;max-height:${maxH - 4}px;">${defs}${groups}</svg>`;
-        if (!cancelled) setSvg(s);
+        if (!cancelled) { setSvg(s); setScopeCls(isPy ? injCls : ""); }
       } catch (e) {
         if (!cancelled) setFailed(true);
         if (typeof console !== "undefined") console.warn("[BlockBeat] render failed", e);
@@ -2032,7 +2043,7 @@ function BlockBeat({ blocks, maxH = 206 }: { blocks: unknown; maxH?: number }) {
   }, [key]);
   if (failed) return null;
   return svg
-    ? <div className="w-auto" style={{ maxWidth: "min(560px,100%)", maxHeight: maxH, overflow: "hidden" }} dangerouslySetInnerHTML={{ __html: svg }} />
+    ? <div className={("w-auto " + scopeCls).trim()} style={{ maxWidth: "min(560px,100%)", maxHeight: maxH, overflow: "hidden" }} dangerouslySetInnerHTML={{ __html: svg }} />
     : <div style={{ height: 56 }} aria-hidden />;
 }
 

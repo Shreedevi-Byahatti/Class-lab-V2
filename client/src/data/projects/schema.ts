@@ -1739,7 +1739,7 @@ const KNOWN_TASK_KEYS: ReadonlySet<string> = new Set([
   // answer as a misspelling.
   "solutionBlocks", "theory", "cta",
   // text-coding fields:
-  "starterCode", "language", "validator", "quiz", "blockCanvas", "forcingProof", "seedFromTask",
+  "starterCode", "language", "validator", "quiz", "blockCanvas", "forcingProof", "seedFromTask", "pySheet",
 ]);
 
 // ---------------------------------------------------------------------------
@@ -1852,6 +1852,12 @@ const Task = z
      *  The graduation step of a blocks lesson: "the blocks were writing real
      *  Python all along, now edit it by hand". Seeded once, like starterCode. */
     seedFromTask: z.array(z.string().min(1)).nonempty().optional(),
+    /** Python-blocks only: what the always-visible homework sheet (PySheet)
+     *  asks for, drawn as ghost rows the program's output fills in. `name`
+     *  = the machine's printed name, `row1` = n × 1, `table` = n × 1..10,
+     *  `range` = n × start..end (Anya's 2nd/3rd answers), `list` = range +
+     *  the kept-answers tray. Presentation only: the validator still grades. */
+    pySheet: z.object({ goal: z.enum(["name", "row1", "table", "range", "list"]) }).optional(),
     cta: z
       .object({
         action: z.string(),
@@ -1999,7 +2005,7 @@ export const ProjectSchema = z.object({
    *  the machine; `persona` is the story character who types the input() answers
    *  and reacts with the step's `success` line when it passes. Omit = a plain
    *  "Your program" card. */
-  pyMachine: z.object({ title: z.string(), persona: z.string().optional() }).optional(),
+  pyMachine: z.object({ title: z.string(), persona: z.string().optional(), answers: z.array(z.string()).max(3).optional() }).optional(),
   /** Authoring surface (data-driven, additive + gated). `"tap"` = the Level-1
    *  tap-to-connect tray for pre-readers (ages ~5): no drag flyout, canvas pan
    *  disabled, blocks are tapped in and auto-connected. Omit = native drag

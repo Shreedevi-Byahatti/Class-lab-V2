@@ -1534,14 +1534,14 @@
     {
       "id": "times-table-machine",
       "title": "The Times-Table Machine 🧮",
-      "subtitle": "Snap real Python blocks together and build a machine that writes any times table before Anya can blink.",
+      "subtitle": "Snap real Python blocks together and build Anya a machine that writes any times table before she can blink.",
       "ageBand": "5-6",
       "estimatedMinutes": 30,
-      "thumbnail": "/demo/python/times-table-cover.svg",
+      "thumbnail": "/demo/ttm/onb-5-machine.webp",
       "stage": null,
       "sidebarMode": "codeLab",
       "status": "published",
-      "taskCount": 12,
+      "taskCount": 9,
       "concepts": [
         "function-args",
         "functions",

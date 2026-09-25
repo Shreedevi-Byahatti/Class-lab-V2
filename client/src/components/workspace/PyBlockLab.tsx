@@ -6,7 +6,7 @@ import { resolvePyToolbox, generatePython, pyGenerator } from "@/lib/blockly/blo
 import { TeacherKeyCard, IconKey } from "@/components/workspace/TeacherKeyCard";
 import { installBlocklyLocale } from "@/lib/blockly/locale";
 import { registerBlocklyChaffHider } from "@/lib/blockly/chaff";
-import { PyMachineCard, type PyRun } from "@/components/workspace/PyMachineCard";
+import { PySheet, type PyRun, type SheetGoal } from "@/components/workspace/PySheet";
 
 // Loaded lazily (its own chunk), so it wires the locale (idempotent) and the
 // chaff hider itself, exactly as WebBlockLab / AppLabPanel do.
@@ -36,7 +36,8 @@ export interface PyBlockLabProps {
   starterBlocks?: unknown; // first-time seed (the `# Start code here` hat)
   onSource: (code: string) => void;
   onSaveBlocks: (blocks: unknown) => void;
-  onCheck: () => void;
+  /** ▶ Run & Check, with Anya's answers from the sheet (they feed input()). */
+  onCheck: (answers: string[]) => void;
   running?: boolean;
   checkMsg?: { ok: boolean; text: string } | null;
   hints?: string[];
@@ -46,6 +47,11 @@ export interface PyBlockLabProps {
   teacherKeyAllowed?: boolean;
   /** The last ▶ Run & Check, replayed on the machine card over the canvas. */
   lastRun?: PyRun | null;
+  /** Re-run the program for the always-visible sheet (never grades). */
+  runLive?: (code: string, answers: string[]) => Promise<PyRun | null>;
+  /** What this step's sheet asks for (ghost rows), and Anya's starting answers. */
+  sheetGoal?: SheetGoal;
+  defaultAnswers?: string[];
   /** The machine card's name + story persona (lesson `pyMachine`). */
   machineTitle?: string;
   persona?: string;
@@ -64,17 +70,21 @@ export interface PyBlockLabProps {
 //  per-block setDragStrategy was tried first: a block dragged OUT of a drawer is
 //  created mid-drag, and swapping its strategy then broke the drag and left the
 //  insertion marker behind as a stray block.)
-const LINE_DRAG_WORKSPACES = new WeakSet<Blockly.Workspace>();
-type HealProto = { shouldHealStack(e?: PointerEvent): boolean; workspace?: Blockly.Workspace; __pyLineDrag?: boolean };
-(() => {
+type HealProto = { shouldHealStack(e?: PointerEvent): boolean; workspace?: Blockly.Workspace; __pyLineDrag?: WeakSet<Blockly.Workspace> };
+// The registry lives ON the prototype, not in this module: a second copy of
+// this module (a hot reload, a duplicated chunk) must reuse the one patch and
+// the one set, or its canvases silently fall back to dragging the whole tail.
+const LINE_DRAG_WORKSPACES: WeakSet<Blockly.Workspace> = (() => {
   const proto = Blockly.dragging.BlockDragStrategy.prototype as unknown as HealProto;
-  if (proto.__pyLineDrag) return;
+  if (proto.__pyLineDrag) return proto.__pyLineDrag;
+  const set = new WeakSet<Blockly.Workspace>();
   const base = proto.shouldHealStack;
   proto.shouldHealStack = function (this: HealProto, e?: PointerEvent) {
-    if (this.workspace && LINE_DRAG_WORKSPACES.has(this.workspace)) return !(e && (e.altKey || e.ctrlKey || e.metaKey));
+    if (this.workspace && set.has(this.workspace)) return !(e && (e.altKey || e.ctrlKey || e.metaKey));
     return base.call(this, e);
   };
-  proto.__pyLineDrag = true;
+  proto.__pyLineDrag = set;
+  return set;
 })();
 
 /** Kids' pointers land short of the socket; Blockly's default 28px snap made
@@ -122,22 +132,28 @@ function buildLineMap(text: string, ws: Blockly.Workspace): Record<string, Range
   return map;
 }
 
-export function PyBlockLab({ projectId, toolbox, initialBlocks, starterBlocks, onSource, onSaveBlocks, onCheck, running, checkMsg, hints, teacherSolutionBlocks, teacherKey, teacherKeyAllowed = false, lastRun, machineTitle, persona, onContinue }: PyBlockLabProps) {
+export function PyBlockLab({ projectId, toolbox, initialBlocks, starterBlocks, onSource, onSaveBlocks, onCheck, running, checkMsg, hints, teacherSolutionBlocks, teacherKey, teacherKeyAllowed = false, lastRun, runLive, sheetGoal = "table", defaultAnswers, machineTitle, persona, onContinue }: PyBlockLabProps) {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   // Narrow host (tablet / small laptop): the code panel stacks UNDER the canvas
   // instead of squeezing the canvas to a sliver beside it.
   const [narrow, setNarrow] = useState(false);
   const [loose, setLoose] = useState(0); // top-level stacks not joined to the program
-  const [machineOpen, setMachineOpen] = useState(false);
   // Blockly's toolbox is its own absolutely-positioned layer over the left of
-  // the canvas; overlays (machine card, pill, warning) start AFTER it or they
-  // slide underneath (the card's first column of output was hidden there).
+  // the canvas; overlays (the snap warning) start AFTER it or they slide under.
   const [toolboxW, setToolboxW] = useState(0);
-  // The error's line number only describes the program that ran: once the child
-  // edits, the lines shift, so the red highlight goes with the machine card.
-  const [errFresh, setErrFresh] = useState(false);
-  useEffect(() => { if (lastRun) { setMachineOpen(true); setErrFresh(true); } }, [lastRun?.id]);
+  // An open drawer spans the narrow canvas; the zoom toolbar would sit on top
+  // of its widest blocks ("Which table?" was hidden under − + Fit).
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  // Anya's answers (they feed input() for the live sheet AND Run & Check).
+  const [answers, setAnswers] = useState<string[]>(() => defaultAnswers ?? ["7", "3", "8"]);
+  // The sheet shows the last ▶ Run & Check until the child changes something,
+  // then goes back to the live preview. `checkFresh` is that "nothing changed".
+  const [checkFresh, setCheckFresh] = useState(false);
+  useEffect(() => { if (lastRun) setCheckFresh(true); }, [lastRun?.id]);
+  const [liveRun, setLiveRun] = useState<PyRun | null>(null);
+  const [liveBusy, setLiveBusy] = useState(false);
+  const liveSeq = useRef(0);
   const codeScrollRef = useRef<HTMLDivElement | null>(null);
   const [hintOpen, setHintOpen] = useState(false);
   const [keyOpen, setKeyOpen] = useState(false);
@@ -190,6 +206,11 @@ export function PyBlockLab({ projectId, toolbox, initialBlocks, starterBlocks, o
 
   useEffect(() => {
     if (!containerRef.current) return;
+    // A narrow canvas (small laptop, tablet) starts zoomed out so a whole line
+    // block fits beside the sheet. Chosen at inject time: a later setScale
+    // zooms about the centre and slid the program under the toolbox.
+    const startW = containerRef.current.getBoundingClientRect().width;
+    const startScale = startW > 0 && startW < 620 ? 0.82 : 1;
     const ws = injectBlockly(containerRef.current, {
       renderer: "zelos",
       theme: PY_THEME,
@@ -198,7 +219,7 @@ export function PyBlockLab({ projectId, toolbox, initialBlocks, starterBlocks, o
       grid: { spacing: 26, length: 2, colour: "rgba(59,130,246,0.14)", snap: true },
       // Same zoom policy as WebBlockLab: real zoom, app-styled buttons below
       // (Blockly's own controls draw from a remote sprite sheet, invisible offline).
-      zoom: { controls: false, wheel: true, pinch: true, startScale: 1, minScale: 0.4, maxScale: 1.3, scaleSpeed: 1.15 },
+      zoom: { controls: false, wheel: true, pinch: true, startScale, minScale: 0.4, maxScale: 1.3, scaleSpeed: 1.15 },
       move: { scrollbars: true, drag: true, wheel: true },
       sounds: false,
     });
@@ -227,14 +248,17 @@ export function PyBlockLab({ projectId, toolbox, initialBlocks, starterBlocks, o
     }
 
     const handler = (event?: Blockly.Events.Abstract) => {
+      if (event?.type === Blockly.Events.TOOLBOX_ITEM_SELECT) {
+        setDrawerOpen(!!(event as Blockly.Events.ToolboxItemSelect).newItem);
+        return;
+      }
       if (event?.type === Blockly.Events.SELECTED) {
         onSelect((event as Blockly.Events.Selected).newElementId ?? null);
         return;
       }
       if (event?.isUiEvent) return;
-      // The child is building again: tuck the machine card away.
-      setMachineOpen(false);
-      setErrFresh(false);
+      // The child is building again: the sheet goes back to live.
+      setCheckFresh(false);
       clearTimeout(debounceRef.current);
       debounceRef.current = setTimeout(emit, 250);
     };
@@ -291,16 +315,40 @@ export function PyBlockLab({ projectId, toolbox, initialBlocks, starterBlocks, o
   const handleCheck = () => {
     clearTimeout(debounceRef.current);
     emit();
-    onCheck();
+    onCheck(answers);
   };
 
   const lines = useMemo(() => code.replace(/\n+$/, "").split("\n"), [code]);
-  // The line an error points at, while the canvas still shows that program.
-  const errLine = errFresh && lastRun && !lastRun.ok && lastRun.errorLine ? lastRun.errorLine - 1 : null;
+  // The program's input() questions, in order: one answer box each on the sheet.
+  const prompts = useMemo(() => [...code.matchAll(/input\(\s*"((?:[^"\\]|\\.)*)"\s*\)/g)].map((m) => m[1].trim()), [code]);
+  const answerKey = answers.join("\u0001");
+
+  // Live sheet: re-run the real program shortly after every change (blocks or
+  // Anya's answers). Never grades; the newest request wins.
+  useEffect(() => {
+    if (!runLive || !code.trim()) return;
+    const seq = ++liveSeq.current;
+    const t = setTimeout(async () => {
+      setLiveBusy(true);
+      try {
+        const r = await runLive(code, answers);
+        if (seq === liveSeq.current && r) setLiveRun(r);
+      } finally {
+        if (seq === liveSeq.current) setLiveBusy(false);
+      }
+    }, 550);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [code, answerKey, runLive]);
+
+  const shown = checkFresh && lastRun ? lastRun : liveRun;
+  // The line an error points at (the lines only mean something for the
+  // program that ran, which the live/fresh-check rule above guarantees).
+  const errLine = shown && !shown.ok && shown.errorLine ? shown.errorLine - 1 : null;
   useEffect(() => {
     if (errLine === null || !showCode) return;
     codeScrollRef.current?.querySelector(".pbl-line.err")?.scrollIntoView({ block: "nearest" });
-  }, [errLine, showCode, lastRun?.id]);
+  }, [errLine, showCode, shown?.id]);
 
   return (
     <div ref={rootRef} className="py-block-lab flex-1 min-h-0 flex flex-col bg-white">
@@ -362,13 +410,6 @@ export function PyBlockLab({ projectId, toolbox, initialBlocks, starterBlocks, o
               )}
             </div>
           )}
-          {lastRun && !machineOpen && (
-            // Reopen the last run's machine card. In the header, not over the
-            // canvas: an open drawer covers the canvas's left side.
-            <button onClick={() => setMachineOpen(true)} className="text-xs font-extrabold px-2.5 py-1.5 rounded-md whitespace-nowrap" style={{ background: "#1e2233", color: "#e2e8f0" }}>
-              🧮 Machine
-            </button>
-          )}
           <button
             onClick={() => setShowCode((s) => !s)}
             className="text-xs font-semibold px-2.5 py-1.5 rounded-md border border-slate-200 text-slate-600 hover:bg-slate-50 whitespace-nowrap"
@@ -387,7 +428,7 @@ export function PyBlockLab({ projectId, toolbox, initialBlocks, starterBlocks, o
       <div className={"flex-1 min-h-0 flex relative " + (narrow ? "flex-col" : "")}>
         <div className="flex-1 min-w-0 min-h-0 relative">
           <div ref={containerRef} className="w-full h-full" />
-          <div className="absolute top-2 right-2 z-20 flex items-center rounded-lg overflow-hidden bg-white/95 border border-slate-200 shadow-sm">
+          <div className={"absolute top-2 right-2 z-20 flex items-center rounded-lg overflow-hidden bg-white/95 border border-slate-200 shadow-sm transition-opacity " + (drawerOpen ? "opacity-0 pointer-events-none" : "")}>
             <button onClick={() => wsRef.current?.zoomCenter(-1)} title="Zoom out" aria-label="Zoom out" className="text-base font-bold w-8 h-8 leading-none text-slate-600 hover:bg-slate-100">−</button>
             <button onClick={() => wsRef.current?.zoomCenter(1)} title="Zoom in" aria-label="Zoom in" className="text-base font-bold w-8 h-8 leading-none text-slate-600 hover:bg-slate-100 border-l border-slate-200">+</button>
             <button onClick={() => wsRef.current?.zoomToFit()} title="Fit all your blocks on screen" aria-label="Fit all your blocks on screen" className="text-[11px] font-bold px-2.5 h-8 text-slate-600 hover:bg-slate-100 border-l border-slate-200">Fit</button>
@@ -403,7 +444,7 @@ export function PyBlockLab({ projectId, toolbox, initialBlocks, starterBlocks, o
               )
             ) : null}
           </div>
-          {loose > 0 && !machineOpen && (
+          {loose > 0 && (
             // Bottom-centre, after the toolbox: the program grows from the
             // top-left, so this is the one spot that never sits on a block.
             <div className="absolute bottom-4 z-20 flex justify-center pointer-events-none" style={{ left: toolboxW, right: 0 }}>
@@ -415,9 +456,6 @@ export function PyBlockLab({ projectId, toolbox, initialBlocks, starterBlocks, o
             </div>
             </div>
           )}
-          {lastRun && machineOpen && (
-            <PyMachineCard run={lastRun} title={machineTitle ?? "Your program"} persona={persona} leftInset={toolboxW} onContinue={lastRun.passed ? onContinue : undefined} programLines={lines.filter((l) => l.trim() && !l.trim().startsWith("#")).length} onClose={() => setMachineOpen(false)} />
-          )}
           {childBlocks === 0 && !tipDismissed && (
             <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2.5 px-4 py-2.5 rounded-full shadow-lg" style={{ background: "#eff6ff", border: "1.5px solid #93c5fd" }}>
               <span className="text-lg" aria-hidden>👈</span>
@@ -426,8 +464,27 @@ export function PyBlockLab({ projectId, toolbox, initialBlocks, starterBlocks, o
             </div>
           )}
         </div>
+        {/* The always-visible output: Anya's homework sheet, the Python under it. */}
+        {/* Narrow (tablet): the column goes UNDER the canvas and turns sideways,
+            sheet | code, so the sheet keeps its full height for the rows. */}
+        <div className={(narrow ? "h-[52%] min-h-[300px] w-full border-t flex-row" : "w-[42%] min-w-[340px] max-w-[560px] border-l flex-col") + " shrink-0 border-slate-200 flex min-h-0"}>
+          <div className="flex-1 min-h-0 min-w-0">
+            <PySheet
+              run={shown}
+              busy={liveBusy || !!running}
+              goal={sheetGoal}
+              title={machineTitle ?? "Your program"}
+              persona={persona}
+              prompts={prompts}
+              answers={answers}
+              onAnswer={(i, v) => { setCheckFresh(false); setAnswers((a) => { const n = [...a]; n[i] = v; return n; }); }}
+              // Offered whenever this step is COMPLETE (the page only passes it
+              // then), even after the child tinkers and the sheet goes live again.
+              onContinue={onContinue}
+            />
+          </div>
         {showCode && (
-          <div ref={codeScrollRef} className={(narrow ? "h-[36%] min-h-[150px] w-full border-t" : "w-[38%] min-w-[260px] max-w-[520px] border-l") + " shrink-0 border-slate-200 overflow-auto bg-[#1e1e2e] text-[12px] leading-[1.6] font-mono py-2"}>
+          <div ref={codeScrollRef} className={(narrow ? "w-[40%] h-full border-l" : "h-[30%] min-h-[110px] border-t") + " shrink-0 border-slate-700 overflow-auto bg-[#1e1e2e] text-[12px] leading-[1.6] font-mono py-2"}>
             <div className="px-3 py-1 sticky top-0 bg-[#181825]">
               <div className="font-bold" style={{ color: "#a6e3a1" }}>main.py</div>
               <div className="text-[10px] font-sans font-normal text-slate-400">Real Python. Every block you drop is one line. Tap a block to find its line.</div>
@@ -444,6 +501,7 @@ export function PyBlockLab({ projectId, toolbox, initialBlocks, starterBlocks, o
             })}
           </div>
         )}
+        </div>
       </div>
     </div>
   );

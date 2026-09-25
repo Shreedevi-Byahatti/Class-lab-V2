@@ -1,5 +1,13 @@
 # HANDOFF: The Times-Table Machine (Grade 5-6 Python-blocks demo)
 
+> **2026-09-25 — v2 supersedes the lesson described below.** Suneet rejected the 12-step
+> document version ("not useful"). v2 is 9 steps, Hawkeye-style slides with painted art,
+> a Planner-style always-visible output (Anya's homework sheet, `PySheet.tsx`) and one
+> milestone (Machine v1). Design + decisions: **`docs/times-table-machine-v2.md`**. Branch:
+> `agent/ttm-v2` (off latest prod). The engine fixes in §6 all carry over; the machine-card
+> overlay, learning-page scenes and the typed step (§3, §6) are retired.
+
+
 Read this first if you are an agent or a person picking this project up. It says where the
 work is, what it is, how to run and verify it, what is still unproven, and the rules of this
 repo that apply. Every claim below was true at commit `9f02186` on 2026-09-25.
