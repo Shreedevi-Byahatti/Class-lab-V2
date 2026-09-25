@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useStore } from "@/store";
 import { Confetti } from "./Confetti";
 import { OptImage } from "@/components/shared/OptImage";
@@ -128,6 +128,7 @@ export function MilestoneCelebration() {
   const projects = useStore((s) => s.projects);
   const markMilestoneCelebrated = useStore((s) => s.markMilestoneCelebrated);
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const [active, setActive] = useState<{ projectId: string; m: Milestone } | null>(null);
   // A REF, not the `active` state. markMilestoneCelebrated writes zustand
   // synchronously, which re-runs this effect BEFORE React has committed
@@ -150,9 +151,16 @@ export function MilestoneCelebration() {
   // replaced the first card instantly: Recruit was marked as shown and never
   // seen. Holding while a card is up, then re-running when it closes, awards
   // them one at a time in ladder order. Hence `active` in the deps.
+  //
+  // ONLY INSIDE ITS OWN LESSON. This component is mounted app-wide, and the
+  // "shown" flag is per device, so progress that arrives from the server (a new
+  // classroom machine, or a child who passed step 5 before ranks existed) would
+  // otherwise pop "Recruit" over the Rooms page or a different lesson. A rank is
+  // a story beat; it waits until the child is back in that story.
   useEffect(() => {
     if (showing.current) return; // a card is up - let the child finish with it
     for (const [id, p] of Object.entries(projects)) {
+      if (pathname.replace(/\/+$/, "") !== `/projects/${id}`) continue;
       for (const m of MILESTONES[id] ?? []) {
         if (
           p.completedTaskIds.includes(m.afterTask) &&
@@ -166,7 +174,7 @@ export function MilestoneCelebration() {
         }
       }
     }
-  }, [projects, markMilestoneCelebrated, active]);
+  }, [projects, markMilestoneCelebrated, active, pathname]);
 
   if (!active) return null;
   const { m } = active;

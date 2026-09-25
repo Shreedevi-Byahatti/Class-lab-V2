@@ -395,7 +395,7 @@
       "level": "basic",
       "icon": "🔧",
       "summary": "Find the mistake in a program and fix it.",
-      "body": "Sometimes a program has a mistake, a **bug**. The character doesn't do what you wanted.\n\nFinding the bug and fixing it is called **debugging**.\n\nLook closely. Which block is wrong? Change it. Run it again to test.\n\n## In Archery\nThe turret misfires because one rule checks the wrong ring. Run it, watch where the arrow lands, compare that to what the rule says, and fix the one dropdown that disagrees.\n\n## See it everywhere\n- ✏️ Spell a word wrong → erase and fix it\n- 🧩 A puzzle piece won't fit → try a different one\n- 🚲 The bike chain slips → fix it and ride again\n\nEveryone makes mistakes, even the best coders. Fixing them is part of coding.\n\n## Watch out\nDon't delete everything! Usually just ONE block is wrong. Find that one, fix that one."
+      "body": "Sometimes a program has a mistake, a **bug**. The character doesn't do what you wanted.\n\nFinding the bug and fixing it is called **debugging**.\n\nLook closely. Which block is wrong? Change it. Run it again to test.\n\n## In Archery\nThe shooter misfires because one rule checks the wrong ring. Run it, watch where the arrow lands, compare that to what the rule says, and fix the one dropdown that disagrees.\n\n## See it everywhere\n- ✏️ Spell a word wrong → erase and fix it\n- 🧩 A puzzle piece won't fit → try a different one\n- 🚲 The bike chain slips → fix it and ride again\n\nEveryone makes mistakes, even the best coders. Fixing them is part of coding.\n\n## Watch out\nDon't delete everything! Usually just ONE block is wrong. Find that one, fix that one."
     },
     {
       "id": "debugging-tracebacks",
@@ -482,7 +482,7 @@
       "level": "basic",
       "icon": "⚡",
       "summary": "Code sleeps, until an event wakes it up and runs it.",
-      "body": "Some blocks just sit there. They are asleep. They wait for something to start them up.\n\nThat something is called an **event**. A tap. A click. The green flag.\n\nWhen the event happens, the blocks wake up and run.\n\n## In Robo\nIn Step 1, Robo is asleep. The `🟢 when green flag clicked` block is the event. You tap Play, the flag clicks, the blocks underneath all run. That is how Robo wakes up!\n\n## In Archery\nThe `⌨️ when SPACE` block is asleep until you press the key. Press it, and every block underneath fires the arrow. The bow never shoots on its own.\n\n## See it everywhere\n- A doorbell **rings** → someone opens the door\n- An alarm **buzzes** → you wake up\n- You tap an app → it opens\n\n## Watch out\nBlocks that are not under an event never run. Make sure your blocks snap under the green flag."
+      "body": "Some blocks just sit there. They are asleep. They wait for something to start them up.\n\nThat something is called an **event**. A tap. A click. The green flag.\n\nWhen the event happens, the blocks wake up and run.\n\n## In Robo\nIn Step 1, Robo is asleep. The `🟢 when green flag clicked` block is the event. You tap Play, the flag clicks, the blocks underneath all run. That is how Robo wakes up!\n\n## In Archery\nThe `⌨️ when space pressed` block is asleep until you press SPACE. Press it, and every block underneath fires the arrow. The bow never shoots on its own.\n\n## See it everywhere\n- A doorbell **rings** → someone opens the door\n- An alarm **buzzes** → you wake up\n- You tap an app → it opens\n\n## Watch out\nBlocks that are not under an event never run. Make sure your blocks snap under the green flag."
     },
     {
       "id": "file-naming",
