@@ -95,7 +95,8 @@ function blipCardsForBench(
 import { GenerateVideoModal } from "@/components/tools/GenerateVideoModal";
 import { NewCodeFileModal } from "@/components/tools/NewCodeFileModal";
 import { UploadModal } from "@/components/tools/UploadModal";
-import { getPyodide, isPyodideReady, runPython, gradeSolution, uint8ToBase64, uint8ToDataUrl } from "@/lib/pyodide";
+import { getPyodide, isPyodideReady, runPython, gradeSolution, uint8ToBase64, uint8ToDataUrl, tracebackLine } from "@/lib/pyodide";
+import type { PyRun } from "@/components/workspace/PyMachineCard";
 import { getCassette } from "@/lib/agent/cassettes";
 import { AgentSession } from "@/lib/agent/session";
 import { installAgentRuntime, uninstallAgentRuntime } from "@/lib/agent/runtime";
@@ -341,6 +342,8 @@ export function ProjectWorkspacePage() {
   // Block steps hide the Console, so their Check result shows in the WebBlockLab
   // header instead (green on pass, amber "not done yet" on a miss).
   const [webCheckMsg, setWebCheckMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  // Python-blocks steps: the last Run, replayed on PyBlockLab's machine card.
+  const [pyRun, setPyRun] = useState<PyRun | null>(null);
   // runtime:"web" — imperative handle to the phone-frame preview (set a fresh
   // srcDoc + resolve on load/error). Logs/errors from the sandbox flow here.
   const phonePreviewRef = useRef<PhonePreviewHandle | null>(null);
@@ -917,7 +920,12 @@ export function ProjectWorkspacePage() {
       ]);
       return;
     }
-    const code = project?.codeBuffers[activeTab.id] ?? "";
+    // A Python block step flushes its program into the store synchronously right
+    // before calling run(), so read the buffer FRESH: the `project` this closure
+    // captured is from the last render and, on a step the child just arrived at,
+    // still holds an empty buffer (Run printed nothing and graded "define a
+    // function" against a program that plainly defined one).
+    const code = (pyBlockTask ? useStore.getState().projects[projectId]?.codeBuffers[activeTab.id] : undefined) ?? project?.codeBuffers[activeTab.id] ?? "";
     // Guard: a lesson that seeds {placeholder}s from the Character Sheet
     // leaves literal {hero_name}/{color}/etc. in the buffer if a student jumps
     // to a later code step BEFORE step 1 captured the sheet. Running that
@@ -1173,6 +1181,7 @@ export function ProjectWorkspacePage() {
       // nothing and silently never completed.
       const activeTaskDef = lesson?.tasks.find((t) => t.id === activeTab.id);
       if (pyBlockTask) setWebCheckMsg(result.ok ? null : { ok: false, text: "Python hit an error — read the red message in Output, fix that block, then Run again." });
+      let pyVerdict: { ok: boolean; message?: string } | null = null;
       if (result.ok && activeTaskDef?.validator) {
         const verdict = await gradeSolution(activeTaskDef.validator, {
           stdout: result.stdout,
@@ -1190,6 +1199,7 @@ export function ProjectWorkspacePage() {
           files: result.allFiles,
           code,
         });
+        pyVerdict = verdict;
         if (verdict.ok) {
           stopTimer(projectId, activeTab.id);
           markTaskComplete(projectId, activeTab.id);
@@ -1204,7 +1214,12 @@ export function ProjectWorkspacePage() {
           if (lesson?.sidebarMode === "codeLab" && activeTab.id === project?.currentTaskId) {
             const idx = lesson.tasks.findIndex((t) => t.id === activeTab.id);
             const nextT = lesson.tasks[idx + 1];
-            if (nextT) {
+            // Python blocks: when the next step is a READING page, hold on the
+            // canvas so the child watches their machine print (the card offers
+            // "Next →"). Auto-advancing here swapped the canvas for the next
+            // page before the Machine v1 payoff was ever seen.
+            const holdOnMachine = !!pyBlockTask && !nextT?.blockCanvas;
+            if (nextT && !holdOnMachine) {
               selectTask(nextT.id);
               // hero-comic-studio (outputInRail): the step is DONE (code ran +
               // validator passed), so carry the student to the next step's
@@ -1239,6 +1254,19 @@ export function ProjectWorkspacePage() {
         stopTimer(projectId, activeTab.id);
         markTaskComplete(projectId, activeTab.id);
         unlockConcepts(activeTaskDef?.conceptIds ?? [], projectId, activeTab.id);
+      }
+      if (pyBlockTask) {
+        setPyRun((prev) => ({
+          id: (prev?.id ?? 0) + 1,
+          stdout: result.stdout,
+          ok: result.ok,
+          traceback: result.traceback,
+          errorLine: tracebackLine(result.traceback),
+          inputs: result.inputs,
+          passed: pyVerdict ? pyVerdict.ok : null,
+          reaction: pyBlockTask.success,
+          note: pyVerdict && !pyVerdict.ok ? `Not done yet: ${pyVerdict.message ?? "the program ran, but this step wants something more."}` : undefined,
+        }));
       }
     } catch (e: any) {
       setOutput((c) => [...c, { kind: "stderr", text: e?.message ?? "run failed", ts: Date.now() }]);
@@ -2652,6 +2680,14 @@ export function ProjectWorkspacePage() {
   // Python block steps: the same BlockLab tab slot, the Python canvas. The
   // generated program is written into THIS step's codeBuffers entry (no file
   // tab); ▶ Run & Check grades it through the unchanged Pyodide run() path.
+  // A finished Python-blocks step whose next step is a reading page is held on
+  // the canvas (see run()); the machine card carries the child on from there.
+  const pyNextIdx = isPyBlocksStep && currentTaskDef ? lesson.tasks.findIndex((t) => t.id === currentTaskDef.id) + 1 : -1;
+  const pyNextTask = pyNextIdx > 0 ? lesson.tasks[pyNextIdx] : undefined;
+  const pyContinue =
+    currentTaskDef && pyNextTask && !pyNextTask.blockCanvas && project?.completedTaskIds?.includes(currentTaskDef.id)
+      ? { label: `Next: ${pyNextTask.title} →`, go: () => { selectTask(pyNextTask.id); if (lesson.outputInRail) setActiveTabId(PSEUDO_TAB.concepts); } }
+      : undefined;
   const pyBlockLabNode =
     isPyBlocksStep && currentTaskDef ? (
       <Suspense fallback={<BlockLabLoading />}>
@@ -2670,6 +2706,10 @@ export function ProjectWorkspacePage() {
         running={running}
         checkMsg={webCheckMsg}
         hints={currentTaskDef.hints}
+        lastRun={pyRun}
+        machineTitle={lesson.pyMachine?.title}
+        persona={lesson.pyMachine?.persona}
+        onContinue={pyContinue}
       />
       </Suspense>
     ) : null;

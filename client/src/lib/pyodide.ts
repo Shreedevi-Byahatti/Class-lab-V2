@@ -1,7 +1,7 @@
 // Pyodide singleton + helpers.
 // Loaded from CDN via a global <script>; we just await window.loadPyodide().
 
-import { parseValidatorRule } from "./validatorOps";
+import { parseValidatorRule, parseCallRequirement } from "./validatorOps";
 import { classifyProduced, snapshotEntry, type RunSnapshot, type PostRunFile } from "./runOutputs";
 import { decodePng, type RgbImage } from "./pngDecode";
 import { checkDiffBands, checkQuadrants } from "./artifactChecks";
@@ -106,7 +106,31 @@ export type RunResult = {
    *  decide that the current attempt succeeded — see task 2 (semantic
    *  validation), which is a separate slice. */
   allFiles: { name: string; bytes: Uint8Array; mimeType: string }[];
+  /** Every input() the program made, in order: the question it printed and
+   *  what the user typed (the answer is also echoed into `stdout`, the way a
+   *  terminal shows it). */
+  inputs: { ask: string; answer: string }[];
 };
+
+/** Pyodide's traceback starts with its own internal frames
+ *  (/lib/python312.zip/_pyodide/...), which mean nothing to a learner and push
+ *  the real error off-screen. Keep the header plus everything from the first
+ *  frame in the learner's own program (`File "<exec>"`); if there is no such
+ *  frame the text is returned unchanged. */
+export function cleanTraceback(raw: string): string {
+  const lines = raw.split("\n");
+  const first = lines.findIndex((l) => /^\s*File "<exec>"/.test(l));
+  if (first <= 0) return raw;
+  return ["Traceback (most recent call last):", ...lines.slice(first)].join("\n");
+}
+
+/** The 1-based line of the learner's program an error points at (the LAST
+ *  `File "<exec>", line N` frame is the innermost one), or null. */
+export function tracebackLine(tb: string | undefined): number | null {
+  if (!tb) return null;
+  const all = [...tb.matchAll(/File "<exec>", line (\d+)/g)];
+  return all.length ? Number(all[all.length - 1][1]) : null;
+}
 
 const MIME_BY_EXT: Record<string, string> = {
   png: "image/png",
@@ -147,17 +171,39 @@ export async function runPython(
   // Reset stdio buffers
   let stdout = "";
   let stderr = "";
-  // The last stdout line doubles as the dialog text for input(): Python flushes
-  // the prompt to stdout right before it reads a line, so the child sees THEIR
-  // program's question ("Which table? ") rather than a generic box. Cancel
-  // returns "" (the program then raises, and the traceback explains itself).
+  // input()'s question becomes the dialog text: Python writes the prompt to
+  // stdout and flushes it right before it reads a line, so the child sees THEIR
+  // program's question ("Which table? ") rather than a generic box. The prompt
+  // has no newline, so stdout must be captured raw (`write`), not `batched`:
+  // batched only delivers COMPLETE lines, which left the question stuck in the
+  // buffer and showed the previous printed line ("Hello!") in the dialog.
+  // The typed answer is echoed into stdout, as a terminal shows it, so the
+  // output reads "Which table? 7" instead of "Which table? 7 x 1 = 7".
+  // Cancel returns "" (the program then raises, and the traceback explains itself).
+  const inputs: RunResult["inputs"] = [];
+  const decoder = new TextDecoder();
+  let partial = ""; // text after the last newline: the pending question, if any
   let lastLine = "";
-  py.setStdout({ batched: (s: string) => { stdout += s + "\n"; lastLine = s; } });
+  py.setStdout({
+    write: (buf: Uint8Array) => {
+      const s = decoder.decode(buf, { stream: true });
+      stdout += s;
+      const parts = (partial + s).split("\n");
+      partial = parts.pop() ?? "";
+      if (parts.length) lastLine = parts[parts.length - 1];
+      return buf.length;
+    },
+  });
   py.setStdin({
     stdin: () => {
-      const ask = lastLine.trim() || "Your program is asking for input:";
+      const ask = partial.trim() || lastLine.trim() || "Your program is asking for input:";
       const answer = typeof window !== "undefined" && typeof window.prompt === "function" ? window.prompt(ask) : null;
-      return answer ?? "";
+      const typed = answer ?? "";
+      inputs.push({ ask, answer: typed });
+      stdout += typed + "\n";
+      lastLine = partial + typed;
+      partial = "";
+      return typed;
     },
   });
   py.setStderr({ batched: (s: string) => (stderr += s + "\n") });
@@ -219,6 +265,9 @@ export async function runPython(
     restoreWrite = null;
   }
 
+  const runNamespace = py.globals.get("dict")();
+  runNamespace.set("__name__", "__main__");
+
   let ok = true;
   let traceback: string | undefined;
   let timedOut = false;
@@ -245,7 +294,13 @@ export async function runPython(
     // (awaiting hangs, slow-but-cooperative code). A pure main-thread busy loop
     // that never yields is broken by the interrupt worker above instead.
     await Promise.race([
-      py.runPythonAsync(code),
+      // A FRESH namespace per Run, as `python main.py` gives. The interpreter is a
+      // session singleton, so running in its shared globals let a variable from
+      // the PREVIOUS Run survive: a program that uses `number` before asking for
+      // it printed a table instead of raising NameError, hiding exactly the
+      // ordering mistake the lesson is teaching. Imports stay cheap (sys.modules
+      // is still shared).
+      py.runPythonAsync(code, { globals: runNamespace }),
       new Promise((_, reject) => {
         timer = setTimeout(() => {
           timedOut = true;
@@ -262,7 +317,7 @@ export async function runPython(
         "A loop whose condition never becomes false is the usual cause. " +
         "Check your loop's stopping condition, then Run again.";
     } else {
-      traceback = raw;
+      traceback = cleanTraceback(raw);
     }
   } finally {
     if (timer) clearTimeout(timer);
@@ -275,6 +330,7 @@ export async function runPython(
     // would stack a new closure on every Run and keep the previous run's Set
     // alive. Runs on the timeout/error path too, which is why it is in finally.
     restoreWrite?.();
+    try { runNamespace.destroy(); } catch { /* already released */ }
   }
 
   // newFiles = program outputs (for persistence/console); allFiles = the whole
@@ -304,7 +360,7 @@ export async function runPython(
     /* ignore */
   }
 
-  return { ok, stdout, stderr, traceback, newFiles, allFiles };
+  return { ok, stdout, stderr, traceback, newFiles, allFiles, inputs };
 }
 
 /**
@@ -656,7 +712,10 @@ export async function gradeSolution(
         break;
       }
       case "require_call": {
-        if (!ast || !ast.calls.includes(payload)) return { ok: false, message: `your code needs to call ${payload}(). Don't hard-code the result, use the real operation.` };
+        const { name, min } = parseCallRequirement(payload);
+        const count = ast ? ast.calls.filter((c) => c === name).length : 0;
+        if (count === 0) return { ok: false, message: `your code needs to call ${name}(). Don't hard-code the result, use the real operation.` };
+        if (count < min) return { ok: false, message: `your code calls ${name}() ${count} time${count === 1 ? "" : "s"}, this step needs ${min}.` };
         break;
       }
       case "require_collection_min": {

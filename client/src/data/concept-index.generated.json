@@ -2612,7 +2612,8 @@
           "loops-for",
           "range",
           "functions",
-          "function-args"
+          "function-args",
+          "lists"
         ]
       }
     ]

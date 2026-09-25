@@ -24,34 +24,50 @@ mkdirSync(OUT, { recursive: true });
 const lesson = JSON.parse(readFileSync(new URL("../client/src/data/projects/times-table-machine.json", import.meta.url), "utf8"));
 const build = lesson.tasks.filter((t) => t.blockCanvas);
 
-const browser = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium", args: ["--no-sandbox"] });
+// PW_CHROMIUM overrides the browser (the sandbox this was first written in kept
+// it at /opt/pw-browsers/chromium); otherwise Playwright's own install is used.
+const browser = await chromium.launch({ executablePath: process.env.PW_CHROMIUM || undefined, args: ["--no-sandbox"] });
 const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
 page.setDefaultTimeout(5000);
 const errs = [];
 page.on("pageerror", (e) => errs.push("PAGEERROR " + e.message.slice(0, 300)));
 page.on("console", (m) => { if (m.type() === "error") errs.push(`ERROR ${m.text().slice(0, 200)}`); });
+// input() answers, in order: the table, then (step 9+) start and end.
 const dialogs = [];
-page.on("dialog", async (d) => { dialogs.push(d.message()); await d.accept("7"); });
+const ANSWERS = ["7", "3", "8"];
+let answerIdx = 0;
+page.on("dialog", async (d) => { dialogs.push(d.message()); await d.accept(ANSWERS[answerIdx++ % ANSWERS.length]); });
 await page.exposeFunction("__nodeRunPy", (code, stdin) => {
   const r = spawnSync("python3", ["-c", code], { input: stdin, encoding: "utf8", timeout: 10000 });
   return { status: r.status, stdout: r.stdout ?? "", stderr: r.stderr ?? "" };
 });
 await page.addInitScript(() => {
+  // Mirrors the Pyodide surface pyodide.ts uses: raw `write` stdout (so an
+  // input() prompt with no newline reaches the dialog), a fresh per-run
+  // namespace from globals.get("dict"), stdin called once per input().
   const files = new Map(); let out = null, err = null, stdin = null; const globals = new Map();
+  const enc = new TextEncoder();
+  const write = (text) => { if (out) out(enc.encode(text)); };
   const fake = {
-    setStdout: (o) => { out = o.batched; }, setStderr: (o) => { err = o.batched; }, setStdin: (o) => { stdin = o.stdin; },
+    setStdout: (o) => { out = o.write ?? ((b) => o.batched(new TextDecoder().decode(b).replace(/\n$/, ""))); }, setStderr: (o) => { err = o.batched; }, setStdin: (o) => { stdin = o.stdin; },
     setInterruptBuffer: () => {}, loadPackage: async () => {},
-    globals: { set: (k, v) => globals.set(k, v), delete: (k) => globals.delete(k), get: (k) => globals.get(k) },
+    globals: { set: (k, v) => globals.set(k, v), delete: (k) => globals.delete(k), get: (k) => (k === "dict" ? () => ({ set: () => {}, destroy: () => {} }) : globals.get(k)) },
     FS: { readdir: () => [".", "..", ...files.keys()], stat: (p) => (files.has(p.split("/").pop()) ? { mode: 0o100644, mtime: new Date() } : null), readFile: (p) => files.get(p.split("/").pop()), writeFile: (p, b) => files.set(p.split("/").pop(), b), write: () => 0 },
     runPythonAsync: async (code) => {
       if (code.includes("_cl_inspect(__classlab_src)")) {
         const prog = "__classlab_src = " + JSON.stringify(globals.get("__classlab_src") ?? "") + "\n" + code.replace(/_cl_inspect\(__classlab_src\)\s*$/, "print(_cl_inspect(__classlab_src))");
         const r = await window.__nodeRunPy(prog, ""); if (r.status !== 0) throw new Error(r.stderr); return r.stdout.trim();
       }
-      let first = "7";
-      if (code.includes("input(") && stdin) { const m = code.match(/input\(("([^"]*)")\)/); if (m && out) out(m[2]); first = String(stdin()); }
-      const r = await window.__nodeRunPy(code, `${first}\n3\n8\n`);
-      for (const line of r.stdout.replace(/\n$/, "").split("\n")) if (out) out(line);
+      // Ask every input() up front, the way the real runtime would one by one.
+      const prompts = [...code.matchAll(/input\("([^"]*)"\)/g)].map((m) => m[1]);
+      const answers = [];
+      for (const q of prompts) { write(q); answers.push(stdin ? String(stdin()) : "7"); }
+      const r = await window.__nodeRunPy(code, answers.concat(["7", "3", "8"]).join("\n") + "\n");
+      // python3 with piped stdin prints the prompts too (no newline); the
+      // runtime already showed them, so drop them from the program's own output.
+      let body = r.stdout;
+      for (const q of prompts) body = body.replace(q, "");
+      if (body) write(body.endsWith("\n") ? body : body + "\n");
       if (r.status !== 0) { if (err) err(r.stderr); throw new Error(r.stderr.trim().split("\n").pop() || "python error"); }
     },
   };
@@ -69,7 +85,7 @@ async function click(name, exact = false) {
 }
 async function nextStep() { const ok = await click("Next step"); return ok; }
 async function load(task) { return page.evaluate((s) => (window.__pyLoad ? window.__pyLoad(s) : -1), task.solutionBlocks); }
-async function run() { await click("▶ Run & Check"); await page.waitForTimeout(2000); }
+async function run() { answerIdx = 0; await click("▶ Run & Check"); await page.waitForTimeout(2000); }
 async function answer(label) { return click(label); }
 async function ensureCanvas() {
   if (await page.locator(".py-block-lab").count()) return true;
@@ -103,12 +119,15 @@ console.log("s3 →", await step(), "|", await lastConsole()); await snap("s03-a
 console.log("s4 canvas:", await ensureCanvas(), "| drawers:", (await page.locator(".blocklyToolboxCategory").allInnerTexts()).join(","));
 console.log("s4 load:", await load(byId["let-anya-choose"])); await run();
 console.log("s4 →", await step(), "| dialogs:", JSON.stringify(dialogs), "|", await lastConsole()); await snap("s04-after");
+console.log("s4 machine card:", JSON.stringify((await page.locator(".pym-card").innerText().catch(() => "(no card)")).replace(/\s+/g, " ").slice(0, 120)));
 
 // 5 loop: stale first, then solution
 console.log("s5 canvas:", await ensureCanvas(), "| drawers:", (await page.locator(".blocklyToolboxCategory").allInnerTexts()).join(","));
 await run(); console.log("s5 stale run → header:", await header(), "| step:", await step());
 console.log("s5 load:", await load(byId["ten-lines-in-one"])); await run();
-console.log("s5 →", await step(), "|", await lastConsole()); await snap("s05-after");
+console.log("s5 held on canvas:", await step(), "| card:", JSON.stringify((await page.locator(".pym-card").innerText().catch(() => "(no card)")).replace(/\s+/g, " ").slice(0, 160)));
+await snap("s05-after");
+console.log("s5 card Next:", await click(/^Next: /), "→", await step());
 
 // 6 Level 1 check (2 questions)
 await snap("s06-check");
@@ -117,7 +136,7 @@ for (const [i, b] of byId["level-1-check"].theory.beats.entries()) {
   await snap(`s06-q${i + 1}`);
   if (i === 0) console.log("  next question:", await click("Next question"));
 }
-console.log("s6 cta:", await click("On to Level 2"), "→", await step());
+console.log("s6 cta:", await click("On to Machine v2"), "→", await step());
 
 // 7 teach page
 await snap("s07-teach"); await page.mouse.wheel(0, 2000); await page.waitForTimeout(400); await snap("s07-teach-scrolled");
@@ -133,12 +152,14 @@ console.log("s8 →", await step(), "|", await lastConsole()); await snap("s08-a
 // 9 params
 console.log("s9 canvas:", await ensureCanvas());
 console.log("s9 load:", await load(byId["any-part-of-the-table"])); await run();
-console.log("s9 →", await step(), "| dialogs:", dialogs.length, "|", await lastConsole()); await snap("s09-after");
+console.log("s9 →", await step(), "| dialogs:", JSON.stringify(dialogs.slice(-3)), "|", await lastConsole()); await snap("s09-after");
 
 // 10 bonus list
 console.log("s10 canvas:", await ensureCanvas(), "| drawers:", (await page.locator(".blocklyToolboxCategory").allInnerTexts()).join(","));
 console.log("s10 load:", await load(byId["keep-the-answers"])); await run();
-console.log("s10 →", await step(), "|", await lastConsole()); await snap("s10-after");
+console.log("s10 held on canvas:", await step(), "| card:", JSON.stringify((await page.locator(".pym-card").innerText().catch(() => "(no card)")).replace(/\s+/g, " ").slice(0, 160)));
+await snap("s10-after");
+console.log("s10 card Next:", await click(/^Next: /), "→", await step());
 
 // 11 typed graduation: the editor must open with the CHILD'S program (the bonus one)
 await snap("s11-enter");

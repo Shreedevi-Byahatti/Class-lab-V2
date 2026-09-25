@@ -98,38 +98,60 @@ pnpm check:pyblocks            # = node scripts/pyblocks-check.mjs
 cd client && VITE_SUPABASE_URL=http://127.0.0.1:54321 VITE_SUPABASE_ANON_KEY=x npx vite --port 5190
 # Terminal B:
 PORT=5190 OUT=/tmp/walk node scripts/pyblocks-browser-walk.mjs   # screenshots in /tmp/walk
+# On macOS vite listens on localhost (IPv6): pass URL=http://localhost:5190/projects/times-table-machine
+# PW_CHROMIUM=/path/to/chromium overrides the browser; default is Playwright's own install.
 ```
 
-Expected: `pyblocks-check: ALL PROOFS PASS` with one ⚠ (step 9, see §6), and the walk printing
-`→ Step N of 12` after every action up to `s12 finish: true`. Console errors about
-`saveProject 500` and `ERR_TUNNEL` are expected with no API and no CDN.
+Expected: `pyblocks-check: ALL PROOFS PASS` with no ⚠ (step 9 now forces three inputs), and the
+walk printing `→ Step N of 12` up to `s12 finish: true`, with steps 5 and 10 reported as
+`held on canvas` (machine card shown) before `card Next: true`. Console errors about
+`saveProject` (401/500, missing Bearer token) and `ERR_TUNNEL` are expected with no API and no CDN.
 
 To play it as a person: the Vercel preview URL in §1, log in as a teacher, open the lesson, or
 Rooms → New room → "🧮 The Times-Table Machine · Grades 5-6" and open a student link.
 
-## 6. What is NOT verified, and known weak spots
+## 6. QA pass (2026-09-25) — what was found and fixed
 
-1. **A real Pyodide run.** Nothing in this sandbox could reach the Pyodide CDN, so every run in
-   the proofs used real python3 through a shim. The runtime path itself (`getPyodide`,
-   `setStdin` with `window.prompt`, the prompt text arriving via flushed stdout) has never
-   executed here. Suneet reported "code is not running" once on an early build without details;
-   it was never reproduced. **First job for whoever picks this up: on the preview, press
-   ▶ Run & Check on step 2 and report exactly what the Output band says.** If the prompt dialog
-   shows generic text instead of "Which table?", the stdout flush assumption in
-   `pyodide.ts` (`lastLine`) is wrong; the fallback design is a small Inputs box in the rail.
-2. **Step 9 (`any-part-of-the-table`) forces nothing.** The grader has no op that can tell a
-   three-input program from the one-input program of step 8, so pressing Run again passes. It is
-   declared with `forcingProof: "weak"` and the proof reports it as a warning, not hidden.
-3. **Production has moved.** Thirteen commits landed on `claude/relaxed-galileo-vspgn` after this
-   branch was cut. `git diff origin/claude/relaxed-galileo-vspgn` shows unrelated deletions
-   because of that; diff against the merge-base (`git merge-base HEAD origin/claude/relaxed-galileo-vspgn`)
-   to see only this branch's work. Before a PR: merge production in, resolve, rerun everything.
-4. **No teacher guide.** The product-feedback report asked for one; Suneet chose to skip it. The
-   per-step `teacherNote`, `hints`, `commonError`, `teacherKey` fields exist and are checked.
-5. **Blocks, not typing.** The source demo positions itself as text-based Python. This lesson is
-   blocks that write Python with the code always visible, plus the typed step 11. That trade
-   was made for the 30-minute slot; it is a product decision to revisit if parents read it as
-   "Scratch again".
+A full visual QA played all twelve steps in a real browser, with **real Pyodide from the CDN**
+(client only, dummy Supabase env, no API), using real Blockly drags, not `__pyLoad`. The old
+browser walk loaded each step's solution straight onto the canvas and never dragged a block,
+which is why the drag bugs below were never seen. Everything here was fixed and re-verified live.
+
+| Found | Fix |
+|---|---|
+| input() dialog showed the PREVIOUS printed line ("Hello!"); step 9's three dialogs were identical | `pyodide.ts`: stdout captured raw (`write`), so the unflushed prompt is the dialog text; the typed answer is echoed into stdout (`Which table? 7`) and returned as `RunResult.inputs` |
+| A variable from the PREVIOUS Run survived, so a program using `number` before `input()` "worked" | `pyodide.ts`: each Run gets a fresh `__main__` namespace (imports stay cached) |
+| Output band never scrolled: the child never saw their table appear | `ConsolePanel.tsx` follows the newest entry; Clear moved to its own row (text slid under it) |
+| Drawer scrollbar left a grey band through the blocks (hid the "1," of `range(1, 11)`) | `index.css`: the `.web-block-lab` fixes now also cover `.py-block-lab` |
+| Drawer labels `#cdd6f4` on white (~1.4:1) | same CSS block: dark labels, card tabs |
+| 5 of 10 careful drags missed the socket and dropped ON TOP of the program | snap radius 48 / 68 while PyBlockLab is mounted (restored on unmount) + a "block isn't snapped in" warning |
+| "Bin number = 7" also binned every line under it | drag moves ONE line, the rest closes up (Alt/Ctrl/⌘ drags the tail); patched on the drag-strategy prototype, gated to PyBlockLab workspaces |
+| Run on a step you just arrived at graded an EMPTY program ("define a function" against one that did) | `ProjectWorkspacePage.run()` reads the flushed buffer fresh from the store for block steps |
+| Passing step 5 jumped straight to the quiz page, so Machine v1's output was never seen | block steps that lead into a reading page HOLD on the canvas; the machine card offers "Next →" |
+| Tablet width squeezed the canvas to ~240px | PyBlockLab stacks the code panel under the canvas below 860px |
+| Step 9 forced nothing (`forcingProof: "weak"`) | `require_call:input*3` (new `name*N` count form, `validatorOps.parseCallRequirement`, mirrored in `pyblocks-check`); weak flag removed |
+| Level 3 blocks (`for item in`, `return`) in the drawers from step 5 | moved to the Lists drawer |
+| Raw Pyodide traceback with internal frames | `cleanTraceback` keeps only the learner's frames; the card adds plain-English hints for int()/NameError/SyntaxError/indentation |
+| XP "Level 2/3" toasts clashed with the lesson's Level 1/2/3 | lesson levels renamed **Machine v1 / v2 / v3** (task ids unchanged, so saved progress is untouched) |
+
+**Wow layer (new):**
+- `PyMachineCard.tsx`: after every Run the program's real output prints onto a "machine" over
+  the canvas: table lines as `7 × 3 = 21` tiles, each input() as "Anya typed 7", a list as chips,
+  "10 lines of the table · from 4 lines of code", and on a pass Anya's reaction (the step's
+  `success` line). On an error: "jammed on line N" + the line red in the code panel. Configured
+  by the lesson's new `pyMachine: { title, persona }`.
+- `timesTableScenes.tsx`: four coded, animated learning-page scenes (`theory.scene` + `[[scene]]`):
+  `ttm-homework` (step 1), `ttm-recipe` (step 7), `ttm-typed` (step 11, which now has a theory
+  page), `ttm-blueprint` (finale). Play-once or tap-to-step; nothing auto-cycles under a reader.
+
+**Still not verified / known limits**
+1. The Vercel preview has not been re-deployed with these changes; everything above was run locally.
+2. Once, right after a viewport resize, the machine card did not open after a Run (the header's
+   🧮 Machine button reopened it). It did not reproduce in three attempts.
+3. The fresh-namespace and Output auto-scroll changes apply to EVERY Python lesson. PIL, file
+   output, `__name__ == "__main__"` and imports were checked in real Pyodide; other lessons
+   were not played end to end.
+4. The persona face and the scenes are coded SVG, not commissioned art.
 
 ## 7. Decisions already made (do not relitigate without new information)
 

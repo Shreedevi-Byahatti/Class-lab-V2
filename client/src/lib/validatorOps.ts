@@ -104,6 +104,15 @@ export function parseValidatorRule(rule: string): ValidatorClause[] {
     });
 }
 
+/** `require_call` payload: `name` (called at least once) or `name*N` (called
+ *  at least N times, counting every call site in the source). The count form
+ *  forces "ask three questions" (`input*3`) where a one-input program would
+ *  otherwise already pass. */
+export function parseCallRequirement(payload: string): { name: string; min: number } {
+  const m = /^(.+?)\*(\d+)$/.exec(payload.trim());
+  return m ? { name: m[1].trim(), min: Math.max(1, Number(m[2])) } : { name: payload.trim(), min: 1 };
+}
+
 /** Authoring-time check used by the Zod schema: every clause must name a known
  *  op (else it's a typo that would ship a task nothing can grade). */
 export function validatorRuleIsWellFormed(rule: string): { ok: boolean; badOp?: string } {

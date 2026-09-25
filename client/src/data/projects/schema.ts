@@ -2072,6 +2072,13 @@ export const ProjectSchema = z.object({
    *  in the right rail's pinned band instead of the bottom drawer. Omit = the classic
    *  bottom console drawer (every existing code lesson, incl. comic-origin, unchanged). */
   outputInRail: z.boolean().optional(),
+  /** Python-blocks lessons (PyBlockLab): after ▶ Run & Check, the program's
+   *  output plays out on a "machine" card over the canvas, where the child is
+   *  already looking (the rail's Output band is off to the side). `title` names
+   *  the machine; `persona` is the story character who types the input() answers
+   *  and reacts with the step's `success` line when it passes. Omit = a plain
+   *  "Your program" card. */
+  pyMachine: z.object({ title: z.string(), persona: z.string().optional() }).optional(),
   /** Authoring surface (data-driven, additive + gated). `"tap"` = the Level-1
    *  tap-to-connect tray for pre-readers (ages ~5): no drag flyout, canvas pan
    *  disabled, blocks are tapped in and auto-connected. Omit = native drag
