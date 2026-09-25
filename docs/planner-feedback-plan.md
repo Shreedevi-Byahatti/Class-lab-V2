@@ -81,31 +81,36 @@ on its own.
   it with the storage stand-in (`remember_works`). New additive grader ops read the results from
   the context, like `preview_ok`. The existing text clauses stay (they drive A7's names).
 
-## B. Learner-level milestones (report P0: Minimum → Core → Extended)
+## B. Stopping points as earned ranks (report P0: "learner-level milestones")
 
-- **B1 Schema.** Optional `task.milestone`: `{ level: "minimum" | "core", over, title, sub,
-  built[], next[] }`. Validated: at most one per level, minimum before core, never on the last
-  task (the ship finale is the Extended outcome).
-- **B2 Celebration.** Extract the World Cup `MilestoneCelebration` card into a shared
-  `MilestoneCard` (World Cup unchanged). A workspace-mounted `LessonMilestones` fires the card
-  only when a milestone step completes **during this visit** (review finding: firing from
-  stored progress would pop one or two cards on every student already past step 7 or 9, on
-  every device). Also marked in `celebratedMilestoneIds`.
-  The planner card shows **the child's own app** (a non-interactive snapshot, sandboxed with
-  no scripts), plus
-  **Download my planner so far** (does not mark the project complete), **Keep going**, and
-  **Stop here for today**.
-- **B3 Shared download.** `downloadWebApp()` is used by both ship-it and the milestone card.
-- **B4 Content.** Milestone 1 "Styled planner" on `paint-it` (step 7). Milestone 2 "Add
-  works" on `make-add-work` (step 9), with the cliffhanger "Next class: cross tasks off".
-  Milestone 3 = ship-it. `the-chaos` gains a short "Three milestones" section, so the child
-  knows the stops from the start, plus a picture of the finished planner (report step 1:
-  "show the final product").
-- **B5 Teacher room view** (small addition: the report asks for milestones "inside
-  ClassLab", and the teacher is the one who decides where a child stops). A milestone chip per student ("🏁 Minimum" / "🏁 Core" /
-  "🚀 Shipped"), derived from the lesson JSON + `completed_task_ids`. No API change. Each
-  milestone also carries a `teacherNote` (knows / can build / done when), shown as the chip's
-  tooltip. That covers the report's "define the outcome for each milestone".
+**Decision (2026-09-25, after review):** this is a DEMO lesson, one session. The report
+asks for Minimum → Core → Extended milestones and a "next class" cliffhanger. We follow
+the shipped Hawkeye design instead (PR #147, commit `ad266c91`). The reason: a
+progress marker ("Milestone 1 of 3", slow/medium/fast) labels the child and tells
+them what they did NOT do, while a title they earned is something they keep. There is
+no next class to promise. The report's own goal, that a slower child still leaves
+with a sense of achievement, is what the ranks deliver.
+
+- **Ranks, in the lesson's own story** ("every app on your phone was built by a
+  person; today, that person is you"):
+  - **Web Designer** after step 7 (the report's "Minimum: CSS"): bones and skin.
+  - **Web Developer** after step 9 (the report's "Core: JavaScript / Add Task"):
+    the brain.
+  - **App Maker** at ship (the report's "Extended"): named in the ship-it page.
+- **The checkpoint card is production's shared card** (landscape, "✓ You learned"
+  as LabConcepts titles, "Up next · steps a to b"). It shows the child's own app,
+  has "Download my planner so far", keep going as a story invitation ("Now give it
+  a brain →"), and "Stop here for today", which makes a partial session a finished
+  one.
+- **Schema:** `task.milestone` = { over, title, sub, learned[concept ids], next[step
+  ids], continueLabel }. There is deliberately no level field. It is never on the
+  last step, learned concepts must be taught by then, and "Up next" must point
+  forward.
+- **Fires only on a live completion** (the store's `classlab:task-complete`), queued
+  with the production card's ref guard.
+- **Room view:** the earned title per student ("🏅 Web Designer", "🚀 Shipped").
+  No pacing ladder anywhere, matching production's revert of Hawkeye's teacher
+  pacing notes (`d3264249`).
 
 ## C. Explaining JavaScript (report P1: visual, output-first, code snippet)
 

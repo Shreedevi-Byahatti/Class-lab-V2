@@ -1,10 +1,11 @@
 /**
- * LessonMilestones — learner-level milestones declared in the LESSON JSON
- * (`task.milestone`, schema.ts). Children move at different speeds, so a lesson
- * can name real places to stop before the full build: Build Your Planner's
- * Minimum (a styled planner) and Core (Add works). Completing that step shows
- * the shared MilestoneCard with the child's OWN app, a way to take it home
- * now, and the choice to stop for today or keep going.
+ * LessonMilestones — mid-lesson RANKS declared in the LESSON JSON
+ * (`task.milestone`, schema.ts), the lesson-data form of Hawkeye's Recruit and
+ * Marksman. A demo class runs one session and not every child finishes, so a
+ * title earned on the way is a real place to stop: Build Your Planner's Web
+ * Designer (a styled page) and Web Developer (Add works). Completing that step
+ * shows the shared checkpoint card with the child's OWN app, a way to take it
+ * home now, and the choice to stop for today or keep going.
  *
  * Fires only for a LIVE completion (the store's TASK_COMPLETE_EVENT). Stored
  * progress never triggers it: firing from completedTaskIds would pop one or
@@ -22,7 +23,7 @@ import { assembleDoc, fillPreviewPlaceholders, previewDefaults, type WebFile } f
 import { downloadWebApp } from "@/lib/webDownload";
 
 type Milestone = {
-  level: "minimum" | "core"; over: string; title: string; sub: string;
+  over: string; title: string; sub: string;
   learned: { concept: string; color: string }[]; next: { task: string; concept?: string }[];
   continueLabel?: string;
 };

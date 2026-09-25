@@ -89,10 +89,10 @@ export function RoomDetailPage() {
   useEffect(() => {
     if (!data?.room.projectId) return;
     void import(`@/data/projects/${data.room.projectId}.json`).then((m) => {
-      const lesson = m.default as { title?: string; sidebarMode?: string; tasks: { id: string; title: string; milestone?: { level: string; title: string; teacherNote: string } }[] };
+      const lesson = m.default as { title?: string; sidebarMode?: string; tasks: { id: string; title: string; milestone?: { title: string } }[] };
       const tasks = lesson.tasks ?? [];
       setTaskOrder(tasks.map((t) => t.id));
-      setMilestones(tasks.flatMap((t) => (t.milestone ? [{ taskId: t.id, level: t.milestone.level, title: t.milestone.title, note: t.milestone.teacherNote }] : [])));
+      setMilestones(tasks.flatMap((t) => (t.milestone ? [{ taskId: t.id, title: t.milestone.title }] : [])));
       setTaskTitles(Object.fromEntries(tasks.map((t) => [t.id, t.title])));
       setProjectTitle(lesson.title ?? null);
       setIsCodeLesson(lesson.sidebarMode === "codeLab");
@@ -339,12 +339,11 @@ function StudentAiGallery({ images }: { images: StudentAiImage[] }) {
   );
 }
 
-type RoomMilestone = { taskId: string; level: string; title: string; note: string };
+type RoomMilestone = { taskId: string; title: string };
 
-/** How far a child got, in the lesson's own milestones: the last one reached,
- *  or "Shipped" once the final step is done. Nothing for lessons without
- *  milestones, or before the first one. The tooltip is the milestone's
- *  teacher note (knows / can build / done when). */
+/** The title a child has EARNED in the lesson's own story (its mid-lesson
+ *  ranks), or "Shipped" once the final step is done. A title, never a
+ *  slow/medium label. Nothing for lessons without ranks, or before the first. */
 function MilestoneChip({ milestones, taskOrder, done, row }: { milestones: RoomMilestone[]; taskOrder: string[]; done: string[]; row?: boolean }) {
   if (!milestones.length) return null;
   const last = taskOrder[taskOrder.length - 1];
@@ -357,10 +356,10 @@ function MilestoneChip({ milestones, taskOrder, done, row }: { milestones: RoomM
     reached = m;
   }
   if (!shipped && !reached) return null;
-  const label = shipped ? "🚀 Full project" : `🏁 ${reached!.level === "minimum" ? "Minimum" : "Core"}: ${reached!.title}`;
+  const label = shipped ? "🚀 Shipped" : `🏅 ${reached!.title}`;
   const chip = (
     <span
-      title={shipped ? "Extended outcome: the whole project is finished and shipped." : reached!.note}
+      title={shipped ? "Finished the whole project and shipped it." : `Earned "${reached!.title}"`}
       className="ml-1.5 inline-block rounded-full font-bold align-middle"
       style={{ fontSize: 10, padding: "1px 7px", background: shipped ? "#e6f7ec" : "#f1e9ff", color: shipped ? "#1f7a3d" : "#6b3fb3" }}
     >
