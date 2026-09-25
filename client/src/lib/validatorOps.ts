@@ -67,6 +67,12 @@ export const VALIDATOR_OPS = [
   //                        so a child could pass step 11 with a planner that
   //                        strikes its own title and never crosses a task off.
   "preview_ok", //          no payload: the last Run reported no uncaught JS error
+  "html_inside", //         payload: "#container|#a,#b" — each of #a, #b must sit INSIDE
+  //                        #container in index.html. html_contains cannot see
+  //                        nesting: a planner whose Add button was dropped below
+  //                        the list (outside the form) passed every Check while
+  //                        pressing Add did nothing (a button outside a form does
+  //                        not send it).
   // --- web runtime BEHAVIOUR (see webBehaviour.ts) ---
   // Source can lie (a program can contain every needle and still throw on Add),
   // so these read what happened when the grader really used the app in a

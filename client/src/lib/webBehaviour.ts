@@ -43,8 +43,11 @@ function probeScript(mode: "act" | "reopen"): string {
         r.reopened=count(TASK)===1 && count(TASK+" 2")===1;
       } else {
         var form=document.getElementById("add-form"), box=document.getElementById("new-item");
-        if(form && box && list){
-          var send1=function(){ var e; try{ e=new SubmitEvent("submit",{bubbles:true,cancelable:true,submitter:form.querySelector("button")}); }catch(_){ e=new Event("submit",{bubbles:true,cancelable:true}); } form.dispatchEvent(e); return window.__classlabSubmit||{}; };
+        // The box and the Add button must be INSIDE the form: a button outside
+        // it does not send the form, so a real press of Add does nothing.
+        var btn=document.getElementById("add-btn");
+        if(form && box && list && btn && form.contains(box) && form.contains(btn)){
+          var send1=function(){ var e; try{ e=new SubmitEvent("submit",{bubbles:true,cancelable:true,submitter:btn}); }catch(_){ e=new Event("submit",{bubbles:true,cancelable:true}); } form.dispatchEvent(e); return window.__classlabSubmit||{}; };
           // First an EMPTY Add: the app must stop the reload AND add nothing.
           // 🙈 above 🚫 returns before the reload is stopped (the page reloads
           // and, before step 12, wipes the list); 🙈 after ➕ adds a blank row.
