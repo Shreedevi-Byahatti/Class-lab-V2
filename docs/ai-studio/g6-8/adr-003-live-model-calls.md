@@ -127,15 +127,10 @@ program sending arbitrary text in a loop, it isn't enough.
    the critical path. This ADR does not settle it, and no student-facing live call ships
    until it is settled.
 
-### D6 · Cost is accounted, not designed around
+### D6 · Cost: see the plan
 
-Per Suneet, cost is a separate workstream and does not shape these lessons.
-- Every live call is still accounted through the existing `reserveSpend` / `noteSpend`,
-  so the separate workstream has real numbers.
-- **Blocker to raise, not a constraint to design around:** the student cap is **50¢
-  lifetime** (`api/_utils/limits.ts:32`). One class of M7 at this design will hit it. It
-  must be re-sized for this track (engineering-track G4) before students get live calls.
-  Until then, the teacher-preview route is the only live surface.
+The cost rules are in [the plan](./plan-2026-09-24-remaining.md). Lesson AI is free (we pay),
+pictures and videos cost credits, credits are kept on the server, and parents buy them.
 
 ## Phases (each lands on `agent/*`, is proven on staging, and ships through a PR)
 
