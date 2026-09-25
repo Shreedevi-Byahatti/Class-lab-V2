@@ -47,7 +47,7 @@ export type LessonTaskCta = {
   artCheck?: { title?: string; grid?: "2x2"; checks: string[] };
   /** For action="character-sheet", the fields to capture (persisted per-project
    *  and reused into AI prompts + starter code). */
-  fields?: { key: string; label: string; placeholder?: string; maxLength?: number; choices?: string[] }[];
+  fields?: { key: string; label: string; placeholder?: string; maxLength?: number; choices?: string[]; default?: string }[];
   /** For action="character-sheet", override the capture modal's header copy
    *  (else it defaults to the comic hero flow's "Character Sheet / Who is your hero?"). */
   title?: string;

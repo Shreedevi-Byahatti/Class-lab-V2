@@ -115,7 +115,8 @@
               "My Homework Tracker",
               "My Habit Tracker",
               "My Daily Routine"
-            ]
+            ],
+            "default": "My Planner"
           },
           {
             "key": "theme_color",
@@ -125,7 +126,8 @@
               "#E8590C",
               "#2F9E44",
               "#9C36B5"
-            ]
+            ],
+            "default": "#8839ef"
           },
           {
             "key": "first_item",
@@ -215,13 +217,13 @@
             {
               "type": "web_style",
               "id": "style",
-              "x": 360,
-              "y": 24
+              "x": 24,
+              "y": 380
             },
             {
               "type": "web_script",
               "id": "script",
-              "x": 700,
+              "x": 560,
               "y": 24
             }
           ]
@@ -274,13 +276,13 @@
             {
               "type": "web_style",
               "id": "style",
-              "x": 360,
-              "y": 24
+              "x": 24,
+              "y": 380
             },
             {
               "type": "web_script",
               "id": "script",
-              "x": 700,
+              "x": 560,
               "y": 24
             }
           ]
@@ -356,13 +358,13 @@
             {
               "type": "web_style",
               "id": "style",
-              "x": 360,
-              "y": 24
+              "x": 24,
+              "y": 380
             },
             {
               "type": "web_script",
               "id": "script",
-              "x": 700,
+              "x": 560,
               "y": 24
             }
           ]
@@ -482,8 +484,8 @@
             {
               "type": "web_style",
               "id": "style",
-              "x": 360,
-              "y": 24,
+              "x": 24,
+              "y": 380,
               "inputs": {
                 "BODY": {
                   "block": {
@@ -509,7 +511,7 @@
             {
               "type": "web_script",
               "id": "script",
-              "x": 700,
+              "x": 560,
               "y": 24
             }
           ]
@@ -582,7 +584,7 @@
         "Inside it, stack top to bottom: 🚫 stop the page reloading → 📥 get what they typed → 🙈 if the box is empty, stop → 🆕 make a new task row → ✍️ put the words in the row → ➕ add the row to the list → 🧹 clear the box.",
         "Order matters: you must 🆕 MAKE the row before you can ✍️ fill it or ➕ add it, and 🙈 the empty check goes right after 📥 get what they typed. Then in the phone, type your first task and press Add!"
       ],
-      "validator": "css_contains:var(--theme) && js_contains:addEventListener && js_contains:preventDefault && js_contains:if (text === \"\") return; && js_contains:createElement && js_contains:appendChild && js_contains:textContent && preview_ok",
+      "validator": "css_contains:var(--theme) && js_contains:form.addEventListener(\"submit\" && js_contains:e.preventDefault(); && js_contains:const text = box.value; && js_contains:if (text === \"\") return; && js_contains:document.createElement(\"li\") && js_contains:li.textContent = text; && js_contains:list.appendChild(li); && js_contains:box.value = \"\"; && preview_ok && add_works",
       "solutionBlocks": {
         "blocks": {
           "languageVersion": 0,
@@ -629,8 +631,8 @@
             {
               "type": "web_style",
               "id": "style",
-              "x": 360,
-              "y": 24,
+              "x": 24,
+              "y": 380,
               "inputs": {
                 "BODY": {
                   "block": {
@@ -656,7 +658,7 @@
             {
               "type": "web_script",
               "id": "script",
-              "x": 700,
+              "x": 560,
               "y": 24,
               "inputs": {
                 "BODY": {
@@ -773,7 +775,7 @@
         "In the 🎨 CSS drawer, add another style { } rule. Change the selector from `.topbar` to `.done`, then give it text-decoration : cross out (line-through). The selector matters: on `.topbar` it strikes your title instead of your tasks.",
         "Press ✓ Check, then tap a task in the phone, and it strikes through! Tap again to undo."
       ],
-      "validator": "js_contains:appendChild && js_contains:classList.toggle && css_rule:.done|text-decoration: line-through && preview_ok",
+      "validator": "js_contains:list.addEventListener(\"click\" && js_contains:classList.toggle(\"done\") && css_rule:.done|text-decoration: line-through && preview_ok && crossoff_works",
       "solutionBlocks": {
         "blocks": {
           "languageVersion": 0,
@@ -820,8 +822,8 @@
             {
               "type": "web_style",
               "id": "style",
-              "x": 360,
-              "y": 24,
+              "x": 24,
+              "y": 380,
               "inputs": {
                 "BODY": {
                   "block": {
@@ -866,7 +868,7 @@
             {
               "type": "web_script",
               "id": "script",
-              "x": 700,
+              "x": 560,
               "y": 24,
               "inputs": {
                 "BODY": {
@@ -945,7 +947,7 @@
         "Tap </> See the code. Your one block added `remember();`, and above it a helper appeared that uses localStorage.setItem to write your tasks down and localStorage.getItem to read them back.",
         "Press ✓ Check. The phone here still starts empty every time, because a preview has no place to save. Your downloaded app on the next step is the real test."
       ],
-      "validator": "js_contains:remember(); && js_contains:localStorage.setItem && preview_ok",
+      "validator": "js_contains:remember(); && preview_ok && remember_works",
       "teacherKey": {
         "teaches": "Storage is how an app remembers after it closes, and it holds text, so the list travels as JSON."
       },
@@ -995,8 +997,8 @@
             {
               "type": "web_style",
               "id": "style",
-              "x": 360,
-              "y": 24,
+              "x": 24,
+              "y": 380,
               "inputs": {
                 "BODY": {
                   "block": {
@@ -1041,7 +1043,7 @@
             {
               "type": "web_script",
               "id": "script",
-              "x": 700,
+              "x": 560,
               "y": 24,
               "inputs": {
                 "BODY": {

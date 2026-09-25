@@ -90,6 +90,21 @@ function main() {
   }
   console.log(DIM(`PhonePreview sandbox: ${[...tokens].join(" ")}`));
 
+  // Every OTHER frame that runs a child's app (the grader's hidden behaviour
+  // probe, webBehaviour.ts) must use exactly the same sandbox, so a Check
+  // never grades an app under different rules than the phone runs it.
+  for (const rel of ["../client/src/lib/webBehaviour.ts"]) {
+    const src = readFileSync(resolve(HERE, rel), "utf8");
+    const m = src.match(/setAttribute\("sandbox",\s*"([^"]*)"\)/);
+    const other = m ? new Set(m[1].trim().split(/\s+/).filter(Boolean)) : null;
+    const same = other && other.size === tokens.size && [...other].every((t) => tokens.has(t));
+    if (!same) {
+      console.log(`${RED("✗")} ${rel} sandbox ${other ? `"${[...other].join(" ")}"` : "not found as a literal"} differs from PhonePreview's`);
+      return 1;
+    }
+    console.log(DIM(`${rel.split("/").pop()} sandbox matches`));
+  }
+
   const slugs = JSON.parse(readFileSync(resolve(PROJECTS_DIR, "index.json"), "utf8"));
   let bad = 0;
   let checked = 0;

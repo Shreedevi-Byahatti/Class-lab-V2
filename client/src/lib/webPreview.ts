@@ -19,12 +19,66 @@ export type WebFile = { name: string; language: string; text: string };
  *  sandboxed doc's origin is the opaque string "null"). */
 export const PREVIEW_MSG = "__classlab_preview__";
 
-/** Injected FIRST in <head> so it traps errors from every later <script>. */
+/** Marker in the shim that `injectStorageSeed` swaps for the preview's saved
+ *  storage. It is a valid empty object on its own, so an un-seeded doc (the
+ *  grader's, a test's) still runs. Kept OUT of the hashed doc: the seed is
+ *  injected after PhonePreview hashes, so a storage write never remounts. */
+export const STORAGE_SEED_MARK = "/*__classlab_seed__*/{}";
+
+/** Preview storage caps, like a real browser's quota (which is ~5MB; a planner
+ *  needs a few KB). A write past them throws QuotaExceededError. */
+export const PREVIEW_STORAGE_MAX_VALUE = 20_000;
+export const PREVIEW_STORAGE_MAX_TOTAL = 100_000;
+
+/** Injected FIRST in <head> so it traps errors from every later <script>.
+ *
+ *  Beyond errors/logs it gives the sandboxed preview two things a real browser
+ *  tab has and a `sandbox` without allow-same-origin does not:
+ *
+ *  1. STORAGE. `localStorage` throws SecurityError in an opaque origin, so the
+ *     planner's `remember()` could never work in the phone (its catch kept the
+ *     step green over an app that forgot everything). This swaps in an
+ *     in-memory Storage seeded by the parent and mirrored back to it, so the
+ *     child's REAL code runs and really remembers across rebuilds and restarts.
+ *
+ *  2. A SAFE RELOAD. A form send that no student code stopped would navigate
+ *     the frame: Chrome/Safari reload it (the typed task vanishes), Firefox
+ *     shows its own "Hmm. That address doesn't look right" error page, which
+ *     is what teachers saw as a broken preview. The window-level listener runs
+ *     after the student's own listeners (bubble phase), so their
+ *     `preventDefault()` still wins. When nothing stopped it, the shim cancels
+ *     the navigation and tells the parent, which acts the reload out with a
+ *     fresh mount: the task still vanishes, like in a real browser, but in
+ *     every browser and with a line saying why. */
 function shim(): string {
   return `<script>(function(){
     var TAG=${JSON.stringify(PREVIEW_MSG)};
     function send(kind,text){ try{ parent.postMessage({__tag:TAG,kind:kind,text:String(text)},"*"); }catch(e){} }
+    var mem=${STORAGE_SEED_MARK}, lastErrorAt=-1, submitAt=-2;
+    function size(){ var n=0; for(var k in mem) n+=k.length+mem[k].length; return n; }
+    function quota(){ try{ return new DOMException("The preview's storage is full.","QuotaExceededError"); }catch(_){ return new Error("QuotaExceededError"); } }
+    var store={
+      getItem:function(k){ k=String(k); return Object.prototype.hasOwnProperty.call(mem,k)?mem[k]:null; },
+      setItem:function(k,v){ k=String(k); v=String(v);
+        if(v.length>${PREVIEW_STORAGE_MAX_VALUE}) throw quota();
+        var old=Object.prototype.hasOwnProperty.call(mem,k)?k.length+mem[k].length:0;
+        if(size()-old+k.length+v.length>${PREVIEW_STORAGE_MAX_TOTAL}) throw quota();
+        mem[k]=v; send("storage",JSON.stringify(mem)); },
+      removeItem:function(k){ delete mem[String(k)]; send("storage",JSON.stringify(mem)); },
+      clear:function(){ mem={}; send("storage","{}"); },
+      key:function(i){ var ks=Object.keys(mem); return i<ks.length?ks[i]:null; }
+    };
+    Object.defineProperty(store,"length",{get:function(){ return Object.keys(mem).length; }});
+    try{ Object.defineProperty(window,"localStorage",{value:store,configurable:true}); }catch(_){}
+    window.addEventListener("submit",function(){ submitAt=Date.now(); },true);
+    window.addEventListener("submit",function(e){
+      window.__classlabSubmit={appStopped:e.defaultPrevented, errored:lastErrorAt>=submitAt};
+      if(e.defaultPrevented) return;
+      e.preventDefault();
+      send("reload",JSON.stringify({errored:lastErrorAt>=submitAt}));
+    });
     window.addEventListener("error",function(e){
+      lastErrorAt=Date.now();
       send("error",(e && e.message ? e.message : "Script error")+(e&&e.lineno?" (line "+e.lineno+")":"")); });
     window.addEventListener("unhandledrejection",function(e){
       send("error","Unhandled promise: "+((e&&e.reason&&e.reason.message)||e.reason)); });
@@ -36,6 +90,46 @@ function shim(): string {
     window.addEventListener("load",function(){ send("loaded",""); });
   })();</script>`;
 }
+
+/** Swap the storage marker for `seed`, as a JS object literal that can never
+ *  end the <script> it sits in: every `<` becomes `<` (a task typed as
+ *  `<!--<script>` otherwise swallows the rest of the page in Chromium) and the
+ *  two JS line separators are escaped too. */
+export function injectStorageSeed(doc: string, seed: Record<string, string>): string {
+  const json = JSON.stringify(seed)
+    .replace(/</g, "\\u003c")
+    .replace(/\u2028/g, "\\u2028")
+    .replace(/\u2029/g, "\\u2029");
+  return doc.replace(STORAGE_SEED_MARK, () => json);
+}
+
+/** Parse a storage snapshot the preview posted back. Anything that is not a
+ *  flat string→string object inside the caps is dropped (the frame runs the
+ *  child's code, so its messages are untrusted input). */
+export function parseStorageSnapshot(text: string): Record<string, string> | null {
+  if (text.length > PREVIEW_STORAGE_MAX_TOTAL * 2) return null;
+  let v: unknown;
+  try { v = JSON.parse(text); } catch { return null; }
+  if (!v || typeof v !== "object" || Array.isArray(v)) return null;
+  const out: Record<string, string> = {};
+  let total = 0;
+  for (const [k, val] of Object.entries(v as Record<string, unknown>)) {
+    if (typeof val !== "string") return null;
+    total += k.length + val.length;
+    if (val.length > PREVIEW_STORAGE_MAX_VALUE || total > PREVIEW_STORAGE_MAX_TOTAL) return null;
+    out[k] = val;
+  }
+  return out;
+}
+
+/** Per-project preview storage for this tab session. Deliberately NOT in the
+ *  persisted store: `projects[id]` is synced to the API, and this is a copy of
+ *  whatever the child typed into their own app. It lasts until ClassLab is
+ *  reloaded, and resetProject clears it. */
+const previewStorage = new Map<string, Record<string, string>>();
+export const getPreviewStorage = (projectId: string): Record<string, string> => previewStorage.get(projectId) ?? {};
+export const setPreviewStorage = (projectId: string, s: Record<string, string>) => void previewStorage.set(projectId, s);
+export const clearPreviewStorage = (projectId: string) => void previewStorage.delete(projectId);
 
 /** Neutralize a closing `</script>`/`</style>` inside user text so the wrapping
  *  tag can't be terminated early. */
@@ -94,4 +188,12 @@ export function assembleDoc(files: WebFile[], opts?: { shim?: boolean }): string
   else doc += scriptTag;
 
   return doc;
+}
+
+/** Add a <script> AFTER everything in an assembled doc (after the student's
+ *  script), for the grader's behaviour probe. Replaces the LAST </body>. */
+export function appendBodyScript(doc: string, js: string): string {
+  const tag = `<script>\n${escClose(js, "script")}\n</script>`;
+  const i = doc.toLowerCase().lastIndexOf("</body>");
+  return i === -1 ? doc + tag : doc.slice(0, i) + tag + doc.slice(i);
 }
