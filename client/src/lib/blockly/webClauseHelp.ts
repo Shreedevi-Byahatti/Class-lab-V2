@@ -33,11 +33,11 @@ export const WEB_CLAUSE_HELP: Record<string, string> = {
   "css_rule:.done|text-decoration: line-through": "Missing: a style rule for .done with text-decoration: cross out (line-through).",
   "js_contains:remember();": "Missing: 💾 remember my tasks after I close it.",
   add_works:
-    "All the blocks are there, but pressing Add doesn't add the task yet. Check the order inside ▶ when the Add form is sent: 🚫 → 📥 → 🙈 → 🆕 → ✍️ → ➕ → 🧹.",
+    "All the blocks are there, but Add doesn't work right yet. Check the order inside ▶ when the Add form is sent: 🚫 → 📥 → 🙈 → 🆕 → ✍️ → ➕ → 🧹. (🙈 goes right after 📥, so an empty box adds nothing.)",
   crossoff_works:
-    "Tapping a task doesn't cross it off yet. ☑️ goes in script.js on its own, not inside ▶ when the Add form is sent.",
+    "Tapping a task doesn't cross it off yet. Use ONE ☑️ block, in script.js on its own, not inside ▶ when the Add form is sent.",
   remember_works:
-    "Your app doesn't bring tasks back yet. 💾 goes in script.js on its own, not inside ▶ when the Add form is sent.",
+    "Your app doesn't bring your tasks back right yet. Use ONE 💾 block, in script.js on its own, not inside ▶ when the Add form is sent.",
   preview_ok: "Your app hit an error when it opened. Check the order of your blocks.",
 };
 

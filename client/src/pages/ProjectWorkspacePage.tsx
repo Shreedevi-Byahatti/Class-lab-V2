@@ -1226,7 +1226,9 @@ export function ProjectWorkspacePage() {
           language: f.language,
           text: project?.codeBuffers[f.name] ?? "",
         }));
-        downloadWebApp(webFiles, project?.characterSheet?.planner_title);
+        // Filled like the phone (a child who skipped the pick must not ship a
+        // literal "{planner_title}").
+        downloadWebApp(previewFiles(webFiles), project?.characterSheet?.planner_title);
         stopTimer(projectId, task.id);
         markTaskComplete(projectId, task.id);
         unlockConcepts(task.conceptIds ?? [], projectId, task.id);

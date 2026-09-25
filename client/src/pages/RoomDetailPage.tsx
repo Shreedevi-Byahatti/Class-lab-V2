@@ -349,7 +349,13 @@ function MilestoneChip({ milestones, taskOrder, done, row }: { milestones: RoomM
   if (!milestones.length) return null;
   const last = taskOrder[taskOrder.length - 1];
   const shipped = !!last && done.includes(last);
-  const reached = [...milestones].reverse().find((m) => done.includes(m.taskId));
+  // Reached = the milestone step is done AND every earlier milestone is too:
+  // a child who jumped ahead to step 9 but never finished step 7 is not "Core".
+  let reached: RoomMilestone | undefined;
+  for (const m of milestones) {
+    if (!done.includes(m.taskId)) break;
+    reached = m;
+  }
   if (!shipped && !reached) return null;
   const label = shipped ? "🚀 Full project" : `🏁 ${reached!.level === "minimum" ? "Minimum" : "Core"}: ${reached!.title}`;
   const chip = (

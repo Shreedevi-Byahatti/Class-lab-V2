@@ -8,7 +8,8 @@
  * So before a Check is graded, the page runs the child's app in a HIDDEN,
  * throwaway sandboxed frame (same sandbox as the phone, never shown, never
  * saved) and does what a person would:
- *   1. types "ClassLab check" and presses Add       → add
+ *   1. presses Add with an EMPTY box (nothing may     → add
+ *      happen), then types "ClassLab check" + Add
  *   2. adds a second task, then taps the first       → crossoff
  *   3. closes the app and opens it again, with the   → remember
  *      storage it saved (the preview storage stand-in)
@@ -36,10 +37,21 @@ function probeScript(mode: "act" | "reopen"): string {
     try{
       var list=document.getElementById("list");
       if(${JSON.stringify(mode)}==="reopen"){
-        r.reopened=!!list && Array.prototype.some.call(list.children,function(li){ return li.textContent===TASK; });
+        // Each saved task back EXACTLY once: two 💾 blocks each restore the
+        // list, so it doubles on every reopen (1, 2, 4, 8…).
+        var count=function(t){ return list ? Array.prototype.filter.call(list.children,function(li){ return li.textContent===t; }).length : 0; };
+        r.reopened=count(TASK)===1 && count(TASK+" 2")===1;
       } else {
         var form=document.getElementById("add-form"), box=document.getElementById("new-item");
         if(form && box && list){
+          var send1=function(){ var e; try{ e=new SubmitEvent("submit",{bubbles:true,cancelable:true,submitter:form.querySelector("button")}); }catch(_){ e=new Event("submit",{bubbles:true,cancelable:true}); } form.dispatchEvent(e); return window.__classlabSubmit||{}; };
+          // First an EMPTY Add: the app must stop the reload AND add nothing.
+          // 🙈 above 🚫 returns before the reload is stopped (the page reloads
+          // and, before step 12, wipes the list); 🙈 after ➕ adds a blank row.
+          var start=list.children.length;
+          box.value="";
+          var se=send1();
+          var emptyOk=!!se.appStopped && !se.errored && list.children.length===start;
           var before=list.children.length;
           box.value=TASK;
           // Fire the send itself rather than requestSubmit(): Firefox sometimes
@@ -51,7 +63,7 @@ function probeScript(mode: "act" | "reopen"): string {
           catch(_){ ev=new Event("submit",{bubbles:true,cancelable:true}); }
           form.dispatchEvent(ev);
           var s=window.__classlabSubmit||{}, li=list.lastElementChild;
-          r.add=!!s.appStopped && !s.errored && list.children.length===before+1 && !!li && li.textContent===TASK;
+          r.add=emptyOk && !!s.appStopped && !s.errored && list.children.length===before+1 && !!li && li.textContent===TASK;
           if(r.add){
             // Add a SECOND task before tapping the first: ☑️ nested inside the
             // Add handler attaches one more click listener per Add, so after

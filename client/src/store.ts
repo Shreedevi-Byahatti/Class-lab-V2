@@ -27,6 +27,9 @@ import {
 } from "./lib/profile";
 import { CREDIT_COST, CREDIT_LABEL, CreditOp, STARTER_CREDITS, STUDENT_LIFETIME_CREDITS, TEACHER_DAILY_CREDITS } from "./lib/credits";
 
+/** Fired on window by markTaskComplete for a NEW completion: `{ projectId, taskId }`. */
+export const TASK_COMPLETE_EVENT = "classlab:task-complete";
+
 export type ConceptUnlock = {
   firstUnlockedAt: number;
   /** null = the student hasn't visited /concepts since this was unlocked
@@ -1094,9 +1097,11 @@ export const useStore = create<StoreState>()(
       markTaskComplete: (projectId, taskId) => {
         let firstCode = false;
         let awardXpThisCall = false;
+        let newlyDone = false;
         set((s) => {
           const p = s.projects[projectId] ?? newProject(projectId);
           if (p.completedTaskIds.includes(taskId)) return s;
+          newlyDone = true;
           // First-ever completed task (across all projects) = first-code badge
           const anyCompleted = Object.values(s.projects).some((proj) => proj.completedTaskIds.length > 0);
           if (!anyCompleted) firstCode = true;
@@ -1120,6 +1125,13 @@ export const useStore = create<StoreState>()(
         if (awardXpThisCall) get().awardXp(XP_AWARDS.taskComplete, "Task complete");
         if (firstCode) get().unlockBadge("first-code");
         get().tickStreak();
+        // "A child just finished this step, here, now." Hydration and server
+        // merges never come through markTaskComplete, so listeners (lesson
+        // milestones) can tell a live completion from stored progress without
+        // guessing from which step is current.
+        if (newlyDone && typeof window !== "undefined") {
+          window.dispatchEvent(new CustomEvent(TASK_COMPLETE_EVENT, { detail: { projectId, taskId } }));
+        }
       },
 
       unmarkTaskComplete: (projectId, taskId) =>
