@@ -698,11 +698,14 @@ export function ProjectWorkspacePage() {
 
   // runtime:"web": toasts go bottom-LEFT, off the phone preview's task list.
   // Reset on leave so every other lesson keeps bottom-right.
+  // Machine lessons too: the rail's bottom nav ("Next step →") and Anya's
+  // reaction sit bottom-right, and the level-up / badge / XP toasts covered both.
+  const toastsLeft = lesson?.runtime === "web" || !!lesson?.pyMachine;
   useEffect(() => {
-    if (lesson?.runtime !== "web") return;
+    if (!toastsLeft) return;
     useStore.getState().setToastCorner("left");
     return () => useStore.getState().setToastCorner("right");
-  }, [lesson?.runtime]);
+  }, [toastsLeft]);
 
   // codeLab: the artifact chain lives in Files (Assets → Code → Output), so the
   // panel opens as soon as there is something IN it — a first-timer must see
@@ -1001,7 +1004,9 @@ export function ProjectWorkspacePage() {
     // EXPAND the drawer if collapsed — "watch them pop out" must actually be
     // visible; a 32px tab strip hid every image/pdf result.
     setBottomTab("console");
-    setConsoleHeight((h) => (h < 80 ? preferredExpandedH.current : h));
+    // A machine lesson shows its result on the rail sheet; the log waits,
+    // collapsed, behind the Console tab's unread badge.
+    if (!lesson?.pyMachine) setConsoleHeight((h) => (h < 80 ? preferredExpandedH.current : h));
     try {
       if (activeTab.language !== "python") {
         setOutput((c) => [
@@ -1235,9 +1240,12 @@ export function ProjectWorkspacePage() {
         });
         // Python blocks: the sheet is part of the grade (see sheetCheck).
         const sheetGoal = pyBlockTask ? (activeTaskDef as { pySheet?: { goal?: SheetGoal } }).pySheet?.goal : undefined;
-        if (verdict.ok && sheetGoal) {
+        if (sheetGoal) {
           const answers = stdinAnswers ?? ((lesson as { pyMachine?: { answers?: string[] } } | undefined)?.pyMachine?.answers ?? []);
-          const sheet = sheetCheck(result.stdout, result.inputs, sheetGoal, answers);
+          const sheet = sheetCheck(result.stdout, result.inputs, sheetGoal, answers, code);
+          // The sheet's reason names the child's actual mistake ("row 7 x 8 is
+          // missing", "the call is INSIDE the def"); prefer it over the
+          // validator's generic "your output is missing: x 10 =".
           if (!sheet.complete) {
             verdict.ok = false;
             verdict.message = sheet.why;
@@ -1511,6 +1519,18 @@ export function ProjectWorkspacePage() {
   // The dragged height is still remembered — as the height to reopen AT, not as
   // a reason to be open. Opening is now always a deliberate act.
   const [consoleHeight, setConsoleHeight] = useState<number>(COLLAPSED_CONSOLE_H);
+  // Console tab badge = entries the child has NOT seen yet (normal console UX):
+  // everything logged while the drawer was open counts as read.
+  const [consoleSeen, setConsoleSeen] = useState(0);
+  const consoleOpenNow = consoleHeight > 80 && bottomTab === "console";
+  useEffect(() => {
+    if (consoleOpenNow || consoleEntries.length < consoleSeen) setConsoleSeen(consoleEntries.length);
+  }, [consoleOpenNow, consoleEntries.length, consoleSeen]);
+  const consoleUnread = consoleOpenNow ? 0 : consoleEntries.length - consoleSeen;
+  // Python-blocks machine lessons: the rail's Live preview band is an empty
+  // slot; PyBlockLab portals the homework sheet into it (its live-run and
+  // answer state stay inside PyBlockLab).
+  const [pySheetSlot, setPySheetSlot] = useState<HTMLDivElement | null>(null);
   const preferredExpandedH = useRef<number>(
     (() => {
       if (typeof window === "undefined") return 220;
@@ -2415,9 +2435,12 @@ export function ProjectWorkspacePage() {
   // console lives in CodeLabSidebar, not this strip; hero-comic-studio puts its
   // output in the rail (outputInRail); trainer/doodle keep their teacher-only
   // Tips strip through teacherStripOnly below, which is a separate flag.
+  // …plus a Python-blocks "machine" lesson (Times-Table Machine), laid out like
+  // planner: its live preview (the homework sheet) sits in the rail, so the run
+  // log goes HERE, collapsed until the child opens it (unread badge on the tab).
   const consolePanelVisible =
-    lesson.runtime === "web" &&
-    !lesson.outputInRail && !isMathStage && !isK2AgeBand(lesson.ageBand) && onCodeSurface;
+    ((lesson.runtime === "web" && !lesson.outputInRail) || !!lesson.pyMachine) &&
+    !isMathStage && !isK2AgeBand(lesson.ageBand) && onCodeSurface;
   // A trainer lesson has no console, but its teacher layer (step notes, the
   // key line, the solution) still needs a home: the same bottom strip, with
   // only the teacher-gated 💡 Tips tab on it. focusTeacherAllowed is false for
@@ -2757,7 +2780,10 @@ export function ProjectWorkspacePage() {
         lastRun={pyRun}
         machineTitle={lesson.pyMachine?.title}
         persona={lesson.pyMachine?.persona}
-        onContinue={pyContinue}
+        // In the rail layout the standard bottom nav carries the child on;
+        // the sheet keeps only Anya's reaction.
+        onContinue={lesson.pyMachine && pySheetSlot ? undefined : pyContinue}
+        sheetSlot={lesson.pyMachine ? pySheetSlot : null}
       />
       </Suspense>
     ) : null;
@@ -3010,7 +3036,7 @@ export function ProjectWorkspacePage() {
                   tint={tinyDesign ? "#10b981" : "var(--ctp-green)"}
                   light={tinyDesign}
                   onClick={() => toggleBottomPanel("console")}
-                  badge={consoleEntries.length > 0 ? consoleEntries.length : undefined}
+                  badge={consoleUnread > 0 ? consoleUnread : undefined}
                 />
               )}
               {/* Problems only appears when there IS a problem — a real crash /
@@ -3060,6 +3086,19 @@ export function ProjectWorkspacePage() {
           previewSlot={
             lesson.runtime === "web" ? (
               <PhonePreview ref={phonePreviewRef} onMessage={appendPreviewMsg} storageKey={projectId} explainReload={explainReload} />
+            ) : lesson.pyMachine ? (
+              <div className="mt-1 relative flex-1 min-h-[300px] flex flex-col" style={{ borderRadius: 12, overflow: "hidden", border: "1px solid #e6e3f0", background: "#fffdf5" }}>
+                <div ref={setPySheetSlot} className="flex-1 min-h-0 flex flex-col" />
+                {!isPyBlocksStep || activeTabId !== PSEUDO_TAB.applab ? (
+                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-6 text-center" style={{ background: "#fffdf5" }}>
+                    <span className="text-3xl" aria-hidden>🧮</span>
+                    <span className="text-[13px] font-extrabold" style={{ color: "#334155" }}>{lesson.pyMachine.title}</span>
+                    <span className="text-[12px]" style={{ color: "#64748b" }}>
+                      {isPyBlocksStep ? "Open BlockLab and the Machine runs your blocks here, live." : "The Machine runs here, live, on every build step."}
+                    </span>
+                  </div>
+                ) : null}
+              </div>
             ) : lesson.outputInRail ? (
               // comic-code: the run output console sits in the pinned band where a
               // web lesson shows its phone preview, so the code rail matches planner.

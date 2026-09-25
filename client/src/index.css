@@ -688,6 +688,7 @@ a:not([class]):hover { text-decoration: underline; color: var(--ctp-sapphire, #7
  * web block canvas AND the AppLab BlockLab (P0.2: the Console panel now shows on
  * AppLab block lessons too, and the z-70 toolbox was clipping its left edge). */
 .web-block-lab .injectionDiv,
+.py-block-lab .injectionDiv,
 .applab-merged-toolbox .injectionDiv {
   isolation: isolate;
 }

@@ -81,8 +81,15 @@ const snap = async (name) => page.screenshot({ path: `${OUT}/${String(++n).padSt
 const step = async () => (await page.getByText(/Step \d+ of \d+/).first().innerText().catch(() => "?")).trim();
 const header = async () => (await page.locator(".py-block-lab span.text-xs").allInnerTexts().catch(() => [])).join(" / ").trim();
 const lastConsole = async () => { const t = await page.locator("aside").first().innerText().catch(() => ""); return t.split("\n").filter(Boolean).slice(-4).join(" ⏎ "); };
+// The rail (aside) has its own standard nav whose → is ALSO named "Next step"
+// (same as SproutSidebar); centre clicks must not hit it, and the rail's main
+// "Next step →" pill is clicked explicitly via railNext().
 async function click(name, exact = false) {
-  const b = page.getByRole("button", { name, exact }).first();
+  const b = page.locator("button:not(aside button)").and(page.getByRole("button", { name, exact })).first();
+  try { await b.click(); await page.waitForTimeout(700); return true; } catch { return false; }
+}
+async function railNext() {
+  const b = page.locator("aside").getByRole("button", { name: /Next step\s+→/ }).first();
   try { await b.click(); await page.waitForTimeout(700); return true; } catch { return false; }
 }
 async function nextStep() { const ok = await click("Next step"); return ok; }
@@ -99,7 +106,7 @@ await page.goto(PAGE_URL, { waitUntil: "domcontentloaded", timeout: 60000 });
 await page.waitForTimeout(3000);
 await click("Let's gooo →");
 const byId = Object.fromEntries(lesson.tasks.map((t) => [t.id, t]));
-const sheetStatus = async () => (await page.locator(".py-block-lab .pym-lamp").first().locator("xpath=../..").innerText().catch(() => "")).replace(/\s+/g, " ").trim();
+const sheetStatus = async () => (await page.locator(".pym-lamp").first().locator("xpath=../..").innerText().catch(() => "")).replace(/\s+/g, " ").trim();
 
 /** Page a step's slides: answer each question with its correct option, then
  *  press the slide player's forward button until `until` appears or the step changes. */
@@ -136,7 +143,7 @@ for (const [id, tag] of [["say-hello", "s2"], ["let-anya-choose", "s3"], ["ten-l
   await run();
   console.log(`${tag} after check:`, await step(), "| sheet:", JSON.stringify((await sheetStatus()).slice(0, 120)));
   await snap(`${tag}-done`);
-  console.log(`${tag} sheet Next:`, await click(/^Next: /), "→", await step());
+  console.log(`${tag} sheet Next:`, await railNext(), "→", await step());
 }
 
 // 5 checkpoint (story panel + 3 questions) → the Machine v1 rank card
@@ -159,7 +166,7 @@ for (const [id, tag] of [["build-the-function", "s6"], ["any-part-of-the-table",
   await run();
   console.log(`${tag} after check:`, await step(), "| sheet:", JSON.stringify((await sheetStatus()).slice(0, 120)));
   await snap(`${tag}-done`);
-  console.log(`${tag} sheet Next:`, await click(/^Next: /), "→", await step());
+  console.log(`${tag} sheet Next:`, await railNext(), "→", await step());
 }
 
 // 9 finale

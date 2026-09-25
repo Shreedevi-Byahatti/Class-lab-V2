@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import * as Blockly from "blockly/core";
 // Never call Blockly.inject() directly: injectBlockly() pins the stylesheet order.
 import { injectBlockly } from "@/lib/blockly/inject";
@@ -58,6 +59,10 @@ export interface PyBlockLabProps {
   /** Set when this step is done and the next one is a reading page: the machine
    *  card shows a "Next →" button instead of the page jumping away. */
   onContinue?: { label: string; go: () => void };
+  /** The rail's Live preview slot (planner layout). When given, the homework
+   *  sheet renders THERE and the canvas gets the whole centre; the Python is a
+   *  hidden-by-default side column ("See the code"). */
+  sheetSlot?: HTMLElement | null;
 }
 
 /** Dragging a block moves THAT line; the lines below close the gap. Blockly's
@@ -132,7 +137,7 @@ function buildLineMap(text: string, ws: Blockly.Workspace): Record<string, Range
   return map;
 }
 
-export function PyBlockLab({ projectId, toolbox, initialBlocks, starterBlocks, onSource, onSaveBlocks, onCheck, running, checkMsg, hints, teacherSolutionBlocks, teacherKey, teacherKeyAllowed = false, lastRun, runLive, sheetGoal = "table", defaultAnswers, machineTitle, persona, onContinue }: PyBlockLabProps) {
+export function PyBlockLab({ projectId, toolbox, initialBlocks, starterBlocks, onSource, onSaveBlocks, onCheck, running, checkMsg, hints, teacherSolutionBlocks, teacherKey, teacherKeyAllowed = false, lastRun, runLive, sheetGoal = "table", defaultAnswers, machineTitle, persona, onContinue, sheetSlot }: PyBlockLabProps) {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   // Narrow host (tablet / small laptop): the code panel stacks UNDER the canvas
@@ -162,7 +167,7 @@ export function PyBlockLab({ projectId, toolbox, initialBlocks, starterBlocks, o
   const wsRef = useRef<Blockly.WorkspaceSvg | null>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const mapRef = useRef<Record<string, Range>>({});
-  const [showCode, setShowCode] = useState(true);
+  const [showCode, setShowCode] = useState(false);
   const [code, setCode] = useState("");
   const [hl, setHl] = useState<Range | null>(null);
   const [childBlocks, setChildBlocks] = useState(0);
@@ -350,6 +355,42 @@ export function PyBlockLab({ projectId, toolbox, initialBlocks, starterBlocks, o
     codeScrollRef.current?.querySelector(".pbl-line.err")?.scrollIntoView({ block: "nearest" });
   }, [errLine, showCode, shown?.id]);
 
+  const sheetNode = (
+    <PySheet
+      run={shown}
+      busy={liveBusy || !!running}
+      goal={sheetGoal}
+      title={machineTitle ?? "Your program"}
+      persona={persona}
+      prompts={prompts}
+      answers={answers}
+      onAnswer={(i, v) => { setCheckFresh(false); setAnswers((a) => { const n = [...a]; n[i] = v; return n; }); }}
+      // Offered whenever this step is COMPLETE (the page only passes it
+      // then), even after the child tinkers and the sheet goes live again.
+      onContinue={onContinue}
+    />
+  );
+  const codeNode = (cls: string) => (
+    <div ref={codeScrollRef} className={cls + " shrink-0 border-slate-700 overflow-auto bg-[#1e1e2e] text-[12px] leading-[1.6] font-mono pb-2 scroll-pt-12"}>
+      {/* No top padding on the scroller: a sticky header sits BELOW it, and
+          scrolled lines showed through that gap above "main.py". */}
+      <div className="px-3 pt-2 pb-1 mb-1 sticky top-0 z-10 bg-[#181825]">
+        <div className="font-bold" style={{ color: "#a6e3a1" }}>main.py</div>
+        <div className="text-[10px] font-sans font-normal text-slate-400">Real Python. Every block you drop is one line. Tap a block to find its line.</div>
+      </div>
+      {(lines.length ? lines : [""]).map((ln, i) => {
+        const on = !!hl && i >= hl[0] && i <= hl[1];
+        const err = errLine === i;
+        return (
+          <div key={i} className={"pbl-line px-3 whitespace-pre flex" + (on ? " hl" : "") + (err ? " err" : "")} style={err ? { background: "rgba(239,68,68,0.28)", boxShadow: "inset 3px 0 0 #f87171", color: "#fff1f2" } : on ? { background: "rgba(59,130,246,0.30)", boxShadow: "inset 2px 0 0 #89b4fa", color: "#f5f3ff" } : { color: "#cdd6f4" }}>
+            <span className="w-7 shrink-0 text-right pr-3 select-none" style={{ color: "#585b70" }}>{i + 1}</span>
+            <span>{ln.length ? ln : " "}</span>
+          </div>
+        );
+      })}
+    </div>
+  );
+
   return (
     <div ref={rootRef} className="py-block-lab flex-1 min-h-0 flex flex-col bg-white">
       <div className="flex items-center gap-2 px-3 py-2 border-b border-slate-200 shrink-0 min-w-0">
@@ -414,7 +455,7 @@ export function PyBlockLab({ projectId, toolbox, initialBlocks, starterBlocks, o
             onClick={() => setShowCode((s) => !s)}
             className="text-xs font-semibold px-2.5 py-1.5 rounded-md border border-slate-200 text-slate-600 hover:bg-slate-50 whitespace-nowrap"
           >
-            {showCode ? "Hide code" : "</> See the Python"}
+            {showCode ? "Hide code" : "</> See the code"}
           </button>
           <button
             onClick={handleCheck}
@@ -464,46 +505,21 @@ export function PyBlockLab({ projectId, toolbox, initialBlocks, starterBlocks, o
             </div>
           )}
         </div>
-        {/* The always-visible output: Anya's homework sheet, the Python under it. */}
-        {/* Narrow (tablet): the column goes UNDER the canvas and turns sideways,
-            sheet | code, so the sheet keeps its full height for the rows. */}
-        <div className={(narrow ? "h-[52%] min-h-[300px] w-full border-t flex-row" : "w-[42%] min-w-[340px] max-w-[560px] border-l flex-col") + " shrink-0 border-slate-200 flex min-h-0"}>
-          <div className="flex-1 min-h-0 min-w-0">
-            <PySheet
-              run={shown}
-              busy={liveBusy || !!running}
-              goal={sheetGoal}
-              title={machineTitle ?? "Your program"}
-              persona={persona}
-              prompts={prompts}
-              answers={answers}
-              onAnswer={(i, v) => { setCheckFresh(false); setAnswers((a) => { const n = [...a]; n[i] = v; return n; }); }}
-              // Offered whenever this step is COMPLETE (the page only passes it
-              // then), even after the child tinkers and the sheet goes live again.
-              onContinue={onContinue}
-            />
-          </div>
-        {showCode && (
-          <div ref={codeScrollRef} className={(narrow ? "w-[40%] h-full border-l" : "h-[30%] min-h-[110px] border-t") + " shrink-0 border-slate-700 overflow-auto bg-[#1e1e2e] text-[12px] leading-[1.6] font-mono pb-2 scroll-pt-12"}>
-            {/* No top padding on the scroller: a sticky header sits BELOW it, and
-                scrolled lines showed through that gap above "main.py". */}
-            <div className="px-3 pt-2 pb-1 mb-1 sticky top-0 z-10 bg-[#181825]">
-              <div className="font-bold" style={{ color: "#a6e3a1" }}>main.py</div>
-              <div className="text-[10px] font-sans font-normal text-slate-400">Real Python. Every block you drop is one line. Tap a block to find its line.</div>
-            </div>
-            {(lines.length ? lines : [""]).map((ln, i) => {
-              const on = !!hl && i >= hl[0] && i <= hl[1];
-              const err = errLine === i;
-              return (
-                <div key={i} className={"pbl-line px-3 whitespace-pre flex" + (on ? " hl" : "") + (err ? " err" : "")} style={err ? { background: "rgba(239,68,68,0.28)", boxShadow: "inset 3px 0 0 #f87171", color: "#fff1f2" } : on ? { background: "rgba(59,130,246,0.30)", boxShadow: "inset 2px 0 0 #89b4fa", color: "#f5f3ff" } : { color: "#cdd6f4" }}>
-                  <span className="w-7 shrink-0 text-right pr-3 select-none" style={{ color: "#585b70" }}>{i + 1}</span>
-                  <span>{ln.length ? ln : " "}</span>
-                </div>
-              );
-            })}
+        {sheetSlot ? (
+          // Planner layout: sheet in the rail, code as a hidden-by-default column.
+          <>
+            {createPortal(sheetNode, sheetSlot)}
+            {showCode && <div className={(narrow ? "h-[40%] w-full border-t" : "w-80 border-l") + " shrink-0 border-slate-200 flex min-h-0"}>{codeNode("h-full w-full")}</div>}
+          </>
+        ) : (
+          /* Legacy layout (no rail slot): the sheet beside the canvas, the Python
+             under it. Narrow (tablet): the column goes UNDER the canvas and turns
+             sideways, sheet | code, so the sheet keeps its full height. */
+          <div className={(narrow ? "h-[52%] min-h-[300px] w-full border-t flex-row" : "w-[42%] min-w-[340px] max-w-[560px] border-l flex-col") + " shrink-0 border-slate-200 flex min-h-0"}>
+            <div className="flex-1 min-h-0 min-w-0">{sheetNode}</div>
+            {showCode && codeNode(narrow ? "w-[40%] h-full border-l" : "h-[30%] min-h-[110px] border-t")}
           </div>
         )}
-        </div>
       </div>
     </div>
   );
