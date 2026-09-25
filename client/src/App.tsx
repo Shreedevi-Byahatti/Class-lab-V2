@@ -67,7 +67,17 @@ export default function App() {
   // Reconcile the credit wallet to the current role: student-demo gets 25 once
   // (lifetime), teacher/admin gets 600/day (auto-resets daily). Runs on mount;
   // session changes (play-link login / exit) reload the app, re-running this.
-  useEffect(() => { syncRoleCredits(); }, [syncRoleCredits]);
+  const loadServerCredits = useStore((s) => s.loadServerCredits);
+  // A student's credits are the server's number (migration 021); the browser
+  // wallet stays only if the server has none yet.
+  useEffect(() => { syncRoleCredits(); void loadServerCredits(); }, [syncRoleCredits, loadServerCredits]);
+  // ...and again whenever the tab comes back, so credits added from the
+  // backend show up without a reload.
+  useEffect(() => {
+    const refresh = () => { if (document.visibilityState === "visible") void loadServerCredits(); };
+    document.addEventListener("visibilitychange", refresh);
+    return () => document.removeEventListener("visibilitychange", refresh);
+  }, [loadServerCredits]);
 
   // Student liveness heartbeat, pings /api/play/ping every ~15s while a
   // student session is active + the tab is visible, keeping students.last_seen_at

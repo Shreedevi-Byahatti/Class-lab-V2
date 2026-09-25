@@ -406,10 +406,30 @@ export function ProjectWorkspacePage() {
     // re-uses this fetch.
     let cancelled = false;
     void import(`@/data/projects/${projectId}.json`)
-      .then((m) => {
+      .then(async (m) => {
         if (cancelled) return;
         const ageBand = (m.default as { ageBand?: string }).ageBand;
-        if (unlockToll(projectId, ageBand, routeStudent).free) { setUnlockBlocked(false); return; }
+        if (unlockToll(projectId, ageBand, routeStudent).free) { setUnlockBlocked(false); return; } // K-2, or a paid student's own unlocked paid lesson: no charge, so no server call
+        // A student's unlock is decided by the SERVER, keyed by lesson: the
+        // same lesson is charged once, on any device.
+        if (isStudentSession()) {
+          const st = useStore.getState();
+          if (st.profile.credits.mode !== "server") await st.loadServerCredits();
+          const unlock = () => useStore.getState().spendCreditsNow("project-unlock", projectId, `Unlocked ${projectId}`);
+          let r = await unlock();
+          // No answer: the charge may already have landed, so retry with the
+          // SAME key (it cannot charge twice) and never fall back to the
+          // browser wallet, which would charge again under a new key.
+          if (r === "error") r = await unlock();
+          if (cancelled) return;
+          if (r === "paid") { setUnlockBlocked(false); return; }
+          if (r === "insufficient") { setUnlockBlocked(true); return; }
+          // Still no answer: let the child in. A class locked out by our own
+          // outage is worse than one uncharged unlock.
+          if (r === "error") { setUnlockBlocked(false); return; }
+          // "unavailable": the server has no credits yet, so the browser
+          // wallet below decides, exactly as before.
+        }
         if (!canAfford("project-unlock")) { setUnlockBlocked(true); return; }
         spendCredits("project-unlock", `Unlocked ${projectId}`);
         setUnlockBlocked(false);
@@ -1990,7 +2010,8 @@ export function ProjectWorkspacePage() {
         <div className="text-5xl mb-3">💎</div>
         <div className="text-xl font-extrabold mb-2">Not enough credits to unlock this project</div>
         <div className="text-[13px] mb-4" style={{ color: "var(--ctp-subtext0)" }}>
-          Each new project costs <strong>5 credits</strong> to unlock. Refresh your wallet from the 💎 pill in the top nav.
+          Each new project costs <strong>5 credits</strong> to unlock.{" "}
+          {isStudentSession() ? "Ask your teacher or parent for more credits." : "Your credits refill tomorrow."}
         </div>
       </div>
     );
