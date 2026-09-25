@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useStore } from "@/store";
 import { BADGES } from "@/lib/profile";
+import { isStudentSession } from "@/lib/studentSession";
 import { Confetti } from "./Confetti";
 
 /**
@@ -160,7 +161,7 @@ function Toast({ toast }: { toast: ReturnType<typeof useStore.getState>["toasts"
             Out of credits
           </div>
           <div className="text-[11px]" style={{ color: "var(--ctp-subtext1)" }}>
-            Click the 💎 pill in the top nav → Refresh starter credits.
+            {isStudentSession() ? "Ask your teacher or parent for more credits." : "Your credits refill tomorrow."}
           </div>
         </div>
       </div>
