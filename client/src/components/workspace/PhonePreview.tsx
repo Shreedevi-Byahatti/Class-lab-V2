@@ -40,6 +40,8 @@ function hashDoc(s: string): string {
 /** An acted-out reload remounts the app; the child's own code decides whether
  *  it happens, so cap it (a loop of sends must not become a remount storm). */
 const RELOAD_MIN_GAP_MS = 1000;
+const RELOAD_LOOP_WINDOW_MS = 10_000;
+const RELOAD_LOOP_MAX = 3;
 const BANNER_MS = 6000;
 const BIG_SCALE = 1.6;
 
@@ -69,6 +71,7 @@ export const PhonePreview = forwardRef<PhonePreviewHandle, Props>(
     const [big, setBig] = useState(false);
     const [hasMemory, setHasMemory] = useState(() => Object.keys(getPreviewStorage(storageKey)).length > 0);
     const lastReloadAt = useRef(0);
+    const recentReloads = useRef<number[]>([]);
     const outerRef = useRef<HTMLDivElement | null>(null);
     const [outerH, setOuterH] = useState<number | null>(null);
     // Per-run resolution: `errored` flips if the shim posts an error before "loaded".
@@ -153,6 +156,13 @@ export const PhonePreview = forwardRef<PhonePreviewHandle, Props>(
           const now = Date.now();
           if (now - lastReloadAt.current < RELOAD_MIN_GAP_MS) return;
           lastReloadAt.current = now;
+          // An app that sends its own form as it opens would reload forever.
+          // After a few in a row, stop acting it out and say so.
+          recentReloads.current = [...recentReloads.current.filter((t) => now - t < RELOAD_LOOP_WINDOW_MS), now];
+          if (recentReloads.current.length > RELOAD_LOOP_MAX) {
+            setBanner("Your app keeps reloading by itself, so the preview stopped. Check your code, then tap ↻ Restart app.");
+            return;
+          }
           let errored = false;
           try { errored = JSON.parse(typeof d.text === "string" ? d.text : "{}")?.errored === true; } catch { /* default */ }
           setBanner(explainReload({ errored }));
@@ -183,7 +193,7 @@ export const PhonePreview = forwardRef<PhonePreviewHandle, Props>(
 
     // "Close the app and open it again": a fresh window of the same source.
     // What the app saved comes back only if the child's code remembers it.
-    const restart = () => { setBanner(null); mount(); };
+    const restart = () => { setBanner(null); recentReloads.current = []; mount(); };
 
     // Bigger = a style change on the SAME element (never a portal/reparent,
     // which would reload the iframe and lose the running app). The outer box

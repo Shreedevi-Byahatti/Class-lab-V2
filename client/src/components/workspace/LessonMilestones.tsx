@@ -17,14 +17,14 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useStore } from "@/store";
 import { MilestoneCard } from "@/components/profile/MilestoneCelebration";
-import { assembleDoc, type WebFile } from "@/lib/webPreview";
+import { assembleDoc, fillPreviewPlaceholders, previewDefaults, type WebFile } from "@/lib/webPreview";
 import { downloadWebApp } from "@/lib/webDownload";
 
 type Milestone = { level: "minimum" | "core"; over: string; title: string; sub: string; built: string[]; next: string[] };
 type LessonLike = {
   runtime?: string;
   files?: { name: string; language: string }[];
-  tasks: { id: string; milestone?: Milestone }[];
+  tasks: { id: string; milestone?: Milestone; cta?: { fields?: { key: string; default?: string }[] } }[];
 };
 
 // Chip colours in the order the app is built: structure, style, behaviour.
@@ -44,14 +44,20 @@ export function LessonMilestones({ lesson, projectId }: { lesson: LessonLike; pr
   // The step the child was ON before this render. A Check completes the
   // current step and moves on in one tick, so "just done here" = that step.
   const onStep = useRef<string | null>(null);
+  // Hydration's server merge and its projectHydrated flag are two store
+  // writes that can land in ONE render. So the render where hydration flips
+  // is still "loading": rebuild the baseline there, count from the next one.
+  const wasHydrated = useRef(false);
 
   const completed = project?.completedTaskIds;
   const current = project?.currentTaskId ?? null;
   useEffect(() => {
     const was = onStep.current;
     onStep.current = current;
+    const settled = wasHydrated.current;
+    wasHydrated.current = hydrated;
     if (!completed) return;
-    if (!hydrated || !seen.current) { seen.current = new Set(completed); return; }
+    if (!hydrated || !settled || !seen.current) { seen.current = new Set(completed); return; }
     for (const t of lesson.tasks) {
       if (!t.milestone || seen.current.has(t.id) || !completed.includes(t.id)) continue;
       if (t.id !== was && t.id !== current) continue; // arrived from elsewhere, not done here
@@ -69,6 +75,8 @@ export function LessonMilestones({ lesson, projectId }: { lesson: LessonLike; pr
   const { m } = active;
   const isWeb = lesson.runtime === "web";
   const files: WebFile[] = (lesson.files ?? []).map((f) => ({ name: f.name, language: f.language, text: project.codeBuffers[f.name] ?? "" }));
+  // The snapshot shows what the phone shows (pick, else the lesson defaults).
+  const shown = fillPreviewPlaceholders(files, previewDefaults(lesson.tasks), project.characterSheet ?? {});
   const title = project.characterSheet?.planner_title;
 
   // The child's own app as it is right now: a still snapshot (no scripts, so
@@ -77,7 +85,7 @@ export function LessonMilestones({ lesson, projectId }: { lesson: LessonLike; pr
     <iframe
       title="Your app so far"
       sandbox=""
-      srcDoc={assembleDoc(files, { shim: false })}
+      srcDoc={assembleDoc(shown, { shim: false })}
       tabIndex={-1}
       style={{ width: 216, height: 200, border: 0, display: "block", background: "#fff", pointerEvents: "none" }}
     />

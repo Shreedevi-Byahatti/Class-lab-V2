@@ -14,7 +14,7 @@ import { SproutSidebar } from "@/components/workspace/SproutSidebar";
 import { ShellSidebar } from "@/components/workspace/ShellSidebar";
 import { CodeLabSidebar } from "@/components/workspace/CodeLabSidebar";
 import { PhonePreview, type PhonePreviewHandle, type PreviewMsg, type ReloadInfo } from "@/components/workspace/PhonePreview";
-import { assembleDoc, type WebFile } from "@/lib/webPreview";
+import { assembleDoc, fillPreviewPlaceholders, previewDefaults, type WebFile } from "@/lib/webPreview";
 import { probeWebApp } from "@/lib/webBehaviour";
 import { downloadWebApp } from "@/lib/webDownload";
 import { parseValidatorRule } from "@/lib/validatorOps";
@@ -744,14 +744,9 @@ export function ProjectWorkspacePage() {
   // fills them. EVERY preview caller goes through here, so the same source
   // always assembles to the same doc (PhonePreview dedupes by hash).
   function previewFiles(files: WebFile[]): WebFile[] {
-    const defaults: Record<string, string> = {};
-    for (const t of lesson?.tasks ?? []) {
-      for (const f of t.cta?.fields ?? []) if (f.default) defaults[f.key] = f.default;
-    }
+    const defaults = previewDefaults(lesson?.tasks ?? []);
     if (!Object.keys(defaults).length) return files;
-    const sheet = { ...defaults };
-    for (const [k, v] of Object.entries(project?.characterSheet ?? {})) if (v) sheet[k] = v;
-    return files.map((f) => ({ ...f, text: fillTemplate(f.text, sheet) }));
+    return fillPreviewPlaceholders(files, defaults, project?.characterSheet ?? {});
   }
   function previewDoc(files: WebFile[]): string {
     return assembleDoc(previewFiles(files));
@@ -828,7 +823,7 @@ export function ProjectWorkspacePage() {
               ok: false,
               text: help
                 ? `Not done yet. ${help}`
-                : "Not done yet — peek at the 💡 hints, add the missing block, then tap ✓ Check again.",
+                : "Not done yet. Peek at the 💡 hints, add the missing block, then tap ✓ Check again.",
             });
           }
           setOutput((c) => [
