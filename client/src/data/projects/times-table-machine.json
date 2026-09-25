@@ -53,35 +53,35 @@
           {
             "type": "story",
             "image": "/demo/ttm/onb-1-homework.png",
-            "imageDescription": "Anya, seven, slumped at the kitchen table at night over a page of homework.",
-            "caption": "Meet Anya.\nShe is seven.",
+            "imageDescription": "Anya sits alone at the kitchen table late at night, chin on her fist, surrounded by stacks of worksheets.",
+            "caption": "Meet Anya.\nIt is late.",
             "say": "This is your little cousin Anya. Every night her teacher sets the same homework: write out a whole times table by hand, all ten lines. Tonight it is the sevens, and her pencil is only on line four."
           },
           {
             "type": "story",
             "image": "/demo/ttm/onb-2-tower.png",
-            "imageDescription": "A tower of homework sheets rising to the ceiling above tiny Anya.",
+            "imageDescription": "Anya looks up at towers of worksheets rising like skyscrapers in her dark bedroom.",
             "caption": "Night after night.\nTable after table.",
             "say": "Tomorrow the eights. Then the nines, then the twelves. The pile of homework is getting taller than Anya."
           },
           {
             "type": "story",
             "image": "/demo/ttm/onb-3-idea.png",
-            "imageDescription": "Arjun grins in the kitchen doorway with his laptop while Anya looks up hopefully.",
+            "imageDescription": "Arjun leans in the doorway with his laptop and a half-smile while Anya looks up from her worksheets.",
             "caption": "Then Arjun has an idea.",
             "say": "You are Arjun, her big cousin. You lean in the doorway with your laptop and say the thing every programmer says: I could make the computer do that."
           },
           {
             "type": "story",
             "image": "/demo/ttm/onb-4-blocks.png",
-            "imageDescription": "Coloured code blocks fly out of Arjun's laptop and start to build a friendly machine.",
+            "imageDescription": "Glowing code blocks stream out of Arjun's laptop and snap into a half-built machine in his rooftop workshop.",
             "caption": "Blocks become Python.",
             "say": "You will not type any code. You will snap coloured blocks together, and every block you drop becomes one real line of Python."
           },
           {
             "type": "story",
             "image": "/demo/ttm/onb-5-machine.png",
-            "imageDescription": "The finished Machine prints a long paper roll while Anya leaps to catch it.",
+            "imageDescription": "The finished Machine fires a long paper ribbon across the workshop; Anya catches it while Arjun leans on the bench.",
             "caption": "The Times-Table Machine!",
             "say": "Anya types a number, and the Machine prints the whole table before she can blink. Tonight you build it, one block at a time."
           },
@@ -171,7 +171,7 @@
           {
             "type": "story",
             "image": "/demo/ttm/p-wake.png",
-            "imageDescription": "Arjun presses the Machine's power button; its lamps light up and its screen face smiles; Anya claps.",
+            "imageDescription": "Arjun throws the Machine's power switch; its lamps and teal visor flare on while Anya watches.",
             "caption": "Switch the Machine on.",
             "say": "Every machine starts by saying hello. In Python, a program speaks with print."
           },
@@ -288,7 +288,7 @@
           {
             "type": "story",
             "image": "/demo/ttm/p-asks.png",
-            "imageDescription": "The Machine leans toward Anya, who presses a key on a chunky keypad; Arjun watches.",
+            "imageDescription": "The Machine turns its visor toward Anya, who presses a key on its keypad; Arjun watches from his laptop.",
             "caption": "The Machine asks Anya.",
             "say": "Anya cannot change your code. So the Machine has to ask her which table she wants, and remember what she says."
           },
@@ -425,7 +425,7 @@
           {
             "type": "story",
             "image": "/demo/ttm/p-tired.png",
-            "imageDescription": "Arjun is half buried under ten identical orange blocks while Anya giggles and the Machine looks worried.",
+            "imageDescription": "At 2 a.m. Arjun slumps at his desk under a wall of identical orange cards while Anya raises an eyebrow.",
             "caption": "Ten print blocks?\nToo many!",
             "say": "Arjun tried it the long way: one print block for every row. Ten blocks, ten times the work, and one typo breaks it. There must be a better way."
           },
@@ -502,7 +502,7 @@
           {
             "type": "story",
             "image": "/demo/ttm/p-check.png",
-            "imageDescription": "Anya inspects the Machine with goggles and a magnifying glass while Arjun holds a clipboard.",
+            "imageDescription": "The Machine stands under a spotlight while Anya inspects a printout with a magnifying glass and Arjun holds a tablet.",
             "caption": "Test day for\nMachine v1.",
             "say": "Before the Machine gets its upgrade, Anya tests it. Three quick questions. Get them right and Machine v1 is official."
           },
@@ -685,7 +685,7 @@
           {
             "type": "story",
             "image": "/demo/ttm/p-many.png",
-            "imageDescription": "Anya waves three different homework sheets at the Machine, whose screen shows dizzy spiral eyes.",
+            "imageDescription": "Anya holds three worksheets up to the Machine, whose visor flashes red as smoke rises from a vent.",
             "caption": "Three tables\nat once?",
             "say": "Now Anya has three tables to do. Building the whole loop three times would make a very long program. The Machine needs one recipe it can use again and again."
           },
@@ -914,7 +914,7 @@
           {
             "type": "story",
             "image": "/demo/ttm/p-short.png",
-            "imageDescription": "The Machine's strip of gold bars stops one short; Anya points at the empty gap and Arjun facepalms.",
+            "imageDescription": "The Machine's strip of gold bars stops one short; Anya points at the empty gap and Arjun winces.",
             "caption": "Oops, one row short!",
             "say": "Arjun's first try stopped at row 7, not row 8. range stops just BEFORE its end number. So to reach 8, the end has to be 8 + 1."
           },
@@ -1152,7 +1152,7 @@
           {
             "type": "story",
             "image": "/demo/ttm/p-wind.png",
-            "imageDescription": "Wind blows glowing answer tokens out of the window; Anya leaps to catch them.",
+            "imageDescription": "Wind blows the glowing answer tokens out of the window; Anya lunges for them and Arjun grabs the frame.",
             "caption": "Printed, then gone.",
             "say": "Printing shows the answers, then they are gone. Anya wants to KEEP them, to add them up and check them later. The Machine needs a place to store every one."
           },
@@ -1279,9 +1279,9 @@
           {
             "type": "celebrate",
             "image": "/demo/ttm/p-finale.png",
-            "imageDescription": "Anya proudly shows her starred homework at school while Arjun and the Machine wave through the window.",
+            "imageDescription": "Anya walks out of class with her starred homework while classmates stare and Arjun salutes beside the Machine.",
             "caption": "Homework done.\nGold star!",
-            "say": "The next morning Anya's homework has a gold star, and the whole class wants to know her secret. Through the window, Arjun and the Machine wave. You built that."
+            "say": "The next morning Anya's homework has a gold star, and the whole class wants to know her secret. Down the corridor, Arjun and the Machine are waiting. You built that."
           },
           {
             "type": "recap",
@@ -1302,7 +1302,7 @@
           {
             "type": "story",
             "image": "/demo/ttm/onb-5-machine.png",
-            "imageDescription": "The Machine prints a long paper roll while Anya leaps to catch it and Arjun cheers.",
+            "imageDescription": "The Machine fires a long paper ribbon; Anya catches it while Arjun leans on the bench, proud.",
             "caption": "The Machine is yours.",
             "say": "What else is boring and repeated in your day? A machine could do that too. That is your next program."
           }
