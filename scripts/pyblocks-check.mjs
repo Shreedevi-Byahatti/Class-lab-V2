@@ -31,7 +31,7 @@ import { spawnSync } from "node:child_process";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { PyBlockly, generatePython, pyToolboxBlockTypes } from "../client/src/lib/blockly/blocks-python.ts";
-import { parseValidatorRule } from "../client/src/lib/validatorOps.ts";
+import { parseValidatorRule, parseCallRequirement } from "../client/src/lib/validatorOps.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PROJECTS = resolve(HERE, "../client/src/data/projects");
@@ -70,22 +70,23 @@ function runPython(code) {
   return { ok: r.status === 0, stdout: r.stdout ?? "", stderr: r.stderr ?? "" };
 }
 
-/** Mirror of pyodide.ts astInspect: defs, called names (Name or Attribute), constructs. */
+/** Mirror of pyodide.ts astInspect: defs, called names (Name or Attribute; one
+ *  entry per call site, so require_call:name*N can count), constructs. */
 const AST_PROBE = `
 import ast, sys, json
 tree = ast.parse(sys.stdin.read())
-defs, calls, constructs = set(), set(), set()
+defs, calls, constructs = set(), [], set()
 for n in ast.walk(tree):
     if isinstance(n, ast.FunctionDef): defs.add(n.name)
     elif isinstance(n, ast.Call):
         f = n.func
-        if isinstance(f, ast.Name): calls.add(f.id)
-        elif isinstance(f, ast.Attribute): calls.add(f.attr)
+        if isinstance(f, ast.Name): calls.append(f.id)
+        elif isinstance(f, ast.Attribute): calls.append(f.attr)
     elif isinstance(n, ast.For): constructs.add("for")
     elif isinstance(n, ast.While): constructs.add("while")
     elif isinstance(n, ast.If): constructs.add("if")
     elif isinstance(n, (ast.ListComp, ast.DictComp, ast.SetComp, ast.GeneratorExp)): constructs.add("comprehension")
-print(json.dumps({"defs": sorted(defs), "calls": sorted(calls), "constructs": sorted(constructs)}))
+print(json.dumps({"defs": sorted(defs), "calls": calls, "constructs": sorted(constructs)}))
 `;
 function astInspect(code) {
   const r = spawnSync("python3", ["-c", AST_PROBE], { input: code, encoding: "utf8" });
@@ -112,9 +113,13 @@ function grade(rule, ctx) {
       case "require_def":
         if (!ast.defs.includes(payload)) return { ok: false, why: `no def ${payload}` };
         break;
-      case "require_call":
-        if (!ast.calls.includes(payload)) return { ok: false, why: `no call ${payload}` };
+      case "require_call": {
+        const { name, min } = parseCallRequirement(payload);
+        const count = ast.calls.filter((c) => c === name).length;
+        if (count === 0) return { ok: false, why: `no call ${name}` };
+        if (count < min) return { ok: false, why: `${count} call(s) to ${name}, needs ${min}` };
         break;
+      }
       case "require_construct":
         if (!ast.constructs.includes(payload)) return { ok: false, why: `no ${payload}` };
         break;

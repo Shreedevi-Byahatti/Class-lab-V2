@@ -8,6 +8,10 @@
   "thumbnail": "/demo/python/times-table-cover.svg",
   "sidebarMode": "codeLab",
   "outputInRail": true,
+  "pyMachine": {
+    "title": "Times-Table Machine",
+    "persona": "Anya"
+  },
   "outcomes": {
     "skills": [
       "Build a working Python program from line-level blocks and read the real code it makes",
@@ -40,7 +44,7 @@
         "print"
       ],
       "instructions": "Read Anya's problem, then tap **Start building**.",
-      "teacherNote": "Two minutes, no more. The hook is that the child automates a boring job for someone younger. Ask who has ever written out a times table by hand. Point at the three levels: Level 1 alone is a finished machine, so a late or slow child still ends with something that works.",
+      "teacherNote": "Two minutes, no more. The hook is that the child automates a boring job for someone younger. Ask who has ever written out a times table by hand. Point at the three versions: Machine v1 alone is a finished machine, so a late or slow child still ends with something that works.",
       "estimatedMinutes": 2,
       "cta": {
         "action": "next",
@@ -49,7 +53,8 @@
       },
       "theory": {
         "title": "Anya's homework",
-        "body": "Your cousin **Anya** is in Grade 2. Her teacher set the whole class the same homework: **write out a times table every night**, by hand, from the 7s all the way to the 12s.\n\nAnya is on night one. She is already bored. Ten lines of `7 x 1 = 7`, `7 x 2 = 14`, and her pencil is only on line four.\n\nYou say the thing every programmer eventually says:\n\n> *\"I could make the computer do that.\"*\n\n## What you will build\n\nA **Times-Table Machine**. Anya types a number. The machine prints the whole table before she can blink:\n\n```text\nWhich table? 7\n7 x 1 = 7\n7 x 2 = 14\n7 x 3 = 21\n7 x 4 = 28\n7 x 5 = 35\n7 x 6 = 42\n7 x 7 = 49\n7 x 8 = 56\n7 x 9 = 63\n7 x 10 = 70\n```\n\n## Three levels\n\n- **Level 1: the machine works.** print, a variable, input, a loop. Anya can use it.\n- **Level 2: the machine is reusable.** A function, so it works for any table and any part of it.\n- **Level 3: extras.** Keep the answers in a list, then edit the real Python by hand.\n\nYou will not type Python until the very end. You will **snap blocks together**, and every block you drop is **one real line of Python**. The code writes itself on the right side of the canvas, so you can read exactly what the computer will run."
+        "body": "Your cousin **Anya** is in Grade 2. Her teacher set the whole class the same homework: **write out a times table every night**, by hand, from the 7s all the way to the 12s.\n\nAnya is on night one. She is already bored. Ten lines of `7 x 1 = 7`, `7 x 2 = 14`, and her pencil is only on line four.\n\nYou say the thing every programmer eventually says:\n\n> *\"I could make the computer do that.\"*\n\n[[scene]]\n\n## What you will build\n\nA **Times-Table Machine**. Anya types a number. The machine prints the whole table before she can blink:\n\n```text\nWhich table? 7\n7 x 1 = 7\n7 x 2 = 14\n7 x 3 = 21\n7 x 4 = 28\n7 x 5 = 35\n7 x 6 = 42\n7 x 7 = 49\n7 x 8 = 56\n7 x 9 = 63\n7 x 10 = 70\n```\n\n## Three versions of the machine\n\n- **Machine v1: it works.** print, a variable, input, a loop. Anya can use it.\n- **Machine v2: it is reusable.** A function, so it works for any table and any part of it.\n- **Machine v3: extras.** Keep the answers in a list, then edit the real Python by hand.\n\nYou will not type Python until the very end. You will **snap blocks together**, and every block you drop is **one real line of Python**. The code writes itself on the right side of the canvas, so you can read exactly what the computer will run. Every time you press **▶ Run & Check**, your machine prints its answer right there on the canvas.",
+        "scene": "ttm-homework"
       }
     },
     {
@@ -63,7 +68,7 @@
         "print"
       ],
       "instructions": "Open the **🖨️ Print** drawer. Drag **print( \" \" )** under **# Start code here**, type a name for your machine inside the quotes, then tap **▶ Run & Check**.",
-      "teacherNote": "The first Run is the moment. Watch the Output band on the right: their words appear there. Point at the code panel: the block they dropped became the line print(\"...\"). If the canvas looks empty, the # Start code here block is the top of the program and every block clicks in below it.",
+      "teacherNote": "The first Run is the moment. Watch the machine card that pops up over the canvas (and the Output band on the right): their words appear there. Point at the code panel: the block they dropped became the line print(\"...\"). If the canvas looks empty, the # Start code here block is the top of the program and every block clicks in below it.",
       "estimatedMinutes": 2,
       "blockCanvas": {
         "toolbox": "py-basics"
@@ -74,7 +79,7 @@
         "Type Times-Table Machine between the quotes, then tap ▶ Run & Check."
       ],
       "validator": "require_call:print && stdout_regex:\\S",
-      "success": "Your machine printed its name in the Output band.",
+      "success": "It printed its name! Hello, machine.",
       "intendedSolution": "# Start code here\nprint(\"Times-Table Machine\")\n",
       "commonError": "Dropping the print block beside # Start code here instead of under it, so it floats loose.",
       "solutionBlocks": {
@@ -138,7 +143,7 @@
         "Run. You should see 35. Change the 7 to a 9 and Run again: 45."
       ],
       "validator": "require_call:print && stdout_contains_all:35",
-      "success": "The Output band shows 35: the machine used the number it remembered.",
+      "success": "35! It remembered 7 and worked out 7 x 5 all by itself.",
       "intendedSolution": "# Start code here\nprint(\"Times-Table Machine\")\nnumber = 7\nprint(number * 5)\n",
       "commonError": "Typing 7 * 5 straight into the print block instead of using the variable, which prints 35 but remembers nothing.",
       "solutionBlocks": {
@@ -206,7 +211,7 @@
         "Type Which table? inside the quotes and Run. Answer the box with a number."
       ],
       "validator": "require_call:input && require_call:print && stdout_regex:\\d",
-      "success": "The machine asks a question, waits, then prints an answer for whatever number was typed.",
+      "success": "It asked ME, and it did the maths for my number!",
       "intendedSolution": "# Start code here\nprint(\"Times-Table Machine\")\nnumber = int(input(\"Which table? \"))\nprint(number * 5)\n",
       "commonError": "Keeping number = 7 as well as the input line, so the typed number is thrown away by the line below it.",
       "solutionBlocks": {
@@ -263,8 +268,8 @@
         "range",
         "user-input"
       ],
-      "instructions": "Ten answers by hand would be Anya's homework again. Bin the print block that multiplies by 5. From the new **🔁 Loops** drawer, drag **for i in range( 1, 11 ):** under the input line. Inside its mouth put a **print( )** block and change its text to: number, \"x\", i, \"=\", number * i. Run and type a number: the whole table prints. **Level 1 complete.**",
-      "teacherNote": "The one idea of Level 1's last step: range(1, 11) counts 1 to 10 and the indented print line runs once for each. Ask before they Run: how many lines will print? Count the output together, then ask why the last line says x 10 and not x 11. This finishes Level 1: a child who stops here has a working machine.",
+      "instructions": "Ten answers by hand would be Anya's homework again. Bin the print block that multiplies by 5. From the new **🔁 Loops** drawer, drag **for i in range( 1, 11 ):** under the input line. Inside its mouth put a **print( )** block and change its text to: number, \"x\", i, \"=\", number * i. Run and type a number: the whole table prints. **Machine v1 done.**",
+      "teacherNote": "The one idea of Machine v1's last step: range(1, 11) counts 1 to 10 and the indented print line runs once for each. Ask before they Run: how many lines will print? Count the output together, then ask why the last line says x 10 and not x 11. This finishes Machine v1: a child who stops here has a working machine.",
       "estimatedMinutes": 4,
       "blockCanvas": {
         "toolbox": "py-loops"
@@ -275,7 +280,7 @@
         "Run, type 7, and count: ten lines, 7 x 1 = 7 to 7 x 10 = 70."
       ],
       "validator": "require_construct:for && require_call:input && stdout_contains_all:x 10 =",
-      "success": "Level 1 complete: the machine asks for a number and prints its whole table, ten lines from one.",
+      "success": "The WHOLE table, ten lines, and I didn't write one of them! Machine v1 works.",
       "intendedSolution": "# Start code here\nprint(\"Times-Table Machine\")\nnumber = int(input(\"Which table? \"))\nfor i in range(1, 11):\n  print(number, \"x\", i, \"=\", number * i)\n",
       "commonError": "The print block snapped BELOW the loop instead of inside its mouth, so the loop runs ten times and prints nothing.",
       "solutionBlocks": {
@@ -333,7 +338,7 @@
     },
     {
       "id": "level-1-check",
-      "title": "Level 1 complete: the machine works",
+      "title": "Machine v1 works",
       "stepType": "checkpoint",
       "whatYoullLearn": "Say the two ideas back like a programmer: count with range, ask with input.",
       "conceptIds": [
@@ -341,15 +346,15 @@
         "user-input"
       ],
       "instructions": "Two quick questions about the machine you just built. Tap the right answer to move on.",
-      "teacherNote": "The one pace check in the lesson. A child who gets both first time is ready for functions. A child who misses the range question should count their own output again. This is also the honest stopping point for a late or slow child: Level 1 is a finished machine.",
+      "teacherNote": "The one pace check in the lesson. A child who gets both first time is ready for functions. A child who misses the range question should count their own output again. This is also the honest stopping point for a late or slow child: Machine v1 is a finished machine.",
       "estimatedMinutes": 2,
       "cta": {
         "action": "next",
-        "label": "On to Level 2"
+        "label": "On to Machine v2"
       },
       "theory": {
-        "title": "Level 1 complete",
-        "body": "Your machine works. Two questions before Level 2.",
+        "title": "Machine v1 works",
+        "body": "Your machine works. Two questions before you build v2.",
         "beats": [
           {
             "type": "question",
@@ -359,11 +364,6 @@
             "caption": "How many lines does **for i in range(1, 11):** print?",
             "say": "Count with the computer: range one to eleven. How many times does the loop go round?",
             "options": [
-              {
-                "label": "10 lines, from 1 up to 10",
-                "correct": true,
-                "feedback": "Yes. range stops just BEFORE the second number, so 1 to 10 is ten times round."
-              },
               {
                 "label": "11 lines, from 1 up to 11",
                 "correct": false,
@@ -375,6 +375,11 @@
                 "correct": false,
                 "feedback": "The loop runs once for EACH number in the range, not once in total.",
                 "misconception": "does not see iteration"
+              },
+              {
+                "label": "10 lines, from 1 up to 10",
+                "correct": true,
+                "feedback": "Yes. range stops just BEFORE the second number, so 1 to 10 is ten times round."
               }
             ],
             "reveal": "range(1, 11) gives 1, 2, 3 up to 10. The loop line runs once for each, so ten lines print."
@@ -388,15 +393,15 @@
             "say": "Look at the line that asks Anya the question. Why is input wrapped in int?",
             "options": [
               {
-                "label": "input gives back text, and int turns it into a number we can multiply",
-                "correct": true,
-                "feedback": "Exactly. Anya types characters. int makes them a number the loop can multiply."
-              },
-              {
                 "label": "int makes the question appear on the screen",
                 "correct": false,
                 "feedback": "input shows the question. int only changes what comes back.",
                 "misconception": "confuses the prompt with the conversion"
+              },
+              {
+                "label": "input gives back text, and int turns it into a number we can multiply",
+                "correct": true,
+                "feedback": "Exactly. Anya types characters. int makes them a number the loop can multiply."
               },
               {
                 "label": "It is decoration, Python does not need it",
@@ -415,7 +420,7 @@
     },
     {
       "id": "what-is-a-function",
-      "title": "Level 2: one recipe, any number",
+      "title": "Machine v2: one recipe, any number",
       "stepType": "teach",
       "whatYoullLearn": "A function is a named recipe: def writes it once, and calling it runs it.",
       "introducesConcept": "functions",
@@ -432,7 +437,7 @@
       },
       "theory": {
         "title": "One recipe, any number",
-        "body": "Your machine works. But tomorrow Anya needs the 8s, and her friend wants a machine too. Programmers do not copy code around. They give it a **name**.\n\n## A function gives the recipe a name\n\nThis is your loop, wrapped in a function:\n\n```python\ndef print_table(number):\n  for i in range(1, 11):\n    print(number, \"x\", i, \"=\", number * i)\n\nprint_table(number)\n```\n\n- `def print_table(number):` **defines** the recipe and names it. `number` is the ingredient it needs.\n- The indented lines are the **steps** of the recipe. The computer reads them but does **not** run them yet.\n- `print_table(number)` **calls** the recipe. NOW the steps run, with the number Anya typed.\n\nSame ten lines of output. But now the recipe has a name, and anything can call it: `print_table(8)`, `print_table(12)`, a button, another program. That is why programmers love functions: **write it once, use it forever.**",
+        "body": "Your machine works. But tomorrow Anya needs the 8s, and her friend wants a machine too. Programmers do not copy code around. They give it a **name**.\n\n## A function gives the recipe a name\n\nThis is your loop, wrapped in a function:\n\n```python\ndef print_table(number):\n  for i in range(1, 11):\n    print(number, \"x\", i, \"=\", number * i)\n\nprint_table(number)\n```\n\n[[scene]]\n\n- `def print_table(number):` **defines** the recipe and names it. `number` is the ingredient it needs.\n- The indented lines are the **steps** of the recipe. The computer reads them but does **not** run them yet.\n- `print_table(number)` **calls** the recipe. NOW the steps run, with the number Anya typed.\n\nSame ten lines of output. But now the recipe has a name, and anything can call it: `print_table(8)`, `print_table(12)`, a button, another program. That is why programmers love functions: **write it once, use it forever.**",
         "check": {
           "question": "Which line actually RUNS the recipe and prints the table?",
           "options": [
@@ -454,7 +459,8 @@
               "misconception": "does not see that the body is skipped until the call"
             }
           ]
-        }
+        },
+        "scene": "ttm-recipe"
       }
     },
     {
@@ -479,7 +485,7 @@
         "Add print_table( number ) at the very bottom, under the def. Run: the same table prints."
       ],
       "validator": "require_def:print_table && require_call:print_table && require_construct:for && stdout_contains_all:x 10 =",
-      "success": "The recipe has a name, and calling it prints the whole table.",
+      "success": "Same table, but now the recipe has a name: print_table!",
       "intendedSolution": "# Start code here\nprint(\"Times-Table Machine\")\nnumber = int(input(\"Which table? \"))\ndef print_table(number):\n  for i in range(1, 11):\n    print(number, \"x\", i, \"=\", number * i)\nprint_table(number)\n",
       "commonError": "The print_table( number ) call snapped inside the def, so the recipe is written but never run and nothing prints.",
       "solutionBlocks": {
@@ -567,8 +573,8 @@
         "functions",
         "range"
       ],
-      "instructions": "Anya's teacher only wants **3 to 8** tonight. Add two more **⌨️ Input** blocks under the first: **start = int(input( \"Start at? \" ))** and **end = int(input( \"End at? \" ))**. Change the def to **print_table( number, start, end )**, the loop to **range( start, end + 1 )**, and the call to **print_table( number, start, end )**. Run and answer the three questions.",
-      "teacherNote": "Three edits to the same three lines: the def's brackets, the range, the call's brackets. They must match: three ingredients in, three handed over. The end + 1 is the moment to revisit the Level 1 check: range stops before its second number, so end + 1 makes end the last line. Try 7, 3, 8 first so everyone sees six lines. Note for the platform: the check on this step cannot tell a three-input machine from the one-input machine of the step before, so a child who only presses Run again will pass it. Look at the code panel: three input lines and three ingredients in the def.",
+      "instructions": "Anya's teacher only wants **3 to 8** tonight. Three changes: ① under the first question, add two more **⌨️ Input** blocks, **start = int(input( \"Start at? \" ))** and **end = int(input( \"End at? \" ))**. ② Change the def to **print_table( number, start, end )** and the loop to **range( start, end + 1 )**. ③ Change the call at the bottom to **print_table( number, start, end )**. Run and answer the three questions.",
+      "teacherNote": "Three edits to the same three lines: the def's brackets, the range, the call's brackets. They must match: three ingredients in, three handed over. The end + 1 is the moment to revisit the Machine v1 check: range stops before its second number, so end + 1 makes end the last line. Try 7, 3, 8 first so everyone sees six lines. The check needs all three input lines, so pressing Run on the old one-question machine does not pass.",
       "estimatedMinutes": 4,
       "blockCanvas": {
         "toolbox": "py-functions"
@@ -578,8 +584,8 @@
         "Now the recipe needs three ingredients: change the def's brackets to number, start, end and the range to start, end + 1",
         "The call at the bottom hands over all three: print_table( number, start, end ). Run and answer 7, 3, 8."
       ],
-      "validator": "require_def:print_table && require_construct:for && require_call:input && stdout_regex:\\d+ x \\d+ = \\d+",
-      "success": "The machine asks three questions and prints exactly the part of the table Anya's teacher wanted.",
+      "validator": "require_def:print_table && require_construct:for && require_call:input*3 && stdout_regex:\\d+ x \\d+ = \\d+",
+      "success": "Only 3 to 8, exactly what my teacher wanted!",
       "intendedSolution": "# Start code here\nprint(\"Times-Table Machine\")\nnumber = int(input(\"Which table? \"))\nstart = int(input(\"Start at? \"))\nend = int(input(\"End at? \"))\ndef print_table(number, start, end):\n  for i in range(start, end + 1):\n    print(number, \"x\", i, \"=\", number * i)\nprint_table(number, start, end)\n",
       "commonError": "Changing the def to three parameters but leaving the call as print_table( number ), so Python complains it is missing start and end.",
       "solutionBlocks": {
@@ -671,12 +677,11 @@
       },
       "teacherKey": {
         "teaches": "A function takes ingredients in its brackets, and the call must hand over the same number of them."
-      },
-      "forcingProof": "weak"
+      }
     },
     {
       "id": "keep-the-answers",
-      "title": "Level 3 bonus: keep the answers",
+      "title": "Machine v3 bonus: keep the answers",
       "stepType": "practice",
       "difficulty": "hard",
       "whatYoullLearn": "A list collects many values in one box, and append adds one more to the end.",
@@ -697,7 +702,7 @@
         "After the loop, still inside the def, add print( table ). Run: the answers come back in square brackets."
       ],
       "validator": "require_call:append && stdout_regex:\\[",
-      "success": "The machine prints the table AND hands back every answer in one list.",
+      "success": "It printed the table AND kept every answer in one list!",
       "intendedSolution": "# Start code here\nprint(\"Times-Table Machine\")\nnumber = int(input(\"Which table? \"))\nstart = int(input(\"Start at? \"))\nend = int(input(\"End at? \"))\ndef print_table(number, start, end):\n  table = []\n  for i in range(start, end + 1):\n    print(number, \"x\", i, \"=\", number * i)\n    table.append(number * i)\n  print(table)\nprint_table(number, start, end)\n",
       "commonError": "Putting table = [] inside the loop, which empties the list every time round so only the last answer survives.",
       "solutionBlocks": {
@@ -820,7 +825,7 @@
     },
     {
       "id": "type-it-yourself",
-      "title": "Level 3: type it yourself",
+      "title": "Machine v3: type it yourself",
       "stepType": "practice",
       "difficulty": "medium",
       "whatYoullLearn": "The blocks were writing real Python all along. Text can be edited directly.",
@@ -854,6 +859,11 @@
       "commonError": "Deleting one of the quote marks around times, which turns the whole line into a syntax error.",
       "teacherKey": {
         "teaches": "The blocks were writing real Python all along, and the text can be edited directly."
+      },
+      "theory": {
+        "title": "Machine v3: type it yourself",
+        "scene": "ttm-typed",
+        "body": "Every block you snapped was **one real line of Python**. Now the blocks step aside and you edit the Python itself.\n\n[[scene]]\n\nThe editor opens with YOUR program, the one your blocks wrote. Find the print line inside the loop and change **\"x\"** to **\"times\"**. Keep both quotes. Then press **Run** and answer the questions."
       }
     },
     {
@@ -868,14 +878,16 @@
         "loops-for",
         "range",
         "functions",
-        "function-args"
+        "function-args",
+        "lists"
       ],
       "instructions": "Hand the machine to Anya. Then read what you actually built.",
       "teacherNote": "Let one child run the machine for the room and type a table nobody has tried. Then read the recap and ask each child to say ONE of the ideas in their own words.",
       "estimatedMinutes": 1,
       "theory": {
         "title": "Machine built",
-        "body": "Anya types **7**, then **1**, then **12**. The machine prints twelve lines before she can blink. Night one of her homework: done. Night two: `8`. Night three: `9`. She never writes a table by hand again.\n\n## What you actually built\n\nLook at your code panel. A handful of lines of **real Python**, and you built every one of them:\n\n- **Level 1:** **print( )** put words on the screen, a **variable** gave the machine a memory, **input( )** let Anya type, and a **for loop** over `range( )` did the repeating, one line instead of ten\n- **Level 2:** a **function**, `def print_table`, wrote the recipe once, and **parameters** (`number, start, end`) let it do any part of any table\n- **Level 3:** a **list** kept the answers, and you edited the Python **by hand**\n\n## Where this goes next\n\nEvery real program is made of exactly these pieces, just more of them. A game loop is a `for`. A score is a variable. Every button in every app calls a function. You have now built with all of them.\n\nWhat else in your life is a boring, repeated job a machine could do? That is your next program."
+        "body": "Anya types **7**, then **1**, then **12**. The machine prints twelve lines before she can blink. Night one of her homework: done. Night two: `8`. Night three: `9`. She never writes a table by hand again.\n\n[[scene]]\n\n## What you actually built\n\nA handful of lines of **real Python**, and you built every one of them:\n\n- **Machine v1:** **print( )** put words on the screen, a **variable** gave the machine a memory, **input( )** let Anya type, and a **for loop** over `range( )` did the repeating, one line instead of ten\n- **Machine v2:** a **function**, `def print_table`, wrote the recipe once, and **parameters** (`number, start, end`) let it do any part of any table\n- **Machine v3:** a **list** kept the answers, and you edited the Python **by hand**\n\n## Where this goes next\n\nEvery real program is made of exactly these pieces, just more of them. A game loop is a `for`. A score is a variable. Every button in every app calls a function. You have now built with all of them.\n\nWhat else in your life is a boring, repeated job a machine could do? That is your next program.",
+        "scene": "ttm-blueprint"
       }
     }
   ]
