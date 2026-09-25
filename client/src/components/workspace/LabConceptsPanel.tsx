@@ -18,7 +18,6 @@ import { TeacherKeyCard, TeacherKeyQuizAnswer, IconKey } from "@/components/work
 import { Markdown as DocMarkdown } from "@/lib/markdown";
 import { PLANNER_SCENES } from "@/components/concepts/scenes/plannerScenes";
 import { COMIC_SCENES } from "@/components/concepts/scenes/comicScenes";
-import { TIMES_TABLE_SCENES } from "@/components/concepts/scenes/timesTableScenes";
 import { BeatCaptionContext } from "@/components/concepts/scenes/tinyScenes";
 import { ALL_DIAGRAMS } from "@/components/concepts/diagramRegistry";
 import { quizKey, getQuizAnswer, saveQuizAnswer } from "@/lib/quizProgress";
@@ -29,7 +28,7 @@ import { XP_AWARDS } from "@/lib/profile";
 /** Scenes available to a learning-page `theory.scene`. Merged directly from the
  *  exported per-project registries (the merged `SCENES` in ConceptBeats is not
  *  exported). Add a registry here when a new project authors learning pages. */
-const LEARNING_SCENES: Record<string, React.ComponentType> = { ...PLANNER_SCENES, ...COMIC_SCENES, ...TIMES_TABLE_SCENES };
+const LEARNING_SCENES: Record<string, React.ComponentType> = { ...PLANNER_SCENES, ...COMIC_SCENES };
 
 // Scenes are authored to a fixed pixel size (they fill h-full/w-full of a
 // design-sized parent). Rendering them at native size in a smaller box CLIPS

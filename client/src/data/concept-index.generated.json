@@ -2529,21 +2529,8 @@
     "id": "times-table-machine",
     "tasks": [
       {
-        "id": "anyas-homework",
-        "conceptIds": [
-          "print"
-        ]
-      },
-      {
         "id": "say-hello",
         "conceptIds": [
-          "print"
-        ]
-      },
-      {
-        "id": "remember-the-table",
-        "conceptIds": [
-          "variables",
           "print"
         ]
       },
@@ -2558,59 +2545,45 @@
         "id": "ten-lines-in-one",
         "conceptIds": [
           "loops-for",
-          "range",
-          "user-input"
+          "range"
         ]
       },
       {
-        "id": "level-1-check",
+        "id": "machine-v1-check",
         "conceptIds": [
           "range",
           "loops-for",
-          "user-input"
-        ]
-      },
-      {
-        "id": "what-is-a-function",
-        "conceptIds": [
-          "functions"
+          "user-input",
+          "variables",
+          "print"
         ]
       },
       {
         "id": "build-the-function",
         "conceptIds": [
-          "functions",
-          "loops-for"
+          "functions"
         ]
       },
       {
         "id": "any-part-of-the-table",
         "conceptIds": [
           "function-args",
-          "functions",
-          "range"
+          "range",
+          "user-input"
         ]
       },
       {
         "id": "keep-the-answers",
         "conceptIds": [
-          "lists",
-          "loops-for"
-        ]
-      },
-      {
-        "id": "type-it-yourself",
-        "conceptIds": [
-          "print",
-          "variables"
+          "lists"
         ]
       },
       {
         "id": "machine-built",
         "conceptIds": [
           "print",
-          "variables",
           "user-input",
+          "variables",
           "loops-for",
           "range",
           "functions",

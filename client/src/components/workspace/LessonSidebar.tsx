@@ -274,6 +274,8 @@ export type LessonTask = {
   /** What success looks like. On a Python-blocks step it is also the story
    *  persona's reaction on the machine card when the step passes. */
   success?: string;
+  /** Python-blocks: what this step's homework sheet asks for (schema.ts). */
+  pySheet?: { goal?: "name" | "row1" | "table" | "range" | "list" };
   /** Optional per-task override for which Stage component to mount. When
    *  unset, the lesson-level `stage` is used. Lets a single project mix
    *  stage flavors step-by-step (e.g. Robo uses "maze" for path-walking
@@ -407,7 +409,7 @@ export type LessonProject = {
    *  learning-page code lessons (comic-code). Unset = classic bottom drawer. */
   outputInRail?: boolean;
   /** Python-blocks machine card: its name + the persona who reacts (schema.ts). */
-  pyMachine?: { title: string; persona?: string };
+  pyMachine?: { title: string; persona?: string; answers?: string[] };
   /** Collectible cast for rescue-arc projects. SproutSidebar renders a
    *  Crew strip showing each slot (silhouette when not yet rescued, full
    *  emoji + name when collected). Tasks reference these via

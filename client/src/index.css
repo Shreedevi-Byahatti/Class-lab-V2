@@ -1121,9 +1121,7 @@ a:not([class]):hover { text-decoration: underline; color: var(--ctp-sapphire, #7
   font-weight: 800 !important;
 }
 
-/* PyMachineCard: the run's output printing onto the machine's paper roll. */
-.pym-card { animation: pym-rise 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+/* PySheet (Python-blocks homework sheet): rows print in, lamps glow. */
 .pym-row { animation: pym-print 0.26s ease-out both; }
 .pym-lamp { width: 9px; height: 9px; border-radius: 9999px; box-shadow: inset 0 -1px 0 rgba(0,0,0,0.3); }
-@keyframes pym-rise { from { opacity: 0; transform: translateY(18px) scale(0.98); } to { opacity: 1; transform: none; } }
 @keyframes pym-print { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }

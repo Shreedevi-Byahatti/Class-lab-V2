@@ -162,11 +162,41 @@ function mtimeMsOf(stat: { mtime?: Date | number }): number {
  * - `inputFiles`: written to /home/pyodide/ before execution.
  * - Returns: stdout, stderr, and any new/modified files (compared to before).
  */
-export async function runPython(
+export type RunOptions = {
+  /** Answers for input(), in order. When given, input() takes the next one
+   *  instead of opening a browser dialog (exhausted → ""). The Python-blocks
+   *  homework sheet supplies these from its own answer boxes, so a live
+   *  re-run never pops a dialog. */
+  stdin?: string[];
+  /** Stop the program after this many printed lines (a live preview must not
+   *  let `range(1, 1000000)` flood the page). */
+  maxOutputLines?: number;
+};
+
+/** One interpreter, one run at a time: the stdio handlers are process-wide, so
+ *  two overlapping runs (a live preview and a Run & Check) would interleave
+ *  their output. Runs queue behind each other instead. */
+let runQueue: Promise<unknown> = Promise.resolve();
+
+export function runPython(
   code: string,
   inputFiles: { name: string; bytes: Uint8Array }[] = [],
+  opts: RunOptions = {},
+): Promise<RunResult> {
+  const next = runQueue.then(() => runPythonNow(code, inputFiles, opts));
+  runQueue = next.catch(() => undefined);
+  return next;
+}
+
+async function runPythonNow(
+  code: string,
+  inputFiles: { name: string; bytes: Uint8Array }[],
+  opts: RunOptions,
 ): Promise<RunResult> {
   const py = await getPyodide();
+  const answerQueue = opts.stdin ? [...opts.stdin] : null;
+  let printedLines = 0;
+  let tooLong = false;
 
   // Reset stdio buffers
   let stdout = "";
@@ -187,6 +217,13 @@ export async function runPython(
   py.setStdout({
     write: (buf: Uint8Array) => {
       const s = decoder.decode(buf, { stream: true });
+      if (opts.maxOutputLines !== undefined) {
+        printedLines += (s.match(/\n/g) ?? []).length;
+        if (printedLines > opts.maxOutputLines) {
+          tooLong = true;
+          throw new Error("__classlab_toolong__");
+        }
+      }
       stdout += s;
       const parts = (partial + s).split("\n");
       partial = parts.pop() ?? "";
@@ -197,7 +234,9 @@ export async function runPython(
   py.setStdin({
     stdin: () => {
       const ask = partial.trim() || lastLine.trim() || "Your program is asking for input:";
-      const answer = typeof window !== "undefined" && typeof window.prompt === "function" ? window.prompt(ask) : null;
+      const answer = answerQueue
+        ? (answerQueue.shift() ?? "")
+        : typeof window !== "undefined" && typeof window.prompt === "function" ? window.prompt(ask) : null;
       const typed = answer ?? "";
       inputs.push({ ask, answer: typed });
       stdout += typed + "\n";
@@ -311,7 +350,11 @@ export async function runPython(
   } catch (e: any) {
     ok = false;
     const raw = String(e?.message ?? e);
-    if (timedOut || raw.includes("__classlab_timeout__") || /KeyboardInterrupt/.test(raw)) {
+    if (tooLong || raw.includes("__classlab_toolong__")) {
+      traceback =
+        `Run stopped: your program printed more than ${opts.maxOutputLines} lines, so the machine switched itself off.\n` +
+        "Check the numbers inside range( ). The loop is doing far more turns than you meant.";
+    } else if (timedOut || raw.includes("__classlab_timeout__") || /KeyboardInterrupt/.test(raw)) {
       traceback =
         `Run stopped: your program ran longer than ${RUN_TIMEOUT_MS / 1000} seconds and was halted.\n` +
         "A loop whose condition never becomes false is the usual cause. " +

@@ -139,64 +139,42 @@ line("py_append", PY_COLOR_LIST, [{ name: "LIST", def: "table" }, ".append(", { 
 // ── Palettes ─────────────────────────────────────────────────────────────────
 // One drawer per idea, composed into progressively larger toolboxes the lesson
 // unlocks step by step. The `py_start` hat is pre-placed by starterBlocks and
-// is NOT in any palette.
-const CAT_BASICS = {
-  kind: "category",
-  name: "🖨️ Print",
-  colour: PY_COLOR_BASIC,
-  contents: [
-    { kind: "block", type: "py_print_text" },
-    { kind: "block", type: "py_print" },
-  ],
-};
-const CAT_VARS = {
-  kind: "category",
-  name: "📦 Variables",
-  colour: PY_COLOR_VAR,
-  contents: [{ kind: "block", type: "py_set" }],
-};
-const CAT_INPUT = {
-  kind: "category",
-  name: "⌨️ Input",
-  colour: PY_COLOR_VAR,
-  contents: [{ kind: "block", type: "py_input_int" }],
-};
-const CAT_LOOPS = {
-  kind: "category",
-  name: "🔁 Loops",
-  colour: PY_COLOR_LOOP,
-  contents: [{ kind: "block", type: "py_for_range" }],
-};
-const CAT_FUNCS = {
-  kind: "category",
-  name: "🧰 Functions",
-  colour: PY_COLOR_DEF,
-  contents: [
-    { kind: "block", type: "py_def" },
-    { kind: "block", type: "py_call" },
-  ],
-};
-const CAT_LISTS = {
-  kind: "category",
-  name: "📋 Lists",
-  colour: PY_COLOR_LIST,
-  // Everything that works on a whole list lives here, so a Level 1 child never
+// is NOT in any palette. Several drawers offer a block with its fields PRESET
+// (the table row, the loop's print, start/end questions, the list blocks) so a
+// 10-year-old spends the step on the idea, not on retyping a line.
+const blk = (type: string, fields?: Record<string, string>) => (fields ? { kind: "block", type, fields } : { kind: "block", type });
+const ROW1 = 'number, "x", 1, "=", number * 1';
+const ROWI = 'number, "x", i, "=", number * i';
+
+const cat = (name: string, colour: string, contents: unknown[]) => ({ kind: "category", name, colour, contents });
+const PRINT_NAME = cat("🖨️ Print", PY_COLOR_BASIC, [blk("py_print_text")]);
+const PRINT_ROW = cat("🖨️ Print", PY_COLOR_BASIC, [blk("py_print_text"), blk("py_print", { EXPR: ROW1 })]);
+const INPUT_ONE = cat("⌨️ Input", PY_COLOR_VAR, [blk("py_input_int")]);
+const INPUT_THREE = cat("⌨️ Input", PY_COLOR_VAR, [
+  blk("py_input_int"),
+  blk("py_input_int", { NAME: "start", PROMPT: "Start at? " }),
+  blk("py_input_int", { NAME: "end", PROMPT: "End at? " }),
+]);
+const LOOPS = cat("🔁 Loops", PY_COLOR_LOOP, [blk("py_for_range"), blk("py_print", { EXPR: ROWI })]);
+const FUNCS = cat("🧰 Functions", PY_COLOR_DEF, [blk("py_def"), blk("py_call")]);
+const LISTS = cat("📋 Lists", PY_COLOR_LIST, [
+  blk("py_set", { NAME: "table", VALUE: "[]" }),
+  blk("py_append"),
+  blk("py_print", { EXPR: "table" }),
+  // Everything else that works on a whole list lives here too, so a child never
   // meets `for item in table` or `return table` before lists are taught.
-  contents: [
-    { kind: "block", type: "py_append" },
-    { kind: "block", type: "py_for_in" },
-    { kind: "block", type: "py_return" },
-  ],
-};
+  blk("py_for_in"),
+  blk("py_return"),
+]);
 
 const tb = (...cats: unknown[]) => ({ kind: "categoryToolbox", contents: cats });
-// Cumulative, in the order the lesson meets the ideas: print/variables → input
-// → loops (Level 1) → functions (Level 2) → lists (Level 3).
-export const PY_TB_BASICS = tb(CAT_BASICS, CAT_VARS);
-export const PY_TB_INPUT = tb(CAT_BASICS, CAT_VARS, CAT_INPUT);
-export const PY_TB_LOOPS = tb(CAT_BASICS, CAT_VARS, CAT_INPUT, CAT_LOOPS);
-export const PY_TB_FUNCTIONS = tb(CAT_BASICS, CAT_VARS, CAT_INPUT, CAT_LOOPS, CAT_FUNCS);
-export const PY_TB_LISTS = tb(CAT_BASICS, CAT_VARS, CAT_INPUT, CAT_LOOPS, CAT_FUNCS, CAT_LISTS);
+// Cumulative, in the order the lesson meets the ideas.
+export const PY_TB_BASICS = tb(PRINT_NAME);
+export const PY_TB_INPUT = tb(PRINT_ROW, INPUT_ONE);
+export const PY_TB_LOOPS = tb(PRINT_ROW, INPUT_ONE, LOOPS);
+export const PY_TB_FUNCTIONS = tb(PRINT_ROW, INPUT_ONE, LOOPS, FUNCS);
+export const PY_TB_RANGE = tb(PRINT_ROW, INPUT_THREE, LOOPS, FUNCS);
+export const PY_TB_LISTS = tb(PRINT_ROW, INPUT_THREE, LOOPS, FUNCS, LISTS);
 
 /** Name → toolbox: the per-step palette a lesson names via `blockCanvas.toolbox`.
  *  A python lesson's toolbox names all start with `py-`. */
@@ -205,6 +183,7 @@ export const PY_TOOLBOXES: Record<string, unknown> = {
   "py-input": PY_TB_INPUT,
   "py-loops": PY_TB_LOOPS,
   "py-functions": PY_TB_FUNCTIONS,
+  "py-range": PY_TB_RANGE,
   "py-lists": PY_TB_LISTS,
 };
 export function resolvePyToolbox(name?: string): unknown {
