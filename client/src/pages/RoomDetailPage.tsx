@@ -345,14 +345,14 @@ type RoomMilestone = { taskId: string; level: string; title: string; note: strin
  *  or "Shipped" once the final step is done. Nothing for lessons without
  *  milestones, or before the first one. The tooltip is the milestone's
  *  teacher note (knows / can build / done when). */
-function MilestoneChip({ milestones, taskOrder, done }: { milestones: RoomMilestone[]; taskOrder: string[]; done: string[] }) {
+function MilestoneChip({ milestones, taskOrder, done, row }: { milestones: RoomMilestone[]; taskOrder: string[]; done: string[]; row?: boolean }) {
   if (!milestones.length) return null;
   const last = taskOrder[taskOrder.length - 1];
   const shipped = !!last && done.includes(last);
   const reached = [...milestones].reverse().find((m) => done.includes(m.taskId));
   if (!shipped && !reached) return null;
   const label = shipped ? "🚀 Full project" : `🏁 ${reached!.level === "minimum" ? "Minimum" : "Core"}: ${reached!.title}`;
-  return (
+  const chip = (
     <span
       title={shipped ? "Extended outcome: the whole project is finished and shipped." : reached!.note}
       className="ml-1.5 inline-block rounded-full font-bold align-middle"
@@ -361,6 +361,9 @@ function MilestoneChip({ milestones, taskOrder, done }: { milestones: RoomMilest
       {label}
     </span>
   );
+  // `row`: its own line in a student row, only when there is a chip (no
+  // empty gap for a child who has not reached a milestone yet).
+  return row ? <div className="mb-1.5 -ml-1.5">{chip}</div> : chip;
 }
 
 function labelForTask(titles: Record<string, string>, order: string[], id: string | null): string {
@@ -487,11 +490,7 @@ function StudentRow({
       <div className="text-[11px] mb-1.5 truncate" style={{ color: "var(--ctp-overlay0)" }}>
         {labelForTask(taskTitles, taskOrder, progress?.current_task_id ?? null)}
       </div>
-      {progress && milestones.length > 0 && (
-        <div className="mb-1.5 -ml-1.5">
-          <MilestoneChip milestones={milestones} taskOrder={taskOrder} done={progress.completed_task_ids} />
-        </div>
-      )}
+      {progress && <MilestoneChip row milestones={milestones} taskOrder={taskOrder} done={progress.completed_task_ids} />}
 
       {/* Progress bar, calm mauve fill, surface0 track, muted counters. */}
       <div className="flex items-center gap-2">
