@@ -320,10 +320,214 @@ function EventsScene() {
   );
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// OUTPUT-FIRST JAVASCRIPT (teacher report: "JavaScript has no visual, it is
+// events"). The child DOES the action, then watches the code that answers it,
+// one line at a time: Action → Event → JavaScript → Result. Every line lights
+// up with what it did in plain words, and the phone changes on the exact line
+// that changes it (the row appears on appendChild, the box clears on the last
+// line). Interactive: nothing plays until the child taps.
+// ─────────────────────────────────────────────────────────────────────────────
+
+const STAGES = ["Action", "Event", "JavaScript", "Result"] as const;
+const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+
+function StageStrip({ at }: { at: number }) {
+  return (
+    <div className="flex items-center" style={{ gap: 6 }}>
+      {STAGES.map((st, i) => (
+        <React.Fragment key={st}>
+          <span style={{ fontSize: 12.5, fontWeight: 900, padding: "4px 11px", borderRadius: 999, background: at === i ? PURPLE : at > i ? "#efe7fd" : "#f1f3f7", color: at === i ? "#fff" : at > i ? PURPLE : MUTE, transition: "all .2s" }}>{st}</span>
+          {i < STAGES.length - 1 && <span style={{ color: LINE, fontWeight: 900 }}>→</span>}
+        </React.Fragment>
+      ))}
+    </div>
+  );
+}
+
+function CodeLines({ lines, lit, done, compact }: { lines: { code: string; indent?: number }[]; lit: number; done: (i: number) => boolean; compact?: boolean }) {
+  return (
+    <div style={{ background: "#1e1e2e", borderRadius: 12, padding: compact ? "6px 0" : "8px 0", fontFamily: MONO, fontSize: compact ? 11.5 : 12, lineHeight: compact ? "17px" : "19px" }}>
+      {lines.map((l, i) => (
+        <div key={i} style={{ padding: `0 12px 0 ${12 + (l.indent ?? 0) * 16}px`, whiteSpace: "pre", color: i === lit ? "#11111b" : done(i) ? "#a6e3a1" : "#cdd6f4", background: i === lit ? AMBER : "transparent", transition: "background .15s" }}>
+          {l.code}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+const ADD_LINES = [
+  { code: 'form.addEventListener("submit", function (e) {' },
+  { code: "e.preventDefault();", indent: 1 },
+  { code: "const text = box.value;", indent: 1 },
+  { code: 'if (text === "") return;', indent: 1 },
+  { code: 'const li = document.createElement("li");', indent: 1 },
+  { code: "li.textContent = text;", indent: 1 },
+  { code: "list.appendChild(li);", indent: 1 },
+  { code: 'box.value = "";', indent: 1 },
+  { code: "});" },
+];
+const ADD_TASKS = ["Read a book", "Football", "Pack my bag"];
+
+/** Tap Add → watch the 7 handler lines run, and the phone change on each. */
+function AddLiveScene() {
+  // step: -1 idle · 0 action · 1 event · 2..8 = handler line 1..7 · 9 result
+  const [step, setStep] = useState(-1);
+  const [round, setRound] = useState(0);
+  const [rows, setRows] = useState<string[]>(["Maths sheet"]);
+  const timers = React.useRef<number[]>([]);
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  const task = ADD_TASKS[round % ADD_TASKS.length];
+  const go = () => {
+    if (step >= 0 && step < 9) return;
+    timers.current.forEach(clearTimeout);
+    timers.current = [];
+    const delays = [0, 700, 1500, 2250, 3000, 3750, 4500, 5250, 6000, 6800];
+    delays.forEach((d, i) => timers.current.push(window.setTimeout(() => {
+      setStep(i);
+      if (i === 7) setRows((r) => [...r, task].slice(-4)); // line 6: appendChild
+    }, d)));
+    // Back to idle with the next task in the box, after the result has shown.
+    timers.current.push(window.setTimeout(() => { setRound((n) => n + 1); setStep(-1); }, 9300));
+  };
+  const busy = step >= 0 && step < 9;
+  const stage = step < 0 ? -1 : step === 0 ? 0 : step === 1 ? 1 : step <= 8 ? 2 : 3;
+  const lit = step === 1 ? 0 : step >= 2 && step <= 8 ? step - 1 : -1;
+  // Steps 2..8 run handler lines 1..7: the box clears on line 7 (step 8).
+  const boxText = step >= 8 ? "" : task;
+  const ghost = step === 5 ? "" : step === 6 ? task : null; // made (line 4), filled (line 5), added (line 6)
+  const notes = [
+    "You tapped Add.",
+    "The browser says: the Add form was sent! Your listener hears it.",
+    "🚫 Stop the page reloading, so your tasks stay.",
+    `📥 Read what is in the box: "${task}".`,
+    "🙈 The box is not empty, so keep going.",
+    "🆕 Make a new, empty row.",
+    "✍️ Put the words in the row.",
+    "➕ Add the row to the list. Look at the phone!",
+    "🧹 Clear the box, ready for the next task.",
+    "Result: a new task in your planner. Tap Add again!",
+  ];
+  const note = step < 0 ? "Tap Add in the phone, then watch the code run." : notes[step];
+  return (
+    <div className="h-full w-full flex items-center justify-center gap-6 px-6 py-4" style={{ color: INK }}>
+      <Phone w={148} glow={busy ? AMBER : undefined}>
+        <div style={{ height: 30, background: PURPLE, color: "#fff", fontSize: 11, fontWeight: 900, display: "flex", alignItems: "center", padding: "0 10px" }}>My Planner</div>
+        <div style={{ padding: 9, display: "flex", gap: 6, alignItems: "center" }}>
+          <div style={{ flex: 1, minWidth: 0, height: 24, borderRadius: 7, border: `2px solid ${step === 3 ? AMBER : PURPLE}`, background: "#faf8ff", fontSize: 10, fontWeight: 700, display: "flex", alignItems: "center", padding: "0 6px", whiteSpace: "nowrap", overflow: "hidden" }}>{boxText}</div>
+          <button type="button" onClick={go} disabled={busy} aria-label="Tap Add" style={{ position: "relative", width: 40, height: 24, borderRadius: 7, border: 0, background: AMBER, color: "#fff", fontSize: 11, fontWeight: 900, cursor: busy ? "default" : "pointer", transform: step === 0 ? "scale(0.88)" : "scale(1)", transition: "transform .16s", boxShadow: step === 0 ? `0 0 0 5px ${AMBER}44` : "none" }}>
+            Add
+            {!busy && <span style={{ position: "absolute", right: -10, bottom: -14, fontSize: 18, animation: "pl-evtap 1.4s ease-in-out infinite" }} aria-hidden>👆</span>}
+          </button>
+        </div>
+        {ghost !== null && (
+          <div style={{ margin: "2px 9px 6px", height: 22, borderRadius: 7, border: `2px dashed ${AMBER}`, fontSize: 10, fontWeight: 700, display: "flex", alignItems: "center", padding: "0 7px", color: INK }}>{ghost || "new row"}</div>
+        )}
+        <div style={{ padding: "2px 9px", display: "flex", flexDirection: "column", gap: 6 }}>
+          {rows.map((t, i) => (
+            <div key={`${t}-${i}`} style={{ height: 22, borderRadius: 7, background: i === rows.length - 1 && step >= 7 ? "#eafff2" : "#eef1f6", border: i === rows.length - 1 && step >= 7 ? "2px solid #22c55e" : "2px solid transparent", display: "flex", alignItems: "center", padding: "0 7px", fontSize: 10, fontWeight: 700, whiteSpace: "nowrap", overflow: "hidden", animation: i === rows.length - 1 && step === 7 ? "pl-evdrop .42s ease" : "none" }}>{t}</div>
+          ))}
+        </div>
+      </Phone>
+      <div className="flex flex-col" style={{ gap: 10, width: 440 }}>
+        <StageStrip at={stage} />
+        <CodeLines lines={ADD_LINES} lit={lit} done={(i) => step >= 9 || (lit > i && i > 0)} />
+        <div style={{ minHeight: 40, fontSize: 14, fontWeight: 800, lineHeight: 1.35 }} aria-live="polite">{note}</div>
+      </div>
+      <style>{`
+        @keyframes pl-evtap{0%,100%{transform:translateY(0)}45%{transform:translateY(-6px)}55%{transform:translateY(-6px)}}
+        @keyframes pl-evdrop{0%{opacity:0;transform:translateY(-7px)}100%{opacity:1;transform:translateY(0)}}
+      `}</style>
+    </div>
+  );
+}
+
+const CROSS_JS = [
+  { code: 'list.addEventListener("click", function (e) {' },
+  { code: 'if (e.target.tagName === "LI") {', indent: 1 },
+  { code: 'e.target.classList.toggle("done");', indent: 2 },
+  { code: "}", indent: 1 },
+  { code: "});" },
+];
+const CROSS_CSS = [{ code: ".done {" }, { code: "text-decoration: line-through;", indent: 1 }, { code: "}" }];
+
+/** Tap a task → JS adds (or removes) the `done` label → CSS draws the line. */
+function CrossOffLiveScene() {
+  const [done, setDone] = useState<boolean[]>([false, false, false]);
+  const [row, setRow] = useState<number | null>(null);
+  // step: -1 idle · 0 action · 1 event · 2 check it is a row · 3 toggle · 4 css · 5 result
+  const [step, setStep] = useState(-1);
+  const timers = React.useRef<number[]>([]);
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  const busy = step >= 0 && step < 5;
+  const tap = (i: number) => {
+    if (busy) return;
+    timers.current.forEach(clearTimeout);
+    timers.current = [];
+    setRow(i);
+    [0, 700, 1500, 2300, 3200, 4000].forEach((d, k) => timers.current.push(window.setTimeout(() => {
+      setStep(k);
+      if (k === 3) setDone((arr) => arr.map((v, j) => (j === i ? !v : v))); // toggle the label
+    }, d)));
+    timers.current.push(window.setTimeout(() => setStep(-1), 6500));
+  };
+  const tasks = ["Maths sheet", "Read a book", "Football"];
+  const adding = row !== null && done[row]; // after the toggle: did it ADD the label?
+  const stage = step < 0 ? -1 : step === 0 ? 0 : step === 1 ? 1 : step <= 4 ? 2 : 3;
+  const jsLit = step === 1 ? 0 : step === 2 ? 1 : step === 3 ? 2 : -1;
+  const cssLit = step === 4 ? 1 : -1;
+  const name = row !== null ? tasks[row] : "";
+  const notes = [
+    `You tapped "${name}".`,
+    "The browser says: something in the list was clicked! Your listener hears it.",
+    "Was it a task row (an LI)? Yes, so keep going.",
+    adding ? 'toggle: the row had no "done" label, so JavaScript ADDS it.' : 'toggle: the row already had "done", so JavaScript TAKES IT OFF.',
+    adding ? "CSS styles anything wearing done: it draws the line." : "No done label now, so the CSS rule no longer applies: the line goes.",
+    adding ? "Result: crossed off. Tap it again to un-cross it!" : "Result: back to not done. Two files, one effect.",
+  ];
+  const note = step < 0 ? "Tap a task in the phone, then watch JavaScript and CSS work together." : notes[step];
+  return (
+    <div className="h-full w-full flex items-center justify-center gap-6 px-6 py-4" style={{ color: INK }}>
+      <Phone w={148} glow={busy ? AMBER : undefined}>
+        <div style={{ height: 30, background: PURPLE, color: "#fff", fontSize: 11, fontWeight: 900, display: "flex", alignItems: "center", padding: "0 10px" }}>My Planner</div>
+        <div style={{ padding: 9, display: "flex", flexDirection: "column", gap: 7 }}>
+          {tasks.map((t, i) => {
+            // The label changes on the JS line (step 3); the LINE follows only
+            // when the CSS rule applies (step 4), both when adding and removing.
+            const active = busy && row === i;
+            const showLine = active && step < 4 ? (step === 3 ? !done[i] : done[i]) : done[i];
+            return (
+              <button key={t} type="button" onClick={() => tap(i)} disabled={busy} style={{ position: "relative", height: 26, borderRadius: 7, border: row === i && busy ? `2px solid ${AMBER}` : "2px solid transparent", background: "#eef1f6", textAlign: "left", fontSize: 10.5, fontWeight: 700, color: showLine ? MUTE : INK, padding: "0 7px", cursor: busy ? "default" : "pointer", display: "flex", alignItems: "center", justifyContent: "space-between", whiteSpace: "nowrap" }}>
+                {/* The line is on the task NAME only (a decoration on the
+                    button would also strike the "done" label chip). */}
+                <span data-task style={{ textDecoration: showLine ? "line-through" : "none" }}>{t}</span>
+                {done[i] && <span style={{ fontSize: 8.5, fontWeight: 900, color: "#fff", background: TEAL, borderRadius: 999, padding: "1px 5px" }}>done</span>}
+                {i === 0 && step < 0 && !done.some(Boolean) && <span style={{ position: "absolute", right: -8, bottom: -15, fontSize: 18, animation: "pl-evtap 1.4s ease-in-out infinite" }} aria-hidden>👆</span>}
+              </button>
+            );
+          })}
+        </div>
+      </Phone>
+      <div className="flex flex-col" style={{ gap: 5, width: 440 }}>
+        <StageStrip at={stage} />
+        <div style={{ fontSize: 10, fontWeight: 900, color: MUTE, letterSpacing: ".08em", marginTop: 2 }}>SCRIPT.JS</div>
+        <CodeLines compact lines={CROSS_JS} lit={jsLit} done={(i) => step >= 3 && i <= 2} />
+        <div style={{ fontSize: 10, fontWeight: 900, color: MUTE, letterSpacing: ".08em", marginTop: 2 }}>STYLE.CSS</div>
+        <CodeLines compact lines={CROSS_CSS} lit={cssLit} done={() => step >= 5 && adding} />
+        <div style={{ minHeight: 36, fontSize: 13, fontWeight: 800, lineHeight: 1.35 }} aria-live="polite">{note}</div>
+      </div>
+      <style>{`@keyframes pl-evtap{0%,100%{transform:translateY(0)}45%{transform:translateY(-6px)}55%{transform:translateY(-6px)}}`}</style>
+    </div>
+  );
+}
+
 export const PLANNER_SCENES: Record<string, React.ComponentType> = {
   "planner-three-files": ThreeFilesScene,
   "planner-pick-build": PickBuildScene,
   "planner-html-tag": HtmlTagScene,
   "planner-form-list": FormListScene,
   "planner-events": EventsScene,
+  "planner-add-live": AddLiveScene,
+  "planner-crossoff-live": CrossOffLiveScene,
 };

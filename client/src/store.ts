@@ -12,6 +12,7 @@ import { apiGetState, apiListStates, apiSaveState, apiUploadSnapshot, apiPlayPro
 import { getStudentToken, isStudentSession } from "./lib/studentSession";
 import { getRoomContext } from "./lib/roomContext";
 import { clearQuizProgress } from "./lib/quizProgress";
+import { clearPreviewStorage } from "./lib/webPreview";
 import { BLIP_LESSON_IDS, isBlipProject, mergeBlipCardSlots, type BlipSlots } from "./lib/blipCarry";
 import { mergeDoodleLedger } from "./lib/doodle/merge";
 import { emptyLedger, type DoodleLedger } from "./lib/doodle/types";
@@ -25,6 +26,9 @@ import {
   sanitizeHandle,
 } from "./lib/profile";
 import { CREDIT_COST, CREDIT_LABEL, CreditOp, STARTER_CREDITS, STUDENT_LIFETIME_CREDITS, TEACHER_DAILY_CREDITS } from "./lib/credits";
+
+/** Fired on window by markTaskComplete for a NEW completion: `{ projectId, taskId }`. */
+export const TASK_COMPLETE_EVENT = "classlab:task-complete";
 
 export type ConceptUnlock = {
   firstUnlockedAt: number;
@@ -261,6 +265,10 @@ export type StoreState = {
 
   // toast queue (in-memory, not persisted)
   toasts: ToastEntry[];
+  /** Which bottom corner the toast stack uses (in-memory, not persisted).
+   *  "left" while a runtime:"web" lesson is open: bottom-right is where the
+   *  phone preview's task list is, and toasts sat on top of it. */
+  toastCorner: "right" | "left";
 
   // assets indexed by id, populated from /api/library and on tool returns
   assets: Record<string, LibraryAsset>;
@@ -340,6 +348,7 @@ export type StoreState = {
   // toasts
   pushToast(t: Omit<ToastEntry, "id">): void;
   dismissToast(id: number): void;
+  setToastCorner(corner: "right" | "left"): void;
 
   // in-flight generation placeholders
   pendingGenerations: PendingGeneration[];
@@ -634,6 +643,7 @@ export const useStore = create<StoreState>()(
       studentName: "",
       profile: newProfile(),
       toasts: [],
+      toastCorner: "right",
       pendingGenerations: [],
       assets: {},
       projectHydrated: {},
@@ -907,6 +917,7 @@ export const useStore = create<StoreState>()(
 
       pushToast: (t) =>
         set((s) => ({ toasts: [...s.toasts, { ...t, id: toastIdSeq++ } as ToastEntry] })),
+      setToastCorner: (corner) => set({ toastCorner: corner }),
       dismissToast: (id) =>
         set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
 
@@ -1066,6 +1077,7 @@ export const useStore = create<StoreState>()(
         // store), so clear them here too, otherwise a reset lesson's quiz
         // stays answered and its XP can't be re-earned.
         clearQuizProgress(projectId);
+        clearPreviewStorage(projectId);
         // Flush immediately (not just via the debounced subscribe) so the
         // server CLEARS completed_at right away. Otherwise a load fired before
         // the debounce lands re-hydrates the stale timestamp and the project
@@ -1085,9 +1097,11 @@ export const useStore = create<StoreState>()(
       markTaskComplete: (projectId, taskId) => {
         let firstCode = false;
         let awardXpThisCall = false;
+        let newlyDone = false;
         set((s) => {
           const p = s.projects[projectId] ?? newProject(projectId);
           if (p.completedTaskIds.includes(taskId)) return s;
+          newlyDone = true;
           // First-ever completed task (across all projects) = first-code badge
           const anyCompleted = Object.values(s.projects).some((proj) => proj.completedTaskIds.length > 0);
           if (!anyCompleted) firstCode = true;
@@ -1111,6 +1125,13 @@ export const useStore = create<StoreState>()(
         if (awardXpThisCall) get().awardXp(XP_AWARDS.taskComplete, "Task complete");
         if (firstCode) get().unlockBadge("first-code");
         get().tickStreak();
+        // "A child just finished this step, here, now." Hydration and server
+        // merges never come through markTaskComplete, so listeners (lesson
+        // milestones) can tell a live completion from stored progress without
+        // guessing from which step is current.
+        if (newlyDone && typeof window !== "undefined") {
+          window.dispatchEvent(new CustomEvent(TASK_COMPLETE_EVENT, { detail: { projectId, taskId } }));
+        }
       },
 
       unmarkTaskComplete: (projectId, taskId) =>
