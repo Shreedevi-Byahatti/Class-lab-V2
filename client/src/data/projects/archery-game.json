@@ -65,7 +65,7 @@
         ],
         "body": "Meet Cole. No home, no team, just the sharpest eyes in the city. Every night he climbs the fire escape to watch a masked archer flip across the rooftops, landing shots nobody else could dream of."
       },
-      "teacherNote": "Nothing to build: the Shadow is snuffing the signal lights and Vega recruits the player to relight the city by dawn. The five-skills slide (Aim, Power, Timing, Read, Signal) is the night's syllabus, name each one. Watch for skimming to the bow: the framing buys investment in the harder middle steps. Pacing: this lesson is 60 minutes and a slower class will not finish it. That is planned for. There are three places to stop, and each one ends on a win. Step 5 (about 21 minutes) ends with the child made a Recruit: coordinates, events and variables are done. Step 8 (about 39 minutes) ends as a Marksman: if/else, debugging and random are done. Step 12 names the child Hawkeye. Each rank appears on screen and offers to stop for the day, so a class that ends early still ends finished, not half-done. Slow class: stop at step 5 and spend the time on the archery examples on the concept pages. Steady class: reach step 8. Quick class: keep going."
+      "teacherNote": "Nothing to build: the Shadow is snuffing the signal lights and Vega recruits the player to relight the city by dawn. The five-skills slide (Aim, Power, Timing, Read, Signal) is the night's syllabus, name each one. Watch for skimming to the bow: the framing buys investment in the harder middle steps."
     },
     {
       "id": "light-the-first-beacon",
@@ -696,7 +696,7 @@
         "events",
         "variables"
       ],
-      "teacherNote": "Answers: glide moves the aim; when SPACE fires on your cue; three signal lights at 200 volts reach 600. Watch for guess-tapping: vote by hand first, and when the class splits, have a kid recall which block did that job on the last rooftop. A clean place to stop if the class is slow: the child leaves as a Recruit, with three powers closed off by the check.",
+      "teacherNote": "Answers: glide moves the aim; when SPACE fires on your cue; three signal lights at 200 volts reach 600. Watch for guess-tapping: vote by hand first, and when the class splits, have a kid recall which block did that job on the last rooftop.",
       "teacherKey": {
         "teaches": "Each power has one job: glide aims, when SPACE fires, score keeps the total."
       }
@@ -1833,7 +1833,7 @@
           ]
         }
       },
-      "teacherNote": "Answer: four ifs inside when-SPACE (gold 200, red 150, blue 100, black 50), then end with a glide to pick random -58 to 58 for x and y; five shots reach 600. A random aim cannot be predicted, so cover every ring. When the total stalls, ask 'which ring did that arrow hit, and where is OUR rule?' The conditionals arc ends here. If time is short, stop at Marksman rather than starting the duel.",
+      "teacherNote": "Answer: four ifs inside when-SPACE (gold 200, red 150, blue 100, black 50), then end with a glide to pick random -58 to 58 for x and y; five shots reach 600. A random aim cannot be predicted, so cover every ring. When the total stalls, ask 'which ring did that arrow hit, and where is OUR rule?'",
       "teacherKey": {
         "teaches": "A random spot cannot be predicted, so the program covers every ring it might hit."
       }
