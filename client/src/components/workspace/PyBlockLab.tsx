@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as Blockly from "blockly/core";
+// Never call Blockly.inject() directly: injectBlockly() pins the stylesheet order.
+import { injectBlockly } from "@/lib/blockly/inject";
 import { resolvePyToolbox, generatePython, pyGenerator } from "@/lib/blockly/blocks-python"; // registers python blocks + generator
 import { TeacherKeyCard, IconKey } from "@/components/workspace/TeacherKeyCard";
 import { installBlocklyLocale } from "@/lib/blockly/locale";
@@ -188,7 +190,7 @@ export function PyBlockLab({ projectId, toolbox, initialBlocks, starterBlocks, o
 
   useEffect(() => {
     if (!containerRef.current) return;
-    const ws = Blockly.inject(containerRef.current, {
+    const ws = injectBlockly(containerRef.current, {
       renderer: "zelos",
       theme: PY_THEME,
       toolbox: resolvePyToolbox(toolbox) as unknown as Blockly.utils.toolbox.ToolboxDefinition,
