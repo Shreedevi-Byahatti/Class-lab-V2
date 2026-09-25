@@ -12,6 +12,7 @@ import { apiGetState, apiListStates, apiSaveState, apiUploadSnapshot, apiPlayPro
 import { getStudentToken, isStudentSession } from "./lib/studentSession";
 import { getRoomContext } from "./lib/roomContext";
 import { clearQuizProgress } from "./lib/quizProgress";
+import { clearPreviewStorage } from "./lib/webPreview";
 import { BLIP_LESSON_IDS, isBlipProject, mergeBlipCardSlots, type BlipSlots } from "./lib/blipCarry";
 import { mergeDoodleLedger } from "./lib/doodle/merge";
 import { emptyLedger, type DoodleLedger } from "./lib/doodle/types";
@@ -261,6 +262,10 @@ export type StoreState = {
 
   // toast queue (in-memory, not persisted)
   toasts: ToastEntry[];
+  /** Which bottom corner the toast stack uses (in-memory, not persisted).
+   *  "left" while a runtime:"web" lesson is open: bottom-right is where the
+   *  phone preview's task list is, and toasts sat on top of it. */
+  toastCorner: "right" | "left";
 
   // assets indexed by id, populated from /api/library and on tool returns
   assets: Record<string, LibraryAsset>;
@@ -340,6 +345,7 @@ export type StoreState = {
   // toasts
   pushToast(t: Omit<ToastEntry, "id">): void;
   dismissToast(id: number): void;
+  setToastCorner(corner: "right" | "left"): void;
 
   // in-flight generation placeholders
   pendingGenerations: PendingGeneration[];
@@ -634,6 +640,7 @@ export const useStore = create<StoreState>()(
       studentName: "",
       profile: newProfile(),
       toasts: [],
+      toastCorner: "right",
       pendingGenerations: [],
       assets: {},
       projectHydrated: {},
@@ -907,6 +914,7 @@ export const useStore = create<StoreState>()(
 
       pushToast: (t) =>
         set((s) => ({ toasts: [...s.toasts, { ...t, id: toastIdSeq++ } as ToastEntry] })),
+      setToastCorner: (corner) => set({ toastCorner: corner }),
       dismissToast: (id) =>
         set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
 
@@ -1066,6 +1074,7 @@ export const useStore = create<StoreState>()(
         // store), so clear them here too, otherwise a reset lesson's quiz
         // stays answered and its XP can't be re-earned.
         clearQuizProgress(projectId);
+        clearPreviewStorage(projectId);
         // Flush immediately (not just via the debounced subscribe) so the
         // server CLEARS completed_at right away. Otherwise a load fired before
         // the debounce lands re-hydrates the stale timestamp and the project

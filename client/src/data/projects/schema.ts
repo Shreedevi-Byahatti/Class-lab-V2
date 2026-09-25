@@ -1883,6 +1883,11 @@ const Task = z
                 /** Fixed options rendered as tap-to-pick swatches/chips instead
                  *  of free text (e.g. signature colours). */
                 choices: z.array(z.string()).optional(),
+                /** runtime:"web" — stands in for this field in the PHONE PREVIEW
+                 *  only, until the child picks (so step 1 shows "My Planner", not a
+                 *  raw `{planner_title}`). Never written into the code buffers,
+                 *  so the child's pick still fills them. */
+                default: z.string().optional(),
               })
               .strict()
           )
