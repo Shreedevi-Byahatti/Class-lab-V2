@@ -660,6 +660,15 @@ export async function gradeSolution(
       case "preview_ok":
         if (ctx.previewOk === false) return { ok: false, message: `your app hit a runtime error — check the Console, fix it, then Run again.` };
         break;
+      case "html_inside": {
+        // Parsed with the browser's own HTML parser (the grader runs in the page).
+        const [container, kids] = payload.split("|");
+        const doc = new DOMParser().parseFromString(ctx.web?.html ?? "", "text/html");
+        const box = doc.querySelector(container.trim());
+        const missing = (kids ?? "").split(",").map((k) => k.trim()).filter(Boolean).filter((k) => !box || !box.querySelector(k));
+        if (missing.length) return { ok: false, message: `in index.html, ${missing.join(" and ")} must go INSIDE ${container.trim()}.` };
+        break;
+      }
       case "add_works":
         if (ctx.behaviour?.add !== true) return { ok: false, message: `pressing Add in your app doesn't add the task yet.` };
         break;
