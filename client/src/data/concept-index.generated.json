@@ -2566,6 +2566,7 @@
         "id": "level-1-check",
         "conceptIds": [
           "range",
+          "loops-for",
           "user-input"
         ]
       },
@@ -2600,7 +2601,8 @@
       {
         "id": "type-it-yourself",
         "conceptIds": [
-          "print"
+          "print",
+          "variables"
         ]
       },
       {

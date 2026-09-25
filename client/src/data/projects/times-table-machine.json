@@ -343,10 +343,11 @@
       "whatYoullLearn": "Say the two ideas back like a programmer: count with range, ask with input.",
       "conceptIds": [
         "range",
+        "loops-for",
         "user-input"
       ],
-      "instructions": "Two quick questions about the machine you just built. Tap the right answer to move on.",
-      "teacherNote": "The one pace check in the lesson. A child who gets both first time is ready for functions. A child who misses the range question should count their own output again. This is also the honest stopping point for a late or slow child: Machine v1 is a finished machine.",
+      "instructions": "Read why input( ) is wrapped in int( ), answer the range question, then tap **On to Machine v2**.",
+      "teacherNote": "The one pace check in the lesson. A child who gets the range question first time is ready for functions; one who misses it should count their own output again. Ask the int( ) question out loud: why can input not be multiplied as it is? This is also the honest stopping point for a late or slow child: Machine v1 is a finished machine.",
       "estimatedMinutes": 2,
       "cta": {
         "action": "next",
@@ -354,65 +355,29 @@
       },
       "theory": {
         "title": "Machine v1 works",
-        "body": "Your machine works. Two questions before you build v2.",
-        "beats": [
-          {
-            "type": "question",
-            "concept": "range",
-            "level": "recognize",
-            "objective": "range(1, 11) counts from 1 up to 10; the stop number is not included.",
-            "caption": "How many lines does **for i in range(1, 11):** print?",
-            "say": "Count with the computer: range one to eleven. How many times does the loop go round?",
-            "options": [
-              {
-                "label": "11 lines, from 1 up to 11",
-                "correct": false,
-                "feedback": "Close. range stops just before 11, so the last line is x 10.",
-                "misconception": "thinks the stop value is included"
-              },
-              {
-                "label": "1 line, with i = 11",
-                "correct": false,
-                "feedback": "The loop runs once for EACH number in the range, not once in total.",
-                "misconception": "does not see iteration"
-              },
-              {
-                "label": "10 lines, from 1 up to 10",
-                "correct": true,
-                "feedback": "Yes. range stops just BEFORE the second number, so 1 to 10 is ten times round."
-              }
-            ],
-            "reveal": "range(1, 11) gives 1, 2, 3 up to 10. The loop line runs once for each, so ten lines print."
-          },
-          {
-            "type": "question",
-            "concept": "user-input",
-            "level": "apply",
-            "objective": "input returns text; int turns it into a number the program can multiply.",
-            "caption": "Why is it **int(input(...))** and not just **input(...)**?",
-            "say": "Look at the line that asks Anya the question. Why is input wrapped in int?",
-            "options": [
-              {
-                "label": "int makes the question appear on the screen",
-                "correct": false,
-                "feedback": "input shows the question. int only changes what comes back.",
-                "misconception": "confuses the prompt with the conversion"
-              },
-              {
-                "label": "input gives back text, and int turns it into a number we can multiply",
-                "correct": true,
-                "feedback": "Exactly. Anya types characters. int makes them a number the loop can multiply."
-              },
-              {
-                "label": "It is decoration, Python does not need it",
-                "correct": false,
-                "feedback": "Try multiplying text by 3 in Python: you get the text three times, not a table. int is needed.",
-                "misconception": "does not distinguish text from numbers"
-              }
-            ],
-            "reveal": "input always hands back text. int converts that text to a number, so number * i is a real multiplication."
-          }
-        ]
+        "body": "Your machine works. Anya types a number and ten lines come out. Before you build v2, two ideas to say back like a programmer.\n\n## Why `int(input(...))`?\n\n`input( )` always hands back **text**, the characters Anya typed. `int( )` turns that text into a **number**, so `number * i` is real multiplication. Without it, `\"7\" * 3` would give `777`, not `21`.\n\n## How many times does the loop go round?\n\nAnswer this one to unlock Machine v2.",
+        "check": {
+          "question": "How many lines does for i in range(1, 11): print?",
+          "options": [
+            {
+              "label": "11 lines, from 1 up to 11",
+              "correct": false,
+              "feedback": "Close. range stops just before 11, so the last line is x 10.",
+              "misconception": "thinks the stop value is included"
+            },
+            {
+              "label": "1 line, with i = 11",
+              "correct": false,
+              "feedback": "The loop runs once for EACH number in the range, not once in total.",
+              "misconception": "does not see iteration"
+            },
+            {
+              "label": "10 lines, from 1 up to 10",
+              "correct": true,
+              "feedback": "Yes. range stops just BEFORE the second number, so 1 to 10 is ten times round."
+            }
+          ]
+        }
       },
       "teacherKey": {
         "teaches": "range(1, 11) counts one to ten, and int turns the text input returns into a number."
@@ -420,7 +385,7 @@
     },
     {
       "id": "what-is-a-function",
-      "title": "Machine v2: one recipe, any number",
+      "title": "Machine v2: a recipe",
       "stepType": "teach",
       "whatYoullLearn": "A function is a named recipe: def writes it once, and calling it runs it.",
       "introducesConcept": "functions",
@@ -681,7 +646,7 @@
     },
     {
       "id": "keep-the-answers",
-      "title": "Machine v3 bonus: keep the answers",
+      "title": "v3 bonus: keep answers",
       "stepType": "practice",
       "difficulty": "hard",
       "whatYoullLearn": "A list collects many values in one box, and append adds one more to the end.",
@@ -825,12 +790,13 @@
     },
     {
       "id": "type-it-yourself",
-      "title": "Machine v3: type it yourself",
+      "title": "v3: type it yourself",
       "stepType": "practice",
       "difficulty": "medium",
       "whatYoullLearn": "The blocks were writing real Python all along. Text can be edited directly.",
       "conceptIds": [
-        "print"
+        "print",
+        "variables"
       ],
       "instructions": "This is YOUR program, the one your blocks wrote, in a real Python editor. Find the print line inside the loop and change **\"x\"** to **\"times\"** by typing. Then press **Run** and answer the questions: 7 times 3 = 21.",
       "teacherNote": "The parent moment: the child edits real Python text. Keep the change tiny, one word inside quotes, so a typo cannot derail it. If Python complains in red, the quotes are the usual culprit: both must be straight double quotes. A child who finishes fast can change the question text or the range too.",
@@ -863,7 +829,29 @@
       "theory": {
         "title": "Machine v3: type it yourself",
         "scene": "ttm-typed",
-        "body": "Every block you snapped was **one real line of Python**. Now the blocks step aside and you edit the Python itself.\n\n[[scene]]\n\nThe editor opens with YOUR program, the one your blocks wrote. Find the print line inside the loop and change **\"x\"** to **\"times\"**. Keep both quotes. Then press **Run** and answer the questions."
+        "body": "Every block you snapped was **one real line of Python**. Now the blocks step aside and you edit the Python itself.\n\n[[scene]]\n\nThe editor opens with YOUR program, the one your blocks wrote. Find the print line inside the loop and change **\"x\"** to **\"times\"**. Keep both quotes. Then press **Run** and answer the questions.",
+        "check": {
+          "question": "After your edit, the loop runs with number = 7 and i = 3. What does that print line put on the screen?",
+          "options": [
+            {
+              "label": "7 times 3 = 21",
+              "correct": true,
+              "feedback": "Yes. The quoted words print as they are, and number, i and number * i are swapped for their values: 7, 3 and 21."
+            },
+            {
+              "label": "number times i = number * i",
+              "correct": false,
+              "feedback": "Only the words inside quotes print as they are. number and i have no quotes, so Python prints their VALUES.",
+              "misconception": "thinks variable names print literally"
+            },
+            {
+              "label": "7 x 3 = 21",
+              "correct": false,
+              "feedback": "That was the machine before your edit. You changed the \"x\" inside the quotes, so the word on screen changes too.",
+              "misconception": "does not connect the edited string to the output"
+            }
+          ]
+        }
       }
     },
     {
@@ -887,7 +875,29 @@
       "theory": {
         "title": "Machine built",
         "body": "Anya types **7**, then **1**, then **12**. The machine prints twelve lines before she can blink. Night one of her homework: done. Night two: `8`. Night three: `9`. She never writes a table by hand again.\n\n[[scene]]\n\n## What you actually built\n\nA handful of lines of **real Python**, and you built every one of them:\n\n- **Machine v1:** **print( )** put words on the screen, a **variable** gave the machine a memory, **input( )** let Anya type, and a **for loop** over `range( )` did the repeating, one line instead of ten\n- **Machine v2:** a **function**, `def print_table`, wrote the recipe once, and **parameters** (`number, start, end`) let it do any part of any table\n- **Machine v3:** a **list** kept the answers, and you edited the Python **by hand**\n\n## Where this goes next\n\nEvery real program is made of exactly these pieces, just more of them. A game loop is a `for`. A score is a variable. Every button in every app calls a function. You have now built with all of them.\n\nWhat else in your life is a boring, repeated job a machine could do? That is your next program.",
-        "scene": "ttm-blueprint"
+        "scene": "ttm-blueprint",
+        "check": {
+          "question": "One last check. Anya's teacher calls print_table(7, 3, 8) on the v3 machine. What is in table when the loop finishes?",
+          "options": [
+            {
+              "label": "[21, 28, 35, 42, 49, 56, 63]",
+              "correct": false,
+              "feedback": "One too many. range(start, end + 1) stops just BEFORE 9, so the last answer is 7 x 8 = 56.",
+              "misconception": "thinks range includes its stop value"
+            },
+            {
+              "label": "[7, 3, 8]",
+              "correct": false,
+              "feedback": "Those are the three ingredients handed IN. table collects the answers: append adds number * i once per turn of the loop.",
+              "misconception": "confuses the arguments with the results"
+            },
+            {
+              "label": "[21, 28, 35, 42, 49, 56]",
+              "correct": true,
+              "feedback": "Yes. The loop runs for 3 to 8, and append adds 7 x i each time round: six answers in one list."
+            }
+          ]
+        }
       }
     }
   ]

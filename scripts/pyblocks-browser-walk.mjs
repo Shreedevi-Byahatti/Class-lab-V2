@@ -129,13 +129,11 @@ console.log("s5 held on canvas:", await step(), "| card:", JSON.stringify((await
 await snap("s05-after");
 console.log("s5 card Next:", await click(/^Next: /), "→", await step());
 
-// 6 Level 1 check (2 questions)
+// 6 Machine v1 check: a learning page with one gated question
 await snap("s06-check");
-for (const [i, b] of byId["level-1-check"].theory.beats.entries()) {
-  console.log(`s6 q${i + 1} answered:`, await answer(b.options.find((o) => o.correct).label));
-  await snap(`s06-q${i + 1}`);
-  if (i === 0) console.log("  next question:", await click("Next question"));
-}
+await page.mouse.wheel(0, 2000); await page.waitForTimeout(400);
+console.log("s6 answered:", await answer(byId["level-1-check"].theory.check.options.find((o) => o.correct).label));
+await snap("s06-answered");
 console.log("s6 cta:", await click("On to Machine v2"), "→", await step());
 
 // 7 teach page
@@ -164,7 +162,9 @@ console.log("s10 card Next:", await click(/^Next: /), "→", await step());
 // 11 typed graduation: the editor must open with the CHILD'S program (the bonus one)
 await snap("s11-enter");
 console.log("s11 buttons:", (await page.locator("button").allInnerTexts()).map((t) => t.trim()).filter((t) => t && t.length < 32).join(" | "));
-console.log("s11 open:", await click("Open my Python") || await click("Let's try!"));
+await page.mouse.wheel(0, 2000); await page.waitForTimeout(400);
+console.log("s11 check answered:", await answer(byId["type-it-yourself"].theory.check.options.find((o) => o.correct).label));
+console.log("s11 open:", await click(/^Open type-it-yourself/) || await click("Let's try!"));
 await page.waitForTimeout(800);
 const editorText = await page.locator(".cm-content").first().innerText().catch(() => "(no editor)");
 console.log("s11 editor has child's list program:", editorText.includes("table.append"), "| first lines:", editorText.split("\n").slice(0, 3).join(" / "));
@@ -181,6 +181,8 @@ console.log("s11 →", await step(), "|", await lastConsole()); await snap("s11-
 
 // 12 celebrate
 await snap("s12-celebrate");
+await page.mouse.wheel(0, 3000); await page.waitForTimeout(400);
+console.log("s12 check answered:", await answer(byId["machine-built"].theory.check.options.find((o) => o.correct).label));
 console.log("s12 finish:", await click("Finish"), "→", await step());
 await snap("s12-finished");
 

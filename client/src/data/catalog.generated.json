@@ -77,7 +77,8 @@
       "audience": "demo",
       "title": "Coding · Grades 5-6 (Demo)",
       "moduleIds": [
-        "hero-arcade"
+        "hero-arcade",
+        "python-lab"
       ]
     },
     {
@@ -451,6 +452,17 @@
         "m8-l8-wrong-answer",
         "m8-l9-publish-numbers",
         "m8-l10-ship-day"
+      ]
+    },
+    {
+      "id": "python-lab",
+      "curriculum": "coding-g5-6-demo",
+      "course": "coding",
+      "gradeBand": "5-6",
+      "audience": "demo",
+      "title": "Python Lab",
+      "lessonIds": [
+        "times-table-machine"
       ]
     }
   ],
@@ -2094,6 +2106,38 @@
           "order": 10
         }
       ]
+    },
+    {
+      "id": "times-table-machine",
+      "title": "The Times-Table Machine 🧮",
+      "subtitle": "Snap real Python blocks together and build a machine that writes any times table before Anya can blink.",
+      "ageBand": "5-6",
+      "estimatedMinutes": 30,
+      "thumbnail": "/demo/python/times-table-cover.svg",
+      "stage": null,
+      "sidebarMode": "codeLab",
+      "status": "published",
+      "taskCount": 12,
+      "concepts": [
+        "function-args",
+        "functions",
+        "lists",
+        "loops-for",
+        "print",
+        "range",
+        "user-input",
+        "variables"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g5-6-demo",
+          "module": "python-lab",
+          "audience": "demo",
+          "gradeBand": "5-6",
+          "order": 1
+        }
+      ]
     }
   ],
   "conceptsUsed": {
@@ -2307,10 +2351,20 @@
       "category": "math",
       "level": "basic"
     },
+    "function-args": {
+      "title": "Function Arguments",
+      "category": "python",
+      "level": "basic"
+    },
     "function-calling": {
       "title": "Function Calling",
       "category": "gen-ai",
       "level": "intermediate"
+    },
+    "functions": {
+      "title": "Functions",
+      "category": "python",
+      "level": "basic"
     },
     "garbage-in-garbage-out": {
       "title": "Bad Data In, Bad Answers Out",
@@ -2387,6 +2441,11 @@
       "category": "math",
       "level": "intermediate"
     },
+    "lists": {
+      "title": "Lists",
+      "category": "python",
+      "level": "basic"
+    },
     "loops": {
       "title": "Loops",
       "category": "engineering",
@@ -2457,6 +2516,11 @@
       "category": "ml-basics",
       "level": "basic"
     },
+    "print": {
+      "title": "print()",
+      "category": "python",
+      "level": "basic"
+    },
     "prompt-anatomy": {
       "title": "Anatomy of a Prompt",
       "category": "gen-ai",
@@ -2470,6 +2534,11 @@
     "randomness": {
       "title": "Randomness",
       "category": "engineering",
+      "level": "basic"
+    },
+    "range": {
+      "title": "range()",
+      "category": "python",
       "level": "basic"
     },
     "rate-of-change": {
@@ -2580,6 +2649,11 @@
     "useful-variation": {
       "title": "Different Ways, Same Group",
       "category": "ml-basics",
+      "level": "basic"
+    },
+    "user-input": {
+      "title": "input()",
+      "category": "python",
       "level": "basic"
     },
     "variables": {

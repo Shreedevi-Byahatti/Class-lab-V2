@@ -48,6 +48,7 @@ export function check(cohorts, claims = OFF_SCREEN_CLAIMS) {
         const board = task.stageType && task.stageType !== "teach";          // a stage
         const panel = (task.theory?.beats ?? []).some((b) => b.interaction); // a tap puzzle
         const code = task.starterCode !== undefined;                         // an editor
+        const blocks = !!task.blockCanvas;                                   // a block canvas (PyBlockLab / WebBlockLab)
         // …and a fourth that is an author's CLAIM, so it has to carry evidence
         // (schema: `leaves`) and be on the frozen list. Either half missing and
         // the step counts as reading, which is what it looks like to a child
@@ -61,7 +62,7 @@ export function check(cohorts, claims = OFF_SCREEN_CLAIMS) {
         if (claims.has(key) && !claim) {
           errors.push(`${cohort.id} ${key}: is on the frozen off-screen list but no longer claims it — delete the line from quality-cohorts.mjs`);
         }
-        if (board || panel || code || offScreen) doing += m;
+        if (board || panel || code || blocks || offScreen) doing += m;
       }
       const pct = total ? Math.round((100 * doing) / total) : 0;
       if (pct < FLOOR) errors.push(`${cohort.id} L${li + 1} ${id}: ${pct}% hands-on (${doing}m of ${total}m) — under the ${FLOOR}% floor, the child is being talked at`);
