@@ -53,3 +53,29 @@ test("every planner learning-page scene is registered", () => {
   assert.ok(ids.length >= 3);
   for (const id of ids) assert.ok(block.includes(`"${id}":`), `scene "${id}" is not in PLANNER_SCENES`);
 });
+
+// The checkpoint format: chips are LabConcepts titles, so every concept id
+// must exist in the registry (a missing one would print the raw id).
+test("every milestone concept is a real registry concept", () => {
+  const reg = JSON.parse(readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), "../concepts/registry.json"), "utf8"));
+  const list: { id: string }[] = Array.isArray(reg) ? reg : reg.concepts ?? Object.values(reg);
+  const ids = new Set(list.map((c) => c.id));
+  for (const t of planner.tasks) {
+    const m = t.milestone;
+    if (!m) continue;
+    for (const l of m.learned) assert.ok(ids.has(l.concept), `learned "${l.concept}" not in registry`);
+    for (const n of m.next) if (n.concept) assert.ok(ids.has(n.concept), `next "${n.concept}" not in registry`);
+  }
+});
+
+test("'You learned' must already be taught; 'Up next' must point forward", () => {
+  const p = clone();
+  p.tasks[idx(p, "paint-it")].milestone.learned.push({ concept: "web-storage", color: "#123456" });
+  assert.ok(errors(p).some((m) => /not taught at or before/.test(m)));
+  const q = clone();
+  q.tasks[idx(q, "make-add-work")].milestone.next.unshift({ task: "design" });
+  assert.ok(errors(q).some((m) => /must come after/.test(m)));
+  const r = clone();
+  r.tasks[idx(r, "make-add-work")].milestone.next[0] = { task: "crossoff-teach", concept: "web-storage" };
+  assert.ok(errors(r).some((m) => /does not teach/.test(m)));
+});

@@ -529,15 +529,39 @@
         "over": "Milestone 1 of 3",
         "title": "Styled planner!",
         "sub": "Your planner has bones and skin: a real page, in your colour.",
-        "built": [
-          "HTML: form + list",
-          "CSS: your colour"
-        ],
         "next": [
-          "make Add work",
-          "cross tasks off"
+          {
+            "task": "events-teach",
+            "concept": "dom-events"
+          },
+          {
+            "task": "cross-off"
+          },
+          {
+            "task": "remember-tasks",
+            "concept": "web-storage"
+          },
+          {
+            "task": "ship-it",
+            "concept": "shipping-an-app"
+          }
         ],
-        "teacherNote": "Minimum outcome. Knows: HTML gives the page its structure (a form with a text box and a button, and a list), and a CSS rule is a selector plus a declaration. Can build: the planner page with the top bar in their colour. Done when: the Paint your planner check passes and the top bar shows their colour."
+        "teacherNote": "Minimum outcome. Knows: HTML gives the page its structure (a form with a text box and a button, and a list), and a CSS rule is a selector plus a declaration. Can build: the planner page with the top bar in their colour. Done when: the Paint your planner check passes and the top bar shows their colour.",
+        "learned": [
+          {
+            "concept": "web-app-anatomy",
+            "color": "#22A34A"
+          },
+          {
+            "concept": "html-structure",
+            "color": "#7C4DFF"
+          },
+          {
+            "concept": "css-styling",
+            "color": "#0EA5E9"
+          }
+        ],
+        "continueLabel": "Make it DO things →"
       }
     },
     {
@@ -739,16 +763,27 @@
         "over": "Milestone 2 of 3",
         "title": "Add works!",
         "sub": "Type a task, press Add, and it appears. That is JavaScript. Next class: cross tasks off!",
-        "built": [
-          "HTML",
-          "CSS",
-          "JavaScript: add a task"
-        ],
         "next": [
-          "cross tasks off",
-          "make it remember"
+          {
+            "task": "crossoff-teach"
+          },
+          {
+            "task": "remember-tasks",
+            "concept": "web-storage"
+          },
+          {
+            "task": "ship-it",
+            "concept": "shipping-an-app"
+          }
         ],
-        "teacherNote": "Core outcome. Knows: an event (the Add form being sent) runs steps in order: stop the reload, read the box, check it is not empty, make a row, fill it, add it, clear the box. Can build: a working Add button. Done when: the Make Add work check passes (ClassLab really presses Add in their app). A good place to download the planner and stop: next class, cross tasks off."
+        "teacherNote": "Core outcome. Knows: an event (the Add form being sent) runs steps in order: stop the reload, read the box, check it is not empty, make a row, fill it, add it, clear the box. Can build: a working Add button. Done when: the Make Add work check passes (ClassLab really presses Add in their app). A good place to download the planner and stop: next class, cross tasks off.",
+        "learned": [
+          {
+            "concept": "dom-events",
+            "color": "#F59E0B"
+          }
+        ],
+        "continueLabel": "Cross it off →"
       }
     },
     {
