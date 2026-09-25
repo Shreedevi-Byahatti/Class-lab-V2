@@ -93,8 +93,10 @@ export function CodeLabSidebar({
     // never renders on a grey ground.
     return (
       <aside
-        className="w-80 shrink-0 flex flex-col"
-        style={{ background: "#ffffff", borderLeft: "1px solid #edeaf5", position: "relative" }}
+        className={(lesson.pyMachine ? "" : "w-80 ") + "shrink-0 flex flex-col"}
+        // Machine lessons use the STANDARD rail width (.sprout-rail, Robo /
+        // Hawkeye / maths): w-80 (320px) squeezed the live sheet. Planner keeps w-80.
+        style={{ background: "#ffffff", borderLeft: "1px solid #edeaf5", position: "relative", ...(lesson.pyMachine ? { width: "clamp(380px, 27vw, 500px)" } : {}) }}
       >
         {/* 1 — STEP TRACKER (fixed, top) — the shared "Step N of M · dots ·
             expand" tracker used across lessons (Robo / Tiny rail). Its expanded
@@ -107,7 +109,10 @@ export function CodeLabSidebar({
             min-h floor: on short viewports the pinned band below used to swallow
             the whole rail and the INSTRUCTIONS collapsed to 0px — the kid's one
             essential line must never disappear (G5/H3). */}
-        <div className="rail-scroll flex-1 min-h-[140px] px-4 pt-3 pb-3" style={{ overflowY: "auto" }}>
+        {/* A machine lesson (Times-Table Machine): the step text is short, so it
+            takes only its own height and the live sheet fills the rest of the
+            rail (no empty gap under the instructions). */}
+        <div className={(lesson.pyMachine ? "shrink-0 max-h-[45%]" : "flex-1") + " rail-scroll min-h-[140px] px-4 pt-3 pb-3"} style={{ overflowY: "auto" }}>
           {currentTask ? (
             <WebStepBody
               key={currentTask.id}
@@ -127,13 +132,47 @@ export function CodeLabSidebar({
             NOT shrink-0 anymore: on short viewports it may shrink (internal
             scroll) so band 2's instructions keep their 140px floor; on tall
             monitors nothing changes (content fits, no shrink, no scrollbar). */}
-        <div className="min-h-0 pt-2 pb-2 px-2" style={{ borderTop: "1px solid #eef1f6", background: "#faf9fd", overflowY: "auto" }}>
+        <div className={(lesson.pyMachine ? "flex-1 flex flex-col " : "") + "min-h-0 pt-2 pb-2 px-2"} style={{ borderTop: "1px solid #eef1f6", background: "#faf9fd", overflowY: lesson.pyMachine ? "hidden" : "auto" }}>
           <div className="flex items-center justify-center gap-1.5">
             <span className="w-1.5 h-1.5 rounded-full" style={{ background: "#22c55e", boxShadow: "0 0 6px rgba(34,197,94,0.7)" }} aria-hidden />
-            <span className="text-[11px] font-extrabold uppercase tracking-[0.14em]" style={{ color: "#6b7280" }}>{lesson.outputInRail ? "Output" : "Live preview"}</span>
+            <span className="text-[11px] font-extrabold uppercase tracking-[0.14em]" style={{ color: "#6b7280" }}>{lesson.outputInRail && !lesson.pyMachine ? "Output" : "Live preview"}</span>
           </div>
           {previewSlot}
         </div>
+
+        {/* 4 — machine lessons: the STANDARD rail bottom nav (same bar as the
+            Robo / Hawkeye / maths rail in SproutSidebar: ← · one action · →,
+            height = --bottom-nav-h). Replaces the sheet's own Next button. */}
+        {lesson.pyMachine && currentTask && (() => {
+          const idx = lesson.tasks.findIndex((t) => t.id === currentTask.id);
+          const prevTask = idx > 0 ? lesson.tasks[idx - 1] : undefined;
+          const nextTask = idx >= 0 ? lesson.tasks[idx + 1] : undefined;
+          const isDone = completed.has(currentTask.id);
+          const isBuild = !!currentTask.blockCanvas;
+          const arrow = "w-11 h-11 rounded-[13px] flex items-center justify-center font-extrabold text-[18px] press-bounce transition-all disabled:opacity-40 disabled:cursor-not-allowed";
+          return (
+            <div className="px-4 flex items-center gap-2 shrink-0" style={{ height: "var(--bottom-nav-h)", borderTop: "1px solid #edeaf5", background: "#fff" }}>
+              <button type="button" onClick={() => prevTask && onSelectTask(prevTask.id)} disabled={!prevTask} className={arrow} style={{ background: "#f4f1fb", color: "#8b7bbf" }} aria-label="Previous step" title={prevTask ? `Previous: ${prevTask.title}` : "No previous step"}>←</button>
+              {!isBuild ? (
+                <div className="flex-1 py-3 text-center text-[13px] font-bold" style={{ color: "#6c7086" }}>
+                  👈 Read, then press <span style={{ color: "#8839ef" }}>Next</span>
+                </div>
+              ) : isDone && nextTask ? (
+                <button type="button" onClick={() => onSelectTask(nextTask.id)} className="flex-1 py-2.5 rounded-full font-extrabold text-[14px] press-bounce inline-flex items-center justify-center gap-2 transition-all" style={{ background: "linear-gradient(135deg, #a6e3a1, #5dd47e)", color: "#11111b", boxShadow: "0 8px 18px rgba(166,227,161,0.45), inset 0 -3px 0 rgba(0,0,0,0.15)" }} title={`Next: ${nextTask.title}`}>
+                  <span className="inline-flex items-center justify-center rounded-full shrink-0" style={{ width: 20, height: 20, background: "rgba(17,17,27,0.9)" }} aria-hidden>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+                  </span>
+                  <span>Next step  →</span>
+                </button>
+              ) : (
+                <button type="button" disabled aria-disabled title="Build it, then press ▶ Run & Check." className="flex-1 py-2.5 rounded-full font-extrabold text-[14px] inline-flex items-center justify-center gap-2" style={{ background: "#e3e8f0", color: "#a4adc0", cursor: "not-allowed" }}>
+                  <span aria-hidden>🔒</span><span>Run &amp; Check first</span>
+                </button>
+              )}
+              <button type="button" onClick={() => nextTask && onSelectTask(nextTask.id)} disabled={!nextTask} className={arrow} style={{ background: "#f4f1fb", color: "#8b7bbf" }} aria-label="Next step" title={nextTask ? `Next: ${nextTask.title}` : "No next step"}>→</button>
+            </div>
+          );
+        })()}
       </aside>
     );
   }

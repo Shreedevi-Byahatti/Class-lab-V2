@@ -37,6 +37,7 @@ function parse(stdout: string, inputs: PyRun["inputs"]) {
   const rows: TableRow[] = [];
   const texts: string[] = [];
   let list: string[] | null = null;
+  let lists = 0; // how many times a list was printed (print(table) inside the loop prints it every turn)
   const asks = inputs.map((i) => i.ask);
   for (const raw of stdout.replace(/\n+$/, "").split("\n")) {
     const line = raw.trim();
@@ -47,10 +48,10 @@ function parse(stdout: string, inputs: PyRun["inputs"]) {
     const m = TABLE_RE.exec(line);
     if (m) { rows.push({ a: +m[1], word: m[2], b: +m[3], c: +m[4] }); continue; }
     const l = /^\[(.*)\]$/.exec(line);
-    if (l) { list = l[1].split(",").map((s) => s.trim()).filter(Boolean); continue; }
+    if (l) { list = l[1].split(",").map((s) => s.trim()).filter(Boolean); lists++; continue; }
     texts.push(line);
   }
-  return { rows, texts, list };
+  return { rows, texts, list, lists };
 }
 
 const int = (s: string | undefined, d: number) => {
@@ -77,7 +78,7 @@ function goalRows(goal: SheetGoal, answers: string[]): { n: number; bs: number[]
  *  (design decision 3: a step passes when the grader passes AND the sheet shows
  *  it). The validators alone can't do this: they don't know Anya's answers, so
  *  `range(start, end)` (row 8 missing) or a leftover row print passed them. */
-export function sheetCheck(stdout: string, inputs: PyRun["inputs"], goal: SheetGoal, answers: string[]) {
+export function sheetCheck(stdout: string, inputs: PyRun["inputs"], goal: SheetGoal, answers: string[], code?: string) {
   const parsed = parse(stdout, inputs);
   const { n, bs } = goalRows(goal, answers);
   const wanted = new Set(bs);
@@ -92,7 +93,7 @@ export function sheetCheck(stdout: string, inputs: PyRun["inputs"], goal: SheetG
     return false;
   });
   const expectList = bs.map((b) => String(n * b));
-  const listOk = goal !== "list" || (!!parsed.list && parsed.list.join(",") === expectList.join(","));
+  const listOk = goal !== "list" || (!!parsed.list && parsed.lists === 1 && parsed.list.join(",") === expectList.join(","));
   const nameLine = parsed.texts[0];
   const complete = goal === "name" ? !!nameLine : filled === bs.length && extras.length === 0 && listOk;
   let why: string | undefined;
@@ -100,7 +101,12 @@ export function sheetCheck(stdout: string, inputs: PyRun["inputs"], goal: SheetG
     const missing = bs.filter((b) => !cell(b));
     const wrong = bs.find((b) => cell(b) && cell(b)!.c !== n * b);
     const dup = extras.find((r) => r.a === n && wanted.has(r.b));
+    // A recipe whose only call sits INSIDE its own def is never run: nothing prints.
+    const defs = code ? [...code.matchAll(/^def\s+(\w+)\s*\(/gm)].map((m) => m[1]) : [];
+    const callOnlyInside = defs.find((d) => new RegExp(`^\\s+${d}\\(`, "m").test(code!) && !new RegExp(`^${d}\\(`, "m").test(code!));
     if (goal === "name") why = "the name plate is still blank. Print the Machine's name.";
+    else if (callOnlyInside && parsed.rows.length === 0) why = `${callOnlyInside}( ) is never used: its call is INSIDE the def. Drag the call out, under the def.`;
+    else if (goal === "list" && parsed.lists > 1) why = "print(table) runs on every turn of the loop. Move it UNDER the loop, so the tray prints once.";
     else if (wrong !== undefined) why = `${n} × ${wrong} should be ${n * wrong}.`;
     else if (dup) why = `${dup.a} × ${dup.b} is printed twice. Bin the extra print.`;
     else if (extras.length) why = `${extras[0].a} × ${extras[0].b} is not on Anya's sheet.`;
@@ -186,14 +192,14 @@ export function PySheet({ run, busy, goal, title, persona, prompts, answers, onA
           <span className="pym-lamp" style={{ background: busy ? "#f59e0b" : "#78350f" }} />
           <span className="pym-lamp" style={{ background: complete ? "#22c55e" : "#14532d" }} />
         </span>
-        <span className="font-mono text-[11px] font-extrabold tracking-[0.14em] uppercase truncate" style={{ color: "#e2e8f0" }}>🧮 {title}</span>
+        <span className="font-mono text-[11px] font-extrabold tracking-[0.06em] uppercase truncate min-w-0" style={{ color: "#e2e8f0" }} title={title}>{title}</span>
         <span className="ml-auto text-[11px] font-extrabold px-2 py-0.5 rounded-full whitespace-nowrap" style={{ background: status.bg, color: status.fg }}>{status.text}</span>
       </div>
 
       {/* The homework sheet */}
       <div className="pys-paper flex-1 min-h-0 mx-2.5 mb-2.5 rounded-xl overflow-y-auto relative" style={{ background: "#fffdf5" }}>
-        <div className="absolute top-0 bottom-0 left-9 w-[1.5px]" style={{ background: "#fca5a5" }} aria-hidden />
-        <div className="relative pl-12 pr-4 py-3 flex flex-col gap-2">
+        <div className="absolute top-0 bottom-0 left-6 w-[1.5px]" style={{ background: "#fca5a5" }} aria-hidden />
+        <div className="relative pl-9 pr-3 py-3 flex flex-col gap-2">
           {/* Name plate: the machine's first printed line */}
           <div className="flex items-center gap-2 min-h-[28px]">
             {nameLine ? (
@@ -207,11 +213,11 @@ export function PySheet({ run, busy, goal, title, persona, prompts, answers, onA
           {prompts.length > 0 && (
             <div className="flex flex-col gap-1.5">
               {prompts.map((q, i) => (
-                <label key={i} className="flex items-center gap-2 flex-wrap">
-                  <span className="font-mono text-[13px] font-bold" style={{ color: "#334155" }}>{q || "input( )"}</span>
-                  <span className="inline-flex items-center gap-1.5 pl-1 pr-1.5 py-0.5 rounded-full" style={{ background: "#ede9fe", border: "1.5px solid #c4b5fd" }}>
+                <label key={i} className="flex items-center gap-2 justify-between">
+                  <span className="font-mono text-[13px] font-bold min-w-0 truncate" style={{ color: "#334155" }}>{q || "input( )"}</span>
+                  <span className="shrink-0 inline-flex items-center gap-1.5 pl-1 pr-1.5 py-0.5 rounded-full" style={{ background: "#ede9fe", border: "1.5px solid #c4b5fd" }} title={`${who} types her answer`}>
                     <PersonaFace size={20} />
-                    <span className="text-[11px] font-bold" style={{ color: "#6d28d9" }}>{who} types</span>
+                    <span className="text-[11px] font-bold" style={{ color: "#6d28d9" }}>{who}</span>
                     <input
                       value={answers[i] ?? ""}
                       onChange={(e) => onAnswer(i, e.target.value)}
