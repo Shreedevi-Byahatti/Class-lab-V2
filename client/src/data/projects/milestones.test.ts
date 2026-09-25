@@ -43,3 +43,13 @@ test("core before minimum is rejected", () => {
   p.tasks[idx(p, "make-add-work")].milestone.level = "minimum";
   assert.ok(errors(p).some((m) => /must come before/.test(m)));
 });
+
+// Scene ids are plain strings in the JSON; a typo renders nothing at all.
+// Read the registry's keys from the source (importing it would pull in React).
+test("every planner learning-page scene is registered", () => {
+  const src = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), "../../components/concepts/scenes/plannerScenes.tsx"), "utf8");
+  const block = src.slice(src.indexOf("export const PLANNER_SCENES"));
+  const ids = planner.tasks.map((t: { theory?: { scene?: string } }) => t.theory?.scene).filter(Boolean) as string[];
+  assert.ok(ids.length >= 3);
+  for (const id of ids) assert.ok(block.includes(`"${id}":`), `scene "${id}" is not in PLANNER_SCENES`);
+});
