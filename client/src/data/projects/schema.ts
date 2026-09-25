@@ -1730,7 +1730,7 @@ const SuggestedTool = z
  *  the Task object below. */
 const KNOWN_TASK_KEYS: ReadonlySet<string> = new Set([
   "id", "title", "instructions", "whatYoullLearn", "conceptIds", "introducesConcept",
-  "stepType", "facets", "difficulty", "track", "success", "intendedSolution",
+  "stepType", "facets", "difficulty", "track", "milestone", "success", "intendedSolution",
   "commonError", "paletteGate", "teacherNote", "teacherKey", "interaction", "rescuesFriend",
   "estimatedMinutes", "hints", "toolbox", "stageType", "stageConfig", "starterBlocks",
   // solutionBlocks belongs here too: a text-coding step can carry a BLOCK
@@ -1776,6 +1776,30 @@ const Task = z
     quietWin: z.boolean().optional(),
     /** core = everyone · bonus = Challenge-Bank (fast finishers). */
     track: z.enum(["core", "bonus"]).optional(),
+    /** LEARNER-LEVEL MILESTONE: completing this step is a real place to stop.
+     *  Children move at different speeds, so a lesson can name a Minimum and a
+     *  Core outcome before the full build (the lesson's last step is the
+     *  Extended outcome and keeps its own finale). Completing the step shows a
+     *  milestone card (stop here for today, or keep going), and the teacher's
+     *  room view shows how far each child got. Rules (project refine below):
+     *  at most one per level, minimum before core, never on the last step. */
+    milestone: z
+      .object({
+        level: z.enum(["minimum", "core"]),
+        /** Overline, e.g. "Milestone 1 of 3". */
+        over: z.string(),
+        title: z.string(),
+        sub: z.string(),
+        /** What the child can now say they built (chips). */
+        built: z.array(z.string()).min(1),
+        /** What comes next (dashed chips): the cliffhanger. */
+        next: z.array(z.string()).default([]),
+        /** For the teacher: what the child knows, can build, and what counts
+         *  as done at this level. Shown on the room view's milestone chip. */
+        teacherNote: z.string(),
+      })
+      .strict()
+      .optional(),
     /** The win condition in words (coding steps). */
     success: z.string().optional(),
     /** The target program in words/pseudo (coding steps), also the auto-playtest oracle. */
@@ -2123,6 +2147,18 @@ export const ProjectSchema = z.object({
    *  (It shipped wrong twice: inserting an image beat at position 0 during an art
    *  pass silently shifted every later index by one.) */
   .superRefine((project, ctx) => {
+    // Milestones: at most one per level, minimum before core, never the last
+    // step (that is the Extended outcome, the lesson's own finale).
+    const levels: string[] = [];
+    project.tasks.forEach((t, ti) => {
+      const m = t.milestone;
+      if (!m) return;
+      const at = ["tasks", ti, "milestone"];
+      if (ti === project.tasks.length - 1) ctx.addIssue({ code: z.ZodIssueCode.custom, path: at, message: "milestone on the LAST step: the final step is the Extended outcome and has its own finale" });
+      if (levels.includes(m.level)) ctx.addIssue({ code: z.ZodIssueCode.custom, path: at, message: `a second "${m.level}" milestone; use at most one per level` });
+      if (m.level === "minimum" && levels.includes("core")) ctx.addIssue({ code: z.ZodIssueCode.custom, path: at, message: "the minimum milestone must come before the core one" });
+      levels.push(m.level);
+    });
     const byId = new Map(project.tasks.map((t) => [t.id, t]));
     project.tasks.forEach((task, ti) => {
       (task.theory?.beats ?? []).forEach((beat, bi) => {

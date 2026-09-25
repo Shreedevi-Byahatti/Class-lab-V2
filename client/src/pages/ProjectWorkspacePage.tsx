@@ -34,6 +34,7 @@ import { emptyLedger, type DoodleLedger } from "@/lib/doodle/types";
 import { isDoodleProject } from "@/lib/doodleWorld";
 import { seededL2Ledger, seededL7Plan } from "@/lib/doodle/devSeed";
 import { ProjectIntroOverlay } from "@/components/workspace/ProjectIntroOverlay";
+import { LessonMilestones } from "@/components/workspace/LessonMilestones";
 import { RoboOnboardingOverlay } from "@/components/workspace/RoboOnboardingOverlay";
 import { getOnboarding } from "@/data/projects/onboarding";
 import { QuizModal } from "@/components/workspace/QuizModal";
@@ -3045,6 +3046,8 @@ export function ProjectWorkspacePage() {
           />
         );
       })()}
+      {/* Learner-level milestones from the lesson JSON (Minimum / Core). */}
+      {lesson && lesson.tasks.some((t) => t.milestone) && <LessonMilestones lesson={lesson} projectId={projectId} />}
       {fabOpen === "character-sheet" && characterTask && lesson && (
         <CharacterSheetModal
           projectId={projectId}
