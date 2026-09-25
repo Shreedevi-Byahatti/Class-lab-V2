@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import { useStore } from "@/store";
 import { Confetti } from "./Confetti";
 import { OptImage } from "@/components/shared/OptImage";
-import { CONCEPT_CHIP } from "@/components/concepts/LessonDiagrams";
 
 /**
  * MID-LESSON milestone finale — the same full-screen, fires-exactly-once
@@ -20,6 +19,12 @@ import { CONCEPT_CHIP } from "@/components/concepts/LessonDiagrams";
  * a question (stop or continue), so it waits for the answer.
  */
 
+/** One row on the card. `concept` is the concept's title EXACTLY as its
+ *  LabConcepts page names it, so a child or teacher can go and find it; `line`
+ *  says, in plain words, what the child did (or will do) with it in THIS lesson. */
+type LearnedRow = { concept: string; line: string; color: string };
+type NextRow = { step: number; concept: string; line: string };
+
 type Milestone = {
   /** completing this task fires the overlay */
   afterTask: string;
@@ -27,8 +32,14 @@ type Milestone = {
   over: string;
   title: string;
   sub: string;
-  builtChips: { label: string; color: string }[];
-  nextChips: string[];
+  /** What this stretch of the lesson closed off. The chips used to be
+   *  shorthand ("aim: glide to a spot") beside in-story nicknames for steps
+   *  ("the whole panel"), which read as random to anyone who had not just
+   *  played it, including the teacher deciding whether to stop here. */
+  learned: LearnedRow[];
+  /** What the next stretch holds, with step numbers, so a teacher can see how
+   *  far the next stopping point is. */
+  next: NextRow[];
   continueLabel: string;
 };
 
@@ -40,11 +51,16 @@ const MILESTONES: Record<string, Milestone[]> = {
       over: "Part one complete",
       title: "Qualified!",
       sub: "You're going to the World Cup!",
-      builtChips: [
-        { label: "variables: power + aim", color: "#b794f6" },
-        { label: "loops: one rule, many kicks", color: "#f4a259" },
+      learned: [
+        { concept: "Variables", line: "Power and aim decide where your kick goes.", color: "#b794f6" },
+        { concept: "Loops", line: "One rule takes every kick in the shootout.", color: "#f4a259" },
       ],
-      nextChips: ["the knockouts", "the mind-reader + THE FINAL"],
+      next: [
+        { step: 7, concept: "Events", line: "Code that starts when the ref blows the whistle." },
+        { step: 8, concept: "Conditionals", line: "Read the keeper's jump, then pick your side." },
+        { step: 10, concept: "Debugging", line: "Fix a plan that keeps missing in the semi-final." },
+        { step: 12, concept: "The final", line: "Use everything you know to win the World Cup." },
+      ],
       continueLabel: "Continue to the World Cup",
     },
   ],
@@ -67,12 +83,16 @@ const MILESTONES: Record<string, Milestone[]> = {
       over: "Vega promotes you",
       title: "Recruit",
       sub: "Three powers, and the first district has light.",
-      builtChips: [
-        { label: "aim: glide to a spot", color: "#4ea1ff" },
-        { label: "when SPACE: fire on cue", color: "#ffab19" },
-        { label: "score: the total climbs", color: "#b794f6" },
+      learned: [
+        { concept: "Motion & Coordinates", line: "Glide the aim to any spot using x and y.", color: "#4ea1ff" },
+        { concept: "Events", line: "The arrow fires only when you press SPACE.", color: "#ffab19" },
+        { concept: "Variables", line: "Your score keeps adding up after every hit.", color: "#b794f6" },
       ],
-      nextChips: ["reading the rings", "a misfire to fix", "the whole panel"],
+      next: [
+        { step: 6, concept: "Conditionals", line: "Give each ring its own points with if." },
+        { step: 7, concept: "Debugging", line: "Fix a shooter that checks the wrong ring." },
+        { step: 8, concept: "Randomness", line: "Hit a target that jumps somewhere new each shot." },
+      ],
       continueLabel: "The Shadow is still out there →",
     },
     {
@@ -81,12 +101,16 @@ const MILESTONES: Record<string, Milestone[]> = {
       over: "Vega promotes you",
       title: "Marksman",
       sub: "Every ring covered. The bow decides for itself now.",
-      builtChips: [
-        { label: "if / else: choosing", color: "#22a34a" },
-        { label: "debugging: finding the fault", color: "#f4a259" },
-        { label: "random: never twice the same", color: "#e879f9" },
+      learned: [
+        { concept: "Conditionals", line: "Check which ring the arrow hit, then add the right points.", color: "#22a34a" },
+        { concept: "Debugging", line: "Find the one wrong rule and fix it.", color: "#f4a259" },
+        { concept: "Randomness", line: "Cover every spot a random arrow could land.", color: "#e879f9" },
       ],
-      nextChips: ["the signal", "the duel", "the Marksman's Test"],
+      next: [
+        { step: 9, concept: "Broadcasting", line: "Send one signal that lights every rooftop." },
+        { step: 10, concept: "Everything together", line: "Use all your powers at once in the duel." },
+        { step: 11, concept: "The Marksman's Test", line: "Show what you know, then become Hawkeye." },
+      ],
       continueLabel: "Face the Shadow →",
     },
   ],
@@ -176,30 +200,40 @@ export function MilestoneCelebration() {
               {m.sub}
             </div>
 
-            {/* What you've built so far — the mid's version of the stats row */}
-            <div className="flex flex-wrap justify-center gap-1.5 mb-5">
-              {m.builtChips.map((c) => (
-                <span key={c.label} className="rounded-full font-extrabold" style={{ fontSize: 12.5, padding: "4px 13px", ...CONCEPT_CHIP(c.color) }}>
-                  {c.label}
-                </span>
-              ))}
-              {m.nextChips.map((c) => (
-                <span
-                  key={c}
-                  className="rounded-full font-extrabold"
-                  style={{
-                    fontSize: 12.5,
-                    padding: "4px 13px",
-                    // theme-aware muted (the card is on --ctp-base, light OR dark;
-                    // the dark-card white-alpha style vanished on a light theme)
-                    color: "var(--ctp-subtext0)",
-                    background: "transparent",
-                    border: "1.5px dashed var(--ctp-surface0)",
-                  }}
-                >
-                  next: {c}
-                </span>
-              ))}
+            {/* What this stretch closed off, then what the next one holds. Two
+                labelled lists, not a cloud of pills: each row names the concept
+                as its LabConcepts page does and says what it meant HERE, and the
+                next rows carry step numbers so a teacher can judge whether to
+                stop. */}
+            <div className="text-left mb-5 flex flex-col gap-3">
+              <section aria-label="You learned">
+                <div className="text-[11px] uppercase tracking-[0.14em] font-extrabold mb-1.5" style={{ color: "var(--ctp-green)" }}>✓ You learned</div>
+                <ul className="flex flex-col gap-1.5" style={{ listStyle: "none", margin: 0, padding: 0 }}>
+                  {m.learned.map((r) => (
+                    <li key={r.concept} className="flex items-start gap-2">
+                      <span aria-hidden className="mt-[5px] shrink-0 rounded-full" style={{ width: 9, height: 9, background: r.color }} />
+                      <span className="text-[13.5px] leading-snug" style={{ color: "var(--ctp-subtext1)" }}>
+                        <b style={{ color: "var(--ctp-text)" }}>{r.concept}</b> · {r.line}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+              <section aria-label="Up next">
+                <div className="text-[11px] uppercase tracking-[0.14em] font-extrabold mb-1.5" style={{ color: "var(--ctp-subtext0)" }}>
+                  Up next · steps {m.next[0].step} to {m.next[m.next.length - 1].step}
+                </div>
+                <ul className="flex flex-col gap-1.5" style={{ listStyle: "none", margin: 0, padding: 0 }}>
+                  {m.next.map((r) => (
+                    <li key={r.step} className="flex items-start gap-2">
+                      <span aria-hidden className="shrink-0 grid place-items-center rounded-full text-[10.5px] font-extrabold tabular-nums" style={{ width: 18, height: 18, color: "var(--ctp-subtext0)", border: "1.5px dashed var(--ctp-surface1)" }}>{r.step}</span>
+                      <span className="text-[13px] leading-snug" style={{ color: "var(--ctp-subtext0)" }}>
+                        <b style={{ color: "var(--ctp-subtext1)" }}>{r.concept}</b> · {r.line}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
             </div>
 
             {/* The choice — Continue matches the global finale's CTA; Stop is the
