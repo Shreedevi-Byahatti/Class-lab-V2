@@ -1797,10 +1797,21 @@ const Task = z
         over: z.string(),
         title: z.string(),
         sub: z.string(),
-        /** What the child can now say they built (chips). */
-        built: z.array(z.string()).min(1),
-        /** What comes next (dashed chips): the cliffhanger. */
-        next: z.array(z.string()).default([]),
+        /** The checkpoint card's "✓ You learned": concept IDS from the concept
+         *  registry, so each chip reads exactly as that concept's LabConcepts
+         *  page is titled (the checkpoint format's rule). `color` is a hex
+         *  (the chip style adds alpha to it). Each must be taught at or
+         *  before this step (refine below). */
+        learned: z
+          .array(z.object({ concept: z.string(), color: z.string().regex(/^#[0-9a-fA-F]{6}$/) }).strict())
+          .min(1),
+        /** "Up next · steps a to b": later step ids. The chip is the concept's
+         *  title when `concept` is given (a concept that step teaches), else
+         *  the step's own title (a step that is not one new concept). Step
+         *  numbers are derived from the ids, so they never drift. */
+        next: z.array(z.object({ task: z.string(), concept: z.string().optional() }).strict()).min(1),
+        /** The keep-going button (defaults to "Keep going"). */
+        continueLabel: z.string().optional(),
         /** For the teacher: what the child knows, can build, and what counts
          *  as done at this level. Shown on the room view's milestone chip. */
         teacherNote: z.string(),
@@ -2165,6 +2176,20 @@ export const ProjectSchema = z.object({
       if (levels.includes(m.level)) ctx.addIssue({ code: z.ZodIssueCode.custom, path: at, message: `a second "${m.level}" milestone; use at most one per level` });
       if (m.level === "minimum" && levels.includes("core")) ctx.addIssue({ code: z.ZodIssueCode.custom, path: at, message: "the minimum milestone must come before the core one" });
       levels.push(m.level);
+      // "You learned" must be concepts the lesson has actually taught by now.
+      const taught = new Set(project.tasks.slice(0, ti + 1).flatMap((x) => x.conceptIds ?? []));
+      m.learned.forEach((l, li) => {
+        if (!taught.has(l.concept)) ctx.addIssue({ code: z.ZodIssueCode.custom, path: [...at, "learned", li], message: `"${l.concept}" is not taught at or before this step` });
+      });
+      // "Up next" = later steps, in order; a named concept must be one that step teaches.
+      let prev = ti;
+      m.next.forEach((n, ni) => {
+        const j = project.tasks.findIndex((x) => x.id === n.task);
+        if (j === -1) ctx.addIssue({ code: z.ZodIssueCode.custom, path: [...at, "next", ni], message: `next step "${n.task}" does not exist` });
+        else if (j <= prev) ctx.addIssue({ code: z.ZodIssueCode.custom, path: [...at, "next", ni], message: `next step "${n.task}" must come after this step and after the one before it` });
+        else if (n.concept && !(project.tasks[j].conceptIds ?? []).includes(n.concept)) ctx.addIssue({ code: z.ZodIssueCode.custom, path: [...at, "next", ni], message: `step "${n.task}" does not teach "${n.concept}"` });
+        if (j > prev) prev = j;
+      });
     });
     const byId = new Map(project.tasks.map((t) => [t.id, t]));
     project.tasks.forEach((task, ti) => {

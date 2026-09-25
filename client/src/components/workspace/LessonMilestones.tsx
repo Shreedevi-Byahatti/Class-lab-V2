@@ -17,18 +17,25 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useStore } from "@/store";
 import { MilestoneCard } from "@/components/profile/MilestoneCelebration";
+import { getConcept } from "@/lib/concepts";
 import { assembleDoc, fillPreviewPlaceholders, previewDefaults, type WebFile } from "@/lib/webPreview";
 import { downloadWebApp } from "@/lib/webDownload";
 
-type Milestone = { level: "minimum" | "core"; over: string; title: string; sub: string; built: string[]; next: string[] };
+type Milestone = {
+  level: "minimum" | "core"; over: string; title: string; sub: string;
+  learned: { concept: string; color: string }[]; next: { task: string; concept?: string }[];
+  continueLabel?: string;
+};
 type LessonLike = {
   runtime?: string;
   files?: { name: string; language: string }[];
-  tasks: { id: string; milestone?: Milestone; cta?: { fields?: { key: string; default?: string }[] } }[];
+  tasks: { id: string; title: string; milestone?: Milestone; cta?: { fields?: { key: string; default?: string }[] } }[];
 };
 
-// Chip colours in the order the app is built: structure, style, behaviour.
-const CHIP_COLORS = ["#8839ef", "#0ea5e9", "#f59e0b", "#22c55e"];
+/** A concept chip reads exactly as that concept's LabConcepts page is titled
+ *  (the checkpoint format's rule); a step that is not one concept uses the
+ *  step's own title. */
+const conceptTitle = (id: string) => getConcept(id)?.title ?? id;
 
 export function LessonMilestones({ lesson, projectId }: { lesson: LessonLike; projectId: string }) {
   const project = useStore((s) => s.projects[projectId]);
@@ -81,15 +88,22 @@ export function LessonMilestones({ lesson, projectId }: { lesson: LessonLike; pr
 
   // The child's own app as it is right now: a still snapshot (no scripts, so
   // nothing runs and nothing reaches the parent), sized like a phone screen.
+  // Shown in the card's picture column, where the other checkpoints put their
+  // painted scene: here the earned picture IS the child's app.
   const hero = isWeb ? (
-    <iframe
-      title="Your app so far"
-      sandbox=""
-      srcDoc={assembleDoc(shown, { shim: false })}
-      tabIndex={-1}
-      style={{ width: 216, height: 200, border: 0, display: "block", background: "#fff", pointerEvents: "none" }}
-    />
+    <div className="absolute inset-0 flex items-center justify-center p-5">
+      <div style={{ width: 232, background: "#0b0b0f", borderRadius: 30, padding: 8, boxShadow: "0 14px 34px rgba(0,0,0,.35)" }}>
+        <iframe
+          title="Your app so far"
+          sandbox=""
+          srcDoc={assembleDoc(shown, { shim: false })}
+          tabIndex={-1}
+          style={{ width: 216, height: 330, border: 0, display: "block", background: "#fff", borderRadius: 22, pointerEvents: "none" }}
+        />
+      </div>
+    </div>
   ) : null;
+  const stepOf = (id: string) => lesson.tasks.findIndex((t) => t.id === id) + 1;
 
   return (
     <MilestoneCard
@@ -97,9 +111,12 @@ export function LessonMilestones({ lesson, projectId }: { lesson: LessonLike; pr
       title={m.title}
       sub={m.sub}
       hero={hero}
-      builtChips={m.built.map((label, i) => ({ label, color: CHIP_COLORS[i % CHIP_COLORS.length] }))}
-      nextChips={m.next}
-      continueLabel="Keep going"
+      learned={m.learned.map((l) => ({ concept: conceptTitle(l.concept), color: l.color }))}
+      next={m.next.map((n) => ({
+        step: stepOf(n.task),
+        concept: n.concept ? conceptTitle(n.concept) : lesson.tasks.find((t) => t.id === n.task)?.title ?? n.task,
+      }))}
+      continueLabel={m.continueLabel ?? "Keep going"}
       onContinue={() => setActive(null)}
       onStop={() => { setActive(null); navigate("/projects"); }}
       extra={
