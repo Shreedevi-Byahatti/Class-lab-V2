@@ -995,14 +995,10 @@ function TheoryBody({
                 <span aria-hidden>{passed ? "✅" : "❓"}</span>
                 <span>{passed ? "Nice, you've got it" : "Quick check — test yourself"}</span>
               </div>
-              {/* Read-the-code snippet: OUTSIDE the fixed-height answer box,
-               *  so a long snippet never squeezes the options. */}
-              {theory.check.code && (
-                <div className="mt-2 -mb-1">
-                  <DocMarkdown variant="doc" body={"```" + theory.check.code.lang + "\n" + theory.check.code.source + "\n```"} />
-                </div>
-              )}
-              <div style={{ height: 360 }}>
+              {/* A read-the-code question grows to fit its snippet (the snippet
+               *  renders inside the question, centered above it); the others
+               *  keep the fixed box. */}
+              <div style={theory.check.code ? { minHeight: 360 } : { height: 360 }}>
                 {/* Keyed per step: QuestionPanel seeds its picked/revealed state
                  *  from `saved` ONCE, at mount. Without the key this reader,
                  *  which is reused across steps, carried step N's pick into
@@ -1011,6 +1007,7 @@ function TheoryBody({
                   key={`${projectId}::${taskId}`}
                   beat={{
                     caption: theory.check.question,
+                    code: theory.check.code,
                     options: theory.check.options,
                     figure: theory.check.figure,
                   }}
