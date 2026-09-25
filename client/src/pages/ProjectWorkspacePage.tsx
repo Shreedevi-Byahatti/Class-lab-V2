@@ -863,6 +863,10 @@ export function ProjectWorkspacePage() {
   // then refresh the live phone preview WITHOUT grading (grading is on Check →
   // run()). Files without a block-hat (e.g. style.css) keep their seeded starter.
   function handleBlockSource(g: { html?: string; css?: string; js?: string }) {
+    // The child is acting on a "Not done yet. Missing: ..." line: once the
+    // blocks change, that line may already be wrong (it named 🧹 while 🧹 sat
+    // right there on the canvas), so clear it until the next Check.
+    setWebCheckMsg((m) => (m && !m.ok ? null : m));
     // Fill the pick ({planner_title}/{theme_color}) into the block-generated
     // source, so the base CSS's `--theme` + the title reflect the student's pick.
     const sheet = project?.characterSheet ?? {};

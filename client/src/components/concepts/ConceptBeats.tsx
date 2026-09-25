@@ -2,6 +2,7 @@
 // ordering (and registers the scoped continuous-toolbox CSS) so no surface can
 // inject before it. Never call Blockly.inject() directly — see lib/blockly/inject.ts.
 import { injectBlockly } from "@/lib/blockly/inject";
+import { Markdown as DocMarkdown } from "@/lib/markdown";
 
 import type { ComponentType } from "react";
 import { Fragment, createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -1705,6 +1706,14 @@ export function QuestionPanel({
        *  Figure questions reserve the "tap an answer" chip band up top — their
        *  taller column otherwise rises under the absolutely-positioned chip. */}
       <div className="my-auto w-full flex flex-col items-center gap-3" style={beat.blocks || beat.figure ? { paddingTop: 30 } : undefined}>
+      {/* A real code snippet the question is about: read it FIRST, then the
+       *  question. Centered on the question's own column (same width as the
+       *  options), so it reads as part of the question, not beside it. */}
+      {beat.code ? (
+        <div className="w-full flex justify-center [&_pre]:!mb-0 [&>*]:!mb-0" style={{ maxWidth: twoCol ? (filled ? 680 : 448) : (filled ? 640 : 520) }}>
+          <DocMarkdown variant="doc" body={"```" + beat.code.lang + "\n" + beat.code.source + "\n```"} className="" />
+        </div>
+      ) : null}
       {/* The question lives INSIDE the frame, above the options. Font is fluid
        *  (clamp) so it scales down on phones/tablets and never overflows; the
        *  balanced wrap keeps it to tidy lines. */}

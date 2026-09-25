@@ -198,6 +198,9 @@ export type LessonTheoryBeat = {
    *  blocks rendered loose) shown via the BlockBeat renderer — e.g. the L9
    *  whistle-hat vs loose-block trace item. */
   blocks?: unknown;
+  /** A real code snippet to READ with a question (learning-page checks):
+   *  rendered centered above the question, like `blocks` is for Blockly. */
+  code?: { lang: "html" | "css" | "javascript"; source: string };
   /** When present, this beat is a hands-on micro-interaction (e.g. "tiny-step":
    *  tap a command, watch Tiny obey). Advancing is gated until it's done. */
   interaction?: string;
