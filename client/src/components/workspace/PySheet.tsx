@@ -72,6 +72,44 @@ function goalRows(goal: SheetGoal, answers: string[]): { n: number; bs: number[]
   return { n, bs: Array.from({ length: 10 }, (_, i) => i + 1) };
 }
 
+/** Anya's sheet, judged. ONE function for both the sheet's own "Looks right!"
+ *  and Run & Check, so the grade can never disagree with what the child SEES
+ *  (design decision 3: a step passes when the grader passes AND the sheet shows
+ *  it). The validators alone can't do this: they don't know Anya's answers, so
+ *  `range(start, end)` (row 8 missing) or a leftover row print passed them. */
+export function sheetCheck(stdout: string, inputs: PyRun["inputs"], goal: SheetGoal, answers: string[]) {
+  const parsed = parse(stdout, inputs);
+  const { n, bs } = goalRows(goal, answers);
+  const wanted = new Set(bs);
+  const cell = (b: number) => parsed.rows.find((r) => r.a === n && r.b === b);
+  const filled = bs.filter((b) => cell(b)?.c === n * b).length;
+  // A row the goal doesn't want, OR a second copy of one it does (a leftover
+  // row-1 print outside the loop): both are "not on Anya's sheet".
+  const seen = new Set<number>();
+  const extras = parsed.rows.filter((r) => {
+    if (r.a !== n || !wanted.has(r.b) || seen.has(r.b)) return true;
+    seen.add(r.b);
+    return false;
+  });
+  const expectList = bs.map((b) => String(n * b));
+  const listOk = goal !== "list" || (!!parsed.list && parsed.list.join(",") === expectList.join(","));
+  const nameLine = parsed.texts[0];
+  const complete = goal === "name" ? !!nameLine : filled === bs.length && extras.length === 0 && listOk;
+  let why: string | undefined;
+  if (!complete) {
+    const missing = bs.filter((b) => !cell(b));
+    const wrong = bs.find((b) => cell(b) && cell(b)!.c !== n * b);
+    const dup = extras.find((r) => r.a === n && wanted.has(r.b));
+    if (goal === "name") why = "the name plate is still blank. Print the Machine's name.";
+    else if (wrong !== undefined) why = `${n} × ${wrong} should be ${n * wrong}.`;
+    else if (dup) why = `${dup.a} × ${dup.b} is printed twice. Bin the extra print.`;
+    else if (extras.length) why = `${extras[0].a} × ${extras[0].b} is not on Anya's sheet.`;
+    else if (missing.length) why = `row ${n} × ${missing[missing.length - 1]} is missing from Anya's sheet.`;
+    else why = `the answers tray should show [${expectList.join(", ")}].`;
+  }
+  return { parsed, n, bs, wanted, cell, filled, extras, expectList, listOk, nameLine, complete, why };
+}
+
 /** Plain words for the errors a first program actually hits. */
 function errorHint(last: string): string | null {
   if (/printed more than/.test(last)) return "Check the numbers inside range( ): the loop is doing far more turns than you meant.";
@@ -79,6 +117,8 @@ function errorHint(last: string): string | null {
   const name = /NameError: name '(\w+)' is not defined/.exec(last);
   if (name) return `Python met ${name[1]} before it was made. Is the line that makes ${name[1]} ABOVE the line that uses it?`;
   if (/can't multiply sequence|can only concatenate str/.test(last)) return "That is text, not a number. Wrap input( ) in int( ) so the machine can do maths with it.";
+  const args = /(\w+)\(\) (missing \d+ required positional arguments?|takes \d+ positional arguments? but \d+ (were|was) given)/.exec(last);
+  if (args) return `The recipe and the call don't match. Put the same ingredients in ${args[1]}( )'s call as in its def.`;
   if (/IndentationError/.test(last)) return "A line is in the wrong place. Lines inside a for or def must sit INSIDE its mouth.";
   if (/SyntaxError/.test(last)) return "Python could not read this line. Check that quotes and brackets come in pairs.";
   return null;
@@ -117,16 +157,9 @@ export function PySheet({ run, busy, goal, title, persona, prompts, answers, onA
   onContinue?: { label: string; go: () => void };
 }) {
   const who = persona ?? "You";
-  const parsed = useMemo(() => (run ? parse(run.stdout, run.inputs) : { rows: [], texts: [], list: null as string[] | null }), [run]);
-  const { n, bs } = goalRows(goal, answers);
-  const wanted = new Set(bs);
-  const cell = (b: number) => parsed.rows.find((r) => r.a === n && r.b === b);
-  const filled = bs.filter((b) => cell(b)?.c === n * b).length;
-  const extras = parsed.rows.filter((r) => !(r.a === n && wanted.has(r.b)));
-  const expectList = bs.map((b) => String(n * b));
-  const listOk = goal !== "list" || (!!parsed.list && parsed.list.join(",") === expectList.join(","));
-  const nameLine = parsed.texts[0];
-  const complete = !!run?.ok && (goal === "name" ? !!nameLine : filled === bs.length && extras.length === 0 && listOk);
+  const sc = useMemo(() => sheetCheck(run?.stdout ?? "", run?.inputs ?? [], goal, answers), [run, goal, answers]);
+  const { parsed, n, bs, wanted, cell, filled, extras, expectList, listOk, nameLine } = sc;
+  const complete = !!run?.ok && sc.complete;
   const errLast = run?.traceback ? run.traceback.trim().split("\n").pop() ?? "" : "";
   const hint = errLast ? errorHint(errLast) : null;
 
@@ -232,7 +265,7 @@ export function PySheet({ run, busy, goal, title, persona, prompts, answers, onA
               {extras.slice(0, 12).map((r, i) => (
                 <div key={`${run?.id}-x${i}`} className="pym-row flex items-center gap-2 font-mono text-[14px] font-bold" style={{ color: "#b45309" }}>
                   <span className="line-through decoration-2" style={{ textDecorationColor: "#f59e0b" }}>{r.a} × {r.b} = {r.c}</span>
-                  <span className="text-[11px] font-bold not-italic">not on Anya's sheet</span>
+                  <span className="text-[11px] font-bold not-italic">{r.a === n && wanted.has(r.b) ? "printed twice" : "not on Anya's sheet"}</span>
                 </div>
               ))}
             </div>

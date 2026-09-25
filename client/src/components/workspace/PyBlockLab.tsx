@@ -484,8 +484,10 @@ export function PyBlockLab({ projectId, toolbox, initialBlocks, starterBlocks, o
             />
           </div>
         {showCode && (
-          <div ref={codeScrollRef} className={(narrow ? "w-[40%] h-full border-l" : "h-[30%] min-h-[110px] border-t") + " shrink-0 border-slate-700 overflow-auto bg-[#1e1e2e] text-[12px] leading-[1.6] font-mono py-2"}>
-            <div className="px-3 py-1 sticky top-0 bg-[#181825]">
+          <div ref={codeScrollRef} className={(narrow ? "w-[40%] h-full border-l" : "h-[30%] min-h-[110px] border-t") + " shrink-0 border-slate-700 overflow-auto bg-[#1e1e2e] text-[12px] leading-[1.6] font-mono pb-2 scroll-pt-12"}>
+            {/* No top padding on the scroller: a sticky header sits BELOW it, and
+                scrolled lines showed through that gap above "main.py". */}
+            <div className="px-3 pt-2 pb-1 mb-1 sticky top-0 z-10 bg-[#181825]">
               <div className="font-bold" style={{ color: "#a6e3a1" }}>main.py</div>
               <div className="text-[10px] font-sans font-normal text-slate-400">Real Python. Every block you drop is one line. Tap a block to find its line.</div>
             </div>
