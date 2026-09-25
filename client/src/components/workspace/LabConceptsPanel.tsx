@@ -995,6 +995,13 @@ function TheoryBody({
                 <span aria-hidden>{passed ? "✅" : "❓"}</span>
                 <span>{passed ? "Nice, you've got it" : "Quick check — test yourself"}</span>
               </div>
+              {/* Read-the-code snippet: OUTSIDE the fixed-height answer box,
+               *  so a long snippet never squeezes the options. */}
+              {theory.check.code && (
+                <div className="mt-2 -mb-1">
+                  <DocMarkdown variant="doc" body={"```" + theory.check.code.lang + "\n" + theory.check.code.source + "\n```"} />
+                </div>
+              )}
               <div style={{ height: 360 }}>
                 {/* Keyed per step: QuestionPanel seeds its picked/revealed state
                  *  from `saved` ONCE, at mount. Without the key this reader,

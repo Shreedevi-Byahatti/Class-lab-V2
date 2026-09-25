@@ -1646,6 +1646,13 @@ const Theory = z
     check: z
       .object({
         question: z.string(),
+        /** A real code snippet to READ before answering: the World Cup
+         *  "read the code, then reason" pattern teachers asked for. Rendered
+         *  highlighted above the answer card (learning pages only). */
+        code: z
+          .object({ lang: z.enum(["html", "css", "javascript"]), source: z.string().min(1) })
+          .strict()
+          .optional(),
         options: z.array(TheoryOption),
         figure: TheoryFigure.optional(),
       })

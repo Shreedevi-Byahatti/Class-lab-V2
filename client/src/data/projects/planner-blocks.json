@@ -164,7 +164,7 @@
         "scene": "planner-html-tag",
         "body": "Your app opens on a **block canvas** with three file blocks: `index.html`, `style.css`, and `script.js`. The top of `index.html` already shows **your** title. Your job is to fill in the rest by dragging blocks.\n\n## HTML wraps content in tags\n\nHTML uses **tags** to wrap content and give it meaning. A tag has an opening part and a closing part, with the content in between. One tag can also go **inside** another.\n\n[[scene]]\n\nHere is a tiny slice of your planner:\n\n```html\n<form id=\"add-form\">\n  <input id=\"new-item\" placeholder=\"New task\" />\n  <button id=\"add-btn\" type=\"submit\">Add</button>\n</form>\n<ul id=\"list\"></ul>\n```\n\nRead it top to bottom: the **text box** and the **Add button** sit **inside** the `<form>` (they are indented, between `<form>` and `</form>`). Below the form, an empty **list** waits for your tasks. Each block you drag is exactly one of these tags.\n\n## Drag, watch, keep going\n\nThat is the whole rhythm of coding: add a little, look at the phone on the right, then add a little more. Tap the See-the-code panel any time to watch the real code write itself.",
         "check": {
-          "question": "Look at the code above. Where do the **text box** and the **Add button** live?",
+          "question": "Read this code. Where do the **text box** and the **Add button** live?",
           "options": [
             {
               "label": "Inside the form",
@@ -183,7 +183,11 @@
               "feedback": "They belong together, inside the form.",
               "misconception": "misses nesting"
             }
-          ]
+          ],
+          "code": {
+            "lang": "html",
+            "source": "<form id=\"add-form\">\n  <input id=\"new-item\" placeholder=\"New task\" />\n  <button id=\"add-btn\" type=\"submit\">Add</button>\n</form>\n<ul id=\"list\"></ul>"
+          }
         }
       }
     },
@@ -554,10 +558,10 @@
       },
       "theory": {
         "title": "Make it DO things",
-        "scene": "planner-events",
-        "body": "A planner you cannot add to is just a poster. To make it **do** things, you need the **brain**: JavaScript.\n\n## What is an event?\n\nAn **event** is just something that happens on the page, like a **tap**, a click, or pressing a key. An **event listener** is JavaScript that **waits** for one of those things to happen, then runs your code. Think of a **doorbell**: pressing it is the event, and the *ring* is the code that runs.\n\n## Listen, then run the steps\n\nHere, the event is *the Add form being sent* (a tap on **Add**). You tell the browser: *when the Add form is sent, run these steps in order.*\n\n[[scene]]\n\nHere are the **seven steps** you will stack with blocks, in this order:\n\n```javascript\nform.addEventListener(\"submit\", function (e) {\n  e.preventDefault();                       // 1. stop the page reloading\n  const text = box.value;                   // 2. get what they typed\n  if (text === \"\") return;                  // 3. box empty? stop here\n  const li = document.createElement(\"li\");  // 4. make a new row\n  li.textContent = text;                    // 5. put the words in the row\n  list.appendChild(li);                     // 6. add the row to the list\n  box.value = \"\";                           // 7. clear the box\n});\n```\n\nRead them in order. **Order matters**: you have to **make** the row (step 4) before you can **fill** it (step 5) or **add** it (step 6). These are the exact seven blocks you will stack in the next step.\n\nStep 3 is a **guard**. If nobody typed anything there is nothing to add, so `return` leaves early and the rest is skipped. Without it, a tap on Add drops an empty row into your list.",
+        "scene": "planner-add-live",
+        "body": "A planner you cannot add to is just a poster. To make it **do** things, you need the **brain**: JavaScript.\n\n## What is an event?\n\nAn **event** is just something that happens on the page, like a **tap**, a click, or pressing a key. An **event listener** is JavaScript that **waits** for one of those things to happen, then runs your code. Think of a **doorbell**: pressing it is the event, and the *ring* is the code that runs.\n\n## Listen, then run the steps\n\nHere, the event is *the Add form being sent* (a tap on **Add**). You tell the browser: *when the Add form is sent, run these steps in order.*\n\nTap **Add** in the picture, then watch each line run and what it does to the phone.\n\n[[scene]]\n\nHere are the **seven steps** you will stack with blocks, in this order:\n\n```javascript\nform.addEventListener(\"submit\", function (e) {\n  e.preventDefault();                       // 1. stop the page reloading\n  const text = box.value;                   // 2. get what they typed\n  if (text === \"\") return;                  // 3. box empty? stop here\n  const li = document.createElement(\"li\");  // 4. make a new row\n  li.textContent = text;                    // 5. put the words in the row\n  list.appendChild(li);                     // 6. add the row to the list\n  box.value = \"\";                           // 7. clear the box\n});\n```\n\nRead them in order. **Order matters**: you have to **make** the row (step 4) before you can **fill** it (step 5) or **add** it (step 6). These are the exact seven blocks you will stack in the next step.\n\nStep 3 is a **guard**. If nobody typed anything there is nothing to add, so `return` leaves early and the rest is skipped. Without it, a tap on Add drops an empty row into your list.",
         "check": {
-          "question": "You want a new task to appear in the list. Which step has to happen **first**?",
+          "question": "Read these four lines. For a new task to appear, which step has to happen **first**?",
           "options": [
             {
               "label": "Make a new row",
@@ -576,7 +580,11 @@
               "feedback": "That comes last, after the task is safely in the list.",
               "misconception": "reverses the order"
             }
-          ]
+          ],
+          "code": {
+            "lang": "javascript",
+            "source": "const li = document.createElement(\"li\");\nli.textContent = text;\nlist.appendChild(li);\nbox.value = \"\";"
+          }
         }
       }
     },
@@ -761,9 +769,9 @@
       },
       "theory": {
         "title": "Cross it off",
-        "body": "One more touch: tapping a done task should **cross it off**. This is JavaScript and CSS working **together**.\n\n## A class is a label\n\nA **class** is a label you can add to or remove from anything on the page. When a task is tapped, JavaScript adds a `done` label to it:\n\n```javascript\nlist.addEventListener(\"click\", function (e) {\n  if (e.target.tagName === \"LI\") {\n    e.target.classList.toggle(\"done\"); // add the label, or take it off\n  }\n});\n```\n\n`toggle` means: if the label is not there, add it; if it is, take it off, so a second tap **un**-crosses the task.\n\n## CSS styles the label\n\nJavaScript only adds the label. To actually draw the line, CSS styles anything wearing the `done` label:\n\n```css\n.done {\n  text-decoration: line-through;\n}\n```\n\nSo a tap adds the label, and this rule draws the line. Two files, one effect.",
+        "body": "One more touch: tapping a done task should **cross it off**. This is JavaScript and CSS working **together**.\n\n## A class is a label\n\nA **class** is a label you can add to or remove from anything on the page. When a task is tapped, JavaScript adds a `done` label to it:\n\n```javascript\nlist.addEventListener(\"click\", function (e) {\n  if (e.target.tagName === \"LI\") {\n    e.target.classList.toggle(\"done\"); // add the label, or take it off\n  }\n});\n```\n\n`toggle` means: if the label is not there, add it; if it is, take it off, so a second tap **un**-crosses the task.\n\n## CSS styles the label\n\nJavaScript only adds the label. To actually draw the line, CSS styles anything wearing the `done` label:\n\n```css\n.done {\n  text-decoration: line-through;\n}\n```\n\nSo a tap adds the label, and this rule draws the line. Two files, one effect.\n\nTap a task in the picture to watch the two files work together. Tap it again to un-cross it.\n\n[[scene]]",
         "check": {
-          "question": "Tapping a task adds a **done** label to it. What actually draws the line through it?",
+          "question": "This line runs when a task is tapped. What actually draws the line through it?",
           "options": [
             {
               "label": "A CSS rule that styles anything with the done label",
@@ -782,8 +790,13 @@
               "feedback": "JavaScript just adds the label, styling is CSS's job.",
               "misconception": "assigns styling to JS"
             }
-          ]
-        }
+          ],
+          "code": {
+            "lang": "javascript",
+            "source": "e.target.classList.toggle(\"done\");"
+          }
+        },
+        "scene": "planner-crossoff-live"
       }
     },
     {
