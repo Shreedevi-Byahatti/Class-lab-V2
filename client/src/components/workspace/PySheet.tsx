@@ -27,6 +27,10 @@ export type PyRun = {
   passed: boolean | null;
   reaction?: string; // the step's `success` line, shown when it passes
   note?: string; // why it is not done yet
+  /** Live runs only: does the program also pass this step's own check (the new
+   *  block is there)? false = the rows match but the step's idea is missing,
+   *  e.g. step 6 opens with step 4's program, which already prints the table. */
+  stepReady?: boolean;
   live?: boolean;
 };
 
@@ -95,7 +99,8 @@ export function sheetCheck(stdout: string, inputs: PyRun["inputs"], goal: SheetG
   const expectList = bs.map((b) => String(n * b));
   const listOk = goal !== "list" || (!!parsed.list && parsed.lists === 1 && parsed.list.join(",") === expectList.join(","));
   const nameLine = parsed.texts[0];
-  const complete = goal === "name" ? !!nameLine : filled === bs.length && extras.length === 0 && listOk;
+  const DEFAULT_NAME = "Hello!"; // the print block's starter text, not a name
+  const complete = goal === "name" ? !!nameLine && nameLine !== DEFAULT_NAME : filled === bs.length && extras.length === 0 && listOk;
   let why: string | undefined;
   if (!complete) {
     const missing = bs.filter((b) => !cell(b));
@@ -104,20 +109,22 @@ export function sheetCheck(stdout: string, inputs: PyRun["inputs"], goal: SheetG
     // A recipe whose only call sits INSIDE its own def is never run: nothing prints.
     const defs = code ? [...code.matchAll(/^def\s+(\w+)\s*\(/gm)].map((m) => m[1]) : [];
     const callOnlyInside = defs.find((d) => new RegExp(`^\\s+${d}\\(`, "m").test(code!) && !new RegExp(`^${d}\\(`, "m").test(code!));
-    if (goal === "name") why = "the name plate is still blank. Print the Machine's name.";
+    if (goal === "name") why = nameLine === DEFAULT_NAME ? "Hello! is not a name. Type the Machine's own name in the quotes." : "the name plate is still blank. Print the Machine's name.";
+    else if (parsed.rows.length === 0 && !callOnlyInside) why = "no rows on Anya's sheet yet. Something has to print them.";
     else if (callOnlyInside && parsed.rows.length === 0) why = `${callOnlyInside}( ) is never used: its call is INSIDE the def. Drag the call out, under the def.`;
     else if (goal === "list" && parsed.lists > 1) why = "print(table) runs on every turn of the loop. Move it UNDER the loop, so the tray prints once.";
     else if (wrong !== undefined) why = `${n} × ${wrong} should be ${n * wrong}.`;
     else if (dup) why = `${dup.a} × ${dup.b} is printed twice. Bin the extra print.`;
     else if (extras.length) why = `${extras[0].a} × ${extras[0].b} is not on Anya's sheet.`;
     else if (missing.length) why = `row ${n} × ${missing[missing.length - 1]} is missing from Anya's sheet.`;
+    else if (goal === "list" && !parsed.list) why = "the answers tray is empty. Add print(table) inside the def, under the loop.";
     else why = `the answers tray should show [${expectList.join(", ")}].`;
   }
   return { parsed, n, bs, wanted, cell, filled, extras, expectList, listOk, nameLine, complete, why };
 }
 
 /** Plain words for the errors a first program actually hits. */
-function errorHint(last: string): string | null {
+export function errorHint(last: string): string | null {
   if (/printed more than/.test(last)) return "Check the numbers inside range( ): the loop is doing far more turns than you meant.";
   if (/invalid literal for int\(\)/.test(last)) return "int( ) needs a whole number. Put digits like 7 in Anya's box, not a word, and don't leave it empty.";
   const name = /NameError: name '(\w+)' is not defined/.exec(last);
@@ -166,8 +173,6 @@ export function PySheet({ run, busy, goal, title, persona, prompts, answers, onA
   const sc = useMemo(() => sheetCheck(run?.stdout ?? "", run?.inputs ?? [], goal, answers), [run, goal, answers]);
   const { parsed, n, bs, wanted, cell, filled, extras, expectList, listOk, nameLine } = sc;
   const complete = !!run?.ok && sc.complete;
-  const errLast = run?.traceback ? run.traceback.trim().split("\n").pop() ?? "" : "";
-  const hint = errLast ? errorHint(errLast) : null;
 
   const status = busy
     ? { text: "Running…", bg: "#e0e7ff", fg: "#4338ca" }
@@ -179,6 +184,8 @@ export function PySheet({ run, busy, goal, title, persona, prompts, answers, onA
           ? { text: "✓ Step done", bg: "#dcfce7", fg: "#15803d" }
           : run.passed === false
             ? { text: "Not done yet", bg: "#fef3c7", fg: "#b45309" }
+            : complete && run.stepReady === false
+              ? { text: "Add the new block", bg: "#fef3c7", fg: "#b45309" }
             : complete
               ? { text: "Looks right!", bg: "#dcfce7", fg: "#15803d" }
               : { text: "Live", bg: "#e0f2fe", fg: "#0369a1" };
@@ -193,7 +200,7 @@ export function PySheet({ run, busy, goal, title, persona, prompts, answers, onA
           <span className="pym-lamp" style={{ background: complete ? "#22c55e" : "#14532d" }} />
         </span>
         <span className="font-mono text-[11px] font-extrabold tracking-[0.06em] uppercase truncate min-w-0" style={{ color: "#e2e8f0" }} title={title}>{title}</span>
-        <span className="ml-auto text-[11px] font-extrabold px-2 py-0.5 rounded-full whitespace-nowrap" style={{ background: status.bg, color: status.fg }}>{status.text}</span>
+        {status.text !== "Live" && <span className="ml-auto text-[11px] font-extrabold px-2 py-0.5 rounded-full whitespace-nowrap" style={{ background: status.bg, color: status.fg }}>{status.text}</span>}
       </div>
 
       {/* The homework sheet */}
@@ -236,8 +243,8 @@ export function PySheet({ run, busy, goal, title, persona, prompts, answers, onA
           {run && !run.ok && (
             <div className="pym-row rounded-lg px-3 py-2" style={{ background: "#fef2f2", border: "1.5px solid #fca5a5" }}>
               <div className="text-[13px] font-extrabold" style={{ color: "#b91c1c" }}>✗ The machine jammed{run.errorLine ? ` on line ${run.errorLine}` : ""}</div>
-              <div className="font-mono text-[12px] mt-0.5 break-words" style={{ color: "#7f1d1d" }}>{errLast}</div>
-              {hint && <div className="text-[13px] font-bold mt-1.5" style={{ color: "#7f1d1d" }}>💡 {hint}</div>}
+              {/* The error and its plain-words hint are Console output (one place). */}
+              <div className="text-[12px] font-bold mt-0.5" style={{ color: "#7f1d1d" }}>{run.live ? "Press ▶ Run & Check and the Console says why." : "The Console says why."}</div>
             </div>
           )}
           {/* Goal rows: ghost until the program's output fills them */}
@@ -266,7 +273,7 @@ export function PySheet({ run, busy, goal, title, persona, prompts, answers, onA
           )}
 
           {/* Rows the goal did not ask for (a range off by one, a different table) */}
-          {extras.length > 0 && (
+          {goal !== "name" && extras.length > 0 && (
             <div className="flex flex-col gap-[3px]">
               {extras.slice(0, 12).map((r, i) => (
                 <div key={`${run?.id}-x${i}`} className="pym-row flex items-center gap-2 font-mono text-[14px] font-bold" style={{ color: "#b45309" }}>
@@ -305,10 +312,10 @@ export function PySheet({ run, busy, goal, title, persona, prompts, answers, onA
       <div className="shrink-0 px-2.5 pb-2.5 flex flex-col gap-1.5">
         {bs.length > 0 && run?.ok && (
           <div className="text-[12px] font-extrabold" style={{ color: complete ? "#86efac" : "#cbd5e1" }}>
-            {filled} of {bs.length} row{bs.length === 1 ? "" : "s"} on Anya's sheet{complete && run.passed !== true ? " · press ▶ Run & Check" : ""}
+            {filled} of {bs.length} row{bs.length === 1 ? "" : "s"} on Anya's sheet{complete && run.passed === null && run.stepReady !== false ? " · press ▶ Run & Check" : ""}
           </div>
         )}
-        {run?.passed === false && run.note && <div className="text-[12px] font-bold" style={{ color: "#fcd34d" }}>{run.note}</div>}
+        {/* "Not done yet" reasons are Console output: the chip above + the Console tab's badge. */}
         {run?.passed === true && run.reaction && (
           <div className="pym-row flex items-start gap-2">
             <PersonaFace size={30} />

@@ -88,13 +88,14 @@
           {
             "type": "concept",
             "explainer": {
-              "term": "Your five building blocks",
-              "text": "One new block at every step, and the Machine grows.",
+              "term": "Your six Python ideas",
+              "text": "One idea at a time, and the Machine grows.",
               "points": [
                 "🖨️ print: the Machine speaks",
                 "⌨️ input: the Machine asks Anya",
                 "🔁 for: the Machine repeats",
                 "🧰 def: the Machine gets a recipe",
+                "🎚️ range: the Machine picks the rows",
                 "📋 lists: the Machine keeps the answers"
               ]
             }
@@ -680,7 +681,7 @@
       },
       "theory": {
         "title": "Give it a recipe",
-        "body": "Tomorrow Anya needs the eights, and her friend wants a machine too. Programmers do not copy code, they give it a name.",
+        "body": "One recipe, any table. Programmers do not copy code, they give it a name.",
         "beats": [
           {
             "type": "story",
@@ -694,7 +695,7 @@
             "image": "/demo/ttm/p-recipe.png",
             "imageDescription": "Arjun slides a glowing recipe card into the Machine; two tied rolls of tables sit beside it.",
             "caption": "One recipe.\nAny table.",
-            "say": "Tomorrow Anya needs the eights, and her friend wants a machine too. Programmers never copy code around. They wrap it up and give it a name."
+            "say": "One recipe makes any table: the sevens tonight, the twos and the nines tomorrow. Programmers never copy code around. They wrap it up and give it a name."
           },
           {
             "type": "concept",
@@ -1232,7 +1233,7 @@
           {
             "type": "question",
             "concept": "lists",
-            "caption": "Where must table.append(number * i) go so EVERY answer is kept?",
+            "caption": "Where must the append block go, so EVERY answer is kept?",
             "options": [
               {
                 "label": "Inside the loop, under the print",

@@ -96,7 +96,7 @@ import { GenerateVideoModal } from "@/components/tools/GenerateVideoModal";
 import { NewCodeFileModal } from "@/components/tools/NewCodeFileModal";
 import { UploadModal } from "@/components/tools/UploadModal";
 import { getPyodide, isPyodideReady, runPython, gradeSolution, uint8ToBase64, uint8ToDataUrl, tracebackLine } from "@/lib/pyodide";
-import { sheetCheck, type PyRun, type SheetGoal } from "@/components/workspace/PySheet";
+import { sheetCheck, errorHint, type PyRun, type SheetGoal } from "@/components/workspace/PySheet";
 import { getCassette } from "@/lib/agent/cassettes";
 import { AgentSession } from "@/lib/agent/session";
 import { installAgentRuntime, uninstallAgentRuntime } from "@/lib/agent/runtime";
@@ -357,10 +357,17 @@ export function ProjectWorkspacePage() {
   // The homework sheet's live preview: runs the child's program with the
   // sheet's answers, capped, and NEVER grades, completes or writes Output.
   const liveSeqRef = useRef(0);
+  // The current Python-blocks step's validator, for the live sheet (set below
+  // each render; a ref so runPyLive stays stable for PyBlockLab's debounce).
+  const pyValidatorRef = useRef<string | undefined>(undefined);
   const runPyLive = useCallback(async (code: string, answers: string[]): Promise<PyRun | null> => {
     try {
       const r = await runPython(code, [], { stdin: answers, maxOutputLines: 200 });
-      return { id: ++liveSeqRef.current, live: true, stdout: r.stdout, ok: r.ok, traceback: r.traceback, errorLine: tracebackLine(r.traceback), inputs: r.inputs, passed: null };
+      // Live runs never grade, but the sheet must not say "Looks right!" when
+      // the rows match only because the PREVIOUS step's program prints them.
+      const v = pyValidatorRef.current;
+      const stepReady = r.ok && v ? (await gradeSolution(v, { stdout: r.stdout, producedNames: [], files: [], code })).ok : undefined;
+      return { id: ++liveSeqRef.current, live: true, stdout: r.stdout, ok: r.ok, traceback: r.traceback, errorLine: tracebackLine(r.traceback), inputs: r.inputs, passed: null, stepReady };
     } catch {
       return null;
     }
@@ -1145,6 +1152,11 @@ export function ProjectWorkspacePage() {
           language: "python",
           ts: Date.now(),
         });
+        // Machine lessons: the sheet only says "Jammed"; the reason in plain
+        // words sits under the traceback, in the one place output lives.
+        const last = result.traceback.trim().split("\n").pop() ?? "";
+        const plain = lesson?.pyMachine ? errorHint(last) : null;
+        if (plain) entries.push({ kind: "info", text: `💡 ${plain}`, ts: Date.now() });
       }
 
       // Save new files as outputs
@@ -1249,6 +1261,10 @@ export function ProjectWorkspacePage() {
           if (!sheet.complete) {
             verdict.ok = false;
             verdict.message = sheet.why;
+          } else if (!verdict.ok) {
+            // Rows right, structure missing (e.g. no def yet): the validator's own
+            // wording is written for older coders; say what is actually wrong.
+            verdict.message = "the rows look right, but this step's new block is missing.";
           }
         }
         pyVerdict = verdict;
@@ -2756,6 +2772,7 @@ export function ProjectWorkspacePage() {
     currentTaskDef && pyNextTask && project?.completedTaskIds?.includes(currentTaskDef.id)
       ? { label: `Next: ${pyNextTask.title} →`, go: () => { selectTask(pyNextTask.id); if (lesson.outputInRail) setActiveTabId(PSEUDO_TAB.concepts); } }
       : undefined;
+  pyValidatorRef.current = isPyBlocksStep ? currentTaskDef?.validator : undefined;
   const pyBlockLabNode =
     isPyBlocksStep && currentTaskDef ? (
       <Suspense fallback={<BlockLabLoading />}>
@@ -2775,7 +2792,9 @@ export function ProjectWorkspacePage() {
         sheetGoal={(currentTaskDef as { pySheet?: { goal?: SheetGoal } }).pySheet?.goal}
         defaultAnswers={lesson.pyMachine?.answers}
         running={running}
-        checkMsg={webCheckMsg}
+        // Machine lessons: the reason lives on the rail sheet and in the Console
+        // (unread badge); a header copy went stale the moment the child fixed it.
+        checkMsg={lesson.pyMachine ? null : webCheckMsg}
         hints={currentTaskDef.hints}
         lastRun={pyRun}
         machineTitle={lesson.pyMachine?.title}
@@ -3083,22 +3102,16 @@ export function ProjectWorkspacePage() {
           codeFiles={allFiles}
           openTabIds={openTabIds}
           activeTabId={activeTabId}
+          // Machine lessons: nothing live off the BlockLab canvas, so the rail
+          // shows the whole-lesson step list there, like every other rail.
+          railIdle={!!lesson.pyMachine && !(isPyBlocksStep && activeTabId === PSEUDO_TAB.applab)}
           previewSlot={
             lesson.runtime === "web" ? (
               <PhonePreview ref={phonePreviewRef} onMessage={appendPreviewMsg} storageKey={projectId} explainReload={explainReload} />
             ) : lesson.pyMachine ? (
-              <div className="mt-1 relative flex-1 min-h-[300px] flex flex-col" style={{ borderRadius: 12, overflow: "hidden", border: "1px solid #e6e3f0", background: "#fffdf5" }}>
-                <div ref={setPySheetSlot} className="flex-1 min-h-0 flex flex-col" />
-                {!isPyBlocksStep || activeTabId !== PSEUDO_TAB.applab ? (
-                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-6 text-center" style={{ background: "#fffdf5" }}>
-                    <span className="text-3xl" aria-hidden>🧮</span>
-                    <span className="text-[13px] font-extrabold" style={{ color: "#334155" }}>{lesson.pyMachine.title}</span>
-                    <span className="text-[12px]" style={{ color: "#64748b" }}>
-                      {isPyBlocksStep ? "Open BlockLab and the Machine runs your blocks here, live." : "The Machine runs here, live, on every build step."}
-                    </span>
-                  </div>
-                ) : null}
-              </div>
+              // Always mounted (PyBlockLab portals the sheet in); hidden while the
+              // rail is idle, when the step list fills the rail instead.
+              <div ref={setPySheetSlot} className="mt-1 relative flex-1 min-h-[300px] flex flex-col" style={{ borderRadius: 12, overflow: "hidden", border: "1px solid #e6e3f0" }} />
             ) : lesson.outputInRail ? (
               // comic-code: the run output console sits in the pinned band where a
               // web lesson shows its phone preview, so the code rail matches planner.
