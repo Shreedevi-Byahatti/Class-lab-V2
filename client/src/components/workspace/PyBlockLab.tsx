@@ -4,6 +4,7 @@ import { resolvePyToolbox, generatePython, pyGenerator } from "@/lib/blockly/blo
 import { TeacherKeyCard, IconKey } from "@/components/workspace/TeacherKeyCard";
 import { installBlocklyLocale } from "@/lib/blockly/locale";
 import { registerBlocklyChaffHider } from "@/lib/blockly/chaff";
+import { PyMachineCard, type PyRun } from "@/components/workspace/PyMachineCard";
 
 // Loaded lazily (its own chunk), so it wires the locale (idempotent) and the
 // chaff hider itself, exactly as WebBlockLab / AppLabPanel do.
@@ -41,7 +42,44 @@ export interface PyBlockLabProps {
   teacherSolutionBlocks?: object;
   teacherKey?: { teaches?: string };
   teacherKeyAllowed?: boolean;
+  /** The last ▶ Run & Check, replayed on the machine card over the canvas. */
+  lastRun?: PyRun | null;
+  /** The machine card's name + story persona (lesson `pyMachine`). */
+  machineTitle?: string;
+  persona?: string;
+  /** Set when this step is done and the next one is a reading page: the machine
+   *  card shows a "Next →" button instead of the page jumping away. */
+  onContinue?: { label: string; go: () => void };
 }
+
+/** Dragging a block moves THAT line; the lines below close the gap. Blockly's
+ *  default drags the whole tail with it, so "bin the number = 7 block" also
+ *  binned every line under it, silently. Each block here is one line of
+ *  Python, so moving one line is what the child means. Containers (for, def)
+ *  still carry their own bodies. Hold Alt/Ctrl/⌘ to drag the tail along. */
+//  Installed ONCE on the shared strategy prototype and gated to the workspaces
+//  registered below, so maze / web / Robo canvases keep Blockly's default. (A
+//  per-block setDragStrategy was tried first: a block dragged OUT of a drawer is
+//  created mid-drag, and swapping its strategy then broke the drag and left the
+//  insertion marker behind as a stray block.)
+const LINE_DRAG_WORKSPACES = new WeakSet<Blockly.Workspace>();
+type HealProto = { shouldHealStack(e?: PointerEvent): boolean; workspace?: Blockly.Workspace; __pyLineDrag?: boolean };
+(() => {
+  const proto = Blockly.dragging.BlockDragStrategy.prototype as unknown as HealProto;
+  if (proto.__pyLineDrag) return;
+  const base = proto.shouldHealStack;
+  proto.shouldHealStack = function (this: HealProto, e?: PointerEvent) {
+    if (this.workspace && LINE_DRAG_WORKSPACES.has(this.workspace)) return !(e && (e.altKey || e.ctrlKey || e.metaKey));
+    return base.call(this, e);
+  };
+  proto.__pyLineDrag = true;
+})();
+
+/** Kids' pointers land short of the socket; Blockly's default 28px snap made
+ *  5 of 10 careful QA drags miss and drop ON TOP of the program. Wider while a
+ *  PyBlockLab is mounted, restored on unmount (Blockly.config is global). */
+const PY_SNAP_RADIUS = 48;
+const PY_CONNECTING_SNAP_RADIUS = 68;
 
 const PY_THEME = Blockly.Theme.defineTheme("classlab-py", {
   name: "classlab-py",
@@ -82,8 +120,22 @@ function buildLineMap(text: string, ws: Blockly.Workspace): Record<string, Range
   return map;
 }
 
-export function PyBlockLab({ projectId, toolbox, initialBlocks, starterBlocks, onSource, onSaveBlocks, onCheck, running, checkMsg, hints, teacherSolutionBlocks, teacherKey, teacherKeyAllowed = false }: PyBlockLabProps) {
+export function PyBlockLab({ projectId, toolbox, initialBlocks, starterBlocks, onSource, onSaveBlocks, onCheck, running, checkMsg, hints, teacherSolutionBlocks, teacherKey, teacherKeyAllowed = false, lastRun, machineTitle, persona, onContinue }: PyBlockLabProps) {
+  const rootRef = useRef<HTMLDivElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
+  // Narrow host (tablet / small laptop): the code panel stacks UNDER the canvas
+  // instead of squeezing the canvas to a sliver beside it.
+  const [narrow, setNarrow] = useState(false);
+  const [loose, setLoose] = useState(0); // top-level stacks not joined to the program
+  const [machineOpen, setMachineOpen] = useState(false);
+  // Blockly's toolbox is its own absolutely-positioned layer over the left of
+  // the canvas; overlays (machine card, pill, warning) start AFTER it or they
+  // slide underneath (the card's first column of output was hidden there).
+  const [toolboxW, setToolboxW] = useState(0);
+  // The error's line number only describes the program that ran: once the child
+  // edits, the lines shift, so the red highlight goes with the machine card.
+  const [errFresh, setErrFresh] = useState(false);
+  useEffect(() => { if (lastRun) { setMachineOpen(true); setErrFresh(true); } }, [lastRun?.id]);
   const codeScrollRef = useRef<HTMLDivElement | null>(null);
   const [hintOpen, setHintOpen] = useState(false);
   const [keyOpen, setKeyOpen] = useState(false);
@@ -122,8 +174,10 @@ export function PyBlockLab({ projectId, toolbox, initialBlocks, starterBlocks, o
     mapRef.current = buildLineMap(program, ws);
     cb.current.onSource(program);
     cb.current.onSaveBlocks(Blockly.serialization.workspaces.save(ws));
-    const hats = ws.getTopBlocks(false).filter((b) => b.type === "py_start").length;
+    const tops = ws.getTopBlocks(false);
+    const hats = tops.filter((b) => b.type === "py_start").length;
     setChildBlocks(ws.getAllBlocks(false).length - hats);
+    setLoose(hats ? tops.length - hats : 0);
   }, []);
 
   const onSelect = useCallback((id: string | null) => {
@@ -148,6 +202,9 @@ export function PyBlockLab({ projectId, toolbox, initialBlocks, starterBlocks, o
     });
     wsRef.current = ws;
     ws.getToolbox()?.clearSelection();
+    const prevSnap = { snap: Blockly.config.snapRadius, connecting: Blockly.config.connectingSnapRadius };
+    Blockly.config.snapRadius = PY_SNAP_RADIUS;
+    Blockly.config.connectingSnapRadius = PY_CONNECTING_SNAP_RADIUS;
 
     const seed = (initialBlocks ?? starterBlocks) as object | undefined;
     if (seed) {
@@ -157,6 +214,7 @@ export function PyBlockLab({ projectId, toolbox, initialBlocks, starterBlocks, o
         console.warn("[PyBlockLab] failed to load blocks:", e);
       }
     }
+    LINE_DRAG_WORKSPACES.add(ws);
     emit();
     ws.getToolbox()?.clearSelection();
 
@@ -172,14 +230,23 @@ export function PyBlockLab({ projectId, toolbox, initialBlocks, starterBlocks, o
         return;
       }
       if (event?.isUiEvent) return;
+      // The child is building again: tuck the machine card away.
+      setMachineOpen(false);
+      setErrFresh(false);
       clearTimeout(debounceRef.current);
       debounceRef.current = setTimeout(emit, 250);
     };
     ws.addChangeListener(handler);
 
-    const ro = new ResizeObserver(() => Blockly.svgResize(ws));
+    const measureToolbox = () => {
+      const tb = containerRef.current?.querySelector(".blocklyToolbox");
+      setToolboxW(tb ? Math.round(tb.getBoundingClientRect().width) : 0);
+    };
+    const ro = new ResizeObserver(() => { Blockly.svgResize(ws); measureToolbox(); });
     ro.observe(containerRef.current);
-    setTimeout(() => Blockly.svgResize(ws), 0);
+    const rootRo = new ResizeObserver(([e]) => setNarrow(e.contentRect.width < 860));
+    if (rootRef.current) rootRo.observe(rootRef.current);
+    setTimeout(() => { Blockly.svgResize(ws); measureToolbox(); }, 0);
 
     return () => {
       clearTimeout(debounceRef.current);
@@ -189,7 +256,11 @@ export function PyBlockLab({ projectId, toolbox, initialBlocks, starterBlocks, o
         /* ignore on teardown */
       }
       ro.disconnect();
+      rootRo.disconnect();
+      Blockly.config.snapRadius = prevSnap.snap;
+      Blockly.config.connectingSnapRadius = prevSnap.connecting;
       ws.removeChangeListener(handler);
+      LINE_DRAG_WORKSPACES.delete(ws);
       ws.dispose();
       wsRef.current = null;
     };
@@ -222,16 +293,22 @@ export function PyBlockLab({ projectId, toolbox, initialBlocks, starterBlocks, o
   };
 
   const lines = useMemo(() => code.replace(/\n+$/, "").split("\n"), [code]);
+  // The line an error points at, while the canvas still shows that program.
+  const errLine = errFresh && lastRun && !lastRun.ok && lastRun.errorLine ? lastRun.errorLine - 1 : null;
+  useEffect(() => {
+    if (errLine === null || !showCode) return;
+    codeScrollRef.current?.querySelector(".pbl-line.err")?.scrollIntoView({ block: "nearest" });
+  }, [errLine, showCode, lastRun?.id]);
 
   return (
-    <div className="py-block-lab flex-1 min-h-0 flex flex-col bg-white">
-      <div className="flex items-center gap-2 px-3 py-2 border-b border-slate-200 shrink-0">
-        <span className="text-sm font-bold text-slate-700">🐍 Build with blocks</span>
+    <div ref={rootRef} className="py-block-lab flex-1 min-h-0 flex flex-col bg-white">
+      <div className="flex items-center gap-2 px-3 py-2 border-b border-slate-200 shrink-0 min-w-0">
+        <span className="text-sm font-bold text-slate-700 whitespace-nowrap">🐍 Build with blocks</span>
         {checkMsg ? (
-          <span className={"text-xs font-semibold " + (checkMsg.ok ? "text-emerald-600" : "text-amber-600")}>{checkMsg.text}</span>
-        ) : (
+          <span className={"text-xs font-semibold min-w-0 truncate " + (checkMsg.ok ? "text-emerald-600" : "text-amber-600")} title={checkMsg.text}>{checkMsg.text}</span>
+        ) : !narrow ? (
           <span className="text-xs text-slate-400 min-w-0 truncate">drag blocks — the real Python writes itself</span>
-        )}
+        ) : null}
         <div className="ml-auto flex items-center gap-2">
           {teacherKeyAllowed && (teacherSolutionBlocks || teacherKey?.teaches) && (
             <div className="relative">
@@ -262,7 +339,7 @@ export function PyBlockLab({ projectId, toolbox, initialBlocks, starterBlocks, o
             <div className="relative">
               <button
                 onClick={() => { setHintOpen((o) => !o); if (hintRevealed === 0) setHintRevealed(1); }}
-                className="relative text-xs font-semibold px-2.5 py-1.5 rounded-md border border-amber-200 text-amber-700 bg-amber-50 hover:bg-amber-100"
+                className="relative text-xs font-semibold px-2.5 py-1.5 rounded-md border border-amber-200 text-amber-700 bg-amber-50 hover:bg-amber-100 whitespace-nowrap"
               >
                 <span aria-hidden>💡</span> Hint
                 {hintRevealed < hints.length && (
@@ -283,23 +360,30 @@ export function PyBlockLab({ projectId, toolbox, initialBlocks, starterBlocks, o
               )}
             </div>
           )}
+          {lastRun && !machineOpen && (
+            // Reopen the last run's machine card. In the header, not over the
+            // canvas: an open drawer covers the canvas's left side.
+            <button onClick={() => setMachineOpen(true)} className="text-xs font-extrabold px-2.5 py-1.5 rounded-md whitespace-nowrap" style={{ background: "#1e2233", color: "#e2e8f0" }}>
+              🧮 Machine
+            </button>
+          )}
           <button
             onClick={() => setShowCode((s) => !s)}
-            className="text-xs font-semibold px-2.5 py-1.5 rounded-md border border-slate-200 text-slate-600 hover:bg-slate-50"
+            className="text-xs font-semibold px-2.5 py-1.5 rounded-md border border-slate-200 text-slate-600 hover:bg-slate-50 whitespace-nowrap"
           >
             {showCode ? "Hide code" : "</> See the Python"}
           </button>
           <button
             onClick={handleCheck}
             disabled={running}
-            className="text-sm font-bold px-3.5 py-1.5 rounded-md bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-60"
+            className="text-sm font-bold px-3.5 py-1.5 rounded-md bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-60 whitespace-nowrap"
           >
             {running ? "Running…" : "▶ Run & Check"}
           </button>
         </div>
       </div>
-      <div className="flex-1 min-h-0 flex relative">
-        <div className="flex-1 min-w-0 relative">
+      <div className={"flex-1 min-h-0 flex relative " + (narrow ? "flex-col" : "")}>
+        <div className="flex-1 min-w-0 min-h-0 relative">
           <div ref={containerRef} className="w-full h-full" />
           <div className="absolute top-2 right-2 z-20 flex items-center rounded-lg overflow-hidden bg-white/95 border border-slate-200 shadow-sm">
             <button onClick={() => wsRef.current?.zoomCenter(-1)} title="Zoom out" aria-label="Zoom out" className="text-base font-bold w-8 h-8 leading-none text-slate-600 hover:bg-slate-100">−</button>
@@ -317,6 +401,21 @@ export function PyBlockLab({ projectId, toolbox, initialBlocks, starterBlocks, o
               )
             ) : null}
           </div>
+          {loose > 0 && !machineOpen && (
+            // Bottom-centre, after the toolbox: the program grows from the
+            // top-left, so this is the one spot that never sits on a block.
+            <div className="absolute bottom-4 z-20 flex justify-center pointer-events-none" style={{ left: toolboxW, right: 0 }}>
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl shadow-md max-w-[68%] pointer-events-auto" style={{ background: "#fff7ed", border: "1.5px solid #fdba74" }} role="status">
+              <span aria-hidden>🧲</span>
+              <span className="text-[12px] font-bold" style={{ color: "#9a3412" }}>
+                {loose === 1 ? "1 block isn't snapped in." : `${loose} blocks aren't snapped in.`} Drag it until it clicks under the others.
+              </span>
+            </div>
+            </div>
+          )}
+          {lastRun && machineOpen && (
+            <PyMachineCard run={lastRun} title={machineTitle ?? "Your program"} persona={persona} leftInset={toolboxW} onContinue={lastRun.passed ? onContinue : undefined} programLines={lines.filter((l) => l.trim() && !l.trim().startsWith("#")).length} onClose={() => setMachineOpen(false)} />
+          )}
           {childBlocks === 0 && !tipDismissed && (
             <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2.5 px-4 py-2.5 rounded-full shadow-lg" style={{ background: "#eff6ff", border: "1.5px solid #93c5fd" }}>
               <span className="text-lg" aria-hidden>👈</span>
@@ -326,15 +425,16 @@ export function PyBlockLab({ projectId, toolbox, initialBlocks, starterBlocks, o
           )}
         </div>
         {showCode && (
-          <div ref={codeScrollRef} className="w-[38%] min-w-[260px] max-w-[520px] shrink-0 border-l border-slate-200 overflow-auto bg-[#1e1e2e] text-[12px] leading-[1.6] font-mono py-2">
+          <div ref={codeScrollRef} className={(narrow ? "h-[36%] min-h-[150px] w-full border-t" : "w-[38%] min-w-[260px] max-w-[520px] border-l") + " shrink-0 border-slate-200 overflow-auto bg-[#1e1e2e] text-[12px] leading-[1.6] font-mono py-2"}>
             <div className="px-3 py-1 sticky top-0 bg-[#181825]">
               <div className="font-bold" style={{ color: "#a6e3a1" }}>main.py</div>
               <div className="text-[10px] font-sans font-normal text-slate-400">Real Python. Every block you drop is one line. Tap a block to find its line.</div>
             </div>
             {(lines.length ? lines : [""]).map((ln, i) => {
               const on = !!hl && i >= hl[0] && i <= hl[1];
+              const err = errLine === i;
               return (
-                <div key={i} className={"pbl-line px-3 whitespace-pre flex" + (on ? " hl" : "")} style={on ? { background: "rgba(59,130,246,0.30)", boxShadow: "inset 2px 0 0 #89b4fa", color: "#f5f3ff" } : { color: "#cdd6f4" }}>
+                <div key={i} className={"pbl-line px-3 whitespace-pre flex" + (on ? " hl" : "") + (err ? " err" : "")} style={err ? { background: "rgba(239,68,68,0.28)", boxShadow: "inset 3px 0 0 #f87171", color: "#fff1f2" } : on ? { background: "rgba(59,130,246,0.30)", boxShadow: "inset 2px 0 0 #89b4fa", color: "#f5f3ff" } : { color: "#cdd6f4" }}>
                   <span className="w-7 shrink-0 text-right pr-3 select-none" style={{ color: "#585b70" }}>{i + 1}</span>
                   <span>{ln.length ? ln : " "}</span>
                 </div>

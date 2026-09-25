@@ -259,6 +259,9 @@ export type LessonTask = {
   blockCanvas?: { toolbox: string };
   /** Typed step seeded from the child's own block-generated program (see schema). */
   seedFromTask?: string[];
+  /** What success looks like. On a Python-blocks step it is also the story
+   *  persona's reaction on the machine card when the step passes. */
+  success?: string;
   /** Optional per-task override for which Stage component to mount. When
    *  unset, the lesson-level `stage` is used. Lets a single project mix
    *  stage flavors step-by-step (e.g. Robo uses "maze" for path-walking
@@ -387,6 +390,8 @@ export type LessonProject = {
    *  CodeLabSidebar rail instead of the bottom drawer, for scrollable
    *  learning-page code lessons (comic-code). Unset = classic bottom drawer. */
   outputInRail?: boolean;
+  /** Python-blocks machine card: its name + the persona who reacts (schema.ts). */
+  pyMachine?: { title: string; persona?: string };
   /** Collectible cast for rescue-arc projects. SproutSidebar renders a
    *  Crew strip showing each slot (silhouette when not yet rescued, full
    *  emoji + name when collected). Tasks reference these via

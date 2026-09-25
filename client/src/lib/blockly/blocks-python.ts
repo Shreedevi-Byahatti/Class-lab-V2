@@ -165,10 +165,7 @@ const CAT_LOOPS = {
   kind: "category",
   name: "🔁 Loops",
   colour: PY_COLOR_LOOP,
-  contents: [
-    { kind: "block", type: "py_for_range" },
-    { kind: "block", type: "py_for_in" },
-  ],
+  contents: [{ kind: "block", type: "py_for_range" }],
 };
 const CAT_FUNCS = {
   kind: "category",
@@ -177,14 +174,19 @@ const CAT_FUNCS = {
   contents: [
     { kind: "block", type: "py_def" },
     { kind: "block", type: "py_call" },
-    { kind: "block", type: "py_return" },
   ],
 };
 const CAT_LISTS = {
   kind: "category",
   name: "📋 Lists",
   colour: PY_COLOR_LIST,
-  contents: [{ kind: "block", type: "py_append" }],
+  // Everything that works on a whole list lives here, so a Level 1 child never
+  // meets `for item in table` or `return table` before lists are taught.
+  contents: [
+    { kind: "block", type: "py_append" },
+    { kind: "block", type: "py_for_in" },
+    { kind: "block", type: "py_return" },
+  ],
 };
 
 const tb = (...cats: unknown[]) => ({ kind: "categoryToolbox", contents: cats });
