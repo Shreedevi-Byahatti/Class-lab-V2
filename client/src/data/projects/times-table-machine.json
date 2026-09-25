@@ -176,6 +176,13 @@
             "say": "Every machine starts by saying hello. In Python, a program speaks with print."
           },
           {
+            "type": "story",
+            "image": "/demo/ttm/p-hello.png",
+            "imageDescription": "The Machine's blank name plate lights up gold; Anya gasps and Arjun points at it.",
+            "caption": "Give it a name to say.",
+            "say": "A machine should say hello. Arjun wants the name plate to light up with the Machine's own name. To make a computer show words, you use print."
+          },
+          {
             "type": "concept",
             "explainer": {
               "term": "**print( )** shows words",
@@ -286,6 +293,13 @@
             "say": "Anya cannot change your code. So the Machine has to ask her which table she wants, and remember what she says."
           },
           {
+            "type": "story",
+            "image": "/demo/ttm/p-box.png",
+            "imageDescription": "Arjun opens the Machine's front door; Anya drops a shining marble into a glowing glass box inside.",
+            "caption": "A box that remembers.",
+            "say": "Anya's answer has to go somewhere. Inside the Machine is a box with a name on it. Put her number in, and the Machine remembers it for later."
+          },
+          {
             "type": "concept",
             "explainer": {
               "term": "**input( )** asks, a **variable** remembers",
@@ -350,7 +364,7 @@
         "Open 🔁 Loops. Drag for i in range( 1, 11 ): under the input line.",
         "Drag the loop's print, the one with i in it, INSIDE the loop's mouth. Ten rows appear."
       ],
-      "validator": "require_construct:for && require_call:input && stdout_contains_all:x 10 =",
+      "validator": "require_construct:for && require_call:input && stdout_contains_all:x 10 = && stdout_regex:^(?![\\s\\S]*x 1 =[\\s\\S]*x 1 =)",
       "success": "The WHOLE table, and I didn't write a single line! Machine v1 works.",
       "solutionBlocks": {
         "blocks": {
@@ -408,6 +422,13 @@
         "title": "Ten lines in one",
         "body": "One row is not homework. Anya needs all ten. You could stack ten print blocks, or you could tell the Machine to repeat.",
         "beats": [
+          {
+            "type": "story",
+            "image": "/demo/ttm/p-tired.png",
+            "imageDescription": "Arjun is half buried under ten identical orange blocks while Anya giggles and the Machine looks worried.",
+            "caption": "Ten print blocks?\nToo many!",
+            "say": "Arjun tried it the long way: one print block for every row. Ten blocks, ten times the work, and one typo breaks it. There must be a better way."
+          },
           {
             "type": "story",
             "image": "/demo/ttm/p-loop.png",
@@ -478,6 +499,13 @@
         "title": "Machine v1 works",
         "body": "Machine v1 prints any times table Anya asks for. Three quick questions to make it official.",
         "beats": [
+          {
+            "type": "story",
+            "image": "/demo/ttm/p-check.png",
+            "imageDescription": "Anya inspects the Machine with goggles and a magnifying glass while Arjun holds a clipboard.",
+            "caption": "Test day for\nMachine v1.",
+            "say": "Before the Machine gets its upgrade, Anya tests it. Three quick questions. Get them right and Machine v1 is official."
+          },
           {
             "type": "question",
             "concept": "range",
@@ -576,7 +604,7 @@
         "Drag your for loop into the def's mouth. The print inside comes with it.",
         "Drag print_table( number ) to the bottom, OUTSIDE the def. No call, no table."
       ],
-      "validator": "require_def:print_table && require_call:print_table && require_construct:for && stdout_contains_all:x 10 =",
+      "validator": "require_def:print_table && require_call:print_table && require_construct:for && stdout_contains_all:x 10 = && stdout_regex:^(?![\\s\\S]*x 1 =[\\s\\S]*x 1 =)",
       "success": "Same table, but now the recipe has a name!",
       "solutionBlocks": {
         "blocks": {
@@ -654,6 +682,13 @@
         "title": "Give it a recipe",
         "body": "Tomorrow Anya needs the eights, and her friend wants a machine too. Programmers do not copy code, they give it a name.",
         "beats": [
+          {
+            "type": "story",
+            "image": "/demo/ttm/p-many.png",
+            "imageDescription": "Anya waves three different homework sheets at the Machine, whose screen shows dizzy spiral eyes.",
+            "caption": "Three tables\nat once?",
+            "say": "Now Anya has three tables to do. Building the whole loop three times would make a very long program. The Machine needs one recipe it can use again and again."
+          },
           {
             "type": "story",
             "image": "/demo/ttm/p-recipe.png",
@@ -774,7 +809,7 @@
         "The call at the bottom hands over all three: number, start, end."
       ],
       "validator": "require_def:print_table && require_construct:for && require_call:input*3 && stdout_regex:\\d+ x \\d+ = \\d+",
-      "success": "Only 3 to 8, exactly what my teacher wanted!",
+      "success": "Only the rows I asked for, exactly what my teacher wanted!",
       "solutionBlocks": {
         "blocks": {
           "languageVersion": 0,
@@ -875,6 +910,13 @@
             "imageDescription": "Only the middle rows of the Machine's printout glow gold; Anya holds up her teacher's note; Arjun turns two dials.",
             "caption": "Only 3 to 8, please.",
             "say": "Anya's teacher only wants rows 3 to 8 tonight. The Machine needs two more questions, and the recipe needs two more ingredients."
+          },
+          {
+            "type": "story",
+            "image": "/demo/ttm/p-short.png",
+            "imageDescription": "The Machine's strip of gold bars stops one short; Anya points at the empty gap and Arjun facepalms.",
+            "caption": "Oops, one row short!",
+            "say": "Arjun's first try stopped at row 7, not row 8. range stops just BEFORE its end number. So to reach 8, the end has to be 8 + 1."
           },
           {
             "type": "concept",
@@ -1107,6 +1149,13 @@
         "title": "Keep the answers",
         "body": "Anya wants to check her answers later. Instead of only printing them, the Machine can keep them, all together in one list.",
         "beats": [
+          {
+            "type": "story",
+            "image": "/demo/ttm/p-wind.png",
+            "imageDescription": "Wind blows glowing answer tokens out of the window; Anya leaps to catch them.",
+            "caption": "Printed, then gone.",
+            "say": "Printing shows the answers, then they are gone. Anya wants to KEEP them, to add them up and check them later. The Machine needs a place to store every one."
+          },
           {
             "type": "story",
             "image": "/demo/ttm/p-list.png",

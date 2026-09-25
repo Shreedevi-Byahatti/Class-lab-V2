@@ -1089,6 +1089,13 @@ a:not([class]):hover { text-decoration: underline; color: var(--ctp-sapphire, #7
   padding: 4px 2px !important;
 }
 .py-block-lab .blocklyToolboxCategory {
+  /* Same fix as .web-block-lab (Planner): Blockly pins the row at a 22px
+     border-box, so the 8px padding pushed icon + label BELOW the white card.
+     height:auto lets the card wrap its content; flex centres it. */
+  height: auto !important;
+  display: flex !important;
+  align-items: center !important;
+  box-sizing: border-box !important;
   margin: 5px 6px !important;
   padding: 8px 8px !important;
   border-radius: 12px !important;
@@ -1116,9 +1123,19 @@ a:not([class]):hover { text-decoration: underline; color: var(--ctp-sapphire, #7
   color: #1e293b !important;
   text-shadow: none !important;
 }
+.py-block-lab .blocklyTreeRowContentContainer {
+  display: flex !important;
+  align-items: center !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
 .py-block-lab .blocklyToolboxCategoryLabel {
   font-size: 14px !important;
   font-weight: 800 !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
 }
 
 /* PySheet (Python-blocks homework sheet): rows print in, lamps glow. */

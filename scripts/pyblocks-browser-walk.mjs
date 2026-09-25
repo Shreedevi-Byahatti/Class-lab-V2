@@ -139,9 +139,9 @@ for (const [id, tag] of [["say-hello", "s2"], ["let-anya-choose", "s3"], ["ten-l
   console.log(`${tag} sheet Next:`, await click(/^Next: /), "→", await step());
 }
 
-// 5 checkpoint (3 questions) → the Machine v1 rank card
+// 5 checkpoint (story panel + 3 questions) → the Machine v1 rank card
 for (const b of byId["machine-v1-check"].theory.beats) {
-  await page.getByText(b.options.find((o) => o.correct).label, { exact: true }).last().click().catch(() => {});
+  if (b.options) await page.getByText(b.options.find((o) => o.correct).label, { exact: true }).last().click().catch(() => {});
   await page.waitForTimeout(500);
   await page.getByRole("button", { name: /^Next part of this step$|^Next question|^Next →$/ }).last().click().catch(() => {});
   await page.waitForTimeout(700);

@@ -96,7 +96,7 @@ import { GenerateVideoModal } from "@/components/tools/GenerateVideoModal";
 import { NewCodeFileModal } from "@/components/tools/NewCodeFileModal";
 import { UploadModal } from "@/components/tools/UploadModal";
 import { getPyodide, isPyodideReady, runPython, gradeSolution, uint8ToBase64, uint8ToDataUrl, tracebackLine } from "@/lib/pyodide";
-import type { PyRun, SheetGoal } from "@/components/workspace/PySheet";
+import { sheetCheck, type PyRun, type SheetGoal } from "@/components/workspace/PySheet";
 import { getCassette } from "@/lib/agent/cassettes";
 import { AgentSession } from "@/lib/agent/session";
 import { installAgentRuntime, uninstallAgentRuntime } from "@/lib/agent/runtime";
@@ -250,6 +250,16 @@ export function ProjectWorkspacePage() {
   const pendingGenerations = useStore((s) => s.pendingGenerations);
   const rightOpen = useStore((s) => s.rightSidebarOpen);
   const leftOpen = useStore((s) => s.leftSidebarOpen);
+  // Does this lesson involve FILES at all: code files, seed assets, a typed
+  // code step, or a step that opens/makes/uploads a file? Only then is the
+  // left Files panel shown (Suneet 2026-09-25: default closed, enabled only
+  // where there is a file to open or assets involved).
+  const lessonUsesFiles = useMemo(() => {
+    if (!lesson) return false;
+    if ((lesson.files?.length ?? 0) > 0 || (lesson.seedAssets?.length ?? 0) > 0) return true;
+    const fileActions = new Set(["image", "upload", "open-file", "open-editor", "character-sheet", "download-app"]);
+    return lesson.tasks.some((t) => (!t.blockCanvas && t.starterCode !== undefined) || fileActions.has(t.cta?.action ?? ""));
+  }, [lesson]);
   const toggleSidebar = useStore((s) => s.toggleSidebar);
   const toggleLeftSidebar = useStore((s) => s.toggleLeftSidebar);
   const loadProject = useStore((s) => s.loadProject);
@@ -715,6 +725,9 @@ export function ProjectWorkspacePage() {
   const filesAutoOpenedFor = useRef<string | null>(null);
   useEffect(() => {
     if (lesson?.sidebarMode !== "codeLab") return;
+    // Never for a lesson with no files or assets at all (blocks + slides, e.g.
+    // the Times-Table Machine): the panel is not even rendered there.
+    if (!lessonUsesFiles) return;
     // Already auto-opened once this visit: never again, so a child who
     // collapses it afterwards keeps it collapsed however many files the next
     // Run writes.
@@ -744,7 +757,7 @@ export function ProjectWorkspacePage() {
     if (!useStore.getState().leftSidebarOpen) {
       useStore.setState({ leftSidebarOpen: true });
     }
-  }, [lesson?.sidebarMode, lesson?.seedAssets?.length, lesson?.files?.length,
+  }, [lesson?.sidebarMode, lessonUsesFiles, lesson?.seedAssets?.length, lesson?.files?.length,
       projectId, project?.assetIds?.length, project?.outputIds?.length]);
 
   function selectTask(taskId: string) {
@@ -1220,6 +1233,16 @@ export function ProjectWorkspacePage() {
           files: result.allFiles,
           code,
         });
+        // Python blocks: the sheet is part of the grade (see sheetCheck).
+        const sheetGoal = pyBlockTask ? (activeTaskDef as { pySheet?: { goal?: SheetGoal } }).pySheet?.goal : undefined;
+        if (verdict.ok && sheetGoal) {
+          const answers = stdinAnswers ?? ((lesson as { pyMachine?: { answers?: string[] } } | undefined)?.pyMachine?.answers ?? []);
+          const sheet = sheetCheck(result.stdout, result.inputs, sheetGoal, answers);
+          if (!sheet.complete) {
+            verdict.ok = false;
+            verdict.message = sheet.why;
+          }
+        }
         pyVerdict = verdict;
         if (verdict.ok) {
           stopTimer(projectId, activeTab.id);
@@ -1251,7 +1274,7 @@ export function ProjectWorkspacePage() {
             }
           }
         } else if (pyBlockTask) {
-          setWebCheckMsg({ ok: false, text: "Not done yet — peek at the 💡 hints, add the missing block, then tap ▶ Run & Check again." });
+          setWebCheckMsg({ ok: false, text: verdict.message ? `Not done yet: ${verdict.message} Fix it, then tap ▶ Run & Check again.` : "Not done yet — peek at the 💡 hints, add the missing block, then tap ▶ Run & Check again." });
           setOutput((c) => [
             ...c,
             { kind: "info", text: `Not done yet — ${verdict.message ?? "your code ran, but it doesn't meet this step's goal."} Peek at the 💡 hints, add the missing block, then Run again.`, ts: Date.now() },
@@ -2785,7 +2808,7 @@ export function ProjectWorkspacePage() {
        *  familiar Files/Assets sidebar the kid expects). The rail keeps its own
        *  collapsible Files cell too; this just restores the left bar. Hidden only
        *  on the BlockLab tab, whose palette visually replaces it. */}
-      {activeTabId !== PSEUDO_TAB.applab && (
+      {activeTabId !== PSEUDO_TAB.applab && lessonUsesFiles && (
         <FilesPanel
           projectId={projectId}
           open={leftOpen}
@@ -2823,7 +2846,7 @@ export function ProjectWorkspacePage() {
             appLabPanel={isBlocksStep ? webBlockLabNode : isPyBlocksStep ? pyBlockLabNode : isCodeLab ? undefined : appLabNode}
             appLabTab={
               isBlocksStep || isPyBlocksStep
-                ? { label: "🧩 Build with blocks", text: "Blocks", tint: isPyBlocksStep ? "#3B82F6" : "#7C4DFF" }
+                ? { label: "🧩 Build with blocks", text: "BlockLab", tint: isPyBlocksStep ? "#3B82F6" : "#7C4DFF" } // "BlockLab", as in every other lesson (EditorTabs' default)
                 : isMathStage
                   ? isCandyStage
                     ? { label: "🍬 Tiny's Candy Shop", text: "Candy Shop", tint: "#f5588f" }
