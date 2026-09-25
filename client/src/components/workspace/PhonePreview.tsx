@@ -20,12 +20,14 @@
  * relax the origin isolation, which is what allow-same-origin would do.
  */
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
-import { PREVIEW_MSG } from "@/lib/webPreview";
+import { getPreviewStorage, injectStorageSeed, parseStorageSnapshot, PREVIEW_MSG, setPreviewStorage } from "@/lib/webPreview";
 
 export type PreviewMsg = { kind: "log" | "error"; text: string };
 export type PhonePreviewHandle = {
   run: (doc: string, opts?: { force?: boolean }) => Promise<{ ok: boolean }>;
 };
+/** Why the app tried to reload: `errored` = student code threw during the send. */
+export type ReloadInfo = { errored: boolean };
 
 /** Tiny content hash (djb2-xor + length) — just enough to answer "did the
  *  assembled srcDoc actually change since the last run?". Not cryptographic. */
@@ -35,11 +37,40 @@ function hashDoc(s: string): string {
   return `${s.length}:${h.toString(36)}`;
 }
 
-export const PhonePreview = forwardRef<PhonePreviewHandle, { onMessage: (m: PreviewMsg) => void }>(
-  function PhonePreview({ onMessage }, ref) {
+/** An acted-out reload remounts the app; the child's own code decides whether
+ *  it happens, so cap it (a loop of sends must not become a remount storm). */
+const RELOAD_MIN_GAP_MS = 1000;
+const BANNER_MS = 6000;
+const BIG_SCALE = 1.6;
+
+type Props = {
+  onMessage: (m: PreviewMsg) => void;
+  /** Key for the tab-session preview storage (the project id). */
+  storageKey: string;
+  /** The line shown on the phone after an acted-out reload. */
+  explainReload: (info: ReloadInfo) => string;
+};
+
+export const PhonePreview = forwardRef<PhonePreviewHandle, Props>(
+  function PhonePreview({ onMessage, storageKey, explainReload }, ref) {
     const iframeRef = useRef<HTMLIFrameElement | null>(null);
+    // `rawDoc` is the UNSEEDED doc (what the hash is of). `doc` is what the
+    // iframe mounts: rawDoc with the preview storage injected AT MOUNT TIME and
+    // then frozen, so a storage write (every task typed) never changes srcDoc
+    // and never reloads the running app.
+    const rawDoc = useRef("");
     const [doc, setDoc] = useState<string>("");
+    const mount = () => {
+      setDoc(rawDoc.current ? injectStorageSeed(rawDoc.current, getPreviewStorage(storageKey)) : "");
+      setRunId((n) => n + 1);
+    };
     const [runId, setRunId] = useState(0); // key bump → a FRESH iframe/window per SOURCE change
+    const [banner, setBanner] = useState<string | null>(null);
+    const [big, setBig] = useState(false);
+    const [hasMemory, setHasMemory] = useState(() => Object.keys(getPreviewStorage(storageKey)).length > 0);
+    const lastReloadAt = useRef(0);
+    const outerRef = useRef<HTMLDivElement | null>(null);
+    const [outerH, setOuterH] = useState<number | null>(null);
     // Per-run resolution: `errored` flips if the shim posts an error before "loaded".
     const pending = useRef<{ resolve: (r: { ok: boolean }) => void; errored: boolean; hash: string } | null>(null);
     // The last doc actually mounted + its load verdict. A run() whose doc hashes
@@ -76,8 +107,8 @@ export const PhonePreview = forwardRef<PhonePreviewHandle, { onMessage: (m: Prev
           // e.g. runWeb's await — hangs forever on it.
           if (pending.current) pending.current.resolve({ ok: !pending.current.errored });
           pending.current = { resolve, errored: false, hash };
-          setDoc(nextDoc);
-          setRunId((n) => n + 1);
+          rawDoc.current = nextDoc;
+          mount();
           // Backstop: if the iframe never posts "loaded", settle by timeout.
           window.setTimeout(() => {
             if (pending.current?.hash === hash) {
@@ -105,15 +136,72 @@ export const PhonePreview = forwardRef<PhonePreviewHandle, { onMessage: (m: Prev
           }
           return;
         }
+        // The app's storage changed: keep it for the next mount. Handled (and
+        // returned) BEFORE the log fallback below, like every shim-only kind.
+        if (d.kind === "storage") {
+          const snap = parseStorageSnapshot(typeof d.text === "string" ? d.text : "");
+          if (snap) {
+            setPreviewStorage(storageKey, snap);
+            setHasMemory(Object.keys(snap).length > 0);
+          }
+          return;
+        }
+        // A form send nothing stopped: the shim cancelled the navigation (no
+        // Firefox error page). Act the reload out: a fresh mount of the same
+        // app, like a real browser, plus one line saying why.
+        if (d.kind === "reload") {
+          const now = Date.now();
+          if (now - lastReloadAt.current < RELOAD_MIN_GAP_MS) return;
+          lastReloadAt.current = now;
+          let errored = false;
+          try { errored = JSON.parse(typeof d.text === "string" ? d.text : "{}")?.errored === true; } catch { /* default */ }
+          setBanner(explainReload({ errored }));
+          mount();
+          return;
+        }
+        if (d.kind === "probe") return; // only the grader's hidden frame sends these
         if (d.kind === "error" && pending.current) pending.current.errored = true;
         onMessage({ kind: d.kind === "error" ? "error" : "log", text: d.text ?? "" });
       }
       window.addEventListener("message", onMsg);
       return () => window.removeEventListener("message", onMsg);
-    }, [onMessage]);
+    }, [onMessage, storageKey, explainReload]);
+
+    useEffect(() => {
+      if (!banner) return;
+      const t = window.setTimeout(() => setBanner(null), BANNER_MS);
+      return () => window.clearTimeout(t);
+    }, [banner]);
+
+    // Esc leaves the big view.
+    useEffect(() => {
+      if (!big) return;
+      const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setBig(false); };
+      window.addEventListener("keydown", onKey);
+      return () => window.removeEventListener("keydown", onKey);
+    }, [big]);
+
+    // "Close the app and open it again": a fresh window of the same source.
+    // What the app saved comes back only if the child's code remembers it.
+    const restart = () => { setBanner(null); mount(); };
+
+    // Bigger = a style change on the SAME element (never a portal/reparent,
+    // which would reload the iframe and lose the running app). The outer box
+    // keeps its measured height so the rail does not jump.
+    const toggleBig = () => {
+      if (!big && outerRef.current) setOuterH(outerRef.current.offsetHeight);
+      setBig((b) => !b);
+    };
 
     return (
-      <div style={{ display: "grid", placeItems: "center", padding: 12 }}>
+      <div ref={outerRef} style={{ display: "grid", placeItems: "center", padding: 12, minHeight: big && outerH ? outerH : undefined }}>
+        {/* Backdrop for the big view. Always rendered (display toggles) so the
+            phone's position among its siblings never changes. */}
+        <div
+          aria-hidden={!big}
+          onClick={() => setBig(false)}
+          style={{ display: big ? "block" : "none", position: "fixed", inset: 0, background: "rgba(17,17,27,0.55)", zIndex: 180 }}
+        />
         <div
           style={{
             width: 232,
@@ -121,7 +209,9 @@ export const PhonePreview = forwardRef<PhonePreviewHandle, { onMessage: (m: Prev
             borderRadius: 34,
             padding: 8,
             boxShadow: "0 10px 30px rgba(0,0,0,.45)",
-            position: "relative",
+            ...(big
+              ? { position: "fixed", left: "50%", top: "50%", transform: `translate(-50%, -50%) scale(${BIG_SCALE})`, zIndex: 190 }
+              : { position: "relative" }),
           }}
         >
           {/* notch */}
@@ -173,8 +263,47 @@ export const PhonePreview = forwardRef<PhonePreviewHandle, { onMessage: (m: Prev
                  pinned phone keep their min-height instead of collapsing (G5/H3). */
               style={{ width: 216, height: "clamp(300px, calc(100vh - 460px), 384px)", border: 0, display: "block", background: "#fff" }}
             />
+            {banner && (
+              <div
+                role="status"
+                onClick={() => setBanner(null)}
+                style={{
+                  position: "absolute", left: 8, right: 8, bottom: 8, zIndex: 3,
+                  background: "#1e2233", color: "#fff", borderRadius: 12, padding: "9px 11px",
+                  fontSize: 12, fontWeight: 700, lineHeight: 1.35, boxShadow: "0 6px 18px rgba(0,0,0,.3)", cursor: "pointer",
+                }}
+              >
+                {banner}
+              </div>
+            )}
           </div>
         </div>
+        {/* Controls live OUTSIDE the scaled phone so they stay put. */}
+        <div className="flex items-center justify-center gap-1.5 mt-2" style={{ position: big ? "fixed" : "static", bottom: big ? 24 : undefined, left: big ? "50%" : undefined, transform: big ? "translateX(-50%)" : undefined, zIndex: big ? 191 : undefined }}>
+          <button
+            type="button"
+            onClick={restart}
+            title="Close your app and open it again"
+            className="px-2.5 py-1 rounded-full text-[11px] font-extrabold press-bounce"
+            style={{ background: "#ffffff", color: "#4c1d95", border: "1px solid #e4dcf7" }}
+          >
+            ↻ Restart app
+          </button>
+          <button
+            type="button"
+            onClick={toggleBig}
+            aria-pressed={big}
+            className="px-2.5 py-1 rounded-full text-[11px] font-extrabold press-bounce"
+            style={{ background: "#ffffff", color: "#4c1d95", border: "1px solid #e4dcf7" }}
+          >
+            {big ? "✕ Smaller" : "⤢ Bigger"}
+          </button>
+        </div>
+        {hasMemory && !big && (
+          <div className="text-center mt-1.5" style={{ fontSize: 10.5, color: "#8a8fa0", maxWidth: 232 }}>
+            💾 Your app's saved tasks are kept here until you leave ClassLab.
+          </div>
+        )}
       </div>
     );
   },
