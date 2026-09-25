@@ -6,16 +6,16 @@
  * the shared MilestoneCard with the child's OWN app, a way to take it home
  * now, and the choice to stop for today or keep going.
  *
- * Fires only for a completion that happens DURING THIS VISIT. Stored progress
- * never triggers it: firing from completedTaskIds (World Cup's rule) would pop
- * one or two cards on every child already past these steps the first time the
- * lesson opened after this shipped, and again on every new device (the store
- * merge keeps only local celebratedMilestoneIds). It is still recorded in
- * celebratedMilestoneIds, so a re-completion never shows it twice.
+ * Fires only for a LIVE completion (the store's TASK_COMPLETE_EVENT). Stored
+ * progress never triggers it: firing from completedTaskIds would pop one or
+ * two cards on every child already past these steps the first time the lesson
+ * opened after this shipped, and again on every new device (the store merge
+ * keeps only local celebratedMilestoneIds). Recorded in celebratedMilestoneIds
+ * so a re-completion never shows it twice; queued so two never collide.
  */
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useStore } from "@/store";
+import { TASK_COMPLETE_EVENT, useStore } from "@/store";
 import { MilestoneCard } from "@/components/profile/MilestoneCelebration";
 import { getConcept } from "@/lib/concepts";
 import { assembleDoc, fillPreviewPlaceholders, previewDefaults, type WebFile } from "@/lib/webPreview";
@@ -43,40 +43,48 @@ export function LessonMilestones({ lesson, projectId }: { lesson: LessonLike; pr
   const navigate = useNavigate();
   const [active, setActive] = useState<{ taskId: string; m: Milestone } | null>(null);
   const [saved, setSaved] = useState(false);
-  // What was already complete once the project finished loading. Only steps
-  // completed AFTER that count as "just done". Until the server state has
-  // merged in (projectHydrated), everything arriving is stored progress.
-  const hydrated = useStore((s) => !!s.projectHydrated[projectId]);
-  const seen = useRef<Set<string> | null>(null);
-  // The step the child was ON before this render. A Check completes the
-  // current step and moves on in one tick, so "just done here" = that step.
-  const onStep = useRef<string | null>(null);
-  // Hydration's server merge and its projectHydrated flag are two store
-  // writes that can land in ONE render. So the render where hydration flips
-  // is still "loading": rebuild the baseline there, count from the next one.
-  const wasHydrated = useRef(false);
+  // Cards waiting their turn, in lesson order. A REF for the same reason as
+  // production's MilestoneCelebration `showing` ref: two completions can land
+  // before React commits the first setActive, and a state guard would read
+  // null and let the second card stomp the first.
+  const queue = useRef<string[]>([]);
+  const showing = useRef(false);
 
-  const completed = project?.completedTaskIds;
-  const current = project?.currentTaskId ?? null;
-  useEffect(() => {
-    const was = onStep.current;
-    onStep.current = current;
-    const settled = wasHydrated.current;
-    wasHydrated.current = hydrated;
-    if (!completed) return;
-    if (!hydrated || !settled || !seen.current) { seen.current = new Set(completed); return; }
-    for (const t of lesson.tasks) {
-      if (!t.milestone || seen.current.has(t.id) || !completed.includes(t.id)) continue;
-      if (t.id !== was && t.id !== current) continue; // arrived from elsewhere, not done here
-      seen.current.add(t.id);
-      if ((project?.celebratedMilestoneIds ?? []).includes(t.id) || project?.completedAt) continue;
-      markMilestoneCelebrated(projectId, t.id);
+  const showNext = () => {
+    const st = useStore.getState().projects[projectId];
+    while (queue.current.length) {
+      const id = queue.current.shift()!;
+      const t = lesson.tasks.find((x) => x.id === id);
+      if (!t?.milestone || st?.completedAt || (st?.celebratedMilestoneIds ?? []).includes(id)) continue;
+      showing.current = true;
+      markMilestoneCelebrated(projectId, id);
       setSaved(false);
-      setActive({ taskId: t.id, m: t.milestone });
+      setActive({ taskId: id, m: t.milestone });
       return;
     }
-    for (const id of completed) seen.current.add(id);
-  }, [completed, current, hydrated, lesson.tasks, project?.celebratedMilestoneIds, project?.completedAt, projectId, markMilestoneCelebrated]);
+    showing.current = false;
+    setActive(null);
+  };
+
+  // Only a LIVE completion (the store's markTaskComplete event) opens a card.
+  // Stored progress, server merges, a new device or a reset never do: none of
+  // them go through markTaskComplete. No guessing from the current step, so a
+  // child who clicks another step while a Check runs still gets their card,
+  // and after a teacher reset the cards come back when the steps are redone.
+  useEffect(() => {
+    const order = (id: string) => lesson.tasks.findIndex((t) => t.id === id);
+    const onDone = (e: Event) => {
+      const d = (e as CustomEvent<{ projectId: string; taskId: string }>).detail;
+      if (!d || d.projectId !== projectId) return;
+      if (!lesson.tasks.find((t) => t.id === d.taskId)?.milestone) return;
+      if (!queue.current.includes(d.taskId)) queue.current.push(d.taskId);
+      queue.current.sort((a, b) => order(a) - order(b));
+      if (!showing.current) showNext();
+    };
+    window.addEventListener(TASK_COMPLETE_EVENT, onDone);
+    return () => window.removeEventListener(TASK_COMPLETE_EVENT, onDone);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [projectId, lesson.tasks]);
 
   if (!active || !project) return null;
   const { m } = active;
@@ -96,7 +104,7 @@ export function LessonMilestones({ lesson, projectId }: { lesson: LessonLike; pr
         <iframe
           title="Your app so far"
           sandbox=""
-          srcDoc={assembleDoc(shown, { shim: false })}
+          srcDoc={assembleDoc(shown, { shim: false }).replace(/<script[\s\S]*?<\/script>/gi, "")}
           tabIndex={-1}
           style={{ width: 216, height: 330, border: 0, display: "block", background: "#fff", borderRadius: 22, pointerEvents: "none" }}
         />
@@ -117,12 +125,12 @@ export function LessonMilestones({ lesson, projectId }: { lesson: LessonLike; pr
         concept: n.concept ? conceptTitle(n.concept) : lesson.tasks.find((t) => t.id === n.task)?.title ?? n.task,
       }))}
       continueLabel={m.continueLabel ?? "Keep going"}
-      onContinue={() => setActive(null)}
-      onStop={() => { setActive(null); navigate("/projects"); }}
+      onContinue={showNext}
+      onStop={() => { queue.current = []; showing.current = false; setActive(null); navigate("/projects"); }}
       extra={
         isWeb ? (
           <button
-            onClick={() => { downloadWebApp(files, title); setSaved(true); }}
+            onClick={() => { downloadWebApp(shown, title); setSaved(true); }}
             className="w-full mb-2 px-4 py-2.5 rounded-full text-[13px] font-extrabold press-bounce"
             style={{ background: "var(--ctp-mantle)", color: "var(--ctp-text)", border: "2px solid var(--ctp-surface0)" }}
           >
