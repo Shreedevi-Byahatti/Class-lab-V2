@@ -38,6 +38,7 @@ export function CodeLabSidebar({
   openTabIds,
   activeTabId,
   previewSlot,
+  railIdle = false,
 }: {
   lesson: LessonProject;
   projectId: string;
@@ -55,6 +56,8 @@ export function CodeLabSidebar({
   /** runtime:"web" — the live phone-frame preview, pinned above the step cells.
    *  Python codeLab passes undefined and the rail is unchanged. */
   previewSlot?: React.ReactNode;
+  /** Machine lessons off the canvas: no live preview, the step list fills the rail. */
+  railIdle?: boolean;
 }) {
   const ps = useStore((s) => s.projects[projectId]);
   const currentTaskId = ps?.currentTaskId;
@@ -102,7 +105,7 @@ export function CodeLabSidebar({
             expand" tracker used across lessons (Robo / Tiny rail). Its expanded
             step list fills the whole rail (absolute overlay, see StepTracker). */}
         <div className="shrink-0">
-          <StepTracker tasks={lesson.tasks} currentTaskId={currentTask?.id} completed={completed} onSelectTask={onSelectTask} />
+          <StepTracker tasks={lesson.tasks} currentTaskId={currentTask?.id} completed={completed} onSelectTask={onSelectTask} pinnedOpen={railIdle} />
         </div>
 
         {/* 2 — THIS STEP (scrolls if long; always-visible scrollbar).
@@ -132,7 +135,7 @@ export function CodeLabSidebar({
             NOT shrink-0 anymore: on short viewports it may shrink (internal
             scroll) so band 2's instructions keep their 140px floor; on tall
             monitors nothing changes (content fits, no shrink, no scrollbar). */}
-        <div className={(lesson.pyMachine ? "flex-1 flex flex-col " : "") + "min-h-0 pt-2 pb-2 px-2"} style={{ borderTop: "1px solid #eef1f6", background: "#faf9fd", overflowY: lesson.pyMachine ? "hidden" : "auto" }}>
+        <div className={(lesson.pyMachine ? "flex-1 flex flex-col " : "") + "min-h-0 pt-2 pb-2 px-2"} style={{ borderTop: "1px solid #eef1f6", background: "#faf9fd", overflowY: lesson.pyMachine ? "hidden" : "auto", visibility: railIdle ? "hidden" : undefined }}>
           <div className="flex items-center justify-center gap-1.5">
             <span className="w-1.5 h-1.5 rounded-full" style={{ background: "#22c55e", boxShadow: "0 0 6px rgba(34,197,94,0.7)" }} aria-hidden />
             <span className="text-[11px] font-extrabold uppercase tracking-[0.14em]" style={{ color: "#6b7280" }}>{lesson.outputInRail && !lesson.pyMachine ? "Output" : "Live preview"}</span>
@@ -155,7 +158,9 @@ export function CodeLabSidebar({
               <button type="button" onClick={() => prevTask && onSelectTask(prevTask.id)} disabled={!prevTask} className={arrow} style={{ background: "#f4f1fb", color: "#8b7bbf" }} aria-label="Previous step" title={prevTask ? `Previous: ${prevTask.title}` : "No previous step"}>←</button>
               {!isBuild ? (
                 <div className="flex-1 py-3 text-center text-[13px] font-bold" style={{ color: "#6c7086" }}>
-                  👈 Read, then press <span style={{ color: "#8839ef" }}>Next</span>
+                  {/* Same wording as the slides' own button: a quiz is answered,
+                      and the last step ends on Finish, not Next. */}
+                  👈 {((currentTask as { theory?: { beats?: { options?: unknown[] }[] } }).theory?.beats ?? []).some((b) => b.options) ? "Answer" : "Read"}, then press <span style={{ color: "#8839ef" }}>{nextTask ? "Next" : "Finish"}</span>
                 </div>
               ) : isDone && nextTask ? (
                 <button type="button" onClick={() => onSelectTask(nextTask.id)} className="flex-1 py-2.5 rounded-full font-extrabold text-[14px] press-bounce inline-flex items-center justify-center gap-2 transition-all" style={{ background: "linear-gradient(135deg, #a6e3a1, #5dd47e)", color: "#11111b", boxShadow: "0 8px 18px rgba(166,227,161,0.45), inset 0 -3px 0 rgba(0,0,0,0.15)" }} title={`Next: ${nextTask.title}`}>

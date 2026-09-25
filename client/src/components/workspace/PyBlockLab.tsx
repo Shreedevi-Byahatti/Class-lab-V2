@@ -500,8 +500,8 @@ export function PyBlockLab({ projectId, toolbox, initialBlocks, starterBlocks, o
           {childBlocks === 0 && !tipDismissed && (
             <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2.5 px-4 py-2.5 rounded-full shadow-lg" style={{ background: "#eff6ff", border: "1.5px solid #93c5fd" }}>
               <span className="text-lg" aria-hidden>👈</span>
-              <span className="text-[13px] font-semibold" style={{ color: "#1e40af" }}>Tap a coloured <b>drawer</b> on the left, then <b>drag a block</b> under <b># Start code here</b>.</span>
-              <button onClick={() => setTipDismissed(true)} className="text-[12px] font-bold ml-1 px-2 py-0.5 rounded-md" style={{ color: "#1d4ed8", background: "#dbeafe" }}>Got it</button>
+              <span className="text-[13px] font-semibold whitespace-nowrap" style={{ color: "#1e40af" }}>Open a <b>drawer</b>, then <b>drag a block</b> in.</span>
+              <button onClick={() => setTipDismissed(true)} className="text-[12px] font-bold ml-1 px-2.5 py-0.5 rounded-md whitespace-nowrap" style={{ color: "#1d4ed8", background: "#dbeafe" }}>OK</button>
             </div>
           )}
         </div>

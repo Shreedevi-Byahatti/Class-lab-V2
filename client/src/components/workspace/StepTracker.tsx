@@ -12,18 +12,38 @@ import type { LessonTask } from "./LessonSidebar";
  * can drop it in. Used by the runtime:"web" codeLab rail; SproutSidebar keeps its
  * own body-coupled drawer for now (its expand toggles the whole stage area).
  */
+// Copied from SproutSidebar's STEP_META (the standard rail list) so this list
+// renders the same card. Keep the two in step if either changes.
+const STEP_META: Record<string, { emoji: string; label: string; color: string }> = {
+  story: { emoji: "📖", label: "Story", color: "#a855f7" },
+  unplugged: { emoji: "✋", label: "Unplugged", color: "#f59e0b" },
+  guided: { emoji: "💡", label: "Learn it", color: "#eab308" },
+  practice: { emoji: "🧩", label: "Puzzle", color: "#22c55e" },
+  debug: { emoji: "🔧", label: "Debug", color: "#ef4444" },
+  checkpoint: { emoji: "❓", label: "Quiz", color: "#ec4899" },
+  create: { emoji: "✨", label: "Make your own", color: "#8b5cf6" },
+  reflect: { emoji: "💭", label: "Summary", color: "#0ea5e9" },
+  celebrate: { emoji: "🎉", label: "Celebrate", color: "#3b82f6" },
+  teach: { emoji: "💡", label: "Learn", color: "#eab308" },
+};
+
 export function StepTracker({
   tasks,
   currentTaskId,
   completed,
   onSelectTask,
+  pinnedOpen = false,
 }: {
   tasks: LessonTask[];
   currentTaskId?: string;
   completed: Set<string>;
   onSelectTask: (id: string) => void;
+  /** The rail has nothing live to show (a reading step): the list stays open,
+   *  filling the rail down to the bottom nav, like the other lesson rails. */
+  pinnedOpen?: boolean;
 }) {
-  const [open, setOpen] = useState(false);
+  const [openState, setOpen] = useState(false);
+  const open = pinnedOpen || openState;
   const currentIdx = Math.max(0, tasks.findIndex((t) => t.id === currentTaskId));
 
   return (
@@ -42,7 +62,9 @@ export function StepTracker({
                 <button
                   key={t.id}
                   type="button"
-                  onClick={() => { if (!current) onSelectTask(t.id); }}
+                  // A dot also closes the open list: picking a step from the dots
+                  // left the full-height list covering the rail.
+                  onClick={() => { if (!current) onSelectTask(t.id); setOpen(false); }}
                   className="rounded-full transition-all press-bounce"
                   style={{
                     width: 8,
@@ -62,7 +84,7 @@ export function StepTracker({
               );
             })}
           </div>
-          <button
+          {!pinnedOpen && <button
             type="button"
             onClick={() => setOpen((v) => !v)}
             aria-expanded={open}
@@ -78,7 +100,7 @@ export function StepTracker({
             >
               <polyline points="6 9 12 15 18 9" />
             </svg>
-          </button>
+          </button>}
         </div>
       </div>
 
@@ -94,7 +116,8 @@ export function StepTracker({
             top: 45,
             left: 0,
             right: 0,
-            bottom: 0,
+            // Pinned: stop above the rail's bottom nav so ← Next → stays usable.
+            bottom: pinnedOpen ? "var(--bottom-nav-h)" : 0,
             zIndex: 40,
             background: "#ffffff",
             boxShadow: "0 16px 30px rgba(24,17,45,0.12)",
@@ -102,15 +125,23 @@ export function StepTracker({
           }}
         >
           {tasks.map((t, i) => {
+            // SAME card as the standard rail list (SproutSidebar tocItems):
+            // step-type emoji tile, title + type label, 3-state XP pill.
+            const st = (t as { stepType?: string }).stepType;
+            const m = STEP_META[st ?? "teach"] ?? STEP_META.teach;
             const done = completed.has(t.id);
             const cur = i === currentIdx;
             const locked = !done && i > currentIdx;
+            const qCount = st === "checkpoint"
+              ? ((t as { theory?: { beats?: { type?: string; options?: unknown[] }[] } }).theory?.beats ?? []).filter((b) => b.type === "question" || Array.isArray(b.options)).length
+              : 0;
+            const xp = 25 + 5 * qCount; // XP_AWARDS.taskComplete (+quizCorrect per question)
             return (
               <button
                 key={t.id}
                 type="button"
                 onClick={() => { if (!cur) onSelectTask(t.id); setOpen(false); }}
-                className="w-full text-left rounded-xl flex items-center gap-3 p-2 transition-all press-bounce"
+                className="w-full text-left rounded-2xl flex items-center gap-3 p-2.5 transition-all press-bounce"
                 style={{
                   background: "#fff",
                   border: `1.5px solid ${cur ? "#c9a8f5" : "#eef0f4"}`,
@@ -118,20 +149,29 @@ export function StepTracker({
                 }}
               >
                 <span
-                  className="w-8 h-8 rounded-lg flex items-center justify-center text-[13px] font-black shrink-0"
+                  className="w-11 h-11 rounded-xl flex items-center justify-center text-[20px] font-black shrink-0"
                   style={{
-                    background: done ? "#dcfce7" : locked ? "#f4f4f7" : "#eff6ff",
-                    border: `1px solid ${done ? "#bbf7d0" : locked ? "#e8e8ee" : "#bfdbfe"}`,
-                    color: done ? "#16a34a" : locked ? "#b3b6c0" : "#3b82f6",
+                    background: done ? "#dcfce7" : locked ? "#f4f4f7" : `${m.color}1a`,
+                    border: `1px solid ${done ? "#bbf7d0" : locked ? "#e8e8ee" : m.color + "55"}`,
+                    color: done ? "#16a34a" : locked ? "#b3b6c0" : m.color,
+                    filter: locked ? "grayscale(1)" : "none",
                   }}
                 >
-                  {done ? "✓" : i + 1}
+                  {done ? "✓" : st ? m.emoji : i + 1}
+                </span>
+                <span className="flex-1 min-w-0">
+                  <span className="block truncate text-[13.5px] font-extrabold" style={{ color: cur ? "#6b21a8" : done ? "#3a3f55" : "#7a808f" }}>{t.title}</span>
+                  {st && <span className="block text-[11px] font-semibold" style={{ color: locked ? "#b3b6c0" : m.color }}>{m.label}</span>}
                 </span>
                 <span
-                  className="flex-1 min-w-0 block truncate text-[13px] font-extrabold"
-                  style={{ color: cur ? "#6b21a8" : done ? "#3a3f55" : "#7a808f" }}
+                  className="shrink-0 text-[10px] font-black rounded-full px-2 py-0.5 border tabular-nums"
+                  style={{
+                    background: done ? "#f0fdf4" : cur ? "#eff6ff" : "#f4f4f7",
+                    color: done ? "#16a34a" : cur ? "#3b82f6" : "#a2a6b2",
+                    borderColor: done ? "#bbf7d0" : cur ? "#bfdbfe" : "#eaeaef",
+                  }}
                 >
-                  {t.title}
+                  {done ? `✓ ${xp} XP` : cur ? `+${xp} XP` : `🔒 ${xp} XP`}
                 </span>
               </button>
             );
