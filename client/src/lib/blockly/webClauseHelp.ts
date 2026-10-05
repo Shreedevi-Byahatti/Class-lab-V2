@@ -18,6 +18,7 @@ export const WEB_CLAUSE_HELP: Record<string, string> = {
   'html_contains:id="new-item"': "Missing: ⌨️ text box, inside the 📝 add-a-task form.",
   'html_contains:id="add-btn"': "Missing: 🔘 button that says Add, inside the 📝 add-a-task form.",
   "html_inside:#add-form|#new-item,#add-btn": "The ⌨️ text box and the 🔘 Add button must go INSIDE the 📝 add-a-task form. Drag them into its gap.",
+  "html_outside:#add-form|#list": "The 📋 empty task list is INSIDE the 📝 add-a-task form, so the text box gets squashed. Drag the list out and drop it just BELOW the form.",
   'html_contains:id="list"': "Missing: 📋 empty task list, just below the form.",
   "css_rule:.topbar|background: var(--theme)": "Missing: a style rule for .topbar with background: your colour.",
   "css_contains:var(--theme)": "Missing: your .topbar rule with background: your colour (from Paint your planner).",
