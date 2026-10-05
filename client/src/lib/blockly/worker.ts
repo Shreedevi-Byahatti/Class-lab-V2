@@ -700,9 +700,13 @@ export class AppLabRun {
     // P4 kit designer reuses this buffer→one-image→one-credit path; only the
     // prompt (a football JERSEY vs a rocket) and the name overlay differ.
     const kit = this.paintTheme === "kit";
-    const { spendCredits, refundCredits } = useStore.getState();
+    const { beginAiCharge, endAiCharge } = useStore.getState();
     const spendLabel = kit ? "👕 design kit" : "🚀 paint rocket";
-    const hasCredit = spendCredits("image-basic", spendLabel);
+    const charge = beginAiCharge("image-basic", spendLabel);
+    const hasCredit = charge.ok;
+    // set once the picture is paid for and delivered: a later throw in this
+    // block must not show a refund the server never made
+    let chargeSettled = false;
 
     let url = "";
     let errorMsg = "";
@@ -752,7 +756,10 @@ export class AppLabRun {
           // KIT only: server strips the background for REAL alpha — the model
           // otherwise DRAWS a checkerboard. Rocket ships unchanged.
           transparent: kit || undefined,
+          creditKey: charge.creditKey,
         });
+        endAiCharge("image-basic", charge.creditKey, { ok: true, balance: r.credits?.balance });
+        chargeSettled = true;
         url = r.asset.public_url;
         // KIT front/back: the back is the SAME shirt (colours + pattern, no
         // badge — that's a front-of-chest detail) seen from behind, with the
@@ -784,10 +791,10 @@ export class AppLabRun {
       } catch (e: any) {
         console.error(`[paint-${kit ? "kit" : "rocket"}] AI gen failed:`, e);
         errorMsg = String(e?.message ?? "AI couldn't paint that, try again");
-        refundCredits("image-basic", `${spendLabel} (failed)`);
+        if (!chargeSettled) endAiCharge("image-basic", charge.creditKey, { ok: false, error: e }, `${spendLabel} (failed)`);
       }
     } else {
-      errorMsg = "Out of credits, refresh in the 💎 menu";
+      errorMsg = "Out of credits. Ask your teacher or parent for more.";
     }
 
     if (typeof stage.paintPart === "function") {

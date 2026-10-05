@@ -360,6 +360,22 @@ export type StoreState = {
   /** Student sessions: read the server balance and switch to "server" mode.
    *  Leaves the browser wallet untouched if the server has no credits yet. */
   loadServerCredits(): Promise<void>;
+  /** Start an AI action the app charges for (Concy chat panel, the picture
+   *  wizard, the rocket/kit paint). Checks and shows the cost locally. With
+   *  server credits it returns the key the request carries, and the SERVER
+   *  charges before calling the provider (api/_utils/aiCharge.ts); nothing is
+   *  charged from here. Without server credits (teachers, or a server with no
+   *  credits table) it is exactly spendCredits. ok:false = not enough credits. */
+  beginAiCharge(op: CreditOp, reasonOverride?: string): { ok: boolean; creditKey?: string };
+  /** Settle it after the call. Success: take the server's balance. Failure:
+   *  the server refunded (or never charged), so the local deduction goes back
+   *  and the balance is re-read from the server. */
+  endAiCharge(
+    op: CreditOp,
+    creditKey: string | undefined,
+    outcome: { ok: true; balance?: number } | { ok: false; error?: unknown },
+    reasonOverride?: string,
+  ): void;
   /** Reset wallet to starter, for debug / teacher hand-out flow. */
   resetCredits(starter?: number): void;
   /** Reconcile the wallet to the current role: student-demo → 25 once
@@ -957,6 +973,57 @@ export const useStore = create<StoreState>()(
           if (err?.status === 503 && err.body?.error === "credits_unavailable") return "unavailable";
           return "error";
         }
+      },
+
+      beginAiCharge: (op, reasonOverride) => {
+        const s = get();
+        if (s.profile.credits.mode !== "server" || !isStudentSession()) {
+          return { ok: get().spendCredits(op, reasonOverride) };
+        }
+        const cost = CREDIT_COST[op] ?? 0;
+        if (cost === 0) return { ok: true };
+        if (s.profile.credits.balance < cost) {
+          set((cur) => ({ toasts: [...cur.toasts, { id: toastIdSeq++, kind: "credits-empty" }] }));
+          return { ok: false };
+        }
+        // shown now; the server's answer replaces it (endAiCharge)
+        set((cur) => ({
+          profile: { ...cur.profile, credits: { ...cur.profile.credits, balance: cur.profile.credits.balance - cost } },
+          toasts: [...cur.toasts, { id: toastIdSeq++, kind: "credits", delta: -cost, reason: reasonOverride ?? CREDIT_LABEL[op] }],
+        }));
+        return { ok: true, creditKey: newCreditKey() };
+      },
+
+      endAiCharge: (op, creditKey, outcome, reasonOverride) => {
+        const setBalance = (balance: unknown) => {
+          if (typeof balance !== "number") return;
+          set((cur) => ({ profile: { ...cur.profile, credits: { ...cur.profile.credits, balance } } }));
+        };
+        if (!creditKey) {
+          // browser wallet: exactly the old spend/refund pair
+          if (!outcome.ok) get().refundCredits(op, reasonOverride);
+          return;
+        }
+        if (outcome.ok) {
+          setBalance(outcome.balance);
+          return;
+        }
+        const err = outcome.error as { status?: number; body?: { balance?: unknown } } | undefined;
+        if (err?.status === 402) {
+          // refused before any call: the server's balance is the truth
+          setBalance(err.body?.balance);
+          set((cur) => ({ toasts: [...cur.toasts, { id: toastIdSeq++, kind: "credits-empty" }] }));
+          return;
+        }
+        // the call failed after the charge: the server gave it back
+        const cost = CREDIT_COST[op] ?? 0;
+        if (cost > 0) {
+          set((cur) => ({
+            profile: { ...cur.profile, credits: { ...cur.profile.credits, balance: cur.profile.credits.balance + cost } },
+            toasts: [...cur.toasts, { id: toastIdSeq++, kind: "credits", delta: cost, reason: reasonOverride ?? `${CREDIT_LABEL[op]} refunded` }],
+          }));
+        }
+        void get().loadServerCredits();
       },
 
       loadServerCredits: async () => {
