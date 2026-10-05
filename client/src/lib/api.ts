@@ -3,6 +3,8 @@ import { supabase } from "./supabase";
 // DEV-ONLY: in-memory rooms mock (stripped from prod builds, see devRoomsMock.ts).
 import { DEV_ROOMS_MOCK, devRooms } from "./devRoomsMock";
 
+import type { LibraryListing } from "./playLibraryRestore";
+
 export type LibraryAsset = {
   id: string;
   user_id: string;
@@ -228,7 +230,8 @@ export function apiSaveOutput(args: {
 export function apiPlayListOutputs(projectId: string) {
   // `complete` is false when the listing was truncated. The caller may only
   // treat an ABSENT file as deleted when the listing is complete.
-  return playRequest<{ assets: LibraryAsset[]; complete?: boolean }>(
+  // `library` = the AI pictures + uploads (older servers omit it).
+  return playRequest<{ assets: LibraryAsset[]; complete?: boolean; library?: LibraryListing[] }>(
     "GET",
     `/api/play/outputs?projectId=${encodeURIComponent(projectId)}`,
   );
