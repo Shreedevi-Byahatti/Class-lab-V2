@@ -8,6 +8,7 @@ import { create } from "zustand";
 import { mergeStoredHashes, reconcileOutputHashes } from "./lib/runOutputs";
 import { persist, createJSONStorage, type PersistStorage, type StorageValue } from "zustand/middleware";
 import { markHydrated, beginResetIntent, endResetIntent, mayPersist, noteBlocked } from "./lib/wipeGuard";
+import { restoreLibraryAssets } from "./lib/playLibraryRestore";
 import { apiGetState, apiListStates, apiSaveState, apiUploadSnapshot, apiPlayProgressGet, apiPlayProgressPut, apiPlayListOutputs, apiGetRoomTeacherProgress, apiSaveRoomTeacherProgress, LibraryAsset } from "./lib/api";
 import { getStudentToken, isStudentSession } from "./lib/studentSession";
 import { getRoomContext } from "./lib/roomContext";
@@ -1743,11 +1744,34 @@ export const useStore = create<StoreState>()(
           // in outputIds. Failure here is not fatal -- the lesson still runs
           // from seed assets, it just cannot see earlier artifacts.
           try {
-            const { assets: savedOutputs, complete } = await apiPlayListOutputs(projectId);
+            const { assets: savedOutputs, complete, library } = await apiPlayListOutputs(projectId);
             const returned = savedOutputs ?? [];
             set((s) => {
               const nextAssets = { ...s.assets };
               for (const a of returned) nextAssets[a.id] = a;
+              // The child's AI pictures + uploads: only ids the blob already
+              // holds, under THOSE ids (see playLibraryRestore). Without this a
+              // reload lost them and the lesson ran on the sample hero.
+              const accepted = s.projects[projectId]?.acceptedArt ?? {};
+              const nameOf = Object.fromEntries(Object.entries(accepted).map(([fn, id]) => [id, fn]));
+              const restored = restoreLibraryAssets(s.projects[projectId]?.assetIds ?? [], library ?? [], nameOf);
+              for (const [id, f] of restored) {
+                if (nextAssets[id]) continue; // a live record this session wins
+                nextAssets[id] = {
+                  id,
+                  user_id: "",
+                  filename: f.filename,
+                  storage_path: "",
+                  public_url: f.public_url,
+                  mime_type: f.mime_type,
+                  kind: (f.kind as LibraryAsset["kind"]) ?? "image",
+                  source: f.mime_type.startsWith("image/") ? "ai-image" : "upload",
+                  source_project_id: projectId,
+                  cost_cents: 0,
+                  metadata: {},
+                  created_at: f.created_at,
+                };
+              }
               const p = s.projects[projectId] ?? newProject(projectId);
               const nextHashes = { ...(p.outputHashes ?? {}) };
               const returnedIds = new Set(returned.map((a) => a.id));

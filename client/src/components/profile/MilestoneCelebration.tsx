@@ -82,6 +82,29 @@ const MILESTONES: Record<string, Milestone[]> = {
   // `vegas-check` closes aim/events/score, `clear-the-whole-panel` closes the
   // conditionals run before broadcasting starts. `continueLabel` keeps going an
   // invitation from the story rather than an instruction from the product.
+  // The Times-Table Machine (G5-6 Python blocks): the ONE mid-lesson milestone,
+  // after the Machine v1 check (step 5). Steps 6-8 upgrade it; step 9 finishes.
+  "times-table-machine": [
+    {
+      afterTask: "machine-v1-check",
+      hero: "/demo/ttm/rank-v1.png",
+      heroFocus: "50% 40%",
+      over: "Anya is amazed",
+      title: "Machine v1",
+      sub: "It asks for a table and prints all ten rows.",
+      learned: [
+        { concept: "print()", color: "#f59e0b" },
+        { concept: "input() and variables", color: "#3b82f6" },
+        { concept: "for loops and range()", color: "#8b5cf6" },
+      ],
+      next: [
+        { step: 6, concept: "Functions" },
+        { step: 7, concept: "Function Arguments" },
+        { step: 8, concept: "Lists" },
+      ],
+      continueLabel: "Upgrade the Machine →",
+    },
+  ],
   "archery-game": [
     {
       afterTask: "vegas-check",

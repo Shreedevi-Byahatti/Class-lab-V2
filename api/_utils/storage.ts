@@ -36,8 +36,15 @@ export function getPublicUrl(storagePath: string): string {
 export async function listStorageFolder(
   prefix: string,
   limit = 200,
+  /** "desc" = newest-named first (names starting with a timestamp), so a full
+   *  page drops the OLDEST objects, not the newest. Omitted = Supabase default. */
+  order?: "asc" | "desc",
+  /** Skip this many objects (paging). Omitted = 0. */
+  offset?: number,
 ): Promise<{ name: string; created_at?: string | null; updated_at?: string | null; metadata?: { mimetype?: string } | null }[]> {
-  const { data, error } = await supabase.storage.from(BUCKET).list(prefix, { limit });
+  const { data, error } = await supabase.storage
+    .from(BUCKET)
+    .list(prefix, { limit, ...(offset ? { offset } : {}), ...(order ? { sortBy: { column: "name", order } } : {}) });
   if (error) throw new Error(`Storage list failed: ${error.message}`);
   return data ?? [];
 }

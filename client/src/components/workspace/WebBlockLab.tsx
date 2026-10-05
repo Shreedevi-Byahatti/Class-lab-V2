@@ -462,8 +462,8 @@ export function WebBlockLab({ projectId, toolbox, initialBlocks, starterBlocks, 
         {childBlocks === 0 && !tipDismissed && (
           <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2.5 px-4 py-2.5 rounded-full shadow-lg" style={{ background: "#faf5ff", border: "1.5px solid #d8b4fe" }}>
             <span className="text-lg" aria-hidden>👈</span>
-            <span className="text-[13px] font-semibold" style={{ color: "#6b21a8" }}>Tap a coloured <b>drawer</b> on the left, then <b>drag a block</b> onto the workspace.</span>
-            <button onClick={() => setTipDismissed(true)} className="text-[12px] font-bold ml-1 px-2 py-0.5 rounded-md" style={{ color: "#7e22ce", background: "#f3e8ff" }}>Got it</button>
+            <span className="text-[13px] font-semibold whitespace-nowrap" style={{ color: "#6b21a8" }}>Open a <b>drawer</b>, then <b>drag a block</b> in.</span>
+            <button onClick={() => setTipDismissed(true)} className="text-[12px] font-bold ml-1 px-2.5 py-0.5 rounded-md whitespace-nowrap" style={{ color: "#7e22ce", background: "#f3e8ff" }}>OK</button>
           </div>
         )}
         </div>

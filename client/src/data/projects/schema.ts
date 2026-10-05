@@ -1746,7 +1746,7 @@ const KNOWN_TASK_KEYS: ReadonlySet<string> = new Set([
   // answer as a misspelling.
   "solutionBlocks", "theory", "cta",
   // text-coding fields:
-  "starterCode", "language", "validator", "quiz", "blockCanvas",
+  "starterCode", "language", "validator", "quiz", "blockCanvas", "forcingProof", "seedFromTask", "pySheet",
 ]);
 
 // ---------------------------------------------------------------------------
@@ -1873,11 +1873,32 @@ const Task = z
     language: CodeLanguage.optional(),
     validator: ValidatorRule.optional(),
     quiz: Quiz.optional(),
-    /** runtime:"web" only — switches THIS step's editing surface from the code
-     *  editor to the Blockly block-canvas (WebBlockLab). Presence = blocks mode.
-     *  Generated HTML/CSS/JS is written into the SAME codeBuffers as the typed
-     *  path, so grading/preview/download are unchanged. */
+    /** Switches THIS step's editing surface from the code editor to a Blockly
+     *  block-canvas. Presence = blocks mode. runtime:"web" → WebBlockLab (HTML/
+     *  CSS/JS, toolbox names `web-*`); a python lesson → PyBlockLab (EduBlocks-
+     *  style Python, toolbox names `py-*`). Either way the generated source is
+     *  written into the SAME codeBuffers as the typed path, so grading is
+     *  unchanged. */
     blockCanvas: z.object({ toolbox: z.string().default("web-core") }).strict().optional(),
+    /** Python-blocks steps: an honest declaration that this step's validator
+     *  cannot reject the PREVIOUS step's program (the grader has no op for what
+     *  the step adds). `scripts/pyblocks-check.mjs` then reports the gap as a
+     *  warning instead of failing; without the flag a non-forcing step fails
+     *  the proof. Never a reason to skip strengthening a validator that CAN be
+     *  strengthened. */
+    forcingProof: z.enum(["weak"]).optional(),
+    /** A typed-Python step that opens the CHILD'S OWN program: on arrival its
+     *  buffer is seeded from the first listed task that has a buffer (a block
+     *  step's generated Python), falling back to `starterCode` when none has.
+     *  The graduation step of a blocks lesson: "the blocks were writing real
+     *  Python all along, now edit it by hand". Seeded once, like starterCode. */
+    seedFromTask: z.array(z.string().min(1)).nonempty().optional(),
+    /** Python-blocks only: what the always-visible homework sheet (PySheet)
+     *  asks for, drawn as ghost rows the program's output fills in. `name`
+     *  = the machine's printed name, `row1` = n × 1, `table` = n × 1..10,
+     *  `range` = n × start..end (Anya's 2nd/3rd answers), `list` = range +
+     *  the kept-answers tray. Presentation only: the validator still grades. */
+    pySheet: z.object({ goal: z.enum(["name", "row1", "table", "range", "list"]) }).optional(),
     cta: z
       .object({
         action: z.string(),
@@ -2024,6 +2045,13 @@ export const ProjectSchema = z.object({
    *  in the right rail's pinned band instead of the bottom drawer. Omit = the classic
    *  bottom console drawer (every existing code lesson, incl. comic-origin, unchanged). */
   outputInRail: z.boolean().optional(),
+  /** Python-blocks lessons (PyBlockLab): after ▶ Run & Check, the program's
+   *  output plays out on a "machine" card over the canvas, where the child is
+   *  already looking (the rail's Output band is off to the side). `title` names
+   *  the machine; `persona` is the story character who types the input() answers
+   *  and reacts with the step's `success` line when it passes. Omit = a plain
+   *  "Your program" card. */
+  pyMachine: z.object({ title: z.string(), persona: z.string().optional(), answers: z.array(z.string()).max(3).optional() }).optional(),
   /** Authoring surface (data-driven, additive + gated). `"tap"` = the Level-1
    *  tap-to-connect tray for pre-readers (ages ~5): no drag flyout, canvas pan
    *  disabled, blocks are tapped in and auto-connected. Omit = native drag
@@ -2038,6 +2066,10 @@ export const ProjectSchema = z.object({
   immersiveBeats: z.boolean().optional(),
   toolbox: z.string().optional(),
   thumbnail: z.string().optional(),
+  /** Where the thumbnail is anchored when a wide cover crops it (a CSS
+   *  object-position, e.g. "center 18%"). Unset = centred. The student
+   *  hero stage is ~3:1, so a 16:9 cover with faces near the top lost the heads. */
+  thumbnailFocus: z.string().optional(),
   /** AI-image tool cards surfaced in the workspace (text-coding projects). */
   suggestedTools: z.array(SuggestedTool).optional(),
   /** Bundled fallback input files fed to the code runtime when a matching real

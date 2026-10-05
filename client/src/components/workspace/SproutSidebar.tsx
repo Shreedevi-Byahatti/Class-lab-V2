@@ -18,6 +18,7 @@ import type { ShootoutConfig } from "@/lib/blockly/stages/shootoutSim";
 import { resolveStrikerConfig } from "@/lib/blockly/stages/shootoutSim";
 import type { RailReaction, RailCast } from "@/lib/blockly/stages/pizzaScene";
 import type { LessonProject, LessonTask } from "./LessonSidebar";
+import { STEP_META, StepListCard, RailNavArrow, RAIL_NAV_STYLE, RAIL_DONE_PILL_STYLE, RAIL_LOCKED_PILL_STYLE, CheckCircle } from "./railParts";
 
 // Stage boards are code-split so this rail downloads only the board(s) a lesson
 // actually shows — it used to statically bundle all ~16 into the workspace
@@ -227,73 +228,21 @@ export function SproutSidebar({
   const isDone = currentTask ? completed.has(currentTask.id) : false;
 
   // ── WHOLE-LESSON PROGRESS LIST ──────────────────────────────────────────
-  const STEP_META: Record<string, { emoji: string; label: string; color: string }> = {
-    story: { emoji: "📖", label: "Story", color: "#a855f7" },
-    unplugged: { emoji: "✋", label: "Unplugged", color: "#f59e0b" },
-    guided: { emoji: "💡", label: "Learn it", color: "#eab308" },
-    practice: { emoji: "🧩", label: "Puzzle", color: "#22c55e" },
-    debug: { emoji: "🔧", label: "Debug", color: "#ef4444" },
-    checkpoint: { emoji: "❓", label: "Quiz", color: "#ec4899" },
-    create: { emoji: "✨", label: "Make your own", color: "#8b5cf6" },
-    reflect: { emoji: "💭", label: "Summary", color: "#0ea5e9" },
-    celebrate: { emoji: "🎉", label: "Celebrate", color: "#3b82f6" },
-    teach: { emoji: "💡", label: "Learn", color: "#eab308" },
-  };
   // ONE shared list, used on a theory step (fills the rail) AND inside the dots
   // dropdown (tap to navigate). White cards; per-step icon + category + a
   // 3-state XP pill (earned green · active blue · locked/pending gray). Lessons
   // whose tasks carry no stepType (e.g. Robo) fall back to a numbered badge.
   const tocItems = (onPick?: () => void) =>
-    lesson.tasks.map((t, i) => {
-      const st = (t as { stepType?: string }).stepType;
-      const m = STEP_META[st ?? "teach"] ?? STEP_META.teach;
-      const done = completed.has(t.id);
-      const cur = i === currentIdx;
-      const locked = !done && i > currentIdx;
-      const qCount = st === "checkpoint"
-        ? ((t as { theory?: { beats?: { type?: string; options?: unknown[] }[] } }).theory?.beats ?? []).filter((b) => b.type === "question" || Array.isArray(b.options)).length
-        : 0;
-      const xp = 25 + 5 * qCount; // XP_AWARDS.taskComplete (+quizCorrect per question)
-      return (
-        <button
-          key={t.id}
-          type="button"
-          onClick={() => { if (!cur) onSelectTask(t.id); onPick?.(); }}
-          className="w-full text-left rounded-2xl flex items-center gap-3 p-2.5 transition-all press-bounce"
-          style={{
-            background: "#fff",
-            border: `1.5px solid ${cur ? "#c9a8f5" : "#eef0f4"}`,
-            boxShadow: cur ? "0 4px 14px rgba(136,57,239,0.14)" : "0 1px 2px rgba(0,0,0,0.03)",
-          }}
-        >
-          <span
-            className="w-11 h-11 rounded-xl flex items-center justify-center text-[20px] font-black shrink-0"
-            style={{
-              background: done ? "#dcfce7" : locked ? "#f4f4f7" : `${m.color}1a`,
-              border: `1px solid ${done ? "#bbf7d0" : locked ? "#e8e8ee" : m.color + "55"}`,
-              color: done ? "#16a34a" : locked ? "#b3b6c0" : m.color,
-              filter: locked ? "grayscale(1)" : "none",
-            }}
-          >
-            {done ? "✓" : st ? m.emoji : i + 1}
-          </span>
-          <span className="flex-1 min-w-0">
-            <span className="block truncate text-[13.5px] font-extrabold" style={{ color: cur ? "#6b21a8" : done ? "#3a3f55" : "#7a808f" }}>{t.title}</span>
-            {st && <span className="block text-[11px] font-semibold" style={{ color: locked ? "#b3b6c0" : m.color }}>{m.label}</span>}
-          </span>
-          <span
-            className="shrink-0 text-[10px] font-black rounded-full px-2 py-0.5 border tabular-nums"
-            style={{
-              background: done ? "#f0fdf4" : cur ? "#eff6ff" : "#f4f4f7",
-              color: done ? "#16a34a" : cur ? "#3b82f6" : "#a2a6b2",
-              borderColor: done ? "#bbf7d0" : cur ? "#bfdbfe" : "#eaeaef",
-            }}
-          >
-            {done ? `✓ ${xp} XP` : cur ? `+${xp} XP` : `🔒 ${xp} XP`}
-          </span>
-        </button>
-      );
-    });
+    lesson.tasks.map((t, i) => (
+      <StepListCard
+        key={t.id}
+        task={t}
+        index={i}
+        currentIdx={currentIdx}
+        done={completed.has(t.id)}
+        onPick={() => { if (i !== currentIdx) onSelectTask(t.id); onPick?.(); }}
+      />
+    ));
 
   // The "I did it!" gate must reflect THIS attempt, not a past win: wonTaskIds
   // is persisted + append-only, so re-entering a previously-won step would
@@ -987,29 +936,11 @@ export function SproutSidebar({
       {currentTask && (
         <div
           className="sprout-rail__chrome px-4 flex items-center gap-2 shrink-0 focus-hide-ipad"
-          style={{
-            // Height = the global --bottom-nav-h token (index.css), shared with
-            // the LabConcepts band so the two bottom bars are ALWAYS identical.
-            // Was `py-5`, which flexed 85–90px with the step's center content.
-            height: "var(--bottom-nav-h)",
-            borderTop: "1px solid #edeaf5",
-            background: "#fff",
-          }}
+          // Height = --bottom-nav-h (see RAIL_NAV_STYLE). Was `py-5`, which
+          // flexed 85–90px with the step's center content.
+          style={RAIL_NAV_STYLE}
         >
-          <button
-            type="button"
-            onClick={() => prevTask && onSelectTask(prevTask.id)}
-            disabled={!prevTask}
-            className="w-11 h-11 rounded-[13px] flex items-center justify-center font-extrabold text-[18px] press-bounce transition-all disabled:opacity-40 disabled:cursor-not-allowed"
-            style={{
-              background: "#f4f1fb",
-              color: "#8b7bbf",
-            }}
-            aria-label="Previous step"
-            title={prevTask ? `Previous: ${prevTask.title}` : "No previous step"}
-          >
-            ←
-          </button>
+          <RailNavArrow dir="prev" target={prevTask} onSelect={onSelectTask} />
           {isTeach ? (
             // Teach steps: the ONE call-to-action is the slides' "Continue" in
             // the center. The rail shows only a hint, no competing button.
@@ -1094,7 +1025,7 @@ export function SproutSidebar({
                     : currentTask.stageType === "doodle" || currentTask.stageType === "world" ? `${lockedLabel}.`
                     : directPlay ? "Finish the activity on the right first." : "Run your program and reach the goal first."}
                   className="flex-1 py-2.5 rounded-full font-extrabold text-[14px] inline-flex items-center justify-center gap-2"
-                  style={{ background: "#e3e8f0", color: "#a4adc0", cursor: "not-allowed" }}
+                  style={RAIL_LOCKED_PILL_STYLE}
                 >
                   <span aria-hidden>🔒</span><span>{lockedLabel}</span>
                 </button>
@@ -1111,7 +1042,7 @@ export function SproutSidebar({
                   onClick={proceed}
                   className="flex-1 py-2.5 rounded-full font-extrabold text-[14px] press-bounce inline-flex items-center justify-center gap-2 transition-all"
                   style={isDone
-                    ? { background: "linear-gradient(135deg, var(--ctp-green), #5dd47e)", color: "#11111b", boxShadow: "0 8px 18px rgba(166,227,161,0.45), inset 0 -3px 0 rgba(0,0,0,0.15)" }
+                    ? RAIL_DONE_PILL_STYLE
                     : { background: "#10b981", color: "#fff", boxShadow: "0 4px 0 #0a8f5f" }}
                   title={isDone ? `Next: ${nextTask.title}` : "Great work! On to the next order."}
                 >
@@ -1126,7 +1057,7 @@ export function SproutSidebar({
                 type="button"
                 onClick={() => onUnmark(currentTask.id)}
                 className="group flex-1 py-2.5 rounded-full font-extrabold text-[14px] press-bounce inline-flex items-center justify-center gap-2 transition-shadow"
-                style={{ background: "linear-gradient(135deg, var(--ctp-green), #5dd47e)", color: "#11111b", boxShadow: "0 8px 18px rgba(166,227,161,0.45), inset 0 -3px 0 rgba(0,0,0,0.15)" }}
+                style={RAIL_DONE_PILL_STYLE}
                 title="Tap to un-mark and try this step again"
               >
                 <CheckCircle />
@@ -1144,20 +1075,7 @@ export function SproutSidebar({
               </button>
             );
           })()}
-          <button
-            type="button"
-            onClick={() => nextTask && onSelectTask(nextTask.id)}
-            disabled={!nextTask}
-            className="w-11 h-11 rounded-[13px] flex items-center justify-center font-extrabold text-[18px] press-bounce transition-all disabled:opacity-40 disabled:cursor-not-allowed"
-            style={{
-              background: "#f4f1fb",
-              color: "#8b7bbf",
-            }}
-            aria-label="Next step"
-            title={nextTask ? `Next: ${nextTask.title}` : "No next step"}
-          >
-            →
-          </button>
+          <RailNavArrow dir="next" target={nextTask} onSelect={onSelectTask} />
         </div>
       )}
 
@@ -1245,19 +1163,6 @@ function renderInstr(text: string): React.ReactNode[] {
   );
 }
 
-function CheckCircle() {
-  return (
-    <span
-      className="inline-flex items-center justify-center rounded-full shrink-0"
-      style={{ width: 20, height: 20, background: "rgba(17,17,27,0.9)" }}
-      aria-hidden
-    >
-      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round">
-        <polyline points="20 6 9 17 4 12" />
-      </svg>
-    </span>
-  );
-}
 
 /**
  * Inline 🔊 Read aloud, icon-only circular button. Concy speaks the

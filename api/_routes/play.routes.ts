@@ -404,9 +404,13 @@ router.post("/ai/image", requireStudent, async (req, res) => {
       refund();
       throw genErr;
     }
+    // ONE timestamp for the path and the id: GET /outputs rebuilds the id from
+    // the stored name ({ts}-{filename}), so the id the progress blob keeps
+    // resolves again after a reload (it used two Date.now() calls, ms apart).
+    const stamp = Date.now();
     const stored = await downloadAndStoreImage(
       result.url,
-      `students/${req.student!.id}/${req.student!.projectId}/${Date.now()}-${body.filename}`,
+      `students/${req.student!.id}/${req.student!.projectId}/${stamp}-${body.filename}`,
     ).catch((storeErr) => { refund(); throw storeErr; });
     // Refund the reservation and book the actual cost — keeps the counter
     // accurate when actual diverges from the estimate.
@@ -423,7 +427,7 @@ router.post("/ai/image", requireStudent, async (req, res) => {
     // "undefined" key — the second image silently replaced the first in the UI.
     res.json({
       asset: {
-        id: `play-${req.student!.id}-${Date.now()}`,
+        id: libraryAssetId(req.student!.id, stamp),
         public_url: stored.publicUrl,
         filename: body.filename,
         kind: "image",
@@ -590,6 +594,45 @@ function outputsPrefix(studentId: string, projectId: string): string {
 function outputAssetId(studentId: string, projectId: string, safeFilename: string): string {
   return `play-out-${studentId}-${canonicalProjectId(projectId)}-${safeFilename}`;
 }
+/** Id of a student's AI picture / upload, rebuilt from its stored name
+ *  `{stamp}-{filename}` by GET /outputs. Same `play-<student>-<n>` shape these
+ *  ids always had, so ids already in progress blobs keep their meaning. */
+function libraryAssetId(studentId: string, stamp: number): string {
+  return `play-${studentId}-${stamp}`;
+}
+const LIBRARY_MAX_PAGES = 6; // up to 3,000 objects per folder
+/** A student's AI pictures and uploads for one project folder: every
+ *  `{stamp}-{filename}` object directly in it (outputs live in a subfolder,
+ *  which the listing reports without an id and is skipped). */
+async function listLibraryAssets(studentId: string, folderProject: string) {
+  const prefix = `students/${studentId}/${folderProject}`;
+  // Paged, newest first. A paid student's room folder collects the AI pictures
+  // of EVERY lesson, so one 500-object page dropped a heavy user's older work.
+  // Bounded (LIBRARY_MAX_PAGES) so a runaway folder can't stall a reload.
+  const PAGE = 500;
+  const files: Awaited<ReturnType<typeof listStorageFolder>> = [];
+  for (let page = 0; page < LIBRARY_MAX_PAGES; page++) {
+    const batch = await listStorageFolder(prefix, PAGE, "desc", page * PAGE);
+    files.push(...batch);
+    if (batch.length < PAGE) break;
+  }
+  const out = [];
+  for (const f of files) {
+    const m = /^(\d{12,})-(.+)$/.exec(f.name ?? "");
+    if (!m || !f.metadata) continue;
+    const mime = (f.metadata as { mimetype?: string }).mimetype ?? "application/octet-stream";
+    out.push({
+      id: libraryAssetId(studentId, Number(m[1])),
+      stamp: Number(m[1]),
+      public_url: getPublicUrl(`${prefix}/${f.name}`),
+      filename: m[2],
+      kind: mime === "application/pdf" ? "pdf" : mime.startsWith("image/") ? "image" : "other",
+      mime_type: mime,
+      created_at: f.created_at ?? new Date(Number(m[1])).toISOString(),
+    });
+  }
+  return out;
+}
 /** Sanitise to a single safe path segment. The character class already strips
  *  separators, but "." and ".." survive it and are relative segments, so they
  *  are rejected outright rather than normalised into something surprising. */
@@ -692,6 +735,17 @@ router.get("/outputs", requireStudent, async (req, res) => {
     const projectId = canonicalProjectId(rawProject);
     if (lessonLocked(req, rawProject)) return res.status(403).json({ error: "lesson_locked" });
 
+    // The AI pictures and uploads too (see below), listed IN PARALLEL with the
+    // outputs so a reload doesn't wait for one after the other. Best-effort: its
+    // own catch, so it can never fail the outputs listing or reject unhandled.
+    const libraryPromise = (async () => {
+      const folders = Array.from(new Set([projectId, canonicalProjectId(req.student!.projectId), req.student!.projectId]));
+      return (await Promise.all(folders.map((f) => listLibraryAssets(studentId, f)))).flat();
+    })().catch((libErr: any) => {
+      console.warn("[/api/play/outputs] library listing failed:", String(libErr?.message ?? libErr));
+      return [] as Awaited<ReturnType<typeof listLibraryAssets>>;
+    });
+
     const prefix = outputsPrefix(studentId, projectId);
     const LIST_LIMIT = 200;
     const files = await listStorageFolder(prefix, LIST_LIMIT);
@@ -713,10 +767,17 @@ router.get("/outputs", requireStudent, async (req, res) => {
           created_at: f.created_at ?? new Date().toISOString(),
         };
       });
+    // The AI pictures and uploads too. They have no DB row either, so a reload
+    // lost them (the lesson then quietly ran on the sample hero). /ai/image
+    // writes under the ROOM project, /upload under the lesson, so both folders.
+    // A separate field: old clients ignore it, and the client restores only the
+    // ids its progress blob already holds (rejected "make it again" pictures
+    // stay gone). Best-effort: a failure here must not lose the outputs above.
+    const library = await libraryPromise;
     // `complete` is what makes it safe for the client to treat an ABSENT file as
     // deleted. A truncated page means "these are some of your files", and
     // deleting cached state on that basis would throw away a learner's work.
-    res.json({ assets, complete: files.length < LIST_LIMIT });
+    res.json({ assets, complete: files.length < LIST_LIMIT, library });
   } catch (e: any) {
     console.error("[/api/play/outputs] error:", String(e?.message ?? "failed"));
     res.status(400).json({ error: "could not load your saved files" });
@@ -798,8 +859,9 @@ router.post("/upload", requireStudent, async (req, res) => {
     // Same filename sanitization buildStoragePath applies on the teacher
     // path — a kid-chosen filename must never become a path segment.
     const safeFilename = body.filename.replace(/[^a-zA-Z0-9._-]/g, "_");
+    const stamp = Date.now(); // path AND id, see /ai/image
     const stored = await uploadToStorage(
-      `students/${req.student!.id}/${projectId}/${Date.now()}-${safeFilename}`,
+      `students/${req.student!.id}/${projectId}/${stamp}-${safeFilename}`,
       buffer,
       body.mimeType,
     );
@@ -815,7 +877,7 @@ router.post("/upload", requireStudent, async (req, res) => {
     // id is required (client store keys assets by id — see /ai/image above).
     res.json({
       asset: {
-        id: `play-${req.student!.id}-${Date.now()}`,
+        id: libraryAssetId(req.student!.id, stamp),
         public_url: stored.publicUrl,
         filename: body.filename,
         kind: body.kind,

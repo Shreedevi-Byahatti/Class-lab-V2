@@ -47,7 +47,8 @@
     "audience": "demo",
     "title": "Coding · Grades 5-6 (Demo)",
     "moduleIds": [
-      "hero-arcade"
+      "hero-arcade",
+      "python-lab"
     ]
   },
   {

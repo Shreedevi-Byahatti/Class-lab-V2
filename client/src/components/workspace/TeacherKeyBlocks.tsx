@@ -25,6 +25,7 @@ import "@/lib/blockly/blocks-shootout";
 import "@/lib/blockly/blocks-shootout-events";
 import "@/lib/blockly/blocks-archery";
 import "@/lib/blockly/blocks-web";
+import "@/lib/blockly/blocks-python";
 
 installBlocklyLocale();
 
