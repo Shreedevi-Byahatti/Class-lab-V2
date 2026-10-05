@@ -912,7 +912,7 @@
       "ageBand": "7-8",
       "estimatedMinutes": 50,
       "thumbnail": "/demo/comic/cover-16x9.webp",
-      "thumbnailFocus": "center 12%",
+      "thumbnailFocus": "20% 12%",
       "stage": null,
       "sidebarMode": "codeLab",
       "status": "published",
