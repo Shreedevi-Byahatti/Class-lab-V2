@@ -572,7 +572,7 @@
         "functions"
       ],
       "whatYoullLearn": "def writes a named recipe; calling it runs it.",
-      "instructions": "From **🧰 Functions**, drag **def print_table( number ):** under the input. Move your **for** loop INSIDE the def's mouth. Then drag **print_table( number )** to the very bottom, under the def, not inside it. Tap **▶ Run & Check**.",
+      "instructions": "From **🧰 Functions**, drag **def print_table( number ):** onto the empty space. Move your **for** loop into the def's mouth. Drag the def, loop and all, back under the input. Then drag **print_table( number )** to the very bottom, outside the def. Tap **▶ Run & Check**.",
       "blockCanvas": {
         "toolbox": "py-functions"
       },
@@ -580,8 +580,8 @@
         "goal": "table"
       },
       "hints": [
-        "Drag def print_table( number ): under the input line.",
-        "Drag your for loop into the def's mouth. The print inside comes with it.",
+        "Drop def print_table( number ): on the empty space first. It is fine that it isn't snapped in yet.",
+        "Drag your for loop into the def's mouth (the print comes with it). Then drag the def back under the input.",
         "Drag print_table( number ) to the bottom, OUTSIDE the def. No call, no table."
       ],
       "validator": "require_def:print_table && require_call:print_table && require_construct:for && stdout_contains_all:x 10 = && stdout_regex:^(?![\\s\\S]*x 1 =[\\s\\S]*x 1 =)",
@@ -1269,12 +1269,12 @@
               "term": "What you built",
               "text": "Six real Python ideas, one working machine. They are in every program you will ever write.",
               "points": [
-                "🖨️ print shows words",
-                "⌨️ input asks, a variable remembers",
-                "🔁 for repeats, i counts",
-                "🧰 def names a recipe",
-                "🎚️ range(start, end + 1) picks rows",
-                "📋 a list keeps answers"
+                "/demo/ttm/chip-print.webp print: shows words",
+                "/demo/ttm/chip-input.webp input: asks, a variable remembers",
+                "/demo/ttm/chip-loop.webp for: repeats, i counts",
+                "/demo/ttm/chip-def.webp def: names a recipe",
+                "/demo/ttm/chip-range.webp range: picks the rows",
+                "/demo/ttm/chip-list.webp list: keeps the answers"
               ],
               "pointsLayout": "journey"
             }
