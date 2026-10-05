@@ -65,12 +65,13 @@ export function restoreLibraryAssets(
   const legacy = (pinned: boolean) => {
     for (const { id, n } of wanted) {
       if (out.has(id) || (id in nameOf) !== pinned) continue;
-      let best: LibraryListing | null = null;
-      for (const f of sorted) {
-        if (used.has(f.stamp)) continue;
-        if (pinned && f.filename !== nameOf[id]) continue;
-        if (f.stamp <= n && n - f.stamp <= LEGACY_WINDOW_MS) best = f; // ascending → keeps the nearest
-      }
+      const candidates = sorted.filter((f) =>
+        !used.has(f.stamp) && (!pinned || f.filename === nameOf[id]) && f.stamp <= n && n - f.stamp <= LEGACY_WINDOW_MS);
+      // Unpinned and more than one candidate (two generations overlapped): a
+      // guess could hand the hero's verdict to the strip. Restore nothing; the
+      // lesson falls back to its sample, which is what happened before.
+      if (!pinned && candidates.length > 1) continue;
+      const best = candidates[candidates.length - 1]; // ascending → the nearest
       if (best) { out.set(id, best); used.add(best.stamp); }
     }
   };

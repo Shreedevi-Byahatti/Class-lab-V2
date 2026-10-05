@@ -600,12 +600,22 @@ function outputAssetId(studentId: string, projectId: string, safeFilename: strin
 function libraryAssetId(studentId: string, stamp: number): string {
   return `play-${studentId}-${stamp}`;
 }
+const LIBRARY_MAX_PAGES = 6; // up to 3,000 objects per folder
 /** A student's AI pictures and uploads for one project folder: every
  *  `{stamp}-{filename}` object directly in it (outputs live in a subfolder,
  *  which the listing reports without an id and is skipped). */
 async function listLibraryAssets(studentId: string, folderProject: string) {
   const prefix = `students/${studentId}/${folderProject}`;
-  const files = await listStorageFolder(prefix, 500, "desc"); // newest first: a full page drops the oldest
+  // Paged, newest first. A paid student's room folder collects the AI pictures
+  // of EVERY lesson, so one 500-object page dropped a heavy user's older work.
+  // Bounded (LIBRARY_MAX_PAGES) so a runaway folder can't stall a reload.
+  const PAGE = 500;
+  const files: Awaited<ReturnType<typeof listStorageFolder>> = [];
+  for (let page = 0; page < LIBRARY_MAX_PAGES; page++) {
+    const batch = await listStorageFolder(prefix, PAGE, "desc", page * PAGE);
+    files.push(...batch);
+    if (batch.length < PAGE) break;
+  }
   const out = [];
   for (const f of files) {
     const m = /^(\d{12,})-(.+)$/.exec(f.name ?? "");
@@ -725,6 +735,17 @@ router.get("/outputs", requireStudent, async (req, res) => {
     const projectId = canonicalProjectId(rawProject);
     if (lessonLocked(req, rawProject)) return res.status(403).json({ error: "lesson_locked" });
 
+    // The AI pictures and uploads too (see below), listed IN PARALLEL with the
+    // outputs so a reload doesn't wait for one after the other. Best-effort: its
+    // own catch, so it can never fail the outputs listing or reject unhandled.
+    const libraryPromise = (async () => {
+      const folders = Array.from(new Set([projectId, canonicalProjectId(req.student!.projectId), req.student!.projectId]));
+      return (await Promise.all(folders.map((f) => listLibraryAssets(studentId, f)))).flat();
+    })().catch((libErr: any) => {
+      console.warn("[/api/play/outputs] library listing failed:", String(libErr?.message ?? libErr));
+      return [] as Awaited<ReturnType<typeof listLibraryAssets>>;
+    });
+
     const prefix = outputsPrefix(studentId, projectId);
     const LIST_LIMIT = 200;
     const files = await listStorageFolder(prefix, LIST_LIMIT);
@@ -752,13 +773,7 @@ router.get("/outputs", requireStudent, async (req, res) => {
     // A separate field: old clients ignore it, and the client restores only the
     // ids its progress blob already holds (rejected "make it again" pictures
     // stay gone). Best-effort: a failure here must not lose the outputs above.
-    let library: Awaited<ReturnType<typeof listLibraryAssets>> = [];
-    try {
-      const folders = Array.from(new Set([projectId, canonicalProjectId(req.student!.projectId), req.student!.projectId]));
-      library = (await Promise.all(folders.map((f) => listLibraryAssets(studentId, f)))).flat();
-    } catch (libErr: any) {
-      console.warn("[/api/play/outputs] library listing failed:", String(libErr?.message ?? libErr));
-    }
+    const library = await libraryPromise;
     // `complete` is what makes it safe for the client to treat an ABSENT file as
     // deleted. A truncated page means "these are some of your files", and
     // deleting cached state on that basis would throw away a learner's work.

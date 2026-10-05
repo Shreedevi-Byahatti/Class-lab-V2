@@ -73,3 +73,12 @@ test("overlapping legacy generations are not swapped when the names are known", 
   assert.equal(r.get(heroId)?.filename, "hero.png");
   assert.equal(r.get(stripId)?.filename, "strip.png");
 });
+
+test("an unpinned legacy id with two possible files is not guessed", () => {
+  // hero at T, strip at T+5s, both ids ~30s later, nothing accepted.
+  const T = 1790345410000;
+  const lib = [file(T, "hero.png"), file(T + 5000, "strip.png")];
+  const a = `play-${SID}-${T + 30000}`, b = `play-${SID}-${T + 35000}`;
+  const r = restoreLibraryAssets([a, b], lib);
+  assert.equal(r.has(a), false); // two candidates: skip rather than swap
+});
