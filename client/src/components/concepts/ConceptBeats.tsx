@@ -1989,8 +1989,10 @@ function BlockBeat({ blocks, maxH = 206 }: { blocks: unknown; maxH?: number }) {
         // register the shootout block defs (the World Cup quiz code figures)
         await import("@/lib/blockly/blocks-shootout");
         await import("@/lib/blockly/blocks-shootout-events");
-        // the Python line blocks (Times-Table Machine slides show the REAL blocks)
-        await import("@/lib/blockly/blocks-python");
+        // the Python line blocks (Times-Table Machine slides show the REAL blocks).
+        // Only when this figure uses them: an extra chunk every other lesson's
+        // figures would otherwise wait on (and lose, if a stale tab can't load it).
+        if (key.includes('"py_')) await import("@/lib/blockly/blocks-python");
         if (cancelled) return; // unmounted during the async imports — don't inject
         hidden = document.createElement("div");
         hidden.style.cssText = "position:absolute;left:-99999px;top:-99999px;width:900px;height:700px;pointer-events:none;";
