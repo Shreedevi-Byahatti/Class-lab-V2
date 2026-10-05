@@ -363,6 +363,10 @@ async function runPythonNow(
       traceback = cleanTraceback(raw);
     }
   } finally {
+    // stdout is captured raw (`write`), and Python buffers a line until its
+    // newline: without this flush, `print(x, end="")` / `sys.stdout.write(...)`
+    // at the end of a program was lost, then leaked into the NEXT Run's output.
+    try { py.runPython("import sys\nsys.stdout.flush()\nsys.stderr.flush()"); } catch { /* stream already gone */ }
     if (timer) clearTimeout(timer);
     interruptWorker?.terminate();
     // Revoke the object URL we minted for the worker, one leaks per Run otherwise.
@@ -781,6 +785,15 @@ export async function gradeSolution(
         const box = doc.querySelector(container.trim());
         const missing = (kids ?? "").split(",").map((k) => k.trim()).filter(Boolean).filter((k) => !box || !box.querySelector(k));
         if (missing.length) return { ok: false, message: `in index.html, ${missing.join(" and ")} must go INSIDE ${container.trim()}.` };
+        break;
+      }
+      case "html_outside": {
+        // The opposite of html_inside: each of #a, #b must NOT sit inside #container.
+        const [container, kids] = payload.split("|");
+        const doc = new DOMParser().parseFromString(ctx.web?.html ?? "", "text/html");
+        const box = doc.querySelector(container.trim());
+        const inside = (kids ?? "").split(",").map((k) => k.trim()).filter(Boolean).filter((k) => !!box?.querySelector(k));
+        if (inside.length) return { ok: false, message: `in index.html, ${inside.join(" and ")} must go BELOW ${container.trim()}, not inside it.` };
         break;
       }
       case "add_works":
