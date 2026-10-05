@@ -73,6 +73,11 @@ export const VALIDATOR_OPS = [
   //                        the list (outside the form) passed every Check while
   //                        pressing Add did nothing (a button outside a form does
   //                        not send it).
+  "html_outside", //        payload: "#container|#a,#b" — each of #a, #b must NOT sit
+  //                        inside #container. A task list dropped INTO the
+  //                        add-a-task form passed every Check, and the form's
+  //                        row layout squeezed the text box too thin to type in
+  //                        (teacher report: "not able to add a new task").
   // --- web runtime BEHAVIOUR (see webBehaviour.ts) ---
   // Source can lie (a program can contain every needle and still throw on Add),
   // so these read what happened when the grader really used the app in a
