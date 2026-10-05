@@ -56,6 +56,9 @@ export async function runImageGeneration(
   // Remembered per filename so "make it again" and a retry reopen with the
   // learner's own words, not the template.
   s.noteArtRequest(req.projectId, req.filename, req);
+  // set once the picture is paid for and delivered: a later throw below must
+  // not show a refund the server never made
+  let chargeSettled = false;
   try {
     const r = await apiGenerateImage({
       prompt: req.prompt,
@@ -68,6 +71,7 @@ export async function runImageGeneration(
     });
     const st = useStore.getState();
     st.endAiCharge(op, charge.creditKey, { ok: true, balance: r.credits?.balance });
+    chargeSettled = true;
     // Every row the server returned (one per generation now, on both routes),
     // so the cache never holds a stale record for any of them.
     if (r.assets?.length) st.putAssets(r.assets); else st.putAsset(r.asset);
@@ -77,7 +81,7 @@ export async function runImageGeneration(
     return { ok: true, assetId: r.asset.id };
   } catch (e) {
     const st = useStore.getState();
-    st.endAiCharge(op, charge.creditKey, { ok: false, error: e }, "Image gen failed");
+    if (!chargeSettled) st.endAiCharge(op, charge.creditKey, { ok: false, error: e }, "Image gen failed");
     const error = legibleGenError(e);
     st.failGeneration(pendingId, error);
     return { ok: false, error };

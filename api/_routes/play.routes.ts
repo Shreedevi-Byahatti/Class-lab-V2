@@ -27,7 +27,7 @@ import {
   REFUNDABLE_OPS,
   SPENT_BY_STUDENT,
 } from "../_utils/studentCredits.js";
-import { chargeAi, refundAi, NOT_ENOUGH_CREDITS, type AiCharge } from "../_utils/aiCharge.js";
+import { chargeAi, refundAi, withDeadline, NOT_ENOUGH_CREDITS, CHAT_DEADLINE_MS, IMAGE_DEADLINE_MS, type AiCharge } from "../_utils/aiCharge.js";
 import { CREDIT_OPS } from "../_utils/creditCosts.js";
 
 const HOUR = 60 * 60 * 1000;
@@ -480,15 +480,15 @@ router.post("/ai/image", requireStudent, async (req, res) => {
     const falKey = process.env.FAL_KEY ?? "";
     if (!falKey) throw new Error("image generation not configured (FAL_KEY missing)");
 
-    // Pre-reserve max image cost so concurrent requests for the same
-    // student see the inflated counter and the cap actually caps.
-    // Without this, N parallel /ai/image calls all pass the read above
-    // before any one updates noteSpend — kid burns N× the cap.
     // Credits: a charged picture is paid for here, BEFORE the provider is
     // called; students always get the basic model, so it is "image-basic".
     const charge = await chargeAi(req.student!, "image-basic", body.credit, `picture: ${body.filename}`.slice(0, 160));
     if (refuseCharge(res, charge)) return;
 
+    // Pre-reserve max image cost so concurrent requests for the same
+    // student see the inflated counter and the cap actually caps.
+    // Without this, N parallel /ai/image calls all pass the read above
+    // before any one updates noteSpend — kid burns N× the cap.
     const IMAGE_RESERVATION_CENTS = 4;
     const refund = reserveSpend(req.student!.id, req.student!.teacherId, IMAGE_RESERVATION_CENTS);
 
@@ -499,17 +499,22 @@ router.post("/ai/image", requireStudent, async (req, res) => {
     // resolves again after a reload (it used two Date.now() calls, ms apart).
     const stamp = Date.now();
     try {
-      result = await generateImage({
-        prompt: body.prompt,
-        imageUrls: body.imageUrls,
-        aspectRatio: body.aspectRatio,
-        transparent: body.transparent,
-        falKey,
-      });
-      stored = await downloadAndStoreImage(
-        result.url,
-        `students/${req.student!.id}/${req.student!.projectId}/${stamp}-${body.filename}`,
-      );
+      // ended before the app's own timeout, so a slow picture fails HERE and
+      // is refunded, rather than arriving after the app stopped listening
+      ({ result, stored } = await withDeadline((async () => {
+        const result = await generateImage({
+          prompt: body.prompt,
+          imageUrls: body.imageUrls,
+          aspectRatio: body.aspectRatio,
+          transparent: body.transparent,
+          falKey,
+        });
+        const stored = await downloadAndStoreImage(
+          result.url,
+          `students/${req.student!.id}/${req.student!.projectId}/${stamp}-${body.filename}`,
+        );
+        return { result, stored };
+      })(), IMAGE_DEADLINE_MS, "That picture took too long. Please try again."));
     } catch (genErr) {
       refund();
       // no picture reached the child, so the credits go back
@@ -618,7 +623,9 @@ router.post("/ai/chat", requireStudent, async (req, res) => {
     let r;
     try {
       const { credit: _credit, ...chatArgs } = body;
-      r = await chat({ ...chatArgs, openaiKey });
+      // ended before the app's own timeout, so a slow reply fails HERE and is
+      // refunded, rather than arriving after the app stopped listening
+      r = await withDeadline(chat({ ...chatArgs, openaiKey }), CHAT_DEADLINE_MS, "Concy took too long to answer. Please try again.");
     } catch (chatErr) {
       refund();
       await refundAi(req.student!, charge, "chat failed");

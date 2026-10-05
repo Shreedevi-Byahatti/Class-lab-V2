@@ -43,7 +43,10 @@ export async function chargeAi(
   } catch (e) {
     // migration absent: behave exactly as before server credits existed
     if (e instanceof CreditsUnavailable) return { status: "free" };
-    throw e;
+    // a real ledger failure stops the call (no free AI on a broken ledger),
+    // and a child sees a sentence, not a database message
+    console.error(`[credits] charge failed for ${op}:`, e);
+    throw new Error(CREDITS_DOWN);
   }
   if (r.status === "insufficient") return { status: "insufficient", balance: r.balance, cost: r.cost };
   // 'duplicate' is NOT "already paid" here. The app mints a new key per call;
@@ -68,3 +71,30 @@ export async function refundAi(student: CreditStudent, charge: AiCharge, reason:
 
 /** The answer when a charged call cannot be paid for. */
 export const NOT_ENOUGH_CREDITS = "You're out of credits. Ask your teacher or parent for more.";
+export const CREDITS_DOWN = "Credits aren't working right now. Please try again in a minute.";
+
+/** How long a route may take, kept BELOW the app's own timeout for the same
+ *  call (client/src/lib/api.ts PLAY_TIMEOUT_MS 30s, PLAY_IMAGE_TIMEOUT_MS
+ *  150s) and below Vercel's 300s maxDuration. A charged call that ran past
+ *  the app's timeout would deliver into nothing, after the app had stopped
+ *  listening, with nobody left to refund it. Ending first means the route's
+ *  own failure path runs, and refunds. */
+export const CHAT_DEADLINE_MS = 25_000;
+export const IMAGE_DEADLINE_MS = 140_000;
+
+export class DeadlineExceeded extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "DeadlineExceeded";
+  }
+}
+
+/** Rejects with DeadlineExceeded if `work` is not done in `ms`. The work is
+ *  not cancelled (a provider call cannot be), only no longer waited for. */
+export function withDeadline<T>(work: Promise<T>, ms: number, message: string): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const deadline = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new DeadlineExceeded(message)), ms);
+  });
+  return Promise.race([work, deadline]).finally(() => clearTimeout(timer));
+}
