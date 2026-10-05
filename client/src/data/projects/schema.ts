@@ -2066,6 +2066,10 @@ export const ProjectSchema = z.object({
   immersiveBeats: z.boolean().optional(),
   toolbox: z.string().optional(),
   thumbnail: z.string().optional(),
+  /** Where the thumbnail is anchored when a wide cover crops it (a CSS
+   *  object-position, e.g. "center 18%"). Unset = centred. The student
+   *  hero stage is ~3:1, so a 16:9 cover with faces near the top lost the heads. */
+  thumbnailFocus: z.string().optional(),
   /** AI-image tool cards surfaced in the workspace (text-coding projects). */
   suggestedTools: z.array(SuggestedTool).optional(),
   /** Bundled fallback input files fed to the code runtime when a matching real

@@ -120,6 +120,7 @@ const lessons = shipped.map((id) => {
     ageBand: p.ageBand ?? null,
     estimatedMinutes: p.estimatedMinutes ?? null,
     thumbnail: p.thumbnail ?? null,
+    ...(p.thumbnailFocus ? { thumbnailFocus: p.thumbnailFocus } : {}), // only when set (keeps the catalog diff to the lessons that use it)
     stage: p.stage ?? null,
     sidebarMode: p.sidebarMode ?? null,
     status: p.status ?? "published",

@@ -145,13 +145,14 @@ function conceptGlyph(lesson?: Lesson): string | undefined {
 
 /** The mock's img() helper: covers hide themselves on load error so the
  *  designed fallback layer underneath shows instead of a broken image. */
-function ArtImg({ src, alt }: { src?: string | null; alt?: string }) {
+function ArtImg({ src, alt, focus }: { src?: string | null; alt?: string; focus?: string | null }) {
   if (!src) return null;
   return (
     <img
       src={src}
       alt={alt ?? ""}
       loading="lazy"
+      style={focus ? { objectPosition: focus } : undefined}
       onError={(e) => {
         (e.currentTarget as HTMLImageElement).style.display = "none";
       }}
@@ -185,7 +186,7 @@ function CoverArt({
         <span className="g">{g}</span>
         {size !== "sm" && lockup ? <span className="t">{lockup}</span> : null}
       </div>
-      <ArtImg src={lesson?.thumbnail} alt="" />
+      <ArtImg src={lesson?.thumbnail} alt="" focus={lesson?.thumbnailFocus} />
     </>
   );
 }
