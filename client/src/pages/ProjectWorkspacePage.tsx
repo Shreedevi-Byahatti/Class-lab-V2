@@ -101,6 +101,7 @@ import { apiListLibrary, apiSaveOutput, apiWhoami } from "@/lib/api";
 import { isStudentSession, getStudentInfo } from "@/lib/studentSession";
 import { computeBypass } from "@/components/auth/AuthGate";
 import { isK2AgeBand } from "@/lib/gradeMode";
+import { unlockToll } from "@/lib/unlockToll";
 import { isPaidContent, isStudentVisible } from "@/lib/catalog";
 import { TeacherKeyFab } from "@/components/workspace/TeacherKeyCard";
 import projectIndex from "@/data/projects/index.json";
@@ -391,9 +392,10 @@ export function ProjectWorkspacePage() {
 
   // First-time unlock: deduct a few credits when the student opens a project
   // they've never started. Returning to an existing project is free.
-  // K-2 lessons (ageBand "1-*", "2-*", "K-2") skip the toll entirely, credits
-  // are an abstract concept first-graders can't recover from, and a wallet-
-  // empty wall of text is the lethal stretch we explicitly avoid.
+  // Who skips the toll is decided in ONE tested place (lib/unlockToll.ts):
+  // K-2 lessons, and a paid student's own unlocked paid-curriculum lessons
+  // (the module is already paid for; charging per lesson emptied the
+  // 25-credit lifetime wallet at G3-5 lesson 6).
   const [unlockBlocked, setUnlockBlocked] = useState(false);
   useEffect(() => {
     if (!projectId || !projectVisible) return;
@@ -407,14 +409,16 @@ export function ProjectWorkspacePage() {
       .then((m) => {
         if (cancelled) return;
         const ageBand = (m.default as { ageBand?: string }).ageBand;
-        if (isK2AgeBand(ageBand)) { setUnlockBlocked(false); return; } // free for K-2
+        if (unlockToll(projectId, ageBand, routeStudent).free) { setUnlockBlocked(false); return; }
         if (!canAfford("project-unlock")) { setUnlockBlocked(true); return; }
         spendCredits("project-unlock", `Unlocked ${projectId}`);
         setUnlockBlocked(false);
       })
       .catch(() => {
-        // Fall back to old behaviour if the lesson JSON fails to load.
+        // Fall back to old behaviour if the lesson JSON fails to load. Ownership
+        // needs no JSON, so an owned paid lesson is still free here.
         if (cancelled) return;
+        if (unlockToll(projectId, undefined, routeStudent).free) { setUnlockBlocked(false); return; }
         if (!canAfford("project-unlock")) { setUnlockBlocked(true); return; }
         spendCredits("project-unlock", `Unlocked ${projectId}`);
         setUnlockBlocked(false);
