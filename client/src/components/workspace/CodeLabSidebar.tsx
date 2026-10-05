@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { RailNavArrow, RAIL_NAV_STYLE, RAIL_DONE_PILL_STYLE, RAIL_LOCKED_PILL_STYLE, CheckCircle } from "./railParts";
 import { useStore } from "@/store";
 import { ConsoleEntry } from "./ConsolePanel";
 import type { EditorTab } from "./EditorTabs";
@@ -152,29 +153,25 @@ export function CodeLabSidebar({
           const nextTask = idx >= 0 ? lesson.tasks[idx + 1] : undefined;
           const isDone = completed.has(currentTask.id);
           const isBuild = !!currentTask.blockCanvas;
-          const arrow = "w-11 h-11 rounded-[13px] flex items-center justify-center font-extrabold text-[18px] press-bounce transition-all disabled:opacity-40 disabled:cursor-not-allowed";
           return (
-            <div className="px-4 flex items-center gap-2 shrink-0" style={{ height: "var(--bottom-nav-h)", borderTop: "1px solid #edeaf5", background: "#fff" }}>
-              <button type="button" onClick={() => prevTask && onSelectTask(prevTask.id)} disabled={!prevTask} className={arrow} style={{ background: "#f4f1fb", color: "#8b7bbf" }} aria-label="Previous step" title={prevTask ? `Previous: ${prevTask.title}` : "No previous step"}>←</button>
+            <div className="px-4 flex items-center gap-2 shrink-0" style={RAIL_NAV_STYLE}>
+              <RailNavArrow dir="prev" target={prevTask} onSelect={onSelectTask} />
               {!isBuild ? (
-                <div className="flex-1 py-3 text-center text-[13px] font-bold" style={{ color: "#6c7086" }}>
-                  {/* Same wording as the slides' own button: a quiz is answered,
-                      and the last step ends on Finish, not Next. */}
-                  👈 {((currentTask as { theory?: { beats?: { options?: unknown[] }[] } }).theory?.beats ?? []).some((b) => b.options) ? "Answer" : "Read"}, then press <span style={{ color: "#8839ef" }}>{nextTask ? "Next" : "Finish"}</span>
+                // The standard rail hint, word for word (SproutSidebar teach steps).
+                <div className="flex-1 py-3 text-center text-[13px] font-bold" style={{ color: "var(--ctp-subtext0)" }}>
+                  👈 {(currentTask as { stepType?: string }).stepType === "checkpoint" ? "Answer" : "Read"}, then <span style={{ color: "var(--ctp-mauve)" }}>Continue</span>
                 </div>
               ) : isDone && nextTask ? (
-                <button type="button" onClick={() => onSelectTask(nextTask.id)} className="flex-1 py-2.5 rounded-full font-extrabold text-[14px] press-bounce inline-flex items-center justify-center gap-2 transition-all" style={{ background: "linear-gradient(135deg, #a6e3a1, #5dd47e)", color: "#11111b", boxShadow: "0 8px 18px rgba(166,227,161,0.45), inset 0 -3px 0 rgba(0,0,0,0.15)" }} title={`Next: ${nextTask.title}`}>
-                  <span className="inline-flex items-center justify-center rounded-full shrink-0" style={{ width: 20, height: 20, background: "rgba(17,17,27,0.9)" }} aria-hidden>
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
-                  </span>
+                <button type="button" onClick={() => onSelectTask(nextTask.id)} className="flex-1 py-2.5 rounded-full font-extrabold text-[14px] press-bounce inline-flex items-center justify-center gap-2 transition-all" style={RAIL_DONE_PILL_STYLE} title={`Next: ${nextTask.title}`}>
+                  <CheckCircle />
                   <span>Next step  →</span>
                 </button>
               ) : (
-                <button type="button" disabled aria-disabled title="Build it, then press ▶ Run & Check." className="flex-1 py-2.5 rounded-full font-extrabold text-[14px] inline-flex items-center justify-center gap-2" style={{ background: "#e3e8f0", color: "#a4adc0", cursor: "not-allowed" }}>
+                <button type="button" disabled aria-disabled title="Build it, then press ▶ Run & Check." className="flex-1 py-2.5 rounded-full font-extrabold text-[14px] inline-flex items-center justify-center gap-2" style={RAIL_LOCKED_PILL_STYLE}>
                   <span aria-hidden>🔒</span><span>Run &amp; Check first</span>
                 </button>
               )}
-              <button type="button" onClick={() => nextTask && onSelectTask(nextTask.id)} disabled={!nextTask} className={arrow} style={{ background: "#f4f1fb", color: "#8b7bbf" }} aria-label="Next step" title={nextTask ? `Next: ${nextTask.title}` : "No next step"}>→</button>
+              <RailNavArrow dir="next" target={nextTask} onSelect={onSelectTask} />
             </div>
           );
         })()}

@@ -40,23 +40,27 @@ Run, raw-stdout prompt capture, call-count forcing (`input*3`), trimmed tracebac
 before a reading step. Retired: the machine-card overlay (the sheet replaces it), the learning-page
 scenes (replaced by beats + coded diagrams), the typed step.
 
-## Built (2026-09-25)
+## Built (2026-09-25, revised 2026-10-05)
 
-- Art: `client/public/demo/ttm/*` (13 fal panels, png + webp, ref-chained off one character
-  sheet: Arjun, Anya, the Machine; all viewed; 3 regenerated for a baked-in band, story order, text).
-- `PySheet.tsx` (the sheet) replaces `PyMachineCard.tsx`; `PyBlockLab` lays out blocks |
-  sheet over Python (tablet: blocks over sheet | Python); live runs via `runPython(code, [],
-  { stdin, maxOutputLines })`, queued behind any Run & Check.
-- `TtmDiagrams.tsx`: six coded diagrams (`ttm-print … ttm-list`), 380-wide so type is 16-18px.
-- Beats on a Python block step: the slides play first, their last button is 🧩 Build it (four
-  gated routing edits in ProjectWorkspacePage). After a pass the canvas HOLDS: the sheet shows
-  Anya's reaction and "Next: <step> →" (offered whenever the step is complete).
-- Palettes with preset blocks (row print, loop print, start/end questions, list blocks), so a
-  step is spent on its idea, not on retyping.
-- `BlockBeat` renders Python text fields correctly (renderer/theme CSS scope; Python figures only).
-- Milestone: `MILESTONES["times-table-machine"]` after `machine-v1-check`.
-- Proofs: `check:pyblocks` (every step forces its idea), `scripts/pyblocks-browser-walk.mjs`
-  (9/9: slides → Build it → load → Run & Check → "Step done" → Next; rank card; Finish).
+- **Layout = Planner's BlockLab** (Suneet: "planner version of blocklab is my expectation"):
+  blocks get the full centre; the Python is hidden behind `</> See the code`; Anya's sheet
+  (`PySheet.tsx`) is the rail's **Live preview**, portalled in from `PyBlockLab` (`sheetSlot`);
+  the rail uses the standard width and the standard bottom nav; off the canvas the rail shows
+  the whole step list. Supersedes decision 2's "sheet beside the canvas".
+- **Output in ONE place:** the bottom Console (collapsed, unread badge) carries every reason and
+  traceback (+ a plain-words 💡 hint). The sheet shows state only; the BlockLab header shows no
+  check message for machine lessons.
+- **Grading:** decision 3 is wired: Run & Check = validator AND `sheetCheck`. Live runs also run
+  the validator so "Looks right!" needs the step's own block ("Add the new block" otherwise).
+- **Onboarding:** Hawkeye-style story deck (`times-table-machine-slides.ts`, 5 slides + 6 image
+  chips, CTA "Switch it on"). Step 1 became **"The plan"** (2 new panels + the six ideas) so it
+  no longer replays the onboarding.
+- **Art:** 22 fal panels at Hawkeye maturity, ref-chained off one character sheet (Arjun 12,
+  Anya ~9, the Machine with an LED visor, no face) + 6 chip icons; every image viewed.
+- **Shared rail parts:** `components/workspace/railParts.tsx` (step-list card, ← → arrows, pill
+  styles), used by SproutSidebar, StepTracker and CodeLabSidebar.
+- Diagrams: `TtmDiagrams.tsx` (coded, 380-wide). Milestone: `MILESTONES["times-table-machine"]`.
+- Proofs: `check:pyblocks`, `scripts/pyblocks-browser-walk.mjs` (9/9 through the onboarding).
 
-Known / not done: the staging-only quality gates (format/titles/pacing/assessment) have not
-been re-run on v2 (they live on `staging`, not prod); art is fal-generated, not commissioned.
+Known / not done: see `docs/times-table-machine-HANDOFF.md` §7 (drag placement needs a real hand;
+toasts bottom-left; step 8 figure small).
