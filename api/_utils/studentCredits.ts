@@ -10,10 +10,24 @@
 // browser wallet exactly as before, so this code is safe to deploy first.
 import { supabaseAdmin } from "./supabase.js";
 import { CREDIT_COST, type CreditOp } from "./creditCosts.js";
+import { creditsForLesson } from "./lessonCredits.js";
+import { canonicalProjectId } from "./projectAlias.js";
 
-/** What every student starts with — the same as the old browser wallet
- *  (client/src/lib/credits.ts STUDENT_LIFETIME_CREDITS), granted once. */
+/** What a DEMO student starts with: one demo lesson's worth, the same as the
+ *  old browser wallet (client/src/lib/credits.ts STUDENT_LIFETIME_CREDITS),
+ *  granted once. A PAID student gets no starter; they get credits per lesson
+ *  shared with them instead (lessonCredits.ts). */
 export const STUDENT_STARTER_CREDITS = 25;
+
+/** Who the credits belong to: the play-token student (playAuth.ts). `type`
+ *  and `unlockedProjects` decide the grants; `id` owns the ledger rows. */
+export type CreditStudent = { id: string; type: "demo" | "paid"; unlockedProjects: string[] };
+
+/** The ledger op and key of a per-lesson grant. Only the server writes them:
+ *  the spend route takes `op` from CREDIT_OPS (which has no "lesson-grant")
+ *  and always writes a negative delta, so no client can mint one. */
+export const LESSON_GRANT_OP = "lesson-grant";
+export const lessonGrantKey = (lessonId: string) => `${LESSON_GRANT_OP}:${lessonId}`;
 
 /** An idempotency key from the app: short, printable, no spaces. */
 export const CREDIT_KEY_RE = /^[A-Za-z0-9:_.\-]{1,120}$/;
@@ -63,19 +77,41 @@ async function apply(
   return { status: row.status, balance: row.balance };
 }
 
-/** The starting grant, once per student. Keyed, so calling it on every
- *  request costs one locked no-op after the first time. */
-async function ensureStarter(studentId: string): Promise<ApplyResult> {
-  return apply(studentId, STUDENT_STARTER_CREDITS, "starter", "starting credits", "starter", "system");
+/** Write any grant this student is owed and does not have yet. Every grant is
+ *  keyed, so a repeat (or two requests racing) comes back 'duplicate' and
+ *  adds nothing.
+ *   • DEMO: the one-off 25 starter.
+ *   • PAID: no starter. Each lesson their room has unlocked grants
+ *     creditsForLesson(id) once. The ledger is read once to skip grants
+ *     already written, so a steady-state request writes nothing. */
+async function ensureGrants(s: CreditStudent): Promise<void> {
+  if (s.type !== "paid") {
+    await apply(s.id, STUDENT_STARTER_CREDITS, "starter", "starting credits", "starter", "system");
+    return;
+  }
+  const lessons = [...new Set(s.unlockedProjects.map(canonicalProjectId).filter(Boolean))];
+  if (lessons.length === 0) return;
+  const { data, error } = await supabaseAdmin
+    .from("student_credit_ledger")
+    .select("key")
+    .eq("student_id", s.id)
+    .eq("op", LESSON_GRANT_OP);
+  if (error) throw dbError(error);
+  const have = new Set(((data ?? []) as { key: string | null }[]).map((r) => r.key));
+  for (const lessonId of lessons) {
+    const key = lessonGrantKey(lessonId);
+    if (have.has(key)) continue;
+    await apply(s.id, creditsForLesson(lessonId), LESSON_GRANT_OP, `credits for lesson ${lessonId}`, key, "system");
+  }
 }
 
 /** Balance, plus the total ever added (the app shows balance / granted). */
-export async function getStudentCredits(studentId: string): Promise<{ balance: number; granted: number }> {
-  await ensureStarter(studentId);
+export async function getStudentCredits(s: CreditStudent): Promise<{ balance: number; granted: number }> {
+  await ensureGrants(s);
   const { data, error } = await supabaseAdmin
     .from("student_credit_ledger")
     .select("delta, op")
-    .eq("student_id", studentId);
+    .eq("student_id", s.id);
   if (error) throw dbError(error);
   let balance = 0;
   let granted = 0;
@@ -99,18 +135,18 @@ export function storedCreditKey(op: CreditOp, key: string): string {
  *  written. `key` makes the charge idempotent: a lesson unlock uses the
  *  lesson id, so the same lesson is never charged twice, on any device. */
 export async function spendStudentCredits(
-  studentId: string,
+  s: CreditStudent,
   op: CreditOp,
   key: string | null,
   reason: string | null,
 ): Promise<ApplyResult & { cost: number }> {
   const cost = CREDIT_COST[op];
   if (!cost) {
-    const { balance } = await getStudentCredits(studentId);
+    const { balance } = await getStudentCredits(s);
     return { status: "applied", balance, cost: 0 };
   }
-  await ensureStarter(studentId);
-  const r = await apply(studentId, -cost, op, reason, key ? storedCreditKey(op, key) : null, "student");
+  await ensureGrants(s);
+  const r = await apply(s.id, -cost, op, reason, key ? storedCreditKey(op, key) : null, "student");
   return { ...r, cost };
 }
 
@@ -123,7 +159,7 @@ export async function spendStudentCredits(
 export const REFUNDABLE_OPS = ["image-basic", "image-premium", "video-fast-5s", "video-pro-5s", "video-fast-10s", "video-pro-10s", "ai-chat", "ai-code"] as const satisfies readonly CreditOp[];
 
 export async function refundStudentCredits(
-  studentId: string,
+  s: CreditStudent,
   op: (typeof REFUNDABLE_OPS)[number],
   key: string,
   reason: string | null,
@@ -132,14 +168,14 @@ export async function refundStudentCredits(
   const { data, error } = await supabaseAdmin
     .from("student_credit_ledger")
     .select("delta, op")
-    .eq("student_id", studentId)
+    .eq("student_id", s.id)
     .eq("key", stored)
     .maybeSingle();
   if (error) throw dbError(error);
   const spend = data as { delta: number; op: string } | null;
   if (!spend || spend.delta >= 0) {
-    const { balance } = await getStudentCredits(studentId);
+    const { balance } = await getStudentCredits(s);
     return { status: "not_found", balance };
   }
-  return apply(studentId, -spend.delta, "refund", reason ?? `${spend.op} refunded`, `refund:${stored}`, "student");
+  return apply(s.id, -spend.delta, "refund", reason ?? `${spend.op} refunded`, `refund:${stored}`, "student");
 }
