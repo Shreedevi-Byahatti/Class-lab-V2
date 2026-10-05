@@ -39,17 +39,22 @@ export function libraryStamp(id: string): number | null {
 }
 
 /** For each restorable id in `assetIds`, the stored file it refers to, keyed
- *  by THAT id (so acceptedArt / artDecisions keyed by it keep working). */
+ *  by THAT id (so acceptedArt / artDecisions keyed by it keep working).
+ *  `nameOf` (id → filename, from the blob's acceptedArt) pins a legacy id to
+ *  its own file name: two generations that overlapped (hero and strip started
+ *  together) would otherwise let "nearest earlier" swap them. */
 export function restoreLibraryAssets(
   assetIds: readonly string[],
   library: readonly LibraryListing[],
+  nameOf: Readonly<Record<string, string>> = {},
 ): Map<string, LibraryListing> {
   const out = new Map<string, LibraryListing>();
   const byStamp = new Map(library.map((f) => [f.stamp, f]));
   const used = new Set<number>();
   const wanted = assetIds
     .map((id) => ({ id, n: libraryStamp(id) }))
-    .filter((x): x is { id: string; n: number } => x.n !== null);
+    .filter((x): x is { id: string; n: number } => x.n !== null)
+    .sort((a, b) => a.n - b.n);
 
   // Exact matches first, so a legacy match can never steal a file an exact id owns.
   for (const { id, n } of wanted) {
@@ -57,14 +62,19 @@ export function restoreLibraryAssets(
     if (f) { out.set(id, f); used.add(n); }
   }
   const sorted = [...library].sort((a, b) => a.stamp - b.stamp);
-  for (const { id, n } of wanted) {
-    if (out.has(id)) continue;
-    let best: LibraryListing | null = null;
-    for (const f of sorted) {
-      if (used.has(f.stamp)) continue;
-      if (f.stamp <= n && n - f.stamp <= LEGACY_WINDOW_MS) best = f; // ascending → keeps the nearest
+  const legacy = (pinned: boolean) => {
+    for (const { id, n } of wanted) {
+      if (out.has(id) || (id in nameOf) !== pinned) continue;
+      let best: LibraryListing | null = null;
+      for (const f of sorted) {
+        if (used.has(f.stamp)) continue;
+        if (pinned && f.filename !== nameOf[id]) continue;
+        if (f.stamp <= n && n - f.stamp <= LEGACY_WINDOW_MS) best = f; // ascending → keeps the nearest
+      }
+      if (best) { out.set(id, best); used.add(best.stamp); }
     }
-    if (best) { out.set(id, best); used.add(best.stamp); }
-  }
+  };
+  legacy(true); // ids whose file name we know claim their own file first
+  legacy(false);
   return out;
 }

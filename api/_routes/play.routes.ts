@@ -682,7 +682,7 @@ function libraryAssetId(studentId: string, stamp: number): string {
  *  which the listing reports without an id and is skipped). */
 async function listLibraryAssets(studentId: string, folderProject: string) {
   const prefix = `students/${studentId}/${folderProject}`;
-  const files = await listStorageFolder(prefix, 500);
+  const files = await listStorageFolder(prefix, 500, "desc"); // newest first: a full page drops the oldest
   const out = [];
   for (const f of files) {
     const m = /^(\d{12,})-(.+)$/.exec(f.name ?? "");
