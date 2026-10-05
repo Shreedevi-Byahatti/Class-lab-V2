@@ -1006,13 +1006,16 @@ export const useStore = create<StoreState>()(
         }
         if (outcome.ok) {
           setBalance(outcome.balance);
+          // that number is the balance at THIS charge; with two calls in
+          // flight the earlier one can answer last, so re-read the truth
+          void get().loadServerCredits();
           return;
         }
         const err = outcome.error as { status?: number; body?: { balance?: unknown } } | undefined;
         if (err?.status === 402) {
-          // refused before any call: the server's balance is the truth
+          // refused before any call: the server's balance is the truth. The
+          // caller shows the refusal's own sentence, so no second toast.
           setBalance(err.body?.balance);
-          set((cur) => ({ toasts: [...cur.toasts, { id: toastIdSeq++, kind: "credits-empty" }] }));
           return;
         }
         // the call failed after the charge: the server gave it back
