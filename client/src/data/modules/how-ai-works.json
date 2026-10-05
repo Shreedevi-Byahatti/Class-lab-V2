@@ -86,53 +86,57 @@
       "n": 6,
       "title": "The Unfair Machine",
       "concept": "Dataset Bias",
-      "summary": "A crewmate's robot sticker keeps reading as a rocket. Nobody was careless and nobody was unfair on purpose, but the shelves hold eighteen rockets and six robots, and that is enough.",
+      "summary": "A crewmate's robot sticker keeps reading as a rocket. Nobody was careless and nobody was unfair on purpose. Every shelf holds the same number of cards, so you look at which kinds are on them, and find who is missing.",
       "objectives": [
-        "Count what is actually in each pile",
-        "See how uneven data makes an unfair machine",
-        "Balance a set by count and by style",
-        "Prove the fix on the cards that used to fail"
+        "Read a shelf census: how many, then which kinds",
+        "Predict who a model will get wrong before training",
+        "Fix unfairness by adding the kind that is missing",
+        "Follow the misses to a kind nobody drew"
       ],
-      "status": "placeholder"
+      "status": "open",
+      "projectId": "blip-l6-unfair"
     },
     {
       "n": 7,
       "title": "Ghosts in Its Eyes",
       "concept": "Confidence vs Correctness",
-      "summary": "A flyer it has never seen in its life comes back ROBOT, and the bar is nearly full. Bright is not the same as right, and that check never retires.",
+      "summary": "A mailbox it has never seen comes back robot, very close. It has to answer, so it answers, and it sounds sure. Bright is not the same as right, and that check never retires.",
       "objectives": [
-        "Tell how sure it is apart from whether it is right",
-        "Keep a log of confident wrong answers",
+        "Tell how sure it sounds apart from whether it is right",
+        "Keep a Ghost Journal of sure, wrong answers",
         "Build a Something Else class",
-        "Keep checking after the fix"
+        "Check a chatbot's sure answers the same way"
       ],
-      "status": "placeholder"
+      "status": "open",
+      "projectId": "blip-l7-ghosts"
     },
     {
       "n": 8,
       "title": "The Ghost Map",
       "concept": "Error Analysis",
-      "summary": "Every mistake your Hatch has ever made, on one grid. Find the worst pair, repair it, and prove the repair with numbers.",
+      "summary": "Every mistake Hatch makes, on one grid. Find the worst pair, repair it, check the whole grid again, and write your Ghost Map before Drop Day.",
       "objectives": [
         "Build a confusion grid from real results",
         "Find the worst pair on it",
         "Repair that pair and measure the change",
         "Write watch-out lines from evidence"
       ],
-      "status": "placeholder"
+      "status": "open",
+      "projectId": "blip-l8-ghost-map"
     },
     {
       "n": 9,
       "title": "Drop Day",
       "concept": "All eight, together",
-      "summary": "Ship day. An audience plays the Drop Sorter on Hatch, you train a new class live on a visitor's drawing, and any ghost that shows up gets explained, not hidden.",
+      "summary": "Ship day. Visitors play with Hatch and try to fool it, and any ghost that shows up gets explained from your Ghost Map, not hidden. Works with a family member, or on your own.",
       "objectives": [
-        "Run your model for a real audience",
-        "Train a new class live",
-        "Explain a mistake instead of hiding it",
+        "Check a machine before you show it",
+        "Run the show and explain every mistake",
+        "Answer the questions visitors really ask",
         "Present your Ghost Map"
       ],
-      "status": "placeholder"
+      "status": "open",
+      "projectId": "blip-l9-drop-day"
     }
   ]
 }

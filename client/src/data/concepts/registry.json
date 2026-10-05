@@ -1648,6 +1648,33 @@
       "body": "Nobody has to touch the machine. Change **what it was fed** and you can break it completely, and it will keep answering confidently the whole time. It has no way of knowing anything is wrong. Checking is your job.\n\n## Two ways data goes bad\n- **A wrong label.** A good drawing in the wrong pile. Three robots filed as rockets, and every robot starts reading as a rocket.\n- **Junk.** A ruined drawing in any pile. It cannot tell ruined from real, so it learns from it just the same.\n\n## Reading the errors backwards\nThis is the same hunt as **Debug It**. In Python you re-read the lines you typed. Here there are no lines, so you re-read the cards you fed. Same hunt, new place to look.\n\nThe mistakes point at their own cause: robots coming out as rockets means something robot-shaped is sitting in the rocket pile. Start there, every time. It works whether you have thirty cards or thirty thousand.\n\n## Watch out\nDeleting the whole pile does take the poison out. It also leaves the pile empty, and an empty pile is an answer it can never give. Every good drawing you made goes with it. **Aim, do not sweep.**"
     },
     {
+      "id": "dataset-bias",
+      "title": "Only as Fair as Its Shelves",
+      "category": "ml-basics",
+      "level": "intermediate",
+      "icon": "⚖️",
+      "summary": "Equal counts can still leave a kind out, and a machine gets that kind wrong.",
+      "body": "Count every shelf and the numbers can look perfectly fair: eight rockets, eight robots, eight donuts. It can still be unfair, because **which kinds** are on a shelf matter as much as **how many**.\n\nIf every robot on the shelf has a round head, a boxy robot has nothing close to match. Its closest memory is something else, so it goes in the wrong bin. Nobody chose that. The shelves did.\n\n## The census\n- **How many** cards are on each shelf?\n- **Which kinds** of card are they?\n\nAsk both, in that order, before you train.\n\n## The fix\nAdd the kind that is missing. More of the kind it already has changes nothing.\n\n## When the census looks fine\nIt only lists the kinds somebody thought of. Read the mistakes: if every miss is the same kind of card, that is the kind nobody drew.\n\n## The word for it\nWhen a machine keeps getting one kind wrong because of what it was shown, that is called **bias**. In the wider world the most common kind is having far more of one kind than another. Both come from the shelves.\n\n## The question worth keeping\nWho is missing from the shelves?"
+    },
+    {
+      "id": "confidence-vs-correctness",
+      "title": "Bright Is Not Right",
+      "category": "ml-basics",
+      "level": "intermediate",
+      "icon": "👻",
+      "summary": "A machine that must answer can sound very sure while it is wrong. Checking never retires.",
+      "body": "Hatch has a bin for every kind it knows, and no bin for anything else. So when it sees something it never learned, it still has to choose one of its bins. A mailbox becomes a robot.\n\nIts match word says how close the new card is to its closest memory. It never says whether the answer is right. A wrong answer that still says close or very close is a **ghost**.\n\n## Catching a ghost\n- Look at the real thing.\n- Compare it with the answer.\n- Do it every time, even when the word says very close.\n\n## Something Else\nGive the machine a bin for everything that is none of its kinds, filled with lots of examples. It helps, but it only catches the kinds of things you put in it. Some ghosts always get through.\n\n## Too humble\nPut real cards in the Something Else bin and it starts swallowing real answers. Too sure makes ghosts. Too humble loses answers.\n\n## A ghost in words\nA chatbot has no Something Else bin. It must answer every question, so when it does not know, it says something that sounds right. Grown-ups call that a **hallucination**. Check it the same way."
+    },
+    {
+      "id": "error-analysis",
+      "title": "The Ghost Map",
+      "category": "ml-basics",
+      "level": "intermediate",
+      "icon": "🗺️",
+      "summary": "Put every mistake on one grid, fix the worst pair first, and write down what is still weak.",
+      "body": "A score tells you how many answers were right. A **grid** tells you which mistakes it made.\n\nRows are what each card really is. Columns are what the machine said. The line from corner to corner is every right answer. Every other square is a kind of mistake, and a square with a dot is a mistake it never made. That is a result too.\n\n## The worst pair\nThe biggest number off the line is the pair it mixes up most. Fix that first, with examples of the kind it keeps missing.\n\n## Grid it again\nA fix can move a mistake somewhere else. Run the grid after every repair and read every square, not just the one you fixed.\n\n## Too good to be true\nA perfect grid usually means the test used cards the machine already knew. Test on new cards.\n\n## The map\nEngineers publish what their machine gets wrong. A Ghost Map is a bug report for a model: where it fails, and what to watch out for."
+    },
+    {
       "id": "generalization",
       "title": "New Eyes",
       "category": "ml-basics",

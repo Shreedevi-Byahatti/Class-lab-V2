@@ -140,6 +140,15 @@ Behind us: student_progress composite PK.
 
 ## Change log
 - **v1 / v2 / v3** — see [PLAN.md](PLAN.md) (6→10 phases; six-expert ruling amendments; north-star wired).
+- **2026-09-24 — Module 7 closed: lessons 6-9 + the Ghost Map built** (branch `agent/blip-l6-l9`,
+  PR to prod, `status: "published"` like L1-L5, no migration, no API change). L6 The Unfair Machine
+  (census gate), L7 Ghosts in Its Eyes (Ghost Journal, Something Else, "try to ghost it"), L8 The
+  Ghost Map (confusion grid + the printable report, `cta.action: "ghost-map"`), L9 Drop Day
+  (built-in visitor pack, playable solo). Every set-piece proven in `eval:trainer` first; four specs
+  corrected by measurement (docs/ai-studio/l6-l9-build-plan.md §2). Also fixed: the account-path
+  `loadProject` merge silently dropped `trainerBest`/`trainerLast`/`trainerMisses` on every reload
+  (`mergeTrainerSlots`, unit-tested). Gates: validate 43/43 · eval:trainer ALL PROOFS PASS (45
+  steps, 8 belts) · test:client 44/44 · 45-step browser playthrough.
 - **2026-09-13 — Module 7 "How AI Actually Works" (Hatch), lessons 1-5 built · teacher-preview:**
   `blip-l1-hatch` … `blip-l5-break-it` (catalog `coding-g3-5-paid` › `how-ai-works`), a new
   `trainer` stage (pure-TypeScript nearest-neighbour engine, proven headlessly by `eval:trainer`).

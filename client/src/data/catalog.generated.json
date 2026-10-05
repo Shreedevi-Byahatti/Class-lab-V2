@@ -379,7 +379,11 @@
         "blip-l2-feed-it",
         "blip-l3-train-test",
         "blip-l4-new-eyes",
-        "blip-l5-break-it"
+        "blip-l5-break-it",
+        "blip-l6-unfair",
+        "blip-l7-ghosts",
+        "blip-l8-ghost-map",
+        "blip-l9-drop-day"
       ]
     },
     {
@@ -1220,6 +1224,120 @@
       ]
     },
     {
+      "id": "blip-l6-unfair",
+      "title": "Lesson 6 · The Unfair Machine",
+      "subtitle": "Every shelf has the same number of cards, and Hatch still keeps sorting Juno's robots wrong. Today you find out who is missing.",
+      "ageBand": "3-5",
+      "estimatedMinutes": 45,
+      "thumbnail": "/tiny/blip/l6-wrong-bin.jpg",
+      "stage": "trainer",
+      "sidebarMode": "stepFocus",
+      "status": "published",
+      "taskCount": 11,
+      "concepts": [
+        "dataset-bias",
+        "debugging",
+        "training-data"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g3-5-paid",
+          "module": "how-ai-works",
+          "audience": "paid",
+          "gradeBand": "3-5",
+          "order": 6
+        }
+      ]
+    },
+    {
+      "id": "blip-l7-ghosts",
+      "title": "Lesson 7 · Ghosts in Its Eyes",
+      "subtitle": "A mailbox rides the belt and Hatch calls it a robot, very close. Today you learn why it must answer, why sure is not right, and how to catch a ghost.",
+      "ageBand": "3-5",
+      "estimatedMinutes": 45,
+      "thumbnail": "/tiny/blip/l7-ghost.jpg",
+      "stage": "trainer",
+      "sidebarMode": "stepFocus",
+      "status": "published",
+      "taskCount": 12,
+      "concepts": [
+        "confidence-vs-correctness",
+        "debugging",
+        "hallucination-mitigation",
+        "training-data"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g3-5-paid",
+          "module": "how-ai-works",
+          "audience": "paid",
+          "gradeBand": "3-5",
+          "order": 7
+        }
+      ]
+    },
+    {
+      "id": "blip-l8-ghost-map",
+      "title": "Lesson 8 · The Ghost Map",
+      "subtitle": "Every mistake Hatch makes, on one grid. Find the worst pair, fix it, check again, and write it all down before Drop Day.",
+      "ageBand": "3-5",
+      "estimatedMinutes": 45,
+      "thumbnail": "/tiny/blip/l8-map-eve.jpg",
+      "stage": "trainer",
+      "sidebarMode": "stepFocus",
+      "status": "published",
+      "taskCount": 11,
+      "concepts": [
+        "error-analysis",
+        "evaluation-metrics",
+        "generalization"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g3-5-paid",
+          "module": "how-ai-works",
+          "audience": "paid",
+          "gradeBand": "3-5",
+          "order": 8
+        }
+      ]
+    },
+    {
+      "id": "blip-l9-drop-day",
+      "title": "Lesson 9 · Drop Day",
+      "subtitle": "Ship day. Visitors play with Hatch and try to fool it, and you explain every mistake from your Ghost Map. Works with a family member, or on your own.",
+      "ageBand": "3-5",
+      "estimatedMinutes": 45,
+      "thumbnail": "/tiny/blip/l9-doors-open.jpg",
+      "stage": "trainer",
+      "sidebarMode": "stepFocus",
+      "status": "published",
+      "taskCount": 11,
+      "concepts": [
+        "accuracy-testing",
+        "confidence-vs-correctness",
+        "dataset-bias",
+        "error-analysis",
+        "garbage-in-garbage-out",
+        "generalization",
+        "learning-from-examples",
+        "training-data"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g3-5-paid",
+          "module": "how-ai-works",
+          "audience": "paid",
+          "gradeBand": "3-5",
+          "order": 9
+        }
+      ]
+    },
+    {
       "id": "linear-plans-g8",
       "title": "Two Plans, One Choice",
       "subtitle": "Read a linear relationship four ways: story, table, graph and equation, then use it to choose.",
@@ -1641,6 +1759,11 @@
       "category": "engineering",
       "level": "basic"
     },
+    "confidence-vs-correctness": {
+      "title": "Bright Is Not Right",
+      "category": "ml-basics",
+      "level": "intermediate"
+    },
     "coordinate-distance": {
       "title": "Distance on the Grid",
       "category": "math",
@@ -1660,6 +1783,11 @@
       "title": "CSS Style",
       "category": "design",
       "level": "basic"
+    },
+    "dataset-bias": {
+      "title": "Only as Fair as Its Shelves",
+      "category": "ml-basics",
+      "level": "intermediate"
     },
     "debugging": {
       "title": "Debugging",
@@ -1696,9 +1824,19 @@
       "category": "math",
       "level": "intermediate"
     },
+    "error-analysis": {
+      "title": "The Ghost Map",
+      "category": "ml-basics",
+      "level": "intermediate"
+    },
     "evaluating-claims": {
       "title": "Judging a Claim with Data",
       "category": "math",
+      "level": "advanced"
+    },
+    "evaluation-metrics": {
+      "title": "Eval Metrics",
+      "category": "gen-ai",
       "level": "advanced"
     },
     "events": {
@@ -1770,6 +1908,11 @@
       "title": "Guess, Then Check",
       "category": "ml-basics",
       "level": "basic"
+    },
+    "hallucination-mitigation": {
+      "title": "Hallucinations",
+      "category": "gen-ai",
+      "level": "advanced"
     },
     "honest-claim": {
       "title": "Say What I Made",

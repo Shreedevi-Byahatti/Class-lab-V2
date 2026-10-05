@@ -50,9 +50,12 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 function resolveFalKey(): string | null {
   const fromEnv = process.env.FAL_KEY?.trim();
   if (isUsable(fromEnv)) return fromEnv!;
-  for (const rel of ["api/.env", ".env"]) {
+  // A worktree has no api/.env of its own; FAL_KEY_FILE points at one that
+  // does (only its FAL_KEY line is read, and it is never printed).
+  const files = process.env.FAL_KEY_FILE ? [process.env.FAL_KEY_FILE] : [join(ROOT, "api/.env"), join(ROOT, ".env")];
+  for (const rel of files) {
     try {
-      const line = readFileSync(join(ROOT, rel), "utf8")
+      const line = readFileSync(rel, "utf8")
         .split(/\r?\n/)
         .find((l) => l.startsWith("FAL_KEY="));
       const v = line?.slice("FAL_KEY=".length).trim().replace(/^["']|["']$/g, "");
@@ -319,6 +322,139 @@ const SHOTS: Shot[] = [
       `overflowing bins and drifting into the street like snow. No people anywhere, no robot in frame. Cold white ` +
       `and sodium light against deep blue night; the town's few warm little windows tiny in the foreground. ` +
       `Mood: not evil, just endless and indifferent. ${STYLE}`,
+  },
+
+/* ── Lesson 6 · The Unfair Machine. The drawings in frame are FLAT crayon
+ *    sketches on paper, never sculpted robots, so the one robot in the room is
+ *    always Hatch. The kinds must read by eye: boxy robots have a square head
+ *    on a square body; the shelf's robots all have a round head. ── */
+
+  {
+    file: "l6-wrong-bin.png", lesson: "blip-l6-unfair", beat: "the-wrong-bin/0",
+    caption: "Juno's robot keeps going to **Rockets**.",
+    spec: "A girl holding up her flat crayon drawing of a boxy robot, puzzled, while the robot places a copy of it on the rocket pile. Mood: unfair, and nobody to blame.",
+    prompt:
+      `A bright school workroom by day. On a long table sit three neat piles of flat crayon drawings on white paper: ` +
+      `rockets, round-headed robots, and ring donuts. A girl of about nine stands at the table holding up her own flat ` +
+      `crayon drawing of a BOXY robot with a square head on a square body, her face puzzled. Beside the piles a small ` +
+      `robot is gently placing another boxy-robot drawing on top of the ROCKET pile. ${BLIP_SHEET}. Its eyes glow warm ` +
+      `gold. Exactly one robot in the room, and it is this one; every other robot is a flat drawing on paper. ` +
+      `Mood: something quietly unfair, and nobody to blame. ${STYLE}`,
+  },
+  {
+    file: "l6-census.png", lesson: "blip-l6-unfair",
+    slide: { file: "client/src/data/projects/blip-l6-unfair-slides.ts", caption: "The same number on every shelf." },
+    caption: "The same number on every shelf.",
+    spec: "Three equal stacks of paper drawings on a shelf, a child counting them with a pointing finger, the robot watching. Mood: it looks fair.",
+    prompt:
+      `A wooden shelf in a calm classroom with three equal, neat rows of flat crayon drawings pinned side by side: ` +
+      `a row of rockets, a row of robots that ALL have the same round head, and a row of ring donuts. A child's hand ` +
+      `points along the rows, counting. A small robot sits on the end of the shelf watching. ${BLIP_SHEET}. Its eyes ` +
+      `glow soft gold. Exactly one robot in the room; the rest are flat drawings. Even, soft morning light. ` +
+      `Mood: everything looks perfectly fair. ${STYLE}`,
+  },
+  {
+    file: "l6-fair-shelves.png", lesson: "blip-l6-unfair", beat: "done/0",
+    caption: "You found who was **missing**.",
+    spec: "The same shelf, now with robot drawings of many kinds side by side, a child pinning up one more, the robot glowing. Mood: fair, and earned.",
+    prompt:
+      `A wooden shelf of flat crayon drawings on paper, and the robot row now shows MANY different kinds of robot ` +
+      `side by side: boxy ones with square heads, round-headed ones, one with a big round body. A child's hand pins ` +
+      `one more boxy-robot drawing into place. A small robot sits beside the shelf, eyes glowing steady warm gold. ` +
+      `${BLIP_SHEET}. Exactly one robot in the room; the rest are flat drawings. Warm afternoon light. ` +
+      `Mood: fair, and earned by noticing. ${STYLE}`,
+  },
+
+/* ── Lesson 7 · Ghosts in Its Eyes. The ghost is a FLAT drawing of a mailbox
+ *    (a box on a box on a post, with a flag) that a child drew. Never a real
+ *    mailbox, never a second robot: Hatch is the only robot in the room. ── */
+
+  {
+    file: "l7-ghost.png", lesson: "blip-l7-ghosts", beat: "the-ghost/0",
+    caption: "A mailbox on the belt. Hatch says **robot**.",
+    spec: "Night in the workroom: a flat crayon drawing of a mailbox on a post lies on the sorting belt, the robot staring at it with eyes blazing gold. Mood: eerie certainty.",
+    prompt:
+      `Night in a quiet school workroom lit by one warm lamp. A simple wooden sorting belt runs across the frame. ` +
+      `On it lies ONE flat crayon drawing on white paper: a mailbox on a post, a small box on top of a bigger box ` +
+      `with a little flag, clearly a mailbox. A small robot stands at the belt staring at the drawing, its two eyes ` +
+      `blazing bright gold with total certainty. ${BLIP_SHEET}. Exactly one robot in the room; the mailbox is a ` +
+      `flat drawing on paper. Blue night shadows, gold light from the eyes. Mood: eerie certainty about the wrong thing. ${STYLE}`,
+  },
+  {
+    file: "l7-always-answer.png", lesson: "blip-l7-ghosts",
+    slide: { file: "client/src/data/projects/blip-l7-ghosts-slides.ts", caption: "It has to answer." },
+    caption: "It has to answer.",
+    spec: "Three open sorting bins labelled only by pictures (a rocket, a robot, a donut drawing taped on each), the robot holding the mailbox drawing over them, unsure where to drop it. Mood: no right bin.",
+    prompt:
+      `Three open wooden sorting bins stand side by side on a workbench. A flat crayon drawing is taped to the front ` +
+      `of each: a rocket, a boxy robot, a ring donut. A small robot holds ONE flat crayon drawing of a mailbox above ` +
+      `the bins, hovering over the robot bin. ${BLIP_SHEET}. Its eyes glow gold. There is no fourth bin. Exactly one ` +
+      `robot in the room; every other robot is a flat drawing. Soft evening light. Mood: it has to choose, and ` +
+      `none of the bins is right. ${STYLE}`,
+  },
+  {
+    file: "l7-ghost-hunter.png", lesson: "blip-l7-ghosts", beat: "done/0",
+    caption: "You can catch a **ghost**.",
+    spec: "A child holding the mailbox drawing up beside the robot and pointing at it knowingly, the robot's eyes a calm gold. Mood: caught it.",
+    prompt:
+      `A child of about nine holds up a flat crayon drawing of a mailbox on a post and points at it with a knowing ` +
+      `half-smile, as if saying: I know what that really is. Beside them a small robot looks at the drawing, its eyes ` +
+      `a calm, steady gold. ${BLIP_SHEET}. The robot is SMALL, no taller than the child's knee, with a boxy head on a small boxy body and two short legs, standing on the floor beside the child. A fourth wooden bin with a basket of odd drawings (a house, a ball, a ` +
+      `fridge) sits behind them. Exactly one robot in the room. Warm morning light. Mood: caught it. ${STYLE}`,
+  },
+
+/* ── Lesson 8 · The Ghost Map. The map is a HAND-DRAWN grid on paper (rows and
+ *    columns of little tally squares), never a screen, and never with legible
+ *    words or numbers: the style bans text in frame. ── */
+
+  {
+    file: "l8-map-eve.png", lesson: "blip-l8-ghost-map", beat: "map-eve/0",
+    caption: "Drop Day is **tomorrow**.",
+    spec: "Dusk in the workroom: a big sheet of paper with a hand-drawn grid of squares on the table, some squares shaded, drawings of rockets and robots around it, the robot glowing beside it. Mood: getting ready, honestly.",
+    prompt:
+      `Dusk in a cosy school workroom. On a long table lies a large sheet of paper with a hand-drawn grid of empty and ` +
+      `lightly shaded squares, like a big tally chart, surrounded by small flat crayon drawings of rockets, robots and ` +
+      `donuts. A small robot sits on the table beside the grid, eyes glowing a thoughtful warm gold. ${BLIP_SHEET}. ` +
+      `Through the window, a string of festival bunting is being hung for tomorrow. Exactly one robot in the room; the ` +
+      `rest are flat drawings. No readable text or numbers anywhere. Mood: getting ready, honestly. ${STYLE}`,
+  },
+  {
+    file: "l8-mapmaker.png", lesson: "blip-l8-ghost-map", beat: "done/0",
+    caption: "You made the **map**.",
+    spec: "A child pinning a finished hand-drawn grid chart onto a cork board, the small robot beside them looking up at it, eyes a proud gold. Mood: ready, and proud of the honesty.",
+    prompt:
+      `A child of about nine stands on tiptoe pinning a finished hand-drawn grid chart onto a cork board: a sheet of ` +
+      `paper with rows and columns of squares, a few shaded red and a diagonal of green. A small robot stands on the ` +
+      `floor beside them, no taller than the child's knee, with a boxy HEAD on a separate small boxy BODY and two short legs, no mouth, looking up at the chart with eyes a proud steady gold. ` +
+      `${BLIP_SHEET}. Exactly one robot in the room. No readable text or numbers anywhere. Warm morning light. ` +
+      `Mood: ready, and proud of being honest. ${STYLE}`,
+  },
+
+/* ── Lesson 9 · Drop Day. Families at a school hall stand. The robot is the
+ *    only robot; the map is a hand-drawn grid on paper; no readable text. ── */
+
+  {
+    file: "l9-doors-open.png", lesson: "blip-l9-drop-day", beat: "doors-open/0",
+    caption: "Drop Day. The **doors open**.",
+    spec: "A busy school hall with a small stand, families gathered round, the robot on a table in the middle, a hand-drawn grid chart pinned up behind it. Mood: excitement, and nerves.",
+    prompt:
+      `A busy, warmly lit school hall on a festival day, bunting overhead. At a small stand made of a table and a ` +
+      `cork board, a group of parents and children of different ages crowd round, smiling and curious. On the table ` +
+      `in the middle sits a small robot, eyes glowing bright gold, no taller than a school backpack, with a boxy head ` +
+      `on a small boxy body. ${BLIP_SHEET}. Behind it, pinned to the board, a hand-drawn grid chart on paper and a ` +
+      `few flat crayon drawings of rockets and robots. Exactly one robot in the scene. No readable text, words, or ` +
+      `numbers anywhere, including on signs. Mood: excitement, and a little nervousness. ${STYLE}`,
+  },
+  {
+    file: "l9-showrunner.png", lesson: "blip-l9-drop-day", beat: "done/0",
+    caption: "The **Eye** is lit.",
+    spec: "The robot on the stand after the show, the first of four small round chest sockets blazing gold and three dark, confetti on the floor, the grid chart pinned behind it. Mood: done, and proud.",
+    prompt:
+      `After a school festival, a quiet stand in a hall with paper confetti on the floor. A small robot stands proudly ` +
+      `on the table, a boxy head on a small boxy body, eyes glowing a calm happy gold. ${BLIP_SHEET}. On its chest ` +
+      `is a row of FOUR small round sockets: the first one blazes warm gold, the other three are dark. Behind it, a ` +
+      `hand-drawn grid chart on paper is pinned to a cork board. Exactly one robot. No readable text or numbers. ` +
+      `Golden evening light. Mood: done, and proud. ${STYLE}`,
   },
 ];
 

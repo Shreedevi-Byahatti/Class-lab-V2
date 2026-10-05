@@ -14,7 +14,7 @@ import { getStudentToken, isStudentSession } from "./lib/studentSession";
 import { getRoomContext } from "./lib/roomContext";
 import { clearQuizProgress } from "./lib/quizProgress";
 import { clearPreviewStorage } from "./lib/webPreview";
-import { BLIP_LESSON_IDS, isBlipProject, mergeBlipCardSlots, type BlipSlots } from "./lib/blipCarry";
+import { BLIP_LESSON_IDS, isBlipProject, mergeBlipCardSlots, mergeTrainerSlots, type BlipSlots } from "./lib/blipCarry";
 import { mergeDoodleLedger } from "./lib/doodle/merge";
 import { emptyLedger, type DoodleLedger } from "./lib/doodle/types";
 import {
@@ -171,6 +171,12 @@ export type ProjectStateLocal = {
    *  the rail never needs a cross-lesson class registry). Feeds the take-home
    *  card and the ship-day confusion report. */
   trainerMisses?: Record<string, { n: number; gotEmoji: string; expEmoji: string }>;
+  /** L7's Ghost Journal, per belt card (Module 7). The latest shift wins per
+   *  card: it is a log of what the child checked, not a tally. Feeds the
+   *  Ghost Map. */
+  /** L8's latest confusion grid, drawn by the Ghost Map. */
+  ghostGrid?: { classes: { id: string; emoji: string; label: string }[]; counts: Record<string, Record<string, number>> };
+  ghostJournal?: Record<string, { gotEmoji: string; word: string; ok: boolean; childSaidRight: boolean; ghost: boolean }>;
   /** Teach the Machine (Grades 1–2): this lesson's append-only ledger of the
    *  child's doodle cards, dataset/model versions, trials, evidence and
    *  artifact events (lib/doodle). Folded across the module's lessons into one
@@ -416,6 +422,8 @@ export type StoreState = {
   noteTrainerScore(projectId: string, taskId: string, right: number): void;
   /** Count a misread tray card (Module 7), keeping what it was misread as. */
   noteTrayMisses(projectId: string, misses: { cardId: string; gotEmoji: string; expEmoji: string }[]): void;
+  noteGhostGrid(projectId: string, grid: { classes: { id: string; emoji: string; label: string }[]; counts: Record<string, Record<string, number>> }): void;
+  noteGhostJournal(projectId: string, entries: ({ gotEmoji: string; word: string; ok: boolean; childSaidRight: boolean; ghost: boolean } & { cardId: string })[]): void;
   /** Replace the saved Blockly workspace JSON for this project's App Lab. */
   setAppLabBlocks(projectId: string, blocks: unknown, taskId?: string): void;
   /** Record the kid's pet pick for this project's App Lab (URL to the sprite PNG). */
@@ -1307,6 +1315,21 @@ export const useStore = create<StoreState>()(
           return { projects: { ...s.projects, [projectId]: { ...p, trainerMisses: next } } };
         }),
 
+      noteGhostGrid: (projectId, grid) =>
+        set((s) => {
+          const p = s.projects[projectId] ?? newProject(projectId);
+          return { projects: { ...s.projects, [projectId]: { ...p, ghostGrid: grid } } };
+        }),
+
+      noteGhostJournal: (projectId, entries) =>
+        set((s) => {
+          if (!entries.length) return {};
+          const p = s.projects[projectId] ?? newProject(projectId);
+          const next = { ...(p.ghostJournal ?? {}) };
+          for (const { cardId, ...row } of entries) next[cardId] = row;
+          return { projects: { ...s.projects, [projectId]: { ...p, ghostJournal: next } } };
+        }),
+
       noteTrainerScore: (projectId, taskId, right) =>
         set((s) => {
           const p = s.projects[projectId] ?? newProject(projectId);
@@ -1780,6 +1803,8 @@ export const useStore = create<StoreState>()(
                   artDecisions: { ...(serverState.artDecisions ?? {}), ...(local?.artDecisions ?? {}) },
                   artRequests: { ...(serverState.artRequests ?? {}), ...(local?.artRequests ?? {}) },
                   aiStudioDrawings: mergeBlipCardSlots(serverState.aiStudioDrawings, local?.aiStudioDrawings),
+                  // Module 7's trainer slots (lib/blipCarry mergeTrainerSlots).
+                  ...mergeTrainerSlots(serverState as BlipSlots, local as BlipSlots | undefined),
                   doodle: mergeDoodleLedger(serverState.doodle, local?.doodle, projectId),
                   // `...serverState` above would take the server's map whole,
                   // resurrecting evidence a local deletion or failed save had
@@ -1826,6 +1851,8 @@ export const useStore = create<StoreState>()(
                   artDecisions: { ...(serverState.artDecisions ?? {}), ...(local?.artDecisions ?? {}) },
                   artRequests: { ...(serverState.artRequests ?? {}), ...(local?.artRequests ?? {}) },
                   aiStudioDrawings: mergeBlipCardSlots(serverState.aiStudioDrawings, local?.aiStudioDrawings),
+                  // Module 7's trainer slots (lib/blipCarry mergeTrainerSlots).
+                  ...mergeTrainerSlots(serverState as BlipSlots, local as BlipSlots | undefined),
                   doodle: mergeDoodleLedger(serverState.doodle, local?.doodle, projectId),
                   // `...serverState` above would take the server's map whole,
                   // resurrecting evidence a local deletion or failed save had
@@ -2006,6 +2033,8 @@ export const useStore = create<StoreState>()(
               artDecisions: { ...(serverState.artDecisions ?? {}), ...(local?.artDecisions ?? {}) },
               artRequests: { ...(serverState.artRequests ?? {}), ...(local?.artRequests ?? {}) },
               aiStudioDrawings: mergeBlipCardSlots(serverState.aiStudioDrawings, local?.aiStudioDrawings),
+                  // Module 7's trainer slots (lib/blipCarry mergeTrainerSlots).
+                  ...mergeTrainerSlots(serverState as BlipSlots, local as BlipSlots | undefined),
               doodle: mergeDoodleLedger(serverState.doodle, local?.doodle, projectId),
               chatMessages: local?.chatMessages ?? serverState.chatMessages ?? [],
               whiteboardSnapshots: union(local?.whiteboardSnapshots, serverState.whiteboardSnapshots),
@@ -2047,9 +2076,9 @@ export const useStore = create<StoreState>()(
         const found: Record<string, BlipSlots> = {};
         const keep = (id: string, slots: BlipSlots | null | undefined) => {
           if (!slots) return;
-          const { characterSheet, aiStudioDrawings, trainerBest, trainerMisses } = slots;
-          if (!characterSheet && !aiStudioDrawings && !trainerBest && !trainerMisses) return;
-          found[id] = { characterSheet, aiStudioDrawings, trainerBest, trainerMisses };
+          const { characterSheet, aiStudioDrawings, trainerBest, trainerMisses, ghostJournal, ghostGrid } = slots;
+          if (!characterSheet && !aiStudioDrawings && !trainerBest && !trainerMisses && !ghostJournal && !ghostGrid) return;
+          found[id] = { characterSheet, aiStudioDrawings, trainerBest, trainerMisses, ghostJournal, ghostGrid };
         };
 
         if (isStudentSession()) {
