@@ -578,10 +578,13 @@ const todayStr = () => new Date().toISOString().slice(0, 10);
 
 let toastIdSeq = 1;
 
-/** The keys of this tab's server-recorded spends, per op, newest last, so a
- *  refund can name the spend it gives back (the server refunds only a spend
- *  it has, once). Capped: only a recent failure is ever refunded. */
-const serverSpendKeys: Partial<Record<CreditOp, string[]>> = {};
+/** This tab's server-recorded spends, per op, newest last, so a refund can
+ *  name the spend it gives back (the server refunds only a spend it has,
+ *  once). `done` settles when the spend request has finished: a refund waits
+ *  for it, or a fast failure (e.g. a 429 picture) would ask for the refund
+ *  before the spend had landed, get "not found", and the spend would then land
+ *  unrefunded. Capped: only a recent failure is ever refunded. */
+const serverSpendKeys: Partial<Record<CreditOp, { key: string; done: Promise<void> }[]>> = {};
 function newCreditKey(): string {
   const c = (globalThis as { crypto?: { randomUUID?: () => string } }).crypto;
   return c?.randomUUID ? c.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
@@ -860,16 +863,17 @@ export const useStore = create<StoreState>()(
         // server first is the next step, not this one.
         if (s.profile.credits.mode === "server" && isStudentSession()) {
           const key = newCreditKey();
-          const keys = (serverSpendKeys[op] ??= []);
-          keys.push(key);
-          if (keys.length > 20) keys.shift();
           const setBalance = (balance: unknown) => {
             if (typeof balance !== "number") return;
             set((cur) => ({ profile: { ...cur.profile, credits: { ...cur.profile.credits, balance } } }));
           };
-          void apiPlaySpendCredits(op, key, reasonOverride ?? CREDIT_LABEL[op])
+          // never rejects, so a refund chained on it always runs
+          const done = apiPlaySpendCredits(op, key, reasonOverride ?? CREDIT_LABEL[op])
             .then((r) => setBalance(r.balance))
             .catch((e) => { if (e?.status === 402) setBalance(e.body?.balance); });
+          const keys = (serverSpendKeys[op] ??= []);
+          keys.push({ key, done });
+          if (keys.length > 20) keys.shift();
         }
         return true;
       },
@@ -879,9 +883,11 @@ export const useStore = create<StoreState>()(
         if (cost === 0) return;
         const server = get().profile.credits.mode === "server" && isStudentSession();
         if (server) {
-          const key = serverSpendKeys[op]?.pop();
-          if (key) {
-            void apiPlayRefundCredits(op, key, reasonOverride)
+          const spend = serverSpendKeys[op]?.pop();
+          if (spend) {
+            // only after the spend itself has finished (see serverSpendKeys)
+            void spend.done
+              .then(() => apiPlayRefundCredits(op, spend.key, reasonOverride))
               .then((r) => set((cur) => ({ profile: { ...cur.profile, credits: { ...cur.profile.credits, balance: r.balance } } })))
               .catch(() => { /* no such spend on the server: the local refund below still shows */ });
           }
