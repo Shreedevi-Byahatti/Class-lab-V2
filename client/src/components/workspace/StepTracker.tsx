@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { StepListCard } from "./railParts";
 import type { LessonTask } from "./LessonSidebar";
 
 /**
@@ -12,18 +13,24 @@ import type { LessonTask } from "./LessonSidebar";
  * can drop it in. Used by the runtime:"web" codeLab rail; SproutSidebar keeps its
  * own body-coupled drawer for now (its expand toggles the whole stage area).
  */
+
 export function StepTracker({
   tasks,
   currentTaskId,
   completed,
   onSelectTask,
+  pinnedOpen = false,
 }: {
   tasks: LessonTask[];
   currentTaskId?: string;
   completed: Set<string>;
   onSelectTask: (id: string) => void;
+  /** The rail has nothing live to show (a reading step): the list stays open,
+   *  filling the rail down to the bottom nav, like the other lesson rails. */
+  pinnedOpen?: boolean;
 }) {
-  const [open, setOpen] = useState(false);
+  const [openState, setOpen] = useState(false);
+  const open = pinnedOpen || openState;
   const currentIdx = Math.max(0, tasks.findIndex((t) => t.id === currentTaskId));
 
   return (
@@ -42,7 +49,9 @@ export function StepTracker({
                 <button
                   key={t.id}
                   type="button"
-                  onClick={() => { if (!current) onSelectTask(t.id); }}
+                  // A dot also closes the open list: picking a step from the dots
+                  // left the full-height list covering the rail.
+                  onClick={() => { if (!current) onSelectTask(t.id); setOpen(false); }}
                   className="rounded-full transition-all press-bounce"
                   style={{
                     width: 8,
@@ -62,7 +71,7 @@ export function StepTracker({
               );
             })}
           </div>
-          <button
+          {!pinnedOpen && <button
             type="button"
             onClick={() => setOpen((v) => !v)}
             aria-expanded={open}
@@ -78,7 +87,7 @@ export function StepTracker({
             >
               <polyline points="6 9 12 15 18 9" />
             </svg>
-          </button>
+          </button>}
         </div>
       </div>
 
@@ -94,48 +103,25 @@ export function StepTracker({
             top: 45,
             left: 0,
             right: 0,
-            bottom: 0,
+            // Pinned: stop above the rail's bottom nav so ← Next → stays usable.
+            bottom: pinnedOpen ? "var(--bottom-nav-h)" : 0,
             zIndex: 40,
             background: "#ffffff",
             boxShadow: "0 16px 30px rgba(24,17,45,0.12)",
             overflowY: "auto",
           }}
         >
-          {tasks.map((t, i) => {
-            const done = completed.has(t.id);
-            const cur = i === currentIdx;
-            const locked = !done && i > currentIdx;
-            return (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => { if (!cur) onSelectTask(t.id); setOpen(false); }}
-                className="w-full text-left rounded-xl flex items-center gap-3 p-2 transition-all press-bounce"
-                style={{
-                  background: "#fff",
-                  border: `1.5px solid ${cur ? "#c9a8f5" : "#eef0f4"}`,
-                  boxShadow: cur ? "0 4px 14px rgba(136,57,239,0.14)" : "0 1px 2px rgba(0,0,0,0.03)",
-                }}
-              >
-                <span
-                  className="w-8 h-8 rounded-lg flex items-center justify-center text-[13px] font-black shrink-0"
-                  style={{
-                    background: done ? "#dcfce7" : locked ? "#f4f4f7" : "#eff6ff",
-                    border: `1px solid ${done ? "#bbf7d0" : locked ? "#e8e8ee" : "#bfdbfe"}`,
-                    color: done ? "#16a34a" : locked ? "#b3b6c0" : "#3b82f6",
-                  }}
-                >
-                  {done ? "✓" : i + 1}
-                </span>
-                <span
-                  className="flex-1 min-w-0 block truncate text-[13px] font-extrabold"
-                  style={{ color: cur ? "#6b21a8" : done ? "#3a3f55" : "#7a808f" }}
-                >
-                  {t.title}
-                </span>
-              </button>
-            );
-          })}
+          {tasks.map((t, i) => (
+            // The standard rail card (railParts, shared with SproutSidebar).
+            <StepListCard
+              key={t.id}
+              task={t}
+              index={i}
+              currentIdx={currentIdx}
+              done={completed.has(t.id)}
+              onPick={() => { if (i !== currentIdx) onSelectTask(t.id); setOpen(false); }}
+            />
+          ))}
         </div>
       )}
     </div>

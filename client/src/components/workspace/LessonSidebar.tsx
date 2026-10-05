@@ -48,7 +48,7 @@ export type LessonTaskCta = {
   artCheck?: { title?: string; grid?: "2x2"; checks: string[] };
   /** For action="character-sheet", the fields to capture (persisted per-project
    *  and reused into AI prompts + starter code). */
-  fields?: { key: string; label: string; placeholder?: string; maxLength?: number; choices?: string[] }[];
+  fields?: { key: string; label: string; placeholder?: string; maxLength?: number; choices?: string[]; default?: string }[];
   /** For action="character-sheet", override the capture modal's header copy
    *  (else it defaults to the comic hero flow's "Character Sheet / Who is your hero?"). */
   title?: string;
@@ -101,6 +101,9 @@ export type LessonTaskTheory = {
   scene?: string;
   check?: {
     question: string;
+    /** A real code snippet to read before answering (World Cup-style
+     *  "read the code, then reason"), shown above the answer card. */
+    code?: { lang: "html" | "css" | "javascript"; source: string };
     options: { label: string; correct?: boolean; feedback?: string; misconception?: string }[];
     figure?:
       | { kind: "pizza"; n: number; shaded?: number; eaten?: number }
@@ -196,6 +199,9 @@ export type LessonTheoryBeat = {
    *  blocks rendered loose) shown via the BlockBeat renderer — e.g. the L9
    *  whistle-hat vs loose-block trace item. */
   blocks?: unknown;
+  /** A real code snippet to READ with a question (learning-page checks):
+   *  rendered centered above the question, like `blocks` is for Blockly. */
+  code?: { lang: "html" | "css" | "javascript"; source: string };
   /** When present, this beat is a hands-on micro-interaction (e.g. "tiny-step":
    *  tap a command, watch Tiny obey). Advancing is gated until it's done. */
   interaction?: string;
@@ -218,6 +224,12 @@ export type LessonTheoryBeat = {
 export type LessonTask = {
   id: string;
   title: string;
+  /** A mid-lesson rank the child earns (schema.ts `milestone`): a real place to stop. */
+  milestone?: {
+    over: string; title: string; sub: string;
+    learned: { concept: string; color: string }[]; next: { task: string; concept?: string }[];
+    continueLabel?: string;
+  };
   whatYoullLearn?: string;
   instructions?: string;
   estimatedMinutes: number;
@@ -253,11 +265,18 @@ export type LessonTask = {
    *  loads when the child ARRIVES at this task and hasn't solved it yet, e.g.
    *  a BROKEN plan for a debugging step to fix. No-op for tasks without it. */
   starterBlocks?: object;
-  /** runtime:"web" only — present ⇒ this step edits with the Blockly block
+  /** runtime:"web" (WebBlockLab) or a python lesson (PyBlockLab) — present ⇒ this step edits with the Blockly block
    *  canvas (WebBlockLab) instead of the code editor. `toolbox` names the web
    *  palette. Generated HTML/CSS/JS is written into the same codeBuffers, so
    *  grading/preview/download are unchanged. */
   blockCanvas?: { toolbox: string };
+  /** Typed step seeded from the child's own block-generated program (see schema). */
+  seedFromTask?: string[];
+  /** What success looks like. On a Python-blocks step it is also the story
+   *  persona's reaction on the machine card when the step passes. */
+  success?: string;
+  /** Python-blocks: what this step's homework sheet asks for (schema.ts). */
+  pySheet?: { goal?: "name" | "row1" | "table" | "range" | "list" };
   /** Optional per-task override for which Stage component to mount. When
    *  unset, the lesson-level `stage` is used. Lets a single project mix
    *  stage flavors step-by-step (e.g. Robo uses "maze" for path-walking
@@ -386,6 +405,8 @@ export type LessonProject = {
    *  CodeLabSidebar rail instead of the bottom drawer, for scrollable
    *  learning-page code lessons (comic-code). Unset = classic bottom drawer. */
   outputInRail?: boolean;
+  /** Python-blocks machine card: its name + the persona who reacts (schema.ts). */
+  pyMachine?: { title: string; persona?: string; answers?: string[] };
   /** Collectible cast for rescue-arc projects. SproutSidebar renders a
    *  Crew strip showing each slot (silhouette when not yet rescued, full
    *  emoji + name when collected). Tasks reference these via

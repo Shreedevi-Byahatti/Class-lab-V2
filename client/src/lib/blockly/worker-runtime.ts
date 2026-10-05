@@ -213,9 +213,25 @@ self.addEventListener("message", (e: MessageEvent) => {
   }
   if (msg?.type === "key") {
     // Archery SPACE press → fire the kid's `when space` hat(s), registered
-    // under "key:<key>". Fire-and-forget (guarded by `stopped` inside rpc).
+    // under "key:<key>", then ACK so the stage can accept the next press.
+    //
+    // Why the ack: ArcheryStage freezes ONE shot per press into shotX/shotY and
+    // EVERY ring sensor reads that single slot. Firing these hats and forgetting
+    // them let a second press overwrite those coordinates while the first
+    // arrow was still being scored — so the first arrow scored the second
+    // arrow's ring, and a correct program lost on an exact-score step. The hats
+    // run in sequence for the same reason (and to match the broadcast paths,
+    // which already await).
     if (stopped) return;
-    for (const h of whenHandlers.get(`key:${msg.key}`) ?? []) h().catch(() => {});
+    const hats = whenHandlers.get(`key:${msg.key}`) ?? [];
+    void (async () => {
+      for (const h of hats) {
+        try { await h(); } catch { /* the kid's own error already surfaced via rpc */ }
+      }
+      // Always ack, even with no hats registered and even after an error, or
+      // the stage would hold the bow shut until its failsafe expires.
+      (self as unknown as Worker).postMessage({ type: "keyDone", key: msg.key });
+    })();
     return;
   }
   if (msg?.type === "stop") {

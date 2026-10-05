@@ -2263,6 +2263,74 @@
     ]
   },
   {
+    "id": "times-table-machine",
+    "tasks": [
+      {
+        "id": "say-hello",
+        "conceptIds": [
+          "print"
+        ]
+      },
+      {
+        "id": "let-anya-choose",
+        "conceptIds": [
+          "user-input",
+          "variables"
+        ]
+      },
+      {
+        "id": "ten-lines-in-one",
+        "conceptIds": [
+          "loops-for",
+          "range"
+        ]
+      },
+      {
+        "id": "machine-v1-check",
+        "conceptIds": [
+          "range",
+          "loops-for",
+          "user-input",
+          "variables",
+          "print"
+        ]
+      },
+      {
+        "id": "build-the-function",
+        "conceptIds": [
+          "functions"
+        ]
+      },
+      {
+        "id": "any-part-of-the-table",
+        "conceptIds": [
+          "function-args",
+          "range",
+          "user-input"
+        ]
+      },
+      {
+        "id": "keep-the-answers",
+        "conceptIds": [
+          "lists"
+        ]
+      },
+      {
+        "id": "machine-built",
+        "conceptIds": [
+          "print",
+          "user-input",
+          "variables",
+          "loops-for",
+          "range",
+          "functions",
+          "function-args",
+          "lists"
+        ]
+      }
+    ]
+  },
+  {
     "id": "tiny-l1-signal",
     "tasks": [
       {

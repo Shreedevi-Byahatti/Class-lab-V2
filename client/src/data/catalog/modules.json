@@ -161,5 +161,13 @@
       "doodle-l9-ready-for-guests",
       "doodle-l10-expo"
     ]
+  },
+  {
+    "id": "python-lab",
+    "curriculum": "coding-g5-6-demo",
+    "title": "Python Lab",
+    "lessonIds": [
+      "times-table-machine"
+    ]
   }
 ]

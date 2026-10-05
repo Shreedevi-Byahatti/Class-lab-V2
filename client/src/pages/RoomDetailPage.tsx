@@ -31,6 +31,8 @@ export function RoomDetailPage() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [taskTitles, setTaskTitles] = useState<Record<string, string>>({});
   const [taskOrder, setTaskOrder] = useState<string[]>([]);
+  // Learner-level milestones the lesson declares (task.milestone), in order.
+  const [milestones, setMilestones] = useState<RoomMilestone[]>([]);
   const [projectTitle, setProjectTitle] = useState<string | null>(null);
   // codeLab lessons (the Python comics) have no Blockly workspace, so the
   // read-only block mirror is always empty ("No blocks placed yet"). Skip it
@@ -87,9 +89,10 @@ export function RoomDetailPage() {
   useEffect(() => {
     if (!data?.room.projectId) return;
     void import(`@/data/projects/${data.room.projectId}.json`).then((m) => {
-      const lesson = m.default as { title?: string; sidebarMode?: string; tasks: { id: string; title: string }[] };
+      const lesson = m.default as { title?: string; sidebarMode?: string; tasks: { id: string; title: string; milestone?: { title: string } }[] };
       const tasks = lesson.tasks ?? [];
       setTaskOrder(tasks.map((t) => t.id));
+      setMilestones(tasks.flatMap((t) => (t.milestone ? [{ taskId: t.id, title: t.milestone.title }] : [])));
       setTaskTitles(Object.fromEntries(tasks.map((t) => [t.id, t.title])));
       setProjectTitle(lesson.title ?? null);
       setIsCodeLesson(lesson.sidebarMode === "codeLab");
@@ -221,6 +224,7 @@ export function RoomDetailPage() {
                     onSelect={() => setSelectedId(s.id)}
                     taskTitles={taskTitles}
                     taskOrder={taskOrder}
+                    milestones={milestones}
                   />
                 );
               })}
@@ -269,6 +273,7 @@ export function RoomDetailPage() {
                         {selectedProgress.completed_task_ids.length}/{taskOrder.length || 12} done
                         {" · "}
                         {Math.round(selectedProgress.total_elapsed_ms / 60000)} min spent
+                        <MilestoneChip milestones={milestones} taskOrder={taskOrder} done={selectedProgress.completed_task_ids} />
                       </div>
                     )}
                   </div>
@@ -334,6 +339,38 @@ function StudentAiGallery({ images }: { images: StudentAiImage[] }) {
   );
 }
 
+type RoomMilestone = { taskId: string; title: string };
+
+/** The title a child has EARNED in the lesson's own story (its mid-lesson
+ *  ranks), or "Shipped" once the final step is done. A title, never a
+ *  slow/medium label. Nothing for lessons without ranks, or before the first. */
+function MilestoneChip({ milestones, taskOrder, done, row }: { milestones: RoomMilestone[]; taskOrder: string[]; done: string[]; row?: boolean }) {
+  if (!milestones.length) return null;
+  const last = taskOrder[taskOrder.length - 1];
+  const shipped = !!last && done.includes(last);
+  // Reached = the milestone step is done AND every earlier milestone is too:
+  // a child who jumped ahead to step 9 but never finished step 7 is not "Core".
+  let reached: RoomMilestone | undefined;
+  for (const m of milestones) {
+    if (!done.includes(m.taskId)) break;
+    reached = m;
+  }
+  if (!shipped && !reached) return null;
+  const label = shipped ? "🚀 Shipped" : `🏅 ${reached!.title}`;
+  const chip = (
+    <span
+      title={shipped ? "Finished the whole project and shipped it." : `Earned "${reached!.title}"`}
+      className="ml-1.5 inline-block rounded-full font-bold align-middle"
+      style={{ fontSize: 10, padding: "1px 7px", background: shipped ? "#e6f7ec" : "#f1e9ff", color: shipped ? "#1f7a3d" : "#6b3fb3" }}
+    >
+      {label}
+    </span>
+  );
+  // `row`: its own line in a student row, only when there is a chip (no
+  // empty gap for a child who has not reached a milestone yet).
+  return row ? <div className="mb-1.5 -ml-1.5">{chip}</div> : chip;
+}
+
 function labelForTask(titles: Record<string, string>, order: string[], id: string | null): string {
   if (!id) return "Hasn't started yet";
   const idx = order.indexOf(id);
@@ -348,6 +385,7 @@ function StudentRow({
   onSelect,
   taskTitles,
   taskOrder,
+  milestones,
 }: {
   student: RoomDetailStudent;
   progress: RoomDetailProgress | null;
@@ -355,6 +393,7 @@ function StudentRow({
   onSelect: () => void;
   taskTitles: Record<string, string>;
   taskOrder: string[];
+  milestones: RoomMilestone[];
 }) {
   const completed = progress?.completed_task_ids.length ?? 0;
   const total = taskOrder.length || 12;
@@ -456,6 +495,7 @@ function StudentRow({
       <div className="text-[11px] mb-1.5 truncate" style={{ color: "var(--ctp-overlay0)" }}>
         {labelForTask(taskTitles, taskOrder, progress?.current_task_id ?? null)}
       </div>
+      {progress && <MilestoneChip row milestones={milestones} taskOrder={taskOrder} done={progress.completed_task_ids} />}
 
       {/* Progress bar, calm mauve fill, surface0 track, muted counters. */}
       <div className="flex items-center gap-2">

@@ -14,6 +14,9 @@ import { useRoomPresence } from "@/lib/realtime/roomPresence";
 // defer it — Blockly now loads on demand, not on landing/rooms.
 const PeekPanel = lazy(() => import("./PeekPanel").then((m) => ({ default: m.PeekPanel })));
 
+/** Most avatars shown in the header before the rest fold into "+N". */
+const MAX_PIPS = 6;
+
 type Member = {
   kind: "teacher" | "student";
   id: string;
@@ -116,10 +119,28 @@ export function RoomAvatarStrip() {
 
   const canPeek = !isStudent;
 
+  // A real class is 20-30 children. One fixed-width pip each pushed the header
+  // until the credits pill sat on top of "Concepts unlocked" (seen on staging at
+  // ~1000px). Show the teacher and who is online first, cap the row, and fold
+  // the rest into "+N" (its tooltip names them; the room page lists everyone).
+  const ranked = [...peerList].sort((a, b) => (a.kind === "teacher" ? -1 : 0) - (b.kind === "teacher" ? -1 : 0) || Number(b.online) - Number(a.online));
+  const shown = ranked.slice(0, MAX_PIPS);
+  const hidden = ranked.slice(MAX_PIPS);
+
   return (
     <>
-      <div className="flex items-center gap-1 mr-1">
-        {peerList.map((m) => (
+      <div className="flex items-center gap-1 mr-1 shrink-0">
+        {hidden.length > 0 && (
+          <span
+            className="shrink-0 inline-grid place-items-center rounded-full text-[10px] font-extrabold order-last"
+            style={{ width: 30, height: 30, background: "var(--ctp-surface0)", color: "var(--ctp-subtext1)" }}
+            title={hidden.map((m) => m.name).join(", ")}
+            aria-label={`${hidden.length} more in this room`}
+          >
+            +{hidden.length}
+          </span>
+        )}
+        {shown.map((m) => (
           <AvatarPip
             key={`${m.kind}:${m.id}`}
             member={m}
