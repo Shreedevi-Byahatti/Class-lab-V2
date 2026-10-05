@@ -218,7 +218,7 @@
         "Open 🖨️ Print and drag the long print block, the one ending number * 1, under the input.",
         "Anya's box is on the sheet. Try 8 in it, then tap ▶ Run & Check."
       ],
-      "validator": "require_call:input && require_call:print && stdout_regex:\\d+ x 1 = \\d+",
+      "validator": "require_call:input && require_call:print && stdout_regex:-?\\d+ x 1 = -?\\d+",
       "success": "It asked ME, then wrote the first row!",
       "solutionBlocks": {
         "blocks": {
@@ -584,7 +584,7 @@
         "Drag your for loop into the def's mouth (the print comes with it). Then drag the def back under the input.",
         "Drag print_table( number ) to the bottom, OUTSIDE the def. No call, no table."
       ],
-      "validator": "require_def:print_table && require_call:print_table && require_construct:for && stdout_contains_all:x 10 = && stdout_regex:^(?![\\s\\S]*x 1 =[\\s\\S]*x 1 =)",
+      "validator": "require_def:print_table && require_call:print_table && require_construct:for && stdout_contains_all:x 10 = && stdout_regex:^(?![\\s\\S]*x 1 =[\\s\\S]*x 1 =) && require_in_def:print_table|for",
       "success": "Same table, but now the recipe has a name!",
       "solutionBlocks": {
         "blocks": {
@@ -788,7 +788,7 @@
         "Tap the def's brackets and type number, start, end. Tap the loop's numbers and type start, end + 1.",
         "The call at the bottom hands over all three: number, start, end."
       ],
-      "validator": "require_def:print_table && require_construct:for && require_call:input*3 && stdout_regex:\\d+ x \\d+ = \\d+",
+      "validator": "require_def:print_table && require_construct:for && require_call:input*3 && stdout_regex:-?\\d+ x -?\\d+ = -?\\d+ && require_in_def:print_table|for && require_params:print_table|start,end && require_call_args:print_table|start,end",
       "success": "Only the rows I asked for, exactly what my teacher wanted!",
       "solutionBlocks": {
         "blocks": {
@@ -1007,7 +1007,7 @@
         "table.append( number * i ) goes INSIDE the loop, so it runs every time round.",
         "print( table ) goes inside the def but AFTER the loop, once all the answers are in."
       ],
-      "validator": "require_call:append && stdout_regex:\\[",
+      "validator": "require_call:append && stdout_regex:\\[ && require_in_def:print_table|for",
       "success": "It printed the table AND kept every answer!",
       "solutionBlocks": {
         "blocks": {

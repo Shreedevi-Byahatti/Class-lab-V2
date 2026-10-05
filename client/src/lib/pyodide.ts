@@ -171,6 +171,12 @@ export type RunOptions = {
   /** Stop the program after this many printed lines (a live preview must not
    *  let `range(1, 1000000)` flood the page). */
   maxOutputLines?: number;
+  /** Stop the program after this many executed lines. A busy loop that prints
+   *  nothing (`for i in range(10**9): pass`) is not stopped by maxOutputLines,
+   *  and without cross-origin isolation the interrupt worker is unavailable and
+   *  the Promise.race timer cannot fire while the main thread is blocked: the
+   *  tab froze. Counted by a Python trace function, so it works everywhere. */
+  maxSteps?: number;
 };
 
 /** One interpreter, one run at a time: the stdio handlers are process-wide, so
@@ -214,8 +220,10 @@ async function runPythonNow(
   const decoder = new TextDecoder();
   let partial = ""; // text after the last newline: the pending question, if any
   let lastLine = "";
+  let discarding = false; // set once a too-long run is over: see the finally
   py.setStdout({
     write: (buf: Uint8Array) => {
+      if (discarding) return buf.length;
       const s = decoder.decode(buf, { stream: true });
       if (opts.maxOutputLines !== undefined) {
         printedLines += (s.match(/\n/g) ?? []).length;
@@ -306,6 +314,23 @@ async function runPythonNow(
 
   const runNamespace = py.globals.get("dict")();
   runNamespace.set("__name__", "__main__");
+  if (opts.maxSteps !== undefined) {
+    // Global trace, cleared in finally. Raising inside it unwinds the program.
+    // Best-effort: if it can't be installed the run still happens, uncapped.
+    try { py.runPython(`
+import sys as _cl_sys
+def _cl_make_tracer(limit):
+    n = [0]
+    def tracer(frame, event, arg):
+        if event == "line":
+            n[0] += 1
+            if n[0] > limit:
+                raise RuntimeError("__classlab_toosteps__")
+        return tracer
+    return tracer
+_cl_sys.settrace(_cl_make_tracer(${Math.max(1, Math.floor(opts.maxSteps))}))
+`); } catch { /* no step cap this run */ }
+  }
 
   let ok = true;
   let traceback: string | undefined;
@@ -354,6 +379,10 @@ async function runPythonNow(
       traceback =
         `Run stopped: your program printed more than ${opts.maxOutputLines} lines, so the machine switched itself off.\n` +
         "Check the numbers inside range( ). The loop is doing far more turns than you meant.";
+    } else if (raw.includes("__classlab_toosteps__")) {
+      traceback =
+        "Run stopped: your program ran longer than a machine should, so it switched itself off.\n" +
+        "A loop with a huge range( ), or one that never ends, is the usual cause. Check range( ) and Anya's numbers.";
     } else if (timedOut || raw.includes("__classlab_timeout__") || /KeyboardInterrupt/.test(raw)) {
       traceback =
         `Run stopped: your program ran longer than ${RUN_TIMEOUT_MS / 1000} seconds and was halted.\n` +
@@ -366,6 +395,11 @@ async function runPythonNow(
     // stdout is captured raw (`write`), and Python buffers a line until its
     // newline: without this flush, `print(x, end="")` / `sys.stdout.write(...)`
     // at the end of a program was lost, then leaked into the NEXT Run's output.
+    try { py.runPython("import sys\nsys.settrace(None)"); } catch { /* not set */ }
+    // A too-long run threw from inside write(), so Python still holds the
+    // refused bytes; flushing them into THIS handler would throw again and the
+    // NEXT run would print them. Accept and drop them here instead.
+    if (tooLong) discarding = true;
     try { py.runPython("import sys\nsys.stdout.flush()\nsys.stderr.flush()"); } catch { /* stream already gone */ }
     if (timer) clearTimeout(timer);
     interruptWorker?.terminate();
@@ -433,6 +467,11 @@ export type AstInspection = {
   defs: string[]; //       function names defined via def / async def
   calls: string[]; //      called names (bare `foo(` and method `x.foo(`)
   constructs: string[]; // any of: for | while | if | comprehension
+  /** Per def: its parameter names, the constructs inside its body, and the
+   *  names its body READS (so "the def takes start and uses it" is checkable). */
+  defInfo?: Record<string, { params: string[]; constructs: string[]; names: string[] }>;
+  /** Per called name: the Name arguments of each call site, e.g. [["number","start","end"]]. */
+  callArgs?: Record<string, string[][]>;
 };
 
 const AST_ANALYZER_PY = `
@@ -442,14 +481,22 @@ def _cl_inspect(_src):
         _t = _ast.parse(_src)
     except Exception:
         return _json.dumps({"parseError": True, "defs": [], "calls": [], "constructs": []})
-    _defs, _calls, _cons = [], [], set()
+    _defs, _calls, _cons, _info, _cargs = [], [], set(), {}, {}
     for _n in _ast.walk(_t):
         if isinstance(_n, (_ast.FunctionDef, _ast.AsyncFunctionDef)):
             _defs.append(_n.name)
+            _dc, _dn = set(), set()
+            for _m in _ast.walk(_n):
+                if _m is _n: continue
+                if isinstance(_m, (_ast.For, _ast.AsyncFor)): _dc.add("for")
+                elif isinstance(_m, _ast.While): _dc.add("while")
+                elif isinstance(_m, _ast.Name) and isinstance(_m.ctx, _ast.Load): _dn.add(_m.id)
+            _info[_n.name] = {"params": [_a.arg for _a in _n.args.args], "constructs": sorted(_dc), "names": sorted(_dn)}
         elif isinstance(_n, _ast.Call):
             _f = _n.func
             if isinstance(_f, _ast.Name):
                 _calls.append(_f.id)
+                _cargs.setdefault(_f.id, []).append([_a.id for _a in _n.args if isinstance(_a, _ast.Name)])
             elif isinstance(_f, _ast.Attribute):
                 _calls.append(_f.attr)
         elif isinstance(_n, (_ast.For, _ast.AsyncFor)):
@@ -460,7 +507,7 @@ def _cl_inspect(_src):
             _cons.add("if")
         elif isinstance(_n, (_ast.ListComp, _ast.SetComp, _ast.DictComp, _ast.GeneratorExp)):
             _cons.add("comprehension")
-    return _json.dumps({"parseError": False, "defs": _defs, "calls": _calls, "constructs": sorted(_cons)})
+    return _json.dumps({"parseError": False, "defs": _defs, "calls": _calls, "constructs": sorted(_cons), "defInfo": _info, "callArgs": _cargs})
 _cl_inspect(__classlab_src)
 `;
 
@@ -738,6 +785,32 @@ export async function gradeSolution(
           const label = want === "for" ? "a `for` loop" : want === "while" ? "a `while` loop" : want === "if" ? "an `if`" : `a ${want}`;
           return { ok: false, message: `this step wants you to use ${label}, repeating the code by hand won't count here.` };
         }
+        break;
+      }
+      case "require_in_def": {
+        // payload "fn|for": the construct must sit INSIDE def fn (an empty
+        // `def fn(): pass` beside the old loop printed the same rows).
+        const [fn, want] = payload.split("|").map((s) => s.trim());
+        if (!ast?.defInfo?.[fn]?.constructs.includes(want)) return { ok: false, message: `put the ${want} loop INSIDE ${fn}( )'s mouth, so the recipe does the work.` };
+        break;
+      }
+      case "require_params": {
+        // payload "fn|a,b": def fn takes a and b AND its body uses them (a loop
+        // that hard-codes range(3, 9) printed the right rows for one answer).
+        const [fn, list] = payload.split("|").map((s) => s.trim());
+        const info = ast?.defInfo?.[fn];
+        const need = (list ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+        const missing = need.filter((n) => !info?.params.includes(n) || !info?.names.includes(n));
+        if (missing.length) return { ok: false, message: `${fn}( ) needs ${missing.join(" and ")} as ingredients: add ${missing.length > 1 ? "them" : "it"} to the def AND use ${missing.length > 1 ? "them" : "it"} in range( ).` };
+        break;
+      }
+      case "require_call_args": {
+        // payload "fn|a,b": some call of fn passes the variables a and b (a call
+        // that hard-codes print_table(number, 3, 8) ignores Anya's answers).
+        const [fn, list] = payload.split("|").map((s) => s.trim());
+        const need = (list ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+        const ok = (ast?.callArgs?.[fn] ?? []).some((args) => need.every((n) => args.includes(n)));
+        if (!ok) return { ok: false, message: `the call needs Anya's answers: put ${need.join(" and ")} in ${fn}( )'s call, not numbers.` };
         break;
       }
       // --- web runtime (source-based; read the buffers, not the sandbox DOM) ---

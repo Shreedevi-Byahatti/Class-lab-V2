@@ -40,6 +40,9 @@ export const VALIDATOR_OPS = [
   // --- AST structural forcing (the text analog of requireBlockType) ---
   "require_def", //         payload: function name that must be `def`-ined
   "require_call", //        payload: function/method name that must be called
+  "require_in_def", //      payload: "fn|for" — the construct sits INSIDE def fn
+  "require_call_args", //   payload: "fn|a,b" — some call of fn passes the variables a, b
+  "require_params", //      payload: "fn|a,b" — def fn takes a, b AND its body uses them
   "require_construct", //   payload: for | while | if | comprehension
   // --- web runtime (runtime:"web" lessons) ---
   // Source-based: they read the student's file buffers, NOT the rendered DOM (a

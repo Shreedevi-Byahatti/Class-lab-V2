@@ -64,15 +64,22 @@ const int = (s: string | undefined, d: number) => {
 };
 
 /** The rows this step's goal asks for, from Anya's CURRENT answers (change her
- *  table to 8 and the ghost rows become the 8s). */
-function goalRows(goal: SheetGoal, answers: string[]): { n: number; bs: number[] } {
-  const n = int(answers[0], 7);
+ *  table to 8 and the ghost rows become the 8s). Answers are matched to the
+ *  program's questions by their TEXT when the run recorded them, so a child who
+ *  asks "End at?" before "Start at?" is graded on what Anya actually answered
+ *  to each, not on the box's position. Rows follow range(start, end + 1)
+ *  exactly: start 0 is row 0, start > end is no rows (Python agrees). */
+const MAX_GOAL_ROWS = 150; // the graded run stops at 400 printed lines, live at 200
+function goalRows(goal: SheetGoal, answers: string[], inputs: PyRun["inputs"] = []): { n: number; bs: number[]; backwards?: boolean; tooMany?: boolean } {
+  const asked = (re: RegExp) => inputs.find((i) => re.test(i.ask))?.answer;
+  const n = int(asked(/table/i) ?? answers[0], 7);
   if (goal === "name") return { n, bs: [] };
   if (goal === "row1") return { n, bs: [1] };
   if (goal === "range" || goal === "list") {
-    const s = int(answers[1], 3), e = int(answers[2], 8);
-    const lo = Math.max(1, Math.min(s, e)), hi = Math.min(20, Math.max(s, e));
-    return { n, bs: Array.from({ length: hi - lo + 1 }, (_, i) => lo + i) };
+    const s = int(asked(/start/i) ?? answers[1], 3), e = int(asked(/end/i) ?? answers[2], 8);
+    if (s > e) return { n, bs: [], backwards: true };
+    if (e - s + 1 > MAX_GOAL_ROWS) return { n, bs: [], tooMany: true };
+    return { n, bs: Array.from({ length: e - s + 1 }, (_, i) => s + i) };
   }
   return { n, bs: Array.from({ length: 10 }, (_, i) => i + 1) };
 }
@@ -84,7 +91,7 @@ function goalRows(goal: SheetGoal, answers: string[]): { n: number; bs: number[]
  *  `range(start, end)` (row 8 missing) or a leftover row print passed them. */
 export function sheetCheck(stdout: string, inputs: PyRun["inputs"], goal: SheetGoal, answers: string[], code?: string) {
   const parsed = parse(stdout, inputs);
-  const { n, bs } = goalRows(goal, answers);
+  const { n, bs, backwards, tooMany } = goalRows(goal, answers, inputs);
   const wanted = new Set(bs);
   const cell = (b: number) => parsed.rows.find((r) => r.a === n && r.b === b);
   const filled = bs.filter((b) => cell(b)?.c === n * b).length;
@@ -100,7 +107,9 @@ export function sheetCheck(stdout: string, inputs: PyRun["inputs"], goal: SheetG
   const listOk = goal !== "list" || (!!parsed.list && parsed.lists === 1 && parsed.list.join(",") === expectList.join(","));
   const nameLine = parsed.texts[0];
   const DEFAULT_NAME = "Hello!"; // the print block's starter text, not a name
-  const complete = goal === "name" ? !!nameLine && nameLine !== DEFAULT_NAME : filled === bs.length && extras.length === 0 && listOk;
+  // Start > End: range() is empty, so an empty sheet is "right" but teaches
+  // nothing. Never complete; say what to change (Anya's numbers, not the code).
+  const complete = goal === "name" ? !!nameLine && nameLine !== DEFAULT_NAME : !backwards && !tooMany && filled === bs.length && extras.length === 0 && listOk;
   let why: string | undefined;
   if (!complete) {
     const missing = bs.filter((b) => !cell(b));
@@ -109,7 +118,9 @@ export function sheetCheck(stdout: string, inputs: PyRun["inputs"], goal: SheetG
     // A recipe whose only call sits INSIDE its own def is never run: nothing prints.
     const defs = code ? [...code.matchAll(/^def\s+(\w+)\s*\(/gm)].map((m) => m[1]) : [];
     const callOnlyInside = defs.find((d) => new RegExp(`^\\s+${d}\\(`, "m").test(code!) && !new RegExp(`^${d}\\(`, "m").test(code!));
-    if (goal === "name") why = nameLine === DEFAULT_NAME ? "Hello! is not a name. Type the Machine's own name in the quotes." : "the name plate is still blank. Print the Machine's name.";
+    if (backwards) why = "Start is bigger than End, so range( ) has no rows. Swap Anya's two numbers.";
+    else if (tooMany) why = `that is more rows than Anya's sheet holds. Keep End within ${MAX_GOAL_ROWS} rows of Start.`;
+    else if (goal === "name") why = nameLine === DEFAULT_NAME ? "Hello! is not a name. Type the Machine's own name in the quotes." : "the name plate is still blank. Print the Machine's name.";
     else if (parsed.rows.length === 0 && !callOnlyInside) why = "no rows on Anya's sheet yet. Something has to print them.";
     else if (callOnlyInside && parsed.rows.length === 0) why = `${callOnlyInside}( ) is never used: its call is INSIDE the def. Drag the call out, under the def.`;
     else if (goal === "list" && parsed.lists > 1) why = "print(table) runs on every turn of the loop. Move it UNDER the loop, so the tray prints once.";
@@ -124,10 +135,21 @@ export function sheetCheck(stdout: string, inputs: PyRun["inputs"], goal: SheetG
 }
 
 /** Plain words for the errors a first program actually hits. */
-export function errorHint(last: string): string | null {
-  if (/printed more than/.test(last)) return "Check the numbers inside range( ): the loop is doing far more turns than you meant.";
+export function errorHint(last: string, code = ""): string | null {
+  const defs = [...code.matchAll(/^def\s+(\w+)\s*\(/gm)].map((m) => m[1]);
+  // A recipe that calls ITSELF (its call left inside its own def, plus one
+  // outside) never stops printing: the range( ) is not the problem.
+  const selfCall = defs.find((d) => new RegExp(`^\\s+${d}\\(`, "m").test(code));
+  if (/printed more than|ran longer than/.test(last) && selfCall) return `The recipe calls itself: ${selfCall}( ) is used INSIDE its own def, so it never stops. Drag that inner call out.`;
+  if (/printed more than/.test(last)) return "Check the numbers inside range( ) and Anya's End number: the loop is doing far more turns than you meant.";
+  if (/ran longer than/.test(last)) return "The loop never finishes. Check the numbers inside range( ) and Anya's answers.";
   if (/invalid literal for int\(\)/.test(last)) return "int( ) needs a whole number. Put digits like 7 in Anya's box, not a word, and don't leave it empty.";
   const name = /NameError: name '(\w+)' is not defined/.exec(last);
+  // The def exists but runs too late: it is loose (loose stacks run after the
+  // program) or snapped under its call.
+  if (name && defs.includes(name[1])) return `${name[1]}( ) is used before its def runs. Snap the def into the program, ABOVE the line that calls it.`;
+  // Made inside the recipe, used outside it: the name lives only in the def.
+  if (name && new RegExp(`^\\s+${name[1]}\\s*=`, "m").test(code) && !new RegExp(`^${name[1]}\\s*=`, "m").test(code)) return `${name[1]} lives inside the recipe. Put that line INSIDE the def too, under the loop.`;
   if (name) return `Python met ${name[1]} before it was made. Is the line that makes ${name[1]} ABOVE the line that uses it?`;
   if (/can't multiply sequence|can only concatenate str/.test(last)) return "That is text, not a number. Wrap input( ) in int( ) so the machine can do maths with it.";
   const args = /(\w+)\(\) (missing \d+ required positional arguments?|takes \d+ positional arguments? but \d+ (were|was) given)/.exec(last);
