@@ -6,7 +6,7 @@
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import supabaseAdmin from "./supabase.js";
-import { chargeAi, refundAi } from "./aiCharge.js";
+import { chargeAi, refundAi, withDeadline, DeadlineExceeded, CREDITS_DOWN } from "./aiCharge.js";
 import { spendStudentCredits, refundStudentCredits, SPENT_BY_STUDENT, SPENT_BY_AI_ROUTE, type CreditStudent } from "./studentCredits.js";
 
 type Row = { student_id: string; delta: number; op: string; reason: string | null; key: string | null; created_by: string };
@@ -102,7 +102,13 @@ test("no credits table on this server: the call goes ahead uncharged, as before"
   assert.deepEqual(await chargeAi(KID, "ai-chat", { key: "k" }, "chat"), { status: "free" });
 });
 
-test("any other database error stops the call (no free AI on a broken ledger)", async () => {
-  rpcError = Object.assign(new Error("connection reset"), { code: "08006" });
-  await assert.rejects(() => chargeAi(KID, "ai-chat", { key: "k" }, "chat"));
+test("any other database error stops the call, and the child sees a sentence, not the database", async () => {
+  rpcError = Object.assign(new Error("connection reset by peer on 10.0.0.4"), { code: "08006" });
+  await assert.rejects(() => chargeAi(KID, "ai-chat", { key: "k" }, "chat"), (e: Error) => e.message === CREDITS_DOWN);
+});
+
+test("a deadline ends a slow call (so the route refunds before the app gives up), and lets a fast one through", async () => {
+  assert.equal(await withDeadline(Promise.resolve("fast"), 50, "too slow"), "fast");
+  const slow = new Promise((r) => setTimeout(() => r("late"), 200));
+  await assert.rejects(() => withDeadline(slow, 20, "too slow"), (e: Error) => e instanceof DeadlineExceeded && e.message === "too slow");
 });
