@@ -75,18 +75,28 @@ function runPython(code) {
 const AST_PROBE = `
 import ast, sys, json
 tree = ast.parse(sys.stdin.read())
-defs, calls, constructs = set(), [], set()
+defs, calls, constructs, info, cargs = set(), [], set(), {}, {}
 for n in ast.walk(tree):
-    if isinstance(n, ast.FunctionDef): defs.add(n.name)
+    if isinstance(n, ast.FunctionDef):
+        defs.add(n.name)
+        dc, dn = set(), set()
+        for m in ast.walk(n):
+            if m is n: continue
+            if isinstance(m, ast.For): dc.add("for")
+            elif isinstance(m, ast.While): dc.add("while")
+            elif isinstance(m, ast.Name) and isinstance(m.ctx, ast.Load): dn.add(m.id)
+        info[n.name] = {"params": [a.arg for a in n.args.args], "constructs": sorted(dc), "names": sorted(dn)}
     elif isinstance(n, ast.Call):
         f = n.func
-        if isinstance(f, ast.Name): calls.append(f.id)
+        if isinstance(f, ast.Name):
+            calls.append(f.id)
+            cargs.setdefault(f.id, []).append([a.id for a in n.args if isinstance(a, ast.Name)])
         elif isinstance(f, ast.Attribute): calls.append(f.attr)
     elif isinstance(n, ast.For): constructs.add("for")
     elif isinstance(n, ast.While): constructs.add("while")
     elif isinstance(n, ast.If): constructs.add("if")
     elif isinstance(n, (ast.ListComp, ast.DictComp, ast.SetComp, ast.GeneratorExp)): constructs.add("comprehension")
-print(json.dumps({"defs": sorted(defs), "calls": calls, "constructs": sorted(constructs)}))
+print(json.dumps({"defs": sorted(defs), "calls": calls, "constructs": sorted(constructs), "defInfo": info, "callArgs": cargs}))
 `;
 function astInspect(code) {
   const r = spawnSync("python3", ["-c", AST_PROBE], { input: code, encoding: "utf8" });
@@ -123,6 +133,24 @@ function grade(rule, ctx) {
       case "require_construct":
         if (!ast.constructs.includes(payload)) return { ok: false, why: `no ${payload}` };
         break;
+      case "require_in_def": {
+        const [fn, want] = payload.split("|").map((s) => s.trim());
+        if (!ast.defInfo?.[fn]?.constructs.includes(want)) return { ok: false, why: `no ${want} inside def ${fn}` };
+        break;
+      }
+      case "require_call_args": {
+        const [fn, list] = payload.split("|").map((s) => s.trim());
+        const need = list.split(",").map((s) => s.trim()).filter(Boolean);
+        if (!(ast.callArgs?.[fn] ?? []).some((args) => need.every((n) => args.includes(n)))) return { ok: false, why: `no call ${fn}(${need.join(",")})` };
+        break;
+      }
+      case "require_params": {
+        const [fn, list] = payload.split("|").map((s) => s.trim());
+        const info = ast.defInfo?.[fn];
+        const missing = list.split(",").map((s) => s.trim()).filter((n) => !info?.params.includes(n) || !info?.names.includes(n));
+        if (missing.length) return { ok: false, why: `def ${fn} lacks/ignores ${missing.join(",")}` };
+        break;
+      }
       default:
         return { ok: false, why: `op ${op} is not modelled by pyblocks-check` };
     }

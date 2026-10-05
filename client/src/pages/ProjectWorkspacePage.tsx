@@ -362,7 +362,7 @@ export function ProjectWorkspacePage() {
   const pyValidatorRef = useRef<string | undefined>(undefined);
   const runPyLive = useCallback(async (code: string, answers: string[]): Promise<PyRun | null> => {
     try {
-      const r = await runPython(code, [], { stdin: answers, maxOutputLines: 200 });
+      const r = await runPython(code, [], { stdin: answers, maxOutputLines: 200, maxSteps: 200_000 });
       // Live runs never grade, but the sheet must not say "Looks right!" when
       // the rows match only because the PREVIOUS step's program prints them.
       const v = pyValidatorRef.current;
@@ -1140,7 +1140,7 @@ export function ProjectWorkspacePage() {
         installedAgentRuntime = true;
       }
 
-      const result = await runPython(code, inputFiles, pyBlockTask && stdinAnswers ? { stdin: stdinAnswers, maxOutputLines: 400 } : {});
+      const result = await runPython(code, inputFiles, pyBlockTask && stdinAnswers ? { stdin: stdinAnswers, maxOutputLines: 400, maxSteps: 400_000 } : {});
       const entries: ConsoleEntry[] = [];
       if (result.stdout) entries.push({ kind: "stdout", text: result.stdout, ts: Date.now() });
       if (result.stderr) entries.push({ kind: "stderr", text: result.stderr, ts: Date.now() });
@@ -1155,7 +1155,7 @@ export function ProjectWorkspacePage() {
         // Machine lessons: the sheet only says "Jammed"; the reason in plain
         // words sits under the traceback, in the one place output lives.
         const last = result.traceback.trim().split("\n").pop() ?? "";
-        const plain = lesson?.pyMachine ? errorHint(last) : null;
+        const plain = lesson?.pyMachine ? errorHint(/^Run stopped/.test(result.traceback) ? result.traceback : last, code) : null;
         if (plain) entries.push({ kind: "info", text: `💡 ${plain}`, ts: Date.now() });
       }
 
@@ -1261,9 +1261,10 @@ export function ProjectWorkspacePage() {
           if (!sheet.complete) {
             verdict.ok = false;
             verdict.message = sheet.why;
-          } else if (!verdict.ok) {
+          } else if (!verdict.ok && !/INSIDE .*mouth|as ingredients|needs Anya's answers/.test(verdict.message ?? "")) {
             // Rows right, structure missing (e.g. no def yet): the validator's own
             // wording is written for older coders; say what is actually wrong.
+            // (The def-structure ops already say exactly that, in kid words.)
             verdict.message = "the rows look right, but this step's new block is missing.";
           }
         }
