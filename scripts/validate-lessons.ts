@@ -41,6 +41,7 @@ function readDiagramKeys(root: string): Set<string> {
     "client/src/components/concepts/LinearDiagrams.tsx",
     "client/src/components/concepts/DoodleDiagrams.tsx",
   "client/src/components/concepts/DoodleStoryDiagrams.tsx",
+    "client/src/components/concepts/TtmDiagrams.tsx",
   ];
   const keys = new Set<string>();
   for (const f of files) {
@@ -151,6 +152,10 @@ function main(): number {
       "client/src/data/projects/blip-l3-train-test-slides.ts",
       "client/src/data/projects/blip-l4-new-eyes-slides.ts",
       "client/src/data/projects/blip-l5-break-it-slides.ts",
+      "client/src/data/projects/blip-l6-unfair-slides.ts",
+      "client/src/data/projects/blip-l7-ghosts-slides.ts",
+      "client/src/data/projects/blip-l8-ghost-map-slides.ts",
+      "client/src/data/projects/blip-l9-drop-day-slides.ts",
       "client/src/data/concepts/registry.json",
       "client/src/data/modules/how-ai-works.json",
       "client/src/components/concepts/BlipDiagrams.tsx",
@@ -194,6 +199,10 @@ function main(): number {
       "client/src/data/projects/blip-l3-train-test-slides.ts",
       "client/src/data/projects/blip-l4-new-eyes-slides.ts",
       "client/src/data/projects/blip-l5-break-it-slides.ts",
+      "client/src/data/projects/blip-l6-unfair-slides.ts",
+      "client/src/data/projects/blip-l7-ghosts-slides.ts",
+      "client/src/data/projects/blip-l8-ghost-map-slides.ts",
+      "client/src/data/projects/blip-l9-drop-day-slides.ts",
       "client/src/data/concepts/registry.json",
       "client/src/data/modules/how-ai-works.json",
       "client/src/components/concepts/BlipDiagrams.tsx",

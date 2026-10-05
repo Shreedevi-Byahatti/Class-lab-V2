@@ -52,6 +52,12 @@ export type BlipSlots = {
   aiStudioDrawings?: BlipCard[];
   trainerBest?: Record<string, number>;
   trainerMisses?: Record<string, { n: number; gotEmoji: string; expEmoji: string }>;
+  /** L7's Ghost Journal, per belt card: what Hatch called it, how close its
+   *  word read, and whether the child caught it. The Ghost Map's raw feed. */
+  /** L8's latest confusion grid (rows = true class, columns = what Hatch
+   *  said). The Ghost Map draws it. */
+  ghostGrid?: { classes: { id: string; emoji: string; label: string }[]; counts: Record<string, Record<string, number>> };
+  ghostJournal?: Record<string, { gotEmoji: string; word: string; ok: boolean; childSaidRight: boolean; ghost: boolean }>;
 };
 
 export function isBlipProject(id: string): boolean {
@@ -97,6 +103,38 @@ export function mergeBlipCards(...sources: (BlipCard[] | undefined)[]): BlipCard
 export function mergeBlipCardSlots(...sources: (BlipCard[] | undefined)[]): BlipCard[] | undefined {
   const out = mergeBlipCards(...sources);
   return out.length ? out : undefined;
+}
+
+/** The trainer's own slots, merged server <-> local on load. They were missing
+ *  from the account-path merge (an explicit field list, store.ts loadProject),
+ *  so a reload on a teacher or account device silently dropped the score
+ *  ladder, the misread-card ledger, the Ghost Journal and the grid: the same
+ *  class of loss the art-decision slots had (review 2026-09-15). Rules keep
+ *  everything either side knows:
+ *    trainerBest  per step, the higher score
+ *    trainerLast  per step, this device (it ran last here)
+ *    trainerMisses per card, the larger count (the rail's own rule)
+ *    ghostJournal per card, this device
+ *    ghostGrid    this device, else the server's
+ *  A slot neither side has stays ABSENT, so rows outside the module never
+ *  gain an empty map. */
+export function mergeTrainerSlots(server: BlipSlots & { trainerLast?: Record<string, number> } | null | undefined, local: BlipSlots & { trainerLast?: Record<string, number> } | null | undefined) {
+  const out: Pick<BlipSlots, "trainerBest" | "trainerMisses" | "ghostJournal" | "ghostGrid"> & { trainerLast?: Record<string, number> } = {};
+  if (server?.trainerBest || local?.trainerBest) {
+    const best: Record<string, number> = { ...(server?.trainerBest ?? {}) };
+    for (const [k, v] of Object.entries(local?.trainerBest ?? {})) best[k] = Math.max(best[k] ?? -1, v);
+    out.trainerBest = best;
+  }
+  if (server?.trainerLast || local?.trainerLast) out.trainerLast = { ...(server?.trainerLast ?? {}), ...(local?.trainerLast ?? {}) };
+  if (server?.trainerMisses || local?.trainerMisses) {
+    const m = { ...(server?.trainerMisses ?? {}) };
+    for (const [k, v] of Object.entries(local?.trainerMisses ?? {})) if (!m[k] || v.n > m[k].n) m[k] = v;
+    out.trainerMisses = m;
+  }
+  if (server?.ghostJournal || local?.ghostJournal) out.ghostJournal = { ...(server?.ghostJournal ?? {}), ...(local?.ghostJournal ?? {}) };
+  const grid = local?.ghostGrid ?? server?.ghostGrid;
+  if (grid) out.ghostGrid = grid;
+  return out;
 }
 
 /** Every card the child has drawn and labelled anywhere in the module, in

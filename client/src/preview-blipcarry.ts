@@ -14,7 +14,7 @@
  *
  * Open /preview-blipcarry.html, or let scripts/blipcarry-check.mjs drive it.
  */
-import { resolveBlipCards, type BlipCard } from "./lib/blipCarry";
+import { resolveBlipCards, BLIP_LESSON_IDS, type BlipCard } from "./lib/blipCarry";
 
 const lines: string[] = [];
 let failures = 0;
@@ -90,8 +90,11 @@ async function main() {
   await st().loadBlipCarry("blip-l2-feed-it");
   const cardsAfter = resolveBlipCards("blip-l2-feed-it", undefined, st().projects, st().blipCarry) ?? [];
   check("the cards a child drew reach a second device", cardsAfter.length === 3, `${cardsAfter.length} of 3`);
-  check("it asked for the four siblings and only those",
-    calls.length === 4 && !calls.some((c) => c.includes("blip-l2-feed-it")),
+  // Every OTHER lesson of the module, however many there are: the module
+  // grows (L6 made it five), and a hardcoded four went red on a correct fetch.
+  const siblings = BLIP_LESSON_IDS.filter((id) => id !== "blip-l2-feed-it");
+  check(`it asked for the ${siblings.length} siblings and only those`,
+    calls.length === siblings.length && siblings.every((id) => calls.some((c) => c.includes(`projectId=${id}`))) && !calls.some((c) => c.includes("blip-l2-feed-it")),
     calls.join(" | "));
 
   // ── B. Lesson order: this lesson's own cards must survive the cap ────────
@@ -185,6 +188,19 @@ async function main() {
   const carriedMisses = st().blipCarry["blip-l2-feed-it"]?.trainerMisses ?? {};
   check("a lesson's misread cards travel with its drawings", carriedMisses["l2tray-robot-2"]?.n === 3, JSON.stringify(carriedMisses));
   check("and so do its best tray scores", st().blipCarry["blip-l2-feed-it"]?.trainerBest?.["tricky-ones"] === 7);
+
+  // L7's Ghost Journal feeds the Ghost Map, and L8 is often played on a
+  // different device from L7: the journal has to travel like the misses do.
+  useStore.setState({ blipCarry: {} });
+  serverRows = {
+    "blip-l7-ghosts": {
+      aiStudioDrawings: [card("robot", 7)],
+      ghostJournal: { "l7shift-else-3": { gotEmoji: "🤖", word: "close", ok: false, childSaidRight: true, ghost: true } },
+    },
+  };
+  await st().loadBlipCarry("blip-l2-feed-it");
+  const carriedJournal = st().blipCarry["blip-l7-ghosts"]?.ghostJournal ?? {};
+  check("a lesson's Ghost Journal travels to another device", carriedJournal["l7shift-else-3"]?.ghost === true, JSON.stringify(carriedJournal));
 
   lines.push("", failures === 0 ? "— logic: all pass —" : `— logic: ${failures} FAILED —`);
   out.textContent = lines.join("\n");

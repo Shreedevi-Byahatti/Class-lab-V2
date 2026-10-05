@@ -23,7 +23,7 @@ const PORT = process.env.PORT || "5174";
 const { requirePreviewServer } = await import("./lib/preflight-preview.mjs");
 await requirePreviewServer(PORT);
 const EXEC = process.env.CHROMIUM || "/opt/pw-browsers/chromium";
-const ALL = ["blip-l1-hatch", "blip-l2-feed-it", "blip-l3-train-test", "blip-l4-new-eyes", "blip-l5-break-it"];
+const ALL = ["blip-l1-hatch", "blip-l2-feed-it", "blip-l3-train-test", "blip-l4-new-eyes", "blip-l5-break-it", "blip-l6-unfair", "blip-l7-ghosts", "blip-l8-ghost-map", "blip-l9-drop-day"];
 // LESSON=blip-l3-train-test runs one lesson — a full sweep of 30 steps takes
 // longer than most command timeouts allow.
 const LESSONS = process.env.LESSON ? [process.env.LESSON] : ALL;
@@ -35,7 +35,9 @@ const proj = (id) => JSON.parse(readFileSync(new URL(`../client/src/data/project
 // read from a checked-in file, so it can never drift from the real packs.
 const tagRaw = execFileSync("pnpm",
   ["-F", "@class-lab/api", "exec", "tsx", "../scripts/gen-tagmap.ts"],
-  { encoding: "utf8", cwd: new URL("..", import.meta.url).pathname });
+  // The map carries every tray's strokes, and past L6 it outgrew the 1 MB
+  // default buffer (ENOBUFS, nothing played). 64 MB is headroom, not a target.
+  { encoding: "utf8", cwd: new URL("..", import.meta.url).pathname, maxBuffer: 64 * 1024 * 1024 });
 const TAGS = JSON.parse(tagRaw.slice(tagRaw.indexOf("{")));
 
 const rows = [];
@@ -134,7 +136,19 @@ for (const lessonId of LESSONS) {
           if (!focusMoved) { fails++; note.push("FOCUS LOST after TRAIN"); }
         }
       };
-      const tray = async () => { const b = p.getByText(/Run the tray →/).first(); if (await b.count()) { await b.click({ timeout: 15000 }).catch(() => {}); await p.waitForTimeout(430 * 14 + 900); } };
+      // Wait for the run to FINISH rather than a fixed pause: a fixed 7s
+      // covered a 12-card tray and silently read L8's 24-card grid half-run.
+      const tray = async () => {
+        const b = p.getByText(/Run the tray →/).first();
+        if (!(await b.count())) return;
+        await b.click({ timeout: 15000 }).catch(() => {});
+        // The old fixed pause stays as the floor: the focused benches (L1, L3,
+        // L4, L5) never print Testing..., so the finish check alone read them
+        // mid-run. The check on top covers trays longer than the floor.
+        await p.waitForTimeout(430 * 14 + 900);
+        await p.waitForFunction(() => ![...document.querySelectorAll("button")].some((e) => /Testing…/.test(e.textContent || "")), { timeout: 30000 }).catch(() => {});
+        await p.waitForTimeout(600);
+      };
       const feedAll = async () => { let n = 0;
         if (sc.mission === "collect") {
           const target = sc.classes.find((c) => c.id === sc.collectionClass);
@@ -185,6 +199,29 @@ for (const lessonId of LESSONS) {
       // tray once: beforeAfter wants a "before", requireFailFirst wants them to
       // feel the flop. Feeding before that run silently does nothing.
       if (g.beforeAfter || g.requireFailFirst || g.sabotage) { await train(); await tray(); }
+      // THE CENSUS (L6): the crate stays shut until it is read. Read it the
+      // way a child does: open the kinds, then tap the shelf whose kinds list
+      // has ONE entry. The shelf's accessible name is that list, so this reads
+      // the same evidence the child sees, never the answer key.
+      if (g.census) {
+        const locked = await p.locator('button[aria-label="feed card"]:not([disabled])').count();
+        if (locked) { fails++; note.push("CRATE OPEN BEFORE THE CENSUS WAS READ"); }
+        const open = p.getByRole("button", { name: "Now look at the kinds →" });
+        if (!(await open.count())) { fails++; note.push("MISSING census 'look at the kinds'"); }
+        else {
+          await open.click({ timeout: 4000 }).catch(() => {});
+          await p.waitForTimeout(250);
+          const shelves = p.getByRole("button", { name: / shelf: / });
+          let picked = false;
+          for (let i = 0; i < (await shelves.count()); i++) {
+            const name = (await shelves.nth(i).getAttribute("aria-label")) ?? "";
+            if (!name.split(": ")[1]?.includes(",")) { await shelves.nth(i).click({ timeout: 4000 }).catch(() => {}); picked = true; break; }
+          }
+          await p.waitForTimeout(250);
+          if (!picked || !(await p.getByText("Census read: you found the one-kind shelf").count())) { fails++; note.push("CENSUS NOT SOLVED"); }
+          else note.push("census read");
+        }
+      }
       const fed = await feedAll();
       await shot("fed");
 
@@ -272,6 +309,35 @@ for (const lessonId of LESSONS) {
       }
 
       await train(); await tray();
+
+      // L7's encore: show your own drawings and check each answer.
+      if (g.showMin) {
+        for (let n = 0; n < g.showMin; n++) {
+          if (!(await doodle(n))) break;
+          const show = p.getByRole("button", { name: /^Show .* 👀$/ });
+          if (await show.count()) { await show.first().click({ timeout: 4000 }).catch(() => {}); await p.waitForTimeout(300); }
+          const mark = p.getByRole("button", { name: /got my drawing (right|wrong)/ }).nth(n % 2);
+          if (await mark.count()) { await mark.click({ timeout: 4000 }).catch(() => {}); await p.waitForTimeout(250); }
+        }
+        note.push(`showed ${g.showMin}`);
+      }
+
+      // L8's grid: read it the way a child does, the biggest number off the
+      // green line, from the cells' own accessible names.
+      if (g.gridRead || g.gridImprove) {
+        const readCell = async () => {
+          const cells = p.getByRole("button", { name: / read as .*: \d+$/ });
+          let best = -1, bestN = -1;
+          for (let i = 0; i < (await cells.count()); i++) {
+            const n = Number(((await cells.nth(i).getAttribute("aria-label")) ?? "").match(/: (\d+)$/)?.[1] ?? -1);
+            if (n > bestN) { bestN = n; best = i; }
+          }
+          if (best >= 0) { await cells.nth(best).click({ timeout: 4000 }).catch(() => {}); await p.waitForTimeout(300); }
+          return bestN;
+        };
+        if (g.gridRead) note.push(`worst pair ${await readCell()}`);
+        if (g.gridImprove) note.push("re-gridded");
+      }
 
       if (g.readWallWrong) {
         // the confident-lying hunt: among the ✗ tiles, tap the BRIGHTEST band

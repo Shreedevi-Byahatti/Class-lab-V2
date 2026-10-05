@@ -1,0 +1,1293 @@
+{
+  "id": "times-table-machine",
+  "status": "published",
+  "title": "The Times-Table Machine 🧮",
+  "subtitle": "Snap real Python blocks together and build Anya a machine that writes any times table before she can blink.",
+  "ageBand": "5-6",
+  "estimatedMinutes": 30,
+  "thumbnail": "/demo/ttm/onb-5-machine.webp",
+  "sidebarMode": "codeLab",
+  "outputInRail": true,
+  "pyMachine": {
+    "title": "Times-Table Machine",
+    "persona": "Anya",
+    "answers": [
+      "7",
+      "3",
+      "8"
+    ]
+  },
+  "outcomes": {
+    "skills": [
+      "Build a working Python program from blocks and read the real code it makes",
+      "Take a number from the user with input( ) and keep it in a variable",
+      "Repeat a line with a for loop over a range",
+      "Write a function once and call it with different numbers",
+      "Keep many answers in a list"
+    ],
+    "concepts": [
+      "print( )",
+      "Variables",
+      "input( ) and int( )",
+      "for loops and range( )",
+      "Functions and parameters",
+      "Lists"
+    ],
+    "tools": [
+      "Python",
+      "ClassLab block canvas"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "anyas-homework",
+      "title": "The plan",
+      "stepType": "story",
+      "estimatedMinutes": 3,
+      "conceptIds": [],
+      "instructions": "Tap through the story, then press Next.",
+      "theory": {
+        "title": "The plan",
+        "body": "Anya has to write out a times table by hand, every night. Her big cousin Arjun has a better idea.",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/demo/ttm/p-blueprint.png",
+            "imageDescription": "Arjun and Anya lean over a blueprint of the Machine spread across the workbench under a lamp.",
+            "caption": "First, the plan.",
+            "say": "Arjun spreads the blueprint across the bench: a box that asks Anya which table she wants, a printer that writes every row, and a tray that keeps the answers. Anya is already choosing her first table."
+          },
+          {
+            "type": "story",
+            "image": "/demo/ttm/p-silent.png",
+            "imageDescription": "The finished Machine stands dark and silent, plugged into Arjun's laptop, as Arjun and Anya face it.",
+            "caption": "Built. But silent.",
+            "say": "The Machine is built, but it cannot do a single thing yet. A machine only follows instructions, and it has none. Your blocks will be its instructions, one line at a time."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Your six Python ideas",
+              "text": "One idea at a time, and the Machine grows.",
+              "points": [
+                "🖨️ print: the Machine speaks",
+                "⌨️ input: the Machine asks Anya",
+                "🔁 for: the Machine repeats",
+                "🧰 def: the Machine gets a recipe",
+                "🎚️ range: the Machine picks the rows",
+                "📋 lists: the Machine keeps the answers"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "say-hello",
+      "title": "Switch it on",
+      "stepType": "practice",
+      "difficulty": "easy",
+      "estimatedMinutes": 3,
+      "introducesConcept": "print",
+      "conceptIds": [
+        "print"
+      ],
+      "whatYoullLearn": "print( ) puts words on the screen.",
+      "instructions": "Open **🖨️ Print**. Drag **print( \" \" )** under **# Start code here** and type your machine's name in the quotes. Watch Anya's sheet, then tap **▶ Run & Check**.",
+      "blockCanvas": {
+        "toolbox": "py-basics"
+      },
+      "pySheet": {
+        "goal": "name"
+      },
+      "hints": [
+        "Tap the 🖨️ Print drawer on the left.",
+        "Drag print( \" \" ) until it clicks in UNDER # Start code here.",
+        "Type Times-Table Machine between the quotes, then tap ▶ Run & Check."
+      ],
+      "validator": "require_call:print && stdout_regex:\\S",
+      "success": "It printed its name! Hello, Machine.",
+      "solutionBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "py_start",
+              "id": "start",
+              "x": 24,
+              "y": 24,
+              "next": {
+                "block": {
+                  "type": "py_print_text",
+                  "fields": {
+                    "TEXT": "Times-Table Machine"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "py_start",
+              "id": "start",
+              "x": 24,
+              "y": 24
+            }
+          ]
+        }
+      },
+      "teacherKey": {
+        "teaches": "print shows whatever is inside the quotes, exactly as typed."
+      },
+      "theory": {
+        "title": "Switch it on",
+        "body": "A new machine needs a name, and it needs to say it. In Python, a program speaks with print.",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/demo/ttm/p-wake.png",
+            "imageDescription": "Arjun throws the Machine's power switch; its lamps and teal visor flare on while Anya watches.",
+            "caption": "Switch the Machine on.",
+            "say": "Every machine starts by saying hello. In Python, a program speaks with print."
+          },
+          {
+            "type": "story",
+            "image": "/demo/ttm/p-hello.png",
+            "imageDescription": "The Machine's blank name plate lights up gold; Anya gasps and Arjun points at it.",
+            "caption": "Give it a name to say.",
+            "say": "A machine should say hello. Arjun wants the name plate to light up with the Machine's own name. To make a computer show words, you use print."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "**print( )** shows words",
+              "text": "Whatever is inside the quotes appears on Anya's sheet, exactly as you typed it.",
+              "diagram": "ttm-print",
+              "layout": "wide"
+            }
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "This is the real block",
+              "text": "Drag **print( \" \" )** under **# Start code here** and type your machine's name.",
+              "blocks": {
+                "blocks": {
+                  "languageVersion": 0,
+                  "blocks": [
+                    {
+                      "type": "py_print_text",
+                      "fields": {
+                        "TEXT": "Times-Table Machine"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "let-anya-choose",
+      "title": "The Machine asks",
+      "stepType": "practice",
+      "difficulty": "easy",
+      "estimatedMinutes": 4,
+      "introducesConcept": "user-input",
+      "conceptIds": [
+        "user-input",
+        "variables"
+      ],
+      "whatYoullLearn": "input( ) asks a question; a variable remembers the answer.",
+      "instructions": "From **⌨️ Input**, drag **number = int(input( \"Which table? \" ))** under your name. From **🖨️ Print**, drag the ready-made table-row **print** under it. Change Anya's number on the sheet and watch row 1 change, then tap **▶ Run & Check**.",
+      "blockCanvas": {
+        "toolbox": "py-input"
+      },
+      "pySheet": {
+        "goal": "row1"
+      },
+      "hints": [
+        "Open ⌨️ Input and drag number = int(input( \"Which table? \" )) under your name line.",
+        "Open 🖨️ Print and drag the long print block, the one ending number * 1, under the input.",
+        "Anya's box is on the sheet. Try 8 in it, then tap ▶ Run & Check."
+      ],
+      "validator": "require_call:input && require_call:print && stdout_regex:-?\\d+ x 1 = -?\\d+",
+      "success": "It asked ME, then wrote the first row!",
+      "solutionBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "py_start",
+              "id": "start",
+              "x": 24,
+              "y": 24,
+              "next": {
+                "block": {
+                  "type": "py_print_text",
+                  "fields": {
+                    "TEXT": "Times-Table Machine"
+                  },
+                  "next": {
+                    "block": {
+                      "type": "py_input_int",
+                      "fields": {
+                        "NAME": "number",
+                        "PROMPT": "Which table? "
+                      },
+                      "next": {
+                        "block": {
+                          "type": "py_print",
+                          "fields": {
+                            "EXPR": "number, \"x\", 1, \"=\", number * 1"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "teacherKey": {
+        "teaches": "input asks and waits; the variable number remembers the answer; int makes it a number."
+      },
+      "theory": {
+        "title": "The Machine asks",
+        "body": "Anya cannot change your code, so the Machine has to ask her which table she wants, and remember her answer.",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/demo/ttm/p-asks.png",
+            "imageDescription": "The Machine turns its visor toward Anya, who presses a key on its keypad; Arjun watches from his laptop.",
+            "caption": "The Machine asks Anya.",
+            "say": "Anya cannot change your code. So the Machine has to ask her which table she wants, and remember what she says."
+          },
+          {
+            "type": "story",
+            "image": "/demo/ttm/p-box.png",
+            "imageDescription": "Arjun opens the Machine's front door; Anya drops a shining marble into a glowing glass box inside.",
+            "caption": "A box that remembers.",
+            "say": "Anya's answer has to go somewhere. Inside the Machine is a box with a name on it. Put her number in, and the Machine remembers it for later."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "**input( )** asks, a **variable** remembers",
+              "text": "Anya's answer goes into a box called **number**. **int( )** turns her typing into a number the Machine can multiply.",
+              "diagram": "ttm-input",
+              "layout": "wide"
+            }
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "These are the real blocks",
+              "text": "The question goes in first. Then the row that uses **number**.",
+              "blocks": {
+                "blocks": {
+                  "languageVersion": 0,
+                  "blocks": [
+                    {
+                      "type": "py_input_int",
+                      "fields": {
+                        "NAME": "number",
+                        "PROMPT": "Which table? "
+                      },
+                      "next": {
+                        "block": {
+                          "type": "py_print",
+                          "fields": {
+                            "EXPR": "number, \"x\", 1, \"=\", number * 1"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "ten-lines-in-one",
+      "title": "Ten lines in one",
+      "stepType": "practice",
+      "difficulty": "medium",
+      "estimatedMinutes": 4,
+      "introducesConcept": "loops-for",
+      "conceptIds": [
+        "loops-for",
+        "range"
+      ],
+      "whatYoullLearn": "A for loop repeats a line; i counts the rows.",
+      "instructions": "Drag the row-1 **print** to the bin. From **🔁 Loops**, drag **for i in range( 1, 11 ):** under the input, then drop the loop's **print( … i … )** inside its mouth. All ten rows fill in. Tap **▶ Run & Check**: that is Machine v1!",
+      "blockCanvas": {
+        "toolbox": "py-loops"
+      },
+      "pySheet": {
+        "goal": "table"
+      },
+      "hints": [
+        "Drag the print that ends with number * 1 onto the bin. Only that one line goes.",
+        "Open 🔁 Loops. Drag for i in range( 1, 11 ): under the input line.",
+        "Drag the loop's print, the one with i in it, INSIDE the loop's mouth. Ten rows appear."
+      ],
+      "validator": "require_construct:for && require_call:input && stdout_contains_all:x 10 = && stdout_regex:^(?![\\s\\S]*x 1 =[\\s\\S]*x 1 =)",
+      "success": "The WHOLE table, and I didn't write a single line! Machine v1 works.",
+      "solutionBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "py_start",
+              "id": "start",
+              "x": 24,
+              "y": 24,
+              "next": {
+                "block": {
+                  "type": "py_print_text",
+                  "fields": {
+                    "TEXT": "Times-Table Machine"
+                  },
+                  "next": {
+                    "block": {
+                      "type": "py_input_int",
+                      "fields": {
+                        "NAME": "number",
+                        "PROMPT": "Which table? "
+                      },
+                      "next": {
+                        "block": {
+                          "type": "py_for_range",
+                          "fields": {
+                            "VAR": "i",
+                            "ARGS": "1, 11"
+                          },
+                          "inputs": {
+                            "BODY": {
+                              "block": {
+                                "type": "py_print",
+                                "fields": {
+                                  "EXPR": "number, \"x\", i, \"=\", number * i"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "teacherKey": {
+        "teaches": "for repeats the lines inside it; range(1, 11) gives i the values 1 to 10."
+      },
+      "theory": {
+        "title": "Ten lines in one",
+        "body": "One row is not homework. Anya needs all ten. You could stack ten print blocks, or you could tell the Machine to repeat.",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/demo/ttm/p-tired.png",
+            "imageDescription": "At 2 a.m. Arjun slumps at his desk under a wall of identical orange cards while Anya raises an eyebrow.",
+            "caption": "Ten print blocks?\nToo many!",
+            "say": "Arjun tried it the long way: one print block for every row. Ten blocks, ten times the work, and one typo breaks it. There must be a better way."
+          },
+          {
+            "type": "story",
+            "image": "/demo/ttm/p-loop.png",
+            "imageDescription": "The Machine shoots out a long strip of ten rows looping through the air; Anya counts them.",
+            "caption": "One line.\nTen times.",
+            "say": "One row is not homework, Anya needs all ten. You could stack ten print blocks. Or you could tell the Machine to repeat one line ten times."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "**for** repeats",
+              "text": "**for i in range(1, 11)** runs the lines inside it ten times, with **i** counting 1, 2, 3, up to 10.",
+              "diagram": "ttm-loop",
+              "layout": "wide"
+            }
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "These are the real blocks",
+              "text": "The print goes INSIDE the loop's mouth, so it runs every time round.",
+              "blocks": {
+                "blocks": {
+                  "languageVersion": 0,
+                  "blocks": [
+                    {
+                      "type": "py_for_range",
+                      "fields": {
+                        "VAR": "i",
+                        "ARGS": "1, 11"
+                      },
+                      "inputs": {
+                        "BODY": {
+                          "block": {
+                            "type": "py_print",
+                            "fields": {
+                              "EXPR": "number, \"x\", i, \"=\", number * i"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "machine-v1-check",
+      "title": "Machine v1 works",
+      "stepType": "checkpoint",
+      "estimatedMinutes": 2,
+      "conceptIds": [
+        "range",
+        "loops-for",
+        "user-input",
+        "variables",
+        "print"
+      ],
+      "instructions": "Three quick questions, then Machine v1 is official.",
+      "teacherKey": {
+        "teaches": "range stops before its second number; int turns typed text into a number; print swaps variables for their values."
+      },
+      "theory": {
+        "title": "Machine v1 works",
+        "body": "Machine v1 prints any times table Anya asks for. Three quick questions to make it official.",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/demo/ttm/p-check.png",
+            "imageDescription": "The Machine stands under a spotlight while Anya inspects a printout with a magnifying glass and Arjun holds a tablet.",
+            "caption": "Test day for\nMachine v1.",
+            "say": "Before the Machine gets its upgrade, Anya tests it. Three quick questions. Get them right and Machine v1 is official."
+          },
+          {
+            "type": "question",
+            "concept": "range",
+            "caption": "How many rows does **for i in range(1, 11):** print?",
+            "options": [
+              {
+                "label": "11 rows, from 1 up to 11",
+                "correct": false,
+                "feedback": "Close! range stops just BEFORE 11, so the last row is x 10.",
+                "misconception": "thinks the stop value is included"
+              },
+              {
+                "label": "10 rows, from 1 up to 10",
+                "correct": true,
+                "feedback": "Yes. range stops just before the second number: 1 to 10 is ten times round."
+              },
+              {
+                "label": "1 row, with i = 11",
+                "correct": false,
+                "feedback": "The loop runs once for EACH number in the range, not once in total.",
+                "misconception": "does not see iteration"
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "concept": "user-input",
+            "caption": "Why is Anya's answer wrapped in **int( )**?",
+            "options": [
+              {
+                "label": "int makes the question appear",
+                "correct": false,
+                "feedback": "input shows the question. int only changes what comes back.",
+                "misconception": "confuses the prompt with the conversion"
+              },
+              {
+                "label": "It is decoration, Python does not need it",
+                "correct": false,
+                "feedback": "Without it, \"7\" * 3 gives 777, not 21. int is needed.",
+                "misconception": "does not tell text from numbers"
+              },
+              {
+                "label": "input gives back text, and int turns it into a number",
+                "correct": true,
+                "feedback": "Exactly. Anya types characters, and int makes them a number the Machine can multiply."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "concept": "print",
+            "caption": "number is 7. What does this line show?\nprint(number, \"x\", 1, \"=\", number * 1)",
+            "options": [
+              {
+                "label": "7 x 1 = 7",
+                "correct": true,
+                "feedback": "Yes. The words in quotes print as they are; number and number * 1 are swapped for their values."
+              },
+              {
+                "label": "number x 1 = number * 1",
+                "correct": false,
+                "feedback": "No quotes means Python works it out first: number becomes 7.",
+                "misconception": "thinks variable names print literally"
+              },
+              {
+                "label": "7",
+                "correct": false,
+                "feedback": "print shows every part you give it, separated by spaces.",
+                "misconception": "thinks print shows only the first value"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "build-the-function",
+      "title": "Give it a recipe",
+      "stepType": "practice",
+      "difficulty": "medium",
+      "estimatedMinutes": 4,
+      "introducesConcept": "functions",
+      "conceptIds": [
+        "functions"
+      ],
+      "whatYoullLearn": "def writes a named recipe; calling it runs it.",
+      "instructions": "From **🧰 Functions**, drag **def print_table( number ):** onto the empty space. Move your **for** loop into the def's mouth. Drag the def, loop and all, back under the input. Then drag **print_table( number )** to the very bottom, outside the def. Tap **▶ Run & Check**.",
+      "blockCanvas": {
+        "toolbox": "py-functions"
+      },
+      "pySheet": {
+        "goal": "table"
+      },
+      "hints": [
+        "Drop def print_table( number ): on the empty space first. It is fine that it isn't snapped in yet.",
+        "Drag your for loop into the def's mouth (the print comes with it). Then drag the def back under the input.",
+        "Drag print_table( number ) to the bottom, OUTSIDE the def. No call, no table."
+      ],
+      "validator": "require_def:print_table && require_call:print_table && require_construct:for && stdout_contains_all:x 10 = && stdout_regex:^(?![\\s\\S]*x 1 =[\\s\\S]*x 1 =) && require_in_def:print_table|for",
+      "success": "Same table, but now the recipe has a name!",
+      "solutionBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "py_start",
+              "id": "start",
+              "x": 24,
+              "y": 24,
+              "next": {
+                "block": {
+                  "type": "py_print_text",
+                  "fields": {
+                    "TEXT": "Times-Table Machine"
+                  },
+                  "next": {
+                    "block": {
+                      "type": "py_input_int",
+                      "fields": {
+                        "NAME": "number",
+                        "PROMPT": "Which table? "
+                      },
+                      "next": {
+                        "block": {
+                          "type": "py_def",
+                          "fields": {
+                            "NAME": "print_table",
+                            "PARAMS": "number"
+                          },
+                          "inputs": {
+                            "BODY": {
+                              "block": {
+                                "type": "py_for_range",
+                                "fields": {
+                                  "VAR": "i",
+                                  "ARGS": "1, 11"
+                                },
+                                "inputs": {
+                                  "BODY": {
+                                    "block": {
+                                      "type": "py_print",
+                                      "fields": {
+                                        "EXPR": "number, \"x\", i, \"=\", number * i"
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "next": {
+                            "block": {
+                              "type": "py_call",
+                              "fields": {
+                                "NAME": "print_table",
+                                "ARGS": "number"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "teacherKey": {
+        "teaches": "def names a recipe and does not run it; calling print_table(number) runs it."
+      },
+      "theory": {
+        "title": "Give it a recipe",
+        "body": "One recipe, any table. Programmers do not copy code, they give it a name.",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/demo/ttm/p-many.png",
+            "imageDescription": "Anya holds three worksheets up to the Machine, whose visor flashes red as smoke rises from a vent.",
+            "caption": "Three tables\nat once?",
+            "say": "Now Anya has three tables to do. Building the whole loop three times would make a very long program. The Machine needs one recipe it can use again and again."
+          },
+          {
+            "type": "story",
+            "image": "/demo/ttm/p-recipe.png",
+            "imageDescription": "Arjun slides a glowing recipe card into the Machine; two tied rolls of tables sit beside it.",
+            "caption": "One recipe.\nAny table.",
+            "say": "One recipe makes any table: the sevens tonight, the twos and the nines tomorrow. Programmers never copy code around. They wrap it up and give it a name."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "**def** names a recipe",
+              "text": "**def print_table(number):** writes the recipe down. Nothing prints until you **call** it: **print_table(number)**.",
+              "diagram": "ttm-def",
+              "layout": "wide"
+            }
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "These are the real blocks",
+              "text": "The loop goes INSIDE the def. The call goes at the bottom, outside it.",
+              "blocks": {
+                "blocks": {
+                  "languageVersion": 0,
+                  "blocks": [
+                    {
+                      "type": "py_def",
+                      "fields": {
+                        "NAME": "print_table",
+                        "PARAMS": "number"
+                      },
+                      "inputs": {
+                        "BODY": {
+                          "block": {
+                            "type": "py_for_range",
+                            "fields": {
+                              "VAR": "i",
+                              "ARGS": "1, 11"
+                            },
+                            "inputs": {
+                              "BODY": {
+                                "block": {
+                                  "type": "py_print",
+                                  "fields": {
+                                    "EXPR": "number, \"x\", i, \"=\", number * i"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "next": {
+                        "block": {
+                          "type": "py_call",
+                          "fields": {
+                            "NAME": "print_table",
+                            "ARGS": "number"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "type": "question",
+            "concept": "functions",
+            "caption": "Your def is in place, but the sheet is empty. What is missing?",
+            "options": [
+              {
+                "label": "Another for loop",
+                "correct": false,
+                "feedback": "The loop is already inside the recipe. A recipe does nothing until someone asks for it.",
+                "misconception": "thinks a definition runs by itself"
+              },
+              {
+                "label": "The call, print_table(number), under the def",
+                "correct": true,
+                "feedback": "Yes. def only writes the recipe down. The call runs it."
+              },
+              {
+                "label": "A second def",
+                "correct": false,
+                "feedback": "One recipe is enough. It just needs calling.",
+                "misconception": "thinks more definitions produce output"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "any-part-of-the-table",
+      "title": "Any part of it",
+      "stepType": "practice",
+      "difficulty": "medium",
+      "estimatedMinutes": 4,
+      "introducesConcept": "function-args",
+      "conceptIds": [
+        "function-args",
+        "range",
+        "user-input"
+      ],
+      "whatYoullLearn": "Parameters hand a recipe its ingredients; range(start, end + 1) picks the rows.",
+      "instructions": "Anya's teacher wants **3 to 8**. ① From **⌨️ Input**, drag the **start** and **end** questions under the first one. ② Change the def to **print_table( number, start, end )** and the loop to **range( start, end + 1 )**. ③ Change the call to **print_table( number, start, end )**. Only rows 3 to 8 stay on the sheet.",
+      "blockCanvas": {
+        "toolbox": "py-range"
+      },
+      "pySheet": {
+        "goal": "range"
+      },
+      "hints": [
+        "Two new questions from ⌨️ Input: start = int(input( \"Start at? \" )) and end = int(input( \"End at? \" )), under the first one.",
+        "Tap the def's brackets and type number, start, end. Tap the loop's numbers and type start, end + 1.",
+        "The call at the bottom hands over all three: number, start, end."
+      ],
+      "validator": "require_def:print_table && require_construct:for && require_call:input*3 && stdout_regex:-?\\d+ x -?\\d+ = -?\\d+ && require_in_def:print_table|for && require_params:print_table|start,end && require_call_args:print_table|start,end",
+      "success": "Only the rows I asked for, exactly what my teacher wanted!",
+      "solutionBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "py_start",
+              "id": "start",
+              "x": 24,
+              "y": 24,
+              "next": {
+                "block": {
+                  "type": "py_print_text",
+                  "fields": {
+                    "TEXT": "Times-Table Machine"
+                  },
+                  "next": {
+                    "block": {
+                      "type": "py_input_int",
+                      "fields": {
+                        "NAME": "number",
+                        "PROMPT": "Which table? "
+                      },
+                      "next": {
+                        "block": {
+                          "type": "py_input_int",
+                          "fields": {
+                            "NAME": "start",
+                            "PROMPT": "Start at? "
+                          },
+                          "next": {
+                            "block": {
+                              "type": "py_input_int",
+                              "fields": {
+                                "NAME": "end",
+                                "PROMPT": "End at? "
+                              },
+                              "next": {
+                                "block": {
+                                  "type": "py_def",
+                                  "fields": {
+                                    "NAME": "print_table",
+                                    "PARAMS": "number, start, end"
+                                  },
+                                  "inputs": {
+                                    "BODY": {
+                                      "block": {
+                                        "type": "py_for_range",
+                                        "fields": {
+                                          "VAR": "i",
+                                          "ARGS": "start, end + 1"
+                                        },
+                                        "inputs": {
+                                          "BODY": {
+                                            "block": {
+                                              "type": "py_print",
+                                              "fields": {
+                                                "EXPR": "number, \"x\", i, \"=\", number * i"
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "next": {
+                                    "block": {
+                                      "type": "py_call",
+                                      "fields": {
+                                        "NAME": "print_table",
+                                        "ARGS": "number, start, end"
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "teacherKey": {
+        "teaches": "Three ingredients in, three handed over; range(start, end + 1) keeps the end row."
+      },
+      "theory": {
+        "title": "Any part of it",
+        "body": "Anya's teacher only wants the rows from 3 to 8 tonight. The Machine needs two more questions, and the recipe needs two more ingredients.",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/demo/ttm/p-range.png",
+            "imageDescription": "Only the middle rows of the Machine's printout glow gold; Anya holds up her teacher's note; Arjun turns two dials.",
+            "caption": "Only 3 to 8, please.",
+            "say": "Anya's teacher only wants rows 3 to 8 tonight. The Machine needs two more questions, and the recipe needs two more ingredients."
+          },
+          {
+            "type": "story",
+            "image": "/demo/ttm/p-short.png",
+            "imageDescription": "The Machine's strip of gold bars stops one short; Anya points at the empty gap and Arjun winces.",
+            "caption": "Oops, one row short!",
+            "say": "Arjun's first try stopped at row 7, not row 8. range stops just BEFORE its end number. So to reach 8, the end has to be 8 + 1."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "**Parameters** and **range(start, end + 1)**",
+              "text": "Hand the recipe **number, start, end**. **range(start, end + 1)** stops just after end, so the 8 row is kept.",
+              "diagram": "ttm-range",
+              "layout": "wide"
+            }
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "These are the real blocks",
+              "text": "Two new questions, three ingredients in the def, and the new range.",
+              "blocks": {
+                "blocks": {
+                  "languageVersion": 0,
+                  "blocks": [
+                    {
+                      "type": "py_input_int",
+                      "fields": {
+                        "NAME": "start",
+                        "PROMPT": "Start at? "
+                      },
+                      "next": {
+                        "block": {
+                          "type": "py_input_int",
+                          "fields": {
+                            "NAME": "end",
+                            "PROMPT": "End at? "
+                          },
+                          "next": {
+                            "block": {
+                              "type": "py_def",
+                              "fields": {
+                                "NAME": "print_table",
+                                "PARAMS": "number, start, end"
+                              },
+                              "inputs": {
+                                "BODY": {
+                                  "block": {
+                                    "type": "py_for_range",
+                                    "fields": {
+                                      "VAR": "i",
+                                      "ARGS": "start, end + 1"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "type": "question",
+            "concept": "range",
+            "caption": "Anya asks for 3 to 8. Which loop prints rows 3, 4, 5, 6, 7 and 8?",
+            "options": [
+              {
+                "label": "for i in range(3, 8):",
+                "correct": false,
+                "feedback": "That stops just BEFORE 8, so the 8 row goes missing.",
+                "misconception": "thinks range includes its stop value"
+              },
+              {
+                "label": "for i in range(1, 11):",
+                "correct": false,
+                "feedback": "That prints the whole table, 1 to 10.",
+                "misconception": "ignores start and end"
+              },
+              {
+                "label": "for i in range(start, end + 1):",
+                "correct": true,
+                "feedback": "Yes. With start 3 and end 8 that is range(3, 9): rows 3 to 8."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "keep-the-answers",
+      "title": "Keep the answers",
+      "stepType": "practice",
+      "difficulty": "medium",
+      "estimatedMinutes": 4,
+      "introducesConcept": "lists",
+      "conceptIds": [
+        "lists"
+      ],
+      "whatYoullLearn": "A list keeps many values; append adds one each time round the loop.",
+      "instructions": "From **📋 Lists**: drag **table = []** inside the def, ABOVE the loop. Drag **table.append( )**, the one holding number * i, inside the loop, under the print. Drag **print( table )** inside the def, UNDER the loop. The answers drop into the tray.",
+      "blockCanvas": {
+        "toolbox": "py-lists"
+      },
+      "pySheet": {
+        "goal": "list"
+      },
+      "hints": [
+        "table = [] goes first inside the def, before the loop starts.",
+        "table.append( number * i ) goes INSIDE the loop, so it runs every time round.",
+        "print( table ) goes inside the def but AFTER the loop, once all the answers are in."
+      ],
+      "validator": "require_call:append && stdout_regex:\\[ && require_in_def:print_table|for",
+      "success": "It printed the table AND kept every answer!",
+      "solutionBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "py_start",
+              "id": "start",
+              "x": 24,
+              "y": 24,
+              "next": {
+                "block": {
+                  "type": "py_print_text",
+                  "fields": {
+                    "TEXT": "Times-Table Machine"
+                  },
+                  "next": {
+                    "block": {
+                      "type": "py_input_int",
+                      "fields": {
+                        "NAME": "number",
+                        "PROMPT": "Which table? "
+                      },
+                      "next": {
+                        "block": {
+                          "type": "py_input_int",
+                          "fields": {
+                            "NAME": "start",
+                            "PROMPT": "Start at? "
+                          },
+                          "next": {
+                            "block": {
+                              "type": "py_input_int",
+                              "fields": {
+                                "NAME": "end",
+                                "PROMPT": "End at? "
+                              },
+                              "next": {
+                                "block": {
+                                  "type": "py_def",
+                                  "fields": {
+                                    "NAME": "print_table",
+                                    "PARAMS": "number, start, end"
+                                  },
+                                  "inputs": {
+                                    "BODY": {
+                                      "block": {
+                                        "type": "py_set",
+                                        "fields": {
+                                          "NAME": "table",
+                                          "VALUE": "[]"
+                                        },
+                                        "next": {
+                                          "block": {
+                                            "type": "py_for_range",
+                                            "fields": {
+                                              "VAR": "i",
+                                              "ARGS": "start, end + 1"
+                                            },
+                                            "inputs": {
+                                              "BODY": {
+                                                "block": {
+                                                  "type": "py_print",
+                                                  "fields": {
+                                                    "EXPR": "number, \"x\", i, \"=\", number * i"
+                                                  },
+                                                  "next": {
+                                                    "block": {
+                                                      "type": "py_append",
+                                                      "fields": {
+                                                        "LIST": "table",
+                                                        "VALUE": "number * i"
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            },
+                                            "next": {
+                                              "block": {
+                                                "type": "py_print",
+                                                "fields": {
+                                                  "EXPR": "table"
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "next": {
+                                    "block": {
+                                      "type": "py_call",
+                                      "fields": {
+                                        "NAME": "print_table",
+                                        "ARGS": "number, start, end"
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "teacherKey": {
+        "teaches": "table = [] starts empty; append adds one answer per turn; print(table) shows them all."
+      },
+      "theory": {
+        "title": "Keep the answers",
+        "body": "Anya wants to check her answers later. Instead of only printing them, the Machine can keep them, all together in one list.",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/demo/ttm/p-wind.png",
+            "imageDescription": "Wind blows the glowing answer tokens out of the window; Anya lunges for them and Arjun grabs the frame.",
+            "caption": "Printed, then gone.",
+            "say": "Printing shows the answers, then they are gone. Anya wants to KEEP them, to add them up and check them later. The Machine needs a place to store every one."
+          },
+          {
+            "type": "story",
+            "image": "/demo/ttm/p-list.png",
+            "imageDescription": "Glowing answer tokens drop one by one into a glass tray on the Machine; Anya counts them.",
+            "caption": "Keep every answer.",
+            "say": "Anya wants to check her answers later. Instead of only printing them, the Machine can KEEP them, all together in one list."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "A **list** keeps many values",
+              "text": "**table = []** starts an empty list. **table.append( )** adds one answer each time round the loop. **print(table)** shows them all.",
+              "diagram": "ttm-list",
+              "layout": "wide"
+            }
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "These are the real blocks",
+              "text": "Empty list first, append inside the loop, print the list at the end.",
+              "blocks": {
+                "blocks": {
+                  "languageVersion": 0,
+                  "blocks": [
+                    {
+                      "type": "py_set",
+                      "fields": {
+                        "NAME": "table",
+                        "VALUE": "[]"
+                      },
+                      "next": {
+                        "block": {
+                          "type": "py_for_range",
+                          "fields": {
+                            "VAR": "i",
+                            "ARGS": "start, end + 1"
+                          },
+                          "inputs": {
+                            "BODY": {
+                              "block": {
+                                "type": "py_print",
+                                "fields": {
+                                  "EXPR": "number, \"x\", i, \"=\", number * i"
+                                },
+                                "next": {
+                                  "block": {
+                                    "type": "py_append",
+                                    "fields": {
+                                      "LIST": "table",
+                                      "VALUE": "number * i"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "next": {
+                            "block": {
+                              "type": "py_print",
+                              "fields": {
+                                "EXPR": "table"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "type": "question",
+            "concept": "lists",
+            "caption": "Where must the append block go, so EVERY answer is kept?",
+            "options": [
+              {
+                "label": "Inside the loop, under the print",
+                "correct": true,
+                "feedback": "Yes. Inside the loop it runs every time round, so every answer goes in."
+              },
+              {
+                "label": "After the loop",
+                "correct": false,
+                "feedback": "After the loop it runs once, so only the last answer is kept.",
+                "misconception": "does not see that position decides how often a line runs"
+              },
+              {
+                "label": "Above table = []",
+                "correct": false,
+                "feedback": "The list does not exist yet up there. Make it first, then add to it.",
+                "misconception": "uses a variable before it is made"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "machine-built",
+      "title": "Machine built",
+      "stepType": "celebrate",
+      "estimatedMinutes": 2,
+      "conceptIds": [
+        "print",
+        "user-input",
+        "variables",
+        "loops-for",
+        "range",
+        "functions",
+        "function-args",
+        "lists"
+      ],
+      "instructions": "Tap through the ending, then press Finish.",
+      "theory": {
+        "title": "Machine built",
+        "body": "Anya's homework is done, and the Machine is yours.",
+        "beats": [
+          {
+            "type": "celebrate",
+            "image": "/demo/ttm/p-finale.png",
+            "imageDescription": "Anya walks out of class with her starred homework while classmates stare and Arjun salutes beside the Machine.",
+            "caption": "Homework done.\nGold star!",
+            "say": "The next morning Anya's homework has a gold star, and the whole class wants to know her secret. Down the corridor, Arjun and the Machine are waiting. You built that."
+          },
+          {
+            "type": "recap",
+            "explainer": {
+              "term": "What you built",
+              "text": "Six real Python ideas, one working machine. They are in every program you will ever write.",
+              "points": [
+                "/demo/ttm/chip-print.webp print: shows words",
+                "/demo/ttm/chip-input.webp input: asks, a variable remembers",
+                "/demo/ttm/chip-loop.webp for: repeats, i counts",
+                "/demo/ttm/chip-def.webp def: names a recipe",
+                "/demo/ttm/chip-range.webp range: picks the rows",
+                "/demo/ttm/chip-list.webp list: keeps the answers"
+              ],
+              "pointsLayout": "journey"
+            }
+          },
+          {
+            "type": "story",
+            "image": "/demo/ttm/onb-5-machine.png",
+            "imageDescription": "The Machine fires a long paper ribbon; Anya catches it while Arjun leans on the bench, proud.",
+            "caption": "The Machine is yours.",
+            "say": "What else is boring and repeated in your day? A machine could do that too. That is your next program."
+          }
+        ]
+      }
+    }
+  ]
+}

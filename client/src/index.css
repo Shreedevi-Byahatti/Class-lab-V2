@@ -688,6 +688,7 @@ a:not([class]):hover { text-decoration: underline; color: var(--ctp-sapphire, #7
  * web block canvas AND the AppLab BlockLab (P0.2: the Console panel now shows on
  * AppLab block lessons too, and the z-70 toolbox was clipping its left edge). */
 .web-block-lab .injectionDiv,
+.py-block-lab .injectionDiv,
 .applab-merged-toolbox .injectionDiv {
   isolation: isolate;
 }
@@ -1057,3 +1058,88 @@ a:not([class]):hover { text-decoration: underline; color: var(--ctp-sapphire, #7
   color: #3a3f55 !important;
   text-shadow: none !important;
 }
+
+/* PyBlockLab (Python-blocks canvas): the same drawer fixes WebBlockLab already
+   paid for, which the Python host never inherited (different root class):
+   - the flyout's own vertical scrollbar is a SIBLING of the flyout SVG, so it
+     stayed on screen as a grey band through the child's blocks after a drawer
+     closed (it hid the "1," of range(1, 11));
+   - drawer tabs as white tappable cards;
+   - labels in DARK ink: the global .blocklyToolboxCategory rule pins labels to
+     the dark-theme #cdd6f4, which on this white toolbox was ~1.4:1 contrast. */
+.py-block-lab .blocklyFlyout {
+  filter: drop-shadow(4px 0 12px rgba(30, 64, 175, 0.18));
+}
+.py-block-lab .blocklyFlyoutBackground {
+  fill: #eef4ff !important;
+  fill-opacity: 1 !important;
+  stroke: none !important;
+}
+.py-block-lab .blocklyScrollbarVertical,
+.py-block-lab .blocklyScrollbarHorizontal,
+.py-block-lab .blocklyScrollbarHandle,
+.py-block-lab .blocklyScrollbarBackground,
+.py-block-lab .blocklyFlyoutScrollbar {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+.py-block-lab .blocklyToolbox {
+  min-width: 128px !important;
+  padding: 4px 2px !important;
+}
+.py-block-lab .blocklyToolboxCategory {
+  /* Same fix as .web-block-lab (Planner): Blockly pins the row at a 22px
+     border-box, so the 8px padding pushed icon + label BELOW the white card.
+     height:auto lets the card wrap its content; flex centres it. */
+  height: auto !important;
+  display: flex !important;
+  align-items: center !important;
+  box-sizing: border-box !important;
+  margin: 5px 6px !important;
+  padding: 8px 8px !important;
+  border-radius: 12px !important;
+  background: #ffffff !important;
+  border: 1.5px solid #dbe4f5 !important;
+  box-shadow: 0 1px 3px rgba(30, 64, 175, 0.12) !important;
+  cursor: pointer;
+  transition: background 0.15s, box-shadow 0.15s, transform 0.1s;
+}
+.py-block-lab .blocklyToolboxCategory:hover {
+  background: #f1f6ff !important;
+  box-shadow: 0 4px 10px rgba(30, 64, 175, 0.18) !important;
+  transform: translateY(-1px);
+}
+.py-block-lab .blocklyToolboxCategory.blocklyToolboxSelected {
+  background: #e0ebff !important;
+  border-color: #93b4f5 !important;
+}
+.py-block-lab .blocklyToolbox,
+.py-block-lab .blocklyToolboxCategory,
+.py-block-lab .blocklyToolboxCategory *,
+.py-block-lab .blocklyTreeLabel,
+.py-block-lab .blocklyToolboxCategoryLabel,
+.py-block-lab .blocklyToolboxCategory.blocklyToolboxSelected .blocklyToolboxCategoryLabel {
+  color: #1e293b !important;
+  text-shadow: none !important;
+}
+.py-block-lab .blocklyTreeRowContentContainer {
+  display: flex !important;
+  align-items: center !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+.py-block-lab .blocklyToolboxCategoryLabel {
+  font-size: 14px !important;
+  font-weight: 800 !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+/* PySheet (Python-blocks homework sheet): rows print in, lamps glow. */
+.pym-row { animation: pym-print 0.26s ease-out both; }
+.pym-lamp { width: 9px; height: 9px; border-radius: 9999px; box-shadow: inset 0 -1px 0 rgba(0,0,0,0.3); }
+@keyframes pym-print { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }

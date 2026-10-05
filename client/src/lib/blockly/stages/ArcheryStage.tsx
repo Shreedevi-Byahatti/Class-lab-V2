@@ -183,6 +183,25 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
   const genRef = useRef(0); // run generation — bumped each reset() so a stale aimRound stops
   const seqIdx = useRef(0); // position in the deterministic aim tour (config.reticle.sequence)
   const duelKidTurnRef = useRef(false); // in a duel, true only during the kid's shooting window
+  // ONE ARROW AT A TIME. A press freezes shotX/shotY and every ring sensor reads
+  // that one slot, so a press accepted while the previous `when space` hat is
+  // still scoring would rewrite the coordinates underneath it. Set on a press,
+  // cleared by the worker's "archery:keydone" ack. Three independent releases
+  // so it can NEVER wedge the bow shut: the ack, reset(), and a failsafe timer
+  // (the drivers already assume a hat lands inside ~450ms, so 900ms is well
+  // clear of a real shot while still unblocking a child if an ack goes missing
+  // — e.g. the program ended between the press and the hat).
+  const shotBusyRef = useRef(false);
+  const busyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const releaseShot = () => {
+    shotBusyRef.current = false;
+    if (busyTimerRef.current) { clearTimeout(busyTimerRef.current); busyTimerRef.current = null; }
+  };
+  const holdShot = () => {
+    shotBusyRef.current = true;
+    if (busyTimerRef.current) clearTimeout(busyTimerRef.current);
+    busyTimerRef.current = setTimeout(() => { shotBusyRef.current = false; busyTimerRef.current = null; }, 900);
+  };
   const scoreDisp = useRef(0); // animated (counting-up) score value
   const fxId = useRef(0);
   const t0 = useRef(0);
@@ -253,6 +272,7 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
 
   function reset() {
     stopDrift();
+    releaseShot();
     genRef.current += 1; // any in-flight aimRound from a prior run now stops
     seqIdx.current = 0; // restart the aim tour at sequence[0]
     duelKidTurnRef.current = false;
@@ -335,6 +355,7 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
       setDuel((d) => d && { ...d, round, phase: "kid", myRoundScore: 0, shadowRoundScore: 0, taunt: "" });
       const startScore = st.current.score, startPresses = st.current.presses;
       duelKidTurnRef.current = true; // open the kid's shooting window
+      releaseShot(); // never carry a hold across a round boundary
       for (let guard = 0; guard < 2400 && genRef.current === myGen; guard++) {
         if (st.current.presses - startPresses >= roundShots) break;
         await sleep(50);
@@ -522,12 +543,20 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
   // press also advances the aimRound driver (it waits on presses). Routed
   // through a window event so both mount sites work sans ref.
   const fireShot = () => {
+    // Refuse a press while the previous shot's hat is still scoring (see
+    // shotBusyRef). Dropped rather than queued on purpose: queueing would fire
+    // every mashed press and sail past the exact 450/600 targets, whereas a bow
+    // simply cannot fire while it is being drawn. The press is NOT counted
+    // either - `presses` is what the round drivers wait on, and a shot that
+    // never happened must not advance them.
+    if (st.current.running && shotBusyRef.current) return;
     st.current.presses += 1;
     // In the Duel, a press only shoots on the kid's turn — an out-of-turn mash
     // while "THE SHADOW FIRES" must NOT plant a kid arrow, flash, or run the
     // scoring hat.
     if (duelCfg && !duelKidTurnRef.current) return;
     if (st.current.running) {
+      holdShot();
       // freeze the (possibly drifting) aim so the whole shot scores one ring
       const sx = drift ? st.current.driftX : st.current.x;
       const sy = drift ? st.current.driftY : st.current.y;
@@ -558,6 +587,18 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
     return () => window.removeEventListener("keydown", onKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [drift]);
+
+  // The worker acks when the kid's `when space` hat for the last press has
+  // finished (worker-runtime "keyDone" -> AppLabRun -> this event), releasing
+  // the bow for the next shot.
+  useEffect(() => {
+    const onDone = () => releaseShot();
+    window.addEventListener("archery:keydone", onDone);
+    return () => {
+      window.removeEventListener("archery:keydone", onDone);
+      if (busyTimerRef.current) { clearTimeout(busyTimerRef.current); busyTimerRef.current = null; }
+    };
+  }, []);
 
   // measure the stage box for responsive target sizing
   useEffect(() => {

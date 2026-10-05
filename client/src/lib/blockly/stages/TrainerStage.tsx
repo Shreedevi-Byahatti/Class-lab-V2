@@ -55,7 +55,24 @@ export type TrainerGates = {
   requireFailFirst?: boolean;
   /** The excellence bar above the pass gates — see schema.ts. Every named
    *  criterion must be met for 3★; naming none means the step is pass-only. */
-  star3?: { trayMin?: number; roundMin?: number; wallFirstTry?: boolean; noExtraRemovals?: boolean; keepScore?: boolean };
+  star3?: { trayMin?: number; roundMin?: number; wallFirstTry?: boolean; noExtraRemovals?: boolean; keepScore?: boolean; censusFirstTry?: boolean };
+  /** L6's census: count every shelf, then look at the KINDS on each and pick
+   *  the shelf that holds only one kind. Adding stays shut until it is read,
+   *  because "more examples" is not the cure when the counts are already equal.
+   *  Kinds come from pack metadata (`PackCard.kind`); the answer is computed
+   *  from the seeded shelves, never authored. */
+  census?: boolean;
+  /** L7's encore ("try to ghost it"): the child shows this many of their OWN
+   *  drawings and marks each answer right or wrong. The mark is the work, so
+   *  a show only counts once it is checked, and the pad clears for a new one. */
+  showMin?: number;
+  /** L8: tap the worst pair on the confusion grid (the biggest number off
+   *  the diagonal). Any cell tied for biggest passes: the child reads the
+   *  numbers, and a tie is not theirs to break. Needs `grid`. */
+  gridRead?: boolean;
+  /** L8: after a repair, the worst pair from the FIRST grid must show fewer
+   *  mistakes on the latest one. Pair with beforeAfter so a before exists. */
+  gridImprove?: boolean;
   /** The child must READ the wall, not just beat a score: after a run they
    *  pick the card their Blip was least sure about. A score gate alone lets
    *  them hit 6/6 without ever looking at a confidence bar. */
@@ -88,6 +105,14 @@ export type TrainerGates = {
 };
 export type TrainerConfig = {
   mode?: "train" | "game";
+  /** L7's Ghost Journal (game mode only). Each call on the belt prints its
+   *  match word, the child's mark is logged beside it, and a WRONG call whose
+   *  word still says close or very close is named a ghost. The journal is
+   *  handed up when the shift ends, so it can travel to the Ghost Map. */
+  journal?: boolean;
+  /** L8's Ghost Map grid: the tray's results drawn as a confusion grid
+   *  (rows = what the card really is, columns = what Hatch said). */
+  grid?: boolean;
   /** A guided, one-card-at-a-time sorting turn. The child chooses the label;
    *  the pack card's class remains the engine's ground truth. */
   mission?: "collect" | "test" | "new-eyes";
@@ -337,8 +362,30 @@ const classInk = (i: number) => CLASS_INKS[i % CLASS_INKS.length];
  *  which mounts the bench directly with an authored stageConfig so every gate
  *  and star path can be exercised without walking eight steps first. */
 export type TrayMiss = { cardId: string; got: string; expected: string; gotEmoji: string; expEmoji: string };
+/** One line of the Ghost Journal: what Hatch called a card, how close its
+ *  word read, whether that was right, and what the child said. */
+export type GhostEntry = { cardId: string; gotEmoji: string; word: string; ok: boolean; childSaidRight: boolean; ghost: boolean };
+/** A ghost is a WRONG answer that still reads close or very close: bright is
+ *  not right. Exported so the Ghost Map counts ghosts the same way. */
+export const isGhost = (ok: boolean, word: string) => !ok && (word === "close" || word === "very close");
+/** A confusion grid: counts[trueClass][saidClass]. */
+export type GhostGrid = { classes: { id: string; emoji: string; label: string }[]; counts: Record<string, Record<string, number>> };
+export function buildGrid(classes: { id: string; emoji: string; label: string }[], results: { expected: string; got: string }[]): GhostGrid {
+  const counts: Record<string, Record<string, number>> = {};
+  for (const t of classes) { counts[t.id] = {}; for (const q of classes) counts[t.id][q.id] = 0; }
+  for (const r of results) if (counts[r.expected] && counts[r.expected][r.got] !== undefined) counts[r.expected][r.got]++;
+  return { classes: classes.map((c) => ({ id: c.id, emoji: c.emoji, label: c.label })), counts };
+}
+/** The biggest number off the diagonal, and every cell that ties it. */
+export function worstCells(g: GhostGrid): { max: number; cells: [string, string][] } {
+  let max = 0;
+  for (const t of g.classes) for (const q of g.classes) if (t.id !== q.id) max = Math.max(max, g.counts[t.id][q.id]);
+  const cells: [string, string][] = [];
+  if (max > 0) for (const t of g.classes) for (const q of g.classes) if (t.id !== q.id && g.counts[t.id][q.id] === max) cells.push([t.id, q.id]);
+  return { max, cells };
+}
 
-export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore, onStartOver }: { config: TrainerConfig; onWin: () => void; onAdvance?: () => void; onDrawing?: (classId: string, pixels: Float32Array) => void; onTrayScore?: (right: number, misses?: TrayMiss[]) => void; onStartOver?: () => void }) {
+export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore, onJournal, onGrid, onStartOver }: { config: TrainerConfig; onWin: () => void; onAdvance?: () => void; onDrawing?: (classId: string, pixels: Float32Array) => void; onTrayScore?: (right: number, misses?: TrayMiss[]) => void; onJournal?: (entries: GhostEntry[]) => void; onGrid?: (grid: GhostGrid) => void; onStartOver?: () => void }) {
   const classes = config.classes;
   const classOrder = useMemo(() => classes.map((c) => c.id), [classes]);
   const k = config.k ?? 1;
@@ -617,13 +664,30 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
     }, 1700);
   };
 
+  /* "Try to ghost it": each show waits for the child's check before it counts. */
+  const [pendingShow, setPendingShow] = useState<{ pixels: Float32Array; got: string; word: string } | null>(null);
+  const [wildLog, setWildLog] = useState<{ pixels: Float32Array; got: string; word: string; saidRight: boolean }[]>([]);
   const showBlip = () => {
     if (!trained) { setNote("Pull the TRAIN lever first!"); return; }
     const px = capture();
     if (!px || inkLevel(px) < ink) { setNote("Draw something to show first."); return; }
     setLastInput(px);
-    setVerdict(classify(examples, classOrder, px, k));
+    const v = classify(examples, classOrder, px, k);
+    setVerdict(v);
+    if (gates.showMin && v) setPendingShow({ pixels: px, got: v.classId, word: matchWord(v.confidence) });
     setNote(null);
+  };
+  const markShow = (saidRight: boolean) => {
+    if (!pendingShow) return;
+    const row = { ...pendingShow, saidRight };
+    setWildLog((l) => [...l, row]);
+    setPendingShow(null);
+    clearCanvas();
+    // The child is the judge here: there is no answer key for a drawing only
+    // they know the meaning of, so a ghost is logged when THEY say wrong and
+    // the word still read close or very close.
+    const emoji = classes.find((c) => c.id === row.got)?.emoji ?? "❓";
+    onJournal?.([{ cardId: `wild-${wildLog.length + 1}`, gotEmoji: emoji, word: row.word, ok: saidRight, childSaidRight: true, ghost: isGhost(saidRight, row.word) }]);
   };
 
   const runTray = () => {
@@ -686,7 +750,7 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
   // Every card the belt has already handled: which bin it went into and
   // whether that was right. The shift is a SHIFT — the child should be able to
   // see the pile they built, not just a counter.
-  const [beltLog, setBeltLog] = useState<{ cardId: string; got: string; ok: boolean; judgedRight: boolean; pixels: Float32Array }[]>([]);
+  const [beltLog, setBeltLog] = useState<{ cardId: string; got: string; ok: boolean; judgedRight: boolean; pixels: Float32Array; word: string }[]>([]);
   /** How many the BLIP got right. Shown at the end beside the child's own
    *  score, because "your Blip got 5, and you caught all 6" is the ending
    *  this module has been building to. */
@@ -715,10 +779,19 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
     const judgedRight = childSaysRight === modelWasRight;
     if (judgedRight) setBeltScore((s) => s + 1);
     if (modelWasRight) setBeltModelRight((n) => n + 1);
-    setBeltLog((l) => [...l, { cardId: beltCard.id, got: beltVerdict.classId, ok: modelWasRight, judgedRight, pixels: rasterize(beltCard.doodle) }]);
+    setBeltLog((l) => [...l, { cardId: beltCard.id, got: beltVerdict.classId, ok: modelWasRight, judgedRight, pixels: rasterize(beltCard.doodle), word: matchWord(beltVerdict.confidence) }]);
     if (beltIdx + 1 >= beltCards.length) setBeltDone(true);
     else setBeltIdx((i) => i + 1);
   };
+
+  const journalMode = !!config.journal && config.mode === "game";
+  const journalSent = useRef(false);
+  useEffect(() => {
+    if (!journalMode || !beltDone || journalSent.current) return;
+    journalSent.current = true;
+    const emojiOf = (id: string) => classes.find((c) => c.id === id)?.emoji ?? "❓";
+    onJournal?.(beltLog.map((r) => ({ cardId: r.cardId, gotEmoji: emojiOf(r.got), word: r.word, ok: r.ok, childSaidRight: r.ok === r.judgedRight, ghost: isGhost(r.ok, r.word) })));
+  }, [journalMode, beltDone, beltLog, classes, onJournal]);
 
   /* gates → win */
   const trayBest = trayHistory.length ? Math.max(...trayHistory) : null;
@@ -736,12 +809,77 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
   // history — so a child who draws first could never satisfy it. Shut the
   // "add to bucket" buttons until there is a before, exactly as the flop step
   // shuts the crate. The pad still draws, and Show me still works.
-  const addLocked = (!!gates.beforeAfter || !!gates.sabotage) && trayHistory.length === 0;
+  const beforeLocked = (!!gates.beforeAfter || !!gates.sabotage) && trayHistory.length === 0;
+  /* THE GRID (L8). Built from the run on screen, so it can only be read by
+     running the tray; the first finished run is kept as the "before". */
+  const gridOn = !!config.grid;
+  const latestGrid = useMemo(() => (gridOn && trayResults && tray && trayResults.length === tray.cards.length && !runningTray ? buildGrid(classes, trayResults) : null),
+    [gridOn, trayResults, tray, runningTray, classes]);
+  const [firstGrid, setFirstGrid] = useState<GhostGrid | null>(null);
+  useEffect(() => {
+    if (!latestGrid) return;
+    setFirstGrid((g) => g ?? latestGrid);
+    onGrid?.(latestGrid);
+  }, [latestGrid, onGrid]);
+  const [gridPick, setGridPick] = useState<[string, string] | null>(null);
+  const [gridNote, setGridNote] = useState<string | null>(null);
+  const worstNow = latestGrid ? worstCells(latestGrid) : null;
+  const gridPickOk = !!gridPick && !!worstNow && worstNow.cells.some(([t, q]) => t === gridPick[0] && q === gridPick[1]);
+  const pickGridCell = (t: string, q: string) => {
+    if (!latestGrid || t === q) return;
+    setGridPick([t, q]);
+    const w = worstCells(latestGrid);
+    setGridNote(w.cells.some(([a, b]) => a === t && b === q) ? null : "Look again. Find the biggest number that is NOT on the green line.");
+  };
+  const firstWorst = firstGrid ? worstCells(firstGrid) : null;
+  const firstWorstCell = firstWorst?.cells[0] ?? null;
+  const firstWorstCount = firstWorst?.max ?? 0;
+  const latestAtFirstWorst = firstWorstCell && latestGrid ? latestGrid.counts[firstWorstCell[0]][firstWorstCell[1]] : firstWorstCount;
+  const gridImproved = trayHistory.length >= 2 && !!firstWorstCell && latestAtFirstWorst < firstWorstCount;
+  /* THE CENSUS (L6). Every shelf holds the same number of cards, so "feed it
+     more" looks like the cure and is not: at k=1 there is no vote to outnumber.
+     The shelf that fails is the one holding only ONE kind of thing. The answer
+     is read off the SEEDED shelves' pack metadata at mount, so it can never
+     drift from the data a child is looking at (eval-trainer proves exactly
+     one such shelf per census pack). */
+  const kindOf = useMemo(() => {
+    const m = new Map<string, string>();
+    for (const id of [config.seedPack, config.crate]) for (const c of (id ? getPack(id)?.cards : undefined) ?? []) if (c.kind) m.set(c.id, c.kind);
+    return m;
+  }, [config.seedPack, config.crate]);
+  const censusAnswer = useMemo(() => {
+    const seeded = (config.seedPack ? getPack(config.seedPack)?.cards : undefined) ?? [];
+    return classes.filter((c) => new Set(seeded.filter((x) => x.classId === c.id && x.kind).map((x) => x.kind)).size === 1).map((c) => c.id);
+  }, [config.seedPack, classes]);
+  const [censusKindsOpen, setCensusKindsOpen] = useState(false);
+  const [censusPick, setCensusPick] = useState<string | null>(null);
+  const [censusMisses, setCensusMisses] = useState(0);
+  const [censusNote, setCensusNote] = useState<string | null>(null);
+  const censusOk = !!censusPick && censusAnswer.includes(censusPick);
+  const censusLocked = !!gates.census && !censusOk;
+  const pickCensus = (classId: string) => {
+    if (censusOk) return;
+    setCensusPick(classId);
+    if (censusAnswer.includes(classId)) { setCensusNote(null); return; }
+    const kinds = new Set(examples.filter((e) => e.classId === classId).map((e) => kindOf.get(e.id) ?? "yours"));
+    setCensusMisses((n) => n + 1);
+    setCensusNote(`Look again. That shelf has ${kinds.size} kinds. Find the shelf with only one.`);
+  };
+  const addLocked = beforeLocked || censusLocked;
   /** Feeding is an addition too, so the before/after gate has to hold the crate
    *  shut until there IS a before — otherwise the comparison can be satisfied
    *  backwards, which is the thing the gate exists to prevent. */
   const feedLocked = crateLocked || addLocked;
   const gateRows: { label: string; ok: boolean }[] = [];
+  if (gates.gridRead) gateRows.push({ label: gridPickOk ? "You found the worst pair" : "Find the worst pair: the biggest number off the green line", ok: gridPickOk });
+  if (gates.gridImprove) gateRows.push({
+    label: gridImproved
+      ? `Worst pair fixed: ${firstWorstCount} → ${latestAtFirstWorst}`
+      : firstGrid ? "Repair the worst pair, then run the grid again" : "Run the grid first, for a before",
+    ok: gridImproved,
+  });
+  if (gates.showMin) gateRows.push({ label: `Try to ghost it: ${Math.min(wildLog.length, gates.showMin)}/${gates.showMin} drawings checked`, ok: wildLog.length >= gates.showMin });
+  if (gates.census) gateRows.push({ label: censusOk ? "Census read: you found the one-kind shelf" : "Read the census: which shelf has only ONE kind?", ok: censusOk });
   if (gates.minPerClass) for (const c of gatedClasses) gateRows.push({ label: `${c.emoji} ${c.label}: ${Math.min(countBy(c.id), gates.minPerClass)}/${gates.minPerClass} examples`, ok: countBy(c.id) >= gates.minPerClass });
   // A step that gates ONE class ("draw two of the failing kind") must not print
   // that class before the child has read the tray and found it themselves.
@@ -887,6 +1025,7 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
       : "find the weakest-match card first try");
   }
   if (s3?.noExtraRemovals && extraRemovals > 0) starMisses.push(`take out ONLY the ${plantedNoun}`);
+  if (s3?.censusFirstTry && censusMisses > 0) starMisses.push("find the one-kind shelf with your first pick");
   if (s3?.keepScore && beforeScore !== null && afterScore !== null && afterScore < beforeScore) starMisses.push("keep the score up with your own cards");
   const stars = !allOk ? 0 : starMisses.length === 0 ? 3 : 2;
   const starNudge = stars === 2 ? `Three stars next time: ${starMisses[0]}.` : undefined;
@@ -1133,7 +1272,7 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
           <div className="flex flex-col items-center gap-2.5">
             <div className="text-[15px] font-extrabold" style={{ color: "#38324f" }}>
               {beltVerdict
-                ? <>{name} says <span style={{ color: "#8839ef" }}>{classes.find((c) => c.id === beltVerdict.classId)?.emoji} {classes.find((c) => c.id === beltVerdict.classId)?.label}</span>. Is that right?</>
+                ? <>{name} says <span style={{ color: "#8839ef" }}>{classes.find((c) => c.id === beltVerdict.classId)?.emoji} {classes.find((c) => c.id === beltVerdict.classId)?.label}</span>{journalMode ? <>, and its word says <span style={{ color: "#b45309" }}>{matchWord(beltVerdict.confidence)}</span></> : null}. Is that right?</>
                 : "No cards in the buckets, so this shift cannot run."}
             </div>
             <div className="flex gap-3">
@@ -1254,6 +1393,7 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
               );
             })}
           </div>
+          {journalMode && beltLog.length > 0 && <GhostJournal name={name} rows={beltLog} classes={classes} />}
         </div>
         </div>
       </div>
@@ -1334,10 +1474,12 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
                     ? "Learning your cards…"
                     : crateLocked
                       ? `Pull TRAIN, then run the tray. See what ONE card can do.`
-                      : addLocked
+                      : beforeLocked
                         // before/after steps open with the crate and pad shut:
                         // the first job is a number, not a card
                         ? (trained ? "Run the tray for a before. Then you can add cards." : "Pull TRAIN, then run the tray for a before.")
+                      : censusLocked
+                        ? "Before you add anything, read my census. Which shelf has only one kind?"
                       : gates.requireFailFirst && failedOnce && crateLeft.length > 0 && !dirty
                         ? "Now feed me the whole crate, then pull TRAIN."
                       : !trained
@@ -1515,6 +1657,24 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
           </section>
         )}
 
+        {/* L6 · THE SHELF CENSUS. Two reads, in order: how many (they are
+            equal, so it looks fair), then which KINDS (one shelf holds only
+            one). The pick is checked against the seeded data, and adding stays
+            shut until it is right, so the fix is aimed, never a pile-on. */}
+        {gates.census && (
+          <CensusPanel
+            classes={classes}
+            examples={examples}
+            kindOf={kindOf}
+            kindsOpen={censusKindsOpen}
+            onOpenKinds={() => setCensusKindsOpen(true)}
+            pick={censusPick}
+            solved={censusOk}
+            note={censusNote}
+            onPick={pickCensus}
+          />
+        )}
+
         {/* ── LEFT · WHAT IT HAS EATEN — buckets, the crate, the pad. Every
                 input the child has lives in one column. ───────────────── */}
         <div className="trainer-bucket-bank flex flex-col gap-2" style={{ flex: "0 1 330px", minWidth: 260 }}>
@@ -1647,6 +1807,18 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
                     {newEyesSource === "crew" ? "The crew tray asks whether Hatch learned more than one person's drawing style." : "Your tray is a warm-up. The crew tray comes next."}
                   </span>
                 </div>
+              )}
+              {gridOn && latestGrid && (
+                <GhostGridPanel
+                  grid={latestGrid}
+                  before={trayHistory.length >= 2 ? firstGrid : null}
+                  picking={!!gates.gridRead && !gridPickOk}
+                  pick={gridPick}
+                  pickOk={gridPickOk}
+                  note={gridNote}
+                  onPick={pickGridCell}
+                  name={name}
+                />
               )}
               {trayResults?.length ? (
                 <>
@@ -1808,7 +1980,7 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
           {config.allowDraw !== false && (
             <div className={`trainer-draw-pad rounded-2xl p-2.5 flex flex-col gap-2${newEyesSource && trayResults?.length && !addLocked ? " trainer-draw-pad--next" : ""}`} style={{ background: "linear-gradient(180deg,#fffdf6,#faf4e6)", border: "1.5px solid #e0d5b8", boxShadow: "0 10px 20px -10px rgba(0,0,0,.65), inset 0 -3px 0 rgba(120,90,60,.14)" }}>
               <div className="text-[13px] font-extrabold px-0.5" style={{ color: addLocked ? "#8a83a8" : "#5a4a28" }}>
-                {addLocked ? "🔒 Run the tray first, for a before" : `✍️ Draw your own${examples.filter((e) => e.source === "draw").length ? ` · ${examples.filter((e) => e.source === "draw").length} by you` : ""}`}
+                {addLocked ? (beforeLocked ? "🔒 Run the tray first, for a before" : "🔒 Read the census first") : `✍️ Draw your own${examples.filter((e) => e.source === "draw").length ? ` · ${examples.filter((e) => e.source === "draw").length} by you` : ""}`}
               </div>
               <div className="flex items-center gap-3 flex-wrap">
               <div style={{ position: "relative", width: "min(190px, 46%)", minWidth: 150, flexShrink: 0 }}>
@@ -1835,17 +2007,42 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
                 )}
               </div>
               <div className="grid grid-cols-2 gap-1.5 flex-1" style={{ minWidth: 200 }}>
-                {classes.map((c, ci) => { const ik = classInk(ci); return (
+                {!gates.showMin && classes.map((c, ci) => { const ik = classInk(ci); return (
                   <button key={c.id} type="button" onClick={() => addDrawing(c.id)} disabled={!hasInk || addLocked} className="press-bounce rounded-full text-[12px] font-extrabold" style={{ padding: "12px 6px", minHeight: 44, background: ik.tint, color: ik.ink, border: `1px solid ${ik.edge}`, opacity: hasInk && !addLocked ? 1 : 0.45 }}>
                     Add to {c.emoji}
                   </button>
                 );})}
-                <button type="button" onClick={showBlip} disabled={!hasInk || !trained} className="press-bounce rounded-full text-[12px] font-extrabold truncate" style={{ padding: "12px 6px", minHeight: 44, background: "#f3ecff", color: "#8839ef", border: "1px solid #ddc9f6", opacity: hasInk && trained ? 1 : 0.45 }}>
+                <button type="button" onClick={showBlip} disabled={!hasInk || !trained || !!pendingShow} className="press-bounce rounded-full text-[12px] font-extrabold truncate" style={{ padding: "12px 6px", minHeight: 44, background: "#f3ecff", color: "#8839ef", border: "1px solid #ddc9f6", opacity: hasInk && trained ? 1 : 0.45 }}>
                   Show {name} 👀
                 </button>
                 <button type="button" onClick={clearCanvas} className="press-bounce rounded-full text-[12px] font-bold" style={{ padding: "12px 6px", minHeight: 44, background: "#f0edf9", color: "#6f688c", border: "none" }}>Clear</button>
               </div>
               </div>
+              {gates.showMin && pendingShow && (
+                <div role="group" aria-label="Check Hatch's answer" className="rounded-xl px-3 py-2 flex items-center gap-2 flex-wrap" style={{ background: "#fff", border: "1.5px solid #ddc9f6" }}>
+                  <span className="text-[13.5px] font-extrabold" style={{ color: "#38324f", flex: "1 1 200px" }}>
+                    {name} says {classes.find((c) => c.id === pendingShow.got)?.emoji} {classes.find((c) => c.id === pendingShow.got)?.label}, and its word says <span style={{ color: "#b45309" }}>{pendingShow.word}</span>. Is that right?
+                  </span>
+                  <button type="button" onClick={() => markShow(true)} aria-label={`${name} got my drawing right`} className="press-bounce rounded-full font-extrabold text-[13px]" style={{ padding: "10px 18px", minHeight: 44, background: "#1c7c3c", color: "#fff", border: "none" }}>✓ Right</button>
+                  <button type="button" onClick={() => markShow(false)} aria-label={`${name} got my drawing wrong`} className="press-bounce rounded-full font-extrabold text-[13px]" style={{ padding: "10px 18px", minHeight: 44, background: "#c02626", color: "#fff", border: "none" }}>✗ Wrong</button>
+                </div>
+              )}
+              {gates.showMin && wildLog.length > 0 && (
+                <div aria-label="My ghost hunt" className="flex flex-col gap-1">
+                  {wildLog.map((r, i) => {
+                    const cls = classes.find((c) => c.id === r.got);
+                    const ghost = isGhost(r.saidRight, r.word);
+                    return (
+                      <div key={i} className="flex items-center gap-2 flex-wrap text-[12.5px] font-bold" style={{ color: "#4a4466" }}>
+                        <PixelThumb pixels={r.pixels} size={28} ring={r.saidRight ? "#7fd292" : "#f3a1a1"} alt={`my drawing ${i + 1}`} />
+                        <span>{cls?.emoji} {cls?.label}, <span style={{ color: "#b45309" }}>{r.word}</span></span>
+                        <span style={{ color: r.saidRight ? "#1c7c3c" : "#c02626" }}>{r.saidRight ? "✓ right" : "✗ wrong"}</span>
+                        {ghost && <span className="rounded-full px-2 py-0.5 text-[11.5px] font-black" style={{ background: "#fff4e5", color: "#b45309", border: "1px solid #f2d39a" }}>👻 you ghosted it</span>}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -1864,7 +2061,7 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
               boxShadow: "0 10px 20px -10px rgba(0,0,0,.65), inset 0 2px 0 rgba(255,226,180,.28)",
             }}>
               <div className="text-[13px] font-extrabold px-0.5 mb-1.5" style={{ color: feedLocked ? "#d9cbb4" : "#f8ead0" }}>
-                {feedLocked ? "🔒 Crate shut. Run the tray first." : "📦 Tap a card to feed it"}
+                {feedLocked ? (censusLocked && !crateLocked && !beforeLocked ? "🔒 Crate shut. Read the census first." : "🔒 Crate shut. Run the tray first.") : "📦 Tap a card to feed it"}
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {crateLeft.map((card) => (
@@ -1900,6 +2097,221 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
 
     </div>
     </div>
+  );
+}
+
+/** L6's census, on the bench floor. Kinds come from pack metadata; the
+ *  child's own drawings have none, so they are grouped as "your drawings",
+ *  which is the honest label: only the child knows what kind they drew. */
+function CensusPanel({ classes, examples, kindOf, kindsOpen, onOpenKinds, pick, solved, note, onPick }: {
+  classes: TrainerClass[];
+  examples: Example[];
+  kindOf: Map<string, string>;
+  kindsOpen: boolean;
+  onOpenKinds: () => void;
+  pick: string | null;
+  solved: boolean;
+  note: string | null;
+  onPick: (classId: string) => void;
+}) {
+  const counts = classes.map((c) => examples.filter((e) => e.classId === c.id).length);
+  const max = Math.max(1, ...counts);
+  const equal = counts.every((n) => n === counts[0]);
+  const groupsFor = (classId: string) => {
+    const groups = new Map<string, Example[]>();
+    for (const e of examples.filter((x) => x.classId === classId)) {
+      const kind = kindOf.get(e.id) ?? "your drawings";
+      groups.set(kind, [...(groups.get(kind) ?? []), e]);
+    }
+    return [...groups.entries()];
+  };
+  const picked = classes.find((c) => c.id === pick);
+  return (
+    <section
+      aria-label="Shelf census"
+      className="rounded-2xl p-3 flex flex-col gap-2.5"
+      style={{ flexBasis: "100%", background: "linear-gradient(135deg,#f4fbff,#e8f3fa)", border: "2px solid #9cc7e0", boxShadow: "0 10px 20px -10px rgba(0,0,0,.65), inset 0 2px 0 rgba(255,255,255,.9)" }}
+    >
+      <div className="flex items-center justify-between gap-2 flex-wrap">
+        <span className="text-[13px] font-black" style={{ color: "#1f5a7a" }}>📋 SHELF CENSUS</span>
+        <span className="rounded-full px-2.5 py-0.5 text-[12px] font-black" style={{ color: "#1f5a7a", background: "#fff", border: "1px solid #b9d8ea" }}>
+          {solved ? "✓ census read" : kindsOpen ? "2 of 2 · Which kinds?" : "1 of 2 · How many?"}
+        </span>
+      </div>
+      <div className="flex flex-col gap-1.5" aria-label="How many cards on each shelf">
+        {classes.map((c, ci) => {
+          const ik = classInk(ci);
+          return (
+            <div key={c.id} className="flex items-center gap-2">
+              <span className="text-[13px] font-black" style={{ color: ik.ink, width: 104, flexShrink: 0 }}>{c.emoji} {c.label}</span>
+              <div className="flex-1" style={{ height: 14, background: "#fff", borderRadius: 999, border: "1px solid #cfe2ee" }}>
+                <div style={{ width: `${(counts[ci] / max) * 100}%`, height: "100%", background: ik.ink, borderRadius: 999, transition: "width 260ms ease" }} />
+              </div>
+              <span className="text-[13px] font-black tabular-nums text-right" style={{ color: ik.ink, width: 28 }}>{counts[ci]}</span>
+            </div>
+          );
+        })}
+      </div>
+      {!kindsOpen ? (
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="text-[14px] font-extrabold" style={{ color: "#1f3e52", flex: "1 1 220px" }}>
+            {equal ? "Every shelf has the same number of cards. That looks fair." : "Some shelves have more cards than others."}
+          </span>
+          <button
+            type="button"
+            onClick={onOpenKinds}
+            className="press-bounce rounded-xl text-[14px] font-black"
+            style={{ minHeight: 48, padding: "10px 16px", background: "#1f5a7a", color: "#fff", border: "none", boxShadow: "0 4px 0 #123a52" }}
+          >Now look at the kinds →</button>
+        </div>
+      ) : (
+        <>
+          <span className="text-[14px] font-extrabold" style={{ color: "#1f3e52" }}>
+            {solved ? "Found it." : "Which shelf has only ONE kind of thing on it? Tap that shelf."}
+          </span>
+          <div className="grid gap-2" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))" }} role="group" aria-label="Which kinds are on each shelf">
+            {classes.map((c, ci) => {
+              const ik = classInk(ci);
+              const isPick = pick === c.id;
+              const good = isPick && solved;
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => onPick(c.id)}
+                  aria-pressed={isPick}
+                  aria-label={`${c.label} shelf: ${groupsFor(c.id).map(([k, xs]) => `${xs.length} ${k}`).join(", ")}`}
+                  className={solved ? undefined : "press-bounce"}
+                  style={{
+                    textAlign: "left", padding: 8, borderRadius: 14, cursor: solved ? "default" : "pointer",
+                    background: good ? "#effaf1" : ik.tint,
+                    border: `2px solid ${good ? "#5fb873" : isPick ? "#e08a3c" : ik.edge}`,
+                  }}
+                >
+                  <span className="block text-[13px] font-black mb-1" style={{ color: ik.ink }}>{c.emoji} {c.label}</span>
+                  <span className="flex flex-col gap-1">
+                    {groupsFor(c.id).map(([kind, xs]) => (
+                      <span key={kind} className="flex items-center gap-1.5 flex-wrap">
+                        <span className="rounded-full px-2 py-0.5 text-[12px] font-black" style={{ background: "#fff", color: ik.ink, border: `1px solid ${ik.edge}` }}>{kind} · {xs.length}</span>
+                        {xs.slice(0, 3).map((e) => <PixelThumb key={e.id} pixels={e.pixels} size={28} ring={ik.edge} alt={`a ${kind} card`} />)}
+                      </span>
+                    ))}
+                    {!groupsFor(c.id).length && <span className="text-[12px] font-bold" style={{ color: "#8a83a8" }}>empty shelf</span>}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          {note && !solved && <span role="status" className="text-[13px] font-bold" style={{ color: "#b45309" }}>{note}</span>}
+          {solved && picked && (
+            <span role="status" className="text-[13.5px] font-extrabold" style={{ color: "#1c7c3c" }}>
+              Yes. Every card on the {picked.label} shelf is the same kind. Hatch has never seen any other kind of {picked.label.toLowerCase().replace(/s$/, "")}.
+            </span>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
+/** L8's confusion grid. Rows are what each card really is, columns are what
+ *  Hatch said. The green diagonal is every right answer; every other number is
+ *  a kind of mistake, and an empty square is a mistake it never made. After a
+ *  repair, each changed square shows before → after, so a fix that moved a
+ *  mistake somewhere else is visible rather than hidden in a total. */
+function GhostGridPanel({ grid, before, picking, pick, pickOk, note, onPick, name }: {
+  grid: GhostGrid; before: GhostGrid | null; picking: boolean; pick: [string, string] | null; pickOk: boolean; note: string | null;
+  onPick: (t: string, q: string) => void; name: string;
+}) {
+  const w = worstCells(grid);
+  const peak = Math.max(1, w.max);
+  const right = grid.classes.reduce((n, c) => n + grid.counts[c.id][c.id], 0);
+  const total = grid.classes.reduce((n, t) => n + grid.classes.reduce((m, q) => m + grid.counts[t.id][q.id], 0), 0);
+  return (
+    <section aria-label="Ghost Map grid" className="rounded-xl px-3 py-2.5 flex flex-col gap-2" style={{ background: "#fff", border: "1.5px solid #d9d2ee" }}>
+      <div className="flex items-center justify-between gap-2 flex-wrap">
+        <span className="text-[14px] font-black" style={{ color: "#38324f" }}>🗺️ The grid · {right} of {total} on the green line</span>
+        <span className="text-[12px] font-bold" style={{ color: "#6f688c" }}>rows: what it really is · columns: what {name} said</span>
+      </div>
+      <div style={{ overflowX: "auto" }}>
+        <table style={{ borderCollapse: "separate", borderSpacing: 4 }}>
+          <thead>
+            <tr>
+              <th />
+              {grid.classes.map((q) => <th key={q.id} scope="col" className="text-[12px] font-black" style={{ color: "#6f688c", padding: "0 4px" }}>said {q.emoji}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {grid.classes.map((t) => (
+              <tr key={t.id}>
+                <th scope="row" className="text-[12.5px] font-black text-left" style={{ color: "#38324f", paddingRight: 6, whiteSpace: "nowrap" }}>{t.emoji} {t.label}</th>
+                {grid.classes.map((q) => {
+                  const n = grid.counts[t.id][q.id];
+                  const diag = t.id === q.id;
+                  const was = before ? before.counts[t.id][q.id] : null;
+                  const isPick = !!pick && pick[0] === t.id && pick[1] === q.id;
+                  const bg = diag ? `rgba(28,124,60,${0.10 + 0.5 * (n / 6)})` : n ? `rgba(192,38,38,${0.12 + 0.55 * (n / peak)})` : "#faf8ff";
+                  const cell = (
+                    <span className="grid place-items-center rounded-lg tabular-nums" style={{
+                      width: 58, height: 44, background: bg, fontWeight: 900, fontSize: 15,
+                      color: diag ? "#14532d" : n ? "#7f1d1d" : "#c5bfd8",
+                      border: `2px solid ${isPick ? (pickOk ? "#1c7c3c" : "#e08a3c") : "transparent"}`,
+                    }}>
+                      {was !== null && was !== n ? <span style={{ fontSize: 12.5 }}>{was}→{n}</span> : n || "·"}
+                    </span>
+                  );
+                  return (
+                    <td key={q.id} style={{ padding: 0 }}>
+                      {picking && !diag ? (
+                        <button type="button" onClick={() => onPick(t.id, q.id)} aria-label={`${t.label} read as ${q.label}: ${n}`} className="press-bounce" style={{ background: "none", border: "none", padding: 0, cursor: "pointer" }}>{cell}</button>
+                      ) : cell}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <span className="text-[12.5px] font-bold" style={{ color: "#6f688c" }}>A dot is a mistake {name} never made. That is a result too.</span>
+      {note && <span role="status" className="text-[13px] font-bold" style={{ color: "#b45309" }}>{note}</span>}
+      {pickOk && pick && (
+        <span role="status" className="text-[13.5px] font-extrabold" style={{ color: "#1c7c3c" }}>
+          Worst pair: {grid.classes.find((c) => c.id === pick[0])?.label} read as {grid.classes.find((c) => c.id === pick[1])?.label}, {grid.counts[pick[0]][pick[1]]} times.
+        </span>
+      )}
+    </section>
+  );
+}
+
+/** L7's Ghost Journal: every call, its word, and the child's mark, one line
+ *  each. A ghost is named where it happened, next to the drawing, because
+ *  "bright is not right" has to be seen on a real card to land. */
+function GhostJournal({ name, rows, classes }: { name: string; rows: { cardId: string; got: string; ok: boolean; judgedRight: boolean; pixels: Float32Array; word: string }[]; classes: TrainerClass[] }) {
+  const ghosts = rows.filter((r) => isGhost(r.ok, r.word)).length;
+  return (
+    <section aria-label="Ghost Journal" className="w-full rounded-2xl px-3 py-2.5 flex flex-col gap-1.5" style={{ background: "#fff", border: "1.5px solid #e6e0f4" }}>
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[13px] font-black" style={{ color: "#38324f" }}>👻 Ghost Journal</span>
+        <span className="text-[12px] font-black rounded-full px-2 py-0.5" style={{ color: ghosts ? "#b45309" : "#6f688c", background: ghosts ? "#fff4e5" : "#f3f0fb" }}>
+          {ghosts === 1 ? "1 ghost" : `${ghosts} ghosts`}
+        </span>
+      </div>
+      {rows.map((r, i) => {
+        const cls = classes.find((c) => c.id === r.got);
+        const ghost = isGhost(r.ok, r.word);
+        return (
+          <div key={r.cardId} className="flex items-center gap-2 flex-wrap text-[12.5px] font-bold" style={{ color: "#4a4466" }}>
+            <span className="tabular-nums" style={{ width: 16, color: "#9b93b5" }}>{i + 1}</span>
+            <PixelThumb pixels={r.pixels} size={30} ring={r.ok ? "#7fd292" : "#f3a1a1"} alt={`card ${i + 1}`} />
+            <span>{name} said {cls?.emoji} {cls?.label}, <span style={{ color: "#b45309" }}>{r.word}</span></span>
+            <span style={{ color: r.ok ? "#1c7c3c" : "#c02626" }}>{r.ok ? "✓ right" : "✗ wrong"}</span>
+            {ghost && <span className="rounded-full px-2 py-0.5 text-[11.5px] font-black" style={{ background: "#fff4e5", color: "#b45309", border: "1px solid #f2d39a" }}>👻 ghost: sure, and wrong</span>}
+            <span style={{ color: r.judgedRight ? "#1c7c3c" : "#c02626", marginLeft: "auto" }}>{!r.judgedRight ? "you missed it" : r.ok ? "you checked it" : "you caught it"}</span>
+          </div>
+        );
+      })}
+    </section>
   );
 }
 
@@ -2879,8 +3291,8 @@ export function unpackPixels(b64: string): Float32Array {
 
 /* ── registry wrapper (CoordStage pattern) ─────────────────────────────── */
 
-export const TrainerStage = forwardRef<MazeStageRef, { config: TrainerConfig; onWin?: () => void; onAdvance?: () => void; onDrawing?: (classId: string, pixels: Float32Array) => void; onTrayScore?: (right: number, misses?: TrayMiss[]) => void }>(
-  function TrainerStage({ config, onWin, onAdvance, onDrawing, onTrayScore }, ref) {
+export const TrainerStage = forwardRef<MazeStageRef, { config: TrainerConfig; onWin?: () => void; onAdvance?: () => void; onDrawing?: (classId: string, pixels: Float32Array) => void; onTrayScore?: (right: number, misses?: TrayMiss[]) => void; onJournal?: (entries: GhostEntry[]) => void; onGrid?: (grid: GhostGrid) => void }>(
+  function TrainerStage({ config, onWin, onAdvance, onDrawing, onTrayScore, onJournal, onGrid }, ref) {
     const wonRef = useRef(false);
     const [resetKey, setResetKey] = useState(0);
     const solve = useCallback(() => {
@@ -2899,7 +3311,7 @@ export const TrainerStage = forwardRef<MazeStageRef, { config: TrainerConfig; on
     );
     return (
       <div className="relative w-full h-full overflow-hidden">
-        <TrainerScene key={resetKey} config={config} onWin={solve} onAdvance={onAdvance} onDrawing={onDrawing} onTrayScore={onTrayScore} onStartOver={reset} />
+        <TrainerScene key={resetKey} config={config} onWin={solve} onAdvance={onAdvance} onDrawing={onDrawing} onTrayScore={onTrayScore} onJournal={onJournal} onGrid={onGrid} onStartOver={reset} />
       </div>
     );
   },

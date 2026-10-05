@@ -1,7 +1,7 @@
 // Student-facing API — authenticated by the play-link token, not a JWT.
 // Everything here writes through the service-role client; teacher-vs-
 // teacher isolation is enforced by RLS on the dashboard read side.
-import { Router } from "express";
+import { Router, type Response } from "express";
 import { z } from "zod";
 import { supabaseAdmin } from "../_utils/supabase.js";
 import { requireStudent, resolveStudentToken, touchLastSeen } from "../_utils/playAuth.js";
@@ -18,6 +18,15 @@ import {
   noteSpend,
   reserveSpend,
 } from "../_utils/limits.js";
+import {
+  getStudentCredits,
+  spendStudentCredits,
+  refundStudentCredits,
+  CreditsUnavailable,
+  CREDIT_KEY_RE,
+  REFUNDABLE_OPS,
+} from "../_utils/studentCredits.js";
+import { CREDIT_OPS } from "../_utils/creditCosts.js";
 
 const HOUR = 60 * 60 * 1000;
 // Kid-friendly cap message — the worker surfaces `error` to the stage.
@@ -317,6 +326,68 @@ router.post("/event", requireStudent, async (req, res) => {
   res.json({ ok: true });
 });
 
+// ── Credits, kept on the server (migration 021) ───────────────────────
+// The balance is the server's number, so credits added from the backend
+// (scripts/credits.mjs) reach the child. Prices come from the server's own
+// table (creditCosts.ts): the app says WHICH action, never how much.
+// 503 credits_unavailable = migration not applied; the app keeps its
+// browser wallet, exactly as before this route existed.
+const creditsUnavailable = (res: Response, e: unknown) => {
+  if (e instanceof CreditsUnavailable) {
+    console.warn("[play] credits unavailable:", e.message);
+    return res.status(503).json({ error: "credits_unavailable" });
+  }
+  throw e;
+};
+
+router.get("/credits", requireStudent, async (req, res) => {
+  try {
+    res.json(await getStudentCredits(req.student!));
+  } catch (e) {
+    creditsUnavailable(res, e);
+  }
+});
+
+const SpendCreditsBody = z.object({
+  op: z.enum(CREDIT_OPS),
+  key: z.string().regex(CREDIT_KEY_RE).optional(),
+  reason: z.string().max(160).optional(),
+});
+
+router.post("/credits/spend", requireStudent, async (req, res) => {
+  const parsed = SpendCreditsBody.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: "invalid request body" });
+  const { op, key, reason } = parsed.data;
+  try {
+    const r = await spendStudentCredits(req.student!, op, key ?? null, reason ?? null);
+    if (r.status === "insufficient") {
+      return res.status(402).json({ error: "not_enough_credits", balance: r.balance, cost: r.cost });
+    }
+    res.json(r);
+  } catch (e) {
+    creditsUnavailable(res, e);
+  }
+});
+
+const RefundCreditsBody = z.object({
+  op: z.enum(REFUNDABLE_OPS),
+  key: z.string().regex(CREDIT_KEY_RE),
+  reason: z.string().max(160).optional(),
+});
+
+router.post("/credits/refund", requireStudent, async (req, res) => {
+  const parsed = RefundCreditsBody.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: "invalid request body" });
+  const { op, key, reason } = parsed.data;
+  try {
+    const r = await refundStudentCredits(req.student!, op, key, reason ?? null);
+    if (r.status === "not_found") return res.status(404).json({ error: "no_such_spend", balance: r.balance });
+    res.json(r);
+  } catch (e) {
+    creditsUnavailable(res, e);
+  }
+});
+
 // ── POST /api/play/report — student-filed bug report ──────────────────
 // Same payload as the teacher route, but identity comes from the play token:
 // tagged with BOTH the student and their teacher. Never blocks a learner.
@@ -404,9 +475,13 @@ router.post("/ai/image", requireStudent, async (req, res) => {
       refund();
       throw genErr;
     }
+    // ONE timestamp for the path and the id: GET /outputs rebuilds the id from
+    // the stored name ({ts}-{filename}), so the id the progress blob keeps
+    // resolves again after a reload (it used two Date.now() calls, ms apart).
+    const stamp = Date.now();
     const stored = await downloadAndStoreImage(
       result.url,
-      `students/${req.student!.id}/${req.student!.projectId}/${Date.now()}-${body.filename}`,
+      `students/${req.student!.id}/${req.student!.projectId}/${stamp}-${body.filename}`,
     ).catch((storeErr) => { refund(); throw storeErr; });
     // Refund the reservation and book the actual cost — keeps the counter
     // accurate when actual diverges from the estimate.
@@ -423,7 +498,7 @@ router.post("/ai/image", requireStudent, async (req, res) => {
     // "undefined" key — the second image silently replaced the first in the UI.
     res.json({
       asset: {
-        id: `play-${req.student!.id}-${Date.now()}`,
+        id: libraryAssetId(req.student!.id, stamp),
         public_url: stored.publicUrl,
         filename: body.filename,
         kind: "image",
@@ -590,6 +665,45 @@ function outputsPrefix(studentId: string, projectId: string): string {
 function outputAssetId(studentId: string, projectId: string, safeFilename: string): string {
   return `play-out-${studentId}-${canonicalProjectId(projectId)}-${safeFilename}`;
 }
+/** Id of a student's AI picture / upload, rebuilt from its stored name
+ *  `{stamp}-{filename}` by GET /outputs. Same `play-<student>-<n>` shape these
+ *  ids always had, so ids already in progress blobs keep their meaning. */
+function libraryAssetId(studentId: string, stamp: number): string {
+  return `play-${studentId}-${stamp}`;
+}
+const LIBRARY_MAX_PAGES = 6; // up to 3,000 objects per folder
+/** A student's AI pictures and uploads for one project folder: every
+ *  `{stamp}-{filename}` object directly in it (outputs live in a subfolder,
+ *  which the listing reports without an id and is skipped). */
+async function listLibraryAssets(studentId: string, folderProject: string) {
+  const prefix = `students/${studentId}/${folderProject}`;
+  // Paged, newest first. A paid student's room folder collects the AI pictures
+  // of EVERY lesson, so one 500-object page dropped a heavy user's older work.
+  // Bounded (LIBRARY_MAX_PAGES) so a runaway folder can't stall a reload.
+  const PAGE = 500;
+  const files: Awaited<ReturnType<typeof listStorageFolder>> = [];
+  for (let page = 0; page < LIBRARY_MAX_PAGES; page++) {
+    const batch = await listStorageFolder(prefix, PAGE, "desc", page * PAGE);
+    files.push(...batch);
+    if (batch.length < PAGE) break;
+  }
+  const out = [];
+  for (const f of files) {
+    const m = /^(\d{12,})-(.+)$/.exec(f.name ?? "");
+    if (!m || !f.metadata) continue;
+    const mime = (f.metadata as { mimetype?: string }).mimetype ?? "application/octet-stream";
+    out.push({
+      id: libraryAssetId(studentId, Number(m[1])),
+      stamp: Number(m[1]),
+      public_url: getPublicUrl(`${prefix}/${f.name}`),
+      filename: m[2],
+      kind: mime === "application/pdf" ? "pdf" : mime.startsWith("image/") ? "image" : "other",
+      mime_type: mime,
+      created_at: f.created_at ?? new Date(Number(m[1])).toISOString(),
+    });
+  }
+  return out;
+}
 /** Sanitise to a single safe path segment. The character class already strips
  *  separators, but "." and ".." survive it and are relative segments, so they
  *  are rejected outright rather than normalised into something surprising. */
@@ -692,6 +806,17 @@ router.get("/outputs", requireStudent, async (req, res) => {
     const projectId = canonicalProjectId(rawProject);
     if (lessonLocked(req, rawProject)) return res.status(403).json({ error: "lesson_locked" });
 
+    // The AI pictures and uploads too (see below), listed IN PARALLEL with the
+    // outputs so a reload doesn't wait for one after the other. Best-effort: its
+    // own catch, so it can never fail the outputs listing or reject unhandled.
+    const libraryPromise = (async () => {
+      const folders = Array.from(new Set([projectId, canonicalProjectId(req.student!.projectId), req.student!.projectId]));
+      return (await Promise.all(folders.map((f) => listLibraryAssets(studentId, f)))).flat();
+    })().catch((libErr: any) => {
+      console.warn("[/api/play/outputs] library listing failed:", String(libErr?.message ?? libErr));
+      return [] as Awaited<ReturnType<typeof listLibraryAssets>>;
+    });
+
     const prefix = outputsPrefix(studentId, projectId);
     const LIST_LIMIT = 200;
     const files = await listStorageFolder(prefix, LIST_LIMIT);
@@ -713,10 +838,17 @@ router.get("/outputs", requireStudent, async (req, res) => {
           created_at: f.created_at ?? new Date().toISOString(),
         };
       });
+    // The AI pictures and uploads too. They have no DB row either, so a reload
+    // lost them (the lesson then quietly ran on the sample hero). /ai/image
+    // writes under the ROOM project, /upload under the lesson, so both folders.
+    // A separate field: old clients ignore it, and the client restores only the
+    // ids its progress blob already holds (rejected "make it again" pictures
+    // stay gone). Best-effort: a failure here must not lose the outputs above.
+    const library = await libraryPromise;
     // `complete` is what makes it safe for the client to treat an ABSENT file as
     // deleted. A truncated page means "these are some of your files", and
     // deleting cached state on that basis would throw away a learner's work.
-    res.json({ assets, complete: files.length < LIST_LIMIT });
+    res.json({ assets, complete: files.length < LIST_LIMIT, library });
   } catch (e: any) {
     console.error("[/api/play/outputs] error:", String(e?.message ?? "failed"));
     res.status(400).json({ error: "could not load your saved files" });
@@ -798,8 +930,9 @@ router.post("/upload", requireStudent, async (req, res) => {
     // Same filename sanitization buildStoragePath applies on the teacher
     // path — a kid-chosen filename must never become a path segment.
     const safeFilename = body.filename.replace(/[^a-zA-Z0-9._-]/g, "_");
+    const stamp = Date.now(); // path AND id, see /ai/image
     const stored = await uploadToStorage(
-      `students/${req.student!.id}/${projectId}/${Date.now()}-${safeFilename}`,
+      `students/${req.student!.id}/${projectId}/${stamp}-${safeFilename}`,
       buffer,
       body.mimeType,
     );
@@ -815,7 +948,7 @@ router.post("/upload", requireStudent, async (req, res) => {
     // id is required (client store keys assets by id — see /ai/image above).
     res.json({
       asset: {
-        id: `play-${req.student!.id}-${Date.now()}`,
+        id: libraryAssetId(req.student!.id, stamp),
         public_url: stored.publicUrl,
         filename: body.filename,
         kind: body.kind,

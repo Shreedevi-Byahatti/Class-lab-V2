@@ -54,7 +54,8 @@ import { BeatCaptionContext } from "./tinyScenes";
  *  add its FLAVOUR entry and the pictures grow by themselves. */
 const LESSON_ORDER = [
   "blip-l1-hatch", "blip-l2-feed-it", "blip-l3-train-test",
-  "blip-l4-new-eyes", "blip-l5-break-it",
+  "blip-l4-new-eyes", "blip-l5-break-it", "blip-l6-unfair",
+  "blip-l7-ghosts", "blip-l8-ghost-map", "blip-l9-drop-day",
 ] as const;
 type LessonId = (typeof LESSON_ORDER)[number];
 /** 0-based position of a lesson in the module. Unknown project → L1. */
@@ -170,6 +171,66 @@ const FLAVOUR: Record<string, Flavour> = {
       open: "Somebody has been at the crates.",
       done: "You broke it. Then you fixed it.",
       next: "Next: nobody did anything wrong.",
+    },
+  },
+  "blip-l6-unfair": {
+    cards: ["🚀", "🤖", "🍩"],
+    buckets: [["🚀 Rockets", "🚀"], ["🤖 Robots", "🤖"]],
+    manual: { title: "IT IS ONLY AS FAIR\nAS ITS SHELVES.", sub: "Count the kinds, not just the cards." },
+    badge: { glyph: "⚖️", name: "BALANCER" },
+    gain: "THE SHELVES · FAIR",
+    trayOf: 6,
+    drop: "shift",
+    next: "night-visit",
+    caps: {
+      open: "A crewmate's robot keeps going to Rockets.",
+      done: "You found who was missing.",
+      next: "Next: it sounds sure, and it is wrong.",
+    },
+  },
+  "blip-l7-ghosts": {
+    cards: ["🚀", "🤖", "🍩"],
+    buckets: [["🤖 Robots", "🤖"], ["🧺 Something Else", "🧺"]],
+    manual: { title: "BEWARE THE GHOST.", sub: "It shines brightest where it knows least." },
+    badge: { glyph: "👻", name: "GHOST-HUNTER" },
+    gain: "THE CHECK · FOREVER",
+    trayOf: 6,
+    drop: "night",
+    next: "night-visit",
+    caps: {
+      open: "A mailbox on the belt. Hatch says robot.",
+      done: "You can catch a ghost.",
+      next: "Next: map every mistake.",
+    },
+  },
+  "blip-l8-ghost-map": {
+    cards: ["🚀", "🤖", "🍩"],
+    buckets: [["🚀 Rockets", "🚀"], ["🤖 Robots", "🤖"]],
+    manual: { title: "NO DROP SHIPS\nWITHOUT ITS MAP.", sub: "Write down where it fails." },
+    badge: { glyph: "🗺️", name: "MAPMAKER" },
+    gain: "THE MAP · DRAWN",
+    trayOf: 24,
+    drop: "shift",
+    next: "night-visit",
+    caps: {
+      open: "Drop Day is tomorrow.",
+      done: "You made the map.",
+      next: "Next: Drop Day.",
+    },
+  },
+  "blip-l9-drop-day": {
+    cards: ["🚀", "🤖", "🍩"],
+    buckets: [["🤖 Robots", "🤖"], ["🧺 Something Else", "🧺"]],
+    manual: { title: "A TRAINED HATCH\nIS A PROMISE.", sub: "Keep it." },
+    badge: { glyph: "🌟", name: "SHOWRUNNER" },
+    gain: "THE EYE · LIT",
+    trayOf: 8,
+    drop: "swap",
+    next: "three-crates",
+    caps: {
+      open: "Drop Day. The doors open.",
+      done: "The Eye is lit.",
+      next: "Three sockets are still dark.",
     },
   },
 };

@@ -40,6 +40,9 @@ export const VALIDATOR_OPS = [
   // --- AST structural forcing (the text analog of requireBlockType) ---
   "require_def", //         payload: function name that must be `def`-ined
   "require_call", //        payload: function/method name that must be called
+  "require_in_def", //      payload: "fn|for" — the construct sits INSIDE def fn
+  "require_call_args", //   payload: "fn|a,b" — some call of fn passes the variables a, b
+  "require_params", //      payload: "fn|a,b" — def fn takes a, b AND its body uses them
   "require_construct", //   payload: for | while | if | comprehension
   // --- web runtime (runtime:"web" lessons) ---
   // Source-based: they read the student's file buffers, NOT the rendered DOM (a
@@ -55,6 +58,24 @@ export const VALIDATOR_OPS = [
   //                        so a child could pass step 11 with a planner that
   //                        strikes its own title and never crosses a task off.
   "preview_ok", //          no payload: the last Run reported no uncaught JS error
+  "html_inside", //         payload: "#container|#a,#b" — each of #a, #b must sit INSIDE
+  //                        #container in index.html. html_contains cannot see
+  //                        nesting: a planner whose Add button was dropped below
+  //                        the list (outside the form) passed every Check while
+  //                        pressing Add did nothing (a button outside a form does
+  //                        not send it).
+  "html_outside", //        payload: "#container|#a,#b" — each of #a, #b must NOT sit
+  //                        inside #container. A task list dropped INTO the
+  //                        add-a-task form passed every Check, and the form's
+  //                        row layout squeezed the text box too thin to type in
+  //                        (teacher report: "not able to add a new task").
+  // --- web runtime BEHAVIOUR (see webBehaviour.ts) ---
+  // Source can lie (a program can contain every needle and still throw on Add),
+  // so these read what happened when the grader really used the app in a
+  // hidden sandboxed frame just before grading.
+  "add_works", //           no payload: typing a task + pressing Add added that row
+  "crossoff_works", //      no payload: tapping the new row crossed it off (line-through)
+  "remember_works", //      no payload: reopening the app with its saved storage brought the row back
 ] as const;
 
 export type ValidatorOp = (typeof VALIDATOR_OPS)[number];
@@ -77,6 +98,15 @@ export function parseValidatorRule(rule: string): ValidatorClause[] {
       const payload = (idx === -1 ? "" : clause.slice(idx + 1)).trim();
       return { op, payload };
     });
+}
+
+/** `require_call` payload: `name` (called at least once) or `name*N` (called
+ *  at least N times, counting every call site in the source). The count form
+ *  forces "ask three questions" (`input*3`) where a one-input program would
+ *  otherwise already pass. */
+export function parseCallRequirement(payload: string): { name: string; min: number } {
+  const m = /^(.+?)\*(\d+)$/.exec(payload.trim());
+  return m ? { name: m[1].trim(), min: Math.max(1, Number(m[2])) } : { name: payload.trim(), min: 1 };
 }
 
 /** Authoring-time check used by the Zod schema: every clause must name a known
