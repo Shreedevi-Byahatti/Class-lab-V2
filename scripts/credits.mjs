@@ -88,7 +88,10 @@ async function show() {
     console.log(`  ${r.created_at.slice(0, 16).replace("T", " ")}  ${String(r.delta).padStart(5)}  ${r.op.padEnd(15)} ${r.reason ?? ""}  (${r.created_by})`);
   }
   if (rows.length > 15) console.log(`  … ${rows.length - 15} earlier row(s)`);
-  if (!rows.some((r) => r.op === "starter")) console.log("  (the 25 starting credits are added the first time the app reads the balance)");
+  // demo: a one-off 25 starter; paid: 25 per lesson shared (api/_utils/lessonCredits.ts), no starter
+  if ((who.type ?? "demo") === "paid") {
+    if (!rows.some((r) => r.op === "lesson-grant")) console.log("  (paid: credits are added per lesson the teacher shares, the next time the app reads the balance)");
+  } else if (!rows.some((r) => r.op === "starter")) console.log("  (the 25 starting credits are added the first time the app reads the balance)");
 }
 
 // ── read-only: balance ──────────────────────────────────────────────────

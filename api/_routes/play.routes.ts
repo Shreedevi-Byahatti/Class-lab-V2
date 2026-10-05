@@ -342,7 +342,7 @@ const creditsUnavailable = (res: Response, e: unknown) => {
 
 router.get("/credits", requireStudent, async (req, res) => {
   try {
-    res.json(await getStudentCredits(req.student!.id));
+    res.json(await getStudentCredits(req.student!));
   } catch (e) {
     creditsUnavailable(res, e);
   }
@@ -359,7 +359,7 @@ router.post("/credits/spend", requireStudent, async (req, res) => {
   if (!parsed.success) return res.status(400).json({ error: "invalid request body" });
   const { op, key, reason } = parsed.data;
   try {
-    const r = await spendStudentCredits(req.student!.id, op, key ?? null, reason ?? null);
+    const r = await spendStudentCredits(req.student!, op, key ?? null, reason ?? null);
     if (r.status === "insufficient") {
       return res.status(402).json({ error: "not_enough_credits", balance: r.balance, cost: r.cost });
     }
@@ -380,7 +380,7 @@ router.post("/credits/refund", requireStudent, async (req, res) => {
   if (!parsed.success) return res.status(400).json({ error: "invalid request body" });
   const { op, key, reason } = parsed.data;
   try {
-    const r = await refundStudentCredits(req.student!.id, op, key, reason ?? null);
+    const r = await refundStudentCredits(req.student!, op, key, reason ?? null);
     if (r.status === "not_found") return res.status(404).json({ error: "no_such_spend", balance: r.balance });
     res.json(r);
   } catch (e) {

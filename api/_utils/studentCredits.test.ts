@@ -15,7 +15,12 @@ import {
   CreditsUnavailable,
   STUDENT_STARTER_CREDITS,
   REFUNDABLE_OPS,
+  LESSON_GRANT_OP,
+  lessonGrantKey,
+  type CreditStudent,
 } from "./studentCredits.js";
+import { DEFAULT_LESSON_CREDITS, creditsForLesson } from "./lessonCredits.js";
+import { CREDIT_OPS } from "./creditCosts.js";
 
 type Row = { student_id: string; delta: number; op: string; reason: string | null; key: string | null; created_by: string };
 let ledger: Row[] = [];
@@ -50,9 +55,13 @@ function install() {
 
 beforeEach(() => { ledger = []; rpcError = null; install(); });
 
-const S = "11111111-1111-1111-1111-111111111111";
+const SID = "11111111-1111-1111-1111-111111111111";
+/** The original tests are about a DEMO student (one demo lesson, 25 starter). */
+const S: CreditStudent = { id: SID, type: "demo", unlockedProjects: [] };
+const P = "22222222-2222-2222-2222-222222222222";
+const paid = (unlockedProjects: string[]): CreditStudent => ({ id: P, type: "paid", unlockedProjects });
 
-test("a student starts with the old wallet's 25, granted once however often it is read", async () => {
+test("a DEMO student starts with the old wallet's 25, granted once however often it is read", async () => {
   assert.deepEqual(await getStudentCredits(S), { balance: STUDENT_STARTER_CREDITS, granted: STUDENT_STARTER_CREDITS });
   assert.deepEqual(await getStudentCredits(S), { balance: 25, granted: 25 });
   assert.equal(ledger.filter((r) => r.op === "starter").length, 1);
@@ -117,4 +126,69 @@ test("any OTHER database error is a real failure, not 'credits unavailable'", as
 
 test("a lesson unlock can never be refunded (it would stay 'paid' forever for free)", () => {
   assert.ok(!(REFUNDABLE_OPS as readonly string[]).includes("project-unlock"));
+});
+
+// ── PAID students: no starter; credits per lesson shared with them ─────────
+
+test("a PAID student gets no 25 starter: nothing shared yet means 0", async () => {
+  assert.deepEqual(await getStudentCredits(paid([])), { balance: 0, granted: 0 });
+  assert.equal(ledger.filter((r) => r.op === "starter").length, 0);
+});
+
+test("a PAID student gets 25 per unlocked lesson, once, however often it is read", async () => {
+  const kid = paid(["blip-l1-hatch", "blip-l2-feed-it", "blip-l3-train-test"]);
+  assert.equal(DEFAULT_LESSON_CREDITS, 25);
+  assert.deepEqual(await getStudentCredits(kid), { balance: 75, granted: 75 });
+  assert.deepEqual(await getStudentCredits(kid), { balance: 75, granted: 75 });
+  assert.equal(ledger.filter((r) => r.op === LESSON_GRANT_OP).length, 3);
+  assert.deepEqual(ledger.map((r) => r.key).sort(), ["blip-l1-hatch", "blip-l2-feed-it", "blip-l3-train-test"].map(lessonGrantKey).sort());
+});
+
+test("sharing more of the module later adds only the new lessons' credits", async () => {
+  await getStudentCredits(paid(["blip-l1-hatch"]));
+  const r = await getStudentCredits(paid(["blip-l1-hatch", "blip-l2-feed-it"]));
+  assert.deepEqual(r, { balance: 50, granted: 50 });
+});
+
+test("a whole module of n lessons grants n x 25 (Module 7: 9 lessons -> 225)", async () => {
+  const m7 = Array.from({ length: 9 }, (_, i) => `blip-l${i + 1}`);
+  assert.equal((await getStudentCredits(paid(m7))).balance, 9 * 25);
+});
+
+test("two requests racing still grant a lesson once", async () => {
+  const kid = paid(["blip-l1-hatch"]);
+  await Promise.all([getStudentCredits(kid), getStudentCredits(kid), spendStudentCredits(kid, "ai-chat", null, null)]);
+  assert.equal(ledger.filter((r) => r.op === LESSON_GRANT_OP).length, 1);
+  assert.equal((await getStudentCredits(kid)).granted, 25);
+});
+
+test("an old slug and its new name are one lesson, granted once", async () => {
+  const r = await getStudentCredits(paid(["robo-big-day-out-v2", "robo-big-day-out"]));
+  assert.equal(r.granted, 25);
+});
+
+test("a PAID student spends from their lesson credits like anyone else", async () => {
+  const kid = paid(["blip-l1-hatch"]);
+  const a = await spendStudentCredits(kid, "image-basic", "gen-1", null);
+  assert.deepEqual([a.status, a.balance], ["applied", 21]);
+  const r = await refundStudentCredits(kid, "image-basic", "gen-1", null);
+  assert.deepEqual([r.status, r.balance], ["applied", 25]);
+  assert.equal((await getStudentCredits(kid)).granted, 25, "a refund is not counted as new credits");
+});
+
+test("a paid student and a demo student never share rows", async () => {
+  await getStudentCredits(S);
+  await getStudentCredits(paid(["blip-l1-hatch"]));
+  assert.deepEqual((await getStudentCredits(S)).balance, 25);
+  assert.deepEqual((await getStudentCredits(paid(["blip-l1-hatch"]))).balance, 25);
+  assert.equal(ledger.filter((r) => r.student_id === SID && r.op === LESSON_GRANT_OP).length, 0);
+  assert.equal(ledger.filter((r) => r.student_id === P && r.op === "starter").length, 0);
+});
+
+test("no client can mint a lesson grant: the spend route cannot name the grant op", () => {
+  assert.ok(!(CREDIT_OPS as readonly string[]).includes(LESSON_GRANT_OP));
+});
+
+test("per-lesson numbers fall back to the default", () => {
+  assert.equal(creditsForLesson("any-lesson-id"), DEFAULT_LESSON_CREDITS);
 });
