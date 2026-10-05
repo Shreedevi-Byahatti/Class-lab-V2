@@ -9,7 +9,7 @@ import { mergeStoredHashes, reconcileOutputHashes } from "./lib/runOutputs";
 import { persist, createJSONStorage, type PersistStorage, type StorageValue } from "zustand/middleware";
 import { markHydrated, beginResetIntent, endResetIntent, mayPersist, noteBlocked } from "./lib/wipeGuard";
 import { restoreLibraryAssets } from "./lib/playLibraryRestore";
-import { apiGetState, apiListStates, apiSaveState, apiUploadSnapshot, apiPlayProgressGet, apiPlayProgressPut, apiPlayListOutputs, apiGetRoomTeacherProgress, apiSaveRoomTeacherProgress, LibraryAsset } from "./lib/api";
+import { apiGetState, apiListStates, apiSaveState, apiUploadSnapshot, apiPlayProgressGet, apiPlayProgressPut, apiPlayListOutputs, apiGetRoomTeacherProgress, apiSaveRoomTeacherProgress, apiPlayCredits, apiPlaySpendCredits, apiPlayRefundCredits, LibraryAsset } from "./lib/api";
 import { getStudentToken, isStudentSession } from "./lib/studentSession";
 import { getRoomContext } from "./lib/roomContext";
 import { clearQuizProgress } from "./lib/quizProgress";
@@ -59,10 +59,14 @@ export type Profile = {
   /** Credit wallet. balance starts at `starter` and ticks down with each AI
    *  call (cost table in lib/credits.ts). Used as both a soft budget for
    *  students and a teaching surface, they SEE every call cost something. */
-  /** mode: "lifetime" (student-demo, granted once, never refills) or "daily"
-   *  (teacher/admin, resets each calendar day). cycleDate is the YYYY-MM-DD the
-   *  daily wallet was last reset on. Set by syncRoleCredits() on app load. */
-  credits: { balance: number; starter: number; mode?: "lifetime" | "daily"; cycleDate?: string };
+  /** mode: "lifetime" (student, browser-only wallet, granted once), "daily"
+   *  (teacher/admin, resets each calendar day) or "server" (student, the
+   *  balance is the SERVER's number, migration 021: credits added from the
+   *  backend reach the child, and every spend is recorded there). In "server"
+   *  mode `starter` is the total ever granted, for the pill's "balance / of".
+   *  cycleDate is the YYYY-MM-DD the daily wallet was last reset on. Set by
+   *  syncRoleCredits() / loadServerCredits() on app load. */
+  credits: { balance: number; starter: number; mode?: "lifetime" | "daily" | "server"; cycleDate?: string };
   /** Visual theme. Toggleable in Settings. */
   theme: "light" | "dark" | "vibe";
   /** UI density, controls a root-level CSS zoom that scales every spatial
@@ -338,6 +342,18 @@ export type StoreState = {
   spendCredits(op: CreditOp, reasonOverride?: string): boolean;
   /** Refund credits when an upstream generation fails. */
   refundCredits(op: CreditOp, reasonOverride?: string): void;
+  /** Student + server credits only: charge on the SERVER and wait for its
+   *  answer, keyed so a retry can never charge twice.
+   *    "paid"         charged now, or already paid for this key (a lesson
+   *                   unlock is charged once, on any device)
+   *    "insufficient" not enough credits; nothing charged
+   *    "unavailable"  the server has no credits yet: use the browser wallet
+   *    "error"        no answer (timeout, 500, offline). The charge MAY have
+   *                   landed; retry with the SAME key, never a new one. */
+  spendCreditsNow(op: CreditOp, key: string, reasonOverride?: string): Promise<"paid" | "insufficient" | "unavailable" | "error">;
+  /** Student sessions: read the server balance and switch to "server" mode.
+   *  Leaves the browser wallet untouched if the server has no credits yet. */
+  loadServerCredits(): Promise<void>;
   /** Reset wallet to starter, for debug / teacher hand-out flow. */
   resetCredits(starter?: number): void;
   /** Reconcile the wallet to the current role: student-demo → 25 once
@@ -561,6 +577,18 @@ function writeGlobalAppearance(patch: GlobalAppearance): void {
 const todayStr = () => new Date().toISOString().slice(0, 10);
 
 let toastIdSeq = 1;
+
+/** This tab's server-recorded spends, per op, newest last, so a refund can
+ *  name the spend it gives back (the server refunds only a spend it has,
+ *  once). `done` settles when the spend request has finished: a refund waits
+ *  for it, or a fast failure (e.g. a 429 picture) would ask for the refund
+ *  before the spend had landed, get "not found", and the spend would then land
+ *  unrefunded. Capped: only a recent failure is ever refunded. */
+const serverSpendKeys: Partial<Record<CreditOp, { key: string; done: Promise<void> }[]>> = {};
+function newCreditKey(): string {
+  const c = (globalThis as { crypto?: { randomUUID?: () => string } }).crypto;
+  return c?.randomUUID ? c.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
+}
 
 /**
  * localStorage-backed persist storage that DEFERS the expensive JSON.stringify +
@@ -829,18 +857,50 @@ export const useStore = create<StoreState>()(
             { id: toastIdSeq++, kind: "credits", delta: -cost, reason: reasonOverride ?? CREDIT_LABEL[op] },
           ],
         }));
+        // Server credits: record the spend there too, and take the server's
+        // balance as the truth when it answers. The action has already gone
+        // ahead on the local check (callers are synchronous); deciding on the
+        // server first is the next step, not this one.
+        if (s.profile.credits.mode === "server" && isStudentSession()) {
+          const key = newCreditKey();
+          const setBalance = (balance: unknown) => {
+            if (typeof balance !== "number") return;
+            set((cur) => ({ profile: { ...cur.profile, credits: { ...cur.profile.credits, balance } } }));
+          };
+          // never rejects, so a refund chained on it always runs
+          const done = apiPlaySpendCredits(op, key, reasonOverride ?? CREDIT_LABEL[op])
+            .then((r) => setBalance(r.balance))
+            .catch((e) => { if (e?.status === 402) setBalance(e.body?.balance); });
+          const keys = (serverSpendKeys[op] ??= []);
+          keys.push({ key, done });
+          if (keys.length > 20) keys.shift();
+        }
         return true;
       },
 
       refundCredits: (op, reasonOverride) => {
         const cost = CREDIT_COST[op] ?? 0;
         if (cost === 0) return;
+        const server = get().profile.credits.mode === "server" && isStudentSession();
+        if (server) {
+          const spend = serverSpendKeys[op]?.pop();
+          if (spend) {
+            // only after the spend itself has finished (see serverSpendKeys)
+            void spend.done
+              .then(() => apiPlayRefundCredits(op, spend.key, reasonOverride))
+              .then((r) => set((cur) => ({ profile: { ...cur.profile, credits: { ...cur.profile.credits, balance: r.balance } } })))
+              .catch(() => { /* no such spend on the server: the local refund below still shows */ });
+          }
+        }
         set((cur) => ({
           profile: {
             ...cur.profile,
             credits: {
               ...cur.profile.credits,
-              balance: Math.min(cur.profile.credits.starter, cur.profile.credits.balance + cost),
+              // a server balance can hold granted credits above the starter
+              balance: server
+                ? cur.profile.credits.balance + cost
+                : Math.min(cur.profile.credits.starter, cur.profile.credits.balance + cost),
             },
           },
           toasts: [
@@ -859,9 +919,58 @@ export const useStore = create<StoreState>()(
           ],
         })),
 
+      spendCreditsNow: async (op, key, reasonOverride) => {
+        const cost = CREDIT_COST[op] ?? 0;
+        if (cost === 0) return "paid";
+        if (get().profile.credits.mode !== "server" || !isStudentSession()) return "unavailable";
+        const reason = reasonOverride ?? CREDIT_LABEL[op];
+        try {
+          const r = await apiPlaySpendCredits(op, key, reason);
+          set((cur) => ({
+            profile: { ...cur.profile, credits: { ...cur.profile.credits, balance: r.balance } },
+            // an already-paid key charged nothing, so it shows nothing
+            toasts: r.status === "applied"
+              ? [...cur.toasts, { id: toastIdSeq++, kind: "credits", delta: -cost, reason }]
+              : cur.toasts,
+          }));
+          return "paid";
+        } catch (e) {
+          const err = e as { status?: number; body?: { balance?: unknown; error?: unknown } };
+          if (err?.status === 402) {
+            const balance = err.body?.balance;
+            set((cur) => ({
+              profile: typeof balance === "number"
+                ? { ...cur.profile, credits: { ...cur.profile.credits, balance } }
+                : cur.profile,
+              toasts: [...cur.toasts, { id: toastIdSeq++, kind: "credits-empty" }],
+            }));
+            return "insufficient";
+          }
+          if (err?.status === 503 && err.body?.error === "credits_unavailable") return "unavailable";
+          return "error";
+        }
+      },
+
+      loadServerCredits: async () => {
+        if (!isStudentSession()) return;
+        try {
+          const r = await apiPlayCredits();
+          set((cur) => ({
+            profile: {
+              ...cur.profile,
+              credits: { balance: r.balance, starter: Math.max(r.granted, r.balance), mode: "server" },
+            },
+          }));
+        } catch {
+          /* 503 credits_unavailable (or offline): keep the browser wallet */
+        }
+      },
+
       syncRoleCredits: () =>
         set((cur) => {
           const c = cur.profile.credits;
+          // the server owns this balance; loadServerCredits() refreshes it
+          if (c.mode === "server" && isStudentSession()) return cur;
           if (isStudentSession()) {
             // student-demo: 25, lifetime. Granted once, never refilled. Migrate
             // an older/larger wallet down to 25 but keep any lower balance
