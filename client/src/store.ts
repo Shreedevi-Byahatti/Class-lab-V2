@@ -1752,7 +1752,9 @@ export const useStore = create<StoreState>()(
               // The child's AI pictures + uploads: only ids the blob already
               // holds, under THOSE ids (see playLibraryRestore). Without this a
               // reload lost them and the lesson ran on the sample hero.
-              const restored = restoreLibraryAssets(s.projects[projectId]?.assetIds ?? [], library ?? []);
+              const accepted = s.projects[projectId]?.acceptedArt ?? {};
+              const nameOf = Object.fromEntries(Object.entries(accepted).map(([fn, id]) => [id, fn]));
+              const restored = restoreLibraryAssets(s.projects[projectId]?.assetIds ?? [], library ?? [], nameOf);
               for (const [id, f] of restored) {
                 if (nextAssets[id]) continue; // a live record this session wins
                 nextAssets[id] = {

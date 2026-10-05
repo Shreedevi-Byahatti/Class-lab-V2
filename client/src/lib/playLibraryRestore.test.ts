@@ -61,3 +61,15 @@ test("an exact owner beats a legacy claimant for the same file", () => {
   assert.equal(r.has(`play-${SID}-1790345410000`), true);
   assert.equal(r.has(`play-${SID}-1790345411000`), false);
 });
+
+test("overlapping legacy generations are not swapped when the names are known", () => {
+  // hero file at 0, strip file at +1000 (started in parallel); hero id lands at
+  // +2000, strip id at +3000. Nearest-earlier alone would give hero the strip.
+  const T = 1790345410000;
+  const lib = [file(T, "hero.png"), file(T + 1000, "strip.png")];
+  const heroId = `play-${SID}-${T + 2000}`;
+  const stripId = `play-${SID}-${T + 3000}`;
+  const r = restoreLibraryAssets([heroId, stripId], lib, { [heroId]: "hero.png", [stripId]: "strip.png" });
+  assert.equal(r.get(heroId)?.filename, "hero.png");
+  assert.equal(r.get(stripId)?.filename, "strip.png");
+});
