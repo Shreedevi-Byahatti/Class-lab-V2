@@ -1169,7 +1169,17 @@ export function ProjectWorkspacePage() {
           setWebCheckMsg({ ok: false, text: verdict.message ? `Not done yet: ${verdict.message} Fix it, then tap ▶ Run & Check again.` : "Not done yet — peek at the 💡 hints, add the missing block, then tap ▶ Run & Check again." });
           setOutput((c) => [
             ...c,
-            { kind: "info", text: `Not done yet — ${verdict.message ?? "your code ran, but it doesn't meet this step's goal."} Peek at the 💡 hints, add the missing block, then Run again.`, ts: Date.now() },
+            {
+              kind: "info",
+              // The "add the missing block" nudge only when a block IS missing (or
+              // we can't say what is wrong); a named mistake says "Fix it".
+              text: !verdict.message
+                ? "Not done yet — your code ran, but it doesn't meet this step's goal. Peek at the 💡 hints, add the missing block, then Run again."
+                : /block is missing/.test(verdict.message)
+                  ? `Not done yet — ${verdict.message} Peek at the 💡 hints, add it, then Run again.`
+                  : `Not done yet — ${verdict.message} Fix it, then tap ▶ Run & Check again.`,
+              ts: Date.now(),
+            },
           ]);
         } else if (lesson?.sidebarMode === "codeLab") {
           // Visible failure nudge, the old path silently showed nothing when a
@@ -2911,8 +2921,10 @@ export function ProjectWorkspacePage() {
               )}
               {/* Problems only appears when there IS a problem — a real crash /
                *  error (stderr/traceback). Block lessons rarely produce one, so
-               *  the tab stays hidden instead of sitting empty and confusing. */}
-              {problemEntries.length > 0 && (
+               *  the tab stays hidden instead of sitting empty and confusing.
+               *  Machine lessons: never. Their errors are already in the Console
+               *  (output in ONE place), and this subset outlives the fix. */}
+              {problemEntries.length > 0 && !lesson?.pyMachine && (
                 <BottomTab
                   label="⚠️ Problems"
                   active={bottomTab === "problems" && consoleHeight > 80}

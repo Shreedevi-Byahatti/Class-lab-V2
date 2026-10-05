@@ -116,10 +116,17 @@ learning-page scenes, the typed graduation step, input() dialogs, output beside 
 
 ## 7. Open / known
 
-1. **Drag placement needs a real hand.** In tool-driven drags, a block dropped from a drawer
-   into the MIDDLE of the stack sometimes landed one slot higher than aimed, or did not snap
-   (the warning caught it; a canvas re-drag fixed it). Snapping itself measured correct when
-   aimed precisely; the tool's pointer lands ~10px off. Unproven either way with a real mouse.
+1. **Drag placement: why big blocks land one slot high, and how step 6 avoids it.** Measured
+   with a Blockly change-listener (2026-10-05): when a TALL block (a def, a for) is dragged
+   down a stack, its insertion marker catches the FIRST slot it passes and pushes every line
+   below down by the block's height (~60px). The slot you aimed at is now 60px further away,
+   and our sticky `connectingSnapRadius` (68) keeps the marker where it is. The same happens
+   when you drag a block a short way from its own slot: it snaps back. So the def is never
+   inserted mid-stack: step 6 now says drop the def on empty space, put the for loop in its
+   mouth, drag the def back under the input (the end of the stack), then add the call at the
+   bottom. With tool drags, all four drops landed first try. Small one-line inserts (step 7's
+   inputs, step 8's `table = []`) displace only ~28px and passed on staging. Not changed: the
+   snap radii (they were widened for short kid drops). Still unproven with a real hand.
 2. Reward toasts sit bottom-left on machine lessons (they covered the rail's Next step) and
    briefly overlap the start of a slide caption.
 3. On step 8 the real-blocks figure on its concept slide renders small.
@@ -128,7 +135,9 @@ learning-page scenes, the typed graduation step, input() dialogs, output beside 
 5. Shared-code changes ride along with this lesson and touch Planner: its rail step list now
    uses the standard card, its canvas tip is the one-line "Open a drawer…" + OK, and the
    Console badge counts UNREAD entries in every lesson. Replay Planner before shipping.
-6. Open question for Suneet: Planner's left Files panel still opens on its LabConcepts tab
+6. The lesson JSON is now edited directly. The scratchpad generator used to build it is
+   gone (tmp was cleaned), so the JSON is the source of truth.
+7. Open question for Suneet: Planner's left Files panel still opens on its LabConcepts tab
    (its app files count as files under `lessonUsesFiles`).
 
 ## 8. Decisions already made (do not relitigate without new information)

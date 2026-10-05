@@ -2291,7 +2291,8 @@ export function ExplainerSlide({
 }
 
 /** `points` as a horizontal ROAD (pointsLayout "journey") — each point parses
- *  as "ICON Title: sub (chip)" into a stop: icon disc, name, one-liner, and
+ *  as "ICON Title: sub (chip)" into a stop: icon disc (ICON = a JOURNEY_ICONS
+ *  key, an image path, or a raw glyph), name, one-liner, and
  *  an optional concept pill; stops join with dashed road segments and the last
  *  stop (the cup) gets the gold treatment. Fixed stop widths so the strip fits
  *  the 4:3 worst-case card (~500px of content width for four stops) and only
@@ -2330,6 +2331,8 @@ function JourneyStrip({ points }: { points: string[] }) {
               {/* visual-first: authored emoji is only the KEY — the disc draws
                   a coded icon; unknown keys fall back to the raw glyph. */}
               {(() => {
+                // An image path ("/demo/…/chip.webp") is drawn as a picture.
+                if (s.icon.startsWith("/")) return <img src={s.icon} alt="" aria-hidden width={30} height={30} style={{ objectFit: "contain" }} />;
                 const Icon = JOURNEY_ICONS[s.icon];
                 return Icon ? <Icon size={27} /> : <span aria-hidden>{s.icon}</span>;
               })()}
