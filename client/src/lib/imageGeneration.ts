@@ -9,6 +9,7 @@
  */
 import { useStore, type ImageGenRequest } from "@/store";
 import { apiGenerateImage } from "./api";
+import { isStudentSession } from "./studentSession";
 import { CREDIT_COST, imageOpFor } from "./credits";
 
 export type ImageGenOutcome = { ok: true; assetId: string } | { ok: false; error: string };
@@ -32,8 +33,11 @@ export async function runImageGeneration(
   opts: { retryOf?: string } = {},
 ): Promise<ImageGenOutcome> {
   const s = useStore.getState();
-  const op = imageOpFor(req.model);
-  if (!s.spendCredits(op)) {
+  // A student always gets the basic model (the play route sends no model), so
+  // that is what they are charged, by the server.
+  const op = isStudentSession() ? "image-basic" : imageOpFor(req.model);
+  const charge = s.beginAiCharge(op);
+  if (!charge.ok) {
     const error = `Not enough credits, this costs ${CREDIT_COST[op]}.`;
     if (opts.retryOf) s.failGeneration(opts.retryOf, error);
     return { ok: false, error };
@@ -52,6 +56,9 @@ export async function runImageGeneration(
   // Remembered per filename so "make it again" and a retry reopen with the
   // learner's own words, not the template.
   s.noteArtRequest(req.projectId, req.filename, req);
+  // set once the picture is paid for and delivered: a later throw below must
+  // not show a refund the server never made
+  let chargeSettled = false;
   try {
     const r = await apiGenerateImage({
       prompt: req.prompt,
@@ -60,8 +67,11 @@ export async function runImageGeneration(
       aspectRatio: req.aspectRatio,
       projectId: req.projectId,
       filename: req.filename,
+      creditKey: charge.creditKey,
     });
     const st = useStore.getState();
+    st.endAiCharge(op, charge.creditKey, { ok: true, balance: r.credits?.balance });
+    chargeSettled = true;
     // Every row the server returned (one per generation now, on both routes),
     // so the cache never holds a stale record for any of them.
     if (r.assets?.length) st.putAssets(r.assets); else st.putAsset(r.asset);
@@ -71,7 +81,7 @@ export async function runImageGeneration(
     return { ok: true, assetId: r.asset.id };
   } catch (e) {
     const st = useStore.getState();
-    st.refundCredits(op, "Image gen failed");
+    if (!chargeSettled) st.endAiCharge(op, charge.creditKey, { ok: false, error: e }, "Image gen failed");
     const error = legibleGenError(e);
     st.failGeneration(pendingId, error);
     return { ok: false, error };

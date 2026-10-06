@@ -126,20 +126,26 @@ export function apiGenerateImage(args: {
   /** Server post-processes through background removal for REAL alpha (kit
    *  designer) — fail-safe on the server, old servers just ignore the flag. */
   transparent?: boolean;
+  /** Student + server credits: this picture is CHARGED, and the server takes
+   *  the credits before generating (store.beginAiCharge mints the key). */
+  creditKey?: string;
 }) {
   // Student sessions route through the play API (token auth, server keys,
   // per-student event logging). Same response shape.
   if (isStudentSession()) {
-    return playRequest<{ asset: LibraryAsset; assets?: LibraryAsset[]; costCents: number }>("POST", "/api/play/ai/image", {
+    return playRequest<{ asset: LibraryAsset; assets?: LibraryAsset[]; costCents: number; credits?: { balance: number } }>("POST", "/api/play/ai/image", {
       prompt: args.prompt,
       filename: args.filename,
       aspectRatio: args.aspectRatio,
       imageUrls: args.imageUrls,
       transparent: args.transparent,
+      credit: args.creditKey ? { key: args.creditKey } : undefined,
     }, { timeoutMs: PLAY_IMAGE_TIMEOUT_MS });
   }
   // `assets` carries every row a regeneration reconciled on the teacher path.
-  return request<{ asset: LibraryAsset; assets?: LibraryAsset[]; costCents: number }>("POST", "/api/tools/image", args);
+  // creditKey is a student-only field; the teacher route never charges credits
+  const { creditKey: _creditKey, ...teacherArgs } = args;
+  return request<{ asset: LibraryAsset; assets?: LibraryAsset[]; costCents: number; credits?: { balance: number } }>("POST", "/api/tools/image", teacherArgs);
 }
 
 export function apiSubmitVideo(args: {
@@ -302,11 +308,18 @@ export function apiAiChat(args: {
     recentError?: string;
     extra?: string;
   };
+  /** Student + server credits: this message is CHARGED, and the server takes
+   *  the credit before calling the model (store.beginAiCharge mints the key). */
+  creditKey?: string;
 }) {
+  const { creditKey, ...body } = args;
   if (isStudentSession()) {
-    return playRequest<{ reply: string; costCents: number }>("POST", "/api/play/ai/chat", args);
+    return playRequest<{ reply: string; costCents: number; credits?: { balance: number } }>("POST", "/api/play/ai/chat", {
+      ...body,
+      credit: creditKey ? { key: creditKey } : undefined,
+    });
   }
-  return request<{ reply: string; costCents: number }>("POST", "/api/ai/chat", args);
+  return request<{ reply: string; costCents: number; credits?: { balance: number } }>("POST", "/api/ai/chat", body);
 }
 
 // ── state ───────────────────────────────────────────────────────────────────
