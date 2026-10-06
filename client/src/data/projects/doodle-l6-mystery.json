@@ -43,6 +43,13 @@
         "beats": [
           {
             "type": "story",
+            "image": "/tiny/doodle/beats/l6-only-two-names.jpg",
+            "caption": "What if it fits neither?",
+            "say": "Your learner knows only two names, circle and triangle. What will it say about a cloud? Let us find out.",
+            "teacherNote": "Let them predict. Most will say it will know it is a cloud."
+          },
+          {
+            "type": "story",
             "say": "Your picture learner has two group names. Circle. Triangle. What happens when a drawing fits neither? Let us investigate, not assume.",
             "explainer": {
               "term": "🚫 Your picture learner has two group names",
@@ -146,7 +153,12 @@
           "Draw a zigzag",
           "Draw a circle AND a triangle together"
         ],
-        "k": 1
+        "k": 1,
+        "expects": [
+          "outside",
+          "outside",
+          "outside"
+        ]
       },
       "success": "Three honest outside-group trials with the person's judgment on each.",
       "intendedSolution": "Draw, Guess, then Neither for the cloud and zigzag; unclear or neither for the composite.",
@@ -162,6 +174,13 @@
         "title": "Draw something else",
         "body": "",
         "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/doodle/beats/l6-mystery-trials.jpg",
+            "caption": "It still picks a name.",
+            "say": "Draw a cloud. The tool will still say circle or triangle. You decide: use it, fix it, or say neither.",
+            "teacherNote": "The tool has no third name. The child is the one who can say neither."
+          },
           {
             "type": "demo",
             "say": "Draw something outside your two groups. A cloud. A zigzag. Then both shapes together. Read the real guess. Then say: does that name fit what you meant?",
@@ -335,6 +354,13 @@
         "body": "",
         "beats": [
           {
+            "type": "story",
+            "image": "/tiny/doodle/beats/l6-explain-the-limit.jpg",
+            "caption": "Tell your guests.",
+            "say": "Your guests need to know your two shapes. Show them what it can guess, and what it cannot.",
+            "teacherNote": "Point at the sign: it tells guests the two shapes."
+          },
+          {
             "type": "demo",
             "say": "A guest needs to know your two shapes. Other pictures may get a wrong guess. Tell them: you can check, correct, or choose neither.",
             "explainer": {
@@ -465,6 +491,13 @@
         "title": "You stayed in charge",
         "body": "",
         "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/doodle/beats/l6-person-in-charge.jpg",
+            "caption": "You stayed in charge!",
+            "say": "The tool made a guess. You made the choice. A person always checks.",
+            "teacherNote": "Celebrate the checking, not the guessing."
+          },
           {
             "type": "celebrate",
             "say": "Your exhibit will let guests check a guess. Your evidence shows a limit of the tool. You kept the person in charge.",

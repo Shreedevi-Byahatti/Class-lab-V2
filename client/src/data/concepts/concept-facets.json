@@ -405,5 +405,75 @@
       "core": true,
       "explain": "Say what you made and what the studio supplied."
     }
+  },
+  "dataset-bias": {
+    "which-kinds": {
+      "core": true,
+      "explain": "Equal counts can still be unfair. Check which kinds are on each shelf, not just how many."
+    },
+    "unfair-without-meaning": {
+      "core": true,
+      "explain": "Nobody chose to be unfair. The shelves did it, and it is still unfair to the kind that is missing."
+    },
+    "fix-the-missing-kind": {
+      "core": true,
+      "explain": "Add the kind that is missing. More of the kind it already has changes nothing."
+    },
+    "read-before-training": {
+      "core": true,
+      "explain": "Read the shelves before training and name what is missing, so nobody is sorted wrong first."
+    },
+    "trace-to-the-gap": {
+      "core": true,
+      "explain": "When the census looks fine, read the misses. If they are all one kind, nobody drew that kind."
+    },
+    "count-bias-is-real": {
+      "core": false,
+      "explain": "In the wider world, far more of one kind than another is the most common bias. Both come from the data."
+    }
+  },
+  "confidence-vs-correctness": {
+    "must-answer": {
+      "core": true,
+      "explain": "A classifier must always pick one of its classes, even for something it never learned."
+    },
+    "confidence-not-truth": {
+      "core": true,
+      "explain": "The match word shows how close, not how right. Sure and wrong is a ghost."
+    },
+    "ghost-check": {
+      "core": true,
+      "explain": "Check every answer against the real thing, however sure the word sounds."
+    },
+    "something-else-class": {
+      "core": true,
+      "explain": "A Something Else bin gives it a way out, but only for the kinds of things you put in it."
+    },
+    "chatbot-ghost": {
+      "core": true,
+      "explain": "A chatbot must always answer, so when it does not know it says something that sounds right."
+    }
+  },
+  "error-analysis": {
+    "confusion-pairs": {
+      "core": true,
+      "explain": "The biggest number off the line is the pair it mixes up most."
+    },
+    "empty-cell-is-a-result": {
+      "core": true,
+      "explain": "A square with a dot is a mistake it never made. That is a result too."
+    },
+    "regrid-after-repair": {
+      "core": true,
+      "explain": "A fix can move a mistake somewhere else, so run the grid again after every repair."
+    },
+    "too-good-check": {
+      "core": true,
+      "explain": "A perfect score usually means the test used cards it already knew."
+    },
+    "report-honestly": {
+      "core": true,
+      "explain": "A good engineer writes down what fails, and says it out loud."
+    }
   }
 }

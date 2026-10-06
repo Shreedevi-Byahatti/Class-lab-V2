@@ -17,6 +17,7 @@ import { LINEAR_DIAGRAMS } from "@/components/concepts/LinearDiagrams";
 import { BLIP_DIAGRAMS } from "@/components/concepts/BlipDiagrams";
 import { DOODLE_DIAGRAMS } from "@/components/concepts/DoodleDiagrams";
 import { DOODLE_STORY_DIAGRAMS } from "@/components/concepts/DoodleStoryDiagrams";
+import { TTM_DIAGRAMS } from "@/components/concepts/TtmDiagrams";
 import { AGENT_DIAGRAMS } from "@/components/concepts/AgentDiagrams";
 import { PRODUCT_DIAGRAMS } from "@/components/concepts/ProductDiagrams";
 
@@ -27,6 +28,7 @@ export const ALL_DIAGRAMS: Record<string, ComponentType<{ projectId?: string }>>
   ...BLIP_DIAGRAMS,
   ...DOODLE_DIAGRAMS,
   ...DOODLE_STORY_DIAGRAMS,
+  ...TTM_DIAGRAMS,
   ...AGENT_DIAGRAMS,
   ...PRODUCT_DIAGRAMS,
 };

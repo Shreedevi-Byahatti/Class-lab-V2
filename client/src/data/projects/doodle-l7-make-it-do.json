@@ -43,6 +43,13 @@
         "beats": [
           {
             "type": "story",
+            "image": "/tiny/doodle/beats/l7-signals-need-a-response.jpg",
+            "caption": "Make something happen!",
+            "say": "What if a checked drawing could open a world? Draw a circle, and the ocean appears.",
+            "teacherNote": "This is the turn from teaching to building. Point at the window of light."
+          },
+          {
+            "type": "story",
             "say": "Your picture learner can make a guess. A person checks it. Now YOU decide what a checked signal does. Concy will not write your blocks.",
             "explainer": {
               "term": "✅ Your picture learner can make a guess",
@@ -182,7 +189,15 @@
           }
         ],
         "labelsNeeded": 1,
-        "k": 1
+        "k": 1,
+        "art": {
+          "ocean": "/tiny/doodle/worlds/ocean.webp",
+          "space": "/tiny/doodle/worlds/space.webp",
+          "garden": "/tiny/doodle/worlds/garden.webp",
+          "castle": "/tiny/doodle/worlds/castle.webp",
+          "jungle": "/tiny/doodle/worlds/jungle.webp",
+          "snow": "/tiny/doodle/worlds/snow.webp"
+        }
       },
       "success": "A code check for the circle traces event → world → action.",
       "intendedSolution": "when a checked drawing is circle → open world (planned) → play (planned action). GO, then Check my code ⭕.",
@@ -198,6 +213,13 @@
         "title": "Build response one",
         "body": "",
         "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/doodle/beats/l7-build-response-one.jpg",
+            "caption": "Build your first rule.",
+            "say": "Snap your blocks: when a checked drawing is a circle, open your world, then play your action.",
+            "teacherNote": "One hat, one open world, one play. Then GO and Check my code."
+          },
           {
             "type": "demo",
             "say": "Build the first rule from your plan. When a checked drawing is a circle, open your world, play your action. Press GO. Then test the circle with Check my code.",
@@ -298,7 +320,15 @@
           }
         ],
         "labelsNeeded": 2,
-        "k": 1
+        "k": 1,
+        "art": {
+          "ocean": "/tiny/doodle/worlds/ocean.webp",
+          "space": "/tiny/doodle/worlds/space.webp",
+          "garden": "/tiny/doodle/worlds/garden.webp",
+          "castle": "/tiny/doodle/worlds/castle.webp",
+          "jungle": "/tiny/doodle/worlds/jungle.webp",
+          "snow": "/tiny/doodle/worlds/snow.webp"
+        }
       },
       "success": "Both rules trace event → world → action under code checks; two different worlds.",
       "intendedSolution": "Two hats, each with open world + play, matching the plan. GO, then both code checks.",
@@ -314,6 +344,13 @@
         "title": "Make both signals work",
         "body": "",
         "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/doodle/beats/l7-make-both-work.jpg",
+            "caption": "Two drawings, two worlds.",
+            "say": "Now build the second rule, for the triangle. Test both. Each shape opens its own world.",
+            "teacherNote": "Check that each shape opens a different world."
+          },
           {
             "type": "demo",
             "say": "Build your second rule for the triangle. Then press GO and test both signals with Check my code.",
@@ -357,7 +394,15 @@
           }
         ],
         "liveChecks": 1,
-        "k": 1
+        "k": 1,
+        "art": {
+          "ocean": "/tiny/doodle/worlds/ocean.webp",
+          "space": "/tiny/doodle/worlds/space.webp",
+          "garden": "/tiny/doodle/worlds/garden.webp",
+          "castle": "/tiny/doodle/worlds/castle.webp",
+          "jungle": "/tiny/doodle/worlds/jungle.webp",
+          "snow": "/tiny/doodle/worlds/snow.webp"
+        }
       },
       "success": "One real drawing → real guess → human check → the programmed world reacts.",
       "intendedSolution": "GO, draw a supported shape, Guess, Use this guess (or correct it), watch the world.",
@@ -373,6 +418,13 @@
         "title": "Draw, check, discover",
         "body": "",
         "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/doodle/beats/l7-draw-check-discover.jpg",
+            "caption": "Draw, check, discover!",
+            "say": "Press GO. Draw a shape. Check the guess. Does your world do what you planned?",
+            "teacherNote": "The whole path: draw, guess, a person checks, then the world."
+          },
           {
             "type": "demo",
             "say": "Press GO. Draw one of your two shapes. Check the guess before using it. Does your programmed world do what you planned?",
@@ -500,6 +552,13 @@
         "title": "It is taking shape",
         "body": "",
         "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/doodle/beats/l7-creation-taking-shape.jpg",
+            "caption": "It is taking shape!",
+            "say": "Your drawings teach the learner. Your blocks tell the world what to do. You made both.",
+            "teacherNote": "Name the two parts they own: the examples and the blocks."
+          },
           {
             "type": "celebrate",
             "say": "You taught the groups. You programmed the responses. Your drawing-powered creation is saved.",

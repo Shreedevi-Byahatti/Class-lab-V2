@@ -1,0 +1,255 @@
+/**
+ * In-lesson art for Teach the Machine (doodle-l1 … doodle-l10).
+ *
+ * WHY THIS EXISTS. The module opened every lesson on a painted five-slide
+ * story, then dropped to line diagrams for the other 87 steps: 0 painted
+ * images and 0 scenes inside the lessons, while the Tiny lessons a Grade 1
+ * child also takes open every puzzle step on a painted picture (played audit,
+ * 2026-09-24). This script paints one picture per story, guided, practice and
+ * celebrate step, plus the six world backgrounds the `world` stage already had
+ * a slot for (WorldConfig.art) but never filled.
+ *
+ * TWO CHARACTERS, KEPT APART.
+ *   Concy   the mentor. Locked to ONE reference (scripts/art-refs/concy.jpg,
+ *           chosen 2026-09-24) with nano-banana-pro/edit, so the same sprite
+ *           appears in every picture. Never inside the machine, never on its
+ *           screen.
+ *   DEVICE  the picture learner, described in words exactly as the decks do
+ *           (lib/doodle-art-sheets.ts). A tool: no face, no eyes, ever.
+ * Passing a deck image as a second reference was tried and rejected: the
+ * model copies that slide's composition, so the lesson would repeat its own
+ * opening story. The studio is described in words instead.
+ *
+ * Run (needs FAL_KEY; costs ~$0.15 per image):
+ *     pnpm art:doodle-lesson --dry-run     # list the shots, nothing spent
+ *     pnpm art:doodle-lesson               # generate what is missing, then optimize
+ *     pnpm art:doodle-lesson --only l3     # one lesson (or --only worlds)
+ * Existing files are skipped. Redo one: delete its .jpg/.webp and re-run.
+ *
+ * Output:
+ *   client/public/tiny/doodle/beats/<lesson>-<stepId>.jpg + .webp  (beats go
+ *     through OptImage, which needs the webp twin)
+ *   client/public/tiny/doodle/worlds/<worldId>.webp  (a plain <img> in
+ *     WorldStage, so webp only)
+ * scripts/doodle-art-check.mjs fails on a missing twin or an orphan file.
+ */
+import { fal } from "@fal-ai/client";
+import { writeFile, mkdir } from "node:fs/promises";
+import { readFileSync, existsSync, unlinkSync, statSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import { STUDIO, DEVICE, STYLE } from "./lib/doodle-art-sheets";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const BEAT_DIR = join(ROOT, "client", "public", "tiny", "doodle", "beats");
+const WORLD_DIR = join(ROOT, "client", "public", "tiny", "doodle", "worlds");
+const CONCY_REF = join(ROOT, "scripts", "art-refs", "concy.jpg");
+const EDIT = "fal-ai/nano-banana-pro/edit";
+const PLAIN = "fal-ai/nano-banana-pro";
+const DRY = process.argv.includes("--dry-run");
+const ONLY = (() => { const i = process.argv.indexOf("--only"); return i >= 0 ? process.argv[i + 1] : null; })();
+const MAX_W = 1440, JPEG_Q = 80, WEBP_Q = 80;
+
+function resolveFalKey(): string | null {
+  const fromEnv = process.env.FAL_KEY?.trim();
+  if (fromEnv && fromEnv.length > 8) return fromEnv;
+  // FAL_KEY_FILE: an env file OUTSIDE this checkout (a git worktree has no api/.env of its own)
+  const files = [process.env.FAL_KEY_FILE, join(ROOT, "api/.env"), join(ROOT, ".env")].filter((f): f is string => !!f);
+  for (const file of files) {
+    try {
+      const line = readFileSync(file, "utf8").split(/\r?\n/).find((l) => l.startsWith("FAL_KEY="));
+      const v = line?.slice("FAL_KEY=".length).trim().replace(/^["']|["']$/g, "");
+      if (v && v.length > 8) return v;
+    } catch { /* next */ }
+  }
+  return null;
+}
+
+/* ── the rules added to every Concy picture ──────────────────────────────── */
+
+const CONCY =
+  "Image 1 is Concy, the mentor: a small round glowing sprite, a soft gradient from coral orange to rose pink, " +
+  "two big kind dark eyes, a small smile, tiny rounded arms, and one curl of warm light on top. Keep this EXACT " +
+  "character: same shape, colours, eyes and curl. Do NOT redesign it and do NOT add clothes or props to it. Show " +
+  "it ONCE, upright, about the size of a child's hand, floating in the air. Concy is separate from the machine: never " +
+  "inside it, never on or reflected in its screen";
+
+// The first batch redesigned the machine whenever a shot mentioned its lever
+// or lamp (a grey console, a slanted base, a metal TV), and its glass showed
+// reflections that read as a face or as Concy inside it. Both ruled out here.
+const MACHINE =
+  "There is EXACTLY ONE machine in the whole picture. The machine is ONE simple pale birch wooden box exactly as described, sitting flat on the bench: no base, no " +
+  "stand, no console, no extra panels, no metal casing. Its glass screen is plain and blank, softly lit: it shows " +
+  "nothing at all, no reflections, no figures, no shapes";
+
+const CARDS_SHAPES = "Every paper card shows only a crayon circle or a crayon triangle, no other shapes";
+
+// The first celebration test put the child's head exactly behind the machine,
+// so it read as a child with a TV for a head. Rejected, and ruled out here.
+const CHILD =
+  "Any child in frame is shown only as hands, or from DIRECTLY behind with their WHOLE head clearly visible (hair " +
+  "or a knitted hat), standing apart from the machine. No child's face, eyes, nose or cheek is visible, not even in " +
+  "profile or at the edge of the frame. A child's head is never hidden behind, covered by, or lined up with the " +
+  "machine";
+
+type Beat = { lesson: string; step: string; spec: string; cards?: string };
+const B = (lesson: string, step: string, spec: string, cards?: string): Beat => ({ lesson, step, spec, cards });
+const CLOUD = "Paper cards show only a crayon circle, a crayon triangle, or a crayon cloud, nothing else";
+
+/* ── the 44 in-lesson pictures, in lesson order ──────────────────────────── */
+
+const BEATS: Beat[] = [
+  // L1 · Welcome to the Doodle Studio
+  B("l1", "the-invitation", "A wide view of one small EMPTY maker stand in the craft fair hall, paper bunting above, sunlight pouring in, the machine sitting quietly on the bench. Concy floats beside the empty stand, waving hello as if inviting the viewer to start. Mood: something good is about to begin"),
+  B("l1", "meet-the-picture-learner", "The machine on the bench beside a small wooden rack of ready-made cards, three circles and three triangles. A child's hand holds up one NEW card with a crayon circle. Concy floats near the card with one tiny arm raised like a child ready to answer first. Mood: say your guess before you look"),
+  B("l1", "try-your-own-drawing", "Close on a child's hand drawing a fresh crayon triangle on a blank card on the bench, the machine softly out of focus behind. Concy leans in over the card with a curious, thinking look. Mood: my own drawing, what will it say?"),
+  B("l1", "studio-begun", "A small maker stand with the machine on the LEFT end of the bench and ONE card with a crayon circle pinned proudly on the stand wall. A child stands at the RIGHT end, seen from behind, the back of their head in a knitted hat, clearly apart from the machine. Concy twirls above the middle of the bench with a few soft sparkles. Mood: proud, the studio has begun"),
+
+  // L2 · Teach With Your Drawings
+  B("l2", "your-examples", "The bench from above: a tin of chunky wax crayons tipped over and a small stack of fresh blank cards. A child's hand picks up the first crayon. Concy hugs one blank card, delighted. Mood: your own drawings are about to become the teaching"),
+  B("l2", "draw-two-and-two", "Two shallow wooden trays on the bench. A child's hand places a card with a crayon triangle into the right-hand tray, its small brown paper name tag showing only a drawn triangle. Concy points at the name tag. Mood: a drawing and its group, together"),
+  B("l2", "four-and-four-teach", "Two wooden trays, each holding four cards, circles on the left and triangles on the right. A child's hand pushes down a small brass lever fixed to the side of the same wooden box, and the machine's one small round lamp glows warm green. Concy cheers with both tiny arms up. Mood: the moment it is taught"),
+  B("l2", "one-new-drawing", "One single card with a fresh crayon circle lies ALONE on a small wooden board set apart from the two trays, a test spot, not a tray. Concy hovers over it holding very still, looking closely. Mood: a new drawing, kept out of the trays"),
+  B("l2", "first-model", "The stand with two neat trays of cards and the machine's small lamp glowing a soft steady green. A child seen from behind rests both hands on the bench. Concy floats happily above the trays with soft sparkles. Mood: my first taught learner"),
+
+  // L3 · A Guess Is Not a Promise
+  B("l3", "become-the-tester", "A big round magnifying glass resting on the bench over one fresh blank card, the machine softly lit behind it. Concy peers through the magnifying glass from above, one big eye enlarged. Mood: time to find out what is true"),
+  B("l3", "four-fair-tries", "Seen from a low angle along the bench: four fresh cards in a straight row, a crayon circle, a crayon triangle, another circle drawn a new way and another triangle drawn a new way, each card clearly different. Two small child hands straighten the last card. The machine sits small in the soft background. Concy floats above the row, pointing at the cards one by one as if counting. Mood: a careful, fair little test"),
+  B("l3", "confusion-card", "An open notebook on the bench with one paper card pinned to its page, a crayon triangle on it, and a stubby pencil beside it. Concy peeks over the top edge of the notebook, curious. Mood: keeping what really happened"),
+  B("l3", "notebook-truth", "A closed notebook standing proudly on the stand with one card peeking out of it. Concy hugs the notebook's spine with both tiny arms, beaming. Mood: an honest notebook"),
+
+  // L4 · Not Every Drawing Looks the Same
+  B("l4", "the-guest-draws-differently", "Three cards standing on the bench, each with a crayon triangle drawn a different way: one with its point at the BOTTOM, one tilted, one tall and thin. Concy floats beside the point-at-the-bottom triangle and tilts sideways to look at it, curious. Mood: the same shape, drawn another way"),
+  B("l4", "before-test", "One card on a small wooden test board in front of the machine, with a crayon TRIANGLE drawn upside down: a flat edge at the top and its one point at the bottom, a closed three-sided shape, not an arrow. Concy floats beside it very still, watching the machine, waiting. Mood: test first, before changing anything"),
+  B("l4", "add-with-a-purpose", "A child's hand adds ONE card with a crayon triangle pointing DOWN into the triangle tray, where the other triangles all point up. Concy points right at that one new card. Mood: one example, added on purpose"),
+  B("l4", "compare", "Two short rows of the same three cards side by side on the bench, the left row in cool shadow, the right row in warm light. Concy floats between the rows, looking from one to the other. Mood: before and after, side by side"),
+  B("l4", "changed-for-a-reason", "The stand with its two trays, and in the triangle tray one pointing-down triangle card catches the light. Concy nods happily beside it. Mood: a change with a reason"),
+
+  // L5 · The Mixed-Up Tray
+  B("l5", "inspect-before-repair", "Two trays; in the circle tray one card clearly shows a neat crayon TRIANGLE among the circles. A child's hand hovers above it, not touching yet. Concy points at the odd card with a puzzled look. Mood: look before you fix"),
+  B("l5", "audit-my-tray", "A child's finger moves along a neat row of cards on the bench, one card at a time. Concy follows the finger, looking closely at each card in turn. Mood: checking every card, one by one"),
+  B("l5", "checked-collection", "The two trays perfectly tidy, every card straight and in its right tray. Concy floats above them with soft sparkles, satisfied. Mood: a checked collection"),
+
+  // L6 · The Mystery Drawing
+  B("l6", "only-two-names", "Two small wooden drawers on the bench, one front showing only a drawn circle, the other only a drawn triangle. A card with a crayon CLOUD lies in front of them. Concy looks from drawer to drawer, puzzled. Mood: what if it fits neither?", CLOUD),
+  B("l6", "mystery-trials", "A child's hand holds up a card with a crayon CLOUD beside the machine. Concy gives a big questioning shrug with both tiny arms. Mood: the tool only has two names", CLOUD),
+  B("l6", "explain-the-limit", "A small blank easel sign stands on the stand showing only a drawn circle and a drawn triangle, for guests to see. Concy points at the sign like a helpful guide. Mood: tell guests what it can do"),
+  B("l6", "person-in-charge", "A child seen from behind raises one hand to give Concy a tiny high five above the bench, the machine quiet at the side. Mood: a person decides, not the tool"),
+
+  // L7 · Make Drawings Do Something
+  B("l7", "signals-need-a-response", "Above the LEFT end of the bench, well away from the machine, floats a soft round window of light showing an underwater scene with a fish. Below it, a card with a crayon circle lies on the bench. Concy floats beside the window, far from the machine, gazing up at it amazed. Mood: a drawing that makes something happen"),
+  B("l7", "build-response-one", "Chunky rounded toy-like building blocks in yellow, blue and purple snapped together in a short stack on the bench, completely blank, no writing. Concy places the top block. A small window of light above shows an underwater scene. Mood: building the first rule"),
+  B("l7", "make-both-work", "Two short stacks of chunky blank toy blocks on the bench. Above one floats a small window of an underwater scene with a fish, above the other a small window of a starry sky with a rocket. Concy floats between them, delighted. Mood: two drawings, two worlds"),
+  B("l7", "draw-check-discover", "A child's hand has just drawn a crayon triangle on a card; above the bench a small window of starry sky shows a rocket blasting off. Concy cheers. Mood: it worked, draw and discover"),
+  B("l7", "creation-taking-shape", "The stand with two small glowing windows hovering above it, one underwater, one starry sky. Concy twirls between them with sparkles. Mood: it is taking shape"),
+
+  // L8 · The Studio Swap
+  B("l8", "let-another-person-try", "A visitor's hand in a bright green sleeve draws at the stand while the maker, seen from behind in a knitted hat, watches with hands behind their back. Concy floats beside the maker with one tiny arm to its mouth, keeping quiet. Mood: let someone else try"),
+  B("l8", "fresh-hand-fresh-test", "A visitor's sheet of cards drawn in a different, bolder crayon style lies on the bench. The visitor's green-sleeved hand picks one card. Concy watches closely. Mood: a fresh pair of hands"),
+  B("l8", "revise-with-a-reason", "The maker's hand swaps one chunky blank toy block in a short stack for another. Concy points at the swapped block with a thoughtful look. Mood: one change, for a reason"),
+  B("l8", "ask-a-guest-again", "Only the visitor's green-sleeved hand is in frame, holding a card up to the machine again; no other people in the picture. Concy crosses its tiny arms hopefully. Mood: did the change help?"),
+  B("l8", "met-a-real-user", "The visitor and the maker, both seen from behind, give each other a high five over the stand. Concy sparkles above them. Mood: it met a real user"),
+
+  // L9 · Make It Ready for Guests
+  B("l9", "guest-wont-know", "A new visitor arrives at the stand, seen from behind, looking around. Concy holds up a small blank sign with only a drawn arrow pointing at the drawing pad. Mood: a guest does not know where to start"),
+  B("l9", "watch-a-guest", "The maker sits back from the stand with hands in their lap, watching a visitor's hands draw. Concy sits very still beside the maker, watching too. Mood: watch, do not rescue"),
+  B("l9", "ready-for-expo", "The finished stand with fresh bunting and a small easel sign that shows ONLY a drawn circle and a drawn triangle, with no words or letters on it at all. Concy floats proudly beside it. Mood: ready for the Expo"),
+
+  // L10 · The Doodle Expo
+  B("l10", "your-stand", "Expo day: a bright hall with little stands in the soft background and just two visitors, both seen from DIRECTLY behind, walking toward the child's own stand in the foreground. Nobody faces the camera. Concy bounces excitedly above the stand. Mood: today it becomes an exhibit"),
+  B("l10", "build-the-change", "The maker's hand swaps one chunky blank toy block, and the small window of light above the bench now shows a sunny flower garden. Concy is delighted. Mood: one change that makes it yours"),
+  B("l10", "teach-one-more", "A child's hand adds one more card, drawn in a looser style, to each of the two trays; the machine's lever is down and its lamp glows green. Concy cheers. Mood: one more example each"),
+  B("l10", "retest-after-teaching", "Two fresh cards, a circle and a triangle, on the small test board in front of the machine. Concy peers at them closely. Mood: a new version needs a new test"),
+  B("l10", "final-visitor-test", "A visitor's hand draws at the stand; among the cards on the bench is one with a crayon CLOUD set a little apart. Concy points at the cloud card. Mood: the last visitor, and the one that fits neither", CLOUD),
+  B("l10", "first-ai-exhibit", "The finished stand at the end of Expo day with a small ribbon tied to its corner, warm last light, a few visitors seen from behind. Concy celebrates with big sparkles. Mood: my first exhibit"),
+];
+
+/* ── the six world backgrounds (no Concy, no machine, no people) ──────────── */
+
+type World = { id: string; spec: string };
+const WORLDS: World[] = [
+  { id: "ocean", spec: "An underwater scene: soft blue water with light rays from above, a sandy floor with coral and shells along the bottom edge and sides" },
+  { id: "space", spec: "Outer space: a deep blue-violet sky with soft stars, a ringed planet in one top corner, a grey moon surface along the bottom edge" },
+  { id: "garden", spec: "A sunny flower garden: green grass along the bottom, tall flowers and a little white picket fence at the sides, a bright sky" },
+  { id: "castle", spec: "A friendly storybook castle on a gentle hill in the middle distance, a green meadow along the bottom, a warm peach sunset sky" },
+  { id: "jungle", spec: "A lush jungle clearing: big green leaves and palm trunks framing the sides, soft sunbeams, a mossy floor along the bottom" },
+  { id: "snow", spec: "A snowy valley: soft white hills, pine trees at the sides, a small snowman to one side, gentle falling snow" },
+];
+const WORLD_RULES =
+  "A background for a children's animation, 16:9, cinematic 3D storybook, Pixar-like soft rendering, bright cheerful colour, " +
+  "made for 6-8 year olds. Keep the CENTRE of the picture open and uncluttered, because an animated character will appear there. " +
+  "No characters, no animals, no people, no text, no letters, no logos, no watermark";
+
+/* ── paths ───────────────────────────────────────────────────────────────── */
+
+const beatBase = (b: Beat) => `${b.lesson}-${b.step}`;
+const beatJpg = (b: Beat) => join(BEAT_DIR, `${beatBase(b)}.jpg`);
+const beatPng = (b: Beat) => join(BEAT_DIR, `${beatBase(b)}.png`);
+const beatWebp = (b: Beat) => join(BEAT_DIR, `${beatBase(b)}.webp`);
+export const beatPublic = (b: Beat) => `/tiny/doodle/beats/${beatBase(b)}.jpg`;
+const worldPng = (w: World) => join(WORLD_DIR, `${w.id}.png`);
+const worldWebp = (w: World) => join(WORLD_DIR, `${w.id}.webp`);
+
+const beatPrompt = (b: Beat) => `${CONCY}. New scene: ${b.spec}. ${STUDIO}. ${DEVICE}. ${MACHINE}. ${CHILD}. ${STYLE} ${b.cards ?? CARDS_SHAPES}.`;
+const worldPrompt = (w: World) => `${w.spec}. ${WORLD_RULES}.`;
+
+/* ── generate ────────────────────────────────────────────────────────────── */
+
+async function run(endpoint: string, input: Record<string, unknown>, out: string) {
+  const r = (await fal.subscribe(endpoint, { input: { ...input, num_images: 1, output_format: "png", aspect_ratio: "16:9" } })) as { data?: { images?: { url: string }[] } };
+  const url = r.data?.images?.[0]?.url;
+  if (!url) throw new Error("no image returned");
+  await writeFile(out, Buffer.from(await (await fetch(url)).arrayBuffer()));
+}
+
+function tryRun(cmd: string, args: string[]) { try { execFileSync(cmd, args, { stdio: "pipe" }); return true; } catch { return false; } }
+const toJpeg = (src: string, dst: string) => tryRun("sips", ["-Z", String(MAX_W), "-s", "format", "jpeg", "-s", "formatOptions", String(JPEG_Q), src, "--out", dst]);
+const toWebp = (src: string, dst: string) =>
+  tryRun("python3", ["-c", `import sys\nfrom PIL import Image\nim = Image.open(sys.argv[1]).convert("RGB")\nw, h = im.size\ns = min(1, ${MAX_W} / max(w, h))\nif s < 1: im = im.resize((round(w * s), round(h * s)), Image.LANCZOS)\nim.save(sys.argv[2], "WEBP", quality=${WEBP_Q}, method=6)`, src, dst]);
+const kb = (p: string) => Math.round(statSync(p).size / 1024);
+
+async function main() {
+  const beats = ONLY === "worlds" ? [] : ONLY ? BEATS.filter((b) => b.lesson === ONLY) : BEATS;
+  const worlds = !ONLY || ONLY === "worlds" ? WORLDS : [];
+  const todoB = beats.filter((b) => !existsSync(beatJpg(b)));
+  const todoW = worlds.filter((w) => !existsSync(worldWebp(w)));
+  console.log(`Teach the Machine in-lesson art: ${beats.length} beat(s), ${worlds.length} world(s); ${todoB.length + todoW.length} to make`);
+  if (DRY) {
+    for (const b of beats) console.log(`  ${beatPublic(b)}${existsSync(beatJpg(b)) ? "  (on disk)" : ""}\n      ${b.spec.slice(0, 110)}…`);
+    for (const w of worlds) console.log(`  /tiny/doodle/worlds/${w.id}.webp${existsSync(worldWebp(w)) ? "  (on disk)" : ""}`);
+    console.log("\nDry run: no key used, nothing spent.");
+    return;
+  }
+  const key = resolveFalKey();
+  if (!key) { console.error("No usable FAL_KEY (api/.env or FAL_KEY=…)."); process.exit(1); }
+  fal.config({ credentials: key });
+  await mkdir(BEAT_DIR, { recursive: true });
+  await mkdir(WORLD_DIR, { recursive: true });
+  const concy = todoB.length ? await fal.storage.upload(new Blob([readFileSync(CONCY_REF)], { type: "image/jpeg" })) : "";
+
+  const failed: string[] = [];
+  for (const b of beats) {
+    try {
+      // a .png already on disk (e.g. an approved style-test frame) is used as is
+      if (!existsSync(beatJpg(b)) && !existsSync(beatPng(b))) { console.log(`[gen] ${beatBase(b)}`); await run(EDIT, { prompt: beatPrompt(b), image_urls: [concy] }, beatPng(b)); }
+      if (existsSync(beatPng(b))) { if (!toJpeg(beatPng(b), beatJpg(b))) throw new Error("jpeg conversion failed"); unlinkSync(beatPng(b)); }
+      if (!existsSync(beatWebp(b)) && !toWebp(beatJpg(b), beatWebp(b))) throw new Error("webp conversion failed (pip3 install pillow)");
+      console.log(`      ${beatBase(b)}: jpg ${kb(beatJpg(b))} KB, webp ${kb(beatWebp(b))} KB`);
+    } catch (e) { failed.push(beatBase(b)); console.error(`  ! ${beatBase(b)}: ${(e as Error).message}`); }
+  }
+  for (const w of worlds) {
+    try {
+      if (!existsSync(worldWebp(w))) {
+        if (!existsSync(worldPng(w))) { console.log(`[gen] world ${w.id}`); await run(PLAIN, { prompt: worldPrompt(w) }, worldPng(w)); }
+        if (!toWebp(worldPng(w), worldWebp(w))) throw new Error("webp conversion failed (pip3 install pillow)");
+        unlinkSync(worldPng(w));
+      }
+      console.log(`      world ${w.id}: webp ${kb(worldWebp(w))} KB`);
+    } catch (e) { failed.push(`world ${w.id}`); console.error(`  ! world ${w.id}: ${(e as Error).message}`); }
+  }
+  if (failed.length) { console.log(`\nFAILED: ${failed.join(", ")}`); process.exit(1); }
+  console.log("\nAll done.");
+}
+
+main().catch((e) => { console.error(e); process.exit(1); });

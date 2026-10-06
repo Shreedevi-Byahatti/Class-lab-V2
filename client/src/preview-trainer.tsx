@@ -20,9 +20,13 @@ import l2 from "@/data/projects/blip-l2-feed-it.json";
 import l3 from "@/data/projects/blip-l3-train-test.json";
 import l4 from "@/data/projects/blip-l4-new-eyes.json";
 import l5 from "@/data/projects/blip-l5-break-it.json";
+import l6 from "@/data/projects/blip-l6-unfair.json";
+import l7 from "@/data/projects/blip-l7-ghosts.json";
+import l8 from "@/data/projects/blip-l8-ghost-map.json";
+import l9 from "@/data/projects/blip-l9-drop-day.json";
 import { LESSON_INTERACTIONS } from "@/components/concepts/LessonInteractions";
 
-const LESSONS = [l1, l2, l3, l4, l5] as Array<{ id: string; title: string; tasks: Array<Record<string, unknown>> }>;
+const LESSONS = [l1, l2, l3, l4, l5, l6, l7, l8, l9] as Array<{ id: string; title: string; tasks: Array<Record<string, unknown>> }>;
 const wantLesson = new URLSearchParams(location.search).get("lesson") ?? "blip-l1-hatch";
 const project = LESSONS.find((l) => l.id === wantLesson) ?? LESSONS[0];
 

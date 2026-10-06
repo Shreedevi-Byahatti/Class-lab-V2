@@ -211,6 +211,14 @@ unlock, onboarding) into the project JSON.
   freezes a kid's Run with no recovery. Add a timeout when touching that path.
 - **Lossy rocket-paint buffer:** the workshop buffers 3 paint blocks and flushes only on
   program `done`; a mid-run error drops the partial buffer silently (`worker.ts`).
+- **Left Files panel = files lessons ONLY.** The left Files/Assets panel is shown only when
+  the lesson involves files or assets (`lessonUsesFiles` in `pages/ProjectWorkspacePage.tsx`:
+  `files`, `seedAssets`, a typed code step, or an image/upload/open-file/open-editor/
+  character-sheet/download-app CTA). Every other lesson never shows it, not even collapsed,
+  and nothing may force it open for them (codeLab used to, unconditionally). New lesson
+  type? Decide which side it is on in that one function, don't add a second switch.
+- **The block-canvas tab is called "BlockLab"** in every lesson (EditorTabs' default and the
+  web/Python block override). Never "Blocks" or a per-lesson name.
 - **Docs drift:** root `README.md` describes an OLD product (Grade 9–12 "Superhero Comic")
   and a non-existent `server/migrations/` path. Don't trust it; it's a future cleanup task.
 

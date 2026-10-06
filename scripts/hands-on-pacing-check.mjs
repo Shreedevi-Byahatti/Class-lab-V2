@@ -47,7 +47,9 @@ export function check(cohorts, claims = OFF_SCREEN_CLAIMS) {
         // Three ways a child can be DOING rather than reading, one per engine:
         const board = task.stageType && task.stageType !== "teach";          // a stage
         const panel = (task.theory?.beats ?? []).some((b) => b.interaction); // a tap puzzle
-        const code = task.starterCode !== undefined;                         // an editor
+        // an editor: typed code, OR a block canvas the child builds on (the
+        // Python-blocks steps of python-lab read 0% hands-on without this)
+        const code = task.starterCode !== undefined || !!task.blockCanvas;
         // …and a fourth that is an author's CLAIM, so it has to carry evidence
         // (schema: `leaves`) and be on the frozen list. Either half missing and
         // the step counts as reading, which is what it looks like to a child
@@ -97,7 +99,9 @@ if (process.argv.includes("--self-test")) {
     if (!caught) missed++;
     console.log(`  ${caught ? "✓ caught" : "✗ MISSED"}  ${name}`);
   }
-  const quiet = check(lesson([{ id: "a", estimatedMinutes: 20, starterCode: "" }, { id: "b", estimatedMinutes: 20 }]), new Set()).errors.length === 0;
+  const quiet = check(lesson([{ id: "a", estimatedMinutes: 20, starterCode: "" }, { id: "b", estimatedMinutes: 20 }]), new Set()).errors.length === 0
+    // a block canvas is building, not reading: half the lesson on one passes
+    && check(lesson([{ id: "a", estimatedMinutes: 20, blockCanvas: true }, { id: "b", estimatedMinutes: 20 }]), new Set()).errors.length === 0;
   if (!quiet) missed++;
   console.log(`  ${quiet ? "✓ quiet" : "✗ FIRES"}   on a 50% lesson with no claims`);
   console.log(missed ? `\n✗ self-test: ${missed} rule(s) do not behave` : "\n✓ self-test: every rule fires, and none fires wrongly");

@@ -164,6 +164,9 @@ export const WorldStage = forwardRef<MazeStageRef, Props>(function WorldStage({ 
 
   const scene = isWorldId(world.world ?? "") ? WORLDS[world.world!] : null;
   const playing = world.playing ? ACTIONS[world.playing] : null;
+  // a world whose painting failed to load falls back to the emoji scene
+  const [artFailed, setArtFailed] = useState<Record<string, boolean>>({});
+  const painted = !!(scene && config.art?.[scene.id] && !artFailed[scene.id]);
 
   return (
     <div className="w-full h-full flex flex-col" style={{ minHeight: 0 }} data-world={world.world ?? ""} data-anim={world.playing ?? ""} data-listening={listening ? "1" : "0"} data-busy={busy ? "1" : "0"}>
@@ -177,11 +180,14 @@ export const WorldStage = forwardRef<MazeStageRef, Props>(function WorldStage({ 
           With no world open this is now a slim bar carrying the live status and
           nothing else; it grows into the full scene the moment one opens. */}
       <div style={{ position: "relative", flex: scene ? "0 0 46%" : "0 0 auto", minHeight: scene ? 180 : 0, background: scene ? `linear-gradient(180deg, ${scene.sky[0]}, ${scene.sky[1]})` : "linear-gradient(180deg, #ede9fe, #ddd6fe)", overflow: "hidden" }}>
-        {config.art && scene && config.art[scene.id] && <img src={config.art[scene.id]} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }} />}
+        {painted && <img src={config.art![scene!.id]} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} onError={() => setArtFailed((m) => ({ ...m, [scene!.id]: true }))} />}
         {scene ? (
           <>
-            <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: "22%", background: scene.ground }} />
-            {scene.props.map((p, i) => <div key={i} aria-hidden style={{ position: "absolute", left: `${p.x}%`, top: `${p.y}%`, transform: "translate(-50%,-50%)", fontSize: `${(p.size ?? 1) * 40}px` }}>{p.emoji}</div>)}
+            {/* A painted world already has its ground and scenery; the flat band
+                and emoji props are the fallback for a world with no art. The
+                action below still plays on top, in both. */}
+            {!painted && <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: "22%", background: scene.ground }} />}
+            {!painted && scene.props.map((p, i) => <div key={i} aria-hidden style={{ position: "absolute", left: `${p.x}%`, top: `${p.y}%`, transform: "translate(-50%,-50%)", fontSize: `${(p.size ?? 1) * 40}px` }}>{p.emoji}</div>)}
             {playing && <div aria-hidden style={{ position: "absolute", left: "50%", top: "50%", fontSize: 64, animation: `${playing.anim} ${playing.ms}ms ease-in-out both` }}>{playing.emoji}</div>}
             <div style={{ position: "absolute", left: 10, top: 8 }}><Pill tone="#1e1b4b" bg="rgba(255,255,255,.85)">{scene.emoji} {scene.label}</Pill></div>
           </>

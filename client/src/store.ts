@@ -8,11 +8,13 @@ import { create } from "zustand";
 import { mergeStoredHashes, reconcileOutputHashes } from "./lib/runOutputs";
 import { persist, createJSONStorage, type PersistStorage, type StorageValue } from "zustand/middleware";
 import { markHydrated, beginResetIntent, endResetIntent, mayPersist, noteBlocked } from "./lib/wipeGuard";
-import { apiGetState, apiListStates, apiSaveState, apiUploadSnapshot, apiPlayProgressGet, apiPlayProgressPut, apiPlayListOutputs, apiGetRoomTeacherProgress, apiSaveRoomTeacherProgress, LibraryAsset } from "./lib/api";
+import { restoreLibraryAssets } from "./lib/playLibraryRestore";
+import { apiGetState, apiListStates, apiSaveState, apiUploadSnapshot, apiPlayProgressGet, apiPlayProgressPut, apiPlayListOutputs, apiGetRoomTeacherProgress, apiSaveRoomTeacherProgress, apiPlayCredits, apiPlaySpendCredits, apiPlayRefundCredits, LibraryAsset } from "./lib/api";
 import { getStudentToken, isStudentSession } from "./lib/studentSession";
 import { getRoomContext } from "./lib/roomContext";
 import { clearQuizProgress } from "./lib/quizProgress";
-import { BLIP_LESSON_IDS, isBlipProject, mergeBlipCardSlots, type BlipSlots } from "./lib/blipCarry";
+import { clearPreviewStorage } from "./lib/webPreview";
+import { BLIP_LESSON_IDS, isBlipProject, mergeBlipCardSlots, mergeTrainerSlots, type BlipSlots } from "./lib/blipCarry";
 import { mergeDoodleLedger } from "./lib/doodle/merge";
 import { emptyLedger, type DoodleLedger } from "./lib/doodle/types";
 import {
@@ -25,6 +27,9 @@ import {
   sanitizeHandle,
 } from "./lib/profile";
 import { CREDIT_COST, CREDIT_LABEL, CreditOp, STARTER_CREDITS, STUDENT_LIFETIME_CREDITS, TEACHER_DAILY_CREDITS } from "./lib/credits";
+
+/** Fired on window by markTaskComplete for a NEW completion: `{ projectId, taskId }`. */
+export const TASK_COMPLETE_EVENT = "classlab:task-complete";
 
 export type ConceptUnlock = {
   firstUnlockedAt: number;
@@ -54,10 +59,14 @@ export type Profile = {
   /** Credit wallet. balance starts at `starter` and ticks down with each AI
    *  call (cost table in lib/credits.ts). Used as both a soft budget for
    *  students and a teaching surface, they SEE every call cost something. */
-  /** mode: "lifetime" (student-demo, granted once, never refills) or "daily"
-   *  (teacher/admin, resets each calendar day). cycleDate is the YYYY-MM-DD the
-   *  daily wallet was last reset on. Set by syncRoleCredits() on app load. */
-  credits: { balance: number; starter: number; mode?: "lifetime" | "daily"; cycleDate?: string };
+  /** mode: "lifetime" (student, browser-only wallet, granted once), "daily"
+   *  (teacher/admin, resets each calendar day) or "server" (student, the
+   *  balance is the SERVER's number, migration 021: credits added from the
+   *  backend reach the child, and every spend is recorded there). In "server"
+   *  mode `starter` is the total ever granted, for the pill's "balance / of".
+   *  cycleDate is the YYYY-MM-DD the daily wallet was last reset on. Set by
+   *  syncRoleCredits() / loadServerCredits() on app load. */
+  credits: { balance: number; starter: number; mode?: "lifetime" | "daily" | "server"; cycleDate?: string };
   /** Visual theme. Toggleable in Settings. */
   theme: "light" | "dark" | "vibe";
   /** UI density, controls a root-level CSS zoom that scales every spatial
@@ -162,6 +171,12 @@ export type ProjectStateLocal = {
    *  the rail never needs a cross-lesson class registry). Feeds the take-home
    *  card and the ship-day confusion report. */
   trainerMisses?: Record<string, { n: number; gotEmoji: string; expEmoji: string }>;
+  /** L7's Ghost Journal, per belt card (Module 7). The latest shift wins per
+   *  card: it is a log of what the child checked, not a tally. Feeds the
+   *  Ghost Map. */
+  /** L8's latest confusion grid, drawn by the Ghost Map. */
+  ghostGrid?: { classes: { id: string; emoji: string; label: string }[]; counts: Record<string, Record<string, number>> };
+  ghostJournal?: Record<string, { gotEmoji: string; word: string; ok: boolean; childSaidRight: boolean; ghost: boolean }>;
   /** Teach the Machine (Grades 1–2): this lesson's append-only ledger of the
    *  child's doodle cards, dataset/model versions, trials, evidence and
    *  artifact events (lib/doodle). Folded across the module's lessons into one
@@ -261,6 +276,10 @@ export type StoreState = {
 
   // toast queue (in-memory, not persisted)
   toasts: ToastEntry[];
+  /** Which bottom corner the toast stack uses (in-memory, not persisted).
+   *  "left" while a runtime:"web" lesson is open: bottom-right is where the
+   *  phone preview's task list is, and toasts sat on top of it. */
+  toastCorner: "right" | "left";
 
   // assets indexed by id, populated from /api/library and on tool returns
   assets: Record<string, LibraryAsset>;
@@ -329,6 +348,18 @@ export type StoreState = {
   spendCredits(op: CreditOp, reasonOverride?: string): boolean;
   /** Refund credits when an upstream generation fails. */
   refundCredits(op: CreditOp, reasonOverride?: string): void;
+  /** Student + server credits only: charge on the SERVER and wait for its
+   *  answer, keyed so a retry can never charge twice.
+   *    "paid"         charged now, or already paid for this key (a lesson
+   *                   unlock is charged once, on any device)
+   *    "insufficient" not enough credits; nothing charged
+   *    "unavailable"  the server has no credits yet: use the browser wallet
+   *    "error"        no answer (timeout, 500, offline). The charge MAY have
+   *                   landed; retry with the SAME key, never a new one. */
+  spendCreditsNow(op: CreditOp, key: string, reasonOverride?: string): Promise<"paid" | "insufficient" | "unavailable" | "error">;
+  /** Student sessions: read the server balance and switch to "server" mode.
+   *  Leaves the browser wallet untouched if the server has no credits yet. */
+  loadServerCredits(): Promise<void>;
   /** Reset wallet to starter, for debug / teacher hand-out flow. */
   resetCredits(starter?: number): void;
   /** Reconcile the wallet to the current role: student-demo → 25 once
@@ -340,6 +371,7 @@ export type StoreState = {
   // toasts
   pushToast(t: Omit<ToastEntry, "id">): void;
   dismissToast(id: number): void;
+  setToastCorner(corner: "right" | "left"): void;
 
   // in-flight generation placeholders
   pendingGenerations: PendingGeneration[];
@@ -390,6 +422,8 @@ export type StoreState = {
   noteTrainerScore(projectId: string, taskId: string, right: number): void;
   /** Count a misread tray card (Module 7), keeping what it was misread as. */
   noteTrayMisses(projectId: string, misses: { cardId: string; gotEmoji: string; expEmoji: string }[]): void;
+  noteGhostGrid(projectId: string, grid: { classes: { id: string; emoji: string; label: string }[]; counts: Record<string, Record<string, number>> }): void;
+  noteGhostJournal(projectId: string, entries: ({ gotEmoji: string; word: string; ok: boolean; childSaidRight: boolean; ghost: boolean } & { cardId: string })[]): void;
   /** Replace the saved Blockly workspace JSON for this project's App Lab. */
   setAppLabBlocks(projectId: string, blocks: unknown, taskId?: string): void;
   /** Record the kid's pet pick for this project's App Lab (URL to the sprite PNG). */
@@ -552,6 +586,18 @@ const todayStr = () => new Date().toISOString().slice(0, 10);
 
 let toastIdSeq = 1;
 
+/** This tab's server-recorded spends, per op, newest last, so a refund can
+ *  name the spend it gives back (the server refunds only a spend it has,
+ *  once). `done` settles when the spend request has finished: a refund waits
+ *  for it, or a fast failure (e.g. a 429 picture) would ask for the refund
+ *  before the spend had landed, get "not found", and the spend would then land
+ *  unrefunded. Capped: only a recent failure is ever refunded. */
+const serverSpendKeys: Partial<Record<CreditOp, { key: string; done: Promise<void> }[]>> = {};
+function newCreditKey(): string {
+  const c = (globalThis as { crypto?: { randomUUID?: () => string } }).crypto;
+  return c?.randomUUID ? c.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
+}
+
 /**
  * localStorage-backed persist storage that DEFERS the expensive JSON.stringify +
  * write behind a trailing debounce. Zustand's default runs a full stringify of
@@ -634,6 +680,7 @@ export const useStore = create<StoreState>()(
       studentName: "",
       profile: newProfile(),
       toasts: [],
+      toastCorner: "right",
       pendingGenerations: [],
       assets: {},
       projectHydrated: {},
@@ -818,18 +865,50 @@ export const useStore = create<StoreState>()(
             { id: toastIdSeq++, kind: "credits", delta: -cost, reason: reasonOverride ?? CREDIT_LABEL[op] },
           ],
         }));
+        // Server credits: record the spend there too, and take the server's
+        // balance as the truth when it answers. The action has already gone
+        // ahead on the local check (callers are synchronous); deciding on the
+        // server first is the next step, not this one.
+        if (s.profile.credits.mode === "server" && isStudentSession()) {
+          const key = newCreditKey();
+          const setBalance = (balance: unknown) => {
+            if (typeof balance !== "number") return;
+            set((cur) => ({ profile: { ...cur.profile, credits: { ...cur.profile.credits, balance } } }));
+          };
+          // never rejects, so a refund chained on it always runs
+          const done = apiPlaySpendCredits(op, key, reasonOverride ?? CREDIT_LABEL[op])
+            .then((r) => setBalance(r.balance))
+            .catch((e) => { if (e?.status === 402) setBalance(e.body?.balance); });
+          const keys = (serverSpendKeys[op] ??= []);
+          keys.push({ key, done });
+          if (keys.length > 20) keys.shift();
+        }
         return true;
       },
 
       refundCredits: (op, reasonOverride) => {
         const cost = CREDIT_COST[op] ?? 0;
         if (cost === 0) return;
+        const server = get().profile.credits.mode === "server" && isStudentSession();
+        if (server) {
+          const spend = serverSpendKeys[op]?.pop();
+          if (spend) {
+            // only after the spend itself has finished (see serverSpendKeys)
+            void spend.done
+              .then(() => apiPlayRefundCredits(op, spend.key, reasonOverride))
+              .then((r) => set((cur) => ({ profile: { ...cur.profile, credits: { ...cur.profile.credits, balance: r.balance } } })))
+              .catch(() => { /* no such spend on the server: the local refund below still shows */ });
+          }
+        }
         set((cur) => ({
           profile: {
             ...cur.profile,
             credits: {
               ...cur.profile.credits,
-              balance: Math.min(cur.profile.credits.starter, cur.profile.credits.balance + cost),
+              // a server balance can hold granted credits above the starter
+              balance: server
+                ? cur.profile.credits.balance + cost
+                : Math.min(cur.profile.credits.starter, cur.profile.credits.balance + cost),
             },
           },
           toasts: [
@@ -848,9 +927,58 @@ export const useStore = create<StoreState>()(
           ],
         })),
 
+      spendCreditsNow: async (op, key, reasonOverride) => {
+        const cost = CREDIT_COST[op] ?? 0;
+        if (cost === 0) return "paid";
+        if (get().profile.credits.mode !== "server" || !isStudentSession()) return "unavailable";
+        const reason = reasonOverride ?? CREDIT_LABEL[op];
+        try {
+          const r = await apiPlaySpendCredits(op, key, reason);
+          set((cur) => ({
+            profile: { ...cur.profile, credits: { ...cur.profile.credits, balance: r.balance } },
+            // an already-paid key charged nothing, so it shows nothing
+            toasts: r.status === "applied"
+              ? [...cur.toasts, { id: toastIdSeq++, kind: "credits", delta: -cost, reason }]
+              : cur.toasts,
+          }));
+          return "paid";
+        } catch (e) {
+          const err = e as { status?: number; body?: { balance?: unknown; error?: unknown } };
+          if (err?.status === 402) {
+            const balance = err.body?.balance;
+            set((cur) => ({
+              profile: typeof balance === "number"
+                ? { ...cur.profile, credits: { ...cur.profile.credits, balance } }
+                : cur.profile,
+              toasts: [...cur.toasts, { id: toastIdSeq++, kind: "credits-empty" }],
+            }));
+            return "insufficient";
+          }
+          if (err?.status === 503 && err.body?.error === "credits_unavailable") return "unavailable";
+          return "error";
+        }
+      },
+
+      loadServerCredits: async () => {
+        if (!isStudentSession()) return;
+        try {
+          const r = await apiPlayCredits();
+          set((cur) => ({
+            profile: {
+              ...cur.profile,
+              credits: { balance: r.balance, starter: Math.max(r.granted, r.balance), mode: "server" },
+            },
+          }));
+        } catch {
+          /* 503 credits_unavailable (or offline): keep the browser wallet */
+        }
+      },
+
       syncRoleCredits: () =>
         set((cur) => {
           const c = cur.profile.credits;
+          // the server owns this balance; loadServerCredits() refreshes it
+          if (c.mode === "server" && isStudentSession()) return cur;
           if (isStudentSession()) {
             // student-demo: 25, lifetime. Granted once, never refilled. Migrate
             // an older/larger wallet down to 25 but keep any lower balance
@@ -907,6 +1035,7 @@ export const useStore = create<StoreState>()(
 
       pushToast: (t) =>
         set((s) => ({ toasts: [...s.toasts, { ...t, id: toastIdSeq++ } as ToastEntry] })),
+      setToastCorner: (corner) => set({ toastCorner: corner }),
       dismissToast: (id) =>
         set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
 
@@ -1066,6 +1195,7 @@ export const useStore = create<StoreState>()(
         // store), so clear them here too, otherwise a reset lesson's quiz
         // stays answered and its XP can't be re-earned.
         clearQuizProgress(projectId);
+        clearPreviewStorage(projectId);
         // Flush immediately (not just via the debounced subscribe) so the
         // server CLEARS completed_at right away. Otherwise a load fired before
         // the debounce lands re-hydrates the stale timestamp and the project
@@ -1085,9 +1215,11 @@ export const useStore = create<StoreState>()(
       markTaskComplete: (projectId, taskId) => {
         let firstCode = false;
         let awardXpThisCall = false;
+        let newlyDone = false;
         set((s) => {
           const p = s.projects[projectId] ?? newProject(projectId);
           if (p.completedTaskIds.includes(taskId)) return s;
+          newlyDone = true;
           // First-ever completed task (across all projects) = first-code badge
           const anyCompleted = Object.values(s.projects).some((proj) => proj.completedTaskIds.length > 0);
           if (!anyCompleted) firstCode = true;
@@ -1111,6 +1243,13 @@ export const useStore = create<StoreState>()(
         if (awardXpThisCall) get().awardXp(XP_AWARDS.taskComplete, "Task complete");
         if (firstCode) get().unlockBadge("first-code");
         get().tickStreak();
+        // "A child just finished this step, here, now." Hydration and server
+        // merges never come through markTaskComplete, so listeners (lesson
+        // milestones) can tell a live completion from stored progress without
+        // guessing from which step is current.
+        if (newlyDone && typeof window !== "undefined") {
+          window.dispatchEvent(new CustomEvent(TASK_COMPLETE_EVENT, { detail: { projectId, taskId } }));
+        }
       },
 
       unmarkTaskComplete: (projectId, taskId) =>
@@ -1174,6 +1313,21 @@ export const useStore = create<StoreState>()(
             next[m.cardId] = { n: (next[m.cardId]?.n ?? 0) + 1, gotEmoji: m.gotEmoji, expEmoji: m.expEmoji };
           }
           return { projects: { ...s.projects, [projectId]: { ...p, trainerMisses: next } } };
+        }),
+
+      noteGhostGrid: (projectId, grid) =>
+        set((s) => {
+          const p = s.projects[projectId] ?? newProject(projectId);
+          return { projects: { ...s.projects, [projectId]: { ...p, ghostGrid: grid } } };
+        }),
+
+      noteGhostJournal: (projectId, entries) =>
+        set((s) => {
+          if (!entries.length) return {};
+          const p = s.projects[projectId] ?? newProject(projectId);
+          const next = { ...(p.ghostJournal ?? {}) };
+          for (const { cardId, ...row } of entries) next[cardId] = row;
+          return { projects: { ...s.projects, [projectId]: { ...p, ghostJournal: next } } };
         }),
 
       noteTrainerScore: (projectId, taskId, right) =>
@@ -1649,6 +1803,8 @@ export const useStore = create<StoreState>()(
                   artDecisions: { ...(serverState.artDecisions ?? {}), ...(local?.artDecisions ?? {}) },
                   artRequests: { ...(serverState.artRequests ?? {}), ...(local?.artRequests ?? {}) },
                   aiStudioDrawings: mergeBlipCardSlots(serverState.aiStudioDrawings, local?.aiStudioDrawings),
+                  // Module 7's trainer slots (lib/blipCarry mergeTrainerSlots).
+                  ...mergeTrainerSlots(serverState as BlipSlots, local as BlipSlots | undefined),
                   doodle: mergeDoodleLedger(serverState.doodle, local?.doodle, projectId),
                   // `...serverState` above would take the server's map whole,
                   // resurrecting evidence a local deletion or failed save had
@@ -1695,6 +1851,8 @@ export const useStore = create<StoreState>()(
                   artDecisions: { ...(serverState.artDecisions ?? {}), ...(local?.artDecisions ?? {}) },
                   artRequests: { ...(serverState.artRequests ?? {}), ...(local?.artRequests ?? {}) },
                   aiStudioDrawings: mergeBlipCardSlots(serverState.aiStudioDrawings, local?.aiStudioDrawings),
+                  // Module 7's trainer slots (lib/blipCarry mergeTrainerSlots).
+                  ...mergeTrainerSlots(serverState as BlipSlots, local as BlipSlots | undefined),
                   doodle: mergeDoodleLedger(serverState.doodle, local?.doodle, projectId),
                   // `...serverState` above would take the server's map whole,
                   // resurrecting evidence a local deletion or failed save had
@@ -1722,11 +1880,34 @@ export const useStore = create<StoreState>()(
           // in outputIds. Failure here is not fatal -- the lesson still runs
           // from seed assets, it just cannot see earlier artifacts.
           try {
-            const { assets: savedOutputs, complete } = await apiPlayListOutputs(projectId);
+            const { assets: savedOutputs, complete, library } = await apiPlayListOutputs(projectId);
             const returned = savedOutputs ?? [];
             set((s) => {
               const nextAssets = { ...s.assets };
               for (const a of returned) nextAssets[a.id] = a;
+              // The child's AI pictures + uploads: only ids the blob already
+              // holds, under THOSE ids (see playLibraryRestore). Without this a
+              // reload lost them and the lesson ran on the sample hero.
+              const accepted = s.projects[projectId]?.acceptedArt ?? {};
+              const nameOf = Object.fromEntries(Object.entries(accepted).map(([fn, id]) => [id, fn]));
+              const restored = restoreLibraryAssets(s.projects[projectId]?.assetIds ?? [], library ?? [], nameOf);
+              for (const [id, f] of restored) {
+                if (nextAssets[id]) continue; // a live record this session wins
+                nextAssets[id] = {
+                  id,
+                  user_id: "",
+                  filename: f.filename,
+                  storage_path: "",
+                  public_url: f.public_url,
+                  mime_type: f.mime_type,
+                  kind: (f.kind as LibraryAsset["kind"]) ?? "image",
+                  source: f.mime_type.startsWith("image/") ? "ai-image" : "upload",
+                  source_project_id: projectId,
+                  cost_cents: 0,
+                  metadata: {},
+                  created_at: f.created_at,
+                };
+              }
               const p = s.projects[projectId] ?? newProject(projectId);
               const nextHashes = { ...(p.outputHashes ?? {}) };
               const returnedIds = new Set(returned.map((a) => a.id));
@@ -1852,6 +2033,8 @@ export const useStore = create<StoreState>()(
               artDecisions: { ...(serverState.artDecisions ?? {}), ...(local?.artDecisions ?? {}) },
               artRequests: { ...(serverState.artRequests ?? {}), ...(local?.artRequests ?? {}) },
               aiStudioDrawings: mergeBlipCardSlots(serverState.aiStudioDrawings, local?.aiStudioDrawings),
+                  // Module 7's trainer slots (lib/blipCarry mergeTrainerSlots).
+                  ...mergeTrainerSlots(serverState as BlipSlots, local as BlipSlots | undefined),
               doodle: mergeDoodleLedger(serverState.doodle, local?.doodle, projectId),
               chatMessages: local?.chatMessages ?? serverState.chatMessages ?? [],
               whiteboardSnapshots: union(local?.whiteboardSnapshots, serverState.whiteboardSnapshots),
@@ -1893,9 +2076,9 @@ export const useStore = create<StoreState>()(
         const found: Record<string, BlipSlots> = {};
         const keep = (id: string, slots: BlipSlots | null | undefined) => {
           if (!slots) return;
-          const { characterSheet, aiStudioDrawings, trainerBest, trainerMisses } = slots;
-          if (!characterSheet && !aiStudioDrawings && !trainerBest && !trainerMisses) return;
-          found[id] = { characterSheet, aiStudioDrawings, trainerBest, trainerMisses };
+          const { characterSheet, aiStudioDrawings, trainerBest, trainerMisses, ghostJournal, ghostGrid } = slots;
+          if (!characterSheet && !aiStudioDrawings && !trainerBest && !trainerMisses && !ghostJournal && !ghostGrid) return;
+          found[id] = { characterSheet, aiStudioDrawings, trainerBest, trainerMisses, ghostJournal, ghostGrid };
         };
 
         if (isStudentSession()) {

@@ -786,6 +786,343 @@
     ]
   },
   {
+    "id": "blip-l6-unfair",
+    "tasks": [
+      {
+        "id": "the-wrong-bin",
+        "conceptIds": [
+          "dataset-bias"
+        ]
+      },
+      {
+        "id": "one-kind-of-robot",
+        "conceptIds": [
+          "dataset-bias"
+        ]
+      },
+      {
+        "id": "count-the-shelves",
+        "conceptIds": [
+          "dataset-bias",
+          "training-data"
+        ]
+      },
+      {
+        "id": "draw-the-missing-kind",
+        "conceptIds": [
+          "dataset-bias"
+        ]
+      },
+      {
+        "id": "bias-hunt",
+        "conceptIds": [
+          "dataset-bias"
+        ]
+      },
+      {
+        "id": "quick-check",
+        "conceptIds": [
+          "dataset-bias"
+        ]
+      },
+      {
+        "id": "looks-fine",
+        "conceptIds": [
+          "dataset-bias",
+          "debugging"
+        ]
+      },
+      {
+        "id": "fair-shift",
+        "conceptIds": [
+          "dataset-bias"
+        ]
+      },
+      {
+        "id": "big-check",
+        "conceptIds": [
+          "dataset-bias"
+        ]
+      },
+      {
+        "id": "what-we-learned",
+        "conceptIds": [
+          "dataset-bias"
+        ]
+      },
+      {
+        "id": "done",
+        "conceptIds": [
+          "dataset-bias"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "blip-l7-ghosts",
+    "tasks": [
+      {
+        "id": "the-ghost",
+        "conceptIds": [
+          "confidence-vs-correctness"
+        ]
+      },
+      {
+        "id": "always-answer",
+        "conceptIds": [
+          "confidence-vs-correctness"
+        ]
+      },
+      {
+        "id": "meet-the-ghost",
+        "conceptIds": [
+          "confidence-vs-correctness"
+        ]
+      },
+      {
+        "id": "ghost-journal",
+        "conceptIds": [
+          "confidence-vs-correctness"
+        ]
+      },
+      {
+        "id": "something-else",
+        "conceptIds": [
+          "confidence-vs-correctness",
+          "training-data"
+        ]
+      },
+      {
+        "id": "still-a-ghost",
+        "conceptIds": [
+          "confidence-vs-correctness",
+          "hallucination-mitigation"
+        ]
+      },
+      {
+        "id": "quick-check",
+        "conceptIds": [
+          "confidence-vs-correctness"
+        ]
+      },
+      {
+        "id": "too-humble",
+        "conceptIds": [
+          "confidence-vs-correctness",
+          "debugging"
+        ]
+      },
+      {
+        "id": "wild-inputs",
+        "conceptIds": [
+          "confidence-vs-correctness"
+        ]
+      },
+      {
+        "id": "big-check",
+        "conceptIds": [
+          "confidence-vs-correctness"
+        ]
+      },
+      {
+        "id": "what-we-learned",
+        "conceptIds": [
+          "confidence-vs-correctness"
+        ]
+      },
+      {
+        "id": "done",
+        "conceptIds": [
+          "confidence-vs-correctness"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "blip-l8-ghost-map",
+    "tasks": [
+      {
+        "id": "map-eve",
+        "conceptIds": [
+          "error-analysis"
+        ]
+      },
+      {
+        "id": "paper-grid",
+        "conceptIds": [
+          "error-analysis"
+        ]
+      },
+      {
+        "id": "run-the-grid",
+        "conceptIds": [
+          "error-analysis",
+          "evaluation-metrics"
+        ]
+      },
+      {
+        "id": "fix-the-worst",
+        "conceptIds": [
+          "error-analysis"
+        ]
+      },
+      {
+        "id": "watch-outs",
+        "conceptIds": [
+          "error-analysis"
+        ]
+      },
+      {
+        "id": "quick-check",
+        "conceptIds": [
+          "error-analysis"
+        ]
+      },
+      {
+        "id": "too-good",
+        "conceptIds": [
+          "error-analysis",
+          "generalization"
+        ]
+      },
+      {
+        "id": "ghost-map",
+        "conceptIds": [
+          "error-analysis"
+        ]
+      },
+      {
+        "id": "big-check",
+        "conceptIds": [
+          "error-analysis"
+        ]
+      },
+      {
+        "id": "what-we-learned",
+        "conceptIds": [
+          "error-analysis"
+        ]
+      },
+      {
+        "id": "done",
+        "conceptIds": [
+          "error-analysis"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "blip-l9-drop-day",
+    "tasks": [
+      {
+        "id": "doors-open",
+        "conceptIds": [
+          "learning-from-examples",
+          "training-data",
+          "accuracy-testing",
+          "generalization",
+          "garbage-in-garbage-out",
+          "dataset-bias",
+          "confidence-vs-correctness",
+          "error-analysis"
+        ]
+      },
+      {
+        "id": "pitch-rehearsal",
+        "conceptIds": [
+          "learning-from-examples",
+          "error-analysis"
+        ]
+      },
+      {
+        "id": "sound-check",
+        "conceptIds": [
+          "accuracy-testing"
+        ]
+      },
+      {
+        "id": "the-show",
+        "conceptIds": [
+          "confidence-vs-correctness",
+          "error-analysis"
+        ]
+      },
+      {
+        "id": "visitor-encore",
+        "conceptIds": [
+          "confidence-vs-correctness"
+        ]
+      },
+      {
+        "id": "audience-questions",
+        "conceptIds": [
+          "learning-from-examples",
+          "confidence-vs-correctness",
+          "error-analysis"
+        ]
+      },
+      {
+        "id": "quick-check",
+        "conceptIds": [
+          "confidence-vs-correctness",
+          "error-analysis"
+        ]
+      },
+      {
+        "id": "present-the-map",
+        "conceptIds": [
+          "learning-from-examples",
+          "training-data",
+          "accuracy-testing",
+          "generalization",
+          "garbage-in-garbage-out",
+          "dataset-bias",
+          "confidence-vs-correctness",
+          "error-analysis"
+        ]
+      },
+      {
+        "id": "big-check",
+        "conceptIds": [
+          "learning-from-examples",
+          "training-data",
+          "accuracy-testing",
+          "generalization",
+          "garbage-in-garbage-out",
+          "dataset-bias",
+          "confidence-vs-correctness",
+          "error-analysis"
+        ]
+      },
+      {
+        "id": "what-we-learned",
+        "conceptIds": [
+          "learning-from-examples",
+          "training-data",
+          "accuracy-testing",
+          "generalization",
+          "garbage-in-garbage-out",
+          "dataset-bias",
+          "confidence-vs-correctness",
+          "error-analysis"
+        ]
+      },
+      {
+        "id": "done",
+        "conceptIds": [
+          "learning-from-examples",
+          "training-data",
+          "accuracy-testing",
+          "generalization",
+          "garbage-in-garbage-out",
+          "dataset-bias",
+          "confidence-vs-correctness",
+          "error-analysis"
+        ]
+      }
+    ]
+  },
+  {
     "id": "bridge-builder",
     "tasks": [
       {
@@ -2521,6 +2858,74 @@
           "events",
           "sequencing",
           "loops"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "times-table-machine",
+    "tasks": [
+      {
+        "id": "say-hello",
+        "conceptIds": [
+          "print"
+        ]
+      },
+      {
+        "id": "let-anya-choose",
+        "conceptIds": [
+          "user-input",
+          "variables"
+        ]
+      },
+      {
+        "id": "ten-lines-in-one",
+        "conceptIds": [
+          "loops-for",
+          "range"
+        ]
+      },
+      {
+        "id": "machine-v1-check",
+        "conceptIds": [
+          "range",
+          "loops-for",
+          "user-input",
+          "variables",
+          "print"
+        ]
+      },
+      {
+        "id": "build-the-function",
+        "conceptIds": [
+          "functions"
+        ]
+      },
+      {
+        "id": "any-part-of-the-table",
+        "conceptIds": [
+          "function-args",
+          "range",
+          "user-input"
+        ]
+      },
+      {
+        "id": "keep-the-answers",
+        "conceptIds": [
+          "lists"
+        ]
+      },
+      {
+        "id": "machine-built",
+        "conceptIds": [
+          "print",
+          "user-input",
+          "variables",
+          "loops-for",
+          "range",
+          "functions",
+          "function-args",
+          "lists"
         ]
       }
     ]

@@ -138,7 +138,11 @@
       "blip-l2-feed-it",
       "blip-l3-train-test",
       "blip-l4-new-eyes",
-      "blip-l5-break-it"
+      "blip-l5-break-it",
+      "blip-l6-unfair",
+      "blip-l7-ghosts",
+      "blip-l8-ghost-map",
+      "blip-l9-drop-day"
     ]
   },
   {
@@ -190,6 +194,14 @@
       "m8-l8-wrong-answer",
       "m8-l9-publish-numbers",
       "m8-l10-ship-day"
+    ]
+  },
+  {
+    "id": "python-lab",
+    "curriculum": "coding-g5-6-demo",
+    "title": "Python Lab",
+    "lessonIds": [
+      "times-table-machine"
     ]
   }
 ]

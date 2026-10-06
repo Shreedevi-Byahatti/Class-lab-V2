@@ -14,8 +14,12 @@ import { LessonSidebar, LessonProject, LessonTask } from "@/components/workspace
 import { SproutSidebar } from "@/components/workspace/SproutSidebar";
 import { ShellSidebar } from "@/components/workspace/ShellSidebar";
 import { CodeLabSidebar } from "@/components/workspace/CodeLabSidebar";
-import { PhonePreview, type PhonePreviewHandle, type PreviewMsg } from "@/components/workspace/PhonePreview";
-import { assembleDoc, type WebFile } from "@/lib/webPreview";
+import { PhonePreview, type PhonePreviewHandle, type PreviewMsg, type ReloadInfo } from "@/components/workspace/PhonePreview";
+import { assembleDoc, fillPreviewPlaceholders, previewDefaults, type WebFile } from "@/lib/webPreview";
+import { probeWebApp } from "@/lib/webBehaviour";
+import { downloadWebApp } from "@/lib/webDownload";
+import { parseValidatorRule } from "@/lib/validatorOps";
+import { helpForClause } from "@/lib/blockly/webClauseHelp";
 import type { MazeStageRef } from "@/lib/blockly/stages/MazeStage";
 import type { PizzaConfig } from "@/lib/blockly/stages/PizzaStage";
 import type { CandyConfig } from "@/lib/blockly/stages/CandyStage";
@@ -31,6 +35,7 @@ import { emptyLedger, type DoodleLedger } from "@/lib/doodle/types";
 import { isDoodleProject } from "@/lib/doodleWorld";
 import { seededL2Ledger, seededL7Plan } from "@/lib/doodle/devSeed";
 import { ProjectIntroOverlay } from "@/components/workspace/ProjectIntroOverlay";
+import { LessonMilestones } from "@/components/workspace/LessonMilestones";
 import { RoboOnboardingOverlay } from "@/components/workspace/RoboOnboardingOverlay";
 import { getOnboarding } from "@/data/projects/onboarding";
 import { QuizModal } from "@/components/workspace/QuizModal";
@@ -91,7 +96,8 @@ function blipCardsForBench(
 import { GenerateVideoModal } from "@/components/tools/GenerateVideoModal";
 import { NewCodeFileModal } from "@/components/tools/NewCodeFileModal";
 import { UploadModal } from "@/components/tools/UploadModal";
-import { getPyodide, isPyodideReady, runPython, gradeSolution, uint8ToBase64, uint8ToDataUrl } from "@/lib/pyodide";
+import { getPyodide, isPyodideReady, runPython, gradeSolution, uint8ToBase64, uint8ToDataUrl, tracebackLine } from "@/lib/pyodide";
+import { sheetCheck, errorHint, type PyRun, type SheetGoal } from "@/components/workspace/PySheet";
 import { getCassette } from "@/lib/agent/cassettes";
 import { AgentSession } from "@/lib/agent/session";
 import { installAgentRuntime, uninstallAgentRuntime } from "@/lib/agent/runtime";
@@ -100,10 +106,12 @@ import { apiListLibrary, apiPlayListOutputs, apiSaveOutput, apiWhoami } from "@/
 import { isStudentSession, getStudentInfo } from "@/lib/studentSession";
 import { computeBypass } from "@/components/auth/AuthGate";
 import { isK2AgeBand } from "@/lib/gradeMode";
+import { unlockToll } from "@/lib/unlockToll";
 import { isPaidContent, isStudentVisible } from "@/lib/catalog";
 import { TeacherKeyFab } from "@/components/workspace/TeacherKeyCard";
 import projectIndex from "@/data/projects/index.json";
 import { HATCH_NAME, resolveBlipCards } from "@/lib/blipCarry";
+import { GhostMapModal } from "@/components/workspace/GhostMapModal";
 
 // The two Blockly hosts are their own chunks: every lesson used to download
 // Blockly (+ every custom block set) inside this page's chunk, including the
@@ -111,6 +119,7 @@ import { HATCH_NAME, resolveBlipCards } from "@/lib/blipCarry";
 // their identity across renders.
 const AppLabPanel = lazy(() => lazyRetry(() => import("@/components/workspace/AppLabPanel").then((m) => ({ default: m.AppLabPanel }))));
 const WebBlockLab = lazy(() => lazyRetry(() => import("@/components/workspace/WebBlockLab").then((m) => ({ default: m.WebBlockLab }))));
+const PyBlockLab = lazy(() => lazyRetry(() => import("@/components/workspace/PyBlockLab").then((m) => ({ default: m.PyBlockLab }))));
 
 // The math/game stage boards are code-split for the same reason: a pizza lesson
 // no longer ships the tower, coord, probability, linear, … boards it never
@@ -244,6 +253,16 @@ export function ProjectWorkspacePage() {
   const pendingGenerations = useStore((s) => s.pendingGenerations);
   const rightOpen = useStore((s) => s.rightSidebarOpen);
   const leftOpen = useStore((s) => s.leftSidebarOpen);
+  // Does this lesson involve FILES at all: code files, seed assets, a typed
+  // code step, or a step that opens/makes/uploads a file? Only then is the
+  // left Files panel shown (Suneet 2026-09-25: default closed, enabled only
+  // where there is a file to open or assets involved).
+  const lessonUsesFiles = useMemo(() => {
+    if (!lesson) return false;
+    if ((lesson.files?.length ?? 0) > 0 || (lesson.seedAssets?.length ?? 0) > 0) return true;
+    const fileActions = new Set(["image", "upload", "open-file", "open-editor", "character-sheet", "download-app"]);
+    return lesson.tasks.some((t) => (!t.blockCanvas && t.starterCode !== undefined) || fileActions.has(t.cta?.action ?? ""));
+  }, [lesson]);
   const toggleSidebar = useStore((s) => s.toggleSidebar);
   const toggleLeftSidebar = useStore((s) => s.toggleLeftSidebar);
   const loadProject = useStore((s) => s.loadProject);
@@ -340,12 +359,42 @@ export function ProjectWorkspacePage() {
   // Block steps hide the Console, so their Check result shows in the WebBlockLab
   // header instead (green on pass, amber "not done yet" on a miss).
   const [webCheckMsg, setWebCheckMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  // Python-blocks steps: the last Run, replayed on PyBlockLab's machine card.
+  const [pyRun, setPyRun] = useState<PyRun | null>(null);
+  // The homework sheet's live preview: runs the child's program with the
+  // sheet's answers, capped, and NEVER grades, completes or writes Output.
+  const liveSeqRef = useRef(0);
+  // The current Python-blocks step's validator, for the live sheet (set below
+  // each render; a ref so runPyLive stays stable for PyBlockLab's debounce).
+  const pyValidatorRef = useRef<string | undefined>(undefined);
+  const runPyLive = useCallback(async (code: string, answers: string[]): Promise<PyRun | null> => {
+    try {
+      const r = await runPython(code, [], { stdin: answers, maxOutputLines: 200, maxSteps: 200_000 });
+      // Live runs never grade, but the sheet must not say "Looks right!" when
+      // the rows match only because the PREVIOUS step's program prints them.
+      const v = pyValidatorRef.current;
+      const stepReady = r.ok && v ? (await gradeSolution(v, { stdout: r.stdout, producedNames: [], files: [], code })).ok : undefined;
+      return { id: ++liveSeqRef.current, live: true, stdout: r.stdout, ok: r.ok, traceback: r.traceback, errorLine: tracebackLine(r.traceback), inputs: r.inputs, passed: null, stepReady };
+    } catch {
+      return null;
+    }
+  }, []);
   // runtime:"web" — imperative handle to the phone-frame preview (set a fresh
   // srcDoc + resolve on load/error). Logs/errors from the sandbox flow here.
   const phonePreviewRef = useRef<PhonePreviewHandle | null>(null);
   const appendPreviewMsg = useCallback((m: PreviewMsg) => {
     setOutput((c) => [...c, { kind: m.kind === "error" ? "stderr" : "stdout", text: m.text, ts: Date.now() }]);
   }, []);
+  // The line on the phone after an acted-out reload (a form send nothing
+  // stopped; see webPreview.ts shim). Worded from the child's own script so it
+  // never blames a missing 🚫 that is actually there.
+  const explainReload = useCallback((info: ReloadInfo) => {
+    const js = (useStore.getState().projects[projectId]?.codeBuffers ?? {})["script.js"] ?? "";
+    if (!js.includes('form.addEventListener("submit"')) return "Add isn't wired up yet, so the page just reloaded. JavaScript makes it work.";
+    if (info.errored) return "Your Add code hit an error, so the page reloaded. Check the order of your blocks.";
+    if (js.includes("e.preventDefault();")) return "The page reloaded. Put 🚫 stop the page reloading FIRST inside ▶ when the Add form is sent.";
+    return "Your page reloaded and wiped your task. The 🚫 stop the page reloading block fixes that.";
+  }, [projectId]);
   // LabConcepts tab content: theory or quiz to render inline. Cleared via the
   // panel's "Close" button.
   const [labConcepts, setLabConcepts] = useState<LabConceptsContent>(null);
@@ -359,9 +408,10 @@ export function ProjectWorkspacePage() {
 
   // First-time unlock: deduct a few credits when the student opens a project
   // they've never started. Returning to an existing project is free.
-  // K-2 lessons (ageBand "1-*", "2-*", "K-2") skip the toll entirely, credits
-  // are an abstract concept first-graders can't recover from, and a wallet-
-  // empty wall of text is the lethal stretch we explicitly avoid.
+  // Who skips the toll is decided in ONE tested place (lib/unlockToll.ts):
+  // K-2 lessons, and a paid student's own unlocked paid-curriculum lessons
+  // (the module is already paid for; charging per lesson emptied the
+  // 25-credit lifetime wallet at G3-5 lesson 6).
   const [unlockBlocked, setUnlockBlocked] = useState(false);
   useEffect(() => {
     if (!projectId || !projectVisible) return;
@@ -371,22 +421,46 @@ export function ProjectWorkspacePage() {
     // sequence, Vite caches the dynamic import so the lesson load below
     // re-uses this fetch.
     let cancelled = false;
+    // ONE charge path for both outcomes of the lesson-JSON peek (the ageBand
+    // is simply unknown when the peek fails). The fallback used to charge the
+    // browser wallet directly, which in server mode recorded the unlock under
+    // a random key instead of the lesson id, so another device could charge
+    // the same lesson again.
+    const charge = async (ageBand: string | undefined) => {
+      if (cancelled) return;
+      if (unlockToll(projectId, ageBand, routeStudent).free) { setUnlockBlocked(false); return; } // K-2, or a paid student's own unlocked paid lesson: no charge, so no server call
+      // A student's unlock is decided by the SERVER, keyed by lesson: the
+      // same lesson is charged once, on any device.
+      if (isStudentSession()) {
+        const st = useStore.getState();
+        if (st.profile.credits.mode !== "server") await st.loadServerCredits();
+        const unlock = () => useStore.getState().spendCreditsNow("project-unlock", projectId, `Unlocked ${projectId}`);
+        let r = await unlock();
+        // No answer: the charge may already have landed, so retry with the
+        // SAME key (it cannot charge twice) and never fall back to the
+        // browser wallet, which would charge again under a new key.
+        if (r === "error") r = await unlock();
+        if (cancelled) return;
+        if (r === "paid") { setUnlockBlocked(false); return; }
+        if (r === "insufficient") { setUnlockBlocked(true); return; }
+        // Still no answer: let the child in. A class locked out by our own
+        // outage is worse than one uncharged unlock.
+        if (r === "error") { setUnlockBlocked(false); return; }
+        // "unavailable": the server has no credits yet, so the browser
+        // wallet below decides, exactly as before.
+      }
+      if (!canAfford("project-unlock")) { setUnlockBlocked(true); return; }
+      spendCredits("project-unlock", `Unlocked ${projectId}`);
+      setUnlockBlocked(false);
+    };
+    // .then(ok, failed), NOT .then().catch(): an unexpected error inside a
+    // charge must never fall through into a second charge.
     void import(`@/data/projects/${projectId}.json`)
-      .then((m) => {
-        if (cancelled) return;
-        const ageBand = (m.default as { ageBand?: string }).ageBand;
-        if (isK2AgeBand(ageBand)) { setUnlockBlocked(false); return; } // free for K-2
-        if (!canAfford("project-unlock")) { setUnlockBlocked(true); return; }
-        spendCredits("project-unlock", `Unlocked ${projectId}`);
-        setUnlockBlocked(false);
-      })
-      .catch(() => {
-        // Fall back to old behaviour if the lesson JSON fails to load.
-        if (cancelled) return;
-        if (!canAfford("project-unlock")) { setUnlockBlocked(true); return; }
-        spendCredits("project-unlock", `Unlocked ${projectId}`);
-        setUnlockBlocked(false);
-      });
+      .then(
+        (m) => charge((m.default as { ageBand?: string }).ageBand),
+        () => charge(undefined),
+      )
+      .catch(() => { /* never re-charge on an unexpected error; the child is let in */ });
     return () => { cancelled = true; };
   }, [projectId, spendCredits, canAfford]);
 
@@ -480,7 +554,9 @@ export function ProjectWorkspacePage() {
           // A block step lands on the canvas (BlockLab); every other codeLab step
           // lands on its LabConcepts reader.
           const cur = l.tasks.find((t) => t.id === useStore.getState().projects[projectId]?.currentTaskId);
-          const onBlockStep = l.runtime === "web" && !!cur?.blockCanvas;
+          // A Python-blocks step with slides plays them first (Hawkeye style);
+          // their finish button then drops the child onto the canvas.
+          const onBlockStep = !!cur?.blockCanvas && !(l.runtime !== "web" && cur?.theory?.beats?.length);
           setActiveTabId(onBlockStep ? PSEUDO_TAB.applab : PSEUDO_TAB.concepts);
           return;
         }
@@ -511,7 +587,7 @@ export function ProjectWorkspacePage() {
     if (!lesson || lesson.runtime === "web") return false;
     const buffers = project?.codeBuffers ?? {};
     const hasPythonTask = lesson.tasks.some(
-      (t) => (t.language ?? "python") === "python" && (t.starterCode !== undefined || buffers[t.id] !== undefined),
+      (t) => (t.language ?? "python") === "python" && (t.starterCode !== undefined || buffers[t.id] !== undefined || !!t.blockCanvas),
     );
     // Same suffix rule as the free-file tabs below: .html and .js files are not
     // Python, so creating one must not pull the runtime.
@@ -541,7 +617,11 @@ export function ProjectWorkspacePage() {
       }));
     }
     const taskTabs: EditorTab[] = lesson.tasks
-      .filter((t) => t.starterCode !== undefined || project?.codeBuffers[t.id] !== undefined)
+      .filter((t) => !t.blockCanvas && (t.starterCode !== undefined || project?.codeBuffers[t.id] !== undefined))
+      // A seedFromTask step is listed only once it has been seeded on arrival:
+      // before that its file would open EMPTY (the eager starter seed skips it)
+      // and its name would spoil a step the child has not reached.
+      .filter((t) => !t.seedFromTask || project?.codeBuffers[t.id] !== undefined)
       .map((t) => ({
         id: t.id,
         filename: `${t.id}.${(t.language ?? "python") === "python" ? "py" : "js"}`,
@@ -595,6 +675,9 @@ export function ProjectWorkspacePage() {
     const sheet = project.characterSheet ?? {};
     for (const task of lesson.tasks) {
       if (!task.starterCode) continue;
+      // A seedFromTask step is seeded on ARRIVAL from the child's own program
+      // (below); filling it here at mount would hand them the canonical starter.
+      if (task.seedFromTask) continue;
       const buf = project.codeBuffers[task.id];
       if (buf === undefined) {
         // Fill {hero_name} etc. from the Character Sheet (known keys only, so a
@@ -632,6 +715,17 @@ export function ProjectWorkspacePage() {
     }
   }, [lesson, projectId, project, setCode]);
 
+  // runtime:"web": toasts go bottom-LEFT, off the phone preview's task list.
+  // Reset on leave so every other lesson keeps bottom-right.
+  // Machine lessons too: the rail's bottom nav ("Next step →") and Anya's
+  // reaction sit bottom-right, and the level-up / badge / XP toasts covered both.
+  const toastsLeft = lesson?.runtime === "web" || !!lesson?.pyMachine;
+  useEffect(() => {
+    if (!toastsLeft) return;
+    useStore.getState().setToastCorner("left");
+    return () => useStore.getState().setToastCorner("right");
+  }, [toastsLeft]);
+
   // codeLab: the artifact chain lives in Files (Assets → Code → Output), so the
   // panel opens as soon as there is something IN it — a first-timer must see
   // where hero.png lands and where comic.pdf appears, not hunt for a 9px
@@ -653,6 +747,10 @@ export function ProjectWorkspacePage() {
   const filesAutoOpenedFor = useRef<string | null>(null);
   useEffect(() => {
     if (lesson?.sidebarMode !== "codeLab") return;
+    // A lesson with no files at all never shows the panel (lessonUsesFiles,
+    // Suneet 2026-09-25: default closed, enabled only where there is a file
+    // to open or assets involved), so there is nothing to open.
+    if (!lessonUsesFiles) return;
     // Already auto-opened once this visit: never again, so a child who
     // collapses it afterwards keeps it collapsed however many files the next
     // Run writes.
@@ -682,7 +780,7 @@ export function ProjectWorkspacePage() {
     if (!useStore.getState().leftSidebarOpen) {
       useStore.setState({ leftSidebarOpen: true });
     }
-  }, [lesson?.sidebarMode, lesson?.seedAssets?.length, lesson?.files?.length,
+  }, [lesson?.sidebarMode, lesson?.seedAssets?.length, lesson?.files?.length, lessonUsesFiles,
       projectId, project?.assetIds?.length, project?.outputIds?.length]);
 
   function selectTask(taskId: string) {
@@ -697,6 +795,21 @@ export function ProjectWorkspacePage() {
     // This is the handoff the win-splash's "Next Level" used to perform for
     // puzzle lessons — the trainer suppresses that splash (see handleMazeWin).
     if (lesson?.stage === "trainer") setActiveTabId(PSEUDO_TAB.concepts);
+  }
+
+  // runtime:"web" preview files: the buffers, with any still-literal
+  // {placeholder} a character-sheet field declares a `default` for filled in
+  // (step 1 used to show a raw "{planner_title}" before the pick). Preview
+  // only: buffers and the block seed keep their placeholders so the pick still
+  // fills them. EVERY preview caller goes through here, so the same source
+  // always assembles to the same doc (PhonePreview dedupes by hash).
+  function previewFiles(files: WebFile[]): WebFile[] {
+    const defaults = previewDefaults(lesson?.tasks ?? []);
+    if (!Object.keys(defaults).length) return files;
+    return fillPreviewPlaceholders(files, defaults, project?.characterSheet ?? {});
+  }
+  function previewDoc(files: WebFile[]): string {
+    return assembleDoc(previewFiles(files));
   }
 
   // runtime:"web" Run: assemble the 3 project files → render in the phone-frame
@@ -715,7 +828,7 @@ export function ProjectWorkspacePage() {
       language: f.language,
       text: bufs[f.name] ?? "",
     }));
-    const doc = assembleDoc(webFiles);
+    const doc = previewDoc(webFiles);
     const byLang = (lang: string) =>
       webFiles.filter((f) => f.language === lang).map((f) => f.text).join("\n");
     const web = { html: byLang("html"), css: byLang("css"), js: byLang("javascript") };
@@ -736,13 +849,13 @@ export function ProjectWorkspacePage() {
     const taskDef = lesson.tasks.find((t) => t.id === curId);
     try {
       if (curId && taskDef?.validator) {
-        const verdict = await gradeSolution(taskDef.validator, {
-          stdout: "",
-          files: [],
-          code: "",
-          web,
-          previewOk,
-        });
+        // Behaviour ops: really use the app (hidden frame) before grading, so
+        // "Add works" means Add works, not "the code contains the words".
+        const behaviour = /\b(add|crossoff|remember)_works\b/.test(taskDef.validator)
+          ? await probeWebApp(previewFiles(webFiles))
+          : undefined;
+        const gradeCtx = { stdout: "", files: [], code: "", web, previewOk, behaviour };
+        const verdict = await gradeSolution(taskDef.validator, gradeCtx);
         if (verdict.ok) {
           stopTimer(projectId, curId);
           markTaskComplete(projectId, curId);
@@ -757,8 +870,22 @@ export function ProjectWorkspacePage() {
         } else {
           const blockStep = lesson.runtime === "web" && !!taskDef?.blockCanvas;
           const why = verdict.message ?? "your app ran, but it doesn't meet this step's goal yet.";
-          // Block steps hide the Console, so surface the miss in the canvas header.
-          if (blockStep) setWebCheckMsg({ ok: false, text: "Not done yet — peek at the 💡 hints, add the missing block, then tap ✓ Check again." });
+          // Block steps hide the Console, so surface the miss in the canvas
+          // header, naming the block. The grader stops at the FIRST failing
+          // clause, so grading clause by clause in order finds that same one.
+          if (blockStep) {
+            let help: string | null = null;
+            for (const c of parseValidatorRule(taskDef.validator)) {
+              const one = await gradeSolution(c.payload ? `${c.op}:${c.payload}` : c.op, gradeCtx);
+              if (!one.ok) { help = helpForClause(c); break; }
+            }
+            setWebCheckMsg({
+              ok: false,
+              text: help
+                ? `Not done yet. ${help}`
+                : "Not done yet. Peek at the 💡 hints, add the missing block, then tap ✓ Check again.",
+            });
+          }
           setOutput((c) => [
             ...c,
             {
@@ -785,6 +912,10 @@ export function ProjectWorkspacePage() {
   // then refresh the live phone preview WITHOUT grading (grading is on Check →
   // run()). Files without a block-hat (e.g. style.css) keep their seeded starter.
   function handleBlockSource(g: { html?: string; css?: string; js?: string }) {
+    // The child is acting on a "Not done yet. Missing: ..." line: once the
+    // blocks change, that line may already be wrong (it named 🧹 while 🧹 sat
+    // right there on the canvas), so clear it until the next Check.
+    setWebCheckMsg((m) => (m && !m.ok ? null : m));
     // Fill the pick ({planner_title}/{theme_color}) into the block-generated
     // source, so the base CSS's `--theme` + the title reflect the student's pick.
     const sheet = project?.characterSheet ?? {};
@@ -803,10 +934,14 @@ export function ProjectWorkspacePage() {
       const genText = pick(f.language);
       return { name: f.name, language: f.language, text: genText ?? bufs[f.name] ?? "" };
     });
-    void phonePreviewRef.current?.run(assembleDoc(webFiles)).catch(() => {});
+    void phonePreviewRef.current?.run(previewDoc(webFiles)).catch(() => {});
   }
 
-  async function run() {
+  // `sheetAnswers`: a Python-blocks step's answers for input(), from the
+  // homework sheet. run() is also wired straight to onClick handlers elsewhere,
+  // so anything that is not an array (a click event) means "no answers".
+  async function run(sheetAnswers?: unknown) {
+    const stdinAnswers = Array.isArray(sheetAnswers) ? sheetAnswers.map(String) : undefined;
     // Set when the agent runtime goes in, read by the `finally` that takes it
     // back out. Declared here, not inside the try, so the cleanup can see it.
     // A step with no cassette never installs and never cleans up.
@@ -824,9 +959,15 @@ export function ProjectWorkspacePage() {
     // pseudo-tab (Concepts / LabChat), fall back to THIS step's code file.
     // NO tabs[0] fallback beyond that: silently running some OTHER step's file
     // grades the wrong task — better to say "open your file" than lie.
-    const activeTab =
-      tabs.find((t) => t.id === activeTabId) ??
-      tabs.find((t) => t.id === project?.currentTaskId);
+    // Python block step: the blocks own the program (there is no file tab), so
+    // grade the CURRENT step's generated buffer, which PyBlockLab flushes right
+    // before Check. Everything below then runs the unchanged Pyodide path.
+    // (runtime:"web" returned above, so a blockCanvas step here is a Python one.)
+    const pyBlockTask = lesson?.tasks.find((t) => t.id === project?.currentTaskId && !!t.blockCanvas);
+    const activeTab: EditorTab | undefined = pyBlockTask
+      ? { id: pyBlockTask.id, filename: `${pyBlockTask.id}.py`, language: "python" }
+      : (tabs.find((t) => t.id === activeTabId) ??
+        tabs.find((t) => t.id === project?.currentTaskId));
     if (!activeTab) {
       setOutput((c) => [
         ...c,
@@ -838,7 +979,12 @@ export function ProjectWorkspacePage() {
       ]);
       return;
     }
-    const code = project?.codeBuffers[activeTab.id] ?? "";
+    // A Python block step flushes its program into the store synchronously right
+    // before calling run(), so read the buffer FRESH: the `project` this closure
+    // captured is from the last render and, on a step the child just arrived at,
+    // still holds an empty buffer (Run printed nothing and graded "define a
+    // function" against a program that plainly defined one).
+    const code = (pyBlockTask ? useStore.getState().projects[projectId]?.codeBuffers[activeTab.id] : undefined) ?? project?.codeBuffers[activeTab.id] ?? "";
     // Guard: a lesson that seeds {placeholder}s from the Character Sheet
     // leaves literal {hero_name}/{color}/etc. in the buffer if a student jumps
     // to a later code step BEFORE step 1 captured the sheet. Running that
@@ -880,7 +1026,9 @@ export function ProjectWorkspacePage() {
     // EXPAND the drawer if collapsed — "watch them pop out" must actually be
     // visible; a 32px tab strip hid every image/pdf result.
     setBottomTab("console");
-    setConsoleHeight((h) => (h < 80 ? preferredExpandedH.current : h));
+    // A machine lesson shows its result on the rail sheet; the log waits,
+    // collapsed, behind the Console tab's unread badge.
+    if (!lesson?.pyMachine) setConsoleHeight((h) => (h < 80 ? preferredExpandedH.current : h));
     try {
       if (activeTab.language !== "python") {
         setOutput((c) => [
@@ -1008,7 +1156,7 @@ export function ProjectWorkspacePage() {
         installedAgentRuntime = true;
       }
 
-      const result = await runPython(code, inputFiles);
+      const result = await runPython(code, inputFiles, pyBlockTask && stdinAnswers ? { stdin: stdinAnswers, maxOutputLines: 400, maxSteps: 400_000 } : {});
       const entries: ConsoleEntry[] = [];
       if (result.stdout) entries.push({ kind: "stdout", text: result.stdout, ts: Date.now() });
       if (result.stderr) entries.push({ kind: "stderr", text: result.stderr, ts: Date.now() });
@@ -1020,6 +1168,11 @@ export function ProjectWorkspacePage() {
           language: "python",
           ts: Date.now(),
         });
+        // Machine lessons: the sheet only says "Jammed"; the reason in plain
+        // words sits under the traceback, in the one place output lives.
+        const last = result.traceback.trim().split("\n").pop() ?? "";
+        const plain = lesson?.pyMachine ? errorHint(/^Run stopped/.test(result.traceback) ? result.traceback : last, code) : null;
+        if (plain) entries.push({ kind: "info", text: `💡 ${plain}`, ts: Date.now() });
       }
 
       // Save new files as outputs
@@ -1094,6 +1247,8 @@ export function ProjectWorkspacePage() {
       // the Concepts pseudo-tab used to look up a non-task id → the step graded
       // nothing and silently never completed.
       const activeTaskDef = lesson?.tasks.find((t) => t.id === activeTab.id);
+      if (pyBlockTask) setWebCheckMsg(result.ok ? null : { ok: false, text: "Python hit an error — read the red message in Output, fix that block, then Run again." });
+      let pyVerdict: { ok: boolean; message?: string } | null = null;
       if (result.ok && activeTaskDef?.validator) {
         const verdict = await gradeSolution(activeTaskDef.validator, {
           stdout: result.stdout,
@@ -1113,6 +1268,25 @@ export function ProjectWorkspacePage() {
           files: result.allFiles,
           code,
         });
+        // Python blocks: the sheet is part of the grade (see sheetCheck).
+        const sheetGoal = pyBlockTask ? (activeTaskDef as { pySheet?: { goal?: SheetGoal } }).pySheet?.goal : undefined;
+        if (sheetGoal) {
+          const answers = stdinAnswers ?? ((lesson as { pyMachine?: { answers?: string[] } } | undefined)?.pyMachine?.answers ?? []);
+          const sheet = sheetCheck(result.stdout, result.inputs, sheetGoal, answers, code);
+          // The sheet's reason names the child's actual mistake ("row 7 x 8 is
+          // missing", "the call is INSIDE the def"); prefer it over the
+          // validator's generic "your output is missing: x 10 =".
+          if (!sheet.complete) {
+            verdict.ok = false;
+            verdict.message = sheet.why;
+          } else if (!verdict.ok && !/INSIDE .*mouth|as ingredients|needs Anya's answers/.test(verdict.message ?? "")) {
+            // Rows right, structure missing (e.g. no def yet): the validator's own
+            // wording is written for older coders; say what is actually wrong.
+            // (The def-structure ops already say exactly that, in kid words.)
+            verdict.message = "the rows look right, but this step's new block is missing.";
+          }
+        }
+        pyVerdict = verdict;
         if (verdict.ok) {
           stopTimer(projectId, activeTab.id);
           markTaskComplete(projectId, activeTab.id);
@@ -1127,7 +1301,12 @@ export function ProjectWorkspacePage() {
           if (lesson?.sidebarMode === "codeLab" && activeTab.id === project?.currentTaskId) {
             const idx = lesson.tasks.findIndex((t) => t.id === activeTab.id);
             const nextT = lesson.tasks[idx + 1];
-            if (nextT) {
+            // Python blocks: HOLD on the canvas after a pass, so the child sees
+            // the finished homework sheet and Anya's reaction; the sheet's
+            // "Next →" opens the next step's slides. Auto-advancing swapped the
+            // canvas away before the payoff was ever seen.
+            const holdOnMachine = !!pyBlockTask;
+            if (nextT && !holdOnMachine) {
               selectTask(nextT.id);
               // hero-comic-studio (outputInRail): the step is DONE (code ran +
               // validator passed), so carry the student to the next step's
@@ -1137,6 +1316,22 @@ export function ProjectWorkspacePage() {
               if (lesson.outputInRail) setActiveTabId(PSEUDO_TAB.concepts);
             }
           }
+        } else if (pyBlockTask) {
+          setWebCheckMsg({ ok: false, text: verdict.message ? `Not done yet: ${verdict.message} Fix it, then tap ▶ Run & Check again.` : "Not done yet — peek at the 💡 hints, add the missing block, then tap ▶ Run & Check again." });
+          setOutput((c) => [
+            ...c,
+            {
+              kind: "info",
+              // The "add the missing block" nudge only when a block IS missing (or
+              // we can't say what is wrong); a named mistake says "Fix it".
+              text: !verdict.message
+                ? "Not done yet — your code ran, but it doesn't meet this step's goal. Peek at the 💡 hints, add the missing block, then Run again."
+                : /block is missing/.test(verdict.message)
+                  ? `Not done yet — ${verdict.message} Peek at the 💡 hints, add it, then Run again.`
+                  : `Not done yet — ${verdict.message} Fix it, then tap ▶ Run & Check again.`,
+              ts: Date.now(),
+            },
+          ]);
         } else if (lesson?.sidebarMode === "codeLab") {
           // Visible failure nudge, the old path silently showed nothing when a
           // validator failed, so a gameable/near-miss run looked like success.
@@ -1157,6 +1352,19 @@ export function ProjectWorkspacePage() {
         stopTimer(projectId, activeTab.id);
         markTaskComplete(projectId, activeTab.id);
         unlockConcepts(activeTaskDef?.conceptIds ?? [], projectId, activeTab.id);
+      }
+      if (pyBlockTask) {
+        setPyRun((prev) => ({
+          id: (prev?.id ?? 0) + 1,
+          stdout: result.stdout,
+          ok: result.ok,
+          traceback: result.traceback,
+          errorLine: tracebackLine(result.traceback),
+          inputs: result.inputs,
+          passed: pyVerdict ? pyVerdict.ok : null,
+          reaction: pyBlockTask.success,
+          note: pyVerdict && !pyVerdict.ok ? `Not done yet: ${pyVerdict.message ?? "the program ran, but this step wants something more."}` : undefined,
+        }));
       }
     } catch (e: any) {
       setOutput((c) => [...c, { kind: "stderr", text: e?.message ?? "run failed", ts: Date.now() }]);
@@ -1184,6 +1392,8 @@ export function ProjectWorkspacePage() {
   // Quick-action modal state, shared between the FAB and the per-step CTA
   // buttons rendered by LessonSidebar.
   const [fabOpen, setFabOpen] = useState<"image" | "video" | "code" | "upload" | "character-sheet" | null>(null);
+  // Module 7's Ghost Map (cta.action "ghost-map"): the task whose map is open.
+  const [ghostMapTask, setGhostMapTask] = useState<LessonTask | null>(null);
   // When an image step declares cta.saveAs (e.g. "hero.png"), force the wizard to
   // that filename so downstream code steps can open it by a stable name.
   const [forcedImageName, setForcedImageName] = useState<string | null>(null);
@@ -1235,6 +1445,7 @@ export function ProjectWorkspacePage() {
         return;
       }
       case "character-sheet": setCharacterTask(task); setFabOpen("character-sheet"); return;
+      case "ghost-map": setGhostMapTask(task); return;
       case "video":  setFabOpen("video"); return;
       case "upload": setFabOpen("upload"); return;
       case "code":   setFabOpen("code"); return;
@@ -1320,21 +1531,9 @@ export function ProjectWorkspacePage() {
           language: f.language,
           text: project?.codeBuffers[f.name] ?? "",
         }));
-        // shim:false — a shipped app is the CHILD's code, not an instrumented
-        // preview. With it, every downloaded planner carried ClassLab's
-        // postMessage shim and a monkey-patched console, dead weight the moment
-        // the file is opened outside the iframe.
-        const doc = assembleDoc(webFiles, { shim: false });
-        const blob = new Blob([doc], { type: "text/html" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download =
-          ((project?.characterSheet?.planner_title || "my-planner").replace(/[^a-z0-9]+/gi, "-").replace(/^-+|-+$/g, "").toLowerCase() || "my-planner") + ".html";
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
+        // Filled like the phone (a child who skipped the pick must not ship a
+        // literal "{planner_title}").
+        downloadWebApp(previewFiles(webFiles), project?.characterSheet?.planner_title);
         stopTimer(projectId, task.id);
         markTaskComplete(projectId, task.id);
         unlockConcepts(task.conceptIds ?? [], projectId, task.id);
@@ -1375,6 +1574,18 @@ export function ProjectWorkspacePage() {
   // The dragged height is still remembered — as the height to reopen AT, not as
   // a reason to be open. Opening is now always a deliberate act.
   const [consoleHeight, setConsoleHeight] = useState<number>(COLLAPSED_CONSOLE_H);
+  // Console tab badge = entries the child has NOT seen yet (normal console UX):
+  // everything logged while the drawer was open counts as read.
+  const [consoleSeen, setConsoleSeen] = useState(0);
+  const consoleOpenNow = consoleHeight > 80 && bottomTab === "console";
+  useEffect(() => {
+    if (consoleOpenNow || consoleEntries.length < consoleSeen) setConsoleSeen(consoleEntries.length);
+  }, [consoleOpenNow, consoleEntries.length, consoleSeen]);
+  const consoleUnread = consoleOpenNow ? 0 : consoleEntries.length - consoleSeen;
+  // Python-blocks machine lessons: the rail's Live preview band is an empty
+  // slot; PyBlockLab portals the homework sheet into it (its live-run and
+  // answer state stay inside PyBlockLab).
+  const [pySheetSlot, setPySheetSlot] = useState<HTMLDivElement | null>(null);
   const preferredExpandedH = useRef<number>(
     (() => {
       if (typeof window === "undefined") return 220;
@@ -1592,7 +1803,7 @@ export function ProjectWorkspacePage() {
       if (isActivityStep(t)) {
         return { kind: "activity", activityType: activityTypeOf(t), title: t.title, instructions: t.instructions, projectId, taskId: t.id };
       }
-      const isBuild = lesson.runtime === "web" && !!t.blockCanvas;
+      const isBuild = !!t.blockCanvas && !t.theory?.beats?.length;
       return {
         kind: "theory",
         theory: t.theory ?? { title: t.title, body: t.instructions ?? "" },
@@ -1615,7 +1826,19 @@ export function ProjectWorkspacePage() {
     // A block step → the canvas (BlockLab); a teach/story/concept step → its
     // LabConcepts reader. Applies to lessons that use teach steps (Tiny) OR block
     // steps (planner-blocks); Robo (neither) keeps its own no-auto-sync flow.
-    const onBlockStep = lesson.runtime === "web" && !!t.blockCanvas;
+    // Typed graduation step: seed its buffer ONCE, on arrival, from the child's
+    // own block-generated program (first listed source with a buffer), else the
+    // authored starterCode. Their program, in the real editor.
+    if (t.seedFromTask) {
+      const bufs = useStore.getState().projects[projectId]?.codeBuffers ?? {};
+      if (bufs[t.id] === undefined) {
+        const src = t.seedFromTask.map((id) => bufs[id]).find((c) => typeof c === "string" && c.trim().length > 0);
+        const seed = src ?? t.starterCode;
+        if (seed !== undefined) setCode(projectId, t.id, seed);
+      }
+    }
+    // A Python-blocks step with slides lands on its slides first (see above).
+    const onBlockStep = !!t.blockCanvas && !(lesson.runtime !== "web" && t.theory?.beats?.length);
     const usesTeachOrBlocks = lesson.tasks.some((x) => x.stageType === "teach" || !!x.blockCanvas);
     // browsingConceptsRef is set by the reader's ‹ › arrows/dots (loadAt): the
     // child chose to PAGE within the reader, so honor the concepts tab instead
@@ -1651,7 +1874,7 @@ export function ProjectWorkspacePage() {
     const webFiles: WebFile[] = (lesson.files ?? []).map((f) => ({ name: f.name, language: f.language, text: bufs[f.name] ?? "" }));
     if (webFiles.every((f) => !f.text)) return; // nothing built yet
     const t = window.setTimeout(() => {
-      void phonePreviewRef.current?.run(assembleDoc(webFiles)).catch(() => {});
+      void phonePreviewRef.current?.run(previewDoc(webFiles)).catch(() => {});
     }, 250);
     return () => window.clearTimeout(t);
   }, [lesson, currentTaskIdForSync, projectId, webCodeBuffers]);
@@ -1939,7 +2162,8 @@ export function ProjectWorkspacePage() {
         <div className="text-5xl mb-3">💎</div>
         <div className="text-xl font-extrabold mb-2">Not enough credits to unlock this project</div>
         <div className="text-[13px] mb-4" style={{ color: "var(--ctp-subtext0)" }}>
-          Each new project costs <strong>5 credits</strong> to unlock. Refresh your wallet from the 💎 pill in the top nav.
+          Each new project costs <strong>5 credits</strong> to unlock.{" "}
+          {isStudentSession() ? "Ask your teacher or parent for more credits." : "Your credits refill tomorrow."}
         </div>
       </div>
     );
@@ -1959,6 +2183,9 @@ export function ProjectWorkspacePage() {
   // every other step / lesson / runtime is untouched.
   const currentTaskDef = lesson.tasks.find((t) => t.id === project?.currentTaskId);
   const isBlocksStep = lesson.runtime === "web" && !!currentTaskDef?.blockCanvas;
+  // Python lesson (no `runtime:"web"`) whose step declares `blockCanvas`: the
+  // EduBlocks-style Python canvas (PyBlockLab) replaces the code editor.
+  const isPyBlocksStep = lesson.runtime !== "web" && !!currentTaskDef?.blockCanvas;
   // The 3-hat canvas seed (first block step's starterBlocks), with the pick's
   // {planner_title} filled so the block face + phone show the chosen title. Only
   // used on the FIRST canvas mount; the saved project-level `blocks` wins after.
@@ -2118,7 +2345,7 @@ export function ProjectWorkspacePage() {
           }
           // Block step: the finish button sends the kid to the canvas — it never
           // advances (completion is via ✓ Check), so name it "Build it".
-          if (cur && lesson.runtime === "web" && cur.blockCanvas) return "🧩 Build it →";
+          if (cur && cur.blockCanvas) return "🧩 Build it →";
           // codeLab: the last beat's button IS the step's action, so name it for
           // that action (open the editor / capture the sheet / generate / ship).
           const act = cur?.cta?.action;
@@ -2126,6 +2353,7 @@ export function ProjectWorkspacePage() {
           if (act === "open-editor") return "Let's try! →";
           if (act === "open-file") return `Open ${cur?.cta?.openFile ?? "the file"} →`;
           if (act === "character-sheet") return `${lbl ?? "Create my hero"} →`;
+          if (act === "ghost-map") return `${lbl ?? "Open my Ghost Map"} 🗺️`;
           if (act === "image") return `${lbl ?? "Make it"} ✨`;
           if (act === "upload") return `${lbl ?? "Add it"} →`;
           if (act === "visit-portfolio") return `${lbl ?? "Finish"} →`;
@@ -2176,6 +2404,8 @@ export function ProjectWorkspacePage() {
           // with cta.action take this path.
           if (t?.stageType === "teach" && t.cta?.action === "character-sheet") {
             handleTaskCta("character-sheet", t);
+          } else if (t?.stageType === "teach" && t.cta?.action === "ghost-map") {
+            handleTaskCta("ghost-map", t);
           } else if (t?.stageType === "teach") {
             stopTimer(projectId, t.id);
             markTaskComplete(projectId, t.id);
@@ -2187,7 +2417,7 @@ export function ProjectWorkspacePage() {
             // codeLab: the beats deliver the student into the code — open + focus
             // the task's .py file. Completion still comes from running the code.
             handleTaskCta("open-editor", t);
-          } else if (lesson.sidebarMode === "codeLab" && t && lesson.runtime === "web" && t.blockCanvas) {
+          } else if (lesson.sidebarMode === "codeLab" && t && t.blockCanvas) {
             // Block step: the finish button sends the kid to the canvas to BUILD.
             // It must NEVER mark-complete/advance — that would skip the coding. The
             // step completes ONLY via ✓ Check (runWeb grading).
@@ -2269,9 +2499,12 @@ export function ProjectWorkspacePage() {
   // console lives in CodeLabSidebar, not this strip; hero-comic-studio puts its
   // output in the rail (outputInRail); trainer/doodle keep their teacher-only
   // Tips strip through teacherStripOnly below, which is a separate flag.
+  // …plus a Python-blocks "machine" lesson (Times-Table Machine), laid out like
+  // planner: its live preview (the homework sheet) sits in the rail, so the run
+  // log goes HERE, collapsed until the child opens it (unread badge on the tab).
   const consolePanelVisible =
-    lesson.runtime === "web" &&
-    !lesson.outputInRail && !isMathStage && !isK2AgeBand(lesson.ageBand) && onCodeSurface;
+    ((lesson.runtime === "web" && !lesson.outputInRail) || !!lesson.pyMachine) &&
+    !isMathStage && !isK2AgeBand(lesson.ageBand) && onCodeSurface;
   // A trainer lesson has no console, but its teacher layer (step notes, the
   // key line, the solution) still needs a home: the same bottom strip, with
   // only the teacher-gated 💡 Tips tab on it. focusTeacherAllowed is false for
@@ -2354,6 +2587,8 @@ export function ProjectWorkspacePage() {
               useStore.getState().noteTrainerScore(projectId, mathBoardTask.id, right);
               if (misses?.length) useStore.getState().noteTrayMisses(projectId, misses);
             }}
+            onJournal={(entries) => useStore.getState().noteGhostJournal(projectId, entries)}
+            onGrid={(grid) => useStore.getState().noteGhostGrid(projectId, grid)}
             onWin={handleMazeWin}
             onAdvance={() => {
               // The board's own forward door (the rail CTA is the other one).
@@ -2576,6 +2811,52 @@ export function ProjectWorkspacePage() {
       </Suspense>
     ) : null;
 
+  // Python block steps: the same BlockLab tab slot, the Python canvas. The
+  // generated program is written into THIS step's codeBuffers entry (no file
+  // tab); ▶ Run & Check grades it through the unchanged Pyodide run() path.
+  // A finished Python-blocks step is held on the canvas (see run()); the
+  // homework sheet's "Next →" carries the child on to the next step's slides.
+  const pyNextIdx = isPyBlocksStep && currentTaskDef ? lesson.tasks.findIndex((t) => t.id === currentTaskDef.id) + 1 : -1;
+  const pyNextTask = pyNextIdx > 0 ? lesson.tasks[pyNextIdx] : undefined;
+  const pyContinue =
+    currentTaskDef && pyNextTask && project?.completedTaskIds?.includes(currentTaskDef.id)
+      ? { label: `Next: ${pyNextTask.title} →`, go: () => { selectTask(pyNextTask.id); if (lesson.outputInRail) setActiveTabId(PSEUDO_TAB.concepts); } }
+      : undefined;
+  pyValidatorRef.current = isPyBlocksStep ? currentTaskDef?.validator : undefined;
+  const pyBlockLabNode =
+    isPyBlocksStep && currentTaskDef ? (
+      <Suspense fallback={<BlockLabLoading />}>
+      <PyBlockLab
+        teacherKeyAllowed={teacherKeyAllowed}
+        teacherSolutionBlocks={(() => { const t = currentTaskDef as { stepType?: string; solutionBlocks?: object }; return t.stepType === "create" ? undefined : t.solutionBlocks; })()}
+        teacherKey={(currentTaskDef as { teacherKey?: { teaches?: string } }).teacherKey}
+        key={projectId}
+        projectId={projectId}
+        toolbox={currentTaskDef.blockCanvas?.toolbox}
+        initialBlocks={project?.appLabProjects?.[projectId]?.blocks}
+        starterBlocks={blockSeed}
+        onSource={(code) => { const cur = useStore.getState().projects[projectId]?.currentTaskId; if (cur) setCode(projectId, cur, code); }}
+        onSaveBlocks={(b) => setAppLabBlocks(projectId, b)}
+        onCheck={(answers) => void run(answers)}
+        runLive={runPyLive}
+        sheetGoal={(currentTaskDef as { pySheet?: { goal?: SheetGoal } }).pySheet?.goal}
+        defaultAnswers={lesson.pyMachine?.answers}
+        running={running}
+        // Machine lessons: the reason lives on the rail sheet and in the Console
+        // (unread badge); a header copy went stale the moment the child fixed it.
+        checkMsg={lesson.pyMachine ? null : webCheckMsg}
+        hints={currentTaskDef.hints}
+        lastRun={pyRun}
+        machineTitle={lesson.pyMachine?.title}
+        persona={lesson.pyMachine?.persona}
+        // In the rail layout the standard bottom nav carries the child on;
+        // the sheet keeps only Anya's reaction.
+        onContinue={lesson.pyMachine && pySheetSlot ? undefined : pyContinue}
+        sheetSlot={lesson.pyMachine ? pySheetSlot : null}
+      />
+      </Suspense>
+    ) : null;
+
   // G7 — durable "Your comic.pdf ⬇" chip for the comic rail's Output band.
   // Backed by the persisted lastPdf (store), NOT the ephemeral console entries,
   // so it survives Clear / remounts / step navigation and is still there on the
@@ -2622,7 +2903,7 @@ export function ProjectWorkspacePage() {
        *  familiar Files/Assets sidebar the kid expects). The rail keeps its own
        *  collapsible Files cell too; this just restores the left bar. Hidden only
        *  on the BlockLab tab, whose palette visually replaces it. */}
-      {activeTabId !== PSEUDO_TAB.applab && (
+      {activeTabId !== PSEUDO_TAB.applab && lessonUsesFiles && (
         <FilesPanel
           projectId={projectId}
           open={leftOpen}
@@ -2639,7 +2920,7 @@ export function ProjectWorkspacePage() {
             projectId={projectId}
             /* Block steps: the blocks own the code, so hide the editable file tabs
              * (the read-only "See the code" panel lives inside the canvas). */
-            tabs={isBlocksStep ? [] : tabs}
+            tabs={isBlocksStep || isPyBlocksStep ? [] : tabs}
             activeTabId={activeTabId}
             onActivate={(id) => {
               setActiveTabId(id);
@@ -2657,10 +2938,10 @@ export function ProjectWorkspacePage() {
             chatbotPanel={chatbotNode}
             whiteboardPanel={isCodeLab ? undefined : whiteboardNode}
             conceptsPanel={conceptsNode}
-            appLabPanel={isBlocksStep ? webBlockLabNode : isCodeLab ? undefined : appLabNode}
+            appLabPanel={isBlocksStep ? webBlockLabNode : isPyBlocksStep ? pyBlockLabNode : isCodeLab ? undefined : appLabNode}
             appLabTab={
-              isBlocksStep
-                ? { label: "🧩 Build with blocks", text: "Blocks", tint: "#7C4DFF" }
+              isBlocksStep || isPyBlocksStep
+                ? { label: "🧩 Build with blocks", text: "BlockLab", tint: isPyBlocksStep ? "#3B82F6" : "#7C4DFF" } // "BlockLab", as in every other lesson (EditorTabs' default)
                 : isMathStage
                   ? isCandyStage
                     ? { label: "🍬 Tiny's Candy Shop", text: "Candy Shop", tint: "#f5588f" }
@@ -2824,13 +3105,15 @@ export function ProjectWorkspacePage() {
                   tint={tinyDesign ? "#10b981" : "var(--ctp-green)"}
                   light={tinyDesign}
                   onClick={() => toggleBottomPanel("console")}
-                  badge={consoleEntries.length > 0 ? consoleEntries.length : undefined}
+                  badge={consoleUnread > 0 ? consoleUnread : undefined}
                 />
               )}
               {/* Problems only appears when there IS a problem — a real crash /
                *  error (stderr/traceback). Block lessons rarely produce one, so
-               *  the tab stays hidden instead of sitting empty and confusing. */}
-              {problemEntries.length > 0 && (
+               *  the tab stays hidden instead of sitting empty and confusing.
+               *  Machine lessons: never. Their errors are already in the Console
+               *  (output in ONE place), and this subset outlives the fix. */}
+              {problemEntries.length > 0 && !lesson?.pyMachine && (
                 <BottomTab
                   label="⚠️ Problems"
                   active={bottomTab === "problems" && consoleHeight > 80}
@@ -2871,9 +3154,16 @@ export function ProjectWorkspacePage() {
           codeFiles={allFiles}
           openTabIds={openTabIds}
           activeTabId={activeTabId}
+          // Machine lessons: nothing live off the BlockLab canvas, so the rail
+          // shows the whole-lesson step list there, like every other rail.
+          railIdle={!!lesson.pyMachine && !(isPyBlocksStep && activeTabId === PSEUDO_TAB.applab)}
           previewSlot={
             lesson.runtime === "web" ? (
-              <PhonePreview ref={phonePreviewRef} onMessage={appendPreviewMsg} />
+              <PhonePreview ref={phonePreviewRef} onMessage={appendPreviewMsg} storageKey={projectId} explainReload={explainReload} />
+            ) : lesson.pyMachine ? (
+              // Always mounted (PyBlockLab portals the sheet in); hidden while the
+              // rail is idle, when the step list fills the rail instead.
+              <div ref={setPySheetSlot} className="mt-1 relative flex-1 min-h-[300px] flex flex-col" style={{ borderRadius: 12, overflow: "hidden", border: "1px solid #e6e3f0" }} />
             ) : lesson.outputInRail ? (
               // comic-code: the run output console sits in the pinned band where a
               // web lesson shows its phone preview, so the code rail matches planner.
@@ -3005,6 +3295,23 @@ export function ProjectWorkspacePage() {
           />
         );
       })()}
+      {ghostMapTask && lesson && (
+        <GhostMapModal
+          onClose={() => {
+            // Opening and reading the map IS this step, like saving a sheet.
+            const t = ghostMapTask;
+            setGhostMapTask(null);
+            stopTimer(projectId, t.id);
+            markTaskComplete(projectId, t.id);
+            unlockConcepts(t.conceptIds ?? [], projectId, t.id);
+            const idx = lesson.tasks.findIndex((x) => x.id === t.id);
+            const nextT = lesson.tasks[idx + 1];
+            if (nextT) selectTask(nextT.id);
+          }}
+        />
+      )}
+      {/* Learner-level milestones from the lesson JSON (Minimum / Core). */}
+      {lesson && lesson.tasks.some((t) => t.milestone) && <LessonMilestones lesson={lesson} projectId={projectId} />}
       {fabOpen === "character-sheet" && characterTask && lesson && (
         <CharacterSheetModal
           projectId={projectId}
@@ -3154,7 +3461,7 @@ export function ProjectWorkspacePage() {
             taskTitle={winTask.title}
             isLastLevel={isLastMazeLevel}
             stars={wonStars}
-            mascot={lesson?.stage === "pizza" ? "🍕" : lesson?.stage === "archery" ? "🎯" : lesson?.stage === "candy" ? "🍬" : lesson?.stage === "tower" ? "🏗️" : lesson?.stage === "coord" ? "🗺️" : lesson?.stage === "probability" ? "🎲" : lesson?.stage === "linear" ? "📈" : undefined}
+            mascot={lesson?.stage === "pizza" ? "🍕" : lesson?.stage === "archery" ? "🎯" : lesson?.stage === "candy" ? "🍬" : lesson?.stage === "tower" ? "🏗️" : lesson?.stage === "coord" ? "🗺️" : lesson?.stage === "probability" ? "🎲" : lesson?.stage === "linear" ? "📈" : lesson?.stage === "doodle" || lesson?.stage === "world" ? "🎨" : undefined}
             onNext={handleMazeNext}
             rescuedFriend={friend ? {
               name: friend.name,

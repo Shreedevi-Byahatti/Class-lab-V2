@@ -22,10 +22,15 @@ import { BLIP_L2_SLIDES, BLIP_L2_CONCEPT_CHIPS } from "./blip-l2-feed-it-slides"
 import { BLIP_L3_SLIDES, BLIP_L3_CONCEPT_CHIPS } from "./blip-l3-train-test-slides";
 import { BLIP_L4_SLIDES, BLIP_L4_CONCEPT_CHIPS } from "./blip-l4-new-eyes-slides";
 import { BLIP_L5_SLIDES, BLIP_L5_CONCEPT_CHIPS } from "./blip-l5-break-it-slides";
+import { BLIP_L6_SLIDES, BLIP_L6_CONCEPT_CHIPS } from "./blip-l6-unfair-slides";
+import { BLIP_L7_SLIDES, BLIP_L7_CONCEPT_CHIPS } from "./blip-l7-ghosts-slides";
+import { BLIP_L8_SLIDES, BLIP_L8_CONCEPT_CHIPS } from "./blip-l8-ghost-map-slides";
+import { BLIP_L9_SLIDES, BLIP_L9_CONCEPT_CHIPS } from "./blip-l9-drop-day-slides";
 import { CANDY_SLIDES, CANDY_CONCEPT_CHIPS } from "./candy-shop-combos-slides";
 import { WORLDCUP_SLIDES, WORLDCUP_CONCEPT_CHIPS } from "./world-cup-penalties-slides";
 import { COMIC_DEMO_SLIDES, COMIC_DEMO_CONCEPT_CHIPS } from "./comic-origin-slides";
 import { ARCHERY_SLIDES, ARCHERY_CHIPS } from "./archery-slides";
+import { TTM_SLIDES, TTM_CHIPS } from "./times-table-machine-slides";
 import { ROBO_JR_SLIDES, ROBO_JR_CONCEPT_CHIPS } from "./robo-junior-slides";
 import { TOWER_SLIDES, TOWER_CONCEPT_CHIPS } from "./maya-tower-crew-slides";
 import { BRIDGE_SLIDES, BRIDGE_CONCEPT_CHIPS } from "./bridge-builder-slides";
@@ -185,6 +190,16 @@ const ARCHERY: Onboarding = {
   ctaLabel: "Pick up the bow",
 };
 
+// Story-led like Hawkeye: same storyboard shape, CTA in the story's own words.
+const TTM: Onboarding = {
+  slides: TTM_SLIDES,
+  chips: TTM_CHIPS,
+  titleEmoji: "",
+  kicker: "Code a machine that never gets tired",
+  storyLabel: "The Times-Table Machine",
+  ctaLabel: "Switch it on",
+};
+
 const ROBO_JR: Onboarding = {
   slides: ROBO_JR_SLIDES,
   chips: ROBO_JR_CONCEPT_CHIPS,
@@ -287,6 +302,42 @@ const BLIP_L5: Onboarding = {
   ctaLabel: "Find the poison 🕵️",
 };
 
+const BLIP_L6: Onboarding = {
+  slides: BLIP_L6_SLIDES,
+  chips: BLIP_L6_CONCEPT_CHIPS,
+  titleEmoji: "⚖️",
+  kicker: "Every shelf is equal, and it is still unfair",
+  storyLabel: "The Wrong Bin",
+  ctaLabel: "Read the census 📋",
+};
+
+const BLIP_L7: Onboarding = {
+  slides: BLIP_L7_SLIDES,
+  chips: BLIP_L7_CONCEPT_CHIPS,
+  titleEmoji: "👻",
+  kicker: "It has to answer, and it can sound sure while it is wrong",
+  storyLabel: "The Ghost",
+  ctaLabel: "Meet the ghost 👻",
+};
+
+const BLIP_L8: Onboarding = {
+  slides: BLIP_L8_SLIDES,
+  chips: BLIP_L8_CONCEPT_CHIPS,
+  titleEmoji: "🗺️",
+  kicker: "Know where it fails, before Drop Day",
+  storyLabel: "The Night Before",
+  ctaLabel: "Run the grid 🗺️",
+};
+
+const BLIP_L9: Onboarding = {
+  slides: BLIP_L9_SLIDES,
+  chips: BLIP_L9_CONCEPT_CHIPS,
+  titleEmoji: "🎪",
+  kicker: "Run the show, and explain every mistake",
+  storyLabel: "Doors Open",
+  ctaLabel: "Doors open 🎪",
+};
+
 const LINEAR: Onboarding = {
   slides: LINEAR_SLIDES,
   chips: LINEAR_CONCEPT_CHIPS,
@@ -357,12 +408,17 @@ export function getOnboarding(projectId: string): Onboarding | null {
   if (projectId === "world-cup-penalties") return WORLDCUP;
   if (projectId === "comic-origin") return COMIC_DEMO;
   if (projectId === "archery-game") return ARCHERY;
+  if (projectId === "times-table-machine") return TTM;
   if (projectId === "probability-claims-g7") return PROB;
   if (projectId === "blip-l1-hatch") return BLIP_L1;
   if (projectId === "blip-l2-feed-it") return BLIP_L2;
   if (projectId === "blip-l3-train-test") return BLIP_L3;
   if (projectId === "blip-l4-new-eyes") return BLIP_L4;
   if (projectId === "blip-l5-break-it") return BLIP_L5;
+  if (projectId === "blip-l6-unfair") return BLIP_L6;
+  if (projectId === "blip-l7-ghosts") return BLIP_L7;
+  if (projectId === "blip-l8-ghost-map") return BLIP_L8;
+  if (projectId === "blip-l9-drop-day") return BLIP_L9;
   if (projectId === "linear-plans-g8") return LINEAR;
   return null;
 }

@@ -113,6 +113,7 @@ const ENROLMENT = {
   "four-quadrant-plane":       { gates: ["format"], why: "maths demo, board-led grammar with its own gates" },
   "probability-simple-events": { gates: ["format"], why: "maths demo, board-led grammar with its own gates" },
   "linear-relationships":      { gates: ["format"], why: "maths demo, board-led grammar with its own gates" },
+  "python-lab":                { gates: ["titles", "pacing", "assessment", "vocab", "format"] },
 };
 
 /**

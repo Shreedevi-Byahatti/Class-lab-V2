@@ -44,6 +44,13 @@
         "beats": [
           {
             "type": "story",
+            "image": "/tiny/doodle/beats/l9-guest-wont-know.jpg",
+            "caption": "A guest knows nothing yet.",
+            "say": "A new guest has not taken these lessons. They need clear steps to know where to start.",
+            "teacherNote": "Ask: what would a new guest need to see first?"
+          },
+          {
+            "type": "story",
             "say": "A new guest arrives at your stand. They have not taken this course. They need a clear way to begin.",
             "explainer": {
               "term": "🚪 A new guest arrives",
@@ -253,7 +260,15 @@
         ],
         "liveChecks": 2,
         "k": 1,
-        "visitorPack": "doodle-visitor"
+        "visitorPack": "doodle-visitor",
+        "art": {
+          "ocean": "/tiny/doodle/worlds/ocean.webp",
+          "space": "/tiny/doodle/worlds/space.webp",
+          "garden": "/tiny/doodle/worlds/garden.webp",
+          "castle": "/tiny/doodle/worlds/castle.webp",
+          "jungle": "/tiny/doodle/worlds/jungle.webp",
+          "snow": "/tiny/doodle/worlds/snow.webp"
+        }
       },
       "success": "All three visitor drawings run through your exhibit, with what really happened kept.",
       "intendedSolution": "GO; try each visitor drawing; check each; Neither for the one outside both groups.",
@@ -265,6 +280,13 @@
         "title": "Watch a visitor try it",
         "body": "",
         "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/doodle/beats/l9-watch-a-guest.jpg",
+            "caption": "Watch, do not rescue.",
+            "say": "Let the visitor try it. Notice where they stop or look unsure. Write it down. Do not jump in.",
+            "teacherNote": "Where the guest pauses is the most useful thing today."
+          },
           {
             "type": "demo",
             "say": "The visitor did not take our lessons. Run all three of their drawings through your exhibit. Keep what really happens, even the wrong guess.",
@@ -448,6 +470,13 @@
         "title": "Ready for the Expo",
         "body": "",
         "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/doodle/beats/l9-ready-for-expo.jpg",
+            "caption": "Ready for the Expo!",
+            "say": "Clear steps, true results, and a guest who can try it alone. Your stand is ready.",
+            "teacherNote": "Check every stand has clear steps before the Expo."
+          },
           {
             "type": "celebrate",
             "say": "Your exhibit is saved as a private draft. A grown-up checks it first. A link appears only when it really works.",

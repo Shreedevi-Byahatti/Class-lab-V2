@@ -21,7 +21,7 @@ export interface Module { id: string; curriculum: string; course: string; gradeB
 export interface Membership { course: string; curriculum: string; module: string; audience: Audience; gradeBand: string; order: number; }
 export interface Lesson {
   id: string; title: string; subtitle: string | null; ageBand: string | null;
-  estimatedMinutes: number | null; thumbnail: string | null; stage: string | null;
+  estimatedMinutes: number | null; thumbnail: string | null; thumbnailFocus?: string | null; stage: string | null;
   sidebarMode: string | null; status: string; taskCount: number; concepts: string[]; memberships: Membership[];
 }
 export interface ConceptRef { title: string; category: string; level: string; }

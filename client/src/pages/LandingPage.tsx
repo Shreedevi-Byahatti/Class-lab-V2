@@ -145,13 +145,14 @@ function conceptGlyph(lesson?: Lesson): string | undefined {
 
 /** The mock's img() helper: covers hide themselves on load error so the
  *  designed fallback layer underneath shows instead of a broken image. */
-function ArtImg({ src, alt }: { src?: string | null; alt?: string }) {
+function ArtImg({ src, alt, focus }: { src?: string | null; alt?: string; focus?: string | null }) {
   if (!src) return null;
   return (
     <img
       src={src}
       alt={alt ?? ""}
       loading="lazy"
+      style={focus ? { objectPosition: focus } : undefined}
       onError={(e) => {
         (e.currentTarget as HTMLImageElement).style.display = "none";
       }}
@@ -185,7 +186,7 @@ function CoverArt({
         <span className="g">{g}</span>
         {size !== "sm" && lockup ? <span className="t">{lockup}</span> : null}
       </div>
-      <ArtImg src={lesson?.thumbnail} alt="" />
+      <ArtImg src={lesson?.thumbnail} alt="" focus={lesson?.thumbnailFocus} />
     </>
   );
 }
@@ -661,7 +662,7 @@ export function LandingPage() {
           {mode === "demo" ? (
             demoLesson && isStudentVisible(demoLesson.id) ? (
               demoCompleted ? (
-                <DemoDoneView lesson={demoLesson} grade={student?.grade ?? null} />
+                <DemoDoneView lesson={demoLesson} />
               ) : (
                 <DemoProjectView
                   lesson={demoLesson}
@@ -1153,20 +1154,11 @@ function DemoProjectView({
 
 /* ==================== DEMO — finished → enroll showcase ==================== *
  *  Reached only when the demo project is finished (local completedAt). A
- *  celebration banner + an outbound-only enroll nudge, then the paid catalog
- *  teased as LOCKED module cards. The cards never navigate — enrolling happens
- *  only via the outbound link (BrightCHAMPS owns commerce; no checkout here).
+ *  celebration banner + an outbound-only enroll nudge, and nothing after it:
+ *  enrolling happens only via the outbound link (BrightCHAMPS owns commerce;
+ *  no checkout here).
  */
-function DemoDoneView({ lesson, grade }: { lesson: Lesson; grade: number | null }) {
-  // Resolve the paid curriculum for the demo student's grade band. When the
-  // grade maps to no band (today only Grades 1-2 have paid content), there is
-  // nothing honest to tease — the locked grid is replaced by a "your grade's
-  // worlds are coming soon" filler instead of another grade's catalog.
-  const paidCurricula = getCurricula().filter((c) => c.audience === "paid");
-  const band = gradeToBand(grade);
-  const curriculum = band == null ? undefined : paidCurricula.find((c) => c.gradeBand === band);
-  const groups = curriculum ? moduleGroupsFor(curriculum) : [];
-
+function DemoDoneView({ lesson }: { lesson: Lesson }) {
   const totalTasks = lesson.taskCount || 0;
   const concepts = conceptTitles(lesson).slice(0, 3);
   const stepsLine =
@@ -1208,20 +1200,11 @@ function DemoDoneView({ lesson, grade }: { lesson: Lesson; grade: number | null 
           See plans →
         </a>
       </section>
-      {/* The enrolled-module shelf is deliberately NOT shown here. Paid lessons
-       *  are off the dashboard until real paid onboarding exists (5 test rows
-       *  today vs 1,271 demo students), so promising a child a specific module
-       *  they cannot open would be a lie. See the branch note in the PR. */}
-      <SecLabel t="What's next" h="new adventures are being built for you right now" />
-      <EmptyState
-        em="🎓"
-        title={
-          grade != null
-            ? `${gradeLabel(grade)} modules are coming soon`
-            : "Your modules are coming soon"
-        }
-        body="Fresh modules for your grade are in the workshop — ask your teacher what your class unlocks next."
-      />
+      {/* No "What's next" after the enroll nudge. It could only ever say
+       *  "{Grade} modules are coming soon" (paid lessons are off the dashboard
+       *  until real paid onboarding exists), a dead end that also told a demo
+       *  child to "ask your teacher what your class unlocks next". The screen
+       *  ends on the one real next step: a grown-up and See plans. */}
     </>
   );
 }

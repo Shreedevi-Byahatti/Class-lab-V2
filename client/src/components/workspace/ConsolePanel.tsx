@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { apiAiExplain } from "@/lib/api";
 
 export type ConsoleEntry =
@@ -21,26 +21,40 @@ const KIND_META: Record<ConsoleEntry["kind"], { color: string; label: string; ba
 export function ConsolePanel({ entries, onClear, light = false, emptyHint, fillWidth = false }: { entries: ConsoleEntry[]; onClear: () => void; light?: boolean; emptyHint?: string; fillWidth?: boolean }) {
   // `light` = L1 design preview: transparent so the parent's light rounded box
   // shows through (instead of the gray --panel-bg).
+  //
+  // Follow the newest entry. The log is oldest-first, so without this every Run
+  // after the panel filled landed BELOW the fold and the child kept looking at
+  // their first run's output. Entries only arrive because the child just ran
+  // something, so a new entry always brings the bottom into view.
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  useLayoutEffect(() => {
+    const el = scrollRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [entries.length]);
   return (
     <div
-      className="relative h-full"
+      className="relative h-full flex flex-col"
       style={{ backgroundColor: light ? "transparent" : "var(--panel-bg)" }}
     >
-      {/* Floating Clear, inside the scroll area top-right */}
+      {/* Clear gets its OWN row. It used to float over the top of the log,
+          which was harmless while the log sat at the top; now the log follows
+          the newest entry, text scrolled underneath the button. */}
       {entries.length > 0 && (
-        <button
-          onClick={onClear}
-          className="absolute top-1.5 right-2 z-10 text-[11px] font-medium px-2 py-0.5 rounded transition-colors"
-          style={{ color: "var(--ctp-subtext0)", background: "var(--ctp-mantle)", border: "1px solid var(--ctp-surface0)" }}
-          onMouseEnter={(e) => { e.currentTarget.style.color = "var(--ctp-text)"; e.currentTarget.style.background = "var(--ctp-surface0)"; }}
-          onMouseLeave={(e) => { e.currentTarget.style.color = "var(--ctp-subtext0)"; e.currentTarget.style.background = "var(--ctp-mantle)"; }}
-        >
-          Clear · {entries.length}
-        </button>
+        <div className="shrink-0 flex justify-end px-2 pt-1.5">
+          <button
+            onClick={onClear}
+            className="text-[11px] font-medium px-2 py-0.5 rounded transition-colors"
+            style={{ color: "var(--ctp-subtext0)", background: "var(--ctp-mantle)", border: "1px solid var(--ctp-surface0)" }}
+            onMouseEnter={(e) => { e.currentTarget.style.color = "var(--ctp-text)"; e.currentTarget.style.background = "var(--ctp-surface0)"; }}
+            onMouseLeave={(e) => { e.currentTarget.style.color = "var(--ctp-subtext0)"; e.currentTarget.style.background = "var(--ctp-mantle)"; }}
+          >
+            Clear · {entries.length}
+          </button>
+        </div>
       )}
 
       {/* Messages */}
-      <div className="h-full overflow-y-auto py-2 px-3 space-y-1">
+      <div ref={scrollRef} className="flex-1 min-h-0 overflow-y-auto py-2 px-3 space-y-1">
         {entries.length === 0 ? (
           <div className="text-[12px] italic py-2" style={{ color: "var(--ctp-overlay0)" }}>
             {emptyHint ?? "No output yet, click ▶️ Run on the editor to execute Python."}

@@ -67,7 +67,9 @@ export function CreditCounter() {
             <div className="mt-3 text-[10.5px] font-semibold" style={{ color: "var(--ctp-subtext0)" }}>
               {credits.mode === "daily"
                 ? "↻ Resets every day"
-                : "One-time credits for this demo"}
+                : credits.mode === "server"
+                  ? "Ask your teacher or parent for more credits"
+                  : "One-time credits for this demo"}
             </div>
           </div>
         </>

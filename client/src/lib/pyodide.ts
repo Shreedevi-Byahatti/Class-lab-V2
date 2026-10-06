@@ -1,7 +1,7 @@
 // Pyodide singleton + helpers.
 // Loaded from CDN via a global <script>; we just await window.loadPyodide().
 
-import { parseValidatorRule, stdoutNeedles } from "./validatorOps";
+import { parseValidatorRule, stdoutNeedles, parseCallRequirement } from "./validatorOps";
 import { classifyProduced, snapshotEntry, type RunSnapshot, type PostRunFile } from "./runOutputs";
 import { decodePng, type RgbImage } from "./pngDecode";
 import { checkDiffBands, checkQuadrants } from "./artifactChecks";
@@ -106,7 +106,31 @@ export type RunResult = {
    *  decide that the current attempt succeeded — see task 2 (semantic
    *  validation), which is a separate slice. */
   allFiles: { name: string; bytes: Uint8Array; mimeType: string }[];
+  /** Every input() the program made, in order: the question it printed and
+   *  what the user typed (the answer is also echoed into `stdout`, the way a
+   *  terminal shows it). */
+  inputs: { ask: string; answer: string }[];
 };
+
+/** Pyodide's traceback starts with its own internal frames
+ *  (/lib/python312.zip/_pyodide/...), which mean nothing to a learner and push
+ *  the real error off-screen. Keep the header plus everything from the first
+ *  frame in the learner's own program (`File "<exec>"`); if there is no such
+ *  frame the text is returned unchanged. */
+export function cleanTraceback(raw: string): string {
+  const lines = raw.split("\n");
+  const first = lines.findIndex((l) => /^\s*File "<exec>"/.test(l));
+  if (first <= 0) return raw;
+  return ["Traceback (most recent call last):", ...lines.slice(first)].join("\n");
+}
+
+/** The 1-based line of the learner's program an error points at (the LAST
+ *  `File "<exec>", line N` frame is the innermost one), or null. */
+export function tracebackLine(tb: string | undefined): number | null {
+  if (!tb) return null;
+  const all = [...tb.matchAll(/File "<exec>", line (\d+)/g)];
+  return all.length ? Number(all[all.length - 1][1]) : null;
+}
 
 const MIME_BY_EXT: Record<string, string> = {
   png: "image/png",
@@ -138,16 +162,97 @@ function mtimeMsOf(stat: { mtime?: Date | number }): number {
  * - `inputFiles`: written to /home/pyodide/ before execution.
  * - Returns: stdout, stderr, and any new/modified files (compared to before).
  */
-export async function runPython(
+export type RunOptions = {
+  /** Answers for input(), in order. When given, input() takes the next one
+   *  instead of opening a browser dialog (exhausted → ""). The Python-blocks
+   *  homework sheet supplies these from its own answer boxes, so a live
+   *  re-run never pops a dialog. */
+  stdin?: string[];
+  /** Stop the program after this many printed lines (a live preview must not
+   *  let `range(1, 1000000)` flood the page). */
+  maxOutputLines?: number;
+  /** Stop the program after this many executed lines. A busy loop that prints
+   *  nothing (`for i in range(10**9): pass`) is not stopped by maxOutputLines,
+   *  and without cross-origin isolation the interrupt worker is unavailable and
+   *  the Promise.race timer cannot fire while the main thread is blocked: the
+   *  tab froze. Counted by a Python trace function, so it works everywhere. */
+  maxSteps?: number;
+};
+
+/** One interpreter, one run at a time: the stdio handlers are process-wide, so
+ *  two overlapping runs (a live preview and a Run & Check) would interleave
+ *  their output. Runs queue behind each other instead. */
+let runQueue: Promise<unknown> = Promise.resolve();
+
+export function runPython(
   code: string,
   inputFiles: { name: string; bytes: Uint8Array }[] = [],
+  opts: RunOptions = {},
+): Promise<RunResult> {
+  const next = runQueue.then(() => runPythonNow(code, inputFiles, opts));
+  runQueue = next.catch(() => undefined);
+  return next;
+}
+
+async function runPythonNow(
+  code: string,
+  inputFiles: { name: string; bytes: Uint8Array }[],
+  opts: RunOptions,
 ): Promise<RunResult> {
   const py = await getPyodide();
+  const answerQueue = opts.stdin ? [...opts.stdin] : null;
+  let printedLines = 0;
+  let tooLong = false;
 
   // Reset stdio buffers
   let stdout = "";
   let stderr = "";
-  py.setStdout({ batched: (s: string) => (stdout += s + "\n") });
+  // input()'s question becomes the dialog text: Python writes the prompt to
+  // stdout and flushes it right before it reads a line, so the child sees THEIR
+  // program's question ("Which table? ") rather than a generic box. The prompt
+  // has no newline, so stdout must be captured raw (`write`), not `batched`:
+  // batched only delivers COMPLETE lines, which left the question stuck in the
+  // buffer and showed the previous printed line ("Hello!") in the dialog.
+  // The typed answer is echoed into stdout, as a terminal shows it, so the
+  // output reads "Which table? 7" instead of "Which table? 7 x 1 = 7".
+  // Cancel returns "" (the program then raises, and the traceback explains itself).
+  const inputs: RunResult["inputs"] = [];
+  const decoder = new TextDecoder();
+  let partial = ""; // text after the last newline: the pending question, if any
+  let lastLine = "";
+  let discarding = false; // set once a too-long run is over: see the finally
+  py.setStdout({
+    write: (buf: Uint8Array) => {
+      if (discarding) return buf.length;
+      const s = decoder.decode(buf, { stream: true });
+      if (opts.maxOutputLines !== undefined) {
+        printedLines += (s.match(/\n/g) ?? []).length;
+        if (printedLines > opts.maxOutputLines) {
+          tooLong = true;
+          throw new Error("__classlab_toolong__");
+        }
+      }
+      stdout += s;
+      const parts = (partial + s).split("\n");
+      partial = parts.pop() ?? "";
+      if (parts.length) lastLine = parts[parts.length - 1];
+      return buf.length;
+    },
+  });
+  py.setStdin({
+    stdin: () => {
+      const ask = partial.trim() || lastLine.trim() || "Your program is asking for input:";
+      const answer = answerQueue
+        ? (answerQueue.shift() ?? "")
+        : typeof window !== "undefined" && typeof window.prompt === "function" ? window.prompt(ask) : null;
+      const typed = answer ?? "";
+      inputs.push({ ask, answer: typed });
+      stdout += typed + "\n";
+      lastLine = partial + typed;
+      partial = "";
+      return typed;
+    },
+  });
   py.setStderr({ batched: (s: string) => (stderr += s + "\n") });
 
   // Write inputs FIRST, then snapshot. The snapshot has to include the staged
@@ -207,6 +312,26 @@ export async function runPython(
     restoreWrite = null;
   }
 
+  const runNamespace = py.globals.get("dict")();
+  runNamespace.set("__name__", "__main__");
+  if (opts.maxSteps !== undefined) {
+    // Global trace, cleared in finally. Raising inside it unwinds the program.
+    // Best-effort: if it can't be installed the run still happens, uncapped.
+    try { py.runPython(`
+import sys as _cl_sys
+def _cl_make_tracer(limit):
+    n = [0]
+    def tracer(frame, event, arg):
+        if event == "line":
+            n[0] += 1
+            if n[0] > limit:
+                raise RuntimeError("__classlab_toosteps__")
+        return tracer
+    return tracer
+_cl_sys.settrace(_cl_make_tracer(${Math.max(1, Math.floor(opts.maxSteps))}))
+`); } catch { /* no step cap this run */ }
+  }
+
   let ok = true;
   let traceback: string | undefined;
   let timedOut = false;
@@ -233,7 +358,13 @@ export async function runPython(
     // (awaiting hangs, slow-but-cooperative code). A pure main-thread busy loop
     // that never yields is broken by the interrupt worker above instead.
     await Promise.race([
-      py.runPythonAsync(code),
+      // A FRESH namespace per Run, as `python main.py` gives. The interpreter is a
+      // session singleton, so running in its shared globals let a variable from
+      // the PREVIOUS Run survive: a program that uses `number` before asking for
+      // it printed a table instead of raising NameError, hiding exactly the
+      // ordering mistake the lesson is teaching. Imports stay cheap (sys.modules
+      // is still shared).
+      py.runPythonAsync(code, { globals: runNamespace }),
       new Promise((_, reject) => {
         timer = setTimeout(() => {
           timedOut = true;
@@ -244,15 +375,32 @@ export async function runPython(
   } catch (e: any) {
     ok = false;
     const raw = String(e?.message ?? e);
-    if (timedOut || raw.includes("__classlab_timeout__") || /KeyboardInterrupt/.test(raw)) {
+    if (tooLong || raw.includes("__classlab_toolong__")) {
+      traceback =
+        `Run stopped: your program printed more than ${opts.maxOutputLines} lines, so the machine switched itself off.\n` +
+        "Check the numbers inside range( ). The loop is doing far more turns than you meant.";
+    } else if (raw.includes("__classlab_toosteps__")) {
+      traceback =
+        "Run stopped: your program ran longer than a machine should, so it switched itself off.\n" +
+        "A loop with a huge range( ), or one that never ends, is the usual cause. Check range( ) and Anya's numbers.";
+    } else if (timedOut || raw.includes("__classlab_timeout__") || /KeyboardInterrupt/.test(raw)) {
       traceback =
         `Run stopped: your program ran longer than ${RUN_TIMEOUT_MS / 1000} seconds and was halted.\n` +
         "A loop whose condition never becomes false is the usual cause. " +
         "Check your loop's stopping condition, then Run again.";
     } else {
-      traceback = raw;
+      traceback = cleanTraceback(raw);
     }
   } finally {
+    // stdout is captured raw (`write`), and Python buffers a line until its
+    // newline: without this flush, `print(x, end="")` / `sys.stdout.write(...)`
+    // at the end of a program was lost, then leaked into the NEXT Run's output.
+    try { py.runPython("import sys\nsys.settrace(None)"); } catch { /* not set */ }
+    // A too-long run threw from inside write(), so Python still holds the
+    // refused bytes; flushing them into THIS handler would throw again and the
+    // NEXT run would print them. Accept and drop them here instead.
+    if (tooLong) discarding = true;
+    try { py.runPython("import sys\nsys.stdout.flush()\nsys.stderr.flush()"); } catch { /* stream already gone */ }
     if (timer) clearTimeout(timer);
     interruptWorker?.terminate();
     // Revoke the object URL we minted for the worker, one leaks per Run otherwise.
@@ -263,6 +411,7 @@ export async function runPython(
     // would stack a new closure on every Run and keep the previous run's Set
     // alive. Runs on the timeout/error path too, which is why it is in finally.
     restoreWrite?.();
+    try { runNamespace.destroy(); } catch { /* already released */ }
   }
 
   // newFiles = program outputs (for persistence/console); allFiles = the whole
@@ -292,7 +441,7 @@ export async function runPython(
     /* ignore */
   }
 
-  return { ok, stdout, stderr, traceback, newFiles, allFiles };
+  return { ok, stdout, stderr, traceback, newFiles, allFiles, inputs };
 }
 
 /**
@@ -329,6 +478,11 @@ export type AstInspection = {
    *  multiplication or by printing a number. The eval-suite module gates its
    *  whole spine on this. */
   collections: Record<string, number>;
+  /** Per def: its parameter names, the constructs inside its body, and the
+   *  names its body READS (so "the def takes start and uses it" is checkable). */
+  defInfo?: Record<string, { params: string[]; constructs: string[]; names: string[] }>;
+  /** Per called name: the Name arguments of each call site, e.g. [["number","start","end"]]. */
+  callArgs?: Record<string, string[][]>;
 };
 
 const AST_ANALYZER_PY = `
@@ -338,7 +492,7 @@ def _cl_inspect(_src):
         _t = _ast.parse(_src)
     except Exception:
         return _json.dumps({"parseError": True, "defs": [], "calls": [], "constructs": [], "excepts": [], "collections": {}})
-    _defs, _calls, _cons, _exc = [], [], set(), set()
+    _defs, _calls, _cons, _exc, _info, _cargs = [], [], set(), set(), {}, {}
     # Named collection LITERALS and how many entries each one spells out. The
     # eval-suite module gates on "at least N real cases exist", and stdout
     # cannot carry that honestly: printing "10 cases" is one line of typing.
@@ -348,10 +502,18 @@ def _cl_inspect(_src):
     for _n in _ast.walk(_t):
         if isinstance(_n, (_ast.FunctionDef, _ast.AsyncFunctionDef)):
             _defs.append(_n.name)
+            _dc, _dn = set(), set()
+            for _m in _ast.walk(_n):
+                if _m is _n: continue
+                if isinstance(_m, (_ast.For, _ast.AsyncFor)): _dc.add("for")
+                elif isinstance(_m, _ast.While): _dc.add("while")
+                elif isinstance(_m, _ast.Name) and isinstance(_m.ctx, _ast.Load): _dn.add(_m.id)
+            _info[_n.name] = {"params": [_a.arg for _a in _n.args.args], "constructs": sorted(_dc), "names": sorted(_dn)}
         elif isinstance(_n, _ast.Call):
             _f = _n.func
             if isinstance(_f, _ast.Name):
                 _calls.append(_f.id)
+                _cargs.setdefault(_f.id, []).append([_a.id for _a in _n.args if isinstance(_a, _ast.Name)])
             elif isinstance(_f, _ast.Attribute):
                 _calls.append(_f.attr)
         elif isinstance(_n, (_ast.For, _ast.AsyncFor)):
@@ -385,7 +547,7 @@ def _cl_inspect(_src):
                             _exc.add(_e.id)
                         elif isinstance(_e, _ast.Attribute):
                             _exc.add(_e.attr)
-    return _json.dumps({"parseError": False, "defs": _defs, "calls": _calls, "constructs": sorted(_cons), "excepts": sorted(_exc), "collections": _colls})
+    return _json.dumps({"parseError": False, "defs": _defs, "calls": _calls, "constructs": sorted(_cons), "excepts": sorted(_exc), "collections": _colls, "defInfo": _info, "callArgs": _cargs})
 _cl_inspect(__classlab_src)
 `;
 
@@ -506,6 +668,10 @@ export async function gradeSolution(
     // Run threw. Optional so every existing Python caller compiles unchanged.
     web?: { html: string; css: string; js: string };
     previewOk?: boolean;
+    /** runtime:"web" — what happened when the grader used the app in a hidden
+     *  frame (webBehaviour.ts). Missing = not measured, and the behaviour ops
+     *  then FAIL rather than pass. */
+    behaviour?: { add: boolean; crossoff: boolean; remember: boolean };
     /** Names of the files THIS run wrote (RunResult.newFiles). The pixel ops
      *  require their subject to be in here, so a correct artifact left by an
      *  earlier attempt cannot pass a run that produced nothing. Omitted by the
@@ -662,7 +828,10 @@ export async function gradeSolution(
         break;
       }
       case "require_call": {
-        if (!ast || !ast.calls.includes(payload)) return { ok: false, message: `your code needs to call ${payload}(). Don't hard-code the result, use the real operation.` };
+        const { name, min } = parseCallRequirement(payload);
+        const count = ast ? ast.calls.filter((c) => c === name).length : 0;
+        if (count === 0) return { ok: false, message: `your code needs to call ${name}(). Don't hard-code the result, use the real operation.` };
+        if (count < min) return { ok: false, message: `your code calls ${name}() ${count} time${count === 1 ? "" : "s"}, this step needs ${min}.` };
         break;
       }
       case "require_collection_min": {
@@ -727,6 +896,32 @@ export async function gradeSolution(
         }
         break;
       }
+      case "require_in_def": {
+        // payload "fn|for": the construct must sit INSIDE def fn (an empty
+        // `def fn(): pass` beside the old loop printed the same rows).
+        const [fn, want] = payload.split("|").map((s) => s.trim());
+        if (!ast?.defInfo?.[fn]?.constructs.includes(want)) return { ok: false, message: `put the ${want} loop INSIDE ${fn}( )'s mouth, so the recipe does the work.` };
+        break;
+      }
+      case "require_params": {
+        // payload "fn|a,b": def fn takes a and b AND its body uses them (a loop
+        // that hard-codes range(3, 9) printed the right rows for one answer).
+        const [fn, list] = payload.split("|").map((s) => s.trim());
+        const info = ast?.defInfo?.[fn];
+        const need = (list ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+        const missing = need.filter((n) => !info?.params.includes(n) || !info?.names.includes(n));
+        if (missing.length) return { ok: false, message: `${fn}( ) needs ${missing.join(" and ")} as ingredients: add ${missing.length > 1 ? "them" : "it"} to the def AND use ${missing.length > 1 ? "them" : "it"} in range( ).` };
+        break;
+      }
+      case "require_call_args": {
+        // payload "fn|a,b": some call of fn passes the variables a and b (a call
+        // that hard-codes print_table(number, 3, 8) ignores Anya's answers).
+        const [fn, list] = payload.split("|").map((s) => s.trim());
+        const need = (list ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+        const ok = (ast?.callArgs?.[fn] ?? []).some((args) => need.every((n) => args.includes(n)));
+        if (!ok) return { ok: false, message: `the call needs Anya's answers: put ${need.join(" and ")} in ${fn}( )'s call, not numbers.` };
+        break;
+      }
       // --- web runtime (source-based; read the buffers, not the sandbox DOM) ---
       case "html_contains":
         if (!(ctx.web?.html ?? "").includes(payload)) return { ok: false, message: `your index.html still needs: ${payload}` };
@@ -764,6 +959,33 @@ export async function gradeSolution(
       }
       case "preview_ok":
         if (ctx.previewOk === false) return { ok: false, message: `your app hit a runtime error — check the Console, fix it, then Run again.` };
+        break;
+      case "html_inside": {
+        // Parsed with the browser's own HTML parser (the grader runs in the page).
+        const [container, kids] = payload.split("|");
+        const doc = new DOMParser().parseFromString(ctx.web?.html ?? "", "text/html");
+        const box = doc.querySelector(container.trim());
+        const missing = (kids ?? "").split(",").map((k) => k.trim()).filter(Boolean).filter((k) => !box || !box.querySelector(k));
+        if (missing.length) return { ok: false, message: `in index.html, ${missing.join(" and ")} must go INSIDE ${container.trim()}.` };
+        break;
+      }
+      case "html_outside": {
+        // The opposite of html_inside: each of #a, #b must NOT sit inside #container.
+        const [container, kids] = payload.split("|");
+        const doc = new DOMParser().parseFromString(ctx.web?.html ?? "", "text/html");
+        const box = doc.querySelector(container.trim());
+        const inside = (kids ?? "").split(",").map((k) => k.trim()).filter(Boolean).filter((k) => !!box?.querySelector(k));
+        if (inside.length) return { ok: false, message: `in index.html, ${inside.join(" and ")} must go BELOW ${container.trim()}, not inside it.` };
+        break;
+      }
+      case "add_works":
+        if (ctx.behaviour?.add !== true) return { ok: false, message: `pressing Add in your app doesn't add the task yet.` };
+        break;
+      case "crossoff_works":
+        if (ctx.behaviour?.crossoff !== true) return { ok: false, message: `tapping a task in your app doesn't cross it off yet.` };
+        break;
+      case "remember_works":
+        if (ctx.behaviour?.remember !== true) return { ok: false, message: `your app doesn't bring your tasks back when it opens again yet.` };
         break;
       default:
         // UNKNOWN OP FAILS. The old grader returned true here, which is exactly

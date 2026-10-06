@@ -12,7 +12,7 @@ import { useStore } from "@/store";
  * from `cta.fields`. On save it writes every field then calls `onSaved` (which
  * the parent uses to complete the step + advance).
  */
-export type CharacterField = { key: string; label: string; placeholder?: string; maxLength?: number; choices?: string[] };
+export type CharacterField = { key: string; label: string; placeholder?: string; maxLength?: number; choices?: string[]; default?: string };
 
 export function CharacterSheetModal({
   projectId,
