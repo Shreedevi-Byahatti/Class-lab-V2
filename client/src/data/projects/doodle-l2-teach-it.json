@@ -44,6 +44,13 @@
         "beats": [
           {
             "type": "story",
+            "image": "/tiny/doodle/beats/l2-your-examples.jpg",
+            "caption": "Your drawings will teach it.",
+            "say": "Today you draw the examples yourself. Your drawings, with their names, are what the picture learner will learn from.",
+            "teacherNote": "Point at the blank cards: these become the teaching examples."
+          },
+          {
+            "type": "story",
             "say": "Your picture learner needs teaching examples. You will draw them yourself. Concy only asks questions. The drawings are yours.",
             "explainer": {
               "term": "🖍️ Your examples, your machine",
@@ -160,6 +167,13 @@
         "title": "Choose your two shapes",
         "body": "",
         "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/doodle/beats/l2-draw-two-and-two.jpg",
+            "caption": "A drawing and its name.",
+            "say": "Every card needs its group. Draw a shape, then choose Circle or Triangle before you save it.",
+            "teacherNote": "Point at the name tag. A drawing without its name teaches nothing."
+          },
           {
             "type": "concept",
             "say": "A teaching example is two things stuck together. Your drawing. And the name of its group.",
@@ -308,6 +322,13 @@
         "body": "",
         "beats": [
           {
+            "type": "story",
+            "image": "/tiny/doodle/beats/l2-four-and-four-teach.jpg",
+            "caption": "Four and four. Now teach!",
+            "say": "When each tray has four cards, pull the lever. Press Teach. That is the moment it learns.",
+            "teacherNote": "Saving is not teaching. Only Teach changes the learner."
+          },
+          {
             "type": "demo",
             "say": "Add two more drawings to each group. Look at all your labels. Then press Teach. Teach is grey until you have four and four.",
             "explainer": {
@@ -365,6 +386,13 @@
         "title": "Try the first guess",
         "body": "",
         "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/doodle/beats/l2-one-new-drawing.jpg",
+            "caption": "A new drawing, on its own.",
+            "say": "Draw one new shape on the test pad, not in a tray. Ask for a guess. Look at the card it matched.",
+            "teacherNote": "Point out that the test card is kept apart from the trays."
+          },
           {
             "type": "demo",
             "say": "Draw something new on the test pad. It is not a teaching tray. Let your picture learner make a guess. Then check if it matches.",
@@ -524,6 +552,13 @@
         "title": "Your first model",
         "body": "",
         "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/doodle/beats/l2-first-model.jpg",
+            "caption": "Your first taught learner!",
+            "say": "You drew the examples. You gave them names. You pressed Teach. This picture learner learned from you.",
+            "teacherNote": "Name the three things they did: drew, named, taught."
+          },
           {
             "type": "celebrate",
             "say": "Your first picture learner is saved. You drew the examples. You picked the names. You pressed Teach.",

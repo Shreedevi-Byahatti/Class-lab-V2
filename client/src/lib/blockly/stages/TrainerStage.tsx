@@ -2459,7 +2459,7 @@ function CollectionBench({
 `}</style>
       <div className="mx-auto flex min-h-full w-full max-w-[760px] flex-col gap-3 px-3 py-3">
         <header
-          className="flex items-center gap-3 rounded-2xl px-3 py-2"
+          className="flex items-center gap-3 rounded-2xl pl-3 pr-14 py-2"
           style={{ background: "#fff", border: "1.5px solid #e4ddcf", boxShadow: "0 4px 14px -12px rgba(47,39,62,.45)" }}
         >
           <span aria-hidden className="grid place-items-center rounded-xl" style={{ width: 42, height: 42, background: "#fff1c9", fontSize: 24 }}>🏷️</span>
@@ -2690,7 +2690,7 @@ function FirstTrainingBench({
   return (
     <div className="w-full h-full overflow-y-auto thin-scroll" style={{ background: "#f7f4fc", color: "#30283f" }}>
       <div className="mx-auto flex min-h-full w-full max-w-[760px] flex-col gap-3 px-3 py-3">
-        <header className="flex items-center gap-3 rounded-2xl px-3 py-2" style={{ background: "#fff", border: "1.5px solid #dfd6ee", boxShadow: "0 4px 14px -12px rgba(47,39,62,.45)" }}>
+        <header className="flex items-center gap-3 rounded-2xl pl-3 pr-14 py-2" style={{ background: "#fff", border: "1.5px solid #dfd6ee", boxShadow: "0 4px 14px -12px rgba(47,39,62,.45)" }}>
           <span aria-hidden className="grid place-items-center rounded-xl" style={{ width: 42, height: 42, background: "#f0e8ff", fontSize: 24 }}>🧠</span>
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="text-[12px] font-black uppercase tracking-[.08em]" style={{ color: "#7454a8" }}>Hatch’s memory shelves</span>
@@ -2749,7 +2749,7 @@ function FirstTrainingBench({
         {readyToTrain && (
           <main className="flex flex-col items-center gap-3 rounded-3xl p-4 text-center" style={{ background: "#fff", border: "2px solid #dfd6ee", boxShadow: "0 12px 24px -18px rgba(47,39,62,.55)" }}>
             <span className="rounded-full px-3 py-1 text-[13px] font-black" style={{ color: "#1c7c3c", background: "#eefaf0", border: "1px solid #c7e9cf" }}>✓ six memories are ready</span>
-            <h2 className="m-0 text-[23px] font-black" style={{ color: "#30283f" }}>Now Hatch can study the pattern.</h2>
+            <h2 className="m-0 text-[23px] font-black" style={{ color: "#30283f" }}>Ready to train.</h2>
             <p className="m-0 max-w-[530px] text-[16px] font-bold leading-snug" style={{ color: "#645a72" }}>Training saves these labelled memories. For this tiny Hatch, the closest memory helps it choose a name for a new picture.</p>
             <div className="flex flex-wrap justify-center gap-1.5 rounded-2xl p-2" style={{ background: "#f5f0fd", border: "1px solid #e2d7f2" }}>
               {examples.map((memory) => <PixelThumb key={memory.id} pixels={memory.pixels} size={44} ring="#cdb8eb" alt="a memory Hatch will study" />)}
@@ -2866,7 +2866,7 @@ function PoisonCheckBench({
   return (
     <div className="w-full h-full overflow-y-auto thin-scroll" style={{ background: "#f8f6f0", color: "#30283f" }}>
       <div className="mx-auto flex min-h-full w-full max-w-[760px] flex-col gap-3 px-3 py-3">
-        <header className="flex items-center gap-3 rounded-2xl px-3 py-2" style={{ background: "#fff", border: "1.5px solid #e7dbc2", boxShadow: "0 4px 14px -12px rgba(47,39,62,.45)" }}>
+        <header className="flex items-center gap-3 rounded-2xl pl-3 pr-14 py-2" style={{ background: "#fff", border: "1.5px solid #e7dbc2", boxShadow: "0 4px 14px -12px rgba(47,39,62,.45)" }}>
           <span aria-hidden className="grid place-items-center rounded-xl" style={{ width: 42, height: 42, background: "#fff1cf", fontSize: 24 }}>🔎</span>
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="text-[12px] font-black uppercase tracking-[.08em]" style={{ color: "#8a651f" }}>Hatch’s evidence wall</span>
@@ -3048,7 +3048,7 @@ function FreshTrayBench({
   return (
     <div className="w-full h-full overflow-y-auto thin-scroll" style={{ background: "#f4f7fb", color: "#30283f" }}>
       <div className="mx-auto flex min-h-full w-full max-w-[760px] flex-col gap-3 px-3 py-3">
-        <header className="flex items-center gap-3 rounded-2xl px-3 py-2" style={{ background: "#fff", border: "1.5px solid #d9e0ed", boxShadow: "0 4px 14px -12px rgba(47,39,62,.45)" }}>
+        <header className="flex items-center gap-3 rounded-2xl pl-3 pr-14 py-2" style={{ background: "#fff", border: "1.5px solid #d9e0ed", boxShadow: "0 4px 14px -12px rgba(47,39,62,.45)" }}>
           <span aria-hidden className="grid place-items-center rounded-xl" style={{ width: 42, height: 42, background: "#e9f1ff", fontSize: 24 }}>🧪</span>
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="text-[12px] font-black uppercase tracking-[.08em]" style={{ color: "#49699a" }}>Hatch’s fair-check station</span>

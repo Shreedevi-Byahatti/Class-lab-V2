@@ -44,6 +44,13 @@
         "beats": [
           {
             "type": "story",
+            "image": "/tiny/doodle/beats/l10-your-stand.jpg",
+            "caption": "It is Expo day!",
+            "say": "Today your stand is at the Doodle Expo. People will try what you made.",
+            "teacherNote": "Build the excitement. This is the day the module has been about."
+          },
+          {
+            "type": "story",
             "say": "Today your creation becomes an exhibit. You make a final change. You test it. Then you show what you understand about your build.",
             "explainer": {
               "term": "🎪 Today your creation becomes an exhibit",
@@ -133,7 +140,15 @@
           }
         ],
         "labelsNeeded": 2,
-        "k": 1
+        "k": 1,
+        "art": {
+          "ocean": "/tiny/doodle/worlds/ocean.webp",
+          "space": "/tiny/doodle/worlds/space.webp",
+          "garden": "/tiny/doodle/worlds/garden.webp",
+          "castle": "/tiny/doodle/worlds/castle.webp",
+          "jungle": "/tiny/doodle/worlds/jungle.webp",
+          "snow": "/tiny/doodle/worlds/snow.webp"
+        }
       },
       "success": "A meaningful functional change with both code checks passing.",
       "intendedSolution": "Edit the relevant blocks, GO, both code checks.",
@@ -145,6 +160,13 @@
         "title": "Build it yourself",
         "body": "",
         "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/doodle/beats/l10-build-the-change.jpg",
+            "caption": "One change that makes it yours.",
+            "say": "Change your blocks to match your new plan. Press GO and check both drawings.",
+            "teacherNote": "Changing blocks never changes a guess. Only examples and Teach can."
+          },
           {
             "type": "demo",
             "say": "Change your plan and the matching blocks. Press GO. Run a check for both signals. Show the difference between before and now.",
@@ -264,6 +286,13 @@
         "body": "",
         "beats": [
           {
+            "type": "story",
+            "image": "/tiny/doodle/beats/l10-teach-one-more.jpg",
+            "caption": "One more of each.",
+            "say": "Draw one more circle and one more triangle, the way a visitor might. Then press Teach.",
+            "teacherNote": "Ask how a visitor might draw it differently."
+          },
+          {
             "type": "demo",
             "say": "Your visitor draws their own way. Add one more circle and one more triangle, drawn the way THEY would. Then press Teach. That makes a new version.",
             "teacherNote": "Ask which drawing surprised the learner, and what the new example should look like because of it.",
@@ -315,7 +344,11 @@
           "Draw a circle you have not drawn today",
           "Draw a triangle you have not drawn today"
         ],
-        "k": 1
+        "k": 1,
+        "expects": [
+          "circle",
+          "triangle"
+        ]
       },
       "success": "Two fresh tests judged on the new version.",
       "intendedSolution": "Draw, Guess, then Use it or say Not what I drew, whichever is true.",
@@ -331,6 +364,13 @@
         "title": "Test the new version",
         "body": "",
         "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/doodle/beats/l10-retest-after-teaching.jpg",
+            "caption": "Test the new one.",
+            "say": "Teaching more does not promise better guesses. Draw two fresh shapes and check each one.",
+            "teacherNote": "Only a test can say whether teaching more helped."
+          },
           {
             "type": "demo",
             "say": "A new version is not a better version until you test it. Draw two fresh pictures, keep them out of the trays, and say honestly what happened.",
@@ -379,7 +419,15 @@
         ],
         "liveChecks": 2,
         "k": 1,
-        "visitorPack": "doodle-visitor"
+        "visitorPack": "doodle-visitor",
+        "art": {
+          "ocean": "/tiny/doodle/worlds/ocean.webp",
+          "space": "/tiny/doodle/worlds/space.webp",
+          "garden": "/tiny/doodle/worlds/garden.webp",
+          "castle": "/tiny/doodle/worlds/castle.webp",
+          "jungle": "/tiny/doodle/worlds/jungle.webp",
+          "snow": "/tiny/doodle/worlds/snow.webp"
+        }
       },
       "success": "Two visitor trials confirmed and traced; the outside drawing declined.",
       "intendedSolution": "GO; try each visitor drawing; check honestly; Neither for the one outside both groups.",
@@ -391,6 +439,13 @@
         "title": "Let a visitor try it",
         "body": "",
         "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/doodle/beats/l10-final-visitor-test.jpg",
+            "caption": "The last visitor.",
+            "say": "Try each drawing on the visitor's sheet, even the one that fits neither. Keep every result.",
+            "teacherNote": "The cloud card is the one that tests their Neither choice."
+          },
           {
             "type": "demo",
             "say": "A visitor tries your exhibit. Two of their drawings belong to your groups. One belongs to neither. Keep the real results, not the good ones.",
@@ -660,6 +715,13 @@
         "title": "Your first AI exhibit",
         "body": "",
         "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/doodle/beats/l10-first-ai-exhibit.jpg",
+            "caption": "Your first AI exhibit!",
+            "say": "You taught it, you tested it, you built the worlds, and people tried it. Well done, maker.",
+            "teacherNote": "Close on the whole path they built, lesson by lesson."
+          },
           {
             "type": "celebrate",
             "say": "You taught examples. You checked guesses. You wrote responses. Your exhibit shows your work and your discoveries.",

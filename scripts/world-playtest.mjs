@@ -38,8 +38,12 @@ const PROGRAM_AB = { blocks: { languageVersion: 0, blocks: [rule("circle", "ocea
 async function openStep(taskId) {
   await page.goto(`http://localhost:${PORT}/projects/doodle-l7-make-it-do?bypass=on`, { waitUntil: "domcontentloaded", timeout: 60000 });
   await page.waitForFunction(() => typeof window.__selectTask === "function", null, { timeout: 30000 });
-  const skip = page.getByRole("button", { name: /skip/i });
-  if (await skip.count()) await skip.first().click().catch(() => {});
+  // On a lesson's FIRST visit the story deck fades in a moment AFTER the page
+  // is ready, so a one-shot "is there a Skip?" check could race it and lose:
+  // the deck then sat over the next click and the run timed out (flaky, seen
+  // 3 of 4 runs under load). Wait for it briefly; a seen deck simply is absent.
+  const skip = page.getByRole("button", { name: /skip/i }).first();
+  await skip.waitFor({ state: "visible", timeout: 5000 }).then(() => skip.click()).catch(() => {});
   await page.evaluate(() => window.__doodleSeed());
   await page.evaluate((id) => window.__selectTask(id), taskId);
   await page.waitForTimeout(400);
@@ -147,8 +151,12 @@ await shot("l7-step7");
 async function puzzleMounts(lesson, taskId, text, clicks = 4) {
   await page.goto(`http://localhost:${PORT}/projects/${lesson}?bypass=on`, { waitUntil: "domcontentloaded", timeout: 60000 });
   await page.waitForFunction(() => typeof window.__selectTask === "function", null, { timeout: 30000 });
-  const skip = page.getByRole("button", { name: /skip/i });
-  if (await skip.count()) await skip.first().click().catch(() => {});
+  // On a lesson's FIRST visit the story deck fades in a moment AFTER the page
+  // is ready, so a one-shot "is there a Skip?" check could race it and lose:
+  // the deck then sat over the next click and the run timed out (flaky, seen
+  // 3 of 4 runs under load). Wait for it briefly; a seen deck simply is absent.
+  const skip = page.getByRole("button", { name: /skip/i }).first();
+  await skip.waitFor({ state: "visible", timeout: 5000 }).then(() => skip.click()).catch(() => {});
   await page.evaluate(() => window.__doodleSeed());
   await page.evaluate((id) => window.__selectTask(id), taskId);
   await page.waitForTimeout(400);

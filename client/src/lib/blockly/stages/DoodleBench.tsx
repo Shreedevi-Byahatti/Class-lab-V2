@@ -32,6 +32,7 @@ import type { DoodleConfig } from "@/data/projects/schema";
 import { addCard, mintDataset, mintModel, recordTrial, retireCard, type Result } from "@/lib/doodle/ledger";
 import { resolveDoodleWorld, roleForNewTrial } from "@/lib/doodle/fold";
 import { GATE_INITIAL, reduceGate, type GateState } from "@/lib/doodle/checkGate";
+import { assertedGroup, demoCheckContradicts, demoSummary, testCheckContradicts } from "@/lib/doodle/benchChecks";
 import type { DoodleLedger, Judgment } from "@/lib/doodle/types";
 import { DOODLE_LESSON_ORDER, LEARNER_TOOL_NAME } from "@/lib/doodleWorld";
 import { BIG, CARD, GHOST, GREEN, INK, MUTED, MemoryNote, OFF, Pill, PixelThumb, TrialStrip, cardPixels, makeApply, modelExamples, refusal, sameSet, type ModeProps } from "./DoodleBenchKit";
@@ -67,7 +68,9 @@ export function DoodleBench({ config, ledger, siblings, onLedger, taskId, onWin,
   const childVersion = world.models.filter((m) => m.source === "child").length;
 
   const header = (
-    <div className="flex items-center gap-3 flex-wrap" style={{ marginBottom: 10 }}>
+    // paddingRight clears the teacher's 🗝️ (TeacherKeyFab, 44px at top-right),
+    // which otherwise sat on top of the end of the goal line.
+    <div className="flex items-center gap-3 flex-wrap" style={{ marginBottom: 10, paddingRight: 52 }}>
       <div style={{ fontWeight: 900, fontSize: 18, color: INK }}>🧠 {LEARNER_TOOL_NAME}</div>
       {config.mode === "demo" ? <Pill tone="#9a3412" bg="#ffedd5">{config.seedTitle ?? "Ready-made example"}</Pill>
         : world.currentModel ? <Pill tone="#065f46" bg="#d1fae5">Taught with {world.currentDataset?.cardIds.length ?? 0} drawings{childVersion > 1 ? ` · version ${childVersion}` : ""}</Pill>
@@ -121,10 +124,18 @@ function LearnMode({ config, ledger, world, apply, a, b, classOrder, win, setNot
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active.length, taughtCurrent]);
 
+  // confirmAdd: the card we just added and are asking about ("Does your new
+  // triangle point down?"). Teach waits until the child answers.
+  const [asking, setAsking] = useState<string | null>(null);
   const save = (classId: string) => {
     if (blank) { setNote("Add a drawing first."); return; }
     const r = apply(addCard(ledger, { source: "child", drawnAs: "train", intendedClassId: classId, b64: packPixels(pixels) }));
-    if (r) { setStrokes([]); setNote(null); }
+    if (r) { setStrokes([]); setNote(null); if (config.confirmAdd?.classId === classId) setAsking(r.id); }
+  };
+  const answer = (yes: boolean) => {
+    if (!asking) return;
+    if (!yes) { apply(retireCard(ledger, asking)); setNote("Taken back out. Draw the one the step asks for, then add it."); }
+    setAsking(null);
   };
   const teach = () => {
     if (!ready) return;
@@ -179,9 +190,16 @@ function LearnMode({ config, ledger, world, apply, a, b, classOrder, win, setNot
         </div>
       </div>
       <div className="flex gap-3 flex-wrap">{tray(a)}{tray(b)}</div>
+      {asking && config.confirmAdd && (
+        <div role="status" data-testid="doodle-confirm-add" style={{ ...CARD, display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", background: "#fff7ed" }}>
+          <span style={{ fontWeight: 900, fontSize: 15, color: INK }}>🤔 {config.confirmAdd.question}</span>
+          <button type="button" style={GREEN} onClick={() => answer(true)}>✅ Yes</button>
+          <button type="button" style={GHOST} onClick={() => answer(false)}>✏️ Not yet</button>
+        </div>
+      )}
       {canTeach && (
         <div style={{ ...CARD, display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-          <button type="button" data-testid="doodle-teach" style={{ ...GREEN, ...(ready && !teaching ? {} : OFF) }} disabled={!ready || teaching} onClick={teach}>
+          <button type="button" data-testid="doodle-teach" style={{ ...GREEN, ...(ready && !teaching && !asking ? {} : OFF) }} disabled={!ready || teaching || !!asking} onClick={teach}>
             {teaching ? "Teaching…" : taughtCurrent ? "✅ Taught" : "⚡ Teach"}
           </button>
           <span style={{ fontWeight: 700, fontSize: 14, color: MUTED }}>
@@ -206,6 +224,10 @@ function TestMode({ config, ledger, world, apply, a, b, classOrder, classOf, win
   const need = config.tests ?? 1;
   const judged = model ? (world.trialsByModel.get(model.id) ?? []).filter((t) => t.taskId === taskId).length : 0;
   const prompt = config.prompts?.[Math.min(judged, (config.prompts?.length ?? 1) - 1)];
+  const expected = config.expects?.[Math.min(judged, (config.expects?.length ?? 1) - 1)];
+  // the try (by index) we already asked the child to look at again, once
+  const [hintedTry, setHintedTry] = useState<number | null>(null);
+  const [hintText, setHintText] = useState<string | null>(null);
   const pixels = useMemo(() => strokesToPixels(strokes), [strokes]);
   const blank = strokes.length === 0 || isBlank(pixels);
 
@@ -229,6 +251,17 @@ function TestMode({ config, ledger, world, apply, a, b, classOrder, classOf, win
   };
   const judge = (kind: "use" | "relabel" | "neither", label?: string) => {
     if (!verdict) return;
+    // A check that contradicts what the prompt asked for gets ONE "look
+    // again" per try. The child's second answer is recorded as they give it.
+    if (testCheckContradicts(kind, verdict.classId, label, expected) && hintedTry !== judged) {
+      const said = assertedGroup(kind, verdict.classId, label);
+      const saidText = said === "outside" ? "it fits neither group" : `it is a ${classOf(said)?.emoji} ${classOf(said)?.label}`;
+      setHintedTry(judged);
+      setHintText(`👀 Look again. The board asked: "${prompt ?? "a new drawing"}". You said ${saidText}. Is that right?`);
+      setRelabel(false);
+      return;
+    }
+    setHintText(null);
     const r = kind === "use" ? reduceGate(gate, { type: "confirm-use" }) : kind === "relabel" ? reduceGate(gate, { type: "confirm-relabel", label: label! }) : reduceGate(gate, { type: "neither" });
     if (!r.judgment) return;
     setGate(r.state);
@@ -269,6 +302,9 @@ function TestMode({ config, ledger, world, apply, a, b, classOrder, classOf, win
                 Closest memory: {nearest ? <PixelThumb pixels={cardPixels(nearest)} size={44} title="the memory card that won" /> : "?"}
               </div>
               <div style={{ fontWeight: 800, fontSize: 14, color: MUTED }}>Does that match your drawing? A guess can be wrong.</div>
+              {hintText && hintedTry === judged && (
+                <div role="status" data-testid="doodle-look-again" style={{ fontWeight: 800, fontSize: 14, color: "#9a3412", background: "#ffedd5", borderRadius: 10, padding: "6px 10px" }}>{hintText}</div>
+              )}
               {!relabel ? (
                 <div className="flex flex-wrap gap-2">
                   <button type="button" style={GREEN} onClick={() => judge("use")}>✅ Yes, it matches</button>
@@ -298,6 +334,8 @@ function DemoMode({ config, ledger, world, apply, a, b, classOrder, classOf, win
   const tray = getPack(config.tray!);
   const [predicted, setPredicted] = useState<string | null | undefined>(undefined); // undefined = not chosen yet
   const [verdict, setVerdict] = useState<Verdict | null>(null);
+  // the tray card we already asked the child to look at again (once per card)
+  const [hinted, setHinted] = useState<string | null>(null);
   const prepared = world.models.find((m) => m.source === "prepared");
   const done = prepared ? (world.trialsByModel.get(prepared.id) ?? []).filter((t) => t.taskId === taskId) : [];
   const idx = done.length;
@@ -340,6 +378,10 @@ function DemoMode({ config, ledger, world, apply, a, b, classOrder, classOf, win
   };
   const judge = (j: "matches" | "not-what-i-drew" | "unclear") => {
     if (!card || !verdict) return;
+    // The tray card's real group is known, so a check that contradicts a CLEAR
+    // drawing gets one "look again". The child's second answer always stands:
+    // the judgement is theirs, the bench only makes sure they looked.
+    if (demoCheckContradicts(j, verdict.classId, card) && hinted !== card.id) { setHinted(card.id); return; }
     const c = apply(addCard(ledger, { source: "prepared", drawnAs: "practice", intendedClassId: card.classId, pack: { id: tray.id, cardId: card.id } }));
     if (!c) return;
     apply(recordTrial(c.ledger, { modelId: prepared.id, cardId: c.id, predicted: predicted ?? null, returned: verdict.classId, judgment: j, corrected: j === "not-what-i-drew" ? card.classId : null, role: "practice", taskId }));
@@ -386,6 +428,11 @@ function DemoMode({ config, ledger, world, apply, a, b, classOrder, classOf, win
               <>
                 <div style={{ fontWeight: 900, fontSize: 17, color: INK }}>It said: {got?.emoji} {got?.label}</div>
                 <div style={{ fontWeight: 800, fontSize: 14, color: MUTED }}>{ambiguous ? "This one is tricky. Is it a circle? Is it a triangle? Not sure is allowed." : "Look at the drawing. Did the guess match?"}</div>
+                {hinted === card.id && (
+                  <div role="status" data-testid="doodle-look-again" style={{ fontWeight: 800, fontSize: 14, color: "#9a3412", background: "#ffedd5", borderRadius: 10, padding: "6px 10px" }}>
+                    👀 Look again. The drawing is a {classOf(card.classId)?.emoji} {classOf(card.classId)?.label}. It said {got?.emoji} {got?.label}. Did it match?
+                  </div>
+                )}
                 <div className="flex flex-wrap gap-2">
                   <button type="button" style={GREEN} onClick={() => judge("matches")}>✅ It matched</button>
                   <button type="button" style={GHOST} onClick={() => judge("not-what-i-drew")}>❌ Did not match</button>
@@ -396,7 +443,7 @@ function DemoMode({ config, ledger, world, apply, a, b, classOrder, classOf, win
           </div>
         </div>
       ) : (
-        <div style={{ ...CARD, fontWeight: 800, color: "#065f46" }}>You tried {tray.cards.length} new drawings. In these tries it matched {done.filter((t) => t.judgment === "matches").length}. People still need to check.</div>
+        <div style={{ ...CARD, fontWeight: 800, color: "#065f46" }} data-testid="doodle-demo-summary">{demoSummary(tray.cards, done.map((t) => t.returned))}</div>
       )}
       <TrialStrip world={world} modelId={prepared.id} taskId={taskId} classOf={classOf} />
     </div>

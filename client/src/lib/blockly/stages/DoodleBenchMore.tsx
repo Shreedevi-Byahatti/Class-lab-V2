@@ -305,8 +305,14 @@ export function AuditMode(p: ModeProps) {
           {/* Sticky: eight cards push this past the fold, and the child was
            *  left looking at a half-hidden button under the Tips strip with no
            *  sign the step had a way out. A bigger tray only makes that worse,
-           *  so pin the way out instead of trimming rows to fit today's eight. */}
+           *  so pin the way out instead of trimming rows to fit today's eight.
+           *  The bench keeps 56px of bottom padding for the Tips strip, and the
+           *  bar sticks ABOVE it, so when no strip is showing the next rows
+           *  scrolled by visibly BELOW the pinned bar. The skirt below covers
+           *  that gap with a real element, not a shadow: a shadow would hide the
+           *  rows but still let a tap land on a hidden "or I meant" button. */}
           <div style={{ position: "sticky", bottom: -12, marginTop: 10, padding: "10px 0 12px", background: "#fff", borderTop: "2px solid #f1ecfb" }}>
+            <div aria-hidden style={{ position: "absolute", left: 0, right: 0, top: "100%", height: 56, background: "#fff" }} />
             <button type="button" data-testid="doodle-audit-finish" style={{ ...(changed ? GREEN : BIG), ...(allReviewed && !teaching ? {} : OFF) }} disabled={!allReviewed || teaching} onClick={finish}>
               {teaching ? "Saving…" : changed ? `⚡ Teach again (${changed} label${changed > 1 ? "s" : ""} changed)` : "✅ Finish my audit (no changes needed)"}
             </button>

@@ -44,6 +44,13 @@
         "beats": [
           {
             "type": "story",
+            "image": "/tiny/doodle/beats/l3-become-the-tester.jpg",
+            "caption": "Now you are the tester.",
+            "say": "A tester finds out what really happens. No hoping. We look, and we write down what we see.",
+            "teacherNote": "Set the tone: we are finding out, not proving it is good."
+          },
+          {
+            "type": "story",
             "say": "You taught your picture learner. Now you become its tester. Concy has a question: what really happens with a drawing it has never seen?",
             "explainer": {
               "term": "🔍 You taught it. Now test it.",
@@ -148,7 +155,13 @@
           "Draw another circle, a new way",
           "Draw another triangle, a new way"
         ],
-        "k": 1
+        "k": 1,
+        "expects": [
+          "circle",
+          "triangle",
+          "circle",
+          "triangle"
+        ]
       },
       "success": "Four fresh drawings judged on the same learner; the record shows what happened, match or not.",
       "intendedSolution": "Draw, Guess, judge, four times. Unclear stays unclear. Nothing gets deleted.",
@@ -164,6 +177,13 @@
         "title": "Make four fair tries",
         "body": "",
         "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/doodle/beats/l3-four-fair-tries.jpg",
+            "caption": "Four fair tries.",
+            "say": "Two new circles and two new triangles, each one drawn a new way. Keep them out of the trays.",
+            "teacherNote": "Point at the four different cards. A copy is not a new try."
+          },
           {
             "type": "demo",
             "say": "Make two new drawings for each group. Keep them out of the teaching trays. Run the same learner on all four and judge each one.",
@@ -333,6 +353,13 @@
         "body": "",
         "beats": [
           {
+            "type": "story",
+            "image": "/tiny/doodle/beats/l3-confusion-card.jpg",
+            "caption": "Keep what really happened.",
+            "say": "Pick one try to keep. Say what you noticed. Say what you would try next.",
+            "teacherNote": "The card keeps the drawing and the guess, not just a score."
+          },
+          {
             "type": "demo",
             "say": "Keep the picture, not just a score. Pick one try. Say what you noticed. Say what you would try next. If every try matched, your card says so.",
             "explainer": {
@@ -465,6 +492,13 @@
         "title": "Your honest notebook",
         "body": "",
         "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/doodle/beats/l3-notebook-truth.jpg",
+            "caption": "Your honest notebook!",
+            "say": "Your notebook keeps what really happened, even the surprises. That is what a good tester does.",
+            "teacherNote": "Praise honest notes, especially the ones that show a mistake."
+          },
           {
             "type": "celebrate",
             "say": "You saved what really happened, matches and misses. Your next question is saved too.",

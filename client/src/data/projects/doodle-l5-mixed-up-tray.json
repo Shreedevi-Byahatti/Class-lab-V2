@@ -44,6 +44,13 @@
         "beats": [
           {
             "type": "story",
+            "image": "/tiny/doodle/beats/l5-inspect-before-repair.jpg",
+            "caption": "Look before you fix.",
+            "say": "One card is in the wrong tray. Before you change anything, look closely at every card.",
+            "teacherNote": "Point at the odd card, but ask them to look at all of them first."
+          },
+          {
+            "type": "story",
             "say": "An example can have the wrong label. That is different from a wobbly drawing. Ask what the maker meant, then check the label.",
             "explainer": {
               "term": "🕵️ An example can have the wrong label",
@@ -258,6 +265,13 @@
         "body": "",
         "beats": [
           {
+            "type": "story",
+            "image": "/tiny/doodle/beats/l5-audit-my-tray.jpg",
+            "caption": "Check every card.",
+            "say": "Look at each card, one by one. Does its name say what you meant? Fix only a real mistake.",
+            "teacherNote": "A wobbly drawing with the right name is not a mistake."
+          },
+          {
             "type": "demo",
             "say": "Look at each drawing you saved. Does the label say what you meant? Repair a real mismatch, or say it looks right. Teach again only if something changed. Then test twice.",
             "explainer": {
@@ -464,6 +478,13 @@
         "title": "A checked collection",
         "body": "",
         "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/doodle/beats/l5-checked-collection.jpg",
+            "caption": "A checked collection!",
+            "say": "You looked at every card. Now you know your trays say what you meant.",
+            "teacherNote": "Checking and changing nothing is real work too. Say so."
+          },
           {
             "type": "celebrate",
             "say": "You checked before changing. Your record says exactly what you found. Changed, or checked and clean. Both are real work.",
