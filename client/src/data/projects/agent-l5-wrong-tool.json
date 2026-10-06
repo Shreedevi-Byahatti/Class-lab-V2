@@ -1,6 +1,6 @@
 {
   "id": "agent-l5-wrong-tool",
-  "status": "teacher-preview",
+  "status": "published",
   "title": "When It Does Not Call Your Tool 🧯",
   "subtitle": "Sometimes it asks a question instead. Sometimes it calls something your code has never heard of. Both break an agent that assumed.",
   "ageBand": "6-8",
