@@ -761,8 +761,8 @@ export function ProjectWorkspacePage() {
     //   • assets    a picture they uploaded or generated
     //   • outputs   a file their program wrote
     //   • seedAssets  art the LESSON stages for them (the comic's hero.png) —
-    //     missed on the first cut, which collapsed the panel on comic-origin
-    //     and hero-comic-studio where production opened it, and the upload CTA
+    //     missed on the first cut, which collapsed the panel on
+    //     hero-comic-studio where production opened it, and the upload CTA
     //     lives inside that panel
     //   • files     a runtime:"web" lesson's own app files (planner-blocks),
     //     which ARE the artifact there, not scaffolding
