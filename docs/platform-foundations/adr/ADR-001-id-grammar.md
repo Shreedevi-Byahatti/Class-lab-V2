@@ -24,3 +24,23 @@ after that is a data migration across live tables.
 
 Renames are display-layer only (`title`, labels) and always free. If an id must truly die,
 the path is: new id + alias entry + background data migration — never an in-place rename.
+
+## Exceptions
+
+The freeze protects ids that live tables depend on. An id that no room, unlock or student
+progress row ever held can be removed outright: delete it from the lock and write it here.
+An alias is wrong for such an id. Aliases are for renames, and they would move the old
+lesson's saved work into a different lesson.
+
+- **`comic-origin`** (removed 2026-10-06). It was the first Grade 7-8 comic lesson, replaced by
+  `hero-comic-studio`, a different lesson rather than a rename. It was never published:
+  it was untagged from 07-27, then `teacher-preview` from 08-09 and `draft` from 08-10.
+  Prod rows were checked read-only on 2026-10-06:
+  - `classes.project_id`: 0
+  - `unlocked_projects`: 0
+  - `student_progress`: 0
+
+  These rows still hold the id, and they are left as history:
+  - 9 teacher `project_states` rows (the Portfolio skips lessons that no longer exist);
+  - 31 `library_assets.source_project_id` rows (the teachers' own images, still in their Library);
+  - 11 `bug_reports`.

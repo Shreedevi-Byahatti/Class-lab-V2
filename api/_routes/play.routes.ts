@@ -25,7 +25,9 @@ import {
   CreditsUnavailable,
   CREDIT_KEY_RE,
   REFUNDABLE_OPS,
+  SPENT_BY_STUDENT,
 } from "../_utils/studentCredits.js";
+import { chargeAi, refundAi, withDeadline, NOT_ENOUGH_CREDITS, CHAT_DEADLINE_MS, IMAGE_DEADLINE_MS, type AiCharge } from "../_utils/aiCharge.js";
 import { CREDIT_OPS } from "../_utils/creditCosts.js";
 
 const HOUR = 60 * 60 * 1000;
@@ -380,7 +382,9 @@ router.post("/credits/refund", requireStudent, async (req, res) => {
   if (!parsed.success) return res.status(400).json({ error: "invalid request body" });
   const { op, key, reason } = parsed.data;
   try {
-    const r = await refundStudentCredits(req.student!, op, key, reason ?? null);
+    // Only the app's own /credits/spend charges: a charge an AI route made is
+    // refunded by that route when its call fails, never on a client's word.
+    const r = await refundStudentCredits(req.student!, op, key, reason ?? null, { onlyBy: SPENT_BY_STUDENT });
     if (r.status === "not_found") return res.status(404).json({ error: "no_such_spend", balance: r.balance });
     res.json(r);
   } catch (e) {
@@ -404,6 +408,26 @@ router.post("/report", requireStudent, async (req, res) => {
 // ── POST /api/play/ai/image — the kid-facing paint/sticker blocks ────
 // Uses the SERVER's provider keys (students have no settings). Cost is
 // recorded as an ai_call event; per-student caps land in the next chunk.
+/** Marks a request the app charges for (the picture wizard, the rocket/kit
+ *  paint, the Concy chat panel). The server charges BEFORE calling the
+ *  provider and refunds if the call fails (aiCharge.ts). Absent = not charged
+ *  here, as before: Blockly AI blocks on Run, and any tab still running the
+ *  old app (which charged through /credits/spend instead). */
+const CreditMark = z.object({ key: z.string().regex(CREDIT_KEY_RE) }).optional();
+
+/** A charged call the server will not run. true = answered. */
+function refuseCharge(res: Response, charge: AiCharge): boolean {
+  if (charge.status === "insufficient") {
+    res.status(402).json({ error: NOT_ENOUGH_CREDITS, reason: "not_enough_credits", balance: charge.balance, cost: charge.cost });
+    return true;
+  }
+  if (charge.status === "key_used") {
+    res.status(409).json({ error: "That request was already used. Please try again.", reason: "credit_key_used", balance: charge.balance });
+    return true;
+  }
+  return false;
+}
+
 const PlayImageBody = z.object({
   prompt: z.string().min(1).max(1000),
   filename: z.string().min(1).max(200),
@@ -416,6 +440,7 @@ const PlayImageBody = z.object({
    *  it); when a demo client tags the request the server rejects a foreign
    *  project, so a demo student can only spend AI on their own room lesson. */
   projectId: z.string().min(1).optional(),
+  credit: CreditMark,
 });
 
 router.post("/ai/image", requireStudent, async (req, res) => {
@@ -455,6 +480,11 @@ router.post("/ai/image", requireStudent, async (req, res) => {
     const falKey = process.env.FAL_KEY ?? "";
     if (!falKey) throw new Error("image generation not configured (FAL_KEY missing)");
 
+    // Credits: a charged picture is paid for here, BEFORE the provider is
+    // called; students always get the basic model, so it is "image-basic".
+    const charge = await chargeAi(req.student!, "image-basic", body.credit, `picture: ${body.filename}`.slice(0, 160));
+    if (refuseCharge(res, charge)) return;
+
     // Pre-reserve max image cost so concurrent requests for the same
     // student see the inflated counter and the cap actually caps.
     // Without this, N parallel /ai/image calls all pass the read above
@@ -463,26 +493,34 @@ router.post("/ai/image", requireStudent, async (req, res) => {
     const refund = reserveSpend(req.student!.id, req.student!.teacherId, IMAGE_RESERVATION_CENTS);
 
     let result;
-    try {
-      result = await generateImage({
-        prompt: body.prompt,
-        imageUrls: body.imageUrls,
-        aspectRatio: body.aspectRatio,
-        transparent: body.transparent,
-        falKey,
-      });
-    } catch (genErr) {
-      refund();
-      throw genErr;
-    }
+    let stored;
     // ONE timestamp for the path and the id: GET /outputs rebuilds the id from
     // the stored name ({ts}-{filename}), so the id the progress blob keeps
     // resolves again after a reload (it used two Date.now() calls, ms apart).
     const stamp = Date.now();
-    const stored = await downloadAndStoreImage(
-      result.url,
-      `students/${req.student!.id}/${req.student!.projectId}/${stamp}-${body.filename}`,
-    ).catch((storeErr) => { refund(); throw storeErr; });
+    try {
+      // ended before the app's own timeout, so a slow picture fails HERE and
+      // is refunded, rather than arriving after the app stopped listening
+      ({ result, stored } = await withDeadline((async () => {
+        const result = await generateImage({
+          prompt: body.prompt,
+          imageUrls: body.imageUrls,
+          aspectRatio: body.aspectRatio,
+          transparent: body.transparent,
+          falKey,
+        });
+        const stored = await downloadAndStoreImage(
+          result.url,
+          `students/${req.student!.id}/${req.student!.projectId}/${stamp}-${body.filename}`,
+        );
+        return { result, stored };
+      })(), IMAGE_DEADLINE_MS, "That picture took too long. Please try again."));
+    } catch (genErr) {
+      refund();
+      // no picture reached the child, so the credits go back
+      await refundAi(req.student!, charge, "picture failed");
+      throw genErr;
+    }
     // Refund the reservation and book the actual cost — keeps the counter
     // accurate when actual diverges from the estimate.
     refund();
@@ -505,6 +543,7 @@ router.post("/ai/image", requireStudent, async (req, res) => {
         created_at: new Date().toISOString(),
       },
       costCents: result.costCents,
+      ...(charge.status === "charged" ? { credits: { balance: charge.balance } } : {}),
     });
   } catch (e: any) {
     const raw = String(e?.message ?? "failed");
@@ -538,6 +577,7 @@ const PlayChatBody = z.object({
    *  it); when a demo client tags the request the server rejects a foreign
    *  project, so a demo student can only spend AI on their own room lesson. */
   projectId: z.string().min(1).optional(),
+  credit: CreditMark,
 });
 
 router.post("/ai/chat", requireStudent, async (req, res) => {
@@ -574,13 +614,21 @@ router.post("/ai/chat", requireStudent, async (req, res) => {
     const openaiKey = process.env.OPENAI_API_KEY ?? "";
     if (!openaiKey) throw new Error("chat not configured (OPENAI_API_KEY missing)");
 
+    // Credits: a charged chat message is paid for here, before the call.
+    const charge = await chargeAi(req.student!, "ai-chat", body.credit, "Concy chat");
+    if (refuseCharge(res, charge)) return;
+
     const CHAT_RESERVATION_CENTS = 1;
     const refund = reserveSpend(req.student!.id, req.student!.teacherId, CHAT_RESERVATION_CENTS);
     let r;
     try {
-      r = await chat({ ...body, openaiKey });
+      const { credit: _credit, ...chatArgs } = body;
+      // ended before the app's own timeout, so a slow reply fails HERE and is
+      // refunded, rather than arriving after the app stopped listening
+      r = await withDeadline(chat({ ...chatArgs, openaiKey }), CHAT_DEADLINE_MS, "Concy took too long to answer. Please try again.");
     } catch (chatErr) {
       refund();
+      await refundAi(req.student!, charge, "chat failed");
       throw chatErr;
     }
     refund();
@@ -590,7 +638,7 @@ router.post("/ai/chat", requireStudent, async (req, res) => {
       type: "ai_call",
       payload: { kind: "chat", costCents: r.costCents },
     }).then(({ error }) => { if (error) console.warn("[play] ai event failed:", error.message); });
-    res.json(r);
+    res.json({ ...r, ...(charge.status === "charged" ? { credits: { balance: charge.balance } } : {}) });
   } catch (e: any) {
     res.status(400).json({ error: e?.message ?? "failed" });
   }

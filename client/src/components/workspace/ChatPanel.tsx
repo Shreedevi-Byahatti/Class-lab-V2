@@ -38,8 +38,8 @@ export function ChatPanel({
   const messages = useStore((s) => s.projects[projectId]?.chatMessages ?? []);
   const appendChat = useStore((s) => s.appendChat);
   const clearChat = useStore((s) => s.clearChat);
-  const spendCredits = useStore((s) => s.spendCredits);
-  const refundCredits = useStore((s) => s.refundCredits);
+  const beginAiCharge = useStore((s) => s.beginAiCharge);
+  const endAiCharge = useStore((s) => s.endAiCharge);
   const userAvatarId = useStore((s) => s.profile.avatarId);
   // Right-click → "Help me understand" / "Debug this" hands off here.
   const chatPrefill = useStore((s) => s.chatPrefill);
@@ -72,7 +72,8 @@ export function ChatPanel({
   async function send(textOverride?: string) {
     const trimmed = (textOverride ?? input).trim();
     if (!trimmed || busy) return;
-    if (!spendCredits("ai-chat")) {
+    const charge = beginAiCharge("ai-chat");
+    if (!charge.ok) {
       setErr(`Not enough credits, chat costs ${CREDIT_COST["ai-chat"]}.`);
       return;
     }
@@ -123,10 +124,12 @@ export function ChatPanel({
           currentCode: currentTaskCode,
           extra: extraContext,
         },
+        creditKey: charge.creditKey,
       });
+      endAiCharge("ai-chat", charge.creditKey, { ok: true, balance: r.credits?.balance });
       appendChat(projectId, { role: "assistant", content: r.reply, ts: Date.now() });
     } catch (e: any) {
-      refundCredits("ai-chat", "Chat failed");
+      endAiCharge("ai-chat", charge.creditKey, { ok: false, error: e }, "Chat failed");
       setErr(e?.message ?? "Chat failed");
     } finally {
       setBusy(false);

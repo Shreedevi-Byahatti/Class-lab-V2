@@ -134,11 +134,19 @@ export function storedCreditKey(op: CreditOp, key: string): string {
 /** Charge one action at the server's price. A free action is never
  *  written. `key` makes the charge idempotent: a lesson unlock uses the
  *  lesson id, so the same lesson is never charged twice, on any device. */
+/** Who wrote a spend row. "student" = the app's /credits/spend; "ai-route" =
+ *  an AI route charging before it calls the provider (aiCharge.ts). The
+ *  difference matters for refunds: only the route that made a charge may
+ *  give it back, so a client cannot refund a picture it already received. */
+export const SPENT_BY_STUDENT = "student";
+export const SPENT_BY_AI_ROUTE = "ai-route";
+
 export async function spendStudentCredits(
   s: CreditStudent,
   op: CreditOp,
   key: string | null,
   reason: string | null,
+  by: string = SPENT_BY_STUDENT,
 ): Promise<ApplyResult & { cost: number }> {
   const cost = CREDIT_COST[op];
   if (!cost) {
@@ -146,36 +154,40 @@ export async function spendStudentCredits(
     return { status: "applied", balance, cost: 0 };
   }
   await ensureGrants(s);
-  const r = await apply(s.id, -cost, op, reason, key ? storedCreditKey(op, key) : null, "student");
+  const r = await apply(s.id, -cost, op, reason, key ? storedCreditKey(op, key) : null, by);
   return { ...r, cost };
 }
 
-/** Give back ONE earlier spend, found by its key. Refunds only what that
- *  spend took, only once, and only the student's own spend: nothing here
- *  can add credits that were not first taken. */
 /** The actions the app refunds when their generation fails. A lesson unlock
  *  is deliberately NOT here: refunding one would leave its spend row in
  *  place, so the lesson would read as paid forever at no cost. */
 export const REFUNDABLE_OPS = ["image-basic", "image-premium", "video-fast-5s", "video-pro-5s", "video-fast-10s", "video-pro-10s", "ai-chat", "ai-code"] as const satisfies readonly CreditOp[];
 
+/** Give back ONE earlier spend, found by its key. Refunds only what that
+ *  spend took, only once, and only the student's own spend: nothing here
+ *  can add credits that were not first taken. `onlyBy` limits it to spends
+ *  written by that writer: the public /credits/refund route passes
+ *  SPENT_BY_STUDENT, so a charge an AI route made can only be refunded by
+ *  that route, when its own call fails. */
 export async function refundStudentCredits(
   s: CreditStudent,
   op: (typeof REFUNDABLE_OPS)[number],
   key: string,
   reason: string | null,
+  opts: { onlyBy?: string; by?: string } = {},
 ): Promise<ApplyResult | { status: "not_found"; balance: number }> {
   const stored = storedCreditKey(op, key);
   const { data, error } = await supabaseAdmin
     .from("student_credit_ledger")
-    .select("delta, op")
+    .select("delta, op, created_by")
     .eq("student_id", s.id)
     .eq("key", stored)
     .maybeSingle();
   if (error) throw dbError(error);
-  const spend = data as { delta: number; op: string } | null;
-  if (!spend || spend.delta >= 0) {
+  const spend = data as { delta: number; op: string; created_by: string } | null;
+  if (!spend || spend.delta >= 0 || (opts.onlyBy && spend.created_by !== opts.onlyBy)) {
     const { balance } = await getStudentCredits(s);
     return { status: "not_found", balance };
   }
-  return apply(s.id, -spend.delta, "refund", reason ?? `${spend.op} refunded`, `refund:${stored}`, "student");
+  return apply(s.id, -spend.delta, "refund", reason ?? `${spend.op} refunded`, `refund:${stored}`, opts.by ?? SPENT_BY_STUDENT);
 }
