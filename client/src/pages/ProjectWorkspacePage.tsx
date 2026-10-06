@@ -196,7 +196,7 @@ export function ProjectWorkspacePage() {
   const projectVisible =
     VISIBLE_PROJECT_IDS.has(projectId) &&
     // Content-safety (P2.1): a student never opens a teacher-preview / draft
-    // lesson (e.g. comic-origin — Grade 7-8 Python + real AI spend), by grid OR
+    // lesson (e.g. Grade 7-8 Python + real AI spend), by grid OR
     // deep-link. Teachers / sandbox are unaffected (published = student-visible).
     !(isStudentSession() && !isStudentVisible(projectId)) &&
       // NOTE: there is deliberately NO "a demo student may only open their own

@@ -28,7 +28,6 @@ import { BLIP_L8_SLIDES, BLIP_L8_CONCEPT_CHIPS } from "./blip-l8-ghost-map-slide
 import { BLIP_L9_SLIDES, BLIP_L9_CONCEPT_CHIPS } from "./blip-l9-drop-day-slides";
 import { CANDY_SLIDES, CANDY_CONCEPT_CHIPS } from "./candy-shop-combos-slides";
 import { WORLDCUP_SLIDES, WORLDCUP_CONCEPT_CHIPS } from "./world-cup-penalties-slides";
-import { COMIC_DEMO_SLIDES, COMIC_DEMO_CONCEPT_CHIPS } from "./comic-origin-slides";
 import { ARCHERY_SLIDES, ARCHERY_CHIPS } from "./archery-slides";
 import { TTM_SLIDES, TTM_CHIPS } from "./times-table-machine-slides";
 import { ROBO_JR_SLIDES, ROBO_JR_CONCEPT_CHIPS } from "./robo-junior-slides";
@@ -170,15 +169,6 @@ const WORLDCUP: Onboarding = {
   kicker: "Code every kick, win the World Cup",
   storyLabel: "World Cup Shootout",
   ctaLabel: "Take the first kick! ⚽",
-};
-
-const COMIC_DEMO: Onboarding = {
-  slides: COMIC_DEMO_SLIDES,
-  chips: COMIC_DEMO_CONCEPT_CHIPS,
-  titleEmoji: "🦸",
-  kicker: "Make a comic starring YOU",
-  storyLabel: "Your Origin Story",
-  ctaLabel: "Create my hero! 🦸",
 };
 
 const ARCHERY: Onboarding = {
@@ -406,7 +396,6 @@ export function getOnboarding(projectId: string): Onboarding | null {
   if (projectId === "pizza-fractions") return PIZZA;
   if (projectId === "candy-shop-combos") return CANDY;
   if (projectId === "world-cup-penalties") return WORLDCUP;
-  if (projectId === "comic-origin") return COMIC_DEMO;
   if (projectId === "archery-game") return ARCHERY;
   if (projectId === "times-table-machine") return TTM;
   if (projectId === "probability-claims-g7") return PROB;

@@ -264,7 +264,6 @@
       "audience": "demo",
       "title": "Python Studio",
       "lessonIds": [
-        "comic-origin",
         "hero-comic-studio"
       ]
     },
@@ -878,38 +877,6 @@
       ]
     },
     {
-      "id": "comic-origin",
-      "title": "The Origin of YOU 🦸",
-      "subtitle": "Design your hero and code a comic book, in real Python!",
-      "ageBand": "7-8",
-      "estimatedMinutes": 45,
-      "thumbnail": "/fallbacks/cover.png",
-      "stage": null,
-      "sidebarMode": "codeLab",
-      "status": "draft",
-      "taskCount": 9,
-      "concepts": [
-        "batch-vs-single-call",
-        "export-formats",
-        "file-io",
-        "input-vs-output",
-        "loops-for",
-        "pixel-coords",
-        "prompt-anatomy",
-        "typography"
-      ],
-      "memberships": [
-        {
-          "course": "coding",
-          "curriculum": "coding-g7-8-demo",
-          "module": "python-studio",
-          "audience": "demo",
-          "gradeBand": "7-8",
-          "order": 1
-        }
-      ]
-    },
-    {
       "id": "hero-comic-studio",
       "title": "Code Your Hero Comic 🦸",
       "subtitle": "Design your own hero, then write real Python that draws and prints your comic book.",
@@ -938,7 +905,7 @@
           "module": "python-studio",
           "audience": "demo",
           "gradeBand": "7-8",
-          "order": 2
+          "order": 1
         }
       ]
     },

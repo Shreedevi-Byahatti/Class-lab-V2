@@ -937,59 +937,6 @@
     ]
   },
   {
-    "id": "comic-origin",
-    "tasks": [
-      {
-        "id": "origin-sheet",
-        "conceptIds": [
-          "input-vs-output"
-        ]
-      },
-      {
-        "id": "summon-hero",
-        "conceptIds": [
-          "prompt-anatomy"
-        ]
-      },
-      {
-        "id": "signal-lock",
-        "conceptIds": [
-          "batch-vs-single-call"
-        ]
-      },
-      {
-        "id": "first-code",
-        "conceptIds": [
-          "file-io"
-        ]
-      },
-      {
-        "id": "cut-panels",
-        "conceptIds": [
-          "pixel-coords"
-        ]
-      },
-      {
-        "id": "loop-seal",
-        "conceptIds": [
-          "loops-for"
-        ]
-      },
-      {
-        "id": "sign-cover",
-        "conceptIds": [
-          "typography"
-        ]
-      },
-      {
-        "id": "bind-book",
-        "conceptIds": [
-          "export-formats"
-        ]
-      }
-    ]
-  },
-  {
     "id": "coord-city-g5",
     "tasks": [
       {

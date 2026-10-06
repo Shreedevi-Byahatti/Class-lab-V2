@@ -60,7 +60,11 @@ export function PortfolioPage() {
       source: existing ? "both" : "local",
     });
   }
-  const cards = Array.from(byId.values()).sort((a, b) => {
+  // A saved project whose lesson no longer exists (comic-demo, comic-lab,
+  // comic-origin) would be a card that opens "This project isn't available".
+  // Skip it; its spend still counts in the total below.
+  const all = Array.from(byId.values());
+  const cards = all.filter((c) => getLesson(c.project_id)).sort((a, b) => {
     // Completed first (most recently completed at top), then in-progress.
     if (a.completedAt && b.completedAt) return b.completedAt - a.completedAt;
     if (a.completedAt) return -1;
@@ -70,7 +74,7 @@ export function PortfolioPage() {
 
   const done = cards.filter((c) => c.completedAt);
   const wip  = cards.filter((c) => !c.completedAt);
-  const totalSpent = cards.reduce((s, c) => s + c.costCents, 0);
+  const totalSpent = all.reduce((s, c) => s + c.costCents, 0);
 
   return (
     <div className="h-full overflow-y-auto" style={{ backgroundColor: "var(--ctp-base)" }}>
