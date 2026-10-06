@@ -6,6 +6,7 @@
   "ageBand": "6-8",
   "estimatedMinutes": 45,
   "sidebarMode": "codeLab",
+  "quickCheck": "gate",
   "outcomes": {
     "skills": [
       "Build all five interaction states before the feature works",
@@ -54,9 +55,9 @@
         "ai-engineering"
       ],
       "language": "python",
-      "instructions": "Write render(state) so it prints something useful for all five states. Then Run.",
+      "instructions": "Write render(state) so it prints a real sentence for each of the five states. Then Run.",
       "starterCode": "STATES = [\"idle\", \"thinking\", \"done\", \"wrong\", \"failed\"]\n\ndef render(state):\n    # YOUR TURN: one branch per state, and a real sentence in each.\n    # The model is not wired up yet, and that is on purpose.\n    return \"\"\n\nfor s in STATES:\n    print(s, \"->\", render(s))\n",
-      "validator": "require_def:render && require_construct:if && stdout_contains_all:idle,thinking,done,wrong,failed",
+      "validator": "require_def:render && stdout_regex:^(?=[\\s\\S]*(?:^|\\n)idle -> \\S[^\\n]{7,})(?=[\\s\\S]*(?:^|\\n)thinking -> \\S[^\\n]{7,})(?=[\\s\\S]*(?:^|\\n)done -> \\S[^\\n]{7,})(?=[\\s\\S]*(?:^|\\n)wrong -> \\S[^\\n]{7,})(?=[\\s\\S]*(?:^|\\n)failed -> \\S[^\\n]{7,})",
       "intendedSolution": "STATES = [\"idle\", \"thinking\", \"done\", \"wrong\", \"failed\"]\n\ndef render(state):\n    if state == \"idle\":\n        return \"Paste your note and press Tidy.\"\n    if state == \"thinking\":\n        return \"Tidying your note, about three seconds.\"\n    if state == \"done\":\n        return \"Here is your tidy note. Keep it or undo it.\"\n    if state == \"wrong\":\n        return \"That does not look right. Undo puts your note back.\"\n    if state == \"failed\":\n        return \"Tidying is not working just now. Your note is safe below.\"\n    return \"Unknown state.\"\n\nfor s in STATES:\n    print(s, \"->\", render(s))\n",
       "theory": {
         "title": "Write the unhappy paths first",
@@ -69,7 +70,8 @@
       "cta": {
         "action": "open-editor",
         "label": "Open five-states.py"
-      }
+      },
+      "failHint": "every one of the five states needs a real sentence after its arrow, like: idle -> Paste your note and press Tidy."
     },
     {
       "id": "undo-it",
@@ -82,7 +84,7 @@
       "language": "python",
       "instructions": "Keep the original note, and make undo() put it back. Then Run.",
       "starterCode": "original = \"milk eggs, call gran, bins tues\"\ncurrent = original\n\ndef tidy(note):\n    return \"To-do: milk, eggs, gran, bins\"\n\ncurrent = tidy(current)\nprint(\"AFTER TIDY:\", current)\n\n# YOUR TURN: write undo() so the user gets their own words back.\n\nprint(\"AFTER UNDO:\", current)\n",
-      "validator": "require_def:undo && stdout_contains_all:UNDONE:,milk eggs, call gran, bins tues",
+      "validator": "require_def:undo && stdout_regex:AFTER UNDO: milk eggs, call gran, bins tues",
       "intendedSolution": "original = \"milk eggs, call gran, bins tues\"\ncurrent = original\n\ndef tidy(note):\n    return \"To-do: milk, eggs, gran, bins\"\n\ncurrent = tidy(current)\nprint(\"AFTER TIDY:\", current)\n\ndef undo():\n    print(\"UNDONE: put the original back\")\n    return original\n\ncurrent = undo()\nprint(\"AFTER UNDO:\", current)\n",
       "theory": {
         "title": "Undo beats accuracy",
@@ -95,7 +97,8 @@
       "cta": {
         "action": "open-editor",
         "label": "Open undo-it.py"
-      }
+      },
+      "failHint": "after undo, the AFTER UNDO: line must show the note exactly as the user wrote it."
     },
     {
       "id": "card-line",

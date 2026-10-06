@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { isCheckCleared, onQuizAnswer } from "@/lib/quizProgress";
 import { lazyRetry } from "@/lib/lazyRetry";
 import { LevelCompleteSplash } from "@/components/workspace/LevelCompleteSplash";
 import { ChapterCompleteSplash } from "@/components/workspace/ChapterCompleteSplash";
@@ -270,6 +271,10 @@ export function ProjectWorkspacePage() {
   const setCurrentTask = useStore((s) => s.setCurrentTask);
   const markTaskComplete = useStore((s) => s.markTaskComplete);
   const unmarkTaskComplete = useStore((s) => s.unmarkTaskComplete);
+  // A saved quick-check answer re-renders the workspace, so every completing
+  // path below reads the gate fresh (see schema.ts quickCheck).
+  const [, setQuizTick] = useState(0);
+  useEffect(() => onQuizAnswer(() => setQuizTick((n) => n + 1)), []);
   const markCheckpointSeen = useStore((s) => s.markCheckpointSeen);
   const startTimer = useStore((s) => s.startTimer);
   const stopTimer = useStore((s) => s.stopTimer);
@@ -742,8 +747,9 @@ export function ProjectWorkspacePage() {
   const filesAutoOpenedFor = useRef<string | null>(null);
   useEffect(() => {
     if (lesson?.sidebarMode !== "codeLab") return;
-    // Never for a lesson with no files or assets at all (blocks + slides, e.g.
-    // the Times-Table Machine): the panel is not even rendered there.
+    // A lesson with no files at all never shows the panel (lessonUsesFiles,
+    // Suneet 2026-09-25: default closed, enabled only where there is a file
+    // to open or assets involved), so there is nothing to open.
     if (!lessonUsesFiles) return;
     // Already auto-opened once this visit: never again, so a child who
     // collapses it afterwards keeps it collapsed however many files the next
@@ -774,7 +780,7 @@ export function ProjectWorkspacePage() {
     if (!useStore.getState().leftSidebarOpen) {
       useStore.setState({ leftSidebarOpen: true });
     }
-  }, [lesson?.sidebarMode, lessonUsesFiles, lesson?.seedAssets?.length, lesson?.files?.length,
+  }, [lesson?.sidebarMode, lesson?.seedAssets?.length, lesson?.files?.length, lessonUsesFiles,
       projectId, project?.assetIds?.length, project?.outputIds?.length]);
 
   function selectTask(taskId: string) {
@@ -940,6 +946,8 @@ export function ProjectWorkspacePage() {
     // back out. Declared here, not inside the try, so the cleanup can see it.
     // A step with no cassette never installs and never cleans up.
     let installedAgentRuntime = false;
+    // The run's AgentSession, kept so grading can read which tools executed.
+    let agentSession: AgentSession | null = null;
     // runtime:"web": entirely separate assemble→preview→grade path. Early return
     // so the Python runner below is never touched for web lessons (and vice-versa
     // for the comic + all existing lessons, which have no `runtime`).
@@ -1143,7 +1151,8 @@ export function ProjectWorkspacePage() {
           return;
         }
         const py = await getPyodide();
-        await installAgentRuntime(py, new AgentSession({ mode: "replay", cassette }));
+        agentSession = new AgentSession({ mode: "replay", cassette });
+        await installAgentRuntime(py, agentSession);
         installedAgentRuntime = true;
       }
 
@@ -1243,6 +1252,8 @@ export function ProjectWorkspacePage() {
       if (result.ok && activeTaskDef?.validator) {
         const verdict = await gradeSolution(activeTaskDef.validator, {
           stdout: result.stdout,
+          // which tools actually executed, for tool_ran / tool_not_run
+          toolsRan: agentSession?.ranTools,
           // The pixel ops (png_quadrants, png_diff_bands) only accept a subject
           // this run wrote, so a stale correct artifact can't carry a no-write run.
           producedNames: result.newFiles.map((f) => f.name),
@@ -1330,7 +1341,8 @@ export function ProjectWorkspacePage() {
             ...c,
             {
               kind: "info",
-              text: `Not done yet, ${verdict.message ?? "your code ran, but it doesn't meet this step's goal."} Tap ✨ AI next to Run if you want help, then Run again.`,
+              // A failed regex cannot explain itself; the step's own hint can.
+              text: `Not done yet, ${(verdict.op === "stdout_regex" && activeTaskDef.failHint) || verdict.message || "your code ran, but it doesn't meet this step's goal."} Tap ✨ AI next to Run if you want help, then Run again.`,
               ts: Date.now(),
             },
           ]);
@@ -1490,6 +1502,12 @@ export function ProjectWorkspacePage() {
         return;
       }
       case "next": {
+        // A gated quick check that is not cleared: complete nothing, and show
+        // the page the check is on instead.
+        if (lesson?.quickCheck === "gate" && task.theory?.check && !isCheckCleared(projectId, task.id)) {
+          setActiveTabId(PSEUDO_TAB.concepts);
+          return;
+        }
         // Advance to the next task. A "next" step is a teach/read page (no
         // block canvas), so mark it done + unlock its concepts here too — the
         // rail Continue button then records real progress (completion + concept
@@ -2246,7 +2264,9 @@ export function ProjectWorkspacePage() {
         !leaving.task.blockCanvas &&
         !leaving.task.stageType &&
         (!leaving.task.cta || leaving.task.cta.action === "next");
-      if (idx > currentConceptIdx && leavingIsReadPage && leaving) {
+      const leavingChecked =
+        !leaving || lesson.quickCheck !== "gate" || !leaving.task.theory?.check || isCheckCleared(projectId, leaving.task.id);
+      if (idx > currentConceptIdx && leavingIsReadPage && leaving && leavingChecked) {
         const lt = leaving.task;
         if (!(project?.completedTaskIds ?? []).includes(lt.id)) {
           stopTimer(projectId, lt.id);
@@ -2307,6 +2327,7 @@ export function ProjectWorkspacePage() {
         })()}
         immersive={!!lesson.immersiveBeats}
         showFinish={lesson.sidebarMode === "codeLab"}
+        checkGate={lesson.quickCheck === "gate"}
         showNarration={lesson.sidebarMode === "codeLab" || lesson.showNarration === true}
         slideDensity={lesson.slideLayout === "filled" ? "filled" : undefined}
         finishLabel={(() => {
@@ -2413,6 +2434,9 @@ export function ProjectWorkspacePage() {
               // the file (like the rail's "Open <file>" button). Completion still
               // comes from Running the code, so do NOT mark done here.
               handleTaskCta(act, t);
+            } else if (lesson.quickCheck === "gate" && t.theory?.check && !isCheckCleared(projectId, t.id)) {
+              // gated check not cleared: the page's button is disabled; refuse here too
+              return;
             } else {
               stopTimer(projectId, t.id);
               markTaskComplete(projectId, t.id);

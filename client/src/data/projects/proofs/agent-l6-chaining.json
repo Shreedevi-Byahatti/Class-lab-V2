@@ -1,0 +1,46 @@
+{
+  "_about": "Programs that prove each code step checks the IDEA, not the output. mustFail must RUN and be REFUSED; mustPass must be ACCEPTED. Run through the real grader and cassettes by scripts/eval-agent.mjs; coverage enforced by scripts/proofs-coverage-check.mjs (validate:lessons). Seeded from the 2026-09-24 played review (docs/ai-studio/g6-8/qa-2026-09-24-benchmark.md).",
+  "lesson": "agent-l6-chaining",
+  "steps": {
+    "build-chain": {
+      "mustFail": [
+        {
+          "why": "a loop that NEVER feeds the previous answer forward (no chain at all)",
+          "code": "from classlab import ai\nsteps = [\n    (\"PLAN\", \"PLAN the job: watering the plants. List what is involved.\"),\n    (\"DO\", \"DO the next step.\"),\n    (\"CHECK\", \"CHECK the work.\"),\n]\nfor label, prompt in steps:\n    print(label + \":\", await ai.ask(prompt))\n",
+          "knownGap": "ACCEPTED: this non-answer skips the step's idea and passes — the gate checks the output, not the idea (review §6 ii)"
+        },
+        {
+          "why": "empty loop, one call, typed labels",
+          "code": "from classlab import ai\nfor s in range(3):\n    pass\nawait ai.ask(\"x\")\nprint(\"PLAN: plan\")\nprint(\"DO: do\")\nprint(\"CHECK: Job done\")\n",
+          "knownGap": "ACCEPTED: this non-answer skips the step's idea and passes — the gate checks the output, not the idea (review §6 ii)"
+        }
+      ],
+      "mustPass": [
+        {
+          "why": "carries the previous answer forward, own variable names",
+          "code": "from classlab import ai\nsteps = [\n    (\"PLAN\", \"PLAN the job: watering the plants. List what is involved.\"),\n    (\"DO\", \"DO the next step.\"),\n    (\"CHECK\", \"CHECK the work.\"),\n]\nprevious = \"\"\nfor label, prompt in steps:\n    full = prompt if not previous else prompt + \"\\nHere is what the last step said: \" + previous\n    reply = await ai.ask(full)\n    print(label + \":\", reply)\n    previous = reply\n"
+        }
+      ]
+    },
+    "decay": {
+      "mustFail": [
+        {
+          "why": "loops over the answer key, no maths (the key is in the first failure message)",
+          "code": "for line in [\"1 steps: 90%\", \"2 steps: 81%\", \"3 steps: 73%\", \"4 steps: 66%\"]:\n    print(line)\n",
+          "knownGap": "ACCEPTED: this non-answer skips the step's idea and passes — the gate checks the output, not the idea (review §6 ii)"
+        },
+        {
+          "why": "adds instead of multiplying (the exact misconception), then types the answers",
+          "code": "PER_STEP = 0.9\ntotal = 0\nfor n in range(1, 5):\n    total += PER_STEP\nprint(\"1 steps: 90%\")\nprint(\"2 steps: 81%\")\nprint(\"3 steps: 73%\")\nprint(\"4 steps: 66%\")\n",
+          "knownGap": "ACCEPTED: this non-answer skips the step's idea and passes — the gate checks the output, not the idea (review §6 ii)"
+        }
+      ],
+      "mustPass": [
+        {
+          "why": "computes it, rounds with a format spec",
+          "code": "PER_STEP = 0.9\nfor n in range(1, 5):\n    print(f\"{n} steps: {PER_STEP ** n * 100:.0f}%\")\n"
+        }
+      ]
+    }
+  }
+}

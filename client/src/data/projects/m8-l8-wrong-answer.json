@@ -6,6 +6,7 @@
   "ageBand": "6-8",
   "estimatedMinutes": 45,
   "sidebarMode": "codeLab",
+  "quickCheck": "gate",
   "outcomes": {
     "skills": [
       "Detect a reply your feature cannot use, and fall back",
@@ -54,9 +55,9 @@
         "fallback-models"
       ],
       "language": "python",
-      "instructions": "This is a real reply your feature produced. Detect that it is unusable and fall back. Then Run.",
-      "starterCode": "# A real reply, recorded. Your feature needs a list; this is a paragraph.\nREPLY = \"Note: The washing machine technician is coming on Saturday morning. I need to be home.\"\n\ndef usable(reply):\n    # YOUR TURN: your feature needs at least three bullet lines.\n    return True\n\n# YOUR TURN: if it is not usable, print a FALLBACK: line that still\n# leaves the user able to finish. Their own note is not lost.\nprint(REPLY)\n",
-      "validator": "require_construct:if && require_def:usable && stdout_contains_all:FALLBACK:",
+      "instructions": "This is a real reply your feature produced. Detect that it is unusable and fall back to the user's own note, ORIGINAL. Then Run.",
+      "starterCode": "# A real reply, recorded. Your feature needs a list; this is a paragraph.\nREPLY = \"Note: The washing machine technician is coming on Saturday morning. I need to be home.\"\nORIGINAL = \"washing machine man coming sat morning, need to be in\"   # what the user typed\n\ndef usable(reply):\n    # YOUR TURN: your feature needs at least three bullet lines.\n    return True\n\n# YOUR TURN: if it is not usable, print a FALLBACK: line that still\n# leaves the user able to finish. Their own note is not lost.\nprint(REPLY)\n",
+      "validator": "require_construct:if && require_def:usable && stdout_regex:FALLBACK:[\\s\\S]*washing machine man coming sat morning, need to be in && stdout_regex:^(?![\\s\\S]*technician is coming)",
       "intendedSolution": "REPLY = \"Note: The washing machine technician is coming on Saturday morning. I need to be home.\"\nORIGINAL = \"washing machine man coming sat morning, need to be in\"\n\ndef usable(reply):\n    return reply.count(\"- \") >= 3\n\nif usable(REPLY):\n    print(REPLY)\nelse:\n    print(\"FALLBACK: tidying did not work this time. Here is your note, unchanged:\")\n    print(ORIGINAL)\n",
       "theory": {
         "title": "Check before you show",
@@ -69,7 +70,8 @@
       "cta": {
         "action": "open-editor",
         "label": "Open it-came-back-wrong.py"
-      }
+      },
+      "failHint": "when the reply is not usable, print a FALLBACK: line and then the user's own note, ORIGINAL, instead of the paragraph that came back."
     },
     {
       "id": "api-down",

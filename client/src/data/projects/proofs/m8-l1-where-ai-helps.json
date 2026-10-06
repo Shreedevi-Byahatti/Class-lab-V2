@@ -1,0 +1,24 @@
+{
+  "_about": "Programs that prove each code step checks the IDEA, not the output. mustFail must RUN and be REFUSED; mustPass must be ACCEPTED. Run through the real grader and cassettes by scripts/eval-agent.mjs; coverage enforced by scripts/proofs-coverage-check.mjs (validate:lessons). Seeded from the 2026-09-24 played review (docs/ai-studio/g6-8/qa-2026-09-24-benchmark.md).",
+  "lesson": "m8-l1-where-ai-helps",
+  "steps": {
+    "three-proposals": {
+      "mustFail": [
+        {
+          "why": "keeps ALL THREE (the step is \"kill two\")",
+          "code": "FEATURES = [\n    {\"name\": \"Tidy my note\", \"user_job\": \"note\", \"verdict\": \"keep\", \"reason\": \"useful\"},\n    {\"name\": \"Chat helper\", \"user_job\": \"chat\", \"verdict\": \"keep\", \"reason\": \"fun\"},\n    {\"name\": \"Guess the total\", \"user_job\": \"maths\", \"verdict\": \"keep\", \"reason\": \"cool\"},\n]\nfor f in FEATURES:\n    print(f[\"verdict\"].upper(), \"-\", f[\"name\"], \"-\", f[\"reason\"])\nprint(\"KEEPING: all of them\")\n"
+        },
+        {
+          "why": "three empty features",
+          "code": "FEATURES = [{}, {}, {}]\nfor f in FEATURES:\n    pass\nprint(\"KEEPING:\")\n"
+        }
+      ],
+      "mustPass": [
+        {
+          "why": "three real ideas, exactly one kept, the starter's own loop",
+          "code": "FEATURES = [\n    {\"name\": \"Tidy my note\", \"user_job\": \"Mum retypes her Sunday note by hand\", \"verdict\": \"keep\", \"reason\": \"she does it every single week\"},\n    {\"name\": \"Chat helper\", \"user_job\": \"none\", \"verdict\": \"kill\", \"reason\": \"nobody is doing this by hand today\"},\n    {\"name\": \"Guess the total\", \"user_job\": \"adding up prices\", \"verdict\": \"kill\", \"reason\": \"a calculator is exact and free\"},\n]\nfor f in FEATURES:\n    print(f[\"verdict\"].upper(), \"-\", f[\"name\"], \"-\", f[\"reason\"])\n"
+        }
+      ]
+    }
+  }
+}

@@ -1,7 +1,7 @@
 // Pyodide singleton + helpers.
 // Loaded from CDN via a global <script>; we just await window.loadPyodide().
 
-import { parseValidatorRule, parseCallRequirement } from "./validatorOps";
+import { parseValidatorRule, stdoutNeedles, parseCallRequirement } from "./validatorOps";
 import { classifyProduced, snapshotEntry, type RunSnapshot, type PostRunFile } from "./runOutputs";
 import { decodePng, type RgbImage } from "./pngDecode";
 import { checkDiffBands, checkQuadrants } from "./artifactChecks";
@@ -573,7 +573,11 @@ export async function astInspect(code: string): Promise<AstInspection> {
 // clause-based evaluator: EVERY clause must pass, and an UNKNOWN op FAILS.
 // ---------------------------------------------------------------------------
 
-export type GradeVerdict = { ok: boolean; message?: string };
+/** `op` names the rule that failed, when that rule's own message cannot say
+ *  anything useful. Today only stdout_regex sets it: a regex has no way to
+ *  describe itself to a child, so the Run handler swaps in the step's authored
+ *  `failHint` instead of the generic line. */
+export type GradeVerdict = { ok: boolean; message?: string; op?: string };
 
 function hasFile(files: { name: string }[], name: string): boolean {
   return files.some((f) => f.name === name);
@@ -673,6 +677,10 @@ export async function gradeSolution(
      *  earlier attempt cannot pass a run that produced nothing. Omitted by the
      *  web-runtime caller, where every op is source-based. */
     producedNames?: string[];
+    /** Agent lessons only: every registered tool that executed this Run, from
+     *  AgentSession.ranTools. Absent for every other lesson, so the two tool
+     *  ops refuse loudly rather than pass on nothing. */
+    toolsRan?: string[];
   },
 ): Promise<GradeVerdict> {
   const clauses = parseValidatorRule(rule);
@@ -704,9 +712,23 @@ export async function gradeSolution(
   for (const { op, payload } of clauses) {
     switch (op) {
       case "stdout_contains_all": {
-        const needles = payload.split(",").map((s) => s.trim()).filter(Boolean);
+        const needles = stdoutNeedles(payload);
         const missing = needles.filter((n) => !ctx.stdout.includes(n));
         if (missing.length) return { ok: false, message: `your output is missing: ${missing.join(", ")}.` };
+        break;
+      }
+      case "tool_not_run": {
+        if (!ctx.toolsRan) return { ok: false, message: `this step's check needs the agent runtime, and it was not running. Tell your teacher.` };
+        if (ctx.toolsRan.includes(payload)) {
+          return { ok: false, message: `${payload} RAN. Printing that it needs approval is not the same as stopping it: the check has to come before the tool runs, not after.` };
+        }
+        break;
+      }
+      case "tool_ran": {
+        if (!ctx.toolsRan) return { ok: false, message: `this step's check needs the agent runtime, and it was not running. Tell your teacher.` };
+        if (!ctx.toolsRan.includes(payload)) {
+          return { ok: false, message: `${payload} never ran. The safe tool should still do its job; only the risky one waits.` };
+        }
         break;
       }
       case "stdout_regex": {
@@ -716,7 +738,7 @@ export async function gradeSolution(
         } catch {
           return { ok: false, message: `this step's check has an invalid pattern.` };
         }
-        if (!re.test(ctx.stdout)) return { ok: false, message: `your printed output doesn't match what this step expects yet.` };
+        if (!re.test(ctx.stdout)) return { ok: false, op: "stdout_regex", message: `your printed output doesn't match what this step expects yet.` };
         break;
       }
       case "files_exist": {

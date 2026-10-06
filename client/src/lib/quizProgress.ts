@@ -90,6 +90,29 @@ export function saveQuizAnswer(key: string, answer: QuizAnswer): void {
   const map = readAll();
   map[key] = answer;
   writeAll(map);
+  // Tell anything that gates on this answer (a quick check's forward
+  // controls live in two components) that it changed. This is the single
+  // write path, so the event cannot be missed.
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent(QUIZ_ANSWER_EVENT, { detail: { key } }));
+  }
+}
+
+export const QUIZ_ANSWER_EVENT = "classlab:quiz-answer";
+
+/** Subscribe to saved answers; returns the unsubscribe. */
+export function onQuizAnswer(cb: () => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  window.addEventListener(QUIZ_ANSWER_EVENT, cb);
+  return () => window.removeEventListener(QUIZ_ANSWER_EVENT, cb);
+}
+
+/** A learning page's quick check is CLEARED when it was answered correctly,
+ *  or when the one retry was spent and the answer revealed. Never "correct
+ *  only": a gate a child cannot get past is a dead end, not a check. */
+export function isCheckCleared(projectId: string | undefined, taskId: string | undefined): boolean {
+  const saved = getQuizAnswer(quizKey(projectId, taskId, 0));
+  return !!saved && (saved.correct || saved.revealed);
 }
 
 /** Wipe every saved answer for a project, so Refreshing a lesson replays its

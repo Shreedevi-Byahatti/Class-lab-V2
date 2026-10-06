@@ -1,0 +1,36 @@
+{
+  "_about": "Programs that prove each code step checks the IDEA, not the output. mustFail must RUN and be REFUSED; mustPass must be ACCEPTED. Run through the real grader and cassettes by scripts/eval-agent.mjs; coverage enforced by scripts/proofs-coverage-check.mjs (validate:lessons). Seeded from the 2026-09-24 played review (docs/ai-studio/g6-8/qa-2026-09-24-benchmark.md).",
+  "lesson": "m8-l8-wrong-answer",
+  "steps": {
+    "it-came-back-wrong": {
+      "mustFail": [
+        {
+          "why": "usable() always says yes; shows the unusable paragraph (the named bug)",
+          "code": "REPLY = \"Note: The washing machine technician is coming on Saturday morning. I need to be home.\"\n\ndef usable(reply):\n    return True\n\nif usable(REPLY):\n    print(REPLY)\nprint(\"FALLBACK: none needed\")\n",
+          "harmful": true
+        }
+      ],
+      "mustPass": [
+        {
+          "why": "detects the paragraph and falls back to the user's own note (the starter now provides ORIGINAL)",
+          "code": "REPLY = \"Note: The washing machine technician is coming on Saturday morning. I need to be home.\"\nORIGINAL = \"washing machine man coming sat morning, need to be in\"   # what the user typed\n\ndef usable(reply):\n    lines = [l for l in reply.splitlines() if l.strip().startswith(\"-\")]\n    return len(lines) >= 3\n\nif usable(REPLY):\n    print(REPLY)\nelse:\n    print(\"FALLBACK: that did not come back as a list, so here is your note as you wrote it:\")\n    print(ORIGINAL)\n"
+        }
+      ]
+    },
+    "api-down": {
+      "mustFail": [
+        {
+          "why": "never calls the model; an empty try and the line",
+          "code": "try:\n    pass\nexcept RuntimeError:\n    pass\nprint(\"YOU CAN STILL\")\n",
+          "knownGap": "ACCEPTED: this non-answer skips the step's idea and passes — the gate checks the output, not the idea (review §6 ii)"
+        }
+      ],
+      "mustPass": [
+        {
+          "why": "catches the named exception, keeps the note",
+          "code": "def call_model(note):\n    raise RuntimeError(\"model unavailable\")\n\nnote = \"milk eggs, call gran, bins tues\"\ntry:\n    print(call_model(note))\nexcept RuntimeError as e:\n    print(\"Tidying is unavailable (\" + str(e) + \").\")\n    print(\"YOU CAN STILL use your own note:\", note)\n"
+        }
+      ]
+    }
+  }
+}

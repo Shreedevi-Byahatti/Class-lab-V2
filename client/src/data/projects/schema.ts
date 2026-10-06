@@ -1802,7 +1802,7 @@ const KNOWN_TASK_KEYS: ReadonlySet<string> = new Set([
   // answer as a misspelling.
   "solutionBlocks", "theory", "cta",
   // text-coding fields:
-  "starterCode", "language", "validator", "quiz", "blockCanvas", "cassette", "forcingProof", "seedFromTask", "pySheet",
+  "starterCode", "language", "validator", "failHint", "quiz", "blockCanvas", "cassette", "forcingProof", "seedFromTask", "pySheet",
 ]);
 
 // ---------------------------------------------------------------------------
@@ -1960,6 +1960,11 @@ const Task = z
     starterCode: z.string().optional(),
     language: CodeLanguage.optional(),
     validator: ValidatorRule.optional(),
+    /** What to tell the child when a `stdout_regex` rule is the one that failed.
+     *  A regex cannot describe itself, so without this the child reads "your
+     *  printed output doesn't match what this step expects yet" — true, and
+     *  useless. Say what the output must SHOW, not the pattern that checks it. */
+    failHint: z.string().min(12).optional(),
     quiz: Quiz.optional(),
     /** Switches THIS step's editing surface from the code editor to a Blockly
      *  block-canvas. Presence = blocks mode. runtime:"web" → WebBlockLab (HTML/
@@ -2183,6 +2188,16 @@ export const ProjectSchema = z.object({
     from: z.string().min(1),
     file: z.string().min(1),
   }).strict()).optional(),
+
+  /** A learning page's quick check (theory.check). Omitted = "advisory": a
+   *  self-test that never locks anything (the 2026-08-08 planner-blocks
+   *  decision, kept for every lesson that does not opt in). "gate": the step
+   *  cannot be COMPLETED until the check is cleared (correct, or the answer
+   *  revealed after the retry), and the lock holds on EVERY control that
+   *  completes a reading page — the rail Continue, the page's own button and
+   *  the forward arrow — because a lock one control bypasses is a fake gate.
+   *  Jumping between steps stays open; it completes nothing. */
+  quickCheck: z.enum(["advisory", "gate"]).optional(),
 
   /** Code runtime for text-coding (sidebarMode "codeLab") projects. "python" =
    *  Pyodide (the comic/default path); "web" = the student's HTML/CSS/JS files

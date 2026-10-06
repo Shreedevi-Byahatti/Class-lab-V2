@@ -6,6 +6,7 @@
   "ageBand": "6-8",
   "estimatedMinutes": 45,
   "sidebarMode": "codeLab",
+  "quickCheck": "gate",
   "outcomes": {
     "skills": [
       "Grade the same output four different ways",
@@ -75,7 +76,7 @@
       "language": "python",
       "instructions": "Write the three graders. Run it and look at where they disagree about the SAME reply.",
       "starterCode": "# A real reply your feature produced. Recorded, not invented.\nREPLY = \"Title: To-Do List\\n\\n- Buy milk and eggs  \\n- Call Gran  \\n- Take out bins on Tuesday  \\n\\nACTION: Complete tasks by the end of the week.\"\nMUST_HAVE = \"Tuesday\"\n\ndef grade_exact(reply):\n    # YOUR TURN: does the reply equal MUST_HAVE exactly?\n    return False\n\ndef grade_contains(reply):\n    # YOUR TURN: does MUST_HAVE appear anywhere in the reply?\n    return False\n\ndef grade_rubric(reply):\n    # YOUR TURN: what a human checks. Three bullets AND the must-have kept.\n    return False\n\nverdicts = {\n    \"exact\": grade_exact(REPLY),\n    \"contains\": grade_contains(REPLY),\n    \"rubric\": grade_rubric(REPLY),\n}\nfor name, v in verdicts.items():\n    print(name, \"->\", \"pass\" if v else \"fail\")\n",
-      "validator": "require_def:grade_exact && require_def:grade_contains && require_def:grade_rubric && stdout_contains_all:DISAGREE",
+      "validator": "require_def:grade_exact && require_def:grade_contains && require_def:grade_rubric && stdout_regex:(?:^|\\n)exact -> fail[\\s\\S]*(?:^|\\n)contains -> pass[\\s\\S]*(?:^|\\n)rubric -> pass",
       "intendedSolution": "REPLY = \"Title: To-Do List\\n\\n- Buy milk and eggs  \\n- Call Gran  \\n- Take out bins on Tuesday  \\n\\nACTION: Complete tasks by the end of the week.\"\nMUST_HAVE = \"Tuesday\"\n\ndef grade_exact(reply):\n    return reply == MUST_HAVE\n\ndef grade_contains(reply):\n    return MUST_HAVE in reply\n\ndef grade_rubric(reply):\n    return reply.count(\"- \") >= 3 and MUST_HAVE in reply\n\nverdicts = {\n    \"exact\": grade_exact(REPLY),\n    \"contains\": grade_contains(REPLY),\n    \"rubric\": grade_rubric(REPLY),\n}\nfor name, v in verdicts.items():\n    print(name, \"->\", \"pass\" if v else \"fail\")\n\nif len(set(verdicts.values())) > 1:\n    print(\"DISAGREE: same reply, different verdicts.\")\n",
       "theory": {
         "title": "Same reply, different verdicts",
@@ -88,7 +89,8 @@
       "cta": {
         "action": "open-editor",
         "label": "Open three-graders.py"
-      }
+      },
+      "failHint": "run all three graders on this reply. Each one tests something different: check what each really looks for, and whether this reply has it."
     },
     {
       "id": "pick-per-case",
@@ -101,7 +103,7 @@
       "language": "python",
       "instructions": "Give every case a grader and a reason. Then Run.",
       "starterCode": "CASES = [\n    {\"note\": \"milk eggs, call gran, bins tues\", \"grader\": \"\", \"why\": \"\"},\n    {\"note\": \"mum bday sunday, card, flowers\", \"grader\": \"\", \"why\": \"\"},\n    {\"note\": \"car service due, tyres, mot end of month\", \"grader\": \"\", \"why\": \"\"},\n]\n\n# YOUR TURN: pick \"contains\" or \"rubric\" for each, and say why in a few words.\n\nfor c in CASES:\n    print(c[\"grader\"], \"|\", c[\"note\"][:30], \"|\", c[\"why\"])\n",
-      "validator": "require_construct:for && stdout_contains_all:rubric,contains",
+      "validator": "require_construct:for && stdout_regex:^(?:[\\s\\S]*?(?:^|\\n)(?:contains|rubric) \\| [^\\n]*\\| \\S){3}",
       "intendedSolution": "CASES = [\n    {\"note\": \"milk eggs, call gran, bins tues\", \"grader\": \"contains\",\n     \"why\": \"only the day has to survive\"},\n    {\"note\": \"mum bday sunday, card, flowers\", \"grader\": \"rubric\",\n     \"why\": \"three separate things must all still be there\"},\n    {\"note\": \"car service due, tyres, mot end of month\", \"grader\": \"rubric\",\n     \"why\": \"a list, and MOT must not be dropped\"},\n]\n\nfor c in CASES:\n    print(c[\"grader\"], \"|\", c[\"note\"][:30], \"|\", c[\"why\"])\n",
       "theory": {
         "title": "Per case, not per suite",
@@ -114,7 +116,8 @@
       "cta": {
         "action": "open-editor",
         "label": "Open pick-per-case.py"
-      }
+      },
+      "failHint": "every one of the three cases needs a grader, contains or rubric, and a reason written after the last |."
     },
     {
       "id": "card-line",

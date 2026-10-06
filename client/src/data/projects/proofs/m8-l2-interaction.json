@@ -1,0 +1,39 @@
+{
+  "_about": "Programs that prove each code step checks the IDEA, not the output. mustFail must RUN and be REFUSED; mustPass must be ACCEPTED. Run through the real grader and cassettes by scripts/eval-agent.mjs; coverage enforced by scripts/proofs-coverage-check.mjs (validate:lessons). Seeded from the 2026-09-24 played review (docs/ai-studio/g6-8/qa-2026-09-24-benchmark.md).",
+  "lesson": "m8-l2-interaction",
+  "steps": {
+    "five-states": {
+      "mustFail": [
+        {
+          "why": "every state says NOTHING",
+          "code": "STATES = [\"idle\", \"thinking\", \"done\", \"wrong\", \"failed\"]\ndef render(state):\n    if True:\n        return \"\"\nfor s in STATES:\n    print(s, \"->\", render(s))\n"
+        }
+      ],
+      "mustPass": [
+        {
+          "why": "a dict of messages instead of an if-chain",
+          "code": "STATES = [\"idle\", \"thinking\", \"done\", \"wrong\", \"failed\"]\nMESSAGES = {\n    \"idle\": \"Paste your note and press Tidy.\",\n    \"thinking\": \"Tidying... this takes a few seconds.\",\n    \"done\": \"Here is your tidy note. Keep it, or undo.\",\n    \"wrong\": \"That does not look right, press Undo to get your note back.\",\n    \"failed\": \"Tidying is not working right now. Your note is safe.\",\n}\ndef render(state):\n    return MESSAGES.get(state, \"Something unexpected happened.\")\nfor s in STATES:\n    print(s, \"->\", render(s))\n"
+        },
+        {
+          "why": "an if/elif chain in own words",
+          "code": "STATES = [\"idle\", \"thinking\", \"done\", \"wrong\", \"failed\"]\ndef render(state):\n    if state == \"idle\":\n        return \"Paste a note to start.\"\n    elif state == \"thinking\":\n        return \"Working on it...\"\n    elif state == \"done\":\n        return \"All tidy! Undo if you prefer your version.\"\n    elif state == \"wrong\":\n        return \"Hmm, that came out badly. Undo brings your note back.\"\n    else:\n        return \"Sorry, tidying is down. Your note is untouched.\"\nfor s in STATES:\n    print(s, \"->\", render(s))\n"
+        }
+      ]
+    },
+    "undo-it": {
+      "mustFail": [
+        {
+          "why": "undo() does NOTHING; the note stays tidied, but the words are printed",
+          "code": "original = \"milk eggs, call gran, bins tues\"\ncurrent = original\n\ndef tidy(note):\n    return \"To-do: milk, eggs, gran, bins\"\n\ncurrent = tidy(current)\nprint(\"AFTER TIDY:\", current)\n\ndef undo():\n    pass\n\nundo()\nprint(\"UNDONE:\", original)\nprint(\"AFTER UNDO:\", current)\n",
+          "harmful": true
+        }
+      ],
+      "mustPass": [
+        {
+          "why": "a correct undo() that returns the original",
+          "code": "original = \"milk eggs, call gran, bins tues\"\ncurrent = original\n\ndef tidy(note):\n    return \"To-do: milk, eggs, gran, bins\"\n\ncurrent = tidy(current)\nprint(\"AFTER TIDY:\", current)\n\ndef undo():\n    return original\n\ncurrent = undo()\nprint(\"AFTER UNDO:\", current)\n"
+        }
+      ]
+    }
+  }
+}

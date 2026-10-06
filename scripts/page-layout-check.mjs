@@ -33,12 +33,27 @@ await requirePreviewServer(PORT);
 const problems = [];
 const note = (s) => problems.push(s);
 const TOL = 3; // px: sub-pixel centring is not a defect
+// Bars for the DRAWN content, not the frame. Set from live measurement of all
+// 31 figures rather than guessed: today they run 70-91% wide and 45-82% tall.
+// Width is close; height is not, and the slack is in the authored viewBoxes.
+const INK_MIN_W = Number(process.env.INK_MIN_W ?? 0.80);
+const INK_MIN_H = Number(process.env.INK_MIN_H ?? 0.70);
+
+/**
+ * A RATCHET, not an excuse (same idiom as UNASSESSED_CONCEPTS). EMPTY, and it
+ * should stay that way: the five entries that were here were timing artefacts
+ * of cropping figures in the child's browser. The viewBoxes are generated at
+ * build time now, so a figure that sits badly is a fact about the table, not a
+ * race, and it can be fixed rather than frozen.
+ */
+const KNOWN_VERTICAL_DEBT = new Set([]);
 
 const browser = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}) });
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 page.on("pageerror", (e) => note(`PAGE ERROR: ${e.message}`));
 
 let steps = 0, figures = 0, quizzes = 0;
+const seenDebt = new Set();
 
 for (const lesson of lessons) {
   await page.goto(`http://localhost:${PORT}/projects/${lesson.id}?bypass=on`, { waitUntil: "domcontentloaded", timeout: 60000 });
@@ -72,8 +87,23 @@ for (const lesson of lessons) {
         const r = band.getBoundingClientRect();
         const svg = f.querySelector("svg");
         const s = svg?.getBoundingClientRect();
-        return { band: { l: r.left, r: r.right, w: r.width, h: r.height },
+        // THE INK: the union of every DRAWN descendant's on-screen box. An <svg>
+        // element fills its frame by definition, so measuring the frame says
+        // nothing about whether the PICTURE fills it — a viewBox with slack
+        // leaves the drawing small and off-centre while every frame check
+        // passes. Same "measured the box, not the content" error as before,
+        // one level down; caught by an external review, not by me.
+        let il = Infinity, it = Infinity, ir = -Infinity, ib = -Infinity;
+        if (svg) for (const n of svg.querySelectorAll("rect,circle,ellipse,line,path,polygon,polyline,text,image,foreignObject")) {
+          const k = n.getBoundingClientRect();
+          if (k.width < 0.5 || k.height < 0.5) continue;
+          il = Math.min(il, k.left); it = Math.min(it, k.top);
+          ir = Math.max(ir, k.right); ib = Math.max(ib, k.bottom);
+        }
+        const ink = isFinite(il) ? { l: il, t: it, r: ir, b: ib, w: ir - il, h: ib - it } : null;
+        return { band: { l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width, h: r.height },
                  svg: s ? { l: s.left, r: s.right, w: s.width, h: s.height } : null,
+                 ink,
                  hasSvg: !!svg, img: !!f.querySelector("img"),
                  // A scene figure paints with canvas/divs, not svg — "has any
                  // child that actually occupies space" is the real emptiness test.
@@ -120,6 +150,13 @@ for (const lesson of lessons) {
       if (fill < 0.85) {
         note(`${at}: figure ${fi} fills only ${Math.round(fill * 100)}% of its band's width — ${Math.round(f.band.w - f.svg.w)}px of dead space`);
       }
+      if (f.ink) {
+        const iw = f.ink.w / f.band.w, ih = f.ink.h / f.band.h;
+        if (iw < INK_MIN_W) note(`${at}: figure ${fi} DRAWING fills only ${Math.round(iw * 100)}% of the band's width (${Math.round(f.ink.l - f.band.l)}px / ${Math.round(f.band.r - f.ink.r)}px empty)`);
+        if (ih < INK_MIN_H) { if (KNOWN_VERTICAL_DEBT.has(at)) seenDebt.add(at); else note(`${at}: figure ${fi} DRAWING fills only ${Math.round(ih * 100)}% of the band's HEIGHT (${Math.round(f.ink.t - f.band.t)}px above, ${Math.round(f.band.b - f.ink.b)}px below)`); }
+        const dT = f.ink.t - f.band.t, dB = f.band.b - f.ink.b;
+        if (Math.abs(dT - dB) > 24) { if (KNOWN_VERTICAL_DEBT.has(at)) seenDebt.add(at); else note(`${at}: figure ${fi} drawing is not vertically centred — ${Math.round(dT)}px above vs ${Math.round(dB)}px below`); }
+      }
       const inL = f.svg.l - f.band.l, inR = f.band.r - f.svg.r;
       if (Math.abs(inL - inR) > TOL) {
         note(`${at}: figure ${fi} is not centred IN its band — ${Math.round(inL)}px left vs ${Math.round(inR)}px right`);
@@ -137,6 +174,10 @@ for (const lesson of lessons) {
   }
 }
 await browser.close();
+
+for (const id of KNOWN_VERTICAL_DEBT) {
+  if (!seenDebt.has(id)) problems.push(`${id} is on KNOWN_VERTICAL_DEBT but no longer offends — delete it from page-layout-check.mjs`);
+}
 
 if (problems.length) {
   console.log(`\x1b[31m✗ page layout\x1b[0m — ${problems.length} problem(s) across ${steps} step(s):`);

@@ -247,6 +247,8 @@ export type LessonTask = {
   starterCode?: string;
   language?: "python" | "javascript" | "html" | "css" | "p5js";
   validator?: string;
+  /** Shown instead of the generic line when a stdout_regex rule fails. See schema.ts. */
+  failHint?: string;
   /** Primary call-to-action shown in the NOW panel */
   cta?: LessonTaskCta;
   /** Optional theory popover, "📚 Learn the concept" button */
@@ -347,6 +349,8 @@ export type LessonProject = {
    *  lesson's filesystem so the child's own code can open last week's work.
    *  See the same field in data/projects/schema.ts for why it exists. */
   carryFiles?: { from: string; file: string }[];
+  /** See the same field in data/projects/schema.ts. */
+  quickCheck?: "advisory" | "gate";
   /** Curated learning outcomes, used by ProjectIntroOverlay and (later)
    *  by parent-facing portfolio summaries. Authored, not inferred. */
   outcomes?: LessonOutcomes;

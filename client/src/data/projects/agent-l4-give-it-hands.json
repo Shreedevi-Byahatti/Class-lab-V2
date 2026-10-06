@@ -6,6 +6,7 @@
   "ageBand": "6-8",
   "estimatedMinutes": 45,
   "sidebarMode": "codeLab",
+  "quickCheck": "gate",
   "outcomes": {
     "skills": [
       "Register a Python function as a tool",
@@ -62,7 +63,7 @@
       "cassette": "agent-l4-tool-choice",
       "instructions": "Write get_weather(city) and register it with @ai.tool. Then ask again, print which tool the model chose, and run it. These answers are a real recording played back in order, so changing the question still returns the recorded reply.",
       "starterCode": "from classlab import ai\n\n# YOUR TURN:\n#   1. write get_weather(city), return any sensible string, it is a stand-in\n#   2. put @ai.tool above it so the model is allowed to choose it\n#   3. ask again with ai.step(), then print the tool name and run it\n\nstep = await ai.step(\"Will it rain in Delhi today? You may call get_weather(city).\")\nprint(\"STEP:\", step.type)\n",
-      "validator": "stdout_contains_all:TOOL: get_weather,Delhi && require_def:get_weather && require_call:run_tool && require_call:step",
+      "validator": "stdout_contains_all:get_weather && require_def:get_weather && require_call:run_tool && require_call:step",
       "intendedSolution": "from classlab import ai\n\n@ai.tool\ndef get_weather(city):\n    return \"Rain expected in \" + city + \" this afternoon.\"\n\nstep = await ai.step(\"Will it rain in Delhi today? You may call get_weather(city).\")\nprint(\"STEP:\", step.type)\nif step.type == \"tool_call\":\n    print(\"TOOL:\", step.tool)\n    print(\"RESULT:\", ai.run_tool(step.tool, step.args))\n",
       "theory": {
         "title": "You supply the hands",

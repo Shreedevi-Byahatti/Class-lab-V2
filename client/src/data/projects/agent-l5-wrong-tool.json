@@ -6,6 +6,7 @@
   "ageBand": "6-8",
   "estimatedMinutes": 45,
   "sidebarMode": "codeLab",
+  "quickCheck": "gate",
   "outcomes": {
     "skills": [
       "Handle a reply that is not the tool call you expected",
@@ -31,12 +32,12 @@
       "conceptIds": [
         "tool-calling"
       ],
-      "instructions": "Read the panel, then move on.",
+      "instructions": "Read the panel and answer the quick check at the bottom, then move on.",
       "theory": {
         "title": "Who is calling your function?",
         "body": "The model is a caller you do not control. Sometimes it will not call your tool at all; sometimes it will call one your code has never heard of.\n\n## An untrusted caller\n\nYour function now has a caller you did not write and cannot fix.\n\n[[figure:agent-unhandled-branch]]\n\n- Check the shape before you use it\n- Sometimes it calls a tool your code has never heard of\n- Handle the branch you did not plan for",
         "check": {
-          "question": "Your code does `name = reply.tool`. The model replies with a plain sentence instead of asking for a tool. What happens? Who wrote the line that breaks?",
+          "question": "Your code does `ai.run_tool(step.tool, step.args)`. The model replies with a plain sentence instead of asking for a tool. What happens? Who wrote the line that breaks?",
           "options": [
             {
               "label": "Your program crashes, and it is your bug.",
@@ -48,8 +49,8 @@
               "feedback": "No. Answering in plain text is normal behaviour, not an error."
             },
             {
-              "label": "Nothing. reply.tool is just empty.",
-              "feedback": "No. There is no tool on the reply at all, so reading it is what breaks."
+              "label": "Nothing. step.tool is just empty.",
+              "feedback": "Half right. step.tool IS empty (it is None), and reading it is fine. Handing None to run_tool is the line that breaks."
             }
           ]
         }
@@ -104,7 +105,7 @@
       "cassette": "agent-l5-unimplemented",
       "instructions": "The model called send_email, which your code does not implement. Catch KeyError by name and print UNKNOWN TOOL: with its name.",
       "starterCode": "from classlab import ai\n\n@ai.tool\ndef set_timer(minutes):\n    return \"Timer set\"\n\n@ai.tool\ndef get_weather(city):\n    return \"Sunny in \" + city\n\nstep = await ai.step(\"Email my mum a reminder about the plants.\")\nprint(\"MODEL WANTED:\", step.tool)\n\n# YOUR TURN: your code has no send_email. Catch KeyError by name and print\n#   UNKNOWN TOOL: <name>\nai.run_tool(step.tool, step.args)\n",
-      "validator": "stdout_contains_all:MODEL WANTED:,UNKNOWN TOOL: send_email && require_construct:try && require_except:KeyError && require_call:step && require_call:run_tool",
+      "validator": "stdout_contains_all:MODEL WANTED: && stdout_regex:UNKNOWN TOOL: '?send_email && require_construct:try && require_except:KeyError && require_call:step && require_call:run_tool",
       "intendedSolution": "from classlab import ai\n\n@ai.tool\ndef set_timer(minutes):\n    return \"Timer set\"\n\n@ai.tool\ndef get_weather(city):\n    return \"Sunny in \" + city\n\nstep = await ai.step(\"Email my mum a reminder about the plants.\")\nprint(\"MODEL WANTED:\", step.tool)\n\ntry:\n    ai.run_tool(step.tool, step.args)\nexcept KeyError:\n    print(\"UNKNOWN TOOL:\", step.tool)\n",
       "theory": {
         "title": "The list and the code drifted apart",
@@ -117,7 +118,8 @@
       "cta": {
         "action": "open-editor",
         "label": "Open invented-tool.py"
-      }
+      },
+      "failHint": "once the KeyError is caught, print UNKNOWN TOOL: and the name of the tool the model asked for."
     },
     {
       "id": "card-refuse",

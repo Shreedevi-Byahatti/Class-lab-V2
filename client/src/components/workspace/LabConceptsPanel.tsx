@@ -20,6 +20,7 @@ import { PLANNER_SCENES } from "@/components/concepts/scenes/plannerScenes";
 import { COMIC_SCENES } from "@/components/concepts/scenes/comicScenes";
 import { BeatCaptionContext } from "@/components/concepts/scenes/tinyScenes";
 import { ALL_DIAGRAMS } from "@/components/concepts/diagramRegistry";
+import { FIGURE_VIEWBOXES, type FigureBox } from "@/components/concepts/figureViewBoxes";
 import { quizKey, getQuizAnswer, saveQuizAnswer } from "@/lib/quizProgress";
 import { apiPlayEvent } from "@/lib/api";
 import { isStudentSession } from "@/lib/studentSession";
@@ -94,29 +95,49 @@ function SceneFit({ children }: { children: React.ReactNode }) {
  * the diagrams' small captions come up with it, which is the point at this
  * reading age.
  */
-function FigureFit({ children }: { children: React.ReactNode }) {
+function FigureFit({ box, children }: { box?: FigureBox; children: React.ReactNode }) {
   const outer = useRef<HTMLDivElement | null>(null);
   const inner = useRef<HTMLDivElement | null>(null);
-  const [box, setBox] = useState<{ scale: number; h: number }>({ scale: 1, h: 0 });
+  const [fit, setFit] = useState<{ scale: number; h: number }>({ scale: 1, h: 0 });
+
+  // Apply the GENERATED tight viewBox. A constant from the build, set in a
+  // layout effect (before paint), so there is nothing to race: no font timing,
+  // no animation frame, no reflow under the child's eyes, and the same figure
+  // in every engine. The previous version measured the drawing in the child's
+  // browser and re-cropped twice; it read on-screen boxes that MOVE with the
+  // diagrams' entrance animations, so the crop depended on which frame it
+  // caught — and it was only ever checked in Chromium.
+  useLayoutEffect(() => {
+    const svg = inner.current?.querySelector("svg");
+    if (!box || !(svg instanceof SVGSVGElement)) return;
+    svg.setAttribute("viewBox", box.viewBox);
+    // The diagrams' own Frame sets aspect-ratio on the wrapper; leaving it stale
+    // letterboxes the newly-tight viewBox back into the old, looser shape.
+    const frame = svg.parentElement;
+    if (frame instanceof HTMLElement) frame.style.aspectRatio = box.aspect;
+  }, [box]);
+
+  // Scale the figure up to the band's width. Reads only the element's own
+  // untransformed size, which the constant above fully determines — so this is
+  // a layout fit, not a measurement of the drawing.
   useLayoutEffect(() => {
     const o = outer.current, i = inner.current;
     if (!o || !i) return;
     const measure = () => {
       const avail = o.getBoundingClientRect().width;
-      // offsetWidth/Height are the UNTRANSFORMED natural size, so this does not
-      // feed back on its own scale (the loop SceneFit avoids with a fixed box).
       const nw = i.offsetWidth, nh = i.offsetHeight;
-      if (avail > 4 && nw > 4) setBox({ scale: avail / nw, h: nh * (avail / nw) });
+      if (avail > 4 && nw > 4) setFit({ scale: avail / nw, h: nh * (avail / nw) });
     };
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(o);
     ro.observe(i);
     return () => ro.disconnect();
-  }, [children]);
+  }, [children, box]);
+
   return (
-    <div ref={outer} style={{ width: "100%", height: box.h || undefined, position: "relative", overflow: "hidden" }}>
-      <div ref={inner} style={{ position: "absolute", top: 0, left: 0, transform: `scale(${box.scale})`, transformOrigin: "top left" }}>
+    <div ref={outer} style={{ width: "100%", height: fit.h || undefined, position: "relative", overflow: "hidden" }}>
+      <div ref={inner} style={{ position: "absolute", top: 0, left: 0, transform: `scale(${fit.scale})`, transformOrigin: "top left" }}>
         {children}
       </div>
     </div>
@@ -189,8 +210,12 @@ export function LabConceptsPanel({
   showNarration = false,
   slideDensity,
   earnedConceptIds,
+  checkGate = false,
 }: {
   content: LabConceptsContent;
+  /** The project's quickCheck is "gate": a learning page's forward controls
+   *  lock until its check is cleared. See schema.ts quickCheck. */
+  checkGate?: boolean;
   /** Facilitator-only key for THIS step: the quiz answers (derived from the
    *  step's own question beats) + the one-line idea. Never shown to a child. */
   teacherKey?: TeacherKeyContent;
@@ -227,7 +252,7 @@ export function LabConceptsPanel({
     return <EmptyState />;
   }
   if (content.kind === "theory") {
-    return <TheoryBody {...content} teacherKey={teacherKey} teacherKeyAllowed={teacherKeyAllowed} onPrev={onPrev} onNext={onNext} position={position} onPlayVideo={onPlayVideo} onLetsTry={onLetsTry} finishLabel={finishLabel} showFinish={showFinish} showNarration={showNarration} slideDensity={slideDensity} immersive={immersive} earnedConceptIds={earnedConceptIds} />;
+    return <TheoryBody {...content} teacherKey={teacherKey} teacherKeyAllowed={teacherKeyAllowed} onPrev={onPrev} onNext={onNext} position={position} onPlayVideo={onPlayVideo} onLetsTry={onLetsTry} finishLabel={finishLabel} showFinish={showFinish} showNarration={showNarration} slideDensity={slideDensity} immersive={immersive} earnedConceptIds={earnedConceptIds} checkGate={checkGate} />;
   }
   if (content.kind === "quiz") {
     return <QuizBody {...content} onPrev={onPrev} onNext={onNext} position={position} />;
@@ -482,10 +507,14 @@ function NavStrip({
   onNext,
   score,
   tone,
+  nextLocked = false,
 }: {
   position?: { index: number; total: number };
   onPrev?: () => void;
   onNext?: () => void;
+  /** A forward step exists but a gated quick check holds it: draw the arrow,
+   *  disabled, rather than hiding the whole strip. */
+  nextLocked?: boolean;
   /** When set, the running quiz score ("1 correct") REPLACES the passive
    *  "N of M" position caption; the arrows keep using position for their
    *  enabled state. */
@@ -494,7 +523,7 @@ function NavStrip({
    *  Default keeps the theme-var look for prose/video/build pages. */
   tone?: "player";
 }) {
-  if (!onPrev && !onNext) return null;
+  if (!onPrev && !onNext && !nextLocked) return null;
   const canPrev = !!onPrev && (position ? position.index > 0 : true);
   const canNext = !!onNext && (position ? position.index < position.total - 1 : true);
   const player = tone === "player";
@@ -588,7 +617,7 @@ function TheoryBody({
   teacherKey,
   teacherKeyAllowed = false,
   onPrev,
-  onNext,
+  onNext: onNextRaw,
   position,
   onPlayVideo,
   onLetsTry,
@@ -601,8 +630,10 @@ function TheoryBody({
   goal,
   onBuild,
   earnedConceptIds,
+  checkGate = false,
 }: {
   theory: LessonTaskTheory;
+  checkGate?: boolean;
   teacherKey?: TeacherKeyContent;
   teacherKeyAllowed?: boolean;
   conceptIds?: string[];
@@ -675,6 +706,14 @@ function TheoryBody({
     setPassed(!!saved && (saved.correct || saved.revealed));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [taskId, projectId]);
+  // GATED (project quickCheck: "gate"): until the check is cleared, the page's
+  // own forward button and the › arrow are locked — the arrow completes a
+  // reading page as it pages, so leaving it open would bypass the lock.
+  const checkLocked = checkGate && !!theory.check && !passed;
+  // The arrow is still DRAWN (so "1 of 4" and the layout stay put), only
+  // disabled; see NavStrip nextLocked.
+  const onNext = checkLocked ? undefined : onNextRaw;
+  const nextLocked = checkLocked && !!onNextRaw;
 
   // Persist + telemetry + idempotent XP for the end-check, mirroring the beats
   // player's handleAnswer (ConceptBeats.tsx) but for the single synthetic beat
@@ -767,7 +806,7 @@ function TheoryBody({
               </div>
               <h2 className="hero-text text-2xl leading-tight">{theory.title}</h2>
             </div>
-            <NavStrip position={position} onPrev={onPrev} onNext={onNext} />
+            <NavStrip position={position} onPrev={onPrev} onNext={onNext} nextLocked={nextLocked} />
           </div>
 
           {conceptIds && conceptIds.length > 0 && (
@@ -909,7 +948,7 @@ function TheoryBody({
             </div>
             <h2 className="hero-text text-2xl leading-tight">{theory.title}</h2>
           </div>
-          <NavStrip position={position} onPrev={onPrev} onNext={onNext} />
+          <NavStrip position={position} onPrev={onPrev} onNext={onNext} nextLocked={nextLocked} />
         </div>
 
         {theory.videoUrl && onPlayVideo && (
@@ -952,9 +991,13 @@ function TheoryBody({
          *  `[[scene]]` marker sits (next to the idea it teaches) — not a shrunken
          *  float-right thumbnail. SceneFit scales the landscape scene to the band
          *  width (≈1:1), so it reads at full size. A step is a learning page if
-         *  it has a scene/check OR its body uses markdown blocks; classic codeLab
-         *  prose (plain paragraphs) keeps the local renderer byte-identical. */}
-        {theory.scene || theory.check || /(^|\n)\s*(#{1,3}\s|```|[-*•]\s)/.test(theory.body || "") ? (
+         *  it has a scene/check OR its body uses markdown blocks OR it names a
+         *  figure; classic codeLab prose (plain paragraphs) keeps the local
+         *  renderer byte-identical. The figure clause is not optional: only the
+         *  doc renderer resolves `[[figure:KEY]]`, so a plain-prose page that
+         *  named one printed the token to the child as literal text, and every
+         *  static gate passed. */}
+        {theory.scene || theory.check || /(^|\n)\s*(#{1,3}\s|```|[-*•]\s)|\[\[figure:/.test(theory.body || "") ? (
           <div style={{ color: "var(--ctp-subtext1)" }}>
             <DocMarkdown
               body={theory.body}
@@ -968,7 +1011,7 @@ function TheoryBody({
                 if (!Fig) return null;
                 return (
                   <div className="mx-auto max-w-[720px] rounded-2xl overflow-hidden p-4" style={{ background: "#fff", border: "1px solid var(--ctp-surface1)", boxShadow: "0 6px 20px rgba(24,17,45,0.10)" }}>
-                    <FigureFit>
+                    <FigureFit box={FIGURE_VIEWBOXES[key]}>
                       <BeatCaptionContext.Provider value={undefined}>
                         <Fig projectId={projectId} />
                       </BeatCaptionContext.Provider>
@@ -1035,11 +1078,12 @@ function TheoryBody({
           </div>
         )}
 
-        {/* LEARNING PAGE quick check: an ADVISORY self-test (not a gate). The
-         *  child gets instant feedback + XP and can see if they got it, but the
-         *  forward button never locks — one consistent forward affordance, no
-         *  fake gate (the arrows/dots/rail could bypass a lock anyway). Reuses
-         *  the beats player's QuestionPanel + persistence. */}
+        {/* LEARNING PAGE quick check. ADVISORY by default: a self-test with
+         *  instant feedback + XP whose forward button never locks. A project
+         *  with quickCheck "gate" locks EVERY completing control instead (this
+         *  page's button, the › arrow, the rail Continue), so the lock is real,
+         *  not one a sibling control bypasses. Reuses the beats player's
+         *  QuestionPanel + persistence. */}
         {theory.check && (
           <div className="clear-both mt-10 max-w-[640px]">
             <div
@@ -1055,7 +1099,7 @@ function TheoryBody({
                 style={{ color: passed ? "var(--ctp-green)" : "var(--ctp-mauve)" }}
               >
                 <span aria-hidden>{passed ? "✅" : "❓"}</span>
-                <span>{passed ? "Nice, you've got it" : "Quick check — test yourself"}</span>
+                <span>{passed ? "Nice, you've got it" : checkGate ? "Quick check — answer it to go on" : "Quick check — test yourself"}</span>
               </div>
               {/* A read-the-code question grows to fit its snippet (the snippet
                *  renders inside the question, centered above it); the others
@@ -1086,22 +1130,23 @@ function TheoryBody({
         {/* codeLab read steps had no forward affordance (only the tiny ‹ ›
          *  arrows) — the "how do I move on" blocker. A primary button under the
          *  prose marks the step done + advances (or opens the editor / ships,
-         *  per the parent's onLetsTry). Never disabled — the quick check above is
-         *  advisory, so this is the one clear way forward. */}
+         *  per the parent's onLetsTry). Advisory checks never disable it: it is
+         *  the one clear way forward. A GATED check disables it until cleared. */}
         {showFinish && onLetsTry && (
           <div className="mt-8 flex justify-center">
             <button
-              aria-label={finishLabel ? finishLabel.replace(/\s*→\s*$/, "") : "Next part of this step"}
+              aria-label={checkLocked ? "Answer the quick check to go on" : finishLabel ? finishLabel.replace(/\s*→\s*$/, "") : "Next part of this step"}
               type="button"
-              onClick={onLetsTry}
-              className="inline-flex items-center gap-2 px-7 py-3 rounded-full text-[15px] font-extrabold press-bounce"
+              onClick={checkLocked ? undefined : onLetsTry}
+              disabled={checkLocked}
+              className="inline-flex items-center gap-2 px-7 py-3 rounded-full text-[15px] font-extrabold press-bounce disabled:opacity-50 disabled:cursor-not-allowed"
               style={{
                 background: "linear-gradient(135deg, var(--ctp-mauve), var(--snap-pink))",
                 color: "#11111b",
                 boxShadow: "0 8px 22px rgba(203,166,247,0.4)",
               }}
             >
-              {finishLabel ?? "Next →"}
+              {checkLocked ? "🔒 Answer the quick check to go on" : (finishLabel ?? "Next →")}
             </button>
           </div>
         )}

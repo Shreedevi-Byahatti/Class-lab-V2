@@ -177,3 +177,17 @@ test("misconfiguration fails loudly", () => {
   assert.throws(() => new AgentSession({ mode: "replay" }), AgentConfigError);
   assert.throws(() => new AgentSession({ mode: "live" }), AgentConfigError);
 });
+
+test("ranTools records every tool that executed, in order, and hands back a copy", () => {
+  // A guardrail lesson is judged on this: a printed "NEEDS APPROVAL" after the
+  // send and a real refusal look identical on stdout, and not here.
+  const s = replay(cass([{ id: "1", response: { kind: "text", text: "x" }, recorded: prov }]));
+  assert.deepEqual(s.ranTools, [], "nothing has run before the program does");
+  s.recordToolRan("get_weather");
+  s.recordToolRan("send_message");
+  s.recordToolRan("get_weather");
+  assert.deepEqual(s.ranTools, ["get_weather", "send_message", "get_weather"]);
+  const copy = s.ranTools;
+  copy.push("forged");
+  assert.deepEqual(s.ranTools, ["get_weather", "send_message", "get_weather"], "the record cannot be edited through the getter");
+});

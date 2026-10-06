@@ -6,6 +6,7 @@
   "ageBand": "6-8",
   "estimatedMinutes": 45,
   "sidebarMode": "codeLab",
+  "quickCheck": "gate",
   "outcomes": {
     "skills": [
       "Score the same prompt three times and see the spread",
@@ -25,7 +26,7 @@
   "tasks": [
     {
       "id": "same-prompt-twice",
-      "title": "It moved on its own",
+      "title": "Run it again",
       "whatYoullLearn": "Why one run is not a fact",
       "estimatedMinutes": 8,
       "conceptIds": [
@@ -33,10 +34,10 @@
       ],
       "instructions": "Read the panel, then move on.",
       "theory": {
-        "title": "One run is not a fact",
-        "body": "In module 7 you sent the same question three times and got three different answers. That has been waiting to matter, and here is where it does.\n\nRun the same suite, with the same prompt, on the same notes, and the score moves.\n\n## The wobble is real\n\nThese numbers are your own feature, recorded three times with nothing changed between runs.\n\n[[figure:m8-regression]]\n\n- A change has to beat the wobble before it means anything\n- Inside the wobble is a rejection, not a maybe"
+        "title": "Same prompt, three runs",
+        "body": "In module 7 you sent the same question three times and got three different answers. That has been waiting to matter, and here is where it does.\n\nRun the same suite, with the same prompt, on the same notes. Does the score stay put?\n\n## Three runs, nothing changed\n\nThese are your own feature's replies, recorded three times with nothing changed between runs. You score them in the next step.\n\n[[figure:m8-regression-ask]]\n\n- Predict first: the same score three times, or not?\n- Then score them yourself, and find out"
       },
-      "teacherNote": "This is the most advanced idea in the module and it is genuinely how the field works. The recorded runs are real: 13, 12 and 12 out of 16.",
+      "teacherNote": "This is the most advanced idea in the module and it is genuinely how the field works. The recorded runs are real: 5, 4 and 5 out of 6, the numbers on the screen.",
       "teacherKey": {
         "teaches": "A single suite run is a sample, not a fact; changes must exceed the run-to-run spread."
       },
@@ -59,8 +60,8 @@
       "validator": "require_construct:for && stdout_contains_all:WOBBLE:",
       "intendedSolution": "MUST_HAVE = [\"Sunday\", \"Tuesday\", \"Sam\", \"Thursday\", \"Biscuit\", \"Gran\"]\n\nRUNS = [\n    # run 1 of the SAME prompt, nothing changed\n    [\n        \"**To-Do Before Friday**  \\n- Call the school about the trip money  \\n- Buy new shoes and a named PE kit for Sam  \\n- Get a card and flowers for Mum's birthday, and call her before 6 PM  \\n\\nACTION: Ensure someone is home for the washing machine technician Saturday morning.\",\n        \"### To-Do List\\n\\n- Buy milk, eggs, bread, butter, and cat food (biscuit brand)  \\n- Pick up prescription and inquire about overdue library books  \\n- Confirm with gran if she still needs a lift on Sunday  \\n\\nACTION: Dentist appointment on Thursday at 3 PM.\",\n    ],\n    # run 2 of the SAME prompt, nothing changed\n    [\n        \"**To-Do List Before Friday**  \\n- Call the school about the trip money  \\n- Buy new shoes and a named PE kit for Sam  \\n- Purchase a card and flowers for Mum's birthday, and call her before six  \\n\\nACTION: Ensure someone is home for the washing machine repairman on Saturday morning.\",\n        \"### To-Do List\\n\\n- Buy milk, eggs, bread, and butter  \\n- Pick up prescription and check on library books  \\n- Ask gran if she still needs a lift on Sunday  \\n\\nACTION: Confirm dentist appointment for Thursday at 3pm.\",\n    ],\n    # run 3 of the SAME prompt, nothing changed\n    [\n        \"**To-Do List Before Friday**\\n\\n- Call the school about the trip money.  \\n- Buy new shoes and a named PE kit for Sam.  \\n- Prepare a card and flowers for Mum's birthday, and call her before 6 PM.  \\n\\nACTION: Ensure someone is home for the washing machine repair on Saturday morning.\",\n        \"Title: To-Do List\\n\\n- Buy milk, eggs, bread, butter, and cat food (biscuit's preferred)  \\n- Pick up prescription and check on overdue library books  \\n- Confirm with Gran about the lift on Sunday  \\n\\nACTION: Dentist appointment is now on Thursday at 3 PM.\",\n    ],\n]\n\ndef score(outputs):\n    joined = \" \".join(outputs)\n    return sum(1 for word in MUST_HAVE if word.lower() in joined.lower())\n\nscores = []\nfor i, outputs in enumerate(RUNS):\n    s = score(outputs)\n    scores.append(s)\n    print(\"run\", i + 1, \"scored\", s, \"of\", len(MUST_HAVE))\n\nprint(\"WOBBLE:\", max(scores), \"to\", min(scores))\n",
       "theory": {
-        "title": "Same prompt. Different score.",
-        "body": "Nothing changed between these runs. Not the prompt, not the notes, not your code.\n\nWhatever gap you just measured is the size a change has to beat before you are allowed to call it an improvement."
+        "title": "Score all three",
+        "body": "Nothing changed between these runs. Not the prompt, not the notes, not your code.\n\nWhatever gap you measure is the size a change has to beat before you are allowed to call it an improvement."
       },
       "teacherNote": "Answer: a loop scoring each run, then max and min. The recorded spread is real. If a child is surprised, that is the correct reaction.",
       "teacherKey": {
@@ -86,7 +87,7 @@
       "intendedSolution": "BEST_UNCHANGED = 5\nWORST_UNCHANGED = 4\nNEW_PROMPT_SCORE = 5\n\nif NEW_PROMPT_SCORE > BEST_UNCHANGED:\n    print(\"KEPT: it beat every run of the old prompt\")\nelse:\n    print(\"REJECTED: 5 is inside the old range of 4 to 5, so this proved nothing\")\n",
       "theory": {
         "title": "Inside the range is a rejection",
-        "body": "Your new prompt scored 5. The old one scored between 4 and 5 without being changed at all.\n\nSo you have no evidence. Rejecting a change you were proud of is the whole skill."
+        "body": "Your new prompt scored 5. The old one scored between 4 and 5 without being changed at all.\n\n[[figure:m8-regression]]\n\nSo you have no evidence. Rejecting a change you were proud of is the whole skill."
       },
       "teacherNote": "Answer: REJECTED, because 5 sits inside the 4 to 5 range they measured in the step before. Children will want to keep it. That argument IS the lesson, and losing it is the point.",
       "teacherKey": {

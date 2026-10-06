@@ -80,3 +80,13 @@ test("the shim refuses to repair the model — the three R2 guarantees are in th
   // arguments are splatted through untouched
   assert.match(CLASSLAB_AI_PY, /self\._tools\[name\]\(\*\*args\)/);
 });
+
+test("the bridge's recordToolRan writes the session's ranTools", () => {
+  const s = new AgentSession({
+    mode: "replay",
+    cassette: cass([{ id: "1", response: { kind: "text", text: "hi" }, recorded: prov }]),
+  });
+  const b = makeBridge(s);
+  b.recordToolRan("send_message");
+  assert.deepEqual(s.ranTools, ["send_message"]);
+});

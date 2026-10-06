@@ -101,7 +101,6 @@ const ENROLMENT = {
   "python-studio":             { gates: ["format"], why: "comic lessons, shipped before these gates" },
   "robo-adventures":           { gates: ["format"], why: "demo showcase, 2 lessons, live" },
   "coding-taster":             { gates: ["format"], why: "single demo taster lesson" },
-  "python-lab":                { gates: ["titles", "pacing", "assessment", "format"] },
   "game-makers":               { gates: ["format"], why: "single demo showcase lesson" },
   "hero-arcade":               { gates: ["format"], why: "single demo showcase lesson" },
   // The maths demos are one lesson each, built to a different (board-led)
@@ -114,6 +113,7 @@ const ENROLMENT = {
   "four-quadrant-plane":       { gates: ["format"], why: "maths demo, board-led grammar with its own gates" },
   "probability-simple-events": { gates: ["format"], why: "maths demo, board-led grammar with its own gates" },
   "linear-relationships":      { gates: ["format"], why: "maths demo, board-led grammar with its own gates" },
+  "python-lab":                { gates: ["titles", "pacing", "assessment", "vocab", "format"] },
 };
 
 /**
