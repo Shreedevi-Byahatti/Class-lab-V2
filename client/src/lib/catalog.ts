@@ -97,8 +97,8 @@ export const conceptsOf = (projectId: string): string[] => getLesson(projectId)?
 export const getConcept = (conceptId: string): ConceptRef | undefined => snapshot.conceptsUsed[conceptId];
 
 // ── Content-safety (P2.1): a lesson is student-visible ONLY when published.
-//    teacher-preview / draft lessons (e.g. comic-origin — Grade 7-8 Python with
-//    real AI spend) must never open for a student, by grid OR deep-link.
+//    teacher-preview / draft lessons (e.g. Grade 7-8 Python with real AI
+//    spend) must never open for a student, by grid OR deep-link.
 //    CLIENT-ONLY. This comment used to claim a server-side twin in play.routes;
 //    there is none — grepping api/ for `teacher-preview`, `isStudentVisible` or
 //    `catalog.generated` returns nothing. The server backstops ROOM MEMBERSHIP

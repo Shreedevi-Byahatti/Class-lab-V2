@@ -65,11 +65,11 @@ test("web-builders: planner-blocks is a published G5-7 demo lesson under coding-
   assert.equal(getLesson("robo-junior")?.ageBand, "K-1"); // Fix Robo's Rocket regraded K-1
 });
 
-test("content-safety: comic-origin retired (draft) → NOT student-visible; hero-comic-studio published → visible; published lessons are", () => {
-  // comic-origin was retired (status flipped teacher-preview → draft) when
-  // hero-comic-studio replaced it as the Grade 7-8 comic. Id kept (tombstone),
-  // still never student-visible.
-  assert.equal(getLesson("comic-origin")?.status, "draft");
+test("content-safety: an unknown or removed lesson is NOT student-visible; hero-comic-studio published → visible; published lessons are", () => {
+  // comic-origin was replaced by hero-comic-studio and removed outright (it never
+  // reached a student; see ADR-001 "Exceptions"). A removed id must read as not
+  // visible, never as published-by-default.
+  assert.equal(getLesson("comic-origin"), undefined);
   assert.equal(isStudentVisible("comic-origin"), false);
   // hero-comic-studio was published so it can be taken in the demo.
   assert.equal(getLesson("hero-comic-studio")?.status, "published");
