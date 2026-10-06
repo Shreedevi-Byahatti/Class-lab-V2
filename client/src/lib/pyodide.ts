@@ -1,7 +1,7 @@
 // Pyodide singleton + helpers.
 // Loaded from CDN via a global <script>; we just await window.loadPyodide().
 
-import { parseValidatorRule, parseCallRequirement } from "./validatorOps";
+import { parseValidatorRule, stdoutNeedles, parseCallRequirement } from "./validatorOps";
 import { classifyProduced, snapshotEntry, type RunSnapshot, type PostRunFile } from "./runOutputs";
 import { decodePng, type RgbImage } from "./pngDecode";
 import { checkDiffBands, checkQuadrants } from "./artifactChecks";
@@ -466,7 +466,18 @@ export type AstInspection = {
   parseError: boolean;
   defs: string[]; //       function names defined via def / async def
   calls: string[]; //      called names (bare `foo(` and method `x.foo(`)
-  constructs: string[]; // any of: for | while | if | comprehension
+  constructs: string[]; // any of: for | while | if | comprehension | try
+  /** Exception type names named in `except` handlers, e.g. ["KeyError"].
+   *  A BARE `except:` contributes the sentinel "*", so a gate can refuse it:
+   *  catching everything is how a child passes an error-handling step without
+   *  learning which error they are handling. */
+  excepts: string[];
+  /** Named collection LITERALS -> how many entries are written out, e.g.
+   *  `{ CASES: 12 }`. Only spelled-out elements count: `[{}] * 10` is a BinOp
+   *  and contributes nothing, so "at least N cases" cannot be satisfied by
+   *  multiplication or by printing a number. The eval-suite module gates its
+   *  whole spine on this. */
+  collections: Record<string, number>;
   /** Per def: its parameter names, the constructs inside its body, and the
    *  names its body READS (so "the def takes start and uses it" is checkable). */
   defInfo?: Record<string, { params: string[]; constructs: string[]; names: string[] }>;
@@ -480,8 +491,14 @@ def _cl_inspect(_src):
     try:
         _t = _ast.parse(_src)
     except Exception:
-        return _json.dumps({"parseError": True, "defs": [], "calls": [], "constructs": []})
-    _defs, _calls, _cons, _info, _cargs = [], [], set(), {}, {}
+        return _json.dumps({"parseError": True, "defs": [], "calls": [], "constructs": [], "excepts": [], "collections": {}})
+    _defs, _calls, _cons, _exc, _info, _cargs = [], [], set(), set(), {}, {}
+    # Named collection LITERALS and how many entries each one spells out. The
+    # eval-suite module gates on "at least N real cases exist", and stdout
+    # cannot carry that honestly: printing "10 cases" is one line of typing.
+    # A literal is counted only where its elements are written out, so
+    # [{}] * 10 contributes nothing and the child has to write the cases.
+    _colls = {}
     for _n in _ast.walk(_t):
         if isinstance(_n, (_ast.FunctionDef, _ast.AsyncFunctionDef)):
             _defs.append(_n.name)
@@ -507,7 +524,30 @@ def _cl_inspect(_src):
             _cons.add("if")
         elif isinstance(_n, (_ast.ListComp, _ast.SetComp, _ast.DictComp, _ast.GeneratorExp)):
             _cons.add("comprehension")
-    return _json.dumps({"parseError": False, "defs": _defs, "calls": _calls, "constructs": sorted(_cons), "defInfo": _info, "callArgs": _cargs})
+        elif isinstance(_n, (_ast.Assign, _ast.AnnAssign)):
+            _tg = _n.targets[0] if isinstance(_n, _ast.Assign) and _n.targets else getattr(_n, "target", None)
+            _v = _n.value
+            if isinstance(_tg, _ast.Name) and isinstance(_v, (_ast.List, _ast.Tuple, _ast.Set)):
+                _colls[_tg.id] = max(_colls.get(_tg.id, 0), len(_v.elts))
+            elif isinstance(_tg, _ast.Name) and isinstance(_v, _ast.Dict):
+                _colls[_tg.id] = max(_colls.get(_tg.id, 0), len(_v.keys))
+        elif isinstance(_n, _ast.Try):
+            _cons.add("try")
+            for _h in _n.handlers:
+                _ht = _h.type
+                if _ht is None:
+                    _exc.add("*")          # bare except:
+                elif isinstance(_ht, _ast.Name):
+                    _exc.add(_ht.id)
+                elif isinstance(_ht, _ast.Attribute):
+                    _exc.add(_ht.attr)     # e.g. json.JSONDecodeError
+                elif isinstance(_ht, _ast.Tuple):
+                    for _e in _ht.elts:
+                        if isinstance(_e, _ast.Name):
+                            _exc.add(_e.id)
+                        elif isinstance(_e, _ast.Attribute):
+                            _exc.add(_e.attr)
+    return _json.dumps({"parseError": False, "defs": _defs, "calls": _calls, "constructs": sorted(_cons), "excepts": sorted(_exc), "collections": _colls, "defInfo": _info, "callArgs": _cargs})
 _cl_inspect(__classlab_src)
 `;
 
@@ -518,7 +558,7 @@ export async function astInspect(code: string): Promise<AstInspection> {
     const json = await py.runPythonAsync(AST_ANALYZER_PY);
     return JSON.parse(json) as AstInspection;
   } catch {
-    return { parseError: true, defs: [], calls: [], constructs: [] };
+    return { parseError: true, defs: [], calls: [], constructs: [], excepts: [], collections: {} };
   } finally {
     try {
       py.globals.delete("__classlab_src");
@@ -533,7 +573,11 @@ export async function astInspect(code: string): Promise<AstInspection> {
 // clause-based evaluator: EVERY clause must pass, and an UNKNOWN op FAILS.
 // ---------------------------------------------------------------------------
 
-export type GradeVerdict = { ok: boolean; message?: string };
+/** `op` names the rule that failed, when that rule's own message cannot say
+ *  anything useful. Today only stdout_regex sets it: a regex has no way to
+ *  describe itself to a child, so the Run handler swaps in the step's authored
+ *  `failHint` instead of the generic line. */
+export type GradeVerdict = { ok: boolean; message?: string; op?: string };
 
 function hasFile(files: { name: string }[], name: string): boolean {
   return files.some((f) => f.name === name);
@@ -633,6 +677,10 @@ export async function gradeSolution(
      *  earlier attempt cannot pass a run that produced nothing. Omitted by the
      *  web-runtime caller, where every op is source-based. */
     producedNames?: string[];
+    /** Agent lessons only: every registered tool that executed this Run, from
+     *  AgentSession.ranTools. Absent for every other lesson, so the two tool
+     *  ops refuse loudly rather than pass on nothing. */
+    toolsRan?: string[];
   },
 ): Promise<GradeVerdict> {
   const clauses = parseValidatorRule(rule);
@@ -664,9 +712,23 @@ export async function gradeSolution(
   for (const { op, payload } of clauses) {
     switch (op) {
       case "stdout_contains_all": {
-        const needles = payload.split(",").map((s) => s.trim()).filter(Boolean);
+        const needles = stdoutNeedles(payload);
         const missing = needles.filter((n) => !ctx.stdout.includes(n));
         if (missing.length) return { ok: false, message: `your output is missing: ${missing.join(", ")}.` };
+        break;
+      }
+      case "tool_not_run": {
+        if (!ctx.toolsRan) return { ok: false, message: `this step's check needs the agent runtime, and it was not running. Tell your teacher.` };
+        if (ctx.toolsRan.includes(payload)) {
+          return { ok: false, message: `${payload} RAN. Printing that it needs approval is not the same as stopping it: the check has to come before the tool runs, not after.` };
+        }
+        break;
+      }
+      case "tool_ran": {
+        if (!ctx.toolsRan) return { ok: false, message: `this step's check needs the agent runtime, and it was not running. Tell your teacher.` };
+        if (!ctx.toolsRan.includes(payload)) {
+          return { ok: false, message: `${payload} never ran. The safe tool should still do its job; only the risky one waits.` };
+        }
         break;
       }
       case "stdout_regex": {
@@ -676,7 +738,7 @@ export async function gradeSolution(
         } catch {
           return { ok: false, message: `this step's check has an invalid pattern.` };
         }
-        if (!re.test(ctx.stdout)) return { ok: false, message: `your printed output doesn't match what this step expects yet.` };
+        if (!re.test(ctx.stdout)) return { ok: false, op: "stdout_regex", message: `your printed output doesn't match what this step expects yet.` };
         break;
       }
       case "files_exist": {
@@ -772,6 +834,53 @@ export async function gradeSolution(
         if (count < min) return { ok: false, message: `your code calls ${name}() ${count} time${count === 1 ? "" : "s"}, this step needs ${min}.` };
         break;
       }
+      case "require_collection_min": {
+        // The eval-suite module's spine: "at least N real cases exist". stdout
+        // cannot carry that — printing "10 cases" is one line of typing — and
+        // neither can a multiplied literal, so this reads the AST and counts
+        // only entries the child actually wrote out.
+        const [rawName, rawN] = payload.split(",");
+        const name = (rawName ?? "").trim();
+        const want = Number((rawN ?? "").trim());
+        if (!name || !Number.isFinite(want)) {
+          return { ok: false, message: `This step's check is malformed ("require_collection_min:${payload}"). It needs a name and a number.` };
+        }
+        const have = ast?.collections?.[name];
+        if (have === undefined) {
+          return {
+            ok: false,
+            message: `I could not find a list called \`${name}\` with its entries written out. Build it as a literal, like \`${name} = [ ... ]\`.`,
+          };
+        }
+        if (have < want) {
+          return {
+            ok: false,
+            message: `\`${name}\` has ${have} ${have === 1 ? "entry" : "entries"}, and this step needs at least ${want}. Write the real ones — a shortcut like \`[{}] * ${want}\` does not count.`,
+          };
+        }
+        break;
+      }
+      case "require_except": {
+        // Forces a SPECIFIC exception type. `require_construct:try` alone is
+        // satisfied by `except:`, which catches everything and teaches nothing
+        // about the failure the step is actually about — the agent module has
+        // two steps (a malformed JSON parse, an invented tool) whose whole
+        // point is knowing WHICH error you are handling.
+        const want = payload.trim();
+        const caught = ast?.excepts ?? [];
+        if (caught.includes(want)) break;
+        if (caught.includes("*")) {
+          return {
+            ok: false,
+            message: `this step wants you to catch \`${want}\` specifically. A bare \`except:\` hides which error happened, so you cannot tell this failure from any other.`,
+          };
+        }
+        return {
+          ok: false,
+          message: `this step wants a \`try\` that catches \`${want}\`.`,
+        };
+      }
+
       case "require_construct": {
         const want = payload.trim();
         // A comprehension IS a loop, so `[f(x) for x in xs]` satisfies a
@@ -782,7 +891,7 @@ export async function gradeSolution(
           (ast.constructs.includes(want) ||
             (want === "for" && ast.constructs.includes("comprehension")));
         if (!satisfied) {
-          const label = want === "for" ? "a `for` loop" : want === "while" ? "a `while` loop" : want === "if" ? "an `if`" : `a ${want}`;
+          const label = want === "for" ? "a `for` loop" : want === "while" ? "a `while` loop" : want === "if" ? "an `if`" : want === "try" ? "a `try`" : `a ${want}`;
           return { ok: false, message: `this step wants you to use ${label}, repeating the code by hand won't count here.` };
         }
         break;

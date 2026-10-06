@@ -8,7 +8,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  getCourses, getCurricula, getCurriculum, getModules, getLesson,
+  getCourses, getCurricula, getCurriculum, getModules, getLesson, listLessons,
   lessonsFor, courseOf, curriculumOf, conceptsOf, canonicalId, isStudentVisible, isPaidOnly, isPaidContent,
 } from "./catalog.ts";
 
@@ -16,12 +16,54 @@ test("courses = the 2 subjects (coding, math)", () => {
   assert.deepEqual(getCourses().map((c) => c.id).sort(), ["coding", "math"]);
 });
 
-test("curricula: 16 total; paid G1-2 holds coding-fundamentals + teach-the-machine; math has 8", () => {
-  // Counts follow catalog/curricula.json: 8 coding (6 demo + 2 paid) + 8 maths demos.
-  assert.equal(getCurricula().length, 16);
+test("curricula: 17 total; paid G1-2 holds coding-fundamentals + teach-the-machine; math has 8", () => {
+  // Counts follow catalog/curricula.json: 9 coding (6 demo + 3 paid) + 8 maths demos.
+  assert.equal(getCurricula().length, 17);
   assert.deepEqual(getCurriculum("coding-g1-2-paid")?.moduleIds, ["coding-fundamentals", "teach-the-machine"]);
   assert.equal(getCurricula({ course: "math" }).length, 8);
   assert.deepEqual(getModules("coding-g1-2-paid").map((m) => m.id), ["coding-fundamentals", "teach-the-machine"]);
+});
+
+test("the G6-8 paid curriculum is reachable from its course", () => {
+  // courses.json is a SEPARATE list from curricula.json, and a curriculum
+  // missing from it is invisible in the UI while every other check stays green
+  // — the orphan bug that already bit math-g5 and math-g6.
+  const c = getCurriculum("coding-g6-8-paid");
+  assert.ok(c, "coding-g6-8-paid resolves");
+  assert.equal(c!.audience, "paid");
+  // Both AI Studio modules, in teaching order. Pinned as a LIST because the
+  // order is what the module page walks; a third module added here is a
+  // deliberate edit, not an accident.
+  assert.deepEqual(getModules("coding-g6-8-paid").map((m) => m.id),
+    ["build-an-ai-agent", "ai-inside-your-product"]);
+  assert.ok(
+    getCourses().find((x) => x.id === "coding")!.curriculumIds.includes("coding-g6-8-paid"),
+    "coding-g6-8-paid must be listed in courses.json or it is an orphan",
+  );
+});
+
+test("the G6-8 AI Studio lessons are paid-only and never leak into demo", () => {
+  const demo = new Set(lessonsFor({ audience: "demo" }).map((l) => l.id));
+  // Both modules. Module 8 was added later, and a new module that quietly
+  // lands in the demo curriculum is exactly the leak this test exists for.
+  for (const id of [
+    "agent-l1-full-command", "agent-l2-structure", "agent-l10-handover",
+    "m8-l1-where-ai-helps", "m8-l5-run-the-suite", "m8-l10-ship-day",
+  ]) {
+    assert.ok(!demo.has(id), `${id} must never be reachable by a demo student`);
+    assert.equal(isPaidOnly(id), true, `${id} should be paid-only`);
+  }
+});
+
+test("every G6-8 AI Studio lesson is published AND paid-gated: a paid student opens it once their classroom unlocks it, a demo student never", () => {
+  const g68 = listLessons().filter((l) => /^(agent-l|m8-l)\d/.test(l.id));
+  assert.equal(g68.length, 20);
+  for (const l of g68) {
+    assert.equal(l.status, "published", `${l.id} must be published, or a mapped paid student is still turned away`);
+    assert.equal(isStudentVisible(l.id), true, l.id);
+    // the second half of the gate: without this, publishing would open it to everyone
+    assert.equal(isPaidContent(l.id), true, `${l.id} must stay behind the classroom unlock`);
+  }
 });
 
 test("tiny-l1 is dual-membered: demo taster AND paid lesson 1", () => {

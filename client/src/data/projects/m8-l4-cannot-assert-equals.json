@@ -1,0 +1,146 @@
+{
+  "id": "m8-l4-cannot-assert-equals",
+  "status": "published",
+  "title": "You Cannot Assert Equals ⚖️",
+  "subtitle": "You have written tests since module 3. None of them work here. So what can you actually assert?",
+  "ageBand": "6-8",
+  "estimatedMinutes": 45,
+  "sidebarMode": "codeLab",
+  "quickCheck": "gate",
+  "outcomes": {
+    "skills": [
+      "Grade the same output four different ways",
+      "Watch two graders disagree about one reply",
+      "Choose a grader per case and say why"
+    ],
+    "concepts": [
+      "Grader",
+      "Rubric",
+      "Model as judge"
+    ],
+    "tools": [
+      "Python",
+      "classlab.ai"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "assert-equal",
+      "title": "assertEqual fails you",
+      "whatYoullLearn": "Why your usual test does not work",
+      "estimatedMinutes": 8,
+      "conceptIds": [
+        "evaluation-metrics",
+        "unit-vs-integration-test"
+      ],
+      "instructions": "Read the panel and answer the question.",
+      "theory": {
+        "title": "There is no one right answer",
+        "body": "Your tests since module 3 compared a value to the value you expected. There is no single expected string here: the same note can be tidied ten good ways.\n\nSo you need a grader, and every grader is wrong in its own way.\n\n## Four graders, four ways to be fooled\n\nNone of these is neutral. Each one decides what you are able to see.\n\n[[figure:m8-four-graders]]\n\n- Exact match is brittle, contains is easily fooled\n- A model judging a model can be wrong in the same direction",
+        "check": {
+          "question": "Your grader checks that the word **Saturday** appears. A reply says \"Saturday is fine, I cancelled it.\" What does your grader say? Think about what the check can actually see.",
+          "options": [
+            {
+              "label": "It passes, and it is wrong.",
+              "correct": true,
+              "feedback": "Yes. `contains` cannot tell the difference between keeping the appointment and cancelling it. Cheap to write, easy to fool."
+            },
+            {
+              "label": "It fails, because the meaning changed.",
+              "feedback": "No. The check looks for the characters, and they are there. It has no idea what the sentence means."
+            },
+            {
+              "label": "It errors, because the answer is ambiguous.",
+              "feedback": "No. A grader that cannot tell does not complain. It quietly returns a pass, which is the dangerous part."
+            }
+          ]
+        }
+      },
+      "teacherNote": "The disagreement is the lesson. A child who picks one grader and never sees it fail has not met the idea.",
+      "teacherKey": {
+        "teaches": "There is no single correct output, so grading is a design choice with consequences."
+      },
+      "cta": {
+        "action": "next",
+        "label": "Continue"
+      }
+    },
+    {
+      "id": "three-graders",
+      "title": "One reply, three ways",
+      "whatYoullLearn": "Watching graders disagree",
+      "estimatedMinutes": 16,
+      "conceptIds": [
+        "evaluation-metrics"
+      ],
+      "language": "python",
+      "instructions": "Write the three graders. Run it and look at where they disagree about the SAME reply.",
+      "starterCode": "# A real reply your feature produced. Recorded, not invented.\nREPLY = \"Title: To-Do List\\n\\n- Buy milk and eggs  \\n- Call Gran  \\n- Take out bins on Tuesday  \\n\\nACTION: Complete tasks by the end of the week.\"\nMUST_HAVE = \"Tuesday\"\n\ndef grade_exact(reply):\n    # YOUR TURN: does the reply equal MUST_HAVE exactly?\n    return False\n\ndef grade_contains(reply):\n    # YOUR TURN: does MUST_HAVE appear anywhere in the reply?\n    return False\n\ndef grade_rubric(reply):\n    # YOUR TURN: what a human checks. Three bullets AND the must-have kept.\n    return False\n\nverdicts = {\n    \"exact\": grade_exact(REPLY),\n    \"contains\": grade_contains(REPLY),\n    \"rubric\": grade_rubric(REPLY),\n}\nfor name, v in verdicts.items():\n    print(name, \"->\", \"pass\" if v else \"fail\")\n",
+      "validator": "require_def:grade_exact && require_def:grade_contains && require_def:grade_rubric && stdout_regex:(?:^|\\n)exact -> fail[\\s\\S]*(?:^|\\n)contains -> pass[\\s\\S]*(?:^|\\n)rubric -> pass",
+      "intendedSolution": "REPLY = \"Title: To-Do List\\n\\n- Buy milk and eggs  \\n- Call Gran  \\n- Take out bins on Tuesday  \\n\\nACTION: Complete tasks by the end of the week.\"\nMUST_HAVE = \"Tuesday\"\n\ndef grade_exact(reply):\n    return reply == MUST_HAVE\n\ndef grade_contains(reply):\n    return MUST_HAVE in reply\n\ndef grade_rubric(reply):\n    return reply.count(\"- \") >= 3 and MUST_HAVE in reply\n\nverdicts = {\n    \"exact\": grade_exact(REPLY),\n    \"contains\": grade_contains(REPLY),\n    \"rubric\": grade_rubric(REPLY),\n}\nfor name, v in verdicts.items():\n    print(name, \"->\", \"pass\" if v else \"fail\")\n\nif len(set(verdicts.values())) > 1:\n    print(\"DISAGREE: same reply, different verdicts.\")\n",
+      "theory": {
+        "title": "Same reply, different verdicts",
+        "body": "One reply. Three graders. They do not agree, and none of them is broken.\n\nThe one you pick decides which failures you are able to see at all."
+      },
+      "teacherNote": "Answer: exact fails, contains passes, rubric passes. The DISAGREE line only prints when the verdicts differ, which is the point of the step.",
+      "teacherKey": {
+        "teaches": "Graders disagree about the same output, and the choice of grader decides what is visible."
+      },
+      "cta": {
+        "action": "open-editor",
+        "label": "Open three-graders.py"
+      },
+      "failHint": "run all three graders on this reply. Each one tests something different: check what each really looks for, and whether this reply has it."
+    },
+    {
+      "id": "pick-per-case",
+      "title": "One grader per case",
+      "whatYoullLearn": "Choosing, with a reason",
+      "estimatedMinutes": 12,
+      "conceptIds": [
+        "evaluation-metrics"
+      ],
+      "language": "python",
+      "instructions": "Give every case a grader and a reason. Then Run.",
+      "starterCode": "CASES = [\n    {\"note\": \"milk eggs, call gran, bins tues\", \"grader\": \"\", \"why\": \"\"},\n    {\"note\": \"mum bday sunday, card, flowers\", \"grader\": \"\", \"why\": \"\"},\n    {\"note\": \"car service due, tyres, mot end of month\", \"grader\": \"\", \"why\": \"\"},\n]\n\n# YOUR TURN: pick \"contains\" or \"rubric\" for each, and say why in a few words.\n\nfor c in CASES:\n    print(c[\"grader\"], \"|\", c[\"note\"][:30], \"|\", c[\"why\"])\n",
+      "validator": "require_construct:for && stdout_regex:^(?:[\\s\\S]*?(?:^|\\n)(?:contains|rubric) \\| [^\\n]*\\| \\S){3}",
+      "intendedSolution": "CASES = [\n    {\"note\": \"milk eggs, call gran, bins tues\", \"grader\": \"contains\",\n     \"why\": \"only the day has to survive\"},\n    {\"note\": \"mum bday sunday, card, flowers\", \"grader\": \"rubric\",\n     \"why\": \"three separate things must all still be there\"},\n    {\"note\": \"car service due, tyres, mot end of month\", \"grader\": \"rubric\",\n     \"why\": \"a list, and MOT must not be dropped\"},\n]\n\nfor c in CASES:\n    print(c[\"grader\"], \"|\", c[\"note\"][:30], \"|\", c[\"why\"])\n",
+      "theory": {
+        "title": "Per case, not per suite",
+        "body": "Some cases only need one word to survive. Others need the whole shape checked.\n\nPicking per case is cheaper than one grader strict enough for all of them."
+      },
+      "teacherNote": "Answer: any sensible mix that uses both graders with reasons. A child who picks 'rubric' for everything should be asked what it costs them in false failures.",
+      "teacherKey": {
+        "teaches": "A grader is chosen per case, with a stated reason."
+      },
+      "cta": {
+        "action": "open-editor",
+        "label": "Open pick-per-case.py"
+      },
+      "failHint": "every one of the three cases needs a grader, contains or rubric, and a reason written after the last |."
+    },
+    {
+      "id": "card-line",
+      "title": "How it is graded",
+      "whatYoullLearn": "The sheet says how, not just how well",
+      "estimatedMinutes": 6,
+      "conceptIds": [
+        "evaluation-metrics"
+      ],
+      "instructions": "Add today's line to your results sheet.",
+      "theory": {
+        "title": "Say how you measured",
+        "body": "Add one line: **how each case is graded.**\n\nA pass rate with no grader named is a number you cannot argue with, which means it is a number nobody can trust."
+      },
+      "teacherNote": "This line is what separates their sheet from marketing copy.",
+      "teacherKey": {
+        "teaches": "The results sheet names the grading method, not only the score."
+      },
+      "cta": {
+        "action": "next",
+        "label": "Continue"
+      }
+    }
+  ],
+  "outputInRail": true
+}

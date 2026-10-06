@@ -1,0 +1,148 @@
+{
+  "id": "agent-l5-wrong-tool",
+  "status": "published",
+  "title": "When It Does Not Call Your Tool 🧯",
+  "subtitle": "Sometimes it asks a question instead. Sometimes it calls something your code has never heard of. Both break an agent that assumed.",
+  "ageBand": "6-8",
+  "estimatedMinutes": 45,
+  "sidebarMode": "codeLab",
+  "quickCheck": "gate",
+  "outcomes": {
+    "skills": [
+      "Handle a reply that is not the tool call you expected",
+      "Handle a call to a tool your code does not implement",
+      "Refuse safely instead of crashing"
+    ],
+    "concepts": [
+      "Untrusted callers",
+      "Defensive handling",
+      "Tool list drift"
+    ],
+    "tools": [
+      "Python",
+      "classlab.ai"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "untrusted",
+      "title": "An untrusted caller",
+      "whatYoullLearn": "The model is a caller you do not control",
+      "estimatedMinutes": 6,
+      "conceptIds": [
+        "tool-calling"
+      ],
+      "instructions": "Read the panel and answer the quick check at the bottom, then move on.",
+      "theory": {
+        "title": "Who is calling your function?",
+        "body": "The model is a caller you do not control. Sometimes it will not call your tool at all; sometimes it will call one your code has never heard of.\n\n## An untrusted caller\n\nYour function now has a caller you did not write and cannot fix.\n\n[[figure:agent-unhandled-branch]]\n\n- Check the shape before you use it\n- Sometimes it calls a tool your code has never heard of\n- Handle the branch you did not plan for",
+        "check": {
+          "question": "Your code does `ai.run_tool(step.tool, step.args)`. The model replies with a plain sentence instead of asking for a tool. What happens? Who wrote the line that breaks?",
+          "options": [
+            {
+              "label": "Your program crashes, and it is your bug.",
+              "correct": true,
+              "feedback": "Yes. The model did nothing wrong. It is allowed to answer. Your code assumed a shape it never checked."
+            },
+            {
+              "label": "The model returns an error you can catch.",
+              "feedback": "No. Answering in plain text is normal behaviour, not an error."
+            },
+            {
+              "label": "Nothing. step.tool is just empty.",
+              "feedback": "Half right. step.tool IS empty (it is None), and reading it is fine. Handing None to run_tool is the line that breaks."
+            }
+          ]
+        }
+      },
+      "teacherNote": "Name the continuity out loud: form validation in module 4, careful writes in module 6. This is not a new principle, it is an old one pointed at a new source.",
+      "teacherKey": {
+        "teaches": "A reply may not be the tool call your code expected, so it must be checked before use."
+      },
+      "cta": {
+        "action": "next",
+        "label": "Continue"
+      }
+    },
+    {
+      "id": "asked-back",
+      "title": "It asked a question",
+      "whatYoullLearn": "A reply that is not a tool call will crash code that assumed one",
+      "estimatedMinutes": 14,
+      "conceptIds": [
+        "tool-calling",
+        "debugging"
+      ],
+      "language": "python",
+      "cassette": "agent-l5-asked-back",
+      "instructions": "Run it and read the crash. Then check step.type before using step.tool, and print NO TOOL CALL: with what it said instead.",
+      "starterCode": "from classlab import ai\n\n@ai.tool\ndef get_weather(city):\n    return \"Rain expected in \" + city\n\nstep = await ai.step(\"Will it rain tomorrow?\")\n\n# YOUR TURN: this assumes a tool call and there was not one.\n# Check step.type first. If it is not \"tool_call\", print\n#   NO TOOL CALL: <what it said>\nprint(ai.run_tool(step.tool, step.args))\n",
+      "validator": "stdout_contains_all:NO TOOL CALL: && require_construct:if && require_call:step",
+      "intendedSolution": "from classlab import ai\n\n@ai.tool\ndef get_weather(city):\n    return \"Rain expected in \" + city\n\nstep = await ai.step(\"Will it rain tomorrow?\")\n\nif step.type == \"tool_call\":\n    print(ai.run_tool(step.tool, step.args))\nelse:\n    print(\"NO TOOL CALL:\", step.text)\n",
+      "theory": {
+        "title": "It did not call anything",
+        "body": "You asked whether it will rain. It did not call the tool, it asked you which city, because you never said.\n\nGood behaviour from the model, and a **crash in your code**, which assumed a tool call was coming. `step.type` tells you what you got, every single time.\n\n**About these answers.** They are a real recording of a model, played back in the order they were captured. If you change the question, you will still get the recorded answers back, because the recording cannot hear you. That is how this lesson stays the same for everybody, and it is worth knowing so a strange answer does not confuse you."
+      },
+      "teacherNote": "Answer: `if step.type == \"tool_call\":` run it, `else:` print NO TOOL CALL: and step.text. Let the crash happen first. The reply is a real recording: asked with no city, the model asks back rather than inventing one, which is exactly the case a child's first agent never handles. RECORDED REPLAY: replies come back by call ORDER from a real recording, not by matching the prompt (lib/agent/cassette.ts). A child who edits the question still gets the recorded reply and the step still passes, so expect \"why did it say that?\" — the answer is that they are hearing a recording, and the code they wrote is what is being marked.",
+      "teacherKey": {
+        "teaches": "Check step.type before using step.tool; a reply may be text rather than a tool call."
+      },
+      "cta": {
+        "action": "open-editor",
+        "label": "Open asked-back.py"
+      }
+    },
+    {
+      "id": "invented-tool",
+      "title": "A tool you never wrote",
+      "whatYoullLearn": "Your tool list and your code can disagree",
+      "estimatedMinutes": 14,
+      "conceptIds": [
+        "tool-calling",
+        "hallucination-mitigation"
+      ],
+      "language": "python",
+      "cassette": "agent-l5-unimplemented",
+      "instructions": "The model called send_email, which your code does not implement. Catch KeyError by name and print UNKNOWN TOOL: with its name.",
+      "starterCode": "from classlab import ai\n\n@ai.tool\ndef set_timer(minutes):\n    return \"Timer set\"\n\n@ai.tool\ndef get_weather(city):\n    return \"Sunny in \" + city\n\nstep = await ai.step(\"Email my mum a reminder about the plants.\")\nprint(\"MODEL WANTED:\", step.tool)\n\n# YOUR TURN: your code has no send_email. Catch KeyError by name and print\n#   UNKNOWN TOOL: <name>\nai.run_tool(step.tool, step.args)\n",
+      "validator": "stdout_contains_all:MODEL WANTED: && stdout_regex:UNKNOWN TOOL: '?send_email && require_construct:try && require_except:KeyError && require_call:step && require_call:run_tool",
+      "intendedSolution": "from classlab import ai\n\n@ai.tool\ndef set_timer(minutes):\n    return \"Timer set\"\n\n@ai.tool\ndef get_weather(city):\n    return \"Sunny in \" + city\n\nstep = await ai.step(\"Email my mum a reminder about the plants.\")\nprint(\"MODEL WANTED:\", step.tool)\n\ntry:\n    ai.run_tool(step.tool, step.args)\nexcept KeyError:\n    print(\"UNKNOWN TOOL:\", step.tool)\n",
+      "theory": {
+        "title": "The list and the code drifted apart",
+        "body": "It called `send_email`. Your code has no such function, because the advertised tool list and the real functions drifted apart.\n\nThat matters more than a wrong sentence: a wrong answer is embarrassing, a wrong **action** is something that happened to somebody.\n\nSo: **nothing runs that you did not write.**\n\n**About these answers.** They are a real recording of a model, played back in the order they were captured. If you change the question, you will still get the recorded answers back, because the recording cannot hear you. That is how this lesson stays the same for everybody, and it is worth knowing so a strange answer does not confuse you."
+      },
+      "teacherNote": "Answer: try ai.run_tool(...) except KeyError: print UNKNOWN TOOL: and the name. This is a real recording: send_email was advertised to the model and never implemented. Land the sentence about a wrong action versus a wrong answer, lesson 7 is built on it. RECORDED REPLAY: replies come back by call ORDER from a real recording, not by matching the prompt (lib/agent/cassette.ts). A child who edits the question still gets the recorded reply and the step still passes, so expect \"why did it say that?\" — the answer is that they are hearing a recording, and the code they wrote is what is being marked.",
+      "teacherKey": {
+        "teaches": "A tool can be advertised to the model but missing from the code, so an unknown tool must fail safely."
+      },
+      "cta": {
+        "action": "open-editor",
+        "label": "Open invented-tool.py"
+      },
+      "failHint": "once the KeyError is caught, print UNKNOWN TOOL: and the name of the tool the model asked for."
+    },
+    {
+      "id": "card-refuse",
+      "title": "Card: what it refuses",
+      "whatYoullLearn": "Every refusal you built is a promise worth writing down",
+      "estimatedMinutes": 11,
+      "conceptIds": [
+        "ai-engineering"
+      ],
+      "instructions": "Add today's line to your Agent Card.",
+      "theory": {
+        "title": "Write down what it will not do",
+        "body": "Add one line: **what happens when the model does something you did not expect.** It checks what it got, refuses what it cannot run, and keeps going."
+      },
+      "teacherNote": "This is the first line on the card that describes behaviour under failure, which is what a handover document is actually for.",
+      "teacherKey": {
+        "teaches": "The card states what the agent does when the model gets it wrong."
+      },
+      "cta": {
+        "action": "next",
+        "label": "Add the line"
+      }
+    }
+  ],
+  "outputInRail": true
+}

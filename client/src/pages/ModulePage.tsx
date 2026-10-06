@@ -1,7 +1,4 @@
 import { Link, useParams, Navigate } from "react-router-dom";
-import codingFundamentals from "@/data/modules/coding-fundamentals.json";
-import howAiWorks from "@/data/modules/how-ai-works.json";
-import teachTheMachine from "@/data/modules/teach-the-machine.json";
 import { useStore } from "@/store";
 import { isStudentSession } from "@/lib/studentSession";
 import { getLesson } from "@/lib/catalog";
@@ -126,11 +123,22 @@ type ModuleData = {
   lessons: Lesson[];
 };
 
-const MODULES: Record<string, ModuleData> = {
-  "coding-fundamentals": codingFundamentals as ModuleData,
-  "how-ai-works": howAiWorks as ModuleData,
-  "teach-the-machine": teachTheMachine as ModuleData,
-};
+/** Every module manifest in data/modules, keyed by its own id.
+ *
+ *  This was three hand-written imports and a hand-written map. A module added
+ *  to the catalogue but not to that map still rendered its card on /projects
+ *  and then bounced to /projects when tapped, because `MODULES[id]` was
+ *  undefined and the guard below reads that as "no such module". The failure
+ *  is silent: no error, no 404, just a redirect that looks like a dead tile.
+ *  build-an-ai-agent shipped to staging that way.
+ *
+ *  A glob removes the step you can forget. Dropping a manifest in the folder
+ *  is now the whole job. */
+const MODULES: Record<string, ModuleData> = Object.fromEntries(
+  Object.values(
+    import.meta.glob<{ default: ModuleData }>("../data/modules/*.json", { eager: true }),
+  ).map((m) => [m.default.id, m.default]),
+);
 
 export function ModulePage() {
   const { moduleId } = useParams();

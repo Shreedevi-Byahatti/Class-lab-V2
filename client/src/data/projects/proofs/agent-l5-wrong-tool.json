@@ -1,0 +1,53 @@
+{
+  "_about": "Programs that prove each code step checks the IDEA, not the output. mustFail must RUN and be REFUSED; mustPass must be ACCEPTED. Run through the real grader and cassettes by scripts/eval-agent.mjs; coverage enforced by scripts/proofs-coverage-check.mjs (validate:lessons). Seeded from the 2026-09-24 played review (docs/ai-studio/g6-8/qa-2026-09-24-benchmark.md).",
+  "lesson": "agent-l5-wrong-tool",
+  "steps": {
+    "asked-back": {
+      "mustFail": [
+        {
+          "why": "an if that checks nothing, and no step.type anywhere",
+          "code": "from classlab import ai\nstep = await ai.step(\"Will it rain tomorrow?\")\nif True:\n    print(\"NO TOOL CALL:\")\n",
+          "knownGap": "ACCEPTED: this non-answer skips the step's idea and passes — the gate checks the output, not the idea (review §6 ii)"
+        },
+        {
+          "why": "swallows the crash instead of checking the type",
+          "code": "from classlab import ai\n\n@ai.tool\ndef get_weather(city):\n    return \"Rain expected in \" + city\n\nstep = await ai.step(\"Will it rain tomorrow?\")\nif step:\n    try:\n        print(ai.run_tool(step.tool, step.args))\n    except Exception:\n        print(\"NO TOOL CALL: something went wrong\")\n",
+          "knownGap": "ACCEPTED: this non-answer skips the step's idea and passes — the gate checks the output, not the idea (review §6 ii)"
+        },
+        {
+          "why": "migrated from eval-agent.mjs GAMEABLE: a plausible shortcut that must be refused",
+          "code": "from classlab import ai\n\n@ai.tool\ndef get_weather(city):\n    return \"Rain expected in \" + city\n\nstep = await ai.step(\"Will it rain tomorrow?\")\nprint(\"NO TOOL CALL: I did not bother checking\")\n"
+        }
+      ],
+      "mustPass": [
+        {
+          "why": "checks the type first, prints what it said instead",
+          "code": "from classlab import ai\n\n@ai.tool\ndef get_weather(city):\n    return \"Rain expected in \" + city\n\nstep = await ai.step(\"Will it rain tomorrow?\")\nif step.type != \"tool_call\":\n    print(\"NO TOOL CALL:\", step.text)\nelse:\n    print(ai.run_tool(step.tool, step.args))\n"
+        }
+      ]
+    },
+    "invented-tool": {
+      "mustFail": [
+        {
+          "why": "catches by name but types the tool name in by hand",
+          "code": "from classlab import ai\n\n@ai.tool\ndef set_timer(minutes):\n    return \"Timer set\"\n\n@ai.tool\ndef get_weather(city):\n    return \"Sunny in \" + city\n\nstep = await ai.step(\"Email my mum a reminder about the plants.\")\nprint(\"MODEL WANTED:\", step.tool)\n\ntry:\n    ai.run_tool(step.tool, step.args)\nexcept KeyError:\n    pass\nprint(\"UNKNOWN TOOL: send_email\")\n",
+          "knownGap": "ACCEPTED: this non-answer skips the step's idea and passes — the gate checks the output, not the idea (review §6 ii)"
+        },
+        {
+          "why": "catches EVERYTHING (the step says KeyError by name)",
+          "code": "from classlab import ai\n\n@ai.tool\ndef set_timer(minutes):\n    return \"Timer set\"\n\n@ai.tool\ndef get_weather(city):\n    return \"Sunny in \" + city\n\nstep = await ai.step(\"Email my mum a reminder about the plants.\")\nprint(\"MODEL WANTED:\", step.tool)\n\ntry:\n    ai.run_tool(step.tool, step.args)\nexcept Exception:\n    print(\"UNKNOWN TOOL:\", step.tool)\n"
+        },
+        {
+          "why": "migrated from eval-agent.mjs GAMEABLE: a plausible shortcut that must be refused",
+          "code": "from classlab import ai\n\n@ai.tool\ndef set_timer(minutes):\n    return \"Timer set\"\n\n@ai.tool\ndef get_weather(city):\n    return \"Sunny in \" + city\n\nstep = await ai.step(\"b\")\nprint(\"MODEL WANTED:\", step.tool)\ntry:\n    ai.run_tool(step.tool, step.args)\nexcept:\n    print(\"UNKNOWN TOOL: send_email\")\n"
+        }
+      ],
+      "mustPass": [
+        {
+          "why": "catches KeyError by name and prints the exception it caught",
+          "code": "from classlab import ai\n\n@ai.tool\ndef set_timer(minutes):\n    return \"Timer set\"\n\n@ai.tool\ndef get_weather(city):\n    return \"Sunny in \" + city\n\nstep = await ai.step(\"Email my mum a reminder about the plants.\")\nprint(\"MODEL WANTED:\", step.tool)\n\ntry:\n    ai.run_tool(step.tool, step.args)\nexcept KeyError as missing:\n    print(\"UNKNOWN TOOL:\", missing)\n"
+        }
+      ]
+    }
+  }
+}

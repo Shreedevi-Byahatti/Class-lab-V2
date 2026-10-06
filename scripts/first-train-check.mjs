@@ -93,15 +93,39 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: `$
   // story" / "SKIP STORY", not <button>s). Skip the story; the dots sit under it.
   try { await page.getByText(/SKIP STORY/i).first().click({ timeout: 5000 }); } catch {}
   await sleep(1500);
+  // A click that does not throw is NOT arrival: the rail also carries decorative
+  // step tiles whose only job is to expand the strip, so clicking one "succeeds"
+  // while the player stays put. Assert the rail actually MOVED.
+  const railStep = async () => (await page.locator("body").innerText()).match(/Step \d+ of \d+/)?.[0] ?? "(no rail)";
   let reached = false;
-  try { await page.getByRole("button", { name: /^Step 3: / }).click({ timeout: 5000 }); await sleep(2000); reached = true; } catch {}
-  check("the real player opens step 3", reached);
+  let stepDetail = "";
+  try {
+    await page.getByRole("button", { name: /^Step 3: / }).click({ timeout: 5000 });
+    await sleep(2000);
+    const rail = await railStep();
+    reached = /^Step 3 of /.test(rail);
+    if (!reached) stepDetail = `clicked, but the rail still says "${rail}"`;
+  } catch (e) {
+    stepDetail = `no step-3 control: ${e.message.split("\n")[0]}`;
+  }
+  check("the real player opens step 3", reached, stepDetail);
   if (reached) {
-    // beat 0 is the no-slot scene; the panel is beat 1
-    try { await page.getByRole("button", { name: /^Next\s*→/ }).first().click({ timeout: 5000 }); } catch {}
+    // beat 0 is the no-slot scene; the panel is beat 1.
+    // The forward control's ACCESSIBLE NAME is "Next part of this step"
+    // (ConceptBeats.tsx:761) — that aria-label overrides the visible "Next →",
+    // so matching the visible text finds nothing. This click used to sit in a
+    // bare try/catch: it silently hit nothing for every run, and the failure
+    // surfaced one line later as "the panel is broken". Look for it by name,
+    // say so when it is missing, and never blame the panel for a lost selector.
+    const next = page.getByRole("button", { name: "Next part of this step" });
+    const nextCount = await next.count();
+    check("step 3 offers a way to its next beat", nextCount > 0,
+      nextCount > 0 ? "" : `no button named "Next part of this step" — the control or its aria-label moved`);
+    if (nextCount > 0) { await next.first().click({ timeout: 5000 }); }
     await sleep(1200);
-    const onPanel = await seen(page, /Tap every card to FEED Hatch\./);
-    check("and reaches the panel", onPanel);
+    const onPanel = nextCount > 0 && await seen(page, /Tap every card to FEED Hatch\./);
+    check("and reaches the panel", onPanel,
+      onPanel ? "" : nextCount === 0 ? "not reached — no forward control to click" : `still on "${await railStep()}", beat text did not change`);
     if (onPanel) {
       await feedAll(page);
       await page.getByRole("button", { name: "Hatch will say star" }).click(); await sleep(400);

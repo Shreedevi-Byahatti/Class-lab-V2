@@ -1,0 +1,126 @@
+{
+  "ageBand": "6-8",
+  "estimatedMinutes": 45,
+  "sidebarMode": "codeLab",
+  "quickCheck": "gate",
+  "status": "published",
+  "id": "agent-l6-chaining",
+  "title": "Chaining, and Why It Decays ⛓️",
+  "subtitle": "One call is a toy. An agent plans, acts and checks, and every step you add makes it less reliable.",
+  "outcomes": {
+    "skills": [
+      "Feed one step's answer into the next",
+      "Compute a chain's end-to-end reliability",
+      "Argue for fewer steps"
+    ],
+    "concepts": [
+      "Chaining",
+      "Compounding error"
+    ],
+    "tools": [
+      "Python",
+      "classlab.ai"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "what-is-a-chain",
+      "title": "Plan, act, check",
+      "whatYoullLearn": "An agent is several calls working toward one goal",
+      "estimatedMinutes": 7,
+      "conceptIds": [
+        "agentic-workflows"
+      ],
+      "cta": {
+        "action": "next",
+        "label": "Continue"
+      },
+      "instructions": "Read the panel, then move on.",
+      "theory": {
+        "title": "One call is not an agent",
+        "body": "A job has parts: work out what needs doing, do it, check it worked. Three calls, not one.\n\nEverything so far has been one call and one answer. A job is bigger than one answer.\n\n[[figure:agent-chain]]\n\n- The output of step one becomes part of the prompt for step two\n- That is a chain, and it is where agents start to get fragile"
+      },
+      "teacherNote": "Keep this short. The real content is in the two code steps; this is the frame.",
+      "teacherKey": {
+        "teaches": "An agent chains several calls, each using what the last one produced."
+      }
+    },
+    {
+      "id": "build-chain",
+      "title": "Build the chain",
+      "whatYoullLearn": "Each step's answer feeds the next prompt",
+      "estimatedMinutes": 14,
+      "conceptIds": [
+        "agentic-workflows"
+      ],
+      "language": "python",
+      "cassette": "agent-l6-chain",
+      "instructions": "Run all three steps in a for loop, feeding the previous answer into the next prompt. Print each one labelled PLAN:, DO:, CHECK:.",
+      "starterCode": "from classlab import ai\n\nsteps = [\n    (\"PLAN\", \"PLAN the job: watering the plants. List what is involved.\"),\n    (\"DO\", \"DO the next step.\"),\n    (\"CHECK\", \"CHECK the work.\"),\n]\n\n# YOUR TURN: loop over steps. Keep the last answer in a variable and add it to\n# the next prompt, so each step knows what the one before it found.\nlabel, prompt = steps[0]\nprint(label + \":\", await ai.ask(prompt))\n",
+      "validator": "stdout_contains_all:PLAN:,DO:,CHECK:,Job done && require_construct:for && require_call:ask",
+      "intendedSolution": "from classlab import ai\n\nsteps = [\n    (\"PLAN\", \"PLAN the job: watering the plants. List what is involved.\"),\n    (\"DO\", \"DO the next step.\"),\n    (\"CHECK\", \"CHECK the work.\"),\n]\n\nlast = \"\"\nfor label, prompt in steps:\n    answer = await ai.ask(prompt + \" Previous: \" + last)\n    print(label + \":\", answer)\n    last = answer\n",
+      "theory": {
+        "title": "Carry the answer forward",
+        "body": "The loop is the easy half. The half that matters is the variable you carry.\n\nWithout it, step two has no idea what step one decided, and you have three unrelated answers rather than one job getting done.\n\n**About these answers.** They are a real recording of a model, played back in the order they were captured. If you change the question, you will still get the recorded answers back, because the recording cannot hear you. That is how this lesson stays the same for everybody, and it is worth knowing so a strange answer does not confuse you."
+      },
+      "teacherNote": "Answer: a for loop over steps, with a `last` variable holding the previous answer and appended to the next prompt. A child who loops but does not carry `last` still passes the printed markers, so ask them what step two would know without it. RECORDED REPLAY: replies come back by call ORDER from a real recording, not by matching the prompt (lib/agent/cassette.ts). A child who edits the question still gets the recorded reply and the step still passes, so expect \"why did it say that?\" — the answer is that they are hearing a recording, and the code they wrote is what is being marked.",
+      "teacherKey": {
+        "teaches": "A chain carries each step's answer into the next step's prompt."
+      },
+      "cta": {
+        "action": "open-editor",
+        "label": "Open build-chain.py"
+      }
+    },
+    {
+      "id": "decay",
+      "title": "Why it decays",
+      "whatYoullLearn": "Reliability multiplies, so steps are expensive",
+      "estimatedMinutes": 14,
+      "conceptIds": [
+        "evaluation-metrics"
+      ],
+      "language": "python",
+      "instructions": "Each step works 9 times out of 10. Print the chance that ALL the steps work, for chains of 1, 2, 3 and 4 steps. Use a for loop.",
+      "starterCode": "PER_STEP = 0.9\n\n# YOUR TURN: for chains of 1, 2, 3 and 4 steps, print the chance that EVERY\n# step works. Use a for loop over range(1, 5) and print lines like:\n#   4 steps: 66%\nprint(\"1 steps: \" + str(round(PER_STEP * 100)) + \"%\")\n",
+      "validator": "stdout_regex:1 steps: 90%[\\s\\S]*2 steps: 81%[\\s\\S]*3 steps: 73%[\\s\\S]*4 steps: 66% && require_construct:for",
+      "intendedSolution": "PER_STEP = 0.9\n\nfor n in range(1, 5):\n    chance = PER_STEP ** n\n    print(str(n) + \" steps: \" + str(round(chance * 100)) + \"%\")\n",
+      "theory": {
+        "title": "Ninety percent, four times, is sixty-six",
+        "body": "Four steps at ninety percent work 66% of the time. Reliability multiplies, it does not average.\n\n## Why it decays\n\nEvery step in a chain looks fine on its own. That is what makes this one hard to see.\n\n[[figure:agent-chain-decay]]\n\n- Nothing failed. It multiplied\n- Use fewer steps, or check between them"
+      },
+      "teacherNote": "Answer: for n in range(1, 5), chance = PER_STEP ** n, print n, the rounded percentage and a % sign. Make them say the 66% out loud. It is in band and it is the number they should remember from this module.",
+      "teacherKey": {
+        "teaches": "Chain reliability is per-step reliability multiplied, so 0.9 over four steps is 66%."
+      },
+      "cta": {
+        "action": "open-editor",
+        "label": "Open decay.py"
+      },
+      "failHint": "print one line for each chain length from 1 to 4, like 1 steps: 90%, working each chance out from PER_STEP and rounding to a whole number."
+    },
+    {
+      "id": "card-steps",
+      "title": "Card: how many steps",
+      "whatYoullLearn": "Step count is a number worth publishing",
+      "estimatedMinutes": 10,
+      "conceptIds": [
+        "ai-engineering"
+      ],
+      "cta": {
+        "action": "next",
+        "label": "Add the line"
+      },
+      "instructions": "Add today's line to your Agent Card.",
+      "theory": {
+        "title": "Write the number down",
+        "body": "Add **how many model calls your agent makes**. If that number is four, it fails about one run in three, so write that down too.\n\nThe person adopting it deserves to know. That is what honest software looks like."
+      },
+      "teacherNote": "This is the first card line that is a measured number rather than a description. It matters more than it looks: module 8 is built on measuring things you cannot assert.",
+      "teacherKey": {
+        "teaches": "The card states the agent's step count and therefore how often it fails."
+      }
+    }
+  ],
+  "outputInRail": true
+}

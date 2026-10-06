@@ -1,0 +1,20 @@
+{
+  "_about": "Programs that prove each code step checks the IDEA, not the output. mustFail must RUN and be REFUSED; mustPass must be ACCEPTED. Run through the real grader and cassettes by scripts/eval-agent.mjs; coverage enforced by scripts/proofs-coverage-check.mjs (validate:lessons). Seeded from the 2026-09-24 played review (docs/ai-studio/g6-8/qa-2026-09-24-benchmark.md).",
+  "lesson": "agent-l8-real-task",
+  "steps": {
+    "write-spec": {
+      "mustFail": [
+        {
+          "why": "every field is \"x\"",
+          "code": "from PIL import Image, ImageDraw, ImageFont\nimport textwrap, json\n\n# Your Agent Card. It starts today with four lines and you keep adding to it.\n# Replace every FILL ME, then Run.\n\nFOR_WHO = \"x\"\nTHE_JOB = \"x\"\nNOT_DOING = \"x\"\nSTEPS = 0\nsections = [(\"For\", FOR_WHO), (\"Job\", THE_JOB), (\"Not doing\", NOT_DOING), (\"Steps\", str(STEPS))]\npage = Image.new(\"RGB\", (1000, 1500), \"white\")\ndraw = ImageDraw.Draw(page)\nbody = ImageFont.load_default(size=30)\ndef draw_block(y, label, value):\n    draw.text((60, y), label + \":\", fill=\"black\", font=body)\n    return y + 60\ny = 170\nfor label, value in sections:\n    y = draw_block(y, label, value)\n    print(label + \": \" + value)\npage.save(\"agent_card.pdf\")\nwith open(\"agent_card.json\", \"w\") as f:\n    json.dump(dict(sections), f)\nprint(\"card drafted\")\n"
+        }
+      ],
+      "mustPass": [
+        {
+          "why": "fills every FILL ME and does exactly the three YOUR TURN steps, keeping the code written for them",
+          "code": "from PIL import Image, ImageDraw, ImageFont\nimport textwrap, json\n\n# Your Agent Card. It starts today with four lines and you keep adding to it.\n# Replace every FILL ME, then Run.\n\nFOR_WHO   = \"Nani\"\nTHE_JOB   = \"Every Sunday it checks the forecast and tells her whether the garden needs water.\"\nNOT_DOING = \"It never sends a message to anyone by itself.\"\nSTEPS     = 2\n\nsections = [\n    (\"For\", FOR_WHO),\n    (\"Job\", THE_JOB),\n    (\"Not doing\", NOT_DOING),\n    (\"Steps\", str(STEPS)),\n]\n\npage = Image.new(\"RGB\", (1000, 1500), \"white\")\ndraw = ImageDraw.Draw(page)\ntitle = ImageFont.load_default(size=52)\nbody = ImageFont.load_default(size=30)\n\ndef draw_block(y, label, value):\n    \"\"\"Draws one section and returns the y to carry on from.\n    Written for you: it wraps long lines so nothing gets cut off.\"\"\"\n    draw.text((60, y), label + \":\", fill=\"black\", font=body)\n    print(label + \": \" + value)   # what is drawn is also printed, so you can read your card here\n    lines = textwrap.wrap(value, 58) or [\"\"]\n    for i, line in enumerate(lines):\n        draw.text((60, y + 40 + i * 36), line, fill=\"black\", font=body)\n    return y + 40 + len(lines) * 36 + 28\n\ndraw.text((60, 50), \"AGENT CARD\", fill=\"black\", font=title)\n\n# YOUR TURN:\n#   1. add \"Not doing\" and \"Steps\" to the sections list\n#   2. loop over sections, calling draw_block and carrying y forward\n#   3. save the page as agent_card.pdf\ny = 170\nfor label, value in sections:\n    y = draw_block(y, label, value)\npage.save(\"agent_card.pdf\")\n\n# Written for you, leave it here: this saves the card as DATA too. In two\n# classes your own program opens this file and finishes the card, so these\n# four lines are never typed twice.\nwith open(\"agent_card.json\", \"w\") as f:\n    json.dump(dict(sections), f)\n"
+        }
+      ]
+    }
+  }
+}

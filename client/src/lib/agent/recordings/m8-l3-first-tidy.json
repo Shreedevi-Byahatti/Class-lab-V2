@@ -1,0 +1,19 @@
+{
+  "id": "m8-l3-first-tidy",
+  "lessonId": "m8-l3-rough-then-good",
+  "turns": [
+    {
+      "id": "t1",
+      "response": {
+        "kind": "text",
+        "text": "Note: The washing machine technician is coming on Saturday morning. I need to be home."
+      },
+      "recorded": {
+        "source": "model",
+        "model": "gpt-4o-mini-2024-07-18",
+        "at": "2026-09-23T12:09:54.430Z",
+        "prompt": "Tidy this note.\n\nNote: washing machine man coming sat morning, need to be in"
+      }
+    }
+  ]
+}

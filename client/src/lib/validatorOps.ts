@@ -40,10 +40,30 @@ export const VALIDATOR_OPS = [
   // --- AST structural forcing (the text analog of requireBlockType) ---
   "require_def", //         payload: function name that must be `def`-ined
   "require_call", //        payload: function/method name that must be called
+  "require_construct", //   payload: for | while | if | comprehension | try
+  "require_collection_min", // payload: "NAME,N" — a list/tuple/set/dict LITERAL
+  //                        assigned to NAME must spell out at least N entries.
+  //                        Static, on purpose: an eval suite's size is the one
+  //                        fact stdout cannot be trusted for, because printing
+  //                        "10 cases" is one line of typing. [{}] * 10 does not
+  //                        count either, so the child writes the cases.
+  "require_except", //      payload: an exception type name that must be caught by
+  //                        NAME, e.g. "KeyError". A bare `except:` FAILS: it
+  //                        catches everything, so it cannot tell the failure the
+  //                        step is about from any other, and the agent module has
+  //                        two steps (a malformed JSON parse, a tool the model
+  //                        invented) whose entire point is knowing which one.
+  // --- agent runtime (lessons with a cassette) ---
+  "tool_ran", //            payload: a registered tool name that must have
+  //                        EXECUTED this Run (AgentSession.ranTools). Agent
+  //                        lessons only; refuses loudly anywhere else.
+  "tool_not_run", //        payload: a registered tool name that must NOT have
+  //                        executed. A guardrail is judged on whether the action
+  //                        happened: a printed "NEEDS APPROVAL" after the send
+  //                        passes every stdout rule and fails this one.
   "require_in_def", //      payload: "fn|for" — the construct sits INSIDE def fn
   "require_call_args", //   payload: "fn|a,b" — some call of fn passes the variables a, b
   "require_params", //      payload: "fn|a,b" — def fn takes a, b AND its body uses them
-  "require_construct", //   payload: for | while | if | comprehension
   // --- web runtime (runtime:"web" lessons) ---
   // Source-based: they read the student's file buffers, NOT the rendered DOM (a
   // sandbox="allow-scripts" iframe is an opaque origin the parent can't query).
@@ -98,6 +118,14 @@ export function parseValidatorRule(rule: string): ValidatorClause[] {
       const payload = (idx === -1 ? "" : clause.slice(idx + 1)).trim();
       return { op, payload };
     });
+}
+
+/** The literals a `stdout_contains_all` payload demands, split EXACTLY as the
+ *  grader splits them. Exported so the proof harness builds its probes from the
+ *  grader's own reading of a rule: a probe that split differently could fail for
+ *  the wrong reason and report a gate as robust when it is not. */
+export function stdoutNeedles(payload: string): string[] {
+  return payload.split(",").map((s) => s.trim()).filter(Boolean);
 }
 
 /** `require_call` payload: `name` (called at least once) or `name*N` (called

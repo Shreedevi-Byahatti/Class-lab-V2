@@ -162,6 +162,40 @@
     ]
   },
   {
+    "id": "build-an-ai-agent",
+    "curriculum": "coding-g6-8-paid",
+    "title": "Build an AI Agent",
+    "lessonIds": [
+      "agent-l1-full-command",
+      "agent-l2-structure",
+      "agent-l3-prompt-is-code",
+      "agent-l4-give-it-hands",
+      "agent-l5-wrong-tool",
+      "agent-l6-chaining",
+      "agent-l7-guardrails",
+      "agent-l8-real-task",
+      "agent-l9-build",
+      "agent-l10-handover"
+    ]
+  },
+  {
+    "id": "ai-inside-your-product",
+    "curriculum": "coding-g6-8-paid",
+    "title": "AI Inside Your Product",
+    "lessonIds": [
+      "m8-l1-where-ai-helps",
+      "m8-l2-interaction",
+      "m8-l3-rough-then-good",
+      "m8-l4-cannot-assert-equals",
+      "m8-l5-run-the-suite",
+      "m8-l6-beat-the-noise",
+      "m8-l7-cost-and-speed",
+      "m8-l8-wrong-answer",
+      "m8-l9-publish-numbers",
+      "m8-l10-ship-day"
+    ]
+  },
+  {
     "id": "python-lab",
     "curriculum": "coding-g5-6-demo",
     "title": "Python Lab",

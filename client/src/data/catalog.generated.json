@@ -12,7 +12,8 @@
         "coding-g5-6-demo",
         "coding-g5-7-demo",
         "coding-g7-8-demo",
-        "coding-g3-5-paid"
+        "coding-g3-5-paid",
+        "coding-g6-8-paid"
       ]
     },
     {
@@ -188,6 +189,17 @@
       "title": "AI Studio · Grades 3-5",
       "moduleIds": [
         "how-ai-works"
+      ]
+    },
+    {
+      "id": "coding-g6-8-paid",
+      "course": "coding",
+      "gradeBand": "6-8",
+      "audience": "paid",
+      "title": "AI Studio · Grades 6-8",
+      "moduleIds": [
+        "build-an-ai-agent",
+        "ai-inside-your-product"
       ]
     }
   ],
@@ -403,6 +415,46 @@
         "doodle-l8-studio-swap",
         "doodle-l9-ready-for-guests",
         "doodle-l10-expo"
+      ]
+    },
+    {
+      "id": "build-an-ai-agent",
+      "curriculum": "coding-g6-8-paid",
+      "course": "coding",
+      "gradeBand": "6-8",
+      "audience": "paid",
+      "title": "Build an AI Agent",
+      "lessonIds": [
+        "agent-l1-full-command",
+        "agent-l2-structure",
+        "agent-l3-prompt-is-code",
+        "agent-l4-give-it-hands",
+        "agent-l5-wrong-tool",
+        "agent-l6-chaining",
+        "agent-l7-guardrails",
+        "agent-l8-real-task",
+        "agent-l9-build",
+        "agent-l10-handover"
+      ]
+    },
+    {
+      "id": "ai-inside-your-product",
+      "curriculum": "coding-g6-8-paid",
+      "course": "coding",
+      "gradeBand": "6-8",
+      "audience": "paid",
+      "title": "AI Inside Your Product",
+      "lessonIds": [
+        "m8-l1-where-ai-helps",
+        "m8-l2-interaction",
+        "m8-l3-rough-then-good",
+        "m8-l4-cannot-assert-equals",
+        "m8-l5-run-the-suite",
+        "m8-l6-beat-the-noise",
+        "m8-l7-cost-and-speed",
+        "m8-l8-wrong-answer",
+        "m8-l9-publish-numbers",
+        "m8-l10-ship-day"
       ]
     },
     {
@@ -1618,6 +1670,530 @@
       ]
     },
     {
+      "id": "agent-l1-full-command",
+      "title": "Full Command 🔓",
+      "subtitle": "Fifty classes with AI switched off. Today you call one from your own code, and find out why it is not like any API you have used.",
+      "ageBand": "6-8",
+      "estimatedMinutes": 45,
+      "thumbnail": null,
+      "stage": null,
+      "sidebarMode": "codeLab",
+      "status": "published",
+      "taskCount": 5,
+      "concepts": [
+        "ai-engineering",
+        "hallucination-mitigation",
+        "temperature"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g6-8-paid",
+          "module": "build-an-ai-agent",
+          "audience": "paid",
+          "gradeBand": "6-8",
+          "order": 1
+        }
+      ]
+    },
+    {
+      "id": "agent-l2-structure",
+      "title": "Text Is Not Data 🧱",
+      "subtitle": "Your program cannot use a paragraph. Make the model answer in JSON, then survive the day it does not.",
+      "ageBand": "6-8",
+      "estimatedMinutes": 45,
+      "thumbnail": null,
+      "stage": null,
+      "sidebarMode": "codeLab",
+      "status": "published",
+      "taskCount": 4,
+      "concepts": [
+        "ai-engineering",
+        "evaluation-metrics",
+        "structured-outputs"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g6-8-paid",
+          "module": "build-an-ai-agent",
+          "audience": "paid",
+          "gradeBand": "6-8",
+          "order": 2
+        }
+      ]
+    },
+    {
+      "id": "agent-l3-prompt-is-code",
+      "title": "The Prompt Is Source Code 📝",
+      "subtitle": "A prompt is not a message. It is an artifact you version, diff and review, and you already know how to review.",
+      "ageBand": "6-8",
+      "estimatedMinutes": 45,
+      "thumbnail": null,
+      "stage": null,
+      "sidebarMode": "codeLab",
+      "status": "published",
+      "taskCount": 4,
+      "concepts": [
+        "ai-engineering",
+        "model-vs-prompt",
+        "prompt-engineering"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g6-8-paid",
+          "module": "build-an-ai-agent",
+          "audience": "paid",
+          "gradeBand": "6-8",
+          "order": 3
+        }
+      ]
+    },
+    {
+      "id": "agent-l4-give-it-hands",
+      "title": "Give It Hands 🤖",
+      "subtitle": "Until now it could only talk. You write a function, describe it, and the model decides to call it.",
+      "ageBand": "6-8",
+      "estimatedMinutes": 45,
+      "thumbnail": null,
+      "stage": null,
+      "sidebarMode": "codeLab",
+      "status": "published",
+      "taskCount": 4,
+      "concepts": [
+        "ai-engineering",
+        "debugging",
+        "function-calling",
+        "tool-calling"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g6-8-paid",
+          "module": "build-an-ai-agent",
+          "audience": "paid",
+          "gradeBand": "6-8",
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": "agent-l5-wrong-tool",
+      "title": "When It Does Not Call Your Tool 🧯",
+      "subtitle": "Sometimes it asks a question instead. Sometimes it calls something your code has never heard of. Both break an agent that assumed.",
+      "ageBand": "6-8",
+      "estimatedMinutes": 45,
+      "thumbnail": null,
+      "stage": null,
+      "sidebarMode": "codeLab",
+      "status": "published",
+      "taskCount": 4,
+      "concepts": [
+        "ai-engineering",
+        "debugging",
+        "hallucination-mitigation",
+        "tool-calling"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g6-8-paid",
+          "module": "build-an-ai-agent",
+          "audience": "paid",
+          "gradeBand": "6-8",
+          "order": 5
+        }
+      ]
+    },
+    {
+      "id": "agent-l6-chaining",
+      "title": "Chaining, and Why It Decays ⛓️",
+      "subtitle": "One call is a toy. An agent plans, acts and checks, and every step you add makes it less reliable.",
+      "ageBand": "6-8",
+      "estimatedMinutes": 45,
+      "thumbnail": null,
+      "stage": null,
+      "sidebarMode": "codeLab",
+      "status": "published",
+      "taskCount": 4,
+      "concepts": [
+        "agentic-workflows",
+        "ai-engineering",
+        "evaluation-metrics"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g6-8-paid",
+          "module": "build-an-ai-agent",
+          "audience": "paid",
+          "gradeBand": "6-8",
+          "order": 6
+        }
+      ]
+    },
+    {
+      "id": "agent-l7-guardrails",
+      "title": "Guardrails 🚧",
+      "subtitle": "It can act now. The question is no longer whether it is right, it is what happens if it is wrong.",
+      "ageBand": "6-8",
+      "estimatedMinutes": 45,
+      "thumbnail": null,
+      "stage": null,
+      "sidebarMode": "codeLab",
+      "status": "published",
+      "taskCount": 4,
+      "concepts": [
+        "ai-engineering",
+        "debugging",
+        "safety-filters"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g6-8-paid",
+          "module": "build-an-ai-agent",
+          "audience": "paid",
+          "gradeBand": "6-8",
+          "order": 7
+        }
+      ]
+    },
+    {
+      "id": "agent-l8-real-task",
+      "title": "Find the Real Task 🎯",
+      "subtitle": "Whose time are you saving? Name them. Then cut the idea down to what can actually ship.",
+      "ageBand": "6-8",
+      "estimatedMinutes": 45,
+      "thumbnail": null,
+      "stage": null,
+      "sidebarMode": "codeLab",
+      "status": "published",
+      "taskCount": 4,
+      "concepts": [
+        "ai-engineering"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g6-8-paid",
+          "module": "build-an-ai-agent",
+          "audience": "paid",
+          "gradeBand": "6-8",
+          "order": 8
+        }
+      ]
+    },
+    {
+      "id": "agent-l9-build",
+      "title": "Build It 🔨",
+      "subtitle": "Your agent, your task, your tools, your guardrails. Everything from the last seven classes, in one file.",
+      "ageBand": "6-8",
+      "estimatedMinutes": 45,
+      "thumbnail": null,
+      "stage": null,
+      "sidebarMode": "codeLab",
+      "status": "published",
+      "taskCount": 4,
+      "concepts": [
+        "ai-engineering",
+        "debugging",
+        "tool-calling"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g6-8-paid",
+          "module": "build-an-ai-agent",
+          "audience": "paid",
+          "gradeBand": "6-8",
+          "order": 9
+        }
+      ]
+    },
+    {
+      "id": "agent-l10-handover",
+      "title": "Handover 📦",
+      "subtitle": "A real person uses it without you. What they take away is not a demo, it is the card.",
+      "ageBand": "6-8",
+      "estimatedMinutes": 45,
+      "thumbnail": null,
+      "stage": null,
+      "sidebarMode": "codeLab",
+      "status": "published",
+      "taskCount": 4,
+      "concepts": [
+        "ai-engineering"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g6-8-paid",
+          "module": "build-an-ai-agent",
+          "audience": "paid",
+          "gradeBand": "6-8",
+          "order": 10
+        }
+      ]
+    },
+    {
+      "id": "m8-l1-where-ai-helps",
+      "title": "Where AI Actually Helps 🔍",
+      "subtitle": "Your own product, and the one question that separates a feature from decoration.",
+      "ageBand": "6-8",
+      "estimatedMinutes": 45,
+      "thumbnail": null,
+      "stage": null,
+      "sidebarMode": "codeLab",
+      "status": "published",
+      "taskCount": 4,
+      "concepts": [
+        "ai-engineering"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g6-8-paid",
+          "module": "ai-inside-your-product",
+          "audience": "paid",
+          "gradeBand": "6-8",
+          "order": 1
+        }
+      ]
+    },
+    {
+      "id": "m8-l2-interaction",
+      "title": "Designing the Interaction 🎛️",
+      "subtitle": "The model takes three seconds and is sometimes wrong. Design for that before you write it.",
+      "ageBand": "6-8",
+      "estimatedMinutes": 45,
+      "thumbnail": null,
+      "stage": null,
+      "sidebarMode": "codeLab",
+      "status": "published",
+      "taskCount": 4,
+      "concepts": [
+        "ai-engineering"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g6-8-paid",
+          "module": "ai-inside-your-product",
+          "audience": "paid",
+          "gradeBand": "6-8",
+          "order": 2
+        }
+      ]
+    },
+    {
+      "id": "m8-l3-rough-then-good",
+      "title": "Ship It Rough, Then Say What Good Looks Like 📋",
+      "subtitle": "Wire the feature end to end, then write down what good would mean before you touch it.",
+      "ageBand": "6-8",
+      "estimatedMinutes": 45,
+      "thumbnail": null,
+      "stage": null,
+      "sidebarMode": "codeLab",
+      "status": "published",
+      "taskCount": 4,
+      "concepts": [
+        "ai-engineering",
+        "evaluation-metrics",
+        "testing-basics"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g6-8-paid",
+          "module": "ai-inside-your-product",
+          "audience": "paid",
+          "gradeBand": "6-8",
+          "order": 3
+        }
+      ]
+    },
+    {
+      "id": "m8-l4-cannot-assert-equals",
+      "title": "You Cannot Assert Equals ⚖️",
+      "subtitle": "You have written tests since module 3. None of them work here. So what can you actually assert?",
+      "ageBand": "6-8",
+      "estimatedMinutes": 45,
+      "thumbnail": null,
+      "stage": null,
+      "sidebarMode": "codeLab",
+      "status": "published",
+      "taskCount": 4,
+      "concepts": [
+        "evaluation-metrics",
+        "unit-vs-integration-test"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g6-8-paid",
+          "module": "ai-inside-your-product",
+          "audience": "paid",
+          "gradeBand": "6-8",
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": "m8-l5-run-the-suite",
+      "title": "Run the Suite 📊",
+      "subtitle": "A number. The first honest fact your product has ever stated about itself.",
+      "ageBand": "6-8",
+      "estimatedMinutes": 45,
+      "thumbnail": null,
+      "stage": null,
+      "sidebarMode": "codeLab",
+      "status": "published",
+      "taskCount": 4,
+      "concepts": [
+        "evaluation-metrics"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g6-8-paid",
+          "module": "ai-inside-your-product",
+          "audience": "paid",
+          "gradeBand": "6-8",
+          "order": 5
+        }
+      ]
+    },
+    {
+      "id": "m8-l6-beat-the-noise",
+      "title": "Beat the Noise 📉",
+      "subtitle": "Run the same suite twice and the number moves. So how big does a change have to be before you believe it?",
+      "ageBand": "6-8",
+      "estimatedMinutes": 45,
+      "thumbnail": null,
+      "stage": null,
+      "sidebarMode": "codeLab",
+      "status": "published",
+      "taskCount": 4,
+      "concepts": [
+        "evaluation-metrics"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g6-8-paid",
+          "module": "ai-inside-your-product",
+          "audience": "paid",
+          "gradeBand": "6-8",
+          "order": 6
+        }
+      ]
+    },
+    {
+      "id": "m8-l7-cost-and-speed",
+      "title": "Cost and Speed 💷",
+      "subtitle": "What does one user cost you a month? Nobody hands you that number.",
+      "ageBand": "6-8",
+      "estimatedMinutes": 45,
+      "thumbnail": null,
+      "stage": null,
+      "sidebarMode": "codeLab",
+      "status": "published",
+      "taskCount": 4,
+      "concepts": [
+        "cost-optimization",
+        "cost-per-call",
+        "model-selection"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g6-8-paid",
+          "module": "ai-inside-your-product",
+          "audience": "paid",
+          "gradeBand": "6-8",
+          "order": 7
+        }
+      ]
+    },
+    {
+      "id": "m8-l8-wrong-answer",
+      "title": "Designing for the Wrong Answer 🧯",
+      "subtitle": "The model will be wrong in front of a real user. Build the feature that survives that day.",
+      "ageBand": "6-8",
+      "estimatedMinutes": 45,
+      "thumbnail": null,
+      "stage": null,
+      "sidebarMode": "codeLab",
+      "status": "published",
+      "taskCount": 4,
+      "concepts": [
+        "fallback-models"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g6-8-paid",
+          "module": "ai-inside-your-product",
+          "audience": "paid",
+          "gradeBand": "6-8",
+          "order": 8
+        }
+      ]
+    },
+    {
+      "id": "m8-l9-publish-numbers",
+      "title": "Polish and Publish the Numbers 📄",
+      "subtitle": "The results are half the deliverable, and the failures go on the page too.",
+      "ageBand": "6-8",
+      "estimatedMinutes": 45,
+      "thumbnail": null,
+      "stage": null,
+      "sidebarMode": "codeLab",
+      "status": "published",
+      "taskCount": 4,
+      "concepts": [
+        "evaluation-metrics"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g6-8-paid",
+          "module": "ai-inside-your-product",
+          "audience": "paid",
+          "gradeBand": "6-8",
+          "order": 9
+        }
+      ]
+    },
+    {
+      "id": "m8-l10-ship-day",
+      "title": "Ship Day 🚀",
+      "subtitle": "Two real people use your feature while you say nothing. Then you hand over the numbers.",
+      "ageBand": "6-8",
+      "estimatedMinutes": 45,
+      "thumbnail": null,
+      "stage": null,
+      "sidebarMode": "codeLab",
+      "status": "published",
+      "taskCount": 4,
+      "concepts": [
+        "ai-engineering",
+        "evaluation-metrics"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g6-8-paid",
+          "module": "ai-inside-your-product",
+          "audience": "paid",
+          "gradeBand": "6-8",
+          "order": 10
+        }
+      ]
+    },
+    {
       "id": "times-table-machine",
       "title": "The Times-Table Machine 🧮",
       "subtitle": "Snap real Python blocks together and build Anya a machine that writes any times table before she can blink.",
@@ -1661,10 +2237,20 @@
       "category": "math",
       "level": "intermediate"
     },
+    "agentic-workflows": {
+      "title": "Agentic Workflows",
+      "category": "gen-ai",
+      "level": "advanced"
+    },
     "ai-as-tool": {
       "title": "AI is a Tool",
       "category": "gen-ai",
       "level": "basic"
+    },
+    "ai-engineering": {
+      "title": "AI Engineering",
+      "category": "gen-ai",
+      "level": "advanced"
     },
     "ai-vs-rule-based": {
       "title": "AI vs. Rule-Based",
@@ -1739,6 +2325,16 @@
     "coordinate-plane": {
       "title": "The Coordinate Plane",
       "category": "math",
+      "level": "basic"
+    },
+    "cost-optimization": {
+      "title": "Cost Optimization",
+      "category": "gen-ai",
+      "level": "advanced"
+    },
+    "cost-per-call": {
+      "title": "Cost Per Call",
+      "category": "gen-ai",
       "level": "basic"
     },
     "counting": {
@@ -1826,6 +2422,11 @@
       "category": "design",
       "level": "intermediate"
     },
+    "fallback-models": {
+      "title": "Fallback Models",
+      "category": "gen-ai",
+      "level": "advanced"
+    },
     "file-io": {
       "title": "File I/O",
       "category": "python",
@@ -1855,6 +2456,11 @@
       "title": "Function Arguments",
       "category": "python",
       "level": "basic"
+    },
+    "function-calling": {
+      "title": "Function Calling",
+      "category": "gen-ai",
+      "level": "intermediate"
     },
     "functions": {
       "title": "Functions",
@@ -1956,6 +2562,16 @@
       "category": "math",
       "level": "basic"
     },
+    "model-selection": {
+      "title": "Model Selection",
+      "category": "gen-ai",
+      "level": "advanced"
+    },
+    "model-vs-prompt": {
+      "title": "Model vs. Prompt",
+      "category": "gen-ai",
+      "level": "basic"
+    },
     "motion": {
       "title": "Motion & Coordinates",
       "category": "engineering",
@@ -2011,6 +2627,11 @@
       "category": "gen-ai",
       "level": "basic"
     },
+    "prompt-engineering": {
+      "title": "Prompt Engineering",
+      "category": "gen-ai",
+      "level": "intermediate"
+    },
     "randomness": {
       "title": "Randomness",
       "category": "engineering",
@@ -2035,6 +2656,11 @@
       "title": "Regrouping",
       "category": "math",
       "level": "basic"
+    },
+    "safety-filters": {
+      "title": "Safety Filters",
+      "category": "gen-ai",
+      "level": "advanced"
     },
     "saving-vs-teaching": {
       "title": "Saving Is Not Teaching",
@@ -2066,6 +2692,11 @@
       "category": "ml-basics",
       "level": "basic"
     },
+    "structured-outputs": {
+      "title": "Structured Outputs",
+      "category": "gen-ai",
+      "level": "intermediate"
+    },
     "subtract-like-fractions": {
       "title": "Subtracting Like Fractions",
       "category": "math",
@@ -2076,9 +2707,24 @@
       "category": "ml-basics",
       "level": "basic"
     },
+    "temperature": {
+      "title": "Temperature",
+      "category": "gen-ai",
+      "level": "basic"
+    },
+    "testing-basics": {
+      "title": "Testing Basics",
+      "category": "engineering",
+      "level": "intermediate"
+    },
     "theoretical-probability": {
       "title": "Theoretical Probability",
       "category": "math",
+      "level": "intermediate"
+    },
+    "tool-calling": {
+      "title": "Tool Calling",
+      "category": "gen-ai",
       "level": "intermediate"
     },
     "training-data": {
@@ -2095,6 +2741,11 @@
       "title": "Typography",
       "category": "design",
       "level": "basic"
+    },
+    "unit-vs-integration-test": {
+      "title": "Unit vs. Integration",
+      "category": "engineering",
+      "level": "intermediate"
     },
     "useful-variation": {
       "title": "Different Ways, Same Group",

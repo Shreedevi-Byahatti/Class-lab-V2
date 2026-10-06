@@ -1,0 +1,146 @@
+{
+ "id": "build-an-ai-agent",
+ "curriculum": "coding",
+ "curriculumTitle": "Coding",
+ "course": "coding-g6-8",
+ "courseTitle": "AI Studio · Grades 6-8",
+ "title": "Build an AI Agent",
+ "subtitle": "Ten classes for Grades 6-8. You have called APIs for twelve classes. This one lies to you and never returns an error. You build an agent on top of it anyway, give it tools, put guardrails on it, and hand it to a real person who uses it every week. ⚙️",
+ "ageBand": "6-8",
+ "world": "Your own workshop",
+ "hero": "Concy",
+ "estimatedWeeks": 5,
+ "emoji": "⚙️",
+ "lessons": [
+  {
+   "n": 1,
+   "title": "Full Command",
+   "concept": "A model is a dependency",
+   "summary": "AI has been off or restricted for fifty classes. Today you call one from your own code, run the same request three times, and find out it answers differently every time.",
+   "objectives": [
+    "Call a model from inside a program",
+    "Show that one request can give three answers",
+    "Say why a status code cannot catch a wrong answer"
+   ],
+   "status": "open",
+   "projectId": "agent-l1-full-command"
+  },
+  {
+   "n": 2,
+   "title": "Text Is Not Data",
+   "concept": "Structured output",
+   "summary": "A paragraph is useless to a program. You ask for JSON, get JSON wrapped in an apology, and learn to catch the exact error that causes.",
+   "objectives": [
+    "Ask a model for JSON",
+    "Catch JSONDecodeError by name",
+    "Recover an answer wrapped in prose"
+   ],
+   "status": "open",
+   "projectId": "agent-l2-structure"
+  },
+  {
+   "n": 3,
+   "title": "The Prompt Is Source Code",
+   "concept": "Prompt versioning",
+   "summary": "A prompt is an artifact you version, diff and review.",
+   "objectives": [
+    "Say why a prompt is a versioned artifact",
+    "Constrain the shape of an answer",
+    "Give three useful notes on a prompt"
+   ],
+   "status": "open",
+   "projectId": "agent-l3-prompt-is-code"
+  },
+  {
+   "n": 4,
+   "title": "Give It Hands",
+   "concept": "Tool calling",
+   "summary": "You write a function. The model decides to call it.",
+   "objectives": [
+    "Register a Python function as a tool",
+    "Read which tool the model chose and why",
+    "Run the tool and read the trace"
+   ],
+   "status": "open",
+   "projectId": "agent-l4-give-it-hands"
+  },
+  {
+   "n": 5,
+   "title": "When It Does Not Call Your Tool",
+   "concept": "Untrusted callers",
+   "summary": "Sometimes it asks a question instead of calling your tool. Sometimes it calls one your code has never heard of. Both break an agent that assumed.",
+   "objectives": [
+    "Handle a reply that is not the tool call you expected",
+    "Handle a call to a tool your code does not implement",
+    "Refuse a bad call instead of crashing"
+   ],
+   "status": "open",
+   "projectId": "agent-l5-wrong-tool"
+  },
+  {
+   "n": 6,
+   "title": "Chaining, and Why It Decays",
+   "concept": "Compounding error",
+   "summary": "Four steps at ninety percent is sixty-six percent.",
+   "objectives": [
+    "Feed one step's answer into the next",
+    "Compute a chain's end-to-end reliability",
+    "Argue for fewer steps"
+   ],
+   "status": "open",
+   "projectId": "agent-l6-chaining"
+  },
+  {
+   "n": 7,
+   "title": "Guardrails",
+   "concept": "Approval gates",
+   "summary": "What must it never do on its own?",
+   "objectives": [
+    "Sort tools by blast radius",
+    "Hold an action for a human to approve",
+    "Refuse an argument that is in range but absurd"
+   ],
+   "status": "open",
+   "projectId": "agent-l7-guardrails"
+  },
+  {
+   "n": 8,
+   "title": "Find the Real Task",
+   "concept": "Scoping",
+   "summary": "Whose time are you saving? Name them.",
+   "objectives": [
+    "Interview a real person about a repeated task",
+    "Write a one-sentence job",
+    "Cut the scope on purpose"
+   ],
+   "status": "open",
+   "projectId": "agent-l8-real-task"
+  },
+  {
+   "n": 9,
+   "title": "Build It",
+   "concept": "Engineering",
+   "summary": "Your agent, your task, your tools, your guardrails.",
+   "objectives": [
+    "Assemble a tool, a parse and a gate",
+    "Take three review notes without defending",
+    "Act on a review"
+   ],
+   "status": "open",
+   "projectId": "agent-l9-build"
+  },
+  {
+   "n": 10,
+   "title": "Handover",
+   "concept": "Shipping",
+   "summary": "A real person uses it without you, and you hand over the Agent Card.",
+   "objectives": [
+    "Watch a real person use it without helping",
+    "Finish the handover document",
+    "Agree a date for the report back"
+   ],
+   "status": "open",
+   "projectId": "agent-l10-handover"
+  }
+ ]
+}

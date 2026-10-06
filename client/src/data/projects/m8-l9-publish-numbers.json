@@ -1,0 +1,131 @@
+{
+  "id": "m8-l9-publish-numbers",
+  "status": "published",
+  "title": "Polish and Publish the Numbers 📄",
+  "subtitle": "The results are half the deliverable, and the failures go on the page too.",
+  "ageBand": "6-8",
+  "estimatedMinutes": 45,
+  "sidebarMode": "codeLab",
+  "quickCheck": "gate",
+  "outcomes": {
+    "skills": [
+      "Build a results panel a user can read",
+      "Publish your known failures alongside your pass rate",
+      "Write error copy that tells somebody what to do next"
+    ],
+    "concepts": [
+      "Publishing results",
+      "Honest reporting"
+    ],
+    "tools": [
+      "Python",
+      "classlab.ai"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "half-the-deliverable",
+      "title": "Half the deliverable",
+      "whatYoullLearn": "Why the numbers ship with the feature",
+      "estimatedMinutes": 8,
+      "conceptIds": [
+        "evaluation-metrics"
+      ],
+      "instructions": "Read the panel, then move on.",
+      "theory": {
+        "title": "The part nobody publishes",
+        "body": "Everybody demos the feature. Almost nobody publishes what it was tested on, how often it fails, and what it costs.\n\nYou can, because you measured it. That is the whole difference.\n\n## Written for a user\n\nFive lines, in plain words, including the ones that do not flatter you.\n\n[[figure:m8-results-panel]]\n\n- The failures go on it too\n- A number with no test set behind it is marketing"
+      },
+      "teacherNote": "Insist on plain language. 'Rubric-graded eval suite' is not for the person using it.",
+      "teacherKey": {
+        "teaches": "Results, limits and cost are published with the feature, in a user's language."
+      },
+      "cta": {
+        "action": "next",
+        "label": "Continue"
+      }
+    },
+    {
+      "id": "results-panel",
+      "title": "Build the panel",
+      "whatYoullLearn": "Five lines a user can read",
+      "estimatedMinutes": 16,
+      "conceptIds": [
+        "evaluation-metrics"
+      ],
+      "language": "python",
+      "instructions": "Fill in all five lines of your results panel with your own real numbers. Then Run. The count comes from your lesson 3 file, not from memory.",
+      "starterCode": "import json\n\n# The cases you wrote in lesson 3, read back from your own file. The\n# \"tested on\" line is COUNTED from them, not typed, so it cannot drift.\ntry:\n    with open(\"eval_cases.json\") as f:\n        cases = json.load(f)\nexcept (FileNotFoundError, json.JSONDecodeError):\n    cases = []\n    print(\"No case file from lesson 3 here, so write the count yourself.\")\n\nRESULTS = {\n    \"what it does\": \"\",\n    \"tested on\": \"\",\n}\n\n# YOUR TURN: five lines, not two. Add \"pass rate\", \"where it fails\" and\n# \"what it costs\", then fill every one in with your own real numbers.\n\nfor label, value in RESULTS.items():\n    print(label + \": \" + value)\n\n# YOUR TURN: save RESULTS to results.json so lesson 10 can print it.\n",
+      "validator": "require_collection_min:RESULTS,5 && require_construct:for && stdout_regex:^(?=[\\s\\S]*(?:^|\\n)what it does: \\S)(?=[\\s\\S]*(?:^|\\n)tested on: \\S)(?=[\\s\\S]*(?:^|\\n)pass rate: [^\\n]*\\d)(?=[\\s\\S]*(?:^|\\n)where it fails: \\S)(?=[\\s\\S]*(?:^|\\n)what it costs: \\S) && files_exist:results.json && require_call:dump && require_call:load",
+      "intendedSolution": "import json\n\n# The cases you wrote in lesson 3, read back from your own file. The\n# \"tested on\" line is COUNTED from them, not typed, so it cannot drift.\ntry:\n    with open(\"eval_cases.json\") as f:\n        cases = json.load(f)\nexcept (FileNotFoundError, json.JSONDecodeError):\n    cases = []\n    print(\"No case file from lesson 3 here, so write the count yourself.\")\n\nRESULTS = {\n    \"what it does\": \"turns a messy note into a title, three bullets and one action\",\n    \"tested on\": str(len(cases)) + \" real notes from my mum's phone\",\n    \"pass rate\": \"67 percent, and it moves by about one case between runs\",\n    \"where it fails\": \"long notes, because three bullets cannot hold six things\",\n    \"what it costs\": \"about 1.4 cents per user per month\",\n}\n\nfor label, value in RESULTS.items():\n    print(label + \": \" + value)\n\nwith open(\"results.json\", \"w\") as f:\n    json.dump(RESULTS, f)\n",
+      "theory": {
+        "title": "Five lines, all true",
+        "body": "Five lines. Every one of them is something you measured rather than something you hope."
+      },
+      "teacherNote": "Answer: their own numbers from lessons 5, 6, 7 and 8. Check the pass-rate line mentions the wobble.",
+      "teacherKey": {
+        "teaches": "The results panel carries measured values, including the unflattering ones."
+      },
+      "cta": {
+        "action": "open-editor",
+        "label": "Open results-panel.py"
+      },
+      "failHint": "all five lines need real words, and the pass rate line needs your actual number from lesson 5."
+    },
+    {
+      "id": "honest-failures",
+      "title": "Publish the failures",
+      "whatYoullLearn": "The list that makes the rest believable",
+      "estimatedMinutes": 14,
+      "conceptIds": [
+        "evaluation-metrics"
+      ],
+      "language": "python",
+      "instructions": "List at least two known failures, each with what a user should do about it. Then Run.",
+      "starterCode": "KNOWN_FAILURES = [\n    {\"when\": \"\", \"what_to_do\": \"\"},\n]\n\n# YOUR TURN: at least two real ones, from your own suite.\n\nprint(\"KNOWN FAILURES\")\nfor f in KNOWN_FAILURES:\n    print(\" -\", f[\"when\"], \"->\", f[\"what_to_do\"])\n",
+      "validator": "require_collection_min:KNOWN_FAILURES,2 && require_construct:for && stdout_contains_all:KNOWN FAILURES",
+      "intendedSolution": "KNOWN_FAILURES = [\n    {\"when\": \"the note is longer than about four items\",\n     \"what_to_do\": \"split it in two and tidy each half\"},\n    {\"when\": \"the note has no day or name in it\",\n     \"what_to_do\": \"check the tidy version yourself before trusting it\"},\n]\n\nprint(\"KNOWN FAILURES\")\nfor f in KNOWN_FAILURES:\n    print(\" -\", f[\"when\"], \"->\", f[\"what_to_do\"])\n",
+      "theory": {
+        "title": "Two you already know about",
+        "body": "Your suite found these. Publishing them is not weakness, it is the reason somebody can trust the rest of the page."
+      },
+      "teacherNote": "Answer: at least two from their own failure categories in lesson 5, each with a user action.",
+      "teacherKey": {
+        "teaches": "Known failures are published with a user action for each."
+      },
+      "cta": {
+        "action": "open-editor",
+        "label": "Open honest-failures.py"
+      }
+    },
+    {
+      "id": "card-line",
+      "title": "Almost a page",
+      "whatYoullLearn": "What the sheet holds now",
+      "estimatedMinutes": 6,
+      "conceptIds": [
+        "evaluation-metrics"
+      ],
+      "instructions": "Read the panel. Next class you print it and hand it over.",
+      "theory": {
+        "title": "Seven lines",
+        "body": "Your sheet now says what it does, what it was tested on, how it is graded, how often it passes, how much the number wobbles, what it costs, and what it does on a bad day.\n\nNext class it becomes a page somebody keeps."
+      },
+      "teacherNote": "Check every sheet is complete before ship day. A missing line is a missing measurement.",
+      "teacherKey": {
+        "teaches": "The results sheet is complete before ship day."
+      },
+      "cta": {
+        "action": "next",
+        "label": "Continue"
+      }
+    }
+  ],
+  "outputInRail": true,
+  "carryFiles": [
+    {
+      "from": "m8-l3-rough-then-good",
+      "file": "eval_cases.json"
+    }
+  ]
+}

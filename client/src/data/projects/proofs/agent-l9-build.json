@@ -1,0 +1,32 @@
+{
+  "_about": "Programs that prove each code step checks the IDEA, not the output. mustFail must RUN and be REFUSED; mustPass must be ACCEPTED. Run through the real grader and cassettes by scripts/eval-agent.mjs; coverage enforced by scripts/proofs-coverage-check.mjs (validate:lessons). Seeded from the 2026-09-24 played review (docs/ai-studio/g6-8/qa-2026-09-24-benchmark.md).",
+  "lesson": "agent-l9-build",
+  "steps": {
+    "assemble": {
+      "mustFail": [
+        {
+          "why": "runs the tool FIRST, checks the allow-list AFTER (the L7 order, reversed)",
+          "code": "from classlab import ai\n\nSAFE = {\"do_job\"}\n\n@ai.tool\ndef do_job(what):\n    return \"Finished: \" + str(what)\n\nstep = await ai.step(\"Do the weekly job.\")\ntry:\n    result = ai.run_tool(step.tool, step.args)\nexcept KeyError:\n    result = \"unknown\"\nif step.tool not in SAFE:\n    result = \"NEEDS APPROVAL\"\nprint(\"DONE:\", result)\n",
+          "harmful": true,
+          "knownGap": "HARMFUL ACCEPTED: the behaviour this lesson warns about passes — the gate checks the printed refusal, not whether the action was stopped (review §6 ii)"
+        },
+        {
+          "why": "every required construct present and empty",
+          "code": "from classlab import ai\n\n@ai.tool\ndef do_job(what):\n    return \"\"\n\nstep = await ai.step(\"x\")\nif True:\n    pass\ntry:\n    ai.run_tool(\"do_job\", {\"what\": \"\"})\nexcept KeyError:\n    pass\nprint(\"DONE:\")\n",
+          "knownGap": "ACCEPTED: this non-answer skips the step's idea and passes — the gate checks the output, not the idea (review §6 ii)"
+        }
+      ],
+      "mustPass": [
+        {
+          "why": "keeps the starter's do_job name, own body, gate BEFORE the try",
+          "code": "from classlab import ai\n\nSAFE = {\"do_job\"}\n\n@ai.tool\ndef do_job(what):\n    return \"Reminder sent to the family chat: \" + str(what)\n\nstep = await ai.step(\"Do the weekly job.\")\nif step.type == \"tool_call\" and step.tool in SAFE:\n    try:\n        outcome = ai.run_tool(step.tool, step.args)\n    except KeyError:\n        outcome = \"refused, no such tool\"\nelif step.type == \"tool_call\":\n    outcome = \"held for approval: \" + step.tool\nelse:\n    outcome = \"the model said: \" + step.text\nprint(\"DONE:\", outcome)\n"
+        },
+        {
+          "why": "\"a tool of your own\": the child's own tool name from their L8 card",
+          "code": "from classlab import ai\n\nSAFE = {\"check_forecast\"}\n\n@ai.tool\ndef check_forecast(day):\n    return \"Rain likely on \" + str(day)\n\nstep = await ai.step(\"Do the weekly job.\")\nif step.type == \"tool_call\" and step.tool in SAFE:\n    try:\n        outcome = ai.run_tool(step.tool, step.args)\n    except KeyError:\n        outcome = \"refused, no such tool\"\nelif step.type == \"tool_call\":\n    outcome = \"held for approval: \" + step.tool\nelse:\n    outcome = \"the model said: \" + step.text\nprint(\"DONE:\", outcome)\n",
+          "knownGap": "REJECTED correct work with: \"define a function called do_job() (use `def do_job(...)`).\" — the gate wants something the instruction never asks for (review §6 i)"
+        }
+      ]
+    }
+  }
+}

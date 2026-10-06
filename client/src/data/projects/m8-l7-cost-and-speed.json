@@ -1,0 +1,128 @@
+{
+  "id": "m8-l7-cost-and-speed",
+  "status": "published",
+  "title": "Cost and Speed 💷",
+  "subtitle": "What does one user cost you a month? Nobody hands you that number.",
+  "ageBand": "6-8",
+  "estimatedMinutes": 45,
+  "sidebarMode": "codeLab",
+  "quickCheck": "gate",
+  "outcomes": {
+    "skills": [
+      "Work out the cost of your feature per user per month",
+      "Cache a repeated call and count what it saved",
+      "Trade quality against price with both numbers in front of you"
+    ],
+    "concepts": [
+      "Unit cost",
+      "Latency budget",
+      "Caching"
+    ],
+    "tools": [
+      "Python",
+      "classlab.ai"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "per-user",
+      "title": "What one user costs",
+      "whatYoullLearn": "Turning a price per call into a real bill",
+      "estimatedMinutes": 8,
+      "conceptIds": [
+        "cost-per-call"
+      ],
+      "instructions": "Read the panel, then move on.",
+      "theory": {
+        "title": "From a fraction of a penny to a bill",
+        "body": "One call costs a fraction of a penny, which feels like nothing. Multiply it by how often your user actually uses it, and by how many users you hope for, and it becomes a number somebody has to pay.\n\n## Per call, per user, per month\n\nThe number nobody hands you, and the one every real product knows.\n\n[[figure:m8-cost-model-ask]]\n\n- Use YOUR real usage, not a guess\n- A feature you cannot afford is not a feature"
+      },
+      "teacherNote": "The point is that they can state it at all. Almost no twelve-year-old can say what their software costs to run.",
+      "teacherKey": {
+        "teaches": "Unit cost is derived from real usage, not quoted from a price list."
+      },
+      "cta": {
+        "action": "next",
+        "label": "Continue"
+      }
+    },
+    {
+      "id": "cost-model",
+      "title": "Your feature, per month",
+      "whatYoullLearn": "A cost model you built yourself",
+      "estimatedMinutes": 14,
+      "conceptIds": [
+        "cost-per-call",
+        "cost-optimization"
+      ],
+      "language": "python",
+      "instructions": "Write monthly_cost() and print what one user costs a month. Then Run.",
+      "starterCode": "COST_PER_CALL = 0.0004   # dollars, from the model's price list\nCALLS_PER_WEEK = 8       # how often YOUR user actually uses it\n\ndef monthly_cost(cost_per_call, calls_per_week):\n    # YOUR TURN: a month is about 4.3 weeks.\n    return 0\n\n# YOUR TURN: print the cost for one user, and for thirty.\n",
+      "validator": "require_def:monthly_cost && stdout_regex:0\\.01(?:3[5-9]|4)",
+      "intendedSolution": "COST_PER_CALL = 0.0004\nCALLS_PER_WEEK = 8\n\ndef monthly_cost(cost_per_call, calls_per_week):\n    return cost_per_call * calls_per_week * 4.3\n\none = monthly_cost(COST_PER_CALL, CALLS_PER_WEEK)\nprint(\"one user: $\" + str(round(one, 4)) + \" a month\")\nprint(\"thirty users: $\" + str(round(one * 30, 2)) + \" a month\")\n",
+      "theory": {
+        "title": "Say it in money",
+        "body": "When this runs, your feature has a price, in money, at your own usage.\n\nThat sentence goes on the results sheet, and it is one almost nobody your age can say about their own software."
+      },
+      "teacherNote": "Answer: cost_per_call * calls_per_week * 4.3. Let them use their own usage number from lesson 1 if they have one.",
+      "teacherKey": {
+        "teaches": "The child can state their feature's cost per user per month from their own usage."
+      },
+      "cta": {
+        "action": "open-editor",
+        "label": "Open cost-model.py"
+      },
+      "failHint": "print what ONE user costs in a month: cost per call, times calls per week, times about 4.3 weeks. It comes out in dollars."
+    },
+    {
+      "id": "cache-it",
+      "title": "Stop paying twice",
+      "whatYoullLearn": "A cache, and what it saved",
+      "estimatedMinutes": 14,
+      "conceptIds": [
+        "cost-optimization"
+      ],
+      "language": "python",
+      "instructions": "Only call the model when the note is new. Print CACHE HIT when you skip a call. Then Run.",
+      "starterCode": "cache = {}\ncalls_made = 0\n\ndef tidy(note):\n    global calls_made\n    # YOUR TURN: if this note is already in the cache, do not pay again.\n    calls_made += 1\n    result = \"tidied: \" + note\n    return result\n\nfor note in [\"bins tues\", \"milk eggs\", \"bins tues\", \"bins tues\"]:\n    print(tidy(note))\n\nprint(\"calls made:\", calls_made)\n",
+      "validator": "require_construct:if && stdout_contains_all:CACHE HIT,calls made: 2",
+      "intendedSolution": "cache = {}\ncalls_made = 0\n\ndef tidy(note):\n    global calls_made\n    if note in cache:\n        print(\"CACHE HIT:\", note)\n        return cache[note]\n    calls_made += 1\n    result = \"tidied: \" + note\n    cache[note] = result\n    return result\n\nfor note in [\"bins tues\", \"milk eggs\", \"bins tues\", \"bins tues\"]:\n    print(tidy(note))\n\nprint(\"calls made:\", calls_made)\n",
+      "theory": {
+        "title": "The same note twice",
+        "body": "## What you worked out\n\n[[figure:m8-cost-model]]\n\nThat is the bill before you do anything clever. Now make it smaller.\n\n## The same note twice\n\nFour requests, two of them identical to one you already answered.\n\nA cache is four lines, and it is the difference between paying once and paying every time."
+      },
+      "teacherNote": "Answer: a dict lookup before the call. Four requests become two calls. Ask them what happens if the note changes by one character.",
+      "teacherKey": {
+        "teaches": "A repeated identical call is served from a cache and the saving is counted."
+      },
+      "cta": {
+        "action": "open-editor",
+        "label": "Open cache-it.py"
+      }
+    },
+    {
+      "id": "the-trade",
+      "title": "Cheaper, and worse",
+      "whatYoullLearn": "Making the trade with both numbers",
+      "estimatedMinutes": 6,
+      "conceptIds": [
+        "model-selection",
+        "cost-optimization"
+      ],
+      "instructions": "Read the panel, then add today's line to your results sheet.",
+      "theory": {
+        "title": "Eight points, for seven times the price",
+        "body": "A cheaper model is not automatically the wrong choice, and neither is the expensive one.\n\nIt is only a decision if you have both numbers, and your suite is the thing that gives you the first one.\n\n## Now it is a decision\n\nWithout a suite this is a matter of taste. With one it is arithmetic.\n\n[[figure:m8-trade]]\n\n- Run the same cases on both models\n- Write the price next to the score, always"
+      },
+      "teacherNote": "If time allows, have them argue for the cheaper model and defend it with the numbers.",
+      "teacherKey": {
+        "teaches": "Model choice is a measured trade between quality and price, not a preference."
+      },
+      "cta": {
+        "action": "next",
+        "label": "Continue"
+      }
+    }
+  ],
+  "outputInRail": true
+}

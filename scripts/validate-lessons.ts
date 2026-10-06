@@ -41,9 +41,17 @@ function readDiagramKeys(root: string): Set<string> {
     "client/src/components/concepts/LinearDiagrams.tsx",
     "client/src/components/concepts/DoodleDiagrams.tsx",
   "client/src/components/concepts/DoodleStoryDiagrams.tsx",
+    "client/src/components/concepts/AgentDiagrams.tsx",
+    "client/src/components/concepts/ProductDiagrams.tsx",
     "client/src/components/concepts/TtmDiagrams.tsx",
   ];
   const keys = new Set<string>();
+  // Where each key was defined, so a key claimed by two registries is a hard
+  // error rather than a silent last-wins overwrite. ALL_DIAGRAMS spreads the
+  // maps in order (ConceptBeats.tsx), so a collision would replace a shipped
+  // lesson's figure with a new module's and nothing would say so.
+  const seenIn = new Map<string, string>();
+  const collisions: string[] = [];
   for (const f of files) {
     const path = resolve(root, f);
     if (!existsSync(path)) continue;
@@ -52,7 +60,17 @@ function readDiagramKeys(root: string): Set<string> {
     if (start < 0) continue;
     const body = src.slice(start);
     const end = body.indexOf("\n};");
-    for (const m of body.slice(0, end < 0 ? undefined : end).matchAll(/^\s{2}"([^"]+)":/gm)) keys.add(m[1]);
+    for (const m of body.slice(0, end < 0 ? undefined : end).matchAll(/^\s{2}"([^"]+)":/gm)) {
+      const prior = seenIn.get(m[1]);
+      if (prior && prior !== f) collisions.push(`"${m[1]}" is defined in BOTH ${prior} and ${f}`);
+      seenIn.set(m[1], f);
+      keys.add(m[1]);
+    }
+  }
+  if (collisions.length) {
+    console.log(RED("✗ two diagram registries claim the same key — one lesson's figure would silently replace another's:"));
+    for (const c of collisions) console.log(`    · ${c}`);
+    process.exit(1);
   }
   return keys;
 }

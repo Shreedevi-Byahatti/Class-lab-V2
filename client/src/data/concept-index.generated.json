@@ -1,5 +1,311 @@
 [
   {
+    "id": "agent-l1-full-command",
+    "tasks": [
+      {
+        "id": "the-switch",
+        "conceptIds": [
+          "ai-engineering"
+        ]
+      },
+      {
+        "id": "first-call",
+        "conceptIds": [
+          "ai-engineering"
+        ]
+      },
+      {
+        "id": "three-times",
+        "conceptIds": [
+          "ai-engineering",
+          "temperature"
+        ]
+      },
+      {
+        "id": "no-error",
+        "conceptIds": [
+          "hallucination-mitigation"
+        ]
+      },
+      {
+        "id": "wrap",
+        "conceptIds": [
+          "ai-engineering"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "agent-l10-handover",
+    "tasks": [
+      {
+        "id": "hands-off",
+        "conceptIds": [
+          "ai-engineering"
+        ]
+      },
+      {
+        "id": "finish-card",
+        "conceptIds": [
+          "ai-engineering"
+        ]
+      },
+      {
+        "id": "hand-it-over",
+        "conceptIds": [
+          "ai-engineering"
+        ]
+      },
+      {
+        "id": "what-you-built",
+        "conceptIds": [
+          "ai-engineering"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "agent-l2-structure",
+    "tasks": [
+      {
+        "id": "paragraph-problem",
+        "conceptIds": [
+          "structured-outputs"
+        ]
+      },
+      {
+        "id": "naive-parse",
+        "conceptIds": [
+          "structured-outputs"
+        ]
+      },
+      {
+        "id": "handle-it",
+        "conceptIds": [
+          "structured-outputs",
+          "evaluation-metrics"
+        ]
+      },
+      {
+        "id": "agent-card",
+        "conceptIds": [
+          "ai-engineering"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "agent-l3-prompt-is-code",
+    "tasks": [
+      {
+        "id": "not-a-message",
+        "conceptIds": [
+          "model-vs-prompt"
+        ]
+      },
+      {
+        "id": "vague-vs-sharp",
+        "conceptIds": [
+          "model-vs-prompt",
+          "prompt-engineering"
+        ]
+      },
+      {
+        "id": "review-it",
+        "conceptIds": [
+          "prompt-engineering"
+        ]
+      },
+      {
+        "id": "card-line",
+        "conceptIds": [
+          "ai-engineering"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "agent-l4-give-it-hands",
+    "tasks": [
+      {
+        "id": "the-gap",
+        "conceptIds": [
+          "tool-calling"
+        ]
+      },
+      {
+        "id": "register-tool",
+        "conceptIds": [
+          "tool-calling",
+          "function-calling"
+        ]
+      },
+      {
+        "id": "read-trace",
+        "conceptIds": [
+          "tool-calling",
+          "debugging"
+        ]
+      },
+      {
+        "id": "card-touch",
+        "conceptIds": [
+          "ai-engineering"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "agent-l5-wrong-tool",
+    "tasks": [
+      {
+        "id": "untrusted",
+        "conceptIds": [
+          "tool-calling"
+        ]
+      },
+      {
+        "id": "asked-back",
+        "conceptIds": [
+          "tool-calling",
+          "debugging"
+        ]
+      },
+      {
+        "id": "invented-tool",
+        "conceptIds": [
+          "tool-calling",
+          "hallucination-mitigation"
+        ]
+      },
+      {
+        "id": "card-refuse",
+        "conceptIds": [
+          "ai-engineering"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "agent-l6-chaining",
+    "tasks": [
+      {
+        "id": "what-is-a-chain",
+        "conceptIds": [
+          "agentic-workflows"
+        ]
+      },
+      {
+        "id": "build-chain",
+        "conceptIds": [
+          "agentic-workflows"
+        ]
+      },
+      {
+        "id": "decay",
+        "conceptIds": [
+          "evaluation-metrics"
+        ]
+      },
+      {
+        "id": "card-steps",
+        "conceptIds": [
+          "ai-engineering"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "agent-l7-guardrails",
+    "tasks": [
+      {
+        "id": "blast-radius",
+        "conceptIds": [
+          "ai-engineering"
+        ]
+      },
+      {
+        "id": "approval-gate",
+        "conceptIds": [
+          "ai-engineering",
+          "safety-filters"
+        ]
+      },
+      {
+        "id": "bounds",
+        "conceptIds": [
+          "ai-engineering",
+          "debugging"
+        ]
+      },
+      {
+        "id": "card-refuses",
+        "conceptIds": [
+          "ai-engineering"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "agent-l8-real-task",
+    "tasks": [
+      {
+        "id": "whose-time",
+        "conceptIds": [
+          "ai-engineering"
+        ]
+      },
+      {
+        "id": "interview",
+        "conceptIds": [
+          "ai-engineering"
+        ]
+      },
+      {
+        "id": "write-spec",
+        "conceptIds": [
+          "ai-engineering"
+        ]
+      },
+      {
+        "id": "out-of-scope",
+        "conceptIds": [
+          "ai-engineering"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "agent-l9-build",
+    "tasks": [
+      {
+        "id": "the-parts",
+        "conceptIds": [
+          "ai-engineering"
+        ]
+      },
+      {
+        "id": "assemble",
+        "conceptIds": [
+          "ai-engineering",
+          "tool-calling"
+        ]
+      },
+      {
+        "id": "peer-review",
+        "conceptIds": [
+          "debugging"
+        ]
+      },
+      {
+        "id": "act-on-it",
+        "conceptIds": [
+          "debugging"
+        ]
+      }
+    ]
+  },
+  {
     "id": "archery-game",
     "tasks": [
       {
@@ -1791,6 +2097,300 @@
         "id": "next-mission",
         "conceptIds": [
           "linear-relationship"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m8-l1-where-ai-helps",
+    "tasks": [
+      {
+        "id": "report-back",
+        "conceptIds": [
+          "ai-engineering"
+        ]
+      },
+      {
+        "id": "decoration-or-job",
+        "conceptIds": [
+          "ai-engineering"
+        ]
+      },
+      {
+        "id": "three-proposals",
+        "conceptIds": [
+          "ai-engineering"
+        ]
+      },
+      {
+        "id": "wrap",
+        "conceptIds": [
+          "ai-engineering"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m8-l10-ship-day",
+    "tasks": [
+      {
+        "id": "two-users",
+        "conceptIds": [
+          "ai-engineering"
+        ]
+      },
+      {
+        "id": "print-sheet",
+        "conceptIds": [
+          "evaluation-metrics"
+        ]
+      },
+      {
+        "id": "hand-it-over",
+        "conceptIds": [
+          "ai-engineering"
+        ]
+      },
+      {
+        "id": "what-you-built",
+        "conceptIds": [
+          "ai-engineering"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m8-l2-interaction",
+    "tasks": [
+      {
+        "id": "three-seconds",
+        "conceptIds": [
+          "ai-engineering"
+        ]
+      },
+      {
+        "id": "five-states",
+        "conceptIds": [
+          "ai-engineering"
+        ]
+      },
+      {
+        "id": "undo-it",
+        "conceptIds": [
+          "ai-engineering"
+        ]
+      },
+      {
+        "id": "card-line",
+        "conceptIds": [
+          "ai-engineering"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m8-l3-rough-then-good",
+    "tasks": [
+      {
+        "id": "v1-rough",
+        "conceptIds": [
+          "ai-engineering"
+        ]
+      },
+      {
+        "id": "what-good-means",
+        "conceptIds": [
+          "evaluation-metrics"
+        ]
+      },
+      {
+        "id": "write-cases",
+        "conceptIds": [
+          "evaluation-metrics",
+          "testing-basics"
+        ]
+      },
+      {
+        "id": "card-line",
+        "conceptIds": [
+          "evaluation-metrics"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m8-l4-cannot-assert-equals",
+    "tasks": [
+      {
+        "id": "assert-equal",
+        "conceptIds": [
+          "evaluation-metrics",
+          "unit-vs-integration-test"
+        ]
+      },
+      {
+        "id": "three-graders",
+        "conceptIds": [
+          "evaluation-metrics"
+        ]
+      },
+      {
+        "id": "pick-per-case",
+        "conceptIds": [
+          "evaluation-metrics"
+        ]
+      },
+      {
+        "id": "card-line",
+        "conceptIds": [
+          "evaluation-metrics"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m8-l5-run-the-suite",
+    "tasks": [
+      {
+        "id": "a-number",
+        "conceptIds": [
+          "evaluation-metrics"
+        ]
+      },
+      {
+        "id": "run-it",
+        "conceptIds": [
+          "evaluation-metrics"
+        ]
+      },
+      {
+        "id": "read-the-failures",
+        "conceptIds": [
+          "evaluation-metrics"
+        ]
+      },
+      {
+        "id": "card-line",
+        "conceptIds": [
+          "evaluation-metrics"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m8-l6-beat-the-noise",
+    "tasks": [
+      {
+        "id": "same-prompt-twice",
+        "conceptIds": [
+          "evaluation-metrics"
+        ]
+      },
+      {
+        "id": "three-runs",
+        "conceptIds": [
+          "evaluation-metrics"
+        ]
+      },
+      {
+        "id": "beat-the-wobble",
+        "conceptIds": [
+          "evaluation-metrics"
+        ]
+      },
+      {
+        "id": "peer-review",
+        "conceptIds": [
+          "evaluation-metrics"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m8-l7-cost-and-speed",
+    "tasks": [
+      {
+        "id": "per-user",
+        "conceptIds": [
+          "cost-per-call"
+        ]
+      },
+      {
+        "id": "cost-model",
+        "conceptIds": [
+          "cost-per-call",
+          "cost-optimization"
+        ]
+      },
+      {
+        "id": "cache-it",
+        "conceptIds": [
+          "cost-optimization"
+        ]
+      },
+      {
+        "id": "the-trade",
+        "conceptIds": [
+          "model-selection",
+          "cost-optimization"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m8-l8-wrong-answer",
+    "tasks": [
+      {
+        "id": "every-day",
+        "conceptIds": [
+          "fallback-models"
+        ]
+      },
+      {
+        "id": "it-came-back-wrong",
+        "conceptIds": [
+          "fallback-models"
+        ]
+      },
+      {
+        "id": "api-down",
+        "conceptIds": [
+          "fallback-models"
+        ]
+      },
+      {
+        "id": "card-line",
+        "conceptIds": [
+          "fallback-models"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m8-l9-publish-numbers",
+    "tasks": [
+      {
+        "id": "half-the-deliverable",
+        "conceptIds": [
+          "evaluation-metrics"
+        ]
+      },
+      {
+        "id": "results-panel",
+        "conceptIds": [
+          "evaluation-metrics"
+        ]
+      },
+      {
+        "id": "honest-failures",
+        "conceptIds": [
+          "evaluation-metrics"
+        ]
+      },
+      {
+        "id": "card-line",
+        "conceptIds": [
+          "evaluation-metrics"
         ]
       }
     ]

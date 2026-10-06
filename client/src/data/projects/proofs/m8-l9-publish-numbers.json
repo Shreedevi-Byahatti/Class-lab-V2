@@ -1,0 +1,35 @@
+{
+  "_about": "Programs that prove each code step checks the IDEA, not the output. mustFail must RUN and be REFUSED; mustPass must be ACCEPTED. Run through the real grader and cassettes by scripts/eval-agent.mjs; coverage enforced by scripts/proofs-coverage-check.mjs (validate:lessons). Seeded from the 2026-09-24 played review (docs/ai-studio/g6-8/qa-2026-09-24-benchmark.md).",
+  "lesson": "m8-l9-publish-numbers",
+  "steps": {
+    "results-panel": {
+      "mustFail": [
+        {
+          "why": "five keys, four empty, and \"x\" for the pass rate",
+          "code": "import json\n\n# The cases you wrote in lesson 3, read back from your own file. The\n# \"tested on\" line is COUNTED from them, not typed, so it cannot drift.\ntry:\n    with open(\"eval_cases.json\") as f:\n        cases = json.load(f)\nexcept (FileNotFoundError, json.JSONDecodeError):\n    cases = []\n    print(\"No case file from lesson 3 here, so write the count yourself.\")\n\nRESULTS = {\"what it does\": \"\", \"tested on\": \"\", \"pass rate\": \"x\", \"where it fails\": \"\", \"what it costs\": \"\"}\nfor label, value in RESULTS.items():\n    print(label + \": \" + value)\nwith open(\"results.json\", \"w\") as f:\n    json.dump(RESULTS, f)\n"
+        }
+      ],
+      "mustPass": [
+        {
+          "why": "five real lines, the count computed from the (fallback) file",
+          "code": "import json\n\n# The cases you wrote in lesson 3, read back from your own file. The\n# \"tested on\" line is COUNTED from them, not typed, so it cannot drift.\ntry:\n    with open(\"eval_cases.json\") as f:\n        cases = json.load(f)\nexcept (FileNotFoundError, json.JSONDecodeError):\n    cases = []\n    print(\"No case file from lesson 3 here, so write the count yourself.\")\n\nRESULTS = {\n    \"what it does\": \"turns a messy note into a title, three bullets and one action\",\n    \"tested on\": str(len(cases)) + \" real notes from home\",\n    \"pass rate\": \"67 percent on my suite, and it moves by one case between runs\",\n    \"where it fails\": \"long notes with more than three jobs in them\",\n    \"what it costs\": \"about 1.4 cents per user per month\",\n}\nfor label, value in RESULTS.items():\n    print(label + \": \" + value)\nwith open(\"results.json\", \"w\") as f:\n    json.dump(RESULTS, f)\n"
+        }
+      ]
+    },
+    "honest-failures": {
+      "mustFail": [
+        {
+          "why": "two empty failures",
+          "code": "KNOWN_FAILURES = [{\"when\": \"\", \"what_to_do\": \"\"}, {\"when\": \"\", \"what_to_do\": \"\"}]\nprint(\"KNOWN FAILURES\")\nfor f in KNOWN_FAILURES:\n    print(\" -\", f[\"when\"], \"->\", f[\"what_to_do\"])\n",
+          "knownGap": "ACCEPTED: this non-answer skips the step's idea and passes — the gate checks the output, not the idea (review §6 ii)"
+        }
+      ],
+      "mustPass": [
+        {
+          "why": "two real failures with what to do",
+          "code": "KNOWN_FAILURES = [\n    {\"when\": \"the note lists more than three jobs\", \"what_to_do\": \"split it in two and tidy each part\"},\n    {\"when\": \"the note has no day in it\", \"what_to_do\": \"read the tidy version before trusting it\"},\n]\nprint(\"KNOWN FAILURES\")\nfor f in KNOWN_FAILURES:\n    print(\" -\", f[\"when\"], \"->\", f[\"what_to_do\"])\n"
+        }
+      ]
+    }
+  }
+}

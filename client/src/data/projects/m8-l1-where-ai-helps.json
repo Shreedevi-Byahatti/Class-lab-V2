@@ -1,0 +1,140 @@
+{
+  "id": "m8-l1-where-ai-helps",
+  "status": "published",
+  "title": "Where AI Actually Helps 🔍",
+  "subtitle": "Your own product, and the one question that separates a feature from decoration.",
+  "ageBand": "6-8",
+  "estimatedMinutes": 45,
+  "sidebarMode": "codeLab",
+  "quickCheck": "gate",
+  "outcomes": {
+    "skills": [
+      "Tell a user job apart from decoration",
+      "Propose three AI features and kill two of them with reasons",
+      "Name the work a feature removes, in one sentence"
+    ],
+    "concepts": [
+      "Feature selection",
+      "User job",
+      "Decoration"
+    ],
+    "tools": [
+      "Python",
+      "classlab.ai"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "report-back",
+      "title": "Last week, honestly",
+      "whatYoullLearn": "Whether the agent you handed over actually got used",
+      "estimatedMinutes": 6,
+      "conceptIds": [
+        "ai-engineering"
+      ],
+      "instructions": "Read the panel. Answer out loud with your class, then move on.",
+      "theory": {
+        "title": "Did they use it?",
+        "body": "You handed somebody an agent and a card. Three questions, honestly.\n\n**Did they use it? Did it save them any time? What broke?**\n\nAn agent nobody used is not a failure to hide. It is the most useful thing you could have found out, and it is the reason this module exists: anyone can add an AI feature, and almost nobody checks whether theirs works."
+      },
+      "teacherNote": "Five minutes, no more. The honest answers matter more than the impressive ones, and a child whose agent went unused has learned the most valuable thing in the band.",
+      "teacherKey": {
+        "teaches": "Module 7 closes honestly before module 8 opens: a feature nobody uses is a real result."
+      },
+      "cta": {
+        "action": "next",
+        "label": "Continue"
+      }
+    },
+    {
+      "id": "decoration-or-job",
+      "title": "A job, or decoration",
+      "whatYoullLearn": "The one test that separates a real feature from a demo",
+      "estimatedMinutes": 8,
+      "conceptIds": [
+        "ai-engineering"
+      ],
+      "instructions": "Read the panel and answer the question.",
+      "theory": {
+        "title": "The test",
+        "body": "Everyone is adding AI to things. Most of it is decoration.\n\nThe test is not whether it looks impressive. It is whether somebody was doing that work by hand yesterday.\n\n## A job, or decoration\n\nThere is one question worth asking about any AI feature, and it is not about the AI.\n\n[[figure:m8-decoration]]\n\n- Name the person and the work it removes\n- If nobody was doing it by hand, nobody will miss it",
+        "check": {
+          "question": "Two ideas for a homework app. Which one is a **user job**? One of these removes work somebody is already doing.",
+          "options": [
+            {
+              "label": "It turns the messy notes they type into a tidy list they can tick off.",
+              "correct": true,
+              "feedback": "Yes. They were already retyping those notes on Sunday. The feature removes that work."
+            },
+            {
+              "label": "A chat box in the corner, so students can ask it anything.",
+              "feedback": "No. Nobody was doing that by hand, so nobody is waiting for it. That is decoration, and it will be the first thing that gets switched off."
+            },
+            {
+              "label": "Both. Any AI feature helps a bit.",
+              "feedback": "No. A feature that removes no work costs you money and attention and gives nothing back."
+            }
+          ]
+        }
+      },
+      "teacherNote": "The killing is the lesson, not the choosing. A child who cannot say whose work disappears does not have a feature yet.",
+      "teacherKey": {
+        "teaches": "A feature is a user job removed, not an impressive capability added."
+      },
+      "cta": {
+        "action": "next",
+        "label": "Continue"
+      }
+    },
+    {
+      "id": "three-proposals",
+      "title": "Three, and kill two",
+      "whatYoullLearn": "Killing your own ideas with a written reason",
+      "estimatedMinutes": 16,
+      "conceptIds": [
+        "ai-engineering"
+      ],
+      "language": "python",
+      "instructions": "Fill in three real features for your product, with a verdict and a reason on each. Keep exactly one. Then Run.",
+      "starterCode": "FEATURES = [\n    {\"name\": \"\", \"user_job\": \"\", \"verdict\": \"\", \"reason\": \"\"},\n]\n\n# YOUR TURN: THREE features, not one. Fill in all four fields on each.\n# Exactly one verdict is \"keep\". A killed feature still needs a reason,\n# and \"not as good\" is not a reason.\n\nfor f in FEATURES:\n    print(f[\"verdict\"].upper(), \"-\", f[\"name\"], \"-\", f[\"reason\"])\n",
+      "validator": "require_collection_min:FEATURES,3 && require_construct:for && stdout_regex:^(?![\\s\\S]*(?:^|\\n)KEEP - [\\s\\S]*\\nKEEP - )[\\s\\S]*(?:^|\\n)KEEP - \\S[^\\n]* - \\S && stdout_regex:(?:^|\\n)KILL - \\S[^\\n]* - \\S[\\s\\S]*\\nKILL - \\S[^\\n]* - \\S",
+      "intendedSolution": "FEATURES = [\n    {\"name\": \"Tidy my note\", \"user_job\": \"Mum retypes her Sunday note by hand\",\n     \"verdict\": \"keep\", \"reason\": \"she does it every week and it takes ten minutes\"},\n    {\"name\": \"Chat helper\", \"user_job\": \"none\",\n     \"verdict\": \"kill\", \"reason\": \"nobody was doing this by hand, so nobody is waiting for it\"},\n    {\"name\": \"Guess the shopping total\", \"user_job\": \"adding up prices\",\n     \"verdict\": \"kill\", \"reason\": \"a calculator already does this and never gets it wrong\"},\n]\n\nfor f in FEATURES:\n    print(f[\"verdict\"].upper(), \"-\", f[\"name\"], \"-\", f[\"reason\"])\n\nkept = [f for f in FEATURES if f[\"verdict\"] == \"keep\"]\nprint(\"KEEPING:\", kept[0][\"name\"], \"because\", kept[0][\"reason\"])\n",
+      "theory": {
+        "title": "Three, then one",
+        "body": "Three proposals. Two die today, in writing.\n\nA killed feature needs a reason a person would accept. \"Not as good\" is not a reason. \"Nobody was doing this by hand\" is."
+      },
+      "teacherNote": "Answer: any three honest features, exactly one kept. Push on the reasons, not the ideas. The gate needs three entries actually written out and a KEEPING line naming the survivor.",
+      "teacherKey": {
+        "teaches": "Choosing means killing: two written reasons and one feature whose user job you can name."
+      },
+      "cta": {
+        "action": "open-editor",
+        "label": "Open three-proposals.py"
+      },
+      "failHint": "your list must print exactly one KEEP line and at least two KILL lines, and every line needs a name and a real reason."
+    },
+    {
+      "id": "wrap",
+      "title": "What you carry forward",
+      "whatYoullLearn": "The shape of the next nine classes",
+      "estimatedMinutes": 5,
+      "conceptIds": [
+        "ai-engineering"
+      ],
+      "instructions": "Read the panel. Next class you design what the user sees while it thinks.",
+      "theory": {
+        "title": "One feature, and nine classes to prove it",
+        "body": "You have one feature and a sentence saying whose work it removes.\n\nFrom here the module is not about adding more. It is about proving this one works, and being able to say how well."
+      },
+      "teacherNote": "Hold them to one feature. Scope creep here is what leaves a class with nothing shipped in lesson 10.",
+      "teacherKey": {
+        "teaches": "The module's promise: not a bigger feature, a proven one."
+      },
+      "cta": {
+        "action": "next",
+        "label": "Continue"
+      }
+    }
+  ],
+  "outputInRail": true
+}

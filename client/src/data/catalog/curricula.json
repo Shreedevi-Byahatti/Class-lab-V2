@@ -160,5 +160,16 @@
     "moduleIds": [
       "how-ai-works"
     ]
+  },
+  {
+    "id": "coding-g6-8-paid",
+    "course": "coding",
+    "gradeBand": "6-8",
+    "audience": "paid",
+    "title": "AI Studio · Grades 6-8",
+    "moduleIds": [
+      "build-an-ai-agent",
+      "ai-inside-your-product"
+    ]
   }
 ]

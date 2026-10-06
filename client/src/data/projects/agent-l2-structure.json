@@ -1,0 +1,130 @@
+{
+  "id": "agent-l2-structure",
+  "status": "published",
+  "title": "Text Is Not Data 🧱",
+  "subtitle": "Your program cannot use a paragraph. Make the model answer in JSON, then survive the day it does not.",
+  "ageBand": "6-8",
+  "estimatedMinutes": 45,
+  "sidebarMode": "codeLab",
+  "quickCheck": "gate",
+  "outcomes": {
+    "skills": [
+      "Ask a model for JSON your program can use",
+      "Catch the exact error a malformed reply raises",
+      "Recover a good answer from a reply that is wrapped in prose"
+    ],
+    "concepts": [
+      "Structured output",
+      "Validation",
+      "Failing loudly"
+    ],
+    "tools": [
+      "Python",
+      "json",
+      "classlab.ai"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "paragraph-problem",
+      "title": "A paragraph is not data",
+      "whatYoullLearn": "Why free text cannot be used by a program",
+      "estimatedMinutes": 6,
+      "conceptIds": [
+        "structured-outputs"
+      ],
+      "instructions": "Read the panel, then move on.",
+      "theory": {
+        "title": "You cannot index a sentence",
+        "body": "A paragraph cannot be indexed, looped over, or stored. JSON can.\n\n## Text is not data\n\nYou already know how to read JSON. The real question is why the model would hand you any.\n\n[[figure:agent-prose-vs-json]]\n\n- You cannot index a sentence\n- Ask for the shape you intend to read"
+      },
+      "teacherNote": "Connect straight back to module 5. They have parsed JSON from a real API many times; the new part is that here the JSON is produced by something that does not have to obey.",
+      "teacherKey": {
+        "teaches": "A program needs structured data, and JSON is the structure they already know."
+      },
+      "cta": {
+        "action": "next",
+        "label": "Continue"
+      }
+    },
+    {
+      "id": "naive-parse",
+      "title": "Ask for JSON",
+      "whatYoullLearn": "Asking for JSON is not the same as getting JSON",
+      "estimatedMinutes": 12,
+      "conceptIds": [
+        "structured-outputs"
+      ],
+      "language": "python",
+      "cassette": "agent-l2-prose-wrapped",
+      "instructions": "Run this. It asks the model for JSON and parses it. Read the error, then get the answer out so it prints TASK: Vacuum the living room. These answers are a real recording played back in order, so changing the question still returns the recorded reply.",
+      "starterCode": "from classlab import ai\nimport json\n\nraw = await ai.ask_json('Reply with JSON only: {\"task\": ..., \"day\": ...} for a weekly chore.')\nprint(\"RAW:\", raw)\n\ndata = json.loads(raw)\nprint(\"TASK:\", data[\"task\"])\n",
+      "validator": "stdout_contains_all:TASK: Vacuum the living room && require_call:ask_json && require_call:loads",
+      "intendedSolution": "from classlab import ai\nimport json\n\nraw = await ai.ask_json('Reply with JSON only: {\"task\": ..., \"day\": ...} for a weekly chore.')\nprint(\"RAW:\", raw)\n\nstart = raw.find(\"{\")\nend = raw.rfind(\"}\")\ndata = json.loads(raw[start:end + 1])\nprint(\"TASK:\", data[\"task\"])\n",
+      "theory": {
+        "title": "It said yes, and then said more",
+        "body": "You asked for JSON only. Look at what actually came back before you run anything.\n\n**About these answers.** They are a real recording of a model, played back in the order they were captured. If you change the question, you will still get the recorded answers back, because the recording cannot hear you. That is how this lesson stays the same for everybody, and it is worth knowing so a strange answer does not confuse you.\n\n[[figure:agent-json-wrapped-ask]]\n\n- Look at everything around the braces\n- Run it, and read the error before you change anything\n\n## So do not slice it out\n\nThis is the bug that passes every test you write on Monday.\n\n[[figure:agent-parse-trap]]\n\n- Your indices are fixed, the model's wording is not\n- Find the braces instead. They tell you where it starts and ends",
+        "hints": []
+      },
+      "teacherNote": "Answer: find the first '{' and the last '}' with raw.find and raw.rfind, slice between them, then json.loads that slice. Make them READ the traceback first. This reply is a real recording, and the backtick fence around the JSON is exactly what makes the naive parse fail. RECORDED REPLAY: replies come back by call ORDER from a real recording, not by matching the prompt (lib/agent/cassette.ts). A child who edits the question still gets the recorded reply and the step still passes, so expect \"why did it say that?\" — the answer is that they are hearing a recording, and the code they wrote is what is being marked.",
+      "teacherKey": {
+        "teaches": "A model asked for JSON may wrap it in prose, and json.loads raises JSONDecodeError on the raw reply."
+      },
+      "cta": {
+        "action": "open-editor",
+        "label": "Open naive-parse.py"
+      }
+    },
+    {
+      "id": "handle-it",
+      "title": "Handle it properly",
+      "whatYoullLearn": "Catch the exact error, not every error",
+      "estimatedMinutes": 14,
+      "conceptIds": [
+        "structured-outputs",
+        "evaluation-metrics"
+      ],
+      "language": "python",
+      "cassette": "agent-l2-prose-wrapped",
+      "instructions": "Rewrite it so the normal case is plain and the broken case is handled. Try json.loads first. Catch JSONDecodeError by name, and only then go hunting for the braces.",
+      "starterCode": "from classlab import ai\nimport json\n\nraw = await ai.ask_json('Reply with JSON only: {\"task\": ..., \"day\": ...} for a weekly chore.')\n\n# YOUR TURN:\n#   1. try json.loads(raw) first, most of the time it just works\n#   2. except json.JSONDecodeError, and ONLY that one\n#   3. inside the except, rescue the JSON from between the braces\nprint(\"task is:\")\n",
+      "validator": "stdout_contains_all:task is:,Vacuum the living room && require_construct:try && require_except:JSONDecodeError && require_call:ask_json && require_call:loads",
+      "intendedSolution": "from classlab import ai\nimport json\n\nraw = await ai.ask_json('Reply with JSON only: {\"task\": ..., \"day\": ...} for a weekly chore.')\n\ntry:\n    data = json.loads(raw)\nexcept json.JSONDecodeError:\n    start = raw.find(\"{\")\n    end = raw.rfind(\"}\")\n    data = json.loads(raw[start:end + 1])\n\nprint(\"task is:\", data[\"task\"])\n",
+      "theory": {
+        "title": "Catch the error you mean",
+        "body": "## What just happened\n\n[[figure:agent-json-wrapped]]\n\n`json.loads` read the first character, found a word where a brace should be, and raised `JSONDecodeError`. The polite sentence around the JSON was enough to break it, which is why asking for JSON only is not the same as getting it.\n\n## Catch it by name\n\n`except:` swallows the typo in your own code, the network dropping and the model being weird, all as one silent event.\n\n`except json.JSONDecodeError:` says exactly one thing: *the reply was not JSON*. Anything else still crashes, loudly, which is what you want.\n\n**About these answers.** They are a real recording of a model, played back in the order they were captured. If you change the question, you will still get the recorded answers back, because the recording cannot hear you. That is how this lesson stays the same for everybody, and it is worth knowing so a strange answer does not confuse you."
+      },
+      "teacherNote": "Answer: try json.loads(raw); except json.JSONDecodeError: slice between raw.find('{') and raw.rfind('}') and parse that. A bare except: is REFUSED by this step's check, deliberately — if they try it, the message explains why and that conversation is the lesson. RECORDED REPLAY: replies come back by call ORDER from a real recording, not by matching the prompt (lib/agent/cassette.ts). A child who edits the question still gets the recorded reply and the step still passes, so expect \"why did it say that?\" — the answer is that they are hearing a recording, and the code they wrote is what is being marked.",
+      "teacherKey": {
+        "teaches": "Catch the specific exception by name; a bare except: hides which failure happened."
+      },
+      "cta": {
+        "action": "open-editor",
+        "label": "Open handle-it.py"
+      }
+    },
+    {
+      "id": "agent-card",
+      "title": "Start the Agent Card",
+      "whatYoullLearn": "Your agent needs a document, and it starts now",
+      "estimatedMinutes": 13,
+      "conceptIds": [
+        "ai-engineering"
+      ],
+      "instructions": "Read the panel and write the first line of your Agent Card with your teacher.",
+      "theory": {
+        "title": "The Agent Card",
+        "body": "In eight classes you hand this to a real person. What they get is a **handover document**, the Agent Card, and it starts today with one line: **what this agent is for.**\n\nEvery class adds a line. Write it as you build, not at the end."
+      },
+      "teacherNote": "Do this on paper or in the notes panel. One sentence is enough today. The card is the module's portfolio artifact and it is started in lesson 2 on purpose, so it is never the thing that gets dropped when time runs short.",
+      "teacherKey": {
+        "teaches": "The agent's handover document starts in lesson 2 and grows every class."
+      },
+      "cta": {
+        "action": "next",
+        "label": "Start my Agent Card"
+      }
+    }
+  ],
+  "outputInRail": true
+}

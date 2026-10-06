@@ -39,6 +39,7 @@ type Block =
   | { kind: "image"; alt: string; url: string; full: boolean }
   | { kind: "code"; lang: string; text: string }
   | { kind: "scene" }
+  | { kind: "figure"; figKey: string }
   | { kind: "para"; lines: string[] };
 
 function tokenize(body: string): Block[] {
@@ -90,6 +91,15 @@ function tokenize(body: string): Block[] {
     // animated figure renders, in the reading flow (next to the idea it teaches).
     if (line === "[[scene]]") { flushAll(); blocks.push({ kind: "scene" }); continue; }
 
+    // Inline CODED FIGURE: `[[figure:agent-spine-1]]` renders that diagram
+    // component in the reading flow. The learning page is the elder-kid format
+    // (schema.ts:1640), so its figures must be first-class here — before this,
+    // coded diagrams were reachable ONLY from paged beats, which is why the G6-8
+    // modules ended up half-beats: a step that wanted a picture had to become a
+    // slide. This renderer stays dependency-free: the caller resolves the key.
+    const fig = line.match(/^\[\[figure:([A-Za-z0-9_-]+)\]\]$/);
+    if (fig) { flushAll(); blocks.push({ kind: "figure", figKey: fig[1] }); continue; }
+
     // Standalone image: ![alt](url) on its own line. Optional {full} suffix →
     // render as a full-width hero (e.g. the ship-it celebrate image).
     const img = line.match(/^!\[([^\]]*)\]\(([^)]+)\)(\{full\})?$/);
@@ -134,6 +144,7 @@ export function Markdown({
   className = "text-[14px] leading-relaxed mb-3 last:mb-0",
   variant,
   scene,
+  figure,
 }: {
   body: string;
   className?: string;
@@ -144,6 +155,12 @@ export function Markdown({
   /** Node rendered in place of a `[[scene]]` line — the page's animated figure,
    *  dropped into the reading flow next to the idea it illustrates. */
   scene?: ReactNode;
+  /** Resolver for `[[figure:KEY]]` lines. Kept as a callback so this module
+   *  imports no diagram components: a concept popup that never uses figures
+   *  must not pull the whole diagram registry into its chunk. An unknown key
+   *  returns nothing and the line renders as nothing — the lesson gate is what
+   *  catches a typo'd key, not a crash in a child's face. */
+  figure?: (key: string) => ReactNode;
 }) {
   const doc = variant === "doc";
   const blocks = tokenize(body);
@@ -153,6 +170,10 @@ export function Markdown({
         switch (blk.kind) {
           case "scene":
             return scene ? <div key={i}>{scene}</div> : null;
+          case "figure": {
+            const node = figure?.(blk.figKey);
+            return node ? <figure key={i} className="my-7">{node}</figure> : null;
+          }
           case "image":
             return (
               <figure key={i} className={blk.full ? "my-8 flex justify-center" : "my-5 flex justify-center"}>

@@ -267,6 +267,7 @@ export function EditorTabs({
           projectId={projectId}
           taskId={project?.currentTaskId}
           activeTab={activeTabId}
+          codeTabs={tabs.map((t) => ({ id: t.id, filename: t.filename }))}
           stepLabel={
             allTabs.find((t) => t.id === activeTabId)?.label
               ? `${allTabs.find((t) => t.id === activeTabId)?.label}${project?.currentTaskId ? ` · ${project.currentTaskId}` : ""}`

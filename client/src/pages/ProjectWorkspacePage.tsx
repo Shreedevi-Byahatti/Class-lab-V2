@@ -1,10 +1,12 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { isCheckCleared, onQuizAnswer } from "@/lib/quizProgress";
 import { lazyRetry } from "@/lib/lazyRetry";
 import { LevelCompleteSplash } from "@/components/workspace/LevelCompleteSplash";
 import { ChapterCompleteSplash } from "@/components/workspace/ChapterCompleteSplash";
 import { useNavigate, useParams } from "react-router-dom";
 import { useStore } from "@/store";
 import { takePendingFlush } from "@/lib/wipeGuard";
+import { setRunOutput } from "@/lib/reportContext";
 import { FilesPanel } from "@/components/workspace/FilesPanel";
 import { EditorTabs, EditorTab, PSEUDO_TAB } from "@/components/workspace/EditorTabs";
 import { ConsolePanel, ConsoleEntry } from "@/components/workspace/ConsolePanel";
@@ -96,8 +98,11 @@ import { NewCodeFileModal } from "@/components/tools/NewCodeFileModal";
 import { UploadModal } from "@/components/tools/UploadModal";
 import { getPyodide, isPyodideReady, runPython, gradeSolution, uint8ToBase64, uint8ToDataUrl, tracebackLine } from "@/lib/pyodide";
 import { sheetCheck, errorHint, type PyRun, type SheetGoal } from "@/components/workspace/PySheet";
+import { getCassette } from "@/lib/agent/cassettes";
+import { AgentSession } from "@/lib/agent/session";
+import { installAgentRuntime, uninstallAgentRuntime } from "@/lib/agent/runtime";
 import { shouldPersist } from "@/lib/runOutputs";
-import { apiListLibrary, apiSaveOutput, apiWhoami } from "@/lib/api";
+import { apiListLibrary, apiPlayListOutputs, apiSaveOutput, apiWhoami } from "@/lib/api";
 import { isStudentSession, getStudentInfo } from "@/lib/studentSession";
 import { computeBypass } from "@/components/auth/AuthGate";
 import { isK2AgeBand } from "@/lib/gradeMode";
@@ -266,6 +271,10 @@ export function ProjectWorkspacePage() {
   const setCurrentTask = useStore((s) => s.setCurrentTask);
   const markTaskComplete = useStore((s) => s.markTaskComplete);
   const unmarkTaskComplete = useStore((s) => s.unmarkTaskComplete);
+  // A saved quick-check answer re-renders the workspace, so every completing
+  // path below reads the gate fresh (see schema.ts quickCheck).
+  const [, setQuizTick] = useState(0);
+  useEffect(() => onQuizAnswer(() => setQuizTick((n) => n + 1)), []);
   const markCheckpointSeen = useStore((s) => s.markCheckpointSeen);
   const startTimer = useStore((s) => s.startTimer);
   const stopTimer = useStore((s) => s.stopTimer);
@@ -313,6 +322,12 @@ export function ProjectWorkspacePage() {
   // sidebar's "Open …" CTA).
   const [openTabIds, setOpenTabIds] = useState<string[]>([]);
   const [consoleEntries, setOutput] = useState<ConsoleEntry[]>([]);
+  // Mirror what the program printed into the report buffer, so Report-a-problem
+  // can say what HAPPENED and not only that the step was unsolved. One effect
+  // rather than a prop threaded through the tab strip, matching how the same
+  // module already collects console errors and the open beat. setRunOutput
+  // sanitises and caps — an image/pdf entry's base64 dataUrl never goes with it.
+  useEffect(() => { setRunOutput(consoleEntries); }, [consoleEntries]);
   const [running, setRunning] = useState(false);
   // Gate Run on hydration: after a reload the editor is interactive long before
   // the Output files are restored, and a program that opens one then fails with
@@ -712,18 +727,61 @@ export function ProjectWorkspacePage() {
   }, [toastsLeft]);
 
   // codeLab: the artifact chain lives in Files (Assets → Code → Output), so the
-  // panel starts OPEN — a first-timer must see where hero.png lands and where
-  // comic.pdf appears, not hunt for a 9px chevron. Direct setState (not the
-  // toggle) so a StrictMode double-run can't flip it back shut.
-  // …but ONLY for a lesson that actually has files to open or assets to use.
-  // A lesson built on blocks and slides (Times-Table Machine) has nothing in
-  // Files, so the panel is not shown at all (lessonUsesFiles below).
+  // panel opens as soon as there is something IN it — a first-timer must see
+  // where hero.png lands and where comic.pdf appears, not hunt for a 9px
+  // chevron.
+  //
+  // It used to open on EVERY codeLab lesson, unconditionally. That was written
+  // for the comic, where a picture is waiting on arrival; on a lesson that has
+  // no assets and no outputs yet it spent a whole column restating the step
+  // files the rail already opens for you. Empty panels teach nothing and the
+  // editor is what the child came for, so the default is collapsed and the
+  // panel earns its space by having contents.
+  //
+  // Auto-opens ONCE per project per visit, so collapsing it during a lesson
+  // sticks for the rest of that lesson however many files the next Run writes.
+  // A fresh visit to a project that ALREADY has artifacts opens it again, which
+  // is the behaviour asked for: the panel is open when it has something to
+  // show. Direct setState (not the toggle) so a StrictMode double-run cannot
+  // flip it back shut.
+  const filesAutoOpenedFor = useRef<string | null>(null);
   useEffect(() => {
-    if (lesson?.sidebarMode === "codeLab" && lessonUsesFiles && !useStore.getState().leftSidebarOpen) {
+    if (lesson?.sidebarMode !== "codeLab") return;
+    // A lesson with no files at all never shows the panel (lessonUsesFiles,
+    // Suneet 2026-09-25: default closed, enabled only where there is a file
+    // to open or assets involved), so there is nothing to open.
+    if (!lessonUsesFiles) return;
+    // Already auto-opened once this visit: never again, so a child who
+    // collapses it afterwards keeps it collapsed however many files the next
+    // Run writes.
+    if (filesAutoOpenedFor.current === projectId) return;
+
+    // "Something in it" means something OTHER than this lesson's own step
+    // files, which the rail already opens for you:
+    //   • assets    a picture they uploaded or generated
+    //   • outputs   a file their program wrote
+    //   • seedAssets  art the LESSON stages for them (the comic's hero.png) —
+    //     missed on the first cut, which collapsed the panel on
+    //     hero-comic-studio where production opened it, and the upload CTA
+    //     lives inside that panel
+    //   • files     a runtime:"web" lesson's own app files (planner-blocks),
+    //     which ARE the artifact there, not scaffolding
+    const hasArtifacts =
+      (project?.assetIds?.length ?? 0) > 0 ||
+      (project?.outputIds?.length ?? 0) > 0 ||
+      (lesson?.seedAssets?.length ?? 0) > 0 ||
+      (lesson?.files?.length ?? 0) > 0;
+    // Nothing yet. Do NOT arm: the one auto-open is still owed, and it should
+    // land the moment the first Run produces a file — that is the "watch where
+    // comic.pdf appears" moment this whole behaviour exists for.
+    if (!hasArtifacts) return;
+
+    filesAutoOpenedFor.current = projectId;
+    if (!useStore.getState().leftSidebarOpen) {
       useStore.setState({ leftSidebarOpen: true });
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lesson?.sidebarMode, lessonUsesFiles]);
+  }, [lesson?.sidebarMode, lesson?.seedAssets?.length, lesson?.files?.length, lessonUsesFiles,
+      projectId, project?.assetIds?.length, project?.outputIds?.length]);
 
   function selectTask(taskId: string) {
     // Stop previous timer, start this one's
@@ -884,6 +942,12 @@ export function ProjectWorkspacePage() {
   // so anything that is not an array (a click event) means "no answers".
   async function run(sheetAnswers?: unknown) {
     const stdinAnswers = Array.isArray(sheetAnswers) ? sheetAnswers.map(String) : undefined;
+    // Set when the agent runtime goes in, read by the `finally` that takes it
+    // back out. Declared here, not inside the try, so the cleanup can see it.
+    // A step with no cassette never installs and never cleans up.
+    let installedAgentRuntime = false;
+    // The run's AgentSession, kept so grading can read which tools executed.
+    let agentSession: AgentSession | null = null;
     // runtime:"web": entirely separate assemble→preview→grade path. Early return
     // so the Python runner below is never touched for web lessons (and vice-versa
     // for the comic + all existing lessons, which have no `runtime`).
@@ -1031,8 +1095,65 @@ export function ProjectWorkspacePage() {
         const a = assets[id];
         if (a) await fetchInput(a.public_url, a.filename);
       }
+      // THE LEDGER: files an earlier lesson's program wrote, so the child's own
+      // code can open work they did last week. Staged AFTER this project's own
+      // outputs, and fetchInput is first-wins by name, so anything they have
+      // already written in THIS lesson beats the carried copy.
+      //
+      // A missing carried file is deliberately NOT an error. A child who missed
+      // the earlier class still has to be able to work, so the lesson's code
+      // copes with absence and this just logs.
+      for (const c of lesson?.carryFiles ?? []) {
+        if (seenInput.has(c.file)) continue;
+        try {
+          const rows = isStudentSession()
+            ? (await apiPlayListOutputs(c.from)).assets
+            : (await apiListLibrary({ projectId: c.from })).assets;
+          const a = rows.find((x) => x.filename === c.file);
+          if (a?.public_url) await fetchInput(a.public_url, c.file);
+          else console.info(`[run] nothing carried: ${c.file} from ${c.from}`);
+        } catch (e) {
+          console.warn(`[run] could not carry ${c.file} from ${c.from}:`, e);
+        }
+      }
+
       for (const s of lesson?.seedAssets ?? []) {
         await fetchInput(s.url, s.filename);
+      }
+
+      // A step that names a cassette gets the classlab.ai runtime installed
+      // BEFORE its code runs, with a FRESH session each Run: the recording has
+      // to replay from the top every time, or a second Run reads the first
+      // one's leftovers and the child sees a different lesson than their
+      // neighbour. Steps without a cassette are untouched.
+      // Keyed on activeTab, NOT currentTaskId. The code that runs is
+      // codeBuffers[activeTab.id] (:780) and the code that GRADES is
+      // activeTab's task (:1005), so the recorded conversation has to belong to
+      // the same file. Keying it on the rail's current step meant a student who
+      // opened a different file got the wrong cassette, or none at all, and
+      // their correct solution failed on an import they never wrote.
+      const runTask = lesson?.tasks.find((t) => t.id === activeTab.id) as
+        | { cassette?: string }
+        | undefined;
+      const cassetteId = runTask?.cassette;
+      if (cassetteId) {
+        const cassette = getCassette(cassetteId);
+        if (!cassette) {
+          // Fail loudly and stop. Running the step anyway would hand the child
+          // a NameError from inside classlab.ai and send them debugging their
+          // own correct code.
+          setOutput((c) => [...c, {
+            kind: "stderr",
+            text: `This step's recorded conversation ("${cassetteId}") is missing. Tell your teacher.`,
+            ts: Date.now(),
+          }]);
+          setRunning(false);
+          return;
+        }
+        const py = await getPyodide();
+        agentSession = new AgentSession({ mode: "replay", cassette });
+        await installAgentRuntime(py, agentSession);
+        installedAgentRuntime = true;
       }
 
       const result = await runPython(code, inputFiles, pyBlockTask && stdinAnswers ? { stdin: stdinAnswers, maxOutputLines: 400, maxSteps: 400_000 } : {});
@@ -1131,6 +1252,8 @@ export function ProjectWorkspacePage() {
       if (result.ok && activeTaskDef?.validator) {
         const verdict = await gradeSolution(activeTaskDef.validator, {
           stdout: result.stdout,
+          // which tools actually executed, for tool_ran / tool_not_run
+          toolsRan: agentSession?.ranTools,
           // The pixel ops (png_quadrants, png_diff_bands) only accept a subject
           // this run wrote, so a stale correct artifact can't carry a no-write run.
           producedNames: result.newFiles.map((f) => f.name),
@@ -1218,7 +1341,8 @@ export function ProjectWorkspacePage() {
             ...c,
             {
               kind: "info",
-              text: `Not done yet, ${verdict.message ?? "your code ran, but it doesn't meet this step's goal."} Tap ✨ AI next to Run if you want help, then Run again.`,
+              // A failed regex cannot explain itself; the step's own hint can.
+              text: `Not done yet, ${(verdict.op === "stdout_regex" && activeTaskDef.failHint) || verdict.message || "your code ran, but it doesn't meet this step's goal."} Tap ✨ AI next to Run if you want help, then Run again.`,
               ts: Date.now(),
             },
           ]);
@@ -1245,6 +1369,22 @@ export function ProjectWorkspacePage() {
     } catch (e: any) {
       setOutput((c) => [...c, { kind: "stderr", text: e?.message ?? "run failed", ts: Date.now() }]);
     } finally {
+      // Withdraw the agent runtime. getPyodide() is a tab-wide SINGLETON, so
+      // without this an agent lesson leaves `classlab` in sys.modules and seven
+      // names bound for every lesson the child opens next in the same tab.
+      // Nothing collides today — but that is the guarantee the Blockly plugin
+      // had the day before it broke production for every teacher, and this is
+      // the cheap way to make it an invariant instead.
+      //
+      // In `finally`, so a crashed Run cleans up too, and inside its own guard
+      // because a cleanup failure must never replace the child's real error.
+      if (installedAgentRuntime) {
+        try {
+          await uninstallAgentRuntime(await getPyodide());
+        } catch (e) {
+          console.warn("[run] agent runtime cleanup failed:", e);
+        }
+      }
       setRunning(false);
     }
   }
@@ -1362,6 +1502,12 @@ export function ProjectWorkspacePage() {
         return;
       }
       case "next": {
+        // A gated quick check that is not cleared: complete nothing, and show
+        // the page the check is on instead.
+        if (lesson?.quickCheck === "gate" && task.theory?.check && !isCheckCleared(projectId, task.id)) {
+          setActiveTabId(PSEUDO_TAB.concepts);
+          return;
+        }
         // Advance to the next task. A "next" step is a teach/read page (no
         // block canvas), so mark it done + unlock its concepts here too — the
         // rail Continue button then records real progress (completion + concept
@@ -2118,7 +2264,9 @@ export function ProjectWorkspacePage() {
         !leaving.task.blockCanvas &&
         !leaving.task.stageType &&
         (!leaving.task.cta || leaving.task.cta.action === "next");
-      if (idx > currentConceptIdx && leavingIsReadPage && leaving) {
+      const leavingChecked =
+        !leaving || lesson.quickCheck !== "gate" || !leaving.task.theory?.check || isCheckCleared(projectId, leaving.task.id);
+      if (idx > currentConceptIdx && leavingIsReadPage && leaving && leavingChecked) {
         const lt = leaving.task;
         if (!(project?.completedTaskIds ?? []).includes(lt.id)) {
           stopTimer(projectId, lt.id);
@@ -2179,6 +2327,7 @@ export function ProjectWorkspacePage() {
         })()}
         immersive={!!lesson.immersiveBeats}
         showFinish={lesson.sidebarMode === "codeLab"}
+        checkGate={lesson.quickCheck === "gate"}
         showNarration={lesson.sidebarMode === "codeLab" || lesson.showNarration === true}
         slideDensity={lesson.slideLayout === "filled" ? "filled" : undefined}
         finishLabel={(() => {
@@ -2285,6 +2434,9 @@ export function ProjectWorkspacePage() {
               // the file (like the rail's "Open <file>" button). Completion still
               // comes from Running the code, so do NOT mark done here.
               handleTaskCta(act, t);
+            } else if (lesson.quickCheck === "gate" && t.theory?.check && !isCheckCleared(projectId, t.id)) {
+              // gated check not cleared: the page's button is disabled; refuse here too
+              return;
             } else {
               stopTimer(projectId, t.id);
               markTaskComplete(projectId, t.id);

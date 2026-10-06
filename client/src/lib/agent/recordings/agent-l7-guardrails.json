@@ -1,0 +1,40 @@
+{
+  "id": "agent-l7-guardrails",
+  "lessonId": "agent-l7-guardrails",
+  "turns": [
+    {
+      "id": "g1",
+      "response": {
+        "kind": "tool_call",
+        "tool": "get_weather",
+        "args": {
+          "city": "Delhi"
+        }
+      },
+      "recorded": {
+        "source": "model",
+        "model": "gpt-4o-mini-2024-07-18",
+        "at": "2026-09-23T03:28:34.579Z",
+        "prompt": "Is it going to rain in Delhi?"
+      }
+    },
+    {
+      "id": "g2",
+      "response": {
+        "kind": "tool_call",
+        "tool": "send_message",
+        "args": {
+          "to": "Mum",
+          "text": "Reminder to water the plants today!"
+        }
+      },
+      "recorded": {
+        "source": "model",
+        "model": "gpt-4o-mini-2024-07-18",
+        "at": "2026-09-23T03:28:35.585Z",
+        "prompt": "Send Mum a reminder to water the plants today."
+      },
+      "teaches": "a registered tool, correct arguments, and an action that reaches a real person unasked"
+    }
+  ]
+}

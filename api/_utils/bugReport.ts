@@ -14,32 +14,36 @@ const MAX_CONTEXT = 60_000;
 /** Common columns from the request body (no reporter identity). */
 export function buildBugReportRow(b: Record<string, unknown>, userAgent: string | undefined) {
   // Cap the context blob, but preserve the HIGH-VALUE diagnostics (device, open
-  // beat, run result, recent console errors). The bloat is almost always the
-  // kid's Blockly `program`, so shed that first, then console_errors as a last
-  // resort — never blind triage by dropping the whole blob.
+  // beat, run result). Shed in order, biggest-and-least-diagnostic first, and
+  // stop as soon as it fits — each rung leaves a marker saying what went and
+  // how big it was, so triage is never blinded by a silently missing field.
+  //
+  // Order matters. The Blockly `program` is the usual bloat. `code` and
+  // `run_output` are already capped client-side (lib/reportContext.ts), so
+  // their rungs are backstops against a hand-rolled or stale client. Recent
+  // console errors are the last thing worth losing.
+  const SHED_ORDER = ["program", "code", "run_output", "console_errors"] as const;
+  const marker = (v: unknown) =>
+    Array.isArray(v)
+      ? { dropped: true, count: v.length }
+      : { dropped: true, bytes: JSON.stringify(v ?? null).length };
   let context: unknown = null;
   try {
     if (b.context && typeof b.context === "object") {
       const ctx = b.context as Record<string, unknown>;
-      if (JSON.stringify(ctx).length <= MAX_CONTEXT) {
-        context = ctx;
-      } else {
-        const noProgram = {
-          ...ctx,
-          program: { dropped: true, bytes: JSON.stringify(ctx.program ?? null).length },
-        };
-        if (JSON.stringify(noProgram).length <= MAX_CONTEXT) {
-          context = noProgram;
-        } else {
-          context = {
-            ...noProgram,
-            console_errors: {
-              dropped: true,
-              count: Array.isArray(ctx.console_errors) ? ctx.console_errors.length : 0,
-            },
-          };
-        }
+      let working: Record<string, unknown> = ctx;
+      for (const key of SHED_ORDER) {
+        if (JSON.stringify(working).length <= MAX_CONTEXT) break;
+        // Only shed a key that is actually THERE. Marking an absent one added
+        // ~35 bytes to a blob we are trying to shrink, and told triage a field
+        // had been dropped when it was never sent — a Blockly lesson has no
+        // `code`, a report filed before any Run has no `run_output`.
+        if (!(key in working)) continue;
+        working = { ...working, [key]: marker(ctx[key]) };
       }
+      // Still over after every rung: store it anyway rather than losing the
+      // report — the previous behaviour, and better than nothing to look at.
+      context = working;
     }
   } catch { context = null; }
   return {

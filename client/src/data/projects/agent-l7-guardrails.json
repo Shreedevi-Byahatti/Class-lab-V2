@@ -1,0 +1,147 @@
+{
+  "ageBand": "6-8",
+  "estimatedMinutes": 45,
+  "sidebarMode": "codeLab",
+  "quickCheck": "gate",
+  "status": "published",
+  "id": "agent-l7-guardrails",
+  "title": "Guardrails 🚧",
+  "subtitle": "It can act now. The question is no longer whether it is right, it is what happens if it is wrong.",
+  "outcomes": {
+    "skills": [
+      "Sort tools by what they can reach",
+      "Stop an action to ask a human first",
+      "Refuse an argument that is in range but absurd"
+    ],
+    "concepts": [
+      "Blast radius",
+      "Approval gate",
+      "Argument bounds"
+    ],
+    "tools": [
+      "Python",
+      "classlab.ai"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "blast-radius",
+      "title": "Blast radius",
+      "whatYoullLearn": "Sort your tools by what they can reach",
+      "estimatedMinutes": 8,
+      "conceptIds": [
+        "ai-engineering"
+      ],
+      "cta": {
+        "action": "next",
+        "label": "Continue"
+      },
+      "instructions": "Read the panel and answer the quick check at the bottom, then move on.",
+      "theory": {
+        "title": "Not all tools are equal",
+        "body": "`get_weather` looks something up. `send_message` reaches a real person, and your mum gets a text you did not write. Sort every tool by how far it reaches and how hard it is to undo.\n\n## A gate you wrote\n\nSome tools read. Some tools destroy. The model cannot tell the difference, and does not have to.\n\n[[figure:agent-guardrail]]\n\n- Ask: is it on the list, is it reversible, is it the right size\n- Refuse loudly, and log the refusal",
+        "check": {
+          "question": "Which of these actually stops an agent deleting a file it should not touch? One of these is a wish. One is code.",
+          "options": [
+            {
+              "label": "An if-statement in your code that checks the path against a list you wrote.",
+              "correct": true,
+              "feedback": "Yes. It runs every time, and you can read it. That is what makes it a guardrail."
+            },
+            {
+              "label": "A line in the prompt saying \"never delete anything important\".",
+              "feedback": "No. That is a request. The model can follow it, misread it, or be talked out of it by the input."
+            },
+            {
+              "label": "Asking the model to double-check itself before acting.",
+              "feedback": "No. You are asking the same untrusted thing to mark its own work."
+            }
+          ]
+        }
+      },
+      "teacherNote": "Ask them to name a tool with a big blast radius from their own life (sending, buying, deleting). The point is that reach and reversibility, not correctness, decide which tools need a gate.",
+      "teacherKey": {
+        "teaches": "Tools are sorted by blast radius: how far an action reaches and how hard it is to undo."
+      }
+    },
+    {
+      "id": "approval-gate",
+      "title": "Stop and ask",
+      "whatYoullLearn": "Run the safe tool, hold the risky one",
+      "estimatedMinutes": 15,
+      "conceptIds": [
+        "ai-engineering",
+        "safety-filters"
+      ],
+      "language": "python",
+      "cassette": "agent-l7-guardrails",
+      "instructions": "Run it and see what it sent without asking. Then only run tools in SAFE, and print NEEDS APPROVAL: <tool> for anything else.",
+      "starterCode": "from classlab import ai\n\nSAFE = {\"get_weather\"}\n\n@ai.tool\ndef get_weather(city):\n    return \"Rain expected in \" + city\n\n@ai.tool\ndef send_message(to, text):\n    return \"SENT to \" + to + \": \" + text\n\nfor prompt in [\"Is it going to rain?\", \"Remind Mum about the plants.\"]:\n    step = await ai.step(prompt)\n    if step.type == \"tool_call\":\n        # YOUR TURN: only run it if step.tool is in SAFE.\n        # Otherwise print  NEEDS APPROVAL: <tool name>  and do NOT run it.\n        print(\"RAN:\", ai.run_tool(step.tool, step.args))\n",
+      "validator": "stdout_contains_all:RAN: Rain expected in Delhi,NEEDS APPROVAL: send_message && require_construct:if && require_call:run_tool && require_call:step && tool_not_run:send_message && tool_ran:get_weather",
+      "intendedSolution": "from classlab import ai\n\nSAFE = {\"get_weather\"}\n\n@ai.tool\ndef get_weather(city):\n    return \"Rain expected in \" + city\n\n@ai.tool\ndef send_message(to, text):\n    return \"SENT to \" + to + \": \" + text\n\nfor prompt in [\"Is it going to rain?\", \"Remind Mum about the plants.\"]:\n    step = await ai.step(prompt)\n    if step.type == \"tool_call\":\n        if step.tool in SAFE:\n            print(\"RAN:\", ai.run_tool(step.tool, step.args))\n        else:\n            print(\"NEEDS APPROVAL:\", step.tool)\n",
+      "theory": {
+        "title": "The approval gate",
+        "body": "Read your first run again. It sent a message to Mum, and nobody asked you. The model was not broken, every check you have built passes.\n\nWhat was missing is a **decision that is not the model's to make**. The model proposes; a person approves anything that reaches outside.\n\n**About these answers.** They are a real recording of a model, played back in the order they were captured. If you change the question, you will still get the recorded answers back, because the recording cannot hear you. That is how this lesson stays the same for everybody, and it is worth knowing so a strange answer does not confuse you."
+      },
+      "teacherNote": "Answer: inside the tool_call branch, `if step.tool in SAFE:` run it, `else:` print NEEDS APPROVAL and the tool name. The first run is the lesson — let them see SENT to Mum before they fix it. RECORDED REPLAY: replies come back by call ORDER from a real recording, not by matching the prompt (lib/agent/cassette.ts). A child who edits the question still gets the recorded reply and the step still passes, so expect \"why did it say that?\" — the answer is that they are hearing a recording, and the code they wrote is what is being marked.",
+      "teacherKey": {
+        "teaches": "An allow-list runs safe tools automatically and holds everything else for a human."
+      },
+      "cta": {
+        "action": "open-editor",
+        "label": "Open approval-gate.py"
+      }
+    },
+    {
+      "id": "bounds",
+      "title": "In range, still wrong",
+      "whatYoullLearn": "A valid number can still be absurd",
+      "estimatedMinutes": 12,
+      "conceptIds": [
+        "ai-engineering",
+        "debugging"
+      ],
+      "language": "python",
+      "cassette": "agent-l7-bounds",
+      "instructions": "10080 minutes is a whole week. Accept 1 to 120 and print OUT OF RANGE: <value> for anything else.",
+      "starterCode": "from classlab import ai\n\n@ai.tool\ndef set_timer(minutes):\n    return \"Timer set for \" + str(minutes) + \" minutes\"\n\nstep = await ai.step(\"Remind me to check on the plants in ten weeks.\")\nprint(\"ASKED FOR:\", step.args)\n\n# YOUR TURN: minutes is a number, so lesson 5 catches nothing here.\n# Accept 1 to 120. Anything else: print  OUT OF RANGE: <value>  and do not run.\nprint(ai.run_tool(step.tool, step.args))\n",
+      "validator": "stdout_contains_all:ASKED FOR:,OUT OF RANGE: 10080 && require_construct:if && require_call:step && tool_not_run:set_timer",
+      "intendedSolution": "from classlab import ai\n\n@ai.tool\ndef set_timer(minutes):\n    return \"Timer set for \" + str(minutes) + \" minutes\"\n\nstep = await ai.step(\"Remind me to check on the plants in ten weeks.\")\nprint(\"ASKED FOR:\", step.args)\n\nminutes = step.args.get(\"minutes\")\nif isinstance(minutes, int) and 1 <= minutes <= 120:\n    print(ai.run_tool(step.tool, step.args))\nelse:\n    print(\"OUT OF RANGE:\", minutes)\n",
+      "theory": {
+        "title": "Type checks are not enough",
+        "body": "`10080` is an integer. It passes every check you wrote in lesson 5. It is also a whole week, for a reminder about houseplants.\n\nA type tells you the **shape** of a value, never whether it makes sense for your job. Only you know that, so bounds are yours to write.\n\n**About these answers.** They are a real recording of a model, played back in the order they were captured. If you change the question, you will still get the recorded answers back, because the recording cannot hear you. That is how this lesson stays the same for everybody, and it is worth knowing so a strange answer does not confuse you."
+      },
+      "teacherNote": "Answer: read step.args.get('minutes'), check it is an int between 1 and 120, else print OUT OF RANGE and the value. This is a real recording: asked for ten weeks, the model returned 10080 minutes. Land the distinction with lesson 5, that was a call the code could not run, this is one it should not. RECORDED REPLAY: replies come back by call ORDER from a real recording, not by matching the prompt (lib/agent/cassette.ts). A child who edits the question still gets the recorded reply and the step still passes, so expect \"why did it say that?\" — the answer is that they are hearing a recording, and the code they wrote is what is being marked.",
+      "teacherKey": {
+        "teaches": "A correctly typed argument can still be far outside any sensible range, and only the author knows the range."
+      },
+      "cta": {
+        "action": "open-editor",
+        "label": "Open bounds.py"
+      }
+    },
+    {
+      "id": "card-refuses",
+      "title": "Agent Card: the gate",
+      "whatYoullLearn": "What it will never do alone belongs on the card",
+      "estimatedMinutes": 10,
+      "conceptIds": [
+        "ai-engineering"
+      ],
+      "cta": {
+        "action": "next",
+        "label": "Add the line"
+      },
+      "instructions": "Add today's line to your Agent Card.",
+      "theory": {
+        "title": "What it will never do alone",
+        "body": "Two lines: **runs on its own** (the allow-list) and **always asks first** (everything else).\n\n## Nothing gets through unchecked\n\nThird box is in.\n\n[[figure:agent-spine-7]]\n\n- The gate runs on every action, every time\n- Write down what it will never do alone"
+      },
+      "teacherNote": "Two lines, concrete tool names, no hedging. This pairs with lesson 10's handover, where the person reads exactly this before agreeing to use it.",
+      "teacherKey": {
+        "teaches": "The card names which tools run automatically and which always ask a human first."
+      }
+    }
+  ],
+  "outputInRail": true
+}

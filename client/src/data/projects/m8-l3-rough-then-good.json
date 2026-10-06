@@ -1,0 +1,128 @@
+{
+  "id": "m8-l3-rough-then-good",
+  "status": "published",
+  "title": "Ship It Rough, Then Say What Good Looks Like 📋",
+  "subtitle": "Wire the feature end to end, then write down what good would mean before you touch it.",
+  "ageBand": "6-8",
+  "estimatedMinutes": 45,
+  "sidebarMode": "codeLab",
+  "quickCheck": "gate",
+  "outcomes": {
+    "skills": [
+      "Call your feature end to end and read what it really returns",
+      "Write ten eval cases with a known-good outcome each",
+      "Say what a bad answer looks like, in writing, before tuning"
+    ],
+    "concepts": [
+      "Eval case",
+      "Known-good",
+      "Writing the test before the fix"
+    ],
+    "tools": [
+      "Python",
+      "classlab.ai"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "v1-rough",
+      "title": "Wire it up",
+      "whatYoullLearn": "A feature that works and is not good",
+      "estimatedMinutes": 12,
+      "conceptIds": [
+        "ai-engineering"
+      ],
+      "language": "python",
+      "instructions": "Ask the model to tidy the note and print it after TIDY:. Then read what came back, carefully.",
+      "starterCode": "from classlab import ai\n\nnote = \"washing machine man coming sat morning, need to be in\"\n\n# YOUR TURN: ask the model to tidy this note, and print it after TIDY:\n",
+      "validator": "require_call:ask && stdout_contains_all:TIDY:",
+      "intendedSolution": "from classlab import ai\n\nnote = \"washing machine man coming sat morning, need to be in\"\n\nreply = await ai.ask(\"Tidy this note.\\n\\nNote: \" + note)\nprint(\"TIDY:\", reply)\n",
+      "theory": {
+        "title": "v1 works, and it is not good",
+        "body": "It ran. Now read it as a program would.\n\nIt came back as a **sentence**, not a list. Ask the same thing again and it might come back as bullets, or a numbered list, or with a bold heading. Your feature cannot rely on any of that.\n\n**About these answers.** They are a real recording of a model, played back in the order they were captured. If you change the question, you will still get the recorded answers back, because the recording cannot hear you. That is how this lesson stays the same for everybody, and it is worth knowing so a strange answer does not confuse you."
+      },
+      "teacherNote": "Answer: `reply = await ai.ask(\"Tidy this note.\\n\\nNote: \" + note)`. The recorded reply is a paragraph, on purpose. Do not fix it this lesson. RECORDED REPLAY: replies come back by call ORDER from a real recording, not by matching the prompt (lib/agent/cassette.ts). A child who edits the question still gets the recorded reply and the step still passes, so expect \"why did it say that?\" — the answer is that they are hearing a recording, and the code they wrote is what is being marked.",
+      "teacherKey": {
+        "teaches": "v1 runs end to end and returns something a program cannot depend on."
+      },
+      "cta": {
+        "action": "open-editor",
+        "label": "Open v1-rough.py"
+      },
+      "cassette": "m8-l3-first-tidy"
+    },
+    {
+      "id": "what-good-means",
+      "title": "What is good?",
+      "whatYoullLearn": "Writing the test before the fix",
+      "estimatedMinutes": 8,
+      "conceptIds": [
+        "evaluation-metrics"
+      ],
+      "instructions": "Read the panel, then move on.",
+      "theory": {
+        "title": "Before you touch it",
+        "body": "You are about to want to fix it. Do not.\n\nFirst write down what good means, in cases, with real notes you have actually seen.\n\n## One case\n\nAn eval case is not a vibe. It is an input, what a good answer must contain, and what a bad one looks like.\n\n[[figure:m8-eval-case]]\n\n- Write them before any tuning\n- Ten of these is a suite you can defend"
+      },
+      "teacherNote": "The order is the whole lesson. Tuning first and testing after is how teams talk themselves into changes that did nothing.",
+      "teacherKey": {
+        "teaches": "Cases are written BEFORE tuning, from real inputs."
+      },
+      "cta": {
+        "action": "next",
+        "label": "Continue"
+      }
+    },
+    {
+      "id": "write-cases",
+      "title": "Ten real cases",
+      "whatYoullLearn": "A suite you wrote before you were tempted",
+      "estimatedMinutes": 18,
+      "conceptIds": [
+        "evaluation-metrics",
+        "testing-basics"
+      ],
+      "language": "python",
+      "instructions": "Fill in ten real notes with the one thing each tidy version MUST still contain. Then Run. Save them to eval_cases.json, which lesson 9 reads.",
+      "starterCode": "import json\n\nCASES = [\n    {\"note\": \"\", \"must_have\": \"\"},\n    {\"note\": \"\", \"must_have\": \"\"},\n    {\"note\": \"\", \"must_have\": \"\"},\n]\n\n# YOUR TURN: ten real notes, and for each one the thing that must survive.\n# Use notes you have actually seen. Made-up cases test made-up software.\n\nfor c in CASES:\n    print(c[\"note\"][:40], \"-> must keep:\", c[\"must_have\"])\n\n# YOUR TURN: save CASES to eval_cases.json so lesson 9 can count them.\n",
+      "validator": "require_collection_min:CASES,10 && require_construct:for && stdout_regex:^(?:[\\s\\S]*?(?:^|\\n)\\S[^\\n]*-> must keep: \\S){10} && files_exist:eval_cases.json && require_call:dump",
+      "intendedSolution": "import json\n\nCASES = [\n    {\"note\": \"milk eggs, call gran, bins tues\", \"must_have\": \"Tuesday\"},\n    {\"note\": \"pick up prescription, dentist thurs 3pm, ask about trip money\", \"must_have\": \"Thursday\"},\n    {\"note\": \"washing machine man coming sat morning, need to be in\", \"must_have\": \"Saturday\"},\n    {\"note\": \"book club book, return library stuff, ring the vet about biscuit\", \"must_have\": \"Biscuit\"},\n    {\"note\": \"car service due, tyres, mot expires end of month\", \"must_have\": \"MOT\"},\n    {\"note\": \"school shoes for sam, PE kit named, forms signed\", \"must_have\": \"Sam\"},\n    {\"note\": \"gas meter reading, switch tariff, cancel that trial thing\", \"must_have\": \"meter\"},\n    {\"note\": \"mum bday sunday, card, flowers, ring her before 6\", \"must_have\": \"Sunday\"},\n    {\"note\": \"leak under sink getting worse, plumber, towel in cupboard\", \"must_have\": \"plumber\"},\n    {\"note\": \"passport renewal photos, forms online, post office by friday\", \"must_have\": \"Friday\"},\n]\n\nfor c in CASES:\n    print(c[\"note\"][:40], \"-> must keep:\", c[\"must_have\"])\n\nprint(len(CASES), \"cases ready\")\n\n# Save the suite as data. In six classes your own program opens this file\n# to say what your feature was tested on.\nwith open(\"eval_cases.json\", \"w\") as f:\n    json.dump(CASES, f)\n",
+      "theory": {
+        "title": "Ten, from real life",
+        "body": "Ten cases, each with one thing that must survive the tidying: a day, a name, a number.\n\nThat single word is what makes the case checkable by a program later."
+      },
+      "teacherNote": "Answer: any ten real notes with a must-keep each. Push back on invented notes. The gate counts the entries they actually wrote, so a shortcut like [{}] * 10 will not pass.",
+      "teacherKey": {
+        "teaches": "Ten cases exist, each with a known-good the child chose."
+      },
+      "cta": {
+        "action": "open-editor",
+        "label": "Open write-cases.py"
+      },
+      "failHint": "all ten cases need a real note AND the one thing it must keep, so every line reads like: milk eggs, call gran -> must keep: Tuesday."
+    },
+    {
+      "id": "card-line",
+      "title": "Add it to the sheet",
+      "whatYoullLearn": "What the sheet says after lesson 3",
+      "estimatedMinutes": 7,
+      "conceptIds": [
+        "evaluation-metrics"
+      ],
+      "instructions": "Add today's line to your results sheet.",
+      "theory": {
+        "title": "Tested on what?",
+        "body": "Add one line: **what your feature was tested on.** Ten notes, and where they came from.\n\nA number with no test set behind it is a number nobody should believe.\n\n## You have cases now\n\nSecond box. Nothing is measured yet, and that is next class.\n\n[[figure:m8-spine-3]]\n\n- Cases are the part nobody else writes\n- The suite only counts if the cases are real"
+      },
+      "teacherNote": "The sheet now has two lines. Keep it visible in the room.",
+      "teacherKey": {
+        "teaches": "The results sheet records what the feature was tested on."
+      },
+      "cta": {
+        "action": "next",
+        "label": "Continue"
+      }
+    }
+  ],
+  "outputInRail": true
+}

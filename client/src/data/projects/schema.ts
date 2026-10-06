@@ -1802,7 +1802,7 @@ const KNOWN_TASK_KEYS: ReadonlySet<string> = new Set([
   // answer as a misspelling.
   "solutionBlocks", "theory", "cta",
   // text-coding fields:
-  "starterCode", "language", "validator", "quiz", "blockCanvas", "forcingProof", "seedFromTask", "pySheet",
+  "starterCode", "language", "validator", "failHint", "quiz", "blockCanvas", "cassette", "forcingProof", "seedFromTask", "pySheet",
 ]);
 
 // ---------------------------------------------------------------------------
@@ -1888,6 +1888,32 @@ const Task = z
     paletteGate: z.boolean().optional(),
     /** Teacher "cheat note" for a CODING step (facilitator guidance for the
      *  activity, how to run it, what to watch for). Never shown to the child. */
+    /** This step's activity happens AWAY from the screen: interviewing the person
+     *  the agent is for, watching two real users finish a task without help,
+     *  swapping suites with a partner, handing the card over.
+     *
+     *  The pacing gate counts a board, an in-panel puzzle and a code editor as
+     *  the child DOING something, and would otherwise score the ship-day lessons
+     *  as pure reading — when watching somebody use your software without helping
+     *  is the most hands-on fifteen minutes in the module.
+     *
+     *  `leaves` NAMES WHAT LEAVES THE ROOM, and it is required.
+     *
+     *  This was a bare boolean for one commit, and a review caught what that
+     *  meant: on the single gate measuring a property the author controls, the
+     *  author could assert the answer. It was load-bearing on agent-l3 — 31% and
+     *  failing without the annotation, 60% and passing with it — which is the
+     *  lesson a design review had already named the worst-paced in the band, and
+     *  the annotated step produced nothing at all.
+     *
+     *  So the claim now has to carry its evidence: a written note, a captured
+     *  name, a card handed over, a decision recorded. "Answer out loud, then move
+     *  on" does not qualify — it leaves nothing, and a step that leaves nothing
+     *  is a step the child read. */
+    handsOnOffScreen: z.object({
+      /** What the child physically has, or has written, when the step ends. */
+      leaves: z.string().min(12),
+    }).strict().optional(),
     teacherNote: z.string().optional(),
     /** Structured teacher key (v2): the ONE plain line naming the idea this
      *  step lands. It is the only authored field the key renders — the answer
@@ -1925,9 +1951,20 @@ const Task = z
     theory: Theory.optional(),
     /** ── Text-coding arm (Python IDE tasks). First-class + validated (see the
      *  strict sub-schemas above); no longer silently stripped. ── */
+    /** Names a recorded conversation in lib/agent/cassettes.ts. A step that
+     *  declares one gets the classlab.ai runtime installed before the learner's
+     *  code runs, and every model call replays from the recording — so the step
+     *  grades the same way for every child, in CI, offline, and costs nothing.
+     *  See lib/agent/cassette.ts for why recordings rather than live calls. */
+    cassette: z.string().optional(),
     starterCode: z.string().optional(),
     language: CodeLanguage.optional(),
     validator: ValidatorRule.optional(),
+    /** What to tell the child when a `stdout_regex` rule is the one that failed.
+     *  A regex cannot describe itself, so without this the child reads "your
+     *  printed output doesn't match what this step expects yet" — true, and
+     *  useless. Say what the output must SHOW, not the pattern that checks it. */
+    failHint: z.string().min(12).optional(),
     quiz: Quiz.optional(),
     /** Switches THIS step's editing surface from the code editor to a Blockly
      *  block-canvas. Presence = blocks mode. runtime:"web" → WebBlockLab (HTML/
@@ -2131,6 +2168,37 @@ export const ProjectSchema = z.object({
   /** Bundled fallback input files fed to the code runtime when a matching real
    *  asset isn't present (offline / no-AI play + classroom insurance). */
   seedAssets: z.array(z.object({ filename: z.string().min(1), url: z.string().min(1) }).strict()).optional(),
+  /** THE LEDGER. Files an EARLIER lesson's program wrote, staged into this
+   *  lesson's filesystem so the child's own code can open them.
+   *
+   *  A module is meant to be a series, not an anthology. Without this, lesson 8
+   *  had the child write four fields of their Agent Card and lesson 10 handed
+   *  back eight blank ones, citing lessons they no longer had the files from.
+   *  Inputs are otherwise staged only from THIS project's assets and outputs
+   *  (ProjectWorkspacePage run()), so nothing a child made last week could
+   *  reach them.
+   *
+   *  `from` is the lesson id that produced the file; `file` is its exact
+   *  filename. Staged AFTER this project's own outputs, and staging is
+   *  first-wins by name, so a file the child has already written in THIS lesson
+   *  always beats the carried copy. A missing carried file is not an error —
+   *  a child who skipped the earlier lesson must still be able to work, so the
+   *  lesson's own code has to cope with it not being there. */
+  carryFiles: z.array(z.object({
+    from: z.string().min(1),
+    file: z.string().min(1),
+  }).strict()).optional(),
+
+  /** A learning page's quick check (theory.check). Omitted = "advisory": a
+   *  self-test that never locks anything (the 2026-08-08 planner-blocks
+   *  decision, kept for every lesson that does not opt in). "gate": the step
+   *  cannot be COMPLETED until the check is cleared (correct, or the answer
+   *  revealed after the retry), and the lock holds on EVERY control that
+   *  completes a reading page — the rail Continue, the page's own button and
+   *  the forward arrow — because a lock one control bypasses is a fake gate.
+   *  Jumping between steps stays open; it completes nothing. */
+  quickCheck: z.enum(["advisory", "gate"]).optional(),
+
   /** Code runtime for text-coding (sidebarMode "codeLab") projects. "python" =
    *  Pyodide (the comic/default path); "web" = the student's HTML/CSS/JS files
    *  assembled into the sandboxed phone-frame live preview. Omitted = "python",

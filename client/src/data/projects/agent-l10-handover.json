@@ -1,0 +1,135 @@
+{
+  "ageBand": "6-8",
+  "estimatedMinutes": 45,
+  "sidebarMode": "codeLab",
+  "quickCheck": "gate",
+  "status": "published",
+  "id": "agent-l10-handover",
+  "title": "Handover 📦",
+  "subtitle": "A real person uses it without you. What they take away is not a demo, it is the card.",
+  "outputs": {
+    "primary": "agent_card.pdf"
+  },
+  "outcomes": {
+    "skills": [
+      "Watch someone use your software without helping",
+      "Finish a handover document and print it",
+      "Collect a report a week later"
+    ],
+    "concepts": [
+      "Handover",
+      "Shipping"
+    ],
+    "tools": [
+      "Python"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "hands-off",
+      "title": "Hands off the keyboard",
+      "whatYoullLearn": "Watching without helping is the test",
+      "estimatedMinutes": 8,
+      "conceptIds": [
+        "ai-engineering"
+      ],
+      "cta": {
+        "action": "next",
+        "label": "I am ready to watch"
+      },
+      "instructions": "Read the panel. Then let your person use it while you say nothing.",
+      "theory": {
+        "title": "Say nothing",
+        "body": "They use it, you say nothing. Every place they hesitate is a place your software is unclear.\n\nThis will be uncomfortable, and it is the most useful fifteen minutes in the module.\n\n[[figure:agent-handover]]\n\n- Write down where they stop\n- Do not fix anything yet, and do not argue with it"
+      },
+      "teacherNote": "Hold the line on silence — the instinct to jump in is enormous. If the person cannot be there in class, a classmate stands in and the real handover happens at home.",
+      "teacherKey": {
+        "teaches": "A real user's hesitations are defects in the software, not in the user."
+      },
+      "handsOnOffScreen": {
+        "leaves": "a written list of every place the person hesitated"
+      }
+    },
+    {
+      "id": "finish-card",
+      "title": "Print the card",
+      "whatYoullLearn": "The handover document, finished and printable",
+      "estimatedMinutes": 17,
+      "conceptIds": [
+        "ai-engineering"
+      ],
+      "language": "python",
+      "instructions": "Your lesson 8 card is already here. Fill in the four NEW lines and Run. If it says your lesson 8 card is not here, fill in all eight. This writes agent_card.pdf, the page you hand over.",
+      "starterCode": "from PIL import Image, ImageDraw, ImageFont\nimport textwrap, json\n\n# The four lines you wrote in lesson 8, read back from the file your own\n# program saved that day. You do not type them again.\ntry:\n    with open(\"agent_card.json\") as f:\n        earlier = json.load(f)\nexcept (FileNotFoundError, json.JSONDecodeError):\n    earlier = {}\n    print(\"No card from lesson 8 here, so fill in all eight yourself.\")\n\nFOR_WHO    = earlier.get(\"For\", \"FILL ME\")\nTHE_JOB    = earlier.get(\"Job\", \"FILL ME\")\nNOT_DOING  = earlier.get(\"Not doing\", \"FILL ME\")\nSTEPS      = earlier.get(\"Steps\", \"FILL ME\")\n\nRUNS_ALONE  = \"FILL ME\"    # tools that run on their own (lesson 7)\nALWAYS_ASKS = \"FILL ME\"    # what always stops and asks a person first\nWHEN_WRONG  = \"FILL ME\"    # what it does when the model gets it wrong (lesson 5)\nIF_BROKEN   = \"FILL ME\"    # what they should do if it stops working\n\nsections = [\n    (\"For\", FOR_WHO),\n    (\"Job\", THE_JOB),\n    (\"Not doing\", NOT_DOING),\n    (\"Steps\", str(STEPS)),\n]\n\npage = Image.new(\"RGB\", (1000, 1500), \"white\")\ndraw = ImageDraw.Draw(page)\ntitle = ImageFont.load_default(size=52)\nbody = ImageFont.load_default(size=30)\n\ndef draw_block(y, label, value):\n    \"\"\"Draws one section and returns the y to carry on from.\n    Written for you: it wraps long lines so nothing gets cut off.\"\"\"\n    draw.text((60, y), label + \":\", fill=\"black\", font=body)\n    print(label + \": \" + value)   # what is drawn is also printed, so you can read your card here\n    lines = textwrap.wrap(value, 58) or [\"\"]\n    for i, line in enumerate(lines):\n        draw.text((60, y + 40 + i * 36), line, fill=\"black\", font=body)\n    return y + 40 + len(lines) * 36 + 28\n\ndraw.text((60, 50), \"AGENT CARD\", fill=\"black\", font=title)\n\n# YOUR TURN:\n#   1. add the last four sections to the list above\n#   2. loop over sections, calling draw_block and carrying y forward\n#   3. save the page as agent_card.pdf\nprint(\"sections so far:\", len(sections))\n",
+      "validator": "files_exist:agent_card.pdf && pdf_valid:agent_card.pdf && stdout_contains_all:For:,Job:,Not doing:,Steps:,Runs alone:,Always asks:,When wrong:,If broken: && require_construct:for && require_call:save && require_call:draw_block && stdout_regex:^(?![\\s\\S]*FILL ME) && stdout_regex:(?:^|\\n)Always asks: \\S+ \\S+ && stdout_regex:(?:^|\\n)When wrong: \\S+ \\S+ \\S+ && stdout_regex:(?:^|\\n)If broken: \\S+ \\S+ \\S+ && require_call:load",
+      "intendedSolution": "from PIL import Image, ImageDraw, ImageFont\nimport textwrap, json\n\n# The four lines you wrote in lesson 8, read back from the file your own\n# program saved that day. You do not type them again.\ntry:\n    with open(\"agent_card.json\") as f:\n        earlier = json.load(f)\nexcept (FileNotFoundError, json.JSONDecodeError):\n    earlier = {}\n    print(\"No card from lesson 8 here, so fill in all eight yourself.\")\n\nFOR_WHO    = earlier.get(\"For\", \"FILL ME\")\nTHE_JOB    = earlier.get(\"Job\", \"FILL ME\")\nNOT_DOING  = earlier.get(\"Not doing\", \"FILL ME\")\nSTEPS      = earlier.get(\"Steps\", \"FILL ME\")\n\nRUNS_ALONE  = \"get_weather only\"\nALWAYS_ASKS = \"anything that sends a message\"\nWHEN_WRONG  = \"It refuses the call, says why, and keeps running.\"\nIF_BROKEN   = \"Run it again. If it still fails, tell me and I will look at the trace.\"\n\nsections = [\n    (\"For\", FOR_WHO),\n    (\"Job\", THE_JOB),\n    (\"Not doing\", NOT_DOING),\n    (\"Steps\", str(STEPS)),\n    (\"Runs alone\", RUNS_ALONE),\n    (\"Always asks\", ALWAYS_ASKS),\n    (\"When wrong\", WHEN_WRONG),\n    (\"If broken\", IF_BROKEN),\n]\n\npage = Image.new(\"RGB\", (1000, 1500), \"white\")\ndraw = ImageDraw.Draw(page)\ntitle = ImageFont.load_default(size=52)\nbody = ImageFont.load_default(size=30)\n\ndef draw_block(y, label, value):\n    \"\"\"Draws one section and returns the y to carry on from.\n    Written for you: it wraps long lines so nothing gets cut off.\"\"\"\n    draw.text((60, y), label + \":\", fill=\"black\", font=body)\n    print(label + \": \" + value)   # what is drawn is also printed, so you can read your card here\n    lines = textwrap.wrap(value, 58) or [\"\"]\n    for i, line in enumerate(lines):\n        draw.text((60, y + 40 + i * 36), line, fill=\"black\", font=body)\n    return y + 40 + len(lines) * 36 + 28\n\ndraw.text((60, 50), \"AGENT CARD\", fill=\"black\", font=title)\n\ny = 170\nfor label, value in sections:\n    y = draw_block(y, label, value)\n\npage.save(\"agent_card.pdf\")\n",
+      "theory": {
+        "title": "Eight lines somebody can hold",
+        "body": "This is the card you started in lesson 8, finished: four sections became eight.\n\nThe first four are not typed again. Your program opens the file your program wrote two classes ago, which is what it means for software to have a memory.\n\nYou are printing a **PDF** because a handover document is a thing somebody KEEPS. This is what goes in your portfolio, not a screenshot of it working."
+      },
+      "teacherNote": "Answer: append the four remaining tuples to `sections`, then `y = 170` and a for loop calling `y = draw_block(y, label, value)`, then page.save(\"agent_card.pdf\"). draw_block is given because this lesson is about the handover, not typography; it wraps so a long Job sentence is not cut off.",
+      "teacherKey": {
+        "teaches": "The handover document is printed as a PDF, because a handover is something the other person keeps."
+      },
+      "cta": {
+        "action": "open-editor",
+        "label": "Open finish-card.py"
+      },
+      "failHint": "fill in every FILL ME with real sentences. If the program says your lesson 8 card is not here, that means all eight lines."
+    },
+    {
+      "id": "hand-it-over",
+      "title": "Hand it over",
+      "whatYoullLearn": "Give them the card, not a demonstration",
+      "estimatedMinutes": 10,
+      "conceptIds": [
+        "ai-engineering"
+      ],
+      "cta": {
+        "action": "next",
+        "label": "Handed over"
+      },
+      "instructions": "Give your person the card and agree when you will ask them how it went.",
+      "theory": {
+        "title": "Agree the week",
+        "body": "Hand over the card and say one sentence: what it does, and what it will not do on its own.\n\nThen agree a day. Next week you ask three questions: **did you use it? Did it save you any time? What broke?**\n\nAn agent nobody used is the most useful thing you could find out."
+      },
+      "teacherNote": "Put the day in writing somewhere the child will see it. The report-back lands at the start of module 8 lesson 1, and without it the module's outcome is a claim rather than a result.",
+      "teacherKey": {
+        "teaches": "Hand over the card, then agree a date to collect the three report-back questions."
+      },
+      "handsOnOffScreen": {
+        "leaves": "the printed card in their hands, and an agreed day to ask"
+      }
+    },
+    {
+      "id": "what-you-built",
+      "title": "What you built",
+      "whatYoullLearn": "Name the eight things you now know",
+      "estimatedMinutes": 10,
+      "conceptIds": [
+        "ai-engineering"
+      ],
+      "cta": {
+        "action": "next",
+        "label": "Finish the module"
+      },
+      "instructions": "Read the panel. Next module you build a small app of your own, put an AI feature inside it, and write the test that proves it behaves.",
+      "theory": {
+        "title": "Ten classes ago",
+        "body": "Ten classes ago you had never called a model from code.\n\nSince then you proved it answers differently every time, made it return something a program can use, versioned a prompt, gave it a function to call, caught it calling one that did not exist, worked out that four steps at ninety percent is sixty-six, stopped it acting without permission, and handed the result to a real person with a document.\n\nThat is engineering on top of something unreliable, which is the actual job."
+      },
+      "teacherNote": "Close on the eight things by name. The bridge to module 8 matters: module 8 has them build a small app of their own in its first two lessons, and the feature goes there (ADR-001: the module 6 web app does not exist on ClassLab, so nothing may promise it).",
+      "teacherKey": {
+        "teaches": "The module's eight skills, and the bridge to putting a tested AI feature in their own app."
+      }
+    }
+  ],
+  "outputInRail": true,
+  "carryFiles": [
+    {
+      "from": "agent-l8-real-task",
+      "file": "agent_card.json"
+    }
+  ]
+}

@@ -1,0 +1,304 @@
+{
+  "model": "gpt-4o-mini-2024-07-18",
+  "at": "2026-09-23T12:09:54.430Z",
+  "prompts": {
+    "v1": "Tidy this note.",
+    "v2": "Tidy this note. Reply with a title line, then exactly three bullet lines starting with '- ', then one final line starting with 'ACTION: '. Nothing else.",
+    "v3": "Tidy this note. Reply with a title line, then exactly three bullet lines starting with '- ', then one final line starting with 'ACTION: '. Nothing else. Keep every person's name and every day of the week that appears in the note.",
+    "v4short": "Tidy this note. Reply with a title line, then exactly three bullet lines starting with '- ', then one final line starting with 'ACTION: '. Nothing else. Keep every person's name and every day of the week that appears in the note. Keep the whole reply under 20 words."
+  },
+  "runs": {
+    "v1": [
+      {
+        "note": "milk eggs, call gran, bins tues",
+        "output": "Note: \n- Buy milk and eggs \n- Call Grandma \n- Take out bins on Tuesday"
+      },
+      {
+        "note": "pick up prescription, dentist thurs 3pm, ask about trip money",
+        "output": "Note: \n- Pick up prescription \n- Dentist appointment: Thursday at 3 PM \n- Ask about trip money"
+      },
+      {
+        "note": "washing machine man coming sat morning, need to be in",
+        "output": "Note: The washing machine technician is coming on Saturday morning. I need to be home."
+      },
+      {
+        "note": "book club book, return library stuff, ring the vet about biscuit",
+        "output": "To-do List:\n1. Return library items\n2. Contact the vet about Biscuit\n3. Read book club book"
+      },
+      {
+        "note": "car service due, tyres, mot expires end of month",
+        "output": "**Note:**\n\n- Car service due  \n- Tyres need attention  \n- MOT expires at the end of the month  "
+      },
+      {
+        "note": "school shoes for sam, PE kit named, forms signed",
+        "output": "Note:  \n- School shoes for Sam  \n- PE kit labeled  \n- Forms signed  "
+      },
+      {
+        "note": "gas meter reading, switch tariff, cancel that trial thing",
+        "output": "**Note:**\n- Gas meter reading\n- Switch tariff\n- Cancel trial subscription"
+      },
+      {
+        "note": "mum bday sunday, card, flowers, ring her before 6",
+        "output": "Note: Mum's birthday is on Sunday. Remember to get a card and flowers. Call her before 6 PM."
+      },
+      {
+        "note": "leak under sink getting worse, plumber, towel in cupboard",
+        "output": "Note: The leak under the sink is getting worse. A plumber is needed. A towel is located in the cupboard."
+      },
+      {
+        "note": "passport renewal photos, forms online, post office by friday",
+        "output": "**Note:**  \n- Passport renewal photos  \n- Complete forms online  \n- Visit post office by Friday"
+      },
+      {
+        "note": "gym cancel, physio mon 9am, ask about the knee thing",
+        "output": "**Note:**\n- Cancel gym membership\n- Physio appointment: Monday at 9 AM\n- Inquire about knee issue"
+      },
+      {
+        "note": "parents evening weds, questions about maths, get there early",
+        "output": "**Note:** Parents' Evening on Wednesday. Prepare questions about math. Arrive early."
+      }
+    ],
+    "v2": [
+      {
+        "note": "milk eggs, call gran, bins tues",
+        "output": "Title: To-Do List\n\n- Buy milk and eggs  \n- Call Gran  \n- Take out bins on Tuesday  \n\nACTION: Complete tasks by the end of the week."
+      },
+      {
+        "note": "pick up prescription, dentist thurs 3pm, ask about trip money",
+        "output": "**To-Do List**\n\n- Pick up prescription  \n- Dentist appointment on Thursday at 3 PM  \n- Ask about trip money  \n\nACTION: Prepare for dentist visit and address trip finances."
+      },
+      {
+        "note": "washing machine man coming sat morning, need to be in",
+        "output": "**Washing Machine Appointment Reminder**  \n- Washing machine technician is scheduled for Saturday morning  \n- Ensure someone is home to greet the technician  \n- Prepare the area around the washing machine for access  \n\nACTION: Confirm availability for Saturday morning."
+      },
+      {
+        "note": "book club book, return library stuff, ring the vet about biscuit",
+        "output": "**To-Do List**\n\n- Book club book  \n- Return library items  \n- Call the vet about Biscuit  \n\nACTION: Organize and complete tasks."
+      },
+      {
+        "note": "car service due, tyres, mot expires end of month",
+        "output": "**Car Service and Maintenance Reminder**  \n- Car service is due soon.  \n- Tyres need to be checked.  \n- MOT expires at the end of the month.  \nACTION: Schedule service appointment and check tyres.  "
+      },
+      {
+        "note": "school shoes for sam, PE kit named, forms signed",
+        "output": "School Preparations for Sam\n\n- School shoes purchased for Sam  \n- PE kit has been labeled  \n- Required forms have been signed  \n\nACTION: Ensure all items are ready for school."
+      },
+      {
+        "note": "ok so before friday: ring the school about the trip money, sam needs new shoes and a named PE kit, mum's birthday sunday so card and flowers and ring her before six, bins are tuesday now not wednesday, and the washing machine man is coming saturday morning so someone has to be in",
+        "output": "**Action Items Before Friday**\n\n- Call the school about the trip money.  \n- Buy new shoes and a named PE kit for Sam.  \n- Prepare a card and flowers for Mum's birthday on Sunday, and call her before 6 PM.  \n\nACTION: Ensure someone is home for the washing machine repair on Saturday morning."
+      },
+      {
+        "note": "shopping: milk eggs bread butter, also the cat food biscuit likes not the other one, pick up my prescription, dentist moved to thursday 3pm, library books are overdue, and ask gran if she still wants the lift on sunday",
+        "output": "**To-Do List**\n\n- Buy groceries: milk, eggs, bread, and butter  \n- Pick up cat food for Biscuit, along with my prescription  \n- Confirm library books are overdue and check with Gran about the Sunday lift  \n\nACTION: Update dentist appointment to Thursday at 3 PM."
+      },
+      {
+        "note": "car stuff: service is due, two front tyres need doing, MOT runs out end of the month, insurance renewal came through and it went up, need to ring them, plus the parking permit expires friday",
+        "output": "**Car Maintenance Reminder**\n\n- Service is due  \n- Two front tyres need replacing  \n- MOT expires at the end of the month  \n\nACTION: Call insurance company and renew parking permit by Friday."
+      },
+      {
+        "note": "house: leak under the sink is getting worse, towel in the cupboard for now, plumber, gas meter reading before the 5th, switch tariff, cancel that trial thing before it charges, and the smoke alarm is beeping",
+        "output": "**Home Maintenance and Tasks Overview**  \n- Leak under the sink is worsening; currently using a towel in the cupboard.  \n- Need to read the gas meter before the 5th and switch tariff.  \n- Cancel the trial subscription before it charges and address the beeping smoke alarm.  \nACTION: Schedule plumber and complete required tasks by the deadlines."
+      },
+      {
+        "note": "school: parents evening wednesday, get there early, questions about maths and whether he needs the tutor, forms signed for the trip, PE kit named, and sam wants to do chess club so find out when it is",
+        "output": "**Note for Parents Evening Preparation**\n\n- Be early for the parents evening on Wednesday.  \n- Prepare questions about maths and the need for a tutor.  \n- Ensure trip forms are signed and PE kit is named; find out about chess club timings for Sam.  \n\nACTION: Follow up on all items before the meeting."
+      },
+      {
+        "note": "me: gym cancel, physio monday 9am, ask about the knee thing, passport photos and the form online, post office by friday, and book the eye test i keep putting off",
+        "output": "**To-Do List**  \n- Cancel gym membership  \n- Attend physio appointment on Monday at 9am and inquire about knee issue  \n- Obtain passport photos and complete online form; visit post office by Friday and book eye test  \n\nACTION: Complete all tasks by the end of the week."
+      }
+    ],
+    "v3": [
+      {
+        "note": "milk eggs, call gran, bins tues",
+        "output": "**Grocery and To-Do List**\n\n- Buy milk and eggs  \n- Call Gran  \n- Take out bins on Tuesday  \n\nACTION: Complete tasks by Tuesday."
+      },
+      {
+        "note": "pick up prescription, dentist thurs 3pm, ask about trip money",
+        "output": "Important Tasks for the Week  \n- Pick up prescription  \n- Dentist Thursday at 3 PM  \n- Ask about trip money  \nACTION: Complete tasks by the end of the week."
+      },
+      {
+        "note": "washing machine man coming sat morning, need to be in",
+        "output": "**Washing Machine Appointment**\n\n- Washing machine technician scheduled for Saturday morning.  \n- Ensure someone is home to let him in.  \n- Confirm time if needed before Saturday.  \n\nACTION: Prepare for the technician's visit on Saturday morning."
+      },
+      {
+        "note": "book club book, return library stuff, ring the vet about biscuit",
+        "output": "**To-Do List**\n\n- Return library items  \n- Ring the vet about Biscuit  \n- Confirm book for book club  \n\nACTION: Book club book\n"
+      },
+      {
+        "note": "car service due, tyres, mot expires end of month",
+        "output": "**Car Maintenance Reminder**  \n- Car service is due by the end of the month.  \n- Check tyres for wear and tear.  \n- MOT expires at the end of the month.  \nACTION: Schedule service appointment before the end of the month.  "
+      },
+      {
+        "note": "school shoes for sam, PE kit named, forms signed",
+        "output": "Title: School Preparations for Sam\n\n- School shoes purchased for Sam  \n- PE kit is named  \n- Forms have been signed  \n\nACTION: Ensure everything is ready for school."
+      },
+      {
+        "note": "ok so before friday: ring the school about the trip money, sam needs new shoes and a named PE kit, mum's birthday sunday so card and flowers and ring her before six, bins are tuesday now not wednesday, and the washing machine man is coming saturday morning so someone has to be in",
+        "output": "**To-Do List Before Friday**  \n- Ring the school about the trip money.  \n- Purchase new shoes and a named PE kit for Sam.  \n- Buy a card and flowers for Mum's birthday on Sunday; also, call her before six.  \nACTION: Ensure someone is home for the washing machine man on Saturday morning and remember that bins are now on Tuesday, not Wednesday.  "
+      },
+      {
+        "note": "shopping: milk eggs bread butter, also the cat food biscuit likes not the other one, pick up my prescription, dentist moved to thursday 3pm, library books are overdue, and ask gran if she still wants the lift on sunday",
+        "output": "**To-Do List**\n\n- Buy milk, eggs, bread, butter, and the specific cat food biscuit likes  \n- Pick up prescription and follow up on overdue library books  \n- Confirm with gran about the lift on Sunday and remember dentist appointment on Thursday at 3pm  \n\nACTION: Complete all tasks by the end of the week."
+      },
+      {
+        "note": "car stuff: service is due, two front tyres need doing, MOT runs out end of the month, insurance renewal came through and it went up, need to ring them, plus the parking permit expires friday",
+        "output": "**Car Maintenance Reminder**  \n- Service is due, and two front tyres need replacing.  \n- MOT runs out at the end of the month, and insurance renewal has increased.  \n- Parking permit expires on Friday.  \nACTION: Need to ring the insurance company and address car maintenance."
+      },
+      {
+        "note": "house: leak under the sink is getting worse, towel in the cupboard for now, plumber, gas meter reading before the 5th, switch tariff, cancel that trial thing before it charges, and the smoke alarm is beeping",
+        "output": "**House Maintenance Checklist**\n\n- Leak under the sink is getting worse; towel in the cupboard for now.  \n- Schedule plumber and gas meter reading before the 5th.  \n- Switch tariff and cancel trial subscription before it charges; smoke alarm is beeping.  \n\nACTION: Address all the issues by end of the week."
+      },
+      {
+        "note": "school: parents evening wednesday, get there early, questions about maths and whether he needs the tutor, forms signed for the trip, PE kit named, and sam wants to do chess club so find out when it is",
+        "output": "**Parents Evening Preparation**\n\n- Attend parents evening on Wednesday, arrive early.  \n- Prepare questions about maths and the necessity of a tutor.  \n- Ensure forms are signed for the trip, PE kit is named, and find out about chess club for Sam.  \n\nACTION: Gather all necessary materials and confirm chess club schedule.  "
+      },
+      {
+        "note": "me: gym cancel, physio monday 9am, ask about the knee thing, passport photos and the form online, post office by friday, and book the eye test i keep putting off",
+        "output": "**To-Do List**  \n- Cancel gym membership  \n- Attend physio on Monday at 9am; ask about the knee issue  \n- Get passport photos, complete the form online, visit post office by Friday, and book the eye test  \n\nACTION: Follow up on all tasks accordingly."
+      }
+    ],
+    "v4short": [
+      {
+        "note": "milk eggs, call gran, bins tues",
+        "output": "To-Do List  \n\n- Buy milk and eggs  \n- Call Gran  \n- Take out bins on Tuesday  \n\nACTION: Complete tasks by Tuesday."
+      },
+      {
+        "note": "pick up prescription, dentist thurs 3pm, ask about trip money",
+        "output": "**To-Do List**  \n- Pick up prescription  \n- Dentist Thursday at 3 PM  \n- Ask about trip money  \nACTION: Follow up with dentist."
+      },
+      {
+        "note": "washing machine man coming sat morning, need to be in",
+        "output": "Title: Washing Machine Appointment\n\n- Washing machine man is coming Saturday morning.  \n- Ensure someone is at home.  \n- Prepare for the visit.  \n\nACTION: Confirm schedule with household members."
+      },
+      {
+        "note": "book club book, return library stuff, ring the vet about biscuit",
+        "output": "Book Club and Errands  \n\n- Book club book needs to be read  \n- Return library items  \n- Ring the vet about Biscuit  \n\nACTION: Complete all tasks by Friday."
+      },
+      {
+        "note": "car service due, tyres, mot expires end of month",
+        "output": "**Car Service Reminder**  \n- Car service due  \n- Tyres need checking  \n- MOT expires end of month  \n\nACTION: Schedule car service before end of month."
+      },
+      {
+        "note": "school shoes for sam, PE kit named, forms signed",
+        "output": "School Preparations  \n\n- School shoes for Sam  \n- PE kit named  \n- Forms signed  \n\nACTION: Confirm with Sam about shoes and kit."
+      },
+      {
+        "note": "ok so before friday: ring the school about the trip money, sam needs new shoes and a named PE kit, mum's birthday sunday so card and flowers and ring her before six, bins are tuesday now not wednesday, and the washing machine man is coming saturday morning so someone has to be in",
+        "output": "To-Do List Before Friday  \n\n- Ring the school about the trip money  \n- Sam needs new shoes and a named PE kit  \n- Mum's birthday is Sunday; get card and flowers, call her before six  \n\nACTION: Ensure someone is home for the washing machine man Saturday morning."
+      },
+      {
+        "note": "shopping: milk eggs bread butter, also the cat food biscuit likes not the other one, pick up my prescription, dentist moved to thursday 3pm, library books are overdue, and ask gran if she still wants the lift on sunday",
+        "output": "Shopping and Tasks Note  \n- Buy milk, eggs, bread, butter, and cat food for Biscuit  \n- Pick up prescription and check overdue library books  \n- Confirm with Gran about lift on Sunday ACTION: Dentist appointment moved to Thursday at 3 PM."
+      },
+      {
+        "note": "car stuff: service is due, two front tyres need doing, MOT runs out end of the month, insurance renewal came through and it went up, need to ring them, plus the parking permit expires friday",
+        "output": "Car Maintenance Tasks  \n\n- Service is due  \n- Two front tyres need replacing  \n- Parking permit expires Friday  \n\nACTION: Ring insurance about renewal increase.  "
+      },
+      {
+        "note": "house: leak under the sink is getting worse, towel in the cupboard for now, plumber, gas meter reading before the 5th, switch tariff, cancel that trial thing before it charges, and the smoke alarm is beeping",
+        "output": "**Home Maintenance Reminder**  \n- Leak under the sink worsening; towel in cupboard.  \n- Plumber needed; gas meter reading due before the 5th.  \n- Cancel trial before charges; smoke alarm beeping.  \nACTION: Address plumbing, gas meter, trial, and smoke alarm issues."
+      },
+      {
+        "note": "school: parents evening wednesday, get there early, questions about maths and whether he needs the tutor, forms signed for the trip, PE kit named, and sam wants to do chess club so find out when it is",
+        "output": "Parents Evening Preparations\n\n- Attend on Wednesday and arrive early  \n- Prepare questions about maths and tutor necessity  \n- Confirm signed trip forms, named PE kit, and chess club schedule  \n\nACTION: Gather information and confirm details before Wednesday."
+      },
+      {
+        "note": "me: gym cancel, physio monday 9am, ask about the knee thing, passport photos and the form online, post office by friday, and book the eye test i keep putting off",
+        "output": "**To-Do List**  \n- Cancel gym membership  \n- Physio appointment on Monday at 9am, ask about knee  \n- Get passport photos, complete online form, visit post office by Friday  \n\nACTION: Book eye test.  "
+      }
+    ]
+  },
+  "repeats": [
+    {
+      "run": 1,
+      "prompt": "v2",
+      "rows": [
+        {
+          "note": "ok so before friday: ring the school about the trip money, sam needs new shoes and a named PE kit, mum's birthday sunday so card and flowers and ring her before six, bins are tuesday now not wednesday, and the washing machine man is coming saturday morning so someone has to be in",
+          "output": "**To-Do Before Friday**  \n- Call the school about the trip money  \n- Buy new shoes and a named PE kit for Sam  \n- Get a card and flowers for Mum's birthday, and call her before 6 PM  \n\nACTION: Ensure someone is home for the washing machine technician Saturday morning."
+        },
+        {
+          "note": "shopping: milk eggs bread butter, also the cat food biscuit likes not the other one, pick up my prescription, dentist moved to thursday 3pm, library books are overdue, and ask gran if she still wants the lift on sunday",
+          "output": "### To-Do List\n\n- Buy milk, eggs, bread, butter, and cat food (biscuit brand)  \n- Pick up prescription and inquire about overdue library books  \n- Confirm with gran if she still needs a lift on Sunday  \n\nACTION: Dentist appointment on Thursday at 3 PM."
+        },
+        {
+          "note": "car stuff: service is due, two front tyres need doing, MOT runs out end of the month, insurance renewal came through and it went up, need to ring them, plus the parking permit expires friday",
+          "output": "**Car Maintenance and Administrative Tasks**\n\n- Service is due soon.  \n- Two front tyres need replacing.  \n- MOT expires at the end of the month; insurance renewal has increased.  \n\nACTION: Call insurance provider and check on parking permit renewal before Friday."
+        },
+        {
+          "note": "house: leak under the sink is getting worse, towel in the cupboard for now, plumber, gas meter reading before the 5th, switch tariff, cancel that trial thing before it charges, and the smoke alarm is beeping",
+          "output": "**Home Maintenance and Tasks Checklist**\n\n- Leak under the sink is worsening; towel in cupboard for now.  \n- Gas meter reading needed before the 5th and switch tariff.  \n- Cancel trial subscription before charges and address beeping smoke alarm.  \n\nACTION: Schedule plumber visit and complete all tasks by the deadlines."
+        },
+        {
+          "note": "school: parents evening wednesday, get there early, questions about maths and whether he needs the tutor, forms signed for the trip, PE kit named, and sam wants to do chess club so find out when it is",
+          "output": "**Parents Evening Preparation**  \n- Attend parents evening on Wednesday and arrive early  \n- Prepare questions about math tutoring and ensure trip forms are signed  \n- Confirm Sam's interest in chess club and find out the meeting schedule  \n\nACTION: Gather all necessary materials and information before the meeting."
+        },
+        {
+          "note": "me: gym cancel, physio monday 9am, ask about the knee thing, passport photos and the form online, post office by friday, and book the eye test i keep putting off",
+          "output": "**To-Do List**  \n- Cancel gym membership  \n- Attend physio appointment on Monday at 9am and ask about knee issue  \n- Take passport photos, complete online form, go to the post office by Friday, and book eye test  \n\nACTION: Complete all tasks by the end of the week."
+        }
+      ]
+    },
+    {
+      "run": 2,
+      "prompt": "v2",
+      "rows": [
+        {
+          "note": "ok so before friday: ring the school about the trip money, sam needs new shoes and a named PE kit, mum's birthday sunday so card and flowers and ring her before six, bins are tuesday now not wednesday, and the washing machine man is coming saturday morning so someone has to be in",
+          "output": "**To-Do List Before Friday**  \n- Call the school about the trip money  \n- Buy new shoes and a named PE kit for Sam  \n- Purchase a card and flowers for Mum's birthday, and call her before six  \n\nACTION: Ensure someone is home for the washing machine repairman on Saturday morning."
+        },
+        {
+          "note": "shopping: milk eggs bread butter, also the cat food biscuit likes not the other one, pick up my prescription, dentist moved to thursday 3pm, library books are overdue, and ask gran if she still wants the lift on sunday",
+          "output": "### To-Do List\n\n- Buy milk, eggs, bread, and butter  \n- Pick up prescription and check on library books  \n- Ask gran if she still needs a lift on Sunday  \n\nACTION: Confirm dentist appointment for Thursday at 3pm."
+        },
+        {
+          "note": "car stuff: service is due, two front tyres need doing, MOT runs out end of the month, insurance renewal came through and it went up, need to ring them, plus the parking permit expires friday",
+          "output": "**Car Maintenance Checklist**  \n- Service is due  \n- Two front tyres need replacement  \n- MOT expires at the end of the month  \n\nACTION: Contact insurance provider and renew parking permit before Friday."
+        },
+        {
+          "note": "house: leak under the sink is getting worse, towel in the cupboard for now, plumber, gas meter reading before the 5th, switch tariff, cancel that trial thing before it charges, and the smoke alarm is beeping",
+          "output": "**House Maintenance and Urgent Tasks**\n\n- Leak under the sink is getting worse; using a towel for now.  \n- Plumber needs to be contacted; gas meter reading due before the 5th.  \n- Switch tariff and cancel the trial subscription before it charges; smoke alarm is beeping.  \n\nACTION: Address all issues promptly."
+        },
+        {
+          "note": "school: parents evening wednesday, get there early, questions about maths and whether he needs the tutor, forms signed for the trip, PE kit named, and sam wants to do chess club so find out when it is",
+          "output": "**Parents Evening Preparation**  \n- Attend parents evening on Wednesday, arrive early.  \n- Prepare questions about maths and the necessity of a tutor.  \n- Ensure trip forms are signed, PE kit is named, and find out chess club schedule for Sam.  \n\nACTION: Complete all tasks before Wednesday."
+        },
+        {
+          "note": "me: gym cancel, physio monday 9am, ask about the knee thing, passport photos and the form online, post office by friday, and book the eye test i keep putting off",
+          "output": "**To-Do List**\n\n- Cancel gym membership  \n- Attend physio appointment on Monday at 9am and ask about knee issue  \n- Get passport photos and complete the form online, visit post office by Friday, and book eye test  \n\nACTION: Complete all tasks by the end of the week."
+        }
+      ]
+    },
+    {
+      "run": 3,
+      "prompt": "v2",
+      "rows": [
+        {
+          "note": "ok so before friday: ring the school about the trip money, sam needs new shoes and a named PE kit, mum's birthday sunday so card and flowers and ring her before six, bins are tuesday now not wednesday, and the washing machine man is coming saturday morning so someone has to be in",
+          "output": "**To-Do List Before Friday**\n\n- Call the school about the trip money.  \n- Buy new shoes and a named PE kit for Sam.  \n- Prepare a card and flowers for Mum's birthday, and call her before 6 PM.  \n\nACTION: Ensure someone is home for the washing machine repair on Saturday morning."
+        },
+        {
+          "note": "shopping: milk eggs bread butter, also the cat food biscuit likes not the other one, pick up my prescription, dentist moved to thursday 3pm, library books are overdue, and ask gran if she still wants the lift on sunday",
+          "output": "Title: To-Do List\n\n- Buy milk, eggs, bread, butter, and cat food (biscuit's preferred)  \n- Pick up prescription and check on overdue library books  \n- Confirm with Gran about the lift on Sunday  \n\nACTION: Dentist appointment is now on Thursday at 3 PM."
+        },
+        {
+          "note": "car stuff: service is due, two front tyres need doing, MOT runs out end of the month, insurance renewal came through and it went up, need to ring them, plus the parking permit expires friday",
+          "output": "Car Maintenance and Renewal Tasks  \n- Service is due  \n- Two front tyres need replacement  \n- MOT expires at the end of the month and insurance has increased  \n\nACTION: Ring insurance company and renew parking permit by Friday."
+        },
+        {
+          "note": "house: leak under the sink is getting worse, towel in the cupboard for now, plumber, gas meter reading before the 5th, switch tariff, cancel that trial thing before it charges, and the smoke alarm is beeping",
+          "output": "House Maintenance and Urgent Tasks  \n\n- Leak under the sink is worsening; currently using a towel to absorb it.  \n- Need to read the gas meter before the 5th to switch the tariff.  \n- Cancel trial subscription before it charges; smoke alarm is beeping.  \n\nACTION: Contact plumber and address all urgent tasks promptly.  "
+        },
+        {
+          "note": "school: parents evening wednesday, get there early, questions about maths and whether he needs the tutor, forms signed for the trip, PE kit named, and sam wants to do chess club so find out when it is",
+          "output": "**Parents Evening Preparation**  \n- Arrive early for the parents evening on Wednesday  \n- Prepare questions regarding maths and the necessity of a tutor  \n- Ensure trip forms are signed, PE kit is named, and check details for chess club  \n\nACTION: Confirm these details before Wednesday's meeting."
+        },
+        {
+          "note": "me: gym cancel, physio monday 9am, ask about the knee thing, passport photos and the form online, post office by friday, and book the eye test i keep putting off",
+          "output": "**To-Do List**\n\n- Cancel gym membership  \n- Attend physio appointment on Monday at 9 AM and inquire about knee  \n- Take passport photos, complete the online form, visit the post office by Friday, and schedule the eye test  \n\nACTION: Complete all tasks by the end of the week."
+        }
+      ]
+    }
+  ]
+}

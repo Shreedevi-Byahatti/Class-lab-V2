@@ -16,12 +16,9 @@ import { quizKey, getQuizAnswer, saveQuizAnswer, type QuizAnswer } from "@/lib/q
 import type { LessonTheoryBeat } from "@/components/workspace/LessonSidebar";
 import { RecipeCard } from "@/components/concepts/RecipeCard";
 import { StoryCaption } from "@/components/concepts/StoryCaption";
-import { Spinner8, ProbLine, PROBABILITY_DIAGRAMS } from "@/components/concepts/ProbabilityDiagrams";
-import { DOODLE_DIAGRAMS } from "@/components/concepts/DoodleDiagrams";
-import { DOODLE_STORY_DIAGRAMS } from "@/components/concepts/DoodleStoryDiagrams";
-import { BLIP_DIAGRAMS } from "@/components/concepts/BlipDiagrams";
-import { TTM_DIAGRAMS } from "@/components/concepts/TtmDiagrams";
-import { LESSON_DIAGRAMS, JOURNEY_ICONS, WcChampionsScene, Frame, TagPill, Caption, fx, INK, OPEN_GREEN } from "@/components/concepts/LessonDiagrams";
+import { Spinner8, ProbLine } from "@/components/concepts/ProbabilityDiagrams";
+import { JOURNEY_ICONS, WcChampionsScene, Frame, TagPill, Caption, fx, INK, OPEN_GREEN } from "@/components/concepts/LessonDiagrams";
+import { ALL_DIAGRAMS } from "@/components/concepts/diagramRegistry";
 import { LearnBoard } from "./LearnBoard";
 import { TowerLearnBoard } from "./TowerLearnBoard";
 import { PlaceChart } from "./PlaceChart";
@@ -32,7 +29,7 @@ import { DOODLE_INTERACTIONS } from "@/components/concepts/DoodleInteractions";
 import { DOODLE_INTERACTIONS_B } from "@/components/concepts/DoodleInteractionsB";
 import { DOODLE_INTERACTIONS_C } from "@/components/concepts/DoodleInteractionsC";
 import { DOODLE_INTERACTIONS_D } from "@/components/concepts/DoodleInteractionsD";
-import { LINEAR_DIAGRAMS, LinearGraphFigure } from "@/components/concepts/LinearDiagrams";
+import { LinearGraphFigure } from "@/components/concepts/LinearDiagrams";
 import { OptImage } from "@/components/shared/OptImage";
 import { EqualPartsPizza, FractionBar, NumberLineFill, FD } from "@/lib/fractions/FractionDiagrams";
 import { COMMANDS_SCENES } from "./scenes/commandsScenes";
@@ -59,7 +56,8 @@ const SUB = "#475069";
  *  sparse authoring becomes a sparse board — the G8 2/10 layout lesson. */
 export const SlideDensityCtx = createContext<"classic" | "filled">("classic");
 
-const ALL_DIAGRAMS: Record<string, ComponentType<{ projectId?: string }>> = { ...LESSON_DIAGRAMS, ...PROBABILITY_DIAGRAMS, ...LINEAR_DIAGRAMS, ...BLIP_DIAGRAMS, ...DOODLE_DIAGRAMS, ...DOODLE_STORY_DIAGRAMS, ...TTM_DIAGRAMS };
+// ALL_DIAGRAMS moved to concepts/diagramRegistry so the learning page can use
+// it too — see that file for why the mixed-format modules happened.
 /** Same merge-at-the-lookup-site rule as the diagrams, for the same reason. */
 const ALL_INTERACTIONS: Record<string, ComponentType<{ onDone: () => void; projectId?: string }>> =
   { ...LESSON_INTERACTIONS, ...PROBABILITY_INTERACTIONS, ...LINEAR_INTERACTIONS, ...DOODLE_INTERACTIONS, ...DOODLE_INTERACTIONS_B, ...DOODLE_INTERACTIONS_C, ...DOODLE_INTERACTIONS_D };

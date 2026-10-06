@@ -1,0 +1,45 @@
+{
+  "id": "agent-l1-three-answers",
+  "lessonId": "agent-l1-full-command",
+  "turns": [
+    {
+      "id": "a1",
+      "response": {
+        "kind": "text",
+        "text": "Fresh, crunchy ingredients for texture."
+      },
+      "recorded": {
+        "source": "model",
+        "model": "gpt-4o-mini-2024-07-18",
+        "at": "2026-09-23T03:28:21.271Z",
+        "prompt": "Name ONE thing that makes a sandwich great. Reply with just that thing, under six words, nothing else."
+      }
+    },
+    {
+      "id": "a2",
+      "response": {
+        "kind": "text",
+        "text": "Fresh, quality ingredients."
+      },
+      "recorded": {
+        "source": "model",
+        "model": "gpt-4o-mini-2024-07-18",
+        "at": "2026-09-23T03:28:21.968Z",
+        "prompt": "Name ONE thing that makes a sandwich great. Reply with just that thing, under six words, nothing else."
+      }
+    },
+    {
+      "id": "a3",
+      "response": {
+        "kind": "text",
+        "text": "Quality of ingredients used."
+      },
+      "recorded": {
+        "source": "model",
+        "model": "gpt-4o-mini-2024-07-18",
+        "at": "2026-09-23T03:28:22.658Z",
+        "prompt": "Name ONE thing that makes a sandwich great. Reply with just that thing, under six words, nothing else."
+      }
+    }
+  ]
+}
