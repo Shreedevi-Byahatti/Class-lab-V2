@@ -62,7 +62,8 @@ export function PortfolioPage() {
   }
   // A saved project whose lesson no longer exists (comic-demo, comic-lab,
   // comic-origin) would be a card that opens "This project isn't available".
-  // Skip it; its spend still counts in the total below.
+  // Skip it; its spend still counts in the total, which shows even when no
+  // card is left.
   const all = Array.from(byId.values());
   const cards = all.filter((c) => getLesson(c.project_id)).sort((a, b) => {
     // Completed first (most recently completed at top), then in-progress.
@@ -86,7 +87,7 @@ export function PortfolioPage() {
           </p>
         </div>
 
-        {!loading && cards.length > 0 && (
+        {!loading && all.length > 0 && (
           <div className="grid grid-cols-3 gap-3 mb-6">
             <Stat label="Completed"    value={done.length}                              color="var(--ctp-green)" />
             <Stat label="In progress"  value={wip.length}                               color="var(--ctp-yellow)" />
