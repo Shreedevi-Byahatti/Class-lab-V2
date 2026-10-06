@@ -8,7 +8,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  getCourses, getCurricula, getCurriculum, getModules, getLesson,
+  getCourses, getCurricula, getCurriculum, getModules, getLesson, listLessons,
   lessonsFor, courseOf, curriculumOf, conceptsOf, canonicalId, isStudentVisible, isPaidOnly, isPaidContent,
 } from "./catalog.ts";
 
@@ -52,6 +52,17 @@ test("the G6-8 AI Studio lessons are paid-only and never leak into demo", () => 
   ]) {
     assert.ok(!demo.has(id), `${id} must never be reachable by a demo student`);
     assert.equal(isPaidOnly(id), true, `${id} should be paid-only`);
+  }
+});
+
+test("every G6-8 AI Studio lesson is published AND paid-gated: a paid student opens it once their classroom unlocks it, a demo student never", () => {
+  const g68 = listLessons().filter((l) => /^(agent-l|m8-l)\d/.test(l.id));
+  assert.equal(g68.length, 20);
+  for (const l of g68) {
+    assert.equal(l.status, "published", `${l.id} must be published, or a mapped paid student is still turned away`);
+    assert.equal(isStudentVisible(l.id), true, l.id);
+    // the second half of the gate: without this, publishing would open it to everyone
+    assert.equal(isPaidContent(l.id), true, `${l.id} must stay behind the classroom unlock`);
   }
 });
 

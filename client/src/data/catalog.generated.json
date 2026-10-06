@@ -1678,7 +1678,7 @@
       "thumbnail": null,
       "stage": null,
       "sidebarMode": "codeLab",
-      "status": "teacher-preview",
+      "status": "published",
       "taskCount": 5,
       "concepts": [
         "ai-engineering",
@@ -1705,7 +1705,7 @@
       "thumbnail": null,
       "stage": null,
       "sidebarMode": "codeLab",
-      "status": "teacher-preview",
+      "status": "published",
       "taskCount": 4,
       "concepts": [
         "ai-engineering",
@@ -1732,7 +1732,7 @@
       "thumbnail": null,
       "stage": null,
       "sidebarMode": "codeLab",
-      "status": "teacher-preview",
+      "status": "published",
       "taskCount": 4,
       "concepts": [
         "ai-engineering",
@@ -1759,7 +1759,7 @@
       "thumbnail": null,
       "stage": null,
       "sidebarMode": "codeLab",
-      "status": "teacher-preview",
+      "status": "published",
       "taskCount": 4,
       "concepts": [
         "ai-engineering",
@@ -1787,7 +1787,7 @@
       "thumbnail": null,
       "stage": null,
       "sidebarMode": "codeLab",
-      "status": "teacher-preview",
+      "status": "published",
       "taskCount": 4,
       "concepts": [
         "ai-engineering",
@@ -1815,7 +1815,7 @@
       "thumbnail": null,
       "stage": null,
       "sidebarMode": "codeLab",
-      "status": "teacher-preview",
+      "status": "published",
       "taskCount": 4,
       "concepts": [
         "agentic-workflows",
@@ -1842,7 +1842,7 @@
       "thumbnail": null,
       "stage": null,
       "sidebarMode": "codeLab",
-      "status": "teacher-preview",
+      "status": "published",
       "taskCount": 4,
       "concepts": [
         "ai-engineering",
@@ -1869,7 +1869,7 @@
       "thumbnail": null,
       "stage": null,
       "sidebarMode": "codeLab",
-      "status": "teacher-preview",
+      "status": "published",
       "taskCount": 4,
       "concepts": [
         "ai-engineering"
@@ -1894,7 +1894,7 @@
       "thumbnail": null,
       "stage": null,
       "sidebarMode": "codeLab",
-      "status": "teacher-preview",
+      "status": "published",
       "taskCount": 4,
       "concepts": [
         "ai-engineering",
@@ -1921,7 +1921,7 @@
       "thumbnail": null,
       "stage": null,
       "sidebarMode": "codeLab",
-      "status": "teacher-preview",
+      "status": "published",
       "taskCount": 4,
       "concepts": [
         "ai-engineering"
@@ -1946,7 +1946,7 @@
       "thumbnail": null,
       "stage": null,
       "sidebarMode": "codeLab",
-      "status": "teacher-preview",
+      "status": "published",
       "taskCount": 4,
       "concepts": [
         "ai-engineering"
@@ -1971,7 +1971,7 @@
       "thumbnail": null,
       "stage": null,
       "sidebarMode": "codeLab",
-      "status": "teacher-preview",
+      "status": "published",
       "taskCount": 4,
       "concepts": [
         "ai-engineering"
@@ -1996,7 +1996,7 @@
       "thumbnail": null,
       "stage": null,
       "sidebarMode": "codeLab",
-      "status": "teacher-preview",
+      "status": "published",
       "taskCount": 4,
       "concepts": [
         "ai-engineering",
@@ -2023,7 +2023,7 @@
       "thumbnail": null,
       "stage": null,
       "sidebarMode": "codeLab",
-      "status": "teacher-preview",
+      "status": "published",
       "taskCount": 4,
       "concepts": [
         "evaluation-metrics",
@@ -2049,7 +2049,7 @@
       "thumbnail": null,
       "stage": null,
       "sidebarMode": "codeLab",
-      "status": "teacher-preview",
+      "status": "published",
       "taskCount": 4,
       "concepts": [
         "evaluation-metrics"
@@ -2074,7 +2074,7 @@
       "thumbnail": null,
       "stage": null,
       "sidebarMode": "codeLab",
-      "status": "teacher-preview",
+      "status": "published",
       "taskCount": 4,
       "concepts": [
         "evaluation-metrics"
@@ -2099,7 +2099,7 @@
       "thumbnail": null,
       "stage": null,
       "sidebarMode": "codeLab",
-      "status": "teacher-preview",
+      "status": "published",
       "taskCount": 4,
       "concepts": [
         "cost-optimization",
@@ -2126,7 +2126,7 @@
       "thumbnail": null,
       "stage": null,
       "sidebarMode": "codeLab",
-      "status": "teacher-preview",
+      "status": "published",
       "taskCount": 4,
       "concepts": [
         "fallback-models"
@@ -2151,7 +2151,7 @@
       "thumbnail": null,
       "stage": null,
       "sidebarMode": "codeLab",
-      "status": "teacher-preview",
+      "status": "published",
       "taskCount": 4,
       "concepts": [
         "evaluation-metrics"
@@ -2176,7 +2176,7 @@
       "thumbnail": null,
       "stage": null,
       "sidebarMode": "codeLab",
-      "status": "teacher-preview",
+      "status": "published",
       "taskCount": 4,
       "concepts": [
         "ai-engineering",

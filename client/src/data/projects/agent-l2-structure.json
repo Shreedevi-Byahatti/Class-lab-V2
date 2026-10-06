@@ -1,6 +1,6 @@
 {
   "id": "agent-l2-structure",
-  "status": "teacher-preview",
+  "status": "published",
   "title": "Text Is Not Data 🧱",
   "subtitle": "Your program cannot use a paragraph. Make the model answer in JSON, then survive the day it does not.",
   "ageBand": "6-8",
