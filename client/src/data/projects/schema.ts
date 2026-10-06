@@ -2130,13 +2130,13 @@ export const ProjectSchema = z.object({
   /** Content-safety visibility (P2.1). "published" = students may open it;
    *  "teacher-preview" / "draft" = teacher-only — students are blocked (client
    *  workspace gate + server backstop). Omit = "published". Stops a demo child
-   *  deep-linking a teacher-preview lesson (e.g. comic-origin: Grade 7-8 Python
-   *  with real AI spend) into the sales funnel mid-class. */
+   *  deep-linking a teacher-preview lesson (e.g. Grade 7-8 Python with real AI
+   *  spend) into the sales funnel mid-class. */
   status: z.enum(["published", "teacher-preview", "draft"]).optional(),
   /** Layout opt-in for Python (`sidebarMode:"codeLab"`, no `runtime:"web"`) lessons
    *  that teach via scrollable learning pages: render the run OUTPUT (ConsolePanel)
    *  in the right rail's pinned band instead of the bottom drawer. Omit = the classic
-   *  bottom console drawer (every existing code lesson, incl. comic-origin, unchanged). */
+   *  bottom console drawer (every existing code lesson, unchanged). */
   outputInRail: z.boolean().optional(),
   /** Python-blocks lessons (PyBlockLab): after ▶ Run & Check, the program's
    *  output plays out on a "machine" card over the canvas, where the child is
