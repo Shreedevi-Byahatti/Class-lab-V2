@@ -55,15 +55,18 @@ export const DOODLE_L4_CONCEPT_CHIPS: OnboardingChip[] = [
   { icon: "🔺", label: "Same Shape, New Way" }, { icon: "🃏", label: "Try to Fool It" }, { icon: "🤔", label: "The Tricky List" },
 ];
 
-export const DOODLE_L5_SLIDES = deck("l5", [
-  ["🕵️", "A card in the wrong tray.", "A label can be wrong. That is different from a wobbly drawing."],
-  ["🏷️", "Find the misplaced cards.", "Two cards sit in the wrong tray. Move only those two."],
-  ["🧰", "Practice on a spare copy first.", "A spare collection with one wrong label. Fix it. Your own learner is safe."],
-  ["〰️", "Wobbly is not wrong.", "A wobbly triangle labelled TRIANGLE is right. A neat triangle labelled CIRCLE is wrong."],
-  ["🔎", "Now check your own tray.", "Every card. Does the label say what you meant? Fix only what needs fixing."],
-], "Open my tray 🔎");
+// Redesign Part B, Lesson 5 "Fix It!" opening: three slides with chosen pictures.
+// (The old "mixed-up tray" deck moves to Lesson 6 with that lesson's rewrite.)
+export const DOODLE_L5_SLIDES: RoboSlide[] = [
+  { image: "/tiny/doodle/beats/l3-confusion-card.jpg", emoji: "🤔", bg: BG[0], cta: "Next →",
+    caption: "Let's fix one!", narration: "Look at your Tricky List. Can we fix the upside-down triangles?" },
+  { image: "/tiny/doodle/beats/l4-add-with-a-purpose.jpg", emoji: "🔺", bg: BG[1], cta: "Next →",
+    caption: "Teach it a new kind.", narration: "Last time your AI was fooled. It never saw one upside down." },
+  { image: "/tiny/doodle/l4-5.jpg", emoji: "✅", bg: BG[3], cta: "Let's fix it ✅",
+    caption: "Then test it again.", narration: "If it gets them right, you stamp it fixed!" },
+];
 export const DOODLE_L5_CONCEPT_CHIPS: OnboardingChip[] = [
-  { icon: "🕵️", label: "A Label Is a Choice" }, { icon: "⚡", label: "Saving Is Not Teaching" }, { icon: "📓", label: "Say What Happened" },
+  { icon: "🔺", label: "A New Kind" }, { icon: "⚡", label: "Teach Again" }, { icon: "✅", label: "Fixed!" },
 ];
 
 export const DOODLE_L6_SLIDES = deck("l6", [

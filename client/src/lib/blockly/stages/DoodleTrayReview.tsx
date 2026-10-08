@@ -22,13 +22,13 @@ import { strokesToPixels, isBlank } from "@/lib/trainer/strokes";
 import { packPixels } from "@/lib/trainer/pack64";
 import { addCard, retireCard } from "@/lib/doodle/ledger";
 import type { DoodleCard } from "@/lib/doodle/types";
-import { BIG, CARD, ConcySays, GHOST, GREEN, INK, MUTED, OFF, PixelThumb, cardPixels, type ModeProps } from "./DoodleBenchKit";
+import { BIG, CARD, ConcySays, GHOST, GREEN, INK, MUTED, OFF, PixelThumb, cardPixels, trayCards, type ModeProps } from "./DoodleBenchKit";
 
 type Undo = { kind: "move" | "out"; original: DoodleCard; copyId?: string };
 
 export function TrayReview({ config, ledger, world, apply, a, b, win, setNote }: ModeProps) {
   const min = config.minPerClass ?? 4;
-  const active = [...world.cards.values()].filter((c) => c.drawnAs === "train" && c.source === "child" && !c.retiredAt);
+  const active = trayCards(world);
   const byClass = (id: string) => active.filter((c) => c.intendedClassId === id);
   const sig = (id: string) => byClass(id).map((c) => c.id).sort().join(",");
   const [confirmed, setConfirmed] = useState<Record<string, string>>({});
@@ -46,7 +46,8 @@ export function TrayReview({ config, ledger, world, apply, a, b, win, setNote }:
 
   const selected = sel ? active.find((c) => c.id === sel) : undefined;
   const copyOf = (card: DoodleCard, classId: string, l = ledger) =>
-    apply(addCard(l, { source: "child", drawnAs: "train", intendedClassId: classId, ...(card.b64 ? { b64: card.b64 } : { pack: card.pack! }) }));
+    // same picture, same maker: a moved card of Concy's stays Concy's
+    apply(addCard(l, { source: card.source === "prepared" ? "prepared" : "child", drawnAs: "train", intendedClassId: classId, ...(card.b64 ? { b64: card.b64 } : { pack: card.pack! }) }));
 
   const move = (card: DoodleCard) => {
     const r = apply(retireCard(ledger, card.id));

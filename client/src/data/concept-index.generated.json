@@ -1605,53 +1605,46 @@
     "id": "doodle-l5-mixed-up-tray",
     "tasks": [
       {
-        "id": "inspect-before-repair",
+        "id": "before",
         "conceptIds": [
-          "label-is-a-choice"
+          "useful-variation",
+          "honest-record"
         ]
       },
       {
-        "id": "label-detectives",
+        "id": "teach-a-new-kind",
         "conceptIds": [
-          "label-is-a-choice"
+          "useful-variation",
+          "teaching-example"
         ]
       },
       {
-        "id": "spare-repair",
+        "id": "teach-again",
         "conceptIds": [
-          "label-is-a-choice"
+          "saving-vs-teaching",
+          "useful-variation"
         ]
       },
       {
-        "id": "wobbly-not-wrong",
+        "id": "after",
         "conceptIds": [
-          "label-is-a-choice"
+          "useful-variation",
+          "honest-record"
         ]
       },
       {
-        "id": "audit-my-tray",
+        "id": "quick-check",
         "conceptIds": [
-          "label-is-a-choice",
-          "saving-vs-teaching"
+          "useful-variation",
+          "saving-vs-teaching",
+          "honest-record"
         ]
       },
       {
-        "id": "teach-again-only-if",
+        "id": "you-fixed-it",
         "conceptIds": [
-          "saving-vs-teaching"
-        ]
-      },
-      {
-        "id": "exit-check",
-        "conceptIds": [
-          "label-is-a-choice",
-          "saving-vs-teaching"
-        ]
-      },
-      {
-        "id": "checked-collection",
-        "conceptIds": [
-          "label-is-a-choice"
+          "useful-variation",
+          "honest-record"
         ]
       }
     ]

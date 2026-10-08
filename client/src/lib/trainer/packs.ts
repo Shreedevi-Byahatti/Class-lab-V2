@@ -1149,6 +1149,18 @@ export const PACKS: Record<string, Pack> = {
       { id: "trick-tall-thin", classId: "triangle", tag: "tall and thin", doodle: squash(vary(TRIANGLE, 8201, { ...KID_HAND, rot: 0.08 }), 0.45, 1.1) },
     ],
   },
+  // Lesson 5 "Teach a new kind": two of Concy's upside-down triangles the child
+  // can put in their 🔺 tray (or they draw their own). Different drawings from
+  // Lesson 4's trick cards, so the fix is learned, not copied. Proven to fix
+  // the L4 upside-down trick on an upright-only AI (lib/doodle/fixKinds.test.ts).
+  "doodle-l5-kinds": {
+    id: "doodle-l5-kinds",
+    title: "Concy's upside-down triangles",
+    cards: [
+      { id: "kind-down-1", classId: "triangle", tag: "upside down", doodle: turn(vary(TRIANGLE, 8501, { ...KID_HAND, rot: 0.1 }), Math.PI) },
+      { id: "kind-down-2", classId: "triangle", tag: "upside down", doodle: turn(vary(TRIANGLE, 8502, { ...KID_HAND, rot: 0.1 }), Math.PI) },
+    ],
+  },
   // The visitor's sheet: drawings made by somebody who is NOT the child.
   //
   // Lessons 8-10 ask "does my exhibit work for other people?" and a child

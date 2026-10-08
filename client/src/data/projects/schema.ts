@@ -1142,7 +1142,7 @@ const DoodleClass = z.object({
 }).strict();
 export const DoodleConfig = z
   .object({
-    mode: z.enum(["demo", "learn", "test", "evidence", "compare", "audit", "trick"]),
+    mode: z.enum(["demo", "learn", "test", "evidence", "compare", "audit", "trick", "fix"]),
     /** exactly two groups — the module's whole point is a two-label learner */
     classes: z.array(DoodleClass).length(2),
     /** demo: the prepared teacher pack (lib/trainer/packs.ts) */
@@ -1182,10 +1182,20 @@ export const DoodleConfig = z
     /** test: Lesson 4's game. A wrong guess is "🎉 You fooled it!" and is
      *  collected onto the Tricky List (no "Not tricky"). Needs tricky. */
     fool: z.literal(true).optional(),
+    /** fix (Lesson 5): "before" runs the child's still-tricky drawings on their
+     *  AI; "after" runs the same ones again (from `beforeTask`) after teaching. */
+    phase: z.enum(["before", "after"]).optional(),
+    beforeTask: z.string().min(1).max(64).optional(),
     /** learn: after the child adds a card to THIS group, ask this yes/no
      *  question ("Does your new triangle point down?"). "Not yet" takes the
      *  card back out so they can draw the one the step asked for. */
-    confirmAdd: z.object({ classId: z.string().min(1), question: z.string().min(1).max(60) }).strict().optional(),
+    confirmAdd: z.object({ classId: z.string().min(1), question: z.string().min(1).max(60),
+      /** picture answers instead of Yes / Not yet ("▽ Yes, down" / "△ No, up") */
+      yes: z.string().min(1).max(24).optional(), no: z.string().min(1).max(24).optional() }).strict().optional(),
+    /** learn, save-only: Concy's new-kind cards (a pack) the child may put in
+     *  a tray, and how many new cards of `classId` this lesson needs (Lesson 5,
+     *  "Teach a new kind"). `label` names them for the child. */
+    kinds: z.object({ pack: z.string().min(1), need: z.number().int().positive().max(6), classId: z.string().min(1), label: z.string().min(1).max(32) }).strict().optional(),
     /** compare / audit: fresh tests required after the retest / the audit (default 2) */
     fresh: z.number().int().nonnegative().max(4).optional(),
     /** pinned at 1 for this module: the child's mental model is
@@ -1203,6 +1213,10 @@ export const DoodleConfig = z
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "tray is for demo (the cards to predict on) or trick (Concy's tricky cards)", path: ["tray"] });
     if (c.mode === "trick" && !c.tray)
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "a trick board needs its tray of tricky cards", path: ["tray"] });
+    if ((c.phase || c.beforeTask) && c.mode !== "fix")
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "phase/beforeTask are fix-only", path: ["phase"] });
+    if (c.mode === "fix" && c.phase === "after" && !c.beforeTask)
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "an 'after' fix board names its beforeTask", path: ["beforeTask"] });
     if (c.fool && (c.mode !== "test" || !c.tricky))
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "fool is a test-mode game and needs tricky", path: ["fool"] });
     if (c.mode !== "learn" && (c.minPerClass !== undefined || c.teach !== undefined))
@@ -1221,6 +1235,8 @@ export const DoodleConfig = z
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "declare is test-only and needs expects (each slot asks for a shape)", path: ["declare"] });
     if (c.tricky && c.mode !== "test")
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "tricky is test-only", path: ["tricky"] });
+    if (c.kinds && (c.mode !== "learn" || c.teach !== false))
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "kinds is a save-only learn step (Teach comes after)", path: ["kinds"] });
     if (c.review && (c.mode !== "learn" || c.teach !== false))
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "review is a learn step with teach: false (it comes before Teach)", path: ["review"] });
     if (c.predict && c.mode !== "test")

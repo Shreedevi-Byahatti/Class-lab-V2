@@ -66,13 +66,13 @@
     },
     {
       "n": 5,
-      "title": "The Mixed-Up Tray",
-      "concept": "Labels Are Choices",
-      "summary": "A card can sit in the wrong tray. A wobbly drawing is not a wrong label. You audit your own tray and fix only what needs fixing.",
+      "title": "Fix It!",
+      "concept": "A New Kind",
+      "summary": "More kinds of teaching cards make your AI better. You run a tricky drawing before, teach a new kind, run it after, and stamp it fixed.",
       "objectives": [
-        "Find a misplaced card",
-        "Check your own labels",
-        "Teach again only if something changed"
+        "Run the tricky drawings before a fix",
+        "Teach a new kind of card, then teach again",
+        "Test the same drawings after, and stamp only what is fixed"
       ],
       "status": "open",
       "projectId": "doodle-l5-mixed-up-tray"

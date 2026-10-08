@@ -122,13 +122,12 @@ export function checkExplained(lessons, terms = TERMS, banned = BANNED) {
  * above keeps covering the rest until then. One name per thing ("my AI",
  * "teaching cards"), no adult words at all, short sentences, and a mentor line
  * that fits the two-line bubble in the slide band (ConceptBeats `mentor`). */
-export const REDESIGNED = new Set(["doodle-l1-two-jobs", "doodle-l2-teach-it", "doodle-l3-tester", "doodle-l4-which-way-up"]);
+export const REDESIGNED = new Set(["doodle-l1-two-jobs", "doodle-l2-teach-it", "doodle-l3-tester", "doodle-l4-which-way-up", "doodle-l5-mixed-up-tray"]);
 /** Mid-rewrite only: a legacy term whose defining lesson has been rewritten
  *  while a later, not-yet-rewritten lesson still uses it. Each entry names the
  *  rewrite that removes it; the list must be empty when the module ships. */
 export const WAIVED_DURING_REWRITE = {
-  exhibit: "defined in the old L1; L5 (person-in-charge) still uses it until L5 is rewritten",
-  version: "defined in the old L4; the old L5 (mixed-up tray) still uses it until L5 is rewritten",
+  exhibit: "defined in the old L1; the old L6 (mystery, person-in-charge step) still uses it until L6 is rewritten",
 };
 
 export const BANNED_G1 = {

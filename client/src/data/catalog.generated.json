@@ -1495,18 +1495,20 @@
     },
     {
       "id": "doodle-l5-mixed-up-tray",
-      "title": "Lesson 5 · The Mixed-Up Tray",
-      "subtitle": "A card can sit in the wrong tray. A wobbly drawing is not a wrong label. You audit your own tray and fix only what needs fixing.",
+      "title": "Lesson 5 · Fix It!",
+      "subtitle": "More kinds of teaching cards make your AI better. Fix a Tricky List entry and stamp it.",
       "ageBand": "1-2",
       "estimatedMinutes": 45,
       "thumbnail": "/tiny/doodle/l5-1.webp",
       "stage": "doodle",
       "sidebarMode": "stepFocus",
       "status": "published",
-      "taskCount": 8,
+      "taskCount": 6,
       "concepts": [
-        "label-is-a-choice",
-        "saving-vs-teaching"
+        "honest-record",
+        "saving-vs-teaching",
+        "teaching-example",
+        "useful-variation"
       ],
       "memberships": [
         {
@@ -2517,11 +2519,6 @@
     "input-vs-output": {
       "title": "Input vs. Output",
       "category": "engineering",
-      "level": "basic"
-    },
-    "label-is-a-choice": {
-      "title": "A Label Is a Choice",
-      "category": "ml-basics",
       "level": "basic"
     },
     "law-of-large-numbers": {

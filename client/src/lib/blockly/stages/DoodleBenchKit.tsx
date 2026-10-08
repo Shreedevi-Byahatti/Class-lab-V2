@@ -155,6 +155,17 @@ export function MemoryNote({ world, a, b }: { world: DoodleWorld; a: DoodleClass
   );
 }
 
+/* ── the child's trays ──────────────────────────────────────────────────── */
+/** Packs whose cards a child may put in THEIR OWN trays (Lesson 5's
+ *  upside-down triangles from Concy). Every other prepared card is Concy's AI's,
+ *  never the child's. */
+export const KIND_PACKS = new Set(["doodle-l5-kinds"]);
+/** The teaching cards in the child's trays, across the module. */
+export function trayCards(world: DoodleWorld): DoodleCard[] {
+  return [...world.cards.values()].filter((c) => c.drawnAs === "train" && !c.retiredAt
+    && (c.source === "child" || (c.source === "prepared" && !!c.pack && KIND_PACKS.has(c.pack.id))));
+}
+
 /* ── whose AI is on the bench ──────────────────────────────────────────── */
 /** One name per thing (redesign Part A): Lesson 1 plays with Concy's
  *  ready-made AI, every later board with the child's own. Read from the

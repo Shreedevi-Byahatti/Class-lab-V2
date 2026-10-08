@@ -308,6 +308,13 @@ game) · **Check** (quiz) · **Celebrate**.
   - wrong-tray drops are caught (L4-02);
   - the step requires something added in this lesson (L4-10).
 - **Catch-up:** no Tricky List entry from L4 → run Concy's ▽ card first and add it.
+- **Proven (2026-10-08, `lib/doodle/fixKinds.test.ts`):** two of Concy's new-kind cards (`doodle-l5-kinds`, different
+  drawings from L4's trick cards) turn the L4 upside-down trick from ⭕ into 🔺 on both upright-only AIs, and break no
+  circle. Played on a child's own AI: Before ❌ ❌ ❌ → After ✅ ✅ ✅.
+- **As built:** "Before" and "After" are one board in two phases (`mode: "fix"`). The "back to step 3" loop is
+  inline on the After board ("Almost! Add one more kind": draw, put it in, Teach, run again, at most twice, then
+  "still tricky, we'll keep trying"), so the child never has to navigate backwards. The stamp is a press the child
+  makes, and only entries the record shows right are stamped.
 
 ---
 

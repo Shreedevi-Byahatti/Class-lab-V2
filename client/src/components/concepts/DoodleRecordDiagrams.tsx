@@ -34,12 +34,14 @@ export function useDoodleWorld(projectId?: string): DoodleWorld {
 
 /** Per lesson: which board's tries to show, whose Tricky List to count, and
  *  whether to show the trays the child's AI was taught with. */
-const CELEBRATE: Record<string, { boards: string[]; owner: "concy" | "mine"; trays?: true; newTricky?: true; foolIsWin?: true }> = {
+const CELEBRATE: Record<string, { boards: string[]; owner: "concy" | "mine"; trays?: true; newTricky?: true; foolIsWin?: true; fix?: { before: string; after: string } }> = {
   "doodle-l1-two-jobs": { boards: ["try-your-own-drawing"], owner: "concy" },
   "doodle-l2-teach-it": { boards: ["first-guesses"], owner: "mine", trays: true },
   "doodle-l3-tester": { boards: ["four-fair-tries"], owner: "mine" },
   // Lesson 4 is a game: fooling the AI is the win, so a fool reads 🎉, not ❌
   "doodle-l4-which-way-up": { boards: ["trick-cards", "draw-tricks"], owner: "mine", newTricky: true, foolIsWin: true },
+  // Lesson 5: each drawing's BEFORE → AFTER, and the ✅ Fixed stamp only where the record says fixed
+  "doodle-l5-mixed-up-tray": { boards: ["after"], owner: "mine", fix: { before: "before", after: "after" } },
 };
 
 const mark = (t: Trial) => (t.judgment === "matches" ? "✅" : t.judgment === "unclear" ? "🤷" : "❌");
@@ -68,6 +70,28 @@ function Celebrate({ projectId }: { projectId?: string }) {
   const testedSource = world.models.find((m) => m.id === tries[0].modelId)?.source;
   const owner = testedSource === "prepared" ? "concy" : testedSource === "child" ? "mine" : spec.owner;
   const trickyCount = world.tricky.filter((e) => e.owner === owner).length;
+  if (spec.fix) {
+    const fix = spec.fix;
+    const inLesson = [...world.trialsByModel.values()].flat().filter((t) => t.lessonId === projectId);
+    const last = (cardId: string, task: string) => inLesson.filter((t) => t.cardId === cardId && t.taskId === task).sort((x, y) => y.at - x.at)[0];
+    const cards = [...new Set(inLesson.filter((t) => t.taskId === fix.before && t.cardId).map((t) => t.cardId!))];
+    const icon = (t?: Trial) => (!t ? "…" : t.judgment === "matches" ? "✅" : "❌");
+    return (
+      <div className="flex flex-wrap justify-center gap-2" data-testid="doodle-celebrate">
+        {cards.map((id) => {
+          const cd = world.cards.get(id);
+          const fixed = world.tricky.find((e) => e.cardId === id)?.status === "fixed";
+          return (
+            <div key={id} data-testid="doodle-celebrate-fix" style={{ ...CARD, display: "flex", flexDirection: "column", alignItems: "center", gap: 4, borderColor: fixed ? "#34d399" : "#e9e2f7" }}>
+              <PixelThumb pixels={cd ? cardPixels(cd) : null} size={64} />
+              <span style={{ fontWeight: 900, fontSize: 15, color: INK }}>{icon(last(id, fix.before))} → {icon(last(id, fix.after))}</span>
+              <span style={{ fontWeight: 900, fontSize: 13, color: fixed ? "#065f46" : "#9a3412" }}>{fixed ? "✅ Fixed!" : "🤔 Still tricky"}</span>
+            </div>
+          );
+        })}
+      </div>
+    );
+  }
   const ds = spec.trays ? world.currentDataset : null;
   const taught = (cls: string) => (ds ? ds.cardIds.filter((id) => ds.labels[id] === cls).map((id) => world.cards.get(id)).filter(Boolean) : []);
   return (

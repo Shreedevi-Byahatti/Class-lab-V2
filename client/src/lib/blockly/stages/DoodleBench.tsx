@@ -37,9 +37,10 @@ import { TrickyChip, TrickyDecision, TrickyListModal } from "./DoodleTrickyList"
 import { TeachDesk, type TeachState } from "./DoodleTeachMoment";
 import { TrayReview } from "./DoodleTrayReview";
 import { TrickCards } from "./DoodleTrickCards";
+import { FixBoard } from "./DoodleFixBoard";
 import type { DoodleLedger, Judgment } from "@/lib/doodle/types";
 import { DOODLE_LESSON_ORDER, LEARNER_TOOL_NAME } from "@/lib/doodleWorld";
-import { BIG, CARD, ConcySays, GHOST, GREEN, INK, MUTED, MemoryNote, OFF, Pill, PixelThumb, PredictRow, TrialStrip, YouSaidItSaid, aiNameFor, benchOwner, cardPixels, makeApply, modelExamples, refusal, sameSet, type ModeProps } from "./DoodleBenchKit";
+import { BIG, CARD, ConcySays, GHOST, GREEN, INK, MUTED, MemoryNote, OFF, Pill, PixelThumb, PredictRow, TrialStrip, YouSaidItSaid, aiNameFor, benchOwner, trayCards, cardPixels, makeApply, modelExamples, refusal, sameSet, type ModeProps } from "./DoodleBenchKit";
 import { AuditMode, CompareMode, EvidenceMode } from "./DoodleBenchMore";
 
 export { cardPixels, modelExamples, LEARNER_TOOL_NAME };
@@ -98,6 +99,7 @@ export function DoodleBench({ config, ledger, siblings, onLedger, taskId, onWin,
       {config.mode === "learn" && (config.review ? <TrayReview {...mp} /> : <LearnMode {...mp} />)}
       {config.mode === "test" && <TestMode {...mp} />}
       {config.mode === "trick" && <TrickCards {...mp} />}
+      {config.mode === "fix" && <FixBoard {...mp} />}
       {config.mode === "demo" && <DemoMode {...mp} />}
       {config.mode === "evidence" && <EvidenceMode {...mp} />}
       {config.mode === "compare" && <CompareMode {...mp} />}
@@ -117,29 +119,46 @@ export function DoodleBench({ config, ledger, siblings, onLedger, taskId, onWin,
 }
 
 /* ── LEARN: draw → pick the group → save; Teach ─────────────────────────── */
-function LearnMode({ config, ledger, world, apply, a, b, classOrder, win, setNote }: ModeProps) {
+function LearnMode({ config, ledger, world, apply, a, b, classOrder, classOf, win, setNote }: ModeProps) {
   const [strokes, setStrokes] = useState<Stroke[]>([]);
   const [teaching, setTeaching] = useState(false);
   const min = config.minPerClass ?? 4;
   const canTeach = config.teach !== false;
   // the whole module's active training cards: this lesson's plus earlier lessons'
-  const active = [...world.cards.values()].filter((c) => c.drawnAs === "train" && c.source === "child" && !c.retiredAt);
+  const active = trayCards(world);
   const byClass = (id: string) => active.filter((c) => c.intendedClassId === id);
   const ready = byClass(a.id).length >= min && byClass(b.id).length >= min;
   const pixels = useMemo(() => strokesToPixels(strokes), [strokes]);
   const blank = strokes.length === 0 || isBlank(pixels);
   const taughtCurrent = !!world.currentDataset && sameSet(world.currentDataset.cardIds, active.map((c) => c.id)) && world.currentModel?.source === "child";
 
-  useEffect(() => {
-    const drawn = byClass(a.id).length >= min && byClass(b.id).length >= min;
-    win(canTeach ? drawn && taughtCurrent : drawn);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active.length, taughtCurrent]);
-
   // confirmAdd: the card we just added and are asking about ("Does your new
   // triangle point down?"). Teach waits until the child answers.
   const [asking, setAsking] = useState<string | null>(null);
+  // config.kinds (Lesson 5): Concy's new-kind cards the child may put in a
+  // tray, and how many new cards of that kind this step needs. A card counts
+  // once it sits in the right tray in THIS lesson (own drawings only after the
+  // picture answer said yes).
+  const kinds = config.kinds;
+  const kindPack = kinds ? getPack(kinds.pack) : undefined;
+  const [pickedKind, setPickedKind] = useState<string | null>(null);
+  const placedKind = (cardId: string) => active.some((c) => c.pack?.cardId === cardId && c.lessonId === ledger.lessonId);
+  const kindsHere = kinds ? active.filter((c) => c.lessonId === ledger.lessonId && c.intendedClassId === kinds.classId && c.id !== asking).length : 0;
+  const kindsDone = !kinds || kindsHere >= kinds.need;
+
+  useEffect(() => {
+    const drawn = byClass(a.id).length >= min && byClass(b.id).length >= min;
+    win(canTeach ? drawn && taughtCurrent : drawn && kindsDone && !asking);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active.length, taughtCurrent, kindsDone, asking]);
+
   const save = (classId: string) => {
+    if (pickedKind && kinds && kindPack) {
+      // Concy's card: its shape is known, so a wrong tray is caught kindly
+      if (classId !== kinds.classId) { setNote(`Is that a ${classOf(classId)?.label.toLowerCase()}? Look at it again.`); return; }
+      if (apply(addCard(ledger, { source: "prepared", drawnAs: "train", intendedClassId: classId, pack: { id: kindPack.id, cardId: pickedKind } }))) { setPickedKind(null); setNote(null); }
+      return;
+    }
     if (blank) { setNote("Add a drawing first."); return; }
     const r = apply(addCard(ledger, { source: "child", drawnAs: "train", intendedClassId: classId, b64: packPixels(pixels) }));
     if (r) { setStrokes([]); setNote(null); if (config.confirmAdd?.classId === classId) setAsking(r.id); }
@@ -185,8 +204,8 @@ function LearnMode({ config, ledger, world, apply, a, b, classOrder, win, setNot
           <div style={{ fontWeight: 900, fontSize: 14, color: "#5b3d12" }}>{cls.emoji} {cls.label} tray</div>
         </div>
         <div style={{ fontWeight: 900, fontSize: 13, color: full ? "#065f46" : "#7c5a24" }}>{full ? `✓ ${cards.length}` : `${cards.length} of ${min}`}</div>
-        <button type="button" aria-label={`Put it in the ${cls.label} tray`} disabled={blank} onClick={() => save(cls.id)}
-          style={{ ...BIG, alignSelf: "stretch", minHeight: 44, fontSize: 15, padding: "0 10px", ...(blank ? OFF : {}) }}>⬇ Put it in</button>
+        <button type="button" aria-label={`Put it in the ${cls.label} tray`} disabled={blank && !pickedKind} onClick={() => save(cls.id)}
+          style={{ ...BIG, alignSelf: "stretch", minHeight: 44, fontSize: 15, padding: "0 10px", ...(blank && !pickedKind ? OFF : {}) }}>⬇ Put it in</button>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 48px)", gap: 14, justifyContent: "center", marginTop: 6 }}>
           {cards.map((c) => (
             <div key={c.id} data-fly-card={c.id} style={{ position: "relative" }}>
@@ -225,9 +244,26 @@ function LearnMode({ config, ledger, world, apply, a, b, classOrder, win, setNot
           <TeachDesk cards={active} state={teachState} remembered={remembered} playKey={playKey} concy={concyLine}
             left={tray(a)} right={tray(b)} teachButton={teachButton} />
         ) : (
-          // a save-only step (L2 s3): the trays, no box yet
+          // a save-only step (L2 s3, L5 "teach a new kind"): the trays, no box yet
           <div className="flex flex-col gap-3" style={{ ...CARD, flex: 1, minWidth: 300, background: "#fffaf0", borderColor: "#f1e3c6" }}>
-            <div className="flex justify-center"><ConcySays text="Fill the trays. Teaching comes next." /></div>
+            <div className="flex justify-center">
+              <ConcySays testId="doodle-kinds-concy" pose={kinds && kindsDone ? "wave" : "neutral"}
+                text={!kinds ? "Fill the trays. Teaching comes next."
+                  : kindsDone ? `${kinds.need} new ${kinds.label} in the tray! Teaching comes next.`
+                  : `Put ${kinds.need} ${kinds.label} in the ${classOf(kinds.classId)?.emoji} tray. ${Math.min(kindsHere, kinds.need)} of ${kinds.need}`} />
+            </div>
+            {kindPack && kindPack.cards.some((c) => !placedKind(c.id)) && (
+              <div className="flex items-center gap-3 flex-wrap justify-center" data-testid="doodle-kind-cards">
+                <span style={{ fontWeight: 900, color: INK }}>Concy's cards:</span>
+                {kindPack.cards.filter((c) => !placedKind(c.id)).map((c) => (
+                  <button type="button" key={c.id} aria-label={`Concy's card, ${c.tag ?? "a drawing"}`} onClick={() => { setPickedKind(pickedKind === c.id ? null : c.id); setNote(null); }}
+                    style={{ background: "none", border: "none", padding: 0, cursor: "pointer", borderRadius: 12, boxShadow: pickedKind === c.id ? "0 0 0 4px #7c3aed" : "none" }}>
+                    <PixelThumb pixels={rasterize(c.doodle)} size={56} />
+                  </button>
+                ))}
+                <span style={{ fontWeight: 800, fontSize: 13, color: MUTED }}>{pickedKind ? "Now tap a tray's Put it in." : "Tap one, or draw your own."}</span>
+              </div>
+            )}
             <div className="flex justify-center flex-wrap" style={{ gap: 14 }}>{tray(a)}{tray(b)}</div>
           </div>
         )}
@@ -235,8 +271,8 @@ function LearnMode({ config, ledger, world, apply, a, b, classOrder, win, setNot
       {asking && config.confirmAdd && (
         <div role="status" data-testid="doodle-confirm-add" style={{ ...CARD, display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", background: "#fff7ed" }}>
           <span style={{ fontWeight: 900, fontSize: 15, color: INK }}>🤔 {config.confirmAdd.question}</span>
-          <button type="button" style={GREEN} onClick={() => answer(true)}>✅ Yes</button>
-          <button type="button" style={GHOST} onClick={() => answer(false)}>✏️ Not yet</button>
+          <button type="button" data-testid="doodle-confirm-yes" style={GREEN} onClick={() => answer(true)}>{config.confirmAdd.yes ?? "✅ Yes"}</button>
+          <button type="button" data-testid="doodle-confirm-no" style={GHOST} onClick={() => answer(false)}>{config.confirmAdd.no ?? "✏️ Not yet"}</button>
         </div>
       )}
     </div>

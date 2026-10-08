@@ -265,23 +265,37 @@ for (const pts of [trianglePts(0.5, 0.5, 0.3, Math.PI / 2), trianglePts(0.5, 0.5
 check("L4: two own tricks checked wins the step", wins.includes("draw-tricks"));
 await shot("l4-draw-tricks");
 
-// ── 7. LESSON 5 · audit my tray, no changes needed, two fresh tests ────────────
-await open("audit-my-tray");
-const rows = await page.getByRole("button", { name: /Looks right/ }).count();
-check("L5: every training card is listed for review", rows === 8, `${rows} rows`);
-for (let i = 0; i < rows; i++) await page.getByRole("button", { name: /Looks right/ }).first().click();
-check("L5: a clean audit can be finished", /Finish my audit \(no changes needed\)/.test(await page.getByTestId("doodle-audit-finish").innerText()));
-await page.getByTestId("doodle-audit-finish").click();
-await page.getByTestId("doodle-audit-done").waitFor({ timeout: 5000 });
-check("L5: the audit result is truthful", /checked 8 examples\. No changes were needed/.test(await page.getByTestId("doodle-audit-done").innerText()));
-for (const pts of [circlePts(0.53, 0.49, 0.26, 26), trianglePts(0.49, 0.54, 0.29, -Math.PI / 2 - 0.08)]) {
-  await stroke("doodle-test-pad", pts); await guessNow(); await page.getByTestId("doodle-verdict").waitFor();
-  await btn(/Yes, it matches|Not what I drew/).first().click();
-  if (await btn(/^⭕ Circle$|^🔺 Triangle$/).count()) await btn(pts.length === 4 ? /Triangle$/ : /Circle$/).click();
-  await page.waitForTimeout(200);
+// ── 7. LESSON 5 · Fix It! before → a new kind → teach again → after + stamp ──
+await open("before");
+check("L5: the Tricky List drawings are offered to run again", (await page.getByTestId("doodle-fix-before").count()) === 1);
+await page.getByTestId("doodle-fix-run").click(); await page.waitForTimeout(300);
+check("L5: running them records the Before row and wins the step", wins.includes("before") && /Before/.test(await page.getByTestId("doodle-fix-before").innerText()));
+await open("teach-a-new-kind");
+check("L5: Concy's new-kind cards are offered", (await page.getByTestId("doodle-kind-cards").count()) === 1);
+await page.getByRole("button", { name: /^Concy's card/ }).first().click();
+await btn(/Put it in the Circle tray/).click(); await page.waitForTimeout(150);
+check("L5: an upside-down triangle put in the circle tray is caught", /Is that a circle\? Look at it again\./.test(await page.locator("body").innerText()));
+await btn(/Put it in the Triangle tray/).click(); await page.waitForTimeout(150);
+await page.getByRole("button", { name: /^Concy's card/ }).first().click();
+await btn(/Put it in the Triangle tray/).click(); await page.waitForTimeout(250);
+check("L5: two new-kind cards in the triangle tray win the step", wins.includes("teach-a-new-kind"));
+await open("teach-again");
+await page.getByTestId("doodle-teach").click(); await page.waitForTimeout(2600);
+check("L5: teach again: it remembers 10 drawings", /Your AI remembers 10 drawings!/.test(await page.getByTestId("doodle-teach-concy").innerText()));
+await open("after");
+await page.getByTestId("doodle-fix-run").click(); await page.waitForTimeout(300);
+const afterText = await page.getByTestId("doodle-fix-after").innerText();
+check("L5: Before and After are shown side by side", /Before/.test(afterText) && /After/.test(afterText));
+await page.getByTestId("doodle-fix-stamp").click(); await page.waitForTimeout(300);
+for (let tries = 0; tries < 2 && (await page.getByTestId("doodle-fix-retry").count()); tries++) {
+  // still tricky: add one more kind right here, teach, run again
+  await stroke("doodle-fix-pad", trianglePts(0.5, 0.5, 0.3, Math.PI / 2));
+  await btn(/Put it in the 🔺 tray/).click(); await page.getByTestId("doodle-fix-teach").click(); await page.waitForTimeout(400);
+  if (await page.getByTestId("doodle-fix-stamp").count()) { await page.getByTestId("doodle-fix-stamp").click(); await page.waitForTimeout(300); }
 }
-check("L5: two fresh tests after the audit win the step", wins.includes("audit-my-tray"));
-await shot("l5-audit");
+check("L5: the ✅ stamp follows the record", (await page.getByTestId("doodle-fix-stamped").count()) === 1 || (await page.getByTestId("doodle-fix-honest").count()) === 1);
+check("L5: the after step is done", wins.includes("after"));
+await shot("l5-fixed");
 
 // ── 8. LESSON 6 · mystery drawings: a two-name learner still answers ──────────
 await open("mystery-trials");
