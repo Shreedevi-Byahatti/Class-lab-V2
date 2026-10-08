@@ -116,6 +116,17 @@ const check = (name, pass, detail = "") => results.push({ name, pass: !!pass, de
   check("api.tools/image unauth → 401 (image route mounted, auth path alive)", r.status === 401, `HTTP ${r.status}: ${r.text.slice(0, 80)}`);
 }
 
+// ── 2c. The LESSON-AI routes mounted and are guarded (Quiz Master live AI;
+//       deploy-affecting). Unauthenticated → 401, never 500 (boot crash) and
+//       never 200 (open spend on a paid model).
+for (const path of ["/api/play/ai/lesson", "/api/ai/lesson"]) {
+  const r = await http("POST", path, {
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ projectId: "agent-l1-full-command", taskId: "x", kind: "text", prompt: "hi" }),
+  });
+  check(`api${path.replace("/api", "")} unauth → 401 (route mounted, guarded)`, r.status === 401, `HTTP ${r.status}: ${r.text.slice(0, 80)}`);
+}
+
 // ── 3. The STUDENT path runs — a junk play token is a clean 4xx, never 500.
 {
   const r = await http("POST", "/api/play/hello", {

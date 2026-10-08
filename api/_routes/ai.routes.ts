@@ -4,6 +4,8 @@ import { requireAuth } from "../_utils/auth.js";
 import { expandImagePrompt, generateCode, explainError, chat } from "../_generation/aiAssist.js";
 import { getEffectiveKey } from "../_utils/userKeys.js";
 import { reserveTeacherAi } from "../_utils/limits.js";
+import { handleLessonAi } from "../_utils/lessonAi.js";
+import { serverDeps, logTeacherLessonAi } from "../_utils/lessonAiDeps.js";
 
 const router = Router();
 
@@ -25,6 +27,21 @@ async function teacherAiGate(req: any, res: any): Promise<boolean> {
 async function openaiKeyFor(userId: string): Promise<string> {
   return getEffectiveKey(userId, "openai_key", "OPENAI_API_KEY");
 }
+
+// POST /api/ai/lesson — live AI inside a Quiz Master lesson, for teachers and
+// the teacher preview. Same handler as /api/play/ai/lesson; not gated by
+// LESSON_AI_LIVE (teachers preview before launch), with its own hourly limit.
+router.post("/lesson", requireAuth, async (req, res) => {
+  try {
+    const key = await openaiKeyFor(req.userId!);
+    const o = await handleLessonAi(req.body, { role: "teacher", userId: req.userId! }, serverDeps(key || undefined));
+    if (o.log) logTeacherLessonAi(req.userId!, o.log);
+    res.status(o.http).json(o.body);
+  } catch (e: any) {
+    console.error("[lesson-ai] teacher route failed:", e?.message ?? e);
+    res.status(500).json({ error: "lesson AI failed" });
+  }
+});
 
 // POST /api/ai/prompt — expand a short description into a rich image/video prompt
 const PromptBody = z.object({

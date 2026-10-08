@@ -35,6 +35,10 @@ export const FLAG_DEFAULTS = {
   WIPE_GUARD_ENFORCE: false,
   PROJECTID_ENFORCE: false,
   ENTITLEMENT_ENFORCE: false,
+  /** Quiz Master: students' live AI calls in lessons (off = the recorded check
+   *  run only). Row inserted by migration 022; absent row = off. Teachers'
+   *  preview calls are not gated by it. */
+  LESSON_AI_LIVE: false,
 } as const;
 
 export type FlagKey = keyof typeof FLAG_DEFAULTS;

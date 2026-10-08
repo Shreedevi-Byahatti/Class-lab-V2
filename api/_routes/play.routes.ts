@@ -29,6 +29,8 @@ import {
 } from "../_utils/studentCredits.js";
 import { chargeAi, refundAi, withDeadline, NOT_ENOUGH_CREDITS, CHAT_DEADLINE_MS, IMAGE_DEADLINE_MS, type AiCharge } from "../_utils/aiCharge.js";
 import { CREDIT_OPS } from "../_utils/creditCosts.js";
+import { handleLessonAi } from "../_utils/lessonAi.js";
+import { serverDeps, logStudentLessonAi } from "../_utils/lessonAiDeps.js";
 
 const HOUR = 60 * 60 * 1000;
 // Kid-friendly cap message — the worker surfaces `error` to the stage.
@@ -555,6 +557,27 @@ router.post("/ai/image", requireStudent, async (req, res) => {
     }
     console.error("[/api/play/ai/image] error:", raw);
     res.status(400).json({ error: msg });
+  }
+});
+
+// ── POST /api/play/ai/lesson — live AI inside a Quiz Master lesson ──────
+// Design: docs/ai-studio/g6-8/phase1-live-ai-design.md. One tested handler
+// (lessonAi.ts) decides everything; this route only supplies the student and
+// the server pieces, and logs a server-only "lesson_ai" event. An error STEP
+// (live off, budget, safety, timeout) is a 200: the child's program reads it.
+router.post("/ai/lesson", requireStudent, async (req, res) => {
+  try {
+    const s = req.student!;
+    const o = await handleLessonAi(
+      req.body,
+      { role: "student", studentId: s.id, classId: s.classId, type: s.type, projectId: s.projectId, unlockedProjects: s.unlockedProjects },
+      serverDeps(process.env.OPENAI_API_KEY),
+    );
+    if (o.log) logStudentLessonAi(s.id, o.log);
+    res.status(o.http).json(o.body);
+  } catch (e: any) {
+    console.error("[lesson-ai] student route failed:", e?.message ?? e);
+    res.status(500).json({ error: "lesson AI failed" });
   }
 });
 

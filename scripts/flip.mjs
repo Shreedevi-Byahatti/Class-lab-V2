@@ -28,7 +28,7 @@ const args = process.argv.slice(2);
 const has = (f) => args.includes(f);
 const val = (f) => { const i = args.indexOf(f); return i >= 0 ? args[i + 1] : undefined; };
 
-const KNOWN = ["CLASSROOM_CREATE_ADMIN_ONLY", "WIPE_GUARD_ENFORCE", "PROJECTID_ENFORCE", "ENTITLEMENT_ENFORCE"];
+const KNOWN = ["CLASSROOM_CREATE_ADMIN_ONLY", "WIPE_GUARD_ENFORCE", "PROJECTID_ENFORCE", "ENTITLEMENT_ENFORCE", "LESSON_AI_LIVE"];
 
 function env(staging) {
   const file = staging ? path.join(ROOT, ".env.staging") : path.join(ROOT, "api/.env");

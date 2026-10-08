@@ -850,6 +850,12 @@ export function apiGetRoomStudent(roomId: string, studentId: string) {
       };
       created_at: string;
     }[];
+    /** Live AI calls in Quiz Master lessons (server-only lesson_ai events,
+     *  newest first). Optional: older servers and the dev mock omit it. */
+    lessonAiEvents?: {
+      payload: { projectId?: string; taskId?: string; kind?: string; prompt?: string; reply?: string; outcome?: string };
+      created_at: string;
+    }[];
   }>("GET", `/api/rooms/${roomId}/students/${studentId}`);
 }
 

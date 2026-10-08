@@ -453,7 +453,18 @@ router.get("/:id/students/:studentId", async (req, res) => {
     .order("created_at", { ascending: true })
     .limit(300);
 
-  res.json({ student, progress: progress ?? null, quizEvents: quizEvents ?? [] });
+  // Live AI in Quiz Master lessons: every prompt and reply the child sent, for
+  // the teacher (ADR-003 D5.3). Same pattern and index as quizEvents; the
+  // server-only "lesson_ai" type cannot be written by a student.
+  const { data: lessonAiEvents } = await supabaseAdmin
+    .from("student_events")
+    .select("payload, created_at")
+    .eq("student_id", student.id)
+    .eq("type", "lesson_ai")
+    .order("created_at", { ascending: false })
+    .limit(200);
+
+  res.json({ student, progress: progress ?? null, quizEvents: quizEvents ?? [], lessonAiEvents: lessonAiEvents ?? [] });
 });
 
 // ── Teacher-in-room progress (separate from sandbox /api/state) ──────

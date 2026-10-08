@@ -30,6 +30,20 @@ type PeekData = {
     updated_at: string;
   } | null;
   quizEvents?: QuizEventPayload[];
+  /** Live AI calls in Quiz Master lessons (server-only lesson_ai events). */
+  lessonAiEvents?: LessonAiEventPayload[];
+};
+
+type LessonAiEventPayload = {
+  payload: {
+    projectId?: string;
+    taskId?: string;
+    kind?: string;
+    prompt?: string;
+    reply?: string;
+    outcome?: string;
+  };
+  created_at: string;
 };
 
 type QuizEventPayload = {
@@ -325,14 +339,24 @@ export function PeekPanel({
                  the mirror below would be a blank workspace on exactly the
                  steps the teacher is supposed to be watching. */
               <DoodlePeek extra={data?.progress?.extra} taskId={selectedTaskId} />
-            ) : isCodeLesson ? (
-              <div
-                className="rounded-lg flex items-center justify-center text-center text-[12px] px-4"
-                style={{ height: 520, background: "var(--ctp-mantle)", border: "1px solid var(--ctp-surface0)", color: "var(--ctp-overlay0)" }}
-              >
-                Live workspace preview isn't available for this lesson. Track progress above.
-              </div>
-            ) : (
+            ) : isCodeLesson ? (() => {
+              // Live AI calls on this step (Quiz Master lessons only; every
+              // other code lesson has none, so it renders exactly as before).
+              const aiCalls = (data?.lessonAiEvents ?? []).filter(
+                (e) => e.payload.taskId === selectedTaskId && e.payload.projectId === data?.progress?.project_id,
+              );
+              return (
+                <div className="flex flex-col gap-2">
+                  <div
+                    className="rounded-lg flex items-center justify-center text-center text-[12px] px-4"
+                    style={{ height: aiCalls.length ? 120 : 520, background: "var(--ctp-mantle)", border: "1px solid var(--ctp-surface0)", color: "var(--ctp-overlay0)" }}
+                  >
+                    Live workspace preview isn't available for this lesson. Track progress above.
+                  </div>
+                  <LessonAiCalls events={aiCalls} />
+                </div>
+              );
+            })() : (
               <>
                 <ReadOnlyBlocklyMirror
                   blocksJson={mirrorBlocks}
@@ -443,3 +467,37 @@ function QuizReview({ answers }: { answers: ({ beatIndex: number } & QuizEventPa
     </div>
   );
 }
+
+/** The child's live AI calls on this step: what they asked, what came back.
+ *  Collapsed by default: teachers often share their screen in class. */
+function LessonAiCalls({ events }: { events: LessonAiEventPayload[] }) {
+  if (events.length === 0) return null;
+  const label = (o?: string) =>
+    o === "ok" ? "" : o === "blocked_in" || o === "blocked_out" ? "blocked by the safety filter" : o === "off" ? "live AI was off" : o === "budget" ? "daily limit reached" : o ?? "";
+  return (
+    <details className="rounded-lg" style={{ background: "var(--ctp-mantle)", border: "1px solid var(--ctp-surface0)" }}>
+      <summary className="cursor-pointer px-3 py-2 text-[12px] font-bold" style={{ color: "var(--ctp-text)" }}>
+        AI calls on this step ({events.length})
+      </summary>
+      <div className="flex flex-col gap-2 px-3 pb-3">
+        {events.map((e, i) => (
+          <div key={i} className="rounded-md p-2 text-[12px]" style={{ border: "1px solid var(--ctp-surface0)" }}>
+            <div style={{ color: "var(--ctp-subtext0)" }}>
+              <b>Asked:</b> {e.payload.prompt || ","}
+            </div>
+            <div className="mt-1" style={{ color: "var(--ctp-text)" }}>
+              <b>Reply:</b> {e.payload.reply || <i>{label(e.payload.outcome) || "no reply"}</i>}
+            </div>
+            {e.payload.outcome && e.payload.outcome !== "ok" && e.payload.reply ? (
+              <div className="text-[10px] mt-1" style={{ color: "var(--ctp-overlay0)" }}>{label(e.payload.outcome)}</div>
+            ) : null}
+            <div className="text-[10px] mt-1" style={{ color: "var(--ctp-overlay0)" }}>
+              {new Date(e.created_at).toLocaleTimeString()}
+            </div>
+          </div>
+        ))}
+      </div>
+    </details>
+  );
+}
+
