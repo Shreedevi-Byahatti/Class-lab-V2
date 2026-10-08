@@ -36,6 +36,7 @@ import { assertedGroup, checkAgreesWithDeclaration, declarationFitsSlot, demoChe
 import { TrickyChip, TrickyDecision, TrickyListModal } from "./DoodleTrickyList";
 import { TeachDesk, type TeachState } from "./DoodleTeachMoment";
 import { TrayReview } from "./DoodleTrayReview";
+import { TrickCards } from "./DoodleTrickCards";
 import type { DoodleLedger, Judgment } from "@/lib/doodle/types";
 import { DOODLE_LESSON_ORDER, LEARNER_TOOL_NAME } from "@/lib/doodleWorld";
 import { BIG, CARD, ConcySays, GHOST, GREEN, INK, MUTED, MemoryNote, OFF, Pill, PixelThumb, PredictRow, TrialStrip, YouSaidItSaid, aiNameFor, benchOwner, cardPixels, makeApply, modelExamples, refusal, sameSet, type ModeProps } from "./DoodleBenchKit";
@@ -96,6 +97,7 @@ export function DoodleBench({ config, ledger, siblings, onLedger, taskId, onWin,
       {header}
       {config.mode === "learn" && (config.review ? <TrayReview {...mp} /> : <LearnMode {...mp} />)}
       {config.mode === "test" && <TestMode {...mp} />}
+      {config.mode === "trick" && <TrickCards {...mp} />}
       {config.mode === "demo" && <DemoMode {...mp} />}
       {config.mode === "evidence" && <EvidenceMode {...mp} />}
       {config.mode === "compare" && <CompareMode {...mp} />}
@@ -364,7 +366,7 @@ function TestMode({ config, ledger, world, apply, a, b, classOrder, classOf, win
         </div>
         <div className="flex flex-col gap-2" style={{ flex: 1, minWidth: 240 }}>
           {pending.length > 0 && !verdict ? (
-            <TrickyDecision trial={pending[0]} world={world} ledger={ledger} apply={apply} classOf={classOf} taskId={taskId} aiName={ai} />
+            <TrickyDecision trial={pending[0]} world={world} ledger={ledger} apply={apply} classOf={classOf} taskId={taskId} aiName={ai} fooled={!!config.fool} />
           ) : !verdict ? (
             <>
               <div style={{ fontWeight: 800, fontSize: 15, color: INK }}>{prompt ?? "Draw ONE new shape. Then ask for a guess."}</div>

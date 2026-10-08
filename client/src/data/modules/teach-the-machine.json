@@ -53,13 +53,13 @@
     },
     {
       "n": 4,
-      "title": "Not Every Drawing Looks the Same",
-      "concept": "Useful Variation",
-      "summary": "A triangle drawn upside down. Does the learner still know it? You add one example with a reason and compare before and after.",
+      "title": "Trick It!",
+      "concept": "Same Shape, New Way",
+      "summary": "Your AI only knows what it saw. You try to fool it with triangles pointing new ways, and collect every trick on the Tricky List.",
       "objectives": [
-        "Choose one thing to investigate",
-        "Add examples with a purpose",
-        "Tell a retest from a new test"
+        "See the same shape in a new way",
+        "Fool your AI on purpose, and guess first",
+        "Say why it was fooled: it never saw one"
       ],
       "status": "open",
       "projectId": "doodle-l4-which-way-up"

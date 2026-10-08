@@ -358,7 +358,7 @@ const DOODLE_L2: Onboarding = {
 const doodleDeck = (slides: typeof DOODLE_L3_SLIDES, chips: typeof DOODLE_L3_CONCEPT_CHIPS, titleEmoji: string, kicker: string, ctaLabel: string): Onboarding =>
   ({ slides, chips, titleEmoji, kicker, storyLabel: "The Doodle Studio", ctaLabel });
 const DOODLE_L3 = doodleDeck(DOODLE_L3_SLIDES, DOODLE_L3_CONCEPT_CHIPS, "🔍", "Test it with new drawings", "Open the test pad 🧪");
-const DOODLE_L4 = doodleDeck(DOODLE_L4_SLIDES, DOODLE_L4_CONCEPT_CHIPS, "🙃", "A triangle upside down. Does it know?", "Start the investigation 🔎");
+const DOODLE_L4 = doodleDeck(DOODLE_L4_SLIDES, DOODLE_L4_CONCEPT_CHIPS, "🙃", "Can a new way fool your AI?", "Try to fool it 🃏");
 const DOODLE_L5 = doodleDeck(DOODLE_L5_SLIDES, DOODLE_L5_CONCEPT_CHIPS, "🕵️", "A card in the wrong tray", "Open my tray 🔎");
 const DOODLE_L7 = doodleDeck(DOODLE_L7_SLIDES, DOODLE_L7_CONCEPT_CHIPS, "🧩", "Your drawings make worlds react", "Open BlockLab 🧩");
 const DOODLE_L8 = doodleDeck(DOODLE_L8_SLIDES, DOODLE_L8_CONCEPT_CHIPS, "🔧", "Someone else tries your creation", "Open my studio 🔧");

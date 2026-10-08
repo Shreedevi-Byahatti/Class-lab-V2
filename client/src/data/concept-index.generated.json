@@ -1560,54 +1560,40 @@
     "id": "doodle-l4-which-way-up",
     "tasks": [
       {
-        "id": "the-guest-draws-differently",
+        "id": "same-shape-new-way",
         "conceptIds": [
           "useful-variation"
         ]
       },
       {
-        "id": "more-ways-up",
-        "conceptIds": [
-          "useful-variation"
-        ]
-      },
-      {
-        "id": "before-test",
-        "conceptIds": [
-          "new-test",
-          "useful-variation",
-          "predict-then-run"
-        ]
-      },
-      {
-        "id": "what-might-help",
-        "conceptIds": [
-          "useful-variation"
-        ]
-      },
-      {
-        "id": "add-with-a-purpose",
+        "id": "trick-cards",
         "conceptIds": [
           "useful-variation",
-          "saving-vs-teaching"
+          "guess-then-check"
         ]
       },
       {
-        "id": "compare",
+        "id": "draw-tricks",
+        "conceptIds": [
+          "useful-variation",
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "why-fooled",
+        "conceptIds": [
+          "useful-variation"
+        ]
+      },
+      {
+        "id": "quick-check",
         "conceptIds": [
           "useful-variation",
           "honest-record"
         ]
       },
       {
-        "id": "exit-check",
-        "conceptIds": [
-          "honest-record",
-          "useful-variation"
-        ]
-      },
-      {
-        "id": "changed-for-a-reason",
+        "id": "tricky",
         "conceptIds": [
           "useful-variation",
           "honest-record"

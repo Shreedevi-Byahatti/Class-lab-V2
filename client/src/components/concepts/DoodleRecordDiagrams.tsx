@@ -34,10 +34,12 @@ export function useDoodleWorld(projectId?: string): DoodleWorld {
 
 /** Per lesson: which board's tries to show, whose Tricky List to count, and
  *  whether to show the trays the child's AI was taught with. */
-const CELEBRATE: Record<string, { boards: string[]; owner: "concy" | "mine"; trays?: true }> = {
+const CELEBRATE: Record<string, { boards: string[]; owner: "concy" | "mine"; trays?: true; newTricky?: true; foolIsWin?: true }> = {
   "doodle-l1-two-jobs": { boards: ["try-your-own-drawing"], owner: "concy" },
   "doodle-l2-teach-it": { boards: ["first-guesses"], owner: "mine", trays: true },
   "doodle-l3-tester": { boards: ["four-fair-tries"], owner: "mine" },
+  // Lesson 4 is a game: fooling the AI is the win, so a fool reads 🎉, not ❌
+  "doodle-l4-which-way-up": { boards: ["trick-cards", "draw-tricks"], owner: "mine", newTricky: true, foolIsWin: true },
 };
 
 const mark = (t: Trial) => (t.judgment === "matches" ? "✅" : t.judgment === "unclear" ? "🤷" : "❌");
@@ -87,11 +89,20 @@ function Celebrate({ projectId }: { projectId?: string }) {
           return (
             <div key={t.id} data-testid="doodle-celebrate-try" style={{ ...CARD, display: "flex", flexDirection: "column", alignItems: "center", gap: 4 }}>
               <PixelThumb pixels={card ? cardPixels(card) : null} size={64} />
-              <span style={{ fontWeight: 900, fontSize: 15, color: INK }}>It said {t.returned ? EMOJI[t.returned] ?? "?" : "?"} {mark(t)}</span>
+              <span style={{ fontWeight: 900, fontSize: 15, color: INK }}>It said {t.returned ? EMOJI[t.returned] ?? "?" : "?"} {spec.foolIsWin && t.judgment !== "matches" ? "🎉" : mark(t)}</span>
             </div>
           );
         })}
       </div>
+      {spec.newTricky && (() => {
+        const added = world.tricky.filter((e) => e.owner === owner && e.addedLessonId === projectId);
+        return added.length ? (
+          <div style={{ ...CARD, display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap", justifyContent: "center", background: "#fff7ed", borderColor: "#fed7aa" }} data-testid="doodle-celebrate-new-tricky">
+            <span style={{ fontWeight: 900, color: "#9a3412" }}>🤔 New on your Tricky List:</span>
+            {added.map((e) => { const cd = world.cards.get(e.cardId); return <PixelThumb key={e.id} pixels={cd ? cardPixels(cd) : null} size={40} />; })}
+          </div>
+        ) : null;
+      })()}
       <div style={{ ...CARD, textAlign: "center", fontWeight: 900, fontSize: 16, color: "#9a3412", background: "#fff7ed", borderColor: "#fed7aa" }} data-testid="doodle-celebrate-tricky">
         🤔 {owner === "concy" ? "Concy's Tricky List" : "Your Tricky List"}: {trickyCount} {trickyCount === 1 ? "drawing" : "drawings"}
       </div>

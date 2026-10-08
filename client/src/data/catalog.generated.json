@@ -1468,20 +1468,18 @@
     },
     {
       "id": "doodle-l4-which-way-up",
-      "title": "Lesson 4 · Not Every Drawing Looks the Same",
-      "subtitle": "A triangle upside down. Does the learner know it? Add one example with a reason and compare before and after.",
+      "title": "Lesson 4 · Trick It!",
+      "subtitle": "Your AI only knows what it saw. Can a triangle upside down fool it?",
       "ageBand": "1-2",
       "estimatedMinutes": 45,
       "thumbnail": "/tiny/doodle/l4-1.webp",
       "stage": "doodle",
       "sidebarMode": "stepFocus",
       "status": "published",
-      "taskCount": 8,
+      "taskCount": 6,
       "concepts": [
+        "guess-then-check",
         "honest-record",
-        "new-test",
-        "predict-then-run",
-        "saving-vs-teaching",
         "useful-variation"
       ],
       "memberships": [

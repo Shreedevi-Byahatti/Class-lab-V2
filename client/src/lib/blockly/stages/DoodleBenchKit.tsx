@@ -70,7 +70,7 @@ export function Pill({ children, tone = "#6d28d9", bg = "#f3ecff" }: { children:
 export function refusal(reason: string): string {
   if (reason === "training_full") return "The tray is full. Take one out first.";
   if (reason === "test_cards_full") return "The test pad is full for today.";
-  if (reason === "card_was_trained") return "This card already taught the learner. It stays.";
+  if (reason === "card_was_trained") return "This card already taught your AI. It stays.";
   if (reason === "tricky_full") return "Your Tricky List is full. Take one off first.";
   if (reason === "tricky_already_decided") return "You already decided about this one.";
   return "That did not save. Try again.";
@@ -121,7 +121,7 @@ export function TrialStrip({ world, modelId, taskId, classOf, title = "📓 What
             <div key={t.id} className="flex items-center gap-2" style={{ fontSize: 13, fontWeight: 700, color: MUTED, background: "#faf7ff", border: "2px solid #ece5fb", borderRadius: 12, padding: "6px 10px" }}>
               <PixelThumb pixels={card ? cardPixels(card) : null} size={40} />
               {/* a prediction stays next to the answer for good (undefined = not asked) */}
-              <span>{t.predicted !== undefined ? `You said ${t.predicted ? classOf(t.predicted)?.emoji ?? "?" : "🤷"} · ` : ""}It said {got?.emoji ?? "?"} · {judgmentWord(t.judgment)}{t.role === "tried-before" ? " · tried before" : ""}</span>
+              <span>{t.predicted !== undefined ? `You said ${t.predicted === "fooled" ? "👍" : t.predicted === "not-fooled" ? "👎" : t.predicted ? classOf(t.predicted)?.emoji ?? "?" : "🤷"} · ` : ""}It said {got?.emoji ?? "?"} · {judgmentWord(t.judgment)}{t.role === "tried-before" ? " · tried before" : ""}</span>
             </div>
           );
         })}

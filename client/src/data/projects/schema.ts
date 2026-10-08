@@ -1142,7 +1142,7 @@ const DoodleClass = z.object({
 }).strict();
 export const DoodleConfig = z
   .object({
-    mode: z.enum(["demo", "learn", "test", "evidence", "compare", "audit"]),
+    mode: z.enum(["demo", "learn", "test", "evidence", "compare", "audit", "trick"]),
     /** exactly two groups — the module's whole point is a two-label learner */
     classes: z.array(DoodleClass).length(2),
     /** demo: the prepared teacher pack (lib/trainer/packs.ts) */
@@ -1179,6 +1179,9 @@ export const DoodleConfig = z
     /** learn: the child's real trays, big, before Teach: tap a card to move it
      *  or take it out (with Undo), "All right" per tray (DoodleTrayReview). */
     review: z.literal(true).optional(),
+    /** test: Lesson 4's game. A wrong guess is "🎉 You fooled it!" and is
+     *  collected onto the Tricky List (no "Not tricky"). Needs tricky. */
+    fool: z.literal(true).optional(),
     /** learn: after the child adds a card to THIS group, ask this yes/no
      *  question ("Does your new triangle point down?"). "Not yet" takes the
      *  card back out so they can draw the one the step asked for. */
@@ -1194,8 +1197,14 @@ export const DoodleConfig = z
   .superRefine((c, ctx) => {
     if (c.mode === "demo" && (!c.seedPack || !c.tray))
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "doodle demo needs seedPack and tray", path: ["mode"] });
-    if (c.mode !== "demo" && (c.seedPack || c.tray))
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "seedPack/tray are demo-only (the child's model is their own cards)", path: ["seedPack"] });
+    if (c.mode !== "demo" && c.seedPack)
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "seedPack is demo-only (the child's model is their own cards)", path: ["seedPack"] });
+    if (c.tray && c.mode !== "demo" && c.mode !== "trick")
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "tray is for demo (the cards to predict on) or trick (Concy's tricky cards)", path: ["tray"] });
+    if (c.mode === "trick" && !c.tray)
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "a trick board needs its tray of tricky cards", path: ["tray"] });
+    if (c.fool && (c.mode !== "test" || !c.tricky))
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "fool is a test-mode game and needs tricky", path: ["fool"] });
     if (c.mode !== "learn" && (c.minPerClass !== undefined || c.teach !== undefined))
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "minPerClass/teach are learn-only", path: ["minPerClass"] });
     if (c.mode !== "test" && (c.tests !== undefined || c.prompts !== undefined))

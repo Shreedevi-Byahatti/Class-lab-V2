@@ -6,6 +6,10 @@
  *   doodle-tricky-tour        L2+ · the same, for the child's own AI
  *   doodle-what-happened      L3 · three sentences built from the child's OWN
  *                             row of tries; tap the true one
+ *   doodle-find-triangles     L4 · tap every triangle: up, down, sideways, tall
+ *                             (and not the two circles)
+ *   doodle-why-fooled         L4 · pick the reason it was fooled; a wrong pick
+ *                             shows the triangles in the child's REAL tray
  *
  * The list shown is the child's real one (lib/doodle/fold.ts); Concy's sample
  * entry appears only when their tries never fooled the AI, and says so.
@@ -13,7 +17,8 @@
 import { useEffect, useState, type ComponentType, type CSSProperties } from "react";
 import { useDoodleWorld } from "./DoodleRecordDiagrams";
 import { rowSentences } from "@/lib/doodle/benchChecks";
-import { rasterize } from "@/lib/trainer/raster";
+import { rasterize, vary } from "@/lib/trainer/raster";
+import { DOODLE_SHAPES } from "@/lib/trainer/packs";
 import { TRICKY_SAMPLE } from "@/lib/doodle/trickySample";
 import { PixelThumb, cardPixels } from "@/lib/blockly/stages/DoodleBenchKit";
 
@@ -122,7 +127,92 @@ function WhatHappened({ onDone, projectId }: Props) {
   );
 }
 
+/* ── "Same shape, new way" (L4) ─────────────────────────────────────────── */
+type Pt = [number, number];
+const spin = (d: Pt[][], a: number): Pt[][] => d.map((st) => st.map(([x, y]) => { const dx = x - 0.5, dy = y - 0.5; return [0.5 + dx * Math.cos(a) - dy * Math.sin(a), 0.5 + dx * Math.sin(a) + dy * Math.cos(a)] as Pt; }));
+const thin = (d: Pt[][]): Pt[][] => d.map((st) => st.map(([x, y]) => [0.5 + (x - 0.5) * 0.45, 0.5 + (y - 0.5) * 1.1] as Pt));
+const upright = (seed: number) => vary(DOODLE_SHAPES.TRIANGLE, seed, { ...DOODLE_SHAPES.KID_HAND, rot: 0.08 }) as Pt[][];
+// new drawings, not the board's tricky cards, so the board still surprises
+const FIND = [
+  { id: "down", tri: true, label: "a triangle pointing down", pixels: rasterize(spin(upright(9002), Math.PI)) },
+  { id: "c1", tri: false, label: "a circle", pixels: rasterize(vary(DOODLE_SHAPES.CIRCLE, 9101, DOODLE_SHAPES.KID_HAND)) },
+  { id: "up", tri: true, label: "a triangle pointing up", pixels: rasterize(upright(9001)) },
+  { id: "tall", tri: true, label: "a tall thin triangle", pixels: rasterize(thin(upright(9004))) },
+  { id: "c2", tri: false, label: "a small circle", pixels: rasterize(vary(DOODLE_SHAPES.CIRCLE, 9102, { ...DOODLE_SHAPES.KID_HAND, scale: [0.5, 0.6] })) },
+  { id: "side", tri: true, label: "a triangle pointing sideways", pixels: rasterize(spin(upright(9003), -Math.PI / 2)) },
+];
+function FindTriangles({ onDone }: Props) {
+  const [found, setFound] = useState<Set<string>>(new Set());
+  const [note, setNote] = useState<string | null>(null);
+  const total = FIND.filter((c) => c.tri).length;
+  const tap = (c: (typeof FIND)[number]) => {
+    if (found.size === total || found.has(c.id)) return;
+    if (!c.tri) { setNote("That one is round. Is it a triangle?"); return; }
+    const next = new Set(found).add(c.id);
+    setFound(next); setNote(null);
+    if (next.size === total) setTimeout(onDone, 600);
+  };
+  return (
+    <div className="h-full w-full flex flex-col gap-3 p-3" style={{ overflow: "auto" }} data-testid="doodle-find-triangles">
+      <div style={{ fontWeight: 900, fontSize: 18, color: INK }}>Tap every 🔺 triangle. Any way up!</div>
+      <div className="flex flex-wrap gap-3">
+        {FIND.map((c) => (
+          <button type="button" key={c.id} aria-label={c.label} onClick={() => tap(c)} style={{ position: "relative", background: "none", border: "none", padding: 0, cursor: "pointer" }}>
+            <PixelThumb pixels={c.pixels} size={76} ring={found.has(c.id) ? "#34d399" : undefined} />
+            {found.has(c.id) && <span aria-hidden style={{ position: "absolute", top: -8, right: -8, fontSize: 22 }}>🔺</span>}
+          </button>
+        ))}
+      </div>
+      {found.size === total ? <div role="status" style={{ fontWeight: 900, color: "#065f46" }}>All {total} found! Up, down, sideways or tall: still a triangle.</div>
+        : note ? <div role="status" style={{ fontWeight: 800, color: "#9a3412" }}>{note}</div>
+        : <div style={{ fontWeight: 800, color: MUTED }}>{found.size} of {total} found</div>}
+    </div>
+  );
+}
+
+/* ── "Why was it fooled?" (L4) ──────────────────────────────────────────── */
+const REASONS = [
+  { id: "never-saw", label: "🙃 It never saw one upside down", right: true },
+  { id: "broken", label: "💥 It is broken", right: false },
+  { id: "tired", label: "😴 It is tired", right: false },
+];
+function WhyFooled({ onDone, projectId }: Props) {
+  const world = useDoodleWorld(projectId);
+  const ds = world.currentDataset;
+  // the triangles the tested AI actually remembers (the child's, or Concy's practice AI)
+  const triangles = ds ? ds.cardIds.filter((id) => ds.labels[id] === "triangle").map((id) => world.cards.get(id)).filter(Boolean) : [];
+  const [showTray, setShowTray] = useState(false);
+  const [done, setDone] = useState(false);
+  const pick = (r: (typeof REASONS)[number]) => {
+    if (done) return;
+    if (!r.right) { setShowTray(true); return; }
+    setDone(true); setShowTray(true); setTimeout(onDone, 500);
+  };
+  return (
+    <div className="h-full w-full flex flex-col gap-3 p-3" style={{ overflow: "auto" }} data-testid="doodle-why-fooled">
+      <div style={{ fontWeight: 900, fontSize: 18, color: INK }}>Why was it fooled?</div>
+      <div className="flex flex-col gap-2">
+        {REASONS.map((r) => (
+          <button type="button" key={r.id} data-testid="doodle-why-option" onClick={() => pick(r)}
+            style={{ ...CARD, cursor: "pointer", textAlign: "left", fontWeight: 900, fontSize: 16, color: INK, borderColor: done && r.right ? "#34d399" : "#e9e2f7", background: done && r.right ? "#ecfdf5" : "#fff" }}>{r.label}</button>
+        ))}
+      </div>
+      {showTray && (
+        <div style={{ ...CARD, background: "#fff7ed", borderColor: "#fed7aa" }} data-testid="doodle-why-tray">
+          <div style={{ fontWeight: 900, color: "#9a3412", marginBottom: 6 }}>{done ? "Yes! It only knows what it saw. Look: every triangle points up." : "Look at its tray. Is there an upside-down one?"}</div>
+          <div className="flex flex-wrap gap-2 items-center">
+            <span style={{ fontWeight: 900, fontSize: 18 }}>🔺</span>
+            {triangles.map((c) => <PixelThumb key={c!.id} pixels={cardPixels(c!)} size={52} />)}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export const DOODLE_INTERACTIONS_E: Record<string, ComponentType<Props>> = {
+  "doodle-find-triangles": FindTriangles,
+  "doodle-why-fooled": WhyFooled,
   "doodle-what-happened": WhatHappened,
   "doodle-tricky-tour-concy": (p: Props) => <TrickyTour {...p} owner="concy" />,
   "doodle-tricky-tour": (p: Props) => <TrickyTour {...p} owner="mine" />,

@@ -268,6 +268,13 @@ const KID_HAND = { rot: 0.25, scale: [0.7, 0.95] as [number, number], jitter: 0.
  *  same vectors the packs use, so a card in a puzzle and a card on the bench
  *  are visibly the same kind of thing. */
 export const DOODLE_SHAPES = { CIRCLE, TRIANGLE, OVAL, KID_HAND } as const;
+/** Turn a doodle about the centre (radians). */
+const turn = (d: Doodle, a: number): Doodle => d.map((s) => s.map(([x, y]) => {
+  const dx = x - 0.5, dy = y - 0.5;
+  return [0.5 + dx * Math.cos(a) - dy * Math.sin(a), 0.5 + dx * Math.sin(a) + dy * Math.cos(a)] as [number, number];
+}));
+/** Squash/stretch a doodle about the centre. */
+const squash = (d: Doodle, sx: number, sy: number): Doodle => d.map((s) => s.map(([x, y]) => [0.5 + (x - 0.5) * sx, 0.5 + (y - 0.5) * sy] as [number, number]));
 /** The raw robot strokes, for proofs that simulate a CHILD drawing one (a
  *  pen starts from the idea of a robot, not from an already-varied card). */
 export const ROBOT_SHAPES = { boxy: ROBOT, roundHead: ROBOT_ALT } as const;
@@ -1122,6 +1129,24 @@ export const PACKS: Record<string, Pack> = {
     cards: [
       ...[71001, 71002, 71003, 71004].map((s, i) => ({ id: `practice-circle-${i + 1}`, classId: "circle", doodle: vary(CIRCLE, s, { ...KID_HAND, rot: 0.08 }) })),
       ...[71101, 71102, 71103, 71104].map((s, i) => ({ id: `practice-triangle-${i + 1}`, classId: "triangle", doodle: vary(TRIANGLE, s, { ...KID_HAND, rot: 0.08 }) })),
+    ],
+  },
+  // Lesson 4 "Try to fool it": Concy's three tricky cards, run on the CHILD'S
+  // AI. Proven, not assumed (lib/doodle/trickCards.test.ts, against the
+  // upright-only practice AI and Concy's Lesson 1 AI):
+  //   ▽ upside down  fooled 40/40 in a 40-seed probe (2026-10-08)
+  //   ◁ pointing left  fooled 25-33/40; this seed fools both
+  //   tall thin △     fooled 0/40: the engine stretches every drawing to fill
+  //                   its grid, so tall-thin IS an upright triangle to it. Kept
+  //                   on purpose as the card that does NOT fool it, so "Will it
+  //                   be fooled?" has a real answer either way.
+  "doodle-l4-tricks": {
+    id: "doodle-l4-tricks",
+    title: "Concy's tricky cards",
+    cards: [
+      { id: "trick-upside-down", classId: "triangle", tag: "upside down", doodle: turn(vary(TRIANGLE, 8001, { ...KID_HAND, rot: 0.08 }), Math.PI) },
+      { id: "trick-pointing-left", classId: "triangle", tag: "pointing left", doodle: turn(vary(TRIANGLE, 8101, { ...KID_HAND, rot: 0.08 }), -Math.PI / 2) },
+      { id: "trick-tall-thin", classId: "triangle", tag: "tall and thin", doodle: squash(vary(TRIANGLE, 8201, { ...KID_HAND, rot: 0.08 }), 0.45, 1.1) },
     ],
   },
   // The visitor's sheet: drawings made by somebody who is NOT the child.

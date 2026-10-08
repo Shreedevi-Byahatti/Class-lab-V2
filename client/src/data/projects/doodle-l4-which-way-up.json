@@ -1,143 +1,149 @@
 {
   "id": "doodle-l4-which-way-up",
   "thumbnail": "/tiny/doodle/l4-1.webp",
-  "title": "Lesson 4 · Not Every Drawing Looks the Same",
-  "subtitle": "A triangle upside down. Does the learner know it? Add one example with a reason and compare before and after.",
+  "title": "Lesson 4 · Trick It!",
+  "subtitle": "Your AI only knows what it saw. Can a triangle upside down fool it?",
   "ageBand": "1-2",
   "estimatedMinutes": 45,
   "stage": "doodle",
   "sidebarMode": "stepFocus",
   "focusMode": true,
   "railCollapsible": true,
+  "strictOrder": true,
+  "mentor": {
+    "name": "Concy",
+    "image": "/tiny/doodle/concy-wave.webp"
+  },
   "status": "published",
   "badge": "Explorer",
   "outcomes": {
     "skills": [
-      "Choose one thing to investigate",
-      "Add examples with a purpose",
-      "Tell a retest from a new test"
+      "See the same shape in a new way",
+      "Fool your AI on purpose, and guess first",
+      "Say why it was fooled: it never saw one"
     ],
     "concepts": [
-      "Different Ways, Same Group",
-      "A New Test",
-      "Say What Happened"
+      "Same Shape, New Way",
+      "The Tricky List"
     ],
     "tools": [
-      "My Picture Learner"
+      "Your AI"
     ]
   },
   "tasks": [
     {
-      "id": "the-guest-draws-differently",
-      "title": "A different way up",
-      "stepType": "story",
+      "id": "same-shape-new-way",
+      "title": "Same shape, new way",
+      "stepType": "teach",
       "track": "core",
-      "estimatedMinutes": 3,
+      "estimatedMinutes": 5,
       "conceptIds": [
         "useful-variation"
       ],
-      "instructions": "Listen to the story.",
+      "introducesConcept": "useful-variation",
+      "facets": [
+        "upside-down-still-triangle"
+      ],
+      "instructions": "Tap every triangle, any way up.",
       "stageType": "teach",
+      "hints": [
+        "Count the corners.",
+        "Turn your head! Is it still a triangle?"
+      ],
+      "teacherKey": {
+        "teaches": "A shape stays the same shape whichever way it points."
+      },
+      "teacherNote": "Hold a paper triangle and turn it. Ask: is it still a triangle?",
       "theory": {
-        "title": "A different way up",
+        "title": "Same shape, new way",
         "body": "",
         "beats": [
           {
-            "type": "story",
-            "image": "/tiny/doodle/beats/l4-the-guest-draws-differently.jpg",
-            "caption": "Upside down is still a triangle.",
-            "say": "People draw shapes in different ways. A triangle can point down. It is still a triangle.",
-            "teacherNote": "Point at the pointing-down triangle. Ask: is this still a triangle?"
-          },
-          {
-            "type": "story",
-            "say": "People do not draw everything the same way. Some draw a triangle pointing up. Some draw it pointing down. It is still a triangle.",
+            "type": "concept",
+            "say": "A triangle upside down is still a triangle. Sideways too!",
             "explainer": {
-              "term": "🙃 People do not draw everything the same way",
-              "text": "A triangle upside down is still a triangle.",
+              "term": "🔺 Same shape, new way",
+              "text": "Up, down or sideways: still a triangle.",
               "diagram": "doodle-story-everyone-draws"
-            },
-            "teacherNote": "Air-draw a triangle up, then down. The point is variation, not drawing skill."
+            }
           },
           {
-            "type": "story",
-            "say": "Which differences should we investigate? Today we pick one: which way up.",
-            "explainer": {
-              "term": "🔎 Which differences should we investigate?",
-              "text": "Today: which way up.",
-              "diagram": "doodle-story-pick-one-difference"
-            }
+            "type": "demo",
+            "interaction": "doodle-find-triangles",
+            "say": "Tap every triangle. Any way up!"
           }
         ]
       }
     },
     {
-      "id": "more-ways-up",
-      "title": "More kinds, not copies",
-      "stepType": "teach",
+      "id": "trick-cards",
+      "title": "Try to fool it",
+      "stepType": "practice",
       "track": "core",
-      "estimatedMinutes": 6,
+      "estimatedMinutes": 9,
       "conceptIds": [
-        "useful-variation"
+        "useful-variation",
+        "guess-then-check"
       ],
-      "instructions": "Which tray shows more ways up? Does that prove it works better?",
-      "stageType": "teach",
+      "instructions": "Will Concy's card fool your AI? Guess first, then check.",
+      "stageType": "doodle",
+      "stageConfig": {
+        "mode": "trick",
+        "tray": "doodle-l4-tricks",
+        "classes": [
+          {
+            "id": "circle",
+            "label": "Circle",
+            "emoji": "⭕"
+          },
+          {
+            "id": "triangle",
+            "label": "Triangle",
+            "emoji": "🔺"
+          }
+        ],
+        "k": 1
+      },
+      "success": "All three cards checked; every trick that fooled it is on the Tricky List.",
+      "intendedSolution": "For each card: say if it will be fooled, Guess, check it against the triangle. Collect each fool.",
+      "hints": [
+        "Every card is a triangle.",
+        "Is your AI right? Look at the card."
+      ],
+      "teacherKey": {
+        "teaches": "An AI only knows what it saw. Upside down and sideways can fool an upright-only AI; tall and thin does not."
+      },
+      "teacherNote": "Let the class shout their guess before each card. The tall thin one is the surprise: it is NOT fooled.",
       "theory": {
-        "title": "More kinds, not copies",
+        "title": "Try to fool it",
         "body": "",
         "beats": [
           {
-            "type": "concept",
-            "say": "These trays have the same number of examples. One repeats the same way up. The other shows up, down and sideways. Notice the examples before guessing which works better.",
-            "explainer": {
-              "term": "🔄 Same number of examples",
-              "text": "One tray repeats the same way up. The other shows different ways.",
-              "points": [
-                "Look at the kinds, not just the count.",
-                "A difference in examples still needs testing."
-              ],
-              "diagram": "doodle-ways-up"
-            }
-          },
-          {
-            "type": "demo",
-            "interaction": "doodle-more-ways-up",
-            "say": "Which tray shows more ways up? Then answer the second question.",
-            "teacherNote": "Ask about visible coverage only. Do not state that the varied tray must guess better."
+            "type": "story",
+            "image": "/tiny/doodle/l4-1.jpg",
+            "caption": "Can you fool your AI?",
+            "say": "Here are my tricky cards. Will they fool your AI? Guess first!"
           }
         ]
-      },
-      "introducesConcept": "useful-variation",
-      "facets": [
-        "cover-the-kinds"
-      ],
-      "hints": [
-        "Count both trays first.",
-        "Look at which way each triangle points."
-      ],
-      "teacherKey": {
-        "teaches": "More kinds of examples cover more; whether it guesses better still needs a test."
-      },
-      "teacherNote": "A visible difference is not proof. We test."
+      }
     },
     {
-      "id": "before-test",
-      "title": "Make my before test",
+      "id": "draw-tricks",
+      "title": "Draw your own tricks",
       "stepType": "practice",
       "track": "core",
-      "difficulty": "medium",
       "estimatedMinutes": 8,
       "conceptIds": [
-        "new-test",
         "useful-variation",
-        "predict-then-run"
+        "guess-then-check"
       ],
-      "instructions": "Draw a triangle upside down, and a circle any way. Save what the current learner guesses.",
+      "instructions": "Draw a triangle a new way. Can you fool it?",
       "stageType": "doodle",
       "stageConfig": {
         "mode": "test",
+        "declare": true,
         "tricky": true,
-        "predict": true,
+        "fool": true,
         "classes": [
           {
             "id": "circle",
@@ -152,351 +158,141 @@
         ],
         "tests": 2,
         "prompts": [
-          "Draw a triangle upside down",
-          "Draw a circle, any way you like"
+          "Draw a 🔺 upside down.",
+          "Draw a 🔺 pointing a new way."
         ],
-        "k": 1,
         "expects": [
           "triangle",
-          "circle"
-        ]
+          "triangle"
+        ],
+        "k": 1
       },
-      "success": "Two probe trials saved on the current learner: an upside-down triangle and a circle.",
-      "intendedSolution": "Draw, Guess, judge honestly, twice. These are the BEFORE results.",
+      "success": "Two of the child's own tricky triangles checked; every fool collected.",
+      "intendedSolution": "Draw an upside-down triangle, tap Triangle, Guess, check. Then another new way.",
       "hints": [
-        "Keep the group the same while changing which way up.",
-        "Look for that kind in the examples already saved."
+        "Tap 🔺 Triangle: you drew one!",
+        "Upside down or sideways are good tricks."
       ],
       "teacherKey": {
-        "teaches": "BEFORE trials are new tests on the current learner, saved before any change."
+        "teaches": "The child makes their own tricky drawings and keeps every fool on the Tricky List."
       },
-      "teacherNote": "Invite a hypothesis whether the probes matched or not. It may not change is valid.",
+      "teacherNote": "If a child's AI is never fooled, ask how they drew their triangles in Lesson 2.",
       "theory": {
-        "title": "Make my before test",
+        "title": "Draw your own tricks",
         "body": "",
         "beats": [
           {
             "type": "story",
             "image": "/tiny/doodle/beats/l4-before-test.jpg",
-            "caption": "Test before you change.",
-            "say": "First, test the learner as it is. Draw a triangle pointing down. See what it says, and save it.",
-            "teacherNote": "If it already gets it right, that is a real result too. Write it down."
-          },
-          {
-            "type": "demo",
-            "say": "Two new tests on the learner as it is now. A triangle upside down. A circle any way you like. Say what you think might happen. Then find out.",
-            "explainer": {
-              "term": "🧪 Before",
-              "text": "Two new tests on the learner as it is now. Say what you think might happen.",
-              "diagram": "doodle-before-probe"
-            }
-          }
-        ]
-      },
-      "facets": [
-        "not-in-the-tray"
-      ]
-    },
-    {
-      "id": "what-might-help",
-      "title": "What might help?",
-      "stepType": "teach",
-      "track": "core",
-      "estimatedMinutes": 3,
-      "teacherKey": {
-        "teaches": "A learner only matches what its examples show. Add the missing way, not a neater drawing."
-      },
-      "conceptIds": [
-        "useful-variation"
-      ],
-      "instructions": "What useful example could you add?",
-      "stageType": "teach",
-      "theory": {
-        "title": "What might help?",
-        "body": "",
-        "beats": [
-          {
-            "type": "concept",
-            "say": "What do your examples show already? Every triangle points up. What useful example could you add? Say what might happen.",
-            "explainer": {
-              "term": "💡 What do your examples show already?",
-              "text": "Say what you think might happen. Might is the honest word.",
-              "points": [
-                "Might, not will.",
-                "Add with a reason."
-              ],
-              "diagram": "doodle-might-not-will"
-            }
-          },
-          {
-            "type": "question",
-            "caption": "What could help the learner with upside-down triangles?",
-            "say": "What could help the learner with upside-down triangles?",
-            "teacherNote": "Neatness is not the variable. Which way up is.",
-            "concept": "useful-variation",
-            "level": "recognize",
-            "options": [
-              {
-                "label": "Add an upside-down triangle example",
-                "correct": true,
-                "feedback": "Yes. It can only match what its examples show."
-              },
-              {
-                "label": "Draw them neater",
-                "feedback": "Neatness is not the thing that changed."
-              },
-              {
-                "label": "Add four more circles",
-                "feedback": "More circles say nothing about triangles."
-              }
-            ],
-            "reveal": "The learner matches a new picture against the examples it has. If it has never seen that way up, give it one."
+            "caption": "Now your own tricks!",
+            "say": "Now draw your own tricks. Can you fool it again?"
           }
         ]
       }
     },
     {
-      "id": "add-with-a-purpose",
-      "title": "Add one on purpose",
-      "stepType": "practice",
+      "id": "why-fooled",
+      "title": "Why was it fooled?",
+      "stepType": "teach",
       "track": "core",
-      "difficulty": "medium",
-      "estimatedMinutes": 8,
+      "estimatedMinutes": 4,
       "conceptIds": [
-        "useful-variation",
-        "saving-vs-teaching"
+        "useful-variation"
       ],
-      "instructions": "Draw ONE upside-down triangle and ONE new circle. Then press Teach.",
-      "stageType": "doodle",
-      "stageConfig": {
-        "mode": "learn",
-        "classes": [
-          {
-            "id": "circle",
-            "label": "Circle",
-            "emoji": "⭕"
-          },
-          {
-            "id": "triangle",
-            "label": "Triangle",
-            "emoji": "🔺"
-          }
-        ],
-        "minPerClass": 5,
-        "k": 1,
-        "confirmAdd": {
-          "classId": "triangle",
-          "question": "Does your new triangle point down?"
-        }
-      },
-      "success": "Five per group, including an upside-down triangle, and a new learner version taught.",
-      "intendedSolution": "One upside-down triangle into the triangle tray, one circle into the circle tray, Teach.",
+      "instructions": "Pick the reason your AI was fooled.",
+      "stageType": "teach",
       "hints": [
-        "Make the triangle point down.",
-        "Teach wakes up at 5 and 5."
+        "Look at its tray.",
+        "Which way do its triangles point?"
       ],
       "teacherKey": {
-        "teaches": "A purposeful addition makes a new version; the old tests stay out of training."
+        "teaches": "It was fooled because it never saw one that way, not because it is broken."
       },
-      "teacherNote": "The additions reflect the chosen variable. Do not silently retrain anything.",
+      "teacherNote": "Show the tray: every triangle points up. Ask what we could add.",
       "theory": {
-        "title": "Add one on purpose",
+        "title": "Why was it fooled?",
         "body": "",
         "beats": [
           {
-            "type": "story",
-            "image": "/tiny/doodle/beats/l4-add-with-a-purpose.jpg",
-            "caption": "Add one on purpose.",
-            "say": "Add ONE triangle that points down to your triangle tray. You are adding it for a reason.",
-            "teacherNote": "Ask each child to say the reason for the card they add."
-          },
-          {
             "type": "demo",
-            "say": "Draw one upside-down triangle and one new circle. Keep your test pictures out of the trays. Then press Teach. That makes a new version.",
-            "explainer": {
-              "term": "➕ One useful new example for each group",
-              "text": "Keep your earlier test pictures separate. Teach a new version.",
-              "diagram": "doodle-add-one-each",
-              "points": [
-                "Pressing Teach again makes a new version. Your old one is kept."
-              ]
-            }
+            "interaction": "doodle-why-fooled",
+            "say": "Why was your AI fooled? Pick the reason."
           }
         ]
-      },
-      "facets": [
-        "cover-the-kinds",
-        "teach-again"
-      ]
+      }
     },
     {
-      "id": "compare",
-      "title": "Retest, then test new",
-      "stepType": "practice",
+      "id": "quick-check",
+      "title": "Quick check",
+      "stepType": "checkpoint",
       "track": "core",
-      "difficulty": "hard",
-      "estimatedMinutes": 9,
+      "estimatedMinutes": 4,
       "conceptIds": [
         "useful-variation",
         "honest-record"
       ],
-      "instructions": "Try the same drawings again on the new learner. Then draw something new. Choose the conclusion your record supports.",
-      "stageType": "doodle",
-      "stageConfig": {
-        "mode": "compare",
-        "classes": [
-          {
-            "id": "circle",
-            "label": "Circle",
-            "emoji": "⭕"
-          },
-          {
-            "id": "triangle",
-            "label": "Triangle",
-            "emoji": "🔺"
-          }
-        ],
-        "fresh": 2,
-        "k": 1
-      },
-      "success": "Retests and fresh tests on the new version, and a conclusion that matches the record.",
-      "intendedSolution": "Tap Try again, then two fresh tests, then pick the conclusion the record supports.",
-      "hints": [
-        "Compare the same drawing before and after.",
-        "Find the label showing whether a picture is a retest or a new test."
-      ],
-      "teacherKey": {
-        "teaches": "A retest is the same drawing again; the conclusion comes from the record, not from hope."
-      },
-      "teacherNote": "Improvement, no change and worse are all possible findings. Do not reward better when the record disagrees.",
-      "theory": {
-        "title": "Retest, then test new",
-        "body": "",
-        "beats": [
-          {
-            "type": "story",
-            "image": "/tiny/doodle/beats/l4-compare.jpg",
-            "caption": "Before and after.",
-            "say": "Try the same drawings again on the new learner. Did the guess change, stay the same, or surprise you?",
-            "teacherNote": "All three answers are fine. Only a test can say which one happened."
-          },
-          {
-            "type": "demo",
-            "say": "First, try the same challenge again on the new learner. Then draw something new for each group. Did the result change, stay the same, or surprise you?",
-            "explainer": {
-              "term": "🔁 Tried before, then new",
-              "text": "Same drawings again first. Then fresh ones. Did it change, stay, or surprise you?",
-              "diagram": "doodle-before-after-lanes"
-            }
-          }
-        ]
-      },
-      "facets": [
-        "retest-vs-new",
-        "keep-the-picture"
-      ]
-    },
-    {
-      "id": "exit-check",
-      "title": "Show what you noticed",
-      "stepType": "checkpoint",
-      "track": "core",
-      "estimatedMinutes": 5,
-      "conceptIds": [
-        "honest-record",
-        "useful-variation"
-      ],
-      "instructions": "Three quick questions.",
+      "instructions": "Answer both questions.",
       "stageType": "teach",
       "teacherKey": {
-        "teaches": "Retest vs new test; the record decides the conclusion; a small claim stays small."
+        "teaches": "Q1: a triangle any way up is a triangle. Q2: a fool goes on the Tricky List."
       },
-      "teacherNote": "Require the child to point to actual evidence.",
+      "teacherNote": "First tries count. Ask a child who picks 'Throw the AI away' what the list is for.",
       "theory": {
-        "title": "Show what you noticed",
+        "title": "Quick check",
         "body": "",
         "beats": [
           {
             "type": "question",
-            "caption": "Which pictures were tried before?",
-            "say": "Which pictures were tried before?",
-            "teacherNote": "Compare the same drawing before and after.",
+            "caption": "A triangle upside down is…",
+            "say": "A triangle upside down is…",
             "concept": "useful-variation",
             "level": "recognize",
+            "objective": "Say an upside-down triangle is still a triangle",
             "options": [
               {
-                "label": "The same drawings, tested again",
+                "label": "🔺 Still a triangle",
                 "correct": true,
-                "feedback": "Yes. A retest is the same drawing."
+                "feedback": "Yes! Same shape, new way."
               },
               {
-                "label": "Brand new drawings",
-                "feedback": "New drawings are new tests, not retests."
+                "label": "⭕ A circle",
+                "feedback": "It has three corners. Still a triangle!"
               },
               {
-                "label": "The cards in your teaching tray",
-                "feedback": "Those are examples, not tests at all."
+                "label": "Nothing at all",
+                "feedback": "It is still a shape. Count the corners!"
               }
-            ],
-            "objective": "Tell a retest from a new test",
-            "reveal": "A retest runs a picture you already ran, so you can see whether the answer changed. A new drawing tests something else."
+            ]
           },
           {
             "type": "question",
-            "caption": "You added ONE upside-down triangle. What does that change?",
-            "say": "You added ONE upside-down triangle. What does that change?",
-            "teacherNote": "Your record, not the answer we hoped for, decides.",
-            "concept": "useful-variation",
-            "level": "apply",
-            "options": [
-              {
-                "label": "The learner now has an example of that way up",
-                "correct": true,
-                "feedback": "Yes. It can only match what its examples show."
-              },
-              {
-                "label": "Every guess becomes right",
-                "feedback": "One example is not a promise. You still have to test."
-              },
-              {
-                "label": "Nothing, it is the same shape",
-                "feedback": "The learner compares pictures, and that picture looks different."
-              }
-            ],
-            "objective": "Let the record decide the conclusion",
-            "reveal": "The learner matches a new drawing against the examples it has. Adding a way up it had never seen gives it something to match. Whether it helps is a question for your test."
-          },
-          {
-            "type": "question",
-            "caption": "One small test tells us about what?",
-            "say": "One small test tells us about what?",
-            "teacherNote": "Do not turn a tiny local result into a claim about all handwriting.",
+            "caption": "Your AI was fooled. What do you do?",
+            "say": "Your AI was fooled. What do you do?",
             "concept": "honest-record",
-            "level": "recognize",
+            "level": "apply",
+            "objective": "Keep a fool on the Tricky List",
             "options": [
               {
-                "label": "These tries",
+                "label": "🤔 Add it to the Tricky List",
                 "correct": true,
-                "feedback": "Yes. About these tries."
+                "feedback": "Yes! Next time we can fix it."
               },
               {
-                "label": "All drawings in the world",
-                "feedback": "A tiny result is not a claim about all drawings."
+                "label": "🗑️ Throw the AI away",
+                "feedback": "It just never saw one. We can teach it!"
               },
               {
-                "label": "What will happen tomorrow",
-                "feedback": "A test tells you about the tries you ran, not the future."
+                "label": "Pretend it was right",
+                "feedback": "Then we can never fix it. Keep it on the list."
               }
-            ],
-            "objective": "Keep a small claim small",
-            "reveal": "Four tries is four tries. It is honest to say what they showed and nothing wider."
+            ]
           }
         ]
       }
     },
     {
-      "id": "changed-for-a-reason",
-      "title": "Changed for a reason",
+      "id": "tricky",
+      "title": "Tricky!",
       "stepType": "celebrate",
       "track": "core",
       "estimatedMinutes": 3,
@@ -504,37 +300,21 @@
         "useful-variation",
         "honest-record"
       ],
-      "instructions": "Saved.",
+      "instructions": "Look at the tricks you found.",
       "stageType": "teach",
       "quietWin": true,
-      "teacherNote": "Save the hypothesis, change and observation together.",
+      "teacherNote": "Show their new Tricky List cards. Next lesson they fix them.",
       "theory": {
-        "title": "Changed for a reason",
+        "title": "Tricky!",
         "body": "",
         "beats": [
           {
-            "type": "story",
-            "image": "/tiny/doodle/beats/l4-changed-for-a-reason.jpg",
-            "caption": "You changed it for a reason.",
-            "say": "You tested, you added one example on purpose, and you tested again. That is how makers improve things.",
-            "teacherNote": "Name the order: test, change, test again."
-          },
-          {
             "type": "celebrate",
-            "say": "You made a change with a reason. Your evidence shows what happened next. That is how makers investigate.",
+            "say": "You found its tricks! Next time: can you FIX it?",
             "explainer": {
-              "term": "🎉 You made a change with a reason",
-              "text": "Your evidence shows what happened next.",
-              "diagram": "doodle-made-l4"
-            }
-          },
-          {
-            "type": "cliffhanger",
-            "say": "Next time, we look at the labels themselves. Is every card in the right tray?",
-            "explainer": {
-              "term": "➡️ Next time",
-              "text": "We inspect the labels themselves.",
-              "diagram": "doodle-next-l4"
+              "term": "🎉 Tricky!",
+              "text": "Here are the tricks you found.",
+              "diagram": "doodle-celebrate"
             }
           }
         ]

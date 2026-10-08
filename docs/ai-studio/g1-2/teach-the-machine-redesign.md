@@ -262,9 +262,15 @@ game) · **Check** (quiz) · **Celebrate**.
 | 6 | Tricky! | Celebrate | Their Tricky List with "upside-down triangles 🤔". Concy: *"Next time: can you FIX it?"* | — | Built from the record |
 
 - **Board time:** 28 of 45 min (62%).
-- **Must be proven before build:** Concy's ▽ and ◁ cards are misread by an upright-only 4 + 4 AI. Prove it
-  headless, the way `scripts/eval-trainer.ts` proves Module 7's packs. The current lesson's premise often did not
-  happen (L4 earlier audit, L8-03, L9-09).
+- **Proven (2026-10-08, `lib/doodle/trickCards.test.ts`):** against the upright-only practice AI and Concy's L1 AI, a
+  40-seed probe fooled them with upside-down triangles 40/40 and pointing-left 25-33/40. **A tall thin triangle
+  fooled them 0/40**: the engine stretches every drawing to fill its grid, so tall-thin is an upright triangle to it.
+  It stays in the tray as the card that does NOT fool it, which gives "Will it be fooled?" a real answer either way.
+- **As built (variety review):** step 3 is two boards, not one 15-minute screen: "Try to fool it" (Concy's three
+  cards: 👍/👎 "Will it fool your AI?", Guess, a check that must be true to the card, "🎉 You fooled it!" collected
+  onto the list, a fool counter, "Surprise!" / "You guessed right!") and "Draw your own tricks" (two of the child's
+  own, the same game). A fool is the win: no "Not tricky" button here, and the celebration marks fools 🎉.
+  "Why was it fooled?" shows the triangles in the child's REAL tray, all pointing up.
 - **Kept:** the L4 painted art, the test pad.
 - **Cut:** the "more kinds, not copies" proof puzzle, the before/after conclusion quiz (L4-03) and the
   predict-without-a-place (L4-07).

@@ -42,15 +42,17 @@ export const DOODLE_L3_CONCEPT_CHIPS: OnboardingChip[] = [
   { icon: "✨", label: "A New Test" }, { icon: "📓", label: "Say What Happened" }, { icon: "🤔", label: "The Tricky List" },
 ];
 
-export const DOODLE_L4_SLIDES = deck("l4", [
-  ["🙃", "A triangle upside down.", "People do not draw everything the same way. Upside down is still a triangle."],
-  ["🔄", "More copies, or more kinds?", "Two trays, same number of cards. One shows more ways up. Does that prove anything yet?"],
-  ["🧪", "Test before you change.", "Draw a triangle upside down. See what the learner says NOW. That is your before."],
-  ["➕", "Add one example with a reason.", "One upside-down triangle into the tray. One new circle. Then Teach a new version."],
-  ["🔁", "Same drawings again. Then new ones.", "Did it change? Did it stay? Your record decides, not your hope."],
-], "Start the investigation 🔎");
+// Redesign Part B, Lesson 4 opening: three slides with chosen pictures.
+export const DOODLE_L4_SLIDES: RoboSlide[] = [
+  { image: "/tiny/doodle/l4-3.jpg", emoji: "🙃", bg: BG[0], cta: "Next →",
+    caption: "It said circle!", narration: "Oh no! A guest drew a triangle upside down. My AI said CIRCLE!" },
+  { image: "/tiny/doodle/beats/l4-the-guest-draws-differently.jpg", emoji: "🔺", bg: BG[1], cta: "Next →",
+    caption: "Same shape, new way.", narration: "A triangle upside down is still a triangle." },
+  { image: "/tiny/doodle/beats/l4-changed-for-a-reason.jpg", emoji: "🤔", bg: BG[3], cta: "Try to fool it 🃏",
+    caption: "Did your AI ever see one upside down?", narration: "Your AI passed your fair test. But guests draw in many ways." },
+];
 export const DOODLE_L4_CONCEPT_CHIPS: OnboardingChip[] = [
-  { icon: "🔄", label: "Different Ways, Same Group" }, { icon: "✨", label: "A New Test" }, { icon: "📓", label: "Say What Happened" },
+  { icon: "🔺", label: "Same Shape, New Way" }, { icon: "🃏", label: "Try to Fool It" }, { icon: "🤔", label: "The Tricky List" },
 ];
 
 export const DOODLE_L5_SLIDES = deck("l5", [
