@@ -11,7 +11,7 @@
 **Status:**
 - **v1:** reviewed by three independent reviewers (the child and 1:1 teacher; engineering and release safety;
   rework risk).
-- **v2 (this document):** applies their findings. Every change is listed in the review log (§9).
+- **v2 (this document):** applies their findings and Suneet's answers of 2026-10-08. Every change is listed in the review log (§9).
 - Every engineering claim in this version was checked against the code on 2026-10-08, and is cited.
 
 ---
@@ -67,17 +67,25 @@
 - **Batches never reach prod one by one.** All rebuild work merges into an integration branch that goes to staging,
   and one swap PR takes the whole set to prod (§4).
 
-**Open: each blocks the phase named:**
+**Answered by Suneet, 2026-10-08 (after v2):**
+- **Under-13s may use live AI.** Parents want it: schools don't teach it, and their children already use ChatGPT and
+  other tools. Student live calls are not blocked on a legal question. (The server switch `LESSON_AI_LIVE` stays as a
+  safety lever, not a legal gate.)
+- **All three ready chapters first:** Science, Maths and Social Science are written and proven before any lesson is
+  built (Phase 2 waits for all three).
+- **Art:** coded figures in every teaching step, plus one painted opening picture and a thumbnail per lesson.
+- **One group for both modules:** the same paid group holds M7 and M8 lessons, so the child's saved work (settings,
+  agent code, files) carries into M8 with no database change. The backend adds the M8 lessons to the group's
+  unlocked list.
+
+**Still open:**
 
 | # | Question | Who | Blocks |
 |---|---|---|---|
-| Q1 | **Legal:** can students under 13 use the AI provider through our platform, and do we need parental consent (provider age terms; DPDP/COPPA, ADR-003 D5.5)? If the answer means changing provider, the surprise proofs must be redone | Suneet / legal | **Ask now.** It blocks real-child pilot sessions (Phase 3) and the launch (Phase 6) |
-| Q2 | **If Q1 is still open at launch:** wait for it, or launch with "Live AI off" (labelled recordings)? | Suneet | Phase 6 |
 | Q3 | **Real children for the pilots:** 3 G6-8 students (one aged 11-12, one 13-14, plus one more) with their teacher, timed. Who arranges it? | Suneet | Phase 3 |
-| Q4 | **Ready chapter for the proofs:** start with one (Science) and add Maths and Social Science before launch? Who writes it? | Suneet + content | Phase 2 |
-| Q5 | **Art:** coded figures only, or coded figures plus a painted opening picture and lesson thumbnail (as the maths G6 lessons have)? | Suneet | Phase 3 |
-| Q6 | **Room model across M7 and M8:** one paid group holds both modules' lessons (recommended; no migration), or a new group for M8? | Suneet | Phase 5 (M8 carry depends on it) |
+| Q4 | Who on the content team writes the three ready chapters? | Suneet + content | Phase 2 |
 | Q7 | **Classes 75 and 85** (the L10 placeholders) until the portfolio feature exists: a review/build-time class, or skip them? | Suneet | Phase 6 |
+
 
 ---
 
@@ -149,7 +157,7 @@ Five reviewable PRs into the integration branch:
 2. **Migration 022** (expand-only, rehearsed on staging, schema-diff, hand-applied, code tolerant of its absence):
    - a per-room "Live AI off" column;
    - a `LESSON_AI_LIVE` platform flag.
-   - **The server refuses student live calls while the flag is off** (until Q1 closes); a client-only gate can be
+   - **The server refuses student live calls while the flag is off** (a safety lever); a client-only gate can be
      bypassed.
    - ADR-003's "no migration is planned" is corrected.
 3. **The client live caller,** opt-in per lesson:
@@ -180,14 +188,14 @@ Five reviewable PRs into the integration branch:
 ### Phase 2 · Prove the surprises, count the calls [AI + content]
 1. **Surprise-proof harness,** calling the **deployed staging route** (same system prompt, moderation and
    temperature as prod).
-   - For each lesson's surprise on the Science chapter: 10 live runs, and the rate must be at least 9/10.
+   - For each lesson's surprise on each of the three chapters: 10 live runs, and the rate must be at least 9/10.
    - "Different" means a difference a child would notice (a different fact or answer), not a reworded sentence.
    - It re-runs on model or prompt changes and before each release; **no weekly job.**
 2. **Call counts.** The harness records the calls per lesson (max and typical). These size the Phase 1 budget, and
    the Definition of Done requires a lesson's maximum calls × 2 to fit under it. Hitting the budget shows the
    labelled recorded run, never a dead end.
-3. **The ready Science chapter** (Q4): a page of notes plus 2-3 trap facts, each passing the harness. Moderation is
-   tested on it and on each lesson's own words (e.g. "kill two").
+3. **The three ready chapters** (Science, Maths, Social Science; writer per Q4): each a page of notes plus 2-3 trap
+   facts, each passing the harness. Moderation is tested on them and on each lesson's own words (e.g. "kill two").
 4. **Exit:** a harness report with every surprise at least 9/10, call counts, and a ₹ cost per child per lesson.
 
 ### Phase 3 · Shared parts to their final shape, then the M7 L1 pilot [B]
@@ -200,7 +208,7 @@ Five reviewable PRs into the integration branch:
 - **Pilot M7 L1 "Ask It Anything" end to end,** including a forced no-surprise run and a hit-the-budget run.
 - **Play it:**
   - on staging, the four-ways method, as a paid 1:1 student;
-  - then **with 3 real G6-8 children and their teacher, timed** (Q3; under-13s only when Q1 allows).
+  - then **with 3 real G6-8 children and their teacher, timed** (Q3).
   - Measured: hands-on minutes, the words and code a child asked "what does this mean?" about, whether the child can
     say the idea in their own words, and whether they'd show it to a friend.
 - **Suneet approves.** The approved lesson becomes the template: step shapes, rail, words, voice, finish screen,
@@ -231,7 +239,7 @@ Five reviewable PRs into the integration branch:
    - **A results store for web lessons** (they have no output saving today), the test runner and markers (exact,
      contains, checklist, AI judge), and the report card page.
    - **A cheaper second AI** for M8 L7's comparison.
-   - **Carry from M7 into M8,** per Q6. Today `carryFiles` is read only on the Python path
+   - **Carry from M7 into M8** (one group for both modules, so the same student and storage). Today `carryFiles` is read only on the Python path
      (`ProjectWorkspacePage.tsx:1106`, the web path returns early at `:954`), and a new room means a new student.
 2. **Pilot M8 L2 "Put the AI in the Game"** with real children; **Suneet approves.**
 3. **Batches:** L1 + L3, then L4-L6 (**M8 L4 gets a real-child session**, because test-writing is the lesson most
@@ -242,7 +250,7 @@ Five reviewable PRs into the integration branch:
 1. Re-check prod read-only for rooms and progress on the 20 ids (0 expected).
 2. One real paid 1:1 student flow on staging through all 18 playable lessons.
 3. The swap PR: preview verify-release, Suneet merges, prod verify-release.
-4. Student live calls are on only if Q1 is closed; otherwise per Q2.
+4. Student live calls are switched on (`LESSON_AI_LIVE`).
 5. Read the lesson-AI event log, read-only, for errors in the first week.
 
 ---
@@ -264,7 +272,8 @@ Five reviewable PRs into the integration branch:
       honest labelled fallback; and no slide or figure shows it before the child's run.
 - [ ] **Waiting:** no wait over about 10 seconds without visible progress, and under about 5 minutes of waiting per
       lesson.
-- [ ] **Visuals:** at least one coded figure per teaching step; `check:agentvisuals` and `format-check` green; one
+- [ ] **Visuals:** at least one coded figure per teaching step, plus a painted opening picture and thumbnail per
+      lesson; `check:agentvisuals` and `format-check` green; one
       format (the learning page, as the current lessons).
 - [ ] **The finish screen is built from the record,** and the quiz preview or report card visibly grows.
 - [ ] **A child who missed the previous lesson** gets "Use the ready-made Quiz Master", never a dead end.
@@ -292,7 +301,6 @@ Five reviewable PRs into the integration branch:
 
 | Risk | Handled by |
 |---|---|
-| Q1 is slow, so live calls can't reach students | Building doesn't wait; Q2 decides the launch. Pilots use 13-14-year-olds until Q1 allows younger |
 | The model changes and the surprise rates drop | The harness re-runs on model or prompt change and before each release; an honest fallback in every lesson |
 | Moderation blocks real chapter content | Tested on the chapter and on each lesson's words in Phase 2 |
 | Cost or limits lock a child out | Lesson AI's own budget, sized from the measured call counts |
@@ -348,14 +356,14 @@ Five reviewable PRs into the integration branch:
 | | Many pass conditions can't be graded on a recording | A "gate reads" column; no live-only gates (Phase 0, §6) |
 | | Lessons must work with Live AI off | A DoD row; playtests in both modes |
 | | Shared parts were scheduled after the template froze | Built to final shape in Phase 3 |
-| | M7 → M8 carry is blocked by the room/student model | Q6; carry built in Phase 5 |
+| | M7 → M8 carry is blocked by the room/student model | Answered: one group for both modules; carry built in Phase 5 |
 | | `LiveSource` can't carry tools; the web bridge needs `postMessage`; new probes, results store | Phase 1.3, Phase 5.1 |
 | | Kept ids would restore old code into new lessons | New task ids and file names inside the kept ids (§4) |
 | | Prod is 2 PRs ahead; G1-2 already built its Tricky List | Rebase notes (§4); share only the shell (§3) |
 | **Rework risk** | §1 missed past causes: no curriculum read, text-only then figures, spoiled surprises, overridden preferences | Added to §1 and §6 |
-| | Q1 was gated too late; recordings at launch would repeat M-01 | Q1 raised now; Q2 makes the launch decision explicit |
+| | Q1 was gated too late; recordings at launch would repeat M-01 | Raised; Suneet answered: under-13 live use is allowed |
 | | Concy contradicts "no mascot for G6-8"; teacher notes contradict "no teacher tips" | No mascot (recorded preference). Teacher notes: Suneet's newer rule, written but hidden (§2) |
 | | Step-dot rule contradicts the redesign | Struck (§2, §8) |
 | | The quiz preview and Mistake Log looks weren't frozen at the pilot | Built to final shape in Phase 3 |
-| | Too many moving parts | One chapter for the proofs; no weekly job; no group variants; no spec JSON; words check folded into `validate:lessons`; five Suneet checkpoints |
-| | Open decisions not listed: art, rooms, classes 75/85, legal consent | Q1-Q7 (§2) |
+| | Too many moving parts | No weekly job; no weekly job; no group variants; no spec JSON; words check folded into `validate:lessons`; five Suneet checkpoints |
+| | Open decisions not listed: art, rooms, classes 75/85, legal consent | Asked; answered or still open in §2 |
