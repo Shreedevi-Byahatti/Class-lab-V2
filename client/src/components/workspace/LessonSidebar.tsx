@@ -394,6 +394,11 @@ export type LessonProject = {
    *  every other stepFocus lesson (Robo, Tiny L1–L9, Pizza) — untouched. */
   focusMode?: boolean;
   railCollapsible?: boolean;
+  /** The lesson's mentor: each slide's `say` is shown in the slide band as
+   *  their speech bubble (voice is off platform-wide, so it is read). */
+  mentor?: { name: string; image: string };
+  /** Students cannot move past a board they have not finished (lib/stepGate.ts). */
+  strictOrder?: boolean;
   slideLayout?: "filled";
   /** Code runtime for codeLab projects. "python" (Pyodide, default/comic) or
    *  "web" (student's HTML/CSS/JS assembled into the sandboxed phone-frame live

@@ -170,6 +170,7 @@ export function ConceptBeatsPlayer({
   fill = false,
   immersive = false,
   showNarration = false,
+  mentor,
   className = "",
   onFinish,
   finishLabel = "Let's try! →",
@@ -187,6 +188,10 @@ export function ConceptBeatsPlayer({
    *  never reaches the student and beats read as disconnected captions. */
   density?: "classic" | "filled";
   showNarration?: boolean;
+  /** The lesson's mentor: the beat's `say` is shown beside the Next button as
+   *  their speech bubble. In the band, never over the board, so the board
+   *  keeps its full size and the mentor is in the same place on every slide. */
+  mentor?: { name: string; image: string };
   /** Lesson + task ids, used to tag persisted quiz-answer telemetry. */
   projectId?: string;
   taskId?: string;
@@ -745,7 +750,17 @@ export function ConceptBeatsPlayer({
             })}
           </span>
         )}
-        <span className="flex-1" />
+        {mentor && beat?.say && !(beats.length > 1 && isQuestion) ? (
+          <div data-testid="mentor-says" className="flex-1 min-w-0 flex items-center gap-2" style={{ paddingLeft: 4 }}>
+            <img src={mentor.image} alt={mentor.name} width={42} height={42}
+              style={{ width: 42, height: 42, borderRadius: 999, border: "2px solid #fed7aa", objectFit: "cover", flex: "none" }} />
+            <div title={stripMarkup(beat.say)} style={{
+              minWidth: 0, background: "#fff7ed", border: "2px solid #fed7aa", borderRadius: 14, padding: "5px 11px",
+              fontWeight: 800, fontSize: 14.5, lineHeight: "18px", color: "#7c2d12",
+              display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden",
+            }}>{stripMarkup(beat.say)}</div>
+          </div>
+        ) : <span className="flex-1" />}
         {gated ? (
           /* Questions: the top-centre "tap an answer" nudge covers this, so keep
            *  the band's right slot empty. Hands-on beats still show their hint. */

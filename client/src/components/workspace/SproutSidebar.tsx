@@ -18,6 +18,8 @@ import type { ShootoutConfig } from "@/lib/blockly/stages/shootoutSim";
 import { resolveStrikerConfig } from "@/lib/blockly/stages/shootoutSim";
 import type { RailReaction, RailCast } from "@/lib/blockly/stages/pizzaScene";
 import type { LessonProject, LessonTask } from "./LessonSidebar";
+import { isStudentSession } from "@/lib/studentSession";
+import { reachableIndex } from "@/lib/stepGate";
 import { STEP_META, StepListCard, RailNavArrow, RAIL_NAV_STYLE, RAIL_DONE_PILL_STYLE, RAIL_LOCKED_PILL_STYLE, CheckCircle } from "./railParts";
 
 // Stage boards are code-split so this rail downloads only the board(s) a lesson
@@ -226,6 +228,11 @@ export function SproutSidebar({
   const collapsible = focusList && !!lesson.railCollapsible;
   const openStrip = () => { if (railCollapsed) setRailCollapsed(false); else setRailExpanded(true); };
   const isDone = currentTask ? completed.has(currentTask.id) : false;
+  // strictOrder (lib/stepGate.ts): for a student, steps past the first
+  // unfinished board are drawn locked and do nothing when tapped. The parent's
+  // selectTask enforces the same rule; this keeps the rail honest about it.
+  const reach = lesson.strictOrder && isStudentSession() ? reachableIndex(lesson.tasks, completed, won) : Infinity;
+  const canReach = (i: number) => i <= reach;
 
   // ── WHOLE-LESSON PROGRESS LIST ──────────────────────────────────────────
   // ONE shared list, used on a theory step (fills the rail) AND inside the dots
@@ -240,7 +247,7 @@ export function SproutSidebar({
         index={i}
         currentIdx={currentIdx}
         done={completed.has(t.id)}
-        onPick={() => { if (i !== currentIdx) onSelectTask(t.id); onPick?.(); }}
+        onPick={() => { if (i !== currentIdx && canReach(i)) onSelectTask(t.id); onPick?.(); }}
       />
     ));
 
@@ -433,7 +440,7 @@ export function SproutSidebar({
                 <button
                   key={t.id}
                   type="button"
-                  onClick={() => { if (!current) onSelectTask(t.id); }}
+                  onClick={() => { if (!current && canReach(i)) onSelectTask(t.id); }}
                   className="rounded-full transition-all press-bounce"
                   style={{
                     // ONE uniform size. Colour marks state (green = done, grey =
@@ -447,7 +454,7 @@ export function SproutSidebar({
                     boxShadow: current ? "0 0 0 1.5px #ffffff, 0 0 0 3px #0ea5e9" : "none",
                     position: "relative",
                     zIndex: current ? 1 : 0,
-                    cursor: current ? "default" : "pointer",
+                    cursor: current ? "default" : canReach(i) ? "pointer" : "not-allowed",
                   }}
                   onMouseEnter={(e) => { if (!current) e.currentTarget.style.transform = "scale(1.3)"; }}
                   onMouseLeave={(e) => { if (!current) e.currentTarget.style.transform = "scale(1)"; }}
@@ -1075,7 +1082,7 @@ export function SproutSidebar({
               </button>
             );
           })()}
-          <RailNavArrow dir="next" target={nextTask} onSelect={onSelectTask} />
+          <RailNavArrow dir="next" target={nextTask && canReach(currentIdx + 1) ? nextTask : null} onSelect={onSelectTask} />
         </div>
       )}
 

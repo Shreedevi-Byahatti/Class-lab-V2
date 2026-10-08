@@ -2136,6 +2136,12 @@ export const ProjectSchema = z.object({
   /** focusMode only: show a header chevron that manually collapses the step list
    *  to the icon strip on any device (the iPad auto-collapse still applies too). */
   railCollapsible: z.boolean().optional(),
+  /** Students cannot move past a board they have not finished (arrows, step
+   *  list, dots). Teachers browse freely. lib/stepGate.ts. */
+  strictOrder: z.boolean().optional(),
+  /** The lesson's mentor. Each slide's `say` is shown in the slide band as the
+   *  mentor's speech bubble (two lines at most; validate:lessons checks length). */
+  mentor: z.object({ name: z.string().min(1).max(16), image: z.string().startsWith("/") }).strict().optional(),
   /** Module 7: the lesson's badge name, shown on the rail's badge socket
    *  ("Badge: Collector · 4 of 6"). One or two words. */
   badge: z.string().max(24).optional(),
