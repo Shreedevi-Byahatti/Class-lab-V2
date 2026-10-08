@@ -14,7 +14,7 @@ window.FINDINGS = [
 "title": "No mentor, no story, no person to build for",
 "what": "Concy is named twice, both in M7 L1 S1 (\"Concy still refuses to write your code\"). After that no character speaks in 20 lessons. No lesson opens with a problem a child would care about. There is no user the child knows: M7's agent is for \"a real person\" found in L8, and M8's product is someone's Mum's note tidier.",
 "why": "An 11-14-year-old works for a reason they own, such as their class, their friends or their game. Without a story or a person, each lesson is a set of instructions, and the module reads as homework about software for adults.",
-"fix": "One story across both modules (redesign Part A): Concy, the child's class and a teacher who spends Thursday evenings writing Friday's quiz. Every lesson opens with Concy bringing a real problem from the build.",
+"fix": "One story across both modules (redesign Part A): the child's class and a teacher who spends Thursday evenings writing Friday's quiz. Every lesson opens with a real problem from the build. No mascot: for 11-14 a character patronises (recorded preference).",
 "ev": "batch ids A0-07 (m7a), A0-03 (m7b), PM-03 (m8a), PX-03 (m8b); lesson JSON (0 mentor lines after agent-l1 S1)"
 },
 {
