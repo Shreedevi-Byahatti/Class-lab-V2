@@ -7,14 +7,13 @@
  *   doodle-more-ways-up     L4 · which tray shows more WAYS UP; does that prove better?
  *   doodle-misplaced-cards  L5 · two cards sit in the wrong tray; move only those
  *   doodle-spare-repair     L5 · a spare collection with ONE wrong label: find, fix, see the diff
- *   doodle-neither-sort     L6 · CIRCLE / TRIANGLE / NEITHER; a two-name tool still answers
- *   doodle-gate-practice    L6 · three scripted cases of the human-check gate
+ *   doodle-neither-sort     L7 · ⭕ / 🔺 / 🚫 Neither; a two-answer AI still picks one
+ *   doodle-gate-practice    L7 · three guests: ✅ use it, ✏️ fix it (to the TRUE shape), 🚫 Neither
  */
 import { useEffect, useRef, useState, type CSSProperties, type ComponentType } from "react";
 import { rasterize, vary, type Doodle } from "@/lib/trainer/raster";
 import { GRID } from "@/lib/trainer/engine";
 import { DOODLE_SHAPES } from "@/lib/trainer/packs";
-import { GATE_INITIAL, reduceGate, type GateState } from "@/lib/doodle/checkGate";
 
 type Props = { onDone: () => void; projectId?: string };
 
@@ -43,7 +42,16 @@ const triangle = (seed: number, sc: [number, number] = [0.7, 0.95], rot = 0.25) 
 const rotate = (d: Doodle, ang: number): Doodle => d.map((s) => s.map(([x, y]) => { const cx = x - 0.5, cy = y - 0.5; return [0.5 + cx * Math.cos(ang) - cy * Math.sin(ang), 0.5 + cx * Math.sin(ang) + cy * Math.cos(ang)] as [number, number]; }));
 const ZIGZAG: Doodle = [[[0.1, 0.62], [0.25, 0.32], [0.4, 0.62], [0.55, 0.32], [0.7, 0.62], [0.85, 0.32]]];
 const RAINBOW: Doodle = [0.34, 0.26, 0.18].map((r) => Array.from({ length: 17 }, (_, i) => { const a = Math.PI - (i / 16) * Math.PI; return [0.5 + r * Math.cos(a), 0.62 - r * Math.sin(a)] as [number, number]; }));
-const CLOUD: Doodle = [[...circle(11, [0.35, 0.35])[0].map(([x, y]) => [x - 0.16, y + 0.04] as [number, number]), ...circle(12, [0.4, 0.4])[0].map(([x, y]) => [x, y - 0.06] as [number, number]), ...circle(13, [0.35, 0.35])[0].map(([x, y]) => [x + 0.16, y + 0.04] as [number, number])]];
+// One bumpy outline with a flat base. Three overlapping whole circles (the
+// first version) rasterised into a dark blob that no child read as a cloud.
+const arc = (cx: number, cy: number, r: number, a0: number, a1: number, n = 10) =>
+  Array.from({ length: n + 1 }, (_, i) => { const a = a0 + ((a1 - a0) * i) / n; return [cx + r * Math.cos(a), cy + r * Math.sin(a)] as [number, number]; });
+const CLOUD: Doodle = [[
+  ...arc(0.3, 0.6, 0.13, Math.PI * 0.5, Math.PI * 1.6),
+  ...arc(0.5, 0.52, 0.18, Math.PI * 1.1, Math.PI * 1.9),
+  ...arc(0.7, 0.6, 0.13, Math.PI * 1.4, Math.PI * 2.5),
+  [0.3, 0.73],
+]];
 
 function useSort<T extends { id: string }>(cards: T[], keyOf: (c: T) => string, onAllRight: () => void) {
   const [placed, setPlaced] = useState<Record<string, string>>({});
@@ -238,98 +246,105 @@ function SpareRepair({ onDone }: Props) {
   );
 }
 
-/* ── L6 · neither sort ──────────────────────────────────────────────────── */
+/* ── L7 · neither sort (redesign Lesson 7 "Two answers only") ──────────── */
 const NEITHER_CARDS = [
-  { id: "n-c", doodle: circle(8001), key: "circle", name: "a plain circle" },
-  { id: "n-t", doodle: triangle(8002), key: "triangle", name: "a plain triangle" },
+  { id: "n-c", doodle: circle(8001), key: "circle", name: "a circle" },
   { id: "n-z", doodle: ZIGZAG, key: "neither", name: "a zigzag line" },
-  { id: "n-r", doodle: RAINBOW, key: "neither", name: "three rainbow arches" },
+  { id: "n-t", doodle: triangle(8002), key: "triangle", name: "a triangle" },
+  { id: "n-r", doodle: RAINBOW, key: "neither", name: "a rainbow" },
 ];
 function NeitherSort({ onDone }: Props) {
   const [claim, setClaim] = useState<boolean | null>(null);
   const [note2, setNote2] = useState<string | null>(null);
   const s = useSort(NEITHER_CARDS, (c) => c.key, () => {});
   const bin = (id: string, title: string) => (
-    <button type="button" onClick={() => s.place(id, id === "neither" ? "Is the line a complete circle or triangle?" : "Is the line a complete circle or triangle? If not, it is neither.")} aria-label={`Put the card in ${title}`} style={{ ...CARD, flex: 1, minWidth: 130, minHeight: 84, textAlign: "left", cursor: "pointer", borderColor: s.picked ? "#a78bfa" : "#e9e2f7" }}>
+    <button type="button" data-testid={`doodle-sort-bin-${id}`} onClick={() => s.place(id, id === "neither" ? "Look again. Is it a circle? Is it a triangle?" : "Look again. Is it a circle? A triangle? If not, it is Neither.")} aria-label={`Put the card in ${title}`} style={{ ...CARD, flex: 1, minWidth: 130, minHeight: 84, textAlign: "left", cursor: "pointer", borderColor: s.picked ? "#a78bfa" : "#e9e2f7" }}>
       <div style={{ fontWeight: 900, color: INK }}>{title}</div>
       <div className="flex flex-wrap gap-1" style={{ marginTop: 6 }}>{NEITHER_CARDS.filter((c) => s.placed[c.id] === id).map((c) => <Thumb key={c.id} doodle={c.doodle} size={40} ring="#a7f3d0" />)}</div>
     </button>
   );
-  const answer = (yes: boolean) => { if (!yes) { setNote2("Count the names the tool is allowed to return. Two."); return; } setClaim(true); setTimeout(onDone, 600); };
+  const answer = (yes: boolean) => { if (!yes) { setNote2("Your AI has only two answers: ⭕ and 🔺. Only YOU can say Neither."); return; } setClaim(true); setTimeout(onDone, 600); };
   return (
-    <div className="h-full w-full flex flex-col gap-3 p-3" style={{ overflow: "auto" }}>
-      <div className="flex items-center gap-2 flex-wrap">{PRACTICE}<span style={{ fontWeight: 800, color: MUTED }}>You are the person. Sort the four cards. The tool only has TWO drawers.</span></div>
-      {!s.done && <div className="flex flex-wrap gap-2">{NEITHER_CARDS.filter((c) => !s.placed[c.id]).map((c) => <button type="button" key={c.id} aria-label={c.name} onClick={() => s.setPicked(c.id)} style={{ background: "none", border: "none", padding: 0, cursor: "pointer" }}><Thumb doodle={c.doodle} size={64} ring={s.picked === c.id ? "#7c3aed" : undefined} /></button>)}</div>}
-      <div className="flex gap-3 flex-wrap">{bin("circle", "⭕ CIRCLE")}{bin("triangle", "🔺 TRIANGLE")}{bin("neither", "🚫 NEITHER GROUP")}</div>
+    <div className="h-full w-full flex flex-col gap-3 p-3" style={{ overflow: "auto" }} data-testid="doodle-neither-sort">
+      <div className="flex items-center gap-2 flex-wrap">{PRACTICE}<span style={{ fontWeight: 800, color: MUTED }}>Tap a card. Then tap where it goes.</span></div>
+      {!s.done && <div className="flex flex-wrap gap-2">{NEITHER_CARDS.filter((c) => !s.placed[c.id]).map((c) => <button type="button" key={c.id} data-testid={`doodle-sort-card-${c.id}`} aria-label={c.name} onClick={() => s.setPicked(c.id)} style={{ background: "none", border: "none", padding: 0, cursor: "pointer" }}><Thumb doodle={c.doodle} size={64} ring={s.picked === c.id ? "#7c3aed" : undefined} /></button>)}</div>}
+      <div className="flex gap-3 flex-wrap">{bin("circle", "⭕ Circle")}{bin("triangle", "🔺 Triangle")}{bin("neither", "🚫 Neither")}</div>
       {s.done && claim === null && (
         <div style={CARD}>
-          <div style={{ fontWeight: 900, color: INK, marginBottom: 6 }}>The tool has only two names. Could it still answer "circle" or "triangle" for the zigzag?</div>
-          <div className="flex gap-2 flex-wrap"><button type="button" style={GREEN} onClick={() => answer(true)}>Yes. It always picks one of its two names.</button><button type="button" style={GHOST} onClick={() => answer(false)}>No. It would say neither.</button></div>
+          <div style={{ fontWeight: 900, color: INK, marginBottom: 6 }}>Your AI knows only ⭕ and 🔺. What does it say to the zigzag?</div>
+          <div className="flex gap-2 flex-wrap"><button type="button" data-testid="doodle-sort-claim-yes" style={GREEN} onClick={() => answer(true)}>⭕ or 🔺. It always picks one.</button><button type="button" style={GHOST} onClick={() => answer(false)}>🚫 Neither</button></div>
           {note2 && <div role="status" style={{ marginTop: 6, fontWeight: 800, color: "#9a3412" }}>{note2}</div>}
         </div>
       )}
-      {claim && <div style={{ fontWeight: 900, color: "#065f46" }}>Neither is YOUR judgment. The tool has not been taught that as a third group.</div>}
+      {claim && <div style={{ fontWeight: 900, color: "#065f46" }}>Yes! Your AI always picks ⭕ or 🔺. Only YOU can say Neither.</div>}
       {!s.done && s.note && <div role="status" style={{ fontWeight: 800, color: "#9a3412" }}>{s.note}</div>}
     </div>
   );
 }
 
-/* ── L6 · gate practice ─────────────────────────────────────────────────── */
-type GateCase = { id: string; doodle: Doodle; drew: string; guess: "circle" | "triangle"; want: "use" | "relabel" | "neither"; line: string };
+/* ── L7 · You decide (gate practice): use it, fix it, or Neither ─────────── */
+// The audit (L6-02): a "fix" to the WRONG shape used to pass with a green
+// light. A fix must now name what the guest really drew. (L6-04) The guest is
+// "they", never "I". (L6-05/06) No "signal", no "supported": a person checks.
+type Shape = "circle" | "triangle";
+type GateCase = { id: string; doodle: Doodle; drew: Shape | "cloud"; guess: Shape; want: "use" | "fix" | "neither" };
+const EMO: Record<string, string> = { circle: "⭕", triangle: "🔺", cloud: "☁️" };
 const GATE_CASES: GateCase[] = [
-  { id: "g1", doodle: circle(9001), drew: "a circle", guess: "circle", want: "use", line: "The guess fits. Use it." },
-  { id: "g2", doodle: triangle(9002), drew: "a triangle", guess: "circle", want: "relabel", line: "Not what you drew. Tell it the group you meant." },
-  { id: "g3", doodle: CLOUD, drew: "a cloud", guess: "triangle", want: "neither", line: "Both names are wrong. Choose neither." },
+  { id: "g1", doodle: triangle(9002), drew: "triangle", guess: "circle", want: "fix" },
+  { id: "g2", doodle: circle(9001), drew: "circle", guess: "circle", want: "use" },
+  { id: "g3", doodle: CLOUD, drew: "cloud", guess: "triangle", want: "neither" },
 ];
 function GatePractice({ onDone }: Props) {
   const [i, setI] = useState(0);
-  const [gate, setGate] = useState<GateState>({ ...GATE_INITIAL, listening: true });
-  const [signal, setSignal] = useState<string | null>(null);
+  const [done, setDone] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
-  const [relabel, setRelabel] = useState(false);
+  const [fixing, setFixing] = useState(false);
   const c = GATE_CASES[i];
-  const started = useRef<string | null>(null);
-  if (c && started.current !== c.id) { started.current = c.id; setTimeout(() => setGate((g) => reduceGate(reduceGate(g, { type: "strokes-changed" }).state, { type: "guessed", id: c.id, label: c.guess }).state), 0); }
-  const act = (kind: "use" | "relabel" | "neither", label?: string) => {
-    if (kind !== c.want) { setNote(c.want === "use" ? "Look again. The guess matches the drawing." : c.want === "relabel" ? "Not what they drew. Correct it to the group they meant." : "Neither name fits a cloud."); return; }
-    const r = kind === "use" ? reduceGate(gate, { type: "confirm-use" }) : kind === "relabel" ? reduceGate(gate, { type: "confirm-relabel", label: label! }) : reduceGate(gate, { type: "neither" });
-    setGate(r.state);
-    setSignal(r.emit ? `✅ checked signal: ${r.emit.label === "circle" ? "⭕ circle" : "🔺 triangle"}` : "🚫 no signal sent. Try one of the supported symbols.");
-    setNote(null); setRelabel(false);
-    setTimeout(() => { setSignal(null); if (i + 1 >= GATE_CASES.length) onDone(); else setI(i + 1); }, 1400);
-  };
   if (!c) return null;
+  const right = (line: string) => {
+    setDone(line); setNote(null); setFixing(false);
+    setTimeout(() => { setDone(null); if (i + 1 >= GATE_CASES.length) onDone(); else setI(i + 1); }, 1600);
+  };
+  const act = (kind: "use" | "fix" | "neither", fixTo?: Shape) => {
+    if (done) return;
+    if (kind === "fix" && c.want === "fix") {
+      if (fixTo !== c.drew) { setNote(`Look at the drawing. They drew a ${EMO[c.drew]}.`); return; }
+      right(`✏️ Fixed! It is a ${EMO[c.drew]}.`); return;
+    }
+    if (kind !== c.want) {
+      setFixing(false);
+      setNote(c.want === "use" ? `They drew a ${EMO[c.drew]}. It said ${EMO[c.guess]}. That fits!`
+        : c.want === "fix" ? `Look again. Does a ${EMO[c.drew]} look like a ${EMO[c.guess]}?`
+        : `Is a ${EMO.cloud} cloud a ${EMO[c.guess]}? Is it a ${EMO[c.guess === "circle" ? "triangle" : "circle"]}?`);
+      return;
+    }
+    right(kind === "use" ? "✅ It fits. Use it!" : "🚫 Nothing happens. Good, a cloud is Neither.");
+  };
   return (
-    <div className="h-full w-full flex flex-col gap-3 p-3" style={{ overflow: "auto" }}>
-      <div className="flex items-center gap-2 flex-wrap"><span style={{ display: "inline-block", padding: "3px 9px", borderRadius: 999, fontWeight: 800, fontSize: 11.5, color: "#9a3412", background: "#ffedd5" }}>Practice case · not an AI guess</span><span style={{ fontWeight: 800, color: MUTED }}>Case {i + 1} of {GATE_CASES.length}</span></div>
+    <div className="h-full w-full flex flex-col gap-3 p-3" style={{ overflow: "auto" }} data-testid="doodle-gate-practice">
+      <div className="flex items-center gap-2 flex-wrap">{PRACTICE}<span style={{ fontWeight: 800, color: MUTED }}>Guest {i + 1} of {GATE_CASES.length}</span></div>
       <div style={{ ...CARD, display: "flex", gap: 14, alignItems: "center", flexWrap: "wrap" }}>
         <Thumb doodle={c.doodle} size={96} ring="#c4b5fd" />
-        <div className="flex flex-col gap-1">
-          <div style={{ fontWeight: 800, color: MUTED }}>The guest drew {c.drew}.</div>
-          <div style={{ fontWeight: 900, fontSize: 17, color: INK }}>Machine guess: {c.guess === "circle" ? "⭕ Circle" : "🔺 Triangle"}</div>
-          <div style={{ fontWeight: 800, color: MUTED }}>Your choice:</div>
-          {!relabel ? (
+        <div className="flex flex-col gap-2">
+          <div style={{ fontWeight: 900, fontSize: 17, color: INK }} data-testid="doodle-gate-case">The guest drew a {EMO[c.drew]}. It said {EMO[c.guess]}.</div>
+          <div style={{ fontWeight: 800, color: MUTED }}>You decide:</div>
+          {!fixing ? (
             <div className="flex flex-wrap gap-2">
-              <button type="button" style={GREEN} onClick={() => act("use")}>✅ Use this guess</button>
-              <button type="button" style={GHOST} onClick={() => setRelabel(true)}>✏️ Not what I drew</button>
-              <button type="button" style={GHOST} onClick={() => act("neither")}>🚫 Neither group</button>
+              <button type="button" data-testid="doodle-gate-use" style={GREEN} onClick={() => act("use")}>✅ Use it</button>
+              <button type="button" data-testid="doodle-gate-fix" style={GHOST} onClick={() => { if (c.want === "fix") { setFixing(true); setNote(null); } else act("fix"); }}>✏️ Fix it</button>
+              <button type="button" data-testid="doodle-gate-neither" style={GHOST} onClick={() => act("neither")}>🚫 Neither</button>
             </div>
           ) : (
-            <div className="flex flex-wrap gap-2"><span style={{ fontWeight: 800, alignSelf: "center" }}>I drew a…</span><button type="button" style={BIG} onClick={() => act("relabel", "circle")}>⭕ Circle</button><button type="button" style={BIG} onClick={() => act("relabel", "triangle")}>🔺 Triangle</button><button type="button" style={GHOST} onClick={() => setRelabel(false)}>Back</button></div>
+            <div className="flex flex-wrap gap-2"><span style={{ fontWeight: 800, alignSelf: "center" }}>They drew a…</span>
+              <button type="button" data-testid="doodle-gate-fix-circle" style={BIG} onClick={() => act("fix", "circle")}>⭕ Circle</button>
+              <button type="button" data-testid="doodle-gate-fix-triangle" style={BIG} onClick={() => act("fix", "triangle")}>🔺 Triangle</button>
+              <button type="button" style={GHOST} onClick={() => setFixing(false)}>Back</button></div>
           )}
         </div>
       </div>
-      {/* `c.line` IS the answer ("The guess fits. Use it."). It used to print
-       *  under the three buttons before the child had chosen anything, so the
-       *  step read the drawing for them and the choice was a formality. It is
-       *  the REASON now, shown once they have chosen correctly; a wrong tap
-       *  still gets `note`, which nudges without naming the choice.
-       *  It sits ABOVE the signal card so the thing the child has to act on is
-       *  the thing that fits on the screen. */}
-      {note ? <div role="status" style={{ fontWeight: 800, fontSize: 15, color: "#9a3412" }}>{note}</div>
-        : signal ? <div style={{ fontWeight: 800, fontSize: 15, color: "#065f46" }}>{c.line}</div>
-        : <div style={{ fontWeight: 800, fontSize: 15, color: MUTED }}>Does the guess match the drawing?</div>}
-      <div style={{ ...CARD, fontWeight: 900, color: signal?.startsWith("✅") ? "#065f46" : INK }} data-testid="doodle-signal">{signal ?? "🔇 No signal has been sent yet."}</div>
+      {done ? <div role="status" data-testid="doodle-gate-done" style={{ fontWeight: 900, fontSize: 16, color: "#065f46" }}>{done}</div>
+        : note ? <div role="status" style={{ fontWeight: 800, fontSize: 15, color: "#9a3412" }}>{note}</div>
+        : <div style={{ fontWeight: 800, fontSize: 15, color: MUTED }}>Look at the drawing. Then decide.</div>}
     </div>
   );
 }

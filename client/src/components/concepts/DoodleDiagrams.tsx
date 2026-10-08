@@ -767,17 +767,16 @@ function TwoDrawers() {
     <D h={190}>
       <g style={fx("ld-rise", 0)}>
         <rect x={26} y={28} width={244} height={104} rx={12} fill="#f3f0fb" stroke="#b9b0d8" strokeWidth={2.4} />
-        <text x={148} y={20} textAnchor="middle" fontSize={9.5} fontWeight="800" fill={MUTED}>THE TOOL · two drawers only</text>
+        <text x={148} y={20} textAnchor="middle" fontSize={9.5} fontWeight="800" fill={MUTED}>YOUR AI · two answers only</text>
         <Tray x={42} y={46} w={100} h={68} name="CIRCLE" kind="circle" />
         <Tray x={154} y={46} w={100} h={68} name="TRIANGLE" kind="triangle" tone="#be5a1f" />
       </g>
       <g style={fx("ld-rise", 0.3)}>
         <rect x={296} y={28} width={178} height={104} rx={12} fill="#ecfdf5" stroke={OPEN_GREEN} strokeWidth={2.4} strokeDasharray="8 5" />
-        <text x={385} y={20} textAnchor="middle" fontSize={9.5} fontWeight="800" fill={OPEN_GREEN}>YOUR tray</text>
-        <text x={385} y={70} textAnchor="middle" fontSize={13} fontWeight="800" fill={OPEN_GREEN}>NEITHER</text>
-        <text x={385} y={90} textAnchor="middle" fontSize={13} fontWeight="800" fill={OPEN_GREEN}>GROUP</text>
+        <text x={385} y={20} textAnchor="middle" fontSize={9.5} fontWeight="800" fill={OPEN_GREEN}>YOU</text>
+        <text x={385} y={82} textAnchor="middle" fontSize={13} fontWeight="800" fill={OPEN_GREEN}>NEITHER</text>
       </g>
-      <g style={fx("ld-rise", 0.6)}><Says x={112} y={148} w={276} text="the tool has no neither drawer. you do." tone={INK} fill={WASH} /></g>
+      <g style={fx("ld-rise", 0.6)}><Says x={112} y={148} w={276} text="your AI cannot say neither. you can." tone={INK} fill={WASH} /></g>
     </D>
   );
 }

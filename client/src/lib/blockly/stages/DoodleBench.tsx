@@ -353,7 +353,9 @@ function TestMode({ config, ledger, world, apply, a, b, classOrder, classOf, win
         setHintedTry(judged);
         setHintText(d
           ? `👀 Look again. You drew a ${d.emoji} ${d.label}. ${ai} said ${v?.emoji} ${v?.label}. Is that the same?`
-          : `👀 Look again. You drew something that is not a ${a.emoji} or a ${b.emoji}. ${ai} can only say ${a.emoji} or ${b.emoji}. Which button fits?`);
+          : kind === "use"
+            ? `👀 Is it really a ${v?.emoji} ${v?.label.toLowerCase()}? Look again! ${ai} can only say ${a.emoji} or ${b.emoji}.`
+            : `👀 Look again. You drew something else. It is not a ${a.emoji} or a ${b.emoji}.`);
         setRelabel(false);
         return;
       }
@@ -455,7 +457,13 @@ function TestMode({ config, ledger, world, apply, a, b, classOrder, classOf, win
                   <button type="button" style={GREEN} onClick={() => judge("use")}>✅ Yes, it matches</button>
                   {/* with declare the child already said what they drew: no second question */}
                   <button type="button" style={GHOST} onClick={() => (config.declare ? judge("relabel") : setRelabel(true))}>✏️ Not what I drew</button>
-                  <button type="button" style={GHOST} onClick={() => judge("neither")}>🚫 Neither group</button>
+                  {/* they said they drew something else and were asked to look
+                      again: the one button that fits glows until chosen */}
+                  <button type="button" data-testid="doodle-neither" onClick={() => judge("neither")}
+                    style={config.declare && declared === "outside" && hintText && hintedTry === judged
+                      ? { ...BIG, background: "#ea580c", boxShadow: "0 0 0 4px #fed7aa, 0 3px 0 #9a3412", animation: "ttm-glow-btn 1.2s ease-in-out infinite" }
+                      : GHOST}>🚫 Neither group</button>
+                  <style>{"@keyframes ttm-glow-btn { 0%,100% { box-shadow: 0 0 0 3px #fed7aa, 0 3px 0 #9a3412 } 50% { box-shadow: 0 0 0 8px #fdba74, 0 3px 0 #9a3412 } }"}</style>
                 </div>
               ) : (
                 <div className="flex flex-wrap gap-2">

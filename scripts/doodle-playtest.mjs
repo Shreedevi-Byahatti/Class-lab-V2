@@ -334,6 +334,27 @@ await page.getByTestId("doodle-check-finish").click(); await page.waitForTimeout
 check("L6: Teach again saves the check and wins the step", wins.includes("check-your-trays") && /You moved 1/.test(await page.getByTestId("doodle-check-done").innerText()));
 await shot("l6-checked");
 
+// ── 9. LESSON 7 · things it never learned: Neither is the child's answer ─────
+await open("mystery-drawings");
+const shapes7 = [[...circlePts(0.35, 0.55, 0.15), ...circlePts(0.6, 0.5, 0.18)], zigzagPts, [[0.5, 0.15], [0.62, 0.85], [0.15, 0.4], [0.85, 0.4], [0.38, 0.85], [0.5, 0.15]]];
+for (let i = 0; i < 3; i++) {
+  await stroke("doodle-test-pad", shapes7[i]); await declare("outside"); await guessNow(); await page.getByTestId("doodle-verdict").waitFor();
+  check(`L7: try ${i + 1}: it still says one of its two shapes`, /Your AI says: .*(Circle|Triangle)/.test((await page.getByTestId("doodle-verdict").innerText()).split("\n")[0]));
+  if (i === 0) {
+    await btn(/Yes, it matches/).click(); await page.waitForTimeout(150);
+    const hint = await page.getByTestId("doodle-look-again").innerText();
+    const glow = await page.getByTestId("doodle-neither").evaluate((el) => getComputedStyle(el).backgroundColor);
+    check("L7: ✅ on a drawing they called something else asks 'Is it really…? Look again!' and Neither glows", /Is it really a .* Look again!/.test(hint) && glow === "rgb(234, 88, 12)", `${hint} · ${glow}`);
+    await btn(/Yes, it matches/).click(); await page.waitForTimeout(150);
+    check("L7: ✅ is refused again, nothing recorded", !/\d+ of 3 done/.test(await page.locator("body").innerText()) || /0 of 3 done/.test(await page.locator("body").innerText()));
+  }
+  await page.getByTestId("doodle-neither").click(); await page.waitForTimeout(200);
+  check(`L7: try ${i + 1}: Neither goes on the Tricky List with no 'Not tricky'`, /Good! It is Neither/.test(await page.getByTestId("doodle-tricky-decide").innerText()) && (await page.getByTestId("doodle-tricky-skip").count()) === 0);
+  await page.getByTestId("doodle-tricky-add").click(); await page.waitForTimeout(200);
+}
+check("L7: three Neither tries win the step", wins.includes("mystery-drawings"));
+await shot("l7-neither");
+
 // ── catch-up: no taught AI anywhere → Concy's practice AI, never a dead end ──
 await open("four-fair-tries");
 await page.getByRole("button", { name: "reset ledger" }).click();

@@ -1,6 +1,6 @@
 {
   "id": "doodle-l6-mystery",
-  "thumbnail": "/tiny/doodle/l5-2.webp",
+  "thumbnail": "/tiny/doodle/beats/l6-silly-guesses.webp",
   "title": "Lesson 6 · The Sneaky Wrong Card",
   "subtitle": "A card in the wrong tray makes silly guesses. Find it, then check your own trays.",
   "ageBand": "1-2",
@@ -15,7 +15,7 @@
     "image": "/tiny/doodle/concy-wave.webp"
   },
   "status": "published",
-  "badge": "Guard",
+  "badge": "Checker",
   "outcomes": {
     "skills": [
       "Find a card in the wrong tray",
@@ -79,7 +79,7 @@
         "beats": [
           {
             "type": "story",
-            "image": "/tiny/doodle/beats/l5-checked-collection.jpg",
+            "image": "/tiny/doodle/beats/l6-find-the-sneaky-card.jpg",
             "caption": "One card is in the wrong tray.",
             "say": "My AI is saying silly things! I think someone put a card in the wrong tray!"
           }

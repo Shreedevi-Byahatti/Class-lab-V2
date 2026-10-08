@@ -96,6 +96,20 @@ export function TrickyDecision({ trial, world, ledger, apply, classOf, taskId, a
   const list = aiName === "Concy's AI" ? "Concy's Tricky List" : "my Tricky List";
   const add = () => apply(addTricky(ledger, { cardId, said: trial.returned, status: trial.judgment === "neither" ? "outside" : "tricky", taskId }, trickyView(world)));
   const skip = () => apply(dismissTricky(ledger, { cardId, taskId }, trickyView(world)));
+  // A Neither try (redesign Lesson 7): the child was right, and the drawing is
+  // simply not one of its shapes. It goes on the list as 🚫, nothing to decide.
+  if (trial.judgment === "neither") {
+    return (
+      <div data-testid="doodle-tricky-decide" className="flex flex-col gap-2" style={{ background: "#ecfdf5", border: "2px solid #6ee7b7", borderRadius: 14, padding: 12 }}>
+        <div style={{ fontWeight: 900, fontSize: 17, color: INK }}>🚫 Good! It is Neither.</div>
+        <div className="flex items-center gap-3">
+          <PixelThumb pixels={card ? cardPixels(card) : null} size={64} title="your drawing" />
+          <div style={{ fontWeight: 800, fontSize: 15, color: INK }}>It said: {said({ said: trial.returned }, classOf)}. It only knows two shapes.</div>
+        </div>
+        <button type="button" data-testid="doodle-tricky-add" style={{ ...GREEN, alignSelf: "flex-start" }} onClick={add}>🚫 Put it on {list}</button>
+      </div>
+    );
+  }
   return (
     <div data-testid="doodle-tricky-decide" className="flex flex-col gap-2" style={{ background: "#fff7ed", border: "2px solid #fdba74", borderRadius: 14, padding: 12 }}>
       <div style={{ fontWeight: 900, fontSize: 17, color: INK }}>{fooled ? "🎉 You fooled it!" : `🤔 ${aiName} got this one wrong.`}</div>

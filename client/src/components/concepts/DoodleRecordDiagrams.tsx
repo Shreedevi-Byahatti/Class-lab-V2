@@ -45,9 +45,11 @@ const CELEBRATE: Record<string, { boards: string[]; owner: "concy" | "mine"; tra
   "doodle-l5-mixed-up-tray": { boards: ["after"], owner: "mine", fix: { before: "before", after: "after" } },
   // Lesson 6: the tray check's own numbers, and the trays as they are now
   "doodle-l6-mystery": { boards: [], owner: "mine", audit: "check-your-trays" },
+  // Lesson 7: their mystery drawings, each with the 🚫 they chose
+  "doodle-l7-make-it-do": { boards: ["mystery-drawings"], owner: "mine" },
 };
 
-const mark = (t: Trial) => (t.judgment === "matches" ? "✅" : t.judgment === "unclear" ? "🤷" : "❌");
+const mark = (t: Trial) => (t.judgment === "matches" ? "✅" : t.judgment === "unclear" ? "🤷" : t.judgment === "neither" ? "🚫" : "❌");
 
 function Celebrate({ projectId }: { projectId?: string }) {
   const world = useDoodleWorld(projectId);
@@ -117,7 +119,9 @@ function Celebrate({ projectId }: { projectId?: string }) {
           return (
             <div key={t.id} data-testid="doodle-celebrate-try" style={{ ...CARD, display: "flex", flexDirection: "column", alignItems: "center", gap: 4 }}>
               <PixelThumb pixels={card ? cardPixels(card) : null} size={64} />
-              <span style={{ fontWeight: 900, fontSize: 15, color: INK }}>It said {t.returned ? EMOJI[t.returned] ?? "?" : "?"} {spec.foolIsWin && t.judgment !== "matches" ? "🎉" : mark(t)}</span>
+              <span style={{ fontWeight: 900, fontSize: 15, color: INK }}>It said {t.returned ? EMOJI[t.returned] ?? "?" : "?"} {spec.foolIsWin && t.judgment !== "matches" ? "🎉" : t.judgment === "neither" ? "" : mark(t)}</span>
+              {/* the 🚫 is the child's answer, not the AI's: say whose */}
+              {t.judgment === "neither" && !spec.foolIsWin && <span style={{ fontWeight: 800, fontSize: 13, color: "#065f46" }}>You: 🚫 Neither</span>}
             </div>
           );
         })}

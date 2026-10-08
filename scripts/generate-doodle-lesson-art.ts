@@ -163,6 +163,18 @@ const BEATS: Beat[] = [
   B("l10", "retest-after-teaching", "Two fresh cards, a circle and a triangle, on the small test board in front of the machine. Concy peers at them closely. Mood: a new version needs a new test"),
   B("l10", "final-visitor-test", "A visitor's hand draws at the stand; among the cards on the bench is one with a crayon CLOUD set a little apart. Concy points at the cloud card. Mood: the last visitor, and the one that fits neither", CLOUD),
   B("l10", "first-ai-exhibit", "The finished stand at the end of Expo day with a small ribbon tied to its corner, warm last light, a few visitors seen from behind. Concy celebrates with big sparkles. Mood: my first exhibit"),
+
+  // ── redesign (docs/ai-studio/g1-2/teach-the-machine-redesign.md Part B) ──
+  // The machine "answers" by pushing a small paper card up out of its top slot
+  // (the slot l6-mystery-trials already shows), never on its screen.
+  // L6 · The Sneaky Wrong Card
+  B("l6", "silly-guesses", "Only a child's hand and sleeve are in frame, coming in from the LEFT edge, holding up a card with a neat crayon TRIANGLE beside the machine; no other person anywhere in the picture. A small paper answer card pokes up out of the slot on TOP of the machine, and that answer card shows a crayon CIRCLE. Concy covers its eyes with one tiny arm and giggles. Mood: a silly guess!"),
+  B("l6", "find-the-sneaky-card", "A big round magnifying glass held over a shallow wooden tray of circle cards; under the glass ONE card clearly shows a crayon TRIANGLE among the circles. Concy peeks through the glass from above like a little detective. Mood: find the sneaky card"),
+  B("l6", "wobbly-is-ok", "Two shallow wooden trays, circles on the left and triangles on the right. In the triangle tray one card shows a very wobbly, shaky crayon triangle, clearly still a closed three-sided triangle, catching the light among neater triangles. Concy gives it a happy thumbs up. Mood: wobbly is OK"),
+  // L7 · Things It Never Learned
+  B("l7", "a-cloud", "A child's hand holds up a card with a crayon CLOUD beside the machine. A small paper answer card pokes up out of the slot on TOP of the machine, and that answer card shows a crayon CIRCLE. Concy stares at the cloud card with its mouth open in surprise, both tiny arms raised. Mood: a cloud?!", CLOUD),
+  B("l7", "three-answers", "Two small wooden drawers on the bench, one front showing only a drawn circle, the other only a drawn triangle. Beside them a child's hand holds up a small round wooden paddle painted with a simple red no-entry sign: a red ring with one red diagonal line. Concy points from the drawers to the paddle, delighted. Mood: it has two answers, you have three", CLOUD),
+  B("l7", "say-neither", "A card with a crayon CLOUD lies on the bench in front of the machine. A child's hand proudly lifts a small round wooden paddle painted with a simple red no-entry sign (a red ring with one red diagonal line) above the cloud card. Concy cheers with both tiny arms up and soft sparkles. Mood: you can say Neither!", CLOUD),
 ];
 
 /* ── the six world backgrounds (no Concy, no machine, no people) ──────────── */

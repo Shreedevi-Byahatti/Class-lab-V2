@@ -395,6 +395,18 @@ game) · **Check** (quiz) · **Celebrate**.
   - feedback: *"🚫 Nothing happens. Good, a cloud is neither."* (L6-05);
   - "supported", "signal" and "blocks" are cut (L6-06);
   - the look-again first asks *"Did you draw a cloud?"* (L6-07).
+- **As built (2026-10-08):**
+  - Lives in `doodle-l7-make-it-do` (the persistence key); the old blocks lesson's content moves to L8 with that
+    rewrite, and `scripts/world-playtest.mjs` still points at the old L7 steps until then.
+  - Step 2's sort and step 4's "You decide" are the old L6 puzzles reworked in place: Grade-1 words, "they drew",
+    no signal card, and a fix must name the shape the guest drew (L6-02). The cloud card is redrawn as an outline
+    (three stacked circles read as a dark blob).
+  - The mystery board already asked "What did you draw?" before Guess (L6-07) and refuses ✅ every time; now ✅
+    says *"Is it really a ⭕ circle? Look again!"* and 🚫 Neither glows. A Neither try goes on the Tricky List as
+    🚫 with no "Not tricky" choice (every lesson, not only L7).
+  - Prompts are a cloud, a zigzag and a star (the spec's set; the old "both shapes together" is dropped).
+  - New pictures: the three opening slides (`beats/l7-a-cloud`, `l7-three-answers`, `l7-say-neither`). The step
+    pictures reuse the old L6 art, which shows exactly these moments.
 
 ---
 

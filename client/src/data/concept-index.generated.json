@@ -1689,60 +1689,36 @@
     "id": "doodle-l7-make-it-do",
     "tasks": [
       {
-        "id": "signals-need-a-response",
+        "id": "two-answers-only",
         "conceptIds": [
-          "checked-event"
+          "two-names-limit"
         ]
       },
       {
-        "id": "what-runs-first",
+        "id": "mystery-drawings",
         "conceptIds": [
-          "checked-event",
-          "human-approval-gate"
-        ]
-      },
-      {
-        "id": "choose-two-worlds",
-        "conceptIds": [
-          "checked-event"
-        ]
-      },
-      {
-        "id": "build-response-one",
-        "conceptIds": [
-          "checked-event"
-        ]
-      },
-      {
-        "id": "program-is-your-decision",
-        "conceptIds": [
-          "checked-event"
-        ]
-      },
-      {
-        "id": "make-both-work",
-        "conceptIds": [
-          "checked-event"
-        ]
-      },
-      {
-        "id": "draw-check-discover",
-        "conceptIds": [
-          "checked-event",
+          "two-names-limit",
           "guess-then-check"
         ]
       },
       {
-        "id": "exit-check",
+        "id": "you-decide",
         "conceptIds": [
-          "checked-event",
+          "human-approval-gate",
+          "two-names-limit"
+        ]
+      },
+      {
+        "id": "quick-check",
+        "conceptIds": [
+          "two-names-limit",
           "human-approval-gate"
         ]
       },
       {
-        "id": "creation-taking-shape",
+        "id": "you-are-the-boss",
         "conceptIds": [
-          "checked-event"
+          "two-names-limit"
         ]
       }
     ]

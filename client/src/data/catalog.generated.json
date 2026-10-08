@@ -1527,7 +1527,7 @@
       "subtitle": "A card in the wrong tray makes silly guesses. Find it, then check your own trays.",
       "ageBand": "1-2",
       "estimatedMinutes": 45,
-      "thumbnail": "/tiny/doodle/l5-2.webp",
+      "thumbnail": "/tiny/doodle/beats/l6-silly-guesses.webp",
       "stage": "doodle",
       "sidebarMode": "stepFocus",
       "status": "published",
@@ -1549,19 +1549,19 @@
     },
     {
       "id": "doodle-l7-make-it-do",
-      "title": "Lesson 7 · Make Drawings Do Something",
-      "subtitle": "A checked drawing is a signal. You write two rules: when a checked drawing is a circle, open a world and play an action. Your worlds, your blocks.",
+      "title": "Lesson 7 · Things It Never Learned",
+      "subtitle": "Your AI only knows the shapes you taught it. For anything else, you say Neither.",
       "ageBand": "1-2",
       "estimatedMinutes": 45,
-      "thumbnail": "/tiny/doodle/l7-5.webp",
-      "stage": "world",
+      "thumbnail": "/tiny/doodle/beats/l7-a-cloud.webp",
+      "stage": "doodle",
       "sidebarMode": "stepFocus",
       "status": "published",
-      "taskCount": 9,
+      "taskCount": 5,
       "concepts": [
-        "checked-event",
         "guess-then-check",
-        "human-approval-gate"
+        "human-approval-gate",
+        "two-names-limit"
       ],
       "memberships": [
         {
@@ -2501,7 +2501,7 @@
       "level": "basic"
     },
     "human-approval-gate": {
-      "title": "Use It, Correct It, or Neither",
+      "title": "You Decide",
       "category": "ml-basics",
       "level": "basic"
     },
@@ -2727,6 +2727,11 @@
     },
     "training-data": {
       "title": "Training Data",
+      "category": "ml-basics",
+      "level": "basic"
+    },
+    "two-names-limit": {
+      "title": "Neither",
       "category": "ml-basics",
       "level": "basic"
     },

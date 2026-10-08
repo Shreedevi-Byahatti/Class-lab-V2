@@ -1712,12 +1712,12 @@
     },
     {
       "id": "human-approval-gate",
-      "title": "Use It, Correct It, or Neither",
+      "title": "You Decide",
       "category": "ml-basics",
       "level": "basic",
       "icon": "🚦",
-      "summary": "After a guess, a person has three choices, and nothing happens until they pick one.",
-      "body": "The learner makes a guess. Then **you** decide.\n\n- **Use it** when the guess matches what you drew.\n- **Correct it** when you drew the other shape.\n- **Neither** when no name fits what you drew.\n\nNeither is your judgment, not a third group the learner knows. It sends no signal, so nothing in your world reacts.\n\n## Remember\n- Three choices, always yours.\n- The world waits for your choice.\n- Neither teaches the learner nothing."
+      "summary": "Your AI guesses. Then you decide: use it, fix it, or say Neither.",
+      "body": "Your AI makes a guess. Then **you** decide.\n\n- **Use it** when the guess fits the drawing.\n- **Fix it** when it said the wrong shape. Say the shape that was drawn.\n- **Neither** when the drawing is not a ⭕ or a 🔺.\n\n## Remember\n- A guess can be wrong.\n- You look first.\n- You are the boss of your AI."
     },
     {
       "id": "label-is-a-choice",
@@ -1793,12 +1793,12 @@
     },
     {
       "id": "two-names-limit",
-      "title": "Two Names Cannot Name Everything",
+      "title": "Neither",
       "category": "ml-basics",
       "level": "basic",
       "icon": "🚫",
-      "summary": "The learner always answers with one of its two names. Neither is your choice.",
-      "body": "Your learner knows two names: circle and triangle. Draw a cloud, and it still says circle or triangle. It **always** picks one.\n\nSo a person checks first. **Use** the guess, **correct** it, or choose **neither**. Neither is your judgment, not a third group the learner learned.\n\n## Remember\n- Two names cannot name everything.\n- A guess is not a command.\n- Neither sends no signal."
+      "summary": "Your AI only knows the shapes you taught it. For anything else, you say Neither.",
+      "body": "Your AI knows two shapes: ⭕ and 🔺. Draw a cloud, and it still says ⭕ or 🔺. It **always** picks one.\n\nIt never learned clouds. So **you** look, and you say **Neither**.\n\n## Remember\n- Your AI only knows what you taught it.\n- It always picks ⭕ or 🔺.\n- Only you can say Neither."
     },
     {
       "id": "useful-variation",

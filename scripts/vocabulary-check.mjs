@@ -122,14 +122,14 @@ export function checkExplained(lessons, terms = TERMS, banned = BANNED) {
  * above keeps covering the rest until then. One name per thing ("my AI",
  * "teaching cards"), no adult words at all, short sentences, and a mentor line
  * that fits the two-line bubble in the slide band (ConceptBeats `mentor`). */
-export const REDESIGNED = new Set(["doodle-l1-two-jobs", "doodle-l2-teach-it", "doodle-l3-tester", "doodle-l4-which-way-up", "doodle-l5-mixed-up-tray", "doodle-l6-mystery"]);
+export const REDESIGNED = new Set(["doodle-l1-two-jobs", "doodle-l2-teach-it", "doodle-l3-tester", "doodle-l4-which-way-up", "doodle-l5-mixed-up-tray", "doodle-l6-mystery", "doodle-l7-make-it-do"]);
 /** Mid-rewrite only: a legacy term whose defining lesson has been rewritten
  *  while a later, not-yet-rewritten lesson still uses it. Each entry names the
  *  rewrite that removes it; the list must be empty when the module ships. */
 export const WAIVED_DURING_REWRITE = {
-  exhibit: "defined in the old L1; the legacy L7-L10 still use it until they are rewritten",
+  exhibit: "defined in the old L1; the legacy L8-L10 still use it until they are rewritten",
   limit: "defined in the old L6 (mystery drawing); the legacy L8-L10 still use it until they are rewritten",
-  "checked signal": "defined in the old L6 (mystery drawing); the legacy L7-L10 still use it until they are rewritten",
+  "checked signal": "defined in the old L6 (mystery drawing); the legacy L8-L10 still use it until they are rewritten",
 };
 
 export const BANNED_G1 = {

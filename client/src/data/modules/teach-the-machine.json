@@ -92,13 +92,13 @@
     },
     {
       "n": 7,
-      "title": "Make Drawings Do Something",
-      "concept": "Events",
-      "summary": "A checked drawing is a signal. You write two rules: when a checked drawing is a circle, open the ocean and make the fish swim. Your worlds, your blocks.",
+      "title": "Things It Never Learned",
+      "concept": "Neither",
+      "summary": "Your AI only knows the shapes you taught it. You draw a cloud, a zigzag and a star, see it still say circle or triangle, and say Neither yourself.",
       "objectives": [
-        "Choose two worlds and two actions",
-        "Build two event programs",
-        "Check my code, then try the real thing"
+        "Sort drawings into circle, triangle or Neither",
+        "Say Neither when a drawing is not one of its shapes",
+        "Use, fix or say Neither for a guest"
       ],
       "status": "open",
       "projectId": "doodle-l7-make-it-do"
