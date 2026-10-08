@@ -98,6 +98,16 @@ export const ArtifactEventSchema = z.discriminatedUnion("kind", [
   z.object({ at, kind: z.literal("select"), evidenceIds: z.array(id).max(8) }).strict(),
 ]);
 
+const TrickyStatusSchema = z.enum(["tricky", "fixed", "outside"]);
+const trickyBase = { id, lessonId: id, at };
+export const TrickyEventSchema = z.discriminatedUnion("kind", [
+  z.object({ ...trickyBase, kind: z.literal("add"), cardId: id, said: z.string().min(1).max(32).nullable(), status: TrickyStatusSchema, taskId: z.string().max(64).optional() }).strict(),
+  z.object({ ...trickyBase, kind: z.literal("dismiss"), cardId: id, taskId: z.string().max(64).optional() }).strict(),
+  z.object({ ...trickyBase, kind: z.literal("status"), entryId: id, status: TrickyStatusSchema }).strict(),
+  z.object({ ...trickyBase, kind: z.literal("star"), entryId: id, starred: z.boolean() }).strict(),
+  z.object({ ...trickyBase, kind: z.literal("remove"), entryId: id }).strict(),
+]);
+
 /** The ledger ENVELOPE. Arrays are `unknown[]` here on purpose: items are
  *  validated one by one by `sanitizeLedger` so one bad item costs one item. */
 export const DoodleLedgerEnvelopeSchema = z.object({
@@ -115,6 +125,8 @@ export const DoodleLedgerEnvelopeSchema = z.object({
   artifactEvents: z.array(z.unknown()),
   /** optional for ledgers written before audits existed */
   audits: z.array(z.unknown()).optional(),
+  /** optional for ledgers written before the Tricky List existed */
+  tricky: z.array(z.unknown()).optional(),
   plan: z.unknown().optional(),
   brief: z.unknown().optional(),
 }).passthrough();

@@ -46,3 +46,32 @@ export function demoSummary(cards: TrayCard[], returned: (string | null | undefi
   const trickyLine = tricky === 1 ? " One was tricky, so not sure was a fair answer." : tricky > 1 ? ` ${tricky} were tricky, so not sure was a fair answer.` : "";
   return `You tried ${cards.length} new drawings. In these tries it matched ${right} of the ${clear.length} clear ones.${trickyLine} People still need to check.`;
 }
+
+/* ── declared tries (config.declare) ──────────────────────────────────── */
+
+/** With `declare`, the child says what they drew BEFORE the guess
+ *  ("circle", "triangle" or "outside"). The slot asks for one of those; a
+ *  different declaration keeps the slot closed (draw what it asks for). */
+export function declarationFitsSlot(declared: string, expected: string | undefined): boolean {
+  return !expected || declared === expected;
+}
+
+/** The check must agree with the child's OWN declaration, every time (no
+ *  "second answer stands" here: they told us what they drew).
+ *  - drew a group shape: ✅ if the AI said that shape, ✏️ if it said the other;
+ *  - drew something else: only 🚫 Neither fits (the AI can only say a group). */
+export function checkAgreesWithDeclaration(kind: "use" | "relabel" | "neither", returned: string, declared: string): boolean {
+  if (declared === "outside") return kind === "neither";
+  if (kind === "use") return returned === declared;
+  if (kind === "relabel") return returned !== declared;
+  return false;
+}
+
+/* ── the Tricky List (config.tricky) ──────────────────────────────────── */
+type TrialLike = { cardId: string | null; judgment: string; taskId?: string };
+
+/** Wrong tries in this step that still need a Tricky decision. A try is
+ *  wrong when the child said the AI's answer did not fit their drawing. */
+export function undecidedWrongTries<T extends TrialLike>(trials: T[], taskId: string, decided: ReadonlySet<string>): T[] {
+  return trials.filter((t) => t.taskId === taskId && t.cardId !== null && (t.judgment === "not-what-i-drew" || t.judgment === "neither") && !decided.has(t.cardId));
+}

@@ -197,7 +197,7 @@ game) · **Check** (quiz) · **Celebrate**.
 |---|---|---|---|---|---|
 | 1 | Guests are coming | Story | 3 slides | Seen | — |
 | 2 | New or seen before? | Puzzle | Sort 4 cards into **✨ New drawing** / **👀 It saw this one**. All thumbnails the same size; tray cards shown in the tray picture | All right | Wrong (new into seen): *"Look at the tray. Is it there?"* |
-| 3 | Four fair tries | Board (test pad) | 4 slots, each with a picture prompt (⭕, 🔺, ⭕ a new way, 🔺 a new way). Draw, tap **"I drew a ⭕"** (or 🔺), predict, guess, check | All 4 slots filled with **a new drawing of the asked shape** (the child's own declaration). A near-copy of an earlier try is refused: *"That looks like your last one. Draw it a new way!"* Every wrong guess decided | Slot prompt as a picture. Row: ✅ ✅ ❌ ✅ |
+| 3 | Four fair tries | Board (test pad) | 4 slots, each with a picture prompt (⭕, 🔺, ⭕ a new way, 🔺 a new way). Draw, tap **"I drew a ⭕"** (or 🔺), predict, guess, check | All 4 slots filled with **a new drawing of the asked shape** (the child's own declaration). Every wrong guess decided. (No near-copy refusal: see the note under "New".) | Slot prompt as a picture. Row: ✅ ✅ ❌ ✅ |
 | 4 | What happened? | Puzzle | Three sentences built **from their own row** ("It got 3 right and 1 wrong" / "It got all 4 right" / "It got none right"); tap the true one | The true sentence picked | Their real numbers |
 | 5 | Quick check | Check | Q1 "Which is a fair test?" (A new drawing · A card from the tray). Q2 "Your AI got one wrong. What do you do?" (Put it on the Tricky List · Hide it) | Both | — |
 | 6 | Tested! | Celebrate | Their row of 4 and their Tricky List. Concy: *"A guest drew something tricky at my stand. Next time!"* | — | Built from the record |
@@ -209,8 +209,13 @@ game) · **Check** (quiz) · **Celebrate**.
   - "renamed copy" (L3-09);
   - the kind-detective report wording puzzle (L3-05);
   - "frozen learner", "test set" and "evidence" (L3-10).
-- **New:** near-copy check (the pixel distance the classifier already computes); "I drew a ⭕" picture
-  declaration.
+- **New:** "I drew a ⭕" picture declaration (`declare`, built 2026-10-08).
+- **Dropped: the near-copy check.** Measured 2026-10-08 on the real `embed()`: it stretches each drawing's
+  bounding box to the full grid (`client/src/lib/trainer/engine.ts:104-128`), so size, position and squash are
+  invisible to it. Cosine to a base circle: hand redraws of the same circle 0.87-0.93; genuinely new ways
+  (oval 0.96, tall oval 0.94, double loop 0.86). The ranges overlap and the new ways often score HIGHER, so no
+  threshold separates a copy from a new way. The declaration gate closes the actual hole (four circles passing
+  a slot that asks for a triangle).
 - **Catch-up:** no taught AI → "Use Concy's practice AI".
 
 ---
@@ -439,7 +444,7 @@ redesign replaces.
 | # | Build | Used in | Today |
 |---|---|---|---|
 | 1 | **Tricky List**: a ledger event (drawing pixels, AI answer, status, lesson); header chip; list view; "Add to my Tricky List" on test boards; status changes (fixed / still tricky / not one of its shapes); star | L1–L10 | Does not exist. The only confusion artefact is one L3 card |
-| 2 | **Gates that require the idea**: a slot stays open until its condition is met (declared shape, Neither chosen, a wrong guess decided, a correction naming the true shape); near-copy refusal; picture-button declarations | L3, L4, L5, L7 | One look-again, then anything passes (M-04) |
+| 2 | **Gates that require the idea**: a slot stays open until its condition is met (declared shape, Neither chosen, a wrong guess decided, a correction naming the true shape); picture-button declarations. Near-copy refusal dropped (cannot be measured; see L3) | L3, L4, L5, L7 | One look-again, then anything passes (M-04) |
 | 3 | **Predict row on the test pad** + "You said / It said" kept side by side | L1–L4, L7 | Demo board only, and it disappears |
 | 4 | **Visible Teach moment** (cards fly in, lamp, Concy) | L2, L5, L6, L9 | A button label change |
 | 5 | **Concy speech bubble**: Concy's lines shown on screen | All | Lines hidden in `say`; voice off |

@@ -1,7 +1,7 @@
 /** The bench's look-again and summary rules, headless: `node --import tsx --test`. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { assertedGroup, demoCheckContradicts, demoSummary, testCheckContradicts } from "./benchChecks";
+import { assertedGroup, checkAgreesWithDeclaration, declarationFitsSlot, demoCheckContradicts, demoSummary, testCheckContradicts, undecidedWrongTries } from "./benchChecks";
 
 const circle = { id: "c1", classId: "circle" };
 const triangle = { id: "t1", classId: "triangle" };
@@ -49,4 +49,31 @@ test("test pad: saying the triangle prompt was a circle contradicts it", () => {
 test("test pad: no expectation, no look-again", () => {
   assert.equal(testCheckContradicts("use", "circle", undefined, undefined), false);
   assert.equal(testCheckContradicts("neither", "circle", undefined, undefined), false);
+});
+
+test("declare: the slot stays closed until the child draws what it asks for", () => {
+  assert.equal(declarationFitsSlot("circle", "triangle"), false);
+  assert.equal(declarationFitsSlot("triangle", "triangle"), true);
+  assert.equal(declarationFitsSlot("outside", "outside"), true);
+  assert.equal(declarationFitsSlot("circle", undefined), true);
+});
+test("declare: the check must agree with what the child said they drew", () => {
+  assert.equal(checkAgreesWithDeclaration("use", "circle", "circle"), true);
+  assert.equal(checkAgreesWithDeclaration("relabel", "circle", "circle"), false, "a right guess is not 'not what I drew'");
+  assert.equal(checkAgreesWithDeclaration("relabel", "triangle", "circle"), true);
+  assert.equal(checkAgreesWithDeclaration("use", "triangle", "circle"), false, "a wrong guess is not a match");
+  assert.equal(checkAgreesWithDeclaration("neither", "circle", "circle"), false);
+  assert.equal(checkAgreesWithDeclaration("neither", "circle", "outside"), true, "a cloud: only Neither fits");
+  assert.equal(checkAgreesWithDeclaration("use", "circle", "outside"), false, "a cloud accepted as a circle never passes");
+  assert.equal(checkAgreesWithDeclaration("relabel", "circle", "outside"), false);
+});
+test("tricky: only this step's wrong tries without a decision are pending", () => {
+  const ts = [
+    { cardId: "a", judgment: "matches", taskId: "s3" },
+    { cardId: "b", judgment: "not-what-i-drew", taskId: "s3" },
+    { cardId: "c", judgment: "neither", taskId: "s3" },
+    { cardId: "d", judgment: "neither", taskId: "s5" },
+    { cardId: null, judgment: "neither", taskId: "s3" },
+  ];
+  assert.deepEqual(undecidedWrongTries(ts, "s3", new Set(["c"])).map((t) => t.cardId), ["b"]);
 });

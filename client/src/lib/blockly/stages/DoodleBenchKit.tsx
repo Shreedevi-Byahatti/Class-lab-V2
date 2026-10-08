@@ -71,6 +71,8 @@ export function refusal(reason: string): string {
   if (reason === "training_full") return "The tray is full. Take one out first.";
   if (reason === "test_cards_full") return "The test pad is full for today.";
   if (reason === "card_was_trained") return "This card already taught the learner. It stays.";
+  if (reason === "tricky_full") return "Your Tricky List is full. Take one off first.";
+  if (reason === "tricky_already_decided") return "You already decided about this one.";
   return "That did not save. Try again.";
 }
 

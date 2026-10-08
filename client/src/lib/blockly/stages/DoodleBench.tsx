@@ -32,7 +32,8 @@ import type { DoodleConfig } from "@/data/projects/schema";
 import { addCard, mintDataset, mintModel, recordTrial, retireCard, type Result } from "@/lib/doodle/ledger";
 import { resolveDoodleWorld, roleForNewTrial } from "@/lib/doodle/fold";
 import { GATE_INITIAL, reduceGate, type GateState } from "@/lib/doodle/checkGate";
-import { assertedGroup, demoCheckContradicts, demoSummary, testCheckContradicts } from "@/lib/doodle/benchChecks";
+import { assertedGroup, checkAgreesWithDeclaration, declarationFitsSlot, demoCheckContradicts, demoSummary, testCheckContradicts, undecidedWrongTries } from "@/lib/doodle/benchChecks";
+import { TrickyChip, TrickyDecision, TrickyListModal } from "./DoodleTrickyList";
 import type { DoodleLedger, Judgment } from "@/lib/doodle/types";
 import { DOODLE_LESSON_ORDER, LEARNER_TOOL_NAME } from "@/lib/doodleWorld";
 import { BIG, CARD, GHOST, GREEN, INK, MUTED, MemoryNote, OFF, Pill, PixelThumb, TrialStrip, cardPixels, makeApply, modelExamples, refusal, sameSet, type ModeProps } from "./DoodleBenchKit";
@@ -66,6 +67,9 @@ export function DoodleBench({ config, ledger, siblings, onLedger, taskId, onWin,
   const mp: ModeProps = { config, ledger, world, apply, a, b, classOrder, classOf, win, setNote, taskId };
   // the child's OWN versions only — the teacher's prepared model (L1) is not one of theirs
   const childVersion = world.models.filter((m) => m.source === "child").length;
+  const [listOpen, setListOpen] = useState(false);
+  // the list is on screen wherever it is in use, and from the first entry on
+  const showList = !!config.tricky || world.tricky.length > 0;
 
   const header = (
     // paddingRight clears the teacher's 🗝️ (TeacherKeyFab, 44px at top-right),
@@ -75,6 +79,7 @@ export function DoodleBench({ config, ledger, siblings, onLedger, taskId, onWin,
       {config.mode === "demo" ? <Pill tone="#9a3412" bg="#ffedd5">{config.seedTitle ?? "Ready-made example"}</Pill>
         : world.currentModel ? <Pill tone="#065f46" bg="#d1fae5">Taught with {world.currentDataset?.cardIds.length ?? 0} drawings{childVersion > 1 ? ` · version ${childVersion}` : ""}</Pill>
         : <Pill tone="#6b7280" bg="#f3f4f6">Not taught yet</Pill>}
+      {showList && <TrickyChip count={world.tricky.length} onOpen={() => setListOpen(true)} />}
       {goal && <span style={{ fontSize: 13.5, fontWeight: 700, color: MUTED }}>🎯 {goal}</span>}
     </div>
   );
@@ -92,6 +97,7 @@ export function DoodleBench({ config, ledger, siblings, onLedger, taskId, onWin,
       {config.mode === "compare" && <CompareMode {...mp} />}
       {config.mode === "audit" && <AuditMode {...mp} />}
       {note && <div role="status" style={{ marginTop: 8, fontWeight: 800, fontSize: 14, color: "#9a3412" }}>{note}</div>}
+      {listOpen && <TrickyListModal world={world} ledger={ledger} apply={apply} classOf={classOf} onClose={() => setListOpen(false)} />}
       {won && onAdvance && (
         // In a card, not loose on the background: a bare pill floating under
         // the last panel read as a stray control rather than the way on.
@@ -230,8 +236,14 @@ function TestMode({ config, ledger, world, apply, a, b, classOrder, classOf, win
   const [hintText, setHintText] = useState<string | null>(null);
   const pixels = useMemo(() => strokesToPixels(strokes), [strokes]);
   const blank = strokes.length === 0 || isBlank(pixels);
+  // config.declare: what the child says they drew, before the guess
+  const [declared, setDeclared] = useState<string | null>(null);
+  const slotOpen = !config.declare || (!!declared && declarationFitsSlot(declared, expected));
+  // config.tricky: wrong tries in this step still waiting for a decision
+  const pending = config.tricky && model ? undecidedWrongTries(world.trialsByModel.get(model.id) ?? [], taskId, world.trickyDecided) : [];
+  const newTry = () => { setVerdict(null); setDeclared(null); setHintText(null); setGate((g) => reduceGate(g, { type: "strokes-changed" }).state); };
 
-  useEffect(() => { win(judged >= need); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [judged]);
+  useEffect(() => { win(judged >= need && pending.length === 0); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [judged, pending.length]);
 
   if (!model || examples.length === 0) {
     return <div style={{ ...CARD, fontWeight: 800, color: MUTED }}>
@@ -242,6 +254,7 @@ function TestMode({ config, ledger, world, apply, a, b, classOrder, classOf, win
 
   const guess = () => {
     if (blank) { setNote("Add a drawing first."); return; }
+    if (!slotOpen || pending.length > 0) return;
     const v = classify(examples, classOrder, pixels, 1);
     if (!v) { setNote("The picture tool gave no result this time."); return; }
     setVerdict(v);
@@ -251,9 +264,25 @@ function TestMode({ config, ledger, world, apply, a, b, classOrder, classOf, win
   };
   const judge = (kind: "use" | "relabel" | "neither", label?: string) => {
     if (!verdict) return;
+    if (config.declare) {
+      // The child already said what they drew. Their check must agree with
+      // it, every time; nothing is recorded until it does.
+      if (!declared) return;
+      if (kind === "relabel") label = declared;
+      if (!checkAgreesWithDeclaration(kind, verdict.classId, declared)) {
+        const v = classOf(verdict.classId);
+        const d = classOf(declared);
+        setHintedTry(judged);
+        setHintText(d
+          ? `👀 Look again. You drew a ${d.emoji} ${d.label}. Your AI said ${v?.emoji} ${v?.label}. Is that the same?`
+          : `👀 Look again. You drew something that is not a ${a.emoji} or a ${b.emoji}. Your AI can only say ${a.emoji} or ${b.emoji}. Which button fits?`);
+        setRelabel(false);
+        return;
+      }
+    }
     // A check that contradicts what the prompt asked for gets ONE "look
     // again" per try. The child's second answer is recorded as they give it.
-    if (testCheckContradicts(kind, verdict.classId, label, expected) && hintedTry !== judged) {
+    else if (testCheckContradicts(kind, verdict.classId, label, expected) && hintedTry !== judged) {
       const said = assertedGroup(kind, verdict.classId, label);
       const saidText = said === "outside" ? "it fits neither group" : `it is a ${classOf(said)?.emoji} ${classOf(said)?.label}`;
       setHintedTry(judged);
@@ -272,9 +301,18 @@ function TestMode({ config, ledger, world, apply, a, b, classOrder, classOf, win
     const card = c.ledger.cards.find((x) => x.id === c.id)!;
     const role = roleForNewTrial(world, card, classOrder, inputHash(pixels));
     apply(recordTrial(c.ledger, { modelId: model.id, cardId: c.id, inputHash: inputHash(pixels), returned: verdict.classId, judgment, corrected: label ?? null, role, taskId }));
-    setStrokes([]); setVerdict(null);
-    setGate((g) => reduceGate(g, { type: "strokes-changed" }).state);
+    setStrokes([]); newTry();
   };
+  const exp = expected === "outside" ? null : classOf(expected);
+  const slotNote = config.declare && declared && !slotOpen
+    // covers both a mis-tap (their drawing is right) and a wrong drawing
+    ? exp ? `This try needs a ${exp.emoji} ${exp.label}. Draw a ${exp.emoji}, then tap ${exp.emoji} ${exp.label}.` : `This try needs something that is not a ${a.emoji} or a ${b.emoji}. Draw that, then tap ✨ Something else.`
+    : null;
+  const declareBtn = (id: string, text: string) => (
+    <button key={id} type="button" data-testid={`doodle-declare-${id}`} aria-pressed={declared === id}
+      style={{ ...(declared === id ? BIG : GHOST), minHeight: 44, fontSize: 15 }}
+      onClick={() => { setDeclared(id); setNote(null); }}>{text}</button>
+  );
   const nearest = verdict?.nearestId ? world.cards.get(verdict.nearestId) : undefined;
   const got = classOf(verdict?.classId);
 
@@ -283,21 +321,34 @@ function TestMode({ config, ledger, world, apply, a, b, classOrder, classOf, win
       <div style={{ ...CARD, display: "flex", gap: 14, alignItems: "flex-start", flexWrap: "wrap" }}>
         <div className="flex flex-col gap-2">
           <div style={{ fontWeight: 900, fontSize: 15, color: INK }}>✏️ Test pad <Pill tone="#1d4ed8" bg="#dbeafe">not a teaching tray</Pill></div>
-          <DrawPad strokes={strokes} onChange={(s) => { setStrokes(s); }} onStrokeStart={() => { setVerdict(null); setGate((g) => reduceGate(g, { type: "strokes-changed" }).state); }} label="Draw a test" size={240} testId="doodle-test-pad" />
-          <DrawPadControls strokes={strokes} onChange={(s) => { setStrokes(s); setVerdict(null); setGate((g) => reduceGate(g, { type: "strokes-changed" }).state); }} />
+          <DrawPad strokes={strokes} onChange={(s) => { setStrokes(s); }} onStrokeStart={newTry} label="Draw a test" size={240} testId="doodle-test-pad" />
+          <DrawPadControls strokes={strokes} onChange={(s) => { setStrokes(s); newTry(); }} />
         </div>
         <div className="flex flex-col gap-2" style={{ flex: 1, minWidth: 240 }}>
-          {!verdict ? (
+          {pending.length > 0 && !verdict ? (
+            <TrickyDecision trial={pending[0]} world={world} ledger={ledger} apply={apply} classOf={classOf} taskId={taskId} />
+          ) : !verdict ? (
             <>
               <div style={{ fontWeight: 800, fontSize: 15, color: INK }}>{prompt ?? "Draw ONE new shape. Then ask for a guess."}</div>
-              <button type="button" data-testid="doodle-guess" style={{ ...BIG, ...(blank ? OFF : {}) }} disabled={blank} onClick={guess}>🔍 Guess</button>
+              {config.declare && !blank && (
+                <div className="flex flex-col gap-2" data-testid="doodle-declare">
+                  <div style={{ fontWeight: 900, fontSize: 15, color: INK }}>What did you draw?</div>
+                  <div className="flex flex-wrap gap-2">
+                    {declareBtn(a.id, `${a.emoji} ${a.label}`)}
+                    {declareBtn(b.id, `${b.emoji} ${b.label}`)}
+                    {declareBtn("outside", "✨ Something else")}
+                  </div>
+                  {slotNote && <div role="status" data-testid="doodle-slot-note" style={{ fontWeight: 800, fontSize: 14, color: "#9a3412", background: "#ffedd5", borderRadius: 10, padding: "6px 10px" }}>{slotNote}</div>}
+                </div>
+              )}
+              <button type="button" data-testid="doodle-guess" style={{ ...BIG, ...(blank || !slotOpen ? OFF : {}) }} disabled={blank || !slotOpen} onClick={guess}>🔍 Guess</button>
               {/* the count used to be a grey line here; the strip below carries
                   it now, as places that fill in */}
               <MemoryNote world={world} a={a} b={b} />
             </>
           ) : (
             <div className="flex flex-col gap-2" data-testid="doodle-verdict">
-              <div style={{ fontWeight: 900, fontSize: 17, color: INK }}>My guess: {got?.emoji} {got?.label}</div>
+              <div style={{ fontWeight: 900, fontSize: 17, color: INK }}>Your AI says: {got?.emoji} {got?.label}</div>
               <div className="flex items-center gap-2" style={{ fontSize: 13.5, fontWeight: 700, color: MUTED }}>
                 Closest memory: {nearest ? <PixelThumb pixels={cardPixels(nearest)} size={44} title="the memory card that won" /> : "?"}
               </div>
@@ -308,7 +359,8 @@ function TestMode({ config, ledger, world, apply, a, b, classOrder, classOf, win
               {!relabel ? (
                 <div className="flex flex-wrap gap-2">
                   <button type="button" style={GREEN} onClick={() => judge("use")}>✅ Yes, it matches</button>
-                  <button type="button" style={GHOST} onClick={() => setRelabel(true)}>✏️ Not what I drew</button>
+                  {/* with declare the child already said what they drew: no second question */}
+                  <button type="button" style={GHOST} onClick={() => (config.declare ? judge("relabel") : setRelabel(true))}>✏️ Not what I drew</button>
                   <button type="button" style={GHOST} onClick={() => judge("neither")}>🚫 Neither group</button>
                 </div>
               ) : (

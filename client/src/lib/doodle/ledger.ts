@@ -7,7 +7,7 @@
  */
 import {
   CAPS, type ArtifactEvent, type DatasetReason, type DoodleCard, type DoodleLedger,
-  type ChangeRecord, type EvidenceCard, type Judgment, type MakerBrief, type ModelVersion, type Trial, type TrialRole, type WorldPlan,
+  type ChangeRecord, type EvidenceCard, type Judgment, type MakerBrief, type ModelVersion, type Trial, type TrialRole, type TrickyStatus, type WorldPlan,
 } from "./types";
 
 export type Result<T extends object = object> = ({ ok: true; ledger: DoodleLedger } & T) | { ok: false; reason: string };
@@ -188,6 +188,45 @@ export function noteProgram(l: DoodleLedger, p: { taskId: string; stack: "a" | "
 export function artifactEvent(l: DoodleLedger, ev: Omit<Extract<ArtifactEvent, { kind: "state" }>, "at"> | Omit<Extract<ArtifactEvent, { kind: "alias" }>, "at"> | Omit<Extract<ArtifactEvent, { kind: "select" }>, "at">, now = Date.now()): Result {
   if (ev.kind === "alias" && !/^[A-Za-z0-9 ]{1,16}$/.test(ev.alias)) return { ok: false, reason: "alias_invalid" };
   return { ok: true, ledger: { ...l, artifactEvents: [...l.artifactEvents, { ...ev, at: now } as ArtifactEvent] } };
+}
+
+/* ── the Tricky List ────────────────────────────────────────────────────
+ * `view` comes from `trickyView(world)` (fold.ts): the list spans lessons,
+ * one ledger cannot see it. */
+export type TrickyView = { active: number; decided: ReadonlySet<string>; entryIds: ReadonlySet<string> };
+
+export function addTricky(l: DoodleLedger, e: { cardId: string; said: string | null; status: TrickyStatus; taskId?: string }, view: TrickyView, now = Date.now()): Result<{ id: string }> {
+  if (view.decided.has(e.cardId)) return { ok: false, reason: "tricky_already_decided" };
+  if (view.active >= CAPS.trickyPerModule) return { ok: false, reason: "tricky_full" };
+  if (e.status === "fixed") return { ok: false, reason: "tricky_add_as_fixed" };
+  const { ledger, id } = next(l, "k");
+  return { ok: true, ledger: { ...ledger, tricky: [...ledger.tricky, { id, lessonId: l.lessonId, at: now, kind: "add", cardId: e.cardId, said: e.said, status: e.status, ...(e.taskId ? { taskId: e.taskId } : {}) }] }, id };
+}
+
+/** "Not tricky" is a decision too: it is what lets the step move on. */
+export function dismissTricky(l: DoodleLedger, e: { cardId: string; taskId?: string }, view: TrickyView, now = Date.now()): Result<{ id: string }> {
+  if (view.decided.has(e.cardId)) return { ok: false, reason: "tricky_already_decided" };
+  const { ledger, id } = next(l, "k");
+  return { ok: true, ledger: { ...ledger, tricky: [...ledger.tricky, { id, lessonId: l.lessonId, at: now, kind: "dismiss", cardId: e.cardId, ...(e.taskId ? { taskId: e.taskId } : {}) }] }, id };
+}
+
+export function setTrickyStatus(l: DoodleLedger, entryId: string, status: TrickyStatus, view: TrickyView, now = Date.now()): Result {
+  if (!view.entryIds.has(entryId)) return { ok: false, reason: "tricky_unknown_entry" };
+  const { ledger, id } = next(l, "k");
+  return { ok: true, ledger: { ...ledger, tricky: [...ledger.tricky, { id, lessonId: l.lessonId, at: now, kind: "status", entryId, status }] } };
+}
+
+export function starTricky(l: DoodleLedger, entryId: string, starred: boolean, view: TrickyView, now = Date.now()): Result {
+  if (!view.entryIds.has(entryId)) return { ok: false, reason: "tricky_unknown_entry" };
+  const { ledger, id } = next(l, "k");
+  return { ok: true, ledger: { ...ledger, tricky: [...ledger.tricky, { id, lessonId: l.lessonId, at: now, kind: "star", entryId, starred }] } };
+}
+
+/** "Oops, take it off". The card's decision stays (it happened). */
+export function removeTricky(l: DoodleLedger, entryId: string, view: TrickyView, now = Date.now()): Result {
+  if (!view.entryIds.has(entryId)) return { ok: false, reason: "tricky_unknown_entry" };
+  const { ledger, id } = next(l, "k");
+  return { ok: true, ledger: { ...ledger, tricky: [...ledger.tricky, { id, lessonId: l.lessonId, at: now, kind: "remove", entryId }] } };
 }
 
 /* ── helpers ────────────────────────────────────────────────────────────── */

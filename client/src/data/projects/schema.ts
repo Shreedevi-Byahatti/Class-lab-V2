@@ -1165,6 +1165,14 @@ export const DoodleConfig = z
      *  answer stands. The judgement stays the child's; this only makes sure
      *  they looked. Same length as `prompts`. */
     expects: z.array(z.string().min(1).max(24)).max(6).optional(),
+    /** test: before Guess the child taps what they drew (a group, or
+     *  "something else"). The try only opens when that is what the slot asks
+     *  for, and the check must agree with their own answer, every time.
+     *  Needs `expects`. */
+    declare: z.literal(true).optional(),
+    /** test: every wrong try (✏️ / 🚫) asks "Add to my Tricky List?" and the
+     *  step is not done until each one is decided. */
+    tricky: z.literal(true).optional(),
     /** learn: after the child adds a card to THIS group, ask this yes/no
      *  question ("Does your new triangle point down?"). "Not yet" takes the
      *  card back out so they can draw the one the step asked for. */
@@ -1194,6 +1202,10 @@ export const DoodleConfig = z
       const ok = new Set([c.classes[0].id, c.classes[1].id, "outside"]);
       c.expects.forEach((e, i) => { if (!ok.has(e)) ctx.addIssue({ code: z.ZodIssueCode.custom, message: `expects[${i}] "${e}" is not one of the two groups or "outside"`, path: ["expects", i] }); });
     }
+    if (c.declare && (c.mode !== "test" || !c.expects))
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "declare is test-only and needs expects (each slot asks for a shape)", path: ["declare"] });
+    if (c.tricky && c.mode !== "test")
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "tricky is test-only", path: ["tricky"] });
     if (c.confirmAdd !== undefined && (c.mode !== "learn" || ![c.classes[0].id, c.classes[1].id].includes(c.confirmAdd.classId)))
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "confirmAdd is learn-only and names one of the two groups", path: ["confirmAdd"] });
     if (c.mode !== "compare" && c.mode !== "audit" && c.fresh !== undefined)

@@ -163,6 +163,20 @@ export type AuditRecord = { id: string; lessonId: string; at: number; taskId: st
  *  question a guest asked. The plan (two worlds, two actions) comes in L7. */
 export type MakerBrief = { at: number; drawing: string; response: string; guestQuestion?: string };
 
+/** The Tricky List (the module's spine): drawings the child decided their AI
+ *  gets wrong. Event-sourced like everything else, so a merge is a union by id
+ *  and the list is a fold. Entry id = the `add` event's id. Statuses:
+ *  "tricky" (still wrong), "fixed" (a later version gets it right),
+ *  "outside" (not one of its shapes; Neither was the honest answer). */
+export type TrickyStatus = "tricky" | "fixed" | "outside";
+type TrickyBase = { id: string; lessonId: string; at: number };
+export type TrickyEvent =
+  | (TrickyBase & { kind: "add"; cardId: string; said: string | null; status: TrickyStatus; taskId?: string })
+  | (TrickyBase & { kind: "dismiss"; cardId: string; taskId?: string })
+  | (TrickyBase & { kind: "status"; entryId: string; status: TrickyStatus })
+  | (TrickyBase & { kind: "star"; entryId: string; starred: boolean })
+  | (TrickyBase & { kind: "remove"; entryId: string });
+
 export type DoodleLedger = {
   v: 1;
   lessonId: string;
@@ -178,6 +192,7 @@ export type DoodleLedger = {
   guestSessions: GuestSession[];
   artifactEvents: ArtifactEvent[];
   audits: AuditRecord[];
+  tricky: TrickyEvent[];
   plan?: WorldPlan;
   brief?: MakerBrief;
 };
@@ -186,7 +201,7 @@ export function emptyLedger(lessonId: string): DoodleLedger {
   return {
     v: 1, lessonId, seq: 0,
     cards: [], datasetVersions: [], modelVersions: [], trials: [], evidence: [],
-    changes: [], programs: [], guestSessions: [], artifactEvents: [], audits: [],
+    changes: [], programs: [], guestSessions: [], artifactEvents: [], audits: [], tricky: [],
   };
 }
 
@@ -200,6 +215,8 @@ export const CAPS = {
   guestCardsPerLesson: 8,
   trialsPerLesson: 200,
   evidencePerModule: 24,
+  /** live entries on the Tricky List across the module */
+  trickyPerModule: 40,
   aliasMax: 16,
   textMax: 80,
 } as const;

@@ -63,7 +63,7 @@ function FreshTests({ world, ledger, apply, a, b, classOrder, classOf, taskId, n
       <div className="flex flex-col gap-2" style={{ flex: 1, minWidth: 220 }}>
         {!verdict ? <button type="button" data-testid="doodle-guess" style={{ ...BIG, ...(blank ? OFF : {}) }} disabled={blank} onClick={guess}>🔍 Guess</button> : (
           <div className="flex flex-col gap-2" data-testid="doodle-verdict">
-            <div style={{ fontWeight: 900, fontSize: 17, color: INK }}>My guess: {got?.emoji} {got?.label}</div>
+            <div style={{ fontWeight: 900, fontSize: 17, color: INK }}>Your AI says: {got?.emoji} {got?.label}</div>
             <div style={{ fontWeight: 800, fontSize: 14, color: MUTED }}>Does that match your drawing?</div>
             {!relabel ? (
               <div className="flex flex-wrap gap-2">

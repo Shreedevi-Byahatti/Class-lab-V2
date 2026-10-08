@@ -39,6 +39,14 @@ async function open(step) {
   await page.goto(`${BASE}?step=${step}`, { waitUntil: "domcontentloaded", timeout: 60000 });
   await page.getByText("My Picture Learner").first().waitFor({ timeout: 30000 });
 }
+// config.declare: say what you drew before Guess
+async function declare(id) { await page.getByTestId(`doodle-declare-${id}`).click(); await page.waitForTimeout(80); }
+// config.tricky: a wrong try waits for "Add to my Tricky List" / "Not tricky"
+async function decide(add = true) {
+  if (!(await page.getByTestId("doodle-tricky-decide").count())) return false;
+  await page.getByTestId(add ? "doodle-tricky-add" : "doodle-tricky-skip").click(); await page.waitForTimeout(150);
+  return true;
+}
 async function shot(name) { if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}.png` }); }
 
 /** draw a stroke path (0..1 pad coords) on a pad found by test id */
@@ -100,12 +108,13 @@ await stroke("doodle-test-pad", trianglePts(0.5, 0.55, 0.3, -Math.PI / 2 + 0.1))
 await page.getByTestId("doodle-guess").click();
 await page.getByTestId("doodle-verdict").waitFor({ timeout: 5000 });
 const verdict = await page.getByTestId("doodle-verdict").innerText();
-check("test: a guess is shown as a guess to check", /My guess:/.test(verdict) && /Does that match your drawing\? A guess can be wrong\./.test(verdict), verdict.split("\n")[0]);
+check("test: a guess is shown as a guess to check", /Your AI says:/.test(verdict) && /Does that match your drawing\? A guess can be wrong\./.test(verdict), verdict.split("\n")[0]);
 check("test: no percentage anywhere on the bench", !/%/.test(await page.locator("body").innerText()));
 const saidTriangle = /Triangle/.test(verdict.split("\n")[0]);
 if (saidTriangle) await btn(/Yes, it matches/).click();
 else { await btn(/Not what I drew/).click(); await btn(/Triangle$/).click(); }
 await page.waitForTimeout(300);
+await decide(false);
 const strip = await page.getByTestId("doodle-trials").innerText();
 check("test: the judgment is recorded in the trial strip", /guess .* · (✅ matched|❌ did not match)/.test(strip), strip.replace(/\n/g, " | ").slice(0, 120));
 check("test: step wins after one judged fresh test", wins.includes("one-new-drawing"));
@@ -114,10 +123,17 @@ await stroke("doodle-test-pad", zigzagPts);
 await page.getByTestId("doodle-guess").click();
 await page.getByTestId("doodle-verdict").waitFor({ timeout: 5000 });
 const v2 = await page.getByTestId("doodle-verdict").innerText();
-check("test: a two-label learner still answers with one of its labels", /My guess: .*(Circle|Triangle)/.test(v2), v2.split("\n")[0]);
+check("test: a two-label learner still answers with one of its labels", /Your AI says: .*(Circle|Triangle)/.test(v2), v2.split("\n")[0]);
 await btn(/Neither group/).click();
 await page.waitForTimeout(300);
 check("test: Neither is recorded as the person's judgment", /🚫 neither/.test(await page.getByTestId("doodle-trials").innerText()));
+check("tricky: a wrong try asks 'Add to my Tricky List?'", (await page.getByTestId("doodle-tricky-decide").count()) === 1);
+check("tricky: Guess waits for the decision", (await page.getByTestId("doodle-guess").count()) === 0);
+await decide(true);
+check("tricky: the chip counts the entry", /Tricky List · [1-9]/.test(await page.getByTestId("doodle-tricky-chip").innerText()));
+await page.getByTestId("doodle-tricky-chip").click();
+check("tricky: the list shows the drawing as 'Not one of its shapes'", /Not one of its shapes/.test(await page.getByTestId("doodle-tricky-list").innerText()));
+await btn(/^Close$/).click(); await page.waitForTimeout(100);
 await shot("l2-s6-tested");
 
 // ── 4. DEMO (L1 s3): the teacher's prepared model, three tray cards ─────────
@@ -157,13 +173,27 @@ const shapes3 = [circlePts(0.5, 0.5, 0.3), trianglePts(), circlePts(0.48, 0.52, 
 for (let i = 0; i < 4; i++) {
   check(`L3: prompt ${i + 1} is shown`, (await page.locator("body").innerText()).includes(["Draw a circle", "Draw a triangle", "another circle", "another triangle"][i]));
   await stroke("doodle-test-pad", shapes3[i]);
+  const want = i % 2 === 0 ? "Circle" : "Triangle";
+  if (i === 1) {
+    // the old hole: a circle offered for a triangle slot
+    await declare("circle");
+    check("L3: a slot stays closed for the wrong shape", (await page.getByTestId("doodle-guess").isDisabled()) && /This try needs a 🔺 Triangle/.test(await page.getByTestId("doodle-slot-note").innerText()));
+  }
+  await declare(want.toLowerCase());
   await page.getByTestId("doodle-guess").click();
   await page.getByTestId("doodle-verdict").waitFor({ timeout: 5000 });
   const v = await page.getByTestId("doodle-verdict").innerText();
-  const want = i % 2 === 0 ? "Circle" : "Triangle";
-  if (new RegExp(want).test(v.split("\n")[0])) await btn(/Yes, it matches/).click();
-  else { await btn(/Not what I drew/).click(); await btn(new RegExp(`${want}$`)).click(); }
+  const right = new RegExp(want).test(v.split("\n")[0]);
+  if (i === 0) {
+    // a check that contradicts the child's own answer is never recorded
+    const n0 = (await page.getByTestId("doodle-trials").innerText()).split("guess ").length;
+    await btn(right ? /Not what I drew/ : /Yes, it matches/).click(); await page.waitForTimeout(150);
+    await btn(/Neither group/).click(); await page.waitForTimeout(150);
+    check("L3: a check that contradicts 'I drew a ⭕' is refused, every time", (await page.getByTestId("doodle-look-again").count()) === 1 && (await page.getByTestId("doodle-trials").innerText()).split("guess ").length === n0);
+  }
+  await btn(right ? /Yes, it matches/ : /Not what I drew/).click();
   await page.waitForTimeout(200);
+  if (!right) check("L3: a wrong try asks for a Tricky decision", await decide(i % 2 === 1));
 }
 check("L3: four judged tries win the step", wins.includes("four-fair-tries"));
 await shot("l3-four-tries");
@@ -184,10 +214,12 @@ await stroke("doodle-test-pad", down); await page.getByTestId("doodle-guess").cl
 const vDown = await page.getByTestId("doodle-verdict").innerText();
 if (/Triangle/.test(vDown.split("\n")[0])) await btn(/Yes, it matches/).click(); else { await btn(/Not what I drew/).click(); await btn(/Triangle$/).click(); }
 await page.waitForTimeout(200);
+await decide(true);
 await stroke("doodle-test-pad", circlePts(0.5, 0.5, 0.28)); await page.getByTestId("doodle-guess").click(); await page.getByTestId("doodle-verdict").waitFor();
 const vC = await page.getByTestId("doodle-verdict").innerText();
 if (/Circle/.test(vC.split("\n")[0])) await btn(/Yes, it matches/).click(); else { await btn(/Not what I drew/).click(); await btn(/Circle$/).click(); }
 await page.waitForTimeout(200);
+await decide(true);
 check("L4: two BEFORE probes saved", wins.includes("before-test"));
 await open("add-with-a-purpose");
 check("L4: Teach sleeps at 4 and 4 when the step asks for 5 and 5", await page.getByTestId("doodle-teach").isDisabled());
@@ -249,22 +281,22 @@ await shot("l5-audit");
 await open("mystery-trials");
 let l6i = 0;
 for (const pts of [zigzagPts, [[0.2, 0.6], [0.4, 0.4], [0.6, 0.6], [0.8, 0.4]], [...circlePts(0.35, 0.5, 0.2), ...trianglePts(0.65, 0.5, 0.2)]]) {
-  await stroke("doodle-test-pad", pts); await page.getByTestId("doodle-guess").click(); await page.getByTestId("doodle-verdict").waitFor();
+  await stroke("doodle-test-pad", pts); await declare("outside"); await page.getByTestId("doodle-guess").click(); await page.getByTestId("doodle-verdict").waitFor();
   const v = await page.getByTestId("doodle-verdict").innerText();
-  check("L6: an outside-group drawing still gets one of the two names", /My guess: .*(Circle|Triangle)/.test(v.split("\n")[0]));
+  check("L6: an outside-group drawing still gets one of the two names", /Your AI says: .*(Circle|Triangle)/.test(v.split("\n")[0]));
   if (l6i === 0) {
-    // "Draw a cloud", then accept one of the two names: the prompt asked for
-    // something outside both groups, so the bench asks once, then keeps it.
+    // the audit's bug: a cloud accepted as "✅ matched". Refused, twice, never recorded.
     await btn(/Yes, it matches/).click(); await page.waitForTimeout(200);
-    check("L6: accepting a name for 'Draw a cloud' gets one look-again", (await page.getByTestId("doodle-look-again").count()) === 1 && /The board asked: "Draw a cloud"/.test(await page.getByTestId("doodle-look-again").innerText()));
     await btn(/Yes, it matches/).click(); await page.waitForTimeout(200);
-    check("L6: the child's second answer is recorded as they gave it", /✅ matched/.test(await page.getByTestId("doodle-trials").innerText()));
-  } else {
-    await btn(/Neither group/).click(); await page.waitForTimeout(200);
+    check("L6: accepting a name for something else is refused, every time", (await page.getByTestId("doodle-look-again").count()) === 1 && !/✅ matched/.test(await page.getByTestId("doodle-trials").innerText()));
   }
+  await btn(/Neither group/).click(); await page.waitForTimeout(200);
+  if (l6i < 2) await decide(l6i === 0);
   l6i++;
 }
-check("L6: two Neither judgments recorded, step wins", (await page.getByTestId("doodle-trials").innerText()).split("🚫 neither").length - 1 === 2 && wins.includes("mystery-trials"));
+check("L6: three tries done but the step waits for the last Tricky decision", (await page.getByTestId("doodle-trials").innerText()).split("🚫 neither").length - 1 === 3 && !wins.includes("mystery-trials"));
+await decide(true);
+check("L6: deciding the last wrong try wins the step", wins.includes("mystery-trials"));
 await shot("l6-mystery");
 
 check("no page errors", pageErrors.length === 0, pageErrors.join(" | "));

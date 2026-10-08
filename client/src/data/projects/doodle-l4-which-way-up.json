@@ -136,6 +136,7 @@
       "stageType": "doodle",
       "stageConfig": {
         "mode": "test",
+        "tricky": true,
         "classes": [
           {
             "id": "circle",

@@ -5,14 +5,25 @@
  */
 import {
   ArtifactEventSchema, AuditRecordSchema, ChangeRecordSchema, DatasetVersionSchema, DoodleCardSchema, DoodleLedgerEnvelopeSchema,
-  EvidenceCardSchema, GuestSessionSchema, MakerBriefSchema, ModelVersionSchema, ProgramRefSchema, TrialSchema, WorldPlanSchema,
+  EvidenceCardSchema, GuestSessionSchema, MakerBriefSchema, ModelVersionSchema, ProgramRefSchema, TrialSchema, TrickyEventSchema, WorldPlanSchema,
 } from "./schema";
 import {
   emptyLedger, type ArtifactEvent, type ChangeRecord, type DatasetVersion, type DoodleCard, type DoodleLedger,
-  type AuditRecord, type EvidenceCard, type GuestSession, type MakerBrief, type ModelVersion, type ProgramRef, type Trial, type TrialRole, type WorldPlan,
+  type AuditRecord, type EvidenceCard, type GuestSession, type MakerBrief, type ModelVersion, type ProgramRef, type Trial, type TrialRole, type TrickyEvent, type TrickyStatus, type WorldPlan,
 } from "./types";
 
 export type Rejected = { lessonId: string; path: string; reason: string };
+
+/** One line on the Tricky List, as the child sees it. */
+export type TrickyEntry = {
+  id: string;            // the add event's id
+  cardId: string;
+  said: string | null;   // what the AI said when it got it wrong
+  status: TrickyStatus;
+  starred: boolean;
+  addedLessonId: string;
+  taskId?: string;
+};
 
 export type DoodleWorld = {
   ledgers: DoodleLedger[];                    // sanitized, in lesson order
@@ -35,6 +46,12 @@ export type DoodleWorld = {
   plan: WorldPlan | null;
   brief: MakerBrief | null;
   artifact: { state: "draft" | "ready"; alias: string | null; selectedEvidenceIds: string[] };
+  /** live entries in the order they were added (removed ones are gone) */
+  tricky: TrickyEntry[];
+  /** every card the child made a Tricky decision about (added OR "not
+   *  tricky"), kept even if the entry was later taken off: the decision
+   *  happened. Gates read this. */
+  trickyDecided: Set<string>;
   rejected: Rejected[];
 };
 
@@ -65,6 +82,7 @@ export function sanitizeLedger(raw: unknown, fallbackLessonId: string, rejected:
   keep<GuestSession>(e.guestSessions, GuestSessionSchema, "guestSessions", out.guestSessions);
   keep<ArtifactEvent>(e.artifactEvents, ArtifactEventSchema, "artifactEvents", out.artifactEvents);
   keep<AuditRecord>(e.audits ?? [], AuditRecordSchema, "audits", out.audits);
+  keep<TrickyEvent>(e.tricky ?? [], TrickyEventSchema, "tricky", out.tricky);
   if (e.plan !== undefined) {
     const p = WorldPlanSchema.safeParse(e.plan);
     if (p.success) out.plan = p.data; else rejected.push({ lessonId: e.lessonId, path: "plan", reason: p.error.issues[0]?.message ?? "invalid" });
@@ -142,13 +160,45 @@ export function resolveDoodleWorld(rows: Record<string, unknown>, order: string[
     }
   }
 
+  const { tricky, trickyDecided } = foldTricky(ledgers.flatMap((l) => l.tricky));
+
   return {
     ledgers, cards, everTrained,
     currentDataset: datasets[datasets.length - 1] ?? null,
     models, currentModel: models[models.length - 1] ?? null,
     trialsByModel, triedCardIds, triedHashes,
-    evidence, changes, audits, programs, guestSessions, plan, brief, artifact, rejected,
+    evidence, changes, audits, programs, guestSessions, plan, brief, artifact, tricky, trickyDecided, rejected,
   };
+}
+
+/** Apply Tricky events in time order (id breaks ties). An event naming an
+ *  entry that does not exist (yet, or any more) is ignored, not an error. */
+export function foldTricky(events: TrickyEvent[]): { tricky: TrickyEntry[]; trickyDecided: Set<string> } {
+  const sorted = [...events].sort((a, b) => a.at - b.at || a.id.localeCompare(b.id));
+  const live = new Map<string, TrickyEntry>();
+  const decided = new Set<string>();
+  for (const ev of sorted) {
+    if (ev.kind === "add") {
+      decided.add(ev.cardId);
+      if ([...live.values()].some((x) => x.cardId === ev.cardId)) continue;
+      live.set(ev.id, { id: ev.id, cardId: ev.cardId, said: ev.said, status: ev.status, starred: false, addedLessonId: ev.lessonId, ...(ev.taskId ? { taskId: ev.taskId } : {}) });
+    } else if (ev.kind === "dismiss") {
+      decided.add(ev.cardId);
+    } else {
+      const e = live.get(ev.entryId);
+      if (!e) continue;
+      if (ev.kind === "status") e.status = ev.status;
+      else if (ev.kind === "star") e.starred = ev.starred;
+      else live.delete(ev.entryId);
+    }
+  }
+  return { tricky: [...live.values()], trickyDecided: decided };
+}
+
+/** What the Tricky reducers need from the folded world (the list spans
+ *  lessons; one ledger cannot see it). */
+export function trickyView(world: Pick<DoodleWorld, "tricky" | "trickyDecided">) {
+  return { active: world.tricky.length, decided: world.trickyDecided, entryIds: new Set(world.tricky.map((e) => e.id)) };
 }
 
 function findTrial(ledgers: DoodleLedger[], id: string): Trial | undefined {
