@@ -311,7 +311,7 @@ Five reviewable PRs into the integration branch:
 
 ---
 
-## 8. Changes the reviews require in the redesign (applied in Phase 0)
+## 8. Changes the reviews require in the redesign (applied 2026-10-08, redesign v2)
 
 - **Numbering:** the curriculum map and the "visible thread" are renumbered to match Part B (Structure = L3, Prompts
   = L4, Tools = L5-L6, Chaining = L7, Guardrails = L8; M8 "five screens" = L3).
