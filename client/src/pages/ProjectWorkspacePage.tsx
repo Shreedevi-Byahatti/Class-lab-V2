@@ -2860,6 +2860,30 @@ export function ProjectWorkspacePage() {
       </Suspense>
     ) : null;
 
+  // A block lesson's story/recap steps have nothing to build, but the BlockLab
+  // tab stays (like every maths world's "quiet right now" board): one general
+  // note, the same on every such step, instead of the tab vanishing and the centre
+  // going blank when it was the selected one.
+  const hasBlockSteps = lesson.tasks.some((t) => !!t.blockCanvas);
+  const blockLabIdleNode =
+    hasBlockSteps && !isBlocksStep && !isPyBlocksStep ? (
+      <div className="w-full h-full flex flex-col items-center justify-center gap-3 text-center px-8" style={{ background: "#0f1424" }}>
+        <div style={{ fontSize: 52 }}>🧩</div>
+        <div className="text-lg font-extrabold" style={{ color: "#e6e9f5" }}>Nothing to build on this step</div>
+        <div className="text-sm max-w-sm" style={{ color: "#9aa3c0", lineHeight: 1.55 }}>
+          This step has no blocks. Read it in <b style={{ color: "#c4b5fd" }}>LabConcepts</b>, then carry on.
+        </div>
+        <button
+          type="button"
+          onClick={() => setActiveTabId(PSEUDO_TAB.concepts)}
+          className="mt-1 rounded-full px-4 py-2 text-sm font-bold"
+          style={{ background: "#3B82F6", color: "#fff" }}
+        >
+          Open LabConcepts →
+        </button>
+      </div>
+    ) : null;
+
   // G7 — durable "Your comic.pdf ⬇" chip for the comic rail's Output band.
   // Backed by the persisted lastPdf (store), NOT the ephemeral console entries,
   // so it survives Clear / remounts / step navigation and is still there on the
@@ -2941,10 +2965,10 @@ export function ProjectWorkspacePage() {
             chatbotPanel={chatbotNode}
             whiteboardPanel={isCodeLab ? undefined : whiteboardNode}
             conceptsPanel={conceptsNode}
-            appLabPanel={isBlocksStep ? webBlockLabNode : isPyBlocksStep ? pyBlockLabNode : isCodeLab ? undefined : appLabNode}
+            appLabPanel={isBlocksStep ? webBlockLabNode : isPyBlocksStep ? pyBlockLabNode : blockLabIdleNode ?? (isCodeLab ? undefined : appLabNode)}
             appLabTab={
-              isBlocksStep || isPyBlocksStep
-                ? { label: "🧩 Build with blocks", text: "BlockLab", tint: isPyBlocksStep ? "#3B82F6" : "#7C4DFF" } // "BlockLab", as in every other lesson (EditorTabs' default)
+              isBlocksStep || isPyBlocksStep || blockLabIdleNode
+                ? { label: "🧩 Build with blocks", text: "BlockLab", tint: lesson.runtime !== "web" ? "#3B82F6" : "#7C4DFF" } // "BlockLab", as in every other lesson (EditorTabs' default)
                 : isMathStage
                   ? isCandyStage
                     ? { label: "🍬 Tiny's Candy Shop", text: "Candy Shop", tint: "#f5588f" }
