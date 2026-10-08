@@ -393,7 +393,9 @@ export function PyBlockLab({ projectId, toolbox, initialBlocks, starterBlocks, o
 
   return (
     <div ref={rootRef} className="py-block-lab flex-1 min-h-0 flex flex-col bg-white">
-      <div className="flex items-center gap-2 px-3 py-2 border-b border-slate-200 shrink-0 min-w-0">
+      {/* relative: the teacher-key popover anchors to THIS row (the canvas
+       *  width), not to its button, so it can never run off the left edge. */}
+      <div className="relative flex items-center gap-2 px-3 py-2 border-b border-slate-200 shrink-0 min-w-0">
         <span className="text-sm font-bold text-slate-700 whitespace-nowrap">🐍 Build with blocks</span>
         {checkMsg ? (
           <span className={"text-xs font-semibold min-w-0 truncate " + (checkMsg.ok ? "text-emerald-600" : "text-amber-600")} title={checkMsg.text}>{checkMsg.text}</span>
@@ -402,7 +404,7 @@ export function PyBlockLab({ projectId, toolbox, initialBlocks, starterBlocks, o
         ) : null}
         <div className="ml-auto flex items-center gap-2">
           {teacherKeyAllowed && (teacherSolutionBlocks || teacherKey?.teaches) && (
-            <div className="relative">
+            <div>
               <button
                 onClick={() => setKeyOpen((o) => !o)}
                 aria-label="Teacher key"
@@ -414,11 +416,13 @@ export function PyBlockLab({ projectId, toolbox, initialBlocks, starterBlocks, o
               </button>
               {keyOpen && (
                 <div
-                  className="absolute right-0 top-full mt-2 w-[24rem] max-w-[80vw] rounded-2xl p-3 text-left z-30"
+                  className="absolute right-2 top-full mt-1 w-[min(32rem,calc(100%-1rem))] rounded-2xl p-3 text-left z-30"
                   style={{ background: "var(--ctp-base)", border: "1px solid color-mix(in srgb, var(--ctp-mauve) 40%, transparent)", boxShadow: "0 16px 36px rgba(0,0,0,0.18)" }}
                 >
                   <div className="text-[13px] font-extrabold mb-2" style={{ color: "var(--ctp-mauve)" }}>Teacher key</div>
-                  <TeacherKeyCard solutionBlocks={teacherSolutionBlocks} teaches={teacherKey?.teaches} blocksHeight={240} />
+                  {/* Taller + wider than Planner's: a Python solution is a whole program
+                      (step 8 is 12 lines), and at 240px it shrank past reading. */}
+                  <TeacherKeyCard solutionBlocks={teacherSolutionBlocks} teaches={teacherKey?.teaches} blocksHeight={420} />
                   <div className="flex items-center justify-end mt-1">
                     <button onClick={() => setKeyOpen(false)} className="text-[12px] font-extrabold" style={{ color: "var(--ctp-overlay1)" }}>Got it</button>
                   </div>
