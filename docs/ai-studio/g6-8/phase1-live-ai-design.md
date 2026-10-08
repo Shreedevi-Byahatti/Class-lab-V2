@@ -127,6 +127,24 @@ insert into public.platform_flags (key, enabled, note)
 - `gate_before_action` and `decision_matches` are dropped. The spec now expresses them as check-run outcomes
   (`tool_not_run` exists; M8 L6's decision gate is a check run with two recorded score sets).
 
+## Changes after the adversarial critic pass (2026-10-08)
+- **Moderation in** also covers the replayed tool args, the tool names and the child's tool descriptions; tool args
+  are capped at 2000 characters.
+- **Only calls that reached the model are `billable`** and count toward the daily budget. Refused presses (live off,
+  over budget, blocked before the call) never extend a lock-out. The teacher's list hides off/budget/busy rows.
+- **The teacher route** uses the same gate as every other teacher AI route (`reserveTeacherAi`: the shared hourly
+  brake and the account's daily $ cap), settled with the real cost. A missing key is an error step, not a 500.
+- **One tool call per step** (`parallel_tool_calls: false`). An undeclared tool name, if the model ever produces
+  one, is passed through unchanged, like the recordings: the runtime never repairs the model's output, and the
+  child's safe list handles it.
+- **The OpenAI client** has no retries (a retried call keeps billing after our deadline). Moderation has its own
+  8-second deadline. The model is `LESSON_AI_MODEL`, not the shared `OPENAI_MODEL`, so prices and model change
+  together.
+- **A follow-up turn** declares the replayed tool even when the client sends no tool list; parameter names are
+  de-duplicated.
+- **Route tests:** no token → 401; a non-Quiz-Master project → 400; a foreign demo lesson → 403; none reach a
+  provider.
+
 ## Confidence block
 
 **Verified (with source):**

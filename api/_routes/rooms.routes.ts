@@ -461,6 +461,9 @@ router.get("/:id/students/:studentId", async (req, res) => {
     .select("payload, created_at")
     .eq("student_id", student.id)
     .eq("type", "lesson_ai")
+    // Refusals that never reached the model (live off, over budget, busy) would
+    // crowd the teacher's list; safety blocks stay visible.
+    .not("payload->>outcome", "in", "(off,budget,busy)")
     .order("created_at", { ascending: false })
     .limit(200);
 

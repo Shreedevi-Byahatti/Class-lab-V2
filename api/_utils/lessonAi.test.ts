@@ -129,7 +129,7 @@ test("moderation in blocks before the model is called", async () => {
 test("moderation in also checks what the child's tool returned", async () => {
   const { p, moderated } = fakeProvider();
   await handleLessonAi(body({ kind: "step", tools: [{ name: "get_chapter_notes", params: ["chapter"] }], toolResult: { tool: "get_chapter_notes", args: { chapter: "4" }, value: "Plants make food in leaves." } }), PAID, deps({}, p));
-  assert.deepEqual(moderated[0], ["Write one quiz question about photosynthesis.", "Plants make food in leaves."]);
+  assert.deepEqual(moderated[0].slice(0, 2), ["Write one quiz question about photosynthesis.", "Plants make food in leaves."]);
 });
 
 test("moderation out blocks a flagged reply", async () => {
@@ -216,4 +216,64 @@ test("the log is truncated, priced, and carries the system prompt version", asyn
   assert.equal(o.log!.outcome, "ok");
   const meta = (o.body as { meta: { costMicroUsd: number; model: string } }).meta;
   assert.equal(meta.costMicroUsd, 45);
+});
+
+// ── Fixes from the adversarial critic pass (2026-10-08) ──────────────────
+
+test("moderation in also checks the replayed tool args and the child's tool descriptions", async () => {
+  const { p, moderated } = fakeProvider();
+  await handleLessonAi(body({ kind: "step", tools: [{ name: "post_quiz", params: ["to"], doc: "posts the quiz" }], toolResult: { tool: "post_quiz", args: { to: "class 7B" }, value: "ok" } }), PAID, deps({}, p));
+  assert.ok(moderated[0].includes('post_quiz {"to":"class 7B"}'), "args are moderated");
+  assert.ok(moderated[0].includes("post_quiz posts the quiz"), "tool docs are moderated");
+});
+
+test("oversized tool args are refused at the schema (cost + injection cap)", async () => {
+  const o = await handleLessonAi(body({ kind: "step", toolResult: { tool: "get_chapter_notes", args: { chapter: "x".repeat(3000) }, value: "" } }), PAID, deps());
+  assert.equal(o.http, 400);
+});
+
+test("a follow-up with no tool list still declares the replayed tool; params are de-duplicated", () => {
+  const follow = buildTools(LessonAiBody.parse(body({ kind: "step", toolResult: { tool: "get_chapter_notes", args: { chapter: "4" }, value: "notes" } }))) as { function: { name: string; parameters: { required: string[] } } }[];
+  assert.equal(follow[0].function.name, "get_chapter_notes");
+  assert.deepEqual(follow[0].function.parameters.required, ["chapter"]);
+  const dup = buildTools(LessonAiBody.parse(body({ kind: "step", tools: [{ name: "t", params: ["a", "a", "b"] }] }))) as { function: { parameters: { required: string[] } } }[];
+  assert.deepEqual(dup[0].function.parameters.required, ["a", "b"]);
+});
+
+test("one tool call per step: parallel tool calls are switched off", async () => {
+  const { p, calls } = fakeProvider({ toolCall: { name: "get_chapter_notes", argsJson: "{}" } });
+  await handleLessonAi(body({ kind: "step", tools: [{ name: "get_chapter_notes", params: ["chapter"] }] }), PAID, deps({}, p));
+  assert.equal(calls[0].parallel_tool_calls, false);
+});
+
+test("only calls that reached the model are billable (refusals never extend a lock-out)", async () => {
+  const off = await handleLessonAi(body(), PAID, deps({ liveFlag: async () => false }));
+  assert.equal(off.log?.billable, false);
+  const budget = await handleLessonAi(body(), PAID, deps({ dailyCount: async () => 999 }));
+  assert.equal(budget.log?.billable, false);
+  const blocked = await handleLessonAi(body(), PAID, deps({}, fakeProvider({ flagIn: true }).p));
+  assert.equal(blocked.log?.billable, false);
+  const ok = await handleLessonAi(body(), PAID, deps());
+  assert.equal(ok.log?.billable, true);
+  const out = await handleLessonAi(body(), PAID, deps({}, fakeProvider({ flagOut: true }).p));
+  assert.equal(out.log?.billable, true);
+  const failing = await handleLessonAi(body(), PAID, deps({}, fakeProvider({ throws: true }).p));
+  assert.equal(failing.log?.billable, true, "a failed call may still have been charged");
+});
+
+test("the lesson model is its own setting, not the shared OPENAI_MODEL", async () => {
+  const prev = process.env.OPENAI_MODEL;
+  process.env.OPENAI_MODEL = "some-other-model";
+  try {
+    const { p, calls } = fakeProvider();
+    await handleLessonAi(body(), PAID, deps({}, p));
+    assert.equal(calls[0].model, "gpt-4o-mini");
+  } finally {
+    if (prev === undefined) delete process.env.OPENAI_MODEL; else process.env.OPENAI_MODEL = prev;
+  }
+});
+
+test("the demo lock uses the same canonical compare as the other student routes", async () => {
+  const o = await handleLessonAi(body({ projectId: "agent-l1-full-command" }), { ...DEMO, projectId: "agent-l1-full-command" } as Who, deps());
+  assert.equal(o.http, 200);
 });

@@ -342,8 +342,10 @@ export function PeekPanel({
             ) : isCodeLesson ? (() => {
               // Live AI calls on this step (Quiz Master lessons only; every
               // other code lesson has none, so it renders exactly as before).
+              // Matched on the step; on the lesson too once a progress row exists
+              // (a child's first AI calls can come before their first save).
               const aiCalls = (data?.lessonAiEvents ?? []).filter(
-                (e) => e.payload.taskId === selectedTaskId && e.payload.projectId === data?.progress?.project_id,
+                (e) => e.payload.taskId === selectedTaskId && (!data?.progress?.project_id || e.payload.projectId === data.progress.project_id),
               );
               return (
                 <div className="flex flex-col gap-2">
@@ -483,7 +485,7 @@ function LessonAiCalls({ events }: { events: LessonAiEventPayload[] }) {
         {events.map((e, i) => (
           <div key={i} className="rounded-md p-2 text-[12px]" style={{ border: "1px solid var(--ctp-surface0)" }}>
             <div style={{ color: "var(--ctp-subtext0)" }}>
-              <b>Asked:</b> {e.payload.prompt || ","}
+              <b>Asked:</b> {e.payload.prompt || <i>(empty)</i>}
             </div>
             <div className="mt-1" style={{ color: "var(--ctp-text)" }}>
               <b>Reply:</b> {e.payload.reply || <i>{label(e.payload.outcome) || "no reply"}</i>}

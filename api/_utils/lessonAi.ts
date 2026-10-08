@@ -21,6 +21,7 @@
 import { z } from "zod";
 import OpenAI from "openai";
 import { DeadlineExceeded, withDeadline } from "./aiCharge.js";
+import { canonicalProjectId } from "./projectAlias.js";
 
 // ── Request / response contract ─────────────────────────────────────────
 const IDENT = /^[A-Za-z_][A-Za-z0-9_]{0,63}$/;
@@ -45,7 +46,9 @@ export const LessonAiBody = z.object({
   toolResult: z
     .object({
       tool: z.string().regex(IDENT),
-      args: z.record(z.unknown()),
+      // Capped: these args are replayed to the model as an assistant turn, so
+      // unbounded args are both billed tokens and an injection surface.
+      args: z.record(z.unknown()).refine((a) => safeStringify(a).length <= 2000, "toolResult.args too large"),
       value: z.unknown(),
     })
     .optional(),
@@ -102,6 +105,8 @@ export type CompleteArgs = {
   max_tokens: number;
   tools?: unknown[];
   tool_choice?: "auto";
+  /** One tool call per step: the child's code handles one step at a time. */
+  parallel_tool_calls?: false;
 };
 export type CompleteResult = {
   text: string | null;
@@ -116,12 +121,18 @@ export type Provider = {
 };
 
 export function openAiProvider(apiKey: string): Provider {
-  const c = new OpenAI({ apiKey });
+  // No SDK retries: a retried call keeps billing after our deadline gave up on
+  // it. The client timeout backs up the per-call deadlines below.
+  const c = new OpenAI({ apiKey, maxRetries: 0, timeout: LESSON_AI.deadlineMs() + 2_000 });
   return {
     async moderate(texts) {
       const inputs = texts.filter((t) => t.trim().length > 0);
       if (!inputs.length) return false;
-      const r = await c.moderations.create({ model: "omni-moderation-latest", input: inputs });
+      const r = await withDeadline(
+        c.moderations.create({ model: "omni-moderation-latest", input: inputs }),
+        LESSON_AI.moderationDeadlineMs(),
+        "moderation timed out",
+      );
       return r.results.some((x) => x.flagged);
     },
     async complete(args) {
@@ -145,10 +156,13 @@ function envNum(name: string, fallback: number): number {
   return Number.isFinite(v) && v >= 0 ? v : fallback;
 }
 export const LESSON_AI = {
-  model: () => process.env.LESSON_AI_MODEL ?? process.env.OPENAI_MODEL ?? "gpt-4o-mini",
+  /** Lesson-only model setting. NOT OPENAI_MODEL (shared with the Concy chat):
+   *  the prices below are for this model, and must change together with it. */
+  model: () => process.env.LESSON_AI_MODEL ?? "gpt-4o-mini",
   temperature: () => envNum("LESSON_AI_TEMPERATURE", 1),
   maxTokens: () => envNum("LESSON_AI_MAX_TOKENS", 400),
   deadlineMs: () => envNum("LESSON_AI_DEADLINE_MS", 20_000),
+  moderationDeadlineMs: () => envNum("LESSON_AI_MODERATION_DEADLINE_MS", 8_000),
   studentPerHour: () => envNum("LESSON_AI_CALLS_PER_HOUR", 120),
   studentPerDay: () => envNum("LESSON_AI_CALLS_PER_DAY", 400),
   teacherPerHour: () => envNum("LESSON_AI_TEACHER_CALLS_PER_HOUR", 200),
@@ -180,19 +194,29 @@ export function buildMessages(req: LessonAiRequest): ChatMessage[] {
  *  on purpose: the model chooses the value's type, and checking it is the
  *  child's lesson (M7 L5-L8), exactly as with the recordings. */
 export function buildTools(req: LessonAiRequest): unknown[] | undefined {
-  if (req.kind !== "step" || !req.tools?.length) return undefined;
-  return req.tools.map((t) => ({
-    type: "function",
-    function: {
-      name: t.name,
-      description: t.doc ?? "",
-      parameters: {
-        type: "object",
-        properties: Object.fromEntries(t.params.map((p) => [p, { description: p }])),
-        required: t.params,
+  if (req.kind !== "step") return undefined;
+  const tools = [...(req.tools ?? [])];
+  // A follow-up turn replays a tool call; the API needs that tool declared even
+  // if the client sent no tool list this time.
+  if (req.toolResult && !tools.some((t) => t.name === req.toolResult!.tool)) {
+    tools.push({ name: req.toolResult.tool, params: Object.keys(req.toolResult.args).filter((k) => /^[A-Za-z_][A-Za-z0-9_]{0,63}$/.test(k)).slice(0, 8) });
+  }
+  if (!tools.length) return undefined;
+  return tools.map((t) => {
+    const params = [...new Set(t.params)];
+    return {
+      type: "function",
+      function: {
+        name: t.name,
+        description: t.doc ?? "",
+        parameters: {
+          type: "object",
+          properties: Object.fromEntries(params.map((p) => [p, { description: p }])),
+          required: params,
+        },
       },
-    },
-  }));
+    };
+  });
 }
 
 export function costMicroUsd(promptTokens: number, completionTokens: number): number {
@@ -244,6 +268,9 @@ export type LessonAiLog = {
   costMicroUsd: number;
   model: string;
   system: string;
+  /** True only when the call reached the model. Only billable rows count
+   *  toward the daily budget, so refused presses never lock a child out. */
+  billable: boolean;
 };
 
 const TRUNC = 500;
@@ -251,7 +278,7 @@ const trunc = (s: string) => (s.length > TRUNC ? s.slice(0, TRUNC) + "…" : s);
 
 export function isLessonLocked(who: Extract<Who, { role: "student" }>, projectId: string): boolean {
   if (who.type === "paid") return !who.unlockedProjects.includes(projectId);
-  return projectId !== who.projectId;
+  return canonicalProjectId(projectId) !== canonicalProjectId(who.projectId);
 }
 
 export async function handleLessonAi(raw: unknown, who: Who, deps: Deps): Promise<Outcome> {
@@ -270,7 +297,7 @@ export async function handleLessonAi(raw: unknown, who: Who, deps: Deps): Promis
   const stop = (outcome: LessonAiLog["outcome"], status: number, message: string): Outcome => ({
     http: 200,
     body: { kind: "error", status, message },
-    log: { ...base, reply: "", outcome, ms: 0, costMicroUsd: 0 },
+    log: { ...base, reply: "", outcome, ms: 0, costMicroUsd: 0, billable: false },
   });
 
   // Switches. Students only: teachers preview lessons live before launch.
@@ -300,8 +327,13 @@ export async function handleLessonAi(raw: unknown, who: Who, deps: Deps): Promis
 
   // Moderation in: the prompt, and what the child's tool returned.
   try {
-    const flagged = await provider.moderate([req.prompt, req.toolResult ? safeStringify(req.toolResult.value) : ""]);
-    if (flagged) return { ...stop("blocked_in", 400, MSG.blocked), log: { ...base, reply: "", outcome: "blocked_in", ms: elapsed(), costMicroUsd: 0 } };
+    const flagged = await provider.moderate([
+      req.prompt,
+      req.toolResult ? safeStringify(req.toolResult.value) : "",
+      req.toolResult ? `${req.toolResult.tool} ${safeStringify(req.toolResult.args)}` : "",
+      ...(req.tools ?? []).map((t) => `${t.name} ${t.doc ?? ""}`),
+    ]);
+    if (flagged) return { ...stop("blocked_in", 400, MSG.blocked), log: { ...base, reply: "", outcome: "blocked_in", ms: elapsed(), costMicroUsd: 0, billable: false } };
   } catch {
     return stop("safety_down", 503, MSG.safetyDown);
   }
@@ -316,7 +348,7 @@ export async function handleLessonAi(raw: unknown, who: Who, deps: Deps): Promis
         messages: buildMessages(req),
         temperature: LESSON_AI.temperature(),
         max_tokens: LESSON_AI.maxTokens(),
-        ...(tools ? { tools, tool_choice: "auto" as const } : {}),
+        ...(tools ? { tools, tool_choice: "auto" as const, parallel_tool_calls: false as const } : {}),
       }),
       LESSON_AI.deadlineMs(),
       MSG.slow,
@@ -326,7 +358,9 @@ export async function handleLessonAi(raw: unknown, who: Who, deps: Deps): Promis
     return {
       http: 200,
       body: { kind: "error", status: timeout ? 504 : 502, message: timeout ? MSG.slow : MSG.noAnswer },
-      log: { ...base, reply: "", outcome: timeout ? "timeout" : "provider_error", ms: elapsed(), costMicroUsd: 0 },
+      // Billable: the call reached the model and may have been charged even
+      // though no reply came back in time. Its cost is unknown here.
+      log: { ...base, reply: "", outcome: timeout ? "timeout" : "provider_error", ms: elapsed(), costMicroUsd: 0, billable: true },
     };
   }
   const cost = costMicroUsd(result.promptTokens, result.completionTokens);
@@ -353,13 +387,13 @@ export async function handleLessonAi(raw: unknown, who: Who, deps: Deps): Promis
       return {
         http: 200,
         body: { kind: "error", status: 400, message: MSG.blocked },
-        log: { ...base, reply: "", outcome: "blocked_out", ms: elapsed(), costMicroUsd: cost },
+        log: { ...base, reply: "", outcome: "blocked_out", ms: elapsed(), costMicroUsd: cost, billable: true },
       };
     }
   } catch {
-    return { ...stop("safety_down", 503, MSG.safetyDown), log: { ...base, reply: "", outcome: "safety_down", ms: elapsed(), costMicroUsd: cost } };
+    return { ...stop("safety_down", 503, MSG.safetyDown), log: { ...base, reply: "", outcome: "safety_down", ms: elapsed(), costMicroUsd: cost, billable: true } };
   }
 
   const meta: LessonAiMeta = { ms: elapsed(), costMicroUsd: cost, model };
-  return { http: 200, body: { ...step, meta }, log: { ...base, reply: trunc(replyText), outcome: "ok", ms: meta.ms, costMicroUsd: cost } };
+  return { http: 200, body: { ...step, meta }, log: { ...base, reply: trunc(replyText), outcome: "ok", ms: meta.ms, costMicroUsd: cost, billable: true } };
 }

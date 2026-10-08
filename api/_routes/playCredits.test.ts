@@ -138,3 +138,32 @@ test("a malformed credit key is refused and charges nothing", async () => {
   assert.equal(r.status, 400);
   assert.equal(ledger.length, 1);
 });
+
+// ── POST /api/play/ai/lesson (Quiz Master live AI) at the route ──────────
+// The gates are unit-tested in lessonAi.test.ts; these prove the route is
+// mounted behind requireStudent and stops before any provider call.
+const lesson = (extra: Record<string, unknown> = {}, token: string | null = TOKEN) =>
+  fetch(`${base}/ai/lesson`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...(token ? { "X-Student-Token": token } : {}) },
+    body: JSON.stringify({ projectId: "agent-l1-full-command", taskId: "first-call", kind: "text", prompt: "hi", ...extra }),
+  }).then(async (r) => ({ status: r.status, body: await r.json() as Record<string, unknown> }));
+
+test("lesson AI: no play token is a 401", async () => {
+  const r = await lesson({}, null);
+  assert.equal(r.status, 401);
+  assert.equal(providerCalls, 0);
+});
+
+test("lesson AI: a non-Quiz-Master project is a 400, before any provider call", async () => {
+  const r = await lesson({ projectId: "candy-shop-combos" });
+  assert.equal(r.status, 400);
+  assert.equal(providerCalls, 0);
+});
+
+test("lesson AI: a demo student cannot use a Quiz Master lesson that is not their own", async () => {
+  const r = await lesson();
+  assert.equal(r.status, 403);
+  assert.equal(r.body.error, "lesson_locked");
+  assert.equal(providerCalls, 0);
+});

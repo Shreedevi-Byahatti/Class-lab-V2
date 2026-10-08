@@ -32,12 +32,22 @@ async function openaiKeyFor(userId: string): Promise<string> {
 // the teacher preview. Same handler as /api/play/ai/lesson; not gated by
 // LESSON_AI_LIVE (teachers preview before launch), with its own hourly limit.
 router.post("/lesson", requireAuth, async (req, res) => {
+  // The same gate as every other teacher AI route: the shared hourly brake and
+  // the account's daily $ cap (reserveTeacherAi), settled with the real cost.
+  const guard = await reserveTeacherAi(req.userId!, 1);
+  if (!guard.ok) {
+    if (guard.retryAfterSec) res.setHeader("Retry-After", String(guard.retryAfterSec));
+    return res.status(guard.status).json({ error: guard.error, reason: guard.reason });
+  }
   try {
-    const key = await openaiKeyFor(req.userId!);
-    const o = await handleLessonAi(req.body, { role: "teacher", userId: req.userId! }, serverDeps(key || undefined));
+    let key: string | undefined;
+    try { key = (await openaiKeyFor(req.userId!)) || undefined; } catch { key = undefined; }
+    const o = await handleLessonAi(req.body, { role: "teacher", userId: req.userId! }, serverDeps(key));
+    guard.settle(o.log?.billable ? Math.ceil(o.log.costMicroUsd / 10_000) : 0);
     if (o.log) logTeacherLessonAi(req.userId!, o.log);
     res.status(o.http).json(o.body);
   } catch (e: any) {
+    guard.settle(0);
     console.error("[lesson-ai] teacher route failed:", e?.message ?? e);
     res.status(500).json({ error: "lesson AI failed" });
   }

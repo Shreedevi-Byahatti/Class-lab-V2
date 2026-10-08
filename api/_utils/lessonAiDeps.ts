@@ -29,6 +29,9 @@ export function serverDeps(apiKey: string | undefined): Deps {
         .select("id", { count: "exact", head: true })
         .eq("student_id", studentId)
         .eq("type", "lesson_ai")
+        // Only calls that reached the model count. A refused press (live off,
+        // over budget, blocked before the call) must never extend a lock-out.
+        .eq("payload->>billable", "true")
         .gte("created_at", since);
       if (error) throw new Error(error.message);
       return count ?? 0;
