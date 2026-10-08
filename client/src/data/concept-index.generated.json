@@ -1432,8 +1432,7 @@
       {
         "id": "final-visitor-test",
         "conceptIds": [
-          "guess-then-check",
-          "clear-directions"
+          "guess-then-check"
         ]
       },
       {
@@ -1770,57 +1769,35 @@
     "id": "doodle-l9-ready-for-guests",
     "tasks": [
       {
-        "id": "guest-wont-know",
+        "id": "friend-tries-it",
         "conceptIds": [
-          "clear-directions"
-        ]
-      },
-      {
-        "id": "guests-four-steps",
-        "conceptIds": [
-          "clear-directions"
-        ]
-      },
-      {
-        "id": "make-your-portfolio-page",
-        "conceptIds": [
-          "honest-claim",
-          "clear-directions",
-          "approved-before-shared"
-        ]
-      },
-      {
-        "id": "tell-the-whole-story",
-        "conceptIds": [
-          "honest-claim"
-        ]
-      },
-      {
-        "id": "watch-a-guest",
-        "conceptIds": [
-          "clear-directions",
           "guess-then-check"
         ]
       },
       {
-        "id": "finish-important-first",
+        "id": "teach-one-more",
         "conceptIds": [
-          "clear-directions",
-          "finish-what-matters"
+          "useful-variation",
+          "honest-record"
         ]
       },
       {
-        "id": "exit-check",
+        "id": "my-tricky-list",
         "conceptIds": [
-          "clear-directions",
-          "finish-what-matters",
-          "honest-claim"
+          "honest-record"
         ]
       },
       {
-        "id": "ready-for-expo",
+        "id": "quick-check",
         "conceptIds": [
-          "honest-claim"
+          "useful-variation",
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "ready-for-the-expo",
+        "conceptIds": [
+          "honest-record"
         ]
       }
     ]

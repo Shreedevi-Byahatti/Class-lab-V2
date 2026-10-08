@@ -183,9 +183,6 @@ async function puzzleMounts(lesson, taskId, text, clicks = 4) {
 }
 for (const [lesson, task, text] of [
   ["doodle-l8-studio-swap", "pick-your-worlds", "💾 Save"],
-  ["doodle-l9-ready-for-guests", "guests-four-steps", "Tap them in order"],
-  ["doodle-l9-ready-for-guests", "make-your-portfolio-page", "my exhibit page"],
-  ["doodle-l9-ready-for-guests", "finish-important-first", "Sort what the guest noticed"],
   ["doodle-l10-expo", "choose-final-change", "Choose ONE change"],
   ["doodle-l10-expo", "maker-microphone", "Expo code challenge"],
 ]) check(`mount: ${lesson} · ${task}`, await puzzleMounts(lesson, task, text));

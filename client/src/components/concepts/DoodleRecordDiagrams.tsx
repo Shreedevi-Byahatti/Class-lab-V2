@@ -36,7 +36,7 @@ export function useDoodleWorld(projectId?: string): DoodleWorld {
 
 /** Per lesson: which board's tries to show, whose Tricky List to count, and
  *  whether to show the trays the child's AI was taught with. */
-const CELEBRATE: Record<string, { boards: string[]; owner: "concy" | "mine"; trays?: true; newTricky?: true; foolIsWin?: true; fix?: { before: string; after: string }; audit?: string; plan?: string }> = {
+const CELEBRATE: Record<string, { boards: string[]; owner: "concy" | "mine"; trays?: true; newTricky?: true; foolIsWin?: true; fix?: { before: string; after: string }; audit?: string; plan?: string; expo?: true }> = {
   "doodle-l1-two-jobs": { boards: ["try-your-own-drawing"], owner: "concy" },
   "doodle-l2-teach-it": { boards: ["first-guesses"], owner: "mine", trays: true },
   "doodle-l3-tester": { boards: ["four-fair-tries"], owner: "mine" },
@@ -51,6 +51,9 @@ const CELEBRATE: Record<string, { boards: string[]; owner: "concy" | "mine"; tra
   // Lesson 8: THEIR two worlds (never a stock ocean, played audit L7-17), and
   // what their live board really did: moved a world, caught a wrong guess
   "doodle-l8-studio-swap": { boards: [], owner: "mine", plan: "draw-check-watch" },
+  // Lesson 9: ready for the Expo: their worlds, their whole Tricky List by
+  // status, and the one they starred to show the guests
+  "doodle-l9-ready-for-guests": { boards: [], owner: "mine", expo: true },
 };
 
 const mark = (t: Trial) => (t.judgment === "matches" ? "✅" : t.judgment === "unclear" ? "🤷" : t.judgment === "neither" ? "🚫" : "❌");
@@ -67,6 +70,7 @@ function Celebrate({ projectId }: { projectId?: string }) {
   if (!spec) return null;
   if (spec.audit) return <AuditCelebrate world={world} projectId={projectId!} taskId={spec.audit} />;
   if (spec.plan) return <PlanCelebrate world={world} projectId={projectId!} taskId={spec.plan} />;
+  if (spec.expo) return <ExpoCelebrate world={world} />;
   if (!tries.length) {
     return (
       <div style={{ ...CARD, textAlign: "center" }} data-testid="doodle-celebrate-empty">
@@ -212,6 +216,43 @@ function PlanCelebrate({ world, projectId, taskId }: { world: DoodleWorld; proje
       <div style={{ ...CARD, fontWeight: 900, fontSize: 16, color: caught ? "#065f46" : MUTED }} data-testid="doodle-celebrate-caught">
         {caught ? `🛑 You caught ${caught === 1 ? "a wrong guess" : `${caught} wrong guesses`}. Nothing moved.` : "🕒 No wrong guess caught yet."}
       </div>
+    </div>
+  );
+}
+
+/** "Ready for the Expo!": counts read from the Tricky List, never authored. */
+function ExpoCelebrate({ world }: { world: DoodleWorld }) {
+  const mine = world.tricky.filter((e) => e.owner === "mine");
+  const list = mine.length ? mine : world.tricky;
+  const n = (st: string) => list.filter((e) => e.status === st).length;
+  const star = list.find((e) => e.starred);
+  const starCard = star ? world.cards.get(star.cardId) : undefined;
+  const plan = world.plan;
+  const parts = [n("fixed") && `${n("fixed")} fixed ✅`, n("outside") && `${n("outside")} it doesn't know 🚫`, n("tricky") && `${n("tricky")} still tricky 🤔`].filter(Boolean).join(", ");
+  return (
+    <div className="flex flex-col gap-2 items-center" data-testid="doodle-celebrate">
+      {plan && (
+        <div className="flex gap-2" data-testid="doodle-celebrate-worlds">
+          {[plan.a, plan.b].map((side) => {
+            const w = WORLDS[side.world];
+            return (
+              <div key={side.classId} style={{ width: 120, height: 72, borderRadius: 12, overflow: "hidden", position: "relative", border: "3px solid #fff", boxShadow: "0 2px 6px rgba(46,16,101,.18)", background: `linear-gradient(180deg, ${w.sky[0]}, ${w.sky[1]})` }}>
+                <img src={`/tiny/doodle/worlds/${w.id}.webp`} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
+                <span style={{ position: "absolute", left: 6, top: 4, fontWeight: 900, fontSize: 13, background: "rgba(255,255,255,.92)", borderRadius: 999, padding: "1px 7px", color: INK }}>{EMOJI[side.classId] ?? ""} → {w.emoji}</span>
+              </div>
+            );
+          })}
+        </div>
+      )}
+      <div style={{ ...CARD, fontWeight: 900, fontSize: 16, color: INK, textAlign: "center" }} data-testid="doodle-celebrate-list">
+        🤔 Your Tricky List: {list.length} {list.length === 1 ? "tricky thing" : "tricky things"}{parts ? `: ${parts}` : ""}
+      </div>
+      {starCard ? (
+        <div style={{ ...CARD, display: "flex", alignItems: "center", gap: 10, borderColor: "#f59e0b", background: "#fffbeb" }} data-testid="doodle-celebrate-star">
+          <PixelThumb pixels={cardPixels(starCard)} size={64} />
+          <span style={{ fontWeight: 900, fontSize: 16, color: "#92400e" }}>⭐ You will show this one at the Expo!</span>
+        </div>
+      ) : <NotDone what="Go back and star one on your Tricky List." />}
     </div>
   );
 }

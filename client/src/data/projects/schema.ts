@@ -1142,7 +1142,7 @@ const DoodleClass = z.object({
 }).strict();
 export const DoodleConfig = z
   .object({
-    mode: z.enum(["demo", "learn", "test", "evidence", "compare", "audit", "trick", "fix", "sneaky", "check"]),
+    mode: z.enum(["demo", "learn", "test", "evidence", "compare", "audit", "trick", "fix", "sneaky", "check", "teachone", "star"]),
     /** exactly two groups — the module's whole point is a two-label learner */
     classes: z.array(DoodleClass).length(2),
     /** demo: the prepared teacher pack (lib/trainer/packs.ts) */
@@ -1202,6 +1202,13 @@ export const DoodleConfig = z
      *  check (Lesson 6): every card in the child's real trays, one at a time:
      *  they say what it is BEFORE the tray is shown; a different answer moves
      *  it, 🗑️ takes it out (Undo by tapping it again); Teach again if changed. */
+    /** trick (Lesson 9): the tray is a FRIEND's drawings, named on screen
+     *  ("Sam drew these for you"): no fooling game, no prediction, each wrong
+     *  guess goes on the Tricky List. teachone (Lesson 9): the friend's drawing
+     *  that tricked the AI goes in the right tray, ⚡ Teach, try it again, and
+     *  its Tricky List entry is stamped honestly (needs `tray` + `friend`).
+     *  star (Lesson 9): the whole Tricky List; the child stars one for the Expo. */
+    friend: z.string().min(1).max(16).optional(),
     /** compare / audit: fresh tests required after the retest / the audit (default 2) */
     fresh: z.number().int().nonnegative().max(4).optional(),
     /** pinned at 1 for this module: the child's mental model is
@@ -1215,10 +1222,14 @@ export const DoodleConfig = z
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "doodle demo needs seedPack and tray", path: ["mode"] });
     if (c.mode !== "demo" && c.mode !== "sneaky" && c.seedPack)
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "seedPack is demo/sneaky-only (the child's model is their own cards)", path: ["seedPack"] });
-    if (c.tray && c.mode !== "demo" && c.mode !== "trick" && c.mode !== "sneaky")
+    if (c.tray && c.mode !== "demo" && c.mode !== "trick" && c.mode !== "sneaky" && c.mode !== "teachone")
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "tray is for demo (the cards to predict on), trick (Concy's tricky cards) or sneaky (the silly-guess drawings)", path: ["tray"] });
     if (c.mode === "sneaky" && (!c.seedPack || !c.tray))
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "a sneaky board needs seedPack (Concy's trays, one card tagged sneaky) and tray (the drawings it gets wrong)", path: ["mode"] });
+    if (c.friend && c.mode !== "trick" && c.mode !== "teachone")
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "friend is for trick (a friend's drawings) or teachone", path: ["friend"] });
+    if (c.mode === "teachone" && (!c.tray || !c.friend))
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "a teachone board needs the friend's tray and name", path: ["mode"] });
     if (c.mode === "trick" && !c.tray)
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "a trick board needs its tray of tricky cards", path: ["tray"] });
     if ((c.phase || c.beforeTask) && c.mode !== "fix")

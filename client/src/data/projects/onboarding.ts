@@ -362,7 +362,7 @@ const DOODLE_L4 = doodleDeck(DOODLE_L4_SLIDES, DOODLE_L4_CONCEPT_CHIPS, "🙃", 
 const DOODLE_L5 = doodleDeck(DOODLE_L5_SLIDES, DOODLE_L5_CONCEPT_CHIPS, "✅", "Fix a tricky one", "Let's fix it ✅");
 const DOODLE_L7 = doodleDeck(DOODLE_L7_SLIDES, DOODLE_L7_CONCEPT_CHIPS, "🚫", "Things it never learned", "Sort the cards 🚫");
 const DOODLE_L8 = doodleDeck(DOODLE_L8_SLIDES, DOODLE_L8_CONCEPT_CHIPS, "🌍", "Make your stand move", "Pick your worlds 🌍");
-const DOODLE_L9 = doodleDeck(DOODLE_L9_SLIDES, DOODLE_L9_CONCEPT_CHIPS, "🎪", "Make it ready for guests", "Open my exhibit 🎪");
+const DOODLE_L9 = doodleDeck(DOODLE_L9_SLIDES, DOODLE_L9_CONCEPT_CHIPS, "✏️", "A friend tries your AI", "See Sam's drawings ✏️");
 const DOODLE_L10 = doodleDeck(DOODLE_L10_SLIDES, DOODLE_L10_CONCEPT_CHIPS, "🎪", "Expo day", "Open the Expo 🎪");
 const DOODLE_L6 = doodleDeck(DOODLE_L6_SLIDES, DOODLE_L6_CONCEPT_CHIPS, "🔎", "Find the card in the wrong tray", "Find the sneaky card 🔎");
 

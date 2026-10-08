@@ -118,13 +118,13 @@
     },
     {
       "n": 9,
-      "title": "Make It Ready for Guests",
-      "concept": "Clear Directions",
-      "summary": "A guest will not know our lessons. You write four picture directions, build your exhibit page from real evidence, and watch a visitor use it.",
+      "title": "A Friend's Turn",
+      "concept": "Keep Checking",
+      "summary": "Other people draw differently. You check a friend's drawings, teach your AI the one that tricked it, and star one from your Tricky List to show at the Expo.",
       "objectives": [
-        "Order the guest's four steps",
-        "Build an honest exhibit page",
-        "Watch a guest and fix one real thing"
+        "Check a friend's drawings",
+        "Teach your AI a drawing that tricked it",
+        "Pick one from your Tricky List to show"
       ],
       "status": "open",
       "projectId": "doodle-l9-ready-for-guests"

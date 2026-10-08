@@ -13,8 +13,9 @@
 import type { DoodleCard } from "./types";
 import type { DoodleWorld } from "./fold";
 
-/** Concy's prepared cards that the child put in their own trays (Lesson 5). */
-export const KIND_PACKS = new Set(["doodle-l5-kinds"]);
+/** Prepared cards a child can put in their own trays: Concy's new kinds (Lesson 5)
+ *  and Sam's drawing (Lesson 9, "Teach it one more"). */
+export const KIND_PACKS = new Set(["doodle-l5-kinds", "doodle-l9-friend"]);
 
 const CHECKED: ReadonlySet<string> = new Set(["relabel", "remove-card"]);
 

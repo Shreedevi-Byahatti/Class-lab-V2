@@ -10,6 +10,11 @@
  * look-again, and nothing is recorded until it is honest. Which cards fool an
  * upright-only AI is proven, not assumed (lib/doodle/trickCards.test.ts): the
  * tall thin one does NOT, which is what makes the guess worth making.
+ *
+ * `friend` (Lesson 9, "A Friend's Turn"): the same board for a FRIEND's
+ * drawings ("Sam drew these for you"). Not a game: no prediction, no "You
+ * fooled it!"; the child guesses and checks, and every wrong guess goes on the
+ * Tricky List (lib/doodle/friendCards.test.ts proves one of Sam's does).
  */
 import { useEffect, useMemo, useState } from "react";
 import { classify, type Verdict } from "@/lib/trainer/engine";
@@ -37,6 +42,7 @@ export function TrickCards({ config, ledger, world, apply, classOrder, classOf, 
   const pending = model ? undecidedWrongTries(world.trialsByModel.get(model.id) ?? [], taskId, world.trickyDecided) : [];
   const finished = !!tray && idx >= tray.cards.length;
   const fooledCount = done.filter((t) => t.judgment !== "matches").length;
+  const friend = config.friend;
 
   useEffect(() => { win(finished && pending.length === 0); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [finished, pending.length]);
 
@@ -45,7 +51,7 @@ export function TrickCards({ config, ledger, world, apply, classOrder, classOf, 
 
   const truth = classOf(card?.classId);
   const guess = () => {
-    if (!card || predicted === null) return;
+    if (!card || (predicted === null && !friend)) return;
     setVerdict(classify(examples, classOrder, rasterize(card.doodle), 1));
     setHint(null);
   };
@@ -61,11 +67,11 @@ export function TrickCards({ config, ledger, world, apply, classOrder, classOf, 
     if (!c) return;
     const made = c.ledger.cards.find((x) => x.id === c.id)!;
     apply(recordTrial(c.ledger, {
-      modelId: model.id, cardId: c.id, returned: verdict.classId, predicted,
+      modelId: model.id, cardId: c.id, returned: verdict.classId, ...(friend ? {} : { predicted }),
       judgment: right ? "matches" : "not-what-i-drew", corrected: right ? null : card.classId,
       role: roleForNewTrial(world, made, classOrder), taskId,
     }));
-    setLast({ fooled: !right, predicted });
+    setLast({ fooled: !right, predicted: friend ? null : predicted });
     setVerdict(null); setPredicted(null); setHint(null);
   };
 
@@ -73,26 +79,33 @@ export function TrickCards({ config, ledger, world, apply, classOrder, classOf, 
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center gap-3 flex-wrap">
-        <div style={{ fontWeight: 900, fontSize: 16, color: INK }}>🃏 Concy's tricky cards · {Math.min(idx + 1, tray.cards.length)} of {tray.cards.length}</div>
-        <div data-testid="doodle-fool-count" style={{ fontWeight: 900, fontSize: 15, color: "#9a3412", background: "#fff7ed", border: "2px solid #fed7aa", borderRadius: 999, padding: "4px 12px" }}>🎉 Fooled: {fooledCount}</div>
+        <div style={{ fontWeight: 900, fontSize: 16, color: INK }}>{friend ? `✏️ ${friend}'s drawings` : "🃏 Concy's tricky cards"} · {Math.min(idx + 1, tray.cards.length)} of {tray.cards.length}</div>
+        <div data-testid="doodle-fool-count" style={{ fontWeight: 900, fontSize: 15, color: "#9a3412", background: "#fff7ed", border: "2px solid #fed7aa", borderRadius: 999, padding: "4px 12px" }}>{friend ? `🤔 Tricky: ${fooledCount}` : `🎉 Fooled: ${fooledCount}`}</div>
       </div>
+      {friend && !last && idx === 0 && <ConcySays testId="doodle-friend-intro" text={`${friend} drew these for you. Is your AI right?`} />}
       {last && !pending.length && (
-        <ConcySays testId="doodle-fool-result" pose={last.fooled ? "wave" : "neutral"}
-          text={`${last.fooled ? "You fooled it! 🎉" : "It knew this one!"} ${last.predicted === null ? "" : (last.predicted === "fooled") === last.fooled ? "You guessed right!" : "Surprise!"}`} />
+        <ConcySays testId="doodle-fool-result" pose={last.fooled ? (friend ? "neutral" : "wave") : friend ? "wave" : "neutral"}
+          text={friend
+            ? (last.fooled ? `${friend}'s drawing tricked your AI! It's on your Tricky List.` : "Your AI got it right!")
+            : `${last.fooled ? "You fooled it! 🎉" : "It knew this one!"} ${last.predicted === null ? "" : (last.predicted === "fooled") === last.fooled ? "You guessed right!" : "Surprise!"}`} />
       )}
       {pending.length > 0 ? (
-        <TrickyDecision trial={pending[0]} world={world} ledger={ledger} apply={apply} classOf={classOf} taskId={taskId} aiName={ai} fooled />
+        <TrickyDecision trial={pending[0]} world={world} ledger={ledger} apply={apply} classOf={classOf} taskId={taskId} aiName={ai} fooled friend={friend} />
       ) : finished ? (
         <ConcySays testId="doodle-fool-done" pose="wave"
-          text={fooledCount > 0 ? `You fooled ${aiIn} ${fooledCount} ${fooledCount === 1 ? "time" : "times"}! Every trick is on your Tricky List.` : "Your AI already knew! Did you teach it upside-down ones?"} />
+          text={friend
+            ? (fooledCount > 0 ? `${fooledCount} of ${friend}'s drawings tricked your AI. Next, you teach it!` : `Your AI got all of ${friend}'s drawings right!`)
+            : fooledCount > 0 ? `You fooled ${aiIn} ${fooledCount} ${fooledCount === 1 ? "time" : "times"}! Every trick is on your Tricky List.` : "Your AI already knew! Did you teach it upside-down ones?"} />
       ) : card && (
         <div data-testid="doodle-trick-card" style={{ ...CARD, display: "flex", gap: 16, alignItems: "flex-start", flexWrap: "wrap" }}>
           <div className="flex flex-col items-center gap-1">
-            <PixelThumb pixels={rasterize(card.doodle)} size={128} ring="#c4b5fd" title={`a triangle, ${card.tag}`} />
-            <span style={{ fontWeight: 800, fontSize: 13, color: MUTED }}>a {truth?.emoji} {card.tag}</span>
+            <PixelThumb pixels={rasterize(card.doodle)} size={friend ? 150 : 128} ring="#c4b5fd" title={friend ? `${friend}'s drawing` : `a triangle, ${card.tag}`} />
+            <span style={{ fontWeight: 800, fontSize: 13, color: MUTED }}>{friend ? `${friend} drew a ${truth?.emoji}` : `a ${truth?.emoji} ${card.tag}`}</span>
           </div>
           <div className="flex flex-col gap-2" style={{ flex: 1, minWidth: 240 }}>
-            {!verdict ? (
+            {!verdict && friend ? (
+              <button type="button" data-testid="doodle-guess" onClick={guess} style={BIG}>🔍 Guess</button>
+            ) : !verdict ? (
               <>
                 <div style={{ fontWeight: 900, fontSize: 16, color: INK }}>Will it fool {aiIn}?</div>
                 <div className="flex flex-wrap gap-2">
@@ -116,7 +129,7 @@ export function TrickCards({ config, ledger, world, apply, classOrder, classOf, 
           </div>
         </div>
       )}
-      <TrialStrip world={world} modelId={model.id} taskId={taskId} classOf={classOf} slots={tray.cards.length} title="🃏 Your tries" />
+      <TrialStrip world={world} modelId={model.id} taskId={taskId} classOf={classOf} slots={tray.cards.length} title={friend ? `✏️ ${friend}'s drawings` : "🃏 Your tries"} />
     </div>
   );
 }

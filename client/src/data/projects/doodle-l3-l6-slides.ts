@@ -112,15 +112,19 @@ export const DOODLE_L8_SLIDES: RoboSlide[] = [
 export const DOODLE_L8_CONCEPT_CHIPS: OnboardingChip[] = [
   { icon: "✅", label: "When I Check, It Moves" }, { icon: "🧩", label: "Your Blocks" }, { icon: "❌", label: "Catch a Wrong Guess" },
 ];
-export const DOODLE_L9_SLIDES = deck("l9", [
-  ["🚪", "A guest will not know our lessons.", "They need a clear way to begin, and the truth about the limits."],
-  ["🪧", "Draw, guess, check, discover.", "Four picture directions. Check comes before discover."],
-  ["🎪", "Build your exhibit page.", "Your real cards, your real test, one real evidence card, honest credits."],
-  ["👀", "Watch a guest use it.", "Watch before you explain. Where do they pause?"],
-  ["🔧", "Finish the important things first.", "A broken control beats decoration. Wishes go to the next version."],
-], "Open my exhibit 🎪");
+// Redesign Part B, Lesson 9 "A Friend's Turn": three slides. Slides 1 and 2 are
+// the old studio-swap art (a friend's hand drawing; Concy keeping quiet while
+// the maker watches); slide 3 was painted for it.
+export const DOODLE_L9_SLIDES: RoboSlide[] = [
+  { image: "/tiny/doodle/beats/l8-fresh-hand-fresh-test.jpg", emoji: "✏️", bg: BG[0], cta: "Next →",
+    caption: "A friend draws in their own way.", narration: "Tomorrow is the Expo! Let a friend try your AI first." },
+  { image: "/tiny/doodle/beats/l8-let-another-person-try.jpg", emoji: "🤫", bg: BG[1], cta: "Next →",
+    caption: "Watch. Don't help their hand.", narration: "Let your friend draw. You watch, and you check." },
+  { image: "/tiny/doodle/beats/l9-star-one-for-the-expo.jpg", emoji: "⭐", bg: BG[3], cta: "See Sam's drawings ✏️",
+    caption: "Pick the best one to show the guests!", narration: "Your Tricky List gets a star for the Expo." },
+];
 export const DOODLE_L9_CONCEPT_CHIPS: OnboardingChip[] = [
-  { icon: "🪧", label: "Directions a Guest Can Follow" }, { icon: "🏷️", label: "Say What I Made" }, { icon: "👀", label: "Guess, Then Check" },
+  { icon: "✏️", label: "A Friend's Turn" }, { icon: "⚡", label: "Teach It One More" }, { icon: "⭐", label: "Star One" },
 ];
 export const DOODLE_L10_SLIDES = deck("l10", [
   ["🎪", "Expo day.", "Your creation becomes an exhibit. You make one final change and test it."],

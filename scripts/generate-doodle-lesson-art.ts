@@ -177,6 +177,8 @@ const BEATS: Beat[] = [
   // L8 · Make It Do Something
   B("l8", "first-you-check", "A child's hand presses a big round green tick button on the bench beside a card with a crayon CIRCLE. Just above the bench, a soft round window of light is starting to open, showing an underwater scene with a fish. Concy points from the tick button up to the window, excited. Mood: first you check, then it moves"),
   B("l8", "catch-a-wrong-guess", "A card with a crayon CLOUD drawing (only the drawing, no words or letters anywhere on it) lies on the bench. A small paper answer card pokes up out of the slot on TOP of the machine, showing a crayon CIRCLE. Only ONE child's hand and sleeve are in frame, coming in from the LEFT edge, holding up a small round wooden paddle painted with a big red X; no other person or hands anywhere. Above the bench, a round window of light stays dark and closed. Concy gives a proud thumbs up. Mood: a wrong guess caught, nothing moves", CLOUD),
+  // L9 · A Friend's Turn
+  B("l9", "star-one-for-the-expo", "A small cork board standing on the bench with five paper cards pinned on it in a row, each showing a crayon circle or a crayon triangle drawn in a different, wobbly way. Concy presses a big shiny gold star sticker onto ONE of the cards, proudly. Mood: pick the best one to show the guests"),
   B("l7", "say-neither", "A card with a crayon CLOUD lies on the bench in front of the machine. A child's hand proudly lifts a small round wooden paddle painted with a simple red no-entry sign (a red ring with one red diagonal line) above the cloud card. Concy cheers with both tiny arms up and soft sparkles. Mood: you can say Neither!", CLOUD),
 ];
 

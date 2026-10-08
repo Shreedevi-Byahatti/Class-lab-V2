@@ -87,9 +87,11 @@ export function TrickyListModal({ world, owner, ledger, apply, classOf, onClose 
 }
 
 /** After a wrong try: the child decides. The step waits for this. */
-export function TrickyDecision({ trial, world, ledger, apply, classOf, taskId, aiName = "Your AI", fooled = false }: { trial: Trial; world: DoodleWorld; ledger: DoodleLedger; apply: Apply; classOf: ModeProps["classOf"]; taskId: string; aiName?: string;
+export function TrickyDecision({ trial, world, ledger, apply, classOf, taskId, aiName = "Your AI", fooled = false, friend }: { trial: Trial; world: DoodleWorld; ledger: DoodleLedger; apply: Apply; classOf: ModeProps["classOf"]; taskId: string; aiName?: string;
   /** Lesson 4's game: fooling it is the win, and the trick is collected (no "Not tricky") */
-  fooled?: boolean }) {
+  fooled?: boolean;
+  /** Lesson 9: a friend's drawing tricked it (collected, no game words) */
+  friend?: string }) {
   const card = trial.cardId ? world.cards.get(trial.cardId) : undefined;
   if (!trial.cardId) return null;
   const cardId = trial.cardId;
@@ -112,12 +114,12 @@ export function TrickyDecision({ trial, world, ledger, apply, classOf, taskId, a
   }
   return (
     <div data-testid="doodle-tricky-decide" className="flex flex-col gap-2" style={{ background: "#fff7ed", border: "2px solid #fdba74", borderRadius: 14, padding: 12 }}>
-      <div style={{ fontWeight: 900, fontSize: 17, color: INK }}>{fooled ? "🎉 You fooled it!" : `🤔 ${aiName} got this one wrong.`}</div>
+      <div style={{ fontWeight: 900, fontSize: 17, color: INK }}>{friend ? `🤔 ${friend}'s drawing tricked ${aiName === "Your AI" ? "your AI" : aiName}.` : fooled ? "🎉 You fooled it!" : `🤔 ${aiName} got this one wrong.`}</div>
       <div className="flex items-center gap-3">
         <PixelThumb pixels={card ? cardPixels(card) : null} size={64} title="your drawing" />
         <div style={{ fontWeight: 800, fontSize: 15, color: INK }}>It said: {said({ said: trial.returned }, classOf)}</div>
       </div>
-      <div style={{ fontWeight: 800, fontSize: 14, color: MUTED }}>{fooled ? "Put it on your Tricky List. We will fix it next time!" : `Is it a tricky one? Put it on ${list}.`}</div>
+      <div style={{ fontWeight: 800, fontSize: 14, color: MUTED }}>{friend ? `Put it on ${list}. Then you can teach it!` : fooled ? "Put it on your Tricky List. We will fix it next time!" : `Is it a tricky one? Put it on ${list}.`}</div>
       <div className="flex flex-wrap gap-2">
         <button type="button" data-testid="doodle-tricky-add" style={GREEN} onClick={add}>🤔 Add to {list}</button>
         {!fooled && <button type="button" data-testid="doodle-tricky-skip" style={{ ...BIG, ...GHOST }} onClick={skip}>Not tricky</button>}

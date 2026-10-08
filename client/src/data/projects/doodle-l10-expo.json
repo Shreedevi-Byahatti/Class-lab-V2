@@ -398,8 +398,7 @@
       "difficulty": "medium",
       "estimatedMinutes": 7,
       "conceptIds": [
-        "guess-then-check",
-        "clear-directions"
+        "guess-then-check"
       ],
       "instructions": "Press ▶ GO. Try each drawing on the visitor's sheet, including the one that is neither. Keep the real results.",
       "stageType": "world",

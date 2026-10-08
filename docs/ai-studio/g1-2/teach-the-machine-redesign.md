@@ -506,6 +506,22 @@ game) · **Check** (quiz) · **Celebrate**.
   - L9's observation study;
   - L9's feedback prioritising;
   - the approval and sharing slides.
+- **As built (2026-10-08):**
+  - Lives in `doodle-l9-ready-for-guests` (the persistence key). It is a doodle-bench lesson; no blocks.
+  - **Proven (`lib/doodle/friendCards.test.ts`):** Sam's sideways 🔺 fools Concy's practice AI, Concy's L1 AI and
+    an AI that learned L5's upside-down kinds; Sam's ⭕ and plain 🔺 fool none of them; teaching the sideways one
+    fixes it and breaks no circle. A puffy (curved-sides) triangle fooled them too, but at card size it read as a
+    lumpy circle, so a child answering honestly would be marked wrong; it was dropped after playing.
+  - **Step 2** is the L4 trick board in `friend` mode: named ("Sam drew these for you"), no prediction game, every
+    wrong guess goes on the Tricky List (no "Not tricky"). Only Sam's sheet is offered; a real friend drawing on
+    the pad is left to the teacher (the online class has no second child at the device).
+  - **Step 3** (`teachone`): the child picks the right tray (a wrong one gets a look-again), ⚡ Teach, ▶ Try it
+    again; ✅ Fixed is stamped only when the record shows it right. Every phase is read back from the record. Sam's
+    card joins the child's trays (`KIND_PACKS`).
+  - **Step 4** (`star`): the whole list with pictures, statuses and lesson numbers, counts on top; one ⭐ at a time.
+  - **Celebration:** their worlds, their list as counts by status, and the starred drawing.
+  - The legacy L10's `clear-directions` concept was dropped from its visitor step: the redesign cut guest
+    directions, so nothing teaches it any more.
 
 ---
 

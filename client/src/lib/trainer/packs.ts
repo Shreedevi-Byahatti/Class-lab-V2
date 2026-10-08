@@ -1183,6 +1183,21 @@ export const PACKS: Record<string, Pack> = {
     title: "Three drawings it gets silly",
     cards: [86203, 86204, 86205].map((s, i) => ({ id: `silly-${i + 1}`, classId: "triangle", doodle: vary(SNEAKY_TRIANGLE, s, { rot: 0.05, scale: [0.85, 1] as [number, number], jitter: 0.015, shift: 0.03 }) })),
   },
+  // Lesson 9 "A Friend's Turn": Sam's three drawings, in Sam's own bold hand.
+  // The ⭕ and the 🔺 are read right by every typical AI; Sam's sideways 🔺
+  // fools all of them, including one that already learned Lesson 5's
+  // upside-down kinds (pinned in lib/doodle/friendCards.test.ts). A puffy,
+  // curved-sides triangle fooled them too, but at card size it read as a lumpy
+  // CIRCLE, so a child answering honestly would be marked wrong: not used.
+  "doodle-l9-friend": {
+    id: "doodle-l9-friend",
+    title: "Sam's drawings",
+    cards: [
+      { id: "sam-circle", classId: "circle", tag: "circle", doodle: vary(CIRCLE, 87000, { rot: 0.15, scale: [0.8, 1] as [number, number], jitter: 0.06, shift: 0.04 }) },
+      { id: "sam-sideways", classId: "triangle", tag: "sideways triangle", doodle: vary(turn(TRIANGLE, -Math.PI / 2), 87002, { rot: 0.15, scale: [0.8, 1] as [number, number], jitter: 0.04, shift: 0.04 }) },
+      { id: "sam-triangle", classId: "triangle", tag: "triangle", doodle: vary(TRIANGLE, 87001, { rot: 0.15, scale: [0.8, 1] as [number, number], jitter: 0.04, shift: 0.04 }) },
+    ],
+  },
   // The visitor's sheet: drawings made by somebody who is NOT the child.
   //
   // Lessons 8-10 ask "does my exhibit work for other people?" and a child

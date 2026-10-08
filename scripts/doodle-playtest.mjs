@@ -355,6 +355,53 @@ for (let i = 0; i < 3; i++) {
 check("L7: three Neither tries win the step", wins.includes("mystery-drawings"));
 await shot("l7-neither");
 
+// ── 10. LESSON 9 · a friend's turn: Sam's drawings, teach one more, star one ──
+await open("friend-tries-it");
+check("L9: the board names the friend: 'Sam drew these for you.'", /Sam drew these for you/.test(await page.locator("body").innerText()));
+check("L9: no prediction game on a friend's drawings", (await page.getByTestId("doodle-fool-yes").count()) === 0);
+let tricked = 0;
+for (let i = 0; i < 3; i++) {
+  await page.getByTestId("doodle-guess").click(); await page.getByTestId("doodle-verdict").waitFor();
+  const v = await page.getByTestId("doodle-verdict").innerText();
+  const said = /says: .*Circle/.test(v.split("\n")[0]) ? "circle" : "triangle";
+  const truth = /Sam drew a ⭕/.test(await page.getByTestId("doodle-trick-card").innerText()) ? "circle" : "triangle";
+  await btn(said === truth ? /Yes, right/ : /No, wrong/).click(); await page.waitForTimeout(200);
+  if (await page.getByTestId("doodle-tricky-decide").count()) {
+    tricked++;
+    check(`L9: Sam's drawing ${i + 1} tricked it: it goes on the list, no 'Not tricky'`, /Sam's drawing tricked/.test(await page.getByTestId("doodle-tricky-decide").innerText()) && (await page.getByTestId("doodle-tricky-skip").count()) === 0);
+    await page.getByTestId("doodle-tricky-add").click(); await page.waitForTimeout(200);
+  }
+}
+check("L9: Sam's puffy triangle tricks this child's AI too (proven for typical AIs)", tricked >= 1, `${tricked} tricked`);
+check("L9: all three checked wins the step", wins.includes("friend-tries-it"));
+await shot("l9-sam");
+
+await open("teach-one-more");
+if (await page.getByTestId("doodle-teachone-nothing").count()) {
+  check("L9: nothing tricked it: an honest 'nothing to teach', step done", wins.includes("teach-one-more"));
+} else {
+  await page.getByTestId("doodle-teachone-tray-circle").click(); await page.waitForTimeout(100);
+  check("L9: the wrong tray gets a look-again", /Look again\. Sam drew a 🔺/.test(await page.getByTestId("doodle-look-again").innerText()));
+  await page.getByTestId("doodle-teachone-tray-triangle").click(); await page.waitForTimeout(200);
+  await page.getByTestId("doodle-teachone-teach").click(); await page.waitForTimeout(300);
+  await page.getByTestId("doodle-teachone-try").click(); await page.waitForTimeout(300);
+  check("L9: after teaching, Sam's drawing is right and stamped ✅ Fixed from the record", (await page.getByTestId("doodle-teachone-fixed").count()) === 1);
+  check("L9: the step is won", wins.includes("teach-one-more"));
+}
+await shot("l9-teachone");
+
+await open("my-tricky-list");
+const entries = await page.getByTestId("doodle-star-entry").count();
+check("L9: the whole Tricky List is shown, with statuses", entries >= 1 && /✅|🤔|🚫/.test(await page.getByTestId("doodle-star-list").innerText()), `${entries} entries`);
+check("L9: nothing starred yet: the step waits", !wins.includes("my-tricky-list"));
+await page.getByTestId("doodle-star-entry").first().click(); await page.waitForTimeout(250);
+check("L9: one ⭐ wins the step", wins.includes("my-tricky-list") && /That one goes to the Expo/.test(await page.getByTestId("doodle-star-list").innerText()));
+if (entries > 1) {
+  await page.getByTestId("doodle-star-entry").nth(1).click(); await page.waitForTimeout(250);
+  check("L9: starring another moves the ⭐ (only one at a time)", (await page.locator('[data-testid="doodle-star-entry"][aria-pressed="true"]').count()) === 1);
+}
+await shot("l9-star");
+
 // ── catch-up: no taught AI anywhere → Concy's practice AI, never a dead end ──
 await open("four-fair-tries");
 await page.getByRole("button", { name: "reset ledger" }).click();

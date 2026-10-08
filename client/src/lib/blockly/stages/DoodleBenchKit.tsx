@@ -169,7 +169,7 @@ export { KIND_PACKS, trayCards } from "@/lib/doodle/trays";
 export function benchOwner(world: DoodleWorld, mode: string): "concy" | "mine" {
   // Lesson 6's sneaky board is Concy's practice AI, in memory
   if (mode === "demo" || mode === "sneaky") return "concy";
-  if (mode === "check") return "mine";
+  if (mode === "check" || mode === "star") return "mine";
   // drawing and teaching are always the child's own AI, even before its first
   // Teach, when the newest model on record is still Concy's from Lesson 1
   if (mode === "learn") return "mine";
