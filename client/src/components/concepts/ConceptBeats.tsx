@@ -29,6 +29,7 @@ import { DOODLE_INTERACTIONS } from "@/components/concepts/DoodleInteractions";
 import { DOODLE_INTERACTIONS_B } from "@/components/concepts/DoodleInteractionsB";
 import { DOODLE_INTERACTIONS_C } from "@/components/concepts/DoodleInteractionsC";
 import { DOODLE_INTERACTIONS_D } from "@/components/concepts/DoodleInteractionsD";
+import { DOODLE_INTERACTIONS_E } from "@/components/concepts/DoodleInteractionsE";
 import { LinearGraphFigure } from "@/components/concepts/LinearDiagrams";
 import { OptImage } from "@/components/shared/OptImage";
 import { EqualPartsPizza, FractionBar, NumberLineFill, FD } from "@/lib/fractions/FractionDiagrams";
@@ -60,7 +61,7 @@ export const SlideDensityCtx = createContext<"classic" | "filled">("classic");
 // it too — see that file for why the mixed-format modules happened.
 /** Same merge-at-the-lookup-site rule as the diagrams, for the same reason. */
 const ALL_INTERACTIONS: Record<string, ComponentType<{ onDone: () => void; projectId?: string }>> =
-  { ...LESSON_INTERACTIONS, ...PROBABILITY_INTERACTIONS, ...LINEAR_INTERACTIONS, ...DOODLE_INTERACTIONS, ...DOODLE_INTERACTIONS_B, ...DOODLE_INTERACTIONS_C, ...DOODLE_INTERACTIONS_D };
+  { ...LESSON_INTERACTIONS, ...PROBABILITY_INTERACTIONS, ...LINEAR_INTERACTIONS, ...DOODLE_INTERACTIONS, ...DOODLE_INTERACTIONS_B, ...DOODLE_INTERACTIONS_C, ...DOODLE_INTERACTIONS_D, ...DOODLE_INTERACTIONS_E };
 
 /** Beat/figure keys that `client/src/data/projects/schema.ts` (the contract the
  *  lesson JSON is validated against) defines but the hand-written mirror type
@@ -171,6 +172,7 @@ export function ConceptBeatsPlayer({
   immersive = false,
   showNarration = false,
   mentor,
+  requireAllAnswers = false,
   className = "",
   onFinish,
   finishLabel = "Let's try! →",
@@ -192,6 +194,10 @@ export function ConceptBeatsPlayer({
    *  their speech bubble. In the band, never over the board, so the board
    *  keeps its full size and the mentor is in the same place on every slide. */
   mentor?: { name: string; image: string };
+  /** The finish button waits until every question beat has an answer; it
+   *  jumps to the first unanswered one instead (the audit's L3-08: an exit
+   *  quiz completed with one of three questions answered). */
+  requireAllAnswers?: boolean;
   /** Lesson + task ids, used to tag persisted quiz-answer telemetry. */
   projectId?: string;
   taskId?: string;
@@ -344,6 +350,10 @@ export function ConceptBeatsPlayer({
   const beat = beats[safeIdx];
   const isLast = safeIdx === beats.length - 1;
   const isQuestion = !!beat?.options?.length;
+  // requireAllAnswers: the first question beat with no saved answer (-1 = none)
+  const firstUnanswered = requireAllAnswers
+    ? beats.findIndex((b, i) => !!b.options?.length && !getQuizAnswer(quizKey(projectId, taskId, i)))
+    : -1;
   const isInteraction = !!beat?.interaction;
   // Beats that must be completed before "Next" (question OR hands-on).
   const gated = (isQuestion || isInteraction) && !solved;
@@ -782,6 +792,16 @@ export function ConceptBeatsPlayer({
             }}
           >
             {isQuestion ? "Next question →" : "Next →"}
+          </button>
+        ) : onFinish && requireAllAnswers && firstUnanswered >= 0 ? (
+          <button
+            type="button"
+            data-testid="answer-first"
+            onClick={() => setIdx(firstUnanswered)}
+            className="shrink-0 px-5 py-2.5 rounded-full font-extrabold text-[14px] press-bounce whitespace-nowrap"
+            style={{ background: "var(--lc-ahead)", color: "var(--lc-subtext)" }}
+          >
+            Answer question {beats.slice(0, firstUnanswered + 1).filter((b) => b.options?.length).length} first
           </button>
         ) : onFinish ? (
           <button

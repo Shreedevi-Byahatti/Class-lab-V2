@@ -1,0 +1,84 @@
+/**
+ * Teach the Machine (Grades 1–2): diagrams drawn from the CHILD'S RECORD, not
+ * authored (redesign Part A, "Celebrations tell the truth").
+ *
+ *   doodle-celebrate   a lesson's last slide: their own tries with ✅/❌ and
+ *                      their Tricky List count; "Not done yet" when the board
+ *                      was never played
+ *
+ * A diagram, not an interaction: there is nothing to do on a celebration, so
+ * it must not count as hands-on time (scripts/hands-on-pacing-check.mjs) or
+ * hold the Next button. Every number and picture comes from the folded ledgers.
+ */
+import { useMemo, type CSSProperties } from "react";
+import { useStore } from "@/store";
+import { emptyLedger, type Trial } from "@/lib/doodle/types";
+import { resolveDoodleWorld, type DoodleWorld } from "@/lib/doodle/fold";
+import { DOODLE_LESSON_ORDER, isDoodleProject } from "@/lib/doodleWorld";
+import { PixelThumb, cardPixels } from "@/lib/blockly/stages/DoodleBenchKit";
+
+const INK = "#2e1065";
+const MUTED = "#5b5372";
+const CARD: CSSProperties = { background: "#fff", borderRadius: 16, border: "2px solid #e9e2f7", padding: 10 };
+const EMOJI: Record<string, string> = { circle: "⭕", triangle: "🔺" };
+
+export function useDoodleWorld(projectId?: string): DoodleWorld {
+  const projects = useStore((s) => s.projects);
+  return useMemo(() => {
+    const rows: Record<string, unknown> = {};
+    for (const p of Object.values(projects)) if (isDoodleProject(p.projectId) && p.doodle) rows[p.projectId] = p.doodle;
+    if (projectId && !rows[projectId]) rows[projectId] = emptyLedger(projectId);
+    return resolveDoodleWorld(rows, DOODLE_LESSON_ORDER);
+  }, [projects, projectId]);
+}
+
+/** Per lesson: which board's tries to show, and whose Tricky List to count. */
+const CELEBRATE: Record<string, { boards: string[]; owner: "concy" | "mine" }> = {
+  "doodle-l1-two-jobs": { boards: ["try-your-own-drawing"], owner: "concy" },
+};
+
+const mark = (t: Trial) => (t.judgment === "matches" ? "✅" : t.judgment === "unclear" ? "🤷" : "❌");
+
+function Celebrate({ projectId }: { projectId?: string }) {
+  const world = useDoodleWorld(projectId);
+  const spec = projectId ? CELEBRATE[projectId] : undefined;
+  const tries = useMemo(() => {
+    if (!spec) return [];
+    const out: Trial[] = [];
+    for (const ts of world.trialsByModel.values()) for (const t of ts) if (t.lessonId === projectId && t.taskId && spec.boards.includes(t.taskId)) out.push(t);
+    return out.sort((x, y) => x.at - y.at);
+  }, [world, spec, projectId]);
+  if (!spec) return null;
+  if (!tries.length) {
+    return (
+      <div style={{ ...CARD, textAlign: "center" }} data-testid="doodle-celebrate-empty">
+        <div style={{ fontSize: 34 }}>🕒</div>
+        <div style={{ fontWeight: 900, fontSize: 19, color: INK }}>Not done yet</div>
+        <div style={{ fontWeight: 800, color: MUTED, marginTop: 4 }}>Go back and draw your tries first.</div>
+      </div>
+    );
+  }
+  const trickyCount = world.tricky.filter((e) => e.owner === spec.owner).length;
+  return (
+    <div className="flex flex-col gap-2" data-testid="doodle-celebrate">
+      <div className="flex flex-wrap justify-center gap-2">
+        {tries.map((t) => {
+          const card = t.cardId ? world.cards.get(t.cardId) : undefined;
+          return (
+            <div key={t.id} data-testid="doodle-celebrate-try" style={{ ...CARD, display: "flex", flexDirection: "column", alignItems: "center", gap: 4 }}>
+              <PixelThumb pixels={card ? cardPixels(card) : null} size={64} />
+              <span style={{ fontWeight: 900, fontSize: 15, color: INK }}>It said {t.returned ? EMOJI[t.returned] ?? "?" : "?"} {mark(t)}</span>
+            </div>
+          );
+        })}
+      </div>
+      <div style={{ ...CARD, textAlign: "center", fontWeight: 900, fontSize: 16, color: "#9a3412", background: "#fff7ed", borderColor: "#fed7aa" }} data-testid="doodle-celebrate-tricky">
+        🤔 {spec.owner === "concy" ? "Concy's Tricky List" : "Your Tricky List"}: {trickyCount} {trickyCount === 1 ? "drawing" : "drawings"}
+      </div>
+    </div>
+  );
+}
+
+export const DOODLE_RECORD_DIAGRAMS = {
+  "doodle-celebrate": Celebrate,
+};

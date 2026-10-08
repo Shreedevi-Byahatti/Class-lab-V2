@@ -38,7 +38,8 @@ function said(entry: { said: string | null }, classOf: ModeProps["classOf"]): st
   return c ? `${c.emoji} ${c.label}` : "nothing";
 }
 
-export function TrickyListModal({ world, ledger, apply, classOf, onClose }: { world: DoodleWorld; ledger: DoodleLedger; apply: Apply; classOf: ModeProps["classOf"]; onClose: () => void }) {
+export function TrickyListModal({ world, owner, ledger, apply, classOf, onClose }: { world: DoodleWorld; owner: "concy" | "mine"; ledger: DoodleLedger; apply: Apply; classOf: ModeProps["classOf"]; onClose: () => void }) {
+  const entries = world.tricky.filter((e) => e.owner === owner);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
     window.addEventListener("keydown", onKey);
@@ -52,14 +53,14 @@ export function TrickyListModal({ world, ledger, apply, classOf, onClose }: { wo
       style={{ position: "fixed", inset: 0, zIndex: 60, background: "rgba(30, 16, 60, 0.45)", display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
       <div onClick={(ev) => ev.stopPropagation()} style={{ ...CARD, width: "min(560px, 100%)", maxHeight: "85vh", overflow: "auto", padding: 18 }}>
         <div className="flex items-center gap-3" style={{ marginBottom: 12 }}>
-          <div style={{ fontWeight: 900, fontSize: 20, color: INK, flex: 1 }}>🤔 My Tricky List</div>
+          <div style={{ fontWeight: 900, fontSize: 20, color: INK, flex: 1 }}>🤔 {owner === "concy" ? "Concy's Tricky List" : "My Tricky List"}</div>
           <button type="button" style={GHOST} onClick={onClose}>Close</button>
         </div>
-        {world.tricky.length === 0 ? (
-          <div style={{ fontWeight: 800, fontSize: 15, color: MUTED }}>Nothing yet. When your AI gets one wrong, you can add it here.</div>
+        {entries.length === 0 ? (
+          <div style={{ fontWeight: 800, fontSize: 15, color: MUTED }}>Nothing yet. When {owner === "concy" ? "Concy's AI" : "your AI"} gets one wrong, you can add it here.</div>
         ) : (
           <div className="flex flex-col gap-2">
-            {world.tricky.map((e) => {
+            {entries.map((e) => {
               const card = world.cards.get(e.cardId);
               const st = STATUS[e.status];
               const n = DOODLE_LESSON_ORDER.indexOf(e.addedLessonId) + 1;
@@ -86,22 +87,23 @@ export function TrickyListModal({ world, ledger, apply, classOf, onClose }: { wo
 }
 
 /** After a wrong try: the child decides. The step waits for this. */
-export function TrickyDecision({ trial, world, ledger, apply, classOf, taskId }: { trial: Trial; world: DoodleWorld; ledger: DoodleLedger; apply: Apply; classOf: ModeProps["classOf"]; taskId: string }) {
+export function TrickyDecision({ trial, world, ledger, apply, classOf, taskId, aiName = "Your AI" }: { trial: Trial; world: DoodleWorld; ledger: DoodleLedger; apply: Apply; classOf: ModeProps["classOf"]; taskId: string; aiName?: string }) {
   const card = trial.cardId ? world.cards.get(trial.cardId) : undefined;
   if (!trial.cardId) return null;
   const cardId = trial.cardId;
+  const list = aiName === "Concy's AI" ? "Concy's Tricky List" : "my Tricky List";
   const add = () => apply(addTricky(ledger, { cardId, said: trial.returned, status: trial.judgment === "neither" ? "outside" : "tricky", taskId }, trickyView(world)));
   const skip = () => apply(dismissTricky(ledger, { cardId, taskId }, trickyView(world)));
   return (
     <div data-testid="doodle-tricky-decide" className="flex flex-col gap-2" style={{ background: "#fff7ed", border: "2px solid #fdba74", borderRadius: 14, padding: 12 }}>
-      <div style={{ fontWeight: 900, fontSize: 17, color: INK }}>🤔 Your AI got this one wrong.</div>
+      <div style={{ fontWeight: 900, fontSize: 17, color: INK }}>🤔 {aiName} got this one wrong.</div>
       <div className="flex items-center gap-3">
         <PixelThumb pixels={card ? cardPixels(card) : null} size={64} title="your drawing" />
         <div style={{ fontWeight: 800, fontSize: 15, color: INK }}>It said: {said({ said: trial.returned }, classOf)}</div>
       </div>
-      <div style={{ fontWeight: 800, fontSize: 14, color: MUTED }}>Is it a tricky one? Put it on your Tricky List.</div>
+      <div style={{ fontWeight: 800, fontSize: 14, color: MUTED }}>Is it a tricky one? Put it on {list}.</div>
       <div className="flex flex-wrap gap-2">
-        <button type="button" data-testid="doodle-tricky-add" style={GREEN} onClick={add}>🤔 Add to my Tricky List</button>
+        <button type="button" data-testid="doodle-tricky-add" style={GREEN} onClick={add}>🤔 Add to {list}</button>
         <button type="button" data-testid="doodle-tricky-skip" style={{ ...BIG, ...GHOST }} onClick={skip}>Not tricky</button>
       </div>
     </div>

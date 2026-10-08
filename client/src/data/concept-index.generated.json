@@ -1343,13 +1343,7 @@
     "id": "doodle-l1-two-jobs",
     "tasks": [
       {
-        "id": "the-invitation",
-        "conceptIds": [
-          "steps-vs-examples"
-        ]
-      },
-      {
-        "id": "two-jobs",
+        "id": "steps-or-pictures",
         "conceptIds": [
           "steps-vs-examples"
         ]
@@ -1363,12 +1357,6 @@
         ]
       },
       {
-        "id": "still-a-guess",
-        "conceptIds": [
-          "guess-then-check"
-        ]
-      },
-      {
         "id": "try-your-own-drawing",
         "conceptIds": [
           "guess-then-check",
@@ -1376,29 +1364,22 @@
         ]
       },
       {
-        "id": "maker-brief",
+        "id": "tricky-list",
         "conceptIds": [
           "guess-then-check"
         ]
       },
       {
-        "id": "show-a-guest",
-        "conceptIds": [
-          "guess-then-check"
-        ]
-      },
-      {
-        "id": "exit-check",
+        "id": "quick-check",
         "conceptIds": [
           "guess-then-check",
-          "predict-then-run",
-          "steps-vs-examples"
+          "steps-vs-examples",
+          "predict-then-run"
         ]
       },
       {
-        "id": "studio-begun",
+        "id": "you-are-the-checker",
         "conceptIds": [
-          "steps-vs-examples",
           "guess-then-check"
         ]
       }

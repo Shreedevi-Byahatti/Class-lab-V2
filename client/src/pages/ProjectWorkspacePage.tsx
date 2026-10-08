@@ -105,6 +105,7 @@ import { shouldPersist } from "@/lib/runOutputs";
 import { apiListLibrary, apiPlayListOutputs, apiSaveOutput, apiWhoami } from "@/lib/api";
 import { isStudentSession, getStudentInfo } from "@/lib/studentSession";
 import { canOpenStep } from "@/lib/stepGate";
+import { getQuizAnswer as getStrictQuizAnswer, quizKey as strictQuizKey } from "@/lib/quizProgress";
 import { computeBypass } from "@/components/auth/AuthGate";
 import { isK2AgeBand } from "@/lib/gradeMode";
 import { unlockToll } from "@/lib/unlockToll";
@@ -789,7 +790,8 @@ export function ProjectWorkspacePage() {
     // first board they have not finished, whichever control asked for it.
     if (lesson?.strictOrder && isStudentSession()) {
       const st = useStore.getState().projects[projectId];
-      if (!canOpenStep(lesson.tasks, taskId, new Set(st?.completedTaskIds ?? []), new Set(st?.wonTaskIds ?? []))) return;
+      const answered = (tid: string, i: number) => !!getStrictQuizAnswer(strictQuizKey(projectId, tid, i));
+      if (!canOpenStep(lesson.tasks, taskId, new Set(st?.completedTaskIds ?? []), new Set(st?.wonTaskIds ?? []), answered)) return;
     }
     // Stop previous timer, start this one's
     if (project?.currentTaskId && project.currentTaskId !== taskId) {
@@ -2337,6 +2339,7 @@ export function ProjectWorkspacePage() {
         checkGate={lesson.quickCheck === "gate"}
         showNarration={lesson.sidebarMode === "codeLab" || lesson.showNarration === true}
         mentor={lesson.mentor}
+        requireAllAnswers={!!lesson.strictOrder}
         slideDensity={lesson.slideLayout === "filled" ? "filled" : undefined}
         finishLabel={(() => {
           // If THIS step has its own activity (a non-teach stage), the last

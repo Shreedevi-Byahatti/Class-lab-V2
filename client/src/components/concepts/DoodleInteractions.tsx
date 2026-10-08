@@ -4,7 +4,7 @@
  * key, a "Practice puzzle" badge) and never pretends to be the live model.
  * Registered in ConceptBeats' ALL_INTERACTIONS by id (`interaction: "<id>"`).
  *
- *   doodle-two-jobs-sort   L1 · four cards → "Written steps" or "Labelled examples"
+ *   doodle-two-jobs-sort   L1 · four cards → "Steps to do" or "Pictures with names"
  *   doodle-match-judge     L1 · three (drawing, guess) cards → matched / did not
  *   doodle-maker-brief     L1 · "I draw … / My world does …" (saved to the ledger)
  *   doodle-guest-question  L1 · pick the question your guest asked (saved)
@@ -77,7 +77,7 @@ const JOB_CARDS: JobCard[] = [
 function TwoJobsSort({ onDone }: Props) {
   const s = useSort(JOB_CARDS, (c) => c.kind, onDone);
   const bin = (id: "steps" | "examples", title: string, emoji: string) => (
-    <button type="button" onClick={() => s.place(id, "Does this card tell an action, or show a picture group?")} style={{ ...CARD, flex: 1, minWidth: 150, minHeight: 110, textAlign: "left", cursor: "pointer", borderColor: s.picked ? "#a78bfa" : "#e9e2f7" }} aria-label={`Put the card in ${title}`}>
+    <button type="button" onClick={() => s.place(id, "Does this card say what to do? Or show a picture?")} style={{ ...CARD, flex: 1, minWidth: 150, minHeight: 110, textAlign: "left", cursor: "pointer", borderColor: s.picked ? "#a78bfa" : "#e9e2f7" }} aria-label={`Put the card in ${title}`}>
       <div style={{ fontWeight: 900, color: INK }}>{emoji} {title}</div>
       <div className="flex flex-wrap gap-1" style={{ marginTop: 6 }}>{JOB_CARDS.filter((c) => s.placed[c.id] === id).map((c) => <div key={c.id} style={{ padding: "4px 6px", borderRadius: 8, background: "#f3ecff" }}>{c.render()}</div>)}</div>
     </button>
@@ -90,8 +90,8 @@ function TwoJobsSort({ onDone }: Props) {
           <button type="button" key={c.id} aria-label={c.label} onClick={() => s.setPicked(c.id)} style={{ ...CARD, cursor: "pointer", minHeight: 56, borderColor: s.picked === c.id ? "#7c3aed" : "#e9e2f7", boxShadow: s.picked === c.id ? "0 0 0 3px #ddd0f5" : "none" }}>{c.render()}</button>
         ))}
       </div>
-      <div className="flex gap-3 flex-wrap">{bin("steps", "Written steps", "➡️")}{bin("examples", "Labelled examples", "🏷️")}</div>
-      {s.done ? <div style={{ fontWeight: 900, color: "#065f46" }}>You found two ways people guide a tool.</div>
+      <div className="flex gap-3 flex-wrap">{bin("steps", "Steps to do", "➡️")}{bin("examples", "Pictures with names", "🖼️")}</div>
+      {s.done ? <div style={{ fontWeight: 900, color: "#065f46" }}>All sorted! Steps tell what to do. Pictures teach my AI.</div>
         : s.note ? <div role="status" style={{ fontWeight: 800, color: "#9a3412" }}>{s.note}</div> : null}
     </div>
   );

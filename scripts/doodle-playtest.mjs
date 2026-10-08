@@ -37,7 +37,8 @@ page.on("console", (m) => { const t = m.text(); if (t.startsWith("WIN ")) wins.p
 
 async function open(step) {
   await page.goto(`${BASE}?step=${step}`, { waitUntil: "domcontentloaded", timeout: 60000 });
-  await page.getByText("My Picture Learner").first().waitFor({ timeout: 30000 });
+  // the header names whose AI it is: "Concy's AI" (Lesson 1) or "Your AI"
+  await page.getByText(/🧠 (Concy's AI|Your AI)/).first().waitFor({ timeout: 30000 });
 }
 // config.declare: say what you drew before Guess
 async function declare(id) { await page.getByTestId(`doodle-declare-${id}`).click(); await page.waitForTimeout(80); }
@@ -108,7 +109,7 @@ check("teach moment: the child's own cards fly into the box", flyingCards === 8,
 check("teach moment: the box stays dark while they fly", (await page.getByTestId("doodle-teach-moment").getAttribute("data-lit")) === "0");
 await page.waitForTimeout(2200);
 check("teach moment: the lamp lights and Concy says what it remembers", (await page.getByTestId("doodle-teach-moment").getAttribute("data-lit")) === "1" && /Your AI remembers 8 drawings!/.test(await page.getByTestId("doodle-teach-concy").innerText()));
-check("learn: Teach freezes a model — header says taught with 8", (await text(/Taught with 8 drawings/).count()) === 1);
+check("learn: Teach freezes a model — header says it remembers 8", (await text(/Remembers 8 drawings/).count()) === 1);
 check("learn: Teach step wins only after Teach", wins.includes("four-and-four-teach"));
 await shot("l2-s5-taught");
 
@@ -181,7 +182,7 @@ await shot("l1-s3-demo");
 
 // ── 5. LESSON 3 · four fair tries on the model Lesson 2 taught, then an evidence card ──
 await open("four-fair-tries");
-check("L3: the bench sees Lesson 2's model (cross-lesson fold)", /Taught with 8 drawings/.test(await page.locator("body").innerText()));
+check("L3: the bench sees Lesson 2's model (cross-lesson fold)", /Remembers 8 drawings/.test(await page.locator("body").innerText()));
 const shapes3 = [circlePts(0.5, 0.5, 0.3), trianglePts(), circlePts(0.48, 0.52, 0.2), trianglePts(0.5, 0.55, 0.26, -Math.PI / 2 + 0.3)];
 for (let i = 0; i < 4; i++) {
   check(`L3: prompt ${i + 1} is shown`, (await page.locator("body").innerText()).includes(["Draw a circle", "Draw a triangle", "another circle", "another triangle"][i]));
@@ -253,7 +254,7 @@ await stroke("doodle-pad", circlePts(0.5, 0.5, 0.25)); await btn(/Put it in the 
 await page.waitForTimeout(200);
 await page.getByTestId("doodle-teach").click(); await page.waitForTimeout(2600);
 check("L4: the moment replays and counts 10", /Your AI remembers 10 drawings!/.test(await page.getByTestId("doodle-teach-concy").innerText()));
-check("L4: a new version is taught with 10 drawings (the child's version 2)", /Taught with 10 drawings · version 2/.test(await page.locator("body").innerText()), (await page.locator("body").innerText()).match(/Taught with [^\n]*/)?.[0]);
+check("L4: taught again, the header says it remembers 10 (no 'version' on a child's screen)", /Remembers 10 drawings/.test(await page.locator("body").innerText()) && !/version/i.test(await page.locator("body").innerText()), (await page.locator("body").innerText()).match(/Remembers [^\n]*/)?.[0]);
 await open("compare");
 await page.getByTestId("doodle-retest").click(); await page.waitForTimeout(300);
 check("L4: both probes retested on the new learner", (await page.getByTestId("doodle-after").allInnerTexts()).every((t) => /After: /.test(t) && !/not tried/.test(t)));

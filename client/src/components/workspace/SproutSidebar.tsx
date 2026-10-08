@@ -19,7 +19,8 @@ import { resolveStrikerConfig } from "@/lib/blockly/stages/shootoutSim";
 import type { RailReaction, RailCast } from "@/lib/blockly/stages/pizzaScene";
 import type { LessonProject, LessonTask } from "./LessonSidebar";
 import { isStudentSession } from "@/lib/studentSession";
-import { reachableIndex } from "@/lib/stepGate";
+import { questionBeats, reachableIndex, stepFinished } from "@/lib/stepGate";
+import { getQuizAnswer, quizKey } from "@/lib/quizProgress";
 import { STEP_META, StepListCard, RailNavArrow, RAIL_NAV_STYLE, RAIL_DONE_PILL_STYLE, RAIL_LOCKED_PILL_STYLE, CheckCircle } from "./railParts";
 
 // Stage boards are code-split so this rail downloads only the board(s) a lesson
@@ -231,7 +232,11 @@ export function SproutSidebar({
   // strictOrder (lib/stepGate.ts): for a student, steps past the first
   // unfinished board are drawn locked and do nothing when tapped. The parent's
   // selectTask enforces the same rule; this keeps the rail honest about it.
-  const reach = lesson.strictOrder && isStudentSession() ? reachableIndex(lesson.tasks, completed, won) : Infinity;
+  const strict = !!lesson.strictOrder && isStudentSession();
+  const answered = (tid: string, i: number) => !!getQuizAnswer(quizKey(lesson.id, tid, i));
+  const reach = strict ? reachableIndex(lesson.tasks, completed, won, answered) : Infinity;
+  // a quick check under strict order: the rail's forward button waits for every answer
+  const quizOpen = strict && !!currentTask && questionBeats(currentTask).length > 0 && !stepFinished(currentTask, completed, won, answered);
   const canReach = (i: number) => i <= reach;
 
   // ── WHOLE-LESSON PROGRESS LIST ──────────────────────────────────────────
@@ -1020,7 +1025,7 @@ export function SproutSidebar({
               : currentTask.stageType === "doodle" ? (doodleLocked[mode ?? ""] ?? "Finish the activity first")
               : currentTask.stageType === "world" ? (worldLocked[mode ?? ""] ?? "Run your program first")
               : directPlay ? "Finish the activity first" : "Run your program first";
-            const canProceed = isDone || !requiresWin || wonHere;
+            const canProceed = (isDone || !requiresWin || wonHere) && !quizOpen;
             if (!canProceed) {
               return (
                 <button
@@ -1034,7 +1039,7 @@ export function SproutSidebar({
                   className="flex-1 py-2.5 rounded-full font-extrabold text-[14px] inline-flex items-center justify-center gap-2"
                   style={RAIL_LOCKED_PILL_STYLE}
                 >
-                  <span aria-hidden>🔒</span><span>{lockedLabel}</span>
+                  <span aria-hidden>🔒</span><span>{quizOpen ? "Answer every question first" : lockedLabel}</span>
                 </button>
               );
             }

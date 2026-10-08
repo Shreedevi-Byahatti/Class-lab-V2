@@ -217,8 +217,8 @@ function StepsSide() {
         {[0, 1].map((i) => <Arrow key={i} x={170 + i * 132} y={65} len={22} tone={EVENT_AMBER} delay={0.2 + i * 0.1} />)}
       </g>
       <g style={fx("ld-rise", 0.5)}>
-        <Caption cx={250} y={124} text="you wrote the steps, so it does exactly that" />
-        <TagPill cx={250} y={140} label="WRITTEN STEPS" color={EVENT_AMBER} />
+        <Caption cx={250} y={124} text="it does each step you wrote" />
+        <TagPill cx={250} y={140} label="STEPS TO DO" color={EVENT_AMBER} />
       </g>
     </D>
   );
@@ -232,16 +232,18 @@ function ExamplesSide() {
         <g key={i} style={fx("ld-rise", i * 0.09)}><Card x={26 + i * 62} y={34} kind={k} tilt={i === 1 ? 5 : -4} tag="CIRCLE" /></g>
       ))}
       <Arrow x={220} y={60} delay={0.34} tone={BLOCK_PURPLE} len={40} />
-      <g style={fx("ld-pop", 0.44)}><Learner x={272} y={34} state="on" /></g>
+      {/* Grade-1 words (redesign Part A): "my AI", "pictures with names", no
+          "learner", "rule" or "labelled". Lesson 1 only. */}
+      <g style={fx("ld-pop", 0.44)}><Learner x={272} y={34} state="on" label="Concy's AI" /></g>
       <g style={fx("ld-rise", 0.6)}>
         <rect x={382} y={44} width={96} height={52} rx={10} fill={WASH} stroke={BLOCK_PURPLE} strokeWidth={2.2} />
-        <text x={430} y={64} textAnchor="middle" fontSize={10} fontWeight="800" fill={MUTED}>it works out</text>
-        <text x={430} y={80} textAnchor="middle" fontSize={11} fontWeight="800" fill={BLOCK_PURPLE}>its own way</text>
+        <text x={430} y={64} textAnchor="middle" fontSize={11} fontWeight="800" fill={MUTED}>it learns</text>
+        <text x={430} y={80} textAnchor="middle" fontSize={11} fontWeight="800" fill={BLOCK_PURPLE}>from pictures</text>
       </g>
       <g style={fx("ld-rise", 0.72)}>
-        <Caption cx={112} y={146} text="pictures WITH their names" />
-        <Caption cx={430} y={146} text="no rule is typed" />
-        <TagPill cx={250} y={158} label="LABELLED EXAMPLES" color={BLOCK_PURPLE} />
+        <Caption cx={112} y={146} text="pictures with names" />
+        <Caption cx={430} y={146} text="nobody wrote steps" />
+        <TagPill cx={250} y={158} label="PICTURES WITH NAMES" color={BLOCK_PURPLE} />
       </g>
     </D>
   );

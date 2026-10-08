@@ -14,13 +14,13 @@
   "lessons": [
     {
       "n": 1,
-      "title": "Welcome to the Doodle Studio",
-      "concept": "Steps or Examples",
-      "summary": "Written steps and a picture learner are two different jobs. You meet the teacher's picture learner, predict, check, and plan your own exhibit.",
+      "title": "Meet the Guessing Machine",
+      "concept": "Steps or Pictures",
+      "summary": "Concy's AI learns from pictures, not steps. You say what it will say, check it, and start Concy's Tricky List.",
       "objectives": [
-        "Tell written steps from labelled examples",
-        "Say a guess first, then check it",
-        "Plan a drawing and a world reaction"
+        "Tell steps from pictures with names",
+        "Say what the AI will say, then check it",
+        "Put a guess that fooled it on the Tricky List"
       ],
       "status": "open",
       "projectId": "doodle-l1-two-jobs"

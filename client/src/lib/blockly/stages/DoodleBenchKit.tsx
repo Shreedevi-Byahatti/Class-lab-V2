@@ -155,6 +155,15 @@ export function MemoryNote({ world, a, b }: { world: DoodleWorld; a: DoodleClass
   );
 }
 
+/* ── whose AI is on the bench ──────────────────────────────────────────── */
+/** One name per thing (redesign Part A): Lesson 1 plays with Concy's
+ *  ready-made AI, every later board with the child's own. Read from the
+ *  record, never from the lesson number. */
+export function benchOwner(world: DoodleWorld, mode: string): "concy" | "mine" {
+  return mode === "demo" || world.currentModel?.source === "prepared" ? "concy" : "mine";
+}
+export const aiNameFor = (owner: "concy" | "mine") => (owner === "concy" ? "Concy's AI" : "Your AI");
+
 /* ── predict, then see it side by side ──────────────────────────────────── */
 
 /** "What will your AI say?" before Guess. 🤷 Not sure is a real answer

@@ -26,6 +26,23 @@ test("a won board (or a completed one) opens the next stretch", () => {
   assert.equal(reachableIndex(tasks, none, new Set(["board1", "board2"])), 5);
 });
 
+test("a quiz step blocks until every question has an answer (when answers are known)", () => {
+  const quiz = [
+    { id: "board", stageType: "doodle" },
+    { id: "check", stageType: "teach", theory: { beats: [{ options: ["a", "b"] }, {}, { options: ["c"] }] } },
+    { id: "party", stageType: "teach" },
+  ];
+  const won = new Set(["board"]);
+  const ans = new Set<string>();
+  const answered = (t: string, i: number) => ans.has(`${t}:${i}`);
+  assert.equal(reachableIndex(quiz, none, won, answered), 1);
+  ans.add("check:0");
+  assert.equal(reachableIndex(quiz, none, won, answered), 1, "one of two answered is not enough");
+  ans.add("check:2");
+  assert.equal(reachableIndex(quiz, none, won, answered), 2);
+  assert.equal(reachableIndex(quiz, none, won), 2, "without answer data, slides never block");
+});
+
 test("going back is always allowed; unknown ids are refused", () => {
   assert.equal(canOpenStep(tasks, "story", none, none), true);
   assert.equal(canOpenStep(tasks, "nope", none, none), false);

@@ -20,6 +20,7 @@ import { DOODLE_STORY_DIAGRAMS } from "@/components/concepts/DoodleStoryDiagrams
 import { TTM_DIAGRAMS } from "@/components/concepts/TtmDiagrams";
 import { AGENT_DIAGRAMS } from "@/components/concepts/AgentDiagrams";
 import { PRODUCT_DIAGRAMS } from "@/components/concepts/ProductDiagrams";
+import { DOODLE_RECORD_DIAGRAMS } from "@/components/concepts/DoodleRecordDiagrams";
 
 export const ALL_DIAGRAMS: Record<string, ComponentType<{ projectId?: string }>> = {
   ...LESSON_DIAGRAMS,
@@ -31,6 +32,7 @@ export const ALL_DIAGRAMS: Record<string, ComponentType<{ projectId?: string }>>
   ...TTM_DIAGRAMS,
   ...AGENT_DIAGRAMS,
   ...PRODUCT_DIAGRAMS,
+  ...DOODLE_RECORD_DIAGRAMS,
 };
 
 /** Every registered key, for gates that check a lesson's figure references

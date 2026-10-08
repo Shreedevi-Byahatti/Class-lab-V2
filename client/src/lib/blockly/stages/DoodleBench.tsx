@@ -37,7 +37,7 @@ import { TrickyChip, TrickyDecision, TrickyListModal } from "./DoodleTrickyList"
 import { TeachDesk, type TeachState } from "./DoodleTeachMoment";
 import type { DoodleLedger, Judgment } from "@/lib/doodle/types";
 import { DOODLE_LESSON_ORDER, LEARNER_TOOL_NAME } from "@/lib/doodleWorld";
-import { BIG, CARD, ConcySays, GHOST, GREEN, INK, MUTED, MemoryNote, OFF, Pill, PixelThumb, PredictRow, TrialStrip, YouSaidItSaid, cardPixels, makeApply, modelExamples, refusal, sameSet, type ModeProps } from "./DoodleBenchKit";
+import { BIG, CARD, ConcySays, GHOST, GREEN, INK, MUTED, MemoryNote, OFF, Pill, PixelThumb, PredictRow, TrialStrip, YouSaidItSaid, aiNameFor, benchOwner, cardPixels, makeApply, modelExamples, refusal, sameSet, type ModeProps } from "./DoodleBenchKit";
 import { AuditMode, CompareMode, EvidenceMode } from "./DoodleBenchMore";
 
 export { cardPixels, modelExamples, LEARNER_TOOL_NAME };
@@ -66,21 +66,22 @@ export function DoodleBench({ config, ledger, siblings, onLedger, taskId, onWin,
   const [won, setWon] = useState(false);
   const win = (ok: boolean) => { if (ok && !won) { setWon(true); onWin?.(); } };
   const mp: ModeProps = { config, ledger, world, apply, a, b, classOrder, classOf, win, setNote, taskId };
-  // the child's OWN versions only — the teacher's prepared model (L1) is not one of theirs
-  const childVersion = world.models.filter((m) => m.source === "child").length;
   const [listOpen, setListOpen] = useState(false);
+  // whose AI this board uses: Concy's ready-made one (Lesson 1) or the child's
+  const owner = benchOwner(world, config.mode);
+  const trickyHere = world.tricky.filter((e) => e.owner === owner);
   // the list is on screen wherever it is in use, and from the first entry on
-  const showList = !!config.tricky || world.tricky.length > 0;
+  const showList = !!config.tricky || trickyHere.length > 0;
 
   const header = (
     // paddingRight clears the teacher's 🗝️ (TeacherKeyFab, 44px at top-right),
     // which otherwise sat on top of the end of the goal line.
     <div className="flex items-center gap-3 flex-wrap" style={{ marginBottom: 10, paddingRight: 52 }}>
-      <div style={{ fontWeight: 900, fontSize: 18, color: INK }}>🧠 {LEARNER_TOOL_NAME}</div>
-      {config.mode === "demo" ? <Pill tone="#9a3412" bg="#ffedd5">{config.seedTitle ?? "Ready-made example"}</Pill>
-        : world.currentModel ? <Pill tone="#065f46" bg="#d1fae5">Taught with {world.currentDataset?.cardIds.length ?? 0} drawings{childVersion > 1 ? ` · version ${childVersion}` : ""}</Pill>
-        : <Pill tone="#6b7280" bg="#f3f4f6">Not taught yet</Pill>}
-      {showList && <TrickyChip count={world.tricky.length} onOpen={() => setListOpen(true)} />}
+      <div style={{ fontWeight: 900, fontSize: 18, color: INK }}>🧠 {aiNameFor(owner)}</div>
+      {owner === "concy" ? <Pill tone="#9a3412" bg="#ffedd5">Ready-made by Concy</Pill>
+        : world.currentModel ? <Pill tone="#065f46" bg="#d1fae5">Remembers {world.currentDataset?.cardIds.length ?? 0} drawings</Pill>
+        : <Pill tone="#6b7280" bg="#f3f4f6">💤 Not taught yet</Pill>}
+      {showList && <TrickyChip count={trickyHere.length} onOpen={() => setListOpen(true)} />}
       {goal && <span style={{ fontSize: 13.5, fontWeight: 700, color: MUTED }}>🎯 {goal}</span>}
     </div>
   );
@@ -98,7 +99,7 @@ export function DoodleBench({ config, ledger, siblings, onLedger, taskId, onWin,
       {config.mode === "compare" && <CompareMode {...mp} />}
       {config.mode === "audit" && <AuditMode {...mp} />}
       {note && <div role="status" style={{ marginTop: 8, fontWeight: 800, fontSize: 14, color: "#9a3412" }}>{note}</div>}
-      {listOpen && <TrickyListModal world={world} ledger={ledger} apply={apply} classOf={classOf} onClose={() => setListOpen(false)} />}
+      {listOpen && <TrickyListModal world={world} owner={owner} ledger={ledger} apply={apply} classOf={classOf} onClose={() => setListOpen(false)} />}
       {won && onAdvance && (
         // In a card, not loose on the background: a bare pill floating under
         // the last panel read as a stray control rather than the way on.
@@ -261,6 +262,8 @@ function TestMode({ config, ledger, world, apply, a, b, classOrder, classOf, win
   // config.predict: what the child says the AI will say (null = 🤷 not sure, undefined = not yet)
   const [predicted, setPredicted] = useState<string | null | undefined>(undefined);
   const needPredict = !!config.predict && predicted === undefined;
+  const ai = aiNameFor(benchOwner(world, config.mode));
+  const aiIn = ai === "Your AI" ? "your AI" : ai; // mid-sentence
   // config.tricky: wrong tries in this step still waiting for a decision
   const pending = config.tricky && model ? undecidedWrongTries(world.trialsByModel.get(model.id) ?? [], taskId, world.trickyDecided) : [];
   const newTry = () => { setVerdict(null); setDeclared(null); setPredicted(undefined); setHintText(null); setGate((g) => reduceGate(g, { type: "strokes-changed" }).state); };
@@ -296,8 +299,8 @@ function TestMode({ config, ledger, world, apply, a, b, classOrder, classOf, win
         const d = classOf(declared);
         setHintedTry(judged);
         setHintText(d
-          ? `👀 Look again. You drew a ${d.emoji} ${d.label}. Your AI said ${v?.emoji} ${v?.label}. Is that the same?`
-          : `👀 Look again. You drew something that is not a ${a.emoji} or a ${b.emoji}. Your AI can only say ${a.emoji} or ${b.emoji}. Which button fits?`);
+          ? `👀 Look again. You drew a ${d.emoji} ${d.label}. ${ai} said ${v?.emoji} ${v?.label}. Is that the same?`
+          : `👀 Look again. You drew something that is not a ${a.emoji} or a ${b.emoji}. ${ai} can only say ${a.emoji} or ${b.emoji}. Which button fits?`);
         setRelabel(false);
         return;
       }
@@ -348,7 +351,7 @@ function TestMode({ config, ledger, world, apply, a, b, classOrder, classOf, win
         </div>
         <div className="flex flex-col gap-2" style={{ flex: 1, minWidth: 240 }}>
           {pending.length > 0 && !verdict ? (
-            <TrickyDecision trial={pending[0]} world={world} ledger={ledger} apply={apply} classOf={classOf} taskId={taskId} />
+            <TrickyDecision trial={pending[0]} world={world} ledger={ledger} apply={apply} classOf={classOf} taskId={taskId} aiName={ai} />
           ) : !verdict ? (
             <>
               <div style={{ fontWeight: 800, fontSize: 15, color: INK }}>{prompt ?? "Draw ONE new shape. Then ask for a guess."}</div>
@@ -373,8 +376,8 @@ function TestMode({ config, ledger, world, apply, a, b, classOrder, classOf, win
               )}
               {/* one question at a time: the predict row waits for an open slot */}
               {config.predict && !blank && slotOpen && (needPredict
-                ? <PredictRow a={a} b={b} onPick={setPredicted} />
-                : <YouSaidItSaid predicted={predicted ?? null} classOf={classOf} />)}
+                ? <PredictRow a={a} b={b} onPick={setPredicted} question={`What will ${aiIn} say?`} />
+                : <YouSaidItSaid predicted={predicted ?? null} classOf={classOf} aiName={ai} />)}
               <button type="button" data-testid="doodle-guess" style={{ ...BIG, ...(blank || !slotOpen || needPredict ? OFF : {}) }} disabled={blank || !slotOpen || needPredict} onClick={guess}>🔍 Guess</button>
               {/* the count used to be a grey line here; the strip below carries
                   it now, as places that fill in */}
@@ -383,13 +386,13 @@ function TestMode({ config, ledger, world, apply, a, b, classOrder, classOf, win
           ) : (
             <div className="flex flex-col gap-2" data-testid="doodle-verdict">
               {config.predict
-                ? <YouSaidItSaid predicted={predicted ?? null} returned={verdict.classId} classOf={classOf} />
-                : <div style={{ fontWeight: 900, fontSize: 17, color: INK }}>Your AI says: {got?.emoji} {got?.label}</div>}
+                ? <YouSaidItSaid predicted={predicted ?? null} returned={verdict.classId} classOf={classOf} aiName={ai} />
+                : <div style={{ fontWeight: 900, fontSize: 17, color: INK }}>{ai} says: {got?.emoji} {got?.label}</div>}
               <div className="flex items-center gap-2" style={{ fontSize: 13.5, fontWeight: 700, color: MUTED }}>
                 Closest memory: {nearest ? <PixelThumb pixels={cardPixels(nearest)} size={44} title="the memory card that won" /> : "?"}
               </div>
               {/* with a prediction beside it, "match" was ambiguous: match what I said, or what I drew? */}
-              <div style={{ fontWeight: 800, fontSize: 14, color: MUTED }}>{config.predict ? "Look at your drawing. Is your AI right?" : "Does that match your drawing? A guess can be wrong."}</div>
+              <div style={{ fontWeight: 800, fontSize: 14, color: MUTED }}>{config.predict ? `Look at your drawing. Is ${aiIn} right?` : "Does that match your drawing? A guess can be wrong."}</div>
               {hintText && hintedTry === judged && (
                 <div role="status" data-testid="doodle-look-again" style={{ fontWeight: 800, fontSize: 14, color: "#9a3412", background: "#ffedd5", borderRadius: 10, padding: "6px 10px" }}>{hintText}</div>
               )}

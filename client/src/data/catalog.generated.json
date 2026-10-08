@@ -1387,15 +1387,15 @@
     },
     {
       "id": "doodle-l1-two-jobs",
-      "title": "Lesson 1 · Welcome to the Doodle Studio",
-      "subtitle": "Two different jobs: written steps, and a picture learner that guesses from examples. You make it, test it, and show it.",
+      "title": "Lesson 1 · Meet the Guessing Machine",
+      "subtitle": "Concy's AI guesses from pictures. You check if it is right.",
       "ageBand": "1-2",
       "estimatedMinutes": 45,
       "thumbnail": "/tiny/doodle/l1-4.webp",
       "stage": "doodle",
       "sidebarMode": "stepFocus",
       "status": "published",
-      "taskCount": 9,
+      "taskCount": 6,
       "concepts": [
         "guess-then-check",
         "predict-then-run",

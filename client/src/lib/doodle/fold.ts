@@ -23,6 +23,9 @@ export type TrickyEntry = {
   starred: boolean;
   addedLessonId: string;
   taskId?: string;
+  /** whose AI got it wrong: Concy's ready-made one (Lesson 1) or the child's
+   *  own. Derived from the trial's model, never stored. */
+  owner: "concy" | "mine";
 };
 
 export type DoodleWorld = {
@@ -160,7 +163,13 @@ export function resolveDoodleWorld(rows: Record<string, unknown>, order: string[
     }
   }
 
-  const { tricky, trickyDecided } = foldTricky(ledgers.flatMap((l) => l.tricky));
+  const folded = foldTricky(ledgers.flatMap((l) => l.tricky));
+  const trickyDecided = folded.trickyDecided;
+  // owner: the model behind the trial that put this card on the list
+  const sourceOf = new Map(models.map((m) => [m.id, m.source]));
+  const modelOfCard = new Map<string, string>();
+  for (const ts of trialsByModel.values()) for (const t of ts) if (t.cardId) modelOfCard.set(t.cardId, t.modelId);
+  const tricky = folded.tricky.map((e) => ({ ...e, owner: sourceOf.get(modelOfCard.get(e.cardId) ?? "") === "prepared" ? "concy" as const : "mine" as const }));
 
   return {
     ledgers, cards, everTrained,
@@ -181,7 +190,7 @@ export function foldTricky(events: TrickyEvent[]): { tricky: TrickyEntry[]; tric
     if (ev.kind === "add") {
       decided.add(ev.cardId);
       if ([...live.values()].some((x) => x.cardId === ev.cardId)) continue;
-      live.set(ev.id, { id: ev.id, cardId: ev.cardId, said: ev.said, status: ev.status, starred: false, addedLessonId: ev.lessonId, ...(ev.taskId ? { taskId: ev.taskId } : {}) });
+      live.set(ev.id, { id: ev.id, cardId: ev.cardId, said: ev.said, status: ev.status, starred: false, addedLessonId: ev.lessonId, owner: "mine", ...(ev.taskId ? { taskId: ev.taskId } : {}) });
     } else if (ev.kind === "dismiss") {
       decided.add(ev.cardId);
     } else {

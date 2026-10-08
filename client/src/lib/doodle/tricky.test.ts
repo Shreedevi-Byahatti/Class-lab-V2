@@ -23,7 +23,7 @@ test("add, star, fix and take off: the list is a fold of events", () => {
   const a = must(addTricky(l, { cardId: "doodle-l1:c1", said: "circle", status: "tricky", taskId: "s5" }, trickyView(w), 100)); l = a.ledger;
   w = fold({ "doodle-l1": l });
   assert.equal(w.tricky.length, 1);
-  assert.deepEqual(w.tricky[0], { id: a.id, cardId: "doodle-l1:c1", said: "circle", status: "tricky", starred: false, addedLessonId: "doodle-l1", taskId: "s5" });
+  assert.deepEqual(w.tricky[0], { id: a.id, cardId: "doodle-l1:c1", said: "circle", status: "tricky", starred: false, addedLessonId: "doodle-l1", taskId: "s5", owner: "mine" });
   l = must(starTricky(l, a.id, true, trickyView(w), 200)).ledger;
   l = must(setTrickyStatus(l, a.id, "fixed", trickyView(w), 300)).ledger;
   w = fold({ "doodle-l1": l });
