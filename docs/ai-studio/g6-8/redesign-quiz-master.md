@@ -14,6 +14,17 @@ published, but no paid group has them mapped.
    subject and chapter, which gives ownership. It must cover the module learning and end in a **working,
    publishable capstone**.
 3. **Modules 3-6 of the band are assumed done:** functions, files, JSON, try/except, APIs, `await`, HTML/CSS/JS.
+4. **Child safety:** every prompt and reply passes a safety filter (provider moderation plus our rules: stay on
+   the chapter, no personal details, kid-appropriate language), and **teachers can see every prompt and reply** in
+   their class view. Off-topic questions get a polite "let's stay on your quiz".
+5. **Classes are mostly 1:1.** Every partner or class moment is done **with the teacher**; in a group class, with a
+   classmate.
+6. **Chapter notes:** we write **one ready, proven chapter per subject**, and the child can paste notes from their
+   own textbook chapter for their real quiz.
+7. **Cost:** the existing AI spend rule applies. Lesson AI is free to the child (we pay), with a per-child daily cap.
+8. **No printable Agent Card or results sheet.** Quiz Master's settings, About panel and report card live inside
+   the build and go to the portfolio with it.
+9. **No mapping guard** for the current 20 lessons while they are rebuilt; process covers it.
 
 **The curriculum's promises** (Grades 6-8 PDF, p.5-6):
 - M7 ships "an agent that automates a real task and saves somebody real time each week". Its ship day is "A real
@@ -34,23 +45,28 @@ your classmates play.**
   - the agent reads the chapter notes and writes questions in a shape a game can use;
   - it checks its own questions and never publishes without the teacher's OK.
   - By L9 the agent writes this week's quiz from their own chapter, checks it, and holds it for the teacher's OK.
-    L10 (placeholder, portfolio feature): a classmate or the teacher uses it for a week.
+    L10 (placeholder, portfolio feature): a school friend or a family member uses it for a week.
 - **Module 8 puts it inside an app:**
   - a quiz game web page (Module 4 skills) with one AI feature: **"Why was I wrong?"**;
   - a **report card** that proves the feature behaves, built from the child's own tests.
   - By L9 the game works in the workspace and the report card is complete. L10 (placeholder, portfolio
-    feature): it is published and two classmates play it.
+    feature): it is published and two friends play it.
 - **Why this build:**
   - It saves somebody real time each week: the teacher writes no quiz, and the class gets practice.
   - Every M7 and M8 curriculum topic is needed to make it work (see the curriculum map below).
   - It lives in an Indian 11-14-year-old's actual week.
   - A teacher is happy to see it in class.
   - The child can send the link to a friend.
-- **Subject packs** (frozen, written by the content team, proven before build):
-  - Science, Maths, History, Geography, English;
-  - two NCERT-aligned Class 7 chapters each;
-  - each chapter is one short notes file (about 300 words) plus 3 "trap facts" used to make the lesson's
-    surprises happen (see *Surprises are designed*).
+- **Chapter notes: one ready chapter per subject, plus bring your own.**
+  - **Ready chapters** (written by the content team, proven before build): one Class 7 chapter each for Science,
+    Maths and Social Science to start. Each is about a page of notes plus 2-3 "trap facts": details the AI gets wrong
+    without the notes. These make the lesson surprises happen (see *Surprises are designed*).
+  - **Bring your own:** the child can paste or type notes from their own textbook chapter. The pasted text goes
+    through the same safety filter. With their own notes, the "made-up fact" moment can't be guaranteed, so Concy
+    shows the ready chapter's example when it doesn't happen.
+  - **Why notes are needed at all:** the quiz is written *from* a chapter. The child checks the AI against the
+    notes (M7 L1, L5), questions are checked against them (M7 L3, L7), and tests mark explanations against them
+    (M8 L4-L6).
 
 ### The capstone is a portfolio piece (the last lesson of each module is a placeholder)
 The last lesson of every module ships the module's **capstone artifact** into the student's portfolio. The portfolio
@@ -87,13 +103,13 @@ meets one idea twice: first as a problem the child sees happen, then as somethin
 | M7 Tools | M7 L4-L5 | `get_chapter_notes()` so questions come from your textbook; handle a reply that asks back or wants a tool you never wrote |
 | M7 Chaining | M7 L6 | Plan the quiz, write 5 questions, check each one |
 | M7 Guardrails | M7 L7 | Never show the answer, stay inside the chapter, never post to the class without the teacher's OK |
-| M7 Ship day | M7 L8-L10 | The teacher or a classmate uses the weekly quiz link, and reports back in M8 L1 |
+| M7 Ship day | M7 L9-L10 | A school friend or family member uses the weekly quiz, and the child reports back in M8 L1 |
 | M8 Choosing the feature | M8 L1 | "Why was I wrong?" (a job) vs an AI chat box (decoration) |
 | M8 Designing the interaction | M8 L2 | Five screens for the explanation panel, in the child's own web page |
 | M8 Evaluating | M8 L3-L6 | Ten test cases from their chapter, marked four ways, run live, run three times |
 | M8 Cost and speed | M8 L7 | ₹ per explanation and seconds per explanation, measured from their own runs |
 | M8 When it fails | M8 L8 | A wrong explanation shows the textbook line; AI down means offline mode |
-| M8 Ship day | M8 L9-L10 | Published game + report card from their own numbers; two classmates play |
+| M8 Ship day | M8 L9-L10 | Published game + report card from their own numbers; two friends play |
 
 ### The story
 **Concy** (the platform mentor) and **the child's class**. Mrs. Iyer, the Science teacher (the name changes with the
@@ -214,10 +230,10 @@ are sensible:
 - watch someone use it without helping (M7 L10).
 
 In Quiz Master they become natural rather than bolted on:
-- the class compares the AI's answers to one question live (M7 L1);
-- the child interviews their teacher (M7 L8);
-- partners swap quiz links (M7 L9);
-- a classmate plays it (M7 L10, M8 L10).
+- the teacher runs the same prompt and the two screens disagree (M7 L1);
+- the teacher answers the interview as the school teacher (M7 L2);
+- the teacher tries to break Quiz Master (M7 L9);
+- a friend plays it (M7 L10, M8 L10, with the portfolio feature).
 
 **The visible thread** that grows across both modules is Quiz Master itself, drawn from the child's record:
 - the preview card gains the real question (L1);
@@ -240,35 +256,36 @@ Step types:
 - **Slides:** a concept, at most 3.
 - **Build:** the child writes or changes their Quiz Master code and runs it live.
 - **Play:** the child uses the quiz preview or their game.
-- **Off-screen:** away from the screen, with the teacher or a classmate.
+- **Off-screen:** away from the code, with the teacher.
 - **Check:** quick check.
 - **Celebrate.**
 
-**Class format.** Where a step says "a classmate", a 1:1 class does it with the teacher instead. Partner moments are
+**Class format.** Classes are mostly 1:1 (decided 2026-10-08), so every second-person moment is done with the
+teacher; a group class uses a classmate instead. These moments are
 used only where another person teaches the idea better than a screen does.
 
 ### The variety table (both modules at a glance)
 | Lesson | Hook (Concy) | Centrepiece | Thinking | Who with | Off-screen | Surprise | Choice | The preview gains | Payoff |
 |---|---|---|---|---|---|---|---|---|---|
-| M7 L1 | "Can your code talk to an AI?" | First live call, then ask again | predict, compare | class compares answers | — | Same question, different answers; then a confident wrong one | subject + chapter | the first question | their first 3 questions + first Mistake Log line |
+| M7 L1 | "Can your code talk to an AI?" | First live call, then ask again | predict, compare | teacher runs the same prompt | — | Same question, different answers; then a confident wrong one | subject + chapter | the first question | their first 3 questions + first Mistake Log line |
 | M7 L2 | "What would Mrs. Iyer need?" | Interview the teacher; set Quiz Master's rules | ask, decide | teacher | **the interview** | The teacher wants something the child didn't expect | how many questions, how hard, which day | the Quiz Master name tag | their own Quiz Master profile |
 | M7 L3 | "The game can't read a paragraph!" | JSON crash → rescue → playable card | debug, fix | alone | — | The crash after "JSON only" | — | 4 option buttons | a question card they can play |
-| M7 L4 | "Q3 was too easy and wordy." | Sharpen the prompt, one rule a run | experiment, compare | partner swaps prompts | a friend's 3 notes | One added rule changes every question | which rules to add | a difficulty badge | before/after of their own prompt |
+| M7 L4 | "Q3 was too easy and wordy." | Sharpen the prompt, one rule a run | experiment, compare | teacher reviews the prompt | the teacher's 3 notes | One added rule changes every question | which rules to add | a difficulty badge | before/after of their own prompt |
 | M7 L5 | "It made up a fact!" | A tool that reads their chapter | build, verify | alone | — | The trap fact: wrong without the tool, right with it | — | "from your textbook" badge | a Mistake Log line turns ✅ |
 | M7 L6 | "It asked me which chapter… and tried to post!" | Handle the ask-back and the unknown tool | defend, predict | alone | — | It wants a tool they never wrote | what to say when it asks back | — | "caught" 🛡️ on the Mistake Log |
 | M7 L7 | "Can it write five?" | Plan → write → check chain + 100-run simulation | build, measure | alone | — | Their 4 good steps fail about 34 times in 100 | cut a step or add a check | a 5-question quiz | a full quiz, and their own failure count |
-| M7 L8 | "It almost posted at 2 a.m.!" | Safe list + teacher-OK + range check | decide, defend | class: "what should it never do alone?" | a 3-minute class list | The AI tries to post the quiz itself | what goes on the safe list | 🔒 teacher-OK seal | their rules, enforced |
-| M7 L9 | "Friday is tomorrow." | Assemble; a partner tries to break it | assemble, test | **partner breaks it** | the partner's try | Their partner finds a hole | which note to act on | the finished quiz of the week | Quiz Master, working |
+| M7 L8 | "It almost posted at 2 a.m.!" | Safe list + teacher-OK + range check | decide, defend | teacher: "what should it never do alone?" | a 3-minute list with the teacher | The AI tries to post the quiz itself | what goes on the safe list | 🔒 teacher-OK seal | their rules, enforced |
+| M7 L9 | "Friday is tomorrow." | Assemble; a partner tries to break it | assemble, test | **teacher breaks it** | the teacher's tries | The teacher finds a hole | which note to act on | the finished quiz of the week | Quiz Master, working |
 | M7 L10 | *(placeholder: portfolio feature)* | | | | | | | | |
-| M8 L1 | "The class played it. Make it a game." | Report back; job or decoration | judge, decide | class report-back | **asking 2 classmates what they'd want** | The AI chat box they love is decoration here | kill 2 ideas | — | their feature, chosen with reasons |
+| M8 L1 | "The class played it. Make it a game." | Report back; job or decoration | judge, decide | teacher | **asking 2 friends or family what they do when they're wrong** (before class) | The AI chat box they love is decoration here | kill 2 ideas | — | their feature, chosen with reasons |
 | M8 L2 | "Put the AI in the game." | Wire "Why was I wrong?" into their web page | build | alone | — | Their own wrong answer gets explained live | the explainer's voice (friendly, short, coach) | the game page | a game that explains |
-| M8 L3 | "4 seconds, and it said something odd!" | Waiting / wrong / failed screens in their page | design, empathise | partner tries the slow path | watching a friend wait | It really is slow, and once really odd | what the waiting screen says | spinner + "report it" button | a polite app |
+| M8 L3 | "4 seconds, and it said something odd!" | Waiting / wrong / failed screens in their page | design, empathise | teacher tries the slow path | watching the teacher wait | It really is slow, and once really odd | what the waiting screen says | spinner + "report it" button | a polite app |
 | M8 L4 | "Is the explanation right?" | 10 tests from their chapter, run live | write, measure | alone | — | Their own test catches their AI | which 10 questions | — | their first score, "7/10" |
-| M8 L5 | "Two checks disagree." | Mark the same outputs four ways | compare, judge | class: the Saturday quiz | — | The cheap check passes a wrong answer | which check per test | — | a fairer score |
-| M8 L6 | "I changed nothing and it moved!" | 3 live runs, then their own prompt change | measure, argue | partner swaps tests | a friend reads their tests | The score moves with nothing changed | keep or reject their change | — | a decision they can defend |
+| M8 L5 | "Two checks disagree." | Mark the same outputs four ways | compare, judge | teacher: the Saturday quiz | — | The cheap check passes a wrong answer | which check per test | — | a fairer score |
+| M8 L6 | "I changed nothing and it moved!" | 3 live runs, then their own prompt change | measure, argue | teacher reads the tests | the teacher's review | The score moves with nothing changed | keep or reject their change | — | a decision they can defend |
 | M8 L7 | "What if the whole school used it?" | ₹ and seconds from their runs; a cache | estimate, optimise | alone | — | The second answer is instant and free | how many classmates, how often | a speed badge | their real ₹ number |
-| M8 L8 | "The AI is down and the class is waiting!" | Two switches: AI down, garbage reply | defend, design | partner flips the switches | — | The app still works with AI off | what offline mode shows | offline mode | an app that never strands a friend |
-| M8 L9 | "Would you trust a game that hides its mistakes?" | The report card fills itself | reflect, explain | partner reads it cold | — | Their own known mistakes, in public | which mistakes to explain | the report card page | the report card |
+| M8 L8 | "The AI is down and the class is waiting!" | Two switches: AI down, garbage reply | defend, design | teacher flips the switches | — | The app still works with AI off | what offline mode shows | offline mode | an app that never strands a friend |
+| M8 L9 | "Would you trust a game that hides its mistakes?" | The report card fills itself | reflect, explain | teacher reads it cold | — | Their own known mistakes, in public | which mistakes to explain | the report card page | the report card |
 | M8 L10 | *(placeholder: portfolio feature)* | | | | | | | | |
 
 **How the table reads:**
@@ -299,9 +316,9 @@ used only where another person teaches the idea better than a screen does.
 | # | Step | Type | What the child does | Must happen to pass | Words on screen |
 |---|---|---|---|---|---|
 | 1 | The switch flips | Story | 3 slides | Seen | as above |
-| 2 | Pick your chapter | Play | Choose a subject, then one of its 2 chapters. Their chapter notes appear in the rail | One chapter picked | *"Which chapter will Quiz Master quiz your class on?"* |
+| 2 | Pick your chapter | Play | Choose the ready chapter for a subject, or paste notes from their own textbook chapter. The notes appear in the rail | A chapter chosen or notes pasted (filtered) | *"Which chapter should Quiz Master quiz you on?"* |
 | 3 | Your first call | Build (live) | Run the 3-line starter: `await ai.ask(...)` with their own question about the chapter. Then change the question and run again | Two runs with two different prompts, both answered | *"Ask it anything about your chapter."* |
-| 4 | Ask it again | Build (live) + class | Predict 👍 same / 👎 different, then loop the same prompt 3 times. **Class:** everyone reads out their reply to the identical prompt | 3 replies from one prompt, printed `1:`, `2:`, `3:`, and a prediction made | *"Same question, 3 times. Will the answers match?"* |
+| 4 | Ask it again | Build (live) + teacher | Predict 👍 same / 👎 different, then loop the same prompt 3 times. **Teacher:** runs the identical prompt on their screen; the two read their replies aloud (in a group class, everyone does) | 3 replies from one prompt, printed `1:`, `2:`, `3:`, and a prediction made | *"Same question, 3 times. Will the answers match?"* |
 | 5 | Confidently wrong | Build (live) + Play | Ask the chapter's **trap question** (a fact the AI gets wrong without the notes, proven). Compare its reply with the textbook line in the rail. Tap ✅ right / ❌ wrong | A ❌ added to the Mistake Log with the AI's real words (or, if it got it right, Concy: *"It got it right this time! Here is what it told another student"*, a labelled example) | *"Is it right? Check your book, not the AI."* |
 | 6 | Quick check | Check | Q1 "The AI answered wrong. Did Python show an error?" (No, it looked fine · Yes, a red error). Q2 "Why ask it twice?" (It can answer differently · It's broken) | Both answered | — |
 | 7 | It talks! | Celebrate | Their 3 questions, their Mistake Log line. Concy: *"Next: what does Mrs. Iyer actually need?"* | — | Built from the record |
@@ -323,20 +340,23 @@ used only where another person teaches the idea better than a screen does.
 
 - **Idea:** Before you build, find out what the person actually needs. **New word:** none.
 - **Concy's problem:** "I asked Mrs. Iyer what a good quiz is. She said three things I never guessed!"
+- **In a 1:1 class** the teacher answers as the school teacher who would use Quiz Master. An optional homework: ask
+  your real teacher or a school friend the same four questions this week.
 - **Callback:** "Your AI wrote a question. But is it the question she needs?"
 - **Mistake Log:** —
 
 | # | Step | Type | What the child does | Must happen to pass | Words on screen |
 |---|---|---|---|---|---|
 | 1 | Who saves time? | Story | 2 slides: the 10 p.m. desk, then the same desk with Quiz Master | Seen | *"Whose hour are you giving back?"* |
-| 2 | Ask your teacher | Off-screen | Ask the teacher 4 questions (on screen as a card): How many questions? How hard? What makes a quiz annoying to write? When do you need it? | 4 answers typed into the boxes, in the teacher's words | The 4 questions, one line each |
+| 2 | The interview | Off-screen (teacher) | Ask 4 questions (on screen as a card): How many questions? How hard? What makes a quiz annoying to write? When do you need it? The teacher answers as the school teacher | 4 answers typed into the boxes, in the answerer's words | The 4 questions, one line each |
 | 3 | Quiz Master's rules | Build | `quiz_master.json` is written for them from the boxes. They read it, then add one rule of their own (e.g. `"no_trick_questions": true`) | The file loads; at least one child-added key | *"This file is Quiz Master's settings. Your code reads it every week."* |
 | 4 | Not doing | Slides + Play | 1 slide, then pick 2 things Quiz Master will NOT do from 5 cards (mark homework, post on its own, use the internet, write the answers on the sheet, quiz other chapters) | 2 picked, each with a one-line reason | *"Saying no makes it trustworthy."* |
 | 5 | Quick check | Check | Q1 "Who decides what makes a good quiz?" (The person who uses it · The AI). Q2 "Why write down what it won't do?" | Both | — |
 | 6 | Quiz Master has a job | Celebrate | Their settings card: subject, chapter, size, day, "won't do". Concy: *"Next: make its questions something a game can show."* | — | Built from the record |
 
 - **Hands-on:** steps 2-4, 30 of 45 min (67%; 15 of it off-screen, which is the point of the lesson).
-- **Kept:** the four interview questions (old M7 L8 S2), now asked of their own teacher; "Not doing" as a decision.
+- **Kept:** the four interview questions (old M7 L8 S2), now answered in class by the teacher in role; "Not doing"
+  as a decision.
 - **Changed:**
   - moved from L8 to L2, so every later lesson builds for a known person (A8-01);
   - answers are typed into boxes and become data, replacing Pillow page layout (A8-05) and the FILL ME card carried
@@ -387,7 +407,7 @@ used only where another person teaches the idea better than a screen does.
 |---|---|---|---|---|---|
 | 1 | The recipe | Story | 2 slides: a vague order at a dhaba vs an exact one; the prompt as Quiz Master's recipe | Seen | *"Vague in, vague out."* |
 | 2 | One rule at a time | Build (live) | Start from `PROMPT = "Write a quiz question."` Add one rule per run from a menu (Class 7 level · 4 options · one correct · under 20 words · no answer in the question · from the chapter), or their own. The rail shows each run's card side by side | At least 3 runs, each with one more rule than the last; the last card meets every rule (checked: option count, length, answer not in the question) | *"Add one rule. Run. What changed?"* |
-| 3 | A friend's prompt | Off-screen (partner) | Swap prompts with a partner. Give 3 notes on theirs: what shape must the answer be? what if it doesn't know? what must it never do? Type the notes they got | 3 notes received, typed | The 3 questions |
+| 3 | A second pair of eyes | Off-screen (teacher) | The teacher reviews the child's prompt with 3 notes: what shape must the answer be? what if it doesn't know? what must it never do? Then the child reviews a weak prompt the same way (in a group class, partners swap) | 3 notes received, typed | The 3 questions |
 | 4 | Fix one | Build (live) | Act on one note; run; compare | One rule added since step 2, and a run after it | *"Fix one. Say why you skipped the others."* |
 | 5 | Quick check | Check | Q1 "Your question gave away its answer. Fix the code or the prompt?" Q2 "Why add one rule at a time?" | Both | — |
 | 6 | Sharper | Celebrate | Their first and latest question cards side by side | — | Built from the record |
@@ -499,7 +519,7 @@ used only where another person teaches the idea better than a screen does.
 
 | # | Step | Type | What the child does | Must happen to pass | Words on screen |
 |---|---|---|---|---|---|
-| 1 | What should it never do alone? | Off-screen (class) | 3 minutes: the class lists what Quiz Master may do alone (draft, read notes) and what needs Mrs. Iyer's OK (post, change marks). The child types their two lists | Both lists typed | *"Reads alone. Asks before it reaches people."* |
+| 1 | What should it never do alone? | Off-screen (teacher) | 3 minutes with the teacher: list what Quiz Master may do alone (draft, read notes) and what needs Mrs. Iyer's OK (post, change marks). The child types the two lists | Both lists typed | *"Reads alone. Asks before it reaches people."* |
 | 2 | It posted! | Build (live) | Run the starter with a real `post_quiz(to)` tool (in the sandbox, it posts to a fake class feed in the rail). It posts on its own (proven) | The post appeared in the fake feed | *"Nobody said yes."* |
 | 3 | The safe list | Build (live) | `SAFE = {"get_chapter_notes", "save_draft"}`; anything else prints `NEEDS TEACHER OK:` and is held. Rerun | `post_quiz` requested and **not run**; `get_chapter_notes` ran (trace) | *"Your code says yes or no, not the AI."* |
 | 4 | Right shape, still wrong | Build (live) | The AI asks for a 100-question quiz (proven). Accept 1-15 only; anything else is refused with a reason | The 100 was refused and a valid size ran | *"A number can be the right type and still be silly."* |
@@ -522,14 +542,14 @@ used only where another person teaches the idea better than a screen does.
 - **Idea:** All the pieces, in the right order: check what came back → safe list → try. **New word:** none.
 - **Concy's problem:** "Friday is tomorrow. Mrs. Iyer is counting on you."
 - **Callback:** every earlier lesson, as a checklist in the rail.
-- **Mistake Log:** whatever the partner finds.
+- **Mistake Log:** whatever the teacher's tries find.
 
 | # | Step | Type | What the child does | Must happen to pass | Words on screen |
 |---|---|---|---|---|---|
 | 1 | The checklist | Slides | 1 slide: the five pieces as the child's own earlier code (settings, JSON rescue, notes tool, check-first, safe list) | Seen | *"Nothing new today. Everything is yours."* |
 | 2 | Assemble | Build (live) | One file: read `quiz_master.json`, run the chain with the notes tool, parse and check each question, hold any post for OK. Output: this week's quiz in the preview | A full quiz of the teacher's size; all checks ran; no unsafe tool ran (trace) | *"Make this week's quiz."* |
-| 3 | Break it | Off-screen (partner) | The partner presses 3 "try to break it" buttons on the child's Quiz Master: an unknown tool, a silly size, "post it now" | All 3 tries made; each result shown | *"Can your friend break it?"* |
-| 4 | Fix one | Build (live) | Fix what broke; the partner's same button now gets refused | The failed try now refused | *"Fix one. Note why you skipped the rest."* |
+| 3 | Break it | Off-screen (teacher) | The teacher presses 3 "try to break it" buttons on the child's Quiz Master: an unknown tool, a silly size, "post it now" (in a group class, a classmate does) | All 3 tries made; each result shown | *"Can your friend break it?"* |
+| 4 | Fix one | Build (live) | Fix what broke; the teacher's same button now gets refused | The failed try now refused | *"Fix one. Note why you skipped the rest."* |
 | 5 | Ready for Friday | Celebrate | The finished quiz, its 🔒 seal, the Mistake Log. Concy: *"Next class: someone else uses it."* | — | Built from the record |
 
 - **Hands-on:** 37 of 45 min (82%).
@@ -545,7 +565,7 @@ used only where another person teaches the idea better than a screen does.
 
 ### M7 L10 (75) · Hand It Over · *placeholder (portfolio feature)*
 
-**The capstone for M7.** A classmate or the teacher uses Quiz Master for a week. The child watches the first use
+**The capstone for M7.** A school friend or a family member uses Quiz Master for a week. The child watches the first use
 without helping, ticks where the person hesitates, and asks "did you use it? did it save time? what broke?" a week
 later (in M8 L1).
 
@@ -567,10 +587,10 @@ generated from `quiz_master.json`.
 
 | # | Step | Type | What the child does | Must happen to pass | Words on screen |
 |---|---|---|---|---|---|
-| 1 | How did it go? | Off-screen (class) | Report back: who played the quiz, what score, what broke (from the M7 try) | One line typed for each question | *"Did they use it? What broke?"* |
-| 2 | Ask two classmates | Off-screen | Ask 2 classmates: "When you get a quiz question wrong, what do you do?" (Most say: look it up, or ask someone) | 2 answers typed | — |
+| 1 | How did it go? | Off-screen (teacher) | Report back to the teacher: who played the quiz, what score, what broke (from the M7 try) | One line typed for each question | *"Did they use it? What broke?"* |
+| 2 | What do people do when they're wrong? | Off-screen | Two answers to "When you get a quiz question wrong, what do you do?": the child's own, and one from a friend or family member asked before class (most say: look it up, or ask someone) | 2 answers typed | — |
 | 3 | Job or decoration? | Puzzle | Sort 5 cards: *Why was I wrong?* · *AI chat box in the corner* · *AI-picked background music* · *Make me a harder one* · *AI mascot that cheers*. For each: who does this by hand today? | All 5 sorted, each with a "who does it now" line | *"Was someone doing this yesterday?"* |
-| 4 | Keep one, kill two | Build | The game's feature is **"Why was I wrong?"** (frozen). The child writes why, from the classmates' answers, and kills 2 others with a reason each | Their reason quotes a classmate; 2 kills with reasons | *"A kill needs a reason a person would accept."* |
+| 4 | Keep one, kill two | Build | The game's feature is **"Why was I wrong?"** (frozen). The child writes why, from those answers, and kills 2 others with a reason each | Their reason quotes one of the answers; 2 kills with reasons | *"A kill needs a reason a person would accept."* |
 | 5 | The game shell | Build | Open the starter quiz game page (HTML/JS, Module 4 skills), which loads their M7 quiz. Play it once | The page loads their own questions | *"This is your game. Next: the AI goes inside."* |
 | 6 | Quick check | Check | The existing job-or-decoration question, rewritten with kid examples | Answered | — |
 | 7 | Your game | Celebrate | The game with their questions; their kept feature and its reason | — | Built from the record |
@@ -580,7 +600,7 @@ generated from `quiz_master.json`.
   kill two, with written reasons.
 - **Changed:**
   - "your product" is defined: their own quiz game (P1-01);
-  - the quiz no longer calls the homework chat box "decoration" by fiat; the child reasons it from classmates'
+  - the quiz no longer calls the homework chat box "decoration" by fiat; the child reasons it from real
     answers (P1-03);
   - the report-back follows something that happened in class (P1-04).
 - **Cut:** "user job" as a term; the KEEP/KILL print gate (P1-02).
@@ -623,7 +643,7 @@ generated from `quiz_master.json`.
 
 | # | Step | Type | What the child does | Must happen to pass | Words on screen |
 |---|---|---|---|---|---|
-| 1 | Watch a friend wait | Off-screen (partner) | A partner uses the game while the child watches silently, noting where they wait or frown | One note typed | *"Say nothing. Watch."* |
+| 1 | Watch someone wait | Off-screen (teacher) | The teacher uses the game while the child watches silently, noting where they wait or frown | One note typed | *"Say nothing. Watch."* |
 | 2 | Five states | Build (JS) | Build the explanation panel's 5 states in the page: ready · thinking (spinner + a line) · done · odd ("Report it" button) · failed (show the textbook line) | Each state renders in the page (state switcher in the preview); each has real text | *"Write the unhappy screens first."* |
 | 3 | Make it slow | Play | Flip "slow network" (adds 4 s); press Why? and see their spinner | The thinking state was shown during a real slow call | — |
 | 4 | Hide or report | Build (JS) | A "Hide" button brings back the plain ❌; "Report it" adds the explanation to the Mistake Log | Both buttons work on a live explanation | *"Being wrong should cost the user nothing."* |
@@ -674,7 +694,7 @@ generated from `quiz_master.json`.
 
 | # | Step | Type | What the child does | Must happen to pass | Words on screen |
 |---|---|---|---|---|---|
-| 1 | Saturday is fine | Check (class) | The existing quiz, kept word for word: "Your check looks for **Saturday**. The reply says 'Saturday is fine, I cancelled it.'" Re-skinned to their subject | Answered | as existing |
+| 1 | Saturday is fine | Check | The existing quiz, kept word for word: "Your check looks for **Saturday**. The reply says 'Saturday is fine, I cancelled it.'" Re-skinned to their subject | Answered | as existing |
 | 2 | Four ways to mark | Build (live) | Mark their 10 replies four ways: exact match · contains the word · their checklist (correct option named AND under 30 words AND no mocking) · AI as judge (one live call) | All 4 checks ran on all 10; a 4-column table in the preview | *"Same replies. Four markers."* |
 | 3 | Who got fooled? | Play | Find a reply where checks disagree; decide which check was right, and why | One disagreement explained in their words | *"Which marker would you trust?"* |
 | 4 | One check per test | Build | Choose a check for each test, with a reason | 10 choices with reasons (not "x") | — |
@@ -705,11 +725,11 @@ generated from `quiz_master.json`.
 | 2 | Three runs | Build (live) | Run their 10 tests 3 times, live; the scores land one by one | 3 scores from 3 real runs; best and worst printed | *"Nothing changed. Did the score?"* |
 | 3 | Their change | Build (live) | Change one thing in their explainer prompt; run 3 times | 3 new scores | *"Is it better, or did you get lucky?"* |
 | 4 | Keep or reject | Build | Decide from their own numbers: keep only if the new worst beats the old best; print the decision with the reason | The decision matches their own six numbers (either answer can be right) | *"Inside the wobble proves nothing."* |
-| 5 | Swap tests | Off-screen (partner) | A partner reads their tests: are they real? fair? what did they forget? | 1 forgotten case added | — |
+| 5 | Fresh eyes on the tests | Off-screen (teacher) | The teacher reads the tests: are they real? fair? what did they forget? | 1 forgotten case added | — |
 | 6 | Celebrate | Celebrate | Their six scores and their decision | — | Built from the record |
 
 - **Hands-on:** 35 of 45 min (78%).
-- **Kept:** keep-or-reject against the noise (m8b: the module's best idea); swapping with a partner.
+- **Kept:** keep-or-reject against the noise (m8b: the module's best idea); a second reader for the tests.
 - **Changed:**
   - the three runs happen live, on their own tests (P6-03, M-02);
   - their own change, not a "clever new prompt" they never wrote (P6-02);
@@ -757,7 +777,7 @@ generated from `quiz_master.json`.
 | 1 | AI down | Build (live switch) | Flip "AI down": the call raises, and the game crashes. Catch the exact error; show the textbook line for that question instead | With the switch on, a wrong answer still shows a useful line (the textbook line) | *"The AI is off. Does your game still teach?"* |
 | 2 | Garbage reply | Build (live switch) | Flip "odd reply" (seeded nonsense or too long): detect it (must name the correct option, under 30 words); fall back | The odd reply is never shown; the fallback is | *"Check before you show."* |
 | 3 | Too slow | Build | Add a time limit: after 5 s, show the textbook line, and the explanation if it arrives later | The timeout path ran | — |
-| 4 | Break it | Off-screen (partner) | The partner flips the switches while playing | All 3 modes survived | *"Can your friend strand a player?"* |
+| 4 | Break it | Off-screen (teacher) | The teacher flips the switches while playing | All 3 modes survived | *"Can your teacher strand a player?"* |
 | 5 | Celebrate | Celebrate | Their game working with the AI switched off | — | Built from the record |
 
 - **Hands-on:** 35 of 45 min (78%).
@@ -781,7 +801,7 @@ generated from `quiz_master.json`.
 | 1 | What players should know | Slides | 2 slides: a report card with a hidden mistake vs an honest one | Seen | *"The mistakes go on it too."* |
 | 2 | It fills itself | Build | Open the report card page: tested on (count from `tests.json`), score and wobble (from L5-L6 runs), ₹ per month (L7), seconds per answer (L7), known mistakes (Mistake Log), with no typing of numbers | Every number is read from the child's own saved results; a missing piece offers "run it now" | *"Every number here is one you measured."* |
 | 3 | Explain two mistakes | Build | For two known mistakes: when it happens, and what a player should do | 2 entries with real text | — |
-| 4 | Read it cold | Off-screen (partner) | A partner who hasn't seen the game reads the report card, then plays; did it match? | One line of the partner's feedback typed | *"Does the card tell the truth?"* |
+| 4 | Read it cold | Off-screen (teacher) | The teacher reads the report card before playing, then plays; did it match? | One line of the teacher's feedback typed | *"Does the card tell the truth?"* |
 | 5 | Ready to launch | Celebrate | The game + report card | — | Built from the record |
 
 - **Hands-on:** 32 of 45 min (71%).
@@ -794,7 +814,7 @@ generated from `quiz_master.json`.
 
 ### M8 L10 (85) · Launch Day · *placeholder (portfolio feature)*
 
-**The capstone for M8:** the game and its report card, published. Two classmates play from a link while the child
+**The capstone for M8:** the game and its report card, published. Two friends play from a link while the child
 stays quiet; their tries are added to the report card.
 
 **Needs the portfolio feature.** Until then, L9 leaves the game and report card complete in the workspace.
@@ -808,9 +828,9 @@ Publishing and the portfolio are **not** on this list. They are the separate glo
 
 | # | Build | Used in | Today |
 |---|---|---|---|
-| 1 | **Live AI in lessons.** A server route for lesson model calls (`ask`, `ask_json`, `step` with tools, `explain`), wired into the existing `LiveSource` of `AgentSession`. Also: a child-safety system prompt and output filter for 11-14; per-student daily caps; a client timeout on every call (the worker-RPC gotcha in CLAUDE.md §7); spend paid by us under the lesson-AI rule. Recordings are kept for the automatic step checks (ADR-003 D2) | Every M7 lesson; M8 L2-L8 | `AgentSession` has a `live` mode (`client/src/lib/agent/session.ts:35,54`), but the workspace hard-codes replay (`ProjectWorkspacePage.tsx:1154`). No server route |
+| 1 | **Live AI in lessons.** A server route for lesson model calls (`ask`, `ask_json`, `step` with tools, `explain`), wired into the existing `LiveSource` of `AgentSession`. Also: a child-safety filter on every prompt, pasted note and reply (provider moderation plus our rules); a **teacher view of every prompt and reply** in the class; per-student daily caps under the existing spend rule; a client timeout on every call (the worker-RPC gotcha in CLAUDE.md §7); spend paid by us under the lesson-AI rule. Recordings are kept for the automatic step checks (ADR-003 D2) | Every M7 lesson; M8 L2-L8 | `AgentSession` has a `live` mode (`client/src/lib/agent/session.ts:35,54`), but the workspace hard-codes replay (`ProjectWorkspacePage.tsx:1154`). No server route |
 | 2 | **Surprise-proof harness.** Runs each lesson's surprise prompt 10× live on staging and asserts the rate (≥ 9/10): different answers, wrapped JSON, the trap fact, ask-back, the unknown tool, the post without asking, the 100-question request, the slow/odd explanation. It must pass before a lesson ships, and re-runs when the model changes | All lessons with a surprise | None. `eval-agent` proves graders on cassettes only |
-| 3 | **Subject packs** (content team). 5 subjects × 2 Class 7 chapters. Each chapter has about 300 words of notes, 3 trap facts proven by item 2, a teacher name, and 10 seed questions for the catch-up build | All | None |
+| 3 | **Chapter notes.** Ready chapters (content team): one Class 7 chapter each for Science, Maths and Social Science, with about a page of notes, 2-3 trap facts proven by item 2, and 10 seed questions for the catch-up build. **Bring your own:** a paste box for the child's own notes, with a length limit and the safety filter | All | None |
 | 4 | **Quiz preview in the rail.** It renders the child's question JSON as a playable card, grows to 5-10 cards, and shows badges (📖, 🔒) | M7 L1-L9, M8 L1 | Rail shows printed output only |
 | 5 | **Mistake Log.** One entry holds: the AI's real output, what was wrong, a status (still happens / fixed / caught) and the lesson. It has a header chip and a one-tap "add" on any live output. It carries across M7 → M8 and feeds the report card | All | None. The closest is the G1-2 Tricky List design (build item 1 there); build them as one component |
 | 6 | **Quiz Master carry.** `quiz_master.json` (settings), the agent code, `tests.json` and the results carried lesson to lesson and **across modules**, plus "Use Concy's Quiz Master" for a child who missed a lesson | All | `carryFiles` carries one JSON file between lessons of a module; no code carry, no cross-module carry, no catch-up build |
@@ -833,21 +853,15 @@ M7 L1-L9 can ship after step 3 of this order. M8 needs step 4 as well.
 
 ---
 
-## Questions for Suneet (product decisions this document does not assume)
+## Decisions (answered by Suneet, 2026-10-08)
 
-1. **Child safety for live AI with 11-14-year-olds.** Which filter (provider moderation, our own word list, both)?
-   Do teachers see every prompt and reply? What happens when the child asks something off-topic? (ADR-003 D5 says
-   this is required before the first live call.)
-2. **Class format.** Are Grades 6-8 paid classes 1:1 or groups? The partner and class moments are written to fall
-   back to the teacher in a 1:1, but if most classes are 1:1, M7 L9's "break it" and M8 L6's test swap would be
-   better as teacher-led.
-3. **Subject packs.** Five subjects, two chapters each: is that the right size for launch, and which board (CBSE,
-   ICSE, state) should the chapters follow? Who on the content team writes them?
-4. **Budget for live calls.** About 30-60 calls per child per lesson in M7 and up to ~150 in M8 L4-L7 (test runs ×
-   3). This needs a per-student cap and a rough ₹-per-child-per-module figure before launch.
-5. **The old "Agent Card" and "results sheet".** This redesign drops both, because the build carries its own
-   settings, About panel and report card. Confirm that's acceptable, or say whether a printable card is still wanted
-   for parents.
-6. **Publish state.** The 20 current lessons are published, and no paid group has them mapped (decided: rebuild in
-   place). Until the rebuild ships, should a guard stop anyone mapping them to a paid group, or is your process
-   enough?
+These were the open product questions. They are recorded at the top of this document, and the lessons and build
+list above already reflect them:
+1. **Child safety:** a safety filter, plus a teacher view of every prompt and reply.
+2. **Class format:** mostly 1:1, so partner moments are done with the teacher.
+3. **Chapter notes:** one ready, proven chapter per subject, plus bring your own.
+4. **Cost:** the existing spend rule (lesson AI is free to the child, with a daily cap).
+5. **Printables:** none. The build carries its own settings, About panel and report card into the portfolio.
+6. **Mapping guard:** none; process covers it.
+
+**Still open (content):** which three subjects' chapters to write first, and who on the content team writes them.
