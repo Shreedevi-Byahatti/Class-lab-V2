@@ -11,7 +11,8 @@
 **Status:**
 - **v1:** reviewed by three independent reviewers (the child and 1:1 teacher; engineering and release safety;
   rework risk).
-- **v2 (this document):** applies their findings and Suneet's answers of 2026-10-08. Every change is listed in the review log (§9).
+- **v2 (this document):** applies their findings and Suneet's answers of 2026-10-08. The redesign it builds is
+  v2.1, which also applies a parent-and-fit review and a sign-off audit. Every change is listed in the review log (§9).
 - Every engineering claim in this version was checked against the code on 2026-10-08, and is cited.
 
 ---
@@ -84,7 +85,8 @@
 |---|---|---|---|
 | Q3 | **Real children for the pilots:** 3 G6-8 students (one aged 11-12, one 13-14, plus one more) with their teacher, timed. Who arranges it? | Suneet | Phase 3 |
 | Q4 | Who on the content team writes the three ready chapters? | Suneet + content | Phase 2 |
-| Q7 | **Classes 75 and 85** (the L10 placeholders) until the portfolio feature exists: a review/build-time class, or skip them? | Suneet | Phase 6 |
+| Q7 | **Classes 75 and 85** (the L10 placeholders) until the portfolio feature exists. **Proposed** (from the parent-and-fit review, using the sales doc's "make the parent the first user"): class 75 = family test (a parent plays Quiz Master while the child watches silently and logs what goes wrong); class 85 = report-card reading (the child reads the card aloud, then the parent tries "Why was I wrong?"). No platform work. Accept, or another use? | Suneet | Phase 6 |
+| Q8 | **"Bring your own notes" beyond the textbook?** Allow any topic the child knows well (cricket rules, a book series, Minecraft mobs) as well as their own textbook, filtered, with the honest fallback? The three proven chapters stay the default. This widens decision 6 | Suneet | Phase 2 |
 
 
 ---
@@ -301,6 +303,7 @@ Five reviewable PRs into the integration branch:
 
 | Risk | Handled by |
 |---|---|
+| The chosen provider's own terms for under-13 use through a platform are not yet recorded | Read and record them once in Phase 1 (an engineering check, not a product question) |
 | The model changes and the surprise rates drop | The harness re-runs on model or prompt change and before each release; an honest fallback in every lesson |
 | Moderation blocks real chapter content | Tested on the chapter and on each lesson's words in Phase 2 |
 | Cost or limits lock a child out | Lesson AI's own budget, sized from the measured call counts |
@@ -327,7 +330,7 @@ Five reviewable PRs into the integration branch:
 - **M8 L1:** the report-back is worded to be true whether or not M7 L10 happened ("Who has played your quiz so
   far?").
 - **M8 L4:** each question and wrong option is filled in from the child's own quiz. The child writes the "must
-  contain" words for 5 cases, and the ready-made build supplies 5.
+  contain" words for 5 cases by tapping them in the textbook line, and the ready-made build supplies 5.
 - **M8 L5:** opens with the child hand-marking 3 replies themselves, before any automatic marker, so L4-L6 are not
   three "run tests, read a table" lessons in a row.
 - **Throughout:** Concy's lines are removed (no mascot); "Concy's problem" becomes the problem as Mrs. Iyer or the
@@ -365,5 +368,5 @@ Five reviewable PRs into the integration branch:
 | | Concy contradicts "no mascot for G6-8"; teacher notes contradict "no teacher tips" | No mascot (recorded preference). Teacher notes: Suneet's newer rule, written but hidden (§2) |
 | | Step-dot rule contradicts the redesign | Struck (§2, §8) |
 | | The quiz preview and Mistake Log looks weren't frozen at the pilot | Built to final shape in Phase 3 |
-| | Too many moving parts | No weekly job; no weekly job; no group variants; no spec JSON; words check folded into `validate:lessons`; five Suneet checkpoints |
+| | Too many moving parts | No weekly job; no group variants; no spec JSON; words check folded into `validate:lessons`; five Suneet checkpoints |
 | | Open decisions not listed: art, rooms, classes 75/85, legal consent | Asked; answered or still open in §2 |
