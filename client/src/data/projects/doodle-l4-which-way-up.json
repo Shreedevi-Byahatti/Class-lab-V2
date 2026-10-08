@@ -137,6 +137,7 @@
       "stageConfig": {
         "mode": "test",
         "tricky": true,
+        "predict": true,
         "classes": [
           {
             "id": "circle",

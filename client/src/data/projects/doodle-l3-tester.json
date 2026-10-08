@@ -138,6 +138,7 @@
         "mode": "test",
         "declare": true,
         "tricky": true,
+        "predict": true,
         "classes": [
           {
             "id": "circle",

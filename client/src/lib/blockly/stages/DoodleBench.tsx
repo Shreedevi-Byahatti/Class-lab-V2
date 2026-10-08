@@ -34,9 +34,10 @@ import { resolveDoodleWorld, roleForNewTrial } from "@/lib/doodle/fold";
 import { GATE_INITIAL, reduceGate, type GateState } from "@/lib/doodle/checkGate";
 import { assertedGroup, checkAgreesWithDeclaration, declarationFitsSlot, demoCheckContradicts, demoSummary, testCheckContradicts, undecidedWrongTries } from "@/lib/doodle/benchChecks";
 import { TrickyChip, TrickyDecision, TrickyListModal } from "./DoodleTrickyList";
+import { TeachDesk, type TeachState } from "./DoodleTeachMoment";
 import type { DoodleLedger, Judgment } from "@/lib/doodle/types";
 import { DOODLE_LESSON_ORDER, LEARNER_TOOL_NAME } from "@/lib/doodleWorld";
-import { BIG, CARD, GHOST, GREEN, INK, MUTED, MemoryNote, OFF, Pill, PixelThumb, TrialStrip, cardPixels, makeApply, modelExamples, refusal, sameSet, type ModeProps } from "./DoodleBenchKit";
+import { BIG, CARD, ConcySays, GHOST, GREEN, INK, MUTED, MemoryNote, OFF, Pill, PixelThumb, PredictRow, TrialStrip, YouSaidItSaid, cardPixels, makeApply, modelExamples, refusal, sameSet, type ModeProps } from "./DoodleBenchKit";
 import { AuditMode, CompareMode, EvidenceMode } from "./DoodleBenchMore";
 
 export { cardPixels, modelExamples, LEARNER_TOOL_NAME };
@@ -151,51 +152,81 @@ function LearnMode({ config, ledger, world, apply, a, b, classOrder, win, setNot
     const d = apply(mintDataset(ledger, { cardIds: active.map((c) => c.id), labels, classOrder, reason: world.currentDataset ? "add-examples" : "first-teach", basedOn: world.currentDataset?.id ?? null }));
     if (d) {
       const m = mintModel(d.ledger, { datasetId: d.id, k: 1, classOrder, source: "child" });
-      if (m.ok) apply(m as Result<{ id: string; reused: boolean }>);
+      if (m.ok && apply(m as Result<{ id: string; reused: boolean }>)) setPlayKey((k) => k + 1);
     }
     window.setTimeout(() => setTeaching(false), 900);
   };
+  const [playKey, setPlayKey] = useState(0);
+  const awake = world.currentModel?.source === "child";
+  const teachState: TeachState = taughtCurrent ? "awake" : awake ? "stale" : "asleep";
+  const remembered = world.currentDataset?.cardIds.length ?? 0;
+  // what to do next comes first: a full-looking "remembers 9!" beside a grey
+  // button left a child with nothing to do when the step wants 5 and 5
+  const concyLine = !ready ? (awake ? `It remembers ${remembered}. Now fill both trays to ${min}.` : `Fill both trays: ${min} and ${min}.`)
+    : taughtCurrent ? `Your AI remembers ${remembered} drawings!`
+    : awake ? "You drew new cards. Press Teach again!"
+    : "Press Teach. Watch it wake up!";
 
+  // A wooden tray, like the lesson picture. The child puts the drawing IN it
+  // (the button lives on the tray it fills), so "pick its group" is an action
+  // on the destination, not a choice in a list beside the pad.
   const tray = (cls: DoodleConfig["classes"][number]) => {
     const cards = byClass(cls.id);
+    const full = cards.length >= min;
     return (
-      <div style={{ ...CARD, flex: 1, minWidth: 200 }}>
-        <div className="flex items-center justify-between" style={{ marginBottom: 8 }}>
-          <div style={{ fontWeight: 900, fontSize: 15, color: INK }}>{cls.emoji} {cls.label} tray</div>
-          <Pill>{cards.length} of {min}</Pill>
+      <div data-testid={`doodle-tray-${cls.id}`} className="flex flex-col gap-2"
+        style={{ width: 140, flex: "none", background: "#f6e7c8", border: "3px solid #dcc08e", borderRadius: 16, padding: 10 }}>
+        <div className="flex items-center justify-between gap-1">
+          <div style={{ fontWeight: 900, fontSize: 14, color: "#5b3d12" }}>{cls.emoji} {cls.label} tray</div>
         </div>
-        <div className="flex flex-wrap gap-2" style={{ minHeight: 62 }}>
+        <div style={{ fontWeight: 900, fontSize: 13, color: full ? "#065f46" : "#7c5a24" }}>{full ? `✓ ${cards.length}` : `${cards.length} of ${min}`}</div>
+        <button type="button" aria-label={`Put it in the ${cls.label} tray`} disabled={blank} onClick={() => save(cls.id)}
+          style={{ ...BIG, alignSelf: "stretch", minHeight: 44, fontSize: 15, padding: "0 10px", ...(blank ? OFF : {}) }}>⬇ Put it in</button>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 48px)", gap: 14, justifyContent: "center", marginTop: 6 }}>
           {cards.map((c) => (
-            <div key={c.id} style={{ position: "relative" }}>
-              <PixelThumb pixels={cardPixels(c)} title={`${cls.label} you drew`} ring={world.everTrained.has(c.id) ? "#a7f3d0" : undefined} />
+            <div key={c.id} data-fly-card={c.id} style={{ position: "relative" }}>
+              <PixelThumb pixels={cardPixels(c)} size={48} title={`${cls.label} you drew`} ring={world.everTrained.has(c.id) ? "#a7f3d0" : undefined} />
               {!world.everTrained.has(c.id) && c.lessonId === ledger.lessonId && (
                 <button type="button" aria-label={`Take this ${cls.label} out`} onClick={() => apply(retireCard(ledger, c.id))}
-                  style={{ position: "absolute", top: -6, right: -6, width: 22, height: 22, borderRadius: 999, border: "none", background: "#fff", color: "#7c3aed", fontWeight: 900, boxShadow: "0 1px 3px rgba(0,0,0,.25)", cursor: "pointer", fontSize: 12 }}>✕</button>
+                  style={{ position: "absolute", top: -9, right: -9, width: 26, height: 26, borderRadius: 999, border: "none", background: "#fff", color: "#7c3aed", fontWeight: 900, boxShadow: "0 1px 3px rgba(0,0,0,.25)", cursor: "pointer", fontSize: 13 }}>✕</button>
               )}
             </div>
           ))}
           {Array.from({ length: Math.max(0, min - cards.length) }).map((_, i) => (
-            <div key={`slot-${i}`} aria-hidden style={{ width: 56, height: 56, borderRadius: 10, border: "3px dashed #e6dff5" }} />
+            <div key={`slot-${i}`} aria-hidden style={{ width: 48, height: 48, borderRadius: 10, border: "3px dashed #d9bf8f", background: "#fbf3e2" }} />
           ))}
         </div>
       </div>
     );
   };
 
+  const teachButton = (
+    <button type="button" data-testid="doodle-teach" style={{ ...GREEN, ...(ready && !teaching && !asking && !taughtCurrent ? {} : OFF) }} disabled={!ready || teaching || !!asking || taughtCurrent} onClick={teach}>
+      {teaching ? "Teaching…" : taughtCurrent ? "✅ Taught" : "⚡ Teach"}
+    </button>
+  );
+
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex gap-3 flex-wrap items-start">
-        <div style={{ ...CARD, display: "flex", gap: 12, alignItems: "flex-start", flexWrap: "wrap" }}>
-          <DrawPad strokes={strokes} onChange={setStrokes} label="Draw a teaching example" size={190} testId="doodle-pad" />
-          <div className="flex flex-col gap-2">
-            <div style={{ fontWeight: 800, fontSize: 14, color: MUTED }}>Draw one. Then pick its group.</div>
-            <button type="button" style={{ ...BIG, ...(blank ? OFF : {}) }} disabled={blank} onClick={() => save(a.id)}>Add to {a.emoji} {a.label}</button>
-            <button type="button" style={{ ...BIG, ...(blank ? OFF : {}) }} disabled={blank} onClick={() => save(b.id)}>Add to {b.emoji} {b.label}</button>
-            <DrawPadControls strokes={strokes} onChange={setStrokes} />
-          </div>
+      <div className="flex gap-3 flex-wrap items-stretch">
+        {/* the draw station: one pad, one instruction, nothing else */}
+        <div className="flex flex-col items-center gap-2" style={{ ...CARD, flex: "none" }}>
+          <div style={{ fontWeight: 900, fontSize: 15, color: INK }}>✏️ Draw one.</div>
+          <DrawPad strokes={strokes} onChange={setStrokes} label="Draw a teaching card" size={190} testId="doodle-pad" />
+          <DrawPadControls strokes={strokes} onChange={setStrokes} />
+          <div style={{ fontWeight: 800, fontSize: 14, color: blank ? MUTED : "#6d28d9" }}>{blank ? "Then put it in a tray." : "Now put it in its tray ➜"}</div>
         </div>
+        {canTeach ? (
+          <TeachDesk cards={active} state={teachState} remembered={remembered} playKey={playKey} concy={concyLine}
+            left={tray(a)} right={tray(b)} teachButton={teachButton} />
+        ) : (
+          // a save-only step (L2 s3): the trays, no box yet
+          <div className="flex flex-col gap-3" style={{ ...CARD, flex: 1, minWidth: 300, background: "#fffaf0", borderColor: "#f1e3c6" }}>
+            <div className="flex justify-center"><ConcySays text="Fill the trays. Teaching comes next." /></div>
+            <div className="flex justify-center flex-wrap" style={{ gap: 14 }}>{tray(a)}{tray(b)}</div>
+          </div>
+        )}
       </div>
-      <div className="flex gap-3 flex-wrap">{tray(a)}{tray(b)}</div>
       {asking && config.confirmAdd && (
         <div role="status" data-testid="doodle-confirm-add" style={{ ...CARD, display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", background: "#fff7ed" }}>
           <span style={{ fontWeight: 900, fontSize: 15, color: INK }}>🤔 {config.confirmAdd.question}</span>
@@ -203,18 +234,6 @@ function LearnMode({ config, ledger, world, apply, a, b, classOrder, win, setNot
           <button type="button" style={GHOST} onClick={() => answer(false)}>✏️ Not yet</button>
         </div>
       )}
-      {canTeach && (
-        <div style={{ ...CARD, display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-          <button type="button" data-testid="doodle-teach" style={{ ...GREEN, ...(ready && !teaching && !asking ? {} : OFF) }} disabled={!ready || teaching || !!asking} onClick={teach}>
-            {teaching ? "Teaching…" : taughtCurrent ? "✅ Taught" : "⚡ Teach"}
-          </button>
-          <span style={{ fontWeight: 700, fontSize: 14, color: MUTED }}>
-            {taughtCurrent ? `Your picture learner knows ${active.length} drawings. Saving more? Press Teach again.`
-              : ready ? "Your trays are ready. Press Teach." : `Teach wakes up at ${min} and ${min}.`}
-          </span>
-        </div>
-      )}
-      {!canTeach && <div style={{ fontWeight: 700, fontSize: 14, color: MUTED }}>Saved is not taught yet. Teaching comes next.</div>}
     </div>
   );
 }
@@ -239,9 +258,12 @@ function TestMode({ config, ledger, world, apply, a, b, classOrder, classOf, win
   // config.declare: what the child says they drew, before the guess
   const [declared, setDeclared] = useState<string | null>(null);
   const slotOpen = !config.declare || (!!declared && declarationFitsSlot(declared, expected));
+  // config.predict: what the child says the AI will say (null = 🤷 not sure, undefined = not yet)
+  const [predicted, setPredicted] = useState<string | null | undefined>(undefined);
+  const needPredict = !!config.predict && predicted === undefined;
   // config.tricky: wrong tries in this step still waiting for a decision
   const pending = config.tricky && model ? undecidedWrongTries(world.trialsByModel.get(model.id) ?? [], taskId, world.trickyDecided) : [];
-  const newTry = () => { setVerdict(null); setDeclared(null); setHintText(null); setGate((g) => reduceGate(g, { type: "strokes-changed" }).state); };
+  const newTry = () => { setVerdict(null); setDeclared(null); setPredicted(undefined); setHintText(null); setGate((g) => reduceGate(g, { type: "strokes-changed" }).state); };
 
   useEffect(() => { win(judged >= need && pending.length === 0); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [judged, pending.length]);
 
@@ -254,7 +276,7 @@ function TestMode({ config, ledger, world, apply, a, b, classOrder, classOf, win
 
   const guess = () => {
     if (blank) { setNote("Add a drawing first."); return; }
-    if (!slotOpen || pending.length > 0) return;
+    if (!slotOpen || needPredict || pending.length > 0) return;
     const v = classify(examples, classOrder, pixels, 1);
     if (!v) { setNote("The picture tool gave no result this time."); return; }
     setVerdict(v);
@@ -300,7 +322,7 @@ function TestMode({ config, ledger, world, apply, a, b, classOrder, classOf, win
     if (!c) return;
     const card = c.ledger.cards.find((x) => x.id === c.id)!;
     const role = roleForNewTrial(world, card, classOrder, inputHash(pixels));
-    apply(recordTrial(c.ledger, { modelId: model.id, cardId: c.id, inputHash: inputHash(pixels), returned: verdict.classId, judgment, corrected: label ?? null, role, taskId }));
+    apply(recordTrial(c.ledger, { modelId: model.id, cardId: c.id, inputHash: inputHash(pixels), returned: verdict.classId, judgment, corrected: label ?? null, role, taskId, ...(config.predict ? { predicted: predicted ?? null } : {}) }));
     setStrokes([]); newTry();
   };
   const exp = expected === "outside" ? null : classOf(expected);
@@ -330,7 +352,15 @@ function TestMode({ config, ledger, world, apply, a, b, classOrder, classOf, win
           ) : !verdict ? (
             <>
               <div style={{ fontWeight: 800, fontSize: 15, color: INK }}>{prompt ?? "Draw ONE new shape. Then ask for a guess."}</div>
-              {config.declare && !blank && (
+              {/* an answered, accepted declaration folds to one line, so only ONE
+                  row of shape buttons is ever live (two identical rows read as one) */}
+              {config.declare && !blank && declared && slotOpen && (
+                <div className="flex items-center gap-2 flex-wrap" data-testid="doodle-declared">
+                  <span style={{ fontWeight: 900, fontSize: 15, color: INK }}>You drew: {declared === "outside" ? "✨ Something else" : `${classOf(declared)?.emoji} ${classOf(declared)?.label}`}</span>
+                  <button type="button" style={{ ...GHOST, minHeight: 34, fontSize: 13, padding: "0 12px" }} onClick={() => { setDeclared(null); setPredicted(undefined); }}>Change</button>
+                </div>
+              )}
+              {config.declare && !blank && !(declared && slotOpen) && (
                 <div className="flex flex-col gap-2" data-testid="doodle-declare">
                   <div style={{ fontWeight: 900, fontSize: 15, color: INK }}>What did you draw?</div>
                   <div className="flex flex-wrap gap-2">
@@ -341,18 +371,25 @@ function TestMode({ config, ledger, world, apply, a, b, classOrder, classOf, win
                   {slotNote && <div role="status" data-testid="doodle-slot-note" style={{ fontWeight: 800, fontSize: 14, color: "#9a3412", background: "#ffedd5", borderRadius: 10, padding: "6px 10px" }}>{slotNote}</div>}
                 </div>
               )}
-              <button type="button" data-testid="doodle-guess" style={{ ...BIG, ...(blank || !slotOpen ? OFF : {}) }} disabled={blank || !slotOpen} onClick={guess}>🔍 Guess</button>
+              {/* one question at a time: the predict row waits for an open slot */}
+              {config.predict && !blank && slotOpen && (needPredict
+                ? <PredictRow a={a} b={b} onPick={setPredicted} />
+                : <YouSaidItSaid predicted={predicted ?? null} classOf={classOf} />)}
+              <button type="button" data-testid="doodle-guess" style={{ ...BIG, ...(blank || !slotOpen || needPredict ? OFF : {}) }} disabled={blank || !slotOpen || needPredict} onClick={guess}>🔍 Guess</button>
               {/* the count used to be a grey line here; the strip below carries
                   it now, as places that fill in */}
               <MemoryNote world={world} a={a} b={b} />
             </>
           ) : (
             <div className="flex flex-col gap-2" data-testid="doodle-verdict">
-              <div style={{ fontWeight: 900, fontSize: 17, color: INK }}>Your AI says: {got?.emoji} {got?.label}</div>
+              {config.predict
+                ? <YouSaidItSaid predicted={predicted ?? null} returned={verdict.classId} classOf={classOf} />
+                : <div style={{ fontWeight: 900, fontSize: 17, color: INK }}>Your AI says: {got?.emoji} {got?.label}</div>}
               <div className="flex items-center gap-2" style={{ fontSize: 13.5, fontWeight: 700, color: MUTED }}>
                 Closest memory: {nearest ? <PixelThumb pixels={cardPixels(nearest)} size={44} title="the memory card that won" /> : "?"}
               </div>
-              <div style={{ fontWeight: 800, fontSize: 14, color: MUTED }}>Does that match your drawing? A guess can be wrong.</div>
+              {/* with a prediction beside it, "match" was ambiguous: match what I said, or what I drew? */}
+              <div style={{ fontWeight: 800, fontSize: 14, color: MUTED }}>{config.predict ? "Look at your drawing. Is your AI right?" : "Does that match your drawing? A guess can be wrong."}</div>
               {hintText && hintedTry === judged && (
                 <div role="status" data-testid="doodle-look-again" style={{ fontWeight: 800, fontSize: 14, color: "#9a3412", background: "#ffedd5", borderRadius: 10, padding: "6px 10px" }}>{hintText}</div>
               )}
@@ -463,23 +500,17 @@ function DemoMode({ config, ledger, world, apply, a, b, classOrder, classOf, win
           </div>
           <div className="flex flex-col gap-2" style={{ flex: 1, minWidth: 240 }}>
             {predicted === undefined ? (
-              <>
-                <div style={{ fontWeight: 800, fontSize: 14, color: MUTED }}>What will it say? Say it first.</div>
-                <div className="flex flex-wrap gap-2">
-                  <button type="button" style={BIG} onClick={() => setPredicted(a.id)}>{a.emoji} {a.label}</button>
-                  <button type="button" style={BIG} onClick={() => setPredicted(b.id)}>{b.emoji} {b.label}</button>
-                  <button type="button" style={GHOST} onClick={() => setPredicted(null)}>🤷 Not sure</button>
-                </div>
-              </>
+              <PredictRow a={a} b={b} onPick={setPredicted} question="What will Concy's AI say?" />
             ) : !verdict ? (
               <>
-                <div style={{ fontWeight: 800, fontSize: 14, color: MUTED }}>You said: {predicted ? `${classOf(predicted)?.emoji} ${classOf(predicted)?.label}` : "not sure"}. Now ask the tool.</div>
+                <YouSaidItSaid predicted={predicted} classOf={classOf} aiName="Concy's AI" />
                 <button type="button" data-testid="doodle-guess" style={BIG} onClick={guess}>🔍 Guess</button>
               </>
             ) : (
               <>
-                <div style={{ fontWeight: 900, fontSize: 17, color: INK }}>It said: {got?.emoji} {got?.label}</div>
-                <div style={{ fontWeight: 800, fontSize: 14, color: MUTED }}>{ambiguous ? "This one is tricky. Is it a circle? Is it a triangle? Not sure is allowed." : "Look at the drawing. Did the guess match?"}</div>
+                {/* the prediction stays beside the answer, not replaced by it */}
+                <YouSaidItSaid predicted={predicted} returned={verdict.classId} classOf={classOf} aiName="Concy's AI" />
+                <div style={{ fontWeight: 800, fontSize: 14, color: MUTED }}>{ambiguous ? "This one is tricky. Is it a circle? Is it a triangle? Not sure is allowed." : "Look at the drawing. Is Concy's AI right?"}</div>
                 {hinted === card.id && (
                   <div role="status" data-testid="doodle-look-again" style={{ fontWeight: 800, fontSize: 14, color: "#9a3412", background: "#ffedd5", borderRadius: 10, padding: "6px 10px" }}>
                     👀 Look again. The drawing is a {classOf(card.classId)?.emoji} {classOf(card.classId)?.label}. It said {got?.emoji} {got?.label}. Did it match?

@@ -120,7 +120,8 @@ export function TrialStrip({ world, modelId, taskId, classOf, title = "📓 What
           return (
             <div key={t.id} className="flex items-center gap-2" style={{ fontSize: 13, fontWeight: 700, color: MUTED, background: "#faf7ff", border: "2px solid #ece5fb", borderRadius: 12, padding: "6px 10px" }}>
               <PixelThumb pixels={card ? cardPixels(card) : null} size={40} />
-              <span>guess {got?.emoji ?? "?"} · {judgmentWord(t.judgment)}{t.role === "tried-before" ? " · tried before" : ""}</span>
+              {/* a prediction stays next to the answer for good (undefined = not asked) */}
+              <span>{t.predicted !== undefined ? `You said ${t.predicted ? classOf(t.predicted)?.emoji ?? "?" : "🤷"} · ` : ""}It said {got?.emoji ?? "?"} · {judgmentWord(t.judgment)}{t.role === "tried-before" ? " · tried before" : ""}</span>
             </div>
           );
         })}
@@ -150,6 +151,54 @@ export function MemoryNote({ world, a, b }: { world: DoodleWorld; a: DoodleClass
       <span>It can only answer with what it remembers:</span>
       <Pill tone="#3730a3" bg="#eef2ff">{a.emoji} {a.label} · {count(a.id)}</Pill>
       <Pill tone="#3730a3" bg="#eef2ff">{b.emoji} {b.label} · {count(b.id)}</Pill>
+    </div>
+  );
+}
+
+/* ── predict, then see it side by side ──────────────────────────────────── */
+
+/** "What will your AI say?" before Guess. 🤷 Not sure is a real answer
+ *  (stored as null); a prediction is never marked right or wrong. */
+export function PredictRow({ a, b, onPick, question = "What will your AI say?" }: { a: DoodleClass; b: DoodleClass; onPick: (id: string | null) => void; question?: string }) {
+  return (
+    <div className="flex flex-col gap-2" data-testid="doodle-predict">
+      <div style={{ fontWeight: 900, fontSize: 15, color: INK }}>{question}</div>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" data-testid={`doodle-predict-${a.id}`} style={{ ...GHOST, minHeight: 44, fontSize: 15 }} onClick={() => onPick(a.id)}>{a.emoji} {a.label}</button>
+        <button type="button" data-testid={`doodle-predict-${b.id}`} style={{ ...GHOST, minHeight: 44, fontSize: 15 }} onClick={() => onPick(b.id)}>{b.emoji} {b.label}</button>
+        <button type="button" data-testid="doodle-predict-unsure" style={{ ...GHOST, minHeight: 44, fontSize: 15 }} onClick={() => onPick(null)}>🤷 Not sure</button>
+      </div>
+    </div>
+  );
+}
+
+/** Two tiles: what the child said, what the AI said. `returned` undefined =
+ *  not asked yet (the right tile waits). */
+export function YouSaidItSaid({ predicted, returned, classOf, aiName = "Your AI" }: { predicted: string | null; returned?: string | null; classOf: ModeProps["classOf"]; aiName?: string }) {
+  const tile = (title: string, id: string | null | undefined, waiting: string) => {
+    const c = classOf(id);
+    return (
+      <div style={{ flex: 1, minWidth: 110, background: "#faf7ff", border: "2px solid #ece5fb", borderRadius: 14, padding: "8px 12px" }}>
+        <div style={{ fontSize: 13, fontWeight: 800, color: MUTED }}>{title}</div>
+        <div style={{ fontSize: 20, fontWeight: 900, color: INK }}>{id === undefined ? waiting : c ? `${c.emoji} ${c.label}` : "🤷 Not sure"}</div>
+      </div>
+    );
+  };
+  return (
+    <div className="flex gap-2 flex-wrap" data-testid="doodle-you-said">
+      {tile("You said", predicted, "")}
+      {tile(`${aiName} says`, returned, "…")}
+    </div>
+  );
+}
+
+/** Concy, on screen (voice is off platform-wide): a round badge and a bubble. */
+export function ConcySays({ text, pose = "neutral", testId }: { text: string; pose?: "neutral" | "wave"; testId?: string }) {
+  return (
+    <div className="flex items-center gap-2" data-testid={testId}>
+      <img src={`/tiny/doodle/${pose === "wave" ? "concy-wave" : "concy"}.webp`} alt="Concy" width={52} height={52}
+        style={{ width: 52, height: 52, borderRadius: 999, border: "3px solid #fed7aa", flex: "none", objectFit: "cover" }} />
+      <div style={{ position: "relative", background: "#fff7ed", border: "2px solid #fed7aa", borderRadius: 14, padding: "8px 12px", fontWeight: 900, fontSize: 15, color: "#7c2d12" }}>{text}</div>
     </div>
   );
 }

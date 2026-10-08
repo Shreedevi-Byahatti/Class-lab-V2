@@ -22,6 +22,7 @@ import { addCard, addEvidence, mintDataset, mintModel, recordAudit, recordChange
 import { roleForNewTrial } from "@/lib/doodle/fold";
 import type { Judgment, Trial } from "@/lib/doodle/types";
 import { BIG, CARD, GHOST, GREEN, INK, MUTED, OFF, Pill, PixelThumb, TrialStrip, cardPixels, judgmentWord, modelExamples, type ModeProps } from "./DoodleBenchKit";
+import { TeachMoment } from "./DoodleTeachMoment";
 
 const NOTICED = ["The guess matched my drawing", "It picked the other shape", "My drawing was wobbly", "My drawing was upside down", "It looks like a card in the tray", "It was not sure"];
 const NEXT_TRY = ["A wobbly one", "An upside-down one", "A very small one", "A different shape", "The same shape again", "Something outside both groups"];
@@ -242,6 +243,7 @@ export function AuditMode(p: ModeProps) {
   const { config, world, ledger, apply, a, b, classOrder, classOf, win, setNote, taskId } = p;
   const [reviewed, setReviewed] = useState<Record<string, string>>({}); // cardId → label kept/changed
   const [teaching, setTeaching] = useState(false);
+  const [playKey, setPlayKey] = useState(0);
   const ds = world.currentDataset;
   const audit = ledger.audits.find((x) => x.taskId === taskId);
   const freshNeed = config.fresh ?? 2;
@@ -275,7 +277,7 @@ export function AuditMode(p: ModeProps) {
       if (m.ok) l = m.ledger;
     }
     const r = recordAudit(l, { taskId, checked: cards.length, changed, datasetId });
-    if (r.ok) apply(r as Result<{ id: string }>); else setNote("Could not save the audit.");
+    if (r.ok) { apply(r as Result<{ id: string }>); if (changed > 0) setPlayKey((k) => k + 1); } else setNote("Could not save the audit.");
     window.setTimeout(() => setTeaching(false), 900);
   };
 
@@ -322,6 +324,9 @@ export function AuditMode(p: ModeProps) {
         <div style={{ ...CARD, fontWeight: 900, color: "#065f46" }} data-testid="doodle-audit-done">
           {audit.changed > 0 ? `You checked ${audit.checked} examples and changed ${audit.changed} label${audit.changed > 1 ? "s" : ""}. Your learner was taught again.` : `You checked ${audit.checked} examples. No changes were needed. That is real work too.`}
         </div>
+      )}
+      {audit && audit.changed > 0 && (
+        <TeachMoment cards={cards} state="awake" remembered={cards.length} playKey={playKey} concy={`Taught again! Your AI remembers ${cards.length} drawings.`} />
       )}
       {audit && world.currentModel && <FreshTests {...p} need={freshNeed} label="Fresh tests after the audit" />}
       {audit && world.currentModel && <TrialStrip world={world} modelId={world.currentModel.id} taskId={taskId} classOf={classOf} />}

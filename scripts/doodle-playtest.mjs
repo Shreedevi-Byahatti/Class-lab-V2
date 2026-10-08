@@ -47,6 +47,11 @@ async function decide(add = true) {
   await page.getByTestId(add ? "doodle-tricky-add" : "doodle-tricky-skip").click(); await page.waitForTimeout(150);
   return true;
 }
+// config.predict: say what the AI will say (🤷 is a real answer), then Guess
+async function guessNow(pick = "unsure") {
+  if (await page.getByTestId("doodle-predict").count()) { await page.getByTestId(`doodle-predict-${pick}`).click(); await page.waitForTimeout(80); }
+  await page.getByTestId("doodle-guess").click();
+}
 async function shot(name) { if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}.png` }); }
 
 /** draw a stroke path (0..1 pad coords) on a pad found by test id */
@@ -71,15 +76,15 @@ const text = (re) => page.getByText(re).first();
 await open("draw-two-and-two");
 await page.getByRole("button", { name: "reset ledger" }).click();
 await open("draw-two-and-two");
-check("learn: Add-to is disabled with a blank pad", await btn(/Add to .*Circle/).isDisabled());
+check("learn: Add-to is disabled with a blank pad", await btn(/Put it in the Circle tray/).isDisabled());
 await stroke("doodle-pad", circlePts(0.5, 0.5, 0.3));
-check("learn: Add-to enables once there is ink", !(await btn(/Add to .*Circle/).isDisabled()));
-await btn(/Add to .*Circle/).click();
-await stroke("doodle-pad", circlePts(0.52, 0.48, 0.22)); await btn(/Add to .*Circle/).click();
-await stroke("doodle-pad", trianglePts()); await btn(/Add to .*Triangle/).click();
-await stroke("doodle-pad", trianglePts(0.5, 0.55, 0.26, -Math.PI / 2 + 0.2)); await btn(/Add to .*Triangle/).click();
+check("learn: Add-to enables once there is ink", !(await btn(/Put it in the Circle tray/).isDisabled()));
+await btn(/Put it in the Circle tray/).click();
+await stroke("doodle-pad", circlePts(0.52, 0.48, 0.22)); await btn(/Put it in the Circle tray/).click();
+await stroke("doodle-pad", trianglePts()); await btn(/Put it in the Triangle tray/).click();
+await stroke("doodle-pad", trianglePts(0.5, 0.55, 0.26, -Math.PI / 2 + 0.2)); await btn(/Put it in the Triangle tray/).click();
 await page.waitForTimeout(200);
-check("learn: both trays read 2 of 2", (await page.getByText("2 of 2").count()) === 2, `${await page.getByText("2 of 2").count()} trays`);
+check("learn: both trays read full at 2", (await page.getByText("✓ 2").count()) === 2, `${await page.getByText("✓ 2").count()} trays`);
 check("learn: a save-only step has NO Teach button", (await page.getByTestId("doodle-teach").count()) === 0);
 check("learn: save-only step wins at 2 + 2", wins.includes("draw-two-and-two"));
 await shot("l2-s3-two-and-two");
@@ -88,15 +93,21 @@ await shot("l2-s3-two-and-two");
 await open("four-and-four-teach");
 check("learn: the 2 + 2 carried into the next step", (await page.getByText("2 of 4").count()) === 2, `${await page.getByText("2 of 4").count()} trays at 2 of 4`);
 check("learn: Teach is asleep before 4 and 4", await page.getByTestId("doodle-teach").isDisabled());
-await stroke("doodle-pad", circlePts(0.45, 0.5, 0.33)); await btn(/Add to .*Circle/).click();
-await stroke("doodle-pad", circlePts(0.55, 0.52, 0.2)); await btn(/Add to .*Circle/).click();
-await stroke("doodle-pad", trianglePts(0.5, 0.56, 0.34, -Math.PI / 2 - 0.15)); await btn(/Add to .*Triangle/).click();
-await stroke("doodle-pad", trianglePts(0.48, 0.55, 0.24)); await btn(/Add to .*Triangle/).click();
+await stroke("doodle-pad", circlePts(0.45, 0.5, 0.33)); await btn(/Put it in the Circle tray/).click();
+await stroke("doodle-pad", circlePts(0.55, 0.52, 0.2)); await btn(/Put it in the Circle tray/).click();
+await stroke("doodle-pad", trianglePts(0.5, 0.56, 0.34, -Math.PI / 2 - 0.15)); await btn(/Put it in the Triangle tray/).click();
+await stroke("doodle-pad", trianglePts(0.48, 0.55, 0.24)); await btn(/Put it in the Triangle tray/).click();
 await page.waitForTimeout(200);
 check("learn: Teach wakes up at 4 and 4", !(await page.getByTestId("doodle-teach").isDisabled()));
 check("learn: not won before Teach", !wins.includes("four-and-four-teach"));
+check("teach moment: the AI box is asleep before Teach", (await page.getByTestId("doodle-teach-moment").getAttribute("data-lit")) === "0");
 await page.getByTestId("doodle-teach").click();
-await page.waitForTimeout(1200);
+await page.waitForTimeout(500);
+const flyingCards = await page.getByTestId("doodle-flying-card").count();
+check("teach moment: the child's own cards fly into the box", flyingCards === 8, `${flyingCards} cards in flight`);
+check("teach moment: the box stays dark while they fly", (await page.getByTestId("doodle-teach-moment").getAttribute("data-lit")) === "0");
+await page.waitForTimeout(2200);
+check("teach moment: the lamp lights and Concy says what it remembers", (await page.getByTestId("doodle-teach-moment").getAttribute("data-lit")) === "1" && /Your AI remembers 8 drawings!/.test(await page.getByTestId("doodle-teach-concy").innerText()));
 check("learn: Teach freezes a model — header says taught with 8", (await text(/Taught with 8 drawings/).count()) === 1);
 check("learn: Teach step wins only after Teach", wins.includes("four-and-four-teach"));
 await shot("l2-s5-taught");
@@ -105,10 +116,12 @@ await shot("l2-s5-taught");
 await open("one-new-drawing");
 check("test: Guess is disabled with a blank pad", await page.getByTestId("doodle-guess").isDisabled());
 await stroke("doodle-test-pad", trianglePts(0.5, 0.55, 0.3, -Math.PI / 2 + 0.1));
-await page.getByTestId("doodle-guess").click();
+check("predict: Guess waits for 'What will your AI say?'", (await page.getByTestId("doodle-predict").count()) === 1 && (await page.getByTestId("doodle-guess").isDisabled()));
+await guessNow("circle");
 await page.getByTestId("doodle-verdict").waitFor({ timeout: 5000 });
 const verdict = await page.getByTestId("doodle-verdict").innerText();
-check("test: a guess is shown as a guess to check", /Your AI says:/.test(verdict) && /Does that match your drawing\? A guess can be wrong\./.test(verdict), verdict.split("\n")[0]);
+check("test: a guess is shown as a guess to check", /Your AI says/.test(verdict) && /Look at your drawing\. Is your AI right\?/.test(verdict), verdict.split("\n")[0]);
+check("predict: 'You said' stays beside 'Your AI says'", /You said\s*⭕ Circle\s*Your AI says\s*(⭕|🔺)/.test(await page.getByTestId("doodle-you-said").innerText()));
 check("test: no percentage anywhere on the bench", !/%/.test(await page.locator("body").innerText()));
 const saidTriangle = /Triangle/.test(verdict.split("\n")[0]);
 if (saidTriangle) await btn(/Yes, it matches/).click();
@@ -116,14 +129,14 @@ else { await btn(/Not what I drew/).click(); await btn(/Triangle$/).click(); }
 await page.waitForTimeout(300);
 await decide(false);
 const strip = await page.getByTestId("doodle-trials").innerText();
-check("test: the judgment is recorded in the trial strip", /guess .* · (✅ matched|❌ did not match)/.test(strip), strip.replace(/\n/g, " | ").slice(0, 120));
+check("test: the judgment is recorded in the trial strip", /You said ⭕ · It said .* · (✅ matched|❌ did not match)/.test(strip), strip.replace(/\n/g, " | ").slice(0, 120));
 check("test: step wins after one judged fresh test", wins.includes("one-new-drawing"));
 // Neither on an outside-group drawing, then check the strip
 await stroke("doodle-test-pad", zigzagPts);
-await page.getByTestId("doodle-guess").click();
+await guessNow();
 await page.getByTestId("doodle-verdict").waitFor({ timeout: 5000 });
 const v2 = await page.getByTestId("doodle-verdict").innerText();
-check("test: a two-label learner still answers with one of its labels", /Your AI says: .*(Circle|Triangle)/.test(v2), v2.split("\n")[0]);
+check("test: a two-label learner still answers with one of its labels", /Your AI says:?\s*\S+ (Circle|Triangle)/.test(v2), v2.split("\n")[0]);
 await btn(/Neither group/).click();
 await page.waitForTimeout(300);
 check("test: Neither is recorded as the person's judgment", /🚫 neither/.test(await page.getByTestId("doodle-trials").innerText()));
@@ -148,7 +161,7 @@ for (let i = 0; i < 3; i++) {
   await page.getByTestId("doodle-guess").click();
   await page.waitForTimeout(150);
   const said = await page.getByTestId("doodle-demo-card").innerText();
-  const pick = i === 2 ? /Not sure/ : i === 0 && /It said: ⭕ Circle/.test(said) ? /Did not match/ : /It matched/;
+  const pick = i === 2 ? /Not sure/ : i === 0 && /Concy's AI says\s*⭕ Circle/.test(said) ? /Did not match/ : /It matched/;
   await btn(pick).click();
   await page.waitForTimeout(150);
   if (await page.getByTestId("doodle-look-again").count()) {
@@ -180,16 +193,16 @@ for (let i = 0; i < 4; i++) {
     check("L3: a slot stays closed for the wrong shape", (await page.getByTestId("doodle-guess").isDisabled()) && /This try needs a 🔺 Triangle/.test(await page.getByTestId("doodle-slot-note").innerText()));
   }
   await declare(want.toLowerCase());
-  await page.getByTestId("doodle-guess").click();
+  await guessNow(i % 2 === 0 ? "circle" : "triangle");
   await page.getByTestId("doodle-verdict").waitFor({ timeout: 5000 });
   const v = await page.getByTestId("doodle-verdict").innerText();
-  const right = new RegExp(want).test(v.split("\n")[0]);
+  const right = new RegExp(`Your AI says\\s*\\S+ ${want}`).test(v);
   if (i === 0) {
     // a check that contradicts the child's own answer is never recorded
-    const n0 = (await page.getByTestId("doodle-trials").innerText()).split("guess ").length;
+    const n0 = (await page.getByTestId("doodle-trials").innerText()).split("It said ").length;
     await btn(right ? /Not what I drew/ : /Yes, it matches/).click(); await page.waitForTimeout(150);
     await btn(/Neither group/).click(); await page.waitForTimeout(150);
-    check("L3: a check that contradicts 'I drew a ⭕' is refused, every time", (await page.getByTestId("doodle-look-again").count()) === 1 && (await page.getByTestId("doodle-trials").innerText()).split("guess ").length === n0);
+    check("L3: a check that contradicts 'I drew a ⭕' is refused, every time", (await page.getByTestId("doodle-look-again").count()) === 1 && (await page.getByTestId("doodle-trials").innerText()).split("It said ").length === n0);
   }
   await btn(right ? /Yes, it matches/ : /Not what I drew/).click();
   await page.waitForTimeout(200);
@@ -210,12 +223,12 @@ await shot("l3-evidence");
 await open("before-test");
 check("L4: the first prompt asks for an upside-down triangle", /upside down/.test(await page.locator("body").innerText()));
 const down = trianglePts(0.5, 0.5, 0.3, Math.PI / 2);
-await stroke("doodle-test-pad", down); await page.getByTestId("doodle-guess").click(); await page.getByTestId("doodle-verdict").waitFor();
+await stroke("doodle-test-pad", down); await guessNow(); await page.getByTestId("doodle-verdict").waitFor();
 const vDown = await page.getByTestId("doodle-verdict").innerText();
 if (/Triangle/.test(vDown.split("\n")[0])) await btn(/Yes, it matches/).click(); else { await btn(/Not what I drew/).click(); await btn(/Triangle$/).click(); }
 await page.waitForTimeout(200);
 await decide(true);
-await stroke("doodle-test-pad", circlePts(0.5, 0.5, 0.28)); await page.getByTestId("doodle-guess").click(); await page.getByTestId("doodle-verdict").waitFor();
+await stroke("doodle-test-pad", circlePts(0.5, 0.5, 0.28)); await guessNow(); await page.getByTestId("doodle-verdict").waitFor();
 const vC = await page.getByTestId("doodle-verdict").innerText();
 if (/Circle/.test(vC.split("\n")[0])) await btn(/Yes, it matches/).click(); else { await btn(/Not what I drew/).click(); await btn(/Circle$/).click(); }
 await page.waitForTimeout(200);
@@ -225,26 +238,27 @@ await open("add-with-a-purpose");
 check("L4: Teach sleeps at 4 and 4 when the step asks for 5 and 5", await page.getByTestId("doodle-teach").isDisabled());
 // confirmAdd: adding a triangle asks whether it points down. "Not yet" takes
 // that card back out; "Yes" keeps it. Teach waits for the answer.
-const triTray = async () => Number(((await page.locator("body").innerText()).match(/Triangle tray\s*(\d+) of/) ?? [])[1]);
+const triTray = async () => Number(((await page.locator("body").innerText()).match(/Triangle tray\s*(?:✓ )?(\d+)/) ?? [])[1]);
 const before = await triTray();
-await stroke("doodle-pad", trianglePts(0.5, 0.5, 0.3, Math.PI / 2)); await btn(/Add to .*Triangle/).click();
+await stroke("doodle-pad", trianglePts(0.5, 0.5, 0.3, Math.PI / 2)); await btn(/Put it in the Triangle tray/).click();
 await page.getByTestId("doodle-confirm-add").waitFor({ timeout: 5000 });
 check("L4: adding a triangle asks whether it points down", /Does your new triangle point down\?/.test(await page.getByTestId("doodle-confirm-add").innerText()));
 await btn(/Not yet/).click(); await page.waitForTimeout(250);
 check("L4: 'Not yet' takes that card back out", (await triTray()) === before, `${before} → ${await triTray()}`);
-await stroke("doodle-pad", trianglePts(0.5, 0.5, 0.3, Math.PI / 2)); await btn(/Add to .*Triangle/).click();
+await stroke("doodle-pad", trianglePts(0.5, 0.5, 0.3, Math.PI / 2)); await btn(/Put it in the Triangle tray/).click();
 await page.getByTestId("doodle-confirm-add").waitFor({ timeout: 5000 });
 await btn(/^✅ Yes$/).click(); await page.waitForTimeout(250);
 check("L4: 'Yes' keeps it", (await triTray()) === before + 1, `${before} → ${await triTray()}`);
-await stroke("doodle-pad", circlePts(0.5, 0.5, 0.25)); await btn(/Add to .*Circle/).click();
+await stroke("doodle-pad", circlePts(0.5, 0.5, 0.25)); await btn(/Put it in the Circle tray/).click();
 await page.waitForTimeout(200);
-await page.getByTestId("doodle-teach").click(); await page.waitForTimeout(1200);
+await page.getByTestId("doodle-teach").click(); await page.waitForTimeout(2600);
+check("L4: the moment replays and counts 10", /Your AI remembers 10 drawings!/.test(await page.getByTestId("doodle-teach-concy").innerText()));
 check("L4: a new version is taught with 10 drawings (the child's version 2)", /Taught with 10 drawings · version 2/.test(await page.locator("body").innerText()), (await page.locator("body").innerText()).match(/Taught with [^\n]*/)?.[0]);
 await open("compare");
 await page.getByTestId("doodle-retest").click(); await page.waitForTimeout(300);
 check("L4: both probes retested on the new learner", (await page.getByTestId("doodle-after").allInnerTexts()).every((t) => /After: /.test(t) && !/not tried/.test(t)));
 for (const pts of [trianglePts(0.52, 0.56, 0.27, -Math.PI / 2 + 0.05), circlePts(0.47, 0.51, 0.24, 30)]) {
-  await stroke("doodle-test-pad", pts); await page.getByTestId("doodle-guess").click(); await page.getByTestId("doodle-verdict").waitFor();
+  await stroke("doodle-test-pad", pts); await guessNow(); await page.getByTestId("doodle-verdict").waitFor();
   const v = await page.getByTestId("doodle-verdict").innerText();
   const want = pts.length === 4 ? "Triangle" : "Circle";
   if (new RegExp(want).test(v.split("\n")[0])) await btn(/Yes, it matches/).click(); else { await btn(/Not what I drew/).click(); await btn(new RegExp(`${want}$`)).click(); }
@@ -269,7 +283,7 @@ await page.getByTestId("doodle-audit-finish").click();
 await page.getByTestId("doodle-audit-done").waitFor({ timeout: 5000 });
 check("L5: the audit result is truthful", /checked 10 examples\. No changes were needed/.test(await page.getByTestId("doodle-audit-done").innerText()));
 for (const pts of [circlePts(0.53, 0.49, 0.26, 26), trianglePts(0.49, 0.54, 0.29, -Math.PI / 2 - 0.08)]) {
-  await stroke("doodle-test-pad", pts); await page.getByTestId("doodle-guess").click(); await page.getByTestId("doodle-verdict").waitFor();
+  await stroke("doodle-test-pad", pts); await guessNow(); await page.getByTestId("doodle-verdict").waitFor();
   await btn(/Yes, it matches|Not what I drew/).first().click();
   if (await btn(/^⭕ Circle$|^🔺 Triangle$/).count()) await btn(pts.length === 4 ? /Triangle$/ : /Circle$/).click();
   await page.waitForTimeout(200);
@@ -281,7 +295,7 @@ await shot("l5-audit");
 await open("mystery-trials");
 let l6i = 0;
 for (const pts of [zigzagPts, [[0.2, 0.6], [0.4, 0.4], [0.6, 0.6], [0.8, 0.4]], [...circlePts(0.35, 0.5, 0.2), ...trianglePts(0.65, 0.5, 0.2)]]) {
-  await stroke("doodle-test-pad", pts); await declare("outside"); await page.getByTestId("doodle-guess").click(); await page.getByTestId("doodle-verdict").waitFor();
+  await stroke("doodle-test-pad", pts); await declare("outside"); await guessNow(); await page.getByTestId("doodle-verdict").waitFor();
   const v = await page.getByTestId("doodle-verdict").innerText();
   check("L6: an outside-group drawing still gets one of the two names", /Your AI says: .*(Circle|Triangle)/.test(v.split("\n")[0]));
   if (l6i === 0) {
