@@ -11,6 +11,8 @@ import {
   apiGetRoom,
   apiGetRoomStudent,
   apiSetRoomLesson,
+  apiGetRoomLiveAi,
+  apiSetRoomLiveAi,
   type RoomDetail,
   type RoomDetailProgress,
   type RoomDetailStudent,
@@ -169,6 +171,7 @@ export function RoomDetailPage() {
             {data.room.type === "paid" && (
               <LessonSelector room={data.room} onChanged={() => void refresh()} />
             )}
+            {data.room.type === "paid" && <LiveAiSwitch room={data.room} />}
             {/* Demo rooms only, a paid classroom is school-provisioned, so the
                 teacher can't delete it (mirrors the hidden add-student form). */}
             {data.room.type !== "paid" && (
@@ -867,3 +870,40 @@ function DeleteRoomButton({ roomId, onDeleted }: { roomId: string; onDeleted: ()
     </button>
   );
 }
+
+/** "Live AI" for Quiz Master lessons (Grades 6-8 Modules 7-8). Shown only when
+ *  the room has one of those lessons active or unlocked, and only once the
+ *  server has the switch (migration 022). Off = lessons run on their recorded
+ *  replies, labelled on the child's screen. */
+function LiveAiSwitch({ room }: { room: RoomDetail["room"] }) {
+  const relevant = [room.projectId, ...(room.unlocked ?? [])].some((id) => /^(agent|m8)-l\d+/.test(id ?? ""));
+  const [state, setState] = useState<{ available: boolean; off: boolean } | null>(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    if (!relevant) return;
+    let alive = true;
+    apiGetRoomLiveAi(room.id).then((s) => { if (alive) setState(s); }).catch(() => { if (alive) setState(null); });
+    return () => { alive = false; };
+  }, [room.id, relevant]);
+  if (!relevant || !state?.available) return null;
+  const toggle = async () => {
+    setBusy(true);
+    try {
+      const r = await apiSetRoomLiveAi(room.id, !state.off);
+      setState({ available: true, off: r.off });
+    } catch { /* leave as is; the teacher can retry */ }
+    finally { setBusy(false); }
+  };
+  return (
+    <button
+      onClick={() => void toggle()}
+      disabled={busy}
+      className="px-3 py-2 rounded-full font-bold text-[12px]"
+      style={{ backgroundColor: "var(--ctp-mantle)", border: "1px solid var(--ctp-surface0)", color: state.off ? "var(--ctp-subtext0)" : "var(--ctp-green)" }}
+      title="Live AI in Quiz Master lessons. Off: lessons use recorded replies."
+    >
+      {state.off ? "Live AI: off" : "Live AI: on"}
+    </button>
+  );
+}
+

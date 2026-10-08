@@ -886,6 +886,16 @@ export function apiArchiveRoom(roomId: string) {
   return request<{ ok: boolean }>("POST", `/api/rooms/${roomId}/archive`);
 }
 
+/** Quiz Master live AI switch for a room (migration 022). `available: false`
+ *  until the migration is applied; the dev rooms mock has no switch. */
+export function apiGetRoomLiveAi(roomId: string) {
+  if (DEV_ROOMS_MOCK) return Promise.resolve({ available: false, off: false });
+  return request<{ available: boolean; off: boolean }>("GET", `/api/rooms/${roomId}/live-ai`);
+}
+export function apiSetRoomLiveAi(roomId: string, off: boolean) {
+  return request<{ ok: boolean; off: boolean }>("POST", `/api/rooms/${roomId}/live-ai`, { off });
+}
+
 /** Teacher unlocks a project (one-way) for ALL students in a paid room. */
 export function apiUnlockRoomProject(roomId: string, projectId: string) {
   if (DEV_ROOMS_MOCK) return Promise.resolve(devRooms.unlock(roomId, projectId));

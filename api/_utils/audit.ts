@@ -16,7 +16,8 @@ export type AuditAction =
   | "rooms.students.regenerate_token"
   | "rooms.archive"
   | "rooms.lesson.set"
-  | "rooms.lesson.unlock";
+  | "rooms.lesson.unlock"
+  | "rooms.live_ai.set";
 
 export type AuditOpts = {
   actorUserId: string | null;

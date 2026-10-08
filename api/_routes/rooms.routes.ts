@@ -415,6 +415,46 @@ router.post("/:id/unlock", async (req, res) => {
   res.json({ ok: true, unlocked });
 });
 
+// ── Live AI switch for Quiz Master lessons (migration 022) ─────────────
+// A teacher's per-room "Live AI off". Read and written in their OWN queries,
+// never through ownedRoom's select, so every existing room route keeps working
+// before 022 is applied. Before 022: GET says available:false, POST says 409.
+const LiveAiBody = z.object({ off: z.boolean() });
+
+router.get("/:id/live-ai", async (req, res) => {
+  const room = await ownedRoom(req.params.id, req.userId!);
+  if (!room) return res.status(404).json({ error: "room not found" });
+  const { data, error } = await supabaseAdmin
+    .from("classes")
+    .select("live_ai_off")
+    .eq("id", room.id)
+    .eq("teacher_id", req.userId!)
+    .maybeSingle();
+  if (error) return res.json({ available: false, off: false });
+  res.json({ available: true, off: !!(data as { live_ai_off?: boolean } | null)?.live_ai_off });
+});
+
+router.post("/:id/live-ai", async (req, res) => {
+  const room = await ownedRoom(req.params.id, req.userId!);
+  if (!room) return res.status(404).json({ error: "room not found" });
+  const parsed = LiveAiBody.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: "invalid request body" });
+  const { error } = await supabaseAdmin
+    .from("classes")
+    .update({ live_ai_off: parsed.data.off })
+    .eq("id", room.id)
+    .eq("teacher_id", req.userId!);
+  if (error) return res.status(409).json({ error: "migration_pending" });
+  audit({
+    actorUserId: req.userId!,
+    action: "rooms.live_ai.set",
+    resourceType: "classes",
+    resourceId: room.id,
+    after: { off: parsed.data.off },
+  });
+  res.json({ ok: true, off: parsed.data.off });
+});
+
 // ── GET /api/rooms/:id/students/:studentId — focused progress for the
 // teacher peek panel; same shape used by the room detail page. ───────
 router.get("/:id/students/:studentId", async (req, res) => {
