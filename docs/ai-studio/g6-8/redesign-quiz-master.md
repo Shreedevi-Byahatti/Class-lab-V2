@@ -1,4 +1,4 @@
-# Grades 6-8 AI Studio, rebuilt for kids: "Quiz Master" (v2.1, for sign-off)
+# Grades 6-8 AI Studio, rebuilt for kids: "Quiz Master" (v2.1, **signed off by Suneet 2026-10-08**)
 
 Modules 7 and 8 of the Grades 6-8 curriculum (classes 66-85): **Build an AI Agent** and **AI Inside Your
 Product**. Written 2026-10-08 from a played review of production `d2d8cf73` (`played-audit-2026-10-08.md`,
