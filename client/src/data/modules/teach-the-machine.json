@@ -40,13 +40,13 @@
     },
     {
       "n": 3,
-      "title": "A Guess Is Not a Promise",
-      "concept": "Testing",
-      "summary": "Four fresh drawings on the same model. Some guesses match. Some do not. You keep the picture, not just a score, and write your first honest evidence card.",
+      "title": "Test It With New Drawings",
+      "concept": "A New Test",
+      "summary": "A real test is a drawing your AI never saw. Four fair tries, then you say what really happened from your own row.",
       "objectives": [
-        "Tell a new test from a copied example",
-        "Run four fair tests",
-        "Make a confusion or investigation card"
+        "Tell a new drawing from one the AI already saw",
+        "Test your AI with four fair tries",
+        "Say what really happened, from your own row"
       ],
       "status": "open",
       "projectId": "doodle-l3-tester"

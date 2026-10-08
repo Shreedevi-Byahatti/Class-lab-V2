@@ -1521,13 +1521,7 @@
     "id": "doodle-l3-tester",
     "tasks": [
       {
-        "id": "become-the-tester",
-        "conceptIds": [
-          "new-test"
-        ]
-      },
-      {
-        "id": "new-or-same",
+        "id": "new-or-seen",
         "conceptIds": [
           "new-test"
         ]
@@ -1540,35 +1534,21 @@
         ]
       },
       {
-        "id": "look-at-what-happened",
+        "id": "what-happened",
         "conceptIds": [
           "honest-record"
         ]
       },
       {
-        "id": "kind-detective",
+        "id": "quick-check",
         "conceptIds": [
+          "new-test",
           "honest-record",
-          "behaviour-not-person"
+          "guess-then-check"
         ]
       },
       {
-        "id": "confusion-card",
-        "conceptIds": [
-          "honest-record",
-          "new-test"
-        ]
-      },
-      {
-        "id": "exit-check",
-        "conceptIds": [
-          "behaviour-not-person",
-          "honest-record",
-          "new-test"
-        ]
-      },
-      {
-        "id": "notebook-truth",
+        "id": "tested",
         "conceptIds": [
           "new-test",
           "honest-record"

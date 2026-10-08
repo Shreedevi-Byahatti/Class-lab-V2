@@ -1,7 +1,7 @@
 /** The bench's look-again and summary rules, headless: `node --import tsx --test`. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { assertedGroup, checkAgreesWithDeclaration, declarationFitsSlot, demoCheckContradicts, demoSummary, testCheckContradicts, undecidedWrongTries } from "./benchChecks";
+import { assertedGroup, checkAgreesWithDeclaration, declarationFitsSlot, demoCheckContradicts, demoSummary, rowSentences, testCheckContradicts, undecidedWrongTries } from "./benchChecks";
 
 const circle = { id: "c1", classId: "circle" };
 const triangle = { id: "t1", classId: "triangle" };
@@ -76,4 +76,14 @@ test("tricky: only this step's wrong tries without a decision are pending", () =
     { cardId: null, judgment: "neither", taskId: "s3" },
   ];
   assert.deepEqual(undecidedWrongTries(ts, "s3", new Set(["c"])).map((t) => t.cardId), ["b"]);
+});
+
+test("what happened: the true sentence uses the child's real count; three different options", () => {
+  for (const [r, n, truth] of [[3, 4, "It got 3 right and 1 wrong."], [4, 4, "It got all 4 right."], [0, 4, "It got none right."], [2, 4, "It got 2 right and 2 wrong."]] as const) {
+    const s = rowSentences(r, n);
+    assert.equal(s.truth, truth);
+    assert.equal(s.options.length, 3);
+    assert.equal(new Set(s.options).size, 3);
+    assert.ok(s.options.includes(truth));
+  }
 });

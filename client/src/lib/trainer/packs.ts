@@ -1111,6 +1111,19 @@ export const PACKS: Record<string, Pack> = {
       { id: "l1teach-triangle-3", classId: "triangle", doodle: vary(TRIANGLE, 61103, KID_HAND) },
     ],
   },
+  // Concy's PRACTICE AI (redesign Part A, "Nothing breaks for a child who
+  // missed a lesson"): a ready-made 4 + 4 for a child with no taught AI of
+  // their own. UPRIGHT only (rot 0.08, not the kid-hand 0.25), on purpose:
+  // Lesson 4 is about upside-down triangles fooling an AI, and that has to be
+  // true of this one too.
+  "doodle-practice": {
+    id: "doodle-practice",
+    title: "Concy's practice AI",
+    cards: [
+      ...[71001, 71002, 71003, 71004].map((s, i) => ({ id: `practice-circle-${i + 1}`, classId: "circle", doodle: vary(CIRCLE, s, { ...KID_HAND, rot: 0.08 }) })),
+      ...[71101, 71102, 71103, 71104].map((s, i) => ({ id: `practice-triangle-${i + 1}`, classId: "triangle", doodle: vary(TRIANGLE, s, { ...KID_HAND, rot: 0.08 }) })),
+    ],
+  },
   // The visitor's sheet: drawings made by somebody who is NOT the child.
   //
   // Lessons 8-10 ask "does my exhibit work for other people?" and a child

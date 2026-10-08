@@ -75,3 +75,14 @@ type TrialLike = { cardId: string | null; judgment: string; taskId?: string };
 export function undecidedWrongTries<T extends TrialLike>(trials: T[], taskId: string, decided: ReadonlySet<string>): T[] {
   return trials.filter((t) => t.taskId === taskId && t.cardId !== null && (t.judgment === "not-what-i-drew" || t.judgment === "neither") && !decided.has(t.cardId));
 }
+
+/* ── "What happened?" (L3) ─────────────────────────────────────────────── */
+/** The true sentence for r right out of n, and two plausible wrong ones. Pure. */
+export function rowSentences(right: number, n: number): { truth: string; options: string[] } {
+  const say = (r: number) => (r === n ? `It got all ${n} right.` : r === 0 ? "It got none right." : `It got ${r} right and ${n - r} wrong.`);
+  const truth = say(right);
+  const others = [n, 0, n - 1, Math.max(1, n - 2), 1].filter((r) => r !== right).map(say).filter((x, i, a) => a.indexOf(x) === i && x !== truth).slice(0, 2);
+  const options = [...others];
+  options.splice(right % 3, 0, truth); // the true one moves with the child's count
+  return { truth, options };
+}

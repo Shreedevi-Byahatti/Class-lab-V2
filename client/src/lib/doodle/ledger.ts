@@ -190,6 +190,28 @@ export function artifactEvent(l: DoodleLedger, ev: Omit<Extract<ArtifactEvent, {
   return { ok: true, ledger: { ...l, artifactEvents: [...l.artifactEvents, { ...ev, at: now } as ArtifactEvent] } };
 }
 
+/** A ready-made AI from a card pack (Concy's practice AI): prepared cards,
+ *  one dataset, one `source: "prepared"` model, minted into THIS lesson's
+ *  ledger. Idempotent per pack: a ledger that already holds a prepared model
+ *  built from this pack returns it instead of minting another. */
+export function seedPrepared(l: DoodleLedger, pack: { id: string; cards: { id: string; classId: string }[] }, classOrder: string[], now = Date.now()): Result<{ modelId: string }> {
+  const existing = l.modelVersions.find((m) => m.source === "prepared" && l.datasetVersions.some((d) => d.id === m.datasetId
+    && d.cardIds.some((cid) => l.cards.find((c) => c.id === cid)?.pack?.id === pack.id)));
+  if (existing) return { ok: true, ledger: l, modelId: existing.id };
+  let cur = l;
+  const ids: string[] = []; const labels: Record<string, string> = {};
+  for (const pc of pack.cards) {
+    const r = addCard(cur, { source: "prepared", drawnAs: "train", intendedClassId: pc.classId, pack: { id: pack.id, cardId: pc.id } }, now);
+    if (!r.ok) return r;
+    cur = r.ledger; ids.push(r.id); labels[r.id] = pc.classId;
+  }
+  const d = mintDataset(cur, { cardIds: ids, labels, classOrder, reason: "prepared", basedOn: null }, now);
+  if (!d.ok) return d;
+  const m = mintModel(d.ledger, { datasetId: d.id, k: 1, classOrder, source: "prepared" }, now);
+  if (!m.ok) return m;
+  return { ok: true, ledger: m.ledger, modelId: m.id };
+}
+
 /* ── the Tricky List ────────────────────────────────────────────────────
  * `view` comes from `trickyView(world)` (fold.ts): the list spans lessons,
  * one ledger cannot see it. */

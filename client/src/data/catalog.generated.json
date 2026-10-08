@@ -1441,17 +1441,16 @@
     },
     {
       "id": "doodle-l3-tester",
-      "title": "Lesson 3 · A Guess Is Not a Promise",
-      "subtitle": "Four fresh drawings on the same learner. Some guesses match, some may not. You keep the picture, not just a score.",
+      "title": "Lesson 3 · Test It With New Drawings",
+      "subtitle": "A real test is a drawing your AI never saw. Four fair tries, and what really happened.",
       "ageBand": "1-2",
       "estimatedMinutes": 45,
       "thumbnail": "/tiny/doodle/l3-1.webp",
       "stage": "doodle",
       "sidebarMode": "stepFocus",
       "status": "published",
-      "taskCount": 8,
+      "taskCount": 5,
       "concepts": [
-        "behaviour-not-person",
         "guess-then-check",
         "honest-record",
         "new-test"

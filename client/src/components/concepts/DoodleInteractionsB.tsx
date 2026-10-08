@@ -61,30 +61,50 @@ function useSort<T extends { id: string }>(cards: T[], keyOf: (c: T) => string, 
 
 /* ── L3 · fresh or used ─────────────────────────────────────────────────── */
 const TRAY_C = circle(5001), TRAY_T = triangle(5002);
+// Mixed order on purpose: with the two copies first, tapping the first two
+// cards won the spot game without looking at the tray.
 const FRESH_CARDS = [
-  { id: "copy-c", doodle: TRAY_C, key: "used", name: "the same circle from the tray" },
-  { id: "copy-t", doodle: TRAY_T, key: "used", name: "the same triangle from the tray, renamed" },
-  { id: "new-c", doodle: circle(5101, [0.55, 0.7]), key: "new", name: "a new circle" },
   { id: "new-t", doodle: triangle(5102, [0.9, 1.0], -0.3), key: "new", name: "a new triangle" },
+  { id: "copy-c", doodle: TRAY_C, key: "used", name: "the same circle from the tray" },
+  { id: "new-c", doodle: circle(5101, [0.55, 0.7]), key: "new", name: "a new circle" },
+  { id: "copy-t", doodle: TRAY_T, key: "used", name: "the same triangle from the tray" },
 ];
+// Redesign L3 step 2, "spot the ones it saw": the tray stays on show and the
+// child taps the cards that are already in it. A tap game, not a third
+// two-bin sort in a row (variety review, docs/ai-studio/g1-2 Part A).
 function FreshOrUsed({ onDone }: Props) {
-  const s = useSort(FRESH_CARDS, (c) => c.key, onDone);
-  const bin = (id: "used" | "new", title: string) => (
-    <button type="button" onClick={() => s.place(id, id === "new" ? "Look at the tray. Is this the very same picture?" : "A renamed copy is still the same picture.")} aria-label={`Put the card in ${title}`} style={{ ...CARD, flex: 1, minWidth: 150, minHeight: 90, textAlign: "left", cursor: "pointer", borderColor: s.picked ? "#a78bfa" : "#e9e2f7" }}>
-      <div style={{ fontWeight: 900, color: INK }}>{title}</div>
-      <div className="flex flex-wrap gap-1" style={{ marginTop: 6 }}>{FRESH_CARDS.filter((c) => s.placed[c.id] === id).map((c) => <Thumb key={c.id} doodle={c.doodle} size={40} ring="#a7f3d0" />)}</div>
-    </button>
-  );
+  const [found, setFound] = useState<Set<string>>(new Set());
+  const [note, setNote] = useState<string | null>(null);
+  const copies = FRESH_CARDS.filter((c) => c.key === "used");
+  const done = copies.every((c) => found.has(c.id));
+  const tap = (c: (typeof FRESH_CARDS)[number]) => {
+    if (done || found.has(c.id)) return;
+    if (c.key !== "used") { setNote("Look at the tray. Is it there?"); return; }
+    const next = new Set(found).add(c.id);
+    setFound(next); setNote(null);
+    if (copies.every((x) => next.has(x.id))) setTimeout(onDone, 600);
+  };
   return (
     <div className="h-full w-full flex flex-col gap-3 p-3" style={{ overflow: "auto" }}>
-      <div className="flex items-center gap-2 flex-wrap">{PRACTICE}<span style={{ fontWeight: 800, color: MUTED }}>The teaching tray is on top. Which cards are NEW drawings?</span></div>
-      <div style={{ ...CARD, display: "flex", gap: 10, alignItems: "center" }}><span style={{ fontWeight: 900, color: INK }}>📥 Teaching tray:</span><Thumb doodle={TRAY_C} size={44} /><Thumb doodle={TRAY_T} size={44} /></div>
-      <div className="flex flex-wrap gap-2">
-        {FRESH_CARDS.filter((c) => !s.placed[c.id]).map((c) => <button type="button" key={c.id} aria-label={c.name} onClick={() => s.setPicked(c.id)} style={{ background: "none", border: "none", padding: 0, cursor: "pointer" }}><Thumb doodle={c.doodle} size={64} ring={s.picked === c.id ? "#7c3aed" : undefined} /></button>)}
+      <div className="flex items-center gap-2 flex-wrap">{PRACTICE}<span style={{ fontWeight: 800, color: MUTED }}>Tap the cards your AI already saw.</span></div>
+      <div style={{ ...CARD, display: "flex", gap: 10, alignItems: "center" }}><span style={{ fontWeight: 900, color: INK }}>📥 In the tray:</span><Thumb doodle={TRAY_C} size={64} /><Thumb doodle={TRAY_T} size={64} /></div>
+      <div className="flex flex-wrap gap-3">
+        {FRESH_CARDS.map((c) => {
+          const seen = found.has(c.id);
+          const fresh = done && c.key === "new";
+          return (
+            <button type="button" key={c.id} aria-label={c.name} onClick={() => tap(c)}
+              style={{ position: "relative", background: "none", border: "none", padding: 0, cursor: done ? "default" : "pointer" }}>
+              <Thumb doodle={c.doodle} size={72} ring={seen ? "#f59e0b" : fresh ? "#34d399" : undefined} />
+              {seen && <span aria-hidden style={{ position: "absolute", top: -8, right: -8, fontSize: 22 }}>👀</span>}
+              {fresh && <span aria-hidden style={{ position: "absolute", top: -8, right: -8, fontSize: 22 }}>✨</span>}
+            </button>
+          );
+        })}
       </div>
-      <div className="flex gap-3 flex-wrap">{bin("used", "♻️ Already used")}{bin("new", "✨ New drawing")}</div>
-      {s.done ? <div style={{ fontWeight: 900, color: "#065f46" }}>A new group name is not needed. We need a drawing that was not used before.</div>
-        : s.note ? <div role="status" style={{ fontWeight: 800, color: "#9a3412" }}>{s.note}</div> : null}
+      {done ? <div style={{ fontWeight: 900, color: "#065f46" }}>Found them! The ✨ ones are new. Only a new drawing is a real test.</div>
+        : note ? <div role="status" style={{ fontWeight: 800, color: "#9a3412" }}>{note}</div>
+        : <div style={{ fontWeight: 800, color: MUTED }}>{found.size} of {copies.length} found</div>}
     </div>
   );
 }

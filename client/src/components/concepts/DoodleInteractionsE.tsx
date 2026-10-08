@@ -4,12 +4,15 @@
  *
  *   doodle-tricky-tour-concy  L1 · Concy opens the Tricky List; tap each entry
  *   doodle-tricky-tour        L2+ · the same, for the child's own AI
+ *   doodle-what-happened      L3 · three sentences built from the child's OWN
+ *                             row of tries; tap the true one
  *
  * The list shown is the child's real one (lib/doodle/fold.ts); Concy's sample
  * entry appears only when their tries never fooled the AI, and says so.
  */
 import { useEffect, useState, type ComponentType, type CSSProperties } from "react";
 import { useDoodleWorld } from "./DoodleRecordDiagrams";
+import { rowSentences } from "@/lib/doodle/benchChecks";
 import { rasterize } from "@/lib/trainer/raster";
 import { TRICKY_SAMPLE } from "@/lib/doodle/trickySample";
 import { PixelThumb, cardPixels } from "@/lib/blockly/stages/DoodleBenchKit";
@@ -73,7 +76,54 @@ function TrickyTour({ onDone, projectId, owner }: Props & { owner: "concy" | "mi
   );
 }
 
+/* ── "What happened?" (L3 step 4) ──────────────────────────────────────── */
+/** Which board's row each lesson reads. */
+const ROW_OF: Record<string, string> = { "doodle-l3-tester": "four-fair-tries" };
+
+function WhatHappened({ onDone, projectId }: Props) {
+  const world = useDoodleWorld(projectId);
+  const board = projectId ? ROW_OF[projectId] : undefined;
+  const tries = [...world.trialsByModel.values()].flat().filter((t) => t.lessonId === projectId && t.taskId === board).sort((x, y) => x.at - y.at);
+  const right = tries.filter((t) => t.judgment === "matches").length;
+  const { truth, options } = rowSentences(right, tries.length);
+  const [note, setNote] = useState<string | null>(null);
+  const [done, setDone] = useState(false);
+  if (!tries.length) {
+    return <div className="h-full w-full grid place-items-center p-4"><div style={{ ...CARD, fontWeight: 900, color: INK }}>🕒 Not done yet. Make your tries first.</div></div>;
+  }
+  const pick = (o: string) => {
+    if (o !== truth) { setNote("Look at your row again. Count the ✅."); return; }
+    setNote(null); setDone(true); setTimeout(onDone, 400);
+  };
+  return (
+    <div className="h-full w-full flex flex-col gap-3 p-3" style={{ overflow: "auto" }} data-testid="doodle-what-happened">
+      <div style={{ fontWeight: 900, fontSize: 18, color: INK }}>📓 Your row</div>
+      <div className="flex flex-wrap gap-2">
+        {tries.map((t) => {
+          const card = t.cardId ? world.cards.get(t.cardId) : undefined;
+          return (
+            <div key={t.id} style={{ ...CARD, padding: 8, display: "flex", flexDirection: "column", alignItems: "center", gap: 4 }}>
+              <PixelThumb pixels={card ? cardPixels(card) : null} size={56} />
+              <span style={{ fontSize: 22 }}>{t.judgment === "matches" ? "✅" : "❌"}</span>
+            </div>
+          );
+        })}
+      </div>
+      <div style={{ fontWeight: 900, fontSize: 16, color: INK }}>Which one is true?</div>
+      <div className="flex flex-col gap-2">
+        {options.map((o) => (
+          <button type="button" key={o} data-testid="doodle-what-option" onClick={() => pick(o)}
+            style={{ ...CARD, cursor: "pointer", textAlign: "left", fontWeight: 900, fontSize: 16, color: INK, borderColor: done && o === truth ? "#34d399" : "#e9e2f7", background: done && o === truth ? "#ecfdf5" : "#fff" }}>{o}</button>
+        ))}
+      </div>
+      {note && <div role="status" style={{ fontWeight: 800, color: "#9a3412" }}>{note}</div>}
+      {done && <div role="status" style={{ fontWeight: 900, color: "#065f46" }}>Yes! That is what really happened.</div>}
+    </div>
+  );
+}
+
 export const DOODLE_INTERACTIONS_E: Record<string, ComponentType<Props>> = {
+  "doodle-what-happened": WhatHappened,
   "doodle-tricky-tour-concy": (p: Props) => <TrickyTour {...p} owner="concy" />,
   "doodle-tricky-tour": (p: Props) => <TrickyTour {...p} owner="mine" />,
 };

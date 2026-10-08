@@ -97,6 +97,25 @@ Every celebration is built from the child's own record:
 A child who skipped the board sees "Not done yet" and a button back. Forward navigation (the → arrow, the step
 list and the quiz dots) does not skip an unfinished board or an unanswered quiz.
 
+### Variety (a review, not a quota)
+Each lesson keeps the same routine (story, puzzle, board, quick check, celebration). A fixed frame helps this age.
+Monotony comes from repeating the same *thing inside* the frame. Before a lesson is built, check it against
+these, and change only what makes sense for that lesson's idea (no retrofitting, no feature added to fill a box):
+- **Hands:** the centrepiece activity is not the same as the lesson before.
+- **Thinking:** not only "check"; also predict, create, fix, discover, compare, as the idea needs.
+- **Who with:** a partner or class moment (an unplugged step) only where another person teaches the idea better.
+  Today: Lesson 9, "A friend's turn".
+- **Surprise:** something the child did not expect, from the idea itself (it gets fooled, it says a cloud is a
+  circle).
+- **Rhythm:** no one screen much longer than about 8 minutes.
+- **Look:** a new picture or scene where the story moves.
+- **Choice:** the child decides something that is theirs, where the idea allows it.
+- **Repetition with purpose:** practise the same skill in a new context, not the same screen again.
+- **Payoff:** what changed at the end is the child's own (the record), never authored praise.
+
+Applied so far: Lesson 3's opening puzzle is "spot the ones it saw" (not a third two-bin sort in a row), and
+Lesson 3 drops the predict question. Lesson 4's board is a game: a wrong guess is a win.
+
 ### Quick checks
 - 2–3 questions, all of which must be answered.
 - Each wrong option has its own feedback.
@@ -196,8 +215,8 @@ game) · **Check** (quiz) · **Celebrate**.
 | # | Step | Type | What the child does | Must happen to pass | Words on screen |
 |---|---|---|---|---|---|
 | 1 | Guests are coming | Story | 3 slides | Seen | — |
-| 2 | New or seen before? | Puzzle | Sort 4 cards into **✨ New drawing** / **👀 It saw this one**. All thumbnails the same size; tray cards shown in the tray picture | All right | Wrong (new into seen): *"Look at the tray. Is it there?"* |
-| 3 | Four fair tries | Board (test pad) | 4 slots, each with a picture prompt (⭕, 🔺, ⭕ a new way, 🔺 a new way). Draw, tap **"I drew a ⭕"** (or 🔺), predict, guess, check | All 4 slots filled with **a new drawing of the asked shape** (the child's own declaration). Every wrong guess decided. (No near-copy refusal: see the note under "New".) | Slot prompt as a picture. Row: ✅ ✅ ❌ ✅ |
+| 2 | New or seen before? | Puzzle | **Spot the ones it saw:** the tray is on show; tap the 2 cards among 4 that are already in it (a tap game, not a third two-bin sort in a row). All thumbnails the same size | Both copies found | Wrong (a new one tapped): *"Look at the tray. Is it there?"* |
+| 3 | Four fair tries | Board (test pad) | 4 slots, each with a picture prompt (⭕, 🔺, ⭕ a new way, 🔺 a new way). Draw, tap **"I drew a ⭕"** (or 🔺), guess, check. No predict question here (variety review: the child has predicted 5 times in L1-L2; L3's idea is the fair test) | All 4 slots filled with **a new drawing of the asked shape** (the child's own declaration). Every wrong guess decided. (No near-copy refusal: see the note under "New".) | Slot prompt as a picture. Row: ✅ ✅ ❌ ✅ |
 | 4 | What happened? | Puzzle | Three sentences built **from their own row** ("It got 3 right and 1 wrong" / "It got all 4 right" / "It got none right"); tap the true one | The true sentence picked | Their real numbers |
 | 5 | Quick check | Check | Q1 "Which is a fair test?" (A new drawing · A card from the tray). Q2 "Your AI got one wrong. What do you do?" (Put it on the Tricky List · Hide it) | Both | — |
 | 6 | Tested! | Celebrate | Their row of 4 and their Tricky List. Concy: *"A guest drew something tricky at my stand. Next time!"* | — | Built from the record |

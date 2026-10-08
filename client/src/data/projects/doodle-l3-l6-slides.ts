@@ -29,15 +29,17 @@ const deck = (key: string, rows: [string, string, string][], cta: string): RoboS
     cta: i === rows.length - 1 ? cta : "Next →",
   }));
 
-export const DOODLE_L3_SLIDES = deck("l3", [
-  ["🔍", "You taught it. Now test it.", `${MENTOR_NAME} has a question. What really happens with a drawing it has never seen?`],
-  ["♻️", "A copy is not a new test.", "A card from the tray, with a new name, is still the same picture. A new drawing is new."],
-  ["🧪", "Four fair tries.", "Two new circles. Two new triangles. The same learner for all four."],
-  ["📓", "Keep the picture, not just a score.", "Some guesses match. Some may not. We keep what happened, and what we noticed."],
-  ["🕵️", "Be a kind detective.", "We do not blame the person drawing. We say: I noticed. I wonder. What next?"],
-], "Open the test pad 🧪");
+// Redesign Part B, Lesson 3 opening: three slides with chosen pictures.
+export const DOODLE_L3_SLIDES: RoboSlide[] = [
+  { image: "/tiny/doodle/l3-5.jpg", emoji: "🎪", bg: BG[0], cta: "Next →",
+    caption: "Guests draw new pictures.", narration: "Guests at the Expo will draw NEW pictures. Is your AI ready?" },
+  { image: "/tiny/doodle/beats/l3-become-the-tester.jpg", emoji: "✨", bg: BG[1], cta: "Next →",
+    caption: "A new drawing is a real test.", narration: "A card from the tray is not a test. It has seen that one!" },
+  { image: "/tiny/doodle/l3-4.jpg", emoji: "📓", bg: BG[3], cta: "Open the test pad 🧪",
+    caption: "Write down what really happens.", narration: "You taught your AI with your cards. Now test it with new ones." },
+];
 export const DOODLE_L3_CONCEPT_CHIPS: OnboardingChip[] = [
-  { icon: "✨", label: "A New Test" }, { icon: "📓", label: "Say What Happened" }, { icon: "👀", label: "Guess, Then Check" },
+  { icon: "✨", label: "A New Test" }, { icon: "📓", label: "Say What Happened" }, { icon: "🤔", label: "The Tricky List" },
 ];
 
 export const DOODLE_L4_SLIDES = deck("l4", [

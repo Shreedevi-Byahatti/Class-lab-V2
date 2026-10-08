@@ -37,6 +37,7 @@ export function useDoodleWorld(projectId?: string): DoodleWorld {
 const CELEBRATE: Record<string, { boards: string[]; owner: "concy" | "mine"; trays?: true }> = {
   "doodle-l1-two-jobs": { boards: ["try-your-own-drawing"], owner: "concy" },
   "doodle-l2-teach-it": { boards: ["first-guesses"], owner: "mine", trays: true },
+  "doodle-l3-tester": { boards: ["four-fair-tries"], owner: "mine" },
 };
 
 const mark = (t: Trial) => (t.judgment === "matches" ? "✅" : t.judgment === "unclear" ? "🤷" : "❌");
@@ -60,7 +61,11 @@ function Celebrate({ projectId }: { projectId?: string }) {
       </div>
     );
   }
-  const trickyCount = world.tricky.filter((e) => e.owner === spec.owner).length;
+  // whose AI was tested: a child who missed Lesson 2 tested Concy's practice
+  // AI, and its Tricky List is Concy's, not an empty one of their own
+  const testedSource = world.models.find((m) => m.id === tries[0].modelId)?.source;
+  const owner = testedSource === "prepared" ? "concy" : testedSource === "child" ? "mine" : spec.owner;
+  const trickyCount = world.tricky.filter((e) => e.owner === owner).length;
   const ds = spec.trays ? world.currentDataset : null;
   const taught = (cls: string) => (ds ? ds.cardIds.filter((id) => ds.labels[id] === cls).map((id) => world.cards.get(id)).filter(Boolean) : []);
   return (
@@ -88,7 +93,7 @@ function Celebrate({ projectId }: { projectId?: string }) {
         })}
       </div>
       <div style={{ ...CARD, textAlign: "center", fontWeight: 900, fontSize: 16, color: "#9a3412", background: "#fff7ed", borderColor: "#fed7aa" }} data-testid="doodle-celebrate-tricky">
-        🤔 {spec.owner === "concy" ? "Concy's Tricky List" : "Your Tricky List"}: {trickyCount} {trickyCount === 1 ? "drawing" : "drawings"}
+        🤔 {owner === "concy" ? "Concy's Tricky List" : "Your Tricky List"}: {trickyCount} {trickyCount === 1 ? "drawing" : "drawings"}
       </div>
     </div>
   );

@@ -191,12 +191,12 @@ check("demo: the summary reports what the learner really did, not the child's ta
 await shot("l1-s3-demo");
 
 
-// ── 5. LESSON 3 · four fair tries on the model Lesson 2 taught, then an evidence card ──
+// ── 5. LESSON 3 · four fair tries on the model Lesson 2 taught (no predict question in L3) ──
 await open("four-fair-tries");
 check("L3: the bench sees Lesson 2's model (cross-lesson fold)", /Remembers 8 drawings/.test(await page.locator("body").innerText()));
 const shapes3 = [circlePts(0.5, 0.5, 0.3), trianglePts(), circlePts(0.48, 0.52, 0.2), trianglePts(0.5, 0.55, 0.26, -Math.PI / 2 + 0.3)];
 for (let i = 0; i < 4; i++) {
-  check(`L3: prompt ${i + 1} is shown`, (await page.locator("body").innerText()).includes(["Draw a circle", "Draw a triangle", "another circle", "another triangle"][i]));
+  check(`L3: prompt ${i + 1} is shown`, (await page.locator("body").innerText()).includes(["Draw a ⭕ circle.", "Draw a 🔺 triangle.", "Draw a ⭕ a new way.", "Draw a 🔺 a new way."][i]));
   await stroke("doodle-test-pad", shapes3[i]);
   const want = i % 2 === 0 ? "Circle" : "Triangle";
   if (i === 1) {
@@ -208,7 +208,8 @@ for (let i = 0; i < 4; i++) {
   await guessNow(i % 2 === 0 ? "circle" : "triangle");
   await page.getByTestId("doodle-verdict").waitFor({ timeout: 5000 });
   const v = await page.getByTestId("doodle-verdict").innerText();
-  const right = new RegExp(`Your AI says\\s*\\S+ ${want}`).test(v);
+  const right = new RegExp(`Your AI says:?\\s*\\S+ ${want}`).test(v);
+  if (i === 0) check("L3: no predict question on the fair tries", (await page.getByTestId("doodle-predict").count()) === 0 && (await page.getByTestId("doodle-you-said").count()) === 0);
   if (i === 0) {
     // a check that contradicts the child's own answer is never recorded
     const n0 = (await page.getByTestId("doodle-trials").innerText()).split("It said ").length;
@@ -222,14 +223,6 @@ for (let i = 0; i < 4; i++) {
 }
 check("L3: four judged tries win the step", wins.includes("four-fair-tries"));
 await shot("l3-four-tries");
-await open("confusion-card");
-await page.getByRole("button", { name: /^try: guess/ }).first().click();
-await btn(/It picked the other shape|The guess matched my drawing/).first().click();
-await btn(/A wobbly one/).click();
-await page.getByTestId("doodle-evidence-save").click();
-await page.getByTestId("doodle-evidence-saved").waitFor({ timeout: 5000 });
-check("L3: an evidence card is saved from a real trial", wins.includes("confusion-card"));
-await shot("l3-evidence");
 
 // ── 6. LESSON 4 · before → add with a purpose → compare ─────────────────────
 await open("before-test");
@@ -324,6 +317,16 @@ check("L6: three tries done but the step waits for the last Tricky decision", (a
 await decide(true);
 check("L6: deciding the last wrong try wins the step", wins.includes("mystery-trials"));
 await shot("l6-mystery");
+
+// ── catch-up: no taught AI anywhere → Concy's practice AI, never a dead end ──
+await open("four-fair-tries");
+await page.getByRole("button", { name: "reset ledger" }).click();
+await open("four-fair-tries");
+check("catch-up: with no AI, the test pad offers Concy's practice AI", (await page.getByTestId("doodle-use-practice").count()) === 1);
+await page.getByTestId("doodle-use-practice").click(); await page.waitForTimeout(300);
+check("catch-up: the board now tests Concy's AI, and says so", /🧠 Concy's AI/.test(await page.locator("body").innerText()) && (await page.getByTestId("doodle-catch-up-note").count()) === 1);
+await stroke("doodle-test-pad", circlePts(0.5, 0.5, 0.3)); await declare("circle"); await guessNow();
+check("catch-up: the practice AI really guesses", (await page.getByTestId("doodle-verdict").count()) === 1);
 
 check("no page errors", pageErrors.length === 0, pageErrors.join(" | "));
 await browser.close();

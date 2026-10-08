@@ -3,7 +3,7 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { addTricky, dismissTricky, removeTricky, setTrickyStatus, starTricky, type Result } from "./ledger";
+import { addCard, addTricky, dismissTricky, recordTrial, removeTricky, seedPrepared, setTrickyStatus, starTricky, type Result } from "./ledger";
 import { resolveDoodleWorld, trickyView } from "./fold";
 import { mergeDoodleLedger } from "./merge";
 import { emptyLedger, CAPS, type DoodleLedger } from "./types";
@@ -85,6 +85,24 @@ test("old ledgers without `tricky` still load; a corrupt event drops alone", () 
   w = resolveDoodleWorld({ "doodle-l1": { doodle: corrupt } }, LESSONS);
   assert.equal(w.tricky.length, 1);
   assert.equal(w.rejected.length, 1);
+});
+
+test("Concy's practice AI: seeded once, becomes the current model, and its wrong guesses are Concy's", () => {
+  const pack = { id: "doodle-practice", cards: [{ id: "c1", classId: "circle" }, { id: "c2", classId: "circle" }, { id: "t1", classId: "triangle" }, { id: "t2", classId: "triangle" }] };
+  let l3 = emptyLedger("doodle-l3");
+  const s1 = must(seedPrepared(l3, pack, ["circle", "triangle"], 10)); l3 = s1.ledger;
+  const s2 = must(seedPrepared(l3, pack, ["circle", "triangle"], 20));
+  assert.equal(s2.modelId, s1.modelId, "seeding twice is the same AI");
+  assert.equal(s2.ledger.modelVersions.length, 1);
+  let w = fold({ "doodle-l3": l3 });
+  assert.equal(w.currentModel?.source, "prepared");
+  // a wrong guess on it, added to the list, belongs to Concy
+  const c = must(addCard(l3, { source: "child", drawnAs: "test", intendedClassId: "triangle", ephemeral: true }, 30)); l3 = c.ledger;
+  l3 = must(recordTrial(l3, { modelId: s1.modelId, cardId: c.id, returned: "circle", judgment: "not-what-i-drew", corrected: "triangle", role: "new-test", taskId: "s3" }, 31)).ledger;
+  w = fold({ "doodle-l3": l3 });
+  l3 = must(addTricky(l3, { cardId: c.id, said: "circle", status: "tricky" }, trickyView(w), 32)).ledger;
+  w = fold({ "doodle-l3": l3 });
+  assert.equal(w.tricky[0].owner, "concy");
 });
 
 test("merge unions Tricky events by id from both sides", () => {

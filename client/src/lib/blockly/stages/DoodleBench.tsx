@@ -29,7 +29,7 @@ import { strokesToPixels, isBlank, inputHash } from "@/lib/trainer/strokes";
 import { packPixels } from "@/lib/trainer/pack64";
 import { getPack } from "@/lib/trainer/packs";
 import type { DoodleConfig } from "@/data/projects/schema";
-import { addCard, mintDataset, mintModel, recordTrial, retireCard, type Result } from "@/lib/doodle/ledger";
+import { addCard, mintDataset, mintModel, recordTrial, retireCard, seedPrepared, type Result } from "@/lib/doodle/ledger";
 import { resolveDoodleWorld, roleForNewTrial } from "@/lib/doodle/fold";
 import { GATE_INITIAL, reduceGate, type GateState } from "@/lib/doodle/checkGate";
 import { assertedGroup, checkAgreesWithDeclaration, declarationFitsSlot, demoCheckContradicts, demoSummary, testCheckContradicts, undecidedWrongTries } from "@/lib/doodle/benchChecks";
@@ -272,12 +272,22 @@ function TestMode({ config, ledger, world, apply, a, b, classOrder, classOf, win
 
   useEffect(() => { win(judged >= need && pending.length === 0); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [judged, pending.length]);
 
+  // Catch-up (redesign Part A, "Nothing breaks for a child who missed a
+  // lesson"): no AI to test → one button installs Concy's practice AI right
+  // here. Never "go back to Lesson 2" with no way forward.
   if (!model || examples.length === 0) {
-    return <div style={{ ...CARD, fontWeight: 800, color: MUTED }}>
-      <div style={{ fontSize: 15, color: INK, marginBottom: 4 }}>🧠 Your picture learner is not taught yet.</div>
-      <div style={{ fontSize: 13.5, fontWeight: 700 }}>Open Lesson 2 from the list on the right and press Teach. Then come back here.</div>
-    </div>;
+    const practice = getPack("doodle-practice");
+    return (
+      <div style={{ ...CARD, display: "flex", flexDirection: "column", gap: 12 }} data-testid="doodle-catch-up">
+        <ConcySays text="Your AI is not taught yet. You can test my practice AI today!" />
+        <button type="button" data-testid="doodle-use-practice" style={{ ...BIG, alignSelf: "flex-start" }}
+          onClick={() => { if (practice) apply(seedPrepared(ledger, practice, classOrder)); }}>🧠 Use Concy's practice AI</button>
+        <div style={{ fontSize: 13.5, fontWeight: 700, color: MUTED }}>You can teach your own AI in Lesson 2 later.</div>
+      </div>
+    );
   }
+  // testing Concy's AI in a later lesson: say so, so nobody thinks it is theirs
+  const catchUp = ai === "Concy's AI" && ledger.lessonId !== DOODLE_LESSON_ORDER[0];
 
   const guess = () => {
     if (blank) { setNote("Add a drawing first."); return; }
@@ -345,6 +355,7 @@ function TestMode({ config, ledger, world, apply, a, b, classOrder, classOf, win
 
   return (
     <div className="flex flex-col gap-3">
+      {catchUp && <ConcySays text="You have not taught your own AI yet, so you are testing mine." testId="doodle-catch-up-note" />}
       <div style={{ ...CARD, display: "flex", gap: 14, alignItems: "flex-start", flexWrap: "wrap" }}>
         <div className="flex flex-col gap-2">
           <div style={{ fontWeight: 900, fontSize: 15, color: INK }}>✏️ Test pad <Pill tone="#1d4ed8" bg="#dbeafe">not a teaching tray</Pill></div>
