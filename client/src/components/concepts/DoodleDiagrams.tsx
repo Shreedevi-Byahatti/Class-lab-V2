@@ -718,11 +718,12 @@ function WobblyVsNeat() {
       <g style={fx("ld-rise", 0.18)}>
         <rect x={274} y={30} width={196} height={98} rx={12} fill="#fff1f2" stroke={COVER_RED} strokeWidth={2.4} />
         <g transform="translate(0,4)"><Card x={304} y={46} s={56} kind="triangle" tag="CIRCLE" tagTone={COVER_RED} /></g>
-        <text x={412} y={74} textAnchor="middle" fontSize={10} fontWeight="800" fill={COVER_RED}>neat</text>
-        <text x={412} y={90} textAnchor="middle" fontSize={10} fontWeight="800" fill={COVER_RED}>but WRONG</text>
+        <text x={412} y={74} textAnchor="middle" fontSize={10} fontWeight="800" fill={COVER_RED}>neat, but</text>
+        <text x={412} y={90} textAnchor="middle" fontSize={10} fontWeight="800" fill={COVER_RED}>WRONG TRAY</text>
         <Mark x={458} y={42} kind="cross" r={11} />
       </g>
-      <g style={fx("ld-rise", 0.4)}><Caption cx={250} y={160} text="the NAME is what can be wrong, never the drawing" /></g>
+      {/* Lesson 6's words (Grade 1): the tray can be wrong, never the drawing */}
+      <g style={fx("ld-rise", 0.4)}><Caption cx={250} y={160} text="look at the shape. then look at its tray." /></g>
     </D>
   );
 }

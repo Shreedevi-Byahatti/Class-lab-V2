@@ -1523,19 +1523,18 @@
     },
     {
       "id": "doodle-l6-mystery",
-      "title": "Lesson 6 · The Mystery Drawing",
-      "subtitle": "Two group names cannot name everything. You draw a cloud and a zigzag, read what the learner says, and learn to check before anything happens.",
+      "title": "Lesson 6 · The Sneaky Wrong Card",
+      "subtitle": "A card in the wrong tray makes silly guesses. Find it, then check your own trays.",
       "ageBand": "1-2",
       "estimatedMinutes": 45,
-      "thumbnail": "/tiny/doodle/l6-3.webp",
+      "thumbnail": "/tiny/doodle/l5-2.webp",
       "stage": "doodle",
       "sidebarMode": "stepFocus",
       "status": "published",
-      "taskCount": 8,
+      "taskCount": 5,
       "concepts": [
-        "guess-then-check",
-        "human-approval-gate",
-        "two-names-limit"
+        "label-is-a-choice",
+        "saving-vs-teaching"
       ],
       "memberships": [
         {
@@ -2521,6 +2520,11 @@
       "category": "engineering",
       "level": "basic"
     },
+    "label-is-a-choice": {
+      "title": "The Wrong Tray",
+      "category": "ml-basics",
+      "level": "basic"
+    },
     "law-of-large-numbers": {
       "title": "Law of Large Numbers",
       "category": "math",
@@ -2723,11 +2727,6 @@
     },
     "training-data": {
       "title": "Training Data",
-      "category": "ml-basics",
-      "level": "basic"
-    },
-    "two-names-limit": {
-      "title": "Two Names Cannot Name Everything",
       "category": "ml-basics",
       "level": "basic"
     },

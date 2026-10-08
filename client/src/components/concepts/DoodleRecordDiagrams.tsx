@@ -16,6 +16,7 @@ import { emptyLedger, type Trial } from "@/lib/doodle/types";
 import { resolveDoodleWorld, type DoodleWorld } from "@/lib/doodle/fold";
 import { DOODLE_LESSON_ORDER, isDoodleProject } from "@/lib/doodleWorld";
 import { PixelThumb, cardPixels } from "@/lib/blockly/stages/DoodleBenchKit";
+import { trayCards } from "@/lib/doodle/trays";
 
 const INK = "#2e1065";
 const MUTED = "#5b5372";
@@ -34,7 +35,7 @@ export function useDoodleWorld(projectId?: string): DoodleWorld {
 
 /** Per lesson: which board's tries to show, whose Tricky List to count, and
  *  whether to show the trays the child's AI was taught with. */
-const CELEBRATE: Record<string, { boards: string[]; owner: "concy" | "mine"; trays?: true; newTricky?: true; foolIsWin?: true; fix?: { before: string; after: string } }> = {
+const CELEBRATE: Record<string, { boards: string[]; owner: "concy" | "mine"; trays?: true; newTricky?: true; foolIsWin?: true; fix?: { before: string; after: string }; audit?: string }> = {
   "doodle-l1-two-jobs": { boards: ["try-your-own-drawing"], owner: "concy" },
   "doodle-l2-teach-it": { boards: ["first-guesses"], owner: "mine", trays: true },
   "doodle-l3-tester": { boards: ["four-fair-tries"], owner: "mine" },
@@ -42,6 +43,8 @@ const CELEBRATE: Record<string, { boards: string[]; owner: "concy" | "mine"; tra
   "doodle-l4-which-way-up": { boards: ["trick-cards", "draw-tricks"], owner: "mine", newTricky: true, foolIsWin: true },
   // Lesson 5: each drawing's BEFORE → AFTER, and the ✅ Fixed stamp only where the record says fixed
   "doodle-l5-mixed-up-tray": { boards: ["after"], owner: "mine", fix: { before: "before", after: "after" } },
+  // Lesson 6: the tray check's own numbers, and the trays as they are now
+  "doodle-l6-mystery": { boards: [], owner: "mine", audit: "check-your-trays" },
 };
 
 const mark = (t: Trial) => (t.judgment === "matches" ? "✅" : t.judgment === "unclear" ? "🤷" : "❌");
@@ -56,6 +59,7 @@ function Celebrate({ projectId }: { projectId?: string }) {
     return out.sort((x, y) => x.at - y.at);
   }, [world, spec, projectId]);
   if (!spec) return null;
+  if (spec.audit) return <AuditCelebrate world={world} projectId={projectId!} taskId={spec.audit} />;
   if (!tries.length) {
     return (
       <div style={{ ...CARD, textAlign: "center" }} data-testid="doodle-celebrate-empty">
@@ -130,6 +134,43 @@ function Celebrate({ projectId }: { projectId?: string }) {
       <div style={{ ...CARD, textAlign: "center", fontWeight: 900, fontSize: 16, color: "#9a3412", background: "#fff7ed", borderColor: "#fed7aa" }} data-testid="doodle-celebrate-tricky">
         🤔 {owner === "concy" ? "Concy's Tricky List" : "Your Tricky List"}: {trickyCount} {trickyCount === 1 ? "drawing" : "drawings"}
       </div>
+    </div>
+  );
+}
+
+function NotDone({ what }: { what: string }) {
+  return (
+    <div style={{ ...CARD, textAlign: "center" }} data-testid="doodle-celebrate-empty">
+      <div style={{ fontSize: 34 }}>🕒</div>
+      <div style={{ fontWeight: 900, fontSize: 19, color: INK }}>Not done yet</div>
+      <div style={{ fontWeight: 800, color: MUTED, marginTop: 4 }}>{what}</div>
+    </div>
+  );
+}
+
+/** "You checked 10 cards and moved 1": the audit record, never a guess. */
+function AuditCelebrate({ world, projectId, taskId }: { world: DoodleWorld; projectId: string; taskId: string }) {
+  const audit = world.audits.filter((x) => x.lessonId === projectId && x.taskId === taskId).sort((x, y) => y.at - x.at)[0];
+  if (!audit) return <NotDone what="Go back and check your trays first." />;
+  const moved = audit.moved ?? 0, out = audit.out ?? 0;
+  const line = [`You checked ${audit.checked} cards`, moved ? `moved ${moved}` : "", out ? `took out ${out}` : ""].filter(Boolean).join(", ");
+  const trays = audit.practice ? [] : trayCards(world);
+  return (
+    <div className="flex flex-col gap-2" data-testid="doodle-celebrate">
+      <div style={{ ...CARD, textAlign: "center", fontWeight: 900, fontSize: 18, color: "#065f46", background: "#ecfdf5", borderColor: "#34d399" }} data-testid="doodle-celebrate-audit">
+        ✅ {line}.{!moved && !out ? " All in the right trays!" : ""}{audit.practice ? " (Concy's practice trays)" : ""}
+      </div>
+      {trays.length > 0 && (
+        <div style={{ ...CARD, display: "flex", flexDirection: "column", gap: 6, alignItems: "center" }} data-testid="doodle-celebrate-trays">
+          <div style={{ fontWeight: 900, fontSize: 16, color: INK }}>🧠 Your trays now</div>
+          {(["circle", "triangle"] as const).map((cls) => (
+            <div key={cls} className="flex items-center gap-1 flex-wrap justify-center">
+              <span style={{ fontWeight: 900, fontSize: 18, width: 26 }}>{EMOJI[cls]}</span>
+              {trays.filter((c) => c.intendedClassId === cls).map((c) => <PixelThumb key={c.id} pixels={cardPixels(c)} size={34} />)}
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

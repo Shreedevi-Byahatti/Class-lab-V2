@@ -267,12 +267,14 @@ const KID_HAND = { rot: 0.25, scale: [0.7, 0.95] as [number, number], jitter: 0.
 /** The G1-2 shapes, for the module's tap puzzles (LessonInteractions) — the
  *  same vectors the packs use, so a card in a puzzle and a card on the bench
  *  are visibly the same kind of thing. */
-export const DOODLE_SHAPES = { CIRCLE, TRIANGLE, OVAL, KID_HAND } as const;
+export const DOODLE_SHAPES = { CIRCLE, TRIANGLE, OVAL, SCRIBBLE, KID_HAND } as const;
 /** Turn a doodle about the centre (radians). */
 const turn = (d: Doodle, a: number): Doodle => d.map((s) => s.map(([x, y]) => {
   const dx = x - 0.5, dy = y - 0.5;
   return [0.5 + dx * Math.cos(a) - dy * Math.sin(a), 0.5 + dx * Math.sin(a) + dy * Math.cos(a)] as [number, number];
 }));
+/** Lesson 6's sneaky card: a plain triangle, filed in the wrong tray. */
+const SNEAKY_TRIANGLE: Doodle = vary(TRIANGLE, 86500, { ...KID_HAND, rot: 0.06, scale: [0.85, 0.9] });
 /** Squash/stretch a doodle about the centre. */
 const squash = (d: Doodle, sx: number, sy: number): Doodle => d.map((s) => s.map(([x, y]) => [0.5 + (x - 0.5) * sx, 0.5 + (y - 0.5) * sy] as [number, number]));
 /** The raw robot strokes, for proofs that simulate a CHILD drawing one (a
@@ -1160,6 +1162,26 @@ export const PACKS: Record<string, Pack> = {
       { id: "kind-down-1", classId: "triangle", tag: "upside down", doodle: turn(vary(TRIANGLE, 8501, { ...KID_HAND, rot: 0.1 }), Math.PI) },
       { id: "kind-down-2", classId: "triangle", tag: "upside down", doodle: turn(vary(TRIANGLE, 8502, { ...KID_HAND, rot: 0.1 }), Math.PI) },
     ],
+  },
+  // Lesson 6 "Find the sneaky card": Concy's AI with ONE triangle filed in the
+  // ⭕ tray (the card tagged "sneaky", classId = the WRONG tray it sits in), and
+  // the three drawings it then gets silly. Proven: with the sneaky card in ⭕
+  // all three are read as circles; moved to 🔺, all three are triangles
+  // (lib/doodle/sneakyCard.test.ts). Runs in memory only: it never becomes the
+  // child's AI.
+  "doodle-l6-sneaky": {
+    id: "doodle-l6-sneaky",
+    title: "Concy's trays, one card in the wrong tray",
+    cards: [
+      ...[86001, 86002, 86003, 86004].map((s, i) => ({ id: `sneaky-circle-${i + 1}`, classId: "circle", doodle: vary(CIRCLE, s, { ...KID_HAND, rot: 0.08 }) })),
+      ...[86101, 86102, 86103, 86104].map((s, i) => ({ id: `sneaky-triangle-${i + 1}`, classId: "triangle", doodle: vary(TRIANGLE, s, { ...KID_HAND, rot: 0.08 }) })),
+      { id: "sneaky-card", classId: "circle", tag: "sneaky", doodle: SNEAKY_TRIANGLE },
+    ],
+  },
+  "doodle-l6-silly": {
+    id: "doodle-l6-silly",
+    title: "Three drawings it gets silly",
+    cards: [86203, 86204, 86205].map((s, i) => ({ id: `silly-${i + 1}`, classId: "triangle", doodle: vary(SNEAKY_TRIANGLE, s, { rot: 0.05, scale: [0.85, 1] as [number, number], jitter: 0.015, shift: 0.03 }) })),
   },
   // The visitor's sheet: drawings made by somebody who is NOT the child.
   //

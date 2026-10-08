@@ -79,13 +79,13 @@
     },
     {
       "n": 6,
-      "title": "The Mystery Drawing",
-      "concept": "A Guess Has Limits",
-      "summary": "Two group names cannot name everything. You draw a cloud and a zigzag, read what the learner says, and learn to check before anything happens.",
+      "title": "The Sneaky Wrong Card",
+      "concept": "The Wrong Tray",
+      "summary": "One card in the wrong tray makes silly guesses. You find Concy's sneaky card, tell wobbly from wrong, and check every card in your own trays.",
       "objectives": [
-        "Try drawings outside the two groups",
-        "Use, correct, or decline a guess",
-        "Explain the limit to a guest"
+        "Find a card in the wrong tray",
+        "Tell wobbly from wrong",
+        "Check every card in your own trays"
       ],
       "status": "open",
       "projectId": "doodle-l6-mystery"

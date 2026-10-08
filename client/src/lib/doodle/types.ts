@@ -157,7 +157,9 @@ export type ArtifactEvent =
 /** Lesson 5's label audit: every training card reviewed, k labels changed
  *  (a relabel is a new dataset version; `datasetId` points at it, null when
  *  nothing changed — a clean audit is real work too). */
-export type AuditRecord = { id: string; lessonId: string; at: number; taskId: string; checked: number; changed: number; datasetId: string | null };
+/** `moved`/`out` split `changed` (Lesson 6); `practice`: the child had no
+ *  trays of their own and checked Concy's practice cards (never saved). */
+export type AuditRecord = { id: string; lessonId: string; at: number; taskId: string; checked: number; changed: number; datasetId: string | null; moved?: number; out?: number; practice?: true };
 
 /** Lesson 1's maker brief: "I draw … / My world does …", plus the one
  *  question a guest asked. The plan (two worlds, two actions) comes in L7. */

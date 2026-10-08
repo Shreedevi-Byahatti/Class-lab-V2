@@ -364,7 +364,7 @@ const DOODLE_L7 = doodleDeck(DOODLE_L7_SLIDES, DOODLE_L7_CONCEPT_CHIPS, "🧩", 
 const DOODLE_L8 = doodleDeck(DOODLE_L8_SLIDES, DOODLE_L8_CONCEPT_CHIPS, "🔧", "Someone else tries your creation", "Open my studio 🔧");
 const DOODLE_L9 = doodleDeck(DOODLE_L9_SLIDES, DOODLE_L9_CONCEPT_CHIPS, "🎪", "Make it ready for guests", "Open my exhibit 🎪");
 const DOODLE_L10 = doodleDeck(DOODLE_L10_SLIDES, DOODLE_L10_CONCEPT_CHIPS, "🎪", "Expo day", "Open the Expo 🎪");
-const DOODLE_L6 = doodleDeck(DOODLE_L6_SLIDES, DOODLE_L6_CONCEPT_CHIPS, "☁️", "What does it say to a cloud?", "Draw the mystery ☁️");
+const DOODLE_L6 = doodleDeck(DOODLE_L6_SLIDES, DOODLE_L6_CONCEPT_CHIPS, "🔎", "Find the card in the wrong tray", "Find the sneaky card 🔎");
 
 /** Returns the onboarding for a project, or null if it has none. */
 export function getOnboarding(projectId: string): Onboarding | null {

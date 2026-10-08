@@ -69,15 +69,19 @@ export const DOODLE_L5_CONCEPT_CHIPS: OnboardingChip[] = [
   { icon: "🔺", label: "A New Kind" }, { icon: "⚡", label: "Teach Again" }, { icon: "✅", label: "Fixed!" },
 ];
 
-export const DOODLE_L6_SLIDES = deck("l6", [
-  ["🚫", "Only two names.", "Your learner knows circle and triangle. What does it say to a cloud?"],
-  ["🗄️", "Two drawers and a human tray.", "The tool has two drawers. You have a third choice the tool does not: neither."],
-  ["☁️", "Try a cloud. Try a zigzag.", "Read what it really says. Does that name fit what you meant?"],
-  ["🛑", "A guess is not a command.", "Nothing happens until a person checks. Use it, correct it, or choose neither."],
-  ["🪧", "Tell a guest the limit.", "Two supported drawings. Other pictures may get a wrong guess. You can choose neither."],
-], "Draw the mystery ☁️");
+// Redesign Part B, Lesson 6 "The Sneaky Wrong Card": three slides with chosen
+// pictures (the old mixed-up-tray deck's art). The old "mystery drawing" deck
+// becomes Lesson 7's material with that lesson's rewrite.
+export const DOODLE_L6_SLIDES: RoboSlide[] = [
+  { image: "/tiny/doodle/l5-4.jpg", emoji: "🤪", bg: BG[0], cta: "Next →",
+    caption: "Silly guesses!", narration: "My AI says circle to my triangles! Silly!" },
+  { image: "/tiny/doodle/beats/l5-inspect-before-repair.jpg", emoji: "🔎", bg: BG[1], cta: "Next →",
+    caption: "One card is in the wrong tray.", narration: "Look! A triangle is in the circle tray." },
+  { image: "/tiny/doodle/l5-2.jpg", emoji: "✅", bg: BG[3], cta: "Find the sneaky card 🔎",
+    caption: "Wobbly is OK. Wrong tray is not.", narration: "You fixed your AI with good cards. What if a card is wrong?" },
+];
 export const DOODLE_L6_CONCEPT_CHIPS: OnboardingChip[] = [
-  { icon: "🚫", label: "Two Names Cannot Name Everything" }, { icon: "👀", label: "Guess, Then Check" },
+  { icon: "🔎", label: "The Wrong Tray" }, { icon: "🔺", label: "Wobbly Is OK" }, { icon: "⚡", label: "Teach Again" },
 ];
 
 export const DOODLE_L7_SLIDES = deck("l7", [

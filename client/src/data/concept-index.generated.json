@@ -1653,57 +1653,34 @@
     "id": "doodle-l6-mystery",
     "tasks": [
       {
-        "id": "only-two-names",
+        "id": "find-the-sneaky-card",
         "conceptIds": [
-          "two-names-limit"
+          "label-is-a-choice"
         ]
       },
       {
-        "id": "missing-third-drawer",
+        "id": "wobbly-or-wrong",
         "conceptIds": [
-          "two-names-limit"
+          "label-is-a-choice"
         ]
       },
       {
-        "id": "mystery-trials",
+        "id": "check-your-trays",
         "conceptIds": [
-          "two-names-limit",
-          "guess-then-check"
+          "label-is-a-choice",
+          "saving-vs-teaching"
         ]
       },
       {
-        "id": "guess-not-command",
+        "id": "quick-check",
         "conceptIds": [
-          "human-approval-gate",
-          "two-names-limit"
+          "label-is-a-choice"
         ]
       },
       {
-        "id": "use-correct-decline",
+        "id": "trays-checked",
         "conceptIds": [
-          "two-names-limit",
-          "guess-then-check",
-          "human-approval-gate"
-        ]
-      },
-      {
-        "id": "explain-the-limit",
-        "conceptIds": [
-          "two-names-limit"
-        ]
-      },
-      {
-        "id": "exit-check",
-        "conceptIds": [
-          "guess-then-check",
-          "human-approval-gate",
-          "two-names-limit"
-        ]
-      },
-      {
-        "id": "person-in-charge",
-        "conceptIds": [
-          "two-names-limit"
+          "label-is-a-choice"
         ]
       }
     ]

@@ -347,6 +347,22 @@ game) · **Check** (quiz) · **Celebrate**.
   - "one card" and "two cards" no longer contradict each other (L5-06);
   - "audit" and "mismatched" are cut (L5-08).
 - **Catch-up:** Concy's practice AI for step 4 if the child has none.
+- **Proven (2026-10-08, `lib/doodle/sneakyCard.test.ts`):** with Concy's one triangle in the ⭕ tray
+  (`doodle-l6-sneaky`), all three silly drawings (`doodle-l6-silly`) are read as ⭕; moved and taught again, all
+  three are 🔺, and no circle changes. The silly drawings had to be picked: about 6 in 10 drawings near the sneaky
+  card are fooled by it, and the first seeds tried were not.
+- **As built:**
+  - Step 2 runs in memory only. Concy's cards never enter the child's record, so there is no Tricky List entry
+    for it (Part B's "a card in the wrong tray ✅ fixed" is not added).
+  - Step 4 asks one card at a time, big: "What is it?" (⭕ / 🔺 / 🗑️ Not a shape) BEFORE the tray is shown, then
+    "Right tray!", "Moved to the 🔺 tray" or "Taken out". Tapping a card in the strip answers it again (Undo).
+    Each tray must keep 2 cards. Too few cards of their own (never taught) → Concy's practice trays, in memory,
+    and the record says "practice".
+  - A taught card can't be edited or retired, so a check is saved as a new dataset ("relabel" / "remove-card").
+    `lib/doodle/trays.ts` makes that dataset the trays from then on (cards drawn later still join), so the next
+    Teach in L7+ keeps the child's moves (`trays.test.ts`).
+  - The puzzle in step 3 holds its own Next button but, like L4's, not the step rail: the strict-order gate
+    holds boards and questions only.
 
 ---
 

@@ -38,6 +38,7 @@ import { TeachDesk, type TeachState } from "./DoodleTeachMoment";
 import { TrayReview } from "./DoodleTrayReview";
 import { TrickCards } from "./DoodleTrickCards";
 import { FixBoard } from "./DoodleFixBoard";
+import { CheckTrays, SneakyBoard } from "./DoodleCheckTrays";
 import type { DoodleLedger, Judgment } from "@/lib/doodle/types";
 import { DOODLE_LESSON_ORDER, LEARNER_TOOL_NAME } from "@/lib/doodleWorld";
 import { BIG, CARD, ConcySays, GHOST, GREEN, INK, MUTED, MemoryNote, OFF, Pill, PixelThumb, PredictRow, TrialStrip, YouSaidItSaid, aiNameFor, benchOwner, trayCards, cardPixels, makeApply, modelExamples, refusal, sameSet, type ModeProps } from "./DoodleBenchKit";
@@ -100,6 +101,8 @@ export function DoodleBench({ config, ledger, siblings, onLedger, taskId, onWin,
       {config.mode === "test" && <TestMode {...mp} />}
       {config.mode === "trick" && <TrickCards {...mp} />}
       {config.mode === "fix" && <FixBoard {...mp} />}
+      {config.mode === "sneaky" && <SneakyBoard {...mp} />}
+      {config.mode === "check" && <CheckTrays {...mp} />}
       {config.mode === "demo" && <DemoMode {...mp} />}
       {config.mode === "evidence" && <EvidenceMode {...mp} />}
       {config.mode === "compare" && <CompareMode {...mp} />}

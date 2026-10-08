@@ -1721,12 +1721,12 @@
     },
     {
       "id": "label-is-a-choice",
-      "title": "A Label Is a Choice",
+      "title": "The Wrong Tray",
       "category": "ml-basics",
       "level": "basic",
       "icon": "🕵️",
-      "summary": "People put the labels on. A wobbly drawing is not a wrong label.",
-      "body": "Every label was put there by a **person**. A person can put a card in the wrong tray.\n\nThat is different from a wobbly drawing. A wobbly triangle labelled TRIANGLE is **right**. A neat triangle labelled CIRCLE is **wrong**.\n\n## Remember\n- Check the label against what the maker meant.\n- Neatness does not decide the label.\n- Finding no mistake is real work too."
+      "summary": "A person puts each card in a tray. A wobbly drawing is not in the wrong tray.",
+      "body": "A **person** puts every card in a tray. A person can put a card in the wrong tray.\n\nA card in the wrong tray makes **silly guesses**.\n\nA wobbly drawing is different. A wobbly triangle in the triangle tray is **OK**. A neat triangle in the circle tray is **wrong**.\n\n## Remember\n- Say what the card is. Then look at its tray.\n- Wobbly is OK.\n- All cards in the right trays? That is a good check too."
     },
     {
       "id": "learning-from-examples",

@@ -10,6 +10,8 @@
  *                             (and not the two circles)
  *   doodle-why-fooled         L4 · pick the reason it was fooled; a wrong pick
  *                             shows the triangles in the child's REAL tray
+ *   doodle-wobbly-or-wrong    L6 · four cards in trays: ✅ OK (wobbly is fine),
+ *                             ↔️ wrong tray, or 🗑️ not a shape
  *
  * The list shown is the child's real one (lib/doodle/fold.ts); Concy's sample
  * entry appears only when their tries never fooled the AI, and says so.
@@ -210,7 +212,56 @@ function WhyFooled({ onDone, projectId }: Props) {
   );
 }
 
+/* ── "Wobbly or wrong?" (L6) ────────────────────────────────────────────── */
+type Verdict = "ok" | "wrong" | "out";
+const WOBBLY = { rot: 0.3, scale: [0.75, 0.95] as [number, number], jitter: 0.1, shift: 0.04 };
+const WOW = [
+  { id: "wobbly-tri", tray: "🔺", answer: "ok" as Verdict, label: "a wobbly triangle in the triangle tray", pixels: rasterize(vary(DOODLE_SHAPES.TRIANGLE, 9601, WOBBLY)), wrong: "Wobbly is OK. Is it in the right tray?" },
+  { id: "neat-tri", tray: "⭕", answer: "wrong" as Verdict, label: "a neat triangle in the circle tray", pixels: rasterize(upright(9602)), wrong: "Look again. Is it a circle?" },
+  { id: "wobbly-circle", tray: "⭕", answer: "ok" as Verdict, label: "a wobbly circle in the circle tray", pixels: rasterize(vary(DOODLE_SHAPES.CIRCLE, 9603, WOBBLY)), wrong: "Wobbly is OK. Is it in the right tray?" },
+  { id: "scribble", tray: "🔺", answer: "out" as Verdict, label: "a scribble in the triangle tray", pixels: rasterize(DOODLE_SHAPES.SCRIBBLE), wrong: "Is it a circle? A triangle? Or not a shape?" },
+];
+const VERDICTS: { id: Verdict; label: string }[] = [
+  { id: "ok", label: "✅ OK" },
+  { id: "wrong", label: "↔️ Wrong tray" },
+  { id: "out", label: "🗑️ Not a shape" },
+];
+function WobblyOrWrong({ onDone }: Props) {
+  const [done, setDone] = useState<Set<string>>(new Set());
+  const [note, setNote] = useState<Record<string, string>>({});
+  const pick = (c: (typeof WOW)[number], v: Verdict) => {
+    if (done.has(c.id)) return;
+    if (v !== c.answer) { setNote((n) => ({ ...n, [c.id]: c.wrong })); return; }
+    const next = new Set(done).add(c.id);
+    setDone(next); setNote((n) => ({ ...n, [c.id]: "" }));
+    if (next.size === WOW.length) setTimeout(onDone, 600);
+  };
+  return (
+    <div className="h-full w-full flex flex-col gap-3 p-3" style={{ overflow: "auto" }} data-testid="doodle-wobbly-or-wrong">
+      <div style={{ fontWeight: 900, fontSize: 18, color: INK }}>Wobbly or wrong? <span style={{ fontWeight: 800, fontSize: 14, color: MUTED }}>{done.size} of {WOW.length}</span></div>
+      <div className="grid gap-2" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))" }}>
+        {WOW.map((c) => (
+          <div key={c.id} data-testid="doodle-wow-card" style={{ ...CARD, display: "flex", gap: 10, alignItems: "center", borderColor: done.has(c.id) ? "#34d399" : "#e9e2f7", background: done.has(c.id) ? "#ecfdf5" : "#fff" }}>
+            <div className="flex flex-col items-center" style={{ gap: 2 }} aria-label={c.label}>
+              <PixelThumb pixels={c.pixels} size={64} />
+              <span style={{ fontWeight: 900, fontSize: 13, color: MUTED }}>in the {c.tray} tray</span>
+            </div>
+            <div className="flex flex-col gap-1" style={{ flex: 1 }}>
+              {done.has(c.id) ? <span style={{ fontWeight: 900, color: "#065f46" }}>Yes! {VERDICTS.find((v) => v.id === c.answer)!.label}</span> : VERDICTS.map((v) => (
+                <button type="button" key={v.id} data-testid={`doodle-wow-${v.id}`} onClick={() => pick(c, v.id)}
+                  style={{ border: "2px solid #e9e2f7", borderRadius: 999, background: "#faf8ff", padding: "4px 10px", fontWeight: 900, fontSize: 14, color: INK, cursor: "pointer", textAlign: "left" }}>{v.label}</button>
+              ))}
+              {note[c.id] && <span role="status" style={{ fontWeight: 800, fontSize: 13, color: "#9a3412" }}>{note[c.id]}</span>}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export const DOODLE_INTERACTIONS_E: Record<string, ComponentType<Props>> = {
+  "doodle-wobbly-or-wrong": WobblyOrWrong,
   "doodle-find-triangles": FindTriangles,
   "doodle-why-fooled": WhyFooled,
   "doodle-what-happened": WhatHappened,

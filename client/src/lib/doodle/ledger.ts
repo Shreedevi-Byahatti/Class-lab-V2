@@ -162,10 +162,13 @@ export function recordChange(l: DoodleLedger, c: { beforeModelId: string; afterM
 }
 
 /** L5: the audit result. k=0 is a full, truthful result ("checked, no changes"). */
-export function recordAudit(l: DoodleLedger, a: { taskId: string; checked: number; changed: number; datasetId: string | null }, now = Date.now()): Result<{ id: string }> {
-  if (a.changed > 0 && !a.datasetId) return { ok: false, reason: "changed_needs_dataset" };
+export function recordAudit(l: DoodleLedger, a: { taskId: string; checked: number; changed: number; datasetId: string | null; moved?: number; out?: number; practice?: true }, now = Date.now()): Result<{ id: string }> {
+  // a change to the child's own trays must be saved as a new dataset; Concy's
+  // practice cards are only ever in memory
+  if (a.changed > 0 && !a.datasetId && !a.practice) return { ok: false, reason: "changed_needs_dataset" };
   const { ledger, id } = next(l, "a");
-  return { ok: true, ledger: { ...ledger, audits: [...(ledger.audits ?? []), { id, lessonId: l.lessonId, at: now, taskId: a.taskId, checked: a.checked, changed: a.changed, datasetId: a.datasetId }] }, id };
+  const extra = { ...(a.moved !== undefined ? { moved: a.moved } : {}), ...(a.out !== undefined ? { out: a.out } : {}), ...(a.practice ? { practice: true as const } : {}) };
+  return { ok: true, ledger: { ...ledger, audits: [...(ledger.audits ?? []), { id, lessonId: l.lessonId, at: now, taskId: a.taskId, checked: a.checked, changed: a.changed, datasetId: a.datasetId, ...extra }] }, id };
 }
 
 /** L1: the maker brief. Re-setting keeps an earlier guest question. */

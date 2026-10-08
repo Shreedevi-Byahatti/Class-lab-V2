@@ -297,27 +297,42 @@ check("L5: the ✅ stamp follows the record", (await page.getByTestId("doodle-fi
 check("L5: the after step is done", wins.includes("after"));
 await shot("l5-fixed");
 
-// ── 8. LESSON 6 · mystery drawings: a two-name learner still answers ──────────
-await open("mystery-trials");
-let l6i = 0;
-for (const pts of [zigzagPts, [[0.2, 0.6], [0.4, 0.4], [0.6, 0.6], [0.8, 0.4]], [...circlePts(0.35, 0.5, 0.2), ...trianglePts(0.65, 0.5, 0.2)]]) {
-  await stroke("doodle-test-pad", pts); await declare("outside"); await guessNow(); await page.getByTestId("doodle-verdict").waitFor();
-  const v = await page.getByTestId("doodle-verdict").innerText();
-  check("L6: an outside-group drawing still gets one of the two names", /Your AI says: .*(Circle|Triangle)/.test(v.split("\n")[0]));
-  if (l6i === 0) {
-    // the audit's bug: a cloud accepted as "✅ matched". Refused, twice, never recorded.
-    await btn(/Yes, it matches/).click(); await page.waitForTimeout(200);
-    await btn(/Yes, it matches/).click(); await page.waitForTimeout(200);
-    check("L6: accepting a name for something else is refused, every time", (await page.getByTestId("doodle-look-again").count()) === 1 && !/✅ matched/.test(await page.getByTestId("doodle-trials").innerText()));
-  }
-  await btn(/Neither group/).click(); await page.waitForTimeout(200);
-  if (l6i < 2) await decide(l6i === 0);
-  l6i++;
+// ── 8. LESSON 6 · the sneaky wrong card, then the child's own trays ─────────
+await open("find-the-sneaky-card");
+await page.getByTestId("doodle-sneaky-run").click(); await page.waitForTimeout(200);
+const sillyRow = await page.getByTestId("doodle-sneaky").innerText();
+check("L6: Concy's AI makes three silly guesses", (sillyRow.match(/❌/g) ?? []).length === 3, sillyRow.split("\n").slice(0, 3).join(" "));
+await page.getByTestId("doodle-sneaky-other").first().click(); await page.waitForTimeout(100);
+check("L6: tapping a card in the right tray says so, nothing moves", /It is in the right tray/.test(await page.locator("body").innerText()) && (await page.getByTestId("doodle-sneaky-move").count()) === 0);
+await page.getByTestId("doodle-sneaky-card").click(); await page.getByTestId("doodle-sneaky-move").click(); await page.waitForTimeout(150);
+check("L6: the moved card is in the triangle tray", (await page.getByTestId("doodle-sneaky-tray-triangle").locator("button").count()) === 5);
+check("L6: moving alone does not win (Teach first)", !wins.includes("find-the-sneaky-card"));
+await page.getByTestId("doodle-sneaky-teach").click(); await page.waitForTimeout(2400);
+await page.getByTestId("doodle-sneaky-rerun").click(); await page.waitForTimeout(250);
+check("L6: after Teach, the same drawings are right and the step is won", wins.includes("find-the-sneaky-card") && /No more silly guesses/.test(await page.getByTestId("doodle-sneaky-concy").innerText()));
+await shot("l6-sneaky");
+
+await open("check-your-trays");
+const checkStrip = page.getByTestId("doodle-check-strip").locator("button");
+const nCards = await checkStrip.count();
+check("L6: the check shows the child's own trays", nCards >= 8 && (await page.getByText(/practice trays/).count()) === 0, `${nCards} cards`);
+let keptMove = false, undone = false;
+for (let i = 0; i < nCards; i++) {
+  await btn(/⭕ Circle/).click(); await page.waitForTimeout(150);
+  const flash = await page.getByTestId("doodle-check-flash").innerText();
+  await page.waitForTimeout(1200);
+  if (!/Moved/.test(flash)) continue;
+  if (!keptMove) { keptMove = true; continue; }
+  // any other "move" was a slip: tap it in the strip and answer again (Undo)
+  await checkStrip.nth(i).click(); await page.waitForTimeout(100);
+  await btn(/🔺 Triangle/).click(); await page.waitForTimeout(1350);
+  undone = true;
 }
-check("L6: three tries done but the step waits for the last Tricky decision", (await page.getByTestId("doodle-trials").innerText()).split("🚫 neither").length - 1 === 3 && !wins.includes("mystery-trials"));
-await decide(true);
-check("L6: deciding the last wrong try wins the step", wins.includes("mystery-trials"));
-await shot("l6-mystery");
+const recap = await page.getByTestId("doodle-check-recap").innerText();
+check("L6: every card answered; Undo works; the recap counts one move", undone && /You checked \d+ cards\. You moved 1\./.test(recap), recap.split("\n")[0]);
+await page.getByTestId("doodle-check-finish").click(); await page.waitForTimeout(400);
+check("L6: Teach again saves the check and wins the step", wins.includes("check-your-trays") && /You moved 1/.test(await page.getByTestId("doodle-check-done").innerText()));
+await shot("l6-checked");
 
 // ── catch-up: no taught AI anywhere → Concy's practice AI, never a dead end ──
 await open("four-fair-tries");
@@ -328,6 +343,21 @@ await page.getByTestId("doodle-use-practice").click(); await page.waitForTimeout
 check("catch-up: the board now tests Concy's AI, and says so", /🧠 Concy's AI/.test(await page.locator("body").innerText()) && (await page.getByTestId("doodle-catch-up-note").count()) === 1);
 await stroke("doodle-test-pad", circlePts(0.5, 0.5, 0.3)); await declare("circle"); await guessNow();
 check("catch-up: the practice AI really guesses", (await page.getByTestId("doodle-verdict").count()) === 1);
+await page.getByRole("button", { name: "reset ledger" }).click();
+await open("check-your-trays");
+check("catch-up: no trays of their own → Concy's practice trays to check", /no trays yet/.test(await page.getByTestId("doodle-check").innerText()));
+const practiceN = await page.getByTestId("doodle-check-strip").locator("button").count();
+for (let i = 0; i < practiceN; i++) {
+  const card = page.getByTestId("doodle-check-card");
+  await card.getByRole("button", { name: /⭕ Circle/ }).click(); await page.waitForTimeout(150);
+  if (/Moved/.test(await page.getByTestId("doodle-check-flash").innerText())) {
+    await page.waitForTimeout(1250); await page.getByTestId("doodle-check-strip").locator("button").nth(i).click(); await page.waitForTimeout(100);
+    await page.getByTestId("doodle-check-card").getByRole("button", { name: /🔺 Triangle/ }).click();
+  }
+  await page.waitForTimeout(1250);
+}
+await page.getByTestId("doodle-check-finish").click(); await page.waitForTimeout(300);
+check("catch-up: checking the practice trays finishes the step, and says whose", wins.includes("check-your-trays") && /practice trays/.test(await page.getByTestId("doodle-check-done").innerText()));
 
 check("no page errors", pageErrors.length === 0, pageErrors.join(" | "));
 await browser.close();
