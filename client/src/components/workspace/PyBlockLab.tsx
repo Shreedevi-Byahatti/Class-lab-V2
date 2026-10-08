@@ -414,11 +414,13 @@ export function PyBlockLab({ projectId, toolbox, initialBlocks, starterBlocks, o
               </button>
               {keyOpen && (
                 <div
-                  className="absolute right-0 top-full mt-2 w-[24rem] max-w-[80vw] rounded-2xl p-3 text-left z-30"
+                  className="absolute right-0 top-full mt-2 w-[32rem] max-w-[80vw] rounded-2xl p-3 text-left z-30"
                   style={{ background: "var(--ctp-base)", border: "1px solid color-mix(in srgb, var(--ctp-mauve) 40%, transparent)", boxShadow: "0 16px 36px rgba(0,0,0,0.18)" }}
                 >
                   <div className="text-[13px] font-extrabold mb-2" style={{ color: "var(--ctp-mauve)" }}>Teacher key</div>
-                  <TeacherKeyCard solutionBlocks={teacherSolutionBlocks} teaches={teacherKey?.teaches} blocksHeight={240} />
+                  {/* Taller + wider than Planner's: a Python solution is a whole program
+                      (step 8 is 12 lines), and at 240px it shrank past reading. */}
+                  <TeacherKeyCard solutionBlocks={teacherSolutionBlocks} teaches={teacherKey?.teaches} blocksHeight={420} />
                   <div className="flex items-center justify-end mt-1">
                     <button onClick={() => setKeyOpen(false)} className="text-[12px] font-extrabold" style={{ color: "var(--ctp-overlay1)" }}>Got it</button>
                   </div>
