@@ -17,6 +17,7 @@ import { resolveDoodleWorld, type DoodleWorld } from "@/lib/doodle/fold";
 import { DOODLE_LESSON_ORDER, isDoodleProject } from "@/lib/doodleWorld";
 import { PixelThumb, cardPixels } from "@/lib/blockly/stages/DoodleBenchKit";
 import { trayCards } from "@/lib/doodle/trays";
+import { ACTIONS, WORLDS } from "@/lib/blockly/stages/worlds";
 
 const INK = "#2e1065";
 const MUTED = "#5b5372";
@@ -35,7 +36,7 @@ export function useDoodleWorld(projectId?: string): DoodleWorld {
 
 /** Per lesson: which board's tries to show, whose Tricky List to count, and
  *  whether to show the trays the child's AI was taught with. */
-const CELEBRATE: Record<string, { boards: string[]; owner: "concy" | "mine"; trays?: true; newTricky?: true; foolIsWin?: true; fix?: { before: string; after: string }; audit?: string }> = {
+const CELEBRATE: Record<string, { boards: string[]; owner: "concy" | "mine"; trays?: true; newTricky?: true; foolIsWin?: true; fix?: { before: string; after: string }; audit?: string; plan?: string }> = {
   "doodle-l1-two-jobs": { boards: ["try-your-own-drawing"], owner: "concy" },
   "doodle-l2-teach-it": { boards: ["first-guesses"], owner: "mine", trays: true },
   "doodle-l3-tester": { boards: ["four-fair-tries"], owner: "mine" },
@@ -47,6 +48,9 @@ const CELEBRATE: Record<string, { boards: string[]; owner: "concy" | "mine"; tra
   "doodle-l6-mystery": { boards: [], owner: "mine", audit: "check-your-trays" },
   // Lesson 7: their mystery drawings, each with the 🚫 they chose
   "doodle-l7-make-it-do": { boards: ["mystery-drawings"], owner: "mine" },
+  // Lesson 8: THEIR two worlds (never a stock ocean, played audit L7-17), and
+  // what their live board really did: moved a world, caught a wrong guess
+  "doodle-l8-studio-swap": { boards: [], owner: "mine", plan: "draw-check-watch" },
 };
 
 const mark = (t: Trial) => (t.judgment === "matches" ? "✅" : t.judgment === "unclear" ? "🤷" : t.judgment === "neither" ? "🚫" : "❌");
@@ -62,6 +66,7 @@ function Celebrate({ projectId }: { projectId?: string }) {
   }, [world, spec, projectId]);
   if (!spec) return null;
   if (spec.audit) return <AuditCelebrate world={world} projectId={projectId!} taskId={spec.audit} />;
+  if (spec.plan) return <PlanCelebrate world={world} projectId={projectId!} taskId={spec.plan} />;
   if (!tries.length) {
     return (
       <div style={{ ...CARD, textAlign: "center" }} data-testid="doodle-celebrate-empty">
@@ -175,6 +180,38 @@ function AuditCelebrate({ world, projectId, taskId }: { world: DoodleWorld; proj
           ))}
         </div>
       )}
+    </div>
+  );
+}
+
+/** "It moves!": the child's own plan as their painted worlds, and the record
+ *  of their live board (a checked guess that moved a world, a wrong one caught). */
+function PlanCelebrate({ world, projectId, taskId }: { world: DoodleWorld; projectId: string; taskId: string }) {
+  const plan = world.plan;
+  if (!plan) return <NotDone what="Go back and pick your worlds first." />;
+  const tries = [...world.trialsByModel.values()].flat().filter((t) => t.lessonId === projectId && t.taskId === taskId);
+  const moved = tries.filter((t) => t.judgment === "matches").length;
+  const caught = tries.filter((t) => t.judgment === "not-what-i-drew" || t.judgment === "neither").length;
+  return (
+    <div className="flex flex-col gap-2 items-center" data-testid="doodle-celebrate">
+      <div className="flex flex-wrap justify-center gap-2" data-testid="doodle-celebrate-plan">
+        {[plan.a, plan.b].map((side) => {
+          const w = WORLDS[side.world], ac = ACTIONS[side.action];
+          return (
+            <div key={side.classId} style={{ width: 190, height: 120, borderRadius: 14, overflow: "hidden", position: "relative", border: "3px solid #fff", boxShadow: "0 2px 8px rgba(46,16,101,.18)", background: `linear-gradient(180deg, ${w.sky[0]}, ${w.sky[1]})` }}>
+              <img src={`/tiny/doodle/worlds/${w.id}.webp`} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
+              <span style={{ position: "absolute", left: 8, top: 6, fontWeight: 900, fontSize: 15, background: "rgba(255,255,255,.92)", borderRadius: 999, padding: "2px 8px", color: INK }}>{EMOJI[side.classId] ?? ""} → {w.emoji} {w.label}</span>
+              <span aria-hidden style={{ position: "absolute", left: "50%", top: "60%", transform: "translate(-50%,-50%)", fontSize: 40 }}>{ac.emoji}</span>
+            </div>
+          );
+        })}
+      </div>
+      <div style={{ ...CARD, fontWeight: 900, fontSize: 16, color: moved ? "#065f46" : MUTED }} data-testid="doodle-celebrate-moved">
+        {moved ? `✅ You checked a guess and your world moved${moved > 1 ? ` ${moved} times` : ""}!` : "🕒 Your world has not moved yet."}
+      </div>
+      <div style={{ ...CARD, fontWeight: 900, fontSize: 16, color: caught ? "#065f46" : MUTED }} data-testid="doodle-celebrate-caught">
+        {caught ? `🛑 You caught ${caught === 1 ? "a wrong guess" : `${caught} wrong guesses`}. Nothing moved.` : "🕒 No wrong guess caught yet."}
+      </div>
     </div>
   );
 }

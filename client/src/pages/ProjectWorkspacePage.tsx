@@ -2151,7 +2151,13 @@ export function ProjectWorkspacePage() {
   // their puzzles contiguously then a wrap, so this matches the old check; pizza
   // interleaves teach steps between puzzles, where `!next.stageConfig` wrongly
   // read a mid-lesson teach step as the end.)
-  const isLastMazeLevel = !lesson || winTaskIdx < 0 || !lesson.tasks.slice(winTaskIdx + 1).some((t) => t.stageConfig && t.stageType !== "teach");
+  // A strict-order lesson (Teach the Machine) ends on a quick check and a
+  // celebration AFTER its last board, and Next goes to them: "Finish 🎉" there
+  // made children stop before the quiz (played audit L7-14). Those lessons say
+  // "Finish" only on the very last step.
+  const isLastMazeLevel = !lesson || winTaskIdx < 0 || (lesson.strictOrder
+    ? winTaskIdx >= lesson.tasks.length - 1
+    : !lesson.tasks.slice(winTaskIdx + 1).some((t) => t.stageConfig && t.stageType !== "teach"));
 
   if (!userId) return null;
   if (!projectVisible) {

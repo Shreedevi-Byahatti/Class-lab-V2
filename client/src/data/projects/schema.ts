@@ -1284,8 +1284,29 @@ export const WorldConfig = z
     art: z.record(z.string()).optional(),
     inkThreshold: z.number().positive().max(0.2).optional(),
     k: z.literal(1).optional(),
+    /** check (redesign Lesson 8): the shape this step builds, named in the
+     *  rail's one next action ("Snap 🌍 and 🎬 into ✅ when ⭕") */
+    focus: z.string().min(1).max(32).optional(),
+    /** live (Lesson 8): wrong guesses the child must CATCH (❌ or 🚫, nothing
+     *  moves) as well as the checked guess that moves the world */
+    catches: z.number().int().positive().max(3).optional(),
+    /** the "Who is drawing? me / my guest" switch (a friend's turn); off by default */
+    guest: z.literal(true).optional(),
+    /** where the blocks start when the step has none saved: `carry` an earlier
+     *  step's blocks, and `add` a `✅ when <shape>` hat with that shape's plan
+     *  blocks loose beside it (lib/doodle/worldSeed.ts) */
+    seed: z.object({ carry: z.string().min(1).max(64).optional(), add: z.string().min(1).max(32).optional() }).strict().optional(),
   })
-  .strict();
+  .strict()
+  .superRefine((c, ctx) => {
+    const ids = [c.classes[0].id, c.classes[1].id];
+    if (c.focus && (c.mode !== "check" || !ids.includes(c.focus)))
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "focus is check-only and names one of the two groups", path: ["focus"] });
+    if (c.catches && c.mode !== "live")
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "catches is live-only", path: ["catches"] });
+    if (c.seed?.add && !ids.includes(c.seed.add))
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "seed.add names one of the two groups", path: ["seed", "add"] });
+  });
 export type WorldConfig = z.infer<typeof WorldConfig>;
 
 const STAGE_CONFIG_SCHEMAS: Record<(typeof STAGE_TYPES)[number], z.ZodTypeAny> = {

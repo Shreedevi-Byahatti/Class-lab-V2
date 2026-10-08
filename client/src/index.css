@@ -899,6 +899,10 @@ a:not([class]):hover { text-decoration: underline; color: var(--ctp-sapphire, #7
    typography, a larger rem-conversion refactor tracked separately.
    ═══════════════════════════════════════════════════════════════════ */
 .sprout-rail { width: clamp(380px, 27vw, 500px); }
+/* Teach the Machine block steps on a tablet (played audit L7-06): at 1024px the
+   380px floor left BlockLab ~240px, and the hat block and its world dropdown
+   were cut off. The rebuilt world rail is compact, so give BlockLab the room. */
+@media (max-width: 1100px) { .sprout-rail.sprout-rail--world { width: 300px; } }
 @media (max-height: 780px) {
   .sprout-rail__chrome { padding-top: 0.45rem; padding-bottom: 0.45rem; }
 }

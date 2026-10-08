@@ -374,7 +374,7 @@ export function SproutSidebar({
 
   return (
     <aside
-      className={`sprout-rail shrink-0 flex flex-col relative${focusList ? " focus-rail" : ""}${focusList && railExpanded ? " is-open" : ""}${collapsible && railCollapsed ? " is-collapsed" : ""}`}
+      className={`sprout-rail shrink-0 flex flex-col relative${currentTask?.stageType === "world" ? " sprout-rail--world" : ""}${focusList ? " focus-rail" : ""}${focusList && railExpanded ? " is-open" : ""}${collapsible && railCollapsed ? " is-collapsed" : ""}`}
       style={{
         backgroundColor: "#ffffff",
         borderLeft: "1px solid #e4e2ee",

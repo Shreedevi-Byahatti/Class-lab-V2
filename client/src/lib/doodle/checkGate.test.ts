@@ -81,3 +81,11 @@ test("world reducer: both stacks trace; a mismatched action is a note, not a cra
   const noWorld = applyWorldEvent(WORLD_INITIAL, { kind: "play", action: "fish-swim" });
   assert.equal(noWorld.note, "Open a world first");
 });
+
+test("It's wrong (Lesson 8) emits nothing, records the miss, and is used up", () => {
+  const r = reduceGate(guessed(), { type: "reject" });
+  assert.equal(r.emit, null);
+  assert.equal(r.judgment?.outcome, "not-what-i-drew");
+  assert.equal(r.judgment?.corrected, null);
+  assert.equal(reduceGate(r.state, { type: "confirm-use" }).blocked, "already-used");
+});

@@ -1727,62 +1727,41 @@
     "id": "doodle-l8-studio-swap",
     "tasks": [
       {
-        "id": "let-another-person-try",
+        "id": "pick-your-worlds",
         "conceptIds": [
-          "first-mismatch"
-        ]
-      },
-      {
-        "id": "guess-or-program",
-        "conceptIds": [
-          "first-mismatch"
-        ]
-      },
-      {
-        "id": "fresh-hand-fresh-test",
-        "conceptIds": [
-          "first-mismatch",
-          "guess-then-check"
-        ]
-      },
-      {
-        "id": "give-a-useful-review",
-        "conceptIds": [
-          "behaviour-not-person",
-          "honest-record"
-        ]
-      },
-      {
-        "id": "choose-a-reasoned-step",
-        "conceptIds": [
-          "first-mismatch"
-        ]
-      },
-      {
-        "id": "revise-with-a-reason",
-        "conceptIds": [
-          "first-mismatch",
           "checked-event"
         ]
       },
       {
-        "id": "ask-a-guest-again",
+        "id": "build-circle-blocks",
         "conceptIds": [
-          "first-mismatch",
-          "guess-then-check"
+          "checked-event"
         ]
       },
       {
-        "id": "exit-check",
+        "id": "build-triangle-blocks",
         "conceptIds": [
-          "behaviour-not-person",
-          "first-mismatch"
+          "checked-event"
         ]
       },
       {
-        "id": "met-a-real-user",
+        "id": "draw-check-watch",
         "conceptIds": [
-          "first-mismatch"
+          "checked-event",
+          "human-approval-gate"
+        ]
+      },
+      {
+        "id": "quick-check",
+        "conceptIds": [
+          "checked-event",
+          "human-approval-gate"
+        ]
+      },
+      {
+        "id": "it-moves",
+        "conceptIds": [
+          "checked-event"
         ]
       }
     ]

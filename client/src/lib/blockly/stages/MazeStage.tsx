@@ -525,6 +525,9 @@ export type MazeStageRef = {
   /** Asked by the panel after the program reports `done`, returns whether
    *  the kid wins (robot finished on the target) or loses. */
   getResult(): MazeResult;
+  /** Optional: when getResult is not a win, the reason in the child's words
+   *  (the world stage: "Your plan says 🌷 Garden. Your blocks open 🌊 Ocean."). */
+  whyNot?(): string | null;
 };
 
 const STEP_MS = 600;

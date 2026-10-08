@@ -3,8 +3,9 @@
  *
  *   drawing → machine guess → a PERSON chooses:
  *     Use this guess · Not what I drew (→ pick the intended group) · Neither group
+ *     · ❌ It's wrong (Lesson 8: a caught wrong guess; nothing moves)
  *   Only an explicit confirmation EMITS a checked label to the child's
- *   program. "Neither" emits nothing and preserves the world. "Check my code"
+ *   program. "Neither" and "It's wrong" emit nothing and preserve the world. "Check my code"
  *   emits a labelled TEST event with no model involved, badged as such.
  *
  * Truth rules enforced HERE, before anything reaches the worker:
@@ -32,6 +33,7 @@ export type GateAction =
   | { type: "confirm-use" }
   | { type: "confirm-relabel"; label: string }
   | { type: "neither" }
+  | { type: "reject" }
   | { type: "codecheck"; label: string }
   | { type: "listening"; on: boolean }
   | { type: "busy"; on: boolean }
@@ -69,6 +71,7 @@ export function reduceGate(s: GateState, a: GateAction): GateResult {
       return none({ ...s, guess: { id: a.id, label: a.label }, consumed: false });
     case "confirm-use":
     case "confirm-relabel":
+    case "reject":
     case "neither": {
       if (!s.guess) return none(s, "no-guess");
       if (s.consumed) return none(s, "already-used");
@@ -76,12 +79,14 @@ export function reduceGate(s: GateState, a: GateAction): GateResult {
       const judgment: GateJudgment =
         a.type === "confirm-use" ? { guessId: g.id, returned: g.label, outcome: "matches", corrected: null }
         : a.type === "confirm-relabel" ? { guessId: g.id, returned: g.label, outcome: "not-what-i-drew", corrected: a.label }
+        : a.type === "reject" ? { guessId: g.id, returned: g.label, outcome: "not-what-i-drew", corrected: null }
         : { guessId: g.id, returned: g.label, outcome: "neither", corrected: null };
       const state: GateState = { ...s, consumed: true };
-      if (a.type === "neither") return { state, emit: null, judgment };
+      // a caught wrong guess: recorded, and the world does not move
+      if (a.type === "neither" || a.type === "reject") return { state, emit: null, judgment };
       if (s.busy) return { state, emit: null, judgment, blocked: "busy" };
       if (!s.listening) return { state, emit: null, judgment, blocked: "not-listening" };
-      const label = a.type === "confirm-use" ? g.label : a.label;
+      const label = a.type === "confirm-use" ? g.label : (a as { label: string }).label;
       return { state, emit: { label, source: a.type === "confirm-use" ? "model" : "human" }, judgment };
     }
     case "codecheck": {

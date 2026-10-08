@@ -1,142 +1,87 @@
 {
   "id": "doodle-l8-studio-swap",
-  "thumbnail": "/tiny/doodle/l8-1.webp",
-  "title": "Lesson 8 · The Studio Swap",
-  "subtitle": "Someone else draws differently. Was it a guess problem or a program problem? Find the first place the trace goes wrong and change one thing for a reason.",
+  "thumbnail": "/tiny/doodle/beats/l7-draw-check-discover.webp",
+  "title": "Lesson 8 · Make It Do Something",
+  "subtitle": "When you check a guess, your blocks make your world move. A wrong guess you catch moves nothing.",
   "ageBand": "1-2",
   "estimatedMinutes": 45,
   "stage": "world",
-  "toolbox": "world-l7",
   "sidebarMode": "stepFocus",
+  "strictOrder": true,
+  "mentor": {
+    "name": "Concy",
+    "image": "/tiny/doodle/concy-wave.webp"
+  },
   "status": "published",
-  "badge": "Reviewer",
+  "badge": "Builder",
   "outcomes": {
     "skills": [
-      "Let a guest test your creation",
-      "Tell a guess problem from a program problem",
-      "Make one reasoned change"
+      "Pick a world for each shape",
+      "Build ✅ when blocks for ⭕ and 🔺",
+      "Check a guess to move your world, and catch a wrong one"
     ],
     "concepts": [
-      "Find the First Mismatch",
-      "A Checked Signal Is an Event",
-      "Say What Happened"
+      "When I Check, It Moves"
     ],
     "tools": [
-      "My Picture Learner",
+      "Your AI",
       "BlockLab"
     ]
   },
+  "toolbox": "world-l7",
   "tasks": [
     {
-      "id": "let-another-person-try",
-      "title": "Let another person try",
-      "stepType": "story",
+      "id": "pick-your-worlds",
+      "title": "Pick your worlds",
+      "stepType": "teach",
       "track": "core",
-      "estimatedMinutes": 3,
+      "estimatedMinutes": 5,
       "conceptIds": [
-        "first-mismatch"
+        "checked-event"
       ],
-      "instructions": "Listen to the story.",
+      "introducesConcept": "checked-event",
+      "instructions": "Pick a world for ⭕ and one for 🔺. Then Save.",
       "stageType": "teach",
+      "hints": [
+        "Tap a world. Then tap what happens.",
+        "Pick a different world for 🔺."
+      ],
+      "teacherKey": {
+        "teaches": "The child plans what each checked shape will do. The blocks start from this plan."
+      },
+      "teacherNote": "Let them choose freely. Two different worlds is the only rule.",
       "theory": {
-        "title": "Let another person try",
+        "title": "Pick your worlds",
         "body": "",
         "beats": [
           {
             "type": "story",
-            "image": "/tiny/doodle/beats/l8-let-another-person-try.jpg",
-            "caption": "Let someone else try.",
-            "say": "Another person draws in their own way. Watch quietly. Do not help. Just notice.",
-            "teacherNote": "Hold the line on not helping. Noticing is the job today."
+            "image": "/tiny/doodle/beats/l7-creation-taking-shape.jpg",
+            "caption": "Pick two worlds.",
+            "say": "Guests love it when things move! Pick a world for ⭕ and one for 🔺."
           },
           {
-            "type": "story",
-            "say": "You know how you draw. A guest may draw differently. Today someone else tries your creation, and you watch.",
-            "explainer": {
-              "term": "🧑‍🤝‍🧑 You know how you draw",
-              "text": "A guest may draw differently. Today, someone else tests your creation.",
-              "diagram": "doodle-story-someone-elses-hand"
-            },
-            "teacherNote": "Feedback describes the product, not the maker's skill."
-          },
-          {
-            "type": "story",
-            "say": "When something surprises us, we find where it started. A wrong guess is one thing. A wrong world is another.",
-            "explainer": {
-              "term": "🔎 Find where a problem starts",
-              "text": "A wrong guess and a wrong world are different problems.",
-              "diagram": "doodle-story-where-it-started"
-            }
+            "type": "demo",
+            "interaction": "doodle-world-plan",
+            "say": "Tap a world, then what happens. Then Save."
           }
         ]
       }
     },
     {
-      "id": "guess-or-program",
-      "title": "Guess or program?",
-      "stepType": "teach",
+      "id": "build-circle-blocks",
+      "title": "Build your ⭕ blocks",
+      "stepType": "guided",
       "track": "core",
-      "estimatedMinutes": 6,
+      "estimatedMinutes": 10,
       "conceptIds": [
-        "first-mismatch"
+        "checked-event"
       ],
-      "instructions": "Find the first place each trace goes wrong.",
-      "stageType": "teach",
-      "theory": {
-        "title": "Guess or program?",
-        "body": "",
-        "beats": [
-          {
-            "type": "concept",
-            "say": "Read each trace in order. Sometimes the guess does not match the drawing. Sometimes the code does not match the plan. Find the first place it goes wrong.",
-            "explainer": {
-              "term": "➡️ Read the trace left to right",
-              "text": "Drawing → guess → check → response. Where is the first difference?",
-              "points": [
-                "A trace is the row that shows what happened, step by step.",
-                "Guess problem → look at examples.",
-                "Program problem → look at blocks."
-              ],
-              "diagram": "doodle-trace-strip"
-            }
-          },
-          {
-            "type": "demo",
-            "interaction": "doodle-trace-triage",
-            "say": "Two surprises. Where does each trace first go wrong?",
-            "teacherNote": "A model mismatch is not a coding bug; a wrong response is not fixed with more examples."
-          }
-        ]
-      },
-      "introducesConcept": "first-mismatch",
-      "facets": [
-        "read-left-to-right",
-        "guess-vs-program"
-      ],
-      "hints": [
-        "Compare the drawing's intended label with the guess first.",
-        "If the checked label is correct, compare the response with the plan."
-      ],
-      "teacherKey": {
-        "teaches": "Find the first mismatch: drawing vs guess, or checked label vs plan."
-      },
-      "teacherNote": "Read each trace in order with the child."
-    },
-    {
-      "id": "fresh-hand-fresh-test",
-      "title": "A fresh pair of hands",
-      "stepType": "practice",
-      "track": "core",
-      "difficulty": "medium",
-      "estimatedMinutes": 9,
-      "conceptIds": [
-        "first-mismatch",
-        "guess-then-check"
-      ],
-      "instructions": "Press ▶ GO. Take two drawings from the visitor's sheet. Check each guess honestly and watch your world.",
+      "difficulty": "easy",
+      "instructions": "Snap 🌍 and 🎬 into ✅ when ⭕. Press ▶. Tap ⭕ test.",
       "stageType": "world",
       "stageConfig": {
-        "mode": "live",
+        "mode": "check",
         "classes": [
           {
             "id": "circle",
@@ -149,9 +94,12 @@
             "emoji": "🔺"
           }
         ],
-        "liveChecks": 2,
+        "labelsNeeded": 1,
+        "focus": "circle",
+        "seed": {
+          "add": "circle"
+        },
         "k": 1,
-        "visitorPack": "doodle-visitor",
         "art": {
           "ocean": "/tiny/doodle/worlds/ocean.webp",
           "space": "/tiny/doodle/worlds/space.webp",
@@ -161,200 +109,41 @@
           "snow": "/tiny/doodle/worlds/snow.webp"
         }
       },
-      "success": "Two visitor drawings, two real guesses, two honest checks, two world responses.",
-      "intendedSolution": "GO; pick a visitor drawing; Guess; Use it or correct it; watch; repeat.",
+      "success": "The ⭕ test opens the planned world and plays the planned action.",
+      "intendedSolution": "Drag 🌍 open world into ✅ when ⭕, then 🎬 play under it. Press ▶, then tap ⭕ test.",
+      "hints": [
+        "Drag 🌍 open world into the gap in ✅ when ⭕.",
+        "Put 🎬 play under 🌍 open world.",
+        "Press ▶, then tap ⭕ test."
+      ],
       "teacherKey": {
-        "teaches": "A guest's drawing is a fresh test; the maker checks and watches."
+        "teaches": "A checked ⭕ starts the ✅ when ⭕ blocks: open the world, then play."
       },
-      "teacherNote": "The visitor's sheet is three drawings made by somebody who is not this child: a wobbly circle, a triangle on its side, and a cloud. The sideways triangle really is misread by a learner taught on upright ones, and the cloud has no right answer. Do not tell them which will fail. If an adult or sibling IS beside them, they can draw on the pad instead and the 'my guest' toggle records it as theirs.",
+      "teacherNote": "The blocks start from their plan. If a world does not match, the rail says which.",
       "theory": {
-        "title": "A fresh pair of hands",
+        "title": "Build your ⭕ blocks",
         "body": "",
         "beats": [
           {
             "type": "story",
-            "image": "/tiny/doodle/beats/l8-fresh-hand-fresh-test.jpg",
-            "caption": "A fresh pair of hands.",
-            "say": "Take drawings from the visitor's sheet. Check each guess honestly and watch what your world does.",
-            "teacherNote": "The visitor's sheet stands in for another person in an online class."
-          },
-          {
-            "type": "demo",
-            "say": "The visitor's sheet holds drawings somebody else made. Let your learner try two of them. You check each guess. Then watch what your program does.",
-            "explainer": {
-              "term": "✏️ A guest draws",
-              "text": "Two drawings from another hand. Record the guess and the judgment.",
-              "diagram": "doodle-guest-draws"
-            }
+            "image": "/tiny/doodle/beats/l7-build-response-one.jpg",
+            "caption": "Build your ⭕ blocks.",
+            "say": "You built games with blocks. Now your AI's guess can start your blocks!"
           }
         ]
-      },
-      "hints": [
-        "The sheet is beside the pad. Tap a drawing to try it.",
-        "Say what the guess did, not whether the drawing was good."
-      ]
+      }
     },
     {
-      "id": "give-a-useful-review",
-      "title": "Give a useful review",
-      "stepType": "teach",
-      "track": "core",
-      "estimatedMinutes": 4,
-      "teacherKey": {
-        "teaches": "A useful review names the behaviour that happened, never the person who made it."
-      },
-      "conceptIds": [
-        "behaviour-not-person",
-        "honest-record"
-      ],
-      "instructions": "Say what you expected. Say what happened. Ask one question.",
-      "stageType": "teach",
-      "theory": {
-        "title": "Give a useful review",
-        "body": "",
-        "beats": [
-          {
-            "type": "concept",
-            "say": "A useful review has three parts. I expected. I saw. Could you try. It names what happened, never how good the maker is.",
-            "explainer": {
-              "term": "💬 I expected… I saw… Could you try…",
-              "text": "A useful review names a behaviour, not a person.",
-              "points": [
-                "I expected the Ocean.",
-                "I saw Space.",
-                "Could you try the triangle again?"
-              ],
-              "diagram": "doodle-review-frames"
-            }
-          },
-          {
-            "type": "question",
-            "caption": "Your guest drew a circle and nothing happened at all. Which review helps you most?",
-            "say": "Your guest drew a circle and nothing happened at all. Which review helps you most?",
-            "teacherNote": "Replace it is bad or it is perfect with a concrete behaviour.",
-            "concept": "behaviour-not-person",
-            "level": "apply",
-            "options": [
-              {
-                "label": "I expected a fish. Nothing moved.",
-                "correct": true,
-                "feedback": "Yes. That names what happened."
-              },
-              {
-                "label": "Your circle was messy.",
-                "feedback": "That is about the person, not the behaviour."
-              },
-              {
-                "label": "It is broken.",
-                "feedback": "That gives you nowhere to look. Say what you saw."
-              }
-            ],
-            "reveal": "Name what you expected and what actually happened. That tells the maker where to look. A rating tells them nothing."
-          }
-        ]
-      },
-      "facets": [
-        "keep-the-picture"
-      ]
-    },
-    {
-      "id": "choose-a-reasoned-step",
-      "title": "Choose your next step",
-      "stepType": "teach",
-      "track": "core",
-      "estimatedMinutes": 5,
-      "conceptIds": [
-        "first-mismatch"
-      ],
-      "instructions": "Look at the evidence before changing anything.",
-      "stageType": "teach",
-      "theory": {
-        "title": "Choose your next step",
-        "body": "",
-        "beats": [
-          {
-            "type": "concept",
-            "say": "Look at the evidence before changing. Which part needs attention? The examples? The blocks? The directions? Or keep it, and say why.",
-            "explainer": {
-              "term": "🧭 Which part needs attention?",
-              "text": "Examples and labels · the blocks · the directions · or keep it.",
-              "points": [
-                "One change, one reason.",
-                "Keep is a valid choice."
-              ],
-              "diagram": "doodle-decision-board"
-            }
-          },
-          {
-            "type": "question",
-            "caption": "The guess was wrong but the blocks matched the plan. What do you look at?",
-            "say": "The guess was wrong but the blocks matched the plan. What do you look at?",
-            "teacherNote": "Do not retrain to fix a mapping, nor edit blocks to fix a guess.",
-            "concept": "first-mismatch",
-            "level": "apply",
-            "options": [
-              {
-                "label": "The examples",
-                "correct": true,
-                "feedback": "Yes. A guess problem lives in the examples."
-              },
-              {
-                "label": "The blocks",
-                "feedback": "The blocks did what the plan said. The guess went wrong first."
-              },
-              {
-                "label": "The world art",
-                "feedback": "The art cannot change a guess."
-              }
-            ],
-            "reveal": "Read left to right. The first disagreement is between the drawing and the guess, so the fix is in what you taught it."
-          },
-          {
-            "type": "question",
-            "caption": "The guess was right but the wrong world opened. What do you look at?",
-            "say": "The guess was right but the wrong world opened. What do you look at?",
-            "teacherNote": "Inspect the event and action mapping.",
-            "concept": "first-mismatch",
-            "level": "apply",
-            "options": [
-              {
-                "label": "The blocks",
-                "correct": true,
-                "feedback": "Yes. A program problem lives in the blocks."
-              },
-              {
-                "label": "The examples",
-                "feedback": "The guess was right. More examples change nothing here."
-              },
-              {
-                "label": "The drawing",
-                "feedback": "The drawing was fine, and so was the guess."
-              }
-            ],
-            "reveal": "Everything up to the check was correct, so the mistake is further along, in the rule you wrote."
-          }
-        ]
-      },
-      "facets": [
-        "guess-vs-program"
-      ],
-      "teacherKey": {
-        "teaches": "Guess problem → examples; program problem → blocks; keep is valid when nothing is wrong."
-      },
-      "teacherNote": "Never manufacture a model error to produce a repair story."
-    },
-    {
-      "id": "revise-with-a-reason",
-      "title": "Revise with a reason",
+      "id": "build-triangle-blocks",
+      "title": "Build your 🔺 blocks",
       "stepType": "practice",
       "track": "core",
-      "difficulty": "hard",
-      "estimatedMinutes": 8,
+      "estimatedMinutes": 9,
       "conceptIds": [
-        "first-mismatch",
         "checked-event"
       ],
-      "instructions": "Make ONE change for a reason: a block, or keep and explain. Press ▶ GO and test both signals with Check my code.",
+      "difficulty": "easy",
+      "instructions": "Your ⭕ blocks are still here. Snap 🌍 and 🎬 into ✅ when 🔺. Press ▶. Tap both tests.",
       "stageType": "world",
       "stageConfig": {
         "mode": "check",
@@ -371,6 +160,11 @@
           }
         ],
         "labelsNeeded": 2,
+        "focus": "triangle",
+        "seed": {
+          "carry": "build-circle-blocks",
+          "add": "triangle"
+        },
         "k": 1,
         "art": {
           "ocean": "/tiny/doodle/worlds/ocean.webp",
@@ -381,51 +175,41 @@
           "snow": "/tiny/doodle/worlds/snow.webp"
         }
       },
-      "success": "Both signals pass a code check after the change or the keep decision.",
-      "intendedSolution": "Edit one block (or keep), GO, both code checks.",
+      "success": "Both tests open the planned worlds and play the planned actions.",
+      "intendedSolution": "Drag 🌍 open world and 🎬 play into ✅ when 🔺. Press ▶, tap ⭕ test and 🔺 test.",
+      "hints": [
+        "Your ⭕ blocks are still there. Build the 🔺 ones under them.",
+        "Press ▶, then tap both tests."
+      ],
       "teacherKey": {
-        "teaches": "One reasoned change, then both code checks prove the mapping still works."
+        "teaches": "Each checked shape has its own ✅ when blocks. Both must work."
       },
-      "teacherNote": "A keep decision is valid when no defect is supported.",
+      "teacherNote": "Rule one is carried from the last step. Nobody rebuilds it.",
       "theory": {
-        "title": "Revise with a reason",
+        "title": "Build your 🔺 blocks",
         "body": "",
         "beats": [
           {
             "type": "story",
-            "image": "/tiny/doodle/beats/l8-revise-with-a-reason.jpg",
-            "caption": "One change, for a reason.",
-            "say": "Make one change. Change a block, or keep it and say why. Then test again.",
-            "teacherNote": "One change at a time, and the child says the reason out loud."
-          },
-          {
-            "type": "demo",
-            "say": "Make one change for a reason. Or keep it, and say why. Then press GO and test both signals with Check my code.",
-            "explainer": {
-              "term": "🔧 One change, one reason",
-              "text": "Change one thing. Then check both signals still work.",
-              "diagram": "doodle-one-change"
-            }
+            "image": "/tiny/doodle/beats/l7-make-both-work.jpg",
+            "caption": "Now your 🔺 blocks.",
+            "say": "Your ⭕ blocks are still here. Now build ✅ when 🔺."
           }
         ]
-      },
-      "hints": [
-        "Test the changed part, then check that the other signal still works.",
-        "Which part of the trace first differed from your plan?"
-      ]
+      }
     },
     {
-      "id": "ask-a-guest-again",
-      "title": "Try another visitor",
+      "id": "draw-check-watch",
+      "title": "Draw, check, watch",
       "stepType": "practice",
       "track": "core",
-      "difficulty": "medium",
-      "estimatedMinutes": 5,
+      "estimatedMinutes": 10,
       "conceptIds": [
-        "first-mismatch",
-        "guess-then-check"
+        "checked-event",
+        "human-approval-gate"
       ],
-      "instructions": "Press ▶ GO. Take one more drawing from the visitor's sheet. Check the guess. Did your change help?",
+      "difficulty": "medium",
+      "instructions": "Press ▶. Draw ⭕ or 🔺 and check it. Then catch a wrong guess.",
       "stageType": "world",
       "stageConfig": {
         "mode": "live",
@@ -442,8 +226,11 @@
           }
         ],
         "liveChecks": 1,
+        "catches": 1,
+        "seed": {
+          "carry": "build-triangle-blocks"
+        },
         "k": 1,
-        "visitorPack": "doodle-visitor",
         "art": {
           "ocean": "/tiny/doodle/worlds/ocean.webp",
           "space": "/tiny/doodle/worlds/space.webp",
@@ -453,177 +240,123 @@
           "snow": "/tiny/doodle/worlds/snow.webp"
         }
       },
-      "success": "One more visitor trial after the change.",
-      "intendedSolution": "GO; pick a visitor drawing; check; watch.",
+      "success": "One checked guess moved the world, and one wrong guess was caught (nothing moved).",
+      "intendedSolution": "Press ▶. Draw a circle, Guess, ✅ Yes. Then use a Tricky List card, Guess, ❌ or 🚫.",
+      "hints": [
+        "Press ▶ first.",
+        "Draw your shape, then Guess. Is it right?",
+        "Try a Tricky List card. Did it guess wrong? Tap ❌."
+      ],
       "teacherKey": {
-        "teaches": "A change is checked with a new guest drawing, not by hoping."
+        "teaches": "Only a guess the child checks moves the world. A wrong guess caught moves nothing."
       },
-      "teacherNote": "The visitor's sheet is three drawings made by somebody who is not this child: a wobbly circle, a triangle on its side, and a cloud. The sideways triangle really is misread by a learner taught on upright ones, and the cloud has no right answer. Do not tell them which will fail. If an adult or sibling IS beside them, they can draw on the pad instead and the 'my guest' toggle records it as theirs.",
+      "teacherNote": "Celebrate the catch as much as the move: stopping the wrong world is the job.",
       "theory": {
-        "title": "Try another visitor",
+        "title": "Draw, check, watch",
         "body": "",
         "beats": [
           {
             "type": "story",
-            "image": "/tiny/doodle/beats/l8-ask-a-guest-again.jpg",
-            "caption": "Did it help?",
-            "say": "Try one more drawing from the visitor. Check the guess. Did your change help?",
-            "teacherNote": "Any answer is fine if it comes from the test."
-          },
-          {
-            "type": "demo",
-            "say": "Take one more drawing from the visitor's sheet. Check the guess. Watch the world. Did your change help?",
-            "explainer": {
-              "term": "🔁 Retest with a fresh hand",
-              "text": "One new guest drawing. Did your change hold?",
-              "diagram": "doodle-retest-guest"
-            }
-          }
-        ]
-      },
-      "hints": [
-        "What was drawn? What did the guess say?",
-        "Did the world match your plan for that shape?"
-      ]
-    },
-    {
-      "id": "exit-check",
-      "title": "Show what you noticed",
-      "stepType": "checkpoint",
-      "track": "core",
-      "estimatedMinutes": 3,
-      "conceptIds": [
-        "behaviour-not-person",
-        "first-mismatch"
-      ],
-      "instructions": "Three quick questions.",
-      "stageType": "teach",
-      "teacherKey": {
-        "teaches": "First mismatch; guess vs program fix; a review names a behaviour."
-      },
-      "teacherNote": "Spoken or pointed answers are fine.",
-      "theory": {
-        "title": "Show what you noticed",
-        "body": "",
-        "beats": [
-          {
-            "type": "question",
-            "caption": "Drawing triangle, guess circle, the blocks ran Ocean. Where is the FIRST mismatch?",
-            "say": "Drawing triangle, guess circle, the blocks ran Ocean. Where is the FIRST mismatch?",
-            "teacherNote": "Follow the trace from left to right.",
-            "concept": "first-mismatch",
-            "level": "recognize",
-            "options": [
-              {
-                "label": "The guess",
-                "correct": true,
-                "feedback": "Yes. The blocks followed the confirmed circle."
-              },
-              {
-                "label": "The blocks",
-                "feedback": "The blocks did what the confirmed label said."
-              },
-              {
-                "label": "The drawing",
-                "feedback": "The drawing was a fine triangle. Read on to the guess."
-              }
-            ],
-            "objective": "Locate a guess problem",
-            "reveal": "Read left to right and stop at the first place two things disagree. Here the drawing and the guess already disagree, so everything after it followed a wrong name."
-          },
-          {
-            "type": "question",
-            "caption": "A wrong world opened after a RIGHT guess. How do you fix it?",
-            "say": "A wrong world opened after a RIGHT guess. How do you fix it?",
-            "teacherNote": "Inspect the mapping.",
-            "concept": "first-mismatch",
-            "level": "apply",
-            "options": [
-              {
-                "label": "Change the blocks",
-                "correct": true,
-                "feedback": "Yes. That is a program problem."
-              },
-              {
-                "label": "Add more examples",
-                "feedback": "The guess was right. Examples change nothing here."
-              },
-              {
-                "label": "Press Teach again",
-                "feedback": "Teaching again cannot change which world your blocks open."
-              }
-            ],
-            "objective": "Locate a program problem",
-            "reveal": "The guess was right, so the learner did its job. Everything after the check is your blocks, so that is where the fix lives."
-          },
-          {
-            "type": "question",
-            "caption": "How do we say what the guest noticed?",
-            "say": "How do we say what the guest noticed?",
-            "teacherNote": "Reward a coherent evidence trail, not a dramatic claim.",
-            "concept": "behaviour-not-person",
-            "level": "recognize",
-            "options": [
-              {
-                "label": "I expected ocean. I saw space.",
-                "correct": true,
-                "feedback": "Yes. A behaviour, not a rating."
-              },
-              {
-                "label": "It got smarter",
-                "feedback": "That is not a behaviour. Name the picture or the block."
-              },
-              {
-                "label": "My guest did it wrong",
-                "feedback": "That is about the person. Name what happened instead."
-              }
-            ],
-            "objective": "Report a guest observation",
-            "reveal": "Say what you expected and what you saw. That gives the maker somewhere to look. A rating gives them nothing."
+            "image": "/tiny/doodle/beats/l7-draw-check-discover.jpg",
+            "caption": "Draw, check, watch!",
+            "say": "Press ▶. Draw a shape and check it. Then try a Tricky List card and catch it!"
           }
         ]
       }
     },
     {
-      "id": "met-a-real-user",
-      "title": "It met a real user",
-      "stepType": "celebrate",
+      "id": "quick-check",
+      "title": "Quick check",
+      "stepType": "checkpoint",
       "track": "core",
-      "estimatedMinutes": 2,
+      "estimatedMinutes": 4,
       "conceptIds": [
-        "first-mismatch"
+        "checked-event",
+        "human-approval-gate"
       ],
-      "instructions": "Saved.",
+      "instructions": "Answer both questions.",
       "stageType": "teach",
-      "quietWin": true,
-      "teacherNote": "Attribute guest drawings as guest examples, not the maker's own.",
+      "teacherKey": {
+        "teaches": "Q1: a caught wrong guess moves nothing. Q2: only a guess the child checked starts the blocks."
+      },
+      "teacherNote": "First tries count. Ask a child who picks 'The world moves' what they tapped.",
       "theory": {
-        "title": "It met a real user",
+        "title": "Quick check",
         "body": "",
         "beats": [
           {
-            "type": "story",
-            "image": "/tiny/doodle/beats/l8-met-a-real-user.jpg",
-            "caption": "It met a real person!",
-            "say": "Someone else tried what you made. You watched, you learned, and you made it better.",
-            "teacherNote": "Celebrate what they learned from watching."
+            "type": "question",
+            "caption": "Your AI guessed wrong. You tapped ❌. What happens?",
+            "say": "Your AI guessed wrong. You tapped ❌. What happens?",
+            "concept": "checked-event",
+            "level": "apply",
+            "objective": "Say a caught wrong guess moves nothing",
+            "options": [
+              {
+                "label": "🛑 Nothing moves",
+                "correct": true,
+                "feedback": "Yes! You stopped the wrong world."
+              },
+              {
+                "label": "🌊 The world moves",
+                "feedback": "Only a guess you check ✅ moves your world."
+              },
+              {
+                "label": "💥 The AI breaks",
+                "feedback": "It is fine. Nothing moved."
+              }
+            ]
           },
+          {
+            "type": "question",
+            "caption": "What starts your blocks?",
+            "say": "What starts your blocks?",
+            "concept": "human-approval-gate",
+            "level": "recognize",
+            "objective": "Say a guess the child checked starts the blocks",
+            "options": [
+              {
+                "label": "✅ A guess I checked",
+                "correct": true,
+                "feedback": "Yes! You check first."
+              },
+              {
+                "label": "✏️ Any drawing",
+                "feedback": "A drawing needs your ✅ first."
+              },
+              {
+                "label": "⏰ A timer",
+                "feedback": "No timer here. Your ✅ starts them."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "it-moves",
+      "title": "It moves!",
+      "stepType": "celebrate",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "conceptIds": [
+        "checked-event"
+      ],
+      "instructions": "Look at your worlds.",
+      "stageType": "teach",
+      "quietWin": true,
+      "teacherNote": "Their own worlds, from their plan. Ask: what did you stop?",
+      "theory": {
+        "title": "It moves!",
+        "body": "",
+        "beats": [
           {
             "type": "celebrate",
-            "say": "Someone else tried your creation. Their experience helped you investigate it. That is what makers do.",
+            "say": "It moves! Tomorrow a friend tries it!",
             "explainer": {
-              "term": "🎉 Someone else tried your creation",
-              "text": "Their experience helped you investigate it.",
-              "diagram": "doodle-made-l8"
-            }
-          },
-          {
-            "type": "cliffhanger",
-            "say": "Next time we make your exhibit ready for guests. Clear directions and true evidence.",
-            "explainer": {
-              "term": "➡️ Next time",
-              "text": "We prepare the exhibit for visitors.",
-              "diagram": "doodle-next-l8"
+              "term": "🎉 It moves!",
+              "text": "Your worlds, and what your blocks did.",
+              "diagram": "doodle-celebrate"
             }
           }
         ]

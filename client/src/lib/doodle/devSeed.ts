@@ -26,8 +26,9 @@ export function seededL2Ledger(lessonId = "doodle-l2-teach-it"): DoodleLedger {
 }
 
 /**
- * DEV / harness only: the Lesson-7 world plan, so Lessons 8-10 can be opened in
- * a test without building blocks by hand first.
+ * DEV / harness only: the world plan (picked in Lesson 8's first step since the
+ * redesign; stored here in the L7 record, which the fold reads like any other),
+ * so the block steps can be opened in a test without picking worlds by hand.
  *
  * This exists because L10's brief and repair steps USED to invent a plan when
  * none was in the ledger — which is how the world playtest passed while the

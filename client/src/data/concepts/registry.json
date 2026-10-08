@@ -1604,12 +1604,12 @@
     },
     {
       "id": "checked-event",
-      "title": "A Checked Signal Is an Event",
+      "title": "When I Check, It Moves",
       "category": "ml-basics",
       "level": "basic",
       "icon": "✅",
-      "summary": "When a checked drawing is X, do this. Your blocks decide what happens.",
-      "body": "A **checked signal** is an event. When a person has checked the guess and said 'circle', your rule runs.\n\nThe guess did not write your blocks. **You** did. Open the world first, then play its action.\n\n## Remember\n- When a checked drawing is X → do.\n- Open a world before its action.\n- A code check tests your blocks without the model."
+      "summary": "When you check a guess, your ✅ when blocks start. Your blocks decide what moves.",
+      "body": "Your AI guesses. **You** check it. Then your **✅ when** blocks start, and your world moves.\n\nA wrong guess? Tap ❌ or 🚫. **Nothing moves.** You stopped the wrong world.\n\n## Remember\n- You check first.\n- Then your blocks run: open the world, then play.\n- A wrong guess you catch moves nothing."
     },
     {
       "id": "clear-directions",

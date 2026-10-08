@@ -105,13 +105,13 @@
     },
     {
       "n": 8,
-      "title": "The Studio Swap",
-      "concept": "Debugging",
-      "summary": "Someone else draws differently. Was it a guess problem or a program problem? You find the first place the trace goes wrong and change one thing for a reason.",
+      "title": "Make It Do Something",
+      "concept": "When I Check, It Moves",
+      "summary": "When you check a guess, your blocks make your world move. You pick two worlds, build ✅ when blocks for each shape, and catch a wrong guess so nothing moves.",
       "objectives": [
-        "Let a guest test your creation",
-        "Tell a guess problem from a program problem",
-        "Make one reasoned change"
+        "Pick a world for each shape",
+        "Build ✅ when blocks for circle and triangle",
+        "Check a guess to move your world, and catch a wrong one"
       ],
       "status": "open",
       "projectId": "doodle-l8-studio-swap"

@@ -446,6 +446,32 @@ game) · **Check** (quiz) · **Celebrate**.
   - tap-to-add blocks as an option (L7-07);
   - "Finish 🎉" becomes "Next →" (L7-14).
 - **Catch-up:** no AI → Concy's practice AI; no plan → step 2 makes it.
+- **As built (2026-10-08):**
+  - Lives in `doodle-l8-studio-swap` (the persistence key); the old studio-swap content becomes L9's material.
+  - **Rail rebuilt (M-06), `WorldStage.tsx`:** the world, big, always on top (the plan drawn as the child's
+    painted worlds until a world opens); ONE next action as dots plus words; the step's own board only (check:
+    the ⭕/🔺 test buttons; live: draw → 🔍 Guess → ✅ / ❌ / 🚫, with their Tricky List cards); one message in
+    Grade-1 words. Gone: traces, "→ … → …", "signal", the "not an AI guess" badge, the "Who is drawing?" switch
+    (now `guest: true`, for L9).
+  - **Blocks carried (M-05), `lib/doodle/worldSeed.ts`:** a step with no saved blocks starts from the plan:
+    the ⭕ step gets the ⭕ hat with its 🌍/🎬 blocks loose beside it (already set to the plan); the 🔺 step
+    carries the ⭕ rule and adds the 🔺 hat the same way; the live step carries both (`stageConfig.seed`).
+  - **Messages:** empty rule (L7-02/13), missing play block, and the bench no longer stuck on "wait" (L7-04);
+    wrong world or action named against the plan (L7-03), also as the panel's "not yet" reason (`whyNot`).
+  - **Runs:** a block change while running restarts the run (L7-05); a stopped or replaced run no longer pops
+    "Not there yet"; the program listens until Stop (L7-20).
+  - **Catch:** ❌ "No, it's wrong" is a new gate action (`reject`): recorded, nothing moves. A Tricky List card's
+    truth is known, so ✅ on its wrong guess asks "Is it really a ⭕? Look again!". The live step needs one move
+    AND one catch (`catches: 1`).
+  - **Tablet (L7-06):** on world steps ≤1100px the rail is 300px, so both rules and their dropdowns fit at
+    1024×768; Guess sits beside Undo/Clear, and the answers scroll into view.
+  - **"Finish 🎉" → "Next Level →" (L7-14)** in strict-order lessons until the true last step.
+  - **Pick your worlds (L7-15):** painted worlds and emoji actions, the Save bar always on screen, a saved plan
+    comes back picked.
+  - **Not built:** tap-to-add blocks (L7-07; the seed reduces each rule to two drags), and listing the open
+    world's actions first in the play dropdown (L7-16).
+  - New pictures: slides 2 and 3 (`beats/l8-first-you-check`, `l8-catch-a-wrong-guess`); slide 1 and the step
+    pictures reuse the old L7 art.
 
 ---
 

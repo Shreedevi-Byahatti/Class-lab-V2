@@ -98,15 +98,19 @@ export const DOODLE_L7_CONCEPT_CHIPS: OnboardingChip[] = [
   { icon: "🚫", label: "Neither" }, { icon: "🙋", label: "You Decide" }, { icon: "🤔", label: "The Tricky List" },
 ];
 
-export const DOODLE_L8_SLIDES = deck("l8", [
-  ["🧑‍🤝‍🧑", "Someone else draws differently.", "Today a guest tries your creation. You watch, and you do not guide their hand."],
-  ["🔎", "Guess problem, or program problem?", "Read the trace left to right. Find the FIRST place it goes wrong."],
-  ["💬", "I expected. I saw. Could you try.", "A useful review names a behaviour. Never a person."],
-  ["🔧", "One change, one reason.", "Examples, blocks, or directions. Or keep it, and say why."],
-  ["🔁", "Ask a guest again.", "Did the evidence support your decision? A fresh drawing tells."],
-], "Open my studio 🔧");
+// Redesign Part B, Lesson 8 "Make It Do Something": three slides. Slide 1 is
+// the old L7 art (a circle card, a world with a fish); slides 2 and 3 were
+// painted for it. The old "studio swap" deck becomes Lesson 9's material.
+export const DOODLE_L8_SLIDES: RoboSlide[] = [
+  { image: "/tiny/doodle/beats/l7-signals-need-a-response.jpg", emoji: "🌊", bg: BG[0], cta: "Next →",
+    caption: "Draw ⭕ and it moves!", narration: "Guests love it when things move! Let's make your stand react." },
+  { image: "/tiny/doodle/beats/l8-first-you-check.jpg", emoji: "✅", bg: BG[1], cta: "Next →",
+    caption: "First you check. Then it moves.", narration: "Your AI guesses. You check. Then your blocks make the world move." },
+  { image: "/tiny/doodle/beats/l8-catch-a-wrong-guess.jpg", emoji: "❌", bg: BG[3], cta: "Pick your worlds 🌍",
+    caption: "Catch a wrong guess. Nothing moves.", narration: "A wrong guess? Tap ❌. Your world stays still." },
+];
 export const DOODLE_L8_CONCEPT_CHIPS: OnboardingChip[] = [
-  { icon: "🔎", label: "Find the First Mismatch" }, { icon: "✅", label: "A Checked Signal Is an Event" }, { icon: "📓", label: "Say What Happened" },
+  { icon: "✅", label: "When I Check, It Moves" }, { icon: "🧩", label: "Your Blocks" }, { icon: "❌", label: "Catch a Wrong Guess" },
 ];
 export const DOODLE_L9_SLIDES = deck("l9", [
   ["🚪", "A guest will not know our lessons.", "They need a clear way to begin, and the truth about the limits."],

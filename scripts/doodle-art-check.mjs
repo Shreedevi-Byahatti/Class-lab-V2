@@ -150,13 +150,13 @@ for (const id of LESSONS) {
 }
 
 // Mid-rewrite only (like WAIVED_DURING_REWRITE in vocabulary-check.mjs): art
-// the rewritten L1-L7 stopped using, kept until L8-L10 are rewritten because
-// they may reuse it (the old L7 blocks art IS the new L8's material). When the
+// the rewritten L1-L8 stopped using, kept until L9-L10 are rewritten because
+// they may reuse it (the old L8 studio-swap art is the new L9's material). When the
 // last lesson is rewritten, delete what is still unused and empty this list.
 const KEPT_FOR_REWRITE = [
-  /^l[1-7]-\d\.(jpg|webp)$/,           // the legacy 5-slide decks of L1-L7
-  /^l[1-7]-\d-tile\.webp$/,             // the old L6 and L7 covers' tiles
-  /^beats\/l[1-7]-[a-z-]+\.(jpg|webp)$/, // in-lesson pictures from the legacy L1-L7
+  /^l[1-8]-\d\.(jpg|webp)$/,           // the legacy 5-slide decks of L1-L8
+  /^l[1-8]-\d-tile\.webp$/,             // the old covers' tiles (L6-L8)
+  /^beats\/l[1-8]-[a-z-]+\.(jpg|webp)$/, // in-lesson pictures from the legacy L1-L8
 ];
 const keptForRewrite = (shown) => KEPT_FOR_REWRITE.some((re) => re.test(shown));
 

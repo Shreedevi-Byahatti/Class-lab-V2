@@ -1576,21 +1576,18 @@
     },
     {
       "id": "doodle-l8-studio-swap",
-      "title": "Lesson 8 · The Studio Swap",
-      "subtitle": "Someone else draws differently. Was it a guess problem or a program problem? Find the first place the trace goes wrong and change one thing for a reason.",
+      "title": "Lesson 8 · Make It Do Something",
+      "subtitle": "When you check a guess, your blocks make your world move. A wrong guess you catch moves nothing.",
       "ageBand": "1-2",
       "estimatedMinutes": 45,
-      "thumbnail": "/tiny/doodle/l8-1.webp",
+      "thumbnail": "/tiny/doodle/beats/l7-draw-check-discover.webp",
       "stage": "world",
       "sidebarMode": "stepFocus",
       "status": "published",
-      "taskCount": 9,
+      "taskCount": 6,
       "concepts": [
-        "behaviour-not-person",
         "checked-event",
-        "first-mismatch",
-        "guess-then-check",
-        "honest-record"
+        "human-approval-gate"
       ],
       "memberships": [
         {
@@ -2265,11 +2262,6 @@
       "category": "gen-ai",
       "level": "intermediate"
     },
-    "behaviour-not-person": {
-      "title": "Say What Happened, Not Who Made It",
-      "category": "ml-basics",
-      "level": "basic"
-    },
     "block-programming": {
       "title": "Block Programming",
       "category": "engineering",
@@ -2286,7 +2278,7 @@
       "level": "basic"
     },
     "checked-event": {
-      "title": "A Checked Signal Is an Event",
+      "title": "When I Check, It Moves",
       "category": "ml-basics",
       "level": "basic"
     },
