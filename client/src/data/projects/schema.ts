@@ -1176,6 +1176,9 @@ export const DoodleConfig = z
     /** test: before Guess the child says what the AI will say (or 🤷 not
      *  sure). Never marked; kept beside the AI's answer for good. */
     predict: z.literal(true).optional(),
+    /** learn: the child's real trays, big, before Teach: tap a card to move it
+     *  or take it out (with Undo), "All right" per tray (DoodleTrayReview). */
+    review: z.literal(true).optional(),
     /** learn: after the child adds a card to THIS group, ask this yes/no
      *  question ("Does your new triangle point down?"). "Not yet" takes the
      *  card back out so they can draw the one the step asked for. */
@@ -1209,6 +1212,8 @@ export const DoodleConfig = z
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "declare is test-only and needs expects (each slot asks for a shape)", path: ["declare"] });
     if (c.tricky && c.mode !== "test")
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "tricky is test-only", path: ["tricky"] });
+    if (c.review && (c.mode !== "learn" || c.teach !== false))
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "review is a learn step with teach: false (it comes before Teach)", path: ["review"] });
     if (c.predict && c.mode !== "test")
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "predict is test-only (demo always predicts)", path: ["predict"] });
     if (c.confirmAdd !== undefined && (c.mode !== "learn" || ![c.classes[0].id, c.classes[1].id].includes(c.confirmAdd.classId)))

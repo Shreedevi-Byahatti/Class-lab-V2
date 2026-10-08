@@ -160,7 +160,11 @@ export function MemoryNote({ world, a, b }: { world: DoodleWorld; a: DoodleClass
  *  ready-made AI, every later board with the child's own. Read from the
  *  record, never from the lesson number. */
 export function benchOwner(world: DoodleWorld, mode: string): "concy" | "mine" {
-  return mode === "demo" || world.currentModel?.source === "prepared" ? "concy" : "mine";
+  if (mode === "demo") return "concy";
+  // drawing and teaching are always the child's own AI, even before its first
+  // Teach, when the newest model on record is still Concy's from Lesson 1
+  if (mode === "learn") return "mine";
+  return world.currentModel?.source === "prepared" ? "concy" : "mine";
 }
 export const aiNameFor = (owner: "concy" | "mine") => (owner === "concy" ? "Concy's AI" : "Your AI");
 

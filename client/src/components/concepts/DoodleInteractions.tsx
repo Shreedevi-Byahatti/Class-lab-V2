@@ -8,7 +8,7 @@
  *   doodle-match-judge     L1 · three (drawing, guess) cards → matched / did not
  *   doodle-maker-brief     L1 · "I draw … / My world does …" (saved to the ledger)
  *   doodle-guest-question  L1 · pick the question your guest asked (saved)
- *   doodle-shape-sort      L2 · six cards → CIRCLE / TRIANGLE trays (shape, not size)
+ *   doodle-shape-sort      L2 · six cards → ⭕ Circle / 🔺 Triangle trays (shape, not size)
  *   doodle-pair-up         L2 · a drawing + its name = one teaching example
  *   doodle-wake-up         L2 · saved is not taught: press Teach, watch it wake
  *
@@ -200,19 +200,19 @@ const SHAPE_CARDS: ShapeCard[] = [
 function ShapeSort({ onDone }: Props) {
   const s = useSort(SHAPE_CARDS, (c) => c.cls, onDone);
   const tray = (cls: "circle" | "triangle", title: string) => (
-    <button type="button" onClick={() => s.place(cls, "Check the shape, not its size or where it sits.")} aria-label={`Put the card in the ${title} tray`} style={{ ...CARD, flex: 1, minWidth: 160, minHeight: 100, textAlign: "left", cursor: "pointer", borderColor: s.picked ? "#a78bfa" : "#e9e2f7" }}>
+    <button type="button" onClick={() => s.place(cls, "Look at the shape. Which tray?")} aria-label={`Put the card in the ${title} tray`} style={{ ...CARD, flex: 1, minWidth: 160, minHeight: 100, textAlign: "left", cursor: "pointer", borderColor: s.picked ? "#a78bfa" : "#e9e2f7" }}>
       <div style={{ fontWeight: 900, color: INK }}>{title} tray</div>
       <div className="flex flex-wrap gap-1" style={{ marginTop: 6 }}>{SHAPE_CARDS.filter((c) => s.placed[c.id] === cls).map((c) => <Thumb key={c.id} doodle={c.doodle} size={44} ring="#a7f3d0" />)}</div>
     </button>
   );
   return (
     <div className="h-full w-full flex flex-col gap-3 p-3" style={{ overflow: "auto" }}>
-      <div className="flex items-center gap-2 flex-wrap">{PRACTICE}<span style={{ fontWeight: 800, color: MUTED }}>Put each picture with its group. Tap a card, then tap a tray.</span></div>
+      <div className="flex items-center gap-2 flex-wrap">{PRACTICE}<span style={{ fontWeight: 800, color: MUTED }}>Tap a picture. Then tap its tray.</span></div>
       <div className="flex flex-wrap gap-2">
         {SHAPE_CARDS.filter((c) => !s.placed[c.id]).map((c) => <button type="button" key={c.id} aria-label={c.name} onClick={() => s.setPicked(c.id)} style={{ background: "none", border: "none", padding: 0, cursor: "pointer" }}><Thumb doodle={c.doodle} size={64} ring={s.picked === c.id ? "#7c3aed" : undefined} /></button>)}
       </div>
-      <div className="flex gap-3 flex-wrap">{tray("circle", "⭕ CIRCLE")}{tray("triangle", "🔺 TRIANGLE")}</div>
-      {s.done ? <div style={{ fontWeight: 900, color: "#065f46" }}>The label tells the group. Big or small, a circle is a circle.</div>
+      <div className="flex gap-3 flex-wrap">{tray("circle", "⭕ Circle")}{tray("triangle", "🔺 Triangle")}</div>
+      {s.done ? <div style={{ fontWeight: 900, color: "#065f46" }}>All in the right trays! Big or small, a circle is a circle.</div>
         : s.note ? <div role="status" style={{ fontWeight: 800, color: "#9a3412" }}>{s.note}</div> : null}
     </div>
   );

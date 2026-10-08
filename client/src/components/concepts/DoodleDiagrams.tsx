@@ -332,7 +332,7 @@ function ShapeNotSize() {
   );
 }
 
-/** Drawing + name = one teaching example. Neither half teaches alone. */
+/** Drawing + name = one teaching card. Neither half teaches alone. */
 function DrawingPlusName() {
   return (
     <D h={186}>
@@ -349,7 +349,7 @@ function DrawingPlusName() {
         <Card x={362} y={40} s={52} kind="triangle" tag="TRIANGLE" />
         <Mark x={462} y={36} kind="tick" r={11} />
       </g>
-      <g style={fx("ld-rise", 0.58)}><TagPill cx={389} y={146} label="ONE TEACHING EXAMPLE" color={OPEN_GREEN} /></g>
+      <g style={fx("ld-rise", 0.58)}><TagPill cx={389} y={146} label="ONE TEACHING CARD" color={OPEN_GREEN} /></g>
     </D>
   );
 }

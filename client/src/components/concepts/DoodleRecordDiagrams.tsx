@@ -32,9 +32,11 @@ export function useDoodleWorld(projectId?: string): DoodleWorld {
   }, [projects, projectId]);
 }
 
-/** Per lesson: which board's tries to show, and whose Tricky List to count. */
-const CELEBRATE: Record<string, { boards: string[]; owner: "concy" | "mine" }> = {
+/** Per lesson: which board's tries to show, whose Tricky List to count, and
+ *  whether to show the trays the child's AI was taught with. */
+const CELEBRATE: Record<string, { boards: string[]; owner: "concy" | "mine"; trays?: true }> = {
   "doodle-l1-two-jobs": { boards: ["try-your-own-drawing"], owner: "concy" },
+  "doodle-l2-teach-it": { boards: ["first-guesses"], owner: "mine", trays: true },
 };
 
 const mark = (t: Trial) => (t.judgment === "matches" ? "✅" : t.judgment === "unclear" ? "🤷" : "❌");
@@ -59,8 +61,21 @@ function Celebrate({ projectId }: { projectId?: string }) {
     );
   }
   const trickyCount = world.tricky.filter((e) => e.owner === spec.owner).length;
+  const ds = spec.trays ? world.currentDataset : null;
+  const taught = (cls: string) => (ds ? ds.cardIds.filter((id) => ds.labels[id] === cls).map((id) => world.cards.get(id)).filter(Boolean) : []);
   return (
     <div className="flex flex-col gap-2" data-testid="doodle-celebrate">
+      {ds && (
+        <div style={{ ...CARD, display: "flex", flexDirection: "column", gap: 6, alignItems: "center" }} data-testid="doodle-celebrate-trays">
+          <div style={{ fontWeight: 900, fontSize: 16, color: INK }}>🧠 Your AI remembers {ds.cardIds.length} drawings</div>
+          {(["circle", "triangle"] as const).map((cls) => (
+            <div key={cls} className="flex items-center gap-1 flex-wrap justify-center">
+              <span style={{ fontWeight: 900, fontSize: 18, width: 26 }}>{EMOJI[cls]}</span>
+              {taught(cls).map((c) => <PixelThumb key={c!.id} pixels={cardPixels(c!)} size={34} />)}
+            </div>
+          ))}
+        </div>
+      )}
       <div className="flex flex-wrap justify-center gap-2">
         {tries.map((t) => {
           const card = t.cardId ? world.cards.get(t.cardId) : undefined;

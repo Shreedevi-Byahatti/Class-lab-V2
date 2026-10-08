@@ -1414,15 +1414,15 @@
     },
     {
       "id": "doodle-l2-teach-it",
-      "title": "Lesson 2 · Teach With Your Drawings",
-      "subtitle": "A teaching example is a drawing and its name together. You draw eight, press Teach, and try one new drawing.",
+      "title": "Lesson 2 · Teach Your Own AI",
+      "subtitle": "Draw your own teaching cards, check your trays, and press Teach.",
       "ageBand": "1-2",
       "estimatedMinutes": 45,
       "thumbnail": "/tiny/doodle/l2-5.webp",
       "stage": "doodle",
       "sidebarMode": "stepFocus",
       "status": "published",
-      "taskCount": 8,
+      "taskCount": 7,
       "concepts": [
         "guess-then-check",
         "saving-vs-teaching",

@@ -342,7 +342,7 @@ const DOODLE_L1: Onboarding = {
   slides: DOODLE_L1_SLIDES,
   chips: DOODLE_L1_CONCEPT_CHIPS,
   titleEmoji: "🎨",
-  kicker: "Two jobs: written steps, or a learner you show",
+  kicker: "My AI learns from pictures",
   storyLabel: "The Doodle Studio",
   ctaLabel: "Into the studio 🎨",
 };
@@ -350,9 +350,9 @@ const DOODLE_L2: Onboarding = {
   slides: DOODLE_L2_SLIDES,
   chips: DOODLE_L2_CONCEPT_CHIPS,
   titleEmoji: "✏️",
-  kicker: "Your drawings become teaching examples",
+  kicker: "Your drawings become teaching cards",
   storyLabel: "The Doodle Studio",
-  ctaLabel: "Open the bench ✏️",
+  ctaLabel: "Start drawing ✏️",
 };
 
 const doodleDeck = (slides: typeof DOODLE_L3_SLIDES, chips: typeof DOODLE_L3_CONCEPT_CHIPS, titleEmoji: string, kicker: string, ctaLabel: string): Onboarding =>

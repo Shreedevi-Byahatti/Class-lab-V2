@@ -32,7 +32,7 @@
  *   node scripts/vocabulary-check.mjs
  *   node scripts/vocabulary-check.mjs --self-test
  */
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { cohortsFor, readLesson, assertCoverage } from "./lib/quality-cohorts.mjs";
@@ -122,7 +122,7 @@ export function checkExplained(lessons, terms = TERMS, banned = BANNED) {
  * above keeps covering the rest until then. One name per thing ("my AI",
  * "teaching cards"), no adult words at all, short sentences, and a mentor line
  * that fits the two-line bubble in the slide band (ConceptBeats `mentor`). */
-export const REDESIGNED = new Set(["doodle-l1-two-jobs"]);
+export const REDESIGNED = new Set(["doodle-l1-two-jobs", "doodle-l2-teach-it"]);
 /** Mid-rewrite only: a legacy term whose defining lesson has been rewritten
  *  while a later, not-yet-rewritten lesson still uses it. Each entry names the
  *  rewrite that removes it; the list must be empty when the module ships. */
@@ -154,12 +154,24 @@ const CAPTION_WORDS = 10, OTHER_WORDS = 15, MENTOR_CHARS = 110;
 const words = (sentence) => sentence.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
 const sentences = (text) => text.replace(/\*\*/g, "").split(/(?<=[.!?])\s+|\n+/).map((x) => x.trim()).filter(Boolean);
 
-/** PURE over its input: lessons = [{ id, mentor?, tasks }]. */
+/** The story overlay's words live in `<id>-slides.ts`, not the JSON: caption,
+ *  narration and sub string literals, lifted textually (a script cannot import
+ *  through the "@/" alias). Returned as a pseudo-task so the same rules apply. */
+export function slideStrings(src) {
+  const out = [];
+  for (const m of src.matchAll(/\b(caption|narration|sub):\s*(["`])((?:(?!\2)[^\\]|\\.)*)\2/g)) {
+    out.push([`slides.${m[1] === "caption" ? "caption" : "story"}`, m[3].replace(/\$\{[^}]+\}/g, "Concy")]);
+  }
+  return out;
+}
+
+/** PURE over its input: lessons = [{ id, mentor?, tasks, slides? }]. */
 export function checkGrade1(lessons) {
   const errors = [];
   for (const lesson of lessons) {
-    for (const task of lesson.tasks ?? []) {
-      for (const [where, text] of childStrings(task)) {
+    const pseudo = lesson.slides ? [{ id: "story", __strings: lesson.slides }] : [];
+    for (const task of [...pseudo, ...(lesson.tasks ?? [])]) {
+      for (const [where, text] of task.__strings ?? childStrings(task)) {
         if (where === "starterCode") continue;
         for (const [word, fix] of Object.entries(BANNED_G1)) {
           if (new RegExp(`\\b${word}s?\\b`, "i").test(text)) errors.push(`${lesson.id} ${task.id} · ${where}: "${word}" is not a Grade-1 word: ${fix}\n      ${text.slice(0, 90)}`);
@@ -237,6 +249,8 @@ if (process.argv.includes("--self-test")) {
       () => checkGrade1([{ id: "L", tasks: [{ id: "t", instructions: "a b c d e f g h i j k l m n o p." }] }])],
     ["G1: a mentor line too long for the bubble",
       () => checkGrade1([{ id: "L", mentor: { name: "Concy" }, tasks: [{ id: "t", theory: { beats: [{ say: "Short. ".repeat(20) }] } }] }])],
+    ["G1: a banned word on a story slide",
+      () => checkGrade1([{ id: "L", slides: slideStrings('{ caption: "Your picture learner wakes up." }'), tasks: [] }])],
     ["G1: dotted arrows",
       () => checkGrade1([{ id: "L", tasks: [{ id: "t", instructions: "⭕ → … → 🐟" }] }])],
   ];
@@ -259,7 +273,12 @@ if (process.argv.includes("--self-test")) {
 }
 
 assertCoverage();
-const load = (id) => ({ id, ...JSON.parse(readFileSync(join(DIR, `${id}.json`), "utf8")) });
+const load = (id) => {
+  const lesson = { id, ...JSON.parse(readFileSync(join(DIR, `${id}.json`), "utf8")) };
+  const slides = join(DIR, `${id}-slides.ts`);
+  if (existsSync(slides)) lesson.slides = slideStrings(readFileSync(slides, "utf8"));
+  return lesson;
+};
 const legacyTerms = Object.fromEntries(Object.entries(TERMS).filter(([t]) => !(t in WAIVED_DURING_REWRITE)));
 const g12 = checkExplained(ORDER.filter((id) => !REDESIGNED.has(id)).map(load), legacyTerms);
 const g1 = checkGrade1(ORDER.filter((id) => REDESIGNED.has(id)).map(load));

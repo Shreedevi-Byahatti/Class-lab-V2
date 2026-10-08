@@ -27,13 +27,13 @@
     },
     {
       "n": 2,
-      "title": "Teach With Your Drawings",
-      "concept": "A Teaching Example",
-      "summary": "A teaching example is a drawing and its name together. You draw eight, press Teach, and try one new drawing.",
+      "title": "Teach Your Own AI",
+      "concept": "Teaching Cards",
+      "summary": "A teaching card is a picture plus its name. You draw eight, check your trays, press Teach and try its first guesses.",
       "objectives": [
-        "Draw a teaching example and pick its group",
-        "Sort by shape, not size",
-        "Press Teach, then test one new drawing"
+        "Make teaching cards: a picture plus its name",
+        "Check every card before teaching",
+        "Teach your AI and check its first guesses"
       ],
       "status": "open",
       "projectId": "doodle-l2-teach-it"

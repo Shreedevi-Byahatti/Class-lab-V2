@@ -35,6 +35,7 @@ import { GATE_INITIAL, reduceGate, type GateState } from "@/lib/doodle/checkGate
 import { assertedGroup, checkAgreesWithDeclaration, declarationFitsSlot, demoCheckContradicts, demoSummary, testCheckContradicts, undecidedWrongTries } from "@/lib/doodle/benchChecks";
 import { TrickyChip, TrickyDecision, TrickyListModal } from "./DoodleTrickyList";
 import { TeachDesk, type TeachState } from "./DoodleTeachMoment";
+import { TrayReview } from "./DoodleTrayReview";
 import type { DoodleLedger, Judgment } from "@/lib/doodle/types";
 import { DOODLE_LESSON_ORDER, LEARNER_TOOL_NAME } from "@/lib/doodleWorld";
 import { BIG, CARD, ConcySays, GHOST, GREEN, INK, MUTED, MemoryNote, OFF, Pill, PixelThumb, PredictRow, TrialStrip, YouSaidItSaid, aiNameFor, benchOwner, cardPixels, makeApply, modelExamples, refusal, sameSet, type ModeProps } from "./DoodleBenchKit";
@@ -79,7 +80,8 @@ export function DoodleBench({ config, ledger, siblings, onLedger, taskId, onWin,
     <div className="flex items-center gap-3 flex-wrap" style={{ marginBottom: 10, paddingRight: 52 }}>
       <div style={{ fontWeight: 900, fontSize: 18, color: INK }}>🧠 {aiNameFor(owner)}</div>
       {owner === "concy" ? <Pill tone="#9a3412" bg="#ffedd5">Ready-made by Concy</Pill>
-        : world.currentModel ? <Pill tone="#065f46" bg="#d1fae5">Remembers {world.currentDataset?.cardIds.length ?? 0} drawings</Pill>
+        // the child's own model only: Concy's ready-made one is not "theirs"
+        : world.currentModel?.source === "child" ? <Pill tone="#065f46" bg="#d1fae5">Remembers {world.currentDataset?.cardIds.length ?? 0} drawings</Pill>
         : <Pill tone="#6b7280" bg="#f3f4f6">💤 Not taught yet</Pill>}
       {showList && <TrickyChip count={trickyHere.length} onOpen={() => setListOpen(true)} />}
       {goal && <span style={{ fontSize: 13.5, fontWeight: 700, color: MUTED }}>🎯 {goal}</span>}
@@ -92,7 +94,7 @@ export function DoodleBench({ config, ledger, siblings, onLedger, taskId, onWin,
     // audit", the "Next →" door) was rendering underneath it, cut in half.
     <div className="w-full h-full" style={{ overflow: "auto", padding: 12, paddingBottom: 56, background: "#f7f3ff", fontFamily: "inherit" }}>
       {header}
-      {config.mode === "learn" && <LearnMode {...mp} />}
+      {config.mode === "learn" && (config.review ? <TrayReview {...mp} /> : <LearnMode {...mp} />)}
       {config.mode === "test" && <TestMode {...mp} />}
       {config.mode === "demo" && <DemoMode {...mp} />}
       {config.mode === "evidence" && <EvidenceMode {...mp} />}
@@ -389,7 +391,7 @@ function TestMode({ config, ledger, world, apply, a, b, classOrder, classOf, win
                 ? <YouSaidItSaid predicted={predicted ?? null} returned={verdict.classId} classOf={classOf} aiName={ai} />
                 : <div style={{ fontWeight: 900, fontSize: 17, color: INK }}>{ai} says: {got?.emoji} {got?.label}</div>}
               <div className="flex items-center gap-2" style={{ fontSize: 13.5, fontWeight: 700, color: MUTED }}>
-                Closest memory: {nearest ? <PixelThumb pixels={cardPixels(nearest)} size={44} title="the memory card that won" /> : "?"}
+                {ai === "Your AI" ? "It picked this card from your trays:" : "It picked this card:"} {nearest ? <PixelThumb pixels={cardPixels(nearest)} size={44} title="the card it picked" /> : "?"}
               </div>
               {/* with a prediction beside it, "match" was ambiguous: match what I said, or what I drew? */}
               <div style={{ fontWeight: 800, fontSize: 14, color: MUTED }}>{config.predict ? `Look at your drawing. Is ${aiIn} right?` : "Does that match your drawing? A guess can be wrong."}</div>

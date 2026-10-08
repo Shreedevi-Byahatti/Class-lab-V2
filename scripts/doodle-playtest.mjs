@@ -73,34 +73,44 @@ const zigzagPts = [[0.1, 0.6], [0.25, 0.3], [0.4, 0.6], [0.55, 0.3], [0.7, 0.6],
 const btn = (re) => page.getByRole("button", { name: re });
 const text = (re) => page.getByText(re).first();
 
-// ── 1. LEARN, save-only step (L2 s3): 2 + 2, Teach absent ──────────────────
-await open("draw-two-and-two");
+// ── 1. LEARN, save-only step (L2 "Draw teaching cards"): 4 + 4, no Teach ────
+await open("draw-teaching-cards");
 await page.getByRole("button", { name: "reset ledger" }).click();
-await open("draw-two-and-two");
+await open("draw-teaching-cards");
 check("learn: Add-to is disabled with a blank pad", await btn(/Put it in the Circle tray/).isDisabled());
 await stroke("doodle-pad", circlePts(0.5, 0.5, 0.3));
 check("learn: Add-to enables once there is ink", !(await btn(/Put it in the Circle tray/).isDisabled()));
 await btn(/Put it in the Circle tray/).click();
-await stroke("doodle-pad", circlePts(0.52, 0.48, 0.22)); await btn(/Put it in the Circle tray/).click();
-await stroke("doodle-pad", trianglePts()); await btn(/Put it in the Triangle tray/).click();
-await stroke("doodle-pad", trianglePts(0.5, 0.55, 0.26, -Math.PI / 2 + 0.2)); await btn(/Put it in the Triangle tray/).click();
+for (const pts of [circlePts(0.52, 0.48, 0.22), circlePts(0.45, 0.5, 0.33), circlePts(0.55, 0.52, 0.2)]) { await stroke("doodle-pad", pts); await btn(/Put it in the Circle tray/).click(); }
+for (const pts of [trianglePts(), trianglePts(0.5, 0.55, 0.26, -Math.PI / 2 + 0.2), trianglePts(0.5, 0.56, 0.34, -Math.PI / 2 - 0.15), trianglePts(0.48, 0.55, 0.24)]) { await stroke("doodle-pad", pts); await btn(/Put it in the Triangle tray/).click(); }
 await page.waitForTimeout(200);
-check("learn: both trays read full at 2", (await page.getByText("✓ 2").count()) === 2, `${await page.getByText("✓ 2").count()} trays`);
+check("learn: both trays read full at 4", (await page.getByText("✓ 4").count()) === 2, `${await page.getByText("✓ 4").count()} trays`);
 check("learn: a save-only step has NO Teach button", (await page.getByTestId("doodle-teach").count()) === 0);
-check("learn: save-only step wins at 2 + 2", wins.includes("draw-two-and-two"));
-await shot("l2-s3-two-and-two");
+check("learn: save-only step wins at 4 + 4", wins.includes("draw-teaching-cards"));
+await shot("l2-draw-teaching-cards");
 
-// ── 2. LEARN with Teach (L2 s5): 4 + 4 on the SAME ledger ──────────────────
-await open("four-and-four-teach");
-check("learn: the 2 + 2 carried into the next step", (await page.getByText("2 of 4").count()) === 2, `${await page.getByText("2 of 4").count()} trays at 2 of 4`);
-check("learn: Teach is asleep before 4 and 4", await page.getByTestId("doodle-teach").isDisabled());
-await stroke("doodle-pad", circlePts(0.45, 0.5, 0.33)); await btn(/Put it in the Circle tray/).click();
-await stroke("doodle-pad", circlePts(0.55, 0.52, 0.2)); await btn(/Put it in the Circle tray/).click();
-await stroke("doodle-pad", trianglePts(0.5, 0.56, 0.34, -Math.PI / 2 - 0.15)); await btn(/Put it in the Triangle tray/).click();
-await stroke("doodle-pad", trianglePts(0.48, 0.55, 0.24)); await btn(/Put it in the Triangle tray/).click();
-await page.waitForTimeout(200);
+// ── 1b. REVIEW (L2 "Look at your trays"): the real cards, move / undo / confirm
+await open("look-at-your-trays");
+const trayCount = async (id) => page.getByTestId(`doodle-review-${id}`).getByTestId("doodle-review-card").count();
+check("review: the child's own 4 + 4 cards are shown", (await trayCount("circle")) === 4 && (await trayCount("triangle")) === 4);
+check("review: not done before both trays are checked", !wins.includes("look-at-your-trays"));
+await page.getByTestId("doodle-review-circle").getByTestId("doodle-review-card").first().click();
+await btn(/^Move to 🔺 Triangle$/).click(); await page.waitForTimeout(200);
+check("review: a card moves to the other tray", (await trayCount("circle")) === 3 && (await trayCount("triangle")) === 5);
+check("review: a short tray offers a pad to draw one more", (await page.getByTestId("doodle-review-draw").count()) === 1);
+check("review: a short tray cannot be called all right", await page.getByTestId("doodle-review-ok-circle").isDisabled());
+await page.getByTestId("doodle-review-undo").click(); await page.waitForTimeout(200);
+check("review: Undo puts it back", (await trayCount("circle")) === 4 && (await trayCount("triangle")) === 4 && (await page.getByTestId("doodle-review-draw").count()) === 0);
+await page.getByTestId("doodle-review-ok-circle").click();
+await page.getByTestId("doodle-review-ok-triangle").click(); await page.waitForTimeout(200);
+check("review: both trays checked wins the step", wins.includes("look-at-your-trays"));
+await shot("l2-look-at-your-trays");
+
+// ── 2. TEACH (L2 "Teach!"): the trays carried in, the moment plays ───────────
+await open("teach-it");
+check("learn: the 4 + 4 carried into the Teach step", (await page.getByText("✓ 4").count()) === 2, `${await page.getByText("✓ 4").count()} full trays`);
 check("learn: Teach wakes up at 4 and 4", !(await page.getByTestId("doodle-teach").isDisabled()));
-check("learn: not won before Teach", !wins.includes("four-and-four-teach"));
+check("learn: not won before Teach", !wins.includes("teach-it"));
 check("teach moment: the AI box is asleep before Teach", (await page.getByTestId("doodle-teach-moment").getAttribute("data-lit")) === "0");
 await page.getByTestId("doodle-teach").click();
 await page.waitForTimeout(500);
@@ -110,11 +120,11 @@ check("teach moment: the box stays dark while they fly", (await page.getByTestId
 await page.waitForTimeout(2200);
 check("teach moment: the lamp lights and Concy says what it remembers", (await page.getByTestId("doodle-teach-moment").getAttribute("data-lit")) === "1" && /Your AI remembers 8 drawings!/.test(await page.getByTestId("doodle-teach-concy").innerText()));
 check("learn: Teach freezes a model — header says it remembers 8", (await text(/Remembers 8 drawings/).count()) === 1);
-check("learn: Teach step wins only after Teach", wins.includes("four-and-four-teach"));
-await shot("l2-s5-taught");
+check("learn: Teach step wins only after Teach", wins.includes("teach-it"));
+await shot("l2-taught");
 
-// ── 3. TEST on the child's OWN model (L2 s6) ────────────────────────────────
-await open("one-new-drawing");
+// ── 3. TEST on the child's OWN model (L2 "First guesses", 2 tries) ─────────
+await open("first-guesses");
 check("test: Guess is disabled with a blank pad", await page.getByTestId("doodle-guess").isDisabled());
 await stroke("doodle-test-pad", trianglePts(0.5, 0.55, 0.3, -Math.PI / 2 + 0.1));
 check("predict: Guess waits for 'What will your AI say?'", (await page.getByTestId("doodle-predict").count()) === 1 && (await page.getByTestId("doodle-guess").isDisabled()));
@@ -130,8 +140,8 @@ else { await btn(/Not what I drew/).click(); await btn(/Triangle$/).click(); }
 await page.waitForTimeout(300);
 await decide(false);
 const strip = await page.getByTestId("doodle-trials").innerText();
-check("test: the judgment is recorded in the trial strip", /You said ⭕ · It said .* · (✅ matched|❌ did not match)/.test(strip), strip.replace(/\n/g, " | ").slice(0, 120));
-check("test: step wins after one judged fresh test", wins.includes("one-new-drawing"));
+check("test: the judgment is recorded in the trial strip", /You said ⭕ · It said .* · (✅ matched|❌ did not match)/.test(strip) && /It picked this card from your trays/.test(verdict), strip.replace(/\n/g, " | ").slice(0, 120));
+check("test: one try of two does not finish the step", !wins.includes("first-guesses"));
 // Neither on an outside-group drawing, then check the strip
 await stroke("doodle-test-pad", zigzagPts);
 await guessNow();
@@ -145,6 +155,7 @@ check("tricky: a wrong try asks 'Add to my Tricky List?'", (await page.getByTest
 check("tricky: Guess waits for the decision", (await page.getByTestId("doodle-guess").count()) === 0);
 await decide(true);
 check("tricky: the chip counts the entry", /Tricky List · [1-9]/.test(await page.getByTestId("doodle-tricky-chip").innerText()));
+check("test: two judged tries, every wrong one decided, wins the step", wins.includes("first-guesses"));
 await page.getByTestId("doodle-tricky-chip").click();
 check("tricky: the list shows the drawing as 'Not one of its shapes'", /Not one of its shapes/.test(await page.getByTestId("doodle-tricky-list").innerText()));
 await btn(/^Close$/).click(); await page.waitForTimeout(100);

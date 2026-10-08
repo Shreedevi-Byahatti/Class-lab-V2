@@ -1470,55 +1470,48 @@
     "id": "doodle-l2-teach-it",
     "tasks": [
       {
-        "id": "your-examples",
+        "id": "picture-and-name",
         "conceptIds": [
           "teaching-example"
         ]
       },
       {
-        "id": "sort-the-cards",
+        "id": "draw-teaching-cards",
         "conceptIds": [
           "teaching-example"
         ]
       },
       {
-        "id": "draw-two-and-two",
+        "id": "look-at-your-trays",
         "conceptIds": [
           "teaching-example"
         ]
       },
       {
-        "id": "look-before-teaching",
-        "conceptIds": [
-          "saving-vs-teaching"
-        ]
-      },
-      {
-        "id": "four-and-four-teach",
+        "id": "teach-it",
         "conceptIds": [
           "teaching-example",
           "saving-vs-teaching"
         ]
       },
       {
-        "id": "one-new-drawing",
+        "id": "first-guesses",
         "conceptIds": [
           "guess-then-check"
         ]
       },
       {
-        "id": "exit-check",
+        "id": "quick-check",
         "conceptIds": [
-          "guess-then-check",
           "saving-vs-teaching",
-          "teaching-example"
+          "teaching-example",
+          "guess-then-check"
         ]
       },
       {
-        "id": "first-model",
+        "id": "my-first-ai",
         "conceptIds": [
           "teaching-example",
-          "saving-vs-teaching",
           "guess-then-check"
         ]
       }
