@@ -1708,7 +1708,10 @@ export function ProjectWorkspacePage() {
   useEffect(() => {
     // teacherNote counts as key content too: a solution-less step with only a
     // facilitation note still shows the 🗝️ (the popover then holds just the note).
-    if (!lesson?.tasks?.some((t) => t.intendedSolution || t.teacherNote)) return;
+    // So do solutionBlocks / teacherKey: they ARE what the BlockLab key shows, and
+    // a block lesson with neither intendedSolution nor teacherNote (the
+    // Times-Table Machine) otherwise never got its key. No other lesson flips.
+    if (!lesson?.tasks?.some((t) => t.intendedSolution || t.teacherNote || (t as { solutionBlocks?: unknown }).solutionBlocks || (t as { teacherKey?: unknown }).teacherKey)) return;
     if (isStudentSession()) return;
     if (computeBypass()) { setTeacherKeyAllowed(true); return; }
     let alive = true;
