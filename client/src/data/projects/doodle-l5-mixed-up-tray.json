@@ -491,7 +491,7 @@
           "classId": "triangle",
           "question": "Does it point down?",
           "yes": "▽ Yes, down",
-          "no": "△ No, up"
+          "no": "△ No, up", "direction": "down"
         },
         "classes": [
           {

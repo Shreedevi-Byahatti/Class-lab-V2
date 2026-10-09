@@ -16,7 +16,7 @@ const puzzles={
   ],
   jobs:[
     {question:'A visitor wants spoken words turned into writing. Which AI fits?',pictures:['◯ △','🎙'],choices:['Picture AI','Speech AI'],answer:1,why:'Different AI tools do different jobs. Speech AI works with spoken words.'},
-    {question:'Our booth knows Circle and Triangle. Has it learned Banana?',pictures:['✓','?'],choices:['Yes, it knows every name','No, it has only two names'],answer:1,why:'Learning two shape names does not teach the AI every other name.'},
+    {question:'Our booth knows Circle and Triangle. Has it learned Banana?',pictures:['🍌','◯ △'],choices:['Yes, it knows every name','No, it has only two names'],answer:1,why:'Learning two shape names does not teach the AI every other name.'},
   ],
 };
 function PredictPractice({onDone,onMentorText}:Omit<Props,'activity'>) {

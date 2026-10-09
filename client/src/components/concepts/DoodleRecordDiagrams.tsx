@@ -228,7 +228,7 @@ function ExpoCelebrate({ world }: { world: DoodleWorld }) {
   const star = list.find((e) => e.starred);
   const starCard = star ? world.cards.get(star.cardId) : undefined;
   const plan = world.plan;
-  const parts = [n("fixed") && `${n("fixed")} fixed ✅`, n("outside") && `${n("outside")} it doesn't know 🚫`, n("tricky") && `${n("tricky")} still tricky 🤔`].filter(Boolean).join(", ");
+  const parts = [n("fixed") && `${n("fixed")} fixed ✅`, n("outside") && `${n("outside")} it doesn't know 🚫`, n("tricky") && `${n("tricky")} tricky 🤔`].filter(Boolean).join(", ");
   return (
     <div className="flex flex-col gap-2 items-center" data-testid="doodle-celebrate">
       {plan && (

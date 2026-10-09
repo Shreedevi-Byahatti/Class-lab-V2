@@ -33,6 +33,7 @@ import type { Stroke } from "@/lib/trainer/raster";
 import { rasterize } from "@/lib/trainer/raster";
 import { classify, type Verdict } from "@/lib/trainer/engine";
 import { strokesToPixels, isBlank, inputHash } from "@/lib/trainer/strokes";
+import { triangleDirection } from "@/lib/doodle/direction";
 import { packPixels } from "@/lib/trainer/pack64";
 import { getPack } from "@/lib/trainer/packs";
 import type { DoodleConfig } from "@/data/projects/schema";
@@ -187,6 +188,12 @@ function LearnMode({ config, ledger, world, apply, a, b, classOrder, classOf, wi
   };
   const answer = (yes: boolean) => {
     if (!asking) return;
+    // a "yes" on a drawing that clearly points another way: take it back out
+    const want = config.confirmAdd?.direction;
+    const card = world.cards.get(asking);
+    const px = want && card ? cardPixels(card) : null;
+    const seen = px ? triangleDirection(px) : null;
+    if (yes && want && seen && seen !== want) { apply(retireCard(ledger, asking)); setNote(`This one points ${seen}. Draw one that points ${want}.`); setAsking(null); return; }
     if (!yes) { apply(retireCard(ledger, asking)); setNote("Taken back out. Draw the one the step asks for, then add it."); }
     setAsking(null);
   };
@@ -458,7 +465,7 @@ function TestMode({ config, ledger, world, apply, a, b, classOrder, classOf, win
           {!drawingReady ? <><GuessWindow label={ai}/><button type="button" className="play-button" disabled={blank} onClick={() => setDrawingReady(true)}>Drawing ready →</button></> : !verdict ? <>
             {config.declare && <div className="activity-actions">{declareBtn(a.id, `${a.emoji} ${a.label}`)}{declareBtn(b.id, `${b.emoji} ${b.label}`)}{declareBtn("outside", "Something else")}</div>}
             {slotNote && <div role="status">{slotNote}</div>}
-            {config.directions && !directionChecked && <div className="reference-direction"><ReferencePicture kind={config.directions[judged]==="down"?"down":"right"}/><p>Does your drawing point {config.directions[judged]==="down"?"down":"a different way"}?</p><button className="play-button" onClick={()=>setDirectionChecked(true)}>Yes, I checked the direction</button><button className="play-link" onClick={()=>{setStrokes([]);newTry();}}>No, redraw it</button></div>}
+            {config.directions && !directionChecked && <div className="reference-direction"><ReferencePicture kind={config.directions[judged]==="down"?"down":"right"}/><p>Does your drawing point {config.directions[judged]==="down"?"down":"a different way"}?</p><button className="play-button" onClick={()=>{const want=config.directions![judged];const seen=triangleDirection(pixels);if(seen&&(want==="down"?seen!=="down":seen==="up")){setNote(want==="down"?`This one points ${seen}. Redraw it pointing down.`:"This one points up. Redraw it pointing a new way.");return;}setNote(null);setDirectionChecked(true);}}>Yes, I checked the direction</button><button className="play-link" onClick={()=>{setStrokes([]);newTry();}}>No, redraw it</button></div>}
             {needPredict ? <PictureChoices onPick={setPredicted}/> : <>{config.predict && <PredictionToken value={predicted}/>}<button type="button" data-testid="doodle-guess" className="play-button" disabled={!slotOpen || (!!config.directions && !directionChecked)} onClick={guess}>Guess!</button></>}
             <button type="button" className="play-link" onClick={newTry}>Change my drawing</button>
           </> : <div className="activity-question" data-testid="doodle-verdict">

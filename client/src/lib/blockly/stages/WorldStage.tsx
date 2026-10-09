@@ -90,6 +90,8 @@ export const WorldStage = forwardRef<MazeStageRef, Props>(function WorldStage({ 
   const [listening, setListening] = useState(false);
   /** a check-mode test just showed this run's rule is empty: "Snap…" is not done */
   const [emptyRule, setEmptyRule] = useState(false);
+  /** live: a guess is on screen, waiting for the child's ✅ ❌ 🚫 */
+  const [judging, setJudging] = useState(false);
   const busyRef = useRef(false);
   const [busy, setBusy] = useState(false);
   const tracesRef = useRef<Trace[]>([]);
@@ -265,6 +267,7 @@ export const WorldStage = forwardRef<MazeStageRef, Props>(function WorldStage({ 
   const current = won ? steps.length
     : config.mode === "check" ? (listening && !emptyRule ? 2 : 0)
     : !listening ? 0
+    : judging ? 2
     : liveDone >= need && caughtRef.current < catchesNeeded ? 3 : 1;
 
   return (
@@ -306,7 +309,7 @@ export const WorldStage = forwardRef<MazeStageRef, Props>(function WorldStage({ 
         {msg && !liveMsg && <div role="status" data-testid="world-msg" style={{ ...CARD, padding: "8px 10px", fontWeight: 900, fontSize: 15, color: msg.tone === "good" ? "#065f46" : "#9a3412", background: msg.tone === "good" ? "#ecfdf5" : "#fff7ed", borderColor: msg.tone === "good" ? "#6ee7b7" : "#fdba74" }}>{msg.text}</div>}
         {config.mode === "check"
           ? <TestButtons labels={testLabels} classOf={classOf} listening={listening} busy={busy} emit={emit} setMsg={setMsg} />
-          : <LiveBench config={config} projectId={projectId} taskId={taskId} fold={fold} classOrder={classOrder} classOf={classOf} listening={listening} busy={busy} emit={emit} onCaught={onCaught} setMsg={setMsg} />}
+          : <LiveBench config={config} projectId={projectId} taskId={taskId} fold={fold} classOrder={classOrder} classOf={classOf} listening={listening} busy={busy} emit={emit} onCaught={onCaught} setMsg={setMsg} onJudging={setJudging} />}
       </div>
     </div>
   );
@@ -354,15 +357,17 @@ function TestButtons({ labels, classOf, listening, busy, emit, setMsg }: {
 }
 
 /* ── live steps: draw → Guess → ✅ / ❌ / 🚫 ───────────────────────────── */
-function LiveBench({ config, projectId, taskId, fold, classOrder, classOf, listening, busy, emit, onCaught, setMsg }: {
+function LiveBench({ config, projectId, taskId, fold, classOrder, classOf, listening, busy, emit, onCaught, setMsg, onJudging }: {
   config: WorldConfig; projectId: string; taskId: string; fold: DoodleWorld; classOrder: string[];
   classOf: (id: string | null | undefined) => WorldConfig["classes"][number] | null;
-  listening: boolean; busy: boolean; emit: (e: GateEmit) => void; onCaught: () => void; setMsg: (m: Msg) => void;
+  listening: boolean; busy: boolean; emit: (e: GateEmit) => void; onCaught: () => void; setMsg: (m: Msg) => void; onJudging: (judging: boolean) => void;
 }) {
   const examples = useMemo(() => modelExamples(fold), [fold]);
   const model = fold.currentModel;
   const [strokes, setStrokes] = useState<Stroke[]>([]);
   const [verdict, setVerdict] = useState<Verdict | null>(null);
+  // the rail's "Do this" line follows the bench: "Is it right?" while a guess waits
+  useEffect(() => { onJudging(!!verdict); }, [verdict, onJudging]);
   const [gate, setGate] = useState<GateState>(GATE_INITIAL);
   const [hint, setHint] = useState<string | null>(null);
   // a guest's drawing (a friend's turn) is recorded as theirs, not the child's
@@ -382,7 +387,14 @@ function LiveBench({ config, projectId, taskId, fold, classOrder, classOf, liste
   const drawn = useMemo(() => strokesToPixels(strokes), [strokes]);
   const pixels = picked?.pixels ?? drawn;
   const blank = !picked && (strokes.length === 0 || isBlank(drawn));
-  const clear = () => { setVerdict(null); setHint(null); setGate((g) => reduceGate(g, { type: "strokes-changed" }).state); };
+  // What the child says they drew, asked AFTER Guess and BEFORE the AI's answer
+  // shows: a class id, null = something else, undefined = not asked yet. It is
+  // the truth the gate checks ❌/✅/🚫 against. Without it a ❌ on a RIGHT guess
+  // was praised as a catch and saved the drawing as the other shape. A Tricky
+  // List card already knows its truth, so it is never asked.
+  const [declared, setDeclared] = useState<string | null | undefined>(undefined);
+  const needDeclare = !!verdict && !(picked && "truth" in picked) && declared === undefined;
+  const clear = () => { setVerdict(null); setHint(null); setDeclared(undefined); setGate((g) => reduceGate(g, { type: "strokes-changed" }).state); };
 
   const guess = () => {
     if (!model || examples.length === 0 || blank) return;
@@ -392,8 +404,8 @@ function LiveBench({ config, projectId, taskId, fold, classOrder, classOf, liste
     setGate((g) => reduceGate(g, { type: "guessed", id: `${taskId}:${Date.now()}`, label: v.classId }).state);
   };
   const judge = (kind: "use" | "reject" | "neither") => {
-    if (!verdict || !model) return;
-    const truth = picked?.truth;
+    if (!verdict || !model || needDeclare) return;
+    const truth = picked && "truth" in picked ? picked.truth : declared;
     const r = kind === "use" ? reduceGate(gate, { type: "confirm-use", truth }) : kind === "reject" ? reduceGate(gate, { type: "reject", truth }) : reduceGate(gate, { type: "neither", truth });
     if (r.blocked === "incorrect-judgment") {
       setHint("Look at the drawing. Check again.");
@@ -409,7 +421,7 @@ function LiveBench({ config, projectId, taskId, fold, classOrder, classOf, liste
     let judgment: Judgment = r.judgment.outcome;
     let corrected: string | null = null;
     if (kind === "reject") {
-      const truth = picked && "truth" in picked ? picked.truth : classOrder.find((c) => c !== verdict.classId);
+      const truth = picked && "truth" in picked ? picked.truth : declared !== undefined ? declared : classOrder.find((c) => c !== verdict.classId);
       if (truth == null) judgment = "neither";
       else corrected = truth;
     }
@@ -426,7 +438,7 @@ function LiveBench({ config, projectId, taskId, fold, classOrder, classOf, liste
     else if (kind !== "use") { if (listening) onCaught(); else setMsg({ tone: "fix", text: "Press ▶ first. Then catch it again." }); }
     else if (r.blocked === "not-listening") setMsg({ tone: "fix", text: "Press ▶ first." });
     else if (r.blocked === "busy") setMsg({ tone: "fix", text: "Wait for the world to finish." });
-    setStrokes([]); setVerdict(null); setPicked(null); setHint(null);
+    setStrokes([]); setVerdict(null); setPicked(null); setHint(null); setDeclared(undefined);
   };
   const got = classOf(verdict?.classId);
   // on a tablet the answer buttons land below the rail's fold: bring them in
@@ -503,6 +515,16 @@ function LiveBench({ config, projectId, taskId, fold, classOrder, classOf, liste
             {cardRow("Or a drawing a visitor made:", visitor, "world-visitor")}
           </>
         ) : (
+          needDeclare ? (
+          <div ref={verdictRef} className="flex flex-col gap-2" data-testid="doodle-declare">
+            <div style={{ fontWeight: 900, fontSize: 17, color: INK }}>What did you draw?</div>
+            <div className="flex flex-col gap-2">
+              <button type="button" data-testid="world-declare-a" style={GHOST} onClick={() => setDeclared(classOrder[0])}>{classOf(classOrder[0])?.emoji} {classOf(classOrder[0])?.label}</button>
+              <button type="button" data-testid="world-declare-b" style={GHOST} onClick={() => setDeclared(classOrder[1])}>{classOf(classOrder[1])?.emoji} {classOf(classOrder[1])?.label}</button>
+              <button type="button" data-testid="world-declare-outside" style={GHOST} onClick={() => setDeclared(null)}>✨ Something else</button>
+            </div>
+          </div>
+          ) : (
           <div ref={verdictRef} className="flex flex-col gap-2" data-testid="doodle-verdict">
             <div style={{ fontWeight: 900, fontSize: 17, color: INK }}>{model.source === "prepared" ? "Concy’s practice AI" : "Your AI"} says: {got?.emoji} {got?.label}</div>
             <div style={{ fontWeight: 800, fontSize: 14, color: MUTED }}>Is it right?</div>
@@ -513,6 +535,7 @@ function LiveBench({ config, projectId, taskId, fold, classOrder, classOf, liste
               <button type="button" data-testid="world-neither" style={GHOST} onClick={() => judge("neither")}>🚫 Neither</button>
             </div>
           </div>
+          )
         )}
       </div>
     </div>
