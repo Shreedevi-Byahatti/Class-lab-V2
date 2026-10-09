@@ -1,0 +1,607 @@
+[
+  {
+    "number": 6,
+    "title": "The Sneaky Wrong Card",
+    "question": "How can a wrong teaching name change an AI answer?",
+    "prerequisites": "L5: teach again and compare the same tests.",
+    "evidence": "An inspected teaching collection and an honest repair comparison.",
+    "steps": [
+      {
+        "id": "names-matter",
+        "title": "Names guide guesses",
+        "minutes": 4,
+        "beats": [
+          "Story: Concy suspects a wrong teaching name.",
+          "A picture and its saved name form a teaching example.",
+          "A triangle saved as Circle can mislead this AI.",
+          "Try diagnosing a practice pair."
+        ],
+        "activity": "Choose the wrong name, then explain why.",
+        "evidence": "Correct diagnosis plus shape-based reason."
+      },
+      {
+        "id": "paper-name-detectives",
+        "title": "Paper name detectives",
+        "minutes": 4,
+        "beats": [
+          "Prepare four paper shapes and two named spaces.",
+          "Partner secretly puts one in the wrong space; solo: turn away then check.",
+          "Name each picture before checking its space.",
+          "Debrief: neatness and names are different."
+        ],
+        "activity": "Unplugged: find and move one wrong-name card.",
+        "evidence": "Child explains the mismatch without judging drawing skill."
+      },
+      {
+        "id": "wobbly-or-wrong",
+        "title": "Wobbly or wrong?",
+        "minutes": 4,
+        "beats": [
+          "Story: a hand-drawn shape need not be perfect.",
+          "Three sides and corners still identify a triangle.",
+          "A scribble is not a clear example of either shape.",
+          "Try keep, move or take out."
+        ],
+        "activity": "Classify four pictured teaching examples.",
+        "evidence": "Correctly distinguishes harmless variation, wrong name and unclear example."
+      },
+      {
+        "id": "find-the-sneaky-card",
+        "title": "Find the sneaky card",
+        "minutes": 6,
+        "beats": [
+          "Inspect Concy’s separate practice collection.",
+          "Run the three prepared tests.",
+          "Find, move, then Teach: moving alone is not teaching.",
+          "Run the same tests and compare."
+        ],
+        "activity": "Debug: real local classifier, sequential run/find/move/teach/retest.",
+        "evidence": "Before and after computed from the same test pixels; child work unchanged."
+      },
+      {
+        "id": "concy-quick-quiz",
+        "title": "Concy’s quick quiz",
+        "minutes": 3,
+        "beats": [
+          "Why can a wrong name matter?",
+          "Is a slightly wobbly triangle automatically wrong?",
+          "Does moving alone update the AI?"
+        ],
+        "activity": "Native three-question quiz.",
+        "evidence": "Eight total quiz questions across two touchpoints."
+      },
+      {
+        "id": "check-your-trays",
+        "title": "Check your trays",
+        "minutes": 5,
+        "beats": [
+          "Story: now inspect your own collection.",
+          "Say the shape before seeing its saved name.",
+          "Keep, move or remove; look again reverses a choice.",
+          "Save a clean collection; teach changes again."
+        ],
+        "activity": "Inspect every actual card; explicitly named practice fallback.",
+        "evidence": "Audit count and changed collection persist; minimum viable groups protected."
+      },
+      {
+        "id": "test-after-check",
+        "title": "Try fresh drawings",
+        "minutes": 4,
+        "beats": [
+          "A corrected collection still needs checking.",
+          "Make one new circle and one new triangle.",
+          "Name, guess and judge each drawing."
+        ],
+        "activity": "Two fresh drawn tests.",
+        "evidence": "Actual checked trials, no promised perfect outcome."
+      },
+      {
+        "id": "repair-sequence",
+        "title": "Explain your repair",
+        "minutes": 5,
+        "beats": [
+          "Changed names are a hypothesis about a problem.",
+          "Compare saved answers with the shapes.",
+          "A correct answer on these tests is not a forever promise."
+        ],
+        "activity": "Inspect the fresh records; explain why checking remains necessary.",
+        "evidence": "Evidence-linked explanation."
+      },
+      {
+        "id": "share-the-rule",
+        "title": "Show a careful check",
+        "minutes": 3,
+        "beats": [
+          "Explain picture, name and Teach to a partner.",
+          "Use a kept or moved card as an example."
+        ],
+        "activity": "Teacher-facilitated explain-back with visual prompts.",
+        "evidence": "Child can explain why wobbly is not the same as wrong."
+      },
+      {
+        "id": "quick-check",
+        "title": "Final check",
+        "minutes": 4,
+        "beats": [
+          "Wrong saved name",
+          "Move then Teach",
+          "Wobbly versus unclear",
+          "Fresh testing",
+          "Bounded conclusion"
+        ],
+        "activity": "Native five-question quiz.",
+        "evidence": "Applies taught ideas, plausible misconceptions."
+      },
+      {
+        "id": "trays-checked",
+        "title": "What we learned",
+        "minutes": 3,
+        "beats": [
+          "Illustrated payoff: the collection was checked.",
+          "Answer the central question.",
+          "Three capabilities: inspect, repair, test.",
+          "Illustrated hook: a guest brings an unfamiliar shape."
+        ],
+        "activity": "Earned recap using real work.",
+        "evidence": "No invented moves or perfect results."
+      }
+    ],
+    "slowPath": "Use prepared practice pictures where offered; teacher models one example. Preserve all core checking steps.",
+    "fastPath": "Explain a different possible result to a partner; do not require extra work for progression."
+  },
+  {
+    "number": 7,
+    "title": "Things It Never Learned",
+    "question": "What should we do when neither AI name fits?",
+    "prerequisites": "L1 introduced Neither; this lesson deepens its use and limits.",
+    "evidence": "Three outside-shape records and a clear human checking rule.",
+    "steps": [
+      {
+        "id": "two-answers-only",
+        "title": "Two names, more shapes",
+        "minutes": 4,
+        "beats": [
+          "Story: a guest brings a cloud.",
+          "This AI chooses between its two taught names.",
+          "A guess does not make a cloud a circle.",
+          "Neither is a human judgment, not a new AI class."
+        ],
+        "activity": "Sort pictured circle, triangle, cloud and star one at a time.",
+        "evidence": "Names only shapes that fit; correctly uses Neither."
+      },
+      {
+        "id": "paper-two-names",
+        "title": "Paper two-name game",
+        "minutes": 4,
+        "beats": [
+          "Two name cards, plus cloud/star drawings.",
+          "Partner may choose only Circle or Triangle.",
+          "Checker can say Neither; swap roles or play both alone.",
+          "Debrief: a limited menu cannot name every drawing."
+        ],
+        "activity": "Unplugged role game.",
+        "evidence": "Distinguishes restricted AI output from human checking."
+      },
+      {
+        "id": "neither-or-unsure",
+        "title": "Neither or not sure?",
+        "minutes": 4,
+        "beats": [
+          "A clear star is neither taught shape.",
+          "A hard-to-see sketch needs another look.",
+          "Not sure and Neither mean different things."
+        ],
+        "activity": "Three-case practice: clear taught shape, clear outside shape, unclear sketch.",
+        "evidence": "Does not equate uncertainty with outside-group."
+      },
+      {
+        "id": "you-decide",
+        "title": "Fix the guest check",
+        "minutes": 6,
+        "beats": [
+          "Practice checker accepted a wrong answer.",
+          "Compare shape and returned name.",
+          "For a taught shape choose its true name; for a cloud choose Neither.",
+          "Check the repaired decisions."
+        ],
+        "activity": "Debug three pictured guest decisions.",
+        "evidence": "Corrected answer must name the actual shape."
+      },
+      {
+        "id": "concy-quick-quiz",
+        "title": "Concy’s quick quiz",
+        "minutes": 3,
+        "beats": [
+          "Possible AI outputs for cloud",
+          "Who chooses Neither",
+          "Neither versus uncertainty"
+        ],
+        "activity": "Native three-question quiz.",
+        "evidence": "Covers only taught ideas."
+      },
+      {
+        "id": "mystery-drawings",
+        "title": "Mystery drawings",
+        "minutes": 5,
+        "beats": [
+          "Story: the guest leaves a cloud, zigzag and star challenge.",
+          "Draw each outside shape; declare Neither.",
+          "Observe the real AI output and judge it."
+        ],
+        "activity": "Three drawings using the existing declaration/check engine.",
+        "evidence": "Neither recorded for each; no silently invented output."
+      },
+      {
+        "id": "read-outside-results",
+        "title": "Read the real answers",
+        "minutes": 4,
+        "beats": [
+          "Look at your saved drawings.",
+          "The AI still used one of its two names.",
+          "Testing did not add cloud or star to its teaching groups."
+        ],
+        "activity": "Choose a saved mystery result and explain its limit.",
+        "evidence": "Actual record plus unchanged teaching meaning."
+      },
+      {
+        "id": "what-would-help",
+        "title": "What could help?",
+        "minutes": 5,
+        "beats": [
+          "Repeating Guess does not teach a new shape name.",
+          "Someone would need to change what the system is taught to recognise.",
+          "This two-name lesson tool does not add a third group."
+        ],
+        "activity": "Compare three proposed responses to an unfamiliar picture.",
+        "evidence": "Choose human check rather than claiming automatic new-class learning."
+      },
+      {
+        "id": "share-your-boundary",
+        "title": "Explain the limit",
+        "minutes": 3,
+        "beats": [
+          "Show a mystery drawing to someone.",
+          "Say the returned name and why neither fits."
+        ],
+        "activity": "Explain-back with three visual prompts.",
+        "evidence": "Child describes a useful limitation without calling all AI useless."
+      },
+      {
+        "id": "quick-check",
+        "title": "Final check",
+        "minutes": 4,
+        "beats": [
+          "Star output",
+          "Human Neither",
+          "Unclear picture",
+          "Testing versus teaching",
+          "Useful but limited"
+        ],
+        "activity": "Native five-question quiz.",
+        "evidence": "Checks transfer to new outside example."
+      },
+      {
+        "id": "you-are-the-boss",
+        "title": "What we learned",
+        "minutes": 3,
+        "beats": [
+          "Illustrated story payoff.",
+          "Answer the central question.",
+          "Three capabilities: recognise, check, record.",
+          "Illustrated hook: checked answers can start actions."
+        ],
+        "activity": "Illustrated recap plus actual mystery records.",
+        "evidence": "No claim the AI learned Neither."
+      }
+    ],
+    "slowPath": "Use prepared practice pictures where offered; teacher models one example. Preserve all core checking steps.",
+    "fastPath": "Explain a different possible result to a partner; do not require extra work for progression."
+  },
+  {
+    "number": 8,
+    "title": "Make It Do Something",
+    "question": "How can a checked AI answer start my program?",
+    "prerequisites": "L7: accept, reject and Neither; earlier coding: event blocks.",
+    "evidence": "Two working shape rules and evidence that rejecting a guess starts no action.",
+    "steps": [
+      {
+        "id": "checked-answer",
+        "title": "Check before action",
+        "minutes": 3,
+        "beats": [
+          "Story: the picture booth can move.",
+          "Draw → AI guess → human check → matching rule.",
+          "A rejected guess starts no rule."
+        ],
+        "activity": "Practice matching checked/rejected examples to start/stop.",
+        "evidence": "Human check is separate from AI guess and program."
+      },
+      {
+        "id": "paper-event-game",
+        "title": "Paper action game",
+        "minutes": 3,
+        "beats": [
+          "Make Circle/clap and Triangle/wave cards.",
+          "Partner shows a shape, checker approves, actor follows its rule.",
+          "Reject a cloud; actor waits. Solo: take all roles."
+        ],
+        "activity": "Unplugged conditional action game.",
+        "evidence": "Only accepted taught shape triggers chosen action."
+      },
+      {
+        "id": "pick-your-worlds",
+        "title": "Pick your worlds",
+        "minutes": 4,
+        "beats": [
+          "Story: choose what your booth does.",
+          "Each checked name can have its own world and action.",
+          "Save both parts of each plan."
+        ],
+        "activity": "Studio world/action picker.",
+        "evidence": "Persisted personal two-rule plan."
+      },
+      {
+        "id": "read-the-blocks",
+        "title": "Read a shape rule",
+        "minutes": 4,
+        "beats": [
+          "The when block waits for a checked name.",
+          "Open world goes inside, then Play.",
+          "Press Run to listen; shape test checks code, not AI."
+        ],
+        "activity": "Order a worked rule in Studio.",
+        "evidence": "Distinguishes code test from AI prediction."
+      },
+      {
+        "id": "build-circle-blocks",
+        "title": "Build circle blocks",
+        "minutes": 6,
+        "beats": [
+          "Story: first response comes alive.",
+          "Snap the two loose action blocks into the Circle rule.",
+          "Run, then Circle test. Compare with your plan."
+        ],
+        "activity": "Real BlockLab: assemble and run first rule.",
+        "evidence": "Plan-matching world and action observed."
+      },
+      {
+        "id": "concy-quick-quiz",
+        "title": "Concy’s quick quiz",
+        "minutes": 3,
+        "beats": [
+          "What triggers the rule",
+          "Open before Play",
+          "What shape-test buttons test"
+        ],
+        "activity": "Native three-question quiz.",
+        "evidence": "Separates event, action and test."
+      },
+      {
+        "id": "build-triangle-blocks",
+        "title": "Build triangle blocks",
+        "minutes": 6,
+        "beats": [
+          "Your first rule is carried forward.",
+          "Add the Triangle rule.",
+          "Test both rules; each must match its plan."
+        ],
+        "activity": "Real BlockLab second rule with carried first stack.",
+        "evidence": "Both event handlers verified."
+      },
+      {
+        "id": "debug-the-rule",
+        "title": "Repair a missing action",
+        "minutes": 3,
+        "beats": [
+          "A practice rule opens Ocean but never plays.",
+          "Find the missing action; repair the sequence.",
+          "A wrong world and a wrong AI guess are different problems."
+        ],
+        "activity": "Debug a pictured practice rule and verify the intended action.",
+        "evidence": "Diagnosis, correction and predicted result; saved code unchanged."
+      },
+      {
+        "id": "draw-check-watch",
+        "title": "Draw, check, watch",
+        "minutes": 6,
+        "beats": [
+          "Story: invite a drawing to the booth.",
+          "Run, draw and approve a matching answer.",
+          "Draw a cloud or use evidence; Neither starts no action.",
+          "Keep the true result even when every taught shape matches."
+        ],
+        "activity": "Real AI + checked gate + running blocks.",
+        "evidence": "At least one approved live action and one rejected/outside check."
+      },
+      {
+        "id": "explain-the-chain",
+        "title": "Tell the whole chain",
+        "minutes": 2,
+        "beats": [
+          "Show picture, AI answer, human check and program action.",
+          "Explain which part to inspect if something differs."
+        ],
+        "activity": "Visual explain-back.",
+        "evidence": "Child distinguishes learning from coding."
+      },
+      {
+        "id": "quick-check",
+        "title": "Final check",
+        "minutes": 3,
+        "beats": [
+          "Accept vs reject",
+          "Right guess wrong world",
+          "Run listening",
+          "Two rules",
+          "Outside picture"
+        ],
+        "activity": "Native five-question quiz.",
+        "evidence": "Transfer to another chosen world."
+      },
+      {
+        "id": "it-moves",
+        "title": "What we learned",
+        "minutes": 2,
+        "beats": [
+          "Illustrated payoff.",
+          "Answer central question.",
+          "Three capabilities and real saved plan.",
+          "Illustrated hook: a friend will try it."
+        ],
+        "activity": "Earned recap.",
+        "evidence": "Personal plan rather than stock claim."
+      }
+    ],
+    "slowPath": "Use prepared practice pictures where offered; teacher models one example. Preserve all core checking steps.",
+    "fastPath": "Explain a different possible result to a partner; do not require extra work for progression."
+  },
+  {
+    "number": 9,
+    "title": "A Friend’s Turn",
+    "question": "What can another person’s drawings help us discover?",
+    "prerequisites": "L1–8: teach, test, repair, check and act.",
+    "evidence": "Checked guest drawings, an honest follow-up and a selected piece of evidence.",
+    "steps": [
+      {
+        "id": "another-hand",
+        "title": "Another hand, new test",
+        "minutes": 4,
+        "beats": [
+          "Story: the Expo rehearsal has a guest.",
+          "Other people draw the same shapes differently.",
+          "Let them draw without steering their hand.",
+          "Sam’s prepared sheet is available in this lesson."
+        ],
+        "activity": "Compare two possible testing approaches.",
+        "evidence": "Chooses independent guest drawing, no guaranteed failure."
+      },
+      {
+        "id": "paper-guest-test",
+        "title": "Paper guest test",
+        "minutes": 4,
+        "beats": [
+          "Draw two shapes privately on paper.",
+          "Partner names them; ask what was intended after guessing.",
+          "Swap and keep a puzzling example; solo uses teacher’s sheet.",
+          "Debrief: different does not automatically mean wrong."
+        ],
+        "activity": "Unplugged independent drawing exchange.",
+        "evidence": "Child records observation rather than helping the test succeed."
+      },
+      {
+        "id": "friend-tries-it",
+        "title": "Sam’s drawings",
+        "minutes": 4,
+        "beats": [
+          "Story: Sam leaves three drawings.",
+          "Look at each; ask the AI; check its returned name.",
+          "Record the real outcome even if all match."
+        ],
+        "activity": "Three actual prepared-card trials.",
+        "evidence": "Saved guest trials and genuine tricky entries only."
+      },
+      {
+        "id": "repair-guest-claim",
+        "title": "Repair a guest claim",
+        "minutes": 6,
+        "beats": [
+          "Practice note says three matches prove every future drawing.",
+          "Restrict the claim to the three tests.",
+          "A retaught picture is familiar, not a fresh test.",
+          "Check which evidence supports which claim."
+        ],
+        "activity": "Debug a misleading report through correction and evidence choice.",
+        "evidence": "Distinguishes sample evidence, memorised recheck and transfer."
+      },
+      {
+        "id": "concy-quick-quiz",
+        "title": "Concy’s quick quiz",
+        "minutes": 3,
+        "beats": [
+          "Independent test",
+          "All matching path",
+          "Claims from three trials"
+        ],
+        "activity": "Native three-question quiz.",
+        "evidence": "Guest-test reasoning."
+      },
+      {
+        "id": "teach-one-more",
+        "title": "Teach from a clue",
+        "minutes": 5,
+        "beats": [
+          "A tricky guest card may become a teaching example.",
+          "Give it the correct name and Teach.",
+          "Try that same picture again: this checks the repair, not fresh learning.",
+          "If all guest pictures matched, explain why no repair is required."
+        ],
+        "activity": "Existing TeachOne engine, honest no-error branch.",
+        "evidence": "Versioned teaching and familiar rerun, or explicit all-matched explanation."
+      },
+      {
+        "id": "fresh-after-friend",
+        "title": "Try another drawing",
+        "minutes": 4,
+        "beats": [
+          "A familiar recheck is not enough to show wider success.",
+          "Draw two new examples after the update or review.",
+          "Check real results; keep limits."
+        ],
+        "activity": "Fresh circle/triangle tests.",
+        "evidence": "New trial/card IDs separate from taught guest card."
+      },
+      {
+        "id": "my-tricky-list",
+        "title": "Choose your discovery",
+        "minutes": 5,
+        "beats": [
+          "Story: prepare one discovery for the Expo.",
+          "Inspect real statuses: still tricky, fixed, outside.",
+          "Star one example; if list is empty use matching guest evidence honestly."
+        ],
+        "activity": "Star real evidence or explain the empty list.",
+        "evidence": "Saved star when available; no fabricated tricky entry."
+      },
+      {
+        "id": "tell-your-discovery",
+        "title": "Tell your discovery",
+        "minutes": 3,
+        "beats": [
+          "Show drawing, returned name and your check.",
+          "Explain what changed or what still needs checking."
+        ],
+        "activity": "Inspect a saved fresh trial and explain a bounded conclusion.",
+        "evidence": "Evidence-backed communication."
+      },
+      {
+        "id": "quick-check",
+        "title": "Final check",
+        "minutes": 4,
+        "beats": [
+          "Guest variation",
+          "No forced failure",
+          "Familiar versus fresh",
+          "Star evidence",
+          "Keep checking"
+        ],
+        "activity": "Native five-question quiz.",
+        "evidence": "Prepares for capstone without doing portfolio work."
+      },
+      {
+        "id": "ready-for-the-expo",
+        "title": "What we learned",
+        "minutes": 3,
+        "beats": [
+          "Illustrated rehearsal payoff.",
+          "Answer central question.",
+          "Three capabilities with real work.",
+          "Illustrated invitation to later Expo/capstone."
+        ],
+        "activity": "Illustrated recap, no capstone creation.",
+        "evidence": "L10 remains explicitly out of scope."
+      }
+    ],
+    "slowPath": "Use prepared practice pictures where offered; teacher models one example. Preserve all core checking steps.",
+    "fastPath": "Explain a different possible result to a partner; do not require extra work for progression."
+  }
+]

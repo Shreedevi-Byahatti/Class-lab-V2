@@ -1,0 +1,458 @@
+{
+  "6": [
+    [
+      "A triangle was taught with the name Circle. What might happen?",
+      [
+        "The AI may call a similar triangle Circle",
+        "The triangle picture changes into a circle",
+        "The AI fixes the name by itself"
+      ],
+      0,
+      [
+        "It uses the saved teaching names when choosing an answer.",
+        "The picture stays the same. Its saved name is wrong.",
+        "A person must check and correct the teaching name."
+      ]
+    ],
+    [
+      "A hand-drawn triangle is a little wobbly. What should we check?",
+      [
+        "Whether every line is perfect",
+        "Whether it is still a triangle in the right group",
+        "Whether it is the biggest picture"
+      ],
+      1,
+      [
+        "Hand-drawn lines need not be perfect. Look at its sides and name.",
+        "Check its shape and its saved name, not perfect drawing.",
+        "Size alone does not tell us its name."
+      ]
+    ],
+    [
+      "You moved a wrong-name card. What updates the AI?",
+      [
+        "Drawing a test",
+        "Pressing Guess again",
+        "Pressing Teach again"
+      ],
+      2,
+      [
+        "A test does not update the teaching collection used by the AI.",
+        "Guess uses what the AI was already taught.",
+        "Teach uses the corrected teaching collection."
+      ]
+    ],
+    [
+      "A circle is saved with the name Triangle. What needs repair?",
+      [
+        "Its colour",
+        "Its saved name",
+        "Every other circle"
+      ],
+      1,
+      [
+        "Changing colour does not correct the saved name.",
+        "Keep the circle picture and correct its name.",
+        "Inspect the other pictures; do not change correct ones."
+      ]
+    ],
+    [
+      "After correcting a teaching name, what comes next?",
+      [
+        "Teach again, then test",
+        "Test and claim it already learned",
+        "Delete the test drawings"
+      ],
+      0,
+      [
+        "Teach the corrected collection before checking its new answers.",
+        "Moving a card alone does not teach the AI again.",
+        "Keep test evidence so you can compare."
+      ]
+    ],
+    [
+      "A sketch is too unclear to name. What is a careful choice?",
+      [
+        "Guess a teaching name quickly",
+        "Put it in both groups",
+        "Leave it out and make a clearer example"
+      ],
+      2,
+      [
+        "A guessed name can make a confusing teaching example.",
+        "Both names do not make the unclear sketch clearer.",
+        "Use a picture whose intended shape is clear."
+      ]
+    ],
+    [
+      "Two fresh tests matched. What can you say?",
+      [
+        "It will always be right",
+        "These two tests matched",
+        "No one needs to check again"
+      ],
+      1,
+      [
+        "Two results do not prove every future answer.",
+        "That describes the evidence you actually collected.",
+        "A different drawing can still need checking."
+      ]
+    ],
+    [
+      "Every teaching card was already correct. Should you move one?",
+      [
+        "No; keep the correct names",
+        "Yes; every lesson needs a mistake",
+        "Yes; move the smallest one"
+      ],
+      0,
+      [
+        "A careful check can find no changes needed.",
+        "Do not create a mistake to claim a repair.",
+        "Size alone is not a reason to change its name."
+      ]
+    ]
+  ],
+  "7": [
+    [
+      "This AI has two names. What might it say for a cloud?",
+      [
+        "Cloud",
+        "Neither",
+        "Circle or Triangle"
+      ],
+      2,
+      [
+        "Cloud is not one of this AI’s two names.",
+        "Neither is your checking choice, not this AI’s output.",
+        "It still chooses from the two names it was taught."
+      ]
+    ],
+    [
+      "Who can say Neither in this lesson?",
+      [
+        "The human checking the drawing",
+        "The AI inventing a new name",
+        "The world choosing a picture"
+      ],
+      0,
+      [
+        "You can notice that neither taught name fits.",
+        "This AI still returns Circle or Triangle.",
+        "The person checks the drawing."
+      ]
+    ],
+    [
+      "You cannot tell what a faint sketch shows. What is best?",
+      [
+        "Always call it Circle",
+        "Say Not sure and look again",
+        "Call every faint sketch Neither"
+      ],
+      1,
+      [
+        "A guess is not a careful check.",
+        "Ask what was intended or look more closely.",
+        "Unclear is different from a clear shape outside the two groups."
+      ]
+    ],
+    [
+      "A star gets the AI answer Triangle. What fits the star?",
+      [
+        "Triangle because the AI said it",
+        "Circle because Triangle was wrong",
+        "Neither of the two taught names"
+      ],
+      2,
+      [
+        "A star does not become a triangle because of the answer.",
+        "Rejecting Triangle does not make the star a circle.",
+        "A star is neither a circle nor a triangle."
+      ]
+    ],
+    [
+      "Does pressing Guess teach the AI the name Star?",
+      [
+        "Yes, after three tries",
+        "No, this is only a test",
+        "Yes, if the star is neat"
+      ],
+      1,
+      [
+        "Repeated tests do not add a new taught name.",
+        "Testing leaves the teaching groups unchanged.",
+        "Neatness does not create another AI name."
+      ]
+    ],
+    [
+      "You see a clear circle and the AI says Circle. What do you choose?",
+      [
+        "Yes, it matches",
+        "Neither, because AI can be wrong",
+        "Not sure on every drawing"
+      ],
+      0,
+      [
+        "Compare this drawing with this answer; they match.",
+        "AI can be useful. Judge the actual result.",
+        "Use Not sure when the drawing is genuinely unclear."
+      ]
+    ],
+    [
+      "A guest draws a cat. This two-name AI says Circle. What should you do?",
+      [
+        "Trust the word Circle",
+        "Say Neither after checking the drawing",
+        "Teach every cat as Triangle"
+      ],
+      1,
+      [
+        "The returned word does not change what was drawn.",
+        "A cat is outside these two taught shapes.",
+        "A wrong teaching name does not add a Cat group."
+      ]
+    ],
+    [
+      "What did the mystery drawings show?",
+      [
+        "AI cannot be useful for any task",
+        "The AI learned all new shapes",
+        "This AI’s two names do not fit every drawing"
+      ],
+      2,
+      [
+        "It can still be useful on its taught shapes.",
+        "Testing did not add new teaching names.",
+        "A useful system can still have limits."
+      ]
+    ]
+  ],
+  "8": [
+    [
+      "What starts the Circle rule in our booth?",
+      [
+        "Any line on the pad",
+        "A Circle answer you checked and accepted",
+        "Opening the lesson"
+      ],
+      1,
+      [
+        "The drawing needs a guess and a human check first.",
+        "The checked Circle event starts its matching rule.",
+        "Opening a lesson is not the Circle event."
+      ]
+    ],
+    [
+      "Inside the rule, which action comes first?",
+      [
+        "Open the chosen world",
+        "Play before choosing a world",
+        "Check the final quiz"
+      ],
+      0,
+      [
+        "Open the world, then play its action.",
+        "The action needs its world first.",
+        "The quiz is not part of the rule."
+      ]
+    ],
+    [
+      "What does the Circle test button test?",
+      [
+        "Whether the AI recognises every circle",
+        "Whether the AI has learned a new name",
+        "Whether the Circle blocks follow your plan"
+      ],
+      2,
+      [
+        "The button sends a test event; it does not classify a drawing.",
+        "It does not teach the AI.",
+        "Use a live drawing later to test the AI and blocks together."
+      ]
+    ],
+    [
+      "You reject a wrong AI guess. What starts?",
+      [
+        "The wrong world anyway",
+        "No new world action",
+        "Both shape rules"
+      ],
+      1,
+      [
+        "Rejected guesses do not start a rule.",
+        "The check stops this guess from starting an action.",
+        "Neither rule receives an accepted shape event."
+      ]
+    ],
+    [
+      "The guess is right, but the wrong world opens. What should you inspect?",
+      [
+        "The action blocks and your plan",
+        "Only the teaching pictures",
+        "The shape of the Run button"
+      ],
+      0,
+      [
+        "Compare the checked-name rule with the saved world plan.",
+        "A correct guess can still lead to a wrong programmed action.",
+        "Button shape does not choose the world."
+      ]
+    ],
+    [
+      "Your blocks are ready. What makes the program listen?",
+      [
+        "Pressing Teach",
+        "Answering a quiz",
+        "Pressing Run"
+      ],
+      2,
+      [
+        "Teach updates the picture AI, not the running block program.",
+        "The quiz checks understanding.",
+        "Run starts the program listening for checked shapes."
+      ]
+    ],
+    [
+      "Why test both Circle and Triangle rules?",
+      [
+        "The first test proves both work",
+        "Each rule has its own actions",
+        "Testing changes the teaching names"
+      ],
+      1,
+      [
+        "One rule working does not prove the other is connected.",
+        "Check each response against its own plan.",
+        "Code tests do not retrain the picture AI."
+      ]
+    ],
+    [
+      "A clear cloud gets an AI shape name. What should the checker do?",
+      [
+        "Say Neither; start no action",
+        "Accept it to see a world",
+        "Change every cloud to Circle"
+      ],
+      0,
+      [
+        "Neither taught shape fits, so no rule should start.",
+        "A fun action is not a reason to accept a wrong answer.",
+        "A returned name does not change the drawing."
+      ]
+    ]
+  ],
+  "9": [
+    [
+      "How do you get a useful guest test?",
+      [
+        "Tell the guest exactly how to copy your picture",
+        "Let the guest draw in their own way",
+        "Choose their answer before they draw"
+      ],
+      1,
+      [
+        "Copying your example hides differences you could learn from.",
+        "Independent drawings can show something new about the AI.",
+        "Wait for the drawing and the actual answer."
+      ]
+    ],
+    [
+      "All three guest drawings matched. What should you record?",
+      [
+        "Three matches",
+        "One pretend mistake",
+        "Nothing, because matches do not count"
+      ],
+      0,
+      [
+        "Keep the actual results, even when no repair is needed.",
+        "Do not manufacture a mistake.",
+        "Matching results are evidence too."
+      ]
+    ],
+    [
+      "Three guest drawings matched. Which claim fits?",
+      [
+        "Every guest will always get a match",
+        "All shapes are now learned",
+        "These three guest drawings matched"
+      ],
+      2,
+      [
+        "Three tests cannot prove every future drawing.",
+        "The AI still has its taught names and limits.",
+        "Keep the claim as small as the evidence."
+      ]
+    ],
+    [
+      "A friend’s triangle looks different from yours. What should you do?",
+      [
+        "Call it wrong straight away",
+        "Test it and check its shape",
+        "Redraw it for them"
+      ],
+      1,
+      [
+        "Different size or direction does not necessarily change the shape.",
+        "Keep their drawing and inspect the actual result.",
+        "Changing the drawing removes the independent test."
+      ]
+    ],
+    [
+      "You taught the AI Sam’s tricky picture and tried that picture again. What kind of check is this?",
+      [
+        "A familiar-picture repair check",
+        "A completely fresh test",
+        "Proof it knows every triangle"
+      ],
+      0,
+      [
+        "It checks the picture that was added to teaching.",
+        "That same picture is now familiar to the AI.",
+        "One familiar picture does not prove wider success."
+      ]
+    ],
+    [
+      "What adds useful evidence after that familiar check?",
+      [
+        "Trying only that picture ten times",
+        "Keeping only correct results",
+        "Testing a different new drawing"
+      ],
+      2,
+      [
+        "Repeated familiar tests do not cover new drawings.",
+        "Keep mistakes and uncertain results too.",
+        "A new drawing checks whether the change helps beyond the taught picture."
+      ]
+    ],
+    [
+      "Which discovery can you share at the Expo?",
+      [
+        "Only a perfect score",
+        "A real result and what you learned from it",
+        "A made-up repair story"
+      ],
+      1,
+      [
+        "A limitation or careful check can be valuable evidence.",
+        "Show the picture, answer and your honest check.",
+        "Use your actual record."
+      ]
+    ],
+    [
+      "Your AI improved on a guest picture. What remains your job?",
+      [
+        "Keep checking new answers",
+        "Approve every future answer",
+        "Stop looking at drawings"
+      ],
+      0,
+      [
+        "Improvement on one picture does not remove the need to check.",
+        "A future drawing may differ again.",
+        "The drawing is needed to judge the answer."
+      ]
+    ]
+  ]
+}

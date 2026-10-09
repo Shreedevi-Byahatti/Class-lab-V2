@@ -1,0 +1,1031 @@
+[
+  {
+    "number": 2,
+    "title": "Teach Your Own AI",
+    "question": "How can I teach my AI to name my drawings?",
+    "payoff": "The child opens their own picture booth: eight labelled drawings, a model taught from those drawings, and two checked first guesses.",
+    "steps": [
+      {
+        "id": "picture-and-name",
+        "title": "Your teaching cards",
+        "minutes": 5,
+        "kind": "teach",
+        "beats": [
+          "STORY: Concy invites you to open your own picture booth. “Today, you are the teacher.”",
+          "RECALL: Show a drawing and its name joined together. A teaching example needs both.",
+          "EXPLAIN: Show two empty trays with the names Circle and Triangle. People choose the names; the AI does not label its own teaching cards.",
+          "MODEL: Draw a circle, inspect it, then put it beside Circle. Introduce the sequence: draw → name → check."
+        ],
+        "activity": "Studio: draw and name one circle and one triangle using the real teaching-card ledger. These two cards carry into the eight-card collection; saving does not train a model.",
+        "evidence": "Two child-authored labelled cards persist, with no dataset/model/trial creation before Teach."
+      },
+      {
+        "id": "paper-teaching-cards",
+        "title": "Paper teaching partners",
+        "minutes": 4,
+        "kind": "unplugged",
+        "beats": [
+          "Draw one circle and one triangle on separate pieces of paper.",
+          "Partner or adult supplies the matching name cards; place the pairs together.",
+          "Swap jobs. Check the picture and its name together."
+        ],
+        "activity": "Paper, pencil, two name cards. Solo fallback: turn name cards face down, match, then check with teacher.",
+        "evidence": "Child makes and checks two physical picture–name pairs; no pretend digital completion of the physical work."
+      },
+      {
+        "id": "repair-a-label",
+        "title": "Fix the teaching card",
+        "minutes": 3,
+        "kind": "debug",
+        "beats": [
+          "SHOW: A triangle has accidentally been put beside Circle. This is Concy’s practice card.",
+          "EXPLAIN: The computer uses the name we give it. A wrong name teaches the wrong pair.",
+          "MODEL: Keep the drawing; change its name. Checking the pair finds this mistake."
+        ],
+        "activity": "Studio: repair the deliberately mislabelled practice card and identify the feature that supports Triangle. Do not corrupt the child’s saved tray.",
+        "evidence": "Must select the correct name and point to three corners; guessing a name alone is not the entire task."
+      },
+      {
+        "id": "draw-teaching-cards",
+        "title": "Make teaching cards",
+        "minutes": 7,
+        "kind": "guided",
+        "beats": [
+          "STORY: The booth’s teaching trays are waiting for your drawings.",
+          "TEACH: Today we will make four circles and four triangles. This is our small starter collection, not a rule for every AI. One shape per card; wobbly is welcome.",
+          "MODEL: Draw → choose its named tray → see the saved card. Show the real interaction, not a fake drag cue.",
+          "TRANSFER: Make your own eight examples in Studio. The AI will learn after we check them."
+        ],
+        "activity": "Studio: real draw pad and named trays. Four child drawings in each tray; blank drawings blocked, Undo and clear available. Work is saved after each card.",
+        "evidence": "Eight saved picture–name pairs; preserve child authorship and show counts per tray."
+      },
+      {
+        "id": "look-at-your-trays",
+        "title": "Check before you teach",
+        "minutes": 4,
+        "kind": "practice",
+        "beats": [
+          "EXPLAIN: A full tray can still contain a wrong name. Count and correctness are different.",
+          "MODEL: Inspect one practice card, move it if needed, or leave it if correct.",
+          "TRANSFER: Inspect your actual two trays. Confirm each after checking every picture."
+        ],
+        "activity": "Studio: actual saved cards at readable size, move/remove/Undo, redraw any missing card here. Confirmations reset when the tray changes.",
+        "evidence": "Both current trays explicitly confirmed and each still has at least four cards. Never inject a mistake into the child’s work."
+      },
+      {
+        "id": "concy-quick-quiz",
+        "title": "Concy’s quick quiz",
+        "minutes": 3,
+        "kind": "checkpoint",
+        "beats": [
+          "Three native LabConcepts question beats; see the question bank below."
+        ],
+        "activity": "Native quiz; no Studio activity.",
+        "evidence": "Three answers with explanatory feedback."
+      },
+      {
+        "id": "teach-it",
+        "title": "Teach your AI",
+        "minutes": 4,
+        "kind": "practice",
+        "beats": [
+          "STORY: Concy and the child are ready at the machine.",
+          "EXPLAIN: Your cards are ready. Press Teach so this AI uses these examples.",
+          "MODEL: Picture–name pairs travel from the checked trays into the AI’s example collection.",
+          "TRANSFER: In Studio, press Teach. Then inspect which drawings it learned."
+        ],
+        "activity": "Studio: existing Teach animation and real dataset/model snapshot. Keep drawing tools secondary on this step; the main action is Teach.",
+        "evidence": "New child model refers to the saved, checked card IDs. Merely saving cards cannot complete this step."
+      },
+      {
+        "id": "first-guesses",
+        "title": "Try two new drawings",
+        "minutes": 5,
+        "kind": "practice",
+        "beats": [
+          "EXPLAIN: A teaching card shows the AI an example; a test drawing asks it a question.",
+          "MODEL: Fresh drawing → AI answer → child compares answer with drawing.",
+          "TRANSFER: Make a new circle and a new triangle. Check each answer; matching is not guaranteed."
+        ],
+        "activity": "Studio: two fresh tests on the child model. Record intended shape, show actual answer, require child judgment. No requirement to repeat prediction on every later lesson.",
+        "evidence": "Two judged trials tied to the child model, not two forced correct answers. Test pad does not add teaching cards."
+      },
+      {
+        "id": "my-first-evidence",
+        "title": "Show what you made",
+        "minutes": 3,
+        "kind": "reflect",
+        "beats": [
+          "SHOW: Your teaching collection and the two actual test results are different records.",
+          "EXPLAIN: “I taught it with… Then I tested…” Use one real drawing to finish the explanation."
+        ],
+        "activity": "Studio: select one real test card and compare it with a teaching card; tell a partner what each was for. Keep any mismatch as evidence.",
+        "evidence": "Can distinguish a teaching card from a test; no invented score or compulsory mistake."
+      },
+      {
+        "id": "quick-check",
+        "title": "Final check",
+        "minutes": 4,
+        "kind": "checkpoint",
+        "beats": [
+          "Five native LabConcepts question beats; see the question bank below."
+        ],
+        "activity": "Native quiz immediately before the ending.",
+        "evidence": "Five answers; balanced answer positions and picture support."
+      },
+      {
+        "id": "my-first-ai",
+        "title": "What we learned",
+        "minutes": 3,
+        "kind": "celebrate",
+        "beats": [
+          "STORY: Your booth has an AI you taught. Celebrate the work, not a claim that every guess is right.",
+          "REFLECT: Return to “How did you teach it?” Child explains draw, name, check, Teach.",
+          "RECAP: Three illustrated capabilities: make examples; check labels; teach and test. Include actual collection and results when available.",
+          "STORY: Visitors are bringing new drawings. Next time, become the tester."
+        ],
+        "activity": "LabConcepts ending, Finish only on final beat.",
+        "evidence": "Child can show a parent what they made and explain the next question."
+      }
+    ],
+    "quizzes": {
+      "middle": [
+        {
+          "prompt": "What does a teaching example need?",
+          "options": [
+            "Only a name",
+            "A picture and its name",
+            "Only a picture"
+          ],
+          "answer": 1,
+          "feedback": "This AI learns from pictures paired with names."
+        },
+        {
+          "prompt": "A triangle is beside Circle. What should we fix?",
+          "options": [
+            "Its name",
+            "The screen brightness",
+            "The size of the card"
+          ],
+          "answer": 0,
+          "feedback": "Keep the triangle drawing and give it the name Triangle."
+        },
+        {
+          "prompt": "Both trays are full. What should you do before Teach?",
+          "options": [
+            "Guess that every card is right",
+            "Add the same card again",
+            "Check every picture and name"
+          ],
+          "answer": 2,
+          "feedback": "A full tray can still contain a wrong name."
+        }
+      ],
+      "final": [
+        {
+          "prompt": "You saved eight cards. How do you make this AI use them?",
+          "options": [
+            "Press Teach",
+            "Press Clear",
+            "Draw on the test pad"
+          ],
+          "answer": 0,
+          "feedback": "Teach builds the AI’s example collection from the cards."
+        },
+        {
+          "prompt": "Which picture belongs beside Triangle?",
+          "options": [
+            "A circle picture",
+            "A triangle picture",
+            "A blank card"
+          ],
+          "answer": 1,
+          "feedback": "A triangle picture and the name Triangle make a matching pair. Render pictures, not these placeholder descriptions."
+        },
+        {
+          "prompt": "Where should a new drawing go when you want to check a guess?",
+          "options": [
+            "Into both teaching trays",
+            "Into the teaching tray again",
+            "On the test pad"
+          ],
+          "answer": 2,
+          "feedback": "The test pad asks this AI for an answer without teaching that drawing."
+        },
+        {
+          "prompt": "Your AI says Circle for your triangle. What should you do?",
+          "options": [
+            "Check the drawing and record the mismatch",
+            "Rename all triangles Circle",
+            "Say the AI must be right"
+          ],
+          "answer": 0,
+          "feedback": "People still check the AI’s answers. A wrong guess is useful evidence."
+        },
+        {
+          "prompt": "What did you make today?",
+          "options": [
+            "An AI that never makes mistakes",
+            "An AI taught with your labelled drawings",
+            "An AI that knows every shape"
+          ],
+          "answer": 1,
+          "feedback": "You taught a picture AI with your examples. It can still make mistakes."
+        }
+      ]
+    },
+    "branches": [
+      "Fresh child: no current child model until Teach. Returning child: show existing cards without claiming an empty start.",
+      "One wrong card: repair and replenish inside review; all correct: verify without inventing a bug.",
+      "First guesses may both match, both differ, or be unclear. All outcomes lead to an honest explanation.",
+      "Replay must not remint models, overwrite saved trials, or award duplicate XP."
+    ],
+    "art": [
+      "l2-your-examples.jpg — opening invitation",
+      "l2-draw-two-and-two.jpg — drawing workshop; caption must say eight, not four",
+      "l2-four-and-four-teach.jpg — Teach moment",
+      "l2-first-model.jpg — earned ending",
+      "l3-become-the-tester.jpg — next-lesson invitation"
+    ],
+    "prerequisites": "L1: examples have names; people check AI answers. Prior model is not required.",
+    "paceSupport": {
+      "slower": "Teacher reads directions aloud and models one action. Preserve child decisions. Use the reserved practice minutes; never skip checking to reach a quota. Record actual timing in the pilot.",
+      "faster": "Explain one result to a partner and propose an additional test without adding it to the required sequence or changing the fixed model mid-experiment."
+    }
+  },
+  {
+    "number": 3,
+    "title": "Be a Fair Tester",
+    "question": "How can I find out what my AI can do with new drawings?",
+    "payoff": "A four-drawing test record and a truthful account of what happened, with teaching examples kept separate.",
+    "steps": [
+      {
+        "id": "new-or-seen",
+        "title": "New pictures arrive",
+        "minutes": 3,
+        "kind": "teach",
+        "beats": [
+          "STORY: The Expo visitors bring drawings your booth has not seen.",
+          "RECALL: Your teaching collection helped build the AI. Testing asks what it does with another drawing.",
+          "COMPARE: Show an exact teaching card beside a fresh drawing. Reusing a memorised card does not answer our question about new pictures."
+        ],
+        "activity": "Teacher shows a visible side-by-side example; children explain which drawing answers the visitors question.",
+        "evidence": "Child distinguishes teaching from testing without claiming that a redrawn similar shape is automatically a duplicate."
+      },
+      {
+        "id": "paper-test-partners",
+        "title": "Secret drawing swap",
+        "minutes": 4,
+        "kind": "unplugged",
+        "beats": [
+          "Draw a new circle or triangle without showing your partner.",
+          "Swap papers. Partner names the shape; artist checks that answer.",
+          "Keep the paper and the answer together. You are practising the checking routine, not pretending a person thinks like this AI."
+        ],
+        "activity": "Paper exchange with partner/adult. Teacher models solo fallback. Keep one matching or differing answer as a record.",
+        "evidence": "The checker consults the drawing rather than copying the speaker’s answer."
+      },
+      {
+        "id": "fair-test-plan",
+        "title": "Make a fair test plan",
+        "minutes": 4,
+        "kind": "guided",
+        "beats": [
+          "TEACH: Keep the AI the same while you run this set of tests.",
+          "MODEL: Two circle drawings and two triangle drawings give us more than one kind to check.",
+          "MODEL: Draw fresh examples; do not press Teach between trials.",
+          "TRANSFER: Build the four-slot test plan in Studio."
+        ],
+        "activity": "Studio: arrange circle, triangle, circle, triangle test slots; choose new test pad rather than teaching tray. No automatic image-similarity novelty claims.",
+        "evidence": "Plan covers both groups and keeps model fixed."
+      },
+      {
+        "id": "repair-test-plan",
+        "title": "Debug the test plan",
+        "minutes": 3,
+        "kind": "debug",
+        "beats": [
+          "SHOW: Concy’s practice plan takes a teaching card straight out of the tray and calls it a new drawing.",
+          "EXPLAIN: That card was already used to teach. The plan does not answer our new-drawing question.",
+          "TRANSFER: Replace that test slot with a fresh drawing, keeping the same AI."
+        ],
+        "activity": "Studio: change the flawed plan, then identify which part stayed the same. Clearly labelled practice example.",
+        "evidence": "Corrects the procedure instead of merely choosing an AI vocabulary answer."
+      },
+      {
+        "id": "read-a-test-record",
+        "title": "Keep a test record",
+        "minutes": 4,
+        "kind": "teach",
+        "beats": [
+          "MODEL: A drawing has three corners. The AI says Circle.",
+          "CHECK: Compare the AI name with the picture. Do not compare it only with your prediction.",
+          "RECORD: Keep drawing, AI answer and your check together.",
+          "EXPLAIN: A result can match, differ or need another look. Do not force a sure answer from an unclear drawing."
+        ],
+        "activity": "Teacher-guided worked example, then one short Studio record-completion activity.",
+        "evidence": "Child can supply the missing judgment from the evidence."
+      },
+      {
+        "id": "concy-quick-quiz",
+        "title": "Concy’s quick quiz",
+        "minutes": 3,
+        "kind": "checkpoint",
+        "beats": [
+          "Three native question beats."
+        ],
+        "activity": "Native LabConcepts quiz.",
+        "evidence": "Three checked answers."
+      },
+      {
+        "id": "four-fair-tries",
+        "title": "Run four fair tests",
+        "minutes": 9,
+        "kind": "practice",
+        "beats": [
+          "STORY: The testing table is open. Your job is to find out, not to make the score look good.",
+          "REMIND: Draw → ask → compare → keep the result.",
+          "TRANSFER: Test four new drawings on the same model. Try both circles and triangles."
+        ],
+        "activity": "Studio: four real trials with declared intent and explicit judgment. Keep fixed model ID. No retraining or compulsory prediction between trials.",
+        "evidence": "Four records. Counts derive from actual judgments; unclear remains separate. Never silently discard the least successful trial."
+      },
+      {
+        "id": "what-happened",
+        "title": "Read your results",
+        "minutes": 4,
+        "kind": "reflect",
+        "beats": [
+          "SHOW: The actual four drawings and their recorded checks.",
+          "MODEL: Count matching answers, different answers and any needing another look.",
+          "TRANSFER: Choose the sentence that matches your own row, then point to its evidence."
+        ],
+        "activity": "Studio: actual ledger-driven results interpretation, including 0/4 and 4/4. Require checking all four before conclusion.",
+        "evidence": "Correct sentence derived from current records, not a prewritten two-right-two-wrong result."
+      },
+      {
+        "id": "choose-next-test",
+        "title": "Choose your next test",
+        "minutes": 4,
+        "kind": "create",
+        "beats": [
+          "EXPLAIN: Four tries give us clues. They do not prove every future answer will match.",
+          "SHOW: A visitor holds an unfamiliar drawing; leave the AI answer unrevealed.",
+          "TRANSFER: Choose a new drawing to investigate next and explain what makes it worth checking."
+        ],
+        "activity": "Studio: choose a candidate unlike the four tested examples; explain using a visible property. Keep this as a question, not a made-up result.",
+        "evidence": "Names a sensible next check. Do not grade a speculative prediction as fact."
+      },
+      {
+        "id": "quick-check",
+        "title": "Final check",
+        "minutes": 4,
+        "kind": "checkpoint",
+        "beats": [
+          "Five native question beats."
+        ],
+        "activity": "Native LabConcepts quiz.",
+        "evidence": "Five checked answers."
+      },
+      {
+        "id": "tested",
+        "title": "What we learned",
+        "minutes": 3,
+        "kind": "celebrate",
+        "beats": [
+          "STORY: Concy adds your honest testing notebook to the booth.",
+          "REFLECT: How did we find out what this AI did?",
+          "RECAP: New drawings; compare every answer; report what happened. Include actual results.",
+          "STORY: A visitor turns a triangle upside down. What will the AI do?"
+        ],
+        "activity": "LabConcepts ending.",
+        "evidence": "Child explains one test without claiming the AI is now trained on it."
+      }
+    ],
+    "quizzes": {
+      "middle": [
+        {
+          "prompt": "Which drawing checks what the AI does with a new picture?",
+          "options": [
+            "A fresh drawing",
+            "The exact card from its teaching tray",
+            "The same saved teaching card again"
+          ],
+          "answer": 0,
+          "feedback": "Use a fresh drawing to investigate what happens beyond the teaching cards."
+        },
+        {
+          "prompt": "During these four tests, what should stay the same?",
+          "options": [
+            "Every drawing",
+            "The AI model",
+            "Every answer"
+          ],
+          "answer": 1,
+          "feedback": "Keeping the model the same makes this a record of one AI’s behaviour."
+        },
+        {
+          "prompt": "The AI names a triangle Circle. Which record is honest?",
+          "options": [
+            "Hide the drawing",
+            "Write Triangle as the AI answer",
+            "Keep Circle and mark the mismatch"
+          ],
+          "answer": 2,
+          "feedback": "Record what the AI actually said, then add your check."
+        }
+      ],
+      "final": [
+        {
+          "prompt": "Does drawing on the test pad teach this AI that picture?",
+          "options": [
+            "No; Teach uses the teaching collection",
+            "Yes; every test teaches it",
+            "Only when it guesses wrong"
+          ],
+          "answer": 0,
+          "feedback": "Testing asks for an answer. Teaching is a different action."
+        },
+        {
+          "prompt": "A sample row shows match, match, mismatch, match. What happened?",
+          "options": [
+            "All four matched",
+            "Three matched; one did not",
+            "Only one matched"
+          ],
+          "answer": 1,
+          "feedback": "Count each record once. Render this question with four visible cards."
+        },
+        {
+          "prompt": "All four tests matched. What do we know?",
+          "options": [
+            "Every drawing will match forever",
+            "No one needs to check again",
+            "These four answers matched"
+          ],
+          "answer": 2,
+          "feedback": "Four successful tests are evidence about those four drawings."
+        },
+        {
+          "prompt": "What should you keep after a wrong answer?",
+          "options": [
+            "The drawing, AI answer and your check",
+            "Only the successful drawings",
+            "A different answer that looks better"
+          ],
+          "answer": 0,
+          "feedback": "The full record helps you investigate the mistake later."
+        },
+        {
+          "prompt": "Which is a useful next test?",
+          "options": [
+            "The exact same saved card again",
+            "A new drawing worth investigating",
+            "No more tests because four is enough"
+          ],
+          "answer": 1,
+          "feedback": "New examples help explore what the AI can and cannot do."
+        }
+      ]
+    },
+    "branches": [
+      "Missing earlier model: explicitly offer Concy’s practice AI; never label it the child’s AI. Preserve source in records.",
+      "No near-copy detector: normalized raster similarity cannot reliably prove a fresh human drawing.",
+      "All matching is a valid finding; keep a next-test question rather than manufacturing a Tricky List item.",
+      "Ambiguous drawing: allow another look, retain record and do not count unclear as a definite model mistake."
+    ],
+    "art": [
+      "l3-become-the-tester.jpg — visitors and testing mission",
+      "l3-four-fair-tries.jpg — test table",
+      "l3-notebook-truth.jpg — honest notebook payoff",
+      "l4-the-guest-draws-differently.jpg — next mystery"
+    ],
+    "prerequisites": "L2: teaching collection and a taught model; otherwise clearly labelled Concy practice route.",
+    "paceSupport": {
+      "slower": "Teacher reads directions aloud and models one action. Preserve child decisions. Use the reserved practice minutes; never skip checking to reach a quota. Record actual timing in the pilot.",
+      "faster": "Explain one result to a partner and propose an additional test without adding it to the required sequence or changing the fixed model mid-experiment."
+    }
+  },
+  {
+    "number": 4,
+    "title": "Trick It!",
+    "question": "Can a triangle look different and still have the same name?",
+    "payoff": "The child separates a shape’s name from the AI’s answer, investigates turned triangles, and keeps evidence for the next lesson.",
+    "steps": [
+      {
+        "id": "same-shape-new-way",
+        "title": "The visitor’s triangle",
+        "minutes": 3,
+        "kind": "teach",
+        "beats": [
+          "STORY: A visitor brings a triangle pointing down. “Same shape. A new direction.”",
+          "NOTICE: Rotate a triangle without replacing it. Its three corners remain.",
+          "EXPLAIN: The shape is still a triangle. We have not yet found out what this AI will call it."
+        ],
+        "activity": "Teacher shows rotation. Never narrate a wrong AI answer before it actually happens.",
+        "evidence": "Child separates mathematical identity from an untested prediction."
+      },
+      {
+        "id": "paper-turning-shapes",
+        "title": "Turn it. Keep its name.",
+        "minutes": 4,
+        "kind": "unplugged",
+        "beats": [
+          "Draw a triangle on paper. Point to its three corners.",
+          "Turn the same paper sideways and upside down. Count the corners again.",
+          "Partner names it each way. Explain what changed and what stayed."
+        ],
+        "activity": "Use one physical paper or cut-out; no new drawing is required for each rotation.",
+        "evidence": "Says direction changed; three sides/corners and Triangle remained."
+      },
+      {
+        "id": "spot-the-triangles",
+        "title": "Turned triangles",
+        "minutes": 4,
+        "kind": "guided",
+        "beats": [
+          "TEACH: Upright, sideways and upside down are directions, not new shape names.",
+          "COMPARE: Show rotated triangles mixed with clear circles.",
+          "MODEL: Use corners, not the direction of the point, to name the shape.",
+          "TRANSFER: Group the rotated triangles in Studio."
+        ],
+        "activity": "Studio: select triangles among varied directions; feedback explains the visible feature. No reward for merely choosing every card.",
+        "evidence": "Classifies each depicted shape correctly; wrong choices remain revisable."
+      },
+      {
+        "id": "make-a-trick-plan",
+        "title": "Choose a tricky test",
+        "minutes": 4,
+        "kind": "practice",
+        "beats": [
+          "EXPLAIN: We can try a drawing that looks different from the teaching examples.",
+          "SHOW: Inspect the actual teaching collection for directions already represented.",
+          "MODEL: Choose a turned triangle and predict what might happen. A prediction is not yet evidence.",
+          "TRANSFER: Pick a test and tell someone why it is worth trying."
+        ],
+        "activity": "Studio: view actual teaching examples, choose prepared challenge, make an ungraded prediction.",
+        "evidence": "Hypothesis references observed examples; no universal claim that the model never saw a downward triangle."
+      },
+      {
+        "id": "concy-quick-quiz",
+        "title": "Concy’s quick quiz",
+        "minutes": 3,
+        "kind": "checkpoint",
+        "beats": [
+          "Three native question beats."
+        ],
+        "activity": "Native LabConcepts quiz.",
+        "evidence": "Three checked answers."
+      },
+      {
+        "id": "trick-cards",
+        "title": "Try the visitor’s cards",
+        "minutes": 8,
+        "kind": "practice",
+        "beats": [
+          "STORY: The visitor sets out three challenge cards.",
+          "TEACH: A surprising answer is useful evidence. A correct answer is useful too.",
+          "TRANSFER: Test all three. Compare the answer with each actual shape."
+        ],
+        "activity": "Studio: existing prepared trio, actual classifier answers, card-specific feedback, and saved trials. Do not award success only for fooling the model.",
+        "evidence": "Three completed checks. Clear old feedback when moving to the next card."
+      },
+      {
+        "id": "draw-tricks",
+        "title": "Make your own challenge",
+        "minutes": 5,
+        "kind": "create",
+        "beats": [
+          "MODEL: Start with a triangle pointing down; draw its three sides.",
+          "CHECK: Confirm the drawing’s direction using matching orientation pictures.",
+          "TRANSFER: Test that drawing and one triangle pointing another way."
+        ],
+        "activity": "Studio: two fresh trials. Before Guess, child explicitly confirms requested orientation with picture choices; redraw is available. This is a human check, not automatic geometry recognition.",
+        "evidence": "Requested direction is explicitly checked. An upright triangle cannot advance the downward slot simply by choosing Triangle as its class."
+      },
+      {
+        "id": "repair-the-notebook",
+        "title": "Debug a big claim",
+        "minutes": 4,
+        "kind": "debug",
+        "beats": [
+          "SHOW: Concy’s clearly labelled practice notebook says “Every triangle fails.” The visible sample has both matching and differing answers.",
+          "EXPLAIN: One result cannot stand for every possible drawing.",
+          "MODEL: Change the claim to describe only the tested cards.",
+          "TRANSFER: Repair the notebook and point to the card that disproves the original claim."
+        ],
+        "activity": "Studio: edit the claim by selecting a supported replacement and its evidence card. This practice row is separate from personal results.",
+        "evidence": "Requires both corrected claim and counterexample; no fabricated child failure."
+      },
+      {
+        "id": "why-fooled",
+        "title": "Keep a clue",
+        "minutes": 3,
+        "kind": "reflect",
+        "beats": [
+          "SHOW: Your actual test results beside relevant teaching examples.",
+          "EXPLAIN: A missing kind of example may be a clue. The tray alone does not prove the only cause.",
+          "TRANSFER: Keep a mismatch to investigate, or record which challenges matched and which direction to try next."
+        ],
+        "activity": "Studio: ledger-backed evidence selection and cautious explanation. Empty Tricky List is allowed.",
+        "evidence": "Evidence says what happened, plus a hypothesis to investigate in L5."
+      },
+      {
+        "id": "quick-check",
+        "title": "Final check",
+        "minutes": 4,
+        "kind": "checkpoint",
+        "beats": [
+          "Five native question beats."
+        ],
+        "activity": "Native LabConcepts quiz.",
+        "evidence": "Five checked answers."
+      },
+      {
+        "id": "tricky",
+        "title": "What we learned",
+        "minutes": 3,
+        "kind": "celebrate",
+        "beats": [
+          "STORY: Concy and the visitor add their investigation to the booth.",
+          "REFLECT: Can the shape’s name and the AI’s answer differ?",
+          "RECAP: Turn a shape; check its real name; keep a clue. Show actual outcomes, including all matched.",
+          "STORY: Tomorrow, use an example with a purpose. Can teaching help?"
+        ],
+        "activity": "LabConcepts ending; celebrate investigation, not a forced failure count.",
+        "evidence": "Child explains that the AI can disagree with a correct human shape label."
+      }
+    ],
+    "quizzes": {
+      "middle": [
+        {
+          "prompt": "A clear triangle points down. What is its name?",
+          "options": [
+            "Circle",
+            "Triangle",
+            "Neither"
+          ],
+          "answer": 1,
+          "feedback": "Turning it does not remove its three corners."
+        },
+        {
+          "prompt": "Before testing a turned triangle, what do we know?",
+          "options": [
+            "Its shape is Triangle",
+            "The AI will certainly say Circle",
+            "The AI will certainly be wrong"
+          ],
+          "answer": 0,
+          "feedback": "We can identify the shape. We must test to find the AI’s answer."
+        },
+        {
+          "prompt": "Where can you look for a clue about an unfamiliar drawing?",
+          "options": [
+            "The volume control",
+            "Only the reward badge",
+            "The teaching examples"
+          ],
+          "answer": 2,
+          "feedback": "The examples can show which kinds of drawings the AI learned from."
+        }
+      ],
+      "final": [
+        {
+          "prompt": "Which picture is still a triangle?",
+          "options": [
+            "A clear upside-down triangle",
+            "A circle",
+            "An open curve"
+          ],
+          "answer": 0,
+          "feedback": "Render all three as equally sized pictures. Direction does not change a triangle’s name."
+        },
+        {
+          "prompt": "The AI says Circle for a triangle. Which should you trust when naming the shape?",
+          "options": [
+            "The AI answer without checking",
+            "The drawing and its three corners",
+            "The last reward animation"
+          ],
+          "answer": 1,
+          "feedback": "An AI guess does not change the shape."
+        },
+        {
+          "prompt": "One turned triangle matched. What can you say?",
+          "options": [
+            "All triangles always match",
+            "All triangles fail",
+            "This tested triangle matched"
+          ],
+          "answer": 2,
+          "feedback": "Describe the evidence you actually have."
+        },
+        {
+          "prompt": "You need an upside-down triangle but drew one pointing up. What now?",
+          "options": [
+            "Redraw or turn it to match the task",
+            "Call it Circle",
+            "Hide the drawing"
+          ],
+          "answer": 0,
+          "feedback": "Check the requested direction before testing."
+        },
+        {
+          "prompt": "A kind is missing from the teaching tray. What is a useful next investigation?",
+          "options": [
+            "Assume the AI is tired",
+            "Try teaching that kind and retest",
+            "Pretend the wrong answer matched"
+          ],
+          "answer": 1,
+          "feedback": "A new kind of example is a hypothesis to test, not a guaranteed cure."
+        }
+      ]
+    },
+    "branches": [
+      "All challenge answers may match. Celebrate careful checking and carry an unanswered question into L5.",
+      "Directions already in child data: acknowledge them; do not say the AI never saw one.",
+      "L4 orientation self-check must be explicit and accessible; do not imply reliable automated orientation recognition.",
+      "Debug uses a labelled practice record so its mixed outcomes never masquerade as the child’s data."
+    ],
+    "art": [
+      "l4-the-guest-draws-differently.jpg — opening visitor",
+      "l4-before-test.jpg — challenge table",
+      "l3-notebook-truth.jpg — evidence ending",
+      "l4-add-with-a-purpose.jpg — L5 invitation"
+    ],
+    "prerequisites": "L3: distinguish prediction, actual answer and judgment; circle/triangle naming.",
+    "paceSupport": {
+      "slower": "Teacher reads directions aloud and models one action. Preserve child decisions. Use the reserved practice minutes; never skip checking to reach a quota. Record actual timing in the pilot.",
+      "faster": "Explain one result to a partner and propose an additional test without adding it to the required sequence or changing the fixed model mid-experiment."
+    }
+  },
+  {
+    "number": 5,
+    "title": "Fix It!",
+    "question": "Did our teaching change help on the same test drawings?",
+    "payoff": "A before/after evidence board, a purposeful addition to the teaching collection, and an honest explanation of improvement or a remaining problem.",
+    "steps": [
+      {
+        "id": "before",
+        "title": "Keep the before picture",
+        "minutes": 3,
+        "kind": "practice",
+        "beats": [
+          "STORY: Concy opens the investigation notebook. “Let’s try a useful change.”",
+          "TEACH: First record what the current AI does. We need this before row for comparison.",
+          "TRANSFER: Run the saved challenge drawings now; keep their identities unchanged."
+        ],
+        "activity": "Studio: record a baseline on selected held-out cards. Include a circle control as well as triangle challenge cards.",
+        "evidence": "Fixed test card IDs and actual before-model ID; no retrospectively invented baseline."
+      },
+      {
+        "id": "inspect-the-clue",
+        "title": "What might help?",
+        "minutes": 4,
+        "kind": "teach",
+        "beats": [
+          "SHOW: One actual challenge beside relevant teaching cards.",
+          "EXPLAIN: If a direction is missing or underrepresented, adding that kind may help.",
+          "COMPARE: More copies of an upright triangle versus a new downward example.",
+          "DECIDE: State a reason for the proposed change. If no mistake exists, call it a coverage experiment."
+        ],
+        "activity": "Teacher-guided evidence discussion; child points to the proposed addition and relevant challenge.",
+        "evidence": "Hypothesis tied to evidence, not “more is always better”."
+      },
+      {
+        "id": "paper-example-detectives",
+        "title": "Find the missing kind",
+        "minutes": 4,
+        "kind": "unplugged",
+        "beats": [
+          "Lay out paper triangles mostly pointing up.",
+          "Partner draws one pointing down. Identify what this example adds.",
+          "Set one different downward triangle aside as a test card. Do not put that held-out card into the teaching pile."
+        ],
+        "activity": "Paper piles clearly marked Teaching and Testing. Teacher supplies cards for a solo learner.",
+        "evidence": "Child keeps teaching additions distinct from the card reserved for checking."
+      },
+      {
+        "id": "plan-one-change",
+        "title": "Make a repair plan",
+        "minutes": 4,
+        "kind": "guided",
+        "beats": [
+          "MODEL: Choose a useful new example, give it the correct name, then Teach.",
+          "MODEL: After teaching, run the same saved tests. Do not redraw easier replacements.",
+          "EXPLAIN: The examples change; the comparison drawings stay the same.",
+          "TRANSFER: Put the repair plan in order in Studio."
+        ],
+        "activity": "Studio: sequence add labelled examples → Teach → rerun same tests → compare. Feedback describes why order matters.",
+        "evidence": "Correct sequence plus identification of what remains unchanged."
+      },
+      {
+        "id": "concy-quick-quiz",
+        "title": "Concy’s quick quiz",
+        "minutes": 3,
+        "kind": "checkpoint",
+        "beats": [
+          "Three native question beats."
+        ],
+        "activity": "Native LabConcepts quiz.",
+        "evidence": "Three checked answers."
+      },
+      {
+        "id": "teach-a-new-kind",
+        "title": "Add a useful new kind",
+        "minutes": 6,
+        "kind": "practice",
+        "beats": [
+          "STORY: Concy brings a new kind of teaching picture to the workshop.",
+          "TEACH: Add two downward triangles with the name Triangle. These must be different cards from the held-out tests.",
+          "MODEL: Confirm the direction and name before saving.",
+          "TRANSFER: Draw your own or use the two clearly labelled prepared teaching examples."
+        ],
+        "activity": "Studio: existing kinds pack or child drawing with orientation confirmation. Track source honestly, require two additions this lesson, preserve circle examples.",
+        "evidence": "Two new training card IDs; none equals a held-out test card ID."
+      },
+      {
+        "id": "repair-the-missing-teach",
+        "title": "Debug the missing step",
+        "minutes": 3,
+        "kind": "debug",
+        "beats": [
+          "SHOW: A practice repair plan adds cards, then tests immediately. Teach is missing.",
+          "EXPLAIN: The current model still uses its earlier example collection.",
+          "TRANSFER: Insert Teach between adding examples and testing."
+        ],
+        "activity": "Studio: repair the sequence; confirm the model must use the changed collection. Practice action does not secretly retrain the real model.",
+        "evidence": "Corrects a workflow mistake; actual retraining happens in the next dedicated step."
+      },
+      {
+        "id": "teach-again",
+        "title": "Teach the new examples",
+        "minutes": 3,
+        "kind": "practice",
+        "beats": [
+          "REMIND: Check the added examples and their names.",
+          "MODEL: Old example collection → Teach → updated collection. The test drawings stay outside it.",
+          "TRANSFER: Press Teach in Studio and inspect the updated count."
+        ],
+        "activity": "Studio: existing real Teach action, dataset snapshot and new model ID.",
+        "evidence": "New model contains the additions; no Teach-button animation without actual model creation."
+      },
+      {
+        "id": "after",
+        "title": "Test the same drawings",
+        "minutes": 5,
+        "kind": "practice",
+        "beats": [
+          "TEACH: Same drawings, updated AI. Now the two rows can be compared.",
+          "MODEL: Read each column’s before and after, including the circle control.",
+          "TRANSFER: Run the saved tests and mark only changes supported by the results."
+        ],
+        "activity": "Studio: actual after row. Mismatch→match can receive “Matched this time”; unchanged success is not “fixed”. Still wrong stays visible. Allow a bounded further attempt, not endless retries.",
+        "evidence": "Before/after retain same card IDs and different model versions. Record improvements and any regressions."
+      },
+      {
+        "id": "explain-the-change",
+        "title": "Tell the repair story",
+        "minutes": 3,
+        "kind": "reflect",
+        "beats": [
+          "SHOW: Actual before/after board and the examples added.",
+          "EXPLAIN: “We changed… We tested… The results show…”",
+          "LIMIT: A successful repair on these drawings does not promise every future answer."
+        ],
+        "activity": "Studio: choose an evidence column, describe the change and its observed result. If still tricky, propose a next check.",
+        "evidence": "Child can explain both intervention and evidence; no fixed-forever claim."
+      },
+      {
+        "id": "quick-check",
+        "title": "Final check",
+        "minutes": 4,
+        "kind": "checkpoint",
+        "beats": [
+          "Five native question beats."
+        ],
+        "activity": "Native LabConcepts quiz.",
+        "evidence": "Five checked answers."
+      },
+      {
+        "id": "you-fixed-it",
+        "title": "What we learned",
+        "minutes": 3,
+        "kind": "celebrate",
+        "beats": [
+          "STORY: The workshop celebrates careful improvement and honest checking, whatever the result.",
+          "REFLECT: How can we tell whether our change helped?",
+          "RECAP: Choose a useful example; teach the change; compare the same tests. Include the actual comparison.",
+          "STORY: Another booth has a puzzling collection. Next time, investigate its examples."
+        ],
+        "activity": "LabConcepts ending, conditional success wording.",
+        "evidence": "Parent-visible evidence of a repair process and its limits."
+      }
+    ],
+    "quizzes": {
+      "middle": [
+        {
+          "prompt": "What do we record before changing the AI?",
+          "options": [
+            "What the current AI does on our saved tests",
+            "A made-up perfect score",
+            "Only the badge count"
+          ],
+          "answer": 0,
+          "feedback": "A real before row gives us something to compare."
+        },
+        {
+          "prompt": "Which addition addresses missing downward triangles?",
+          "options": [
+            "More copies of the same upright card",
+            "A new downward triangle labelled Triangle",
+            "A downward triangle labelled Circle"
+          ],
+          "answer": 1,
+          "feedback": "The new kind needs the correct name too."
+        },
+        {
+          "prompt": "Which drawings should we compare after teaching?",
+          "options": [
+            "Easier drawings instead",
+            "Only brand-new replacements",
+            "The same saved test drawings"
+          ],
+          "answer": 2,
+          "feedback": "Keeping the test drawings the same makes the comparison meaningful."
+        }
+      ],
+      "final": [
+        {
+          "prompt": "You added teaching examples. What must happen before testing the updated AI?",
+          "options": [
+            "Press Teach",
+            "Only close the tray",
+            "Change the test names"
+          ],
+          "answer": 0,
+          "feedback": "Teach creates the updated model from the changed examples."
+        },
+        {
+          "prompt": "Why keep test cards out of the teaching collection?",
+          "options": [
+            "They would use too much colour",
+            "To check drawings not used to teach",
+            "Because test cards have no shape"
+          ],
+          "answer": 1,
+          "feedback": "Keep a separate check on the teaching change."
+        },
+        {
+          "prompt": "Before: Circle for a triangle. After: Triangle for that same drawing. What does it show?",
+          "options": [
+            "Every future answer is right",
+            "Nothing changed",
+            "This drawing matched after the change"
+          ],
+          "answer": 2,
+          "feedback": "The evidence supports improvement on this drawing."
+        },
+        {
+          "prompt": "One test still differs after teaching. What should you do?",
+          "options": [
+            "Keep that result and investigate it",
+            "Stamp every card fixed",
+            "Erase the before row"
+          ],
+          "answer": 0,
+          "feedback": "An honest remaining problem tells us what still needs work."
+        },
+        {
+          "prompt": "Why also retest a circle that matched before?",
+          "options": [
+            "To earn the same reward twice",
+            "To check whether the change harmed another result",
+            "To teach it by testing"
+          ],
+          "answer": 1,
+          "feedback": "A helpful change for one kind should also be checked against previous successes."
+        }
+      ]
+    },
+    "branches": [
+      "Empty Tricky List/all prior tests matched: use an explicitly labelled Concy practice experiment or a coverage experiment; never rewrite the child’s history to create failure.",
+      "Only some improve: stamp only actual mismatch→match columns. Keep other columns unchanged.",
+      "A former match becomes a mismatch: show regression openly. No overall fixed label conceals it.",
+      "Still tricky after bounded retries: let the child finish with an honest investigation, a remaining question, and original evidence intact."
+    ],
+    "art": [
+      "l5-inspect-before-repair.jpg — opening investigation",
+      "l4-add-with-a-purpose.jpg — purposeful examples",
+      "l2-four-and-four-teach.jpg — familiar Teach ritual",
+      "l5-checked-collection.jpg — evidence-based ending",
+      "l5-audit-my-tray.jpg — next mystery"
+    ],
+    "prerequisites": "L4: rotation keeps shape identity, evidence and teaching/test separation; explicit practice experiment if prior data is absent.",
+    "paceSupport": {
+      "slower": "Teacher reads directions aloud and models one action. Preserve child decisions. Use the reserved practice minutes; never skip checking to reach a quota. Record actual timing in the pilot.",
+      "faster": "Explain one result to a partner and propose an additional test without adding it to the required sequence or changing the fixed model mid-experiment."
+    }
+  }
+]

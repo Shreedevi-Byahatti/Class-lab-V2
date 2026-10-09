@@ -1,3 +1,5 @@
+> Latest assessment requirement (2026-10-09): Every lesson has two LabConcepts quiz checkpoints: three questions around the middle and five immediately before “What we learned.” Use the existing question-beat template, never Studio. Lesson 1 implements the reference; migrate the remaining lesson plans accordingly. Dedicated unplugged and debug steps remain required.
+
 # Teach the Machine: redesign of lessons 1–9
 
 Module 8 of the Grade 1–2 curriculum, lessons 61–70. Written 2026-10-08 from the played audit of production
@@ -124,6 +126,9 @@ Lesson 3 drops the predict question. Lesson 4's board is a game: a wrong guess i
 ---
 
 ## Part B · The nine lessons
+
+> **2026-10-08 L1 reference update:** Codex implemented the opt-in activity layout, early Neither explanation, honest prepared-card checks and terminal result views in the working tree. Before extending the redesign, read [Lesson 1 reference handoff](lesson-1-reference-handoff.md), including migration rules and verification. L2–L9 are not yet migrated.
+
 
 Step types: **Story** · **Slides** (concept) · **Board** (the child works with the AI) · **Puzzle** (a small tap
 game) · **Check** (quiz) · **Celebrate**.
