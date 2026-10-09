@@ -233,7 +233,9 @@ function L1Recap({ projectId }: { projectId?: string }) {
       </div>
       <Card bg="#f5f3ff" border="#ddd6fe">
         <div style={{ fontSize: 11, fontWeight: 800, color: "#4c1d95", marginBottom: 2 }}>Tell someone at home</div>
-        <div style={{ fontSize: 13, color: INK }}>{r.parentLine}</div>
+        <div data-testid="qm-parent-line" style={{ fontSize: 13, color: r.parentLine ? INK : SUB }}>
+          {r.parentLine || "Nothing to tell yet. This fills in from the steps you finish."}
+        </div>
       </Card>
     </Wrap>
   );

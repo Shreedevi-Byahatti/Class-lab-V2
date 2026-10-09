@@ -12,6 +12,13 @@ import {
   questionSource,
   NEVER_RAN,
   DEBUG_NO_REPLY,
+  NOT_DONE,
+  PREDICT_FIRST,
+  capAgentLab,
+  milestoneKey,
+  predictionLocked,
+  runBlock,
+  type AgentLabState,
   type AgentRunRecord,
   type CheckEntry,
   type ClaimKey,
@@ -177,20 +184,6 @@ test("gate: the debug step points at the evidence instead of giving away its Inv
   assert.equal(agentGate("debug", run({ calls: 1 }), undefined).ok, true);
 });
 
-test("gate: the repeat step needs a prediction, three calls, and the same question each time", () => {
-  const q = M7_L1_LAB.cards[0]!.prompt;
-  assert.match((agentGate("repeat", run({ calls: 3, prompts: [q, q, q] }), {}) as { message: string }).message, /prediction/);
-  assert.match((agentGate("repeat", run({ calls: 1, prompts: [q] }), { prediction: "x" }) as { message: string }).message, /asked 1 time\./);
-  assert.match((agentGate("repeat", run({ calls: 3, prompts: [q, q, "other"] }), { prediction: "x" }) as { message: string }).message, /SAME question/);
-  assert.equal(agentGate("repeat", run({ calls: 3, prompts: [q, q, q] }), { prediction: "x" }).ok, true);
-});
-
-test("gate: the check step never completes on a Run, silently", () => {
-  const g = agentGate("check", run({ calls: 1 }), {});
-  assert.equal(g.ok, false);
-  assert.equal(!g.ok && g.silent, true);
-});
-
 // ── Recap is composed from saved evidence only ──────────────────────────────
 const reply = (text: string, source: "model" | "fixture" = "model") => ({ text, hash: hashText(text), source });
 const check = (c: Partial<CheckEntry>): CheckEntry => ({
@@ -199,46 +192,120 @@ const check = (c: Partial<CheckEntry>): CheckEntry => ({
   firstTry: true, fixture: false, message: "Checked: contradicted by sentence 8.", ...c,
 });
 
-test("recap with no evidence says 'Not done yet.' for every row and claims nothing", () => {
-  const r = composeRecap(undefined, M7_L1_LAB);
-  assert.equal(r.firstRun, "Not done yet.");
-  assert.equal(r.repeat, "Not done yet.");
-  assert.equal(r.check, "Not done yet.");
-  assert.doesNotMatch(r.parentLine, /three times|checked its claim/);
+test("gate: the repeat step needs a prediction made BEFORE the Run, three calls, and the same question each time", () => {
+  const q = M7_L1_LAB.cards[0]!.prompt;
+  const predicted = { prediction: "x", predictionTs: 5 };
+  const r = (p: Partial<AgentRunRecord>) => run({ ts: 10, ...p });
+  assert.equal((agentGate("repeat", r({ calls: 3, prompts: [q, q, q] }), {}) as { message: string }).message, PREDICT_FIRST);
+  assert.match((agentGate("repeat", r({ calls: 1, prompts: [q] }), predicted) as { message: string }).message, /asked 1 time\./);
+  assert.match((agentGate("repeat", r({ calls: 3, prompts: [q, q, "other"] }), predicted) as { message: string }).message, /SAME question/);
+  assert.equal(agentGate("repeat", r({ calls: 3, prompts: [q, q, q] }), predicted).ok, true);
 });
 
-test("recap: a recorded run is never described as live or as the learner's own question", () => {
+test("prediction (review finding 1): a choice made after the Run is not a prediction", () => {
+  const q = M7_L1_LAB.cards[0]!.prompt;
+  const ran = run({ ts: 10, calls: 3, prompts: [q, q, q] });
+  // picked after seeing the replies
+  assert.equal(agentGate("repeat", ran, { prediction: "x", predictionTs: 20 }).ok, false);
+  // a saved prediction from before timestamps existed is not trusted either
+  assert.equal(agentGate("repeat", ran, { prediction: "x" }).ok, false);
+});
+
+test("prediction (finding 1): Run is blocked before Python runs until a timestamped prediction exists", () => {
+  assert.equal(runBlock("repeat", undefined), PREDICT_FIRST);
+  assert.equal(runBlock("repeat", { prediction: "x" }), PREDICT_FIRST);
+  assert.equal(runBlock("repeat", { prediction: "x", predictionTs: 1 }), "");
+  assert.equal(runBlock("request", undefined), "");
+  assert.equal(runBlock("check", undefined), "");
+  assert.equal(runBlock(undefined, undefined), "");
+});
+
+test("prediction (finding 1): stays changeable until a three-reply Run AFTER it, so persisted run-first state can recover", () => {
+  const three = [reply("a"), reply("b"), reply("c")];
+  // legacy state: three replies seen, then a prediction chosen → still unlocked
+  const runFirst = { runs: [run({ taskId: "ask-again", ts: 10, replies: three })], prediction: "x", predictionTs: 20 };
+  assert.equal(predictionLocked(runFirst, "ask-again"), false);
+  // no prediction at all → unlocked
+  assert.equal(predictionLocked({ runs: runFirst.runs }, "ask-again"), false);
+  // predicted, then ran three times → locked
+  const proper = { runs: [run({ taskId: "ask-again", ts: 30, replies: three })], prediction: "x", predictionTs: 20 };
+  assert.equal(predictionLocked(proper, "ask-again"), true);
+  // the lock survives the Run falling out of the capped history (milestone)
+  assert.equal(predictionLocked({ prediction: "x", predictionTs: 20, runs: [], milestones: { "ask-again": proper.runs[0]! } }, "ask-again"), true);
+  // a one-reply Run after the prediction does not lock it
+  assert.equal(predictionLocked({ runs: [run({ taskId: "ask-again", ts: 30, replies: [reply("a")] })], prediction: "x", predictionTs: 20 }, "ask-again"), false);
+});
+
+test("gate: the check step never completes on a Run, silently", () => {
+  const g = agentGate("check", run({ calls: 1 }), {});
+  assert.equal(g.ok, false);
+  assert.equal(!g.ok && g.silent, true);
+});
+
+// ── Recap is composed from saved MILESTONES only (finding 3) ─────────────────
+const first = (p: Partial<AgentRunRecord> = {}) => run({ id: "f", taskId: "first-request", ts: 2, calls: 1, replies: [reply("x")], ...p });
+const again = (texts: string[]) => run({ id: "g", taskId: "ask-again", ts: 3, calls: 3, replies: texts.map((t) => reply(t)) });
+
+test("recap, empty: every row says 'Not done yet.' and the line for home claims nothing", () => {
+  const r = composeRecap(undefined, M7_L1_LAB);
+  assert.deepEqual([r.firstRun, r.repeat, r.check], [NOT_DONE, NOT_DONE, NOT_DONE]);
+  assert.equal(r.parentLine, "");
+  assert.equal(composeRecap({}, M7_L1_LAB).parentLine, "");
+});
+
+test("recap, runs but no milestones: unfinished attempts earn nothing", () => {
+  const r = composeRecap({ runs: [first({ id: "a" }), again(["a", "b", "c"])], checks: [] }, M7_L1_LAB);
+  assert.deepEqual([r.firstRun, r.repeat, r.check], [NOT_DONE, NOT_DONE, NOT_DONE]);
+  assert.equal(r.parentLine, "");
+});
+
+test("recap, partial (request only): the line names the request and claims no repeat and no check", () => {
+  const r = composeRecap({ milestones: { "first-request": first() } }, M7_L1_LAB);
+  assert.equal(r.firstRun, "Recorded reply · Card 1");
+  assert.equal(r.parentLine, "I wrote a Python program that calls an AI, and ran it on a recorded reply to a prepared question.");
+  assert.doesNotMatch(r.parentLine, /check|three times/i);
+});
+
+test("recap, partial (check only, steps skipped): the line claims only the check", () => {
+  const r = composeRecap({ checks: [check({})] }, M7_L1_LAB);
+  assert.equal(r.firstRun, NOT_DONE);
+  assert.equal(r.parentLine, "I checked an AI claim against our science excerpt: contradicted.");
+});
+
+test("recap, complete: one sentence per milestone, never live or 'my own' for a recording", () => {
   const r = composeRecap({
-    runs: [
-      run({ id: "a", taskId: "first-request", calls: 1, source: "learner", learnerText: "mine", replies: [reply("x")] }),
-      run({ id: "b", ts: 2, taskId: "ask-again", calls: 3, replies: [reply("x"), reply("y"), reply("x")] }),
-    ],
+    milestones: { "first-request": first({ source: "learner", learnerText: "mine" }), "ask-again": again(["x", "y", "x"]) },
     checks: [check({})],
   }, M7_L1_LAB);
-  assert.match(r.firstRun, /^Recorded reply · Card 1$/);
   assert.match(r.repeat, /2 different wordings/);
-  assert.match(r.parentLine, /checked a recorded reply to a prepared question/);
-  assert.match(r.parentLine, /contradicted/);
-  assert.doesNotMatch(r.parentLine, /own|live|Development/i);
+  assert.equal(r.parentLine,
+    "I wrote a Python program that calls an AI, and ran it on a recorded reply to a prepared question. " +
+    "When I asked the same question three times, the replies changed. " +
+    "I checked an AI claim against our science excerpt: contradicted.");
+});
+
+test("recap: a check against an older excerpt version is not this lesson's evidence", () => {
+  assert.equal(composeRecap({ checks: [check({ excerptVersion: "0.0" })] }, M7_L1_LAB).check, NOT_DONE);
 });
 
 test("recap: only a LIVE run of the learner's own words earns 'my own question'", () => {
-  const r = composeRecap({ runs: [run({ taskId: "first-request", mode: "LIVE", calls: 1, source: "learner", learnerText: "mine", replies: [reply("x")] })] }, M7_L1_LAB);
+  const r = composeRecap({ milestones: { "first-request": first({ mode: "LIVE", source: "learner", learnerText: "mine" }) } }, M7_L1_LAB);
   assert.equal(r.firstRun, "Live · my own question");
+  assert.match(r.parentLine, /my own question/);
 });
 
 test("recap: identical replies are reported as matching, not as proof replies never vary", () => {
-  const r = composeRecap({ runs: [run({ taskId: "ask-again", calls: 3, replies: [reply("x"), reply("x"), reply("x")] })] }, M7_L1_LAB);
+  const r = composeRecap({ milestones: { "ask-again": again(["x", "x", "x"]) } }, M7_L1_LAB);
   assert.match(r.repeat, /matched this time\. They can still vary/);
 });
 
 test("recap: fixture evidence is labelled as fixture evidence", () => {
-  const r = composeRecap({ runs: [run({ taskId: "first-request", calls: 1, replies: [reply("x", "fixture")] })] }, M7_L1_LAB);
+  const r = composeRecap({ milestones: { "first-request": first({ replies: [reply("x", "fixture")] }) } }, M7_L1_LAB);
   assert.match(r.firstRun, /development fixture/);
   assert.match(r.parentLine, /Development fixtures, not real recordings/);
 });
 
-// ── Persistence ─────────────────────────────────────────────────────────────
+// ── Persistence (finding 4) ─────────────────────────────────────────────────
 test("merge: runs and checks union by id (no duplicates on replay/reload), local scalars win", () => {
   const a = run({ id: "a", ts: 1 });
   const b = run({ id: "b", ts: 2 });
@@ -251,9 +318,34 @@ test("merge: runs and checks union by id (no duplicates on replay/reload), local
   assert.equal(merged.prediction, "local");
 });
 
-test("merge caps evidence so the project blob stays small", () => {
-  const runs = Array.from({ length: 60 }, (_, i) => run({ id: `r${i}`, ts: i }));
-  const merged = mergeAgentLab({ runs }, undefined)!;
+test("history cap: runs are capped at 40, but more than 40 later Runs never erase a milestone or a check", () => {
+  const firstPass = first({ id: "first", ts: 1, replies: [reply("x", "fixture")] });
+  let lab: AgentLabState = { runs: [firstPass], milestones: { "first-request": firstPass }, checks: [check({ id: "k1", ts: 2 })] };
+  for (let i = 0; i < 45; i++) lab = capAgentLab({ ...lab, runs: [...(lab.runs ?? []), run({ id: `r${i}`, ts: 10 + i })] });
+  assert.equal(lab.runs!.length, 40);
+  assert.ok(!lab.runs!.some((r) => r.id === "first"), "the first Run has left the diagnostic history");
+  assert.equal(composeRecap(lab, M7_L1_LAB).firstRun, "Recorded reply · Card 1 (development fixture)");
+  assert.equal(lab.checks!.length, 1);
+  // and across a reload's server/local merge
+  const merged = mergeAgentLab(lab, { runs: [run({ id: "late", ts: 999 })] })!;
+  assert.equal(composeRecap(merged, M7_L1_LAB).firstRun, "Recorded reply · Card 1 (development fixture)");
   assert.equal(merged.runs!.length, 40);
-  assert.equal(merged.runs![0]!.id, "r20");
+});
+
+test("checks are never capped: they are bounded by the lesson's keyed replies, not by a counter", () => {
+  const checks = Array.from({ length: 60 }, (_, i) => check({ id: `k${i}`, ts: i }));
+  assert.equal(capAgentLab({ checks }).checks!.length, 60);
+  assert.equal(mergeAgentLab({ checks }, undefined)!.checks!.length, 60);
+});
+
+test("milestones merge by key and keep the EARLIER achievement; check milestones survive", () => {
+  const early = first({ id: "early", ts: 1 });
+  const late = first({ id: "late", ts: 9 });
+  const behindCheck = run({ id: "c", ts: 5 });
+  const m = mergeAgentLab(
+    { milestones: { "first-request": late, [milestoneKey.check("k1")]: behindCheck } },
+    { milestones: { "first-request": early } },
+  )!;
+  assert.equal(m.milestones!["first-request"]!.id, "early");
+  assert.equal(m.milestones!["check:k1"]!.id, "c");
 });

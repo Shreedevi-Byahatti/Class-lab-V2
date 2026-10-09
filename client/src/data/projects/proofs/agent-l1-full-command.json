@@ -1,5 +1,5 @@
 {
-  "_about": "Programs that prove each code step checks the IDEA, not the output. mustFail must RUN and be REFUSED; mustPass must be ACCEPTED. Rewritten 2026-10-10 for the Quiz Master L1 slice (step ids first-request, ask-again, is-it-true, request-never-left). These steps take their recording from the selected question card (lib/agent/quizMasterLab.ts), not from a step `cassette`, and part of each gate lives in the page (agentGate: calls, prediction, same prompt, the check panel), not in gradeSolution. scripts/eval-agent.mjs grades through gradeSolution with t.cassette only, so it does NOT yet exercise these steps; the page-level refusals are proven by client/src/lib/agent/quizMasterLab.test.ts. Coverage is enforced by scripts/proofs-coverage-check.mjs (validate:lessons).",
+  "_about": "Programs that prove each code step checks the IDEA, not the output. mustFail must RUN and be REFUSED; mustPass must be ACCEPTED. Rewritten 2026-10-10 for the Quiz Master L1 slice. These steps take their recording from the question card (lib/agent/quizMasterLab.ts): scripts/eval-agent.mjs picks the card from each program's question line (the debug step uses the lab's debug card), installs the card precheck, and applies the panel gate (agentGate) after the validator, with a learner who predicted first unless a program sets lab.prediction=false (then the Run must be blocked before Python runs). A check step's Run passes when its reply has a reviewed key; the verdict itself is judged in the panel and proven by client/src/lib/agent/quizMasterLab.test.ts. Until approved recordings ship, the runner runs on development fixtures and says so. Coverage is enforced by scripts/proofs-coverage-check.mjs (validate:lessons).",
   "lesson": "agent-l1-full-command",
   "steps": {
     "first-request": {
@@ -32,8 +32,14 @@
         },
         {
           "why": "asks ONCE, then prints the same reply three times (skips the idea that replies can vary)",
-          "code": "from classlab import ai\n\nquestion = \"Which gas do leaves take in to make food? Answer in one sentence.\"\nanswer = await ai.ask(question)\nfor i in range(1, 4):\n    print(f\"{i}:\", answer)\n",
-          "knownGap": "gradeSolution alone accepts it (a loop and 1:, 2:, 3: in the output); the page's agentGate refuses it because AI function calls is 1, not 3 (quizMasterLab.test.ts)"
+          "code": "from classlab import ai\n\nquestion = \"Which gas do leaves take in to make food? Answer in one sentence.\"\nanswer = await ai.ask(question)\nfor i in range(1, 4):\n    print(f\"{i}:\", answer)\n"
+        },
+        {
+          "why": "the intended loop, run before any prediction: the Run is blocked so no reply is seen first",
+          "code": "from classlab import ai\n\nquestion = \"Which gas do leaves take in to make food? Answer in one sentence.\"\nfor i in range(1, 4):\n    answer = await ai.ask(question)\n    print(f\"{i}:\", answer)\n",
+          "lab": {
+            "prediction": false
+          }
         }
       ],
       "mustPass": [
@@ -52,9 +58,8 @@
       ],
       "mustPass": [
         {
-          "why": "runs card 3's question; the step then completes only in the check panel",
-          "code": "from classlab import ai\n\nquestion = \"Who discovered photosynthesis? Answer in one sentence.\"\nanswer = await ai.ask(question)\nprint(\"Quiz Master:\", answer)\n",
-          "knownGap": "a passing run is not a passing step: the page's agentGate holds it until the learner's verdict and evidence are accepted (quizMasterLab.test.ts covers judge for all three verdict routes)"
+          "why": "runs card 3's question; the reply has a reviewed key, so the check panel can judge it (the step completes only there)",
+          "code": "from classlab import ai\n\nquestion = \"Who discovered photosynthesis? Answer in one sentence.\"\nanswer = await ai.ask(question)\nprint(\"Quiz Master:\", answer)\n"
         }
       ]
     },

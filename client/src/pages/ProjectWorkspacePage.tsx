@@ -100,7 +100,7 @@ import { getPyodide, isPyodideReady, runPython, gradeSolution, uint8ToBase64, ui
 import { sheetCheck, errorHint, type PyRun, type SheetGoal } from "@/components/workspace/PySheet";
 import { getCassette } from "@/lib/agent/cassettes";
 import { devCassette } from "@/lib/agent/devFixtures";
-import { agentGate, cardById, hashText, labFor, precheckFor, questionSource, type AgentPanelKind, type AgentRunRecord } from "@/lib/agent/quizMasterLab";
+import { agentGate, cardById, hashText, labFor, milestoneKey, precheckFor, questionSource, runBlock, type AgentPanelKind, type AgentRunRecord } from "@/lib/agent/quizMasterLab";
 import { AgentLabPanel } from "@/components/workspace/AgentLabPanel";
 import { AgentSession } from "@/lib/agent/session";
 import { installAgentRuntime, uninstallAgentRuntime } from "@/lib/agent/runtime";
@@ -1146,6 +1146,15 @@ export function ProjectWorkspacePage() {
       const qmCard = qmLab
         ? cardById(qmLab, runTask?.agentPanel === "debug" ? qmLab.debugCard : useStore.getState().projects[projectId]?.agentLab?.selectedCard)
         : undefined;
+      // Stop BEFORE Python runs when the step needs something first (the repeat
+      // step's prediction): running would print the replies the learner is
+      // about to predict, and a choice made after seeing them predicts nothing.
+      const qmBlock = qmLab ? runBlock(runTask?.agentPanel, useStore.getState().projects[projectId]?.agentLab) : "";
+      if (qmBlock) {
+        setOutput((c) => [...c, { kind: "info", text: `Not yet: ${qmBlock}`, ts: Date.now() }]);
+        setRunning(false);
+        return;
+      }
       const cassetteId = qmCard ? qmCard.cassette : runTask?.cassette;
       if (cassetteId) {
         const cassette = getCassette(cassetteId) ?? devCassette(cassetteId);
@@ -1355,6 +1364,14 @@ export function ProjectWorkspacePage() {
           }
         }
         pyVerdict = verdict;
+        if (verdict.ok && qmKind && qmRun) {
+          // Durable evidence for the recap: the first passing Run of this step,
+          // kept outside the capped Run history.
+          const passed = qmRun;
+          const key = milestoneKey.step(activeTab.id);
+          useStore.getState().agentLabUpdate(projectId, (l) =>
+            l.milestones?.[key] ? l : { ...l, milestones: { ...(l.milestones ?? {}), [key]: passed } });
+        }
         if (verdict.ok) {
           stopTimer(projectId, activeTab.id);
           markTaskComplete(projectId, activeTab.id);
@@ -2084,6 +2101,9 @@ export function ProjectWorkspacePage() {
   // Quiz Master lab (M7 L1): the rail panel follows the file being worked on,
   // else the current step.
   const qmLabCfg = labFor(projectId);
+  // Recorded practice is offline: the console's networked "Explain this error"
+  // helper would send the child's code to a live model, so it is replaced by a note.
+  const qmAiHelpOff = qmLabCfg ? "AI help is off in recorded practice. The last line of the error names the problem." : undefined;
   const qmPanelTask = qmLabCfg && lesson
     ? (lesson.tasks.find((t) => t.id === activeTabId && (t as { agentPanel?: string }).agentPanel)
       ?? lesson.tasks.find((t) => t.id === project?.currentTaskId && (t as { agentPanel?: string }).agentPanel))
@@ -3091,8 +3111,9 @@ export function ProjectWorkspacePage() {
                                 : { label: "🧪 Activity", text: "Activity", tint: "#3b82f6" }
                   : undefined
             }
-            /* Block/no-typing lessons don't generate code, so drop the ✨ AI helper. */
-            hideAi={lesson.tasks.some((t) => !!t.blockCanvas)}
+            /* Block/no-typing lessons don't generate code, and recorded (offline) practice must
+               not reach a live model, so both drop the ✨ AI helper. */
+            hideAi={lesson.tasks.some((t) => !!t.blockCanvas) || !!qmLabCfg}
             editorFontSize={lesson.outputInRail ? 15 : undefined}
             teacherKeyAllowed={teacherKeyAllowed}
             // Same create-step exclusion as the other three key surfaces: an
@@ -3170,9 +3191,9 @@ export function ProjectWorkspacePage() {
                     </div>
                     <div className="flex-1 min-h-0 rounded-xl overflow-hidden" style={{ border: "1px solid #e9e9f0", background: "#ffffff", boxShadow: "inset 0 1px 3px rgba(0,0,0,0.04)" }}>
                       {bottomTab === "problems" ? (
-                        <ConsolePanel entries={problemEntries} onClear={() => setOutput([])} light emptyHint="No problems yet 🎉. Errors from a run show up here." />
+                        <ConsolePanel aiHelpOff={qmAiHelpOff} entries={problemEntries} onClear={() => setOutput([])} light emptyHint="No problems yet 🎉. Errors from a run show up here." />
                       ) : (
-                        <ConsolePanel entries={consoleEntries} onClear={() => setOutput([])} light emptyHint={lesson.runtime === "web" ? "Nothing here yet. Drag blocks and press ✓ Check. Messages from your app show up here." : undefined} />
+                        <ConsolePanel aiHelpOff={qmAiHelpOff} entries={consoleEntries} onClear={() => setOutput([])} light emptyHint={lesson.runtime === "web" ? "Nothing here yet. Drag blocks and press ✓ Check. Messages from your app show up here." : undefined} />
                       )}
                     </div>
                   </div>
@@ -3201,9 +3222,9 @@ export function ProjectWorkspacePage() {
                         })()}
                       />
                     ) : bottomTab === "problems" ? (
-                      <ConsolePanel entries={problemEntries} onClear={() => setOutput([])} emptyHint="No problems yet 🎉. Errors from a run show up here." />
+                      <ConsolePanel aiHelpOff={qmAiHelpOff} entries={problemEntries} onClear={() => setOutput([])} emptyHint="No problems yet 🎉. Errors from a run show up here." />
                     ) : (
-                      <ConsolePanel entries={consoleEntries} onClear={() => setOutput([])} emptyHint={lesson.runtime === "web" ? "Nothing here yet. Drag blocks and press ✓ Check. Messages from your app show up here." : undefined} />
+                      <ConsolePanel aiHelpOff={qmAiHelpOff} entries={consoleEntries} onClear={() => setOutput([])} emptyHint={lesson.runtime === "web" ? "Nothing here yet. Drag blocks and press ✓ Check. Messages from your app show up here." : undefined} />
                     )}
                   </div>
                 )}
@@ -3299,7 +3320,11 @@ export function ProjectWorkspacePage() {
                 {railPdfChip}
                 {railArtCard && <ArtCheckCard card={railArtCard} {...artHandlers} />}
                 {qmPanelKind && qmPanelTask && qmLabCfg && (
-                  <div className="min-h-0 overflow-y-auto" style={{ flex: "1 1 auto", background: "#faf9fe" }}>
+                  <div
+                    key={qmPanelTask.id /* per step: fresh local panel state AND scroll back to the top */}
+                    className="min-h-0 overflow-y-auto"
+                    style={{ flex: "1 1 auto", background: "#faf9fe" }}
+                  >
                     <AgentLabPanel
                       projectId={projectId}
                       taskId={qmPanelTask.id}
@@ -3311,7 +3336,7 @@ export function ProjectWorkspacePage() {
                   </div>
                 )}
                 <div className={qmPanelKind ? "shrink-0" : "flex-1 min-h-0"} style={qmPanelKind ? { height: 150 } : undefined}>
-                  <ConsolePanel entries={consoleEntries} onClear={() => setOutput([])} emptyHint="Make a picture or run your code, and it shows up here." fillWidth />
+                  <ConsolePanel aiHelpOff={qmAiHelpOff} entries={consoleEntries} onClear={() => setOutput([])} emptyHint="Make a picture or run your code, and it shows up here." fillWidth />
                 </div>
               </div>
             ) : undefined

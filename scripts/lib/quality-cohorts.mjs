@@ -66,6 +66,7 @@ const ENROLMENT = {
     oneNamePerStep: false,
     terms: {
       "cassette": "agent-l1-full-command",
+      "hallucination": "agent-l1-full-command",
       "tool call": "agent-l4-give-it-hands",
       "guardrail": "agent-l7-guardrails",
       "blast radius": "agent-l7-guardrails",

@@ -231,10 +231,40 @@ export type AgentLabState = {
   selectedCard?: string;
   runs?: AgentRunRecord[];
   prediction?: string;
+  /** When the prediction was chosen. A prediction only counts for a Run that
+   *  started AFTER it; one picked after seeing replies is not a prediction. */
+  predictionTs?: number;
   ownQuestionPending?: string;
+  /** Accepted claim checks. NOT capped: one can only be added per keyed reply
+   *  (3 per excerpt version in M7 L1), so the log is bounded by the lesson. */
   checks?: CheckEntry[];
   investigate?: Record<string, string>;
+  /** Durable achievement evidence, kept apart from the capped `runs` history:
+   *  the first passing Run of each step (keyed by task id) and the Run behind
+   *  each accepted check (keyed "check:<checkId>"). Bounded by the lesson. */
+  milestones?: Record<string, AgentRunRecord>;
 };
+
+export const PREDICT_FIRST = "Make your prediction in the panel first, then Run.";
+
+/** True when a prediction was chosen before this Run started. */
+export function predictedBefore(lab: AgentLabState | undefined, run: AgentRunRecord): boolean {
+  return !!lab?.prediction && lab.predictionTs !== undefined && lab.predictionTs < run.ts;
+}
+
+/** Why a Run must not start at all ("" = it may). Checked BEFORE Python runs,
+ *  so no reply is revealed to a learner who has not predicted yet. */
+export function runBlock(kind: AgentPanelKind | undefined, lab: AgentLabState | undefined): string {
+  if (kind === "repeat" && (!lab?.prediction || lab.predictionTs === undefined)) return PREDICT_FIRST;
+  return "";
+}
+
+/** The prediction is fixed once a three-reply Run has happened after it. */
+export function predictionLocked(lab: AgentLabState | undefined, taskId: string): boolean {
+  if (!lab?.prediction || lab.predictionTs === undefined) return false;
+  const after = (r: AgentRunRecord | undefined) => !!r && r.taskId === taskId && r.ts > lab.predictionTs! && r.replies.length >= 3;
+  return (lab.runs ?? []).some(after) || after(lab.milestones?.[taskId]);
+}
 
 export type Gate = { ok: true } | { ok: false; message: string; silent?: boolean };
 
@@ -255,7 +285,7 @@ export function agentGate(kind: AgentPanelKind, run: AgentRunRecord | undefined,
   // gate points at the evidence instead of handing over the answer.
   if (run.calls === 0) return { ok: false, message: kind === "debug" ? DEBUG_NO_REPLY : NEVER_RAN };
   if (kind === "repeat") {
-    if (!lab?.prediction) return { ok: false, message: "Make your prediction in the panel first, then Run." };
+    if (!predictedBefore(lab, run)) return { ok: false, message: PREDICT_FIRST };
     if (run.calls < 3) return { ok: false, message: `your program asked ${run.calls} time${run.calls === 1 ? "" : "s"}. Ask the same question three times.` };
     if (new Set(run.prompts.map(norm)).size > 1) return { ok: false, message: "ask the SAME question each time, so the replies can be compared." };
   }
@@ -321,47 +351,64 @@ export function claimWords(claim: string): string[] {
 
 export type Recap = { firstRun: string; repeat: string; check: string; parentLine: string };
 
+export const NOT_DONE = "Not done yet.";
+
+/** Milestone keys: a step's first passing Run, and the Run behind a check. */
+export const milestoneKey = { step: (taskId: string) => taskId, check: (checkId: string) => `check:${checkId}` };
+
 /** Recap text composed from SAVED evidence (spec §5 step 9). Capability
- *  headings are static; every accomplishment below comes from the record. */
+ *  headings are static; every accomplishment, in the rows AND in the line for
+ *  home, comes only from the milestone that proves it. No milestone, no claim. */
 export function composeRecap(state: AgentLabState | undefined, lab: LabConfig): Recap {
-  const runs = state?.runs ?? [];
-  const first = runs.find((r) => r.taskId === "first-request" && r.calls > 0);
+  const ms = state?.milestones ?? {};
+  const first = ms[milestoneKey.step("first-request")];
+  const rep = ms[milestoneKey.step("ask-again")];
+  const chk = [...(state?.checks ?? [])].reverse().find((c) => c.excerptVersion === lab.excerpt.version);
+
   const live = first?.mode === "LIVE";
   const own = live && first?.source === "learner";
-  const fixtureTag = first?.replies[0]?.source === "fixture" ? " (development fixture)" : "";
+  const isFixture = (r?: AgentRunRecord) => !!r?.replies.some((x) => x.source === "fixture");
   const firstRun = !first
-    ? "Not done yet."
+    ? NOT_DONE
     : own ? "Live · my own question"
       : live ? "Live · a prepared question"
-        : `Recorded reply · ${cardById(lab, first.cardId).label}${fixtureTag}`;
+        : `Recorded reply · ${cardById(lab, first.cardId).label}${isFixture(first) ? " (development fixture)" : ""}`;
 
-  const rep = [...runs].reverse().find((r) => r.taskId === "ask-again" && r.replies.length >= 3);
   const distinct = rep ? new Set(rep.replies.map((x) => x.hash)).size : 0;
-  const repeat = !rep ? "Not done yet."
+  const repeat = !rep ? NOT_DONE
     : distinct > 1 ? `My three replies weren't all the same (${distinct} different wordings).`
       : "My three replies matched this time. They can still vary.";
 
-  const chk = [...(state?.checks ?? [])].reverse()[0];
-  const check = chk ? chk.message : "Not done yet.";
+  const check = chk ? chk.message : NOT_DONE;
 
-  const how = own ? "with a question of my own" : live ? "with a prepared question" : "and checked a recorded reply to a prepared question";
-  const asked = !rep ? "" : distinct > 1 ? " When I asked three times, the replies changed." : " When I asked three times, the replies matched, though they can change.";
-  const verdict = chk ? ` I checked its claim against our science excerpt: ${verdictWord(chk.verdict).toLowerCase()}.` : "";
-  const usedFixture = [first?.replies, rep?.replies].some((rs) => rs?.some((x) => x.source === "fixture")) || !!chk?.fixture;
-  const fixtureNote = usedFixture ? " (Development fixtures, not real recordings.)" : "";
-  return { firstRun, repeat, check, parentLine: `I wrote a Python program that calls an AI ${how}.${asked}${verdict}${fixtureNote}` };
+  const said: string[] = [];
+  if (first) {
+    said.push(own ? "I wrote a Python program that sent my own question to an AI."
+      : live ? "I wrote a Python program that sent a prepared question to an AI."
+        : "I wrote a Python program that calls an AI, and ran it on a recorded reply to a prepared question.");
+  }
+  if (rep) said.push(distinct > 1 ? "When I asked the same question three times, the replies changed." : "When I asked the same question three times, the replies matched, though they can change.");
+  if (chk) said.push(`I checked an AI claim against our science excerpt: ${verdictWord(chk.verdict).toLowerCase()}.`);
+  const usedFixture = isFixture(first) || isFixture(rep) || !!chk?.fixture;
+  const parentLine = said.length ? said.join(" ") + (usedFixture ? " (Development fixtures, not real recordings.)" : "") : "";
+  return { firstRun, repeat, check, parentLine };
 }
 
 const MAX_RUNS = 40;
-const MAX_CHECKS = 40;
 
-/** Keep the project blob small: the newest runs/checks win. */
+/** Keep the project blob small. Only the diagnostic Run history is bounded;
+ *  checks and milestones are achievements and are never trimmed. */
 export function capAgentLab(lab: AgentLabState): AgentLabState {
-  return {
-    ...lab,
-    runs: lab.runs ? lab.runs.slice(-MAX_RUNS) : lab.runs,
-    checks: lab.checks ? lab.checks.slice(-MAX_CHECKS) : lab.checks,
-  };
+  return { ...lab, runs: lab.runs ? lab.runs.slice(-MAX_RUNS) : lab.runs };
+}
+
+/** Milestones union by key; when both sides have one, the EARLIER Run wins
+ *  (a milestone is the first time something was achieved). */
+function unionMilestones(a?: Record<string, AgentRunRecord>, b?: Record<string, AgentRunRecord>): Record<string, AgentRunRecord> | undefined {
+  if (!a && !b) return undefined;
+  const out: Record<string, AgentRunRecord> = { ...(a ?? {}) };
+  for (const [k, v] of Object.entries(b ?? {})) if (!out[k] || v.ts < out[k]!.ts) out[k] = v;
+  return out;
 }
 
 function unionById<T extends { id: string; ts: number }>(a: T[] | undefined, b: T[] | undefined): T[] | undefined {
@@ -381,6 +428,7 @@ export function mergeAgentLab(server: AgentLabState | undefined, local: AgentLab
     ...(local ?? {}),
     runs: unionById(server?.runs, local?.runs),
     checks: unionById(server?.checks, local?.checks),
+    milestones: unionMilestones(server?.milestones, local?.milestones),
     investigate: { ...(server?.investigate ?? {}), ...(local?.investigate ?? {}) },
   });
 }

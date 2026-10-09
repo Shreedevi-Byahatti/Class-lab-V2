@@ -18,6 +18,9 @@ import {
   claimWords,
   judge,
   hashText,
+  milestoneKey,
+  predictedBefore,
+  predictionLocked,
   type AgentPanelKind,
   type AgentRunRecord,
   type LabConfig,
@@ -198,14 +201,21 @@ export function AgentLabPanel({ projectId, taskId, kind, lab, onAccepted, onNext
           Practice program. This isn't your code.
         </div>
       )}
-      {kind === "repeat" && <Prediction projectId={projectId} value={agentLab?.prediction} locked={!!run && run.replies.length >= 3} />}
+      {kind === "repeat" && (
+        <Prediction
+          projectId={projectId}
+          value={agentLab?.predictionTs !== undefined ? agentLab?.prediction : undefined}
+          locked={predictionLocked(agentLab, taskId)}
+          ranFirst={!!run && run.replies.length >= 3 && !predictedBefore(agentLab, run)}
+        />
+      )}
       {cardPicker}
       {kind === "request" && <OwnQuestion projectId={projectId} saved={agentLab?.ownQuestionPending} />}
       {(run && (kind !== "check" || !runMatchesCard)) || kind === "debug" ? (
         <Section title="Last run">
           {run ? replyBox ?? <div style={{ fontSize: 13, color: MUTED }}>No reply came back.</div> : <div style={{ fontSize: 13, color: MUTED }}>Run your program to see what comes back.</div>}
           {counters}
-          {kind === "repeat" && run && run.replies.length >= 3 && <RepeatResult run={run} prediction={agentLab?.prediction} />}
+          {kind === "repeat" && run && run.replies.length >= 3 && <RepeatResult run={run} prediction={predictedBefore(agentLab, run) ? agentLab?.prediction : undefined} />}
         </Section>
       ) : null}
       {kind !== "check" && completed && onNext && (
@@ -258,17 +268,21 @@ function OwnQuestion({ projectId, saved }: { projectId: string; saved?: string }
 
 const PREDICTIONS = ["All three the same", "Some different", "All three different"];
 
-function Prediction({ projectId, value, locked }: { projectId: string; value?: string; locked: boolean }) {
+function Prediction({ projectId, value, locked, ranFirst }: { projectId: string; value?: string; locked: boolean; ranFirst: boolean }) {
   const update = useStore((s) => s.agentLabUpdate);
   return (
     <Section title="Prediction (not marked)">
       <div style={{ fontSize: 12, color: MUTED, marginBottom: 6 }}>If you ask the same question three times, the replies will be…</div>
       {PREDICTIONS.map((p) => (
-        <ChoiceButton key={p} selected={value === p} onClick={() => { if (!locked) update(projectId, (l) => ({ ...l, prediction: p })); }} testId={`agent-predict-${p}`}>
+        <ChoiceButton key={p} selected={value === p} onClick={() => { if (!locked) update(projectId, (l) => ({ ...l, prediction: p, predictionTs: Date.now() })); }} testId={`agent-predict-${p}`}>
           {p}
         </ChoiceButton>
       ))}
-      {locked && <div style={{ fontSize: 11, color: MUTED }}>Your prediction is kept as you made it.</div>}
+      {locked
+        ? <div style={{ fontSize: 11, color: MUTED }}>Your prediction is kept as you made it.</div>
+        : ranFirst
+          ? <div data-testid="agent-ran-first" style={{ fontSize: 12, color: "#9a3412" }}>{value ? "Prediction saved. Now Run again: the earlier Run came before it, so it can't test it." : "That Run came before a prediction, so it can't test one. Choose a prediction, then Run again."}</div>
+          : <div style={{ fontSize: 11, color: MUTED }}>Choose before you Run. A Run won't start until you do.</div>}
     </Section>
   );
 }
@@ -278,7 +292,9 @@ function RepeatResult({ run, prediction }: { run: AgentRunRecord; prediction?: s
   return (
     <div data-testid="agent-repeat-result" style={{ marginTop: 8, fontSize: 13, color: INK }}>
       <div>These three replies: <b>{distinct}</b> different wording{distinct === 1 ? "" : "s"} out of 3.</div>
-      {prediction && <div style={{ color: MUTED, fontSize: 12 }}>Your prediction: {prediction}</div>}
+      {prediction
+        ? <div style={{ color: MUTED, fontSize: 12 }}>Your prediction, made before this Run: {prediction}</div>
+        : <div style={{ color: MUTED, fontSize: 12 }}>No prediction was made before this Run.</div>}
       {distinct === 1 && <div style={{ fontSize: 12, marginTop: 4 }}>All three replies matched this time. That can happen.</div>}
     </div>
   );
@@ -385,10 +401,12 @@ function CheckPanel({
     setAttempts(n);
     setFeedback({ ok: res.accepted, text: res.message });
     if (!res.accepted) { setLastWrong(subKey); return; }
+    const checkId = `chk-${Date.now().toString(36)}`;
     update(projectId, (l) => ({
       ...l,
+      milestones: { ...(l.milestones ?? {}), [milestoneKey.check(checkId)]: run },
       checks: [...(l.checks ?? []), {
-        id: `chk-${Date.now().toString(36)}`,
+        id: checkId,
         ts: Date.now(),
         runId: run.id,
         cardId: run.cardId,
@@ -410,6 +428,12 @@ function CheckPanel({
   };
 
   const isAccepted = !!accepted;
+  // Once accepted, the panel shows the saved judgment (verdict, evidence,
+  // missing words), never the empty local selection a reload or revisit starts with.
+  const shownVerdict: Verdict | null = accepted ? accepted.verdict : verdict;
+  const shownSentences = accepted ? accepted.sentences : sentences;
+  const shownWords = accepted ? accepted.missingWords : words;
+  const shownReadAll = accepted ? accepted.verdict === "not-covered" : readAll;
   return (
     <>
       {/* The claim stays pinned while the learner reads down the excerpt. */}
@@ -427,7 +451,7 @@ function CheckPanel({
         <ol style={{ margin: 0, paddingLeft: 0, listStyle: "none" }}>
           {lab.excerpt.sentences.map((s, i) => {
             const num = i + 1;
-            const on = sentences.includes(num);
+            const on = shownSentences.includes(num);
             const tappable = verdict === "supported" || verdict === "contradicted";
             return (
               <li key={num}>
@@ -451,7 +475,7 @@ function CheckPanel({
         {VERDICTS.map(({ v, label }) => (
           <ChoiceButton
             key={v}
-            selected={verdict === v}
+            selected={shownVerdict === v}
             state={isAccepted && accepted?.verdict === v ? "right" : verdict === v && lastWrong === subKey ? "wrong" : undefined}
             onClick={() => { if (!isAccepted) { setVerdict(v); setFeedback(null); } }}
             testId={`agent-verdict-${v}`}
@@ -462,14 +486,14 @@ function CheckPanel({
         {(verdict === "supported" || verdict === "contradicted") && !isAccepted && (
           <div style={{ fontSize: 12, color: MUTED }}>Tap the sentence(s) in the excerpt that show this.</div>
         )}
-        {verdict === "not-covered" && !isAccepted && (
+        {shownVerdict === "not-covered" && (
           <div>
-            <div style={{ fontSize: 12, color: MUTED, margin: "4px 0" }}>Tap the word(s) in the claim that the excerpt doesn't settle.</div>
+            <div style={{ fontSize: 12, color: MUTED, margin: "4px 0" }}>{isAccepted ? "Words the excerpt doesn't settle:" : "Tap the word(s) in the claim that the excerpt doesn't settle."}</div>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
               {claimWords(key.claim).map((w, i) => {
-                const on = words.includes(w);
+                const on = shownWords.includes(w);
                 return (
-                  <button key={`${w}-${i}`} type="button" aria-pressed={on} data-testid={`agent-word-${w}`}
+                  <button key={`${w}-${i}`} type="button" aria-pressed={on} data-testid={`agent-word-${w}`} disabled={isAccepted}
                     onClick={() => setWords((cur) => (cur.includes(w) ? cur.filter((x) => x !== w) : [...cur, w]))}
                     style={{ fontSize: 12, padding: "2px 7px", borderRadius: 999, border: `1.5px solid ${on ? ACCENT : LINE}`, background: on ? "#f5f3ff" : "#fff", color: INK }}>
                     {w}
@@ -478,10 +502,10 @@ function CheckPanel({
               })}
             </div>
             <label style={{ display: "flex", gap: 6, alignItems: "center", fontSize: 12, marginTop: 6, color: INK }}>
-              <input type="checkbox" checked={readAll} onChange={(e) => setReadAll(e.target.checked)} data-testid="agent-readall" />
+              <input type="checkbox" checked={shownReadAll} disabled={isAccepted} onChange={(e) => setReadAll(e.target.checked)} data-testid="agent-readall" />
               I read all {lab.excerpt.sentences.length} sentences of this excerpt (v{lab.excerpt.version}).
             </label>
-            {!readAll && words.length > 0 && <div style={{ fontSize: 11, color: MUTED }}>Read every sentence first.</div>}
+            {!isAccepted && !readAll && words.length > 0 && <div style={{ fontSize: 11, color: MUTED }}>Read every sentence first.</div>}
           </div>
         )}
         {!isAccepted && (

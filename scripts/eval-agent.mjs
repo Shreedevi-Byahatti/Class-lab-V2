@@ -303,7 +303,7 @@ for (const f of lessonFiles.sort()) {
       // a validator no run could satisfy: it wanted the word "sandwich" and the
       // re-recorded answers no longer contained it, so the step was
       // uncompletable and every gate stayed green.
-      RUN_AS_IS.push({ name: `${lesson.id} · ${t.id}`, lessonId: lesson.id, taskId: t.id, asIs: true, cassetteId: t.cassette ?? null, validator: t.validator, prelude: carryPreludeFor(lesson, LESSONS_BY_ID), starter: t.starterCode, intended: t.starterCode });
+      RUN_AS_IS.push({ name: `${lesson.id} · ${t.id}`, lessonId: lesson.id, taskId: t.id, asIs: true, cassetteId: t.cassette ?? null, agentPanel: t.agentPanel ?? null, validator: t.validator, prelude: carryPreludeFor(lesson, LESSONS_BY_ID), starter: t.starterCode, intended: t.starterCode });
       continue;
     }
     FORCING.push({
@@ -312,6 +312,7 @@ for (const f of lessonFiles.sort()) {
       taskId: t.id,
       asIs: false,
       cassetteId: t.cassette ?? null,
+      agentPanel: t.agentPanel ?? null,
       validator: t.validator,
       prelude: carryPreludeFor(lesson, LESSONS_BY_ID),
       starter: t.starterCode,
@@ -404,13 +405,13 @@ for (const st of [...RUN_AS_IS, ...FORCING]) {
     { label: "starter", code: st.starter, expect: st.asIs ? "pass" : "fail", mustRun: false },
     ...(st.asIs ? [] : [{ label: "intended", code: st.intended, expect: "pass", mustRun: false }]),
     ...(st.asIs ? [] : [{ label: "shortcut", code: null, expect: "fail", mustRun: false, knownGap: entry.shortcut?.knownGap }]),
-    ...(entry.mustFail ?? []).map((p, i) => ({ label: `mustFail[${i}]`, why: p.why, code: p.code, expect: "fail", mustRun: true, knownGap: p.knownGap, harmful: !!p.harmful, carry: p.carry })),
-    ...(entry.mustPass ?? []).map((p, i) => ({ label: `mustPass[${i}]`, why: p.why, code: p.code, expect: "pass", mustRun: false, knownGap: p.knownGap, carry: p.carry })),
+    ...(entry.mustFail ?? []).map((p, i) => ({ label: `mustFail[${i}]`, why: p.why, code: p.code, expect: "fail", mustRun: true, knownGap: p.knownGap, harmful: !!p.harmful, carry: p.carry, lab: p.lab })),
+    ...(entry.mustPass ?? []).map((p, i) => ({ label: `mustPass[${i}]`, why: p.why, code: p.code, expect: "pass", mustRun: false, knownGap: p.knownGap, carry: p.carry, lab: p.lab })),
   ];
   const page = await browser.newPage();
   page.on("pageerror", (e) => { if (!/supabaseUrl is required/i.test(e.message)) failures.push(`${st.name}: pageerror ${e.message}`); });
   await page.goto(`http://${HOST}:${PORT}/`, { waitUntil: "domcontentloaded", timeout: 60000 });
-  const res = await page.evaluate(async ({ cassetteId, validator, prelude, starter, programs }) => {
+  const res = await page.evaluate(async ({ cassetteId, agentPanel, lessonId, taskId, validator, prelude, starter, programs }) => {
     const { getPyodide, runPython, gradeSolution } = await import("/src/lib/pyodide.ts");
     const { parseValidatorRule, stdoutNeedles } = await import("/src/lib/validatorOps.ts");
     const { AgentSession } = await import("/src/lib/agent/session.ts");
@@ -418,6 +419,17 @@ for (const st of [...RUN_AS_IS, ...FORCING]) {
     const { getCassette } = await import("/src/lib/agent/cassettes.ts");
     const cassette = cassetteId ? getCassette(cassetteId) : null;
     if (cassetteId && !cassette) return { __missing: cassetteId };
+    // Card-selected recordings (Quiz Master lab steps): the CARD picks the
+    // recording, exactly as ProjectWorkspacePage does — the program's question
+    // line selects the card, the debug step always uses the lab's debug card,
+    // the precheck refuses any other question, and the panel gate is applied
+    // on top of the validator. Development fixtures are used only when no
+    // shipped recording exists, and the step's line says so.
+    const lab = agentPanel ? await import("/src/lib/agent/quizMasterLab.ts") : null;
+    const labCfg = lab ? lab.labFor(lessonId) : null;
+    if (agentPanel && !labCfg) return { __missing: `lab config for ${lessonId}` };
+    const { devCassette } = agentPanel ? await import("/src/lib/agent/devFixtures.ts") : {};
+    let usedFixture = false;
     const py = await getPyodide();
     const HOME = "/home/pyodide";
     const baseline = new Set(py.FS.readdir(HOME));
@@ -444,17 +456,47 @@ for (const st of [...RUN_AS_IS, ...FORCING]) {
         for (const before of prelude ?? []) await runPython(before);
         resetGlobals();
       }
-      const session = cassette ? new AgentSession({ mode: "replay", cassette }) : null;
+      let card = null, labState = null, stepCassette = cassette;
+      if (labCfg) {
+        const m = /^question\s*=\s*"((?:[^"\\]|\\.)*)"/m.exec(code);
+        const src = m ? lab.questionSource(labCfg, JSON.parse(`"${m[1]}"`)) : null;
+        card = lab.cardById(labCfg, agentPanel === "debug" ? labCfg.debugCard : src?.kind === "card" ? src.cardId : undefined);
+        stepCassette = getCassette(card.cassette) ?? devCassette(card.cassette) ?? null;
+        if (!stepCassette) { out.push({ label: p.label, ran: false, graded: false, message: `no recording for ${card.cassette}`, stdout: "", traceback: "" }); continue; }
+        if (stepCassette.turns.some((t) => t.recorded?.source === "fixture")) usedFixture = true;
+        // A learner who predicted first, unless the program says otherwise.
+        labState = p.lab?.prediction === false ? {} : { prediction: "eval", predictionTs: Date.now() - 1 };
+        const block = lab.runBlock(agentPanel, labState);
+        if (block) { out.push({ label: p.label, ran: true, graded: false, message: `blocked before running: ${block}`, stdout: "", traceback: "" }); continue; }
+      }
+      const session = stepCassette ? new AgentSession({ mode: "replay", cassette: stepCassette, precheck: card ? lab.precheckFor(card) : undefined }) : null;
       if (session) await installAgentRuntime(py, session);
       const run = await runPython(code);
-      const verdict = run.ok
+      let verdict = run.ok
         ? await gradeSolution(validator, { stdout: run.stdout, files: run.allFiles ?? [], code, producedNames: (run.newFiles ?? []).map((f) => f.name), toolsRan: session?.ranTools })
         : { ok: false, message: "the run crashed, so the step cannot pass" };
-      if (cassette) await uninstallAgentRuntime(py);
+      if (labCfg && verdict.ok) {
+        const rec = {
+          id: "eval", taskId, ts: Date.now(), mode: "REC", cassetteId: card.cassette, cardId: card.id,
+          prompts: session.trace.map((e) => e.prompt ?? ""),
+          replies: session.trace.filter((e) => e.step.type === "text").map((e) => ({ turnId: e.turnId, source: e.source, text: e.step.text, hash: lab.hashText(e.step.text) })),
+          calls: session.callCount, newModelRequests: 0, sawCoroutine: /<coroutine object/.test(run.stdout || ""),
+        };
+        if (agentPanel === "check") {
+          // A check step completes in the panel, never on a Run; what a Run must
+          // deliver is a reply the panel can judge (a reviewed key).
+          const turnId = rec.replies[0]?.turnId;
+          if (!turnId || !card.keys[turnId]) verdict = { ok: false, message: "no reviewed key for this reply, so the check panel cannot judge it" };
+        } else {
+          const g = lab.agentGate(agentPanel, rec, labState);
+          if (!g.ok) verdict = { ok: false, message: `panel gate: ${g.message}` };
+        }
+      }
+      if (session) await uninstallAgentRuntime(py);
       out.push({ label: p.label, ran: run.ok, graded: verdict.ok, message: verdict.message || "", stdout: (run.stdout || "").slice(0, 300), traceback: (run.traceback || "").slice(-200) });
     }
-    return { out };
-  }, { cassetteId: st.cassetteId, validator: st.validator, prelude: st.prelude, starter: st.starter, programs: programs.map(({ label, code, carry }) => ({ label, code, carry })) });
+    return { out, usedFixture };
+  }, { cassetteId: st.cassetteId, agentPanel: st.agentPanel, lessonId: st.lessonId, taskId: st.taskId, validator: st.validator, prelude: st.prelude, starter: st.starter, programs: programs.map(({ label, code, carry, lab }) => ({ label, code, carry, lab })) });
   await page.close();
   if (res.__missing) { failures.push(`${st.name}: cassette "${res.__missing}" is not in the registry`); console.log(`  ✗ ${st.name}`); continue; }
 
@@ -494,7 +536,7 @@ for (const st of [...RUN_AS_IS, ...FORCING]) {
     lines.push(`      ✗ ${p.label}: ${why.slice(0, 110)}`);
   }
   if (stepOk) stepsProven++;
-  console.log(`  ${stepOk ? "✓" : "✗"} ${st.name}${st.asIs ? " (run-as-is)" : ""}`);
+  console.log(`  ${stepOk ? "✓" : "✗"} ${st.name}${st.asIs ? " (run-as-is)" : ""}${res.usedFixture ? " — on DEVELOPMENT FIXTURES, not recordings" : ""}`);
   for (const l of lines) console.log(l);
 }
 

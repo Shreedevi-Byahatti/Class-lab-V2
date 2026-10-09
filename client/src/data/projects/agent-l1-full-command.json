@@ -266,7 +266,7 @@
             "type": "concept",
             "explainer": {
               "term": "Finished is not the same as true",
-              "text": "Your program finished without reporting an error. That tells you the program ran. It does **not** tell you the reply is **true**. A wrong fact prints just as smoothly as a right one.",
+              "text": "Your program finished without reporting an error. That tells you the program ran. It does **not** tell you the reply is **true**. A wrong fact prints just as smoothly as a right one. When an AI states something false as if it were fact, people call it a **hallucination**.",
               "diagram": "qm-finished-not-true"
             }
           },
