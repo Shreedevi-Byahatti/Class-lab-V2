@@ -1,9 +1,12 @@
-# Proposed updates to the canonical authoring guide
+# Proposed updates to the canonical authoring guide (v2)
 
-2026-10-09. **Not applied.**
-- **The target** is the shared `docs/ai-studio/higher-grade-transfer.md`. Its canonical copy is uncommitted in Codex's checkout (`blip-l6-l9`), which I must not modify. Any Grade 1–2-specific pointer would go in `docs/ai-studio/g1-2/authoring-guide.md`.
-- **How to apply:** paste the block in §2 into that file, or authorise me to apply it on a branch once Codex's work there is settled.
-- **The skill** needs no change: its routing is unchanged, and it already points to this guide.
+2026-10-10.
+- **Where the guide is:** the canonical `docs/ai-studio/higher-grade-transfer.md` is **committed in `a24b2b04`** (on `agent/ttm-l1-9-release` and `agent/ttm-redesign`). The earlier note calling it "uncommitted" was wrong.
+- **The patch:** a focused one-file commit, **`daf44d3b`**, on my own branch **`agent/qm-guide-g6-8`** (parent `a24b2b04`). It was created with git plumbing, so no checkout was touched; Codex's checkout is unmodified. The same change is exported as `0001-transfer-guide-g6-8.patch`. It adds the confirmed **Grades 6–8 beat-format decision** and the tiered evidence rules.
+- **Two rules narrowed** after the 2026-10-10 feedback:
+  1. A recording can't validate inputs or configuration that differ from its captured inputs. It may be a historical record of the learner's own earlier run, but it isn't a fresh request or an independent repeat.
+  2. Pre-generated paired outcomes are the design chosen for M7 L7, not the only valid simulation design.
+- Not pushed and not merged.
 
 ## 1. How well supported each update is
 
