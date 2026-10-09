@@ -1636,7 +1636,7 @@
       "thumbnail": "/tiny/doodle/l10-1.webp",
       "stage": "world",
       "sidebarMode": "stepFocus",
-      "status": "published",
+      "status": "teacher-preview",
       "taskCount": 11,
       "concepts": [
         "approved-before-shared",
