@@ -1,3 +1,4 @@
+import {PlayPrompt,GuessWindow,CheckedPictures} from "./DoodlePlay";
 /**
  * "Try to fool it" (redesign Lesson 4): Concy's tricky cards, run on the
  * CHILD'S AI, as a game. A wrong guess is the win here.
@@ -20,7 +21,7 @@ import { useEffect, useMemo, useState } from "react";
 import { classify, type Verdict } from "@/lib/trainer/engine";
 import { rasterize } from "@/lib/trainer/raster";
 import { getPack } from "@/lib/trainer/packs";
-import { addCard, recordTrial } from "@/lib/doodle/ledger";
+import { addCard, recordTrial, seedPrepared } from "@/lib/doodle/ledger";
 import { roleForNewTrial } from "@/lib/doodle/fold";
 import { undecidedWrongTries } from "@/lib/doodle/benchChecks";
 import { BIG, CARD, ConcySays, GHOST, GREEN, INK, MUTED, PixelThumb, TrialStrip, aiNameFor, benchOwner, modelExamples, type ModeProps } from "./DoodleBenchKit";
@@ -47,11 +48,12 @@ export function TrickCards({ config, ledger, world, apply, classOrder, classOf, 
   useEffect(() => { win(finished && pending.length === 0); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [finished, pending.length]);
 
   if (!tray) return <div style={CARD}>The tricky cards are missing.</div>;
-  if (!model || !examples.length) return <div style={{ ...CARD, fontWeight: 800, color: MUTED }}>Teach your AI first, or use Concy's practice AI on the test pad.</div>;
+  if (!model || !examples.length) return <section className="play-stage"><PlayPrompt>Choose an AI to test</PlayPrompt><div className="reference-space"><p>No personal AI yet. Use Concy’s practice AI.</p><button className="play-button" data-testid="doodle-use-practice" onClick={()=>apply(seedPrepared(ledger,getPack("doodle-practice")!,classOrder))}>Use Concy’s practice AI</button></div></section>;
 
   const truth = classOf(card?.classId);
   const guess = () => {
     if (!card || (predicted === null && !friend)) return;
+    setLast(null);
     setVerdict(classify(examples, classOrder, rasterize(card.doodle), 1));
     setHint(null);
   };
@@ -75,6 +77,10 @@ export function TrickCards({ config, ledger, world, apply, classOrder, classOf, 
     setVerdict(null); setPredicted(null); setHint(null);
   };
 
+  if(config.activityLayout){
+    if(pending.length)return <TrickyDecision pictureLayout trial={pending[0]} world={world} ledger={ledger} apply={apply} classOf={classOf} taskId={taskId} aiName={ai} fooled friend={friend}/>;
+    return <section className="play-stage"><PlayPrompt done={idx} total={tray.cards.length}>{finished ? "You checked every visitor card" : verdict ? "Does the answer fit the drawing?" : friend ? `${friend} drew this for you` : "Will this triangle challenge the AI?"}</PlayPrompt><div className="reference-space">{finished ? <><CheckedPictures world={world} modelId={model.id} taskId={taskId}/><p className="reference-explanation">{idx-fooledCount} matched. {fooledCount} differed. Keep both kinds of result.</p></> : card && <><div className="activity-card" data-testid="doodle-trick-card"><div className="drawing-paper"><PixelThumb pixels={rasterize(card.doodle)} size={150} title={`${truth?.label}: ${card.tag}`}/><p>{truth?.label} · {friend ? `${friend}’s drawing` : card.tag}</p></div><div className="activity-question"><GuessWindow label={ai} answer={verdict?.classId}/>{verdict&&!friend&&<p className="prediction-token">You predicted: {predicted==="fooled"?"might not match":"might match"}</p>}{!verdict ? <>{!friend&&<div className="reference-choices"><button data-testid="doodle-fool-yes" aria-pressed={predicted==="fooled"} onClick={()=>setPredicted("fooled")}>It might differ</button><button data-testid="doodle-fool-no" aria-pressed={predicted==="not-fooled"} onClick={()=>setPredicted("not-fooled")}>It might match</button></div>}<button className="play-button" data-testid="doodle-guess" disabled={!friend&&predicted===null} onClick={guess}>Guess!</button></> : <div data-testid="doodle-verdict"><div className="reference-choices"><button onClick={()=>check(true)}>Yes, it matches</button><button onClick={()=>check(false)}>No, it differs</button></div>{hint&&<p role="status">Look again: the drawing is {truth?.label}.</p>}</div>}</div></div></>}</div></section>;
+  }
   const v = classOf(verdict?.classId);
   return (
     <div className="flex flex-col gap-3">

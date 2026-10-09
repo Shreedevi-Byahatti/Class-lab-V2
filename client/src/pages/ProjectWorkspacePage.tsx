@@ -566,7 +566,7 @@ export function ProjectWorkspacePage() {
         const usesBlockLab = !!l.stage || l.tasks.some((t) => t.cta?.action === "applab");
         if (k2 && usesBlockLab) {
           const cur = l.tasks.find((t) => t.id === useStore.getState().projects[projectId]?.currentTaskId);
-          const stepHasBlockLab = !!cur?.stageType && cur.stageType !== "teach";
+          const stepHasBlockLab = !!cur?.stageType && cur.stageType !== "teach" && !(cur.stageType === "doodle" && cur.theory?.beats?.length);
           setActiveTabId(stepHasBlockLab ? PSEUDO_TAB.applab : PSEUDO_TAB.concepts);
         }
       } catch (e) {
@@ -1848,7 +1848,7 @@ export function ProjectWorkspacePage() {
     }
     // A Python-blocks step with slides lands on its slides first (see above).
     const onBlockStep = !!t.blockCanvas && !(lesson.runtime !== "web" && t.theory?.beats?.length);
-    const usesTeachOrBlocks = lesson.tasks.some((x) => x.stageType === "teach" || !!x.blockCanvas);
+    const usesTeachOrBlocks = lesson.stage === "doodle" || lesson.tasks.some((x) => x.stageType === "teach" || !!x.blockCanvas);
     // browsingConceptsRef is set by the reader's ‹ › arrows/dots (loadAt): the
     // child chose to PAGE within the reader, so honor the concepts tab instead
     // of yanking them onto the canvas. Consume-once — a later real step change
@@ -2057,6 +2057,7 @@ export function ProjectWorkspacePage() {
   }, [project?.currentTaskId]);
   // Mastery star for the current win (3 = within the forcing budget / used the
   // required construct; 2 = a brute-force win). Shown on the splash.
+  const [doodleValidity, setDoodleValidity] = useState<{taskId: string; valid: boolean} | null>(null);
   const [wonStars, setWonStars] = useState<number>(3);
 
   const addRescuedFriend = useStore((s) => s.addRescuedFriend);
@@ -2586,6 +2587,10 @@ export function ProjectWorkspacePage() {
             onLedger={(next) => useStore.getState().doodleApply(projectId, () => next)}
             taskId={mathBoardTask?.id ?? ""}
             goal={mathBoardTask?.instructions}
+            onValidityChange={(valid) => {
+              const taskId = mathBoardTask?.id ?? "";
+              setDoodleValidity(previous => previous?.taskId === taskId && previous.valid === valid ? previous : {taskId, valid});
+            }}
             onWin={handleMazeWin}
             onAdvance={() => {
               const idx = lesson.tasks.findIndex((t) => t.id === mathBoardTask?.id);
@@ -3232,6 +3237,7 @@ export function ProjectWorkspacePage() {
         // Sprout-tier: one step at a time + embedded stage + prev/next arrows.
         // Robot Home et al.
         <SproutSidebar
+          doodleValidity={doodleValidity}
           lesson={lesson}
           mazeStageRef={mazeStageRef}
           onCharacterTap={onCharacterTap}
@@ -3383,7 +3389,7 @@ export function ProjectWorkspacePage() {
               const usesBlockLab = lesson.tasks.some((t) => t.cta?.action === "applab") || !!lesson.stage;
               if (!usesBlockLab) return;
               const cur = lesson.tasks.find((t) => t.id === project?.currentTaskId);
-              const stepHasBlockLab = !!cur?.stageType && cur.stageType !== "teach";
+              const stepHasBlockLab = !!cur?.stageType && cur.stageType !== "teach" && !(cur.stageType === "doodle" && cur.theory?.beats?.length);
               setActiveTabId(stepHasBlockLab ? PSEUDO_TAB.applab : PSEUDO_TAB.concepts);
             }}
           />

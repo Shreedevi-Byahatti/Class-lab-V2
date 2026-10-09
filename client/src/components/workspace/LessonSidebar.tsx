@@ -122,6 +122,9 @@ export type LessonTaskTheory = {
 };
 
 export type LessonTheoryBeat = {
+  concept?: string;
+  /** Native-size controls for opt-in activity beats; never scale down text. */
+  activityLayout?: true;
   /** Move this beat's caption band to the top of the art (low-subject art). */
   captionPlacement?: "bottom" | "top";
   /** Scene id registered in ConceptBeats.tsx, e.g. "loops-stack". Omitted on
@@ -146,7 +149,7 @@ export type LessonTheoryBeat = {
    *  just states it: a `model` (area pizza + number line), a stepped worked
    *  `example` ("I do"), and a `counter` non-example (marked ✗). */
   explainer?: {
-    term?: string;
+    diagram?: string;    term?: string;
     text: string;
     image?: string;
     layout?: "wide";

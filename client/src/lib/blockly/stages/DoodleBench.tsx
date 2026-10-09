@@ -1,3 +1,9 @@
+import { teachingCards } from '@/lib/doodle/trays';
+import {ReferenceFix} from "./DoodleReferenceFix";
+import {ReferencePicture} from "./DoodleReference";
+import { StudioFooter, PlayPrompt, GuessWindow, PictureChoices, PredictionToken, CheckedPictures } from "./DoodlePlay";
+import { DoodleTeachingCards } from "./DoodleTeachingCards";
+import { DoodleStudioTask } from "./DoodleStudioTask";
 /**
  * DoodleBench — "My Picture Learner", the Grades 1–2 bench for Teach the
  * Machine. One component, six modes (schema.ts `DoodleConfig`):
@@ -21,6 +27,7 @@
  * Lesson 2 taught, and a reload or a device switch sees the same truth.
  */
 import { useEffect, useMemo, useState } from "react";
+import "./DoodleActivity.css";
 import { DrawPad, DrawPadControls } from "@/components/draw/DrawPad";
 import type { Stroke } from "@/lib/trainer/raster";
 import { rasterize } from "@/lib/trainer/raster";
@@ -31,6 +38,7 @@ import { getPack } from "@/lib/trainer/packs";
 import type { DoodleConfig } from "@/data/projects/schema";
 import { addCard, mintDataset, mintModel, recordTrial, retireCard, seedPrepared, type Result } from "@/lib/doodle/ledger";
 import { resolveDoodleWorld, roleForNewTrial } from "@/lib/doodle/fold";
+import { ReferenceWorldPlan } from "./DoodleReferenceWorldPlan";
 import { GATE_INITIAL, reduceGate, type GateState } from "@/lib/doodle/checkGate";
 import { assertedGroup, checkAgreesWithDeclaration, declarationFitsSlot, demoCheckContradicts, demoSummary, testCheckContradicts, undecidedWrongTries } from "@/lib/doodle/benchChecks";
 import { TrickyChip, TrickyDecision, TrickyListModal } from "./DoodleTrickyList";
@@ -55,12 +63,13 @@ export type DoodleBenchProps = {
   onLedger: (next: DoodleLedger) => void;
   taskId: string;
   onWin?: () => void;
+  onValidityChange?: (valid: boolean) => void;
   onAdvance?: () => void;
   goal?: string;
 };
 
 /* ══════════════════════════════════════════════════════════════════════ */
-export function DoodleBench({ config, ledger, siblings, onLedger, taskId, onWin, onAdvance, goal }: DoodleBenchProps) {
+function DoodleBenchContent({ config, ledger, siblings, onLedger, taskId, onWin, onValidityChange, onAdvance, goal, onReplay }: DoodleBenchProps & {onReplay?:()=>void}) {
   const [note, setNote] = useState<string | null>(null);
   const apply = makeApply(ledger, onLedger, setNote);
   const world = useMemo(() => resolveDoodleWorld({ ...(siblings ?? {}), [ledger.lessonId]: ledger }, DOODLE_LESSON_ORDER), [ledger, siblings]);
@@ -69,7 +78,9 @@ export function DoodleBench({ config, ledger, siblings, onLedger, taskId, onWin,
   const classOf = (id: string | null | undefined) => (id === a.id ? a : id === b.id ? b : null);
   // state, not a ref: the "Next →" door must render when the win lands
   const [won, setWon] = useState(false);
-  const win = (ok: boolean) => { if (ok && !won) { setWon(true); onWin?.(); } };
+  useEffect(() => { onValidityChange?.(won); }, [won, onValidityChange]);
+  const [studioPrompt,setStudioPrompt] = useState("");
+  const win = (ok: boolean) => { if ((config.review || config.referenceActivity || config.mode === "star") && !ok) setWon(false); if (ok && !won) { setWon(true); onWin?.(); } };
   const mp: ModeProps = { config, ledger, world, apply, a, b, classOrder, classOf, win, setNote, taskId };
   const [listOpen, setListOpen] = useState(false);
   // whose AI this board uses: Concy's ready-made one (Lesson 1) or the child's
@@ -83,12 +94,12 @@ export function DoodleBench({ config, ledger, siblings, onLedger, taskId, onWin,
     // which otherwise sat on top of the end of the goal line.
     <div className="flex items-center gap-3 flex-wrap" style={{ marginBottom: 10, paddingRight: 52 }}>
       <div style={{ fontWeight: 900, fontSize: 18, color: INK }}>🧠 {aiNameFor(owner)}</div>
-      {owner === "concy" ? <Pill tone="#9a3412" bg="#ffedd5">Ready-made by Concy</Pill>
+      {!config.activityLayout && (owner === "concy" ? <Pill tone="#9a3412" bg="#ffedd5">Ready-made by Concy</Pill>
         // the child's own model only: Concy's ready-made one is not "theirs"
         : world.currentModel?.source === "child" ? <Pill tone="#065f46" bg="#d1fae5">Remembers {world.currentDataset?.cardIds.length ?? 0} drawings</Pill>
-        : <Pill tone="#6b7280" bg="#f3f4f6">💤 Not taught yet</Pill>}
+        : <Pill tone="#6b7280" bg="#f3f4f6">💤 Not taught yet</Pill>)}
       {showList && <TrickyChip count={trickyHere.length} onOpen={() => setListOpen(true)} />}
-      {goal && <span style={{ fontSize: 13.5, fontWeight: 700, color: MUTED }}>🎯 {goal}</span>}
+      {goal && !config.activityLayout && <span style={{ fontSize: 13.5, fontWeight: 700, color: MUTED }}>🎯 {goal}</span>}
     </div>
   );
 
@@ -96,12 +107,15 @@ export function DoodleBench({ config, ledger, siblings, onLedger, taskId, onWin,
     // paddingBottom, not padding: the workspace floats a "Tips" strip over the
     // bottom of this panel, and the bench's last control (L5's "Finish my
     // audit", the "Next →" door) was rendering underneath it, cut in half.
-    <div className="w-full h-full" style={{ overflow: "auto", padding: 12, paddingBottom: 56, background: "#f7f3ff", fontFamily: "inherit" }}>
-      {header}
+    <div className={`w-full h-full ${config.activityLayout ? "doodle-activity" : ""}`} data-testid="doodle-bench" style={config.activityLayout ? { display:"flex", flexDirection:"column", overflow:"hidden", fontFamily:"inherit" } : { overflow:"auto", padding:12, paddingBottom:56, background:"#f7f3ff", fontFamily:"inherit" }}>
+      <div className={config.activityLayout ? "doodle-play-content" : undefined}>
+      {!config.activityLayout && header}
+      {["sort", "list", "quiz", "gallery", "practice"].includes(config.mode) && config.referenceActivity!=="world-plan" && <DoodleStudioTask config={config} world={world} projectId={ledger.lessonId} taskId={taskId} onDone={() => win(true)} onReset={() => win(false)} onAdvance={onAdvance} onMentorText={setStudioPrompt} />}
+      {config.referenceActivity==="world-plan" && <ReferenceWorldPlan {...mp}/>}
       {config.mode === "learn" && (config.review ? <TrayReview {...mp} /> : <LearnMode {...mp} />)}
       {config.mode === "test" && <TestMode {...mp} />}
       {config.mode === "trick" && <TrickCards {...mp} />}
-      {config.mode === "fix" && <FixBoard {...mp} />}
+      {config.mode === "fix" && (config.activityLayout ? <ReferenceFix {...mp}/> : <FixBoard {...mp} />)}
       {config.mode === "sneaky" && <SneakyBoard {...mp} />}
       {config.mode === "check" && <CheckTrays {...mp} />}
       {config.mode === "teachone" && <TeachOne {...mp} />}
@@ -112,12 +126,14 @@ export function DoodleBench({ config, ledger, siblings, onLedger, taskId, onWin,
       {config.mode === "audit" && <AuditMode {...mp} />}
       {note && <div role="status" style={{ marginTop: 8, fontWeight: 800, fontSize: 14, color: "#9a3412" }}>{note}</div>}
       {listOpen && <TrickyListModal world={world} owner={owner} ledger={ledger} apply={apply} classOf={classOf} onClose={() => setListOpen(false)} />}
-      {won && onAdvance && (
+      </div>
+      {config.activityLayout && config.mode !== "quiz" && <StudioFooter onReplay={onReplay} ready={won} onNext={config.mode === "gallery" ? undefined : onAdvance} text={config.mode === "learn" ? (won ? "Ready for the next discovery." : config.review ? "Check each picture and its name." : config.teach!==false ? "Press Teach when your collection is ready." : "Draw first. Then tap its tray.") : config.mode === "practice" ? studioPrompt : config.mode === "sort" && studioPrompt ? studioPrompt : config.mode === "gallery" ? "Next time: teach your own AI." : won ? "Nice checking!" : config.mode === "sort" ? "Tap a card, then a tray." : config.mode === "test" ? (config.predict ? "Draw. Predict. Check." : "Draw. Name. Test. Check.") : config.mode === "list" ? "Tap a drawing to open it." : "Keep what really happened."}/>}
+      {!config.activityLayout && won && onAdvance && (
         // In a card, not loose on the background: a bare pill floating under
         // the last panel read as a stray control rather than the way on.
         <div style={{ ...CARD, marginTop: 12, display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-          <span style={{ fontWeight: 800, fontSize: 14, color: MUTED }}>✅ This step is done.</span>
-          <button type="button" aria-label="Next drawing" style={BIG} onClick={onAdvance}>Next →</button>
+          <span style={{ fontWeight: 800, fontSize: 18, color: MUTED }}>✓ All checked!</span>
+          <button type="button" aria-label="Next step" style={BIG} onClick={onAdvance}>Next →</button>
         </div>
       )}
     </div>
@@ -131,7 +147,7 @@ function LearnMode({ config, ledger, world, apply, a, b, classOrder, classOf, wi
   const min = config.minPerClass ?? 4;
   const canTeach = config.teach !== false;
   // the whole module's active training cards: this lesson's plus earlier lessons'
-  const active = trayCards(world);
+  const active = teachingCards(world, config.extendCurrent);
   const byClass = (id: string) => active.filter((c) => c.intendedClassId === id);
   const ready = byClass(a.id).length >= min && byClass(b.id).length >= min;
   const pixels = useMemo(() => strokesToPixels(strokes), [strokes]);
@@ -154,7 +170,7 @@ function LearnMode({ config, ledger, world, apply, a, b, classOrder, classOf, wi
 
   useEffect(() => {
     const drawn = byClass(a.id).length >= min && byClass(b.id).length >= min;
-    win(canTeach ? drawn && taughtCurrent : drawn && kindsDone && !asking);
+    win(canTeach ? drawn && taughtCurrent : kinds ? kindsDone && !asking : drawn && !asking);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active.length, taughtCurrent, kindsDone, asking]);
 
@@ -236,6 +252,25 @@ function LearnMode({ config, ledger, world, apply, a, b, classOrder, classOf, wi
     </button>
   );
 
+  if(config.activityLayout && canTeach && ready){
+    const teachingTray=(cls:typeof a)=><section className="reference-teach-tray"><h3>{cls.label}</h3><div className="reference-thumbs">{byClass(cls.id).map(c=><div key={c.id} data-fly-card={c.id}><PixelThumb pixels={cardPixels(c)} size={64} title={`${cls.label} teaching picture`}/></div>)}</div></section>;
+    return <section className="play-stage"><PlayPrompt>{taughtCurrent ? "Your collection is taught" : "Teach from your checked collection"}</PlayPrompt><div className="reference-space"><TeachDesk activityLayout cards={active} state={teachState} remembered={remembered} playKey={playKey} concy="" left={teachingTray(a)} right={teachingTray(b)} teachButton={teachButton}/><p className="reference-explanation">{taughtCurrent ? `The AI now uses ${remembered} teaching pictures.` : config.extendCurrent ? "Keep the earlier pictures. Teach with your new examples too." : "Saved cards only join the AI when you press Teach."}</p></div></section>;
+  }
+  if(config.activityLayout && kinds && kindPack){
+    return <section className="play-stage"><PlayPrompt done={Math.min(kindsHere,kinds.need)} total={kinds.need}>{kindsDone ? "New teaching pictures are ready" : "Add two downward triangles"}</PlayPrompt><div className="reference-space">
+    {asking && config.confirmAdd ? <><PixelThumb pixels={cardPixels(world.cards.get(asking)!)} size={140}/><p className="reference-explanation">{config.confirmAdd.question}</p><div className="reference-choices"><button data-testid="doodle-confirm-yes" onClick={()=>answer(true)}>{config.confirmAdd.yes}</button><button data-testid="doodle-confirm-no" onClick={()=>answer(false)}>{config.confirmAdd.no}</button></div></> : !kindsDone ? <><div className="reference-kind-workspace"><div><DrawPad strokes={strokes} onChange={setStrokes} label="Draw a downward triangle" size={190} testId="doodle-pad"/><DrawPadControls strokes={strokes} onChange={setStrokes}/></div><div><p>Or choose one of Concy’s new examples:</p><div className="reference-choices" data-testid="doodle-kind-cards">{kindPack.cards.filter(c=>!placedKind(c.id)).map(c=><button key={c.id} aria-label={`Use teaching card ${c.id}`} aria-pressed={pickedKind===c.id} onClick={()=>setPickedKind(c.id)}><PixelThumb pixels={rasterize(c.doodle)} size={84}/></button>)}</div><button className="play-button" aria-label="Put it in the Triangle tray" disabled={blank&&!pickedKind} onClick={()=>save(kinds.classId)}>Put it in Triangle</button></div></div></> : <><div className="reference-thumbs">{active.filter(c=>c.lessonId===ledger.lessonId).map(c=><PixelThumb key={c.id} pixels={cardPixels(c)} size={112}/>)}</div><p className="reference-explanation">Saved with the name Triangle. Teach comes next.</p></>}
+    </div></section>;
+  }
+
+  // Opt-in presentation for simple teaching-card collection. Keep the existing
+  // ledger path; specialised new-kind/Teach activities retain their own controls.
+  if (config.activityLayout && (!canTeach || !ready) && !kinds && !config.confirmAdd) {
+    return <DoodleTeachingCards classes={[a, b]} cards={active} minimum={min}
+      strokes={strokes} onChange={setStrokes} blank={blank} onSave={save}
+      onRemove={id => apply(retireCard(ledger, id))}
+      removable={card => !world.everTrained.has(card.id) && card.lessonId === ledger.lessonId}/>;
+  }
+
   return (
     <div className="flex flex-col gap-3">
       <div className="flex gap-3 flex-wrap items-stretch">
@@ -288,6 +323,8 @@ function LearnMode({ config, ledger, world, apply, a, b, classOrder, classOf, wi
 /* ── TEST: a separate pad → Guess → human check ─────────────────────────── */
 function TestMode({ config, ledger, world, apply, a, b, classOrder, classOf, win, setNote, taskId }: ModeProps) {
   const [strokes, setStrokes] = useState<Stroke[]>([]);
+  const [drawingReady, setDrawingReady] = useState(false);
+  const [directionChecked,setDirectionChecked]=useState(false);
   const [gate, setGate] = useState<GateState>({ ...GATE_INITIAL, listening: true });
   const [verdict, setVerdict] = useState<Verdict | null>(null);
   const [relabel, setRelabel] = useState(false);
@@ -312,7 +349,7 @@ function TestMode({ config, ledger, world, apply, a, b, classOrder, classOf, win
   const aiIn = ai === "Your AI" ? "your AI" : ai; // mid-sentence
   // config.tricky: wrong tries in this step still waiting for a decision
   const pending = config.tricky && model ? undecidedWrongTries(world.trialsByModel.get(model.id) ?? [], taskId, world.trickyDecided) : [];
-  const newTry = () => { setVerdict(null); setDeclared(null); setPredicted(undefined); setHintText(null); setGate((g) => reduceGate(g, { type: "strokes-changed" }).state); };
+  const newTry = () => { setDirectionChecked(false); setDrawingReady(false); setVerdict(null); setDeclared(null); setPredicted(undefined); setHintText(null); setGate((g) => reduceGate(g, { type: "strokes-changed" }).state); };
 
   useEffect(() => { win(judged >= need && pending.length === 0); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [judged, pending.length]);
 
@@ -323,7 +360,7 @@ function TestMode({ config, ledger, world, apply, a, b, classOrder, classOf, win
     const practice = getPack("doodle-practice");
     return (
       <div style={{ ...CARD, display: "flex", flexDirection: "column", gap: 12 }} data-testid="doodle-catch-up">
-        <ConcySays text="Your AI is not taught yet. You can test my practice AI today!" />
+        <ConcySays text="No AI yet. Try my practice AI." />
         <button type="button" data-testid="doodle-use-practice" style={{ ...BIG, alignSelf: "flex-start" }}
           onClick={() => { if (practice) apply(seedPrepared(ledger, practice, classOrder)); }}>🧠 Use Concy's practice AI</button>
         <div style={{ fontSize: 13.5, fontWeight: 700, color: MUTED }}>You can teach your own AI in Lesson 2 later.</div>
@@ -335,7 +372,7 @@ function TestMode({ config, ledger, world, apply, a, b, classOrder, classOf, win
 
   const guess = () => {
     if (blank) { setNote("Add a drawing first."); return; }
-    if (!slotOpen || needPredict || pending.length > 0) return;
+    if ((config.directions && !directionChecked) || !slotOpen || needPredict || pending.length > 0 || (config.activityLayout && judged >= need)) return;
     const v = classify(examples, classOrder, pixels, 1);
     if (!v) { setNote("The picture tool gave no result this time."); return; }
     setVerdict(v);
@@ -398,6 +435,40 @@ function TestMode({ config, ledger, world, apply, a, b, classOrder, classOf, win
   );
   const nearest = verdict?.nearestId ? world.cards.get(verdict.nearestId) : undefined;
   const got = classOf(verdict?.classId);
+
+  if (config.activityLayout) {
+    if (pending.length) return <TrickyDecision pictureLayout trial={pending[0]} world={world} ledger={ledger} apply={apply} classOf={classOf} taskId={taskId} aiName={ai} fooled={!!config.fool} />;
+    if (judged >= need) return <div className="play-stage" data-testid="doodle-test-complete"><PlayPrompt done={judged} total={need}>You checked {judged}!</PlayPrompt><CheckedPictures world={world} modelId={model.id} taskId={taskId}/></div>;
+    return <div className="play-stage">
+      <PlayPrompt done={judged} total={need}>{!drawingReady ? prompt : !verdict ? (config.predict ? "What will it say?" : "Name your drawing, then test") : "Does it match?"}</PlayPrompt>
+      <div className="activity-card">
+        <div className="drawing-paper">
+          {drawingReady || verdict ? <PixelThumb pixels={pixels} size={170} title="Your drawing" /> : <><DrawPad strokes={strokes} onChange={setStrokes} onStrokeStart={newTry} label="Draw here" size={170} testId="doodle-test-pad" /><DrawPadControls strokes={strokes} onChange={(s) => { setStrokes(s); newTry(); }} /></>}
+        </div>
+        <div className="activity-question">
+          {!drawingReady ? <><GuessWindow label={ai}/><button type="button" className="play-button" disabled={blank} onClick={() => setDrawingReady(true)}>Drawing ready →</button></> : !verdict ? <>
+            {config.declare && <div className="activity-actions">{declareBtn(a.id, `${a.emoji} ${a.label}`)}{declareBtn(b.id, `${b.emoji} ${b.label}`)}{declareBtn("outside", "Something else")}</div>}
+            {slotNote && <div role="status">{slotNote}</div>}
+            {config.directions && !directionChecked && <div className="reference-direction"><ReferencePicture kind={config.directions[judged]==="down"?"down":"right"}/><p>Does your drawing point {config.directions[judged]==="down"?"down":"a different way"}?</p><button className="play-button" onClick={()=>setDirectionChecked(true)}>Yes, I checked the direction</button><button className="play-link" onClick={()=>{setStrokes([]);newTry();}}>No, redraw it</button></div>}
+            {needPredict ? <PictureChoices onPick={setPredicted}/> : <>{config.predict && <PredictionToken value={predicted}/>}<button type="button" data-testid="doodle-guess" className="play-button" disabled={!slotOpen || (!!config.directions && !directionChecked)} onClick={guess}>Guess!</button></>}
+            <button type="button" className="play-link" onClick={newTry}>Change my drawing</button>
+          </> : <div className="activity-question" data-testid="doodle-verdict">
+            {config.predict && <PredictionToken value={predicted}/>}<GuessWindow label={ai} answer={verdict.classId}/>
+            {hintText && <div className="look-again" role="status" data-testid="doodle-look-again">Look again. Is this your shape?</div>}
+            {!relabel ? <div className="activity-actions">
+              <button type="button" className="play-button yes" aria-label="Yes, it matches" onClick={() => judge("use")}>✓ Matches</button>
+              <button type="button" className="play-button secondary" aria-label="Not what I drew" onClick={() => config.declare ? judge("relabel") : setRelabel(true)}>≠ Different</button>
+              <button type="button" data-testid="doodle-neither" className="play-link" onClick={() => judge("neither")}>Neither shape</button>
+            </div> : <div className="activity-actions">
+              <button type="button" className="play-button" onClick={() => judge("relabel", a.id)}>{a.emoji} {a.label}</button>
+              <button type="button" className="play-button" onClick={() => judge("relabel", b.id)}>{b.emoji} {b.label}</button>
+              <button type="button" className="play-link" onClick={() => setRelabel(false)}>Back</button>
+            </div>}
+          </div>}
+        </div>
+      </div>
+    </div>;
+  }
 
   return (
     <div className="flex flex-col gap-3">
@@ -535,10 +606,10 @@ function DemoMode({ config, ledger, world, apply, a, b, classOrder, classOf, win
   };
   const judge = (j: "matches" | "not-what-i-drew" | "unclear") => {
     if (!card || !verdict) return;
-    // The tray card's real group is known, so a check that contradicts a CLEAR
-    // drawing gets one "look again". The child's second answer always stands:
-    // the judgement is theirs, the bench only makes sure they looked.
-    if (demoCheckContradicts(j, verdict.classId, card) && hinted !== card.id) { setHinted(card.id); return; }
+    // Prepared clear cards have known labels. The reference layout refuses
+    // contradictions on every click; legacy layouts retain their one reminder.
+    // Ambiguous cards still accept Not sure. Freehand intent is handled separately.
+    if (demoCheckContradicts(j, verdict.classId, card) && (config.activityLayout || hinted !== card.id)) { setHinted(card.id); return; }
     const c = apply(addCard(ledger, { source: "prepared", drawnAs: "practice", intendedClassId: card.classId, pack: { id: tray.id, cardId: card.id } }));
     if (!c) return;
     apply(recordTrial(c.ledger, { modelId: prepared.id, cardId: c.id, predicted: predicted ?? null, returned: verdict.classId, judgment: j, corrected: j === "not-what-i-drew" ? card.classId : null, role: "practice", taskId }));
@@ -546,6 +617,28 @@ function DemoMode({ config, ledger, world, apply, a, b, classOrder, classOf, win
   };
   const got = classOf(verdict?.classId);
   const ambiguous = card?.tag === "ambiguous";
+
+  if (config.activityLayout) {
+    if (!card) return <div className="play-stage" data-testid="doodle-demo-summary"><PlayPrompt done={done.length}>You checked all {tray.cards.length}!</PlayPrompt><CheckedPictures world={world} modelId={prepared.id} taskId={taskId}/><p className="scene-note">{tray.cards.filter((c, i) => c.tag !== "ambiguous" && done[i]?.returned === c.classId).length} clear matches. Keep checking!</p></div>;
+    return <div className="play-stage">
+      <PlayPrompt done={idx}>{verdict ? "Does it match?" : "What will it say?"}</PlayPrompt>
+      <div className="activity-card" data-testid="doodle-demo-card">
+        <div className="drawing-paper"><PixelThumb pixels={rasterize(card.doodle)} size={170} title="A new drawing" /></div>
+        <div className="activity-question">
+          {predicted === undefined ? <><GuessWindow/><PictureChoices onPick={setPredicted}/></> : !verdict ? <><GuessWindow/><PredictionToken value={predicted}/><button type="button" data-testid="doodle-guess" className="play-button" onClick={guess}>Guess!</button></> : <>
+            {config.predict && <PredictionToken value={predicted}/>}<GuessWindow answer={verdict.classId}/>
+            {hinted === card.id && <div className="look-again" role="status" data-testid="doodle-look-again">Look again: {classOf(card.classId)?.emoji} ≠ {got?.emoji}?</div>}
+            <div className="activity-actions">
+              <button type="button" className="play-button yes" aria-label="It matched" onClick={() => judge("matches")}>✓ Matches</button>
+              <button type="button" className="play-button secondary" aria-label="Did not match" onClick={() => judge("not-what-i-drew")}>≠ Different</button>
+              <button type="button" className="play-link" onClick={() => judge("unclear")}>Not sure</button>
+            </div>
+          </>}
+        </div>
+      </div>
+      <details className="activity-history"><summary>Peek at its teaching pictures</summary><div className="activity-actions">{seed.cards.map(pc => <PixelThumb key={pc.id} pixels={rasterize(pc.doodle)} size={80} title={`Concy's ${pc.classId}`} />)}</div></details>
+    </div>;
+  }
 
   return (
     <div className="flex flex-col gap-3">
@@ -599,4 +692,14 @@ function DemoMode({ config, ledger, world, apply, a, b, classOrder, classOf, win
       <TrialStrip world={world} modelId={prepared.id} taskId={taskId} classOf={classOf} />
     </div>
   );
+}
+
+/** A replay lives only in component state. Original evidence and rewards remain intact. */
+export function DoodleBench(props:DoodleBenchProps) {
+  const [practice,setPractice]=useState<DoodleLedger|null>(null);
+  const [round,setRound]=useState(0);
+  useEffect(()=>{setPractice(null);},[props.taskId]);
+  const replayable=!!props.config.activityLayout&&['demo','test','trick'].includes(props.config.mode)&&props.ledger.trials.some(t=>t.taskId===props.taskId);
+  const start=()=>{setPractice({...props.ledger,trials:props.ledger.trials.filter(t=>t.taskId!==props.taskId),evidence:props.ledger.evidence.filter(e=>e.taskId!==props.taskId),tricky:props.ledger.tricky.filter(t=>!("taskId" in t) || t.taskId!==props.taskId)});setRound(n=>n+1);};
+  return <DoodleBenchContent key={`${props.taskId}-${practice?'practice-'+round:'saved'}`} {...props} ledger={practice??props.ledger} onLedger={practice?setPractice:props.onLedger} onWin={practice?undefined:props.onWin} onReplay={replayable?start:undefined} onAdvance={props.onAdvance}/>;
 }

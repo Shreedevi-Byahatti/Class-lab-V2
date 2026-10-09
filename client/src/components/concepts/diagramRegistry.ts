@@ -1,3 +1,6 @@
+import { DOODLE_REFERENCE_DIAGRAMS } from "@/lib/blockly/stages/DoodleReference";
+import { DOODLE_COLLECTION_DIAGRAMS } from "./DoodleCollectionTeaching";
+import { DOODLE_PICTURE_DIAGRAMS } from "./DoodlePictureRegistry";
 // THE coded-diagram registry, shared by BOTH teaching formats.
 //
 // This merge used to live inside ConceptBeats — the paged-beats player — which
@@ -22,12 +25,15 @@ import { AGENT_DIAGRAMS } from "@/components/concepts/AgentDiagrams";
 import { PRODUCT_DIAGRAMS } from "@/components/concepts/ProductDiagrams";
 import { DOODLE_RECORD_DIAGRAMS } from "@/components/concepts/DoodleRecordDiagrams";
 
-export const ALL_DIAGRAMS: Record<string, ComponentType<{ projectId?: string }>> = {
+export const ALL_DIAGRAMS: Record<string, ComponentType<{ projectId?: string; title?:string; body?:string }>> = {
   ...LESSON_DIAGRAMS,
   ...PROBABILITY_DIAGRAMS,
   ...LINEAR_DIAGRAMS,
   ...BLIP_DIAGRAMS,
   ...DOODLE_DIAGRAMS,
+  ...DOODLE_PICTURE_DIAGRAMS,
+  ...DOODLE_COLLECTION_DIAGRAMS,
+  ...DOODLE_REFERENCE_DIAGRAMS,
   ...DOODLE_STORY_DIAGRAMS,
   ...TTM_DIAGRAMS,
   ...AGENT_DIAGRAMS,

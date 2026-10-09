@@ -150,6 +150,14 @@ export const BANNED_G1 = {
   learner: 'say "your AI" (one name for the machine, everywhere)',
   machine: 'say "your AI" (one name for the machine, everywhere)',
 };
+// L1 now explicitly teaches these words with visible definitions. The user
+// requested a substantive class, superseding the old blanket vocabulary ban.
+// Missing definitions still fail; other lessons retain their existing contract.
+const L1_TAUGHT_WORDS = {
+  program: "A program is a set of instructions for a computer.",
+  label: "A label is the name we give a teaching picture.",
+  evidence: "Evidence is something we can show to explain what happened.",
+};
 const G1_SYMBOLS = [[/≠/, '"≠" (say "is not")'], [/→\s*…\s*→/, "dotted arrows (show what happened in words or pictures)"]];
 const CAPTION_WORDS = 10, OTHER_WORDS = 15, MENTOR_CHARS = 110;
 
@@ -171,11 +179,15 @@ export function slideStrings(src) {
 export function checkGrade1(lessons) {
   const errors = [];
   for (const lesson of lessons) {
+    const explicitlyTaught = new Set(lesson.id === "doodle-l1-two-jobs"
+      ? Object.entries(L1_TAUGHT_WORDS).filter(([,definition]) => (lesson.tasks ?? []).some(t => childStrings(t).some(([,text]) => text.includes(definition)))).map(([word]) => word)
+      : []);
     const pseudo = lesson.slides ? [{ id: "story", __strings: lesson.slides }] : [];
     for (const task of [...pseudo, ...(lesson.tasks ?? [])]) {
       for (const [where, text] of task.__strings ?? childStrings(task)) {
         if (where === "starterCode") continue;
         for (const [word, fix] of Object.entries(BANNED_G1)) {
+          if (explicitlyTaught.has(word)) continue;
           if (new RegExp(`\\b${word}s?\\b`, "i").test(text)) errors.push(`${lesson.id} ${task.id} · ${where}: "${word}" is not a Grade-1 word: ${fix}\n      ${text.slice(0, 90)}`);
         }
         for (const [re, what] of G1_SYMBOLS) if (re.test(text)) errors.push(`${lesson.id} ${task.id} · ${where}: ${what}\n      ${text.slice(0, 90)}`);
@@ -266,6 +278,9 @@ if (process.argv.includes("--self-test")) {
     checkExplained([{ tasks: [{ id: "t", instructions: "A widget is a thing you can press. Press the widget." }] }], T, {}).errors.length === 0 &&
     checkOrdering([{ id: "c", terms: { rubric: "L1" }, lessonObjs: [
       { id: "L1", lesson: { tasks: [{ id: "t", instructions: "A rubric is what a human checks." }] } }] }]).errors.length === 0;
+  const taughtFixture = (definition) => [{id:"doodle-l1-two-jobs",tasks:[{id:"teach",theory:{beats:[{say:definition}]}},{id:"use",instructions:"Choose a label."}]}];
+  if(checkGrade1(taughtFixture("A label is the name we give a teaching picture.")).errors.length) throw new Error("Defined L1 vocabulary should be allowed");
+  if(!checkGrade1(taughtFixture("Look at the picture.")).errors.length) throw new Error("Undefined L1 vocabulary must still fail");
   const g1Quiet = checkGrade1([{ id: "L", mentor: { name: "Concy" }, tasks: [{ id: "t", title: "Teach your AI", instructions: "Draw one. Then put it in its tray.",
     theory: { beats: [{ caption: "Your AI learns from pictures.", say: "Nobody wrote it steps. It looked at pictures." }] } }] }]).errors.length === 0;
   if (!quiet || !g1Quiet) missed++;

@@ -1,3 +1,4 @@
+import doodleReference from "../doodle-reference-scenes.json";
 /**
  * Lesson/project schema, the contract every project JSON in this folder must
  * satisfy. Today a project is a ~1,000-line hand-authored JSON whose `stageConfig`
@@ -1142,7 +1143,15 @@ const DoodleClass = z.object({
 }).strict();
 export const DoodleConfig = z
   .object({
-    mode: z.enum(["demo", "learn", "test", "evidence", "compare", "audit", "trick", "fix", "sneaky", "check", "teachone", "star"]),
+    mode: z.enum(["demo", "learn", "test", "evidence", "compare", "audit", "trick", "fix", "sneaky", "check", "teachone", "star", "sort", "list", "quiz", "gallery", "practice"]),
+    referenceActivity: z.string().min(1).optional(),
+    extendCurrent: z.boolean().optional(),
+    directions: z.array(z.enum(["down", "different"])).optional(),
+    practiceActivity: z.enum(["identity", "jobs", "predict", "trace", "debug"]).optional(),
+    /** Focused demo/test and picture-based Studio activities; other modes keep their existing layout. */
+    activityLayout: z.literal(true).optional(),
+    /** Studio checks use the same persisted question contract as concept checks. */
+    questions: z.array(z.object({ caption: z.string(), say: z.string().optional(), concept: z.string(), options: z.array(z.object({ label: z.string(), correct: z.boolean().optional(), feedback: z.string() })) })).optional(),
     /** exactly two groups — the module's whole point is a two-label learner */
     classes: z.array(DoodleClass).length(2),
     /** demo: the prepared teacher pack (lib/trainer/packs.ts) */
@@ -1218,6 +1227,12 @@ export const DoodleConfig = z
   })
   .strict()
   .superRefine((c, ctx) => {
+    if(c.mode==="practice" && (!c.referenceActivity && !c.practiceActivity || !!c.referenceActivity && !!c.practiceActivity)) ctx.addIssue({code:z.ZodIssueCode.custom,message:"practice needs exactly one activity"});
+    if(c.referenceActivity && c.referenceActivity!=="world-plan" && !(c.referenceActivity in doodleReference.activities)) ctx.addIssue({code:z.ZodIssueCode.custom,message:"unknown reference activity"});
+    if(c.referenceActivity && c.mode!=="practice") ctx.addIssue({code:z.ZodIssueCode.custom,message:"referenceActivity requires practice mode"});
+    if(c.directions && (c.mode!=="test" || c.directions.length!==c.tests)) ctx.addIssue({code:z.ZodIssueCode.custom,message:"one direction check per test"});
+    if (c.mode === "quiz" && !c.questions?.length) ctx.addIssue({ code: z.ZodIssueCode.custom, message: "quiz needs questions", path: ["questions"] });
+    if (c.mode !== "quiz" && c.questions) ctx.addIssue({ code: z.ZodIssueCode.custom, message: "questions are for quiz mode", path: ["questions"] });
     if (c.mode === "demo" && (!c.seedPack || !c.tray))
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "doodle demo needs seedPack and tray", path: ["mode"] });
     if (c.mode !== "demo" && c.mode !== "sneaky" && c.seedPack)
@@ -1226,6 +1241,8 @@ export const DoodleConfig = z
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "tray is for demo (the cards to predict on), trick (Concy's tricky cards) or sneaky (the silly-guess drawings)", path: ["tray"] });
     if (c.mode === "sneaky" && (!c.seedPack || !c.tray))
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "a sneaky board needs seedPack (Concy's trays, one card tagged sneaky) and tray (the drawings it gets wrong)", path: ["mode"] });
+    if (c.activityLayout && !["demo", "test", "learn", "trick", "fix", "sort", "list", "quiz", "gallery", "practice", "sneaky", "check", "teachone", "star"].includes(c.mode))
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "activityLayout supports demo, test, Studio picture activities and simple save-only teaching collections", path: ["activityLayout"] });
     if (c.friend && c.mode !== "trick" && c.mode !== "teachone")
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "friend is for trick (a friend's drawings) or teachone", path: ["friend"] });
     if (c.mode === "teachone" && (!c.tray || !c.friend))
@@ -1603,6 +1620,8 @@ const TheoryBeat = z.object({
    *  (e.g. "tiny-step", tap a command, watch Tiny obey). Advancing is gated
    *  until the child completes it. */
   interaction: z.string().optional(),
+  /** Native-size activity controls; do not shrink reading text with the slide artwork. */
+  activityLayout: z.literal(true).optional(),
   /** A text-forward DEFINITION / explainer slide (no visual scene) for ideas
    *  that need to be spelled out, not just illustrated. Renders a term heading
    *  + explanation + optional bullet points. */
@@ -2024,6 +2043,8 @@ const Task = z
     finaleKicker: z.string().optional(),
     finaleEmoji: z.string().optional(),
     estimatedMinutes: z.number().positive().optional(),
+    /** Estimated teaching/discussion time within a mixed teach + Studio task. */
+    teachingMinutes: z.number().nonnegative().optional(),
     hints: z.array(z.string()).optional(),
     /** Per-task palette override. Falls back to the project-level `toolbox`.
      *  Lets a mixed lesson swap palettes per step (e.g. maze step → full Move

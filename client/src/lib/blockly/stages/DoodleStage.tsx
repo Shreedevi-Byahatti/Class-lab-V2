@@ -21,11 +21,12 @@ export type DoodleStageProps = {
   taskId: string;
   goal?: string;
   onWin?: () => void;
+  onValidityChange?: (valid: boolean) => void;
   onAdvance?: () => void;
 };
 
 export const DoodleStage = forwardRef<MazeStageRef, DoodleStageProps>(function DoodleStage(
-  { config, ledger, siblings, onLedger, taskId, goal, onWin, onAdvance },
+  { config, ledger, siblings, onLedger, taskId, goal, onWin, onAdvance, onValidityChange },
   ref,
 ) {
   const wonRef = useRef(false);
@@ -35,6 +36,10 @@ export const DoodleStage = forwardRef<MazeStageRef, DoodleStageProps>(function D
     wonRef.current = true;
     onWin?.();
   }, [onWin]);
+  const reportValidity = useCallback((valid: boolean) => {
+    wonRef.current = valid;
+    onValidityChange?.(valid);
+  }, [onValidityChange]);
   const reset = useCallback(() => {
     wonRef.current = false;
     setResetKey((k) => k + 1);
@@ -42,7 +47,7 @@ export const DoodleStage = forwardRef<MazeStageRef, DoodleStageProps>(function D
   useImperativeHandle(ref, () => ({ handlers: NOOP, reset, getResult: () => (wonRef.current ? "win" : "running") }), [reset]);
   return (
     <div className="relative w-full h-full overflow-hidden">
-      <DoodleBench key={`${taskId}:${resetKey}`} config={config} ledger={ledger} siblings={siblings} onLedger={onLedger} taskId={taskId} goal={goal} onWin={solve} onAdvance={onAdvance} />
+      <DoodleBench key={`${taskId}:${resetKey}`} config={config} ledger={ledger} siblings={siblings} onLedger={onLedger} taskId={taskId} goal={goal} onWin={solve} onValidityChange={reportValidity} onAdvance={onAdvance} />
     </div>
   );
 });

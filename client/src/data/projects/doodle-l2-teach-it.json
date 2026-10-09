@@ -33,7 +33,7 @@
   "tasks": [
     {
       "id": "picture-and-name",
-      "title": "Picture + name",
+      "title": "Your teaching cards",
       "stepType": "teach",
       "track": "core",
       "estimatedMinutes": 5,
@@ -45,48 +45,260 @@
         "shape-not-size",
         "drawing-plus-name"
       ],
-      "instructions": "Put each picture in the circle tray or the triangle tray.",
-      "stageType": "teach",
-      "hints": [
-        "Look at the shape, not the size.",
-        "A small circle is still a circle."
-      ],
+      "instructions": "Explore the idea. Then try it in Studio.",
+      "stageType": "doodle",
       "teacherKey": {
-        "teaches": "A teaching card is a picture plus its name. Shape decides the name, not size."
+        "teaches": "Two child-authored labelled cards persist, with no dataset/model/trial creation before Teach."
       },
-      "teacherNote": "Hold up a big and a small circle. Ask: same name? Then do the sort together.",
+      "teacherNote": "Studio: draw and name one circle and one triangle using the real teaching-card ledger. These two cards carry into the eight-card collection; saving does not train a model. Evidence: Two child-authored labelled cards persist, with no dataset/model/trial creation before Teach.",
       "theory": {
-        "title": "Picture + name",
+        "title": "Your teaching cards",
+        "body": "",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/doodle/beats/l2-your-examples.jpg",
+            "caption": "Your turn to teach a picture AI.",
+            "say": "Your booth needs a teacher: you!",
+            "activityLayout": true
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Picture and name",
+              "text": "A teaching example needs a picture and its name.",
+              "diagram": "doodle-collection-pair"
+            }
+          },
+          {
+            "type": "example",
+            "activityLayout": true,
+            "explainer": {
+              "term": "You choose the name",
+              "text": "A triangle belongs in the tray named Triangle.",
+              "diagram": "doodle-collection-name"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "say": "Make a pair for each shape.",
+            "explainer": {
+              "term": "Your first two cards",
+              "text": "Draw one circle and one triangle. Put each in its named tray.",
+              "diagram": "doodle-collection-start"
+            }
+          }
+        ]
+      },
+      "quietWin": true,
+      "stageConfig": {
+        "mode": "learn",
+        "minPerClass": 1,
+        "teach": false,
+        "activityLayout": true,
+        "classes": [
+          {
+            "id": "circle",
+            "label": "Circle",
+            "emoji": "⭕"
+          },
+          {
+            "id": "triangle",
+            "label": "Triangle",
+            "emoji": "🔺"
+          }
+        ],
+        "k": 1
+      },
+      "teachingMinutes": 1.5
+    },
+    {
+      "id": "paper-teaching-cards",
+      "title": "Paper teaching partners",
+      "stepType": "unplugged",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "teaching-example"
+      ],
+      "quietWin": true,
+      "instructions": "Put the screen aside. Use paper and a pencil.",
+      "teacherKey": {
+        "teaches": "Child makes and checks two physical picture-name pairs; no pretend digital completion of the physical work."
+      },
+      "teacherNote": "Paper, pencil, two name cards. Solo fallback: turn name cards face down, match, then check with teacher. Evidence: Child makes and checks two physical picture-name pairs; no pretend digital completion of the physical work.",
+      "stageType": "teach",
+      "theory": {
+        "title": "Paper teaching partners",
         "body": "",
         "beats": [
           {
             "type": "concept",
-            "say": "A picture plus its name is a teaching card. My AI learns from teaching cards.",
+            "activityLayout": true,
             "explainer": {
-              "term": "🃏 A teaching card",
-              "text": "A picture plus its name.",
-              "diagram": "doodle-drawing-plus-name"
+              "term": "Ready to make paper cards?",
+              "text": "Put the screen aside. Find paper, a pencil and a partner.",
+              "diagram": "doodle-ref-l2-paper-teaching-cards-0"
             }
           },
           {
-            "type": "demo",
-            "interaction": "doodle-shape-sort",
-            "say": "Tap a picture. Then tap its tray. Big or small, look at the shape!"
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Make two picture-name pairs",
+              "text": "Draw one circle and one triangle. Your partner adds the names.",
+              "diagram": "doodle-ref-l2-paper-teaching-cards-1"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Swap jobs. Check together.",
+              "text": "Does each name fit? Tell your partner why. Work alone? Ask an adult to check.",
+              "diagram": "doodle-ref-l2-paper-teaching-cards-2"
+            }
+          }
+        ]
+      },
+      "handsOnOffScreen": {
+        "leaves": "Paper drawings and a checked picture comparison, kept for the teacher debrief."
+      }
+    },
+    {
+      "id": "repair-a-label",
+      "title": "Fix the teaching card",
+      "stepType": "debug",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "conceptIds": [
+        "teaching-example"
+      ],
+      "quietWin": true,
+      "instructions": "Explore the idea. Then try it in Studio.",
+      "teacherKey": {
+        "teaches": "Must select the correct name and point to three corners; guessing a name alone is not the entire task."
+      },
+      "teacherNote": "Studio: repair the deliberately mislabelled practice card and identify the feature that supports Triangle. Do not corrupt the child’s saved tray. Evidence: Must select the correct name and point to three corners; guessing a name alone is not the entire task.",
+      "stageType": "doodle",
+      "stageConfig": {
+        "mode": "practice",
+        "referenceActivity": "label-repair",
+        "classes": [
+          {
+            "id": "circle",
+            "label": "Circle",
+            "emoji": "⭕"
+          },
+          {
+            "id": "triangle",
+            "label": "Triangle",
+            "emoji": "🔺"
+          }
+        ],
+        "activityLayout": true
+      },
+      "teachingMinutes": 1.5,
+      "theory": {
+        "title": "Fix the teaching card",
+        "body": "",
+        "beats": [
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "A practice card has the wrong name",
+              "text": "The drawing has three corners. Its name says Circle.",
+              "diagram": "doodle-ref-l2-repair-a-label-0"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Fix the name, not the shape",
+              "text": "Keep the drawing. Replace Circle with Triangle.",
+              "diagram": "doodle-ref-l2-repair-a-label-1"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Check your repair",
+              "text": "Count three corners. Now the picture and name belong together.",
+              "diagram": "doodle-ref-l2-repair-a-label-2"
+            }
           }
         ]
       }
     },
     {
       "id": "draw-teaching-cards",
-      "title": "Draw teaching cards",
+      "title": "Make teaching cards",
       "stepType": "guided",
       "track": "core",
-      "estimatedMinutes": 9,
+      "estimatedMinutes": 7,
       "conceptIds": [
         "teaching-example"
       ],
-      "instructions": "Draw 4 circles and 4 triangles.",
+      "instructions": "Explore the idea. Then try it in Studio.",
       "stageType": "doodle",
+      "teacherKey": {
+        "teaches": "Eight saved picture-name pairs; preserve child authorship and show counts per tray."
+      },
+      "teacherNote": "Studio: real draw pad and named trays. Four child drawings in each tray; blank drawings blocked, Undo and clear available. Work is saved after each card. Evidence: Eight saved picture-name pairs; preserve child authorship and show counts per tray.",
+      "theory": {
+        "title": "Make teaching cards",
+        "body": "",
+        "beats": [
+          {
+            "type": "story",
+            "activityLayout": true,
+            "image": "/tiny/doodle/beats/l2-draw-two-and-two.jpg",
+            "caption": "Concy has saved two trays for your teaching pictures."
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Build your teaching collection",
+              "text": "Today we will use four pictures for each name.",
+              "diagram": "doodle-ref-l2-draw-teaching-cards-0"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Same name. Different drawings.",
+              "text": "Your circles need not look exactly alike. Keep each drawing clear.",
+              "diagram": "doodle-ref-l2-draw-teaching-cards-1"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Draw. Name. Check.",
+              "text": "Look at the picture before you choose its tray.",
+              "diagram": "doodle-ref-l2-draw-teaching-cards-2"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Your first cards still count",
+              "text": "Keep your first pair. Add enough to fill both trays.",
+              "diagram": "doodle-ref-l2-draw-teaching-cards-3"
+            }
+          }
+        ]
+      },
+      "quietWin": true,
       "stageConfig": {
         "mode": "learn",
         "minPerClass": 4,
@@ -103,42 +315,60 @@
             "emoji": "🔺"
           }
         ],
-        "k": 1
+        "k": 1,
+        "activityLayout": true
       },
-      "success": "Four circles and four triangles, each in the tray the child chose.",
-      "intendedSolution": "Draw a shape, press Put it in on its tray. Repeat to 4 and 4.",
-      "hints": [
-        "Draw one shape at a time.",
-        "Put it in the tray with its name."
-      ],
-      "teacherKey": {
-        "teaches": "The child makes every teaching card: a drawing plus the tray they choose."
-      },
-      "teacherNote": "Let children draw freely. Big, small and wobbly shapes are all good teaching cards.",
-      "theory": {
-        "title": "Draw teaching cards",
-        "body": "",
-        "beats": [
-          {
-            "type": "story",
-            "image": "/tiny/doodle/beats/l2-draw-two-and-two.jpg",
-            "caption": "Draw. Then put it in its tray.",
-            "say": "Now YOU make teaching cards. Draw one. Then put it in its tray."
-          }
-        ]
-      }
+      "teachingMinutes": 1.5
     },
     {
       "id": "look-at-your-trays",
-      "title": "Look at your trays",
+      "title": "Check before you teach",
       "stepType": "practice",
       "track": "core",
-      "estimatedMinutes": 6,
+      "estimatedMinutes": 4,
       "conceptIds": [
         "teaching-example"
       ],
-      "instructions": "Check every card. Is it in the right tray?",
+      "instructions": "Explore the idea. Then try it in Studio.",
       "stageType": "doodle",
+      "teacherKey": {
+        "teaches": "Both current trays explicitly confirmed and each still has at least four cards. Never inject a mistake into the child’s work."
+      },
+      "teacherNote": "Studio: actual saved cards at readable size, move/remove/Undo, redraw any missing card here. Confirmations reset when the tray changes. Evidence: Both current trays explicitly confirmed and each still has at least four cards. Never inject a mistake into the child’s work.",
+      "theory": {
+        "title": "Check before you teach",
+        "body": "",
+        "beats": [
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Full does not always mean correct",
+              "text": "A triangle in Circle teaches the wrong name.",
+              "diagram": "doodle-ref-l2-look-at-your-trays-0"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Look at every card",
+              "text": "If a name is wrong, move the card. Take out an unclear drawing.",
+              "diagram": "doodle-ref-l2-look-at-your-trays-1"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Check both trays",
+              "text": "Confirm Circle, then Triangle. Changed a tray? Check it again.",
+              "diagram": "doodle-ref-l2-look-at-your-trays-2"
+            }
+          }
+        ]
+      },
+      "quietWin": true,
       "stageConfig": {
         "mode": "learn",
         "minPerClass": 4,
@@ -156,43 +386,176 @@
             "emoji": "🔺"
           }
         ],
-        "k": 1
+        "k": 1,
+        "activityLayout": true
       },
-      "success": "Both trays checked, each with at least four cards.",
-      "intendedSolution": "Look at each card. Move or take out any wrong one. Press All right on both trays.",
-      "hints": [
-        "Tap a card to move it or take it out.",
-        "Press All right when a tray is right."
+      "teachingMinutes": 1.5
+    },
+    {
+      "id": "concy-quick-quiz",
+      "title": "Concy’s quick quiz",
+      "stepType": "checkpoint",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "conceptIds": [
+        "teaching-example",
+        "saving-vs-teaching",
+        "guess-then-check"
       ],
+      "quietWin": true,
+      "instructions": "Answer 3 questions in LabConcepts.",
       "teacherKey": {
-        "teaches": "A wrong card in a tray teaches the AI something wrong. Check before you teach."
+        "teaches": "Three answers with explanatory feedback."
       },
-      "teacherNote": "If a child finds a triangle in the circle tray, celebrate the catch.",
+      "teacherNote": "Native quiz; no Studio activity. Evidence: Three answers with explanatory feedback.",
+      "stageType": "teach",
       "theory": {
-        "title": "Look at your trays",
+        "title": "Concy’s quick quiz",
         "body": "",
         "beats": [
           {
-            "type": "story",
-            "image": "/tiny/doodle/l2-2.jpg",
-            "caption": "Is every card right?",
-            "say": "Before I learn, look at your trays. Is every card in the right tray?"
+            "type": "question",
+            "concept": "teaching-example",
+            "level": "recognize",
+            "caption": "What does a teaching example need?",
+            "reveal": "This AI learns from pictures paired with names.",
+            "options": [
+              {
+                "label": "Only a name",
+                "correct": false,
+                "feedback": "This AI learns from pictures paired with names."
+              },
+              {
+                "label": "A picture and its name",
+                "correct": true,
+                "feedback": "This AI learns from pictures paired with names."
+              },
+              {
+                "label": "Only a picture",
+                "correct": false,
+                "feedback": "This AI learns from pictures paired with names."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "concept": "saving-vs-teaching",
+            "level": "apply",
+            "caption": "A triangle is beside Circle. What should we fix?",
+            "reveal": "Keep the triangle drawing and give it the name Triangle.",
+            "options": [
+              {
+                "label": "Its name",
+                "correct": true,
+                "feedback": "Keep the triangle drawing. Change the wrong name."
+              },
+              {
+                "label": "The drawing, to make it a circle",
+                "correct": false,
+                "feedback": "The triangle drawing is clear. Its name is the part that is wrong."
+              },
+              {
+                "label": "Both tray names",
+                "correct": false,
+                "feedback": "Each tray needs its own name. Fix only this card’s name."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "concept": "guess-then-check",
+            "level": "apply",
+            "caption": "Both trays are full. What should you do before Teach?",
+            "reveal": "A full tray can still contain a wrong name.",
+            "options": [
+              {
+                "label": "Guess that every card is right",
+                "correct": false,
+                "feedback": "A full tray can still contain a wrong name."
+              },
+              {
+                "label": "Add the same card again",
+                "correct": false,
+                "feedback": "A full tray can still contain a wrong name."
+              },
+              {
+                "label": "Check every picture and name",
+                "correct": true,
+                "feedback": "A full tray can still contain a wrong name."
+              }
+            ]
           }
         ]
       }
     },
     {
       "id": "teach-it",
-      "title": "Teach!",
+      "title": "Teach your AI",
       "stepType": "practice",
       "track": "core",
-      "estimatedMinutes": 5,
+      "estimatedMinutes": 4,
       "conceptIds": [
         "teaching-example",
         "saving-vs-teaching"
       ],
-      "instructions": "Press Teach. Watch your AI wake up.",
+      "instructions": "Explore the idea. Then try it in Studio.",
       "stageType": "doodle",
+      "teacherKey": {
+        "teaches": "New child model refers to the saved, checked card IDs. Merely saving cards cannot complete this step."
+      },
+      "teacherNote": "Studio: existing Teach animation and real dataset/model snapshot. Keep drawing tools secondary on this step; the main action is Teach. Evidence: New child model refers to the saved, checked card IDs. Merely saving cards cannot complete this step.",
+      "theory": {
+        "title": "Teach your AI",
+        "body": "",
+        "beats": [
+          {
+            "type": "story",
+            "activityLayout": true,
+            "image": "/tiny/doodle/beats/l2-four-and-four-teach.jpg",
+            "caption": "Your checked pictures are ready for your AI."
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Saving is not teaching",
+              "text": "The trays hold your cards. Teach makes this AI use them.",
+              "diagram": "doodle-ref-l2-teach-it-0"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Pictures travel with their names",
+              "text": "The AI needs both parts when you press Teach.",
+              "diagram": "doodle-ref-l2-teach-it-1"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Watch your examples become its collection",
+              "text": "When you press Teach, the AI receives these pictures and their names.",
+              "diagram": "doodle-ref-l2-teach-it-2"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Ready to teach?",
+              "text": "Open Studio. Check the collection, then press Teach.",
+              "diagram": "doodle-ref-l2-teach-it-3"
+            }
+          }
+        ]
+      },
+      "facets": [
+        "teach-again"
+      ],
+      "quietWin": true,
       "stageConfig": {
         "mode": "learn",
         "minPerClass": 4,
@@ -208,53 +571,76 @@
             "emoji": "🔺"
           }
         ],
-        "k": 1
+        "k": 1,
+        "activityLayout": true
       },
-      "success": "Taught: the AI remembers the trays' cards.",
-      "intendedSolution": "Press Teach.",
-      "hints": [
-        "Press the big Teach button.",
-        "Watch the cards go into the box."
+      "teachingMinutes": 1.5
+    },
+    {
+      "id": "first-guesses",
+      "title": "Try two new drawings",
+      "stepType": "practice",
+      "track": "core",
+      "estimatedMinutes": 5,
+      "conceptIds": [
+        "guess-then-check"
       ],
+      "instructions": "Explore the idea. Then try it in Studio.",
+      "stageType": "doodle",
       "teacherKey": {
-        "teaches": "Cards in trays do nothing until Teach. Teach is the moment the AI learns from them."
+        "teaches": "Two judged trials tied to the child model, not two forced correct answers. Test pad does not add teaching cards."
       },
-      "teacherNote": "Count down together before the class presses Teach.",
+      "teacherNote": "Studio: two fresh tests on the child model. Record intended shape, show actual answer, require child judgment. No requirement to repeat prediction on every later lesson. Evidence: Two judged trials tied to the child model, not two forced correct answers. Test pad does not add teaching cards.",
       "theory": {
-        "title": "Teach!",
+        "title": "Try two new drawings",
         "body": "",
         "beats": [
           {
             "type": "story",
-            "image": "/tiny/doodle/beats/l2-four-and-four-teach.jpg",
-            "caption": "Press Teach!",
-            "say": "Your trays are ready. Press Teach and watch your AI wake up!"
+            "activityLayout": true,
+            "image": "/tiny/doodle/beats/l2-one-new-drawing.jpg",
+            "caption": "A fresh drawing arrives at your test spot."
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Can it name a new drawing?",
+              "text": "Use the test pad. Keep these drawings out of the teaching trays.",
+              "diagram": "doodle-ref-l2-first-guesses-0"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Two jobs for the tester",
+              "text": "Draw a new shape. Tell us its name before asking the AI.",
+              "diagram": "doodle-ref-l2-first-guesses-1"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Check what really happened",
+              "text": "Compare the AI’s answer with your drawing. A mismatch is a useful clue.",
+              "diagram": "doodle-ref-l2-first-guesses-2"
+            }
           }
         ]
       },
       "facets": [
-        "teach-again"
-      ]
-    },
-    {
-      "id": "first-guesses",
-      "title": "First guesses",
-      "stepType": "practice",
-      "track": "core",
-      "estimatedMinutes": 9,
-      "conceptIds": [
-        "guess-then-check"
+        "check-the-drawing"
       ],
-      "instructions": "Draw 2 new shapes. Say what it will say. Then check.",
-      "stageType": "doodle",
+      "quietWin": true,
       "stageConfig": {
         "mode": "test",
         "tricky": true,
-        "predict": true,
         "tests": 2,
         "prompts": [
-          "Draw a new shape on the test pad.",
-          "Draw one more new shape."
+          "Draw a fresh circle.",
+          "Draw a fresh triangle."
         ],
         "classes": [
           {
@@ -268,107 +654,220 @@
             "emoji": "🔺"
           }
         ],
-        "k": 1
-      },
-      "success": "Two new drawings checked; any wrong guess decided.",
-      "intendedSolution": "Draw, say what it will say, Guess, check. Decide any wrong guess.",
-      "hints": [
-        "Say what it will say first.",
-        "Look at the card it picked from your trays."
-      ],
-      "teacherKey": {
-        "teaches": "A guess comes from the card it remembers best. The child checks it against the drawing."
-      },
-      "teacherNote": "Point at the card it picked: that is why it said that name.",
-      "theory": {
-        "title": "First guesses",
-        "body": "",
-        "beats": [
-          {
-            "type": "story",
-            "image": "/tiny/doodle/beats/l2-one-new-drawing.jpg",
-            "caption": "Its first guesses!",
-            "say": "Draw a new shape. What will your AI say? Then check it."
-          }
+        "k": 1,
+        "activityLayout": true,
+        "declare": true,
+        "expects": [
+          "circle",
+          "triangle"
         ]
       },
-      "facets": [
-        "check-the-drawing"
-      ]
+      "teachingMinutes": 1.5
     },
     {
-      "id": "quick-check",
-      "title": "Quick check",
-      "stepType": "checkpoint",
+      "id": "my-first-evidence",
+      "title": "Show what you made",
+      "stepType": "reflect",
       "track": "core",
-      "estimatedMinutes": 5,
+      "estimatedMinutes": 3,
       "conceptIds": [
-        "saving-vs-teaching",
-        "teaching-example",
-        "guess-then-check"
+        "teaching-example"
       ],
-      "instructions": "Answer both questions.",
-      "stageType": "teach",
-      "teacherKey": {
-        "teaches": "Q1: no guesses until Teach. Q2: a teaching card is a picture plus its name."
+      "quietWin": true,
+      "instructions": "Explore the idea. Then try it in Studio.",
+      "teacherNote": "Studio: select one real test card and compare it with a teaching card; tell a partner what each was for. Keep any mismatch as evidence. Evidence: Can distinguish a teaching card from a test; no invented score or compulsory mistake.",
+      "stageType": "doodle",
+      "stageConfig": {
+        "mode": "practice",
+        "referenceActivity": "evidence-first",
+        "classes": [
+          {
+            "id": "circle",
+            "label": "Circle",
+            "emoji": "⭕"
+          },
+          {
+            "id": "triangle",
+            "label": "Triangle",
+            "emoji": "🔺"
+          }
+        ],
+        "activityLayout": true
       },
-      "teacherNote": "First tries count. Ask a child who says 'Yes' to Q1 what Teach is for.",
+      "teachingMinutes": 1.5,
       "theory": {
-        "title": "Quick check",
+        "title": "Show what you made",
         "body": "",
         "beats": [
           {
-            "type": "question",
-            "caption": "You drew 8 cards. You did not press Teach. Can it guess?",
-            "say": "You drew 8 cards, but did not press Teach. Can it guess?",
-            "concept": "saving-vs-teaching",
-            "level": "apply",
-            "objective": "Say that the AI learns only when you press Teach",
-            "options": [
-              {
-                "label": "No, not yet",
-                "correct": true,
-                "feedback": "Right! Teach is when it learns."
-              },
-              {
-                "label": "Yes",
-                "feedback": "Not yet. Cards wait in the trays until you press Teach."
-              },
-              {
-                "label": "Only circles",
-                "feedback": "No guesses at all until you press Teach."
-              }
-            ]
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Your booth has its first results",
+              "text": "Each record keeps a drawing, an AI answer and your check.",
+              "diagram": "doodle-ref-l2-my-first-evidence-0"
+            }
           },
           {
-            "type": "question",
-            "caption": "What is a teaching card?",
-            "say": "What is a teaching card?",
-            "concept": "teaching-example",
-            "level": "recognize",
-            "objective": "Say what a teaching card is",
-            "options": [
-              {
-                "label": "🃏 A picture and its name",
-                "correct": true,
-                "feedback": "Yes! The name tells my AI what it is."
-              },
-              {
-                "label": "Any picture",
-                "feedback": "It needs its name too."
-              },
-              {
-                "label": "A name with no picture",
-                "feedback": "It needs the picture too."
-              }
-            ]
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Explain one result",
+              "text": "Choose a real drawing in Studio. Was it used to teach, or to test?",
+              "diagram": "doodle-ref-l2-my-first-evidence-1"
+            }
           }
         ]
       }
     },
     {
+      "id": "quick-check",
+      "title": "Final check",
+      "stepType": "checkpoint",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "teaching-example",
+        "saving-vs-teaching",
+        "guess-then-check"
+      ],
+      "instructions": "Answer 5 questions in LabConcepts.",
+      "stageType": "teach",
+      "teacherKey": {
+        "teaches": "Five answers; balanced answer positions and picture support."
+      },
+      "teacherNote": "Native quiz immediately before the ending. Evidence: Five answers; balanced answer positions and picture support.",
+      "theory": {
+        "title": "Final check",
+        "body": "",
+        "beats": [
+          {
+            "type": "question",
+            "concept": "teaching-example",
+            "level": "recognize",
+            "caption": "You saved eight cards. How do you make this AI use them?",
+            "reveal": "Teach builds the AI’s example collection from the cards.",
+            "options": [
+              {
+                "label": "Press Teach",
+                "correct": true,
+                "feedback": "Teach builds the AI’s example collection from the cards."
+              },
+              {
+                "label": "Press Clear",
+                "correct": false,
+                "feedback": "Teach builds the AI’s example collection from the cards."
+              },
+              {
+                "label": "Draw on the test pad",
+                "correct": false,
+                "feedback": "Teach builds the AI’s example collection from the cards."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "concept": "saving-vs-teaching",
+            "level": "apply",
+            "caption": "Which picture belongs beside Triangle?",
+            "reveal": "A triangle picture and the name Triangle make a matching pair.",
+            "options": [
+              {
+                "label": "◯ Circle",
+                "correct": false,
+                "feedback": "A triangle picture and the name Triangle make a matching pair."
+              },
+              {
+                "label": "△ Triangle",
+                "correct": true,
+                "feedback": "A triangle picture and the name Triangle make a matching pair."
+              },
+              {
+                "label": "□ Square",
+                "correct": false,
+                "feedback": "A triangle picture and the name Triangle make a matching pair."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "concept": "guess-then-check",
+            "level": "apply",
+            "caption": "Where do you draw to test a guess?",
+            "reveal": "The test pad asks this AI for an answer without teaching that drawing.",
+            "options": [
+              {
+                "label": "Into both teaching trays",
+                "correct": false,
+                "feedback": "The test pad asks this AI for an answer without teaching that drawing."
+              },
+              {
+                "label": "Into the teaching tray again",
+                "correct": false,
+                "feedback": "The test pad asks this AI for an answer without teaching that drawing."
+              },
+              {
+                "label": "On the test pad",
+                "correct": true,
+                "feedback": "The test pad asks this AI for an answer without teaching that drawing."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "concept": "teaching-example",
+            "level": "apply",
+            "caption": "Your AI says Circle for your triangle. What should you do?",
+            "reveal": "People still check the AI’s answers. A wrong guess is a useful clue.",
+            "options": [
+              {
+                "label": "Check the drawing and record the mismatch",
+                "correct": true,
+                "feedback": "People still check the AI’s answers. A wrong guess is a useful clue."
+              },
+              {
+                "label": "Rename all triangles Circle",
+                "correct": false,
+                "feedback": "People still check the AI’s answers. A wrong guess is a useful clue."
+              },
+              {
+                "label": "Say the AI must be right",
+                "correct": false,
+                "feedback": "People still check the AI’s answers. A wrong guess is a useful clue."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "concept": "saving-vs-teaching",
+            "level": "apply",
+            "caption": "What did you make today?",
+            "reveal": "You taught a picture AI with your examples. It can still make mistakes.",
+            "options": [
+              {
+                "label": "An AI that never makes mistakes",
+                "correct": false,
+                "feedback": "You taught a picture AI with your examples. It can still make mistakes."
+              },
+              {
+                "label": "An AI taught with your pictures and names",
+                "correct": true,
+                "feedback": "You taught a picture AI with your examples. It can still make mistakes."
+              },
+              {
+                "label": "An AI that knows every shape",
+                "correct": false,
+                "feedback": "You taught a picture AI with your examples. It can still make mistakes."
+              }
+            ]
+          }
+        ]
+      },
+      "quietWin": true
+    },
+    {
       "id": "my-first-ai",
-      "title": "My first AI!",
+      "title": "What we learned",
       "stepType": "celebrate",
       "track": "core",
       "estimatedMinutes": 3,
@@ -376,22 +875,43 @@
         "teaching-example",
         "guess-then-check"
       ],
-      "instructions": "Look at the AI you made today.",
+      "instructions": "Show what you learned. Share your next question.",
       "stageType": "teach",
       "quietWin": true,
-      "teacherNote": "Show their own trays and first guesses. Praise the teaching, not the score.",
+      "teacherNote": "LabConcepts ending, Finish only on final beat. Evidence: Child can show a parent what they made and explain the next question.",
       "theory": {
-        "title": "My first AI!",
+        "title": "What we learned",
         "body": "",
         "beats": [
           {
-            "type": "celebrate",
-            "say": "You made your own AI! Next time we test it with brand-new drawings.",
+            "type": "story",
+            "image": "/tiny/doodle/beats/l2-first-model.jpg",
+            "caption": "Your picture booth has its own teaching collection.",
+            "activityLayout": true
+          },
+          {
+            "type": "recap",
+            "activityLayout": true,
             "explainer": {
-              "term": "🎉 My first AI!",
-              "text": "Here is what you made today.",
-              "diagram": "doodle-celebrate"
+              "term": "How can I teach my AI to name my drawings?",
+              "text": "Explain using your real work.",
+              "diagram": "doodle-ref-l2-reflect"
             }
+          },
+          {
+            "type": "recap",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Look what you can do now!",
+              "text": "Three skills to share.",
+              "diagram": "doodle-ref-l2-recap"
+            }
+          },
+          {
+            "type": "story",
+            "image": "/tiny/doodle/beats/l3-become-the-tester.jpg",
+            "caption": "Next: what happens with brand-new drawings?",
+            "activityLayout": true
           }
         ]
       }

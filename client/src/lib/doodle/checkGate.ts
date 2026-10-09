@@ -30,10 +30,10 @@ export const GATE_INITIAL: GateState = { guess: null, consumed: false, listening
 export type GateAction =
   | { type: "strokes-changed" }
   | { type: "guessed"; id: string; label: string }
-  | { type: "confirm-use" }
+  | { type: "confirm-use"; truth?: string | null }
   | { type: "confirm-relabel"; label: string }
-  | { type: "neither" }
-  | { type: "reject" }
+  | { type: "neither"; truth?: string | null }
+  | { type: "reject"; truth?: string | null }
   | { type: "codecheck"; label: string }
   | { type: "listening"; on: boolean }
   | { type: "busy"; on: boolean }
@@ -53,7 +53,7 @@ export type GateResult = {
   emit: GateEmit | null;
   judgment: GateJudgment | null;
   /** why nothing emitted when the person did confirm */
-  blocked?: "no-guess" | "already-used" | "not-listening" | "busy";
+  blocked?: "no-guess" | "already-used" | "not-listening" | "busy" | "incorrect-judgment";
 };
 
 export function reduceGate(s: GateState, a: GateAction): GateResult {
@@ -76,6 +76,14 @@ export function reduceGate(s: GateState, a: GateAction): GateResult {
       if (!s.guess) return none(s, "no-guess");
       if (s.consumed) return none(s, "already-used");
       const g = s.guess;
+      // Known sample truth validates the human check; it never enters classification.
+      // Unknown freehand drawings still rely on the learner's judgment.
+      if (a.type !== "confirm-relabel" && a.truth !== undefined) {
+        const valid = a.type === "confirm-use" ? a.truth === g.label
+          : a.type === "neither" ? a.truth === null
+          : a.truth !== g.label;
+        if (!valid) return none(s, "incorrect-judgment");
+      }
       const judgment: GateJudgment =
         a.type === "confirm-use" ? { guessId: g.id, returned: g.label, outcome: "matches", corrected: null }
         : a.type === "confirm-relabel" ? { guessId: g.id, returned: g.label, outcome: "not-what-i-drew", corrected: a.label }

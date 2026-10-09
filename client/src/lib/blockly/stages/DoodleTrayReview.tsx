@@ -1,3 +1,4 @@
+import {PlayPrompt} from "./DoodlePlay";
 /**
  * "Look at your trays" (redesign Lesson 2 step 4): the child's REAL teaching
  * cards, big, before they teach. The audit's L2-01: this step used to show a
@@ -76,13 +77,13 @@ export function TrayReview({ config, ledger, world, apply, a, b, win, setNote }:
     const ok = isOk(cls.id);
     return (
       <div data-testid={`doodle-review-${cls.id}`} className="flex flex-col gap-2"
-        style={{ flex: 1, minWidth: 220, background: "#f6e7c8", border: `3px solid ${ok ? "#34d399" : "#dcc08e"}`, borderRadius: 16, padding: 12 }}>
-        <div style={{ fontWeight: 900, fontSize: 16, color: "#5b3d12" }}>{cls.emoji} {cls.label} tray · {cards.length}</div>
+        style={{ flex: 1, minWidth: 220, background: config.activityLayout ? "#fff" : "#f6e7c8", border: `3px solid ${ok ? "#34d399" : config.activityLayout ? "#e5def1" : "#dcc08e"}`, borderRadius: 16, padding: 12 }}>
+        <div style={{ fontWeight: 900, fontSize: 16, color: config.activityLayout ? "#514964" : "#5b3d12" }}>{cls.emoji} {cls.label} tray · {cards.length}</div>
         <div className="flex flex-wrap gap-3">
           {cards.map((c) => (
             <button type="button" key={c.id} data-testid="doodle-review-card" aria-label={`A card in the ${cls.label} tray`} onClick={() => setSel(sel === c.id ? null : c.id)}
               style={{ background: "none", border: "none", padding: 0, cursor: "pointer", borderRadius: 12, boxShadow: sel === c.id ? "0 0 0 4px #7c3aed" : "none" }}>
-              <PixelThumb pixels={cardPixels(c)} size={64} />
+              <PixelThumb pixels={cardPixels(c)} size={config.activityLayout ? 84 : 64} />
             </button>
           ))}
           {Array.from({ length: Math.max(0, min - cards.length) }).map((_, i) => (
@@ -99,9 +100,9 @@ export function TrayReview({ config, ledger, world, apply, a, b, win, setNote }:
   };
 
   return (
-    <div className="flex flex-col gap-3">
-      <ConcySays text={both ? "Both trays checked. Now your AI can learn!" : "Is every card in the right tray? Tap one to fix it."} pose={both ? "wave" : "neutral"} testId="doodle-review-concy" />
-      <div className="flex gap-3 flex-wrap">{tray(a)}{tray(b)}</div>
+    <div className={config.activityLayout ? "play-stage reference-review" : "flex flex-col gap-3"}>
+      {config.activityLayout ? <PlayPrompt done={Number(isOk(a.id))+Number(isOk(b.id))} total={2}>{both ? "Both trays checked" : "Check each picture and its name"}</PlayPrompt> : <ConcySays text={both ? "Both trays checked. Ready to teach!" : "Check each picture and its name."} pose={both ? "wave" : "neutral"} testId="doodle-review-concy" />}
+      <div className="reference-review-trays flex gap-3 flex-wrap">{tray(a)}{tray(b)}</div>
       {selected && (
         <div data-testid="doodle-review-sheet" style={{ ...CARD, display: "flex", gap: 14, alignItems: "center", flexWrap: "wrap", background: "#faf7ff" }}>
           <PixelThumb pixels={cardPixels(selected)} size={96} />

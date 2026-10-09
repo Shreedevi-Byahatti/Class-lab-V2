@@ -11,6 +11,8 @@
  *   StarList  the whole Tricky List from every lesson, with pictures and
  *             statuses; the child stars ONE to show at the Expo.
  */
+import {PlayPrompt} from "./DoodlePlay";
+import {ActivityChoice} from "./ActivityChoice";
 import { useEffect, useMemo, useState } from "react";
 import { classify } from "@/lib/trainer/engine";
 import { getPack } from "@/lib/trainer/packs";
@@ -45,10 +47,13 @@ export function TeachOne({ config, ledger, world, apply, a, b, classOrder, class
   const rerun = model && testCard ? (world.trialsByModel.get(model.id) ?? []).find((t) => t.cardId === testCard.id && t.taskId === taskId) : undefined;
   const [hint, setHint] = useState<string | null>(null);
   const [playKey, setPlayKey] = useState(0);
+  const [emptyExplained,setEmptyExplained]=useState(false);
+  const [choice,setChoice]=useState<string>();
   const nothing = !entry;
-  useEffect(() => { win(nothing || !!rerun); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [nothing, !!rerun]);
+  useEffect(() => { win((nothing && (!config.activityLayout || emptyExplained)) || !!rerun); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [nothing, !!rerun, emptyExplained]);
 
   if (!model) return <div style={{ ...CARD, fontWeight: 800, color: MUTED }}>Teach your AI first.</div>;
+  if(nothing&&config.activityLayout)return <section className="play-stage"><PlayPrompt>No guest repair is waiting</PlayPrompt><div className="reference-space"><p className="reference-explanation">No tricky guest drawing is saved from the earlier activity. What is a careful next step?</p><div className="reference-choices">{['Keep the real results and try a fresh drawing','Invent a mistake to repair'].map((v,i)=><ActivityChoice key={v} label={v} selected={choice===v} verdict={choice===v?(i===0?'correct':'wrong'):undefined} disabled={emptyExplained} onClick={()=>{setChoice(v);if(i===0)setEmptyExplained(true);}}/>)}</div>{choice&&<p role="status">{emptyExplained?'No repair is needed without a real problem to repair.':'Keep honest results; do not create a mistake.'}</p>}</div></section>;
   if (nothing) return <div style={CARD}><ConcySays pose="wave" testId="doodle-teachone-nothing" text={`Your AI got all of ${friend}'s drawings right! Nothing to teach today.`} /></div>;
   if (!testCard || !truth) return <div style={CARD}>This drawing is missing.</div>;
   const t = classOf(truth);
@@ -63,9 +68,9 @@ export function TeachOne({ config, ledger, world, apply, a, b, classOrder, class
     // the child's own AI is taught from their trays (lib/doodle/trays); Concy's
     // practice AI (a child with no trays) is taught its own cards plus this one
     const own = model.source === "child";
-    const cards = own ? trayCards(world) : [...(world.currentDataset?.cardIds ?? []).map((id) => world.cards.get(id)!).filter(Boolean), trainCard];
+    const cards = [...new Map([...(world.currentDataset?.cardIds ?? []).map(id=>world.cards.get(id)!).filter(Boolean), ...trayCards(world), trainCard].map(c=>[c.id,c])).values()];
     const labels: Record<string, string> = {};
-    for (const c of cards) labels[c.id] = own ? c.intendedClassId! : (world.currentDataset?.labels[c.id] ?? c.intendedClassId!);
+    for (const c of cards) labels[c.id] = world.currentDataset?.labels[c.id] ?? c.intendedClassId!;
     const d = mintDataset(ledger, { cardIds: cards.map((c) => c.id), labels, classOrder, reason: "add-examples", basedOn: world.currentDataset?.id ?? null });
     if (!d.ok) { setNote("Could not teach your AI."); return; }
     const m = mintModel(d.ledger, { datasetId: d.id, k: 1, classOrder, source: own ? "child" : "prepared" });
@@ -85,6 +90,10 @@ export function TeachOne({ config, ledger, world, apply, a, b, classOrder, class
     apply({ ok: true, ledger: l } as Result);
   };
   const fixed = rerun?.judgment === "matches";
+  if(config.activityLayout)return <section className="play-stage" data-testid="doodle-teachone"><PlayPrompt done={!trainCard?0:!taught?1:!rerun?2:3} total={3}>{!trainCard?"Give the guest picture its name":!taught?"Teach the new example":!rerun?"Recheck this familiar picture":"Read the repair result"}</PlayPrompt><div className="reference-space"><PixelThumb pixels={cardPixels(testCard)} size={140}/><p className="reference-explanation">{!trainCard?`${friend} drew a ${t?.label.toLowerCase()}. Put this example in its named group.`:!taught?"The new example is saved. Press Teach to update the AI.":!rerun?"This picture is now a teaching example. This is a familiar repair check.":`The AI said ${classOf(rerun.returned)?.label}. ${fixed?'It matched this familiar picture.':'It still did not match this picture.'}`}</p>
+ {!trainCard?<div className="reference-choices">{[a,b].map(c=><ActivityChoice key={c.id} label={`${c.label} teaching group`} selected={choice===c.id} verdict={choice===c.id?'wrong':undefined} onClick={()=>{setChoice(c.id);place(c.id);}}/>)}</div>:!taught?<button className="play-button" data-testid="doodle-teachone-teach" onClick={teach}>Teach this example</button>:!rerun?<button className="play-button" data-testid="doodle-teachone-try" onClick={tryAgain}>Try this same picture</button>:<p data-testid={fixed?'doodle-teachone-fixed':'doodle-teachone-still'}>Next, test a different fresh drawing.</p>}
+ {hint&&<p role="status">{hint}</p>}</div></section>;
+
 
   return (
     <div className="flex flex-col gap-3" data-testid="doodle-teachone">
@@ -136,7 +145,9 @@ export function StarList({ config, ledger, world, apply, classOf, win }: ModePro
   const mine = world.tricky.filter((e) => e.owner === owner);
   const entries = mine.length ? mine : world.tricky;
   const starred = entries.find((e) => e.starred);
-  useEffect(() => { win(!!starred || entries.length === 0); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [!!starred, entries.length]);
+  const [emptyChecked,setEmptyChecked]=useState(false);
+  const [emptyChoice,setEmptyChoice]=useState<number>();
+  useEffect(() => { win(!!starred || (entries.length === 0 && (!config.activityLayout || emptyChecked))); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [!!starred, entries.length, emptyChecked]);
   const counts = useMemo(() => ({ fixed: entries.filter((e) => e.status === "fixed").length, outside: entries.filter((e) => e.status === "outside").length, tricky: entries.filter((e) => e.status === "tricky").length }), [entries]);
 
   const star = (e: TrickyEntry) => {
@@ -148,7 +159,8 @@ export function StarList({ config, ledger, world, apply, classOf, win }: ModePro
     apply({ ok: true, ledger: l } as Result);
   };
 
-  if (!entries.length) return <div style={CARD}><ConcySays pose="wave" text="Your Tricky List is empty! Your AI got everything right." /></div>;
+  if(config.activityLayout)return <section className="play-stage"><PlayPrompt>{entries.length?"Choose one real discovery":"No tricky discovery is saved"}</PlayPrompt><div className="reference-space">{entries.length?<><p className="reference-explanation">{counts.fixed} fixed · {counts.outside} outside the groups · {counts.tricky} still tricky</p><div className="reference-star-grid">{entries.map(e=>{const card=world.cards.get(e.cardId);return <button key={e.id} data-testid="doodle-star-entry" aria-pressed={e.starred} onClick={()=>star(e)}><PixelThumb pixels={card?cardPixels(card):null} size={72}/><strong>{e.starred?'★ Chosen':'☆ Choose'}</strong><span>{STATUS[e.status].text}</span><span>AI said {classOf(e.said)?.label??'no answer'}</span></button>})}</div><p>{starred?"Show this drawing and explain its actual result.":"Tap the discovery you want to explain."}</p></>:<><p className="reference-explanation">An empty list is not proof that every possible drawing works. What could you share?</p><div className="reference-choices">{['A real matching test and its limits','A made-up tricky picture'].map((v,i)=><ActivityChoice key={v} label={v} selected={emptyChoice===i} verdict={emptyChoice===i?(i===0?'correct':'wrong'):undefined} disabled={emptyChecked} onClick={()=>{setEmptyChoice(i);if(i===0)setEmptyChecked(true);}}/>)}</div>{emptyChoice!==undefined&&<p role="status">{emptyChecked?'Use the real guest or fresh-test record.':'Share real evidence, even when it matched.'}</p>}</>}</div></section>;
+  if (!entries.length) return <div style={CARD}><ConcySays pose="wave" text="No tricky results saved. Keep checking new drawings." /></div>;
   return (
     <div className="flex flex-col gap-3" data-testid="doodle-star-list">
       <div className="flex items-center gap-2 flex-wrap">

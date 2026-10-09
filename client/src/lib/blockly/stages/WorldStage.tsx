@@ -40,7 +40,7 @@ import { classify, type Verdict } from "@/lib/trainer/engine";
 import { strokesToPixels, isBlank, inputHash } from "@/lib/trainer/strokes";
 import { packPixels } from "@/lib/trainer/pack64";
 import { emptyLedger, type DoodleLedger, type Judgment } from "@/lib/doodle/types";
-import { addCard, noteProgram, recordTrial } from "@/lib/doodle/ledger";
+import { addCard, noteProgram, recordTrial, seedPrepared } from "@/lib/doodle/ledger";
 import { resolveDoodleWorld, roleForNewTrial, type DoodleWorld } from "@/lib/doodle/fold";
 import { GATE_INITIAL, reduceGate, type GateEmit, type GateState } from "@/lib/doodle/checkGate";
 import { DOODLE_LESSON_ORDER, isDoodleProject } from "@/lib/doodleWorld";
@@ -385,12 +385,12 @@ function LiveBench({ config, projectId, taskId, fold, classOrder, classOf, liste
   };
   const judge = (kind: "use" | "reject" | "neither") => {
     if (!verdict || !model) return;
-    // a Tricky List card's truth is known: ✅ on a wrong guess gets one look again
-    if (kind === "use" && picked && "truth" in picked && picked.truth !== verdict.classId && !hint) {
-      setHint(`👀 Is it really a ${classOf(verdict.classId)?.emoji}? Look again!`);
+    const truth = picked?.truth;
+    const r = kind === "use" ? reduceGate(gate, { type: "confirm-use", truth }) : kind === "reject" ? reduceGate(gate, { type: "reject", truth }) : reduceGate(gate, { type: "neither", truth });
+    if (r.blocked === "incorrect-judgment") {
+      setHint("Look at the drawing. Check again.");
       return;
     }
-    const r = kind === "use" ? reduceGate(gate, { type: "confirm-use" }) : kind === "reject" ? reduceGate(gate, { type: "reject" }) : reduceGate(gate, { type: "neither" });
     setGate(r.state);
     if (!r.judgment) return;
     // ❌ "it's wrong" must still say what it IS, or the record refuses it (a
@@ -425,7 +425,16 @@ function LiveBench({ config, projectId, taskId, fold, classOrder, classOf, liste
   const verdictRef = useRef<HTMLDivElement>(null);
   useEffect(() => { if (verdict) verdictRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, [verdict]);
 
-  if (!model || examples.length === 0) return <div style={{ ...CARD, fontWeight: 800, color: MUTED }}>Teach your AI first (Lesson 2).</div>;
+  if (!model || examples.length === 0) return <div style={{ ...CARD, display: "grid", gap: 12 }} data-testid="doodle-catch-up">
+    <p>No AI yet. Try Concy’s practice AI.</p>
+    <button type="button" style={BIG} data-testid="doodle-use-practice" onClick={() => {
+      const pack = getPack("doodle-practice");
+      if (pack) useStore.getState().doodleApply(projectId, (ledger) => {
+        const result = seedPrepared(ledger, pack, classOrder);
+        return result.ok ? result.ledger : ledger;
+      });
+    }}>Use Concy’s practice AI</button>
+  </div>;
   const cardRow = (title: string, cards: Picked[], testId: string) => cards.length > 0 && (
     <div className="flex flex-col gap-1" data-testid={testId}>
       <span style={{ fontWeight: 800, fontSize: 12.5, color: MUTED }}>{title}</span>
@@ -479,7 +488,7 @@ function LiveBench({ config, projectId, taskId, fold, classOrder, classOf, liste
           </>
         ) : (
           <div ref={verdictRef} className="flex flex-col gap-2" data-testid="doodle-verdict">
-            <div style={{ fontWeight: 900, fontSize: 17, color: INK }}>Your AI says: {got?.emoji} {got?.label}</div>
+            <div style={{ fontWeight: 900, fontSize: 17, color: INK }}>{model.source === "prepared" ? "Concy’s practice AI" : "Your AI"} says: {got?.emoji} {got?.label}</div>
             <div style={{ fontWeight: 800, fontSize: 14, color: MUTED }}>Is it right?</div>
             {hint && <div role="status" data-testid="doodle-look-again" style={{ fontWeight: 800, fontSize: 14, color: "#9a3412", background: "#ffedd5", borderRadius: 10, padding: "6px 10px" }}>{hint}</div>}
             <div className="flex flex-wrap gap-2">

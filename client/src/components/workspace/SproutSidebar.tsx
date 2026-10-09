@@ -157,6 +157,7 @@ function towerServed(tasks: LessonTask[], wonSet: Set<string>): number {
  * component just hands the ref to MazeStage when mounting.
  */
 export function SproutSidebar({
+  doodleValidity,
   lesson,
   mazeStageRef,
   onSelectTask,
@@ -167,6 +168,7 @@ export function SproutSidebar({
   onReplayStory,
   onCharacterTap,
 }: {
+  doodleValidity?: {taskId: string; valid: boolean} | null;
   lesson: LessonProject;
   mazeStageRef: React.MutableRefObject<MazeStageRef | null>;
   /** Routes a stage tap (e.g. the L4 SinkStage toy) up to AppLabPanel's
@@ -215,7 +217,9 @@ export function SproutSidebar({
   // step-list tracker — no decorative ambient stage, no expand/collapse toggle
   // (the list is the only state). The child's whole attention is the center
   // (slides + canvas). Every other lesson leaves this false → unchanged.
-  const focusList = !!lesson.focusMode;
+  // A world activity needs its live stage in this rail. Focus mode may
+  // collapse a step list, but must never replace an interactive stage.
+  const focusList = !!lesson.focusMode && (currentTask?.stageType ?? lesson.stage) !== "world";
   // iPad (focus lessons): the rail collapses to a thin ICON strip; tapping it
   // slides the full step list out as an overlay. Desktop keeps the list in-flow,
   // so this stays false there (the strip/overlay are display:none above 1024px).
@@ -1025,7 +1029,10 @@ export function SproutSidebar({
               : currentTask.stageType === "doodle" ? (doodleLocked[mode ?? ""] ?? "Finish the activity first")
               : currentTask.stageType === "world" ? (worldLocked[mode ?? ""] ?? "Run your program first")
               : directPlay ? "Finish the activity first" : "Run your program first";
-            const canProceed = (isDone || !requiresWin || wonHere) && !quizOpen;
+            // Earned credit remains historical; revised work must still be complete.
+            const currentDoodleValid = currentTask.stageType === "doodle" && doodleValidity?.taskId === currentTask.id
+              ? doodleValidity.valid : true;
+            const canProceed = (isDone || !requiresWin || wonHere) && !quizOpen && currentDoodleValid;
             if (!canProceed) {
               return (
                 <button

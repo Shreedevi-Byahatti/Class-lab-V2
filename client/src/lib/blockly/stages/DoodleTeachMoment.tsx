@@ -62,7 +62,7 @@ export function AiBox({ lit, remembered, slotRef, width = 170 }: { lit: boolean;
 /* ── the desk (learn mode) ─────────────────────────────────────────────── */
 type Flight = { id: string; card: DoodleCard; x: number; y: number; dx: number; dy: number; i: number };
 
-export function TeachDesk({ cards, state, remembered, playKey, concy, left, right, teachButton }: {
+export function TeachDesk({ cards, state, remembered, playKey, concy, left, right, teachButton, activityLayout }: {
   cards: DoodleCard[];
   state: TeachState;
   remembered: number;
@@ -72,6 +72,7 @@ export function TeachDesk({ cards, state, remembered, playKey, concy, left, righ
   left: ReactNode;
   right: ReactNode;
   teachButton: ReactNode;
+  activityLayout?:boolean;
 }) {
   const flying = useFlight(playKey, cards.length);
   const lit = state !== "asleep" && !flying;
@@ -98,10 +99,10 @@ export function TeachDesk({ cards, state, remembered, playKey, concy, left, righ
 
   return (
     <div ref={deskRef} data-testid="doodle-teach-moment" data-lit={lit ? "1" : "0"}
-      style={{ ...CARD, position: "relative", flex: 1, minWidth: 470, display: "flex", flexDirection: "column", gap: 12, background: "#fffaf0", borderColor: "#f1e3c6" }}>
+      style={{ ...(activityLayout ? {width:"100%",padding:0,border:0,background:"transparent"} : CARD), position: "relative", flex: 1, minWidth: activityLayout ? 0 : 470, display: "flex", flexDirection: "column", gap: 12, background: activityLayout ? "transparent" : "#fffaf0", borderColor: "#f1e3c6" }}>
       <style>{KEYFRAMES}</style>
       <div key={lit ? `lit-${playKey}` : flying ? "fly" : "dim"} className="flex justify-center" style={lit && playKey ? { animation: "ttm-pop 420ms ease-out both" } : undefined}>
-        <ConcySays text={flying ? "Watch! Your cards are going in." : concy} pose={lit ? "wave" : "neutral"} testId="doodle-teach-concy" />
+        {concy && <ConcySays text={flying ? "Watch! Your cards are going in." : concy} pose={lit ? "wave" : "neutral"} testId="doodle-teach-concy" />}
       </div>
       <div className="flex justify-center items-stretch flex-wrap" style={{ gap: 12 }}>
         {left}

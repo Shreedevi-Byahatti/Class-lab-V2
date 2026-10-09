@@ -97,7 +97,7 @@ export type ModeProps = {
 export const judgmentWord = (j: Judgment) => j === "matches" ? "✅ matched" : j === "not-what-i-drew" ? "❌ did not match" : j === "neither" ? "🚫 neither" : j === "unclear" ? "🤷 not sure" : "⚠️ no result";
 
 /* ── the truthful record: what happened in THESE tries ─────────────────── */
-export function TrialStrip({ world, modelId, taskId, classOf, title = "📓 What happened in these tries", slots }: { world: DoodleWorld; modelId: string; taskId?: string; classOf: ModeProps["classOf"]; title?: string; slots?: number }) {
+export function TrialStrip({ world, modelId, taskId, classOf, title = "📓 What happened in these tries", slots, compact = false }: { world: DoodleWorld; modelId: string; taskId?: string; classOf: ModeProps["classOf"]; title?: string; slots?: number; compact?: boolean }) {
   const trials = (world.trialsByModel.get(modelId) ?? []).filter((t) => !taskId || t.taskId === taskId);
   // `slots` = how many tries this step asks for. With it the strip is on screen
   // from the FIRST moment, showing the shape of the work as empty places that
@@ -121,7 +121,7 @@ export function TrialStrip({ world, modelId, taskId, classOf, title = "📓 What
             <div key={t.id} className="flex items-center gap-2" style={{ fontSize: 13, fontWeight: 700, color: MUTED, background: "#faf7ff", border: "2px solid #ece5fb", borderRadius: 12, padding: "6px 10px" }}>
               <PixelThumb pixels={card ? cardPixels(card) : null} size={40} />
               {/* a prediction stays next to the answer for good (undefined = not asked) */}
-              <span>{t.predicted !== undefined ? `You said ${t.predicted === "fooled" ? "👍" : t.predicted === "not-fooled" ? "👎" : t.predicted ? classOf(t.predicted)?.emoji ?? "?" : "🤷"} · ` : ""}It said {got?.emoji ?? "?"} · {judgmentWord(t.judgment)}{t.role === "tried-before" ? " · tried before" : ""}</span>
+              <span>{!compact && t.predicted !== undefined ? `You said ${t.predicted === "fooled" ? "👍" : t.predicted === "not-fooled" ? "👎" : t.predicted ? classOf(t.predicted)?.emoji ?? "?" : "🤷"} · ` : ""}It said {got?.emoji ?? "?"} · {judgmentWord(t.judgment)}{t.role === "tried-before" ? " · tried before" : ""}</span>
             </div>
           );
         })}

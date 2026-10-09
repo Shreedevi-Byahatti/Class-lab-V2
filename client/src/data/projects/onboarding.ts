@@ -344,7 +344,7 @@ const DOODLE_L1: Onboarding = {
   titleEmoji: "🎨",
   kicker: "My AI learns from pictures",
   storyLabel: "The Doodle Studio",
-  ctaLabel: "Into the studio 🎨",
+  ctaLabel: "Let’s begin →",
 };
 const DOODLE_L2: Onboarding = {
   slides: DOODLE_L2_SLIDES,

@@ -1,3 +1,4 @@
+import { PlayPrompt } from "@/lib/blockly/stages/DoodlePlay";
 /**
  * Teach the Machine (Grades 1–2) — the tap puzzles that sit inside the
  * LabConcepts beats. Every one is DETERMINISTIC (authored cards, an explicit
@@ -76,25 +77,13 @@ const JOB_CARDS: JobCard[] = [
 ];
 function TwoJobsSort({ onDone }: Props) {
   const s = useSort(JOB_CARDS, (c) => c.kind, onDone);
-  const bin = (id: "steps" | "examples", title: string, emoji: string) => (
-    <button type="button" onClick={() => s.place(id, "Does this card say what to do? Or show a picture?")} style={{ ...CARD, flex: 1, minWidth: 150, minHeight: 110, textAlign: "left", cursor: "pointer", borderColor: s.picked ? "#a78bfa" : "#e9e2f7" }} aria-label={`Put the card in ${title}`}>
-      <div style={{ fontWeight: 900, color: INK }}>{emoji} {title}</div>
-      <div className="flex flex-wrap gap-1" style={{ marginTop: 6 }}>{JOB_CARDS.filter((c) => s.placed[c.id] === id).map((c) => <div key={c.id} style={{ padding: "4px 6px", borderRadius: 8, background: "#f3ecff" }}>{c.render()}</div>)}</div>
-    </button>
-  );
-  return (
-    <div className="h-full w-full flex flex-col gap-3 p-3" style={{ overflow: "auto" }}>
-      <div className="flex items-center gap-2 flex-wrap">{PRACTICE}<span style={{ fontWeight: 800, color: MUTED }}>Tap a card. Then tap where it goes.</span></div>
-      <div className="flex flex-wrap gap-2">
-        {JOB_CARDS.filter((c) => !s.placed[c.id]).map((c) => (
-          <button type="button" key={c.id} aria-label={c.label} onClick={() => s.setPicked(c.id)} style={{ ...CARD, cursor: "pointer", minHeight: 56, borderColor: s.picked === c.id ? "#7c3aed" : "#e9e2f7", boxShadow: s.picked === c.id ? "0 0 0 3px #ddd0f5" : "none" }}>{c.render()}</button>
-        ))}
-      </div>
-      <div className="flex gap-3 flex-wrap">{bin("steps", "Steps to do", "➡️")}{bin("examples", "Pictures with names", "🖼️")}</div>
-      {s.done ? <div style={{ fontWeight: 900, color: "#065f46" }}>All sorted! Steps tell what to do. Pictures teach my AI.</div>
-        : s.note ? <div role="status" style={{ fontWeight: 800, color: "#9a3412" }}>{s.note}</div> : null}
-    </div>
-  );
+  const bin = (id: "steps" | "examples", title: string, emoji: string) => <button type="button" className={`sort-bin ${id} ${s.picked ? "awaiting-tap" : ""}`} onClick={() => s.place(id, "Look again. Steps, or pictures?")} aria-label={`Put the card in ${title}`}><div className="sort-bin-title"><span aria-hidden>{emoji}</span><strong>{id === "steps" ? "Do these steps" : "Learn from pictures"}</strong></div><div className="sort-bin-cards">{JOB_CARDS.filter(c=>s.placed[c.id]===id).map(c=><div key={c.id}>{c.render()}</div>)}</div></button>;
+  return <div className="play-stage sort-game">
+    <PlayPrompt done={Object.keys(s.placed).length} total={JOB_CARDS.length}>{s.done ? "You sorted them!" : s.picked ? "Now tap a tray" : "Tap a card"}</PlayPrompt>
+    {!s.done && <div className="sort-cards">{JOB_CARDS.map(c=><button type="button" key={c.id} aria-label={c.label} disabled={!!s.placed[c.id]} className={s.picked===c.id ? "is-picked" : !s.picked && !Object.keys(s.placed).length && c === JOB_CARDS[0] ? "tap-cue" : ""} onClick={()=>s.setPicked(c.id)} style={{visibility:s.placed[c.id] ? "hidden" : "visible"}}>{c.render()}</button>)}</div>}
+    <div className="sort-bins">{bin("steps","Steps to do","👣")}{bin("examples","Pictures with names","🖼️")}</div>
+    {s.note && !s.done && <div className="sort-note" role="status">{s.note}</div>}
+  </div>;
 }
 
 /* ── L1 · match judge ───────────────────────────────────────────────────── */

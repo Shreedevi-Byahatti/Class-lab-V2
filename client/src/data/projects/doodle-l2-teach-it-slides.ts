@@ -11,7 +11,7 @@ export const DOODLE_L2_SLIDES: RoboSlide[] = [
   {
     image: "/tiny/doodle/beats/l2-your-examples.jpg",
     caption: "Your own AI!",
-    narration: "My AI only remembers MY drawings. Make your own AI! It is empty now.",
+    narration: "Today, you teach your own picture AI.",
     emoji: "🃏",
     bg: "linear-gradient(180deg, #1b1436 0%, #3a2a6b 55%, #7a5cc7 110%)",
     cta: "Next →",
@@ -19,18 +19,18 @@ export const DOODLE_L2_SLIDES: RoboSlide[] = [
   {
     image: "/tiny/doodle/l2-3.jpg",
     caption: "Draw. Then tell it the name.",
-    narration: "A picture plus its name is a teaching card.",
+    narration: "A picture needs its name, too.",
     emoji: "✏️",
     bg: "linear-gradient(180deg, #102a3a 0%, #1e6f8a 55%, #5cc7d8 110%)",
     cta: "Next →",
   },
   {
     image: "/tiny/doodle/l2-5.jpg",
-    caption: "Press Teach. Watch it wake up!",
-    narration: "Last time you checked my AI. Today you teach your own!",
+    caption: "Your pictures will teach your AI.",
+    narration: "First, make and check your teaching cards.",
     emoji: "⚡",
     bg: "linear-gradient(180deg, #14202a 0%, #2b5c6a 55%, #6fc0b0 110%)",
-    cta: "Into the studio 🎨",
+    cta: "Let’s get started →",
   },
 ];
 

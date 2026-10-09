@@ -33,10 +33,10 @@
   "tasks": [
     {
       "id": "new-or-seen",
-      "title": "New or seen before?",
+      "title": "New pictures arrive",
       "stepType": "teach",
       "track": "core",
-      "estimatedMinutes": 5,
+      "estimatedMinutes": 3,
       "conceptIds": [
         "new-test"
       ],
@@ -44,33 +44,418 @@
       "facets": [
         "not-in-the-tray"
       ],
-      "instructions": "Tap the cards your AI already saw.",
+      "instructions": "Explore the idea. Then try it in Studio.",
       "stageType": "teach",
-      "hints": [
-        "Look at the tray at the top.",
-        "Is the very same card there?"
-      ],
       "teacherKey": {
-        "teaches": "A real test uses a drawing the AI never saw. A card from the tray is not a test."
+        "teaches": "Child distinguishes teaching from testing without claiming that a redrawn similar shape is automatically a duplicate."
       },
-      "teacherNote": "Ask: if I show you a card you already studied, does it test you?",
+      "teacherNote": "Teacher shows a visible side-by-side example; children explain which drawing answers the visitors question. Evidence: Child distinguishes teaching from testing without claiming that a redrawn similar shape is automatically a duplicate.",
       "theory": {
-        "title": "New or seen before?",
+        "title": "New pictures arrive",
+        "body": "",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/doodle/beats/l3-become-the-tester.jpg",
+            "caption": "A visitor brings pictures your AI has never seen.",
+            "activityLayout": true
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "A visitor brings a fresh drawing",
+              "text": "A teaching picture shows what the AI learned. A fresh test asks what else it can do.",
+              "diagram": "doodle-ref-l3-new-or-seen-0"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Keep teaching and testing separate",
+              "text": "Pressing Guess does not add the drawing to the teaching collection.",
+              "diagram": "doodle-ref-l3-new-or-seen-1"
+            }
+          }
+        ]
+      },
+      "quietWin": true
+    },
+    {
+      "id": "paper-test-partners",
+      "title": "Secret drawing swap",
+      "stepType": "unplugged",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "new-test"
+      ],
+      "quietWin": true,
+      "instructions": "Put the screen aside. Use paper and a pencil.",
+      "teacherKey": {
+        "teaches": "The checker consults the drawing rather than copying the speaker’s answer."
+      },
+      "teacherNote": "Paper exchange with partner/adult. Teacher models solo fallback. Keep one matching or differing answer as a record. Evidence: The checker consults the drawing rather than copying the speaker’s answer.",
+      "stageType": "teach",
+      "theory": {
+        "title": "Secret drawing swap",
         "body": "",
         "beats": [
           {
             "type": "concept",
-            "say": "A card from the tray is not a test. My AI has seen that one! A new drawing is a real test.",
+            "activityLayout": true,
             "explainer": {
-              "term": "✨ A real test",
-              "text": "A drawing your AI never saw.",
-              "diagram": "doodle-copy-vs-new"
+              "term": "Find a drawing partner",
+              "text": "You need paper, a pencil and a partner or adult.",
+              "diagram": "doodle-ref-l3-paper-test-partners-0"
             }
           },
           {
-            "type": "demo",
-            "interaction": "doodle-fresh-or-used",
-            "say": "Look at the tray. Tap the cards your AI already saw."
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Make a fresh shape",
+              "text": "Keep your drawing hidden. Swap it for your partner’s new drawing.",
+              "diagram": "doodle-ref-l3-paper-test-partners-1"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Name it. Check together.",
+              "text": "Name your partner’s shape. Ask what they drew. Compare the two names. An adult can be your partner.",
+              "diagram": "doodle-ref-l3-paper-test-partners-2"
+            }
+          }
+        ]
+      },
+      "handsOnOffScreen": {
+        "leaves": "Paper drawings and a checked picture comparison, kept for the teacher debrief."
+      }
+    },
+    {
+      "id": "fair-test-plan",
+      "title": "Make a fair test plan",
+      "stepType": "guided",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "new-test"
+      ],
+      "quietWin": true,
+      "instructions": "Explore the idea. Then try it in Studio.",
+      "teacherKey": {
+        "teaches": "Plan covers both groups and keeps model fixed."
+      },
+      "teacherNote": "Studio: choose a fresh circle, a fresh triangle and one unchanged AI. Then explain how the four planned tests cover both groups. No automatic image-similarity novelty claims.",
+      "stageType": "doodle",
+      "stageConfig": {
+        "mode": "practice",
+        "referenceActivity": "fair-plan",
+        "classes": [
+          {
+            "id": "circle",
+            "label": "Circle",
+            "emoji": "⭕"
+          },
+          {
+            "id": "triangle",
+            "label": "Triangle",
+            "emoji": "🔺"
+          }
+        ],
+        "activityLayout": true
+      },
+      "teachingMinutes": 1.5,
+      "theory": {
+        "title": "Make a fair test plan",
+        "body": "",
+        "beats": [
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Plan four new drawings",
+              "text": "Try two circles and two triangles. Each drawing is fresh.",
+              "diagram": "doodle-ref-l3-fair-test-plan-0"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Keep the same AI",
+              "text": "Do not press Teach between these tests. We are checking one AI.",
+              "diagram": "doodle-ref-l3-fair-test-plan-1"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Different drawings tell us more",
+              "text": "Make each picture yourself. Do not reuse a saved teaching card.",
+              "diagram": "doodle-ref-l3-fair-test-plan-2"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Choose the fair plan",
+              "text": "In Studio, build a plan with new drawings and one unchanged AI.",
+              "diagram": "doodle-ref-l3-fair-test-plan-3"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "repair-test-plan",
+      "title": "Debug the test plan",
+      "stepType": "debug",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "conceptIds": [
+        "new-test"
+      ],
+      "quietWin": true,
+      "instructions": "Explore the idea. Then try it in Studio.",
+      "teacherKey": {
+        "teaches": "Corrects the procedure instead of merely choosing an AI vocabulary answer."
+      },
+      "teacherNote": "Studio: change the flawed plan, then identify which part stayed the same. Clearly labelled practice example. Evidence: Corrects the procedure instead of merely choosing an AI vocabulary answer.",
+      "stageType": "doodle",
+      "stageConfig": {
+        "mode": "practice",
+        "referenceActivity": "plan-debug",
+        "classes": [
+          {
+            "id": "circle",
+            "label": "Circle",
+            "emoji": "⭕"
+          },
+          {
+            "id": "triangle",
+            "label": "Triangle",
+            "emoji": "🔺"
+          }
+        ],
+        "activityLayout": true
+      },
+      "teachingMinutes": 1.5,
+      "theory": {
+        "title": "Debug the test plan",
+        "body": "",
+        "beats": [
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Spot the problem in this practice plan",
+              "text": "A tester picked the exact saved teaching card as a new test.",
+              "diagram": "doodle-ref-l3-repair-test-plan-0"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Replace that test picture",
+              "text": "Draw a fresh picture. Keep the AI unchanged.",
+              "diagram": "doodle-ref-l3-repair-test-plan-1"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Check the repaired plan",
+              "text": "New picture, same AI. Now we can investigate a new example.",
+              "diagram": "doodle-ref-l3-repair-test-plan-2"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "read-a-test-record",
+      "title": "Keep a test record",
+      "stepType": "teach",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "new-test"
+      ],
+      "quietWin": true,
+      "instructions": "Explore the idea. Then try it in Studio.",
+      "teacherKey": {
+        "teaches": "Child can supply the missing judgment from the evidence."
+      },
+      "teacherNote": "Teacher-guided worked example, then one short Studio record-completion activity. Evidence: Child can supply the missing judgment from the evidence.",
+      "stageType": "doodle",
+      "stageConfig": {
+        "mode": "practice",
+        "referenceActivity": "record-repair",
+        "classes": [
+          {
+            "id": "circle",
+            "label": "Circle",
+            "emoji": "⭕"
+          },
+          {
+            "id": "triangle",
+            "label": "Triangle",
+            "emoji": "🔺"
+          }
+        ],
+        "activityLayout": true
+      },
+      "teachingMinutes": 1.5,
+      "theory": {
+        "title": "Keep a test record",
+        "body": "",
+        "beats": [
+          {
+            "type": "story",
+            "activityLayout": true,
+            "image": "/tiny/doodle/beats/l3-confusion-card.jpg",
+            "caption": "Concy keeps the picture, even when the answer surprises us."
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Keep three parts of each try",
+              "text": "Save the picture, the AI answer and your check.",
+              "diagram": "doodle-ref-l3-read-a-test-record-0"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Here is a practice mismatch",
+              "text": "The drawing is Triangle. The AI answered Circle.",
+              "diagram": "doodle-ref-l3-read-a-test-record-1"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Keep the answer it actually gave",
+              "text": "Mark the mismatch. Do not change the AI answer to make it look right.",
+              "diagram": "doodle-ref-l3-read-a-test-record-2"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Finish a practice record",
+              "text": "Use the picture and answer to choose the missing check.",
+              "diagram": "doodle-ref-l3-read-a-test-record-3"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "concy-quick-quiz",
+      "title": "Concy’s quick quiz",
+      "stepType": "checkpoint",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "conceptIds": [
+        "new-test",
+        "guess-then-check",
+        "honest-record"
+      ],
+      "quietWin": true,
+      "instructions": "Answer 3 questions in LabConcepts.",
+      "teacherKey": {
+        "teaches": "Three checked answers."
+      },
+      "teacherNote": "Native LabConcepts quiz. Evidence: Three checked answers.",
+      "stageType": "teach",
+      "theory": {
+        "title": "Concy’s quick quiz",
+        "body": "",
+        "beats": [
+          {
+            "type": "question",
+            "concept": "new-test",
+            "level": "recognize",
+            "caption": "Which drawing gives the AI a fresh test?",
+            "reveal": "Use a fresh drawing to investigate what happens beyond the teaching cards.",
+            "options": [
+              {
+                "label": "A fresh drawing",
+                "correct": true,
+                "feedback": "A fresh drawing checks an example outside the teaching collection."
+              },
+              {
+                "label": "The exact card from its teaching tray",
+                "correct": false,
+                "feedback": "That card already helped teach the AI. Try a fresh drawing."
+              },
+              {
+                "label": "A new card after using it to teach",
+                "correct": false,
+                "feedback": "Once used to teach, that card is no longer a fresh test for this AI."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "concept": "guess-then-check",
+            "level": "apply",
+            "caption": "During these four tests, what should stay the same?",
+            "reveal": "Keep the same AI to compare these four results.",
+            "options": [
+              {
+                "label": "Every drawing",
+                "correct": false,
+                "feedback": "Keep the same AI to compare these four results."
+              },
+              {
+                "label": "The AI",
+                "correct": true,
+                "feedback": "Keep the same AI to compare these four results."
+              },
+              {
+                "label": "Every answer",
+                "correct": false,
+                "feedback": "Keep the same AI to compare these four results."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "concept": "honest-record",
+            "level": "apply",
+            "caption": "The AI names a triangle Circle. Which record is honest?",
+            "reveal": "Record what the AI actually said, then add your check.",
+            "options": [
+              {
+                "label": "Hide the drawing",
+                "correct": false,
+                "feedback": "Record what the AI actually said, then add your check."
+              },
+              {
+                "label": "Write Triangle as the AI answer",
+                "correct": false,
+                "feedback": "Record what the AI actually said, then add your check."
+              },
+              {
+                "label": "Keep Circle and mark the mismatch",
+                "correct": true,
+                "feedback": "Record what the AI actually said, then add your check."
+              }
+            ]
           }
         ]
       }
@@ -86,14 +471,55 @@
       ],
       "stageType": "doodle",
       "teacherKey": {
-        "teaches": "Four judged tries is the goal, not four matches."
+        "teaches": "Four records. Counts derive from actual judgments; unclear remains separate. Never silently discard the least successful trial."
       },
       "facets": [
         "not-in-the-tray"
       ],
-      "title": "Four fair tries",
-      "estimatedMinutes": 12,
-      "instructions": "Draw what each try asks for. Then check what your AI says.",
+      "title": "Run four fair tests",
+      "estimatedMinutes": 9,
+      "instructions": "Explore the idea. Then try it in Studio.",
+      "teacherNote": "Studio: four real trials with declared intent and explicit judgment. Keep fixed model ID. No retraining or compulsory prediction between trials. Evidence: Four records. Counts derive from actual judgments; unclear remains separate. Never silently discard the least successful trial.",
+      "theory": {
+        "title": "Run four fair tests",
+        "body": "",
+        "beats": [
+          {
+            "type": "story",
+            "activityLayout": true,
+            "image": "/tiny/doodle/beats/l3-four-fair-tries.jpg",
+            "caption": "Concy opens a notebook for your new tests."
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Your test notebook starts here",
+              "text": "Draw four fresh shapes. Each gets its own saved record.",
+              "diagram": "doodle-ref-l3-four-fair-tries-0"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Check every guess",
+              "text": "Tell us what you drew. Compare that name with the answer.",
+              "diagram": "doodle-ref-l3-four-fair-tries-1"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Keep surprises too",
+              "text": "A mismatch is worth keeping. The Tricky List holds clues for later.",
+              "diagram": "doodle-ref-l3-four-fair-tries-2"
+            }
+          }
+        ]
+      },
+      "quietWin": true,
       "stageConfig": {
         "mode": "test",
         "declare": true,
@@ -123,133 +549,290 @@
           "circle",
           "triangle"
         ],
-        "k": 1
+        "k": 1,
+        "activityLayout": true
       },
-      "success": "Four new drawings of the asked shapes, each checked; every wrong guess decided.",
-      "intendedSolution": "Draw, tap what you drew, Guess, check. A new way: big, small, wobbly, tilted.",
-      "hints": [
-        "Tap what you drew before Guess.",
-        "A new way: big, small, wobbly or tilted."
-      ],
-      "teacherNote": "Every try is a new drawing. Ask the class for new ways: tall, tiny, wobbly, tilted.",
-      "theory": {
-        "title": "Four fair tries",
-        "body": "",
-        "beats": [
-          {
-            "type": "story",
-            "image": "/tiny/doodle/beats/l3-four-fair-tries.jpg",
-            "caption": "Four fair tries.",
-            "say": "Four new drawings. Two circles, two triangles, each a new way. Let's see what really happens!"
-          }
-        ]
-      }
+      "teachingMinutes": 1.5
     },
     {
       "id": "what-happened",
-      "title": "What happened?",
-      "stepType": "teach",
+      "title": "Read your results",
+      "stepType": "reflect",
       "track": "core",
       "estimatedMinutes": 4,
       "conceptIds": [
         "honest-record"
       ],
       "introducesConcept": "honest-record",
-      "instructions": "Look at your row. Tap the sentence that is true.",
-      "stageType": "teach",
-      "hints": [
-        "Count the ✅ in your row.",
-        "Count the ❌ too."
-      ],
-      "teacherKey": {
-        "teaches": "We say what really happened, from our own row, not what we hoped."
-      },
-      "teacherNote": "Different children have different rows. All true sentences are good results.",
+      "instructions": "Explore the idea. Then try it in Studio.",
+      "stageType": "doodle",
+      "teacherNote": "Studio: actual ledger-driven results interpretation, including 0/4 and 4/4. Require checking all four before conclusion. Evidence: Correct sentence derived from current records, not a prewritten two-right-two-wrong result.",
       "theory": {
-        "title": "What happened?",
+        "title": "Read your results",
         "body": "",
         "beats": [
           {
-            "type": "demo",
-            "interaction": "doodle-what-happened",
-            "say": "Look at your row. Which sentence is true?"
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Read the whole row",
+              "text": "Count matches and mismatches. Do not hide a result.",
+              "diagram": "doodle-ref-l3-what-happened-0"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Say only what the tests show",
+              "text": "Four matches means these four matched. It does not mean every drawing will.",
+              "diagram": "doodle-ref-l3-what-happened-1"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Make a sentence from your results",
+              "text": "Open Studio and read your real test row.",
+              "diagram": "doodle-ref-l3-what-happened-2"
+            }
+          }
+        ]
+      },
+      "quietWin": true,
+      "stageConfig": {
+        "mode": "practice",
+        "referenceActivity": "evidence-count",
+        "classes": [
+          {
+            "id": "circle",
+            "label": "Circle",
+            "emoji": "⭕"
+          },
+          {
+            "id": "triangle",
+            "label": "Triangle",
+            "emoji": "🔺"
+          }
+        ],
+        "activityLayout": true
+      },
+      "teachingMinutes": 1.5
+    },
+    {
+      "id": "choose-next-test",
+      "title": "Choose your next test",
+      "stepType": "create",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "new-test"
+      ],
+      "quietWin": true,
+      "instructions": "Explore the idea. Then try it in Studio.",
+      "teacherNote": "Studio: choose a candidate unlike the four tested examples; explain using a visible property. Keep this as a question, not a made-up result. Evidence: Names a sensible next check. Do not grade a speculative prediction as fact.",
+      "stageType": "doodle",
+      "stageConfig": {
+        "mode": "practice",
+        "referenceActivity": "next-test",
+        "classes": [
+          {
+            "id": "circle",
+            "label": "Circle",
+            "emoji": "⭕"
+          },
+          {
+            "id": "triangle",
+            "label": "Triangle",
+            "emoji": "🔺"
+          }
+        ],
+        "activityLayout": true
+      },
+      "teachingMinutes": 1.5,
+      "theory": {
+        "title": "Choose your next test",
+        "body": "",
+        "beats": [
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "What would you test next?",
+              "text": "Look at your drawings. Choose a different kind worth investigating.",
+              "diagram": "doodle-ref-l3-choose-next-test-0"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Give a reason",
+              "text": "A different direction could reveal something new. We do not know the answer yet.",
+              "diagram": "doodle-ref-l3-choose-next-test-1"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Share your next question",
+              "text": "Choose a new drawing and explain what you want to find out.",
+              "diagram": "doodle-ref-l3-choose-next-test-2"
+            }
           }
         ]
       }
     },
     {
       "id": "quick-check",
-      "title": "Quick check",
+      "title": "Final check",
       "stepType": "checkpoint",
       "track": "core",
       "estimatedMinutes": 4,
       "conceptIds": [
         "new-test",
-        "honest-record",
-        "guess-then-check"
+        "guess-then-check",
+        "honest-record"
       ],
-      "instructions": "Answer both questions.",
+      "instructions": "Answer 5 questions in LabConcepts.",
       "stageType": "teach",
       "teacherKey": {
-        "teaches": "Q1: a fair test is a new drawing. Q2: a wrong guess goes on the Tricky List."
+        "teaches": "Five checked answers."
       },
-      "teacherNote": "First tries count. Ask a child who picks 'Hide it' why we keep the list.",
+      "teacherNote": "Native LabConcepts quiz. Evidence: Five checked answers.",
       "theory": {
-        "title": "Quick check",
+        "title": "Final check",
         "body": "",
         "beats": [
           {
             "type": "question",
-            "caption": "Which is a fair test?",
-            "say": "Which is a fair test?",
             "concept": "new-test",
             "level": "recognize",
-            "objective": "Pick a new drawing as a fair test",
+            "caption": "Does the test pad teach your drawing to the AI?",
+            "reveal": "Testing asks for an answer. Teaching is a different action.",
             "options": [
               {
-                "label": "✨ A new drawing",
+                "label": "No; Teach uses the teaching collection",
                 "correct": true,
-                "feedback": "Yes! It never saw it, so it is a real test."
+                "feedback": "Testing asks for an answer. Teaching is a different action."
               },
               {
-                "label": "👀 A card from the tray",
-                "feedback": "It saw that one already. That is not a test."
+                "label": "Yes; every test teaches it",
+                "correct": false,
+                "feedback": "Testing asks for an answer. Teaching is a different action."
               },
               {
-                "label": "The same drawing again",
-                "feedback": "It saw that one too. Draw a new one."
+                "label": "Only when it guesses wrong",
+                "correct": false,
+                "feedback": "Testing asks for an answer. Teaching is a different action."
               }
             ]
           },
           {
             "type": "question",
-            "caption": "Your AI got one wrong. What do you do?",
-            "say": "Your AI got one wrong. What do you do?",
-            "concept": "honest-record",
+            "concept": "guess-then-check",
             "level": "apply",
-            "objective": "Keep a wrong guess on the Tricky List",
+            "caption": "Practice row: ✓ ✓ ✕ ✓. How many matched?",
+            "reveal": "Count each record once.",
             "options": [
               {
-                "label": "🤔 Put it on the Tricky List",
+                "label": "All four matched",
+                "correct": false,
+                "feedback": "Count each record once."
+              },
+              {
+                "label": "Three matched; one did not",
                 "correct": true,
-                "feedback": "Yes! Then we can fix it later."
+                "feedback": "Count each record once."
               },
               {
-                "label": "Hide it",
-                "feedback": "Hidden mistakes never get fixed. Keep it on the list."
+                "label": "Only one matched",
+                "correct": false,
+                "feedback": "Count each record once."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "concept": "honest-record",
+            "level": "apply",
+            "caption": "All four tests matched. What do we know?",
+            "reveal": "Four successful tests are results about those four drawings.",
+            "options": [
+              {
+                "label": "Every drawing will match forever",
+                "correct": false,
+                "feedback": "Four successful tests are results about those four drawings."
               },
               {
-                "label": "Draw it again until it is right",
-                "feedback": "The first try is what really happened. Keep it."
+                "label": "No one needs to check again",
+                "correct": false,
+                "feedback": "Four successful tests are results about those four drawings."
+              },
+              {
+                "label": "These four answers matched",
+                "correct": true,
+                "feedback": "Four successful tests are results about those four drawings."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "concept": "new-test",
+            "level": "apply",
+            "caption": "What should you keep after a wrong answer?",
+            "reveal": "The full record helps you investigate the mistake later.",
+            "options": [
+              {
+                "label": "The drawing, AI answer and your check",
+                "correct": true,
+                "feedback": "The full record helps you investigate the mistake later."
+              },
+              {
+                "label": "Only the successful drawings",
+                "correct": false,
+                "feedback": "The full record helps you investigate the mistake later."
+              },
+              {
+                "label": "A different answer that looks better",
+                "correct": false,
+                "feedback": "The full record helps you investigate the mistake later."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "concept": "guess-then-check",
+            "level": "apply",
+            "caption": "Which test explores a new drawing?",
+            "reveal": "New examples help explore what the AI can and cannot do.",
+            "options": [
+              {
+                "label": "The exact same saved card again",
+                "correct": false,
+                "feedback": "New examples help explore what the AI can and cannot do."
+              },
+              {
+                "label": "A new drawing worth investigating",
+                "correct": true,
+                "feedback": "New examples help explore what the AI can and cannot do."
+              },
+              {
+                "label": "No more tests because four is enough",
+                "correct": false,
+                "feedback": "New examples help explore what the AI can and cannot do."
               }
             ]
           }
         ]
-      }
+      },
+      "quietWin": true
     },
     {
       "id": "tested",
-      "title": "Tested!",
+      "title": "What we learned",
       "stepType": "celebrate",
       "track": "core",
       "estimatedMinutes": 3,
@@ -257,22 +840,43 @@
         "new-test",
         "honest-record"
       ],
-      "instructions": "Look at your row and your Tricky List.",
+      "instructions": "Show what you learned. Share your next question.",
       "stageType": "teach",
       "quietWin": true,
-      "teacherNote": "Show their own row. Praise the honest checking, not how many were right.",
+      "teacherNote": "LabConcepts ending. Evidence: Child explains one test without claiming the AI is now trained on it.",
       "theory": {
-        "title": "Tested!",
+        "title": "What we learned",
         "body": "",
         "beats": [
           {
-            "type": "celebrate",
-            "say": "You tested it fairly! A guest drew something tricky at my stand. Next time!",
+            "type": "story",
+            "image": "/tiny/doodle/beats/l3-notebook-truth.jpg",
+            "caption": "Your notebook keeps what the AI really did.",
+            "activityLayout": true
+          },
+          {
+            "type": "recap",
+            "activityLayout": true,
             "explainer": {
-              "term": "🎉 Tested!",
-              "text": "Here is what really happened.",
-              "diagram": "doodle-celebrate"
+              "term": "How can I find out what my AI can do with new drawings?",
+              "text": "Explain using your real work.",
+              "diagram": "doodle-ref-l3-reflect"
             }
+          },
+          {
+            "type": "recap",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Look what you can do now!",
+              "text": "Three skills to share.",
+              "diagram": "doodle-ref-l3-recap"
+            }
+          },
+          {
+            "type": "story",
+            "image": "/tiny/doodle/beats/l4-the-guest-draws-differently.jpg",
+            "caption": "Next: what if a triangle points down?",
+            "activityLayout": true
           }
         ]
       }

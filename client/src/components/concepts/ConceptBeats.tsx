@@ -1,3 +1,6 @@
+import { FIRST_TEACHING_INTERACTIONS } from "./FirstTeachingStep";
+import { DOODLE_TEACHING } from "./DoodleTeaching";
+import { DoodlePictureLesson } from "./DoodlePictureLessons";
 // Blockly latches its stylesheet on the first inject(); injectBlockly() owns that
 // ordering (and registers the scoped continuous-toolbox CSS) so no surface can
 // inject before it. Never call Blockly.inject() directly — see lib/blockly/inject.ts.
@@ -60,8 +63,8 @@ export const SlideDensityCtx = createContext<"classic" | "filled">("classic");
 // ALL_DIAGRAMS moved to concepts/diagramRegistry so the learning page can use
 // it too — see that file for why the mixed-format modules happened.
 /** Same merge-at-the-lookup-site rule as the diagrams, for the same reason. */
-const ALL_INTERACTIONS: Record<string, ComponentType<{ onDone: () => void; projectId?: string }>> =
-  { ...LESSON_INTERACTIONS, ...PROBABILITY_INTERACTIONS, ...LINEAR_INTERACTIONS, ...DOODLE_INTERACTIONS, ...DOODLE_INTERACTIONS_B, ...DOODLE_INTERACTIONS_C, ...DOODLE_INTERACTIONS_D, ...DOODLE_INTERACTIONS_E };
+const ALL_INTERACTIONS: Record<string, ComponentType<{ onDone: () => void; projectId?: string; onMentorText?: (text:string)=>void }>> =
+  { ...FIRST_TEACHING_INTERACTIONS, ...DOODLE_TEACHING, ...LESSON_INTERACTIONS, ...PROBABILITY_INTERACTIONS, ...LINEAR_INTERACTIONS, ...DOODLE_INTERACTIONS, ...DOODLE_INTERACTIONS_B, ...DOODLE_INTERACTIONS_C, ...DOODLE_INTERACTIONS_D, ...DOODLE_INTERACTIONS_E };
 
 /** Beat/figure keys that `client/src/data/projects/schema.ts` (the contract the
  *  lesson JSON is validated against) defines but the hand-written mirror type
@@ -163,7 +166,8 @@ const FEEDBACK_TONE: Record<BeatFeedback["tone"], { bg: string; border: string; 
   unlock:   { bg: "#dcfce7", border: "#22c55e", ink: "#15803d", icon: "✨" },
 };
 
-export function ConceptBeatsPlayer({
+const readSavedQuizAnswer = getQuizAnswer;
+function ConceptBeatsCore({
   density,
   beats,
   projectId,
@@ -180,7 +184,11 @@ export function ConceptBeatsPlayer({
   onProgress,
   unlockMoment,
   onBeatChange,
+  practice = false,
+  onReplay,
 }: {
+  practice?: boolean;
+  onReplay?: () => void;
   beats: LessonTheoryBeat[];
   /** Immersive layout: the board fills the panel and the caption + dots +
    *  Next button overlay the bottom over a scrim (more room for content). */
@@ -227,9 +235,12 @@ export function ConceptBeatsPlayer({
    *  slide showing quiz answers for questions that are not on screen. */
   onBeatChange?: (index: number) => void;
 }) {
+  const practiceAnswers = useRef<Record<string, QuizAnswer>>({});
+  const getQuizAnswer = (key:string) => practice ? practiceAnswers.current[key] ?? null : readSavedQuizAnswer(key);
   const [idx, setIdx] = useState(0);
   // Question beats gate "Next" until the correct option is tapped.
   const [solved, setSolved] = useState(false);
+  const [mentorOverride,setMentorOverride] = useState<string>();
   // Furthest beat reached — drives the strip's seen/ahead split.
   const [maxSeen, setMaxSeen] = useState(0);
   // The one verdict strip clamped above the band (design: one at a time,
@@ -267,6 +278,7 @@ export function ConceptBeatsPlayer({
   ) => {
     const opts = beats[beatIndex]?.options ?? [];
     const opt = opts[optionIndex];
+    if(practice){practiceAnswers.current[quizKey(projectId,taskId,beatIndex)]={picked:optionIndex,correct,attempts:attempt,revealed,awarded:false,label:opt?.label};forceSync(n=>n+1);return;}
     const correctIndex = opts.findIndex((o) => o?.correct);
     // A COMMIT beat is a prediction, not a question. It has no right answer, so
     // it must never reach the teacher's quiz report as a wrong answer -- a
@@ -348,6 +360,8 @@ export function ConceptBeatsPlayer({
     prevIdxRef.current = safeIdx;
   }, [safeIdx, beats]);
   const beat = beats[safeIdx];
+  useEffect(()=>setMentorOverride(undefined),[safeIdx,beats]);
+  const mentorLine = mentorOverride ?? beat?.say;
   const isLast = safeIdx === beats.length - 1;
   const isQuestion = !!beat?.options?.length;
   // requireAllAnswers: the first question beat with no saved answer (-1 = none)
@@ -430,6 +444,7 @@ export function ConceptBeatsPlayer({
 
   if (!beat) return null;
   const Scene = beat.scene ? SCENES[beat.scene] : undefined;
+  const ActivityDiagram = beat.activityLayout && beat.explainer?.diagram ? ALL_DIAGRAMS[beat.explainer.diagram] : undefined;
 
   // Classic fill mode sizes the card to the panel (fitBox), then scales the
   // authored ~420px slide to match so content grows with the board instead of
@@ -454,7 +469,7 @@ export function ConceptBeatsPlayer({
     _ex?.image || _ex?.model || _ex?.diagram || _ex?.numberLine || _ex?.example || _ex?.counter || (_ex?.points?.length)
   );
   const maxScale = beatHasVisual ? 1.6 : 1.2;
-  const contentScale = classicFit && fitBox
+  const contentScale = beat.activityLayout ? 1 : classicFit && fitBox
     ? Math.round(Math.min(maxScale, Math.max(0.5, fitBox.h / 420)) * 100) / 100
     : 1;
   useEffect(() => {
@@ -518,8 +533,8 @@ export function ConceptBeatsPlayer({
           left: "50%",
           top: 0,
           transform: "translateX(-50%)",
-          width: fitBox ? fitBox.w : "100%",
-          height: fitBox ? fitBox.h : "100%",
+          width: beat.activityLayout ? "100%" : fitBox ? fitBox.w : "100%",
+          height: beat.activityLayout ? "100%" : fitBox ? fitBox.h : "100%",
         } : {
           // Aurora stage ground + hairline — the same near-white family as
           // the bars and strip bed (single source: the --lc-* block in
@@ -546,7 +561,7 @@ export function ConceptBeatsPlayer({
             height: `${100 / contentScale}%`,
             transform: `scale(${contentScale})`,
             transformOrigin: "top left",
-          } : { height: "100%" }}
+          } : { height: "100%", overflow: beat.activityLayout ? "auto" : undefined }}
         >
           {isInteraction ? (
             // Registry dispatch: shootout try-its live in LessonInteractions;
@@ -558,7 +573,7 @@ export function ConceptBeatsPlayer({
               };
               const Custom = ALL_INTERACTIONS[beat.interaction as string];
               return Custom
-                ? <Custom onDone={done} projectId={projectId} />
+                ? <Custom onDone={done} projectId={projectId} onMentorText={setMentorOverride} />
                 : <InteractionPanel kind={beat.interaction as string} onDone={done} />;
             })()
           ) : isQuestion ? (
@@ -576,7 +591,7 @@ export function ConceptBeatsPlayer({
               <RecipeCard {...beat.recipe} />
             </div>
           ) : beat.image ? (
-            <ImageSlide src={pickedStriker === "strikerGirl" && GIRL_VARIANT_IMAGES[beat.image] ? GIRL_VARIANT_IMAGES[beat.image] : beat.image} caption={beat.caption} say={showNarration ? beat.say : undefined} placement={beat.captionPlacement} />
+            <ImageSlide src={pickedStriker === "strikerGirl" && GIRL_VARIANT_IMAGES[beat.image] ? GIRL_VARIANT_IMAGES[beat.image] : beat.image} caption={beat.caption} say={showNarration ? beat.say : undefined} placement={beat.captionPlacement} preserveScene={beat.activityLayout} />
           ) : beat.figure?.kind === "learnBoard" ? (
             // The learn board is its OWN full slide (2-row panel, its own header),
             // not a capped figure — so it fills the slide instead of the 250px slot.
@@ -590,7 +605,7 @@ export function ConceptBeatsPlayer({
           ) : beat.figure ? (
             <FigureSlide figure={beat.figure} caption={beat.caption} say={showNarration ? beat.say : undefined} projectId={projectId} />
           ) : beat.explainer ? (
-            <ExplainerSlide {...beat.explainer} accent={titleAccent} projectId={projectId} />
+            beat.explainer.diagram?.startsWith("doodle-play-") ? <DoodlePictureLesson kind={beat.explainer.diagram.replace("doodle-play-", "")} title={beat.explainer.term}/> : ActivityDiagram ? <ActivityDiagram projectId={projectId ?? undefined} title={beat.explainer.term} body={beat.explainer.text}/> : <ExplainerSlide {...beat.explainer} accent={titleAccent} projectId={projectId} />
           ) : Scene ? (
             <BeatCaptionContext.Provider value={beat.caption}>
               <Scene projectId={projectId ?? undefined} />
@@ -724,6 +739,7 @@ export function ConceptBeatsPlayer({
         >
           ‹
         </button>
+        {isLast && !gated && onReplay && <button type="button" className="lesson-retry" onClick={onReplay}>↻ Try again</button>}
         {/* The 4px beat strip at the panel's top edge is the position tracker,
          *  so the band shows a pager ONLY on question steps — where the numbered
          *  pills add tap-to-jump + an answered ✓ that the strip doesn't carry.
@@ -760,15 +776,15 @@ export function ConceptBeatsPlayer({
             })}
           </span>
         )}
-        {mentor && beat?.say && !(beats.length > 1 && isQuestion) ? (
+        {mentor && mentorLine && !(beats.length > 1 && isQuestion) ? (
           <div data-testid="mentor-says" className="flex-1 min-w-0 flex items-center gap-2" style={{ paddingLeft: 4 }}>
             <img src={mentor.image} alt={mentor.name} width={42} height={42}
               style={{ width: 42, height: 42, borderRadius: 999, border: "2px solid #fed7aa", objectFit: "cover", flex: "none" }} />
-            <div title={stripMarkup(beat.say)} style={{
+            <div title={stripMarkup(mentorLine)} style={{
               minWidth: 0, background: "#fff7ed", border: "2px solid #fed7aa", borderRadius: 14, padding: "5px 11px",
               fontWeight: 800, fontSize: 14.5, lineHeight: "18px", color: "#7c2d12",
               display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden",
-            }}>{stripMarkup(beat.say)}</div>
+            }}>{stripMarkup(mentorLine)}</div>
           </div>
         ) : <span className="flex-1" />}
         {gated ? (
@@ -2402,7 +2418,7 @@ function JourneyStrip({ points }: { points: string[] }) {
 
 /** Full-bleed story image with the caption overlaid, image slides a teacher
  *  narrates (like the onboarding storyboard). Falls back if the image 404s. */
-export function ImageSlide({ src, caption, say, placement }: { src: string; caption?: string; say?: string; placement?: "bottom" | "top" }) {
+export function ImageSlide({ src, caption, say, placement, preserveScene = false }: { src: string; caption?: string; say?: string; placement?: "bottom" | "top"; preserveScene?: boolean }) {
   const [broken, setBroken] = useState(false);
   // Reset the fallback whenever the image changes. Without this, a 404 on one
   // step's image leaves `broken` true, and because the slide element is reused
@@ -2413,7 +2429,7 @@ export function ImageSlide({ src, caption, say, placement }: { src: string; capt
      * (ConceptBeatsPlayer stage) clips it with its own overflow-hidden +
      * radius, so the crop always matches the LabConcepts board exactly
      * (a self-radius here sits ~1px inside the board's border → mismatch). */
-    <div className="absolute inset-0 overflow-hidden">
+    <div className="absolute inset-0 overflow-hidden" data-testid="story-image-frame" data-preserve-scene={preserveScene ? "true" : "false"}>
       {broken ? (
         /* No art yet → a clean, FULL-BLEED slide showing the beat's text (same
          *  full-bleed treatment as the L1 unplugged beats, no floating card /
@@ -2431,11 +2447,16 @@ export function ImageSlide({ src, caption, say, placement }: { src: string; capt
           )}
         </div>
       ) : (
-        /* object-cover: the 16:9 story art FILLS the LabConcepts board edge-to-edge
-         *  (matches production). The card is slightly wider than 16:9, so a few px
-         *  crop off top/bottom, the subject is centred + the caption sits over the
-         *  bottom strip, so nothing important is lost. */
-        <OptImage src={src} alt="" className="absolute inset-0 w-full h-full object-cover" draggable={false} onError={() => setBroken(true)} />
+        preserveScene ? (
+          <>
+            {/* Keep a painted edge-to-edge backdrop without cropping the story.
+                Only this decorative extension is blurred; the actual art stays sharp. */}
+            <OptImage src={src} alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover" draggable={false}
+              style={{ filter: "blur(24px) brightness(.72)", transform: "scale(1.08)", pointerEvents: "none" }} />
+            <OptImage src={src} alt="" data-testid="story-artwork" className="absolute inset-0 w-full h-full object-contain" draggable={false}
+              onError={() => setBroken(true)} />
+          </>
+        ) : <OptImage src={src} alt="" className="absolute inset-0 w-full h-full object-cover" draggable={false} onError={() => setBroken(true)} />
       )}
       {caption && !broken && (
         <StoryCaption caption={caption} say={say} placement={placement} renderCaption={renderCaption} />
@@ -4773,4 +4794,13 @@ function JourneyMapScene() {
       `}</style>
     </div>
   );
+}
+
+/** Practice uses local answers only; it cannot rewrite assessment history or award XP. */
+export function ConceptBeatsPlayer(props:Parameters<typeof ConceptBeatsCore>[0]) {
+  const [practice,setPractice]=useState(false);
+  useEffect(()=>setPractice(false),[props.taskId]);
+  const checkpoint=props.beats.length>0&&props.beats.every(b=>!!b.options?.length);
+  const completed=checkpoint&&props.beats.every((_,i)=>{const a=readSavedQuizAnswer(quizKey(props.projectId,props.taskId,i));return a&&(a.correct||a.revealed);});
+  return <ConceptBeatsCore key={`${props.taskId}-${practice?'practice':'saved'}`} {...props} practice={practice} onReplay={completed&&!practice?()=>setPractice(true):undefined}/>;
 }

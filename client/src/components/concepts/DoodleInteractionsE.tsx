@@ -1,3 +1,4 @@
+import { PlayPrompt, GuessWindow } from "@/lib/blockly/stages/DoodlePlay";
 /**
  * Teach the Machine (Grades 1–2), redesign pieces that read the child's record
  * (docs/ai-studio/g1-2/teach-the-machine-redesign.md):
@@ -20,7 +21,7 @@ import { useEffect, useState, type ComponentType, type CSSProperties } from "rea
 import { useDoodleWorld } from "./DoodleRecordDiagrams";
 import { rowSentences } from "@/lib/doodle/benchChecks";
 import { rasterize, vary } from "@/lib/trainer/raster";
-import { DOODLE_SHAPES } from "@/lib/trainer/packs";
+import { DOODLE_SHAPES, getPack } from "@/lib/trainer/packs";
 import { TRICKY_SAMPLE } from "@/lib/doodle/trickySample";
 import { PixelThumb, cardPixels } from "@/lib/blockly/stages/DoodleBenchKit";
 
@@ -48,18 +49,25 @@ function TrickyTour({ onDone, projectId, owner }: Props & { owner: "concy" | "mi
     const card = world.cards.get(e.cardId);
     return { id: e.id, pixels: card ? cardPixels(card) : null, said: e.said, status: e.status };
   });
-  const entries = real.length ? real : [SAMPLE];
+  const friendCard = getPack("doodle-l9-friend")?.cards.find(c => c.id === "sam-sideways");
+  const sample = owner === "concy" && friendCard ? { ...SAMPLE, pixels: rasterize(friendCard.doodle) } : SAMPLE;
+  const entries = real.length ? real : [sample];
   const [opened, setOpened] = useState<Set<string>>(new Set());
   const [open, setOpen] = useState<string | null>(null);
   const all = entries.every((e) => opened.has(e.id));
   useEffect(() => { if (all) onDone(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [all]);
   const shown = entries.find((e) => e.id === open);
+  if (owner === "concy" && projectId === "doodle-l1-two-jobs") return <div className="play-stage" data-testid="doodle-tricky-tour">
+    <PlayPrompt>{shown ? "A tricky drawing!" : "Open a tricky drawing"}</PlayPrompt>
+    {!real.length && <p className="scene-note">Concy's example — your list is empty.</p>}
+    {!shown ? <div className="tricky-pictures">{entries.map((e,i)=><button type="button" className="tricky-picture" key={e.id} data-testid="doodle-tour-entry" aria-label={`Open card ${i+1}`} onClick={()=>{setOpen(e.id);setOpened(s=>new Set(s).add(e.id));}}><PixelThumb pixels={e.pixels} size={170} title={`Tricky drawing ${i+1}`}/><span>{opened.has(e.id) ? "✓ Opened" : "Open →"}</span></button>)}</div> : <div className="activity-card" data-testid="doodle-tour-open"><div className="drawing-paper"><PixelThumb pixels={shown.pixels} size={170} title="Tricky drawing"/></div><div className="activity-question"><GuessWindow answer={shown.said}/><strong>{shown.status === "outside" ? "Neither shape" : "Different!"}</strong>{shown.sample && <span>Concy drew a triangle.</span>}{entries.length>1 && <button type="button" className="play-link" onClick={()=>setOpen(null)}>Back to drawings</button>}</div></div>}
+  </div>;
   const title = owner === "concy" ? "Concy's Tricky List" : "My Tricky List";
   return (
     <div className="h-full w-full flex flex-col gap-3 p-3" style={{ overflow: "auto" }} data-testid="doodle-tricky-tour">
-      <div style={{ fontWeight: 900, fontSize: 20, color: INK }}>🤔 {title}: things that fool {owner === "concy" ? "Concy's" : "my"} AI</div>
-      {!real.length && <div style={{ fontWeight: 800, color: MUTED }}>Your tries did not fool it! Here is one that did, before.</div>}
-      <div className="flex flex-wrap gap-3">
+      {!(owner === "concy" && shown) && <div style={{ fontWeight: 900, fontSize: 20, color: INK }}>🤔 {title}</div>}
+      {!real.length && !shown && <div style={{ fontWeight: 800, color: MUTED }}>Your tries did not fool it! Here is one that did, before.</div>}
+      <div className="flex flex-wrap gap-3" style={{ display: owner === "concy" && shown ? "none" : undefined }}>
         {entries.map((e, i) => (
           <button type="button" key={e.id} data-testid="doodle-tour-entry" onClick={() => { setOpen(e.id); setOpened((s) => new Set(s).add(e.id)); }}
             style={{ ...CARD, cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", gap: 6, borderColor: open === e.id ? "#7c3aed" : opened.has(e.id) ? "#a7f3d0" : "#e9e2f7" }}
@@ -73,12 +81,14 @@ function TrickyTour({ onDone, projectId, owner }: Props & { owner: "concy" | "mi
         <div style={{ ...CARD, display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap", background: "#fff7ed", borderColor: "#fed7aa" }} data-testid="doodle-tour-open">
           <PixelThumb pixels={shown.pixels} size={120} />
           <div className="flex flex-col gap-2">
+            {shown.sample && <strong>Concy’s example: a triangle</strong>}
             <div style={{ fontWeight: 900, fontSize: 18, color: INK }}>It said: {shown.said ? SHAPE[shown.said] ?? shown.said : "nothing"}</div>
             <div style={{ fontWeight: 800, fontSize: 15, color: "#9a3412" }}>{STATUS[shown.status] ?? shown.status}</div>
           </div>
         </div>
       )}
-      {all && <div role="status" style={{ fontWeight: 900, color: "#065f46" }}>You saw every one. We will fix them later!</div>}
+      {owner === "concy" && shown && entries.length > 1 && <button type="button" style={{ ...CARD, minHeight: 44, cursor: "pointer" }} onClick={() => setOpen(null)}>Back to drawings</button>}
+      {all && <div role="status" style={{ fontWeight: 900, color: "#065f46" }}>You checked the list. Later, we will try to help the AI.</div>}
     </div>
   );
 }

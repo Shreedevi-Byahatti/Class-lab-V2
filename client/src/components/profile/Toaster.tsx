@@ -40,7 +40,7 @@ export function Toaster() {
       {confettiKey !== null && <Confetti key={confettiKey} />}
       {toasts.length > 0 && (
         <div
-          className={`fixed bottom-4 z-[150] flex flex-col gap-2 pointer-events-none ${left ? "left-4 items-start [&_*]:!pointer-events-none" : "right-4 items-end"}`}
+          className={`fixed bottom-[calc(88px+env(safe-area-inset-bottom))] z-[150] flex flex-col gap-2 pointer-events-none [&_*]:!pointer-events-none ${left ? "left-4 items-start [&_*]:!pointer-events-none" : "right-4 items-end"}`}
           role="status"
           aria-live="polite"
         >

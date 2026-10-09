@@ -1388,18 +1388,18 @@
     {
       "id": "doodle-l1-two-jobs",
       "title": "Lesson 1 · Meet the Guessing Machine",
-      "subtitle": "Concy's AI guesses from pictures. You check if it is right.",
+      "subtitle": "Discover how picture AI learns, investigate its guesses, and become the checker.",
       "ageBand": "1-2",
       "estimatedMinutes": 45,
-      "thumbnail": "/tiny/doodle/l1-4.webp",
+      "thumbnail": "/tiny/doodle/beats/l1-try-your-own-drawing.webp",
       "stage": "doodle",
       "sidebarMode": "stepFocus",
       "status": "published",
-      "taskCount": 6,
+      "taskCount": 13,
       "concepts": [
         "guess-then-check",
         "predict-then-run",
-        "steps-vs-examples"
+        "teaching-example"
       ],
       "memberships": [
         {
@@ -1422,7 +1422,7 @@
       "stage": "doodle",
       "sidebarMode": "stepFocus",
       "status": "published",
-      "taskCount": 7,
+      "taskCount": 11,
       "concepts": [
         "guess-then-check",
         "saving-vs-teaching",
@@ -1449,7 +1449,7 @@
       "stage": "doodle",
       "sidebarMode": "stepFocus",
       "status": "published",
-      "taskCount": 5,
+      "taskCount": 11,
       "concepts": [
         "guess-then-check",
         "honest-record",
@@ -1476,7 +1476,7 @@
       "stage": "doodle",
       "sidebarMode": "stepFocus",
       "status": "published",
-      "taskCount": 6,
+      "taskCount": 11,
       "concepts": [
         "guess-then-check",
         "honest-record",
@@ -1503,7 +1503,7 @@
       "stage": "doodle",
       "sidebarMode": "stepFocus",
       "status": "published",
-      "taskCount": 6,
+      "taskCount": 12,
       "concepts": [
         "honest-record",
         "saving-vs-teaching",
@@ -1524,14 +1524,14 @@
     {
       "id": "doodle-l6-mystery",
       "title": "Lesson 6 · The Sneaky Wrong Card",
-      "subtitle": "A card in the wrong tray makes silly guesses. Find it, then check your own trays.",
+      "subtitle": "How can a wrong teaching name change an AI answer?",
       "ageBand": "1-2",
       "estimatedMinutes": 45,
       "thumbnail": "/tiny/doodle/beats/l6-silly-guesses.webp",
       "stage": "doodle",
       "sidebarMode": "stepFocus",
       "status": "published",
-      "taskCount": 5,
+      "taskCount": 11,
       "concepts": [
         "label-is-a-choice",
         "saving-vs-teaching"
@@ -1550,14 +1550,14 @@
     {
       "id": "doodle-l7-make-it-do",
       "title": "Lesson 7 · Things It Never Learned",
-      "subtitle": "Your AI only knows the shapes you taught it. For anything else, you say Neither.",
+      "subtitle": "What should we do when neither AI name fits?",
       "ageBand": "1-2",
       "estimatedMinutes": 45,
       "thumbnail": "/tiny/doodle/beats/l7-a-cloud.webp",
       "stage": "doodle",
       "sidebarMode": "stepFocus",
       "status": "published",
-      "taskCount": 5,
+      "taskCount": 11,
       "concepts": [
         "guess-then-check",
         "human-approval-gate",
@@ -1577,14 +1577,14 @@
     {
       "id": "doodle-l8-studio-swap",
       "title": "Lesson 8 · Make It Do Something",
-      "subtitle": "When you check a guess, your blocks make your world move. A wrong guess you catch moves nothing.",
+      "subtitle": "How can a checked AI answer start my blocks?",
       "ageBand": "1-2",
       "estimatedMinutes": 45,
       "thumbnail": "/tiny/doodle/beats/l7-draw-check-discover.webp",
       "stage": "world",
       "sidebarMode": "stepFocus",
       "status": "published",
-      "taskCount": 6,
+      "taskCount": 12,
       "concepts": [
         "checked-event",
         "human-approval-gate"
@@ -1603,14 +1603,14 @@
     {
       "id": "doodle-l9-ready-for-guests",
       "title": "Lesson 9 · A Friend's Turn",
-      "subtitle": "Other people draw differently. Check a friend's drawings, teach the tricky one, and star one for the Expo.",
+      "subtitle": "What can another person’s drawings help us discover?",
       "ageBand": "1-2",
       "estimatedMinutes": 45,
       "thumbnail": "/tiny/doodle/beats/l8-fresh-hand-fresh-test.webp",
       "stage": "doodle",
       "sidebarMode": "stepFocus",
       "status": "published",
-      "taskCount": 5,
+      "taskCount": 11,
       "concepts": [
         "guess-then-check",
         "honest-record",
@@ -2663,11 +2663,6 @@
       "title": "Slope",
       "category": "math",
       "level": "intermediate"
-    },
-    "steps-vs-examples": {
-      "title": "Steps or Examples",
-      "category": "ml-basics",
-      "level": "basic"
     },
     "structured-outputs": {
       "title": "Structured Outputs",

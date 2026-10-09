@@ -38,7 +38,7 @@ page.on("console", (m) => { const t = m.text(); if (t.startsWith("WIN ")) wins.p
 async function open(step) {
   await page.goto(`${BASE}?step=${step}`, { waitUntil: "domcontentloaded", timeout: 60000 });
   // the header names whose AI it is: "Concy's AI" (Lesson 1) or "Your AI"
-  await page.getByText(/🧠 (Concy's AI|Your AI)/).first().waitFor({ timeout: 30000 });
+  await page.getByTestId("doodle-bench").waitFor({ timeout: 30000 });
 }
 // config.declare: say what you drew before Guess
 async function declare(id) { await page.getByTestId(`doodle-declare-${id}`).click(); await page.waitForTimeout(80); }
@@ -163,31 +163,33 @@ await shot("l2-s6-tested");
 
 // ── 4. DEMO (L1 s3): the teacher's prepared model, three tray cards ─────────
 await open("meet-the-picture-learner");
-check("demo: the teacher's shelf shows 3 + 3 prepared cards", (await page.locator('canvas[aria-label^="teacher\'s"]').count()) === 6, `${await page.locator('canvas[aria-label^="teacher\'s"]').count()} cards`);
+await page.getByText("Peek at its teaching pictures", { exact: true }).click();
+check("demo: the teacher's shelf shows 3 + 3 prepared cards", (await page.locator('canvas[aria-label^="Concy\'s"]').count()) === 6, `${await page.locator('canvas[aria-label^="Concy\'s"]').count()} cards`);
 // Card 1 is judged WRONGLY on purpose ("did not match" on a right guess): the
-// bench must ask the child to look again ONCE, then keep their second answer.
-let lookAgainSeen = false, lookAgainKept = false;
+// bench must reject a contradictory check every time on these authored cards.
+let lookAgainSeen = false, lookAgainBlocked = false;
 for (let i = 0; i < 3; i++) {
   await page.getByTestId("doodle-demo-card").waitFor({ timeout: 5000 });
   await btn(/Not sure/).first().click();
   await page.getByTestId("doodle-guess").click();
   await page.waitForTimeout(150);
-  const said = await page.getByTestId("doodle-demo-card").innerText();
-  const pick = i === 2 ? /Not sure/ : i === 0 && /Concy's AI says\s*⭕ Circle/.test(said) ? /Did not match/ : /It matched/;
+  const said = await page.getByTestId("doodle-demo-card").getByRole("img").getAttribute("aria-label");
+  const pick = i === 2 ? /Not sure/ : i === 0 && /AI says circle/.test(said) ? /Did not match/ : /It matched/;
   await btn(pick).click();
   await page.waitForTimeout(150);
   if (await page.getByTestId("doodle-look-again").count()) {
     if (i === 0) lookAgainSeen = true;
-    await btn(pick).click(); // the second answer stands
+    await btn(pick).click(); // repeated wrong answer still cannot advance
     await page.waitForTimeout(150);
-    if (i === 0) lookAgainKept = (await page.getByTestId("doodle-look-again").count()) === 0;
+    if (i === 0) lookAgainBlocked = (await page.getByTestId("doodle-look-again").count()) === 1;
+    await btn(/It matched/).click();
   }
 }
 check("demo: a check that contradicts a clear drawing gets one 'look again'", lookAgainSeen);
-check("demo: the child's second answer is kept", lookAgainKept);
+check("demo: a repeated contradiction is refused", lookAgainBlocked);
 check("demo: three tray cards judged → step wins", wins.includes("meet-the-picture-learner"));
 const demoSum = await page.getByTestId("doodle-demo-summary").innerText();
-check("demo: the summary reports what the learner really did, not the child's taps", /You tried 3 new drawings\. In these tries it matched \d of the 2 clear ones\. One was tricky, so not sure was a fair answer\. People still need to check\./.test(demoSum), demoSum);
+check("demo: the summary reports what the learner really did, not the child's taps", /2 clear matches\. Keep checking!/.test(demoSum), demoSum);
 await shot("l1-s3-demo");
 
 

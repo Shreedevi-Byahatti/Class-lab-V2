@@ -1345,13 +1345,56 @@
       {
         "id": "steps-or-pictures",
         "conceptIds": [
-          "steps-vs-examples"
+          "teaching-example"
+        ]
+      },
+      {
+        "id": "paper-picture-partners",
+        "conceptIds": [
+          "teaching-example"
+        ]
+      },
+      {
+        "id": "what-is-ai",
+        "conceptIds": [
+          "teaching-example"
+        ]
+      },
+      {
+        "id": "ai-has-a-job",
+        "conceptIds": [
+          "teaching-example"
+        ]
+      },
+      {
+        "id": "make-a-prediction",
+        "conceptIds": [
+          "teaching-example"
+        ]
+      },
+      {
+        "id": "follow-a-real-guess",
+        "conceptIds": [
+          "teaching-example"
+        ]
+      },
+      {
+        "id": "halfway-check",
+        "conceptIds": [
+          "teaching-example",
+          "predict-then-run"
+        ]
+      },
+      {
+        "id": "check-a-real-mistake",
+        "conceptIds": [
+          "teaching-example"
         ]
       },
       {
         "id": "meet-the-picture-learner",
         "conceptIds": [
-          "steps-vs-examples",
+          "teaching-example",
           "guess-then-check",
           "predict-then-run"
         ]
@@ -1370,10 +1413,10 @@
         ]
       },
       {
-        "id": "quick-check",
+        "id": "final-check",
         "conceptIds": [
+          "teaching-example",
           "guess-then-check",
-          "steps-vs-examples",
           "predict-then-run"
         ]
       },
@@ -1475,6 +1518,18 @@
         ]
       },
       {
+        "id": "paper-teaching-cards",
+        "conceptIds": [
+          "teaching-example"
+        ]
+      },
+      {
+        "id": "repair-a-label",
+        "conceptIds": [
+          "teaching-example"
+        ]
+      },
+      {
         "id": "draw-teaching-cards",
         "conceptIds": [
           "teaching-example"
@@ -1484,6 +1539,14 @@
         "id": "look-at-your-trays",
         "conceptIds": [
           "teaching-example"
+        ]
+      },
+      {
+        "id": "concy-quick-quiz",
+        "conceptIds": [
+          "teaching-example",
+          "saving-vs-teaching",
+          "guess-then-check"
         ]
       },
       {
@@ -1500,10 +1563,16 @@
         ]
       },
       {
+        "id": "my-first-evidence",
+        "conceptIds": [
+          "teaching-example"
+        ]
+      },
+      {
         "id": "quick-check",
         "conceptIds": [
-          "saving-vs-teaching",
           "teaching-example",
+          "saving-vs-teaching",
           "guess-then-check"
         ]
       },
@@ -1526,6 +1595,38 @@
         ]
       },
       {
+        "id": "paper-test-partners",
+        "conceptIds": [
+          "new-test"
+        ]
+      },
+      {
+        "id": "fair-test-plan",
+        "conceptIds": [
+          "new-test"
+        ]
+      },
+      {
+        "id": "repair-test-plan",
+        "conceptIds": [
+          "new-test"
+        ]
+      },
+      {
+        "id": "read-a-test-record",
+        "conceptIds": [
+          "new-test"
+        ]
+      },
+      {
+        "id": "concy-quick-quiz",
+        "conceptIds": [
+          "new-test",
+          "guess-then-check",
+          "honest-record"
+        ]
+      },
+      {
         "id": "four-fair-tries",
         "conceptIds": [
           "new-test",
@@ -1539,11 +1640,17 @@
         ]
       },
       {
+        "id": "choose-next-test",
+        "conceptIds": [
+          "new-test"
+        ]
+      },
+      {
         "id": "quick-check",
         "conceptIds": [
           "new-test",
-          "honest-record",
-          "guess-then-check"
+          "guess-then-check",
+          "honest-record"
         ]
       },
       {
@@ -1565,6 +1672,32 @@
         ]
       },
       {
+        "id": "paper-turning-shapes",
+        "conceptIds": [
+          "useful-variation"
+        ]
+      },
+      {
+        "id": "spot-the-triangles",
+        "conceptIds": [
+          "useful-variation"
+        ]
+      },
+      {
+        "id": "make-a-trick-plan",
+        "conceptIds": [
+          "useful-variation"
+        ]
+      },
+      {
+        "id": "concy-quick-quiz",
+        "conceptIds": [
+          "useful-variation",
+          "guess-then-check",
+          "honest-record"
+        ]
+      },
+      {
         "id": "trick-cards",
         "conceptIds": [
           "useful-variation",
@@ -1579,6 +1712,12 @@
         ]
       },
       {
+        "id": "repair-the-notebook",
+        "conceptIds": [
+          "useful-variation"
+        ]
+      },
+      {
         "id": "why-fooled",
         "conceptIds": [
           "useful-variation"
@@ -1588,6 +1727,7 @@
         "id": "quick-check",
         "conceptIds": [
           "useful-variation",
+          "guess-then-check",
           "honest-record"
         ]
       },
@@ -1611,10 +1751,43 @@
         ]
       },
       {
+        "id": "inspect-the-clue",
+        "conceptIds": [
+          "useful-variation"
+        ]
+      },
+      {
+        "id": "paper-example-detectives",
+        "conceptIds": [
+          "useful-variation"
+        ]
+      },
+      {
+        "id": "plan-one-change",
+        "conceptIds": [
+          "useful-variation"
+        ]
+      },
+      {
+        "id": "concy-quick-quiz",
+        "conceptIds": [
+          "useful-variation",
+          "honest-record",
+          "teaching-example",
+          "saving-vs-teaching"
+        ]
+      },
+      {
         "id": "teach-a-new-kind",
         "conceptIds": [
           "useful-variation",
           "teaching-example"
+        ]
+      },
+      {
+        "id": "repair-the-missing-teach",
+        "conceptIds": [
+          "useful-variation"
         ]
       },
       {
@@ -1632,11 +1805,18 @@
         ]
       },
       {
+        "id": "explain-the-change",
+        "conceptIds": [
+          "useful-variation"
+        ]
+      },
+      {
         "id": "quick-check",
         "conceptIds": [
           "useful-variation",
-          "saving-vs-teaching",
-          "honest-record"
+          "honest-record",
+          "teaching-example",
+          "saving-vs-teaching"
         ]
       },
       {
@@ -1652,7 +1832,13 @@
     "id": "doodle-l6-mystery",
     "tasks": [
       {
-        "id": "find-the-sneaky-card",
+        "id": "names-matter",
+        "conceptIds": [
+          "label-is-a-choice"
+        ]
+      },
+      {
+        "id": "paper-name-detectives",
         "conceptIds": [
           "label-is-a-choice"
         ]
@@ -1664,10 +1850,40 @@
         ]
       },
       {
+        "id": "find-the-sneaky-card",
+        "conceptIds": [
+          "label-is-a-choice"
+        ]
+      },
+      {
+        "id": "concy-quick-quiz",
+        "conceptIds": [
+          "label-is-a-choice"
+        ]
+      },
+      {
         "id": "check-your-trays",
         "conceptIds": [
           "label-is-a-choice",
           "saving-vs-teaching"
+        ]
+      },
+      {
+        "id": "test-after-check",
+        "conceptIds": [
+          "label-is-a-choice"
+        ]
+      },
+      {
+        "id": "repair-sequence",
+        "conceptIds": [
+          "label-is-a-choice"
+        ]
+      },
+      {
+        "id": "share-the-rule",
+        "conceptIds": [
+          "label-is-a-choice"
         ]
       },
       {
@@ -1694,6 +1910,31 @@
         ]
       },
       {
+        "id": "paper-two-names",
+        "conceptIds": [
+          "two-names-limit"
+        ]
+      },
+      {
+        "id": "neither-or-unsure",
+        "conceptIds": [
+          "two-names-limit"
+        ]
+      },
+      {
+        "id": "you-decide",
+        "conceptIds": [
+          "human-approval-gate",
+          "two-names-limit"
+        ]
+      },
+      {
+        "id": "concy-quick-quiz",
+        "conceptIds": [
+          "two-names-limit"
+        ]
+      },
+      {
         "id": "mystery-drawings",
         "conceptIds": [
           "two-names-limit",
@@ -1701,9 +1942,20 @@
         ]
       },
       {
-        "id": "you-decide",
+        "id": "read-outside-results",
         "conceptIds": [
-          "human-approval-gate",
+          "two-names-limit"
+        ]
+      },
+      {
+        "id": "what-would-help",
+        "conceptIds": [
+          "two-names-limit"
+        ]
+      },
+      {
+        "id": "share-your-boundary",
+        "conceptIds": [
           "two-names-limit"
         ]
       },
@@ -1726,7 +1978,25 @@
     "id": "doodle-l8-studio-swap",
     "tasks": [
       {
+        "id": "checked-answer",
+        "conceptIds": [
+          "checked-event"
+        ]
+      },
+      {
+        "id": "paper-event-game",
+        "conceptIds": [
+          "checked-event"
+        ]
+      },
+      {
         "id": "pick-your-worlds",
+        "conceptIds": [
+          "checked-event"
+        ]
+      },
+      {
+        "id": "read-the-blocks",
         "conceptIds": [
           "checked-event"
         ]
@@ -1738,7 +2008,19 @@
         ]
       },
       {
+        "id": "concy-quick-quiz",
+        "conceptIds": [
+          "checked-event"
+        ]
+      },
+      {
         "id": "build-triangle-blocks",
+        "conceptIds": [
+          "checked-event"
+        ]
+      },
+      {
+        "id": "debug-the-rule",
         "conceptIds": [
           "checked-event"
         ]
@@ -1748,6 +2030,12 @@
         "conceptIds": [
           "checked-event",
           "human-approval-gate"
+        ]
+      },
+      {
+        "id": "explain-the-chain",
+        "conceptIds": [
+          "checked-event"
         ]
       },
       {
@@ -1769,7 +2057,31 @@
     "id": "doodle-l9-ready-for-guests",
     "tasks": [
       {
+        "id": "another-hand",
+        "conceptIds": [
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "paper-guest-test",
+        "conceptIds": [
+          "guess-then-check"
+        ]
+      },
+      {
         "id": "friend-tries-it",
+        "conceptIds": [
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "repair-guest-claim",
+        "conceptIds": [
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "concy-quick-quiz",
         "conceptIds": [
           "guess-then-check"
         ]
@@ -1782,9 +2094,21 @@
         ]
       },
       {
+        "id": "fresh-after-friend",
+        "conceptIds": [
+          "guess-then-check"
+        ]
+      },
+      {
         "id": "my-tricky-list",
         "conceptIds": [
           "honest-record"
+        ]
+      },
+      {
+        "id": "tell-your-discovery",
+        "conceptIds": [
+          "guess-then-check"
         ]
       },
       {

@@ -936,8 +936,8 @@ a:not([class]):hover { text-decoration: underline; color: var(--ctp-sapphire, #7
 
 .sprout-rail.focus-rail .focus-scrim { position: absolute; top: 0; bottom: 0; right: 0; width: 100vw; background: rgba(25,15,35,.34); opacity: 0; pointer-events: none; transition: opacity .3s ease; z-index: 50; }
 .sprout-rail.focus-rail.is-open .focus-scrim { opacity: 1; pointer-events: auto; }
-.sprout-rail.focus-rail .focus-sheet { position: absolute; top: 0; bottom: 0; right: 0; width: min(330px, 86vw); background: #fff; flex-direction: column; box-shadow: -16px 0 40px rgba(40,25,10,.22); transform: translateX(102%); transition: transform .3s cubic-bezier(.4,0,.2,1); z-index: 51; }
-.sprout-rail.focus-rail.is-open .focus-sheet { transform: translateX(0); }
+.sprout-rail.focus-rail .focus-sheet { visibility: hidden; pointer-events: none; position: absolute; top: 0; bottom: 0; right: 0; width: min(330px, 86vw); background: #fff; flex-direction: column; box-shadow: -16px 0 40px rgba(40,25,10,.22); transform: translateX(102%); transition: transform .3s cubic-bezier(.4,0,.2,1); z-index: 51; }
+.sprout-rail.focus-rail.is-open .focus-sheet { visibility: visible; pointer-events: auto; transform: translateX(0); }
 .focus-sheet__head { height: 46px; flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; padding: 0 12px 0 16px; border-bottom: 1px solid #edeaf5; }
 .focus-sheet__head h3 { margin: 0; font-size: 13px; font-weight: 800; color: #3a3f55; }
 .focus-sheet__head h3 span { color: #8839ef; }
@@ -953,7 +953,7 @@ a:not([class]):hover { text-decoration: underline; color: var(--ctp-sapphire, #7
   .sprout-rail.focus-rail .focus-hide-ipad { display: none !important; }
   .sprout-rail.focus-rail .focus-strip { display: flex; }
   .sprout-rail.focus-rail .focus-scrim { display: block; }
-  .sprout-rail.focus-rail .focus-sheet { display: flex; }
+  .sprout-rail.focus-rail.is-open .focus-sheet { display: flex; }
 }
 /* Manual collapse (railCollapsible flag): the same strip layout FORCED on any
    device, regardless of the media query — a person clicked the header chevron. */
@@ -961,7 +961,7 @@ a:not([class]):hover { text-decoration: underline; color: var(--ctp-sapphire, #7
 .sprout-rail.focus-rail.is-collapsed .focus-hide-ipad { display: none !important; }
 .sprout-rail.focus-rail.is-collapsed .focus-strip { display: flex; }
 .sprout-rail.focus-rail.is-collapsed .focus-scrim { display: block; }
-.sprout-rail.focus-rail.is-collapsed .focus-sheet { display: flex; }
+.sprout-rail.focus-rail.is-collapsed.is-open .focus-sheet { display: flex; }
 
 /* WebBlockLab (EduBlocks web-block canvas) — make the category flyout read as a
    proper opaque drawer with a soft shadow + rounded right edge. Scoped to

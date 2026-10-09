@@ -2,7 +2,7 @@
   "id": "doodle-l6-mystery",
   "thumbnail": "/tiny/doodle/beats/l6-silly-guesses.webp",
   "title": "Lesson 6 · The Sneaky Wrong Card",
-  "subtitle": "A card in the wrong tray makes silly guesses. Find it, then check your own trays.",
+  "subtitle": "How can a wrong teaching name change an AI answer?",
   "ageBand": "1-2",
   "estimatedMinutes": 45,
   "stage": "doodle",
@@ -18,9 +18,8 @@
   "badge": "Checker",
   "outcomes": {
     "skills": [
-      "Find a card in the wrong tray",
-      "Tell wobbly from wrong",
-      "Check every card in your own trays"
+      "How can a wrong teaching name change an AI answer?",
+      "An inspected teaching collection and an honest repair comparison."
     ],
     "concepts": [
       "The Wrong Tray"
@@ -31,20 +30,247 @@
   },
   "tasks": [
     {
-      "id": "find-the-sneaky-card",
-      "title": "Find the sneaky card",
-      "stepType": "practice",
+      "id": "names-matter",
+      "title": "Names guide guesses",
+      "stepType": "teach",
       "track": "core",
-      "estimatedMinutes": 10,
+      "estimatedMinutes": 4,
       "conceptIds": [
         "label-is-a-choice"
       ],
-      "introducesConcept": "label-is-a-choice",
+      "instructions": "Explore the idea. Then try it in Studio.",
+      "stageType": "doodle",
+      "quietWin": true,
+      "teacherKey": {
+        "teaches": "Correct diagnosis plus shape-based reason."
+      },
+      "teacherNote": "Choose the wrong name, then explain why. Evidence: Correct diagnosis plus shape-based reason. Allow time to explain. Use prepared practice pictures where offered; teacher models one example. Preserve all core checking steps. Explain a different possible result to a partner; do not require extra work for progression.",
+      "stageConfig": {
+        "mode": "practice",
+        "referenceActivity": "l6-name-clue",
+        "classes": [
+          {
+            "id": "circle",
+            "label": "Circle",
+            "emoji": "⭕"
+          },
+          {
+            "id": "triangle",
+            "label": "Triangle",
+            "emoji": "🔺"
+          }
+        ],
+        "k": 1,
+        "activityLayout": true
+      },
+      "success": "Correct diagnosis plus shape-based reason.",
+      "intendedSolution": "Choose the wrong name, then explain why.",
+      "hints": [
+        "Look at the picture and the instruction.",
+        "Explain your choice before moving on."
+      ],
+      "theory": {
+        "title": "Names guide guesses",
+        "body": "",
+        "beats": [
+          {
+            "type": "story",
+            "activityLayout": true,
+            "image": "/tiny/doodle/beats/l6-silly-guesses.jpg",
+            "caption": "Concy suspects one teaching name is wrong."
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "A teaching pair",
+              "text": "The AI uses the picture together with its saved name.",
+              "diagram": "doodle-ref-l6-names-matter-0"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Same picture, wrong name",
+              "text": "Calling this triangle Circle can mislead the AI on similar pictures.",
+              "diagram": "doodle-ref-l6-names-matter-1"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Check the name against the shape",
+              "text": "In Studio, find the wrong name and explain the repair.",
+              "diagram": "doodle-ref-l6-names-matter-2"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "paper-name-detectives",
+      "title": "Paper name detectives",
+      "stepType": "unplugged",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "label-is-a-choice"
+      ],
+      "instructions": "Explore the idea. Then try it in Studio.",
+      "stageType": "teach",
+      "quietWin": true,
+      "teacherKey": {
+        "teaches": "Child explains the mismatch without judging drawing skill."
+      },
+      "teacherNote": "Unplugged: find and move one wrong-name card. Evidence: Child explains the mismatch without judging drawing skill. Allow time to explain. Use prepared practice pictures where offered; teacher models one example. Preserve all core checking steps. Explain a different possible result to a partner; do not require extra work for progression.",
+      "theory": {
+        "title": "Paper name detectives",
+        "body": "",
+        "beats": [
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Get the paper ready",
+              "text": "Draw four shapes on paper. Make spaces named Circle and Triangle.",
+              "diagram": "doodle-ref-l6-paper-name-detectives-0"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Take different roles",
+              "text": "Place one card in the wrong space. A partner names each shape before checking its place.",
+              "diagram": "doodle-ref-l6-paper-name-detectives-1"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Swap and check",
+              "text": "Move the wrong card. Swap roles. Solo: hide a name, check the shape, then reveal it.",
+              "diagram": "doodle-ref-l6-paper-name-detectives-2"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Talk about what happened",
+              "text": "What made the name wrong? Was neatness the problem?",
+              "diagram": "doodle-ref-l6-paper-name-detectives-3"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wobbly-or-wrong",
+      "title": "Wobbly or wrong?",
+      "stepType": "teach",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "label-is-a-choice"
+      ],
+      "instructions": "Explore the idea. Then try it in Studio.",
+      "stageType": "doodle",
+      "quietWin": true,
+      "teacherKey": {
+        "teaches": "Correctly distinguishes harmless variation, wrong name and unclear example."
+      },
+      "teacherNote": "Classify four pictured teaching examples. Evidence: Correctly distinguishes harmless variation, wrong name and unclear example. Allow time to explain. Use prepared practice pictures where offered; teacher models one example. Preserve all core checking steps. Explain a different possible result to a partner; do not require extra work for progression.",
+      "facets": [
+        "wobbly-not-wrong"
+      ],
+      "stageConfig": {
+        "mode": "practice",
+        "referenceActivity": "l6-wobbly-check",
+        "classes": [
+          {
+            "id": "circle",
+            "label": "Circle",
+            "emoji": "⭕"
+          },
+          {
+            "id": "triangle",
+            "label": "Triangle",
+            "emoji": "🔺"
+          }
+        ],
+        "k": 1,
+        "activityLayout": true
+      },
+      "success": "Correctly distinguishes harmless variation, wrong name and unclear example.",
+      "intendedSolution": "Classify four pictured teaching examples.",
+      "hints": [
+        "Look at the picture and the instruction.",
+        "Explain your choice before moving on."
+      ],
+      "theory": {
+        "title": "Wobbly or wrong?",
+        "body": "",
+        "beats": [
+          {
+            "type": "story",
+            "activityLayout": true,
+            "image": "/tiny/doodle/beats/l6-wobbly-is-ok.jpg",
+            "caption": "Careful checking is not a neatness contest."
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Look at the shape",
+              "text": "A slightly wobbly line can still make a recognisable circle.",
+              "diagram": "doodle-ref-l6-wobbly-or-wrong-0"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "A clear name needs a clear picture",
+              "text": "A scribble may not be a useful Circle or Triangle example.",
+              "diagram": "doodle-ref-l6-wobbly-or-wrong-1"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Keep, move or leave out",
+              "text": "Check the picture and its saved name together.",
+              "diagram": "doodle-ref-l6-wobbly-or-wrong-2"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "find-the-sneaky-card",
+      "title": "Find the sneaky card",
+      "stepType": "debug",
+      "track": "core",
+      "estimatedMinutes": 6,
+      "conceptIds": [
+        "label-is-a-choice"
+      ],
+      "instructions": "Explore the idea. Then try it in Studio.",
+      "stageType": "doodle",
+      "quietWin": true,
+      "teacherKey": {
+        "teaches": "Before and after computed from the same test pixels; child work unchanged."
+      },
+      "teacherNote": "Debug: real local classifier, sequential run/find/move/teach/retest. Evidence: Before and after computed from the same test pixels; child work unchanged. Allow time to explain. Use prepared practice pictures where offered; teacher models one example. Preserve all core checking steps. Explain a different possible result to a partner; do not require extra work for progression.",
       "facets": [
         "check-the-label"
       ],
-      "instructions": "Find the card in the wrong tray.",
-      "stageType": "doodle",
+      "introducesConcept": "label-is-a-choice",
       "stageConfig": {
         "mode": "sneaky",
         "seedPack": "doodle-l6-sneaky",
@@ -61,70 +287,146 @@
             "emoji": "🔺"
           }
         ],
-        "k": 1
+        "k": 1,
+        "activityLayout": true
       },
-      "success": "The card in the wrong tray is found and moved, Concy's AI is taught again, and the same three drawings are now right.",
-      "intendedSolution": "Run it. Tap the triangle in the circle tray. Move it. Teach. Run it again.",
+      "success": "Before and after computed from the same test pixels; child work unchanged.",
+      "intendedSolution": "Debug: real local classifier, sequential run/find/move/teach/retest.",
       "hints": [
-        "Look in the circle tray. Is every card a circle?",
-        "Tap the card that is not a circle."
+        "Look at the picture and the instruction.",
+        "Explain your choice before moving on."
       ],
-      "teacherKey": {
-        "teaches": "One card in the wrong tray makes silly guesses. Moving it and teaching again fixes them."
-      },
-      "teacherNote": "Before they tap: ask the class which card looks wrong.",
       "theory": {
         "title": "Find the sneaky card",
         "body": "",
         "beats": [
           {
-            "type": "story",
-            "image": "/tiny/doodle/beats/l6-find-the-sneaky-card.jpg",
-            "caption": "One card is in the wrong tray.",
-            "say": "My AI is saying silly things! I think someone put a card in the wrong tray!"
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "A separate practice collection",
+              "text": "These are Concy’s practice cards. Your saved cards stay as they are.",
+              "diagram": "doodle-ref-l6-find-the-sneaky-card-0"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Run before repairing",
+              "text": "Keep the first answers so you can compare later.",
+              "diagram": "doodle-ref-l6-find-the-sneaky-card-1"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Move, then Teach",
+              "text": "Moving changes a saved name. Teach updates what the AI uses.",
+              "diagram": "doodle-ref-l6-find-the-sneaky-card-2"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Test the same pictures",
+              "text": "Compare the new answers with the first answers.",
+              "diagram": "doodle-ref-l6-find-the-sneaky-card-3"
+            }
           }
         ]
       }
     },
     {
-      "id": "wobbly-or-wrong",
-      "title": "Wobbly or wrong?",
-      "stepType": "teach",
+      "id": "concy-quick-quiz",
+      "title": "Concy’s quick quiz",
+      "stepType": "checkpoint",
       "track": "core",
-      "estimatedMinutes": 6,
+      "estimatedMinutes": 3,
       "conceptIds": [
         "label-is-a-choice"
       ],
-      "facets": [
-        "wobbly-not-wrong"
-      ],
-      "instructions": "Is each card OK, in the wrong tray, or not a shape?",
+      "instructions": "Choose an answer, then explain your thinking.",
       "stageType": "teach",
-      "hints": [
-        "Wobbly is OK.",
-        "Look at the shape. Then look at the tray."
-      ],
+      "quietWin": true,
       "teacherKey": {
-        "teaches": "A wobbly drawing in the right tray is fine. Only the tray can be wrong."
+        "teaches": "Eight total quiz questions across two touchpoints."
       },
-      "teacherNote": "Draw a wobbly triangle on the board. Ask: is it still a triangle?",
+      "teacherNote": "Native three-question quiz. Evidence: Eight total quiz questions across two touchpoints. Allow time to explain. Use prepared practice pictures where offered; teacher models one example. Preserve all core checking steps. Explain a different possible result to a partner; do not require extra work for progression.",
       "theory": {
-        "title": "Wobbly or wrong?",
+        "title": "Concy’s quick quiz",
         "body": "",
         "beats": [
           {
-            "type": "concept",
-            "say": "A wobbly triangle is still a triangle. A triangle in the circle tray is not OK.",
-            "explainer": {
-              "term": "🔺 Wobbly or wrong?",
-              "text": "Wobbly is OK. The wrong tray is not.",
-              "diagram": "doodle-wobbly-vs-neat"
-            }
+            "type": "question",
+            "activityLayout": true,
+            "caption": "A triangle was taught with the name Circle. What might happen?",
+            "concept": "label-is-a-choice",
+            "level": "apply",
+            "objective": "A triangle was taught with the name Circle. What might happen?",
+            "options": [
+              {
+                "label": "The AI may call a similar triangle Circle",
+                "correct": true,
+                "feedback": "It uses the saved teaching names when choosing an answer."
+              },
+              {
+                "label": "The triangle picture changes into a circle",
+                "feedback": "The picture stays the same. Its saved name is wrong."
+              },
+              {
+                "label": "The AI fixes the name by itself",
+                "feedback": "A person must check and correct the teaching name."
+              }
+            ]
           },
           {
-            "type": "demo",
-            "interaction": "doodle-wobbly-or-wrong",
-            "say": "Look at each card. Is it OK? Or in the wrong tray?"
+            "type": "question",
+            "activityLayout": true,
+            "caption": "A hand-drawn triangle is a little wobbly. What should we check?",
+            "concept": "label-is-a-choice",
+            "level": "apply",
+            "objective": "A hand-drawn triangle is a little wobbly. What should we check?",
+            "options": [
+              {
+                "label": "Whether every line is perfect",
+                "feedback": "Hand-drawn lines need not be perfect. Look at its sides and name."
+              },
+              {
+                "label": "Whether it is still a triangle in the right group",
+                "correct": true,
+                "feedback": "Check its shape and its saved name, not perfect drawing."
+              },
+              {
+                "label": "Whether it is the biggest picture",
+                "feedback": "Size alone does not tell us its name."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "activityLayout": true,
+            "caption": "You moved a wrong-name card. What updates the AI?",
+            "concept": "label-is-a-choice",
+            "level": "apply",
+            "objective": "You moved a wrong-name card. What updates the AI?",
+            "options": [
+              {
+                "label": "Drawing a test",
+                "feedback": "A test does not update the teaching collection used by the AI."
+              },
+              {
+                "label": "Pressing Guess again",
+                "feedback": "Guess uses what the AI was already taught."
+              },
+              {
+                "label": "Pressing Teach again",
+                "correct": true,
+                "feedback": "Teach uses the corrected teaching collection."
+              }
+            ]
           }
         ]
       }
@@ -132,19 +434,24 @@
     {
       "id": "check-your-trays",
       "title": "Check your trays",
-      "stepType": "practice",
+      "stepType": "teach",
       "track": "core",
-      "estimatedMinutes": 12,
+      "estimatedMinutes": 5,
       "conceptIds": [
         "label-is-a-choice",
         "saving-vs-teaching"
       ],
+      "instructions": "Explore the idea. Then try it in Studio.",
+      "stageType": "doodle",
+      "quietWin": true,
+      "teacherKey": {
+        "teaches": "Audit count and changed collection persist; minimum viable groups protected."
+      },
+      "teacherNote": "Inspect every actual card; explicitly named practice fallback. Evidence: Audit count and changed collection persist; minimum viable groups protected. Allow time to explain. Use prepared practice pictures where offered; teacher models one example. Preserve all core checking steps. Explain a different possible result to a partner; do not require extra work for progression.",
       "facets": [
         "check-the-label",
         "teach-again"
       ],
-      "instructions": "Look at each card. Is it in the right tray?",
-      "stageType": "doodle",
       "stageConfig": {
         "mode": "check",
         "classes": [
@@ -159,93 +466,368 @@
             "emoji": "🔺"
           }
         ],
-        "k": 1
+        "k": 1,
+        "activityLayout": true
       },
-      "success": "Every card in their own trays answered; any move saved and taught again.",
-      "intendedSolution": "Say what each card is. Then press Teach again if anything moved, or Done.",
+      "success": "Audit count and changed collection persist; minimum viable groups protected.",
+      "intendedSolution": "Inspect every actual card; explicitly named practice fallback.",
       "hints": [
-        "Say what the card is first.",
-        "Not a circle or a triangle? Press Not a shape."
+        "Look at the picture and the instruction.",
+        "Explain your choice before moving on."
       ],
-      "teacherKey": {
-        "teaches": "The child says what each card is BEFORE they see its tray. A change is taught again."
-      },
-      "teacherNote": "All right first time is a real answer too. Praise careful looking.",
       "theory": {
         "title": "Check your trays",
         "body": "",
         "beats": [
           {
             "type": "story",
+            "activityLayout": true,
             "image": "/tiny/doodle/beats/l5-audit-my-tray.jpg",
-            "caption": "Check your own trays.",
-            "say": "Now check YOUR trays. Say what each card is. Then see its tray."
+            "caption": "Now give your own teaching collection a careful look."
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Shape first, saved name second",
+              "text": "Say what the picture shows before you see its saved name.",
+              "diagram": "doodle-ref-l6-check-your-trays-0"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "You can look again",
+              "text": "Tap a checked card to undo your choice and inspect it again.",
+              "diagram": "doodle-ref-l6-check-your-trays-1"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Teach corrected names",
+              "text": "If names change, press Teach again. A correct collection needs no pretend repair.",
+              "diagram": "doodle-ref-l6-check-your-trays-2"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "test-after-check",
+      "title": "Try fresh drawings",
+      "stepType": "teach",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "label-is-a-choice"
+      ],
+      "instructions": "Explore the idea. Then try it in Studio.",
+      "stageType": "doodle",
+      "quietWin": true,
+      "teacherKey": {
+        "teaches": "Actual checked trials, no promised perfect outcome."
+      },
+      "teacherNote": "Two fresh drawn tests. Evidence: Actual checked trials, no promised perfect outcome. Allow time to explain. Use prepared practice pictures where offered; teacher models one example. Preserve all core checking steps. Explain a different possible result to a partner; do not require extra work for progression.",
+      "stageConfig": {
+        "mode": "test",
+        "tests": 2,
+        "declare": true,
+        "tricky": true,
+        "expects": [
+          "circle",
+          "triangle"
+        ],
+        "prompts": [
+          "Draw a new circle",
+          "Draw a new triangle"
+        ],
+        "classes": [
+          {
+            "id": "circle",
+            "label": "Circle",
+            "emoji": "⭕"
+          },
+          {
+            "id": "triangle",
+            "label": "Triangle",
+            "emoji": "🔺"
+          }
+        ],
+        "k": 1,
+        "activityLayout": true
+      },
+      "success": "Actual checked trials, no promised perfect outcome.",
+      "intendedSolution": "Two fresh drawn tests.",
+      "hints": [
+        "Look at the picture and the instruction.",
+        "Explain your choice before moving on."
+      ],
+      "theory": {
+        "title": "Try fresh drawings",
+        "body": "",
+        "beats": [
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Check beyond the teaching cards",
+              "text": "A corrected name may help. New drawings tell us more.",
+              "diagram": "doodle-ref-l6-test-after-check-0"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Make two fresh tests",
+              "text": "Draw one circle and one triangle. Name and check each.",
+              "diagram": "doodle-ref-l6-test-after-check-1"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "repair-sequence",
+      "title": "Explain your repair",
+      "stepType": "teach",
+      "track": "core",
+      "estimatedMinutes": 5,
+      "conceptIds": [
+        "label-is-a-choice"
+      ],
+      "instructions": "Explore the idea. Then try it in Studio.",
+      "stageType": "doodle",
+      "quietWin": true,
+      "teacherKey": {
+        "teaches": "Evidence-linked explanation."
+      },
+      "teacherNote": "Inspect the fresh records; explain why checking remains necessary. Evidence: Evidence-linked explanation. Allow time to explain. Use prepared practice pictures where offered; teacher models one example. Preserve all core checking steps. Explain a different possible result to a partner; do not require extra work for progression.",
+      "stageConfig": {
+        "mode": "practice",
+        "referenceActivity": "l6-check-evidence",
+        "classes": [
+          {
+            "id": "circle",
+            "label": "Circle",
+            "emoji": "⭕"
+          },
+          {
+            "id": "triangle",
+            "label": "Triangle",
+            "emoji": "🔺"
+          }
+        ],
+        "k": 1,
+        "activityLayout": true
+      },
+      "success": "Evidence-linked explanation.",
+      "intendedSolution": "Inspect the fresh records; explain why checking remains necessary.",
+      "hints": [
+        "Look at the picture and the instruction.",
+        "Explain your choice before moving on."
+      ],
+      "theory": {
+        "title": "Explain your repair",
+        "body": "",
+        "beats": [
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Use your actual results",
+              "text": "A match and a mismatch are both useful information.",
+              "diagram": "doodle-ref-l6-repair-sequence-0"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Keep the claim small",
+              "text": "These tests describe these drawings. New drawings may differ.",
+              "diagram": "doodle-ref-l6-repair-sequence-1"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "share-the-rule",
+      "title": "Show a careful check",
+      "stepType": "teach",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "conceptIds": [
+        "label-is-a-choice"
+      ],
+      "instructions": "Explore the idea. Then try it in Studio.",
+      "stageType": "teach",
+      "quietWin": true,
+      "teacherKey": {
+        "teaches": "Child can explain why wobbly is not the same as wrong."
+      },
+      "teacherNote": "Teacher-facilitated explain-back with visual prompts. Evidence: Child can explain why wobbly is not the same as wrong. Allow time to explain. Use prepared practice pictures where offered; teacher models one example. Preserve all core checking steps. Explain a different possible result to a partner; do not require extra work for progression.",
+      "theory": {
+        "title": "Show a careful check",
+        "body": "",
+        "beats": [
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Tell a careful-check story",
+              "text": "Show a picture. Say its shape, its saved name and whether it needed changing.",
+              "diagram": "doodle-ref-l6-share-the-rule-0"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Explain Teach to someone",
+              "text": "Why does a corrected collection need Teach before the AI uses it?",
+              "diagram": "doodle-ref-l6-share-the-rule-1"
+            }
           }
         ]
       }
     },
     {
       "id": "quick-check",
-      "title": "Quick check",
+      "title": "Final check",
       "stepType": "checkpoint",
       "track": "core",
       "estimatedMinutes": 4,
       "conceptIds": [
         "label-is-a-choice"
       ],
-      "instructions": "Answer both questions.",
+      "instructions": "Choose an answer, then explain your thinking.",
       "stageType": "teach",
+      "quietWin": true,
       "teacherKey": {
-        "teaches": "Q1: a card in the wrong tray makes silly guesses. Q2: wobbly is not wrong."
+        "teaches": "Applies taught ideas, plausible misconceptions."
       },
-      "teacherNote": "First tries count. Ask a child who picks Nothing to look at Concy's AI again.",
+      "teacherNote": "Native five-question quiz. Evidence: Applies taught ideas, plausible misconceptions. Allow time to explain. Use prepared practice pictures where offered; teacher models one example. Preserve all core checking steps. Explain a different possible result to a partner; do not require extra work for progression.",
       "theory": {
-        "title": "Quick check",
+        "title": "Final check",
         "body": "",
         "beats": [
           {
             "type": "question",
-            "caption": "What happens if a card is in the wrong tray?",
-            "say": "A card is in the wrong tray. What happens?",
+            "activityLayout": true,
+            "caption": "A circle is saved with the name Triangle. What needs repair?",
             "concept": "label-is-a-choice",
-            "level": "recognize",
-            "objective": "Say a card in the wrong tray makes silly guesses",
+            "level": "apply",
+            "objective": "A circle is saved with the name Triangle. What needs repair?",
             "options": [
               {
-                "label": "🤪 It makes silly guesses",
+                "label": "Its colour",
+                "feedback": "Changing colour does not correct the saved name."
+              },
+              {
+                "label": "Its saved name",
                 "correct": true,
-                "feedback": "Yes! It learns from the wrong card."
+                "feedback": "Keep the circle picture and correct its name."
               },
               {
-                "label": "😴 Nothing happens",
-                "feedback": "Look back. Concy's AI said circle to triangles!"
-              },
-              {
-                "label": "💥 The AI breaks",
-                "feedback": "It still works. It just guesses wrong."
+                "label": "Every other circle",
+                "feedback": "Inspect the other pictures; do not change correct ones."
               }
             ]
           },
           {
             "type": "question",
-            "caption": "Your triangle is wobbly. Is it wrong?",
-            "say": "Your triangle is wobbly. Is it wrong?",
+            "activityLayout": true,
+            "caption": "After correcting a teaching name, what comes next?",
             "concept": "label-is-a-choice",
             "level": "apply",
-            "objective": "Say a wobbly triangle in the triangle tray is fine",
+            "objective": "After correcting a teaching name, what comes next?",
             "options": [
               {
-                "label": "🔺 No, it is still a triangle",
+                "label": "Teach again, then test",
                 "correct": true,
-                "feedback": "Yes! Wobbly is OK."
+                "feedback": "Teach the corrected collection before checking its new answers."
               },
               {
-                "label": "❌ Yes, it must be neat",
-                "feedback": "Wobbly is OK. It is still a triangle."
+                "label": "Test and claim it already learned",
+                "feedback": "Moving a card alone does not teach the AI again."
               },
               {
-                "label": "🗑️ Yes, take it out",
-                "feedback": "Keep it! It is in the right tray."
+                "label": "Delete the test drawings",
+                "feedback": "Keep test results so you can compare."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "activityLayout": true,
+            "caption": "A sketch is too unclear to name. What is a careful choice?",
+            "concept": "label-is-a-choice",
+            "level": "apply",
+            "objective": "A sketch is too unclear to name. What is a careful choice?",
+            "options": [
+              {
+                "label": "Guess a teaching name quickly",
+                "feedback": "A guessed name can make a confusing teaching example."
+              },
+              {
+                "label": "Put it in both groups",
+                "feedback": "Both names do not make the unclear sketch clearer."
+              },
+              {
+                "label": "Leave it out and make a clearer example",
+                "correct": true,
+                "feedback": "Use a picture whose intended shape is clear."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "activityLayout": true,
+            "caption": "Two fresh tests matched. What can you say?",
+            "concept": "label-is-a-choice",
+            "level": "apply",
+            "objective": "Two fresh tests matched. What can you say?",
+            "options": [
+              {
+                "label": "It will always be right",
+                "feedback": "Two results do not prove every future answer."
+              },
+              {
+                "label": "These two tests matched",
+                "correct": true,
+                "feedback": "That describes the results you actually collected."
+              },
+              {
+                "label": "No one needs to check again",
+                "feedback": "A different drawing can still need checking."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "activityLayout": true,
+            "caption": "Every teaching card was already correct. Should you move one?",
+            "concept": "label-is-a-choice",
+            "level": "apply",
+            "objective": "Every teaching card was already correct. Should you move one?",
+            "options": [
+              {
+                "label": "No; keep the correct names",
+                "correct": true,
+                "feedback": "A careful check can find no changes needed."
+              },
+              {
+                "label": "Yes; every lesson needs a mistake",
+                "feedback": "Do not create a mistake to claim a repair."
+              },
+              {
+                "label": "Yes; move the smallest one",
+                "feedback": "Size alone is not a reason to change its name."
               }
             ]
           }
@@ -254,29 +836,50 @@
     },
     {
       "id": "trays-checked",
-      "title": "Trays checked!",
+      "title": "What we learned",
       "stepType": "celebrate",
       "track": "core",
       "estimatedMinutes": 3,
       "conceptIds": [
         "label-is-a-choice"
       ],
-      "instructions": "Look at what you checked.",
+      "instructions": "Explore the idea. Then try it in Studio.",
       "stageType": "teach",
       "quietWin": true,
-      "teacherNote": "Read out their real count. Moving one card is great; none to move is great too.",
+      "teacherNote": "Earned recap using real work. Evidence: No invented moves or perfect results. Allow time to explain. Use prepared practice pictures where offered; teacher models one example. Preserve all core checking steps. Explain a different possible result to a partner; do not require extra work for progression.",
       "theory": {
-        "title": "Trays checked!",
+        "title": "What we learned",
         "body": "",
         "beats": [
           {
-            "type": "celebrate",
-            "say": "You checked your trays! Uh-oh… a guest is drawing something strange.",
+            "type": "story",
+            "activityLayout": true,
+            "image": "/tiny/doodle/beats/l5-audit-my-tray.jpg",
+            "caption": "Your teaching collection has had a careful check."
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
             "explainer": {
-              "term": "🎉 Trays checked!",
-              "text": "Your check, from your own trays.",
-              "diagram": "doodle-celebrate"
+              "term": "How can a wrong teaching name change an AI answer?",
+              "text": "A wrong saved name can mislead the AI. Correct it, Teach, then check real answers.",
+              "diagram": "doodle-ref-l6-trays-checked-1"
             }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Three things you can show",
+              "text": "Use a real example when you explain what you learned.",
+              "diagram": "doodle-ref-l6-trays-checked-recap"
+            }
+          },
+          {
+            "type": "story",
+            "activityLayout": true,
+            "image": "/tiny/doodle/beats/l7-a-cloud.jpg",
+            "caption": "Next: a guest brings a shape outside the two groups."
           }
         ]
       }

@@ -242,7 +242,7 @@ function ExamplesSide() {
       </g>
       <g style={fx("ld-rise", 0.72)}>
         <Caption cx={112} y={146} text="pictures with names" />
-        <Caption cx={430} y={146} text="nobody wrote steps" />
+        <Caption cx={430} y={146} text="it uses these to guess" />
         <TagPill cx={250} y={158} label="PICTURES WITH NAMES" color={BLOCK_PURPLE} />
       </g>
     </D>

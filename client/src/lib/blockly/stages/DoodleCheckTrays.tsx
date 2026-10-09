@@ -15,6 +15,8 @@
  *                later Teach). No trays of their own → Concy's practice cards,
  *                in memory.
  */
+import {PlayPrompt} from "./DoodlePlay";
+import {ActivityChoice} from "./ActivityChoice";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { classify, makeExample } from "@/lib/trainer/engine";
 import { rasterize } from "@/lib/trainer/raster";
@@ -95,6 +97,19 @@ export function SneakyBoard({ config, a, b, classOrder, classOf, win }: ModeProp
       onClick={() => { setTaught(true); setPlayKey((k) => k + 1); }}>⚡ Teach</button>
   );
 
+  if(config.activityLayout){
+    const phase=!runs.before?0:!moved?1:!taught?2:!runs.after?3:4;
+    return <section className="play-stage reference-sneaky" data-testid="doodle-sneaky"><PlayPrompt done={phase} total={4}>{["Test Concy’s practice AI","Find the wrong teaching name","Teach the corrected names","Test the same drawings again","Compare the real answers"][phase]}</PlayPrompt><div className="reference-space">
+      <p className="reference-explanation">{phase===0?"This separate practice AI has one wrong teaching name.":phase===1?"Tap the triangle that was saved as Circle.":phase===2?"Moving the card did not update the AI yet.":phase===3?"Use the same three pictures to check the change.":"These three answers changed after correcting the name and teaching again."}</p>
+      {(phase===0||phase===3||phase===4)&&<div className="reference-records">{silly.cards.map((c,i)=><div className="reference-result-card" key={c.id}><PixelThumb pixels={rasterize(c.doodle)} size={108}/>{runs.before&&<span>Before: {classOf(runs.before[i])?.label}</span>}{runs.after&&<strong>After: {classOf(runs.after[i])?.label}</strong>}</div>)}</div>}
+      {phase===0&&<button className="play-button" data-testid="doodle-sneaky-run" onClick={()=>setRuns({before:run()})}>Run Concy’s AI</button>}
+      {(phase===1||phase===2)&&<div className="reference-sneaky-trays">{[a,b].map(cls=><section key={cls.id}><h3>{cls.label} teaching names</h3><div className="reference-thumbs">{cards.filter(c=>c.intendedClassId===cls.id).map(c=><button key={c.id} data-testid={c.id.endsWith(':'+sneakyId)?'doodle-sneaky-card':'doodle-sneaky-other'} aria-label={`Inspect a ${cls.label} teaching card`} aria-pressed={picked===c.id} disabled={moved} onClick={()=>tap(c)}><PixelThumb pixels={cardPixels(c)} size={76}/></button>)}</div></section>)}</div>}
+      {phase===1&&picked&&<button className="play-button" data-testid="doodle-sneaky-move" onClick={()=>{setMoved(true);setNote(null);}}>Move to Triangle</button>}
+      {phase===2&&<button className="play-button" data-testid="doodle-sneaky-teach" onClick={()=>setTaught(true)}>Teach corrected names</button>}
+      {phase===3&&<button className="play-button" data-testid="doodle-sneaky-rerun" onClick={()=>setRuns(r=>({...r,after:run()}))}>Run the same tests</button>}
+      {note&&<p role="status">{note}</p>}
+    </div></section>;
+  }
   return (
     <div className="flex flex-col gap-3" data-testid="doodle-sneaky">
       <div style={{ ...CARD, display: "flex", flexDirection: "column", gap: 10 }}>
@@ -134,7 +149,7 @@ export function SneakyBoard({ config, a, b, classOrder, classOf, win }: ModeProp
 type Answer = string; // a class id, or "out"
 const MIN_LEFT = 2;
 
-export function CheckTrays({ ledger, world, apply, a, b, classOrder, classOf, win, setNote, taskId }: ModeProps) {
+export function CheckTrays({ config, ledger, world, apply, a, b, classOrder, classOf, win, setNote, taskId }: ModeProps) {
   const own = trayCards(world);
   const practicePack = getPack("doodle-practice");
   // too few of their own to check (never taught, or only Concy's L5 cards)
@@ -167,6 +182,7 @@ export function CheckTrays({ ledger, world, apply, a, b, classOrder, classOf, wi
     // on to the next card that has no answer yet
     const nextIdx = cards.findIndex((c, i) => i !== at && !answers[c.id] && i > at);
     const wrapIdx = cards.findIndex((c, i) => i !== at && !answers[c.id]);
+    if(config.activityLayout)return;
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => { setFlash(null); setAt(nextIdx >= 0 ? nextIdx : wrapIdx >= 0 ? wrapIdx : at); }, 1100);
   };
@@ -193,6 +209,18 @@ export function CheckTrays({ ledger, world, apply, a, b, classOrder, classOf, wi
   };
 
   if (!cards.length) return <div style={CARD}>No cards to check.</div>;
+  if(config.activityLayout){
+    const next=()=>{setFlash(null);const i=cards.findIndex(c=>!answers[c.id]);if(i>=0)setAt(i);};
+    return <section className="play-stage reference-audit" data-testid={audit?"doodle-check-done":"doodle-check"}><PlayPrompt>{audit?"Your collection check is saved":allDone&&!flash?"Review your changes":"What shape did you draw?"}</PlayPrompt><div className="reference-space">
+      <p className="reference-explanation">{practice?"Concy’s practice collection: your own collection is not ready yet.":audit?"These results describe your actual teaching collection.":`${answered} of ${cards.length} inspected. Name the picture before checking its saved name.`}</p>
+      {audit?<><div className="reference-counts"><strong>{audit.checked} checked</strong><strong>{audit.moved??0} moved</strong><strong>{audit.out??0} left out</strong></div><p>{audit.changed?audit.practice?"You practised a correction; your personal AI was not changed.":"Your AI was taught from the corrected collection.":"No names needed changing."}</p></>:<>
+      {(!allDone||flash)&&cur&&<><PixelThumb pixels={cardPixels(cur)} size={125}/><div className="reference-choices">{[...classOrder,'out'].map(ans=><ActivityChoice key={ans} label={ans==='out'?'Not a clear teaching shape':classOf(ans)!.label} selected={answers[cur.id]===ans} disabled={!!flash} onClick={()=>say(ans)}/>)}</div>{flash&&<><p role="status" data-testid="doodle-check-flash">{flash}</p><button className="play-button" onClick={next}>Next picture</button></>}</>}
+      <div className="reference-audit-strip" data-testid="doodle-check-strip">{cards.map((c,i)=><button type="button" key={c.id} aria-label={`Look again at card ${i+1}`} aria-pressed={i===at&&!allDone} onClick={()=>{setAnswers(m=>{const x={...m};delete x[c.id];return x;});setAt(i);setFlash(null);}}><PixelThumb pixels={cardPixels(c)} size={40}/><span>{answers[c.id]?answers[c.id]==='out'?'−':'✓':i+1}</span></button>)}</div>
+      {allDone&&!flash&&<><p>{recap(cards.length,moved,out)}</p>{short?<p role="status">Keep at least {MIN_LEFT} pictures named {classOf(short)?.label}. Look again at a card.</p>:<button className="play-button" data-testid="doodle-check-finish" onClick={finish}>{moved+out&&!practice?'Teach corrected collection':'Save my check'}</button>}</>}
+      </>}
+    </div></section>;
+  }
+
   if (audit) {
     // the trays now, as saved by the check (lib/doodle/trays)
     return (

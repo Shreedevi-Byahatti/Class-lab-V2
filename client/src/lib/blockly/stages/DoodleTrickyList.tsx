@@ -1,3 +1,4 @@
+import { GuessWindow, PlayPrompt } from "./DoodlePlay";
 /**
  * The Tricky List — the module's spine (docs/ai-studio/g1-2/teach-the-machine-redesign.md).
  * Drawings the child DECIDED their AI gets wrong, kept across all ten lessons.
@@ -87,17 +88,18 @@ export function TrickyListModal({ world, owner, ledger, apply, classOf, onClose 
 }
 
 /** After a wrong try: the child decides. The step waits for this. */
-export function TrickyDecision({ trial, world, ledger, apply, classOf, taskId, aiName = "Your AI", fooled = false, friend }: { trial: Trial; world: DoodleWorld; ledger: DoodleLedger; apply: Apply; classOf: ModeProps["classOf"]; taskId: string; aiName?: string;
+export function TrickyDecision({ trial, world, ledger, apply, classOf, taskId, aiName = "Your AI", fooled = false, friend, pictureLayout }: { trial: Trial; world: DoodleWorld; ledger: DoodleLedger; apply: Apply; classOf: ModeProps["classOf"]; taskId: string; aiName?: string;
   /** Lesson 4's game: fooling it is the win, and the trick is collected (no "Not tricky") */
   fooled?: boolean;
   /** Lesson 9: a friend's drawing tricked it (collected, no game words) */
-  friend?: string }) {
+  friend?: string; pictureLayout?: boolean }) {
   const card = trial.cardId ? world.cards.get(trial.cardId) : undefined;
   if (!trial.cardId) return null;
   const cardId = trial.cardId;
   const list = aiName === "Concy's AI" ? "Concy's Tricky List" : "my Tricky List";
   const add = () => apply(addTricky(ledger, { cardId, said: trial.returned, status: trial.judgment === "neither" ? "outside" : "tricky", taskId }, trickyView(world)));
   const skip = () => apply(dismissTricky(ledger, { cardId, taskId }, trickyView(world)));
+  if (pictureLayout) return <div className="play-stage" data-testid="doodle-tricky-decide"><PlayPrompt>{trial.judgment === "neither" ? "Neither shape. You spotted it!" : "You spotted a tricky one!"}</PlayPrompt><div className="activity-card"><div className="drawing-paper"><PixelThumb pixels={card ? cardPixels(card) : null} size={170} title="Your tricky drawing"/></div><div className="activity-question"><GuessWindow label={aiName} answer={trial.returned}/><button type="button" data-testid="doodle-tricky-add" className="play-button" onClick={add}>Keep this drawing</button>{trial.judgment !== "neither" && <button type="button" className="play-link" data-testid="doodle-tricky-skip" onClick={skip}>Not tricky</button>}</div></div></div>;
   // A Neither try (redesign Lesson 7): the child was right, and the drawing is
   // simply not one of its shapes. It goes on the list as 🚫, nothing to decide.
   if (trial.judgment === "neither") {

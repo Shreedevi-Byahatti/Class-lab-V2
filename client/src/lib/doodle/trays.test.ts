@@ -2,10 +2,10 @@
  *  every later Teach, and cards drawn after the check still join the trays. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { addCard, mintDataset, mintModel } from "./ledger";
+import { addCard, mintDataset, mintModel, seedPrepared } from "./ledger";
 import { emptyLedger, type DoodleLedger } from "./types";
 import { resolveDoodleWorld } from "./fold";
-import { trayCards } from "./trays";
+import { trayCards, teachingCards } from "./trays";
 import { packPixels } from "../trainer/pack64";
 import { rasterize } from "../trainer/raster";
 import { DOODLE_SHAPES } from "../trainer/packs";
@@ -53,4 +53,17 @@ test("a Lesson 6 move and take-out stick, and a later card still joins", () => {
   assert.ok(trays.some((c) => c.id === c7.id), "a card drawn after the check joins");
   assert.deepEqual(trays.filter((c) => c.intendedClassId === "circle").length, 4);
   assert.deepEqual(trays.filter((c) => c.intendedClassId === "triangle").length, 4);
+});
+
+test("extending a borrowed AI preserves its examples without teaching the held-out test", () => {
+  let l = emptyLedger("doodle-l5-mixed-up-tray");
+  const seeded = seedPrepared(l, {id:"doodle-practice",cards:[{id:"c",classId:"circle"},{id:"t",classId:"triangle"}]}, CLASSES);
+  assert(seeded.ok); l = seeded.ledger;
+  const before = l.datasetVersions[0].cardIds;
+  const added = ok(addCard(l, {source:"child",drawnAs:"train",intendedClassId:"triangle",b64})); l = added.ledger;
+  const testCard = ok(addCard(l, {source:"child",drawnAs:"test",intendedClassId:"triangle",b64})); l = testCard.ledger;
+  const world = resolveDoodleWorld({[l.lessonId]:l}, [l.lessonId]);
+  assert.deepEqual(teachingCards(world).map(c=>c.id), [added.id]);
+  assert.deepEqual(teachingCards(world,true).map(c=>c.id), [...before,added.id]);
+  assert(!teachingCards(world,true).some(c=>c.id===testCard.id));
 });

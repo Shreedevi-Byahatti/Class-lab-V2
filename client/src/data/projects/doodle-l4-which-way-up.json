@@ -33,10 +33,10 @@
   "tasks": [
     {
       "id": "same-shape-new-way",
-      "title": "Same shape, new way",
+      "title": "The visitor’s triangle",
       "stepType": "teach",
       "track": "core",
-      "estimatedMinutes": 5,
+      "estimatedMinutes": 3,
       "conceptIds": [
         "useful-variation"
       ],
@@ -44,49 +44,404 @@
       "facets": [
         "upside-down-still-triangle"
       ],
-      "instructions": "Tap every triangle, any way up.",
+      "instructions": "Explore the idea. Then try it in Studio.",
       "stageType": "teach",
-      "hints": [
-        "Count the corners.",
-        "Turn your head! Is it still a triangle?"
-      ],
       "teacherKey": {
-        "teaches": "A shape stays the same shape whichever way it points."
+        "teaches": "Child separates mathematical identity from an untested prediction."
       },
-      "teacherNote": "Hold a paper triangle and turn it. Ask: is it still a triangle?",
+      "teacherNote": "Teacher shows rotation. Never narrate a wrong AI answer before it actually happens. Evidence: Child separates mathematical identity from an untested prediction.",
       "theory": {
-        "title": "Same shape, new way",
+        "title": "The visitor’s triangle",
+        "body": "",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/doodle/beats/l4-the-guest-draws-differently.jpg",
+            "caption": "The visitor turns a triangle upside down.",
+            "activityLayout": true
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Three corners in every direction",
+              "text": "Turning a triangle does not change its name.",
+              "diagram": "doodle-ref-l4-same-shape-new-way-0"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "The name and the guess are different questions",
+              "text": "We know this is Triangle. We must test to learn the AI’s answer.",
+              "diagram": "doodle-ref-l4-same-shape-new-way-1"
+            }
+          }
+        ]
+      },
+      "quietWin": true
+    },
+    {
+      "id": "paper-turning-shapes",
+      "title": "Turn it. Keep its name.",
+      "stepType": "unplugged",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "useful-variation"
+      ],
+      "quietWin": true,
+      "instructions": "Put the screen aside. Use paper and a pencil.",
+      "teacherKey": {
+        "teaches": "Says direction changed; three sides/corners and Triangle remained."
+      },
+      "teacherNote": "Use one physical paper or cut-out; no new drawing is required for each rotation. Evidence: Says direction changed; three sides/corners and Triangle remained.",
+      "stageType": "teach",
+      "theory": {
+        "title": "Turn it. Keep its name.",
         "body": "",
         "beats": [
           {
             "type": "concept",
-            "say": "A triangle upside down is still a triangle. Sideways too!",
+            "activityLayout": true,
             "explainer": {
-              "term": "🔺 Same shape, new way",
-              "text": "Up, down or sideways: still a triangle.",
-              "diagram": "doodle-story-everyone-draws"
+              "term": "Make a paper triangle",
+              "text": "Use paper and a pencil. Ask an adult for help cutting.",
+              "diagram": "doodle-ref-l4-paper-turning-shapes-0"
             }
           },
           {
-            "type": "demo",
-            "interaction": "doodle-find-triangles",
-            "say": "Tap every triangle. Any way up!"
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Turn the same triangle",
+              "text": "Point it up, sideways, then down. Count its corners each time.",
+              "diagram": "doodle-ref-l4-paper-turning-shapes-1"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "What changed? What stayed?",
+              "text": "Its direction changed. Its three corners stayed. Explain to a partner or adult.",
+              "diagram": "doodle-ref-l4-paper-turning-shapes-2"
+            }
+          }
+        ]
+      },
+      "handsOnOffScreen": {
+        "leaves": "Paper drawings and a checked picture comparison, kept for the teacher debrief."
+      }
+    },
+    {
+      "id": "spot-the-triangles",
+      "title": "Turned triangles",
+      "stepType": "guided",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "useful-variation"
+      ],
+      "quietWin": true,
+      "instructions": "Explore the idea. Then try it in Studio.",
+      "teacherKey": {
+        "teaches": "Classifies each depicted shape correctly; wrong choices remain revisable."
+      },
+      "teacherNote": "Studio: select triangles among varied directions; feedback explains the visible feature. No reward for merely choosing every card. Evidence: Classifies each depicted shape correctly; wrong choices remain revisable.",
+      "stageType": "doodle",
+      "stageConfig": {
+        "mode": "practice",
+        "referenceActivity": "rotated-shapes",
+        "classes": [
+          {
+            "id": "circle",
+            "label": "Circle",
+            "emoji": "⭕"
+          },
+          {
+            "id": "triangle",
+            "label": "Triangle",
+            "emoji": "🔺"
+          }
+        ],
+        "activityLayout": true
+      },
+      "teachingMinutes": 1.5,
+      "theory": {
+        "title": "Turned triangles",
+        "body": "",
+        "beats": [
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Look at corners, not direction",
+              "text": "A triangle is a closed shape with three straight sides.",
+              "diagram": "doodle-ref-l4-spot-the-triangles-0"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "A circle has no corners",
+              "text": "Turning the page cannot give a circle three corners.",
+              "diagram": "doodle-ref-l4-spot-the-triangles-1"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Many directions. One shape name.",
+              "text": "These are all triangles. The AI may answer differently.",
+              "diagram": "doodle-ref-l4-spot-the-triangles-2"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Find the triangles in Studio",
+              "text": "Check each picture. Choose every triangle, whichever way it points.",
+              "diagram": "doodle-ref-l4-spot-the-triangles-3"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "make-a-trick-plan",
+      "title": "Choose a tricky test",
+      "stepType": "practice",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "useful-variation"
+      ],
+      "quietWin": true,
+      "instructions": "Explore the idea. Then try it in Studio.",
+      "teacherKey": {
+        "teaches": "Hypothesis references observed examples; no universal claim that the model never saw a downward triangle."
+      },
+      "teacherNote": "Studio: inspect the model’s actual teaching pictures. Choose a triangle direction to watch closely and explain why. The visitor activity tests the prepared trio; this choice does not replace those cards.",
+      "stageType": "doodle",
+      "stageConfig": {
+        "mode": "practice",
+        "referenceActivity": "challenge-plan",
+        "classes": [
+          {
+            "id": "circle",
+            "label": "Circle",
+            "emoji": "⭕"
+          },
+          {
+            "id": "triangle",
+            "label": "Triangle",
+            "emoji": "🔺"
+          }
+        ],
+        "activityLayout": true
+      },
+      "teachingMinutes": 1.5,
+      "theory": {
+        "title": "Choose a tricky test",
+        "body": "",
+        "beats": [
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Peek at the teaching examples",
+              "text": "Look for directions already in the real teaching collection.",
+              "diagram": "doodle-ref-l4-make-a-trick-plan-0"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Choose a challenge",
+              "text": "Choose a triangle direction to watch closely. The visitor will test both directions.",
+              "diagram": "doodle-ref-l4-make-a-trick-plan-1"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Predict without pretending to know",
+              "text": "Your prediction is an idea. Only the test shows the AI’s answer.",
+              "diagram": "doodle-ref-l4-make-a-trick-plan-2"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Make your choice",
+              "text": "Open Studio. Inspect the collection and explain your challenge.",
+              "diagram": "doodle-ref-l4-make-a-trick-plan-3"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "concy-quick-quiz",
+      "title": "Concy’s quick quiz",
+      "stepType": "checkpoint",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "conceptIds": [
+        "useful-variation",
+        "guess-then-check",
+        "honest-record"
+      ],
+      "quietWin": true,
+      "instructions": "Answer 3 questions in LabConcepts.",
+      "teacherKey": {
+        "teaches": "Three checked answers."
+      },
+      "teacherNote": "Native LabConcepts quiz. Evidence: Three checked answers.",
+      "stageType": "teach",
+      "theory": {
+        "title": "Concy’s quick quiz",
+        "body": "",
+        "beats": [
+          {
+            "type": "question",
+            "concept": "useful-variation",
+            "level": "recognize",
+            "caption": "A clear triangle points down. What is its name?",
+            "reveal": "Turning it does not remove its three corners.",
+            "options": [
+              {
+                "label": "Circle",
+                "correct": false,
+                "feedback": "Turning it does not remove its three corners."
+              },
+              {
+                "label": "Triangle",
+                "correct": true,
+                "feedback": "Turning it does not remove its three corners."
+              },
+              {
+                "label": "Neither",
+                "correct": false,
+                "feedback": "Turning it does not remove its three corners."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "concept": "guess-then-check",
+            "level": "apply",
+            "caption": "Before testing a turned triangle, what do we know?",
+            "reveal": "We can identify the shape. We must test to find the AI’s answer.",
+            "options": [
+              {
+                "label": "Its shape is Triangle",
+                "correct": true,
+                "feedback": "We can identify the shape. We must test to find the AI’s answer."
+              },
+              {
+                "label": "The AI will certainly say Circle",
+                "correct": false,
+                "feedback": "We can identify the shape. We must test to find the AI’s answer."
+              },
+              {
+                "label": "The AI will certainly be wrong",
+                "correct": false,
+                "feedback": "We can identify the shape. We must test to find the AI’s answer."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "concept": "honest-record",
+            "level": "apply",
+            "caption": "Where can you look for clues about a new drawing?",
+            "reveal": "The examples can show which kinds of drawings the AI learned from.",
+            "options": [
+              {
+                "label": "Only the last answer it gave",
+                "correct": false,
+                "feedback": "One answer shows one result. The teaching pictures can give clues about a new drawing."
+              },
+              {
+                "label": "Only the name you hope it says",
+                "correct": false,
+                "feedback": "Your hope is a prediction. Look at its teaching examples for clues."
+              },
+              {
+                "label": "The teaching examples",
+                "correct": true,
+                "feedback": "Compare the new drawing with the pictures used to teach this AI."
+              }
+            ]
           }
         ]
       }
     },
     {
       "id": "trick-cards",
-      "title": "Try to fool it",
+      "title": "Try the visitor’s cards",
       "stepType": "practice",
       "track": "core",
-      "estimatedMinutes": 9,
+      "estimatedMinutes": 8,
       "conceptIds": [
         "useful-variation",
         "guess-then-check"
       ],
-      "instructions": "Will Concy's card fool your AI? Guess first, then check.",
+      "instructions": "Explore the idea. Then try it in Studio.",
       "stageType": "doodle",
+      "teacherKey": {
+        "teaches": "Three completed checks. Clear old feedback when moving to the next card."
+      },
+      "teacherNote": "Studio: existing prepared trio, actual classifier answers, card-specific feedback, and saved trials. Do not award success only for fooling the model. Evidence: Three completed checks. Clear old feedback when moving to the next card.",
+      "theory": {
+        "title": "Try the visitor’s cards",
+        "body": "",
+        "beats": [
+          {
+            "type": "story",
+            "activityLayout": true,
+            "image": "/tiny/doodle/beats/l4-before-test.jpg",
+            "caption": "The visitor is ready. What will your AI say?"
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "The visitor has three triangle cards",
+              "text": "Their directions and widths differ. Their names stay Triangle.",
+              "diagram": "doodle-ref-l4-trick-cards-0"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Predict. Test. Check.",
+              "text": "A correct AI answer is a useful result too.",
+              "diagram": "doodle-ref-l4-trick-cards-1"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Keep the actual results",
+              "text": "Nothing has to fool your AI. Save the results either way.",
+              "diagram": "doodle-ref-l4-trick-cards-2"
+            }
+          }
+        ]
+      },
+      "quietWin": true,
       "stageConfig": {
         "mode": "trick",
         "tray": "doodle-l4-tricks",
@@ -102,43 +457,64 @@
             "emoji": "🔺"
           }
         ],
-        "k": 1
+        "k": 1,
+        "activityLayout": true
       },
-      "success": "All three cards checked; every trick that fooled it is on the Tricky List.",
-      "intendedSolution": "For each card: say if it will be fooled, Guess, check it against the triangle. Collect each fool.",
-      "hints": [
-        "Every card is a triangle.",
-        "Is your AI right? Look at the card."
-      ],
-      "teacherKey": {
-        "teaches": "An AI only knows what it saw. Upside down and sideways can fool an upright-only AI; tall and thin does not."
-      },
-      "teacherNote": "Let the class shout their guess before each card. The tall thin one is the surprise: it is NOT fooled.",
-      "theory": {
-        "title": "Try to fool it",
-        "body": "",
-        "beats": [
-          {
-            "type": "story",
-            "image": "/tiny/doodle/l4-1.jpg",
-            "caption": "Can you fool your AI?",
-            "say": "Here are my tricky cards. Will they fool your AI? Guess first!"
-          }
-        ]
-      }
+      "teachingMinutes": 1.5
     },
     {
       "id": "draw-tricks",
-      "title": "Draw your own tricks",
-      "stepType": "practice",
+      "title": "Make your own challenge",
+      "stepType": "create",
       "track": "core",
-      "estimatedMinutes": 8,
+      "estimatedMinutes": 5,
       "conceptIds": [
         "useful-variation",
         "guess-then-check"
       ],
-      "instructions": "Draw a triangle a new way. Can you fool it?",
+      "instructions": "Explore the idea. Then try it in Studio.",
       "stageType": "doodle",
+      "teacherNote": "Studio: two fresh trials. Before Guess, child explicitly confirms requested orientation with picture choices; redraw is available. This is a human check, not automatic geometry recognition. Evidence: Requested direction is explicitly checked. An upright triangle cannot advance the downward slot simply by choosing Triangle as its class.",
+      "theory": {
+        "title": "Make your own challenge",
+        "body": "",
+        "beats": [
+          {
+            "type": "story",
+            "activityLayout": true,
+            "image": "/tiny/doodle/beats/l4-compare.jpg",
+            "caption": "Now the visitor wants to try your own drawings."
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Draw a triangle pointing down",
+              "text": "First draw a downward triangle. Then try another direction.",
+              "diagram": "doodle-ref-l4-draw-tricks-0"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "You check the direction",
+              "text": "Before Guess, compare your drawing with the direction picture.",
+              "diagram": "doodle-ref-l4-draw-tricks-1"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "A guess cannot change a shape",
+              "text": "If the AI says Circle, your triangle still has three corners.",
+              "diagram": "doodle-ref-l4-draw-tricks-2"
+            }
+          }
+        ]
+      },
+      "quietWin": true,
       "stageConfig": {
         "mode": "test",
         "declare": true,
@@ -165,134 +541,305 @@
           "triangle",
           "triangle"
         ],
-        "k": 1
+        "k": 1,
+        "activityLayout": true,
+        "directions": [
+          "down",
+          "different"
+        ]
       },
-      "success": "Two of the child's own tricky triangles checked; every fool collected.",
-      "intendedSolution": "Draw an upside-down triangle, tap Triangle, Guess, check. Then another new way.",
-      "hints": [
-        "Tap 🔺 Triangle: you drew one!",
-        "Upside down or sideways are good tricks."
+      "teachingMinutes": 1.5
+    },
+    {
+      "id": "repair-the-notebook",
+      "title": "Debug a big claim",
+      "stepType": "debug",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "useful-variation"
       ],
+      "quietWin": true,
+      "instructions": "Explore the idea. Then try it in Studio.",
       "teacherKey": {
-        "teaches": "The child makes their own tricky drawings and keeps every fool on the Tricky List."
+        "teaches": "Requires both corrected claim and counterexample; no fabricated child failure."
       },
-      "teacherNote": "If a child's AI is never fooled, ask how they drew their triangles in Lesson 2.",
+      "teacherNote": "Studio: edit the claim by selecting a supported replacement and its evidence card. This practice row is separate from personal results. Evidence: Requires both corrected claim and counterexample; no fabricated child failure.",
+      "stageType": "doodle",
+      "stageConfig": {
+        "mode": "practice",
+        "referenceActivity": "claim-debug",
+        "classes": [
+          {
+            "id": "circle",
+            "label": "Circle",
+            "emoji": "⭕"
+          },
+          {
+            "id": "triangle",
+            "label": "Triangle",
+            "emoji": "🔺"
+          }
+        ],
+        "activityLayout": true
+      },
+      "teachingMinutes": 1.5,
       "theory": {
-        "title": "Draw your own tricks",
+        "title": "Debug a big claim",
         "body": "",
         "beats": [
           {
-            "type": "story",
-            "image": "/tiny/doodle/beats/l4-before-test.jpg",
-            "caption": "Now your own tricks!",
-            "say": "Now draw your own tricks. Can you fool it again?"
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "A practice notebook makes a big claim",
+              "text": "It says “Every triangle fails.” But one triangle matched.",
+              "diagram": "doodle-ref-l4-repair-the-notebook-0"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "One match challenges that claim",
+              "text": "“Every” means all. One matching triangle shows that this claim is wrong.",
+              "diagram": "doodle-ref-l4-repair-the-notebook-1"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Repair the sentence",
+              "text": "Say “One answer matched; one did not.” Keep both records.",
+              "diagram": "doodle-ref-l4-repair-the-notebook-2"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Check your new claim",
+              "text": "Does the sentence fit every row you can see?",
+              "diagram": "doodle-ref-l4-repair-the-notebook-3"
+            }
           }
         ]
       }
     },
     {
       "id": "why-fooled",
-      "title": "Why was it fooled?",
-      "stepType": "teach",
+      "title": "Keep a clue",
+      "stepType": "reflect",
       "track": "core",
-      "estimatedMinutes": 4,
+      "estimatedMinutes": 3,
       "conceptIds": [
         "useful-variation"
       ],
-      "instructions": "Pick the reason your AI was fooled.",
-      "stageType": "teach",
-      "hints": [
-        "Look at its tray.",
-        "Which way do its triangles point?"
-      ],
-      "teacherKey": {
-        "teaches": "It was fooled because it never saw one that way, not because it is broken."
-      },
-      "teacherNote": "Show the tray: every triangle points up. Ask what we could add.",
+      "instructions": "Explore the idea. Then try it in Studio.",
+      "stageType": "doodle",
+      "teacherNote": "Studio: ledger-backed evidence selection and cautious explanation. Empty Tricky List is allowed. Evidence: Evidence says what happened, plus a hypothesis to investigate in L5.",
       "theory": {
-        "title": "Why was it fooled?",
+        "title": "Keep a clue",
         "body": "",
         "beats": [
           {
-            "type": "demo",
-            "interaction": "doodle-why-fooled",
-            "say": "Why was your AI fooled? Pick the reason."
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Look for a clue, not a promise",
+              "text": "Compare a test drawing with the teaching collection.",
+              "diagram": "doodle-ref-l4-why-fooled-0"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "A missing kind might help explain it",
+              "text": "A missing kind might be a clue. Add examples, teach, then test to find out.",
+              "diagram": "doodle-ref-l4-why-fooled-1"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Choose results for your next question",
+              "text": "All matched? Keep a successful result and ask about another kind.",
+              "diagram": "doodle-ref-l4-why-fooled-2"
+            }
           }
         ]
-      }
+      },
+      "quietWin": true,
+      "stageConfig": {
+        "mode": "practice",
+        "referenceActivity": "clue",
+        "classes": [
+          {
+            "id": "circle",
+            "label": "Circle",
+            "emoji": "⭕"
+          },
+          {
+            "id": "triangle",
+            "label": "Triangle",
+            "emoji": "🔺"
+          }
+        ],
+        "activityLayout": true
+      },
+      "teachingMinutes": 1.5
     },
     {
       "id": "quick-check",
-      "title": "Quick check",
+      "title": "Final check",
       "stepType": "checkpoint",
       "track": "core",
       "estimatedMinutes": 4,
       "conceptIds": [
         "useful-variation",
+        "guess-then-check",
         "honest-record"
       ],
-      "instructions": "Answer both questions.",
+      "instructions": "Answer 5 questions in LabConcepts.",
       "stageType": "teach",
       "teacherKey": {
-        "teaches": "Q1: a triangle any way up is a triangle. Q2: a fool goes on the Tricky List."
+        "teaches": "Five checked answers."
       },
-      "teacherNote": "First tries count. Ask a child who picks 'Throw the AI away' what the list is for.",
+      "teacherNote": "Native LabConcepts quiz. Evidence: Five checked answers.",
       "theory": {
-        "title": "Quick check",
+        "title": "Final check",
         "body": "",
         "beats": [
           {
             "type": "question",
-            "caption": "A triangle upside down is…",
-            "say": "A triangle upside down is…",
             "concept": "useful-variation",
             "level": "recognize",
-            "objective": "Say an upside-down triangle is still a triangle",
+            "caption": "Which picture is still a triangle?",
+            "reveal": "Direction does not change a triangle’s name.",
             "options": [
               {
-                "label": "🔺 Still a triangle",
+                "label": "▽",
                 "correct": true,
-                "feedback": "Yes! Same shape, new way."
+                "feedback": "Direction does not change a triangle’s name."
               },
               {
-                "label": "⭕ A circle",
-                "feedback": "It has three corners. Still a triangle!"
+                "label": "◯",
+                "correct": false,
+                "feedback": "Direction does not change a triangle’s name."
               },
               {
-                "label": "Nothing at all",
-                "feedback": "It is still a shape. Count the corners!"
+                "label": "⌒",
+                "correct": false,
+                "feedback": "Direction does not change a triangle’s name."
               }
             ]
           },
           {
             "type": "question",
-            "caption": "Your AI was fooled. What do you do?",
-            "say": "Your AI was fooled. What do you do?",
-            "concept": "honest-record",
+            "concept": "guess-then-check",
             "level": "apply",
-            "objective": "Keep a fool on the Tricky List",
+            "caption": "The AI says Circle for a triangle. Which should you trust when naming the shape?",
+            "reveal": "An AI guess does not change the shape.",
             "options": [
               {
-                "label": "🤔 Add it to the Tricky List",
+                "label": "The AI answer without checking",
+                "correct": false,
+                "feedback": "An AI guess does not change the shape."
+              },
+              {
+                "label": "The drawing and its three corners",
                 "correct": true,
-                "feedback": "Yes! Next time we can fix it."
+                "feedback": "An AI guess does not change the shape."
               },
               {
-                "label": "🗑️ Throw the AI away",
-                "feedback": "It just never saw one. We can teach it!"
+                "label": "The last reward animation",
+                "correct": false,
+                "feedback": "An AI guess does not change the shape."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "concept": "honest-record",
+            "level": "apply",
+            "caption": "One turned triangle matched. What can you say?",
+            "reveal": "Describe the results you actually have.",
+            "options": [
+              {
+                "label": "All triangles always match",
+                "correct": false,
+                "feedback": "Describe the results you actually have."
               },
               {
-                "label": "Pretend it was right",
-                "feedback": "Then we can never fix it. Keep it on the list."
+                "label": "All triangles fail",
+                "correct": false,
+                "feedback": "Describe the results you actually have."
+              },
+              {
+                "label": "This tested triangle matched",
+                "correct": true,
+                "feedback": "Describe the results you actually have."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "concept": "useful-variation",
+            "level": "apply",
+            "caption": "You need an upside-down triangle but drew one pointing up. What now?",
+            "reveal": "Check the requested direction before testing.",
+            "options": [
+              {
+                "label": "Redraw or turn it to match the task",
+                "correct": true,
+                "feedback": "Check the requested direction before testing."
+              },
+              {
+                "label": "Call it Circle",
+                "correct": false,
+                "feedback": "Check the requested direction before testing."
+              },
+              {
+                "label": "Hide the drawing",
+                "correct": false,
+                "feedback": "Check the requested direction before testing."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "concept": "guess-then-check",
+            "level": "apply",
+            "caption": "A kind is missing from the teaching tray. What is a useful next investigation?",
+            "reveal": "A new kind of example is a hypothesis to test, not a guaranteed cure.",
+            "options": [
+              {
+                "label": "Assume the AI is tired",
+                "correct": false,
+                "feedback": "A new kind of example is a hypothesis to test, not a guaranteed cure."
+              },
+              {
+                "label": "Try teaching that kind and retest",
+                "correct": true,
+                "feedback": "A new kind of example is a hypothesis to test, not a guaranteed cure."
+              },
+              {
+                "label": "Pretend the wrong answer matched",
+                "correct": false,
+                "feedback": "A new kind of example is a hypothesis to test, not a guaranteed cure."
               }
             ]
           }
         ]
-      }
+      },
+      "quietWin": true
     },
     {
       "id": "tricky",
-      "title": "Tricky!",
+      "title": "What we learned",
       "stepType": "celebrate",
       "track": "core",
       "estimatedMinutes": 3,
@@ -300,22 +847,43 @@
         "useful-variation",
         "honest-record"
       ],
-      "instructions": "Look at the tricks you found.",
+      "instructions": "Show what you learned. Share your next question.",
       "stageType": "teach",
       "quietWin": true,
-      "teacherNote": "Show their new Tricky List cards. Next lesson they fix them.",
+      "teacherNote": "LabConcepts ending; celebrate investigation, not a forced failure count. Evidence: Child explains that the AI can disagree with a correct human shape label.",
       "theory": {
-        "title": "Tricky!",
+        "title": "What we learned",
         "body": "",
         "beats": [
           {
-            "type": "celebrate",
-            "say": "You found its tricks! Next time: can you FIX it?",
+            "type": "story",
+            "image": "/tiny/doodle/beats/l4-changed-for-a-reason.jpg",
+            "caption": "You checked the visitor’s surprising drawings.",
+            "activityLayout": true
+          },
+          {
+            "type": "recap",
+            "activityLayout": true,
             "explainer": {
-              "term": "🎉 Tricky!",
-              "text": "Here are the tricks you found.",
-              "diagram": "doodle-celebrate"
+              "term": "Can a triangle look different and still have the same name?",
+              "text": "Explain using your real work.",
+              "diagram": "doodle-ref-l4-reflect"
             }
+          },
+          {
+            "type": "recap",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Look what you can do now!",
+              "text": "Three skills to share.",
+              "diagram": "doodle-ref-l4-recap"
+            }
+          },
+          {
+            "type": "story",
+            "image": "/tiny/doodle/beats/l5-inspect-before-repair.jpg",
+            "caption": "Next: could a new kind of teaching picture help?",
+            "activityLayout": true
           }
         ]
       }

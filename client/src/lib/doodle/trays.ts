@@ -35,3 +35,15 @@ export function trayCards(world: Pick<DoodleWorld, "cards" | "ledgers">): Doodle
     return c.createdAt > checked.createdAt ? [c] : [];
   });
 }
+
+/** An explicit add-examples investigation keeps the baseline collection, including a borrowed practice AI. */
+export function teachingCards(world: DoodleWorld, extendCurrent = false): DoodleCard[] {
+  const active = trayCards(world);
+  if (!extendCurrent || !world.currentDataset) return active;
+  const previous = world.currentDataset.cardIds.flatMap(id => {
+    const card = world.cards.get(id);
+    const label = world.currentDataset!.labels[id];
+    return card && card.drawnAs === "train" && !card.retiredAt && label ? [{...card, intendedClassId: label}] : [];
+  });
+  return [...new Map([...previous, ...active].map(card => [card.id, card])).values()];
+}

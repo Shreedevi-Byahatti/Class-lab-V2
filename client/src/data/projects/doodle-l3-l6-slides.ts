@@ -32,11 +32,11 @@ const deck = (key: string, rows: [string, string, string][], cta: string): RoboS
 // Redesign Part B, Lesson 3 opening: three slides with chosen pictures.
 export const DOODLE_L3_SLIDES: RoboSlide[] = [
   { image: "/tiny/doodle/l3-5.jpg", emoji: "🎪", bg: BG[0], cta: "Next →",
-    caption: "Guests draw new pictures.", narration: "Guests at the Expo will draw NEW pictures. Is your AI ready?" },
+    caption: "Guests draw new pictures.", narration: "Can your AI name a fresh drawing?" },
   { image: "/tiny/doodle/beats/l3-become-the-tester.jpg", emoji: "✨", bg: BG[1], cta: "Next →",
-    caption: "A new drawing is a real test.", narration: "A card from the tray is not a test. It has seen that one!" },
+    caption: "A new drawing is a real test.", narration: "Use fresh drawings for this investigation." },
   { image: "/tiny/doodle/l3-4.jpg", emoji: "📓", bg: BG[3], cta: "Open the test pad 🧪",
-    caption: "Write down what really happens.", narration: "You taught your AI with your cards. Now test it with new ones." },
+    caption: "Write down what really happens.", narration: "Keep every answer, then check it." },
 ];
 export const DOODLE_L3_CONCEPT_CHIPS: OnboardingChip[] = [
   { icon: "✨", label: "A New Test" }, { icon: "📓", label: "Say What Happened" }, { icon: "🤔", label: "The Tricky List" },
@@ -45,11 +45,11 @@ export const DOODLE_L3_CONCEPT_CHIPS: OnboardingChip[] = [
 // Redesign Part B, Lesson 4 opening: three slides with chosen pictures.
 export const DOODLE_L4_SLIDES: RoboSlide[] = [
   { image: "/tiny/doodle/l4-3.jpg", emoji: "🙃", bg: BG[0], cta: "Next →",
-    caption: "It said circle!", narration: "Oh no! A guest drew a triangle upside down. My AI said CIRCLE!" },
+    caption: "A triangle points down!", narration: "What might the AI call this?" },
   { image: "/tiny/doodle/beats/l4-the-guest-draws-differently.jpg", emoji: "🔺", bg: BG[1], cta: "Next →",
-    caption: "Same shape, new way.", narration: "A triangle upside down is still a triangle." },
-  { image: "/tiny/doodle/beats/l4-changed-for-a-reason.jpg", emoji: "🤔", bg: BG[3], cta: "Try to fool it 🃏",
-    caption: "Did your AI ever see one upside down?", narration: "Your AI passed your fair test. But guests draw in many ways." },
+    caption: "Same shape, new way.", narration: "A turned triangle is still a triangle." },
+  { image: "/tiny/doodle/beats/l4-changed-for-a-reason.jpg", emoji: "🤔", bg: BG[3], cta: "Meet the visitor 🃏",
+    caption: "Did your AI ever see one upside down?", narration: "Guests draw shapes in many different ways." },
 ];
 export const DOODLE_L4_CONCEPT_CHIPS: OnboardingChip[] = [
   { icon: "🔺", label: "Same Shape, New Way" }, { icon: "🃏", label: "Try to Fool It" }, { icon: "🤔", label: "The Tricky List" },
@@ -59,14 +59,14 @@ export const DOODLE_L4_CONCEPT_CHIPS: OnboardingChip[] = [
 // (The old "mixed-up tray" deck moves to Lesson 6 with that lesson's rewrite.)
 export const DOODLE_L5_SLIDES: RoboSlide[] = [
   { image: "/tiny/doodle/beats/l3-confusion-card.jpg", emoji: "🤔", bg: BG[0], cta: "Next →",
-    caption: "Let's fix one!", narration: "Look at your Tricky List. Can we fix the upside-down triangles?" },
+    caption: "Let's fix one!", narration: "Could new teaching pictures help?" },
   { image: "/tiny/doodle/beats/l4-add-with-a-purpose.jpg", emoji: "🔺", bg: BG[1], cta: "Next →",
-    caption: "Teach it a new kind.", narration: "Last time your AI was fooled. It never saw one upside down." },
-  { image: "/tiny/doodle/l4-5.jpg", emoji: "✅", bg: BG[3], cta: "Let's fix it ✅",
-    caption: "Then test it again.", narration: "If it gets them right, you stamp it fixed!" },
+    caption: "Teach it a new kind.", narration: "Try a new kind. Then check." },
+  { image: "/tiny/doodle/l4-5.jpg", emoji: "✅", bg: BG[3], cta: "Start the investigation",
+    caption: "Then test it again.", narration: "Keep the same pictures for comparing." },
 ];
 export const DOODLE_L5_CONCEPT_CHIPS: OnboardingChip[] = [
-  { icon: "🔺", label: "A New Kind" }, { icon: "⚡", label: "Teach Again" }, { icon: "✅", label: "Fixed!" },
+  { icon: "🔺", label: "A New Kind" }, { icon: "⚡", label: "Teach Again" }, { icon: "✅", label: "Compare Results" },
 ];
 
 // Redesign Part B, Lesson 6 "The Sneaky Wrong Card": three slides with chosen
