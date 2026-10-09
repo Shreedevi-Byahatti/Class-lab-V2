@@ -480,28 +480,8 @@ export function LandingPage() {
   // all nine. NOTHING IS DELETED: the lessons stay in index.json, the
   // catalog, the modules and the id-lock, and remain reachable by direct URL.
   // This one condition is what comes out when the paid flow ships.
-  // ONE EXCEPTION, the reachability half of that flow: a PAID student sees the
-  // paid lessons their teacher has UNLOCKED for their room (unlocked[] from
-  // /play/hello), in authored curriculum order. Without it a paid child could
-  // only reach a paid lesson by typing its URL. Locked paid lessons still list
-  // for nobody, and teachers and demo students see exactly what they did.
   const shownInWorlds = new Set<string>();
   let quick: QuickEntry[] = mode === "demo" ? [] : quickEntries().filter((q) => !q.lesson.memberships.some((m) => m.audience === "paid")).filter((q) => !shownInWorlds.has(q.lesson.id));
-  if (mode === "paid") {
-    const unlockedForStudent = new Set(student?.unlocked ?? []);
-    const listed = new Set(quick.map((q) => q.lesson.id));
-    const unlockedPaid: QuickEntry[] = [];
-    for (const cur of paidCurricula) {
-      for (const g of moduleGroupsFor(cur)) {
-        for (const lesson of g.lessons) {
-          if (!unlockedForStudent.has(lesson.id) || listed.has(lesson.id)) continue;
-          listed.add(lesson.id);
-          unlockedPaid.push({ lesson, gradeBand: g.gradeBand, course: g.course });
-        }
-      }
-    }
-    quick = [...unlockedPaid, ...quick];
-  }
   if (mode === "teacher") {
     quick = quick.filter(
       (q) =>
@@ -871,7 +851,9 @@ export function LandingPage() {
                     )}
                   </div>
 
-                  {/* Paid modules, teacher only, BELOW the projects.
+                  {/* Paid modules, BELOW the projects: teachers, and paid
+                   *  students (their own grade's modules; the module page shows
+                   *  which lessons their teacher has unlocked).
                    *
                    *  The old "Your modules" shelf was removed on purpose (see
                    *  the note above): it sat ABOVE the demo projects, pushed
@@ -880,9 +862,10 @@ export function LandingPage() {
                    *  not about modules existing — so this is the other
                    *  arrangement: last on the page, a plain row of links, and
                    *  a module only appears once it really has lessons.
-                   *  Students never see it; they reach paid lessons through a
-                   *  room, never by browsing. */}
-                  {mode === "teacher" && groups.length > 0 && (
+                   *  Demo students never see it. A paid student used to be
+                   *  sent here with no way to their paid lessons at all: paid
+                   *  lessons are off the cards above, and this row was hidden. */}
+                  {(mode === "teacher" || mode === "paid") && groups.length > 0 && (
                     <div className="mshelf">
                       <div className="mshelf-h">Modules</div>
                       <div className="mshelf-row">
