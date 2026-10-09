@@ -62,7 +62,7 @@ try{for(const id of files){
    if(await page.getByTestId('doodle-use-practice').count())await page.getByTestId('doodle-use-practice').click();
    for(let i=0;i<c.tests;i++){
     await draw(c.directions?(i===0?'down':'right'):c.expects[i],'doodle-test-pad');await page.getByRole('button',{name:/Drawing ready/}).click();await page.getByTestId('doodle-declare-'+c.expects[i]).click();
-    if(c.directions){check('direction blocks Guess',await page.getByTestId('doodle-guess').isDisabled());if(i===0){await button('No, redraw it');check('redraw returns to empty pad',await page.getByRole('button',{name:/Drawing ready/}).isDisabled());await draw('down','doodle-test-pad');await page.getByRole('button',{name:/Drawing ready/}).click();await page.getByTestId('doodle-declare-triangle').click();}await button('Yes, I checked the direction');}
+    if(c.directions){check('direction blocks Guess',await page.getByTestId('doodle-guess').count()===0);if(i===0){await button('No, redraw it');check('redraw returns to empty pad',await page.getByRole('button',{name:/Drawing ready/}).isDisabled());await draw('down','doodle-test-pad');await page.getByRole('button',{name:/Drawing ready/}).click();await page.getByTestId('doodle-declare-triangle').click();}await button('Yes, I checked the direction');}
     await page.getByTestId('doodle-guess').click();const v=await page.getByTestId('doodle-verdict').getByRole('img',{name:/AI says/}).getAttribute('aria-label');const match=v.includes(c.expects[i]);await button(match?'Yes, it matches':'Not what I drew');if(await page.getByTestId('doodle-tricky-add').count())await page.getByTestId('doodle-tricky-add').click();
    }
   }else if(c.mode==='trick'){

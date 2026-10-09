@@ -527,8 +527,11 @@ function LiveBench({ config, projectId, taskId, fold, classOrder, classOf, liste
           ) : (
           <div ref={verdictRef} className="flex flex-col gap-2" data-testid="doodle-verdict">
             <div style={{ fontWeight: 900, fontSize: 17, color: INK }}>{model.source === "prepared" ? "Concy’s practice AI" : "Your AI"} says: {got?.emoji} {got?.label}</div>
-            <div style={{ fontWeight: 800, fontSize: 14, color: MUTED }}>Is it right?</div>
-            {hint && <div role="status" data-testid="doodle-look-again" style={{ fontWeight: 800, fontSize: 14, color: "#9a3412", background: "#ffedd5", borderRadius: 10, padding: "6px 10px" }}>{hint}</div>}
+            {/* the look-again hint takes the question's place, so the three
+                answers never get pushed below the tablet fold */}
+            {hint
+              ? <div role="status" data-testid="doodle-look-again" style={{ fontWeight: 800, fontSize: 14, color: "#9a3412" }}>{hint}</div>
+              : <div style={{ fontWeight: 800, fontSize: 14, color: MUTED }}>Is it right?</div>}
             <div className="flex flex-col gap-2">
               <button type="button" data-testid="world-yes" style={GREEN} onClick={() => judge("use")}>✅ Yes</button>
               <button type="button" data-testid="world-no" style={GHOST} onClick={() => judge("reject")}>❌ No</button>
