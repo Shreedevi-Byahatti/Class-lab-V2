@@ -1,6 +1,6 @@
 import { Link, useParams, Navigate } from "react-router-dom";
 import { useStore } from "@/store";
-import { getStudentInfo, isStudentSession } from "@/lib/studentSession";
+import { isStudentSession } from "@/lib/studentSession";
 import { getLesson } from "@/lib/catalog";
 import { OptImage } from "@/components/shared/OptImage";
 
@@ -145,12 +145,9 @@ export function ModulePage() {
   const projects = useStore((s) => s.projects);
   const mod = moduleId ? MODULES[moduleId] : undefined;
   if (!mod) return <Navigate to="/projects" replace />;
-  // Teachers see every lesson. A PAID student sees the module too, with only
-  // the lessons their teacher has unlocked playable (Projects shows them this
-  // module at the bottom). Demo students never browse paid modules.
-  const student = isStudentSession() ? getStudentInfo() : null;
-  if (student && student.type !== "paid") return <Navigate to="/projects" replace />;
-  const unlocked = student ? new Set(student.unlocked ?? []) : null;
+  // Paid curriculum modules are teacher + admin only, students reach paid
+  // lessons via a backend-scheduled room, never by browsing the module page.
+  if (isStudentSession()) return <Navigate to="/projects" replace />;
 
   const readyCount = mod.lessons.filter((l) => l.status === "open").length;
   const doneCount = mod.lessons.filter(
@@ -231,7 +228,6 @@ export function ModulePage() {
               key={l.n}
               lesson={l}
               done={!!(l.projectId && projects[l.projectId]?.completedAt)}
-              locked={!!unlocked && l.status === "open" && !(l.projectId && unlocked.has(l.projectId))}
             />
           ))}
         </div>
@@ -240,9 +236,8 @@ export function ModulePage() {
   );
 }
 
-function LessonRow({ lesson, done, locked = false }: { lesson: Lesson; done: boolean; locked?: boolean }) {
-  // `locked`: a paid student whose teacher has not unlocked this lesson yet.
-  const open = lesson.status === "open" && !locked;
+function LessonRow({ lesson, done }: { lesson: Lesson; done: boolean }) {
+  const open = lesson.status === "open";
   const preview = open && isTeacherPreview(lesson.projectId);
   const inner = (
     <div
@@ -267,7 +262,7 @@ function LessonRow({ lesson, done, locked = false }: { lesson: Lesson; done: boo
               className="text-[9px] px-1.5 py-0.5 rounded font-bold uppercase"
               style={{ backgroundColor: "var(--ctp-surface0)", color: "var(--ctp-overlay1)" }}
             >
-              {locked ? "🔒 Your teacher unlocks this" : "Coming soon"}
+              Coming soon
             </span>
           )}
           {preview && (

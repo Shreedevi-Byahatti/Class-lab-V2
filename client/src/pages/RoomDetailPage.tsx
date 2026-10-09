@@ -16,7 +16,6 @@ import {
   type RoomDetailStudent,
 } from "@/lib/api";
 import codingFundamentals from "@/data/modules/coding-fundamentals.json";
-import teachTheMachine from "@/data/modules/teach-the-machine.json";
 import { enterRoom } from "@/lib/roomContext";
 import { GRADE_OPTIONS, gradeLabel } from "@/lib/grade";
 import { buildPlayLinkShare } from "@/lib/playLink";
@@ -636,15 +635,11 @@ function humanAge(d: Date): string {
  *  Archiving kills every play link instantly, the token resolver rejects
  *  students whose room has archived_at set, and hides the room from the
  *  teacher's list. Data (progress, events) is retained server-side. */
-/** The classroom curriculum: each paid Grade 1-2 module, one row per lesson,
- *  in order. Placeholders render disabled ("Coming soon") until their content
- *  ships. Teach the Machine was missing, so a teacher could not unlock it. */
-type ModuleFile = { title: string; lessons: { n: number; title: string; concept: string; projectId?: string; status: string }[] };
-const PICKER_MODULES = [codingFundamentals as ModuleFile, teachTheMachine as ModuleFile].map((m) => ({
-  title: m.title,
-  lessons: m.lessons.map((l) => ({ ...l, module: m.title })),
-}));
-const MODULE_LESSONS = PICKER_MODULES.flatMap((m) => m.lessons);
+/** The classroom curriculum, one row per lesson in the module, in order.
+ *  Placeholders (L6-L10) render disabled until their content ships. */
+const MODULE_LESSONS = (codingFundamentals as {
+  lessons: { n: number; title: string; concept: string; projectId?: string; status: string }[];
+}).lessons;
 
 type LessonStatus = "active" | "completed" | "paused" | "locked" | "soon";
 
@@ -750,15 +745,12 @@ function LessonSelector({
               Select the active lesson for this room
             </div>
             <div className="max-h-[52vh] overflow-y-auto">
-              {PICKER_MODULES.map((m) => (
-                <div key={m.title}>
-                  <div className="px-4 pt-2.5 pb-1 text-[10.5px] uppercase tracking-wider font-extrabold" style={{ color: "var(--ctp-mauve)" }}>{m.title}</div>
-              {m.lessons.map((l) => {
+              {MODULE_LESSONS.map((l) => {
                 const s = statusOf(l);
                 const selectable = s === "locked" || s === "paused" || s === "completed";
                 return (
                   <button
-                    key={`${l.module}-${l.n}`}
+                    key={l.n}
                     disabled={!selectable}
                     onClick={() => pick(l, s)}
                     className="w-full flex items-center gap-3 px-4 py-2.5 text-left transition-colors"
@@ -787,8 +779,6 @@ function LessonSelector({
                   </button>
                 );
               })}
-                </div>
-              ))}
             </div>
             <div
               className="px-4 py-2.5 text-[11px] leading-snug"
