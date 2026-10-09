@@ -20,8 +20,10 @@ import { DOODLE_STORY_DIAGRAMS } from "@/components/concepts/DoodleStoryDiagrams
 import { TTM_DIAGRAMS } from "@/components/concepts/TtmDiagrams";
 import { AGENT_DIAGRAMS } from "@/components/concepts/AgentDiagrams";
 import { PRODUCT_DIAGRAMS } from "@/components/concepts/ProductDiagrams";
+import { QUIZ_MASTER_DIAGRAMS } from "@/components/concepts/QuizMasterDiagrams";
 
 export const ALL_DIAGRAMS: Record<string, ComponentType<{ projectId?: string }>> = {
+  ...QUIZ_MASTER_DIAGRAMS,
   ...LESSON_DIAGRAMS,
   ...PROBABILITY_DIAGRAMS,
   ...LINEAR_DIAGRAMS,

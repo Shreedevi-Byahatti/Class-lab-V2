@@ -561,7 +561,7 @@ export function ConceptBeatsPlayer({
               <RecipeCard {...beat.recipe} />
             </div>
           ) : beat.image ? (
-            <ImageSlide src={pickedStriker === "strikerGirl" && GIRL_VARIANT_IMAGES[beat.image] ? GIRL_VARIANT_IMAGES[beat.image] : beat.image} caption={beat.caption} say={showNarration ? beat.say : undefined} placement={beat.captionPlacement} />
+            <ImageSlide src={pickedStriker === "strikerGirl" && GIRL_VARIANT_IMAGES[beat.image] ? GIRL_VARIANT_IMAGES[beat.image] : beat.image} caption={beat.caption} say={showNarration ? beat.say : undefined} placement={beat.captionPlacement} fit={beat.imageFit} bg={beat.imageBg} />
           ) : beat.figure?.kind === "learnBoard" ? (
             // The learn board is its OWN full slide (2-row panel, its own header),
             // not a capped figure — so it fills the slide instead of the 250px slot.
@@ -2114,7 +2114,7 @@ export function ExplainerSlide({
     return (
       <div className="absolute inset-0 flex items-center justify-center gap-8 px-8 py-6 overflow-hidden">
         <div className="flex items-center justify-center" style={{ flex: "1 1 55%", minWidth: 0, maxWidth: "56%" }}>
-          {DiagramCmp ? <div data-figure={diagram} style={{ width: "100%" }}><DiagramCmp /></div>
+          {DiagramCmp ? <div data-figure={diagram} style={{ width: "100%" }}><DiagramCmp projectId={projectId} /></div>
             : <img src={image} alt="" style={{ maxWidth: "100%", maxHeight: 340, objectFit: "contain" }} draggable={false} />}
         </div>
         <div className="flex flex-col items-start text-left gap-3" style={{ flex: "1 1 42%", minWidth: 0 }}>
@@ -2367,7 +2367,7 @@ function JourneyStrip({ points }: { points: string[] }) {
 
 /** Full-bleed story image with the caption overlaid, image slides a teacher
  *  narrates (like the onboarding storyboard). Falls back if the image 404s. */
-export function ImageSlide({ src, caption, say, placement }: { src: string; caption?: string; say?: string; placement?: "bottom" | "top" }) {
+export function ImageSlide({ src, caption, say, placement, fit, bg }: { src: string; caption?: string; say?: string; placement?: "bottom" | "top"; fit?: "contain"; bg?: string }) {
   const [broken, setBroken] = useState(false);
   // Reset the fallback whenever the image changes. Without this, a 404 on one
   // step's image leaves `broken` true, and because the slide element is reused
@@ -2400,7 +2400,15 @@ export function ImageSlide({ src, caption, say, placement }: { src: string; capt
          *  (matches production). The card is slightly wider than 16:9, so a few px
          *  crop off top/bottom, the subject is centred + the caption sits over the
          *  bottom strip, so nothing important is lost. */
-        <OptImage src={src} alt="" className="absolute inset-0 w-full h-full object-cover" draggable={false} onError={() => setBroken(true)} />
+        fit === "contain" ? (
+          /* G6-8 framing rule: the COMPLETE picture, never cropped; the spare
+           *  space is the scene's own colour (imageBg), not a frame. */
+          <div className="absolute inset-0" style={{ background: bg ?? "#1f2433" }}>
+            <OptImage src={src} alt="" className="absolute inset-0 w-full h-full object-contain" draggable={false} onError={() => setBroken(true)} />
+          </div>
+        ) : (
+          <OptImage src={src} alt="" className="absolute inset-0 w-full h-full object-cover" draggable={false} onError={() => setBroken(true)} />
+        )
       )}
       {caption && !broken && (
         <StoryCaption caption={caption} say={say} placement={placement} renderCaption={renderCaption} />

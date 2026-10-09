@@ -1455,6 +1455,11 @@ const TheoryBeat = z.object({
    *  and translucent, but art whose subject sits low still reads better with the
    *  caption in the (usually empty) sky. Default "bottom". */
   captionPlacement: z.enum(["bottom", "top"]).optional(),
+  /** "contain": show the COMPLETE story image (no cover-crop), letterboxed on
+   *  `imageBg` (a scene-colour extension). The G6-8 framing rule: key subjects
+   *  must survive every canvas size. Default stays cover for older lessons. */
+  imageFit: z.enum(["contain"]).optional(),
+  imageBg: z.string().optional(),
   /** Art spec / alt text for an `image` beat, what the illustration should
    *  depict (for the art pipeline + accessibility). Authored even when the PNG
    *  is still a placeholder. */
@@ -1802,7 +1807,7 @@ const KNOWN_TASK_KEYS: ReadonlySet<string> = new Set([
   // answer as a misspelling.
   "solutionBlocks", "theory", "cta",
   // text-coding fields:
-  "starterCode", "language", "validator", "failHint", "quiz", "blockCanvas", "cassette", "forcingProof", "seedFromTask", "pySheet",
+  "starterCode", "language", "validator", "failHint", "quiz", "blockCanvas", "cassette", "forcingProof", "seedFromTask", "pySheet", "agentPanel",
 ]);
 
 // ---------------------------------------------------------------------------
@@ -1957,6 +1962,11 @@ const Task = z
      *  grades the same way for every child, in CI, offline, and costs nothing.
      *  See lib/agent/cassette.ts for why recordings rather than live calls. */
     cassette: z.string().optional(),
+    /** Quiz Master lab panel in the codeLab rail (lib/agent/quizMasterLab):
+     *  request = run a card's question; repeat = prediction + three calls;
+     *  check = judge a claim against the excerpt (completes only on an accepted
+     *  judgment, never on a Run); debug = a labelled practice program. */
+    agentPanel: z.enum(["request", "repeat", "check", "debug"]).optional(),
     starterCode: z.string().optional(),
     language: CodeLanguage.optional(),
     validator: ValidatorRule.optional(),

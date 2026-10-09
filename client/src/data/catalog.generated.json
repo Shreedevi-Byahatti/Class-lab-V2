@@ -1671,19 +1671,18 @@
     },
     {
       "id": "agent-l1-full-command",
-      "title": "Full Command 🔓",
-      "subtitle": "Fifty classes with AI switched off. Today you call one from your own code, and find out why it is not like any API you have used.",
+      "title": "Ask It, Then Check It",
+      "subtitle": "Your code asks an AI a question. Then you find out whether to trust the answer before it goes into Friday's quiz.",
       "ageBand": "6-8",
       "estimatedMinutes": 45,
       "thumbnail": null,
       "stage": null,
       "sidebarMode": "codeLab",
       "status": "published",
-      "taskCount": 5,
+      "taskCount": 9,
       "concepts": [
         "ai-engineering",
-        "hallucination-mitigation",
-        "temperature"
+        "hallucination-mitigation"
       ],
       "memberships": [
         {
@@ -2705,11 +2704,6 @@
     "teaching-example": {
       "title": "A Teaching Example",
       "category": "ml-basics",
-      "level": "basic"
-    },
-    "temperature": {
-      "title": "Temperature",
-      "category": "gen-ai",
       "level": "basic"
     },
     "testing-basics": {

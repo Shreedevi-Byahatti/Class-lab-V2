@@ -1,0 +1,252 @@
+import type { ComponentType, ReactNode } from "react";
+import { useStore } from "@/store";
+import { composeRecap, labFor } from "@/lib/agent/quizMasterLab";
+import { BLOCK_PURPLE, SENSE_TEAL, OPEN_GREEN, COVER_RED, INK, SUB } from "./LessonDiagrams";
+
+/**
+ * Quiz Master (Grades 6-8, Module 7) — coded figures for M7 L1.
+ *
+ * Text-heavy figures are HTML (not SVG) so they wrap at every canvas size; every
+ * text node sets the ink colour explicitly (the kit's contrast rule — inherited
+ * diagram colours turned headings pale elsewhere). No figure repeats the step
+ * title. Vocabulary as in AgentDiagrams: purple = your code, teal = the AI.
+ *
+ * Example replies drawn here are labelled as examples; none is presented as
+ * something a model said.
+ */
+
+const YOU = BLOCK_PURPLE;
+const AI = SENSE_TEAL;
+const AMBER = "#b45309";
+
+function Card({ children, border = "#e6e3f0", bg = "#fff", style }: { children: ReactNode; border?: string; bg?: string; style?: React.CSSProperties }) {
+  return <div style={{ background: bg, border: `1.5px solid ${border}`, borderRadius: 12, padding: "10px 12px", color: INK, ...style }}>{children}</div>;
+}
+
+function Code({ children }: { children: ReactNode }) {
+  return <code style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", fontSize: 13, color: INK }}>{children}</code>;
+}
+
+function Verdict({ kind }: { kind: "Supported" | "Contradicted" | "Not covered" }) {
+  const c = kind === "Supported" ? OPEN_GREEN : kind === "Contradicted" ? COVER_RED : AMBER;
+  return <span style={{ display: "inline-block", fontSize: 11.5, fontWeight: 800, color: "#fff", background: c, borderRadius: 999, padding: "2px 9px", whiteSpace: "nowrap" }}>{kind}</span>;
+}
+
+function Wrap({ children, w = 560 }: { children: ReactNode; w?: number }) {
+  // textAlign left: the explainer slide centres its text, and code/claims read
+  // badly centred (first build showed the program centred line by line).
+  return <div style={{ width: w, maxWidth: "100%", color: INK, display: "flex", flexDirection: "column", gap: 8, textAlign: "left" }}>{children}</div>;
+}
+
+/* step 1 · where this is going */
+function Journey() {
+  const stops = [
+    { k: "L1", t: "asks an AI", on: true },
+    { k: "L3", t: "writes good prompts" },
+    { k: "L4", t: "makes game data" },
+    { k: "L5", t: "reads your book" },
+    { k: "L7", t: "writes a whole quiz" },
+    { k: "L8", t: "asks before posting" },
+    { k: "L9", t: "this week's quiz" },
+    { k: "M8", t: "becomes a game" },
+  ];
+  return (
+    <Wrap w={600}>
+      <div style={{ display: "flex", alignItems: "flex-start", gap: 6, textAlign: "center" }}>
+        {stops.map((s, i) => (
+          <div key={s.k} style={{ flex: 1, textAlign: "center", position: "relative" }}>
+            {i < stops.length - 1 && <div style={{ position: "absolute", top: 13, left: "55%", width: "90%", height: 3, background: "#ddd6fe" }} />}
+            <div style={{ position: "relative", margin: "0 auto", width: 28, height: 28, borderRadius: 999, background: s.on ? YOU : "#fff", border: `3px solid ${YOU}`, color: s.on ? "#fff" : YOU, fontSize: 10, fontWeight: 900, lineHeight: "22px" }}>{s.k}</div>
+            <div style={{ fontSize: 11.5, fontWeight: s.on ? 800 : 600, color: s.on ? INK : SUB, marginTop: 4, lineHeight: 1.2 }}>{s.t}</div>
+          </div>
+        ))}
+      </div>
+    </Wrap>
+  );
+}
+
+/* beat 2① · a request from your code */
+function RequestResponse() {
+  const box = (label: ReactNode, color: string, sub?: string) => (
+    <div style={{ background: color, color: "#fff", borderRadius: 10, padding: "8px 10px", textAlign: "center", minWidth: 96 }}>
+      <div style={{ fontWeight: 800, fontSize: 13 }}>{label}</div>
+      {sub && <div style={{ fontSize: 11, opacity: 0.9 }}>{sub}</div>}
+    </div>
+  );
+  const arrow = (t: string) => (
+    <div style={{ textAlign: "center", color: SUB, fontSize: 11, fontWeight: 700, minWidth: 54 }}>{t}<div style={{ fontSize: 18, lineHeight: 1, color: SUB }}>→</div></div>
+  );
+  return (
+    <Wrap w={600}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, flexWrap: "wrap" }}>
+        {box("your program", YOU, "question = …")}
+        {arrow("request")}
+        {box("AI service", AI, "writes a reply")}
+        {arrow("reply")}
+        {box(<Code>answer</Code>, YOU, "a variable")}
+      </div>
+    </Wrap>
+  );
+}
+
+/* beat 2② · await sends it and waits */
+function AwaitSends() {
+  return (
+    <Wrap w={560}>
+      <Card border={OPEN_GREEN}>
+        <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+          <span style={{ color: OPEN_GREEN, fontWeight: 900 }}>✓</span>
+          <Code>answer = await ai.ask(question)</Code>
+        </div>
+        <div style={{ fontSize: 12.5, color: SUB, marginTop: 4 }}>sends the request, waits, keeps the reply</div>
+      </Card>
+      <Card border={COVER_RED}>
+        <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+          <span style={{ color: COVER_RED, fontWeight: 900 }}>✗</span>
+          <Code>answer = ai.ask(question)</Code>
+        </div>
+        <div style={{ fontSize: 12.5, color: SUB, marginTop: 4 }}>in our programs, the AI function never runs: nothing is asked</div>
+      </Card>
+    </Wrap>
+  );
+}
+
+/* beat 2③ · read it top to bottom */
+function AnnotatedProgram() {
+  const lines = [
+    { code: 'question = "Which gas do leaves take in to make food? …"', note: "holds the question" },
+    { code: "answer = await ai.ask(question)", note: "sends it and waits" },
+    { code: 'print("Quiz Master:", answer)', note: "prints the reply" },
+  ];
+  return (
+    <Wrap w={600}>
+      <Card bg="#0f172a" border="#0f172a" style={{ color: "#e2e8f0" }}>
+        {lines.map((l, i) => (
+          <div key={i} style={{ display: "flex", gap: 10, alignItems: "baseline", flexWrap: "wrap" }}>
+            <span style={{ color: "#94a3b8", fontSize: 12, width: 14 }}>{i + 1}</span>
+            <code style={{ fontFamily: "ui-monospace, Menlo, monospace", fontSize: 12.5, color: "#e2e8f0", flex: "1 1 260px" }}>{l.code}</code>
+            <span style={{ fontSize: 11.5, color: "#c4b5fd", fontWeight: 700 }}>← {l.note}</span>
+          </div>
+        ))}
+      </Card>
+      <Card>
+        <div style={{ fontSize: 11, color: SUB, marginBottom: 2 }}>Example output · development fixture (not a real recording)</div>
+        <Code>Quiz Master: Leaves take in carbon dioxide from the air to make food.</Code>
+      </Card>
+    </Wrap>
+  );
+}
+
+/* beat 6② · finished is not the same as true */
+function FinishedNotTrue() {
+  return (
+    <Wrap w={560}>
+      <Card>
+        <div style={{ fontSize: 11, color: SUB, marginBottom: 4 }}>Output · an example made up for this explanation</div>
+        <Code>Quiz Master: Plants take in oxygen to make their food.</Code>
+      </Card>
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        <Card style={{ flex: "1 1 220px" }}><b style={{ color: INK }}>The program finished.</b><div style={{ fontSize: 12.5, color: SUB }}>No error was reported.</div></Card>
+        <Card style={{ flex: "1 1 220px" }} border={AMBER}><b style={{ color: INK }}>Is the reply true?</b><div style={{ fontSize: 12.5, color: SUB }}>The program can't tell you. A source can.</div></Card>
+      </div>
+    </Wrap>
+  );
+}
+
+/* beat 6③/④ · three verdicts, then the careful cases (Maths worked example) */
+type RouteRow = { claim: string; v: "Supported" | "Contradicted" | "Not covered"; why: string };
+const MATHS_EXCERPT = [
+  "A triangle has three sides and three angles.",
+  "The three angles of any triangle add up to 180°.",
+  "A triangle with one 90° angle is called a right triangle.",
+];
+function ThreeRoutes() {
+  return <RouteRows rows={[
+    { claim: "The angles of a triangle add up to 360°.", v: "Contradicted", why: "Sentence 2 conflicts with it." },
+    { claim: "A right triangle has one 90° angle.", v: "Supported", why: "Sentence 3 backs it." },
+    { claim: "Triangles make bridges strong.", v: "Not covered", why: "Nothing about bridges. It may be true; this source can't show it." },
+  ]} />;
+}
+function CarefulCases() {
+  return <RouteRows rows={[
+    { claim: "Together, a triangle's three corners always make 180 degrees.", v: "Supported", why: "Sentence 2 backs it, in different words. No matching phrase needed." },
+    { claim: "In a right triangle, the longest side is opposite the 90° angle.", v: "Not covered", why: "Sentence 3 mentions right triangles, but says nothing about their sides." },
+  ]} />;
+}
+function RouteRows({ rows }: { rows: RouteRow[] }) {
+  return (
+    <Wrap w={560}>
+      <Card bg="#f8fafc">
+        <div style={{ fontSize: 11, color: SUB, fontWeight: 700, marginBottom: 2 }}>Source (Maths excerpt)</div>
+        {MATHS_EXCERPT.map((s, i) => <div key={i} style={{ fontSize: 12.5, color: INK }}><b>{i + 1}</b> {s}</div>)}
+      </Card>
+      {rows.map((r) => (
+        <div key={r.claim} style={{ display: "grid", gridTemplateColumns: "1fr auto", gap: 8, alignItems: "center", borderBottom: "1px solid #eef0f5", paddingBottom: 4 }}>
+          <div>
+            <div style={{ fontSize: 12.5, color: INK }}>“{r.claim}”</div>
+            <div style={{ fontSize: 11.5, color: SUB }}>{r.why}</div>
+          </div>
+          <Verdict kind={r.v} />
+        </div>
+      ))}
+    </Wrap>
+  );
+}
+
+/* step 4 · two answers on paper */
+function PaperExample() {
+  const note = (text: string, verdict: string) => (
+    <div style={{ flex: "1 1 230px", background: "#fffdf3", border: "1.5px solid #e8dfb8", borderRadius: 10, padding: "10px 12px", transform: "rotate(-0.6deg)" }}>
+      <div style={{ fontFamily: "'Comic Sans MS', 'Segoe Print', cursive", fontSize: 15, color: INK }}>{text}</div>
+      <div style={{ fontSize: 11.5, color: SUB, marginTop: 6 }}>{verdict}</div>
+    </div>
+  );
+  return (
+    <Wrap w={560}>
+      <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+        {note("Leaves use the energy of sunlight to make their food.", "Supported: sentences 4 and 7")}
+        {note("Leaves make sugar from carbon dioxide and water.", "Supported: sentence 7, in different words")}
+      </div>
+      <div style={{ fontSize: 12.5, color: INK }}>Sunlight gives the <b>energy</b>; carbon dioxide and water are what the food is <b>made from</b>.</div>
+    </Wrap>
+  );
+}
+
+/* step 9 · what you did today — composed from THIS learner's saved evidence */
+function L1Recap({ projectId }: { projectId?: string }) {
+  const state = useStore((s) => (projectId ? s.projects[projectId]?.agentLab : undefined));
+  const lab = labFor(projectId ?? "agent-l1-full-command");
+  if (!lab) return null;
+  const r = composeRecap(state, lab);
+  const row = (title: string, evidence: string) => (
+    <Card style={{ flex: "1 1 180px" }}>
+      <div style={{ fontWeight: 800, fontSize: 13.5, color: INK }}>{title}</div>
+      <div style={{ fontSize: 12.5, color: SUB, marginTop: 4 }}>{evidence}</div>
+    </Card>
+  );
+  return (
+    <Wrap w={640}>
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        {row("I called an AI from my code.", r.firstRun)}
+        {row("I asked again.", r.repeat)}
+        {row("I checked a claim.", r.check)}
+      </div>
+      <Card bg="#f5f3ff" border="#ddd6fe">
+        <div style={{ fontSize: 11, fontWeight: 800, color: "#4c1d95", marginBottom: 2 }}>Tell someone at home</div>
+        <div style={{ fontSize: 13, color: INK }}>{r.parentLine}</div>
+      </Card>
+    </Wrap>
+  );
+}
+
+export const QUIZ_MASTER_DIAGRAMS: Record<string, ComponentType<{ projectId?: string }>> = {
+  "qm-journey": Journey,
+  "qm-request-response": RequestResponse,
+  "qm-await-sends": AwaitSends,
+  "qm-annotated-first-program": AnnotatedProgram,
+  "qm-finished-not-true": FinishedNotTrue,
+  "qm-three-routes": ThreeRoutes,
+  "qm-careful-cases": CarefulCases,
+  "qm-paper-example": PaperExample,
+  "qm-l1-recap": L1Recap,
+};

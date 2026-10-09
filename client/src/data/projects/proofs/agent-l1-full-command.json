@@ -1,43 +1,78 @@
 {
-  "_about": "Programs that prove each code step checks the IDEA, not the output. mustFail must RUN and be REFUSED; mustPass must be ACCEPTED. Run through the real grader and cassettes by scripts/eval-agent.mjs; coverage enforced by scripts/proofs-coverage-check.mjs (validate:lessons). Seeded from the 2026-09-24 played review (docs/ai-studio/g6-8/qa-2026-09-24-benchmark.md).",
+  "_about": "Programs that prove each code step checks the IDEA, not the output. mustFail must RUN and be REFUSED; mustPass must be ACCEPTED. Rewritten 2026-10-10 for the Quiz Master L1 slice (step ids first-request, ask-again, is-it-true, request-never-left). These steps take their recording from the selected question card (lib/agent/quizMasterLab.ts), not from a step `cassette`, and part of each gate lives in the page (agentGate: calls, prediction, same prompt, the check panel), not in gradeSolution. scripts/eval-agent.mjs grades through gradeSolution with t.cassette only, so it does NOT yet exercise these steps; the page-level refusals are proven by client/src/lib/agent/quizMasterLab.test.ts. Coverage is enforced by scripts/proofs-coverage-check.mjs (validate:lessons).",
   "lesson": "agent-l1-full-command",
   "steps": {
-    "first-call": {
+    "first-request": {
       "mustFail": [
         {
-          "why": "never calls the model, prints a made-up answer",
-          "code": "print(\"ANSWER: good bread\")\n"
+          "why": "never calls the AI, prints a made-up answer",
+          "code": "print(\"Quiz Master: Leaves take in carbon dioxide.\")\n"
         },
         {
-          "why": "calls the model but prints its own words instead of the reply",
-          "code": "from classlab import ai\nanswer = await ai.ask(\"Name ONE thing that makes a sandwich great.\")\nprint(\"ANSWER: good bread\")\n",
-          "knownGap": "ACCEPTED: this non-answer skips the step's idea and passes — the gate checks the output, not the idea (review §6 ii)"
+          "why": "forgets await: prints a coroutine object and the request never runs",
+          "code": "from classlab import ai\n\nquestion = \"Which gas do leaves take in to make food? Answer in one sentence.\"\nanswer = ai.ask(question)\nprint(\"Quiz Master:\", answer)\n"
+        },
+        {
+          "why": "calls the AI but never prints the reply",
+          "code": "from classlab import ai\n\nquestion = \"Which gas do leaves take in to make food? Answer in one sentence.\"\nanswer = await ai.ask(question)\n"
         }
       ],
       "mustPass": [
         {
-          "why": "changes the question, as the rail invites, keeps the print",
-          "code": "from classlab import ai\nanswer = await ai.ask(\"What is the single best sandwich filling?\")\nprint(\"ANSWER:\", answer)\n"
+          "why": "switches to card 2 as the rail invites, awaits and prints the reply",
+          "code": "from classlab import ai\n\nquestion = \"What is released into the air during photosynthesis? Answer in one sentence.\"\nanswer = await ai.ask(question)\nprint(\"Quiz Master:\", answer)\n"
         }
       ]
     },
-    "three-times": {
+    "ask-again": {
       "mustFail": [
         {
-          "why": "asks ONCE, prints the same answer three times (skips non-determinism)",
-          "code": "from classlab import ai\nquestion = \"Name ONE thing that makes a sandwich great.\"\nanswer = await ai.ask(question)\nfor i in range(1, 4):\n    print(f\"{i}: {answer}\")\n",
-          "knownGap": "ACCEPTED: this non-answer skips the step's idea and passes — the gate checks the output, not the idea (review §6 ii)"
+          "why": "the step 2 program unchanged: one request, no loop",
+          "code": "from classlab import ai\n\nquestion = \"Which gas do leaves take in to make food? Answer in one sentence.\"\nanswer = await ai.ask(question)\nprint(\"Quiz Master:\", answer)\n"
         },
         {
-          "why": "empty loop, one call, three hard-coded lines",
-          "code": "from classlab import ai\nfor i in range(3):\n    pass\nawait ai.ask(\"x\")\nprint(\"1: a\")\nprint(\"2: b\")\nprint(\"3: c\")\n",
-          "knownGap": "ACCEPTED: this non-answer skips the step's idea and passes — the gate checks the output, not the idea (review §6 ii)"
+          "why": "asks ONCE, then prints the same reply three times (skips the idea that replies can vary)",
+          "code": "from classlab import ai\n\nquestion = \"Which gas do leaves take in to make food? Answer in one sentence.\"\nanswer = await ai.ask(question)\nfor i in range(1, 4):\n    print(f\"{i}:\", answer)\n",
+          "knownGap": "gradeSolution alone accepts it (a loop and 1:, 2:, 3: in the output); the page's agentGate refuses it because AI function calls is 1, not 3 (quizMasterLab.test.ts)"
         }
       ],
       "mustPass": [
         {
-          "why": "numbered loop in own style, as the starter's comment shows",
-          "code": "from classlab import ai\nquestion = \"Name ONE thing that makes a sandwich great.\"\nfor i in range(1, 4):\n    reply = await ai.ask(question)\n    print(f\"{i}: {reply}\")\n"
+          "why": "asks the same question three times inside the loop and numbers each reply",
+          "code": "from classlab import ai\n\nquestion = \"Which gas do leaves take in to make food? Answer in one sentence.\"\nfor i in range(1, 4):\n    answer = await ai.ask(question)\n    print(f\"{i}:\", answer)\n"
+        }
+      ]
+    },
+    "is-it-true": {
+      "mustFail": [
+        {
+          "why": "never calls the AI, so there is no claim to check",
+          "code": "print(\"Quiz Master: Leaves take in carbon dioxide from the air to make food.\")\n"
+        }
+      ],
+      "mustPass": [
+        {
+          "why": "runs card 3's question; the step then completes only in the check panel",
+          "code": "from classlab import ai\n\nquestion = \"Who discovered photosynthesis? Answer in one sentence.\"\nanswer = await ai.ask(question)\nprint(\"Quiz Master:\", answer)\n",
+          "knownGap": "a passing run is not a passing step: the page's agentGate holds it until the learner's verdict and evidence are accepted (quizMasterLab.test.ts covers judge for all three verdict routes)"
+        }
+      ]
+    },
+    "request-never-left": {
+      "mustFail": [
+        {
+          "why": "the practice program as given: no await, so it prints a coroutine and asks nothing",
+          "code": "from classlab import ai\n\nquestion = \"What is released into the air during photosynthesis? Answer in one sentence.\"\nanswer = ai.ask(question)\nprint(\"Quiz Master:\", answer)\n"
+        },
+        {
+          "why": "hides the symptom by deleting the print instead of fixing the call",
+          "code": "from classlab import ai\n\nquestion = \"What is released into the air during photosynthesis? Answer in one sentence.\"\nanswer = ai.ask(question)\n"
+        }
+      ],
+      "mustPass": [
+        {
+          "why": "adds await, so the AI function runs and its reply prints",
+          "code": "from classlab import ai\n\nquestion = \"What is released into the air during photosynthesis? Answer in one sentence.\"\nanswer = await ai.ask(question)\nprint(\"Quiz Master:\", answer)\n"
         }
       ]
     }

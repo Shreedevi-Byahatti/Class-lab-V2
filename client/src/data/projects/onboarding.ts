@@ -30,6 +30,7 @@ import { CANDY_SLIDES, CANDY_CONCEPT_CHIPS } from "./candy-shop-combos-slides";
 import { WORLDCUP_SLIDES, WORLDCUP_CONCEPT_CHIPS } from "./world-cup-penalties-slides";
 import { ARCHERY_SLIDES, ARCHERY_CHIPS } from "./archery-slides";
 import { TTM_SLIDES, TTM_CHIPS } from "./times-table-machine-slides";
+import { AGENT_L1_SLIDES, AGENT_L1_CHIPS } from "./agent-l1-slides";
 import { ROBO_JR_SLIDES, ROBO_JR_CONCEPT_CHIPS } from "./robo-junior-slides";
 import { TOWER_SLIDES, TOWER_CONCEPT_CHIPS } from "./maya-tower-crew-slides";
 import { BRIDGE_SLIDES, BRIDGE_CONCEPT_CHIPS } from "./bridge-builder-slides";
@@ -188,6 +189,17 @@ const TTM: Onboarding = {
   kicker: "Code a machine that never gets tired",
   storyLabel: "The Times-Table Machine",
   ctaLabel: "Switch it on",
+};
+
+// Quiz Master (Grades 6-8, M7 L1). Mission is the CTA; art is placeholder until
+// the style sample is approved (spec §10).
+const AGENT_L1: Onboarding = {
+  slides: AGENT_L1_SLIDES,
+  chips: AGENT_L1_CHIPS,
+  titleEmoji: "",
+  kicker: "Today: ask an AI from your code, then find out whether to trust it",
+  storyLabel: "Quiz Master",
+  ctaLabel: "Start",
 };
 
 const ROBO_JR: Onboarding = {
@@ -398,6 +410,7 @@ export function getOnboarding(projectId: string): Onboarding | null {
   if (projectId === "world-cup-penalties") return WORLDCUP;
   if (projectId === "archery-game") return ARCHERY;
   if (projectId === "times-table-machine") return TTM;
+  if (projectId === "agent-l1-full-command") return AGENT_L1;
   if (projectId === "probability-claims-g7") return PROB;
   if (projectId === "blip-l1-hatch") return BLIP_L1;
   if (projectId === "blip-l2-feed-it") return BLIP_L2;

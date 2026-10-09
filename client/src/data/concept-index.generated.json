@@ -3,32 +3,56 @@
     "id": "agent-l1-full-command",
     "tasks": [
       {
-        "id": "the-switch",
+        "id": "meet-quiz-master",
         "conceptIds": [
           "ai-engineering"
         ]
       },
       {
-        "id": "first-call",
+        "id": "first-request",
         "conceptIds": [
           "ai-engineering"
         ]
       },
       {
-        "id": "three-times",
+        "id": "ask-again",
+        "conceptIds": [
+          "ai-engineering"
+        ]
+      },
+      {
+        "id": "two-answers-paper",
+        "conceptIds": [
+          "ai-engineering"
+        ]
+      },
+      {
+        "id": "request-check",
+        "conceptIds": [
+          "ai-engineering"
+        ]
+      },
+      {
+        "id": "is-it-true",
+        "conceptIds": [
+          "ai-engineering"
+        ]
+      },
+      {
+        "id": "request-never-left",
+        "conceptIds": [
+          "ai-engineering"
+        ]
+      },
+      {
+        "id": "check-it-quiz",
         "conceptIds": [
           "ai-engineering",
-          "temperature"
-        ]
-      },
-      {
-        "id": "no-error",
-        "conceptIds": [
           "hallucination-mitigation"
         ]
       },
       {
-        "id": "wrap",
+        "id": "what-we-learned",
         "conceptIds": [
           "ai-engineering"
         ]

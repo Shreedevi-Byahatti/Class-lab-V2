@@ -44,6 +44,7 @@ function readDiagramKeys(root: string): Set<string> {
     "client/src/components/concepts/AgentDiagrams.tsx",
     "client/src/components/concepts/ProductDiagrams.tsx",
     "client/src/components/concepts/TtmDiagrams.tsx",
+    "client/src/components/concepts/QuizMasterDiagrams.tsx",
   ];
   const keys = new Set<string>();
   // Where each key was defined, so a key claimed by two registries is a hard

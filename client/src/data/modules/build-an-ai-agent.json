@@ -14,13 +14,13 @@
  "lessons": [
   {
    "n": 1,
-   "title": "Full Command",
-   "concept": "A model is a dependency",
-   "summary": "AI has been off or restricted for fifty classes. Today you call one from your own code, run the same request three times, and find out it answers differently every time.",
+   "title": "Ask It, Then Check It",
+   "concept": "An AI reply is a claim to check",
+   "summary": "Your code sends a request to an AI and prints the reply. Ask again and the wording can change. Then check one claim against a science excerpt before it goes into Friday's quiz.",
    "objectives": [
-    "Call a model from inside a program",
-    "Show that one request can give three answers",
-    "Say why a status code cannot catch a wrong answer"
+    "Send a request to an AI from Python and print the reply",
+    "Show that the same request can come back worded differently",
+    "Check a claim against a source: supported, contradicted or not covered"
    ],
    "status": "open",
    "projectId": "agent-l1-full-command"

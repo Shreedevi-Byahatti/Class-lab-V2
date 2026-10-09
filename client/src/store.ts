@@ -16,6 +16,7 @@ import { clearQuizProgress } from "./lib/quizProgress";
 import { clearPreviewStorage } from "./lib/webPreview";
 import { BLIP_LESSON_IDS, isBlipProject, mergeBlipCardSlots, mergeTrainerSlots, type BlipSlots } from "./lib/blipCarry";
 import { mergeDoodleLedger } from "./lib/doodle/merge";
+import { capAgentLab, mergeAgentLab, type AgentLabState } from "./lib/agent/quizMasterLab";
 import { emptyLedger, type DoodleLedger } from "./lib/doodle/types";
 import {
   AvatarId,
@@ -177,6 +178,11 @@ export type ProjectStateLocal = {
   /** L8's latest confusion grid, drawn by the Ghost Map. */
   ghostGrid?: { classes: { id: string; emoji: string; label: string }[]; counts: Record<string, Record<string, number>> };
   ghostJournal?: Record<string, { gotEmoji: string; word: string; ok: boolean; childSaidRight: boolean; ghost: boolean }>;
+  /** Quiz Master (Grades 6–8, M7 L1): the selected question card, run records
+   *  (mode, provenance, reply hashes, call counts), the prediction, a saved
+   *  own question pending live AI, and the Check Log (lib/agent/quizMasterLab).
+   *  Rides in the project blob; runs and checks merge by id, local wins. */
+  agentLab?: AgentLabState;
   /** Teach the Machine (Grades 1–2): this lesson's append-only ledger of the
    *  child's doodle cards, dataset/model versions, trials, evidence and
    *  artifact events (lib/doodle). Folded across the module's lessons into one
@@ -440,6 +446,9 @@ export type StoreState = {
   noteTrayMisses(projectId: string, misses: { cardId: string; gotEmoji: string; expEmoji: string }[]): void;
   noteGhostGrid(projectId: string, grid: { classes: { id: string; emoji: string; label: string }[]; counts: Record<string, Record<string, number>> }): void;
   noteGhostJournal(projectId: string, entries: ({ gotEmoji: string; word: string; ok: boolean; childSaidRight: boolean; ghost: boolean } & { cardId: string })[]): void;
+  /** Quiz Master lab (M7 L1): merge a patch into this project's agentLab. Runs
+   *  and checks are appended (capped), never rewritten. */
+  agentLabUpdate(projectId: string, fn: (lab: AgentLabState) => AgentLabState): void;
   /** Replace the saved Blockly workspace JSON for this project's App Lab. */
   setAppLabBlocks(projectId: string, blocks: unknown, taskId?: string): void;
   /** Record the kid's pet pick for this project's App Lab (URL to the sprite PNG). */
@@ -1391,6 +1400,13 @@ export const useStore = create<StoreState>()(
           return { projects: { ...s.projects, [projectId]: { ...p, ghostGrid: grid } } };
         }),
 
+      agentLabUpdate: (projectId, fn) =>
+        set((s) => {
+          const p = s.projects[projectId] ?? newProject(projectId);
+          const next = fn(p.agentLab ?? {});
+          return { projects: { ...s.projects, [projectId]: { ...p, agentLab: capAgentLab(next) } } };
+        }),
+
       noteGhostJournal: (projectId, entries) =>
         set((s) => {
           if (!entries.length) return {};
@@ -1871,6 +1887,8 @@ export const useStore = create<StoreState>()(
                   // AI-picture decisions: local wins per key (see the sandbox merge).
                   acceptedArt: { ...(serverState.acceptedArt ?? {}), ...(local?.acceptedArt ?? {}) },
                   artDecisions: { ...(serverState.artDecisions ?? {}), ...(local?.artDecisions ?? {}) },
+
+                  agentLab: mergeAgentLab(serverState.agentLab, local?.agentLab),
                   artRequests: { ...(serverState.artRequests ?? {}), ...(local?.artRequests ?? {}) },
                   aiStudioDrawings: mergeBlipCardSlots(serverState.aiStudioDrawings, local?.aiStudioDrawings),
                   // Module 7's trainer slots (lib/blipCarry mergeTrainerSlots).
@@ -1919,6 +1937,8 @@ export const useStore = create<StoreState>()(
                   // AI-picture decisions: local wins per key (see the sandbox merge).
                   acceptedArt: { ...(serverState.acceptedArt ?? {}), ...(local?.acceptedArt ?? {}) },
                   artDecisions: { ...(serverState.artDecisions ?? {}), ...(local?.artDecisions ?? {}) },
+
+                  agentLab: mergeAgentLab(serverState.agentLab, local?.agentLab),
                   artRequests: { ...(serverState.artRequests ?? {}), ...(local?.artRequests ?? {}) },
                   aiStudioDrawings: mergeBlipCardSlots(serverState.aiStudioDrawings, local?.aiStudioDrawings),
                   // Module 7's trainer slots (lib/blipCarry mergeTrainerSlots).
@@ -2101,6 +2121,8 @@ export const useStore = create<StoreState>()(
               // 2026-09-15). The server blob carries them (serverSafe spreads p).
               acceptedArt: { ...(serverState.acceptedArt ?? {}), ...(local?.acceptedArt ?? {}) },
               artDecisions: { ...(serverState.artDecisions ?? {}), ...(local?.artDecisions ?? {}) },
+
+              agentLab: mergeAgentLab(serverState.agentLab, local?.agentLab),
               artRequests: { ...(serverState.artRequests ?? {}), ...(local?.artRequests ?? {}) },
               aiStudioDrawings: mergeBlipCardSlots(serverState.aiStudioDrawings, local?.aiStudioDrawings),
                   // Module 7's trainer slots (lib/blipCarry mergeTrainerSlots).
