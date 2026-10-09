@@ -279,7 +279,7 @@ export function agentGate(kind: AgentPanelKind, run: AgentRunRecord | undefined,
   if (!run) return { ok: false, message: "This step needs its recorded practice to run. Tell your teacher." };
   if (kind === "check") {
     // Step 6 completes only when the claim check is accepted, never on a Run.
-    return { ok: false, silent: true, message: "Now check the highlighted claim in the panel on the right." };
+    return { ok: false, silent: true, message: "Now check the claim below your code: choose a verdict, then show your evidence." };
   }
   // The debug step's Investigate question asks WHY there is no reply, so its
   // gate points at the evidence instead of handing over the answer.
@@ -431,4 +431,12 @@ export function mergeAgentLab(server: AgentLabState | undefined, local: AgentLab
     milestones: unionMilestones(server?.milestones, local?.milestones),
     investigate: { ...(server?.investigate ?? {}), ...(local?.investigate ?? {}) },
   });
+}
+
+/** Steps still open, in lesson order. A Quiz Master lesson ships (portfolio,
+ *  "Project shipped") only when this is empty: Finish on the last slide must
+ *  not complete a lesson whose coding steps were skipped. */
+export function stepsLeftToShip(taskIds: string[], completed: Iterable<string>): string[] {
+  const done = new Set(completed);
+  return taskIds.filter((id) => !done.has(id));
 }

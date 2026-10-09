@@ -40,6 +40,7 @@ export function CodeLabSidebar({
   openTabIds,
   activeTabId,
   previewSlot,
+  activityRail,
   railIdle = false,
 }: {
   lesson: LessonProject;
@@ -58,6 +59,10 @@ export function CodeLabSidebar({
   /** runtime:"web" — the live phone-frame preview, pinned above the step cells.
    *  Python codeLab passes undefined and the rail is unchanged. */
   previewSlot?: React.ReactNode;
+  /** Agent lab lessons: the pinned band is the step's ACTIVITY (no console;
+   *  that sits under the editor). "panel" = this step has one, "empty" = it
+   *  doesn't, so the instructions take the whole rail. */
+  activityRail?: "panel" | "empty";
   /** Machine lessons off the canvas: no live preview, the step list fills the rail. */
   railIdle?: boolean;
 }) {
@@ -104,10 +109,10 @@ export function CodeLabSidebar({
     // never renders on a grey ground.
     return (
       <aside
-        className={(lesson.pyMachine ? "" : "w-80 ") + "shrink-0 flex flex-col"}
+        className={(lesson.pyMachine || activityRail ? "" : "w-80 ") + "shrink-0 flex flex-col"}
         // Machine lessons use the STANDARD rail width (.sprout-rail, Robo /
         // Hawkeye / maths): w-80 (320px) squeezed the live sheet. Planner keeps w-80.
-        style={{ background: "#ffffff", borderLeft: "1px solid #edeaf5", position: "relative", ...(lesson.pyMachine ? { width: "clamp(380px, 27vw, 500px)" } : {}) }}
+        style={{ background: "#ffffff", borderLeft: "1px solid #edeaf5", position: "relative", ...(lesson.pyMachine || activityRail ? { width: "clamp(380px, 27vw, 500px)" } : {}) }}
       >
         {/* 1 — STEP TRACKER (fixed, top) — the shared "Step N of M · dots ·
             expand" tracker used across lessons (Robo / Tiny rail). Its expanded
@@ -123,7 +128,9 @@ export function CodeLabSidebar({
         {/* A machine lesson (Times-Table Machine): the step text is short, so it
             takes only its own height and the live sheet fills the rest of the
             rail (no empty gap under the instructions). */}
-        <div className={(lesson.pyMachine ? "shrink-0 max-h-[45%]" : "flex-1") + " rail-scroll min-h-[140px] px-4 pt-3 pb-3"} style={{ overflowY: "auto" }}>
+        {/* Activity rail: the instructions take their own height, so the step's
+            "Open <file>" button is never clipped by the band below. */}
+        <div className={(lesson.pyMachine || activityRail === "panel" ? "shrink-0 max-h-[45%]" : "flex-1") + " rail-scroll min-h-[140px] px-4 pt-3 pb-3"} style={{ overflowY: "auto" }}>
           {currentTask ? (
             <WebStepBody
               key={currentTask.id}
@@ -144,13 +151,13 @@ export function CodeLabSidebar({
             NOT shrink-0 anymore: on short viewports it may shrink (internal
             scroll) so band 2's instructions keep their 140px floor; on tall
             monitors nothing changes (content fits, no shrink, no scrollbar). */}
-        <div className={(lesson.pyMachine ? "flex-1 flex flex-col " : "") + "min-h-0 pt-2 pb-2 px-2"} style={{ borderTop: "1px solid #eef1f6", background: "#faf9fd", overflowY: lesson.pyMachine ? "hidden" : "auto", visibility: railIdle ? "hidden" : undefined }}>
+        {activityRail !== "empty" && <div className={(lesson.pyMachine || activityRail ? "flex-1 flex flex-col " : "") + "min-h-0 pt-2 pb-2 px-2"} style={{ borderTop: "1px solid #eef1f6", background: "#faf9fd", overflowY: lesson.pyMachine || activityRail ? "hidden" : "auto", visibility: railIdle ? "hidden" : undefined }}>
           <div className="flex items-center justify-center gap-1.5">
             <span className="w-1.5 h-1.5 rounded-full" style={{ background: "#22c55e", boxShadow: "0 0 6px rgba(34,197,94,0.7)" }} aria-hidden />
-            <span className="text-[11px] font-extrabold uppercase tracking-[0.14em]" style={{ color: "#6b7280" }}>{lesson.outputInRail && !lesson.pyMachine ? "Output" : "Live preview"}</span>
+            <span className="text-[11px] font-extrabold uppercase tracking-[0.14em]" style={{ color: "#6b7280" }}>{activityRail ? "Activity" : lesson.outputInRail && !lesson.pyMachine ? "Output" : "Live preview"}</span>
           </div>
           {previewSlot}
-        </div>
+        </div>}
 
         {/* 4 — machine lessons: the STANDARD rail bottom nav (same bar as the
             Robo / Hawkeye / maths rail in SproutSidebar: ← · one action · →,

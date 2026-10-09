@@ -164,10 +164,20 @@
                 "Without looking at the excerpt, write one sentence: How do plants make food?",
                 "Your teacher writes one too, without showing you.",
                 "Swap and compare: same words? Same facts?",
-                "Check both against the excerpt."
+                "Check both against the excerpt on the next slide."
               ]
             },
             "teacherNote": "Write your sentence honestly and quickly; don't aim to be wrong."
+          },
+          {
+            "type": "unplugged",
+            "explainer": {
+              "term": "The source",
+              "text": "Check both sentences against this excerpt. Which sentence backs each fact?",
+              "diagram": "qm-source-sheet",
+              "layout": "wide"
+            },
+            "teacherNote": "This is the same excerpt the check step uses; print it if the class works on paper."
           },
           {
             "type": "example",
@@ -202,12 +212,12 @@
         "beats": [
           {
             "type": "question",
-            "caption": "Riya wrote `answer = ai.ask(q)` with no `await`, then printed `answer`. What happened?",
-            "reveal": "Without await the AI function never runs, so no request is sent. Python prints an object and only warns.",
+            "caption": "Riya wrote `answer = ai.ask(q)` with no `await`. What happened to her request?",
+            "reveal": "Without await the AI function never runs, so no request is sent.",
             "options": [
-              { "label": "Python stopped with an error message", "correct": false, "feedback": "Python only warned; it didn't stop.", "misconception": "thinks a missing await raises an error" },
-              { "label": "An object printed and no request was sent", "correct": true, "feedback": "Right. The AI function never ran." },
-              { "label": "The request was sent but the reply came late", "correct": false, "feedback": "Nothing was sent, so nothing could be late.", "misconception": "thinks the request starts without await" }
+              { "label": "It was sent, and the reply was saved in answer", "correct": false, "feedback": "Without await nothing is sent, so there is no reply to save.", "misconception": "treats await as optional decoration" },
+              { "label": "It was never sent: the AI function didn't run", "correct": true, "feedback": "Right. Without await, nothing is asked. Step 7 shows what a program like this prints." },
+              { "label": "It was sent, but the reply came back late", "correct": false, "feedback": "Nothing was sent, so nothing could be late.", "misconception": "thinks the request starts without await" }
             ]
           },
           {
@@ -433,8 +443,7 @@
             "explainer": {
               "term": "What you did today",
               "text": "From your own work in this lesson.",
-              "diagram": "qm-l1-recap",
-              "layout": "wide"
+              "diagram": "qm-l1-recap"
             }
           },
           {

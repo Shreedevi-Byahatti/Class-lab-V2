@@ -1,6 +1,6 @@
 import type { ComponentType, ReactNode } from "react";
 import { useStore } from "@/store";
-import { composeRecap, labFor } from "@/lib/agent/quizMasterLab";
+import { composeRecap, labFor, SCIENCE_EXCERPT_V01 } from "@/lib/agent/quizMasterLab";
 import { BLOCK_PURPLE, SENSE_TEAL, OPEN_GREEN, COVER_RED, INK, SUB } from "./LessonDiagrams";
 
 /**
@@ -212,6 +212,27 @@ function PaperExample() {
   );
 }
 
+/* step 4 · the source sheet — the SAME excerpt step 6 checks against, so the
+   paper activity never sends the class forward to find it */
+function SourceSheet() {
+  const x = SCIENCE_EXCERPT_V01;
+  return (
+    <Wrap w={600}>
+      <Card bg="#fffdf6" border="#e7dcc0">
+        <div style={{ fontSize: 12, fontWeight: 800, color: INK, marginBottom: 6 }}>{x.title}</div>
+        <ol style={{ margin: 0, padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: 3 }}>
+          {x.sentences.map((s, i) => (
+            <li key={i} style={{ display: "flex", gap: 8, fontSize: 13, lineHeight: 1.35, color: INK }}>
+              <b style={{ width: 18, flexShrink: 0, color: SUB }}>{i + 1}</b>
+              <span>{s}</span>
+            </li>
+          ))}
+        </ol>
+      </Card>
+    </Wrap>
+  );
+}
+
 /* step 9 · what you did today — composed from THIS learner's saved evidence */
 function L1Recap({ projectId }: { projectId?: string }) {
   const state = useStore((s) => (projectId ? s.projects[projectId]?.agentLab : undefined));
@@ -226,6 +247,7 @@ function L1Recap({ projectId }: { projectId?: string }) {
   );
   return (
     <Wrap w={640}>
+      <div style={{ fontSize: 11.5, color: SUB }}>Filled in only from the steps you finished.</div>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         {row("I called an AI from my code.", r.firstRun)}
         {row("I asked again.", r.repeat)}
@@ -250,5 +272,6 @@ export const QUIZ_MASTER_DIAGRAMS: Record<string, ComponentType<{ projectId?: st
   "qm-three-routes": ThreeRoutes,
   "qm-careful-cases": CarefulCases,
   "qm-paper-example": PaperExample,
+  "qm-source-sheet": SourceSheet,
   "qm-l1-recap": L1Recap,
 };

@@ -100,8 +100,8 @@ import { getPyodide, isPyodideReady, runPython, gradeSolution, uint8ToBase64, ui
 import { sheetCheck, errorHint, type PyRun, type SheetGoal } from "@/components/workspace/PySheet";
 import { getCassette } from "@/lib/agent/cassettes";
 import { devCassette } from "@/lib/agent/devFixtures";
-import { agentGate, cardById, hashText, labFor, milestoneKey, precheckFor, questionSource, runBlock, type AgentPanelKind, type AgentRunRecord } from "@/lib/agent/quizMasterLab";
-import { AgentLabPanel } from "@/components/workspace/AgentLabPanel";
+import { agentGate, cardById, hashText, labFor, milestoneKey, precheckFor, questionSource, runBlock, stepsLeftToShip, type AgentPanelKind, type AgentRunRecord } from "@/lib/agent/quizMasterLab";
+import { AgentCheckWorkspace, AgentLabPanel } from "@/components/workspace/AgentLabPanel";
 import { AgentSession } from "@/lib/agent/session";
 import { installAgentRuntime, uninstallAgentRuntime } from "@/lib/agent/runtime";
 import { shouldPersist } from "@/lib/runOutputs";
@@ -332,6 +332,13 @@ export function ProjectWorkspacePage() {
   // sanitises and caps — an image/pdf entry's base64 dataUrl never goes with it.
   useEffect(() => { setRunOutput(consoleEntries); }, [consoleEntries]);
   const [running, setRunning] = useState(false);
+  // Quiz Master: "Finish" on the last step with earlier steps still open.
+  const [qmFinishNotice, setQmFinishNotice] = useState<string | null>(null);
+  useEffect(() => {
+    if (!qmFinishNotice) return;
+    const t = window.setTimeout(() => setQmFinishNotice(null), 9000);
+    return () => window.clearTimeout(t);
+  }, [qmFinishNotice]);
   // Gate Run on hydration: after a reload the editor is interactive long before
   // the Output files are restored, and a program that opens one then fails with
   // FileNotFoundError on inputs that were only moments away.
@@ -1743,6 +1750,19 @@ export function ProjectWorkspacePage() {
   // arrived.
   const [stateReady, setStateReady] = useState(false);
 
+  // Quiz Master: each step starts with a clean console. Output from an earlier
+  // step (the debug step's deliberately wrong reply, old warnings) must not sit
+  // beside later teaching. The first render is skipped so a load-time warning
+  // (e.g. saved files failing to load) is never wiped.
+  const qmPrevTaskRef = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    const cur = project?.currentTaskId;
+    const prev = qmPrevTaskRef.current;
+    qmPrevTaskRef.current = cur;
+    if (!labFor(projectId) || prev === undefined || prev === cur) return;
+    setOutput([]);
+  }, [project?.currentTaskId, projectId]);
+
   // comic-code (outputInRail): mirror a freshly GENERATED image (hero.png /
   // strip.png) into the Output rail, so an AI-image step SHOWS its result there,
   // like a code step shows its run output. Baseline the existing assets once
@@ -2109,6 +2129,9 @@ export function ProjectWorkspacePage() {
       ?? lesson.tasks.find((t) => t.id === project?.currentTaskId && (t as { agentPanel?: string }).agentPanel))
     : undefined;
   const qmPanelKind = (qmPanelTask as { agentPanel?: AgentPanelKind } | undefined)?.agentPanel;
+  const qmCodeTabOpen = !!qmLabCfg && !!lesson?.tasks.some((t) => t.id === activeTabId);
+  const qmConsoleVisible = qmCodeTabOpen;
+  const qmCheckMode = qmCodeTabOpen && qmPanelKind === "check" && activeTabId === qmPanelTask?.id;
   const qmOnAccepted = () => {
     if (!qmPanelTask) return;
     stopTimer(projectId, qmPanelTask.id);
@@ -2564,7 +2587,23 @@ export function ProjectWorkspacePage() {
               const idx = lesson.tasks.findIndex((x) => x.id === t.id);
               const nextT = lesson.tasks[idx + 1];
               if (nextT) selectTask(nextT.id);
-              else { markProjectComplete(projectId); void saveProject(projectId).finally(() => navigate("/portfolio")); }
+              else {
+                // Quiz Master lessons ship only when every step is done: the
+                // last slide's Finish must not put a lesson with skipped
+                // coding steps into the portfolio. Other codeLab lessons keep
+                // their existing behaviour (a separate, platform-wide decision).
+                const left = labFor(projectId)
+                  ? stepsLeftToShip(lesson.tasks.map((x) => x.id), useStore.getState().projects[projectId]?.completedTaskIds ?? [])
+                  : [];
+                const open = lesson.tasks.filter((x) => left.includes(x.id));
+                if (open.length) {
+                  setQmFinishNotice(`Not finished yet: ${open.length} step${open.length === 1 ? "" : "s"} still to do. Taking you to Step ${lesson.tasks.indexOf(open[0]!) + 1}: ${open[0]!.title}.`);
+                  selectTask(open[0]!.id);
+                  setActiveTabId(PSEUDO_TAB.concepts);
+                  return;
+                }
+                markProjectComplete(projectId); void saveProject(projectId).finally(() => navigate("/portfolio"));
+              }
             }
           } else {
             setActiveTabId(PSEUDO_TAB.applab);
@@ -3059,7 +3098,14 @@ export function ProjectWorkspacePage() {
         />
       )}
       <div className="flex-1 min-w-0 flex flex-col relative">
-        <div className="flex-1 min-h-0 flex flex-col">
+        {qmFinishNotice && (
+          <div role="status" data-testid="qm-finish-notice" className="absolute left-1/2 top-3 z-[70] -translate-x-1/2 rounded-xl px-4 py-2 text-[13px] font-bold shadow-lg"
+            style={{ background: "#fff7ed", color: "#9a3412", border: "1px solid #fed7aa", maxWidth: "90%" }}>
+            {qmFinishNotice}
+            <button type="button" onClick={() => setQmFinishNotice(null)} className="ml-3 underline">OK</button>
+          </div>
+        )}
+        <div className="flex-1 min-h-0 flex flex-col" style={qmCheckMode ? { flex: "0 0 auto", height: 172 } : undefined}>
           <EditorTabs
             projectId={projectId}
             /* Block steps: the blocks own the code, so hide the editable file tabs
@@ -3122,6 +3168,23 @@ export function ProjectWorkspacePage() {
             teacherNote={(() => { const t = lesson.tasks.find((x) => x.id === activeTabId) as { stepType?: string; teacherNote?: string } | undefined; return t?.stepType === "create" ? undefined : t?.teacherNote; })()}
           />
         </div>
+        {/* Quiz Master check step: the claim, the source and the verdict are the
+            main activity after Run, so they take the main area under the code. */}
+        {qmCheckMode && qmPanelTask && qmLabCfg && (
+          <div key={`check-${qmPanelTask.id}`} className="flex-1 min-h-0 overflow-y-auto" style={{ borderTop: "1px solid #e6e3f0" }}>
+            <AgentCheckWorkspace projectId={projectId} taskId={qmPanelTask.id} lab={qmLabCfg} onAccepted={qmOnAccepted} onNext={qmOnNext} />
+          </div>
+        )}
+        {/* Quiz Master: the console docks under the editor, shown only while a
+            code file is open (never beside teaching, quizzes or the recap). */}
+        {qmConsoleVisible && (
+          <div data-testid="qm-console" className="shrink-0 flex flex-col" style={{ height: qmCheckMode ? 108 : 176, borderTop: "1px solid var(--ctp-surface0)", background: "var(--panel-bg)" }}>
+            <div className="shrink-0 px-3 pt-1.5 text-[11px] font-extrabold uppercase tracking-[0.14em]" style={{ color: "var(--ctp-subtext0)" }}>Console</div>
+            <div className="flex-1 min-h-0">
+              <ConsolePanel aiHelpOff={qmAiHelpOff} entries={consoleEntries} onClear={() => setOutput([])} emptyHint="Press Run. What your program prints shows up here." />
+            </div>
+          </div>
+        )}
         {/* Notes/Console drawer, restored for codeLab too (the console at the
          *  bottom is the familiar coding spot; it also keeps a collapsed cell in
          *  the rail). Hidden only on the BlockLab tab (kids dropping blocks don't
@@ -3302,6 +3365,7 @@ export function ProjectWorkspacePage() {
           // Machine lessons: nothing live off the BlockLab canvas, so the rail
           // shows the whole-lesson step list there, like every other rail.
           railIdle={!!lesson.pyMachine && !(isPyBlocksStep && activeTabId === PSEUDO_TAB.applab)}
+          activityRail={qmLabCfg ? (qmPanelKind ? "panel" : "empty") : undefined}
           previewSlot={
             lesson.runtime === "web" ? (
               <PhonePreview ref={phonePreviewRef} onMessage={appendPreviewMsg} storageKey={projectId} explainReload={explainReload} />
@@ -3309,6 +3373,28 @@ export function ProjectWorkspacePage() {
               // Always mounted (PyBlockLab portals the sheet in); hidden while the
               // rail is idle, when the step list fills the rail instead.
               <div ref={setPySheetSlot} className="mt-1 relative flex-1 min-h-[300px] flex flex-col" style={{ borderRadius: 12, overflow: "hidden", border: "1px solid #e6e3f0" }} />
+            ) : qmLabCfg ? (
+              // Quiz Master lab: the rail holds the CURRENT step's activity only
+              // (cards, prediction, results, investigation). The console lives
+              // under the editor, and the check step's reading/verdict work lives
+              // in the main area (qmCheckMode).
+              qmPanelKind && qmPanelTask ? (
+                <div
+                  key={qmPanelTask.id /* per step: fresh local panel state AND scroll back to the top */}
+                  className="mt-1 flex-1 min-h-0 overflow-y-auto"
+                  style={{ background: "#faf9fe", borderRadius: 12, border: "1px solid #e6e3f0" }}
+                >
+                  <AgentLabPanel
+                    projectId={projectId}
+                    taskId={qmPanelTask.id}
+                    kind={qmPanelKind}
+                    lab={qmLabCfg}
+                    onAccepted={qmOnAccepted}
+                    onNext={qmOnNext}
+                    checkInMain
+                  />
+                </div>
+              ) : <></>
             ) : lesson.outputInRail ? (
               // comic-code: the run output console sits in the pinned band where a
               // web lesson shows its phone preview, so the code rail matches planner.
@@ -3316,27 +3402,11 @@ export function ProjectWorkspacePage() {
               // (100vh-420 ≥ 426 from ~846px viewports up, i.e. unchanged there),
               // shrinking to 300px on short laptops so the step instructions above
               // never collapse. ConsolePanel scrolls internally either way.
-              <div className="mt-1 flex flex-col" style={{ height: qmPanelKind ? "clamp(420px, calc(100vh - 230px), 760px)" : "clamp(300px, calc(100vh - 420px), 426px)", borderRadius: 12, overflow: "hidden", border: "1px solid #e6e3f0" }}>
+              <div className="mt-1 flex flex-col" style={{ height: "clamp(300px, calc(100vh - 420px), 426px)", borderRadius: 12, overflow: "hidden", border: "1px solid #e6e3f0" }}>
                 {railPdfChip}
                 {railArtCard && <ArtCheckCard card={railArtCard} {...artHandlers} />}
-                {qmPanelKind && qmPanelTask && qmLabCfg && (
-                  <div
-                    key={qmPanelTask.id /* per step: fresh local panel state AND scroll back to the top */}
-                    className="min-h-0 overflow-y-auto"
-                    style={{ flex: "1 1 auto", background: "#faf9fe" }}
-                  >
-                    <AgentLabPanel
-                      projectId={projectId}
-                      taskId={qmPanelTask.id}
-                      kind={qmPanelKind}
-                      lab={qmLabCfg}
-                      onAccepted={qmOnAccepted}
-                      onNext={qmOnNext}
-                    />
-                  </div>
-                )}
-                <div className={qmPanelKind ? "shrink-0" : "flex-1 min-h-0"} style={qmPanelKind ? { height: 150 } : undefined}>
-                  <ConsolePanel aiHelpOff={qmAiHelpOff} entries={consoleEntries} onClear={() => setOutput([])} emptyHint="Make a picture or run your code, and it shows up here." fillWidth />
+                <div className="flex-1 min-h-0">
+                  <ConsolePanel entries={consoleEntries} onClear={() => setOutput([])} emptyHint="Make a picture or run your code, and it shows up here." fillWidth />
                 </div>
               </div>
             ) : undefined

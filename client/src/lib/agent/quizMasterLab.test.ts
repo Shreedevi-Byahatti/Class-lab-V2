@@ -18,6 +18,7 @@ import {
   milestoneKey,
   predictionLocked,
   runBlock,
+  stepsLeftToShip,
   type AgentLabState,
   type AgentRunRecord,
   type CheckEntry,
@@ -336,6 +337,14 @@ test("checks are never capped: they are bounded by the lesson's keyed replies, n
   const checks = Array.from({ length: 60 }, (_, i) => check({ id: `k${i}`, ts: i }));
   assert.equal(capAgentLab({ checks }).checks!.length, 60);
   assert.equal(mergeAgentLab({ checks }, undefined)!.checks!.length, 60);
+});
+
+// ── Shipping gate (second review, finding 9) ────────────────────────────────
+test("ship gate: Finish ships only when every step is complete, and names what is left in order", () => {
+  const ids = ["a", "b", "c", "d"];
+  assert.deepEqual(stepsLeftToShip(ids, ["d", "a"]), ["b", "c"]);
+  assert.deepEqual(stepsLeftToShip(ids, ["a", "b", "c", "d"]), []);
+  assert.deepEqual(stepsLeftToShip(ids, []), ids);
 });
 
 test("milestones merge by key and keep the EARLIER achievement; check milestones survive", () => {
