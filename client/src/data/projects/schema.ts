@@ -1200,7 +1200,10 @@ export const DoodleConfig = z
      *  card back out so they can draw the one the step asked for. */
     confirmAdd: z.object({ classId: z.string().min(1), question: z.string().min(1).max(60),
       /** picture answers instead of Yes / Not yet ("▽ Yes, down" / "△ No, up") */
-      yes: z.string().min(1).max(24).optional(), no: z.string().min(1).max(24).optional() }).strict().optional(),
+      yes: z.string().min(1).max(24).optional(), no: z.string().min(1).max(24).optional(),
+      /** the direction the question asks about: a "yes" on a drawing that
+       *  clearly points another way (lib/doodle/direction.ts) is refused */
+      direction: z.enum(["up", "down", "left", "right"]).optional() }).strict().optional(),
     /** learn, save-only: Concy's new-kind cards (a pack) the child may put in
      *  a tray, and how many new cards of `classId` this lesson needs (Lesson 5,
      *  "Teach a new kind"). `label` names them for the child. */

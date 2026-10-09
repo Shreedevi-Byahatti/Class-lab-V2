@@ -20,7 +20,7 @@ import { DOODLE_LESSON_ORDER } from "@/lib/doodleWorld";
 import { BIG, CARD, GHOST, GREEN, INK, MUTED, Pill, PixelThumb, cardPixels, type Apply, type ModeProps } from "./DoodleBenchKit";
 
 const STATUS: Record<TrickyStatus, { text: string; tone: string; bg: string }> = {
-  tricky: { text: "🤔 Still tricky", tone: "#9a3412", bg: "#ffedd5" },
+  tricky: { text: "🤔 Tricky", tone: "#9a3412", bg: "#ffedd5" },
   fixed: { text: "✅ Fixed", tone: "#065f46", bg: "#d1fae5" },
   outside: { text: "🚫 Not one of its shapes", tone: "#374151", bg: "#e5e7eb" },
 };

@@ -585,6 +585,8 @@ function ConceptBeatsCore({
               onResolved={() => setSolved(true)}
               onFeedback={setFeedback}
               projectId={projectId}
+              stepKey={taskId}
+              balanced={requireAllAnswers}
             />
           ) : beat.recipe ? (
             <div className="h-full w-full grid place-items-center overflow-y-auto py-2 thin-scroll">
@@ -1632,9 +1634,17 @@ export function QuestionPanel({
   onResolved,
   onFeedback,
   projectId,
+  stepKey,
+  balanced = false,
 }: {
   beat: LessonTheoryBeat;
   beatIndex: number;
+  /** The quiz step's id: with the lesson id, seeds where the correct answer
+   *  starts in a `balanced` quiz (see `order` below). */
+  stepKey?: string;
+  /** Rotate the correct answer through the positions (strict-order lessons:
+   *  Teach the Machine). Every other lesson keeps its exact order. */
+  balanced?: boolean;
   /** Durable prior answer for this exact question (null if never answered). */
   saved: QuizAnswer | null;
   onAnswer: (beatIndex: number, optionIndex: number, correct: boolean, attempt: number, revealed: boolean) => void;
@@ -1684,6 +1694,28 @@ export function QuestionPanel({
     // nothing to hide, and a prediction ladder ("1/2 · more than half · less
     // than half") reads as nonsense out of order.
     if (isCommit) return arr;
+    // BALANCED quizzes (strict-order lessons: Teach the Machine) place the correct answer by
+    // ROTATION through the positions, question by question, from an offset
+    // seeded by the step: no quiz where every answer sits in one slot, no
+    // three in a row. The plain shuffle below put 35 of these 72 answers in
+    // the last slot (it reads the low bits of an LCG, which cycle fast). Only
+    // the display moves; saved.picked stays an ORIGINAL index. Every other
+    // lesson keeps its exact order.
+    const right = opts.map((o, i) => (o.correct ? i : -1)).filter((i) => i >= 0);
+    if (balanced && right.length === 1 && n > 1) {
+      let h = 2166136261;
+      const key = `${projectId ?? ""}#${stepKey ?? beat.caption ?? ""}`;
+      for (let k = 0; k < key.length; k++) h = Math.imul(h ^ key.charCodeAt(k), 16777619) >>> 0;
+      const wrong = arr.filter((i) => i !== right[0]);
+      let r = h;
+      for (let i = wrong.length - 1; i > 0; i--) {
+        r = (Math.imul(r, 1664525) + 1013904223) >>> 0;
+        const j = Math.floor((r / 4294967296) * (i + 1));
+        [wrong[i], wrong[j]] = [wrong[j], wrong[i]];
+      }
+      wrong.splice((h + beatIndex) % n, 0, right[0]);
+      return wrong;
+    }
     const q = `${beat.caption ?? ""}#${beatIndex}`;
     let seed = 2166136261;
     for (let k = 0; k < q.length; k++) seed = Math.imul(seed ^ q.charCodeAt(k), 16777619) >>> 0;
@@ -1693,7 +1725,7 @@ export function QuestionPanel({
       [arr[i], arr[j]] = [arr[j], arr[i]];
     }
     return arr;
-  }, [beat.caption, beatIndex, opts.length, isCommit]);
+  }, [beat.caption, beatIndex, opts, isCommit, balanced, projectId, stepKey]);
   const chosenOpt = chosen != null ? opts[chosen] : null;
   const gotItRight = !!chosenOpt?.correct;
   // A commit locks on the pick itself: one tap, recorded, move on.

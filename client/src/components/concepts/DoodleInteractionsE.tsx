@@ -30,7 +30,7 @@ const INK = "#2e1065";
 const MUTED = "#5b5372";
 const CARD: CSSProperties = { background: "#fff", borderRadius: 16, border: "2px solid #e9e2f7", padding: 12 };
 const SHAPE: Record<string, string> = { circle: "⭕ Circle", triangle: "🔺 Triangle" };
-const STATUS: Record<string, string> = { tricky: "🤔 Still tricky", fixed: "✅ Fixed", outside: "🚫 Not one of its shapes" };
+const STATUS: Record<string, string> = { tricky: "🤔 Tricky", fixed: "✅ Fixed", outside: "🚫 Not one of its shapes" };
 
 /* ── the Tricky List tour ──────────────────────────────────────────────── */
 type TourEntry = { id: string; pixels: Float32Array | null; said: string | null; status: string; sample?: true };

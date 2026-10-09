@@ -1362,7 +1362,7 @@
         },
         {
           "kind": "search",
-          "label": "Held-out tests"
+          "label": "Saved tests"
         }
       ]
     },
@@ -2560,11 +2560,11 @@
     },
     "doodle-ref-l9-my-tricky-list-0": {
       "title": "Different statuses tell different stories",
-      "body": "Still tricky, fixed and outside the groups are not the same.",
+      "body": "Tricky, fixed and outside the groups are not the same.",
       "cards": [
         {
           "kind": "question",
-          "label": "Still tricky"
+          "label": "Tricky"
         },
         {
           "kind": "check",
@@ -2728,7 +2728,7 @@
     },
     "doodle-ref-l8-paper-event-game-0": {
       "title": "Get the paper ready",
-      "body": "Make Circle/clap and Triangle/wave cards. Add a cloud picture.",
+      "body": "Make two cards: Circle means clap, Triangle means wave. Add a cloud picture.",
       "cards": [
         {
           "kind": "paper",
@@ -3152,7 +3152,7 @@
           "cards": [
             {
               "kind": "machine",
-              "label": "Same AI"
+              "label": "Four tries"
             }
           ],
           "choices": [
@@ -4184,9 +4184,10 @@
       ]
     },
     "l9-evidence-talk": {
-      "title": "Explain your fresh result",
-      "evidence": "fresh-after-friend",
-      "question": "What can this fresh test support?",
+      "title": "Explain your discovery",
+      "evidence": "starred",
+      "fallbackEvidence": "fresh-after-friend",
+      "question": "What can this result support?",
       "choices": [
         "A claim about this drawing and answer",
         "A promise about every future guest",
@@ -4195,7 +4196,7 @@
       "answer": 0,
       "feedback": [
         "Show this actual result and explain your check.",
-        "A fresh test still tells us about one drawing.",
+        "One result still tells us about one drawing.",
         "Guess did not change its teaching collection."
       ]
     }

@@ -10,7 +10,7 @@ import type { DoodleWorld } from '@/lib/doodle/fold';
 
 type Card={kind:string;label:string};
 type Scene={record?:"audit"|"plan"|"star";title:string;body:string;cards:Card[];choices?:string[];answer?:number|number[];feedback?:string[];resultCards?:Card[];resultBody?:string};
-type Activity={steps?:Scene[];select?:boolean;order?:string[];title?:string;evidence?:string;trays?:boolean;count?:boolean;hypothesis?:boolean;comparison?:boolean;question?:string;choices?:string[];answer?:number;feedback?:string[];hypotheses?:string[];completion?:string};
+type Activity={steps?:Scene[];select?:boolean;order?:string[];title?:string;evidence?:string;fallbackEvidence?:string;trays?:boolean;count?:boolean;hypothesis?:boolean;comparison?:boolean;question?:string;choices?:string[];answer?:number;feedback?:string[];hypotheses?:string[];completion?:string};
 const scenes=data.scenes as Record<string,Scene>;
 const activities=data.activities as Record<string,Activity>;
 const symbols:Record<string,string>={pencil:'M5 19l1-5L17 3l4 4L10 18Z M14 6l4 4',paper:'M6 3h13v18H6Z M3 6h5 M3 11h5 M3 16h5 M11 8h5 M11 12h5 M11 16h4',people:'M4 21v-4q0-4 4-4t4 4v4 M15 13q5 0 5 5v3 M5 7a3 3 0 1 0 6 0a3 3 0 1 0-6 0 M16 4a3 3 0 0 1 0 6',search:'M15 15l7 7 M3 9a6 6 0 1 0 12 0a6 6 0 1 0-12 0',check:'M3 12l6 6L21 5',different:'M4 8h16 M4 16h16 M16 3L8 21',swap:'M3 7h18l-5-5 M21 17H3l5 5',tag:'M3 3h8l10 10-8 8L3 11Z M7 7h.1',arrow:'M3 12h18l-7-7 M21 12l-7 7',question:'M7 7a5 5 0 0 1 10 0c0 4-5 3-5 8 M12 20h.1'};
@@ -82,7 +82,7 @@ export function ReferenceActivity({activityId,world,projectId,onDone,onReset,onM
   return <section className="play-stage reference-practice" data-testid="reference-practice">
    <PlayPrompt done={index} total={order.length}>{a.title}</PlayPrompt><div className="reference-space">
     <div className="reference-order">{order.map((v,i)=><span key={v}>{i<index?`${i+1}. ${v}`:`${i+1}. ?`}</span>)}</div>
-    <p className="reference-explanation">Tap the action that comes next.</p>
+    {index<order.length&&<p className="reference-explanation">Tap the action that comes next.</p>}
     <div className="reference-choices">{[...order].reverse().map(v=>{
      const pos=order.indexOf(v),placed=pos<index;
      return <ActivityChoice key={v} label={v} selected={placed||selected.includes(pos)} verdict={placed?'correct':verdict} disabled={placed||solved} onClick={()=>{
@@ -95,7 +95,12 @@ export function ReferenceActivity({activityId,world,projectId,onDone,onReset,onM
    </div>
   </section>;
  }
- const trials=[...world.trialsByModel.values()].flat().filter(t=>t.lessonId===projectId&&t.taskId===a.evidence).sort((x,y)=>x.at-y.at);
+ // evidence:"starred" = the drawing the child starred on their Tricky List, with its latest real
+ // result (any lesson); with nothing starred, this lesson's `fallbackEvidence` step instead.
+ const allTrials=[...world.trialsByModel.values()].flat();
+ const starred=a.evidence==='starred'?world.tricky.filter(e=>e.owner==='mine'&&e.starred).flatMap(e=>{const t=allTrials.filter(t=>t.cardId===e.cardId).sort((x,y)=>y.at-x.at)[0];return t?[t]:[];}):[];
+ const evidenceTask=a.evidence==='starred'?a.fallbackEvidence:a.evidence;
+ const trials=starred.length?starred:allTrials.filter(t=>t.lessonId===projectId&&t.taskId===evidenceTask).sort((x,y)=>x.at-y.at);
  const chosen=trials.find(t=>t.id===row),matches=trials.filter(t=>t.judgment==='matches').length;
  const taught=world.currentDataset;
  const teaching=taught?taught.cardIds.flatMap(id=>{const c=world.cards.get(id);return c?[{card:c,label:taught.labels[id]}]:[]}):trayCards(world).map(card=>({card,label:card.intendedClassId}));
