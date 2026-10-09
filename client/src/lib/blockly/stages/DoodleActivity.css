@@ -372,7 +372,7 @@
 
 .reference-comparison{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 24px;border-bottom:3px solid #ded4ef;font-size:18px}.reference-comparison p{margin:0}
 
-.reference-teach-tray{width:clamp(160px,22vw,270px);padding:16px;border:2px solid #e5def1;border-radius:20px;background:#fff}.reference-teach-tray h3{font-size:22px;text-align:center;margin-bottom:12px}.reference-kind-workspace{display:flex;align-items:center;justify-content:center;gap:32px;flex-wrap:wrap}.reference-kind-workspace p{font-size:18px;margin-bottom:12px}.reference-kind-workspace .play-button{margin-top:16px}.reference-review{padding:0 20px 20px;overflow:auto}.reference-review-trays{margin:auto 0;width:100%;padding:20px 0}.reference-direction{display:flex;flex-direction:column;align-items:center;gap:8px}.reference-direction .reference-shape{width:65px;height:65px}
+.reference-teach-tray{width:clamp(160px,calc((100% - 174px) / 2),270px);padding:16px;border:2px solid #e5def1;border-radius:20px;background:#fff}.reference-teach-tray h3{font-size:22px;text-align:center;margin-bottom:12px}.reference-kind-workspace{display:flex;align-items:center;justify-content:center;gap:32px;flex-wrap:wrap}.reference-kind-workspace p{font-size:18px;margin-bottom:12px}.reference-kind-workspace .play-button{margin-top:16px}.reference-review{padding:0 20px 20px;overflow:auto}.reference-review-trays{margin:auto 0;width:100%;padding:20px 0}.reference-direction{display:flex;flex-direction:column;align-items:center;gap:8px}.reference-direction .reference-shape{width:65px;height:65px}
 
 .reference-symbol svg{width:90px;height:90px}.reference-machine{width:clamp(100px,12vw,148px);height:clamp(100px,12vw,148px)}
 
@@ -428,7 +428,7 @@
 .reference-plan-summary .play-shape{width:56px;height:56px}
 .reference-plan-summary img{width:100%;max-width:280px;border-radius:16px}
 .reference-sneaky-trays>section{flex:1;min-width:0;background:#fff;border:2px solid #e7dff5;border-radius:18px;padding:16px}
-.reference-sneaky-trays h3{text-align:center;margin:0 0 12px;font-size:20px}
+.reference-sneaky-trays h3{text-align:center;margin:0 0 12px;font-size:20px}.reference-sneaky-trays .reference-thumbs{gap:10px}
 .reference-thumbs button{padding:4px;border-radius:12px;border:2px solid transparent;background:white}
 .reference-thumbs button[aria-pressed=true]{border-color:#7c3aed;background:#eee7ff}
 .reference-result-card{display:flex;flex-direction:column;align-items:center;gap:12px;padding:12px}

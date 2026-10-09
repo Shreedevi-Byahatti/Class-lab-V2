@@ -332,6 +332,8 @@ function TestMode({ config, ledger, world, apply, a, b, classOrder, classOf, win
   const [strokes, setStrokes] = useState<Stroke[]>([]);
   const [drawingReady, setDrawingReady] = useState(false);
   const [directionChecked,setDirectionChecked]=useState(false);
+  // the direction refusal replaces the question in place (a floating note covered "Change my drawing")
+  const [dirNote,setDirNote]=useState<string|null>(null);
   const [gate, setGate] = useState<GateState>({ ...GATE_INITIAL, listening: true });
   const [verdict, setVerdict] = useState<Verdict | null>(null);
   const [relabel, setRelabel] = useState(false);
@@ -356,7 +358,7 @@ function TestMode({ config, ledger, world, apply, a, b, classOrder, classOf, win
   const aiIn = ai === "Your AI" ? "your AI" : ai; // mid-sentence
   // config.tricky: wrong tries in this step still waiting for a decision
   const pending = config.tricky && model ? undecidedWrongTries(world.trialsByModel.get(model.id) ?? [], taskId, world.trickyDecided) : [];
-  const newTry = () => { setDirectionChecked(false); setDrawingReady(false); setVerdict(null); setDeclared(null); setPredicted(undefined); setHintText(null); setGate((g) => reduceGate(g, { type: "strokes-changed" }).state); };
+  const newTry = () => { setDirectionChecked(false); setDirNote(null); setDrawingReady(false); setVerdict(null); setDeclared(null); setPredicted(undefined); setHintText(null); setGate((g) => reduceGate(g, { type: "strokes-changed" }).state); };
 
   useEffect(() => { win(judged >= need && pending.length === 0); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [judged, pending.length]);
 
@@ -465,8 +467,8 @@ function TestMode({ config, ledger, world, apply, a, b, classOrder, classOf, win
           {!drawingReady ? <><GuessWindow label={ai}/><button type="button" className="play-button" disabled={blank} onClick={() => setDrawingReady(true)}>Drawing ready →</button></> : !verdict ? <>
             {config.declare && <div className="activity-actions">{declareBtn(a.id, `${a.emoji} ${a.label}`)}{declareBtn(b.id, `${b.emoji} ${b.label}`)}{declareBtn("outside", "Something else")}</div>}
             {slotNote && <div role="status">{slotNote}</div>}
-            {config.directions && !directionChecked && <div className="reference-direction"><ReferencePicture kind={config.directions[judged]==="down"?"down":"right"}/><p>Does your drawing point {config.directions[judged]==="down"?"down":"a different way"}?</p><button className="play-button" onClick={()=>{const want=config.directions![judged];const seen=triangleDirection(pixels);if(seen&&(want==="down"?seen!=="down":seen==="up")){setNote(want==="down"?`This one points ${seen}. Redraw it pointing down.`:"This one points up. Redraw it pointing a new way.");return;}setNote(null);setDirectionChecked(true);}}>Yes, I checked the direction</button><button className="play-link" onClick={()=>{setStrokes([]);newTry();}}>No, redraw it</button></div>}
-            {needPredict ? <PictureChoices onPick={setPredicted}/> : <>{config.predict && <PredictionToken value={predicted}/>}<button type="button" data-testid="doodle-guess" className="play-button" disabled={!slotOpen || (!!config.directions && !directionChecked)} onClick={guess}>Guess!</button></>}
+            {config.directions && !directionChecked && <div className="reference-direction"><ReferencePicture kind={config.directions[judged]==="down"?"down":"right"}/><p role={dirNote?"status":undefined} style={dirNote?{color:"#9a3412",fontWeight:800}:undefined}>{dirNote ?? `Does your drawing point ${config.directions[judged]==="down"?"down":"a different way"}?`}</p><button className="play-button" onClick={()=>{const want=config.directions![judged];const seen=triangleDirection(pixels);if(seen&&(want==="down"?seen!=="down":seen==="up")){setDirNote(want==="down"?`This one points ${seen}. Redraw it pointing down.`:"This one points up. Redraw it pointing a new way.");return;}setDirNote(null);setDirectionChecked(true);}}>Yes, I checked the direction</button><button className="play-link" onClick={()=>{setStrokes([]);newTry();}}>No, redraw it</button></div>}
+            {needPredict ? <PictureChoices onPick={setPredicted}/> : config.directions && !directionChecked ? null : <>{config.predict && <PredictionToken value={predicted}/>}<button type="button" data-testid="doodle-guess" className="play-button" disabled={!slotOpen} onClick={guess}>Guess!</button></>}
             <button type="button" className="play-link" onClick={newTry}>Change my drawing</button>
           </> : <div className="activity-question" data-testid="doodle-verdict">
             {config.predict && <PredictionToken value={predicted}/>}<GuessWindow label={ai} answer={verdict.classId}/>
