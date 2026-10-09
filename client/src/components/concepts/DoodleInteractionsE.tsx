@@ -59,7 +59,7 @@ function TrickyTour({ onDone, projectId, owner }: Props & { owner: "concy" | "mi
   const shown = entries.find((e) => e.id === open);
   if (owner === "concy" && projectId === "doodle-l1-two-jobs") return <div className="play-stage" data-testid="doodle-tricky-tour">
     <PlayPrompt>{shown ? "A tricky drawing!" : "Open a tricky drawing"}</PlayPrompt>
-    {!real.length && <p className="scene-note">Concy's example — your list is empty.</p>}
+    {!real.length && <p className="scene-note">Your list is empty, so this is Concy's example.</p>}
     {!shown ? <div className="tricky-pictures">{entries.map((e,i)=><button type="button" className="tricky-picture" key={e.id} data-testid="doodle-tour-entry" aria-label={`Open card ${i+1}`} onClick={()=>{setOpen(e.id);setOpened(s=>new Set(s).add(e.id));}}><PixelThumb pixels={e.pixels} size={170} title={`Tricky drawing ${i+1}`}/><span>{opened.has(e.id) ? "✓ Opened" : "Open →"}</span></button>)}</div> : <div className="activity-card" data-testid="doodle-tour-open"><div className="drawing-paper"><PixelThumb pixels={shown.pixels} size={170} title="Tricky drawing"/></div><div className="activity-question"><GuessWindow answer={shown.said}/><strong>{shown.status === "outside" ? "Neither shape" : "Different!"}</strong>{shown.sample && <span>Concy drew a triangle.</span>}{entries.length>1 && <button type="button" className="play-link" onClick={()=>setOpen(null)}>Back to drawings</button>}</div></div>}
   </div>;
   const title = owner === "concy" ? "Concy's Tricky List" : "My Tricky List";

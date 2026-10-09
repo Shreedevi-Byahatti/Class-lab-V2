@@ -100,7 +100,7 @@ export function ReferenceActivity({activityId,world,projectId,onDone,onReset,onM
  const taught=world.currentDataset;
  const teaching=taught?taught.cardIds.flatMap(id=>{const c=world.cards.get(id);return c?[{card:c,label:taught.labels[id]}]:[]}):trayCards(world).map(card=>({card,label:card.intendedClassId}));
  const before=chosen&&a.comparison?[...world.trialsByModel.values()].flat().find(t=>t.lessonId===projectId&&t.taskId==='before'&&t.cardId===chosen.cardId):undefined;
- const resultName=(j:string)=>j==='matches'?'✓ Matched':j==='unclear'?'? Not sure':j==='no-result'?'? No answer':'≠ Did not match';
+ const resultName=(j:string)=>j==='matches'?'✓ Matched':j==='neither'?'🚫 Neither':j==='unclear'?'? Not sure':j==='no-result'?'? No answer':'≠ Did not match';
  const cardName=chosen?world.cards.get(chosen.cardId!)?.intendedClassId:null;
  const resultChoices=['Improved on this drawing','Still matched','Still did not match','Got worse on this drawing','Needs another look'];
  const outcome=before&&chosen?comparisonLabel(before.judgment,chosen.judgment):undefined;

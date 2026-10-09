@@ -2,7 +2,7 @@
   "id": "doodle-l5-mixed-up-tray",
   "thumbnail": "/tiny/doodle/l5-1.webp",
   "title": "Lesson 5 · Fix It!",
-  "subtitle": "More kinds of teaching cards make your AI better. Fix a Tricky List entry and stamp it.",
+  "subtitle": "Can a new kind of teaching card help your AI? Test before and after, and keep what really happened.",
   "ageBand": "1-2",
   "estimatedMinutes": 45,
   "stage": "doodle",
@@ -365,23 +365,23 @@
             "type": "question",
             "concept": "honest-record",
             "level": "apply",
-            "caption": "Which addition addresses missing downward triangles?",
-            "reveal": "The new kind needs the correct name too.",
+            "caption": "Which new teaching card could help with downward triangles?",
+            "reveal": "Add the missing kind: a downward triangle, named Triangle.",
             "options": [
               {
                 "label": "More copies of the same upright card",
                 "correct": false,
-                "feedback": "The new kind needs the correct name too."
+                "feedback": "Add the missing kind: a downward triangle, named Triangle."
               },
               {
                 "label": "A new downward triangle named Triangle",
                 "correct": true,
-                "feedback": "The new kind needs the correct name too."
+                "feedback": "Add the missing kind: a downward triangle, named Triangle."
               },
               {
                 "label": "A downward triangle named Circle",
                 "correct": false,
-                "feedback": "The new kind needs the correct name too."
+                "feedback": "Add the missing kind: a downward triangle, named Triangle."
               }
             ]
           },

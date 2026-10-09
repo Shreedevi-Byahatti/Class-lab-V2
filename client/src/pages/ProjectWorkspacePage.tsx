@@ -785,13 +785,15 @@ export function ProjectWorkspacePage() {
   }, [lesson?.sidebarMode, lesson?.seedAssets?.length, lesson?.files?.length, lessonUsesFiles,
       projectId, project?.assetIds?.length, project?.outputIds?.length]);
 
-  function selectTask(taskId: string) {
+  /** Returns false when strict order refused the move, so a caller that does
+   *  more than move (the reader's ‹ › pager) can stop too. */
+  function selectTask(taskId: string): boolean {
     // strictOrder (lib/stepGate.ts): a student cannot open a step past the
     // first board they have not finished, whichever control asked for it.
     if (lesson?.strictOrder && isStudentSession()) {
       const st = useStore.getState().projects[projectId];
       const answered = (tid: string, i: number) => !!getStrictQuizAnswer(strictQuizKey(projectId, tid, i));
-      if (!canOpenStep(lesson.tasks, taskId, new Set(st?.completedTaskIds ?? []), new Set(st?.wonTaskIds ?? []), answered)) return;
+      if (!canOpenStep(lesson.tasks, taskId, new Set(st?.completedTaskIds ?? []), new Set(st?.wonTaskIds ?? []), answered)) return false;
     }
     // Stop previous timer, start this one's
     if (project?.currentTaskId && project.currentTaskId !== taskId) {
@@ -804,6 +806,7 @@ export function ProjectWorkspacePage() {
     // This is the handoff the win-splash's "Next Level" used to perform for
     // puzzle lessons — the trainer suppresses that splash (see handleMazeWin).
     if (lesson?.stage === "trainer") setActiveTabId(PSEUDO_TAB.concepts);
+    return true;
   }
 
   // runtime:"web" preview files: the buffers, with any still-literal
@@ -900,8 +903,8 @@ export function ProjectWorkspacePage() {
             {
               kind: "info",
               text: blockStep
-                ? `Not done yet — ${why} Peek at the 💡 hints, add the missing block, then tap ✓ Check again.`
-                : `Not done yet — ${why} Tap ✨ AI next to Run if you want help, then Run again.`,
+                ? `Not done yet: ${why} Peek at the 💡 hints, add the missing block, then tap ✓ Check again.`
+                : `Not done yet: ${why} Tap ✨ AI next to Run if you want help, then Run again.`,
               ts: Date.now(),
             },
           ]);
@@ -909,7 +912,7 @@ export function ProjectWorkspacePage() {
       } else if (!previewOk) {
         setOutput((c) => [
           ...c,
-          { kind: "info", text: "Your app hit a runtime error — check the Console, fix it, then Run again.", ts: Date.now() },
+          { kind: "info", text: "Your app hit a runtime error. Check the Console, fix it, then Run again.", ts: Date.now() },
         ]);
       }
     } finally {
@@ -1023,7 +1026,7 @@ export function ProjectWorkspacePage() {
         kind: "info",
         text: assetsFailed
           ? "Your saved files could not be loaded. Reload the page, then Run again."
-          : "Still restoring your saved files — try Run again in a moment.",
+          : "Still restoring your saved files. Try Run again in a moment.",
         ts: Date.now(),
       }]);
       return;
@@ -1256,7 +1259,7 @@ export function ProjectWorkspacePage() {
       // the Concepts pseudo-tab used to look up a non-task id → the step graded
       // nothing and silently never completed.
       const activeTaskDef = lesson?.tasks.find((t) => t.id === activeTab.id);
-      if (pyBlockTask) setWebCheckMsg(result.ok ? null : { ok: false, text: "Python hit an error — read the red message in Output, fix that block, then Run again." });
+      if (pyBlockTask) setWebCheckMsg(result.ok ? null : { ok: false, text: "Python hit an error. Read the red message in Output, fix that block, then Run again." });
       let pyVerdict: { ok: boolean; message?: string } | null = null;
       if (result.ok && activeTaskDef?.validator) {
         const verdict = await gradeSolution(activeTaskDef.validator, {
@@ -1326,7 +1329,7 @@ export function ProjectWorkspacePage() {
             }
           }
         } else if (pyBlockTask) {
-          setWebCheckMsg({ ok: false, text: verdict.message ? `Not done yet: ${verdict.message} Fix it, then tap ▶ Run & Check again.` : "Not done yet — peek at the 💡 hints, add the missing block, then tap ▶ Run & Check again." });
+          setWebCheckMsg({ ok: false, text: verdict.message ? `Not done yet: ${verdict.message} Fix it, then tap ▶ Run & Check again.` : "Not done yet. Peek at the 💡 hints, add the missing block, then tap ▶ Run & Check again." });
           setOutput((c) => [
             ...c,
             {
@@ -1334,10 +1337,10 @@ export function ProjectWorkspacePage() {
               // The "add the missing block" nudge only when a block IS missing (or
               // we can't say what is wrong); a named mistake says "Fix it".
               text: !verdict.message
-                ? "Not done yet — your code ran, but it doesn't meet this step's goal. Peek at the 💡 hints, add the missing block, then Run again."
+                ? "Not done yet. Your code ran, but it doesn't meet this step's goal. Peek at the 💡 hints, add the missing block, then Run again."
                 : /block is missing/.test(verdict.message)
-                  ? `Not done yet — ${verdict.message} Peek at the 💡 hints, add it, then Run again.`
-                  : `Not done yet — ${verdict.message} Fix it, then tap ▶ Run & Check again.`,
+                  ? `Not done yet: ${verdict.message} Peek at the 💡 hints, add it, then Run again.`
+                  : `Not done yet: ${verdict.message} Fix it, then tap ▶ Run & Check again.`,
               ts: Date.now(),
             },
           ]);
@@ -2297,7 +2300,10 @@ export function ProjectWorkspacePage() {
       // block step (the sync effect reads browsingConceptsRef and won't yank to
       // the canvas). onBuild lets the build-step card jump to the canvas.
       browsingConceptsRef.current = true;
-      selectTask(n.task.id);
+      // strictOrder refused it (a student paging past an unfinished step):
+      // show nothing of that step, or its finish button would act on the
+      // step the student is really on.
+      if (!selectTask(n.task.id)) { browsingConceptsRef.current = false; return; }
       setActiveTabId(PSEUDO_TAB.concepts);
       if (n.kind === "activity") {
         setLabConcepts({ kind: "activity", activityType: activityTypeOf(n.task), title: n.task.title, instructions: n.task.instructions, projectId, taskId: n.task.id });

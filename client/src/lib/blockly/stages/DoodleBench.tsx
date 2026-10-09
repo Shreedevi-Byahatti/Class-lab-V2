@@ -124,7 +124,7 @@ function DoodleBenchContent({ config, ledger, siblings, onLedger, taskId, onWin,
       {config.mode === "evidence" && <EvidenceMode {...mp} />}
       {config.mode === "compare" && <CompareMode {...mp} />}
       {config.mode === "audit" && <AuditMode {...mp} />}
-      {note && <div role="status" style={{ marginTop: 8, fontWeight: 800, fontSize: 14, color: "#9a3412" }}>{note}</div>}
+      {note && <div role="status" className={config.activityLayout ? "doodle-bench-note" : undefined} style={{ marginTop: 8, fontWeight: 800, fontSize: 14, color: "#9a3412" }}>{note}</div>}
       {listOpen && <TrickyListModal world={world} owner={owner} ledger={ledger} apply={apply} classOf={classOf} onClose={() => setListOpen(false)} />}
       </div>
       {config.activityLayout && config.mode !== "quiz" && <StudioFooter onReplay={onReplay} ready={won} onNext={config.mode === "gallery" ? undefined : onAdvance} text={config.mode === "learn" ? (won ? "Ready for the next discovery." : config.review ? "Check each picture and its name." : config.teach!==false ? "Press Teach when your collection is ready." : "Draw first. Then tap its tray.") : config.mode === "practice" ? studioPrompt : config.mode === "sort" && studioPrompt ? studioPrompt : config.mode === "gallery" ? "Next time: teach your own AI." : won ? "Nice checking!" : config.mode === "sort" ? "Tap a card, then a tray." : config.mode === "test" ? (config.predict ? "Draw. Predict. Check." : "Draw. Name. Test. Check.") : config.mode === "list" ? "Tap a drawing to open it." : "Keep what really happened."}/>}
@@ -258,7 +258,7 @@ function LearnMode({ config, ledger, world, apply, a, b, classOrder, classOf, wi
   }
   if(config.activityLayout && kinds && kindPack){
     return <section className="play-stage"><PlayPrompt done={Math.min(kindsHere,kinds.need)} total={kinds.need}>{kindsDone ? "New teaching pictures are ready" : "Add two downward triangles"}</PlayPrompt><div className="reference-space">
-    {asking && config.confirmAdd ? <><PixelThumb pixels={cardPixels(world.cards.get(asking)!)} size={140}/><p className="reference-explanation">{config.confirmAdd.question}</p><div className="reference-choices"><button data-testid="doodle-confirm-yes" onClick={()=>answer(true)}>{config.confirmAdd.yes}</button><button data-testid="doodle-confirm-no" onClick={()=>answer(false)}>{config.confirmAdd.no}</button></div></> : !kindsDone ? <><div className="reference-kind-workspace"><div><DrawPad strokes={strokes} onChange={setStrokes} label="Draw a downward triangle" size={190} testId="doodle-pad"/><DrawPadControls strokes={strokes} onChange={setStrokes}/></div><div><p>Or choose one of Concy’s new examples:</p><div className="reference-choices" data-testid="doodle-kind-cards">{kindPack.cards.filter(c=>!placedKind(c.id)).map(c=><button key={c.id} aria-label={`Use teaching card ${c.id}`} aria-pressed={pickedKind===c.id} onClick={()=>setPickedKind(c.id)}><PixelThumb pixels={rasterize(c.doodle)} size={84}/></button>)}</div><button className="play-button" aria-label="Put it in the Triangle tray" disabled={blank&&!pickedKind} onClick={()=>save(kinds.classId)}>Put it in Triangle</button></div></div></> : <><div className="reference-thumbs">{active.filter(c=>c.lessonId===ledger.lessonId).map(c=><PixelThumb key={c.id} pixels={cardPixels(c)} size={112}/>)}</div><p className="reference-explanation">Saved with the name Triangle. Teach comes next.</p></>}
+    {asking && config.confirmAdd ? <><PixelThumb pixels={cardPixels(world.cards.get(asking)!)} size={140}/><p className="reference-explanation">{config.confirmAdd.question}</p><div className="reference-choices"><button data-testid="doodle-confirm-yes" onClick={()=>answer(true)}>{config.confirmAdd.yes}</button><button data-testid="doodle-confirm-no" onClick={()=>answer(false)}>{config.confirmAdd.no}</button></div></> : !kindsDone ? <><div className="reference-kind-workspace"><div><DrawPad strokes={strokes} onChange={setStrokes} label="Draw a downward triangle" size={190} testId="doodle-pad"/><DrawPadControls strokes={strokes} onChange={setStrokes}/></div><div><p>Or choose one of Concy’s new examples:</p><div className="reference-choices" data-testid="doodle-kind-cards">{kindPack.cards.filter(c=>!placedKind(c.id)).map((c,i)=><button key={c.id} aria-label={`Use Concy's example ${i+1}`} aria-pressed={pickedKind===c.id} onClick={()=>setPickedKind(c.id)}><PixelThumb pixels={rasterize(c.doodle)} size={84}/></button>)}</div><button className="play-button" aria-label="Put it in the Triangle tray" disabled={blank&&!pickedKind} onClick={()=>save(kinds.classId)}>Put it in Triangle</button></div></div></> : <><div className="reference-thumbs">{active.filter(c=>c.lessonId===ledger.lessonId).map(c=><PixelThumb key={c.id} pixels={cardPixels(c)} size={112}/>)}</div><p className="reference-explanation">Saved with the name Triangle. Teach comes next.</p></>}
     </div></section>;
   }
 
@@ -400,6 +400,15 @@ function TestMode({ config, ledger, world, apply, a, b, classOrder, classOf, win
         return;
       }
     }
+    // "≠ Different" that names the very shape the AI said is not a different
+    // answer at all: never record it (it would save "it said ⭕, not what I
+    // drew, I drew ⭕"). Ask again, every time.
+    else if (kind === "relabel" && label === verdict.classId) {
+      const v = classOf(verdict.classId);
+      setHintText(`👀 ${ai} said ${v?.emoji} ${v?.label} too. That is the same! Look again.`);
+      setRelabel(false);
+      return;
+    }
     // A check that contradicts what the prompt asked for gets ONE "look
     // again" per try. The child's second answer is recorded as they give it.
     else if (testCheckContradicts(kind, verdict.classId, label, expected) && hintedTry !== judged) {
@@ -426,7 +435,7 @@ function TestMode({ config, ledger, world, apply, a, b, classOrder, classOf, win
   const exp = expected === "outside" ? null : classOf(expected);
   const slotNote = config.declare && declared && !slotOpen
     // covers both a mis-tap (their drawing is right) and a wrong drawing
-    ? exp ? `This try needs a ${exp.emoji} ${exp.label}. Draw a ${exp.emoji}, then tap ${exp.emoji} ${exp.label}.` : `This try needs something that is not a ${a.emoji} or a ${b.emoji}. Draw that, then tap ✨ Something else.`
+    ? exp ? `This try needs a ${exp.emoji} ${exp.label}. Draw a ${exp.emoji}, then tap ${exp.emoji} ${exp.label}.` : `This try needs something that is not a ${a.emoji} or a ${b.emoji}. Draw that, then tap Something else.`
     : null;
   const declareBtn = (id: string, text: string) => (
     <button key={id} type="button" data-testid={`doodle-declare-${id}`} aria-pressed={declared === id}
@@ -454,14 +463,13 @@ function TestMode({ config, ledger, world, apply, a, b, classOrder, classOf, win
             <button type="button" className="play-link" onClick={newTry}>Change my drawing</button>
           </> : <div className="activity-question" data-testid="doodle-verdict">
             {config.predict && <PredictionToken value={predicted}/>}<GuessWindow label={ai} answer={verdict.classId}/>
-            {hintText && <div className="look-again" role="status" data-testid="doodle-look-again">Look again. Is this your shape?</div>}
+            {hintText && <div className="look-again" role="status" data-testid="doodle-look-again">{declared === "outside" ? `Not a ${a.emoji} or a ${b.emoji}. Look again.` : "Look again. Is this your shape?"}</div>}
             {!relabel ? <div className="activity-actions">
               <button type="button" className="play-button yes" aria-label="Yes, it matches" onClick={() => judge("use")}>✓ Matches</button>
               <button type="button" className="play-button secondary" aria-label="Not what I drew" onClick={() => config.declare ? judge("relabel") : setRelabel(true)}>≠ Different</button>
               <button type="button" data-testid="doodle-neither" className="play-link" onClick={() => judge("neither")}>Neither shape</button>
             </div> : <div className="activity-actions">
-              <button type="button" className="play-button" onClick={() => judge("relabel", a.id)}>{a.emoji} {a.label}</button>
-              <button type="button" className="play-button" onClick={() => judge("relabel", b.id)}>{b.emoji} {b.label}</button>
+              {[a, b].filter((c) => c.id !== verdict.classId).map((c) => <button type="button" key={c.id} className="play-button" onClick={() => judge("relabel", c.id)}>I drew a {c.emoji} {c.label}</button>)}
               <button type="button" className="play-link" onClick={() => setRelabel(false)}>Back</button>
             </div>}
           </div>}

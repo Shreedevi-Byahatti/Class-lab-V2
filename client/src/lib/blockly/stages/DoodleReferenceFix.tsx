@@ -20,8 +20,11 @@ export function ReferenceFix({config,ledger,world,apply,classOrder,taskId,win}:M
  const run=()=>{
   let next=ledger;let ids=baseline.map(t=>t.cardId!).filter(Boolean);
   if(phase==='before'&&!ids.length){
-   // Prefer an actual held-out child challenge, then use a clearly labelled visitor card.
-   ids=world.tricky.filter(e=>e.status==='tricky'&&!world.everTrained.has(e.cardId)&&world.cards.get(e.cardId)?.intendedClassId==='triangle').slice(0,1).map(e=>e.cardId);
+   // Prefer the child's own Lesson 4 direction trick (its first prompt is upside down), then the
+   // visitor's upside-down card: the new kind taught next is upside-down triangles, so an older
+   // upright triangle from the list would test something this lesson never teaches.
+   const open=world.tricky.filter(e=>e.status==='tricky'&&!world.everTrained.has(e.cardId)&&world.cards.get(e.cardId)?.intendedClassId==='triangle');
+   ids=[...open.filter(e=>e.taskId==='draw-tricks'),...open.filter(e=>world.cards.get(e.cardId)?.pack?.cardId==='trick-upside-down')].slice(0,1).map(e=>e.cardId);
    const add=(packId:string,cardId:string)=>{const pack=getPack(packId)!;const c=pack.cards.find(c=>c.id===cardId)!;const r=addCard(next,{source:'prepared',drawnAs:'test',intendedClassId:c.classId,pack:{id:pack.id,cardId:c.id}});if(r.ok){next=r.ledger;ids.push(r.id);}};
    if(!ids.length)add('doodle-l4-tricks','trick-upside-down');
    const control=[...world.trialsByModel.values()].flat().find(t=>t.modelId===model.id&&t.judgment==='matches'&&t.cardId&&!world.everTrained.has(t.cardId)&&world.cards.get(t.cardId)?.intendedClassId==='circle');

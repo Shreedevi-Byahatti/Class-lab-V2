@@ -88,6 +88,8 @@ export const WorldStage = forwardRef<MazeStageRef, Props>(function WorldStage({ 
   const setW = (fn: (w: WorldState) => WorldState) => { worldRef.current = fn(worldRef.current); setWorld(worldRef.current); };
   const genRef = useRef(0);
   const [listening, setListening] = useState(false);
+  /** a check-mode test just showed this run's rule is empty: "Snap…" is not done */
+  const [emptyRule, setEmptyRule] = useState(false);
   const busyRef = useRef(false);
   const [busy, setBusy] = useState(false);
   const tracesRef = useRef<Trace[]>([]);
@@ -160,7 +162,7 @@ export const WorldStage = forwardRef<MazeStageRef, Props>(function WorldStage({ 
     // a new run or leaving the step ends it.
     awaitChecks: async () => {
       const myGen = genRef.current;
-      setListening(true);
+      setListening(true); setEmptyRule(false);
       const enough = () => {
         const done = tracesRef.current.filter((t) => t.complete);
         if (config.mode === "check") return new Set(done.filter((t) => t.source === "codecheck").map((t) => t.label)).size >= need;
@@ -231,7 +233,7 @@ export const WorldStage = forwardRef<MazeStageRef, Props>(function WorldStage({ 
     later(() => {
       if (t.world === null && t === openTrace.current) {
         const text = `Your ${emo(e.label)} blocks are empty. Snap 🌍 open world and 🎬 play into ✅ when ${emo(e.label)}.`;
-        whyRef.current = text; setMsg({ tone: "fix", text });
+        whyRef.current = text; setMsg({ tone: "fix", text }); setEmptyRule(true);
       }
     }, EMPTY_MS);
     if (projectId) useStore.getState().doodleApply(projectId, (l) => { const r = noteProgram(l, { taskId, stack: e.label === a.id ? "a" : "b", checked: e.source === "codecheck" }); return r.ok ? r.ledger : l; });
@@ -255,11 +257,13 @@ export const WorldStage = forwardRef<MazeStageRef, Props>(function WorldStage({ 
     ? [`Snap 🌍 and 🎬 into ✅ when ${emo(focus)}.`, "Press ▶.", `Tap ${testLabels.map((l) => `${emo(l)} test`).join(" and ")}.`]
     : ["Press ▶.", "Draw your shape.", "Is it right? ✅ ❌ 🚫", ...(catchesNeeded ? ["Catch a wrong guess."] : [])];
   // check: the rail cannot see the blocks, so nothing is ticked until ▶ runs
-  // them: "Snap…" is lit, then the test. live: ▶, then draw; once the world
+  // them: "Snap…" is lit, then the test. A test that finds the rule empty
+  // lights "Snap…" again (it was never really done) until the next ▶. live: ▶, then draw; once the world
   // has moved, the catch (when the step asks for one).
+  const liveMsg = config.mode === "live" && msg ? msg : null;
   const liveDone = tracesRef.current.filter((t) => t.complete && t.source !== "codecheck").length;
   const current = won ? steps.length
-    : config.mode === "check" ? (listening ? 2 : 0)
+    : config.mode === "check" ? (listening && !emptyRule ? 2 : 0)
     : !listening ? 0
     : liveDone >= need && caughtRef.current < catchesNeeded ? 3 : 1;
 
@@ -267,7 +271,7 @@ export const WorldStage = forwardRef<MazeStageRef, Props>(function WorldStage({ 
     <div className="w-full h-full flex flex-col" style={{ minHeight: 0, background: "#f7f3ff" }} data-world={world.world ?? ""} data-anim={world.playing ?? ""} data-listening={listening ? "1" : "0"} data-busy={busy ? "1" : "0"}>
       <style>{KEYFRAMES}</style>
       {/* ── the world, big, always ── */}
-      <div data-testid="world-scene" style={{ position: "relative", flex: "0 0 auto", height: config.mode === "live" ? "clamp(120px, 22vh, 220px)" : "clamp(190px, 38vh, 300px)", background: scene ? `linear-gradient(180deg, ${scene.sky[0]}, ${scene.sky[1]})` : "linear-gradient(180deg, #ede9fe, #ddd6fe)", overflow: "hidden" }}>
+      <div data-testid="world-scene" style={{ position: "relative", flex: "0 0 auto", height: config.mode === "live" ? "clamp(120px, 20vh, 220px)" : "clamp(170px, 33vh, 300px)", background: scene ? `linear-gradient(180deg, ${scene.sky[0]}, ${scene.sky[1]})` : "linear-gradient(180deg, #ede9fe, #ddd6fe)", overflow: "hidden" }}>
         {painted && <img src={config.art![scene!.id]} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} onError={() => setArtFailed((m) => ({ ...m, [scene!.id]: true }))} />}
         {scene ? (
           <>
@@ -279,9 +283,13 @@ export const WorldStage = forwardRef<MazeStageRef, Props>(function WorldStage({ 
         ) : (
           <PlanPicture plan={plan} art={config.art} classOf={classOf} focus={config.mode === "check" ? focus : null} />
         )}
-        <div style={{ position: "absolute", right: 10, bottom: 8 }}>
-          <Pill tone={listening ? "#065f46" : "#4c1d95"} bg={listening ? "rgba(209,250,229,.95)" : "rgba(243,236,255,.95)"}>{listening ? "👂 Listening" : "Press ▶ to start"}</Pill>
-        </div>
+        {/* live: the message sits ON the world it is about, so the board below
+            never grows past the tablet rail's fold when it appears */}
+        {liveMsg ? <div role="status" data-testid="world-msg" style={{ ...CARD, fontWeight: 900, color: liveMsg.tone === "good" ? "#065f46" : "#9a3412", background: liveMsg.tone === "good" ? "#ecfdf5" : "#fff7ed", borderColor: liveMsg.tone === "good" ? "#6ee7b7" : "#fdba74", position: "absolute", left: 8, right: 8, bottom: 8, padding: "6px 10px", fontSize: 14 }}>{liveMsg.text}</div> : (
+          <div style={{ position: "absolute", right: 10, bottom: 8 }}>
+            <Pill tone={listening ? "#065f46" : "#4c1d95"} bg={listening ? "rgba(209,250,229,.95)" : "rgba(243,236,255,.95)"}>{listening ? "👂 Listening" : "Press ▶ to start"}</Pill>
+          </div>
+        )}
       </div>
 
       <div style={{ flex: 1, minHeight: 0, overflow: "auto", padding: 10, display: "flex", flexDirection: "column", gap: 8 }}>
@@ -295,7 +303,7 @@ export const WorldStage = forwardRef<MazeStageRef, Props>(function WorldStage({ 
           </div>
           <span style={{ fontWeight: 900, fontSize: 16, color: current >= steps.length ? "#065f46" : INK }}>{current >= steps.length ? "🎉 Done!" : steps[current]}</span>
         </div>
-        {msg && <div role="status" data-testid="world-msg" style={{ ...CARD, padding: "8px 10px", fontWeight: 900, fontSize: 15, color: msg.tone === "good" ? "#065f46" : "#9a3412", background: msg.tone === "good" ? "#ecfdf5" : "#fff7ed", borderColor: msg.tone === "good" ? "#6ee7b7" : "#fdba74" }}>{msg.text}</div>}
+        {msg && !liveMsg && <div role="status" data-testid="world-msg" style={{ ...CARD, padding: "8px 10px", fontWeight: 900, fontSize: 15, color: msg.tone === "good" ? "#065f46" : "#9a3412", background: msg.tone === "good" ? "#ecfdf5" : "#fff7ed", borderColor: msg.tone === "good" ? "#6ee7b7" : "#fdba74" }}>{msg.text}</div>}
         {config.mode === "check"
           ? <TestButtons labels={testLabels} classOf={classOf} listening={listening} busy={busy} emit={emit} setMsg={setMsg} />
           : <LiveBench config={config} projectId={projectId} taskId={taskId} fold={fold} classOrder={classOrder} classOf={classOf} listening={listening} busy={busy} emit={emit} onCaught={onCaught} setMsg={setMsg} />}
@@ -443,7 +451,7 @@ function LiveBench({ config, projectId, taskId, fold, classOrder, classOf, liste
           <button key={c.id} type="button" aria-label={`Use this drawing`} data-testid={`${testId}-card`}
             onClick={() => { setStrokes([]); clear(); setPicked(c); if (c.visitor) setGuestDrawing(true); }}
             style={{ padding: 2, borderRadius: 12, border: `3px solid ${picked?.id === c.id ? "#7c3aed" : "#e6dff5"}`, background: "#fff", cursor: "pointer" }}>
-            <PixelThumb pixels={c.pixels} size={44} />
+            <PixelThumb pixels={c.pixels} size={40} />
           </button>
         ))}
       </div>
@@ -463,24 +471,32 @@ function LiveBench({ config, projectId, taskId, fold, classOrder, classOf, liste
           </div>
         )}
         {picked ? (
-          <div className="flex flex-col items-center gap-1" style={{ width: 150 }}>
-            <PixelThumb pixels={picked.pixels} size={120} ring="#7c3aed" />
+          <div className="flex flex-col items-center gap-1" style={{ width: verdict ? 96 : 150 }}>
+            <PixelThumb pixels={picked.pixels} size={verdict ? 96 : 120} ring="#7c3aed" />
             {!verdict && <button type="button" data-testid="doodle-guess" style={{ ...BIG, minHeight: 44 }} onClick={guess}>🔍 Guess</button>}
-            <button type="button" style={{ ...GHOST, minHeight: 32, fontSize: 13 }} onClick={() => { setPicked(null); clear(); }}>✏️ Draw instead</button>
+            {!verdict && <button type="button" style={{ ...GHOST, minHeight: 32, fontSize: 13 }} onClick={() => { setPicked(null); clear(); }}>✏️ Draw instead</button>}
           </div>
+        ) : verdict ? (
+          // judging: the drawing as a picture beside the answer, so the whole
+          // check fits the tablet rail without scrolling (a new line would
+          // clear the guess anyway)
+          <PixelThumb pixels={drawn} size={96} ring="#7c3aed" />
         ) : (
           <>
-            <DrawPad strokes={strokes} onChange={(st) => setStrokes(st)} onStrokeStart={clear} label="Draw one of your shapes" size={130} testId="doodle-test-pad" />
-            {/* Guess on the same row as Undo/Clear: on a tablet the second column
-                wrapped below the fold and the child could not find Guess */}
-            <div className="flex items-center flex-wrap" style={{ gap: 6 }}>
-              <DrawPadControls strokes={strokes} onChange={(s) => { setStrokes(s); clear(); }} />
-              {!verdict && <button type="button" data-testid="doodle-guess" style={{ ...BIG, minHeight: 44, ...(blank ? OFF : {}) }} disabled={blank} onClick={guess}>🔍 Guess</button>}
+            {/* Undo, Clear and Guess in one column beside the pad: in the 300px
+                tablet rail a row of them wrapped to two rows and pushed the
+                Tricky List picks below the fold. */}
+            <div className="flex items-start" style={{ gap: 8 }}>
+              <DrawPad strokes={strokes} onChange={(st) => setStrokes(st)} onStrokeStart={clear} label="Draw one of your shapes" size={130} testId="doodle-test-pad" />
+              <div className="flex flex-col" style={{ gap: 8 }}>
+                <DrawPadControls vertical strokes={strokes} onChange={(s) => { setStrokes(s); clear(); }} />
+                {!verdict && <button type="button" data-testid="doodle-guess" style={{ ...BIG, minHeight: 44, padding: "0 12px", whiteSpace: "nowrap", ...(blank ? OFF : {}) }} disabled={blank} onClick={guess}>🔍 Guess</button>}
+              </div>
             </div>
           </>
         )}
       </div>
-      <div className="flex flex-col gap-2" style={{ flex: 1, minWidth: 190 }}>
+      <div className="flex flex-col gap-2" style={{ flex: 1, minWidth: verdict ? 0 : 190 }}>
         {!verdict ? (
           <>
             {cardRow("Or use one from your Tricky List:", tricky, "world-tricky")}
@@ -491,9 +507,9 @@ function LiveBench({ config, projectId, taskId, fold, classOrder, classOf, liste
             <div style={{ fontWeight: 900, fontSize: 17, color: INK }}>{model.source === "prepared" ? "Concy’s practice AI" : "Your AI"} says: {got?.emoji} {got?.label}</div>
             <div style={{ fontWeight: 800, fontSize: 14, color: MUTED }}>Is it right?</div>
             {hint && <div role="status" data-testid="doodle-look-again" style={{ fontWeight: 800, fontSize: 14, color: "#9a3412", background: "#ffedd5", borderRadius: 10, padding: "6px 10px" }}>{hint}</div>}
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-col gap-2">
               <button type="button" data-testid="world-yes" style={GREEN} onClick={() => judge("use")}>✅ Yes</button>
-              <button type="button" data-testid="world-no" style={GHOST} onClick={() => judge("reject")}>❌ No, it's wrong</button>
+              <button type="button" data-testid="world-no" style={GHOST} onClick={() => judge("reject")}>❌ No</button>
               <button type="button" data-testid="world-neither" style={GHOST} onClick={() => judge("neither")}>🚫 Neither</button>
             </div>
           </div>

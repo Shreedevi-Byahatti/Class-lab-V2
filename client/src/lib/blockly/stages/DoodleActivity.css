@@ -2,6 +2,10 @@
 .doodle-activity,.l1-picture-lesson {color:var(--lc-ink);}
 .doodle-activity {container-type:inline-size;background:var(--lc-stage);background-image:linear-gradient(to right,var(--lc-grid) 1px,transparent 1px),linear-gradient(to bottom,var(--lc-grid) 1px,transparent 1px);background-size:24px 24px;}
 .doodle-play-content {flex:1;min-height:0;overflow:auto;padding:20px 28px;}
+/* A bench note ("Add a drawing first.") sits over the bottom of the play area: the stage
+   already fills it, so a note below the stage would scroll out of view. */
+.doodle-play-content {position:relative;}
+.doodle-play-content > .doodle-bench-note {position:absolute;left:50%;bottom:10px;transform:translateX(-50%);margin:0 !important;width:max-content;max-width:min(560px,90%);text-align:center;background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:6px 14px;}
 .play-stage {width:100%;max-width:940px;margin:auto;}
 .play-prompt {display:flex;align-items:center;gap:16px;min-height:44px;margin-bottom:20px;padding-right:44px;}
 .play-prompt h2 {font-size:24px;line-height:1.25;font-weight:900;flex:1;margin:0;}
@@ -16,7 +20,9 @@
 .activity-actions {display:flex;justify-content:center;flex-wrap:wrap;gap:8px;}
 .doodle-activity .play-button {min-height:48px;padding:0 18px;border:0;border-radius:999px;background:#7c3aed;color:white;font-size:16px;font-weight:900;box-shadow:0 3px 0 #5b21b6;cursor:pointer;}
 .doodle-activity .play-button.secondary {color:#4c1d95;background:#f3ecff;box-shadow:0 3px 0 #ddd0f5;}
-.doodle-activity .play-button.yes {background:#059669;box-shadow:0 3px 0 #047857;}
+/* Checking is the lesson: ✓ Matches and ≠ Different carry equal weight, so the
+   board never nudges a child toward agreeing with the AI. */
+.doodle-activity .play-button.yes {color:#065f46;background:#ecfdf5;box-shadow:0 3px 0 #a7f3d0;}
 .doodle-activity .play-button:disabled {opacity:.45;cursor:default;box-shadow:none;}
 .play-link {min-height:44px;padding:4px 8px;color:var(--lc-subtext);background:none;border:0;font-weight:800;text-decoration:underline;text-underline-offset:4px;cursor:pointer;}
 .play-shape {width:64px;height:64px;fill:none;stroke:currentColor;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;}
@@ -159,6 +165,11 @@
 /* L1 guided teaching: centred instruction, open activity space, shared controls. */
 .l1-teaching {height:100%;min-height:280px;display:flex;flex-direction:column;padding:16px 28px;color:var(--lc-ink);}
 .l1-teaching .play-prompt {flex:none;margin-bottom:12px;padding:0;}
+/* A teaching screen with its own continue button below it (L1 debug: inspect → repair):
+   one column, so the button takes its room from the open space instead of overflowing. */
+.teaching-with-next {height:100%;display:flex;flex-direction:column;}
+.teaching-with-next > .l1-teaching {flex:1;height:auto;min-height:0;}
+.teaching-with-next > .teaching-choices {flex:none;padding:4px 0 8px;}
 .teaching-workspace {flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:24px;min-height:0;}
 .teaching-pair,.teaching-choices,.teaching-shelves {display:flex;align-items:center;justify-content:center;gap:24px;}
 .teaching-paper {display:flex;flex-direction:column;align-items:center;gap:12px;padding:16px 24px;background:white;border:2px solid var(--lc-opt-line);border-radius:14px;font-size:19px;font-weight:800;}
@@ -407,6 +418,8 @@
 .reference-world-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:min(100%,660px)}
 .reference-world-options button{overflow:hidden;border:3px solid #e7dff5;border-radius:16px;background:white;min-height:76px;color:var(--play-ink,#38324f);font-weight:650;position:relative}
 .reference-world-options button img{height:70px;width:100%;object-fit:cover}
+/* Two rows of worlds + the action choices + "Plan Triangle next" must fit without a scroll. */
+.reference-world-plan>.play-prompt{margin-bottom:12px}
 .reference-world-options button span{display:block;padding:4px 10px}
 .reference-world-options button[aria-pressed=true]{border-color:#7c3aed;box-shadow:0 0 0 2px #c4b5fd}
 .reference-world-options button:disabled{opacity:.35}
@@ -423,8 +436,8 @@
 .reference-audit-strip button{background:white;border:2px solid #e7dff5;border-radius:10px;padding:4px;display:flex;align-items:center;gap:4px;min-height:48px}
 .reference-audit-strip button[aria-pressed=true]{border-color:#7c3aed}
 .reference-counts{display:flex;gap:24px;font-size:24px;flex-wrap:wrap;justify-content:center}
-.reference-star-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;width:min(100%,820px);max-height:300px;overflow:auto;padding:4px}
-.reference-star-grid button{display:flex;flex-direction:column;align-items:center;gap:8px;background:#fff;border:2px solid #e7dff5;border-radius:16px;padding:14px;color:#38324f;font-size:15px}
+.reference-star-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;width:min(100%,820px);max-height:340px;overflow:auto;padding:4px}
+.reference-star-grid button{display:flex;flex-direction:column;align-items:center;gap:3px;background:#fff;border:2px solid #e7dff5;border-radius:16px;padding:8px;color:#38324f;font-size:13.5px}
 .reference-star-grid button[aria-pressed=true]{background:#fff7df;border-color:#c4870a}
 @container (max-height: 550px){.reference-world-options button img{height:50px}.reference-world-plan .reference-space{gap:12px}.reference-audit .reference-space{gap:12px}.reference-star-grid{max-height:220px}}
 .reference-plan-recap{display:flex;gap:20px;justify-content:center}

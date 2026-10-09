@@ -308,7 +308,7 @@
             "activityLayout": true,
             "explainer": {
               "term": "Familiar is not fresh",
-              "text": "If you teach a test picture, checking it again is a familiar-picture repair check.",
+              "text": "If you teach a test picture, the AI has seen it. Checking it again is not a fresh test.",
               "diagram": "doodle-ref-l9-repair-guest-claim-2"
             }
           }
@@ -467,7 +467,7 @@
             "activityLayout": true,
             "explainer": {
               "term": "Teach, then recheck",
-              "text": "Try that same picture after Teach. Call this a familiar repair check.",
+              "text": "Try that same picture after Teach. The AI has seen it now.",
               "diagram": "doodle-ref-l9-teach-one-more-1"
             }
           },
@@ -746,7 +746,7 @@
             "objective": "You taught the AI Sam’s picture. You tried it again. What kind of check is this?",
             "options": [
               {
-                "label": "A familiar-picture repair check",
+                "label": "A check of a picture it already saw",
                 "correct": true,
                 "feedback": "It checks the picture that was added to teaching."
               },

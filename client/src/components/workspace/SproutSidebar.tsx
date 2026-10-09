@@ -213,6 +213,7 @@ export function SproutSidebar({
 
   const currentIdx = lesson.tasks.findIndex((t) => t.id === currentTaskId);
   const currentTask = currentIdx >= 0 ? lesson.tasks[currentIdx] : lesson.tasks[0];
+  const worldRail = currentTask?.stageType === "world";
   // FOCUS layout (opt-in per project, e.g. Candy Shop): the rail is a PURE
   // step-list tracker — no decorative ambient stage, no expand/collapse toggle
   // (the list is the only state). The child's whole attention is the center
@@ -378,7 +379,7 @@ export function SproutSidebar({
 
   return (
     <aside
-      className={`sprout-rail shrink-0 flex flex-col relative${currentTask?.stageType === "world" ? " sprout-rail--world" : ""}${focusList ? " focus-rail" : ""}${focusList && railExpanded ? " is-open" : ""}${collapsible && railCollapsed ? " is-collapsed" : ""}`}
+      className={`sprout-rail shrink-0 flex flex-col relative${worldRail ? " sprout-rail--world" : ""}${focusList ? " focus-rail" : ""}${focusList && railExpanded ? " is-open" : ""}${collapsible && railCollapsed ? " is-collapsed" : ""}`}
       style={{
         backgroundColor: "#ffffff",
         borderLeft: "1px solid #e4e2ee",
@@ -430,18 +431,20 @@ export function SproutSidebar({
        *  (Earlier the whole row was one button and the dots were inert
        *  spans, clicking a dot just opened the drawer.) */}
       <div
-        className="h-11 shrink-0 px-4 flex items-center justify-between gap-3 w-full focus-hide-ipad"
+        // The world rail is 300px wide at tablet sizes: 12 dots at the usual
+        // spacing left "Step 5 of 12" cut to "Ste…". Tighter spacing there only.
+        className={`h-11 shrink-0 ${worldRail ? "px-3" : "px-4"} flex items-center justify-between ${worldRail ? "gap-2" : "gap-3"} w-full focus-hide-ipad`}
         style={{
           borderBottom: "1px solid #edeaf5",
           background: "#ffffff",
         }}
       >
-        <h2 className="flex-1 min-w-0 text-[13px] font-extrabold truncate pr-2" style={{ color: "#3a3f55" }}>
+        <h2 className={`flex-1 min-w-0 text-[13px] font-extrabold truncate ${worldRail ? "" : "pr-2"}`} style={{ color: "#3a3f55" }}>
           Step {currentIdx + 1} <span style={{ color: "#8839ef", fontWeight: 800 }}>of {lesson.tasks.length}</span>
         </h2>
         <div className="flex items-center gap-2 shrink-0">
           {/* Dots, a bare jump-to-step indicator (no container), separate from the CTA. */}
-          <div className="flex items-center gap-1.5 pr-1">
+          <div className={`flex items-center ${worldRail ? "gap-1" : "gap-1.5"} pr-1`}>
             {lesson.tasks.map((t, i) => {
               const done = completed.has(t.id);
               const current = i === currentIdx;
