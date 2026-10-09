@@ -2181,7 +2181,10 @@ export function ExplainerSlide({
       {blocks ? <BlockBeat blocks={blocks} /> : null}
 
       {/* World Cup coded concept diagram (registry-keyed; other lessons don't set it). */}
-      {DiagramCmp ? <div data-figure={diagram}><DiagramCmp projectId={projectId} /></div> : null}
+      {/* Capped at the slide's width: a figure wider than a narrow slide (a
+          tablet in landscape) was centred and clipped on BOTH sides. Figures
+          that already fit are unaffected. */}
+      {DiagramCmp ? <div data-figure={diagram} style={{ maxWidth: "100%", minWidth: 0 }}><DiagramCmp projectId={projectId} /></div> : null}
 
       {/* the coded model:
           · model + numberLine → area pizza + NUMBER LINE side by side (compact); the

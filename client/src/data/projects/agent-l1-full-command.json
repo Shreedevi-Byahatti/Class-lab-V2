@@ -174,8 +174,7 @@
             "explainer": {
               "term": "The source",
               "text": "Check both sentences against this excerpt. Which sentence backs each fact?",
-              "diagram": "qm-source-sheet",
-              "layout": "wide"
+              "diagram": "qm-source-sheet"
             },
             "teacherNote": "This is the same excerpt the check step uses; print it if the class works on paper."
           },

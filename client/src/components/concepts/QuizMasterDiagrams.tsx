@@ -240,13 +240,13 @@ function L1Recap({ projectId }: { projectId?: string }) {
   if (!lab) return null;
   const r = composeRecap(state, lab);
   const row = (title: string, evidence: string) => (
-    <Card style={{ flex: "1 1 180px" }}>
+    <Card style={{ flex: "1 1 150px", minWidth: 0 }}>
       <div style={{ fontWeight: 800, fontSize: 13.5, color: INK }}>{title}</div>
       <div style={{ fontSize: 12.5, color: SUB, marginTop: 4 }}>{evidence}</div>
     </Card>
   );
   return (
-    <Wrap w={640}>
+    <Wrap w={600}>
       <div style={{ fontSize: 11.5, color: SUB }}>Filled in only from the steps you finished.</div>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         {row("I called an AI from my code.", r.firstRun)}

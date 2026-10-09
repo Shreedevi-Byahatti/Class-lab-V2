@@ -112,7 +112,7 @@ export function CodeLabSidebar({
         className={(lesson.pyMachine || activityRail ? "" : "w-80 ") + "shrink-0 flex flex-col"}
         // Machine lessons use the STANDARD rail width (.sprout-rail, Robo /
         // Hawkeye / maths): w-80 (320px) squeezed the live sheet. Planner keeps w-80.
-        style={{ background: "#ffffff", borderLeft: "1px solid #edeaf5", position: "relative", ...(lesson.pyMachine || activityRail ? { width: "clamp(380px, 27vw, 500px)" } : {}) }}
+        style={{ background: "#ffffff", borderLeft: "1px solid #edeaf5", position: "relative", ...(lesson.pyMachine ? { width: "clamp(380px, 27vw, 500px)" } : activityRail ? { width: "clamp(320px, 27vw, 460px)" } : {}) }}
       >
         {/* 1 — STEP TRACKER (fixed, top) — the shared "Step N of M · dots ·
             expand" tracker used across lessons (Robo / Tiny rail). Its expanded

@@ -478,7 +478,7 @@ function CheckPanel({
   const tappable = verdict === "supported" || verdict === "contradicted";
 
   const claimBar = (
-    <div data-testid="agent-claim-bar" style={{ position: "sticky", top: 0, zIndex: 2, background: "#fff", border: `1px solid ${LINE}`, borderRadius: 12, padding: "8px 12px", marginBottom: 8, boxShadow: "0 2px 6px rgba(31,41,55,0.08)" }}>
+    <div data-testid="agent-claim-bar" style={{ position: wide ? "static" : "sticky", top: 0,zIndex: 2, background: "#fff", border: `1px solid ${LINE}`, borderRadius: 12, padding: "8px 12px", marginBottom: 8, boxShadow: "0 2px 6px rgba(31,41,55,0.08)" }}>
       <div style={{ fontSize: 11, color: MUTED, marginBottom: 4 }}>
         <b style={{ color: INK }}>Claim to check</b> · {reply.source === "fixture" ? "Development fixture · not a real recording" : "Recorded reply · gpt-4o-mini · not a new request"} · {cardLabel}
       </div>
@@ -590,13 +590,19 @@ function CheckPanel({
   );
 
   if (wide) {
+    // A reading desk: the claim, the verdict, the evidence and Check stay
+    // pinned on the left while the learner reads down the source on the
+    // right, so nothing has to be scrolled back to.
     return (
-      <div>
-        {claimBar}
-        <div style={{ display: "grid", gridTemplateColumns: "minmax(250px, 330px) minmax(0, 1fr)", gap: 10, alignItems: "start" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(230px, 320px) minmax(0, 1fr)", gap: 10, alignItems: "start" }}>
+        {/* Height-capped to the workspace (viewport minus the header, the
+            compact editor and the console) and scrollable itself, so a desk
+            taller than a short screen can never hide its own Check button. */}
+        <div data-testid="agent-check-desk" style={{ position: "sticky", top: 0, maxHeight: "calc(100vh - 356px)", overflowY: "auto" }}>
+          {claimBar}
           {verdictAndEvidence}
-          {excerpt}
         </div>
+        {excerpt}
       </div>
     );
   }
