@@ -480,8 +480,28 @@ export function LandingPage() {
   // all nine. NOTHING IS DELETED: the lessons stay in index.json, the
   // catalog, the modules and the id-lock, and remain reachable by direct URL.
   // This one condition is what comes out when the paid flow ships.
+  // ONE EXCEPTION, the reachability half of that flow: a PAID student sees the
+  // paid lessons their teacher has UNLOCKED for their room (unlocked[] from
+  // /play/hello), in authored curriculum order. Without it a paid child could
+  // only reach a paid lesson by typing its URL. Locked paid lessons still list
+  // for nobody, and teachers and demo students see exactly what they did.
   const shownInWorlds = new Set<string>();
   let quick: QuickEntry[] = mode === "demo" ? [] : quickEntries().filter((q) => !q.lesson.memberships.some((m) => m.audience === "paid")).filter((q) => !shownInWorlds.has(q.lesson.id));
+  if (mode === "paid") {
+    const unlockedForStudent = new Set(student?.unlocked ?? []);
+    const listed = new Set(quick.map((q) => q.lesson.id));
+    const unlockedPaid: QuickEntry[] = [];
+    for (const cur of paidCurricula) {
+      for (const g of moduleGroupsFor(cur)) {
+        for (const lesson of g.lessons) {
+          if (!unlockedForStudent.has(lesson.id) || listed.has(lesson.id)) continue;
+          listed.add(lesson.id);
+          unlockedPaid.push({ lesson, gradeBand: g.gradeBand, course: g.course });
+        }
+      }
+    }
+    quick = [...unlockedPaid, ...quick];
+  }
   if (mode === "teacher") {
     quick = quick.filter(
       (q) =>

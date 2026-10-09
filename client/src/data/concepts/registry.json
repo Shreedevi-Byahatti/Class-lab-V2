@@ -1604,12 +1604,12 @@
     },
     {
       "id": "checked-event",
-      "title": "A Checked Signal Is an Event",
+      "title": "When I Check, It Moves",
       "category": "ml-basics",
       "level": "basic",
       "icon": "✅",
-      "summary": "When a checked drawing is X, do this. Your blocks decide what happens.",
-      "body": "A **checked signal** is an event. When a person has checked the guess and said 'circle', your rule runs.\n\nThe guess did not write your blocks. **You** did. Open the world first, then play its action.\n\n## Remember\n- When a checked drawing is X → do.\n- Open a world before its action.\n- A code check tests your blocks without the model."
+      "summary": "When you check a guess, your ✅ when blocks start. Your blocks decide what moves.",
+      "body": "Your AI guesses. **You** check it. Then your **✅ when** blocks start, and your world moves.\n\nA wrong guess? Tap ❌ or 🚫. **Nothing moves.** You stopped the wrong world.\n\n## Remember\n- You check first.\n- Then your blocks run: open the world, then play.\n- A wrong guess you catch moves nothing."
     },
     {
       "id": "clear-directions",
@@ -1712,21 +1712,21 @@
     },
     {
       "id": "human-approval-gate",
-      "title": "Use It, Correct It, or Neither",
+      "title": "You Decide",
       "category": "ml-basics",
       "level": "basic",
       "icon": "🚦",
-      "summary": "After a guess, a person has three choices, and nothing happens until they pick one.",
-      "body": "The learner makes a guess. Then **you** decide.\n\n- **Use it** when the guess matches what you drew.\n- **Correct it** when you drew the other shape.\n- **Neither** when no name fits what you drew.\n\nNeither is your judgment, not a third group the learner knows. It sends no signal, so nothing in your world reacts.\n\n## Remember\n- Three choices, always yours.\n- The world waits for your choice.\n- Neither teaches the learner nothing."
+      "summary": "Your AI guesses. Then you decide: use it, fix it, or say Neither.",
+      "body": "Your AI makes a guess. Then **you** decide.\n\n- **Use it** when the guess fits the drawing.\n- **Fix it** when it said the wrong shape. Say the shape that was drawn.\n- **Neither** when the drawing is not a ⭕ or a 🔺.\n\n## Remember\n- A guess can be wrong.\n- You look first.\n- You are the boss of your AI."
     },
     {
       "id": "label-is-a-choice",
-      "title": "A Label Is a Choice",
+      "title": "The Wrong Tray",
       "category": "ml-basics",
       "level": "basic",
       "icon": "🕵️",
-      "summary": "People put the labels on. A wobbly drawing is not a wrong label.",
-      "body": "Every label was put there by a **person**. A person can put a card in the wrong tray.\n\nThat is different from a wobbly drawing. A wobbly triangle labelled TRIANGLE is **right**. A neat triangle labelled CIRCLE is **wrong**.\n\n## Remember\n- Check the label against what the maker meant.\n- Neatness does not decide the label.\n- Finding no mistake is real work too."
+      "summary": "A person puts each card in a tray. A wobbly drawing is not in the wrong tray.",
+      "body": "A **person** puts every card in a tray. A person can put a card in the wrong tray.\n\nA card in the wrong tray makes **silly guesses**.\n\nA wobbly drawing is different. A wobbly triangle in the triangle tray is **OK**. A neat triangle in the circle tray is **wrong**.\n\n## Remember\n- Say what the card is. Then look at its tray.\n- Wobbly is OK.\n- All cards in the right trays? That is a good check too."
     },
     {
       "id": "learning-from-examples",
@@ -1793,12 +1793,12 @@
     },
     {
       "id": "two-names-limit",
-      "title": "Two Names Cannot Name Everything",
+      "title": "Neither",
       "category": "ml-basics",
       "level": "basic",
       "icon": "🚫",
-      "summary": "The learner always answers with one of its two names. Neither is your choice.",
-      "body": "Your learner knows two names: circle and triangle. Draw a cloud, and it still says circle or triangle. It **always** picks one.\n\nSo a person checks first. **Use** the guess, **correct** it, or choose **neither**. Neither is your judgment, not a third group the learner learned.\n\n## Remember\n- Two names cannot name everything.\n- A guess is not a command.\n- Neither sends no signal."
+      "summary": "Your AI only knows the shapes you taught it. For anything else, you say Neither.",
+      "body": "Your AI knows two shapes: ⭕ and 🔺. Draw a cloud, and it still says ⭕ or 🔺. It **always** picks one.\n\nIt never learned clouds. So **you** look, and you say **Neither**.\n\n## Remember\n- Your AI only knows what you taught it.\n- It always picks ⭕ or 🔺.\n- Only you can say Neither."
     },
     {
       "id": "useful-variation",

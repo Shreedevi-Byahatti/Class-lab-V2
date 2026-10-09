@@ -1,158 +1,655 @@
 {
   "id": "doodle-l1-two-jobs",
-  "thumbnail": "/tiny/doodle/l1-4.webp",
-  "title": "Lesson 1 · Welcome to the Doodle Studio",
-  "subtitle": "Two different jobs: written steps, and a picture learner that guesses from examples. You make it, test it, and show it.",
+  "thumbnail": "/tiny/doodle/beats/l1-try-your-own-drawing.webp",
+  "title": "Lesson 1 · Meet the Guessing Machine",
+  "subtitle": "Discover how picture AI learns, investigate its guesses, and become the checker.",
   "ageBand": "1-2",
   "estimatedMinutes": 45,
   "stage": "doodle",
   "sidebarMode": "stepFocus",
   "focusMode": true,
   "railCollapsible": true,
+  "strictOrder": true,
+  "mentor": {
+    "name": "Concy",
+    "image": "/tiny/doodle/concy-wave.webp"
+  },
   "status": "published",
   "badge": "Maker",
   "outcomes": {
     "skills": [
-      "Tell written steps from labelled examples",
-      "Say a guess first, then check it",
-      "Plan a drawing and a world reaction"
+      "Explain what our picture AI does",
+      "Pair pictures with correct labels",
+      "Explain how this AI uses examples to guess",
+      "Predict and check new drawings using evidence"
     ],
     "concepts": [
-      "Steps or Examples",
-      "Guess, Then Check"
+      "AI learns from examples",
+      "People check AI guesses"
     ],
     "tools": [
-      "My Picture Learner"
+      "Concy's AI"
     ]
   },
   "tasks": [
     {
-      "id": "the-invitation",
-      "title": "An invitation",
-      "stepType": "story",
-      "track": "core",
-      "estimatedMinutes": 3,
-      "conceptIds": [
-        "steps-vs-examples"
-      ],
-      "instructions": "Listen to the story.",
-      "stageType": "teach",
-      "theory": {
-        "title": "An invitation",
-        "body": "",
-        "beats": [
-          {
-            "type": "story",
-            "image": "/tiny/doodle/beats/l1-the-invitation.jpg",
-            "caption": "A stand, waiting for you!",
-            "say": "Look at this empty stand. At the Doodle Expo, people will come and try what you make. Today it is empty. Soon it will not be.",
-            "teacherNote": "Point at the empty stand. Everything that ends up on it, the child will have made."
-          },
-          {
-            "type": "story",
-            "say": "Hello, maker. I am Concy. The Doodle Expo is coming. People will come to try things. What will you make?",
-            "explainer": {
-              "term": "🎪 The Doodle Expo",
-              "text": "The Doodle Expo needs something people can try.",
-              "diagram": "doodle-story-expo-invite"
-            },
-            "teacherNote": "Ask each child what they enjoy making. Do not begin with an AI definition."
-          },
-          {
-            "type": "story",
-            "say": "You draw a circle. Something in your world grows. You draw a triangle. A rocket goes up. That is the dream.",
-            "explainer": {
-              "term": "✏️ A drawing that does something",
-              "text": "Could a drawing make your own world react?",
-              "diagram": "doodle-story-drawing-acts"
-            },
-            "teacherNote": "Show a short teacher-owned example and label it as an example, not the child's work."
-          }
-        ]
-      }
-    },
-    {
-      "id": "two-jobs",
-      "title": "Two different jobs",
+      "id": "steps-or-pictures",
+      "title": "How Concy’s AI learned",
       "stepType": "teach",
       "track": "core",
       "estimatedMinutes": 5,
       "conceptIds": [
-        "steps-vs-examples"
+        "teaching-example"
       ],
-      "introducesConcept": "steps-vs-examples",
+      "introducesConcept": "teaching-example",
       "facets": [
-        "steps-tell-action",
         "examples-show-group"
       ],
-      "instructions": "Sort the four cards. Does it tell an action, or show a picture group?",
-      "stageType": "teach",
+      "instructions": "Prepare four pictures with correct names. Explain what the names tell the AI.",
+      "stageType": "doodle",
       "hints": [
-        "Point to what happens after the first arrow.",
-        "Point to the words attached to the pictures."
+        "Tap a picture, then the name of its group.",
+        "Look for a round edge or three corners."
       ],
       "teacherKey": {
-        "teaches": "Written steps tell an action; labelled examples show a picture group."
+        "teaches": "AI is a computer program that can learn from examples for a job. A teaching example pairs a picture with its correct label. Preparing labels here does not train the model."
       },
-      "teacherNote": "Act out step, step, clap together. Then ask whether those steps teach the word circle.",
+      "teacherNote": "First step, 6 minutes. Notice: invite children to explain why varied drawings are circles. Teach: explicitly pair a picture and its name. Repair: child corrects a triangle named Circle. Check: child names a fresh picture. Studio: prepare four practice examples and explain why names matter. Concy’s bottom-band prompts carry discussion; the canvas shows the teaching evidence. Practice does not train Concy’s model.",
       "theory": {
-        "title": "Two different jobs",
+        "title": "How Concy’s AI learned",
+        "body": "",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/doodle/beats/l1-meet-the-picture-learner.jpg",
+            "caption": "Concy showed her AI pictures with names.",
+            "say": "Let’s see how I taught it.",
+            "activityLayout": true
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "say": "Different drawings. Why the same name?",
+            "explainer": {
+              "term": "Different drawings, one name",
+              "text": "These look different. Why do we call all of them circles?",
+              "diagram": "doodle-play-first-notice"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "say": "Pictures need names, too.",
+            "explainer": {
+              "term": "Picture and name",
+              "text": "I showed my AI pictures and their names. Each pair is a teaching example.",
+              "diagram": "doodle-play-first-pair"
+            }
+          },
+          {
+            "type": "example",
+            "activityLayout": true,
+            "interaction": "doodle-first-repair",
+            "say": "Does that name fit?"
+          },
+          {
+            "type": "example",
+            "activityLayout": true,
+            "interaction": "doodle-first-missing",
+            "say": "Which name belongs here?"
+          }
+        ]
+      },
+      "stageConfig": {
+        "mode": "sort",
+        "classes": [
+          {
+            "id": "circle",
+            "label": "Circle",
+            "emoji": "⭕"
+          },
+          {
+            "id": "triangle",
+            "label": "Triangle",
+            "emoji": "🔺"
+          }
+        ],
+        "activityLayout": true
+      },
+      "quietWin": true,
+      "teachingMinutes": 2
+    },
+    {
+      "id": "paper-picture-partners",
+      "title": "Paper picture partners",
+      "stepType": "unplugged",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "teaching-example"
+      ],
+      "instructions": "Use paper and a pencil. Draw, swap, name and check.",
+      "teacherKey": {
+        "teaches": "Transfer picture-name pairs to paper; explain and repair names with a partner."
+      },
+      "teacherNote": "Unplugged, 4 minutes. Each child draws two circles and two triangles on paper. Partners swap and name the pictures, then check together. Adult can scribe names. A solo learner works with the teacher or a parent. The paper with four named drawings is the evidence. Do not substitute an on-screen sorting game.",
+      "theory": {
+        "title": "Paper picture partners",
         "body": "",
         "beats": [
           {
             "type": "concept",
-            "say": "This character follows the steps we wrote. Step, step, clap. It does exactly what the steps say.",
+            "activityLayout": true,
+            "say": "Paper time! Find a partner.",
             "explainer": {
-              "term": "➡️ This character follows steps",
-              "text": "Step, step, clap. The character follows written steps.",
-              "points": [
-                "Steps tell an action.",
-                "You wrote the steps."
-              ],
-              "diagram": "doodle-steps-side"
-            },
-            "teacherNote": "Act out step, step, clap with the class."
-          },
-          {
-            "type": "demo",
-            "interaction": "doodle-two-jobs-sort",
-            "say": "Which kind of help does each tool need? Sort the four cards.",
-            "teacherNote": "Introduce the practice badge before the puzzle. It is a sorting practice, not live AI."
+              "term": "Draw on paper",
+              "text": "Put your screen aside. You need paper and a pencil.",
+              "diagram": "doodle-play-unplugged-draw"
+            }
           },
           {
             "type": "concept",
-            "say": "This picture tool is different. Nobody types it a rule. People show it pictures with names. Then it guesses.",
+            "activityLayout": true,
+            "say": "Tell your partner why.",
             "explainer": {
-              "term": "🏷️ This tool uses examples",
-              "text": "A picture learner uses examples to make a guess.",
-              "points": [
-                "Examples show a group.",
-                "Each picture has its name on it."
-              ],
-              "diagram": "doodle-examples-side"
+              "term": "Swap and name",
+              "text": "Work with a partner or an adult. Tell them how you chose each name.",
+              "diagram": "doodle-play-unplugged-swap"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "say": "Check each other’s picture names.",
+            "explainer": {
+              "term": "Check together",
+              "text": "Show one picture and its name. Explain why they belong together.",
+              "diagram": "doodle-play-unplugged-check"
+            }
+          }
+        ]
+      },
+      "quietWin": true
+    },
+    {
+      "id": "what-is-ai",
+      "title": "What is AI?",
+      "stepType": "teach",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "stageType": "doodle",
+      "conceptIds": [
+        "teaching-example"
+      ],
+      "instructions": "Look, listen and share your idea.",
+      "teacherKey": {
+        "teaches": "explain AI, computer program, learning from examples and the human role one idea at a time. Ask children to explain its job."
+      },
+      "teacherNote": "explain AI, computer program, learning from examples and the human role one idea at a time. Ask children to explain its job.",
+      "theory": {
+        "title": "What is AI?",
+        "body": "",
+        "beats": [
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "What is AI?",
+              "text": "A program is a set of instructions for a computer.",
+              "diagram": "doodle-play-ai-part-0"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "What is AI?",
+              "text": "A program is a set of instructions for a computer.",
+              "diagram": "doodle-play-ai-part-1"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "What is AI?",
+              "text": "A program is a set of instructions for a computer.",
+              "diagram": "doodle-play-ai-part-2"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "What is AI?",
+              "text": "A program is a set of instructions for a computer.",
+              "diagram": "doodle-play-ai-part-3"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "What is AI?",
+              "text": "A program is a set of instructions for a computer.",
+              "diagram": "doodle-play-ai-part-4"
             },
-            "teacherNote": "Point to the names under the pictures."
+            "say": "What job does my AI do?"
+          }
+        ]
+      },
+      "quietWin": true,
+      "stageConfig": {
+        "mode": "practice",
+        "practiceActivity": "identity",
+        "classes": [
+          {
+            "id": "circle",
+            "label": "Circle",
+            "emoji": "⭕"
+          },
+          {
+            "id": "triangle",
+            "label": "Triangle",
+            "emoji": "🔺"
+          }
+        ],
+        "activityLayout": true
+      },
+      "teachingMinutes": 1
+    },
+    {
+      "id": "ai-has-a-job",
+      "title": "AI has a job",
+      "stepType": "teach",
+      "track": "core",
+      "estimatedMinutes": 2,
+      "stageType": "doodle",
+      "conceptIds": [
+        "teaching-example"
+      ],
+      "instructions": "Look, listen and share your idea.",
+      "teacherKey": {
+        "teaches": "compare speech and picture recognition. Ask why knowing two shape names does not mean knowing everything."
+      },
+      "teacherNote": "compare speech and picture recognition. Ask why knowing two shape names does not mean knowing everything.",
+      "theory": {
+        "title": "AI has a job",
+        "body": "",
+        "beats": [
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "AI has a job",
+              "text": "Our AI learned two names. That does not mean it knows everything.",
+              "diagram": "doodle-play-everyday-part-0"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "AI has a job",
+              "text": "Our AI learned two names. That does not mean it knows everything.",
+              "diagram": "doodle-play-everyday-part-1"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "AI has a job",
+              "text": "Our AI learned two names. That does not mean it knows everything.",
+              "diagram": "doodle-play-everyday-part-2"
+            },
+            "say": "Has it learned Banana?"
+          }
+        ]
+      },
+      "quietWin": true,
+      "stageConfig": {
+        "mode": "practice",
+        "practiceActivity": "jobs",
+        "classes": [
+          {
+            "id": "circle",
+            "label": "Circle",
+            "emoji": "⭕"
+          },
+          {
+            "id": "triangle",
+            "label": "Triangle",
+            "emoji": "🔺"
+          }
+        ],
+        "activityLayout": true
+      },
+      "teachingMinutes": 1
+    },
+    {
+      "id": "make-a-prediction",
+      "title": "Predict before you try",
+      "stepType": "teach",
+      "track": "core",
+      "estimatedMinutes": 2,
+      "stageType": "doodle",
+      "conceptIds": [
+        "teaching-example"
+      ],
+      "instructions": "Look, listen and share your idea.",
+      "teacherKey": {
+        "teaches": "explain prediction. Ask for a name and a reason before revealing an answer. Predictions are not scored."
+      },
+      "teacherNote": "explain prediction. Ask for a name and a reason before revealing an answer. Predictions are not scored.",
+      "theory": {
+        "title": "Predict before you try",
+        "body": "",
+        "beats": [
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Predict, then find out",
+              "text": "Your prediction is an idea to test. You do not lose for being surprised.",
+              "diagram": "doodle-play-predict-part-0"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Predict, then find out",
+              "text": "Your prediction is an idea to test. You do not lose for being surprised.",
+              "diagram": "doodle-play-predict-part-1"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Predict, then find out",
+              "text": "Your prediction is an idea to test. You do not lose for being surprised.",
+              "diagram": "doodle-play-predict-part-2"
+            },
+            "say": "What’s your prediction? Why?"
+          }
+        ]
+      },
+      "quietWin": true,
+      "stageConfig": {
+        "mode": "practice",
+        "practiceActivity": "predict",
+        "classes": [
+          {
+            "id": "circle",
+            "label": "Circle",
+            "emoji": "⭕"
+          },
+          {
+            "id": "triangle",
+            "label": "Triangle",
+            "emoji": "🔺"
+          }
+        ],
+        "activityLayout": true
+      },
+      "teachingMinutes": 1
+    },
+    {
+      "id": "follow-a-real-guess",
+      "title": "Follow a real guess",
+      "stepType": "teach",
+      "track": "core",
+      "estimatedMinutes": 2,
+      "stageType": "doodle",
+      "conceptIds": [
+        "teaching-example"
+      ],
+      "instructions": "Look, listen and share your idea.",
+      "teacherKey": {
+        "teaches": "inspect both groups of actual teaching examples. Predict a new drawing, reveal the real answer and inspect the nearest teaching example. The pictures need not be identical."
+      },
+      "teacherNote": "inspect both groups of actual teaching examples. Predict a new drawing, reveal the real answer and inspect the nearest teaching example. The pictures need not be identical.",
+      "theory": {
+        "title": "Follow a real guess",
+        "body": "",
+        "beats": [
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Follow a real guess",
+              "text": "This AI compares a new drawing with its teaching examples.",
+              "diagram": "doodle-play-trace-0"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Find the closest example",
+              "text": "It uses the name on the most similar example.",
+              "diagram": "doodle-play-trace-1"
+            },
+            "say": "Let’s follow a real guess."
+          }
+        ]
+      },
+      "quietWin": true,
+      "teachingMinutes": 1,
+      "stageConfig": {
+        "mode": "practice",
+        "practiceActivity": "trace",
+        "classes": [
+          {
+            "id": "circle",
+            "label": "Circle",
+            "emoji": "⭕"
+          },
+          {
+            "id": "triangle",
+            "label": "Triangle",
+            "emoji": "🔺"
+          }
+        ],
+        "activityLayout": true
+      }
+    },
+    {
+      "id": "halfway-check",
+      "title": "Concy’s quick quiz",
+      "stepType": "checkpoint",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "conceptIds": [
+        "teaching-example",
+        "predict-then-run"
+      ],
+      "instructions": "Answer 3 questions in LabConcepts.",
+      "stageType": "teach",
+      "quietWin": true,
+      "teacherNote": "Let children answer independently. Use their first answers and reasons to identify ideas to revisit.",
+      "teacherKey": {
+        "teaches": "Check understanding of the ideas already taught, using feedback and the existing quiz retry flow."
+      },
+      "theory": {
+        "title": "Concy’s quick quiz",
+        "body": "",
+        "beats": [
+          {
+            "type": "question",
+            "concept": "teaching-example",
+            "level": "recognize",
+            "caption": "What makes a teaching example for our AI?",
+            "say": "Take your time. Think it through.",
+            "reveal": "A teaching example pairs a picture with the right name.",
+            "options": [
+              {
+                "label": "A picture with its name",
+                "correct": true,
+                "feedback": "A teaching example pairs a picture with the right name."
+              },
+              {
+                "label": "A picture with no name",
+                "feedback": "The picture needs a name so this AI knows its group."
+              },
+              {
+                "label": "A name with no picture",
+                "feedback": "The AI needs a picture to compare, too."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "concept": "predict-then-run",
+            "level": "apply",
+            "caption": "You want to predict the AI’s answer. What comes first?",
+            "say": "Take your time. Think it through.",
+            "reveal": "Make your prediction before pressing Guess.",
+            "options": [
+              {
+                "label": "Choose what you think it will say",
+                "correct": true,
+                "feedback": "Make your prediction before pressing Guess."
+              },
+              {
+                "label": "Press Guess and copy its answer",
+                "feedback": "A prediction comes before you see the result."
+              },
+              {
+                "label": "Change the AI’s answer",
+                "feedback": "Predicting means saying what you think will happen."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "concept": "teaching-example",
+            "level": "apply",
+            "caption": "A visitor brings a new drawing. How does our AI choose a name?",
+            "say": "Take your time. Think it through.",
+            "reveal": "Our AI finds a similar teaching picture and uses its name.",
+            "options": [
+              {
+                "label": "It compares teaching pictures",
+                "correct": true,
+                "feedback": "Our AI finds a similar teaching picture and uses its name."
+              },
+              {
+                "label": "Concy types every answer",
+                "feedback": "The program uses the examples; Concy does not type each answer."
+              },
+              {
+                "label": "It asks the visitor",
+                "feedback": "The AI compares the drawing with its teaching examples."
+              }
+            ]
           }
         ]
       }
     },
     {
+      "id": "check-a-real-mistake",
+      "title": "Find and fix a mistake",
+      "stepType": "debug",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "stageType": "doodle",
+      "conceptIds": [
+        "teaching-example"
+      ],
+      "instructions": "Look, listen and share your idea.",
+      "teacherKey": {
+        "teaches": "run a real upside-down triangle through the classifier. Compare the returned name with its three corners. Explain why humans check and when Not sure is fair."
+      },
+      "teacherNote": "Debug step, 3 minutes. First inspect the real classifier mistake, comparing the drawing and returned name. Then repair a wrongly named practice example. Distinguish checking an AI output from correcting teaching material: this repair does not retrain Concy’s AI.",
+      "theory": {
+        "title": "Find and fix a mistake",
+        "body": "",
+        "beats": [
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "A guess is not a promise",
+              "text": "A similar example can still lead to the wrong name.",
+              "diagram": "doodle-play-debug-0"
+            },
+            "say": "Help me find the mistake."
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Look, explain, repair",
+              "text": "Check the drawing and the answer. Then practise fixing a wrongly named teaching picture.",
+              "diagram": "doodle-play-debug-1"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Check the drawing, not your prediction",
+              "text": "A careful checker can say Not sure and look again.",
+              "diagram": "doodle-play-uncertain-part-0"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Check the drawing, not your prediction",
+              "text": "A careful checker can say Not sure and look again.",
+              "diagram": "doodle-play-uncertain-part-1"
+            }
+          }
+        ]
+      },
+      "quietWin": true,
+      "teachingMinutes": 1,
+      "stageConfig": {
+        "mode": "practice",
+        "practiceActivity": "debug",
+        "classes": [
+          {
+            "id": "circle",
+            "label": "Circle",
+            "emoji": "⭕"
+          },
+          {
+            "id": "triangle",
+            "label": "Triangle",
+            "emoji": "🔺"
+          }
+        ],
+        "activityLayout": true
+      }
+    },
+    {
       "id": "meet-the-picture-learner",
-      "title": "Meet the learner",
       "stepType": "guided",
       "track": "core",
       "difficulty": "medium",
-      "estimatedMinutes": 9,
       "conceptIds": [
-        "steps-vs-examples",
+        "teaching-example",
         "guess-then-check",
         "predict-then-run"
       ],
       "facets": [
         "say-matched"
       ],
-      "instructions": "Say your guess first. Then press Guess. Then check.",
       "stageType": "doodle",
+      "teacherKey": {
+        "teaches": "The learner's answer is a guess to check, never a fact."
+      },
+      "teacherNote": "independent application in Studio. Children predict and check three prepared drawings. Ask for evidence, not just the chosen button. The oval permits uncertainty.",
+      "introducesConcept": "predict-then-run",
+      "title": "Check three drawings",
+      "estimatedMinutes": 4,
+      "instructions": "Say what Concy's AI will say. Then check it.",
       "stageConfig": {
         "mode": "demo",
         "classes": [
@@ -169,143 +666,51 @@
         ],
         "seedPack": "doodle-l1-teacher",
         "tray": "doodle-l1-tray",
-        "seedTitle": "Ready-made example",
-        "k": 1
+        "k": 1,
+        "activityLayout": true
       },
-      "success": "Three new drawings tried, each one predicted first and checked after.",
-      "intendedSolution": "Predict, Guess, judge for the circle, the triangle and the oval. The oval is the honest not-sure.",
+      "success": "Three new drawings, each one predicted first and checked after.",
+      "intendedSolution": "Say what it will say, press Guess, check. The oval is the honest not sure.",
       "hints": [
-        "Look at the teacher's cards. Which one looks most like this?",
-        "Say your guess out loud before you press."
+        "Look at Concy's cards. Which one looks most like this?",
+        "Say what it will say before you press Guess."
       ],
-      "teacherKey": {
-        "teaches": "The learner's answer is a guess to check, never a fact."
-      },
-      "teacherNote": "Read the labels aloud. Children predict before each result. A wrong guess is a discussion, not a mistake to hide.",
       "theory": {
-        "title": "Meet the learner",
+        "title": "Check three drawings",
         "body": "",
         "beats": [
           {
             "type": "story",
-            "image": "/tiny/doodle/beats/l1-meet-the-picture-learner.jpg",
-            "caption": "Say it first!",
-            "say": "Here is a new drawing. What will the picture learner say? Say your guess out loud first. Then press Guess.",
-            "teacherNote": "Every child says a guess before pressing Guess. That is the habit this step builds."
-          },
-          {
-            "type": "concept",
-            "say": "People built this picture tool before you started. These drawings show it your two groups. Circle. Triangle.",
-            "explainer": {
-              "term": "🗂️ People built this before you started",
-              "text": "This collection was made before you started. Circles and triangles, with names.",
-              "diagram": "doodle-teacher-shelf"
-            },
-            "teacherNote": "This is a prepared teacher model, clearly labelled. It is not the child's model."
-          },
-          {
-            "type": "demo",
-            "say": "Now we try a new drawing. First YOU say what it will guess. Then press Guess. Then we check together.",
-            "explainer": {
-              "term": "🔍 Predict, then check",
-              "text": "Say your guess first. Then press Guess. Then check.",
-              "diagram": "doodle-predict-then-check"
-            },
-            "teacherNote": "Every child says a prediction before Run."
+            "image": "/tiny/doodle/beats/l3-four-fair-tries.jpg",
+            "caption": "Three new drawings. You are the checker.",
+            "say": "Let’s practise before visitors arrive.",
+            "activityLayout": true
           }
         ]
       },
-      "introducesConcept": "predict-then-run"
-    },
-    {
-      "id": "still-a-guess",
-      "title": "Still just a guess",
-      "stepType": "teach",
-      "track": "core",
-      "estimatedMinutes": 3,
-      "conceptIds": [
-        "guess-then-check"
-      ],
-      "introducesConcept": "guess-then-check",
-      "facets": [
-        "say-matched",
-        "check-the-drawing"
-      ],
-      "instructions": "The tool gave a guess. Does the guess match the drawing?",
-      "stageType": "teach",
-      "hints": [
-        "Look at the drawing, then at the word.",
-        "Not sure is allowed."
-      ],
-      "teacherKey": {
-        "teaches": "After a try we say it matched or it did not match, not that it knows."
-      },
-      "teacherNote": "Say 'in this try it matched', never 'it knows triangles'.",
-      "theory": {
-        "title": "Still just a guess",
-        "body": "",
-        "beats": [
-          {
-            "type": "concept",
-            "say": "The tool gave a guess. A guess can be wrong. So a person looks and checks. Did it match the drawing?",
-            "explainer": {
-              "term": "👀 A guess is not a fact",
-              "text": "The tool gave a guess. People still need to check.",
-              "points": [
-                "Every answer is a guess.",
-                "A person checks."
-              ],
-              "diagram": "doodle-guess-not-fact"
-            }
-          },
-          {
-            "type": "question",
-            "caption": "What do we say after one good try?",
-            "say": "What do we say after one good try?",
-            "teacherNote": "Listen for 'in this try'. Correct 'it knows' gently.",
-            "concept": "guess-then-check",
-            "level": "recognize",
-            "options": [
-              {
-                "label": "In this try it matched",
-                "correct": true,
-                "feedback": "Yes. We say what happened in this try."
-              },
-              {
-                "label": "Now it knows triangles",
-                "feedback": "One try does not teach it anything."
-              },
-              {
-                "label": "It is trained now",
-                "feedback": "It was already trained. One try just tests it."
-              }
-            ],
-            "reveal": "One try is evidence about that one try. Say what happened, and test more if you want to know more."
-          },
-          {
-            "type": "demo",
-            "interaction": "doodle-match-judge",
-            "say": "Three cards. The tool guessed. You check each one.",
-            "teacherNote": "Ask the child to point to the evidence: the drawing and the word."
-          }
-        ]
-      }
+      "teachingMinutes": 0
     },
     {
       "id": "try-your-own-drawing",
-      "title": "Try your own drawing",
       "stepType": "practice",
       "track": "core",
       "difficulty": "medium",
-      "estimatedMinutes": 7,
       "conceptIds": [
         "guess-then-check",
         "predict-then-run"
       ],
-      "instructions": "Say what you think it will guess. Then draw one shape and press Guess. Then check.",
       "stageType": "doodle",
+      "teacherKey": {
+        "teaches": "The learner is somebody else's, but the drawing is the child's. A guess on their own hand is the first real check."
+      },
+      "teacherNote": "distinguish testing from teaching, and Neither from Not sure. 29-35: draw a circle, triangle and wobbly circle. Predict and check each result. All three may match; do not require a mistake. Testing and saving do not retrain the AI.",
+      "title": "Draw for Concy's AI",
+      "estimatedMinutes": 7,
+      "instructions": "Draw a circle, a triangle and a wobbly one.",
       "stageConfig": {
         "mode": "test",
+        "tricky": true,
+        "predict": true,
         "classes": [
           {
             "id": "circle",
@@ -318,272 +723,352 @@
             "emoji": "🔺"
           }
         ],
-        "tests": 2,
-        "k": 1,
+        "tests": 3,
         "prompts": [
-          "Draw a circle, any way you like",
-          "Draw a triangle, any way you like"
+          "Draw a circle.",
+          "Draw a triangle.",
+          "Draw a wobbly circle."
         ],
         "expects": [
           "circle",
-          "triangle"
-        ]
+          "triangle",
+          "circle"
+        ],
+        "k": 1,
+        "activityLayout": true
       },
-      "success": "Two drawings of your own, two real guesses, two honest checks.",
-      "intendedSolution": "Draw a circle, press Guess, judge it. Then a triangle, and judge that one.",
+      "success": "Three drawings checked. Every wrong guess was decided: Tricky List or not.",
+      "intendedSolution": "Draw, say what it will say, Guess, check. A wrong guess goes on Concy's Tricky List or is called not tricky.",
       "hints": [
-        "Draw it your own way. Big or small is fine.",
-        "Look at the card it matched. Is it like yours?"
+        "Say what it will say first.",
+        "Look at your drawing. Is the AI right?"
       ],
-      "teacherKey": {
-        "teaches": "The learner is somebody else's, but the drawing is the child's. A guess on their own hand is the first real check."
-      },
-      "teacherNote": "This collection was made before the class; the child has not taught anything yet. That is the point: they test a ready-made tool with their own hand.",
       "theory": {
-        "title": "Try your own drawing",
+        "title": "Draw for Concy's AI",
         "body": "",
         "beats": [
           {
             "type": "story",
             "image": "/tiny/doodle/beats/l1-try-your-own-drawing.jpg",
-            "caption": "Now your own drawing.",
-            "say": "This time you draw it. Draw one shape. Say what you think it will guess. Then check.",
-            "teacherNote": "Their drawing, the ready-made learner. Nothing has been taught yet."
+            "caption": "Now bring your own drawings to the booth.",
+            "say": "Your drawings. My AI. Let’s test!",
+            "activityLayout": true
           },
           {
-            "type": "demo",
-            "say": "That collection is not yours yet. But the drawing can be. Draw one, and see what it says.",
-            "caption": "Your hand, their collection",
+            "type": "concept",
+            "activityLayout": true,
             "explainer": {
-              "term": "✏️ Your drawing, their learner",
-              "text": "You have not taught anything yet. You are testing a ready-made one with your own hand.",
-              "points": [
-                "Say your guess first.",
-                "Then draw, and press Guess.",
-                "Then check the card it matched."
-              ],
-              "diagram": "doodle-predict-then-check"
+              "term": "Testing uses a NEW drawing",
+              "text": "Concy already taught this AI. Your new drawings test it. They do not teach it.",
+              "diagram": "doodle-play-test-part-0"
+            },
+            "say": "Your drawings. My AI. Let’s test!"
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Testing uses a NEW drawing",
+              "text": "Concy already taught this AI. Your new drawings test it. They do not teach it.",
+              "diagram": "doodle-play-test-part-1"
             }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Testing uses a NEW drawing",
+              "text": "Concy already taught this AI. Your new drawings test it. They do not teach it.",
+              "diagram": "doodle-play-test-part-2"
+            },
+            "say": "What changed? What stayed the same?"
+          },
+          {
+            "type": "example",
+            "interaction": "doodle-teach-neither",
+            "say": "Does either name fit?",
+            "activityLayout": true
           }
         ]
-      }
+      },
+      "teachingMinutes": 2
     },
     {
-      "id": "maker-brief",
-      "title": "Imagine your exhibit",
+      "id": "tricky-list",
+      "title": "The Tricky List",
       "stepType": "teach",
       "track": "core",
-      "estimatedMinutes": 7,
+      "estimatedMinutes": 3,
       "conceptIds": [
         "guess-then-check"
       ],
-      "instructions": "Left: what will you draw? Right: what will your world do?",
-      "stageType": "teach",
-      "teacherNote": "Children choose. A dragon dancing is welcome in words; the tool will be a two-symbol, two-response toy.",
+      "instructions": "Tap each card on the list.",
+      "stageType": "doodle",
+      "hints": [
+        "Tap a card to see it big.",
+        "Look at what the AI said."
+      ],
+      "teacherKey": {
+        "teaches": "A wrong guess is kept, not hidden. We fix it later."
+      },
+      "teacherNote": "explain evidence, then inspect an actual picture-answer pair. If no child drawing was misread, use the marked Concy example. Saving evidence does not itself fix the AI.",
       "theory": {
-        "title": "Imagine your exhibit",
+        "title": "The Tricky List",
         "body": "",
         "beats": [
           {
             "type": "story",
-            "say": "Your exhibit starts with your idea. What would you like a drawing to make happen? Pick a shape. Pick what your world does.",
+            "image": "/tiny/doodle/beats/l1-meet-the-picture-learner.jpg",
+            "caption": "Concy needs clues when a guess goes wrong.",
+            "say": "Help me keep the clues.",
+            "activityLayout": true
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
             "explainer": {
-              "term": "💡 Your exhibit starts with your idea",
-              "text": "What would you like a drawing to make happen?",
-              "diagram": "doodle-story-maker-brief",
-              "points": [
-                "An exhibit is a table where people come and try what you made."
-              ]
+              "term": "Keep the clues",
+              "text": "Evidence is something we can show to explain what happened.",
+              "diagram": "doodle-play-evidence-part-0"
+            },
+            "say": "Keep the clues for next time."
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Keep the clues",
+              "text": "Evidence is something we can show to explain what happened.",
+              "diagram": "doodle-play-evidence-part-1"
             }
           },
           {
-            "type": "demo",
-            "interaction": "doodle-maker-brief",
-            "say": "Sketch your idea. What do you draw? What does your world do?",
-            "teacherNote": "Keep the plan to two symbols and two responses. Save whatever the child chooses."
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Keep the clues",
+              "text": "Evidence is something we can show to explain what happened.",
+              "diagram": "doodle-play-evidence-part-2"
+            },
+            "say": "Why keep both?"
+          },
+          {
+            "type": "example",
+            "activityLayout": true,
+            "interaction": "doodle-teach-evidence",
+            "say": "Which clues do we need?"
           }
         ]
       },
-      "hints": [
-        "Pick the shape you find easier to draw the same way twice.",
-        "Your world can do something small. A bubble is enough."
-      ]
-    },
-    {
-      "id": "show-a-guest",
-      "title": "Let a guest understand",
-      "stepType": "unplugged",
-      "track": "core",
-      "estimatedMinutes": 5,
-      "conceptIds": [
-        "guess-then-check"
-      ],
-      "instructions": "Show your idea to your guest. Save the question they asked.",
-      "stageType": "teach",
-      "teacherNote": "Child to child: one shows, the second is the guest and asks one real question, the third listens. Rotate all three, about two minutes each. Be the guest yourself only if a child is alone.",
-      "theory": {
-        "title": "Let a guest understand",
-        "body": "",
-        "beats": [
+      "stageConfig": {
+        "mode": "list",
+        "classes": [
           {
-            "type": "unplugged",
-            "say": "A guest has not taken this class. Show your idea. Do not touch their screen. Ask what they think will happen.",
-            "explainer": {
-              "term": "🧑‍🤝‍🧑 A guest will need to know what to draw",
-              "text": "Show your idea. Ask them what they think will happen.",
-              "diagram": "doodle-story-show-a-guest"
-            }
+            "id": "circle",
+            "label": "Circle",
+            "emoji": "⭕"
           },
           {
-            "type": "demo",
-            "interaction": "doodle-guest-question",
-            "say": "Which question did your guest ask? Save it.",
-            "teacherNote": "Rotate maker and guest across the three children, about two minutes each."
+            "id": "triangle",
+            "label": "Triangle",
+            "emoji": "🔺"
           }
-        ]
-      }
+        ],
+        "activityLayout": true
+      },
+      "quietWin": true,
+      "teachingMinutes": 1
     },
     {
-      "id": "exit-check",
-      "title": "Show what you noticed",
+      "id": "final-check",
+      "title": "Final check",
       "stepType": "checkpoint",
       "track": "core",
       "estimatedMinutes": 4,
       "conceptIds": [
+        "teaching-example",
         "guess-then-check",
-        "predict-then-run",
-        "steps-vs-examples"
+        "predict-then-run"
       ],
-      "instructions": "Three quick questions.",
+      "instructions": "Answer 5 questions in LabConcepts.",
       "stageType": "teach",
+      "quietWin": true,
+      "teacherNote": "Let children answer independently. Use their first answers and reasons to identify ideas to revisit.",
       "teacherKey": {
-        "teaches": "Labelled pictures teach groups; every guess gets compared with the drawing."
+        "teaches": "Check understanding of the ideas already taught, using feedback and the existing quiz retry flow."
       },
-      "teacherNote": "Individual. Reading aloud is allowed; choosing for the child is not.",
       "theory": {
-        "title": "Show what you noticed",
+        "title": "Final check",
         "body": "",
         "beats": [
           {
             "type": "question",
-            "caption": "Which one helps teach picture groups?",
-            "say": "Which one helps teach picture groups?",
-            "teacherNote": "Point to the pictures with their group names.",
-            "concept": "steps-vs-examples",
-            "level": "recognize",
+            "concept": "teaching-example",
+            "level": "apply",
+            "caption": "A triangle was given the name Circle. What should you fix?",
+            "say": "Take your time. Think it through.",
+            "reveal": "The picture is a triangle, so its teaching name should be Triangle.",
             "options": [
               {
-                "label": "Pictures with names",
+                "label": "Change its name to Triangle",
                 "correct": true,
-                "feedback": "Yes. Examples with names teach groups."
+                "feedback": "The picture is a triangle, so its teaching name should be Triangle."
               },
               {
-                "label": "Arrow steps",
-                "feedback": "Arrow steps tell an action. They do not name a picture."
+                "label": "Keep the wrong name",
+                "feedback": "A wrong name teaches the wrong group."
               },
               {
-                "label": "Drawing them neater",
-                "feedback": "Neat or wobbly, it still needs a name."
+                "label": "Remove every teaching picture",
+                "feedback": "Only the wrong name needs fixing here."
               }
-            ],
-            "objective": "Tell labelled examples from written steps",
-            "reveal": "A picture learner learns from pictures that already carry their group name. Arrow steps tell a character what to DO; they never say what a picture is."
+            ]
           },
           {
             "type": "question",
-            "caption": "You said it would guess Triangle. It guessed Circle. What now?",
-            "say": "You said it would guess Triangle. It guessed Circle. What now?",
-            "teacherNote": "Ask: could a guess ever need changing?",
             "concept": "guess-then-check",
             "level": "apply",
+            "caption": "You draw a circle. The AI says Triangle. What should you do?",
+            "say": "Take your time. Think it through.",
+            "reveal": "People check the AI’s answer against the drawing.",
             "options": [
               {
-                "label": "Look at my drawing and decide",
+                "label": "Say the answer does not match",
                 "correct": true,
-                "feedback": "Yes. You check the guess against what you drew."
+                "feedback": "People check the AI’s answer against the drawing."
               },
               {
-                "label": "Change what I predicted",
-                "feedback": "Your prediction is a record. Do not rewrite it."
+                "label": "Believe the AI",
+                "feedback": "Look at the drawing, not just the AI’s answer."
               },
               {
-                "label": "Trust the tool, it knows best",
-                "feedback": "A guess can be wrong. That is why you check."
+                "label": "Change your circle into a triangle",
+                "feedback": "Keep your drawing. The AI’s name is the part that does not fit."
               }
-            ],
-            "objective": "Check a guess against the drawing",
-            "reveal": "A surprise is the useful kind of result. Keep your prediction as it was, look at the drawing, and decide whether the name fits."
+            ]
           },
           {
             "type": "question",
-            "caption": "When do you say what you think it will guess?",
-            "say": "When do you say what you think it will guess?",
-            "teacherNote": "Keep it concrete. Point to a card from today.",
             "concept": "predict-then-run",
-            "level": "recognize",
+            "level": "apply",
+            "caption": "Your prediction was Circle. The AI said Triangle. What now?",
+            "say": "Take your time. Think it through.",
+            "reveal": "A prediction is an idea to test. Check the result against the drawing.",
             "options": [
               {
-                "label": "Before you press Guess",
+                "label": "Look at the drawing and check",
                 "correct": true,
-                "feedback": "Yes. Saying it first makes the answer mean something."
+                "feedback": "A prediction is an idea to test. Check the result against the drawing."
               },
               {
-                "label": "After you see the guess",
-                "feedback": "Then it is too easy to think you knew all along."
+                "label": "Accept Triangle without checking",
+                "feedback": "The AI’s answer could be wrong. Check the drawing."
               },
               {
-                "label": "You never say it",
-                "feedback": "Saying it first is how you find a surprise."
+                "label": "Choose Circle because you predicted it",
+                "feedback": "Your prediction could be wrong too. Look at the drawing."
               }
-            ],
-            "objective": "Say what a guess is",
-            "reveal": "If you say it first, the result either matches what you said or surprises you. Both are useful. If you only look afterwards, every result feels expected."
+            ]
+          },
+          {
+            "type": "question",
+            "concept": "guess-then-check",
+            "level": "apply",
+            "caption": "What should you keep to show a wrong guess?",
+            "say": "Take your time. Think it through.",
+            "reveal": "Keep both so someone else can see what happened.",
+            "options": [
+              {
+                "label": "The drawing and the AI’s answer",
+                "correct": true,
+                "feedback": "Keep both so someone else can see what happened."
+              },
+              {
+                "label": "Only the AI’s answer",
+                "feedback": "Without the drawing, we cannot see why the name was wrong."
+              },
+              {
+                "label": "Only the drawing",
+                "feedback": "Without the answer, we cannot see what the AI guessed."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "concept": "guess-then-check",
+            "level": "apply",
+            "caption": "You save a mistake in the Tricky List. Has that fixed the AI?",
+            "say": "Take your time. Think it through.",
+            "reveal": "The list saves evidence. Saving alone does not teach or fix the AI.",
+            "options": [
+              {
+                "label": "No, it keeps a clue for later",
+                "correct": true,
+                "feedback": "The list saves evidence. Saving alone does not teach or fix the AI."
+              },
+              {
+                "label": "Yes, saving teaches the AI",
+                "feedback": "Saving evidence does not change the teaching examples."
+              },
+              {
+                "label": "Yes, the AI cannot be wrong again",
+                "feedback": "An AI can still make mistakes. We need to keep checking."
+              }
+            ]
           }
         ]
       }
     },
     {
-      "id": "studio-begun",
-      "title": "Your studio has begun",
+      "id": "you-are-the-checker",
+      "title": "What we learned",
       "stepType": "celebrate",
       "track": "core",
-      "estimatedMinutes": 2,
+      "estimatedMinutes": 3,
       "conceptIds": [
-        "steps-vs-examples",
         "guess-then-check"
       ],
-      "instructions": "Your maker plan is saved.",
+      "instructions": "Celebrate, name what you learned, and discover the next challenge.",
       "stageType": "teach",
       "quietWin": true,
-      "teacherNote": "Show the saved plan, not a badge. Optional family talk: explain the drawing and the action. No homework gate.",
+      "teacherNote": "Follow the house recap structure: celebrate the completed investigation, revisit four learning stops, then leave a new teaching challenge. Ask the child to connect one stop to their own drawing. Do not claim that testing trained the model.",
       "theory": {
-        "title": "Your studio has begun",
-        "body": "",
+        "title": "What we learned",
+        "body": "Your first AI investigation is complete.",
         "beats": [
           {
             "type": "story",
             "image": "/tiny/doodle/beats/l1-studio-begun.jpg",
-            "caption": "Your studio has begun!",
-            "say": "One card is up on your stand. It is a small start, and it is yours.",
-            "teacherNote": "Praise the plan they made today. It shapes every lesson after this one."
+            "caption": "Concy’s picture booth has a checker: you!",
+            "say": "You helped check my AI.",
+            "activityLayout": true
           },
           {
-            "type": "celebrate",
-            "say": "Today you planned something people can use. Your maker plan is saved.",
+            "type": "recap",
+            "activityLayout": true,
             "explainer": {
-              "term": "🎉 You planned something people can use",
-              "text": "Today you planned something people can use.",
-              "diagram": "doodle-made-l1"
-            }
+              "term": "People still need to check",
+              "text": "Compare the name with the drawing.",
+              "diagram": "doodle-play-reflect-0"
+            },
+            "say": "How did you check?"
           },
           {
-            "type": "cliffhanger",
-            "say": "Next time, your own drawings become teaching examples. Your picture learner will learn from YOU.",
+            "type": "recap",
+            "activityLayout": true,
             "explainer": {
-              "term": "➡️ Next time",
-              "text": "Your own drawings become teaching examples.",
-              "diagram": "doodle-next-l1"
-            }
+              "term": "Look what you can do now!",
+              "text": "Three discoveries from your investigation.",
+              "diagram": "doodle-play-recap-board"
+            },
+            "say": "Which discovery will you share?"
+          },
+          {
+            "type": "story",
+            "image": "/tiny/doodle/beats/l1-meet-the-picture-learner.jpg",
+            "caption": "Next time: teach an AI with your pictures.",
+            "say": "What will you teach it next?",
+            "activityLayout": true
           }
         ]
       }

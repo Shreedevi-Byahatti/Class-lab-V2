@@ -267,7 +267,16 @@ const KID_HAND = { rot: 0.25, scale: [0.7, 0.95] as [number, number], jitter: 0.
 /** The G1-2 shapes, for the module's tap puzzles (LessonInteractions) — the
  *  same vectors the packs use, so a card in a puzzle and a card on the bench
  *  are visibly the same kind of thing. */
-export const DOODLE_SHAPES = { CIRCLE, TRIANGLE, OVAL, KID_HAND } as const;
+export const DOODLE_SHAPES = { CIRCLE, TRIANGLE, OVAL, SCRIBBLE, KID_HAND } as const;
+/** Turn a doodle about the centre (radians). */
+const turn = (d: Doodle, a: number): Doodle => d.map((s) => s.map(([x, y]) => {
+  const dx = x - 0.5, dy = y - 0.5;
+  return [0.5 + dx * Math.cos(a) - dy * Math.sin(a), 0.5 + dx * Math.sin(a) + dy * Math.cos(a)] as [number, number];
+}));
+/** Lesson 6's sneaky card: a plain triangle, filed in the wrong tray. */
+const SNEAKY_TRIANGLE: Doodle = vary(TRIANGLE, 86500, { ...KID_HAND, rot: 0.06, scale: [0.85, 0.9] });
+/** Squash/stretch a doodle about the centre. */
+const squash = (d: Doodle, sx: number, sy: number): Doodle => d.map((s) => s.map(([x, y]) => [0.5 + (x - 0.5) * sx, 0.5 + (y - 0.5) * sy] as [number, number]));
 /** The raw robot strokes, for proofs that simulate a CHILD drawing one (a
  *  pen starts from the idea of a robot, not from an already-varied card). */
 export const ROBOT_SHAPES = { boxy: ROBOT, roundHead: ROBOT_ALT } as const;
@@ -1109,6 +1118,84 @@ export const PACKS: Record<string, Pack> = {
       { id: "l1teach-triangle-1", classId: "triangle", doodle: vary(TRIANGLE, 61101, KID_HAND) },
       { id: "l1teach-triangle-2", classId: "triangle", doodle: vary(TRIANGLE, 61102, KID_HAND) },
       { id: "l1teach-triangle-3", classId: "triangle", doodle: vary(TRIANGLE, 61103, KID_HAND) },
+    ],
+  },
+  // Concy's PRACTICE AI (redesign Part A, "Nothing breaks for a child who
+  // missed a lesson"): a ready-made 4 + 4 for a child with no taught AI of
+  // their own. UPRIGHT only (rot 0.08, not the kid-hand 0.25), on purpose:
+  // Lesson 4 is about upside-down triangles fooling an AI, and that has to be
+  // true of this one too.
+  "doodle-practice": {
+    id: "doodle-practice",
+    title: "Concy's practice AI",
+    cards: [
+      ...[71001, 71002, 71003, 71004].map((s, i) => ({ id: `practice-circle-${i + 1}`, classId: "circle", doodle: vary(CIRCLE, s, { ...KID_HAND, rot: 0.08 }) })),
+      ...[71101, 71102, 71103, 71104].map((s, i) => ({ id: `practice-triangle-${i + 1}`, classId: "triangle", doodle: vary(TRIANGLE, s, { ...KID_HAND, rot: 0.08 }) })),
+    ],
+  },
+  // Lesson 4 "Try to fool it": Concy's three tricky cards, run on the CHILD'S
+  // AI. Proven, not assumed (lib/doodle/trickCards.test.ts, against the
+  // upright-only practice AI and Concy's Lesson 1 AI):
+  //   ▽ upside down  fooled 40/40 in a 40-seed probe (2026-10-08)
+  //   ◁ pointing left  fooled 25-33/40; this seed fools both
+  //   tall thin △     fooled 0/40: the engine stretches every drawing to fill
+  //                   its grid, so tall-thin IS an upright triangle to it. Kept
+  //                   on purpose as the card that does NOT fool it, so "Will it
+  //                   be fooled?" has a real answer either way.
+  "doodle-l4-tricks": {
+    id: "doodle-l4-tricks",
+    title: "Concy's tricky cards",
+    cards: [
+      { id: "trick-upside-down", classId: "triangle", tag: "upside down", doodle: turn(vary(TRIANGLE, 8001, { ...KID_HAND, rot: 0.08 }), Math.PI) },
+      { id: "trick-pointing-left", classId: "triangle", tag: "pointing left", doodle: turn(vary(TRIANGLE, 8101, { ...KID_HAND, rot: 0.08 }), -Math.PI / 2) },
+      { id: "trick-tall-thin", classId: "triangle", tag: "tall and thin", doodle: squash(vary(TRIANGLE, 8201, { ...KID_HAND, rot: 0.08 }), 0.45, 1.1) },
+    ],
+  },
+  // Lesson 5 "Teach a new kind": two of Concy's upside-down triangles the child
+  // can put in their 🔺 tray (or they draw their own). Different drawings from
+  // Lesson 4's trick cards, so the fix is learned, not copied. Proven to fix
+  // the L4 upside-down trick on an upright-only AI (lib/doodle/fixKinds.test.ts).
+  "doodle-l5-kinds": {
+    id: "doodle-l5-kinds",
+    title: "Concy's upside-down triangles",
+    cards: [
+      { id: "kind-down-1", classId: "triangle", tag: "upside down", doodle: turn(vary(TRIANGLE, 8501, { ...KID_HAND, rot: 0.1 }), Math.PI) },
+      { id: "kind-down-2", classId: "triangle", tag: "upside down", doodle: turn(vary(TRIANGLE, 8502, { ...KID_HAND, rot: 0.1 }), Math.PI) },
+    ],
+  },
+  // Lesson 6 "Find the sneaky card": Concy's AI with ONE triangle filed in the
+  // ⭕ tray (the card tagged "sneaky", classId = the WRONG tray it sits in), and
+  // the three drawings it then gets silly. Proven: with the sneaky card in ⭕
+  // all three are read as circles; moved to 🔺, all three are triangles
+  // (lib/doodle/sneakyCard.test.ts). Runs in memory only: it never becomes the
+  // child's AI.
+  "doodle-l6-sneaky": {
+    id: "doodle-l6-sneaky",
+    title: "Concy's trays, one card in the wrong tray",
+    cards: [
+      ...[86001, 86002, 86003, 86004].map((s, i) => ({ id: `sneaky-circle-${i + 1}`, classId: "circle", doodle: vary(CIRCLE, s, { ...KID_HAND, rot: 0.08 }) })),
+      ...[86101, 86102, 86103, 86104].map((s, i) => ({ id: `sneaky-triangle-${i + 1}`, classId: "triangle", doodle: vary(TRIANGLE, s, { ...KID_HAND, rot: 0.08 }) })),
+      { id: "sneaky-card", classId: "circle", tag: "sneaky", doodle: SNEAKY_TRIANGLE },
+    ],
+  },
+  "doodle-l6-silly": {
+    id: "doodle-l6-silly",
+    title: "Three drawings it gets silly",
+    cards: [86203, 86204, 86205].map((s, i) => ({ id: `silly-${i + 1}`, classId: "triangle", doodle: vary(SNEAKY_TRIANGLE, s, { rot: 0.05, scale: [0.85, 1] as [number, number], jitter: 0.015, shift: 0.03 }) })),
+  },
+  // Lesson 9 "A Friend's Turn": Sam's three drawings, in Sam's own bold hand.
+  // The ⭕ and the 🔺 are read right by every typical AI; Sam's sideways 🔺
+  // fools all of them, including one that already learned Lesson 5's
+  // upside-down kinds (pinned in lib/doodle/friendCards.test.ts). A puffy,
+  // curved-sides triangle fooled them too, but at card size it read as a lumpy
+  // CIRCLE, so a child answering honestly would be marked wrong: not used.
+  "doodle-l9-friend": {
+    id: "doodle-l9-friend",
+    title: "Sam's drawings",
+    cards: [
+      { id: "sam-circle", classId: "circle", tag: "circle", doodle: vary(CIRCLE, 87000, { rot: 0.15, scale: [0.8, 1] as [number, number], jitter: 0.06, shift: 0.04 }) },
+      { id: "sam-sideways", classId: "triangle", tag: "sideways triangle", doodle: vary(turn(TRIANGLE, -Math.PI / 2), 87002, { rot: 0.15, scale: [0.8, 1] as [number, number], jitter: 0.04, shift: 0.04 }) },
+      { id: "sam-triangle", classId: "triangle", tag: "triangle", doodle: vary(TRIANGLE, 87001, { rot: 0.15, scale: [0.8, 1] as [number, number], jitter: 0.04, shift: 0.04 }) },
     ],
   },
   // The visitor's sheet: drawings made by somebody who is NOT the child.

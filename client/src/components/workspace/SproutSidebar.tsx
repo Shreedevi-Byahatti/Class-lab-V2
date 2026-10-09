@@ -18,6 +18,9 @@ import type { ShootoutConfig } from "@/lib/blockly/stages/shootoutSim";
 import { resolveStrikerConfig } from "@/lib/blockly/stages/shootoutSim";
 import type { RailReaction, RailCast } from "@/lib/blockly/stages/pizzaScene";
 import type { LessonProject, LessonTask } from "./LessonSidebar";
+import { isStudentSession } from "@/lib/studentSession";
+import { questionBeats, reachableIndex, stepFinished } from "@/lib/stepGate";
+import { getQuizAnswer, quizKey } from "@/lib/quizProgress";
 import { STEP_META, StepListCard, RailNavArrow, RAIL_NAV_STYLE, RAIL_DONE_PILL_STYLE, RAIL_LOCKED_PILL_STYLE, CheckCircle } from "./railParts";
 
 // Stage boards are code-split so this rail downloads only the board(s) a lesson
@@ -154,6 +157,7 @@ function towerServed(tasks: LessonTask[], wonSet: Set<string>): number {
  * component just hands the ref to MazeStage when mounting.
  */
 export function SproutSidebar({
+  doodleValidity,
   lesson,
   mazeStageRef,
   onSelectTask,
@@ -164,6 +168,7 @@ export function SproutSidebar({
   onReplayStory,
   onCharacterTap,
 }: {
+  doodleValidity?: {taskId: string; valid: boolean} | null;
   lesson: LessonProject;
   mazeStageRef: React.MutableRefObject<MazeStageRef | null>;
   /** Routes a stage tap (e.g. the L4 SinkStage toy) up to AppLabPanel's
@@ -208,11 +213,14 @@ export function SproutSidebar({
 
   const currentIdx = lesson.tasks.findIndex((t) => t.id === currentTaskId);
   const currentTask = currentIdx >= 0 ? lesson.tasks[currentIdx] : lesson.tasks[0];
+  const worldRail = currentTask?.stageType === "world";
   // FOCUS layout (opt-in per project, e.g. Candy Shop): the rail is a PURE
   // step-list tracker — no decorative ambient stage, no expand/collapse toggle
   // (the list is the only state). The child's whole attention is the center
   // (slides + canvas). Every other lesson leaves this false → unchanged.
-  const focusList = !!lesson.focusMode;
+  // A world activity needs its live stage in this rail. Focus mode may
+  // collapse a step list, but must never replace an interactive stage.
+  const focusList = !!lesson.focusMode && (currentTask?.stageType ?? lesson.stage) !== "world";
   // iPad (focus lessons): the rail collapses to a thin ICON strip; tapping it
   // slides the full step list out as an overlay. Desktop keeps the list in-flow,
   // so this stays false there (the strip/overlay are display:none above 1024px).
@@ -226,6 +234,15 @@ export function SproutSidebar({
   const collapsible = focusList && !!lesson.railCollapsible;
   const openStrip = () => { if (railCollapsed) setRailCollapsed(false); else setRailExpanded(true); };
   const isDone = currentTask ? completed.has(currentTask.id) : false;
+  // strictOrder (lib/stepGate.ts): for a student, steps past the first
+  // unfinished board are drawn locked and do nothing when tapped. The parent's
+  // selectTask enforces the same rule; this keeps the rail honest about it.
+  const strict = !!lesson.strictOrder && isStudentSession();
+  const answered = (tid: string, i: number) => !!getQuizAnswer(quizKey(lesson.id, tid, i));
+  const reach = strict ? reachableIndex(lesson.tasks, completed, won, answered) : Infinity;
+  // a quick check under strict order: the rail's forward button waits for every answer
+  const quizOpen = strict && !!currentTask && questionBeats(currentTask).length > 0 && !stepFinished(currentTask, completed, won, answered);
+  const canReach = (i: number) => i <= reach;
 
   // ── WHOLE-LESSON PROGRESS LIST ──────────────────────────────────────────
   // ONE shared list, used on a theory step (fills the rail) AND inside the dots
@@ -240,7 +257,7 @@ export function SproutSidebar({
         index={i}
         currentIdx={currentIdx}
         done={completed.has(t.id)}
-        onPick={() => { if (i !== currentIdx) onSelectTask(t.id); onPick?.(); }}
+        onPick={() => { if (i !== currentIdx && canReach(i)) onSelectTask(t.id); onPick?.(); }}
       />
     ));
 
@@ -362,7 +379,7 @@ export function SproutSidebar({
 
   return (
     <aside
-      className={`sprout-rail shrink-0 flex flex-col relative${focusList ? " focus-rail" : ""}${focusList && railExpanded ? " is-open" : ""}${collapsible && railCollapsed ? " is-collapsed" : ""}`}
+      className={`sprout-rail shrink-0 flex flex-col relative${worldRail ? " sprout-rail--world" : ""}${focusList ? " focus-rail" : ""}${focusList && railExpanded ? " is-open" : ""}${collapsible && railCollapsed ? " is-collapsed" : ""}`}
       style={{
         backgroundColor: "#ffffff",
         borderLeft: "1px solid #e4e2ee",
@@ -414,18 +431,20 @@ export function SproutSidebar({
        *  (Earlier the whole row was one button and the dots were inert
        *  spans, clicking a dot just opened the drawer.) */}
       <div
-        className="h-11 shrink-0 px-4 flex items-center justify-between gap-3 w-full focus-hide-ipad"
+        // The world rail is 300px wide at tablet sizes: 12 dots at the usual
+        // spacing left "Step 5 of 12" cut to "Ste…". Tighter spacing there only.
+        className={`h-11 shrink-0 ${worldRail ? "px-3" : "px-4"} flex items-center justify-between ${worldRail ? "gap-2" : "gap-3"} w-full focus-hide-ipad`}
         style={{
           borderBottom: "1px solid #edeaf5",
           background: "#ffffff",
         }}
       >
-        <h2 className="flex-1 min-w-0 text-[13px] font-extrabold truncate pr-2" style={{ color: "#3a3f55" }}>
+        <h2 className={`flex-1 min-w-0 text-[13px] font-extrabold truncate ${worldRail ? "" : "pr-2"}`} style={{ color: "#3a3f55" }}>
           Step {currentIdx + 1} <span style={{ color: "#8839ef", fontWeight: 800 }}>of {lesson.tasks.length}</span>
         </h2>
         <div className="flex items-center gap-2 shrink-0">
           {/* Dots, a bare jump-to-step indicator (no container), separate from the CTA. */}
-          <div className="flex items-center gap-1.5 pr-1">
+          <div className={`flex items-center ${worldRail ? "gap-1" : "gap-1.5"} pr-1`}>
             {lesson.tasks.map((t, i) => {
               const done = completed.has(t.id);
               const current = i === currentIdx;
@@ -433,7 +452,7 @@ export function SproutSidebar({
                 <button
                   key={t.id}
                   type="button"
-                  onClick={() => { if (!current) onSelectTask(t.id); }}
+                  onClick={() => { if (!current && canReach(i)) onSelectTask(t.id); }}
                   className="rounded-full transition-all press-bounce"
                   style={{
                     // ONE uniform size. Colour marks state (green = done, grey =
@@ -447,7 +466,7 @@ export function SproutSidebar({
                     boxShadow: current ? "0 0 0 1.5px #ffffff, 0 0 0 3px #0ea5e9" : "none",
                     position: "relative",
                     zIndex: current ? 1 : 0,
-                    cursor: current ? "default" : "pointer",
+                    cursor: current ? "default" : canReach(i) ? "pointer" : "not-allowed",
                   }}
                   onMouseEnter={(e) => { if (!current) e.currentTarget.style.transform = "scale(1.3)"; }}
                   onMouseLeave={(e) => { if (!current) e.currentTarget.style.transform = "scale(1)"; }}
@@ -1013,7 +1032,10 @@ export function SproutSidebar({
               : currentTask.stageType === "doodle" ? (doodleLocked[mode ?? ""] ?? "Finish the activity first")
               : currentTask.stageType === "world" ? (worldLocked[mode ?? ""] ?? "Run your program first")
               : directPlay ? "Finish the activity first" : "Run your program first";
-            const canProceed = isDone || !requiresWin || wonHere;
+            // Earned credit remains historical; revised work must still be complete.
+            const currentDoodleValid = currentTask.stageType === "doodle" && doodleValidity?.taskId === currentTask.id
+              ? doodleValidity.valid : true;
+            const canProceed = (isDone || !requiresWin || wonHere) && !quizOpen && currentDoodleValid;
             if (!canProceed) {
               return (
                 <button
@@ -1027,7 +1049,7 @@ export function SproutSidebar({
                   className="flex-1 py-2.5 rounded-full font-extrabold text-[14px] inline-flex items-center justify-center gap-2"
                   style={RAIL_LOCKED_PILL_STYLE}
                 >
-                  <span aria-hidden>🔒</span><span>{lockedLabel}</span>
+                  <span aria-hidden>🔒</span><span>{quizOpen ? "Answer every question first" : lockedLabel}</span>
                 </button>
               );
             }
@@ -1075,7 +1097,7 @@ export function SproutSidebar({
               </button>
             );
           })()}
-          <RailNavArrow dir="next" target={nextTask} onSelect={onSelectTask} />
+          <RailNavArrow dir="next" target={nextTask && canReach(currentIdx + 1) ? nextTask : null} onSelect={onSelectTask} />
         </div>
       )}
 

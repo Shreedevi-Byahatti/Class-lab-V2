@@ -1387,19 +1387,19 @@
     },
     {
       "id": "doodle-l1-two-jobs",
-      "title": "Lesson 1 · Welcome to the Doodle Studio",
-      "subtitle": "Two different jobs: written steps, and a picture learner that guesses from examples. You make it, test it, and show it.",
+      "title": "Lesson 1 · Meet the Guessing Machine",
+      "subtitle": "Discover how picture AI learns, investigate its guesses, and become the checker.",
       "ageBand": "1-2",
       "estimatedMinutes": 45,
-      "thumbnail": "/tiny/doodle/l1-4.webp",
+      "thumbnail": "/tiny/doodle/beats/l1-try-your-own-drawing.webp",
       "stage": "doodle",
       "sidebarMode": "stepFocus",
       "status": "published",
-      "taskCount": 9,
+      "taskCount": 13,
       "concepts": [
         "guess-then-check",
         "predict-then-run",
-        "steps-vs-examples"
+        "teaching-example"
       ],
       "memberships": [
         {
@@ -1414,15 +1414,15 @@
     },
     {
       "id": "doodle-l2-teach-it",
-      "title": "Lesson 2 · Teach With Your Drawings",
-      "subtitle": "A teaching example is a drawing and its name together. You draw eight, press Teach, and try one new drawing.",
+      "title": "Lesson 2 · Teach Your Own AI",
+      "subtitle": "Draw your own teaching cards, check your trays, and press Teach.",
       "ageBand": "1-2",
       "estimatedMinutes": 45,
       "thumbnail": "/tiny/doodle/l2-5.webp",
       "stage": "doodle",
       "sidebarMode": "stepFocus",
       "status": "published",
-      "taskCount": 8,
+      "taskCount": 11,
       "concepts": [
         "guess-then-check",
         "saving-vs-teaching",
@@ -1441,17 +1441,16 @@
     },
     {
       "id": "doodle-l3-tester",
-      "title": "Lesson 3 · A Guess Is Not a Promise",
-      "subtitle": "Four fresh drawings on the same learner. Some guesses match, some may not. You keep the picture, not just a score.",
+      "title": "Lesson 3 · Test It With New Drawings",
+      "subtitle": "A real test is a drawing your AI never saw. Four fair tries, and what really happened.",
       "ageBand": "1-2",
       "estimatedMinutes": 45,
       "thumbnail": "/tiny/doodle/l3-1.webp",
       "stage": "doodle",
       "sidebarMode": "stepFocus",
       "status": "published",
-      "taskCount": 8,
+      "taskCount": 11,
       "concepts": [
-        "behaviour-not-person",
         "guess-then-check",
         "honest-record",
         "new-test"
@@ -1469,20 +1468,18 @@
     },
     {
       "id": "doodle-l4-which-way-up",
-      "title": "Lesson 4 · Not Every Drawing Looks the Same",
-      "subtitle": "A triangle upside down. Does the learner know it? Add one example with a reason and compare before and after.",
+      "title": "Lesson 4 · Trick It!",
+      "subtitle": "Your AI only knows what it saw. Can a triangle upside down fool it?",
       "ageBand": "1-2",
       "estimatedMinutes": 45,
       "thumbnail": "/tiny/doodle/l4-1.webp",
       "stage": "doodle",
       "sidebarMode": "stepFocus",
       "status": "published",
-      "taskCount": 8,
+      "taskCount": 11,
       "concepts": [
+        "guess-then-check",
         "honest-record",
-        "new-test",
-        "predict-then-run",
-        "saving-vs-teaching",
         "useful-variation"
       ],
       "memberships": [
@@ -1498,18 +1495,20 @@
     },
     {
       "id": "doodle-l5-mixed-up-tray",
-      "title": "Lesson 5 · The Mixed-Up Tray",
-      "subtitle": "A card can sit in the wrong tray. A wobbly drawing is not a wrong label. You audit your own tray and fix only what needs fixing.",
+      "title": "Lesson 5 · Fix It!",
+      "subtitle": "Can a new kind of teaching card help your AI? Test before and after, and keep what really happened.",
       "ageBand": "1-2",
       "estimatedMinutes": 45,
       "thumbnail": "/tiny/doodle/l5-1.webp",
       "stage": "doodle",
       "sidebarMode": "stepFocus",
       "status": "published",
-      "taskCount": 8,
+      "taskCount": 12,
       "concepts": [
-        "label-is-a-choice",
-        "saving-vs-teaching"
+        "honest-record",
+        "saving-vs-teaching",
+        "teaching-example",
+        "useful-variation"
       ],
       "memberships": [
         {
@@ -1524,19 +1523,18 @@
     },
     {
       "id": "doodle-l6-mystery",
-      "title": "Lesson 6 · The Mystery Drawing",
-      "subtitle": "Two group names cannot name everything. You draw a cloud and a zigzag, read what the learner says, and learn to check before anything happens.",
+      "title": "Lesson 6 · The Sneaky Wrong Card",
+      "subtitle": "How can a wrong teaching name change an AI answer?",
       "ageBand": "1-2",
       "estimatedMinutes": 45,
-      "thumbnail": "/tiny/doodle/l6-3.webp",
+      "thumbnail": "/tiny/doodle/beats/l6-silly-guesses.webp",
       "stage": "doodle",
       "sidebarMode": "stepFocus",
       "status": "published",
-      "taskCount": 8,
+      "taskCount": 11,
       "concepts": [
-        "guess-then-check",
-        "human-approval-gate",
-        "two-names-limit"
+        "label-is-a-choice",
+        "saving-vs-teaching"
       ],
       "memberships": [
         {
@@ -1551,19 +1549,19 @@
     },
     {
       "id": "doodle-l7-make-it-do",
-      "title": "Lesson 7 · Make Drawings Do Something",
-      "subtitle": "A checked drawing is a signal. You write two rules: when a checked drawing is a circle, open a world and play an action. Your worlds, your blocks.",
+      "title": "Lesson 7 · Things It Never Learned",
+      "subtitle": "What should we do when neither AI name fits?",
       "ageBand": "1-2",
       "estimatedMinutes": 45,
-      "thumbnail": "/tiny/doodle/l7-5.webp",
-      "stage": "world",
+      "thumbnail": "/tiny/doodle/beats/l7-a-cloud.webp",
+      "stage": "doodle",
       "sidebarMode": "stepFocus",
       "status": "published",
-      "taskCount": 9,
+      "taskCount": 11,
       "concepts": [
-        "checked-event",
         "guess-then-check",
-        "human-approval-gate"
+        "human-approval-gate",
+        "two-names-limit"
       ],
       "memberships": [
         {
@@ -1578,21 +1576,18 @@
     },
     {
       "id": "doodle-l8-studio-swap",
-      "title": "Lesson 8 · The Studio Swap",
-      "subtitle": "Someone else draws differently. Was it a guess problem or a program problem? Find the first place the trace goes wrong and change one thing for a reason.",
+      "title": "Lesson 8 · Make It Do Something",
+      "subtitle": "How can a checked AI answer start my blocks?",
       "ageBand": "1-2",
       "estimatedMinutes": 45,
-      "thumbnail": "/tiny/doodle/l8-1.webp",
+      "thumbnail": "/tiny/doodle/beats/l7-draw-check-discover.webp",
       "stage": "world",
       "sidebarMode": "stepFocus",
       "status": "published",
-      "taskCount": 9,
+      "taskCount": 12,
       "concepts": [
-        "behaviour-not-person",
         "checked-event",
-        "first-mismatch",
-        "guess-then-check",
-        "honest-record"
+        "human-approval-gate"
       ],
       "memberships": [
         {
@@ -1607,21 +1602,19 @@
     },
     {
       "id": "doodle-l9-ready-for-guests",
-      "title": "Lesson 9 · Make It Ready for Guests",
-      "subtitle": "A guest will not know our lessons. You write four picture directions, build your exhibit page from real evidence, and watch a visitor use it.",
+      "title": "Lesson 9 · A Friend's Turn",
+      "subtitle": "What can another person’s drawings help us discover?",
       "ageBand": "1-2",
       "estimatedMinutes": 45,
-      "thumbnail": "/tiny/doodle/l9-3.webp",
-      "stage": "world",
+      "thumbnail": "/tiny/doodle/beats/l8-fresh-hand-fresh-test.webp",
+      "stage": "doodle",
       "sidebarMode": "stepFocus",
       "status": "published",
-      "taskCount": 8,
+      "taskCount": 11,
       "concepts": [
-        "approved-before-shared",
-        "clear-directions",
-        "finish-what-matters",
         "guess-then-check",
-        "honest-claim"
+        "honest-record",
+        "useful-variation"
       ],
       "memberships": [
         {
@@ -1643,12 +1636,11 @@
       "thumbnail": "/tiny/doodle/l10-1.webp",
       "stage": "world",
       "sidebarMode": "stepFocus",
-      "status": "published",
+      "status": "teacher-preview",
       "taskCount": 11,
       "concepts": [
         "approved-before-shared",
         "checked-event",
-        "clear-directions",
         "first-mismatch",
         "guess-then-check",
         "honest-claim",
@@ -2267,11 +2259,6 @@
       "category": "gen-ai",
       "level": "intermediate"
     },
-    "behaviour-not-person": {
-      "title": "Say What Happened, Not Who Made It",
-      "category": "ml-basics",
-      "level": "basic"
-    },
     "block-programming": {
       "title": "Block Programming",
       "category": "engineering",
@@ -2288,12 +2275,7 @@
       "level": "basic"
     },
     "checked-event": {
-      "title": "A Checked Signal Is an Event",
-      "category": "ml-basics",
-      "level": "basic"
-    },
-    "clear-directions": {
-      "title": "Directions a Guest Can Follow",
+      "title": "When I Check, It Moves",
       "category": "ml-basics",
       "level": "basic"
     },
@@ -2432,11 +2414,6 @@
       "category": "python",
       "level": "intermediate"
     },
-    "finish-what-matters": {
-      "title": "Fix What Breaks It First",
-      "category": "ml-basics",
-      "level": "basic"
-    },
     "first-mismatch": {
       "title": "Find the First Mismatch",
       "category": "ml-basics",
@@ -2503,7 +2480,7 @@
       "level": "basic"
     },
     "human-approval-gate": {
-      "title": "Use It, Correct It, or Neither",
+      "title": "You Decide",
       "category": "ml-basics",
       "level": "basic"
     },
@@ -2523,7 +2500,7 @@
       "level": "basic"
     },
     "label-is-a-choice": {
-      "title": "A Label Is a Choice",
+      "title": "The Wrong Tray",
       "category": "ml-basics",
       "level": "basic"
     },
@@ -2687,11 +2664,6 @@
       "category": "math",
       "level": "intermediate"
     },
-    "steps-vs-examples": {
-      "title": "Steps or Examples",
-      "category": "ml-basics",
-      "level": "basic"
-    },
     "structured-outputs": {
       "title": "Structured Outputs",
       "category": "gen-ai",
@@ -2733,7 +2705,7 @@
       "level": "basic"
     },
     "two-names-limit": {
-      "title": "Two Names Cannot Name Everything",
+      "title": "Neither",
       "category": "ml-basics",
       "level": "basic"
     },

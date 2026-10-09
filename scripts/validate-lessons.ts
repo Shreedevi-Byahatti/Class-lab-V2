@@ -44,8 +44,12 @@ function readDiagramKeys(root: string): Set<string> {
     "client/src/components/concepts/AgentDiagrams.tsx",
     "client/src/components/concepts/ProductDiagrams.tsx",
     "client/src/components/concepts/TtmDiagrams.tsx",
+    "client/src/components/concepts/DoodleRecordDiagrams.tsx",
+    "client/src/components/concepts/DoodlePictureRegistry.tsx",
+    "client/src/components/concepts/DoodleCollectionTeaching.tsx",
   ];
-  const keys = new Set<string>();
+  const referenceScenes = JSON.parse(readFileSync(resolve(root, "client/src/data/doodle-reference-scenes.json"), "utf8"));
+  const keys = new Set<string>(Object.keys(referenceScenes.scenes));
   // Where each key was defined, so a key claimed by two registries is a hard
   // error rather than a silent last-wins overwrite. ALL_DIAGRAMS spreads the
   // maps in order (ConceptBeats.tsx), so a collision would replace a shipped

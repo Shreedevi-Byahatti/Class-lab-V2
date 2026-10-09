@@ -47,6 +47,7 @@ export function check(cohorts, debt = UNASSESSED_CONCEPTS) {
         // and the gate promptly reported five well-formed questions as missing
         // — the gate knew one renderer, not the concept of "a question".
         const items = [
+          ...(task.stageConfig?.mode === "quiz" ? (task.stageConfig.questions ?? []).map((q, qi) => ({ q, where: `${L} ${task.id} Studio question ${qi}` })) : []),
           ...beats.map((b, bi) => ({ q: b, where: `${L} ${task.id} beat ${bi}`, before: beats[bi - 1] })),
           ...(task.theory?.check
             ? [{ q: task.theory.check, where: `${L} ${task.id} theory.check`, page: task.theory.body }]
@@ -129,6 +130,11 @@ if (process.argv.includes("--self-test")) {
     if (!caught) missed++;
     console.log(`  ${caught ? "✓ caught" : "✗ MISSED"}  ${name}`);
   }
+  const studio = (options) => [{id:"c",lessonObjs:[{tasks:[{id:"t",conceptIds:["k"],stageConfig:{mode:"quiz",questions:[{options}]}}]}]}];
+  const studioGood = check(studio(ok),new Set());
+  const studioBad = check(studio(ok.slice(0,2)),new Set());
+  if(studioGood.errors.length || studioGood.questions !== 1 || !studioBad.errors.length) missed++;
+  console.log(`  ${!studioGood.errors.length && studioGood.questions === 1 && studioBad.errors.length ? "✓" : "✗"} Studio questions retain assessment coverage and quality gates`);
   const quiet = check(q(ok), new Set()).errors.length === 0;
   if (!quiet) missed++;
   console.log(`  ${quiet ? "✓ quiet" : "✗ FIRES"}   on a well-formed question`);
