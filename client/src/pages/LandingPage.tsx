@@ -851,9 +851,7 @@ export function LandingPage() {
                     )}
                   </div>
 
-                  {/* Paid modules, BELOW the projects: teachers, and paid
-                   *  students (their own grade's modules; the module page shows
-                   *  which lessons their teacher has unlocked).
+                  {/* Paid modules, teacher only, BELOW the projects.
                    *
                    *  The old "Your modules" shelf was removed on purpose (see
                    *  the note above): it sat ABOVE the demo projects, pushed
@@ -862,10 +860,9 @@ export function LandingPage() {
                    *  not about modules existing — so this is the other
                    *  arrangement: last on the page, a plain row of links, and
                    *  a module only appears once it really has lessons.
-                   *  Demo students never see it. A paid student used to be
-                   *  sent here with no way to their paid lessons at all: paid
-                   *  lessons are off the cards above, and this row was hidden. */}
-                  {(mode === "teacher" || mode === "paid") && groups.length > 0 && (
+                   *  Students never see it; they reach paid lessons through a
+                   *  room, never by browsing. */}
+                  {mode === "teacher" && groups.length > 0 && (
                     <div className="mshelf">
                       <div className="mshelf-h">Modules</div>
                       <div className="mshelf-row">
