@@ -279,7 +279,7 @@ export type StoreState = {
   /** Which bottom corner the toast stack uses (in-memory, not persisted).
    *  "left" while a runtime:"web" lesson is open: bottom-right is where the
    *  phone preview's task list is, and toasts sat on top of it. */
-  toastCorner: "right" | "left";
+  toastCorner: "right" | "left" | "raised";
 
   // assets indexed by id, populated from /api/library and on tool returns
   assets: Record<string, LibraryAsset>;
@@ -387,7 +387,7 @@ export type StoreState = {
   // toasts
   pushToast(t: Omit<ToastEntry, "id">): void;
   dismissToast(id: number): void;
-  setToastCorner(corner: "right" | "left"): void;
+  setToastCorner(corner: "right" | "left" | "raised"): void;
 
   // in-flight generation placeholders
   pendingGenerations: PendingGeneration[];

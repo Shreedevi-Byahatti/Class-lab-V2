@@ -42,11 +42,11 @@
       "n": 3,
       "title": "Test It With New Drawings",
       "concept": "A New Test",
-      "summary": "A real test is a drawing your AI never saw. Four fair tries, then you say what really happened from your own row.",
+      "summary": "Pick a question to test. You draw two new tries, a partner draws two you have not seen, and you write down what really happened.",
       "objectives": [
-        "Tell a new drawing from one the AI already saw",
-        "Test your AI with four fair tries",
-        "Say what really happened, from your own row"
+        "Pick a question to test",
+        "Test it with new drawings, yours and a partner's",
+        "Say only what your tries show"
       ],
       "status": "open",
       "projectId": "doodle-l3-tester"
@@ -94,11 +94,11 @@
       "n": 7,
       "title": "Things It Never Learned",
       "concept": "Neither",
-      "summary": "Your AI only knows the shapes you taught it. You draw a cloud, a zigzag and a star, see it still say circle or triangle, and say Neither yourself.",
+      "summary": "Your AI only knows the shapes you taught it. You check a mixed delivery, send each picture to the right place, and make a guide that says when to ask a person.",
       "objectives": [
-        "Sort drawings into circle, triangle or Neither",
-        "Say Neither when a drawing is not one of its shapes",
-        "Use, fix or say Neither for a guest"
+        "Decide: one of its shapes, not one of its shapes, or too unclear",
+        "Check if the AI's answer is right",
+        "Make a booth guide: use it for these, ask us about these"
       ],
       "status": "open",
       "projectId": "doodle-l7-make-it-do"
