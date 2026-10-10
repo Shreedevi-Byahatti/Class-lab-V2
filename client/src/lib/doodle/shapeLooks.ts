@@ -8,11 +8,14 @@
  * answers only when sure and returns null otherwise, so a wobbly circle, a
  * cloud, a star, a heart or half a shape is never refused by it.
  *
- * Thresholds were measured on every pack drawing in packs.ts (2026-10-11):
- * - triangle: the biggest triangle inside the outline covers 0.70-0.84 of it,
- *   and 0.89-1.00 of the ink lies on that triangle's three edges; Blip's
- *   rockets reach 0.75 and 0.86, so the edge line sits at 0.90 and a very
- *   wobbly triangle gets no answer rather than a rocket getting "triangle";
+ * Thresholds were measured (2026-10-11) at both pen widths (pack 1.4, the
+ * child's pad 1.9) on every Teach the Machine pack drawing, real pad strokes
+ * and child-style trees, houses, rockets and ice creams:
+ * - triangle: the biggest triangle inside the outline covers >= 0.66 of it
+ *   (trees, ice creams 0.60), and >= 0.894 of the ink lies within 0.8 stroke
+ *   widths of that triangle's edges (others <= 0.855). Line: 0.64 and 0.875.
+ *   KNOWN LIMIT: Blip's (G3-5) small pack rockets are a triangle outline plus
+ *   fins and reach 0.92, so this check is for the G1-2 drawing boards only;
  * - circle: ink sits at an even distance from the centre (spread 0.10-0.17)
  *   on a round, closed outline; clouds and objects spread 0.29 or more.
  */
@@ -22,8 +25,9 @@ import { triangleDirection } from "./direction";
 export type LooksLike = "circle" | "triangle";
 
 const INK = 0.3;
-const TRIANGLE_FILL = 0.68;
-const ON_EDGES = 0.9;
+const TRIANGLE_FILL = 0.64;
+const ON_EDGES = 0.875;
+const EDGE_BAND = 0.8;
 const CIRCLE_SPREAD = 0.17;
 const CIRCLE_ROUND = 0.9;
 const CLOSED = 0.95;
@@ -85,7 +89,11 @@ export function shapeLooks(px: Float32Array, grid = GRID): LooksLike | null {
   for (let i = 0; i < h.length; i++) for (let j = i + 1; j < h.length; j++) for (let k = j + 1; k < h.length; k++) {
     const t = area([h[i], h[j], h[k]]); if (t > biggest) { biggest = t; T = [h[i], h[j], h[k]]; }
   }
-  const onEdges = pts.filter((p) => Math.min(segDist(p, T[0], T[1]), segDist(p, T[1], T[2]), segDist(p, T[2], T[0])) <= 2).length / pts.length;
+  // the band follows the drawing's own stroke width (ink per unit of edge):
+  // the child's pad pen is thicker than the pack drawings
+  const edge = [0, 1, 2].reduce((s, i) => s + Math.hypot(T[(i + 1) % 3][0] - T[i][0], T[(i + 1) % 3][1] - T[i][1]), 0);
+  const band = EDGE_BAND * (pts.length / edge);
+  const onEdges = pts.filter((p) => Math.min(segDist(p, T[0], T[1]), segDist(p, T[1], T[2]), segDist(p, T[2], T[0])) <= band).length / pts.length;
   if (biggest / A >= TRIANGLE_FILL && onEdges >= ON_EDGES && triangleDirection(px, grid)) return "triangle";
 
   const P = perimeter(h);

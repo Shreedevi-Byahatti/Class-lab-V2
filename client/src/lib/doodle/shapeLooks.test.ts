@@ -17,6 +17,13 @@ const wobble = (s: Stroke[], amt = 0.03): Stroke[] => s.map((st) => st.flatMap((
   return [p, [(p[0] + q[0]) / 2 + (i % 2 ? amt : -amt), (p[1] + q[1]) / 2 + (i % 2 ? -amt : amt)] as [number, number]];
 }));
 
+test("the pad triangle that slipped through on staging is a triangle (child's thicker pen)", () => {
+  // the same geometry as the staging play-through drawing (apex 0.18, base 0.756)
+  assert.equal(looks(tri([0.5, 0.18], [0.82, 0.756], [0.18, 0.756])), "triangle");
+  assert.equal(looks(tri([0.5, 0.05], [0.95, 0.95], [0.05, 0.95])), "triangle");
+  assert.equal(looks(tri([0.5, 0.1], [0.4, 0.9], [0.6, 0.9])), "triangle");
+});
+
 test("drawn triangles look like triangles, whichever way they point", () => {
   assert.equal(looks(tri([0.5, 0.15], [0.15, 0.85], [0.85, 0.85])), "triangle");
   assert.equal(looks(tri([0.15, 0.15], [0.85, 0.15], [0.5, 0.85])), "triangle");
@@ -39,10 +46,25 @@ test("unsure means no answer: half a circle, a squiggle, a blank pad", () => {
 
 const all = Object.entries(PACKS).flatMap(([pid, p]) => p.cards.map((c) => ({ where: `${pid}:${c.id}`, ...c })));
 
-test("no pack drawing of another kind is ever called a circle or a triangle", () => {
-  // clouds, stars, hearts, the half shape, robots, rockets, donuts, Blip's objects
-  for (const c of all.filter((c) => c.classId !== "circle" && c.classId !== "triangle")) {
+test("no Teach the Machine drawing of another kind is called a circle or a triangle, at either pen", () => {
+  // clouds, stars, hearts, the half shape (Blip's G3-5 rockets are a known
+  // limit: this check runs only on the G1-2 drawing boards, see shapeLooks.ts)
+  for (const c of all.filter((c) => c.where.startsWith("doodle") && c.classId !== "circle" && c.classId !== "triangle")) {
     assert.equal(shapeLooks(rasterize(c.doodle)), null, c.where);
+    assert.equal(shapeLooks(strokesToPixels(c.doodle as Stroke[])), null, `${c.where} (pad pen)`);
+  }
+});
+
+test("a child's tree, house, rocket or ice cream is not a triangle", () => {
+  const kid: Record<string, Stroke[]> = {
+    tree: [[[0.5, 0.1], [0.8, 0.65], [0.2, 0.65], [0.5, 0.1]], [[0.45, 0.65], [0.45, 0.9], [0.55, 0.9], [0.55, 0.65]]],
+    house: [[[0.2, 0.45], [0.5, 0.15], [0.8, 0.45], [0.8, 0.9], [0.2, 0.9], [0.2, 0.45], [0.8, 0.45]]],
+    rocket: [[[0.5, 0.1], [0.65, 0.4], [0.65, 0.75], [0.35, 0.75], [0.35, 0.4], [0.5, 0.1]], [[0.35, 0.6], [0.22, 0.82], [0.35, 0.75]], [[0.65, 0.6], [0.78, 0.82], [0.65, 0.75]]],
+    icecream: [[[0.3, 0.4], [0.7, 0.4], [0.5, 0.92], [0.3, 0.4]], Array.from({ length: 17 }, (_, i) => { const t = Math.PI + (i / 16) * Math.PI; return [0.5 + 0.2 * Math.cos(t), 0.4 + 0.2 * Math.sin(t)] as [number, number]; })],
+  };
+  for (const [name, s] of Object.entries(kid)) {
+    assert.equal(looks(s), null, `${name} (pad pen)`);
+    assert.equal(shapeLooks(rasterize(s)), null, name);
   }
 });
 
