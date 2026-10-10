@@ -33,7 +33,8 @@ import type { Stroke } from "@/lib/trainer/raster";
 import { rasterize } from "@/lib/trainer/raster";
 import { classify, type Verdict } from "@/lib/trainer/engine";
 import { strokesToPixels, isBlank, inputHash } from "@/lib/trainer/strokes";
-import { triangleDirection } from "@/lib/doodle/direction";
+import { directionRefusal, triangleDirection } from "@/lib/doodle/direction";
+import { shapeLooks } from "@/lib/doodle/shapeLooks";
 import { packPixels } from "@/lib/trainer/pack64";
 import { getPack } from "@/lib/trainer/packs";
 import type { DoodleConfig } from "@/data/projects/schema";
@@ -41,7 +42,7 @@ import { addCard, mintDataset, mintModel, recordTrial, retireCard, seedPrepared,
 import { resolveDoodleWorld, roleForNewTrial } from "@/lib/doodle/fold";
 import { ReferenceWorldPlan } from "./DoodleReferenceWorldPlan";
 import { GATE_INITIAL, reduceGate, type GateState } from "@/lib/doodle/checkGate";
-import { assertedGroup, checkAgreesWithDeclaration, declarationFitsSlot, demoCheckContradicts, demoSummary, testCheckContradicts, undecidedWrongTries } from "@/lib/doodle/benchChecks";
+import { assertedGroup, checkAgreesWithDeclaration, declarationFitsSlot, demoCheckContradicts, demoSummary, nameClashes, testCheckContradicts, undecidedWrongTries } from "@/lib/doodle/benchChecks";
 import { TrickyChip, TrickyDecision, TrickyListModal } from "./DoodleTrickyList";
 import { TeachDesk, type TeachState } from "./DoodleTeachMoment";
 import { TrayReview } from "./DoodleTrayReview";
@@ -357,7 +358,13 @@ function TestMode({ config, ledger, world, apply, a, b, classOrder, classOf, win
   const blank = strokes.length === 0 || isBlank(pixels);
   // config.declare: what the child says they drew, before the guess
   const [declared, setDeclared] = useState<string | null>(null);
-  const slotOpen = !config.declare || (!!declared && declarationFitsSlot(declared, expected));
+  // A name that the drawing clearly contradicts is never saved: a triangle
+  // named Circle, or a clear circle named "Something else", would record false
+  // evidence (played on staging 2026-10-11, L6/L7). Geometry answers only when
+  // sure, so a wobbly or odd drawing is never refused.
+  const looks = useMemo(() => (config.declare && !blank ? shapeLooks(pixels) : null), [config.declare, blank, pixels]);
+  const nameClash = nameClashes(declared, looks, classOrder);
+  const slotOpen = !config.declare || (!!declared && declarationFitsSlot(declared, expected) && !nameClash);
   // config.predict: what the child says the AI will say (null = 🤷 not sure, undefined = not yet)
   const [predicted, setPredicted] = useState<string | null | undefined>(undefined);
   const needPredict = !!config.predict && predicted === undefined;
@@ -449,9 +456,14 @@ function TestMode({ config, ledger, world, apply, a, b, classOrder, classOf, win
     setStrokes([]); newTry();
   };
   const exp = expected === "outside" ? null : classOf(expected);
-  const slotNote = config.declare && declared && !slotOpen
+  const seen = classOf(looks ?? undefined);
+  const slotNote = nameClash && seen
+    ? expected && expected !== looks
+      ? `This looks like a ${seen.emoji} ${seen.label}. ${exp ? `This try needs a ${exp.emoji} ${exp.label}. Draw a ${exp.emoji}, then tap ${exp.emoji} ${exp.label}.` : `This try needs a shape it never learned. Draw that, then tap Something else.`}`
+      : `This looks like a ${seen.emoji} ${seen.label}. Tap ${seen.emoji} ${seen.label}.`
+    : config.declare && declared && !slotOpen
     // covers both a mis-tap (their drawing is right) and a wrong drawing
-    ? exp ? `This try needs a ${exp.emoji} ${exp.label}. Draw a ${exp.emoji}, then tap ${exp.emoji} ${exp.label}.` : `This try needs something that is not a ${a.emoji} or a ${b.emoji}. Draw that, then tap Something else.`
+    ? exp ?`This try needs a ${exp.emoji} ${exp.label}. Draw a ${exp.emoji}, then tap ${exp.emoji} ${exp.label}.` : `This try needs something that is not a ${a.emoji} or a ${b.emoji}. Draw that, then tap Something else.`
     : null;
   const declareBtn = (id: string, text: string) => (
     <button key={id} type="button" data-testid={`doodle-declare-${id}`} aria-pressed={declared === id}
@@ -474,7 +486,7 @@ function TestMode({ config, ledger, world, apply, a, b, classOrder, classOf, win
           {!drawingReady ? <><GuessWindow label={ai}/><button type="button" className="play-button" disabled={blank} onClick={() => setDrawingReady(true)}>Drawing ready →</button></> : !verdict ? <>
             {config.declare && <div className="activity-actions">{declareBtn(a.id, `${a.emoji} ${a.label}`)}{declareBtn(b.id, `${b.emoji} ${b.label}`)}{declareBtn("outside", "Something else")}</div>}
             {slotNote && <div role="status">{slotNote}</div>}
-            {config.directions && !directionChecked && <div className="reference-direction"><ReferencePicture kind={config.directions[judged]==="down"?"down":"right"}/><p role={dirNote?"status":undefined} style={dirNote?{color:"#9a3412",fontWeight:800}:undefined}>{dirNote ?? `Does your drawing point ${config.directions[judged]==="down"?"down":"a different way"}?`}</p><button className="play-button" onClick={()=>{const want=config.directions![judged];const seen=triangleDirection(pixels);if(seen&&(want==="down"?seen!=="down":seen==="up")){setDirNote(want==="down"?`This one points ${seen}. Redraw it pointing down.`:"This one points up. Redraw it pointing a new way.");return;}setDirNote(null);setDirectionChecked(true);}}>Yes, I checked the direction</button><button className="play-link" onClick={()=>{setStrokes([]);newTry();}}>No, redraw it</button></div>}
+            {config.directions && !directionChecked && <div className="reference-direction"><ReferencePicture kind={config.directions[judged]==="down"?"down":"right"}/><p role={dirNote?"status":undefined} style={dirNote?{color:"#9a3412",fontWeight:800}:undefined}>{dirNote ?? `Does your drawing point ${config.directions[judged]==="down"?"down":"a different way"}?`}</p><button className="play-button" onClick={()=>{const no=directionRefusal(config.directions![judged],triangleDirection(pixels),config.directions!.slice(0,judged));if(no){setDirNote(no);return;}setDirNote(null);setDirectionChecked(true);}}>Yes, I checked the direction</button><button className="play-link" onClick={()=>{setStrokes([]);newTry();}}>No, redraw it</button></div>}
             {needPredict ? <PictureChoices onPick={setPredicted}/> : config.directions && !directionChecked ? null : <>{config.predict && <PredictionToken value={predicted}/>}<button type="button" data-testid="doodle-guess" className="play-button" disabled={!slotOpen} onClick={guess}>Guess!</button></>}
             <button type="button" className="play-link" onClick={newTry}>Change my drawing</button>
           </> : <div className="activity-question" data-testid="doodle-verdict">
