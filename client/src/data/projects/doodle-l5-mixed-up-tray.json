@@ -54,7 +54,7 @@
           {
             "type": "story",
             "activityLayout": true,
-            "image": "/tiny/doodle/beats/l5-inspect-before-repair.jpg",
+            "image": "/tiny/doodle/beats/l4-add-with-a-purpose.jpg",
             "caption": "Concy asks you to investigate a new teaching idea."
           },
           {
@@ -491,7 +491,8 @@
           "classId": "triangle",
           "question": "Does it point down?",
           "yes": "▽ Yes, down",
-          "no": "△ No, up", "direction": "down"
+          "no": "△ No, up",
+          "direction": "down"
         },
         "classes": [
           {
@@ -975,7 +976,7 @@
           },
           {
             "type": "story",
-            "image": "/tiny/doodle/beats/l5-audit-my-tray.jpg",
+            "image": "/tiny/doodle/beats/l5-inspect-before-repair.jpg",
             "caption": "Next: what if a teaching picture has the wrong name?",
             "activityLayout": true
           }

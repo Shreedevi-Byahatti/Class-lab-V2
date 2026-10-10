@@ -21,7 +21,7 @@ export const DOODLE_L1_SLIDES: RoboSlide[] = [
     cta: "Next →",
   },
   {
-    image: "/tiny/doodle/beats/l3-four-fair-tries.jpg",
+    image: "/tiny/doodle/beats/l1-meet-the-picture-learner.jpg",
     caption: "My AI learns from pictures.",
     narration: "I used pictures with names.",
     emoji: "🖼️",
@@ -29,7 +29,7 @@ export const DOODLE_L1_SLIDES: RoboSlide[] = [
     cta: "Next →",
   },
   {
-    image: "/tiny/doodle/beats/l1-try-your-own-drawing.jpg",
+    image: "/tiny/doodle/beats/l1-guess-goes-wrong.jpg",
     caption: "It guesses. You check.",
     narration: "Will you help check its guesses?",
     emoji: "👀",

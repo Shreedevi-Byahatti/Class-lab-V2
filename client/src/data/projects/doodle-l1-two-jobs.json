@@ -681,7 +681,7 @@
         "beats": [
           {
             "type": "story",
-            "image": "/tiny/doodle/beats/l3-four-fair-tries.jpg",
+            "image": "/tiny/doodle/beats/l1-three-new-drawings.jpg",
             "caption": "Three new drawings. You are the checker.",
             "say": "Let’s practise before visitors arrive.",
             "activityLayout": true
@@ -818,7 +818,7 @@
         "beats": [
           {
             "type": "story",
-            "image": "/tiny/doodle/beats/l1-meet-the-picture-learner.jpg",
+            "image": "/tiny/doodle/beats/l1-guess-goes-wrong.jpg",
             "caption": "Concy needs clues when a guess goes wrong.",
             "say": "Help me keep the clues.",
             "activityLayout": true
