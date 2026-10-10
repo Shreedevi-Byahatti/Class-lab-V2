@@ -21,32 +21,10 @@ import { addCard, recordTrial, seedPrepared } from "@/lib/doodle/ledger";
 import { roleForNewTrial, type DoodleWorld } from "@/lib/doodle/fold";
 import type { Judgment, Trial } from "@/lib/doodle/types";
 import { useDoodleWorld } from "@/components/concepts/DoodleRecordDiagrams";
+import { JUDGMENT_PLACE, PLACE_LABEL, routeHint, truePlace, type Place } from "@/lib/doodle/booth";
 import { PlayPrompt, GuessWindow, ShapePicture } from "./DoodlePlay";
 import { CARD, ConcySays, BIG, PixelThumb, aiNameFor, benchOwner, cardPixels, modelExamples, type ModeProps } from "./DoodleBenchKit";
 
-export type Place = "taught" | "outside" | "ask";
-export const PLACE_LABEL: Record<Place, string> = {
-  taught: "One of its taught shapes",
-  outside: "Not one of its shapes",
-  ask: "Too unclear: ask the maker",
-};
-/** The true place of a prepared delivery card (packs.ts "doodle-l7-delivery"). */
-export function truePlace(classId: string, classOrder: string[]): Place {
-  return classOrder.includes(classId) ? "taught" : classId === "unclear" ? "ask" : "outside";
-}
-/** Why that place does not fit THIS picture: read from the picture, never
- *  from the AI. `null` when the place fits. */
-export function routeHint(tag: string, classId: string, place: Place, classOrder: string[], emojiOf: (id: string) => string): string | null {
-  const truth = truePlace(classId, classOrder);
-  if (place === truth) return null;
-  const shapes = classOrder.map(emojiOf).join(" and ");
-  if (truth === "taught") return place === "outside" ? `This is a ${emojiOf(classId)}. It is one of its taught shapes.` : `You can tell what this is. It is a ${emojiOf(classId)}.`;
-  if (truth === "ask") return "Can you tell what it was meant to be? The maker can.";
-  // outside
-  const why = tag === "star" ? "A star has 5 points." : tag === "cloud" ? "A cloud is bumpy all round." : tag === "heart" ? "A heart has a dip at the top." : "It is a different shape.";
-  return place === "taught" ? `${why} Its shapes are ${shapes}.` : `You can tell this is a ${tag}. It is not one of its shapes.`;
-}
-const JUDGMENT_PLACE: Partial<Record<Judgment, Place>> = { matches: "taught", "not-what-i-drew": "taught", neither: "outside", unclear: "ask" };
 
 /* ── route: the mixed delivery ─────────────────────────────────────────── */
 export function RouteBoard({ config, ledger, world, apply, classOrder, classOf, win, setNote, taskId }: ModeProps) {

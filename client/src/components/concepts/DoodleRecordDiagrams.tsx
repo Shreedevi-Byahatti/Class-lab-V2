@@ -11,7 +11,7 @@
  * hold the Next button. Every number and picture comes from the folded ledgers.
  */
 import { useMemo, type CSSProperties } from "react";
-import { NotebookDiagram } from "@/lib/blockly/stages/DoodleTestDesigner";
+import { L4BridgeDiagram, NotebookDiagram } from "@/lib/blockly/stages/DoodleTestDesigner";
 import { GuideDiagram } from "@/lib/blockly/stages/DoodleBoothBoards";
 import { useStore } from "@/store";
 import { emptyLedger, type Trial } from "@/lib/doodle/types";
@@ -264,6 +264,10 @@ function ExpoCelebrate({ world }: { world: DoodleWorld }) {
 function L3Notebook(props: { projectId?: string; title?: string }) {
   return <NotebookDiagram {...props} />;
 }
+/** Lesson 4's opening: the question saved in Lesson 3. */
+function L4Bridge(props: { projectId?: string; title?: string }) {
+  return <L4BridgeDiagram {...props} />;
+}
 /** Lesson 7's recap: the child's booth guide (DoodleBoothBoards). */
 function L7Guide(props: { projectId?: string; title?: string }) {
   return <GuideDiagram {...props} />;
@@ -273,4 +277,5 @@ export const DOODLE_RECORD_DIAGRAMS = {
   "doodle-celebrate": Celebrate,
   "doodle-l3-notebook": L3Notebook,
   "doodle-l7-guide": L7Guide,
+  "doodle-l4-bridge": L4Bridge,
 };

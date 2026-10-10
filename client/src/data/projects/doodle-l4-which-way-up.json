@@ -64,6 +64,15 @@
             "type": "concept",
             "activityLayout": true,
             "explainer": {
+              "term": "From your notebook",
+              "text": "Your Lesson 3 question, and today's question.",
+              "diagram": "doodle-l4-bridge"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
               "term": "Three corners in every direction",
               "text": "Turning a triangle does not change its name.",
               "diagram": "doodle-ref-l4-same-shape-new-way-0"

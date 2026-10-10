@@ -28,7 +28,7 @@ import { GATE_INITIAL, reduceGate, type GateState } from "@/lib/doodle/checkGate
 import { checkAgreesWithDeclaration, undecidedWrongTries } from "@/lib/doodle/benchChecks";
 import type { Judgment, Trial } from "@/lib/doodle/types";
 import {
-  QUESTION_ORDER, TEST_QUESTIONS, DRAWER_LABEL, checkKind, claimFor, nextQuestionOptions, noticedLine, partnerTaskId,
+  QUESTION_ORDER, TEST_QUESTIONS, DRAWER_LABEL, bridgeLine, checkKind, claimFor, nextQuestionOptions, noticedLine, partnerTaskId,
   partnerTrialIds, questionFromNoticed, readChosenQuestion, saveChosenQuestion, whoDrew, type TestQuestionId,
 } from "@/lib/doodle/testQuestions";
 import { useDoodleWorld } from "@/components/concepts/DoodleRecordDiagrams";
@@ -308,4 +308,13 @@ export function NotebookPage({ world, lessonId }: { world: DoodleWorld; lessonId
 export function NotebookDiagram({ projectId, title }: { projectId?: string; title?: string }) {
   const world = useDoodleWorld(projectId);
   return <section className="play-stage reference-scene reference-recap"><PlayPrompt>{title ?? "Your test notebook"}</PlayPrompt><div className="reference-space">{projectId ? <NotebookPage world={world} lessonId={projectId} /> : null}</div></section>;
+}
+
+/** Lesson 4's opening card: the question the child saved in Lesson 3 (bridgeLine). */
+export function L4BridgeDiagram({ projectId, title }: { projectId?: string; title?: string }) {
+  const world = useDoodleWorld(projectId);
+  const page = notebookFor(world, "doodle-l3-tester");
+  return <section className="play-stage reference-scene" data-testid="doodle-l4-bridge"><PlayPrompt>{title ?? "From your notebook"}</PlayPrompt>
+    <div className="reference-space"><p className="notebook-line">📓 {bridgeLine(page?.nextTry)}</p></div>
+  </section>;
 }

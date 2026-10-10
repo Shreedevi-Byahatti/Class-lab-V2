@@ -59,6 +59,14 @@ export const QUESTION_ORDER: TestQuestionId[] = ["tiny", "coloured", "gap"];
 /** The next-question choice that leads straight into Lesson 4. */
 export const TURNED_NEXT = "Triangles that point a new way";
 export const SAME_AGAIN_NEXT = "More of the same kind";
+/** Lesson 4's opening line. It links the two lessons only when the saved
+ *  question really is Lesson 4's (turned triangles); otherwise it names the
+ *  child's question and says today's is a new one. */
+export function bridgeLine(nextTry: string | undefined): string {
+  if (nextTry === TURNED_NEXT) return "You asked about turned triangles. Today you test them.";
+  if (nextTry) return `Your question, ${nextTry.toLowerCase()}, is in your notebook. Today: turned triangles.`;
+  return "Today's question: turned triangles.";
+}
 export function nextQuestionOptions(chosen: TestQuestionId | null): string[] {
   return [...QUESTION_ORDER.filter((q) => q !== chosen).map((q) => TEST_QUESTIONS[q].title), TURNED_NEXT, ...(chosen ? [SAME_AGAIN_NEXT] : [])];
 }

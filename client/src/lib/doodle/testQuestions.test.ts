@@ -8,7 +8,7 @@ import { strokesToPixels } from "../trainer/strokes";
 import { getPack, DOODLE_SHAPES } from "../trainer/packs";
 import {
   checkColoured, checkGap, checkTiny, claimFor, nextQuestionOptions, noticedLine, partnerTrialIds,
-  questionFromNoticed, TEST_QUESTIONS, TURNED_NEXT, whoDrew,
+  bridgeLine, questionFromNoticed, TEST_QUESTIONS, TURNED_NEXT, whoDrew,
 } from "./testQuestions";
 
 const { CIRCLE, TRIANGLE, KID_HAND } = DOODLE_SHAPES;
@@ -91,4 +91,10 @@ test("next questions offer the other questions and the bridge into Lesson 4", ()
   assert.ok(opts.includes(TURNED_NEXT));
   assert.equal(questionFromNoticed("Coloured-in circles: 1 of 4 matched"), "coloured");
   assert.equal(questionFromNoticed("Fresh drawings: 4 of 4 matched"), null);
+});
+
+test("Lesson 4's opening links to Lesson 3 only when the question fits", () => {
+  assert.equal(bridgeLine(TURNED_NEXT), "You asked about turned triangles. Today you test them.");
+  assert.equal(bridgeLine("Coloured-in circles"), "Your question, coloured-in circles, is in your notebook. Today: turned triangles.");
+  assert.equal(bridgeLine(undefined), "Today's question: turned triangles.");
 });
