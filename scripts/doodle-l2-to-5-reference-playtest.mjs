@@ -125,7 +125,7 @@ try{for(const id of files){
    const r=await rows(box);check('the sentence step shows every notebook row',r.me===2&&r.partner===2&&r.guest===0);
    const opts=await labels(box.locator('.reference-choices .activity-choice'));check('three sentences, exactly one fits the recorded results',opts.length===3&&opts.filter(o=>o===s.right).length===1);
    check('the Not sure try is kept but not counted in the sentence',s.unsure===1&&s.clear===3&&ts.length===4);
-   await box.getByRole('button',{name:opts.find(o=>o!==s.right),exact:true}).click();check('a sentence the tries do not allow is refused',(await box.locator('.reference-feedback').innerText())==='Count the ✓ marks again.'&&await page.locator('.studio-footer .studio-next').count()===0);
+   await box.getByRole('button',{name:opts.find(o=>o!==s.right),exact:true}).click();check('a sentence the tries do not allow is refused',['Count the ✓ marks again.','These tries cannot show that. Say only what happened.'].includes(await box.locator('.reference-feedback').innerText())&&await page.locator('.studio-footer .studio-next').count()===0);
    await box.getByRole('button',{name:s.right,exact:true}).click();check('the fitting sentence is accepted, Not sure not counted',(await box.locator('.reference-feedback').innerText())==='Yes. Not sure tries are kept, but not counted.');
   }else if(c.mode==='nexttest'){
    const box=page.getByTestId('doodle-next-test');check('next-question options: the other questions, turned triangles, more of the same',JSON.stringify(await labels(box.locator('.activity-choice')))===JSON.stringify(['Coloured-in circles','Triangles with a gap','Triangles that point a new way','More of the same kind']));

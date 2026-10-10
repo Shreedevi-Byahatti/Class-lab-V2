@@ -155,7 +155,9 @@ export function checkKind(q: TestQuestionId, strokes: Stroke[], px: Float32Array
 /* ── what the results allow ─────────────────────────────────────────────── */
 const CLEAR_JUDGMENTS: Judgment[] = ["matches", "not-what-i-drew", "neither"];
 
-export type Claim = { matched: number; clear: number; unsure: number; options: string[]; correct: number; sentence: string };
+export type Claim = { matched: number; clear: number; unsure: number; options: string[]; correct: number; sentence: string; feedback: string[] };
+export const OVERCLAIM_FEEDBACK = "These tries cannot show that. Say only what happened.";
+export const MISCOUNT_FEEDBACK = "Count the ✓ marks again.";
 
 /** Three sentences about the child's own tries; exactly one fits them.
  *  Not-sure tries are shown but never counted. */
@@ -163,16 +165,19 @@ export function claimFor(trials: Pick<Trial, "judgment">[]): Claim {
   const clear = trials.filter((t) => CLEAR_JUDGMENTS.includes(t.judgment)).length;
   const matched = trials.filter((t) => t.judgment === "matches").length;
   const unsure = trials.filter((t) => t.judgment === "unclear").length;
-  let right: string, wrong: [string, string];
-  if (clear === 0) { right = "We could not check any of them."; wrong = ["All of them matched.", "None of them matched."]; }
-  else if (matched === clear) { right = `All ${clear} matched this time.`; wrong = ["It will always know them.", "It never makes mistakes."]; }
-  else if (matched === 0) { right = `None of these ${clear} matched.`; wrong = ["It can never learn them.", "All of them matched."]; }
-  else { right = `${matched} of these ${clear} matched.`; wrong = ["It knows every one.", "It never knows them."]; }
+  // each wrong sentence is either an overclaim (more than four tries can show)
+  // or a miscount; its feedback says which, so the hint fits the mistake
+  let right: string, wrong: [string, string][];
+  const over = OVERCLAIM_FEEDBACK, count = MISCOUNT_FEEDBACK;
+  if (clear === 0) { right = "We could not check any of them."; wrong = [["All of them matched.", count], ["None of them matched.", count]]; }
+  else if (matched === clear) { right = `All ${clear} matched this time.`; wrong = [["It will always know them.", over], ["It never makes mistakes.", over]]; }
+  else if (matched === 0) { right = `None of these ${clear} matched.`; wrong = [["It can never learn them.", over], ["All of them matched.", count]]; }
+  else { right = `${matched} of these ${clear} matched.`; wrong = [["It knows every one.", over], ["It never knows them.", over]]; }
   // a fixed, data-independent order would leak the answer by position; this one depends on the results
   const correct = (matched + clear) % 3;
-  const options = [...wrong];
-  options.splice(correct, 0, right);
-  return { matched, clear, unsure, options, correct, sentence: right };
+  const options = wrong.map(([o]) => o), feedback = wrong.map(([, f]) => f);
+  options.splice(correct, 0, right); feedback.splice(correct, 0, "");
+  return { matched, clear, unsure, options, correct, sentence: right, feedback };
 }
 
 /** The notebook line saved on the EvidenceCard (≤ 80 chars). */

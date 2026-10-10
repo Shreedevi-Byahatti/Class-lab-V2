@@ -3610,13 +3610,13 @@
           "choices": [
             "The saved name",
             "The picture must be rounder",
-            "The machine is tired"
+            "The AI picked a silly name"
           ],
           "answer": 0,
           "feedback": [
             "It is a triangle; the name should say Triangle.",
             "Do not change a clear triangle into another shape.",
-            "This is a wrong teaching name, not a tired machine."
+            "The AI did not pick this name. A person saved it with the wrong name."
           ]
         },
         {

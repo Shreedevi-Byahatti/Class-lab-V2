@@ -258,7 +258,7 @@ export function ClaimMode({ config, ledger, world, win, taskId }: ModeProps) {
       <NotebookRows world={world} trials={tries} taskId={from} />
       <div className="reference-choices">{claim.options.map((o, i) => <ActivityChoice key={o} label={o} selected={picked === i} verdict={picked === i ? (i === claim.correct ? "correct" : "wrong") : undefined} disabled={right}
         onClick={() => setPicked(i)} />)}</div>
-      <p role="status" className="reference-feedback">{picked === null ? "" : right ? (claim.unsure ? `Yes. Not sure tries are kept, but not counted.` : "Yes. That is what these tries show.") : "Count the ✓ marks again."}</p>
+      <p role="status" className="reference-feedback">{picked === null ? "" : right ? (claim.unsure ? `Yes. Not sure tries are kept, but not counted.` : "Yes. That is what these tries show.") : claim.feedback[picked]}</p>
     </div>
   </section>;
 }
