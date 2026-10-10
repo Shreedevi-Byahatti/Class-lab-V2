@@ -133,7 +133,7 @@
             "type": "concept",
             "activityLayout": true,
             "explainer": {
-              "term": "Get the paper ready",
+              "term": "Draw four, file four",
               "text": "Draw four shapes on paper. Make spaces named Circle and Triangle.",
               "diagram": "doodle-ref-l6-paper-name-detectives-0"
             }
@@ -142,7 +142,7 @@
             "type": "concept",
             "activityLayout": true,
             "explainer": {
-              "term": "Take different roles",
+              "term": "Hide one wrong name",
               "text": "Place one card in the wrong space. A partner names each shape before checking its place.",
               "diagram": "doodle-ref-l6-paper-name-detectives-1"
             }
@@ -151,7 +151,7 @@
             "type": "concept",
             "activityLayout": true,
             "explainer": {
-              "term": "Swap and check",
+              "term": "Find it and move it",
               "text": "Move the wrong card. Swap roles. Solo: hide a name, check the shape, then reveal it.",
               "diagram": "doodle-ref-l6-paper-name-detectives-2"
             }
@@ -160,7 +160,7 @@
             "type": "concept",
             "activityLayout": true,
             "explainer": {
-              "term": "Talk about what happened",
+              "term": "The name or the drawing?",
               "text": "What made the name wrong? Was neatness the problem?",
               "diagram": "doodle-ref-l6-paper-name-detectives-3"
             }

@@ -30,6 +30,21 @@ const playWorld=async(t,ti,id)=>{
  }
  await shot(id+'-'+(ti+1)+'-world-done');const next=page.getByRole('button',{name:/^Next step\s+→$/});await next.waitFor();await next.click();await page.waitForTimeout(200);
 };
+// ── Lesson 7 "Be the booth's human checker" (docs/ai-studio/g1-2/l3-l7-variety-outline.md) ──
+// The delivery pack (packs.ts doodle-l7-delivery) in its fixed order, with each picture's true place,
+// and the reason booth.ts must give for each wrong place (written here from the spec, not imported).
+const DELIVERY=[['circle','taught'],['cloud','outside'],['triangle','taught'],['star','outside'],['half','ask'],['heart','outside']];
+const EMOJI={circle:'⭕',triangle:'🔺'},NAME={circle:'Circle',triangle:'Triangle'};const WHY={star:'A star has 5 points.',cloud:'A cloud is bumpy all round.',heart:'A heart has a dip at the top.'};
+const reasonFor=(tag,truth,place)=>truth==='taught'?(place==='outside'?`This is a ${EMOJI[tag]}. It is one of its taught shapes.`:`You can tell what this is. It is a ${EMOJI[tag]}.`):truth==='ask'?'Can you tell what it was meant to be? The maker can.':place==='taught'?`${WHY[tag]} Its shapes are ⭕ and 🔺.`:`You can tell this is a ${tag}. It is not one of its shapes.`;
+let guideCounts=null;
+// the store backs up to localStorage behind a 400ms debounce (client/src/store.ts createThrottledStorage)
+const settled=async()=>{await page.waitForTimeout(600);return state();};
+const stepTrials=async(id,tasks,expect)=>{const read=async()=>((await state()).projects[id]?.doodle?.trials??[]).filter(t=>tasks.includes(t.taskId)).sort((x,y)=>x.at-y.at);if(expect===undefined){await page.waitForTimeout(600);return read();}for(let i=0;i<40;i++){const ts=await read();if(ts.length===expect)return ts;await page.waitForTimeout(100);}return read();};
+const guideSplit=ts=>({use:ts.filter(t=>['matches','not-what-i-drew'].includes(t.judgment)).length,ask:ts.filter(t=>['neither','unclear'].includes(t.judgment)).length,maker:ts.filter(t=>t.judgment==='unclear').length,notShape:ts.filter(t=>t.judgment==='neither').length});
+const checkGuide=async(g,want,where)=>{const cols=g.locator('section');check(where+': the guide has its two columns',await cols.count()===2&&(await cols.nth(0).locator('h3').innerText())==='Use it for these, and check every answer'&&(await cols.nth(1).locator('h3').innerText())==='Ask us about these');
+ check(where+': every routed picture sits in the right column',await cols.nth(0).locator('.guide-item').count()===want.use&&await cols.nth(1).locator('.guide-item').count()===want.ask);
+ const askText=await cols.nth(1).locator('.guide-said').allInnerTexts();check(where+': ask column says why',askText.filter(x=>x==='Ask the maker').length===want.maker&&askText.filter(x=>x==='Not its shape').length===want.notShape);
+ const useText=await cols.nth(0).locator('.guide-said').allInnerTexts();check(where+': use column shows each answer with its check',useText.length===want.use&&useText.every(x=>/^said\s.*[✓✗]$/.test(x.trim())));};
 try{for(const id of files){
  const lesson=JSON.parse(readFileSync(root+'/client/src/data/projects/'+id+'.json','utf8'));check(id+' bounded beats',lesson.tasks.every(t=>t.theory.beats.length<=5));check(id+' 45 minutes',lesson.tasks.reduce((n,t)=>n+t.estimatedMinutes,0)===45);
  await page.goto(origin+'/projects/'+id+'?bypass=on');await page.getByRole('button',{name:'Begin the story',exact:true}).click();
@@ -39,6 +54,7 @@ try{for(const id of files){
   for(const [bi,b]of t.theory.beats.entries()){
    if(b.options){const wrong=b.options.find(o=>!o.correct);await button(wrong.label);await button(b.options.find(o=>o.correct).label);check('native quiz stays in concepts',await page.getByTestId('doodle-bench').count()===0);}
    if(b.explainer?.diagram?.startsWith('doodle-ref-'))await page.getByTestId('reference-scene').waitFor();
+   if(b.explainer?.diagram==='doodle-l7-guide'){const g=page.getByTestId('doodle-booth-guide');await g.waitFor();await checkGuide(g,guideCounts,'L7 recap');}
    await shot(`${id}-${ti+1}-beat-${bi+1}`);
    const heading=page.locator('.reference-scene h2');if(await heading.count()){check('canvas does not repeat the step title',(await heading.innerText()).trim().toLowerCase()!==t.title.trim().toLowerCase());const contrast=await heading.evaluate(e=>{const rgb=getComputedStyle(e).color.match(/[\d.]+/g).slice(0,3).map(Number).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});return 1.05/(.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2]+.05)});check('teaching heading contrast',contrast>=4.5);}
    if(b.image)check('story artwork loaded',await page.locator('img').evaluateAll(imgs=>imgs.some(i=>i.currentSrc.includes('/tiny/doodle/')&&i.naturalWidth>0)));
@@ -79,6 +95,8 @@ try{for(const id of files){
    else{check('blank teaching card blocked',await page.getByRole('button',{name:'Put it in the Circle tray',exact:true}).isDisabled());let st=await state();const all=Object.values(st.projects).flatMap(p=>p.doodle?.cards??[]).filter(c=>c.drawnAs==='train'&&!c.retiredAt&&(c.source==='child'||['doodle-l5-kinds','doodle-l9-friend'].includes(c.pack?.id)));for(const kind of ['circle','triangle'])for(let i=all.filter(c=>c.intendedClassId===kind).length;i<c.minPerClass;i++){await draw(kind);await button(`Put it in the ${kind==='circle'?'Circle':'Triangle'} tray`);}}
   }else if(c.mode==='practice'){
    const a=content.activities[c.referenceActivity];const box=page.getByTestId('reference-practice');
+   if(c.referenceActivity==='l7-repair-check')check('Fix the booth sign: problem, new sign, then triangle / zigzag / half a shape',a.steps.length===5&&a.steps[1].choices[a.steps[1].answer]==='⭕ 🔺: use it and check. Others: ask us.'&&JSON.stringify(a.steps.slice(2).map(s=>[s.cards[0].label,s.choices[s.answer]]))===JSON.stringify([['Triangle','Use it, then check'],['Zigzag','Ask us'],['Half a shape','Ask the maker']]));
+   if(c.referenceActivity==='l7-neither-unsure')check('the unsure choice is now Ask the maker',a.steps.every(s=>s.choices.includes('Ask the maker')&&!s.choices.includes('Not sure')));
    if(a.steps){for(const [i,s]of a.steps.entries()){
     if(a.select){const wrong=s.choices.find((_,j)=>!s.answer.includes(j));await box.getByRole('button',{name:wrong,exact:true}).click();await button('Check my choices');check('wrong shape selection stays gated',await page.locator('.studio-footer .studio-next').count()===0);check('wrong shape is visibly selected',await box.getByRole('button',{name:wrong,exact:true}).getAttribute('data-verdict')==='wrong');await box.getByRole('button',{name:wrong,exact:true}).click();for(const j of s.answer)await box.getByRole('button',{name:s.choices[j],exact:true}).click();await button('Check my choices');}
     else{await box.getByRole('button',{name:s.choices.find((_,j)=>j!==s.answer),exact:true}).click();check('wrong choice retains visible selection',await box.locator('.activity-choice[data-verdict=wrong][aria-pressed=true]').count()===1);check('wrong practice answer stays gated',await page.locator('.studio-footer .studio-next').count()===0);await box.getByRole('button',{name:s.choices[s.answer],exact:true}).click();}
@@ -91,6 +109,36 @@ try{for(const id of files){
     else if(a.comparison){const st=await state();const l=st.projects[id].doodle;const after=l.trials.find(t=>t.taskId==='after');const before=l.trials.find(t=>t.taskId==='before'&&t.cardId===after.cardId);const b=before.judgment==='matches',m=after.judgment==='matches';await button(!b&&m?'Improved on this drawing':b&&m?'Still matched':!b&&!m?'Still did not match':'Got worse on this drawing');}
     else await button(a.choices[a.answer]);
    }
+  }else if(c.mode==='route'){
+   if(await page.getByTestId('doodle-use-practice').count())await page.getByTestId('doodle-use-practice').click();
+   for(const [i,[tag,place]]of DELIVERY.entries()){
+    const board=page.getByTestId('doodle-route');await board.waitFor();check(`delivery ${i+1}: the places wait for a Guess`,await page.getByTestId('route-taught').count()===0);
+    await page.getByTestId('doodle-guess').click();const said=(await board.getByRole('img',{name:/AI says/}).getAttribute('aria-label')).replace('AI says ','');
+    for(const wrong of ['taught','outside','ask'].filter(p=>p!==place)){
+     await page.getByTestId('route-'+wrong).click();const hint=page.getByTestId('route-hint');await hint.waitFor();
+     check(`${tag} sent to ${wrong} is refused with the picture's reason`,(await hint.innerText()).trim()===reasonFor(tag,place,wrong));
+     if(wrong==='taught'){const v=page.getByTestId('route-visitor');check(`${tag}: the pretend visitor sees the AI's real answer`,(await v.innerText()).includes(`the AI would tell them “${NAME[said]??said}”`));if(i===1)await shot(id+'-route-visitor');}
+     else check(`${tag}: no visitor card for ${wrong}`,await page.getByTestId('route-visitor').count()===0);
+    }
+    check(`${tag}: refused places record nothing`,(await stepTrials(id,[t.id])).length===i);
+    await page.getByTestId('route-'+place).click();
+    if(place==='taught'){
+     const right=said===tag;check(`${tag}: a taught shape asks whether the answer is right`,await page.getByTestId('route-hint').count()===0&&await page.getByTestId('route-right').isVisible());
+     await page.getByTestId(right?'route-wrong':'route-right').click();await page.getByTestId('route-check-hint').waitFor();
+     check(`${tag}: a wrong ✓/✗ on the AI's answer is refused`,await page.getByTestId('route-taught').count()===0&&(await stepTrials(id,[t.id])).length===i);
+     await page.getByTestId(right?'route-right':'route-wrong').click();
+    }
+    const ts=await stepTrials(id,[t.id],i+1);const card=(await state()).projects[id].doodle.cards.find(x=>x.id===ts.at(-1)?.cardId);
+    check(`${tag}: routed and recorded as what really happened`,ts.length===i+1&&ts.at(-1).returned===said&&ts.at(-1).judgment===({taught:said===tag?'matches':'not-what-i-drew',outside:'neither',ask:'unclear'})[place]&&card?.pack?.cardId==='delivery-'+tag);
+   }
+   const done=page.getByTestId('doodle-route-done');await done.waitFor();check('all 6 delivery pictures routed',(await stepTrials(id,[t.id])).length===6);
+   await checkGuide(done.getByTestId('doodle-booth-guide'),guideSplit(await stepTrials(id,[t.id])),'delivery done');
+  }else if(c.mode==='guide'){
+   const g=page.getByTestId('doodle-booth-guide');await g.waitFor();const ts=await stepTrials(id,c.fromTask);guideCounts=guideSplit(ts);
+   check('the guide is built from the delivery and the mystery drawings',ts.filter(x=>x.taskId==='mixed-delivery').length===6&&ts.filter(x=>x.taskId==='mystery-drawings').length===lesson.tasks.find(x=>x.id==='mystery-drawings').stageConfig.tests&&guideCounts.use+guideCounts.ask===ts.length);
+   await checkGuide(g,guideCounts,'booth guide');check('Next waits for the guide to go up',await page.locator('.studio-footer .studio-next').count()===0);
+   const before=JSON.stringify((await settled()).projects[id].doodle);await page.getByTestId('doodle-guide-up').click();await page.locator('.studio-footer .studio-next').waitFor();
+   check('putting the guide up stores nothing new',before===JSON.stringify((await settled()).projects[id].doodle));
   }else if(c.mode==='test'){
    if(await page.getByTestId('doodle-use-practice').count())await page.getByTestId('doodle-use-practice').click();
    for(let i=0;i<c.tests;i++){

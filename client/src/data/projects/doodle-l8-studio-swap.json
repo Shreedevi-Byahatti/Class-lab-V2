@@ -124,7 +124,7 @@
             "type": "concept",
             "activityLayout": true,
             "explainer": {
-              "term": "Get the paper ready",
+              "term": "Make two action cards",
               "text": "Make two cards: Circle means clap, Triangle means wave. Add a cloud picture.",
               "diagram": "doodle-ref-l8-paper-event-game-0"
             }
@@ -133,7 +133,7 @@
             "type": "concept",
             "activityLayout": true,
             "explainer": {
-              "term": "Take different roles",
+              "term": "A checker and an actor",
               "text": "Show a shape. A checker approves its name; an actor follows only that rule.",
               "diagram": "doodle-ref-l8-paper-event-game-1"
             }
@@ -142,7 +142,7 @@
             "type": "concept",
             "activityLayout": true,
             "explainer": {
-              "term": "Swap and check",
+              "term": "Now show the cloud",
               "text": "Show the cloud. Say Neither; the actor waits. Solo: play each role in turn.",
               "diagram": "doodle-ref-l8-paper-event-game-2"
             }
@@ -151,7 +151,7 @@
             "type": "concept",
             "activityLayout": true,
             "explainer": {
-              "term": "Talk about what happened",
+              "term": "What started an action?",
               "text": "What started an action? What stopped an action?",
               "diagram": "doodle-ref-l8-paper-event-game-3"
             }

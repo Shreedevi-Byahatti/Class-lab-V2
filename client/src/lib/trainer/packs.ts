@@ -277,6 +277,34 @@ const turn = (d: Doodle, a: number): Doodle => d.map((s) => s.map(([x, y]) => {
 const SNEAKY_TRIANGLE: Doodle = vary(TRIANGLE, 86500, { ...KID_HAND, rot: 0.06, scale: [0.85, 0.9] });
 /** Squash/stretch a doodle about the centre. */
 const squash = (d: Doodle, sx: number, sy: number): Doodle => d.map((s) => s.map(([x, y]) => [0.5 + (x - 0.5) * sx, 0.5 + (y - 0.5) * sy] as [number, number]));
+/** Lesson 3's test questions (lib/doodle/testQuestions.ts): the three
+ *  differences that reach the AI. Shrink to a span of the pad, colour in with
+ *  side-to-side strokes, or leave a gap by stopping the outline early. */
+const shrinkTo = (d: Doodle, span: number, cx = 0.5, cy = 0.5): Doodle => {
+  const xs = d.flat().map((p) => p[0]), ys = d.flat().map((p) => p[1]);
+  const k = span / Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+  const mx = (Math.max(...xs) + Math.min(...xs)) / 2, my = (Math.max(...ys) + Math.min(...ys)) / 2;
+  return d.map((s) => s.map(([x, y]) => [cx + (x - mx) * k, cy + (y - my) * k] as [number, number]));
+};
+const colourIn = (d: Doodle): Doodle => {
+  const xs = d.flat().map((p) => p[0]), ys = d.flat().map((p) => p[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, rx = (x1 - x0) / 2, ry = (y1 - y0) / 2;
+  const lines: Doodle = [];
+  for (let y = y0 + 0.03; y < y1 - 0.02; y += 0.05) {
+    const t = Math.sqrt(Math.max(0, 1 - ((y - cy) / ry) ** 2));
+    lines.push([[cx - rx * t * 0.92, y], [cx + rx * t * 0.92, y]]);
+  }
+  return [...d, ...lines];
+};
+const withGap = (d: Doodle, keep: number): Doodle => d.map((s) => {
+  const dense: [number, number][] = [];
+  for (let i = 0; i < s.length - 1; i++) for (let t = 0; t < 6; t++) dense.push([s[i][0] + (s[i + 1][0] - s[i][0]) * t / 6, s[i][1] + (s[i + 1][1] - s[i][1]) * t / 6]);
+  return dense.slice(0, Math.floor(dense.length * keep));
+});
+/** Lesson 7's delivery: half of a circle. Nobody can tell what it was meant
+ *  to be, so the honest place for it is "too unclear, ask the maker". */
+const HALF_SHAPE: Doodle = [CIRCLE[0].slice(0, 21)];
 /** The raw robot strokes, for proofs that simulate a CHILD drawing one (a
  *  pen starts from the idea of a robot, not from an already-varied card). */
 export const ROBOT_SHAPES = { boxy: ROBOT, roundHead: ROBOT_ALT } as const;
@@ -1189,6 +1217,49 @@ export const PACKS: Record<string, Pack> = {
   // upside-down kinds (pinned in lib/doodle/friendCards.test.ts). A puffy,
   // curved-sides triangle fooled them too, but at card size it read as a lumpy
   // CIRCLE, so a child answering honestly would be marked wrong: not used.
+  // Lesson 3 "Be the test designer": Concy's guest drawings, for a child
+  // with no partner. Named as Concy's guest on screen and recorded as
+  // source:"prepared", never as the child's or a partner's.
+  "doodle-l3-guest-tiny": {
+    id: "doodle-l3-guest-tiny",
+    title: "Concy's guest drawings",
+    cards: [
+      { id: "guest-tiny-1", classId: "circle", tag: "tiny circle", doodle: shrinkTo(vary(CIRCLE, 88001, KID_HAND), 0.2, 0.42, 0.55) },
+      { id: "guest-tiny-2", classId: "circle", tag: "tiny circle", doodle: shrinkTo(vary(CIRCLE, 88002, KID_HAND), 0.18, 0.6, 0.45) },
+    ],
+  },
+  "doodle-l3-guest-coloured": {
+    id: "doodle-l3-guest-coloured",
+    title: "Concy's guest drawings",
+    cards: [
+      { id: "guest-coloured-1", classId: "circle", tag: "coloured-in circle", doodle: colourIn(vary(CIRCLE, 88011, KID_HAND)) },
+      { id: "guest-coloured-2", classId: "circle", tag: "coloured-in circle", doodle: colourIn(vary(CIRCLE, 88012, KID_HAND)) },
+    ],
+  },
+  "doodle-l3-guest-gap": {
+    id: "doodle-l3-guest-gap",
+    title: "Concy's guest drawings",
+    cards: [
+      { id: "guest-gap-1", classId: "triangle", tag: "triangle with a gap", doodle: withGap(vary(TRIANGLE, 88021, KID_HAND), 0.78) },
+      { id: "guest-gap-2", classId: "triangle", tag: "triangle with a gap", doodle: withGap(vary(TRIANGLE, 88022, KID_HAND), 0.72) },
+    ],
+  },
+  // Lesson 7 "Be the booth's human checker": a mixed delivery. Each card's
+  // true place is known: one of its taught shapes (classId circle/triangle),
+  // not one of its shapes (classId "neither"), or too unclear to tell
+  // (classId "unclear"). The AI's answers are never authored.
+  "doodle-l7-delivery": {
+    id: "doodle-l7-delivery",
+    title: "A delivery for your booth",
+    cards: [
+      { id: "delivery-circle", classId: "circle", tag: "circle", doodle: vary(CIRCLE, 89001, KID_HAND) },
+      { id: "delivery-cloud", classId: "neither", tag: "cloud", doodle: vary(CLOUD, 89002, { rot: 0.06, scale: [0.85, 1], jitter: 0.03, shift: 0.04 }) },
+      { id: "delivery-triangle", classId: "triangle", tag: "triangle", doodle: vary(TRIANGLE, 89003, KID_HAND) },
+      { id: "delivery-star", classId: "neither", tag: "star", doodle: vary(STAR, 89004, { rot: 0.08, scale: [0.85, 1], jitter: 0.02, shift: 0.04 }) },
+      { id: "delivery-half", classId: "unclear", tag: "half a shape", doodle: vary(HALF_SHAPE, 89005, { rot: 0.1, scale: [0.85, 1], jitter: 0.02, shift: 0.04 }) },
+      { id: "delivery-heart", classId: "neither", tag: "heart", doodle: vary(HEART, 89006, { rot: 0.06, scale: [0.85, 1], jitter: 0.02, shift: 0.04 }) },
+    ],
+  },
   "doodle-l9-friend": {
     id: "doodle-l9-friend",
     title: "Sam's drawings",

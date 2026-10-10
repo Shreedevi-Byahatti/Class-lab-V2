@@ -53,6 +53,8 @@ import type { DoodleLedger, Judgment } from "@/lib/doodle/types";
 import { DOODLE_LESSON_ORDER, LEARNER_TOOL_NAME } from "@/lib/doodleWorld";
 import { BIG, CARD, ConcySays, GHOST, GREEN, INK, MUTED, MemoryNote, OFF, Pill, PixelThumb, PredictRow, TrialStrip, YouSaidItSaid, aiNameFor, benchOwner, trayCards, cardPixels, makeApply, modelExamples, refusal, sameSet, type ModeProps } from "./DoodleBenchKit";
 import { AuditMode, CompareMode, EvidenceMode } from "./DoodleBenchMore";
+import { ClaimMode, DesignerTestBoard, NextTestMode, QuestionMode } from "./DoodleTestDesigner";
+import { GuideBoard, RouteBoard } from "./DoodleBoothBoards";
 
 export { cardPixels, modelExamples, LEARNER_TOOL_NAME };
 
@@ -81,7 +83,7 @@ function DoodleBenchContent({ config, ledger, siblings, onLedger, taskId, onWin,
   const [won, setWon] = useState(false);
   useEffect(() => { onValidityChange?.(won); }, [won, onValidityChange]);
   const [studioPrompt,setStudioPrompt] = useState("");
-  const win = (ok: boolean) => { if ((config.review || config.referenceActivity || config.mode === "star") && !ok) setWon(false); if (ok && !won) { setWon(true); onWin?.(); } };
+  const win = (ok: boolean) => { if ((config.review || config.referenceActivity || config.mode === "star" || config.mode === "claim") && !ok) setWon(false); if (ok && !won) { setWon(true); onWin?.(); } };
   const mp: ModeProps = { config, ledger, world, apply, a, b, classOrder, classOf, win, setNote, taskId };
   const [listOpen, setListOpen] = useState(false);
   // whose AI this board uses: Concy's ready-made one (Lesson 1) or the child's
@@ -114,7 +116,12 @@ function DoodleBenchContent({ config, ledger, siblings, onLedger, taskId, onWin,
       {["sort", "list", "quiz", "gallery", "practice"].includes(config.mode) && config.referenceActivity!=="world-plan" && <DoodleStudioTask config={config} world={world} projectId={ledger.lessonId} taskId={taskId} onDone={() => win(true)} onReset={() => win(false)} onAdvance={onAdvance} onMentorText={setStudioPrompt} />}
       {config.referenceActivity==="world-plan" && <ReferenceWorldPlan {...mp}/>}
       {config.mode === "learn" && (config.review ? <TrayReview {...mp} /> : <LearnMode {...mp} />)}
-      {config.mode === "test" && <TestMode {...mp} />}
+      {config.mode === "test" && (config.question ? <DesignerTestBoard {...mp} /> : <TestMode {...mp} />)}
+      {config.mode === "question" && <QuestionMode {...mp} />}
+      {config.mode === "claim" && <ClaimMode {...mp} />}
+      {config.mode === "nexttest" && <NextTestMode {...mp} />}
+      {config.mode === "route" && <RouteBoard {...mp} />}
+      {config.mode === "guide" && <GuideBoard {...mp} />}
       {config.mode === "trick" && <TrickCards {...mp} />}
       {config.mode === "fix" && (config.activityLayout ? <ReferenceFix {...mp}/> : <FixBoard {...mp} />)}
       {config.mode === "sneaky" && <SneakyBoard {...mp} />}
@@ -128,7 +135,7 @@ function DoodleBenchContent({ config, ledger, siblings, onLedger, taskId, onWin,
       {note && <div role="status" className={config.activityLayout ? "doodle-bench-note" : undefined} style={{ marginTop: 8, fontWeight: 800, fontSize: 14, color: "#9a3412" }}>{note}</div>}
       {listOpen && <TrickyListModal world={world} owner={owner} ledger={ledger} apply={apply} classOf={classOf} onClose={() => setListOpen(false)} />}
       </div>
-      {config.activityLayout && config.mode !== "quiz" && <StudioFooter onReplay={onReplay} ready={won} onNext={config.mode === "gallery" ? undefined : onAdvance} text={config.mode === "learn" ? (won ? "Ready for the next discovery." : config.review ? "Check each picture and its name." : config.teach!==false ? "Press Teach when your collection is ready." : "Draw first. Then tap its tray.") : config.mode === "practice" ? studioPrompt : config.mode === "sort" && studioPrompt ? studioPrompt : config.mode === "gallery" ? "Next time: teach your own AI." : won ? "Nice checking!" : config.mode === "sort" ? "Tap a card, then a tray." : config.mode === "test" ? (config.predict ? "Draw. Predict. Check." : "Draw. Name. Test. Check.") : config.mode === "list" ? "Tap a drawing to open it." : "Keep what really happened."}/>}
+      {config.activityLayout && config.mode !== "quiz" && <StudioFooter onReplay={onReplay} ready={won} onNext={config.mode === "gallery" ? undefined : onAdvance} text={config.mode === "learn" ? (won ? "Ready for the next discovery." : config.review ? "Check each picture and its name." : config.teach!==false ? "Press Teach when your collection is ready." : "Draw first. Then tap its tray.") : config.mode === "practice" ? studioPrompt : config.mode === "sort" && studioPrompt ? studioPrompt : config.mode === "gallery" ? "Next time: teach your own AI." : won && !["question", "claim", "nexttest", "route", "guide"].includes(config.mode) ? "Nice checking!" : config.mode === "sort" ? "Tap a card, then a tray." : config.mode === "test" ? (config.predict ? "Draw. Predict. Check." : "Draw. Name. Test. Check.") : config.mode === "list" ? "Tap a drawing to open it." : config.mode === "question" ? "Pick what to test." : config.mode === "claim" ? "Read every row first." : config.mode === "nexttest" ? "Ask your next question." : config.mode === "route" ? (won ? "Your delivery is sorted." : "Guess, then send it.") : config.mode === "guide" ? "Check it, then put it up." : "Keep what really happened."}/>}
       {!config.activityLayout && won && onAdvance && (
         // In a card, not loose on the background: a bare pill floating under
         // the last panel read as a stray control rather than the way on.
