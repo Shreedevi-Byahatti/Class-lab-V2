@@ -44,3 +44,15 @@ export function triangleDirection(px: Float32Array, grid = GRID): Direction | nu
   if (horizontal >= CLEAR) return left < right ? "left" : "right";
   return null;
 }
+
+/** The direction check on a test card ("Does it point down / a new way?").
+ *  "different" is new to the step too: not up, and not a way an earlier card
+ *  in this step already pointed (L4 played on staging 2026-10-11: a second
+ *  upside-down triangle passed as "a new way"). Unsure (null) never refuses. */
+export function directionRefusal(want: "down" | "different", seen: Direction | null, used: string[]): string | null {
+  if (!seen) return null;
+  if (want === "down") return seen === "down" ? null : `This one points ${seen}. Redraw it pointing down.`;
+  if (seen === "up") return "This one points up. Redraw it pointing a new way.";
+  if (used.includes(seen)) return `This one points ${seen}, like your first one. Turn it a new way.`;
+  return null;
+}

@@ -21,6 +21,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { classify, makeExample } from "@/lib/trainer/engine";
 import { rasterize } from "@/lib/trainer/raster";
 import { getPack } from "@/lib/trainer/packs";
+import { shapeLooks } from "@/lib/doodle/shapeLooks";
 import { mintDataset, mintModel, recordAudit, type Result } from "@/lib/doodle/ledger";
 import type { DoodleCard } from "@/lib/doodle/types";
 import { BIG, CARD, ConcySays, GHOST, GREEN, INK, MUTED, OFF, Pill, PixelThumb, cardPixels, trayCards, type ModeProps } from "./DoodleBenchKit";
@@ -161,6 +162,7 @@ export function CheckTrays({ config, ledger, world, apply, a, b, classOrder, cla
   const [answers, setAnswers] = useState<Record<string, Answer>>({});
   const [at, setAt] = useState(0);
   const [flash, setFlash] = useState<string | null>(null);
+  const [lookAgain, setLookAgain] = useState<string | null>(null);
   const [playKey, setPlayKey] = useState(0);
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
@@ -173,9 +175,19 @@ export function CheckTrays({ config, ledger, world, apply, a, b, classOrder, cla
   const left = (cls: string) => cards.filter((c) => (answers[c.id] ?? c.intendedClassId) === cls).length;
   const short = classOrder.find((cls) => left(cls) < MIN_LEFT);
   const cur = cards[at];
+  const curTray = classOf(cur?.intendedClassId);
+  const lookAgainNote = cur && lookAgain === cur.id && curTray ? `This looks like a clear ${curTray.emoji} ${curTray.label.toLowerCase()}. Keep it? Tap ${curTray.label}.` : null;
 
   const say = (ans: Answer) => {
     if (!cur || audit) return;
+    // Taking out a card that is clearly its tray's shape gets ONE look again
+    // (the paper step teaches "keep a recognisable example"). It is their
+    // collection, so a second tap stands.
+    if (ans === "out" && lookAgain !== cur.id) {
+      const px = cardPixels(cur);
+      if (px && shapeLooks(px) === cur.intendedClassId) { setLookAgain(cur.id); return; }
+    }
+    setLookAgain(null);
     setAnswers((m) => ({ ...m, [cur.id]: ans }));
     const tray = classOf(cur.intendedClassId);
     setFlash(ans === "out" ? `🗑️ Taken out of the ${tray?.emoji} tray.` : ans === cur.intendedClassId ? `✅ It is in the ${tray?.emoji} tray. Right tray!` : `↔️ It was in the ${tray?.emoji} tray. Moved to the ${classOf(ans)?.emoji} tray.`);
@@ -214,9 +226,9 @@ export function CheckTrays({ config, ledger, world, apply, a, b, classOrder, cla
     return <section className="play-stage reference-audit" data-testid={audit?"doodle-check-done":"doodle-check"}><PlayPrompt>{audit?"Your collection check is saved":allDone&&!flash?"Review your changes":"What shape did you draw?"}</PlayPrompt><div className="reference-space">
       <p className="reference-explanation">{practice?"Concy’s practice collection: your own collection is not ready yet.":audit?"These results describe your actual teaching collection.":`${answered} of ${cards.length} inspected. Name the picture before checking its saved name.`}</p>
       {audit?<><div className="reference-counts"><strong>{audit.checked} checked</strong><strong>{audit.moved??0} moved</strong><strong>{audit.out??0} left out</strong></div><p>{audit.changed?audit.practice?"You practised a correction; your personal AI was not changed.":"Your AI was taught from the corrected collection.":"No names needed changing."}</p></>:<>
-      {(!allDone||flash)&&cur&&<><PixelThumb pixels={cardPixels(cur)} size={125}/><div className="reference-choices">{[...classOrder,'out'].map(ans=><ActivityChoice key={ans} label={ans==='out'?'Not a clear teaching shape':classOf(ans)!.label} selected={answers[cur.id]===ans} disabled={!!flash} onClick={()=>say(ans)}/>)}</div>{flash&&<><p role="status" data-testid="doodle-check-flash">{flash}</p><button className="play-button" onClick={next}>Next picture</button></>}</>}
+      {(!allDone||flash)&&cur&&<><PixelThumb pixels={cardPixels(cur)} size={125}/><div className="reference-choices">{[...classOrder,'out'].map(ans=><ActivityChoice key={ans} label={ans==='out'?'Not a clear teaching shape':classOf(ans)!.label} selected={answers[cur.id]===ans} disabled={!!flash} onClick={()=>say(ans)}/>)}</div>{lookAgainNote&&!flash&&<p role="status" data-testid="doodle-check-look-again">{lookAgainNote}</p>}{flash&&<><p role="status" data-testid="doodle-check-flash">{flash}</p><button className="play-button" onClick={next}>Next picture</button></>}</>}
       <div className="reference-audit-strip" data-testid="doodle-check-strip">{cards.map((c,i)=><button type="button" key={c.id} aria-label={`Look again at card ${i+1}`} aria-pressed={i===at&&!allDone} onClick={()=>{setAnswers(m=>{const x={...m};delete x[c.id];return x;});setAt(i);setFlash(null);}}><PixelThumb pixels={cardPixels(c)} size={40}/><span>{answers[c.id]?answers[c.id]==='out'?'−':'✓':i+1}</span></button>)}</div>
-      {allDone&&!flash&&<><p>{recap(cards.length,moved,out)}</p>{short?<p role="status">Keep at least {MIN_LEFT} pictures named {classOf(short)?.label}. Look again at a card.</p>:<button className="play-button" data-testid="doodle-check-finish" onClick={finish}>{moved+out&&!practice?'Teach corrected collection':'Save my check'}</button>}</>}
+      {allDone&&!flash&&<><p>{recap(cards.length,moved,out)} Tap a card to look at it again.</p>{short?<p role="status">Keep at least {MIN_LEFT} pictures named {classOf(short)?.label}. Look again at a card.</p>:<button className="play-button" data-testid="doodle-check-finish" onClick={finish}>{moved+out&&!practice?'Teach corrected collection':'Save my check'}</button>}</>}
       </>}
     </div></section>;
   }
@@ -254,6 +266,7 @@ export function CheckTrays({ config, ledger, world, apply, a, b, classOrder, cla
                 <button type="button" style={GHOST} onClick={() => say("out")}>🗑️ Not a shape</button>
               </div>
             )}
+            {lookAgainNote && !flash && <div role="status" data-testid="doodle-check-look-again" style={{ fontWeight: 800, color: "#9a3412" }}>{lookAgainNote}</div>}
           </div>
         </div>
       )}
