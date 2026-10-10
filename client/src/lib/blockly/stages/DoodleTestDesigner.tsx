@@ -27,6 +27,7 @@ import { roleForNewTrial, type DoodleWorld } from "@/lib/doodle/fold";
 import { GATE_INITIAL, reduceGate, type GateState } from "@/lib/doodle/checkGate";
 import { checkAgreesWithDeclaration, undecidedWrongTries } from "@/lib/doodle/benchChecks";
 import type { Judgment, Trial } from "@/lib/doodle/types";
+import { stepTries } from "@/lib/doodle/stepTries";
 import {
   QUESTION_ORDER, TEST_QUESTIONS, DRAWER_LABEL, bridgeLine, checkKind, claimFor, nextQuestionOptions, noticedLine, partnerTaskId,
   partnerTrialIds, questionFromNoticed, readChosenQuestion, saveChosenQuestion, whoDrew, type TestQuestionId,
@@ -65,10 +66,9 @@ export function QuestionMode({ ledger, win }: ModeProps) {
 }
 
 /* ── the notebook rows: every try, who drew it, what the AI said ─────────── */
-function triesFor(world: DoodleWorld, taskId: string, lessonId: string): Trial[] {
-  const model = world.currentModel;
-  if (!model) return [];
-  return (world.trialsByModel.get(model.id) ?? []).filter((t) => t.taskId === taskId && t.lessonId === lessonId).sort((x, y) => x.at - y.at);
+// the tries survive a later lesson teaching a new AI (lib/doodle/stepTries.ts)
+function triesFor(world: DoodleWorld, taskId: string, lessonId: string, need?: number): Trial[] {
+  return stepTries(world.trialsByModel, world.currentModel?.id, lessonId, [taskId], need);
 }
 const MARK: Record<Judgment, string> = { matches: "✓", "not-what-i-drew": "✗", neither: "Neither", unclear: "Not sure", "no-result": "No answer" };
 export function NotebookRows({ world, trials, taskId }: { world: DoodleWorld; trials: Trial[]; taskId: string }) {
@@ -94,7 +94,7 @@ export function DesignerTestBoard({ config, ledger, world, apply, a, b, classOrd
   const examples = useMemo(() => modelExamples(world), [world]);
   const need = config.tests ?? 4;
   const mine = Math.min(need, 2);
-  const tries = triesFor(world, taskId, lessonId);
+  const tries = triesFor(world, taskId, lessonId, need);
   const judged = tries.length;
   const pending = model ? undecidedWrongTries(world.trialsByModel.get(model.id) ?? [], taskId, world.trickyDecided) : [];
   // who draws tries 3-4 follows what is already saved, so a reload keeps it

@@ -1,6 +1,6 @@
 # L3 and L7: variety redesign outline (v1, 2026-10-10)
 
-Status: an outline for review before any implementation. It goes in a follow-up PR after #158, not inside #158.
+Status: **built** on `agent/ttm-l3-l7-variety` (2026-10-10), following Suneet's call to ship the best L1-L9 together. The notes marked *As built* record where the build differs from this outline.
 
 Goal: children become **test designers** (L3) and **booth owners** (L7). These roles must change what children *do*, *decide* and *keep*, not just the lesson titles.
 
@@ -53,7 +53,7 @@ So size, position and stretch are mostly erased before the AI sees anything.
 | dotted line | no | **yes**, 120/120 |
 
 **Decision.** L3 offers three test questions whose difference reaches the AI:
-- **Tiny circles**
+- **Small circles**
 - **Coloured-in circles**
 - **Triangles with a gap**
 
@@ -81,8 +81,8 @@ Facts (file:line in the research note):
 | L3 test drawings and AI answers | Card (`source:"child"`, `drawnAs:"test"`) plus Trial (`taskId:"four-fair-tries"`), as today | yes | yes |
 | L3 Concy's guest drawings | Card `source:"prepared"`, `pack:{id:"doodle-l3-guest-<question>"}`, plus `b64` so the picture still renders where the pack is unknown | yes | yes (picture kept through `b64`) |
 | L3 the sentence their results allow, and their next question | **EvidenceCard** (`schema.ts:62-68`): `kind:"mismatch"` or `"no-mismatch-found"`, `trialIds` (the 4 tries), `noticed` (≤80 chars, the sentence), `nextTry` (the next question). Same schema in prod and #158. | yes | yes |
-| L3 which test question was chosen | Kept in the session from step 3 to step 6. Recorded durably in step 7 as part of the EvidenceCard's `noticed` text ("Tiny circles: 3 of 4 matched"). If the session is lost before then, step 6 asks again (see the fallback). | yes | yes |
-| L3 partner-drawn tries | **No existing field says "partner".** See decision D1 below. | depends on D1 | no |
+| L3 which test question was chosen | Kept in the session from step 3 to step 6. Recorded durably in step 7 as part of the EvidenceCard's `noticed` text ("Small circles: 3 of 4 matched"). If the session is lost before then, step 6 asks again (see the fallback). | yes | yes |
+| L3 partner-drawn tries | *As built:* an EvidenceCard per partner try (`taskId:"four-fair-tries:partner"`, `trialIds:[that try]`, `noticed:"Drawn by my partner"`). The try itself stays the child-side Card + Trial. | yes | yes |
 | L7 routes and AI answers | Card plus Trial with `taskId:"mixed-delivery"`. Taught shape → `matches`, or `not-what-i-drew` + `corrected`. Not its shapes → `neither` (card `drawnAs:"outside"`, `intendedClassId:null`). Ask the maker → `unclear`. Prepared delivery cards also carry `b64`. | yes | yes (kept; prod's L7 is a different lesson, so it isn't shown) |
 | L7 booth guide | **Not stored.** It is derived from those trials every time it is shown. Nothing extra to lose. | yes | yes |
 
@@ -90,7 +90,7 @@ Facts (file:line in the research note):
 - **Delivery trials do not go on the Tricky List.** Tricky owner comes from the model (`fold.ts:168-192`), so prepared cards would become `owner:"mine"` and appear in L5, L8 and L9.
 - Only the child's own drawings in L7 step 7 use the Tricky decision, as today.
 - Roles come from `roleForNewTrial`, never `practice`, because practice trials are evicted first (`ledger.ts:119-123`).
-- **Evidence cap:** 24 per module (`ledger.ts:131`). L3 writes 1 (a replay replaces it rather than adding). Check current use before building.
+- **Evidence cap:** 24 per module (`ledger.ts:131`). L3 writes at most 3: one notebook card (a replay with the same tries adds none) and one per partner try.
 
 ### Correction 6: completion ids
 
@@ -119,7 +119,7 @@ L3 keeps `four-fair-tries` as **one board of 4 tries** (2 by the child, then 2 h
 |---|---|---|---|---|
 | 1 | new-or-seen · Learn · 3 | Keep the 3 beats: a visitor brings unseen pictures; teaching card vs fresh test; Guess never adds to teaching | (beats only) | beats |
 | 2 | paper-test-partners · Unplugged · 6 | Keep the 3 beats (find a partner; hide your drawing and swap; name it, then compare). Add a **4th beat: "Next, your partner will draw on your test pad. No peeking!"** It sets up step 6. | Paper swap off screen. **Solo route:** the teacher holds up a hidden drawing to the class. | beats |
-| 3 | fair-test-plan · Guided · 4 | 1 "A good test starts with a question." 2 "Pick one question for your AI." 3 (choice) | **Pick a test question.** 3 picture cards: "Does it know **tiny circles**?" / "**coloured-in circles**?" / "**triangles with a gap**?" | One card chosen. It is kept for this session and recorded in step 7 (see storage). |
+| 3 | fair-test-plan · Guided · 4 | 1 "A good test starts with a question." 2 "Pick one question for your AI." 3 (choice) | **Pick a test question.** 3 picture cards: "Does it know **small circles**?" / "**coloured-in circles**?" / "**triangles with a gap**?" | One card chosen. It is kept for this session and recorded in step 7 (see storage). |
 | 4 | repair-test-plan · Debug · 4 | 1 "Concy planned a test." Her plan uses a card from the teaching tray, of the child's chosen kind. 2 "Can it test something new?" 3 Repair: swap it for a fresh drawing. 4 **Check the repaired plan:** "What does a fresh one test?" | Taps: find the reused card → "Swap for a fresh drawing" → the repaired plan's check answer | All three correct (a full repair: spot, fix, check) |
 | 5 | concy-quick-quiz · Quiz · 3 | **Unchanged** (same 3 questions, same id) | quiz | quiz |
 | 6 | four-fair-tries · Practice · 10 | 1 "Your notebook opens." (image) 2 "Draw two, then hand it over." 3 "Check every answer." 4 "Keep surprises." | **Tries 1–2 (me):** draw the chosen kind → name it (⭕/🔺/Something else) → Guess → ✓ / Different / Neither / Not sure. **Hand-over screen:** "Who draws next?" **[My partner]** or **[Concy's guest drawings]**. **Tries 3–4:** the partner draws while the child looks away (the pad shows "No peeking!"), then the child names it, guesses and checks. With Concy's guest, 2 named prepared drawings are shown one at a time. | 4 judged tries, every mismatch decided (as today) |
@@ -136,14 +136,15 @@ This works like L4's direction check. It is measured from the strokes, never gue
 
 | Question | Refused when |
 |---|---|
-| Tiny circles | the ink box is more than 35% of the pad in either direction |
+| Small circles | the ink box spans more than 30% of the pad (≤ 25% is small; in between is never refused) |
 | Coloured in | ink fills less than about 55% of its box |
 | Gap | the open ends are closer than about 15% of the drawing's size |
 
 The thresholds are calibrated against the probe before building.
 
-- **Refusal copy:** "This one is big. Draw a tiny one." / "Colour it in, then check." / "Leave a gap, then check."
-- **Partner tries:** the same check runs. A partner may not know the question, so the board shows it to them: "Draw a tiny circle."
+- **Refusal copy:** "Too big. Draw it as small as a coin." / "Colour it in, then check." / "Leave a gap, then check."
+- *As built:* "small" means at most a quarter of the pad. A second probe showed a circle spanning 30% of the pad is 0.87 similar to its full-size self (two ordinary circles: 0.92), so anything bigger would not test what the child thinks it tests. "Tiny" was renamed "Small": Tiny is the mentor in the coding lessons, and the validator rejects the name.
+- **Partner tries:** the same check runs. A partner may not know the question, so the board shows it to them: "Partner: draw a small circle, as small as a coin."
 
 ### Honest paths
 
@@ -175,9 +176,9 @@ All options are about the same length and use no emoji.
 
 ### L3 final quiz (final-check-v2, new id)
 
-1. "You want to test tiny circles. What do you draw?" ✓ **New tiny circles** · A tiny circle from the tray · Some big circles
+1. "You want to test small circles. What do you draw?" ✓ **New small circles** · A small circle from the tray · Some big circles
 2. "Your partner draws a test you did not see. Why is that good?" ✓ **You could not plan it** · It teaches the AI more · It makes it answer faster
-3. "Three of four tiny circles matched. What can you say?" ✓ **3 of these 4 matched** · It knows every tiny circle · It never knows tiny circles
+3. "Three of four small circles matched. What can you say?" ✓ **3 of these 4 matched** · It knows every small circle · It never knows small circles
 4. "All four tests matched. Was the test useful?" ✓ **Yes, it shows what happened** · No, a test must find a mistake · No, we must have done it wrong
 5. "One drawing is too messy to tell. What do you do?" ✓ **Mark it Not sure** · Count it as a match · Count it as a mistake
 
@@ -197,9 +198,9 @@ All options are about the same length and use no emoji.
 | # | id · type · min | Beats (≤5) | Studio: the child does | Gate |
 |---|---|---|---|---|
 | 1 | two-answers-only · Learn · 3 | Keep the 4 beats (a guest brings a cloud; the AI has two names; a guess doesn't change the picture; you can say Neither) | Keep the 4 taps (⭕, 🔺 pointing down, cloud, star) | all correct |
-| 2 | paper-two-names · Unplugged · 5 | **New "Machine game"** (replaces the shared 4-slide scaffold). 1 "Make cards: ⭕, 🔺, Neither, Ask the maker." 2 "The machine may only say Circle or Triangle." 3 "Show a drawing. Machine answers fast!" 4 "The checker picks: use it, Neither, or ask." Include one half-hidden drawing. | Off screen. **Class route:** the teacher shows drawings, the class is the checker. | beats |
+| 2 | paper-two-names · Unplugged · 5 | **New "Be the AI" game** (replaces the shared 4-slide scaffold). 1 "Make cards: ⭕, 🔺, Neither, Ask the maker." 2 "The machine may only say Circle or Triangle." 3 "Show a drawing. Machine answers fast!" 4 "The checker picks: use it, Neither, or ask." Include one half-hidden drawing. | Off screen. **Class route:** the teacher shows drawings, the class is the checker. | beats |
 | 3 | neither-or-unsure · Learn · 3 | Keep the 3 beats; beat 2 becomes "Can't tell what it is? **Ask the maker.**" | Keep the 3 taps (star → Neither, hidden → Ask the maker, triangle → taught shape) | all correct |
-| 4 | you-decide · Debug · 5 | 1 "Concy's booth sign: **Use it for every picture.**" 2 "What goes wrong?" 3 Fix the sign. 4 **Test your sign on 3 pictures.** | Taps: the problem ("It only knows ⭕ and 🔺") → build the sign (3 lines: "Use it for ⭕ 🔺" · "Check every answer" · "Ask us about other pictures") → **test the sign:** a triangle → "Use it, then check"; a moon → "Ask us"; a half-hidden shape → "Ask the maker" | All correct. The sign must route all 3 test pictures. |
+| 4 | you-decide · Debug · 5 | 1 "Concy's booth sign: **Use it for every picture.**" 2 "What goes wrong?" 3 Fix the sign. 4 **Test your sign on 3 pictures.** | Taps: the problem ("It only knows ⭕ and 🔺") → build the sign (3 lines: "Use it for ⭕ 🔺" · "Check every answer" · "Ask us about other pictures") → **test the sign:** a triangle → "Use it, then check"; a zigzag → "Ask us"; a half-hidden shape → "Ask the maker" | All correct. The sign must route all 3 test pictures. |
 | 5 | booth-quiz · Quiz · 3 | 3 questions (below) | quiz | quiz |
 | 6 | mixed-delivery · Practice · 9 | 1 "A delivery for your booth!" (image) 2 "Where does each picture go?" 3 "Taught shape? Check its answer." | **The delivery:** 6 named prepared pictures, one at a time: ⭕ circle, 🔺 triangle, ☁️ cloud, ⭐ star, ♥ heart, and **half a shape** (an arc that could be a circle). For each: tap Guess (the AI's *real* answer shows) → send it to one of the 3 places → for a taught shape, check the answer (✅ right / ❌ wrong). | All 6 sent to a valid place, and both taught shapes checked |
 | 7 | mystery-drawings · Practice · 5 | 1 "Now you draw for the booth." 2 "Draw one shape it knows, one it doesn't." | Draw → name it (⭕/🔺/Something else; **the child is the maker**, so no "ask the maker" here) → Guess → ✓ / ❌ / Neither → Tricky decision as today | 2 judged tries (`tests:2`) |
@@ -253,7 +254,7 @@ After a ⭕ or 🔺 goes to its place, the child checks the AI's real answer: �
 ## L4 connection
 
 - If the child's L3 next question was "Triangles that point a new way", L4's opening card reads: **"You asked about turned triangles. Today you test them."**
-- Any other question gets: **"Your question about tiny circles is in your notebook. Today: turned triangles."** That acknowledges it separately, and L4 then introduces turning as its own question.
+- Any other question gets: **"Your question, coloured-in circles, is in your notebook. Today: turned triangles."** That acknowledges it separately, and L4 then introduces turning as its own question.
 - The card reads the L3 EvidenceCard's `nextTry`. With no card, it shows nothing.
 
 ## Art: briefs for approval, nothing painted yet
@@ -288,9 +289,26 @@ After a ⭕ or 🔺 goes to its place, the child checks the AI's real answer: �
 6. Play both lessons on staging with wrong answers first, the no-partner route, all-correct, and a returning #158 learner.
 7. Run the 8-lens bug bash and re-score both lessons on the 12-point checklist.
 
-## Open decision
+## Decision D1 (partner tries): settled
 
-**D1. Partner tries.** No existing field can say "drawn by my partner" in a way that both #158 and prod keep.
-- **(a) Expand first, recommended.** Add a tolerant, optional extension list to #158 *before it merges*. `sanitizeLedger` copies it verbatim and merge unions it by id. Partner tags then survive a rollback to #158. A rollback to prod still loses them, and nothing can fix that in old code.
-- **(b) No schema change.** Partner tries are stored as the child's own (`source:"child"`) and shown as "partner" only while the follow-up code runs. After a rollback they display as "me". That is honest about the drawing, but loses who drew it.
-- Not recommended: relabelling partners as `teacher-guest`. That changes their role to `guest`, puts them under the 8-card cap, and takes them out of the count.
+Partner tries are tagged with an EvidenceCard note ("Drawn by my partner"), a record both #158 and prod already keep. So the label survives any rollback with no schema change. Not done: relabelling partners as `teacher-guest`, which would change their role, cap and count.
+
+## As built (2026-10-10)
+
+- **Commits on `agent/ttm-l3-l7-variety`:**
+  - `6b2ef8dc` L3;
+  - `663a7b72` L7;
+  - `814b90c2` L4 link, unplugged titles, booth rules module.
+- **New code:**
+  - `lib/doodle/testQuestions.ts` (questions, drawing checks, sentences, who drew, L4 line);
+  - `lib/doodle/booth.ts` (places and reasons);
+  - `DoodleTestDesigner.tsx` (L3 boards);
+  - `DoodleBoothBoards.tsx` (L7 boards);
+  - packs `doodle-l3-guest-{tiny,coloured,gap}` and `doodle-l7-delivery`.
+- **Tests:** `testQuestions.test.ts` (8) and `booth.test.ts` (4); client tests total 202/202.
+- **L7:**
+  - The game is called "Be the AI": the vocabulary check rejects "machine".
+  - The sign is tested on a zigzag, not a moon (a moon has no reference picture).
+  - The pretend-visitor card also appears when half a shape is sent to the taught shapes; it still shows only the AI's real answer.
+- **L6, L8, L9:** their paper activities were already different; only the four shared slide titles changed, to say what happens.
+- **No new art.** The three briefs above still need approval; those beats use coded diagrams meanwhile.

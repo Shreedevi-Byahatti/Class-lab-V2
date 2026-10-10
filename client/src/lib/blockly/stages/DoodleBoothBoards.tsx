@@ -22,6 +22,7 @@ import { roleForNewTrial, type DoodleWorld } from "@/lib/doodle/fold";
 import type { Judgment, Trial } from "@/lib/doodle/types";
 import { useDoodleWorld } from "@/components/concepts/DoodleRecordDiagrams";
 import { JUDGMENT_PLACE, PLACE_LABEL, routeHint, truePlace, type Place } from "@/lib/doodle/booth";
+import { stepTries } from "@/lib/doodle/stepTries";
 import { PlayPrompt, GuessWindow, ShapePicture } from "./DoodlePlay";
 import { CARD, ConcySays, BIG, PixelThumb, aiNameFor, benchOwner, cardPixels, modelExamples, type ModeProps } from "./DoodleBenchKit";
 
@@ -31,7 +32,7 @@ export function RouteBoard({ config, ledger, world, apply, classOrder, classOf, 
   const pack = getPack(config.tray ?? "")!;
   const model = world.currentModel;
   const examples = useMemo(() => modelExamples(world), [world]);
-  const tries = model ? (world.trialsByModel.get(model.id) ?? []).filter((t) => t.taskId === taskId && t.lessonId === ledger.lessonId) : [];
+  const tries = stepTries(world.trialsByModel, model?.id, ledger.lessonId, [taskId], pack.cards.length);
   const doneCards = new Set(tries.flatMap((t) => { const c = t.cardId ? world.cards.get(t.cardId) : undefined; return c?.pack?.id === pack.id ? [c.pack.cardId] : []; }));
   const card = pack.cards.find((c) => !doneCards.has(c.id));
   const [verdict, setVerdict] = useState<Verdict | null>(null);
@@ -112,10 +113,9 @@ export function RouteBoard({ config, ledger, world, apply, classOrder, classOf, 
 }
 
 /* ── the booth guide ───────────────────────────────────────────────────── */
+// the guide survives a later lesson teaching a new AI (lib/doodle/stepTries.ts)
 function guideTries(world: DoodleWorld, lessonId: string, tasks: string[]): Trial[] {
-  const model = world.currentModel;
-  if (!model) return [];
-  return (world.trialsByModel.get(model.id) ?? []).filter((t) => t.lessonId === lessonId && tasks.includes(t.taskId ?? "")).sort((x, y) => x.at - y.at);
+  return stepTries(world.trialsByModel, world.currentModel?.id, lessonId, tasks);
 }
 export function GuideView({ world, lessonId, tasks, compact }: { world: DoodleWorld; lessonId: string; tasks: string[]; compact?: boolean }) {
   const tries = guideTries(world, lessonId, tasks);
