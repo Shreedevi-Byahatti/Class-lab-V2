@@ -416,13 +416,10 @@
             "caption": "Concy opens a notebook for your new tests."
           },
           {
-            "type": "concept",
+            "type": "story",
             "activityLayout": true,
-            "explainer": {
-              "term": "Two by you, two handed over",
-              "text": "Draw two tests. Then a partner draws two you have not seen.",
-              "diagram": "doodle-ref-l3-four-fair-tries-0"
-            }
+            "image": "/tiny/doodle/beats/l3-hand-it-over.jpg",
+            "caption": "Draw two. A partner draws two you have not seen."
           },
           {
             "type": "concept",
