@@ -1923,9 +1923,16 @@
         ]
       },
       {
-        "id": "concy-quick-quiz",
+        "id": "booth-quiz",
         "conceptIds": [
           "two-names-limit"
+        ]
+      },
+      {
+        "id": "mixed-delivery",
+        "conceptIds": [
+          "two-names-limit",
+          "human-approval-gate"
         ]
       },
       {
@@ -1942,19 +1949,13 @@
         ]
       },
       {
-        "id": "what-would-help",
-        "conceptIds": [
-          "two-names-limit"
-        ]
-      },
-      {
         "id": "share-your-boundary",
         "conceptIds": [
           "two-names-limit"
         ]
       },
       {
-        "id": "quick-check",
+        "id": "booth-final-check",
         "conceptIds": [
           "two-names-limit",
           "human-approval-gate"

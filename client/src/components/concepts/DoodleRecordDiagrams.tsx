@@ -12,6 +12,7 @@
  */
 import { useMemo, type CSSProperties } from "react";
 import { NotebookDiagram } from "@/lib/blockly/stages/DoodleTestDesigner";
+import { GuideDiagram } from "@/lib/blockly/stages/DoodleBoothBoards";
 import { useStore } from "@/store";
 import { emptyLedger, type Trial } from "@/lib/doodle/types";
 import { resolveDoodleWorld, type DoodleWorld } from "@/lib/doodle/fold";
@@ -263,8 +264,13 @@ function ExpoCelebrate({ world }: { world: DoodleWorld }) {
 function L3Notebook(props: { projectId?: string; title?: string }) {
   return <NotebookDiagram {...props} />;
 }
+/** Lesson 7's recap: the child's booth guide (DoodleBoothBoards). */
+function L7Guide(props: { projectId?: string; title?: string }) {
+  return <GuideDiagram {...props} />;
+}
 
 export const DOODLE_RECORD_DIAGRAMS = {
   "doodle-celebrate": Celebrate,
   "doodle-l3-notebook": L3Notebook,
+  "doodle-l7-guide": L7Guide,
 };

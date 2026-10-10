@@ -1965,16 +1965,16 @@
       ]
     },
     "doodle-ref-l7-neither-or-unsure-1": {
-      "title": "Not sure: I need another look",
-      "body": "If you cannot tell what a picture shows, ask the person who drew it.",
+      "title": "Too unclear? Ask the maker",
+      "body": "If you cannot tell what it shows, ask the person who drew it.",
       "cards": [
         {
           "kind": "question",
-          "label": "Unclear picture"
+          "label": "Too unclear"
         },
         {
           "kind": "people",
-          "label": "Ask and look"
+          "label": "Ask the maker"
         }
       ]
     },
@@ -1993,62 +1993,58 @@
       ]
     },
     "doodle-ref-l7-you-decide-0": {
-      "title": "A practice checker accepted too quickly",
-      "body": "The picture is a triangle. The AI said Circle.",
+      "title": "Concy's booth sign",
+      "body": "The sign says: Use it for every picture.",
       "cards": [
         {
-          "kind": "triangle",
-          "label": "Drawing"
-        },
-        {
-          "kind": "circle",
-          "label": "AI answer"
+          "kind": "paper",
+          "label": "Use it for every picture"
         }
       ]
     },
     "doodle-ref-l7-you-decide-1": {
-      "title": "Repair the check",
-      "body": "Name the triangle yourself instead of accepting Circle.",
+      "title": "What goes wrong?",
+      "body": "It only knows ⭕ and 🔺. A star gets a wrong name.",
       "cards": [
         {
-          "kind": "triangle",
-          "label": "Triangle"
+          "kind": "star",
+          "label": "Star"
         },
         {
-          "kind": "check",
-          "label": "Human check"
+          "kind": "triangle",
+          "label": "AI said Triangle"
         }
       ]
     },
     "doodle-ref-l7-you-decide-2": {
-      "title": "Another shape needs another response",
-      "body": "A cloud does not fit either taught name.",
+      "title": "Fix it, then test it",
+      "body": "Fix the sign. Then test it on three pictures.",
       "cards": [
         {
-          "kind": "cloud",
-          "label": "Cloud"
+          "kind": "paper",
+          "label": "New sign"
         },
         {
-          "kind": "tag",
-          "label": "Neither"
+          "kind": "search",
+          "label": "Test it"
         }
       ]
     },
     "doodle-ref-l7-mystery-drawings-0": {
-      "title": "Draw something outside the groups",
-      "body": "Try a cloud, a zigzag and a star.",
+      "title": "Now you draw for the booth",
+      "body": "Draw one shape it never learned and one it knows.",
       "cards": [
         {
-          "kind": "cloud",
-          "label": "Cloud"
+          "kind": "pencil",
+          "label": "Draw"
         },
         {
           "kind": "zigzag",
-          "label": "Zigzag"
+          "label": "One it never learned"
         },
         {
-          "kind": "star",
-          "label": "Star"
+          "kind": "circle",
+          "label": "One it knows"
         }
       ]
     },
@@ -2071,30 +2067,30 @@
       ]
     },
     "doodle-ref-l7-read-outside-results-0": {
-      "title": "Read your mystery records",
-      "body": "The picture and the returned name stay together.",
+      "title": "Build your booth guide",
+      "body": "Your guide shows what to use it for, and what to ask.",
       "cards": [
         {
-          "kind": "paper",
-          "label": "Record"
+          "kind": "check",
+          "label": "Use it for these"
         },
         {
-          "kind": "search",
-          "label": "Check"
+          "kind": "people",
+          "label": "Ask us about these"
         }
       ]
     },
     "doodle-ref-l7-read-outside-results-1": {
-      "title": "Testing is not new teaching",
-      "body": "The AI still has the same two teaching names.",
+      "title": "Check it, then put it up",
+      "body": "Look at every picture. Then put your guide up.",
       "cards": [
         {
-          "kind": "circle",
-          "label": "Circle"
+          "kind": "search",
+          "label": "Check it"
         },
         {
-          "kind": "triangle",
-          "label": "Triangle"
+          "kind": "paper",
+          "label": "Put it up"
         }
       ]
     },
@@ -2675,54 +2671,78 @@
       ]
     },
     "doodle-ref-l7-paper-two-names-0": {
-      "title": "Get the paper ready",
-      "body": "Make Circle and Triangle name cards. Draw a cloud and a star.",
+      "title": "Make four cards",
+      "body": "Make cards: ⭕, 🔺, Neither, and Ask the maker.",
       "cards": [
         {
-          "kind": "paper",
-          "label": "Paper"
+          "kind": "circle",
+          "label": "⭕"
         },
         {
-          "kind": "pencil",
-          "label": "Pencil"
+          "kind": "triangle",
+          "label": "🔺"
+        },
+        {
+          "kind": "different",
+          "label": "Neither"
+        },
+        {
+          "kind": "question",
+          "label": "Ask the maker"
         }
       ]
     },
     "doodle-ref-l7-paper-two-names-1": {
-      "title": "Take different roles",
-      "body": "One person may answer only Circle or Triangle. The checker can say Neither.",
+      "title": "Be the AI",
+      "body": "The AI player may only say Circle or Triangle. Answer fast!",
       "cards": [
         {
-          "kind": "people",
-          "label": "Partner roles"
+          "kind": "machine",
+          "label": "The AI player"
+        },
+        {
+          "kind": "circle",
+          "label": "Circle"
+        },
+        {
+          "kind": "triangle",
+          "label": "Triangle"
         }
       ]
     },
     "doodle-ref-l7-paper-two-names-2": {
-      "title": "Swap and check",
-      "body": "Swap roles. Solo: say the two-name guess, then explain your human check.",
+      "title": "Show the drawings",
+      "body": "Show a circle, a cloud and a half-hidden drawing.",
       "cards": [
         {
-          "kind": "swap",
-          "label": "Swap"
+          "kind": "circle",
+          "label": "Circle"
         },
         {
-          "kind": "search",
-          "label": "Check"
+          "kind": "cloud",
+          "label": "Cloud"
+        },
+        {
+          "kind": "question",
+          "label": "Half hidden"
         }
       ]
     },
     "doodle-ref-l7-paper-two-names-3": {
-      "title": "Talk about what happened",
-      "body": "Can a two-name menu correctly name every picture?",
+      "title": "The checker decides",
+      "body": "Use the answer, say Neither, or ask the maker. Then swap.",
       "cards": [
         {
-          "kind": "people",
-          "label": "Explain"
+          "kind": "check",
+          "label": "Use it"
         },
         {
-          "kind": "question",
-          "label": "Why?"
+          "kind": "different",
+          "label": "Neither"
+        },
+        {
+          "kind": "people",
+          "label": "Ask the maker"
         }
       ]
     },
@@ -2863,34 +2883,30 @@
       ]
     },
     "doodle-ref-l7-share-your-boundary-0": {
-      "title": "Explain a mystery picture",
-      "body": "Say: I drew __. The AI said __. I chose Neither because __.",
+      "title": "Show your guide to a partner",
+      "body": "Point to one picture in each part.",
       "cards": [
         {
-          "kind": "pencil",
-          "label": "Your drawing"
-        },
-        {
-          "kind": "tag",
-          "label": "AI answer"
-        },
-        {
           "kind": "people",
-          "label": "Your reason"
+          "label": "Partner"
+        },
+        {
+          "kind": "paper",
+          "label": "Your guide"
         }
       ]
     },
     "doodle-ref-l7-share-your-boundary-1": {
-      "title": "Keep the useful part",
-      "body": "It can still help on its taught shapes. People check where its names do not fit.",
+      "title": "Say one thing it cannot do",
+      "body": "Say: It cannot name a ___. Ask us about that.",
       "cards": [
         {
-          "kind": "circle",
-          "label": "Taught shape"
+          "kind": "different",
+          "label": "It cannot name it"
         },
         {
-          "kind": "cloud",
-          "label": "Outside shape"
+          "kind": "people",
+          "label": "Ask us"
         }
       ]
     },
@@ -2968,16 +2984,16 @@
       "body": "Use a real example when you explain what you learned.",
       "cards": [
         {
-          "kind": "search",
-          "label": "Recognise limits"
+          "kind": "check",
+          "label": "I sorted the delivery"
         },
         {
-          "kind": "check",
-          "label": "Check yourself"
+          "kind": "search",
+          "label": "I checked every answer"
         },
         {
           "kind": "paper",
-          "label": "Keep evidence"
+          "label": "I made a booth guide"
         }
       ]
     },
@@ -3058,6 +3074,64 @@
         {
           "kind": "search",
           "label": "You check"
+        }
+      ]
+    },
+    "doodle-ref-l7-mixed-delivery-0": {
+      "title": "A delivery for your booth",
+      "body": "Six pictures arrive. Some are its shapes. Some are not.",
+      "cards": [
+        {
+          "kind": "circle",
+          "label": "Circle"
+        },
+        {
+          "kind": "cloud",
+          "label": "Cloud"
+        },
+        {
+          "kind": "star",
+          "label": "Star"
+        },
+        {
+          "kind": "question",
+          "label": "Half a shape"
+        }
+      ]
+    },
+    "doodle-ref-l7-mixed-delivery-1": {
+      "title": "Three places in the booth",
+      "body": "Its shapes. Not its shapes. Too unclear: ask the maker.",
+      "cards": [
+        {
+          "kind": "check",
+          "label": "Its shapes"
+        },
+        {
+          "kind": "different",
+          "label": "Not its shapes"
+        },
+        {
+          "kind": "people",
+          "label": "Ask the maker"
+        }
+      ]
+    },
+    "doodle-ref-l7-mixed-delivery-2": {
+      "title": "Taught shape? Check its answer.",
+      "body": "A circle can still get a wrong answer. Check every one.",
+      "cards": [
+        {
+          "kind": "circle",
+          "label": "Circle"
+        },
+        {
+          "kind": "machine",
+          "label": "Its answer"
+        },
+        {
+          "kind": "check",
+          "label": "Check it"
         }
       ]
     }
@@ -3774,13 +3848,13 @@
           "choices": [
             "Circle",
             "Neither",
-            "Not sure"
+            "Ask the maker"
           ],
           "answer": 1,
           "feedback": [
             "It is not a circle.",
             "You can clearly see a shape outside both groups.",
-            "Use Not sure when the picture is unclear."
+            "You can see it clearly. It is a star."
           ]
         },
         {
@@ -3795,13 +3869,13 @@
           "choices": [
             "Triangle",
             "Neither",
-            "Not sure"
+            "Ask the maker"
           ],
           "answer": 2,
           "feedback": [
-            "You do not have enough results to name it.",
-            "You cannot yet tell if it is outside the groups.",
-            "Look again or ask what was drawn."
+            "You cannot see enough to name it.",
+            "You cannot tell yet if it is outside the groups.",
+            "Yes. The maker knows what it was meant to be."
           ]
         },
         {
@@ -3816,13 +3890,13 @@
           "choices": [
             "It matches",
             "Neither",
-            "Not sure"
+            "Ask the maker"
           ],
           "answer": 0,
           "feedback": [
             "The picture and returned name fit.",
             "A taught name fits this picture.",
-            "This example is clear."
+            "This one is clear. You can check it yourself."
           ]
         }
       ]
@@ -3830,66 +3904,108 @@
     "l7-repair-check": {
       "steps": [
         {
-          "title": "Repair this accepted guess",
-          "body": "The practice AI said Circle for this triangle.",
+          "title": "What is wrong with this sign?",
+          "body": "Use it for every picture.",
           "cards": [
             {
-              "kind": "triangle",
-              "label": "Guest drawing"
+              "kind": "paper",
+              "label": "Concy's sign"
             }
           ],
           "choices": [
-            "Keep Circle",
-            "Name it Triangle",
-            "Say Neither"
+            "The sign is too short",
+            "It only knows two shapes",
+            "Nothing is wrong"
           ],
           "answer": 1,
           "feedback": [
-            "Circle does not fit the three corners.",
-            "Triangle names what the guest drew.",
-            "Triangle is one of the taught names."
+            "The problem is what it says.",
+            "Yes. Other pictures need a person.",
+            "A star would get a wrong name."
           ]
         },
         {
-          "title": "Check a matching guess",
-          "body": "The practice AI said Circle.",
+          "title": "Fix the sign",
+          "body": "Which sign is right?",
           "cards": [
             {
-              "kind": "circle",
-              "label": "Guest drawing"
+              "kind": "paper",
+              "label": "New sign"
             }
           ],
           "choices": [
-            "Change to Triangle",
-            "Say Neither",
-            "Keep Circle"
+            "Never use it",
+            "Use it for every picture",
+            "⭕ 🔺: use it and check. Others: ask us."
           ],
           "answer": 2,
           "feedback": [
-            "The circle has no triangle corners.",
-            "A taught name fits.",
-            "This drawing and answer match."
+            "It does help with its own shapes.",
+            "That is the sign we are fixing.",
+            "Yes. That sign tells visitors what to do."
           ]
         },
         {
-          "title": "Check an outside picture",
-          "body": "The practice AI said Triangle.",
+          "title": "Test your sign: a triangle",
+          "body": "What does your sign say to do?",
           "cards": [
             {
-              "kind": "cloud",
-              "label": "Guest drawing"
+              "kind": "triangle",
+              "label": "Triangle"
             }
           ],
           "choices": [
-            "Say Neither",
-            "Keep Triangle",
-            "Change to Circle"
+            "Use it, then check",
+            "Ask us",
+            "Ask the maker"
           ],
           "answer": 0,
           "feedback": [
-            "Neither taught name fits this cloud.",
-            "The cloud is not a triangle.",
-            "Rejecting Triangle does not make it Circle."
+            "Yes. A triangle is one of its shapes.",
+            "Your sign says to use it for 🔺.",
+            "You can tell it is a triangle."
+          ]
+        },
+        {
+          "title": "Test your sign: a zigzag",
+          "body": "What does your sign say to do?",
+          "cards": [
+            {
+              "kind": "zigzag",
+              "label": "Zigzag"
+            }
+          ],
+          "choices": [
+            "Use it, then check",
+            "Ask us",
+            "Ask the maker"
+          ],
+          "answer": 1,
+          "feedback": [
+            "A zigzag is not one of its shapes.",
+            "Yes. A zigzag is not ⭕ or 🔺.",
+            "You can tell it is a zigzag."
+          ]
+        },
+        {
+          "title": "Test your sign: half a shape",
+          "body": "What does your sign say to do?",
+          "cards": [
+            {
+              "kind": "question",
+              "label": "Half a shape"
+            }
+          ],
+          "choices": [
+            "Use it, then check",
+            "Ask us",
+            "Ask the maker"
+          ],
+          "answer": 2,
+          "feedback": [
+            "You cannot tell what it is yet.",
+            "Nobody can tell yet. Ask who drew it.",
+            "Yes. The maker knows what it was meant to be."
           ]
         }
       ]

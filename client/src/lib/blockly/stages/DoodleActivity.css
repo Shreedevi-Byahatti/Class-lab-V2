@@ -452,3 +452,18 @@
 .notebook-line{font-size:18px;font-weight:800;color:var(--lc-ink);text-align:center;margin:0}
 .notebook-rows{padding:8px 0;gap:14px;flex-wrap:nowrap}.notebook-rows .checked-picture{padding:12px}
 @container (max-width:560px){.notebook-rows{flex-wrap:wrap}}
+
+/* Lesson 7 "the booth's human checker" (DoodleBoothBoards.tsx) */
+.route-places{display:flex;flex-direction:column;gap:8px;width:100%;max-width:340px}
+.route-places .play-button{min-height:44px;font-size:15px}
+.route-visitor{padding:6px 10px;border-radius:12px;border:2px dashed #c4b5fd;background:#faf5ff;color:#5b21b6;font-weight:800;font-size:14px;text-align:center}
+.booth-guide{display:grid;grid-template-columns:1fr 1fr;gap:16px;width:100%;max-width:760px}
+.booth-guide>section{background:#fff;border:2px solid var(--lc-opt-line);border-radius:16px;padding:12px}
+.booth-guide h3{margin:0 0 10px;text-align:center;font-size:17px;font-weight:900;color:var(--lc-ink)}
+.guide-items{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.guide-item{display:flex;flex-direction:column;align-items:center;gap:4px}
+.guide-said{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:800;color:var(--lc-subtext)}
+.guide-said .play-shape{width:20px;height:20px}
+.guide-actions{display:flex;justify-content:center;margin-top:12px}
+[data-testid=doodle-guide]{display:flex;flex-direction:column;align-items:center}
+@container (max-width:560px){.booth-guide{grid-template-columns:1fr}}
