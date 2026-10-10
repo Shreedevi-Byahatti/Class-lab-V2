@@ -457,13 +457,10 @@
         "body": "",
         "beats": [
           {
-            "type": "concept",
+            "type": "story",
             "activityLayout": true,
-            "explainer": {
-              "term": "A delivery for your booth",
-              "text": "Six pictures arrive. Some are its shapes. Some are not.",
-              "diagram": "doodle-ref-l7-mixed-delivery-0"
-            }
+            "image": "/tiny/doodle/beats/l7-mixed-delivery.jpg",
+            "caption": "Six pictures arrive. Some are its shapes. Some are not."
           },
           {
             "type": "concept",
@@ -837,8 +834,8 @@
           {
             "type": "story",
             "activityLayout": true,
-            "image": "/tiny/doodle/beats/l7-say-neither.jpg",
-            "caption": "You know when neither AI name fits."
+            "image": "/tiny/doodle/beats/l7-booth-guide-up.jpg",
+            "caption": "Your booth guide is up."
           },
           {
             "type": "concept",

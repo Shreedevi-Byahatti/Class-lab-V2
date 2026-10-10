@@ -93,8 +93,18 @@ const CHILD =
   "profile or at the edge of the frame. A child's head is never hidden behind, covered by, or lined up with the " +
   "machine";
 
-type Beat = { lesson: string; step: string; spec: string; cards?: string };
-const B = (lesson: string, step: string, spec: string, cards?: string): Beat => ({ lesson, step, spec, cards });
+type Beat = { lesson: string; step: string; spec: string; cards?: string; realKids?: boolean };
+const B = (lesson: string, step: string, spec: string, cards?: string, realKids?: boolean): Beat => ({ lesson, step, spec, cards, realKids });
+
+// The hands-and-back-of-head rule above made children read as floating hats and
+// cut-off hands (Suneet, 2026-10-11: "those are not real childs"). Cartoon faces
+// are fine, so a shot with realKids shows whole children instead.
+const REAL_KIDS =
+  "Every child is a real-looking 7-year-old kid in the same Pixar-like 3D style: a whole person with head, shoulders, " +
+  "arms and hands, natural child proportions, simple everyday clothes, and a friendly, kind cartoon face. Each child " +
+  "sits or stands at the bench fully inside the picture: never a floating head, never cut off by the edge of the frame, " +
+  "never hidden behind or lined up with the machine";
+const STYLE_REAL_KIDS = STYLE.replace("Hands and backs of heads only, never a child's face. ", "");
 const CLOUD = "Paper cards show only a crayon circle, a crayon triangle, or a crayon cloud, nothing else";
 
 /* ── the 44 in-lesson pictures, in lesson order ──────────────────────────── */
@@ -180,6 +190,17 @@ const BEATS: Beat[] = [
   // L9 · A Friend's Turn
   B("l9", "star-one-for-the-expo", "A small cork board standing on the bench with five paper cards pinned on it in a row, each showing a crayon circle or a crayon triangle drawn in a different, wobbly way. Concy presses a big shiny gold star sticker onto ONE of the cards, proudly. Mood: pick the best one to show the guests"),
   B("l7", "say-neither", "A card with a crayon CLOUD lies on the bench in front of the machine. A child's hand proudly lifts a small round wooden paddle painted with a simple red no-entry sign (a red ring with one red diagonal line) above the cloud card. Concy cheers with both tiny arms up and soft sparkles. Mood: you can say Neither!", CLOUD),
+
+  // ── L3 test designer and L7 booth checker (docs/ai-studio/g1-2/l3-l7-variety-outline.md, Art) ──
+  // L3 · Test It With New Drawings: the hand-over, a partner draws what the tester has not seen
+  B("l3", "hand-it-over", "Two children sit side by side at the bench, both whole and fully in the picture. The child on the LEFT, in a knitted hat and a blue jumper, has turned away from the bench and covers their own eyes with both hands, smiling, playfully not peeking. The child on the RIGHT, in a bright green jumper, leans over the bench and draws a fresh crayon circle on a blank card, hidden behind a small upright folded paper screen so the other child cannot see it. The machine sits further back at the left of the bench. Concy floats between the two children holding one tiny arm to its mouth, keeping the secret. Mood: a new drawing you have not seen",
+    undefined, true),
+  // L7 · Things It Never Learned: the mixed delivery arrives at the booth
+  B("l7", "mixed-delivery", "A small open wooden crate sits on the bench beside the machine, with six paper cards standing up in it in one row so every drawing shows clearly. Each card has ONE crayon drawing, left to right: a circle, a triangle, a fluffy cloud, a five-pointed star, a heart, and a sixth card torn in half whose drawing is only the left half of a circle, an open curved arc that is clearly unfinished. Concy floats just above the crate, peeking in at the cards, excited. No people. Mood: a delivery has arrived, what is in it?",
+    "Paper cards show only these crayon drawings: a circle, a triangle, a cloud, a star, a heart, or half a circle, nothing else"),
+  // L7 · finale: the child's booth guide goes up on the stand
+  B("l7", "booth-guide-up", "A child in a knitted hat and a blue jumper stands at the RIGHT side of the stand, whole and fully in the picture, seen side-on, reaching up with both hands to pin a large paper poster to the stand wall and smiling proudly at it. The poster is split into two columns by one drawn line. The LEFT column shows a crayon circle and a crayon triangle, each with a small green tick beside it. The RIGHT column shows a crayon cloud and a crayon star, each with a small empty drawn speech bubble beside it. The machine sits on the bench at the LEFT, below the poster, with nothing on top of it. Concy floats beside the poster clapping its tiny arms, proud. Mood: my booth guide is up",
+    "Paper drawings show only a crayon circle, a crayon triangle, a crayon cloud or a crayon star, nothing else", true),
 ];
 
 /* ── the six world backgrounds (no Concy, no machine, no people) ──────────── */
@@ -208,7 +229,7 @@ export const beatPublic = (b: Beat) => `/tiny/doodle/beats/${beatBase(b)}.jpg`;
 const worldPng = (w: World) => join(WORLD_DIR, `${w.id}.png`);
 const worldWebp = (w: World) => join(WORLD_DIR, `${w.id}.webp`);
 
-const beatPrompt = (b: Beat) => `${CONCY}. New scene: ${b.spec}. ${STUDIO}. ${DEVICE}. ${MACHINE}. ${CHILD}. ${STYLE} ${b.cards ?? CARDS_SHAPES}.`;
+const beatPrompt = (b: Beat) => `${CONCY}. New scene: ${b.spec}. ${STUDIO}. ${DEVICE}. ${MACHINE}. Nothing stands on top of the machine and no cable is plugged into it. ${b.realKids ? REAL_KIDS : CHILD}. ${b.realKids ? STYLE_REAL_KIDS : STYLE} ${b.cards ?? CARDS_SHAPES}.`;
 const worldPrompt = (w: World) => `${w.spec}. ${WORLD_RULES}.`;
 
 /* ── generate ────────────────────────────────────────────────────────────── */
