@@ -31,6 +31,7 @@ export function mergeDoodleLedger(server: unknown, local: unknown, lessonId: str
     evidence: unionById(l.evidence, s.evidence).sort((a, b) => a.at - b.at),
     changes: unionById(l.changes, s.changes).sort((a, b) => a.at - b.at),
     audits: unionById(l.audits, s.audits).sort((a, b) => a.at - b.at),
+    tricky: unionById(l.tricky, s.tricky).sort((a, b) => a.at - b.at),
     programs: unionById(l.programs, s.programs).sort((a, b) => a.at - b.at),
     guestSessions: unionById(l.guestSessions, s.guestSessions),
     artifactEvents: dedupeEvents([...l.artifactEvents, ...s.artifactEvents]).sort((a, b) => a.at - b.at),

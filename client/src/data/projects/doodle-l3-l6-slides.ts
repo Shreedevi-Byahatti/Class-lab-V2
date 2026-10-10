@@ -29,80 +29,102 @@ const deck = (key: string, rows: [string, string, string][], cta: string): RoboS
     cta: i === rows.length - 1 ? cta : "Next →",
   }));
 
-export const DOODLE_L3_SLIDES = deck("l3", [
-  ["🔍", "You taught it. Now test it.", `${MENTOR_NAME} has a question. What really happens with a drawing it has never seen?`],
-  ["♻️", "A copy is not a new test.", "A card from the tray, with a new name, is still the same picture. A new drawing is new."],
-  ["🧪", "Four fair tries.", "Two new circles. Two new triangles. The same learner for all four."],
-  ["📓", "Keep the picture, not just a score.", "Some guesses match. Some may not. We keep what happened, and what we noticed."],
-  ["🕵️", "Be a kind detective.", "We do not blame the person drawing. We say: I noticed. I wonder. What next?"],
-], "Open the test pad 🧪");
+// Redesign Part B, Lesson 3 opening: three slides with chosen pictures.
+export const DOODLE_L3_SLIDES: RoboSlide[] = [
+  { image: "/tiny/doodle/l3-5.jpg", emoji: "🎪", bg: BG[0], cta: "Next →",
+    caption: "Guests draw new pictures.", narration: "Can your AI name a fresh drawing?" },
+  { image: "/tiny/doodle/beats/l3-become-the-tester.jpg", emoji: "✨", bg: BG[1], cta: "Next →",
+    caption: "A new drawing is a real test.", narration: "Use fresh drawings for this investigation." },
+  { image: "/tiny/doodle/l3-4.jpg", emoji: "📓", bg: BG[3], cta: "Open the test pad 🧪",
+    caption: "Write down what really happens.", narration: "Keep every answer, then check it." },
+];
 export const DOODLE_L3_CONCEPT_CHIPS: OnboardingChip[] = [
-  { icon: "✨", label: "A New Test" }, { icon: "📓", label: "Say What Happened" }, { icon: "👀", label: "Guess, Then Check" },
+  { icon: "✨", label: "A New Test" }, { icon: "📓", label: "Say What Happened" }, { icon: "🤔", label: "The Tricky List" },
 ];
 
-export const DOODLE_L4_SLIDES = deck("l4", [
-  ["🙃", "A triangle upside down.", "People do not draw everything the same way. Upside down is still a triangle."],
-  ["🔄", "More copies, or more kinds?", "Two trays, same number of cards. One shows more ways up. Does that prove anything yet?"],
-  ["🧪", "Test before you change.", "Draw a triangle upside down. See what the learner says NOW. That is your before."],
-  ["➕", "Add one example with a reason.", "One upside-down triangle into the tray. One new circle. Then Teach a new version."],
-  ["🔁", "Same drawings again. Then new ones.", "Did it change? Did it stay? Your record decides, not your hope."],
-], "Start the investigation 🔎");
+// Redesign Part B, Lesson 4 opening: three slides with chosen pictures.
+export const DOODLE_L4_SLIDES: RoboSlide[] = [
+  { image: "/tiny/doodle/l4-3.jpg", emoji: "🙃", bg: BG[0], cta: "Next →",
+    caption: "A triangle points down!", narration: "What might the AI call this?" },
+  { image: "/tiny/doodle/beats/l4-the-guest-draws-differently.jpg", emoji: "🔺", bg: BG[1], cta: "Next →",
+    caption: "Same shape, new way.", narration: "A turned triangle is still a triangle." },
+  { image: "/tiny/doodle/beats/l4-changed-for-a-reason.jpg", emoji: "🤔", bg: BG[3], cta: "Meet the visitor 🃏",
+    caption: "Did your AI ever see one upside down?", narration: "Guests draw shapes in many different ways." },
+];
 export const DOODLE_L4_CONCEPT_CHIPS: OnboardingChip[] = [
-  { icon: "🔄", label: "Different Ways, Same Group" }, { icon: "✨", label: "A New Test" }, { icon: "📓", label: "Say What Happened" },
+  { icon: "🔺", label: "Same Shape, New Way" }, { icon: "🃏", label: "Try to Fool It" }, { icon: "🤔", label: "The Tricky List" },
 ];
 
-export const DOODLE_L5_SLIDES = deck("l5", [
-  ["🕵️", "A card in the wrong tray.", "A label can be wrong. That is different from a wobbly drawing."],
-  ["🏷️", "Find the misplaced cards.", "Two cards sit in the wrong tray. Move only those two."],
-  ["🧰", "Practice on a spare copy first.", "A spare collection with one wrong label. Fix it. Your own learner is safe."],
-  ["〰️", "Wobbly is not wrong.", "A wobbly triangle labelled TRIANGLE is right. A neat triangle labelled CIRCLE is wrong."],
-  ["🔎", "Now check your own tray.", "Every card. Does the label say what you meant? Fix only what needs fixing."],
-], "Open my tray 🔎");
+// Redesign Part B, Lesson 5 "Fix It!" opening: three slides with chosen pictures.
+// (The old "mixed-up tray" deck moves to Lesson 6 with that lesson's rewrite.)
+export const DOODLE_L5_SLIDES: RoboSlide[] = [
+  { image: "/tiny/doodle/beats/l3-confusion-card.jpg", emoji: "🤔", bg: BG[0], cta: "Next →",
+    caption: "Let's fix one!", narration: "Could new teaching pictures help?" },
+  { image: "/tiny/doodle/beats/l4-add-with-a-purpose.jpg", emoji: "🔺", bg: BG[1], cta: "Next →",
+    caption: "Teach it a new kind.", narration: "Try a new kind. Then check." },
+  { image: "/tiny/doodle/l4-5.jpg", emoji: "✅", bg: BG[3], cta: "Start the investigation",
+    caption: "Then test it again.", narration: "Keep the same pictures for comparing." },
+];
 export const DOODLE_L5_CONCEPT_CHIPS: OnboardingChip[] = [
-  { icon: "🕵️", label: "A Label Is a Choice" }, { icon: "⚡", label: "Saving Is Not Teaching" }, { icon: "📓", label: "Say What Happened" },
+  { icon: "🔺", label: "A New Kind" }, { icon: "⚡", label: "Teach Again" }, { icon: "✅", label: "Compare Results" },
 ];
 
-export const DOODLE_L6_SLIDES = deck("l6", [
-  ["🚫", "Only two names.", "Your learner knows circle and triangle. What does it say to a cloud?"],
-  ["🗄️", "Two drawers and a human tray.", "The tool has two drawers. You have a third choice the tool does not: neither."],
-  ["☁️", "Try a cloud. Try a zigzag.", "Read what it really says. Does that name fit what you meant?"],
-  ["🛑", "A guess is not a command.", "Nothing happens until a person checks. Use it, correct it, or choose neither."],
-  ["🪧", "Tell a guest the limit.", "Two supported drawings. Other pictures may get a wrong guess. You can choose neither."],
-], "Draw the mystery ☁️");
+// Redesign Part B, Lesson 6 "The Sneaky Wrong Card": three slides with chosen
+// pictures (two painted for it, one from the old mixed-up-tray art).
+export const DOODLE_L6_SLIDES: RoboSlide[] = [
+  { image: "/tiny/doodle/beats/l6-silly-guesses.jpg", emoji: "🤪", bg: BG[0], cta: "Next →",
+    caption: "Silly guesses!", narration: "My AI says circle to my triangles! Silly!" },
+  { image: "/tiny/doodle/beats/l5-inspect-before-repair.jpg", emoji: "🔎", bg: BG[1], cta: "Next →",
+    caption: "One card is in the wrong tray.", narration: "Look! A triangle is in the circle tray." },
+  { image: "/tiny/doodle/beats/l6-wobbly-is-ok.jpg", emoji: "✅", bg: BG[3], cta: "Find the sneaky card 🔎",
+    caption: "Wobbly is OK. Wrong tray is not.", narration: "You fixed your AI with good cards. What if a card is wrong?" },
+];
 export const DOODLE_L6_CONCEPT_CHIPS: OnboardingChip[] = [
-  { icon: "🚫", label: "Two Names Cannot Name Everything" }, { icon: "👀", label: "Guess, Then Check" },
+  { icon: "🔎", label: "The Wrong Tray" }, { icon: "🔺", label: "Wobbly Is OK" }, { icon: "⚡", label: "Teach Again" },
 ];
 
-export const DOODLE_L7_SLIDES = deck("l7", [
-  ["✅", "A checked drawing is a signal.", "The learner guesses. A person checks. Then YOUR rule runs."],
-  ["🗺️", "Two worlds. Your choice.", "A circle could open the ocean. A triangle could launch a rocket. You decide."],
-  ["🧩", "When → open → play.", "One hat, one open-world block, one play block. That is a rule."],
-  ["🧪", "Check my code first.", "Test your blocks without the learner. Then try the real drawing."],
-  ["🌍", "Draw, check, discover.", "Draw one of your shapes. Check the guess. Watch your world react."],
-], "Open BlockLab 🧩");
+// Redesign Part B, Lesson 7 "Things It Never Learned": three slides, pictures
+// painted for them (scripts/generate-doodle-lesson-art.ts, "redesign").
+// The old "make drawings do something" deck becomes Lesson 8's material.
+export const DOODLE_L7_SLIDES: RoboSlide[] = [
+  { image: "/tiny/doodle/beats/l7-a-cloud.jpg", emoji: "☁️", bg: BG[0], cta: "Next →",
+    caption: "A cloud?!", narration: "A guest drew a cloud. My AI said CIRCLE! A cloud is not a circle!" },
+  { image: "/tiny/doodle/beats/l7-three-answers.jpg", emoji: "🚫", bg: BG[1], cta: "Next →",
+    caption: "It has two answers. You have three.", narration: "Your AI knows two shapes: ⭕ and 🔺. You know one more answer." },
+  { image: "/tiny/doodle/beats/l7-say-neither.jpg", emoji: "🙋", bg: BG[3], cta: "Sort the cards 🚫",
+    caption: "You can say: Neither!", narration: "Not a circle. Not a triangle. You say: Neither!" },
+];
 export const DOODLE_L7_CONCEPT_CHIPS: OnboardingChip[] = [
-  { icon: "✅", label: "A Checked Signal Is an Event" }, { icon: "👀", label: "Guess, Then Check" },
+  { icon: "🚫", label: "Neither" }, { icon: "🙋", label: "You Decide" }, { icon: "🤔", label: "The Tricky List" },
 ];
 
-export const DOODLE_L8_SLIDES = deck("l8", [
-  ["🧑‍🤝‍🧑", "Someone else draws differently.", "Today a guest tries your creation. You watch, and you do not guide their hand."],
-  ["🔎", "Guess problem, or program problem?", "Read the trace left to right. Find the FIRST place it goes wrong."],
-  ["💬", "I expected. I saw. Could you try.", "A useful review names a behaviour. Never a person."],
-  ["🔧", "One change, one reason.", "Examples, blocks, or directions. Or keep it, and say why."],
-  ["🔁", "Ask a guest again.", "Did the evidence support your decision? A fresh drawing tells."],
-], "Open my studio 🔧");
-export const DOODLE_L8_CONCEPT_CHIPS: OnboardingChip[] = [
-  { icon: "🔎", label: "Find the First Mismatch" }, { icon: "✅", label: "A Checked Signal Is an Event" }, { icon: "📓", label: "Say What Happened" },
+// Redesign Part B, Lesson 8 "Make It Do Something": three slides. Slide 1 is
+// the old L7 art (a circle card, a world with a fish); slides 2 and 3 were
+// painted for it. The old "studio swap" deck becomes Lesson 9's material.
+export const DOODLE_L8_SLIDES: RoboSlide[] = [
+  { image: "/tiny/doodle/beats/l7-signals-need-a-response.jpg", emoji: "🌊", bg: BG[0], cta: "Next →",
+    caption: "Draw ⭕ and it moves!", narration: "Guests love it when things move! Let's make your stand react." },
+  { image: "/tiny/doodle/beats/l8-first-you-check.jpg", emoji: "✅", bg: BG[1], cta: "Next →",
+    caption: "First you check. Then it moves.", narration: "Your AI guesses. You check. Then your blocks make the world move." },
+  { image: "/tiny/doodle/beats/l8-catch-a-wrong-guess.jpg", emoji: "❌", bg: BG[3], cta: "Pick your worlds 🌍",
+    caption: "Catch a wrong guess. Nothing moves.", narration: "A wrong guess? Tap ❌. Your world stays still." },
 ];
-export const DOODLE_L9_SLIDES = deck("l9", [
-  ["🚪", "A guest will not know our lessons.", "They need a clear way to begin, and the truth about the limits."],
-  ["🪧", "Draw, guess, check, discover.", "Four picture directions. Check comes before discover."],
-  ["🎪", "Build your exhibit page.", "Your real cards, your real test, one real evidence card, honest credits."],
-  ["👀", "Watch a guest use it.", "Watch before you explain. Where do they pause?"],
-  ["🔧", "Finish the important things first.", "A broken control beats decoration. Wishes go to the next version."],
-], "Open my exhibit 🎪");
+export const DOODLE_L8_CONCEPT_CHIPS: OnboardingChip[] = [
+  { icon: "✅", label: "When I Check, It Moves" }, { icon: "🧩", label: "Your Blocks" }, { icon: "❌", label: "Catch a Wrong Guess" },
+];
+// Redesign Part B, Lesson 9 "A Friend's Turn": three slides. Slides 1 and 2 are
+// the old studio-swap art (a friend's hand drawing; Concy keeping quiet while
+// the maker watches); slide 3 was painted for it.
+export const DOODLE_L9_SLIDES: RoboSlide[] = [
+  { image: "/tiny/doodle/beats/l8-fresh-hand-fresh-test.jpg", emoji: "✏️", bg: BG[0], cta: "Next →",
+    caption: "A friend draws in their own way.", narration: "Tomorrow is the Expo! Let a friend try your AI first." },
+  { image: "/tiny/doodle/beats/l8-let-another-person-try.jpg", emoji: "🤫", bg: BG[1], cta: "Next →",
+    caption: "Watch. Don't help their hand.", narration: "Let your friend draw. You watch, and you check." },
+  { image: "/tiny/doodle/beats/l9-star-one-for-the-expo.jpg", emoji: "⭐", bg: BG[3], cta: "See Sam's drawings ✏️",
+    caption: "Pick the best one to show the guests!", narration: "Your Tricky List gets a star for the Expo." },
+];
 export const DOODLE_L9_CONCEPT_CHIPS: OnboardingChip[] = [
-  { icon: "🪧", label: "Directions a Guest Can Follow" }, { icon: "🏷️", label: "Say What I Made" }, { icon: "👀", label: "Guess, Then Check" },
+  { icon: "✏️", label: "A Friend's Turn" }, { icon: "⚡", label: "Teach It One More" }, { icon: "⭐", label: "Star One" },
 ];
 export const DOODLE_L10_SLIDES = deck("l10", [
   ["🎪", "Expo day.", "Your creation becomes an exhibit. You make one final change and test it."],

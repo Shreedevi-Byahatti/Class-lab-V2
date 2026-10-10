@@ -1,181 +1,56 @@
 {
   "id": "doodle-l7-make-it-do",
-  "thumbnail": "/tiny/doodle/l7-5.webp",
-  "title": "Lesson 7 · Make Drawings Do Something",
-  "subtitle": "A checked drawing is a signal. You write two rules: when a checked drawing is a circle, open a world and play an action. Your worlds, your blocks.",
+  "thumbnail": "/tiny/doodle/beats/l7-a-cloud.webp",
+  "title": "Lesson 7 · Things It Never Learned",
+  "subtitle": "Run the booth's checks. Decide when the AI can help, and when to ask a person.",
   "ageBand": "1-2",
   "estimatedMinutes": 45,
-  "stage": "world",
-  "toolbox": "world-l7",
+  "stage": "doodle",
   "sidebarMode": "stepFocus",
+  "focusMode": true,
+  "railCollapsible": true,
+  "strictOrder": true,
+  "mentor": {
+    "name": "Concy",
+    "image": "/tiny/doodle/concy-wave.webp"
+  },
   "status": "published",
-  "badge": "Builder",
+  "badge": "Boss",
   "outcomes": {
     "skills": [
-      "Choose two worlds and two actions",
-      "Build two event rules from an empty workspace",
-      "Check my code, then try the real drawing"
+      "Sort pictures: its shapes, not its shapes, or too unclear",
+      "Check every answer on its taught shapes",
+      "Make a booth guide that tells visitors when to ask"
     ],
     "concepts": [
-      "A Checked Signal Is an Event",
-      "Guess, Then Check"
+      "Neither",
+      "You Decide"
     ],
     "tools": [
-      "My Picture Learner",
-      "BlockLab"
+      "Your AI"
     ]
   },
   "tasks": [
     {
-      "id": "signals-need-a-response",
-      "title": "Make something happen",
-      "stepType": "story",
+      "id": "two-answers-only",
+      "title": "Two names, more shapes",
+      "stepType": "teach",
       "track": "core",
       "estimatedMinutes": 3,
       "conceptIds": [
-        "checked-event"
+        "two-names-limit"
       ],
-      "instructions": "Listen to the story.",
-      "stageType": "teach",
-      "theory": {
-        "title": "Make something happen",
-        "body": "",
-        "beats": [
-          {
-            "type": "story",
-            "image": "/tiny/doodle/beats/l7-signals-need-a-response.jpg",
-            "caption": "Make something happen!",
-            "say": "What if a checked drawing could open a world? Draw a circle, and the ocean appears.",
-            "teacherNote": "This is the turn from teaching to building. Point at the window of light."
-          },
-          {
-            "type": "story",
-            "say": "Your picture learner can make a guess. A person checks it. Now YOU decide what a checked signal does. Concy will not write your blocks.",
-            "explainer": {
-              "term": "✅ Your picture learner can make a guess",
-              "text": "A person checks the guess. Now you decide what the checked signal does.",
-              "diagram": "doodle-story-signals-response"
-            },
-            "teacherNote": "Revisit the Lesson 1 maker brief. Training a classifier does not write the actions."
-          },
-          {
-            "type": "story",
-            "say": "Two empty worlds are waiting. Your plan says which drawing opens which world.",
-            "explainer": {
-              "term": "🌍 Two worlds are waiting",
-              "text": "A circle could open the ocean. A triangle could launch a rocket.",
-              "diagram": "doodle-story-two-empty-worlds"
-            }
-          }
-        ]
-      }
-    },
-    {
-      "id": "what-runs-first",
-      "title": "What runs first?",
-      "stepType": "teach",
-      "track": "core",
-      "estimatedMinutes": 5,
-      "conceptIds": [
-        "checked-event",
-        "human-approval-gate"
-      ],
-      "introducesConcept": "checked-event",
-      "facets": [
-        "event-starts-it",
-        "open-before-play"
-      ],
-      "instructions": "Put the three blocks in a working order.",
-      "stageType": "teach",
-      "hints": [
-        "Find the event-shaped block.",
-        "The fish action belongs inside the Ocean scene."
-      ],
+      "instructions": "Explore the idea. Then try it in Studio.",
+      "stageType": "doodle",
+      "quietWin": true,
       "teacherKey": {
-        "teaches": "An event starts the program; open the world before its action plays."
+        "teaches": "Names only shapes that fit; correctly uses Neither."
       },
-      "teacherNote": "A practice program, not a stack to copy. Ask children to predict the visible effect.",
-      "theory": {
-        "title": "What runs first?",
-        "body": "",
-        "beats": [
-          {
-            "type": "concept",
-            "say": "An event starts the program. When a checked drawing is a circle, do this. Open the world first. Then play its action.",
-            "explainer": {
-              "term": "✅ An event starts the program",
-              "text": "When a checked drawing is circle, do this. Open the world before its action plays.",
-              "points": [
-                "When → open → play.",
-                "Open before play."
-              ],
-              "diagram": "doodle-when-open-play"
-            }
-          },
-          {
-            "type": "demo",
-            "interaction": "doodle-block-order",
-            "say": "Put these blocks in a working order.",
-            "teacherNote": "Ask why play fish swim belongs after open Ocean in this engine."
-          }
-        ]
-      }
-    },
-    {
-      "id": "choose-two-worlds",
-      "title": "Choose two worlds",
-      "stepType": "teach",
-      "track": "core",
-      "estimatedMinutes": 5,
-      "teacherKey": {
-        "teaches": "A plan stated before the build is testable; an unstated one can always be claimed correct."
-      },
-      "conceptIds": [
-        "checked-event"
-      ],
-      "instructions": "Choose a world for your first signal and a DIFFERENT world for your second.",
-      "stageType": "teach",
-      "teacherNote": "Offer the same choices to all. The child chooses both mappings. Read labels aloud without choosing for them.",
-      "theory": {
-        "title": "Choose two worlds",
-        "body": "",
-        "beats": [
-          {
-            "type": "demo",
-            "say": "Choose a world for your circle. Choose a different world for your triangle. Pick one action each. This is your plan.",
-            "explainer": {
-              "term": "🗺️ Your plan",
-              "text": "A circle opens one world. A triangle opens a different one. One action each.",
-              "diagram": "doodle-two-worlds-plan"
-            }
-          },
-          {
-            "type": "demo",
-            "interaction": "doodle-world-plan",
-            "say": "Make your plan. Two different worlds.",
-            "teacherNote": "The child saves the plan; the blocks come next."
-          }
-        ]
-      }
-    },
-    {
-      "id": "build-response-one",
-      "title": "Build response one",
-      "stepType": "guided",
-      "track": "core",
-      "difficulty": "hard",
-      "estimatedMinutes": 9,
-      "conceptIds": [
-        "checked-event"
-      ],
-      "facets": [
-        "event-starts-it",
-        "open-before-play"
-      ],
-      "instructions": "Build your FIRST rule: when a checked drawing is ⭕ Circle → open your world → play your action. Press ▶ GO, then tap ⭕ test Circle under Check my code.",
-      "stageType": "world",
+      "teacherNote": "Sort pictured circle, triangle, cloud and star one at a time. Evidence: Names only shapes that fit; correctly uses Neither. Allow time to explain. Use prepared practice pictures where offered; teacher models one example. Preserve all core checking steps. Explain a different possible result to a partner; do not require extra work for progression.",
+      "introducesConcept": "two-names-limit",
       "stageConfig": {
-        "mode": "check",
+        "mode": "practice",
+        "referenceActivity": "l7-sort-shapes",
         "classes": [
           {
             "id": "circle",
@@ -188,125 +63,380 @@
             "emoji": "🔺"
           }
         ],
-        "labelsNeeded": 1,
         "k": 1,
-        "art": {
-          "ocean": "/tiny/doodle/worlds/ocean.webp",
-          "space": "/tiny/doodle/worlds/space.webp",
-          "garden": "/tiny/doodle/worlds/garden.webp",
-          "castle": "/tiny/doodle/worlds/castle.webp",
-          "jungle": "/tiny/doodle/worlds/jungle.webp",
-          "snow": "/tiny/doodle/worlds/snow.webp"
-        }
+        "activityLayout": true
       },
-      "success": "A code check for the circle traces event → world → action.",
-      "intendedSolution": "when a checked drawing is circle → open world (planned) → play (planned action). GO, then Check my code ⭕.",
+      "success": "Names only shapes that fit; correctly uses Neither.",
+      "intendedSolution": "Sort pictured circle, triangle, cloud and star one at a time.",
       "hints": [
-        "Start with the event that names your first group.",
-        "After opening the world, choose the action you planned for it."
+        "Look at the picture and the instruction.",
+        "Explain your choice before moving on."
       ],
-      "teacherKey": {
-        "teaches": "The first rule is one hat, one open-world, one play; a code check proves it without the model."
-      },
-      "teacherNote": "The workspace starts with one empty hat. Nothing is pre-written. Questions and hints only; no code from the teacher or the mentor.",
       "theory": {
-        "title": "Build response one",
+        "title": "Two names, more shapes",
         "body": "",
         "beats": [
           {
             "type": "story",
-            "image": "/tiny/doodle/beats/l7-build-response-one.jpg",
-            "caption": "Build your first rule.",
-            "say": "Snap your blocks: when a checked drawing is a circle, open your world, then play your action.",
-            "teacherNote": "One hat, one open world, one play. Then GO and Check my code."
+            "activityLayout": true,
+            "image": "/tiny/doodle/beats/l7-a-cloud.jpg",
+            "caption": "A guest brings a picture outside the two taught shapes."
           },
           {
-            "type": "demo",
-            "say": "Build the first rule from your plan. When a checked drawing is a circle, open your world, play your action. Press GO. Then test the circle with Check my code.",
+            "type": "concept",
+            "activityLayout": true,
             "explainer": {
-              "term": "🧩 Your first rule",
-              "text": "One hat. One open world. One play. Then GO and Check my code.",
-              "diagram": "doodle-one-rule"
+              "term": "Its answer menu has two names",
+              "text": "This picture AI chooses Circle or Triangle.",
+              "diagram": "doodle-ref-l7-two-answers-only-0"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "A guess does not change a picture",
+              "text": "A cloud is still a cloud when the AI calls it Circle.",
+              "diagram": "doodle-ref-l7-two-answers-only-1"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "You can choose Neither",
+              "text": "Neither means not a circle and not a triangle.",
+              "diagram": "doodle-ref-l7-two-answers-only-2"
             }
           }
         ]
       }
     },
     {
-      "id": "program-is-your-decision",
-      "title": "You decide the program",
-      "stepType": "teach",
+      "id": "paper-two-names",
+      "title": "Be the AI game",
+      "stepType": "unplugged",
       "track": "core",
-      "estimatedMinutes": 3,
-      "teacherKey": {
-        "teaches": "The learner supplies a guess. The child's blocks decide what that guess does, so the behaviour belongs to the child."
-      },
+      "estimatedMinutes": 5,
       "conceptIds": [
-        "checked-event"
+        "two-names-limit"
       ],
-      "instructions": "The guess did not write your blocks. You did.",
+      "instructions": "Explore the idea. Then try it in Studio.",
       "stageType": "teach",
+      "quietWin": true,
+      "teacherKey": {
+        "teaches": "Distinguishes restricted AI output from human checking."
+      },
+      "teacherNote": "Paper role game. One child plays the AI and may only say Circle or Triangle, fast. The checker holds Neither and Ask the maker cards and decides for each drawing. Include one half-hidden drawing. Class route: the teacher shows the drawings and the class is the checker. Debrief: which drawings needed a person?",
       "theory": {
-        "title": "You decide the program",
+        "title": "Be the AI game",
         "body": "",
         "beats": [
           {
             "type": "concept",
-            "say": "Three separate parts. The machine guessed. The person checked. Your blocks made the world react. The guess did not write your blocks.",
+            "activityLayout": true,
             "explainer": {
-              "term": "🧠 Three separate parts",
-              "text": "The guess. The person's check. Your blocks.",
-              "points": [
-                "Guess ≠ check ≠ program.",
-                "A wrong world is a program problem, not a training problem."
-              ],
-              "diagram": "doodle-three-parts"
+              "term": "Make four cards",
+              "text": "Make cards: ⭕, 🔺, Neither, and Ask the maker.",
+              "diagram": "doodle-ref-l7-paper-two-names-0"
             }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Be the AI",
+              "text": "The AI player may only say Circle or Triangle. Answer fast!",
+              "diagram": "doodle-ref-l7-paper-two-names-1"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Show the drawings",
+              "text": "Show a circle, a cloud and a half-hidden drawing.",
+              "diagram": "doodle-ref-l7-paper-two-names-2"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "The checker decides",
+              "text": "Use the answer, say Neither, or ask the maker. Then swap.",
+              "diagram": "doodle-ref-l7-paper-two-names-3"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "neither-or-unsure",
+      "title": "Neither or not sure?",
+      "stepType": "teach",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "conceptIds": [
+        "two-names-limit"
+      ],
+      "instructions": "Explore the idea. Then try it in Studio.",
+      "stageType": "doodle",
+      "quietWin": true,
+      "teacherKey": {
+        "teaches": "Does not equate uncertainty with outside-group."
+      },
+      "teacherNote": "Three-case practice: clear taught shape, clear outside shape, unclear sketch. Evidence: Does not equate uncertainty with outside-group. Allow time to explain. Use prepared practice pictures where offered; teacher models one example. Preserve all core checking steps. Explain a different possible result to a partner; do not require extra work for progression.",
+      "stageConfig": {
+        "mode": "practice",
+        "referenceActivity": "l7-neither-unsure",
+        "classes": [
+          {
+            "id": "circle",
+            "label": "Circle",
+            "emoji": "⭕"
+          },
+          {
+            "id": "triangle",
+            "label": "Triangle",
+            "emoji": "🔺"
+          }
+        ],
+        "k": 1,
+        "activityLayout": true
+      },
+      "success": "Does not equate uncertainty with outside-group.",
+      "intendedSolution": "Three-case practice: clear taught shape, clear outside shape, unclear sketch.",
+      "hints": [
+        "Look at the picture and the instruction.",
+        "Explain your choice before moving on."
+      ],
+      "theory": {
+        "title": "Neither or not sure?",
+        "body": "",
+        "beats": [
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Neither: I can see another shape",
+              "text": "A clear star is neither a circle nor a triangle.",
+              "diagram": "doodle-ref-l7-neither-or-unsure-0"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Too unclear? Ask the maker",
+              "text": "If you cannot tell what it shows, ask the person who drew it.",
+              "diagram": "doodle-ref-l7-neither-or-unsure-1"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Different checks, different meanings",
+              "text": "Do not call every unclear picture Neither.",
+              "diagram": "doodle-ref-l7-neither-or-unsure-2"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "you-decide",
+      "title": "Fix the booth sign",
+      "stepType": "debug",
+      "track": "core",
+      "estimatedMinutes": 5,
+      "conceptIds": [
+        "human-approval-gate",
+        "two-names-limit"
+      ],
+      "instructions": "Explore the idea. Then try it in Studio.",
+      "stageType": "doodle",
+      "quietWin": true,
+      "teacherKey": {
+        "teaches": "The repaired sign routes a taught shape, an outsider and an unclear picture correctly."
+      },
+      "teacherNote": "Debug: Concy's sign says use it for every picture. The child finds the problem, picks the repaired sign, then tests it on a triangle, a zigzag and half a shape.",
+      "introducesConcept": "human-approval-gate",
+      "stageConfig": {
+        "mode": "practice",
+        "referenceActivity": "l7-repair-check",
+        "classes": [
+          {
+            "id": "circle",
+            "label": "Circle",
+            "emoji": "⭕"
+          },
+          {
+            "id": "triangle",
+            "label": "Triangle",
+            "emoji": "🔺"
+          }
+        ],
+        "k": 1,
+        "activityLayout": true
+      },
+      "success": "Corrected answer must name the actual shape.",
+      "intendedSolution": "Debug three pictured guest decisions.",
+      "hints": [
+        "Look at the picture and the instruction.",
+        "Explain your choice before moving on."
+      ],
+      "theory": {
+        "title": "Fix the booth sign",
+        "body": "",
+        "beats": [
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Concy's booth sign",
+              "text": "The sign says: Use it for every picture.",
+              "diagram": "doodle-ref-l7-you-decide-0"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "What goes wrong?",
+              "text": "It only knows ⭕ and 🔺. A star gets a wrong name.",
+              "diagram": "doodle-ref-l7-you-decide-1"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Fix it, then test it",
+              "text": "Fix the sign. Then test it on three pictures.",
+              "diagram": "doodle-ref-l7-you-decide-2"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "booth-quiz",
+      "title": "Concy’s quick quiz",
+      "stepType": "checkpoint",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "conceptIds": [
+        "two-names-limit"
+      ],
+      "instructions": "Choose an answer, then explain your thinking.",
+      "stageType": "teach",
+      "quietWin": true,
+      "teacherKey": {
+        "teaches": "Covers only taught ideas."
+      },
+      "teacherNote": "Native three-question quiz. Evidence: Covers only taught ideas. Allow time to explain. Use prepared practice pictures where offered; teacher models one example. Preserve all core checking steps. Explain a different possible result to a partner; do not require extra work for progression.",
+      "theory": {
+        "title": "Concy’s quick quiz",
+        "body": "",
+        "beats": [
+          {
+            "type": "question",
+            "concept": "two-names-limit",
+            "level": "apply",
+            "caption": "It knows Circle and Triangle. A moon arrives. What might it say?",
+            "reveal": "It can only answer with its two names.",
+            "options": [
+              {
+                "label": "Moon",
+                "correct": false,
+                "feedback": "Moon is not one of its two names."
+              },
+              {
+                "label": "Circle or Triangle",
+                "correct": true,
+                "feedback": "Yes. It can only say one of its two names."
+              },
+              {
+                "label": "Nothing at all",
+                "correct": false,
+                "feedback": "It always answers with one of its names."
+              }
+            ]
           },
           {
             "type": "question",
-            "caption": "Who wrote the blocks that open the world?",
-            "say": "Who wrote the blocks that open the world?",
-            "teacherNote": "If the guess matched but the wrong world opens, do not suggest retraining.",
-            "concept": "checked-event",
+            "concept": "human-approval-gate",
             "level": "recognize",
+            "caption": "Who decides a picture is not one of its shapes?",
+            "reveal": "A person checks the picture.",
             "options": [
               {
-                "label": "I did",
+                "label": "The person checking it",
                 "correct": true,
-                "feedback": "Yes. Your blocks are your decision."
+                "feedback": "Yes. You look at the picture and decide."
               },
               {
-                "label": "The guess did",
-                "feedback": "A guess is a label, not code."
+                "label": "The AI, all by itself",
+                "correct": false,
+                "feedback": "The AI can only pick one of its names."
               },
               {
-                "label": "The studio did",
-                "feedback": "The studio made the worlds. You wrote the rule."
+                "label": "Whoever draws fastest",
+                "correct": false,
+                "feedback": "Speed does not decide what a picture is."
               }
-            ],
-            "reveal": "The learner supplies a name. What that name DOES is the part you built, and you can change it whenever you like."
+            ]
+          },
+          {
+            "type": "question",
+            "concept": "two-names-limit",
+            "level": "apply",
+            "caption": "Half of a shape is hidden. What is best?",
+            "reveal": "When you cannot tell, ask the maker.",
+            "options": [
+              {
+                "label": "Call it a circle",
+                "correct": false,
+                "feedback": "You cannot tell yet. Ask the maker."
+              },
+              {
+                "label": "Call it a triangle",
+                "correct": false,
+                "feedback": "You cannot tell yet. Ask the maker."
+              },
+              {
+                "label": "Ask the person who drew it",
+                "correct": true,
+                "feedback": "Yes. The maker knows what it was meant to be."
+              }
+            ]
           }
         ]
       }
     },
     {
-      "id": "make-both-work",
-      "title": "Make both signals work",
+      "id": "mixed-delivery",
+      "title": "The mixed delivery",
       "stepType": "practice",
       "track": "core",
       "difficulty": "medium",
-      "estimatedMinutes": 8,
+      "estimatedMinutes": 9,
       "conceptIds": [
-        "checked-event"
+        "two-names-limit",
+        "human-approval-gate"
       ],
-      "facets": [
-        "event-starts-it"
-      ],
-      "instructions": "Build your SECOND rule for 🔺 Triangle. Press ▶ GO, then test ⭕ and 🔺 with Check my code.",
-      "stageType": "world",
+      "stageType": "doodle",
+      "quietWin": true,
+      "instructions": "Explore the idea. Then try it in Studio.",
+      "teacherKey": {
+        "teaches": "Six real routes: taught shapes checked against the AI's real answer; outsiders sent to Neither; the unclear one to the maker."
+      },
+      "teacherNote": "Studio: six of Concy's prepared pictures, each with a known true place. Guess shows the AI's real answer. A wrong place is explained from the picture (points, bumps, a dip), never by forcing a wrong answer; a pretend-visitor card shows the answer the AI really gave. A taught shape can still get a wrong answer: the child checks it.",
       "stageConfig": {
-        "mode": "check",
+        "mode": "route",
+        "tray": "doodle-l7-delivery",
         "classes": [
           {
             "id": "circle",
@@ -319,68 +449,76 @@
             "emoji": "🔺"
           }
         ],
-        "labelsNeeded": 2,
         "k": 1,
-        "art": {
-          "ocean": "/tiny/doodle/worlds/ocean.webp",
-          "space": "/tiny/doodle/worlds/space.webp",
-          "garden": "/tiny/doodle/worlds/garden.webp",
-          "castle": "/tiny/doodle/worlds/castle.webp",
-          "jungle": "/tiny/doodle/worlds/jungle.webp",
-          "snow": "/tiny/doodle/worlds/snow.webp"
-        }
+        "activityLayout": true
       },
-      "success": "Both rules trace event → world → action under code checks; two different worlds.",
-      "intendedSolution": "Two hats, each with open world + play, matching the plan. GO, then both code checks.",
-      "hints": [
-        "Compare the second stack with the second row of your plan.",
-        "Test one signal at a time."
-      ],
-      "teacherKey": {
-        "teaches": "Two hats, two different worlds; a code check for each proves the mapping."
-      },
-      "teacherNote": "Confirm the two worlds are different and both actions belong to their scenes.",
       "theory": {
-        "title": "Make both signals work",
+        "title": "The mixed delivery",
         "body": "",
         "beats": [
           {
-            "type": "story",
-            "image": "/tiny/doodle/beats/l7-make-both-work.jpg",
-            "caption": "Two drawings, two worlds.",
-            "say": "Now build the second rule, for the triangle. Test both. Each shape opens its own world.",
-            "teacherNote": "Check that each shape opens a different world."
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "A delivery for your booth",
+              "text": "Six pictures arrive. Some are its shapes. Some are not.",
+              "diagram": "doodle-ref-l7-mixed-delivery-0"
+            }
           },
           {
-            "type": "demo",
-            "say": "Build your second rule for the triangle. Then press GO and test both signals with Check my code.",
+            "type": "concept",
+            "activityLayout": true,
             "explainer": {
-              "term": "🧩🧩 Two rules",
-              "text": "Build the second rule. Check each signal against your plan.",
-              "diagram": "doodle-two-rules"
+              "term": "Three places in the booth",
+              "text": "Its shapes. Not its shapes. Too unclear: ask the maker.",
+              "diagram": "doodle-ref-l7-mixed-delivery-1"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Taught shape? Check its answer.",
+              "text": "A circle can still get a wrong answer. Check every one.",
+              "diagram": "doodle-ref-l7-mixed-delivery-2"
             }
           }
         ]
       }
     },
     {
-      "id": "draw-check-discover",
-      "title": "Draw, check, discover",
-      "stepType": "practice",
+      "id": "mystery-drawings",
+      "title": "Draw for the booth",
+      "stepType": "teach",
       "track": "core",
-      "difficulty": "medium",
-      "estimatedMinutes": 6,
+      "estimatedMinutes": 5,
       "conceptIds": [
-        "checked-event",
+        "two-names-limit",
         "guess-then-check"
       ],
+      "instructions": "Explore the idea. Then try it in Studio.",
+      "stageType": "doodle",
+      "quietWin": true,
+      "teacherKey": {
+        "teaches": "Neither recorded for each; no silently invented output."
+      },
+      "teacherNote": "Three drawings using the existing declaration/check engine. Evidence: Neither recorded for each; no silently invented output. Allow time to explain. Use prepared practice pictures where offered; teacher models one example. Preserve all core checking steps. Explain a different possible result to a partner; do not require extra work for progression.",
       "facets": [
-        "event-starts-it"
+        "neither-is-yours"
       ],
-      "instructions": "Press ▶ GO. Draw one of your two shapes. Check the machine's guess. Does your programmed world do what you planned?",
-      "stageType": "world",
       "stageConfig": {
-        "mode": "live",
+        "mode": "test",
+        "tests": 2,
+        "declare": true,
+        "tricky": true,
+        "expects": [
+          "outside",
+          "circle"
+        ],
+        "prompts": [
+          "Draw a shape it never learned.",
+          "Draw a circle for the booth."
+        ],
         "classes": [
           {
             "id": "circle",
@@ -393,189 +531,338 @@
             "emoji": "🔺"
           }
         ],
-        "liveChecks": 1,
         "k": 1,
-        "art": {
-          "ocean": "/tiny/doodle/worlds/ocean.webp",
-          "space": "/tiny/doodle/worlds/space.webp",
-          "garden": "/tiny/doodle/worlds/garden.webp",
-          "castle": "/tiny/doodle/worlds/castle.webp",
-          "jungle": "/tiny/doodle/worlds/jungle.webp",
-          "snow": "/tiny/doodle/worlds/snow.webp"
-        }
+        "activityLayout": true
       },
-      "success": "One real drawing → real guess → human check → the programmed world reacts.",
-      "intendedSolution": "GO, draw a supported shape, Guess, Use this guess (or correct it), watch the world.",
+      "success": "Neither recorded for each; no silently invented output.",
+      "intendedSolution": "Three drawings using the existing declaration/check engine.",
       "hints": [
-        "Use a code check to see whether the program works before investigating the guess.",
-        "Check the guess before using it."
+        "Look at the picture and the instruction.",
+        "Explain your choice before moving on."
       ],
-      "teacherKey": {
-        "teaches": "The full path: drawing, guess, a person's check, then the programmed response."
-      },
-      "teacherNote": "If the prediction is wrong, correct it honestly; that is different from a code failure. The child draws their own shape here. Nobody else draws until Lesson 8, where the visitor's sheet arrives.",
       "theory": {
-        "title": "Draw, check, discover",
+        "title": "Draw for the booth",
         "body": "",
         "beats": [
           {
-            "type": "story",
-            "image": "/tiny/doodle/beats/l7-draw-check-discover.jpg",
-            "caption": "Draw, check, discover!",
-            "say": "Press GO. Draw a shape. Check the guess. Does your world do what you planned?",
-            "teacherNote": "The whole path: draw, guess, a person checks, then the world."
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Now you draw for the booth",
+              "text": "Draw one shape it never learned and one it knows.",
+              "diagram": "doodle-ref-l7-mystery-drawings-0"
+            }
           },
           {
-            "type": "demo",
-            "say": "Press GO. Draw one of your two shapes. Check the guess before using it. Does your programmed world do what you planned?",
+            "type": "concept",
+            "activityLayout": true,
             "explainer": {
-              "term": "✏️➡️🌍 The whole path",
-              "text": "Draw. Guess. Check. Discover.",
-              "diagram": "doodle-whole-path"
+              "term": "Keep the AI’s real answer",
+              "text": "Name what you drew, run Guess, then check the answer.",
+              "diagram": "doodle-ref-l7-mystery-drawings-1"
             }
           }
         ]
       }
     },
     {
-      "id": "exit-check",
-      "title": "Explain the whole path",
+      "id": "read-outside-results",
+      "title": "Build your booth guide",
+      "stepType": "teach",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "two-names-limit"
+      ],
+      "instructions": "Explore the idea. Then try it in Studio.",
+      "stageType": "doodle",
+      "quietWin": true,
+      "teacherKey": {
+        "teaches": "The guide is built from the child's own routes, with the AI's real answers."
+      },
+      "teacherNote": "Studio: the guide shows the taught-shape pictures (with each real answer and its check) and the pictures to ask about. Derived from the child's tries; nothing is invented.",
+      "stageConfig": {
+        "mode": "guide",
+        "fromTask": [
+          "mixed-delivery",
+          "mystery-drawings"
+        ],
+        "classes": [
+          {
+            "id": "circle",
+            "label": "Circle",
+            "emoji": "⭕"
+          },
+          {
+            "id": "triangle",
+            "label": "Triangle",
+            "emoji": "🔺"
+          }
+        ],
+        "activityLayout": true
+      },
+      "success": "Actual record plus unchanged teaching meaning.",
+      "intendedSolution": "Choose a saved mystery result and explain its limit.",
+      "hints": [
+        "Look at the picture and the instruction.",
+        "Explain your choice before moving on."
+      ],
+      "theory": {
+        "title": "Build your booth guide",
+        "body": "",
+        "beats": [
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Your routes make a guide",
+              "text": "Your guide shows what to use it for, and what to ask.",
+              "diagram": "doodle-ref-l7-read-outside-results-0"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Check it, then put it up",
+              "text": "Look at every picture. Then put your guide up.",
+              "diagram": "doodle-ref-l7-read-outside-results-1"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "share-your-boundary",
+      "title": "Show your guide",
+      "stepType": "teach",
+      "track": "core",
+      "estimatedMinutes": 2,
+      "conceptIds": [
+        "two-names-limit"
+      ],
+      "instructions": "Explore the idea. Then try it in Studio.",
+      "stageType": "teach",
+      "quietWin": true,
+      "teacherKey": {
+        "teaches": "Child describes a useful limitation without calling all AI useless."
+      },
+      "teacherNote": "Explain-back with three visual prompts. Evidence: Child describes a useful limitation without calling all AI useless. Allow time to explain. Use prepared practice pictures where offered; teacher models one example. Preserve all core checking steps. Explain a different possible result to a partner; do not require extra work for progression.",
+      "theory": {
+        "title": "Show your guide",
+        "body": "",
+        "beats": [
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Show your guide to a partner",
+              "text": "Point to one picture in each part.",
+              "diagram": "doodle-ref-l7-share-your-boundary-0"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Say one thing it cannot do",
+              "text": "Say: It cannot name a ___. Ask us about that.",
+              "diagram": "doodle-ref-l7-share-your-boundary-1"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "booth-final-check",
+      "title": "Final check",
       "stepType": "checkpoint",
       "track": "core",
       "estimatedMinutes": 4,
       "conceptIds": [
-        "checked-event",
+        "two-names-limit",
         "human-approval-gate"
       ],
-      "instructions": "Three quick questions.",
+      "instructions": "Choose an answer, then explain your thinking.",
       "stageType": "teach",
+      "quietWin": true,
       "teacherKey": {
-        "teaches": "Teaching happens before the guest's turn; the person checks; the child's blocks react."
+        "teaches": "Checks transfer to new outside example."
       },
-      "teacherNote": "Cards and pointing are fine; no memorised speech.",
+      "teacherNote": "Native five-question quiz. Evidence: Checks transfer to new outside example. Allow time to explain. Use prepared practice pictures where offered; teacher models one example. Preserve all core checking steps. Explain a different possible result to a partner; do not require extra work for progression.",
       "theory": {
-        "title": "Explain the whole path",
+        "title": "Final check",
         "body": "",
         "beats": [
           {
             "type": "question",
-            "caption": "What comes right after the machine's guess?",
-            "say": "What comes right after the machine's guess?",
-            "teacherNote": "Point to the check gate.",
+            "concept": "guess-then-check",
+            "level": "apply",
+            "caption": "A clear circle arrives. Where does it go?",
+            "reveal": "A circle is one of its taught shapes. Then check the answer.",
+            "options": [
+              {
+                "label": "Ask us about it",
+                "correct": false,
+                "feedback": "You can tell it is a circle."
+              },
+              {
+                "label": "Not one of its shapes",
+                "correct": false,
+                "feedback": "A circle is one of its taught shapes."
+              },
+              {
+                "label": "Taught shapes, then check",
+                "correct": true,
+                "feedback": "Yes. Then check the answer it gives."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "concept": "guess-then-check",
+            "level": "apply",
+            "caption": "You send a circle. The AI says Triangle. What now?",
+            "reveal": "A taught shape can still get a wrong answer.",
+            "options": [
+              {
+                "label": "Mark the answer wrong",
+                "correct": true,
+                "feedback": "Yes. The circle stays; the answer was wrong."
+              },
+              {
+                "label": "Move it to Not its shapes",
+                "correct": false,
+                "feedback": "It is still one of its taught shapes."
+              },
+              {
+                "label": "Believe the AI this time",
+                "correct": false,
+                "feedback": "Look at the picture. It is a circle."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "concept": "human-approval-gate",
+            "level": "apply",
+            "caption": "The sign says Use it for every picture. What is wrong?",
+            "reveal": "It only knows two shapes.",
+            "options": [
+              {
+                "label": "The sign is too short",
+                "correct": false,
+                "feedback": "The problem is what it says."
+              },
+              {
+                "label": "It only knows two shapes",
+                "correct": true,
+                "feedback": "Yes. Other pictures need a person."
+              },
+              {
+                "label": "Nothing is wrong with it",
+                "correct": false,
+                "feedback": "A star would get a wrong name."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "concept": "two-names-limit",
+            "level": "apply",
+            "caption": "A visitor shows a fish. The AI says Circle. What do you say?",
+            "reveal": "A fish is not one of its shapes.",
+            "options": [
+              {
+                "label": "Yes, that is a circle",
+                "correct": false,
+                "feedback": "Look at the picture. It is a fish."
+              },
+              {
+                "label": "Ask the AI again",
+                "correct": false,
+                "feedback": "It will still pick one of its two names."
+              },
+              {
+                "label": "A fish is not its shape",
+                "correct": true,
+                "feedback": "Yes. Its names do not fit a fish."
+              }
+            ]
+          },
+          {
+            "type": "question",
             "concept": "human-approval-gate",
             "level": "recognize",
+            "caption": "What does your booth guide tell visitors?",
+            "reveal": "When to use it, and when to ask a person.",
             "options": [
               {
-                "label": "A person checks it",
+                "label": "What to use it for, and what to ask",
                 "correct": true,
-                "feedback": "Yes. Nothing happens until a person checks."
+                "feedback": "Yes. That is what your guide shows."
               },
               {
-                "label": "The world reacts",
-                "feedback": "Not yet. A person checks first."
+                "label": "Every answer it will give",
+                "correct": false,
+                "feedback": "Nobody knows every answer it will give."
               },
               {
-                "label": "The blocks run",
-                "feedback": "Not yet. Your blocks wait for a checked drawing."
+                "label": "How to teach it new shapes",
+                "correct": false,
+                "feedback": "The guide is about using it, not teaching it."
               }
-            ],
-            "objective": "Order guess, check, response",
-            "reveal": "A guess is a suggestion. It becomes a checked signal only when a person says yes, and only then can it reach your blocks."
-          },
-          {
-            "type": "question",
-            "caption": "Which block starts your rule?",
-            "say": "Which block starts your rule?",
-            "teacherNote": "Find the event-shaped block.",
-            "concept": "checked-event",
-            "level": "recognize",
-            "options": [
-              {
-                "label": "When a checked drawing is…",
-                "correct": true,
-                "feedback": "Yes. The event starts it."
-              },
-              {
-                "label": "Play fish swim",
-                "feedback": "Play is an action. The event starts the rule."
-              },
-              {
-                "label": "Open world",
-                "feedback": "Open world is an action too. Something has to start it."
-              }
-            ],
-            "objective": "Name the event block",
-            "reveal": "A rule needs something to wait for. The when-block waits; the other two do things once it fires."
-          },
-          {
-            "type": "question",
-            "caption": "Your circle is checked. Which of your blocks runs FIRST?",
-            "say": "Your circle is checked. Which of your blocks runs FIRST?",
-            "teacherNote": "The mentor did not write them either.",
-            "concept": "checked-event",
-            "level": "apply",
-            "options": [
-              {
-                "label": "When a checked drawing is circle",
-                "correct": true,
-                "feedback": "Yes. The event block hears it first."
-              },
-              {
-                "label": "Open world",
-                "feedback": "That runs after the event block hears the signal."
-              },
-              {
-                "label": "Play",
-                "feedback": "Play is last. The world has to open first."
-              }
-            ],
-            "objective": "Own the program",
-            "reveal": "The order is always the same: the event hears the checked drawing, then the world opens, then the action plays."
+            ]
           }
         ]
       }
     },
     {
-      "id": "creation-taking-shape",
-      "title": "It is taking shape",
+      "id": "you-are-the-boss",
+      "title": "What we learned",
       "stepType": "celebrate",
       "track": "core",
       "estimatedMinutes": 2,
       "conceptIds": [
-        "checked-event"
+        "two-names-limit"
       ],
-      "instructions": "Saved.",
+      "instructions": "Explore the idea. Then try it in Studio.",
       "stageType": "teach",
       "quietWin": true,
-      "teacherNote": "Save a replay if supported, labelled as evidence, not the product.",
+      "teacherNote": "Illustrated recap plus actual mystery records. Evidence: No claim the AI learned Neither. Allow time to explain. Use prepared practice pictures where offered; teacher models one example. Preserve all core checking steps. Explain a different possible result to a partner; do not require extra work for progression.",
       "theory": {
-        "title": "It is taking shape",
+        "title": "What we learned",
         "body": "",
         "beats": [
           {
             "type": "story",
-            "image": "/tiny/doodle/beats/l7-creation-taking-shape.jpg",
-            "caption": "It is taking shape!",
-            "say": "Your drawings teach the learner. Your blocks tell the world what to do. You made both.",
-            "teacherNote": "Name the two parts they own: the examples and the blocks."
+            "activityLayout": true,
+            "image": "/tiny/doodle/beats/l7-say-neither.jpg",
+            "caption": "You know when neither AI name fits."
           },
           {
-            "type": "celebrate",
-            "say": "You taught the groups. You programmed the responses. Your drawing-powered creation is saved.",
+            "type": "concept",
+            "activityLayout": true,
             "explainer": {
-              "term": "🎉 You taught the groups and programmed the responses",
-              "text": "Your drawing-powered creation is saved.",
-              "diagram": "doodle-made-l7"
+              "term": "What should we do when neither AI name fits?",
+              "text": "Here is your booth guide.",
+              "diagram": "doodle-l7-guide"
             }
           },
           {
-            "type": "cliffhanger",
-            "say": "Next time, someone else will try your creation. What will they draw?",
+            "type": "concept",
+            "activityLayout": true,
             "explainer": {
-              "term": "➡️ Next time",
-              "text": "Someone else will try it.",
-              "diagram": "doodle-next-l7"
+              "term": "Three things you can show",
+              "text": "Use a real example when you explain what you learned.",
+              "diagram": "doodle-ref-l7-you-are-the-boss-recap"
             }
+          },
+          {
+            "type": "story",
+            "activityLayout": true,
+            "image": "/tiny/doodle/beats/l8-first-you-check.jpg",
+            "caption": "Next: use checked answers to make a world move."
           }
         ]
       }

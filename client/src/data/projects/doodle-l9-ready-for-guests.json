@@ -1,251 +1,54 @@
 {
   "id": "doodle-l9-ready-for-guests",
-  "thumbnail": "/tiny/doodle/l9-3.webp",
-  "title": "Lesson 9 · Make It Ready for Guests",
-  "subtitle": "A guest will not know our lessons. You write four picture directions, build your exhibit page from real evidence, and watch a visitor use it.",
+  "thumbnail": "/tiny/doodle/beats/l8-fresh-hand-fresh-test.webp",
+  "title": "Lesson 9 · A Friend's Turn",
+  "subtitle": "What can another person’s drawings help us discover?",
   "ageBand": "1-2",
   "estimatedMinutes": 45,
-  "stage": "world",
-  "toolbox": "world-l7",
+  "stage": "doodle",
   "sidebarMode": "stepFocus",
+  "focusMode": true,
+  "railCollapsible": true,
+  "strictOrder": true,
+  "mentor": {
+    "name": "Concy",
+    "image": "/tiny/doodle/concy-wave.webp"
+  },
   "status": "published",
   "badge": "Host",
   "outcomes": {
     "skills": [
-      "Order the guest's four steps",
-      "Build an honest exhibit page",
-      "Watch a guest and fix one real thing"
+      "What can another person’s drawings help us discover?",
+      "Checked guest drawings, an honest follow-up and a selected piece of evidence."
     ],
     "concepts": [
-      "Directions a Guest Can Follow",
-      "Say What I Made",
-      "Guess, Then Check"
+      "Keep Checking",
+      "Teach It One More"
     ],
     "tools": [
-      "My Picture Learner",
-      "BlockLab"
+      "Your AI"
     ]
   },
   "tasks": [
     {
-      "id": "guest-wont-know",
-      "title": "A guest knows nothing",
-      "stepType": "story",
-      "track": "core",
-      "estimatedMinutes": 3,
-      "conceptIds": [
-        "clear-directions"
-      ],
-      "instructions": "Listen to the story.",
-      "stageType": "teach",
-      "theory": {
-        "title": "A guest knows nothing",
-        "body": "",
-        "beats": [
-          {
-            "type": "story",
-            "image": "/tiny/doodle/beats/l9-guest-wont-know.jpg",
-            "caption": "A guest knows nothing yet.",
-            "say": "A new guest has not taken these lessons. They need clear steps to know where to start.",
-            "teacherNote": "Ask: what would a new guest need to see first?"
-          },
-          {
-            "type": "story",
-            "say": "A new guest arrives at your stand. They have not taken this course. They need a clear way to begin.",
-            "explainer": {
-              "term": "🚪 A new guest arrives",
-              "text": "They have not taken this course. They need a clear way to begin.",
-              "diagram": "doodle-story-guest-arrives"
-            },
-            "teacherNote": "Frame the user problem. Decoration is not usability."
-          },
-          {
-            "type": "story",
-            "say": "Let us make your exhibit easy to understand. Clear directions. True evidence. And the limit, said plainly.",
-            "explainer": {
-              "term": "🪧 Make it easy to understand",
-              "text": "Directions, true evidence, and the limit.",
-              "diagram": "doodle-story-clear-true-limit"
-            }
-          }
-        ]
-      }
-    },
-    {
-      "id": "guests-four-steps",
-      "title": "The guest's four steps",
+      "id": "another-hand",
+      "title": "Another hand, new test",
       "stepType": "teach",
       "track": "core",
       "estimatedMinutes": 4,
       "conceptIds": [
-        "clear-directions"
-      ],
-      "instructions": "Put the guest's steps in order.",
-      "stageType": "teach",
-      "theory": {
-        "title": "The guest's four steps",
-        "body": "",
-        "beats": [
-          {
-            "type": "demo",
-            "interaction": "doodle-guest-steps",
-            "say": "Arrange the four directions.",
-            "teacherNote": "The check cannot come after the response."
-          },
-          {
-            "type": "concept",
-            "say": "First a guest draws one of your two shapes. Then they ask for a guess and check it. Only then does the world respond.",
-            "explainer": {
-              "term": "1️⃣2️⃣3️⃣4️⃣ Draw, guess, check, discover",
-              "text": "First a guest draws. Then they ask for and check the guess. Then the world.",
-              "points": [
-                "Check comes before discover.",
-                "Neither can stop at check."
-              ],
-              "diagram": "doodle-four-directions"
-            }
-          }
-        ]
-      },
-      "introducesConcept": "clear-directions",
-      "facets": [
-        "four-steps",
-        "say-the-limit"
-      ],
-      "hints": [
-        "Find the step that creates the input.",
-        "Which step decides whether to use the returned label?"
-      ],
-      "teacherKey": {
-        "teaches": "Draw → Guess → Check → Discover; a guest checks before the program uses the label."
-      },
-      "teacherNote": "Keep the supported-symbol thumbnails visible above the directions."
-    },
-    {
-      "id": "make-your-portfolio-page",
-      "title": "Make your exhibit page",
-      "stepType": "teach",
-      "track": "core",
-      "estimatedMinutes": 8,
-      "conceptIds": [
-        "honest-claim",
-        "clear-directions",
-        "approved-before-shared"
-      ],
-      "instructions": "Choose a maker name, two examples per group, and one evidence card. Keep every claim true to your work.",
-      "stageType": "teach",
-      "theory": {
-        "title": "Make your exhibit page",
-        "body": "",
-        "beats": [
-          {
-            "type": "concept",
-            "say": "Your running creation goes first. Then add the examples and discoveries you want to show. Keep every claim true to your work.",
-            "explainer": {
-              "term": "🎪 Your running creation goes first",
-              "text": "Add the examples and discoveries you want to show. Keep every claim true.",
-              "points": [
-                "Two examples per group.",
-                "One real evidence card.",
-                "Credits: mine, and supplied."
-              ],
-              "diagram": "doodle-exhibit-page"
-            }
-          },
-          {
-            "type": "demo",
-            "interaction": "doodle-exhibit-builder",
-            "say": "Build your exhibit page from your saved work.",
-            "teacherNote": "The child chooses evidence from their own saved work. Teacher transcription is fine. No fictional numbers."
-          }
-        ]
-      },
-      "introducesConcept": "honest-claim",
-      "facets": [
-        "point-to-evidence",
-        "mine-vs-supplied"
-      ],
-      "hints": [
-        "Choose the drawing and test you can explain best.",
-        "Say: I drew these examples and wrote these response blocks."
-      ],
-      "teacherKey": {
-        "teaches": "A portfolio page shows real cards, a real test count, a real evidence card and honest credits."
-      },
-      "teacherNote": "Do not replace the child's explanation with an adult essay."
-    },
-    {
-      "id": "tell-the-whole-story",
-      "title": "Tell the whole story",
-      "stepType": "teach",
-      "track": "core",
-      "estimatedMinutes": 3,
-      "teacherKey": {
-        "teaches": "An honest exhibit shows a real result AND a real limit. Showing only the best results is advertising, not evidence."
-      },
-      "conceptIds": [
-        "honest-claim"
-      ],
-      "instructions": "Show something that worked. Show a limit. Show what you made and what the studio supplied.",
-      "stageType": "teach",
-      "theory": {
-        "title": "Tell the whole story",
-        "body": "",
-        "beats": [
-          {
-            "type": "concept",
-            "say": "Show something that worked. Show a limit or an unanswered question. Show what you made and what the studio supplied.",
-            "explainer": {
-              "term": "📖 The whole story",
-              "text": "A page should show judgment, not hide mistakes.",
-              "points": [
-                "Worked · limit · credits"
-              ],
-              "diagram": "doodle-worked-limit-credits"
-            }
-          },
-          {
-            "type": "question",
-            "caption": "Your tool got a cloud wrong. What goes on your page?",
-            "say": "Your tool got a cloud wrong. What goes on your page?",
-            "teacherNote": "Distinguish original drawings and code from supplied scenery and infrastructure.",
-            "concept": "honest-claim",
-            "level": "apply",
-            "options": [
-              {
-                "label": "A result that worked, and the cloud",
-                "correct": true,
-                "feedback": "Yes. Both are true, so both belong."
-              },
-              {
-                "label": "Only the results that worked",
-                "feedback": "Hiding the misses hides the learning."
-              },
-              {
-                "label": "Nothing, until it stops getting things wrong",
-                "feedback": "It will always have limits. Say what they are."
-              }
-            ],
-            "reveal": "An honest page shows a real result and a real limit. Showing only the wins is advertising, not evidence."
-          }
-        ]
-      }
-    },
-    {
-      "id": "watch-a-guest",
-      "title": "Watch a visitor try it",
-      "stepType": "practice",
-      "track": "core",
-      "difficulty": "hard",
-      "estimatedMinutes": 15,
-      "conceptIds": [
-        "clear-directions",
         "guess-then-check"
       ],
-      "instructions": "Press ▶ GO. Try all three drawings on the visitor's sheet: a circle, a triangle, and one that is neither.",
-      "stageType": "world",
+      "instructions": "Explore the idea. Then try it in Studio.",
+      "stageType": "doodle",
+      "quietWin": true,
+      "teacherKey": {
+        "teaches": "Chooses independent guest drawing, no guaranteed failure."
+      },
+      "teacherNote": "Compare two possible testing approaches. Evidence: Chooses independent guest drawing, no guaranteed failure. Allow time to explain. Use prepared practice pictures where offered; teacher models one example. Preserve all core checking steps. Explain a different possible result to a partner; do not require extra work for progression.",
       "stageConfig": {
-        "mode": "live",
+        "mode": "practice",
+        "referenceActivity": "l9-independent-test",
         "classes": [
           {
             "id": "circle",
@@ -258,242 +61,823 @@
             "emoji": "🔺"
           }
         ],
-        "liveChecks": 2,
         "k": 1,
-        "visitorPack": "doodle-visitor",
-        "art": {
-          "ocean": "/tiny/doodle/worlds/ocean.webp",
-          "space": "/tiny/doodle/worlds/space.webp",
-          "garden": "/tiny/doodle/worlds/garden.webp",
-          "castle": "/tiny/doodle/worlds/castle.webp",
-          "jungle": "/tiny/doodle/worlds/jungle.webp",
-          "snow": "/tiny/doodle/worlds/snow.webp"
-        }
+        "activityLayout": true
       },
-      "success": "All three visitor drawings run through your exhibit, with what really happened kept.",
-      "intendedSolution": "GO; try each visitor drawing; check each; Neither for the one outside both groups.",
-      "teacherKey": {
-        "teaches": "A first-user test keeps every result and notes where the guest paused."
-      },
-      "teacherNote": "The visitor's sheet is three drawings made by somebody who is not this child: a wobbly circle, a triangle on its side, and a cloud. The sideways triangle really is misread by a learner taught on upright ones, and the cloud has no right answer. Do not tell them which will fail. If an adult or sibling IS beside them, they can draw on the pad instead and the 'my guest' toggle records it as theirs.",
+      "success": "Chooses independent guest drawing, no guaranteed failure.",
+      "intendedSolution": "Compare two possible testing approaches.",
+      "hints": [
+        "Look at the picture and the instruction.",
+        "Explain your choice before moving on."
+      ],
       "theory": {
-        "title": "Watch a visitor try it",
+        "title": "Another hand, new test",
         "body": "",
         "beats": [
           {
             "type": "story",
-            "image": "/tiny/doodle/beats/l9-watch-a-guest.jpg",
-            "caption": "Watch, do not rescue.",
-            "say": "Let the visitor try it. Notice where they stop or look unsure. Write it down. Do not jump in.",
-            "teacherNote": "Where the guest pauses is the most useful thing today."
+            "activityLayout": true,
+            "image": "/tiny/doodle/beats/l8-fresh-hand-fresh-test.jpg",
+            "caption": "A guest draws in their own way at your booth."
           },
-          {
-            "type": "demo",
-            "say": "The visitor did not take our lessons. Run all three of their drawings through your exhibit. Keep what really happens, even the wrong guess.",
-            "explainer": {
-              "term": "👀 Watch before you explain",
-              "text": "Notice where the guest pauses or needs help.",
-              "diagram": "doodle-watch-pause"
-            }
-          }
-        ]
-      },
-      "hints": [
-        "Try the cloud too. It belongs to neither group.",
-        "Fix the thing that actually went wrong, not the easiest thing."
-      ]
-    },
-    {
-      "id": "finish-important-first",
-      "title": "Most important first",
-      "stepType": "teach",
-      "track": "core",
-      "estimatedMinutes": 5,
-      "conceptIds": [
-        "clear-directions",
-        "finish-what-matters"
-      ],
-      "instructions": "Sort what the guest noticed: needed to work, needed to understand, nice later.",
-      "stageType": "teach",
-      "theory": {
-        "title": "Most important first",
-        "body": "",
-        "beats": [
           {
             "type": "concept",
-            "say": "A broken control matters more than decoration. An unclear direction matters too. Choose the most useful thing to finish first.",
+            "activityLayout": true,
             "explainer": {
-              "term": "🔧 A broken control matters more than decoration",
-              "text": "An unclear direction matters too. Choose the most useful thing to finish.",
-              "points": [
-                "Needed to work",
-                "Needed to understand",
-                "Nice later"
-              ],
-              "diagram": "doodle-three-bins"
+              "term": "Same name, different drawing",
+              "text": "Size and direction can differ while the shape name stays the same.",
+              "diagram": "doodle-ref-l9-another-hand-0"
             }
           },
           {
-            "type": "demo",
-            "interaction": "doodle-finish-list",
-            "say": "Sort the guest's observations.",
-            "teacherNote": "Resolve a small supported issue; save larger ideas for the next version."
-          }
-        ]
-      },
-      "facets": [
-        "say-the-limit"
-      ],
-      "hints": [
-        "Can the guest use it at all? That comes first.",
-        "Is it a wish, or a block?"
-      ],
-      "teacherKey": {
-        "teaches": "Fix what stops a guest, then what confuses one; wishes go to the next version."
-      },
-      "teacherNote": "Do not expand the module into a third category here.",
-      "introducesConcept": "finish-what-matters"
-    },
-    {
-      "id": "exit-check",
-      "title": "Show what you noticed",
-      "stepType": "checkpoint",
-      "track": "core",
-      "estimatedMinutes": 4,
-      "conceptIds": [
-        "clear-directions",
-        "finish-what-matters",
-        "honest-claim"
-      ],
-      "instructions": "Three quick questions.",
-      "stageType": "teach",
-      "teacherKey": {
-        "teaches": "The honest claim; check before discover; one named limit."
-      },
-      "teacherNote": "Record understanding separately from whether the page is finished.",
-      "theory": {
-        "title": "Show what you noticed",
-        "body": "",
-        "beats": [
-          {
-            "type": "question",
-            "caption": "Which claim fits your page?",
-            "say": "Which claim fits your page?",
-            "teacherNote": "Review claims against sources.",
-            "concept": "honest-claim",
-            "level": "recognize",
-            "options": [
-              {
-                "label": "I drew these examples and wrote these blocks",
-                "correct": true,
-                "feedback": "Yes. That is what the record shows."
-              },
-              {
-                "label": "I built every part and it is always right",
-                "feedback": "The studio supplied the tool, and a guess can be wrong."
-              },
-              {
-                "label": "I built the picture learner myself",
-                "feedback": "People built that before you started. Your drawings and blocks are yours."
-              }
-            ],
-            "objective": "Choose the honest claim",
-            "reveal": "Claim what you actually did. The drawings and the blocks are yours. The tool, the pad and the worlds were already here."
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Watch without steering",
+              "text": "Let the guest draw first. Then inspect the drawing and AI answer.",
+              "diagram": "doodle-ref-l9-another-hand-1"
+            }
           },
           {
-            "type": "question",
-            "caption": "Your guest has never seen this. What goes on your stand?",
-            "say": "Your guest has never seen this. What goes on your stand?",
-            "teacherNote": "Point to the check step in the directions.",
-            "concept": "clear-directions",
-            "level": "recognize",
-            "options": [
-              {
-                "label": "Four picture steps, in order",
-                "correct": true,
-                "feedback": "Yes. They can follow pictures without reading."
-              },
-              {
-                "label": "Your best drawing",
-                "feedback": "Nice to show, but it does not tell them what to do."
-              },
-              {
-                "label": "A list of how many guesses matched",
-                "feedback": "That is your record, not a direction."
-              }
-            ],
-            "objective": "Order check before discover",
-            "reveal": "A guest has not taken these lessons. Everything they need in order to start has to be visible on the stand."
-          },
-          {
-            "type": "question",
-            "caption": "A button does nothing, and your colours are plain. What do you fix first?",
-            "say": "A button does nothing, and your colours are plain. What do you fix first?",
-            "teacherNote": "Two supported groups, or a possible wrong guess.",
-            "concept": "finish-what-matters",
-            "level": "apply",
-            "options": [
-              {
-                "label": "The button",
-                "correct": true,
-                "feedback": "Yes. A broken control stops the guest completely."
-              },
-              {
-                "label": "The colours",
-                "feedback": "Pretty is nice, but the guest can still use plain colours."
-              },
-              {
-                "label": "Both at the same time",
-                "feedback": "Time runs out. Fix what stops the guest first."
-              }
-            ],
-            "objective": "Name a limit",
-            "reveal": "Sort your list: what stops it working, what stops it being understood, and what is only nice. Do them in that order."
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Sam left a test sheet",
+              "text": "Today you can test three prepared drawings from Sam.",
+              "diagram": "doodle-ref-l9-another-hand-2"
+            }
           }
         ]
       }
     },
     {
-      "id": "ready-for-expo",
-      "title": "Ready for the Expo",
-      "stepType": "celebrate",
+      "id": "paper-guest-test",
+      "title": "Paper guest test",
+      "stepType": "unplugged",
       "track": "core",
-      "estimatedMinutes": 3,
+      "estimatedMinutes": 4,
       "conceptIds": [
-        "honest-claim"
+        "guess-then-check"
       ],
-      "instructions": "Saved.",
+      "instructions": "Explore the idea. Then try it in Studio.",
       "stageType": "teach",
       "quietWin": true,
-      "teacherNote": "Inspect pending blockers before Lesson 10. Never surprise a child at the Expo.",
+      "teacherKey": {
+        "teaches": "Child records observation rather than helping the test succeed."
+      },
+      "teacherNote": "Unplugged independent drawing exchange. Evidence: Child records observation rather than helping the test succeed. Allow time to explain. Use prepared practice pictures where offered; teacher models one example. Preserve all core checking steps. Explain a different possible result to a partner; do not require extra work for progression.",
       "theory": {
-        "title": "Ready for the Expo",
+        "title": "Paper guest test",
+        "body": "",
+        "beats": [
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Draw two in secret",
+              "text": "Each partner privately draws a circle and a triangle on paper.",
+              "diagram": "doodle-ref-l9-paper-guest-test-0"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Swap with no helping",
+              "text": "Swap without helping. Name the shapes, then ask what each person intended.",
+              "diagram": "doodle-ref-l9-paper-guest-test-1"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Keep a puzzling one",
+              "text": "Keep a puzzling example and discuss it. Solo: use the teacher’s prepared sheet.",
+              "diagram": "doodle-ref-l9-paper-guest-test-2"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Same name, new look?",
+              "text": "Did a different-looking drawing always have a different name?",
+              "diagram": "doodle-ref-l9-paper-guest-test-3"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "friend-tries-it",
+      "title": "Sam’s drawings",
+      "stepType": "teach",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "guess-then-check"
+      ],
+      "instructions": "Explore the idea. Then try it in Studio.",
+      "stageType": "doodle",
+      "quietWin": true,
+      "teacherKey": {
+        "teaches": "Saved guest trials and genuine tricky entries only."
+      },
+      "teacherNote": "Three actual prepared-card trials. Evidence: Saved guest trials and genuine tricky entries only. Allow time to explain. Use prepared practice pictures where offered; teacher models one example. Preserve all core checking steps. Explain a different possible result to a partner; do not require extra work for progression.",
+      "stageConfig": {
+        "mode": "trick",
+        "tray": "doodle-l9-friend",
+        "friend": "Sam",
+        "classes": [
+          {
+            "id": "circle",
+            "label": "Circle",
+            "emoji": "⭕"
+          },
+          {
+            "id": "triangle",
+            "label": "Triangle",
+            "emoji": "🔺"
+          }
+        ],
+        "k": 1,
+        "activityLayout": true
+      },
+      "success": "Saved guest trials and genuine tricky entries only.",
+      "intendedSolution": "Three actual prepared-card trials.",
+      "hints": [
+        "Look at the picture and the instruction.",
+        "Explain your choice before moving on."
+      ],
+      "theory": {
+        "title": "Sam’s drawings",
         "body": "",
         "beats": [
           {
             "type": "story",
-            "image": "/tiny/doodle/beats/l9-ready-for-expo.jpg",
-            "caption": "Ready for the Expo!",
-            "say": "Clear steps, true results, and a guest who can try it alone. Your stand is ready.",
-            "teacherNote": "Check every stand has clear steps before the Expo."
+            "activityLayout": true,
+            "image": "/tiny/doodle/beats/l8-let-another-person-try.jpg",
+            "caption": "Sam’s drawings are ready. Let the test speak."
           },
           {
-            "type": "celebrate",
-            "say": "Your exhibit is saved as a private draft. A grown-up checks it first. A link appears only when it really works.",
+            "type": "concept",
+            "activityLayout": true,
             "explainer": {
-              "term": "💾 Saved as a private draft",
-              "text": "A grown-up checks it first. No link exists until it really works.",
-              "diagram": "doodle-made-l9"
+              "term": "Ask, then check",
+              "text": "Use the actual AI answer. Compare it with the picture’s shape.",
+              "diagram": "doodle-ref-l9-friend-tries-it-0"
             }
           },
           {
-            "type": "cliffhanger",
-            "say": "Next time you make a final personal change. Then you show how your creation works.",
+            "type": "concept",
+            "activityLayout": true,
             "explainer": {
-              "term": "➡️ Next time",
-              "text": "One final change, then you show how it works.",
-              "diagram": "doodle-next-l9"
+              "term": "Keep every result",
+              "text": "A match needs recording too. Do not try to force a mistake.",
+              "diagram": "doodle-ref-l9-friend-tries-it-1"
             }
+          }
+        ]
+      }
+    },
+    {
+      "id": "repair-guest-claim",
+      "title": "Repair a guest claim",
+      "stepType": "debug",
+      "track": "core",
+      "estimatedMinutes": 6,
+      "conceptIds": [
+        "guess-then-check"
+      ],
+      "instructions": "Explore the idea. Then try it in Studio.",
+      "stageType": "doodle",
+      "quietWin": true,
+      "teacherKey": {
+        "teaches": "Distinguishes sample evidence, memorised recheck and transfer."
+      },
+      "teacherNote": "Debug a misleading report through correction and evidence choice. Evidence: Distinguishes sample evidence, memorised recheck and transfer. Allow time to explain. Use prepared practice pictures where offered; teacher models one example. Preserve all core checking steps. Explain a different possible result to a partner; do not require extra work for progression.",
+      "stageConfig": {
+        "mode": "practice",
+        "referenceActivity": "l9-claim-repair",
+        "classes": [
+          {
+            "id": "circle",
+            "label": "Circle",
+            "emoji": "⭕"
+          },
+          {
+            "id": "triangle",
+            "label": "Triangle",
+            "emoji": "🔺"
+          }
+        ],
+        "k": 1,
+        "activityLayout": true
+      },
+      "success": "Distinguishes sample evidence, memorised recheck and transfer.",
+      "intendedSolution": "Debug a misleading report through correction and evidence choice.",
+      "hints": [
+        "Look at the picture and the instruction.",
+        "Explain your choice before moving on."
+      ],
+      "theory": {
+        "title": "Repair a guest claim",
+        "body": "",
+        "beats": [
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "A practice report claims too much",
+              "text": "“Three matched, so every guest drawing will match.” What is the problem?",
+              "diagram": "doodle-ref-l9-repair-guest-claim-0"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "What do these results tell us?",
+              "text": "Three trials tell us about those three trials.",
+              "diagram": "doodle-ref-l9-repair-guest-claim-1"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Familiar is not fresh",
+              "text": "If you teach a test picture, the AI has seen it. Checking it again is not a fresh test.",
+              "diagram": "doodle-ref-l9-repair-guest-claim-2"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "concy-quick-quiz",
+      "title": "Concy’s quick quiz",
+      "stepType": "checkpoint",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "conceptIds": [
+        "guess-then-check"
+      ],
+      "instructions": "Choose an answer, then explain your thinking.",
+      "stageType": "teach",
+      "quietWin": true,
+      "teacherKey": {
+        "teaches": "Guest-test reasoning."
+      },
+      "teacherNote": "Native three-question quiz. Evidence: Guest-test reasoning. Allow time to explain. Use prepared practice pictures where offered; teacher models one example. Preserve all core checking steps. Explain a different possible result to a partner; do not require extra work for progression.",
+      "theory": {
+        "title": "Concy’s quick quiz",
+        "body": "",
+        "beats": [
+          {
+            "type": "question",
+            "activityLayout": true,
+            "caption": "How do you get a useful guest test?",
+            "concept": "guess-then-check",
+            "level": "apply",
+            "objective": "How do you get a useful guest test?",
+            "options": [
+              {
+                "label": "Tell the guest exactly how to copy your picture",
+                "feedback": "Copying your example hides differences you could learn from."
+              },
+              {
+                "label": "Let the guest draw in their own way",
+                "correct": true,
+                "feedback": "Independent drawings can show something new about the AI."
+              },
+              {
+                "label": "Choose their answer before they draw",
+                "feedback": "Wait for the drawing and the actual answer."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "activityLayout": true,
+            "caption": "All three guest drawings matched. What should you record?",
+            "concept": "guess-then-check",
+            "level": "apply",
+            "objective": "All three guest drawings matched. What should you record?",
+            "options": [
+              {
+                "label": "Three matches",
+                "correct": true,
+                "feedback": "Keep the actual results, even when no repair is needed."
+              },
+              {
+                "label": "One pretend mistake",
+                "feedback": "Do not manufacture a mistake."
+              },
+              {
+                "label": "Nothing, because matches do not count",
+                "feedback": "Matching results are worth keeping too."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "activityLayout": true,
+            "caption": "Three guest drawings matched. Which claim fits?",
+            "concept": "guess-then-check",
+            "level": "apply",
+            "objective": "Three guest drawings matched. Which claim fits?",
+            "options": [
+              {
+                "label": "Every guest will always get a match",
+                "feedback": "Three tests cannot prove every future drawing."
+              },
+              {
+                "label": "All shapes are now learned",
+                "feedback": "The AI still has its taught names and limits."
+              },
+              {
+                "label": "These three guest drawings matched",
+                "correct": true,
+                "feedback": "Say what these three tests actually showed."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "teach-one-more",
+      "title": "Teach from a clue",
+      "stepType": "teach",
+      "track": "core",
+      "estimatedMinutes": 5,
+      "conceptIds": [
+        "useful-variation",
+        "honest-record"
+      ],
+      "instructions": "Explore the idea. Then try it in Studio.",
+      "stageType": "doodle",
+      "quietWin": true,
+      "teacherKey": {
+        "teaches": "Versioned teaching and familiar rerun, or explicit all-matched explanation."
+      },
+      "teacherNote": "Existing TeachOne engine, honest no-error branch. Evidence: Versioned teaching and familiar rerun, or explicit all-matched explanation. Allow time to explain. Use prepared practice pictures where offered; teacher models one example. Preserve all core checking steps. Explain a different possible result to a partner; do not require extra work for progression.",
+      "stageConfig": {
+        "mode": "teachone",
+        "tray": "doodle-l9-friend",
+        "friend": "Sam",
+        "classes": [
+          {
+            "id": "circle",
+            "label": "Circle",
+            "emoji": "⭕"
+          },
+          {
+            "id": "triangle",
+            "label": "Triangle",
+            "emoji": "🔺"
+          }
+        ],
+        "k": 1,
+        "activityLayout": true
+      },
+      "success": "Versioned teaching and familiar rerun, or explicit all-matched explanation.",
+      "intendedSolution": "Existing TeachOne engine, honest no-error branch.",
+      "hints": [
+        "Look at the picture and the instruction.",
+        "Explain your choice before moving on."
+      ],
+      "theory": {
+        "title": "Teach from a clue",
+        "body": "",
+        "beats": [
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Learn from a real clue",
+              "text": "If a guest picture was tricky, give it the right name before teaching it.",
+              "diagram": "doodle-ref-l9-teach-one-more-0"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Teach, then recheck",
+              "text": "Try that same picture after Teach. The AI has seen it now.",
+              "diagram": "doodle-ref-l9-teach-one-more-1"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "No mistake is also a result",
+              "text": "If all guest drawings matched, no repair is needed. Explain that result.",
+              "diagram": "doodle-ref-l9-teach-one-more-2"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "fresh-after-friend",
+      "title": "Try another drawing",
+      "stepType": "teach",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "guess-then-check"
+      ],
+      "instructions": "Explore the idea. Then try it in Studio.",
+      "stageType": "doodle",
+      "quietWin": true,
+      "teacherKey": {
+        "teaches": "New trial/card IDs separate from taught guest card."
+      },
+      "teacherNote": "Fresh circle/triangle tests. Evidence: New trial/card IDs separate from taught guest card. Allow time to explain. Use prepared practice pictures where offered; teacher models one example. Preserve all core checking steps. Explain a different possible result to a partner; do not require extra work for progression.",
+      "stageConfig": {
+        "mode": "test",
+        "tests": 2,
+        "declare": true,
+        "tricky": true,
+        "expects": [
+          "circle",
+          "triangle"
+        ],
+        "prompts": [
+          "Draw a new circle",
+          "Draw a new triangle"
+        ],
+        "classes": [
+          {
+            "id": "circle",
+            "label": "Circle",
+            "emoji": "⭕"
+          },
+          {
+            "id": "triangle",
+            "label": "Triangle",
+            "emoji": "🔺"
+          }
+        ],
+        "k": 1,
+        "activityLayout": true
+      },
+      "success": "New trial/card IDs separate from taught guest card.",
+      "intendedSolution": "Fresh circle/triangle tests.",
+      "hints": [
+        "Look at the picture and the instruction.",
+        "Explain your choice before moving on."
+      ],
+      "theory": {
+        "title": "Try another drawing",
+        "body": "",
+        "beats": [
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Now try something new",
+              "text": "Use drawings that were not just added to teaching.",
+              "diagram": "doodle-ref-l9-fresh-after-friend-0"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Check two fresh shapes",
+              "text": "Draw a new circle and triangle. Keep the real answers.",
+              "diagram": "doodle-ref-l9-fresh-after-friend-1"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "my-tricky-list",
+      "title": "Choose your discovery",
+      "stepType": "teach",
+      "track": "core",
+      "estimatedMinutes": 5,
+      "conceptIds": [
+        "honest-record"
+      ],
+      "instructions": "Explore the idea. Then try it in Studio.",
+      "stageType": "doodle",
+      "quietWin": true,
+      "teacherKey": {
+        "teaches": "Saved star when available; no fabricated tricky entry."
+      },
+      "teacherNote": "Star real evidence or explain the empty list. Evidence: Saved star when available; no fabricated tricky entry. Allow time to explain. Use prepared practice pictures where offered; teacher models one example. Preserve all core checking steps. Explain a different possible result to a partner; do not require extra work for progression.",
+      "stageConfig": {
+        "mode": "star",
+        "classes": [
+          {
+            "id": "circle",
+            "label": "Circle",
+            "emoji": "⭕"
+          },
+          {
+            "id": "triangle",
+            "label": "Triangle",
+            "emoji": "🔺"
+          }
+        ],
+        "k": 1,
+        "activityLayout": true
+      },
+      "success": "Saved star when available; no fabricated tricky entry.",
+      "intendedSolution": "Star real evidence or explain the empty list.",
+      "hints": [
+        "Look at the picture and the instruction.",
+        "Explain your choice before moving on."
+      ],
+      "theory": {
+        "title": "Choose your discovery",
+        "body": "",
+        "beats": [
+          {
+            "type": "story",
+            "activityLayout": true,
+            "image": "/tiny/doodle/beats/l9-star-one-for-the-expo.jpg",
+            "caption": "Choose one real discovery to explain at the Expo."
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Different statuses tell different stories",
+              "text": "Tricky, fixed and outside the groups are not the same.",
+              "diagram": "doodle-ref-l9-my-tricky-list-0"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Pick a real result to explain",
+              "text": "Star a real example. If no tricky result is saved, explain your matching tests.",
+              "diagram": "doodle-ref-l9-my-tricky-list-1"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "tell-your-discovery",
+      "title": "Tell your discovery",
+      "stepType": "teach",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "conceptIds": [
+        "guess-then-check"
+      ],
+      "instructions": "Explore the idea. Then try it in Studio.",
+      "stageType": "doodle",
+      "quietWin": true,
+      "teacherKey": {
+        "teaches": "Evidence-backed communication."
+      },
+      "teacherNote": "Inspect a saved fresh trial and explain a bounded conclusion. Evidence: Evidence-backed communication. Allow time to explain. Use prepared practice pictures where offered; teacher models one example. Preserve all core checking steps. Explain a different possible result to a partner; do not require extra work for progression.",
+      "stageConfig": {
+        "mode": "practice",
+        "referenceActivity": "l9-evidence-talk",
+        "classes": [
+          {
+            "id": "circle",
+            "label": "Circle",
+            "emoji": "⭕"
+          },
+          {
+            "id": "triangle",
+            "label": "Triangle",
+            "emoji": "🔺"
+          }
+        ],
+        "k": 1,
+        "activityLayout": true
+      },
+      "success": "Evidence-backed communication.",
+      "intendedSolution": "Inspect a saved fresh trial and explain a bounded conclusion.",
+      "hints": [
+        "Look at the picture and the instruction.",
+        "Explain your choice before moving on."
+      ],
+      "theory": {
+        "title": "Tell your discovery",
+        "body": "",
+        "beats": [
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Show what happened",
+              "text": "Point to the drawing, returned name and your check.",
+              "diagram": "doodle-ref-l9-tell-your-discovery-0"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Say what remains to test",
+              "text": "A useful result does not prove every future drawing.",
+              "diagram": "doodle-ref-l9-tell-your-discovery-1"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "quick-check",
+      "title": "Final check",
+      "stepType": "checkpoint",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "useful-variation",
+        "guess-then-check"
+      ],
+      "instructions": "Choose an answer, then explain your thinking.",
+      "stageType": "teach",
+      "quietWin": true,
+      "teacherKey": {
+        "teaches": "Prepares for capstone without doing portfolio work."
+      },
+      "teacherNote": "Native five-question quiz. Evidence: Prepares for capstone without doing portfolio work. Allow time to explain. Use prepared practice pictures where offered; teacher models one example. Preserve all core checking steps. Explain a different possible result to a partner; do not require extra work for progression.",
+      "theory": {
+        "title": "Final check",
+        "body": "",
+        "beats": [
+          {
+            "type": "question",
+            "activityLayout": true,
+            "caption": "A friend’s triangle looks different from yours. What should you do?",
+            "concept": "guess-then-check",
+            "level": "apply",
+            "objective": "A friend’s triangle looks different from yours. What should you do?",
+            "options": [
+              {
+                "label": "Call it wrong straight away",
+                "feedback": "Different size or direction does not necessarily change the shape."
+              },
+              {
+                "label": "Test it and check its shape",
+                "correct": true,
+                "feedback": "Keep their drawing and inspect the actual result."
+              },
+              {
+                "label": "Redraw it for them",
+                "feedback": "Changing the drawing removes the independent test."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "activityLayout": true,
+            "caption": "You taught the AI Sam’s picture. You tried it again. What kind of check is this?",
+            "concept": "guess-then-check",
+            "level": "apply",
+            "objective": "You taught the AI Sam’s picture. You tried it again. What kind of check is this?",
+            "options": [
+              {
+                "label": "A check of a picture it already saw",
+                "correct": true,
+                "feedback": "It checks the picture that was added to teaching."
+              },
+              {
+                "label": "A completely fresh test",
+                "feedback": "That same picture is now familiar to the AI."
+              },
+              {
+                "label": "Proof it knows every triangle",
+                "feedback": "One familiar picture does not prove wider success."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "activityLayout": true,
+            "caption": "What helps you check beyond that familiar picture?",
+            "concept": "guess-then-check",
+            "level": "apply",
+            "objective": "What helps you check beyond that familiar picture?",
+            "options": [
+              {
+                "label": "Trying only that picture ten times",
+                "feedback": "Repeated familiar tests do not cover new drawings."
+              },
+              {
+                "label": "Keeping only correct results",
+                "feedback": "Keep mistakes and uncertain results too."
+              },
+              {
+                "label": "Testing a different new drawing",
+                "correct": true,
+                "feedback": "A new drawing checks how the updated AI handles another picture."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "activityLayout": true,
+            "caption": "Which discovery can you share at the Expo?",
+            "concept": "guess-then-check",
+            "level": "apply",
+            "objective": "Which discovery can you share at the Expo?",
+            "options": [
+              {
+                "label": "Only a perfect score",
+                "feedback": "You can share a limit or a careful check."
+              },
+              {
+                "label": "A real result and what you learned from it",
+                "correct": true,
+                "feedback": "Show the picture, answer and your honest check."
+              },
+              {
+                "label": "A made-up repair story",
+                "feedback": "Use your actual record."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "activityLayout": true,
+            "caption": "Your AI improved on a guest picture. What remains your job?",
+            "concept": "guess-then-check",
+            "level": "apply",
+            "objective": "Your AI improved on a guest picture. What remains your job?",
+            "options": [
+              {
+                "label": "Keep checking new answers",
+                "correct": true,
+                "feedback": "Improvement on one picture does not remove the need to check."
+              },
+              {
+                "label": "Approve every future answer",
+                "feedback": "A future drawing may differ again."
+              },
+              {
+                "label": "Stop looking at drawings",
+                "feedback": "The drawing is needed to judge the answer."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "ready-for-the-expo",
+      "title": "What we learned",
+      "stepType": "celebrate",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "conceptIds": [
+        "honest-record"
+      ],
+      "instructions": "Explore the idea. Then try it in Studio.",
+      "stageType": "teach",
+      "quietWin": true,
+      "teacherNote": "Illustrated recap, no capstone creation. Evidence: L10 remains explicitly out of scope. Allow time to explain. Use prepared practice pictures where offered; teacher models one example. Preserve all core checking steps. Explain a different possible result to a partner; do not require extra work for progression.",
+      "theory": {
+        "title": "What we learned",
+        "body": "",
+        "beats": [
+          {
+            "type": "story",
+            "activityLayout": true,
+            "image": "/tiny/doodle/beats/l9-star-one-for-the-expo.jpg",
+            "caption": "You have real discoveries to share at the Expo."
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "What can another person’s drawings help us discover?",
+              "text": "A guest’s different drawings can reveal strengths and limits. Keep the real results.",
+              "diagram": "doodle-ref-l9-ready-for-the-expo-1"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Three things you can show",
+              "text": "Use a real example when you explain what you learned.",
+              "diagram": "doodle-ref-l9-ready-for-the-expo-recap"
+            }
+          },
+          {
+            "type": "story",
+            "activityLayout": true,
+            "image": "/tiny/doodle/beats/l9-star-one-for-the-expo.jpg",
+            "caption": "Next comes your Expo project: show, explain and create."
           }
         ]
       }

@@ -24,6 +24,9 @@ import "@/lib/blockly/blocks-shootout-events"; // registers shootout when-whistl
 import "@/lib/blockly/blocks-archery"; // registers archery glide/nudge/add_score/when-space/shoot/touching/broadcast
 import { setDoodleClasses } from "@/lib/blockly/blocks-world"; // registers doodle_when_checked / world_open / world_play
 import { WorldStage } from "@/lib/blockly/stages/WorldStage";
+import { worldSeed, type WorkspaceJson } from "@/lib/doodle/worldSeed";
+import { resolveDoodleWorld } from "@/lib/doodle/fold";
+import { DOODLE_LESSON_ORDER, isDoodleProject } from "@/lib/doodleWorld";
 import type { WorldConfig } from "@/data/projects/schema";
 import { MazeStage, type MazeStageRef, type MazeConfig } from "@/lib/blockly/stages/MazeStage";
 import { WorkshopStage, type WorkshopConfig } from "@/lib/blockly/stages/WorkshopStage";
@@ -188,6 +191,14 @@ function masteryStars(
   return withinBudget && hasRequired ? 3 : 2;
 }
 
+/** Teach the Machine: the child's saved world plan, folded from every doodle
+ *  lesson's record (read fresh, for the per-step load). */
+function savedDoodlePlan() {
+  const rows: Record<string, unknown> = {};
+  for (const p of Object.values(useStore.getState().projects)) if (isDoodleProject(p.projectId) && p.doodle) rows[p.projectId] = p.doodle;
+  return resolveDoodleWorld(rows, DOODLE_LESSON_ORDER).plan;
+}
+
 export function AppLabPanel({
   projectId,
   stageType = "sprite",
@@ -316,6 +327,13 @@ export function AppLabPanel({
   }
 
   const [status, setStatus] = useState<"idle" | "running" | "error" | "notyet">("idle");
+  // read inside the long-lived Blockly change listener (registered at mount)
+  const statusRef = useRef(status);
+  statusRef.current = status;
+  const stageTypeRef = useRef(stageType);
+  stageTypeRef.current = stageType;
+  const onRunRef = useRef<() => void>(() => {});
+  const restartTimer = useRef<number | undefined>(undefined);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   // Teacher key popover (🗝️ next to Play) — facilitators only.
   const [showTeacherKey, setShowTeacherKey] = useState(false);
@@ -535,6 +553,14 @@ export function AppLabPanel({
       // opt out of retention keep saving one shared buffer.
       const tid = perTaskRetain ? loadedTaskRef.current : undefined;
       setAppLabBlocks(projectId, json, tid);
+      // A world program keeps running while it listens, so an edit made then
+      // was silently ignored: the next test ran the OLD blocks and the child
+      // concluded their fix was wrong (played audit L7-05). Start again with
+      // the new blocks, once the dragging has settled.
+      if (stageTypeRef.current === "world" && statusRef.current === "running") {
+        window.clearTimeout(restartTimer.current);
+        restartTimer.current = window.setTimeout(() => { if (statusRef.current === "running") onRunRef.current(); }, 700);
+      }
     };
     ws.addChangeListener(handler);
 
@@ -701,12 +727,19 @@ export function AppLabPanel({
         if (tid) markTaskComplete(projectId, tid);
       },
     };
-    runRef.current = new AppLabRun(code, {
+    // A run that was stopped or replaced (▶ again, or a world program
+    // restarting after a block change) still reports "done" as it winds down.
+    // It must not judge the new run's stage: it used to pop "Not there yet,
+    // press ▶" while the fresh run was already listening.
+    let thisRun: AppLabRun | null = null;
+    thisRun = new AppLabRun(code, {
       stage: stage.handlers,
       ecosystem,
       // Kit designer (workshop theme "kit") flushes a football-jersey prompt.
       paintTheme: (stageConfig as { theme?: "rocket" | "kit" } | undefined)?.theme,
       onStatus: (s, err) => {
+        // world stage only (Teach the Machine): every other stage keeps the old handling
+        if (stageTypeRef.current === "world" && s !== "running" && thisRun && runRef.current !== thisRun) return;
         if (s === "running") setStatus("running");
         else if (s === "done") {
           setStatus("idle");
@@ -758,16 +791,24 @@ export function AppLabPanel({
               // levels, the kid saw nothing and the "I did it" button stayed
               // locked. Give a kind, recoverable nudge.
               setStatus("notyet");
-              setErrorMsg("Not there yet, press ▶ to try again!");
-              onConsole?.({ kind: "info", text: "Not there yet, press ▶ to try again!", ts: Date.now() });
+              // A stage that knows WHY says so (the world: "Your plan says 🌷
+              // Garden. Your blocks open 🌊 Ocean."). A tick in the trace plus a
+              // bare "Not there yet" was a contradiction a 6-year-old could not
+              // resolve (played audit L7-03).
+              const why = mazeStageRef.current?.whyNot?.() ?? "Not there yet, press ▶ to try again!";
+              setErrorMsg(why);
+              onConsole?.({ kind: "info", text: why, ts: Date.now() });
             }
           }
         }
         else { setStatus("error"); setErrorMsg(err ?? "Something went wrong."); onConsole?.({ kind: "stderr", text: err ?? "Something went wrong.", ts: Date.now() }); }
       },
     });
+    runRef.current = thisRun;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [project, assets, projectId, markTaskComplete, stageType, stageConfig, onWin, taskAttemptCount, bumpTaskAttempt, onConsole]);
+
+  onRunRef.current = onRun;
 
   const onStop = useCallback(() => {
     runRef.current?.stop();
@@ -944,10 +985,17 @@ export function AppLabPanel({
       // A debug step ALWAYS shows its broken program until solved (a clean slate
       // to fix; Reset also restores it). Otherwise: retain THIS step's own saved
       // work, else open on THIS step's own starter/seed, never another step's.
+      // A Teach-the-Machine block step with nothing saved yet starts from the
+      // child's own plan, carrying the blocks they built on an earlier step
+      // (played audit M-05: rule one used to vanish at "Build your SECOND rule").
+      const seedCfg = stageType === "world" ? (stageConfig as { seed?: { carry?: string; add?: string } } | undefined)?.seed : undefined;
+      const worldStart = seedCfg && !savedForTask
+        ? worldSeed({ carried: seedCfg.carry ? (map?.[seedCfg.carry] as WorkspaceJson | undefined) : null, add: seedCfg.add, plan: savedDoodlePlan() })
+        : undefined;
       const restore =
         starterBlocks && !isDone
           ? starterBlocks
-          : (savedForTask ?? starterBlocks ?? SEED_BY_PROJECT[projectId]);
+          : (savedForTask ?? worldStart ?? starterBlocks ?? SEED_BY_PROJECT[projectId]);
       const t = window.setTimeout(() => {
         try {
           // Mark the canvas as now belonging to THIS step BEFORE we swap it, so
@@ -981,7 +1029,7 @@ export function AppLabPanel({
       }
     }, 40);
     return () => window.clearTimeout(t);
-  }, [currentTaskId, starterBlocks, completedTaskIds, perTaskRetain, projectId, toolboxName]);
+  }, [currentTaskId, starterBlocks, completedTaskIds, perTaskRetain, projectId, toolboxName, stageType, stageConfig]);
 
   /* ── Pet picker (first-open of magic-pet) ─────────────────────────────── */
   function pickPet(petSrc: string) {

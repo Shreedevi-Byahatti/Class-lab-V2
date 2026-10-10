@@ -217,8 +217,8 @@ function StepsSide() {
         {[0, 1].map((i) => <Arrow key={i} x={170 + i * 132} y={65} len={22} tone={EVENT_AMBER} delay={0.2 + i * 0.1} />)}
       </g>
       <g style={fx("ld-rise", 0.5)}>
-        <Caption cx={250} y={124} text="you wrote the steps, so it does exactly that" />
-        <TagPill cx={250} y={140} label="WRITTEN STEPS" color={EVENT_AMBER} />
+        <Caption cx={250} y={124} text="it does each step you wrote" />
+        <TagPill cx={250} y={140} label="STEPS TO DO" color={EVENT_AMBER} />
       </g>
     </D>
   );
@@ -232,16 +232,18 @@ function ExamplesSide() {
         <g key={i} style={fx("ld-rise", i * 0.09)}><Card x={26 + i * 62} y={34} kind={k} tilt={i === 1 ? 5 : -4} tag="CIRCLE" /></g>
       ))}
       <Arrow x={220} y={60} delay={0.34} tone={BLOCK_PURPLE} len={40} />
-      <g style={fx("ld-pop", 0.44)}><Learner x={272} y={34} state="on" /></g>
+      {/* Grade-1 words (redesign Part A): "my AI", "pictures with names", no
+          "learner", "rule" or "labelled". Lesson 1 only. */}
+      <g style={fx("ld-pop", 0.44)}><Learner x={272} y={34} state="on" label="Concy's AI" /></g>
       <g style={fx("ld-rise", 0.6)}>
         <rect x={382} y={44} width={96} height={52} rx={10} fill={WASH} stroke={BLOCK_PURPLE} strokeWidth={2.2} />
-        <text x={430} y={64} textAnchor="middle" fontSize={10} fontWeight="800" fill={MUTED}>it works out</text>
-        <text x={430} y={80} textAnchor="middle" fontSize={11} fontWeight="800" fill={BLOCK_PURPLE}>its own way</text>
+        <text x={430} y={64} textAnchor="middle" fontSize={11} fontWeight="800" fill={MUTED}>it learns</text>
+        <text x={430} y={80} textAnchor="middle" fontSize={11} fontWeight="800" fill={BLOCK_PURPLE}>from pictures</text>
       </g>
       <g style={fx("ld-rise", 0.72)}>
-        <Caption cx={112} y={146} text="pictures WITH their names" />
-        <Caption cx={430} y={146} text="no rule is typed" />
-        <TagPill cx={250} y={158} label="LABELLED EXAMPLES" color={BLOCK_PURPLE} />
+        <Caption cx={112} y={146} text="pictures with names" />
+        <Caption cx={430} y={146} text="it uses these to guess" />
+        <TagPill cx={250} y={158} label="PICTURES WITH NAMES" color={BLOCK_PURPLE} />
       </g>
     </D>
   );
@@ -330,7 +332,7 @@ function ShapeNotSize() {
   );
 }
 
-/** Drawing + name = one teaching example. Neither half teaches alone. */
+/** Drawing + name = one teaching card. Neither half teaches alone. */
 function DrawingPlusName() {
   return (
     <D h={186}>
@@ -347,7 +349,7 @@ function DrawingPlusName() {
         <Card x={362} y={40} s={52} kind="triangle" tag="TRIANGLE" />
         <Mark x={462} y={36} kind="tick" r={11} />
       </g>
-      <g style={fx("ld-rise", 0.58)}><TagPill cx={389} y={146} label="ONE TEACHING EXAMPLE" color={OPEN_GREEN} /></g>
+      <g style={fx("ld-rise", 0.58)}><TagPill cx={389} y={146} label="ONE TEACHING CARD" color={OPEN_GREEN} /></g>
     </D>
   );
 }
@@ -716,11 +718,12 @@ function WobblyVsNeat() {
       <g style={fx("ld-rise", 0.18)}>
         <rect x={274} y={30} width={196} height={98} rx={12} fill="#fff1f2" stroke={COVER_RED} strokeWidth={2.4} />
         <g transform="translate(0,4)"><Card x={304} y={46} s={56} kind="triangle" tag="CIRCLE" tagTone={COVER_RED} /></g>
-        <text x={412} y={74} textAnchor="middle" fontSize={10} fontWeight="800" fill={COVER_RED}>neat</text>
-        <text x={412} y={90} textAnchor="middle" fontSize={10} fontWeight="800" fill={COVER_RED}>but WRONG</text>
+        <text x={412} y={74} textAnchor="middle" fontSize={10} fontWeight="800" fill={COVER_RED}>neat, but</text>
+        <text x={412} y={90} textAnchor="middle" fontSize={10} fontWeight="800" fill={COVER_RED}>WRONG TRAY</text>
         <Mark x={458} y={42} kind="cross" r={11} />
       </g>
-      <g style={fx("ld-rise", 0.4)}><Caption cx={250} y={160} text="the NAME is what can be wrong, never the drawing" /></g>
+      {/* Lesson 6's words (Grade 1): the tray can be wrong, never the drawing */}
+      <g style={fx("ld-rise", 0.4)}><Caption cx={250} y={160} text="look at the shape. then look at its tray." /></g>
     </D>
   );
 }
@@ -764,17 +767,16 @@ function TwoDrawers() {
     <D h={190}>
       <g style={fx("ld-rise", 0)}>
         <rect x={26} y={28} width={244} height={104} rx={12} fill="#f3f0fb" stroke="#b9b0d8" strokeWidth={2.4} />
-        <text x={148} y={20} textAnchor="middle" fontSize={9.5} fontWeight="800" fill={MUTED}>THE TOOL · two drawers only</text>
+        <text x={148} y={20} textAnchor="middle" fontSize={9.5} fontWeight="800" fill={MUTED}>YOUR AI · two answers only</text>
         <Tray x={42} y={46} w={100} h={68} name="CIRCLE" kind="circle" />
         <Tray x={154} y={46} w={100} h={68} name="TRIANGLE" kind="triangle" tone="#be5a1f" />
       </g>
       <g style={fx("ld-rise", 0.3)}>
         <rect x={296} y={28} width={178} height={104} rx={12} fill="#ecfdf5" stroke={OPEN_GREEN} strokeWidth={2.4} strokeDasharray="8 5" />
-        <text x={385} y={20} textAnchor="middle" fontSize={9.5} fontWeight="800" fill={OPEN_GREEN}>YOUR tray</text>
-        <text x={385} y={70} textAnchor="middle" fontSize={13} fontWeight="800" fill={OPEN_GREEN}>NEITHER</text>
-        <text x={385} y={90} textAnchor="middle" fontSize={13} fontWeight="800" fill={OPEN_GREEN}>GROUP</text>
+        <text x={385} y={20} textAnchor="middle" fontSize={9.5} fontWeight="800" fill={OPEN_GREEN}>YOU</text>
+        <text x={385} y={82} textAnchor="middle" fontSize={13} fontWeight="800" fill={OPEN_GREEN}>NEITHER</text>
       </g>
-      <g style={fx("ld-rise", 0.6)}><Says x={112} y={148} w={276} text="the tool has no neither drawer. you do." tone={INK} fill={WASH} /></g>
+      <g style={fx("ld-rise", 0.6)}><Says x={112} y={148} w={276} text="your AI cannot say neither. you can." tone={INK} fill={WASH} /></g>
     </D>
   );
 }

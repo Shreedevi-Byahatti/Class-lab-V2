@@ -2,7 +2,7 @@
  * Teach the Machine (Grades 1–2) — the Lessons 7–10 tap puzzles.
  *
  *   doodle-block-order   L7 · put three blocks in a working order (event → open → play)
- *   doodle-world-plan    L7 · A → world/action, B → a DIFFERENT world/action (saved as the plan)
+ *   doodle-world-plan    L8 · ⭕ → a world + action, 🔺 → a DIFFERENT one, as pictures (saved as the plan)
  *   doodle-trace-triage  L8 · guess problem or program problem? find the first mismatch
  *   doodle-guest-steps   L9 · order the guest's four steps: draw → guess → check → discover
  *   doodle-expo-brief    L10 · pick one meaningful final change
@@ -76,40 +76,60 @@ function BlockOrder({ onDone }: Props) {
   );
 }
 
-/* ── L7 · world plan ────────────────────────────────────────────────────── */
+/* ── L8 · pick your worlds (the plan) ──────────────────────────────────── */
+// Redesign Lesson 8 step 2: pictures, not sentences. Each world is its painted
+// scene; each action its emoji. The Save button stays on screen (played audit
+// L7-15: it sat below the fold at 1280x800). A plan saved before comes back
+// picked, so a revisit is a change, not a do-over.
+const WORLD_ART = (w: WorldId) => `/tiny/doodle/worlds/${w}.webp`;
+type Side = { world?: WorldId; action?: ActionId };
 function WorldPlan({ onDone, projectId }: Props) {
-  const [a, setA] = useState<{ world?: WorldId; action?: ActionId }>({});
-  const [b, setB] = useState<{ world?: WorldId; action?: ActionId }>({});
-  const [note, setNote] = useState<string | null>(null);
-  const row = (title: string, v: { world?: WorldId; action?: ActionId }, set: (x: { world?: WorldId; action?: ActionId }) => void, other?: WorldId) => (
-    <div style={CARD}>
-      <div style={{ fontWeight: 900, color: INK, marginBottom: 6 }}>{title}</div>
-      <div style={{ fontWeight: 800, color: MUTED, fontSize: 13 }}>opens the world…</div>
-      <div className="flex flex-wrap gap-2" style={{ margin: "4px 0 8px" }}>
-        {WORLD_ORDER.map((w) => <button type="button" key={w} disabled={w === other} onClick={() => set({ world: w, action: undefined })} style={{ ...(v.world === w ? BIG : GHOST), ...(w === other ? { opacity: 0.35, cursor: "not-allowed" } : {}) }}>{WORLDS[w].emoji} {WORLDS[w].label}</button>)}
+  const saved = useDoodleWorld(projectId).plan;
+  const [a, setA] = useState<Side>(saved ? { world: saved.a.world, action: saved.a.action } : {});
+  const [b, setB] = useState<Side>(saved ? { world: saved.b.world, action: saved.b.action } : {});
+  const row = (shape: string, v: Side, set: (x: Side) => void, other?: WorldId) => (
+    <div style={CARD} data-testid={`plan-${shape === "⭕" ? "circle" : "triangle"}`}>
+      <div style={{ fontWeight: 900, fontSize: 20, color: INK, marginBottom: 6 }}>{shape} →</div>
+      <div className="flex flex-wrap gap-2">
+        {WORLD_ORDER.map((w) => {
+          const off = w === other, on = v.world === w;
+          return (
+            <button type="button" key={w} disabled={off} aria-label={WORLDS[w].label} aria-pressed={on} data-testid={`plan-world-${w}`}
+              onClick={() => set({ world: w, action: undefined })}
+              style={{ position: "relative", width: 96, height: 64, borderRadius: 12, overflow: "hidden", padding: 0, cursor: off ? "not-allowed" : "pointer", opacity: off ? 0.3 : 1,
+                border: `4px solid ${on ? "#7c3aed" : "#fff"}`, boxShadow: on ? "0 0 0 2px #c4b5fd" : "0 1px 3px rgba(0,0,0,.15)", background: `linear-gradient(180deg, ${WORLDS[w].sky[0]}, ${WORLDS[w].sky[1]})` }}>
+              <img src={WORLD_ART(w)} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
+              <span style={{ position: "absolute", left: 4, bottom: 2, fontSize: 18 }}>{WORLDS[w].emoji}</span>
+            </button>
+          );
+        })}
       </div>
       {v.world && (
-        <>
-          <div style={{ fontWeight: 800, color: MUTED, fontSize: 13 }}>and plays…</div>
-          <div className="flex flex-wrap gap-2" style={{ marginTop: 4 }}>{WORLDS[v.world].actions.map((act) => <button type="button" key={act} onClick={() => set({ ...v, action: act })} style={v.action === act ? BIG : GHOST}>{ACTIONS[act].emoji} {ACTIONS[act].label}</button>)}</div>
-        </>
+        <div className="flex flex-wrap gap-2" style={{ marginTop: 8 }}>
+          {WORLDS[v.world].actions.map((act) => (
+            <button type="button" key={act} data-testid={`plan-action-${act}`} aria-label={ACTIONS[act].label} aria-pressed={v.action === act} onClick={() => set({ ...v, action: act })}
+              style={{ ...(v.action === act ? BIG : GHOST), fontSize: 26, minWidth: 64 }}>{ACTIONS[act].emoji}</button>
+          ))}
+        </div>
       )}
     </div>
   );
+  const ready = !!(a.world && a.action && b.world && b.action);
   const save = () => {
-    if (!a.world || !a.action || !b.world || !b.action) return;
-    if (a.world === b.world) { setNote("Choose a DIFFERENT world for your second signal."); return; }
+    if (!ready || a.world === b.world) return;
     if (projectId) useStore.getState().doodleApply(projectId, (l) => { const r = setPlan(l, { a: { classId: "circle", world: a.world!, action: a.action! }, b: { classId: "triangle", world: b.world!, action: b.action! } }); return r.ok ? r.ledger : l; });
     onDone();
   };
-  const ready = !!(a.world && a.action && b.world && b.action);
   return (
-    <div className="h-full w-full flex flex-col gap-3 p-3" style={{ overflow: "auto" }}>
-      <div style={{ fontWeight: 800, color: MUTED }}>Your plan. Two different worlds, one action each. The scenes are the studio's; the choice is yours.</div>
-      {row("⭕ A checked circle…", a, setA, b.world)}
-      {row("🔺 A checked triangle…", b, setB, a.world)}
-      <button type="button" style={{ ...GREEN, alignSelf: "flex-start", ...(ready ? {} : { opacity: 0.45, cursor: "not-allowed", boxShadow: "none" }) }} disabled={!ready} onClick={save}>💾 Save my plan</button>
-      {note && <div role="status" style={{ fontWeight: 800, color: "#9a3412" }}>{note}</div>}
+    <div className="h-full w-full flex flex-col" style={{ minHeight: 0 }} data-testid="doodle-world-plan">
+      <div className="flex flex-col gap-3 p-3" style={{ flex: 1, minHeight: 0, overflow: "auto" }}>
+        {row("⭕", a, setA, b.world)}
+        {row("🔺", b, setB, a.world)}
+      </div>
+      <div style={{ flex: "none", padding: "10px 12px", borderTop: "2px solid #f1ecfb", background: "#fff", display: "flex", alignItems: "center", gap: 10 }}>
+        <button type="button" data-testid="plan-save" style={{ ...GREEN, ...(ready ? {} : { opacity: 0.45, cursor: "not-allowed", boxShadow: "none" }) }} disabled={!ready} onClick={save}>💾 Save</button>
+        {ready && <span style={{ fontWeight: 900, fontSize: 20, color: INK }}>⭕ {WORLDS[a.world!].emoji}{ACTIONS[a.action!].emoji} · 🔺 {WORLDS[b.world!].emoji}{ACTIONS[b.action!].emoji}</span>}
+      </div>
     </div>
   );
 }

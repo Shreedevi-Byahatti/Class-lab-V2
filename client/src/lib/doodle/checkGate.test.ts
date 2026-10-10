@@ -81,3 +81,35 @@ test("world reducer: both stacks trace; a mismatched action is a note, not a cra
   const noWorld = applyWorldEvent(WORLD_INITIAL, { kind: "play", action: "fish-swim" });
   assert.equal(noWorld.note, "Open a world first");
 });
+
+test("It's wrong (Lesson 8) emits nothing, records the miss, and is used up", () => {
+  const r = reduceGate(guessed(), { type: "reject" });
+  assert.equal(r.emit, null);
+  assert.equal(r.judgment?.outcome, "not-what-i-drew");
+  assert.equal(r.judgment?.corrected, null);
+  assert.equal(reduceGate(r.state, { type: "confirm-use" }).blocked, "already-used");
+});
+
+
+test("known drawing rejects contradictory checks repeatedly without consuming the guess", () => {
+  let s = guessed();
+  for (let i = 0; i < 3; i++) {
+    const r = reduceGate(s, { type: "confirm-use", truth: "triangle" });
+    assert.equal(r.blocked, "incorrect-judgment");
+    assert.equal(r.emit, null);
+    assert.equal(r.judgment, null);
+    assert.equal(r.state.consumed, false);
+    s = r.state;
+  }
+  const corrected = reduceGate(s, { type: "reject", truth: "triangle" });
+  assert.equal(corrected.judgment?.outcome, "not-what-i-drew");
+  assert.equal(corrected.emit, null);
+});
+
+test("known circle cannot be counted as a caught mistake or Neither", () => {
+  for (const type of ["reject", "neither"] as const) {
+    assert.equal(reduceGate(guessed(), { type, truth: "circle" }).blocked, "incorrect-judgment");
+  }
+  assert.equal(reduceGate(guessed(), { type: "confirm-use", truth: "circle" }).emit?.label, "circle");
+  assert.equal(reduceGate(guessed(), { type: "neither", truth: null }).judgment?.outcome, "neither");
+});

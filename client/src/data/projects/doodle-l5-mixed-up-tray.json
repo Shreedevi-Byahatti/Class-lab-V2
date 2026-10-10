@@ -1,240 +1,95 @@
 {
   "id": "doodle-l5-mixed-up-tray",
   "thumbnail": "/tiny/doodle/l5-1.webp",
-  "title": "Lesson 5 · The Mixed-Up Tray",
-  "subtitle": "A card can sit in the wrong tray. A wobbly drawing is not a wrong label. You audit your own tray and fix only what needs fixing.",
+  "title": "Lesson 5 · Fix It!",
+  "subtitle": "Can a new kind of teaching card help your AI? Test before and after, and keep what really happened.",
   "ageBand": "1-2",
   "estimatedMinutes": 45,
   "stage": "doodle",
   "sidebarMode": "stepFocus",
   "focusMode": true,
   "railCollapsible": true,
+  "strictOrder": true,
+  "mentor": {
+    "name": "Concy",
+    "image": "/tiny/doodle/concy-wave.webp"
+  },
   "status": "published",
   "badge": "Detective",
   "outcomes": {
     "skills": [
-      "Find a misplaced card",
-      "Check your own labels",
-      "Teach again only if something changed"
+      "Run the tricky drawings before a fix",
+      "Teach a new kind of card, then teach again",
+      "Test the same drawings after, and stamp only what is fixed"
     ],
     "concepts": [
-      "A Label Is a Choice",
-      "Saving Is Not Teaching",
-      "Say What Happened"
+      "A New Kind",
+      "Fixed!"
     ],
     "tools": [
-      "My Picture Learner"
+      "Your AI"
     ]
   },
   "tasks": [
     {
-      "id": "inspect-before-repair",
-      "title": "Look before you fix",
-      "stepType": "story",
-      "track": "core",
-      "estimatedMinutes": 3,
-      "conceptIds": [
-        "label-is-a-choice"
-      ],
-      "instructions": "Listen to the story.",
-      "stageType": "teach",
-      "theory": {
-        "title": "Look before you fix",
-        "body": "",
-        "beats": [
-          {
-            "type": "story",
-            "image": "/tiny/doodle/beats/l5-inspect-before-repair.jpg",
-            "caption": "Look before you fix.",
-            "say": "One card is in the wrong tray. Before you change anything, look closely at every card.",
-            "teacherNote": "Point at the odd card, but ask them to look at all of them first."
-          },
-          {
-            "type": "story",
-            "say": "An example can have the wrong label. That is different from a wobbly drawing. Ask what the maker meant, then check the label.",
-            "explainer": {
-              "term": "🕵️ An example can have the wrong label",
-              "text": "A wrong label is not the same as an unusual drawing.",
-              "diagram": "doodle-story-wrong-label"
-            },
-            "teacherNote": "This is a spare practice tray, not sabotage of a child's project."
-          }
-        ]
-      }
-    },
-    {
-      "id": "label-detectives",
-      "title": "The label detectives",
-      "stepType": "teach",
-      "track": "core",
-      "estimatedMinutes": 6,
-      "conceptIds": [
-        "label-is-a-choice"
-      ],
-      "instructions": "Find the pictures with mismatched labels. Move only the ones that need moving.",
-      "stageType": "teach",
-      "theory": {
-        "title": "The label detectives",
-        "body": "",
-        "beats": [
-          {
-            "type": "concept",
-            "say": "Each tray has a group name. Two cards sit in the wrong tray. Find them. Move only those.",
-            "explainer": {
-              "term": "🏷️ Each tray has a group name",
-              "text": "Find the pictures with mismatched labels.",
-              "points": [
-                "Read the tray name.",
-                "Compare the outline with the other tray."
-              ],
-              "diagram": "doodle-tray-names"
-            }
-          },
-          {
-            "type": "demo",
-            "interaction": "doodle-misplaced-cards",
-            "say": "Find the two misplaced cards. Move only those.",
-            "teacherNote": "The key is authored cards, not the model's predictions."
-          }
-        ]
-      },
-      "introducesConcept": "label-is-a-choice",
-      "facets": [
-        "check-the-label"
-      ],
-      "hints": [
-        "Read or listen to the tray name.",
-        "Compare this outline with the other group's examples."
-      ],
-      "teacherKey": {
-        "teaches": "A label detective moves only the cards whose label does not match the picture."
-      },
-      "teacherNote": "Keep the shapes unambiguous."
-    },
-    {
-      "id": "spare-repair",
-      "title": "Check a repair safely",
-      "stepType": "teach",
-      "track": "core",
-      "estimatedMinutes": 7,
-      "conceptIds": [
-        "label-is-a-choice"
-      ],
-      "instructions": "This spare collection has a known label mistake. Fix the label in the spare copy.",
-      "stageType": "teach",
-      "theory": {
-        "title": "Check a repair safely",
-        "body": "",
-        "beats": [
-          {
-            "type": "concept",
-            "say": "This spare collection has a known label mistake. Fix the label in the spare copy. Your own learner is not touched here.",
-            "explainer": {
-              "term": "🧰 A spare collection, not yours",
-              "text": "Fix the label in the spare copy. Notice what changed and what did not.",
-              "points": [
-                "Change the label, not the picture.",
-                "One field changes."
-              ],
-              "diagram": "doodle-spare-copy"
-            }
-          },
-          {
-            "type": "demo",
-            "interaction": "doodle-spare-repair",
-            "say": "Find the wrong label and fix only that one.",
-            "teacherNote": "A deterministic data audit first. No particular prediction change is promised."
-          }
-        ]
-      },
-      "facets": [
-        "check-the-label"
-      ],
-      "hints": [
-        "Find the triangle placed in the circle tray.",
-        "Which single field needs to change: picture, label or title?"
-      ],
-      "teacherKey": {
-        "teaches": "A label repair changes one field; a model result still needs a real test."
-      },
-      "teacherNote": "Do not modify the child's real model here."
-    },
-    {
-      "id": "wobbly-not-wrong",
-      "title": "Wobbly is not wrong",
-      "stepType": "teach",
-      "track": "core",
-      "estimatedMinutes": 3,
-      "teacherKey": {
-        "teaches": "A label is right when it matches what the maker meant. Untidy is not wrongly labelled."
-      },
-      "conceptIds": [
-        "label-is-a-choice"
-      ],
-      "instructions": "A wobbly triangle can still mean triangle.",
-      "stageType": "teach",
-      "theory": {
-        "title": "Wobbly is not wrong",
-        "body": "",
-        "beats": [
-          {
-            "type": "concept",
-            "say": "A wobbly triangle can still mean triangle. A neat drawing can have the wrong label. Ask about the intended group.",
-            "explainer": {
-              "term": "〰️ Wobbly is not wrong",
-              "text": "A wobbly triangle labelled TRIANGLE is right. A neat triangle labelled CIRCLE is wrong.",
-              "points": [
-                "Neatness does not decide the label.",
-                "Ask what the maker meant."
-              ],
-              "diagram": "doodle-wobbly-vs-neat"
-            }
-          },
-          {
-            "type": "question",
-            "caption": "A wobbly triangle is labelled TRIANGLE. Change it?",
-            "say": "A wobbly triangle is labelled TRIANGLE. Change it?",
-            "teacherNote": "Prevent tidy equals correct.",
-            "concept": "label-is-a-choice",
-            "level": "recognize",
-            "options": [
-              {
-                "label": "No, the label matches",
-                "correct": true,
-                "feedback": "Yes. Wobbly is not a wrong label."
-              },
-              {
-                "label": "Yes, it is messy",
-                "feedback": "Messy is not wrong. Ask what the maker meant."
-              },
-              {
-                "label": "Yes, label it CIRCLE",
-                "feedback": "It is a triangle. That would make the label wrong."
-              }
-            ],
-            "reveal": "Ask what the maker meant to draw. They meant a triangle, so TRIANGLE is right however shaky the lines are."
-          }
-        ]
-      },
-      "facets": [
-        "wobbly-not-wrong"
-      ]
-    },
-    {
-      "id": "audit-my-tray",
-      "title": "Check every card",
+      "id": "before",
+      "title": "Keep the before picture",
       "stepType": "practice",
       "track": "core",
-      "difficulty": "hard",
-      "estimatedMinutes": 12,
+      "estimatedMinutes": 3,
       "conceptIds": [
-        "label-is-a-choice",
-        "saving-vs-teaching"
+        "useful-variation",
+        "honest-record"
       ],
-      "instructions": "Look at each drawing you saved. Check the label against what you meant. Repair a real mismatch, or mark the tray checked. Then two fresh tests.",
+      "instructions": "Explore the idea. Then try it in Studio.",
       "stageType": "doodle",
+      "teacherKey": {
+        "teaches": "Fixed test card IDs and actual before-model ID; no retrospectively invented baseline."
+      },
+      "teacherNote": "Studio: record a baseline on selected held-out cards. Include a circle control as well as triangle challenge cards. Evidence: Fixed test card IDs and actual before-model ID; no retrospectively invented baseline.",
+      "theory": {
+        "title": "Keep the before picture",
+        "body": "",
+        "beats": [
+          {
+            "type": "story",
+            "activityLayout": true,
+            "image": "/tiny/doodle/beats/l5-inspect-before-repair.jpg",
+            "caption": "Concy asks you to investigate a new teaching idea."
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Keep a real before row",
+              "text": "Before changing anything, test and save the current answers.",
+              "diagram": "doodle-ref-l5-before-0"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Save the same pictures for later",
+              "text": "Include a triangle challenge and a circle check. Both stay out of the teaching trays.",
+              "diagram": "doodle-ref-l5-before-1"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "What if both answers match?",
+              "text": "Keep both matches. After teaching, check whether they still match.",
+              "diagram": "doodle-ref-l5-before-2"
+            }
+          }
+        ]
+      },
+      "quietWin": true,
       "stageConfig": {
-        "mode": "audit",
+        "mode": "fix",
+        "phase": "before",
         "classes": [
           {
             "id": "circle",
@@ -247,261 +102,882 @@
             "emoji": "🔺"
           }
         ],
-        "fresh": 2,
-        "k": 1
+        "k": 1,
+        "activityLayout": true
       },
-      "success": "Every training label reviewed, a truthful zero-or-more edit result, and two fresh tests on the active learner.",
-      "intendedSolution": "Tap Looks right or I meant for each card; Finish; two fresh tests. No change needed is a full result.",
-      "hints": [
-        "Say what you meant to draw before looking at the label.",
-        "An untidy drawing can still have the label you intended."
-      ],
-      "teacherKey": {
-        "teaches": "An audit checks every label against intent; a clean audit is real work."
-      },
-      "teacherNote": "The valid outcome can be no correction. Do not create an artificial defect so every child has a repair story.",
-      "theory": {
-        "title": "Check every card",
-        "body": "",
-        "beats": [
-          {
-            "type": "story",
-            "image": "/tiny/doodle/beats/l5-audit-my-tray.jpg",
-            "caption": "Check every card.",
-            "say": "Look at each card, one by one. Does its name say what you meant? Fix only a real mistake.",
-            "teacherNote": "A wobbly drawing with the right name is not a mistake."
-          },
-          {
-            "type": "demo",
-            "say": "Look at each drawing you saved. Does the label say what you meant? Repair a real mismatch, or say it looks right. Teach again only if something changed. Then test twice.",
-            "explainer": {
-              "term": "🔎 Your own tray",
-              "text": "Repair a real mismatch, or mark the tray checked. Teach again only if something changed.",
-              "diagram": "doodle-audit-row",
-              "points": [
-                "Checking every card one by one is called an audit."
-              ]
-            }
-          }
-        ]
-      },
-      "facets": [
-        "check-the-label",
-        "teach-again"
-      ]
+      "teachingMinutes": 1.5
     },
     {
-      "id": "teach-again-only-if",
-      "title": "Teach again or not?",
+      "id": "inspect-the-clue",
+      "title": "What might help?",
       "stepType": "teach",
       "track": "core",
       "estimatedMinutes": 4,
       "conceptIds": [
-        "saving-vs-teaching"
+        "useful-variation"
       ],
-      "instructions": "Teach again only when your collection changed.",
-      "stageType": "teach",
-      "theory": {
-        "title": "Teach again or not?",
-        "body": "",
-        "beats": [
+      "quietWin": true,
+      "instructions": "Explore the idea. Then try it in Studio.",
+      "teacherKey": {
+        "teaches": "Hypothesis tied to evidence, not “more is always better”."
+      },
+      "teacherNote": "Teacher-guided evidence discussion; child points to the proposed addition and relevant challenge. Evidence: Hypothesis tied to evidence, not “more is always better”.",
+      "stageType": "doodle",
+      "stageConfig": {
+        "mode": "practice",
+        "referenceActivity": "coverage",
+        "classes": [
           {
-            "type": "question",
-            "caption": "You changed a label. Now what?",
-            "say": "You changed a label. Now what?",
-            "teacherNote": "If a label changed, retrain and test.",
-            "concept": "saving-vs-teaching",
-            "level": "recognize",
-            "options": [
-              {
-                "label": "Teach again",
-                "correct": true,
-                "feedback": "Yes. A changed collection needs Teach."
-              },
-              {
-                "label": "Nothing, it updates itself",
-                "feedback": "Saved changes do nothing until Teach."
-              },
-              {
-                "label": "Start a brand new collection",
-                "feedback": "You do not need new cards. Just teach the fixed ones."
-              }
-            ],
-            "reveal": "The learner is built from your collection at the moment you press Teach. Change the collection, and it keeps the old version until you teach again."
+            "id": "circle",
+            "label": "Circle",
+            "emoji": "⭕"
           },
           {
-            "type": "question",
-            "caption": "You checked every card and changed nothing. Now what?",
-            "say": "You checked every card and changed nothing. Now what?",
-            "teacherNote": "Record audit, no label changes.",
-            "concept": "saving-vs-teaching",
-            "level": "apply",
-            "options": [
-              {
-                "label": "Keep the same learner",
-                "correct": true,
-                "feedback": "Yes. Nothing changed, so there is nothing to teach."
-              },
-              {
-                "label": "Teach again anyway",
-                "feedback": "The same cards make the same learner. Nothing would change."
-              },
-              {
-                "label": "Add a card so something changes",
-                "feedback": "Never add a card just to have something to do."
-              }
-            ],
-            "reveal": "Teaching again on an unchanged collection gives you exactly the same learner. A clean check is finished work."
+            "id": "triangle",
+            "label": "Triangle",
+            "emoji": "🔺"
           }
-        ]
+        ],
+        "activityLayout": true
       },
-      "facets": [
-        "teach-again"
-      ],
-      "teacherKey": {
-        "teaches": "Teach again only when the collection changed; unchanged data keeps the same learner."
-      },
-      "teacherNote": "Both outcomes are truthful studio work."
-    },
-    {
-      "id": "exit-check",
-      "title": "Show what you noticed",
-      "stepType": "checkpoint",
-      "track": "core",
-      "estimatedMinutes": 5,
-      "conceptIds": [
-        "label-is-a-choice",
-        "saving-vs-teaching"
-      ],
-      "instructions": "Three quick questions.",
-      "stageType": "teach",
-      "teacherKey": {
-        "teaches": "Label vs appearance; intent decides; a clean audit is complete."
-      },
-      "teacherNote": "Do not demand a technical theory of why a model was wrong.",
+      "teachingMinutes": 1.5,
       "theory": {
-        "title": "Show what you noticed",
+        "title": "What might help?",
         "body": "",
         "beats": [
           {
-            "type": "question",
-            "caption": "Which one has a wrong label?",
-            "say": "Which one has a wrong label?",
-            "teacherNote": "Point to the group name under each drawing.",
-            "concept": "label-is-a-choice",
-            "level": "recognize",
-            "options": [
-              {
-                "label": "A neat triangle labelled CIRCLE",
-                "correct": true,
-                "feedback": "Yes. The label does not match the group."
-              },
-              {
-                "label": "A wobbly triangle labelled TRIANGLE",
-                "feedback": "Wobbly is not wrong. The label matches."
-              },
-              {
-                "label": "A small circle labelled CIRCLE",
-                "feedback": "Small is still a circle. The label matches."
-              }
-            ],
-            "objective": "Tell a wrong label from a wobbly drawing",
-            "reveal": "A label is wrong when it names a different group from the one the maker meant. Untidy and small are not wrong."
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Compare tests with teaching pictures",
+              "text": "Look for a kind the teaching collection could use.",
+              "diagram": "doodle-ref-l5-inspect-the-clue-0"
+            }
           },
           {
-            "type": "question",
-            "caption": "You fixed one label. What must you do next?",
-            "say": "You fixed one label. What must you do next?",
-            "teacherNote": "Ask what the maker intended this drawing to be.",
-            "concept": "saving-vs-teaching",
-            "level": "recognize",
-            "options": [
-              {
-                "label": "Press Teach again",
-                "correct": true,
-                "feedback": "Yes. A changed collection needs teaching again."
-              },
-              {
-                "label": "Nothing, it updates itself",
-                "feedback": "No. The learner keeps the old version until you press Teach."
-              },
-              {
-                "label": "Draw four more cards",
-                "feedback": "You do not need new cards. You need to teach the fixed ones."
-              }
-            ],
-            "objective": "Say what decides a label",
-            "reveal": "The learner is built from your collection at the moment you press Teach. Change the collection and it keeps the old version until you teach again."
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Try a useful new kind",
+              "text": "A downward triangle still needs the name Triangle.",
+              "diagram": "doodle-ref-l5-inspect-the-clue-1"
+            }
           },
           {
-            "type": "question",
-            "caption": "A wobbly triangle is sitting in the TRIANGLE tray. What do you do?",
-            "say": "A wobbly triangle is sitting in the TRIANGLE tray. What do you do?",
-            "teacherNote": "Celebrate a clean audit equally with a correction.",
-            "concept": "label-is-a-choice",
-            "level": "apply",
-            "options": [
-              {
-                "label": "Leave it. The label matches.",
-                "correct": true,
-                "feedback": "Yes. Wobbly is not a wrong label."
-              },
-              {
-                "label": "Move it to the CIRCLE tray",
-                "feedback": "It is a triangle. Moving it would make the label wrong."
-              },
-              {
-                "label": "Take it out of the collection",
-                "feedback": "A wobbly example is still a real triangle, and useful."
-              }
-            ],
-            "objective": "Accept a clean audit as complete",
-            "reveal": "Ask what the maker meant to draw. They meant a triangle, so TRIANGLE is the right label, however shaky the lines are."
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "More copies are not a new kind",
+              "text": "Another upright copy may not help with a different direction.",
+              "diagram": "doodle-ref-l5-inspect-the-clue-2"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Make a testable idea",
+              "text": "“Teaching downward triangles might help.” We will check, not promise.",
+              "diagram": "doodle-ref-l5-inspect-the-clue-3"
+            }
           }
         ]
       }
     },
     {
-      "id": "checked-collection",
-      "title": "A checked collection",
-      "stepType": "celebrate",
+      "id": "paper-example-detectives",
+      "title": "Find the missing kind",
+      "stepType": "unplugged",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "useful-variation"
+      ],
+      "quietWin": true,
+      "instructions": "Put the screen aside. Use paper and a pencil.",
+      "teacherKey": {
+        "teaches": "Child keeps teaching additions distinct from the card reserved for checking."
+      },
+      "teacherNote": "Paper piles clearly marked Teaching and Testing. Teacher supplies cards for a solo learner. Evidence: Child keeps teaching additions distinct from the card reserved for checking.",
+      "stageType": "teach",
+      "theory": {
+        "title": "Find the missing kind",
+        "body": "",
+        "beats": [
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Paper example detectives",
+              "text": "Draw several upright triangles. Keep one downward test picture separate.",
+              "diagram": "doodle-ref-l5-paper-example-detectives-0"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Add a different teaching picture",
+              "text": "Draw another downward triangle. Name it Triangle. Do not copy the saved test.",
+              "diagram": "doodle-ref-l5-paper-example-detectives-1"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Keep two separate piles",
+              "text": "Teaching pictures in one pile. Saved tests in another. Explain to a partner or adult.",
+              "diagram": "doodle-ref-l5-paper-example-detectives-2"
+            }
+          }
+        ]
+      },
+      "handsOnOffScreen": {
+        "leaves": "Paper drawings and a checked picture comparison, kept for the teacher debrief."
+      }
+    },
+    {
+      "id": "plan-one-change",
+      "title": "Make a repair plan",
+      "stepType": "guided",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "useful-variation"
+      ],
+      "quietWin": true,
+      "instructions": "Explore the idea. Then try it in Studio.",
+      "teacherKey": {
+        "teaches": "Correct sequence. Ask the child to name what remains unchanged: the held-out test pictures."
+      },
+      "teacherNote": "Studio: sequence add labelled examples → Teach → rerun same tests → compare. Feedback describes why order matters. Evidence: Correct sequence plus identification of what remains unchanged.",
+      "stageType": "doodle",
+      "stageConfig": {
+        "mode": "practice",
+        "referenceActivity": "repair-order",
+        "classes": [
+          {
+            "id": "circle",
+            "label": "Circle",
+            "emoji": "⭕"
+          },
+          {
+            "id": "triangle",
+            "label": "Triangle",
+            "emoji": "🔺"
+          }
+        ],
+        "activityLayout": true
+      },
+      "teachingMinutes": 1.5,
+      "theory": {
+        "title": "Make a repair plan",
+        "body": "",
+        "beats": [
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Plan the investigation",
+              "text": "Add useful examples. Teach. Test the same pictures. Compare.",
+              "diagram": "doodle-ref-l5-plan-one-change-0"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Keep test pictures out of teaching",
+              "text": "Otherwise we would be testing a picture used to teach.",
+              "diagram": "doodle-ref-l5-plan-one-change-1"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Keep a circle check too",
+              "text": "A change might help triangles but hurt another result.",
+              "diagram": "doodle-ref-l5-plan-one-change-2"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Put your repair plan in order",
+              "text": "Build the four actions in Studio before changing the AI.",
+              "diagram": "doodle-ref-l5-plan-one-change-3"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "concy-quick-quiz",
+      "title": "Concy’s quick quiz",
+      "stepType": "checkpoint",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "conceptIds": [
+        "useful-variation",
+        "honest-record",
+        "teaching-example",
+        "saving-vs-teaching"
+      ],
+      "quietWin": true,
+      "instructions": "Answer 3 questions in LabConcepts.",
+      "teacherKey": {
+        "teaches": "Three checked answers."
+      },
+      "teacherNote": "Native LabConcepts quiz. Evidence: Three checked answers.",
+      "stageType": "teach",
+      "theory": {
+        "title": "Concy’s quick quiz",
+        "body": "",
+        "beats": [
+          {
+            "type": "question",
+            "concept": "useful-variation",
+            "level": "recognize",
+            "caption": "What do we record before changing the AI?",
+            "reveal": "A real before row gives us something to compare.",
+            "options": [
+              {
+                "label": "The current AI’s answers to our saved tests",
+                "correct": true,
+                "feedback": "Save the real answers now so you can compare after teaching."
+              },
+              {
+                "label": "Only the answers we hope it will give",
+                "correct": false,
+                "feedback": "Hoped-for answers are predictions. Record what the AI actually says."
+              },
+              {
+                "label": "Only the new teaching pictures",
+                "correct": false,
+                "feedback": "Keep those too, but before results need the current AI’s test answers."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "concept": "honest-record",
+            "level": "apply",
+            "caption": "Which new teaching card could help with downward triangles?",
+            "reveal": "Add the missing kind: a downward triangle, named Triangle.",
+            "options": [
+              {
+                "label": "More copies of the same upright card",
+                "correct": false,
+                "feedback": "Add the missing kind: a downward triangle, named Triangle."
+              },
+              {
+                "label": "A new downward triangle named Triangle",
+                "correct": true,
+                "feedback": "Add the missing kind: a downward triangle, named Triangle."
+              },
+              {
+                "label": "A downward triangle named Circle",
+                "correct": false,
+                "feedback": "Add the missing kind: a downward triangle, named Triangle."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "concept": "teaching-example",
+            "level": "apply",
+            "caption": "Which drawings should we compare after teaching?",
+            "reveal": "Keeping the test drawings the same makes the comparison meaningful.",
+            "options": [
+              {
+                "label": "Easier drawings instead",
+                "correct": false,
+                "feedback": "Keeping the test drawings the same makes the comparison meaningful."
+              },
+              {
+                "label": "Only brand-new replacements",
+                "correct": false,
+                "feedback": "Keeping the test drawings the same makes the comparison meaningful."
+              },
+              {
+                "label": "The same saved test drawings",
+                "correct": true,
+                "feedback": "Keeping the test drawings the same makes the comparison meaningful."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "teach-a-new-kind",
+      "title": "Add a useful new kind",
+      "stepType": "practice",
+      "track": "core",
+      "estimatedMinutes": 6,
+      "conceptIds": [
+        "useful-variation",
+        "teaching-example"
+      ],
+      "instructions": "Explore the idea. Then try it in Studio.",
+      "stageType": "doodle",
+      "teacherKey": {
+        "teaches": "Two new training card IDs; none equals a held-out test card ID."
+      },
+      "teacherNote": "Studio: existing kinds pack or child drawing with orientation confirmation. Track source honestly, require two additions this lesson, preserve circle examples. Evidence: Two new training card IDs; none equals a held-out test card ID.",
+      "theory": {
+        "title": "Add a useful new kind",
+        "body": "",
+        "beats": [
+          {
+            "type": "story",
+            "activityLayout": true,
+            "image": "/tiny/doodle/beats/l4-add-with-a-purpose.jpg",
+            "caption": "A new direction joins the teaching tray."
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Add two downward triangles",
+              "text": "Use Concy’s new cards, or draw your own clear examples.",
+              "diagram": "doodle-ref-l5-teach-a-new-kind-0"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Name each one Triangle",
+              "text": "Direction changes. The correct shape name stays the same.",
+              "diagram": "doodle-ref-l5-teach-a-new-kind-1"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Check your own drawing",
+              "text": "If it points up, take it back and try again.",
+              "diagram": "doodle-ref-l5-teach-a-new-kind-2"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Save now. Teach next.",
+              "text": "New cards alone do not update the AI.",
+              "diagram": "doodle-ref-l5-teach-a-new-kind-3"
+            }
+          }
+        ]
+      },
+      "quietWin": true,
+      "stageConfig": {
+        "mode": "learn",
+        "teach": false,
+        "minPerClass": 1,
+        "kinds": {
+          "pack": "doodle-l5-kinds",
+          "need": 2,
+          "classId": "triangle",
+          "label": "upside-down triangles"
+        },
+        "confirmAdd": {
+          "classId": "triangle",
+          "question": "Does it point down?",
+          "yes": "▽ Yes, down",
+          "no": "△ No, up", "direction": "down"
+        },
+        "classes": [
+          {
+            "id": "circle",
+            "label": "Circle",
+            "emoji": "⭕"
+          },
+          {
+            "id": "triangle",
+            "label": "Triangle",
+            "emoji": "🔺"
+          }
+        ],
+        "k": 1,
+        "activityLayout": true
+      },
+      "teachingMinutes": 1.5
+    },
+    {
+      "id": "repair-the-missing-teach",
+      "title": "Debug the missing step",
+      "stepType": "debug",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "conceptIds": [
+        "useful-variation"
+      ],
+      "quietWin": true,
+      "instructions": "Explore the idea. Then try it in Studio.",
+      "teacherKey": {
+        "teaches": "Corrects a workflow mistake; actual retraining happens in the next dedicated step."
+      },
+      "teacherNote": "Studio: repair the sequence; confirm the model must use the changed collection. Practice action does not secretly retrain the real model. Evidence: Corrects a workflow mistake; actual retraining happens in the next dedicated step.",
+      "stageType": "doodle",
+      "stageConfig": {
+        "mode": "practice",
+        "referenceActivity": "missing-teach",
+        "classes": [
+          {
+            "id": "circle",
+            "label": "Circle",
+            "emoji": "⭕"
+          },
+          {
+            "id": "triangle",
+            "label": "Triangle",
+            "emoji": "🔺"
+          }
+        ],
+        "activityLayout": true
+      },
+      "teachingMinutes": 1.5,
+      "theory": {
+        "title": "Debug the missing step",
+        "body": "",
+        "beats": [
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "This practice plan missed something",
+              "text": "New examples were added. Then someone pressed Guess.",
+              "diagram": "doodle-ref-l5-repair-the-missing-teach-0"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "The old AI is still answering",
+              "text": "Saving cards did not teach the new examples.",
+              "diagram": "doodle-ref-l5-repair-the-missing-teach-1"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Repair and check the order",
+              "text": "Put Teach after adding examples and before testing.",
+              "diagram": "doodle-ref-l5-repair-the-missing-teach-2"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "teach-again",
+      "title": "Teach the new examples",
+      "stepType": "practice",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "conceptIds": [
+        "saving-vs-teaching",
+        "useful-variation"
+      ],
+      "instructions": "Explore the idea. Then try it in Studio.",
+      "stageType": "doodle",
+      "teacherKey": {
+        "teaches": "New model contains the additions; no Teach-button animation without actual model creation."
+      },
+      "teacherNote": "Studio: existing real Teach action, dataset snapshot and new model ID. Evidence: New model contains the additions; no Teach-button animation without actual model creation.",
+      "theory": {
+        "title": "Teach the new examples",
+        "body": "",
+        "beats": [
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Teach the changed collection",
+              "text": "The updated AI needs the old cards and the useful new kind.",
+              "diagram": "doodle-ref-l5-teach-again-0"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Keep the before and after results",
+              "text": "Your before answers stay saved. Teach updates the AI from the changed collection.",
+              "diagram": "doodle-ref-l5-teach-again-1"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Ready for the same tests",
+              "text": "Press Teach in Studio. Then we can compare.",
+              "diagram": "doodle-ref-l5-teach-again-2"
+            }
+          }
+        ]
+      },
+      "quietWin": true,
+      "stageConfig": {
+        "mode": "learn",
+        "minPerClass": 1,
+        "classes": [
+          {
+            "id": "circle",
+            "label": "Circle",
+            "emoji": "⭕"
+          },
+          {
+            "id": "triangle",
+            "label": "Triangle",
+            "emoji": "🔺"
+          }
+        ],
+        "k": 1,
+        "activityLayout": true,
+        "extendCurrent": true
+      },
+      "teachingMinutes": 1.5
+    },
+    {
+      "id": "after",
+      "title": "Test the same drawings",
+      "stepType": "practice",
       "track": "core",
       "estimatedMinutes": 5,
       "conceptIds": [
-        "label-is-a-choice"
+        "useful-variation",
+        "honest-record"
       ],
-      "instructions": "Saved.",
+      "instructions": "Explore the idea. Then try it in Studio.",
+      "stageType": "doodle",
+      "teacherKey": {
+        "teaches": "Before/after retain same card IDs and different model versions. Record improvements and any regressions."
+      },
+      "teacherNote": "Studio: actual after row. Mismatch→match can receive “Matched this time”; unchanged success is not “fixed”. Still wrong stays visible. Allow a bounded further attempt, not endless retries. Evidence: Before/after retain same card IDs and different model versions. Record improvements and any regressions.",
+      "theory": {
+        "title": "Test the same drawings",
+        "body": "",
+        "beats": [
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Same pictures. Updated AI.",
+              "text": "Test the exact saved before pictures again.",
+              "diagram": "doodle-ref-l5-after-0"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Compare each result honestly",
+              "text": "A mismatch becoming a match improved. A match becoming a mismatch got worse.",
+              "diagram": "doodle-ref-l5-after-1"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Every outcome tells us something",
+              "text": "Still tricky? Keep it. All matched before? Check they still do.",
+              "diagram": "doodle-ref-l5-after-2"
+            }
+          }
+        ]
+      },
+      "quietWin": true,
+      "stageConfig": {
+        "mode": "fix",
+        "phase": "after",
+        "beforeTask": "before",
+        "classes": [
+          {
+            "id": "circle",
+            "label": "Circle",
+            "emoji": "⭕"
+          },
+          {
+            "id": "triangle",
+            "label": "Triangle",
+            "emoji": "🔺"
+          }
+        ],
+        "k": 1,
+        "activityLayout": true
+      },
+      "teachingMinutes": 1.5
+    },
+    {
+      "id": "explain-the-change",
+      "title": "Tell the repair story",
+      "stepType": "reflect",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "conceptIds": [
+        "useful-variation"
+      ],
+      "quietWin": true,
+      "instructions": "Explore the idea. Then try it in Studio.",
+      "teacherNote": "Studio: choose an evidence column, describe the change and its observed result. If still tricky, propose a next check. Evidence: Child can explain both intervention and evidence; no fixed-forever claim.",
+      "stageType": "doodle",
+      "stageConfig": {
+        "mode": "practice",
+        "referenceActivity": "repair-story",
+        "classes": [
+          {
+            "id": "circle",
+            "label": "Circle",
+            "emoji": "⭕"
+          },
+          {
+            "id": "triangle",
+            "label": "Triangle",
+            "emoji": "🔺"
+          }
+        ],
+        "activityLayout": true
+      },
+      "teachingMinutes": 1.5,
+      "theory": {
+        "title": "Tell the repair story",
+        "body": "",
+        "beats": [
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Tell the investigation story",
+              "text": "What did you add? What changed in the saved results?",
+              "diagram": "doodle-ref-l5-explain-the-change-0"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "One improvement is not a promise",
+              "text": "Say what changed, or stayed the same, for each drawing.",
+              "diagram": "doodle-ref-l5-explain-the-change-1"
+            }
+          },
+          {
+            "type": "concept",
+            "activityLayout": true,
+            "explainer": {
+              "term": "Share your real results",
+              "text": "Choose a comparison in Studio and explain it.",
+              "diagram": "doodle-ref-l5-explain-the-change-2"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "quick-check",
+      "title": "Final check",
+      "stepType": "checkpoint",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "useful-variation",
+        "honest-record",
+        "teaching-example",
+        "saving-vs-teaching"
+      ],
+      "instructions": "Answer 5 questions in LabConcepts.",
+      "stageType": "teach",
+      "teacherKey": {
+        "teaches": "Five checked answers."
+      },
+      "teacherNote": "Native LabConcepts quiz. Evidence: Five checked answers.",
+      "theory": {
+        "title": "Final check",
+        "body": "",
+        "beats": [
+          {
+            "type": "question",
+            "concept": "useful-variation",
+            "level": "recognize",
+            "caption": "You added teaching examples. What must happen before testing the updated AI?",
+            "reveal": "Teach creates the updated AI from the changed examples.",
+            "options": [
+              {
+                "label": "Press Teach",
+                "correct": true,
+                "feedback": "Teach creates the updated AI from the changed examples."
+              },
+              {
+                "label": "Only close the tray",
+                "correct": false,
+                "feedback": "Teach creates the updated AI from the changed examples."
+              },
+              {
+                "label": "Change the test names",
+                "correct": false,
+                "feedback": "Teach creates the updated AI from the changed examples."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "concept": "honest-record",
+            "level": "apply",
+            "caption": "Why keep test cards out of the teaching collection?",
+            "reveal": "Keep a separate check on the teaching change.",
+            "options": [
+              {
+                "label": "They would use too much colour",
+                "correct": false,
+                "feedback": "Keep a separate check on the teaching change."
+              },
+              {
+                "label": "To check drawings not used to teach",
+                "correct": true,
+                "feedback": "Keep a separate check on the teaching change."
+              },
+              {
+                "label": "Because test cards have no shape",
+                "correct": false,
+                "feedback": "Keep a separate check on the teaching change."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "concept": "teaching-example",
+            "level": "apply",
+            "caption": "Before: Circle for a triangle. After: Triangle for that same drawing. What does it show?",
+            "reveal": "This drawing matched after the change.",
+            "options": [
+              {
+                "label": "Every future answer is right",
+                "correct": false,
+                "feedback": "This drawing matched after the change."
+              },
+              {
+                "label": "Nothing changed",
+                "correct": false,
+                "feedback": "This drawing matched after the change."
+              },
+              {
+                "label": "This drawing matched after the change",
+                "correct": true,
+                "feedback": "This drawing matched after the change."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "concept": "saving-vs-teaching",
+            "level": "apply",
+            "caption": "One test still differs after teaching. What should you do?",
+            "reveal": "An honest remaining problem tells us what still needs work.",
+            "options": [
+              {
+                "label": "Keep that result and investigate it",
+                "correct": true,
+                "feedback": "An honest remaining problem tells us what still needs work."
+              },
+              {
+                "label": "Stamp every card fixed",
+                "correct": false,
+                "feedback": "An honest remaining problem tells us what still needs work."
+              },
+              {
+                "label": "Erase the before row",
+                "correct": false,
+                "feedback": "An honest remaining problem tells us what still needs work."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "concept": "useful-variation",
+            "level": "apply",
+            "caption": "Why also retest a circle that matched before?",
+            "reveal": "A helpful change for one kind should also be checked against previous successes.",
+            "options": [
+              {
+                "label": "To teach another circle by testing",
+                "correct": false,
+                "feedback": "Testing does not teach. We are checking a previously matching result."
+              },
+              {
+                "label": "To check whether it still matches",
+                "correct": true,
+                "feedback": "The change may affect other shapes too. Check the earlier circle success."
+              },
+              {
+                "label": "To replace the triangle test",
+                "correct": false,
+                "feedback": "Keep both tests. They check different effects of the same change."
+              }
+            ]
+          }
+        ]
+      },
+      "quietWin": true
+    },
+    {
+      "id": "you-fixed-it",
+      "title": "What we learned",
+      "stepType": "celebrate",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "conceptIds": [
+        "useful-variation",
+        "honest-record"
+      ],
+      "instructions": "Show what you learned. Share your next question.",
       "stageType": "teach",
       "quietWin": true,
-      "teacherNote": "Celebrate a clean audit equally with an actual correction.",
+      "teacherNote": "LabConcepts ending, conditional success wording. Evidence: Parent-visible evidence of a repair process and its limits.",
       "theory": {
-        "title": "A checked collection",
+        "title": "What we learned",
         "body": "",
         "beats": [
           {
             "type": "story",
             "image": "/tiny/doodle/beats/l5-checked-collection.jpg",
-            "caption": "A checked collection!",
-            "say": "You looked at every card. Now you know your trays say what you meant.",
-            "teacherNote": "Checking and changing nothing is real work too. Say so."
+            "caption": "You kept the results before and after teaching.",
+            "activityLayout": true
           },
           {
-            "type": "celebrate",
-            "say": "You checked before changing. Your record says exactly what you found. Changed, or checked and clean. Both are real work.",
+            "type": "recap",
+            "activityLayout": true,
             "explainer": {
-              "term": "🎉 You checked before changing",
-              "text": "Your record says exactly what you found.",
-              "diagram": "doodle-made-l5"
+              "term": "Did our teaching change help on the same test drawings?",
+              "text": "Explain using your real work.",
+              "diagram": "doodle-ref-l5-reflect"
             }
           },
           {
-            "type": "cliffhanger",
-            "say": "Next time we try drawings beyond our two groups. What does the learner say to a cloud?",
+            "type": "recap",
+            "activityLayout": true,
             "explainer": {
-              "term": "➡️ Next time",
-              "text": "We try drawings beyond our two groups.",
-              "diagram": "doodle-next-l5"
+              "term": "Look what you can do now!",
+              "text": "Three skills to share.",
+              "diagram": "doodle-ref-l5-recap"
             }
+          },
+          {
+            "type": "story",
+            "image": "/tiny/doodle/beats/l5-audit-my-tray.jpg",
+            "caption": "Next: what if a teaching picture has the wrong name?",
+            "activityLayout": true
           }
         ]
       }

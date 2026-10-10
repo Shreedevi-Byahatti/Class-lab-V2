@@ -59,28 +59,41 @@ function requirePair(publicPath, where) {
   }
 }
 
-// 1 · the slide decks. L1/L2 spell each path out; L3-L10 derive it in deck(),
-//     so we reproduce that derivation rather than trusting a literal.
+// 1 · the slide decks. Rewritten lessons (redesign Part B) spell out a 3-slide
+//     RoboSlide[] with chosen pictures; the legacy lessons still derive five
+//     paths in deck(), so we reproduce that derivation rather than trust a literal.
 const seen = new Map();
+const expectSlides = new Map();
 for (const f of SLIDES) {
   const src = readFileSync(join(ROOT, "client", "src", "data", "projects", f), "utf8");
-  for (const m of src.matchAll(/image:\s*"(\/tiny\/doodle\/[^"]+)"/g)) {
-    const [, p] = m;
-    const key = p.match(/(l\d+)-\d+\./)?.[1];
-    seen.set(key, (seen.get(key) ?? 0) + 1);
-    requirePair(p, `${f} literal`);
+  for (const m of src.matchAll(/export const DOODLE_(L\d+)_SLIDES(?::\s*RoboSlide\[\])?\s*=\s*\[([\s\S]*?)\n\];/g)) {
+    const [, konst, body] = m;
+    const key = konst.toLowerCase();
+    const paths = [...body.matchAll(/image:\s*"(\/tiny\/doodle\/[^"]+)"/g)].map((x) => x[1]);
+    seen.set(key, (seen.get(key) ?? 0) + paths.length);
+    expectSlides.set(key, 3);
+    paths.forEach((p, i) => requirePair(p, `${f} ${konst} slide ${i + 1}`));
   }
   for (const m of src.matchAll(/DOODLE_(L\d+)_SLIDES = deck\("(l\d+)",\s*\[([\s\S]*?)\n\],/g)) {
     const [, konst, key, rows] = m;
     if (konst.toLowerCase() !== key) errors.push(`${f}: DOODLE_${konst}_SLIDES is keyed "${key}" — art would land under the wrong lesson`);
     const n = (rows.match(/^\s*\["/gm) ?? []).length;
     seen.set(key, (seen.get(key) ?? 0) + n);
+    expectSlides.set(key, 5);
     for (let i = 1; i <= n; i++) requirePair(`/tiny/doodle/${key}-${i}.jpg`, `${f} ${konst} slide ${i}`);
   }
 }
 for (let i = 1; i <= 10; i++) {
-  const got = seen.get(`l${i}`) ?? 0;
-  if (got !== 5) errors.push(`lesson l${i}: found ${got} slide image(s), expected 5`);
+  const got = seen.get(`l${i}`) ?? 0, want = expectSlides.get(`l${i}`) ?? 5;
+  if (got !== want) errors.push(`lesson l${i}: found ${got} slide image(s), expected ${want}`);
+}
+
+// 1b · Concy: the bench draws her from two fixed paths (ConcySays in
+//      DoodleBenchKit.tsx), and a lesson's `mentor.image` names one of them.
+for (const p of ["/tiny/doodle/concy.webp", "/tiny/doodle/concy-wave.webp"]) requirePair(p, "ConcySays");
+for (const id of LESSONS) {
+  const json = JSON.parse(readFileSync(join(ROOT, "client", "src", "data", "projects", `${id}.json`), "utf8"));
+  if (json.mentor?.image) requirePair(json.mentor.image, `${id} mentor`);
 }
 
 // 2 · lesson thumbnails — the module and Projects cards.
@@ -136,6 +149,17 @@ for (const id of LESSONS) {
   }
 }
 
+// Mid-rewrite only (like WAIVED_DURING_REWRITE in vocabulary-check.mjs): art
+// the rewritten L1-L9 stopped using, kept until L10 is designed (it may reuse
+// it: the Expo pictures). When the
+// last lesson is rewritten, delete what is still unused and empty this list.
+const KEPT_FOR_REWRITE = [
+  /^l[1-9]-\d\.(jpg|webp)$/,           // the legacy 5-slide decks of L1-L9
+  /^l[1-9]-\d-tile\.webp$/,             // the old covers' tiles (L6-L9)
+  /^beats\/l[1-9]-[a-z-]+\.(jpg|webp)$/, // in-lesson pictures from the legacy L1-L9
+];
+const keptForRewrite = (shown) => KEPT_FOR_REWRITE.some((re) => re.test(shown));
+
 // 3 · orphans — art we pay to generate but nothing shows. The two sub-folders
 //     are walked too; a folder itself is not an orphan.
 for (const dir of [ART_DIR, join(ART_DIR, "beats"), join(ART_DIR, "worlds")]) {
@@ -145,7 +169,7 @@ for (const dir of [ART_DIR, join(ART_DIR, "beats"), join(ART_DIR, "worlds")]) {
     if (name === ".DS_Store" || statSync(full).isDirectory()) continue;
     const shown = full.slice(ART_DIR.length + 1);
     if (/\.png$/i.test(name)) errors.push(`${shown}: raw .png left in public — optimize drops these (pnpm art:doodle / art:doodle-lesson)`);
-    else if (!referenced.has(full)) errors.push(`${shown}: on disk but referenced by nothing`);
+    else if (!referenced.has(full) && !keptForRewrite(shown)) errors.push(`${shown}: on disk but referenced by nothing`);
   }
 }
 

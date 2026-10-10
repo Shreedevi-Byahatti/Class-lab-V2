@@ -466,7 +466,7 @@ const EveryoneDrawsDifferently = () => (
         <Doodle key={i} kind="triangle" rot={r} size={50} />
       ))}
     </Row>
-    <Cap text="People do not draw the same way. A triangle on its point is still a triangle." />
+    <Cap text="People draw in many ways. Upside down is still a triangle." />
   </Fig>
 );
 

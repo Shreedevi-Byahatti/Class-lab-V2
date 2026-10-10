@@ -110,11 +110,12 @@ export function DrawPad({ strokes, onChange, onStrokeStart, strokeWidth = PAD_ST
 }
 
 /** Small pill buttons that belong under every pad: Undo · Clear. */
-export function DrawPadControls({ strokes, onChange, disabled }: { strokes: Stroke[]; onChange: (s: Stroke[]) => void; disabled?: boolean }) {
+/** `vertical` stacks Undo over Clear, for a narrow board that sets them beside the pad. */
+export function DrawPadControls({ strokes, onChange, disabled, vertical }: { strokes: Stroke[]; onChange: (s: Stroke[]) => void; disabled?: boolean; vertical?: boolean }) {
   const pill: React.CSSProperties = { minHeight: 44, minWidth: 72, padding: "0 14px", borderRadius: 999, fontWeight: 800, fontSize: 14, border: "2px solid #e0d7c2", background: "#fff", color: "#5b5372", cursor: "pointer" };
   const empty = strokes.length === 0 || !!disabled;
   return (
-    <div className="flex items-center gap-2">
+    <div className={`flex ${vertical ? "flex-col items-stretch" : "items-center"} gap-2`}>
       <button type="button" style={{ ...pill, opacity: empty ? 0.5 : 1 }} disabled={empty} onClick={() => onChange(strokes.slice(0, -1))} aria-label="Undo the last line">↩️ Undo</button>
       <button type="button" style={{ ...pill, opacity: empty ? 0.5 : 1 }} disabled={empty} onClick={() => onChange([])} aria-label="Clear the drawing">🧽 Clear</button>
     </div>

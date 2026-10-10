@@ -22,12 +22,14 @@ import l3 from "@/data/projects/doodle-l3-tester.json";
 import l4 from "@/data/projects/doodle-l4-which-way-up.json";
 import l5 from "@/data/projects/doodle-l5-mixed-up-tray.json";
 import l6 from "@/data/projects/doodle-l6-mystery.json";
+import l7 from "@/data/projects/doodle-l7-make-it-do.json";
+import l9 from "@/data/projects/doodle-l9-ready-for-guests.json";
 
 type Lesson = { id: string; title: string; tasks: Array<Record<string, unknown>> };
-const LESSONS = [l1, l2, l3, l4, l5, l6] as unknown as Lesson[];
+const LESSONS = [l1, l2, l3, l4, l5, l6, l7, l9] as unknown as Lesson[];
 const STEPS = LESSONS.flatMap((L, li) =>
   L.tasks.filter((t) => t.stageType === "doodle").map((t) => ({
-    id: t.id as string, lesson: L.id, n: li + 1, title: `L${li + 1} · ${t.title as string}`,
+    id: t.id as string, lesson: L.id, n: Number(/doodle-l(\d+)/.exec(L.id)?.[1] ?? li + 1), title: `L${/doodle-l(\d+)/.exec(L.id)?.[1] ?? li + 1} · ${t.title as string}`,
     goal: t.instructions as string | undefined, config: t.stageConfig,
   })),
 );

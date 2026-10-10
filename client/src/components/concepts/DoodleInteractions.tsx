@@ -1,14 +1,15 @@
+import { PlayPrompt } from "@/lib/blockly/stages/DoodlePlay";
 /**
  * Teach the Machine (Grades 1–2) — the tap puzzles that sit inside the
  * LabConcepts beats. Every one is DETERMINISTIC (authored cards, an explicit
  * key, a "Practice puzzle" badge) and never pretends to be the live model.
  * Registered in ConceptBeats' ALL_INTERACTIONS by id (`interaction: "<id>"`).
  *
- *   doodle-two-jobs-sort   L1 · four cards → "Written steps" or "Labelled examples"
+ *   doodle-two-jobs-sort   L1 · four cards → "Steps to do" or "Pictures with names"
  *   doodle-match-judge     L1 · three (drawing, guess) cards → matched / did not
  *   doodle-maker-brief     L1 · "I draw … / My world does …" (saved to the ledger)
  *   doodle-guest-question  L1 · pick the question your guest asked (saved)
- *   doodle-shape-sort      L2 · six cards → CIRCLE / TRIANGLE trays (shape, not size)
+ *   doodle-shape-sort      L2 · six cards → ⭕ Circle / 🔺 Triangle trays (shape, not size)
  *   doodle-pair-up         L2 · a drawing + its name = one teaching example
  *   doodle-wake-up         L2 · saved is not taught: press Teach, watch it wake
  *
@@ -76,25 +77,13 @@ const JOB_CARDS: JobCard[] = [
 ];
 function TwoJobsSort({ onDone }: Props) {
   const s = useSort(JOB_CARDS, (c) => c.kind, onDone);
-  const bin = (id: "steps" | "examples", title: string, emoji: string) => (
-    <button type="button" onClick={() => s.place(id, "Does this card tell an action, or show a picture group?")} style={{ ...CARD, flex: 1, minWidth: 150, minHeight: 110, textAlign: "left", cursor: "pointer", borderColor: s.picked ? "#a78bfa" : "#e9e2f7" }} aria-label={`Put the card in ${title}`}>
-      <div style={{ fontWeight: 900, color: INK }}>{emoji} {title}</div>
-      <div className="flex flex-wrap gap-1" style={{ marginTop: 6 }}>{JOB_CARDS.filter((c) => s.placed[c.id] === id).map((c) => <div key={c.id} style={{ padding: "4px 6px", borderRadius: 8, background: "#f3ecff" }}>{c.render()}</div>)}</div>
-    </button>
-  );
-  return (
-    <div className="h-full w-full flex flex-col gap-3 p-3" style={{ overflow: "auto" }}>
-      <div className="flex items-center gap-2 flex-wrap">{PRACTICE}<span style={{ fontWeight: 800, color: MUTED }}>Tap a card. Then tap where it goes.</span></div>
-      <div className="flex flex-wrap gap-2">
-        {JOB_CARDS.filter((c) => !s.placed[c.id]).map((c) => (
-          <button type="button" key={c.id} aria-label={c.label} onClick={() => s.setPicked(c.id)} style={{ ...CARD, cursor: "pointer", minHeight: 56, borderColor: s.picked === c.id ? "#7c3aed" : "#e9e2f7", boxShadow: s.picked === c.id ? "0 0 0 3px #ddd0f5" : "none" }}>{c.render()}</button>
-        ))}
-      </div>
-      <div className="flex gap-3 flex-wrap">{bin("steps", "Written steps", "➡️")}{bin("examples", "Labelled examples", "🏷️")}</div>
-      {s.done ? <div style={{ fontWeight: 900, color: "#065f46" }}>You found two ways people guide a tool.</div>
-        : s.note ? <div role="status" style={{ fontWeight: 800, color: "#9a3412" }}>{s.note}</div> : null}
-    </div>
-  );
+  const bin = (id: "steps" | "examples", title: string, emoji: string) => <button type="button" className={`sort-bin ${id} ${s.picked ? "awaiting-tap" : ""}`} onClick={() => s.place(id, "Look again. Steps, or pictures?")} aria-label={`Put the card in ${title}`}><div className="sort-bin-title"><span aria-hidden>{emoji}</span><strong>{id === "steps" ? "Do these steps" : "Learn from pictures"}</strong></div><div className="sort-bin-cards">{JOB_CARDS.filter(c=>s.placed[c.id]===id).map(c=><div key={c.id}>{c.render()}</div>)}</div></button>;
+  return <div className="play-stage sort-game">
+    <PlayPrompt done={Object.keys(s.placed).length} total={JOB_CARDS.length}>{s.done ? "You sorted them!" : s.picked ? "Now tap a tray" : "Tap a card"}</PlayPrompt>
+    {!s.done && <div className="sort-cards">{JOB_CARDS.map(c=><button type="button" key={c.id} aria-label={c.label} disabled={!!s.placed[c.id]} className={s.picked===c.id ? "is-picked" : !s.picked && !Object.keys(s.placed).length && c === JOB_CARDS[0] ? "tap-cue" : ""} onClick={()=>s.setPicked(c.id)} style={{visibility:s.placed[c.id] ? "hidden" : "visible"}}>{c.render()}</button>)}</div>}
+    <div className="sort-bins">{bin("steps","Steps to do","👣")}{bin("examples","Pictures with names","🖼️")}</div>
+    {s.note && !s.done && <div className="sort-note" role="status">{s.note}</div>}
+  </div>;
 }
 
 /* ── L1 · match judge ───────────────────────────────────────────────────── */
@@ -200,19 +189,19 @@ const SHAPE_CARDS: ShapeCard[] = [
 function ShapeSort({ onDone }: Props) {
   const s = useSort(SHAPE_CARDS, (c) => c.cls, onDone);
   const tray = (cls: "circle" | "triangle", title: string) => (
-    <button type="button" onClick={() => s.place(cls, "Check the shape, not its size or where it sits.")} aria-label={`Put the card in the ${title} tray`} style={{ ...CARD, flex: 1, minWidth: 160, minHeight: 100, textAlign: "left", cursor: "pointer", borderColor: s.picked ? "#a78bfa" : "#e9e2f7" }}>
+    <button type="button" onClick={() => s.place(cls, "Look at the shape. Which tray?")} aria-label={`Put the card in the ${title} tray`} style={{ ...CARD, flex: 1, minWidth: 160, minHeight: 100, textAlign: "left", cursor: "pointer", borderColor: s.picked ? "#a78bfa" : "#e9e2f7" }}>
       <div style={{ fontWeight: 900, color: INK }}>{title} tray</div>
       <div className="flex flex-wrap gap-1" style={{ marginTop: 6 }}>{SHAPE_CARDS.filter((c) => s.placed[c.id] === cls).map((c) => <Thumb key={c.id} doodle={c.doodle} size={44} ring="#a7f3d0" />)}</div>
     </button>
   );
   return (
     <div className="h-full w-full flex flex-col gap-3 p-3" style={{ overflow: "auto" }}>
-      <div className="flex items-center gap-2 flex-wrap">{PRACTICE}<span style={{ fontWeight: 800, color: MUTED }}>Put each picture with its group. Tap a card, then tap a tray.</span></div>
+      <div className="flex items-center gap-2 flex-wrap">{PRACTICE}<span style={{ fontWeight: 800, color: MUTED }}>Tap a picture. Then tap its tray.</span></div>
       <div className="flex flex-wrap gap-2">
         {SHAPE_CARDS.filter((c) => !s.placed[c.id]).map((c) => <button type="button" key={c.id} aria-label={c.name} onClick={() => s.setPicked(c.id)} style={{ background: "none", border: "none", padding: 0, cursor: "pointer" }}><Thumb doodle={c.doodle} size={64} ring={s.picked === c.id ? "#7c3aed" : undefined} /></button>)}
       </div>
-      <div className="flex gap-3 flex-wrap">{tray("circle", "⭕ CIRCLE")}{tray("triangle", "🔺 TRIANGLE")}</div>
-      {s.done ? <div style={{ fontWeight: 900, color: "#065f46" }}>The label tells the group. Big or small, a circle is a circle.</div>
+      <div className="flex gap-3 flex-wrap">{tray("circle", "⭕ Circle")}{tray("triangle", "🔺 Triangle")}</div>
+      {s.done ? <div style={{ fontWeight: 900, color: "#065f46" }}>All in the right trays! Big or small, a circle is a circle.</div>
         : s.note ? <div role="status" style={{ fontWeight: 800, color: "#9a3412" }}>{s.note}</div> : null}
     </div>
   );

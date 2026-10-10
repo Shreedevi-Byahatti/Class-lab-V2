@@ -1343,29 +1343,60 @@
     "id": "doodle-l1-two-jobs",
     "tasks": [
       {
-        "id": "the-invitation",
+        "id": "steps-or-pictures",
         "conceptIds": [
-          "steps-vs-examples"
+          "teaching-example"
         ]
       },
       {
-        "id": "two-jobs",
+        "id": "paper-picture-partners",
         "conceptIds": [
-          "steps-vs-examples"
+          "teaching-example"
+        ]
+      },
+      {
+        "id": "what-is-ai",
+        "conceptIds": [
+          "teaching-example"
+        ]
+      },
+      {
+        "id": "ai-has-a-job",
+        "conceptIds": [
+          "teaching-example"
+        ]
+      },
+      {
+        "id": "make-a-prediction",
+        "conceptIds": [
+          "teaching-example"
+        ]
+      },
+      {
+        "id": "follow-a-real-guess",
+        "conceptIds": [
+          "teaching-example"
+        ]
+      },
+      {
+        "id": "halfway-check",
+        "conceptIds": [
+          "teaching-example",
+          "predict-then-run"
+        ]
+      },
+      {
+        "id": "check-a-real-mistake",
+        "conceptIds": [
+          "teaching-example"
         ]
       },
       {
         "id": "meet-the-picture-learner",
         "conceptIds": [
-          "steps-vs-examples",
+          "teaching-example",
           "guess-then-check",
           "predict-then-run"
-        ]
-      },
-      {
-        "id": "still-a-guess",
-        "conceptIds": [
-          "guess-then-check"
         ]
       },
       {
@@ -1376,29 +1407,22 @@
         ]
       },
       {
-        "id": "maker-brief",
+        "id": "tricky-list",
         "conceptIds": [
           "guess-then-check"
         ]
       },
       {
-        "id": "show-a-guest",
+        "id": "final-check",
         "conceptIds": [
-          "guess-then-check"
-        ]
-      },
-      {
-        "id": "exit-check",
-        "conceptIds": [
+          "teaching-example",
           "guess-then-check",
-          "predict-then-run",
-          "steps-vs-examples"
+          "predict-then-run"
         ]
       },
       {
-        "id": "studio-begun",
+        "id": "you-are-the-checker",
         "conceptIds": [
-          "steps-vs-examples",
           "guess-then-check"
         ]
       }
@@ -1451,8 +1475,7 @@
       {
         "id": "final-visitor-test",
         "conceptIds": [
-          "guess-then-check",
-          "clear-directions"
+          "guess-then-check"
         ]
       },
       {
@@ -1489,55 +1512,74 @@
     "id": "doodle-l2-teach-it",
     "tasks": [
       {
-        "id": "your-examples",
+        "id": "picture-and-name",
         "conceptIds": [
           "teaching-example"
         ]
       },
       {
-        "id": "sort-the-cards",
+        "id": "paper-teaching-cards",
         "conceptIds": [
           "teaching-example"
         ]
       },
       {
-        "id": "draw-two-and-two",
+        "id": "repair-a-label",
         "conceptIds": [
           "teaching-example"
         ]
       },
       {
-        "id": "look-before-teaching",
+        "id": "draw-teaching-cards",
         "conceptIds": [
-          "saving-vs-teaching"
+          "teaching-example"
         ]
       },
       {
-        "id": "four-and-four-teach",
+        "id": "look-at-your-trays",
+        "conceptIds": [
+          "teaching-example"
+        ]
+      },
+      {
+        "id": "concy-quick-quiz",
+        "conceptIds": [
+          "teaching-example",
+          "saving-vs-teaching",
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "teach-it",
         "conceptIds": [
           "teaching-example",
           "saving-vs-teaching"
         ]
       },
       {
-        "id": "one-new-drawing",
+        "id": "first-guesses",
         "conceptIds": [
           "guess-then-check"
         ]
       },
       {
-        "id": "exit-check",
+        "id": "my-first-evidence",
         "conceptIds": [
-          "guess-then-check",
-          "saving-vs-teaching",
           "teaching-example"
         ]
       },
       {
-        "id": "first-model",
+        "id": "quick-check",
         "conceptIds": [
           "teaching-example",
           "saving-vs-teaching",
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "my-first-ai",
+        "conceptIds": [
+          "teaching-example",
           "guess-then-check"
         ]
       }
@@ -1547,15 +1589,35 @@
     "id": "doodle-l3-tester",
     "tasks": [
       {
-        "id": "become-the-tester",
+        "id": "new-or-seen",
         "conceptIds": [
           "new-test"
         ]
       },
       {
-        "id": "new-or-same",
+        "id": "paper-test-partners",
         "conceptIds": [
           "new-test"
+        ]
+      },
+      {
+        "id": "fair-test-plan",
+        "conceptIds": [
+          "new-test"
+        ]
+      },
+      {
+        "id": "repair-test-plan",
+        "conceptIds": [
+          "new-test"
+        ]
+      },
+      {
+        "id": "concy-quick-quiz",
+        "conceptIds": [
+          "new-test",
+          "guess-then-check",
+          "honest-record"
         ]
       },
       {
@@ -1566,35 +1628,27 @@
         ]
       },
       {
-        "id": "look-at-what-happened",
+        "id": "what-happened",
         "conceptIds": [
           "honest-record"
         ]
       },
       {
-        "id": "kind-detective",
+        "id": "choose-next-test",
         "conceptIds": [
-          "honest-record",
-          "behaviour-not-person"
-        ]
-      },
-      {
-        "id": "confusion-card",
-        "conceptIds": [
-          "honest-record",
           "new-test"
         ]
       },
       {
-        "id": "exit-check",
+        "id": "final-check-v2",
         "conceptIds": [
-          "behaviour-not-person",
-          "honest-record",
-          "new-test"
+          "new-test",
+          "guess-then-check",
+          "honest-record"
         ]
       },
       {
-        "id": "notebook-truth",
+        "id": "tested",
         "conceptIds": [
           "new-test",
           "honest-record"
@@ -1606,54 +1660,73 @@
     "id": "doodle-l4-which-way-up",
     "tasks": [
       {
-        "id": "the-guest-draws-differently",
+        "id": "same-shape-new-way",
         "conceptIds": [
           "useful-variation"
         ]
       },
       {
-        "id": "more-ways-up",
+        "id": "paper-turning-shapes",
         "conceptIds": [
           "useful-variation"
         ]
       },
       {
-        "id": "before-test",
-        "conceptIds": [
-          "new-test",
-          "useful-variation",
-          "predict-then-run"
-        ]
-      },
-      {
-        "id": "what-might-help",
+        "id": "spot-the-triangles",
         "conceptIds": [
           "useful-variation"
         ]
       },
       {
-        "id": "add-with-a-purpose",
+        "id": "make-a-trick-plan",
         "conceptIds": [
-          "useful-variation",
-          "saving-vs-teaching"
+          "useful-variation"
         ]
       },
       {
-        "id": "compare",
+        "id": "concy-quick-quiz",
         "conceptIds": [
           "useful-variation",
+          "guess-then-check",
           "honest-record"
         ]
       },
       {
-        "id": "exit-check",
+        "id": "trick-cards",
         "conceptIds": [
-          "honest-record",
+          "useful-variation",
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "draw-tricks",
+        "conceptIds": [
+          "useful-variation",
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "repair-the-notebook",
+        "conceptIds": [
           "useful-variation"
         ]
       },
       {
-        "id": "changed-for-a-reason",
+        "id": "why-fooled",
+        "conceptIds": [
+          "useful-variation"
+        ]
+      },
+      {
+        "id": "quick-check",
+        "conceptIds": [
+          "useful-variation",
+          "guess-then-check",
+          "honest-record"
+        ]
+      },
+      {
+        "id": "tricky",
         "conceptIds": [
           "useful-variation",
           "honest-record"
@@ -1665,53 +1738,86 @@
     "id": "doodle-l5-mixed-up-tray",
     "tasks": [
       {
-        "id": "inspect-before-repair",
+        "id": "before",
         "conceptIds": [
-          "label-is-a-choice"
+          "useful-variation",
+          "honest-record"
         ]
       },
       {
-        "id": "label-detectives",
+        "id": "inspect-the-clue",
         "conceptIds": [
-          "label-is-a-choice"
+          "useful-variation"
         ]
       },
       {
-        "id": "spare-repair",
+        "id": "paper-example-detectives",
         "conceptIds": [
-          "label-is-a-choice"
+          "useful-variation"
         ]
       },
       {
-        "id": "wobbly-not-wrong",
+        "id": "plan-one-change",
         "conceptIds": [
-          "label-is-a-choice"
+          "useful-variation"
         ]
       },
       {
-        "id": "audit-my-tray",
+        "id": "concy-quick-quiz",
         "conceptIds": [
-          "label-is-a-choice",
+          "useful-variation",
+          "honest-record",
+          "teaching-example",
           "saving-vs-teaching"
         ]
       },
       {
-        "id": "teach-again-only-if",
+        "id": "teach-a-new-kind",
         "conceptIds": [
+          "useful-variation",
+          "teaching-example"
+        ]
+      },
+      {
+        "id": "repair-the-missing-teach",
+        "conceptIds": [
+          "useful-variation"
+        ]
+      },
+      {
+        "id": "teach-again",
+        "conceptIds": [
+          "saving-vs-teaching",
+          "useful-variation"
+        ]
+      },
+      {
+        "id": "after",
+        "conceptIds": [
+          "useful-variation",
+          "honest-record"
+        ]
+      },
+      {
+        "id": "explain-the-change",
+        "conceptIds": [
+          "useful-variation"
+        ]
+      },
+      {
+        "id": "quick-check",
+        "conceptIds": [
+          "useful-variation",
+          "honest-record",
+          "teaching-example",
           "saving-vs-teaching"
         ]
       },
       {
-        "id": "exit-check",
+        "id": "you-fixed-it",
         "conceptIds": [
-          "label-is-a-choice",
-          "saving-vs-teaching"
-        ]
-      },
-      {
-        "id": "checked-collection",
-        "conceptIds": [
-          "label-is-a-choice"
+          "useful-variation",
+          "honest-record"
         ]
       }
     ]
@@ -1720,57 +1826,70 @@
     "id": "doodle-l6-mystery",
     "tasks": [
       {
-        "id": "only-two-names",
+        "id": "names-matter",
         "conceptIds": [
-          "two-names-limit"
+          "label-is-a-choice"
         ]
       },
       {
-        "id": "missing-third-drawer",
+        "id": "paper-name-detectives",
         "conceptIds": [
-          "two-names-limit"
+          "label-is-a-choice"
         ]
       },
       {
-        "id": "mystery-trials",
+        "id": "wobbly-or-wrong",
         "conceptIds": [
-          "two-names-limit",
-          "guess-then-check"
+          "label-is-a-choice"
         ]
       },
       {
-        "id": "guess-not-command",
+        "id": "find-the-sneaky-card",
         "conceptIds": [
-          "human-approval-gate",
-          "two-names-limit"
+          "label-is-a-choice"
         ]
       },
       {
-        "id": "use-correct-decline",
+        "id": "concy-quick-quiz",
         "conceptIds": [
-          "two-names-limit",
-          "guess-then-check",
-          "human-approval-gate"
+          "label-is-a-choice"
         ]
       },
       {
-        "id": "explain-the-limit",
+        "id": "check-your-trays",
         "conceptIds": [
-          "two-names-limit"
+          "label-is-a-choice",
+          "saving-vs-teaching"
         ]
       },
       {
-        "id": "exit-check",
+        "id": "test-after-check",
         "conceptIds": [
-          "guess-then-check",
-          "human-approval-gate",
-          "two-names-limit"
+          "label-is-a-choice"
         ]
       },
       {
-        "id": "person-in-charge",
+        "id": "repair-sequence",
         "conceptIds": [
-          "two-names-limit"
+          "label-is-a-choice"
+        ]
+      },
+      {
+        "id": "share-the-rule",
+        "conceptIds": [
+          "label-is-a-choice"
+        ]
+      },
+      {
+        "id": "quick-check",
+        "conceptIds": [
+          "label-is-a-choice"
+        ]
+      },
+      {
+        "id": "trays-checked",
+        "conceptIds": [
+          "label-is-a-choice"
         ]
       }
     ]
@@ -1779,60 +1898,73 @@
     "id": "doodle-l7-make-it-do",
     "tasks": [
       {
-        "id": "signals-need-a-response",
+        "id": "two-answers-only",
         "conceptIds": [
-          "checked-event"
+          "two-names-limit"
         ]
       },
       {
-        "id": "what-runs-first",
+        "id": "paper-two-names",
         "conceptIds": [
-          "checked-event",
+          "two-names-limit"
+        ]
+      },
+      {
+        "id": "neither-or-unsure",
+        "conceptIds": [
+          "two-names-limit"
+        ]
+      },
+      {
+        "id": "you-decide",
+        "conceptIds": [
+          "human-approval-gate",
+          "two-names-limit"
+        ]
+      },
+      {
+        "id": "booth-quiz",
+        "conceptIds": [
+          "two-names-limit"
+        ]
+      },
+      {
+        "id": "mixed-delivery",
+        "conceptIds": [
+          "two-names-limit",
           "human-approval-gate"
         ]
       },
       {
-        "id": "choose-two-worlds",
+        "id": "mystery-drawings",
         "conceptIds": [
-          "checked-event"
-        ]
-      },
-      {
-        "id": "build-response-one",
-        "conceptIds": [
-          "checked-event"
-        ]
-      },
-      {
-        "id": "program-is-your-decision",
-        "conceptIds": [
-          "checked-event"
-        ]
-      },
-      {
-        "id": "make-both-work",
-        "conceptIds": [
-          "checked-event"
-        ]
-      },
-      {
-        "id": "draw-check-discover",
-        "conceptIds": [
-          "checked-event",
+          "two-names-limit",
           "guess-then-check"
         ]
       },
       {
-        "id": "exit-check",
+        "id": "read-outside-results",
         "conceptIds": [
-          "checked-event",
+          "two-names-limit"
+        ]
+      },
+      {
+        "id": "share-your-boundary",
+        "conceptIds": [
+          "two-names-limit"
+        ]
+      },
+      {
+        "id": "booth-final-check",
+        "conceptIds": [
+          "two-names-limit",
           "human-approval-gate"
         ]
       },
       {
-        "id": "creation-taking-shape",
+        "id": "you-are-the-boss",
         "conceptIds": [
-          "checked-event"
+          "two-names-limit"
         ]
       }
     ]
@@ -1841,62 +1973,77 @@
     "id": "doodle-l8-studio-swap",
     "tasks": [
       {
-        "id": "let-another-person-try",
+        "id": "checked-answer",
         "conceptIds": [
-          "first-mismatch"
-        ]
-      },
-      {
-        "id": "guess-or-program",
-        "conceptIds": [
-          "first-mismatch"
-        ]
-      },
-      {
-        "id": "fresh-hand-fresh-test",
-        "conceptIds": [
-          "first-mismatch",
-          "guess-then-check"
-        ]
-      },
-      {
-        "id": "give-a-useful-review",
-        "conceptIds": [
-          "behaviour-not-person",
-          "honest-record"
-        ]
-      },
-      {
-        "id": "choose-a-reasoned-step",
-        "conceptIds": [
-          "first-mismatch"
-        ]
-      },
-      {
-        "id": "revise-with-a-reason",
-        "conceptIds": [
-          "first-mismatch",
           "checked-event"
         ]
       },
       {
-        "id": "ask-a-guest-again",
+        "id": "paper-event-game",
         "conceptIds": [
-          "first-mismatch",
-          "guess-then-check"
+          "checked-event"
         ]
       },
       {
-        "id": "exit-check",
+        "id": "pick-your-worlds",
         "conceptIds": [
-          "behaviour-not-person",
-          "first-mismatch"
+          "checked-event"
         ]
       },
       {
-        "id": "met-a-real-user",
+        "id": "read-the-blocks",
         "conceptIds": [
-          "first-mismatch"
+          "checked-event"
+        ]
+      },
+      {
+        "id": "build-circle-blocks",
+        "conceptIds": [
+          "checked-event"
+        ]
+      },
+      {
+        "id": "concy-quick-quiz",
+        "conceptIds": [
+          "checked-event"
+        ]
+      },
+      {
+        "id": "build-triangle-blocks",
+        "conceptIds": [
+          "checked-event"
+        ]
+      },
+      {
+        "id": "debug-the-rule",
+        "conceptIds": [
+          "checked-event"
+        ]
+      },
+      {
+        "id": "draw-check-watch",
+        "conceptIds": [
+          "checked-event",
+          "human-approval-gate"
+        ]
+      },
+      {
+        "id": "explain-the-chain",
+        "conceptIds": [
+          "checked-event"
+        ]
+      },
+      {
+        "id": "quick-check",
+        "conceptIds": [
+          "checked-event",
+          "human-approval-gate"
+        ]
+      },
+      {
+        "id": "it-moves",
+        "conceptIds": [
+          "checked-event"
         ]
       }
     ]
@@ -1905,57 +2052,71 @@
     "id": "doodle-l9-ready-for-guests",
     "tasks": [
       {
-        "id": "guest-wont-know",
+        "id": "another-hand",
         "conceptIds": [
-          "clear-directions"
-        ]
-      },
-      {
-        "id": "guests-four-steps",
-        "conceptIds": [
-          "clear-directions"
-        ]
-      },
-      {
-        "id": "make-your-portfolio-page",
-        "conceptIds": [
-          "honest-claim",
-          "clear-directions",
-          "approved-before-shared"
-        ]
-      },
-      {
-        "id": "tell-the-whole-story",
-        "conceptIds": [
-          "honest-claim"
-        ]
-      },
-      {
-        "id": "watch-a-guest",
-        "conceptIds": [
-          "clear-directions",
           "guess-then-check"
         ]
       },
       {
-        "id": "finish-important-first",
+        "id": "paper-guest-test",
         "conceptIds": [
-          "clear-directions",
-          "finish-what-matters"
+          "guess-then-check"
         ]
       },
       {
-        "id": "exit-check",
+        "id": "friend-tries-it",
         "conceptIds": [
-          "clear-directions",
-          "finish-what-matters",
-          "honest-claim"
+          "guess-then-check"
         ]
       },
       {
-        "id": "ready-for-expo",
+        "id": "repair-guest-claim",
         "conceptIds": [
-          "honest-claim"
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "concy-quick-quiz",
+        "conceptIds": [
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "teach-one-more",
+        "conceptIds": [
+          "useful-variation",
+          "honest-record"
+        ]
+      },
+      {
+        "id": "fresh-after-friend",
+        "conceptIds": [
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "my-tricky-list",
+        "conceptIds": [
+          "honest-record"
+        ]
+      },
+      {
+        "id": "tell-your-discovery",
+        "conceptIds": [
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "quick-check",
+        "conceptIds": [
+          "useful-variation",
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "ready-for-the-expo",
+        "conceptIds": [
+          "honest-record"
         ]
       }
     ]

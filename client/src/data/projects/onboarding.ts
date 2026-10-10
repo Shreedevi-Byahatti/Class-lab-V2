@@ -342,29 +342,29 @@ const DOODLE_L1: Onboarding = {
   slides: DOODLE_L1_SLIDES,
   chips: DOODLE_L1_CONCEPT_CHIPS,
   titleEmoji: "🎨",
-  kicker: "Two jobs: written steps, or a learner you show",
+  kicker: "My AI learns from pictures",
   storyLabel: "The Doodle Studio",
-  ctaLabel: "Into the studio 🎨",
+  ctaLabel: "Let’s begin →",
 };
 const DOODLE_L2: Onboarding = {
   slides: DOODLE_L2_SLIDES,
   chips: DOODLE_L2_CONCEPT_CHIPS,
   titleEmoji: "✏️",
-  kicker: "Your drawings become teaching examples",
+  kicker: "Your drawings become teaching cards",
   storyLabel: "The Doodle Studio",
-  ctaLabel: "Open the bench ✏️",
+  ctaLabel: "Start drawing ✏️",
 };
 
 const doodleDeck = (slides: typeof DOODLE_L3_SLIDES, chips: typeof DOODLE_L3_CONCEPT_CHIPS, titleEmoji: string, kicker: string, ctaLabel: string): Onboarding =>
   ({ slides, chips, titleEmoji, kicker, storyLabel: "The Doodle Studio", ctaLabel });
-const DOODLE_L3 = doodleDeck(DOODLE_L3_SLIDES, DOODLE_L3_CONCEPT_CHIPS, "🔍", "Four fresh drawings. What really happens?", "Open the test pad 🧪");
-const DOODLE_L4 = doodleDeck(DOODLE_L4_SLIDES, DOODLE_L4_CONCEPT_CHIPS, "🙃", "A triangle upside down. Does it know?", "Start the investigation 🔎");
-const DOODLE_L5 = doodleDeck(DOODLE_L5_SLIDES, DOODLE_L5_CONCEPT_CHIPS, "🕵️", "A card in the wrong tray", "Open my tray 🔎");
-const DOODLE_L7 = doodleDeck(DOODLE_L7_SLIDES, DOODLE_L7_CONCEPT_CHIPS, "🧩", "Your drawings make worlds react", "Open BlockLab 🧩");
-const DOODLE_L8 = doodleDeck(DOODLE_L8_SLIDES, DOODLE_L8_CONCEPT_CHIPS, "🔧", "Someone else tries your creation", "Open my studio 🔧");
-const DOODLE_L9 = doodleDeck(DOODLE_L9_SLIDES, DOODLE_L9_CONCEPT_CHIPS, "🎪", "Make it ready for guests", "Open my exhibit 🎪");
+const DOODLE_L3 = doodleDeck(DOODLE_L3_SLIDES, DOODLE_L3_CONCEPT_CHIPS, "🔍", "Test it with new drawings", "Open the test pad 🧪");
+const DOODLE_L4 = doodleDeck(DOODLE_L4_SLIDES, DOODLE_L4_CONCEPT_CHIPS, "🙃", "Can a new way fool your AI?", "Try to fool it 🃏");
+const DOODLE_L5 = doodleDeck(DOODLE_L5_SLIDES, DOODLE_L5_CONCEPT_CHIPS, "✅", "Fix a tricky one", "Let's fix it ✅");
+const DOODLE_L7 = doodleDeck(DOODLE_L7_SLIDES, DOODLE_L7_CONCEPT_CHIPS, "🚫", "Things it never learned", "Sort the cards 🚫");
+const DOODLE_L8 = doodleDeck(DOODLE_L8_SLIDES, DOODLE_L8_CONCEPT_CHIPS, "🌍", "Make your stand move", "Pick your worlds 🌍");
+const DOODLE_L9 = doodleDeck(DOODLE_L9_SLIDES, DOODLE_L9_CONCEPT_CHIPS, "✏️", "A friend tries your AI", "See Sam's drawings ✏️");
 const DOODLE_L10 = doodleDeck(DOODLE_L10_SLIDES, DOODLE_L10_CONCEPT_CHIPS, "🎪", "Expo day", "Open the Expo 🎪");
-const DOODLE_L6 = doodleDeck(DOODLE_L6_SLIDES, DOODLE_L6_CONCEPT_CHIPS, "☁️", "What does it say to a cloud?", "Draw the mystery ☁️");
+const DOODLE_L6 = doodleDeck(DOODLE_L6_SLIDES, DOODLE_L6_CONCEPT_CHIPS, "🔎", "Find the card in the wrong tray", "Find the sneaky card 🔎");
 
 /** Returns the onboarding for a project, or null if it has none. */
 export function getOnboarding(projectId: string): Onboarding | null {

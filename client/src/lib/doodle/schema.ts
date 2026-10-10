@@ -87,7 +87,7 @@ export const GuestSessionSchema = z.object({
   id, lessonId: id, startedAt: at, kind: z.enum(["teacher", "family"]), permitted: z.boolean(), trialIds: z.array(id).max(64),
 }).strict();
 
-export const AuditRecordSchema = z.object({ id, lessonId: id, at, taskId: z.string().max(64), checked: z.number().int().nonnegative(), changed: z.number().int().nonnegative(), datasetId: id.nullable() }).strict();
+export const AuditRecordSchema = z.object({ id, lessonId: id, at, taskId: z.string().max(64), checked: z.number().int().nonnegative(), changed: z.number().int().nonnegative(), datasetId: id.nullable(), moved: z.number().int().nonnegative().optional(), out: z.number().int().nonnegative().optional(), practice: z.literal(true).optional() }).strict();
 
 export const MakerBriefSchema = z.object({ at, drawing: z.string().min(1).max(32), response: z.string().min(1).max(32), guestQuestion: z.string().max(CAPS.textMax).optional() }).strict();
 
@@ -96,6 +96,16 @@ export const ArtifactEventSchema = z.discriminatedUnion("kind", [
   z.object({ at, kind: z.literal("state"), state: z.enum(["draft", "ready"]) }).strict(),
   z.object({ at, kind: z.literal("alias"), alias: AliasSchema }).strict(),
   z.object({ at, kind: z.literal("select"), evidenceIds: z.array(id).max(8) }).strict(),
+]);
+
+const TrickyStatusSchema = z.enum(["tricky", "fixed", "outside"]);
+const trickyBase = { id, lessonId: id, at };
+export const TrickyEventSchema = z.discriminatedUnion("kind", [
+  z.object({ ...trickyBase, kind: z.literal("add"), cardId: id, said: z.string().min(1).max(32).nullable(), status: TrickyStatusSchema, taskId: z.string().max(64).optional() }).strict(),
+  z.object({ ...trickyBase, kind: z.literal("dismiss"), cardId: id, taskId: z.string().max(64).optional() }).strict(),
+  z.object({ ...trickyBase, kind: z.literal("status"), entryId: id, status: TrickyStatusSchema }).strict(),
+  z.object({ ...trickyBase, kind: z.literal("star"), entryId: id, starred: z.boolean() }).strict(),
+  z.object({ ...trickyBase, kind: z.literal("remove"), entryId: id }).strict(),
 ]);
 
 /** The ledger ENVELOPE. Arrays are `unknown[]` here on purpose: items are
@@ -115,6 +125,8 @@ export const DoodleLedgerEnvelopeSchema = z.object({
   artifactEvents: z.array(z.unknown()),
   /** optional for ledgers written before audits existed */
   audits: z.array(z.unknown()).optional(),
+  /** optional for ledgers written before the Tricky List existed */
+  tricky: z.array(z.unknown()).optional(),
   plan: z.unknown().optional(),
   brief: z.unknown().optional(),
 }).passthrough();

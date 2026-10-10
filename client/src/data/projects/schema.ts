@@ -1,3 +1,4 @@
+import doodleReference from "../doodle-reference-scenes.json";
 /**
  * Lesson/project schema, the contract every project JSON in this folder must
  * satisfy. Today a project is a ~1,000-line hand-authored JSON whose `stageConfig`
@@ -1142,7 +1143,15 @@ const DoodleClass = z.object({
 }).strict();
 export const DoodleConfig = z
   .object({
-    mode: z.enum(["demo", "learn", "test", "evidence", "compare", "audit"]),
+    mode: z.enum(["demo", "learn", "test", "evidence", "compare", "audit", "trick", "fix", "sneaky", "check", "teachone", "star", "sort", "list", "quiz", "gallery", "practice", "question", "claim", "nexttest", "route", "guide"]),
+    referenceActivity: z.string().min(1).optional(),
+    extendCurrent: z.boolean().optional(),
+    directions: z.array(z.enum(["down", "different"])).optional(),
+    practiceActivity: z.enum(["identity", "jobs", "predict", "trace", "debug"]).optional(),
+    /** Focused demo/test and picture-based Studio activities; other modes keep their existing layout. */
+    activityLayout: z.literal(true).optional(),
+    /** Studio checks use the same persisted question contract as concept checks. */
+    questions: z.array(z.object({ caption: z.string(), say: z.string().optional(), concept: z.string(), options: z.array(z.object({ label: z.string(), correct: z.boolean().optional(), feedback: z.string() })) })).optional(),
     /** exactly two groups — the module's whole point is a two-label learner */
     classes: z.array(DoodleClass).length(2),
     /** demo: the prepared teacher pack (lib/trainer/packs.ts) */
@@ -1165,23 +1174,104 @@ export const DoodleConfig = z
      *  answer stands. The judgement stays the child's; this only makes sure
      *  they looked. Same length as `prompts`. */
     expects: z.array(z.string().min(1).max(24)).max(6).optional(),
+    /** test: before Guess the child taps what they drew (a group, or
+     *  "something else"). The try only opens when that is what the slot asks
+     *  for, and the check must agree with their own answer, every time.
+     *  Needs `expects`. */
+    declare: z.literal(true).optional(),
+    /** test: every wrong try (✏️ / 🚫) asks "Add to my Tricky List?" and the
+     *  step is not done until each one is decided. */
+    tricky: z.literal(true).optional(),
+    /** test: before Guess the child says what the AI will say (or 🤷 not
+     *  sure). Never marked; kept beside the AI's answer for good. */
+    predict: z.literal(true).optional(),
+    /** learn: the child's real trays, big, before Teach: tap a card to move it
+     *  or take it out (with Undo), "All right" per tray (DoodleTrayReview). */
+    review: z.literal(true).optional(),
+    /** test: Lesson 4's game. A wrong guess is "🎉 You fooled it!" and is
+     *  collected onto the Tricky List (no "Not tricky"). Needs tricky. */
+    fool: z.literal(true).optional(),
+    /** fix (Lesson 5): "before" runs the child's still-tricky drawings on their
+     *  AI; "after" runs the same ones again (from `beforeTask`) after teaching. */
+    phase: z.enum(["before", "after"]).optional(),
+    beforeTask: z.string().min(1).max(64).optional(),
     /** learn: after the child adds a card to THIS group, ask this yes/no
      *  question ("Does your new triangle point down?"). "Not yet" takes the
      *  card back out so they can draw the one the step asked for. */
-    confirmAdd: z.object({ classId: z.string().min(1), question: z.string().min(1).max(60) }).strict().optional(),
+    confirmAdd: z.object({ classId: z.string().min(1), question: z.string().min(1).max(60),
+      /** picture answers instead of Yes / Not yet ("▽ Yes, down" / "△ No, up") */
+      yes: z.string().min(1).max(24).optional(), no: z.string().min(1).max(24).optional(),
+      /** the direction the question asks about: a "yes" on a drawing that
+       *  clearly points another way (lib/doodle/direction.ts) is refused */
+      direction: z.enum(["up", "down", "left", "right"]).optional() }).strict().optional(),
+    /** learn, save-only: Concy's new-kind cards (a pack) the child may put in
+     *  a tray, and how many new cards of `classId` this lesson needs (Lesson 5,
+     *  "Teach a new kind"). `label` names them for the child. */
+    kinds: z.object({ pack: z.string().min(1), need: z.number().int().positive().max(6), classId: z.string().min(1), label: z.string().min(1).max(32) }).strict().optional(),
+    /** sneaky (Lesson 6): Concy's practice trays (`seedPack`, one card tagged
+     *  "sneaky" sits in the wrong tray) run on `tray`'s drawings; the child
+     *  finds the card, moves it, Teaches and runs again. In memory only.
+     *  check (Lesson 6): every card in the child's real trays, one at a time:
+     *  they say what it is BEFORE the tray is shown; a different answer moves
+     *  it, 🗑️ takes it out (Undo by tapping it again); Teach again if changed. */
+    /** trick (Lesson 9): the tray is a FRIEND's drawings, named on screen
+     *  ("Sam drew these for you"): no fooling game, no prediction, each wrong
+     *  guess goes on the Tricky List. teachone (Lesson 9): the friend's drawing
+     *  that tricked the AI goes in the right tray, ⚡ Teach, try it again, and
+     *  its Tricky List entry is stamped honestly (needs `tray` + `friend`).
+     *  star (Lesson 9): the whole Tricky List; the child stars one for the Expo. */
+    friend: z.string().min(1).max(16).optional(),
     /** compare / audit: fresh tests required after the retest / the audit (default 2) */
     fresh: z.number().int().nonnegative().max(4).optional(),
     /** pinned at 1 for this module: the child's mental model is
      *  "closest memory wins", and the wall shows the card that won */
     k: z.literal(1).optional(),
     inkThreshold: z.number().positive().max(0.2).optional(),
+    /** test (Lesson 3, "be the test designer"): the tries test the question
+     *  the child picked (lib/doodle/testQuestions.ts); tries 1-2 are the
+     *  child's, then a partner draws unseen or Concy's guest drawings run. */
+    question: z.literal(true).optional(),
+    /** claim / nexttest / guide: the test step whose real tries they read */
+    fromTask: z.array(z.string().min(1).max(64)).min(1).max(3).optional(),
   })
   .strict()
   .superRefine((c, ctx) => {
+    if (c.question && (c.mode !== "test" || c.prompts || c.expects || (c.tests ?? 1) < 3))
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "question is a test board of 3+ tries whose prompts come from the chosen question", path: ["question"] });
+    if (c.fromTask && !["claim", "nexttest", "guide"].includes(c.mode))
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "fromTask is for claim, nexttest and guide boards", path: ["fromTask"] });
+    if (["claim", "nexttest", "guide"].includes(c.mode) && !c.fromTask)
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "claim, nexttest and guide boards read a test step (fromTask)", path: ["fromTask"] });
+    if (c.mode === "route" && !c.tray)
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "a route board needs its delivery tray", path: ["tray"] });
+    if(c.mode==="practice" && (!c.referenceActivity && !c.practiceActivity || !!c.referenceActivity && !!c.practiceActivity)) ctx.addIssue({code:z.ZodIssueCode.custom,message:"practice needs exactly one activity"});
+    if(c.referenceActivity && c.referenceActivity!=="world-plan" && !(c.referenceActivity in doodleReference.activities)) ctx.addIssue({code:z.ZodIssueCode.custom,message:"unknown reference activity"});
+    if(c.referenceActivity && c.mode!=="practice") ctx.addIssue({code:z.ZodIssueCode.custom,message:"referenceActivity requires practice mode"});
+    if(c.directions && (c.mode!=="test" || c.directions.length!==c.tests)) ctx.addIssue({code:z.ZodIssueCode.custom,message:"one direction check per test"});
+    if (c.mode === "quiz" && !c.questions?.length) ctx.addIssue({ code: z.ZodIssueCode.custom, message: "quiz needs questions", path: ["questions"] });
+    if (c.mode !== "quiz" && c.questions) ctx.addIssue({ code: z.ZodIssueCode.custom, message: "questions are for quiz mode", path: ["questions"] });
     if (c.mode === "demo" && (!c.seedPack || !c.tray))
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "doodle demo needs seedPack and tray", path: ["mode"] });
-    if (c.mode !== "demo" && (c.seedPack || c.tray))
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "seedPack/tray are demo-only (the child's model is their own cards)", path: ["seedPack"] });
+    if (c.mode !== "demo" && c.mode !== "sneaky" && c.seedPack)
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "seedPack is demo/sneaky-only (the child's model is their own cards)", path: ["seedPack"] });
+    if (c.tray && c.mode !== "demo" && c.mode !== "trick" && c.mode !== "sneaky" && c.mode !== "teachone" && c.mode !== "route")
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "tray is for demo (the cards to predict on), trick (Concy's tricky cards) or sneaky (the silly-guess drawings)", path: ["tray"] });
+    if (c.mode === "sneaky" && (!c.seedPack || !c.tray))
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "a sneaky board needs seedPack (Concy's trays, one card tagged sneaky) and tray (the drawings it gets wrong)", path: ["mode"] });
+    if (c.activityLayout && !["demo", "test", "learn", "trick", "fix", "sort", "list", "quiz", "gallery", "practice", "sneaky", "check", "teachone", "star", "question", "claim", "nexttest", "route", "guide"].includes(c.mode))
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "activityLayout supports demo, test, Studio picture activities and simple save-only teaching collections", path: ["activityLayout"] });
+    if (c.friend && c.mode !== "trick" && c.mode !== "teachone")
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "friend is for trick (a friend's drawings) or teachone", path: ["friend"] });
+    if (c.mode === "teachone" && (!c.tray || !c.friend))
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "a teachone board needs the friend's tray and name", path: ["mode"] });
+    if (c.mode === "trick" && !c.tray)
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "a trick board needs its tray of tricky cards", path: ["tray"] });
+    if ((c.phase || c.beforeTask) && c.mode !== "fix")
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "phase/beforeTask are fix-only", path: ["phase"] });
+    if (c.mode === "fix" && c.phase === "after" && !c.beforeTask)
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "an 'after' fix board names its beforeTask", path: ["beforeTask"] });
+    if (c.fool && (c.mode !== "test" || !c.tricky))
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "fool is a test-mode game and needs tricky", path: ["fool"] });
     if (c.mode !== "learn" && (c.minPerClass !== undefined || c.teach !== undefined))
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "minPerClass/teach are learn-only", path: ["minPerClass"] });
     if (c.mode !== "test" && (c.tests !== undefined || c.prompts !== undefined))
@@ -1194,6 +1284,16 @@ export const DoodleConfig = z
       const ok = new Set([c.classes[0].id, c.classes[1].id, "outside"]);
       c.expects.forEach((e, i) => { if (!ok.has(e)) ctx.addIssue({ code: z.ZodIssueCode.custom, message: `expects[${i}] "${e}" is not one of the two groups or "outside"`, path: ["expects", i] }); });
     }
+    if (c.declare && (c.mode !== "test" || (!c.expects && !c.question)))
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "declare is test-only and needs expects (each slot asks for a shape)", path: ["declare"] });
+    if (c.tricky && c.mode !== "test")
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "tricky is test-only", path: ["tricky"] });
+    if (c.kinds && (c.mode !== "learn" || c.teach !== false))
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "kinds is a save-only learn step (Teach comes after)", path: ["kinds"] });
+    if (c.review && (c.mode !== "learn" || c.teach !== false))
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "review is a learn step with teach: false (it comes before Teach)", path: ["review"] });
+    if (c.predict && c.mode !== "test")
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "predict is test-only (demo always predicts)", path: ["predict"] });
     if (c.confirmAdd !== undefined && (c.mode !== "learn" || ![c.classes[0].id, c.classes[1].id].includes(c.confirmAdd.classId)))
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "confirmAdd is learn-only and names one of the two groups", path: ["confirmAdd"] });
     if (c.mode !== "compare" && c.mode !== "audit" && c.fresh !== undefined)
@@ -1229,8 +1329,29 @@ export const WorldConfig = z
     art: z.record(z.string()).optional(),
     inkThreshold: z.number().positive().max(0.2).optional(),
     k: z.literal(1).optional(),
+    /** check (redesign Lesson 8): the shape this step builds, named in the
+     *  rail's one next action ("Snap 🌍 and 🎬 into ✅ when ⭕") */
+    focus: z.string().min(1).max(32).optional(),
+    /** live (Lesson 8): wrong guesses the child must CATCH (❌ or 🚫, nothing
+     *  moves) as well as the checked guess that moves the world */
+    catches: z.number().int().positive().max(3).optional(),
+    /** the "Who is drawing? me / my guest" switch (a friend's turn); off by default */
+    guest: z.literal(true).optional(),
+    /** where the blocks start when the step has none saved: `carry` an earlier
+     *  step's blocks, and `add` a `✅ when <shape>` hat with that shape's plan
+     *  blocks loose beside it (lib/doodle/worldSeed.ts) */
+    seed: z.object({ carry: z.string().min(1).max(64).optional(), add: z.string().min(1).max(32).optional() }).strict().optional(),
   })
-  .strict();
+  .strict()
+  .superRefine((c, ctx) => {
+    const ids = [c.classes[0].id, c.classes[1].id];
+    if (c.focus && (c.mode !== "check" || !ids.includes(c.focus)))
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "focus is check-only and names one of the two groups", path: ["focus"] });
+    if (c.catches && c.mode !== "live")
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "catches is live-only", path: ["catches"] });
+    if (c.seed?.add && !ids.includes(c.seed.add))
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "seed.add names one of the two groups", path: ["seed", "add"] });
+  });
 export type WorldConfig = z.infer<typeof WorldConfig>;
 
 const STAGE_CONFIG_SCHEMAS: Record<(typeof STAGE_TYPES)[number], z.ZodTypeAny> = {
@@ -1516,6 +1637,8 @@ const TheoryBeat = z.object({
    *  (e.g. "tiny-step", tap a command, watch Tiny obey). Advancing is gated
    *  until the child completes it. */
   interaction: z.string().optional(),
+  /** Native-size activity controls; do not shrink reading text with the slide artwork. */
+  activityLayout: z.literal(true).optional(),
   /** A text-forward DEFINITION / explainer slide (no visual scene) for ideas
    *  that need to be spelled out, not just illustrated. Renders a term heading
    *  + explanation + optional bullet points. */
@@ -1937,6 +2060,8 @@ const Task = z
     finaleKicker: z.string().optional(),
     finaleEmoji: z.string().optional(),
     estimatedMinutes: z.number().positive().optional(),
+    /** Estimated teaching/discussion time within a mixed teach + Studio task. */
+    teachingMinutes: z.number().nonnegative().optional(),
     hints: z.array(z.string()).optional(),
     /** Per-task palette override. Falls back to the project-level `toolbox`.
      *  Lets a mixed lesson swap palettes per step (e.g. maze step → full Move
@@ -2119,6 +2244,12 @@ export const ProjectSchema = z.object({
   /** focusMode only: show a header chevron that manually collapses the step list
    *  to the icon strip on any device (the iPad auto-collapse still applies too). */
   railCollapsible: z.boolean().optional(),
+  /** Students cannot move past a board they have not finished (arrows, step
+   *  list, dots). Teachers browse freely. lib/stepGate.ts. */
+  strictOrder: z.boolean().optional(),
+  /** The lesson's mentor. Each slide's `say` is shown in the slide band as the
+   *  mentor's speech bubble (two lines at most; validate:lessons checks length). */
+  mentor: z.object({ name: z.string().min(1).max(16), image: z.string().startsWith("/") }).strict().optional(),
   /** Module 7: the lesson's badge name, shown on the rail's badge socket
    *  ("Badge: Collector · 4 of 6"). One or two words. */
   badge: z.string().max(24).optional(),
