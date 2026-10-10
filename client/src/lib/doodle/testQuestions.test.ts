@@ -76,6 +76,9 @@ test("the sentence options fit the real results, and only one is right", () => {
   const none = claimFor(t("not-what-i-drew", "not-what-i-drew"));
   assert.equal(none.sentence, "None of these 2 matched.");
   for (const c of [all, some, none]) assert.equal(new Set(c.options).size, 3);
+  // the hint fits the mistake: an overclaim is told so; nobody is told to recount a sentence that is not a count
+  assert.equal(all.feedback[all.options.indexOf("It never makes mistakes.")], "These tries cannot show that. Say only what happened.");
+  assert.equal(none.feedback[none.options.indexOf("All of them matched.")], "Count the ✓ marks again.");
 });
 
 test("partner tries, guest cards and the child's own tries are told apart", () => {
