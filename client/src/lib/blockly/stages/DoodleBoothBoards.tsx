@@ -143,7 +143,7 @@ export function GuideBoard({ config, ledger, world, win }: ModeProps) {
   useEffect(() => { win(up); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [up]);
   const any = guideTries(world, ledger.lessonId, tasks).length > 0;
   return <section className="play-stage" data-testid="doodle-guide">
-    <PlayPrompt>{up ? "Your booth guide is up" : "Build your booth guide"}</PlayPrompt>
+    <PlayPrompt>{up ? "Your booth guide is up" : "Check your guide, then put it up"}</PlayPrompt>
     <GuideView world={world} lessonId={ledger.lessonId} tasks={tasks} />
     {any && !up && <div className="guide-actions"><button type="button" className="play-button" data-testid="doodle-guide-up" onClick={() => setUp(true)}>Put up my guide</button></div>}
   </section>;
