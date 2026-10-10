@@ -738,7 +738,8 @@ export function AppLabPanel({
       // Kit designer (workshop theme "kit") flushes a football-jersey prompt.
       paintTheme: (stageConfig as { theme?: "rocket" | "kit" } | undefined)?.theme,
       onStatus: (s, err) => {
-        if (s !== "running" && thisRun && runRef.current !== thisRun) return;
+        // world stage only (Teach the Machine): every other stage keeps the old handling
+        if (stageTypeRef.current === "world" && s !== "running" && thisRun && runRef.current !== thisRun) return;
         if (s === "running") setStatus("running");
         else if (s === "done") {
           setStatus("idle");

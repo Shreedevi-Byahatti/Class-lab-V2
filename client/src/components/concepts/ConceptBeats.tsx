@@ -4832,6 +4832,9 @@ function JourneyMapScene() {
 export function ConceptBeatsPlayer(props:Parameters<typeof ConceptBeatsCore>[0]) {
   const [practice,setPractice]=useState(false);
   useEffect(()=>setPractice(false),[props.taskId]);
+  // Try again belongs to the strict-order lessons (Teach the Machine). Every other lesson
+  // keeps the player exactly as before: no replay, and reused across steps (no remount).
+  if(!props.requireAllAnswers) return <ConceptBeatsCore {...props}/>;
   const checkpoint=props.beats.length>0&&props.beats.every(b=>!!b.options?.length);
   const completed=checkpoint&&props.beats.every((_,i)=>{const a=readSavedQuizAnswer(quizKey(props.projectId,props.taskId,i));return a&&(a.correct||a.revealed);});
   return <ConceptBeatsCore key={`${props.taskId}-${practice?'practice':'saved'}`} {...props} practice={practice} onReplay={completed&&!practice?()=>setPractice(true):undefined}/>;

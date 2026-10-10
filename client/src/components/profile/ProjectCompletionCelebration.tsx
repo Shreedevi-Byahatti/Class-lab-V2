@@ -100,8 +100,10 @@ export function ProjectCompletionCelebration() {
     finaleHero(project) ?? rocketUrl ?? (heroAsset?.kind === "image" ? heroAsset.public_url : null);
 
   const minutes = Math.floor(project.totalElapsedMs / 60000);
-  // Retired task IDs remain in saved history, but are not current lesson steps.
-  const completedTasks = getLesson(project.projectId)?.taskCount ?? project.completedTaskIds.length;
+  // The steps this child finished. Retired task IDs stay in saved history (a rewritten
+  // lesson), so the count is capped at the lesson's size; it is never raised to it.
+  const taskCount = getLesson(project.projectId)?.taskCount;
+  const completedTasks = taskCount === undefined ? project.completedTaskIds.length : Math.min(project.completedTaskIds.length, taskCount);
   // Crew rescued, the meaningful "what did I save" stat, replacing the
   // $-spent figure (cost is hidden from everyone by product decision).
   const crew = project.appLabProjects?.[project.projectId]?.rescuedFriends?.length ?? 0;

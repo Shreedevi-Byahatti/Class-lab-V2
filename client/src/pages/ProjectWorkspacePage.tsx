@@ -727,6 +727,14 @@ export function ProjectWorkspacePage() {
     useStore.getState().setToastCorner("left");
     return () => useStore.getState().setToastCorner("right");
   }, [toastsLeft]);
+  // Strict-order lessons (Teach the Machine): toasts sit above the bottom nav and are
+  // click-through, so a reward toast never lands on "Next". Other lessons keep bottom-right.
+  const toastsRaised = !toastsLeft && !!lesson?.strictOrder;
+  useEffect(() => {
+    if (!toastsRaised) return;
+    useStore.getState().setToastCorner("raised");
+    return () => useStore.getState().setToastCorner("right");
+  }, [toastsRaised]);
 
   // codeLab: the artifact chain lives in Files (Assets → Code → Output), so the
   // panel opens as soon as there is something IN it — a first-timer must see
