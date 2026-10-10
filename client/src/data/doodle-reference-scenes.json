@@ -439,26 +439,40 @@
       ]
     },
     "doodle-ref-l3-fair-test-plan-0": {
-      "title": "Plan four new drawings",
-      "body": "Try two circles and two triangles. Each drawing is fresh.",
+      "title": "A good test starts with a question",
+      "body": "Testers pick one thing they want to find out.",
       "cards": [
         {
-          "kind": "circle",
-          "label": "Circle"
+          "kind": "question",
+          "label": "A question"
         },
         {
-          "kind": "triangle",
-          "label": "Triangle"
-        },
-        {
-          "kind": "paper",
-          "label": "4 tests"
+          "kind": "search",
+          "label": "A test"
         }
       ]
     },
     "doodle-ref-l3-fair-test-plan-1": {
+      "title": "Three questions to choose from",
+      "body": "Tiny circles, coloured-in circles, or triangles with a gap.",
+      "cards": [
+        {
+          "kind": "tiny",
+          "label": "Tiny"
+        },
+        {
+          "kind": "filled",
+          "label": "Coloured in"
+        },
+        {
+          "kind": "gap",
+          "label": "A gap"
+        }
+      ]
+    },
+    "doodle-ref-l3-fair-test-plan-2": {
       "title": "Keep the same AI",
-      "body": "Do not press Teach between these tests. We are checking one AI.",
+      "body": "Do not press Teach between tests. We are checking one AI.",
       "cards": [
         {
           "kind": "machine",
@@ -470,31 +484,17 @@
         }
       ]
     },
-    "doodle-ref-l3-fair-test-plan-2": {
-      "title": "Different drawings tell us more",
-      "body": "Make each picture yourself. Do not reuse a saved teaching card.",
+    "doodle-ref-l3-fair-test-plan-3": {
+      "title": "Pick your question",
+      "body": "In Studio, tap the question you want to test.",
       "cards": [
+        {
+          "kind": "question",
+          "label": "Your question"
+        },
         {
           "kind": "pencil",
           "label": "Draw"
-        },
-        {
-          "kind": "paper",
-          "label": "Fresh picture"
-        }
-      ]
-    },
-    "doodle-ref-l3-fair-test-plan-3": {
-      "title": "Choose the fair plan",
-      "body": "In Studio, build a plan with new drawings and one unchanged AI.",
-      "cards": [
-        {
-          "kind": "paper",
-          "label": "Plan"
-        },
-        {
-          "kind": "search",
-          "label": "Test"
         }
       ]
     },
@@ -605,20 +605,20 @@
       ]
     },
     "doodle-ref-l3-four-fair-tries-0": {
-      "title": "Your test notebook starts here",
-      "body": "Draw four fresh shapes. Each gets its own saved record.",
+      "title": "Two by you, two handed over",
+      "body": "Draw two tests. Then a partner draws two you have not seen.",
       "cards": [
         {
-          "kind": "circle",
-          "label": "Circle"
+          "kind": "pencil",
+          "label": "You draw 2"
         },
         {
-          "kind": "triangle",
-          "label": "Triangle"
+          "kind": "people",
+          "label": "Partner draws 2"
         },
         {
           "kind": "paper",
-          "label": "Notebook"
+          "label": "4 tests"
         }
       ]
     },
@@ -701,12 +701,12 @@
       "body": "Look at your drawings. Choose a different kind worth investigating.",
       "cards": [
         {
-          "kind": "triangle",
-          "label": "Upright"
+          "kind": "question",
+          "label": "A new question"
         },
         {
-          "kind": "down",
-          "label": "Turned"
+          "kind": "search",
+          "label": "A new test"
         }
       ]
     },
@@ -757,16 +757,16 @@
       "body": "Show someone an example of each skill.",
       "cards": [
         {
-          "kind": "pencil",
-          "label": "I made fresh tests"
+          "kind": "question",
+          "label": "I picked a question"
         },
         {
-          "kind": "machine",
-          "label": "I kept one AI"
+          "kind": "people",
+          "label": "I checked a partner's drawing"
         },
         {
           "kind": "paper",
-          "label": "I recorded real results"
+          "label": "I said what my tries show"
         }
       ]
     },
@@ -3046,6 +3046,20 @@
         }
       ],
       "record": "star"
+    },
+    "doodle-ref-l3-paper-test-partners-3": {
+      "title": "Next: your partner draws",
+      "body": "Soon your partner draws on your test pad. No peeking!",
+      "cards": [
+        {
+          "kind": "people",
+          "label": "Partner draws"
+        },
+        {
+          "kind": "search",
+          "label": "You check"
+        }
+      ]
     }
   },
   "activities": {

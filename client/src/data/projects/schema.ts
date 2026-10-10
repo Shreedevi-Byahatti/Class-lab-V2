@@ -1143,7 +1143,7 @@ const DoodleClass = z.object({
 }).strict();
 export const DoodleConfig = z
   .object({
-    mode: z.enum(["demo", "learn", "test", "evidence", "compare", "audit", "trick", "fix", "sneaky", "check", "teachone", "star", "sort", "list", "quiz", "gallery", "practice"]),
+    mode: z.enum(["demo", "learn", "test", "evidence", "compare", "audit", "trick", "fix", "sneaky", "check", "teachone", "star", "sort", "list", "quiz", "gallery", "practice", "question", "claim", "nexttest", "route", "guide"]),
     referenceActivity: z.string().min(1).optional(),
     extendCurrent: z.boolean().optional(),
     directions: z.array(z.enum(["down", "different"])).optional(),
@@ -1227,9 +1227,23 @@ export const DoodleConfig = z
      *  "closest memory wins", and the wall shows the card that won */
     k: z.literal(1).optional(),
     inkThreshold: z.number().positive().max(0.2).optional(),
+    /** test (Lesson 3, "be the test designer"): the tries test the question
+     *  the child picked (lib/doodle/testQuestions.ts); tries 1-2 are the
+     *  child's, then a partner draws unseen or Concy's guest drawings run. */
+    question: z.literal(true).optional(),
+    /** claim / nexttest / guide: the test step whose real tries they read */
+    fromTask: z.array(z.string().min(1).max(64)).min(1).max(3).optional(),
   })
   .strict()
   .superRefine((c, ctx) => {
+    if (c.question && (c.mode !== "test" || c.prompts || c.expects || (c.tests ?? 1) < 3))
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "question is a test board of 3+ tries whose prompts come from the chosen question", path: ["question"] });
+    if (c.fromTask && !["claim", "nexttest", "guide"].includes(c.mode))
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "fromTask is for claim, nexttest and guide boards", path: ["fromTask"] });
+    if (["claim", "nexttest", "guide"].includes(c.mode) && !c.fromTask)
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "claim, nexttest and guide boards read a test step (fromTask)", path: ["fromTask"] });
+    if (c.mode === "route" && !c.tray)
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "a route board needs its delivery tray", path: ["tray"] });
     if(c.mode==="practice" && (!c.referenceActivity && !c.practiceActivity || !!c.referenceActivity && !!c.practiceActivity)) ctx.addIssue({code:z.ZodIssueCode.custom,message:"practice needs exactly one activity"});
     if(c.referenceActivity && c.referenceActivity!=="world-plan" && !(c.referenceActivity in doodleReference.activities)) ctx.addIssue({code:z.ZodIssueCode.custom,message:"unknown reference activity"});
     if(c.referenceActivity && c.mode!=="practice") ctx.addIssue({code:z.ZodIssueCode.custom,message:"referenceActivity requires practice mode"});
@@ -1240,11 +1254,11 @@ export const DoodleConfig = z
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "doodle demo needs seedPack and tray", path: ["mode"] });
     if (c.mode !== "demo" && c.mode !== "sneaky" && c.seedPack)
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "seedPack is demo/sneaky-only (the child's model is their own cards)", path: ["seedPack"] });
-    if (c.tray && c.mode !== "demo" && c.mode !== "trick" && c.mode !== "sneaky" && c.mode !== "teachone")
+    if (c.tray && c.mode !== "demo" && c.mode !== "trick" && c.mode !== "sneaky" && c.mode !== "teachone" && c.mode !== "route")
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "tray is for demo (the cards to predict on), trick (Concy's tricky cards) or sneaky (the silly-guess drawings)", path: ["tray"] });
     if (c.mode === "sneaky" && (!c.seedPack || !c.tray))
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "a sneaky board needs seedPack (Concy's trays, one card tagged sneaky) and tray (the drawings it gets wrong)", path: ["mode"] });
-    if (c.activityLayout && !["demo", "test", "learn", "trick", "fix", "sort", "list", "quiz", "gallery", "practice", "sneaky", "check", "teachone", "star"].includes(c.mode))
+    if (c.activityLayout && !["demo", "test", "learn", "trick", "fix", "sort", "list", "quiz", "gallery", "practice", "sneaky", "check", "teachone", "star", "question", "claim", "nexttest", "route", "guide"].includes(c.mode))
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "activityLayout supports demo, test, Studio picture activities and simple save-only teaching collections", path: ["activityLayout"] });
     if (c.friend && c.mode !== "trick" && c.mode !== "teachone")
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "friend is for trick (a friend's drawings) or teachone", path: ["friend"] });
@@ -1270,7 +1284,7 @@ export const DoodleConfig = z
       const ok = new Set([c.classes[0].id, c.classes[1].id, "outside"]);
       c.expects.forEach((e, i) => { if (!ok.has(e)) ctx.addIssue({ code: z.ZodIssueCode.custom, message: `expects[${i}] "${e}" is not one of the two groups or "outside"`, path: ["expects", i] }); });
     }
-    if (c.declare && (c.mode !== "test" || !c.expects))
+    if (c.declare && (c.mode !== "test" || (!c.expects && !c.question)))
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "declare is test-only and needs expects (each slot asks for a shape)", path: ["declare"] });
     if (c.tricky && c.mode !== "test")
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "tricky is test-only", path: ["tricky"] });

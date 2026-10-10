@@ -11,6 +11,7 @@
  * hold the Next button. Every number and picture comes from the folded ledgers.
  */
 import { useMemo, type CSSProperties } from "react";
+import { NotebookDiagram } from "@/lib/blockly/stages/DoodleTestDesigner";
 import { useStore } from "@/store";
 import { emptyLedger, type Trial } from "@/lib/doodle/types";
 import { resolveDoodleWorld, type DoodleWorld } from "@/lib/doodle/fold";
@@ -257,6 +258,13 @@ function ExpoCelebrate({ world }: { world: DoodleWorld }) {
   );
 }
 
+/** Lesson 3's recap: the child's real notebook page (DoodleTestDesigner).
+ *  Referenced at render time only, so the two modules can import each other. */
+function L3Notebook(props: { projectId?: string; title?: string }) {
+  return <NotebookDiagram {...props} />;
+}
+
 export const DOODLE_RECORD_DIAGRAMS = {
   "doodle-celebrate": Celebrate,
+  "doodle-l3-notebook": L3Notebook,
 };

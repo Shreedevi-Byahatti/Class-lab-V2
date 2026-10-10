@@ -1442,14 +1442,14 @@
     {
       "id": "doodle-l3-tester",
       "title": "Lesson 3 · Test It With New Drawings",
-      "subtitle": "A real test is a drawing your AI never saw. Four fair tries, and what really happened.",
+      "subtitle": "Pick a question. Test it with fresh drawings, yours and a partner's. Keep what really happened.",
       "ageBand": "1-2",
       "estimatedMinutes": 45,
       "thumbnail": "/tiny/doodle/l3-1.webp",
       "stage": "doodle",
       "sidebarMode": "stepFocus",
       "status": "published",
-      "taskCount": 11,
+      "taskCount": 10,
       "concepts": [
         "guess-then-check",
         "honest-record",
