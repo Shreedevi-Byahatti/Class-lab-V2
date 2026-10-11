@@ -1,0 +1,159 @@
+/**
+ * Reducers for ONE lesson's Hatch ledger. Each takes the folded world for the
+ * checks that span lessons (a label edit on an L1 card made in L2) and returns
+ * a NEW ledger or a refusal. Nothing here mutates its input. The store is the
+ * only writer (store.ts hatchApply); boards call these and hand the result up.
+ *
+ * Refusals are the honesty rules made executable: a reserved test drawing can
+ * never be taught, a test identical to a teaching card cannot be reserved, a
+ * run must report every reserved item exactly once, and an unchanged
+ * collection does not mint a new "version".
+ */
+import { cardHash } from "./hash";
+import { collectionFingerprint, type HatchWorld } from "./fold";
+import {
+  HATCH_ENGINE,
+  HATCH_MAX_LEARNER_CARDS,
+  type HatchCard,
+  type HatchEdit,
+  type HatchLedger,
+  type HatchRunItem,
+  type HatchTestSet,
+} from "./types";
+
+export type HatchResult<T extends object = object> = ({ ok: true; ledger: HatchLedger } & T) | { ok: false; reason: string };
+
+const nextId = (l: HatchLedger, kind: string, now: number) => {
+  const seq = l.seq + 1;
+  // The time suffix keeps ids unique when two devices edit the same lesson
+  // before syncing; a union-by-id merge must never fold two facts into one.
+  return { seq, id: `${l.lessonId}:${kind}${seq}.${now.toString(36)}` };
+};
+
+export type NewHatchCard = {
+  source: HatchCard["source"];
+  collection?: HatchCard["collection"];
+  intent: HatchCard["intent"];
+  label: string | null;
+  b64: string;
+  pack?: HatchCard["pack"];
+  originId?: string;
+  legacy?: true;
+};
+
+export function addHatchCard(l: HatchLedger, world: HatchWorld, card: NewHatchCard, now = Date.now()): HatchResult<{ id: string }> {
+  if (typeof card.b64 !== "string" || card.b64.length < 100) return { ok: false, reason: "That card has no drawing." };
+  const learnerCount = [...world.cards.values()].filter((c) => c.source === "learner" && !c.removed).length;
+  if (card.source === "learner" && learnerCount >= HATCH_MAX_LEARNER_CARDS) {
+    return { ok: false, reason: "My Hatch is full. Remove a card you no longer need first." };
+  }
+  const contentHash = cardHash(card.b64);
+  const collection = card.collection ?? "my-hatch";
+  if (collection === "my-hatch" && card.intent === "test" && world.teaching.some((c) => c.contentHash === contentHash)) {
+    return { ok: false, reason: "That drawing is already a teaching card, so it cannot be a fair test." };
+  }
+  const { seq, id } = nextId(l, "c", now);
+  const originId = card.originId ?? (card.pack ? `pack:${card.pack.id}:${card.pack.cardId}` : card.legacy ? `legacy:${contentHash}` : id);
+  const out: HatchCard = {
+    id, lessonId: l.lessonId, createdAt: now,
+    source: card.source, collection, intent: card.intent,
+    label: card.label, b64: card.b64, originId, contentHash,
+    ...(card.pack ? { pack: card.pack } : {}),
+    ...(card.legacy ? { legacy: true as const } : {}),
+  };
+  return { ok: true, id, ledger: { ...l, seq, cards: [...l.cards, out] } };
+}
+
+export function editHatchCard(l: HatchLedger, world: HatchWorld, e: { cardId: string; kind: HatchEdit["kind"]; label?: string | null; reason?: string }, now = Date.now()): HatchResult<{ id: string }> {
+  const card = world.cards.get(e.cardId);
+  if (!card) return { ok: false, reason: "That card is not in My Hatch." };
+  if (card.removed && e.kind !== "remove") return { ok: false, reason: "That card was removed." };
+  if (e.kind === "include" && card.intent === "test") return { ok: false, reason: "A reserved test drawing stays out of teaching." };
+  if (e.kind === "include" && card.collection === "sandbox") return { ok: false, reason: "Practice cards never join My Hatch." };
+  if (e.kind === "label" && (e.label ?? null) === card.currentLabel) return { ok: false, reason: "That is already its name." };
+  const { seq, id } = nextId(l, "e", now);
+  const edit: HatchEdit = { id, lessonId: l.lessonId, at: now, cardId: e.cardId, kind: e.kind, ...(e.kind === "label" ? { label: e.label ?? null } : {}), ...(e.reason ? { reason: e.reason } : {}) };
+  return { ok: true, id, ledger: { ...l, seq, edits: [...l.edits, edit] } };
+}
+
+/**
+ * Teach: freeze exactly the included, named cards into a dataset version and
+ * a model. If nothing changed since the latest model, the latest model is
+ * returned (`reused: true`) instead of minting a version that differs in name
+ * only.
+ */
+export function teachHatch(l: HatchLedger, world: HatchWorld, classOrder: string[], now = Date.now()): HatchResult<{ modelId: string; reused: boolean }> {
+  const set = world.teaching;
+  if (!set.length) return { ok: false, reason: "Add at least one named example first." };
+  const fingerprint = collectionFingerprint(set, classOrder);
+  const latest = world.latestModel;
+  const latestDs = latest ? world.datasets.get(latest.datasetId) : undefined;
+  if (latest && latestDs && latestDs.fingerprint === fingerprint) return { ok: true, ledger: l, modelId: latest.id, reused: true };
+  const d = nextId(l, "d", now);
+  const afterD = { ...l, seq: d.seq };
+  const m = nextId(afterD, "m", now);
+  const dataset = {
+    id: d.id, lessonId: l.lessonId, createdAt: now,
+    cardIds: set.map((c) => c.id),
+    labels: Object.fromEntries(set.map((c) => [c.id, c.currentLabel!])),
+    hashes: Object.fromEntries(set.map((c) => [c.id, c.contentHash])),
+    classOrder: [...classOrder], fingerprint,
+    basedOn: latestDs?.id ?? null,
+  };
+  const model = { id: m.id, lessonId: l.lessonId, createdAt: now, datasetId: dataset.id, k: 1 as const, engine: HATCH_ENGINE, classOrder: [...classOrder] };
+  return { ok: true, modelId: model.id, reused: false, ledger: { ...l, seq: m.seq, datasets: [...l.datasets, dataset], models: [...l.models, model] } };
+}
+
+export function reserveHatchTestSet(l: HatchLedger, world: HatchWorld, t: { name: string; cardIds: string[]; role?: HatchTestSet["role"] }, now = Date.now()): HatchResult<{ id: string }> {
+  if (!t.cardIds.length) return { ok: false, reason: "A test set needs at least one drawing." };
+  if (new Set(t.cardIds).size !== t.cardIds.length) return { ok: false, reason: "A drawing can only be in a test set once." };
+  const cards = t.cardIds.map((id) => world.cards.get(id));
+  if (cards.some((c) => !c)) return { ok: false, reason: "A test drawing is missing." };
+  if (cards.some((c) => c!.intent !== "test")) return { ok: false, reason: "Only reserved test drawings can go in a test set." };
+  if (cards.some((c) => !c!.currentLabel)) return { ok: false, reason: "Name every test drawing before you reserve it." };
+  const teachHashes = new Set(world.teaching.map((c) => c.contentHash));
+  if (cards.some((c) => teachHashes.has(c!.contentHash))) return { ok: false, reason: "A test drawing matches a teaching card exactly." };
+  const sources = new Set(cards.map((c) => c!.source));
+  const provenance: HatchTestSet["provenance"] = sources.size > 1 ? "mixed" : sources.has("prepared") ? "prepared" : "learner";
+  const { seq, id } = nextId(l, "t", now);
+  const set: HatchTestSet = {
+    id, lessonId: l.lessonId, createdAt: now, name: t.name,
+    cardIds: [...t.cardIds],
+    labels: Object.fromEntries(cards.map((c) => [c!.id, c!.currentLabel!])),
+    provenance, role: t.role ?? "check",
+  };
+  return { ok: true, id, ledger: { ...l, seq, testSets: [...l.testSets, set] } };
+}
+
+/** Record one run. It must report every item of its test set exactly once,
+ *  with the label fixed at reservation: a dropped wrong row is refused here,
+ *  not merely flagged in a report later. */
+export function recordHatchRun(l: HatchLedger, world: HatchWorld, r: { taskId: string; modelId: string; testSetId: string; items: HatchRunItem[]; predictedMatches?: number }, now = Date.now()): HatchResult<{ id: string }> {
+  if (!world.models.some((m) => m.id === r.modelId)) return { ok: false, reason: "That model was never taught." };
+  const set = world.testSets.find((s) => s.id === r.testSetId);
+  if (!set) return { ok: false, reason: "That test set does not exist." };
+  const ids = r.items.map((i) => i.cardId);
+  if (new Set(ids).size !== ids.length) return { ok: false, reason: "A test drawing was counted twice." };
+  if (ids.length !== set.cardIds.length || set.cardIds.some((id) => !ids.includes(id))) return { ok: false, reason: "Every drawing in the test set must be in the run." };
+  for (const it of r.items) {
+    if (it.expected !== set.labels[it.cardId]) return { ok: false, reason: "A test drawing's name changed after it was reserved." };
+    if (it.status === "scored" && !it.predicted) return { ok: false, reason: "A scored row needs Hatch's answer." };
+    if (it.status === "no-answer" && it.predicted) return { ok: false, reason: "A no-answer row cannot have an answer." };
+  }
+  const { seq, id } = nextId(l, "r", now);
+  return { ok: true, id, ledger: { ...l, seq, runs: [...l.runs, { id, lessonId: l.lessonId, at: now, taskId: r.taskId, modelId: r.modelId, testSetId: r.testSetId, items: r.items.map((x) => ({ ...x })), ...(r.predictedMatches !== undefined ? { predictedMatches: r.predictedMatches } : {}) }] } };
+}
+
+export function recordHatchLab(l: HatchLedger, lab: { taskId: string; kind: string; data: Record<string, unknown> }, now = Date.now()): HatchResult<{ id: string }> {
+  const { seq, id } = nextId(l, "x", now);
+  return { ok: true, id, ledger: { ...l, seq, labs: [...l.labs, { id, lessonId: l.lessonId, at: now, ...lab }] } };
+}
+
+/** The explicit recovery path for drawings made before the ledger existed.
+ *  The CHILD chooses each card; nothing is imported automatically, because
+ *  the old pool cannot tell a real example from a deliberate sabotage fake. */
+export function importLegacyHatchCard(l: HatchLedger, world: HatchWorld, legacy: { classId: string; b64: string }, now = Date.now()): HatchResult<{ id: string }> {
+  const hash = cardHash(legacy.b64);
+  if ([...world.cards.values()].some((c) => c.contentHash === hash && !c.removed)) return { ok: false, reason: "That drawing is already in My Hatch." };
+  return addHatchCard(l, world, { source: "learner", intent: "teach", label: legacy.classId, b64: legacy.b64, legacy: true }, now);
+}

@@ -1,0 +1,171 @@
+/**
+ * "My Hatch": the child's OWN picture sorter across the nine `blip-l*`
+ * lessons (Grades 3–5, Module 7 "How AI Actually Works").
+ *
+ * Why this exists. Before it, the bench kept its examples in component state
+ * and re-seeded an authored pack on every mount (TrainerStage.tsx, the
+ * `useState(() => seedPack …)` initialiser), so nothing the child built
+ * survived a step change, and the ship-day exhibit was an authored "Model v4".
+ * The only durable trace was `aiStudioDrawings`, a 24-card pool deduped on
+ * label+pixels that silently drops the oldest card and mixes deliberate
+ * sabotage fakes with real examples.
+ *
+ * Shape law (the Grades 1–2 doodle ledger's, proven there): every lesson row
+ * keeps an APPEND-ONLY ledger of facts. Facts may reference ids minted by an
+ * earlier lesson but never rewrite them. One read model (fold.ts) folds every
+ * lesson's ledger in order. So:
+ *   - a teaching collection is the fold of card + edit facts, and the model a
+ *     child taught is a FROZEN dataset version (ids + labels + content hashes),
+ *     not whatever happens to be on the bench now;
+ *   - "stale" is a fingerprint comparison, so a relabel or a redraw at the same
+ *     card count is noticed (the old bench compared counts only);
+ *   - a test run belongs to exactly one model version and one test set, and a
+ *     report reads exactly one run: nothing is pooled across lessons or models;
+ *   - a merge of two copies of the same ledger is a union by id.
+ *
+ * Prepared Lab experiments never enter these collections. They are recorded as
+ * `labs` facts so their outcomes are saved without being called the child's.
+ */
+
+export const HATCH_LEDGER_VERSION = 1 as const;
+/** The engine the models here run on (lib/trainer/engine.ts, k=1 cosine). A
+ *  run records it so a future engine change cannot silently reinterpret it. */
+export const HATCH_ENGINE = "knn-cosine-crop32-v1" as const;
+
+/** Who made a card. `prepared` resolves through lib/trainer/packs.ts. */
+export type HatchCardSource = "learner" | "prepared" | "borrowed";
+/** Where a card lives. `sandbox` is practice poison (Lesson 5) and never joins
+ *  My Hatch, whatever happens to its label later. */
+export type HatchCollection = "my-hatch" | "sandbox";
+/** Intent AT CREATION, never edited: a teaching candidate or a reserved test
+ *  drawing. A reserved test card can never be included in teaching. */
+export type HatchCardIntent = "teach" | "test";
+
+export type HatchCard = {
+  id: string; // `${lessonId}:c${seq}`
+  lessonId: string;
+  createdAt: number;
+  source: HatchCardSource;
+  collection: HatchCollection;
+  intent: HatchCardIntent;
+  /** The name the child gave it when they made it (null = not sure yet). */
+  label: string | null;
+  /** 1368-char packed 32×32 grid (lib/trainer/pack64). Prepared cards carry it
+   *  too, so a saved model can be rebuilt without re-resolving a pack. */
+  b64: string;
+  pack?: { id: string; cardId: string };
+  /** Lineage: learner cards are their own origin; prepared cards name the pack
+   *  card; a card imported from the pre-ledger pool says so. */
+  originId: string;
+  /** Hash of the packed pixels. Two cards with the same hash are the same
+   *  drawing however they are named or numbered. */
+  contentHash: string;
+  /** Imported from the old `aiStudioDrawings` pool by the child's own choice. */
+  legacy?: true;
+};
+
+/** A change to an existing card. `remove` is the only way a card leaves the
+ *  collection, and it is a recorded decision, never an eviction. */
+export type HatchEdit = {
+  id: string;
+  lessonId: string;
+  at: number;
+  cardId: string;
+  kind: "label" | "include" | "exclude" | "remove";
+  label?: string | null;
+  /** The child's spoken/typed reason, kept as their words. Never graded. */
+  reason?: string;
+};
+
+export type HatchDataset = {
+  id: string; // `${lessonId}:d${seq}`
+  lessonId: string;
+  createdAt: number;
+  /** The FULL frozen teaching set: truth needs no replay. */
+  cardIds: string[];
+  labels: Record<string, string>; // cardId → label it was taught as
+  hashes: Record<string, string>; // cardId → contentHash at teach time
+  classOrder: string[];
+  fingerprint: string;
+  basedOn: string | null;
+};
+
+export type HatchModel = {
+  id: string; // `${lessonId}:m${seq}`
+  lessonId: string;
+  createdAt: number;
+  datasetId: string;
+  k: 1;
+  engine: typeof HATCH_ENGINE;
+  classOrder: string[];
+};
+
+/** A reserved set of test drawings, reserved BEFORE any result was seen. */
+export type HatchTestSet = {
+  id: string; // `${lessonId}:t${seq}`
+  lessonId: string;
+  createdAt: number;
+  name: string;
+  cardIds: string[];
+  /** The intended label of each item, fixed at reservation. */
+  labels: Record<string, string>;
+  provenance: "learner" | "prepared" | "mixed";
+  /** Set when the set exists to be a separate fresh check. */
+  role: "check" | "fresh";
+};
+
+export type HatchRunItem = {
+  cardId: string;
+  expected: string;
+  /** What Hatch said; null when there was no model to ask. */
+  predicted: string | null;
+  status: "scored" | "unclear" | "no-answer";
+  nearestId?: string;
+  word?: string;
+  /** The child's own check of Hatch's answer. */
+  judgment?: "matches" | "different" | "unclear";
+};
+
+export type HatchRun = {
+  id: string; // `${lessonId}:r${seq}`
+  lessonId: string;
+  at: number;
+  taskId: string;
+  modelId: string;
+  testSetId: string;
+  items: HatchRunItem[];
+  /** The child's prediction before Run, if the step asked for one. */
+  predictedMatches?: number;
+};
+
+/** A prepared Lab experiment's actual outcome. Saved so the recap can say what
+ *  happened, and kept out of every "your Hatch" claim. */
+export type HatchLab = {
+  id: string; // `${lessonId}:x${seq}`
+  lessonId: string;
+  at: number;
+  taskId: string;
+  kind: string;
+  data: Record<string, unknown>;
+};
+
+export type HatchLedger = {
+  v: typeof HATCH_LEDGER_VERSION;
+  lessonId: string;
+  seq: number;
+  cards: HatchCard[];
+  edits: HatchEdit[];
+  datasets: HatchDataset[];
+  models: HatchModel[];
+  testSets: HatchTestSet[];
+  runs: HatchRun[];
+  labs: HatchLab[];
+};
+
+export function emptyHatchLedger(lessonId: string): HatchLedger {
+  return { v: HATCH_LEDGER_VERSION, lessonId, seq: 0, cards: [], edits: [], datasets: [], models: [], testSets: [], runs: [], labs: [] };
+}
+
+/** Bounded, never evicting. The cap exists so a lesson row cannot grow without
+ *  limit; reaching it is a visible "full" refusal, not a silent drop. */
+export const HATCH_MAX_LEARNER_CARDS = 72;
