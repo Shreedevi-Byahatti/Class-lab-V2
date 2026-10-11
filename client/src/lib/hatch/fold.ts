@@ -153,3 +153,17 @@ export function modelNumber(world: HatchWorld, modelId: string): number {
 export function emptyWorld(): HatchWorld {
   return resolveHatchWorld({}, []);
 }
+
+/** Whether THIS lesson's own teaching cards are all inside a taught
+ *  version. Scoped on purpose: a later lesson teaching a newer version (or
+ *  leaving its own cards untaught) must never re-lock a finished step of an
+ *  earlier lesson. Observed in play 2026-10-12: L2's version 3 re-opened L1's
+ *  project step as "check again on version 3".
+ *  `coveredAt` = the earliest time a model counts as covering this lesson. */
+export function lessonTaught(world: HatchWorld, lessonId: string) {
+  const here = [...world.cards.values()].filter((c) => c.lessonId === lessonId && c.intent === "teach" && !c.removed && c.collection === "my-hatch");
+  const coveredAt = here.reduce((t, c) => Math.max(t, c.createdAt), -1);
+  const covering = world.models.filter((m) => m.createdAt >= coveredAt);
+  return { covered: here.length === 0 || covering.length > 0, coveringIds: new Set(covering.map((m) => m.id)), coveredAt };
+}
+

@@ -2,7 +2,7 @@
    on white paper like the trainer bench, one clear primary action at a time. */
 .hb-root { position: absolute; inset: 0; overflow: auto; background: #f3f0fb; color: #2b2546; font-size: 15px; }
 .hb-board { min-height: 100%; display: flex; flex-direction: column; max-width: 1080px; margin: 0 auto; padding: 14px 16px 0; box-sizing: border-box; }
-.hb-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.hb-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-right: 60px; /* clears the board-key button (TeacherKeyFab, top right) */ }
 .hb-top h2 { margin: 0; font-size: 21px; font-weight: 800; color: #2b2546; }
 .hb-who-big { display: inline-block; margin-top: 3px; font-size: 13px; font-weight: 700; color: #6d4bc4; background: #ece4ff; border-radius: 999px; padding: 2px 10px; }
 .hb-phases { display: flex; gap: 6px; list-style: none; margin: 0; padding: 0; }
@@ -57,6 +57,7 @@ button.hb-card { cursor: pointer; }
 .hb-note.is-warn { background: #fff2dc; color: #78350f; }
 
 .hb-pad { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.hb-split > .hb-pad { flex: 0 0 auto; }
 .hb-teach { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .hb-version { font-weight: 800; color: #4b4470; }
 .hb-stale { color: #b45309; }

@@ -511,9 +511,9 @@ function MyEvidence({ projectId }: { projectId?: string }) {
   return (
     <D h={206}>
       <HatchBot x={14} y={20} mood={ev.empty ? "blank" : "happy"} s={0.9} />
-      {ev.thumbs.map((b, i) => <SvgThumb key={i} x={86 + i * 52} y={18} b64={b} />)}
+      {ev.thumbs.map((b, i) => <SvgThumb key={i} x={86 + i * 60} y={16} s={48} b64={b} />)}
       {!ev.thumbs.length && <text x={90} y={46} fontSize={11.5} fontWeight="700" fill={MUTED}>(your saved cards appear here)</text>}
-      <Lines x={20} y={100} lines={ev.lines} fs={12.5} color={ev.empty ? MUTED : INK} />
+      <Lines x={20} y={104} lines={ev.lines} fs={15} color={ev.empty ? MUTED : INK} />
     </D>
   );
 }
@@ -526,7 +526,7 @@ function ParentLine({ projectId }: { projectId?: string }) {
     <D h={140}>
       <rect x={14} y={14} width={472} height={96} rx={14} fill="#faf8ff" stroke={EDGE} strokeWidth={2} />
       <text x={30} y={36} fontSize={10.5} fontWeight="800" fill={MUTED}>FOR SOMEONE AT HOME</text>
-      <Lines x={30} y={62} lines={ev.parent} fs={12.5} color={ev.empty ? MUTED : INK} />
+      <Lines x={30} y={62} lines={ev.parent} fs={14.5} color={ev.empty ? MUTED : INK} />
     </D>
   );
 }

@@ -113,6 +113,15 @@ export function reserveHatchTestSet(l: HatchLedger, world: HatchWorld, t: { name
   if (cards.some((c) => !c!.currentLabel)) return { ok: false, reason: "Name every test drawing before you reserve it." };
   const teachHashes = new Set(world.teaching.map((c) => c.contentHash));
   if (cards.some((c) => teachHashes.has(c!.contentHash))) return { ok: false, reason: "A test drawing matches a teaching card exactly." };
+  // A FRESH check must be independent of every earlier test too, not only of
+  // teaching: a drawing already used in another test set has been seen.
+  // (Observed in play, 2026-10-12: a fresh robot traced the earlier test robot
+  // pixel for pixel and the kit evaluator, which checks training lineage only,
+  // passed it as fresh.)
+  if ((t.role ?? "check") === "fresh") {
+    const used = new Set(world.testSets.flatMap((s) => s.cardIds.map((id) => world.cards.get(id)?.contentHash)).filter(Boolean));
+    if (cards.some((c) => used.has(c!.contentHash))) return { ok: false, reason: "A fresh check needs NEW drawings. One of these is the same as a drawing you already tested." };
+  }
   const sources = new Set(cards.map((c) => c!.source));
   const provenance: HatchTestSet["provenance"] = sources.size > 1 ? "mixed" : sources.has("prepared") ? "prepared" : "learner";
   const { seq, id } = nextId(l, "t", now);

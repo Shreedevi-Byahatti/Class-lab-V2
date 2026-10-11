@@ -42,9 +42,14 @@ export function claimFor(world: HatchWorld, run: HatchRun): HatchClaim {
   if (!ds) return "descriptive";
   const trainHashes = new Set(Object.values(ds.hashes));
   const trainOrigins = new Set(ds.cardIds.map((id) => world.cards.get(id)?.originId).filter(Boolean));
+  // Drawings that were already in ANOTHER test set run before this one have
+  // been seen; a set reusing one is not independent, whatever its role says.
+  const seenBefore = new Set(world.runs
+    .filter((r) => r.testSetId !== run.testSetId && r.at < run.at)
+    .flatMap((r) => r.items.map((i) => world.cards.get(i.cardId)?.contentHash)));
   const clean = set.cardIds.every((id) => {
     const c = world.cards.get(id);
-    return !!c && !trainHashes.has(c.contentHash) && !trainOrigins.has(c.originId);
+    return !!c && !trainHashes.has(c.contentHash) && !trainOrigins.has(c.originId) && !seenBefore.has(c.contentHash);
   });
   return clean ? "fresh" : "descriptive";
 }

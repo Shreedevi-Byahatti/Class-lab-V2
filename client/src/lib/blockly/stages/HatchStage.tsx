@@ -26,7 +26,7 @@ import { strokesToPixels, isBlank } from "@/lib/trainer/strokes";
 import { packPixels, unpackPixels } from "@/lib/trainer/pack64";
 import { classify, makeExample, matchWord } from "@/lib/trainer/engine";
 import { getPack, type PackCard } from "@/lib/trainer/packs";
-import { resolveHatchWorld, modelNumber, type HatchWorld, type HatchCardState } from "@/lib/hatch/fold";
+import { resolveHatchWorld, modelNumber, lessonTaught, type HatchWorld, type HatchCardState } from "@/lib/hatch/fold";
 import * as L from "@/lib/hatch/ledger";
 import { hatchRows } from "@/lib/hatch/resolve";
 import { runOnTestSet, judgeItem, judgmentAgrees } from "@/lib/hatch/model";
@@ -92,7 +92,21 @@ function emojiOf(classes: HatchClass[], id: string | null | undefined): string {
 
 /* ─── shared pieces ───────────────────────────────────────────────────────── */
 
-function Thumb({ px, size = 64, ring, label, dim }: { px: Float32Array; size?: number; ring?: string; label?: string; dim?: boolean }) {
+/** A card picture. Prepared cards pass their authored strokes and draw as
+ *  crisp vector lines; the engine still reads the same 32x32 grid (`px`).
+ *  A child's own drawing has only its grid, so it shows the grid itself. */
+function Thumb({ px, size = 64, ring, label, dim, doodle }: { px: Float32Array; size?: number; ring?: string; label?: string; dim?: boolean; doodle?: Stroke[] }) {
+  if (doodle) {
+    return (
+      <svg viewBox="-0.06 -0.06 1.12 1.12" width={size} height={size} role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true}
+        className="hb-thumb" style={{ borderColor: ring ?? undefined, opacity: dim ? 0.45 : 1 }}>
+        {doodle.map((st, i) => <polyline key={i} points={st.map(([x, y]) => `${x},${y}`).join(" ")} fill="none" stroke="#2f2950" strokeWidth={0.045} strokeLinecap="round" strokeLinejoin="round" />)}
+      </svg>
+    );
+  }
+  return <PixelCanvas px={px} size={size} ring={ring} label={label} dim={dim} />;
+}
+function PixelCanvas({ px, size, ring, label, dim }: { px: Float32Array; size: number; ring?: string; label?: string; dim?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const cv = ref.current;
@@ -112,7 +126,7 @@ function Thumb({ px, size = 64, ring, label, dim }: { px: Float32Array; size?: n
   );
 }
 
-type ShelfCard = { id: string; px: Float32Array; label: string | null; badge?: string; tone?: "warn" | "ok" | "focus" };
+type ShelfCard = { id: string; px: Float32Array; label: string | null; badge?: string; tone?: "warn" | "ok" | "focus"; doodle?: Stroke[] };
 function Shelf({ title, who, cards, classes, onTap, selected, footer, testId }: {
   title: string; who: string; cards: ShelfCard[]; classes: HatchClass[];
   onTap?: (id: string) => void; selected?: string[]; footer?: ReactNode; testId?: string;
@@ -126,7 +140,7 @@ function Shelf({ title, who, cards, classes, onTap, selected, footer, testId }: 
             const isSel = selected?.includes(c.id);
             const body = (
               <>
-                <Thumb px={c.px} size={58} ring={c.tone === "warn" ? "#c2410c" : c.tone === "ok" ? "#15803d" : c.tone === "focus" ? "#7c3aed" : undefined} />
+                <Thumb px={c.px} doodle={c.doodle} size={64} ring={c.tone === "warn" ? "#c2410c" : c.tone === "ok" ? "#15803d" : c.tone === "focus" ? "#7c3aed" : undefined} />
                 <span className="hb-card-name">{emojiOf(classes, c.label)} {nameOf(classes, c.label)}</span>
                 {c.badge && <span className={`hb-badge ${c.tone ? `is-${c.tone}` : ""}`}>{c.badge}</span>}
               </>
@@ -287,15 +301,15 @@ function TeachButton({ ctx }: { ctx: Ctx }) {
         {v ? `My Hatch version ${v}` : "Not taught yet"}
         {v > 0 && world.stale && <strong className="hb-stale"> · changed since you taught it</strong>}
       </span>
-      {msg && <Note tone="ok">{msg}</Note>}
+      {msg && !world.stale && <Note tone="ok">{msg}</Note>}
     </div>
   );
 }
 
 /* ─── a judged run of a reserved test set ─────────────────────────────────── */
 
-function RunPanel({ ctx, testSetId, modelId, predict, onDone, caption }: {
-  ctx: Ctx; testSetId: string; modelId: string; predict?: boolean; onDone?: (runId: string) => void; caption?: string;
+function RunPanel({ ctx, testSetId, modelId, predict, onDone, caption, autoRun }: {
+  ctx: Ctx; testSetId: string; modelId: string; predict?: boolean; onDone?: (runId: string) => void; caption?: string; autoRun?: boolean;
 }) {
   const { world, classes } = ctx;
   const set = world.testSets.find((s) => s.id === testSetId);
@@ -304,9 +318,10 @@ function RunPanel({ ctx, testSetId, modelId, predict, onDone, caption }: {
   const [judged, setJudged] = useState<Record<string, HatchRunItem["judgment"]>>({});
   const [wrong, setWrong] = useState<Record<string, boolean>>({});
   const [msg, setMsg] = useState<string | null>(null);
+  const run = () => { setRows(runOnTestSet(world, modelId, testSetId)); setJudged({}); setWrong({}); };
+  useEffect(() => { if (autoRun && !predict && set) run(); }, [autoRun, testSetId, modelId]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!set) return null;
   const n = set.cardIds.length;
-  const run = () => { setRows(runOnTestSet(world, modelId, testSetId)); setJudged({}); setWrong({}); };
   const judge = (row: Omit<HatchRunItem, "status" | "judgment">, j: NonNullable<HatchRunItem["judgment"]>) => {
     setJudged((x) => ({ ...x, [row.cardId]: j }));
     setWrong((x) => ({ ...x, [row.cardId]: !judgmentAgrees(row, j) }));
@@ -372,13 +387,16 @@ function ReportCard({ ctx, runId, title }: { ctx: Ctx; runId: string; title?: st
   const run = world.runs.find((r) => r.id === runId);
   const rep = hatchReport(world, runId);
   if (!run || !rep) return null;
-  const claim = rep.claim === "fresh" ? "Fresh test: drawings My Hatch never learned from" : rep.claim === "repair-check" ? "Repair check: these drawings guided a change" : "Prepared tray: a description, not a fresh test";
+  const claim = rep.claim === "fresh" ? "Fresh test: drawings My Hatch never learned from" : rep.claim === "repair-check" ? "Repair check: seen before a change, so not a fresh test" : "Prepared tray: a description, not a fresh test";
   return (
     <section className="hb-report" data-testid="hb-report" data-claim={rep.claim}>
       <header><strong>{title ?? "Test report"}</strong><span>My Hatch version {modelNumber(world, run.modelId)}</span></header>
       <p className="hb-score"><strong>{rep.matched}</strong> out of <strong>{rep.tested}</strong> matched
         {rep.unclear ? ` · ${rep.unclear} not sure` : ""}{rep.noAnswer ? ` · ${rep.noAnswer} no answer` : ""}</p>
       {run.predictedMatches !== undefined && <p className="hb-hint">You predicted {run.predictedMatches}.</p>}
+      {world.runs.some((r) => r.id !== run.id && r.at < run.at && r.testSetId === run.testSetId && r.modelId === run.modelId) && (
+        <p className="hb-hint" data-testid="hb-repeat">Same drawings and same version as an earlier test: a repeat, not new evidence.</p>
+      )}
       <p className={`hb-claim is-${rep.claim}`}>{claim}</p>
       <div className="hb-mini">
         {run.items.map((it) => {
@@ -412,7 +430,7 @@ function LabPredict({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) {
   const done = !!saved;
   useEffect(() => { ctx.report(done); }, [done, ctx]);
 
-  const labCards = (extra?: string) => [...lab, ...pool.filter((p) => p.id === extra)].map((c) => ({ id: c.id, label: c.classId, px: pxOfPack(c) }));
+  const labCards = (extra?: string) => [...lab, ...pool.filter((p) => p.id === extra)].map((c) => ({ id: c.id, label: c.classId, px: pxOfPack(c), doodle: c.doodle }));
   const ask1 = () => setBefore(labAsk(labCards(), pxOfPack(probe)));
   const ask2 = () => {
     if (!before || !added || !guess) return;
@@ -423,7 +441,7 @@ function LabPredict({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) {
   };
   const near = (id?: string) => [...lab, ...pool].find((c) => c.id === id);
   const at: 0 | 1 | 2 = show ? 2 : before ? 1 : 0;
-  const shelf = (focus?: string, extra?: string) => labCards(extra).map((c) => ({ id: c.id, px: c.px, label: c.label, tone: c.id === focus ? "focus" as const : undefined, badge: c.id === focus ? "closest" : c.id === extra ? "added" : undefined }));
+  const shelf = (focus?: string, extra?: string) => labCards(extra).map((c) => ({ id: c.id, px: c.px, doodle: c.doodle, label: c.label, tone: c.id === focus ? "focus" as const : undefined, badge: c.id === focus ? "closest" : c.id === extra ? "added" : undefined }));
 
   return (
     <Frame title="Ask Lab Hatch" who="Lab Hatch is a prepared practice machine. My Hatch starts later." at={at} done={done} onAdvance={onAdvance}>
@@ -437,7 +455,7 @@ function LabPredict({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) {
                 <div key={k} className="hb-side">
                   <h3>{k === "before" ? "First run" : `After adding one card`}</h3>
                   <p>Lab Hatch said <strong>{nameOf(classes, r.answer)}</strong> ({r.word})</p>
-                  {n && <div className="hb-near"><span>closest example</span><Thumb px={pxOfPack(n)} size={52} /><span>{nameOf(classes, n.classId)}</span></div>}
+                  {n && <div className="hb-near"><span>closest example</span><Thumb px={pxOfPack(n)} doodle={n.doodle} size={52} /><span>{nameOf(classes, n.classId)}</span></div>}
                 </div>
               );
             })}
@@ -451,7 +469,7 @@ function LabPredict({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) {
             <Shelf title="Lab Hatch's cards" who="prepared" cards={shelf(before?.nearestId, taught ? added ?? undefined : undefined)} classes={classes} testId="hb-lab-shelf" />
             <section className="hb-panel">
               <h3>A card Lab Hatch has not seen</h3>
-              <Thumb px={pxOfPack(probe)} size={96} label="The new card" />
+              <Thumb px={pxOfPack(probe)} doodle={probe.doodle} size={120} label="The new card" />
               {!before ? (
                 <>
                   <span className="hb-label">Which name will Lab Hatch give it?</span>
@@ -465,7 +483,7 @@ function LabPredict({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) {
                   <div className="hb-row">
                     {pool.map((p) => (
                       <button key={p.id} type="button" className={`hb-card ${added === p.id ? "is-selected" : ""}`} aria-pressed={added === p.id} disabled={taught} onClick={() => setAdded(p.id)} data-testid={`hb-add-${p.classId}`}>
-                        <Thumb px={pxOfPack(p)} size={52} /><span className="hb-card-name">{emojiOf(classes, p.classId)} {nameOf(classes, p.classId)}</span>
+                        <Thumb px={pxOfPack(p)} doodle={p.doodle} size={52} /><span className="hb-card-name">{emojiOf(classes, p.classId)} {nameOf(classes, p.classId)}</span>
                       </button>
                     ))}
                   </div>
@@ -538,7 +556,7 @@ function LabelFix({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) {
         <div className="hb-split">
           <section className="hb-panel">
             <h3>The check drawing</h3>
-            <Thumb px={pxOfPack(check)} size={96} label="Check drawing: a rocket" />
+            <Thumb px={pxOfPack(check)} doodle={check.doodle} size={120} label="Check drawing: a rocket" />
             <p>It is a <strong>rocket</strong>. The practice copy said <strong>{nameOf(classes, before.check?.answer)}</strong>.</p>
             {!shown ? (
               <button type="button" className="hb-btn is-primary" onClick={() => setShown(true)} data-testid="hb-show-nearest">Show the closest example</button>
@@ -563,7 +581,7 @@ function LabelFix({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) {
             <div className="hb-cards">
               {cards.map((c) => (
                 <div key={c.id} className={`hb-card ${shown && c.id === before.check?.nearestId ? "is-focus" : ""}`} data-card={c.id}>
-                  <Thumb px={pxOfPack(c)} size={58} ring={shown && c.id === before.check?.nearestId ? "#7c3aed" : undefined} />
+                  <Thumb px={pxOfPack(c)} doodle={c.doodle} size={58} ring={shown && c.id === before.check?.nearestId ? "#7c3aed" : undefined} />
                   {shown && c.id === before.check?.nearestId && <span className="hb-badge is-focus">closest</span>}
                   <div className="hb-row is-tight">
                     {classes.map((k) => <Choice key={k.id} label={k.label} selected={names[c.id] === k.id} disabled={!shown} onClick={() => setNames((n) => ({ ...n, [c.id]: k.id }))} testId={`hb-name-${c.id}-${k.id}`} />)}
@@ -596,8 +614,19 @@ function FirstCheck({ ctx, classes }: { ctx: Ctx; classes: HatchClass[] }) {
     if (!t.ok) { setMsg(t.reason); return; }
     setSetId(t.id); setStrokes([]); setName(null); setMsg(null);
   };
+  const [fresh, setFresh] = useState(false);
   if (!model) return null;
-  if (setId) return <RunPanel ctx={ctx} testSetId={setId} modelId={model.id} caption="Check one new drawing" onDone={() => setSetId(null)} />;
+  if (setId) return <RunPanel ctx={ctx} testSetId={setId} modelId={model.id} caption="Check one new drawing" autoRun onDone={() => setSetId(null)} />;
+  const prior = world.testSets.filter((t) => t.lessonId === ctx.lessonId && t.name === "my first check").slice(-1)[0];
+  const priorDoneHere = prior && world.runs.some((r) => r.testSetId === prior.id && r.modelId === model.id);
+  if (prior && !priorDoneHere && !fresh) {
+    return (
+      <>
+        <RunPanel ctx={ctx} testSetId={prior.id} modelId={model.id} caption={`Check your drawing again on version ${modelNumber(world, model.id)}`} autoRun />
+        <button type="button" className="hb-link" onClick={() => setFresh(true)} data-testid="hb-new-check">Or test a new drawing instead</button>
+      </>
+    );
+  }
   return (
     <section className="hb-panel" data-testid="hb-first-check">
       <h3>Test a NEW drawing</h3>
@@ -620,16 +649,18 @@ function MyFirst({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) {
   const mine = world.teaching.filter((c) => c.source === "learner");
   const has = (k: string) => mine.some((c) => c.currentLabel === k);
   const model = world.latestModel;
-  const myRuns = world.runs.filter((r) => r.taskId === taskId && model && r.modelId === model.id);
+  const taught = lessonTaught(world, ctx.lessonId);
+  const myRuns = world.runs.filter((r) => r.taskId === taskId && taught.coveringIds.has(r.modelId));
   const lastRun = myRuns[myRuns.length - 1];
-  const done = has("rocket") && has("robot") && !!model && !world.stale && !!lastRun;
+  const done = has("rocket") && has("robot") && taught.covered && !!lastRun;
   useEffect(() => { ctx.report(done); }, [done, ctx]);
+  const [adding, setAdding] = useState(false);
   const at: 0 | 1 | 2 = done ? 2 : mine.length ? 1 : 0;
   return (
     <Frame title="Begin My Hatch" who="My Hatch: your own cards, saved for every lesson" at={at} done={done} onAdvance={onAdvance}>
       <Shelf title="My Hatch" who="your cards" cards={myCards(world)} classes={classes} testId="hb-my-shelf"
         footer={<p className="hb-hint">Goal: at least one rocket and one robot. {has("rocket") ? "✓ rocket" : "rocket needed"} · {has("robot") ? "✓ robot" : "robot needed"}</p>} />
-      <TeachPanel ctx={ctx} classes={classes} />
+      {!(done || (has("rocket") && has("robot") && !!model && !world.stale)) || adding ? <TeachPanel ctx={ctx} classes={classes} /> : <button type="button" className="hb-link" onClick={() => setAdding(true)} data-testid="hb-add-another">Add another card</button>}
       <TeachButton ctx={ctx} />
       {model && !world.stale && <FirstCheck ctx={ctx} classes={classes} />}
       {lastRun && <ReportCard ctx={ctx} runId={lastRun.id} title="Your checked prediction" />}
@@ -665,7 +696,7 @@ function MixedQueue({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) {
           return (
             <div key={c.id} className="hb-qcard" data-card={c.id}>
               <span className="hb-qn">{i + 1}</span>
-              <Thumb px={pxOfPack(c)} size={78} label={`Queue card ${i + 1}`} />
+              <Thumb px={pxOfPack(c)} doodle={c.doodle} size={78} label={`Queue card ${i + 1}`} />
               <div className="hb-row is-tight">
                 {classes.map((k) => <Choice key={k.id} label={`${k.emoji} ${k.label}`} selected={v === k.id} verdict={v === k.id ? (ok ? "correct" : "wrong") : undefined} disabled={done} onClick={() => pick(c, k.id)} testId={`hb-q-${i}-${k.id}`} />)}
                 <Choice label="Too unclear: set aside" selected={v === "aside"} verdict={v === "aside" ? (ok ? "correct" : "wrong") : undefined} disabled={done} onClick={() => pick(c, "aside")} testId={`hb-q-${i}-aside`} />
@@ -731,7 +762,7 @@ function Duplicate({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) {
         <>
           <div className="hb-claimbar"><strong>The shelf says:</strong> “Four different robot examples.” · Check drawing: Practice Hatch says {nameOf(classes, first?.answer)}</div>
           <Shelf title="Practice shelf" who="prepared" classes={classes} testId="hb-dup-shelf"
-            cards={live.map((c) => ({ id: c.id, px: pxOfPack(c), label: c.classId, tone: pair?.includes(c.id) ? "warn" as const : undefined, badge: pair?.includes(c.id) ? "same drawing" : undefined }))}
+            cards={live.map((c) => ({ id: c.id, px: pxOfPack(c), doodle: c.doodle, label: c.classId, tone: pair?.includes(c.id) ? "warn" as const : undefined, badge: pair?.includes(c.id) ? "same drawing" : undefined }))}
             selected={picked}
             onTap={removed ? undefined : (id) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id].slice(-2)))} />
           {!removed && (
@@ -832,7 +863,7 @@ function CrewCandidates({ ctx }: { ctx: Ctx }) {
       <div className="hb-row">
         {left.map((c) => (
           <div key={c.id} className={`hb-card ${open === c.id ? "is-selected" : ""}`}>
-            <Thumb px={pxOfPack(c)} size={64} label="Crew suggestion" />
+            <Thumb px={pxOfPack(c)} doodle={c.doodle} size={64} label="Crew suggestion" />
             {open === c.id ? (
               <div className="hb-col">
                 <NamePick classes={classes} value={name} onPick={setName} prefix={`hb-crew-name-${c.id}`} />
@@ -863,7 +894,7 @@ function MyCollection({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) 
   const edits = [...world.cards.values()];
   const keptHere = edits.some((c) => c.lessonId === lessonId && c.included && c.includeReason);
   const asideHere = edits.some((c) => c.lessonId === lessonId && !c.included && !c.removed && c.excludeReason);
-  const done = !needRecovery && classes.every((k) => per(k.id) >= 2) && learnerDonut && keptHere && asideHere && !!world.latestModel && !world.stale;
+  const done = !needRecovery && classes.every((k) => per(k.id) >= 2) && learnerDonut && keptHere && asideHere && !!world.latestModel && lessonTaught(world, lessonId).covered;
   useEffect(() => { ctx.report(done); }, [done, ctx]);
   void taskId;
   const at: 0 | 1 | 2 = done ? 2 : hereCards ? 1 : 0;
@@ -983,7 +1014,7 @@ function CompareVersions({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void 
   const misses = baseRun ? baseRun.items.filter((i) => i.status === "scored" && i.predicted !== i.expected) : [];
   const [weak, setWeak] = useState<string | null>(null);
   const compared = !!newerRun || (!!keep && hereRuns.length > 0);
-  const done = !!set && compared && !!control && !!freshRun && !!latest && !world.stale;
+  const done = !!set && compared && !!control && !!freshRun && !!latest && lessonTaught(world, lessonId).covered;
   useEffect(() => { ctx.report(done); }, [done, ctx]);
   const at: 0 | 1 | 2 = done ? 2 : compared ? 1 : 0;
   if (!set || !baseRun || !baseModel) {
@@ -1035,7 +1066,7 @@ function CompareVersions({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void 
       {compared && (
         <>
           <section className="hb-panel" data-testid="hb-side-by-side">
-            <h3>Same drawings, two versions</h3>
+            <h3>{newerRun ? "Same drawings, two versions" : "Same drawings, same version, run again"}</h3>
             <div className="hb-rows">
               {items.map((id, i) => {
                 const c = world.cards.get(id);
@@ -1053,7 +1084,7 @@ function CompareVersions({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void 
                 );
               })}
             </div>
-            {!control && <Note>Pick one drawing that matched in BOTH versions as your control. A change you made should not break it.</Note>}
+            {!control && <Note>{newerRun ? "Pick one drawing that matched in BOTH versions as your control. A change you made should not break it." : "Pick one drawing that matched both times as your control. Nothing changed, so it should match again."}</Note>}
           </section>
           {(newerRun ?? hereRuns[hereRuns.length - 1]) && <ReportCard ctx={ctx} runId={(newerRun ?? hereRuns[hereRuns.length - 1])!.id} title="After" />}
           {control && <FreshCheck ctx={ctx} done={!!freshRun} />}
@@ -1144,7 +1175,7 @@ function ReportDenominator({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => voi
               if (!ok && !shown) return null;
               return (
                 <div key={r.card.id} className={`hb-runrow ${ok ? "" : "is-hidden-row"}`} data-row={i}>
-                  <Thumb px={pxOfPack(r.card)} size={44} />
+                  <Thumb px={pxOfPack(r.card)} doodle={r.card.doodle} size={44} />
                   <span>It is {nameOf(classes, r.card.classId)}</span>
                   <span>Practice Hatch said <strong>{nameOf(classes, r.got)}</strong></span>
                   <span className={`hb-badge ${ok ? "is-ok" : "is-warn"}`}>{ok ? "matched" : "hidden: did not match"}</span>

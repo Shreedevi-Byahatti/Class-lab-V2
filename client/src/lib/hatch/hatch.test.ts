@@ -29,7 +29,7 @@ import { packPixels, unpackPixels } from "../trainer/pack64";
 import { evaluate } from "../../../../scripts/evidence-evals.mjs";
 
 import { emptyHatchLedger, type HatchLedger } from "./types";
-import { resolveHatchWorld, modelNumber } from "./fold";
+import { resolveHatchWorld, modelNumber, lessonTaught } from "./fold";
 import { addHatchCard, editHatchCard, teachHatch, reserveHatchTestSet, recordHatchRun, importLegacyHatchCard, recordHatchLab } from "./ledger";
 import { mergeHatchLedger } from "./merge";
 import { askModel, runOnTestSet, judgeItem } from "./model";
@@ -327,6 +327,39 @@ test("E02: a test drawing identical to a teaching card cannot be reserved; a res
   assert.equal(copy.ok, false);
   const t = apply(rows, L3, (l, w) => addHatchCard(l, w, { source: "learner", intent: "test", label: "robot", b64: draw("robot", 66) }, tick()));
   assert.equal(editHatchCard(rows[L3], world(rows), { cardId: t.id, kind: "include" }, tick()).ok, false);
+});
+
+test("E02 (observed in play): a fresh check cannot reuse a drawing from an earlier test set", () => {
+  const rows: Rows = {};
+  const { model } = playL1(rows);
+  const setId = reserveSix(rows);
+  apply(rows, L3, (l, w) => recordHatchRun(l, w, { taskId: "check", modelId: model, testSetId: setId, items: judgeAll(rows, model, setId) }, tick()));
+  // The child traces one of the six again for the "fresh" check.
+  const traced = world(rows).cards.get(world(rows).testSets[0].cardIds[2])!;
+  const copy = apply(rows, L3, (l, w) => addHatchCard(l, w, { source: "learner", intent: "test", label: traced.currentLabel, b64: traced.b64 }, tick()));
+  const refused = reserveHatchTestSet(rows[L3], world(rows), { name: "fresh check", cardIds: [copy.id], role: "fresh" }, tick());
+  assert.equal(refused.ok, false, "the ledger refuses it");
+  // Even reserved as a plain check, a run on it is never reported as fresh.
+  const plain = apply(rows, L3, (l, w) => reserveHatchTestSet(l, w, { name: "again", cardIds: [copy.id] }, tick()));
+  const run = apply(rows, L3, (l, w) => recordHatchRun(l, w, { taskId: "again", modelId: model, testSetId: plain.id, items: judgeAll(rows, model, plain.id) }, tick()));
+  assert.equal(hatchReport(world(rows), run.id)!.claim, "descriptive");
+});
+
+test("P03 (observed in play): a later lesson's newer version never re-locks an earlier lesson", () => {
+  const rows: Rows = {};
+  playL1(rows);
+  assert.equal(lessonTaught(world(rows), L1).covered, true);
+  // L2 adds a card: L1's own cards are still covered by L1's model.
+  apply(rows, L2, (l, w) => addHatchCard(l, w, { source: "learner", intent: "teach", label: "donut", b64: draw("donut", 5) }, tick()));
+  assert.equal(world(rows).stale, true, "the module-wide collection changed");
+  assert.equal(lessonTaught(world(rows), L1).covered, true, "but L1's step is not re-opened");
+  assert.equal(lessonTaught(world(rows), L2).covered, false, "L2's own untaught card does count against L2");
+  apply(rows, L2, (l, w) => teachHatch(l, w, CLASSES, tick()));
+  assert.equal(lessonTaught(world(rows), L2).covered, true);
+  assert.equal(lessonTaught(world(rows), L1).covered, true);
+  // An L1 card added AFTER L2 taught is not covered until something teaches it.
+  apply(rows, L1, (l, w) => addHatchCard(l, w, { source: "learner", intent: "teach", label: "robot", b64: draw("robot", 6, 1) }, tick()));
+  assert.equal(lessonTaught(world(rows), L1).covered, false);
 });
 
 test("P05: repeating the same run is not more evidence", () => {

@@ -248,30 +248,30 @@ const BLIP_L1: Onboarding = {
   slides: BLIP_L1_SLIDES,
   chips: BLIP_L1_CONCEPT_CHIPS,
   titleEmoji: "📦",
-  kicker: "Meet a machine that cannot be told what to do",
+  kicker: "A machine you teach with examples, not rules",
   storyLabel: "The Hatch",
   ctaLabel: "Open the crate 📦",
 };
 
 // Lessons two to five each open on their own storyboard, the way the tiny
 // module does, instead of the generic intro card: a child who arrives at
-// "Feed It Examples" should meet the drop, not a bullet list.
+// "Build My Dataset" should meet the drop, not a bullet list.
 const BLIP_L2: Onboarding = {
   slides: BLIP_L2_SLIDES,
   chips: BLIP_L2_CONCEPT_CHIPS,
   titleEmoji: "🗂️",
-  kicker: "Everything it will ever know comes out of your pile",
-  storyLabel: "The Drop",
-  ctaLabel: "Fill the buckets 🗂️",
+  kicker: "You choose which examples go in",
+  storyLabel: "Build My Dataset",
+  ctaLabel: "Start sorting 🗂️",
 };
 
 const BLIP_L3: Onboarding = {
   slides: BLIP_L3_SLIDES,
   chips: BLIP_L3_CONCEPT_CHIPS,
   titleEmoji: "🧪",
-  kicker: "The only honest score is on cards it has never seen",
-  storyLabel: "First Real Shift",
-  ctaLabel: "Run the tray 🧪",
+  kicker: "Keep test drawings apart, then count every row",
+  storyLabel: "A Fair Test",
+  ctaLabel: "Start the test 🧪",
 };
 
 const BLIP_L4: Onboarding = {
