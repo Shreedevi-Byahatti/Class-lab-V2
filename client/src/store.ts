@@ -17,6 +17,8 @@ import { clearPreviewStorage } from "./lib/webPreview";
 import { BLIP_LESSON_IDS, isBlipProject, mergeBlipCardSlots, mergeTrainerSlots, type BlipSlots } from "./lib/blipCarry";
 import { mergeDoodleLedger } from "./lib/doodle/merge";
 import { emptyLedger, type DoodleLedger } from "./lib/doodle/types";
+import { mergeHatchLedger } from "./lib/hatch/merge";
+import { emptyHatchLedger, type HatchLedger } from "./lib/hatch/types";
 import {
   AvatarId,
   BadgeId,
@@ -182,6 +184,11 @@ export type ProjectStateLocal = {
    *  artifact events (lib/doodle). Folded across the module's lessons into one
    *  read model; merged server⇄local by union-by-id (lib/doodle/merge). */
   doodle?: DoodleLedger;
+  /** Module 7 (G3-5) "My Hatch": the child's owned cards, edits, frozen
+   *  dataset/model versions, reserved test sets, runs and Lab records
+   *  (lib/hatch). Same law as `doodle`: append-only, union-by-id merge,
+   *  carried to sibling lessons through blipCarry. */
+  hatch?: HatchLedger;
   /** Persistent chat history with the project's AI buddy. */
   chatMessages: ChatMessage[];
   /** Whiteboard snapshots collected via "Snap" in the LabBoard tab. Each
@@ -435,6 +442,9 @@ export type StoreState = {
   /** Apply a lib/doodle reducer result to this lesson's ledger (the ONLY
    *  writer of `doodle`; the bench never mutates it directly). */
   doodleApply(projectId: string, fn: (ledger: DoodleLedger) => DoodleLedger): void;
+  /** Apply a lib/hatch reducer result to this lesson's ledger (the ONLY
+   *  writer of `hatch`). Returning the same ledger is a no-op. */
+  hatchApply(projectId: string, fn: (ledger: HatchLedger) => HatchLedger): void;
   noteTrainerScore(projectId: string, taskId: string, right: number): void;
   /** Count a misread tray card (Module 7), keeping what it was misread as. */
   noteTrayMisses(projectId: string, misses: { cardId: string; gotEmoji: string; expEmoji: string }[]): void;
@@ -1425,6 +1435,14 @@ export const useStore = create<StoreState>()(
           return { projects: { ...s.projects, [projectId]: { ...p, aiStudioDrawings: next } } };
         }),
 
+      hatchApply: (projectId, fn) =>
+        set((s) => {
+          const p = s.projects[projectId] ?? newProject(projectId);
+          const next = fn(p.hatch ?? emptyHatchLedger(projectId));
+          if (next === p.hatch) return {};
+          return { projects: { ...s.projects, [projectId]: { ...p, hatch: next } } };
+        }),
+
       doodleApply: (projectId, fn) =>
         set((s) => {
           const p = s.projects[projectId] ?? newProject(projectId);
@@ -1876,6 +1894,7 @@ export const useStore = create<StoreState>()(
                   // Module 7's trainer slots (lib/blipCarry mergeTrainerSlots).
                   ...mergeTrainerSlots(serverState as BlipSlots, local as BlipSlots | undefined),
                   doodle: mergeDoodleLedger(serverState.doodle, local?.doodle, projectId),
+                  hatch: mergeHatchLedger(serverState.hatch, local?.hatch, projectId),
                   // `...serverState` above would take the server's map whole,
                   // resurrecting evidence a local deletion or failed save had
                   // invalidated. Absence of a local key is treated as
@@ -1924,6 +1943,7 @@ export const useStore = create<StoreState>()(
                   // Module 7's trainer slots (lib/blipCarry mergeTrainerSlots).
                   ...mergeTrainerSlots(serverState as BlipSlots, local as BlipSlots | undefined),
                   doodle: mergeDoodleLedger(serverState.doodle, local?.doodle, projectId),
+                  hatch: mergeHatchLedger(serverState.hatch, local?.hatch, projectId),
                   // `...serverState` above would take the server's map whole,
                   // resurrecting evidence a local deletion or failed save had
                   // invalidated. Absence of a local key is treated as
@@ -2106,6 +2126,7 @@ export const useStore = create<StoreState>()(
                   // Module 7's trainer slots (lib/blipCarry mergeTrainerSlots).
                   ...mergeTrainerSlots(serverState as BlipSlots, local as BlipSlots | undefined),
               doodle: mergeDoodleLedger(serverState.doodle, local?.doodle, projectId),
+                  hatch: mergeHatchLedger(serverState.hatch, local?.hatch, projectId),
               chatMessages: local?.chatMessages ?? serverState.chatMessages ?? [],
               whiteboardSnapshots: union(local?.whiteboardSnapshots, serverState.whiteboardSnapshots),
               xpAwardedTaskIds: union(local?.xpAwardedTaskIds, serverState.xpAwardedTaskIds),
@@ -2146,9 +2167,9 @@ export const useStore = create<StoreState>()(
         const found: Record<string, BlipSlots> = {};
         const keep = (id: string, slots: BlipSlots | null | undefined) => {
           if (!slots) return;
-          const { characterSheet, aiStudioDrawings, trainerBest, trainerMisses, ghostJournal, ghostGrid } = slots;
-          if (!characterSheet && !aiStudioDrawings && !trainerBest && !trainerMisses && !ghostJournal && !ghostGrid) return;
-          found[id] = { characterSheet, aiStudioDrawings, trainerBest, trainerMisses, ghostJournal, ghostGrid };
+          const { characterSheet, aiStudioDrawings, trainerBest, trainerMisses, ghostJournal, ghostGrid, hatch } = slots;
+          if (!characterSheet && !aiStudioDrawings && !trainerBest && !trainerMisses && !ghostJournal && !ghostGrid && !hatch) return;
+          found[id] = { characterSheet, aiStudioDrawings, trainerBest, trainerMisses, ghostJournal, ghostGrid, hatch };
         };
 
         if (isStudentSession()) {

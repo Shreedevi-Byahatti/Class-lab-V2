@@ -1,7 +1,7 @@
 {
   "id": "blip-l1-hatch",
   "title": "Lesson 1 · The Hatch",
-  "subtitle": "A crate washes up behind the school. Inside: a blank little bot that can ONLY learn from examples you show it.",
+  "subtitle": "A crate behind the school holds Hatch, a machine that learns from examples you show it. How do you teach it without a shape rule?",
   "badge": "Trainer",
   "ageBand": "3-5",
   "estimatedMinutes": 45,
@@ -10,948 +10,701 @@
   "focusMode": true,
   "railCollapsible": true,
   "status": "published",
+  "thumbnail": "/tiny/blip/crate-found.webp",
   "outcomes": {
     "skills": [
-      "Train a real classifier from example cards",
-      "Read a match-strength bar",
-      "Test a model and read a score",
-      "Trace a mistake back to a junk example"
+      "Make a teaching example: a drawing and its name",
+      "Predict, then read the closest example",
+      "Fix a wrong name and recheck with a control",
+      "Begin My Hatch and check one prediction"
     ],
     "concepts": [
       "Learning from examples",
-      "Training vs testing"
+      "Testing is not teaching"
     ],
     "tools": [
       "Lab"
     ]
   },
-  "thumbnail": "/tiny/blip/crate-found.webp",
   "tasks": [
     {
-      "id": "the-crate",
-      "title": "The Crate",
-      "stepType": "story",
-      "estimatedMinutes": 2,
+      "id": "paper-sort",
+      "title": "Sort on Paper",
+      "stepType": "unplugged",
+      "estimatedMinutes": 4,
       "track": "core",
       "conceptIds": [
         "learning-from-examples"
       ],
-      "instructions": "Read the story of what turned up behind the school.",
+      "instructions": "Sort four paper drawings with a partner and say what you looked at.",
       "stageType": "teach",
+      "teacherNote": "Print or draw four rockets and robots in different styles, and two name cards. Partners sort and name a feature each time. Solo: cover the name cards, sort, then uncover. Debrief: people explain rules, Hatch compares drawings; the game is an analogy.",
+      "teacherKey": {
+        "teaches": "People sort by features they can explain. Hatch compares a new drawing with stored examples instead."
+      },
       "theory": {
-        "title": "The Crate",
-        "body": "Something washed up behind the school.",
+        "title": "Sort on Paper",
+        "body": "Sort drawings by hand, then compare with how Hatch does it.",
         "beats": [
           {
-            "type": "story",
-            "say": "A crate washed up behind the school. Inside is a little robot with big projector eyes, fast asleep. No buttons, no switches, just one battered old book on top.",
-            "teacherNote": "Stay on this picture for a moment. Ask the class what they think is inside. Then tap to move on.",
-            "caption": "A crate washed up behind the **school**.",
-            "image": "/tiny/blip/crate-found.jpg",
-            "imageDescription": "A weathered wooden crate half-hidden in long grass behind a school at golden hour, a seam of warm light glowing between its slats and a battered notebook resting on the lid. Mood: a secret, found."
-          },
-          {
-            "type": "story",
-            "say": "The book calls this little bot Hatch, and this one is yours. Say the name out loud with the class. Everything it will ever know, you will teach it.",
-            "teacherNote": "Its name is in the book: HATCH. Say it out loud with the class once. Every screen after this calls it Hatch, so the children should too.",
-            "caption": "It knows **nothing** yet. Its name is Hatch.",
-            "image": "/tiny/blip/blip-asleep.jpg",
-            "imageDescription": "The little robot curled inside the opened crate among straw, eyes dark and unlit, seen close and low. Mood: brand new, blank, waiting to be taught."
-          },
-          {
-            "type": "concept",
-            "caption": "Many AI tools learn from **examples**.",
-            "say": "Many AI tools learn patterns from examples: photo apps, video feeds and chatbots. Hatch is a tiny kind of AI, small enough to inspect. Bigger AI tools are built in more complicated ways.",
-            "teacherNote": "Name familiar tools and stop there. Hatch is a deliberately small, inspectable example of one way an AI can learn from examples; do not claim it works exactly like a chatbot.",
+            "type": "unplugged",
+            "say": "Here are four paper drawings and two name cards: Rocket and Robot. Watch me. I put this one under Rocket because it has fins. Say what you looked at, every time.",
+            "teacherNote": "Materials: four paper drawings (two rockets, two robots, different styles) and two name cards. Model one move out loud, naming a feature.",
             "explainer": {
-              "term": "Examples can teach patterns 📱",
-              "text": "Many AI tools learn from examples. Hatch is a small one you can inspect.",
+              "term": "Sort on paper 🃏",
+              "text": "Four drawings, two name cards.",
               "points": [
-                "Hatch saves labelled memories.",
-                "Bigger AI tools are far more complicated inside, but they learned from examples too."
+                "Put each drawing under a name.",
+                "Say what you looked at."
               ],
-              "diagram": "blip-same-machine"
+              "diagram": "hatch-paper-sort-l1"
+            }
+          },
+          {
+            "type": "unplugged",
+            "say": "Your turn. Sort all four with a partner, and take turns saying why. On your own? Cover the name cards, sort, then uncover them and check.",
+            "teacherNote": "Partners alternate: one places a card, the other names the feature used. Solo route: cover, sort, uncover, check.",
+            "explainer": {
+              "term": "Your turn ✋",
+              "text": "Sort, then say why.",
+              "points": [
+                "With a partner: take turns.",
+                "On your own: cover, sort, uncover, check."
+              ],
+              "diagram": "hatch-paper-sort-l1"
+            }
+          },
+          {
+            "type": "unplugged",
+            "say": "You could explain your rule out loud. Hatch cannot. It keeps examples and compares a new drawing with them. So our paper game is only LIKE Hatch, not how it works inside.",
+            "teacherNote": "The debrief is the point: people may explain a rule; Hatch compares drawings. Say clearly that the game is an analogy, not Hatch's method.",
+            "explainer": {
+              "term": "How is Hatch different? 🤔",
+              "text": "You explained a rule. Hatch compares drawings.",
+              "points": [
+                "People can say a rule.",
+                "Hatch keeps examples and compares."
+              ],
+              "diagram": "hatch-nearest"
             }
           }
         ]
       }
     },
     {
-      "id": "teach-blorp",
-      "title": "Be Hatch",
-      "stepType": "unplugged",
-      "estimatedMinutes": 5,
+      "id": "look-closely",
+      "title": "How Hatch Learns",
+      "stepType": "guided",
+      "estimatedMinutes": 4,
       "track": "core",
       "conceptIds": [
-        "learning-from-examples"
+        "learning-from-examples",
+        "inference-vs-training"
       ],
-      "facets": [
-        "examples-teach"
-      ],
-      "instructions": "Play the no-words game with a partner. One of you IS Hatch.",
-      "teacherNote": "Work in pairs, one device between two. Decide who is Trainer and who is Hatch before you hand the device over, because the screen shows the secret rule to the Trainer only. The step is done when the three fresh cards have been guessed and marked and the panel has shown the rule. There is no replay button. To play a second round with the roles swapped, open this step again.",
+      "instructions": "See how Hatch uses examples to answer.",
       "stageType": "teach",
+      "introducesConcept": "learning-from-examples",
+      "teacherKey": {
+        "teaches": "A teaching example is a drawing plus its name. Hatch answers with the name of the closest stored example."
+      },
       "theory": {
-        "title": "Be Hatch",
-        "body": "Teach a partner a sorting rule using ONLY example cards.",
+        "title": "How Hatch Learns",
+        "body": "Example, compare, closest.",
         "beats": [
           {
-            "type": "unplugged",
-            "say": "Page one of the book says: FEED IT EXAMPLES. An example is a thing with its name on it. You can never explain anything to Hatch. You can only show it.",
-            "teacherNote": "Read the law out loud, then the definition: a thing with its name on it. Children will try to explain things to Hatch all module. When they do, point them back to page one.",
-            "scene": "blip-manual",
-            "caption": "You cannot tell it. You can only **show** it."
+            "type": "concept",
+            "say": "This is one teaching example: a drawing of a rocket, and the name Rocket. Hatch needs both. The drawing shows what it looks like. The name is what Hatch can answer.",
+            "teacherNote": "Point at both halves: the drawing and the name card. A drawing with no name teaches nothing Hatch can say.",
+            "explainer": {
+              "term": "A teaching example 🃏",
+              "text": "A drawing and its name.",
+              "points": [
+                "The drawing shows what it looks like.",
+                "The name is what Hatch can answer."
+              ],
+              "diagram": "hatch-example-name"
+            }
           },
           {
-            "type": "unplugged",
-            "say": "One of you is the Trainer. One of you is Hatch. The Trainer sorts cards by a secret rule, in silence. Hatch never hears the rule. It only sees the piles.",
-            "teacherNote": "Trainer is the job name for this whole module, and the class hears it here for the first time. Say it out loud. Keep the silence rule: if the Trainer explains the rule in words, the game teaches the opposite lesson.",
-            "caption": "One of you **is** Hatch. Keep the rule secret.",
-            "image": "/tiny/blip/cards-table.jpg",
-            "imageDescription": "Two children at a classroom table sorting hand-drawn picture cards into two neat piles, mid-game, no speaking. Mood: a game that teaches without words."
+            "type": "concept",
+            "say": "Hatch has no place to type a shape rule. It stores the examples you teach it. Photo apps and chatbots also learned from examples, but they are far bigger and more complex inside.",
+            "teacherNote": "Name familiar tools and stop there. Do not claim a chatbot works exactly like Hatch.",
+            "explainer": {
+              "term": "No rule slot 🚫",
+              "text": "Hatch stores examples instead.",
+              "points": [
+                "Nobody types what a rocket looks like.",
+                "Bigger AI tools learned from examples too."
+              ],
+              "diagram": "blip-same-machine"
+            }
           },
           {
             "type": "demo",
-            "interaction": "blip-blorp-game",
-            "say": "Your turn. The screen tells each of you what to do.",
-            "teacherNote": "Keep the game silent. That is the whole point. The Trainer taps one of the three secret rules on screen: it is alive, it has wheels, it is a fruit. The three fresh cards at the end are the test, not the sorting."
+            "say": "Watch one prediction. A new rocket comes in. Hatch compares it with each stored example. The closest one is a rocket, so Hatch says Rocket.",
+            "teacherNote": "Trace the green line with a finger: new drawing, closest stored example, its name. That is the whole answer.",
+            "explainer": {
+              "term": "One prediction 👀",
+              "text": "The closest example lends its name.",
+              "points": [
+                "Closest stored example: a rocket.",
+                "So the answer is Rocket."
+              ],
+              "diagram": "hatch-nearest"
+            }
           },
           {
-            "type": "unplugged",
-            "explainer": {
-              "term": "What just happened? 🤔",
-              "text": "You worked out the rule. Nobody ever said it.",
-              "points": [
-                "Showing beats telling.",
-                "Tiny Hatch saves labelled cards as memories."
-              ],
-              "diagram": "blip-training"
-            },
-            "say": "The game showed why examples matter. Tiny Hatch saves the labelled cards as memories, then compares a new picture with them.",
-            "teacherNote": "Ask: could Hatch learn from ONE card? Most children say no. Remember their answer. It comes back in the Lab in a later step."
+            "type": "concept",
+            "say": "Now you predict. Next you ask Lab Hatch about a card it has never seen. Guess first, then check its answer and which example was closest.",
+            "teacherNote": "Lab Hatch is prepared practice, not the child's Hatch. Their own Hatch begins later in the lesson.",
+            "image": "/tiny/blip/blip-first-light.jpg",
+            "imageDescription": "A child's hands hold a blank card up to Hatch, whose eyes glow gold. Mood: show it a card and see what it says."
           }
         ]
       }
     },
     {
-      "id": "first-train",
-      "title": "Wake Its Eye",
+      "id": "lab-hatch",
+      "title": "Ask Lab Hatch",
       "stepType": "guided",
       "estimatedMinutes": 7,
       "track": "core",
-      "difficulty": "easy",
       "conceptIds": [
         "learning-from-examples",
-        "ai-vs-rule-based",
         "inference-vs-training"
       ],
-      "introducesConcept": "learning-from-examples",
-      "facets": [
-        "examples-teach",
-        "rule-is-hidden"
-      ],
-      "instructions": "Feed 3 stars and 3 hearts from the crate, pull TRAIN, then run the tray.",
-      "success": "Hatch is trained on 3 cards per bucket and the test tray has run.",
-      "intendedSolution": "Tap 3 star cards and 3 heart cards from the crate into their buckets, pull the TRAIN lever, then tap Run the tray.",
-      "commonError": "Reaching for TRAIN before the buckets are full. The lever refuses and names the bucket that is short.",
-      "hints": [
-        "The crate sits under the buckets on the left. Tap a card to feed it.",
-        "The TRAIN lever only works after every bucket has enough cards."
-      ],
-      "teacherNote": "The moment the bars light up is the key moment. Point at the wall and say: nobody typed what a star looks like. Hatch saved six labelled memories and now compares a new card with them.",
-      "teacherKey": {
-        "teaches": "Hatch learns from examples. Nobody types a rule in."
-      },
+      "instructions": "Predict what Lab Hatch will say, look at its closest example, add one card, teach, and ask again.",
       "stageType": "trainer",
-      "stageConfig": {
-        "classes": [
-          {
-            "id": "star",
-            "label": "Stars",
-            "emoji": "⭐"
-          },
-          {
-            "id": "heart",
-            "label": "Hearts",
-            "emoji": "💛"
-          }
-        ],
-        "crate": "blip-l1-crate",
-        "tray": "blip-l1-tray",
-        "k": 1,
-        "allowDraw": false,
-        "gates": {
-          "minPerClass": 3,
-          "trayMin": 4
-        }
+      "success": "Both runs are saved: the first answer, and the answer after you added one card and taught.",
+      "intendedSolution": "Pick a guess, press Ask Lab Hatch and read the closest example (a boxy robot). Add the boosters rocket, press Teach Lab Hatch, then ask again: it says Rocket. Adding the robot instead leaves it at Robot. Both outcomes are saved; improvement is not required.",
+      "commonError": "Expecting a second ask to change by itself. Asking again without teaching changes nothing.",
+      "hints": [
+        "Look at the card marked closest. Does it look like the new card?",
+        "Add a card that looks like the new one, then teach."
+      ],
+      "teacherNote": "Lab Hatch is prepared and says so. Its first answer is Robot because its closest example is a boxy robot; it holds no rocket with boosters. Whichever card the child adds, both results are saved.",
+      "teacherKey": {
+        "teaches": "The answer comes from the closest stored example. Adding an example and teaching can change it."
       },
+      "difficulty": "easy",
       "theory": {
-        "title": "Wake Its Eye",
-        "body": "There is no rule slot. You can only SHOW it.",
+        "title": "Ask Lab Hatch",
+        "body": "Predict what Lab Hatch will say, look at its closest example, add one card, teach, and ask again.",
         "beats": [
-          {
-            "type": "concept",
-            "say": "Look all over Hatch. There is nowhere to type what a star must look like. Some computer programs follow rules people type. Hatch learns from labelled pictures instead.",
-            "teacherNote": "Do not assume prior coding classes. Show the contrast: a typed rule tells a computer exactly what to do; a labelled picture gives Hatch one memory to compare later. Ask how they would write every possible star shape as a rule.",
-            "scene": "blip-no-slot",
-            "caption": "Nowhere to type a rule. Only **show** it."
-          },
           {
             "type": "demo",
-            "interaction": "blip-first-train",
-            "say": "Feed little Hatch every card. Then guess what it will say about a card it has never seen, and watch its eyes.",
-            "teacherNote": "The answer in its eyes is a real answer from a real model, not an animation. Tell the class this. Kids can tell when things are faked."
-          },
-          {
-            "type": "concept",
+            "say": "This is Lab Hatch, a prepared practice machine with four cards. Guess what it says about a new card. Then look at its closest example, add one card, teach it, and ask again.",
+            "teacherNote": "Let them guess before running. The closest card is marked on the shelf.",
             "explainer": {
-              "term": "That has a name: TRAINING 🏋️",
-              "text": "You gave it labelled memories. It compares a new picture with them.",
+              "term": "Ask Lab Hatch 🧪",
+              "text": "Guess, ask, look, add, teach, ask again.",
               "points": [
-                "Every card you feed it becomes one of its memories.",
-                "You did not type what a star or heart must look like."
+                "Lab Hatch is prepared, not yours.",
+                "Both answers are saved."
               ],
-              "diagram": "blip-training"
-            },
-            "say": "What you just did has a name: training. You gave Hatch labelled pictures. Every card you feed it becomes a memory it can compare with a new picture. You did not type what a star or heart must look like.",
-            "teacherNote": "Training is the first new word of the module. Define it from the screen: choosing labelled examples for Hatch to remember and compare. No prior coding knowledge is needed."
-          },
-          {
-            "type": "demo",
-            "say": "The real Lab is waiting. Feed three stars and three hearts from the crate, pull the train lever, then run the test tray and watch the wall.",
-            "teacherNote": "Let them work on their own. This first six-card check is deliberately clean. The next step makes one-card training fail so children can compare the two experiments.",
-            "image": "/tiny/blip/blip-first-light.jpg",
-            "imageDescription": "The robot's eyes lighting for the first time, warm gold spilling onto a child's hands holding a small picture card. Mood: the first spark of learning.",
-            "caption": "**Your turn!** Feed 3 stars and 3 hearts."
+              "diagram": "hatch-nearest"
+            }
           }
         ]
-      }
-    },
-    {
-      "id": "the-flop",
-      "title": "The One-Card Flop",
-      "stepType": "practice",
-      "estimatedMinutes": 4,
-      "track": "core",
-      "difficulty": "medium",
-      "conceptIds": [
-        "learning-from-examples"
-      ],
-      "facets": [
-        "examples-teach"
-      ],
-      "instructions": "Run the tray with ONE card per bucket. Watch the flop. Then feed all 8 and fix it.",
-      "success": "You saw the one-example model flop, then filled both buckets and ran the tray back up to 6 of 6.",
-      "intendedSolution": "Train on the single pre-loaded pair, run the tray to see the low score, then feed the rest of the crate to 8 per bucket, retrain and pass.",
-      "commonError": "Reaching for the crate before the flop. It stays shut, and says so, until the tray has run once.",
-      "hints": [
-        "Train and run the tray FIRST, with just the two lonely cards.",
-        "After the flop, feed everything in the crate and pull TRAIN again."
-      ],
-      "teacherNote": "The low score is planned and tested: the single pair really scores 4 of 6. Ask before the second run: will more cards help or hurt?",
-      "teacherKey": {
-        "teaches": "One example per class fails, about eight good ones work."
       },
-      "stageType": "trainer",
       "stageConfig": {
+        "owned": "lab-predict",
         "classes": [
           {
-            "id": "star",
-            "label": "Stars",
-            "emoji": "⭐"
+            "id": "rocket",
+            "label": "Rocket",
+            "emoji": "🚀"
           },
           {
-            "id": "heart",
-            "label": "Hearts",
-            "emoji": "💛"
+            "id": "robot",
+            "label": "Robot",
+            "emoji": "🤖"
           }
         ],
-        "crate": "blip-l1-crate",
-        "seedCards": [
-          "crate-star-1",
-          "crate-heart-3"
-        ],
-        "tray": "blip-l1-tray",
-        "k": 1,
-        "allowDraw": false,
-        "gates": {
-          "requireFailFirst": true,
-          "minPerClass": 8,
-          "trayMin": 5
-        }
-      },
-      "theory": {
-        "title": "The One-Card Flop",
-        "body": "How little is too little?",
-        "beats": [
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "One lonely card 🃏",
-              "text": "Hatch only has ONE star and ONE heart this time.",
-              "points": [
-                "Train it. Test it. Watch what happens.",
-                "Then feed the whole crate and test again."
-              ],
-              "diagram": "blip-one-vs-many"
-            },
-            "say": "Hatch only has one star and one heart this time. Train it, test it, and watch what happens. Then feed the whole crate and test again.",
-            "teacherNote": "Do not tell them the low score is coming. Watching the score drop is the part they will remember. Let them see it happen."
-          },
-          {
-            "type": "question",
-            "commit": true,
-            "caption": "It has seen ONE star and ONE heart. How many of the **6** will it get?",
-            "options": [
-              {
-                "label": "All 6. A star is a star."
-              },
-              {
-                "label": "About 4. It will miss the odd ones."
-              },
-              {
-                "label": "None. One card is not enough."
-              }
-            ],
-            "say": "Locked in. Now go and find out.",
-            "teacherNote": "Give no hint and no reaction. All three answers are treated the same. The Quick Check shows their number back to them later, so have them say it out loud first."
-          },
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "Your turn 🔧",
-              "text": "Train it, run the tray, and read the score.",
-              "points": [
-                "Then read WHY it missed. The Lab shows the card it remembered.",
-                "Only then feed the whole crate and run the tray again."
-              ]
-            },
-            "say": "Train it, run the tray, and read the score. Then read why it missed, the Lab shows you the card it remembered. Only then feed the whole crate and run again.",
-            "teacherNote": "The Why it missed panel is the point of this step. Make one child read a miss out loud before anybody feeds another card. Both misses are stars, and for both of them the closest card Hatch has is the single heart. One star cannot cover two ways of drawing a star."
-          }
-        ]
+        "k": 1
       }
     },
     {
-      "id": "read-the-wall",
-      "title": "Read the Wall",
-      "stepType": "practice",
-      "estimatedMinutes": 4,
-      "track": "core",
-      "difficulty": "medium",
-      "conceptIds": [
-        "learning-from-examples"
-      ],
-      "facets": [
-        "rule-is-hidden"
-      ],
-      "instructions": "Run the tray, read every guess, then tap the card with the WEAKEST match word.",
-      "success": "The tray scores 6 of 6 and you found the card with the weakest match word.",
-      "intendedSolution": "Pull TRAIN on the full buckets, run the tray, read the word under each card, then tap the one with the weakest match word.",
-      "commonError": "Watching the score only and skipping the word under each card, which is the whole answer this step asks for.",
-      "hints": [
-        "The longer, glowing bar is the class Hatch picked.",
-        "Under each card is a word, not a number: very close, close, or not close."
-      ],
-      "teacherNote": "This step teaches the words: guess, bar, how close, score. Ask kids to say the guess out loud before each card lands. All six cards come back right here, so the weakest-match card is not a mistake. It is the card that does not look much like anything in the buckets.",
-      "teacherKey": {
-        "teaches": "The wall shows the guess and closest-memory match; the score counts right answers."
-      },
-      "stageType": "trainer",
-      "stageConfig": {
-        "classes": [
-          {
-            "id": "star",
-            "label": "Stars",
-            "emoji": "⭐"
-          },
-          {
-            "id": "heart",
-            "label": "Hearts",
-            "emoji": "💛"
-          }
-        ],
-        "seedPack": "blip-l1-crate",
-        "tray": "blip-l1-tray",
-        "k": 1,
-        "allowDraw": false,
-        "gates": {
-          "trayMin": 6,
-          "readWall": true,
-          "star3": {
-            "wallFirstTry": true
-          }
-        }
-      },
-      "theory": {
-        "title": "Read the Wall",
-        "body": "The projector eyes show everything Hatch thinks.",
-        "beats": [
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "It cannot talk 📽️",
-              "text": "Hatch has no voice. It projects two bars instead.",
-              "points": [
-                "One bar for stars, one for hearts.",
-                "The longer bar is its answer."
-              ],
-              "diagram": "blip-no-words"
-            },
-            "say": "Hatch has no voice. It projects two bars instead, one for stars and one for hearts. The longer bar is its answer.",
-            "teacherNote": "Point at the bars before anyone touches the Lab. They are the only way Hatch can tell you anything."
-          },
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "What a bar means 📏",
-              "text": "A bar is how CLOSE the closest card it remembers is.",
-              "points": [
-                "Looks just like one it knows? Long bar.",
-                "Wobbly, and nothing it knows is close? Short bar."
-              ],
-              "diagram": "blip-bar-meaning"
-            },
-            "say": "A bar is not a mood. It is how close the closest card it remembers is. A card that looks just like one it knows gets a long bar. A wobbly one, where nothing it remembers is close, gets a short bar.",
-            "teacherNote": "This is the main idea of the step. A strong closest-memory match is not the same as right: Hatch can find a very similar memory and still be wrong. Lesson 5 returns to this."
-          },
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "Your turn 👀",
-              "text": "Run the tray, then find the card with the WEAKEST match word.",
-              "points": [
-                "Under each card is a word, not a number.",
-                "very close, close, not close. Find the weakest one."
-              ]
-            },
-            "say": "Run the tray, then find the card with the weakest match word. Under each card Hatch writes a word, not a number: very close, close, or not close. Find the weakest one and tap it.",
-            "teacherNote": "One card is drawn wobbly on purpose, and it is the only one whose word comes back lower than the rest. Before they tap, ask why that one."
-          }
-        ]
-      }
-    },
-    {
-      "id": "draw-your-own",
-      "title": "Draw Your Own",
-      "stepType": "practice",
-      "estimatedMinutes": 4,
-      "track": "core",
-      "difficulty": "medium",
-      "conceptIds": [
-        "learning-from-examples"
-      ],
-      "facets": [
-        "try-and-test"
-      ],
-      "instructions": "Run the tray for a BEFORE score, draw 2 stars and 2 hearts, add them, then run the tray again.",
-      "success": "Four of YOUR drawings are in the buckets, and you have a before score and an after score to compare.",
-      "intendedSolution": "Run the tray once for a before score, draw a star and add it to the star bucket, repeat for four drawings, pull TRAIN, run the tray again.",
-      "commonError": "Drawing a tiny faint doodle, the Lab refuses nearly blank cards.",
-      "hints": [
-        "The Add buttons stay locked until you run the tray once, so you have a before.",
-        "Draw BIG and bold, fill the box.",
-        "Add each drawing to its bucket, then pull TRAIN again before the tray."
-      ],
-      "teacherNote": "This is the first time they add their own data. Green rings mark their own drawings on the shelf. This small dataset keeps growing through the whole module.",
-      "teacherKey": {
-        "teaches": "Your own drawings become training data the moment you label them."
-      },
-      "stageType": "trainer",
-      "stageConfig": {
-        "classes": [
-          {
-            "id": "star",
-            "label": "Stars",
-            "emoji": "⭐"
-          },
-          {
-            "id": "heart",
-            "label": "Hearts",
-            "emoji": "💛"
-          }
-        ],
-        "seedPack": "blip-l1-crate",
-        "tray": "blip-l1-tray",
-        "k": 1,
-        "allowDraw": true,
-        "gates": {
-          "drawnPerClass": 2,
-          "trayMin": 5,
-          "beforeAfter": true,
-          "star3": {
-            "keepScore": true
-          }
-        }
-      },
-      "theory": {
-        "title": "Draw Your Own",
-        "body": "Your hand, its eye.",
-        "beats": [
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "Your cards now ✍️",
-              "text": "So far it learned from crate cards. Now it learns from YOU.",
-              "points": [
-                "Whatever you draw becomes a memory.",
-                "It cannot tell a good card from a bad one."
-              ]
-            },
-            "say": "So far it learned from crate cards. Now it learns from you. Whatever you draw becomes one of its memories, and it cannot tell a good card from a bad one.",
-            "teacherNote": "Say the second point twice. It prepares Lesson 5, where junk data is the whole lesson."
-          },
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "Get a BEFORE first 📊",
-              "text": "You cannot tell if your cards helped without a before.",
-              "points": [
-                "Run the tray first. Write the score down.",
-                "Then draw, retrain, and run it again."
-              ],
-              "diagram": "blip-before-after"
-            },
-            "say": "You cannot tell if your cards helped without a before. Run the tray first and write the score down. Then draw your cards, train again, and run the tray again.",
-            "teacherNote": "This is how a trainer works, so say it clearly: change one thing, measure before and after. Scores can go DOWN, and that is a real result, not a failure."
-          },
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "Your turn ✏️",
-              "text": "Two stars and two hearts, in your own hand.",
-              "points": [
-                "Draw them the way YOU draw them.",
-                "Then say it out loud: up, down, or the same?"
-              ]
-            },
-            "say": "Draw two stars and two hearts in your own hand, the way you draw them. Then say it out loud. Did the score go up, down, or stay the same?",
-            "teacherNote": "A neat copy of a crate card teaches it nothing new. Encourage the messy, personal ones."
-          }
-        ]
-      }
-    },
-    {
-      "id": "quick-check",
-      "title": "Quick Check",
+      "id": "crew-check",
+      "title": "Crew Check",
       "stepType": "checkpoint",
       "estimatedMinutes": 3,
       "track": "core",
       "conceptIds": [
-        "learning-from-examples"
+        "learning-from-examples",
+        "inference-vs-training"
       ],
-      "instructions": "Answer the three questions.",
-      "teacherKey": {
-        "teaches": "Training means examples in. Hatch keeps them as memories and names a new card by its closest one."
-      },
+      "instructions": "Answer the 3 questions.",
       "stageType": "teach",
+      "teacherKey": {
+        "teaches": "A teaching example is a drawing plus its name; Hatch compares with stored examples; one match is one result."
+      },
       "theory": {
-        "title": "Quick Check",
-        "body": "Three quick questions.",
+        "title": "Crew Check",
+        "body": "3 questions.",
         "beats": [
           {
             "type": "question",
-            "caption": "How do you **teach** Hatch?",
+            "caption": "What two things make a teaching example in the Hatch?",
             "concept": "learning-from-examples",
             "level": "recognize",
-            "objective": "Recall that Hatch is taught by showing examples.",
+            "objective": "Q1. Key: A drawing and its name.",
             "options": [
               {
-                "label": "Show it examples",
-                "correct": true,
-                "feedback": "Yes! Show it examples. It keeps them as memories."
+                "label": "A drawing and Hatch's answer",
+                "feedback": "Hatch's answer comes out later, when you test. The name in a teaching example is the one you choose.",
+                "misconception": "AI output becomes the label"
               },
               {
-                "label": "Type a rule into it",
-                "feedback": "Look again, there is no rule slot anywhere.",
-                "misconception": "thinks the machine is programmed with rules like BlockLab"
+                "label": "A drawing and its size",
+                "feedback": "Hatch crops and resizes drawings, so size is not used. A teaching example is a drawing plus its name.",
+                "misconception": "Size is part of example"
               },
               {
-                "label": "Tell it the answer in words",
-                "feedback": "It has no ears for rules, only eyes for examples.",
-                "misconception": "confuses telling with showing"
+                "label": "Two drawings of one thing",
+                "feedback": "One drawing is enough for one example. What it also needs is the name that goes with it.",
+                "misconception": "Example means a drawing pair"
+              },
+              {
+                "label": "A drawing and its name",
+                "feedback": "Yes. Each teaching example pairs a drawing with the name you give it, so Hatch has a name to answer with.",
+                "correct": true
               }
             ],
-            "reveal": "Hatch has no rule slot. You feed it example cards and it keeps them as memories. That is training.",
-            "say": "How do you teach Hatch?",
-            "teacherNote": "If anyone picks the rule option, go back to the crate moment and ask: where would the rule even go?"
+            "reveal": "A drawing and its name.",
+            "say": "What two things make a teaching example in the Hatch?",
+            "teacherNote": "Key: A drawing and its name. Ask the child to point at the evidence on screen before you confirm."
           },
           {
             "type": "question",
-            "caption": "You saw the real score. What **fixed** the one-card Hatch?",
+            "caption": "When you test a new drawing, what does Hatch compare it with?",
             "concept": "learning-from-examples",
-            "level": "apply",
-            "objective": "Connect the flop to feeding more good examples.",
+            "level": "recognize",
+            "objective": "Q2. Key: Its stored teaching examples.",
             "options": [
               {
-                "label": "Feeding more good examples",
-                "correct": true,
-                "feedback": "Right, eight good cards beat one lonely card."
+                "label": "A list of rules about shapes",
+                "feedback": "Hatch has no shape rules. It compares the drawing with its stored examples and uses the closest.",
+                "misconception": "AI follows written rules"
               },
               {
-                "label": "Pulling TRAIN extra times",
-                "feedback": "The lever with the same cards keeps the same memories.",
-                "misconception": "thinks the lever does the learning instead of the data"
+                "label": "Its stored teaching examples",
+                "feedback": "Right. Hatch looks through the examples it was taught and finds the single closest one.",
+                "correct": true
               },
               {
-                "label": "Waiting for it to grow up",
-                "feedback": "Hatch never learns on its own, only from what you feed it.",
-                "misconception": "thinks the model improves without new data"
+                "label": "Real pictures from the internet",
+                "feedback": "Hatch does not search online. It only has the teaching examples stored in its memory.",
+                "misconception": "AI looks things up online"
+              },
+              {
+                "label": "The last drawing it was shown",
+                "feedback": "Test drawings are not stored. Hatch compares with its taught examples and picks the closest one.",
+                "misconception": "Remembers recent test drawings"
               }
             ],
-            "reveal": "The flop happened because one example cannot show what stars are like. More good examples fixed it, not more lever pulls.",
-            "say": "One card was not enough. What fixed it?",
-            "teacherNote": "Their own guess is on screen, and the real score was four. For children who said all six or none: ask what four out of six shows that their answer does not. For children who said about four: they were right, so ask a harder question. Ask which two cards they think it missed, and why those two.",
-            "figure": {
-              "kind": "commitRecall",
-              "fromTask": "the-flop",
-              "fromBeat": 1,
-              "prefix": "Before you trained it you said:"
+            "reveal": "Its stored teaching examples.",
+            "say": "When you test a new drawing, what does Hatch compare it with?",
+            "teacherNote": "Key: Its stored teaching examples. Ask the child to point at the evidence on screen before you confirm."
+          },
+          {
+            "type": "question",
+            "caption": "For one test drawing, Hatch's answer matched the name you expected. What do we know?",
+            "concept": "learning-from-examples",
+            "level": "reason",
+            "objective": "Q3. Key: It matched that drawing in that run.",
+            "options": [
+              {
+                "label": "Hatch will match the next drawings too",
+                "feedback": "One result is one result. A different drawing could land closest to a different example, so test it.",
+                "misconception": "One success generalises"
+              },
+              {
+                "label": "Hatch has learned what that thing is",
+                "feedback": "Hatch only found a close stored example. A match shows closeness to an example, not understanding.",
+                "misconception": "Match means understanding"
+              },
+              {
+                "label": "The match word shows Hatch was certain",
+                "feedback": "The match word says how close the nearest example was. It does not say how certain Hatch is.",
+                "misconception": "Match word means certainty"
+              },
+              {
+                "label": "It matched that drawing, in that run",
+                "feedback": "Yes. One match tells us about that drawing in that run. Other drawings need their own tests.",
+                "correct": true
+              }
+            ],
+            "reveal": "It matched that drawing in that run.",
+            "say": "For one test drawing, Hatch's answer matched the name you expected. What do we know?",
+            "teacherNote": "Key: It matched that drawing in that run. Ask the child to point at the evidence on screen before you confirm."
+          }
+        ]
+      }
+    },
+    {
+      "id": "one-result",
+      "title": "One Result",
+      "stepType": "guided",
+      "estimatedMinutes": 4,
+      "track": "core",
+      "conceptIds": [
+        "learning-from-examples",
+        "inference-vs-training"
+      ],
+      "instructions": "See why one answer is not proof, and why testing is not teaching.",
+      "stageType": "teach",
+      "teacherKey": {
+        "teaches": "One result is about one drawing in one run. Testing never adds an example."
+      },
+      "theory": {
+        "title": "One Result",
+        "body": "One result, not a promise.",
+        "beats": [
+          {
+            "type": "concept",
+            "say": "Lab Hatch got a card right. That is one result: one drawing, in one run. It does not promise the next drawing will match.",
+            "teacherNote": "Push back on 'it works now'. One result is evidence about one drawing only.",
+            "explainer": {
+              "term": "One result 1️⃣",
+              "text": "One drawing, one run.",
+              "points": [
+                "It tells you about that drawing.",
+                "The next drawing needs its own test."
+              ],
+              "diagram": "hatch-one-run"
             }
           },
           {
-            "type": "question",
-            "caption": "Is there a rule inside Hatch you can **read**?",
-            "concept": "learning-from-examples",
-            "level": "reason",
-            "objective": "Reason that Hatch holds no rule in words, yet every answer is traceable to a remembered card.",
-            "options": [
-              {
-                "label": "No, you can only test it",
-                "correct": true,
-                "feedback": "Right. There is no rule written in words. Testing, and tracing a miss to the card that caused it, is how you see what it learned."
-              },
-              {
-                "label": "Yes, it is written inside",
-                "feedback": "There is no rule written in words inside. But every answer can be traced to a card it remembers, and you will do exactly that.",
-                "misconception": "expects a readable rule inside the model"
-              },
-              {
-                "label": "Yes, but only teachers can",
-                "feedback": "Not even teachers. Everyone learns the same way: test it, and trace its answers back to the cards.",
-                "misconception": "thinks adults have special access to the rule"
-              }
-            ],
-            "reveal": "Hatch writes no rule in words, so there is nothing to open and read. But it is not magic: every answer traces back to a card it remembers, and testing shows what it learned.",
-            "say": "Is there a rule inside Hatch you can read?",
-            "teacherNote": "This is the hardest question. It prepares lesson 3: testing is the only way to know what the model learned."
-          }
-        ]
-      }
-    },
-    {
-      "id": "find-the-junk",
-      "title": "The Junk Card",
-      "stepType": "debug",
-      "estimatedMinutes": 4,
-      "track": "core",
-      "difficulty": "hard",
-      "conceptIds": [
-        "learning-from-examples",
-        "debugging"
-      ],
-      "facets": [
-        "rule-is-hidden"
-      ],
-      "instructions": "Something is wrong with yesterday's buckets. Find the junk card, remove it, and get a perfect tray.",
-      "success": "The junk card is out of the bucket and the tray scores 6 of 6.",
-      "intendedSolution": "Run the tray, see the miss, look through the star bucket for the card that does not belong, tap it, remove it, retrain, run the tray again.",
-      "commonError": "Removing good cards at random instead of tracing WHICH tray card fails and what it looks like.",
-      "hints": [
-        "Run the tray first. Which card misses, and what does the wall guess?",
-        "Now look in the star bucket. One card is not a star at all.",
-        "Tap that card, then tap the red cross to take it out. Then pull TRAIN again and run the tray."
-      ],
-      "teacherNote": "The planted card is heart shaped but sits in the star bucket. The miss it causes matches that card. Talk the class through that link: the mistake points at the bad card.",
-      "teacherKey": {
-        "teaches": "A junk example becomes a junk memory. Remove it and retrain."
-      },
-      "stageType": "trainer",
-      "stageConfig": {
-        "classes": [
-          {
-            "id": "star",
-            "label": "Stars",
-            "emoji": "⭐"
-          },
-          {
-            "id": "heart",
-            "label": "Hearts",
-            "emoji": "💛"
-          }
-        ],
-        "seedPack": "blip-l1-debug",
-        "tray": "blip-l1-tray",
-        "k": 1,
-        "allowDraw": false,
-        "gates": {
-          "cleanupTagged": true,
-          "trayMin": 6,
-          "star3": {
-            "noExtraRemovals": true
-          }
-        }
-      },
-      "theory": {
-        "title": "The Junk Card",
-        "body": "The buckets came back wrong.",
-        "beats": [
-          {
             "type": "concept",
-            "say": "Overnight, a junk card slipped into a bucket. Hatch keeps missing one tray card now. Run the tray, read the miss, hunt the bucket, and fix it.",
-            "teacherNote": "Do not point at the junk card. The error pattern points at it, and finding it that way is the skill.",
-            "scene": "blip-junk",
-            "caption": "One card does **not** belong here."
-          },
-          {
-            "type": "concept",
+            "say": "Here are two prepared results. The first rocket matched. The second rocket was called Robot. Same machine, different drawings, different results.",
+            "teacherNote": "Ask what is different about the second rocket. Accept any feature; the point is that each result is a clue.",
             "explainer": {
-              "term": "It believes everything 🫤",
-              "text": "Hatch cannot tell a wrong card from a real star.",
+              "term": "Matched or not? 🔍",
+              "text": "Two rockets, two results.",
               "points": [
-                "Every card in a bucket becomes a memory.",
-                "This is a bug, but the bug is in the DATA, not the code."
+                "Matched: one drawing.",
+                "Not matched: another drawing."
               ],
-              "diagram": "blip-believes-junk"
-            },
-            "say": "Hatch cannot tell a wrong card from a real star. Every card in a bucket becomes one of its memories. This is a bug, like the ones you have hunted in code before, but this bug is in the data, not in the code.",
-            "teacherNote": "They have written bug reports before. Same job, new place to look. In a Python bug you read the lines you typed; here there are no lines, so you read the cards you fed it."
+              "diagram": "hatch-one-result"
+            }
+          },
+          {
+            "type": "concept",
+            "say": "Testing a drawing asks Hatch for an answer. It does not add the drawing to its examples. To teach, you add an example and then press Teach.",
+            "teacherNote": "This separation (test versus teach) is the idea children most often blur. Have one child say it back.",
+            "explainer": {
+              "term": "Test is not teach 🧪",
+              "text": "Testing asks. It does not add.",
+              "points": [
+                "Testing gets an answer.",
+                "Teaching needs Add, then Teach."
+              ],
+              "diagram": "hatch-test-not-teach"
+            }
+          },
+          {
+            "type": "concept",
+            "say": "Next, a practice copy got a check drawing wrong. Find the example behind the wrong answer, fix it, teach, and check again.",
+            "teacherNote": "The next step is a practice copy, not the child's Hatch.",
+            "image": "/tiny/blip/l6-wrong-bin.jpg",
+            "imageDescription": "A worried child holds a robot drawing while Hatch drops a robot card onto the rocket stack. Mood: something went in the wrong place."
           }
         ]
       }
     },
     {
-      "id": "first-shift",
-      "title": "First Shift",
-      "stepType": "create",
+      "id": "fix-the-name",
+      "title": "Fix the Name",
+      "stepType": "debug",
       "estimatedMinutes": 5,
       "track": "core",
       "conceptIds": [
-        "learning-from-examples"
+        "learning-from-examples",
+        "inference-vs-training",
+        "debugging"
       ],
-      "instructions": "Hatch sorts the six belt cards. You check every one: tap Right or Wrong.",
-      "success": "You checked all six cards and got every call right.",
-      "teacherNote": "Hatch does the sorting. The child does the checking. This belt uses the child's own carried drawings, so the number of cards Hatch gets wrong is not fixed. Tell them to look at every card, not to hunt for one wrong card. If somebody makes a wrong call, start over and let them look again.",
+      "instructions": "Find the closest example behind the wrong answer, fix its name, teach the practice copy, then run the check and the control.",
       "stageType": "trainer",
-      "stageConfig": {
-        "mode": "game",
-        "classes": [
-          {
-            "id": "star",
-            "label": "Stars",
-            "emoji": "⭐"
-          },
-          {
-            "id": "heart",
-            "label": "Hearts",
-            "emoji": "💛"
-          }
-        ],
-        "seedPack": "blip-l1-crate",
-        "conveyor": "blip-l1-conveyor",
-        "k": 1,
-        "allowDraw": false,
-        "gates": {
-          "finishRound": true,
-          "roundMin": 6
-        },
-        "carryDrawings": true
+      "success": "The wrong name is fixed, the copy is taught again, and both the check and the control drawing come out right.",
+      "intendedSolution": "Press Show the closest example: it is the boosters rocket named Robot. Change its name to Rocket, press Teach the practice copy, then Run the check and the control. Check: Rocket. Control: Robot.",
+      "commonError": "Renaming a card that was already right. The control or the check then goes wrong, and the board says a name no longer fits its drawing.",
+      "hints": [
+        "The closest example is marked. Does its name fit its drawing?",
+        "Fix only the name that is wrong, then teach."
+      ],
+      "teacherNote": "The practice copy is prepared. The wrong name travels into the answer because that card is the check drawing's closest example. The control proves the fix did not break a right answer.",
+      "teacherKey": {
+        "teaches": "A wrong teaching name gets copied into answers. Fix the name, teach again, recheck with a control."
       },
+      "difficulty": "easy",
       "theory": {
-        "title": "First Shift",
-        "body": "Hatch's first real job.",
+        "title": "Fix the Name",
+        "body": "Find the closest example behind the wrong answer, fix its name, teach the practice copy, then run the check and the control.",
         "beats": [
           {
-            "type": "concept",
+            "type": "demo",
+            "say": "This practice copy called a rocket drawing Robot. Show its closest example and check that card's name against its drawing. Fix it, teach, then run the check and a robot control again.",
+            "teacherNote": "Gate is the corrected name plus the completed check, not a score.",
             "explainer": {
-              "term": "The belt 📦",
-              "text": "Six cards ride the belt. Hatch sorts every one.",
+              "term": "Fix the name 🛠️",
+              "text": "A wrong name gets copied.",
               "points": [
-                "You built the sorter. Not by writing rules, by TEACHING.",
-                "Hatch calls each card. You tap Right or Wrong."
+                "Find the closest example.",
+                "Check its name. Fix, teach, recheck."
               ],
-              "diagram": "blip-belt"
-            },
-            "say": "Six cards ride the belt. Hatch calls each one. Your job is to check it: tap Right or Wrong on every card. It never tells you when it is wrong.",
-            "teacherNote": "Say this sentence to them: you did not program a sorter, you trained one. That difference is the whole lesson."
-          },
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "You built a sorter 🏭",
-              "text": "You never wrote a single rule for this machine.",
-              "points": [
-                "You chose the cards.",
-                "The answers came out of the cards."
-              ],
-              "diagram": "blip-rules-vs-examples"
-            },
-            "say": "You never wrote a single rule for this machine. You chose the cards, and the answers came out of the cards. That is what a trainer does.",
-            "teacherNote": "Compare it with BlockLab out loud: there they wrote the steps, here they chose the examples. Same child, two different jobs."
+              "diagram": "hatch-example-name"
+            }
           }
         ]
       },
-      "difficulty": "easy",
-      "intendedSolution": "Look at the card, look at the bin Hatch chose, then tap Right or Wrong. Some of the six may be wrong.",
-      "hints": [
-        "Hatch never says when it is wrong. Look at the card yourself.",
-        "Any of these six could be in the wrong bin. Check every card before you tap."
+      "stageConfig": {
+        "owned": "label-fix",
+        "classes": [
+          {
+            "id": "rocket",
+            "label": "Rocket",
+            "emoji": "🚀"
+          },
+          {
+            "id": "robot",
+            "label": "Robot",
+            "emoji": "🤖"
+          }
+        ],
+        "k": 1
+      }
+    },
+    {
+      "id": "my-hatch",
+      "title": "Begin My Hatch",
+      "stepType": "create",
+      "estimatedMinutes": 7,
+      "track": "core",
+      "conceptIds": [
+        "learning-from-examples",
+        "inference-vs-training"
       ],
-      "commonError": "Tapping Right on every card without looking, which fails on any card Hatch got wrong."
+      "instructions": "Draw and name one rocket and one robot, add them, teach My Hatch, then test a new drawing and check the answer.",
+      "stageType": "trainer",
+      "success": "My Hatch has your rocket and robot, a saved version, and one new drawing you checked.",
+      "intendedSolution": "Draw a rocket, choose Rocket, Add. Draw a robot, choose Robot, Add. Press Teach My Hatch. Draw a new drawing, say what it is, Ask My Hatch, then mark whether the answer matches.",
+      "commonError": "Testing before teaching, or marking Matches when the answer is different. The board asks them to look again.",
+      "hints": [
+        "You need one rocket AND one robot before you teach.",
+        "Compare what you drew with what My Hatch said."
+      ],
+      "teacherNote": "Ask the child to explain one result aloud: what it said, which example was closest, and whether it matched. Note that explanation yourself. The step completes on saved work, not on the explanation.",
+      "difficulty": "easy",
+      "theory": {
+        "title": "Begin My Hatch",
+        "body": "Draw and name one rocket and one robot, add them, teach My Hatch, then test a new drawing and check the answer.",
+        "beats": [
+          {
+            "type": "demo",
+            "say": "Now it is yours. My Hatch starts empty. Draw one rocket and one robot, name them, and add them. Press Teach. Then test a new drawing and say if the answer matches.",
+            "teacherNote": "These cards are saved and come back in the next lessons, on any device.",
+            "image": "/tiny/blip/blip-asleep.jpg",
+            "imageDescription": "Hatch asleep in straw inside an open crate, eyes dark. Mood: empty, waiting to be taught."
+          }
+        ]
+      },
+      "stageConfig": {
+        "owned": "my-first",
+        "classes": [
+          {
+            "id": "rocket",
+            "label": "Rocket",
+            "emoji": "🚀"
+          },
+          {
+            "id": "robot",
+            "label": "Robot",
+            "emoji": "🤖"
+          }
+        ],
+        "k": 1
+      }
     },
     {
       "id": "big-check",
-      "title": "Big Check",
+      "title": "Ready to Explain",
       "stepType": "checkpoint",
-      "estimatedMinutes": 4,
+      "estimatedMinutes": 5,
       "track": "core",
       "conceptIds": [
-        "learning-from-examples"
+        "learning-from-examples",
+        "inference-vs-training"
       ],
-      "instructions": "Show what you know, five questions.",
-      "teacherKey": {
-        "teaches": "Training keeps the examples as memories. Testing is how you check them."
-      },
+      "instructions": "Answer the 5 questions.",
       "stageType": "teach",
+      "teacherKey": {
+        "teaches": "Check names, test is not teach, own work is marked, predictions are tested, show real evidence."
+      },
       "theory": {
-        "title": "Big Check",
-        "body": "Five questions on your first training day.",
+        "title": "Ready to Explain",
+        "body": "5 questions.",
         "beats": [
           {
             "type": "question",
-            "caption": "What does the **TRAIN** lever do?",
+            "caption": "A photo app learned to sort pictures from labelled examples. One beach photo was labelled Snow. What should you check?",
+            "concept": "learning-from-examples",
+            "level": "apply",
+            "objective": "Q4. Key: Whether the label fits the photo.",
+            "options": [
+              {
+                "label": "Whether the label fits the photo",
+                "feedback": "Yes. Like Hatch, a sorter taught with labelled examples can copy a wrong label. Check each label fits its photo.",
+                "correct": true
+              },
+              {
+                "label": "Whether the photo is big enough",
+                "feedback": "Size is not the problem here. The label says Snow on a beach photo, so check the label.",
+                "misconception": "Size causes the error"
+              },
+              {
+                "label": "Whether the phone needs updating",
+                "feedback": "The phone is not the problem. A wrong label in the examples can lead to wrong sorting.",
+                "misconception": "Blame the device, not data"
+              },
+              {
+                "label": "Whether more beach photos are needed",
+                "feedback": "More photos will not fix this one. Its label says Snow, so check whether the label fits.",
+                "misconception": "Quantity fixes bad labels"
+              }
+            ],
+            "reveal": "Whether the label fits the photo.",
+            "say": "A photo app learned to sort pictures from labelled examples. One beach photo was labelled Snow. What should you check?",
+            "teacherNote": "Key: Whether the label fits the photo. Ask the child to point at the evidence on screen before you confirm.",
+            "transfer": true
+          },
+          {
+            "type": "question",
+            "caption": "You try a drawing on the test pad. Does that teach it to Hatch?",
+            "concept": "learning-from-examples",
+            "level": "reason",
+            "objective": "Q5. Key: No; adding an example and teaching are separate actions.",
+            "options": [
+              {
+                "label": "Yes, but only if Hatch gets it right",
+                "feedback": "A right answer does not add the drawing. Teaching happens only when you add an example and press Teach.",
+                "misconception": "Correct answers get kept"
+              },
+              {
+                "label": "Only if you test it more than once",
+                "feedback": "Testing again just asks again. Hatch's examples change only when you add one and press Teach.",
+                "misconception": "Repetition teaches"
+              },
+              {
+                "label": "No. Testing does not add it or teach it",
+                "feedback": "Right. Testing only asks for an answer. To teach, add the example to the collection, then press Teach.",
+                "correct": true
+              },
+              {
+                "label": "Yes. Hatch saves the drawings it is shown",
+                "feedback": "Test drawings are not stored. Only examples in the teaching collection count, after you press Teach.",
+                "misconception": "AI learns from every input"
+              }
+            ],
+            "reveal": "No. adding an example and teaching are separate actions.",
+            "say": "You try a drawing on the test pad. Does that teach it to Hatch?",
+            "teacherNote": "Key: No; adding an example and teaching are separate actions. Ask the child to point at the evidence on screen before you confirm."
+          },
+          {
+            "type": "question",
+            "caption": "Which one is your own work: a labelled Lab card, or a drawing you saved?",
             "concept": "learning-from-examples",
             "level": "recognize",
-            "objective": "Recall that training keeps the current examples as memories.",
+            "objective": "Q6. Key: My saved drawing; the Lab card is prepared.",
             "options": [
               {
-                "label": "It keeps the example cards as memories",
-                "correct": true,
-                "feedback": "Yes. Examples in, kept as memories."
+                "label": "The drawing I saved myself",
+                "feedback": "Yes. Your saved drawing is your work. Lab cards were prepared for you to use.",
+                "correct": true
               },
               {
-                "label": "It saves your drawing",
-                "feedback": "Adding to a bucket saves cards, TRAIN is the learning part.",
-                "misconception": "confuses collecting data with training on it"
+                "label": "The Lab card, because it has a name",
+                "feedback": "Having a name does not make it yours. Lab cards were prepared; your saved drawing is your work.",
+                "misconception": "Labelled means mine"
               },
               {
-                "label": "It answers one card",
-                "feedback": "That is testing. TRAIN keeps the memories that testing checks.",
-                "misconception": "confuses training with classifying"
+                "label": "Both, because I used both today",
+                "feedback": "Using a card is not the same as making it. Only your saved drawing is your own work.",
+                "misconception": "Using equals making"
+              },
+              {
+                "label": "Neither; Hatch made them both",
+                "feedback": "Hatch does not draw. The Lab cards were prepared, and you drew and saved your own drawing.",
+                "misconception": "The AI made the content"
               }
             ],
-            "reveal": "TRAIN takes everything in the buckets and keeps it as memories. Testing afterwards shows what those memories get right.",
-            "say": "What does the train lever do?",
-            "teacherNote": "Watch for the answer about saving your drawing. Kids who tapped Add all day may pick it."
+            "reveal": "My saved drawing. the Lab card is prepared.",
+            "say": "Which one is your own work: a labelled Lab card, or a drawing you saved?",
+            "teacherNote": "Key: My saved drawing; the Lab card is prepared. Ask the child to point at the evidence on screen before you confirm."
           },
           {
             "type": "question",
-            "transfer": true,
-            "caption": "The **chatbot** you ask questions. Where did its answers come from?",
-            "concept": "learning-from-examples",
-            "level": "apply",
-            "objective": "Transfer learning-from-examples from Hatch to a chatbot the child uses.",
-            "options": [
-              {
-                "label": "Examples somebody showed it",
-                "correct": true,
-                "feedback": "Same as Hatch. Nobody typed its answers. It was shown a huge pile of them."
-              },
-              {
-                "label": "Rules somebody typed in",
-                "feedback": "Nobody could type a rule for every question in the world. It was shown examples.",
-                "misconception": "thinks big AIs are programmed with rules"
-              },
-              {
-                "label": "It looks them up in a book",
-                "feedback": "There is no book inside, same as there is no rulebook inside Hatch.",
-                "misconception": "thinks the AI retrieves stored answers"
-              }
-            ],
-            "reveal": "The chatbot learned from examples, like Hatch: it was shown examples, never told a rule.",
-            "say": "The chatbot you ask questions. Where did its answers come from?",
-            "teacherNote": "The first transfer question of the module. If they say rules, point back at Hatch: no rule slot, not in any of them."
-          },
-          {
-            "type": "question",
-            "caption": "A **heart** got into the star bucket. So?",
-            "concept": "learning-from-examples",
-            "level": "apply",
-            "objective": "Predict that junk data makes junk memories.",
-            "options": [
-              {
-                "label": "Hearts can start coming out as stars",
-                "correct": true,
-                "feedback": "Exactly what your junk hunt showed."
-              },
-              {
-                "label": "Nothing, it skips the odd one out",
-                "feedback": "Hatch trusts every card you feed it, junk included.",
-                "misconception": "assumes the model filters bad data by itself"
-              },
-              {
-                "label": "The scribble becomes a class",
-                "feedback": "Classes are the named buckets, a junk card just poisons its bucket.",
-                "misconception": "confuses examples with classes"
-              }
-            ],
-            "reveal": "Hatch believes its buckets completely. A heart in the star bucket is a star memory now, so a new heart that looks like it comes out as a star. That is why trainers check their data.",
-            "say": "A scribble got into the star bucket. What happens?",
-            "teacherNote": "This links back to the junk card step. Ask who found the junk card by reading the error pattern."
-          },
-          {
-            "type": "question",
-            "caption": "Tray says **6 of 6**. What do you know?",
+            "caption": "Your prediction was different from Hatch's answer. Was your prediction a failure?",
             "concept": "learning-from-examples",
             "level": "reason",
-            "objective": "Limit a perfect score to the cards actually tested.",
+            "objective": "Q7. Key: It was a guess to test; now inspect the result.",
             "options": [
               {
-                "label": "It did well on THOSE six cards",
-                "correct": true,
-                "feedback": "Careful thinking. A test only speaks for its cards."
+                "label": "Yes. Hatch's answer is the correct one",
+                "feedback": "Hatch can be wrong too. Compare your guess, its answer, and the closest example to find out.",
+                "misconception": "The AI is the authority"
               },
               {
-                "label": "It will never be wrong again",
-                "feedback": "Six cards cannot promise forever, new cards can still surprise it.",
-                "misconception": "generalizes a small test to all future inputs"
+                "label": "No, because predictions do not matter",
+                "feedback": "Predictions matter because they show what you expected. The difference tells you what to inspect next.",
+                "misconception": "Predictions are pointless"
               },
               {
-                "label": "It knows every star on Earth",
-                "feedback": "It knows the stars it was shown, Earth has more.",
-                "misconception": "believes training covers the whole world"
+                "label": "No. It was a guess to test; now inspect",
+                "feedback": "Right. A prediction is a guess we check. When it differs, look at the closest example to see why.",
+                "correct": true
+              },
+              {
+                "label": "Yes. A good prediction matches Hatch",
+                "feedback": "Predictions are guesses, not scores. A different result is a clue to inspect, not a mistake you made.",
+                "misconception": "Predictions must be right"
               }
             ],
-            "reveal": "A score is about the cards in the test, nothing more. Bigger claims need bigger tests, which is exactly where this module goes next.",
-            "say": "The tray says six of six. What do you actually know?",
-            "teacherNote": "This question prepares lesson 4. Do not over-explain it. Ask it and move on."
+            "reveal": "It was a guess to test. now inspect the result.",
+            "say": "Your prediction was different from Hatch's answer. Was your prediction a failure?",
+            "teacherNote": "Key: It was a guess to test; now inspect the result. Ask the child to point at the evidence on screen before you confirm."
           },
           {
             "type": "question",
-            "caption": "Why test with cards it **never** saw?",
+            "caption": "What should you show someone at home about your Hatch work?",
             "concept": "learning-from-examples",
-            "level": "reason",
-            "objective": "Explain fresh cards as the honest check of learning.",
+            "level": "apply",
+            "objective": "Q8. Key: My examples and one prediction I checked.",
             "options": [
               {
-                "label": "To check it learned the idea, not one card",
-                "correct": true,
-                "feedback": "That is real testing."
+                "label": "My examples and one prediction I checked",
+                "feedback": "Yes. Your examples and a checked prediction show what you made and what you found out.",
+                "correct": true
               },
               {
-                "label": "Because old cards wear out",
-                "feedback": "Cards do not wear out, but answers it already saw prove nothing.",
-                "misconception": "invents a physical reason instead of a logical one"
+                "label": "Only the answers Hatch got right",
+                "feedback": "Showing only right answers hides what really happened. Share your examples and a prediction you checked.",
+                "misconception": "Show only the wins"
               },
               {
-                "label": "To make the game harder for fun",
-                "feedback": "It is not about hard, it is about honest.",
-                "misconception": "sees testing as difficulty instead of evidence"
+                "label": "A score showing how clever Hatch is",
+                "feedback": "Hatch finds the closest example; cleverness is not what it does. Show your examples and a checked prediction.",
+                "misconception": "AI as clever being"
+              },
+              {
+                "label": "The Lab cards that were prepared",
+                "feedback": "The Lab cards were prepared for you. Show your own examples and a prediction you tested.",
+                "misconception": "Others' work as mine"
               }
             ],
-            "reveal": "If you test on the training cards, Hatch can just remember them. Fresh cards show whether it learned the IDEA of a star.",
-            "say": "Why do we test with cards it never saw?",
-            "teacherNote": "The key word is honest. A test on fresh cards gives an honest answer."
+            "reveal": "My examples and one prediction I checked.",
+            "say": "What should you show someone at home about your Hatch work?",
+            "teacherNote": "Key: My examples and one prediction I checked. Ask the child to point at the evidence on screen before you confirm."
           }
         ]
       }
@@ -960,104 +713,66 @@
       "id": "what-we-learned",
       "title": "What We Learned",
       "stepType": "reflect",
-      "estimatedMinutes": 2,
+      "estimatedMinutes": 3,
       "track": "core",
       "conceptIds": [
-        "learning-from-examples"
+        "learning-from-examples",
+        "inference-vs-training"
       ],
-      "instructions": "Look back at your first day as a trainer.",
+      "instructions": "Look back at what you saved today.",
       "stageType": "teach",
       "theory": {
         "title": "What We Learned",
-        "body": "Day one at the Hatch.",
-        "beats": [
-          {
-            "type": "recap",
-            "say": "Hatch learns from examples, and only from examples. Feed it, train it, test it. One card flops, about eight good ones work. Hatch cannot tell you why, and testing is the only window.",
-            "teacherNote": "Have kids finish the motto out loud: feed it examples, it eats nothing else.",
-            "scene": "blip-loop",
-            "caption": "Feed, **train**, test. That is training."
-          },
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "So THAT is what AI means 🤖",
-              "text": "A machine that learns from examples instead of being told the rules.",
-              "points": [
-                "Until today, a computer only did what somebody typed.",
-                "Today you typed none. You chose the cards."
-              ],
-              "diagram": "blip-rules-vs-examples"
-            },
-            "say": "Everyone says A I. Here is one honest answer: a machine that learns patterns from examples instead of being told every rule. Today you chose labelled cards; you did not type what a star must look like.",
-            "teacherNote": "This is the first time AI is named in the programme. Do not assume prior coding classes. Contrast a typed rule with the labelled cards on screen, and ask what changed: where Hatch gets its examples."
-          },
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "You have met this before 📱",
-              "text": "Chatbots are far bigger and more complicated inside, but they learned from examples too.",
-              "points": [
-                "Nobody typed a rule for what a good answer is.",
-                "Somebody showed it a LOT of examples.",
-                "Hatch finds the closest card it remembers. Big AIs work differently inside, and still learned from examples."
-              ],
-              "diagram": "blip-same-machine"
-            },
-            "say": "You have met bigger AI tools before. Chatbots are far bigger and more complicated inside than Hatch, but they learned from examples too. Hatch is small enough for us to inspect its memories.",
-            "teacherNote": "Ask what else might learn from examples. Voice assistants and video suggestions are useful examples, but do not claim they work exactly like Hatch."
-          },
-          {
-            "type": "recap",
-            "explainer": {
-              "term": "That job has a name: TRAINER 🎖️",
-              "text": "Hatch did the matching. Every choice was yours.",
-              "points": [
-                "You chose the examples, caught the junk, read the tests.",
-                "By the end of this module you hand in a report of where Hatch gets confused."
-              ],
-              "diagram": "blip-trainer-job"
-            },
-            "say": "Hatch did the matching. Every choice was yours. You picked the examples, you caught the junk, you read the tests. That job has a name: Trainer.",
-            "teacherNote": "Naming the end goal now helps the nine lessons feel like one journey. The report is the final product of this module."
-          }
-        ]
-      }
-    },
-    {
-      "id": "the-eye-glows",
-      "title": "You Did It!",
-      "stepType": "celebrate",
-      "estimatedMinutes": 1,
-      "track": "core",
-      "conceptIds": [
-        "learning-from-examples"
-      ],
-      "instructions": "Take the badge, Trainer.",
-      "stageType": "teach",
-      "finaleTitle": "The Eye begins to glow",
-      "finaleBody": "Hatch opened its eyes today, and everything it saw came from you. Badge earned: TRAINER.",
-      "finaleKicker": "Next time: the town's sticker drop arrives, and the buckets get REAL.",
-      "finaleEmoji": "🤖",
-      "theory": {
-        "title": "You Did It!",
-        "body": "Badge earned.",
+        "body": "What you learned, from your own saved work.",
         "beats": [
           {
             "type": "celebrate",
-            "say": "This morning that crate was silent. Now there is a trained Hatch inside it, and it is yours. It learned stars and hearts from examples you chose. One dark socket on its shell lit up today. The eye.",
-            "teacherNote": "Make the badge moment feel special. Nine lessons, nine badges, and four sockets across the whole module.",
-            "caption": "One socket lit today: the **Eye**.",
+            "say": "This morning Hatch was asleep in a crate. Now its Eye is awake, and the cards it learns from are yours.",
+            "teacherNote": "Pause on the picture. No new idea here: this is the payoff for the work they did.",
+            "caption": "The **Eye** is awake.",
             "image": "/tiny/blip/eye-lit.jpg",
-            "imageDescription": "The robot standing proud at dusk, the first of four small sockets on its chest lit warm gold, three still dark. Mood: earned, the first of four."
+            "imageDescription": "Hatch at dusk with its eyes glowing and the first chest socket lit. Mood: awake."
           },
           {
-            "type": "cliffhanger",
-            "say": "Tomorrow three whole crates arrive from the town's sticker drop. Rockets, robots, donuts, hundreds of them. Hatch will need much bigger buckets. By the end of this module you hand in a report of exactly where Hatch gets confused.",
-            "teacherNote": "The confusion report is the final product of this module. Naming it now gives the nine lessons a clear end goal.",
-            "caption": "Tomorrow: **three** whole crates arrive.",
-            "image": "/tiny/blip/three-crates.jpg",
-            "imageDescription": "Three new crates waiting in morning light by the school door, far bigger than the first. Mood: tomorrow is bigger."
+            "type": "recap",
+            "say": "How do you teach a machine without a shape rule? You give it examples: drawings with names. Here is what you saved today.",
+            "teacherNote": "This picture reads the child's own saved work. If it says nothing is saved, that is true on this device: do not fill it in for them.",
+            "explainer": {
+              "term": "Your saved evidence 📋",
+              "text": "How can we teach this machine without writing a shape rule?",
+              "points": [
+                "Read from your saved work, not made up."
+              ],
+              "diagram": "hatch-my-evidence"
+            }
+          },
+          {
+            "type": "concept",
+            "say": "Today you explained how Hatch answers, made and checked your own Hatch, and backed up a claim with a saved check.",
+            "teacherNote": "Each line names something they DID in this lesson. Ask one child to point at the step where they did it.",
+            "explainer": {
+              "term": "You can now ✅",
+              "text": "Three things you did, not just heard.",
+              "points": [
+                "Explain: the closest example lends its name.",
+                "Make and check: your cards, then a test.",
+                "Back a claim: one checked prediction."
+              ],
+              "diagram": "hatch-capabilities"
+            }
+          },
+          {
+            "type": "recap",
+            "say": "Next time the town sends rockets, robots and donuts. Which examples belong in your collection? Here is a line for someone at home.",
+            "teacherNote": "The home line is built only from recorded work. If a part is still to do, it says so.",
+            "explainer": {
+              "term": "Next: which examples belong? 🍩",
+              "text": "A line for someone at home, from your saved work.",
+              "points": [
+                "It says only what you really did."
+              ],
+              "diagram": "hatch-parent-line"
+            }
           }
         ]
       }

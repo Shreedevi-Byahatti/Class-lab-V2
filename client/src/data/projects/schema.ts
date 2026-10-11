@@ -19,6 +19,7 @@ import doodleReference from "../doodle-reference-scenes.json";
  */
 import { z } from "zod";
 import { validatorRuleIsWellFormed } from "../../lib/validatorOps";
+import { HATCH_BOARDS } from "../../lib/hatch/types";
 
 // ---------------------------------------------------------------------------
 // Shared primitives
@@ -829,6 +830,11 @@ const ProbabilityConfig = z
 const TrainerConfig = z
   .object({
     mode: z.enum(["train", "game"]).optional(),
+    /** The My Hatch boards (M7 L1-L3 rebuild): the step runs on the child's
+     *  OWNED ledger (lib/hatch) or a named prepared Lab, never on bench state
+     *  re-seeded per mount. The other trainer keys are ignored on these steps,
+     *  except `classes`, which names the labels the child may use. */
+    owned: z.enum(HATCH_BOARDS).optional(),
     /** L7's Ghost Journal (game mode only): each belt call prints its match
      *  word and the child's mark is logged; a wrong call that still reads
      *  close or very close is named a ghost, and the journal is carried. */

@@ -26,15 +26,15 @@ import { flavourOf } from "./scenes/blipScenes"; // same reason: relative
 
 /* ─── the kit ─────────────────────────────────────────────────────────────── */
 
-const PAPER = "#ffffff";
-const EDGE = "#d9d2ee";      // the card border the bench draws (TrainerStage.tsx:149)
+export const PAPER = "#ffffff";
+export const EDGE = "#d9d2ee";      // the card border the bench draws (TrainerStage.tsx:149)
 const CHROME = "#5c5482";    // the Blip's casing
 const CHROME_DK = "#38324f";
-const MUTED = "#8b86a4";
+export const MUTED = "#8b86a4";
 
 /** A doodle card: what a child draws and labels. The bench draws exactly this
  *  — a white square, soft violet edge — so the picture and the bench agree. */
-function Card({
+export function Card({
   x, y, s = 44, glyph, tone, dim, tilt = 0,
 }: { x: number; y: number; s?: number; glyph: string; tone?: string; dim?: boolean; tilt?: number }) {
   return (
@@ -47,7 +47,7 @@ function Card({
 
 /** A labelled bucket — one class Hatch can answer with. `n` draws the count
  *  chip the shelf shows, because "how many examples" is the whole lesson. */
-function Bucket({
+export function Bucket({
   x, y, w = 104, h = 62, glyph, label, n, tone = BLOCK_PURPLE, warn, inset, insetTone,
 }: { x: number; y: number; w?: number; h?: number; glyph: string; label?: string; n?: number; tone?: string; warn?: boolean; inset?: string; insetTone?: string }) {
   return (
@@ -84,7 +84,7 @@ function Bar({
 }
 
 /** A score, the way the bench states it: "8 / 12". */
-function Score({ cx, y, got, of, tone = INK, big }: { cx: number; y: number; got: number | string; of: number; tone?: string; big?: boolean }) {
+export function Score({ cx, y, got, of, tone = INK, big }: { cx: number; y: number; got: number | string; of: number; tone?: string; big?: boolean }) {
   const fs = big ? 26 : 19;
   return (
     <text x={cx} y={y} textAnchor="middle" fontSize={fs} fontWeight="800" fill={tone}>
@@ -94,7 +94,7 @@ function Score({ cx, y, got, of, tone = INK, big }: { cx: number; y: number; got
 }
 
 /** Hatch itself: a casing and one big projector eye. `mood` lights the eye. */
-function HatchBot({ x, y, s = 1, mood = "on" }: { x: number; y: number; s?: number; mood?: "on" | "blank" | "happy" | "sad" }) {
+export function HatchBot({ x, y, s = 1, mood = "on" }: { x: number; y: number; s?: number; mood?: "on" | "blank" | "happy" | "sad" }) {
   const eye = mood === "blank" ? "#2d2a45" : mood === "happy" ? "#fff6d8" : mood === "sad" ? "#f3e2e4" : "#fffdf2";
   const ring = mood === "happy" ? "#e8b93a" : mood === "sad" ? COVER_RED : CHROME_DK;
   const face = mood === "blank" ? "" : mood === "happy" ? "^ ^" : mood === "sad" ? "· ·" : "• •";
@@ -109,14 +109,14 @@ function HatchBot({ x, y, s = 1, mood = "on" }: { x: number; y: number; s?: numb
 }
 
 /** A flowing arrow between two points — the module's "and then" mark. */
-function Flow({ d, tone = MUTED, delay = 0 }: { d: string; tone?: string; delay?: number }) {
+export function Flow({ d, tone = MUTED, delay = 0 }: { d: string; tone?: string; delay?: number }) {
   return (
     <path d={d} fill="none" stroke={tone} strokeWidth={2.4} strokeDasharray="6 5" strokeLinecap="round"
       style={{ animation: `ld-flow .5s cubic-bezier(.22,.8,.36,1) ${delay}s both` }} />
   );
 }
 
-function Tick({ x, y, ok }: { x: number; y: number; ok: boolean }) {
+export function Tick({ x, y, ok }: { x: number; y: number; ok: boolean }) {
   return (
     <g>
       <circle cx={x} cy={y} r={11} fill={ok ? OPEN_GREEN : COVER_RED} />
@@ -126,7 +126,7 @@ function Tick({ x, y, ok }: { x: number; y: number; ok: boolean }) {
 }
 
 /** Every diagram is this shape, so the slot size stays consistent. */
-function D({ h = 200, children }: { h?: number; children: ReactNode }) {
+export function D({ h = 200, children }: { h?: number; children: ReactNode }) {
   return (
     <Frame w={500} h={h}>
       <svg viewBox={`0 0 500 ${h}`} width="100%" height="100%" className="absolute inset-0">{children}</svg>
@@ -923,7 +923,7 @@ function SubtleJunk() {
  *  `variant` lights the row that lesson's idea lives in. It replaced three
  *  one-off "real world" drawings (a chatbot, a picture-maker, a scored loop)
  *  that each pointed the child at a different machine and never repeated. */
-type SameMachineVariant = "rule" | "chosen" | "scored" | "tested-on-whom" | "poisoned" | "missing-kind" | "ghost";
+type SameMachineVariant = "rule" | "chosen" | "scored" | "held-out" | "tested-on-whom" | "poisoned" | "missing-kind" | "ghost";
 
 const MACHINES: { glyph: string; name: string; examples: string[]; answer: string }[] = [
   { glyph: "🤖", name: "Hatch", examples: ["🚀", "🤖", "🍩"], answer: "🚀 rocket" },
@@ -936,6 +936,7 @@ const VARIANT_LINE: Record<SameMachineVariant, string> = {
   rule: "no rule slot in any of them: shown, never told",
   chosen: "somebody chose every example, and put a name on it",
   scored: "somebody tested every one on things it had never seen",
+  "held-out": "makers check each one on examples kept out of its teaching",
   "tested-on-whom": "tested on what? drawn by who?",
   poisoned: "spoil the pile, and any of them learns it",
   "missing-kind": "leave a kind out of the pile, and any of them gets that kind wrong",
@@ -945,7 +946,7 @@ const VARIANT_LINE: Record<SameMachineVariant, string> = {
 function SameMachine({ variant }: { variant: SameMachineVariant }) {
   const litExamples = variant === "chosen" || variant === "tested-on-whom" || variant === "poisoned" || variant === "missing-kind";
   const litRule = variant === "rule";
-  const litAnswer = variant === "scored" || variant === "ghost";
+  const litAnswer = variant === "scored" || variant === "ghost" || variant === "held-out";
   const lit = (on: boolean) => (on ? BLOCK_PURPLE : EDGE);
   return (
     <D h={224}>
@@ -993,7 +994,7 @@ function SameMachine({ variant }: { variant: SameMachineVariant }) {
             <g style={fx("ld-rise", 0.8 + d)}>
               <rect x={x} y={166} width={w} height={24} rx={12} fill={litAnswer ? (variant === "ghost" ? COVER_RED : OPEN_GREEN) : "#f4f1fb"} />
               <text x={cx} y={182} textAnchor="middle" fontSize={9.5} fontWeight="800" fill={litAnswer ? "#fff" : INK}>
-                {variant === "scored" ? (i === 0 ? "tested 11 / 12" : "tested, then shipped") : variant === "ghost" ? (i === 0 ? "robot, very close" : i === 1 ? "sure, and made up" : m.answer) : m.answer}
+                {variant === "held-out" ? "checked on new ones" : variant === "scored" ? (i === 0 ? "tested 11 / 12" : "tested, then shipped") : variant === "ghost" ? (i === 0 ? "robot, very close" : i === 1 ? "sure, and made up" : m.answer) : m.answer}
               </text>
             </g>
           </g>
@@ -1355,6 +1356,7 @@ export const BLIP_DIAGRAMS: Record<string, ComponentType<{ projectId?: string }>
   "blip-same-machine": () => <SameMachine variant="rule" />,
   "blip-same-machine-chosen": () => <SameMachine variant="chosen" />,
   "blip-same-machine-scored": () => <SameMachine variant="scored" />,
+  "blip-same-machine-held-out": () => <SameMachine variant="held-out" />,
   "blip-same-machine-tested-on-whom": () => <SameMachine variant="tested-on-whom" />,
   "blip-same-machine-poisoned": () => <SameMachine variant="poisoned" />,
   "blip-same-machine-missing-kind": () => <SameMachine variant="missing-kind" />,

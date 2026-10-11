@@ -399,78 +399,66 @@
     "id": "blip-l1-hatch",
     "tasks": [
       {
-        "id": "the-crate",
+        "id": "paper-sort",
         "conceptIds": [
           "learning-from-examples"
         ]
       },
       {
-        "id": "teach-blorp",
-        "conceptIds": [
-          "learning-from-examples"
-        ]
-      },
-      {
-        "id": "first-train",
+        "id": "look-closely",
         "conceptIds": [
           "learning-from-examples",
-          "ai-vs-rule-based",
           "inference-vs-training"
         ]
       },
       {
-        "id": "the-flop",
-        "conceptIds": [
-          "learning-from-examples"
-        ]
-      },
-      {
-        "id": "read-the-wall",
-        "conceptIds": [
-          "learning-from-examples"
-        ]
-      },
-      {
-        "id": "draw-your-own",
-        "conceptIds": [
-          "learning-from-examples"
-        ]
-      },
-      {
-        "id": "quick-check",
-        "conceptIds": [
-          "learning-from-examples"
-        ]
-      },
-      {
-        "id": "find-the-junk",
+        "id": "lab-hatch",
         "conceptIds": [
           "learning-from-examples",
+          "inference-vs-training"
+        ]
+      },
+      {
+        "id": "crew-check",
+        "conceptIds": [
+          "learning-from-examples",
+          "inference-vs-training"
+        ]
+      },
+      {
+        "id": "one-result",
+        "conceptIds": [
+          "learning-from-examples",
+          "inference-vs-training"
+        ]
+      },
+      {
+        "id": "fix-the-name",
+        "conceptIds": [
+          "learning-from-examples",
+          "inference-vs-training",
           "debugging"
         ]
       },
       {
-        "id": "first-shift",
+        "id": "my-hatch",
         "conceptIds": [
-          "learning-from-examples"
+          "learning-from-examples",
+          "inference-vs-training"
         ]
       },
       {
         "id": "big-check",
         "conceptIds": [
-          "learning-from-examples"
+          "learning-from-examples",
+          "inference-vs-training"
         ]
       },
       {
         "id": "what-we-learned",
         "conceptIds": [
-          "learning-from-examples"
-        ]
-      },
-      {
-        "id": "the-eye-glows",
-        "conceptIds": [
-          "learning-from-examples"
+          "learning-from-examples",
+          "inference-vs-training"
         ]
       }
     ]
@@ -479,77 +467,66 @@
     "id": "blip-l2-feed-it",
     "tasks": [
       {
-        "id": "the-drop",
+        "id": "paper-sort",
         "conceptIds": [
           "training-data"
         ]
       },
       {
-        "id": "three-piles",
-        "conceptIds": [
-          "training-data"
-        ]
-      },
-      {
-        "id": "rocket-bucket",
+        "id": "look-closely",
         "conceptIds": [
           "training-data",
           "learning-from-examples"
         ]
       },
       {
-        "id": "robot-bucket",
-        "conceptIds": [
-          "training-data"
-        ]
-      },
-      {
-        "id": "donut-bucket",
-        "conceptIds": [
-          "training-data"
-        ]
-      },
-      {
-        "id": "tricky-ones",
-        "conceptIds": [
-          "training-data"
-        ]
-      },
-      {
-        "id": "quick-check",
-        "conceptIds": [
-          "training-data"
-        ]
-      },
-      {
-        "id": "find-the-mislabel",
+        "id": "lab-queue",
         "conceptIds": [
           "training-data",
+          "learning-from-examples"
+        ]
+      },
+      {
+        "id": "crew-check",
+        "conceptIds": [
+          "training-data",
+          "learning-from-examples"
+        ]
+      },
+      {
+        "id": "find-the-copy",
+        "conceptIds": [
+          "training-data",
+          "learning-from-examples",
           "debugging"
         ]
       },
       {
-        "id": "name-your-set",
+        "id": "make-sense",
         "conceptIds": [
-          "training-data"
+          "training-data",
+          "learning-from-examples"
+        ]
+      },
+      {
+        "id": "my-collection",
+        "conceptIds": [
+          "training-data",
+          "learning-from-examples"
         ]
       },
       {
         "id": "big-check",
         "conceptIds": [
-          "training-data"
+          "training-data",
+          "learning-from-examples"
         ]
       },
       {
         "id": "what-we-learned",
         "conceptIds": [
-          "training-data"
-        ]
-      },
-      {
-        "id": "done",
-        "conceptIds": [
-          "training-data"
+          "training-data",
+          "learning-from-examples"
         ]
       }
     ]
@@ -558,77 +535,66 @@
     "id": "blip-l3-train-test",
     "tasks": [
       {
-        "id": "the-shift",
-        "conceptIds": [
-          "accuracy-testing"
-        ]
-      },
-      {
-        "id": "hand-score",
-        "conceptIds": [
-          "accuracy-testing"
-        ]
-      },
-      {
-        "id": "the-loop",
+        "id": "look-closely",
         "conceptIds": [
           "accuracy-testing",
           "inference-vs-training"
         ]
       },
       {
-        "id": "which-is-failing",
-        "conceptIds": [
-          "accuracy-testing"
-        ]
-      },
-      {
-        "id": "wrong-fix",
-        "conceptIds": [
-          "accuracy-testing"
-        ]
-      },
-      {
-        "id": "speed-round",
-        "conceptIds": [
-          "accuracy-testing"
-        ]
-      },
-      {
-        "id": "quick-check",
-        "conceptIds": [
-          "accuracy-testing"
-        ]
-      },
-      {
-        "id": "stuck-score",
+        "id": "fair-test",
         "conceptIds": [
           "accuracy-testing",
-          "debugging"
+          "inference-vs-training"
         ]
       },
       {
-        "id": "best-model",
+        "id": "envelope",
         "conceptIds": [
           "accuracy-testing"
+        ]
+      },
+      {
+        "id": "crew-check",
+        "conceptIds": [
+          "accuracy-testing",
+          "inference-vs-training"
+        ]
+      },
+      {
+        "id": "make-sense",
+        "conceptIds": [
+          "accuracy-testing",
+          "inference-vs-training"
+        ]
+      },
+      {
+        "id": "two-versions",
+        "conceptIds": [
+          "accuracy-testing",
+          "inference-vs-training"
+        ]
+      },
+      {
+        "id": "fix-the-report",
+        "conceptIds": [
+          "accuracy-testing",
+          "inference-vs-training",
+          "debugging"
         ]
       },
       {
         "id": "big-check",
         "conceptIds": [
-          "accuracy-testing"
+          "accuracy-testing",
+          "inference-vs-training"
         ]
       },
       {
         "id": "what-we-learned",
         "conceptIds": [
-          "accuracy-testing"
-        ]
-      },
-      {
-        "id": "done",
-        "conceptIds": [
-          "accuracy-testing"
+          "accuracy-testing",
+          "inference-vs-training"
         ]
       }
     ]

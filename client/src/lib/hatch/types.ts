@@ -169,3 +169,16 @@ export function emptyHatchLedger(lessonId: string): HatchLedger {
 /** Bounded, never evicting. The cap exists so a lesson row cannot grow without
  *  limit; reaching it is a visible "full" refusal, not a silent drop. */
 export const HATCH_MAX_LEARNER_CARDS = 72;
+
+/** The module's class vocabulary, in ONE fixed order for every lesson. The
+ *  order is part of a collection's fingerprint, so a per-lesson list (L1 has
+ *  two classes, L2 three) would make an unchanged L1 model look stale in L2. */
+export const HATCH_CLASS_ORDER = ["rocket", "robot", "donut"] as const;
+
+/** The owned boards of the L1-L3 slice (stageConfig.owned). */
+export const HATCH_BOARDS = [
+  "lab-predict", "label-fix", "my-first",
+  "mixed-queue", "duplicate", "my-collection",
+  "reserve-test", "compare-versions", "report-denominator",
+] as const;
+export type HatchBoardId = (typeof HATCH_BOARDS)[number];

@@ -1109,16 +1109,15 @@
     {
       "id": "blip-l1-hatch",
       "title": "Lesson 1 · The Hatch",
-      "subtitle": "A crate washes up behind the school. Inside: a blank little bot that can ONLY learn from examples you show it.",
+      "subtitle": "A crate behind the school holds Hatch, a machine that learns from examples you show it. How do you teach it without a shape rule?",
       "ageBand": "3-5",
       "estimatedMinutes": 45,
       "thumbnail": "/tiny/blip/crate-found.webp",
       "stage": "trainer",
       "sidebarMode": "stepFocus",
       "status": "published",
-      "taskCount": 12,
+      "taskCount": 9,
       "concepts": [
-        "ai-vs-rule-based",
         "debugging",
         "inference-vs-training",
         "learning-from-examples"
@@ -1136,15 +1135,15 @@
     },
     {
       "id": "blip-l2-feed-it",
-      "title": "Lesson 2 · Feed It Examples",
-      "subtitle": "The town's sticker drop needs sorting. Hatch knows stars and hearts. Now it has to learn three things it has never seen.",
+      "title": "Lesson 2 · Build My Dataset",
+      "subtitle": "The town wants rockets, robots and donuts sorted. Which examples belong in your training set?",
       "ageBand": "3-5",
       "estimatedMinutes": 45,
       "thumbnail": "/tiny/blip/cards-table.jpg",
       "stage": "trainer",
       "sidebarMode": "stepFocus",
       "status": "published",
-      "taskCount": 12,
+      "taskCount": 9,
       "concepts": [
         "debugging",
         "learning-from-examples",
@@ -1163,15 +1162,15 @@
     },
     {
       "id": "blip-l3-train-test",
-      "title": "Lesson 3 · Train It, Test It",
-      "subtitle": "You think it learned. Today you find out, with a tray of cards it has never seen, and you make the score go up on purpose.",
+      "title": "Lesson 3 · A Fair Test",
+      "subtitle": "The first delivery needs a check. What can a test tell us about My Hatch?",
       "ageBand": "3-5",
       "estimatedMinutes": 45,
       "thumbnail": "/tiny/blip/blip-first-light.jpg",
       "stage": "trainer",
       "sidebarMode": "stepFocus",
       "status": "published",
-      "taskCount": 12,
+      "taskCount": 9,
       "concepts": [
         "accuracy-testing",
         "debugging",
@@ -2243,11 +2242,6 @@
       "title": "AI Engineering",
       "category": "gen-ai",
       "level": "advanced"
-    },
-    "ai-vs-rule-based": {
-      "title": "AI vs. Rule-Based",
-      "category": "gen-ai",
-      "level": "basic"
     },
     "approved-before-shared": {
       "title": "Approved, Then Shared",

@@ -105,6 +105,9 @@ export type TrainerGates = {
 };
 export type TrainerConfig = {
   mode?: "train" | "game";
+  /** A My Hatch board (HatchStage.tsx). The workspace mounts HatchStage
+   *  instead of this bench when it is set; nothing here reads it. */
+  owned?: import("@/lib/hatch/types").HatchBoardId;
   /** L7's Ghost Journal (game mode only). Each call on the belt prints its
    *  match word, the child's mark is logged beside it, and a WRONG call whose
    *  word still says close or very close is named a ghost. The journal is

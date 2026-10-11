@@ -1033,7 +1033,10 @@ export function SproutSidebar({
               : currentTask.stageType === "world" ? (worldLocked[mode ?? ""] ?? "Run your program first")
               : directPlay ? "Finish the activity first" : "Run your program first";
             // Earned credit remains historical; revised work must still be complete.
-            const currentDoodleValid = currentTask.stageType === "doodle" && doodleValidity?.taskId === currentTask.id
+            // A My Hatch board (trainer + stageConfig.owned) reports live validity
+            // through the same channel; legacy trainer steps never report, so
+            // they keep the old earned-credit behaviour.
+            const currentDoodleValid = (currentTask.stageType === "doodle" || currentTask.stageType === "trainer") && doodleValidity?.taskId === currentTask.id
               ? doodleValidity.valid : true;
             const canProceed = (isDone || !requiresWin || wonHere) && !quizOpen && currentDoodleValid;
             if (!canProceed) {

@@ -178,53 +178,101 @@ function conf(train: Example[], tray: ReturnType<typeof tr3>, from: string, to: 
   return { right: s.right, total: s.total, crossed: s.perCard.filter((c) => c.expected === from && c.got === to).length };
 }
 
-// L2 is no longer a 30-card crate to tap. Its first three benches make a
-// child-sized label decision, then show small visible batches of same-labelled
-// examples. Keep the eight-example contract close to the engine proof so a
-// future edit cannot silently turn Label Lab back into a tapping chore.
+// ── My Hatch slice (M7 L1-L3 rebuild, 2026-10-12) ───────────────────────────
+// L1-L3 no longer run the authored-bench steps the two blocks here used to pin
+// (L2's rocket/robot/donut buckets, L3's Test Log trays). Their boards run on
+// the child's OWNED ledger (HatchStage.tsx), and every prepared set-piece they
+// show is proven below through the same engine, with the same strictness: each
+// one must actually do what its lesson says, or the build fails.
 {
-  const lesson = JSON.parse(readFileSync(new URL("../client/src/data/projects/blip-l2-feed-it.json", import.meta.url), "utf8")) as {
-    tasks: { id: string; stageConfig?: { crate?: string; seedCards?: string[]; mission?: string; collectionClass?: string; gates?: { minPerClass?: number } } }[];
+  const read = (id: string) => JSON.parse(readFileSync(new URL(`../client/src/data/projects/${id}.json`, import.meta.url), "utf8")) as {
+    tasks: { id: string; stageType?: string; stageConfig?: { owned?: string } }[];
   };
-  const wanted = [
-    ["rocket-bucket", "rocket"],
-    ["robot-bucket", "robot"],
-    ["donut-bucket", "donut"],
-  ] as const;
-  for (const [stepId, classId] of wanted) {
-    const step = lesson.tasks.find((task) => task.id === stepId)?.stageConfig;
-    const available = step?.crate ? PACKS[step.crate]?.cards.filter((card) => card.classId === classId) ?? [] : [];
-    const alreadyThere = step?.seedCards?.filter((id) => id.startsWith(`l2-${classId}-`)).length ?? 0;
-    const needed = Math.max(0, (step?.gates?.minPerClass ?? 0) - alreadyThere);
-    check(
-      `L2 ${stepId} is a real label decision`,
-      step?.mission === "collect" && step.collectionClass === classId,
-      `mission ${step?.mission ?? "missing"}, target ${step?.collectionClass ?? "missing"}`,
-    );
-    check(
-      `L2 ${stepId} queue has exactly its needed cards`,
-      needed === 8 && available.length >= needed,
-      `${needed} needed from ${available.length} available ${classId} cards`,
-    );
-  }
+  const wiring: [string, string, string][] = [
+    ["blip-l1-hatch", "lab-hatch", "lab-predict"], ["blip-l1-hatch", "fix-the-name", "label-fix"], ["blip-l1-hatch", "my-hatch", "my-first"],
+    ["blip-l2-feed-it", "lab-queue", "mixed-queue"], ["blip-l2-feed-it", "find-the-copy", "duplicate"], ["blip-l2-feed-it", "my-collection", "my-collection"],
+    ["blip-l3-train-test", "fair-test", "reserve-test"], ["blip-l3-train-test", "two-versions", "compare-versions"], ["blip-l3-train-test", "fix-the-report", "report-denominator"],
+  ];
+  const miss = wiring.filter(([l, t, b]) => read(l).tasks.find((x) => x.id === t)?.stageConfig?.owned !== b || read(l).tasks.find((x) => x.id === t)?.stageType !== "trainer");
+  check("My Hatch: L1-L3 mount their owned boards", miss.length === 0, miss.length ? miss.map((m) => m.join("/")).join(", ") : "9 boards");
 }
-
-// L3 is the test lesson. The Test Log treatment belongs only on benches whose
-// result is a tray score; keep every score-and-retest step in that visual
-// language instead of letting a future content edit collapse the arc back to
-// a generic tray.
+const C2H = ["rocket", "robot", "donut"];
+const exOf = (id: string) => PACKS[id].cards.map(packExample);
 {
-  const lesson = JSON.parse(readFileSync(new URL("../client/src/data/projects/blip-l3-train-test.json", import.meta.url), "utf8")) as {
-    tasks: { id: string; stageConfig?: { mission?: string; tray?: string } }[];
-  };
-  for (const stepId of ["the-loop", "which-is-failing", "wrong-fix", "speed-round", "stuck-score"]) {
-    const step = lesson.tasks.find((task) => task.id === stepId)?.stageConfig;
-    check(
-      `L3 ${stepId} keeps a visible Test Log`,
-      step?.mission === "test" && !!step.tray,
-      `mission ${step?.mission ?? "missing"}, tray ${step?.tray ?? "missing"}`,
-    );
-  }
+  // L1 "Ask Lab Hatch": the boosters rocket is misread (nearest a boxy robot);
+  // adding the boosters rocket from the pool changes the answer, adding the
+  // round robot does not. Both outcomes are saved on the board; this proves
+  // the lesson's claim that the answer comes from the closest example.
+  const lab = exOf("hatch-l1-lab");
+  const probe = rasterize(PACKS["hatch-l1-probe"].cards[0].doodle);
+  const [addRocket, addRobot] = PACKS["hatch-l1-pool"].cards.map(packExample);
+  const before = classify(lab, C2H, probe, K1)!;
+  const withRocket = classify([...lab, addRocket], C2H, probe, K1)!;
+  const withRobot = classify([...lab, addRobot], C2H, probe, K1)!;
+  check("My Hatch L1 Lab: misread before; the right added card changes it, the other does not",
+    before.classId === "robot" && before.nearestId.startsWith("lab1-robot") && withRocket.classId === "rocket" && withRocket.nearestId === addRocket.id && withRobot.classId === "robot",
+    `before ${before.classId} (${before.nearestId}); +rocket ${withRocket.classId} (${withRocket.nearestId}); +robot ${withRobot.classId}`);
+}
+{
+  // L1 "Fix the Name": the wrong name travels into the answer through the
+  // check drawing's closest example; fixing it fixes the check, and the robot
+  // control is right both times, from a robot example.
+  const cards = PACKS["hatch-l1-fix"].cards;
+  const bad = cards.map((c) => makeExample(c.id, c.tag === "mislabel" ? (c.classId === "rocket" ? "robot" : "rocket") : c.classId, rasterize(c.doodle), "pack"));
+  const good = cards.map(packExample);
+  const [chk, ctl] = PACKS["hatch-l1-fix-check"].cards.map((c) => rasterize(c.doodle));
+  const b1 = classify(bad, C2H, chk, K1)!, a1 = classify(good, C2H, chk, K1)!;
+  const b2 = classify(bad, C2H, ctl, K1)!, a2 = classify(good, C2H, ctl, K1)!;
+  const mislabelled = cards.filter((c) => c.tag === "mislabel");
+  check("My Hatch L1 repair: one mislabel, the check's nearest; fixed check right; control right both times",
+    mislabelled.length === 1 && b1.classId === "robot" && b1.nearestId === mislabelled[0].id && a1.classId === "rocket" && b2.classId === "robot" && a2.classId === "robot" && b2.nearestId.startsWith("fix1-robot"),
+    `check ${b1.classId}->${a1.classId} (nearest ${b1.nearestId}); control ${b2.classId}->${a2.classId} (nearest ${b2.nearestId})`);
+}
+{
+  // L2 "Sort the Queue": three clear cards of three different classes plus
+  // one unclear card, and the queue order is not the class order.
+  const q = PACKS["hatch-l2-queue"].cards;
+  const clear = q.filter((c) => c.classId !== "unclear");
+  check("My Hatch L2 queue: 3 clear (one per class) + 1 unclear, not in class order",
+    clear.length === 3 && new Set(clear.map((c) => c.classId)).size === 3 && q.length === 4 && clear.map((c) => c.classId).join() !== "rocket,robot,donut",
+    q.map((c) => c.classId).join(", "));
+}
+{
+  // L2 "Find the Copy": exactly one pixel-identical robot pair; after removing
+  // one copy there are 3 distinct robots; the check drawing's answer does not
+  // depend on which copy goes (the lesson says the answer need not change).
+  const shelf = PACKS["hatch-l2-dupes"].cards;
+  const key = (c: PackCard) => Array.from(rasterize(c.doodle)).join(",");
+  const robots = shelf.filter((c) => c.classId === "robot");
+  const groups = new Map<string, string[]>();
+  for (const c of robots) groups.set(key(c), [...(groups.get(key(c)) ?? []), c.id]);
+  const pairs = [...groups.values()].filter((g) => g.length === 2);
+  const chk = rasterize(PACKS["hatch-l2-dup-check"].cards[0].doodle);
+  const before = classify(shelf.map(packExample), C2H, chk, K1)!.classId;
+  const afters = (pairs[0] ?? []).map((gone) => classify(shelf.filter((c) => c.id !== gone).map(packExample), C2H, chk, K1)!.classId);
+  check("My Hatch L2 copies: one identical pair, 3 distinct robots after removal, answer unchanged either way",
+    pairs.length === 1 && groups.size === 3 && afters.length === 2 && afters.every((a) => a === before),
+    `pairs ${pairs.map((p) => p.join("+")).join(";")}, distinct ${groups.size}, check ${before} -> ${afters.join("/")}`);
+}
+{
+  // L3 "Fix the Report": the practice Hatch really scores 4 of 6, with the
+  // misses in two different classes (so the hidden rows are not one kind).
+  const prac = exOf("hatch-l3-practice");
+  const s = scoreTray(prac, C2H, PACKS["hatch-l3-practice-tray"].cards.map((c) => ({ pixels: rasterize(c.doodle), classId: c.classId })), K1);
+  const missed = s.perCard.filter((c) => c.expected !== c.got);
+  check("My Hatch L3 practice report: the engine scores exactly 4/6, misses in two classes",
+    s.right === 4 && s.total === 6 && new Set(missed.map((m) => m.expected)).size === 2,
+    `${s.right}/${s.total}, misses ${missed.map((m) => `${m.expected}->${m.got}`).join(", ")}`);
+}
+{
+  // Prepared TEST cards (L3 fallback tray) must never be a pixel copy of any
+  // prepared TEACHING card the slice shows, or a "test" is a memory check.
+  const teach = ["hatch-l1-lab", "hatch-l1-pool", "hatch-l1-fix", "hatch-l2-dupes", "hatch-l2-crew", "hatch-l3-practice"].flatMap((id) => PACKS[id].cards.map((c) => Array.from(rasterize(c.doodle)).join(",")));
+  const fb = PACKS["hatch-l3-fallback"].cards;
+  const clash = fb.filter((c) => teach.includes(Array.from(rasterize(c.doodle)).join(",")));
+  const per = C2H.map((k) => fb.filter((c) => c.classId === k).length);
+  check("My Hatch L3 fallback tray: two per class, no pixel copy of a prepared teaching card",
+    clash.length === 0 && per.every((n) => n === 2), `per class ${per.join("/")}, clashes ${clash.length}`);
 }
 
 // L4's point is not that the tray is merely new. It is new EYES: the same

@@ -687,6 +687,114 @@ const L6_BELT: PackCard[] = [
   { id: "l6belt-robot-4", classId: "robot", kind: "boxy", doodle: vary(L6_CREW_TRAY[0].doodle, 650131, HAND.tilted) },
 ];
 
+// ── My Hatch slice · the Lab set-pieces (M7 L1-L3) ───────────────────────
+export const hatchLabCard = (id: string, classId: DropClass, style: "base" | "alt", seed: number, hand: keyof typeof HAND = "steady", tag?: string): PackCard => ({
+  id, classId, tag, kind: L6_KIND_NAMES[classId][style],
+  doodle: vary(style === "alt" ? DROP_BY_ID[classId].alt : DROP_BY_ID[classId].base, seed, HAND[hand]),
+});
+/** L1 "Try and observe": Lab Hatch's four prepared cards, finned rockets and
+ *  boxy robots only. */
+const HATCH_L1_LAB: PackCard[] = [
+  hatchLabCard("lab1-rocket-1", "rocket", "base", 940001),
+  hatchLabCard("lab1-rocket-2", "rocket", "base", 940002),
+  hatchLabCard("lab1-robot-1", "robot", "base", 940011),
+  hatchLabCard("lab1-robot-2", "robot", "base", 940012),
+];
+/** The rocket Lab Hatch is asked about: strap-on boosters, a kind it holds no
+ *  example of. */
+const HATCH_L1_PROBE: PackCard[] = [hatchLabCard("lab1-probe", "rocket", "alt", 940102)];
+/** The two cards the child may add (one): a boosters rocket, a round robot. */
+const HATCH_L1_POOL: PackCard[] = [
+  hatchLabCard("lab1-add-rocket", "rocket", "alt", 940201),
+  hatchLabCard("lab1-add-robot", "robot", "alt", 940211),
+];
+/** L1 "Find and repair": a practice copy where one rocket card is named
+ *  Robot (tag "mislabel"; classId is the truth). The check drawing is that
+ *  card's near twin, so the wrong name provably travels to the answer. */
+const HATCH_L1_FIX_MISLABEL = hatchLabCard("fix1-rocket-2", "rocket", "alt", 940302, "steady", "mislabel");
+const HATCH_L1_FIX: PackCard[] = [
+  hatchLabCard("fix1-rocket-1", "rocket", "base", 940301),
+  HATCH_L1_FIX_MISLABEL,
+  hatchLabCard("fix1-robot-1", "robot", "base", 940311),
+  hatchLabCard("fix1-robot-2", "robot", "alt", 940312),
+];
+const HATCH_L1_FIX_CHECK: PackCard[] = [
+  { id: "fix1-check", classId: "rocket", kind: "boosters", doodle: nearTwin(HATCH_L1_FIX_MISLABEL, 940320) },
+  { ...hatchLabCard("fix1-control", "robot", "base", 940323), tag: "control" },
+];
+/** L2 "Try and observe": a mixed queue. Three clear cards and one that is
+ *  too unclear to name (classId "unclear"). Order is deliberately not
+ *  rocket, robot, donut. */
+const HATCH_L2_QUEUE: PackCard[] = [
+  hatchLabCard("queue2-robot", "robot", "base", 940401),
+  hatchLabCard("queue2-donut", "donut", "base", 940402),
+  { id: "queue2-unclear", classId: "unclear", kind: "scribble", doodle: vary(SCRIBBLE, 940403, HAND.steady) },
+  hatchLabCard("queue2-rocket", "rocket", "base", 940404),
+];
+/** L2 "Find and repair": a practice shelf that claims "four different robot
+ *  examples". dup-a and dup-b are the same drawing, pixel for pixel. */
+const HATCH_L2_DUP_ROBOT = hatchLabCard("dup2-robot-a", "robot", "base", 940501);
+const HATCH_L2_DUPES: PackCard[] = [
+  hatchLabCard("dup2-rocket-1", "rocket", "base", 940511),
+  hatchLabCard("dup2-rocket-2", "rocket", "alt", 940512),
+  HATCH_L2_DUP_ROBOT,
+  { ...HATCH_L2_DUP_ROBOT, id: "dup2-robot-b", tag: "duplicate" },
+  hatchLabCard("dup2-robot-c", "robot", "alt", 940502),
+  hatchLabCard("dup2-robot-d", "robot", "base", 940503, "tilted"),
+  hatchLabCard("dup2-donut-1", "donut", "base", 940521),
+  hatchLabCard("dup2-donut-2", "donut", "alt", 940522),
+];
+const HATCH_L2_DUP_CHECK: PackCard[] = [hatchLabCard("dup2-check", "robot", "base", 940530)];
+/** L3 "Find and repair": the practice Hatch whose report hid its misses,
+ *  and the six drawings it was tested on (two of each class). */
+const HATCH_L3_PRACTICE: PackCard[] = [
+  hatchLabCard("rep3-rocket-1", "rocket", "base", 940601),
+  hatchLabCard("rep3-rocket-2", "rocket", "base", 940602),
+  hatchLabCard("rep3-robot-1", "robot", "base", 940611),
+  hatchLabCard("rep3-robot-2", "robot", "base", 940612),
+  hatchLabCard("rep3-donut-1", "donut", "base", 940621),
+  hatchLabCard("rep3-donut-2", "donut", "alt", 940622),
+];
+const HATCH_L3_PRACTICE_TRAY: PackCard[] = [
+  hatchLabCard("rep3t-rocket-1", "rocket", "base", 940648),
+  hatchLabCard("rep3t-rocket-2", "rocket", "alt", 940649),
+  hatchLabCard("rep3t-robot-1", "robot", "base", 940650),
+  hatchLabCard("rep3t-robot-2", "robot", "alt", 940651),
+  hatchLabCard("rep3t-donut-1", "donut", "base", 940652),
+  hatchLabCard("rep3t-donut-2", "donut", "alt", 940653),
+];
+/** L3's named fallback: a prepared test tray for a child who cannot draw
+ *  six. Reported descriptively, never as a fresh test. */
+const HATCH_L3_FALLBACK: PackCard[] = [
+  hatchLabCard("tray3-rocket-1", "rocket", "base", 940701),
+  hatchLabCard("tray3-rocket-2", "rocket", "alt", 940702),
+  hatchLabCard("tray3-robot-1", "robot", "base", 940711),
+  hatchLabCard("tray3-robot-2", "robot", "alt", 940712),
+  hatchLabCard("tray3-donut-1", "donut", "base", 940721),
+  hatchLabCard("tray3-donut-2", "donut", "alt", 940722),
+];
+/** L2 "My project": two crew suggestions for the child to review. One is a
+ *  clear sprinkled donut, one is too unclear to name. Either may be kept or
+ *  set aside; a kept one stays labelled as a crew card in My Hatch. */
+const HATCH_L2_CREW: PackCard[] = [
+  hatchLabCard("crew2-donut", "donut", "alt", 940801),
+  { id: "crew2-unclear", classId: "unclear", kind: "scribble", doodle: vary(SCRIBBLE, 940802, HAND.tilted) },
+];
+const HATCH_LAB_PACKS: Record<string, Pack> = {
+  "hatch-l2-crew": { id: "hatch-l2-crew", title: "Crew suggestions", cards: HATCH_L2_CREW },
+  "hatch-l1-lab": { id: "hatch-l1-lab", title: "Lab Hatch's cards", cards: HATCH_L1_LAB },
+  "hatch-l1-probe": { id: "hatch-l1-probe", title: "A card for Lab Hatch", cards: HATCH_L1_PROBE },
+  "hatch-l1-pool": { id: "hatch-l1-pool", title: "Cards you may add", cards: HATCH_L1_POOL },
+  "hatch-l1-fix": { id: "hatch-l1-fix", title: "Practice copy", cards: HATCH_L1_FIX },
+  "hatch-l1-fix-check": { id: "hatch-l1-fix-check", title: "Check drawings", cards: HATCH_L1_FIX_CHECK },
+  "hatch-l2-queue": { id: "hatch-l2-queue", title: "Lab queue", cards: HATCH_L2_QUEUE },
+  "hatch-l2-dupes": { id: "hatch-l2-dupes", title: "Practice shelf", cards: HATCH_L2_DUPES },
+  "hatch-l2-dup-check": { id: "hatch-l2-dup-check", title: "Check drawing", cards: HATCH_L2_DUP_CHECK },
+  "hatch-l3-practice": { id: "hatch-l3-practice", title: "Practice Hatch", cards: HATCH_L3_PRACTICE },
+  "hatch-l3-practice-tray": { id: "hatch-l3-practice-tray", title: "Practice test", cards: HATCH_L3_PRACTICE_TRAY },
+  "hatch-l3-fallback": { id: "hatch-l3-fallback", title: "Prepared test tray", cards: HATCH_L3_FALLBACK },
+};
+
 export const PACKS: Record<string, Pack> = {
   "blip-l1-crate": {
     id: "blip-l1-crate",
@@ -1134,6 +1242,13 @@ export const PACKS: Record<string, Pack> = {
   // ── L9 · Drop Day ───────────────────────────────────────────────────────
   "blip-l9-check": { id: "blip-l9-check", title: "Sound check", cards: L9_CHECK_TRAY },
   "blip-l9-visitors": { id: "blip-l9-visitors", title: "The visitors' drawings", cards: L9_VISITORS },
+
+  // ── My Hatch slice (L1-L3 rebuild): the prepared Lab set-pieces ─────────
+  // Every card here is PREPARED and says so on screen: a Lab experiment or a
+  // practice copy, never the child's own Hatch (lib/hatch keeps those apart).
+  // Each set-piece's outcome is the engine's, proven in scripts/eval-trainer.ts
+  // ("My Hatch Lab"), never authored. Seeds 940000+ are used nowhere else.
+  ...HATCH_LAB_PACKS,
 
   // ── Teach the Machine (G1-2) ────────────────────────────────────────────
   "doodle-l1-teacher": {

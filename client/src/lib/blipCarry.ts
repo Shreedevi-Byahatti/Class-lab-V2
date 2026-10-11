@@ -28,6 +28,7 @@
 // Relative, not "@/": this module is also loaded headless by its test and by
 // scripts/, which resolve no vite alias.
 import projectIndex from "../data/projects/index.json";
+import type { HatchLedger } from "./hatch/types";
 
 /** The bot has ONE name, the same for every child in every classroom.
  *  Children used to name it themselves, and the name then had to be threaded
@@ -58,6 +59,10 @@ export type BlipSlots = {
    *  said). The Ghost Map draws it. */
   ghostGrid?: { classes: { id: string; emoji: string; label: string }[]; counts: Record<string, Record<string, number>> };
   ghostJournal?: Record<string, { gotEmoji: string; word: string; ok: boolean; childSaidRight: boolean; ghost: boolean }>;
+  /** The lesson's "My Hatch" ledger (lib/hatch). Carried whole: the fold
+   *  unions every lesson's ledger, so a device that never opened L1 still
+   *  shows the cards the child drew there. */
+  hatch?: HatchLedger;
 };
 
 export function isBlipProject(id: string): boolean {

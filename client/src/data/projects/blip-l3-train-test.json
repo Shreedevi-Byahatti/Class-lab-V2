@@ -1,7 +1,7 @@
 {
   "id": "blip-l3-train-test",
-  "title": "Lesson 3 · Train It, Test It",
-  "subtitle": "You think it learned. Today you find out, with a tray of cards it has never seen, and you make the score go up on purpose.",
+  "title": "Lesson 3 · A Fair Test",
+  "subtitle": "The first delivery needs a check. What can a test tell us about My Hatch?",
   "badge": "Tester",
   "ageBand": "3-5",
   "estimatedMinutes": 45,
@@ -13,14 +13,14 @@
   "thumbnail": "/tiny/blip/blip-first-light.jpg",
   "outcomes": {
     "skills": [
-      "Test a model on cards it has never seen",
-      "Read a score as a fraction of the tray",
-      "Find which kind is failing",
-      "Fix the failing kind and prove the score moved"
+      "Reserve test drawings outside teaching",
+      "Report matched out of tested, every row",
+      "Compare two versions on the same drawings",
+      "Keep repair checks and fresh checks apart"
     ],
     "concepts": [
       "Testing and Accuracy",
-      "Training Data"
+      "Training vs testing"
     ],
     "tools": [
       "Lab"
@@ -28,923 +28,696 @@
   },
   "tasks": [
     {
-      "id": "the-shift",
-      "title": "First Real Shift",
-      "stepType": "story",
-      "estimatedMinutes": 2,
-      "track": "core",
-      "conceptIds": [
-        "accuracy-testing"
-      ],
-      "instructions": "Read what is at stake today.",
-      "teacherNote": "BEFORE THE LESSON: step 2 needs hand-made envelopes of ten cards, one per table of four. The full details are in that step's note. Making them takes about twenty minutes the night before, not five minutes in the morning. Tell the class this is real work, not a quiz: the drop has to go out today.",
-      "stageType": "teach",
-      "theory": {
-        "title": "First Real Shift",
-        "body": "You cannot open its head.",
-        "beats": [
-          {
-            "type": "story",
-            "caption": "The drop goes out **today**.",
-            "say": "Real stickers, real people waiting. Hatch has to sort them. And you have no idea whether it is any good, because you have only ever seen it get things right on the cards you fed it yourself.",
-            "teacherNote": "Pause here. Let the class feel that they do not know how good Hatch is. Do not give the fix yet.",
-            "image": "/tiny/blip/l3-shift-opens.jpg",
-            "imageDescription": "A small sorting line about to start, the robot at its post, morning light through high windows. Mood: real work, real stakes."
-          },
-          {
-            "type": "concept",
-            "caption": "You **cannot** look inside.",
-            "say": "You cannot open its head and read the rule. There is no rule to read. The only thing you can do is give it cards it has never seen, and count.",
-            "teacherNote": "Remind them of yesterday: there is no rule inside to read. Hatch keeps memories, and testing is the only window.",
-            "explainer": {
-              "term": "You cannot look inside 🔒",
-              "text": "There is no rule written down anywhere, so there is nothing to read.",
-              "points": [
-                "The only way in is from the outside: give it new cards and count.",
-                "That counting has a name, and you are about to do it by hand first."
-              ],
-              "diagram": "blip-no-rule-inside"
-            }
-          }
-        ]
-      }
-    },
-    {
-      "id": "hand-score",
-      "title": "Score It By Hand",
-      "stepType": "unplugged",
-      "estimatedMinutes": 5,
-      "track": "core",
-      "conceptIds": [
-        "accuracy-testing"
-      ],
-      "instructions": "Score a partner's sorting by hand, out of ten.",
-      "teacherNote": "PREP, the night before, about twenty minutes: one envelope per TABLE OF FOUR, not per pair. Each holds ten small cards, each drawn as a rocket, a robot or a donut, plus an answer key strip listing what cards 1 to 10 really are. Number the backs so the key still works after the cards are shuffled. A class of 25 needs seven envelopes, seventy cards and seven strips, so do not leave this for the morning. At the table, one pair sorts while the other pair holds the key, then they swap. The app prints nothing here, and it does not need to. Do the ticks on paper. The fraction they write IS the definition of accuracy, so do not say the word accuracy until they have written one.",
-      "stageType": "teach",
-      "theory": {
-        "title": "Score It By Hand",
-        "body": "Right out of total. That is all it is.",
-        "beats": [
-          {
-            "type": "unplugged",
-            "scene": "blip-manual",
-            "caption": "Ten cards. **Tick or cross.**",
-            "say": "Give your partner the ten cards. They sort them into three piles. You hold the answer key. Tick what they got right, cross what they missed, then write the score out of ten.",
-            "teacherNote": "Make them write the score as a fraction. Seven out of ten, not seventy percent. They do not learn percent until Grade 6."
-          },
-          {
-            "type": "concept",
-            "caption": "That fraction is called **accuracy**.",
-            "say": "What you just wrote has a name. Right out of total. Grown-ups call it accuracy. You have been doing it since your first spelling test.",
-            "teacherNote": "Name it after they wrote it. Never before.",
-            "explainer": {
-              "term": "That has a name: ACCURACY 🎯",
-              "text": "How many it got right, out of how many you tried.",
-              "points": [
-                "Ten right out of twelve tried. That is the accuracy.",
-                "You have been doing this since your first spelling test."
-              ],
-              "diagram": "blip-accuracy"
-            }
-          },
-          {
-            "type": "concept",
-            "caption": "The cards must be **new**.",
-            "say": "One rule, and it matters more than anything else today. The test cards have to be ones they never saw while learning. Testing someone on the exact questions you taught them proves nothing at all.",
-            "teacherNote": "Ask why. Someone will say they could just remember. That is the right answer and it is Lesson 4's whole lesson.",
-            "explainer": {
-              "term": "The cards must be NEW 🆕",
-              "text": "Testing on the cards it learned from measures memory, not learning.",
-              "points": [
-                "A card that went into a bucket can never test anything again.",
-                "This one rule decides whether a score means anything at all."
-              ],
-              "diagram": "blip-new-cards"
-            }
-          }
-        ]
-      }
-    },
-    {
-      "id": "the-loop",
-      "title": "The First Honest Number",
+      "id": "look-closely",
+      "title": "Teach or Test",
       "stepType": "guided",
       "estimatedMinutes": 4,
       "track": "core",
-      "difficulty": "easy",
       "conceptIds": [
         "accuracy-testing",
         "inference-vs-training"
       ],
-      "introducesConcept": "accuracy-testing",
-      "facets": [
-        "test-on-unseen",
-        "accuracy-is-a-fraction"
-      ],
-      "instructions": "Pull TRAIN, run the 12 new cards, and save your first score in the Test Log.",
-      "success": "You trained Hatch and saved an honest score from cards it has never seen.",
-      "intendedSolution": "Pull TRAIN, press Run the tray, then read the first fraction in the Test Log.",
-      "commonError": "Hunting for a crate to fix it with. There is none in the Lab yet.",
-      "hints": [
-        "Pull the big TRAIN lever first. The tray needs a trained Hatch to test.",
-        "Read it as a fraction: how many right, out of twelve."
-      ],
-      "teacherNote": "There is no crate and no pad in the Lab on this step, on purpose: the first job today is a number, not a fix. Tested through the engine on these buckets and this tray, the score comes back 10 of 12, and both misses are robots read as rockets. Do not name the failing kind yet. In step 4 they find it themselves.",
-      "teacherKey": {
-        "teaches": "You cannot see learning, you test it. Accuracy is right out of total."
-      },
-      "stageType": "trainer",
-      "stageConfig": {
-        "classes": [
-          {
-            "id": "rocket",
-            "label": "Rockets",
-            "emoji": "🚀"
-          },
-          {
-            "id": "robot",
-            "label": "Robots",
-            "emoji": "🤖"
-          },
-          {
-            "id": "donut",
-            "label": "Donuts",
-            "emoji": "🍩"
-          }
-        ],
-        "seedPack": "blip-l3-thin",
-        "tray": "blip-l3-tray",
-        "mission": "test",
-        "k": 1,
-        "allowDraw": false,
-        "gates": {
-          "trayMin": 10
-        }
-      },
-      "theory": {
-        "title": "The First Honest Number",
-        "body": "Train it. Test it. Then you know something.",
-        "beats": [
-          {
-            "type": "concept",
-            "scene": "blip-loop",
-            "caption": "Train. Test. **Fix.** Again.",
-            "say": "Train on what you have. Test on cards it has never seen. Look at what it got wrong. Feed that. Train again. That is the loop. Today's step does the first half: train, then test.",
-            "teacherNote": "Draw the loop on the board and leave it up all lesson. Every Lab step today goes around the loop once."
-          },
-          {
-            "type": "concept",
-            "caption": "Twelve cards it has **never seen**.",
-            "say": "The tray is twelve drawings from the drop. None of them are in your buckets. That is what makes the score mean something. Whatever number comes back, write it down. You are going to move it.",
-            "teacherNote": "If a child asks whether they can put tray cards in their bucket, that is a brilliant question, and Lesson 4 answers it.",
-            "explainer": {
-              "term": "Twelve it has never seen 🧪",
-              "text": "None of the tray cards are in your buckets. That is what makes the number honest.",
-              "points": [
-                "A high score on familiar cards proves nothing.",
-                "A low score on new cards tells you exactly where to work."
-              ],
-              "diagram": "blip-new-cards"
-            }
-          },
-          {
-            "type": "concept",
-            "caption": "This is what Hatch **sees**.",
-            "say": "One more thing before you run it. Hatch never sees a rocket. Every drawing gets shrunk to a small grid of light and dark squares, and that is all it ever compares.",
-            "teacherNote": "Point at any grid tile: that IS the picture, at the size the machine reads it. This one moment explains Lesson 1's wobbly star and Lesson 4's memoriser, and it takes only thirty seconds.",
-            "explainer": {
-              "term": "Not a rocket 🔲",
-              "text": "Hatch never sees a rocket. It sees a little grid of light and dark squares.",
-              "points": [
-                "Your drawing gets shrunk down to that grid, every time.",
-                "Close means the squares line up. That is the whole trick."
-              ]
-            }
-          }
-        ]
-      }
-    },
-    {
-      "id": "which-is-failing",
-      "title": "Which One Is Failing?",
-      "stepType": "practice",
-      "estimatedMinutes": 5,
-      "track": "core",
-      "difficulty": "medium",
-      "conceptIds": [
-        "accuracy-testing"
-      ],
-      "facets": [
-        "read-the-misses"
-      ],
-      "instructions": "Save a before score, find the kind that is failing, then DRAW two of your own and top up the right bucket.",
-      "success": "You found the failing kind, fed it, and watched the score climb.",
-      "intendedSolution": "Run the tray for a before, read the red crosses, draw two robots of your own and add them to the Robots bucket, feed more robots from the crate if the score is still short, pull TRAIN, and run again.",
-      "commonError": "Feeding a bit of everything instead of the one kind that is failing.",
-      "hints": [
-        "The crate stays shut until you pull TRAIN and run the tray once. Read the crosses while it is shut.",
-        "Both crosses are the same kind. Now count the cards in each bucket and compare."
-      ],
-      "teacherNote": "Both misses are robots, and the door needs two robots drawn by the child, not only crate cards. Tested through the engine: it starts at 10 of 12; two drawn robots plus three from the crate reach 11 (the pass), six reach 12 (the third star). Rockets or donuts move nothing. The crate stays shut until the tray has run once, so the before score is honest.",
-      "teacherKey": {
-        "teaches": "Add examples to the class that misses, the tray shows which."
-      },
-      "stageType": "trainer",
-      "stageConfig": {
-        "classes": [
-          {
-            "id": "rocket",
-            "label": "Rockets",
-            "emoji": "🚀"
-          },
-          {
-            "id": "robot",
-            "label": "Robots",
-            "emoji": "🤖"
-          },
-          {
-            "id": "donut",
-            "label": "Donuts",
-            "emoji": "🍩"
-          }
-        ],
-        "crate": "blip-l3-crate",
-        "seedPack": "blip-l3-thin",
-        "tray": "blip-l3-tray",
-        "mission": "test",
-        "k": 1,
-        "allowDraw": true,
-        "gates": {
-          "trayMin": 11,
-          "beforeAfter": true,
-          "star3": {
-            "trayMin": 12
-          },
-          "drawnPerClass": 2,
-          "gateClasses": [
-            "robot"
-          ]
-        }
-      },
-      "theory": {
-        "title": "Which One Is Failing?",
-        "body": "The score says how much. The cards say what.",
-        "beats": [
-          {
-            "type": "concept",
-            "caption": "A score says **how much**, not **what**.",
-            "say": "Ten out of twelve tells you two are wrong. It does not tell you which two, or why. For that you have to look at the cards one at a time. Find the red crosses, and read what Hatch called them instead.",
-            "teacherNote": "Make one child read the two failing cards aloud before anybody touches a bucket.",
-            "explainer": {
-              "term": "How much, not what 🔎",
-              "text": "Ten out of twelve tells you two are wrong. It does not tell you which two.",
-              "points": [
-                "Read the tray one card at a time.",
-                "Under each miss it shows the closest card it remembers. That is the reason."
-              ]
-            }
-          },
-          {
-            "type": "concept",
-            "caption": "Feed the kind that is **missing**.",
-            "say": "Once you know which kind is failing, the crate is right there. Feed that kind, pull TRAIN, and run the tray again. The Lab keeps your first score and stands it next to your new one, so you can see whether you actually helped.",
-            "teacherNote": "Ask how many cards it took them. The count matters as much as the score. Fixing with a few well-chosen cards is better than feeding many cards without a plan.",
-            "explainer": {
-              "term": "Before and after 📊",
-              "text": "The Lab keeps the score you had before you fed anything.",
-              "points": [
-                "A number on its own does not prove that you helped.",
-                "Keep going while the number is still climbing."
-              ],
-              "diagram": "blip-before-after"
-            }
-          }
-        ]
-      }
-    },
-    {
-      "id": "wrong-fix",
-      "title": "The Wrong Fix",
-      "stepType": "practice",
-      "estimatedMinutes": 5,
-      "track": "core",
-      "difficulty": "medium",
-      "conceptIds": [
-        "accuracy-testing"
-      ],
-      "facets": [
-        "feed-the-weak-kind"
-      ],
-      "instructions": "Save a before score. Then try fixing the robots with rockets and watch the Test Log stay still.",
-      "success": "You saw rockets do nothing, then fed robots and took it back to full marks.",
-      "intendedSolution": "Run the tray for a before, feed five rockets and run again to watch it sit still, then feed robots until it is full marks.",
-      "commonError": "Believing more data is always better, whatever kind it is.",
-      "hints": [
-        "The crate stays shut until you pull TRAIN and run the tray once. You need a before.",
-        "Feed five rockets and run again. If the number sits still, that is your answer. Now feed robots."
-      ],
-      "teacherNote": "Let them try the useless fix on purpose. A prediction that fails in front of them teaches more than ten explanations. Tested through the engine on these buckets, this crate and this tray: five rockets do not move the score at all. Ten rockets do not move it either, and ten donuts do not move it either. Only robots move it. The step needs full marks, so the wrong fix cannot get anybody out of this step. The before and after row keeps the comparison on screen while they discuss it.",
-      "teacherKey": {
-        "teaches": "More data does not help unless it is the data that is missing."
-      },
-      "stageType": "trainer",
-      "stageConfig": {
-        "classes": [
-          {
-            "id": "rocket",
-            "label": "Rockets",
-            "emoji": "🚀"
-          },
-          {
-            "id": "robot",
-            "label": "Robots",
-            "emoji": "🤖"
-          },
-          {
-            "id": "donut",
-            "label": "Donuts",
-            "emoji": "🍩"
-          }
-        ],
-        "crate": "blip-l3-crate",
-        "seedPack": "blip-l3-thin",
-        "tray": "blip-l3-tray",
-        "mission": "test",
-        "k": 1,
-        "allowDraw": false,
-        "gates": {
-          "trayMin": 12,
-          "beforeAfter": true
-        }
-      },
-      "theory": {
-        "title": "The Wrong Fix",
-        "body": "More is not the same as more of the right thing.",
-        "beats": [
-          {
-            "type": "concept",
-            "scene": "blip-loop",
-            "caption": "More cards is not the same as **better**.",
-            "say": "Feed it five more rockets. Rockets were already fine. Run the tray. The number does not move, and now you know something plenty of grown-ups get wrong: more data only helps if it is the data you were missing.",
-            "teacherNote": "This lesson works best when they choose the wrong fix themselves. Do not warn them."
-          },
-          {
-            "type": "concept",
-            "caption": "**More** is what everyone reaches for.",
-            "say": "When something is not working, the first idea is always more. More cards, more time, more everything. Five extra rockets, and your before and after row shows them buying nothing at all. More of the wrong thing is not more.",
-            "teacherNote": "Put this sentence on the classroom wall. Every adult argument about these machines starts with somebody asking for more data, and almost nobody asks what is missing first.",
-            "explainer": {
-              "term": "Ask what is missing 🎯",
-              "text": "Five rockets bought nothing at all. Robots bought both of the missing cards.",
-              "points": [
-                "Ask what is failing before you ask for more.",
-                "The Lab settles it either way, in one run."
-              ],
-              "diagram": "blip-which-failing"
-            }
-          }
-        ]
-      }
-    },
-    {
-      "id": "speed-round",
-      "title": "Speed Round",
-      "stepType": "practice",
-      "estimatedMinutes": 3,
-      "track": "core",
-      "difficulty": "easy",
-      "conceptIds": [
-        "accuracy-testing"
-      ],
-      "instructions": "Say your score out loud BEFORE you run anything. Then measure it in the Test Log.",
-      "success": "You said your number out loud, then tested it.",
-      "intendedSolution": "Say a number out loud, pull TRAIN, run the tray, and compare.",
-      "commonError": "Running first and then claiming you knew all along.",
-      "hints": [
-        "Say the number out loud first. Out loud counts.",
-        "Then pull TRAIN, run the tray, and see how close you were."
-      ],
-      "teacherNote": "These are the buckets after the robot top-up, so this is Hatch after the repair. Tested through the engine on this tray, it comes back 12 of 12. Write the room's guesses on the board BEFORE anyone pulls TRAIN, then ask the children who said twelve to say why. Being right is not the same as knowing. The children who can say why are the ones who know. Their pick is saved, and the Quick Check shows it back to them.",
-      "teacherKey": {
-        "teaches": "Guessing your score is not the same as testing it."
-      },
-      "stageType": "trainer",
-      "stageConfig": {
-        "classes": [
-          {
-            "id": "rocket",
-            "label": "Rockets",
-            "emoji": "🚀"
-          },
-          {
-            "id": "robot",
-            "label": "Robots",
-            "emoji": "🤖"
-          },
-          {
-            "id": "donut",
-            "label": "Donuts",
-            "emoji": "🍩"
-          }
-        ],
-        "seedPack": "blip-l3-fixed",
-        "tray": "blip-l3-tray",
-        "mission": "test",
-        "k": 1,
-        "allowDraw": false,
-        "gates": {
-          "trayMin": 12
-        }
-      },
-      "theory": {
-        "title": "Speed Round",
-        "body": "Guess first. Then find out.",
-        "beats": [
-          {
-            "type": "question",
-            "caption": "Say the number **before** you look.",
-            "say": "Out loud, right now: how many out of twelve? Lock it in before you touch anything. Then pull TRAIN, run the tray, and see how close you were.",
-            "concept": "accuracy-testing",
-            "level": "apply",
-            "objective": "Commit to a score before measuring, so the guess becomes something that can be wrong.",
-            "options": [
-              {
-                "label": "All twelve",
-                "feedback": "Locked in. Now go and find out."
-              },
-              {
-                "label": "Ten or eleven",
-                "feedback": "Locked in. Now go and find out."
-              },
-              {
-                "label": "Eight or nine",
-                "feedback": "Locked in. Now go and find out."
-              },
-              {
-                "label": "Fewer than eight",
-                "feedback": "Locked in. Now go and find out."
-              }
-            ],
-            "reveal": "Saying it first turns a guess into something you can be wrong about.",
-            "commit": true,
-            "teacherNote": "No correct answer here, on purpose. Write the room's numbers on the board as well, and keep them: the next step shows their pick back to them."
-          },
-          {
-            "type": "concept",
-            "caption": "Right by luck, or right for a **reason**?",
-            "say": "If you guessed high, say why. The robot bucket got fed, and robots were the only kind failing. That is a reason. A reason is what turns a guess into knowing.",
-            "teacherNote": "Two children can say the same number, and only one of them knows why. Make them say the why out loud. That is the whole point of the step.",
-            "explainer": {
-              "term": "A guess with a reason 🧠",
-              "text": "Anyone can guess a number. Not everyone can say why.",
-              "points": [
-                "You know what was failing and you know what got fed.",
-                "That is why you could call this one before it ran."
-              ]
-            }
-          }
-        ]
-      }
-    },
-    {
-      "id": "quick-check",
-      "title": "Quick Check",
-      "stepType": "checkpoint",
-      "estimatedMinutes": 3,
-      "track": "core",
-      "conceptIds": [
-        "accuracy-testing"
-      ],
-      "instructions": "Check your call, then answer the three questions.",
-      "teacherKey": {
-        "teaches": "Testing needs new cards, and the score says how many are wrong, never which."
-      },
+      "instructions": "See what makes a test fair and how to count a result.",
       "stageType": "teach",
+      "introducesConcept": "accuracy-testing",
+      "teacherKey": {
+        "teaches": "Test cards stay out of teaching. A result is matched out of tested."
+      },
       "theory": {
-        "title": "Quick Check",
-        "body": "Three questions.",
+        "title": "Teach or Test",
+        "body": "A fair test.",
         "beats": [
           {
             "type": "concept",
-            "caption": "You called it. **Were you right?**",
-            "say": "Before you ran the tray you picked a number. Here it is. Say whether you were high, low or spot on, and then say why you picked it.",
-            "figure": {
-              "kind": "commitRecall",
-              "fromTask": "speed-round",
-              "fromBeat": 0,
-              "prefix": "Before you ran it, you said:"
-            },
-            "teacherNote": "Only the why matters. A child who called twelve because the robot bucket got fed knows something. A child who called twelve because twelve sounds good does not."
+            "say": "A teaching card goes into Hatch's examples. A reserved test card does not. It waits in a sealed tray, so the test stays fair.",
+            "teacherNote": "The sealed tray is the story metaphor. Keep the two piles physically separate in the picture.",
+            "explainer": {
+              "term": "Teach or test? 🧪",
+              "text": "Two piles, never mixed.",
+              "points": [
+                "Teaching cards go in.",
+                "Test cards stay sealed."
+              ],
+              "diagram": "hatch-teach-vs-test"
+            }
           },
           {
-            "type": "question",
-            "caption": "Why must test cards be **new**?",
-            "say": "Why do the test cards have to be new?",
-            "concept": "accuracy-testing",
-            "level": "recognize",
-            "objective": "Explain why testing on training data proves nothing.",
-            "options": [
-              {
-                "label": "It might just remember the ones it was shown",
-                "correct": true,
-                "feedback": "Yes. Old cards test memory, new cards test learning."
-              },
-              {
-                "label": "New cards are harder on purpose",
-                "feedback": "Not harder. Just unseen.",
-                "misconception": "thinks a test is meant to be unfair"
-              },
-              {
-                "label": "Old cards wear out",
-                "feedback": "Nothing wears out, it is the same picture.",
-                "misconception": "imagines the data degrading"
-              }
-            ],
-            "reveal": "Testing on cards it learned from tests memory, not learning.",
-            "teacherNote": "Remind them of the partner test on paper."
+            "type": "concept",
+            "say": "A result counts drawings: how many matched, out of how many were tested. 4 out of 6 is a count. It is not how sure Hatch felt.",
+            "teacherNote": "Separate the count from the match word. The match word is about closeness, not certainty.",
+            "explainer": {
+              "term": "Out of how many? 🔢",
+              "text": "Matched out of tested.",
+              "points": [
+                "4 out of 6 counts drawings."
+              ],
+              "diagram": "hatch-count-of"
+            }
           },
           {
-            "type": "question",
-            "caption": "Ten out of twelve. What does that **tell** you?",
-            "say": "What does the score tell you?",
-            "concept": "accuracy-testing",
-            "level": "apply",
-            "objective": "Distinguish how much is wrong from what is wrong.",
-            "options": [
-              {
-                "label": "Two are wrong, but not which two",
-                "correct": true,
-                "feedback": "Right. For that you read the cards one at a time."
-              },
-              {
-                "label": "It is nearly perfect, so nothing to do",
-                "feedback": "Two children get the wrong sticker.",
-                "misconception": "treats a good-looking score as finished"
-              },
-              {
-                "label": "All three kinds are a bit wrong",
-                "feedback": "Maybe. Maybe both are one kind. Look and see.",
-                "misconception": "assumes errors spread evenly"
-              }
-            ],
-            "reveal": "A score counts the mistakes. Only the cards tell you what they were.",
-            "teacherNote": "Have them look at their own tray from step 3. Both misses were robots."
+            "type": "demo",
+            "say": "Read this row by row. A rocket called Rocket matched. A robot called Rocket did not. A donut called Donut matched. That is 2 out of 3.",
+            "teacherNote": "Every row counts, including the miss.",
+            "explainer": {
+              "term": "Read the rows 📋",
+              "text": "Every row counts.",
+              "points": [
+                "2 out of 3 matched."
+              ],
+              "diagram": "hatch-result-row"
+            }
           },
           {
-            "type": "question",
-            "caption": "Robots keep failing. What do you **feed** it?",
-            "say": "What do you feed it?",
-            "concept": "accuracy-testing",
-            "level": "apply",
-            "objective": "Choose the targeted fix.",
-            "options": [
-              {
-                "label": "More robots, drawn differently",
-                "correct": true,
-                "feedback": "Feed the class that is failing."
-              },
-              {
-                "label": "More of everything, evenly",
-                "feedback": "The kinds that work do not need help.",
-                "misconception": "adds data without targeting"
-              },
-              {
-                "label": "More rockets, since they get confused with robots",
-                "feedback": "You tried that. The number did not move.",
-                "misconception": "misreads a confusion as needing the other class"
-              }
-            ],
-            "reveal": "Feed the class that is missing, with examples that are not copies.",
-            "teacherNote": "They proved this themselves in step 5."
+            "type": "concept",
+            "say": "Next you reserve six NEW drawings, two of each. Predict how many will match before you run My Hatch. Makers of real AI tools check theirs on examples kept apart too.",
+            "teacherNote": "The prediction is for the child, not for Hatch.",
+            "explainer": {
+              "term": "Predict first 🔮",
+              "text": "Then run, then count.",
+              "points": [
+                "Six reserved drawings.",
+                "A guess before Run."
+              ],
+              "diagram": "blip-same-machine-held-out"
+            }
           }
         ]
       }
     },
     {
-      "id": "stuck-score",
-      "title": "The Stuck Score",
-      "stepType": "debug",
+      "id": "fair-test",
+      "title": "A Fair Test",
+      "stepType": "guided",
       "estimatedMinutes": 6,
       "track": "core",
-      "difficulty": "hard",
       "conceptIds": [
         "accuracy-testing",
-        "debugging"
+        "inference-vs-training"
       ],
-      "facets": [
-        "stuck-score-is-data"
-      ],
-      "instructions": "Your buckets are full and the Test Log has stopped moving. Find out what is stopping it.",
-      "success": "You stopped feeding, found the card in the wrong bucket, took it out, and the score moved.",
-      "intendedSolution": "Run the tray, feed robots and run again to watch it sit still, read Why it missed to find the robot filed under Rockets, take that one card out, then train and run again.",
-      "commonError": "Feeding more and more robots into buckets that already have plenty.",
+      "instructions": "Draw six new test drawings, two of each, and reserve them. Seal the set, predict, run My Hatch, and check every answer.",
+      "stageType": "trainer",
+      "success": "Six reserved drawings, a prediction, and a saved run where every answer was checked.",
+      "intendedSolution": "Draw and reserve two rockets, two robots and two donuts. Seal my test set. Pick a prediction. Run. Mark each row Matches, Different or Not sure.",
+      "commonError": "Marking Matches when the answer is different. The board asks them to look again.",
       "hints": [
-        "Feed some robots and run again. If the number does not move, feeding is not the problem.",
-        "Under the tray, Why it missed shows the closest card Hatch remembers. Look at which bucket that card is sitting in."
+        "Two of each kind, then Seal.",
+        "Compare what it is with what My Hatch said."
       ],
-      "teacherNote": "This is not the same puzzle as step 4. There the buckets were half built, and the question was which kind had too few cards. Here every bucket is full, so too few is not the answer. Feeding more cards does not work, and they should try it and see that for themselves. Tested through the engine on this pack, this crate and this tray: it comes back 11 of 12. Feeding the ENTIRE thirty card crate leaves it at 11. Taking out the planted card is the only single removal that reaches 12. Taking out a good card can drop it to 10. The third star counts every extra removal, so removing many cards costs the star.",
+      "teacherNote": "An adult may help decide what a drawing is meant to be; Hatch's answer must never decide it. A slow drawer may use the prepared test tray: the report then says it is a prepared tray, not a fresh test.",
       "teacherKey": {
-        "teaches": "A stuck score means bad data, not more data."
+        "teaches": "A fair test uses reserved drawings, counts every row, and judges each answer."
       },
-      "stageType": "trainer",
+      "difficulty": "easy",
+      "theory": {
+        "title": "A Fair Test",
+        "body": "Draw six new test drawings, two of each, and reserve them. Seal the set, predict, run My Hatch, and check every answer.",
+        "beats": [
+          {
+            "type": "demo",
+            "say": "Draw six NEW drawings, two of each kind, and reserve them. They never go into teaching. Seal the set, predict, run My Hatch, and check every answer.",
+            "teacherNote": "If the child has no taught Hatch on this device, the board asks them to teach one first and never invents one.",
+            "explainer": {
+              "term": "A fair test 🧪",
+              "text": "Reserve, seal, predict, run, check.",
+              "points": [
+                "Six drawings, two of each."
+              ],
+              "diagram": "hatch-teach-vs-test"
+            }
+          }
+        ]
+      },
       "stageConfig": {
+        "owned": "reserve-test",
         "classes": [
           {
             "id": "rocket",
-            "label": "Rockets",
+            "label": "Rocket",
             "emoji": "🚀"
           },
           {
             "id": "robot",
-            "label": "Robots",
+            "label": "Robot",
             "emoji": "🤖"
           },
           {
             "id": "donut",
-            "label": "Donuts",
+            "label": "Donut",
             "emoji": "🍩"
           }
         ],
-        "crate": "blip-l3-crate",
-        "seedPack": "blip-l3-stuck",
-        "tray": "blip-l3-tray",
-        "mission": "test",
-        "k": 1,
-        "allowDraw": false,
-        "gates": {
-          "cleanupTagged": true,
-          "trayMin": 12,
-          "star3": {
-            "noExtraRemovals": true
-          }
-        }
-      },
-      "theory": {
-        "title": "The Stuck Score",
-        "body": "When feeding stops working, look at what you fed.",
-        "beats": [
-          {
-            "type": "concept",
-            "scene": "blip-junk",
-            "caption": "Feeding more will **not** fix this.",
-            "say": "Every bucket is full. Feed it more robots, train, and run the tray again: the same number comes back. When good cards stop helping, stop feeding. Something already in there is sitting closer to that card than anything you can add.",
-            "teacherNote": "Give them time to try feeding before you say anything. Watching the fix fail IS the lesson, and it is much safer to learn this here than in real life."
-          },
-          {
-            "type": "concept",
-            "caption": "Read the miss. It **names** the bucket.",
-            "say": "Under the tray, Hatch shows you the closest card it remembers for every miss, and which bucket that card lives in. Follow it. Then open that bucket and look for the card that does not belong.",
-            "teacherNote": "This is the key thinking skill of the module: a wrong answer can be traced back to one card you fed it. Nobody has to guess.",
-            "explainer": {
-              "term": "The miss names the bucket 🪣",
-              "text": "A wrong answer at the tray points straight back at the card that caused it.",
-              "points": [
-                "Take out the card that does not belong. Only that one.",
-                "Taking out good cards can make the score worse, and it costs a star."
-              ],
-              "diagram": "blip-mislabel"
-            }
-          }
-        ]
+        "k": 1
       }
     },
     {
-      "id": "best-model",
-      "title": "The Drop Goes Out",
-      "stepType": "create",
-      "estimatedMinutes": 5,
-      "track": "core",
-      "difficulty": "medium",
-      "conceptIds": [
-        "accuracy-testing"
-      ],
-      "instructions": "Your best Hatch works the shift. Check each card it sorts: Right or Wrong.",
-      "success": "You checked all six cards and every call was correct.",
-      "intendedSolution": "Read each card and the bin it went into, then tap Right or Wrong. One card is misread.",
-      "commonError": "Assuming a Hatch that scored well on the tray cannot be wrong on the belt.",
-      "hints": [
-        "A high tray score is not a promise about the next card it sees.",
-        "One of the six is wrong. The bars will not tell you which, only the drawing will."
-      ],
-      "teacherNote": "This step shows the other side of the lesson: they made the number climb, and the number still does not mean every answer is right.",
-      "stageType": "trainer",
-      "stageConfig": {
-        "classes": [
-          {
-            "id": "rocket",
-            "label": "Rockets",
-            "emoji": "🚀"
-          },
-          {
-            "id": "robot",
-            "label": "Robots",
-            "emoji": "🤖"
-          },
-          {
-            "id": "donut",
-            "label": "Donuts",
-            "emoji": "🍩"
-          }
-        ],
-        "seedPack": "blip-l3-fixed",
-        "conveyor": "blip-l3-conveyor",
-        "mode": "game",
-        "k": 1,
-        "allowDraw": false,
-        "gates": {
-          "finishRound": true,
-          "roundMin": 6
-        }
-      },
-      "theory": {
-        "title": "The Drop Goes Out",
-        "body": "No lever. Just your buckets, doing the job.",
-        "beats": [
-          {
-            "type": "concept",
-            "caption": "Six cards. **You** call each one.",
-            "say": "Six drawings come off the belt, none of them in your buckets. Your best Hatch calls each one. You check every call: Right or Wrong.",
-            "teacherNote": "Read the controls out loud before they start: two buttons, Right and Wrong, and the step scores THEIR calls, not Hatch's. Tapping through without looking fails it.",
-            "explainer": {
-              "term": "The shift 📦",
-              "text": "Six cards nobody has fed it. Hatch calls each one, and you say Right or Wrong.",
-              "points": [
-                "There is no lever here. This is what your buckets can already do.",
-                "The three bars show how close each bucket is before it decides."
-              ]
-            }
-          },
-          {
-            "type": "concept",
-            "caption": "The robot cards are the **test**.",
-            "say": "The buckets you started today with would have lost both robot cards on this belt. You read the misses, you found the failing kind, and you fed it. Watch those two cards go past and see what that bought.",
-            "teacherNote": "Both robot cards on the belt are the cards the thin bucket loses. This is tested. If a child asks whether feeding everything would also have worked, the answer is yes, but it would have taken five times as many cards. Choosing the right cards beats adding many cards.",
-            "explainer": {
-              "term": "What the loop bought 🔧",
-              "text": "Two of the cards it would have lost are robots.",
-              "points": [
-                "Train, test, read the misses, feed those, train again.",
-                "That loop is the only reason this shift looks different."
-              ],
-              "diagram": "blip-before-after"
-            }
-          }
-        ]
-      }
-    },
-    {
-      "id": "big-check",
-      "title": "Big Check",
-      "stepType": "checkpoint",
+      "id": "envelope",
+      "title": "The Envelope",
+      "stepType": "unplugged",
       "estimatedMinutes": 4,
       "track": "core",
       "conceptIds": [
         "accuracy-testing"
       ],
-      "instructions": "Five questions.",
-      "teacherKey": {
-        "teaches": "Train, test on cards it never saw, feed what the misses name, and go again."
-      },
+      "instructions": "Teach three cards, seal three in an envelope, and test them.",
       "stageType": "teach",
+      "teacherNote": "Six paper cards and an envelope. Choose three to teach and seal three before inspection. A partner evaluates. Solo: cover the reserved cards. Debrief: once a result guides a repair, it is no longer an untouched final check.",
+      "teacherKey": {
+        "teaches": "Reserved cards are sealed before anyone looks; once they guide a fix they are familiar."
+      },
       "theory": {
-        "title": "Big Check",
-        "body": "Five questions.",
+        "title": "The Envelope",
+        "body": "Seal before you look.",
+        "beats": [
+          {
+            "type": "unplugged",
+            "say": "Six paper cards and one envelope. Choose three to teach. Put the other three in the envelope and seal it before anyone looks.",
+            "teacherNote": "Materials: six paper cards, one envelope. Model sealing before inspecting.",
+            "explainer": {
+              "term": "The envelope ✉️",
+              "text": "Three to teach, three sealed.",
+              "points": [
+                "Seal before anyone looks."
+              ],
+              "diagram": "hatch-envelope"
+            }
+          },
+          {
+            "type": "unplugged",
+            "say": "A partner is the evaluator. They open the envelope and check each card. On your own, keep the three covered until the end.",
+            "teacherNote": "Evaluator role: open and check. Solo route: cover the reserved cards.",
+            "explainer": {
+              "term": "Your turn ✋",
+              "text": "One teaches, one evaluates.",
+              "points": [
+                "Solo: keep them covered."
+              ],
+              "diagram": "hatch-teach-vs-test"
+            }
+          },
+          {
+            "type": "unplugged",
+            "say": "Suppose a sealed card was wrong, and you changed your teaching because of it. Is it still a surprise test? No. It guided the fix.",
+            "teacherNote": "This is the bridge to familiar versus fresh. Let them argue it before you confirm.",
+            "explainer": {
+              "term": "Still a surprise? 🤔",
+              "text": "Once it guides a fix, it is familiar.",
+              "points": [
+                "Familiar: a repair check.",
+                "Fresh: never seen."
+              ],
+              "diagram": "hatch-familiar-vs-fresh"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "crew-check",
+      "title": "Crew Check",
+      "stepType": "checkpoint",
+      "estimatedMinutes": 3,
+      "track": "core",
+      "conceptIds": [
+        "accuracy-testing",
+        "inference-vs-training"
+      ],
+      "instructions": "Answer the 3 questions.",
+      "stageType": "teach",
+      "teacherKey": {
+        "teaches": "Test cards stay out of teaching; a result is matched out of tested; predict before Run."
+      },
+      "theory": {
+        "title": "Crew Check",
+        "body": "3 questions.",
         "beats": [
           {
             "type": "question",
-            "caption": "What is **accuracy**?",
-            "say": "What is accuracy?",
+            "caption": "Which pile must a reserved test card stay out of?",
             "concept": "accuracy-testing",
             "level": "recognize",
-            "objective": "Define accuracy as right out of total.",
+            "objective": "Q1. Key: The teaching collection.",
             "options": [
               {
-                "label": "How many it got right, out of how many you tried",
-                "correct": true,
-                "feedback": "Right out of total."
+                "label": "The test tray",
+                "feedback": "The test tray is where it belongs. It is reserved so it stays out of teaching.",
+                "misconception": "Reserved means not tested"
               },
               {
-                "label": "How closely the card matched a memory",
-                "feedback": "That is a different clue, and a close match can still be wrong.",
-                "misconception": "confuses match strength with correctness"
+                "label": "The set-aside pile",
+                "feedback": "Set-aside is for unclear drawings. A reserved card is kept so you can test with it later.",
+                "misconception": "Reserved means discarded"
               },
               {
-                "label": "How many examples you fed it",
-                "feedback": "That is the size of your set.",
-                "misconception": "confuses data volume with performance"
+                "label": "The results report",
+                "feedback": "Its result belongs in the report. It just must not be in the teaching collection.",
+                "misconception": "Reserved means unreported"
+              },
+              {
+                "label": "The teaching collection",
+                "feedback": "Yes. If Hatch was taught the test card, testing it shows an example it already has, not how it does on something new.",
+                "correct": true
               }
             ],
-            "reveal": "Accuracy is right out of total, counted on cards it never saw.",
-            "teacherNote": "Point at their own paper ticks from step 2."
+            "reveal": "The teaching collection.",
+            "say": "Which pile must a reserved test card stay out of?",
+            "teacherNote": "Key: The teaching collection. Ask the child to point at the evidence on screen before you confirm."
           },
           {
             "type": "question",
-            "caption": "Twelve out of twelve on cards it **learned from**. Impressed?",
-            "say": "Are you impressed?",
+            "caption": "Hatch matched 4 of the 6 test drawings. What is the result?",
+            "concept": "accuracy-testing",
+            "level": "apply",
+            "objective": "Q2. Key: Four out of six.",
+            "options": [
+              {
+                "label": "4 out of 2",
+                "feedback": "That compares matches with misses. Count all six tested: 4 out of 6.",
+                "misconception": "Part-to-part comparison"
+              },
+              {
+                "label": "4 out of 6",
+                "feedback": "Yes. Four matched, and six were tested. The bottom number is how many we tested.",
+                "correct": true
+              },
+              {
+                "label": "4 out of 4",
+                "feedback": "That leaves out the 2 that did not match. Six were tested, so the result is 4 out of 6.",
+                "misconception": "Drop the misses"
+              },
+              {
+                "label": "2 out of 6",
+                "feedback": "2 out of 6 is how many did not match. The matched result is 4 out of 6.",
+                "misconception": "Counting misses as matches"
+              }
+            ],
+            "reveal": "Four out of six.",
+            "say": "Hatch matched 4 of the 6 test drawings. What is the result?",
+            "teacherNote": "Key: Four out of six. Ask the child to point at the evidence on screen before you confirm."
+          },
+          {
+            "type": "question",
+            "caption": "Why write a prediction before pressing Run?",
             "concept": "accuracy-testing",
             "level": "reason",
-            "objective": "Judge that a score on training data is meaningless.",
+            "objective": "Q3. Key: To compare our expectation with what happens.",
             "options": [
               {
-                "label": "No, it may have just remembered them",
-                "correct": true,
-                "feedback": "Exactly. That is not a test."
+                "label": "So Hatch can read it and copy it",
+                "feedback": "Hatch does not see your prediction. It answers from its closest stored example.",
+                "misconception": "AI reads our guess"
               },
               {
-                "label": "Yes, twelve out of twelve is perfect",
-                "feedback": "Perfect on a test you already gave it the answers to.",
-                "misconception": "treats any high score as good news"
+                "label": "To score points when our guess is right",
+                "feedback": "Predictions are not for points. They let us compare what we expected with what Hatch did.",
+                "misconception": "Predictions are for scoring"
               },
               {
-                "label": "Yes, but only if it was fast",
-                "feedback": "Speed has nothing to do with it.",
-                "misconception": "invents an irrelevant criterion"
+                "label": "Because Hatch needs it before it can run",
+                "feedback": "Hatch runs without it. The prediction is for us, so we can compare our guess with the result.",
+                "misconception": "Prediction is a machine input"
+              },
+              {
+                "label": "To compare what we expected with what happens",
+                "feedback": "Right. Writing it first keeps our guess honest. Then we can see where our guess and the result differ.",
+                "correct": true
               }
             ],
-            "reveal": "A score only counts on cards the model never saw.",
-            "teacherNote": "In Lesson 4 they will see this problem for real. Plant the idea now."
+            "reveal": "To compare our expectation with what happens.",
+            "say": "Why write a prediction before pressing Run?",
+            "teacherNote": "Key: To compare our expectation with what happens. Ask the child to point at the evidence on screen before you confirm."
+          }
+        ]
+      }
+    },
+    {
+      "id": "make-sense",
+      "title": "Familiar or Fresh",
+      "stepType": "guided",
+      "estimatedMinutes": 4,
+      "track": "core",
+      "conceptIds": [
+        "accuracy-testing",
+        "inference-vs-training"
+      ],
+      "instructions": "See the difference between a repair check and a fresh check.",
+      "stageType": "teach",
+      "teacherKey": {
+        "teaches": "A retest after a fix is a repair check. Only independent new drawings make a fresh check."
+      },
+      "theory": {
+        "title": "Familiar or Fresh",
+        "body": "Familiar or fresh.",
+        "beats": [
+          {
+            "type": "concept",
+            "say": "After a fix, testing the same six drawings again checks those same drawings. You can see which rows changed.",
+            "teacherNote": "Same drawings, two versions: that is a fair comparison of the repair.",
+            "explainer": {
+              "term": "Same drawings again 🔁",
+              "text": "Which rows changed?",
+              "points": [
+                "Same six, two versions."
+              ],
+              "diagram": "hatch-result-row"
+            }
+          },
+          {
+            "type": "concept",
+            "say": "But once those results guided your change, those six are familiar. They are a repair check now, not a surprise.",
+            "teacherNote": "Familiar is not useless. It answers a different question.",
+            "image": "/tiny/blip/l3-tested.jpg",
+            "imageDescription": "Hatch beside a large chalkboard of ticks and tally marks with a child's drawing pinned up. Mood: results being checked."
+          },
+          {
+            "type": "concept",
+            "say": "Fresh drawings, kept apart and never used to change anything, check beyond the repair tray.",
+            "teacherNote": "Fresh means independent: not taught, not used to guide a fix.",
+            "explainer": {
+              "term": "Fresh 🌱",
+              "text": "New drawings, kept apart.",
+              "points": [
+                "A fresh check goes beyond the repair."
+              ],
+              "diagram": "hatch-familiar-vs-fresh"
+            }
+          },
+          {
+            "type": "concept",
+            "say": "Now compare two versions of My Hatch on your same six drawings. Then make a fresh check with three new ones.",
+            "teacherNote": "If no earlier version exists on this device, the board shows no before result and never invents one.",
+            "image": "/tiny/blip/l8-map-eve.jpg",
+            "imageDescription": "Hatch at a desk, hand on chin, beside a coloured chart and rocket, robot and donut drawings. Mood: thinking it through."
+          }
+        ]
+      }
+    },
+    {
+      "id": "two-versions",
+      "title": "Two Versions",
+      "stepType": "create",
+      "estimatedMinutes": 7,
+      "track": "core",
+      "conceptIds": [
+        "accuracy-testing",
+        "inference-vs-training"
+      ],
+      "instructions": "Pick a weakness or keep My Hatch as it is, run both versions on the same six drawings, inspect a control, and do a fresh check with three new drawings.",
+      "stageType": "trainer",
+      "success": "Both versions are run on the same six, a control is inspected, and a fresh check of three new drawings is saved.",
+      "intendedSolution": "Tap a drawing it got wrong, draw a different teaching example of that kind, Add, Teach. Run the new version on the same six. Inspect a drawing that matched in both. Reserve one new rocket, robot and donut, seal, run, check.",
+      "commonError": "Calling the after result a fresh test. The report labels it a repair check.",
+      "hints": [
+        "Use the SAME six drawings for both versions.",
+        "A control is a drawing that matched in both."
+      ],
+      "teacherNote": "If every drawing matched, keeping My Hatch unchanged is a real choice. The report never claims improvement it did not measure.",
+      "difficulty": "easy",
+      "theory": {
+        "title": "Two Versions",
+        "body": "Pick a weakness or keep My Hatch as it is, run both versions on the same six drawings, inspect a control, and do a fresh check with three new drawings.",
+        "beats": [
+          {
+            "type": "demo",
+            "say": "Pick a drawing My Hatch got wrong, or keep it as it is if all matched. Teach a new version if you change it. Run both versions on the same six, inspect a control, then do a fresh check.",
+            "teacherNote": "The before result comes from the previous step's saved run.",
+            "explainer": {
+              "term": "Two versions 🔁",
+              "text": "Same six drawings, both versions.",
+              "points": [
+                "Then a fresh check of three."
+              ],
+              "diagram": "hatch-familiar-vs-fresh"
+            }
+          }
+        ]
+      },
+      "stageConfig": {
+        "owned": "compare-versions",
+        "classes": [
+          {
+            "id": "rocket",
+            "label": "Rocket",
+            "emoji": "🚀"
+          },
+          {
+            "id": "robot",
+            "label": "Robot",
+            "emoji": "🤖"
+          },
+          {
+            "id": "donut",
+            "label": "Donut",
+            "emoji": "🍩"
+          }
+        ],
+        "k": 1
+      }
+    },
+    {
+      "id": "fix-the-report",
+      "title": "Fix the Report",
+      "stepType": "debug",
+      "estimatedMinutes": 6,
+      "track": "core",
+      "conceptIds": [
+        "accuracy-testing",
+        "inference-vs-training",
+        "debugging"
+      ],
+      "instructions": "Show every tested row in the practice report and choose the honest result. Then do it again with the rows in a new order.",
+      "stageType": "trainer",
+      "success": "Both practice reports show every row and say 4 out of 6.",
+      "intendedSolution": "Press Show every tested row, choose 4 out of 6. Do the same for the second report.",
+      "commonError": "Choosing 4 out of 4 because the hidden rows look messy. Every tested drawing counts.",
+      "hints": [
+        "Count every drawing that was tested.",
+        "Matched goes on top, tested goes on the bottom."
+      ],
+      "teacherNote": "The practice Hatch and its six drawings are prepared; its 4 out of 6 comes from the engine. Completion needs the honest denominator, not a higher score.",
+      "teacherKey": {
+        "teaches": "An honest report counts every tested row; hiding misses changes the bottom number."
+      },
+      "difficulty": "easy",
+      "theory": {
+        "title": "Fix the Report",
+        "body": "Show every tested row in the practice report and choose the honest result. Then do it again with the rows in a new order.",
+        "beats": [
+          {
+            "type": "demo",
+            "say": "This practice report says 4 out of 4. But six drawings were tested. Show every row and fix the result. Then do it again with the rows in a new order.",
+            "teacherNote": "Let them find the hidden rows themselves.",
+            "explainer": {
+              "term": "Fix the report 🧾",
+              "text": "Six tested, so out of six.",
+              "points": [
+                "Show every row first."
+              ],
+              "diagram": "hatch-count-of"
+            }
+          }
+        ]
+      },
+      "stageConfig": {
+        "owned": "report-denominator",
+        "classes": [
+          {
+            "id": "rocket",
+            "label": "Rocket",
+            "emoji": "🚀"
+          },
+          {
+            "id": "robot",
+            "label": "Robot",
+            "emoji": "🤖"
+          },
+          {
+            "id": "donut",
+            "label": "Donut",
+            "emoji": "🍩"
+          }
+        ],
+        "k": 1
+      }
+    },
+    {
+      "id": "big-check",
+      "title": "Ready to Explain",
+      "stepType": "checkpoint",
+      "estimatedMinutes": 5,
+      "track": "core",
+      "conceptIds": [
+        "accuracy-testing",
+        "inference-vs-training"
+      ],
+      "instructions": "Answer the 5 questions.",
+      "stageType": "teach",
+      "teacherKey": {
+        "teaches": "Report every row; compare the same drawings; familiar retests are repair checks; fresh checks stay apart; no baseline, no improvement claim."
+      },
+      "theory": {
+        "title": "Ready to Explain",
+        "body": "5 questions.",
+        "beats": [
+          {
+            "type": "question",
+            "caption": "Six drawings were tested, and two wrong rows were hidden. Is 4 out of 4 an honest summary?",
+            "concept": "accuracy-testing",
+            "level": "apply",
+            "objective": "Q4. Key: No; restore the rows and report 4/6.",
+            "options": [
+              {
+                "label": "No. Show all rows and report 4 out of 6",
+                "feedback": "Yes. All six were tested, so the honest summary is 4 out of 6, with every row shown.",
+                "correct": true
+              },
+              {
+                "label": "Yes. Hidden rows do not count",
+                "feedback": "Hiding a row does not undo the test. Six were tested, so report 4 out of 6.",
+                "misconception": "Hidden means not counted"
+              },
+              {
+                "label": "Yes, if those two drawings seemed messy",
+                "feedback": "Dropping rows after seeing results makes things look better than they were. Report all six: 4 out of 6.",
+                "misconception": "Excuse misses after the fact"
+              },
+              {
+                "label": "No. Report 2 out of 6 instead",
+                "feedback": "2 out of 6 is the misses. The summary of matches is 4 out of 6, with all rows shown.",
+                "misconception": "Confusing hits and misses"
+              }
+            ],
+            "reveal": "No. restore the rows and report 4/6.",
+            "say": "Six drawings were tested, and two wrong rows were hidden. Is 4 out of 4 an honest summary?",
+            "teacherNote": "Key: No; restore the rows and report 4/6. Ask the child to point at the evidence on screen before you confirm."
           },
           {
             "type": "question",
-            "caption": "The score has not moved in three tries. **Now what?**",
-            "say": "What do you do?",
+            "caption": "You repaired Hatch. Which comparison tests the repair fairly?",
             "concept": "accuracy-testing",
-            "level": "apply",
-            "objective": "Choose inspection over more data when a score plateaus.",
+            "level": "reason",
+            "objective": "Q5. Key: The same drawings on the before and after models.",
             "options": [
               {
-                "label": "Look at what is in the buckets",
-                "correct": true,
-                "feedback": "Yes. Stuck means something in there is wrong."
+                "label": "The after version alone, with no before",
+                "feedback": "With no before results, there is nothing to compare. Run the same drawings on both versions.",
+                "misconception": "No baseline needed"
               },
               {
-                "label": "Feed it a lot more of everything",
-                "feedback": "You tried. It did nothing.",
-                "misconception": "responds to a plateau with volume"
+                "label": "Only drawings the after version gets right",
+                "feedback": "Choosing only the matches hides the misses. Test the same drawings on both versions and report them all.",
+                "misconception": "Cherry-picking results"
               },
               {
-                "label": "Start again from scratch",
-                "feedback": "You would throw away good work to avoid looking.",
-                "misconception": "prefers restarting to diagnosing"
+                "label": "The same drawings on the before and after versions",
+                "feedback": "Yes. Same drawings, two versions. Then a change in results comes from the repair, not from different drawings.",
+                "correct": true
+              },
+              {
+                "label": "Hard drawings before, easy drawings after",
+                "feedback": "Different drawings make it unfair. Use the same drawings on both versions to see what the repair changed.",
+                "misconception": "Different test sets compared"
               }
             ],
-            "reveal": "A stuck score is a data problem, not a quantity problem.",
-            "teacherNote": "They saw this themselves in step 8. Lesson 2 had the same bug, found from the other side, and called it a wrong name. Same kind of card, found a different way."
+            "reveal": "The same drawings on the before and after models.",
+            "say": "You repaired Hatch. Which comparison tests the repair fairly?",
+            "teacherNote": "Key: The same drawings on the before and after models. Ask the child to point at the evidence on screen before you confirm."
           },
           {
             "type": "question",
-            "caption": "Which is the **honest** test?",
-            "say": "Which one is honest?",
+            "caption": "Can retesting familiar drawings be useful?",
             "concept": "accuracy-testing",
-            "level": "apply",
-            "objective": "Select unseen data as the valid test set.",
+            "level": "reason",
+            "objective": "Q6. Key: Yes; it checks whether those outcomes changed.",
             "options": [
               {
-                "label": "Cards from the drop it has never seen",
-                "correct": true,
-                "feedback": "That is a real test."
+                "label": "Yes. It checks if those results changed",
+                "feedback": "Yes. A repair check shows whether those same drawings now get different results. Useful, just not a fresh test.",
+                "correct": true
               },
               {
-                "label": "The same cards you trained it on",
-                "feedback": "Memory, not learning.",
-                "misconception": "reuses training data as a test"
+                "label": "No. Familiar drawings tell us nothing",
+                "feedback": "They tell us whether those results changed after the repair. They just are not a fresh test.",
+                "misconception": "Familiar tests are worthless"
               },
               {
-                "label": "Cards you drew yourself just now, then fed in",
-                "feedback": "Feeding them in makes them training data.",
-                "misconception": "does not see that feeding a card disqualifies it"
+                "label": "Yes. It proves Hatch works on new drawings",
+                "feedback": "Familiar drawings guided the repair. To check new drawings, use fresh cards that were kept apart.",
+                "misconception": "Familiar equals fresh test"
+              },
+              {
+                "label": "No. Retesting teaches Hatch the drawings",
+                "feedback": "Testing does not teach. Only examples added to the teaching collection count, after you press Teach.",
+                "misconception": "Testing equals teaching"
               }
             ],
-            "reveal": "Once a card goes in a bucket it can never test anything again.",
-            "teacherNote": "The third option is the tricky one. Spend time on it."
+            "reveal": "Yes. it checks whether those outcomes changed.",
+            "say": "Can retesting familiar drawings be useful?",
+            "teacherNote": "Key: Yes; it checks whether those outcomes changed. Ask the child to point at the evidence on screen before you confirm."
           },
           {
             "type": "question",
-            "transfer": true,
-            "caption": "The filter that finds your **face**. How did anyone know it works?",
-            "say": "The filter that finds your face. How did anyone know it works?",
+            "caption": "A photo sorter was fixed using some test photos. Now it sorts those photos right. Does that prove it works on new photos?",
             "concept": "accuracy-testing",
-            "level": "apply",
-            "objective": "Transfer the honest test to an AI in the child's pocket.",
+            "level": "reason",
+            "objective": "Q7. Key: No; check independent drawings separately.",
             "options": [
               {
-                "label": "They tested it on faces it had never seen",
-                "correct": true,
-                "feedback": "Same as your tray. Cards it never learned from, scored."
+                "label": "Yes, if it now gets all of them right",
+                "feedback": "Getting familiar photos right is a repair check. It does not show results on photos it has not met.",
+                "misconception": "Perfect repair proves generalisation"
               },
               {
-                "label": "It found a close match",
-                "feedback": "A close match is not the same as right. Only a test shows right.",
-                "misconception": "trusts match strength as proof"
+                "label": "No. Fixes do not change a photo sorter",
+                "feedback": "Fixes can change results, as those photos show. New photos still need their own test.",
+                "misconception": "Repairs are useless"
               },
               {
-                "label": "It was trained on lots of faces",
-                "feedback": "Training tells you nothing on its own. Only the test does.",
-                "misconception": "confuses training with testing"
+                "label": "No. Test it on fresh photos kept apart",
+                "feedback": "Right. Those photos guided the fix, so they are familiar. Fresh photos kept apart show how it does on new ones.",
+                "correct": true
+              },
+              {
+                "label": "Yes. Fixed on some means fixed on all",
+                "feedback": "The fix was aimed at those photos. New photos can still be sorted wrongly, so test them separately.",
+                "misconception": "Repair set generalises"
               }
             ],
-            "reveal": "Nobody could see it learning either. They tested it on new faces, same as your tray.",
-            "teacherNote": "Watch for children who pick trained on lots of faces: that is the memoriser trap Lesson 4 opens."
+            "reveal": "No. check independent drawings separately.",
+            "say": "A photo sorter was fixed using some test photos. Now it sorts those photos right. Does that prove it works on new photos?",
+            "teacherNote": "Key: No; check independent drawings separately. Ask the child to point at the evidence on screen before you confirm.",
+            "transfer": true
+          },
+          {
+            "type": "question",
+            "caption": "You did not save the before version. What should you report?",
+            "concept": "accuracy-testing",
+            "level": "apply",
+            "objective": "Q8. Key: Report the current results without claiming measured improvement.",
+            "options": [
+              {
+                "label": "The current results, without claiming improvement",
+                "feedback": "Yes. Share what My Hatch does now. Without a before result, improvement was not measured.",
+                "correct": true
+              },
+              {
+                "label": "That it improved, since I fixed it",
+                "feedback": "A fix might help or not. Without a before result, you cannot show a measured improvement.",
+                "misconception": "Effort implies improvement"
+              },
+              {
+                "label": "Nothing, because the test no longer counts",
+                "feedback": "Current results are still real and worth sharing. Just do not claim an improvement you did not measure.",
+                "misconception": "Imperfect data is worthless"
+              },
+              {
+                "label": "Guess the before results and compare",
+                "feedback": "A guessed number is not a result. Report the current results and say no before version was saved.",
+                "misconception": "Inventing a baseline"
+              }
+            ],
+            "reveal": "Report the current results without claiming measured improvement.",
+            "say": "You did not save the before version. What should you report?",
+            "teacherNote": "Key: Report the current results without claiming measured improvement. Ask the child to point at the evidence on screen before you confirm."
           }
         ]
       }
@@ -953,80 +726,66 @@
       "id": "what-we-learned",
       "title": "What We Learned",
       "stepType": "reflect",
-      "estimatedMinutes": 2,
+      "estimatedMinutes": 3,
       "track": "core",
       "conceptIds": [
-        "accuracy-testing"
+        "accuracy-testing",
+        "inference-vs-training"
       ],
-      "instructions": "Say the loop back without looking.",
+      "instructions": "Look back at what you saved today.",
       "stageType": "teach",
       "theory": {
         "title": "What We Learned",
-        "body": "The loop, and the honest test.",
+        "body": "What you learned, from your own saved work.",
         "beats": [
           {
+            "type": "celebrate",
+            "say": "Every tested drawing is on the log, matched or not.",
+            "teacherNote": "Pause on the picture. No new idea here: this is the payoff for the work they did.",
+            "caption": "Every row **counts**.",
+            "image": "/tiny/blip/l8-mapmaker.jpg",
+            "imageDescription": "A child on a stool pins up charts marked in red and green while Hatch watches. Mood: every result on the wall."
+          },
+          {
             "type": "recap",
-            "caption": "Train. Test. Read. **Fix.** Again.",
-            "say": "You trained and tested five times today, and three of those you fixed something. Train it, test it on cards it has never seen, read which ones failed, feed those, go again.",
-            "teacherNote": "Screens off for this one.",
+            "say": "What can a test tell us? How many reserved drawings matched, row by row, for one saved version. Here is your log.",
+            "teacherNote": "This picture reads the child's own saved work. If it says nothing is saved, that is true on this device: do not fill it in for them.",
             "explainer": {
-              "term": "Train. Test. Read. Fix. ♻️",
-              "text": "You ran that loop five times today.",
+              "term": "Your saved evidence 📋",
+              "text": "What can a test tell us about our model?",
               "points": [
-                "The score says HOW MUCH is wrong. The cards say WHAT.",
-                "A stuck score is a data problem, not a quantity problem."
+                "Read from your saved work, not made up."
               ],
-              "diagram": "blip-loop"
+              "diagram": "hatch-my-evidence"
             }
           },
           {
             "type": "concept",
-            "caption": "Every AI you use was **scored** like this.",
-            "say": "The AI that answers your questions, the filter that finds your face in a video: somebody put every one of them through a loop like this one, much bigger, over and over, until the number was good enough.",
-            "teacherNote": "Use examples from their own phones and apps, not from a laboratory.",
+            "say": "Today you explained what makes a test fair, ran and checked your own test, and kept repair checks and fresh checks apart.",
+            "teacherNote": "Each line names something they DID in this lesson. Ask one child to point at the step where they did it.",
             "explainer": {
-              "term": "Everything was scored like this 📱",
-              "text": "The AI that answers your questions. The filter that finds your face in a video.",
+              "term": "You can now ✅",
+              "text": "Three things you did, not just heard.",
               "points": [
-                "Somebody ran a loop like this one, much bigger, until it was good enough.",
-                "Nobody could see it learning either. They tested it, same as you."
+                "Explain: test cards stay out of teaching.",
+                "Make and check: six reserved, every row judged.",
+                "Back a claim: repair check and fresh check, kept apart."
               ],
-              "diagram": "blip-same-machine-scored"
+              "diagram": "hatch-capabilities"
             }
-          }
-        ]
-      }
-    },
-    {
-      "id": "done",
-      "title": "Tested",
-      "stepType": "celebrate",
-      "estimatedMinutes": 1,
-      "track": "core",
-      "conceptIds": [
-        "accuracy-testing"
-      ],
-      "instructions": "You made the number move on purpose.",
-      "stageType": "teach",
-      "theory": {
-        "title": "Tested",
-        "body": "You did not guess. You measured.",
-        "beats": [
-          {
-            "type": "celebrate",
-            "caption": "You made the number move **on purpose**.",
-            "say": "Not by luck, and not by feeding it everything. You read what was failing, you fed exactly that, and when feeding stopped working you stopped feeding and looked.",
-            "teacherNote": "Badge: Tester.",
-            "image": "/tiny/blip/l3-badge-score.jpg",
-            "imageDescription": "A third socket lighting, with a chalk tally climbing behind. Mood: measured progress."
           },
           {
-            "type": "cliffhanger",
-            "caption": "It aced **your** cards. What about theirs?",
-            "say": "Every card you tested came from your crate, drawn your way. Tomorrow Hatch meets drawings by people who draw nothing like you.",
-            "teacherNote": "Read this line slowly and in a serious voice. It sets up tomorrow's lesson.",
-            "image": "/tiny/blip/l3-tested.jpg",
-            "imageDescription": "The robot beside a chalkboard of climbing tally marks. Mood: earned progress, with a horizon."
+            "type": "recap",
+            "say": "Next: will My Hatch work on somebody else's drawings? Here is a line for someone at home.",
+            "teacherNote": "The home line is built only from recorded work. If a part is still to do, it says so.",
+            "explainer": {
+              "term": "Next: other people's drawings 👀",
+              "text": "A line for someone at home, from your saved work.",
+              "points": [
+                "It says only what you really did."
+              ],
+              "diagram": "hatch-parent-line"
+            }
           }
         ]
       }

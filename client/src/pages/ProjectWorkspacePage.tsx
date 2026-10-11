@@ -30,6 +30,7 @@ import type { BridgeConfig } from "@/lib/blockly/stages/BridgeStage";
 import type { CoordConfig } from "@/lib/blockly/stages/CoordStage";
 import { TrainerStage, resolveTrainerConfig, packPixels, type TrainerConfig } from "@/lib/blockly/stages/TrainerStage";
 import { DoodleStage } from "@/lib/blockly/stages/DoodleStage";
+import { HatchStage } from "@/lib/blockly/stages/HatchStage";
 import type { DoodleConfig } from "@/data/projects/schema";
 import { emptyLedger, type DoodleLedger } from "@/lib/doodle/types";
 import { isDoodleProject } from "@/lib/doodleWorld";
@@ -2604,6 +2605,28 @@ export function ProjectWorkspacePage() {
             onLedger={(next) => useStore.getState().doodleApply(projectId, () => next)}
             taskId={mathBoardTask?.id ?? ""}
             goal={mathBoardTask?.instructions}
+            onValidityChange={(valid) => {
+              const taskId = mathBoardTask?.id ?? "";
+              setDoodleValidity(previous => previous?.taskId === taskId && previous.valid === valid ? previous : {taskId, valid});
+            }}
+            onWin={handleMazeWin}
+            onAdvance={() => {
+              const idx = lesson.tasks.findIndex((t) => t.id === mathBoardTask?.id);
+              const nextT = lesson.tasks[idx + 1];
+              if (nextT) selectTask(nextT.id);
+            }}
+          />
+        ) : isTrainerStage && trainerCfg?.owned ? (
+          // The My Hatch boards (M7 L1-L3): the child's OWNED ledger, never
+          // bench state re-seeded per mount. Validity is reported live, like
+          // the doodle board, so a revised step re-locks both forward doors.
+          <HatchStage
+            key={mathBoardTask?.id ?? "hatch-board"}
+            ref={mazeStageRef}
+            board={trainerCfg.owned}
+            classes={trainerCfg.classes}
+            lessonId={projectId}
+            taskId={mathBoardTask?.id ?? ""}
             onValidityChange={(valid) => {
               const taskId = mathBoardTask?.id ?? "";
               setDoodleValidity(previous => previous?.taskId === taskId && previous.valid === valid ? previous : {taskId, valid});

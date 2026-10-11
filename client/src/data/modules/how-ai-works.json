@@ -16,40 +16,40 @@
       "n": 1,
       "title": "The Hatch",
       "concept": "Learning from Examples",
-      "summary": "A crate washes up behind the school. Inside is a bot with no rule slot at all. Every computer so far did exactly what it was told. Here is one that can only be shown.",
+      "summary": "A crate behind the school holds Hatch, a machine with no rule slot. You teach it with drawings and names, and begin My Hatch: your own cards, saved for every lesson.",
       "objectives": [
-        "Teach a machine by showing it examples",
-        "Read how sure it is, not just what it said",
-        "Find the example that caused a wrong answer",
-        "Fix a machine by fixing what you fed it"
+        "Make a teaching example: a drawing and its name",
+        "Predict, then read the closest example",
+        "Fix a wrong name and recheck with a control",
+        "Begin My Hatch and check one prediction"
       ],
       "status": "open",
       "projectId": "blip-l1-hatch"
     },
     {
       "n": 2,
-      "title": "Feed It Examples",
+      "title": "Build My Dataset",
       "concept": "Training Data",
-      "summary": "The town's sticker drop needs sorting: rockets, robots and donuts. Hatch knows none of them, so you build its whole world out of examples you choose and name yourself.",
+      "summary": "The town wants rockets, robots and donuts sorted. You decide which examples belong in My Hatch, set unclear ones aside with a reason, and spot copies that fake variety.",
       "objectives": [
-        "Build your own set of examples, three kinds deep",
-        "Put the right name on every example",
-        "Feed the tricky ones on purpose",
-        "Find a wrong name by the mistakes it causes"
+        "Name examples by what they show",
+        "Set aside unclear cards with a reason",
+        "Spot copies that fake variety",
+        "Grow My Hatch to two of each kind"
       ],
       "status": "open",
       "projectId": "blip-l2-feed-it"
     },
     {
       "n": 3,
-      "title": "Train It, Test It",
+      "title": "A Fair Test",
       "concept": "Testing and Accuracy",
-      "summary": "You think it learned. Today you find out, with a tray of cards it has never seen, and you make the score go up on purpose by feeding exactly the kind that is failing.",
+      "summary": "The first delivery needs a check. You reserve drawings Hatch never learned from, count every row, and keep a repair check apart from a fresh one.",
       "objectives": [
-        "Test a model on cards it has never seen",
-        "Read a score as a fraction of the tray",
-        "Find which kind is failing",
-        "Fix the failing kind and prove the score moved"
+        "Reserve test drawings outside teaching",
+        "Report matched out of tested, every row",
+        "Compare two versions on the same drawings",
+        "Keep repair checks and fresh checks apart"
       ],
       "status": "open",
       "projectId": "blip-l3-train-test"
