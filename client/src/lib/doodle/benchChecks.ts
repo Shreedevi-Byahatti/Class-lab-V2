@@ -56,6 +56,13 @@ export function declarationFitsSlot(declared: string, expected: string | undefin
   return !expected || declared === expected;
 }
 
+/** The child's name contradicts what the drawing clearly is (lib/doodle/
+ *  shapeLooks): never saved, so a board cannot record false evidence.
+ *  `looks` null (unsure) never clashes. */
+export function nameClashes(declared: string | null, looks: string | null, classOrder: string[]): boolean {
+  return !!declared && !!looks && classOrder.includes(looks) && declared !== looks;
+}
+
 /** The check must agree with the child's OWN declaration, every time (no
  *  "second answer stands" here: they told us what they drew).
  *  - drew a group shape: ✅ if the AI said that shape, ✏️ if it said the other;

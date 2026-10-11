@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { strokesToPixels } from "../trainer/strokes";
 import type { Stroke } from "../trainer/raster";
-import { triangleDirection } from "./direction";
+import { directionRefusal, triangleDirection } from "./direction";
 
 const tri = (a: [number, number], b: [number, number], c: [number, number]): Stroke[] => [[a, b, c, a]];
 /** a hand that wobbles: every point nudged a little, deterministically */
@@ -25,6 +25,18 @@ test("an upright triangle points up, an upside-down one points down", () => {
 test("sideways triangles point left or right", () => {
   assert.equal(dir(tri([0.15, 0.15], [0.15, 0.85], [0.85, 0.5])), "right");
   assert.equal(dir(tri([0.85, 0.15], [0.85, 0.85], [0.15, 0.5])), "left");
+});
+
+test("L4's two test cards: card 1 must point down, card 2 a NEW way", () => {
+  assert.equal(directionRefusal("down", "down", []), null);
+  assert.match(directionRefusal("down", "up", [])!, /Redraw it pointing down/);
+  assert.match(directionRefusal("different", "up", ["down"])!, /pointing a new way/);
+  // a second upside-down triangle is not a new way (played on staging)
+  assert.match(directionRefusal("different", "down", ["down"])!, /like your first one/);
+  assert.equal(directionRefusal("different", "left", ["down"]), null);
+  assert.equal(directionRefusal("different", "right", ["down"]), null);
+  // unsure never refuses
+  assert.equal(directionRefusal("different", null, ["down"]), null);
 });
 
 test("a circle, a blank pad or a squiggle gets no answer, so it is never refused", () => {

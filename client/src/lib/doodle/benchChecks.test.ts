@@ -1,7 +1,7 @@
 /** The bench's look-again and summary rules, headless: `node --import tsx --test`. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { assertedGroup, checkAgreesWithDeclaration, declarationFitsSlot, demoCheckContradicts, demoSummary, rowSentences, testCheckContradicts, undecidedWrongTries } from "./benchChecks";
+import { assertedGroup, checkAgreesWithDeclaration, declarationFitsSlot, nameClashes, demoCheckContradicts, demoSummary, rowSentences, testCheckContradicts, undecidedWrongTries } from "./benchChecks";
 
 const circle = { id: "c1", classId: "circle" };
 const triangle = { id: "t1", classId: "triangle" };
@@ -66,6 +66,15 @@ test("declare: the check must agree with what the child said they drew", () => {
   assert.equal(checkAgreesWithDeclaration("neither", "circle", "outside"), true, "a cloud: only Neither fits");
   assert.equal(checkAgreesWithDeclaration("use", "circle", "outside"), false, "a cloud accepted as a circle never passes");
   assert.equal(checkAgreesWithDeclaration("relabel", "circle", "outside"), false);
+});
+test("declare: a name the drawing clearly contradicts is never saved (L6/L7 played on staging)", () => {
+  const order = ["circle", "triangle"];
+  assert.equal(nameClashes("circle", "triangle", order), true, "a triangle named Circle");
+  assert.equal(nameClashes("outside", "circle", order), true, "a clear circle named Something else");
+  assert.equal(nameClashes("triangle", "triangle", order), false);
+  assert.equal(nameClashes("outside", null, order), false, "unsure geometry never refuses (a cloud, a star)");
+  assert.equal(nameClashes(null, "circle", order), false, "nothing named yet");
+  assert.equal(nameClashes("star", "circle", ["star", "heart"]), false, "only the lesson's own groups count");
 });
 test("tricky: only this step's wrong tries without a decision are pending", () => {
   const ts = [
