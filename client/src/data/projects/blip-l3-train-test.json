@@ -370,13 +370,14 @@
         "beats": [
           {
             "type": "concept",
-            "say": "After a fix, testing the same six drawings again checks those same drawings. You can see which rows changed.",
+            "say": "After a fix, testing the same six drawings again checks those same drawings. You can see which rows changed. With no before result, you cannot say it got better.",
             "teacherNote": "Same drawings, two versions: that is a fair comparison of the repair.",
             "explainer": {
               "term": "Same drawings again 🔁",
               "text": "Which rows changed?",
               "points": [
-                "Same six, two versions."
+                "Same six, two versions.",
+                "No before result? Do not say it got better."
               ],
               "diagram": "hatch-result-row"
             }
@@ -541,6 +542,7 @@
     },
     {
       "id": "big-check",
+      "revision": "hatch-2026-10",
       "title": "Ready to Explain",
       "stepType": "checkpoint",
       "estimatedMinutes": 5,
@@ -566,7 +568,7 @@
             "objective": "Q4. Key: No; restore the rows and report 4/6.",
             "options": [
               {
-                "label": "No. Show all rows and report 4 out of 6",
+                "label": "No. It is 4 out of 6",
                 "feedback": "Yes. All six were tested, so the honest summary is 4 out of 6, with every row shown.",
                 "correct": true
               },
@@ -608,7 +610,7 @@
                 "misconception": "Cherry-picking results"
               },
               {
-                "label": "The same drawings on the before and after versions",
+                "label": "The same drawings on both versions",
                 "feedback": "Yes. Same drawings, two versions. Then a change in results comes from the repair, not from different drawings.",
                 "correct": true
               },
@@ -724,6 +726,7 @@
     },
     {
       "id": "what-we-learned",
+      "revision": "hatch-2026-10",
       "title": "What We Learned",
       "stepType": "reflect",
       "estimatedMinutes": 3,

@@ -330,7 +330,7 @@
                 "misconception": "Match word means certainty"
               },
               {
-                "label": "It matched that drawing, in that run",
+                "label": "Right for this one, this time only",
                 "feedback": "Yes. One match tells us about that drawing in that run. Other drawings need their own tests.",
                 "correct": true
               }
@@ -528,6 +528,7 @@
     },
     {
       "id": "big-check",
+      "revision": "hatch-2026-10",
       "title": "Ready to Explain",
       "stepType": "checkpoint",
       "estimatedMinutes": 5,
@@ -596,7 +597,7 @@
                 "misconception": "Repetition teaches"
               },
               {
-                "label": "No. Testing does not add it or teach it",
+                "label": "No. Testing only asks, it never adds",
                 "feedback": "Right. Testing only asks for an answer. To teach, add the example to the collection, then press Teach.",
                 "correct": true
               },
@@ -660,7 +661,7 @@
                 "misconception": "Predictions are pointless"
               },
               {
-                "label": "No. It was a guess to test; now inspect",
+                "label": "No. It was a guess to check",
                 "feedback": "Right. A prediction is a guess we check. When it differs, look at the closest example to see why.",
                 "correct": true
               },
@@ -711,6 +712,7 @@
     },
     {
       "id": "what-we-learned",
+      "revision": "hatch-2026-10",
       "title": "What We Learned",
       "stepType": "reflect",
       "estimatedMinutes": 3,

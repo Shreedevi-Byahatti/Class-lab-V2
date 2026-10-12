@@ -19,6 +19,7 @@ import { mergeDoodleLedger } from "./lib/doodle/merge";
 import { emptyLedger, type DoodleLedger } from "./lib/doodle/types";
 import { mergeHatchLedger } from "./lib/hatch/merge";
 import { emptyHatchLedger, type HatchLedger } from "./lib/hatch/types";
+import { mergeTaskRevisions, taskRevisionOf } from "./lib/taskRevision";
 import {
   AvatarId,
   BadgeId,
@@ -189,6 +190,10 @@ export type ProjectStateLocal = {
    *  (lib/hatch). Same law as `doodle`: append-only, union-by-id merge,
    *  carried to sibling lessons through blipCarry. */
   hatch?: HatchLedger;
+  /** taskId → the content revision it was completed at (lib/taskRevision).
+   *  completedTaskIds stays the historical record; this decides whether a
+   *  revised step counts as done NOW. */
+  taskRevisions?: Record<string, string>;
   /** Persistent chat history with the project's AI buddy. */
   chatMessages: ChatMessage[];
   /** Whiteboard snapshots collected via "Snap" in the LabBoard tab. Each
@@ -1298,7 +1303,14 @@ export const useStore = create<StoreState>()(
         let newlyDone = false;
         set((s) => {
           const p = s.projects[projectId] ?? newProject(projectId);
-          if (p.completedTaskIds.includes(taskId)) return s;
+          // A revised step (lib/taskRevision): record the revision it was
+          // completed at. Re-completing a step done at an OLD revision only
+          // updates that record; XP stays paid once (xpAwardedTaskIds).
+          const rev = taskRevisionOf(projectId, taskId);
+          if (p.completedTaskIds.includes(taskId)) {
+            if (!rev || p.taskRevisions?.[taskId] === rev) return s;
+            return { projects: { ...s.projects, [projectId]: { ...p, taskRevisions: { ...(p.taskRevisions ?? {}), [taskId]: rev } } } };
+          }
           newlyDone = true;
           // First-ever completed task (across all projects) = first-code badge
           const anyCompleted = Object.values(s.projects).some((proj) => proj.completedTaskIds.length > 0);
@@ -1313,6 +1325,7 @@ export const useStore = create<StoreState>()(
               [projectId]: {
                 ...p,
                 completedTaskIds: [...p.completedTaskIds, taskId],
+                ...(rev ? { taskRevisions: { ...(p.taskRevisions ?? {}), [taskId]: rev } } : {}),
                 xpAwardedTaskIds: alreadyPaid
                   ? p.xpAwardedTaskIds
                   : [...(p.xpAwardedTaskIds ?? []), taskId],
@@ -1895,6 +1908,7 @@ export const useStore = create<StoreState>()(
                   ...mergeTrainerSlots(serverState as BlipSlots, local as BlipSlots | undefined),
                   doodle: mergeDoodleLedger(serverState.doodle, local?.doodle, projectId),
                   hatch: mergeHatchLedger(serverState.hatch, local?.hatch, projectId),
+                  taskRevisions: mergeTaskRevisions(serverState.taskRevisions, local?.taskRevisions),
                   // `...serverState` above would take the server's map whole,
                   // resurrecting evidence a local deletion or failed save had
                   // invalidated. Absence of a local key is treated as
@@ -1944,6 +1958,7 @@ export const useStore = create<StoreState>()(
                   ...mergeTrainerSlots(serverState as BlipSlots, local as BlipSlots | undefined),
                   doodle: mergeDoodleLedger(serverState.doodle, local?.doodle, projectId),
                   hatch: mergeHatchLedger(serverState.hatch, local?.hatch, projectId),
+                  taskRevisions: mergeTaskRevisions(serverState.taskRevisions, local?.taskRevisions),
                   // `...serverState` above would take the server's map whole,
                   // resurrecting evidence a local deletion or failed save had
                   // invalidated. Absence of a local key is treated as
@@ -2127,6 +2142,7 @@ export const useStore = create<StoreState>()(
                   ...mergeTrainerSlots(serverState as BlipSlots, local as BlipSlots | undefined),
               doodle: mergeDoodleLedger(serverState.doodle, local?.doodle, projectId),
                   hatch: mergeHatchLedger(serverState.hatch, local?.hatch, projectId),
+                  taskRevisions: mergeTaskRevisions(serverState.taskRevisions, local?.taskRevisions),
               chatMessages: local?.chatMessages ?? serverState.chatMessages ?? [],
               whiteboardSnapshots: union(local?.whiteboardSnapshots, serverState.whiteboardSnapshots),
               xpAwardedTaskIds: union(local?.xpAwardedTaskIds, serverState.xpAwardedTaskIds),

@@ -289,34 +289,34 @@
           },
           {
             "type": "question",
-            "caption": "A clearly drawn donut is waiting in the queue. Which name belongs on it?",
+            "caption": "A card in the queue shows a donut. It sits right after three rockets. Which name belongs on it?",
             "concept": "training-data",
             "level": "apply",
             "objective": "Q2. Key: Donut, regardless of which queue position it occupies.",
             "options": [
               {
-                "label": "Whatever name Hatch gives it on a test",
+                "label": "Whatever Hatch says on a test",
                 "feedback": "Hatch's answer could be wrong. You choose the name by looking at the drawing yourself.",
                 "misconception": "AI output as label"
               },
               {
-                "label": "Donut, wherever it is in the queue",
+                "label": "Donut, because that is what it shows",
                 "feedback": "Yes. A name says what the drawing shows. Its place in the queue makes no difference.",
                 "correct": true
               },
               {
-                "label": "The same name as the card before it",
+                "label": "The same name as the card before",
                 "feedback": "Each card is named on its own. Look at what this drawing shows: a donut.",
                 "misconception": "Copy the previous label"
               },
               {
-                "label": "The name that comes next in the pattern",
-                "feedback": "The queue order does not set names. The drawing shows a donut, so its name is Donut.",
+                "label": "Rocket, because of where it sits",
+                "feedback": "Where a card sits does not set its name. The drawing shows a donut, so its name is Donut.",
                 "misconception": "Label by position"
               }
             ],
             "reveal": "Donut, regardless of which queue position it occupies.",
-            "say": "A clearly drawn donut is waiting in the queue. Which name belongs on it?",
+            "say": "A card in the queue shows a donut. It sits right after three rockets. Which name belongs on it?",
             "teacherNote": "Key: Donut, regardless of which queue position it occupies. Ask the child to point at the evidence on screen before you confirm."
           },
           {
@@ -555,6 +555,7 @@
     },
     {
       "id": "big-check",
+      "revision": "hatch-2026-10",
       "title": "Ready to Explain",
       "stepType": "checkpoint",
       "estimatedMinutes": 5,
@@ -644,12 +645,12 @@
             "objective": "Q6. Key: To supply a form missing from the examples.",
             "options": [
               {
-                "label": "To show a robot form that is missing",
+                "label": "The examples have no robot like it",
                 "feedback": "Yes. With no example like this robot, a similar new drawing could land closest to the wrong example.",
                 "correct": true
               },
               {
-                "label": "Just to make the dataset bigger",
+                "label": "Just to have more robot cards",
                 "feedback": "Size alone is not the point. This robot adds a body shape the examples did not show yet.",
                 "misconception": "Bigger is the goal"
               },
@@ -738,6 +739,7 @@
     },
     {
       "id": "what-we-learned",
+      "revision": "hatch-2026-10",
       "title": "What We Learned",
       "stepType": "reflect",
       "estimatedMinutes": 3,

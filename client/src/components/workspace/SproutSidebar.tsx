@@ -1,3 +1,4 @@
+import { currentlyComplete } from "@/lib/taskRevision";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { lazyRetry } from "@/lib/lazyRetry";
 import { useStore } from "@/store";
@@ -195,7 +196,10 @@ export function SproutSidebar({
    *  each child named their own. */
   const blipName = HATCH_NAME;
   const currentTaskId = ps?.currentTaskId;
-  const completed = new Set(ps?.completedTaskIds ?? []);
+  // Current validity, not historical credit: a step whose content was revised
+  // (task.revision) counts as done only once completed at that revision.
+  // completedTaskIds and xpAwardedTaskIds keep the history (lib/taskRevision).
+  const completed = currentlyComplete(ps?.completedTaskIds, ps?.taskRevisions, lesson.tasks);
   // Tasks the stage has actually emitted a 'win' for. The 'I did it!'
   // button is gated on this so kids can't fake completion by spamming
   // the CTA without running their program.

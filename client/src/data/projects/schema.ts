@@ -1946,6 +1946,12 @@ const Task = z
     whatYoullLearn: z.string().optional(),
     conceptIds: z.array(z.string()).optional(),
     introducesConcept: z.string().optional(),
+    /** Content revision of this step. A step whose content changed under the
+     *  same id (a rewritten quiz, say) gets a new revision: the child keeps
+     *  the old completion and XP as history (completedTaskIds,
+     *  xpAwardedTaskIds), but the step counts as done NOW only once completed
+     *  at this revision (store taskRevisions, lib/taskRevision.ts). */
+    revision: z.string().min(1).optional(),
     /** ── Lesson-design metadata (schema-reference tags; engine ignores these,
      *  they persist the data structure for authoring, review + telemetry). ── */
     /** The step's role in the 45-min arc. (Distinct from `stageType`, which is

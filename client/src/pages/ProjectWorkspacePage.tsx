@@ -1,3 +1,4 @@
+import { currentlyComplete, registerLessonRevisions } from "@/lib/taskRevision";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { isCheckCleared, onQuizAnswer } from "@/lib/quizProgress";
 import { lazyRetry } from "@/lib/lazyRetry";
@@ -273,6 +274,11 @@ export function ProjectWorkspacePage() {
   const ensureProject = useStore((s) => s.ensureProject);
   const setCurrentTask = useStore((s) => s.setCurrentTask);
   const markTaskComplete = useStore((s) => s.markTaskComplete);
+  // Every completion path records a revised step's revision (store.ts
+  // markTaskComplete reads this registry; lib/taskRevision).
+  // Synchronous (useMemo, not useEffect): quizKey reads this registry while
+  // the child panels RENDER, which is before any parent effect runs.
+  useMemo(() => { if (lesson) registerLessonRevisions(projectId, lesson.tasks); }, [lesson, projectId]);
   const unmarkTaskComplete = useStore((s) => s.unmarkTaskComplete);
   // A saved quick-check answer re-renders the workspace, so every completing
   // path below reads the gate fresh (see schema.ts quickCheck).
@@ -534,8 +540,9 @@ export function ProjectWorkspacePage() {
         const storedTaskId = useStore.getState().projects[projectId]?.currentTaskId;
         const storedStillExists = !!storedTaskId && l.tasks.some((t) => t.id === storedTaskId);
         if (!storedStillExists && l.tasks[0]) {
-          const doneIds = useStore.getState().projects[projectId]?.completedTaskIds ?? [];
-          const resume = l.tasks.find((t) => !doneIds.includes(t.id)) ?? l.tasks[0];
+          const ps0 = useStore.getState().projects[projectId];
+          const doneNow = currentlyComplete(ps0?.completedTaskIds, ps0?.taskRevisions, l.tasks);
+          const resume = l.tasks.find((t) => !doneNow.has(t.id)) ?? l.tasks[0];
           if (storedTaskId) console.warn(`[lesson] stored step "${storedTaskId}" no longer exists; resuming at "${resume.id}"`);
           setCurrentTask(projectId, resume.id);
           startTimer(projectId, resume.id);
@@ -802,7 +809,7 @@ export function ProjectWorkspacePage() {
     if (lesson?.strictOrder && isStudentSession()) {
       const st = useStore.getState().projects[projectId];
       const answered = (tid: string, i: number) => !!getStrictQuizAnswer(strictQuizKey(projectId, tid, i));
-      if (!canOpenStep(lesson.tasks, taskId, new Set(st?.completedTaskIds ?? []), new Set(st?.wonTaskIds ?? []), answered)) return false;
+      if (!canOpenStep(lesson.tasks, taskId, currentlyComplete(st?.completedTaskIds, st?.taskRevisions, lesson.tasks), new Set(st?.wonTaskIds ?? []), answered)) return false;
     }
     // Stop previous timer, start this one's
     if (project?.currentTaskId && project.currentTaskId !== taskId) {
