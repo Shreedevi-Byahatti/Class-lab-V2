@@ -1,0 +1,492 @@
+// Module 8 buddy service (batch 8.0): the logic behind /api/play/buddy/* and
+// the teacher deletion route, independent of express so tests can drive it.
+// Contract: docs/ai-studio/hatch-m8/step-by-step.md A2-A3 (⟲R3, ⟲R4) and
+// docs/ai-studio/hatch-m8/batch-8.0-design.md.
+import { randomUUID } from "node:crypto";
+import {
+  ABANDON_AFTER_MS, BUDDY_CAPS, RETENTION_MS, SIM_MODEL, TEMPLATE_VERSION, buddyMode, providerDeadlineMs, simCostCents,
+} from "./config.js";
+import { CHILD_PACKETS, getPacket, type Packet } from "./content.js";
+import { cardFingerprint, messageDigest } from "./hash.js";
+import { CHILD_COPY, FakeModerator, ModerationUnavailable, type BuddyModerator, type ModerationCategory } from "./moderation.js";
+import { FakeProvider, type BuddyProvider, type ProviderResult } from "./provider.js";
+import { CardBody, DeleteBody, FactsBody, TurnBody, type FactBodyT, type TurnBodyT } from "./schema.js";
+import type {
+  ActionOutcome, ActionRow, ActionState, BuddyStore, CardRow, ConversationRow, FactRow, TurnRow,
+} from "./store.js";
+import { buildPrompt, type Turn } from "./template.js";
+
+export type Student = { id: string; classId: string; teacherId: string };
+export type Result = { status: number; body: Record<string, unknown> };
+
+export type BuddyDeps = {
+  store: BuddyStore;
+  provider: BuddyProvider;
+  moderator: BuddyModerator;
+  now: () => Date;
+  newId: () => string;
+  /** One structured line per event. NEVER child text (contract §3). */
+  log: (e: Record<string, unknown>) => void;
+  /** The teacher owns the student's class (service role bypasses RLS, so
+   *  ownership must be checked in code). */
+  teacherOwnsStudent: (teacherId: string, studentId: string) => Promise<boolean>;
+};
+
+let deps: BuddyDeps | null = null;
+let defaultFactory: (() => BuddyDeps) | null = null;
+
+/** routes register the production factory (Supabase store) at import. */
+export function setDefaultBuddyDeps(factory: () => BuddyDeps) { defaultFactory = factory; }
+export function setBuddyDeps(d: BuddyDeps | null) { deps = d; }
+export function getBuddyDeps(): BuddyDeps {
+  if (!deps) {
+    if (!defaultFactory) throw new Error("buddy deps not configured");
+    deps = defaultFactory();
+  }
+  return deps;
+}
+
+export function baseDeps(store: BuddyStore, teacherOwnsStudent: BuddyDeps["teacherOwnsStudent"]): BuddyDeps {
+  return {
+    store,
+    provider: new FakeProvider(),
+    moderator: new FakeModerator(),
+    now: () => new Date(),
+    newId: () => randomUUID(),
+    log: (e) => console.info("[buddy]", JSON.stringify(e)),
+    teacherOwnsStudent,
+  };
+}
+
+const r = (status: number, body: Record<string, unknown>): Result => ({ status, body });
+const TIMEOUT = Symbol("timeout");
+
+function modeGate(): Result | null {
+  const mode = buddyMode();
+  if (mode === "off") return r(503, { code: "BUDDY_OFF" });
+  // No live provider in 8.0 and NEVER a silent fallback to simulation (P16).
+  if (mode === "live") return r(503, { code: "LIVE_NOT_CERTIFIED" });
+  return null;
+}
+
+const iso = (d: Date) => d.toISOString();
+const dayStart = (d: Date) => new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())).toISOString();
+const expiredAt = (now: Date) => new Date(now.getTime() - RETENTION_MS).toISOString();
+
+function blocked(category: ModerationCategory): Result {
+  if (category === "offtopic") return r(422, { state: "redirect", category, message: CHILD_COPY.offtopic });
+  if (category === "distress") return r(422, { state: "help", category, stop: true, message: CHILD_COPY.distress });
+  return r(422, { state: "blocked", category, message: CHILD_COPY[category] });
+}
+const unavailable = (reason: string, extra: Record<string, unknown> = {}) =>
+  r(503, { state: "unavailable", reason, message: CHILD_COPY.unavailable, ...extra });
+
+// ── turn (⟲R4) ──────────────────────────────────────────────────────────
+export async function handleTurn(student: Student, raw: unknown): Promise<Result> {
+  const gate = modeGate();
+  if (gate) return gate;
+  const parsed = TurnBody.safeParse(raw);
+  if (!parsed.success) return r(400, { code: "INVALID_REQUEST", fields: parsed.error.issues.map((i) => i.path.join(".")) });
+  const b = parsed.data;
+  const d = getBuddyDeps();
+  const digest = messageDigest(b.message);
+
+  // The key FIRST: before moderation, the head check or any template lookup.
+  const existing = await d.store.findAction(student.id, b.idempotencyKey);
+  if (existing) return replay(student, existing, b, digest);
+
+  const card = await d.store.getCard(student.id, b.cardVersionId);
+  if (!card) return r(404, { code: "CARD_NOT_FOUND" });
+  let conv: ConversationRow | null = null;
+  if (b.conversationId !== "new") {
+    conv = await d.store.getConversation(student.id, b.conversationId);
+    if (!conv) return r(404, { code: "CONVERSATION_NOT_FOUND" });
+    if (conv.cardId !== card.id) return r(409, { code: "CARD_MISMATCH" });
+  }
+  const packet = getPacket(card.fields.packetId, card.fields.packetVersion);
+  if (!packet) return r(409, { code: "PACKET_UNAVAILABLE" });
+
+  // Input moderation: a blocked input is never sent, saved, synced or logged.
+  try {
+    const v = await d.moderator.checkInput(b.message, { kind: "question", topicWords: packet.topicWords });
+    if (!v.ok) {
+      await d.store.recordSafetyEvent(student.id, v.category, iso(d.now()));
+      d.log({ event: "turn-blocked", category: v.category, cardId: card.id });
+      return blocked(v.category);
+    }
+  } catch (e) {
+    if (e instanceof ModerationUnavailable) {
+      d.log({ event: "turn-unavailable", reason: "moderation_unavailable", cardId: card.id });
+      return unavailable("moderation_unavailable");
+    }
+    throw e;
+  }
+
+  const now = d.now();
+  const res = await d.store.reserveAction({
+    studentId: student.id, classId: student.classId, key: b.idempotencyKey,
+    conversationId: conv ? conv.id : null, cardId: card.id, packetId: packet.id, packetVersion: packet.version,
+    templateVersion: TEMPLATE_VERSION, purpose: "project", mode: "simulation", expectedHead: b.expectedHistoryHead,
+    message: b.message, messageDigest: digest, estCents: simCostCents(),
+    caps: {
+      studentTurns: BUDDY_CAPS.studentTurnsPerDay(), classTurns: BUDDY_CAPS.classTurnsPerDay(),
+      studentCents: BUDDY_CAPS.studentCentsPerDay(), classCents: BUDDY_CAPS.classCentsPerDay(),
+    },
+    dayStart: dayStart(now), abandonBefore: new Date(now.getTime() - ABANDON_AFTER_MS).toISOString(),
+    newActionId: d.newId(), newConversationId: d.newId(), now: iso(now),
+  });
+  switch (res.status) {
+    case "duplicate": {
+      // The same key raced us on its first use: answer as a retry of it.
+      const again = await d.store.findAction(student.id, b.idempotencyKey);
+      return again ? replay(student, again, b, digest) : r(409, { code: "IDEMPOTENCY_CONFLICT" });
+    }
+    case "stale": return r(409, { code: "STALE_CONVERSATION", headTurnId: res.headTurnId });
+    case "in_flight": return r(409, { code: "ACTION_IN_FLIGHT" });
+    case "limit": return r(429, { code: "LIMIT_REACHED", which: res.which });
+    case "no_conversation": return r(404, { code: "CONVERSATION_NOT_FOUND" });
+    case "card_mismatch": return r(409, { code: "CARD_MISMATCH" });
+  }
+  const { action, conversation } = res;
+
+  // The server's own copy of the turns: removed or expired text is left out.
+  const cutoff = expiredAt(now);
+  const history: Turn[] = (await d.store.conversationTurns(student.id, conversation.id))
+    .filter((t) => t.text !== null && t.createdAt >= cutoff)
+    .map((t) => ({ role: t.role, text: t.text! }));
+  // Card wording that was deleted or is past 30 days never reaches a provider.
+  const wordingFresh = card.textRemovedAt === null && card.createdAt >= cutoff;
+  const prompt = buildPrompt({ ...card, wording: wordingFresh ? card.wording : null }, packet, history, b.message);
+
+  const started = Date.now();
+  const call = d.provider
+    .reply({ prompt, packet, sentenceIds: card.fields.sentenceIds, jobTemplate: card.fields.jobTemplate, question: b.message })
+    .catch((): ProviderResult => ({ kind: "error" }));
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const raced = await Promise.race([call, new Promise<typeof TIMEOUT>((ok) => { timer = setTimeout(() => ok(TIMEOUT), providerDeadlineMs()); })]);
+  clearTimeout(timer);
+
+  if (raced === TIMEOUT) {
+    // Outcome unknown: keep the reservation, never call the provider again for
+    // this key. A late reply may still finish it while it stays unknown.
+    await d.store.completeAction({
+      studentId: student.id, actionId: action.id, from: ["pending"], to: "unknown",
+      outcome: { httpStatus: 202, state: "unavailable", reason: "unknown" }, costCents: null,
+      learnerText: null, buddyTurnId: "", learnerTurnId: "", buddyText: null, now: iso(d.now()),
+    });
+    void call.then((late) => finish(student, action, card, packet, b, late, ["unknown"], started)).catch(() => undefined);
+    log(d, action, packet, "unknown", started, null);
+    return unavailable("timeout", { actionId: action.id, retryWithSameKey: true });
+  }
+  return finish(student, action, card, packet, b, raced, ["pending"], started);
+}
+
+async function finish(
+  student: Student, action: ActionRow, card: CardRow, packet: Packet, b: TurnBodyT,
+  result: ProviderResult, from: ActionState[], started: number,
+): Promise<Result> {
+  const d = getBuddyDeps();
+  const complete = (to: ActionState, outcome: ActionOutcome, cost: number | null, buddyText: string | null) =>
+    d.store.completeAction({
+      studentId: student.id, actionId: action.id, from, to, outcome, costCents: cost,
+      learnerText: to === "done" ? b.message : null, buddyText,
+      learnerTurnId: d.newId(), buddyTurnId: d.newId(), now: iso(d.now()),
+    });
+
+  if (result.kind !== "ok" || result.text.trim().length === 0) {
+    const reason = result.kind === "ok" ? "malformed" : result.kind;
+    const outcome: ActionOutcome = { httpStatus: 503, state: "unavailable", reason };
+    const ok = await complete("failed", outcome, 0, null);
+    log(d, action, packet, ok.ok ? `failed:${reason}` : "superseded", started, 0);
+    return ok.ok ? unavailable(reason, { actionId: action.id }) : unavailable("superseded", { actionId: action.id });
+  }
+
+  // Output moderation before anything is shown or stored. Fails closed.
+  let verdict;
+  try {
+    verdict = await d.moderator.checkOutput(result.text);
+  } catch (e) {
+    if (!(e instanceof ModerationUnavailable)) throw e;
+    const outcome: ActionOutcome = { httpStatus: 503, state: "unavailable", reason: "moderation_unavailable" };
+    const ok = await complete("failed", outcome, result.costCents, null);
+    log(d, action, packet, "failed:moderation_unavailable", started, result.costCents);
+    return unavailable(ok.ok ? "moderation_unavailable" : "superseded", { actionId: action.id });
+  }
+  if (!verdict.ok) {
+    const outcome: ActionOutcome = { httpStatus: 200, state: "refused", category: verdict.category };
+    const ok = await complete("refused", outcome, result.costCents, null);
+    log(d, action, packet, `refused:${verdict.category}`, started, result.costCents);
+    return ok.ok ? present(action, outcome, null, false) : unavailable("superseded", { actionId: action.id });
+  }
+
+  const outcome: ActionOutcome = { httpStatus: 200, state: "done", mode: "simulation" };
+  const ok = await complete("done", outcome, result.costCents, result.text);
+  if (!ok.ok) {
+    log(d, action, packet, "superseded", started, result.costCents);
+    return unavailable("superseded", { actionId: action.id });
+  }
+  log(d, action, packet, "done", started, result.costCents);
+  const turns = await d.store.getTurns(student.id, [ok.learnerTurnId!, ok.buddyTurnId!]);
+  return present(action, { ...outcome, learnerTurnId: ok.learnerTurnId, buddyTurnId: ok.buddyTurnId, headTurnId: ok.headTurnId ?? undefined }, turns, false);
+}
+
+function log(d: BuddyDeps, a: ActionRow, p: Packet, status: string, started: number, costCents: number | null) {
+  d.log({
+    event: "turn", actionId: a.id, conversationId: a.conversationId, cardId: a.cardId,
+    templateVersion: a.templateVersion, packetVersion: `${p.id}@${p.version}`, model: SIM_MODEL,
+    mode: "simulation", latencyMs: Date.now() - started, status, costCents,
+  });
+}
+
+/** The response for a saved outcome: the same for the first answer and every
+ *  replay, bound to the ORIGINAL action and turn ids. */
+function present(a: ActionRow, o: ActionOutcome, turns: TurnRow[] | null, replay: boolean): Result {
+  if (o.state === "done") {
+    const learner = turns?.find((t) => t.id === o.learnerTurnId);
+    const buddy = turns?.find((t) => t.id === o.buddyTurnId);
+    return r(200, {
+      state: "done", actionId: a.id, conversationId: a.conversationId, mode: o.mode ?? "simulation",
+      /** A simulation never completes a child's step (contract §4, ⟲R2). */
+      countsForCompletion: false,
+      learnerTurn: { id: learner?.id, text: learner?.text ?? null, seq: learner?.seq },
+      buddyTurn: { id: buddy?.id, text: buddy?.text ?? null, seq: buddy?.seq },
+      headTurnId: o.headTurnId, replay,
+    });
+  }
+  if (o.state === "refused") {
+    return r(200, { state: "refused", actionId: a.id, category: o.category, message: CHILD_COPY.outputRefused, replay });
+  }
+  return r(o.httpStatus === 202 ? 503 : o.httpStatus, {
+    state: "unavailable", actionId: a.id, reason: o.reason, message: CHILD_COPY.unavailable, replay,
+  });
+}
+
+/** A changed request on a used key never gets an answer (⟲R4), but its text
+ *  is still screened: a child in distress gets the help path, not a bare 409
+ *  (review #13). No reservation, provider call or storage either way. */
+async function conflict(student: Student, a: ActionRow, b: TurnBodyT): Promise<Result> {
+  const d = getBuddyDeps();
+  try {
+    const v = await d.moderator.checkInput(b.message, { kind: "wording" });
+    if (!v.ok) {
+      await d.store.recordSafetyEvent(student.id, v.category, iso(d.now()));
+      d.log({ event: "turn-blocked", category: v.category, on: "conflicting-key" });
+      return blocked(v.category);
+    }
+  } catch (e) {
+    if (!(e instanceof ModerationUnavailable)) throw e;
+  }
+  return r(409, { code: "IDEMPOTENCY_CONFLICT", actionId: a.id });
+}
+
+async function replay(student: Student, a: ActionRow, b: TurnBodyT, digest: string): Promise<Result> {
+  const d = getBuddyDeps();
+  const now = d.now();
+  const sameTarget = a.requestedNew ? b.conversationId === "new" : b.conversationId === a.conversationId;
+  if (!sameTarget || b.cardVersionId !== a.cardId || b.expectedHistoryHead !== a.expectedHead) {
+    return conflict(student, a, b);
+  }
+  // Deleted or 30-day-expired text: only a non-content marker is left; no
+  // replay of text and no new call (⟲R4 retention).
+  if (a.messageDigest === null || a.textRemovedAt || a.createdAt < expiredAt(now)) {
+    return r(409, { code: "ACTION_EXPIRED", actionId: a.id });
+  }
+  if (a.messageDigest !== digest) return conflict(student, a, b);
+  if (a.state === "pending" || a.state === "unknown") {
+    const before = new Date(now.getTime() - ABANDON_AFTER_MS).toISOString();
+    const abandoned: ActionOutcome = { httpStatus: 503, state: "abandoned", reason: "abandoned" };
+    if (a.createdAt < before && await d.store.abandonAction(student.id, a.id, before, abandoned, iso(now))) {
+      return present(a, abandoned, null, true);
+    }
+    return r(202, { code: "ACTION_PENDING", actionId: a.id });
+  }
+  const o = a.outcome!;
+  if (o.state === "done") {
+    const turns = await d.store.getTurns(student.id, [o.learnerTurnId!, o.buddyTurnId!]);
+    if (turns.length < 2 || turns.some((t) => t.text === null || t.createdAt < expiredAt(now))) {
+      return r(409, { code: "ACTION_EXPIRED", actionId: a.id });
+    }
+    return present(a, o, turns, true);
+  }
+  return present(a, o, null, true);
+}
+
+// ── card ────────────────────────────────────────────────────────────────
+export async function handleSaveCard(student: Student, raw: unknown): Promise<Result> {
+  const gate = modeGate();
+  if (gate) return gate;
+  const parsed = CardBody.safeParse(raw);
+  if (!parsed.success) return r(400, { code: "INVALID_REQUEST", fields: parsed.error.issues.map((i) => i.path.join(".")) });
+  const b = parsed.data;
+  const d = getBuddyDeps();
+  if (!CHILD_PACKETS.includes(`${b.fields.packetId}@${b.fields.packetVersion}`)) return r(400, { code: "UNKNOWN_PACKET" });
+  const packet = getPacket(b.fields.packetId, b.fields.packetVersion)!;
+  const known = new Set(packet.sentences.map((s) => s.id));
+  if (b.fields.sentenceIds.some((id) => !known.has(id))) return r(400, { code: "UNKNOWN_SENTENCE" });
+  const wording = { job: b.wording.job && b.wording.job.length > 0 ? b.wording.job : null, rules: b.wording.rules };
+  const texts = [wording.job, ...Object.values(wording.rules)].filter((t): t is string => !!t);
+  const mod = await moderateWording(d, student, texts);
+  if (mod) return mod;
+  const fields = { ...b.fields, criteria: [...new Set(b.fields.criteria)], sentenceIds: [...new Set(b.fields.sentenceIds)] };
+  const res = await d.store.saveCard({
+    studentId: student.id, id: b.id, basedOn: b.basedOn, baseGeneration: b.baseGeneration,
+    fingerprint: cardFingerprint({ fields, wording }), fields, wording, now: iso(d.now()),
+  });
+  if (res.status === "based_on_missing") return r(404, { code: "BASED_ON_NOT_FOUND" });
+  // A generation the server never issued cannot be judged stale (review #4).
+  if (res.status === "bad_generation") return r(409, { code: "BAD_GENERATION" });
+  if (res.status === "id_in_use" || !("card" in res)) return r(409, { code: "ID_IN_USE" });
+  return r(res.status === "saved" ? 201 : 200, {
+    status: res.status, textRemoved: res.textRemoved, generation: res.generation, card: presentCard(res.card, d.now()),
+  });
+}
+
+async function moderateWording(d: BuddyDeps, student: Student, texts: string[]): Promise<Result | null> {
+  try {
+    for (const t of texts) {
+      const v = await d.moderator.checkInput(t, { kind: "wording" });
+      if (!v.ok) {
+        await d.store.recordSafetyEvent(student.id, v.category, iso(d.now()));
+        d.log({ event: "wording-blocked", category: v.category });
+        return blocked(v.category);
+      }
+    }
+  } catch (e) {
+    if (e instanceof ModerationUnavailable) return unavailable("moderation_unavailable");
+    throw e;
+  }
+  return null;
+}
+
+// ── facts ───────────────────────────────────────────────────────────────
+export async function handleFacts(student: Student, raw: unknown): Promise<Result> {
+  const gate = modeGate();
+  if (gate) return gate;
+  const parsed = FactsBody.safeParse(raw);
+  if (!parsed.success) return r(400, { code: "INVALID_REQUEST", fields: parsed.error.issues.map((i) => i.path.join(".")) });
+  const d = getBuddyDeps();
+  const now = d.now();
+  if (parsed.data.baseGeneration > await d.store.generation(student.id)) return r(409, { code: "BAD_GENERATION" });
+  const prepared: { f: FactBodyT; data: Record<string, unknown>; text: Record<string, unknown> | null; conversationId: string | null; dropped: boolean }[] = [];
+  for (const f of parsed.data.facts) {
+    const card = await d.store.getCard(student.id, f.cardVersionId);
+    if (!card) return r(404, { code: "CARD_NOT_FOUND", factId: f.id });
+    const convId = "conversationId" in f && f.conversationId ? f.conversationId : null;
+    let conv: ConversationRow | null = null;
+    if (convId) {
+      conv = await d.store.getConversation(student.id, convId);
+      if (!conv) return r(404, { code: "CONVERSATION_NOT_FOUND", factId: f.id });
+      if (conv.cardId !== card.id) return r(409, { code: "CARD_MISMATCH", factId: f.id });
+    }
+    let data: Record<string, unknown> = { ...f.data };
+    let text: Record<string, unknown> | null = f.text ? { ...f.text } : null;
+    let dropped = false;
+    if (f.kind === "check") {
+      // P16: evidence may only cite sentences that exist in the packet this
+      // conversation actually used; the claim must be in the actual reply.
+      const packet = getPacket(conv!.packetId, conv!.packetVersion);
+      const ids = new Set(packet?.sentences.map((s) => s.id) ?? []);
+      if (f.data.sentenceIds.some((id) => !ids.has(id))) return r(400, { code: "UNKNOWN_SENTENCE", factId: f.id });
+      const turn = (await d.store.getTurns(student.id, [f.data.turnId]))[0];
+      if (!turn || turn.conversationId !== conv!.id || turn.role !== "buddy") return r(400, { code: "UNKNOWN_TURN", factId: f.id });
+      // The quoted reply's text is gone or expired: it is never compared
+      // against (that would leak it) and the quote is stored without text.
+      const replyGone = turn.text === null || turn.createdAt < expiredAt(now);
+      if (replyGone) { text = null; dropped = true; }
+      else if (!turn.text!.includes(f.text.claim)) return r(400, { code: "CLAIM_NOT_IN_REPLY", factId: f.id });
+      // A live check is always submitted for teacher review, never auto-accepted.
+      data = { ...data, review: "teacher", status: "submitted" };
+    }
+    if (f.kind === "test-run" && f.text) {
+      const turns = await d.store.conversationTurns(student.id, conv!.id);
+      const present = turns.filter((t) => t.text !== null && t.createdAt >= expiredAt(now)).map((t) => t.text!);
+      const someRemoved = present.length < turns.length;
+      const unmatched = Object.values(f.text.spans).some((span) => !present.some((t) => t.includes(span)));
+      if (unmatched && !someRemoved) return r(400, { code: "SPAN_NOT_IN_CONVERSATION", factId: f.id });
+      if (unmatched) { text = null; dropped = true; } // it may quote a deleted reply: keep the result, drop the words
+    }
+    const free = f.kind === "note" ? f.text?.text : f.kind === "observation" ? f.text?.note : f.kind === "check" ? f.text.reason : undefined;
+    if (free) {
+      const mod = await moderateWording(d, student, [free]);
+      if (mod) return { ...mod, body: { ...mod.body, factId: f.id } };
+    }
+    prepared.push({ f, data, text, conversationId: convId, dropped });
+  }
+  const out = [];
+  for (const p of prepared) {
+    const res = await d.store.insertFact({
+      studentId: student.id, id: p.f.id, kind: p.f.kind, cardId: p.f.cardVersionId, conversationId: p.conversationId,
+      data: p.data, text: p.text, baseGeneration: parsed.data.baseGeneration, now: iso(now), textDropped: p.dropped,
+    });
+    out.push({ id: p.f.id, status: res.status, textRemoved: "textRemoved" in res ? res.textRemoved : false });
+  }
+  return r(200, { generation: await d.store.generation(student.id), facts: out });
+}
+
+// ── retention (D4) ──────────────────────────────────────────────────────
+/** Tombstone all child text older than 30 days. A scheduled job must call
+ *  this daily BEFORE any live child use (8.2 blocker, review #5): it is not
+ *  run from a child's request. Reads never serve expired text regardless. */
+export async function expireBuddyText(): Promise<{ owners: number }> {
+  const d = getBuddyDeps();
+  const now = d.now();
+  const res = await d.store.expireText(expiredAt(now), iso(now));
+  d.log({ event: "retention-sweep", owners: res.owners });
+  return res;
+}
+
+// ── state (the client's mirror source) ──────────────────────────────────
+export async function handleState(student: Student): Promise<Result> {
+  const gate = modeGate();
+  if (gate) return gate;
+  const d = getBuddyDeps();
+  const now = d.now();
+  const s = await d.store.snapshot(student.id);
+  const cutoff = expiredAt(now);
+  const gone = (createdAt: string, removed: string | null) => removed !== null || createdAt < cutoff;
+  return r(200, {
+    generation: s.generation,
+    cards: s.cards.map((c) => presentCard(c, now)),
+    conversations: s.conversations.map((c) => ({
+      id: c.id, cardId: c.cardId, packet: `${c.packetId}@${c.packetVersion}`, templateVersion: c.templateVersion,
+      mode: c.mode, purpose: c.purpose, headTurnId: c.headTurnId,
+      turns: s.turns.filter((t) => t.conversationId === c.id).map((t) => ({
+        id: t.id, actionId: t.actionId, seq: t.seq, role: t.role,
+        text: gone(t.createdAt, t.textRemovedAt) ? null : t.text, textRemoved: gone(t.createdAt, t.textRemovedAt),
+      })),
+    })),
+    actions: s.actions.map((a) => ({ id: a.id, conversationId: a.conversationId, state: a.state, outcome: a.outcome })),
+    facts: s.facts.map((f) => presentFact(f, cutoff)),
+  });
+}
+
+function presentCard(c: CardRow, now: Date) {
+  const removed = c.textRemovedAt !== null || c.createdAt < expiredAt(now);
+  return {
+    // a fingerprint hashes the wording, so it is withheld with it (review #7)
+    id: c.id, revision: c.revision, fingerprint: removed ? "removed" : c.fingerprint, basedOn: c.basedOn, fields: c.fields,
+    wording: removed ? null : c.wording, textRemoved: removed, createdAt: c.createdAt,
+  };
+}
+function presentFact(f: FactRow, cutoff: string) {
+  const removed = f.textRemovedAt !== null || f.createdAt < cutoff;
+  return {
+    id: f.id, kind: f.kind, cardId: f.cardId, conversationId: f.conversationId, data: f.data,
+    text: removed ? null : f.text, textRemoved: removed,
+  };
+}
+
+// ── teacher deletion (D4) ───────────────────────────────────────────────
+export async function handleTeacherDelete(teacherId: string, studentId: string, raw: unknown): Promise<Result> {
+  const parsed = DeleteBody.safeParse(raw);
+  if (!parsed.success) return r(400, { code: "INVALID_REQUEST" });
+  if (!/^[0-9a-f-]{36}$/i.test(studentId)) return r(400, { code: "INVALID_REQUEST" });
+  const d = getBuddyDeps();
+  // Not the teacher's student: the same answer as "no such student".
+  if (!(await d.teacherOwnsStudent(teacherId, studentId))) return r(404, { code: "STUDENT_NOT_FOUND" });
+  const t = parsed.data.target;
+  const res = await d.store.deleteText(studentId, { kind: t.kind, id: "id" in t ? t.id : null }, "teacher", iso(d.now()));
+  if (!res.found) return r(404, { code: "TARGET_NOT_FOUND" });
+  d.log({ event: "text-deleted", by: "teacher", targetKind: t.kind, generation: res.generation });
+  return r(200, { generation: res.generation });
+}

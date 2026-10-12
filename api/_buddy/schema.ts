@@ -1,0 +1,117 @@
+// Request bodies for the buddy routes. Every object is .strict(): a body that
+// carries anything else (client "history", assistant turns, system text,
+// source text, a client-computed hash) is rejected, never ignored (P19).
+import { z } from "zod";
+import { BUDDY_NAMES, CAPS, CRITERIA, JOB_TEMPLATES, ROLES, RULES } from "./content.js";
+
+/** Ids are normalised to lowercase, as Postgres stores them, so an exact
+ *  retry with uppercase ids still matches (review #9). */
+const uuid = z.string().uuid().transform((s) => s.toLowerCase());
+/** Postgres text/jsonb cannot hold NUL: refuse it as a 400, not a 500. */
+const noNul = (s: string) => !s.includes("\u0000");
+/** A generation the server could have issued (a 32-bit integer). */
+const Generation = z.number().int().min(0).max(2_147_483_647);
+/** One client UUID per child action (⟲R4); a retry reuses it. */
+const ActionKey = z.string().regex(/^[A-Za-z0-9-]{8,128}$/);
+
+export const TurnBody = z.object({
+  idempotencyKey: ActionKey,
+  conversationId: z.union([z.literal("new"), uuid]),
+  cardVersionId: uuid,
+  /** The opaque last-turn id the server gave this client; null for a new chat. */
+  expectedHistoryHead: uuid.nullable(),
+  message: z.string().trim().min(1).max(CAPS.question).refine(noNul),
+}).strict();
+export type TurnBodyT = z.infer<typeof TurnBody>;
+
+const RuleId = z.enum(RULES);
+
+export const CardBody = z.object({
+  id: uuid,
+  basedOn: uuid.nullable(),
+  baseGeneration: Generation,
+  fields: z.object({
+    name: z.enum(BUDDY_NAMES),
+    learnerLevel: z.union([z.literal(3), z.literal(4), z.literal(5)]),
+    role: z.enum(ROLES),
+    packetId: z.string().max(40),
+    packetVersion: z.string().max(20),
+    jobTemplate: z.enum(JOB_TEMPLATES),
+    criteria: z.array(z.enum(CRITERIA)).max(CRITERIA.length),
+    sentenceIds: z.array(z.string().regex(/^S\d{1,2}[A-Z]?$/)).max(20),
+    rules: z.record(RuleId, z.boolean()),
+  }).strict(),
+  wording: z.object({
+    job: z.string().trim().max(CAPS.jobWording).refine(noNul).nullable(),
+    rules: z.record(RuleId, z.string().trim().min(1).max(CAPS.ruleWording).refine(noNul)),
+  }).strict(),
+}).strict();
+export type CardBodyT = z.infer<typeof CardBody>;
+
+const OptionId = z.string().regex(/^[a-z0-9-]{1,40}$/);
+const Note = z.object({ text: z.string().trim().min(1).max(CAPS.note).refine(noNul) }).strict();
+
+export const FactBody = z.discriminatedUnion("kind", [
+  z.object({
+    id: uuid, kind: z.literal("note"), cardVersionId: uuid,
+    data: z.object({
+      noteKind: z.enum(["checklist", "uncertainty-wording", "release-checklist", "design-choice"]),
+      choices: z.array(OptionId).max(10),
+    }).strict(),
+    text: Note.nullable(),
+  }).strict(),
+  z.object({
+    id: uuid, kind: z.literal("check"), cardVersionId: uuid, conversationId: uuid,
+    data: z.object({
+      turnId: uuid,
+      verdict: z.enum(["supported", "contradicted", "not-in-notes"]),
+      sentenceIds: z.array(z.string().regex(/^S\d{1,2}[A-Z]?$/)).max(6),
+      reasonId: OptionId,
+    }).strict(),
+    text: z.object({
+      claim: z.string().min(1).max(CAPS.claim).refine(noNul),
+      reason: z.string().trim().min(1).max(CAPS.note).refine(noNul).optional(),
+    }).strict(),
+  }).strict(),
+  z.object({
+    id: uuid, kind: z.literal("test-run"), cardVersionId: uuid, conversationId: uuid,
+    data: z.object({
+      caseId: uuid,
+      results: z.array(z.object({ ruleId: RuleId, outcome: z.enum(["met", "violated", "not-observable"]) }).strict()).max(RULES.length),
+      operationalStatus: z.enum(["ok", "timeout", "rate-limited", "refused", "error"]),
+    }).strict(),
+    text: z.object({ spans: z.record(RuleId, z.string().min(1).max(CAPS.claim).refine(noNul)) }).strict().nullable(),
+  }).strict(),
+  z.object({
+    id: uuid, kind: z.literal("case"), cardVersionId: uuid,
+    data: z.object({
+      scenario: OptionId,
+      expectations: z.array(z.object({ ruleId: RuleId, expected: z.enum(["met", "violated"]) }).strict()).max(RULES.length),
+      writtenAt: z.number().int().min(0),
+    }).strict(),
+    text: z.null(),
+  }).strict(),
+  z.object({
+    id: uuid, kind: z.literal("observation"), cardVersionId: uuid, conversationId: uuid.optional(),
+    data: z.object({
+      /** D7: single user only. A classmate's use can never be claimed. */
+      who: z.literal("self-review"),
+      items: z.array(OptionId).max(10),
+      partial: z.boolean(),
+    }).strict(),
+    text: z.object({ note: z.string().trim().min(1).max(CAPS.note).refine(noNul) }).strict().nullable(),
+  }).strict(),
+]);
+export type FactBodyT = z.infer<typeof FactBody>;
+
+export const FactsBody = z.object({
+  baseGeneration: Generation,
+  facts: z.array(FactBody).min(1).max(20),
+}).strict();
+
+export const DeleteBody = z.object({
+  target: z.discriminatedUnion("kind", [
+    z.object({ kind: z.literal("all") }).strict(),
+    z.object({ kind: z.enum(["card", "conversation", "action", "fact"]), id: uuid }).strict(),
+  ]),
+}).strict();
