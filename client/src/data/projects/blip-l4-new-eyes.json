@@ -425,7 +425,7 @@
     {
       "id": "new-artist-claim",
       "title": "Check the Claim",
-      "stepType": "practice",
+      "stepType": "debug",
       "estimatedMinutes": 5,
       "track": "core",
       "conceptIds": [

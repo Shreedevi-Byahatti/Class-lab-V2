@@ -1270,18 +1270,17 @@
     {
       "id": "blip-l7-ghosts",
       "title": "Lesson 7 · Ghosts in Its Eyes",
-      "subtitle": "A mailbox rides the belt and Hatch calls it a robot, very close. Today you learn why it must answer, why sure is not right, and how to catch a ghost.",
+      "subtitle": "Can a close match still be the wrong answer? Check answers without trusting the bar, keep a Ghost Journal of wrong names, and write down an honest limit.",
       "ageBand": "3-5",
       "estimatedMinutes": 45,
       "thumbnail": "/tiny/blip/l7-ghost.jpg",
       "stage": "trainer",
       "sidebarMode": "stepFocus",
       "status": "published",
-      "taskCount": 12,
+      "taskCount": 9,
       "concepts": [
         "confidence-vs-correctness",
         "debugging",
-        "hallucination-mitigation",
         "training-data"
       ],
       "memberships": [
@@ -1298,18 +1297,18 @@
     {
       "id": "blip-l8-ghost-map",
       "title": "Lesson 8 · The Ghost Map",
-      "subtitle": "Every mistake Hatch makes, on one grid. Find the worst pair, fix it, check again, and write it all down before Drop Day.",
+      "subtitle": "How can a report show where My Hatch needs care? Map every result on one grid, open each mistake, and save a report for the version you have now.",
       "ageBand": "3-5",
       "estimatedMinutes": 45,
-      "thumbnail": "/tiny/blip/l8-map-eve.jpg",
+      "thumbnail": "/tiny/blip/hatch-l8-eve.jpg",
       "stage": "trainer",
       "sidebarMode": "stepFocus",
       "status": "published",
-      "taskCount": 11,
+      "taskCount": 9,
       "concepts": [
+        "debugging",
         "error-analysis",
-        "evaluation-metrics",
-        "generalization"
+        "evaluation-metrics"
       ],
       "memberships": [
         {
@@ -1325,23 +1324,18 @@
     {
       "id": "blip-l9-drop-day",
       "title": "Lesson 9 · Drop Day",
-      "subtitle": "Ship day. Visitors play with Hatch and try to fool it, and you explain every mistake from your Ghost Map. Works with a family member, or on your own.",
+      "subtitle": "Can you show what My Hatch does and explain its limits? A visitor tests it, you fix a stale exhibit, and you put together My Exhibit from your saved work.",
       "ageBand": "3-5",
       "estimatedMinutes": 45,
-      "thumbnail": "/tiny/blip/l9-doors-open.jpg",
+      "thumbnail": "/tiny/blip/hatch-l9-doors.jpg",
       "stage": "trainer",
       "sidebarMode": "stepFocus",
       "status": "published",
-      "taskCount": 11,
+      "taskCount": 9,
       "concepts": [
         "accuracy-testing",
-        "confidence-vs-correctness",
-        "dataset-bias",
-        "error-analysis",
-        "garbage-in-garbage-out",
-        "generalization",
-        "learning-from-examples",
-        "training-data"
+        "debugging",
+        "error-analysis"
       ],
       "memberships": [
         {

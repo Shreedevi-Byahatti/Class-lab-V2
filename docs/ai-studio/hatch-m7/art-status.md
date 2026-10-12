@@ -99,3 +99,51 @@ Suneet approved. Each still was opened next to the slide or beat that uses it.
   pig and flowers, and this Hatch has a mouth. Both broke the bar set in round 2
   (`cards-table` and `l3-tested` were replaced for the same reasons). Replaced by
   `hatch-l4-swap`. The old file stays on disk; nothing in L4-L6 uses it now.
+
+## 6. L7-L8 (batch 4)
+
+Seven new stills plus three repaints, about $1.50. Running total for the M7
+rebuild: about $5.40 of the ~$6 Suneet approved. L9 Drop Day is deferred (see
+`BACKLOG.md`), so it has no new art.
+
+| Where | Words | Still | Check |
+|---|---|---|---|
+| L7 slide 1, L7 thumbnail | "A mailbox comes down the belt." | `l7-ghost` (kept) | ✓ a mailbox drawing on the belt, Hatch with no mouth. |
+| L7 slide 2 | "You are the ghost hunter." | `hatch-l7-role` | ✓ Vik points at the mailbox card, Juno holds a blank notebook, Bo leans in. |
+| L7 slide 3 | "Can a close match still be the wrong answer?" | `hatch-l7-mission` | ✓ Hatch holds the mailbox over the robot bin; three bins only. |
+| L7 recap | ghosts written down | `hatch-l7-payoff` | ✓ Bo holds the notebook; mailbox and ball drawings on the table. |
+| L8 slide 1, L8 thumbnail | "Drop Day is tomorrow." A rival stand promises perfection. | `hatch-l8-eve` | ✓ blank sheet pinned up, a glowing trophy stand with no words. Minor: only two children; one is hard to tell apart. No child is named on this slide. |
+| L8 slide 2 | "You are the mapmaker." | `hatch-l8-role` | ✓ cards placed on a chalk grid, no numbers. |
+| L8 slide 3 | "How can a report show where My Hatch needs care?" | `hatch-l8-mission` | ✓ an empty 3 by 3 grid, no marks. |
+| L8 recap | a report you can trust | `hatch-l8-payoff` | ✓ a poster of pale squares, no numbers; Hatch matches the reference. |
+
+**Rejected and repainted:**
+- `hatch-l8-eve`, first paint: the rival stand had the word "RIVAL" on it.
+- `hatch-l8-eve`, second paint: no words, but Hatch was a different chrome
+  robot with orange eyes. The prompt now restates Hatch exactly; the third paint
+  matches.
+- `hatch-l8-payoff`, first paint: Hatch had a smiling mouth and a different
+  body. Repainted with the same restated description.
+
+**Not reused:** `l7-always-answer` and `l7-ghost-hunter` (Hatch with a mouth; the
+second child is not in the crew), `l8-map-eve` (a painted grid with digits). They
+stay on disk; no rebuilt lesson uses them.
+
+## 7. L9 Drop Day (the Module 7 capstone)
+
+Four new stills plus one repaint, about $0.75. Suneet raised the cap to ~$7.50
+for this lesson. Running total for the M7 rebuild: about $6.15.
+
+| Where | Words | Still | Check |
+|---|---|---|---|
+| L9 slide 1, L9 thumbnail | "Drop Day. The doors are open." | `hatch-l9-doors` | ✓ families come in; the crew and Hatch at their table; a poster of pale squares, no numbers. |
+| L9 slide 2 | "You are the presenter. A visitor tests My Hatch." | `hatch-l9-role` | ✓ a younger boy in a yellow raincoat shows Hatch a rocket; Vik with a clipboard, Bo watching. |
+| L9 slide 3 | "Can you show what My Hatch does, and explain its limits?" | `hatch-l9-mission` | ✓ Juno points at the poster for a grown-up visitor. |
+| L9 recap | the Eye earned, the Voice next | `hatch-l9-payoff` | ✓ the leftmost socket amber, the second just glowing purple; the crew relaxed after the fair. |
+
+**Rejected and repainted:** `hatch-l9-role`, first paint: the visitor had Juno's
+face and hair, so a child could read Juno as the visitor. The prompt now
+describes a visitor who looks like none of the crew.
+
+**Not reused:** `l9-doors-open` (Hatch with a smiling mouth). `l9-showrunner`
+and `l8-mapmaker` were considered but not needed.

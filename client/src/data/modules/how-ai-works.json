@@ -99,13 +99,13 @@
     {
       "n": 7,
       "title": "Ghosts in Its Eyes",
-      "concept": "Confidence vs Correctness",
-      "summary": "A mailbox it has never seen comes back robot, very close. It has to answer, so it answers, and it sounds sure. Bright is not the same as right, and that check never retires.",
+      "concept": "Close Match vs Correct Name",
+      "summary": "A mailbox Hatch was never taught comes back Robot, a close match with the wrong name. You check answers without trusting the bar, keep a Ghost Journal of wrong names, and write down one honest limit.",
       "objectives": [
-        "Tell how sure it sounds apart from whether it is right",
-        "Keep a Ghost Journal of sure, wrong answers",
-        "Build a Something Else class",
-        "Check a chatbot's sure answers the same way"
+        "Tell a close match apart from a correct name",
+        "Keep a Ghost Journal of wrong names and why",
+        "Fix wrong Something Else labels and recheck",
+        "Write an honest limit from evidence"
       ],
       "status": "open",
       "projectId": "blip-l7-ghosts"
@@ -114,12 +114,12 @@
       "n": 8,
       "title": "The Ghost Map",
       "concept": "Error Analysis",
-      "summary": "Every mistake Hatch makes, on one grid. Find the worst pair, repair it, check the whole grid again, and write your Ghost Map before Drop Day.",
+      "summary": "Every result from My Hatch on one grid. Open each mistake, decide whether to repair it, and save a report for the version you have now, with watch-outs your evidence supports.",
       "objectives": [
-        "Build a confusion grid from real results",
-        "Find the worst pair on it",
-        "Repair that pair and measure the change",
-        "Write watch-out lines from evidence"
+        "Read a confusion grid built from your own run",
+        "Trace a mistake back to its drawings",
+        "Make a report for one version, tray and run",
+        "Write watch-outs your evidence supports"
       ],
       "status": "open",
       "projectId": "blip-l8-ghost-map"
@@ -128,12 +128,12 @@
       "n": 9,
       "title": "Drop Day",
       "concept": "All eight, together",
-      "summary": "Ship day. Visitors play with Hatch and try to fool it, and any ghost that shows up gets explained from your Ghost Map, not hidden. Works with a family member, or on your own.",
+      "summary": "Drop Day. A visitor tests My Hatch, you fix a stale practice exhibit, and you put together My Exhibit: the version on display, a report that matches it, the visitor test and an honest limit. Works with a partner, or on your own with labelled practice drawings.",
       "objectives": [
-        "Check a machine before you show it",
-        "Run the show and explain every mistake",
-        "Answer the questions visitors really ask",
-        "Present your Ghost Map"
+        "Give an honest demo with a named test",
+        "Test My Hatch with a visitor without teaching it",
+        "Match a report to the version on display",
+        "Put together My Exhibit with its limits"
       ],
       "status": "open",
       "projectId": "blip-l9-drop-day"

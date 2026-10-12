@@ -33,7 +33,7 @@ import * as L from "@/lib/hatch/ledger";
 import { hatchRows } from "@/lib/hatch/resolve";
 import { runOnTestSet, judgeItem, judgmentAgrees } from "@/lib/hatch/model";
 import { hatchReport } from "@/lib/hatch/evidence";
-import { HATCH_CLASS_ORDER, emptyHatchLedger, type HatchLedger, type HatchBoardId, type HatchRunItem, type HatchArtist } from "@/lib/hatch/types";
+import { HATCH_CLASS_ORDER, emptyHatchLedger, type HatchLedger, type HatchBoardId, type HatchRunItem, type HatchArtist, type HatchNote } from "@/lib/hatch/types";
 import { BLIP_LESSON_IDS, type BlipCard } from "@/lib/blipCarry";
 import "./HatchStage.css";
 
@@ -79,10 +79,11 @@ const packCards = (id: string): PackCard[] => getPack(id)?.cards ?? [];
 
 /** Ask a PREPARED machine (a Lab or practice copy): examples are passed in,
  *  never read from the child's ledger. */
-function labAsk(cards: { id: string; label: string; px: Float32Array }[], px: Float32Array) {
-  const v = classify(cards.map((c) => makeExample(c.id, c.label, c.px, "pack")), ORDER, px, 1);
-  return v ? { answer: v.classId, nearestId: v.nearestId, word: matchWord(v.confidence) } : null;
+function labAsk(cards: { id: string; label: string; px: Float32Array }[], px: Float32Array, order: string[] = ORDER) {
+  const v = classify(cards.map((c) => makeExample(c.id, c.label, c.px, "pack")), order, px, 1);
+  return v ? { answer: v.classId, nearestId: v.nearestId, word: matchWord(v.confidence), closeness: v.confidence } : null;
 }
+const ORDER4 = [...ORDER, "else"];
 
 /** Every class My Hatch knows, so a card made in a later lesson still has its
  *  name when an earlier lesson (with fewer classes) shows it. */
@@ -90,6 +91,7 @@ const MODULE_CLASSES: HatchClass[] = [
   { id: "rocket", label: "Rocket", emoji: "🚀" },
   { id: "robot", label: "Robot", emoji: "🤖" },
   { id: "donut", label: "Donut", emoji: "🍩" },
+  { id: "else", label: "Something Else", emoji: "🧺" },
 ];
 const classOf = (classes: HatchClass[], id: string | null | undefined) => classes.find((c) => c.id === id) ?? MODULE_CLASSES.find((c) => c.id === id);
 function nameOf(classes: HatchClass[], id: string | null | undefined): string {
@@ -207,6 +209,12 @@ function Note({ tone = "info", children }: { tone?: "info" | "ok" | "warn"; chil
 }
 
 function Frame({ title, who, at, children, done, onAdvance }: { title: string; who: string; at: 0 | 1 | 2; children: ReactNode; done: boolean; onAdvance?: () => void }) {
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const wasDone = useRef(done);
+  useEffect(() => {
+    if (done && !wasDone.current && bodyRef.current) bodyRef.current.scrollTop = 0;
+    wasDone.current = done;
+  }, [done]);
   return (
     <div className="hb-board">
       <div className="hb-top">
@@ -214,7 +222,7 @@ function Frame({ title, who, at, children, done, onAdvance }: { title: string; w
         <Phases at={at} />
       </div>
       {/* Focusable so PageDown/arrow keys scroll a long board (it scrolls on its own since R2-03). */}
-      <div className="hb-body" tabIndex={0} role="region" aria-label={title}>{children}</div>
+      <div className="hb-body" ref={bodyRef} tabIndex={0} role="region" aria-label={title}>{children}</div>
       <div className="hb-foot">
         <span>{done ? "✓ Saved. You can move on." : "Finish the steps above to move on."}</span>
         {done && onAdvance && <button type="button" className="hb-next" onClick={onAdvance}>Next →</button>}
@@ -576,17 +584,25 @@ function LabelFix({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) {
   };
   const view = saved && !again;
   const sd = saved?.data as { before: typeof before; after: { check: NonNullable<ReturnType<typeof labAsk>>; control: NonNullable<ReturnType<typeof labAsk>> } } | undefined;
+  const wrongCard = cards.find((c) => c.tag === "mislabel")!;
   const at: 0 | 1 | 2 = view ? 2 : shown ? 1 : 0;
   return (
     <Frame title="Repair the practice copy" who="Practice copy. My Hatch is not changed here." at={at} done={done} onAdvance={onAdvance}>
       {view && sd ? (
         <>
+          <section className="hb-panel" data-testid="hb-label-fix-saved-evidence">
+            <h3>The card behind the wrong answer</h3>
+            <div className="hb-runrow">
+              <Thumb px={pxOfPack(wrongCard)} doodle={wrongCard.doodle} size={60} label="Teaching card whose name was wrong" />
+              <span>It is {nameOf(classes, wrongCard.classId)}. Its name changed from <strong>{nameOf(classes, start[wrongCard.id])}</strong> to <strong>{nameOf(classes, wrongCard.classId)}</strong>.</span>
+            </div>
+          </section>
           <div className="hb-compare">
             {(["before", "after"] as const).map((k) => (
               <div key={k} className="hb-side">
                 <h3>{k === "before" ? "Before the repair" : "After the repair"}</h3>
-                <p>Check drawing: <strong>{nameOf(classes, sd[k].check?.answer)}</strong></p>
-                <p>Control drawing: <strong>{nameOf(classes, sd[k].control?.answer)}</strong></p>
+                <div className="hb-runrow"><Thumb px={pxOfPack(check)} doodle={check.doodle} size={44} label="Rocket check drawing" /><span>Check: <strong>{nameOf(classes, sd[k].check?.answer)}</strong></span></div>
+                <div className="hb-runrow"><Thumb px={pxOfPack(control)} doodle={control.doodle} size={44} label="Robot control drawing" /><span>Control: <strong>{nameOf(classes, sd[k].control?.answer)}</strong></span></div>
               </div>
             ))}
           </div>
@@ -792,13 +808,27 @@ function Duplicate({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) {
     }
   };
   const sd = saved?.data as { removed: string; claim: number; before: NonNullable<ReturnType<typeof labAsk>>; after: NonNullable<ReturnType<typeof labAsk>> } | undefined;
+  const removedCard = shelf.find((c) => c.id === sd?.removed);
+  const keptTwin = removedCard && shelf.find((c) => c.id !== removedCard.id && packPixels(pxOfPack(c)) === packPixels(pxOfPack(removedCard)));
   const view = saved && !again;
   const at: 0 | 1 | 2 = view ? 2 : pair ? 1 : 0;
   return (
     <Frame title="Check the shelf's claim" who="Practice shelf. My Hatch is not changed here." at={at} done={done} onAdvance={onAdvance}>
       {view && sd ? (
         <>
-          <Note tone="ok">The shelf now says {sd.claim} different robot examples. The check drawing was {nameOf(classes, sd.before.answer)} before and {nameOf(classes, sd.after.answer)} after. The count changed. The answer did not have to.</Note>
+          <section className="hb-panel" data-testid="hb-dup-saved-evidence">
+            <h3>One drawing, two cards</h3>
+            <div className="hb-row">
+              {removedCard && <div className="hb-card"><Thumb px={pxOfPack(removedCard)} doodle={removedCard.doodle} size={64} label="The duplicate card removed" /><span className="hb-card-name">Removed copy</span></div>}
+              {keptTwin && <div className="hb-card"><Thumb px={pxOfPack(keptTwin)} doodle={keptTwin.doodle} size={64} label="The identical card kept" /><span className="hb-card-name">Same drawing kept</span></div>}
+            </div>
+            <p className="hb-hint">Two cards did not give Hatch two different robot forms.</p>
+          </section>
+          <div className="hb-compare">
+            <div className="hb-side"><h3>Before</h3><p>Shelf claim: <strong>{sd.claim + 1} different robots</strong></p><p>Check drawing: <strong>{nameOf(classes, sd.before.answer)}</strong></p></div>
+            <div className="hb-side"><h3>After removing the copy</h3><p>Honest count: <strong>{sd.claim} different robots</strong></p><p>Same check drawing: <strong>{nameOf(classes, sd.after.answer)}</strong></p></div>
+          </div>
+          <Note tone="ok">The count changed. The answer did not have to.</Note>
           <button type="button" className="hb-link" onClick={() => { setAgain(true); setPicked([]); setPair(null); setVerdict(null); setRemoved(null); setClaim(null); setRetest(null); }}>Do it again</button>
         </>
       ) : (
@@ -1398,7 +1428,31 @@ function ProvenanceFix({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void })
   return (
     <Frame title="Check the new-artist claim" who="Practice report from a prepared Hatch" at={at} done={done} onAdvance={onAdvance}>
       {data ? (
-        <Note tone="ok">The leaked drawing was swapped for an independent one. The score went from {data.before} of 3 to {data.after} of 3, and the report now says: “{data.claim}”.</Note>
+        <>
+          <section className="hb-panel" data-testid="hb-prov-saved-evidence">
+            <h3>Why the first report was misleading</h3>
+            <div className="hb-runrow">
+              <Thumb px={pxOfPack(source)} doodle={source.doodle} size={54} label="Original teaching card" />
+              <span>Teaching card</span><span aria-hidden>→</span>
+              <Thumb px={pxOfPack(leaked)} doodle={leaked.doodle} size={54} label="The cropped test drawing" />
+              <span>Its crop was counted as new.</span>
+            </div>
+          </section>
+          <div className="hb-compare">
+            {([{ title: "Before: one drawing leaked", rows: before }, { title: "After: independent replacement", rows: after }] as const).map(({ title, rows }) => (
+              <section className="hb-side" key={title}>
+                <h3>{title}</h3>
+                <div className="hb-rows">
+                  {rows.map(({ c, a }) => <div className="hb-runrow" key={c.id}>
+                    <Thumb px={pxOfPack(c)} doodle={c.doodle} size={44} label="Practice test drawing" />
+                    <span>It is {nameOf(classes, c.classId)} · said <strong>{nameOf(classes, a?.answer)}</strong></span>
+                  </div>)}
+                </div>
+              </section>
+            ))}
+          </div>
+          <Note tone="ok">The score changed from {data.before} of 3 to {data.after} of 3. Honest claim: “{data.claim}”.</Note>
+        </>
       ) : (
         <>
           <section className="hb-panel is-claim" data-testid="hb-prov-report">
@@ -1693,12 +1747,14 @@ function JunkFault({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) {
   const dirty = useMemo(() => toCopy(pack), []); // eslint-disable-line react-hooks/exhaustive-deps
   const clean = useMemo(() => toCopy(pack.filter((c) => c.tag !== "junk")), []); // eslint-disable-line react-hooks/exhaustive-deps
   const before = labAsk(dirty, pxOfPack(chk));
+  const beforeControl = labAsk(dirty, pxOfPack(ctl));
   const ACTIONS = [
     { id: "remove", label: "Take the junk card out", ok: true, why: "Yes. It is not a robot or anything else, so it does not belong in the copy." },
     { id: "rename", label: "Rename the junk card Rocket", ok: false, why: "It is not a rocket either. A wrong name might change the answer, but it hides the problem instead of fixing it." },
     { id: "more", label: "Add more rocket cards", ok: false, why: "More cards leave the junk in place. It can still be someone's closest example." },
   ];
   const done = !!saved;
+  const savedResult = saved?.data as { after: { check: string; control: string } } | undefined;
   useEffect(() => { ctx.report(done); }, [done, ctx]);
   const after = taught ? { check: labAsk(clean, pxOfPack(chk)), control: labAsk(clean, pxOfPack(ctl)) } : null;
   const save = () => {
@@ -1708,8 +1764,24 @@ function JunkFault({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) {
   const at: 0 | 1 | 2 = done ? 2 : shown ? 1 : 0;
   return (
     <Frame title="Find the junk" who="Practice copy. My Hatch is not changed here." at={at} done={done} onAdvance={onAdvance}>
-      {done ? (
-        <Note tone="ok">The junk card is out. The rocket now reads {nameOf(classes, (saved!.data as { after: { check: string } }).after.check)}, and the control robot still reads {nameOf(classes, (saved!.data as { after: { control: string } }).after.control)}.</Note>
+      {savedResult ? (
+        <>
+          <section className="hb-panel" data-testid="hb-junk-saved-evidence">
+            <h3>The cause you removed</h3>
+            <div className="hb-runrow"><Thumb px={pxOfPack(junk)} doodle={junk.doodle} size={60} label="Unrelated scribble in the practice copy" /><span>This scribble was filed under <strong>Robot</strong>. It is not a robot.</span></div>
+          </section>
+          <div className="hb-compare">
+            <section className="hb-side"><h3>Before: junk in the copy</h3>
+              <div className="hb-runrow"><Thumb px={pxOfPack(chk)} doodle={chk.doodle} size={44} label="Rocket check drawing" /><span>Rocket check: <strong>{nameOf(classes, before?.answer)}</strong></span></div>
+              <div className="hb-runrow"><Thumb px={pxOfPack(ctl)} doodle={ctl.doodle} size={44} label="Robot control drawing" /><span>Robot control: <strong>{nameOf(classes, beforeControl?.answer)}</strong></span></div>
+            </section>
+            <section className="hb-side"><h3>After: junk removed and retested</h3>
+              <div className="hb-runrow"><Thumb px={pxOfPack(chk)} doodle={chk.doodle} size={44} label="Same rocket check drawing" /><span>Same check: <strong>{nameOf(classes, savedResult.after.check)}</strong></span></div>
+              <div className="hb-runrow"><Thumb px={pxOfPack(ctl)} doodle={ctl.doodle} size={44} label="Same robot control drawing" /><span>Same control: <strong>{nameOf(classes, savedResult.after.control)}</strong></span></div>
+            </section>
+          </div>
+          <Note tone="ok">The rocket is fixed, and the control robot still reads Robot.</Note>
+        </>
       ) : (
         <>
           <Shelf title="Practice copy" who="prepared cards" classes={classes}
@@ -2015,7 +2087,7 @@ function StyleAudit({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) {
               {latest.id !== base.modelId && !world.stale && <RunPanel ctx={ctx} testSetId={set.id} modelId={latest.id} caption={`Run version ${modelNumber(world, latest.id)} on the SAME tray`} />}
             </section>
           )}
-          {!gap && !note && <Note tone="ok">No gap was seen on these drawings: both styles scored the same. That is an honest result to record.</Note>}
+          {!gap && <Note tone="info">No gap was seen on these drawings: both styles matched {Object.values(b)[0]?.m} of {Object.values(b)[0]?.t}. Equal results can still need improvement; they do not prove fairness for everyone.</Note>}
           {ready && (
             <section className="hb-panel">
               <span className="hb-label">Your audit note</span>
@@ -2061,9 +2133,21 @@ function DenominatorDashboard({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => 
   const at: 0 | 1 | 2 = done ? 2 : open ? 1 : 0;
   const right = (o: typeof shown) => Object.entries(o).map(([g, s]) => `${STYLE_NAME[g] ?? g}: ${s.m} right`).join(" · ");
   return (
-    <Frame title="Fix the dashboard" who="Practice dashboard from a prepared Hatch" at={at} done={done} onAdvance={onAdvance}>
+    <Frame title="Fix the dashboard" who="Another prepared case. Not My Hatch." at={at} done={done} onAdvance={onAdvance}>
       {done ? (
-        <Note tone="ok">Saved. The dashboard now says: “{(saved!.data as { conclusion: string }).conclusion}”.</Note>
+        <>
+          <section className="hb-panel" data-testid="hb-dash-saved-evidence">
+            <h3>Old dashboard: the missing numbers</h3>
+            <div className="hb-claimbar">“{right(shown)}. Equally good!”</div>
+            <GroupTable groups={shown} classes={classes} testId="hb-dash-saved-shown" />
+            <Note tone="warn">Both got two right, but different numbers were tested.</Note>
+          </section>
+          <section className="hb-panel">
+            <h3>Fresh check: four of each style</h3>
+            <GroupTable groups={fresh} classes={classes} testId="hb-dash-saved-fresh" />
+          </section>
+          <Note tone="ok">The repaired dashboard says: “{(saved!.data as { conclusion: string }).conclusion}”.</Note>
+        </>
       ) : (
         <>
           <section className="hb-panel is-claim" data-testid="hb-dash-claim">
@@ -2097,6 +2181,1131 @@ function DenominatorDashboard({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => 
   );
 }
 
+/* ─── L7 · Ghosts in Its Eyes ─────────────────────────────────────────────── */
+
+/** "What is it really?": the child's own read, before Hatch answers. */
+type Read = "rocket" | "robot" | "donut" | "else" | "unclear";
+const READS: { id: Read; label: string }[] = [
+  { id: "rocket", label: "🚀 Rocket" }, { id: "robot", label: "🤖 Robot" }, { id: "donut", label: "🍩 Donut" },
+  { id: "else", label: "🧺 None of these" }, { id: "unclear", label: "❔ Can't tell" },
+];
+const OBJECT_NAME: Record<string, string> = { mailbox: "mailbox", ball: "ball", house: "house", fridge: "fridge", tv: "TV", presents: "present", chair: "chair", lamp: "lamp", scribble: "scribble" };
+/** The correct read of a prepared card. A scribble nobody can name is
+ *  "can't tell", never "definitely something else". */
+const readOf = (c: PackCard): Read => (c.tag === "unclear" ? "unclear" : (c.classId as Read));
+
+/** Closeness to ONE stored example, shown as a bar. Never a percentage and
+ *  never "how sure": the plan forbids presenting similarity as confidence. */
+function ClosenessBar({ value, word }: { value: number; word: string }) {
+  return (
+    <span className="hb-close" title="How close this drawing is to its closest example">
+      <span className="hb-close-track" aria-hidden><span className="hb-close-fill" style={{ width: `${Math.round(Math.max(0, Math.min(1, value)) * 100)}%` }} /></span>
+      <span className="hb-close-word">{word} to its closest example</span>
+    </span>
+  );
+}
+
+function GhostTray({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) {
+  const { world, classes, taskId } = ctx;
+  const saved = savedLab(world, taskId, "ghost-tray");
+  const lab = packCards("hatch-l7-lab");
+  const belt = packCards("hatch-l7-ghosts");
+  const labCopy = useMemo(() => lab.map((c) => ({ id: c.id, label: c.classId, px: pxOfPack(c) })), []); // eslint-disable-line react-hooks/exhaustive-deps
+  const answers = useMemo(() => belt.map((c) => labAsk(labCopy, pxOfPack(c))), [labCopy]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [reads, setReads] = useState<Record<string, Read>>({});
+  const [ran, setRan] = useState(false);
+  const [judged, setJudged] = useState<Record<string, "matches" | "different" | "unclear">>({});
+  const [why, setWhy] = useState<string | null>(null);
+  const readOk = (c: PackCard) => reads[c.id] === readOf(c);
+  const allRead = belt.every(readOk);
+  const judgeOk = (c: PackCard, i: number) => {
+    const j = judged[c.id];
+    if (!j) return false;
+    if (readOf(c) === "unclear") return j === "unclear";
+    return j === (answers[i]?.answer === c.classId ? "matches" : "different");
+  };
+  const allJudged = ran && belt.every(judgeOk);
+  const mailbox = belt.findIndex((c) => c.kind === "mailbox");
+  const robot = belt.findIndex((c) => c.classId === "robot");
+  const WHY = [
+    { id: "closeness", label: "The bar shows how close it is to ONE example, not whether the name is right", ok: true, why: "Yes. A close match can still have the wrong name." },
+    { id: "long-right", label: "A long bar means the answer is right", ok: false, why: `Look at the ${OBJECT_NAME.mailbox}: a long bar, and the wrong name.` },
+    { id: "knows", label: "Lab Hatch knows mailboxes are robots", ok: false, why: "It was never taught mailboxes. It can only pick one of its three names." },
+  ];
+  const done = !!saved;
+  useEffect(() => { ctx.report(done); }, [done, ctx]);
+  const pickWhy = (id: string) => {
+    setWhy(id);
+    if (!WHY.find((w) => w.id === id)!.ok || !allJudged) return;
+    ctx.apply((l) => L.recordHatchLab(l, { taskId, kind: "ghost-tray", data: {
+      rows: belt.map((c, i) => ({ id: c.id, kind: c.kind, read: reads[c.id], answer: answers[i]?.answer ?? null, word: answers[i]?.word ?? null, closeness: answers[i]?.closeness ?? null, nearestId: answers[i]?.nearestId ?? null, judgment: judged[c.id] })),
+      reason: WHY.find((w) => w.id === id)!.label,
+    } }));
+  };
+  const at: 0 | 1 | 2 = done ? 2 : ran ? 1 : 0;
+  const sd = saved?.data as { rows: { id: string; kind: string; read: string; answer: string; word: string; closeness?: number | null; nearestId?: string | null; judgment: string }[]; reason: string } | undefined;
+  return (
+    <Frame title="Can a close match be wrong?" who="Lab Hatch: a prepared practice machine with three names" at={at} done={done} onAdvance={onAdvance}>
+      <Shelf title="Lab Hatch's examples" who="rockets, robots and donuts only" classes={classes}
+        cards={lab.map((c) => ({ id: c.id, px: pxOfPack(c), doodle: c.doodle, label: c.classId }))} testId="hb-ghost-lab" />
+      {done ? (
+        <section className="hb-panel" data-testid="hb-ghost-saved-belt">
+          <h3>Your six checks</h3>
+          <div className="hb-rows">
+            {sd!.rows.map((row, i) => {
+              const card = belt.find((c) => c.id === row.id)!;
+              const near = lab.find((c) => c.id === (row.nearestId ?? answers[i]?.nearestId));
+              return <div key={row.id} className="hb-runrow">
+                <Thumb px={pxOfPack(card)} doodle={card.doodle} size={44} />
+                <span>You said: <strong>{READS.find((r) => r.id === row.read)?.label}</strong></span>
+                <span>Hatch said: <strong>{nameOf(classes, row.answer)}</strong></span>
+                {(row.closeness != null || answers[i]) && <ClosenessBar value={row.closeness ?? answers[i]!.closeness} word={row.word} />}
+                {near && <div className="hb-near"><span>closest example</span><Thumb px={pxOfPack(near)} doodle={near.doodle} size={34} /></div>}
+                <span className={`hb-badge ${row.judgment === "different" ? "is-warn" : "is-ok"}`}>{row.judgment === "different" ? "Wrong name" : row.judgment === "unclear" ? "Not sure" : "Matches"}</span>
+              </div>;
+            })}
+          </div>
+          <Note tone="ok">Your reason: {sd!.reason}</Note>
+        </section>
+      ) : (
+        <section className="hb-panel" data-testid="hb-ghost-belt">
+          <h3>{ran ? "Now check each answer" : "Six cards on the belt. First say what each one really is."}</h3>
+          <div className="hb-rows">
+            {belt.map((c, i) => {
+              const a = answers[i];
+              const near = a ? lab.find((x) => x.id === a.nearestId) : undefined;
+              return (
+                <div key={c.id} className="hb-runrow" data-row={i}>
+                  <Thumb px={pxOfPack(c)} doodle={c.doodle} size={52} label={`Belt card ${i + 1}`} />
+                  {!ran ? (
+                    <div className="hb-col">
+                      <span className="hb-label">What is it really?</span>
+                      <div className="hb-row">
+                        {READS.map((r) => <Choice key={r.id} label={r.label} selected={reads[c.id] === r.id} verdict={reads[c.id] === r.id ? (r.id === readOf(c) ? "correct" : "wrong") : undefined} onClick={() => setReads((x) => ({ ...x, [c.id]: r.id }))} testId={`hb-ghost-read-${i}-${r.id}`} />)}
+                      </div>
+                      {reads[c.id] && !readOk(c) && <Note tone="warn">{readOf(c) === "unclear" ? "Nobody can tell what this is. “Can't tell” is the honest answer: do not file it as something it might not be." : c.classId === "else" ? `Look again: it is a ${OBJECT_NAME[c.kind ?? ""] ?? "thing"}, not a rocket, robot or donut.` : "Look again at its shape."}</Note>}
+                    </div>
+                  ) : (
+                    <>
+                      <div className="hb-col">
+                        <span>You said: <strong>{READS.find((r) => r.id === reads[c.id])?.label}</strong></span>
+                        <span>Lab Hatch said: <strong>{nameOf(classes, a?.answer)}</strong></span>
+                        {a && <ClosenessBar value={a.closeness} word={a.word} />}
+                      </div>
+                      {near && <div className="hb-near"><span>closest example</span><Thumb px={pxOfPack(near)} doodle={near.doodle} size={40} /></div>}
+                      <div className="hb-row">
+                        {(["matches", "different", "unclear"] as const).map((j) => (
+                          <Choice key={j} label={j === "matches" ? "Matches" : j === "different" ? "Wrong name" : "Not sure"} selected={judged[c.id] === j}
+                            verdict={judged[c.id] === j ? (judgeOk(c, i) ? "correct" : "wrong") : undefined}
+                            onClick={() => setJudged((x) => ({ ...x, [c.id]: j }))} testId={`hb-ghost-judge-${i}-${j}`} />
+                        ))}
+                      </div>
+                      {judged[c.id] && !judgeOk(c, i) && <Note tone="warn">{readOf(c) === "unclear" ? "You could not tell what it is, so you cannot say Hatch was right or wrong: not sure." : "Compare what you said it is with what Lab Hatch said, not the bar."}</Note>}
+                    </>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+          {!ran && <button type="button" className="hb-btn is-primary" disabled={!allRead} onClick={() => setRan(true)} data-testid="hb-ghost-run">Run Lab Hatch on all six</button>}
+          {allJudged && mailbox >= 0 && robot >= 0 && (
+            <div className="hb-col">
+              <span className="hb-label">The {OBJECT_NAME.mailbox} got a {answers[mailbox]?.word} bar and the wrong name. The robot got a {answers[robot]?.word} bar and the right name. Why?</span>
+              {WHY.map((w) => <Choice key={w.id} label={w.label} selected={why === w.id} verdict={why === w.id ? (w.ok ? "correct" : "wrong") : undefined} onClick={() => pickWhy(w.id)} testId={`hb-ghost-why-${w.id}`} />)}
+              {why && <Note tone={WHY.find((w) => w.id === why)!.ok ? "ok" : "warn"}>{WHY.find((w) => w.id === why)!.why}</Note>}
+            </div>
+          )}
+        </section>
+      )}
+    </Frame>
+  );
+}
+
+function ElseRepair({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) {
+  const { world, classes, taskId } = ctx;
+  const saved = savedLab(world, taskId, "else-repair");
+  const pack = packCards("hatch-l7-else-practice");
+  const [robotChk, otherChk] = packCards("hatch-l7-else-check");
+  const [moved, setMoved] = useState<string[]>([]);
+  const [refused, setRefused] = useState<string | null>(null);
+  const [taught, setTaught] = useState(false);
+  const [obs, setObs] = useState<string | null>(null);
+  const copy = (ids: string[]) => pack.map((c) => ({ id: c.id, label: ids.includes(c.id) ? "robot" : c.classId, px: pxOfPack(c) }));
+  const before = useMemo(() => ({ robot: labAsk(copy([]), pxOfPack(robotChk), ORDER4), other: labAsk(copy([]), pxOfPack(otherChk), ORDER4) }), []); // eslint-disable-line react-hooks/exhaustive-deps
+  const after = taught ? { robot: labAsk(copy(moved), pxOfPack(robotChk), ORDER4), other: labAsk(copy(moved), pxOfPack(otherChk), ORDER4) } : null;
+  const misfiled = pack.filter((c) => c.tag === "misfiled").map((c) => c.id);
+  const allMoved = misfiled.every((id) => moved.includes(id));
+  const otherName = OBJECT_NAME[otherChk.kind ?? ""] ?? "object";
+  const OBS = after ? [
+    { id: "both", label: `The robot now reads ${nameOf(classes, after.robot?.answer)}; the ${otherName} reads ${nameOf(classes, after.other?.answer)}`, ok: true, why: "Yes: both results, exactly as they came out." },
+    { id: "all-fixed", label: "Now every unknown object will land in Something Else", ok: false, why: `Look at the ${otherName}: the repair fixed the robots' names, not every object it has never seen.` },
+    { id: "robot-only", label: "The robot is fixed, so nothing else needs checking", ok: false, why: "A change can move other answers too. That is why the second drawing was checked." },
+  ] : [];
+  const tap = (id: string) => {
+    const c = pack.find((x) => x.id === id)!;
+    if (c.classId !== "else" || taught) return;
+    if (c.tag !== "misfiled") { setRefused(`That is a ${OBJECT_NAME[c.kind ?? ""] ?? "thing"}, not a robot. It belongs in Something Else.`); return; }
+    setRefused(null);
+    setMoved((m) => (m.includes(id) ? m.filter((x) => x !== id) : [...m, id]));
+  };
+  const done = !!saved;
+  useEffect(() => { ctx.report(done); }, [done, ctx]);
+  const pickObs = (id: string) => {
+    setObs(id);
+    if (!after || !OBS.find((o) => o.id === id)!.ok) return;
+    ctx.apply((l) => L.recordHatchLab(l, { taskId, kind: "else-repair", data: { moved, before: { robot: before.robot?.answer, other: before.other?.answer }, after: { robot: after.robot?.answer, other: after.other?.answer }, otherKind: otherChk.kind } }));
+  };
+  const shelves = (["rocket", "robot", "donut", "else"] as const).map((k) => ({ k, cards: pack.filter((c) => (moved.includes(c.id) ? "robot" : c.classId) === k) }));
+  const at: 0 | 1 | 2 = done ? 2 : moved.length ? 1 : 0;
+  const sd = saved?.data as { moved: string[]; before: { robot: string; other: string }; after: { robot: string; other: string }; otherKind: string } | undefined;
+  return (
+    <Frame title="Fix the Something Else shelf" who="Practice copy with four names. My Hatch is not changed here." at={at} done={done} onAdvance={onAdvance}>
+      <section className="hb-panel">
+        <div className="hb-runrow">
+          <Thumb px={pxOfPack(robotChk)} doodle={robotChk.doodle} size={52} label="The robot check drawing" />
+          <span>A clear robot. The practice copy says <strong>{nameOf(classes, before.robot?.answer)}</strong>.</span>
+        </div>
+      </section>
+      {done ? (
+        <section className="hb-panel" data-testid="hb-else-saved-compare">
+          <h3>Three robot examples moved out of Something Else</h3>
+          <div className="hb-mini">{pack.filter((c) => sd!.moved.includes(c.id)).map((c) => <span key={c.id} className="hb-minirow"><Thumb px={pxOfPack(c)} doodle={c.doodle} size={40} />Robot</span>)}</div>
+          <div className="hb-compare">
+            <div className="hb-side"><h3>Robot check</h3><Thumb px={pxOfPack(robotChk)} doodle={robotChk.doodle} size={48} /><p>Before: {nameOf(classes, sd!.before.robot)} · Now: <strong>{nameOf(classes, sd!.after.robot)}</strong></p></div>
+            <div className="hb-side"><h3>Outside object: a {OBJECT_NAME[sd!.otherKind] ?? sd!.otherKind}</h3><Thumb px={pxOfPack(otherChk)} doodle={otherChk.doodle} size={48} /><p>Before: {nameOf(classes, sd!.before.other)} · Now: <strong>{nameOf(classes, sd!.after.other)}</strong></p></div>
+          </div>
+          <Note tone="info">These are the two drawings you rechecked. The repair does not prove how every other drawing will behave.</Note>
+        </section>
+      ) : (
+        <>
+          {shelves.map(({ k, cards }) => (
+            <Shelf key={k} title={`${emojiOf(classes, k)} ${nameOf(classes, k)}`} who={k === "else" ? (taught ? "taught" : "tap a card that is really a robot") : ""} classes={classes} testId={`hb-else-shelf-${k}`}
+              cards={cards.map((c) => ({ id: c.id, px: pxOfPack(c), doodle: c.doodle, label: moved.includes(c.id) ? "robot" : c.classId, badge: moved.includes(c.id) ? "moved" : undefined, tone: moved.includes(c.id) ? "ok" as const : undefined }))}
+              onTap={k === "else" || k === "robot" ? tap : undefined} />
+          ))}
+          {refused && <Note tone="warn">{refused}</Note>}
+          {allMoved && !taught && <button type="button" className="hb-btn is-primary" onClick={() => setTaught(true)} data-testid="hb-else-teach">Teach the practice copy, then recheck a robot and an outside object</button>}
+          {after && (
+            <section className="hb-panel">
+              <div className="hb-compare">
+                <div className="hb-side"><h3>Robot check</h3><p>Before: {nameOf(classes, before.robot?.answer)} · Now: <strong>{nameOf(classes, after.robot?.answer)}</strong></p></div>
+                <div className="hb-side"><h3>Outside object: a {otherName}</h3><Thumb px={pxOfPack(otherChk)} doodle={otherChk.doodle} size={44} /><p>Now: <strong>{nameOf(classes, after.other?.answer)}</strong></p></div>
+              </div>
+              <span className="hb-label">What did the recheck show?</span>
+              <div className="hb-col">
+                {OBS.map((o) => <Choice key={o.id} label={o.label} selected={obs === o.id} verdict={obs === o.id ? (o.ok ? "correct" : "wrong") : undefined} onClick={() => pickObs(o.id)} testId={`hb-else-obs-${o.id}`} />)}
+              </div>
+              {obs && <Note tone={OBS.find((o) => o.id === obs)!.ok ? "ok" : "warn"}>{OBS.find((o) => o.id === obs)!.why}</Note>}
+            </section>
+          )}
+        </>
+      )}
+    </Frame>
+  );
+}
+
+/** Add prepared cards from a pack to My Hatch (teach or test), skipping any
+ *  already added by an earlier visit. Returns the card ids in pack order. */
+function addPrepared(ctx: Ctx, packId: string, intent: "teach" | "test", only?: (c: PackCard) => boolean): string[] {
+  const ids: string[] = [];
+  for (const c of packCards(packId).filter((x) => !only || only(x))) {
+    const have = [...ctx.world.cards.values()].find((x) => x.pack?.id === packId && x.pack.cardId === c.id && !x.removed && x.lessonId === ctx.lessonId);
+    if (have) { ids.push(have.id); continue; }
+    const r = ctx.apply((l, w) => L.addHatchCard(l, w, { source: "prepared", intent, label: c.classId, b64: packPixels(pxOfPack(c)), pack: { id: packId, cardId: c.id }, artist: "town-set" }));
+    if (r.ok) ids.push(r.id);
+  }
+  return ids;
+}
+const notesOf = (world: HatchWorld, taskId: string, kind: string) => world.notes.filter((n) => n.taskId === taskId && n.kind === kind);
+const objectOf = (world: HatchWorld, cardId: string) => {
+  const c = world.cards.get(cardId);
+  const p = c?.pack ? packCards(c.pack.id).find((x) => x.id === c.pack!.cardId) : undefined;
+  return p?.classId === "else" ? OBJECT_NAME[p.kind ?? ""] ?? "object" : null;
+};
+
+const JOURNAL_REASONS = [
+  { id: "close-example", label: "It looks close to one of its examples", ok: true },
+  { id: "never-taught", label: "It was never taught this kind of thing", ok: true },
+  { id: "only-its-names", label: "It can only pick one of its own names", ok: true },
+  { id: "careless", label: "Hatch was being careless", ok: false },
+];
+
+function MyGhosts({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) {
+  const { world, classes, taskId, lessonId } = ctx;
+  const latest = world.latestModel;
+  const set = lessonSet(world, lessonId, "check", "visitor objects");
+  const runs = set ? world.runs.filter((r) => r.testSetId === set.id && r.taskId === taskId) : [];
+  const base = runs[0];
+  const last = runs[runs.length - 1];
+  const journal = notesOf(world, taskId, "journal");
+  const limit = notesOf(world, taskId, "limit").filter((n) => n.modelId === latest?.id).slice(-1)[0];
+  const historicalLimit = notesOf(world, taskId, "limit").filter((n) => n.modelId === last?.modelId).slice(-1)[0];
+  const [reasonPick, setReasonPick] = useState<Record<string, string>>({});
+  const [skipElse, setSkipElse] = useState(false);
+  const [limitPick, setLimitPick] = useState<string | null>(null);
+  const [msg, setMsg] = useState<string | null>(null);
+  const elseTaught = !!latest && latest.classOrder.includes("else");
+  const wrongOf = (runId?: string) => world.runs.find((r) => r.id === runId)?.items.filter((i) => i.status === "scored" && i.predicted !== i.expected) ?? [];
+  const wrong = wrongOf(last?.id);
+  const journalled = (cardId: string) => journal.some((n) => n.runId === last?.id && n.cardId === cardId);
+  const reasonFits = (cardId: string, id: string) => {
+    const item = last?.items.find((i) => i.cardId === cardId);
+    if (!item) return false;
+    if (id === "close-example") return true;
+    if (id === "never-taught") return item.expected === "else";
+    return id === "only-its-names" && item.expected === "else" && !world.models.find((m) => m.id === last?.modelId)?.classOrder.includes("else");
+  };
+  const journalDone = !!last && wrong.every((w) => journalled(w.cardId));
+  const decidedElse = elseTaught || skipElse || runs.length > 1;
+  const covered = lessonTaught(world, lessonId).covered;
+  const done = !!last && last.modelId === latest?.id && journalDone && !!limit && covered;
+  useEffect(() => { ctx.report(done); }, [done, ctx]);
+
+  const getTray = () => {
+    const ids = addPrepared(ctx, "hatch-l7-visitors", "test");
+    if (ids.length !== packCards("hatch-l7-visitors").length) { setMsg("Some visitor objects could not be added."); return; }
+    const r = ctx.apply((l, w) => L.reserveHatchTestSet(l, w, { name: "visitor objects: a mailbox, a ball, a house and a robot", cardIds: ids }));
+    if (!r.ok) setMsg(r.reason);
+  };
+  const saveReason = (cardId: string, id: string) => {
+    setReasonPick((x) => ({ ...x, [cardId]: id }));
+    const reason = JOURNAL_REASONS.find((r) => r.id === id)!;
+    if (!reason.ok || !last || journalled(cardId) || !reasonFits(cardId, id)) return;
+    const item = last.items.find((i) => i.cardId === cardId)!;
+    const r = ctx.apply((l, w) => L.addHatchNote(l, w, { taskId, kind: "journal", runId: last.id, modelId: last.modelId, cardId, choice: id, data: { answer: item.predicted, expected: item.expected, judgment: item.judgment } }));
+    if (!r.ok) setMsg(r.reason);
+  };
+  const addElse = () => {
+    const ids = addPrepared(ctx, "hatch-l7-else-crate", "teach");
+    if (ids.length !== 4) { setMsg("The Something Else examples could not all be added."); return; }
+    const t = ctx.apply((l, w) => L.teachHatch(l, w, ORDER));
+    if (!t.ok) setMsg(t.reason);
+  };
+  const lastWrongObjects = wrong.map((w) => objectOf(world, w.cardId)).filter((x): x is string => !!x);
+  const LIMITS = [
+    ...(lastWrongObjects.length ? [{ id: "outside-named", label: `It gives things it was never taught one of its names, like the ${lastWrongObjects[0]}`, ok: true }] : []),
+    ...(elseTaught ? [{ id: "else-only-shown", label: "Something Else only covers kinds like the examples it was shown", ok: true }] : [{ id: "no-else", label: "It has no Something Else name, so it must pick rocket, robot or donut", ok: true }]),
+    { id: "small-tray", label: `It was checked on only ${set?.cardIds.length ?? 4} visitor drawings`, ok: true },
+    { id: "knows-all", label: "It now knows every object", ok: false },
+    { id: "never-wrong", label: "It is never wrong", ok: false },
+  ];
+  const pickLimit = (id: string) => {
+    setLimitPick(id);
+    if (!LIMITS.find((x) => x.id === id)!.ok || !latest) return;
+    const r = ctx.apply((l, w) => L.addHatchNote(l, w, { taskId, kind: "limit", modelId: latest.id, choice: id, data: { label: LIMITS.find((x) => x.id === id)!.label } }));
+    if (!r.ok) setMsg(r.reason);
+  };
+  const at: 0 | 1 | 2 = done ? 2 : base ? 1 : 0;
+  return (
+    <Frame title="My Ghost Journal" who="My Hatch on the visitor tray, including one robot" at={at} done={done} onAdvance={onAdvance}>
+      {!latest ? (
+        <Note tone="warn">My Hatch has no taught version on this screen yet. Teach it in an earlier lesson first. Nothing is replaced.</Note>
+      ) : !set ? (
+        <section className="hb-panel">
+          <h3>Get the visitor objects</h3>
+          <p className="hb-hint">A mailbox, a ball and a house (things My Hatch was never taught), and one robot. Prepared drawings from the town set.</p>
+          <button type="button" className="hb-btn is-primary" onClick={getTray} data-testid="hb-ghosts-tray">Get them and seal the tray</button>
+        </section>
+      ) : !base ? (
+        <RunPanel ctx={ctx} testSetId={set.id} modelId={latest.id} caption={`Test My Hatch version ${modelNumber(world, latest.id)} on the visitor objects`} />
+      ) : (
+        <>
+          {last.modelId !== latest.id && !world.stale && (
+            <RunPanel ctx={ctx} testSetId={set.id} modelId={latest.id} caption={`Run version ${modelNumber(world, latest.id)} on the SAME visitor objects`} />
+          )}
+          <ReportCard ctx={ctx} runId={last.id} title={`Visitor objects on version ${modelNumber(world, last.modelId)}`} />
+          {runs.length > 1 && (
+            <section className="hb-panel" data-testid="hb-ghosts-compare">
+              <h3>Same drawings, two versions</h3>
+              <div className="hb-rows">
+                {base.items.map((b) => {
+                  const a = last.items.find((x) => x.cardId === b.cardId);
+                  const c = world.cards.get(b.cardId);
+                  return (
+                    <div key={b.cardId} className="hb-runrow">
+                      {c && <Thumb px={pxOfB64(c.b64)} size={36} />}
+                      <span>It is a {objectOf(world, b.cardId) ?? nameOf(classes, b.expected).toLowerCase()}</span>
+                      <span>version {modelNumber(world, base.modelId)}: <strong>{nameOf(classes, b.predicted)}</strong></span>
+                      <span>version {modelNumber(world, last.modelId)}: <strong>{nameOf(classes, a?.predicted)}</strong></span>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+          {last.modelId !== latest.id && !world.stale && (
+            <>
+              <section className="hb-panel" data-testid="hb-ghosts-history">
+                <h3>Ghost Journal for version {modelNumber(world, last.modelId)} · history</h3>
+                {wrong.length ? wrong.map((w) => {
+                  const card = world.cards.get(w.cardId);
+                  const entry = journal.find((n) => n.runId === last.id && n.cardId === w.cardId);
+                  return <div key={w.cardId} className="hb-runrow">
+                    {card && <Thumb px={pxOfB64(card.b64)} size={40} />}
+                    <span>A {objectOf(world, w.cardId) ?? nameOf(classes, w.expected).toLowerCase()}, named <strong>{nameOf(classes, w.predicted)}</strong></span>
+                    {entry && <span>Why: {JOURNAL_REASONS.find((r) => r.id === entry.choice)?.label}</span>}
+                  </div>;
+                }) : <p className="hb-hint">Every scored visitor drawing matched on that version.</p>}
+                {historicalLimit && <p className="hb-hint">Limit: {(historicalLimit.data as { label: string }).label}</p>}
+                <p className="hb-hint">These were version {modelNumber(world, last.modelId)}'s results. A newer version needs its own check.</p>
+              </section>
+            </>
+          )}
+          {last.modelId === latest.id && (
+            <>
+              {wrong.length > 0 && (
+                <section className="hb-panel" data-testid="hb-ghosts-journal">
+                  <h3>Ghost Journal: why did it give these the wrong name?</h3>
+                  {wrong.map((w, i) => {
+                    const c = world.cards.get(w.cardId);
+                    return (
+                      <div key={w.cardId} className="hb-runrow">
+                        {c && <Thumb px={pxOfB64(c.b64)} size={40} />}
+                        <span>A {objectOf(world, w.cardId) ?? nameOf(classes, w.expected).toLowerCase()}, named <strong>{nameOf(classes, w.predicted)}</strong></span>
+                        {journalled(w.cardId) ? <span className="hb-badge is-ok">In the journal: {JOURNAL_REASONS.find((r) => r.id === journal.find((n) => n.runId === last.id && n.cardId === w.cardId)?.choice)?.label}</span> : (
+                          <div className="hb-row">
+                            {JOURNAL_REASONS.map((r) => <Choice key={r.id} label={r.label} selected={reasonPick[w.cardId] === r.id} verdict={reasonPick[w.cardId] === r.id ? (reasonFits(w.cardId, r.id) ? "correct" : "wrong") : undefined} onClick={() => saveReason(w.cardId, r.id)} testId={`hb-ghosts-why-${i}-${r.id}`} />)}
+                          </div>
+                        )}
+                        {reasonPick[w.cardId] === "careless" && <Note tone="warn">Hatch has no feelings or effort. It compared shapes and picked the closest example's name.</Note>}
+                        {reasonPick[w.cardId] && reasonPick[w.cardId] !== "careless" && !reasonFits(w.cardId, reasonPick[w.cardId]) && <Note tone="warn">That reason does not explain this card. Check the drawing and this version's names.</Note>}
+                      </div>
+                    );
+                  })}
+                </section>
+              )}
+              {wrong.length === 0 && <Note tone="ok">Every scored visitor drawing matched on this version. That is a real result, and it is still only {set.cardIds.length} drawings.</Note>}
+              {journalDone && !decidedElse && (
+                <section className="hb-panel" data-testid="hb-ghosts-else">
+                  <h3>Optional: try a Something Else name</h3>
+                  <p className="hb-hint">Add four clearly labelled Something Else examples (a fridge, a TV, a present and a chair) and teach. That makes a new version with four names. Then test the SAME visitor objects again.</p>
+                  <div className="hb-row">
+                    <button type="button" className="hb-btn is-primary" onClick={addElse} data-testid="hb-ghosts-add-else">Add them and teach</button>
+                    <button type="button" className="hb-link" onClick={() => setSkipElse(true)} data-testid="hb-ghosts-skip-else">Keep My Hatch as it is</button>
+                  </div>
+                </section>
+              )}
+              {journalDone && decidedElse && (
+                <section className="hb-panel" data-testid="hb-ghosts-limit">
+                  <span className="hb-label">One honest limit of version {modelNumber(world, latest.id)}</span>
+                  {limit ? <Note tone="ok">Saved: “{(limit.data as { label: string }).label}”.</Note> : (
+                    <div className="hb-col">
+                      {LIMITS.map((x) => <Choice key={x.id} label={x.label} selected={limitPick === x.id} verdict={limitPick === x.id ? (x.ok ? "correct" : "wrong") : undefined} onClick={() => pickLimit(x.id)} testId={`hb-ghosts-limit-${x.id}`} />)}
+                    </div>
+                  )}
+                  {limitPick && !LIMITS.find((x) => x.id === limitPick)!.ok && <Note tone="warn">Your evidence does not show that. A limit says what it can still get wrong.</Note>}
+                </section>
+              )}
+            </>
+          )}
+        </>
+      )}
+      {msg && <Note tone="warn">{msg}</Note>}
+    </Frame>
+  );
+}
+
+/* ─── L8 · The Ghost Map ──────────────────────────────────────────────────── */
+
+type Cell = { intended: string; predicted: string; ids: string[] };
+/** Scored rows only: unclear and no-answer rows are counted beside the grid. */
+function gridOf(world: HatchWorld, runId: string | undefined) {
+  const run = world.runs.find((r) => r.id === runId);
+  const model = run ? world.models.find((m) => m.id === run.modelId) : undefined;
+  const cols = model?.classOrder ?? ORDER;
+  const rows = [...ORDER, "else"];
+  const cells: Record<string, Cell> = {};
+  for (const it of run?.items ?? []) {
+    if (it.status !== "scored" || !it.predicted) continue;
+    const k = `${it.expected}>${it.predicted}`;
+    (cells[k] ??= { intended: it.expected, predicted: it.predicted, ids: [] }).ids.push(it.cardId);
+  }
+  const off = Object.values(cells).filter((c) => c.intended !== c.predicted).sort((a, b) => b.ids.length - a.ids.length);
+  return { run, cols, rows, cells, off, unclear: (run?.items ?? []).filter((i) => i.status !== "scored").length };
+}
+
+function Grid({ ctx, runId, opened, onOpen, testId }: { ctx: Ctx; runId: string; opened?: string[]; onOpen?: (k: string) => void; testId: string }) {
+  const { world, classes } = ctx;
+  const g = gridOf(world, runId);
+  const [show, setShow] = useState<string | null>(null);
+  const cell = show ? g.cells[show] : undefined;
+  return (
+    <div className="hb-grid-wrap" data-testid={testId}>
+      <table className="hb-grid">
+        <thead><tr><th scope="col">It is ↓ · Hatch said →</th>{g.cols.map((c) => <th key={c} scope="col">{emojiOf(classes, c)} {nameOf(classes, c)}</th>)}</tr></thead>
+        <tbody>
+          {g.rows.map((r) => (
+            <tr key={r}>
+              <th scope="row">{emojiOf(classes, r)} {nameOf(classes, r)}</th>
+              {g.cols.map((c) => {
+                const k = `${r}>${c}`;
+                const n = g.cells[k]?.ids.length ?? 0;
+                return (
+                  <td key={c} className={`${r === c ? "is-diag" : n ? "is-off" : ""} ${opened?.includes(k) ? "is-opened" : ""}`}>
+                    {n ? <button type="button" className="hb-cell" onClick={() => { setShow(k); onOpen?.(k); }} data-testid={`hb-cell-${r}-${c}`} aria-label={`${n} drawing${n === 1 ? "" : "s"} that ${n === 1 ? "is" : "are"} ${nameOf(classes, r)}, named ${nameOf(classes, c)}`}>{n}</button> : <span className="hb-cell-zero">0</span>}
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {g.unclear > 0 && <p className="hb-hint" data-testid={`${testId}-unclear`}>Not in the grid: {g.unclear} marked not sure.</p>}
+      {cell && (
+        <div className="hb-cellshow" data-testid={`${testId}-cell`}>
+          <strong>{nameOf(classes, cell.intended)}, named {nameOf(classes, cell.predicted)}:</strong>
+          {cell.ids.map((id) => { const c = world.cards.get(id); return c ? <Thumb key={id} px={pxOfB64(c.b64)} size={40} /> : null; })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+const MAP_SET = "Ghost Map tray";
+function GridRun({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) {
+  const { world, classes, taskId, lessonId } = ctx;
+  const latest = world.latestModel;
+  const set = lessonSet(world, lessonId, "check", MAP_SET);
+  const run = set ? world.runs.filter((r) => r.testSetId === set.id && r.taskId === taskId).slice(-1)[0] : undefined;
+  const read = notesOf(world, taskId, "grid-read").filter((n) => n.runId === run?.id).slice(-1)[0];
+  const [opened, setOpened] = useState<string[]>([]);
+  const [pick, setPick] = useState<string | null>(null);
+  const [msg, setMsg] = useState<string | null>(null);
+  const g = gridOf(world, run?.id);
+  const allOpened = g.off.every((c) => opened.includes(`${c.intended}>${c.predicted}`));
+  const worst = g.off[0];
+  const diagOpened = opened.some((k) => { const [a, b] = k.split(">"); return a === b; });
+  const name = (id: string) => nameOf(classes, id).toLowerCase();
+  const EXPLAIN = worst ? (worst.intended === "else" ? [
+    { id: "never-taught", label: `It was never taught these objects, so it gave them its closest name: ${name(worst.predicted)}`, ok: true },
+    { id: "labels-wrong", label: "The drawings were labelled wrong", ok: false, why: "Their names were fixed before the run. They really are outside objects." },
+    { id: "grid-guess", label: "The grid guessed these itself", ok: false, why: "The grid only counts what Hatch answered. It makes no guesses." },
+  ] : [
+    { id: "closer-example", label: `Some ${name(worst.intended)} drawings sit closer to a ${name(worst.predicted)} example than to any ${name(worst.intended)} example`, ok: true },
+    { id: "prefers", label: `Hatch likes ${name(worst.predicted)}s more`, ok: false, why: "Hatch has no likes. It names the closest example." },
+    { id: "grid-guess", label: "The grid guessed these itself", ok: false, why: "The grid only counts what Hatch answered. It makes no guesses." },
+  ]) : [
+    { id: "sample", label: `Every scored drawing matched, but only ${run?.items.length ?? 9} drawings were tested`, ok: true },
+    { id: "perfect", label: "It will never make a mistake", ok: false, why: "Nine drawings cannot show never. Say what was tested." },
+  ];
+  const ready = !!run && (worst ? allOpened : diagOpened);
+  const covered = lessonTaught(world, lessonId).covered;
+  const done = !!read && covered;
+  useEffect(() => { ctx.report(done); }, [done, ctx]);
+  const getTray = () => {
+    const ids = addPrepared(ctx, "hatch-l8-map", "test");
+    if (ids.length !== 9) { setMsg("Some drawings could not be added: a drawing that is already a teaching card cannot be a fair test."); return; }
+    const r = ctx.apply((l, w) => L.reserveHatchTestSet(l, w, { name: `${MAP_SET}: 2 rockets, 2 robots, 2 donuts and 3 outside objects (town set)`, cardIds: ids }));
+    if (!r.ok) setMsg(r.reason);
+  };
+  const choose = (id: string) => {
+    setPick(id);
+    const e = EXPLAIN.find((x) => x.id === id)!;
+    if (!e.ok || !run || !ready) return;
+    const r = ctx.apply((l, w) => L.addHatchNote(l, w, { taskId, kind: "grid-read", runId: run.id, modelId: run.modelId, choice: id, data: { cell: worst ? `${worst.intended}>${worst.predicted}` : opened.find((k) => { const [a, b] = k.split(">"); return a === b; }), label: e.label } }));
+    if (!r.ok) setMsg(r.reason);
+  };
+  const at: 0 | 1 | 2 = done ? 2 : run ? 1 : 0;
+  return (
+    <Frame title="Run the Ghost Map" who="My Hatch on a named tray: where does it get confused?" at={at} done={done} onAdvance={onAdvance}>
+      {!latest ? (
+        <Note tone="warn">My Hatch has no taught version on this screen yet. Teach it in an earlier lesson first. Nothing is replaced.</Note>
+      ) : !set ? (
+        <section className="hb-panel">
+          <h3>Get the Ghost Map tray</h3>
+          <p className="hb-hint">Nine prepared drawings from the town set: 2 rockets, 2 robots, 2 donuts, and a mailbox, a ball and a house. None of them is one of My Hatch's teaching cards.</p>
+          <button type="button" className="hb-btn is-primary" onClick={getTray} data-testid="hb-map-tray">Get the tray and seal it</button>
+        </section>
+      ) : !run ? (
+        <RunPanel ctx={ctx} testSetId={set.id} modelId={latest.id} caption={`Test My Hatch version ${modelNumber(world, latest.id)} on the Ghost Map tray`} />
+      ) : (
+        <>
+          <section className="hb-panel">
+            <h3>Version {modelNumber(world, run.modelId)} on the {MAP_SET} · {hatchReport(world, run.id)?.matched} of {hatchReport(world, run.id)?.tested} on the diagonal</h3>
+            <p className="hb-hint">{worst ? "Open every number off the diagonal (the shaded squares) to see its drawings." : "Every scored drawing is on the diagonal. Open one diagonal number to see its drawings."}</p>
+            <Grid ctx={ctx} runId={run.id} opened={opened} onOpen={(k) => setOpened((o) => (o.includes(k) ? o : [...o, k]))} testId="hb-map-grid" />
+          </section>
+          {read ? <Note tone="ok">Saved: “{(read.data as { label: string }).label}”.</Note> : ready && (
+            <section className="hb-panel">
+              <span className="hb-label">{worst ? `${g.off[1] && g.off[1].ids.length === worst.ids.length ? "One of the biggest numbers off the diagonal" : "The biggest number off the diagonal"}: ${worst.ids.length} ${worst.intended === "else" ? "outside object" : name(worst.intended)}${worst.ids.length === 1 ? "" : "s"} named ${name(worst.predicted)}. Why?` : "What can you say?"}</span>
+              <div className="hb-col">
+                {EXPLAIN.map((e) => <Choice key={e.id} label={e.label} selected={pick === e.id} verdict={pick === e.id ? (e.ok ? "correct" : "wrong") : undefined} onClick={() => choose(e.id)} testId={`hb-map-why-${e.id}`} />)}
+              </div>
+              {pick && !EXPLAIN.find((e) => e.id === pick)!.ok && <Note tone="warn">{(EXPLAIN.find((e) => e.id === pick) as { why?: string }).why}</Note>}
+            </section>
+          )}
+          {latest.id !== run.modelId && <Note tone="info">My Hatch is now version {modelNumber(world, latest.id)}. This map describes version {modelNumber(world, run.modelId)}: it is history now.</Note>}
+        </>
+      )}
+      {msg && <Note tone="warn">{msg}</Note>}
+    </Frame>
+  );
+}
+
+const WATCH_FALSE = [
+  { id: "every-drawing", label: "It works on every drawing" },
+  { id: "never-confused", label: "It never mixes up any names" },
+];
+/** Watch-outs a run's grid SUPPORTS, and the full list with two it does not.
+ *  Shared by the L8 report and the L9 exhibit, so both judge the same way. */
+function watchOptionsFor(world: HatchWorld, runId: string | undefined, classes: HatchClass[]) {
+  const rg = gridOf(world, runId);
+  const run = world.runs.find((r) => r.id === runId);
+  const model = run ? world.models.find((m) => m.id === run.modelId) : undefined;
+  const name = (id: string) => nameOf(classes, id).toLowerCase();
+  const supported = [
+    ...rg.off.map((c) => ({ id: `cell:${c.intended}>${c.predicted}`, label: c.intended === "else" ? `Things it was never taught can be named ${name(c.predicted)}` : `${nameOf(classes, c.intended)} drawings can be named ${name(c.predicted)}` })),
+    { id: "small-tray", label: `Tested on only ${run?.items.length ?? 9} prepared drawings` },
+    ...(model && !model.classOrder.includes("else") ? [{ id: "no-else", label: "It has no Something Else name: outside objects get one of its three names" }] : []),
+  ];
+  const all = [...supported, ...WATCH_FALSE.filter((f) => !(f.id === "never-confused" && rg.off.length === 0))];
+  return { supported, all };
+}
+function MyReport({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) {
+  const { world, classes, taskId, lessonId } = ctx;
+  const latest = world.latestModel;
+  const mapSet = lessonSet(world, lessonId, "check", MAP_SET);
+  const freshSet = lessonSet(world, lessonId, "fresh", "fresh tray");
+  const mapRuns = mapSet ? world.runs.filter((r) => r.testSetId === mapSet.id) : [];
+  const base = mapRuns[0];
+  const g = gridOf(world, base?.id);
+  const worst = g.off[0];
+  const [decision, setDecision] = useState<"repair" | "keep" | null>(null);
+  const [watch, setWatch] = useState<string[]>([]);
+  const [msg, setMsg] = useState<string | null>(null);
+  const reports = notesOf(world, taskId, "report");
+  const current = reports.filter((n) => n.modelId === latest?.id).slice(-1)[0];
+  const history = reports.filter((n) => n !== current);
+  const repaired = !!base && !!latest && latest.id !== base.modelId;
+  const mapNow = latest ? mapRuns.filter((r) => r.modelId === latest.id).slice(-1)[0] : undefined;
+  const freshNow = latest && freshSet ? world.runs.filter((r) => r.testSetId === freshSet.id && r.modelId === latest.id).slice(-1)[0] : undefined;
+  // The report's run: a fresh-tray run after a repair (the map tray is
+  // familiar now), or the map run when the version is unchanged.
+  const reportRun = repaired ? freshNow : mapNow;
+  const name = (id: string) => nameOf(classes, id).toLowerCase();
+  const { supported, all: WATCH } = watchOptionsFor(world, reportRun?.id, classes);
+  const watchOk = watch.length === 2 && watch.every((w) => supported.some((s) => s.id === w));
+  const covered = lessonTaught(world, lessonId).covered;
+  const done = !!current && covered;
+  useEffect(() => { ctx.report(done); }, [done, ctx]);
+  const repair = () => {
+    if (!worst) return;
+    const ids = addPrepared(ctx, "hatch-l8-crate", "teach", (c) => c.classId === worst.intended);
+    if (ids.length !== 2) { setMsg("The repair examples could not be added."); return; }
+    const t = ctx.apply((l, w) => L.teachHatch(l, w, ORDER));
+    if (!t.ok) setMsg(t.reason);
+  };
+  const getFresh = () => {
+    const ids = addPrepared(ctx, "hatch-l8-fresh", "test");
+    if (ids.length !== 9) { setMsg("Some fresh drawings could not be added."); return; }
+    const r = ctx.apply((l, w) => L.reserveHatchTestSet(l, w, { name: "fresh tray: 9 new town-set drawings, the same mix", cardIds: ids, role: "fresh" }));
+    if (!r.ok) setMsg(r.reason);
+  };
+  const toggle = (id: string) => setWatch((w) => (w.includes(id) ? w.filter((x) => x !== id) : w.length >= 2 ? [w[1], id] : [...w, id]));
+  const save = () => {
+    if (!reportRun || !latest || !watchOk) return;
+    const r = ctx.apply((l, w) => L.addHatchNote(l, w, { taskId, kind: "report", modelId: latest.id, testSetId: reportRun.testSetId, runId: reportRun.id, choice: repaired ? "repair" : "keep", choices: watch, data: { labels: watch.map((id) => WATCH.find((x) => x.id === id)!.label), matched: hatchReport(world, reportRun.id)?.matched, tested: hatchReport(world, reportRun.id)?.tested } }));
+    if (!r.ok) setMsg(r.reason);
+  };
+  const v = (id?: string) => (id ? modelNumber(world, id) : 0);
+  const at: 0 | 1 | 2 = done ? 2 : decision || repaired ? 1 : 0;
+  return (
+    <Frame title="Make my report" who="My Hatch: one version, one named tray, one run" at={at} done={done} onAdvance={onAdvance}>
+      {!latest || !base ? (
+        <Note tone="warn">This report needs your Ghost Map run. Go back to “Run the Ghost Map” first.</Note>
+      ) : (
+        <>
+          {current ? (
+            <section className="hb-report hb-report-current" data-testid="hb-report-current">
+              <header><strong>Current report · My Hatch version {v(current.modelId)}</strong><span>{world.testSets.find((t) => t.id === current.testSetId)?.name.split(":")[0]}</span></header>
+              <p className="hb-score"><strong>{String((current.data as { matched: number }).matched)}</strong> out of <strong>{String((current.data as { tested: number }).tested)}</strong> matched</p>
+              <Grid ctx={ctx} runId={current.runId!} testId="hb-report-grid" />
+              <ul className="hb-watch">{((current.data as { labels: string[] }).labels).map((l) => <li key={l}><strong>Watch out:</strong> {l}</li>)}</ul>
+            </section>
+          ) : (
+            <>
+              {!repaired && !decision && (
+                <section className="hb-panel">
+                  <h3>Version {v(base.modelId)} on the Ghost Map tray: {hatchReport(world, base.id)?.matched} of {hatchReport(world, base.id)?.tested} matched</h3>
+                  <Grid ctx={ctx} runId={base.id} testId="hb-report-base" />
+                  <span className="hb-label">Repair the biggest confusion, or keep My Hatch as it is?</span>
+                  <div className="hb-row">
+                    {worst && <Choice label={`Repair: add two ${worst.intended === "else" ? "Something Else" : name(worst.intended)} examples`} selected={false} onClick={() => setDecision("repair")} testId="hb-report-repair" />}
+                    <Choice label="Keep My Hatch as it is" selected={false} onClick={() => setDecision("keep")} testId="hb-report-keep" />
+                  </div>
+                </section>
+              )}
+              {decision === "repair" && !repaired && (
+                <section className="hb-panel">
+                  <p className="hb-hint">Adds two prepared {worst?.intended === "else" ? "Something Else" : name(worst?.intended ?? "")} examples to My Hatch and teaches a new version. The Ghost Map tray stays exactly the same.</p>
+                  <button type="button" className="hb-btn is-primary" onClick={repair} data-testid="hb-report-teach">Add them and teach</button>
+                </section>
+              )}
+              {repaired && !mapNow && !world.stale && <RunPanel ctx={ctx} testSetId={mapSet!.id} modelId={latest.id} caption={`Repair check: version ${v(latest.id)} on the SAME Ghost Map tray`} />}
+              {repaired && mapNow && (
+                <section className="hb-panel" data-testid="hb-report-compare">
+                  <h3>Same tray, item by item</h3>
+                  <div className="hb-rows">
+                    {base.items.map((b) => {
+                      const a = mapNow.items.find((x) => x.cardId === b.cardId);
+                      const c = world.cards.get(b.cardId);
+                      const changed = a?.predicted !== b.predicted;
+                      return (
+                        <div key={b.cardId} className="hb-runrow">
+                          {c && <Thumb px={pxOfB64(c.b64)} size={34} />}
+                          <span>It is {nameOf(classes, b.expected)}</span>
+                          <span>version {v(base.modelId)}: <strong>{nameOf(classes, b.predicted)}</strong></span>
+                          <span>version {v(mapNow.modelId)}: <strong>{nameOf(classes, a?.predicted)}</strong></span>
+                          {changed && <span className="hb-badge is-warn">changed</span>}
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <Note tone="info">This tray guided the repair, so this is a repair check, not a fresh test. Check fresh drawings next.</Note>
+                </section>
+              )}
+              {repaired && mapNow && !freshSet && (
+                <section className="hb-panel">
+                  <h3>A separately reserved fresh tray</h3>
+                  <button type="button" className="hb-btn is-primary" onClick={getFresh} data-testid="hb-report-fresh">Get nine new drawings and seal them</button>
+                </section>
+              )}
+              {/* Repair check first, then fresh: after a later lesson teaches a
+                  new version, only one run is offered at a time. */}
+              {repaired && mapNow && freshSet && !freshNow && <RunPanel ctx={ctx} testSetId={freshSet.id} modelId={latest.id} caption={`Version ${v(latest.id)} on the fresh tray`} />}
+              {reportRun && (
+                <section className="hb-panel" data-testid="hb-report-draft">
+                  <h3>Your report: version {v(reportRun.modelId)}, {repaired ? "fresh tray" : "Ghost Map tray"}: {hatchReport(world, reportRun.id)?.matched} of {hatchReport(world, reportRun.id)?.tested} matched</h3>
+                  <Grid ctx={ctx} runId={reportRun.id} testId="hb-report-draft-grid" />
+                  <span className="hb-label">Choose TWO watch-outs your evidence supports</span>
+                  <div className="hb-col">
+                    {WATCH.map((w) => {
+                      const sel = watch.includes(w.id);
+                      const ok = supported.some((s) => s.id === w.id);
+                      return <Choice key={w.id} label={w.label} selected={sel} verdict={sel ? (ok ? "correct" : "wrong") : undefined} onClick={() => toggle(w.id)} testId={`hb-report-watch-${w.id.replace(/[^a-z-]/g, "-")}`} />;
+                    })}
+                  </div>
+                  {watch.some((w) => !supported.some((s) => s.id === w)) && <Note tone="warn">Your grid does not show that. A watch-out must come from your saved results.</Note>}
+                  <button type="button" className="hb-btn is-primary" disabled={!watchOk} onClick={save} data-testid="hb-report-save">Save the report for version {v(reportRun.modelId)}</button>
+                </section>
+              )}
+            </>
+          )}
+          {history.length > 0 && (
+            <section className="hb-panel" data-testid="hb-report-history">
+              <h3>Earlier reports (history)</h3>
+              {history.map((n) => {
+                const d = n.data as { matched: number; tested: number; labels: string[] };
+                return <div key={n.id} className="hb-report hb-report-history-item">
+                  <header><strong>Version {v(n.modelId)} · history</strong><span>{world.testSets.find((t) => t.id === n.testSetId)?.name.split(":")[0]}</span></header>
+                  <p className="hb-score"><strong>{d.matched}</strong> out of <strong>{d.tested}</strong> matched</p>
+                  {n.runId && <Grid ctx={ctx} runId={n.runId} testId={`hb-report-history-grid-${n.id}`} />}
+                  <ul className="hb-watch">{(d.labels ?? []).map((l) => <li key={l}><strong>Watch out:</strong> {l}</li>)}</ul>
+                  <p className="hb-hint">This report still describes version {v(n.modelId)}; My Hatch has changed since.</p>
+                </div>;
+              })}
+            </section>
+          )}
+        </>
+      )}
+      {msg && <Note tone="warn">{msg}</Note>}
+    </Frame>
+  );
+}
+
+/** A practice report that pools two versions and counts one run twice. Its
+ *  rows are computed by the engine (two prepared Hatches on the Ghost Map
+ *  tray), never typed in. */
+function ReportFix({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) {
+  const { world, classes, taskId } = ctx;
+  const saved = savedLab(world, taskId, "report-fix");
+  const runs = useMemo(() => {
+    const tray = packCards("hatch-l8-map");
+    const v2 = packCards("hatch-l7-lab").map((c) => ({ id: c.id, label: c.classId, px: pxOfPack(c) }));
+    const v3 = [...v2, ...packCards("hatch-l8-crate").filter((c) => c.classId === "robot").map((c) => ({ id: c.id, label: c.classId, px: pxOfPack(c) }))];
+    const rowsFor = (m: typeof v2) => tray.map((c) => ({ id: c.id, expected: c.classId, got: labAsk(m, pxOfPack(c))?.answer ?? null, doodle: c.doodle }));
+    const a = rowsFor(v2), b = rowsFor(v3);
+    return [
+      { id: "A", label: "Run A · version 2", version: 2, rows: a },
+      { id: "B", label: "Run B · version 3", version: 3, rows: b },
+      { id: "B2", label: "Run B · version 3 (the same run, added again)", version: 3, rows: b },
+    ];
+  }, []);
+  const tally = (ids: string[]) => { const rs = runs.filter((r) => ids.includes(r.id)).flatMap((r) => r.rows); return { m: rs.filter((x) => x.got === x.expected).length, t: rs.length }; };
+  const all = tally(["A", "B", "B2"]);
+  const [kept, setKept] = useState<string[]>(["A", "B", "B2"]);
+  const [built, setBuilt] = useState(false);
+  const [claim, setClaim] = useState<string | null>(null);
+  const keptOk = kept.length === 1 && (kept[0] === "B" || kept[0] === "B2");
+  const why = kept.includes("A") ? "Run A was on version 2. A report describes ONE version." : kept.includes("B") && kept.includes("B2") ? "That counts the same nine drawings twice." : kept.length === 0 ? "Keep the run for the version you are reporting." : null;
+  const t = tally(kept);
+  const CLAIMS = keptOk ? [
+    { id: "exact", label: `Version 3, run B: ${t.m} of ${t.t} matched`, ok: true },
+    { id: "double", label: `Version 3: ${t.m * 2} of ${t.t * 2} matched`, ok: false, why: "Doubling both numbers still counts one run twice." },
+    { id: "pooled", label: `${all.m} of ${all.t} matched`, ok: false, why: "That is the old pooled total: two versions and a duplicate." },
+  ] : [];
+  const done = !!saved;
+  useEffect(() => { ctx.report(done); }, [done, ctx]);
+  const pick = (id: string) => {
+    setClaim(id);
+    const c = CLAIMS.find((x) => x.id === id)!;
+    if (c.ok) ctx.apply((l) => L.recordHatchLab(l, { taskId, kind: "report-fix", data: { pooled: `${all.m} of ${all.t}`, fixed: `${t.m} of ${t.t}`, version: 3, kept: kept[0] } }));
+  };
+  const at: 0 | 1 | 2 = done ? 2 : built ? 1 : 0;
+  return (
+    <Frame title="Fix the practice report" who="A prepared report with two mistakes in its totals" at={at} done={done} onAdvance={onAdvance}>
+      {done ? (
+        <section className="hb-panel" data-testid="hb-fix-saved-runs">
+          <h3>Which run belongs in the report?</h3>
+          <div className="hb-rows">{runs.map((r) => <div key={r.id} className="hb-runrow">
+            <strong>{r.label}</strong><span>{r.rows.filter((x) => x.got === x.expected).length} of {r.rows.length} matched</span>
+            <span className={`hb-badge ${r.id === (saved!.data as { kept: string }).kept ? "is-ok" : "is-warn"}`}>{r.id === (saved!.data as { kept: string }).kept ? "Kept once" : r.id === "A" ? "Different version" : "Duplicate run"}</span>
+          </div>)}</div>
+          <div className="hb-compare">
+            <div className="hb-side"><h3>Before: mixed report</h3><p>{String((saved!.data as { pooled: string }).pooled)} matched across two versions and a duplicate.</p></div>
+            <div className="hb-side"><h3>After: version 3, run B</h3><p><strong>{String((saved!.data as { fixed: string }).fixed)}</strong> matched on one run.</p></div>
+          </div>
+        </section>
+      ) : (
+        <>
+          <section className="hb-panel is-claim" data-testid="hb-fix-claim">
+            <h3>Practice report: “Hatch matched {all.m} of {all.t}!”</h3>
+            <p className="hb-hint">It adds up every row below. Keep only the rows that belong in ONE report.</p>
+          </section>
+          {runs.map((r) => (
+            <section key={r.id} className={`hb-panel ${kept.includes(r.id) ? "" : "is-dropped"}`} data-testid={`hb-fix-run-${r.id}`}>
+              <div className="hb-row">
+                <strong>{r.label}</strong>
+                <span className="hb-hint">{r.rows.filter((x) => x.got === x.expected).length} of {r.rows.length} matched</span>
+                {!built && <Choice label={kept.includes(r.id) ? "In the report" : "Left out"} selected={kept.includes(r.id)} onClick={() => setKept((k) => (k.includes(r.id) ? k.filter((x) => x !== r.id) : [...k, r.id]))} testId={`hb-fix-keep-${r.id}`} />}
+              </div>
+              <div className="hb-mini">
+                {r.rows.map((x) => <span key={x.id} className={`hb-minirow ${x.got === x.expected ? "is-ok" : "is-miss"}`}><Thumb px={new Float32Array(1024)} doodle={x.doodle} size={30} />{emojiOf(classes, x.got)}</span>)}
+              </div>
+            </section>
+          ))}
+          {!built && (
+            <section className="hb-panel">
+              {why && <Note tone="warn">{why}</Note>}
+              <button type="button" className="hb-btn is-primary" disabled={!keptOk} onClick={() => setBuilt(true)} data-testid="hb-fix-rebuild">Rebuild the totals</button>
+            </section>
+          )}
+          {built && (
+            <section className="hb-panel">
+              <span className="hb-label">What should the report say now?</span>
+              <div className="hb-col">
+                {CLAIMS.map((c) => <Choice key={c.id} label={c.label} selected={claim === c.id} verdict={claim === c.id ? (c.ok ? "correct" : "wrong") : undefined} onClick={() => pick(c.id)} testId={`hb-fix-claim-${c.id}`} />)}
+              </div>
+              {claim && !CLAIMS.find((c) => c.id === claim)!.ok && <Note tone="warn">{(CLAIMS.find((c) => c.id === claim) as { why?: string }).why}</Note>}
+            </section>
+          )}
+        </>
+      )}
+    </Frame>
+  );
+}
+
+
+/* ─── L9 · Drop Day: the Module 7 capstone ────────────────────────────────── */
+
+/** A visitor tests My Hatch: a partner (pseudonym) names, then draws, one of
+ *  each; or a child on their own uses the labelled practice set. Visitor
+ *  drawings are TEST drawings: they are never taught. */
+function VisitorTest({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) {
+  const { world, taskId, lessonId } = ctx;
+  const model = world.latestModel;
+  const set = lessonSet(world, lessonId, "check", "visitors");
+  const run = set ? world.runs.filter((r) => r.testSetId === set.id && r.taskId === taskId).slice(-1)[0] : undefined;
+  const artist = set ? world.cards.get(set.cardIds[0])?.artist : undefined;
+  const solo = artist === "town-set";
+  const done = !!run;
+  useEffect(() => { ctx.report(done); }, [done, ctx]);
+  const at: 0 | 1 | 2 = done ? 2 : set ? 1 : 0;
+  return (
+    <Frame title="The visitor test" who="A visitor draws. You predict, then check." at={at} done={done} onAdvance={onAdvance}>
+      {!model ? (
+        <Note tone="warn">My Hatch has no taught version on this screen yet. Teach it in an earlier lesson first. Nothing is replaced.</Note>
+      ) : !set ? (
+        <OtherHandsPicker ctx={ctx} role="check" townPack="hatch-l9-visitors" setLabel="visitors" testIdPrefix="hb-vis" />
+      ) : !run ? (
+        <RunPanel ctx={ctx} testSetId={set.id} modelId={model.id} predict caption={`Show My Hatch version ${modelNumber(world, model.id)} to ${solo ? "the practice drawings" : artist ? ARTIST_NAME[artist] : "the visitor"}`} />
+      ) : (
+        <>
+          <ReportCard ctx={ctx} runId={run.id} title={solo ? "Solo practice: prepared visitor drawings" : `${artist ? ARTIST_NAME[artist] : "The visitor"}'s drawings`} />
+          <Note tone="info">{solo
+            ? "These are prepared practice drawings, not a real visitor's. Your exhibit will say so."
+            : "The visitor's drawings were tested, not taught: My Hatch did not learn anything from them."}</Note>
+        </>
+      )}
+    </Frame>
+  );
+}
+
+/** A prepared exhibit with a stale report: version 3 on display, version 2's
+ *  report pinned beside it. Real engine results for both (eval-trainer L9). */
+function StaleExhibit({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) {
+  const { world, classes, taskId } = ctx;
+  const saved = savedLab(world, taskId, "stale-exhibit");
+  const tray = packCards("hatch-l8-map");
+  const { oldScore, rows } = useMemo(() => {
+    const v2 = packCards("hatch-l7-lab").map((c) => ({ id: c.id, label: c.classId, px: pxOfPack(c) }));
+    const v3 = [...v2, ...packCards("hatch-l7-else-crate").map((c) => ({ id: c.id, label: c.classId, px: pxOfPack(c) }))];
+    const old = tray.filter((c) => labAsk(v2, pxOfPack(c))?.answer === c.classId).length;
+    return { oldScore: old, rows: tray.map((c) => ({ c, got: labAsk(v3, pxOfPack(c), ORDER4)?.answer ?? null })) };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const now = rows.filter((r) => r.got === r.c.classId).length;
+  const [spot, setSpot] = useState<string | null>(null);
+  const [ran, setRan] = useState(false);
+  const [claim, setClaim] = useState<string | null>(null);
+  const SPOT = [
+    { id: "versions", label: "The report is about version 2, but version 3 is on display", ok: true, why: "Yes. A report describes the version it tested, and that is not the one on display." },
+    { id: "match", label: "They match: same exhibit, same report", ok: false, why: "Read the version on each label." },
+    { id: "tray", label: "The tray is wrong", ok: false, why: "Both name the same Ghost Map tray. It is the VERSION that differs." },
+  ];
+  const CLAIMS = [
+    { id: "current", label: `Version 3, Ghost Map tray: ${now} of 9 matched`, ok: true, why: "Yes. That is what the Hatch on display really did." },
+    { id: "keep-old", label: `Keep version 2's ${oldScore} of 9: it was tested already`, ok: false, why: "That number describes version 2, not the Hatch on display." },
+    { id: "both", label: `Show both as one score: ${oldScore + now} of 18`, ok: false, why: "Two versions never become one score." },
+  ];
+  const done = !!saved;
+  useEffect(() => { ctx.report(done); }, [done, ctx]);
+  const pick = (id: string) => {
+    setClaim(id);
+    if (CLAIMS.find((c) => c.id === id)!.ok) ctx.apply((l) => L.recordHatchLab(l, { taskId, kind: "stale-exhibit", data: { old: `${oldScore} of 9`, now: `${now} of 9` } }));
+  };
+  const at: 0 | 1 | 2 = done ? 2 : spot === "versions" ? 1 : 0;
+  return (
+    <Frame title="Fix the stale exhibit" who="A prepared practice exhibit. My Hatch is not changed here." at={at} done={done} onAdvance={onAdvance}>
+      {done ? (
+        <section className="hb-panel" data-testid="hb-stale-saved-compare">
+          <h3>The report now matches the version on display</h3>
+          <div className="hb-compare">
+            <div className="hb-side"><h3>Before: version 2 report</h3><p>Ghost Map tray · {String((saved!.data as { old: string }).old)} matched</p></div>
+            <div className="hb-side"><h3>After: version 3 on display</h3><p>Ghost Map tray · <strong>{String((saved!.data as { now: string }).now)}</strong> matched</p></div>
+          </div>
+          <div className="hb-mini">{rows.map(({ c, got }) => <span key={c.id} className={`hb-minirow ${got === c.classId ? "is-ok" : "is-miss"}`}><Thumb px={pxOfPack(c)} doodle={c.doodle} size={34} />{emojiOf(classes, got)}</span>)}</div>
+          <Note tone="info">The nine drawings were run on version 3. Version 2's score stays history, not part of this report.</Note>
+        </section>
+      ) : (
+        <>
+          <section className="hb-panel is-claim" data-testid="hb-stale-exhibit">
+            <h3>On display: Practice Hatch version 3 (it has a Something Else name)</h3>
+            <p className="hb-hint">Report pinned beside it: <strong>version 2</strong> · Ghost Map tray · {oldScore} of 9 matched</p>
+          </section>
+          <section className="hb-panel">
+            <span className="hb-label">What is wrong with this exhibit?</span>
+            <div className="hb-col">
+              {SPOT.map((o) => <Choice key={o.id} label={o.label} selected={spot === o.id} verdict={spot === o.id ? (o.ok ? "correct" : "wrong") : undefined} onClick={() => setSpot(o.id)} testId={`hb-stale-spot-${o.id}`} />)}
+            </div>
+            {spot && <Note tone={SPOT.find((o) => o.id === spot)!.ok ? "ok" : "warn"}>{SPOT.find((o) => o.id === spot)!.why}</Note>}
+            {spot === "versions" && !ran && <button type="button" className="hb-btn is-primary" onClick={() => setRan(true)} data-testid="hb-stale-run">Run version 3 on the Ghost Map tray</button>}
+          </section>
+          {ran && (
+            <section className="hb-panel" data-testid="hb-stale-result">
+              <h3>Version 3 on the Ghost Map tray: {now} of 9 matched</h3>
+              <div className="hb-mini">
+                {rows.map(({ c, got }) => <span key={c.id} className={`hb-minirow ${got === c.classId ? "is-ok" : "is-miss"}`}><Thumb px={pxOfPack(c)} doodle={c.doodle} size={34} />{emojiOf(classes, got)}</span>)}
+              </div>
+              <span className="hb-label">What should the exhibit say now?</span>
+              <div className="hb-col">
+                {CLAIMS.map((o) => <Choice key={o.id} label={o.label} selected={claim === o.id} verdict={claim === o.id ? (o.ok ? "correct" : "wrong") : undefined} onClick={() => pick(o.id)} testId={`hb-stale-claim-${o.id}`} />)}
+              </div>
+              {claim && <Note tone={CLAIMS.find((o) => o.id === claim)!.ok ? "ok" : "warn"}>{CLAIMS.find((o) => o.id === claim)!.why}</Note>}
+            </section>
+          )}
+        </>
+      )}
+    </Frame>
+  );
+}
+
+/** "My Exhibit", the Module 7 capstone artefact. Read only from saved records. */
+function ExhibitCard({ ctx, note }: { ctx: Ctx; note: HatchNote }) {
+  const { world } = ctx;
+  const d = note.data as { version: number; matched: number; tested: number; tray: string; watchOuts: string[]; visitor: string; decision: string; observation: string; explanation: string };
+  return (
+    <section className="hb-report hb-exhibit" data-testid="hb-exhibit-card">
+      <header><strong>My Exhibit · My Hatch version {d.version}</strong><span>{d.tray}</span></header>
+      <p className="hb-score"><strong>{d.matched}</strong> out of <strong>{d.tested}</strong> matched</p>
+      {note.runId && world.runs.some((r) => r.id === note.runId) && <Grid ctx={ctx} runId={note.runId} testId="hb-exhibit-grid" />}
+      <ul className="hb-watch">
+        {d.watchOuts.map((w) => <li key={w}><strong>Watch out:</strong> {w}</li>)}
+        <li><strong>Visitor test:</strong> {d.visitor}</li>
+        <li><strong>Decision:</strong> {d.decision}</li>
+        <li><strong>Observation:</strong> {d.observation}</li>
+        <li><strong>Limit:</strong> {d.explanation}</li>
+      </ul>
+    </section>
+  );
+}
+
+const EXHIBIT_SET = "exhibit tray";
+function MyExhibit({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) {
+  const { world, classes, taskId, lessonId } = ctx;
+  const latest = world.latestModel;
+  const visSet = lessonSet(world, lessonId, "check", "visitors");
+  const visRuns = visSet ? world.runs.filter((r) => r.testSetId === visSet.id) : [];
+  const visBase = visRuns[0];
+  const visNow = latest ? visRuns.filter((r) => r.modelId === latest.id).slice(-1)[0] : undefined;
+  const artist = visSet ? world.cards.get(visSet.cardIds[0])?.artist : undefined;
+  const solo = artist === "town-set";
+  const changed = !!visBase && !!latest && latest.id !== visBase.modelId;
+  const checkSet = lessonSet(world, lessonId, "fresh", EXHIBIT_SET);
+  const checkNow = latest && checkSet ? world.runs.filter((r) => r.testSetId === checkSet.id && r.modelId === latest.id).slice(-1)[0] : undefined;
+  // The report the exhibit stands on: the latest report for THIS version
+  // (made in L8 or here). After a change here it must come from the exhibit tray.
+  const current = latest ? world.notes.filter((n) => n.kind === "report" && n.modelId === latest.id).slice(-1)[0] : undefined;
+  const exhibit = latest ? notesOf(world, taskId, "exhibit").filter((n) => n.modelId === latest.id).slice(-1)[0] : undefined;
+  const [decision, setDecision] = useState<"keep" | "change" | null>(null);
+  const [watch, setWatch] = useState<string[]>([]);
+  const [obs, setObs] = useState<string | null>(null);
+  const [why, setWhy] = useState<string | null>(null);
+  const [msg, setMsg] = useState<string | null>(null);
+  const covered = lessonTaught(world, lessonId).covered;
+  const done = !!exhibit && covered;
+  useEffect(() => { ctx.report(done); }, [done, ctx]);
+  const v = (id?: string) => (id ? modelNumber(world, id) : 0);
+  const wrongVisit = visBase?.items.filter((i) => i.status === "scored" && i.predicted !== i.expected) ?? [];
+  const target = wrongVisit[0]?.expected;
+  const who = solo ? "the practice drawings" : artist ? ARTIST_NAME[artist] : "the visitor";
+  const change = () => {
+    if (!target) return;
+    const ids = addPrepared(ctx, "hatch-l9-crate", "teach", (c) => c.classId === target);
+    if (ids.length !== 2) { setMsg("The change examples could not be added."); return; }
+    const t = ctx.apply((l, w) => L.teachHatch(l, w, ORDER));
+    if (!t.ok) setMsg(t.reason);
+  };
+  const getTray = () => {
+    const ids = addPrepared(ctx, "hatch-l9-check", "test");
+    if (ids.length !== 9) { setMsg("Some exhibit drawings could not be added."); return; }
+    const r = ctx.apply((l, w) => L.reserveHatchTestSet(l, w, { name: `${EXHIBIT_SET}: 9 new town-set drawings, the Ghost Map mix`, cardIds: ids, role: "fresh" }));
+    if (!r.ok) setMsg(r.reason);
+  };
+  const { supported, all: WATCH } = watchOptionsFor(world, checkNow?.id, classes);
+  const watchOk = watch.length === 2 && watch.every((w) => supported.some((s) => s.id === w));
+  const toggle = (id: string) => setWatch((w) => (w.includes(id) ? w.filter((x) => x !== id) : w.length >= 2 ? [w[1], id] : [...w, id]));
+  const saveReport = () => {
+    if (!checkNow || !latest || !watchOk) return;
+    const rep = hatchReport(world, checkNow.id);
+    const r = ctx.apply((l, w) => L.addHatchNote(l, w, { taskId, kind: "report", modelId: latest.id, testSetId: checkNow.testSetId, runId: checkNow.id, choice: changed ? "repair" : "keep", choices: watch, data: { labels: watch.map((id) => WATCH.find((x) => x.id === id)!.label), matched: rep?.matched, tested: rep?.tested } }));
+    if (!r.ok) setMsg(r.reason);
+  };
+  const cr = current?.data as { labels: string[]; matched: number; tested: number } | undefined;
+  const trayName = current ? world.testSets.find((t) => t.id === current.testSetId)?.name.split(":")[0] ?? "a named tray" : "";
+  const visitorRun = visNow ?? visBase;
+  const visRep = visitorRun ? hatchReport(world, visitorRun.id) : null;
+  const visitorMiss = visitorRun?.items.find((i) => i.status === "scored" && i.predicted !== i.expected);
+  const visitSource = solo ? "solo practice" : `${who}'s test`;
+  const OBS = visRep ? [
+    { id: "observed", label: visitorMiss
+      ? `In ${visitSource}, a drawing marked ${nameOf(classes, visitorMiss.expected)} was named ${nameOf(classes, visitorMiss.predicted)} by version ${v(visitorRun?.modelId)}.`
+      : `In ${visitSource}, all ${visRep.tested} scored drawings matched on version ${v(visitorRun?.modelId)}.`, ok: true },
+    { id: "overclaim", label: visitorMiss ? "Every drawing in that test matched." : "This proves My Hatch will name every future drawing correctly.", ok: false },
+  ] : [];
+  const WHY = cr ? [
+    { id: "bounded", label: cr.matched < cr.tested ? `It matched ${cr.matched} of ${cr.tested} on the ${trayName}, and it can still get some drawings wrong.` : `It matched all ${cr.tested} on the ${trayName}, but that is only ${cr.tested} drawings.`, ok: true },
+    { id: "untested", label: "We have not tested every kind of drawing, so we cannot say how it does on those.", ok: true },
+    { id: "every", label: "It works on every drawing now.", ok: false, why: "Your report shows only the drawings you tested." },
+    { id: "visitors-taught", label: "The visitor's drawings taught it, so it is better now.", ok: false, why: "Visitor drawings were tested, never taught. Only a change you taught makes a new version." },
+  ] : [];
+  const saveExhibit = (id: string) => {
+    setWhy(id);
+    const e = WHY.find((x) => x.id === id)!;
+    if (!e.ok || !latest || !current || !obs || !cr) return;
+    const o = OBS.find((x) => x.id === obs)!;
+    if (!o.ok) return;
+    const r = ctx.apply((l, w) => L.addHatchNote(l, w, { taskId, kind: "exhibit", modelId: latest.id, runId: current.runId, testSetId: current.testSetId, choice: id, data: {
+      version: v(latest.id), matched: cr.matched, tested: cr.tested, tray: trayName, watchOuts: cr.labels,
+      visitor: visRep ? `${solo ? "practice drawings (solo)" : ARTIST_NAME[artist!]}: ${visRep.matched} of ${visRep.tested} matched on version ${v(visitorRun?.modelId)}` : "not run",
+      decision: changed ? `changed: added two ${nameOf(classes, target).toLowerCase()} examples, then checked again` : "kept My Hatch as it is",
+      observation: o.label, explanation: e.label, visitorRunId: visitorRun?.id, reportNoteId: current.id,
+    } }));
+    if (!r.ok) setMsg(r.reason);
+  };
+  const at: 0 | 1 | 2 = done ? 2 : current ? 1 : 0;
+  const needReport = !current;
+  const needVisitorRecheck = changed && !visNow && !world.stale;
+  return (
+    <Frame title="My Exhibit" who="My Hatch, its report, and its limits" at={at} done={done} onAdvance={onAdvance}>
+      {!latest || !visBase || !visSet ? (
+        <Note tone="warn">The exhibit needs your visitor test. Go back to “The visitor test” first.</Note>
+      ) : exhibit ? (
+        <ExhibitCard ctx={ctx} note={exhibit} />
+      ) : (
+        <>
+          <section className="hb-panel" data-testid="hb-ex-status">
+            <h3>On display: My Hatch version {v(latest.id)}</h3>
+            <p className="hb-hint">{current && cr ? `Its report: ${trayName}, ${cr.matched} of ${cr.tested} matched.` : `No report for version ${v(latest.id)} yet: it needs one before it is shown.`}</p>
+            <p className="hb-hint">Visitor test ({solo ? "solo practice" : who}): {hatchReport(world, visBase.id)?.matched} of {hatchReport(world, visBase.id)?.tested} matched on version {v(visBase.modelId)}.</p>
+          </section>
+          {!changed && !decision && (
+            <section className="hb-panel">
+              <span className="hb-label">Does the visitor test show something worth changing?</span>
+              <div className="hb-row">
+                <Choice label="Keep My Hatch as it is" selected={false} onClick={() => setDecision("keep")} testId="hb-ex-keep" />
+                {target && <Choice label={`Change it: add two ${nameOf(classes, target).toLowerCase()} examples`} selected={false} onClick={() => setDecision("change")} testId="hb-ex-change" />}
+              </div>
+              {!target && <p className="hb-hint">Every visitor drawing matched, so there is nothing to repair. Keeping it is the honest choice.</p>}
+            </section>
+          )}
+          {decision === "change" && !changed && (
+            <section className="hb-panel">
+              <p className="hb-hint">Adds two prepared {nameOf(classes, target).toLowerCase()} examples to My Hatch and teaches a new version. The visitor's drawings stay test drawings.</p>
+              <button type="button" className="hb-btn is-primary" onClick={change} data-testid="hb-ex-teach">Add them and teach</button>
+            </section>
+          )}
+          {needVisitorRecheck && <RunPanel ctx={ctx} testSetId={visSet.id} modelId={latest.id} caption={`Repair check: version ${v(latest.id)} on the SAME visitor drawings`} />}
+          {(decision === "keep" || changed) && !needVisitorRecheck && needReport && (
+            !checkSet ? (
+              <section className="hb-panel">
+                <h3>A separately reserved exhibit tray</h3>
+                <p className="hb-hint">Nine new town-set drawings with the Ghost Map mix: 2 rockets, 2 robots, 2 donuts, 3 outside objects.</p>
+                <button type="button" className="hb-btn is-primary" onClick={getTray} data-testid="hb-ex-tray">Get the tray and seal it</button>
+              </section>
+            ) : !checkNow ? (
+              <RunPanel ctx={ctx} testSetId={checkSet.id} modelId={latest.id} caption={`Version ${v(latest.id)} on the exhibit tray`} />
+            ) : (
+              <section className="hb-panel" data-testid="hb-ex-report">
+                <h3>Report for version {v(latest.id)}: exhibit tray, {hatchReport(world, checkNow.id)?.matched} of {hatchReport(world, checkNow.id)?.tested} matched</h3>
+                <Grid ctx={ctx} runId={checkNow.id} testId="hb-ex-grid" />
+                <span className="hb-label">Choose TWO watch-outs your evidence supports</span>
+                <div className="hb-col">
+                  {WATCH.map((w) => {
+                    const sel = watch.includes(w.id);
+                    const ok = supported.some((s) => s.id === w.id);
+                    return <Choice key={w.id} label={w.label} selected={sel} verdict={sel ? (ok ? "correct" : "wrong") : undefined} onClick={() => toggle(w.id)} testId={`hb-ex-watch-${w.id.replace(/[^a-z-]/g, "-")}`} />;
+                  })}
+                </div>
+                {watch.some((w) => !supported.some((s) => s.id === w)) && <Note tone="warn">Your grid does not show that. A watch-out must come from your saved results.</Note>}
+                <button type="button" className="hb-btn is-primary" disabled={!watchOk} onClick={saveReport} data-testid="hb-ex-report-save">Save the report for version {v(latest.id)}</button>
+              </section>
+            )
+          )}
+          {current && (decision === "keep" || changed) && !needVisitorRecheck && (
+            <section className="hb-panel" data-testid="hb-ex-final">
+              <span className="hb-label">What did the visitor test show?</span>
+              <div className="hb-col">
+                {OBS.map((o) => <Choice key={o.id} label={o.label} selected={obs === o.id} verdict={obs === o.id ? (o.ok ? "correct" : "wrong") : undefined} onClick={() => setObs(o.id)} testId={`hb-ex-obs-${o.id}`} />)}
+              </div>
+              {obs && !OBS.find((o) => o.id === obs)?.ok && <Note tone="warn">Look at the visitor test. Describe only the drawings that were checked.</Note>}
+              {obs && OBS.find((o) => o.id === obs)?.ok && (
+                <>
+                  <span className="hb-label">One honest line about its limits</span>
+                  <div className="hb-col">
+                    {WHY.map((o) => <Choice key={o.id} label={o.label} selected={why === o.id} verdict={why === o.id ? (o.ok ? "correct" : "wrong") : undefined} onClick={() => saveExhibit(o.id)} testId={`hb-ex-why-${o.id}`} />)}
+                  </div>
+                  {why && !WHY.find((o) => o.id === why)!.ok && <Note tone="warn">{(WHY.find((o) => o.id === why) as { why?: string }).why}</Note>}
+                </>
+              )}
+            </section>
+          )}
+        </>
+      )}
+      {msg && <Note tone="warn">{msg}</Note>}
+    </Frame>
+  );
+}
+
 /* ─── the stage ───────────────────────────────────────────────────────────── */
 
 const BOARDS: Record<HatchBoardId, (p: { ctx: Ctx; onAdvance?: () => void }) => ReactElement> = {
@@ -2118,6 +3327,15 @@ const BOARDS: Record<HatchBoardId, (p: { ctx: Ctx; onAdvance?: () => void }) => 
   "style-case": StyleCase,
   "style-audit": StyleAudit,
   "denominator-dashboard": DenominatorDashboard,
+  "ghost-tray": GhostTray,
+  "else-repair": ElseRepair,
+  "my-ghosts": MyGhosts,
+  "grid-run": GridRun,
+  "my-report": MyReport,
+  "report-fix": ReportFix,
+  "visitor-test": VisitorTest,
+  "stale-exhibit": StaleExhibit,
+  "my-exhibit": MyExhibit,
 };
 
 export const HatchStage = forwardRef<MazeStageRef, HatchStageProps>(function HatchStage(

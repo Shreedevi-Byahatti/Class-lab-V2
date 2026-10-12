@@ -322,3 +322,121 @@ viewed from an earlier run of the same code.
    the switch confusing.
 5. Minor art drift: Bo wears pink trousers in `hatch-l5-payoff`.
 6. Not covered: physical iPad/Safari, staging, real partners, classroom use.
+
+## 12. Batch 4 (M7 L7-L8): what was built and how it was checked
+
+Plan: `batch-4-plan.md`. **L9 Drop Day is deferred** to the portfolio feature
+(Suneet, 2026-10-12, "as we did for grade 1-2"). It is logged in `BACKLOG.md`
+with its artefact and one side effect: legacy L9's Ghost Map reads legacy
+L7/L8 data, so a child who did the new L7/L8 sees "not yet" sections there.
+
+**Built**
+- **Ledger.**
+  - "Something Else" becomes a class only when a card is taught as it
+    (`hatchClassOrder`). Three-class collections fingerprint exactly as before.
+  - New `notes` array for the child's own records: journal, limit, grid-read and
+    report. Notes use fixed options only and must point at real runs, models and
+    trays.
+  - 5 new unit tests (37 in `hatch.test.ts`).
+- **Six boards.**
+  - L7: `ghost-tray` (prepared, the closeness bar is not truth), `else-repair`
+    (practice copy with four names) and `my-ghosts` (owned: Ghost Journal,
+    optional Something Else version, honest limit).
+  - L8: `grid-run` (owned: a live confusion grid from the child's own run),
+    `my-report` (owned: repair or keep, repair check, fresh tray, report bound to
+    version, tray and run, two evidence-backed watch-outs, earlier reports kept
+    as history) and `report-fix` (prepared practice report: two versions plus a
+    duplicate run).
+- **Six coded diagrams.** The old `blip-bar-meaning` ("longer bar = surer") is
+  not used, because the plan forbids presenting closeness as confidence.
+- **Lessons.** 9 steps and 42 minutes each; `big-check` and `what-we-learned`
+  kept at revision `hatch-2026-10`. The 16 quiz items are keyed to the plan and
+  scanned (no answer-is-longest, no stem echo).
+- **Art.** See `art-status.md` §6.
+
+**Engine proofs** (`eval-trainer`):
+- the mailbox reads closer to a robot than the real robot does;
+- the Something Else repair fixes the robot and not the outside object;
+- the L8 trays are 2/2/2 plus 3 outside objects;
+- the fresh tray shares no drawing with the Ghost Map tray.
+
+**trainer-playtest.** No Module 7 step runs the legacy bench any more. The
+script asserts that, and asserts every legacy gate absent. The L7 wall-hint fix
+in `TrainerStage.tsx` (batch 3) stays, but no live step uses that bench.
+
+### L9 Drop Day: the Module 7 capstone (built the same day)
+
+L9 was first deferred, then Suneet asked for the Module 7 capstone to be
+completed before Module 8. Module 8 is outline-only: `docs/ai-studio/hatch-m8/outline.md`,
+for Codex review.
+
+- **Three boards.**
+  - `visitor-test` (owned): a partner pseudonym names, then draws, one of each;
+    or the labelled practice set. Predict, run, judge. The drawings are sealed
+    as tests and never taught.
+  - `stale-exhibit` (prepared): version 3 is on display with version 2's report.
+    The engine gives 5 of 9 against 4 of 9 (proved).
+  - `my-exhibit` (owned): the current version and a matching report (the L8
+    report, or one made on the separately reserved exhibit tray); keep or
+    change, with a repair check and fresh tray after a change; the visitor
+    observation (solo labelled as solo); one honest limit.
+  - These save **My Exhibit**, a `notes` record of kind `exhibit`, shown as a
+    card and read by the recap.
+- **The portfolio part is not built:** a portfolio entry, print and share link
+  (`BACKLOG.md`).
+- **Two coded diagrams:** an honest demo line, and the Eye earned with the Voice
+  as a different machine next.
+- **Art:** `art-status.md` §7.
+
+### Another agent in this worktree (2026-10-12)
+
+Codex reviewed L1-L6 and applied narrow fixes directly in this worktree while
+L7-L9 were being built here. See `codex-l1-l6-review.md`. Its changes touch:
+- L3-L6 lesson JSON;
+- the L1, L2, L4, L5 and L6 boards in `HatchStage.tsx`;
+- `authoring-guide.md` and `art-status.md`;
+- the harness's board helper.
+
+Both sets of changes were checked to coexist (L7-L9 boards present, Codex's
+L6 dashboard change present). A snapshot of the tracked tree was taken as
+commit `8b2718e6` (dangling, via `git stash create`), with untracked files
+copied to the session scratchpad. Next time, give each agent its own worktree.
+
+### The intermittent tablet flip (open)
+
+In 2 of 6 L1-only tablet runs, a finished board's view switched back to the
+step's LabConcepts a moment after completion, hiding the board's own Next:
+- it was never at the tap itself;
+- it was never in the four lighter-load runs;
+- both failures happened while other browser runs were loading the machine.
+
+What has been ruled out:
+- `handleMazeWin` does not change the tab for trainer steps.
+- `lesson` is set once on load.
+
+The step-sync effect (`ProjectWorkspacePage.tsx:1824-1888`) forces LabConcepts
+whenever it re-runs, so the next suspect is anything that re-sets
+`currentTaskId` after completion.
+
+The harness now logs the last events and the moment the board disappeared,
+records a FAIL ("the finished board stays on screen until Next") and recovers.
+**Cause not proven.** It may affect real tablets under load.
+
+### Final L1-L9 run on the settled tree (2026-10-13)
+
+After Codex's L7-L9 fixes (`codex-l7-l9-review.md`) and one more fix of mine,
+a full run on this worktree's own dev server ended `ALL MY HATCH PLAYS PASS`:
+778 checks passed, 0 failed, 270 screenshots in
+`~/Downloads/hatch-m7-final-evidence-2`. The tablet flip did not reproduce
+(still unproven, see above). I opened the L7-L9 saved, wrong-answer and recap
+screens at 1366x768, 1180x820 and 900x700.
+
+Fixed in this pass:
+- **L8 "Make my report" offered two runs at once** after a later lesson taught
+  a new version (the repair check and the fresh tray, both "Run My Hatch
+  version 10"; visible in Codex's own final screenshot). The fresh-tray run now
+  appears only after the repair check. The harness asserts "one run offered at
+  a time" at every replay width.
+- **L7 journal copy:** taught cards read "It is Robot" beside "It is a mailbox".
+  The three mixed rows now say "a robot". Other boards keep the "It is Rocket ·
+  said Donut" name style.

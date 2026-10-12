@@ -872,7 +872,104 @@ const HATCH_L6_DASH_FRESH: PackCard[] = [
   ...[943402, 943403, 943404, 943405].map((s, i) => hatchLabCard(`f6-boxy-${i + 1}`, "robot", "base", s, "tilted")),
   ...[943405, 943408, 943404, 943406].map((s, i) => hatchLabCard(`f6-round-${i + 1}`, "robot", "alt", s, "tilted")),
 ];
+// ── Batch 4 · L7 Ghosts in Its Eyes, L8 The Ghost Map ─────────────────────
+/** An outside object (intended name "else") drawn in a hand. */
+const hatchJunk = (id: string, kind: string, seed: number, hand: keyof typeof HAND = "steady", tag?: string): PackCard => ({
+  id, classId: "else", kind, tag, doodle: vary(JUNK_SHAPES[kind], seed, HAND[hand]),
+});
+/** L7 "Try and observe": the three-class Lab Hatch, two of each class. */
+const HATCH_L7_LAB: PackCard[] = [
+  hatchLabCard("lab7-rocket-1", "rocket", "base", 944001), hatchLabCard("lab7-rocket-2", "rocket", "alt", 944002),
+  hatchLabCard("lab7-robot-1", "robot", "base", 944011), hatchLabCard("lab7-robot-2", "robot", "alt", 944012),
+  hatchLabCard("lab7-donut-1", "donut", "base", 944021), hatchLabCard("lab7-donut-2", "donut", "alt", 944022),
+];
+/** Six cards for Lab Hatch: three it was taught kinds of, a mailbox and a ball
+ *  it was never taught, and a scribble nobody can name (tag "unclear"). The
+ *  mailbox reads close to a robot (eval-trainer): close, and wrong. */
+const HATCH_L7_GHOSTS: PackCard[] = [
+  hatchLabCard("g7-rocket", "rocket", "base", 944101),
+  hatchJunk("g7-mailbox", "mailbox", 944102),
+  hatchLabCard("g7-donut", "donut", "alt", 944103),
+  hatchJunk("g7-ball", "ball", 944104),
+  hatchLabCard("g7-robot", "robot", "base", 944105),
+  { id: "g7-scribble", classId: "else", kind: "scribble", tag: "unclear", doodle: vary(SCRIBBLE, 944106, HAND.hurried) },
+];
+/** L7 "Find and repair": a four-class practice copy where three clear robots
+ *  were filed under Something Else (tag "misfiled"). The robot recheck reads
+ *  Something Else before the repair and Robot after (eval-trainer). */
+const HATCH_L7_ELSE_PRACTICE: PackCard[] = [
+  hatchLabCard("e7-rocket-1", "rocket", "base", 944201), hatchLabCard("e7-rocket-2", "rocket", "alt", 944202),
+  hatchLabCard("e7-robot-1", "robot", "alt", 944211),
+  hatchLabCard("e7-donut-1", "donut", "base", 944221), hatchLabCard("e7-donut-2", "donut", "alt", 944222),
+  hatchJunk("e7-else-house", "house", 944231), hatchJunk("e7-else-fridge", "fridge", 944232),
+  hatchJunk("e7-else-tv", "tv", 944233), hatchJunk("e7-else-chair", "chair", 944234),
+  { ...hatchLabCard("e7-misfiled-1", "robot", "base", 944241), classId: "else", tag: "misfiled" },
+  { ...hatchLabCard("e7-misfiled-2", "robot", "base", 944242), classId: "else", tag: "misfiled" },
+  { ...hatchLabCard("e7-misfiled-3", "robot", "base", 944243), classId: "else", tag: "misfiled" },
+];
+const HATCH_L7_ELSE_CHECK: PackCard[] = [
+  hatchLabCard("ec7-robot", "robot", "base", 944251),
+  hatchJunk("ec7-presents", "presents", 944252),
+];
+/** L7 "My project": the visitor-objects tray for My Hatch (three things it
+ *  was never taught, one robot), and four clearly labelled Something Else
+ *  examples the child may teach. Outcomes depend on the child's Hatch. */
+const HATCH_L7_VISITORS: PackCard[] = [
+  hatchJunk("v7-mailbox", "mailbox", 944301, "tilted"),
+  hatchJunk("v7-ball", "ball", 944302),
+  hatchJunk("v7-house", "house", 944303),
+  hatchLabCard("v7-robot", "robot", "base", 944304, "tilted"),
+];
+const HATCH_L7_ELSE_CRATE: PackCard[] = [
+  hatchJunk("x7-fridge", "fridge", 944401), hatchJunk("x7-tv", "tv", 944402),
+  hatchJunk("x7-presents", "presents", 944403), hatchJunk("x7-chair", "chair", 944404),
+];
+/** L8: the named Ghost Map tray, a separately reserved fresh tray of the same
+ *  make-up, and a repair crate (two prepared examples per class). */
+const mapTray = (pre: string, base: number): PackCard[] => [
+  hatchLabCard(`${pre}-rocket-1`, "rocket", "base", base + 1, "tilted"), hatchLabCard(`${pre}-rocket-2`, "rocket", "alt", base + 2),
+  hatchLabCard(`${pre}-robot-1`, "robot", "base", base + 11, "tilted"), hatchLabCard(`${pre}-robot-2`, "robot", "alt", base + 12),
+  hatchLabCard(`${pre}-donut-1`, "donut", "base", base + 21), hatchLabCard(`${pre}-donut-2`, "donut", "alt", base + 22, "tilted"),
+  hatchJunk(`${pre}-mailbox`, "mailbox", base + 31), hatchJunk(`${pre}-ball`, "ball", base + 32), hatchJunk(`${pre}-house`, "house", base + 33),
+];
+const HATCH_L8_MAP = mapTray("m8", 945000);
+const HATCH_L8_FRESH = mapTray("f8", 945500);
+const HATCH_L8_CRATE: PackCard[] = [
+  hatchLabCard("k8-rocket-1", "rocket", "alt", 945901, "tilted"), hatchLabCard("k8-rocket-2", "rocket", "base", 945902, "tilted"),
+  hatchLabCard("k8-robot-1", "robot", "base", 945911, "tilted"), hatchLabCard("k8-robot-2", "robot", "alt", 945912, "tilted"),
+  hatchLabCard("k8-donut-1", "donut", "base", 945921, "tilted"), hatchLabCard("k8-donut-2", "donut", "alt", 945922, "tilted"),
+  hatchJunk("k8-else-1", "fridge", 945931), hatchJunk("k8-else-2", "tv", 945932),
+];
+/** L9 Drop Day: a labelled visitor-PRACTICE set (one of each, for a child on
+ *  their own), the separately reserved exhibit tray (same make-up as the L8
+ *  trays, independent drawings), and repair examples (two per name). The stale
+ *  exhibit reuses hatch-l7-lab (version 2) and hatch-l7-lab + hatch-l7-else-crate
+ *  (version 3, four names) on hatch-l8-map: 5 of 9 against 4 of 9 (eval-trainer). */
+const HATCH_L9_VISITORS: PackCard[] = [
+  hatchLabCard("vp9-rocket", "rocket", "alt", 946001, "hurried"),
+  hatchLabCard("vp9-robot", "robot", "base", 946011, "hurried"),
+  hatchLabCard("vp9-donut", "donut", "alt", 946021, "hurried"),
+];
+const HATCH_L9_CHECK = mapTray("x9", 946100);
+const HATCH_L9_CRATE: PackCard[] = [
+  hatchLabCard("k9-rocket-1", "rocket", "base", 946901, "hurried"), hatchLabCard("k9-rocket-2", "rocket", "alt", 946902, "hurried"),
+  hatchLabCard("k9-robot-1", "robot", "base", 946911, "hurried"), hatchLabCard("k9-robot-2", "robot", "alt", 946912, "hurried"),
+  hatchLabCard("k9-donut-1", "donut", "base", 946921, "hurried"), hatchLabCard("k9-donut-2", "donut", "alt", 946922, "hurried"),
+  hatchJunk("k9-else-1", "lamp", 946931), hatchJunk("k9-else-2", "presents", 946932),
+];
 const HATCH_LAB_PACKS: Record<string, Pack> = {
+  "hatch-l9-visitors": { id: "hatch-l9-visitors", title: "Visitor practice drawings", cards: HATCH_L9_VISITORS },
+  "hatch-l9-check": { id: "hatch-l9-check", title: "Exhibit tray", cards: HATCH_L9_CHECK },
+  "hatch-l9-crate": { id: "hatch-l9-crate", title: "Change examples", cards: HATCH_L9_CRATE },
+  "hatch-l7-lab": { id: "hatch-l7-lab", title: "Lab Hatch's cards", cards: HATCH_L7_LAB },
+  "hatch-l7-ghosts": { id: "hatch-l7-ghosts", title: "Cards on the belt", cards: HATCH_L7_GHOSTS },
+  "hatch-l7-else-practice": { id: "hatch-l7-else-practice", title: "Practice copy", cards: HATCH_L7_ELSE_PRACTICE },
+  "hatch-l7-else-check": { id: "hatch-l7-else-check", title: "Recheck drawings", cards: HATCH_L7_ELSE_CHECK },
+  "hatch-l7-visitors": { id: "hatch-l7-visitors", title: "Visitor objects", cards: HATCH_L7_VISITORS },
+  "hatch-l7-else-crate": { id: "hatch-l7-else-crate", title: "Something Else examples", cards: HATCH_L7_ELSE_CRATE },
+  "hatch-l8-map": { id: "hatch-l8-map", title: "Ghost Map tray", cards: HATCH_L8_MAP },
+  "hatch-l8-fresh": { id: "hatch-l8-fresh", title: "Fresh tray", cards: HATCH_L8_FRESH },
+  "hatch-l8-crate": { id: "hatch-l8-crate", title: "Repair examples", cards: HATCH_L8_CRATE },
   "hatch-l6-case": { id: "hatch-l6-case", title: "Practice Hatch", cards: HATCH_L6_CASE },
   "hatch-l6-case-tests": { id: "hatch-l6-case-tests", title: "Equal style groups", cards: HATCH_L6_CASE_TESTS },
   "hatch-l6-audit": { id: "hatch-l6-audit", title: "Style tray", cards: HATCH_L6_AUDIT },

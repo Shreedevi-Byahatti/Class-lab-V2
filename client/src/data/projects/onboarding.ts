@@ -307,27 +307,27 @@ const BLIP_L7: Onboarding = {
   slides: BLIP_L7_SLIDES,
   chips: BLIP_L7_CONCEPT_CHIPS,
   titleEmoji: "👻",
-  kicker: "It has to answer, and it can sound sure while it is wrong",
-  storyLabel: "The Ghost",
-  ctaLabel: "Meet the ghost 👻",
+  kicker: "A close match can still be the wrong name",
+  storyLabel: "Ghosts in Its Eyes",
+  ctaLabel: "Find out 👻",
 };
 
 const BLIP_L8: Onboarding = {
   slides: BLIP_L8_SLIDES,
   chips: BLIP_L8_CONCEPT_CHIPS,
   titleEmoji: "🗺️",
-  kicker: "Know where it fails, before Drop Day",
-  storyLabel: "The Night Before",
-  ctaLabel: "Run the grid 🗺️",
+  kicker: "Map where My Hatch needs care",
+  storyLabel: "The Ghost Map",
+  ctaLabel: "Find out 🗺️",
 };
 
 const BLIP_L9: Onboarding = {
   slides: BLIP_L9_SLIDES,
   chips: BLIP_L9_CONCEPT_CHIPS,
   titleEmoji: "🎪",
-  kicker: "Run the show, and explain every mistake",
-  storyLabel: "Doors Open",
-  ctaLabel: "Doors open 🎪",
+  kicker: "Show what it does, and say its limits",
+  storyLabel: "Drop Day",
+  ctaLabel: "Find out 🎪",
 };
 
 const LINEAR: Onboarding = {

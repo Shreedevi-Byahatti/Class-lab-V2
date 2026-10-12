@@ -37,5 +37,6 @@ export function mergeHatchLedger(server: unknown, local: unknown, lessonId: stri
     testSets: unionById(l.testSets, s.testSets).sort(byTime),
     runs: unionById(l.runs, s.runs).sort(byTime),
     labs: unionById(l.labs, s.labs).sort(byTime),
+    notes: unionById(l.notes, s.notes).sort(byTime),
   };
 }

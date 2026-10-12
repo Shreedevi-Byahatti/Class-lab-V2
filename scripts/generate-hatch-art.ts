@@ -1,5 +1,5 @@
 /**
- * Story stills for My Hatch, Module 7 L1-L6 (briefs in docs/ai-studio/hatch-m7/art-status.md).
+ * Story stills for My Hatch, Module 7 L1-L9 (briefs in docs/ai-studio/hatch-m7/art-status.md).
  *
  * Two references keep the cast consistent across stills:
  *   scripts/art-refs/hatch.jpg       Hatch as most shipped stills draw it (from l6-census)
@@ -95,6 +95,34 @@ const SHOTS: Shot[] = [
     spec: "Seen from the front, a table with TWO equal rows of FOUR white cards each: the top row shows four BOXY robots (square bodies), the bottom row shows four ROUND robots (ball bodies). The three children study the two rows together, calm and fair-minded, the girl with braids pointing at the boxy row. Hatch sits at the end of the table between the rows. No marks, ticks or numbers anywhere" },
   { id: "hatch-l6-payoff", refs: ["hatch", "crew"], noCards: true, for: "L6 recap: every style checked",
     spec: "The girl with straight hair places ONE white card with a crayon drawing of a BOXY robot onto a shelf that holds round robot cards, smiling. The boy and the girl with braids watch approvingly. Hatch sits beside the shelf, eyes warm. Calm, fair, finished" },
+  // ── L7 Ghosts in Its Eyes (batch 4). Slide 1 reuses l7-ghost. Outside
+  // objects (a mailbox, a ball) appear as crayon drawings, never as words.
+  { id: "hatch-l7-role", refs: ["hatch", "crew"], noCards: true, for: "L7 slide 2: you are the ghost hunter; keep a journal of wrong names",
+    spec: "The Lab at dusk beside a short wooden conveyor belt. The girl with straight hair holds an open blank notebook and a pencil, ready to write. The boy points at ONE white card on the belt showing a crayon drawing of a MAILBOX on a post. The girl with braids leans in to look. Hatch sits at the end of the belt, eyes glowing softly, looking at the mailbox card. Curious, careful, investigating. Nothing written in the notebook" },
+  { id: "hatch-l7-mission", refs: ["hatch"], noCards: true, for: "L7 slide 3: can a close match still be the wrong answer?",
+    spec: "Three wooden bins in a row on a workbench, each with a small crayon picture taped to its front: a rocket, a robot, a pink donut. Hatch hovers just above the middle (robot) bin holding ONE white card with a crayon drawing of a MAILBOX on a post, about to drop it in, hesitating. Warm window light. No fourth bin. No words anywhere" },
+  { id: "hatch-l7-payoff", refs: ["hatch", "crew"], noCards: true, for: "L7 recap: ghosts written down",
+    spec: "The three children and Hatch around a small table. The girl with braids holds a small closed notebook against her chest, smiling. On the table lie two white cards with crayon drawings: a MAILBOX on a post and a striped BALL. Hatch looks at them calmly, eyes warm. Satisfied, calm, end of a careful day" },
+  // ── L8 The Ghost Map (batch 4). Exact counts live in the coded grid; the
+  // paintings never show numbers or a filled-in score.
+  { id: "hatch-l8-eve", refs: ["hatch", "crew"], noCards: true, for: "L8 slide 1 + thumbnail: the evening before Drop Day; a rival promises perfection",
+    spec: "The Lab in the evening before a school fair. Through the big window, colourful bunting is strung across the schoolyard, and across the yard a flashy rival stand glows with a big golden trophy shape on top. The rival stand has NO sign board at all: no banner, no lettering, no words anywhere on it. Inside, the boy and the girl with straight hair pin a large BLANK sheet of paper to a cork board; the girl with braids holds a stack of drawing cards. Hatch, drawn EXACTLY as in Image 1 (the small boxy lavender robot with the violet visor, two round amber eyes, NO mouth, a short antenna with a purple ball), sits on the table watching. Hopeful, determined, a little nervous" },
+  { id: "hatch-l8-role", refs: ["hatch", "crew"], for: "L8 slide 2: you are the mapmaker; place every result on one grid",
+    spec: "On the classroom floor, a big square grid drawn in chalk: three rows and three columns of empty squares, no numbers or letters. The girl with straight hair kneels and places white drawing cards into the squares; a few cards sit in squares off the diagonal. The boy hands her the next card. The girl with braids watches with a blank clipboard. Hatch sits at the edge of the grid looking at it. Focused, playful" },
+  { id: "hatch-l8-mission", refs: ["hatch"], noCards: true, for: "L8 slide 3: how can a report show where My Hatch needs care?",
+    spec: "Close on Hatch sitting on a table in front of a cork board. Pinned to the board is a large sheet with a plain grid of EMPTY squares, three by three, faint pencil lines, no marks, no numbers, no writing. Hatch looks up at it thoughtfully, one hand raised. Soft evening lamp light" },
+  { id: "hatch-l8-payoff", refs: ["hatch", "crew"], noCards: true, for: "L8 recap: a report you can trust, pinned up for Drop Day",
+    spec: "The three children pin a finished poster onto a cork board beside bright fair bunting. The poster shows only a small grid of pale green and pale orange squares with no numbers and no writing at all. The children smile. Hatch, drawn EXACTLY as in Image 1 (the small boxy lavender robot with the violet visor, two round amber eyes, NO mouth, a short antenna with a purple ball), sits on a low stool beside them looking up at the poster. Proud, honest, ready" },
+  // ── L9 Drop Day (batch 4, the Module 7 capstone). Visitors are generic
+  // children and families, never the crew. No numbers on any poster.
+  { id: "hatch-l9-doors", refs: ["hatch", "crew"], noCards: true, for: "L9 slide 1 + thumbnail: doors open on Drop Day; the crew's honest stand",
+    spec: "A bright school hall on fair day, doors wide open, colourful bunting, families walking in. At a small table stand the three children of the crew. Hatch, drawn EXACTLY as in Image 1 (the small boxy lavender robot with the violet visor, two round amber eyes, NO mouth, a short antenna with a purple ball), sits on the table. Behind them a poster shows only a small grid of pale green and pale orange squares, with no numbers and no writing. Welcoming, a little nervous, proud" },
+  { id: "hatch-l9-role", refs: ["hatch", "crew"], noCards: true, for: "L9 slide 2: you are the presenter; a visitor tests the exhibit",
+    spec: "At the crew's fair table, a young visitor: a smaller BOY with short black curly hair and a yellow raincoat, who looks nothing like any of the three crew children, holds up ONE white card with a crayon drawing of a ROCKET in front of Hatch. Hatch, drawn EXACTLY as in Image 1 (no mouth), looks at the card. The boy of the crew watches closely holding a blank clipboard; the girl with braids smiles at the visitor. Curious, friendly, fair" },
+  { id: "hatch-l9-mission", refs: ["hatch", "crew"], noCards: true, for: "L9 slide 3: can I show what my model does and explain its limits?",
+    spec: "The girl with straight hair stands beside the crew's poster of pale coloured squares (no numbers, no writing) and points to one square while explaining to a curious grown-up visitor. Hatch, drawn EXACTLY as in Image 1 (no mouth), sits on the table next to her. Honest, calm, confident" },
+  { id: "hatch-l9-payoff", refs: ["hatch", "crew"], noCards: true, for: "L9 recap: the Eye earned; the Voice is next",
+    spec: "The end of the fair, warm evening light, the hall nearly empty, a little confetti on the floor. The three children of the crew sit happily around Hatch on the table. Hatch, drawn EXACTLY as in Image 1 (no mouth), has the LEFTMOST of the four round sockets on its body glowing bright amber, and the SECOND socket just beginning to glow a soft purple. Proud, peaceful, a hint of what comes next" },
   { id: "hatch-queue-donut", refs: [], for: "L2 crew-check Q2: a donut right after three rockets",
     spec: "A close, slightly top-down view of ONE straight row of exactly FOUR drawing cards on a wooden table, left to right: a rocket, a rocket, a rocket, then a clear pink frosted donut with sprinkles. Plain white cards, child crayon drawings, nothing else on the table" },
 ];

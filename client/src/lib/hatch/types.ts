@@ -170,10 +170,43 @@ export type HatchLedger = {
   testSets: HatchTestSet[];
   runs: HatchRun[];
   labs: HatchLab[];
+  /** The child's own records about My Hatch's evidence (batch 4). Older
+   *  ledgers have none; sanitize fills []. */
+  notes: HatchNote[];
 };
 
+/** A record the child writes about THEIR Hatch's evidence, chosen from fixed
+ *  options (never free text, so no personal details can enter). `labs` stays
+ *  for prepared experiments only.
+ *    journal   L7 Ghost Journal row: one run item, the child's judgment and why
+ *    limit     L7 honest limit of one model version
+ *    grid-read L8 one grid cell explained
+ *    report    L8 a report on one model, one tray, one run, with two watch-outs
+ *    exhibit   L9 My Exhibit: the current version, its report, the visitor
+ *              test, the keep-or-change decision, an observation, a limit
+ *  A report is current only while its model is the latest one; after that it
+ *  is history, shown as history, never deleted. */
+export type HatchNote = {
+  id: string; // `${lessonId}:n${seq}`
+  lessonId: string;
+  at: number;
+  taskId: string;
+  kind: "journal" | "limit" | "grid-read" | "report" | "exhibit";
+  modelId?: string;
+  runId?: string;
+  testSetId?: string;
+  cardId?: string;
+  /** Option ids from the lesson's fixed lists. */
+  choice?: string;
+  choices?: string[];
+  data?: Record<string, unknown>;
+};
+
+/** "Something Else" is a class only once a teaching card is named it. */
+export const HATCH_ELSE = "else";
+
 export function emptyHatchLedger(lessonId: string): HatchLedger {
-  return { v: HATCH_LEDGER_VERSION, lessonId, seq: 0, cards: [], edits: [], datasets: [], models: [], testSets: [], runs: [], labs: [] };
+  return { v: HATCH_LEDGER_VERSION, lessonId, seq: 0, cards: [], edits: [], datasets: [], models: [], testSets: [], runs: [], labs: [], notes: [] };
 }
 
 /** Bounded, never evicting. The cap exists so a lesson row cannot grow without
@@ -196,5 +229,11 @@ export const HATCH_BOARDS = [
   "sandbox-sabotage", "junk-fault", "sabotage-report",
   // Batch 3 · L6 Who Is Missing?
   "style-case", "style-audit", "denominator-dashboard",
+  // Batch 4 · L7 Ghosts in Its Eyes
+  "ghost-tray", "else-repair", "my-ghosts",
+  // Batch 4 · L8 The Ghost Map
+  "grid-run", "my-report", "report-fix",
+  // Batch 4 · L9 Drop Day (the Module 7 capstone)
+  "visitor-test", "stale-exhibit", "my-exhibit",
 ] as const;
 export type HatchBoardId = (typeof HATCH_BOARDS)[number];

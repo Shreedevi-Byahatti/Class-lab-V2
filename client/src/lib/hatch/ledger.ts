@@ -10,7 +10,7 @@
  * collection does not mint a new "version".
  */
 import { cardHash } from "./hash";
-import { collectionFingerprint, type HatchWorld } from "./fold";
+import { collectionFingerprint, hatchClassOrder, type HatchWorld } from "./fold";
 import {
   HATCH_ARTISTS,
   HATCH_ENGINE,
@@ -18,6 +18,7 @@ import {
   type HatchCard,
   type HatchEdit,
   type HatchLedger,
+  type HatchNote,
   type HatchRunItem,
   type HatchTestSet,
 } from "./types";
@@ -102,9 +103,11 @@ export function editHatchCard(l: HatchLedger, world: HatchWorld, e: { cardId: st
  * returned (`reused: true`) instead of minting a version that differs in name
  * only.
  */
-export function teachHatch(l: HatchLedger, world: HatchWorld, classOrder: string[], now = Date.now()): HatchResult<{ modelId: string; reused: boolean }> {
+export function teachHatch(l: HatchLedger, world: HatchWorld, baseOrder: string[], now = Date.now()): HatchResult<{ modelId: string; reused: boolean }> {
   const set = world.teaching;
   if (!set.length) return { ok: false, reason: "Add at least one named example first." };
+  // Something Else joins the class list only when a card is taught as it.
+  const classOrder = hatchClassOrder(baseOrder, set.map((c) => c.currentLabel));
   const fingerprint = collectionFingerprint(set, classOrder);
   const latest = world.latestModel;
   const latestDs = latest ? world.datasets.get(latest.datasetId) : undefined;
@@ -176,6 +179,22 @@ export function recordHatchRun(l: HatchLedger, world: HatchWorld, r: { taskId: s
 export function recordHatchLab(l: HatchLedger, lab: { taskId: string; kind: string; data: Record<string, unknown> }, now = Date.now()): HatchResult<{ id: string }> {
   const { seq, id } = nextId(l, "x", now);
   return { ok: true, id, ledger: { ...l, seq, labs: [...l.labs, { id, lessonId: l.lessonId, at: now, ...lab }] } };
+}
+
+/** Save one of the child's own records (types.ts HatchNote). The record must
+ *  point at things that exist: a journal row at a real item of a real run, a
+ *  report at a run of the model it names, on the tray it names. */
+export function addHatchNote(l: HatchLedger, world: HatchWorld, n: Omit<HatchNote, "id" | "lessonId" | "at">, now = Date.now()): HatchResult<{ id: string }> {
+  const run = n.runId ? world.runs.find((r) => r.id === n.runId) : undefined;
+  if (n.runId && !run) return { ok: false, reason: "That run is not on record." };
+  if (n.cardId && !(run?.items.some((i) => i.cardId === n.cardId))) return { ok: false, reason: "That drawing is not in that run." };
+  if (n.modelId && !world.models.some((m) => m.id === n.modelId)) return { ok: false, reason: "That version was never taught." };
+  if (run && n.modelId && run.modelId !== n.modelId) return { ok: false, reason: "That run was on a different version." };
+  if (run && n.testSetId && run.testSetId !== n.testSetId) return { ok: false, reason: "That run was on a different tray." };
+  if (n.kind === "report" && !(run && n.modelId && n.testSetId)) return { ok: false, reason: "A report needs its version, its tray and its run." };
+  const { seq, id } = nextId(l, "n", now);
+  const note: HatchNote = { id, lessonId: l.lessonId, at: now, ...n, ...(n.choices ? { choices: [...n.choices] } : {}) };
+  return { ok: true, id, ledger: { ...l, seq, notes: [...(l.notes ?? []), note] } };
 }
 
 /** The explicit recovery path for drawings made before the ledger existed.

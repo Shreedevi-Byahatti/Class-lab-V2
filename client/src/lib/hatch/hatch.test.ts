@@ -30,7 +30,7 @@ import { evaluate } from "../../../../scripts/evidence-evals.mjs";
 
 import { emptyHatchLedger, type HatchLedger } from "./types";
 import { resolveHatchWorld, modelNumber, lessonTaught } from "./fold";
-import { addHatchCard, editHatchCard, teachHatch, reserveHatchTestSet, recordHatchRun, importLegacyHatchCard, recordHatchLab } from "./ledger";
+import { addHatchCard, editHatchCard, teachHatch, reserveHatchTestSet, recordHatchRun, importLegacyHatchCard, recordHatchLab, addHatchNote } from "./ledger";
 import { mergeHatchLedger } from "./merge";
 import { askModel, runOnTestSet, judgeItem } from "./model";
 import { reportEvidence, ownedModelEvidence, hatchReport, distinctRuns } from "./evidence";
@@ -571,4 +571,83 @@ test("L4: a ledger written before artist/style existed folds unchanged", () => {
   const c = world(reload(rows)).cards.get(id)!;
   assert.equal(c.artist, undefined);
   assert.equal(c.style, undefined);
+});
+
+// ── Batch 4 · L7 Something Else and the child's own notes ────────────────
+const L7 = "blip-l7-ghosts", L8 = "blip-l8-ghost-map";
+const ghostTray = getPack("blip-l7-ghost-tray")!.cards;
+/** A real outside-object drawing (a mailbox, a ball) in a fresh hand. */
+const outside = (n: number, seed: number) => packPixels(rasterize(vary(ghostTray.filter((c) => c.classId === "else")[n].doodle, seed, { rot: 0.25, jitter: 0.02, shift: 0.06 })));
+function threeClassHatch(rows: Rows) {
+  for (const [i, c] of CLASSES.entries()) for (const k of [0, 1]) apply(rows, L1, (l, w) => addHatchCard(l, w, { source: "learner", intent: "teach", label: c, b64: draw(c, 700 + i * 10 + k, k) }, tick()));
+  return apply(rows, L1, (l, w) => teachHatch(l, w, CLASSES, tick())).modelId;
+}
+
+test("L7: a three-class collection fingerprints exactly as before Something Else existed", () => {
+  const rows: Rows = {};
+  threeClassHatch(rows);
+  const w = world(rows);
+  const ds = w.datasets.get(w.latestModel!.datasetId)!;
+  assert.deepEqual(ds.classOrder, CLASSES, "no Something Else class until one is taught");
+  assert.equal(w.stale, false, "an unchanged three-class Hatch does not read as changed");
+  assert.equal(w.latestModel!.classOrder.length, 3);
+});
+test("L7: teaching one Something Else card makes a new version with four classes that can answer it", () => {
+  const rows: Rows = {};
+  const v1 = threeClassHatch(rows);
+  const mailbox = outside(0, 7100);
+  assert.equal(askModel(world(rows), v1, unpackPixels(mailbox))?.classId !== "else", true, "a three-class Hatch can only pick one of its three");
+  for (const [n, seed] of [[0, 7101], [1, 7102]] as const) apply(rows, L7, (l, w) => addHatchCard(l, w, { source: "prepared", intent: "teach", label: "else", b64: outside(n, seed) }, tick()));
+  assert.equal(world(rows).stale, true, "the collection changed");
+  const { modelId: v2, reused } = apply(rows, L7, (l, w) => teachHatch(l, w, CLASSES, tick()));
+  assert.equal(reused, false);
+  const w = world(rows);
+  assert.deepEqual(w.models.find((m) => m.id === v2)!.classOrder, [...CLASSES, "else"]);
+  assert.equal(w.stale, false, "taught with four classes, fingerprinted with four classes");
+  assert.equal(askModel(w, v2, unpackPixels(outside(0, 7103)))?.classId, "else");
+});
+test("L7: a mailbox reserved as 'else' stays in the same denominator on both versions", () => {
+  const rows: Rows = {};
+  const v1 = threeClassHatch(rows);
+  const { id: m } = apply(rows, L7, (l, w) => addHatchCard(l, w, { source: "prepared", intent: "test", label: "else", b64: outside(0, 7200) }, tick()));
+  const { id: r } = apply(rows, L7, (l, w) => addHatchCard(l, w, { source: "prepared", intent: "test", label: "robot", b64: draw("robot", 7201) }, tick()));
+  const { id: set } = apply(rows, L7, (l, w) => reserveHatchTestSet(l, w, { name: "visitor objects", cardIds: [m, r] }, tick()));
+  const run = (modelId: string) => {
+    const items = runOnTestSet(world(rows), modelId, set).map((it) => judgeItem(it, it.predicted === it.expected ? "matches" : "different"));
+    return apply(rows, L7, (l, w) => recordHatchRun(l, w, { taskId: "my-ghosts", modelId, testSetId: set, items }, tick())).id;
+  };
+  const r1 = run(v1);
+  const before = hatchReport(world(rows), r1)!;
+  assert.equal(before.tested, 2);
+  assert.equal(world(rows).runs.at(-1)!.items.find((i) => i.cardId === m)!.status, "scored", "a wrong name on an outside object is a scored miss, not hidden");
+  apply(rows, L7, (l, w) => addHatchCard(l, w, { source: "prepared", intent: "teach", label: "else", b64: outside(1, 7202) }, tick()));
+  const v2 = apply(rows, L7, (l, w) => teachHatch(l, w, CLASSES, tick())).modelId;
+  const r2 = run(v2);
+  assert.equal(hatchReport(world(rows), r2)!.tested, 2, "same items, same denominator");
+});
+test("L7/L8: notes must point at real records, and a report needs its version, tray and run", () => {
+  const rows: Rows = {};
+  const v1 = threeClassHatch(rows);
+  const { id: a } = apply(rows, L8, (l, w) => addHatchCard(l, w, { source: "prepared", intent: "test", label: "rocket", b64: draw("rocket", 7300) }, tick()));
+  const { id: set } = apply(rows, L8, (l, w) => reserveHatchTestSet(l, w, { name: "Ghost Map tray", cardIds: [a] }, tick()));
+  const items = runOnTestSet(world(rows), v1, set).map((it) => judgeItem(it, it.predicted === it.expected ? "matches" : "different"));
+  const { id: run } = apply(rows, L8, (l, w) => recordHatchRun(l, w, { taskId: "grid-run", modelId: v1, testSetId: set, items }, tick()));
+  const w = world(rows);
+  const refuse = (n: Parameters<typeof addHatchNote>[2]) => assert.equal(addHatchNote(emptyHatchLedger(L8), w, n, tick()).ok, false, JSON.stringify(n));
+  refuse({ taskId: "my-report", kind: "report", modelId: v1, testSetId: set });
+  refuse({ taskId: "my-ghosts", kind: "journal", runId: "nope", cardId: a, choice: "close-not-same" });
+  refuse({ taskId: "my-ghosts", kind: "journal", runId: run, cardId: "not-in-run", choice: "close-not-same" });
+  refuse({ taskId: "my-report", kind: "report", modelId: v1, testSetId: "other-tray", runId: run });
+  const { id } = apply(rows, L8, (l, ww) => addHatchNote(l, ww, { taskId: "my-report", kind: "report", modelId: v1, testSetId: set, runId: run, choices: ["outside-objects", "small-tray"] }, tick()));
+  const back = world(reload(rows)).notes.find((n) => n.id === id)!;
+  assert.deepEqual(back.choices, ["outside-objects", "small-tray"]);
+  const merged = mergeHatchLedger(rows[L8], reload(rows)[L8], L8)!;
+  assert.equal(merged.notes.filter((n) => n.id === id).length, 1, "merge keeps one copy of a note");
+});
+test("L7: a ledger written before notes existed folds with no notes", () => {
+  const old = JSON.parse(JSON.stringify(emptyHatchLedger(L1)));
+  delete old.notes;
+  const w = resolveHatchWorld({ [L1]: old }, CLASSES);
+  assert.deepEqual(w.notes, []);
+  assert.deepEqual(mergeHatchLedger(old, old, L1)!.notes, []);
 });

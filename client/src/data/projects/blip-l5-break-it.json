@@ -350,7 +350,7 @@
     {
       "id": "junk-fault",
       "title": "Find the Junk",
-      "stepType": "practice",
+      "stepType": "debug",
       "estimatedMinutes": 6,
       "track": "core",
       "conceptIds": [

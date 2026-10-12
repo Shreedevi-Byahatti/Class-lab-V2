@@ -90,11 +90,19 @@ async function step(p, id) {
   await p.evaluate((x) => window.__selectTask(x), id);
   await p.waitForTimeout(500);
 }
+async function labTabActive(p) {
+  return p.getByText("Lab", { exact: true }).first().evaluate((el) =>
+    getComputedStyle(el.closest(".group")).backgroundColor === "rgb(244, 241, 251)");
+}
 async function board(p, id) {
   await step(p, id);
   const t = p.getByRole("button", { name: /Train time/ }).first();
   if (await t.count()) await t.click();
-  await p.locator('[data-testid="hatch-stage"]').waitFor({ timeout: 10000 });
+  // A mounted board can sit behind LabConcepts after a rapid task change.
+  // Playwright may call that board visible while the screenshot shows teaching.
+  // Open the learner's Lab tab explicitly and assert the foreground surface.
+  if (!(await labTabActive(p))) await p.getByText("Lab", { exact: true }).first().click();
+  await p.locator('[data-testid="hatch-stage"]').waitFor({ state: "visible", timeout: 10000 });
   await p.waitForTimeout(300);
 }
 const tid = (p, id) => p.locator(`[data-testid="${id}"]`).first();
@@ -171,6 +179,199 @@ async function judgeAll(p, { wrongFirst = false, unclearRow = -1, allUnclear = f
   return n;
 }
 
+
+/* ── batch 4 helpers: L9 boards ── */
+async function visitorTest(q, { partner = true } = {}) {
+  if (partner) {
+    await press(q, "hb-vis-artist-partner-2");
+    // The visitor names a robot but draws a donut-like shape: a real miss, so
+    // pass 1 plays the exhibit's "change it" route (repair check, fresh tray).
+    for (const [name, kind, v] of [["rocket", "rocket", 0.27], ["robot", "donut", 0.29], ["donut", "donut", 0.27]]) {
+      await draw(q, "hb-vis-pad", kind, v); await press(q, `hb-vis-name-${name}`); await press(q, "hb-vis-reserve");
+    }
+    await press(q, "hb-vis-seal");
+  } else await press(q, "hb-vis-town");
+  await press(q, "hb-guess-2"); await press(q, "hb-run-btn"); await judgeAll(q); await press(q, "hb-save-run");
+}
+async function staleExhibit(q, { wrongFirst = false } = {}) {
+  if (wrongFirst) {
+    await press(q, "hb-stale-spot-match");
+    check("L9 stale · 'they match' is refused", /Read the version on each label/.test(await q.locator(".hb-board").innerText()), true);
+  }
+  await press(q, "hb-stale-spot-versions"); await press(q, "hb-stale-run");
+  if (wrongFirst) {
+    await press(q, "hb-stale-claim-keep-old");
+    check("L9 stale · keeping version 2's score is refused", (await doors(q)).board, false);
+  }
+  await press(q, "hb-stale-claim-current");
+}
+async function myExhibit(q, { wrongFirst = false, change = true } = {}) {
+  if (change && (await tid(q, "hb-ex-change").count())) {
+    await press(q, "hb-ex-change"); await press(q, "hb-ex-teach");
+    await press(q, "hb-run-btn"); await judgeAll(q); await press(q, "hb-save-run");
+  } else if (await tid(q, "hb-ex-keep").count()) await press(q, "hb-ex-keep");
+  if (await tid(q, "hb-ex-tray").count()) {
+    await press(q, "hb-ex-tray");
+    await press(q, "hb-run-btn"); await judgeAll(q); await press(q, "hb-save-run");
+    if (wrongFirst) {
+      await press(q, "hb-ex-watch-every-drawing");
+      check("L9 exhibit · a watch-out the grid does not show is refused (Save stays off)", await tid(q, "hb-ex-report-save").isDisabled(), true);
+      await press(q, "hb-ex-watch-every-drawing");
+    }
+    await press(q, "hb-ex-watch-small-tray");
+    const cell = q.locator('[data-testid^="hb-ex-watch-cell"]');
+    if (await cell.count()) { await cell.first().click(); await q.waitForTimeout(150); } else await press(q, "hb-ex-watch-no-else");
+    await press(q, "hb-ex-report-save");
+  }
+  if (wrongFirst) {
+    await press(q, "hb-ex-obs-overclaim");
+    check("L9 exhibit · an observation beyond the visitor test is refused", {
+      verdict: await tid(q, "hb-ex-obs-overclaim").getAttribute("data-verdict"),
+      saveChoices: await tid(q, "hb-ex-why-bounded").count(),
+    }, { verdict: "wrong", saveChoices: 0 });
+  }
+  await press(q, "hb-ex-obs-observed"); await q.waitForTimeout(150);
+  if (wrongFirst) {
+    await press(q, "hb-ex-why-visitors-taught");
+    check("L9 exhibit · 'the visitor's drawings taught it' is refused", (await doors(q)).board, false);
+  }
+  await press(q, "hb-ex-why-bounded");
+}
+
+/* ── batch 4 helpers: L7/L8 boards ── */
+const READ_IDS = ["rocket", "else", "donut", "else", "robot", "unclear"]; // hatch-l7-ghosts, in belt order
+const NAME_ID = { Rocket: "rocket", Robot: "robot", Donut: "donut", Something: "else" };
+async function ghostTray(q, { wrongFirst = false } = {}) {
+  for (let i = 0; i < READ_IDS.length; i++) {
+    if (wrongFirst && i === 1) {
+      await press(q, "hb-ghost-read-1-robot");
+      check("L7 belt · calling the mailbox a robot is refused", /not a rocket, robot or donut/.test(await q.locator(".hb-board").innerText()), true);
+    }
+    if (wrongFirst && i === 5) {
+      await press(q, "hb-ghost-read-5-else");
+      check("L7 belt · filing the scribble as Something Else is refused (unclear stays unclear)", /Can't tell/.test(await q.locator(".hb-board").innerText()), true);
+    }
+    await press(q, `hb-ghost-read-${i}-${READ_IDS[i]}`);
+  }
+  await press(q, "hb-ghost-run");
+  const rows = q.locator('[data-testid="hb-ghost-belt"] .hb-runrow');
+  for (let i = 0; i < READ_IDS.length; i++) {
+    const said = NAME_ID[/Lab Hatch said: (\w+)/.exec(await rows.nth(i).innerText())?.[1]];
+    const j = READ_IDS[i] === "unclear" ? "unclear" : said === READ_IDS[i] ? "matches" : "different";
+    if (wrongFirst && i === 1) {
+      await press(q, "hb-ghost-judge-1-matches");
+      check("L7 belt · trusting the long bar (mailbox matches) is refused", await tid(q, "hb-ghost-judge-1-matches").getAttribute("data-verdict"), "wrong");
+    }
+    await press(q, `hb-ghost-judge-${i}-${j}`);
+  }
+  if (wrongFirst) {
+    await press(q, "hb-ghost-why-long-right");
+    check("L7 belt · 'a long bar means right' is refused", (await doors(q)).board, false);
+  }
+  await press(q, "hb-ghost-why-closeness");
+}
+async function elseRepair(q, { wrongFirst = false } = {}) {
+  const shelf = tid(q, "hb-else-shelf-else");
+  if (wrongFirst) {
+    await shelf.locator('[data-card="e7-else-house"]').click();
+    await q.waitForTimeout(150);
+    check("L7 else · moving a real outside object to Robot is refused", /not a robot/.test(await q.locator(".hb-board").innerText()), true);
+  }
+  for (const id of ["e7-misfiled-1", "e7-misfiled-2", "e7-misfiled-3"]) {
+    await tid(q, "hb-else-shelf-else").locator(`[data-card="${id}"]`).click();
+    await q.waitForTimeout(150);
+  }
+  await press(q, "hb-else-teach");
+  if (wrongFirst) {
+    await press(q, "hb-else-obs-all-fixed");
+    check("L7 else · 'every unknown is fixed now' is refused", (await doors(q)).board, false);
+  }
+  await press(q, "hb-else-obs-both");
+}
+async function journalAll(q, { wrongFirst = false } = {}) {
+  let first = true;
+  for (let guard = 0; guard < 8; guard++) {
+    const why = q.locator('[data-testid$="-close-example"][data-testid^="hb-ghosts-why-"]');
+    if (!(await why.count())) break;
+    if (wrongFirst && first) {
+      const tidv = await why.first().getAttribute("data-testid");
+      await press(q, tidv.replace("close-example", "careless"));
+      check("L7 journal · 'Hatch was careless' is refused", /no feelings or effort/.test(await q.locator(".hb-board").innerText()), true);
+    }
+    first = false;
+    await why.first().click();
+    await q.waitForTimeout(300);
+  }
+}
+async function myGhosts(q, { wrongFirst = false, addElse = true } = {}) {
+  await press(q, "hb-ghosts-tray");
+  await press(q, "hb-run-btn"); await judgeAll(q); await press(q, "hb-save-run");
+  await journalAll(q, { wrongFirst });
+  if (addElse) {
+    await press(q, "hb-ghosts-add-else");
+    await press(q, "hb-run-btn"); await judgeAll(q); await press(q, "hb-save-run");
+    const wrongRobot = q.locator('[data-testid="hb-ghosts-journal"] .hb-runrow').filter({ hasText: /robot, named/i }).first();
+    check("L7 journal · the four-name example includes a misnamed taught robot", await wrongRobot.count(), 1);
+    if (await wrongRobot.count()) {
+      const reason = wrongRobot.locator('[data-testid$="-never-taught"]').first();
+      await reason.click();
+      check("L7 journal · 'never taught' is refused for a robot that was taught", await reason.getAttribute("data-verdict"), "wrong");
+    }
+    await journalAll(q);
+  } else await press(q, "hb-ghosts-skip-else");
+  if (wrongFirst) {
+    await press(q, "hb-ghosts-limit-knows-all");
+    check("L7 limit · 'it now knows every object' is refused", (await doors(q)).board, false);
+  }
+  await press(q, "hb-ghosts-limit-small-tray");
+}
+async function gridRun(q, { wrongFirst = false } = {}) {
+  await press(q, "hb-map-tray");
+  await press(q, "hb-run-btn"); await judgeAll(q); await press(q, "hb-save-run");
+  const off = q.locator('[data-testid="hb-map-grid"] td.is-off button');
+  const nOff = await off.count();
+  for (let i = 0; i < nOff; i++) { await off.nth(i).click(); await q.waitForTimeout(150); }
+  if (!nOff) { await q.locator('[data-testid="hb-map-grid"] td.is-diag button').first().click(); await q.waitForTimeout(150); }
+  if (wrongFirst && (await tid(q, "hb-map-why-grid-guess").count())) {
+    await press(q, "hb-map-why-grid-guess");
+    check("L8 map · 'the grid guessed these' is refused", /makes no guesses/.test(await q.locator(".hb-board").innerText()), true);
+  }
+  for (const ok of ["hb-map-why-never-taught", "hb-map-why-closer-example", "hb-map-why-sample"]) {
+    if (await tid(q, ok).count()) { await press(q, ok); break; }
+  }
+  return nOff;
+}
+async function myReport(q, { wrongFirst = false, repair = true } = {}) {
+  if (repair && (await tid(q, "hb-report-repair").count())) {
+    await press(q, "hb-report-repair"); await press(q, "hb-report-teach");
+    await press(q, "hb-run-btn"); await judgeAll(q); await press(q, "hb-save-run");
+    await press(q, "hb-report-fresh");
+    await press(q, "hb-run-btn"); await judgeAll(q); await press(q, "hb-save-run");
+  } else await press(q, "hb-report-keep");
+  if (wrongFirst) {
+    await press(q, "hb-report-watch-every-drawing");
+    check("L8 report · a watch-out the grid does not show is refused (Save stays off)", await tid(q, "hb-report-save").isDisabled(), true);
+    await press(q, "hb-report-watch-every-drawing");
+  }
+  const cell = q.locator('[data-testid^="hb-report-watch-cell"]');
+  await press(q, "hb-report-watch-small-tray");
+  if (await cell.count()) { await cell.first().click(); await q.waitForTimeout(150); }
+  else await press(q, "hb-report-watch-no-else");
+  await press(q, "hb-report-save");
+}
+async function reportFix(q, { wrongFirst = false } = {}) {
+  if (wrongFirst) check("L8 fix · the pooled report cannot be rebuilt as it is", await tid(q, "hb-fix-rebuild").isDisabled(), true);
+  await press(q, "hb-fix-keep-A");
+  if (wrongFirst) check("L8 fix · two copies of run B are refused as double counting", /counts the same nine drawings twice/.test(await q.locator(".hb-board").innerText()), true);
+  await press(q, "hb-fix-keep-B2");
+  await press(q, "hb-fix-rebuild");
+  if (wrongFirst) {
+    await press(q, "hb-fix-claim-pooled");
+    check("L8 fix · the old pooled total is refused", (await doors(q)).board, false);
+  }
+  await press(q, "hb-fix-claim-exact");
+}
+
 /** Every question of a quiz step: a wrong option first, then the key. */
 async function quiz(p, lesson, stepId) {
   const t = lessonJson(lesson).tasks.find((x) => x.id === stepId);
@@ -231,6 +432,7 @@ await shot(p, "blip-l1-hatch", "fix-the-name", "wrong-rename");
 await press(p, "hb-name-fix1-rocket-1-rocket"); await press(p, "hb-name-fix1-rocket-2-rocket");
 await press(p, "hb-fix-teach"); await press(p, "hb-fix-rerun");
 check("L1 repair · fixed, taught, rechecked: both doors open", await doors(p), { board: true, rail: true });
+check("L1 repair · saved view shows the wrong teaching card and corrected name", /changed from/.test(await text(p, "hb-label-fix-saved-evidence")), true);
 await shot(p, "blip-l1-hatch", "fix-the-name", "check-saved");
 
 await board(p, "my-hatch");
@@ -318,6 +520,7 @@ check("L2 copy · the wrong count is marked and blocks the retest", { v: await t
 await shot(p, "blip-l2-feed-it", "find-the-copy", "wrong-claim");
 await press(p, "hb-claim-3"); await press(p, "hb-retest");
 check("L2 copy · saved, both doors open", await doors(p), { board: true, rail: true });
+check("L2 copy · saved view keeps the duplicate and before/after evidence", { cards: await tid(p, "hb-dup-saved-evidence").locator(".hb-card").count(), sides: await p.locator(".hb-board .hb-compare .hb-side").count() }, { cards: 2, sides: 2 });
 await shot(p, "blip-l2-feed-it", "find-the-copy", "check-saved");
 
 await board(p, "my-collection");
@@ -380,6 +583,7 @@ for (const [k, w] of [["rocket", 0.13], ["robot", 0.15], ["donut", 0.11]]) {
   await draw(p, "hb-fresh-pad", k, w); await press(p, `hb-fresh-name-${k}`); await press(p, "hb-fresh-add");
 }
 await press(p, "hb-fresh-seal"); await press(p, "hb-run-btn"); await judgeAll(p); await press(p, "hb-save-run");
+check("L3 versions · completed comparison opens at its beginning", await p.locator(".hb-body").first().evaluate((el) => el.scrollTop), 0);
 const claims = await p.locator('[data-testid="hb-report"]').evaluateAll((els) => els.map((e) => e.getAttribute("data-claim")));
 note("report claims:", claims.join(", "));
 check("L3 versions · control, both runs and a fresh check: both doors open", await doors(p), { board: true, rail: true });
@@ -506,6 +710,7 @@ await press(p, "hb-prov-claim-keep");
 check("L4 provenance · keeping the old score is refused", { board: (await doors(p)).board, why: /not a new artist's drawing/.test(await p.locator(".hb-board").innerText()) }, { board: false, why: true });
 await press(p, "hb-prov-claim-honest");
 check("L4 provenance · honest claim saved: both doors open, score 2 to 1 of 3", { doors: await doors(p), score: /from 2 of 3 to 1 of 3/.test(await p.locator(".hb-board").innerText()) }, { doors: { board: true, rail: true }, score: true });
+check("L4 provenance · saved view keeps original, crop, and both test rows", { source: await tid(p, "hb-prov-saved-evidence").count(), rows: await p.locator(".hb-board .hb-side .hb-runrow").count() }, { source: 1, rows: 6 });
 await shot(p, L4P, "new-artist-claim", "check-saved");
 
 await board(p, "my-variety");
@@ -565,7 +770,7 @@ check("L5 junk · renaming the junk to Rocket is refused, even though it would f
 await shot(p, L5P, "junk-fault", "wrong-fix");
 await press(p, "hb-junk-remove"); await press(p, "hb-junk-teach"); await press(p, "hb-junk-save");
 check("L5 junk · junk out, check and control run: both doors open", await doors(p), { board: true, rail: true });
-check("L5 junk · the rocket now reads Rocket, the control still Robot", /reads Rocket.*still reads Robot/.test(await p.locator(".hb-board").innerText()), true);
+check("L5 junk · saved view keeps cause, before/after check and control", { cause: await tid(p, "hb-junk-saved-evidence").count(), rows: await p.locator(".hb-board .hb-side .hb-runrow").count(), result: /Same check: Rocket.*Same control: Robot/s.test(await p.locator(".hb-board").innerText()) }, { cause: 1, rows: 4, result: true });
 await shot(p, L5P, "junk-fault", "check-saved");
 
 await board(p, "sabotage-report");
@@ -630,6 +835,7 @@ await press(p, "hb-dash-second-always");
 check("L6 dashboard · 'always' from eight drawings is refused", (await doors(p)).board, false);
 await press(p, "hb-dash-second-honest");
 check("L6 dashboard · honest equal-group conclusion saved: both doors open", await doors(p), { board: true, rail: true });
+check("L6 dashboard · saved view keeps old and fresh denominators", { old: await tid(p, "hb-dash-saved-shown").count(), fresh: await tid(p, "hb-dash-saved-fresh").count() }, { old: 1, fresh: 1 });
 await shot(p, L6P, "denominator-dashboard", "check-saved");
 const q6 = (await quiz(p, L6P, "crew-check")) + (await quiz(p, L6P, "big-check"));
 check("L6 quizzes · every question answered wrong then right", q6, 8);
@@ -637,15 +843,99 @@ await step(p, "what-we-learned"); await p.waitForTimeout(500);
 await p.locator("main").locator("button", { hasText: /^Next →$/ }).first().click(); await p.waitForTimeout(600);
 check("L6 recap · the evidence gives each style's score on these drawings", /style tray: boxy \d of 3, round \d of 3/.test(await p.locator("main").innerText()), true);
 await shot(p, L6P, "what-we-learned", "evidence");
+// A fresh L7 learner already owns the L1–L6 work. Reuse this exact local
+// checkpoint for focused story-to-recap forward walks of L7–L9.
+await ctx.storageState({ path: join(OUT, "after-l6.json") });
+
+// ── L7 Ghosts in Its Eyes (batch 4) ──
+const L7P = "blip-l7-ghosts";
+await open(p, L7P);
+await board(p, "ghost-tray");
+await ghostTray(p, { wrongFirst: true });
+check("L7 belt · read, judged, reason saved: both doors open", await doors(p), { board: true, rail: true });
+check("L7 belt · saved cards, answers and nearest examples stay visible", await tid(p, "hb-ghost-saved-belt").count() === 1 && await p.locator('[data-testid="hb-ghost-saved-belt"] .hb-runrow').count() === 6 && await p.locator('[data-testid="hb-ghost-saved-belt"] .hb-near').count() >= 1, true);
+await shot(p, L7P, "ghost-tray", "check-saved");
+await board(p, "else-repair");
+check("L7 else · before the repair the robot recheck reads Something Else", /says Something Else/.test(await p.locator(".hb-board").innerText()), true);
+await elseRepair(p, { wrongFirst: true });
+check("L7 else · labels repaired and both rechecks recorded: both doors open", await doors(p), { board: true, rail: true });
+check("L7 else · saved moved cards and both before/after checks stay visible", await tid(p, "hb-else-saved-compare").count() === 1 && await p.locator('[data-testid="hb-else-saved-compare"] .hb-side').count() === 2, true);
+await shot(p, L7P, "else-repair", "check-saved");
+await board(p, "my-ghosts");
+await myGhosts(p, { wrongFirst: true, addElse: true });
+check("L7 my ghosts · journal, Something Else version and a limit: both doors open", await doors(p), { board: true, rail: true });
+check("L7 my ghosts · the same visitor tray was run on both versions", await tid(p, "hb-ghosts-compare").count(), 1);
+await shot(p, L7P, "my-ghosts", "check-saved");
+const q7 = (await quiz(p, L7P, "crew-check")) + (await quiz(p, L7P, "big-check"));
+check("L7 quizzes · every question answered wrong then right", q7, 8);
+await step(p, "what-we-learned"); await p.waitForTimeout(500);
+await p.locator("main").locator("button", { hasText: /^Next →$/ }).first().click(); await p.waitForTimeout(600);
+check("L7 recap · the evidence reads the Ghost Journal and the limit", /Ghost Journal: \d+ wrong name/.test(await p.locator("main").innerText()) && /Limit: /.test(await p.locator("main").innerText()), true);
+await shot(p, L7P, "what-we-learned", "evidence");
+
+// ── L8 The Ghost Map (batch 4) ──
+const L8P = "blip-l8-ghost-map";
+await open(p, L8P);
+await board(p, "grid-run");
+const nOff8 = await gridRun(p, { wrongFirst: true });
+note(`L8 map: ${nOff8} off-diagonal cell(s) opened`);
+check("L8 map · run, every shaded number opened, one pattern explained: both doors open", await doors(p), { board: true, rail: true });
+await shot(p, L8P, "grid-run", "check-saved");
+await board(p, "my-report");
+await myReport(p, { wrongFirst: true, repair: true });
+check("L8 report · saved for the current version: both doors open", await doors(p), { board: true, rail: true });
+check("L8 report · the current report shows its grid and two watch-outs", (await tid(p, "hb-report-current").count()) === 1 && (await p.locator('[data-testid="hb-report-current"] .hb-watch li').count()) === 2, true);
+await shot(p, L8P, "my-report", "check-saved");
+await board(p, "grid-run");
+check("L8 map · after the repair the first map is called history", /it is history now/.test(await p.locator(".hb-board").innerText()), true);
+await board(p, "report-fix");
+await reportFix(p, { wrongFirst: true });
+check("L8 fix · one version, one run, exact total: both doors open", await doors(p), { board: true, rail: true });
+check("L8 fix · saved version/run exclusions and before/after remain", await tid(p, "hb-fix-saved-runs").count() === 1 && await p.locator('[data-testid="hb-fix-saved-runs"] .hb-runrow').count() === 3, true);
+await shot(p, L8P, "report-fix", "check-saved");
+const q8 = (await quiz(p, L8P, "crew-check")) + (await quiz(p, L8P, "big-check"));
+check("L8 quizzes · every question answered wrong then right", q8, 8);
+await step(p, "what-we-learned"); await p.waitForTimeout(500);
+await p.locator("main").locator("button", { hasText: /^Next →$/ }).first().click(); await p.waitForTimeout(600);
+check("L8 recap · the evidence reads the current report", /Report: version \d+, \d+ of \d+ matched\./.test(await p.locator("main").innerText()), true);
+await shot(p, L8P, "what-we-learned", "evidence");
+
+// ── L9 Drop Day, the Module 7 capstone (batch 4) ──
+const L9P = "blip-l9-drop-day";
+await open(p, L9P);
+await board(p, "visitor-test");
+await visitorTest(p, { partner: true });
+check("L9 visitor · a partner's drawings run and judged: both doors open", await doors(p), { board: true, rail: true });
+check("L9 visitor · the drawings were tested, not taught", /tested, not taught/.test(await p.locator(".hb-board").innerText()), true);
+await shot(p, L9P, "visitor-test", "check-saved");
+await board(p, "stale-exhibit");
+await staleExhibit(p, { wrongFirst: true });
+check("L9 stale · the displayed version's own result chosen: both doors open", await doors(p), { board: true, rail: true });
+check("L9 stale · saved comparison and nine checked drawings remain", await tid(p, "hb-stale-saved-compare").count() === 1 && await p.locator('[data-testid="hb-stale-saved-compare"] .hb-minirow').count() === 9, true);
+await shot(p, L9P, "stale-exhibit", "check-saved");
+await board(p, "my-exhibit");
+check("L9 exhibit · a visitor miss offers the change route", await tid(p, "hb-ex-change").count(), 1);
+await myExhibit(p, { wrongFirst: true, change: true });
+check("L9 exhibit · after the change the exhibit is reported on the exhibit tray and says it changed", /exhibit tray/.test(await text(p, "hb-exhibit-card")) && /changed: added two robot examples/.test(await text(p, "hb-exhibit-card")), true);
+check("L9 exhibit · My Exhibit saved for the current version: both doors open", await doors(p), { board: true, rail: true });
+check("L9 exhibit · the exhibit card shows the report, the visitor test and the limit", (await tid(p, "hb-exhibit-card").count()) === 1 && /Visitor test: .*Limit: /s.test(await text(p, "hb-exhibit-card")), true);
+check("L9 exhibit · observation names a real item-level result, not an invented visitor quote", /Observation: In .*test, a drawing marked .* was named .* by version \d+\./.test(await text(p, "hb-exhibit-card")) && !/said:/.test(await text(p, "hb-exhibit-card")), true);
+await shot(p, L9P, "my-exhibit", "check-saved");
+const q9 = (await quiz(p, L9P, "crew-check")) + (await quiz(p, L9P, "big-check"));
+check("L9 quizzes · every question answered wrong then right", q9, 8);
+await step(p, "what-we-learned"); await p.waitForTimeout(500);
+await p.locator("main").locator("button", { hasText: /^Next →$/ }).first().click(); await p.waitForTimeout(600);
+check("L9 recap · the evidence reads My Exhibit", /My Exhibit: version \d+, \d+ of \d+ matched/.test(await p.locator("main").innerText()), true);
+await shot(p, L9P, "what-we-learned", "evidence");
 
 // ══ PASS 2 · replay every board at the other sizes (reload state) ══════════
-const BOARDS = { "blip-l1-hatch": ["lab-hatch", "fix-the-name", "my-hatch"], "blip-l2-feed-it": ["lab-queue", "find-the-copy", "my-collection"], "blip-l3-train-test": ["fair-test", "two-versions", "fix-the-report"], "blip-l4-new-eyes": ["other-hands", "new-artist-claim", "my-variety"], "blip-l5-break-it": ["sandbox-sabotage", "junk-fault", "sabotage-report"], "blip-l6-unfair": ["style-case", "style-audit", "denominator-dashboard"] };
+const BOARDS = { "blip-l1-hatch": ["lab-hatch", "fix-the-name", "my-hatch"], "blip-l2-feed-it": ["lab-queue", "find-the-copy", "my-collection"], "blip-l3-train-test": ["fair-test", "two-versions", "fix-the-report"], "blip-l4-new-eyes": ["other-hands", "new-artist-claim", "my-variety"], "blip-l5-break-it": ["sandbox-sabotage", "junk-fault", "sabotage-report"], "blip-l6-unfair": ["style-case", "style-audit", "denominator-dashboard"], "blip-l7-ghosts": ["ghost-tray", "else-repair", "my-ghosts"], "blip-l8-ghost-map": ["grid-run", "my-report", "report-fix"], "blip-l9-drop-day": ["visitor-test", "stale-exhibit", "my-exhibit"] };
 // SKIP_REPLAY=1 skips only this pass, for quick iteration; evidence runs use the full suite.
 if (process.env.SKIP_REPLAY) note("SKIP_REPLAY: viewport replays NOT run");
 for (const [w, h] of process.env.SKIP_REPLAY ? [] : [[1024, 768], [1180, 820], [900, 700]]) {
   vp = `${w}x${h}`;
   await p.setViewportSize({ width: w, height: h });
-  for (const [lesson, steps] of Object.entries(BOARDS)) {
+  for (const [lesson, steps] of Object.entries(BOARDS).filter(([id]) => !process.env.REPLAY_LESSONS || process.env.REPLAY_LESSONS.split(",").some((k) => id.startsWith(`blip-${k}-`)))) {
     await open(p, lesson);
     for (const s of steps) {
       await board(p, s);
@@ -659,16 +949,33 @@ for (const [w, h] of process.env.SKIP_REPLAY ? [] : [[1024, 768], [1180, 820], [
         await board(p, s);
       }
       const over = await p.locator(".hb-root").evaluate((r) => r.scrollWidth > r.clientWidth);
-      const visible = await tid(p, "hatch-stage").isVisible();
+      const visible = await tid(p, "hatch-stage").isVisible() && await labTabActive(p);
       // A comparison board (L3 two-versions, L4 my-variety) binds its evidence
       // to the My Hatch version it compared. Once a later lesson teaches a new
       // version (L4 and L6 do in pass 1), the board reopens BY DESIGN and asks
       // for that version on the same drawings (R2-01/R2-02). Accept exactly
       // that, never a silent unsaved board.
       const saved = (await doors(p)).board;
-      const reopened = !saved && /Run (My Hatch )?version \d+ on the SAME/i.test(await p.locator(".hb-board").innerText().catch(() => ""));
+      const boardText = await p.locator(".hb-board").innerText().catch(() => "");
+      const reopened = !saved && (/Run (My Hatch )?version \d+ on the SAME/i.test(boardText)
+        || (lesson === "blip-l8-ghost-map" && s === "my-report" && /Earlier reports \(history\)/.test(boardText) && /Repair check: version \d+ on the SAME Ghost Map tray/.test(boardText)));
       if (reopened) note(`${vp} ${lesson}/${s}: reopened for a newer My Hatch version (by design)`);
       check(`${vp} ${lesson.replace("blip-", "")}/${s} · saved state replays on screen (or reopens for a newer version), no sideways scroll`, { saved: saved || reopened, over, visible }, { saved: true, over: false, visible: true });
+      if (lesson === "blip-l7-ghosts" && s === "my-ghosts" && reopened) {
+        check(`${vp} L7 historical Ghost Journal · wrong names, reasons and limit remain`, {
+          history: await tid(p, "hb-ghosts-history").count(),
+          why: /Why:/.test(await text(p, "hb-ghosts-history")),
+          limit: /Limit:/.test(await text(p, "hb-ghosts-history")),
+        }, { history: 1, why: true, limit: true });
+      }
+      if (lesson === "blip-l8-ghost-map" && s === "my-report" && await tid(p, "hb-report-history").count()) {
+        check(`${vp} L8 historical report · its grid and watch-outs remain available`, {
+          grids: await tid(p, "hb-report-history").locator(".hb-grid-wrap").count(),
+          watchOuts: await tid(p, "hb-report-history").locator(".hb-watch li").count(),
+        }, { grids: 1, watchOuts: 2 });
+        // Repair check first, then the fresh tray: never two run panels at once.
+        check(`${vp} L8 reopened report · one run offered at a time`, { runPanels: await tid(p, "hb-run").count() }, { runPanels: 1 });
+      }
       await shot(p, lesson, s, "replay");
     }
   }
@@ -835,6 +1142,21 @@ const BOARD_ACT = {
       await press(q, "hb-rep5-save");
     },
   },
+  "blip-l9-drop-day": {
+    "visitor-test": async (q) => { await visitorTest(q, { partner: false }); },
+    "stale-exhibit": async (q) => { await staleExhibit(q); },
+    "my-exhibit": async (q) => { await myExhibit(q, { change: false }); },
+  },
+  "blip-l7-ghosts": {
+    "ghost-tray": async (q) => { await ghostTray(q); },
+    "else-repair": async (q) => { await elseRepair(q); },
+    "my-ghosts": async (q) => { await myGhosts(q, { addElse: false }); },
+  },
+  "blip-l8-ghost-map": {
+    "grid-run": async (q) => { await gridRun(q); },
+    "my-report": async (q) => { await bottomAndKeys(q, "blip-l8-ghost-map", "my-report"); await myReport(q, { repair: false }); },
+    "report-fix": async (q) => { await reportFix(q); },
+  },
   "blip-l6-unfair": {
     "style-case": async (q) => { await press(q, "hb-case-pick-boxy"); await press(q, "hb-case-add-boxy"); },
     "style-audit": async (q) => {
@@ -945,6 +1267,17 @@ async function forwardLesson(q, lesson) {
         continue;
       }
       await BOARD_ACT[lesson][t.id](q);
+      // Seen intermittently on the touch tablet (2026-10-12): straight after a
+      // board's last action the workspace showed the step's LabConcepts again,
+      // hiding the board's Next. Say what was clicked last when it happens.
+      await q.waitForTimeout(400);
+      if (!(await q.locator('[data-testid="hatch-stage"]').isVisible())) {
+        const clicks = await q.evaluate(() => (window.__clicks ?? []).slice(-6));
+        note(`${vp} ${lesson}/${t.id}: the board left the screen after its last action. Last events:`);
+        clicks.forEach((c) => note(`    ${c}`));
+        check(`${vp} ${lesson.replace("blip-", "")}/${t.id} · forward: the finished board stays on screen`, false, true);
+        await board(q, t.id);
+      }
       // On a touch tablet the rail is a strip of step tiles (pointer: coarse),
       // so its forward control is the next step's tile, not "Next step".
       // The strip's tiles are `.focus-tile` buttons named by title; a closed
@@ -956,6 +1289,13 @@ async function forwardLesson(q, lesson) {
       if (input === "touch") check(`${vp} ${lesson.replace("blip-", "")}/${t.id} · forward: board done, its Next is open`, (await doors(q)).board, true);
       else check(`${vp} ${lesson.replace("blip-", "")}/${t.id} · forward: board done, both doors open`, await doors(q), { board: true, rail: true });
       await shot(q, lesson, t.id, "forward-done");
+      if (!(await q.locator('[data-testid="hatch-stage"]').isVisible())) {
+        const log = await q.evaluate(() => ({ clicks: (window.__clicks ?? []).slice(-8), flips: (window.__flips ?? []).slice(-4), now: Math.round(performance.now()) }));
+        note(`${vp} ${lesson}/${t.id}: the finished board LEFT the screen before Next (now ${log.now}ms). Board disappearances: ${JSON.stringify(log.flips)}`);
+        log.clicks.forEach((c) => note(`    ${c}`));
+        check(`${vp} ${lesson.replace("blip-", "")}/${t.id} · forward: the finished board stays on screen until Next`, false, true);
+        await board(q, t.id);
+      }
       if (input === "touch" || boardsLeft++ % 2 === 0) await hit(q, q.locator(".hb-next"));
       else await hit(q, q.getByRole("button", { name: /Next step/ }).first());
       await q.waitForTimeout(700);
@@ -1001,11 +1341,36 @@ async function forwardLesson(q, lesson) {
   check(`${vp} ${lesson.replace("blip-", "")} · forward: revised steps done at their current revision`, revised.every(([, ok]) => ok), true);
   await shot(q, lesson, "end", "forward-complete");
 }
-for (const [w, h, touch] of [[1366, 768, false], [1180, 820, true]]) {
+// TABLET_ONLY=1 runs only the touch tablet; FWD_LESSONS=l1,l2 limits lessons
+// (both for iterating on a tablet-only problem; evidence = the full run).
+const FWD_ALL = ["blip-l1-hatch", "blip-l2-feed-it", "blip-l3-train-test", "blip-l4-new-eyes", "blip-l5-break-it", "blip-l6-unfair", "blip-l7-ghosts", "blip-l8-ghost-map", "blip-l9-drop-day"];
+const FWD = process.env.FWD_LESSONS ? FWD_ALL.filter((id) => process.env.FWD_LESSONS.split(",").some((k) => id.startsWith(`blip-${k}-`))) : FWD_ALL;
+for (const [w, h, touch] of [[1366, 768, false], [1180, 820, true]].filter(([, , t]) => !process.env.TABLET_ONLY || t)) {
   vp = `${w}x${h}`; input = touch ? "touch" : "mouse";
-  const fctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: touch });
+  const fctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: touch,
+    ...(process.env.FWD_FROM_L6 ? { storageState: join(OUT, "after-l6.json") } : {}) });
+  // Event log for the diagnosis above: what the last taps and clicks landed on.
+  await fctx.addInitScript(() => {
+    const log = (e) => {
+      const el = e.target instanceof Element ? e.target : null;
+      const btn = el?.closest("button,a,[role=button]");
+      const what = (btn ?? el)?.outerHTML?.replace(/\s+/g, " ").slice(0, 140) ?? String(e.target);
+      (window.__clicks ??= []).push(`${Math.round(performance.now())}ms ${e.type} ${what}`);
+      if (window.__clicks.length > 40) window.__clicks.shift();
+    };
+    for (const t of ["click", "touchend", "pointerup"]) addEventListener(t, log, true);
+    // When a mounted, visible board stops being visible, note when and what
+    // the active tab button says (the flip seen on the tablet).
+    let was = false;
+    setInterval(() => {
+      const st = document.querySelector('[data-testid="hatch-stage"]');
+      const vis = !!st && st.getClientRects().length > 0 && getComputedStyle(st).visibility !== "hidden" && st.offsetParent !== null;
+      if (was && !vis) (window.__flips ??= []).push(`${Math.round(performance.now())}ms board hidden; last event: ${(window.__clicks ?? []).slice(-1)[0] ?? "none"}`);
+      was = vis;
+    }, 50);
+  });
   const f = await newPage(fctx);
-  for (const lesson of ["blip-l1-hatch", "blip-l2-feed-it", "blip-l3-train-test", "blip-l4-new-eyes", "blip-l5-break-it", "blip-l6-unfair"]) await forwardLesson(f, lesson);
+  for (const lesson of FWD) await forwardLesson(f, lesson);
   await fctx.close();
 }
 

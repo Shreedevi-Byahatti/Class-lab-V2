@@ -807,78 +807,67 @@
     "id": "blip-l7-ghosts",
     "tasks": [
       {
-        "id": "the-ghost",
+        "id": "paper-sorter",
         "conceptIds": [
           "confidence-vs-correctness"
         ]
       },
       {
-        "id": "always-answer",
-        "conceptIds": [
-          "confidence-vs-correctness"
-        ]
-      },
-      {
-        "id": "meet-the-ghost",
-        "conceptIds": [
-          "confidence-vs-correctness"
-        ]
-      },
-      {
-        "id": "ghost-journal",
-        "conceptIds": [
-          "confidence-vs-correctness"
-        ]
-      },
-      {
-        "id": "something-else",
+        "id": "look-closely",
         "conceptIds": [
           "confidence-vs-correctness",
           "training-data"
         ]
       },
       {
-        "id": "still-a-ghost",
+        "id": "ghost-tray",
         "conceptIds": [
           "confidence-vs-correctness",
-          "hallucination-mitigation"
+          "training-data"
         ]
       },
       {
-        "id": "quick-check",
+        "id": "crew-check",
         "conceptIds": [
-          "confidence-vs-correctness"
+          "confidence-vs-correctness",
+          "training-data"
         ]
       },
       {
-        "id": "too-humble",
+        "id": "make-sense",
         "conceptIds": [
           "confidence-vs-correctness",
+          "training-data",
+          "training-data"
+        ]
+      },
+      {
+        "id": "else-repair",
+        "conceptIds": [
+          "confidence-vs-correctness",
+          "training-data",
           "debugging"
         ]
       },
       {
-        "id": "wild-inputs",
+        "id": "my-ghosts",
         "conceptIds": [
-          "confidence-vs-correctness"
+          "confidence-vs-correctness",
+          "training-data"
         ]
       },
       {
         "id": "big-check",
         "conceptIds": [
-          "confidence-vs-correctness"
+          "confidence-vs-correctness",
+          "training-data"
         ]
       },
       {
         "id": "what-we-learned",
         "conceptIds": [
-          "confidence-vs-correctness"
-        ]
-      },
-      {
-        "id": "done",
-        "conceptIds": [
-          "confidence-vs-correctness"
+          "confidence-vs-correctness",
+          "training-data"
         ]
       }
     ]
@@ -887,9 +876,17 @@
     "id": "blip-l8-ghost-map",
     "tasks": [
       {
-        "id": "map-eve",
+        "id": "look-closely",
         "conceptIds": [
-          "error-analysis"
+          "error-analysis",
+          "evaluation-metrics"
+        ]
+      },
+      {
+        "id": "grid-run",
+        "conceptIds": [
+          "error-analysis",
+          "evaluation-metrics"
         ]
       },
       {
@@ -899,59 +896,46 @@
         ]
       },
       {
-        "id": "run-the-grid",
+        "id": "crew-check",
         "conceptIds": [
           "error-analysis",
           "evaluation-metrics"
         ]
       },
       {
-        "id": "fix-the-worst",
-        "conceptIds": [
-          "error-analysis"
-        ]
-      },
-      {
-        "id": "watch-outs",
-        "conceptIds": [
-          "error-analysis"
-        ]
-      },
-      {
-        "id": "quick-check",
-        "conceptIds": [
-          "error-analysis"
-        ]
-      },
-      {
-        "id": "too-good",
+        "id": "make-sense",
         "conceptIds": [
           "error-analysis",
-          "generalization"
+          "evaluation-metrics"
         ]
       },
       {
-        "id": "ghost-map",
+        "id": "my-report",
         "conceptIds": [
-          "error-analysis"
+          "error-analysis",
+          "evaluation-metrics"
+        ]
+      },
+      {
+        "id": "report-fix",
+        "conceptIds": [
+          "error-analysis",
+          "evaluation-metrics",
+          "debugging"
         ]
       },
       {
         "id": "big-check",
         "conceptIds": [
-          "error-analysis"
+          "error-analysis",
+          "evaluation-metrics"
         ]
       },
       {
         "id": "what-we-learned",
         "conceptIds": [
-          "error-analysis"
-        ]
-      },
-      {
-        "id": "done",
-        "conceptIds": [
-          "error-analysis"
+          "error-analysis",
+          "evaluation-metrics"
         ]
       }
     ]
@@ -960,108 +944,65 @@
     "id": "blip-l9-drop-day",
     "tasks": [
       {
-        "id": "doors-open",
-        "conceptIds": [
-          "learning-from-examples",
-          "training-data",
-          "accuracy-testing",
-          "generalization",
-          "garbage-in-garbage-out",
-          "dataset-bias",
-          "confidence-vs-correctness",
-          "error-analysis"
-        ]
-      },
-      {
-        "id": "pitch-rehearsal",
-        "conceptIds": [
-          "learning-from-examples",
-          "error-analysis"
-        ]
-      },
-      {
-        "id": "sound-check",
+        "id": "paper-pitch",
         "conceptIds": [
           "accuracy-testing"
         ]
       },
       {
-        "id": "the-show",
+        "id": "look-closely",
         "conceptIds": [
-          "confidence-vs-correctness",
-          "error-analysis"
-        ]
-      },
-      {
-        "id": "visitor-encore",
-        "conceptIds": [
-          "confidence-vs-correctness"
-        ]
-      },
-      {
-        "id": "audience-questions",
-        "conceptIds": [
-          "learning-from-examples",
-          "confidence-vs-correctness",
-          "error-analysis"
-        ]
-      },
-      {
-        "id": "quick-check",
-        "conceptIds": [
-          "confidence-vs-correctness",
-          "error-analysis"
-        ]
-      },
-      {
-        "id": "present-the-map",
-        "conceptIds": [
-          "learning-from-examples",
-          "training-data",
           "accuracy-testing",
-          "generalization",
-          "garbage-in-garbage-out",
-          "dataset-bias",
-          "confidence-vs-correctness",
+          "error-analysis"
+        ]
+      },
+      {
+        "id": "visitor-test",
+        "conceptIds": [
+          "accuracy-testing",
+          "error-analysis"
+        ]
+      },
+      {
+        "id": "crew-check",
+        "conceptIds": [
+          "accuracy-testing",
+          "error-analysis"
+        ]
+      },
+      {
+        "id": "stale-exhibit",
+        "conceptIds": [
+          "accuracy-testing",
+          "error-analysis",
+          "debugging"
+        ]
+      },
+      {
+        "id": "make-sense",
+        "conceptIds": [
+          "accuracy-testing",
+          "error-analysis"
+        ]
+      },
+      {
+        "id": "my-exhibit",
+        "conceptIds": [
+          "accuracy-testing",
           "error-analysis"
         ]
       },
       {
         "id": "big-check",
         "conceptIds": [
-          "learning-from-examples",
-          "training-data",
           "accuracy-testing",
-          "generalization",
-          "garbage-in-garbage-out",
-          "dataset-bias",
-          "confidence-vs-correctness",
           "error-analysis"
         ]
       },
       {
         "id": "what-we-learned",
         "conceptIds": [
-          "learning-from-examples",
-          "training-data",
           "accuracy-testing",
-          "generalization",
-          "garbage-in-garbage-out",
-          "dataset-bias",
-          "confidence-vs-correctness",
-          "error-analysis"
-        ]
-      },
-      {
-        "id": "done",
-        "conceptIds": [
-          "learning-from-examples",
-          "training-data",
-          "accuracy-testing",
-          "generalization",
-          "garbage-in-garbage-out",
-          "dataset-bias",
-          "confidence-vs-correctness",
           "error-analysis"
         ]
       }

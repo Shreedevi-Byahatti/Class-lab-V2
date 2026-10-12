@@ -4,6 +4,7 @@
  * device, which is what lets a shared classroom iPad show the same My Hatch.
  */
 import {
+  HATCH_ELSE,
   HATCH_LEDGER_VERSION,
   emptyHatchLedger,
   type HatchCard,
@@ -12,6 +13,7 @@ import {
   type HatchLab,
   type HatchLedger,
   type HatchModel,
+  type HatchNote,
   type HatchRun,
   type HatchTestSet,
 } from "./types";
@@ -44,6 +46,7 @@ export type HatchWorld = {
   testSets: HatchTestSet[];
   runs: HatchRun[];
   labs: HatchLab[];
+  notes: HatchNote[];
   /** Fingerprint of `teaching` as it is now. */
   currentFingerprint: string;
   /** True when the collection changed since the latest model was taught,
@@ -57,6 +60,15 @@ export type HatchWorld = {
   ledgers: Record<string, HatchLedger>;
   classOrder: string[];
 };
+
+/** The class list a collection is taught with: the module's three, plus
+ *  "Something Else" only once a teaching card is named it. A three-class
+ *  collection therefore fingerprints exactly as it did before batch 4, and the
+ *  first Something Else card makes a new version with four classes. */
+export function hatchClassOrder(base: string[], labels: (string | null | undefined)[]): string[] {
+  const order = base.filter((c) => c !== HATCH_ELSE);
+  return labels.includes(HATCH_ELSE) ? [...order, HATCH_ELSE] : order;
+}
 
 /** What the next Teach would freeze, as a comparable string. Labels and pixel
  *  hashes are part of it on purpose: a count comparison misses both. */
@@ -86,6 +98,7 @@ export function sanitizeHatchLedger(raw: unknown, fallbackLessonId: string): Hat
     testSets: arr<HatchTestSet>(r.testSets, (t) => typeof t.id === "string" && Array.isArray(t.cardIds)),
     runs: arr<HatchRun>(r.runs, (x) => typeof x.id === "string" && Array.isArray(x.items)),
     labs: arr<HatchLab>(r.labs, (x) => typeof x.id === "string"),
+    notes: arr<HatchNote>(r.notes, (x) => typeof x.id === "string" && typeof x.kind === "string"),
   };
 }
 
@@ -131,6 +144,7 @@ export function resolveHatchWorld(rows: Record<string, unknown>, classOrder: str
   const testSets = uniq(all((l) => l.testSets)).sort(byTime);
   const runs = uniq(all((l) => l.runs)).sort(byTime);
   const labs = uniq(all((l) => l.labs)).sort(byTime);
+  const notes = uniq(all((l) => l.notes)).sort(byTime);
 
   const mine = [...cards.values()].filter((c) => c.collection === "my-hatch");
   const myHatch = mine.filter((c) => c.intent === "teach" && !c.removed);
@@ -140,7 +154,7 @@ export function resolveHatchWorld(rows: Record<string, unknown>, classOrder: str
 
   const latestModel = models[models.length - 1] ?? null;
   const latestDataset = latestModel ? datasets.get(latestModel.datasetId) ?? null : null;
-  const currentFingerprint = collectionFingerprint(teaching, classOrder);
+  const currentFingerprint = collectionFingerprint(teaching, hatchClassOrder(classOrder, teaching.map((c) => c.currentLabel)));
   const stale = latestDataset ? latestDataset.fingerprint !== currentFingerprint : teaching.length > 0;
 
   // A test set becomes familiar the first time a Teach happens AFTER the child
@@ -152,7 +166,7 @@ export function resolveHatchWorld(rows: Record<string, unknown>, classOrder: str
     }
   }
 
-  return { cards, myHatch, teaching, excluded, tests, datasets, models, latestModel, testSets, runs, labs, currentFingerprint, stale, tunedAt, ledgers: ledgerById, classOrder: [...classOrder] };
+  return { cards, myHatch, teaching, excluded, tests, datasets, models, latestModel, testSets, runs, labs, notes, currentFingerprint, stale, tunedAt, ledgers: ledgerById, classOrder: [...classOrder] };
 }
 
 /** "Version 2" for the second model this child ever taught. */
@@ -182,7 +196,7 @@ export function lessonTaught(world: HatchWorld, lessonId: string) {
     edits: l.edits.filter(e => e.at <= cutoff),
     datasets: l.datasets.filter(d => d.createdAt <= cutoff),
     models: l.models.filter(m => m.createdAt <= cutoff),
-    testSets: [], runs: [], labs: [],
+    testSets: [], runs: [], labs: [], notes: [],
   }]));
   const scoped = resolveHatchWorld(rows, world.classOrder);
   // The NEWEST version in this lesson's history must match, not just any old

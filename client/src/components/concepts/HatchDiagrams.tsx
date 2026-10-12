@@ -19,8 +19,8 @@ import { hatchReport } from "@/lib/hatch/evidence";
 import { HATCH_CLASS_ORDER } from "@/lib/hatch/types";
 import { unpackPixels } from "@/lib/trainer/pack64";
 
-const GLYPH: Record<string, string> = { rocket: "🚀", robot: "🤖", donut: "🍩" };
-const NAME: Record<string, string> = { rocket: "Rocket", robot: "Robot", donut: "Donut" };
+const GLYPH: Record<string, string> = { rocket: "🚀", robot: "🤖", donut: "🍩", else: "🧺" };
+const NAME: Record<string, string> = { rocket: "Rocket", robot: "Robot", donut: "Donut", else: "Something Else" };
 
 /** A name card under a drawing: what makes it a TEACHING example. */
 function NameTag({ cx, y, text, tone = BLOCK_PURPLE, strike }: { cx: number; y: number; text: string; tone?: string; strike?: boolean }) {
@@ -419,6 +419,197 @@ function Capabilities() {
   );
 }
 
+/* ─── L7 · Ghosts in Its Eyes ─────────────────────────────────────────────── */
+
+/** Closeness is not truth: a mailbox close to a robot example, named Robot,
+ *  and wrong. The bar is drawn as closeness to ONE example, never "sure". */
+function CloseNotTrue() {
+  return (
+    <D h={206}>
+      <g style={fx("ld-pop", 0)}>
+        <text x={70} y={16} textAnchor="middle" fontSize={10.5} fontWeight="800" fill={MUTED}>NEW DRAWING</text>
+        <Card x={38} y={30} s={64} glyph="📮" />
+        <text x={70} y={116} textAnchor="middle" fontSize={11} fontWeight="800" fill={INK}>a mailbox</text>
+      </g>
+      <g style={fx("ld-rise", 0.2)}>
+        <Flow d="M 112 62 L 210 62" tone={LOOP_ORANGE} delay={0.25} />
+        <text x={262} y={16} textAnchor="middle" fontSize={10.5} fontWeight="800" fill={MUTED}>CLOSEST EXAMPLE</text>
+        <Card x={232} y={30} s={60} glyph="🤖" />
+        <NameTag cx={262} y={98} text="Robot" />
+      </g>
+      <g style={fx("ld-pop", 0.45)}>
+        <rect x={330} y={46} width={140} height={12} rx={6} fill="#ece7f8" />
+        <rect x={330} y={46} width={112} height={12} rx={6} fill={BLOCK_PURPLE} />
+        <text x={400} y={38} textAnchor="middle" fontSize={10.5} fontWeight="800" fill={MUTED}>CLOSE TO THAT ONE EXAMPLE</text>
+        <TagPill cx={400} y={78} label="Hatch said: Robot" color={COVER_RED} />
+        <Tick x={400} y={118} ok={false} />
+      </g>
+      <g style={fx("ld-rise", 0.7)}><Caption cx={250} y={186} text="a close match can still be the wrong name" fs={12.5} /></g>
+    </D>
+  );
+}
+
+/** Three bins and no Other: the Hatch must choose one of its own names. */
+function ThreeNames() {
+  return (
+    <D h={196}>
+      <g style={fx("ld-pop", 0)}><Card x={218} y={8} s={56} glyph="📮" /></g>
+      {[{ g: "🚀", n: "Rocket" }, { g: "🤖", n: "Robot" }, { g: "🍩", n: "Donut" }].map((b, i) => (
+        <g key={b.n} style={fx("ld-rise", 0.15 + i * 0.12)}>
+          <Flow d={`M 246 70 L ${100 + i * 150} 104`} tone={i === 1 ? COVER_RED : EDGE} delay={0.3 + i * 0.1} />
+          <Bucket x={60 + i * 150} y={104} glyph={b.g} label={b.n} warn={i === 1} />
+        </g>
+      ))}
+      <g style={fx("ld-rise", 0.7)}><Caption cx={250} y={188} text="no Other bin: it can only pick one of its three names" fs={12} /></g>
+    </D>
+  );
+}
+
+/** Something Else covers kinds like its examples, not every unknown. */
+function ElseLimits() {
+  return (
+    <D h={206}>
+      <g style={fx("ld-pop", 0)}>
+        <rect x={20} y={20} width={210} height={118} rx={12} fill="#f7f3ff" stroke={BLOCK_PURPLE} strokeWidth={2.2} />
+        <text x={125} y={40} textAnchor="middle" fontSize={10.5} fontWeight="800" fill={BLOCK_PURPLE}>SOMETHING ELSE: TAUGHT</text>
+        {["🧊", "📺", "🎁", "🪑"].map((g, i) => <Card key={i} x={34 + i * 48} y={56} s={40} glyph={g} />)}
+        <text x={125} y={124} textAnchor="middle" fontSize={11} fontWeight="800" fill={BLOCK_PURPLE}>four labelled examples</text>
+      </g>
+      <g style={fx("ld-pop", 0.35)}>
+        <Card x={300} y={40} s={56} glyph="📮" />
+        <Flow d="M 360 68 L 410 68" tone={COVER_RED} delay={0.45} />
+        <TagPill cx={448} y={58} label="Robot" color={COVER_RED} />
+        <text x={390} y={124} textAnchor="middle" fontSize={11} fontWeight="800" fill={COVER_RED}>still closest to a robot</text>
+      </g>
+      <g style={fx("ld-rise", 0.7)}><Caption cx={250} y={176} text="Something Else adds examples, not knowledge of every object" fs={12} /></g>
+    </D>
+  );
+}
+
+/* ─── L8 · The Ghost Map ──────────────────────────────────────────────────── */
+
+/** Three result rows become three marks on a grid: intended down the side,
+ *  Hatch's answer across the top. Counts outcomes; makes no new guess. */
+function GridFromRows() {
+  const rows = [{ g: "🚀", is: 0, said: 0 }, { g: "🤖", is: 1, said: 0 }, { g: "🍩", is: 2, said: 2 }];
+  const names = ["Rocket", "Robot", "Donut"];
+  return (
+    <D h={216}>
+      {rows.map((r, i) => (
+        <g key={i} style={fx("ld-pop", i * 0.12)}>
+          <Card x={20} y={22 + i * 50} s={38} glyph={r.g} />
+          <text x={70} y={46 + i * 50} fontSize={11.5} fontWeight="800" fill={INK}>is {names[r.is]}, said {names[r.said]}</text>
+        </g>
+      ))}
+      <g style={fx("ld-rise", 0.4)}>
+        <text x={360} y={16} textAnchor="middle" fontSize={10} fontWeight="800" fill={MUTED}>HATCH SAID →</text>
+        {names.map((n, c) => <text key={n} x={310 + c * 50} y={34} textAnchor="middle" fontSize={10.5} fontWeight="800" fill={MUTED}>{n}</text>)}
+        {names.map((n, r) => <text key={n} x={282} y={64 + r * 44} textAnchor="end" fontSize={10.5} fontWeight="800" fill={MUTED}>{n}</text>)}
+        {names.map((_, r) => names.map((__, c) => {
+          const n = rows.filter((x) => x.is === r && x.said === c).length;
+          const diag = r === c;
+          return (
+            <g key={`${r}${c}`}>
+              <rect x={288 + c * 50} y={44 + r * 44} width={44} height={36} rx={8} fill={diag ? "#ecfdf3" : n ? "#fff4e5" : "#f7f5fd"} stroke={diag ? "#bbf7d0" : n ? LOOP_ORANGE : EDGE} strokeWidth={2} />
+              <text x={310 + c * 50} y={68 + r * 44} textAnchor="middle" fontSize={14} fontWeight="900" fill={n ? INK : MUTED}>{n}</text>
+            </g>
+          );
+        }))}
+      </g>
+      <g style={fx("ld-rise", 0.7)}><Caption cx={250} y={206} text="each square counts drawings: one name it is, one name Hatch gave" fs={11.5} /></g>
+    </D>
+  );
+}
+
+/** A report belongs to one version and one tray; a new version makes it history. */
+function ReportBelongs() {
+  return (
+    <D h={200}>
+      <g style={fx("ld-pop", 0)}>
+        <rect x={24} y={20} width={200} height={110} rx={12} fill={PAPER} stroke={EDGE} strokeWidth={2.2} />
+        <text x={124} y={44} textAnchor="middle" fontSize={11} fontWeight="900" fill={MUTED}>REPORT · VERSION 4</text>
+        <text x={124} y={70} textAnchor="middle" fontSize={11} fontWeight="700" fill={MUTED}>Ghost Map tray, run 1</text>
+        <TagPill cx={124} y={102} label="HISTORY" color={MUTED} />
+      </g>
+      <g style={fx("ld-rise", 0.3)}><Flow d="M 232 74 L 268 74" delay={0.35} /></g>
+      <g style={fx("ld-pop", 0.45)}>
+        <rect x={276} y={20} width={200} height={110} rx={12} fill="#f7f3ff" stroke={BLOCK_PURPLE} strokeWidth={2.4} />
+        <text x={376} y={44} textAnchor="middle" fontSize={11} fontWeight="900" fill={BLOCK_PURPLE}>REPORT · VERSION 5</text>
+        <text x={376} y={70} textAnchor="middle" fontSize={11} fontWeight="700" fill={INK}>fresh tray, run 3</text>
+        <TagPill cx={376} y={102} label="CURRENT" color={OPEN_GREEN} />
+      </g>
+      <g style={fx("ld-rise", 0.7)}><Caption cx={250} y={170} text="new version, new run: the old report is kept as history" fs={12} /></g>
+    </D>
+  );
+}
+
+/** The same total before and after, with different items changed. */
+function SameTotal() {
+  const before = [true, false, true, true];
+  const after = [true, true, true, false];
+  return (
+    <D h={200}>
+      {[{ y: 24, row: before, label: "before" }, { y: 92, row: after, label: "after" }].map((r, k) => (
+        <g key={k} style={fx("ld-pop", k * 0.3)}>
+          <text x={60} y={r.y + 30} textAnchor="end" fontSize={11} fontWeight="800" fill={MUTED}>{r.label}</text>
+          {r.row.map((ok, i) => (
+            <g key={i}>
+              <Card x={74 + i * 64} y={r.y} s={42} glyph={["🚀", "🤖", "🍩", "📮"][i]} />
+              <Tick x={95 + i * 64} y={r.y + 56} ok={ok} />
+            </g>
+          ))}
+          <text x={360} y={r.y + 30} fontSize={14} fontWeight="900" fill={INK}>3 of 4</text>
+        </g>
+      ))}
+      <g style={fx("ld-rise", 0.7)}><Caption cx={250} y={192} text="same total, different drawings: compare each item" fs={12} /></g>
+    </D>
+  );
+}
+
+/* ─── L9 · Drop Day ───────────────────────────────────────────────────────── */
+
+/** An honest demo line: what was tested, and what was not. */
+function HonestDemo() {
+  return (
+    <D h={206}>
+      <g style={fx("ld-pop", 0)}>
+        <HatchBot x={20} y={30} mood="happy" s={0.9} />
+      </g>
+      <g style={fx("ld-rise", 0.2)}>
+        <rect x={110} y={22} width={370} height={56} rx={14} fill="#f7f3ff" stroke={BLOCK_PURPLE} strokeWidth={2} />
+        <text x={126} y={46} fontSize={12.5} fontWeight="800" fill={INK}>"On our exhibit tray it matched 6 of 9.</text>
+        <text x={126} y={66} fontSize={12.5} fontWeight="800" fill={INK}>It can still name a robot as a rocket."</text>
+      </g>
+      <g style={fx("ld-rise", 0.45)}>
+        <rect x={110} y={92} width={370} height={40} rx={14} fill="#fff7e8" stroke={LOOP_ORANGE} strokeWidth={2} />
+        <text x={126} y={117} fontSize={12.5} fontWeight="800" fill={INK}>"We have not tested drawings like yours yet."</text>
+      </g>
+      <g style={fx("ld-rise", 0.7)}><Caption cx={250} y={178} text="show what was tested, say what was not" fs={12} /></g>
+    </D>
+  );
+}
+
+/** The Eye is earned; the Voice is a different machine, for next time. */
+function EyeVoice() {
+  return (
+    <D h={200}>
+      <g style={fx("ld-pop", 0)}>
+        <circle cx={130} cy={78} r={48} fill="#fff7e8" stroke={LOOP_ORANGE} strokeWidth={3} />
+        <text x={130} y={92} textAnchor="middle" fontSize={40}>👁️</text>
+        <text x={130} y={150} textAnchor="middle" fontSize={12} fontWeight="800" fill={INK}>the Eye: sorts pictures</text>
+        <TagPill cx={130} y={164} label="EARNED" color={OPEN_GREEN} />
+      </g>
+      <g style={fx("ld-pop", 0.35)}>
+        <circle cx={370} cy={78} r={48} fill="#f7f3ff" stroke={BLOCK_PURPLE} strokeWidth={3} strokeDasharray="6 6" />
+        <text x={370} y={92} textAnchor="middle" fontSize={40}>💬</text>
+        <text x={370} y={150} textAnchor="middle" fontSize={12} fontWeight="800" fill={INK}>the Voice: writes words</text>
+        <TagPill cx={370} y={164} label="NEXT MODULE" color={BLOCK_PURPLE} />
+      </g>
+      <g style={fx("ld-rise", 0.6)}><text x={250} y={84} textAnchor="middle" fontSize={11} fontWeight="800" fill={MUTED}>a different machine</text></g>
+    </D>
+  );
+}
+
 /* ─── live: the child's own saved evidence ───────────────────────────────── */
 
 function useHatchWorld(): HatchWorld {
@@ -489,6 +680,58 @@ function evidenceFor(world: HatchWorld, lessonId: string): Evidence {
     lines.push(aside.length ? `You set ${aside.length} aside: "${aside[0].excludeReason ?? "no reason saved"}".` : "Nothing set aside yet.");
     lines.push(v ? `Taught as version ${v}${crew ? ", with crew cards marked." : "."}` : "Not taught yet.");
     parent.push(`Today your child chose which drawings to teach`, `and set ${aside.length} aside with a reason${crew ? " (some cards came from the crew)." : "."}`);
+  } else if (lessonId === "blip-l9-drop-day") {
+    // My Exhibit, from the saved exhibit note only. An exhibit for an older
+    // version is history and is said to be.
+    const ex = world.notes.filter((n) => n.lessonId === lessonId && n.kind === "exhibit").slice(-1)[0];
+    if (!ex) return { lines: ["No exhibit saved on this screen yet."], thumbs: [], empty: true, parent: ["No saved work to describe yet."] };
+    const d = ex.data as { version: number; matched: number; tested: number; decision: string; observation: string };
+    const current = ex.modelId === model?.id;
+    lines.push(`My Exhibit: version ${d.version}, ${d.matched} of ${d.tested} matched${current ? "." : " (history now)."}`);
+    lines.push(d.decision.startsWith("changed") ? "You changed it, then checked it again." : "You kept it as it was.");
+    // The app knows a partner pseudonym was picked, not who really drew.
+    lines.push(d.observation.startsWith("Solo") ? "Visitor test: solo practice, labelled." : "Visitor test: a partner's drawings.");
+    parent.push(`Today your child showed My Hatch (version ${d.version}):`, `${d.matched} of ${d.tested} matched, with its limits said out loud.`);
+    return { lines, thumbs: [], empty: false, parent };
+  } else if (lessonId === "blip-l8-ghost-map") {
+    // The current report (its version, tray and run) and the grid read. A
+    // report on an older version is history and is said to be.
+    const notes = world.notes.filter((n) => n.lessonId === lessonId);
+    const rep = notes.filter((n) => n.kind === "report").slice(-1)[0];
+    const read = notes.filter((n) => n.kind === "grid-read").slice(-1)[0];
+    const fix = world.labs.filter((x) => x.lessonId === lessonId && x.kind === "report-fix").slice(-1)[0]?.data as { fixed: string } | undefined;
+    if (!rep && !read) return { lines: ["No Ghost Map or report saved on this screen yet."], thumbs: [], empty: true, parent: ["No saved work to describe yet."] };
+    const current = !!rep && rep.modelId === model?.id;
+    const r = rep?.data as { matched: number; tested: number; labels: string[] } | undefined;
+    if (rep && r) {
+      lines.push(`Report: version ${modelNumber(world, rep.modelId!)}, ${r.matched} of ${r.tested} matched${current ? "." : " (history now)."}`);
+      lines.push(`Watch out: ${r.labels[0]}.`);
+    } else lines.push("Report: not saved yet.");
+    // Short, fixed lines per saved choice: these SVG lines do not wrap.
+    const READ_LINE: Record<string, string> = {
+      "closer-example": "Grid: a mistake traced to a closer example.",
+      "never-taught": "Grid: outside objects took its closest name.",
+      sample: "Grid: every scored drawing matched; a small tray.",
+    };
+    lines.push(read ? READ_LINE[read.choice ?? ""] ?? "Grid: read and explained." : "Grid: not read yet.");
+    lines.push(fix ? `Practice report fixed: ${fix.fixed}.` : "Practice report: not fixed yet.");
+    parent.push(`Today your child made a report for My Hatch${rep ? ` (version ${modelNumber(world, rep.modelId!)})` : ""}`, r ? `with ${r.matched} of ${r.tested} matched and two watch-outs.` : "and is still finishing it.");
+    return { lines, thumbs: [], empty: false, parent };
+  } else if (lessonId === "blip-l7-ghosts") {
+    // The Ghost Journal and the limit note are the child's own records.
+    const notes = world.notes.filter((n) => n.lessonId === lessonId);
+    const journal = notes.filter((n) => n.kind === "journal");
+    const limit = notes.filter((n) => n.kind === "limit").slice(-1)[0];
+    const tray = world.labs.filter((x) => x.lessonId === lessonId && x.kind === "ghost-tray").slice(-1)[0];
+    const elseTaught = !!model && model.classOrder.includes("else");
+    if (!journal.length && !limit && !tray) return { lines: ["No Ghost Journal saved on this screen yet."], thumbs: [], empty: true, parent: ["No saved work to describe yet."] };
+    lines.push(tray ? "Lab Hatch: a close match still gave the mailbox the wrong name." : "Lab tray: not done yet.");
+    const versions = new Set(journal.map((n) => n.modelId)).size;
+    lines.push(`Ghost Journal: ${journal.length} wrong name${journal.length === 1 ? "" : "s"}${versions > 1 ? `, on ${versions} versions` : ""}.`);
+    lines.push(elseTaught ? `My Hatch version ${v} has a Something Else name.` : `My Hatch version ${v} has three names.`);
+    lines.push(limit ? `Limit: ${String((limit.data as { label: string }).label).slice(0, 50)}${String((limit.data as { label: string }).label).length > 50 ? "..." : ""}` : "Limit note: not saved yet.");
+    parent.push(`Today your child tested My Hatch on things it was never taught`, `and wrote down ${journal.length} wrong name${journal.length === 1 ? "" : "s"}${limit ? " and one honest limit." : "."}`);
+    return { lines, thumbs: [...new Set(journal.map((n) => n.cardId ?? ""))].map((id) => world.cards.get(id)?.b64 ?? "").filter(Boolean).slice(0, 5), empty: false, parent };
   } else if (lessonId === "blip-l6-unfair") {
     // Per-style results from the saved audit; prepared cases named as practice.
     const lab = (kind: string) => world.labs.filter((x) => x.lessonId === lessonId && x.kind === kind).slice(-1)[0]?.data as Record<string, unknown> | undefined;
@@ -596,5 +839,13 @@ export const HATCH_DIAGRAMS: Record<string, ComponentType<{ projectId?: string }
   "hatch-capabilities": Capabilities,
   "hatch-my-evidence": MyEvidence,
   "hatch-parent-line": ParentLine,
+  "hatch-close-not-true": CloseNotTrue,
+  "hatch-three-names": ThreeNames,
+  "hatch-else-limits": ElseLimits,
+  "hatch-grid-from-rows": GridFromRows,
+  "hatch-report-belongs": ReportBelongs,
+  "hatch-same-total": SameTotal,
+  "hatch-honest-demo": HonestDemo,
+  "hatch-eye-voice": EyeVoice,
 };
 

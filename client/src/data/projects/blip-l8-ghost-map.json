@@ -1,7 +1,7 @@
 {
   "id": "blip-l8-ghost-map",
   "title": "Lesson 8 · The Ghost Map",
-  "subtitle": "Every mistake Hatch makes, on one grid. Find the worst pair, fix it, check again, and write it all down before Drop Day.",
+  "subtitle": "How can a report show where My Hatch needs care? Map every result on one grid, open each mistake, and save a report for the version you have now.",
   "badge": "Mapmaker",
   "ageBand": "3-5",
   "estimatedMinutes": 45,
@@ -10,13 +10,13 @@
   "focusMode": true,
   "railCollapsible": true,
   "status": "published",
-  "thumbnail": "/tiny/blip/l8-map-eve.jpg",
+  "thumbnail": "/tiny/blip/hatch-l8-eve.jpg",
   "outcomes": {
     "skills": [
-      "Read a confusion grid and find the worst pair",
-      "Fix the worst pair and check the whole grid again",
-      "Spot a test that is too good to be true",
-      "Write watch-out lines from evidence"
+      "Read a confusion grid built from your own run",
+      "Trace a mistake back to its drawings",
+      "Make a report for one version, tray and run",
+      "Write watch-outs your evidence supports"
     ],
     "concepts": [
       "Error Analysis",
@@ -28,764 +28,710 @@
   },
   "tasks": [
     {
-      "id": "map-eve",
-      "title": "The Night Before",
-      "stepType": "story",
-      "estimatedMinutes": 2,
+      "id": "look-closely",
+      "title": "Build a Grid",
+      "stepType": "guided",
+      "estimatedMinutes": 4,
       "track": "core",
       "conceptIds": [
-        "error-analysis"
+        "error-analysis",
+        "evaluation-metrics"
       ],
-      "facets": [
-        "report-honestly"
-      ],
-      "instructions": "Read what the crew needs before Drop Day.",
-      "teacherNote": "Link this to Debug It out loud: a Ghost Map is a bug report, written for a model instead of a program.",
+      "instructions": "Turn result rows into a grid you can read.",
       "stageType": "teach",
       "theory": {
-        "title": "The Night Before",
-        "body": "No drop ships without its map of weaknesses.",
+        "title": "Build a Grid",
+        "body": "A grid counts drawings by what they are and what Hatch said.",
         "beats": [
           {
-            "type": "story",
-            "caption": "Drop Day is **tomorrow**.",
-            "say": "Tomorrow, families come to play with Hatch. Across the street, SlopWorks will say its machine never makes mistakes. The crew will do something braver: show exactly where Hatch gets confused.",
-            "teacherNote": "The honest crew's edge over SlopWorks is knowing where their machine fails.",
-            "image": "/tiny/blip/l8-map-eve.jpg",
-            "imageDescription": "A crew table at dusk covered in drawings and a big hand-drawn grid, the robot glowing beside it. Mood: getting ready, honestly."
+            "type": "concept",
+            "say": "Here are three result rows from a three-name example. A rocket was named Rocket. A robot was named Rocket. A donut was named Donut. Your own grid may also have Something Else.",
+            "teacherNote": "Build the grid from three actual rows. No new prediction is made.",
+            "explainer": {
+              "term": "Three rows 🧾",
+              "text": "What it is, what Hatch said.",
+              "points": [
+                "One row per drawing."
+              ],
+              "diagram": "hatch-result-row"
+            }
           },
           {
             "type": "concept",
-            "caption": "A Ghost Map is a **bug report**.",
-            "say": "In Debug It you wrote down what your program got wrong. Today you do the same for Hatch. Every mistake goes on one map, so nobody is surprised tomorrow.",
-            "teacherNote": "The strongest thing they bring to this lesson is the bug report habit. Name it.",
+            "say": "Down the side: what the drawing really is. Across the top: what Hatch said. Each row lands in one square, and the square counts it.",
+            "teacherNote": "Intended class on one axis, predicted class on the other.",
             "explainer": {
-              "term": "The Ghost Map 🗺️",
-              "text": "Every mistake, written down, before anyone else finds it.",
+              "term": "Two directions 🧭",
+              "text": "Down: it is. Across: Hatch said.",
               "points": [
-                "Where it gets confused.",
-                "What to watch out for."
+                "Each square counts drawings."
               ],
-              "diagram": "blip-grid"
+              "diagram": "hatch-grid-from-rows"
+            }
+          },
+          {
+            "type": "concept",
+            "say": "The shaded squares off the diagonal are mistakes. This one says: a robot, named Rocket. Open it and you find the actual robot drawing.",
+            "teacherNote": "Trace one off-diagonal cell back to its drawing.",
+            "explainer": {
+              "term": "Off the diagonal 🔎",
+              "text": "A mistake you can open.",
+              "points": [
+                "It leads back to the drawing."
+              ],
+              "diagram": "hatch-grid-from-rows"
+            }
+          },
+          {
+            "type": "concept",
+            "say": "Real teams use this kind of grid to see where any sorting machine gets confused. Next: run a named tray on YOUR Hatch, and open every mistake.",
+            "teacherNote": "The same-machine bridge. The next board runs the child's own My Hatch.",
+            "explainer": {
+              "term": "Same kind of machine 🔁",
+              "text": "Teams map mistakes the same way.",
+              "points": [
+                "Now map your own Hatch."
+              ],
+              "diagram": "blip-same-machine"
             }
           }
         ]
+      }
+    },
+    {
+      "id": "grid-run",
+      "title": "Run the Ghost Map",
+      "stepType": "create",
+      "estimatedMinutes": 6,
+      "track": "core",
+      "conceptIds": [
+        "error-analysis",
+        "evaluation-metrics"
+      ],
+      "instructions": "Run My Hatch on the named Ghost Map tray and check each answer. Open every number off the diagonal and explain the biggest one. If every drawing matched, open a diagonal number and say what the tray cannot show.",
+      "stageType": "trainer",
+      "success": "A judged run of My Hatch on the named tray, every off-diagonal cell opened, and one pattern explained (or a sample limit stated).",
+      "intendedSolution": "Get the tray, run, judge. Tap each shaded number. Pick the explanation about the closest example.",
+      "commonError": "Inventing a worst failure when there is none, or saying the grid made a guess.",
+      "hints": [
+        "Open every shaded number.",
+        "The grid counts; it does not guess."
+      ],
+      "teacherNote": "Owned My Hatch on a prepared, named tray. Not-sure rows are counted beside the grid, not in it. If everything matched, the honest note is about the small tray.",
+      "difficulty": "easy",
+      "theory": {
+        "title": "Run the Ghost Map",
+        "body": "Run My Hatch on the named Ghost Map tray and check each answer. Open every number off the diagonal and explain the biggest one. If every drawing matched, open a diagonal number and say what the tray cannot show.",
+        "beats": [
+          {
+            "type": "demo",
+            "say": "Run YOUR Hatch on the Ghost Map tray: nine prepared drawings. Then open every mistake on the grid.",
+            "teacherNote": "Owned My Hatch. Zero mistakes is a real result.",
+            "explainer": {
+              "term": "Your Ghost Map 🗺️",
+              "text": "Run, check, open each mistake.",
+              "points": [
+                "Not sure stays outside the grid."
+              ],
+              "diagram": "hatch-grid-from-rows"
+            }
+          }
+        ]
+      },
+      "stageConfig": {
+        "owned": "grid-run",
+        "classes": [
+          {
+            "id": "rocket",
+            "label": "Rocket",
+            "emoji": "🚀"
+          },
+          {
+            "id": "robot",
+            "label": "Robot",
+            "emoji": "🤖"
+          },
+          {
+            "id": "donut",
+            "label": "Donut",
+            "emoji": "🍩"
+          },
+          {
+            "id": "else",
+            "label": "Something Else",
+            "emoji": "🧺"
+          }
+        ],
+        "k": 1
       }
     },
     {
       "id": "paper-grid",
       "title": "The Paper Grid",
       "stepType": "unplugged",
-      "estimatedMinutes": 6,
+      "estimatedMinutes": 4,
       "track": "core",
       "conceptIds": [
         "error-analysis"
       ],
-      "facets": [
-        "confusion-pairs",
-        "empty-cell-is-a-result"
-      ],
-      "instructions": "Tally sixteen results into a grid on paper. Find the biggest number off the corner-to-corner line.",
-      "teacherNote": "MATERIALS: one sheet per pair with a 4 by 4 grid, and a list of 16 results on the board, for example: rocket said rocket, robot said rocket, and so on. Write them yourself in a minute; include three robots said rocket so there is a clear worst pair. Pairs tally each result into its square, then find the biggest number that is not on the line.",
+      "instructions": "Place nine paper result cards on a paper grid.",
       "stageType": "teach",
+      "teacherNote": "Nine printed result cards and a paper grid. Partners place and count; solo children use a fold-out key after placing. Debrief: the grid counts outcomes and makes no new prediction.",
+      "teacherKey": {
+        "teaches": "A confusion grid counts outcomes by intended and predicted name; it is not a new prediction."
+      },
       "theory": {
         "title": "The Paper Grid",
-        "body": "Sixteen results, one grid.",
+        "body": "Place result cards on a paper grid, then count.",
         "beats": [
           {
             "type": "unplugged",
-            "scene": "blip-manual",
-            "caption": "Page eight: **map the weaknesses**.",
-            "say": "Draw a grid. Down the side, what each card really is. Along the top, what Hatch said. Put a tally in the square for every result. Right answers land on the line from corner to corner.",
-            "teacherNote": "Model the first two tallies on the board, then let the pairs do the rest."
+            "say": "Nine result cards. Each says what the drawing is and what Hatch said. Watch me place one: a robot named Rocket goes in the Robot row, Rocket column.",
+            "teacherNote": "Materials: nine printed result cards and a 3 by 3 paper grid. Model one placement.",
+            "explainer": {
+              "term": "Place one card 🃏",
+              "text": "Row: it is. Column: Hatch said.",
+              "points": [
+                "Robot, named Rocket."
+              ],
+              "diagram": "hatch-grid-from-rows"
+            }
           },
           {
-            "type": "concept",
-            "caption": "The biggest number **off the line**.",
-            "say": "Now look away from the line. Which square has the biggest number? That is the pair Hatch mixes up most. And an empty square is good news: a mistake it never made.",
-            "teacherNote": "An empty square is a result, not a gap. Say it out loud.",
+            "type": "unplugged",
+            "say": "Your turn: place all nine, then count each square. On your own? Place them first, then unfold the answer key at the bottom of your sheet.",
+            "teacherNote": "Solo route: a fold-out answer key checked only after placement.",
             "explainer": {
-              "term": "The worst pair 🔴",
-              "text": "The biggest number that is not on the line.",
+              "term": "Your turn ✋",
+              "text": "All nine, then count.",
               "points": [
-                "It is the mix-up that happens most.",
-                "An empty square is a mistake it never made."
+                "On your own: check the fold-out key after."
               ],
-              "diagram": "blip-grid"
+              "diagram": "hatch-grid-from-rows"
+            }
+          },
+          {
+            "type": "unplugged",
+            "say": "The grid only counts what happened. It is not a new guess by the AI. The biggest shaded square tells you where to look first.",
+            "teacherNote": "Debrief: the grid counts outcomes; it is not a prediction.",
+            "explainer": {
+              "term": "Counts, not guesses 🧮",
+              "text": "Where to look first.",
+              "points": [
+                "The biggest shaded square."
+              ],
+              "diagram": "hatch-grid-from-rows"
             }
           }
         ]
       }
     },
     {
-      "id": "run-the-grid",
-      "title": "Run the Grid",
-      "stepType": "guided",
-      "estimatedMinutes": 7,
-      "track": "core",
-      "difficulty": "medium",
-      "conceptIds": [
-        "error-analysis",
-        "evaluation-metrics"
-      ],
-      "introducesConcept": "error-analysis",
-      "facets": [
-        "confusion-pairs",
-        "empty-cell-is-a-result"
-      ],
-      "instructions": "Pull TRAIN and run the 24-card grid tray. Then tap the worst pair: the biggest number off the green line.",
-      "success": "You read the grid and found the pair Hatch mixes up most.",
-      "intendedSolution": "Pull TRAIN, run the tray, and tap the biggest red number on the grid: robots read as rockets.",
-      "commonError": "Tapping the biggest number overall, which is on the green line and means right answers.",
-      "hints": [
-        "The green line is right answers. Look away from it.",
-        "Find the biggest red number. That square is the worst pair."
-      ],
-      "teacherNote": "Tested on this tray: Model v4 gets 19 of 24 on the line, and the biggest number off it is robots read as rockets, 3 times. Nothing else is above 1. Rockets and robots were drawn to be neighbours from Lesson 2, so this is the pair the whole module predicted.",
-      "teacherKey": {
-        "teaches": "A confusion grid shows which pairs it mixes up; an empty square is a mistake it never made."
-      },
-      "stageType": "trainer",
-      "stageConfig": {
-        "classes": [
-          {
-            "id": "rocket",
-            "label": "Rockets",
-            "emoji": "🚀"
-          },
-          {
-            "id": "robot",
-            "label": "Robots",
-            "emoji": "🤖"
-          },
-          {
-            "id": "donut",
-            "label": "Donuts",
-            "emoji": "🍩"
-          },
-          {
-            "id": "else",
-            "label": "Something Else",
-            "emoji": "🧺"
-          }
-        ],
-        "seedPack": "blip-l7-v4",
-        "tray": "blip-l8-grid",
-        "grid": true,
-        "allowDraw": false,
-        "gates": {
-          "gridRead": true
-        },
-        "k": 1
-      },
-      "theory": {
-        "title": "Run the Grid",
-        "body": "Twenty-four cards, one grid.",
-        "beats": [
-          {
-            "type": "question",
-            "caption": "Which pair will Hatch mix up **most**?",
-            "say": "Before you run the grid: which two kinds do you think Hatch confuses most? Lock in your guess, then run it and read the grid.",
-            "concept": "error-analysis",
-            "level": "apply",
-            "objective": "Predict the worst confusion pair before measuring it.",
-            "options": [
-              {
-                "label": "Rockets and robots",
-                "feedback": "Locked in. Now run the grid."
-              },
-              {
-                "label": "Donuts and Something Else",
-                "feedback": "Locked in. Now run the grid."
-              },
-              {
-                "label": "Robots and Something Else",
-                "feedback": "Locked in. Now run the grid."
-              },
-              {
-                "label": "It will not mix anything up",
-                "feedback": "Locked in. Now run the grid."
-              }
-            ],
-            "reveal": "Nobody knows yet. Run the grid.",
-            "commit": true,
-            "teacherNote": "No marked answer. Ask a few children why they chose their pair."
-          },
-          {
-            "type": "concept",
-            "caption": "Read the grid **row by row**.",
-            "say": "Each row is one kind of card. Each column is what Hatch said. The green line is every right answer. A red number is a mistake. A dot is a mistake Hatch never made.",
-            "teacherNote": "Point at one row and read it out: six robots, three read as rockets, three read as robots.",
-            "explainer": {
-              "term": "Reading the grid 🗺️",
-              "text": "Rows: what it really is. Columns: what Hatch said.",
-              "points": [
-                "Green line: right answers.",
-                "Biggest red number: the worst pair."
-              ],
-              "diagram": "blip-grid"
-            }
-          }
-        ]
-      }
-    },
-    {
-      "id": "fix-the-worst",
-      "title": "Fix the Worst Pair",
-      "stepType": "practice",
-      "estimatedMinutes": 7,
-      "track": "core",
-      "difficulty": "medium",
-      "conceptIds": [
-        "error-analysis"
-      ],
-      "facets": [
-        "regrid-after-repair"
-      ],
-      "instructions": "Run the grid for a before. Feed Hatch cards that fix the worst pair, then run the grid again and read EVERY square.",
-      "success": "The worst pair shrank, and you checked the whole grid again.",
-      "intendedSolution": "Run the grid, feed the four robots from the crate (robots are the row that goes wrong), pull TRAIN and run the grid again. Then look for any square that grew.",
-      "commonError": "Only looking at the square you fixed.",
-      "hints": [
-        "The worst pair is in the robots row. Feed Hatch robots.",
-        "After the second run, look for a square with two numbers, like 1→3."
-      ],
-      "teacherNote": "Tested on this tray: four robots take robots read as rockets from 3 to 0. Four donuts leave it at 3. But the robots also pull a Something Else card toward robot: that square goes from 1 to 3. This is the lesson. A fix can move a mistake, which is why you grid again after every repair.",
-      "teacherKey": {
-        "teaches": "Fix the worst pair first, then grid it again, because a fix can move a mistake."
-      },
-      "stageType": "trainer",
-      "stageConfig": {
-        "classes": [
-          {
-            "id": "rocket",
-            "label": "Rockets",
-            "emoji": "🚀"
-          },
-          {
-            "id": "robot",
-            "label": "Robots",
-            "emoji": "🤖"
-          },
-          {
-            "id": "donut",
-            "label": "Donuts",
-            "emoji": "🍩"
-          },
-          {
-            "id": "else",
-            "label": "Something Else",
-            "emoji": "🧺"
-          }
-        ],
-        "seedPack": "blip-l7-v4",
-        "crate": "blip-l8-repair",
-        "tray": "blip-l8-grid",
-        "grid": true,
-        "allowDraw": false,
-        "gates": {
-          "beforeAfter": true,
-          "gridImprove": true
-        },
-        "k": 1
-      },
-      "theory": {
-        "title": "Fix the Worst Pair",
-        "body": "Fix it, then check everything again.",
-        "beats": [
-          {
-            "type": "concept",
-            "caption": "Aim at the **worst pair**.",
-            "say": "Robots keep being read as rockets. So Hatch needs more robots. Feed them, train, and run the grid again. Then read every square, not just the one you fixed.",
-            "teacherNote": "Aiming comes from Lessons 3 and 5: add examples to the kind that fails.",
-            "explainer": {
-              "term": "Aim the fix 🎯",
-              "text": "Feed the kind in the worst row.",
-              "points": [
-                "Then run the grid again.",
-                "Read every square, not just yours."
-              ],
-              "diagram": "blip-grid"
-            }
-          },
-          {
-            "type": "concept",
-            "caption": "A fix can **move** a mistake.",
-            "say": "Your robots fixed one square. Did another square grow? New cards change which memory is closest for other cards too. That is why engineers test again after every fix.",
-            "teacherNote": "Ask: which square changed that you did not touch? Let them find the 1→3.",
-            "explainer": {
-              "term": "Grid it again 🔁",
-              "text": "A fix can move a mistake somewhere else.",
-              "points": [
-                "Look for any square that grew.",
-                "Every repair gets a new grid."
-              ],
-              "diagram": "blip-fix-moves"
-            }
-          }
-        ]
-      }
-    },
-    {
-      "id": "watch-outs",
-      "title": "Watch-Out Lines",
-      "stepType": "practice",
-      "estimatedMinutes": 5,
-      "track": "core",
-      "conceptIds": [
-        "error-analysis"
-      ],
-      "facets": [
-        "report-honestly"
-      ],
-      "instructions": "Write three watch-out lines for your Ghost Map. Each one says where Hatch gets confused, from what you saw.",
-      "teacherNote": "Listen for evidence in each line: a pair from the grid, a ghost from the journal, or a kind that was missing. A line like it is bad at robots is too vague; robots drawn at a tilt can read as rockets is a real watch-out.",
-      "teacherKey": {
-        "teaches": "A watch-out line names a real weakness, from evidence."
-      },
-      "stageType": "teach",
-      "theory": {
-        "title": "Watch-Out Lines",
-        "body": "Three lines, each from real evidence.",
-        "beats": [
-          {
-            "type": "concept",
-            "caption": "Say where it fails, from **evidence**.",
-            "say": "A good watch-out line points at something you saw: a pair on the grid, a ghost in your journal, a kind that was missing from the shelves. Write three. Families will read them tomorrow.",
-            "teacherNote": "Read one strong example aloud before they write.",
-            "explainer": {
-              "term": "Watch out 📝",
-              "text": "Three lines. Each one from something you saw.",
-              "points": [
-                "A pair on the grid.",
-                "A ghost, or a kind that was missing."
-              ],
-              "diagram": "blip-fix-moves"
-            }
-          }
-        ]
-      },
-      "cta": {
-        "action": "character-sheet",
-        "label": "Write my watch-out lines",
-        "kicker": "Ghost Map",
-        "title": "Watch out 📝",
-        "fields": [
-          {
-            "key": "watchOut1",
-            "label": "From the grid: Hatch mixes up...",
-            "placeholder": "robots drawn at a tilt with ___",
-            "maxLength": 90
-          },
-          {
-            "key": "watchOut2",
-            "label": "From the ghosts: Hatch sounds sure when...",
-            "placeholder": "it sees a ___ it never learned",
-            "maxLength": 90
-          },
-          {
-            "key": "watchOut3",
-            "label": "From the shelves: Hatch might miss...",
-            "placeholder": "a kind of ___ nobody drew",
-            "maxLength": 90
-          }
-        ]
-      }
-    },
-    {
-      "id": "quick-check",
-      "title": "Quick Check",
+      "id": "crew-check",
+      "title": "Crew Check",
       "stepType": "checkpoint",
       "estimatedMinutes": 3,
       "track": "core",
       "conceptIds": [
-        "error-analysis"
-      ],
-      "instructions": "Answer the three questions.",
-      "teacherKey": {
-        "teaches": "The worst pair is the biggest number off the line, and a fix gets a new grid."
-      },
-      "stageType": "teach",
-      "theory": {
-        "title": "Quick Check",
-        "body": "Three questions.",
-        "beats": [
-          {
-            "type": "question",
-            "caption": "Where is the **worst pair** on a grid?",
-            "say": "Where is it?",
-            "concept": "error-analysis",
-            "level": "recognize",
-            "objective": "Locate the worst confusion pair.",
-            "figure": {
-              "kind": "commitRecall",
-              "fromTask": "run-the-grid",
-              "fromBeat": 0,
-              "prefix": "Before the grid, you guessed:"
-            },
-            "options": [
-              {
-                "label": "The biggest number off the green line",
-                "correct": true,
-                "feedback": "Off the line means a mistake."
-              },
-              {
-                "label": "The biggest number anywhere",
-                "feedback": "The biggest numbers are usually on the line, and those are right answers.",
-                "misconception": "reads the diagonal as mistakes"
-              },
-              {
-                "label": "Any empty square",
-                "feedback": "An empty square is a mistake it never made.",
-                "misconception": "reads an empty cell as a failure"
-              }
-            ],
-            "reveal": "The biggest number off the line is the worst pair.",
-            "teacherNote": "Their guess is on screen. Did the grid agree?"
-          },
-          {
-            "type": "question",
-            "caption": "A square has a **dot**. What does it mean?",
-            "say": "What does it mean?",
-            "concept": "error-analysis",
-            "level": "recognize",
-            "objective": "Read an empty cell as a result.",
-            "options": [
-              {
-                "label": "Hatch never made that mistake",
-                "correct": true,
-                "feedback": "That is a result too."
-              },
-              {
-                "label": "Nobody tested it",
-                "feedback": "Every card was tested. It just never went there.",
-                "misconception": "reads empty as missing data"
-              },
-              {
-                "label": "The grid is broken",
-                "feedback": "The grid is fine. It is good news.",
-                "misconception": "reads empty as an error"
-              }
-            ],
-            "reveal": "A dot is a mistake it never made.",
-            "teacherNote": "Empty is a result, not a gap."
-          },
-          {
-            "type": "question",
-            "caption": "You fixed the worst pair. **Now what?**",
-            "say": "Now what?",
-            "concept": "error-analysis",
-            "level": "apply",
-            "objective": "Recognise that a repair needs a new grid.",
-            "options": [
-              {
-                "label": "Run the grid again and read every square",
-                "correct": true,
-                "feedback": "A fix can move a mistake."
-              },
-              {
-                "label": "Nothing. It is fixed.",
-                "feedback": "The Something Else square grew from 1 to 3.",
-                "misconception": "assumes a fix has no side effects"
-              },
-              {
-                "label": "Fix the same pair again",
-                "feedback": "It is already 0. Check the others.",
-                "misconception": "fixes the same thing twice"
-              }
-            ],
-            "reveal": "Grid it again after every repair.",
-            "teacherNote": "This is the engineering habit of the lesson."
-          }
-        ]
-      }
-    },
-    {
-      "id": "too-good",
-      "title": "Too Good to Be True",
-      "stepType": "debug",
-      "estimatedMinutes": 5,
-      "track": "core",
-      "difficulty": "hard",
-      "conceptIds": [
         "error-analysis",
-        "generalization"
+        "evaluation-metrics"
       ],
-      "facets": [
-        "too-good-check"
-      ],
-      "instructions": "A crewmate shows you a perfect grid. Work out what went wrong with the test.",
-      "teacherNote": "The Lesson 4 callback. A perfect grid is the most suspicious result there is. Ask: which cards did they test it on? The answer is cards Hatch had already seen.",
-      "teacherKey": {
-        "teaches": "A perfect score usually means you tested on training cards."
-      },
+      "instructions": "Answer the 3 questions.",
       "stageType": "teach",
+      "teacherKey": {
+        "teaches": "A square counts drawings by real name and answer; off-diagonal is a wrong name; a report names version, tray and run."
+      },
       "theory": {
-        "title": "Too Good to Be True",
-        "body": "Perfect is suspicious.",
+        "title": "Crew Check",
+        "body": "3 questions.",
         "beats": [
           {
-            "type": "concept",
-            "caption": "A **perfect** grid.",
-            "say": "A crewmate ran the grid and got every card on the green line. Not one mistake. They want to put it on the Ghost Map. Would you?",
-            "teacherNote": "Let the class argue before the next question. Some will say yes, it is perfect.",
-            "explainer": {
-              "term": "Perfect? 🤔",
-              "text": "Every answer on the line.",
-              "points": [
-                "No mistakes at all.",
-                "Is that the machine, or the test?"
-              ],
-              "diagram": "blip-too-good"
-            }
+            "type": "question",
+            "caption": "What does one square on the grid count?",
+            "concept": "error-analysis",
+            "level": "recognize",
+            "objective": "Q1. Key: Drawings with one intended name and one predicted name.",
+            "options": [
+              {
+                "label": "How sure Hatch felt about one name",
+                "feedback": "The grid counts drawings. It holds no sureness at all.",
+                "misconception": "Grid shows confidence"
+              },
+              {
+                "label": "How many examples Hatch was taught",
+                "feedback": "Teaching examples are not on the grid. It counts test results.",
+                "misconception": "Grid shows training data"
+              },
+              {
+                "label": "A new guess Hatch makes about each drawing",
+                "feedback": "The grid makes no guesses. It counts what already happened.",
+                "misconception": "Grid predicts"
+              },
+              {
+                "label": "Drawings with one real name and one answer",
+                "feedback": "Yes. Each square counts drawings that are one thing and were named one thing.",
+                "correct": true
+              }
+            ],
+            "reveal": "Drawings with one intended name and one predicted name.",
+            "say": "What does one square on the grid count?",
+            "teacherNote": "Key: Drawings with one intended name and one predicted name. Ask the child to point at the evidence on screen before you confirm."
           },
           {
             "type": "question",
-            "caption": "Why is the grid **perfect**?",
-            "say": "Why is it perfect?",
+            "caption": "What does a number off the diagonal mean?",
             "concept": "error-analysis",
             "level": "reason",
-            "objective": "Diagnose a leaky test.",
+            "objective": "Q2. Key: Those intended and predicted names differ.",
             "options": [
               {
-                "label": "They tested it on cards it had already seen",
-                "correct": true,
-                "feedback": "It remembered them. That is not a test."
+                "label": "Hatch was not sure about them",
+                "feedback": "Not-sure rows are kept outside the grid. Off-diagonal means a wrong name.",
+                "misconception": "Off-diagonal is unclear"
               },
               {
-                "label": "Hatch finally learned everything",
-                "feedback": "Your own grid had mistakes on new cards.",
-                "misconception": "trusts a perfect score"
+                "label": "The real name and Hatch's answer differ",
+                "feedback": "Right. Off the diagonal means a mistake: what it is and what Hatch said do not match.",
+                "correct": true
               },
               {
-                "label": "Their Hatch is better than yours",
-                "feedback": "Same Hatch. Different test.",
-                "misconception": "credits the model instead of checking the test"
+                "label": "Those drawings were all matched and correct",
+                "feedback": "Matched drawings sit on the diagonal. Off it means the names differ.",
+                "misconception": "Off-diagonal is correct"
+              },
+              {
+                "label": "Those drawings were drawn badly",
+                "feedback": "The grid does not judge the drawing. It shows the names differed.",
+                "misconception": "Grid judges quality"
               }
             ],
-            "reveal": "A perfect score usually means the test used training cards.",
-            "teacherNote": "Lesson 4: new eyes tell the truth."
+            "reveal": "Those intended and predicted names differ.",
+            "say": "What does a number off the diagonal mean?",
+            "teacherNote": "Key: Those intended and predicted names differ. Ask the child to point at the evidence on screen before you confirm."
           },
           {
             "type": "question",
-            "caption": "How do you **fix** the test?",
-            "say": "How do you fix it?",
+            "caption": "Which details identify a report?",
             "concept": "error-analysis",
-            "level": "apply",
-            "objective": "Repair a leaky test.",
+            "level": "recognize",
+            "objective": "Q3. Key: Its model version, test set and run.",
             "options": [
               {
-                "label": "Test it on new cards it has never seen",
-                "correct": true,
-                "feedback": "A real test is a fresh tray."
+                "label": "Only the total score at the top",
+                "feedback": "A score alone could be about any version or tray. Name all three.",
+                "misconception": "Score is enough"
               },
               {
-                "label": "Add more cards to its shelves",
-                "feedback": "The shelves are fine. The test is the problem.",
-                "misconception": "fixes the model instead of the test"
+                "label": "The name of the child who made it",
+                "feedback": "Personal names do not identify the evidence. Version, tray and run do.",
+                "misconception": "Author identifies report"
               },
               {
-                "label": "Keep the perfect grid, it looks good",
-                "feedback": "SlopWorks does that. The crew does not.",
-                "misconception": "prefers a flattering result"
+                "label": "The date it was printed out",
+                "feedback": "A date does not say which version or drawings. Name the version, tray and run.",
+                "misconception": "Date identifies report"
+              },
+              {
+                "label": "Its version, its tray and its run",
+                "feedback": "Yes. A report says which version, on which drawings, in which run.",
+                "correct": true
               }
             ],
-            "reveal": "Test on cards it has never seen.",
-            "teacherNote": "Honest beats impressive."
+            "reveal": "Its model version, test set and run.",
+            "say": "Which details identify a report?",
+            "teacherNote": "Key: Its model version, test set and run. Ask the child to point at the evidence on screen before you confirm."
           }
         ]
       }
     },
     {
-      "id": "ghost-map",
-      "title": "My Ghost Map",
-      "stepType": "create",
+      "id": "make-sense",
+      "title": "Reports Belong",
+      "stepType": "guided",
       "estimatedMinutes": 4,
       "track": "core",
       "conceptIds": [
-        "error-analysis"
+        "error-analysis",
+        "evaluation-metrics"
       ],
-      "instructions": "Open your Ghost Map. Read every section, then print it or show it to your teacher.",
-      "teacherNote": "No key. Every map is different, built from what each child actually tested. If a section says not yet, that is honest too. Printing is optional; showing it on screen counts.",
+      "instructions": "See which version and tray a report belongs to.",
       "stageType": "teach",
       "theory": {
-        "title": "My Ghost Map",
-        "body": "Everything you found, on one page.",
+        "title": "Reports Belong",
+        "body": "A report belongs to one version, tray and run; a new version makes it history; compare each item.",
         "beats": [
           {
             "type": "concept",
-            "caption": "Your **Ghost Map**.",
-            "say": "Your grid, your ghosts, the mix-ups Hatch kept making, and your watch-out lines, all on one page. Nobody made this up. Every line came from a test you ran.",
-            "teacherNote": "Ask two children to read their worst pair and one watch-out line aloud.",
+            "say": "A report belongs to ONE version of My Hatch and ONE tray. Version 4 on the Ghost Map tray is a different report from version 5 on a fresh tray.",
+            "teacherNote": "A report references one model and one evaluation run.",
             "explainer": {
-              "term": "The Ghost Map 🗺️",
-              "text": "Where Hatch gets confused, written down by you.",
+              "term": "One version, one tray 📌",
+              "text": "A report says which.",
               "points": [
-                "Every number came from your tests.",
-                "Tomorrow, families read it."
+                "And which run."
               ],
-              "diagram": "blip-grid"
+              "diagram": "hatch-report-belongs"
+            }
+          },
+          {
+            "type": "concept",
+            "say": "When you teach a new version, the old report becomes history. Keep it, but do not call it current until the new version is tested.",
+            "teacherNote": "Revising the model makes an old report historical.",
+            "explainer": {
+              "term": "History, not deleted 🗃️",
+              "text": "Old report kept.",
+              "points": [
+                "Not current any more."
+              ],
+              "diagram": "hatch-report-belongs"
+            }
+          },
+          {
+            "type": "concept",
+            "say": "Careful: the total can stay the same while different drawings change. 3 of 4 before and 3 of 4 after can hide a new mistake. Compare each drawing.",
+            "teacherNote": "A repair may change different items without changing the total.",
+            "explainer": {
+              "term": "Same total? 🔁",
+              "text": "Different drawings changed.",
+              "points": [
+                "Compare item by item."
+              ],
+              "diagram": "hatch-same-total"
+            }
+          },
+          {
+            "type": "concept",
+            "say": "So: repair or keep, compare each drawing on the same tray, then check fresh drawings, and save a report for the version you have now.",
+            "teacherNote": "Invite the item-level comparison and an updated report.",
+            "explainer": {
+              "term": "Make the report 📝",
+              "text": "Same tray, then fresh drawings.",
+              "points": [
+                "Save it for the version you have now."
+              ],
+              "diagram": "hatch-familiar-vs-fresh"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "my-report",
+      "title": "Make My Report",
+      "stepType": "create",
+      "estimatedMinutes": 7,
+      "track": "core",
+      "conceptIds": [
+        "error-analysis",
+        "evaluation-metrics"
+      ],
+      "instructions": "Choose to repair the biggest confusion or keep My Hatch as it is. If you repair, compare both versions on the same tray, then test a fresh tray. Save a report for your current version with two watch-outs your evidence supports.",
+      "stageType": "trainer",
+      "success": "A report saved for the current version with its tray and run, and two supported watch-outs; any earlier report kept as history.",
+      "intendedSolution": "Pick repair or keep. If repair: teach, rerun the same tray, get the fresh tray and run it. Pick two watch-outs that your grid shows. Save.",
+      "commonError": "Choosing a watch-out the grid does not show, or reporting an old version as current.",
+      "hints": [
+        "Name the version and tray.",
+        "Watch-outs come from your grid."
+      ],
+      "teacherNote": "Owned My Hatch. Keeping the model unchanged is valid. After a repair the Ghost Map tray is familiar, so the report uses the fresh tray.",
+      "difficulty": "easy",
+      "theory": {
+        "title": "Make My Report",
+        "body": "Choose to repair the biggest confusion or keep My Hatch as it is. If you repair, compare both versions on the same tray, then test a fresh tray. Save a report for your current version with two watch-outs your evidence supports.",
+        "beats": [
+          {
+            "type": "demo",
+            "say": "Now decide: repair the biggest confusion, or keep My Hatch as it is. Then save a report people could trust.",
+            "teacherNote": "Owned My Hatch. Either choice is fine if the report is honest.",
+            "explainer": {
+              "term": "My report 📝",
+              "text": "Version, tray, run, watch-outs.",
+              "points": [
+                "Only what your evidence shows."
+              ],
+              "diagram": "hatch-report-belongs"
             }
           }
         ]
       },
-      "cta": {
-        "action": "ghost-map",
-        "label": "Open my Ghost Map"
+      "stageConfig": {
+        "owned": "my-report",
+        "classes": [
+          {
+            "id": "rocket",
+            "label": "Rocket",
+            "emoji": "🚀"
+          },
+          {
+            "id": "robot",
+            "label": "Robot",
+            "emoji": "🤖"
+          },
+          {
+            "id": "donut",
+            "label": "Donut",
+            "emoji": "🍩"
+          },
+          {
+            "id": "else",
+            "label": "Something Else",
+            "emoji": "🧺"
+          }
+        ],
+        "k": 1
+      }
+    },
+    {
+      "id": "report-fix",
+      "title": "Fix the Report",
+      "stepType": "practice",
+      "estimatedMinutes": 6,
+      "track": "core",
+      "conceptIds": [
+        "error-analysis",
+        "evaluation-metrics",
+        "debugging"
+      ],
+      "instructions": "A practice report adds up two versions and counts one run twice. Keep only one version's run, once, and rebuild the totals.",
+      "stageType": "trainer",
+      "success": "Only one run of one version kept, the duplicate removed, and the rebuilt total chosen exactly.",
+      "intendedSolution": "Leave out Run A (version 2) and one copy of Run B. Rebuild. Pick Version 3, run B, with its real total.",
+      "commonError": "Keeping both copies of Run B, or keeping Run A from a different version.",
+      "hints": [
+        "One version, one run.",
+        "Count each drawing once."
+      ],
+      "teacherNote": "Prepared practice report; My Hatch is not changed. Its rows are real engine results from two prepared Hatches.",
+      "teacherKey": {
+        "teaches": "Separate runs by model version, remove duplicate counting, and rebuild the denominator."
+      },
+      "difficulty": "easy",
+      "theory": {
+        "title": "Fix the Report",
+        "body": "A practice report adds up two versions and counts one run twice. Keep only one version's run, once, and rebuild the totals.",
+        "beats": [
+          {
+            "type": "demo",
+            "say": "This practice report says Hatch matched a lot. But it mixes two versions and counts one run twice. Fix it.",
+            "teacherNote": "Practice report only. Acceptance is the exact rows and denominator.",
+            "explainer": {
+              "term": "Fix the totals 🧾",
+              "text": "One version, one run, once.",
+              "points": [
+                "Then rebuild."
+              ],
+              "diagram": "hatch-report-belongs"
+            }
+          }
+        ]
+      },
+      "stageConfig": {
+        "owned": "report-fix",
+        "classes": [
+          {
+            "id": "rocket",
+            "label": "Rocket",
+            "emoji": "🚀"
+          },
+          {
+            "id": "robot",
+            "label": "Robot",
+            "emoji": "🤖"
+          },
+          {
+            "id": "donut",
+            "label": "Donut",
+            "emoji": "🍩"
+          },
+          {
+            "id": "else",
+            "label": "Something Else",
+            "emoji": "🧺"
+          }
+        ],
+        "k": 1
       }
     },
     {
       "id": "big-check",
-      "title": "Big Check",
+      "revision": "hatch-2026-10",
+      "title": "Ready to Explain",
       "stepType": "checkpoint",
-      "estimatedMinutes": 4,
+      "estimatedMinutes": 5,
       "track": "core",
       "conceptIds": [
-        "error-analysis"
+        "error-analysis",
+        "evaluation-metrics"
       ],
-      "instructions": "Five questions.",
-      "teacherKey": {
-        "teaches": "Grid every mistake, fix the worst pair first, re-test, and publish what fails."
-      },
+      "instructions": "Answer the 5 questions.",
       "stageType": "teach",
+      "teacherKey": {
+        "teaches": "Keep versions apart; compare items not totals; report all-matched results with limits; old reports are history; watch-outs come from evidence."
+      },
       "theory": {
-        "title": "Big Check",
-        "body": "Five questions.",
+        "title": "Ready to Explain",
+        "body": "5 questions.",
         "beats": [
           {
             "type": "question",
-            "caption": "Why is a grid better than **one score**?",
-            "say": "Why a grid?",
+            "caption": "Should two runs on different versions silently become one score?",
             "concept": "error-analysis",
             "level": "reason",
-            "objective": "Explain what a confusion grid adds to a score.",
+            "objective": "Q4. Key: No; keep them distinct.",
             "options": [
               {
-                "label": "It shows which mistakes, not just how many",
-                "correct": true,
-                "feedback": "A score counts. A grid points."
+                "label": "No, keep each version's run apart",
+                "feedback": "Right. Each version gets its own report. Mixing them describes neither.",
+                "correct": true
               },
               {
-                "label": "It has bigger numbers",
-                "feedback": "Same results, sorted.",
-                "misconception": "sees the grid as decoration"
+                "label": "Yes, more drawings make it better",
+                "feedback": "More rows from another version describe a different Hatch. Keep them apart.",
+                "misconception": "More data is always better"
               },
               {
-                "label": "It makes the machine better",
-                "feedback": "The grid changes nothing by itself. It tells you what to fix.",
-                "misconception": "thinks measuring fixes"
+                "label": "Yes, if both runs used nine drawings",
+                "feedback": "Same size does not make them the same version. Keep them apart.",
+                "misconception": "Same size, same run"
+              },
+              {
+                "label": "Only if the scores are close together",
+                "feedback": "Close scores are still about different versions. Keep them apart.",
+                "misconception": "Similar scores can merge"
               }
             ],
-            "reveal": "A grid shows where the mistakes are.",
-            "teacherNote": "This is error analysis in one line."
+            "reveal": "No; keep them distinct.",
+            "say": "Should two runs on different versions silently become one score?",
+            "teacherNote": "Key: No; keep them distinct. Ask the child to point at the evidence on screen before you confirm."
           },
           {
             "type": "question",
-            "caption": "Which do you fix **first**?",
-            "say": "Which first?",
+            "caption": "The total is the same before and after. Can single answers have changed?",
+            "concept": "error-analysis",
+            "level": "reason",
+            "objective": "Q5. Key: Yes; inspect each item.",
+            "options": [
+              {
+                "label": "Only if a drawing was taken out",
+                "feedback": "Nothing has to be removed. Answers can swap places.",
+                "misconception": "Changes need removal"
+              },
+              {
+                "label": "Only when the total goes down",
+                "feedback": "The total can stay the same while answers change. Check each one.",
+                "misconception": "Only drops matter"
+              },
+              {
+                "label": "Yes, so compare each drawing",
+                "feedback": "Yes. One drawing can get fixed while another breaks, with the same total.",
+                "correct": true
+              },
+              {
+                "label": "No, same total means no change",
+                "feedback": "Totals can hide changes. Compare each drawing.",
+                "misconception": "Same total, no change"
+              }
+            ],
+            "reveal": "Yes; inspect each item.",
+            "say": "The total is the same before and after. Can single answers have changed?",
+            "teacherNote": "Key: Yes; inspect each item. Ask the child to point at the evidence on screen before you confirm."
+          },
+          {
+            "type": "question",
+            "caption": "What if every scored drawing matched?",
             "concept": "error-analysis",
             "level": "apply",
-            "objective": "Prioritise by the worst pair.",
+            "objective": "Q6. Key: Report that and the limits of the tested sample.",
             "options": [
               {
-                "label": "The biggest number off the line",
-                "correct": true,
-                "feedback": "The worst pair first."
+                "label": "Say so, and how few were tested",
+                "feedback": "Yes. Report the result honestly and say it was only those drawings.",
+                "correct": true
               },
               {
-                "label": "Whatever is easiest",
-                "feedback": "Easy is not the same as important.",
-                "misconception": "prioritises effort over impact"
+                "label": "Invent a worst mistake to report",
+                "feedback": "Never invent a mistake. Report what happened and the small sample.",
+                "misconception": "Must report a failure"
               },
               {
-                "label": "Every square at once",
-                "feedback": "Then you cannot tell what worked.",
-                "misconception": "changes everything at once"
+                "label": "Say it will never make a mistake",
+                "feedback": "A few drawings cannot show never. Say what was tested.",
+                "misconception": "Success means perfect"
+              },
+              {
+                "label": "Skip the report, nothing went wrong",
+                "feedback": "A good result is still worth reporting, with its limits.",
+                "misconception": "Only failures need reports"
               }
             ],
-            "reveal": "Fix the worst pair first.",
-            "teacherNote": "One change at a time, measured."
+            "reveal": "Report that and the limits of the tested sample.",
+            "say": "What if every scored drawing matched?",
+            "teacherNote": "Key: Report that and the limits of the tested sample. Ask the child to point at the evidence on screen before you confirm."
           },
           {
             "type": "question",
-            "caption": "After a fix, one square **grew**. What happened?",
-            "say": "What happened?",
+            "caption": "You changed the model. Is the old report still current?",
             "concept": "error-analysis",
-            "level": "reason",
-            "objective": "Explain a repair's side effect.",
+            "level": "recognize",
+            "objective": "Q7. Key: No; it describes the earlier version.",
             "options": [
               {
-                "label": "The new cards moved a mistake somewhere else",
-                "correct": true,
-                "feedback": "Closest memories changed for other cards too."
+                "label": "Yes, if the change was only small",
+                "feedback": "Even a small change makes a new version. Test it again.",
+                "misconception": "Small changes don't count"
               },
               {
-                "label": "The grid is broken",
-                "feedback": "The grid is honest. That is why it showed it.",
-                "misconception": "blames the measurement"
+                "label": "No, so delete the old report",
+                "feedback": "Do not delete it. Keep it as history; it shows what changed.",
+                "misconception": "History should be deleted"
               },
               {
-                "label": "Hatch is getting worse on purpose",
-                "feedback": "Hatch has no purposes. It matches.",
-                "misconception": "gives the machine intent"
+                "label": "No, it is about the old version",
+                "feedback": "Right. Keep it as history and test the new version for a current report.",
+                "correct": true
+              },
+              {
+                "label": "Yes, reports last until deleted",
+                "feedback": "A report belongs to one version. After a change it is history.",
+                "misconception": "Reports never expire"
               }
             ],
-            "reveal": "A fix can move a mistake. Grid it again.",
-            "teacherNote": "Their own 1→3 is the proof."
+            "reveal": "No; it describes the earlier version.",
+            "say": "You changed the model. Is the old report still current?",
+            "teacherNote": "Key: No; it describes the earlier version. Ask the child to point at the evidence on screen before you confirm."
           },
           {
             "type": "question",
-            "caption": "Why write down what Hatch gets **wrong**?",
-            "say": "Why write it down?",
+            "caption": "A news app's report says it never misreads photos. What makes a useful watch-out instead?",
             "concept": "error-analysis",
-            "level": "reason",
-            "objective": "Value honest reporting.",
+            "level": "apply",
+            "objective": "Q8. Key: A limitation supported by the saved evidence.",
             "options": [
               {
-                "label": "So people know when not to trust it",
-                "correct": true,
-                "feedback": "That is what makes it trustworthy."
+                "label": "A limit its saved results show",
+                "feedback": "Yes. A useful watch-out comes from real results, like which pictures it mixed up.",
+                "correct": true
               },
               {
-                "label": "To make Hatch look bad",
-                "feedback": "It makes the crew look honest.",
-                "misconception": "sees reporting as blame"
+                "label": "A promise that it never fails",
+                "feedback": "No test can show never. A watch-out names a real limit from evidence.",
+                "misconception": "Promises are watch-outs"
               },
               {
-                "label": "You should not. Hide the mistakes.",
-                "feedback": "That is what SlopWorks does.",
-                "misconception": "prefers hiding failures"
+                "label": "A guess about future problems",
+                "feedback": "Guesses are not evidence. Use what the saved results show.",
+                "misconception": "Speculation is evidence"
+              },
+              {
+                "label": "A long list of every possible risk",
+                "feedback": "Pick limits the evidence supports, not every imaginable one.",
+                "misconception": "More warnings is better"
               }
             ],
-            "reveal": "Knowing where it fails is what makes it trustworthy.",
-            "teacherNote": "The crew's edge over SlopWorks."
-          },
-          {
-            "type": "question",
-            "caption": "A new app says it is **never wrong**. What do you ask?",
-            "say": "What do you ask?",
-            "concept": "error-analysis",
-            "level": "reason",
-            "objective": "Transfer the ghost map habit to a real AI.",
-            "options": [
-              {
-                "label": "Where does it get confused? Show me its mistakes.",
-                "correct": true,
-                "feedback": "Every machine has a Ghost Map, shown or hidden."
-              },
-              {
-                "label": "Nothing. Never wrong is great.",
-                "feedback": "Every machine you tested made mistakes.",
-                "misconception": "believes a perfect claim"
-              },
-              {
-                "label": "How fast is it?",
-                "feedback": "Fast and wrong is still wrong.",
-                "misconception": "asks the wrong question"
-              }
-            ],
-            "reveal": "Ask to see where it fails.",
-            "teacherNote": "This is the question to ask any AI company.",
+            "reveal": "A limitation supported by the saved evidence.",
+            "say": "A news app's report says it never misreads photos. What makes a useful watch-out instead?",
+            "teacherNote": "Key: A limitation supported by the saved evidence. Ask the child to point at the evidence on screen before you confirm.",
             "transfer": true
           }
         ]
@@ -793,72 +739,68 @@
     },
     {
       "id": "what-we-learned",
+      "revision": "hatch-2026-10",
       "title": "What We Learned",
       "stepType": "reflect",
-      "estimatedMinutes": 1,
+      "estimatedMinutes": 3,
       "track": "core",
       "conceptIds": [
-        "error-analysis"
+        "error-analysis",
+        "evaluation-metrics"
       ],
-      "instructions": "Say it back.",
+      "instructions": "Look back at what you saved today.",
       "stageType": "teach",
       "theory": {
         "title": "What We Learned",
-        "body": "Know where it fails.",
-        "beats": [
-          {
-            "type": "recap",
-            "caption": "Know where it **fails**.",
-            "say": "You put every mistake on one grid, fixed the worst pair first, and checked again. Then you wrote it all down. Every AI you will ever use was tested this way, or should have been.",
-            "teacherNote": "Screens off.",
-            "explainer": {
-              "term": "Tested, then shipped 🗺️",
-              "text": "Every machine should be tested on things it never saw, and its mistakes written down.",
-              "points": [
-                "Grid it. Fix the worst. Grid it again.",
-                "Publish what fails."
-              ],
-              "diagram": "blip-same-machine-scored"
-            }
-          }
-        ]
-      }
-    },
-    {
-      "id": "done",
-      "title": "Mapmaker",
-      "stepType": "celebrate",
-      "estimatedMinutes": 1,
-      "track": "core",
-      "conceptIds": [
-        "error-analysis"
-      ],
-      "instructions": "You made the map.",
-      "stageType": "teach",
-      "theory": {
-        "title": "Mapmaker",
-        "body": "You mapped every ghost.",
+        "body": "What you learned, from your own saved work.",
         "beats": [
           {
             "type": "celebrate",
-            "caption": "You made the **map**.",
-            "say": "Tomorrow is Drop Day. SlopWorks will say its machine never fails. You will show exactly where yours does, and that is why people will trust it. That is the Mapmaker badge.",
-            "teacherNote": "Badge: Mapmaker. Keep the maps for Drop Day.",
-            "image": "/tiny/blip/l8-mapmaker.jpg",
-            "imageDescription": "A child pinning a finished hand-drawn grid map to a board beside the robot. Mood: ready, and proud of the honesty."
+            "say": "You mapped My Hatch's results and made a report people can check.",
+            "teacherNote": "Pause on the picture. No new idea here: this is the payoff for the work they did.",
+            "caption": "A report you can **trust**.",
+            "image": "/tiny/blip/hatch-l8-payoff.jpg",
+            "imageDescription": "The crew pins a report up on a board while Hatch watches; no numbers are painted."
           },
           {
-            "type": "cliffhanger",
-            "caption": "Next: **Drop Day**.",
-            "say": "Next time the doors open. Families play with Hatch, try to fool it, and you explain every mistake from your map.",
-            "teacherNote": "Next is Lesson 9, Drop Day. Ask children to bring someone if they can, but the lesson works alone too.",
+            "type": "recap",
+            "say": "How can a report show where My Hatch needs care? Here is your current report.",
+            "teacherNote": "This picture reads the child's own saved work. If it says nothing is saved, that is true on this device: do not fill it in for them.",
+            "explainer": {
+              "term": "Your saved evidence 📋",
+              "text": "Version, tray, run, watch-outs.",
+              "points": [
+                "Read from your saved work, not made up."
+              ],
+              "diagram": "hatch-my-evidence"
+            }
+          },
+          {
+            "type": "concept",
+            "say": "You can explain a grid, build a report for one version, and back each watch-out with your results.",
+            "teacherNote": "Each line names something they DID in this lesson. Ask one child to point at the step where they did it.",
+            "explainer": {
+              "term": "You can now ✅",
+              "text": "Three things you did, not just heard.",
+              "points": [
+                "Explain: read the grid.",
+                "Make: a report for one version.",
+                "Claim: watch-outs from evidence."
+              ],
+              "diagram": "hatch-capabilities"
+            }
+          },
+          {
+            "type": "recap",
+            "say": "Next: show My Hatch to visitors, mistakes and all. Here is a line for someone at home.",
+            "teacherNote": "The home line is built only from recorded work. If a part is still to do, it says so.",
             "explainer": {
               "term": "Next: Drop Day 🎪",
-              "text": "The show, with the map in your hand.",
+              "text": "A line for someone at home, from your saved work.",
               "points": [
-                "Visitors try to fool Hatch.",
-                "You explain every mistake."
-              ]
+                "It says only what you really did."
+              ],
+              "diagram": "hatch-parent-line"
             }
           }
         ]

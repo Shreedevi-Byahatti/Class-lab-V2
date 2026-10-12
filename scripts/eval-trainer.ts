@@ -195,9 +195,12 @@ function conf(train: Example[], tray: ReturnType<typeof tr3>, from: string, to: 
     ["blip-l4-new-eyes", "other-hands", "other-hands"], ["blip-l4-new-eyes", "new-artist-claim", "provenance-fix"], ["blip-l4-new-eyes", "my-variety", "variety-fix"],
     ["blip-l5-break-it", "sandbox-sabotage", "sandbox-sabotage"], ["blip-l5-break-it", "junk-fault", "junk-fault"], ["blip-l5-break-it", "sabotage-report", "sabotage-report"],
     ["blip-l6-unfair", "style-case", "style-case"], ["blip-l6-unfair", "style-audit", "style-audit"], ["blip-l6-unfair", "denominator-dashboard", "denominator-dashboard"],
+    ["blip-l7-ghosts", "ghost-tray", "ghost-tray"], ["blip-l7-ghosts", "else-repair", "else-repair"], ["blip-l7-ghosts", "my-ghosts", "my-ghosts"],
+    ["blip-l8-ghost-map", "grid-run", "grid-run"], ["blip-l8-ghost-map", "my-report", "my-report"], ["blip-l8-ghost-map", "report-fix", "report-fix"],
+    ["blip-l9-drop-day", "visitor-test", "visitor-test"], ["blip-l9-drop-day", "stale-exhibit", "stale-exhibit"], ["blip-l9-drop-day", "my-exhibit", "my-exhibit"],
   ];
   const miss = wiring.filter(([l, t, b]) => read(l).tasks.find((x) => x.id === t)?.stageConfig?.owned !== b || read(l).tasks.find((x) => x.id === t)?.stageType !== "trainer");
-  check("My Hatch: L1-L6 mount their owned boards", miss.length === 0, miss.length ? miss.map((m) => m.join("/")).join(", ") : `${wiring.length} boards`);
+  check("My Hatch: L1-L9 mount their owned boards", miss.length === 0, miss.length ? miss.map((m) => m.join("/")).join(", ") : `${wiring.length} boards`);
 }
 const C2H = ["rocket", "robot", "donut"];
 const exOf = (id: string) => PACKS[id].cards.map(packExample);
@@ -371,6 +374,78 @@ const exOf = (id: string) => PACKS[id].cards.map(packExample);
   const audit = PACKS["hatch-l6-audit"].cards;
   check("My Hatch L6 audit tray: three of each style",
     audit.filter((x) => x.kind === "boxy").length === 3 && audit.filter((x) => x.kind === "round head").length === 3, `${audit.length} cards`);
+}
+
+// L7 (batch 4): a close match can be the wrong answer, and Something Else is
+// only what it was taught. Outcomes on the child's own Hatch are not authored;
+// these are the prepared set-pieces the boards show.
+{
+  const C4 = [...C2H, "else"];
+  const ask = (train: Example[], order: string[], c: PackCard) => classify(train, order, rasterize(c.doodle), K1)!;
+  const lab = exOf("hatch-l7-lab");
+  const g = Object.fromEntries(PACKS["hatch-l7-ghosts"].cards.map((c) => [c.id, { c, v: ask(lab, C2H, c) }]));
+  check("My Hatch L7 ghost tray: the mailbox is named Robot, and its bar reads close",
+    g["g7-mailbox"].v.classId === "robot" && matchWord(g["g7-mailbox"].v.confidence) !== "not close", `${g["g7-mailbox"].v.classId} ${matchWord(g["g7-mailbox"].v.confidence)}`);
+  check("My Hatch L7 ghost tray: the wrong mailbox reads CLOSER than the right robot (the bar is not truth)",
+    g["g7-mailbox"].v.confidence > g["g7-robot"].v.confidence && g["g7-robot"].v.classId === "robot", `${g["g7-mailbox"].v.confidence.toFixed(2)} vs ${g["g7-robot"].v.confidence.toFixed(2)}`);
+  check("My Hatch L7 ghost tray: the rocket, donut and robot are named right",
+    ["g7-rocket", "g7-donut", "g7-robot"].every((id) => g[id].v.classId === g[id].c.classId), "3 of 3");
+  check("My Hatch L7 ghost tray: exactly one card is tagged unclear (nobody can name it)",
+    PACKS["hatch-l7-ghosts"].cards.filter((c) => c.tag === "unclear").length === 1, "the scribble");
+  const prac = PACKS["hatch-l7-else-practice"].cards;
+  const before = exOf("hatch-l7-else-practice");
+  const after = prac.map((c) => packExample(c.tag === "misfiled" ? { ...c, classId: "robot" } : c));
+  const [robot, other] = PACKS["hatch-l7-else-check"].cards;
+  check("My Hatch L7 else repair: three clear robots are misfiled, the recheck robot reads Something Else",
+    prac.filter((c) => c.tag === "misfiled").length === 3 && ask(before, C4, robot).classId === "else", ask(before, C4, robot).classId);
+  check("My Hatch L7 else repair: after moving them back, the same robot reads Robot",
+    ask(after, C4, robot).classId === "robot", ask(after, C4, robot).classId);
+  check("My Hatch L7 else repair: the outside-object recheck is NOT promised fixed (it stays wrong)",
+    ask(after, C4, other).classId !== "else", `${other.kind} -> ${ask(after, C4, other).classId}`);
+  const crate = PACKS["hatch-l7-else-crate"].cards;
+  const vis = PACKS["hatch-l7-visitors"].cards;
+  check("My Hatch L7 my project: four Something Else examples, none the same kind as a visitor object",
+    crate.length === 4 && crate.every((c) => c.classId === "else" && !vis.some((v) => v.kind === c.kind)), crate.map((c) => c.kind).join(", "));
+}
+
+// L8 (batch 4): the Ghost Map tray and its separately reserved fresh tray.
+{
+  const key = (c: PackCard) => Array.from(rasterize(c.doodle)).join(",");
+  const map = PACKS["hatch-l8-map"].cards, fresh = PACKS["hatch-l8-fresh"].cards;
+  const mix = (cs: PackCard[]) => ["rocket", "robot", "donut", "else"].map((k) => cs.filter((c) => c.classId === k).length).join("/");
+  check("My Hatch L8 trays: nine cards each, 2/2/2 plus three outside objects, same make-up",
+    map.length === 9 && mix(map) === "2/2/2/3" && mix(fresh) === mix(map), `${mix(map)} and ${mix(fresh)}`);
+  const mk = new Set(map.map(key));
+  check("My Hatch L8 fresh tray shares no drawing with the Ghost Map tray", fresh.every((c) => !mk.has(key(c))), "independent");
+  const lab = exOf("hatch-l7-lab");
+  const off = map.filter((c) => classify(lab, C2H, rasterize(c.doodle), K1)!.classId !== c.classId);
+  check("My Hatch L8 on a three-class Hatch every outside object lands off the diagonal",
+    map.filter((c) => c.classId === "else").every((c) => off.includes(c)), `${off.length} off-diagonal`);
+  const crate = PACKS["hatch-l8-crate"].cards;
+  check("My Hatch L8 repair crate: two prepared examples for each class and Something Else",
+    ["rocket", "robot", "donut", "else"].every((k) => crate.filter((c) => c.classId === k).length === 2), `${crate.length} cards`);
+}
+
+// L9 (batch 4): the capstone's prepared pieces.
+{
+  const key = (c: PackCard) => Array.from(rasterize(c.doodle)).join(",");
+  const C4 = [...C2H, "else"];
+  const tray = PACKS["hatch-l8-map"].cards;
+  const score = (train: Example[], order: string[]) => tray.filter((c) => classify(train, order, rasterize(c.doodle), K1)!.classId === c.classId).length;
+  const v2 = score(exOf("hatch-l7-lab"), C2H);
+  const v3 = score([...exOf("hatch-l7-lab"), ...exOf("hatch-l7-else-crate")], C4);
+  check("My Hatch L9 stale exhibit: version 2's report and version 3 on the same tray really differ",
+    v2 !== v3, `version 2: ${v2} of 9 · version 3: ${v3} of 9`);
+  const vis = PACKS["hatch-l9-visitors"].cards;
+  check("My Hatch L9 visitor practice: one rocket, one robot, one donut",
+    ["rocket", "robot", "donut"].every((k) => vis.filter((c) => c.classId === k).length === 1) && vis.length === 3, `${vis.length} cards`);
+  const chk = PACKS["hatch-l9-check"].cards;
+  const seen = new Set([...PACKS["hatch-l8-map"].cards, ...PACKS["hatch-l8-fresh"].cards].map(key));
+  check("My Hatch L9 exhibit tray: 2/2/2 plus three outside objects, no drawing shared with the L8 trays",
+    ["rocket", "robot", "donut"].every((k) => chk.filter((c) => c.classId === k).length === 2) && chk.filter((c) => c.classId === "else").length === 3 && chk.every((c) => !seen.has(key(c))), `${chk.length} cards`);
+  const crate = PACKS["hatch-l9-crate"].cards;
+  check("My Hatch L9 change examples: two per name, none a copy of an exhibit-tray drawing",
+    ["rocket", "robot", "donut", "else"].every((k) => crate.filter((c) => c.classId === k).length === 2) && crate.every((c) => !chk.some((x) => key(x) === key(c))), `${crate.length} cards`);
 }
 
 // The designed pair. rocket vs robot must be the confusable one and donut the

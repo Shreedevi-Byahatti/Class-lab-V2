@@ -378,8 +378,8 @@
           },
           {
             "type": "concept",
-            "say": "Counts alone prove nothing about fairness. Only results for each style, on drawings by different people, show who is served well.",
-            "teacherNote": "Counts do not prove fairness or unfairness; results by group do.",
+            "say": "Shelf counts cannot prove fairness. Scores on new drawings show which styles Hatch served better in this test, not how it works for everyone.",
+            "teacherNote": "Shelf counts alone cannot prove fairness. Compare group scores on fresh drawings and keep the claim limited to this test.",
             "explainer": {
               "term": "Counts are not results 📏",
               "text": "Look at scores by style.",
@@ -483,7 +483,7 @@
     {
       "id": "denominator-dashboard",
       "title": "Fix the Dashboard",
-      "stepType": "practice",
+      "stepType": "debug",
       "estimatedMinutes": 6,
       "track": "core",
       "conceptIds": [
@@ -511,7 +511,7 @@
         "beats": [
           {
             "type": "demo",
-            "say": "This practice dashboard says two styles are equally good because both got two right. Find out how many were tested, then fix what it says.",
+            "say": "Here is another practice dashboard. It says two styles are equally good because both got two right. Find out how many were tested, then fix what it says.",
             "teacherNote": "Practice dashboard only. My Hatch is not changed.",
             "explainer": {
               "term": "Out of how many? 🧾",
@@ -600,7 +600,7 @@
           },
           {
             "type": "question",
-            "caption": "My Hatch misses boxy robots. What is a useful addition to try?",
+            "caption": "The practice Hatch misses boxy robots. What could help?",
             "concept": "dataset-bias",
             "level": "apply",
             "objective": "Q5. Key: A correctly labelled boxy robot example.",
@@ -627,7 +627,7 @@
               }
             ],
             "reveal": "A correctly labelled boxy robot example.",
-            "say": "My Hatch misses boxy robots. What is a useful addition to try?",
+            "say": "The practice Hatch misses boxy robots. What could help?",
             "teacherNote": "Key: A correctly labelled boxy robot example. Ask the child to point at the evidence on screen before you confirm."
           },
           {
