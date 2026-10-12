@@ -26,6 +26,7 @@ import { strokesToPixels, isBlank } from "@/lib/trainer/strokes";
 import { packPixels, unpackPixels } from "@/lib/trainer/pack64";
 import { classify, makeExample, matchWord } from "@/lib/trainer/engine";
 import { getPack, type PackCard } from "@/lib/trainer/packs";
+import { cardHash } from "@/lib/hatch/hash";
 import { resolveHatchWorld, modelNumber, lessonTaught, type HatchWorld, type HatchCardState } from "@/lib/hatch/fold";
 import * as L from "@/lib/hatch/ledger";
 import { hatchRows } from "@/lib/hatch/resolve";
@@ -82,12 +83,20 @@ function labAsk(cards: { id: string; label: string; px: Float32Array }[], px: Fl
   return v ? { answer: v.classId, nearestId: v.nearestId, word: matchWord(v.confidence) } : null;
 }
 
+/** Every class My Hatch knows, so a card made in a later lesson still has its
+ *  name when an earlier lesson (with fewer classes) shows it. */
+const MODULE_CLASSES: HatchClass[] = [
+  { id: "rocket", label: "Rocket", emoji: "🚀" },
+  { id: "robot", label: "Robot", emoji: "🤖" },
+  { id: "donut", label: "Donut", emoji: "🍩" },
+];
+const classOf = (classes: HatchClass[], id: string | null | undefined) => classes.find((c) => c.id === id) ?? MODULE_CLASSES.find((c) => c.id === id);
 function nameOf(classes: HatchClass[], id: string | null | undefined): string {
   if (!id) return "No name";
-  return classes.find((c) => c.id === id)?.label ?? id;
+  return classOf(classes, id)?.label ?? id;
 }
 function emojiOf(classes: HatchClass[], id: string | null | undefined): string {
-  return classes.find((c) => c.id === id)?.emoji ?? "❔";
+  return classOf(classes, id)?.emoji ?? "❔";
 }
 
 /* ─── shared pieces ───────────────────────────────────────────────────────── */
@@ -304,6 +313,33 @@ function TeachButton({ ctx }: { ctx: Ctx }) {
       {msg && !world.stale && <Note tone="ok">{msg}</Note>}
     </div>
   );
+}
+
+/** Reserved but not yet sealed test drawings. A child can take one out and
+ *  draw it again: without this, a set the ledger refused (a pixel twin of an
+ *  earlier test drawing) was a dead end. Found by hatch-playtest, 2026-10-12. */
+function PendingTests({ ctx, cards, title, who, badge, footer, testId }: { ctx: Ctx; cards: HatchCardState[]; title: string; who: string; badge: string; footer?: ReactNode; testId: string }) {
+  const [sel, setSel] = useState<string | null>(null);
+  const picked = cards.find((c) => c.id === sel);
+  return (
+    <Shelf title={title} who={who} classes={ctx.classes} testId={testId}
+      cards={cards.map((c) => ({ id: c.id, px: pxOfB64(c.b64), label: c.currentLabel, badge }))}
+      selected={sel ? [sel] : []}
+      onTap={(id) => setSel((x) => (x === id ? null : id))}
+      footer={<>
+        {footer}
+        {picked && (
+          <button type="button" className="hb-link" data-testid={`${testId}-remove`}
+            onClick={() => { ctx.apply((l, w) => L.editHatchCard(l, w, { cardId: picked.id, kind: "remove" })); setSel(null); }}>
+            Take out this drawing
+          </button>
+        )}
+      </>} />
+  );
+}
+/** Pixel twins of drawings already in a test set: a "new" drawing must not be one. */
+function testedHashes(world: HatchWorld): Set<string> {
+  return new Set(world.testSets.flatMap((t) => t.cardIds.map((id) => world.cards.get(id)?.contentHash ?? "")));
 }
 
 /* ─── a judged run of a reserved test set ─────────────────────────────────── */
@@ -655,6 +691,7 @@ function MyFirst({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) {
   const done = has("rocket") && has("robot") && taught.covered && !!lastRun;
   useEffect(() => { ctx.report(done); }, [done, ctx]);
   const [adding, setAdding] = useState(false);
+  const [checking, setChecking] = useState(false);
   const at: 0 | 1 | 2 = done ? 2 : mine.length ? 1 : 0;
   return (
     <Frame title="Begin My Hatch" who="My Hatch: your own cards, saved for every lesson" at={at} done={done} onAdvance={onAdvance}>
@@ -662,7 +699,8 @@ function MyFirst({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) {
         footer={<p className="hb-hint">Goal: at least one rocket and one robot. {has("rocket") ? "✓ rocket" : "rocket needed"} · {has("robot") ? "✓ robot" : "robot needed"}</p>} />
       {!(done || (has("rocket") && has("robot") && !!model && !world.stale)) || adding ? <TeachPanel ctx={ctx} classes={classes} /> : <button type="button" className="hb-link" onClick={() => setAdding(true)} data-testid="hb-add-another">Add another card</button>}
       <TeachButton ctx={ctx} />
-      {model && !world.stale && <FirstCheck ctx={ctx} classes={classes} />}
+      {model && !world.stale && (!done || checking) && <FirstCheck ctx={ctx} classes={classes} />}
+      {done && !checking && <button type="button" className="hb-link" onClick={() => setChecking(true)} data-testid="hb-check-another">Test another drawing</button>}
       {lastRun && <ReportCard ctx={ctx} runId={lastRun.id} title="Your checked prediction" />}
     </Frame>
   );
@@ -934,7 +972,9 @@ function ReserveTest({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) {
   const reserve = () => {
     if (!padReady(strokes) || !name) return;
     if (per(name) >= 2) { setMsg(`You already have two ${nameOf(classes, name).toLowerCase()} drawings.`); return; }
-    const r = ctx.apply((l, w) => L.addHatchCard(l, w, { source: "learner", intent: "test", label: name, b64: packPixels(padPixels(strokes)) }));
+    const b64 = packPixels(padPixels(strokes));
+    if (pending.some((c) => c.b64 === b64) || testedHashes(world).has(cardHash(b64))) { setMsg("You already have this exact drawing. Draw a new one."); return; }
+    const r = ctx.apply((l, w) => L.addHatchCard(l, w, { source: "learner", intent: "test", label: name, b64 }));
     if (!r.ok) { setMsg(r.reason); return; }
     setStrokes([]); setName(null); setMsg(null);
   };
@@ -963,8 +1003,7 @@ function ReserveTest({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) {
         </>
       ) : !set ? (
         <>
-          <Shelf title="Reserved test drawings" who="never taught" classes={classes} testId="hb-reserved"
-            cards={pending.map((c) => ({ id: c.id, px: pxOfB64(c.b64), label: c.currentLabel, badge: "test" }))}
+          <PendingTests ctx={ctx} title="Reserved test drawings" who="never taught · tap one to take it out" badge="test" testId="hb-reserved" cards={pending}
             footer={<p className="hb-hint">Two of each. {classes.map((k) => `${k.emoji} ${per(k.id)}/2`).join(" · ")}</p>} />
           {!full && (
             <section className="hb-panel">
@@ -1040,7 +1079,7 @@ function CompareVersions({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void 
               <div className="hb-row">
                 {misses.map((m) => {
                   const c = world.cards.get(m.cardId);
-                  return c ? <button key={m.cardId} type="button" className={`hb-card ${weak === m.cardId ? "is-selected" : ""}`} aria-pressed={weak === m.cardId} onClick={() => setWeak(m.cardId)} data-testid="hb-weak"><Thumb px={pxOfB64(c.b64)} size={52} /><span className="hb-card-name">It said {nameOf(classes, m.predicted)}</span></button> : null;
+                  return c ? <button key={m.cardId} type="button" className={`hb-card ${weak === m.cardId ? "is-selected" : ""}`} aria-pressed={weak === m.cardId} onClick={() => setWeak(m.cardId)} data-testid="hb-weak"><Thumb px={pxOfB64(c.b64)} size={52} /><span className="hb-card-name">It is {nameOf(classes, m.expected)} · said {nameOf(classes, m.predicted)}</span></button> : null;
                 })}
               </div>
             </>
@@ -1110,7 +1149,9 @@ function FreshCheck({ ctx, done }: { ctx: Ctx; done: boolean }) {
   const reserve = () => {
     if (!padReady(strokes) || !name) return;
     if (has(name)) { setMsg("One of each kind is enough for this check."); return; }
-    const r = ctx.apply((l, w) => L.addHatchCard(l, w, { source: "learner", intent: "test", label: name, b64: packPixels(padPixels(strokes)) }));
+    const b64 = packPixels(padPixels(strokes));
+    if (testedHashes(world).has(cardHash(b64))) { setMsg("You already tested this exact drawing. A fresh check needs a new one."); return; }
+    const r = ctx.apply((l, w) => L.addHatchCard(l, w, { source: "learner", intent: "test", label: name, b64 }));
     if (!r.ok) { setMsg(r.reason); return; }
     setStrokes([]); setName(null); setMsg(null);
   };
@@ -1122,7 +1163,7 @@ function FreshCheck({ ctx, done }: { ctx: Ctx; done: boolean }) {
     <section className="hb-panel" data-testid="hb-fresh">
       <h3>A fresh check: 3 NEW drawings</h3>
       <p className="hb-hint">These have not guided any change, so they can show something new.</p>
-      <Shelf title="Fresh drawings" who="never taught, never seen" classes={classes} cards={pending.map((c) => ({ id: c.id, px: pxOfB64(c.b64), label: c.currentLabel, badge: "fresh" }))} />
+      <PendingTests ctx={ctx} title="Fresh drawings" who="never taught, never tested · tap one to take it out" badge="fresh" testId="hb-fresh-shelf" cards={pending} />
       <div className="hb-split">
         <Pad strokes={strokes} setStrokes={setStrokes} label="Draw a fresh drawing" testId="hb-fresh-pad" />
         <div className="hb-col">
