@@ -23,11 +23,24 @@ import {
 
 export type HatchResult<T extends object = object> = ({ ok: true; ledger: HatchLedger } & T) | { ok: false; reason: string };
 
+/** 64 random bits per fact. Sequence + millisecond alone collided: two
+ *  devices that add their first card in the same millisecond minted the same
+ *  id for different drawings, and the union-by-id merge kept one (review of
+ *  998bc29e, P1). Injectable so tests can force a collision on purpose. */
+let nonce = (): string => {
+  const c = (globalThis as { crypto?: Crypto }).crypto;
+  if (c?.getRandomValues) return Array.from(c.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, "0")).join("");
+  return Math.random().toString(16).slice(2, 10) + Math.random().toString(16).slice(2, 10);
+};
+export function setHatchNonce(fn: () => string): () => void {
+  const prev = nonce;
+  nonce = fn;
+  return () => { nonce = prev; };
+}
+
 const nextId = (l: HatchLedger, kind: string, now: number) => {
   const seq = l.seq + 1;
-  // The time suffix keeps ids unique when two devices edit the same lesson
-  // before syncing; a union-by-id merge must never fold two facts into one.
-  return { seq, id: `${l.lessonId}:${kind}${seq}.${now.toString(36)}` };
+  return { seq, id: `${l.lessonId}:${kind}${seq}.${now.toString(36)}.${nonce()}` };
 };
 
 export type NewHatchCard = {

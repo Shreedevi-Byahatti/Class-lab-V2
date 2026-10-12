@@ -6,13 +6,19 @@
 import { sanitizeHatchLedger } from "./fold";
 import type { HatchLedger } from "./types";
 
+/** Union by id. Ids are globally unique (ledger.ts nonce), so two DIFFERENT
+ *  payloads under one id only happen with pre-nonce data; then the same
+ *  payload wins whichever side is "server", so the merge stays commutative. */
 function unionById<T extends { id: string }>(a: T[], b: T[]): T[] {
   const m = new Map<string, T>();
-  for (const x of a) m.set(x.id, x);
-  for (const x of b) if (!m.has(x.id)) m.set(x.id, x);
+  for (const x of [...a, ...b]) {
+    const prev = m.get(x.id);
+    if (!prev || JSON.stringify(x) < JSON.stringify(prev)) m.set(x.id, x);
+  }
   return [...m.values()];
 }
-const byTime = <T extends { createdAt?: number; at?: number }>(a: T, b: T) => (a.createdAt ?? a.at ?? 0) - (b.createdAt ?? b.at ?? 0);
+const byTime = <T extends { id: string; createdAt?: number; at?: number }>(a: T, b: T) =>
+  ((a.createdAt ?? a.at ?? 0) - (b.createdAt ?? b.at ?? 0)) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 
 export function mergeHatchLedger(server: unknown, local: unknown, lessonId: string): HatchLedger | undefined {
   const s = sanitizeHatchLedger(server, lessonId);
@@ -21,7 +27,8 @@ export function mergeHatchLedger(server: unknown, local: unknown, lessonId: stri
   if (!s) return l!;
   if (!l) return s;
   return {
-    ...l,
+    v: l.v,
+    lessonId: l.lessonId,
     seq: Math.max(s.seq, l.seq),
     cards: unionById(l.cards, s.cards).sort(byTime),
     edits: unionById(l.edits, s.edits).sort(byTime),

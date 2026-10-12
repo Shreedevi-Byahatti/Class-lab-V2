@@ -362,6 +362,77 @@ test("P03 (observed in play): a later lesson's newer version never re-locks an e
   assert.equal(lessonTaught(world(rows), L1).covered, false);
 });
 
+// ── Review 998bc29e, P1-a: an untaught edit must re-open the CURRENT lesson ──
+test("P02/P10 (review P1): a relabel after Teach re-opens the lesson until it is taught again", () => {
+  const rows: Rows = {};
+  const { rocket, model } = playL1(rows);
+  assert.equal(lessonTaught(world(rows), L1).covered, true);
+  apply(rows, L1, (l, w) => editHatchCard(l, w, { cardId: rocket, kind: "label", label: "robot" }, tick()));
+  const w = world(rows);
+  assert.equal(w.stale, true);
+  assert.equal(lessonTaught(w, L1).covered, false, "the old model does not cover the relabelled card");
+  assert.equal(lessonTaught(w, L1).coveringIds.has(model), false, "and old run evidence on it no longer counts");
+  apply(rows, L1, (l, ww) => teachHatch(l, ww, CLASSES, tick()));
+  assert.equal(lessonTaught(world(rows), L1).covered, true);
+});
+
+test("P02/P10 (review P1): exclude, include and redraw each re-open the lesson", () => {
+  const rows: Rows = {};
+  const { robot } = playL1(rows);
+  const extra = apply(rows, L1, (l, w) => addHatchCard(l, w, { source: "learner", intent: "teach", label: "robot", b64: draw("robot", 70, 1) }, tick())).id;
+  apply(rows, L1, (l, w) => teachHatch(l, w, CLASSES, tick()));
+  assert.equal(lessonTaught(world(rows), L1).covered, true);
+  apply(rows, L1, (l, w) => editHatchCard(l, w, { cardId: extra, kind: "exclude", reason: "It repeats another card" }, tick()));
+  assert.equal(lessonTaught(world(rows), L1).covered, false, "exclude");
+  apply(rows, L1, (l, w) => editHatchCard(l, w, { cardId: extra, kind: "include", reason: "It is a new style" }, tick()));
+  assert.equal(lessonTaught(world(rows), L1).covered, true, "include restores exactly the taught collection");
+  apply(rows, L1, (l, w) => editHatchCard(l, w, { cardId: robot, kind: "remove" }, tick()));
+  apply(rows, L1, (l, w) => addHatchCard(l, w, { source: "learner", intent: "teach", label: "robot", b64: draw("robot", 71) }, tick()));
+  assert.equal(lessonTaught(world(rows), L1).covered, false, "redraw");
+});
+
+test("P03 (review P1): a later lesson's edit to an earlier lesson's card never erases the earlier lesson's credit", () => {
+  const rows: Rows = {};
+  const { rocket } = playL1(rows);
+  apply(rows, L2, (l, w) => editHatchCard(l, w, { cardId: rocket, kind: "label", label: "robot" }, tick()));
+  assert.equal(lessonTaught(world(rows), L2).covered, false, "L2 changed the collection and must teach");
+  assert.equal(lessonTaught(world(rows), L1).covered, true, "L1's own record is unchanged");
+  apply(rows, L2, (l, w) => teachHatch(l, w, CLASSES, tick()));
+  assert.equal(lessonTaught(world(rows), L2).covered, true);
+  assert.equal(lessonTaught(world(rows), L1).covered, true);
+});
+
+// ── Review 998bc29e, P1-b: two devices, same sequence, same millisecond ──
+test("merge (review P1): same seq + same ms on two devices keeps BOTH drawings, in either merge order", () => {
+  const now = 1_760_000_500_000;
+  const a: Rows = {}, b: Rows = {};
+  apply(a, L2, (l, w) => addHatchCard(l, w, { source: "learner", intent: "teach", label: "rocket", b64: draw("rocket", 81) }, now));
+  apply(b, L2, (l, w) => addHatchCard(l, w, { source: "learner", intent: "teach", label: "robot", b64: draw("robot", 82) }, now));
+  const ab = mergeHatchLedger(a[L2], b[L2], L2)!;
+  const ba = mergeHatchLedger(b[L2], a[L2], L2)!;
+  assert.equal(ab.cards.length, 2, "A then B");
+  assert.equal(ba.cards.length, 2, "B then A");
+  assert.deepEqual(ab, ba, "merge is commutative, byte for byte");
+  const reloaded = JSON.parse(JSON.stringify(ab));
+  assert.deepEqual(world({ [L2]: reloaded }).teaching.map((c) => c.currentLabel).sort(), ["robot", "rocket"]);
+});
+
+test("merge (review P1): a same-card relabel from two devices at the same ms resolves the same way in both orders", () => {
+  const rows: Rows = {};
+  const { rocket } = playL1(rows);
+  const base = reload(rows);
+  const now = 1_760_000_900_000;
+  const a = reload(base), b = reload(base);
+  apply(a, L1, (l, w) => editHatchCard(l, w, { cardId: rocket, kind: "label", label: "robot" }, now));
+  apply(b, L1, (l, w) => editHatchCard(l, w, { cardId: rocket, kind: "label", label: "donut" }, now));
+  const ab = mergeHatchLedger(a[L1], b[L1], L1)!;
+  const ba = mergeHatchLedger(b[L1], a[L1], L1)!;
+  assert.equal(ab.edits.length, 2, "both edits are kept as history");
+  const la = world({ [L1]: ab }).cards.get(rocket)!.currentLabel;
+  const lb = world({ [L1]: ba }).cards.get(rocket)!.currentLabel;
+  assert.equal(la, lb, "both devices fold to the same current label");
+});
+
 test("P05: repeating the same run is not more evidence", () => {
   const rows: Rows = {};
   const { model } = playL1(rows);

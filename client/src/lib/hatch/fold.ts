@@ -16,6 +16,7 @@ import {
   type HatchTestSet,
 } from "./types";
 import { fnv1a } from "./hash";
+import { blipLessonIndex } from "../blipCarry";
 
 export type HatchCardState = HatchCard & {
   currentLabel: string | null;
@@ -51,6 +52,10 @@ export type HatchWorld = {
   /** testSetId → when its results first guided a Teach. A run after that time
    *  is a familiar repair check, never a fresh test. */
   tunedAt: Map<string, number>;
+  /** The sanitized ledger of every lesson folded here, and the class order
+   *  used: kept so a lesson can be judged on its own history (lessonTaught). */
+  ledgers: Record<string, HatchLedger>;
+  classOrder: string[];
 };
 
 /** What the next Teach would freeze, as a comparable string. Labels and pixel
@@ -90,11 +95,17 @@ export function sanitizeHatchLedger(raw: unknown, fallbackLessonId: string): Hat
  * lesson). `classOrder` is the module's class list in display order.
  */
 export function resolveHatchWorld(rows: Record<string, unknown>, classOrder: string[]): HatchWorld {
-  const ledgers = Object.entries(rows)
-    .map(([id, raw]) => sanitizeHatchLedger(raw, id))
-    .filter((l): l is HatchLedger => !!l);
+  const ledgerById: Record<string, HatchLedger> = {};
+  for (const [id, raw] of Object.entries(rows)) {
+    const l = sanitizeHatchLedger(raw, id);
+    if (l) ledgerById[id] = l;
+  }
+  const ledgers = Object.values(ledgerById);
   const all = <T,>(pick: (l: HatchLedger) => T[]): T[] => ledgers.flatMap(pick);
-  const byTime = <T extends { createdAt?: number; at?: number }>(a: T, b: T) => ((a.createdAt ?? a.at ?? 0) - (b.createdAt ?? b.at ?? 0));
+  // Time, then id: two facts in the same millisecond (two devices) always
+  // fold in the same order, whichever device's copy arrived first.
+  const byTime = <T extends { id: string; createdAt?: number; at?: number }>(a: T, b: T) =>
+    ((a.createdAt ?? a.at ?? 0) - (b.createdAt ?? b.at ?? 0)) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 
   const cards = new Map<string, HatchCardState>();
   for (const c of all((l) => l.cards).sort(byTime)) {
@@ -141,7 +152,7 @@ export function resolveHatchWorld(rows: Record<string, unknown>, classOrder: str
     }
   }
 
-  return { cards, myHatch, teaching, excluded, tests, datasets, models, latestModel, testSets, runs, labs, currentFingerprint, stale, tunedAt };
+  return { cards, myHatch, teaching, excluded, tests, datasets, models, latestModel, testSets, runs, labs, currentFingerprint, stale, tunedAt, ledgers: ledgerById, classOrder: [...classOrder] };
 }
 
 /** "Version 2" for the second model this child ever taught. */
@@ -154,16 +165,30 @@ export function emptyWorld(): HatchWorld {
   return resolveHatchWorld({}, []);
 }
 
-/** Whether THIS lesson's own teaching cards are all inside a taught
- *  version. Scoped on purpose: a later lesson teaching a newer version (or
- *  leaving its own cards untaught) must never re-lock a finished step of an
- *  earlier lesson. Observed in play 2026-10-12: L2's version 3 re-opened L1's
- *  project step as "check again on version 3".
- *  `coveredAt` = the earliest time a model counts as covering this lesson. */
+/**
+ * Is THIS lesson's work taught? Judged on the collection as it stood through
+ * this lesson: this lesson's ledger and the earlier lessons' ledgers, folded
+ * alone. So
+ *   - any change made IN this lesson (add, relabel, exclude, include, redraw)
+ *     re-opens it until a Teach covers it (review of 998bc29e, P1: the old
+ *     timestamp test passed an untaught relabel);
+ *   - a LATER lesson's work, even an edit to this lesson's cards, never
+ *     erases this lesson's record (play, 2026-10-12: L2's version 3 re-opened
+ *     L1's finished step).
+ * `coveringIds` = that newest version, or a later one with exactly the same
+ * frozen collection. Evidence (a run) counts only on one of those.
+ */
 export function lessonTaught(world: HatchWorld, lessonId: string) {
-  const here = [...world.cards.values()].filter((c) => c.lessonId === lessonId && c.intent === "teach" && !c.removed && c.collection === "my-hatch");
-  const coveredAt = here.reduce((t, c) => Math.max(t, c.createdAt), -1);
-  const covering = world.models.filter((m) => m.createdAt >= coveredAt);
-  return { covered: here.length === 0 || covering.length > 0, coveringIds: new Set(covering.map((m) => m.id)), coveredAt };
+  const upTo = blipLessonIndex(lessonId);
+  const rows = Object.fromEntries(Object.entries(world.ledgers).filter(([id]) => id === lessonId || blipLessonIndex(id) < upTo));
+  const scoped = resolveHatchWorld(rows, world.classOrder);
+  // The NEWEST version in this lesson's history must match, not just any old
+  // one: excluding a card back to version 1's set still leaves version 2 as
+  // the Hatch that answers.
+  const latest = scoped.latestModel;
+  const covered = scoped.teaching.length === 0 || (!!latest && !scoped.stale);
+  const coveringIds = new Set(covered && latest
+    ? world.models.filter((m) => m.createdAt >= latest.createdAt && world.datasets.get(m.datasetId)?.fingerprint === scoped.currentFingerprint).map((m) => m.id)
+    : []);
+  return { covered, coveringIds, fingerprint: scoped.currentFingerprint };
 }
-
