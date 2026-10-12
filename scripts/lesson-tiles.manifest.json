@@ -1,9 +1,9 @@
 {
   "/tiny/blip/blip-asleep-tile.webp": "a60d5b730260a30b:360:78",
-  "/tiny/blip/blip-first-light-tile.webp": "0dda60d78cd98258:360:78",
-  "/tiny/blip/cards-table-tile.webp": "b1245ae97d776b1c:360:78",
-  "/tiny/blip/crate-found-tile.webp": "91fd361b0b43bce3:360:78",
   "/tiny/blip/eye-lit-tile.webp": "7aac7a994b87f4c7:360:78",
+  "/tiny/blip/hatch-blank-card-tile.webp": "2c33797680ae8b45:360:78",
+  "/tiny/blip/hatch-cards-sort-tile.webp": "9e84fa0e5c8bd091:360:78",
+  "/tiny/blip/hatch-crew-crate-tile.webp": "929b01c285f9e3a1:360:78",
   "/tiny/blip/l6-wrong-bin-tile.webp": "853a014994f2a5d6:360:78",
   "/tiny/blip/l7-ghost-tile.webp": "1fd7ef48590c3dee:360:78",
   "/tiny/blip/l8-map-eve-tile.webp": "e30cbe2bbbb19edb:360:78",

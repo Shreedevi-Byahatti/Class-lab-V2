@@ -28,6 +28,7 @@ import { classify, makeExample, matchWord } from "@/lib/trainer/engine";
 import { getPack, type PackCard } from "@/lib/trainer/packs";
 import { cardHash } from "@/lib/hatch/hash";
 import { resolveHatchWorld, modelNumber, lessonTaught, type HatchWorld, type HatchCardState } from "@/lib/hatch/fold";
+import { comparisonEvidence } from "@/lib/hatch/comparison";
 import * as L from "@/lib/hatch/ledger";
 import { hatchRows } from "@/lib/hatch/resolve";
 import { runOnTestSet, judgeItem, judgmentAgrees } from "@/lib/hatch/model";
@@ -212,7 +213,8 @@ function Frame({ title, who, at, children, done, onAdvance }: { title: string; w
         <div><h2>{title}</h2><span className="hb-who-big">{who}</span></div>
         <Phases at={at} />
       </div>
-      <div className="hb-body">{children}</div>
+      {/* Focusable so PageDown/arrow keys scroll a long board (it scrolls on its own since R2-03). */}
+      <div className="hb-body" tabIndex={0} role="region" aria-label={title}>{children}</div>
       <div className="hb-foot">
         <span>{done ? "✓ Saved. You can move on." : "Finish the steps above to move on."}</span>
         {done && onAdvance && <button type="button" className="hb-next" onClick={onAdvance}>Next →</button>}
@@ -423,17 +425,20 @@ function ReportCard({ ctx, runId, title }: { ctx: Ctx; runId: string; title?: st
   const run = world.runs.find((r) => r.id === runId);
   const rep = hatchReport(world, runId);
   if (!run || !rep) return null;
-  const claim = rep.claim === "fresh" ? "Fresh test: drawings My Hatch never learned from" : rep.claim === "repair-check" ? "Repair check: seen before a change, so not a fresh test" : "Prepared tray: a description, not a fresh test";
+  // A repeat on the same version must not ALSO wear the "Fresh test" chip:
+  // play (2026-10-12) showed both on one card, which contradicts itself.
+  const repeat = world.runs.some((r) => r.id !== run.id && r.at < run.at && r.testSetId === run.testSetId && r.modelId === run.modelId);
+  const claim = repeat ? "Repeat: same drawings, same version" : rep.claim === "fresh" ? "Fresh test: drawings My Hatch never learned from" : rep.claim === "repair-check" ? "Repair check: seen before a change, so not a fresh test" : "Prepared tray: a description, not a fresh test";
   return (
-    <section className="hb-report" data-testid="hb-report" data-claim={rep.claim}>
+    <section className="hb-report" data-testid="hb-report" data-claim={rep.claim} data-repeat={repeat ? "true" : undefined}>
       <header><strong>{title ?? "Test report"}</strong><span>My Hatch version {modelNumber(world, run.modelId)}</span></header>
       <p className="hb-score"><strong>{rep.matched}</strong> out of <strong>{rep.tested}</strong> matched
         {rep.unclear ? ` · ${rep.unclear} not sure` : ""}{rep.noAnswer ? ` · ${rep.noAnswer} no answer` : ""}</p>
       {run.predictedMatches !== undefined && <p className="hb-hint">You predicted {run.predictedMatches}.</p>}
-      {world.runs.some((r) => r.id !== run.id && r.at < run.at && r.testSetId === run.testSetId && r.modelId === run.modelId) && (
+      {repeat && (
         <p className="hb-hint" data-testid="hb-repeat">Same drawings and same version as an earlier test: a repeat, not new evidence.</p>
       )}
-      <p className={`hb-claim is-${rep.claim}`}>{claim}</p>
+      <p className={`hb-claim is-${repeat ? "repair-check" : rep.claim}`}>{claim}</p>
       <div className="hb-mini">
         {run.items.map((it) => {
           const c = world.cards.get(it.cardId);
@@ -1038,21 +1043,12 @@ function ReserveTest({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) {
 
 function CompareVersions({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) {
   const { world, classes, taskId, lessonId } = ctx;
-  const checkSets = world.testSets.filter((s) => s.role === "check" && world.runs.some((r) => r.testSetId === s.id));
-  const set = checkSets[checkSets.length - 1];
-  const setRuns = set ? world.runs.filter((r) => r.testSetId === set.id) : [];
-  const baseRun = setRuns.find((r) => r.taskId !== taskId) ?? setRuns[0];
+  const { set, baseRun, keep, control, currentRun, compared, freshRun, binding, sharedMatches } = comparisonEvidence(world, lessonId, taskId);
   const baseModel = baseRun?.modelId;
   const latest = world.latestModel;
-  const keep = savedLab(world, taskId, "keep-unchanged");
-  const control = savedLab(world, taskId, "control");
-  const hereRuns = setRuns.filter((r) => r.taskId === taskId);
-  const newerRun = hereRuns.filter((r) => r.modelId !== baseModel).slice(-1)[0];
-  const freshSets = world.testSets.filter((s) => s.role === "fresh" && s.lessonId === lessonId);
-  const freshRun = world.runs.filter((r) => freshSets.some((s) => s.id === r.testSetId)).slice(-1)[0];
+  const newerRun = currentRun?.modelId !== baseModel ? currentRun : undefined;
   const misses = baseRun ? baseRun.items.filter((i) => i.status === "scored" && i.predicted !== i.expected) : [];
   const [weak, setWeak] = useState<string | null>(null);
-  const compared = !!newerRun || (!!keep && hereRuns.length > 0);
   const done = !!set && compared && !!control && !!freshRun && !!latest && lessonTaught(world, lessonId).covered;
   useEffect(() => { ctx.report(done); }, [done, ctx]);
   const at: 0 | 1 | 2 = done ? 2 : compared ? 1 : 0;
@@ -1065,7 +1061,7 @@ function CompareVersions({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void 
   }
   const items = set.cardIds;
   const answer = (runId: string | undefined, cardId: string) => world.runs.find((r) => r.id === runId)?.items.find((i) => i.cardId === cardId);
-  const bothMatched = items.filter((id) => answer(baseRun.id, id)?.predicted === answer(baseRun.id, id)?.expected && (!newerRun || answer(newerRun.id, id)?.predicted === answer(newerRun.id, id)?.expected));
+  const bothMatched = sharedMatches;
   const controlId = (control?.data as { cardId?: string } | undefined)?.cardId;
   return (
     <Frame title="Compare two versions" who="My Hatch: the same test drawings on both versions" at={at} done={done} onAdvance={onAdvance}>
@@ -1085,8 +1081,8 @@ function CompareVersions({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void 
             </>
           ) : (
             <>
-              <Note>Every scored drawing matched. You can keep My Hatch as it is.</Note>
-              {!keep && <button type="button" className="hb-btn" onClick={() => ctx.apply((l) => L.recordHatchLab(l, { taskId, kind: "keep-unchanged", data: { modelId: baseModel } }))} data-testid="hb-keep-unchanged">Keep My Hatch as it is</button>}
+              <Note>{baseRun.items.some(i => i.status === "scored") ? "Every scored drawing matched. You can keep My Hatch as it is." : "None of these drawings could be scored. Keep this version and check clearer drawings next."}</Note>
+              {!keep && <button type="button" className="hb-btn" onClick={() => ctx.apply((l) => L.recordHatchLab(l, { taskId, kind: "keep-unchanged", data: binding }))} data-testid="hb-keep-unchanged">Keep My Hatch as it is</button>}
             </>
           )}
           {weak && (
@@ -1109,23 +1105,27 @@ function CompareVersions({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void 
             <div className="hb-rows">
               {items.map((id, i) => {
                 const c = world.cards.get(id);
-                const a = answer(baseRun.id, id), b = answer((newerRun ?? hereRuns[hereRuns.length - 1])?.id, id);
+                const a = answer(baseRun.id, id), b = answer(currentRun?.id, id);
                 const isControl = controlId === id;
                 return (
                   <div key={id} className={`hb-runrow ${isControl ? "is-focus" : ""}`}>
                     {c && <Thumb px={pxOfB64(c.b64)} size={44} label={`Test drawing ${i + 1}`} />}
                     <span>It is {nameOf(classes, a?.expected)}</span>
                     <span>v{modelNumber(world, baseModel)}: <strong>{nameOf(classes, a?.predicted)}</strong></span>
-                    <span>v{modelNumber(world, (newerRun ?? hereRuns[hereRuns.length - 1])?.modelId ?? "")}: <strong>{nameOf(classes, b?.predicted)}</strong></span>
-                    {!control && bothMatched.includes(id) && <button type="button" className="hb-link" onClick={() => ctx.apply((l) => L.recordHatchLab(l, { taskId, kind: "control", data: { cardId: id } }))} data-testid={`hb-control-${i}`}>Inspect as a control</button>}
+                    <span>v{modelNumber(world, currentRun?.modelId ?? "")}: <strong>{nameOf(classes, b?.predicted)}</strong></span>
+                    {!control && bothMatched.includes(id) && <button type="button" className="hb-link" onClick={() => ctx.apply((l) => L.recordHatchLab(l, { taskId, kind: "control", data: { ...binding, runId: currentRun?.id, cardId: id } }))} data-testid={`hb-control-${i}`}>Inspect as a control</button>}
                     {isControl && <span className="hb-badge is-ok">control: matched in both</span>}
                   </div>
                 );
               })}
             </div>
-            {!control && <Note>{newerRun ? "Pick one drawing that matched in BOTH versions as your control. A change you made should not break it." : "Pick one drawing that matched both times as your control. Nothing changed, so it should match again."}</Note>}
+            {!control && bothMatched.length === 0 && <>
+              <Note>No drawing matched in both runs. Record that result; do not invent a successful control.</Note>
+              <button type="button" className="hb-btn" onClick={() => ctx.apply(l => L.recordHatchLab(l, { taskId, kind: "control", data: { ...binding, runId: currentRun?.id, noSharedMatch: true } }))} data-testid="hb-control-none">Record: none matched both times</button>
+            </>}
+            {!control && bothMatched.length > 0 && <Note>{newerRun ? "Pick one drawing that matched in BOTH versions as your control. A change you made should not break it." : "Pick one drawing that matched both times as your control. Nothing changed, so it should match again."}</Note>}
           </section>
-          {(newerRun ?? hereRuns[hereRuns.length - 1]) && <ReportCard ctx={ctx} runId={(newerRun ?? hereRuns[hereRuns.length - 1])!.id} title="After" />}
+          {currentRun && <ReportCard ctx={ctx} runId={currentRun.id} title="After" />}
           {control && <FreshCheck ctx={ctx} done={!!freshRun} />}
           {freshRun && <ReportCard ctx={ctx} runId={freshRun.id} title="Fresh check" />}
         </>
@@ -1141,7 +1141,7 @@ function FreshCheck({ ctx, done }: { ctx: Ctx; done: boolean }) {
   const [msg, setMsg] = useState<string | null>(null);
   const sealedIds = new Set(world.testSets.flatMap((s) => s.cardIds));
   const pending = world.tests.filter((c) => !sealedIds.has(c.id) && c.lessonId === lessonId);
-  const freshSet = world.testSets.filter((s) => s.role === "fresh" && s.lessonId === lessonId).slice(-1)[0];
+  const freshSet = world.testSets.filter((s) => s.role === "fresh" && s.lessonId === lessonId && !world.tunedAt.has(s.id)).slice(-1)[0];
   const latest = world.latestModel;
   if (done || !latest) return null;
   if (freshSet) return <RunPanel ctx={ctx} testSetId={freshSet.id} modelId={latest.id} caption="Run the fresh check" />;

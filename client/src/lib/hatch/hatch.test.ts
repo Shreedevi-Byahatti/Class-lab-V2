@@ -478,3 +478,71 @@ test("labs: prepared Lab experiments live apart from My Hatch", () => {
   assert.equal(w.myHatch.length, 0);
   assert.equal(w.latestModel, null);
 });
+
+test("R2-01: revisit L1 after L2/L3, edit and Teach the full owned collection", () => {
+  const rows: Rows = {};
+  const { rocket } = playL1(rows);
+  const donut = apply(rows, L2, (l, w) => addHatchCard(l, w, { source: "learner", intent: "teach", label: "donut", b64: draw("donut", 921) }, tick())).id;
+  apply(rows, L2, (l, w) => teachHatch(l, w, CLASSES, tick()));
+  reserveSix(rows);
+  apply(rows, L1, (l, w) => editHatchCard(l, w, { cardId: rocket, kind: "label", label: "robot" }, tick()));
+  assert.equal(lessonTaught(world(rows), L1).covered, false);
+  apply(rows, L1, (l, w) => teachHatch(l, w, CLASSES, tick()));
+  assert.equal(lessonTaught(world(reload(rows)), L1).covered, true);
+  assert.ok(world(rows).teaching.some(c => c.id === donut));
+  const again = apply(rows, L1, (l, w) => teachHatch(l, w, CLASSES, tick()));
+  assert.equal(again.reused, true);
+  assert.equal(lessonTaught(world(rows), L1).covered, true);
+});
+
+import { comparisonEvidence } from "./comparison";
+test("R2-02: comparison and control cannot certify a newly taught version", () => {
+  const rows: Rows = {};
+  const { model } = playL1(rows);
+  const setId = reserveSix(rows);
+  apply(rows, L3, (l,w) => recordHatchRun(l,w,{ taskId: "fair-test", modelId: model, testSetId: setId, items: judgeAll(rows,model,setId) },tick()));
+  const taskId = "two-versions";
+  const binding = comparisonEvidence(world(rows),L3,taskId).binding;
+  apply(rows,L3,l => recordHatchLab(l,{taskId,kind:"keep-unchanged",data:binding},tick()));
+  const run = apply(rows,L3,(l,w) => recordHatchRun(l,w,{taskId,modelId:model,testSetId:setId,items:judgeAll(rows,model,setId)},tick()));
+  apply(rows,L3,l => recordHatchLab(l,{taskId,kind:"control",data:{...binding,runId:run.id,cardId:world(rows).runs.find(r => r.id === run.id)!.items.find(i => i.status === "scored" && i.predicted === i.expected)!.cardId}},tick()));
+  assert.equal(comparisonEvidence(world(rows),L3,taskId).compared,true);
+  assert.ok(comparisonEvidence(world(rows),L3,taskId).control);
+  const freshIds = CLASSES.map((label,i) => apply(rows,L3,(l,w) => addHatchCard(l,w,{source:"learner",intent:"test",label,b64:draw(label,951+i)},tick())).id);
+  const freshSet = apply(rows,L3,(l,w) => reserveHatchTestSet(l,w,{name:"fresh",cardIds:freshIds,role:"fresh"},tick())).id;
+  const fresh = apply(rows,L3,(l,w) => recordHatchRun(l,w,{taskId,modelId:model,testSetId:freshSet,items:judgeAll(rows,model,freshSet)},tick())).id;
+  assert.equal(comparisonEvidence(world(rows),L3,taskId).freshRun?.id,fresh);
+
+  apply(rows,L1,(l,w) => addHatchCard(l,w,{source:"learner",intent:"teach",label:"donut",b64:draw("donut",931)},tick()));
+  apply(rows,L1,(l,w) => teachHatch(l,w,CLASSES,tick()));
+  const after = comparisonEvidence(world(reload(rows)),L3,taskId);
+  assert.equal(after.compared,false);
+  assert.equal(after.control,undefined);
+  assert.equal(after.keep,undefined);
+  assert.equal(after.freshRun,undefined);
+  assert.equal(world(rows).runs.length,3,"history is retained");
+  const nextModel = world(rows).latestModel!.id;
+  const rerun = apply(rows,L3,(l,w) => recordHatchRun(l,w,{taskId,modelId:nextModel,testSetId:setId,items:judgeAll(rows,nextModel,setId)},tick()));
+  assert.equal(comparisonEvidence(world(rows),L3,taskId).compared,true);
+  assert.equal(comparisonEvidence(world(rows),L3,taskId).control,undefined,"the old control does not certify this new comparison");
+  apply(rows,L3,(l,w) => recordHatchRun(l,w,{taskId,modelId:nextModel,testSetId:freshSet,items:judgeAll(rows,nextModel,freshSet)},tick()));
+  assert.equal(comparisonEvidence(world(rows),L3,taskId).freshRun,undefined,"reusing the old fresh tray is a repair check");
+  assert.ok(rerun.ok);
+});
+
+test("R2-02: unclear results cannot masquerade as successful controls", () => {
+  const rows: Rows = {};
+  const { model } = playL1(rows);
+  const testSetId = reserveSix(rows);
+  const taskId = "two-versions";
+  const items = runOnTestSet(world(rows),model,testSetId).map(i => judgeItem(i,"unclear"));
+  apply(rows,L3,(l,w) => recordHatchRun(l,w,{taskId:"fair-test",modelId:model,testSetId,items},tick()));
+  const binding = comparisonEvidence(world(rows),L3,taskId).binding;
+  apply(rows,L3,l => recordHatchLab(l,{taskId,kind:"keep-unchanged",data:binding},tick()));
+  const runId = apply(rows,L3,(l,w) => recordHatchRun(l,w,{taskId,modelId:model,testSetId,items},tick())).id;
+  assert.deepEqual(comparisonEvidence(world(rows),L3,taskId).sharedMatches,[]);
+  apply(rows,L3,l => recordHatchLab(l,{taskId,kind:"control",data:{...binding,runId,cardId:items[0].cardId}},tick()));
+  assert.equal(comparisonEvidence(world(rows),L3,taskId).control,undefined);
+  apply(rows,L3,l => recordHatchLab(l,{taskId,kind:"control",data:{...binding,runId,noSharedMatch:true}},tick()));
+  assert.ok(comparisonEvidence(world(reload(rows)),L3,taskId).control);
+});

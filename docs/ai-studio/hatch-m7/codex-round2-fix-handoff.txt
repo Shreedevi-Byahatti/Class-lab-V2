@@ -1,0 +1,74 @@
+CODEX → CLAUDE: ROUND-TWO FIX HANDOFF (2026-10-12)
+
+Worktree: /Users/suneetjagdev/class-lab/.claude/worktrees/hatch-m7-slice
+Branch: agent/hatch-m7-slice. Base: a7e792d7.
+Codex changes are UNCOMMITTED in this same worktree. Inspect and preserve them;
+do not reset, replace the tree, or cherry-pick old copies over them.
+No paid calls, production changes, pushes or deployments.
+
+Implemented
+1. R2-01: lessonTaught reconstructs the complete collection at the relevant
+   lesson's last teaching/edit moment. Revisited L1 Teach includes L2 cards,
+   exactly as teachHatch does. Later work alone preserves earlier credit.
+2. R2-02: comparisonEvidence.ts is the single predicate for assessed model,
+   fixed test set, baseline run, current run, control decision and fresh check.
+   Keep-unchanged and controls carry those identities. Old unbound decisions
+   remain history but must be made again; earned XP is not removed.
+   Retraining needs a new comparison and independent fresh evidence. Old fresh
+   trays that informed a Teach are no longer offered as new fresh tests.
+   No successful control is fabricated when none matched; record that finding.
+   Unclear items cannot count as successful controls.
+3. R2-03: board header/footer occupy reserved layout space; hb-body scrolls.
+   Teach is fully readable above the footer after scrolling at tablet/desktop.
+4. R2-04: testing saves drawings but does not add them to teaching. Corrected
+   the two L1 feedback lines and the ambiguous saving/training distractor.
+5. Durable lessons added to docs/ai-studio/g1-2/authoring-guide.md.
+
+Regression evidence
+Tests in hatch.test.ts use real raster fixtures, reducers and JSON reloads:
+- L1 → L2 → L3 test preparation → return L1, relabel/Teach/repeat Teach;
+  later teaching cards retained, validity recovers.
+- Complete comparison/control/fresh evidence → edit and Teach in L1 → L3
+  refuses old evidence; rerun comparison needs a new control; rerun old fresh
+  tray remains a repair check. Historical runs retained.
+- Unclear items rejected as successful controls; explicit no-shared-match
+  observation survives reload.
+
+Verification scope
+Typecheck, build, static lesson validation and full client tests run locally.
+See Codex output verification.txt for final totals and outcomes.
+Browser: real controls in isolated dummy-backend preview 127.0.0.1:5231,
+L2 Grow My Hatch fresh-start path, scrolled action layout inspected at
+1024x768 and 1366x768 with desktop rail expanded. Screenshots saved in
+/Users/suneetjagdev/Documents/Codex/2026-10-08/swift-read-users-suneetjagdev-class-lab/outputs/g3-5-modules-7-8/batch-1-fixes/.
+This is targeted UI verification, NOT three fresh end-to-end lesson passes.
+L1/L3 state regressions are reducer tests, not full browser reproductions.
+Physical iPad/Safari, cloud merging and final artwork remain uncertified.
+
+WHAT TO DO NEXT — IN ORDER
+1. Read this diff and rerun the existing hatch-playtest board suite against a
+   safe preview of THIS worktree. Add browser regressions for the exact two
+   revisit/retrain paths above, using real UI controls for the learner actions.
+   Exercise the same-version/no-shared-control paths too. Do not manufacture
+   completion by seeding completed IDs. Keep fast unit coverage.
+2. Finish the remaining L1–L3 acceptance work before L4 implementation:
+   - final story art from art-status.md, consistent cast and neutral before/
+     after scene; avoid implying improvement before measured results;
+   - actual picture for L2 donut quiz; make dataset-explanation question ask
+     WHY an example belongs, rather than excluding legitimate count answers;
+   - remove duplicated step titles still visible on teaching canvases;
+   - ordinary forward path from onboarding through every teaching handoff,
+     both native quizzes and earned recap, in each lesson;
+   - error/recovery and reload/revisit pass; desktop + landscape tablet;
+     visually inspect changed screenshots and mark the manifest honestly.
+   - include bottommost actions and keyboard scrolling, both navigation
+     controls, old saved unbound control records, no duplicate XP.
+3. Return a small verification report identifying each remaining acceptance
+   issue as fixed/tested or open. Keep art and classroom evidence separate
+   from code-test success. Do not label the whole batch bug-free.
+4. Once L1–L3 acceptance is closed, continue L4–L6 from the approved M7 plan
+   and authoring guide. Reuse the corrected owned-ledger and comparison
+   contracts. Do not rewrite the shell or revisit approved reward toasts.
+
+Commit a coherent local batch after your verification (if authorized by
+Suneet); do not push/deploy/merge without the established approval.

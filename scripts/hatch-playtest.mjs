@@ -16,6 +16,17 @@
  *                             900x700 narrow canvas replay every board
  *   touch + keyboard          a hasTouch context taps choices and DRAWS with
  *                             real touch events; a choice is pressed by key
+ *   round 2 (Codex R2)        revisit L1 after L3 (add, Teach, repeat Teach),
+ *                             L3 refuses old comparison evidence and is redone
+ *                             with a new control + new fresh check, an older
+ *                             unbound control record must be decided again,
+ *                             and a fresh profile where nothing is scorable
+ *                             records "none matched" honestly; XP never repaid
+ *   forward acceptance        a fresh profile plays each lesson from its story
+ *                             to its recap with the child's own controls only
+ *                             (desktop, then a touch tablet), checks the
+ *                             bottommost action, PageDown and sideways shift
+ * SKIP_REPLAY=1 skips only the viewport replays (iteration); evidence = full run.
  *
  * Every screenshot is written to OUT with a manifest (manifest.json) naming
  * lesson, step, state, viewport and input. Looking at them is a separate,
@@ -142,7 +153,7 @@ async function draw(p, padId, kind, v = 0) {
   await p.waitForTimeout(150);
 }
 /** Judge every open run row by reading it; optionally get row 0 wrong first. */
-async function judgeAll(p, { wrongFirst = false, unclearRow = -1 } = {}) {
+async function judgeAll(p, { wrongFirst = false, unclearRow = -1, allUnclear = false } = {}) {
   const rows = p.locator('[data-testid="hb-run"] .hb-runrow');
   const n = await rows.count();
   for (let i = 0; i < n; i++) {
@@ -155,7 +166,7 @@ async function judgeAll(p, { wrongFirst = false, unclearRow = -1 } = {}) {
         { verdict: await tid(p, "hb-judge-0-" + (right === "matches" ? "different" : "matches")).getAttribute("data-verdict"), save: await tid(p, "hb-save-run").isDisabled() },
         { verdict: "wrong", save: true });
     }
-    await press(p, `hb-judge-${i}-${i === unclearRow ? "unclear" : right}`);
+    await press(p, `hb-judge-${i}-${allUnclear || i === unclearRow ? "unclear" : right}`);
   }
   return n;
 }
@@ -194,6 +205,8 @@ process.on("unhandledRejection", async (e) => {
   process.exit(1);
 });
 
+// ONLY_FORWARD=1 runs only pass 5 (iteration); evidence = full run.
+if (!process.env.ONLY_FORWARD) {
 // ══ PASS 1 · 1366x768, mouse: play everything ══════════════════════════════
 const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 } });
 const p = await newPage(ctx);
@@ -389,9 +402,81 @@ await board(p, "my-hatch");
 check("L1 revisit · still done after L2 and L3 taught newer versions", await doors(p), { board: true, rail: true });
 await shot(p, "blip-l1-hatch", "my-hatch", "revisit-after-l3");
 
+// ══ ROUND 2 (Codex R2-01 / R2-02): revisit and retrain, real controls only ══
+// Nothing below writes completion. Learner actions are clicks and drawings;
+// the one storage edit (C) recreates a record shape older code saved.
+const state = async () => p.evaluate(() => JSON.parse(localStorage.getItem("class-lab-v1")).state);
+const xpNow = async () => (await state()).profile.xp;
+const shelfN = async () => p.locator('[data-testid="hb-my-shelf"] .hb-card').count();
+const versionN = async () => Number(/version (\d+)/.exec(await text(p, "hb-version"))?.[1] ?? 0);
+
+// A · return to L1 after L3: add a card, Teach, Teach again.
+const xpA = await xpNow(), cardsA = await shelfN(), vA = await versionN();
+await press(p, "hb-add-another");
+await draw(p, "hb-teach-pad", "rocket", 0.17); await press(p, "hb-teach-name-rocket"); await press(p, "hb-add");
+check("R2 L1 revisit · a new card locks both doors", await doors(p), { board: false, rail: false });
+await press(p, "hb-teach");
+check("R2 L1 revisit · Teach keeps every later lesson's card and adds one version", { cards: await shelfN(), v: await versionN() }, { cards: cardsA + 1, v: vA + 1 });
+await judgeAll(p); await press(p, "hb-save-run");
+check("R2 L1 revisit · taught and rechecked: validity recovers", await doors(p), { board: true, rail: true });
+await press(p, "hb-teach");
+check("R2 L1 revisit · a repeat Teach keeps the same version", { v: await versionN(), msg: /keeps the same version/.test(await tid(p, "hb-teach").locator("xpath=..").innerText()) }, { v: vA + 1, msg: true });
+check("R2 L1 revisit · still open after the repeat Teach", await doors(p), { board: true, rail: true });
+check("R2 L1 revisit · no XP paid again for finished steps", await xpNow(), xpA);
+await shot(p, "blip-l1-hatch", "my-hatch", "r2-revisit-retaught");
+
+// B · L3's comparison was made on the old version: it must be made again.
+const xpB = await xpNow();
+await open(p, "blip-l3-train-test");
+await board(p, "two-versions");
+check("R2 L3 · old comparison evidence is refused after the L1 change", await doors(p), { board: false, rail: false });
+check("R2 L3 · the old control is not shown as current", await p.locator(".hb-badge", { hasText: "control: matched in both" }).count(), 0);
+await shot(p, "blip-l3-train-test", "two-versions", "r2-evidence-refused");
+await press(p, "hb-run-btn"); await judgeAll(p); await press(p, "hb-save-run");
+check("R2 L3 · rerun on the new version asks for a NEW control", { control: await tid(p, "hb-control-0").count() > 0 || await tid(p, "hb-control-none").count() > 0, done: (await doors(p)).board }, { control: true, done: false });
+if (await tid(p, "hb-control-0").count()) await press(p, "hb-control-0"); else await press(p, "hb-control-none");
+check("R2 L3 · the old fresh tray is not offered again (it informed a Teach)", { run: await p.getByText("Run the fresh check").count(), draw: await tid(p, "hb-fresh-pad").count() }, { run: 0, draw: 1 });
+for (const [k, w] of [["rocket", 0.21], ["robot", 0.19], ["donut", 0.07]]) {
+  await draw(p, "hb-fresh-pad", k, w); await press(p, `hb-fresh-name-${k}`); await press(p, "hb-fresh-add");
+}
+await press(p, "hb-fresh-seal"); await press(p, "hb-run-btn"); await judgeAll(p); await press(p, "hb-save-run");
+check("R2 L3 · new comparison, new control, new fresh check: both doors open", await doors(p), { board: true, rail: true });
+const claimsB = await p.locator('[data-testid="hb-report"]').evaluateAll((els) => els.map((e) => e.getAttribute("data-claim")));
+check("R2 L3 · the new fresh check is reported as fresh", claimsB[claimsB.length - 1], "fresh");
+check("R2 L3 · no XP paid again for redoing a finished step", await xpNow(), xpB);
+await p.waitForTimeout(700); // the store writes behind a 400ms throttle
+const runsL3 = (await state()).projects["blip-l3-train-test"].hatch.runs.length;
+note(`L3 runs on record: ${runsL3} (fair test, before/after, fresh, and the redo's after + fresh)`);
+check("R2 L3 · historical runs are kept", runsL3, 5);
+await shot(p, "blip-l3-train-test", "two-versions", "r2-redone");
+
+// C · a record saved before R2-02 had no model/test-set/run binding.
+// Recreate that shape for this lesson's keep/control facts, then reload.
+const xpC = await xpNow();
+await p.waitForTimeout(700);
+await p.evaluate(() => {
+  const raw = JSON.parse(localStorage.getItem("class-lab-v1"));
+  for (const l of raw.state.projects["blip-l3-train-test"].hatch.labs) {
+    if (l.taskId === "two-versions" && (l.kind === "control" || l.kind === "keep-unchanged")) {
+      for (const k of ["modelId", "testSetId", "baseRunId", "runId"]) delete l.data[k];
+    }
+  }
+  localStorage.setItem("class-lab-v1", JSON.stringify(raw));
+});
+await open(p, "blip-l3-train-test");
+await board(p, "two-versions");
+check("R2 old record · an unbound control is history: the decision is asked again", { doors: await doors(p), ask: await tid(p, "hb-control-0").count() + await tid(p, "hb-control-none").count() > 0 }, { doors: { board: false, rail: false }, ask: true });
+check("R2 old record · the step stays in the completion record", (await state()).projects["blip-l3-train-test"].completedTaskIds.includes("two-versions"), true);
+await shot(p, "blip-l3-train-test", "two-versions", "r2-old-unbound-control");
+if (await tid(p, "hb-control-0").count()) await press(p, "hb-control-0"); else await press(p, "hb-control-none");
+check("R2 old record · one new control decision reopens it", await doors(p), { board: true, rail: true });
+check("R2 old record · XP unchanged", await xpNow(), xpC);
+
 // ══ PASS 2 · replay every board at the other sizes (reload state) ══════════
 const BOARDS = { "blip-l1-hatch": ["lab-hatch", "fix-the-name", "my-hatch"], "blip-l2-feed-it": ["lab-queue", "find-the-copy", "my-collection"], "blip-l3-train-test": ["fair-test", "two-versions", "fix-the-report"] };
-for (const [w, h] of [[1024, 768], [1180, 820], [900, 700]]) {
+// SKIP_REPLAY=1 skips only this pass, for quick iteration; evidence runs use the full suite.
+if (process.env.SKIP_REPLAY) note("SKIP_REPLAY: viewport replays NOT run");
+for (const [w, h] of process.env.SKIP_REPLAY ? [] : [[1024, 768], [1180, 820], [900, 700]]) {
   vp = `${w}x${h}`;
   await p.setViewportSize({ width: w, height: h });
   for (const [lesson, steps] of Object.entries(BOARDS)) {
@@ -438,9 +523,253 @@ await tid(t, "hb-guess-rocket").focus(); await t.keyboard.press("Space");
 check("keyboard · Space on a focused choice selects it", await tid(t, "hb-guess-rocket").getAttribute("aria-pressed"), "true");
 await tid(t, "hb-ask").focus(); await t.keyboard.press("Enter");
 check("keyboard · Enter on Ask runs it", /Lab Hatch said/.test(await t.locator(".hb-board").innerText()), true);
+await tid(t, "hb-add-rocket").focus(); await t.keyboard.press("Shift+Tab"); await t.keyboard.press("Tab");
+// The platform draws focus as a 2px mauve box-shadow (index.css *:focus-visible).
+check("keyboard · a focused board control shows the platform focus ring", await t.evaluate(() => { const cs = getComputedStyle(document.activeElement); return (cs.outlineStyle !== "none" && parseFloat(cs.outlineWidth) >= 2) || /rgba?\(/.test(cs.boxShadow); }), true);
 await shot(t, "blip-l1-hatch", "lab-hatch", "keyboard");
 await tctx.close();
 
+// ══ PASS 4 · same version, nothing scorable (Codex R2-02), fresh profile ═══
+// Every fair-test row is honestly "not sure": nothing can be a successful
+// control, so the child keeps the version, reruns it, and RECORDS that no
+// drawing matched both times instead of picking one.
+vp = "1366x768"; input = "mouse";
+const dctx = await browser.newContext({ viewport: { width: 1366, height: 768 } });
+const d = await newPage(dctx);
+await open(d, "blip-l1-hatch");
+await board(d, "my-hatch");
+await draw(d, "hb-teach-pad", "rocket"); await press(d, "hb-teach-name-rocket"); await press(d, "hb-add");
+await draw(d, "hb-teach-pad", "robot"); await press(d, "hb-teach-name-robot"); await press(d, "hb-add");
+await press(d, "hb-teach");
+await draw(d, "hb-test-pad", "rocket", 0.04); await press(d, "hb-test-name-rocket"); await press(d, "hb-ask-mine");
+await judgeAll(d); await press(d, "hb-save-run");
+await open(d, "blip-l3-train-test");
+await board(d, "fair-test");
+let w = 0.02;
+for (const k of ["rocket", "rocket", "robot", "robot", "donut", "donut"]) {
+  await draw(d, "hb-reserve-pad", k, (w += 0.03)); await press(d, `hb-reserve-name-${k}`); await press(d, "hb-reserve");
+}
+await press(d, "hb-seal"); await press(d, "hb-guess-3"); await press(d, "hb-run-btn");
+await judgeAll(d, { allUnclear: true }); await press(d, "hb-save-run");
+check("R2 unscored · a run with every row 'not sure' is saved honestly", /0 out of 0 matched · 6 not sure|6 not sure/.test(await text(d, "hb-report")), true);
+await board(d, "two-versions");
+check("R2 unscored · nothing scorable: keep-unchanged is offered, with its reason", { keep: await tid(d, "hb-keep-unchanged").count(), why: /could be scored/.test(await d.locator(".hb-board").innerText()) }, { keep: 1, why: true });
+await press(d, "hb-keep-unchanged");
+await press(d, "hb-run-btn"); await judgeAll(d); await press(d, "hb-save-run");
+check("R2 unscored · same version rerun: no drawing can be picked as a control", { pick: await d.locator('[data-testid^="hb-control-"]:not([data-testid="hb-control-none"])').count(), none: await tid(d, "hb-control-none").count() }, { pick: 0, none: 1 });
+const after = d.locator('[data-testid="hb-report"]').last();
+check("R2 unscored · the same-version rerun is labelled a repeat, never 'Fresh test'", { repeat: await after.getAttribute("data-repeat"), fresh: /Fresh test/.test(await after.innerText()) }, { repeat: "true", fresh: false });
+await shot(d, "blip-l3-train-test", "two-versions", "r2-none-matched");
+await press(d, "hb-control-none");
+for (const [k, x] of [["rocket", 0.14], ["robot", 0.16], ["donut", 0.12]]) {
+  await draw(d, "hb-fresh-pad", k, x); await press(d, `hb-fresh-name-${k}`); await press(d, "hb-fresh-add");
+}
+await press(d, "hb-fresh-seal"); await press(d, "hb-run-btn"); await judgeAll(d); await press(d, "hb-save-run");
+check("R2 unscored · recorded 'none matched' + fresh check: both doors open", await doors(d), { board: true, rail: true });
+await d.waitForTimeout(700);
+await d.reload({ waitUntil: "domcontentloaded" });
+await d.waitForFunction(() => typeof window.__selectTask === "function");
+await d.waitForTimeout(1200);
+await board(d, "two-versions");
+check("R2 unscored · the 'none matched' finding survives reload", { doors: await doors(d), none: await tid(d, "hb-control-none").count() }, { doors: { board: true, rail: true }, none: 0 });
+await shot(d, "blip-l3-train-test", "two-versions", "r2-none-matched-reloaded");
+await dctx.close();
+
+} // end of passes 1-4 (skipped by ONLY_FORWARD)
+
+// ══ PASS 5 · forward acceptance: story → every step → recap, child's controls only ══
+// No __selectTask, no skip: the story plays, slides move on their own "Next →",
+// boards open from "Train time!", quizzes are answered natively, and each
+// finished board is left by its own "Next →" or the rail's "Next step",
+// alternately. Desktop, then a landscape tablet with touch input.
+const BOARD_ACT = {
+  "blip-l1-hatch": {
+    "lab-hatch": async (q) => { await press(q, "hb-guess-rocket"); await press(q, "hb-ask"); await press(q, "hb-add-rocket"); await press(q, "hb-lab-teach"); await press(q, "hb-ask-again"); },
+    "fix-the-name": async (q) => { await press(q, "hb-show-nearest"); await press(q, "hb-name-fix1-rocket-2-rocket"); await press(q, "hb-fix-teach"); await press(q, "hb-fix-rerun"); },
+    "my-hatch": async (q) => {
+      await draw(q, "hb-teach-pad", "rocket"); await press(q, "hb-teach-name-rocket"); await press(q, "hb-add");
+      await draw(q, "hb-teach-pad", "robot"); await press(q, "hb-teach-name-robot"); await press(q, "hb-add");
+      await press(q, "hb-teach");
+      await draw(q, "hb-test-pad", "rocket", 0.04); await press(q, "hb-test-name-rocket"); await press(q, "hb-ask-mine");
+      await judgeAll(q); await press(q, "hb-save-run");
+    },
+  },
+  "blip-l2-feed-it": {
+    "lab-queue": async (q) => { for (const id of ["hb-q-0-robot", "hb-q-1-donut", "hb-q-2-aside", "hb-q-3-rocket"]) await press(q, id); },
+    "find-the-copy": async (q) => {
+      await q.locator('[data-testid="hb-dup-shelf"] [data-card="dup2-robot-a"]').click(); await q.locator('[data-testid="hb-dup-shelf"] [data-card="dup2-robot-b"]').click();
+      await press(q, "hb-compare"); await press(q, "hb-remove-1"); await press(q, "hb-claim-3"); await press(q, "hb-retest");
+    },
+    "my-collection": async (q) => {
+      await draw(q, "hb-teach-pad", "donut"); await press(q, "hb-teach-name-donut"); await press(q, "hb-keep"); await press(q, "hb-reason-kind");
+      await press(q, "hb-crew-open-crew2-donut"); await press(q, "hb-crew-name-crew2-donut-donut"); await q.getByRole("button", { name: "Keep: It is clear" }).click();
+      await press(q, "hb-crew-open-crew2-unclear"); await press(q, "hb-crew-aside-unclear");
+      await draw(q, "hb-teach-pad", "rocket", 0.06); await press(q, "hb-teach-name-rocket"); await press(q, "hb-keep"); await press(q, "hb-reason-style");
+      await draw(q, "hb-teach-pad", "robot", 0.07); await press(q, "hb-teach-name-robot"); await press(q, "hb-keep"); await press(q, "hb-reason-style");
+      await bottomAndKeys(q, "blip-l2-feed-it", "my-collection");
+      await press(q, "hb-teach");
+    },
+  },
+  "blip-l3-train-test": {
+    "fair-test": async (q) => {
+      let x = 0.02;
+      for (const k of ["rocket", "rocket", "robot", "robot", "donut", "donut"]) { await draw(q, "hb-reserve-pad", k, (x += 0.03)); await press(q, `hb-reserve-name-${k}`); await press(q, "hb-reserve"); }
+      await press(q, "hb-seal"); await press(q, "hb-guess-5"); await press(q, "hb-run-btn"); await judgeAll(q); await press(q, "hb-save-run");
+    },
+    "two-versions": async (q) => {
+      if (await tid(q, "hb-keep-unchanged").count()) await press(q, "hb-keep-unchanged");
+      else {
+        const kind = (/It is (\w+)/.exec(await tid(q, "hb-weak").innerText())?.[1] ?? "Robot").toLowerCase();
+        await press(q, "hb-weak"); await draw(q, "hb-teach-pad", kind, 0.09); await press(q, `hb-teach-name-${kind}`); await press(q, "hb-add"); await press(q, "hb-teach");
+      }
+      await press(q, "hb-run-btn"); await judgeAll(q); await press(q, "hb-save-run");
+      await press(q, (await tid(q, "hb-control-0").count()) ? "hb-control-0" : "hb-control-none");
+      for (const [k, x] of [["rocket", 0.13], ["robot", 0.15], ["donut", 0.11]]) { await draw(q, "hb-fresh-pad", k, x); await press(q, `hb-fresh-name-${k}`); await press(q, "hb-fresh-add"); }
+      await press(q, "hb-fresh-seal");
+      await bottomAndKeys(q, "blip-l3-train-test", "two-versions");
+      await press(q, "hb-run-btn"); await judgeAll(q); await press(q, "hb-save-run");
+    },
+    "fix-the-report": async (q) => {
+      await press(q, "hb-show-hidden"); await press(q, "hb-honest-4-out-of-6"); await press(q, "hb-honest-ok");
+      await press(q, "hb-show-hidden"); await press(q, "hb-honest-4-out-of-6"); await press(q, "hb-honest-ok");
+    },
+  },
+};
+/** The board's bottommost enabled action must be reachable by keyboard and
+ *  sit fully above the footer once focused; PageDown must scroll the body. */
+async function bottomAndKeys(q, lesson, s) {
+  const body = q.locator(".hb-body").first();
+  await body.evaluate((b) => { b.scrollTop = 0; });
+  const before = await body.evaluate((b) => b.scrollTop);
+  await body.focus(); // a keyboard user reaches it with Tab: it is a focusable region
+  await q.keyboard.press("PageDown"); await q.waitForTimeout(350);
+  const scrollable = await body.evaluate((b) => b.scrollHeight > b.clientHeight + 4);
+  const after = await body.evaluate((b) => b.scrollTop);
+  check(`${vp} ${lesson.replace("blip-", "")}/${s} · PageDown scrolls a long board`, scrollable ? after > before : "fits", scrollable ? true : "fits");
+  const last = body.locator("button:not([disabled])").last();
+  for (let i = 0; i < 60; i++) { if (await last.evaluate((el) => el === document.activeElement)) break; await q.keyboard.press("Tab"); }
+  const reached = await last.evaluate((el) => el === document.activeElement);
+  const clear = await q.evaluate(() => { const a = document.activeElement.getBoundingClientRect(); const f = document.querySelector(".hb-foot").getBoundingClientRect(); return a.bottom <= f.top + 1 && a.top >= 0; });
+  check(`${vp} ${lesson.replace("blip-", "")}/${s} · the bottommost action is reached by Tab and sits above the footer`, { reached, clear }, { reached: true, clear: true });
+  await shot(q, lesson, s, "bottom-action-focused");
+}
+/** Press like the input in use. On touch, a finger taps the spot it sees:
+ *  Playwright's own click scrolls the target into view first, and mid-
+ *  transition that scrolled the workspace sideways (an artifact no finger
+ *  causes; checked 2026-10-12). Waits for the target to stop moving. */
+const covered = [];
+async function hit(q, loc) {
+  await loc.waitFor({ state: "visible", timeout: 8000 });
+  let a = await loc.boundingBox();
+  for (let i = 0; i < 20; i++) { await q.waitForTimeout(120); const b = await loc.boundingBox(); if (b && a && b.x === a.x && b.y === a.y) break; a = b; }
+  // A child taps what is on top. If something else covers the target (the
+  // reward toasts do, see the report), wait like a child would, and record it.
+  const t0 = Date.now();
+  const onTop = () => loc.evaluate((el, [x, y]) => { const e = document.elementFromPoint(x, y); return !!e && (e === el || el.contains(e)); }, [a.x + a.width / 2, a.y + a.height / 2]);
+  while (!(await onTop()) && Date.now() - t0 < 15000) await q.waitForTimeout(200);
+  const waited = Date.now() - t0;
+  if (waited > 250) covered.push(`${vp} ${input}: "${((await loc.innerText().catch(() => "")) || "").replace(/\s+/g, " ").slice(0, 28)}" covered ~${Math.round(waited / 100) / 10}s`);
+  if (input === "touch") await q.touchscreen.tap(a.x + a.width / 2, a.y + a.height / 2); else await loc.click();
+}
+const sideways = (q) => q.evaluate(() => document.querySelector("main")?.scrollLeft ?? 0);
+async function forwardLesson(q, lesson) {
+  const L = lessonJson(lesson);
+  await q.goto(`${ORIGIN}/projects/${lesson}?bypass=on`, { waitUntil: "domcontentloaded", timeout: 60000 });
+  await q.waitForFunction(() => typeof window.__selectTask === "function", null, { timeout: 30000 });
+  await q.waitForTimeout(1500);
+  const begin = q.getByRole("button", { name: /Begin the story/ });
+  if (await begin.count()) await begin.click();
+  const broken = [];
+  for (let i = 0; i < 8; i++) {
+    await q.waitForTimeout(800);
+    const o = q.locator("div.fixed.inset-0.z-\\[150\\]").first();
+    if (!(await o.count())) break;
+    for (const im of await o.locator("img").evaluateAll((xs) => xs.map((x) => ({ src: x.currentSrc, w: x.naturalWidth })))) if (!im.w) broken.push(im.src);
+    if (i === 0) await shot(q, lesson, "story", "slide-1");
+    await o.locator("button").filter({ hasNotText: /skip|jump/i }).last().click();
+  }
+  check(`${vp} ${lesson.replace("blip-", "")} story · every slide picture loads`, broken, []);
+  let boardsLeft = 0;
+  for (let guard = 0; guard < 120; guard++) {
+    const n = Number(/Step (\d+) of/.exec(await q.getByText(/Step \d+ of \d+/).first().innerText().catch(() => ""))?.[1] ?? 0);
+    const t = L.tasks[n - 1];
+    if (!t) break;
+    const isBoard = !!t.stageConfig?.owned;
+    const isQuiz = (t.theory?.beats ?? []).some((b) => b.type === "question");
+    const main = q.locator("main").first();
+    if (isBoard) {
+      const train = main.getByRole("button", { name: /Train time/ });
+      if (!(await q.locator('[data-testid="hatch-stage"]').isVisible())) {
+        await hit(q, (await train.count()) ? train : main.locator("button", { hasText: "Next →" }).first());
+        await q.waitForTimeout(500);
+        continue;
+      }
+      await BOARD_ACT[lesson][t.id](q);
+      // On a touch tablet the rail is a strip of step tiles (pointer: coarse),
+      // so its forward control is the next step's tile, not "Next step".
+      // The strip's tiles are `.focus-tile` buttons named by title; a closed
+      // step carries `is-lock` (it is not `disabled`).
+      const nextTile = q.locator(`.focus-strip__icons button.focus-tile[title^="Step ${n + 1}:"]`).first();
+      // Observed 2026-10-12: on the strip the NEXT tile stays locked until the
+      // step is completed by advancing, and the strip/sheet has no "Next step".
+      // So a tablet child's forward control after a board is the board's Next.
+      if (input === "touch") check(`${vp} ${lesson.replace("blip-", "")}/${t.id} · forward: board done, its Next is open`, (await doors(q)).board, true);
+      else check(`${vp} ${lesson.replace("blip-", "")}/${t.id} · forward: board done, both doors open`, await doors(q), { board: true, rail: true });
+      await shot(q, lesson, t.id, "forward-done");
+      if (input === "touch" || boardsLeft++ % 2 === 0) await hit(q, q.locator(".hb-next"));
+      else await hit(q, q.getByRole("button", { name: /Next step/ }).first());
+      await q.waitForTimeout(700);
+      const n2 = Number(/Step (\d+) of/.exec(await q.getByText(/Step \d+ of \d+/).first().innerText())?.[1] ?? 0);
+      check(`${vp} ${lesson.replace("blip-", "")}/${t.id} · forward: ${input === "touch" || boardsLeft % 2 ? "board Next →" : "rail Next step"} moves on, nothing shifted sideways`, { step: n2, sideways: await sideways(q) }, { step: n + 1, sideways: 0 });
+      if (input === "touch") check(`${vp} ${lesson.replace("blip-", "")}/${t.id} · forward: the strip shows the finished step unlocked and the next one current`,
+        { done: !/is-lock/.test((await q.locator(`.focus-strip__icons button.focus-tile[title^="Step ${n}:"]`).first().getAttribute("class")) ?? ""), cur: /is-cur/.test((await nextTile.getAttribute("class")) ?? "") }, { done: true, cur: true });
+      continue;
+    }
+    if (isQuiz) {
+      for (const b of t.theory.beats.filter((x) => x.type === "question")) {
+        if (b.image) {
+          const base = b.image.split("/").pop().replace(/\.\w+$/, "");
+          await q.waitForTimeout(400);
+          const shown = await q.locator("main img").evaluateAll((xs, bn) => xs.some((x) => x.currentSrc.includes(bn) && x.naturalWidth > 0 && x.getBoundingClientRect().height > 40), base);
+          check(`${vp} ${lesson.replace("blip-", "")}/${t.id} · forward: the question's picture is on screen (${base})`, shown, true);
+          await shot(q, lesson, t.id, `question-picture-${base}`);
+        }
+        const key = b.options.find((o) => o.correct);
+        const keyBtn = q.getByRole("button", { name: key.label, exact: true }).first();
+        await hit(q, keyBtn);
+        await q.waitForTimeout(350);
+        const took = (await q.locator("main").innerText()).includes(key.feedback.slice(0, 30));
+        check(`${vp} ${lesson.replace("blip-", "")}/${t.id} · forward: tapping the answer registers ("${key.label.slice(0, 24)}")`, took, true);
+        const nq = q.getByRole("button", { name: /Next question/ }).first();
+        if (await nq.count()) { await hit(q, nq); await q.waitForTimeout(450); }
+      }
+      if (t.id === "crew-check" && lesson === "blip-l2-feed-it") await shot(q, lesson, t.id, "forward-quiz-picture");
+    }
+    const next = main.locator("button", { hasText: /^(Next →|Finish →)$/ }).first();
+    if (!(await next.count())) { note(`${lesson}/${t.id}: no Next → or Finish →`); break; }
+    const finishing = /Finish/.test(await next.innerText());
+    await hit(q, next);
+    await q.waitForTimeout(800);
+    if (finishing) break;
+  }
+  await q.waitForTimeout(700);
+  check(`${vp} ${lesson.replace("blip-", "")} · forward: the workspace never shifted sideways`, await sideways(q), 0);
+  const st = await q.evaluate((id) => JSON.parse(localStorage.getItem("class-lab-v1")).state.projects[id], lesson);
+  const missing = L.tasks.map((t) => t.id).filter((id) => !(st?.completedTaskIds ?? []).includes(id));
+  check(`${vp} ${lesson.replace("blip-", "")} · forward: all ${L.tasks.length} steps completed, recap included`, missing, []);
+  const revised = L.tasks.filter((t) => t.revision).map((t) => [t.id, st?.taskRevisions?.[t.id] === t.revision]);
+  check(`${vp} ${lesson.replace("blip-", "")} · forward: revised steps done at their current revision`, revised.every(([, ok]) => ok), true);
+  await shot(q, lesson, "end", "forward-complete");
+}
+for (const [w, h, touch] of [[1366, 768, false], [1180, 820, true]]) {
+  vp = `${w}x${h}`; input = touch ? "touch" : "mouse";
+  const fctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: touch });
+  const f = await newPage(fctx);
+  for (const lesson of ["blip-l1-hatch", "blip-l2-feed-it", "blip-l3-train-test"]) await forwardLesson(f, lesson);
+  await fctx.close();
+}
+
+if (covered.length) { console.log(`\nA forward control was covered before it could be tapped (${covered.length}x):`); covered.forEach((c) => console.log("  " + c)); }
 writeFileSync(join(OUT, "manifest.json"), JSON.stringify(manifest, null, 2));
 console.log(`\n${manifest.length} screenshots in ${OUT} (manifest.json; inspected=false until a person looks)`);
 if (pageErrors.length) { console.log("\nPAGE ERRORS:"); pageErrors.forEach((e) => console.log("  " + e)); failures += pageErrors.length; }

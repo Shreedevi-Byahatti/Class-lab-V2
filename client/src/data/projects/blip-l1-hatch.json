@@ -10,7 +10,7 @@
   "focusMode": true,
   "railCollapsible": true,
   "status": "published",
-  "thumbnail": "/tiny/blip/crate-found.webp",
+  "thumbnail": "/tiny/blip/hatch-crew-crate.webp",
   "outcomes": {
     "skills": [
       "Make a teaching example: a drawing and its name",
@@ -51,7 +51,7 @@
             "say": "Here are four paper drawings and two name cards: Rocket and Robot. Watch me. I put this one under Rocket because it has fins. Say what you looked at, every time.",
             "teacherNote": "Materials: four paper drawings (two rockets, two robots, different styles) and two name cards. Model one move out loud, naming a feature.",
             "explainer": {
-              "term": "Sort on paper 🃏",
+              "term": "Name it by what it shows 🃏",
               "text": "Four drawings, two name cards.",
               "points": [
                 "Put each drawing under a name.",
@@ -157,7 +157,7 @@
             "type": "concept",
             "say": "Now you predict. Next you ask Lab Hatch about a card it has never seen. Guess first, then check its answer and which example was closest.",
             "teacherNote": "Lab Hatch is prepared practice, not the child's Hatch. Their own Hatch begins later in the lesson.",
-            "image": "/tiny/blip/blip-first-light.jpg",
+            "image": "/tiny/blip/hatch-blank-card.jpg",
             "imageDescription": "A child's hands hold a blank card up to Hatch, whose eyes glow gold. Mood: show it a card and see what it says."
           }
         ]
@@ -196,7 +196,7 @@
             "say": "This is Lab Hatch, a prepared practice machine with four cards. Guess what it says about a new card. Then look at its closest example, add one card, teach it, and ask again.",
             "teacherNote": "Let them guess before running. The closest card is marked on the shelf.",
             "explainer": {
-              "term": "Ask Lab Hatch 🧪",
+              "term": "Guess, then ask 🧪",
               "text": "Guess, ask, look, add, teach, ask again.",
               "points": [
                 "Lab Hatch is prepared, not yours.",
@@ -299,7 +299,7 @@
               },
               {
                 "label": "The last drawing it was shown",
-                "feedback": "Test drawings are not stored. Hatch compares with its taught examples and picks the closest one.",
+                "feedback": "Test drawings are saved for checking, not added to the teaching examples. Hatch compares with its taught examples and picks the closest one.",
                 "misconception": "Remembers recent test drawings"
               }
             ],
@@ -366,7 +366,7 @@
             "say": "Lab Hatch got a card right. That is one result: one drawing, in one run. It does not promise the next drawing will match.",
             "teacherNote": "Push back on 'it works now'. One result is evidence about one drawing only.",
             "explainer": {
-              "term": "One result 1️⃣",
+              "term": "What one match tells us 1️⃣",
               "text": "One drawing, one run.",
               "points": [
                 "It tells you about that drawing.",
@@ -447,7 +447,7 @@
             "say": "This practice copy called a rocket drawing Robot. Show its closest example and check that card's name against its drawing. Fix it, teach, then run the check and a robot control again.",
             "teacherNote": "Gate is the corrected name plus the completed check, not a score.",
             "explainer": {
-              "term": "Fix the name 🛠️",
+              "term": "A wrong name travels 🛠️",
               "text": "A wrong name gets copied.",
               "points": [
                 "Find the closest example.",
@@ -504,7 +504,7 @@
             "type": "demo",
             "say": "Now it is yours. My Hatch starts empty. Draw one rocket and one robot, name them, and add them. Press Teach. Then test a new drawing and say if the answer matches.",
             "teacherNote": "These cards are saved and come back in the next lessons, on any device.",
-            "image": "/tiny/blip/blip-asleep.jpg",
+            "image": "/tiny/blip/hatch-eye-dark.jpg",
             "imageDescription": "Hatch asleep in straw inside an open crate, eyes dark. Mood: empty, waiting to be taught."
           }
         ]
@@ -602,8 +602,8 @@
                 "correct": true
               },
               {
-                "label": "Yes. Hatch saves the drawings it is shown",
-                "feedback": "Test drawings are not stored. Only examples in the teaching collection count, after you press Teach.",
+                "label": "Yes. Testing adds drawings to Hatch’s teaching examples",
+                "feedback": "Test drawings are saved for checking, not added to the teaching examples. Only examples in the teaching collection count, after you press Teach.",
                 "misconception": "AI learns from every input"
               }
             ],
@@ -732,7 +732,7 @@
             "say": "This morning Hatch was asleep in a crate. Now its Eye is awake, and the cards it learns from are yours.",
             "teacherNote": "Pause on the picture. No new idea here: this is the payoff for the work they did.",
             "caption": "The **Eye** is awake.",
-            "image": "/tiny/blip/eye-lit.jpg",
+            "image": "/tiny/blip/hatch-eye-awake.jpg",
             "imageDescription": "Hatch at dusk with its eyes glowing and the first chest socket lit. Mood: awake."
           },
           {

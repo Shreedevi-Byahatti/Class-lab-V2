@@ -2,14 +2,12 @@
  * Onboarding for "A Fair Test" (blip-l3-train-test), Module 7 lesson 3: the
  * three painted slides of the My Hatch rebuild (setting, role, mission).
  *
- * Art (existing stills, checked against the words on 2026-10-12):
- *   l3-shift-opens  Hatch beside a long table of drawings: the delivery.
- *   l3-tested       Hatch beside a chalkboard of ticks: checking results.
- *                   Off-model (a mouth, inconsistent tallies); no number is
- *                   read from it.
- *   l8-map-eve      Hatch thinking at a desk with a chart and drawings.
- * Gap (brief F in the handoff: a sealed tray beside the teaching collection)
- * is documented, not painted.
+ * Art (checked against these words on 2026-10-12):
+ *   l3-shift-opens   Hatch beside a long table of drawings: the delivery.
+ *   hatch-six-cards  painted for My Hatch: exactly six cards, two of each, a
+ *                    crew member counting along the row. Nothing marked right.
+ *   l8-map-eve       Hatch thinking at a desk with a chart and drawings: a
+ *                    mood still for the question, no number read from it.
  */
 import type { RoboSlide } from "./robo-big-day-out-slides";
 import type { OnboardingChip } from "@/components/workspace/RoboOnboardingOverlay";
@@ -24,7 +22,7 @@ export const BLIP_L3_SLIDES: RoboSlide[] = [
     cta: "Next →",
   },
   {
-    image: "/tiny/blip/l3-tested.jpg",
+    image: "/tiny/blip/hatch-six-cards.jpg",
     caption: "You are the checker.",
     sub: "Every answer gets checked.",
     narration: "You keep test drawings out of teaching, count every answer, and never hide a wrong one.",

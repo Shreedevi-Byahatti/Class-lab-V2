@@ -146,3 +146,11 @@ For visual evidence, wait for onboarding overlays to close before capturing the 
 - Audit closure must reconcile the visible checklist with actual evidence. Separate isolated automated traversal, screenshots visually inspected, live-tab interaction and untested physical/classroom conditions. Never claim that isolated execution moved the user’s tab.
 
 The fresh final audit closed four product/content findings: stale sidebar validity, lost recap judgments, an overbroad test question and an unsupported improvement implication. See the final audit report and logs for local verification; these are not production or classroom certification.
+
+### Cross-lesson revisits and comparison evidence (2026-10-12)
+
+Observed in the Grades 3–5 Hatch review: teaching the full owned collection while validating a lesson-filtered subset deadlocked revisited earlier lessons. Keep historical credit separate from current work; the Teach snapshot and validity check must describe the same collection, including later cards already present when revisiting. Test L1 → L2 → edit/Teach in L1 and retain all later drawings.
+
+Comparison completion must reference the assessed model, frozen test set and exact comparison runs. Retraining cannot reuse an old control judgment or fresh-check result as evidence for the new version. Preserve those results as history; a reused test after tuning is a repair check. Provide an honest path when no item matched in both runs, without inventing a successful control.
+
+Persistent navigation must occupy layout space outside the activity scroller. Check the bottommost action after scrolling and keyboard focus at landscape-tablet height; do not infer visibility from an element existing in the DOM.

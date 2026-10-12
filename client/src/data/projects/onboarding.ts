@@ -250,7 +250,9 @@ const BLIP_L1: Onboarding = {
   titleEmoji: "📦",
   kicker: "A machine you teach with examples, not rules",
   storyLabel: "The Hatch",
-  ctaLabel: "Open the crate 📦",
+  // The last slide asks "How can we teach it…?" after the crate is already
+  // open (slide 1 opens it), so the button answers the question instead.
+  ctaLabel: "Find out 🔍",
 };
 
 // Lessons two to five each open on their own storyboard, the way the tiny

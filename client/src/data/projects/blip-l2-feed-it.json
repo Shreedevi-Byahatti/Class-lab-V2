@@ -10,7 +10,7 @@
   "focusMode": true,
   "railCollapsible": true,
   "status": "published",
-  "thumbnail": "/tiny/blip/cards-table.jpg",
+  "thumbnail": "/tiny/blip/hatch-cards-sort.jpg",
   "outcomes": {
     "skills": [
       "Name examples by what they show",
@@ -51,7 +51,7 @@
             "say": "Nine paper cards: rockets, robots, donuts, and a few odd ones. Watch me. This robot card says Rocket, so it goes in the fix the name pile.",
             "teacherNote": "Materials: two of each class, one robot wrongly named Rocket, one unclear scribble, one unrelated object. Model one card out loud.",
             "explainer": {
-              "term": "Nine paper cards 🃏",
+              "term": "Include, fix or leave out 🃏",
               "text": "Three piles to sort into.",
               "points": [
                 "Include.",
@@ -203,7 +203,7 @@
             "say": "This Lab queue is mixed up. Name each clear card by what it shows, not by where it sits. One card is too unclear to name: set it aside.",
             "teacherNote": "The queue is prepared on purpose; the order is not rocket, robot, donut.",
             "explainer": {
-              "term": "Sort the queue 🔀",
+              "term": "What it shows, not where 🔀",
               "text": "Three clear cards, one unclear.",
               "points": [
                 "Name the clear ones.",
@@ -317,7 +317,9 @@
             ],
             "reveal": "Donut, regardless of which queue position it occupies.",
             "say": "A card in the queue shows a donut. It sits right after three rockets. Which name belongs on it?",
-            "teacherNote": "Key: Donut, regardless of which queue position it occupies. Ask the child to point at the evidence on screen before you confirm."
+            "teacherNote": "Key: Donut, regardless of which queue position it occupies. Ask the child to point at the evidence on screen before you confirm.",
+            "image": "/tiny/blip/hatch-queue-donut.jpg",
+            "imageDescription": "Four crayon cards in a row on a table: rocket, rocket, rocket, then a pink donut."
           },
           {
             "type": "question",
@@ -388,7 +390,7 @@
             "say": "This practice shelf claims four different robot examples. Check it. Find two cards that are the same drawing, remove one copy, fix the claim, and test again.",
             "teacherNote": "Let them notice the answer does not change. That is the lesson, not a failure.",
             "explainer": {
-              "term": "Find the copy 🔍",
+              "term": "Same drawing twice? 🔍",
               "text": "Four robots, or three?",
               "points": [
                 "Compare two cards.",
@@ -520,7 +522,7 @@
             "say": "Your Lesson 1 cards are here. Add a donut and more different examples, two of each in total. Keep or set aside every new card with a reason. Then teach.",
             "teacherNote": "If Lesson 1 cards are missing, the board asks before doing anything.",
             "explainer": {
-              "term": "Grow My Hatch 🌱",
+              "term": "Every card is a choice 🌱",
               "text": "Two of each, chosen on purpose.",
               "points": [
                 "Keep or set aside, with a reason.",
@@ -704,35 +706,35 @@
           },
           {
             "type": "question",
-            "caption": "What belongs in your dataset explanation?",
+            "caption": "Which reason says why a card belongs in your dataset?",
             "concept": "training-data",
             "level": "apply",
-            "objective": "Q8. Key: A real choice and why you made it.",
+            "objective": "Q8. Key: Its drawing is clear and its name fits.",
             "options": [
               {
-                "label": "A real choice I made and why",
-                "feedback": "Yes. Explaining a real choice, like setting aside an unclear drawing, shows how you built your dataset.",
+                "label": "Its drawing is clear and its name fits",
+                "feedback": "Yes. A card belongs when anyone can see what it shows and its name says the same thing.",
                 "correct": true
               },
               {
-                "label": "How many drawings I added in total",
-                "feedback": "A number alone does not explain anything. Share a choice you made and your reason for it.",
-                "misconception": "Count is explanation"
+                "label": "It was the first card I drew",
+                "feedback": "When you drew it does not matter. A card belongs when its drawing is clear and its name fits.",
+                "misconception": "Order decides belonging"
               },
               {
-                "label": "That my dataset will make Hatch perfect",
-                "feedback": "That claim cannot be checked. Explain a real choice you made and why you made it.",
-                "misconception": "Overclaiming results"
-              },
-              {
-                "label": "The names Hatch gave my test drawings",
-                "feedback": "Test answers are results, not your dataset. Explain a choice you made while building it.",
+                "label": "Hatch already names it right on a test",
+                "feedback": "A test answer is a result, not a reason. A card belongs when its drawing is clear and its name fits.",
                 "misconception": "Outputs explain the dataset"
+              },
+              {
+                "label": "It looks exactly like a card I have",
+                "feedback": "An exact copy repeats an example you already have, like the copy you found. Clear and named right is the reason a card belongs.",
+                "misconception": "Copies add new examples"
               }
             ],
-            "reveal": "A real choice and why you made it.",
-            "say": "What belongs in your dataset explanation?",
-            "teacherNote": "Key: A real choice and why you made it. Ask the child to point at the evidence on screen before you confirm."
+            "reveal": "Its drawing is clear and its name fits.",
+            "say": "Which reason says why a card belongs in your dataset?",
+            "teacherNote": "Key: Its drawing is clear and its name fits. Counting cards is fine in an explanation; this asks for the REASON one card belongs. Ask the child to point at a card they kept."
           }
         ]
       }

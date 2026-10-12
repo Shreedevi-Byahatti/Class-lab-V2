@@ -165,22 +165,25 @@ export function emptyWorld(): HatchWorld {
   return resolveHatchWorld({}, []);
 }
 
-/**
- * Is THIS lesson's work taught? Judged on the collection as it stood through
- * this lesson: this lesson's ledger and the earlier lessons' ledgers, folded
- * alone. So
- *   - any change made IN this lesson (add, relabel, exclude, include, redraw)
- *     re-opens it until a Teach covers it (review of 998bc29e, P1: the old
- *     timestamp test passed an untaught relabel);
- *   - a LATER lesson's work, even an edit to this lesson's cards, never
- *     erases this lesson's record (play, 2026-10-12: L2's version 3 re-opened
- *     L1's finished step).
- * `coveringIds` = that newest version, or a later one with exactly the same
- * frozen collection. Evidence (a run) counts only on one of those.
+/** Judge the complete collection at this lesson's last teaching/edit moment.
+ * Later work preserves historical credit. Returning to an earlier lesson moves
+ * that moment forward, so its Teach and its validity see the same full world.
  */
 export function lessonTaught(world: HatchWorld, lessonId: string) {
   const upTo = blipLessonIndex(lessonId);
-  const rows = Object.fromEntries(Object.entries(world.ledgers).filter(([id]) => id === lessonId || blipLessonIndex(id) < upTo));
+  const relevant = Object.entries(world.ledgers).filter(([id]) => id === lessonId || blipLessonIndex(id) < upTo).map(([, l]) => l);
+  const cutoff = Math.max(0, ...relevant.flatMap(l => [
+    ...l.cards.filter(c => c.intent === "teach").map(c => c.createdAt),
+    ...l.edits.map(e => e.at), ...l.models.map(m => m.createdAt),
+  ]));
+  const rows = Object.fromEntries(Object.entries(world.ledgers).map(([id, l]) => [id, {
+    ...l,
+    cards: l.cards.filter(c => c.createdAt <= cutoff),
+    edits: l.edits.filter(e => e.at <= cutoff),
+    datasets: l.datasets.filter(d => d.createdAt <= cutoff),
+    models: l.models.filter(m => m.createdAt <= cutoff),
+    testSets: [], runs: [], labs: [],
+  }]));
   const scoped = resolveHatchWorld(rows, world.classOrder);
   // The NEWEST version in this lesson's history must match, not just any old
   // one: excluding a card back to version 1's set still leaves version 2 as

@@ -1824,6 +1824,13 @@ export function QuestionPanel({
           (chip/stem collision, option 3 clipped). 150px keeps every figure
           question inside the fit-box formula; Learn beats keep the full size. */}
       {beat.blocks ? <BlockBeat blocks={beat.blocks} maxH={150} /> : null}
+      {/* A picture the question is about (e.g. the queue of cards it asks
+       *  about). `image` already counted toward the layout (hasVisual) but was
+       *  never drawn; same 150px budget as the block figure above. */}
+      {beat.image && !beat.figure && !beat.blocks ? (
+        <OptImage src={beat.image} alt={(beat as { imageDescription?: string }).imageDescription ?? ""} className="rounded-xl shadow-sm"
+          style={{ maxHeight: 150, maxWidth: "100%", width: "auto", objectFit: "contain" }} draggable={false} />
+      ) : null}
       <div className={twoCol ? "grid grid-cols-2 w-full" : "flex flex-col w-full"} style={{ gap: filled ? 12 : 10, maxWidth: twoCol ? (filled ? 680 : 448) : (filled ? 640 : 520) }}>
         {order.map((i, pos) => {
           // Rendered in shuffled `order`, but `i` is the ORIGINAL option index

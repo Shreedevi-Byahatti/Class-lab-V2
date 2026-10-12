@@ -1,0 +1,123 @@
+/**
+ * Story stills for My Hatch, Module 7 L1-L3 (briefs in docs/ai-studio/hatch-m7/art-status.md).
+ *
+ * Two references keep the cast consistent across stills:
+ *   scripts/art-refs/hatch.jpg       Hatch as most shipped stills draw it (from l6-census)
+ *   scripts/art-refs/hatch-crew.jpg  the crew, three children taken from existing stills:
+ *                                    A l8-mapmaker, B l6-wrong-bin, C l4-swap-day
+ * The story never names the children, so they stay unnamed.
+ *
+ *   pnpm art:hatch --dry-run    list shots; no key, no cost
+ *   pnpm art:hatch              make missing shots (~$0.15 each, nano-banana-pro)
+ *   pnpm art:hatch --only <id>  one shot
+ * Existing files are skipped: delete one to redo it. Nothing is wired into a
+ * lesson automatically. Look at every image against its words first.
+ * Key: FAL_KEY in the environment, else FAL_KEY_FILE (only its FAL_KEY line is read).
+ */
+import { fal } from "@fal-ai/client";
+import { writeFile } from "node:fs/promises";
+import { existsSync, readFileSync, statSync, unlinkSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const OUT = join(ROOT, "client", "public", "tiny", "blip");
+const HATCH_REF = join(ROOT, "scripts", "art-refs", "hatch.jpg");
+const CREW_REF = join(ROOT, "scripts", "art-refs", "hatch-crew.jpg");
+const EDIT = "fal-ai/nano-banana-pro/edit";
+const PLAIN = "fal-ai/nano-banana-pro";
+const MAX_W = 1440, JPEG_Q = 80, WEBP_Q = 80;
+const DRY = process.argv.includes("--dry-run");
+const ONLY = process.argv.includes("--only") ? process.argv[process.argv.indexOf("--only") + 1] : null;
+
+const STYLE =
+  "Cinematic 3D storybook illustration, Pixar-like soft rendering, shallow depth of field, warm volumetric " +
+  "light against cool shadows, rich but gentle colour, wholesome, made for 8-11 year olds. 16:9 widescreen. " +
+  "Keep every important subject inside the central 4:3 area. " +
+  "Absolutely no text, no words, no letters, no numbers, no ticks, no tally marks, no logos, no watermark, no UI.";
+const HATCH = (n: number) =>
+  `Image ${n} is THE robot, Hatch: draw it exactly like Image ${n}. A small boxy robot the size of a school backpack, ` +
+  "rounded lavender-grey cube head, a dark violet visor band holding two round glowing amber eyes, a short stalk with a " +
+  "small purple ball antenna, round violet ear discs, a small boxy body with stubby arms and legs. It has NO mouth. " +
+  "On the front of its body, four small round sockets in a row. Copy only the robot from that picture, not its background";
+const CREW = (n: number) =>
+  `Image ${n} shows the crew, left to right: a boy with messy brown hair in a cream, red and brown striped jumper and jeans; ` +
+  "a girl with straight brown shoulder-length hair in a cream and pink striped jumper and jeans; a girl with long braids " +
+  "in a denim jacket. Whenever a child appears, use one of these three with the same face, hair and clothes. " +
+  "Copy only the children, not their backgrounds";
+const CARDS =
+  "Every drawing card is a white card with ONE child's crayon drawing: a rocket, a boxy robot, or a pink frosted donut. " +
+  "No other subjects on the cards, and never a drawing of Hatch itself";
+
+type Shot = { id: string; refs: ("hatch" | "crew")[]; spec: string; for: string; noCards?: boolean };
+const SHOTS: Shot[] = [
+  { id: "hatch-crew-crate", refs: ["crew"], noCards: true, for: "L1 slide 1: crate behind the school, the crew asks you",
+    spec: "Golden hour behind a red-brick school. A weathered wooden crate sits in long grass, warm light leaking between its slats, an old brown book lying on its lid. All three children kneel around the crate, curious; the boy points at the light in the slats. No robot visible yet. Nothing else lies on the grass: no papers or cards" },
+  { id: "hatch-eye-dark", refs: ["hatch"], noCards: true, for: "L1 slide 2 'Its Eye is dark' + L1 my-hatch 'starts empty'",
+    spec: "Looking down into an open wooden crate lined with straw. Hatch sits inside, asleep: its two face eyes are DARK and unlit, and all four sockets on its body are dark. Soft daylight from above. The crate holds only straw and Hatch: no cards, papers or drawings anywhere. Quiet, waiting" },
+  { id: "hatch-eye-awake", refs: ["hatch"], noCards: true, for: "L1 recap 'The Eye is awake'",
+    spec: "The same open wooden crate lined with straw, same framing. Hatch sits up awake: its two face eyes glow warm amber, and ONLY THE LEFTMOST of the four sockets on its body glows amber; the other three sockets stay dark. The crate holds only straw and Hatch: no cards, papers, drawings or pinboard anywhere. Gentle, hopeful" },
+  { id: "hatch-blank-card", refs: ["hatch", "crew"], for: "L1 slide 3 + L1 look-closely beat + L3 thumbnail: show it a card",
+    spec: "A dim classroom at dusk. In the foreground, the boy's hands and striped sleeves hold up a single BLANK white card towards Hatch. Hatch leans in to look, its eyes glowing softly onto the card" },
+  { id: "hatch-drop-yard", refs: ["hatch"], for: "L2 slide 1: crates of drawings spill across the schoolyard",
+    spec: "A sunny morning schoolyard. Several wooden crates have tipped over and hundreds of drawing cards are spilled across grass and tarmac. Hatch stands among the cards, looking down at one" },
+  { id: "hatch-cards-sort", refs: ["hatch", "crew"], for: "L2 slide 3 + L2 thumbnail: which examples belong?",
+    spec: "A classroom table. The boy and the girl with braids sort drawing cards into three neat piles, rockets, robots and donuts, plus one small separate pile. The girl holds up one smudged, unclear scribble card and studies it thoughtfully. Hatch watches from the table edge" },
+  { id: "hatch-six-cards", refs: ["hatch", "crew"], for: "L3 slide 2 'you are the checker' + L3 make-sense 'those six are familiar'",
+    spec: "A wooden table. Exactly SIX drawing cards lie face up in one row in front of Hatch: two rockets, two robots, two donuts. The girl with straight brown hair points along the row, counting them. Calm and careful. Nothing marks any card as right or wrong" },
+  { id: "hatch-same-six", refs: ["hatch", "crew"], for: "L3 make-sense: compare two versions on the same six drawings (NEUTRAL)",
+    spec: "Seen from the front, a long wooden table with TWO straight horizontal rows of drawing cards, one row behind the other. EACH row has EXACTLY SIX cards in this order, left to right: rocket, rocket, robot, robot, donut, donut. Both rows are identical. Hatch sits at the end of the table between the rows, its eyes glowing the same calm amber. The boy and the girl with braids lean over, comparing the two rows card by card, faces neutral and focused. A sealed paper envelope of more cards lies to one side. Nothing shows which row did better: no marks, no stars, no glow on either row" },
+  { id: "hatch-queue-donut", refs: [], for: "L2 crew-check Q2: a donut right after three rockets",
+    spec: "A close, slightly top-down view of ONE straight row of exactly FOUR drawing cards on a wooden table, left to right: a rocket, a rocket, a rocket, then a clear pink frosted donut with sprinkles. Plain white cards, child crayon drawings, nothing else on the table" },
+];
+
+function resolveFalKey(): string | null {
+  const ok = (v?: string) => !!v && v.length > 8 && /^[\x20-\x7e]+$/.test(v);
+  if (ok(process.env.FAL_KEY?.trim())) return process.env.FAL_KEY!.trim();
+  for (const f of [process.env.FAL_KEY_FILE, join(ROOT, "api/.env")].filter((x): x is string => !!x)) {
+    try {
+      const v = readFileSync(f, "utf8").split(/\r?\n/).find((l) => l.startsWith("FAL_KEY="))?.slice(8).trim().replace(/^["']|["']$/g, "");
+      if (ok(v)) return v!;
+    } catch { /* next */ }
+  }
+  return null;
+}
+const prompt = (s: Shot, n: { hatch?: number; crew?: number }) =>
+  [n.hatch ? HATCH(n.hatch) : "", n.crew ? CREW(n.crew) : "", `New scene: ${s.spec}`, s.noCards ? "" : CARDS, STYLE].filter(Boolean).join(". ") + ".";
+const sh = (cmd: string, args: string[]) => { try { execFileSync(cmd, args, { stdio: "pipe" }); return true; } catch { return false; } };
+const kb = (p: string) => Math.round(statSync(p).size / 1024);
+
+async function main() {
+  const shots = SHOTS.filter((s) => !ONLY || s.id === ONLY);
+  const todo = shots.filter((s) => !existsSync(join(OUT, `${s.id}.jpg`)));
+  console.log(`My Hatch stills: ${shots.length} shot(s), ${todo.length} to make (~$${(todo.length * 0.15).toFixed(2)})`);
+  if (DRY) { for (const s of shots) console.log(`  ${s.id}  [${s.refs.join("+") || "no refs"}]  ${s.for}`); return; }
+  const key = resolveFalKey();
+  if (!key) { console.error("No usable FAL_KEY."); process.exit(1); }
+  fal.config({ credentials: key });
+  const up = (f: string) => fal.storage.upload(new Blob([readFileSync(f)], { type: "image/jpeg" }));
+  const urls = { hatch: todo.some((s) => s.refs.includes("hatch")) ? await up(HATCH_REF) : "", crew: todo.some((s) => s.refs.includes("crew")) ? await up(CREW_REF) : "" };
+  const failed: string[] = [];
+  for (const s of todo) {
+    const png = join(OUT, `${s.id}.png`), jpg = join(OUT, `${s.id}.jpg`), webp = join(OUT, `${s.id}.webp`);
+    try {
+      console.log(`[gen] ${s.id}`);
+      const n: { hatch?: number; crew?: number } = {};
+      const image_urls: string[] = [];
+      for (const r of s.refs) { image_urls.push(urls[r]); n[r] = image_urls.length; }
+      const input = { prompt: prompt(s, n), num_images: 1, output_format: "png", aspect_ratio: "16:9", ...(image_urls.length ? { image_urls } : {}) };
+      const r = (await fal.subscribe(image_urls.length ? EDIT : PLAIN, { input })) as { data?: { images?: { url: string }[] } };
+      const url = r.data?.images?.[0]?.url;
+      if (!url) throw new Error("no image returned");
+      await writeFile(png, Buffer.from(await (await fetch(url)).arrayBuffer()));
+      if (!sh("sips", ["-Z", String(MAX_W), "-s", "format", "jpeg", "-s", "formatOptions", String(JPEG_Q), png, "--out", jpg])) throw new Error("jpeg conversion failed");
+      unlinkSync(png);
+      if (!sh("python3", ["-c", `import sys\nfrom PIL import Image\nim=Image.open(sys.argv[1]).convert("RGB")\nim.save(sys.argv[2],"WEBP",quality=${WEBP_Q},method=6)`, jpg, webp])) throw new Error("webp conversion failed");
+      console.log(`      ${s.id}: jpg ${kb(jpg)} KB, webp ${kb(webp)} KB`);
+    } catch (e) { failed.push(s.id); console.error(`  ! ${s.id}: ${(e as Error).message}`); }
+  }
+  if (failed.length) { console.log(`\nFAILED: ${failed.join(", ")}`); process.exit(1); }
+  console.log("\nDone. View every image against its words before wiring it.");
+}
+main();

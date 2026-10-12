@@ -2,21 +2,20 @@
  * Onboarding for "Build My Dataset" (blip-l2-feed-it), Module 7 lesson 2: the
  * three painted slides of the My Hatch rebuild (setting, role, mission).
  *
- * Art (existing stills, checked against the words on 2026-10-12):
- *   l2-drop-arrives  crates spilling crayon rockets, robots and donuts.
- *   l6-census        a corkboard of rocket, robot and donut drawings, a child
- *                    pointing at one: the curator choosing. Reused from L6.
- *   cards-table      two children sorting picture cards into piles. The cards
- *                    are animals, so the words here never say what is on them.
- * Gaps (briefs D and E in the handoff: the curator handover and the
- * three-tray desk) are documented, not painted.
+ * Art (checked against these words on 2026-10-12):
+ *   hatch-drop-yard   painted for My Hatch: tipped crates and drawing cards
+ *                     spilled across the schoolyard, Hatch looking at one.
+ *   l6-census         a corkboard of rocket, robot and donut drawings, a child
+ *                     pointing at one: the curator choosing. Reused from L6.
+ *   hatch-cards-sort  painted for My Hatch: two of the crew sort rocket, robot
+ *                     and donut piles; one holds up an unclear scribble.
  */
 import type { RoboSlide } from "./robo-big-day-out-slides";
 import type { OnboardingChip } from "@/components/workspace/RoboOnboardingOverlay";
 
 export const BLIP_L2_SLIDES: RoboSlide[] = [
   {
-    image: "/tiny/blip/l2-drop-arrives.jpg",
+    image: "/tiny/blip/hatch-drop-yard.jpg",
     caption: "The town wants rockets, robots and donuts.",
     narration: "Crates of drawings spill across the schoolyard. The town needs them sorted, and Hatch can only learn from the examples it is given.",
     emoji: "📦",
@@ -33,7 +32,7 @@ export const BLIP_L2_SLIDES: RoboSlide[] = [
     cta: "Next →",
   },
   {
-    image: "/tiny/blip/cards-table.jpg",
+    image: "/tiny/blip/hatch-cards-sort.jpg",
     caption: "Which examples belong in my training set?",
     narration: "Not every card should go in. Today you find out which ones belong, and you grow My Hatch from your Lesson 1 cards.",
     emoji: "🃏",

@@ -10,7 +10,7 @@
   "focusMode": true,
   "railCollapsible": true,
   "status": "published",
-  "thumbnail": "/tiny/blip/blip-first-light.jpg",
+  "thumbnail": "/tiny/blip/hatch-blank-card.jpg",
   "outcomes": {
     "skills": [
       "Reserve test drawings outside teaching",
@@ -52,7 +52,7 @@
             "say": "A teaching card goes into Hatch's examples. A reserved test card does not. It waits in a sealed tray, so the test stays fair.",
             "teacherNote": "The sealed tray is the story metaphor. Keep the two piles physically separate in the picture.",
             "explainer": {
-              "term": "Teach or test? 🧪",
+              "term": "In or sealed? 🧪",
               "text": "Two piles, never mixed.",
               "points": [
                 "Teaching cards go in.",
@@ -137,7 +137,7 @@
             "say": "Draw six NEW drawings, two of each kind, and reserve them. They never go into teaching. Seal the set, predict, run My Hatch, and check every answer.",
             "teacherNote": "If the child has no taught Hatch on this device, the board asks them to teach one first and never invents one.",
             "explainer": {
-              "term": "A fair test 🧪",
+              "term": "Kept out of teaching 🧪",
               "text": "Reserve, seal, predict, run, check.",
               "points": [
                 "Six drawings, two of each."
@@ -193,7 +193,7 @@
             "say": "Six paper cards and one envelope. Choose three to teach. Put the other three in the envelope and seal it before anyone looks.",
             "teacherNote": "Materials: six paper cards, one envelope. Model sealing before inspecting.",
             "explainer": {
-              "term": "The envelope ✉️",
+              "term": "Seal it first ✉️",
               "text": "Three to teach, three sealed.",
               "points": [
                 "Seal before anyone looks."
@@ -386,7 +386,7 @@
             "type": "concept",
             "say": "But once those results guided your change, those six are familiar. They are a repair check now, not a surprise.",
             "teacherNote": "Familiar is not useless. It answers a different question.",
-            "image": "/tiny/blip/l3-tested.jpg",
+            "image": "/tiny/blip/hatch-six-cards.jpg",
             "imageDescription": "Hatch beside a large chalkboard of ticks and tally marks with a child's drawing pinned up. Mood: results being checked."
           },
           {
@@ -406,7 +406,7 @@
             "type": "concept",
             "say": "Now compare two versions of My Hatch on your same six drawings. Then make a fresh check with three new ones.",
             "teacherNote": "If no earlier version exists on this device, the board shows no before result and never invents one.",
-            "image": "/tiny/blip/l8-map-eve.jpg",
+            "image": "/tiny/blip/hatch-same-six.jpg",
             "imageDescription": "Hatch at a desk, hand on chin, beside a coloured chart and rocket, robot and donut drawings. Mood: thinking it through."
           }
         ]
@@ -442,7 +442,7 @@
             "say": "Pick a drawing My Hatch got wrong, or keep it as it is if all matched. Teach a new version if you change it. Run both versions on the same six, inspect a control, then do a fresh check.",
             "teacherNote": "The before result comes from the previous step's saved run.",
             "explainer": {
-              "term": "Two versions 🔁",
+              "term": "One test, two versions 🔁",
               "text": "Same six drawings, both versions.",
               "points": [
                 "Then a fresh check of three."
@@ -508,7 +508,7 @@
             "say": "This practice report says 4 out of 4. But six drawings were tested. Show every row and fix the result. Then do it again with the rows in a new order.",
             "teacherNote": "Let them find the hidden rows themselves.",
             "explainer": {
-              "term": "Fix the report 🧾",
+              "term": "Out of how many? 🧾",
               "text": "Six tested, so out of six.",
               "points": [
                 "Show every row first."

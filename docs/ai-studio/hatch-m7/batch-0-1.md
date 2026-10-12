@@ -195,3 +195,63 @@ box, no painted text or tallies.
   - cross-device sync over the network (the merge is unit-tested);
   - staging;
   - a focus indicator after keyboard Enter on Ask (none visible in the still).
+
+## 10. Round 2 (Codex handoff 2026-10-12): acceptance status
+
+Codex's R2-01..R2-04 changes are kept as delivered. My additions are a test id
+on "Record: none matched", a repeat-run label fix, and a focusable board body.
+
+| Item | Status | Evidence |
+|---|---|---|
+| R2-01 revisit L1 after L3: add, Teach, repeat Teach; later cards kept; validity recovers; no XP re-paid | fixed (Codex) · browser-tested | hatch-playtest "R2 L1 revisit" (6 checks) |
+| R2-02 L3 refuses old comparison evidence; a rerun needs a NEW control; an old fresh tray is not offered again; history kept; no XP re-paid | fixed (Codex) · browser-tested | "R2 L3" (7 checks), 5 runs on record |
+| Old saved unbound control/keep records: history, decided again | browser-tested | "R2 old record" (4 checks), with stored bindings stripped to the older shape |
+| Same version, nothing scorable: keep, rerun, record "none matched"; the finding survives reload | browser-tested | "R2 unscored" (6 checks), fresh profile |
+| A same-version rerun wore the "Fresh test" chip next to "a repeat" | **fixed** (ReportCard) · tested | "R2 unscored · labelled a repeat" |
+| R2-03 bottommost action reachable, above the footer; keyboard scrolling | fixed (Codex) + the body is now a focusable region · tested | forward pass: Tab reaches the last action above the footer; PageDown scrolls |
+| R2-04 test vs teach wording | fixed (Codex) | quiz scan clean |
+| Final story art, consistent cast, neutral before/after | **done** | `art-status.md`; 9 stills painted (about $1.95), each viewed against its words |
+| Actual picture for the L2 donut quiz | **done** | `hatch-queue-donut` on crew-check Q2. First play showed the quiz panel never drew `beat.image` (it only reserved layout for it); it now draws it, capped at 150 px (`ConceptBeats.tsx`). The forward pass checks the picture is on screen. |
+| Dataset-explanation question asks WHY a card belongs | **done** | L2 big-check Q5 rewritten; counting is not marked wrong |
+| Duplicated step titles on teaching canvases | **fixed** (14 headings) | each first canvas now names its idea |
+| Forward path: story → every step → both quizzes → recap, with the child's controls | **tested**, desktop 1366x768 + touch tablet 1180x820 | forward pass: all 9 steps done in L1, L2 and L3; revised steps at their current revision |
+| Both navigation controls | tested on desktop; **tablet has one** | see open item 3 |
+| Error/recovery, reload/revisit | tested | pass 1 (wrong first, reload hash, revisit), R2 |
+| L1 story CTA "Open the crate" after the crate was already open | **fixed** → "Find out 🔍" | |
+
+**Open (not fixed here)**
+
+1. **Reward toasts cover forward controls (platform).** Measured in the forward
+   pass:
+   - On the touch tablet, "Train time!", "Next question" and "Next →" were each
+     covered for 2.7-6.6 s after the action before them, 38 times in one play of
+     L1-L3.
+   - On desktop, the rail's "Next step" was covered for 10-15 s after a board.
+   - A tap in that window does nothing.
+   - Suspected cause: the toasts take pointer events outside strict-order
+     lessons, and every dismissal re-arms the remaining timers
+     (`Toaster.tsx:35-39`).
+   - Not changed, because the toasts are approved. Flagged as a separate task.
+2. **The rail tick shows history, not current validity, for re-opened board
+   steps.** After an L1 change, L3's two-versions keeps its ✓ in the rail while
+   the board and the forward gate are locked. The gate is right; the tick reads
+   as done. Fixing it needs live board validity for steps that are not mounted.
+3. **The touch tablet has one forward control after a board.**
+   - The collapsed strip's next tile stays locked until the step is completed by
+     advancing, and the strip and sheet have no "Next step".
+   - So a tablet child uses the board's own "Next →", which works.
+4. **My Hatch cards have no rename or redraw UI.** The ledger supports a relabel;
+   no board offers one. The browser regressions use "add a card" as the learner
+   edit, and relabel and redraw are covered by unit tests.
+5. **Playwright click artifact (not a product defect).**
+   - Playwright's click scrolls its target into view first. On a touch tablet,
+     mid-transition, that scrolled the workspace sideways by 337 px.
+   - Real coordinate taps never did.
+   - The cause is that the closed rail sheet leaves `<main>` 337 px wider than the
+     screen. That is latent, so the forward pass now asserts no sideways shift.
+6. Not covered: physical iPad/Safari, real touch hardware, live cloud merging,
+   staging, and classroom use.
+
+**Correction to my round-1 note:** I said keyboard focus was not visible. The
+platform draws focus as a faint 2px mauve box-shadow (`index.css`
+`*:focus-visible`), and the board controls get it.
