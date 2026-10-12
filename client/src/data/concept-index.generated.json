@@ -603,77 +603,66 @@
     "id": "blip-l4-new-eyes",
     "tasks": [
       {
-        "id": "swap-day",
+        "id": "paper-swap",
         "conceptIds": [
           "generalization"
         ]
       },
       {
-        "id": "swap-by-hand",
-        "conceptIds": [
-          "generalization"
-        ]
-      },
-      {
-        "id": "the-prediction",
+        "id": "look-closely",
         "conceptIds": [
           "generalization",
           "accuracy-testing"
         ]
       },
       {
-        "id": "the-drop-hurts",
-        "conceptIds": [
-          "generalization"
-        ]
-      },
-      {
-        "id": "variety-fix",
-        "conceptIds": [
-          "generalization"
-        ]
-      },
-      {
-        "id": "both-trays",
-        "conceptIds": [
-          "generalization"
-        ]
-      },
-      {
-        "id": "the-memorizer",
+        "id": "other-hands",
         "conceptIds": [
           "generalization",
+          "accuracy-testing"
+        ]
+      },
+      {
+        "id": "crew-check",
+        "conceptIds": [
+          "generalization",
+          "accuracy-testing"
+        ]
+      },
+      {
+        "id": "make-sense",
+        "conceptIds": [
+          "generalization",
+          "accuracy-testing"
+        ]
+      },
+      {
+        "id": "new-artist-claim",
+        "conceptIds": [
+          "generalization",
+          "accuracy-testing",
           "debugging"
         ]
       },
       {
-        "id": "quick-check",
+        "id": "my-variety",
         "conceptIds": [
-          "generalization"
-        ]
-      },
-      {
-        "id": "crew-ready",
-        "conceptIds": [
-          "generalization"
+          "generalization",
+          "accuracy-testing"
         ]
       },
       {
         "id": "big-check",
         "conceptIds": [
-          "generalization"
+          "generalization",
+          "accuracy-testing"
         ]
       },
       {
         "id": "what-we-learned",
         "conceptIds": [
-          "generalization"
-        ]
-      },
-      {
-        "id": "done",
-        "conceptIds": [
-          "generalization"
+          "generalization",
+          "accuracy-testing"
         ]
       }
     ]
@@ -682,71 +671,66 @@
     "id": "blip-l5-break-it",
     "tasks": [
       {
-        "id": "overnight",
+        "id": "paper-fault",
         "conceptIds": [
           "garbage-in-garbage-out"
         ]
       },
       {
-        "id": "sabotage-game",
-        "conceptIds": [
-          "garbage-in-garbage-out"
-        ]
-      },
-      {
-        "id": "poison-it",
-        "conceptIds": [
-          "garbage-in-garbage-out",
-          "training-data"
-        ]
-      },
-      {
-        "id": "poison-hunt",
-        "conceptIds": [
-          "garbage-in-garbage-out"
-        ]
-      },
-      {
-        "id": "be-the-saboteur",
-        "conceptIds": [
-          "garbage-in-garbage-out"
-        ]
-      },
-      {
-        "id": "quick-check",
-        "conceptIds": [
-          "garbage-in-garbage-out"
-        ]
-      },
-      {
-        "id": "subtle-poison",
+        "id": "look-closely",
         "conceptIds": [
           "garbage-in-garbage-out",
           "debugging"
         ]
       },
       {
-        "id": "saboteurs-exam",
+        "id": "sandbox-sabotage",
         "conceptIds": [
-          "garbage-in-garbage-out"
+          "garbage-in-garbage-out",
+          "debugging"
+        ]
+      },
+      {
+        "id": "crew-check",
+        "conceptIds": [
+          "garbage-in-garbage-out",
+          "debugging"
+        ]
+      },
+      {
+        "id": "junk-fault",
+        "conceptIds": [
+          "garbage-in-garbage-out",
+          "debugging",
+          "debugging"
+        ]
+      },
+      {
+        "id": "make-sense",
+        "conceptIds": [
+          "garbage-in-garbage-out",
+          "debugging"
+        ]
+      },
+      {
+        "id": "sabotage-report",
+        "conceptIds": [
+          "garbage-in-garbage-out",
+          "debugging"
         ]
       },
       {
         "id": "big-check",
         "conceptIds": [
-          "garbage-in-garbage-out"
+          "garbage-in-garbage-out",
+          "debugging"
         ]
       },
       {
         "id": "what-we-learned",
         "conceptIds": [
-          "garbage-in-garbage-out"
-        ]
-      },
-      {
-        "id": "done",
-        "conceptIds": [
-          "garbage-in-garbage-out"
+          "garbage-in-garbage-out",
+          "debugging"
         ]
       }
     ]
@@ -755,71 +739,66 @@
     "id": "blip-l6-unfair",
     "tasks": [
       {
-        "id": "the-wrong-bin",
-        "conceptIds": [
-          "dataset-bias"
-        ]
-      },
-      {
-        "id": "one-kind-of-robot",
-        "conceptIds": [
-          "dataset-bias"
-        ]
-      },
-      {
-        "id": "count-the-shelves",
+        "id": "look-closely",
         "conceptIds": [
           "dataset-bias",
-          "training-data"
+          "accuracy-testing"
         ]
       },
       {
-        "id": "draw-the-missing-kind",
-        "conceptIds": [
-          "dataset-bias"
-        ]
-      },
-      {
-        "id": "bias-hunt",
-        "conceptIds": [
-          "dataset-bias"
-        ]
-      },
-      {
-        "id": "quick-check",
-        "conceptIds": [
-          "dataset-bias"
-        ]
-      },
-      {
-        "id": "looks-fine",
+        "id": "style-case",
         "conceptIds": [
           "dataset-bias",
+          "accuracy-testing"
+        ]
+      },
+      {
+        "id": "paper-groups",
+        "conceptIds": [
+          "dataset-bias"
+        ]
+      },
+      {
+        "id": "crew-check",
+        "conceptIds": [
+          "dataset-bias",
+          "accuracy-testing"
+        ]
+      },
+      {
+        "id": "make-sense",
+        "conceptIds": [
+          "dataset-bias",
+          "accuracy-testing"
+        ]
+      },
+      {
+        "id": "style-audit",
+        "conceptIds": [
+          "dataset-bias",
+          "accuracy-testing"
+        ]
+      },
+      {
+        "id": "denominator-dashboard",
+        "conceptIds": [
+          "dataset-bias",
+          "accuracy-testing",
           "debugging"
-        ]
-      },
-      {
-        "id": "fair-shift",
-        "conceptIds": [
-          "dataset-bias"
         ]
       },
       {
         "id": "big-check",
         "conceptIds": [
-          "dataset-bias"
+          "dataset-bias",
+          "accuracy-testing"
         ]
       },
       {
         "id": "what-we-learned",
         "conceptIds": [
-          "dataset-bias"
-        ]
-      },
-      {
-        "id": "done",
-        "conceptIds": [
-          "dataset-bias"
+          "dataset-bias",
+          "accuracy-testing"
         ]
       }
     ]

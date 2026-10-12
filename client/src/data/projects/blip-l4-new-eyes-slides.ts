@@ -1,56 +1,59 @@
 /**
- * Onboarding storyboard for "The New-Eyes Test" (blip-l4-new-eyes), Module 7
- * lesson 4. Same shape as blip-l1-hatch-slides.ts.
+ * Onboarding for "New Eyes" (blip-l4-new-eyes), Module 7 lesson 4: the three
+ * painted slides of the My Hatch rebuild (setting, the learner's role, the
+ * mission question). These three are the story budget; nothing that teaches
+ * hides in here. Mirrors the ROBO_SLIDES shape for the shared overlay.
  *
- * The one idea: every early check used an authored starter set. Today Hatch
- * meets drawings in more styles, and the child finds out whether it learned
- * rockets or memorised those examples. Art: the
- * lesson's own fal stills, plus the lit-eye still from lesson one.
+ * Crew names, fixed for the module (docs/ai-studio/hatch-m7/batch-3-plan.md):
+ * Juno = the girl with straight hair, Vik = the boy with messy hair, Bo = the
+ * girl with braids (scripts/art-refs/hatch-crew.jpg).
+ *
+ * Art (checked against these words on 2026-10-12):
+ *   hatch-l4-three-styles  painted for My Hatch: Juno, Vik and Bo each hold up
+ *                          a robot in a different style (boxy, round, tall and
+ *                          thin). Juno's is boxy because L5 and L6 say so.
+ *   hatch-l4-swap          painted for My Hatch: Vik draws a round robot, Bo
+ *                          holds the sealed cards, Hatch waits. Replaces
+ *                          l4-swap-day, whose cards showed animals and whose
+ *                          Hatch had a mouth.
+ *   hatch-l4-question      painted for My Hatch: Hatch leaning over one loose,
+ *                          sketchy round robot it has never seen.
  */
 import type { RoboSlide } from "./robo-big-day-out-slides";
 import type { OnboardingChip } from "@/components/workspace/RoboOnboardingOverlay";
 
 export const BLIP_L4_SLIDES: RoboSlide[] = [
   {
-    image: "/tiny/blip/l4-swap-day.jpg",
-    caption: "Today's drop is from the whole town.",
-    narration: "Twelve cards, sent in by three trainers across town: Vik, Juno and Bo. Hatch has never seen a card drawn by any of them.",
-    emoji: "🏘️",
+    image: "/tiny/blip/hatch-l4-three-styles.jpg",
+    caption: "Juno, Vik and Bo each drew a robot.",
+    narration: "Three people, three ways to draw a robot. My Hatch did well on your own drawings. Today the drawings come from other hands.",
+    emoji: "🤖",
     bg: "linear-gradient(180deg, #0d1526 0%, #1e2b45 55%, #3b4d6b 110%)",
     cta: "Next →",
   },
   {
-    image: "/tiny/blip/eye-lit.jpg",
-    caption: "Hatch has only seen one starter set.",
-    sub: "Starter rockets, robots and donuts. How many of the crew's twelve will it get right?",
-    narration: "Every early check used cards close to the starter set. Make your call: how many of the twelve crew cards will it get right?",
-    emoji: "✋",
+    image: "/tiny/blip/hatch-l4-swap.jpg",
+    caption: "You are the tester.",
+    sub: "A partner draws. You check My Hatch.",
+    narration: "Your partner names each drawing first, then draws it. You seal the drawings before Hatch answers, then check every answer it gives.",
+    emoji: "🔁",
     bg: "linear-gradient(180deg, #101828 0%, #2a2145 55%, #4c3a7a 110%)",
     cta: "Next →",
   },
   {
-    image: "/tiny/blip/l4-crew-ready.jpg",
-    caption: "Remembering is not learning.",
-    sub: "More drawing styles make a tougher check.",
-    narration: "A Hatch that gets every starter card right may only have memorised those examples. Crew cards show whether it can handle more ways of drawing the same things.",
-    emoji: "🧠",
+    image: "/tiny/blip/hatch-l4-question.jpg",
+    caption: "Will Hatch work on somebody else's drawings?",
+    narration: "Matching your own drawings is not enough. Today you find out what happens with drawings by other hands, and you claim only what you tested.",
+    emoji: "👀",
     bg: "linear-gradient(180deg, #14121f 0%, #3d2a4f 55%, #6d4a7a 110%)",
-    cta: "Next →",
-  },
-  {
-    image: "/tiny/blip/l4-badge-eyes.jpg",
-    caption: "Give it new eyes. Earn Explorer.",
-    narration: "By the end of today Hatch works for strangers, because you fed it variety instead of more of the same.",
-    emoji: "🎖️",
-    bg: "linear-gradient(180deg, #12202a 0%, #145c68 55%, #35c2b0 110%)",
-    cta: "Make your call 👀",
+    cta: "Find out 👀",
   },
 ];
 
 /** The four outcomes, in the lesson's own words. */
 export const BLIP_L4_CONCEPT_CHIPS: OnboardingChip[] = [
-  { icon: "🔮", label: "Predict its score on new drawing styles" },
-  { icon: "🧠", label: "Tell a memoriser from a learner" },
-  { icon: "🎨", label: "Fix it with variety, not more of the same" },
-  { icon: "❓", label: "Ask: tested on what examples and styles?" },
+  { icon: "✍️", label: "Test My Hatch on drawings by other hands" },
+  { icon: "🧾", label: "Check where a test drawing came from" },
+  { icon: "🧩", label: "Add missing variety and recheck a control" },
+  { icon: "🎯", label: "Claim only what was tested" },
 ];

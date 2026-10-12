@@ -1921,6 +1921,18 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
                     )}
                   </div>
                 )}
+                {/* The bright-miss read had its taps counted against the 3★ bar
+                    but no prompt, so a wrong tap cost a star in silence. */}
+                {gates.readWallWrong && trayDone && !wallWrongOk && wrongOnes.length > 0 && (
+                  <div className="rounded-xl px-3 py-2 flex flex-col gap-1" style={{ background: "#f3ecff", border: "1px solid #ddc9f6" }}>
+                    <span className="text-[13px] font-extrabold" style={{ color: "#8839ef" }}>
+                      👆 Which ✗ card has the BRIGHTEST match word? A strong match can still be wrong. Tap that one.
+                    </span>
+                    {wallNote && (
+                      <span className="text-[12.5px] font-bold" style={{ color: "#b45309" }}>{wallNote}</span>
+                    )}
+                  </div>
+                )}
 
                 {/* WHY it missed. At k=1 the nearest remembered card IS the
                     reason, so the child sees the actual cause instead of being

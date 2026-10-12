@@ -1,11 +1,13 @@
 /**
- * Story stills for My Hatch, Module 7 L1-L3 (briefs in docs/ai-studio/hatch-m7/art-status.md).
+ * Story stills for My Hatch, Module 7 L1-L6 (briefs in docs/ai-studio/hatch-m7/art-status.md).
  *
  * Two references keep the cast consistent across stills:
  *   scripts/art-refs/hatch.jpg       Hatch as most shipped stills draw it (from l6-census)
  *   scripts/art-refs/hatch-crew.jpg  the crew, three children taken from existing stills:
  *                                    A l8-mapmaker, B l6-wrong-bin, C l4-swap-day
- * The story never names the children, so they stay unnamed.
+ * L1-L3 never name the children. From L4 the words do, always the same way:
+ * Juno = B (straight hair, her robots are boxy), Vik = A (messy hair, round
+ * robots), Bo = C (braids). A still that pairs a child with a style must match.
  *
  *   pnpm art:hatch --dry-run    list shots; no key, no cost
  *   pnpm art:hatch              make missing shots (~$0.15 each, nano-banana-pro)
@@ -68,6 +70,31 @@ const SHOTS: Shot[] = [
     spec: "A wooden table. Exactly SIX drawing cards lie face up in one row in front of Hatch: two rockets, two robots, two donuts. The girl with straight brown hair points along the row, counting them. Calm and careful. Nothing marks any card as right or wrong" },
   { id: "hatch-same-six", refs: ["hatch", "crew"], for: "L3 make-sense: compare two versions on the same six drawings (NEUTRAL)",
     spec: "Seen from the front, a long wooden table with TWO straight horizontal rows of drawing cards, one row behind the other. EACH row has EXACTLY SIX cards in this order, left to right: rocket, rocket, robot, robot, donut, donut. Both rows are identical. Hatch sits at the end of the table between the rows, its eyes glowing the same calm amber. The boy and the girl with braids lean over, comparing the two rows card by card, faces neutral and focused. A sealed paper envelope of more cards lies to one side. Nothing shows which row did better: no marks, no stars, no glow on either row" },
+  // ── L4 New Eyes (batch 3). Crew names in words: Juno = girl with straight
+  // hair, Vik = boy with messy hair, Bo = girl with braids (batch-3-plan.md).
+  { id: "hatch-l4-three-styles", refs: ["hatch", "crew"], noCards: true, for: "L4 slide 1 + thumbnail: Juno, Vik and Bo send drawings in different styles",
+    spec: "A classroom table seen from the front. Each of the three children holds up ONE white card with a child's crayon drawing of a ROBOT. All three cards show ROBOTS, never a rocket or a donut, and each robot is drawn in a clearly different style: the card of the girl with straight hair shows a robot with a square BOXY body and square head (she is Juno, and her robots are always boxy); the boy's card shows a robot with a big ROUND ball body and round head; the card of the girl with braids shows a tall, thin, stick-legged robot. Hatch sits on the table looking from card to card, curious" },
+  { id: "hatch-l4-swap", refs: ["hatch", "crew"], noCards: true, for: "L4 slide 2: you are the tester; a partner draws, you check My Hatch (replaces l4-swap-day: animal cards, Hatch with a mouth)",
+    spec: "Two classroom desks pushed together. On the left, the boy draws a ROUND robot in crayon on a white card, hiding it behind his raised hand like a secret. On the right, the girl with braids holds a closed paper envelope of sealed cards and watches Hatch, which sits on the desk between them, eyes glowing, waiting. Every visible drawing is a crayon ROBOT, ROCKET or pink DONUT, never an animal, flower or person. Playful, fair, a little secretive" },
+  { id: "hatch-l4-question", refs: ["hatch"], noCards: true, for: "L4 slide 3: will Hatch work on somebody else's drawings?",
+    spec: "Close on Hatch on a wooden table at dusk. In front of it lies ONE white card with a crayon drawing of a round-bodied robot in a loose, sketchy style, unlike anything near it. Hatch leans toward the card, eyes glowing softly, thinking. Nothing else on the table. Quiet, wondering mood" },
+  { id: "hatch-l4-payoff", refs: ["hatch", "crew"], for: "L4 recap: tested on other hands",
+    spec: "The three children and Hatch at a table with three shallow wooden trays: one of rockets, one of robots, one of donuts. The trays hold drawing cards in many different styles from different hands: boxy and round robots, finned and booster rockets, plain and sprinkled donuts. The children smile at the trays; Hatch looks on, eyes warm. Calm, satisfied, end of a careful day" },
+  // ── L5 Break and Repair: a suspicious card, a visibly separate practice
+  // copy, a repaired delivery. Never the child's saved crate destroyed.
+  { id: "hatch-l5-suspicious", refs: ["hatch", "crew"], noCards: true, for: "L5 slide 1 + thumbnail: a suspicious card reaches the Lab",
+    spec: "The Lab workbench in soft morning light. The girl with straight hair holds up ONE white card showing a crayon drawing of a boxy ROBOT, but a small round sticker on its corner shows a tiny ROCKET icon instead: the sticker does not match the drawing. The boy and the girl with braids lean in, puzzled and curious. Hatch sits beside them on the bench, safe and calm. No mess, nothing broken" },
+  { id: "hatch-l5-copy", refs: ["hatch", "crew"], noCards: true, for: "L5 slide 2: experiment on a practice copy, never My Hatch",
+    spec: "A workshop table split in two. On the RIGHT, the real Hatch sits safely on a raised shelf, eyes calm. On the LEFT, a separate small wooden practice tray marked with bright striped tape holds a few white drawing cards: this is a practice copy, clearly apart from Hatch. The boy kneels at the practice tray, about to swap a small name sticker on one card, while the girl with braids watches the real Hatch on its shelf. Careful, safe, playful" },
+  { id: "hatch-l5-payoff", refs: ["hatch", "crew"], for: "L5 recap: broken on purpose, repaired",
+    spec: "The three children carry a neat wooden tray of correctly sorted drawing cards toward a delivery box, smiling. Hatch walks beside them on the floor, eyes warm and steady, unharmed. The workshop behind is tidy. A sense of a job finished properly" },
+  // ── L6 Who Is Missing?: Juno's misdeliveries, an honest crew review, no villain.
+  { id: "hatch-l6-misdelivery", refs: ["hatch", "crew"], noCards: true, for: "L6 slide 1 + thumbnail: Juno's boxy robots keep going to the wrong tray",
+    spec: "A sorting table with three shallow wooden trays. The girl with straight hair looks puzzled, holding up a card with a crayon drawing of a BOXY robot (square body, square head) that she just found in the ROCKET tray, which otherwise holds rocket drawings. In the robot tray behind, only ROUND robots (ball-shaped bodies). Hatch sits beside the trays, calm, not guilty. The boy and the girl with braids look on kindly. Nobody is upset at anyone: it is a puzzle, not a blame scene" },
+  { id: "hatch-l6-review", refs: ["hatch", "crew"], noCards: true, for: "L6 slide 3: does it work equally well for every drawing style?",
+    spec: "Seen from the front, a table with TWO equal rows of FOUR white cards each: the top row shows four BOXY robots (square bodies), the bottom row shows four ROUND robots (ball bodies). The three children study the two rows together, calm and fair-minded, the girl with braids pointing at the boxy row. Hatch sits at the end of the table between the rows. No marks, ticks or numbers anywhere" },
+  { id: "hatch-l6-payoff", refs: ["hatch", "crew"], noCards: true, for: "L6 recap: every style checked",
+    spec: "The girl with straight hair places ONE white card with a crayon drawing of a BOXY robot onto a shelf that holds round robot cards, smiling. The boy and the girl with braids watch approvingly. Hatch sits beside the shelf, eyes warm. Calm, fair, finished" },
   { id: "hatch-queue-donut", refs: [], for: "L2 crew-check Q2: a donut right after three rockets",
     spec: "A close, slightly top-down view of ONE straight row of exactly FOUR drawing cards on a wooden table, left to right: a rocket, a rocket, a rocket, then a clear pink frosted donut with sprinkles. Plain white cards, child crayon drawings, nothing else on the table" },
 ];

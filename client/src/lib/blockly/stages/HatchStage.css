@@ -91,3 +91,7 @@ button.hb-card { cursor: pointer; }
   .hb-top h2 { font-size: 18px; }
   .hb-split > * { flex-basis: 100%; }
 }
+
+/* L4 provenance: where a report drawing came from. */
+.hb-prov { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: #6d4bc4; }
+.hb-panel.is-claim h3 { color: #7a2e0e; }

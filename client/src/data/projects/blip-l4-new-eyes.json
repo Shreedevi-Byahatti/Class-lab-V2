@@ -1,7 +1,7 @@
 {
   "id": "blip-l4-new-eyes",
-  "title": "Lesson 4 · The New-Eyes Test",
-  "subtitle": "Hatch aces its starter set. Today it meets drawings in more styles, and you find out what it really learned.",
+  "title": "Lesson 4 · New Eyes",
+  "subtitle": "Will Hatch work on somebody else's drawings? Test it on other hands, fix a missing style, and claim only what you tested.",
   "badge": "Explorer",
   "ageBand": "3-5",
   "estimatedMinutes": 45,
@@ -10,13 +10,13 @@
   "focusMode": true,
   "railCollapsible": true,
   "status": "published",
-  "thumbnail": "/tiny/blip/eye-lit.jpg",
+  "thumbnail": "/tiny/blip/hatch-l4-three-styles.jpg",
   "outcomes": {
     "skills": [
-      "Predict a score before you measure it",
-      "Test on drawings by someone else",
-      "Tell learning apart from remembering",
-      "Fix a model with variety, not volume"
+      "Test My Hatch on drawings by other hands",
+      "Check where a test drawing came from",
+      "Add missing variety and recheck a control",
+      "Claim only what was tested"
     ],
     "concepts": [
       "New Eyes",
@@ -28,1013 +28,777 @@
   },
   "tasks": [
     {
-      "id": "swap-day",
-      "title": "Swap Day",
-      "stepType": "story",
-      "estimatedMinutes": 2,
-      "track": "core",
-      "conceptIds": [
-        "generalization"
-      ],
-      "instructions": "Read what happens today.",
-      "teacherNote": "Pair them up now. They swap paper cards in the next step, so sit partners together before you start reading.",
-      "stageType": "teach",
-      "theory": {
-        "title": "Swap Day",
-        "body": "The drop is drawn by the whole town.",
-        "beats": [
-          {
-            "type": "story",
-            "caption": "The drop is from the **whole town**.",
-            "say": "Every card Hatch has checked so far came from one starter set. Today's drop has more styles: twelve cards sent in by three trainers across town, Vik, Juno and Bo.",
-            "teacherNote": "Get them to describe how they draw a robot. Then ask a neighbour. The differences are the lesson.",
-            "image": "/tiny/blip/l4-swap-day.jpg",
-            "imageDescription": "Two children swapping stacks of their own drawings across a desk, the robot watching. Mood: an exchange, and a test coming."
-          },
-          {
-            "type": "concept",
-            "caption": "Hatch has only seen a **starter set**.",
-            "say": "Think about what Hatch has actually seen: one starter set of rockets, robots and donuts. It has never seen a card drawn by Vik, Juno or Bo.",
-            "teacherNote": "Let the worry grow. Do not calm it down. Step 4 uses this worry, when the crew tray actually runs.",
-            "explainer": {
-              "term": "One starter set 🗂️",
-              "text": "One starter set of rockets, robots and donuts. That is all it has ever seen.",
-              "points": [
-                "Every earlier check used cards close to the starter set.",
-                "Vik, Juno and Bo draw the same three things a different way."
-              ],
-              "diagram": "blip-variety"
-            }
-          }
-        ]
-      }
-    },
-    {
-      "id": "swap-by-hand",
-      "title": "Swap By Hand",
+      "id": "paper-swap",
+      "title": "Swap by Hand",
       "stepType": "unplugged",
-      "estimatedMinutes": 5,
+      "estimatedMinutes": 4,
       "track": "core",
       "conceptIds": [
         "generalization"
       ],
-      "instructions": "Trade paper drawings with your partner and sort theirs into three piles.",
-      "teacherNote": "Materials: six scraps of paper and a pencil each, nothing printed. Prep, two minutes: every child draws two rockets, two robots and two donuts, one per scrap, while you read step 1 aloud. Then partners swap the whole set. They will sort their partner's six cards in about ten seconds. That easiness is the point.",
+      "instructions": "Swap one robot and one rocket with a partner and name each other's drawings.",
       "stageType": "teach",
+      "teacherNote": "Partners draw one robot and one rocket each without copying, swap, and name. Solo: printed town cards. Debrief: other hands vary more than your own repeated drawings.",
+      "teacherKey": {
+        "teaches": "Different people draw the same thing in different styles; a fair check uses drawings from other hands."
+      },
       "theory": {
-        "title": "Swap By Hand",
-        "body": "You can do this. Can it?",
+        "title": "Swap by Hand",
+        "body": "Swap drawings by hand and notice how different hands draw the same thing.",
         "beats": [
           {
             "type": "unplugged",
-            "scene": "blip-manual",
-            "caption": "Sort a **stranger's** drawings.",
-            "say": "Swap your six cards with your partner. Sort theirs into three piles: rockets, robots, donuts. Notice how easy that was, even though you had never seen a single one of them before.",
-            "teacherNote": "Time it. Ten seconds. Then ask why it was so easy."
+            "say": "Watch me. I draw one robot and one rocket my own way, and my partner does the same without looking. Then we swap and name each other's drawings.",
+            "teacherNote": "Materials: paper and pencils. Model one quick robot and one rocket. Partners must not copy each other.",
+            "explainer": {
+              "term": "Draw it your way ✏️",
+              "text": "One robot, one rocket each.",
+              "points": [
+                "Do not copy your partner.",
+                "Then swap."
+              ],
+              "diagram": "hatch-same-name-varied"
+            }
           },
           {
-            "type": "concept",
-            "caption": "You know what a rocket **is**, not what one **looks like**.",
-            "say": "You did that in seconds because you know what a rocket is, not just what your rockets look like. Grown-ups call that generalising. Around here we call it new eyes.",
-            "teacherNote": "Use the class's own words. Generalise is a bonus word. New eyes is the everyday name to use.",
+            "type": "unplugged",
+            "say": "Your turn. Draw, swap, and name each card you get. On your own? Use the town cards from the teacher and name those instead.",
+            "teacherNote": "Solo route: the labelled town set (printed). Ask each child to say what made a card a robot.",
             "explainer": {
-              "term": "That has a name: NEW EYES 👀",
-              "text": "You sorted a stranger's drawings in seconds, having never seen one before.",
+              "term": "Swap and name 🔁",
+              "text": "Name the drawings you did not make.",
               "points": [
-                "You know what a rocket IS, not just what yours look like.",
-                "Grown-ups call that generalising. It is the hard part for a machine."
-              ]
+                "With a partner: swap.",
+                "On your own: the town cards."
+              ],
+              "diagram": "hatch-same-name-varied"
+            }
+          },
+          {
+            "type": "unplugged",
+            "say": "Your partner's robot looked different from yours, but you still knew it. Hatch has only its examples. Today we test it on drawings made by other hands.",
+            "teacherNote": "Debrief: other hands vary more than our own repeated drawings. Hatch compares with stored examples, so a new style may land far from all of them.",
+            "explainer": {
+              "term": "Other hands vary more 🤝",
+              "text": "Same thing, different hand.",
+              "points": [
+                "People still recognise it.",
+                "Hatch needs a close example."
+              ],
+              "diagram": "hatch-nearest"
             }
           }
         ]
       }
     },
     {
-      "id": "the-prediction",
-      "title": "Make Your Call",
+      "id": "look-closely",
+      "title": "Two Hands",
       "stepType": "guided",
-      "estimatedMinutes": 6,
+      "estimatedMinutes": 4,
       "track": "core",
-      "difficulty": "medium",
       "conceptIds": [
         "generalization",
         "accuracy-testing"
       ],
-      "introducesConcept": "generalization",
-      "facets": [
-        "new-eyes",
-        "test-set-must-be-foreign"
-      ],
-      "instructions": "Make a call for the crew's twelve. Then run the six cards from the starter hand.",
-      "success": "Your crew call is locked in, and the starter-hand tray came back 6 of 6.",
-      "intendedSolution": "Pick the number you believe for the crew's cards, then pull TRAIN and run the starter-hand tray.",
-      "commonError": "Expecting the crew's cards to go exactly like the starter cards.",
-      "hints": [
-        "The starter tray is six new cards from the same starter hand.",
-        "Nobody knows the crew number yet, not even your teacher. Say what you think."
-      ],
-      "teacherNote": "Do not hint. The whole step depends on each child saying a number out loud first. Write the room's votes on the board before anyone runs the crew tray in the next step.",
-      "teacherKey": {
-        "teaches": "A fair test uses cards the model never saw; more drawing styles make a tougher check."
-      },
-      "stageType": "trainer",
-      "stageConfig": {
-        "classes": [
-          {
-            "id": "rocket",
-            "label": "Rockets",
-            "emoji": "🚀"
-          },
-          {
-            "id": "robot",
-            "label": "Robots",
-            "emoji": "🤖"
-          },
-          {
-            "id": "donut",
-            "label": "Donuts",
-            "emoji": "🍩"
-          }
-        ],
-        "seedPack": "blip-l2-crate",
-        "tray": "blip-l4-own-tray",
-        "mission": "new-eyes",
-        "testSource": "starter",
-        "k": 1,
-        "allowDraw": false,
-        "gates": {
-          "trayMin": 6
-        }
-      },
+      "instructions": "See why a new style can trip Hatch up.",
+      "stageType": "teach",
       "theory": {
-        "title": "Make Your Call",
-        "body": "Say the number before you know it.",
+        "title": "Two Hands",
+        "body": "Why drawings by other people are a tougher, fairer check.",
         "beats": [
           {
             "type": "concept",
-            "caption": "Two trays today. Both are **fair checks**.",
-            "say": "Today in one picture: one Hatch, two fresh trays. The starter tray has cards close to the examples it studied. The crew tray has more drawing styles from three people it has never met.",
-            "teacherNote": "Put this on the wall for the rest of the lesson. Ask which tray may be easier and why. Both trays are fair because Hatch has not studied either one; the crew tray is a tougher variation check.",
-            "scene": "blip-two-trays"
-          },
-          {
-            "type": "concept",
-            "caption": "Two trays today. **Starter** first.",
-            "say": "The starter tray has six cards Hatch has never seen, but they resemble its starter memories. Run it and watch. Then the crew's twelve come from Vik, Juno and Bo.",
-            "teacherNote": "Point at the six greyed-out cards beside the tray before they run it. These are fresh cards from the starter hand, not cards the child drew.",
+            "say": "Here are two robots by two different people. One is boxy, one is round. Both are robots, but they do not look alike.",
+            "teacherNote": "Point at the differences: body shape, head, legs. Same class, different hands.",
             "explainer": {
-              "term": "Starter tray, then crew tray 🧪",
-              "text": "Six cards from the starter hand. Then twelve in three crew hands.",
+              "term": "Two people's robots 🤖",
+              "text": "Same name, different hands.",
               "points": [
-                "Both trays are fresh: no card on either has ever sat in a bucket.",
-                "The crew tray has more drawing styles."
+                "Boxy body.",
+                "Round body."
               ],
-              "diagram": "blip-new-cards"
+              "diagram": "hatch-different-body"
             }
           },
           {
-            "type": "question",
-            "caption": "What will it get on the crew's **twelve**?",
-            "say": "The starter tray goes first, and you will watch how that goes. The crew's twelve are the harder question. Say your number now, before anybody runs anything.",
-            "concept": "generalization",
-            "level": "apply",
-            "objective": "Commit to a prediction before measuring, so the gap can teach.",
-            "options": [
-              {
-                "label": "All twelve, the same as the starter tray",
-                "feedback": "Noted. Hold on to that."
-              },
-              {
-                "label": "Ten or eleven out of twelve",
-                "feedback": "Noted. Hold on to that."
-              },
-              {
-                "label": "About six, half of them",
-                "feedback": "Noted. Hold on to that."
-              },
-              {
-                "label": "Almost none of them",
-                "feedback": "Noted. Hold on to that."
-              }
-            ],
-            "reveal": "Nobody knows yet. That is why you are about to run it.",
-            "commit": true,
-            "teacherNote": "No correct answer here on purpose. Write the room's votes on the board before anyone runs anything."
+            "type": "concept",
+            "say": "Working on drawings by people it never met is the real test. A real photo app has the same job with photos from millions of strangers. Matching its own examples again proves much less.",
+            "teacherNote": "Generalisation is the idea, but the word is not needed. The bridge: Hatch is the same kind of machine as a photo app, far smaller.",
+            "explainer": {
+              "term": "Beyond its examples 🌍",
+              "text": "New drawings, new people.",
+              "points": [
+                "Real apps meet strangers too.",
+                "Old examples prove little."
+              ],
+              "diagram": "blip-same-machine"
+            }
+          },
+          {
+            "type": "concept",
+            "say": "A round robot comes in. Hatch only has boxy robots and some rockets. The closest example is a rocket, so Hatch says Rocket. It had nothing close in that style.",
+            "teacherNote": "Work the failure with the nearest example. Hatch is not confused or tired: it just has no close example of that style.",
+            "explainer": {
+              "term": "No close example 🔍",
+              "text": "The nearest card decides.",
+              "points": [
+                "Round robot in.",
+                "Closest was a rocket."
+              ],
+              "diagram": "hatch-nearest"
+            }
+          },
+          {
+            "type": "concept",
+            "say": "One more thing. A copy of a teaching drawing with a new name is still the same drawing. Only drawings Hatch never learned from test new hands. Predict: will Hatch work on another hand?",
+            "teacherNote": "This sets up the provenance repair later. A new file name never makes a copy independent.",
+            "explainer": {
+              "term": "A copy is not new 🪞",
+              "text": "New name, same drawing.",
+              "points": [
+                "Copies do not count.",
+                "Not sure what it is? Say so."
+              ],
+              "diagram": "hatch-test-not-teach"
+            }
           }
         ]
       }
     },
     {
-      "id": "the-drop-hurts",
-      "title": "Read the Damage",
+      "id": "other-hands",
+      "title": "Other Hands",
       "stepType": "practice",
-      "estimatedMinutes": 4,
+      "estimatedMinutes": 7,
       "track": "core",
-      "difficulty": "medium",
-      "conceptIds": [
-        "generalization"
-      ],
-      "facets": [
-        "new-eyes"
-      ],
-      "instructions": "Run the crew's twelve in New Eyes Check, compare it with your call, then find the card with the weakest match word.",
-      "success": "You ran the crew tray, compared it with your call, and found the card with the weakest match word.",
-      "intendedSolution": "Pull TRAIN, run the crew tray, read the word under every card, then tap the one with the weakest match word.",
-      "commonError": "Tapping a card with a red cross. The weakest match is not the same as wrong.",
-      "hints": [
-        "You wrote a call down last step. Was the real score higher or lower?",
-        "Under every card is a word, not a number: very close, close, or not close."
-      ],
-      "teacherNote": "Key facts for this step: every card it gets wrong is a robot, and it calls every one of them a rocket. The card with the weakest match word is Bo's small tilted rocket, which it got RIGHT, so nobody can find it by hunting for red crosses. Somebody will say the crew draws badly. Do not accept that: the drop is real, and real drawings are what it has to work on.",
-      "teacherKey": {
-        "teaches": "Examples from one drawing style can miss cards drawn in a new style."
-      },
-      "stageType": "trainer",
-      "stageConfig": {
-        "classes": [
-          {
-            "id": "rocket",
-            "label": "Rockets",
-            "emoji": "🚀"
-          },
-          {
-            "id": "robot",
-            "label": "Robots",
-            "emoji": "🤖"
-          },
-          {
-            "id": "donut",
-            "label": "Donuts",
-            "emoji": "🍩"
-          }
-        ],
-        "seedPack": "blip-l2-crate",
-        "tray": "blip-l4-crew",
-        "mission": "new-eyes",
-        "testSource": "crew",
-        "k": 1,
-        "allowDraw": false,
-        "gates": {
-          "trayMin": 8,
-          "readWall": true,
-          "star3": {
-            "wallFirstTry": true
-          }
-        }
-      },
-      "theory": {
-        "title": "Read the Damage",
-        "body": "You said one number. It did another.",
-        "beats": [
-          {
-            "type": "concept",
-            "caption": "Here is your call, in your **own** words.",
-            "say": "You said this before anyone ran anything. Watch the crew's twelve go through. Then say it out loud: were you high, low, or spot on?",
-            "figure": {
-              "kind": "commitRecall",
-              "fromTask": "the-prediction",
-              "fromBeat": 2,
-              "prefix": "Before you ran it, you said:"
-            },
-            "teacherNote": "Nobody is wrong here. Tested, the crew tray comes back 10 of 12, so a child who said ten or eleven was right: the score does drop, and the drop is small. Do not present it as a disaster. The real fall comes at the memoriser step, later today."
-          },
-          {
-            "type": "concept",
-            "caption": "It never learned **robot**. It learned its **starter** robots.",
-            "say": "Look at the cards it got wrong. Are the mistakes spread out, or all the same kind? Hatch never learned what a robot is. It learned what its starter robots look like.",
-            "teacherNote": "This sentence is the lesson. Put it on the wall.",
-            "explainer": {
-              "term": "Starter examples, not the idea 🚀",
-              "text": "Read the Why it missed panel. It names the card that caused each mistake.",
-              "points": [
-                "Every miss points back at a card in the starter buckets.",
-                "Nothing is broken. It learned exactly what you showed it."
-              ],
-              "diagram": "blip-nearest"
-            }
-          },
-          {
-            "type": "concept",
-            "caption": "The weakest match is not the same as **wrong**.",
-            "say": "Under every card is one of three words: very close, close, not close. That word is how close the nearest card in its memory was. Find the card whose word sits lowest, and do not be surprised if it is one it got right.",
-            "teacherNote": "They met these three words in Lesson 1. The trap here is hunting for a red cross, and on this tray the weakest-match card carries a green tick.",
-            "explainer": {
-              "term": "The three words 📏",
-              "text": "very close · close · not close. The lowest word wins this hunt.",
-              "points": [
-                "The word is how close its closest memory was.",
-                "A card can be right and still have the weakest match."
-              ],
-              "diagram": "blip-closeness"
-            }
-          }
-        ]
-      }
-    },
-    {
-      "id": "variety-fix",
-      "title": "Draw It Differently",
-      "stepType": "practice",
-      "estimatedMinutes": 6,
-      "track": "core",
-      "difficulty": "medium",
-      "conceptIds": [
-        "generalization"
-      ],
-      "facets": [
-        "variety-not-volume"
-      ],
-      "instructions": "Save a crew-tray before score, then draw two cards per kind the way somebody else would and run it again.",
-      "success": "Six of your own cards are in the buckets, and you have a before score and an after score to compare.",
-      "intendedSolution": "Run the crew tray once for a before score, draw a rocket unlike your rocket and add it, keep going to two per kind, pull TRAIN, run the tray again.",
-      "commonError": "Drawing your usual one, slightly bigger.",
-      "hints": [
-        "Draw it the way the person next to you draws it, not the way you do.",
-        "If one of your new cards causes a miss, the Why it missed panel names it."
-      ],
-      "teacherNote": "Have them copy a partner's style on purpose. Expect some after scores to go DOWN, and do not treat that as failure: it means their new card became the closest memory for a crew card and got it wrong. Read the Why it missed panel out loud when that happens. It is the most useful thing on the screen. The third star goes to children whose own cards kept the score up.",
-      "teacherKey": {
-        "teaches": "Varied examples teach the idea, copies teach one drawing."
-      },
-      "stageType": "trainer",
-      "stageConfig": {
-        "classes": [
-          {
-            "id": "rocket",
-            "label": "Rockets",
-            "emoji": "🚀"
-          },
-          {
-            "id": "robot",
-            "label": "Robots",
-            "emoji": "🤖"
-          },
-          {
-            "id": "donut",
-            "label": "Donuts",
-            "emoji": "🍩"
-          }
-        ],
-        "seedPack": "blip-l2-crate",
-        "tray": "blip-l4-crew",
-        "mission": "new-eyes",
-        "testSource": "crew",
-        "k": 1,
-        "allowDraw": true,
-        "gates": {
-          "drawnPerClass": 2,
-          "trayMin": 10,
-          "beforeAfter": true,
-          "star3": {
-            "keepScore": true
-          }
-        }
-      },
-      "theory": {
-        "title": "Draw It Differently",
-        "body": "Variety is the fix. Not volume.",
-        "beats": [
-          {
-            "type": "concept",
-            "caption": "Draw it like **someone else** would.",
-            "say": "Do not draw your rocket again. Draw somebody else's. Round instead of pointy. Fat instead of thin. Every drawing that is unlike the ones already in there is teaching Hatch something it does not know.",
-            "teacherNote": "Run the crew tray before and after. The step requires it, and the comparison is what they will remember.",
-            "explainer": {
-              "term": "Draw it like someone else 🖍️",
-              "text": "Do not draw your rocket again. Draw somebody else's.",
-              "points": [
-                "Round instead of pointy. Fat instead of thin. Wonky on purpose.",
-                "Every drawing unlike the ones already in there teaches something new."
-              ],
-              "diagram": "blip-variety"
-            }
-          },
-          {
-            "type": "concept",
-            "caption": "Your card can be the **wrong** memory.",
-            "say": "Hatch answers with the closest card it remembers. Add a wobbly rocket, and from now on one of Vik's robots might land closest to that. That is why a single drawing can move the score, up or down.",
-            "teacherNote": "This is the honest part. A card of theirs that pulls the score down is not a mistake to hide. It is the clearest proof in the lesson that data causes behaviour.",
-            "explainer": {
-              "term": "Closest memory wins 🧲",
-              "text": "Every card you add is a new memory it can match against.",
-              "points": [
-                "A card unlike the ones already in there covers new ground.",
-                "A card that lands closest to the wrong tray card costs you one."
-              ],
-              "diagram": "blip-nearest"
-            }
-          }
-        ]
-      }
-    },
-    {
-      "id": "both-trays",
-      "title": "Both Trays",
-      "stepType": "practice",
-      "estimatedMinutes": 3,
-      "track": "core",
-      "difficulty": "medium",
-      "conceptIds": [
-        "generalization"
-      ],
-      "facets": [
-        "test-set-must-be-foreign"
-      ],
-      "instructions": "Your own cards are in the buckets now. Run the crew's New Eyes Check and see what they did to it.",
-      "success": "You ran the crew tray with your own cards in the buckets and got at least 9 of the 12 right.",
-      "intendedSolution": "Pull TRAIN, run the crew tray, and if one of your own cards is causing a miss, tap that card and take it out.",
-      "commonError": "Fixing the crew score by emptying a whole bucket.",
-      "hints": [
-        "Two trays, not one. Yours passed already, this one is theirs.",
-        "If a card of yours is causing a miss, tap it and take that one card out."
-      ],
-      "teacherNote": "The rule: never mark your own homework. Two trays, and both have to pass. Their own cards carry over from the last step, so this score is not the same for everyone in the room. The third star is the score these buckets reach when no card of theirs causes a miss.",
-      "teacherKey": {
-        "teaches": "A model has to work on your data and on everyone else's."
-      },
-      "stageType": "trainer",
-      "stageConfig": {
-        "classes": [
-          {
-            "id": "rocket",
-            "label": "Rockets",
-            "emoji": "🚀"
-          },
-          {
-            "id": "robot",
-            "label": "Robots",
-            "emoji": "🤖"
-          },
-          {
-            "id": "donut",
-            "label": "Donuts",
-            "emoji": "🍩"
-          }
-        ],
-        "seedPack": "blip-l2-crate",
-        "tray": "blip-l4-crew",
-        "mission": "new-eyes",
-        "testSource": "crew",
-        "k": 1,
-        "allowDraw": false,
-        "gates": {
-          "trayMin": 9,
-          "star3": {
-            "trayMin": 10
-          }
-        },
-        "carryDrawings": true
-      },
-      "theory": {
-        "title": "Both Trays",
-        "body": "One tray is not a test. Two is a start.",
-        "beats": [
-          {
-            "type": "concept",
-            "scene": "blip-loop",
-            "caption": "Never mark your **own** homework.",
-            "say": "From today Hatch has two tests, not one. Yours, and somebody else's. You passed yours back in step 3. Passing your own and failing theirs is not passing.",
-            "teacherNote": "This rule matters beyond this lesson. Say it as a rule."
-          },
-          {
-            "type": "concept",
-            "caption": "Your cards are **in** it now.",
-            "say": "The cards you drew are sitting in these buckets, riding along with everything else. So this run is nobody else's in the room. It is yours.",
-            "teacherNote": "Say out loud that no two screens in the room hold the same model now. That is the point of carrying their cards forward.",
-            "explainer": {
-              "term": "Your cards, their tray ✍️",
-              "text": "The drawings you made are in the buckets for this run.",
-              "points": [
-                "This score is yours, not a demo score.",
-                "If one card of yours causes a miss, take out that card, not the bucket."
-              ]
-            }
-          }
-        ]
-      }
-    },
-    {
-      "id": "the-memorizer",
-      "title": "The Memoriser",
-      "stepType": "debug",
-      "estimatedMinutes": 5,
-      "track": "core",
-      "difficulty": "hard",
       "conceptIds": [
         "generalization",
-        "debugging"
+        "accuracy-testing"
       ],
-      "facets": [
-        "memorising-vs-learning"
-      ],
-      "instructions": "These buckets hold thirty cards but only three drawings. Run the crew check, then feed real variety from the crate.",
-      "success": "You saw what thirty copies score on the crew tray, then fed varied cards and ran it back up to at least 8 of 12.",
-      "intendedSolution": "Run the crew tray for a before score, feed a wide spread out of the crate, pull TRAIN, run the tray again.",
-      "commonError": "Trusting a bucket because it looks full.",
-      "hints": [
-        "Look at the cards in the buckets. Do they look... familiar?",
-        "Feed a spread from all three kinds, then pull TRAIN and run the tray again."
-      ],
-      "teacherNote": "The most important five minutes in the module so far. A perfect score on its own cards is the warning sign, not the goal. Give this Hatch a tray drawn in the child's own hand and it gets every card right. That is exactly what hides the problem. The crew tray is where it fails. The third star needs most of the crate fed in, not a small handful.",
-      "teacherKey": {
-        "teaches": "A perfect self-score can hide a memoriser."
-      },
+      "instructions": "A partner draws one rocket, one robot and one donut, naming each first. Seal them, predict, run My Hatch, and check every answer.",
       "stageType": "trainer",
+      "success": "Three drawings by a partner (or the town set), sealed before testing, and a saved run where every answer was checked.",
+      "intendedSolution": "Pick a partner name. The partner says the name, then draws. Seal. Predict. Run. Mark each row Matches, Different or Not sure.",
+      "commonError": "The child draws the partner's cards themselves, or names a card after seeing Hatch's answer. The name is saved before the run, so it cannot change.",
+      "hints": [
+        "Your partner draws, not you.",
+        "Say the name before drawing."
+      ],
+      "teacherNote": "Partner names are pseudonyms; no real names are saved. On their own, a child uses the town set: the report then says it is prepared drawings, not a partner's. If the intended name is unclear, ask the artist or mark Not sure.",
+      "teacherKey": {
+        "teaches": "A fair check uses drawings by someone else, named before Hatch answers."
+      },
+      "difficulty": "easy",
+      "theory": {
+        "title": "Other Hands",
+        "body": "A partner draws one rocket, one robot and one donut, naming each first. Seal them, predict, run My Hatch, and check every answer.",
+        "beats": [
+          {
+            "type": "demo",
+            "say": "Your partner draws this time, not you. They say each name first, then draw. Seal the three drawings, predict, and run My Hatch on them.",
+            "teacherNote": "If no partner is free, the town set is fine and is labelled as prepared drawings.",
+            "explainer": {
+              "term": "Somebody else draws ✍️",
+              "text": "Name first, then draw, then seal.",
+              "points": [
+                "Partner, or the town set."
+              ],
+              "diagram": "hatch-teach-vs-test"
+            }
+          }
+        ]
+      },
       "stageConfig": {
+        "owned": "other-hands",
         "classes": [
           {
             "id": "rocket",
-            "label": "Rockets",
+            "label": "Rocket",
             "emoji": "🚀"
           },
           {
             "id": "robot",
-            "label": "Robots",
+            "label": "Robot",
             "emoji": "🤖"
           },
           {
             "id": "donut",
-            "label": "Donuts",
+            "label": "Donut",
             "emoji": "🍩"
           }
         ],
-        "crate": "blip-l2-crate",
-        "seedPack": "blip-l4-memorizer",
-        "tray": "blip-l4-crew",
-        "mission": "new-eyes",
-        "testSource": "crew",
-        "k": 1,
-        "allowDraw": false,
-        "gates": {
-          "trayMin": 8,
-          "beforeAfter": true,
-          "star3": {
-            "trayMin": 10
-          }
-        }
-      },
-      "theory": {
-        "title": "The Memoriser",
-        "body": "Full marks, and useless.",
-        "beats": [
-          {
-            "type": "concept",
-            "caption": "Thirty cards. **Three** drawings.",
-            "say": "Look in these buckets. Ten rockets, all the same rocket. Ten robots, all the same robot. Somebody fed it one drawing over and over. Watch what it does with the crew's cards.",
-            "teacherNote": "Wait on this slide until somebody in the room says the bucket cards all look the same. That noticing is the whole step.",
-            "explainer": {
-              "term": "Ten copies, one drawing 🖨️",
-              "text": "Ten rockets in that bucket, and they are all the same rocket.",
-              "points": [
-                "A copy teaches nothing the first one did not already teach.",
-                "It would still ace a tray from the starter hand."
-              ],
-              "diagram": "blip-ten-copies"
-            }
-          },
-          {
-            "type": "concept",
-            "caption": "Full marks can be **bad** news.",
-            "say": "From now on, when a machine scores perfectly, your first question is not how clever is it. It is: what did you test it on?",
-            "teacherNote": "Give them the question in those words. They will use it for years.",
-            "explainer": {
-              "term": "Full marks, bad news ⚠️",
-              "text": "One drawing copied ten times aces its own tray and falls apart on anyone else's.",
-              "points": [
-                "A perfect self-score is the symptom, not the prize.",
-                "From now on: when a machine scores perfectly, ask what it was tested on."
-              ],
-              "diagram": "blip-memorizer"
-            }
-          }
-        ]
+        "k": 1
       }
     },
     {
-      "id": "quick-check",
-      "title": "Quick Check",
+      "id": "crew-check",
+      "title": "Crew Check",
       "stepType": "checkpoint",
       "estimatedMinutes": 3,
       "track": "core",
       "conceptIds": [
-        "generalization"
+        "generalization",
+        "accuracy-testing"
       ],
-      "instructions": "Answer the three questions.",
-      "teacherKey": {
-        "teaches": "A model trained on one hand knows one hand, and variety is what widens it."
-      },
+      "instructions": "Answer the 3 questions.",
       "stageType": "teach",
+      "teacherKey": {
+        "teaches": "Other hands test generalisation; a renamed copy is not new; a new style can land far from every example."
+      },
       "theory": {
-        "title": "Quick Check",
-        "body": "Three questions.",
+        "title": "Crew Check",
+        "body": "3 questions.",
         "beats": [
           {
             "type": "question",
-            "caption": "Why did it miss on the **crew's** drawings?",
-            "say": "Why did it miss?",
+            "caption": "What does an other-hands test use?",
             "concept": "generalization",
             "level": "recognize",
-            "objective": "Attribute the drop to a one-hand training set.",
+            "objective": "Q1. Key: Drawings by someone who did not teach Hatch.",
             "options": [
               {
-                "label": "It only ever saw drawings by one person",
-                "correct": true,
-                "feedback": "Yes. Yours."
+                "label": "The drawings Hatch was taught, again",
+                "feedback": "Those are familiar to Hatch. Other hands means drawings by someone else that Hatch never learned from.",
+                "misconception": "Retest the training data"
               },
               {
-                "label": "The crew draws badly",
-                "feedback": "The crew draws normally. The drop is real.",
-                "misconception": "blames the data for being real"
+                "label": "The same drawings in other colours",
+                "feedback": "Colour is not the point. Other hands means a different person drew them, in their own way.",
+                "misconception": "Style means colour"
               },
               {
-                "label": "It got tired",
-                "feedback": "It does not get tired, it matches.",
-                "misconception": "gives the machine a body"
+                "label": "Drawings you make with your other hand",
+                "feedback": "It means drawings by a different person, not by your left hand. Someone else's style is the test.",
+                "misconception": "Literal reading"
+              },
+              {
+                "label": "Other people's drawings, new to Hatch",
+                "feedback": "Yes. Other hands means somebody else drew them, in their own style, and Hatch never learned from them.",
+                "correct": true
               }
             ],
-            "reveal": "A model trained on one hand knows one hand.",
-            "teacherNote": "Do not accept the answer that the crew draws badly."
+            "reveal": "Drawings by someone who did not teach Hatch.",
+            "say": "What does an other-hands test use?",
+            "teacherNote": "Key: Drawings by someone who did not teach Hatch. Ask the child to point at the evidence on screen before you confirm."
           },
           {
             "type": "question",
-            "caption": "Ten **identical** drawings, or three very different ones?",
-            "say": "Which would you rather feed it?",
-            "concept": "generalization",
-            "level": "apply",
-            "objective": "Choose variety over volume.",
-            "options": [
-              {
-                "label": "The three different ones",
-                "correct": true,
-                "feedback": "Different examples cover more ground."
-              },
-              {
-                "label": "The ten identical ones, more is more",
-                "feedback": "Ten copies is one drawing, ten times.",
-                "misconception": "counts instead of judging"
-              },
-              {
-                "label": "Neither helps once it is trained",
-                "feedback": "Every new example changes what it matches against.",
-                "misconception": "thinks training is a one-off event"
-              }
-            ],
-            "reveal": "Three different examples beat ten copies, every time.",
-            "teacherNote": "They saw this happen on their own screen."
-          },
-          {
-            "type": "question",
-            "caption": "Every card right on **your** tray, misses on the **crew's**. What is that?",
-            "say": "What is it doing?",
+            "caption": "A copy of a teaching drawing gets a new name. Is it a new test drawing?",
             "concept": "generalization",
             "level": "reason",
-            "objective": "Recognise memorising from the gap between two trays.",
+            "objective": "Q2. Key: No; it is still the same drawing.",
             "options": [
               {
-                "label": "Remembering your drawings, not learning the shapes",
-                "correct": true,
-                "feedback": "That gap is the giveaway."
+                "label": "Only if it is saved on another day",
+                "feedback": "The day does not change the drawing. A copy stays a copy.",
+                "misconception": "Time makes it new"
               },
               {
-                "label": "Learning well, the crew tray is just unfair",
-                "feedback": "The crew tray is the real world.",
-                "misconception": "protects a good self-score"
+                "label": "No. It is still the same drawing",
+                "feedback": "Right. A new name changes nothing. Hatch learned from that drawing, so it is not a fair test.",
+                "correct": true
               },
               {
-                "label": "Broken, and needs starting again",
-                "feedback": "Nothing is broken. It learned exactly what you showed it.",
-                "misconception": "treats a data problem as a fault"
+                "label": "Yes. A new name makes it a new card",
+                "feedback": "The drawing is the same, so Hatch has already seen it. A new name does not make it new.",
+                "misconception": "Renaming makes it independent"
+              },
+              {
+                "label": "Yes, if someone else saves it",
+                "feedback": "Who saves it does not matter. It is still a drawing Hatch learned from.",
+                "misconception": "Saver makes it new"
               }
             ],
-            "reveal": "A gap between your tray and someone else's means memorising.",
-            "teacherNote": "They watched this one step ago: a bucket of thirty copies scored six of twelve on the crew tray, and the slide told them it would still get every card right on a tray drawn in their own hand."
+            "reveal": "No; it is still the same drawing.",
+            "say": "A copy of a teaching drawing gets a new name. Is it a new test drawing?",
+            "teacherNote": "Key: No; it is still the same drawing. Ask the child to point at the evidence on screen before you confirm."
+          },
+          {
+            "type": "question",
+            "caption": "Familiar drawings matched, but a new person's drawing did not. Why might that be?",
+            "concept": "generalization",
+            "level": "reason",
+            "objective": "Q3. Key: It may look different from every example.",
+            "options": [
+              {
+                "label": "Hatch got tired of new drawings",
+                "feedback": "Hatch does not get tired. It compares with its examples, and none of them was close to this style.",
+                "misconception": "Machines get tired"
+              },
+              {
+                "label": "The new person drew it wrongly",
+                "feedback": "There is no one right way to draw a robot. Hatch had no example close to this style.",
+                "misconception": "Blame the artist"
+              },
+              {
+                "label": "Hatch forgot its teaching examples",
+                "feedback": "Hatch keeps all its examples. This drawing was simply far from all of them.",
+                "misconception": "Machine forgets"
+              },
+              {
+                "label": "It looks unlike every taught example",
+                "feedback": "Yes. Hatch uses its closest example. If no example looks like this style, the closest one can be the wrong kind.",
+                "correct": true
+              }
+            ],
+            "reveal": "It may look different from every example.",
+            "say": "Familiar drawings matched, but a new person's drawing did not. Why might that be?",
+            "teacherNote": "Key: It may look different from every example. Ask the child to point at the evidence on screen before you confirm."
           }
         ]
       }
     },
     {
-      "id": "crew-ready",
-      "title": "Crew-Ready",
-      "stepType": "create",
+      "id": "make-sense",
+      "title": "Copies or Styles",
+      "stepType": "guided",
       "estimatedMinutes": 4,
       "track": "core",
-      "difficulty": "easy",
       "conceptIds": [
-        "generalization"
+        "generalization",
+        "accuracy-testing"
       ],
-      "instructions": "Your crew-ready Hatch sorts the drop. Check every card: Right or Wrong.",
-      "success": "You checked all six cards on new drawings and got every call right.",
-      "intendedSolution": "Compare each drawing with the bin Hatch chose, then tap Right or Wrong.",
-      "commonError": "Trusting it because it passed the crew tray earlier.",
-      "hints": [
-        "These are new drawings again. Passing one test does not make it right every time.",
-        "At least one card is in the wrong bin, and your own cards can add another. Check all six, and look at the drawing, not at the bars."
+      "instructions": "See what a new example can change, and what to recheck.",
+      "stageType": "teach",
+      "theory": {
+        "title": "Copies or Styles",
+        "body": "What one new example can change, and why to recheck a control.",
+        "beats": [
+          {
+            "type": "concept",
+            "say": "Ten more copies of a boxy robot add no round robot. More of one style does not bring a missing style.",
+            "teacherNote": "Connect back to L2's copies: more of the same is not variety.",
+            "explainer": {
+              "term": "More of one style ➕",
+              "text": "Copies add nothing new.",
+              "points": [
+                "Ten boxy robots.",
+                "Still no round one."
+              ],
+              "diagram": "hatch-copies-vs-forms"
+            }
+          },
+          {
+            "type": "concept",
+            "say": "Add one round robot example, and teach. Now the round test robot has a close example, so its nearest card changes to a robot.",
+            "teacherNote": "Show the nearest card changing. That is the whole mechanism.",
+            "explainer": {
+              "term": "One new example 🔄",
+              "text": "The nearest card can change.",
+              "points": [
+                "Add a round robot.",
+                "Teach, test again."
+              ],
+              "diagram": "hatch-nearest"
+            }
+          },
+          {
+            "type": "concept",
+            "say": "But a new example can also become the nearest card for a drawing that used to match. So a change can move other answers too.",
+            "teacherNote": "Side effects are possible: the new card might steal a drawing that was right before.",
+            "explainer": {
+              "term": "Side effects ↔️",
+              "text": "One change, other answers.",
+              "points": [
+                "Check what used to match."
+              ],
+              "diagram": "hatch-result-row"
+            }
+          },
+          {
+            "type": "concept",
+            "say": "So after a change, check the drawing that was missed AND one that matched before. Then try fresh drawings by other hands.",
+            "teacherNote": "This is the plan for My project: repair check with a control, then a separate fresh check.",
+            "explainer": {
+              "term": "Check both ✅",
+              "text": "The missed one and a control.",
+              "points": [
+                "Then fresh other hands."
+              ],
+              "diagram": "hatch-familiar-vs-fresh"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "new-artist-claim",
+      "title": "Check the Claim",
+      "stepType": "practice",
+      "estimatedMinutes": 5,
+      "track": "core",
+      "conceptIds": [
+        "generalization",
+        "accuracy-testing",
+        "debugging"
       ],
-      "teacherNote": "It handles other people's drawings now, and it still gets one wrong. Passing a test is not the same as never being wrong. That idea sets up the ghosts in Lesson 7.",
+      "instructions": "A practice report says it was tested on a new artist. Open where each drawing came from, swap the one that is not new, run again and fix the claim.",
       "stageType": "trainer",
+      "success": "The cropped teaching drawing is found and swapped, the practice Hatch is run again, and the honest claim is chosen.",
+      "intendedSolution": "Open each drawing's source. Mark the one cut from a teaching card. Swap it. Run again. Pick the practice-report claim with the new count.",
+      "commonError": "Keeping the higher score because it matched. It matched because Hatch learned from that drawing.",
+      "hints": [
+        "Where did each drawing come from?",
+        "A crop of a teaching card is not new."
+      ],
+      "teacherNote": "Everything here is prepared: My Hatch is not changed. The swap lowers the score from 2 of 3 to 1 of 3. That drop is the point: the leak made the test look better than it was.",
+      "teacherKey": {
+        "teaches": "A test drawing cut from a teaching card is not independent, even with a new name; replace it and report honestly."
+      },
+      "difficulty": "easy",
+      "theory": {
+        "title": "Check the Claim",
+        "body": "A practice report says it was tested on a new artist. Open where each drawing came from, swap the one that is not new, run again and fix the claim.",
+        "beats": [
+          {
+            "type": "demo",
+            "say": "This practice report says Hatch was tested on a new artist. Check where each drawing came from. If one was cut from a teaching card, swap it and run again.",
+            "teacherNote": "Practice Hatch only. My Hatch is not changed here.",
+            "explainer": {
+              "term": "Where did it come from? 🧾",
+              "text": "Check before you trust a claim.",
+              "points": [
+                "A crop is not new."
+              ],
+              "diagram": "hatch-test-not-teach"
+            }
+          }
+        ]
+      },
       "stageConfig": {
+        "owned": "provenance-fix",
         "classes": [
           {
             "id": "rocket",
-            "label": "Rockets",
+            "label": "Rocket",
             "emoji": "🚀"
           },
           {
             "id": "robot",
-            "label": "Robots",
+            "label": "Robot",
             "emoji": "🤖"
           },
           {
             "id": "donut",
-            "label": "Donuts",
+            "label": "Donut",
             "emoji": "🍩"
           }
         ],
-        "seedPack": "blip-l2-crate",
-        "conveyor": "blip-l4-conveyor",
-        "mode": "game",
-        "k": 1,
-        "allowDraw": false,
-        "gates": {
-          "finishRound": true,
-          "roundMin": 6
-        },
-        "carryDrawings": true
-      },
+        "k": 1
+      }
+    },
+    {
+      "id": "my-variety",
+      "title": "Fix a Missing Style",
+      "stepType": "create",
+      "estimatedMinutes": 7,
+      "track": "core",
+      "conceptIds": [
+        "generalization",
+        "accuracy-testing"
+      ],
+      "instructions": "If My Hatch missed a drawing by other hands, draw a DIFFERENT example of that style and teach it. Recheck the same drawings with a control, then a fresh other-hands check. If nothing was missed, say why no change is needed.",
+      "stageType": "trainer",
+      "success": "Either a different example taught, the same drawings rechecked with a control, and a fresh other-hands check saved; or a saved reason why no change was needed.",
+      "intendedSolution": "Pick the missed drawing. Draw a different example of that style, name it, add it, teach. Run the same drawings. Pick a control. Then a partner (or the town set) makes three fresh drawings.",
+      "commonError": "Teaching the test drawing itself, or adding more of a style Hatch already knows.",
+      "hints": [
+        "Teach a different drawing, never the test one.",
+        "Check one that matched before."
+      ],
+      "teacherNote": "If everything matched, keeping My Hatch unchanged with a reason is a real choice. A fresh check from the town set is reported as prepared drawings.",
+      "difficulty": "easy",
       "theory": {
-        "title": "Crew-Ready",
-        "body": "Good enough for someone who is not you.",
+        "title": "Fix a Missing Style",
+        "body": "If My Hatch missed a drawing by other hands, draw a DIFFERENT example of that style and teach it. Recheck the same drawings with a control, then a fresh other-hands check. If nothing was missed, say why no change is needed.",
         "beats": [
           {
-            "type": "concept",
-            "caption": "Six cards. **Nobody** here drew them.",
-            "say": "Six cards ride the belt, and not one was drawn here in the Lab. No lever, no tray. Hatch calls each card and you check it: Right or Wrong.",
-            "teacherNote": "Read the belt with them before the first tap: the slots along the top are the six cards, the bins below are where they land.",
+            "type": "demo",
+            "say": "Did My Hatch miss a drawing by other hands? Teach it a different example of that style, never the test drawing. Then check the same drawings, one control, and fresh ones.",
+            "teacherNote": "Partners swap roles for the fresh drawings: a new set, sealed before testing.",
             "explainer": {
-              "term": "The shift 📦",
-              "text": "Six cards from hands Hatch has never seen. No lever. Two buttons: Right and Wrong.",
+              "term": "Fill the gap 🧩",
+              "text": "A different example of that style.",
               "points": [
-                "Look at the card, look at the bin Hatch chose, then tap Right or Wrong.",
-                "The cards you drew are in there, so this shift is yours."
-              ]
-            }
-          },
-          {
-            "type": "concept",
-            "caption": "Crew-ready means **someone else** can use it.",
-            "say": "Name this version out loud: crew-ready. This morning Hatch worked for one person in the world. The one running this belt was built to work for people it has never met.",
-            "teacherNote": "This is the badge moment: Explorer. It is the first thing they have made that works for other people.",
-            "explainer": {
-              "term": "Crew-ready 🏷️",
-              "text": "A Hatch that only works for one person is no use to the crew.",
-              "points": [
-                "Passing your own tray was never the test.",
-                "Passing somebody else's is."
-              ]
+                "Recheck, control, then fresh."
+              ],
+              "diagram": "hatch-copies-vs-forms"
             }
           }
         ]
+      },
+      "stageConfig": {
+        "owned": "variety-fix",
+        "classes": [
+          {
+            "id": "rocket",
+            "label": "Rocket",
+            "emoji": "🚀"
+          },
+          {
+            "id": "robot",
+            "label": "Robot",
+            "emoji": "🤖"
+          },
+          {
+            "id": "donut",
+            "label": "Donut",
+            "emoji": "🍩"
+          }
+        ],
+        "k": 1
       }
     },
     {
       "id": "big-check",
-      "title": "Big Check",
+      "revision": "hatch-2026-10",
+      "title": "Ready to Explain",
       "stepType": "checkpoint",
-      "estimatedMinutes": 4,
+      "estimatedMinutes": 5,
       "track": "core",
       "conceptIds": [
-        "generalization"
+        "generalization",
+        "accuracy-testing"
       ],
-      "instructions": "Five questions.",
-      "teacherKey": {
-        "teaches": "A model that only passes the starter tray memorised examples instead of learning the shape."
-      },
+      "instructions": "Answer the 5 questions.",
       "stageType": "teach",
+      "teacherKey": {
+        "teaches": "Replace leaked test items; add missing variety with a different example; recheck controls; record unclear items; bound claims to what was tested."
+      },
       "theory": {
-        "title": "Big Check",
-        "body": "Five questions.",
+        "title": "Ready to Explain",
+        "body": "5 questions.",
         "beats": [
           {
             "type": "question",
-            "caption": "What does **new eyes** mean?",
-            "say": "What does new eyes mean?",
-            "concept": "generalization",
-            "level": "recognize",
-            "objective": "Define generalisation in the lesson's own words.",
-            "options": [
-              {
-                "label": "Working on drawings by people it has never seen",
-                "correct": true,
-                "feedback": "That is new eyes."
-              },
-              {
-                "label": "Getting every card on its own tray right",
-                "feedback": "That is the opposite, that is memory.",
-                "misconception": "equates a high score with generalisation"
-              },
-              {
-                "label": "Being trained on a lot of examples",
-                "feedback": "A lot of the same thing is still one thing.",
-                "misconception": "confuses volume with breadth"
-              }
-            ],
-            "reveal": "New eyes means it works on drawings from hands it never learned from.",
-            "teacherNote": "New eyes is the class's own word. Keep using it."
-          },
-          {
-            "type": "question",
-            "caption": "Every card right on **your** tray, misses on the **crew's**. Ship it?",
-            "say": "Would you ship it?",
+            "caption": "A report says it used a new artist, but one drawing is a crop of a teaching card. What needs fixing?",
             "concept": "generalization",
             "level": "apply",
-            "objective": "Refuse to ship on a self-score.",
+            "objective": "Q4. Key: Replace that drawing and correct the claim.",
             "options": [
               {
-                "label": "No, it only works for me",
-                "correct": true,
-                "feedback": "Right. It is not ready for anyone else."
+                "label": "Swap it, then fix the claim",
+                "feedback": "Yes. Replace it with an independent drawing, run again, and say only what was tested.",
+                "correct": true
               },
               {
-                "label": "Yes, it got every card on my tray right",
-                "feedback": "On the only test that did not count.",
-                "misconception": "ships on the flattering number"
+                "label": "Nothing, because it still matched",
+                "feedback": "It matched because Hatch learned from it. Swap it out and fix the claim.",
+                "misconception": "A match proves it is fine"
               },
               {
-                "label": "Yes, the crew can retrain it themselves",
-                "feedback": "They would be starting from nothing.",
-                "misconception": "offloads the problem"
+                "label": "Teach Hatch the cropped drawing too",
+                "feedback": "Teaching it makes the test even less fair. Swap it out and fix the claim.",
+                "misconception": "Teach the test item"
+              },
+              {
+                "label": "Hide the report and start over",
+                "feedback": "Hiding is not honest. Replace the one drawing, run again, and correct the claim.",
+                "misconception": "Hide bad results"
               }
             ],
-            "reveal": "If it only works on your own drawings, it is not finished.",
-            "teacherNote": "Point ahead: on Drop Day, real people will use it."
+            "reveal": "Replace that drawing and correct the claim.",
+            "say": "A report says it used a new artist, but one drawing is a crop of a teaching card. What needs fixing?",
+            "teacherNote": "Key: Replace that drawing and correct the claim. Ask the child to point at the evidence on screen before you confirm."
           },
           {
             "type": "question",
-            "caption": "What fixes a **memoriser**?",
-            "say": "What fixes it?",
+            "caption": "My Hatch keeps missing round robots. Which addition explores that missing style?",
             "concept": "generalization",
             "level": "apply",
-            "objective": "Select variety as the fix.",
+            "objective": "Q5. Key: A different round robot example, named Robot.",
             "options": [
               {
-                "label": "Feed it drawings that are different",
-                "correct": true,
-                "feedback": "Variety, not volume."
+                "label": "The round test drawing itself",
+                "feedback": "That would turn a test into teaching. Draw a different round robot.",
+                "misconception": "Teach the test item"
               },
               {
-                "label": "Feed it even more copies",
-                "feedback": "More of the same is still the same.",
-                "misconception": "responds to a variety problem with volume"
+                "label": "A round donut, because it is round",
+                "feedback": "A donut is not a robot. Add a round robot, named Robot.",
+                "misconception": "Shape word over meaning"
               },
               {
-                "label": "Test it more often",
-                "feedback": "Testing measures the problem, it does not fix it.",
-                "misconception": "confuses measuring with fixing"
+                "label": "A new round robot, named Robot",
+                "feedback": "Yes. A different example of the missing style gives Hatch something close to it.",
+                "correct": true
+              },
+              {
+                "label": "Ten more boxy robots",
+                "feedback": "More boxy robots add no round one. Add an example of the missing style.",
+                "misconception": "More of the same fixes it"
               }
             ],
-            "reveal": "You fix a memoriser by giving it something new to remember.",
-            "teacherNote": "They did exactly this on the memoriser step, and the score moved."
+            "reveal": "A different round robot example, named Robot.",
+            "say": "My Hatch keeps missing round robots. Which addition explores that missing style?",
+            "teacherNote": "Key: A different round robot example, named Robot. Ask the child to point at the evidence on screen before you confirm."
           },
           {
             "type": "question",
-            "caption": "A video filter works on your face but **nobody else's**. What happened?",
-            "say": "What happened there?",
+            "caption": "Why check a drawing that matched before your change?",
             "concept": "generalization",
             "level": "reason",
-            "objective": "Transfer the idea to a real product.",
+            "objective": "Q6. Key: A change can affect other answers too.",
             "options": [
               {
-                "label": "It was taught on faces like yours only",
-                "correct": true,
-                "feedback": "Same failure, bigger machine."
+                "label": "A change can move other answers too",
+                "feedback": "Right. A new example can become the closest card for other drawings, so check one that used to match.",
+                "correct": true
               },
               {
-                "label": "Other people's faces are harder",
-                "feedback": "Faces are faces. The training was narrow.",
-                "misconception": "blames the world instead of the data"
+                "label": "To make the score look bigger",
+                "feedback": "Checking is about finding side effects, not a bigger score.",
+                "misconception": "Checks are for show"
               },
               {
-                "label": "It needs a faster phone",
-                "feedback": "Speed is not the problem.",
-                "misconception": "reaches for hardware"
+                "label": "Because old drawings wear out over time",
+                "feedback": "Drawings do not wear out. A new example might change their closest card.",
+                "misconception": "Data wears out"
+              },
+              {
+                "label": "No need, since it matched already",
+                "feedback": "It matched before the change. A new example could change its answer, so check it.",
+                "misconception": "Past results are permanent"
               }
             ],
-            "reveal": "Every machine you meet has this problem. It only knows what it was shown.",
-            "teacherNote": "This really happens, and it leads into Lesson 6.",
+            "reveal": "A change can affect other answers too.",
+            "say": "Why check a drawing that matched before your change?",
+            "teacherNote": "Key: A change can affect other answers too. Ask the child to point at the evidence on screen before you confirm."
+          },
+          {
+            "type": "question",
+            "caption": "A partner's drawing could be a robot or a rocket. You are not sure. What do you do?",
+            "concept": "generalization",
+            "level": "apply",
+            "objective": "Q7. Key: Ask the artist, or record it as not sure.",
+            "options": [
+              {
+                "label": "Leave it out and tell nobody",
+                "feedback": "Hiding it is not honest. Ask the artist or record it as Not sure.",
+                "misconception": "Hide unclear items"
+              },
+              {
+                "label": "Count it as one of Hatch's misses",
+                "feedback": "A not-sure drawing is not a miss. Record it as Not sure, outside the score.",
+                "misconception": "Unclear means wrong"
+              },
+              {
+                "label": "Ask the artist, or record it unclear",
+                "feedback": "Yes. The artist knows what they meant. If you still cannot tell, record Not sure, outside the score.",
+                "correct": true
+              },
+              {
+                "label": "Use the name Hatch gave it",
+                "feedback": "Hatch's answer could be wrong. The artist decides what it is, or you record Not sure.",
+                "misconception": "AI output as truth"
+              }
+            ],
+            "reveal": "Ask the artist, or record it as not sure.",
+            "say": "A partner's drawing could be a robot or a rocket. You are not sure. What do you do?",
+            "teacherNote": "Key: Ask the artist, or record it as not sure. Ask the child to point at the evidence on screen before you confirm."
+          },
+          {
+            "type": "question",
+            "caption": "A voice app was tried by three new people and understood all three. What can its makers say?",
+            "concept": "generalization",
+            "level": "reason",
+            "objective": "Q8. Key: It understood those three people, not everyone.",
+            "options": [
+              {
+                "label": "It worked for the people tested",
+                "feedback": "Yes. Three people show it worked for them. Anyone else would need their own test.",
+                "correct": true
+              },
+              {
+                "label": "It now understands every person",
+                "feedback": "Three people cannot show everybody. Say what was tested: those three.",
+                "misconception": "Small sample proves all"
+              },
+              {
+                "label": "It will never make a mistake",
+                "feedback": "Three successes cannot rule out mistakes later. Say what was tested.",
+                "misconception": "Success means perfect"
+              },
+              {
+                "label": "Those three people must speak well",
+                "feedback": "That is a guess about the people. The test shows the app understood those three.",
+                "misconception": "Blame or credit the person"
+              }
+            ],
+            "reveal": "It understood those three people, not everyone.",
+            "say": "A voice app was tried by three new people and understood all three. What can its makers say?",
+            "teacherNote": "Key: It understood those three people, not everyone. Ask the child to point at the evidence on screen before you confirm.",
             "transfer": true
-          },
-          {
-            "type": "question",
-            "caption": "Best test tray you could build?",
-            "say": "What is the best tray?",
-            "concept": "generalization",
-            "level": "reason",
-            "objective": "Design a valid test set.",
-            "options": [
-              {
-                "label": "Drawings by lots of different people, none fed in",
-                "correct": true,
-                "feedback": "Wide and unseen. That is the one."
-              },
-              {
-                "label": "Lots of your own drawings, none fed in",
-                "feedback": "Unseen, but all one hand.",
-                "misconception": "gets unseen right and breadth wrong"
-              },
-              {
-                "label": "Every card in your buckets",
-                "feedback": "Those are the answers you already gave it.",
-                "misconception": "reuses training data"
-              }
-            ],
-            "reveal": "Unseen AND from many hands. Either one alone is not enough.",
-            "teacherNote": "The answer has two parts: unseen cards, and cards from many hands. Make them say both."
           }
         ]
       }
     },
     {
       "id": "what-we-learned",
+      "revision": "hatch-2026-10",
       "title": "What We Learned",
       "stepType": "reflect",
-      "estimatedMinutes": 2,
+      "estimatedMinutes": 3,
       "track": "core",
       "conceptIds": [
-        "generalization"
+        "generalization",
+        "accuracy-testing"
       ],
-      "facets": [
-        "tested-on-what"
-      ],
-      "instructions": "Say it back.",
+      "instructions": "Look back at what you saved today.",
       "stageType": "teach",
       "theory": {
         "title": "What We Learned",
-        "body": "Remembering is not learning.",
+        "body": "What you learned, from your own saved work.",
         "beats": [
           {
+            "type": "celebrate",
+            "say": "Drawings from other hands went through My Hatch today, and you know exactly how it did on them.",
+            "teacherNote": "Pause on the picture. No new idea here: this is the payoff for the work they did.",
+            "caption": "Tested on **other hands**.",
+            "image": "/tiny/blip/hatch-l4-payoff.jpg",
+            "imageDescription": "The crew and Hatch sort drawings in three different styles into the right trays."
+          },
+          {
             "type": "recap",
-            "caption": "Remembering is **not** learning.",
-            "say": "A Hatch that gets every card right on cards it has already seen has remembered them. Hatch that does well on drawings by strangers has learned something. Only one of those is worth having.",
-            "teacherNote": "Screens off.",
+            "say": "Will Hatch work on somebody else's drawings? Here is what your saved test shows.",
+            "teacherNote": "This picture reads the child's own saved work. If it says nothing is saved, that is true on this device: do not fill it in for them.",
             "explainer": {
-              "term": "Remembering is not learning 🧠",
-              "text": "One of those is worth having. The other just looks like it.",
+              "term": "Your saved evidence 📋",
+              "text": "Will it work on other hands?",
               "points": [
-                "Every card right on cards it has seen means memory.",
-                "Good marks on drawings by strangers mean it learned the idea."
+                "Read from your saved work, not made up."
               ],
-              "diagram": "blip-memorizer"
+              "diagram": "hatch-my-evidence"
             }
           },
           {
             "type": "concept",
-            "caption": "Ask what it was **tested** on.",
-            "say": "Whenever anybody tells you a machine is right almost every time, you now know the only question that matters. Tested on what? Drawn by who? The filter that finds your face was tested on faces. Whose faces?",
-            "teacherNote": "This is the most useful habit in the module, and it works outside class too. Say it twice.",
+            "say": "You can explain why other hands are a fairer check, test with drawings named before Hatch answers, and back up a claim with only what you tested.",
+            "teacherNote": "Each line names something they DID in this lesson. Ask one child to point at the step where they did it.",
             "explainer": {
-              "term": "The question to keep ❓",
-              "text": "Whenever somebody says a machine is right almost every time:",
+              "term": "You can now ✅",
+              "text": "Three things you did, not just heard.",
               "points": [
-                "Tested on what? Drawn by who?",
-                "The filter that finds your face was tested on faces. Whose?",
-                "Those two questions are most of what you learned today."
+                "Explain: why other hands matter.",
+                "Check: drawings named first.",
+                "Claim: only what you tested."
               ],
-              "diagram": "blip-same-machine-tested-on-whom"
+              "diagram": "hatch-capabilities"
             }
-          }
-        ]
-      }
-    },
-    {
-      "id": "done",
-      "title": "New Eyes",
-      "stepType": "celebrate",
-      "estimatedMinutes": 1,
-      "track": "core",
-      "conceptIds": [
-        "generalization"
-      ],
-      "instructions": "You built one that works for other people.",
-      "stageType": "teach",
-      "theory": {
-        "title": "New Eyes",
-        "body": "Good for someone who is not you.",
-        "beats": [
-          {
-            "type": "celebrate",
-            "caption": "It works for **strangers** now.",
-            "say": "This morning it worked for one person. Now it handles Vik's cards, and Juno's, and Bo's, and a whole beltful from people nobody here has ever met.",
-            "teacherNote": "Badge: Explorer.",
-            "image": "/tiny/blip/l4-badge-eyes.jpg",
-            "imageDescription": "The fourth socket lighting while unfamiliar drawings sit sorted around it. Mood: ready for other people."
           },
           {
-            "type": "cliffhanger",
-            "caption": "Those were **honest** mistakes.",
-            "say": "Everything that went wrong today was an accident. Nobody was trying to break Hatch. Tomorrow, somebody is.",
-            "teacherNote": "SlopWorks arrives in Lesson 5. BEFORE THEN, the CHILDREN make these, not you: every table needs three labelled piles of about twenty drawn cards, plus five unlabelled test cards kept aside as a tray. Lesson 5's sabotage game takes ten minutes and cannot start without them, and there is no time to draw them on the day. If today finishes early, use the spare minutes for this.",
-            "image": "/tiny/blip/l4-crew-ready.jpg",
-            "imageDescription": "The robot sorting for a small ring of watching children. Mood: trusted by strangers, and unaware of what is coming."
+            "type": "recap",
+            "say": "Next time, someone tries to break Hatch on purpose. Here is a line for someone at home.",
+            "teacherNote": "The home line is built only from recorded work. If a part is still to do, it says so.",
+            "explainer": {
+              "term": "Next: break and repair 🛠️",
+              "text": "A line for someone at home, from your saved work.",
+              "points": [
+                "It says only what you really did."
+              ],
+              "diagram": "hatch-parent-line"
+            }
           }
         ]
       }

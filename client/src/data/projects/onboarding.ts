@@ -280,27 +280,27 @@ const BLIP_L4: Onboarding = {
   slides: BLIP_L4_SLIDES,
   chips: BLIP_L4_CONCEPT_CHIPS,
   titleEmoji: "👀",
-  kicker: "Does it work for people who draw nothing like you?",
-  storyLabel: "Swap Day",
-  ctaLabel: "Make your call 👀",
+  kicker: "Will it work on somebody else's drawings?",
+  storyLabel: "New Eyes",
+  ctaLabel: "Find out 👀",
 };
 
 const BLIP_L5: Onboarding = {
   slides: BLIP_L5_SLIDES,
   chips: BLIP_L5_CONCEPT_CHIPS,
   titleEmoji: "🕵️",
-  kicker: "Nobody touched Hatch, only what it eats",
-  storyLabel: "Overnight",
-  ctaLabel: "Find the poison 🕵️",
+  kicker: "Break a practice copy, never My Hatch",
+  storyLabel: "Break and Repair",
+  ctaLabel: "Find out 🛠️",
 };
 
 const BLIP_L6: Onboarding = {
   slides: BLIP_L6_SLIDES,
   chips: BLIP_L6_CONCEPT_CHIPS,
   titleEmoji: "⚖️",
-  kicker: "Every shelf is equal, and it is still unfair",
-  storyLabel: "The Wrong Bin",
-  ctaLabel: "Read the census 📋",
+  kicker: "Score each style on its own",
+  storyLabel: "Who Is Missing?",
+  ctaLabel: "Find out ⚖️",
 };
 
 const BLIP_L7: Onboarding = {

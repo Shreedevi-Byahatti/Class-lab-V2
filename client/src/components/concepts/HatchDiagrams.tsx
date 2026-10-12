@@ -489,6 +489,50 @@ function evidenceFor(world: HatchWorld, lessonId: string): Evidence {
     lines.push(aside.length ? `You set ${aside.length} aside: "${aside[0].excludeReason ?? "no reason saved"}".` : "Nothing set aside yet.");
     lines.push(v ? `Taught as version ${v}${crew ? ", with crew cards marked." : "."}` : "Not taught yet.");
     parent.push(`Today your child chose which drawings to teach`, `and set ${aside.length} aside with a reason${crew ? " (some cards came from the crew)." : "."}`);
+  } else if (lessonId === "blip-l6-unfair") {
+    // Per-style results from the saved audit; prepared cases named as practice.
+    const lab = (kind: string) => world.labs.filter((x) => x.lessonId === lessonId && x.kind === kind).slice(-1)[0]?.data as Record<string, unknown> | undefined;
+    const audit = lab("style-audit-note") as { before: Record<string, { m: number; t: number }>; after: Record<string, { m: number; t: number }> | null; gap: boolean; note: string } | undefined;
+    const kase = lab("style-case") as { weaker: string } | undefined;
+    const dash = lab("dashboard-fix") as unknown;
+    if (!audit) return { lines: ["No style audit saved on this screen yet."], thumbs: [], empty: true, parent: ["No saved work to describe yet."] };
+    const fmt = (o: Record<string, { m: number; t: number }>) => Object.entries(o).map(([g, s]) => `${g === "boxy" ? "boxy" : "round"} ${s.m} of ${s.t}`).join(", ");
+    lines.push(`My Hatch on the style tray: ${fmt(audit.before)}.`);
+    lines.push(audit.after ? `After your example, same tray: ${fmt(audit.after)}.` : "No gap seen on these drawings.");
+    lines.push(`Practice: ${kase ? `${kase.weaker === "boxy" ? "boxy" : "round"} robots missed` : "case not done"}${dash ? "; dashboard fixed." : "."}`);
+    parent.push(`Today your child scored each drawing style on its own:`, `${fmt(audit.after ?? audit.before)}, on these drawings.`);
+    return { lines, thumbs: [], empty: false, parent };
+  } else if (lessonId === "blip-l5-break-it") {
+    // Everything here is a practice copy; the lines say so and read only labs facts.
+    const lab = (kind: string) => world.labs.filter((x) => x.lessonId === lessonId && x.kind === kind).slice(-1)[0]?.data as Record<string, unknown> | undefined;
+    const sab = lab("sabotage") as { damaged: { from: string; to: string }; before: { got: string }[]; after: { got: string }[] } | undefined;
+    const rep = lab("sabotage-report") as { reason: string; copyFate: string; watchOut: string; myHatch: { sameAsCopy: boolean } } | undefined;
+    const junk = lab("junk-fix") as { after: { check: string } } | undefined;
+    if (!sab) return { lines: ["No practice copy broken on this screen yet."], thumbs: [], empty: true, parent: ["No saved work to describe yet."] };
+    const changed = sab.after.filter((a, i) => a.got !== sab.before[i].got).length;
+    // Short lines: these SVG text lines do not wrap (a long one ran off the card).
+    lines.push(`Practice copy: a ${NAME[sab.damaged.from] ?? sab.damaged.from} card renamed ${NAME[sab.damaged.to] ?? sab.damaged.to}.`);
+    lines.push(changed ? `${changed} test answer${changed === 1 ? "" : "s"} changed.` : "No test answer changed.");
+    lines.push(junk ? `Junk removed: the rocket reads ${NAME[junk.after.check] ?? junk.after.check}.` : "Junk repair: not done yet.");
+    lines.push(rep ? `Copy ${rep.copyFate === "discard" ? "discarded" : "kept"}. My Hatch ${rep.myHatch.sameAsCopy ? "unchanged" : "never touched by it"}.` : "Report: not saved yet.");
+    parent.push(`Today your child broke a PRACTICE copy on purpose:`, `${changed ? `${changed} answer${changed === 1 ? "" : "s"} changed` : "no answer changed"}${rep ? `, and they noted "${rep.watchOut}".` : "."}`);
+    return { lines, thumbs: [], empty: false, parent };
+  } else if (lessonId === "blip-l4-new-eyes") {
+    // Whose drawings, always: a partner (pseudonym) or the prepared town set.
+    const setOf = (r: (typeof runsHere)[number]) => world.testSets.find((s) => s.id === r.testSetId);
+    const check = runsHere.filter((r) => setOf(r)?.role === "check");
+    const fresh = runsHere.filter((r) => setOf(r)?.role === "fresh");
+    if (!check.length) return { lines: ["No other-hands test saved on this screen yet."], thumbs: [], empty: true, parent: ["No saved test to describe yet."] };
+    const who = (r: (typeof runsHere)[number]) => (setOf(r)?.name.split(": ")[1] ?? "another artist");
+    const first = hatchReport(world, check[0].id)!;
+    const last = hatchReport(world, check[check.length - 1].id)!;
+    const fr = fresh.length ? hatchReport(world, fresh[fresh.length - 1].id) : null;
+    const town = who(check[0]) === "the town set";
+    lines.push(`${town ? "The town set (prepared)" : who(check[0])}: ${first.matched} out of ${first.tested} matched on version ${modelNumber(world, check[0].modelId)}.`);
+    if (check.length > 1 && last.modelVersion !== first.modelVersion) lines.push(`After your change, version ${modelNumber(world, check[check.length - 1].modelId)}: ${last.matched} out of ${last.tested} (a repair check).`);
+    lines.push(fr ? `Fresh other-hands check: ${fr.matched} out of ${fr.tested}${fr.claim === "fresh" ? "." : " (prepared, not a fresh test)."}` : "Fresh other-hands check: not done.");
+    parent.push(`Today your child tested My Hatch on ${town ? "prepared town drawings" : "a partner's drawings"}:`, `${first.matched} out of ${first.tested} matched${fr ? `, then ${fr.matched} out of ${fr.tested} on new ones.` : "."}`);
+    return { lines, thumbs: [...new Set(check.flatMap((r) => r.items.map((i) => i.cardId)))].map((id) => world.cards.get(id)?.b64 ?? "").filter(Boolean).slice(0, 6), empty: false, parent };
   } else {
     const check = runsHere.filter((r) => world.testSets.find((s) => s.id === r.testSetId)?.role === "check");
     const fresh = runsHere.filter((r) => world.testSets.find((s) => s.id === r.testSetId)?.role === "fresh");
@@ -512,7 +556,7 @@ function MyEvidence({ projectId }: { projectId?: string }) {
     <D h={206}>
       <HatchBot x={14} y={20} mood={ev.empty ? "blank" : "happy"} s={0.9} />
       {ev.thumbs.map((b, i) => <SvgThumb key={i} x={86 + i * 60} y={16} s={48} b64={b} />)}
-      {!ev.thumbs.length && <text x={90} y={46} fontSize={11.5} fontWeight="700" fill={MUTED}>(your saved cards appear here)</text>}
+      {!ev.thumbs.length && ev.empty && <text x={90} y={46} fontSize={11.5} fontWeight="700" fill={MUTED}>(your saved cards appear here)</text>}
       <Lines x={20} y={104} lines={ev.lines} fs={15} color={ev.empty ? MUTED : INK} />
     </D>
   );

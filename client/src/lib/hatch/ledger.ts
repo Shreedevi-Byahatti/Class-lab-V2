@@ -12,6 +12,7 @@
 import { cardHash } from "./hash";
 import { collectionFingerprint, type HatchWorld } from "./fold";
 import {
+  HATCH_ARTISTS,
   HATCH_ENGINE,
   HATCH_MAX_LEARNER_CARDS,
   type HatchCard,
@@ -52,6 +53,8 @@ export type NewHatchCard = {
   pack?: HatchCard["pack"];
   originId?: string;
   legacy?: true;
+  artist?: HatchCard["artist"];
+  style?: string;
 };
 
 export function addHatchCard(l: HatchLedger, world: HatchWorld, card: NewHatchCard, now = Date.now()): HatchResult<{ id: string }> {
@@ -65,6 +68,8 @@ export function addHatchCard(l: HatchLedger, world: HatchWorld, card: NewHatchCa
   if (collection === "my-hatch" && card.intent === "test" && world.teaching.some((c) => c.contentHash === contentHash)) {
     return { ok: false, reason: "That drawing is already a teaching card, so it cannot be a fair test." };
   }
+  if (card.artist !== undefined && !(HATCH_ARTISTS as readonly string[]).includes(card.artist)) return { ok: false, reason: "Choose who drew it from the list." };
+  if (card.style !== undefined && !/^[a-z][a-z -]{0,23}$/.test(card.style)) return { ok: false, reason: "That style name is not one of the lesson's groups." };
   const { seq, id } = nextId(l, "c", now);
   const originId = card.originId ?? (card.pack ? `pack:${card.pack.id}:${card.pack.cardId}` : card.legacy ? `legacy:${contentHash}` : id);
   const out: HatchCard = {
@@ -73,6 +78,8 @@ export function addHatchCard(l: HatchLedger, world: HatchWorld, card: NewHatchCa
     label: card.label, b64: card.b64, originId, contentHash,
     ...(card.pack ? { pack: card.pack } : {}),
     ...(card.legacy ? { legacy: true as const } : {}),
+    ...(card.artist ? { artist: card.artist } : {}),
+    ...(card.style ? { style: card.style } : {}),
   };
   return { ok: true, id, ledger: { ...l, seq, cards: [...l.cards, out] } };
 }

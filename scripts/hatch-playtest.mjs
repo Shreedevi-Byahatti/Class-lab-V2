@@ -472,8 +472,174 @@ if (await tid(p, "hb-control-0").count()) await press(p, "hb-control-0"); else a
 check("R2 old record · one new control decision reopens it", await doors(p), { board: true, rail: true });
 check("R2 old record · XP unchanged", await xpNow(), xpC);
 
+// ── L4 New Eyes (batch 3) ──
+const L4P = "blip-l4-new-eyes";
+await open(p, L4P);
+await board(p, "other-hands");
+check("L4 other hands · nothing saved yet: both doors closed", await doors(p), { board: false, rail: false });
+await shot(p, L4P, "other-hands", "look");
+await press(p, "hb-oh-artist-partner-1");
+await draw(p, "hb-oh-pad", "rocket", 0.23); await press(p, "hb-oh-name-rocket"); await press(p, "hb-oh-reserve");
+await draw(p, "hb-oh-pad", "rocket", 0.25); await press(p, "hb-oh-name-rocket"); await press(p, "hb-oh-reserve");
+check("L4 other hands · one of each: a second rocket is refused", /One of each/.test(await p.locator(".hb-board").innerText()), true);
+await p.getByRole("button", { name: /Clear/ }).last().click();
+await draw(p, "hb-oh-pad", "robot", 0.34); await press(p, "hb-oh-name-robot"); await press(p, "hb-oh-reserve");
+await draw(p, "hb-oh-pad", "donut", 0.36); await press(p, "hb-oh-name-donut"); await press(p, "hb-oh-reserve");
+await press(p, "hb-oh-seal");
+await press(p, "hb-guess-2"); await press(p, "hb-run-btn");
+await judgeAll(p, { wrongFirst: true });
+await shot(p, L4P, "other-hands", "judging");
+await press(p, "hb-save-run");
+check("L4 other hands · saved: both doors open", await doors(p), { board: true, rail: true });
+check("L4 other hands · the report names whose drawings they were", /Partner 1/.test(await text(p, "hb-report")), true);
+await p.waitForTimeout(700);
+check("L4 other hands · every test card carries the pseudonym, no real name", await p.evaluate(() => JSON.parse(localStorage.getItem("class-lab-v1")).state.projects["blip-l4-new-eyes"].hatch.cards.filter((c) => c.intent === "test").map((c) => c.artist)), ["partner-1", "partner-1", "partner-1"]);
+await shot(p, L4P, "other-hands", "check-saved");
+
+await board(p, "new-artist-claim");
+for (const i of [0, 1, 2]) await press(p, `hb-prov-open-${i}`);
+await press(p, "hb-prov-pick-0");
+check("L4 provenance · a drawing by the new artist is not the leak", /drawn by the new artist/.test(await p.locator(".hb-board").innerText()), true);
+await shot(p, L4P, "new-artist-claim", "wrong-pick");
+await press(p, "hb-prov-pick-1"); await press(p, "hb-prov-replace"); await press(p, "hb-prov-rerun");
+await press(p, "hb-prov-claim-keep");
+check("L4 provenance · keeping the old score is refused", { board: (await doors(p)).board, why: /not a new artist's drawing/.test(await p.locator(".hb-board").innerText()) }, { board: false, why: true });
+await press(p, "hb-prov-claim-honest");
+check("L4 provenance · honest claim saved: both doors open, score 2 to 1 of 3", { doors: await doors(p), score: /from 2 of 3 to 1 of 3/.test(await p.locator(".hb-board").innerText()) }, { doors: { board: true, rail: true }, score: true });
+await shot(p, L4P, "new-artist-claim", "check-saved");
+
+await board(p, "my-variety");
+if (await tid(p, "hb-vf-weak").count()) {
+  const weakText = await tid(p, "hb-vf-weak").innerText();
+  const kind = (/It is (\w+)/.exec(weakText)?.[1] ?? "Robot").toLowerCase();
+  note(`L4 variety: a miss, ${weakText.replace(/\n/g, " ")}`);
+  await press(p, "hb-vf-weak");
+  await draw(p, "hb-teach-pad", kind, 0.27); await press(p, `hb-teach-name-${kind}`); await press(p, "hb-add"); await press(p, "hb-teach");
+  await press(p, "hb-run-btn"); await judgeAll(p); await press(p, "hb-save-run");
+  check("L4 variety · the same drawings rerun: not done without a control and a fresh check", (await doors(p)).board, false);
+  if (await tid(p, "hb-vf-control-0").count()) await press(p, "hb-vf-control-0");
+  else if (await tid(p, "hb-vf-control-1").count()) await press(p, "hb-vf-control-1");
+  else if (await tid(p, "hb-vf-control-2").count()) await press(p, "hb-vf-control-2");
+  else await press(p, "hb-vf-control-none");
+  await press(p, "hb-vf-fresh-artist-partner-2");
+  for (const [k, w] of [["rocket", 0.29], ["robot", 0.31], ["donut", 0.24]]) { await draw(p, "hb-vf-fresh-pad", k, w); await press(p, `hb-vf-fresh-name-${k}`); await press(p, "hb-vf-fresh-reserve"); }
+  await press(p, "hb-vf-fresh-seal"); await press(p, "hb-run-btn"); await judgeAll(p); await press(p, "hb-save-run");
+} else {
+  note("L4 variety: nothing missed, keep path");
+  await press(p, "hb-vf-why-0");
+}
+check("L4 variety · saved: both doors open", await doors(p), { board: true, rail: true });
+await shot(p, L4P, "my-variety", "check-saved");
+const q4 = (await quiz(p, L4P, "crew-check")) + (await quiz(p, L4P, "big-check"));
+check("L4 quizzes · every question answered wrong then right", q4, 8);
+await step(p, "what-we-learned"); await p.waitForTimeout(500);
+await p.locator("main").locator("button", { hasText: /^Next →$/ }).first().click(); await p.waitForTimeout(600);
+check("L4 recap · the evidence names whose drawings were tested", /Partner 1/.test(await p.locator("main").innerText()), true);
+await shot(p, L4P, "what-we-learned", "evidence");
+
+// ── L5 Break and Repair (batch 3) ──
+const L5P = "blip-l5-break-it";
+const myHatchNow = async () => p.evaluate(() => { const st = JSON.parse(localStorage.getItem("class-lab-v1")).state.projects; return Object.values(st).flatMap((x) => x.hatch?.models ?? []).map((m) => m.id).sort().join(","); });
+await p.waitForTimeout(700);
+const modelsBefore = await myHatchNow();
+await open(p, L5P);
+await board(p, "sandbox-sabotage");
+check("L5 sabotage · nothing saved yet: both doors closed", await doors(p), { board: false, rail: false });
+await press(p, "hb-sab-copy");
+await p.locator('[data-testid="hb-sab-shelf"] .hb-card').first().click();
+const toBtn = p.locator('[data-testid^="hb-sab-to-"]').first();
+await toBtn.click();
+await press(p, "hb-sab-guess-0");
+await shot(p, L5P, "sandbox-sabotage", "predicting");
+await press(p, "hb-sab-run");
+check("L5 sabotage · before/after saved: both doors open", await doors(p), { board: true, rail: true });
+note(`L5 sabotage: ${(await text(p, "hb-sab-result")).split("\n")[0]}`);
+await shot(p, L5P, "sandbox-sabotage", "check-saved");
+await p.waitForTimeout(700);
+check("L5 sabotage · My Hatch has no new model: only the copy changed", await myHatchNow(), modelsBefore);
+
+await board(p, "junk-fault");
+await press(p, "hb-junk-show");
+await press(p, "hb-junk-rename");
+check("L5 junk · renaming the junk to Rocket is refused, even though it would flip the answer", { board: (await doors(p)).board, why: /hides the problem/.test(await p.locator(".hb-board").innerText()) }, { board: false, why: true });
+await shot(p, L5P, "junk-fault", "wrong-fix");
+await press(p, "hb-junk-remove"); await press(p, "hb-junk-teach"); await press(p, "hb-junk-save");
+check("L5 junk · junk out, check and control run: both doors open", await doors(p), { board: true, rail: true });
+check("L5 junk · the rocket now reads Rocket, the control still Robot", /reads Rocket.*still reads Robot/.test(await p.locator(".hb-board").innerText()), true);
+await shot(p, L5P, "junk-fault", "check-saved");
+
+await board(p, "sabotage-report");
+await press(p, "hb-rep5-repair");
+const whyIds = await p.locator('[data-testid^="hb-rep5-why-"]').evaluateAll((els) => els.map((e) => e.getAttribute("data-testid")));
+const wrongWhy = whyIds.find((id) => /tired|bad/.test(id));
+await press(p, wrongWhy);
+check("L5 report · a reason that does not fit the rows blocks Save", await tid(p, "hb-rep5-save").isDisabled(), true);
+await press(p, whyIds.find((id) => /travel|far/.test(id)));
+await press(p, "hb-rep5-discard"); await press(p, "hb-rep5-watch-0");
+await shot(p, L5P, "sabotage-report", "before-save");
+await press(p, "hb-rep5-save");
+check("L5 report · saved with three rows and an explicit copy decision: both doors open", await doors(p), { board: true, rail: true });
+await p.waitForTimeout(700);
+check("L5 report · My Hatch still has no new model after the whole lesson", await myHatchNow(), modelsBefore);
+await shot(p, L5P, "sabotage-report", "check-saved");
+const q5 = (await quiz(p, L5P, "crew-check")) + (await quiz(p, L5P, "big-check"));
+check("L5 quizzes · every question answered wrong then right", q5, 8);
+await step(p, "what-we-learned"); await p.waitForTimeout(500);
+await p.locator("main").locator("button", { hasText: /^Next →$/ }).first().click(); await p.waitForTimeout(600);
+check("L5 recap · the evidence says it was a PRACTICE copy", /Practice copy/.test(await p.locator("main").innerText()), true);
+await shot(p, L5P, "what-we-learned", "evidence");
+
+// ── L6 Who Is Missing? (batch 3) ──
+const L6P = "blip-l6-unfair";
+await open(p, L6P);
+await board(p, "style-case");
+check("L6 case · the groups are equal and the scores differ", /boxy robots: 2 out of 4 matched/.test(await text(p, "hb-case-groups")) && /round robots: 4 out of 4 matched/.test(await text(p, "hb-case-groups")), true);
+await press(p, "hb-case-pick-round");
+check("L6 case · the better-served style is not accepted", /that one did better/.test(await p.locator(".hb-board").innerText()), true);
+await press(p, "hb-case-pick-boxy");
+await press(p, "hb-case-add-round");
+check("L6 case · adding to the biggest pile is refused", (await doors(p)).board, false);
+await shot(p, L6P, "style-case", "wrong-add");
+await press(p, "hb-case-add-boxy");
+check("L6 case · weaker style + missing example: both doors open", await doors(p), { board: true, rail: true });
+await shot(p, L6P, "style-case", "check-saved");
+
+await board(p, "style-audit");
+await press(p, "hb-audit-tray");
+await press(p, "hb-run-btn"); await judgeAll(p); await press(p, "hb-save-run");
+const auditText = await text(p, "hb-audit-groups");
+note(`L6 audit: ${auditText.split("\n")[0]}`);
+if (await tid(p, "hb-teach-panel").count()) {
+  const weakBoxy = /boxy robots did worse|Boxy robots did worse/i.test(await p.locator(".hb-board").innerText());
+  await draw(p, "hb-teach-pad", "robot", weakBoxy ? 0.02 : 0.12); await press(p, "hb-teach-name-robot"); await press(p, "hb-add"); await press(p, "hb-teach");
+  await press(p, "hb-run-btn"); await judgeAll(p); await press(p, "hb-save-run");
+}
+await press(p, "hb-audit-note-person");
+check("L6 audit · a note about a person or everyone is refused", (await doors(p)).board, false);
+await press(p, "hb-audit-note-these");
+check("L6 audit · 'on these drawings' saved: both doors open", await doors(p), { board: true, rail: true });
+await shot(p, L6P, "style-audit", "check-saved");
+
+await board(p, "denominator-dashboard");
+await press(p, "hb-dash-open");
+await press(p, "hb-dash-first-equal");
+check("L6 dashboard · 'equally good' from matched counts alone is refused", /not the same as two right out of four/.test(await p.locator(".hb-board").innerText()), true);
+await shot(p, L6P, "denominator-dashboard", "wrong-conclusion");
+await press(p, "hb-dash-first-not-equal"); await press(p, "hb-dash-recheck");
+await press(p, "hb-dash-second-always");
+check("L6 dashboard · 'always' from eight drawings is refused", (await doors(p)).board, false);
+await press(p, "hb-dash-second-honest");
+check("L6 dashboard · honest equal-group conclusion saved: both doors open", await doors(p), { board: true, rail: true });
+await shot(p, L6P, "denominator-dashboard", "check-saved");
+const q6 = (await quiz(p, L6P, "crew-check")) + (await quiz(p, L6P, "big-check"));
+check("L6 quizzes · every question answered wrong then right", q6, 8);
+await step(p, "what-we-learned"); await p.waitForTimeout(500);
+await p.locator("main").locator("button", { hasText: /^Next →$/ }).first().click(); await p.waitForTimeout(600);
+check("L6 recap · the evidence gives each style's score on these drawings", /style tray: boxy \d of 3, round \d of 3/.test(await p.locator("main").innerText()), true);
+await shot(p, L6P, "what-we-learned", "evidence");
+
 // ══ PASS 2 · replay every board at the other sizes (reload state) ══════════
-const BOARDS = { "blip-l1-hatch": ["lab-hatch", "fix-the-name", "my-hatch"], "blip-l2-feed-it": ["lab-queue", "find-the-copy", "my-collection"], "blip-l3-train-test": ["fair-test", "two-versions", "fix-the-report"] };
+const BOARDS = { "blip-l1-hatch": ["lab-hatch", "fix-the-name", "my-hatch"], "blip-l2-feed-it": ["lab-queue", "find-the-copy", "my-collection"], "blip-l3-train-test": ["fair-test", "two-versions", "fix-the-report"], "blip-l4-new-eyes": ["other-hands", "new-artist-claim", "my-variety"], "blip-l5-break-it": ["sandbox-sabotage", "junk-fault", "sabotage-report"], "blip-l6-unfair": ["style-case", "style-audit", "denominator-dashboard"] };
 // SKIP_REPLAY=1 skips only this pass, for quick iteration; evidence runs use the full suite.
 if (process.env.SKIP_REPLAY) note("SKIP_REPLAY: viewport replays NOT run");
 for (const [w, h] of process.env.SKIP_REPLAY ? [] : [[1024, 768], [1180, 820], [900, 700]]) {
@@ -494,7 +660,15 @@ for (const [w, h] of process.env.SKIP_REPLAY ? [] : [[1024, 768], [1180, 820], [
       }
       const over = await p.locator(".hb-root").evaluate((r) => r.scrollWidth > r.clientWidth);
       const visible = await tid(p, "hatch-stage").isVisible();
-      check(`${vp} ${lesson.replace("blip-", "")}/${s} · saved state replays on screen, no sideways scroll`, { saved: (await doors(p)).board, over, visible }, { saved: true, over: false, visible: true });
+      // A comparison board (L3 two-versions, L4 my-variety) binds its evidence
+      // to the My Hatch version it compared. Once a later lesson teaches a new
+      // version (L4 and L6 do in pass 1), the board reopens BY DESIGN and asks
+      // for that version on the same drawings (R2-01/R2-02). Accept exactly
+      // that, never a silent unsaved board.
+      const saved = (await doors(p)).board;
+      const reopened = !saved && /Run (My Hatch )?version \d+ on the SAME/i.test(await p.locator(".hb-board").innerText().catch(() => ""));
+      if (reopened) note(`${vp} ${lesson}/${s}: reopened for a newer My Hatch version (by design)`);
+      check(`${vp} ${lesson.replace("blip-", "")}/${s} · saved state replays on screen (or reopens for a newer version), no sideways scroll`, { saved: saved || reopened, over, visible }, { saved: true, over: false, visible: true });
       await shot(p, lesson, s, "replay");
     }
   }
@@ -608,6 +782,72 @@ const BOARD_ACT = {
       await draw(q, "hb-teach-pad", "robot", 0.07); await press(q, "hb-teach-name-robot"); await press(q, "hb-keep"); await press(q, "hb-reason-style");
       await bottomAndKeys(q, "blip-l2-feed-it", "my-collection");
       await press(q, "hb-teach");
+    },
+  },
+  "blip-l4-new-eyes": {
+    "other-hands": async (q) => {
+      if (input === "touch") await press(q, "hb-oh-town");
+      else {
+        await press(q, "hb-oh-artist-partner-3");
+        for (const [k, w] of [["rocket", 0.22], ["robot", 0.2], ["donut", 0.19]]) { await draw(q, "hb-oh-pad", k, w); await press(q, `hb-oh-name-${k}`); await press(q, "hb-oh-reserve"); }
+        await press(q, "hb-oh-seal");
+      }
+      await press(q, "hb-guess-2"); await press(q, "hb-run-btn"); await judgeAll(q); await press(q, "hb-save-run");
+    },
+    "new-artist-claim": async (q) => {
+      for (const i of [0, 1, 2]) await press(q, `hb-prov-open-${i}`);
+      await press(q, "hb-prov-pick-1"); await press(q, "hb-prov-replace"); await press(q, "hb-prov-rerun"); await press(q, "hb-prov-claim-honest");
+    },
+    "my-variety": async (q) => {
+      if (!(await tid(q, "hb-vf-weak").count())) { await press(q, "hb-vf-why-0"); return; }
+      const kind = (/It is (\w+)/.exec(await tid(q, "hb-vf-weak").innerText())?.[1] ?? "Robot").toLowerCase();
+      await press(q, "hb-vf-weak"); await draw(q, "hb-teach-pad", kind, 0.26); await press(q, `hb-teach-name-${kind}`); await press(q, "hb-add"); await press(q, "hb-teach");
+      await press(q, "hb-run-btn"); await judgeAll(q); await press(q, "hb-save-run");
+      const ctl = ["hb-vf-control-0", "hb-vf-control-1", "hb-vf-control-2"];
+      let pickedCtl = false;
+      for (const c of ctl) if (!pickedCtl && (await tid(q, c).count())) { await press(q, c); pickedCtl = true; }
+      if (!pickedCtl) await press(q, "hb-vf-control-none");
+      if (input === "touch") await press(q, "hb-vf-fresh-town");
+      else {
+        await press(q, "hb-vf-fresh-artist-partner-4");
+        for (const [k, w] of [["rocket", 0.3], ["robot", 0.28], ["donut", 0.23]]) { await draw(q, "hb-vf-fresh-pad", k, w); await press(q, `hb-vf-fresh-name-${k}`); await press(q, "hb-vf-fresh-reserve"); }
+        await press(q, "hb-vf-fresh-seal");
+      }
+      await bottomAndKeys(q, "blip-l4-new-eyes", "my-variety");
+      await press(q, "hb-run-btn"); await judgeAll(q); await press(q, "hb-save-run");
+    },
+  },
+  "blip-l5-break-it": {
+    "sandbox-sabotage": async (q) => {
+      await press(q, "hb-sab-copy");
+      const card = q.locator('[data-testid="hb-sab-shelf"] .hb-card').first();
+      if (input === "touch") await card.tap(); else await card.click();
+      const to = q.locator('[data-testid^="hb-sab-to-"]').first();
+      if (input === "touch") await to.tap(); else await to.click();
+      await press(q, "hb-sab-guess-none"); await press(q, "hb-sab-run");
+    },
+    "junk-fault": async (q) => { await press(q, "hb-junk-show"); await press(q, "hb-junk-remove"); await press(q, "hb-junk-teach"); await press(q, "hb-junk-save"); },
+    "sabotage-report": async (q) => {
+      await press(q, "hb-rep5-repair");
+      const ok = (await q.locator('[data-testid^="hb-rep5-why-"]').evaluateAll((els) => els.map((e) => e.getAttribute("data-testid")))).find((id) => /travel|far/.test(id));
+      await press(q, ok); await press(q, "hb-rep5-keep"); await press(q, "hb-rep5-watch-2");
+      await bottomAndKeys(q, "blip-l5-break-it", "sabotage-report");
+      await press(q, "hb-rep5-save");
+    },
+  },
+  "blip-l6-unfair": {
+    "style-case": async (q) => { await press(q, "hb-case-pick-boxy"); await press(q, "hb-case-add-boxy"); },
+    "style-audit": async (q) => {
+      await press(q, "hb-audit-tray"); await press(q, "hb-run-btn"); await judgeAll(q); await press(q, "hb-save-run");
+      if (await tid(q, "hb-teach-panel").count()) {
+        await draw(q, "hb-teach-pad", "robot", 0.05); await press(q, "hb-teach-name-robot"); await press(q, "hb-add"); await press(q, "hb-teach");
+        await press(q, "hb-run-btn"); await judgeAll(q); await press(q, "hb-save-run");
+      }
+      await bottomAndKeys(q, "blip-l6-unfair", "style-audit");
+      await press(q, "hb-audit-note-these");
+    },
+    "denominator-dashboard": async (q) => {
+      await press(q, "hb-dash-open"); await press(q, "hb-dash-first-not-equal"); await press(q, "hb-dash-recheck"); await press(q, "hb-dash-second-honest");
     },
   },
   "blip-l3-train-test": {
@@ -765,7 +1005,7 @@ for (const [w, h, touch] of [[1366, 768, false], [1180, 820, true]]) {
   vp = `${w}x${h}`; input = touch ? "touch" : "mouse";
   const fctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: touch });
   const f = await newPage(fctx);
-  for (const lesson of ["blip-l1-hatch", "blip-l2-feed-it", "blip-l3-train-test"]) await forwardLesson(f, lesson);
+  for (const lesson of ["blip-l1-hatch", "blip-l2-feed-it", "blip-l3-train-test", "blip-l4-new-eyes", "blip-l5-break-it", "blip-l6-unfair"]) await forwardLesson(f, lesson);
   await fctx.close();
 }
 

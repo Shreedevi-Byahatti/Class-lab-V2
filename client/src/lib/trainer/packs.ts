@@ -780,7 +780,113 @@ const HATCH_L2_CREW: PackCard[] = [
   hatchLabCard("crew2-donut", "donut", "alt", 940801),
   { id: "crew2-unclear", classId: "unclear", kind: "scribble", doodle: vary(SCRIBBLE, 940802, HAND.tilted) },
 ];
+/** L4 "Try and observe" fallback: the TOWN SET, three drawings by other
+ *  hands in other styles. Prepared, so it is never called peer work and its
+ *  report is descriptive. */
+const HATCH_L4_TOWN: PackCard[] = [
+  hatchLabCard("town4-rocket", "rocket", "alt", 941001, "hurried"),
+  hatchLabCard("town4-robot", "robot", "alt", 941002, "hurried"),
+  hatchLabCard("town4-donut", "donut", "alt", 941003, "hurried"),
+];
+/** L4 "My project" fallback for the separate fresh check: a second town set,
+ *  different drawings, never shown before that step. */
+const HATCH_L4_TOWN_FRESH: PackCard[] = [
+  hatchLabCard("town4f-rocket", "rocket", "alt", 941011, "tilted"),
+  hatchLabCard("town4f-robot", "robot", "alt", 941012, "tilted"),
+  hatchLabCard("town4f-donut", "donut", "alt", 941013, "tilted"),
+];
+/** L4 "Find and repair": a practice Hatch taught on one artist's style. */
+const HATCH_L4_PRACTICE: PackCard[] = [
+  hatchLabCard("prac4-rocket-1", "rocket", "base", 941101),
+  hatchLabCard("prac4-rocket-2", "rocket", "base", 941102),
+  hatchLabCard("prac4-robot-1", "robot", "base", 941111),
+  hatchLabCard("prac4-robot-2", "robot", "base", 941112),
+  hatchLabCard("prac4-donut-1", "donut", "base", 941121),
+  hatchLabCard("prac4-donut-2", "donut", "base", 941122),
+];
+/** The practice report's "new artist" tray. new4-robot is NOT new: it is a
+ *  crop of practice teaching card prac4-robot-1 (tag "leaked:<id>"), so it
+ *  matches because Hatch has, in effect, already seen it. */
+const HATCH_L4_CLAIM: PackCard[] = [
+  hatchLabCard("new4-rocket", "rocket", "alt", 941201, "tilted"),
+  { id: "new4-robot", classId: "robot", kind: "boxy", tag: "leaked:prac4-robot-1", doodle: nearTwin(HATCH_L4_PRACTICE[2], 941202) },
+  hatchLabCard("new4-donut", "donut", "alt", 941203, "tilted"),
+];
+/** An independent robot by the same new artist (tilted hand). The practice
+ *  Hatch misreads it, so swapping out the leaked card shows the leak had
+ *  inflated the score (2 of 3 -> 1 of 3, proven in eval-trainer). */
+const HATCH_L4_REPLACE: PackCard[] = [hatchLabCard("rep4-robot", "robot", "alt", 941315, "tilted")];
+/** L5 "Find and repair": a practice copy with ONE unrelated scribble filed
+ *  under Robot (tag "junk"). The affected test is a hurried rocket whose
+ *  closest example is the junk, so it reads Robot; with the junk taken out it
+ *  reads Rocket. The control robot is right both ways (eval-trainer). */
+const HATCH_L5_FAULT: PackCard[] = [
+  hatchLabCard("p5-rocket-1", "rocket", "base", 942001), hatchLabCard("p5-rocket-2", "rocket", "alt", 942002),
+  hatchLabCard("p5-robot-1", "robot", "base", 942011), hatchLabCard("p5-robot-2", "robot", "alt", 942012),
+  hatchLabCard("p5-donut-1", "donut", "base", 942021), hatchLabCard("p5-donut-2", "donut", "alt", 942022),
+  { id: "p5-junk", classId: "robot", tag: "junk", doodle: vary(SCRIBBLE, 942100, HAND.hurried) },
+];
+const HATCH_L5_FAULT_CHECK: PackCard[] = [
+  { ...hatchLabCard("p5-check", "rocket", "base", 942252, "hurried"), tag: "affected" },
+  { ...hatchLabCard("p5-control", "robot", "base", 942261), tag: "control" },
+];
+/** L5's fallback fixed test for the sabotage copy, for a child with no saved
+ *  L3 test set on this device: prepared, named as such. */
+const HATCH_L5_FIXED: PackCard[] = [
+  hatchLabCard("fix5-rocket-1", "rocket", "base", 942301), hatchLabCard("fix5-rocket-2", "rocket", "alt", 942302),
+  hatchLabCard("fix5-robot-1", "robot", "base", 942311), hatchLabCard("fix5-robot-2", "robot", "alt", 942312),
+  hatchLabCard("fix5-donut-1", "donut", "base", 942321), hatchLabCard("fix5-donut-2", "donut", "alt", 942322),
+];
+/** L6 "Try and observe": a practice Hatch whose robots are ALL round, tested
+ *  on four boxy and four round robots (equal groups). Boxy 2 of 4, round
+ *  4 of 4 (eval-trainer). kind "boxy" / "round head" is the style group. */
+const HATCH_L6_CASE: PackCard[] = [
+  hatchLabCard("p6-rocket-1", "rocket", "base", 943001), hatchLabCard("p6-rocket-2", "rocket", "alt", 943002),
+  hatchLabCard("p6-robot-1", "robot", "alt", 943011), hatchLabCard("p6-robot-2", "robot", "alt", 943012), hatchLabCard("p6-robot-3", "robot", "alt", 943013),
+  hatchLabCard("p6-donut-1", "donut", "base", 943021), hatchLabCard("p6-donut-2", "donut", "alt", 943022),
+];
+const HATCH_L6_CASE_TESTS: PackCard[] = [
+  ...[943100, 943101, 943102, 943103].map((s, i) => hatchLabCard(`c6-boxy-${i + 1}`, "robot", "base", s, "tilted")),
+  ...[943105, 943107, 943108, 943109].map((s, i) => hatchLabCard(`c6-round-${i + 1}`, "robot", "alt", s, "tilted")),
+];
+/** L6 "My project": a named, style-labelled tray for auditing My Hatch, three
+ *  of Juno's boxy robots and three of Vik's round robots. Outcomes depend on
+ *  the child's own Hatch, so nothing about them is authored. */
+const HATCH_L6_AUDIT: PackCard[] = [
+  ...[943601, 943602, 943603].map((s, i) => hatchLabCard(`a6-boxy-${i + 1}`, "robot", "base", s, "tilted")),
+  ...[943611, 943612, 943613].map((s, i) => hatchLabCard(`a6-round-${i + 1}`, "robot", "alt", s, "tilted")),
+];
+/** L6 "Find and repair": a practice dashboard. Its Hatch's robots are all
+ *  boxy. The shown results hide the tested counts: boxy 2 of 2, round 2 of 4.
+ *  The equal-group recheck: boxy 4 of 4, round 2 of 4 (eval-trainer). */
+const HATCH_L6_DASH: PackCard[] = [
+  hatchLabCard("d6-rocket-1", "rocket", "base", 943301), hatchLabCard("d6-rocket-2", "rocket", "alt", 943302),
+  hatchLabCard("d6-robot-1", "robot", "base", 943311), hatchLabCard("d6-robot-2", "robot", "base", 943312), hatchLabCard("d6-robot-3", "robot", "base", 943313),
+  hatchLabCard("d6-donut-1", "donut", "base", 943321), hatchLabCard("d6-donut-2", "donut", "alt", 943322),
+];
+const HATCH_L6_DASH_SHOWN: PackCard[] = [
+  ...[943400, 943401].map((s, i) => hatchLabCard(`s6-boxy-${i + 1}`, "robot", "base", s, "tilted")),
+  ...[943400, 943403, 943401, 943402].map((s, i) => hatchLabCard(`s6-round-${i + 1}`, "robot", "alt", s, "tilted")),
+];
+const HATCH_L6_DASH_FRESH: PackCard[] = [
+  ...[943402, 943403, 943404, 943405].map((s, i) => hatchLabCard(`f6-boxy-${i + 1}`, "robot", "base", s, "tilted")),
+  ...[943405, 943408, 943404, 943406].map((s, i) => hatchLabCard(`f6-round-${i + 1}`, "robot", "alt", s, "tilted")),
+];
 const HATCH_LAB_PACKS: Record<string, Pack> = {
+  "hatch-l6-case": { id: "hatch-l6-case", title: "Practice Hatch", cards: HATCH_L6_CASE },
+  "hatch-l6-case-tests": { id: "hatch-l6-case-tests", title: "Equal style groups", cards: HATCH_L6_CASE_TESTS },
+  "hatch-l6-audit": { id: "hatch-l6-audit", title: "Style tray", cards: HATCH_L6_AUDIT },
+  "hatch-l6-dash": { id: "hatch-l6-dash", title: "Practice Hatch", cards: HATCH_L6_DASH },
+  "hatch-l6-dash-shown": { id: "hatch-l6-dash-shown", title: "Dashboard results", cards: HATCH_L6_DASH_SHOWN },
+  "hatch-l6-dash-fresh": { id: "hatch-l6-dash-fresh", title: "Equal recheck", cards: HATCH_L6_DASH_FRESH },
+  "hatch-l5-fault": { id: "hatch-l5-fault", title: "Practice copy", cards: HATCH_L5_FAULT },
+  "hatch-l5-fault-check": { id: "hatch-l5-fault-check", title: "Check drawings", cards: HATCH_L5_FAULT_CHECK },
+  "hatch-l5-fixed": { id: "hatch-l5-fixed", title: "Prepared fixed test", cards: HATCH_L5_FIXED },
+  "hatch-l4-town": { id: "hatch-l4-town", title: "The town set", cards: HATCH_L4_TOWN },
+  "hatch-l4-town-fresh": { id: "hatch-l4-town-fresh", title: "A second town set", cards: HATCH_L4_TOWN_FRESH },
+  "hatch-l4-practice": { id: "hatch-l4-practice", title: "Practice Hatch", cards: HATCH_L4_PRACTICE },
+  "hatch-l4-claim": { id: "hatch-l4-claim", title: "The new-artist report", cards: HATCH_L4_CLAIM },
+  "hatch-l4-replace": { id: "hatch-l4-replace", title: "An independent card", cards: HATCH_L4_REPLACE },
   "hatch-l2-crew": { id: "hatch-l2-crew", title: "Crew suggestions", cards: HATCH_L2_CREW },
   "hatch-l1-lab": { id: "hatch-l1-lab", title: "Lab Hatch's cards", cards: HATCH_L1_LAB },
   "hatch-l1-probe": { id: "hatch-l1-probe", title: "A card for Lab Hatch", cards: HATCH_L1_PROBE },

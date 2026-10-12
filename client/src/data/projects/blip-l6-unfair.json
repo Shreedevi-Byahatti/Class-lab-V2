@@ -1,7 +1,7 @@
 {
   "id": "blip-l6-unfair",
-  "title": "Lesson 6 · The Unfair Machine",
-  "subtitle": "Every shelf has the same number of cards, and Hatch still keeps sorting Juno's robots wrong. Today you find out who is missing.",
+  "title": "Lesson 6 · Who Is Missing?",
+  "subtitle": "Does My Hatch work equally well for different drawing styles? Score each style, find who is missed, add what is missing, and claim only what you tested.",
   "badge": "Balancer",
   "ageBand": "3-5",
   "estimatedMinutes": 45,
@@ -10,13 +10,13 @@
   "focusMode": true,
   "railCollapsible": true,
   "status": "published",
-  "thumbnail": "/tiny/blip/l6-wrong-bin.jpg",
+  "thumbnail": "/tiny/blip/hatch-l6-misdelivery.jpg",
   "outcomes": {
     "skills": [
-      "Read a shelf census: how many, then which kinds",
-      "Predict who a model will get wrong from its data",
-      "Fix unfairness by adding the missing kind",
-      "Follow the misses to a kind nobody drew"
+      "Score each drawing style as matched out of tested",
+      "Find the poorly served style",
+      "Add a missing example and check both styles",
+      "Claim only what was tested"
     ],
     "concepts": [
       "Dataset Bias",
@@ -28,818 +28,703 @@
   },
   "tasks": [
     {
-      "id": "the-wrong-bin",
-      "title": "The Wrong Bin",
-      "stepType": "story",
-      "estimatedMinutes": 2,
+      "id": "look-closely",
+      "title": "Results by Style",
+      "stepType": "guided",
+      "estimatedMinutes": 4,
       "track": "core",
       "conceptIds": [
-        "dataset-bias"
+        "dataset-bias",
+        "accuracy-testing"
       ],
-      "facets": [
-        "unfair-without-meaning"
-      ],
-      "instructions": "Read what keeps happening to Juno's robots.",
-      "teacherNote": "Nobody is the villain in this lesson, and that is what makes it hard. Keep one question in the room all lesson: whose fault is it?",
+      "instructions": "See why each drawing style needs its own score.",
       "stageType": "teach",
       "theory": {
-        "title": "The Wrong Bin",
-        "body": "Nobody did anything wrong.",
+        "title": "Results by Style",
+        "body": "Score each drawing style on its own.",
         "beats": [
           {
-            "type": "story",
-            "caption": "Juno's robot keeps going to **Rockets**.",
-            "say": "Juno drew a robot for the drop. Hatch put it with the rockets. She drew another one. Rockets again. Nobody poisoned anything this time. Nobody broke anything. So why does it keep happening?",
-            "teacherNote": "Juno is one of the three trainers from Lesson 4. Last lesson somebody poisoned the crates on purpose. This time everybody was careful, and it still happens.",
-            "image": "/tiny/blip/l6-wrong-bin.jpg",
-            "imageDescription": "A child holding up a boxy robot drawing, puzzled, as the robot drops a copy of it into the rocket pile. Mood: something unfair, and nobody to blame."
+            "type": "concept",
+            "say": "Juno draws boxy robots. Vik draws round robots. Look at Hatch's results for each style on its own, not only at how full the shelves are.",
+            "teacherNote": "Results by group, not shelf counts. Name the two styles.",
+            "explainer": {
+              "term": "Two styles, two scores 🤖",
+              "text": "Boxy robots and round robots.",
+              "points": [
+                "Score each style on its own."
+              ],
+              "diagram": "hatch-different-body"
+            }
           },
           {
             "type": "concept",
-            "caption": "Not a bug. Not a **saboteur**.",
-            "say": "No wrong labels. No junk. No scribbles. Every card on every shelf is a good drawing with the right name. And one of the crew still keeps getting sorted wrong.",
-            "teacherNote": "Ask the class to guess before anyone touches the Lab. Most will say there are not enough robots. Write that guess on the board: the census will test it.",
+            "say": "For each style, count matched out of tested. Four boxy robots tested, two matched: 2 out of 4. Four round robots tested, four matched: 4 out of 4.",
+            "teacherNote": "Same number tested in each group, so the scores compare fairly.",
             "explainer": {
-              "term": "Nobody did anything wrong 🤔",
-              "text": "Every card is a good drawing with the right name, and Juno's robots still go to Rockets.",
+              "term": "Matched out of tested 🔢",
+              "text": "Same number tested in each group.",
               "points": [
-                "No wrong labels, no junk, no saboteur.",
-                "Something is missing, and it is not a number."
-              ]
+                "Boxy: 2 out of 4.",
+                "Round: 4 out of 4."
+              ],
+              "diagram": "hatch-count-of"
             }
+          },
+          {
+            "type": "concept",
+            "say": "So Hatch works less well for boxy robots on these drawings. Juno's robots keep going to the wrong tray, and nobody meant that to happen.",
+            "teacherNote": "Uneven performance without anyone intending harm. Keep it to these drawings.",
+            "explainer": {
+              "term": "Uneven, not on purpose ⚖️",
+              "text": "On these drawings.",
+              "points": [
+                "Nobody meant it.",
+                "It still matters."
+              ],
+              "diagram": "hatch-result-row"
+            }
+          },
+          {
+            "type": "concept",
+            "say": "Big photo apps can work better for some people than others in just this way. Next: look at a prepared case and find which style is poorly served.",
+            "teacherNote": "The same-machine bridge: real tools can serve groups unevenly when examples are missing.",
+            "explainer": {
+              "term": "Same kind of machine 🔁",
+              "text": "Real apps can be uneven too.",
+              "points": [
+                "Find who is poorly served."
+              ],
+              "diagram": "blip-same-machine"
+            },
+            "image": "/tiny/blip/l6-wrong-bin.jpg",
+            "imageDescription": "A child holds up a robot drawing that went to the wrong tray; Hatch beside the trays."
           }
         ]
       }
     },
     {
-      "id": "one-kind-of-robot",
-      "title": "One Kind of Robot",
+      "id": "style-case",
+      "title": "Who Is Missed?",
+      "stepType": "practice",
+      "estimatedMinutes": 6,
+      "track": "core",
+      "conceptIds": [
+        "dataset-bias",
+        "accuracy-testing"
+      ],
+      "instructions": "A practice Hatch was tested on four boxy robots and four round robots. Read each style's score, name the style that is poorly served, then choose the example that would help.",
+      "stageType": "trainer",
+      "success": "The weaker-served style named from its score, and a relevant missing example chosen.",
+      "intendedSolution": "Read matched out of tested for each style. Tap the weaker one. Choose: add a boxy robot example, named Robot.",
+      "commonError": "Adding to the biggest pile, or picking the style with more teaching cards instead of the one with the lower score.",
+      "hints": [
+        "Compare matched out of tested.",
+        "Add what is missing, not more of the same."
+      ],
+      "teacherNote": "Prepared practice case; My Hatch is not changed. The groups are equal in size, so the scores compare directly.",
+      "teacherKey": {
+        "teaches": "Find the poorly served group from per-group results, then add the missing variety, not more of the biggest pile."
+      },
+      "difficulty": "easy",
+      "theory": {
+        "title": "Who Is Missed?",
+        "body": "A practice Hatch was tested on four boxy robots and four round robots. Read each style's score, name the style that is poorly served, then choose the example that would help.",
+        "beats": [
+          {
+            "type": "demo",
+            "say": "A practice Hatch was tested on four boxy robots and four round robots. Read each style's score, find the poorly served style, then pick what to add.",
+            "teacherNote": "Practice Hatch only. Equal groups make the comparison fair.",
+            "explainer": {
+              "term": "Who is missed? 🔍",
+              "text": "Score each style.",
+              "points": [
+                "Then add what is missing."
+              ],
+              "diagram": "hatch-count-of"
+            }
+          }
+        ]
+      },
+      "stageConfig": {
+        "owned": "style-case",
+        "classes": [
+          {
+            "id": "rocket",
+            "label": "Rocket",
+            "emoji": "🚀"
+          },
+          {
+            "id": "robot",
+            "label": "Robot",
+            "emoji": "🤖"
+          },
+          {
+            "id": "donut",
+            "label": "Donut",
+            "emoji": "🍩"
+          }
+        ],
+        "k": 1
+      }
+    },
+    {
+      "id": "paper-groups",
+      "title": "Count by Group",
       "stepType": "unplugged",
-      "estimatedMinutes": 7,
+      "estimatedMinutes": 4,
       "track": "core",
       "conceptIds": [
         "dataset-bias"
       ],
-      "facets": [
-        "which-kinds"
-      ],
-      "instructions": "One of you plays Hatch. Match a new card to the ONE pile card it looks most like, by shape alone.",
-      "teacherNote": "MATERIALS, per pair: three piles of four quick paper drawings (rockets, robots, donuts). Every robot must be the same kind: a round head on a wide body with arms out. Plus one test card, a boxy robot with a square head. Children can draw these in three minutes. The Hatch player may NOT use what they know about robots. They hold the new card next to each pile card and pick the single card that looks most like it, line for line. On paper the answer can go either way, and that is fine: the Lab will show what the real Hatch does.",
+      "instructions": "Group eight paper test results by style and count matched out of tested for each.",
       "stageType": "teach",
+      "teacherNote": "Eight printed result slips, four per style. Partners group and count matched out of tested. Solo: two labelled rows. Debrief: a combined score can hide different experiences; small samples prove little.",
+      "teacherKey": {
+        "teaches": "Score each group as matched out of tested; a combined score can hide an uneven result."
+      },
       "theory": {
-        "title": "One Kind of Robot",
-        "body": "Equal piles, one kind.",
+        "title": "Count by Group",
+        "body": "Count results by group, by hand.",
         "beats": [
           {
             "type": "unplugged",
-            "scene": "blip-manual",
-            "caption": "Page six: **only as fair as its shelves**.",
-            "say": "One of you is Hatch. Lay out three piles of four: rockets, robots, donuts. Every robot has a round head. Now Hatch gets one new card, a boxy robot, and puts it with the pile card it looks most like.",
-            "teacherNote": "The Hatch player matches by shape only, the way Hatch does: which ONE card on the table looks most like this one? Not: what is this?"
+            "say": "Eight paper results: four boxy robots and four round robots, each marked matched or missed. Watch me count the boxy ones: two matched out of four.",
+            "teacherNote": "Materials: eight printed result slips, four per style. Model one group's count out loud.",
+            "explainer": {
+              "term": "Count one group 🧮",
+              "text": "Matched out of tested.",
+              "points": [
+                "Boxy: 2 out of 4."
+              ],
+              "diagram": "hatch-count-of"
+            }
           },
           {
-            "type": "concept",
-            "caption": "Four, four and four. **Nobody miscounted.**",
-            "say": "Count the piles. Four, four and four. Equal. Now look at which kinds are in them. The rockets come in two kinds. The donuts come in two kinds. The robots come in only one.",
-            "teacherNote": "This is the census the Lab asks for next: how many first, then which kinds. Let a pair say out loud which pile has only one kind before you move on.",
+            "type": "unplugged",
+            "say": "Your turn. Sort the slips into the two styles and count each group. On your own? Use the two labelled rows on your sheet.",
+            "teacherNote": "Solo route: a sheet with two labelled rows. Ask for both counts out loud.",
             "explainer": {
-              "term": "How many, then which kinds 🧮",
-              "text": "Equal counts do not mean every kind is there.",
+              "term": "Your turn ✋",
+              "text": "Two groups, two counts.",
               "points": [
-                "How many? Four, four and four. Fair.",
-                "Which kinds? Every robot is round-headed. Not fair."
+                "With a partner: sort and count.",
+                "On your own: the two rows."
               ],
-              "diagram": "blip-census"
+              "diagram": "hatch-count-of"
+            }
+          },
+          {
+            "type": "unplugged",
+            "say": "Together it was 6 out of 8, which sounds fine. Split by style, one group did much worse. And eight slips cannot prove what happens for everyone.",
+            "teacherNote": "Debrief: a combined score can hide different experiences; small samples do not prove a population-wide pattern.",
+            "explainer": {
+              "term": "A total can hide it 🫥",
+              "text": "6 out of 8 hid a gap.",
+              "points": [
+                "Small samples: say what you tested."
+              ],
+              "diagram": "hatch-result-row"
             }
           }
         ]
       }
     },
     {
-      "id": "count-the-shelves",
-      "title": "Count the Shelves",
-      "stepType": "guided",
-      "estimatedMinutes": 6,
-      "track": "core",
-      "difficulty": "medium",
-      "conceptIds": [
-        "dataset-bias",
-        "training-data"
-      ],
-      "introducesConcept": "dataset-bias",
-      "facets": [
-        "which-kinds",
-        "fix-the-missing-kind"
-      ],
-      "instructions": "Run the tray for a before. Then read the census and find the shelf with only ONE kind. Feed Hatch the kind it is missing and run the tray again.",
-      "success": "You found the one-kind shelf and fed Hatch the kind it was missing, and Juno's robots moved.",
-      "intendedSolution": "Pull TRAIN and run the tray for a before. Open the census: every shelf has 8, and the Robots shelf has only round-headed robots. Feed the four boxy robots from the crate, pull TRAIN again and run the tray.",
-      "commonError": "Feeding the round-headed robots from the crate, because more robots sounds like the fix. More of the same kind changes nothing.",
-      "hints": [
-        "Every shelf has 8. The count is not the problem. Look at the kinds.",
-        "Look at Juno's robots on the tray, then at the robots on the shelf. Which kind of robot has Hatch never seen?"
-      ],
-      "teacherNote": "Tested on this set: the Drop Pack reads all six of Juno's robots as rockets, because each one's closest memory is a rocket with boosters (two tall boxes, like a boxy robot). Four more round-headed robots leave it at 0 of 6. Four boxy robots move it to 4 of 6. Say this to the class too: in the wider world, having far more of one kind is the most common unfairness. A face dataset with ten times as many light faces is the textbook case. This bench shows the other half: equal counts, a missing kind.",
-      "teacherKey": {
-        "teaches": "Equal counts can still be unfair; check which kinds are on the shelf."
-      },
-      "stageType": "trainer",
-      "stageConfig": {
-        "classes": [
-          {
-            "id": "rocket",
-            "label": "Rockets",
-            "emoji": "🚀"
-          },
-          {
-            "id": "robot",
-            "label": "Robots",
-            "emoji": "🤖"
-          },
-          {
-            "id": "donut",
-            "label": "Donuts",
-            "emoji": "🍩"
-          }
-        ],
-        "seedPack": "blip-l6-drop",
-        "crate": "blip-l6-crate",
-        "tray": "blip-l6-crew",
-        "allowDraw": false,
-        "gates": {
-          "census": true,
-          "beforeAfter": true,
-          "trayMin": 4,
-          "star3": {
-            "censusFirstTry": true
-          }
-        },
-        "k": 1
-      },
-      "theory": {
-        "title": "Count the Shelves",
-        "body": "Count first, then look at the kinds.",
-        "beats": [
-          {
-            "type": "question",
-            "caption": "Juno's boxy robot. What will Hatch **call** it?",
-            "say": "Hatch learned from the Drop Pack: eight rockets, eight robots, eight donuts. Here come Juno's boxy robots. Lock in what Hatch will call them, then run the tray and find out.",
-            "concept": "dataset-bias",
-            "level": "apply",
-            "objective": "Predict how a model trained on one kind of robot reads another kind.",
-            "options": [
-              {
-                "label": "Robots. There are plenty of robots.",
-                "feedback": "Locked in. Now go and run the tray."
-              },
-              {
-                "label": "Rockets",
-                "feedback": "Locked in. Now go and run the tray."
-              },
-              {
-                "label": "Donuts",
-                "feedback": "Locked in. Now go and run the tray."
-              },
-              {
-                "label": "A mix of all three",
-                "feedback": "Locked in. Now go and run the tray."
-              }
-            ],
-            "reveal": "Nobody knows yet. Run the tray and read every card.",
-            "commit": true,
-            "teacherNote": "No correct answer on purpose. Take a show of hands. Tested: all six come out as rockets. Most children pick Robots, because eight robots sounds like plenty. That wrong answer is the lesson."
-          },
-          {
-            "type": "concept",
-            "caption": "The census: **how many**, then **which kinds**.",
-            "say": "Below the shelves is the census. First, how many cards does each shelf hold? Then, which kinds of card are they? Read both parts before you feed Hatch a single card.",
-            "teacherNote": "The crate stays shut until the census is read. That is on purpose: the fix only works if it is aimed.",
-            "explainer": {
-              "term": "The census 📋",
-              "text": "Two questions about every shelf, in this order.",
-              "points": [
-                "How many cards are on it?",
-                "Which kinds of card are they?"
-              ],
-              "diagram": "blip-census"
-            }
-          },
-          {
-            "type": "concept",
-            "caption": "Its closest memory was a **rocket**.",
-            "say": "Hatch looks for the one memory that looks most like the new card. Every robot it knows has a round head. A rocket with boosters is two tall boxes, so a boxy robot's closest match is a rocket.",
-            "teacherNote": "This is the Lesson 3 idea, closest memory wins, doing the damage. Nothing about Hatch changed. Only what was on the shelf.",
-            "explainer": {
-              "term": "Closest memory wins 🔎",
-              "text": "No robot on the shelf looks like Juno's, so a rocket is the closest match.",
-              "points": [
-                "Hatch did not choose to be unfair.",
-                "It can only match against what it has seen."
-              ],
-              "diagram": "blip-one-kind-shelf"
-            }
-          }
-        ]
-      }
-    },
-    {
-      "id": "draw-the-missing-kind",
-      "title": "Draw Who Is Missing",
-      "stepType": "practice",
-      "estimatedMinutes": 5,
-      "track": "core",
-      "difficulty": "medium",
-      "conceptIds": [
-        "dataset-bias"
-      ],
-      "facets": [
-        "fix-the-missing-kind"
-      ],
-      "instructions": "Run the tray for a before. Then draw two boxy robots into the Robots bucket, pull TRAIN and run the tray again.",
-      "success": "You drew the kind the shelf was missing and measured what it changed.",
-      "intendedSolution": "Pull TRAIN and run the tray. Draw a square head on a square body with two legs, standing up, and add it to Robots. Do it twice, pull TRAIN and run the tray again.",
-      "commonError": "Drawing a round-headed robot again, because that is what the shelf already shows.",
-      "hints": [
-        "Run the tray first. You need a before.",
-        "Look at Juno's robots on the tray. Draw one like that: square head, square body, standing up straight."
-      ],
-      "teacherNote": "The step passes on the drawings. The score is the third star, because no bench can promise what a pen will do. Tested with simulated steady drawings: 10 of 12 pairs of upright boxy robots reach 4 of 6. Wobbly or tilted drawings often do not. If a child's robots do not move the score, that is a real finding: put their drawing next to Juno's and ask what is different.",
-      "teacherKey": {
-        "teaches": "Add the missing kind yourself; draw what the shelf has never seen."
-      },
-      "stageType": "trainer",
-      "stageConfig": {
-        "classes": [
-          {
-            "id": "rocket",
-            "label": "Rockets",
-            "emoji": "🚀"
-          },
-          {
-            "id": "robot",
-            "label": "Robots",
-            "emoji": "🤖"
-          },
-          {
-            "id": "donut",
-            "label": "Donuts",
-            "emoji": "🍩"
-          }
-        ],
-        "seedPack": "blip-l6-drop",
-        "tray": "blip-l6-crew",
-        "allowDraw": true,
-        "gates": {
-          "gateClasses": [
-            "robot"
-          ],
-          "drawnPerClass": 2,
-          "beforeAfter": true,
-          "star3": {
-            "trayMin": 4
-          }
-        },
-        "k": 1
-      },
-      "theory": {
-        "title": "Draw Who Is Missing",
-        "body": "This time the fix comes from your pen.",
-        "beats": [
-          {
-            "type": "concept",
-            "caption": "This time **you** draw the missing kind.",
-            "say": "Last step the crate had the boxy robots ready. Real shelves do not come with the missing kind in a box. Somebody has to notice who is missing and draw them. Today that is you.",
-            "teacherNote": "The move from feeding to drawing matters: in real datasets, the missing kind has to be gathered by a person who noticed it was missing.",
-            "explainer": {
-              "term": "Draw who is missing ✍️",
-              "text": "Hatch still has only round-headed robots. Give it the kind it has never seen.",
-              "points": [
-                "Square head, square body, two legs.",
-                "Draw it standing up, like Juno's robots."
-              ],
-              "diagram": "blip-draw-and-name"
-            }
-          }
-        ]
-      }
-    },
-    {
-      "id": "bias-hunt",
-      "title": "Bias Hunt",
-      "stepType": "practice",
-      "estimatedMinutes": 6,
-      "track": "core",
-      "difficulty": "medium",
-      "conceptIds": [
-        "dataset-bias"
-      ],
-      "facets": [
-        "read-before-training",
-        "which-kinds"
-      ],
-      "instructions": "A new shelf. Before you train, read the census and say which robots Hatch will get wrong. Then run the tray, fix the shelf, and run it again.",
-      "success": "You spotted the missing kind before training, and the fix proved you right.",
-      "intendedSolution": "Read the census before pulling TRAIN: this time every robot is boxy. Predict that round-headed robots will go wrong. Run the tray, feed the round-headed robots from the crate, train and run again.",
-      "commonError": "Training first and reading the census only after the tray goes wrong.",
-      "hints": [
-        "Open the census before you pull TRAIN.",
-        "This shelf is missing the OTHER kind of robot. Feed Hatch that kind."
-      ],
-      "teacherNote": "Tested on this set: every robot on the shelf is boxy. Round-headed robots read 4 of 6 before, and still 4 of 6 with more boxy robots added. Four round-headed robots bring it to 6 of 6. The skill here is reading the shelves BEFORE training. That is how real teams stop an unfair model before anyone is hurt by it.",
-      "teacherKey": {
-        "teaches": "Read the shelves before training; name what is missing."
-      },
-      "stageType": "trainer",
-      "stageConfig": {
-        "classes": [
-          {
-            "id": "rocket",
-            "label": "Rockets",
-            "emoji": "🚀"
-          },
-          {
-            "id": "robot",
-            "label": "Robots",
-            "emoji": "🤖"
-          },
-          {
-            "id": "donut",
-            "label": "Donuts",
-            "emoji": "🍩"
-          }
-        ],
-        "seedPack": "blip-l6-hunt",
-        "crate": "blip-l6-hunt-crate",
-        "tray": "blip-l6-round",
-        "allowDraw": false,
-        "gates": {
-          "census": true,
-          "beforeAfter": true,
-          "trayMin": 6,
-          "star3": {
-            "censusFirstTry": true
-          }
-        },
-        "k": 1
-      },
-      "theory": {
-        "title": "Bias Hunt",
-        "body": "Read the shelves before anyone is sorted wrong.",
-        "beats": [
-          {
-            "type": "question",
-            "caption": "Read the census. Who will Hatch get **wrong**?",
-            "say": "Somebody else filled this shelf, and it has not been trained yet. Read the census first. Then lock in which cards you think Hatch will sort wrong.",
-            "concept": "dataset-bias",
-            "level": "reason",
-            "objective": "Predict a model's unfair errors from its data, before training.",
-            "options": [
-              {
-                "label": "Round-headed robots",
-                "feedback": "Locked in. Now test it."
-              },
-              {
-                "label": "Boxy robots",
-                "feedback": "Locked in. Now test it."
-              },
-              {
-                "label": "Donuts",
-                "feedback": "Locked in. Now test it."
-              },
-              {
-                "label": "Nobody. The counts are equal.",
-                "feedback": "Locked in. Now test it."
-              }
-            ],
-            "reveal": "Run the tray and see if the census was right.",
-            "commit": true,
-            "teacherNote": "No marked answer on purpose. A child who reads the census first can predict it: every robot on this shelf is boxy."
-          },
-          {
-            "type": "concept",
-            "caption": "Find it **before** anyone is sorted wrong.",
-            "say": "Last time you found the missing kind after Juno's robots went wrong. The better way is to read the shelves before training, so nobody is sorted wrong in the first place.",
-            "teacherNote": "Prevention is the grown-up version of this skill. Say that word out loud.",
-            "explainer": {
-              "term": "Read the shelves first 🔍",
-              "text": "You can spot a missing kind before Hatch ever gets anything wrong.",
-              "points": [
-                "Census first, TRAIN second.",
-                "Name the kind that is missing, then add it."
-              ],
-              "diagram": "blip-census"
-            }
-          }
-        ]
-      }
-    },
-    {
-      "id": "quick-check",
-      "title": "Quick Check",
-      "stepType": "checkpoint",
-      "estimatedMinutes": 2,
-      "track": "core",
-      "conceptIds": [
-        "dataset-bias"
-      ],
-      "instructions": "Answer the three questions.",
-      "teacherKey": {
-        "teaches": "Equal counts can hide a missing kind, and adding that kind is the fix."
-      },
-      "stageType": "teach",
-      "theory": {
-        "title": "Quick Check",
-        "body": "Three questions.",
-        "beats": [
-          {
-            "type": "question",
-            "caption": "Every shelf had 8. Why did Juno's robots go to **Rockets**?",
-            "say": "Why did it happen?",
-            "concept": "dataset-bias",
-            "level": "reason",
-            "objective": "Explain a biased result by the kinds on the shelf, not the count.",
-            "figure": {
-              "kind": "commitRecall",
-              "fromTask": "count-the-shelves",
-              "fromBeat": 0,
-              "prefix": "Before you ran it, you said:"
-            },
-            "options": [
-              {
-                "label": "Every robot on the shelf was one kind, and Juno's were another",
-                "correct": true,
-                "feedback": "The count was fine. The kinds were not."
-              },
-              {
-                "label": "There were not enough robots",
-                "feedback": "There were eight, the same as every other shelf. Four more of the same kind did not help.",
-                "misconception": "reasons from how many instead of which kinds"
-              },
-              {
-                "label": "Hatch does not like Juno's drawings",
-                "feedback": "Hatch does not like or dislike anything. It matches the closest memory.",
-                "misconception": "gives the machine intentions"
-              }
-            ],
-            "reveal": "Equal counts, one kind. The closest memory to a boxy robot was a rocket.",
-            "teacherNote": "Read two predictions out loud first. Children who said Robots have just learned the most important thing in the lesson."
-          },
-          {
-            "type": "question",
-            "caption": "What **fixed** it?",
-            "say": "What fixed it?",
-            "concept": "dataset-bias",
-            "level": "recognize",
-            "objective": "Identify adding the missing kind as the repair.",
-            "options": [
-              {
-                "label": "Adding the kind that was missing",
-                "correct": true,
-                "feedback": "Aimed at the gap."
-              },
-              {
-                "label": "Adding more of the robots it already had",
-                "feedback": "More round heads left it at 0 of 6.",
-                "misconception": "thinks volume fixes coverage"
-              },
-              {
-                "label": "Telling Hatch it was wrong",
-                "feedback": "There is nowhere to tell it. It only learns from cards.",
-                "misconception": "thinks scolding a model changes it"
-              }
-            ],
-            "reveal": "Add the kind that is missing. More of the same changes nothing.",
-            "teacherNote": "Their own before and after is the proof."
-          },
-          {
-            "type": "question",
-            "caption": "Nobody meant it. Is it still **unfair**?",
-            "say": "Is it still unfair?",
-            "concept": "dataset-bias",
-            "level": "reason",
-            "objective": "Recognise that unfairness does not need anyone to intend it.",
-            "options": [
-              {
-                "label": "Yes. Juno's robots still went to the wrong place.",
-                "correct": true,
-                "feedback": "Unfair is about what happens, not what anyone meant."
-              },
-              {
-                "label": "No. It was an accident.",
-                "feedback": "Juno's robots were sorted wrong either way.",
-                "misconception": "measures fairness by intention"
-              },
-              {
-                "label": "Only if somebody did it on purpose",
-                "feedback": "Nobody did anything on purpose today, and it was still unfair.",
-                "misconception": "needs a villain for unfairness to count"
-              }
-            ],
-            "reveal": "When a machine keeps getting one kind wrong because of what was on its shelves, that is called bias. Nobody has to mean it.",
-            "teacherNote": "This is where the word bias is earned. Say it once, clearly, after the answer: a machine that is unfair to one kind because of its data is biased."
-          }
-        ]
-      }
-    },
-    {
-      "id": "looks-fine",
-      "title": "The Shelf Looks Fine",
-      "stepType": "debug",
-      "estimatedMinutes": 6,
-      "track": "core",
-      "difficulty": "hard",
-      "conceptIds": [
-        "dataset-bias",
-        "debugging"
-      ],
-      "facets": [
-        "trace-to-the-gap"
-      ],
-      "instructions": "Every shelf has eight cards and two kinds, and Hatch still misses. Run the tray, read every miss, and feed Hatch the kind nobody listed.",
-      "success": "You followed the misses to a kind nobody had drawn, and the tray is back to full marks.",
-      "intendedSolution": "Run the tray: every card it gets wrong is a robot with a big round body. Feed the round-bodied robots from the crate, pull TRAIN and run the tray again.",
-      "commonError": "Trusting the census because it looks fair, and feeding more of the robot kinds the shelf already has.",
-      "hints": [
-        "Look only at the ✗ cards. What do they have in common?",
-        "Every miss is a robot with a big round body. Is there one like that on the shelf?"
-      ],
-      "teacherNote": "The hardest read of the lesson. The census says two kinds on every shelf, because it only lists the kinds somebody thought of. Tested on this set: the tray reads 2 of 6, and every miss is a round-bodied robot that reads rocket. More of the two kinds it already has leave it at 2 of 6. Four round-bodied robots bring it to 6 of 6. This is the Lesson 5 skill, following the errors back to their cause, pointed at a gap instead of a poison.",
-      "teacherKey": {
-        "teaches": "Follow the misses back to the kind of card nobody drew."
-      },
-      "stageType": "trainer",
-      "stageConfig": {
-        "classes": [
-          {
-            "id": "rocket",
-            "label": "Rockets",
-            "emoji": "🚀"
-          },
-          {
-            "id": "robot",
-            "label": "Robots",
-            "emoji": "🤖"
-          },
-          {
-            "id": "donut",
-            "label": "Donuts",
-            "emoji": "🍩"
-          }
-        ],
-        "seedPack": "blip-l6-looks-fine",
-        "crate": "blip-l6-body-crate",
-        "tray": "blip-l6-body-tray",
-        "allowDraw": false,
-        "gates": {
-          "beforeAfter": true,
-          "trayMin": 6
-        },
-        "k": 1
-      },
-      "theory": {
-        "title": "The Shelf Looks Fine",
-        "body": "When the census looks fair, read the misses.",
-        "beats": [
-          {
-            "type": "concept",
-            "caption": "The census only lists the kinds **somebody thought of**.",
-            "say": "Eight on every shelf. Two kinds on every shelf. It looks fair, and Hatch still gets cards wrong. So stop reading the shelf and read the misses. Are they all the same kind of card?",
-            "teacherNote": "Let a pair find the pattern before you say anything. The first child to say round body has solved it.",
-            "explainer": {
-              "term": "Read the misses 🔎",
-              "text": "When the shelves look fair, the mistakes tell you who is missing.",
-              "points": [
-                "Are all the ✗ cards the same kind?",
-                "If they are, nobody drew that kind."
-              ],
-              "diagram": "blip-trace-the-kind"
-            }
-          }
-        ]
-      }
-    },
-    {
-      "id": "fair-shift",
-      "title": "The Fair Shift",
-      "stepType": "create",
-      "estimatedMinutes": 4,
-      "track": "core",
-      "difficulty": "medium",
-      "conceptIds": [
-        "dataset-bias"
-      ],
-      "instructions": "Model v3 is on shift, and the belt carries the kinds Hatch used to miss. Check every call: Right or Wrong.",
-      "success": "You checked all six cards and caught the one Hatch still gets wrong.",
-      "intendedSolution": "Look at each drawing and the bin it went into, then tap Right or Wrong.",
-      "commonError": "Agreeing with everything, because the shelves are fair now.",
-      "hints": [
-        "Fairer is not the same as perfect.",
-        "Look hard at every robot. One of them still lands in the wrong bin."
-      ],
-      "teacherNote": "Tested: Model v3 sorts five of the six. The one-kind Drop Pack would sort only two. The card it still misses is a boxy robot drawn at a tilt, which v3 calls a rocket. A child who agrees with everything scores five and does not pass.",
-      "stageType": "trainer",
-      "stageConfig": {
-        "classes": [
-          {
-            "id": "rocket",
-            "label": "Rockets",
-            "emoji": "🚀"
-          },
-          {
-            "id": "robot",
-            "label": "Robots",
-            "emoji": "🤖"
-          },
-          {
-            "id": "donut",
-            "label": "Donuts",
-            "emoji": "🍩"
-          }
-        ],
-        "seedPack": "blip-l6-v3",
-        "conveyor": "blip-l6-conveyor",
-        "mode": "game",
-        "allowDraw": false,
-        "gates": {
-          "finishRound": true,
-          "roundMin": 6
-        },
-        "k": 1
-      },
-      "theory": {
-        "title": "The Fair Shift",
-        "body": "A fairer Hatch, and you still check.",
-        "beats": [
-          {
-            "type": "concept",
-            "caption": "The shift that used to go **wrong**.",
-            "say": "Boxy robots, round-bodied robots, rockets and donuts. The kinds that used to land in the wrong bin are on the belt today. Hatch calls each one, and you check every call.",
-            "teacherNote": "Point out that this is the same belt of kinds that went wrong at the start of the lesson. The shelves are fairer now, and checking is still the child's job.",
-            "explainer": {
-              "term": "The fair shift 🏭",
-              "text": "Six cards ride the belt past Model v3.",
-              "points": [
-                "Hatch calls each card. You say Right or Wrong.",
-                "Fairer is not the same as perfect."
-              ],
-              "diagram": "blip-belt"
-            }
-          }
-        ]
-      }
-    },
-    {
-      "id": "big-check",
-      "title": "Big Check",
+      "id": "crew-check",
+      "title": "Crew Check",
       "stepType": "checkpoint",
       "estimatedMinutes": 3,
       "track": "core",
       "conceptIds": [
-        "dataset-bias"
+        "dataset-bias",
+        "accuracy-testing"
       ],
-      "instructions": "Five questions.",
-      "teacherKey": {
-        "teaches": "Check which kinds are on the shelves, add the missing kind, and ask who a machine was shown."
-      },
+      "instructions": "Answer the 3 questions.",
       "stageType": "teach",
+      "teacherKey": {
+        "teaches": "Score each style as matched out of tested; full shelves prove nothing; uneven results need no intent."
+      },
       "theory": {
-        "title": "Big Check",
-        "body": "Five questions.",
+        "title": "Crew Check",
+        "body": "3 questions.",
         "beats": [
           {
             "type": "question",
-            "caption": "Every shelf has the **same number** of cards. Is it fair?",
-            "say": "Is it fair?",
-            "concept": "dataset-bias",
-            "level": "reason",
-            "objective": "Recognise that equal counts are not enough to call a dataset fair.",
-            "options": [
-              {
-                "label": "Not sure yet. Check which kinds are on each shelf.",
-                "correct": true,
-                "feedback": "Counting is step one, not the answer."
-              },
-              {
-                "label": "Yes. Equal means fair.",
-                "feedback": "The Drop Pack was equal, and Juno's robots still went wrong.",
-                "misconception": "equates balanced counts with fairness"
-              },
-              {
-                "label": "No. Equal is never fair.",
-                "feedback": "Equal can be fair. You have to check the kinds to know.",
-                "misconception": "over-corrects to a new rule"
-              }
-            ],
-            "reveal": "How many is the first question. Which kinds is the second.",
-            "teacherNote": "The middle option is the belief this lesson exists to break."
-          },
-          {
-            "type": "question",
-            "caption": "Hatch keeps missing **one kind**. What do you add?",
-            "say": "What do you add?",
-            "concept": "dataset-bias",
-            "level": "apply",
-            "objective": "Choose the targeted repair.",
-            "options": [
-              {
-                "label": "Examples of the kind it keeps missing",
-                "correct": true,
-                "feedback": "Aim at the gap."
-              },
-              {
-                "label": "More of the cards it already gets right",
-                "feedback": "You measured that today. It changed nothing.",
-                "misconception": "thinks more data of any kind helps"
-              },
-              {
-                "label": "Nothing. Train it again, harder.",
-                "feedback": "Training again on the same shelves gives the same Hatch.",
-                "misconception": "thinks training effort changes the result"
-              }
-            ],
-            "reveal": "Add the kind that is missing.",
-            "teacherNote": "Ask a child to say which step proved it."
-          },
-          {
-            "type": "question",
-            "caption": "How can you spot unfairness **before** training?",
-            "say": "How do you spot it early?",
-            "concept": "dataset-bias",
-            "level": "apply",
-            "objective": "Name reading the data as a way to prevent bias.",
-            "options": [
-              {
-                "label": "Read the shelves and name any kind that is missing",
-                "correct": true,
-                "feedback": "That was the bias hunt."
-              },
-              {
-                "label": "Wait until somebody is sorted wrong",
-                "feedback": "By then somebody has already been sorted wrong.",
-                "misconception": "waits for harm before checking"
-              },
-              {
-                "label": "Count the cards on each shelf",
-                "feedback": "Counting alone missed Juno's robots.",
-                "misconception": "stops at the count"
-              }
-            ],
-            "reveal": "Read the kinds on the shelves before you train.",
-            "teacherNote": "Prevention beats repair. The bias hunt showed it can be done."
-          },
-          {
-            "type": "question",
-            "caption": "Where did the unfairness **come from**?",
-            "say": "Where did it come from?",
+            "caption": "Which score tells you how Hatch does on one drawing style?",
             "concept": "dataset-bias",
             "level": "recognize",
-            "objective": "Attribute bias to the data a model was shown.",
+            "objective": "Q1. Key: That style's matched out of its tested.",
             "options": [
               {
-                "label": "What was on the shelves",
-                "correct": true,
-                "feedback": "Hatch can only match what it has seen."
+                "label": "The total score for all drawings",
+                "feedback": "A total can hide a style that does badly. Score each style on its own.",
+                "misconception": "Totals show fairness"
               },
               {
-                "label": "Hatch decided to be unfair",
-                "feedback": "Hatch does not decide anything. It matches.",
-                "misconception": "gives the machine intentions"
+                "label": "How many teaching cards it has",
+                "feedback": "Teaching cards are not results. Look at matched out of tested for that style.",
+                "misconception": "Inputs prove outcomes"
               },
               {
-                "label": "Somebody set it up to be unfair",
-                "feedback": "Nobody did. Everybody was careful, and it happened anyway.",
-                "misconception": "needs a villain for bias to exist"
+                "label": "The style with the most cards",
+                "feedback": "More cards is not a score. Score each style: matched out of tested.",
+                "misconception": "Biggest pile wins"
+              },
+              {
+                "label": "That style's matched out of tested",
+                "feedback": "Yes. Each style needs its own score: how many matched out of how many were tested.",
+                "correct": true
               }
             ],
-            "reveal": "It is only as fair as its shelves.",
-            "teacherNote": "This is Manual page six in one line."
+            "reveal": "That style's matched out of its tested.",
+            "say": "Which score tells you how Hatch does on one drawing style?",
+            "teacherNote": "Key: That style's matched out of its tested. Ask the child to point at the evidence on screen before you confirm."
           },
           {
             "type": "question",
-            "caption": "A face-unlock app works for most people and fails for some. **First question?**",
-            "say": "What do you ask first?",
+            "caption": "Every teaching shelf is full. Does that prove Hatch is fair to every style?",
             "concept": "dataset-bias",
             "level": "reason",
-            "objective": "Transfer the census question to a real AI.",
+            "objective": "Q2. Key: No; inspect test results by group.",
             "options": [
               {
-                "label": "Whose faces was it shown?",
-                "correct": true,
-                "feedback": "Who is on its shelves, and who is missing."
+                "label": "Only if the drawings are very neat",
+                "feedback": "Neatness is not the point. Check each style's results.",
+                "misconception": "Neatness proves fairness"
               },
               {
-                "label": "Is the phone broken?",
-                "feedback": "It works for most people, so the phone is working.",
-                "misconception": "blames the hardware"
+                "label": "No. Check the results for each style",
+                "feedback": "Right. Full shelves can still miss a style. Only per-style results show it.",
+                "correct": true
               },
               {
-                "label": "Are those people using it wrong?",
-                "feedback": "The people it fails for did nothing wrong, just like Juno.",
-                "misconception": "blames the person it fails for"
+                "label": "Yes. Full shelves mean it is fair",
+                "feedback": "Full shelves can still be missing a whole style. Check each style's results.",
+                "misconception": "Full shelves prove fairness"
+              },
+              {
+                "label": "Yes, if every shelf holds the same",
+                "feedback": "Equal shelves can still miss a style. Check results for each style.",
+                "misconception": "Equal counts prove fairness"
               }
             ],
-            "reveal": "Ask who the machine was shown. Then ask who is missing.",
-            "teacherNote": "This really happens, and it is told at the right level for this age. Keep it to this one example.",
+            "reveal": "No; inspect test results by group.",
+            "say": "Every teaching shelf is full. Does that prove Hatch is fair to every style?",
+            "teacherNote": "Key: No; inspect test results by group. Ask the child to point at the evidence on screen before you confirm."
+          },
+          {
+            "type": "question",
+            "caption": "Can results be uneven between styles even if nobody meant harm?",
+            "concept": "dataset-bias",
+            "level": "reason",
+            "objective": "Q3. Key: Yes.",
+            "options": [
+              {
+                "label": "No. Someone must have meant it",
+                "feedback": "Uneven results can come from missing examples, with no one meaning harm.",
+                "misconception": "Bias needs intent"
+              },
+              {
+                "label": "No. Machines are always fair",
+                "feedback": "A machine copies its examples. Missing examples can make it uneven.",
+                "misconception": "Machines are neutral"
+              },
+              {
+                "label": "Only if a card is broken",
+                "feedback": "Nothing has to be broken. Missing examples are enough.",
+                "misconception": "Bias needs a fault"
+              },
+              {
+                "label": "Yes. Missing examples can do it",
+                "feedback": "Yes. If a style has no close examples, it can be missed, even though nobody meant it.",
+                "correct": true
+              }
+            ],
+            "reveal": "Yes.",
+            "say": "Can results be uneven between styles even if nobody meant harm?",
+            "teacherNote": "Key: Yes. Ask the child to point at the evidence on screen before you confirm."
+          }
+        ]
+      }
+    },
+    {
+      "id": "make-sense",
+      "title": "Closest, Not a Vote",
+      "stepType": "guided",
+      "estimatedMinutes": 4,
+      "track": "core",
+      "conceptIds": [
+        "dataset-bias",
+        "accuracy-testing"
+      ],
+      "instructions": "See why full shelves can still miss a style, and what a repair can change.",
+      "stageType": "teach",
+      "theory": {
+        "title": "Closest, Not a Vote",
+        "body": "Full shelves can miss a style; the closest card decides; check both styles after a change.",
+        "beats": [
+          {
+            "type": "concept",
+            "say": "Every shelf can be full and still miss a form. Ten round robots and no boxy ones is a full robot shelf with a style missing.",
+            "teacherNote": "Full shelves may still miss a form.",
+            "explainer": {
+              "term": "Full but missing 🗄️",
+              "text": "Ten round, zero boxy.",
+              "points": [
+                "A style can be missing."
+              ],
+              "diagram": "hatch-copies-vs-forms"
+            }
+          },
+          {
+            "type": "concept",
+            "say": "Counts alone prove nothing about fairness. Only results for each style, on drawings by different people, show who is served well.",
+            "teacherNote": "Counts do not prove fairness or unfairness; results by group do.",
+            "explainer": {
+              "term": "Counts are not results 📏",
+              "text": "Look at scores by style.",
+              "points": [
+                "Not shelf sizes."
+              ],
+              "diagram": "hatch-count-of"
+            }
+          },
+          {
+            "type": "concept",
+            "say": "This Hatch does not take a vote of all its cards. It uses its ONE closest card. One good boxy example can change answers for boxy robots.",
+            "teacherNote": "k=1: the closest example decides, not a majority. Do not introduce voting or percentages.",
+            "explainer": {
+              "term": "Closest, not a vote 🎯",
+              "text": "One closest card decides.",
+              "points": [
+                "Not the biggest pile."
+              ],
+              "diagram": "hatch-nearest"
+            }
+          },
+          {
+            "type": "concept",
+            "say": "So add one boxy robot example, teach, and check BOTH styles again. The new card could change a round robot's answer too.",
+            "teacherNote": "Targeted addition plus a side-effect check on the other group.",
+            "explainer": {
+              "term": "Add and check both ✅",
+              "text": "One example, both styles.",
+              "points": [
+                "Watch for side effects."
+              ],
+              "diagram": "hatch-result-row"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "style-audit",
+      "title": "Audit My Hatch",
+      "stepType": "create",
+      "estimatedMinutes": 7,
+      "track": "core",
+      "conceptIds": [
+        "dataset-bias",
+        "accuracy-testing"
+      ],
+      "instructions": "Test My Hatch on a named tray of boxy and round robots, three of each. Save each style's score. If one style does worse, add a justified example, teach, and test the same tray again. If not, record that no gap was seen.",
+      "stageType": "trainer",
+      "success": "Per-style scores saved for My Hatch, then either a justified example taught and the same tray rerun with both styles compared, or a recorded no-gap note.",
+      "intendedSolution": "Run the tray. Read both scores. If one is lower, draw a robot in that style, name it Robot, add, teach, rerun. Pick the note that says on these drawings.",
+      "commonError": "A note about all AI or about a person, instead of about these drawings.",
+      "hints": [
+        "Score each style.",
+        "Say: on these drawings."
+      ],
+      "teacherNote": "The tray is prepared and named by style and artist pseudonym. If both styles matched equally, recording no observed gap is the honest result.",
+      "difficulty": "easy",
+      "theory": {
+        "title": "Audit My Hatch",
+        "body": "Test My Hatch on a named tray of boxy and round robots, three of each. Save each style's score. If one style does worse, add a justified example, teach, and test the same tray again. If not, record that no gap was seen.",
+        "beats": [
+          {
+            "type": "demo",
+            "say": "Test My Hatch on a named tray: three of Juno's boxy robots and three of Vik's round robots. Score each style, then decide what to do.",
+            "teacherNote": "The tray is prepared and named. A no-gap result is valid and honest.",
+            "explainer": {
+              "term": "Audit by style 🔎",
+              "text": "Two groups, same tray.",
+              "points": [
+                "On these drawings only."
+              ],
+              "diagram": "hatch-count-of"
+            }
+          }
+        ]
+      },
+      "stageConfig": {
+        "owned": "style-audit",
+        "classes": [
+          {
+            "id": "rocket",
+            "label": "Rocket",
+            "emoji": "🚀"
+          },
+          {
+            "id": "robot",
+            "label": "Robot",
+            "emoji": "🤖"
+          },
+          {
+            "id": "donut",
+            "label": "Donut",
+            "emoji": "🍩"
+          }
+        ],
+        "k": 1
+      }
+    },
+    {
+      "id": "denominator-dashboard",
+      "title": "Fix the Dashboard",
+      "stepType": "practice",
+      "estimatedMinutes": 6,
+      "track": "core",
+      "conceptIds": [
+        "dataset-bias",
+        "accuracy-testing",
+        "debugging"
+      ],
+      "instructions": "A practice dashboard says two styles are equally good because both got two right. Show how many were tested, fix the conclusion, then recheck with equal groups.",
+      "stageType": "trainer",
+      "success": "The hidden tested counts shown, the conclusion corrected, and an equal-group recheck read honestly.",
+      "intendedSolution": "Show tested counts: 2 out of 2 and 2 out of 4. Pick Not equal. Run the equal groups and pick the conclusion that matches.",
+      "commonError": "Accepting equally good because the matched counts are the same.",
+      "hints": [
+        "How many were tested?",
+        "Equal groups compare fairly."
+      ],
+      "teacherNote": "Prepared practice dashboard; My Hatch is not changed. The recheck uses equal-size groups so it is not just an arithmetic puzzle.",
+      "teacherKey": {
+        "teaches": "Matched counts mean nothing without tested counts; compare equal-size groups."
+      },
+      "difficulty": "easy",
+      "theory": {
+        "title": "Fix the Dashboard",
+        "body": "A practice dashboard says two styles are equally good because both got two right. Show how many were tested, fix the conclusion, then recheck with equal groups.",
+        "beats": [
+          {
+            "type": "demo",
+            "say": "This practice dashboard says two styles are equally good because both got two right. Find out how many were tested, then fix what it says.",
+            "teacherNote": "Practice dashboard only. My Hatch is not changed.",
+            "explainer": {
+              "term": "Out of how many? 🧾",
+              "text": "Show the tested counts.",
+              "points": [
+                "Then compare equal groups."
+              ],
+              "diagram": "hatch-count-of"
+            }
+          }
+        ]
+      },
+      "stageConfig": {
+        "owned": "denominator-dashboard",
+        "classes": [
+          {
+            "id": "rocket",
+            "label": "Rocket",
+            "emoji": "🚀"
+          },
+          {
+            "id": "robot",
+            "label": "Robot",
+            "emoji": "🤖"
+          },
+          {
+            "id": "donut",
+            "label": "Donut",
+            "emoji": "🍩"
+          }
+        ],
+        "k": 1
+      }
+    },
+    {
+      "id": "big-check",
+      "revision": "hatch-2026-10",
+      "title": "Ready to Explain",
+      "stepType": "checkpoint",
+      "estimatedMinutes": 5,
+      "track": "core",
+      "conceptIds": [
+        "dataset-bias",
+        "accuracy-testing"
+      ],
+      "instructions": "Answer the 5 questions.",
+      "stageType": "teach",
+      "teacherKey": {
+        "teaches": "2/2 and 2/4 differ; add the missing style correctly named; closest card, not a vote; bounded claims; check other groups after a change."
+      },
+      "theory": {
+        "title": "Ready to Explain",
+        "body": "5 questions.",
+        "beats": [
+          {
+            "type": "question",
+            "caption": "Are 2 out of 2 and 2 out of 4 the same result?",
+            "concept": "dataset-bias",
+            "level": "reason",
+            "objective": "Q4. Key: No; the tested counts differ.",
+            "options": [
+              {
+                "label": "No. Different numbers were tested",
+                "feedback": "Right. 2 of 2 is every one; 2 of 4 is only half. Always show how many were tested.",
+                "correct": true
+              },
+              {
+                "label": "Yes. Both have two matched",
+                "feedback": "Two matched out of two is not the same as two out of four. Show how many were tested.",
+                "misconception": "Numerator only"
+              },
+              {
+                "label": "Yes, if both groups are robots",
+                "feedback": "Being robots does not make the scores equal. Compare matched out of tested.",
+                "misconception": "Same class, same score"
+              },
+              {
+                "label": "Only if Hatch was equally sure",
+                "feedback": "Sureness does not change the counts. 2 of 2 and 2 of 4 differ.",
+                "misconception": "Confidence over counts"
+              }
+            ],
+            "reveal": "No; the tested counts differ.",
+            "say": "Are 2 out of 2 and 2 out of 4 the same result?",
+            "teacherNote": "Key: No; the tested counts differ. Ask the child to point at the evidence on screen before you confirm."
+          },
+          {
+            "type": "question",
+            "caption": "My Hatch misses boxy robots. What is a useful addition to try?",
+            "concept": "dataset-bias",
+            "level": "apply",
+            "objective": "Q5. Key: A correctly labelled boxy robot example.",
+            "options": [
+              {
+                "label": "A boxy robot named Rocket",
+                "feedback": "That adds a wrong name. Name it Robot.",
+                "misconception": "Any example helps"
+              },
+              {
+                "label": "A test drawing, taught as an example",
+                "feedback": "That turns a test into teaching. Draw a new boxy robot.",
+                "misconception": "Teach the test item"
+              },
+              {
+                "label": "A boxy robot, named Robot",
+                "feedback": "Yes. A correctly named example of the missing style gives boxy robots a close card.",
+                "correct": true
+              },
+              {
+                "label": "More round robots, the biggest pile",
+                "feedback": "More round robots add no boxy one. Add the missing style.",
+                "misconception": "Biggest pile fixes it"
+              }
+            ],
+            "reveal": "A correctly labelled boxy robot example.",
+            "say": "My Hatch misses boxy robots. What is a useful addition to try?",
+            "teacherNote": "Key: A correctly labelled boxy robot example. Ask the child to point at the evidence on screen before you confirm."
+          },
+          {
+            "type": "question",
+            "caption": "Does this Hatch decide by a vote of all its cards?",
+            "concept": "dataset-bias",
+            "level": "recognize",
+            "objective": "Q6. Key: No; it uses its closest example.",
+            "options": [
+              {
+                "label": "No. Its one closest card decides",
+                "feedback": "Yes. This Hatch uses its single closest example, not a vote.",
+                "correct": true
+              },
+              {
+                "label": "Yes. The biggest pile always wins",
+                "feedback": "Pile size does not decide. The one closest card does.",
+                "misconception": "Majority vote"
+              },
+              {
+                "label": "Yes. Every card gets one vote",
+                "feedback": "There is no vote. The single closest example lends its name.",
+                "misconception": "Majority vote"
+              },
+              {
+                "label": "It picks a name at random",
+                "feedback": "Nothing is random. The closest example decides.",
+                "misconception": "Random choice"
+              }
+            ],
+            "reveal": "No; it uses its closest example.",
+            "say": "Does this Hatch decide by a vote of all its cards?",
+            "teacherNote": "Key: No; it uses its closest example. Ask the child to point at the evidence on screen before you confirm."
+          },
+          {
+            "type": "question",
+            "caption": "Both styles matched every drawing tested. What should the report say?",
+            "concept": "dataset-bias",
+            "level": "apply",
+            "objective": "Q7. Key: Both matched on the tested drawings.",
+            "options": [
+              {
+                "label": "Hatch will never miss a style",
+                "feedback": "One good test cannot rule out later misses. Say what you tested.",
+                "misconception": "Success means perfect"
+              },
+              {
+                "label": "No report is needed at all",
+                "feedback": "A good result is still a result worth reporting, honestly.",
+                "misconception": "Only failures need reports"
+              },
+              {
+                "label": "Good on those ones, nothing more",
+                "feedback": "Yes. Say what you tested: those drawings. Other drawings would need their own test.",
+                "correct": true
+              },
+              {
+                "label": "Hatch is fair to everyone now",
+                "feedback": "A few drawings cannot show everyone. Say: on the drawings tested.",
+                "misconception": "Small sample proves all"
+              }
+            ],
+            "reveal": "Both matched on the tested drawings.",
+            "say": "Both styles matched every drawing tested. What should the report say?",
+            "teacherNote": "Key: Both matched on the tested drawings. Ask the child to point at the evidence on screen before you confirm."
+          },
+          {
+            "type": "question",
+            "caption": "A face-unlock app was fixed to work better for one group of people. Why test the other groups again?",
+            "concept": "dataset-bias",
+            "level": "reason",
+            "objective": "Q8. Key: The change can affect them too.",
+            "options": [
+              {
+                "label": "The change could affect them too",
+                "feedback": "Yes. A change for one group can move results for others, so check them.",
+                "correct": true
+              },
+              {
+                "label": "The other groups must have changed",
+                "feedback": "The people did not change; the app did. Check the other groups.",
+                "misconception": "Users changed"
+              },
+              {
+                "label": "Testing again makes it run faster",
+                "feedback": "Testing does not change speed. It checks for side effects.",
+                "misconception": "Testing as tuning"
+              },
+              {
+                "label": "There is no need to test again",
+                "feedback": "A change can have side effects. Test the other groups too.",
+                "misconception": "Changes are local"
+              }
+            ],
+            "reveal": "The change can affect them too.",
+            "say": "A face-unlock app was fixed to work better for one group of people. Why test the other groups again?",
+            "teacherNote": "Key: The change can affect them too. Ask the child to point at the evidence on screen before you confirm.",
             "transfer": true
           }
         ]
@@ -847,125 +732,68 @@
     },
     {
       "id": "what-we-learned",
+      "revision": "hatch-2026-10",
       "title": "What We Learned",
       "stepType": "reflect",
-      "estimatedMinutes": 2,
+      "estimatedMinutes": 3,
       "track": "core",
       "conceptIds": [
-        "dataset-bias"
+        "dataset-bias",
+        "accuracy-testing"
       ],
-      "instructions": "Say it back, then write down who might be missing.",
+      "instructions": "Look back at what you saved today.",
       "stageType": "teach",
       "theory": {
         "title": "What We Learned",
-        "body": "It is only as fair as its shelves.",
-        "beats": [
-          {
-            "type": "recap",
-            "caption": "Count the cards. Then **check the kinds**.",
-            "say": "Every shelf had the same number of cards, and it was still unfair to Juno. The fix was not more cards. It was the kind of card nobody had put on the shelf.",
-            "teacherNote": "Screens off.",
-            "explainer": {
-              "term": "Only as fair as its shelves ⚖️",
-              "text": "Equal counts can still leave a kind out.",
-              "points": [
-                "How many, then which kinds.",
-                "Add the kind that is missing. More of the same changes nothing."
-              ],
-              "diagram": "blip-census"
-            }
-          },
-          {
-            "type": "concept",
-            "caption": "Every AI has **shelves**.",
-            "say": "A chatbot, a photo app and a video feed all learned from piles of examples, the same as Hatch. Leave a kind out of the pile, and any of them gets that kind wrong.",
-            "teacherNote": "The same-machine map, with this lesson's row lit: the examples going in.",
-            "explainer": {
-              "term": "Same machine, bigger shelves 🌍",
-              "text": "Every one of these learned from examples somebody gathered.",
-              "points": [
-                "Whoever is missing from the pile is who it gets wrong.",
-                "So the question is always: who was it shown?"
-              ],
-              "diagram": "blip-same-machine-missing-kind"
-            }
-          },
-          {
-            "type": "concept",
-            "caption": "**Who is missing** from the shelves?",
-            "say": "Your turn. Pick a real machine. Who might be missing from its shelves? Write it down. That question is the most useful thing a trainer can ask.",
-            "teacherNote": "Read three answers out loud. Do not grade them. Listen for a specific kind of person or thing, not just 'some people'.",
-            "explainer": {
-              "term": "The Trainer's Question ❓",
-              "text": "Who is missing from the shelves?",
-              "points": [
-                "Pick a machine you know.",
-                "Name who might not be on its shelves."
-              ]
-            }
-          }
-        ]
-      },
-      "cta": {
-        "action": "character-sheet",
-        "label": "Write the Trainer's Question",
-        "kicker": "Your question",
-        "title": "Who is missing? ⚖️",
-        "fields": [
-          {
-            "key": "biasMachine",
-            "label": "Which machine?",
-            "choices": [
-              "A chatbot",
-              "A photo app",
-              "A video feed",
-              "Hatch"
-            ]
-          },
-          {
-            "key": "biasMissing",
-            "label": "Who might be missing from its shelves?",
-            "placeholder": "Maybe it never saw ___",
-            "maxLength": 60
-          }
-        ]
-      }
-    },
-    {
-      "id": "done",
-      "title": "Balancer",
-      "stepType": "celebrate",
-      "estimatedMinutes": 1,
-      "track": "core",
-      "conceptIds": [
-        "dataset-bias"
-      ],
-      "instructions": "You found who was missing.",
-      "stageType": "teach",
-      "theory": {
-        "title": "Balancer",
-        "body": "You found who was missing, and put them on the shelf.",
+        "body": "What you learned, from your own saved work.",
         "beats": [
           {
             "type": "celebrate",
-            "caption": "You found who was **missing**.",
-            "say": "Nobody did anything wrong today, and it was still unfair. You found out why, you fixed it, and you learned to check the shelves before anyone gets sorted wrong. That is the Balancer badge.",
-            "teacherNote": "Badge: Balancer. Nobody was the villain, and the class still fixed it.",
-            "image": "/tiny/blip/l6-fair-shelves.jpg",
-            "imageDescription": "Neat shelves of children's drawings with many different kinds of robot on them, the robot's eyes glowing warm gold. Mood: fair, and earned."
+            "say": "You found who was missed, and checked every style before saying anything about fairness.",
+            "teacherNote": "Pause on the picture. No new idea here: this is the payoff for the work they did.",
+            "caption": "Every style **checked**.",
+            "image": "/tiny/blip/hatch-l6-payoff.jpg",
+            "imageDescription": "The crew reviews equal rows of boxy and round robot drawings with Hatch, calmly."
           },
           {
-            "type": "cliffhanger",
-            "caption": "Next: it sounds **sure**, and it is wrong.",
-            "say": "Today Hatch was unfair because of its shelves. Next time it gets something wrong while its match word says very close. How do you catch a machine that sounds sure?",
-            "teacherNote": "Next is Lesson 7, Ghosts in Its Eyes, the most important lesson in the module.",
+            "type": "recap",
+            "say": "Does My Hatch work equally well for different drawing styles? Here is what your audit shows, on these drawings.",
+            "teacherNote": "This picture reads the child's own saved work. If it says nothing is saved, that is true on this device: do not fill it in for them.",
             "explainer": {
-              "term": "Next: sure, and wrong 👻",
-              "text": "A strong match can still be the wrong answer.",
+              "term": "Your saved evidence 📋",
+              "text": "Each style, on these drawings.",
               "points": [
-                "It will not warn you.",
-                "Next lesson you learn to catch it."
-              ]
+                "Read from your saved work, not made up."
+              ],
+              "diagram": "hatch-my-evidence"
+            }
+          },
+          {
+            "type": "concept",
+            "say": "You can explain why each group needs its own score, audit My Hatch by style, and make a claim that names what was tested.",
+            "teacherNote": "Each line names something they DID in this lesson. Ask one child to point at the step where they did it.",
+            "explainer": {
+              "term": "You can now ✅",
+              "text": "Three things you did, not just heard.",
+              "points": [
+                "Explain: each style, its own score.",
+                "Check: audit by style.",
+                "Claim: on these drawings."
+              ],
+              "diagram": "hatch-capabilities"
+            }
+          },
+          {
+            "type": "recap",
+            "say": "Next time: what does Hatch do with something that is not a rocket, robot or donut at all? Here is a line for someone at home.",
+            "teacherNote": "The home line is built only from recorded work. If a part is still to do, it says so.",
+            "explainer": {
+              "term": "Next: ghosts 👻",
+              "text": "A line for someone at home, from your saved work.",
+              "points": [
+                "It says only what you really did."
+              ],
+              "diagram": "hatch-parent-line"
             }
           }
         ]

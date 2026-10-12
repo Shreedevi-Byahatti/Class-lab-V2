@@ -62,7 +62,17 @@ export type HatchCard = {
   contentHash: string;
   /** Imported from the old `aiStudioDrawings` pool by the child's own choice. */
   legacy?: true;
+  /** Lesson 4: who drew it, as a fixed pseudonym (HATCH_ARTISTS), never a
+   *  real name. Absent = the child, as in every earlier lesson. */
+  artist?: HatchArtist;
+  /** Lesson 6: the drawing-style group it belongs to, fixed at creation like
+   *  the intended label ("boxy", "round head"). */
+  style?: string;
 };
+
+/** The only artist values a card may carry: no free text, so no real names. */
+export const HATCH_ARTISTS = ["me", "partner-1", "partner-2", "partner-3", "partner-4", "town-set", "juno", "vik", "bo"] as const;
+export type HatchArtist = (typeof HATCH_ARTISTS)[number];
 
 /** A change to an existing card. `remove` is the only way a card leaves the
  *  collection, and it is a recorded decision, never an eviction. */
@@ -180,5 +190,11 @@ export const HATCH_BOARDS = [
   "lab-predict", "label-fix", "my-first",
   "mixed-queue", "duplicate", "my-collection",
   "reserve-test", "compare-versions", "report-denominator",
+  // Batch 3 · L4 New Eyes
+  "other-hands", "provenance-fix", "variety-fix",
+  // Batch 3 · L5 Break and Repair
+  "sandbox-sabotage", "junk-fault", "sabotage-report",
+  // Batch 3 · L6 Who Is Missing?
+  "style-case", "style-audit", "denominator-dashboard",
 ] as const;
 export type HatchBoardId = (typeof HATCH_BOARDS)[number];

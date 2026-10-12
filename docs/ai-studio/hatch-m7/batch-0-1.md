@@ -255,3 +255,70 @@ on "Record: none matched", a repeat-run label fix, and a focusable board body.
 **Correction to my round-1 note:** I said keyboard focus was not visible. The
 platform draws focus as a faint 2px mauve box-shadow (`index.css`
 `*:focus-visible`), and the board controls get it.
+
+## 11. Batch 3 (M7 L4-L6): what was built and how it was checked
+
+Plan: `batch-3-plan.md`. The shell and the approved reward toasts are unchanged.
+
+**Built**
+- Ledger: `artist` (fixed pseudonyms only: me, partner-1..4, town-set, juno,
+  vik, bo; free text is refused) and `style` (a short group tag) on test cards.
+  Older ledgers fold unchanged. 3 new unit tests (32 in `hatch.test.ts`).
+- L5's practice copy and every prepared experiment are `labs` facts. They never
+  touch My Hatch's datasets or models; "My Hatch unchanged" is a fingerprint
+  comparison.
+- 9 boards: L4 other-hands, new-artist-claim, my-variety; L5 sandbox-sabotage,
+  junk-fault, sabotage-report; L6 style-case, style-audit,
+  denominator-dashboard. Each lesson: 9 steps, kept ids `big-check` and
+  `what-we-learned` at revision `hatch-2026-10`.
+- Prepared packs proven in `eval-trainer.ts` (L4 leak and honest swap, L5 junk
+  and fixed test, L6 case, dashboard, recheck and audit tray).
+- Story art: see `art-status.md` §5.
+
+**Fixed while checking**
+| Found | Fix |
+|---|---|
+| L4's opening still gave Juno a round robot; L5 and L6 say Juno's robots are boxy | prompt names each child's style; repainted |
+| L4 slide 2 reused `l4-swap-day`: animal cards, Hatch with a mouth | new `hatch-l4-swap` |
+| L5 recap lost the word "Practice" when its lines were shortened | restored |
+| Recaps with no cards (L5, L6) showed "(your saved cards appear here)" | shown only when there is no evidence at all |
+| L6 audit's refused claim always named Juno, even when this child's Hatch missed Vik's round robots | names whoever drew the weaker style |
+| **L7 (already in production):** on `meet-the-ghost` and `still-a-ghost` a wrong wall tap cost a star, but its hint was never drawn | `TrainerStage.tsx` now shows the bright-miss prompt and hint |
+
+**trainer-playtest retargeted again.** The rebuild moved L4-L6 off the legacy
+bench, so its plays now run on L7/L8 steps that use the same gates (wall read →
+L7 meet-the-ghost, repair-not-purge → L7 too-humble, before/after → L8
+fix-the-worst). `readWall` and `drawnPerClass` no longer ship anywhere and are
+asserted absent, like `requireFailFirst`.
+
+**Verified (2026-10-12, offline, Chromium only)**
+| Check | Result |
+|---|---|
+| typecheck, build, `validate:lessons` (63 projects) | pass |
+| `test:client` | 252 pass, 0 fail (32 in `hatch.test.ts`) |
+| `eval:trainer` | all proofs pass |
+| `check:blipart`, `check:blipcarry` | pass |
+| `trainer-playtest` (retargeted) | 24/24 |
+| `hatch-playtest` full run, L1-L6 | 514 pass, 6 fail. All 6 are the same case at 3 viewports: L3 two-versions and L4 my-variety reopen once L6 teaches My Hatch version 7. That is designed (R2-01/R2-02) and the screenshots show the "run version 7 on the SAME drawings" prompt. The replay check now accepts exactly that prompt; **the updated check has not been rerun end to end.** |
+| Forward pass, story → recap, L1-L6, desktop mouse 1366x768 + touch tablet 1180x820 | 256/256 in the forward-only run; also clean inside the full run |
+
+Evidence: `~/Downloads/hatch-batch3-evidence` (193 shots). Only the 5 I opened
+from that folder are marked inspected; the L4-L6 board and recap states were
+viewed from an earlier run of the same code.
+
+**Open (L4-L6)**
+1. All round-2 open items still apply (toasts cover forward controls; the rail
+   tick shows history, not current validity, which this batch makes more
+   visible because two boards now reopen; one forward control on the tablet).
+2. Once, in one of two tablet forward runs, the L1 board was replaced by its
+   concept slide straight after completion, so the board's Next was hidden. It
+   did not reproduce. The harness already notes the same symptom at 1024 px.
+   Cause unknown.
+3. The L5 sabotage path where a renamed card DOES change an answer is proved in
+   `eval-trainer` but not played in the browser (the harness's card changes
+   nothing).
+4. The L6 practice dashboard's prepared Hatch misses round robots, while the
+   rest of L6 is about Juno's boxy robots. It is honest, but a child may find
+   the switch confusing.
+5. Minor art drift: Bo wears pink trousers in `hatch-l5-payoff`.
+6. Not covered: physical iPad/Safari, staging, real partners, classroom use.

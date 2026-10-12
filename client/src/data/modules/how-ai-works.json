@@ -56,42 +56,42 @@
     },
     {
       "n": 4,
-      "title": "The New-Eyes Test",
+      "title": "New Eyes",
       "concept": "New Eyes",
-      "summary": "Hatch aces cards drawn like its starter set. Then it meets drawings by people who draw nothing like you, and you find out whether it learned what a rocket is, or only what its starter rockets look like.",
+      "summary": "Will My Hatch work on somebody else's drawings? A partner draws, you test, you fix a missing style with a different example, and you claim only what you tested.",
       "objectives": [
-        "Predict a score before you measure it",
-        "Test on drawings by someone else",
-        "Tell learning apart from remembering",
-        "Fix a model with variety, not volume"
+        "Test My Hatch on drawings by other hands",
+        "Check where a test drawing came from",
+        "Add missing variety and recheck a control",
+        "Claim only what was tested"
       ],
       "status": "open",
       "projectId": "blip-l4-new-eyes"
     },
     {
       "n": 5,
-      "title": "Break It on Purpose",
+      "title": "Break and Repair",
       "concept": "Bad Data In, Bad Answers Out",
-      "summary": "Somebody put wrong cards in your crates overnight. You break a Hatch yourself, on purpose, so you can recognise it when it happens to you, and you follow every mistake back to the card that caused it.",
+      "summary": "How can bad examples change a model's answers? You break a practice copy on purpose, trace each wrong answer to its closest example, repair it, and show My Hatch never changed.",
       "objectives": [
-        "Break a model on purpose and predict how",
-        "Read an error pattern back to its cause",
-        "Tell a wrong label apart from junk",
-        "Repair a poisoned set without wrecking it"
+        "Experiment on a labelled practice copy",
+        "Trace a wrong answer to its closest example",
+        "Remove junk, then check a control",
+        "Report the same drawings three times"
       ],
       "status": "open",
       "projectId": "blip-l5-break-it"
     },
     {
       "n": 6,
-      "title": "The Unfair Machine",
+      "title": "Who Is Missing?",
       "concept": "Dataset Bias",
-      "summary": "A crewmate's robot sticker keeps reading as a rocket. Nobody was careless and nobody was unfair on purpose. Every shelf holds the same number of cards, so you look at which kinds are on them, and find who is missing.",
+      "summary": "Juno's boxy robots keep going to the wrong tray, and nobody meant it. You score each drawing style on its own, find who is missed, add what is missing, check every style again, and claim only what you tested.",
       "objectives": [
-        "Read a shelf census: how many, then which kinds",
-        "Predict who a model will get wrong before training",
-        "Fix unfairness by adding the kind that is missing",
-        "Follow the misses to a kind nobody drew"
+        "Score each style as matched out of tested",
+        "Find the poorly served style",
+        "Add a missing example and check both styles",
+        "Claim only what was tested"
       ],
       "status": "open",
       "projectId": "blip-l6-unfair"

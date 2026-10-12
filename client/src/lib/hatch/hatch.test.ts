@@ -546,3 +546,29 @@ test("R2-02: unclear results cannot masquerade as successful controls", () => {
   apply(rows,L3,l => recordHatchLab(l,{taskId,kind:"control",data:{...binding,runId,noSharedMatch:true}},tick()));
   assert.ok(comparisonEvidence(world(reload(rows)),L3,taskId).control);
 });
+
+// ── Batch 3 · L4 artist / L6 style on cards ──────────────────────────────
+const L4 = "blip-l4-new-eyes";
+test("L4: a test card keeps its artist pseudonym and L6 style through reload and merge", () => {
+  const rows: Rows = {};
+  const { id } = apply(rows, L4, (l, w) => addHatchCard(l, w, { source: "learner", intent: "test", label: "robot", b64: draw("robot", 41), artist: "partner-1", style: "boxy" }, tick()));
+  const back = world(reload(rows)).cards.get(id)!;
+  assert.equal(back.artist, "partner-1");
+  assert.equal(back.style, "boxy");
+  const merged = mergeHatchLedger(rows[L4], reload(rows)[L4]);
+  assert.equal(merged.cards.find((c) => c.id === id)?.artist, "partner-1");
+});
+test("L4: an artist must be a fixed pseudonym, never free text (no real names)", () => {
+  const rows: Rows = {};
+  const r = addHatchCard(emptyHatchLedger(L4), world(rows), { source: "learner", intent: "test", label: "rocket", b64: draw("rocket", 42), artist: "Aarav Sharma" as never }, tick());
+  assert.equal(r.ok, false);
+  const s = addHatchCard(emptyHatchLedger(L4), world(rows), { source: "learner", intent: "test", label: "rocket", b64: draw("rocket", 43), style: "Drawn by Aarav!" }, tick());
+  assert.equal(s.ok, false);
+});
+test("L4: a ledger written before artist/style existed folds unchanged", () => {
+  const rows: Rows = {};
+  const { id } = apply(rows, L1, (l, w) => addHatchCard(l, w, { source: "learner", intent: "teach", label: "rocket", b64: draw("rocket", 44) }, tick()));
+  const c = world(reload(rows)).cards.get(id)!;
+  assert.equal(c.artist, undefined);
+  assert.equal(c.style, undefined);
+});

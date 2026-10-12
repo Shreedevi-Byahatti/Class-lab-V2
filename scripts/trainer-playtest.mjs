@@ -7,17 +7,16 @@
  * Companion to scripts/eval-trainer.ts, not a duplicate: eval-trainer proves
  * the DATASETS teach what the lesson claims; this proves the BENCH does.
  *
- * Retargeted 2026-10-12. Its four plays used to run on Lesson 1 steps
- * (the-flop, read-the-wall, find-the-junk, draw-your-own) that the My Hatch
- * rebuild replaced; L1-L3 now run on HatchStage, played by
- * scripts/hatch-playtest.mjs. The SAME bench mechanics still ship in L4-L9,
- * so each play moved to the live step that uses that gate:
- *   read the wall        → blip-l4-new-eyes / the-drop-hurts   (readWall)
- *   repair, don't purge  → blip-l5-break-it / poison-hunt      (cleanupTagged)
- *   before/after drawing → blip-l4-new-eyes / variety-fix      (drawnPerClass + beforeAfter)
- *   crate shut until run → no live step uses requireFailFirst any more; the
- *                          play is asserted ABSENT instead of silently dropped,
- *                          so a lesson that starts using it fails here first.
+ * Retargeted twice on 2026-10-12. The My Hatch rebuild moved L1-L6 onto
+ * HatchStage (played by scripts/hatch-playtest.mjs), so the legacy bench now
+ * ships only in L7-L9. Each play moved to the live step that uses its gate:
+ *   read the wall        → blip-l7-ghosts / meet-the-ghost     (readWallWrong:
+ *                          the bright MISS, the only wall read still shipped)
+ *   repair, don't purge  → blip-l7-ghosts / too-humble         (cleanupTagged)
+ *   before, then after   → blip-l8-ghost-map / fix-the-worst   (beforeAfter, crate)
+ * Gates no live step uses any more (requireFailFirst, readWall, drawnPerClass)
+ * are asserted ABSENT instead of silently dropped, so a lesson that starts
+ * using one again fails here first and its play gets written back.
  *
  * MANUAL tool, not a CI gate: it needs Playwright plus a client server.
  *     cd client && npx vite --port 5199 --strictPort
@@ -52,15 +51,17 @@ const check = (name, got, want) => {
 };
 const note = (...a) => console.log("     ", ...a);
 
-/* ── the crate-lock gate: asserted absent, not silently dropped ── */
+/* ── gates with no live step: asserted absent, not silently dropped ── */
 {
   const index = JSON.parse(readFileSync(new URL("../client/src/data/projects/index.json", import.meta.url), "utf8"));
-  const users = [];
-  for (const id of index.filter((x) => x.startsWith("blip-"))) {
-    const lesson = JSON.parse(readFileSync(new URL(`../client/src/data/projects/${id}.json`, import.meta.url), "utf8"));
-    for (const t of lesson.tasks) if (t.stageConfig?.gates?.requireFailFirst) users.push(`${id}/${t.id}`);
+  for (const gate of ["requireFailFirst", "readWall", "drawnPerClass"]) {
+    const users = [];
+    for (const id of index.filter((x) => x.startsWith("blip-"))) {
+      const lesson = JSON.parse(readFileSync(new URL(`../client/src/data/projects/${id}.json`, import.meta.url), "utf8"));
+      for (const t of lesson.tasks) if (t.stageConfig?.gates?.[gate]) users.push(`${id}/${t.id}`);
+    }
+    check(`absent · no live step uses ${gate} (else add its play back here)`, users, []);
   }
-  check("crate lock · no live step uses requireFailFirst (else add its play back here)", users, []);
 }
 
 const browser = await chromium.launch({ executablePath: EXEC, headless: true });
@@ -74,7 +75,7 @@ async function bench(lesson, step) {
   return page;
 }
 const train = async (p) => { await p.getByText(/^⚡ TRAIN$/).first().click({ timeout: 6000 }); await p.waitForTimeout(1100); };
-const runTray = async (p) => { await p.getByText(/Run the tray →/).first().click({ timeout: 6000 }); await p.waitForTimeout(420 * 13 + 800); };
+const runTray = async (p, cards = 13) => { await p.getByText(/Run the tray →/).first().click({ timeout: 6000 }); await p.waitForTimeout(420 * cards + 800); };
 const trayScore = (p) => p.locator("text=/^\\d+\\/\\d+$/").first().innerText().catch(() => "?");
 const gateChips = async (p) => (await p.locator("text=/^(✅|⬜)/").allInnerTexts().catch(() => [])).map((t) => t.replace(/\n/g, " ").trim());
 async function stars(p) {
@@ -98,81 +99,73 @@ async function removeExample(p, bucket, n) {
   await p.waitForTimeout(300);
 }
 
-/* ── L4 the-drop-hurts: reading the wall is worth a star, guessing is not ── */
+/* ── L7 meet-the-ghost: reading the wall is worth a star, guessing is not ── */
+// readWallWrong: the target is a MISS wearing the brightest match word.
 for (const mode of ["clean", "sloppy"]) {
-  const p = await bench("blip-l4-new-eyes", "the-drop-hurts");
+  const p = await bench("blip-l7-ghosts", "meet-the-ghost");
   await train(p); await runTray(p);
   const tiles = await trayTiles(p);
-  const target = tiles.findIndex((l) => /^not close/.test(l));
+  const RANK = { "very close": 3, close: 2, "not close": 1 };
+  const word = (l) => l.split(",")[0];
+  const misses = tiles.map((l, i) => ({ l, i })).filter(({ l }) => /, wrong$/.test(l));
+  const bright = Math.max(...misses.map(({ l }) => RANK[word(l)] ?? 0));
+  const target = misses.find(({ l }) => RANK[word(l)] === bright)?.i ?? -1;
   if (mode === "clean") {
-    note("the wall reads:", tiles.map((l) => l.split(",")[0]).join(" · "));
-    check("wall · exactly one card has the weakest match word", tiles.filter((l) => /^not close/.test(l)).length, 1);
+    note("the wall reads:", tiles.map((l) => `${word(l)}${/wrong$/.test(l) ? " ✗" : ""}`).join(" · "));
+    check("wall · the tray shows at least one miss to catch", misses.length > 0, true);
+    check("wall · the brightest miss is not a 'not close' one (it is a ghost, not a scribble)", bright > 1, true);
   } else {
-    const wrong = tiles.findIndex((l, i) => i !== target && /^very close/.test(l));
-    await p.getByRole("button", { name: /^tray card, / }).nth(wrong).click();
+    const right = tiles.findIndex((l) => /, right$/.test(l));
+    await p.getByRole("button", { name: /^tray card, / }).nth(right).click();
     await p.waitForTimeout(500);
-    const hint = await p.getByText(/Not that one/).first().innerText().catch(() => "");
-    note("wrong tap says:", hint);
-    // Percent is a Grade 6 idea; this cohort is Grades 3-5 (docs/ai-studio/DESIGN.md §A0).
-    check("wall · a wrong tap gets a hint", hint.length > 0, true);
+    const hint = await p.getByText(/That one is RIGHT|That card is right/).first().innerText({ timeout: 2000 }).catch(() => "");
+    note("tapping a right card says:", hint);
+    check("wall · tapping a right card gets a hint", hint.length > 0, true);
     check("wall · the hint uses no percentages", /%/.test(hint), false);
   }
   await p.getByRole("button", { name: /^tray card, / }).nth(target).click();
   await p.waitForTimeout(900);
+  check(`wall · ${mode}: the gate reads "Caught it"`, (await gateChips(p)).some((c) => /Caught it/.test(c)), true);
   const s = await stars(p);
   check(`wall · ${mode} run earns ${mode === "clean" ? 3 : 2} stars`, s.n, mode === "clean" ? 3 : 2);
-  if (mode === "sloppy") check("wall · the 2-star says what to do differently", /first try/i.test(s.text ?? ""), true);
   await p.close();
 }
 
-/* ── L5 poison-hunt: repairing beats purging (poison = Rockets cards 9-11) ── */
+/* ── L7 too-humble: repairing beats purging (planted = Something Else cards 13-15) ── */
 for (const mode of ["clean", "sloppy"]) {
-  const p = await bench("blip-l5-break-it", "poison-hunt");
-  await train(p); await runTray(p);
-  if (mode === "clean") check("junk · the planted cards really cost marks", await trayScore(p), "6/9");
-  if (mode === "sloppy") await removeExample(p, "Rockets", 1); // a perfectly good rocket, purged
-  const first = mode === "sloppy" ? 8 : 9;
-  for (let i = 0; i < 3; i++) await removeExample(p, "Rockets", first);
-  await train(p); await runTray(p);
+  const p = await bench("blip-l7-ghosts", "too-humble");
+  await train(p); await runTray(p, 6);
+  const dirty = await trayScore(p);
+  if (mode === "clean") note(`with the mislabelled robots in: ${dirty}`);
+  if (mode === "sloppy") await removeExample(p, "Something Else", 1); // a perfectly good card, purged
+  const first = mode === "sloppy" ? 12 : 13;
+  for (let i = 0; i < 3; i++) await removeExample(p, "Something Else", first);
+  check(`junk · ${mode}: every planted card is out`, (await gateChips(p)).some((c) => /found and taken out/.test(c)), true);
+  await train(p); await runTray(p, 6);
   const s = await stars(p);
-  note(`${mode}: ${await trayScore(p)} · ${s.text ?? "no stars"}`);
+  note(`${mode}: ${dirty} → ${await trayScore(p)} · ${s.text ?? "no stars"}`);
   check(`junk · ${mode} run earns ${mode === "clean" ? 3 : 2} stars`, s.n, mode === "clean" ? 3 : 2);
-  if (mode === "clean") check("junk · removing the poison restores a clean tray", await trayScore(p), "9/9");
+  if (mode === "sloppy") check("junk · the 2-star names the purge", /ONLY/.test(s.text ?? ""), true);
   await p.close();
 }
 
-/* ── L4 variety-fix: the before/after gate cannot be satisfied backwards ── */
+/* ── L8 fix-the-worst: the before/after gate cannot be satisfied backwards ── */
 {
-  const p = await bench("blip-l4-new-eyes", "variety-fix");
+  const p = await bench("blip-l8-ghost-map", "fix-the-worst");
   await train(p);
-  check("draw · drawing is refused until there is a BEFORE", (await p.getByText(/Run the tray FIRST/).count()) > 0, true);
-  await runTray(p);
+  check("before/after · the crate is held until there is a BEFORE", (await gateChips(p)).some((c) => /Run the tray FIRST/.test(c)), true);
+  await runTray(p, 24);
   const before = await trayScore(p);
-  const doodle = async (kind) => {
-    const box = await p.locator('canvas[width="200"]').first().boundingBox();
-    const at = (x, y) => [box.x + x * box.width, box.y + y * box.height];
-    const strokes = kind === "rocket"
-      ? [[[0.5, 0.1], [0.65, 0.35], [0.65, 0.75], [0.35, 0.75], [0.35, 0.35], [0.5, 0.1]], [[0.35, 0.55], [0.2, 0.8]], [[0.65, 0.55], [0.8, 0.8]]]
-      : kind === "robot"
-        ? [[[0.5, 0.06], [0.5, 0.16]], [[0.35, 0.16], [0.65, 0.16], [0.65, 0.4], [0.35, 0.4], [0.35, 0.16]], [[0.3, 0.45], [0.7, 0.45], [0.7, 0.75], [0.3, 0.75], [0.3, 0.45]], [[0.4, 0.75], [0.4, 0.92]], [[0.6, 0.75], [0.6, 0.92]]]
-        : [Array.from({ length: 25 }, (_, i) => [0.5 + 0.38 * Math.cos((i / 24) * 2 * Math.PI), 0.5 + 0.38 * Math.sin((i / 24) * 2 * Math.PI)]), Array.from({ length: 17 }, (_, i) => [0.5 + 0.14 * Math.cos((i / 16) * 2 * Math.PI), 0.5 + 0.14 * Math.sin((i / 16) * 2 * Math.PI)])];
-    for (const s of strokes) {
-      await p.mouse.move(...at(...s[0])); await p.mouse.down();
-      for (const pt of s.slice(1)) await p.mouse.move(...at(...pt), { steps: 3 });
-      await p.mouse.up();
-    }
-    await p.waitForTimeout(160);
-  };
-  for (const [kind, emoji] of [["rocket", "🚀"], ["rocket", "🚀"], ["robot", "🤖"], ["robot", "🤖"], ["donut", "🍩"], ["donut", "🍩"]]) {
-    await doodle(kind);
-    await p.getByText(new RegExp(`Add to ${emoji}`)).first().click({ timeout: 4000 }).catch(() => note(`no "Add to ${emoji}" button`));
-    await p.waitForTimeout(200);
+  for (let i = 0; i < 4; i++) {
+    await p.getByRole("button", { name: "feed card" }).first().click({ timeout: 4000 });
+    await p.waitForTimeout(250);
   }
-  await train(p); await runTray(p);
+  const mid = (await gateChips(p)).join(" · ");
+  check("before/after · fed but not re-run: the gate asks for another run", /run the tray again/i.test(mid), true);
+  await train(p); await runTray(p, 24);
   const chips = (await gateChips(p)).join(" · ");
   note(`before ${before} → after ${await trayScore(p)} · ${chips}`);
-  check("draw · two of their own per class are counted", (chips.match(/draw your own: 2\/2/g) ?? []).length, 3);
-  check("draw · the before/after comparison is on screen", /Before .* → after/i.test(chips), true);
+  check("before/after · the comparison is on screen", /Before .* → after/i.test(chips), true);
   await p.close();
 }
 
