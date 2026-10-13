@@ -35,6 +35,7 @@ import { runOnTestSet, judgeItem, judgmentAgrees } from "@/lib/hatch/model";
 import { hatchReport } from "@/lib/hatch/evidence";
 import { HATCH_CLASS_ORDER, emptyHatchLedger, type HatchLedger, type HatchBoardId, type HatchRunItem, type HatchArtist, type HatchNote } from "@/lib/hatch/types";
 import { BLIP_LESSON_IDS, type BlipCard } from "@/lib/blipCarry";
+import { CheckCircle, RAIL_DONE_PILL_STYLE, RAIL_LOCKED_PILL_STYLE } from "@/components/workspace/railParts";
 import "./HatchStage.css";
 
 const NOOP = {} as StageHandlers;
@@ -219,13 +220,22 @@ function Frame({ title, who, at, children, done, onAdvance }: { title: string; w
     <div className="hb-board">
       <div className="hb-top">
         <div><h2>{title}</h2><span className="hb-who-big">{who}</span></div>
-        <Phases at={at} />
+        <div className="hb-top-right">
+          <Phases at={at} />
+          {done && <span className="hb-saved" role="status">✓ Saved</span>}
+        </div>
       </div>
       {/* Focusable so PageDown/arrow keys scroll a long board (it scrolls on its own since R2-03). */}
       <div className="hb-body" ref={bodyRef} tabIndex={0} role="region" aria-label={title}>{children}</div>
-      <div className="hb-foot">
-        <span>{done ? "✓ Saved. You can move on." : "Finish the steps above to move on."}</span>
-        {done && onAdvance && <button type="button" className="hb-next" onClick={onAdvance}>Next →</button>}
+      {/* No bottom nav of the board's own: the STANDARD rail nav (← · Next step · →)
+          is the only one. The rail hides that footer for focus lessons on touch
+          screens and at ≤1024px (SproutSidebar `focus-hide-ipad`), so ONLY there
+          the same standard pill is shown here, or a child on an iPad would have
+          no way forward. CSS keeps it display:none everywhere else. */}
+      <div className="hb-touch-nav">
+        {done && onAdvance
+          ? <button type="button" className="hb-std-pill" style={RAIL_DONE_PILL_STYLE} onClick={onAdvance}><CheckCircle /><span>Next step  →</span></button>
+          : <button type="button" className="hb-std-pill" style={RAIL_LOCKED_PILL_STYLE} disabled aria-disabled><span aria-hidden>🔒</span><span>Finish the training first</span></button>}
       </div>
     </div>
   );

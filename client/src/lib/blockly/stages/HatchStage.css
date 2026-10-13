@@ -11,8 +11,6 @@
 .hb-phases li.is-done { background: #d9f2e1; color: #166534; }
 .hb-body { flex: 1; min-height: 0; overflow-y: auto; scroll-padding: 16px; display: flex; flex-direction: column; gap: 12px; padding: 12px 0 14px; }
 /* Solid, not a fade: a fade let notes and buttons show through behind the footer text. */
-.hb-foot { flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 2px 12px; background: #f3f0fb; border-top: 1px solid #e2dbf3; font-weight: 700; color: #4b4470; z-index: 1; }
-.hb-next { border: 0; border-radius: 12px; padding: 10px 20px; font-weight: 800; font-size: 15px; color: #fff; background: linear-gradient(135deg, #8839ef, #c026d3); cursor: pointer; }
 
 .hb-split { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-start; }
 .hb-split > * { flex: 1 1 280px; min-width: 0; }
@@ -119,3 +117,15 @@ button.hb-card { cursor: pointer; }
 .hb-exhibit .hb-watch { display: grid; gap: 5px; padding-left: 0; list-style: none; font-weight: 500; line-height: 1.35; }
 .hb-exhibit .hb-watch strong { font-weight: 700; }
 .hb-panel.is-dropped { opacity: 0.55; }
+
+/* Board status + standard nav (no board-owned footer; the rail nav is standard). */
+.hb-top-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.hb-saved { font-size: 12px; font-weight: 800; color: #1f7a3a; background: #e3f6e8; border-radius: 999px; padding: 4px 10px; white-space: nowrap; }
+/* Only where the rail's standard footer is hidden (same media rule as
+   index.css `.sprout-rail.focus-rail .focus-hide-ipad`). */
+.hb-touch-nav { display: none; }
+@media (pointer: coarse), (max-width: 1024px) {
+  .hb-touch-nav { display: flex; justify-content: flex-end; flex-shrink: 0; padding: 10px 2px 2px; }
+}
+.hb-std-pill { border: 0; border-radius: 999px; padding: 10px 22px; font-weight: 800; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; }
+.hb-std-pill[disabled] { cursor: not-allowed; }
