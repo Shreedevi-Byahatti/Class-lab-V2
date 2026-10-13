@@ -228,6 +228,7 @@
     },
     {
       "id": "crew-check",
+      "revision": "hatch-2026-10-13",
       "title": "Crew Check",
       "stepType": "checkpoint",
       "estimatedMinutes": 3,
@@ -239,7 +240,7 @@
       "instructions": "Answer the 3 questions.",
       "stageType": "teach",
       "teacherKey": {
-        "teaches": "A square counts drawings by real name and answer; off-diagonal is a wrong name; a report names version, tray and run."
+        "teaches": "Reading the grid: row is what it is, column is what Hatch said, off-diagonal is wrong."
       },
       "theory": {
         "title": "Crew Check",
