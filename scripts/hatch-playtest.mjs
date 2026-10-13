@@ -47,9 +47,12 @@ try {
   process.exit(2);
 }
 const PORT = process.env.PORT || "5199";
-const { requirePreviewServer } = await import("./lib/preflight-preview.mjs");
-await requirePreviewServer(PORT);
-const ORIGIN = `http://localhost:${PORT}`;
+// ORIGIN (e.g. the staging app) replays the same plays against a deployed build.
+if (!process.env.ORIGIN) {
+  const { requirePreviewServer } = await import("./lib/preflight-preview.mjs");
+  await requirePreviewServer(PORT);
+}
+const ORIGIN = process.env.ORIGIN || `http://localhost:${PORT}`;
 const OUT = process.env.OUT || "/tmp/hatch-playtest";
 const EXEC = process.env.CHROMIUM || (existsSync("/opt/pw-browsers/chromium") ? "/opt/pw-browsers/chromium" : undefined);
 mkdirSync(OUT, { recursive: true });
@@ -1279,8 +1282,14 @@ async function hit(q, loc) {
 const sideways = (q) => q.evaluate(() => document.querySelector("main")?.scrollLeft ?? 0);
 async function forwardLesson(q, lesson) {
   const L = lessonJson(lesson);
-  await q.goto(`${ORIGIN}/projects/${lesson}?bypass=on`, { waitUntil: "domcontentloaded", timeout: 60000 });
-  await q.waitForFunction(() => typeof window.__selectTask === "function", null, { timeout: 30000 });
+  // A deployed origin can drop one request: retry the load, never the plays.
+  for (let a = 0; ; a++) {
+    try { await q.goto(`${ORIGIN}/projects/${lesson}?bypass=on`, { waitUntil: "domcontentloaded", timeout: 60000 }); break; }
+    catch (e) { if (!process.env.ORIGIN || a >= 2) throw e; note(`${lesson}: page load failed (${e.message.split("\n")[0]}), retrying`); }
+  }
+  // A deployed build has no DEV hooks: wait for the workspace instead.
+  if (process.env.ORIGIN) await q.getByText(/Step \d+ of \d+|Begin the story/).first().waitFor({ state: "attached", timeout: 60000 });
+  else await q.waitForFunction(() => typeof window.__selectTask === "function", null, { timeout: 30000 });
   await q.waitForTimeout(1500);
   const begin = q.getByRole("button", { name: /Begin the story/ });
   if (await begin.count()) await begin.click();
