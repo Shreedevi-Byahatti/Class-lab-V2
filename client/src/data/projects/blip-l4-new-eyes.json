@@ -57,7 +57,7 @@
                 "Do not copy your partner.",
                 "Then swap."
               ],
-              "diagram": "hatch-same-name-varied"
+              "diagram": "hatch-swap-hands"
             }
           },
           {
@@ -71,7 +71,7 @@
                 "With a partner: swap.",
                 "On your own: the town cards."
               ],
-              "diagram": "hatch-same-name-varied"
+              "diagram": "hatch-swap-hands"
             }
           },
           {
@@ -85,7 +85,7 @@
                 "People still recognise it.",
                 "Hatch needs a close example."
               ],
-              "diagram": "hatch-nearest"
+              "diagram": "hatch-other-hand"
             }
           }
         ]
@@ -118,7 +118,7 @@
                 "Boxy body.",
                 "Round body."
               ],
-              "diagram": "hatch-different-body"
+              "diagram": "hatch-two-hands"
             }
           },
           {
@@ -132,7 +132,7 @@
                 "Real apps meet strangers too.",
                 "Old examples prove little."
               ],
-              "diagram": "blip-same-machine"
+              "diagram": "blip-same-machine-tested-on-whom"
             }
           },
           {
@@ -146,7 +146,7 @@
                 "Round robot in.",
                 "Closest was a rocket."
               ],
-              "diagram": "hatch-nearest"
+              "diagram": "hatch-round-to-rocket"
             }
           },
           {
@@ -160,7 +160,7 @@
                 "Copies do not count.",
                 "Not sure what it is? Say so."
               ],
-              "diagram": "hatch-test-not-teach"
+              "diagram": "hatch-copy-not-new"
             }
           }
         ]
@@ -204,7 +204,7 @@
               "points": [
                 "Partner, or the town set."
               ],
-              "diagram": "hatch-teach-vs-test"
+              "diagram": "hatch-name-first"
             }
           }
         ]
@@ -376,7 +376,7 @@
                 "Ten boxy robots.",
                 "Still no round one."
               ],
-              "diagram": "hatch-copies-vs-forms"
+              "diagram": "hatch-ten-boxy"
             }
           },
           {
@@ -390,7 +390,7 @@
                 "Add a round robot.",
                 "Teach, test again."
               ],
-              "diagram": "hatch-nearest"
+              "diagram": "hatch-round-after-teach"
             }
           },
           {
@@ -403,20 +403,20 @@
               "points": [
                 "Check what used to match."
               ],
-              "diagram": "hatch-result-row"
+              "diagram": "hatch-side-effect"
             }
           },
           {
             "type": "concept",
-            "say": "So after a change, check the drawing that was missed AND one that matched before. Then try fresh drawings by other hands.",
+            "say": "So after a change, check the drawing that was missed AND one that matched before. Then try new drawings by other hands: a partner's are a fresh check, the town set is practice.",
             "teacherNote": "This is the plan for My project: repair check with a control, then a separate fresh check.",
             "explainer": {
               "term": "Check both ✅",
               "text": "The missed one and a control.",
               "points": [
-                "Then fresh other hands."
+                "Then new drawings by other hands."
               ],
-              "diagram": "hatch-familiar-vs-fresh"
+              "diagram": "hatch-check-both"
             }
           }
         ]
@@ -461,7 +461,7 @@
               "points": [
                 "A crop is not new."
               ],
-              "diagram": "hatch-test-not-teach"
+              "diagram": "hatch-crop-not-new"
             }
           }
         ]
@@ -515,15 +515,15 @@
         "beats": [
           {
             "type": "demo",
-            "say": "Did My Hatch miss a drawing by other hands? Teach it a different example of that style, never the test drawing. Then check the same drawings, one control, and fresh ones.",
+            "say": "Did My Hatch miss a drawing by other hands? Teach it a different example of that style, never the test drawing. Then check the same drawings, one control, and new drawings by other hands.",
             "teacherNote": "Partners swap roles for the fresh drawings: a new set, sealed before testing.",
             "explainer": {
               "term": "Fill the gap 🧩",
               "text": "A different example of that style.",
               "points": [
-                "Recheck, control, then fresh."
+                "Recheck, control, then new drawings."
               ],
-              "diagram": "hatch-copies-vs-forms"
+              "diagram": "hatch-fill-gap"
             }
           }
         ]

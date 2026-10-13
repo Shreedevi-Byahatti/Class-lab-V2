@@ -202,7 +202,7 @@
                 "Lab Hatch is prepared, not yours.",
                 "Both answers are saved."
               ],
-              "diagram": "hatch-nearest"
+              "diagram": "hatch-lab-hatch"
             }
           }
         ]
@@ -453,7 +453,7 @@
                 "Find the closest example.",
                 "Check its name. Fix, teach, recheck."
               ],
-              "diagram": "hatch-example-name"
+              "diagram": "hatch-wrong-name-travels"
             }
           }
         ]

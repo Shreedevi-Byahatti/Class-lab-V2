@@ -58,7 +58,7 @@
                 "Fix the name.",
                 "Leave out."
               ],
-              "diagram": "hatch-paper-sort-l2"
+              "diagram": "hatch-paper-sort-l2-named"
             }
           },
           {
@@ -136,7 +136,7 @@
               "points": [
                 "Boxy, round, tall: all Robot."
               ],
-              "diagram": "hatch-same-name-varied"
+              "diagram": "hatch-same-name-three-forms"
             }
           },
           {
@@ -164,7 +164,7 @@
               "points": [
                 "Not by where it sits in the queue."
               ],
-              "diagram": "hatch-collection"
+              "diagram": "hatch-queue"
             }
           }
         ]
@@ -209,7 +209,7 @@
                 "Name the clear ones.",
                 "Set the unclear one aside."
               ],
-              "diagram": "hatch-mixed-pile"
+              "diagram": "hatch-queue-unclear"
             }
           }
         ]
@@ -396,7 +396,7 @@
                 "Compare two cards.",
                 "Remove a copy, fix the claim."
               ],
-              "diagram": "hatch-copies-vs-forms"
+              "diagram": "hatch-four-or-three"
             }
           }
         ]

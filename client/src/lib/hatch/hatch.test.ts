@@ -33,7 +33,8 @@ import { resolveHatchWorld, modelNumber, lessonTaught } from "./fold";
 import { addHatchCard, editHatchCard, teachHatch, reserveHatchTestSet, recordHatchRun, importLegacyHatchCard, recordHatchLab, addHatchNote } from "./ledger";
 import { mergeHatchLedger } from "./merge";
 import { askModel, runOnTestSet, judgeItem } from "./model";
-import { reportEvidence, ownedModelEvidence, hatchReport, distinctRuns } from "./evidence";
+import { reportEvidence, ownedModelEvidence, hatchReport, distinctRuns, hatchSecondCheckLabel } from "./evidence";
+import { evidenceFor, wrapLines, exhibitVisitorSource } from "./recap";
 
 type Verdict = { pass: boolean; reasons: string[] };
 const judge = (t: unknown): Verdict => evaluate(t);
@@ -650,4 +651,93 @@ test("L7: a ledger written before notes existed folds with no notes", () => {
   const w = resolveHatchWorld({ [L1]: old }, CLASSES);
   assert.deepEqual(w.notes, []);
   assert.deepEqual(mergeHatchLedger(old, old, L1)!.notes, []);
+});
+
+// ── Part C · 2026-10-13 release fixes: recaps say only what was recorded ──
+
+const L5 = "blip-l5-break-it", L9 = "blip-l9-drop-day";
+/** A fixed-width measure: every character is 0.6 em, so tests do not depend on fonts. */
+const mono = (t: string, fs: number) => t.length * fs * 0.6;
+const words = (ls: readonly string[]) => ls.join(" ").split(/\s+/).filter(Boolean);
+const exhibitData = (over: Record<string, unknown>) => ({
+  version: 1, matched: 4, tested: 9, tray: "exhibit tray", watchOuts: ["Rocket drawings can be named robot"],
+  visitor: "practice drawings (solo): 0 of 3 matched on version 1", visitorSource: "solo-practice", repairCheck: null,
+  decision: "kept My Hatch as it is", observation: "In solo practice, a drawing marked Rocket was named Robot by version 1.",
+  explanation: "It matched 4 of 9 on the exhibit tray, and it can still get some drawings wrong.", ...over,
+});
+function exhibitRecap(data: Record<string, unknown>) {
+  const rows: Rows = {};
+  const { model } = playL1(rows);
+  apply(rows, L9, (l, w) => addHatchNote(l, w, { taskId: "my-exhibit", kind: "exhibit", modelId: model, choice: "bounded", data }, tick()));
+  return evidenceFor(world(rows), L9);
+}
+
+test("R1: the L9 recap names a SOLO visitor test as solo, read from the saved source, not the sentence's first word", () => {
+  // The saved observation starts "In solo practice…", which the old check
+  // (`observation.startsWith("Solo")`) read as a partner's drawings.
+  const ev = exhibitRecap(exhibitData({}));
+  const text = ev.lines.join(" ");
+  assert.match(text, /Visitor test: solo practice with prepared drawings/);
+  assert.doesNotMatch(text, /partner/i);
+  // The parent line claims only what was recorded: nothing was said "out loud".
+  assert.doesNotMatch(ev.parent.join(" "), /out loud/);
+  assert.match(ev.parent.join(" "), /alone on prepared practice drawings/);
+  // An exhibit saved before the source field existed still reads as solo.
+  const legacy = exhibitRecap(exhibitData({ visitorSource: undefined }));
+  assert.match(legacy.lines.join(" "), /solo practice/);
+  assert.equal(exhibitVisitorSource({ visitor: "Partner 2: 3 of 3 matched on version 1" }), "partner");
+});
+
+test("R1: a partner's visitor test is named as a partner's, and a rerun after a change stays a repair check", () => {
+  const partner = exhibitRecap(exhibitData({ visitorSource: "partner", visitor: "Partner 2: 1 of 3 matched on version 1" }));
+  assert.match(partner.lines.join(" "), /a partner's drawings \(Partner 2: 1 of 3/);
+  assert.match(partner.parent.join(" "), /A partner tested it with new drawings/);
+  const changed = exhibitRecap(exhibitData({
+    decision: "changed: added two rocket examples, then checked again",
+    repairCheck: "the same visitor drawings on version 2: 2 of 3 matched (seen before the change, not a fresh test)",
+  }));
+  const text = changed.lines.join(" ");
+  assert.match(text, /Visitor test: solo practice/, "the first run is the visitor test");
+  assert.match(text, /Repair check: the same visitor drawings on version 2.*not a fresh test/, "the rerun keeps its provenance");
+});
+
+test("R3: recap lines wrap to the card and never lose a word, however long the chosen watch-out", () => {
+  const rows: Rows = {};
+  playL1(rows);
+  const long = "Change one thing at a time, then check, and write down which drawing moved and why it moved";
+  apply(rows, L5, (l) => recordHatchLab(l, { taskId: "sabotage", kind: "sabotage", data: { damaged: { from: "rocket", to: "donut" }, before: [{ got: "rocket" }], after: [{ got: "rocket" }] } }, tick()));
+  apply(rows, L5, (l) => recordHatchLab(l, { taskId: "report", kind: "sabotage-report", data: { reason: "x", copyFate: "discard", watchOut: long, myHatch: { sameAsCopy: true } } }, tick()));
+  const ev = evidenceFor(world(rows), L5);
+  for (const [src, maxW, fs] of [[ev.parent, 440, 14.5], [ev.lines, 460, 15]] as const) {
+    const out = wrapLines([...src], fs, maxW, mono);
+    assert.ok(out.every((l) => mono(l, fs) <= maxW), `a wrapped line is wider than ${maxW}`);
+    assert.deepEqual(words(out), words(src), "no word was dropped or cut");
+  }
+  assert.ok(ev.parent.join(" ").includes(long), "the whole watch-out is in the parent line");
+  // A single word wider than the card is broken, not dropped.
+  const huge = wrapLines(["x".repeat(200)], 14.5, 100, mono);
+  assert.equal(huge.join(""), "x".repeat(200));
+  assert.ok(huge.every((l) => mono(l, 14.5) <= 100));
+});
+
+test("R4: the L4 town set is never called a fresh check: one label for board, report and recap", () => {
+  assert.equal(hatchSecondCheckLabel("fresh", false), "Fresh other-hands check");
+  for (const claim of ["descriptive", "repair-check"] as const) {
+    assert.doesNotMatch(hatchSecondCheckLabel(claim, true), /^Fresh/);
+    assert.match(hatchSecondCheckLabel(claim, true), /not (a )?fresh/);
+  }
+  const rows: Rows = {};
+  const { model } = playL1(rows);
+  const town = (pack: string, role: "check" | "fresh", name: string) => {
+    const ids = getPack(pack)!.cards.map((c) => apply(rows, L4, (l, w) => addHatchCard(l, w, { source: "prepared", intent: "test", label: c.classId, b64: packPixels(rasterize(c.doodle)), pack: { id: pack, cardId: c.id }, artist: "town-set" }, tick())).id);
+    const setId = apply(rows, L4, (l, w) => reserveHatchTestSet(l, w, { name, cardIds: ids, role }, tick())).id;
+    apply(rows, L4, (l, w) => recordHatchRun(l, w, { taskId: "t", modelId: model, testSetId: setId, items: judgeAll(rows, model, setId) }, tick()));
+  };
+  town("hatch-l4-town", "check", "other hands: the town set");
+  town("hatch-l4-town-fresh", "fresh", "fresh other hands: the town set");
+  const ev = evidenceFor(world(rows), L4);
+  const text = ev.lines.join(" ");
+  assert.match(text, /More town-set drawings \(prepared practice, not a fresh test\)/);
+  assert.doesNotMatch(text, /Fresh other-hands check/);
+  assert.match(ev.parent.join(" "), /more prepared drawings \(practice, not a fresh test\)/);
 });

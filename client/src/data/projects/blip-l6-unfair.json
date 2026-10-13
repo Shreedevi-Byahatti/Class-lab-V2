@@ -53,7 +53,7 @@
               "points": [
                 "Score each style on its own."
               ],
-              "diagram": "hatch-different-body"
+              "diagram": "hatch-two-styles"
             }
           },
           {
@@ -67,7 +67,7 @@
                 "Boxy: 2 out of 4.",
                 "Round: 4 out of 4."
               ],
-              "diagram": "hatch-count-of"
+              "diagram": "hatch-style-scores"
             }
           },
           {
@@ -81,7 +81,7 @@
                 "Nobody meant it.",
                 "It still matters."
               ],
-              "diagram": "hatch-result-row"
+              "diagram": "hatch-style-uneven"
             }
           },
           {
@@ -140,7 +140,7 @@
               "points": [
                 "Then add what is missing."
               ],
-              "diagram": "hatch-count-of"
+              "diagram": "hatch-style-scores"
             }
           }
         ]
@@ -196,7 +196,7 @@
               "points": [
                 "Boxy: 2 out of 4."
               ],
-              "diagram": "hatch-count-of"
+              "diagram": "hatch-style-count-boxy"
             }
           },
           {
@@ -210,7 +210,7 @@
                 "With a partner: sort and count.",
                 "On your own: the two rows."
               ],
-              "diagram": "hatch-count-of"
+              "diagram": "hatch-style-scores"
             }
           },
           {
@@ -223,7 +223,7 @@
               "points": [
                 "Small samples: say what you tested."
               ],
-              "diagram": "hatch-result-row"
+              "diagram": "hatch-style-total-hides"
             }
           }
         ]
@@ -373,7 +373,7 @@
               "points": [
                 "A style can be missing."
               ],
-              "diagram": "hatch-copies-vs-forms"
+              "diagram": "hatch-ten-round"
             }
           },
           {
@@ -386,7 +386,7 @@
               "points": [
                 "Not shelf sizes."
               ],
-              "diagram": "hatch-count-of"
+              "diagram": "hatch-shelf-vs-score"
             }
           },
           {
@@ -399,7 +399,7 @@
               "points": [
                 "Not the biggest pile."
               ],
-              "diagram": "hatch-nearest"
+              "diagram": "hatch-closest-not-vote"
             }
           },
           {
@@ -412,7 +412,7 @@
               "points": [
                 "Watch for side effects."
               ],
-              "diagram": "hatch-result-row"
+              "diagram": "hatch-check-both-styles"
             }
           }
         ]
@@ -453,7 +453,7 @@
               "points": [
                 "On these drawings only."
               ],
-              "diagram": "hatch-count-of"
+              "diagram": "hatch-style-tray"
             }
           }
         ]
@@ -519,7 +519,7 @@
               "points": [
                 "Then compare equal groups."
               ],
-              "diagram": "hatch-count-of"
+              "diagram": "hatch-two-right"
             }
           }
         ]

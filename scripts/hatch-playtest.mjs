@@ -174,7 +174,19 @@ async function judgeAll(p, { wrongFirst = false, unclearRow = -1, allUnclear = f
         { verdict: await tid(p, "hb-judge-0-" + (right === "matches" ? "different" : "matches")).getAttribute("data-verdict"), save: await tid(p, "hb-save-run").isDisabled() },
         { verdict: "wrong", save: true });
     }
-    await press(p, `hb-judge-${i}-${allUnclear || i === unclearRow ? "unclear" : right}`);
+    const choice = `hb-judge-${i}-${allUnclear || i === unclearRow ? "unclear" : right}`;
+    const before = i === 0 && !judgeAll.checked ? await tid(p, choice).boundingBox() : null;
+    await press(p, choice);
+    if (before) {
+      // 2026-10-13: a ✓ widened the button and pushed the row's answers onto a
+      // new line (L3). Selecting must not move or resize it. And while answers
+      // are being judged, the board's Look/Do/Check chips must read Check.
+      judgeAll.checked = true;
+      const after = await tid(p, choice).boundingBox();
+      check("run · selecting an answer does not move or resize its button",
+        { dw: Math.round(Math.abs(after.width - before.width)), dy: Math.round(Math.abs(after.y - before.y)) }, { dw: 0, dy: 0 });
+      check("run · while answers are judged the phase chips read Check", await p.locator(".hb-board").first().getAttribute("data-phase"), "check");
+    }
   }
   return n;
 }
@@ -310,6 +322,11 @@ async function myGhosts(q, { wrongFirst = false, addElse = true } = {}) {
   if (addElse) {
     await press(q, "hb-ghosts-add-else");
     await press(q, "hb-run-btn"); await judgeAll(q); await press(q, "hb-save-run");
+    // 2026-10-13: the v4 pick stayed ticked on the v5 rerun but was not saved
+    // for it, so the limit panel never appeared. Same session, no reload: no
+    // reason may show as chosen before the child chooses one for THIS run.
+    check("L7 journal · on the Something Else rerun no reason looks chosen before the child picks (no stale tick)",
+      await q.locator('[data-testid="hb-ghosts-journal"] button[aria-pressed="true"]').count(), 0);
     const wrongRobot = q.locator('[data-testid="hb-ghosts-journal"] .hb-runrow').filter({ hasText: /robot, named/i }).first();
     check("L7 journal · the four-name example includes a misnamed taught robot", await wrongRobot.count(), 1);
     if (await wrongRobot.count()) {
@@ -318,6 +335,7 @@ async function myGhosts(q, { wrongFirst = false, addElse = true } = {}) {
       check("L7 journal · 'never taught' is refused for a robot that was taught", await reason.getAttribute("data-verdict"), "wrong");
     }
     await journalAll(q);
+    check("L7 journal · after the rerun's reasons are chosen, the limit panel opens (journal complete, no re-click)", await tid(q, "hb-ghosts-limit").count(), 1);
   } else await press(q, "hb-ghosts-skip-else");
   if (wrongFirst) {
     await press(q, "hb-ghosts-limit-knows-all");
@@ -345,6 +363,15 @@ async function myReport(q, { wrongFirst = false, repair = true } = {}) {
   if (repair && (await tid(q, "hb-report-repair").count())) {
     await press(q, "hb-report-repair"); await press(q, "hb-report-teach");
     await press(q, "hb-run-btn"); await judgeAll(q); await press(q, "hb-save-run");
+    {
+      const sc = tid(q, "hb-report-compare-score");
+      const txt = (await sc.count()) ? await sc.innerText() : "";
+      const m = [...txt.matchAll(/(\d+) of (\d+) matched/g)].map((x) => +x[1]);
+      const verdict = (await sc.count()) ? await sc.getAttribute("data-verdict") : null;
+      const want = m.length === 2 ? (m[1] < m[0] ? "worse" : m[1] > m[0] ? "better" : "the same") : "?";
+      console.log(`      L8 repair check: version scores ${m.join(" -> ")} (${verdict})`);
+      check("L8 repair · the same-tray score line states both versions and an honest verdict", verdict === want && (verdict !== "worse" || /WORSE/.test(txt)) && !/better/i.test(verdict === "worse" ? txt : ""), true);
+    }
     await press(q, "hb-report-fresh");
     await press(q, "hb-run-btn"); await judgeAll(q); await press(q, "hb-save-run");
   } else await press(q, "hb-report-keep");
@@ -882,6 +909,8 @@ note(`L8 map: ${nOff8} off-diagonal cell(s) opened`);
 check("L8 map · run, every shaded number opened, one pattern explained: both doors open", await doors(p), { board: true, rail: true });
 await shot(p, L8P, "grid-run", "check-saved");
 await board(p, "my-report");
+// Saved so a targeted run can replay the repair with a different crate.
+await ctx.storageState({ path: join(OUT, "before-l8-report.json") });
 await myReport(p, { wrongFirst: true, repair: true });
 check("L8 report · saved for the current version: both doors open", await doors(p), { board: true, rail: true });
 check("L8 report · the current report shows its grid and two watch-outs", (await tid(p, "hb-report-current").count()) === 1 && (await p.locator('[data-testid="hb-report-current"] .hb-watch li').count()) === 2, true);
@@ -897,7 +926,7 @@ const q8 = (await quiz(p, L8P, "crew-check")) + (await quiz(p, L8P, "big-check")
 check("L8 quizzes · every question answered wrong then right", q8, 8);
 await step(p, "what-we-learned"); await p.waitForTimeout(500);
 await p.locator("main").locator("button", { hasText: /^Next →$/ }).first().click(); await p.waitForTimeout(600);
-check("L8 recap · the evidence reads the current report", /Report: version \d+, \d+ of \d+ matched\./.test(await p.locator("main").innerText()), true);
+check("L8 recap · the evidence reads the current report and names its tray", /Report: version \d+ on (a fresh|the Ghost Map) tray, \d+ of \d+ matched\./.test((await p.locator("main").innerText()).replace(/\s+/g, " ")), true);
 await shot(p, L8P, "what-we-learned", "evidence");
 
 // ── L9 Drop Day, the Module 7 capstone (batch 4) ──
@@ -920,12 +949,20 @@ check("L9 exhibit · after the change the exhibit is reported on the exhibit tra
 check("L9 exhibit · My Exhibit saved for the current version: both doors open", await doors(p), { board: true, rail: true });
 check("L9 exhibit · the exhibit card shows the report, the visitor test and the limit", (await tid(p, "hb-exhibit-card").count()) === 1 && /Visitor test: .*Limit: /s.test(await text(p, "hb-exhibit-card")), true);
 check("L9 exhibit · observation names a real item-level result, not an invented visitor quote", /Observation: In .*test, a drawing marked .* was named .* by version \d+\./.test(await text(p, "hb-exhibit-card")) && !/said:/.test(await text(p, "hb-exhibit-card")), true);
+// 2026-10-13: the rerun of the SAME visitor drawings after the change is a
+// repair check; it must not stand in for the visitor test.
+check("L9 exhibit · after a change the visitor rerun is saved as a repair check, the visitor test keeps its first version",
+  /Repair check: the same visitor drawings on version \d+: .*not a fresh test/.test(await text(p, "hb-exhibit-card")) && /Visitor test: Partner \d: .* on version \d+/.test(await text(p, "hb-exhibit-card")), true);
 await shot(p, L9P, "my-exhibit", "check-saved");
 const q9 = (await quiz(p, L9P, "crew-check")) + (await quiz(p, L9P, "big-check"));
 check("L9 quizzes · every question answered wrong then right", q9, 8);
 await step(p, "what-we-learned"); await p.waitForTimeout(500);
 await p.locator("main").locator("button", { hasText: /^Next →$/ }).first().click(); await p.waitForTimeout(600);
 check("L9 recap · the evidence reads My Exhibit", /My Exhibit: version \d+, \d+ of \d+ matched/.test(await p.locator("main").innerText()), true);
+// Recap lines are SVG text wrapped to the card, so compare without whitespace.
+const squash = (s) => s.replace(/\s+/g, "");
+check("L9 recap · a partner's visitor test is named as a partner's, and the repair check keeps its provenance",
+  squash(await p.locator("main").innerText()).includes("Visitortest:apartner'sdrawings") && squash(await p.locator("main").innerText()).includes("Repaircheck:thesamevisitordrawings"), true);
 await shot(p, L9P, "what-we-learned", "evidence");
 
 // ══ PASS 2 · replay every board at the other sizes (reload state) ══════════
@@ -1122,6 +1159,12 @@ const BOARD_ACT = {
       }
       await bottomAndKeys(q, "blip-l4-new-eyes", "my-variety");
       await press(q, "hb-run-btn"); await judgeAll(q); await press(q, "hb-save-run");
+      // 2026-10-13: the prepared town set was titled "Fresh other-hands check"
+      // and then qualified "not a fresh test". One truthful label now.
+      const board = await q.locator(".hb-board").innerText();
+      if (input === "touch") check("L4 variety · the town-set second check is labelled practice, never fresh",
+        { practice: /More town-set drawings \(prepared practice, not a fresh test\)/.test(board), fresh: /Fresh other-hands check/.test(board) }, { practice: true, fresh: false });
+      else check("L4 variety · a partner's new drawings are labelled a fresh other-hands check", /Fresh other-hands check/.test(board), true);
     },
   },
   "blip-l5-break-it": {
@@ -1329,6 +1372,28 @@ async function forwardLesson(q, lesson) {
         if (await nq.count()) { await hit(q, nq); await q.waitForTimeout(450); }
       }
       if (t.id === "crew-check" && lesson === "blip-l2-feed-it") await shot(q, lesson, t.id, "forward-quiz-picture");
+    }
+    // 2026-10-13: an SVG line does not wrap; a long saved watch-out ran off the
+    // L5 parent card. Every text in the slide's pictures must sit inside its
+    // own viewBox (recap evidence, parent line, every teaching diagram).
+    const spill = await main.evaluate((m) => [...m.querySelectorAll("svg[viewBox] text")].flatMap((t) => {
+      const svg = t.ownerSVGElement; const vb = svg.viewBox.baseVal; const b = t.getBBox();
+      return b.width && (b.x < vb.x - 1 || b.x + b.width > vb.x + vb.width + 1 || b.y + b.height > vb.y + vb.height + 2) ? [t.textContent.slice(0, 40)] : [];
+    }));
+    if (spill.length) check(`${vp} ${lesson.replace("blip-", "")}/${t.id} · forward: picture text stays inside its picture`, spill, []);
+    if (t.id === "what-we-learned") {
+      // The recap's saved evidence and the line for home carry the longest
+      // child-chosen text: shoot both, at every forward size, for inspection.
+      const w = (await main.innerText()).replace(/\s+/g, "");
+      if (w.includes("FORSOMEONEATHOME")) await shot(q, lesson, t.id, "forward-parent-line");
+      else if (w.includes("Yoursavedevidence")) await shot(q, lesson, t.id, "forward-evidence");
+    }
+    if (lesson === "blip-l9-drop-day" && t.id === "what-we-learned") {
+      const words = (await main.innerText()).replace(/\s+/g, "");
+      if (words.includes("FORSOMEONEATHOME")) check(`${vp} l9 recap · the parent line claims only what was recorded (solo, no "out loud")`,
+        { solo: words.includes("alone") && words.includes("preparedpracticedrawings"), outLoud: /outloud/.test(words) }, { solo: true, outLoud: false });
+      if (words.includes("Yoursavedevidence")) check(`${vp} l9 recap · a solo visitor test is called solo, never a partner's`,
+        { solo: words.includes("Visitortest:solopractice"), partner: words.includes("partner'sdrawings") }, { solo: true, partner: false });
     }
     const next = main.locator("button", { hasText: /^(Next →|Finish →)$/ }).first();
     if (!(await next.count())) { note(`${lesson}/${t.id}: no Next → or Finish →`); break; }

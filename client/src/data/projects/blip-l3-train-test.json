@@ -211,7 +211,7 @@
               "points": [
                 "Solo: keep them covered."
               ],
-              "diagram": "hatch-teach-vs-test"
+              "diagram": "hatch-envelope-open"
             }
           },
           {
@@ -379,7 +379,7 @@
                 "Same six, two versions.",
                 "No before result? Do not say it got better."
               ],
-              "diagram": "hatch-result-row"
+              "diagram": "hatch-same-six-two-versions"
             }
           },
           {
@@ -513,7 +513,7 @@
               "points": [
                 "Show every row first."
               ],
-              "diagram": "hatch-count-of"
+              "diagram": "hatch-four-of-four-fix"
             }
           }
         ]

@@ -56,7 +56,7 @@
               "points": [
                 "Swap one tag on the copy."
               ],
-              "diagram": "hatch-example-name"
+              "diagram": "hatch-tag-swap"
             }
           },
           {
@@ -70,7 +70,7 @@
                 "With a partner: hide one swap.",
                 "On your own: the fault card."
               ],
-              "diagram": "hatch-nearest"
+              "diagram": "hatch-wrong-name-travels"
             }
           },
           {
@@ -84,7 +84,7 @@
                 "One wrong name.",
                 "Not every bug is data."
               ],
-              "diagram": "hatch-result-row"
+              "diagram": "hatch-check-before-blame"
             }
           }
         ]
@@ -116,7 +116,7 @@
               "points": [
                 "The name travelled."
               ],
-              "diagram": "hatch-nearest"
+              "diagram": "hatch-wrong-name-travels"
             }
           },
           {
@@ -145,7 +145,7 @@
               "points": [
                 "Hatch is small enough to inspect."
               ],
-              "diagram": "blip-same-machine"
+              "diagram": "blip-same-machine-poisoned"
             }
           },
           {
@@ -158,7 +158,7 @@
               "points": [
                 "Predict first."
               ],
-              "diagram": "hatch-teach-vs-test"
+              "diagram": "hatch-practice-copy"
             }
           }
         ]
@@ -202,7 +202,7 @@
               "points": [
                 "Predict first."
               ],
-              "diagram": "hatch-example-name"
+              "diagram": "hatch-practice-copy"
             }
           }
         ]
@@ -386,7 +386,7 @@
               "points": [
                 "Then fix, teach, check."
               ],
-              "diagram": "hatch-mixed-pile"
+              "diagram": "hatch-junk-closest"
             }
           }
         ]
@@ -439,7 +439,7 @@
               "points": [
                 "Three changes hide the cause."
               ],
-              "diagram": "hatch-one-result"
+              "diagram": "hatch-one-change"
             }
           },
           {
@@ -452,7 +452,7 @@
               "points": [
                 "Compare row by row."
               ],
-              "diagram": "hatch-result-row"
+              "diagram": "hatch-three-rows"
             }
           },
           {
@@ -465,7 +465,7 @@
               "points": [
                 "Remove the cause."
               ],
-              "diagram": "hatch-copies-vs-forms"
+              "diagram": "hatch-more-not-repair"
             }
           },
           {
@@ -478,7 +478,7 @@
               "points": [
                 "Then discard or keep the copy."
               ],
-              "diagram": "hatch-familiar-vs-fresh"
+              "diagram": "hatch-three-rows"
             }
           }
         ]
@@ -519,7 +519,7 @@
               "points": [
                 "Then one reason."
               ],
-              "diagram": "hatch-result-row"
+              "diagram": "hatch-three-rows"
             }
           }
         ]

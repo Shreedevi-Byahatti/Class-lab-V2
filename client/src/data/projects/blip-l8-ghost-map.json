@@ -92,7 +92,7 @@
               "points": [
                 "Now map your own Hatch."
               ],
-              "diagram": "blip-same-machine"
+              "diagram": "blip-same-machine-mapped"
             }
           }
         ]
@@ -133,7 +133,7 @@
               "points": [
                 "Not sure stays outside the grid."
               ],
-              "diagram": "hatch-grid-from-rows"
+              "diagram": "hatch-ghost-map-tray"
             }
           }
         ]
@@ -207,7 +207,7 @@
               "points": [
                 "On your own: check the fold-out key after."
               ],
-              "diagram": "hatch-grid-from-rows"
+              "diagram": "hatch-paper-grid-nine"
             }
           },
           {
@@ -220,7 +220,7 @@
               "points": [
                 "The biggest shaded square."
               ],
-              "diagram": "hatch-grid-from-rows"
+              "diagram": "hatch-grid-biggest"
             }
           }
         ]
@@ -311,35 +311,35 @@
           },
           {
             "type": "question",
-            "caption": "Which details identify a report?",
+            "caption": "The grid has a 2 in the Robot row, Rocket column. What does that mean?",
             "concept": "error-analysis",
-            "level": "recognize",
-            "objective": "Q3. Key: Its model version, test set and run.",
+            "level": "apply",
+            "objective": "Q3. Key: Two robot drawings were named Rocket.",
             "options": [
               {
-                "label": "Only the total score at the top",
-                "feedback": "A score alone could be about any version or tray. Name all three.",
-                "misconception": "Score is enough"
+                "label": "Two rockets were named Robot",
+                "feedback": "Rows say what the drawing really is; columns say what Hatch said. Robot row, Rocket column: robots named Rocket.",
+                "misconception": "Rows and columns swapped"
               },
               {
-                "label": "The name of the child who made it",
-                "feedback": "Personal names do not identify the evidence. Version, tray and run do.",
-                "misconception": "Author identifies report"
+                "label": "Hatch was twice as sure it saw a rocket",
+                "feedback": "The grid holds no sureness. Each square counts drawings: what it is, and what Hatch said.",
+                "misconception": "Grid shows confidence"
               },
               {
-                "label": "The date it was printed out",
-                "feedback": "A date does not say which version or drawings. Name the version, tray and run.",
-                "misconception": "Date identifies report"
-              },
-              {
-                "label": "Its version, its tray and its run",
-                "feedback": "Yes. A report says which version, on which drawings, in which run.",
+                "label": "Two robot drawings were named Rocket",
+                "feedback": "Yes. Down the side is what it is, across the top is what Hatch said. Open the square to see the two robots.",
                 "correct": true
+              },
+              {
+                "label": "Hatch was taught two rocket examples",
+                "feedback": "Teaching examples are not on the grid. It counts test results only.",
+                "misconception": "Grid shows training data"
               }
             ],
-            "reveal": "Its model version, test set and run.",
-            "say": "Which details identify a report?",
-            "teacherNote": "Key: Its model version, test set and run. Ask the child to point at the evidence on screen before you confirm."
+            "reveal": "Two robot drawings were named Rocket.",
+            "say": "The grid has a 2 in the Robot row, Rocket column. What does that mean?",
+            "teacherNote": "Key: two robot drawings were named Rocket. Ask the child to put a finger on the row, then the column, before you confirm."
           }
         ]
       }
@@ -409,7 +409,7 @@
               "points": [
                 "Save it for the version you have now."
               ],
-              "diagram": "hatch-familiar-vs-fresh"
+              "diagram": "hatch-familiar-vs-fresh-map"
             }
           }
         ]
@@ -521,7 +521,7 @@
               "points": [
                 "Then rebuild."
               ],
-              "diagram": "hatch-report-belongs"
+              "diagram": "hatch-mixed-report"
             }
           }
         ]

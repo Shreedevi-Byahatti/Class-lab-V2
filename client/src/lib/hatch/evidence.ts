@@ -54,6 +54,15 @@ export function claimFor(world: HatchWorld, run: HatchRun): HatchClaim {
   return clean ? "fresh" : "descriptive";
 }
 
+/** L4's second check on new drawings, named by what it really was. ONE label
+ *  for the board title, the run caption, the report and the recap: "fresh"
+ *  only when the records support it; the prepared town set is practice. */
+export function hatchSecondCheckLabel(claim: HatchClaim, townSet: boolean): string {
+  if (claim === "fresh") return "Fresh other-hands check";
+  if (claim === "repair-check") return "Second check on new drawings (a repair check, not fresh)";
+  return townSet ? "More town-set drawings (prepared practice, not a fresh test)" : "Second check on new drawings (not a fresh test)";
+}
+
 export function hatchReport(world: HatchWorld, runId: string): HatchReport | null {
   const run = world.runs.find((r) => r.id === runId);
   if (!run) return null;
