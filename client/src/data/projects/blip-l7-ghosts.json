@@ -70,7 +70,7 @@
                 "With a partner: take turns.",
                 "On your own: use your sheet."
               ],
-              "diagram": "hatch-three-names"
+              "diagram": "hatch-four-trays"
             }
           },
           {
@@ -154,7 +154,7 @@
               "points": [
                 "Check each card yourself."
               ],
-              "diagram": "blip-same-machine"
+              "diagram": "blip-same-machine-given-names"
             }
           }
         ]
@@ -198,7 +198,7 @@
               "points": [
                 "Not sure is allowed."
               ],
-              "diagram": "hatch-close-not-true"
+              "diagram": "hatch-belt-check"
             }
           }
         ]
@@ -401,7 +401,7 @@
               "points": [
                 "They can be wrong or unsure too."
               ],
-              "diagram": "blip-same-machine-ghost"
+              "diagram": "hatch-chatbot-different"
             }
           },
           {
@@ -459,7 +459,7 @@
               "points": [
                 "Move only the robots."
               ],
-              "diagram": "hatch-else-limits"
+              "diagram": "hatch-else-shelf-fix"
             }
           }
         ]
@@ -526,7 +526,7 @@
               "points": [
                 "Then one honest limit."
               ],
-              "diagram": "hatch-close-not-true"
+              "diagram": "hatch-ghost-journal"
             }
           }
         ]

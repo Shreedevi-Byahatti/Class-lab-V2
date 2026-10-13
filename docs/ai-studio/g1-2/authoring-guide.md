@@ -161,3 +161,15 @@ Persistent navigation must occupy layout space outside the activity scroller. Ch
 When a long activity turns into a saved result, reset its own scroll area to the top so the learner sees the start of the evidence, not a clipped continuation. Verify this after finishing from the bottom of the activity; a direct visit to an already saved result will not catch the transition bug.
 
 Audit every story and recap image by looking at the image itself, not just checking that the file loads. Confirm its characters, place and implied outcome match that lesson's beat. A future lesson's attractive image can still be the wrong scene; decorative tallies must not pretend to be the learner's exact result.
+
+### A reused diagram must agree with its beat (2026-10-13)
+
+The Grades 3–5 Hatch release review found about 70 teaching beats whose coded diagram was a stock picture reused from another beat: "a round robot was named Rocket" over a rocket named Rocket; "boxy 2 of 4, round 4 of 4" over a 4-of-6 row; "add an Other tray" over three bins; "a fridge" drawn as an ice cube. Each slide validated, rendered and read well alone. The contradiction only showed when the words and the picture were compared.
+
+- A diagram may be reused only when it agrees with THIS beat's specific claim: the input, the examples and their names, every count, the labels, the result, and the number of bins or trays. A generic picture under a specific sentence teaches the generic picture.
+- Prefer one parametric picture (input, stored examples, closest, answer, caption) over a gallery of stock ones, so each beat states its own case. In the Hatch kit see `NearestCase`, `VersionTable` and `StyleScores` in `components/concepts/HatchDiagrams.tsx`.
+- Review words and picture side by side for every beat, at desktop and landscape-tablet card widths: the beat's term, text, points and `say` next to the rendered card (`/preview-beats.html?lesson=…` renders every beat in the production frame). A beat with both `image` and `explainer.diagram` shows only the image; do not count its diagram as reviewed.
+- SVG text does not wrap. Wrap saved, child-chosen text to the card and let the picture grow; never truncate evidence with "…". The forward playtest now fails any picture text outside its viewBox.
+- Recap and parent lines read saved FIELDS (who tested, which version, which run), never the wording of another saved sentence. "Starts with Solo" misread "In solo practice…" as a partner's test.
+- A prepared practice tray is never "fresh", whatever the step calls it. Use one label for the board title, the run caption, the saved report, the recap and the parent line. A rerun of drawings that guided a change stays a repair check in every record that mentions it.
+- A quiz may only assess what the lesson has already taught at that point. Check the question against the beats before it, not against the whole lesson.

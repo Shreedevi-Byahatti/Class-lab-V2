@@ -923,7 +923,7 @@ function SubtleJunk() {
  *  `variant` lights the row that lesson's idea lives in. It replaced three
  *  one-off "real world" drawings (a chatbot, a picture-maker, a scored loop)
  *  that each pointed the child at a different machine and never repeated. */
-type SameMachineVariant = "rule" | "chosen" | "scored" | "held-out" | "tested-on-whom" | "poisoned" | "missing-kind" | "ghost";
+type SameMachineVariant = "rule" | "chosen" | "scored" | "held-out" | "tested-on-whom" | "poisoned" | "missing-kind" | "ghost" | "given-names" | "mapped" | "shown-limits";
 
 const MACHINES: { glyph: string; name: string; examples: string[]; answer: string }[] = [
   { glyph: "🤖", name: "Hatch", examples: ["🚀", "🤖", "🍩"], answer: "🚀 rocket" },
@@ -941,12 +941,20 @@ const VARIANT_LINE: Record<SameMachineVariant, string> = {
   poisoned: "spoil the pile, and any of them learns it",
   "missing-kind": "leave a kind out of the pile, and any of them gets that kind wrong",
   ghost: "every one of them must answer, and can sound sure while it is wrong",
+  // M7 picture-to-word pass (2026-10-13): beats that said something none of
+  // the variants above showed.
+  "given-names": "some sorters must pick one of the names they were given",
+  mapped: "teams count where each one gets confused, mistake by mistake",
+  "shown-limits": "makers show what each was tested on, and where it slips",
 };
 
 function SameMachine({ variant }: { variant: SameMachineVariant }) {
   const litExamples = variant === "chosen" || variant === "tested-on-whom" || variant === "poisoned" || variant === "missing-kind";
   const litRule = variant === "rule";
-  const litAnswer = variant === "scored" || variant === "ghost" || variant === "held-out";
+  // "given-names" lights only the two picture sorters: a chatbot and a feed do
+  // not pick from a fixed list of names, and the picture must not claim they do.
+  const litAnswer = variant === "scored" || variant === "ghost" || variant === "held-out" || variant === "mapped" || variant === "shown-limits";
+  const litGiven = (i: number) => variant === "given-names" && (i === 0 || i === 2);
   const lit = (on: boolean) => (on ? BLOCK_PURPLE : EDGE);
   return (
     <D h={224}>
@@ -992,9 +1000,14 @@ function SameMachine({ variant }: { variant: SameMachineVariant }) {
             <Flow d={`M ${cx} 152 L ${cx} 164`} delay={0.7 + d} tone={MUTED} />
             {/* answer out */}
             <g style={fx("ld-rise", 0.8 + d)}>
-              <rect x={x} y={166} width={w} height={24} rx={12} fill={litAnswer ? (variant === "ghost" ? COVER_RED : OPEN_GREEN) : "#f4f1fb"} />
-              <text x={cx} y={182} textAnchor="middle" fontSize={9.5} fontWeight="800" fill={litAnswer ? "#fff" : INK}>
-                {variant === "held-out" ? "checked on new ones" : variant === "scored" ? (i === 0 ? "tested 11 / 12" : "tested, then shipped") : variant === "ghost" ? (i === 0 ? "robot, very close" : i === 1 ? "sure, and made up" : m.answer) : m.answer}
+              <rect x={x} y={166} width={w} height={24} rx={12} fill={litAnswer || litGiven(i) ? (variant === "ghost" ? COVER_RED : variant === "given-names" ? BLOCK_PURPLE : OPEN_GREEN) : "#f4f1fb"} />
+              <text x={cx} y={182} textAnchor="middle" fontSize={9.5} fontWeight="800" fill={litAnswer || litGiven(i) ? "#fff" : INK}>
+                {variant === "held-out" ? "checked on new ones" : variant === "scored" ? (i === 0 ? "tested 11 / 12" : "tested, then shipped")
+                  : variant === "ghost" ? (i === 0 ? "robot, very close" : i === 1 ? "sure, and made up" : m.answer)
+                  : variant === "given-names" ? (i === 0 ? "one of 3 names" : i === 2 ? "one of its names" : m.answer)
+                  : variant === "mapped" ? "mistakes counted"
+                  : variant === "shown-limits" ? (i === 0 ? "6 of 9, a limit" : "tests + limits")
+                  : m.answer}
               </text>
             </g>
           </g>
@@ -1361,6 +1374,9 @@ export const BLIP_DIAGRAMS: Record<string, ComponentType<{ projectId?: string }>
   "blip-same-machine-poisoned": () => <SameMachine variant="poisoned" />,
   "blip-same-machine-missing-kind": () => <SameMachine variant="missing-kind" />,
   "blip-same-machine-ghost": () => <SameMachine variant="ghost" />,
+  "blip-same-machine-given-names": () => <SameMachine variant="given-names" />,
+  "blip-same-machine-mapped": () => <SameMachine variant="mapped" />,
+  "blip-same-machine-shown-limits": () => <SameMachine variant="shown-limits" />,
   "blip-no-rule-inside": NoRuleInside,
   // lesson 6 — which kinds, not how many
   "blip-census": Census,

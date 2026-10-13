@@ -114,7 +114,7 @@
               "points": [
                 "The report must match the version."
               ],
-              "diagram": "hatch-report-belongs"
+              "diagram": "hatch-exhibit-parts"
             }
           },
           {
@@ -153,7 +153,7 @@
               "points": [
                 "Now a visitor tests yours."
               ],
-              "diagram": "blip-same-machine"
+              "diagram": "blip-same-machine-shown-limits"
             }
           }
         ]
@@ -194,7 +194,7 @@
               "points": [
                 "Tests, never teaching."
               ],
-              "diagram": "hatch-test-not-teach"
+              "diagram": "hatch-visitor-test"
             }
           }
         ]
@@ -378,7 +378,7 @@
               "points": [
                 "They must be the same."
               ],
-              "diagram": "hatch-report-belongs"
+              "diagram": "hatch-stale-exhibit"
             }
           }
         ]
@@ -444,7 +444,7 @@
               "points": [
                 "Repair check, then fresh."
               ],
-              "diagram": "hatch-familiar-vs-fresh"
+              "diagram": "hatch-familiar-vs-fresh-visitor"
             }
           },
           {
@@ -457,7 +457,7 @@
               "points": [
                 "If the evidence says so."
               ],
-              "diagram": "hatch-report-belongs"
+              "diagram": "hatch-keep-or-change"
             }
           },
           {
@@ -470,7 +470,7 @@
               "points": [
                 "All from saved work."
               ],
-              "diagram": "hatch-honest-demo"
+              "diagram": "hatch-exhibit-four"
             }
           }
         ]
@@ -511,7 +511,7 @@
               "points": [
                 "Version, report, visitor, limit."
               ],
-              "diagram": "hatch-honest-demo"
+              "diagram": "hatch-exhibit-four"
             }
           }
         ]

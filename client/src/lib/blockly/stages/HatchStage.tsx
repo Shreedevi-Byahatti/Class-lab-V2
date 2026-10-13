@@ -16,7 +16,7 @@
  * Check (inspect). Validity is reported up on every change, so the sidebar's
  * forward door and the board's own Next always agree with the CURRENT work.
  */
-import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type ReactElement, type ReactNode } from "react";
+import { createContext, forwardRef, useCallback, useContext, useEffect, useImperativeHandle, useMemo, useRef, useState, type ReactElement, type ReactNode } from "react";
 import type { MazeStageRef } from "./MazeStage";
 import type { StageHandlers } from "../worker";
 import { useStore } from "@/store";
@@ -32,7 +32,7 @@ import { comparisonEvidence } from "@/lib/hatch/comparison";
 import * as L from "@/lib/hatch/ledger";
 import { hatchRows } from "@/lib/hatch/resolve";
 import { runOnTestSet, judgeItem, judgmentAgrees } from "@/lib/hatch/model";
-import { hatchReport } from "@/lib/hatch/evidence";
+import { hatchReport, hatchSecondCheckLabel } from "@/lib/hatch/evidence";
 import { HATCH_CLASS_ORDER, emptyHatchLedger, type HatchLedger, type HatchBoardId, type HatchRunItem, type HatchArtist, type HatchNote } from "@/lib/hatch/types";
 import { BLIP_LESSON_IDS, type BlipCard } from "@/lib/blipCarry";
 import { CheckCircle, RAIL_DONE_PILL_STYLE, RAIL_LOCKED_PILL_STYLE } from "@/components/workspace/railParts";
@@ -100,7 +100,7 @@ function nameOf(classes: HatchClass[], id: string | null | undefined): string {
   return classOf(classes, id)?.label ?? id;
 }
 function emojiOf(classes: HatchClass[], id: string | null | undefined): string {
-  return classOf(classes, id)?.emoji ?? "❔";
+  return classOf(classes, id)?.emoji ?? "❓";
 }
 
 /* ─── shared pieces ───────────────────────────────────────────────────────── */
@@ -172,7 +172,9 @@ function Shelf({ title, who, cards, classes, onTap, selected, footer, testId }: 
 function Choice({ label, selected, verdict, disabled, onClick, testId }: { label: string; selected?: boolean; verdict?: "correct" | "wrong"; disabled?: boolean; onClick: () => void; testId?: string }) {
   return (
     <button type="button" className="hb-choice" aria-pressed={!!selected} data-verdict={selected ? verdict : undefined} disabled={disabled} onClick={onClick} data-testid={testId}>
-      {label}{selected && <span aria-hidden className="hb-mark">{verdict === "correct" ? " ✓" : verdict === "wrong" ? " ↺" : ""}</span>}
+      {/* The mark's slot is always there, so a tick never widens the button
+          and pushes its row onto a new line (L3 judging rows jumped, 2026-10-13). */}
+      {label}<span aria-hidden className="hb-mark">{selected ? (verdict === "correct" ? "✓" : verdict === "wrong" ? "↺" : "") : ""}</span>
     </button>
   );
 }
@@ -209,24 +211,40 @@ function Note({ tone = "info", children }: { tone?: "info" | "ok" | "warn"; chil
   return <p className={`hb-note is-${tone}`} role={tone === "warn" ? "alert" : "status"}>{children}</p>;
 }
 
+/** Lets a panel inside a board say "the child is checking answers now". */
+const PhaseCheck = createContext<((on: boolean) => void) | null>(null);
+
 function Frame({ title, who, at, children, done, onAdvance }: { title: string; who: string; at: 0 | 1 | 2; children: ReactNode; done: boolean; onAdvance?: () => void }) {
   const bodyRef = useRef<HTMLDivElement>(null);
   const wasDone = useRef(done);
+  // The chips follow what the child is DOING, not only what is saved: a board
+  // read "Look" while the child was already answering (L3, L4, L8; 2026-10-13).
+  // Look until they act on the board, Do while they work, Check while a run's
+  // answers are being judged, and once it is saved.
+  const [acted, setActed] = useState(false);
+  const [checking, setChecking] = useState(0);
+  const markChecking = useCallback((on: boolean) => setChecking((c) => Math.max(0, c + (on ? 1 : -1))), []);
+  const onAct = (e: { target: EventTarget }) => {
+    if (!acted && e.target instanceof Element && e.target.closest("button, canvas, input, select, textarea, [role='button']")) setActed(true);
+  };
+  const shown: 0 | 1 | 2 = done || checking > 0 ? 2 : (Math.max(at, acted ? 1 : 0) as 0 | 1 | 2);
   useEffect(() => {
     if (done && !wasDone.current && bodyRef.current) bodyRef.current.scrollTop = 0;
     wasDone.current = done;
   }, [done]);
   return (
-    <div className="hb-board">
+    <div className="hb-board" data-phase={["look", "do", "check"][shown]}>
       <div className="hb-top">
         <div><h2>{title}</h2><span className="hb-who-big">{who}</span></div>
         <div className="hb-top-right">
-          <Phases at={at} />
+          <Phases at={shown} />
           {done && <span className="hb-saved" role="status">✓ Saved</span>}
         </div>
       </div>
       {/* Focusable so PageDown/arrow keys scroll a long board (it scrolls on its own since R2-03). */}
-      <div className="hb-body" ref={bodyRef} tabIndex={0} role="region" aria-label={title}>{children}</div>
+      <div className="hb-body" ref={bodyRef} tabIndex={0} role="region" aria-label={title} onPointerDownCapture={onAct} onKeyDownCapture={onAct}>
+        <PhaseCheck.Provider value={markChecking}>{children}</PhaseCheck.Provider>
+      </div>
       {/* No bottom nav of the board's own: the STANDARD rail nav (← · Next step · →)
           is the only one. The rail hides that footer for focus lessons on touch
           screens and at ≤1024px (SproutSidebar `focus-hide-ipad`), so ONLY there
@@ -376,6 +394,14 @@ function RunPanel({ ctx, testSetId, modelId, predict, onDone, caption, autoRun }
   const [msg, setMsg] = useState<string | null>(null);
   const run = () => { setRows(runOnTestSet(world, modelId, testSetId)); setJudged({}); setWrong({}); };
   useEffect(() => { if (autoRun && !predict && set) run(); }, [autoRun, testSetId, modelId]); // eslint-disable-line react-hooks/exhaustive-deps
+  // While answers are on screen to judge, the child is checking.
+  const markChecking = useContext(PhaseCheck);
+  const judging = !!rows;
+  useEffect(() => {
+    if (!judging || !markChecking) return;
+    markChecking(true);
+    return () => markChecking(false);
+  }, [judging, markChecking]);
   if (!set) return null;
   const n = set.cardIds.length;
   const judge = (row: Omit<HatchRunItem, "status" | "judgment">, j: NonNullable<HatchRunItem["judgment"]>) => {
@@ -1521,6 +1547,7 @@ function VarietyFix({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) {
   const misses = baseRun ? baseRun.items.filter((i) => i.status === "scored" && i.predicted !== i.expected) : [];
   const freshSet = lessonSet(world, lessonId, "fresh", "fresh other hands");
   const freshRun = freshSet && latest ? world.runs.filter((r) => r.testSetId === freshSet.id && r.modelId === latest.id && r.taskId === taskId).slice(-1)[0] : undefined;
+  const freshTown = !!freshSet && world.cards.get(freshSet.cardIds[0])?.artist === "town-set";
   const reason = keep ? (keep.data as { reason?: string }).reason : undefined;
   const keptDone = !!keep && !!reason && misses.length === 0;
   const done = !!set && !!latest && lessonTaught(world, lessonId).covered && (keptDone || (compared && !!control && !!freshRun));
@@ -1597,9 +1624,14 @@ function VarietyFix({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) {
             {!control && sharedMatches.length > 0 && <Note>Pick a drawing that matched in BOTH versions. Your change should not break it.</Note>}
           </section>
           {currentRun && <ReportCard ctx={ctx} runId={currentRun.id} title="After: the same drawings, a repair check" />}
-          {control && !freshSet && <OtherHandsPicker ctx={ctx} role="fresh" townPack="hatch-l4-town-fresh" setLabel="fresh other hands" testIdPrefix="hb-vf-fresh" />}
-          {control && freshSet && latest && !freshRun && <RunPanel ctx={ctx} testSetId={freshSet.id} modelId={latest.id} caption="Run the fresh other-hands check" />}
-          {freshRun && <ReportCard ctx={ctx} runId={freshRun.id} title="Fresh other-hands check" />}
+          {control && !freshSet && (
+            <>
+              <Note>A partner's NEW drawings make a fresh check. The town set is prepared practice: it is reported as that, never as a fresh test.</Note>
+              <OtherHandsPicker ctx={ctx} role="fresh" townPack="hatch-l4-town-fresh" setLabel="fresh other hands" testIdPrefix="hb-vf-fresh" />
+            </>
+          )}
+          {control && freshSet && latest && !freshRun && <RunPanel ctx={ctx} testSetId={freshSet.id} modelId={latest.id} caption={freshTown ? `Run version ${modelNumber(world, latest.id)} on more town-set drawings (prepared practice)` : "Run the fresh other-hands check"} />}
+          {freshRun && <ReportCard ctx={ctx} runId={freshRun.id} title={hatchSecondCheckLabel(hatchReport(world, freshRun.id)?.claim ?? "descriptive", freshTown)} />}
         </>
       )}
     </Frame>
@@ -2197,7 +2229,8 @@ function DenominatorDashboard({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => 
 type Read = "rocket" | "robot" | "donut" | "else" | "unclear";
 const READS: { id: Read; label: string }[] = [
   { id: "rocket", label: "🚀 Rocket" }, { id: "robot", label: "🤖 Robot" }, { id: "donut", label: "🍩 Donut" },
-  { id: "else", label: "🧺 None of these" }, { id: "unclear", label: "❔ Can't tell" },
+  // ❓ not ❔: the white question mark vanished on the pale choice buttons.
+  { id: "else", label: "🧺 None of these" }, { id: "unclear", label: "❓ Can't tell" },
 ];
 const OBJECT_NAME: Record<string, string> = { mailbox: "mailbox", ball: "ball", house: "house", fridge: "fridge", tv: "TV", presents: "present", chair: "chair", lamp: "lamp", scribble: "scribble" };
 /** The correct read of a prepared card. A scribble nobody can name is
@@ -2450,7 +2483,11 @@ function MyGhosts({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) {
   const journal = notesOf(world, taskId, "journal");
   const limit = notesOf(world, taskId, "limit").filter((n) => n.modelId === latest?.id).slice(-1)[0];
   const historicalLimit = notesOf(world, taskId, "limit").filter((n) => n.modelId === last?.modelId).slice(-1)[0];
-  const [reasonPick, setReasonPick] = useState<Record<string, string>>({});
+  // A pick belongs to ONE run: keyed run + card, so an answer chosen for
+  // version 4 never shows as ticked on version 5's rerun (it is not saved there).
+  const [reasonPicks, setReasonPicks] = useState<Record<string, string>>({});
+  const pickKey = (cardId: string) => `${last?.id ?? ""}:${cardId}`;
+  const reasonPick = (cardId: string): string | undefined => reasonPicks[pickKey(cardId)];
   const [skipElse, setSkipElse] = useState(false);
   const [limitPick, setLimitPick] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
@@ -2478,7 +2515,7 @@ function MyGhosts({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) {
     if (!r.ok) setMsg(r.reason);
   };
   const saveReason = (cardId: string, id: string) => {
-    setReasonPick((x) => ({ ...x, [cardId]: id }));
+    setReasonPicks((x) => ({ ...x, [pickKey(cardId)]: id }));
     const reason = JOURNAL_REASONS.find((r) => r.id === id)!;
     if (!reason.ok || !last || journalled(cardId) || !reasonFits(cardId, id)) return;
     const item = last.items.find((i) => i.cardId === cardId)!;
@@ -2574,11 +2611,11 @@ function MyGhosts({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) {
                         <span>A {objectOf(world, w.cardId) ?? nameOf(classes, w.expected).toLowerCase()}, named <strong>{nameOf(classes, w.predicted)}</strong></span>
                         {journalled(w.cardId) ? <span className="hb-badge is-ok">In the journal: {JOURNAL_REASONS.find((r) => r.id === journal.find((n) => n.runId === last.id && n.cardId === w.cardId)?.choice)?.label}</span> : (
                           <div className="hb-row">
-                            {JOURNAL_REASONS.map((r) => <Choice key={r.id} label={r.label} selected={reasonPick[w.cardId] === r.id} verdict={reasonPick[w.cardId] === r.id ? (reasonFits(w.cardId, r.id) ? "correct" : "wrong") : undefined} onClick={() => saveReason(w.cardId, r.id)} testId={`hb-ghosts-why-${i}-${r.id}`} />)}
+                            {JOURNAL_REASONS.map((r) => <Choice key={r.id} label={r.label} selected={reasonPick(w.cardId) === r.id} verdict={reasonPick(w.cardId) === r.id ? (reasonFits(w.cardId, r.id) ? "correct" : "wrong") : undefined} onClick={() => saveReason(w.cardId, r.id)} testId={`hb-ghosts-why-${i}-${r.id}`} />)}
                           </div>
                         )}
-                        {reasonPick[w.cardId] === "careless" && <Note tone="warn">Hatch has no feelings or effort. It compared shapes and picked the closest example's name.</Note>}
-                        {reasonPick[w.cardId] && reasonPick[w.cardId] !== "careless" && !reasonFits(w.cardId, reasonPick[w.cardId]) && <Note tone="warn">That reason does not explain this card. Check the drawing and this version's names.</Note>}
+                        {reasonPick(w.cardId) === "careless" && <Note tone="warn">Hatch has no feelings or effort. It compared shapes and picked the closest example's name.</Note>}
+                        {reasonPick(w.cardId) && reasonPick(w.cardId) !== "careless" && !reasonFits(w.cardId, reasonPick(w.cardId)!) && <Note tone="warn">That reason does not explain this card. Check the drawing and this version's names.</Note>}
                       </div>
                     );
                   })}
@@ -2686,13 +2723,15 @@ function GridRun({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) {
   const worst = g.off[0];
   const diagOpened = opened.some((k) => { const [a, b] = k.split(">"); return a === b; });
   const name = (id: string) => nameOf(classes, id).toLowerCase();
+  const kind = (id: string) => (id === "else" ? "Something Else" : name(id));
   const EXPLAIN = worst ? (worst.intended === "else" ? [
     { id: "never-taught", label: `It was never taught these objects, so it gave them its closest name: ${name(worst.predicted)}`, ok: true },
     { id: "labels-wrong", label: "The drawings were labelled wrong", ok: false, why: "Their names were fixed before the run. They really are outside objects." },
     { id: "grid-guess", label: "The grid guessed these itself", ok: false, why: "The grid only counts what Hatch answered. It makes no guesses." },
   ] : [
-    { id: "closer-example", label: `Some ${name(worst.intended)} drawings sit closer to a ${name(worst.predicted)} example than to any ${name(worst.intended)} example`, ok: true },
-    { id: "prefers", label: `Hatch likes ${name(worst.predicted)}s more`, ok: false, why: "Hatch has no likes. It names the closest example." },
+    // "Something Else" is a name, not a noun to pluralise ("something elses").
+    { id: "closer-example", label: `Some ${kind(worst.intended)} drawings sit closer to a ${kind(worst.predicted)} example than to any ${kind(worst.intended)} example`, ok: true },
+    { id: "prefers", label: `Hatch prefers the name ${nameOf(classes, worst.predicted)}`, ok: false, why: "Hatch has no likes. It names the closest example." },
     { id: "grid-guess", label: "The grid guessed these itself", ok: false, why: "The grid only counts what Hatch answered. It makes no guesses." },
   ]) : [
     { id: "sample", label: `Every scored drawing matched, but only ${run?.items.length ?? 9} drawings were tested`, ok: true },
@@ -2737,7 +2776,7 @@ function GridRun({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) {
           </section>
           {read ? <Note tone="ok">Saved: “{(read.data as { label: string }).label}”.</Note> : ready && (
             <section className="hb-panel">
-              <span className="hb-label">{worst ? `${g.off[1] && g.off[1].ids.length === worst.ids.length ? "One of the biggest numbers off the diagonal" : "The biggest number off the diagonal"}: ${worst.ids.length} ${worst.intended === "else" ? "outside object" : name(worst.intended)}${worst.ids.length === 1 ? "" : "s"} named ${name(worst.predicted)}. Why?` : "What can you say?"}</span>
+              <span className="hb-label">{worst ? `${g.off[1] && g.off[1].ids.length === worst.ids.length ? "One of the biggest numbers off the diagonal" : "The biggest number off the diagonal"}: ${worst.ids.length} ${worst.intended === "else" ? "outside object" : name(worst.intended)}${worst.ids.length === 1 ? "" : "s"} named ${kind(worst.predicted)}. Why?` : "What can you say?"}</span>
               <div className="hb-col">
                 {EXPLAIN.map((e) => <Choice key={e.id} label={e.label} selected={pick === e.id} verdict={pick === e.id ? (e.ok ? "correct" : "wrong") : undefined} onClick={() => choose(e.id)} testId={`hb-map-why-${e.id}`} />)}
               </div>
@@ -2762,7 +2801,7 @@ function watchOptionsFor(world: HatchWorld, runId: string | undefined, classes: 
   const rg = gridOf(world, runId);
   const run = world.runs.find((r) => r.id === runId);
   const model = run ? world.models.find((m) => m.id === run.modelId) : undefined;
-  const name = (id: string) => nameOf(classes, id).toLowerCase();
+  const name = (id: string) => (id === "else" ? "Something Else" : nameOf(classes, id).toLowerCase());
   const supported = [
     ...rg.off.map((c) => ({ id: `cell:${c.intended}>${c.predicted}`, label: c.intended === "else" ? `Things it was never taught can be named ${name(c.predicted)}` : `${nameOf(classes, c.intended)} drawings can be named ${name(c.predicted)}` })),
     { id: "small-tray", label: `Tested on only ${run?.items.length ?? 9} prepared drawings` },
@@ -2855,6 +2894,17 @@ function MyReport({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) {
               {repaired && mapNow && (
                 <section className="hb-panel" data-testid="hb-report-compare">
                   <h3>Same tray, item by item</h3>
+                  {(() => {
+                    const b0 = hatchReport(world, base.id), a0 = hatchReport(world, mapNow.id);
+                    if (!b0 || !a0) return null;
+                    const verdict = a0.matched < b0.matched ? "worse" : a0.matched > b0.matched ? "better" : "the same";
+                    return (
+                      <p className="hb-hint" data-testid="hb-report-compare-score" data-verdict={verdict}>
+                        Version {v(base.modelId)}: {b0.matched} of {b0.tested} matched. Version {v(mapNow.modelId)}: {a0.matched} of {a0.tested} matched.
+                        {verdict === "worse" ? " The repair made this tray WORSE: new examples can pull other drawings to the wrong name. Your report must show what really happened." : verdict === "the same" ? " The score did not change." : ""}
+                      </p>
+                    );
+                  })()}
                   <div className="hb-rows">
                     {base.items.map((b) => {
                       const a = mapNow.items.find((x) => x.cardId === b.cardId);
@@ -3132,7 +3182,7 @@ function StaleExhibit({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) 
 /** "My Exhibit", the Module 7 capstone artefact. Read only from saved records. */
 function ExhibitCard({ ctx, note }: { ctx: Ctx; note: HatchNote }) {
   const { world } = ctx;
-  const d = note.data as { version: number; matched: number; tested: number; tray: string; watchOuts: string[]; visitor: string; decision: string; observation: string; explanation: string };
+  const d = note.data as { version: number; matched: number; tested: number; tray: string; watchOuts: string[]; visitor: string; repairCheck?: string | null; decision: string; observation: string; explanation: string };
   return (
     <section className="hb-report hb-exhibit" data-testid="hb-exhibit-card">
       <header><strong>My Exhibit · My Hatch version {d.version}</strong><span>{d.tray}</span></header>
@@ -3141,6 +3191,7 @@ function ExhibitCard({ ctx, note }: { ctx: Ctx; note: HatchNote }) {
       <ul className="hb-watch">
         {d.watchOuts.map((w) => <li key={w}><strong>Watch out:</strong> {w}</li>)}
         <li><strong>Visitor test:</strong> {d.visitor}</li>
+        {d.repairCheck && <li data-testid="hb-exhibit-repair"><strong>Repair check:</strong> {d.repairCheck}</li>}
         <li><strong>Decision:</strong> {d.decision}</li>
         <li><strong>Observation:</strong> {d.observation}</li>
         <li><strong>Limit:</strong> {d.explanation}</li>
@@ -3202,8 +3253,13 @@ function MyExhibit({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) {
   };
   const cr = current?.data as { labels: string[]; matched: number; tested: number } | undefined;
   const trayName = current ? world.testSets.find((t) => t.id === current.testSetId)?.name.split(":")[0] ?? "a named tray" : "";
-  const visitorRun = visNow ?? visBase;
+  // The visitor test is the FIRST run on the visitor drawings. After a change,
+  // rerunning those same drawings is a repair check (they guided the change),
+  // never a second, independent visitor test: it is saved and shown as such.
+  const visitorRun = visBase;
   const visRep = visitorRun ? hatchReport(world, visitorRun.id) : null;
+  const repairRun = changed && visNow && visNow.id !== visBase?.id ? visNow : undefined;
+  const repairRep = repairRun ? hatchReport(world, repairRun.id) : null;
   const visitorMiss = visitorRun?.items.find((i) => i.status === "scored" && i.predicted !== i.expected);
   const visitSource = solo ? "solo practice" : `${who}'s test`;
   const OBS = visRep ? [
@@ -3227,8 +3283,12 @@ function MyExhibit({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) {
     const r = ctx.apply((l, w) => L.addHatchNote(l, w, { taskId, kind: "exhibit", modelId: latest.id, runId: current.runId, testSetId: current.testSetId, choice: id, data: {
       version: v(latest.id), matched: cr.matched, tested: cr.tested, tray: trayName, watchOuts: cr.labels,
       visitor: visRep ? `${solo ? "practice drawings (solo)" : ARTIST_NAME[artist!]}: ${visRep.matched} of ${visRep.tested} matched on version ${v(visitorRun?.modelId)}` : "not run",
+      // Where the visitor drawings came from, as a field: recaps read this,
+      // never the wording of a sentence.
+      visitorSource: solo ? "solo-practice" : "partner", visitorArtist: artist ?? null,
+      repairCheck: repairRep ? `the same visitor drawings on version ${v(repairRun?.modelId)}: ${repairRep.matched} of ${repairRep.tested} matched (seen before the change, not a fresh test)` : null,
       decision: changed ? `changed: added two ${nameOf(classes, target).toLowerCase()} examples, then checked again` : "kept My Hatch as it is",
-      observation: o.label, explanation: e.label, visitorRunId: visitorRun?.id, reportNoteId: current.id,
+      observation: o.label, explanation: e.label, visitorRunId: visitorRun?.id, repairRunId: repairRun?.id ?? null, reportNoteId: current.id,
     } }));
     if (!r.ok) setMsg(r.reason);
   };

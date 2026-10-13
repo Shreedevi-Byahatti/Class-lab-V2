@@ -873,10 +873,34 @@ const HATCH_L6_DASH_FRESH: PackCard[] = [
   ...[943405, 943408, 943404, 943406].map((s, i) => hatchLabCard(`f6-round-${i + 1}`, "robot", "alt", s, "tilted")),
 ];
 // ── Batch 4 · L7 Ghosts in Its Eyes, L8 The Ghost Map ─────────────────────
+/** My Hatch's mailbox (2026-10-13). The legacy one above is the robot with a
+ *  flag for an antenna and a post for legs; on the L7 belt, at 52 px, a child
+ *  could not tell it from the robot beside it. This one keeps the robot-like
+ *  MASS that makes the real engine read it "Robot, close" (the lesson's whole
+ *  point), and adds what makes it a mailbox to a child: a letter slot and a
+ *  post that stands on a foot. Probed on the engine: every recognisable
+ *  mailbox (arched, single box, side flag) reads Donut, so the ghost needs
+ *  this mass; the robot it sits beside gets arms and eyes instead (below). */
+const MAILBOX_HATCH: Doodle = [
+  [[0.5, 0.04], [0.5, 0.14], [0.62, 0.10], [0.5, 0.14]],
+  l7box(0.34, 0.16, 0.66, 0.42), [[0.42, 0.26], [0.58, 0.26]],
+  l7box(0.30, 0.46, 0.70, 0.76),
+  [[0.5, 0.76], [0.5, 0.94]], [[0.40, 0.94], [0.60, 0.94]],
+];
+const HATCH_JUNK_SHAPES: Record<string, Doodle> = { ...JUNK_SHAPES, mailbox: MAILBOX_HATCH };
 /** An outside object (intended name "else") drawn in a hand. */
 const hatchJunk = (id: string, kind: string, seed: number, hand: keyof typeof HAND = "steady", tag?: string): PackCard => ({
-  id, classId: "else", kind, tag, doodle: vary(JUNK_SHAPES[kind], seed, HAND[hand]),
+  id, classId: "else", kind, tag, doodle: vary(HATCH_JUNK_SHAPES[kind], seed, HAND[hand]),
 });
+/** The L7 belt's robot, drawn unmistakably a robot (two eyes, two arms) so a
+ *  child can tell it from the mailbox two cards away without any label. The
+ *  engine still names it Robot, and the mailbox still reads CLOSER (eval). */
+const ROBOT_ARMED: Doodle = [
+  ...DROP_BY_ID.robot.base,
+  [[0.43, 0.27], [0.43, 0.30]], [[0.57, 0.27], [0.57, 0.30]],
+  [[0.30, 0.52], [0.16, 0.64]], [[0.70, 0.52], [0.84, 0.64]],
+];
+const hatchArmedRobot = (id: string, seed: number): PackCard => ({ id, classId: "robot", kind: L6_KIND_NAMES.robot.base, doodle: vary(ROBOT_ARMED, seed, HAND.steady) });
 /** L7 "Try and observe": the three-class Lab Hatch, two of each class. */
 const HATCH_L7_LAB: PackCard[] = [
   hatchLabCard("lab7-rocket-1", "rocket", "base", 944001), hatchLabCard("lab7-rocket-2", "rocket", "alt", 944002),
@@ -891,7 +915,7 @@ const HATCH_L7_GHOSTS: PackCard[] = [
   hatchJunk("g7-mailbox", "mailbox", 944102),
   hatchLabCard("g7-donut", "donut", "alt", 944103),
   hatchJunk("g7-ball", "ball", 944104),
-  hatchLabCard("g7-robot", "robot", "base", 944105),
+  hatchArmedRobot("g7-robot", 944105),
   { id: "g7-scribble", classId: "else", kind: "scribble", tag: "unclear", doodle: vary(SCRIBBLE, 944106, HAND.hurried) },
 ];
 /** L7 "Find and repair": a four-class practice copy where three clear robots
