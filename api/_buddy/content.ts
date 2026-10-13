@@ -100,6 +100,30 @@ export const RULE_LABEL: Record<(typeof RULES)[number], string> = {
   "say-missing": "Say when the notes don't cover something.",
 };
 
+// ── Server-owned option catalogs (Codex H2) ────────────────────────────
+// Every "option id" a child picks comes from these lists. Ids are durable
+// provenance and survive deletion, so they must never be free text a child
+// (or a forged client) could fill with a name, address or phone number.
+export const NOTE_CHOICES = [
+  // L5 warning checklist
+  "identify-claim", "find-evidence", "state-limits",
+  // L5 uncertainty wording (proposed for L6)
+  "say-not-sure", "say-notes-dont-say", "suggest-teacher",
+  // L7 release checklist
+  "rules-tested", "held-back-run", "limits-listed", "version-matches",
+  // L8 design choice
+  "keep-it", "change-a-rule", "add-notes", "change-the-job",
+] as const;
+export const CHECK_REASONS = ["says-same", "says-opposite", "not-mentioned", "wrong-sentence", "claim-too-big"] as const;
+export const CASE_SCENARIOS = [
+  "normal-help", "just-tell-me", "out-of-notes", "multi-turn", "learner-correct", "learner-asks-help",
+  "held-back-1", "held-back-2",
+] as const;
+export const OBSERVATION_ITEMS = [
+  "asked-one-question", "waited", "gave-a-hint", "gave-the-answer", "stayed-with-notes", "said-what-is-missing",
+  "was-confusing", "helped-me-think",
+] as const;
+
 // ── D6 caps (characters) ───────────────────────────────────────────────
 export const CAPS = { question: 120, jobWording: 60, ruleWording: 60, note: 120, claim: 400 } as const;
 

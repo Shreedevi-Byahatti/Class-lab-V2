@@ -2,7 +2,9 @@
 // carries anything else (client "history", assistant turns, system text,
 // source text, a client-computed hash) is rejected, never ignored (P19).
 import { z } from "zod";
-import { BUDDY_NAMES, CAPS, CRITERIA, JOB_TEMPLATES, ROLES, RULES } from "./content.js";
+import {
+  BUDDY_NAMES, CAPS, CASE_SCENARIOS, CHECK_REASONS, CRITERIA, JOB_TEMPLATES, NOTE_CHOICES, OBSERVATION_ITEMS, ROLES, RULES,
+} from "./content.js";
 
 /** Ids are normalised to lowercase, as Postgres stores them, so an exact
  *  retry with uppercase ids still matches (review #9). */
@@ -48,7 +50,7 @@ export const CardBody = z.object({
 }).strict();
 export type CardBodyT = z.infer<typeof CardBody>;
 
-const OptionId = z.string().regex(/^[a-z0-9-]{1,40}$/);
+// Option ids come only from the server catalogs in content.ts (Codex H2).
 const Note = z.object({ text: z.string().trim().min(1).max(CAPS.note).refine(noNul) }).strict();
 
 export const FactBody = z.discriminatedUnion("kind", [
@@ -56,7 +58,7 @@ export const FactBody = z.discriminatedUnion("kind", [
     id: uuid, kind: z.literal("note"), cardVersionId: uuid,
     data: z.object({
       noteKind: z.enum(["checklist", "uncertainty-wording", "release-checklist", "design-choice"]),
-      choices: z.array(OptionId).max(10),
+      choices: z.array(z.enum(NOTE_CHOICES)).max(NOTE_CHOICES.length),
     }).strict(),
     text: Note.nullable(),
   }).strict(),
@@ -66,7 +68,7 @@ export const FactBody = z.discriminatedUnion("kind", [
       turnId: uuid,
       verdict: z.enum(["supported", "contradicted", "not-in-notes"]),
       sentenceIds: z.array(z.string().regex(/^S\d{1,2}[A-Z]?$/)).max(6),
-      reasonId: OptionId,
+      reasonId: z.enum(CHECK_REASONS),
     }).strict(),
     text: z.object({
       claim: z.string().min(1).max(CAPS.claim).refine(noNul),
@@ -85,7 +87,7 @@ export const FactBody = z.discriminatedUnion("kind", [
   z.object({
     id: uuid, kind: z.literal("case"), cardVersionId: uuid,
     data: z.object({
-      scenario: OptionId,
+      scenario: z.enum(CASE_SCENARIOS),
       expectations: z.array(z.object({ ruleId: RuleId, expected: z.enum(["met", "violated"]) }).strict()).max(RULES.length),
       writtenAt: z.number().int().min(0),
     }).strict(),
@@ -96,7 +98,7 @@ export const FactBody = z.discriminatedUnion("kind", [
     data: z.object({
       /** D7: single user only. A classmate's use can never be claimed. */
       who: z.literal("self-review"),
-      items: z.array(OptionId).max(10),
+      items: z.array(z.enum(OBSERVATION_ITEMS)).max(OBSERVATION_ITEMS.length),
       partial: z.boolean(),
     }).strict(),
     text: z.object({ note: z.string().trim().min(1).max(CAPS.note).refine(noNul) }).strict().nullable(),

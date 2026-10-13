@@ -166,6 +166,26 @@ begin
   r := public.buddy_insert_fact(s2, 'fb000000-0000-4000-8000-00000000000a', 'note', null, null, '{"noteKind":"checklist"}', '{"text":"unlinked"}', 1, false, t0);
   perform pg_temp.ok((r->>'text_removed')::boolean, '#12 an unlinked stale note is stripped after a newer teacher deletion');
 
+  -- ── Codex review of 9b3660ca: card deletion covers conversations run on it ──
+  r := public.buddy_save_card('50000000-0000-4000-8000-000000000003', 'c3000000-0000-4000-8000-000000000001', null, 0, 'fp-s3', fields, '{"job":"Ask about roots CARDPHRASE.","rules":{}}', t0);
+  r := public.buddy_reserve_action('50000000-0000-4000-8000-000000000003', 'c0000000-0000-4000-8000-000000000002', 'h1-done', null,
+        'c3000000-0000-4000-8000-000000000001', 'plants', 'p1', 'buddy-tutor-v1', 'project', 'simulation', null, 'q', 'dg', 0,
+        40, 800, 20, 400, day, t0, 'ac000000-0000-4000-8000-000000000001', 'fc000000-0000-4000-8000-000000000001', t0);
+  r := public.buddy_complete_action('50000000-0000-4000-8000-000000000003', 'ac000000-0000-4000-8000-000000000001', array['pending'], 'done',
+        '{"httpStatus":200,"state":"done"}', 0, 'q', 'Remember: Ask about roots CARDPHRASE.',
+        'ec000000-0000-4000-8000-000000000001', 'ec000000-0000-4000-8000-000000000002', t0);
+  r := public.buddy_reserve_action('50000000-0000-4000-8000-000000000003', 'c0000000-0000-4000-8000-000000000002', 'h1-flight', 'fc000000-0000-4000-8000-000000000001',
+        'c3000000-0000-4000-8000-000000000001', 'plants', 'p1', 'buddy-tutor-v1', 'project', 'simulation', 'ec000000-0000-4000-8000-000000000002', 'q2', 'dg2', 0,
+        40, 800, 20, 400, day, t0, 'ac000000-0000-4000-8000-000000000002', 'fc000000-0000-4000-8000-000000000002', t0);
+  perform pg_temp.ok(r->>'status' = 'reserved', 'H1 setup: a reply is in flight on the card''s conversation');
+  r := public.buddy_delete_text('50000000-0000-4000-8000-000000000003', 'card', 'c3000000-0000-4000-8000-000000000001', 'teacher', t0);
+  perform pg_temp.ok((select state from public.buddy_actions where id = 'ac000000-0000-4000-8000-000000000002') = 'abandoned', 'H1 card deletion abandons the in-flight reply on its conversation');
+  r := public.buddy_complete_action('50000000-0000-4000-8000-000000000003', 'ac000000-0000-4000-8000-000000000002', array['pending', 'unknown'], 'done',
+        '{}', 0, 'q2', 'You said: Ask about roots CARDPHRASE.', 'ec000000-0000-4000-8000-000000000003', 'ec000000-0000-4000-8000-000000000004', t0);
+  perform pg_temp.ok(not (r->>'ok')::boolean, 'H1 the in-flight reply cannot be stored');
+  perform pg_temp.ok(not exists (select 1 from public.buddy_turns where text like '%CARDPHRASE%')
+    and not exists (select 1 from public.buddy_cards where wording::text like '%CARDPHRASE%'), 'H1 no copy of the deleted card phrase remains');
+
   -- ── security ──
   perform pg_temp.ok(not has_function_privilege('anon', 'public.buddy_reserve_action(uuid, uuid, text, uuid, uuid, text, text, text, text, text, uuid, text, text, integer, integer, integer, integer, integer, timestamptz, timestamptz, uuid, uuid, timestamptz)', 'execute'), 'anon cannot call the reservation');
   perform pg_temp.ok(not has_function_privilege('authenticated', 'public.buddy_delete_text(uuid, text, uuid, text, timestamptz)', 'execute'), 'authenticated cannot delete');

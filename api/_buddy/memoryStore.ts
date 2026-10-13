@@ -250,7 +250,13 @@ export class MemoryBuddyStore implements BuddyStore {
       if (!c || c.studentId !== studentId) return { generation: this.gen(studentId), found: false };
       const ids = this.descendants(studentId, c.id);
       cards = mine(this.cards).filter((x) => ids.includes(x.id));
-      facts = mine(this.facts).filter((f) => f.cardId !== null && ids.includes(f.cardId));
+      // Conversations run on these cards: their prompts carried the deleted
+      // wording, so replies may repeat it. Their text goes too, and an
+      // in-flight reply is abandoned before it can be stored (Codex H1).
+      const convs = mine(this.conversations).filter((v) => ids.includes(v.cardId)).map((v) => v.id);
+      turns = mine(this.turns).filter((t) => convs.includes(t.conversationId));
+      actions = mine(this.actions).filter((a) => convs.includes(a.conversationId));
+      facts = mine(this.facts).filter((f) => (f.cardId !== null && ids.includes(f.cardId)) || (f.conversationId !== null && convs.includes(f.conversationId)));
     } else if (target.kind === "conversation") {
       const c = this.conversations.get(target.id!);
       if (!c || c.studentId !== studentId) return { generation: this.gen(studentId), found: false };

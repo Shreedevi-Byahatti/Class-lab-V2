@@ -170,8 +170,8 @@ any other code.
 | Gate | Result |
 |---|---|
 | `pnpm typecheck` (api + client) | exit 0 |
-| `pnpm -F @class-lab/api test` (all api suites, incl. the existing ones: P20) | 113/113 pass |
-| of which `_buddy/buddy.routes.test.ts` (R4, D3 ×9, A2, P14-P19, 11 review regressions) | 43/43 |
+| `pnpm -F @class-lab/api test` (all api suites, incl. the existing ones: P20) | 117/117 pass |
+| of which `_buddy/buddy.routes.test.ts` (R4, D3 ×9, A2, P14-P19, 11 + 4 review regressions) | 47/47 |
 | of which `_buddy/content.test.ts` (packet, cases, manifest drift, D3 copy, P19 escaping) | 10/10 |
 | `pnpm test:client` (all client suites + `lib/buddy/mirror.test.ts` 8/8) | 223/223 pass |
 | `pnpm validate:lessons` | all 63 projects valid |
@@ -179,7 +179,7 @@ any other code.
 | `node scripts/check-api-esm-imports.mjs` | every relative specifier has an extension |
 | `tsc --module nodenext --moduleResolution nodenext` | exit 0 |
 | Compiled boot (`scripts/buddy-sql/esm-boot.mjs`, real HTTP) | ESM BOOT OK, 8/8 |
-| Migration 022 on a LOCAL throwaway Postgres 16 (`scripts/buddy-sql/run-rehearsal.sh`) | applies, re-applies; 56/56 behaviour assertions; 7/7 two-session races |
+| Migration 022 on a LOCAL throwaway Postgres 16 (`scripts/buddy-sql/run-rehearsal.sh`) | applies, re-applies; 60/60 behaviour assertions; 7/7 two-session races |
 
 One combined api-test run early on failed most buddy route tests and its error
 was not captured. A probable cause (the test read the server port before
@@ -208,6 +208,14 @@ has a failing-first regression test (route and SQL).
 | 14 | NUL characters and a foreign id gave 500 | Fixed: 400 / 409 `ID_IN_USE` |
 | 15 | The global error handler logged malformed bodies (possible child text) | Fixed: `entity.parse.failed` → 400, not logged. **Touches every route** (was a 500) |
 | 16 | Client mirror: replay placement, no owner id | Fixed: server `seq`; one mirror per student |
+
+## Codex review of `9b3660ca` (2026-10-13)
+
+| Severity | Finding | Fix (failing-first test) |
+|---|---|---|
+| High | Card deletion left in-flight replies on that card's conversations running; a reply could repeat the deleted wording | Card deletion now covers every conversation run on the card or its descendants: in-flight actions abandoned, turn text, cached request text and quoted spans removed (route test + 4 SQL assertions) |
+| High | "Option ids" (`choices`, `reasonId`, `scenario`, `items`) accepted any slug, so a child could store text such as `home-42-lake-road` in permanent data | Server-owned catalogs in `content.ts` (`NOTE_CHOICES`, `CHECK_REASONS`, `CASE_SCENARIOS`, `OBSERVATION_ITEMS`); anything else is a 400 (route test). The guard is in the service; the database stores only what the service passes, so there is no separate SQL test for it |
+| Medium | A test run with `operationalStatus: "timeout"` could carry a `met` result | A non-`ok` run must have no rule results and no spans: 400 `OPERATIONAL_FAILURE_UNJUDGED` (route test) |
 
 ## Not run here, and what is left
 

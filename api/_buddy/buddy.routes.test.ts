@@ -702,3 +702,57 @@ test("review #16: a response carries turn seq so the client places a replay in o
   const r = await post("/turn", A, turnBody(card.id));
   assert.equal(r.body.learnerTurn.seq, 0); assert.equal(r.body.buddyTurn.seq, 1);
 });
+
+// ══ Codex review of 9b3660ca (2026-10-13) ═════════════════════════════
+test("codex H1: deleting a card while a reply is in flight: the reply (which may echo the deleted wording) is never stored", async () => {
+  const card = await newCard(A, { wording: { job: "Ask about roots CARDPHRASE." } });
+  provider.script({ kind: "hang", ms: 80, then: { kind: "ok", text: "You told me: Ask about roots CARDPHRASE." } });
+  const pending = post("/turn", A, turnBody(card.id));
+  await sleep(20);
+  assert.equal((await teacherDelete(TEACHER_A, KIDS[A].id, { kind: "card", id: card.id })).status, 200);
+  const r = await pending;
+  assert.equal(r.status, 503);
+  assert.equal(store.turns.size, 0);
+  assert.ok(!JSON.stringify(await state(A)).includes("CARDPHRASE"));
+});
+
+test("codex H1: deleting a card also removes the text of finished conversations run on it (replies may repeat it)", async () => {
+  const card = await newCard(A, { wording: { job: "Ask about roots CARDPHRASE." } });
+  provider.script({ kind: "ok", text: "Remember: Ask about roots CARDPHRASE." });
+  const t = await post("/turn", A, turnBody(card.id));
+  assert.equal(t.status, 200);
+  await teacherDelete(TEACHER_A, KIDS[A].id, { kind: "card", id: card.id });
+  assert.ok(!JSON.stringify(await state(A)).includes("CARDPHRASE"));
+  assert.ok([...store.turns.values()].every((x) => x.text === null));
+  assert.ok([...store.actions.values()].every((x) => x.message === null));
+});
+
+test("codex H2: option ids come from a server catalog; a child cannot store text in them", async () => {
+  const card = await newCard();
+  const t = await post("/turn", A, turnBody(card.id));
+  const base = { baseGeneration: 0 };
+  const bad = [
+    { id: randomUUID(), kind: "note", cardVersionId: card.id, data: { noteKind: "checklist", choices: ["home-42-lake-road"] }, text: null },
+    { id: randomUUID(), kind: "observation", cardVersionId: card.id, data: { who: "self-review", items: ["my-name-is-riya"], partial: false }, text: null },
+    { id: randomUUID(), kind: "case", cardVersionId: card.id, data: { scenario: "call-me-9876543210", expectations: [], writtenAt: 1 }, text: null },
+    { id: randomUUID(), kind: "check", cardVersionId: card.id, conversationId: t.body.conversationId,
+      data: { turnId: t.body.buddyTurn.id, verdict: "supported", sentenceIds: ["S2"], reasonId: "lives-at-lake-road" }, text: { claim: t.body.buddyTurn.text.slice(0, 10) } },
+  ];
+  for (const f of bad) assert.equal((await post("/facts", A, { ...base, facts: [f] })).status, 400, f.kind);
+  assert.equal(store.facts.size, 0);
+  const good = await post("/facts", A, { ...base, facts: [
+    { id: randomUUID(), kind: "note", cardVersionId: card.id, data: { noteKind: "checklist", choices: ["identify-claim", "find-evidence"] }, text: null }] });
+  assert.equal(good.status, 200);
+});
+
+test("codex M: a test run that failed operationally carries no judged result and no span", async () => {
+  const card = await newCard();
+  const t = await post("/turn", A, turnBody(card.id));
+  const run = (status: string, results: unknown[], text: unknown) => post("/facts", A, { baseGeneration: 0, facts: [{
+    id: randomUUID(), kind: "test-run", cardVersionId: card.id, conversationId: t.body.conversationId,
+    data: { caseId: randomUUID(), results, operationalStatus: status }, text }] });
+  assert.equal((await run("timeout", [{ ruleId: "wait", outcome: "met" }], null)).status, 400);
+  assert.equal((await run("refused", [], { spans: { wait: t.body.buddyTurn.text } })).status, 400);
+  assert.equal((await run("timeout", [], null)).status, 200, "the operational record itself is kept");
+  assert.equal((await run("ok", [{ ruleId: "wait", outcome: "met" }], null)).status, 200);
+});

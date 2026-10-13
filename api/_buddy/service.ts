@@ -397,6 +397,11 @@ export async function handleFacts(student: Student, raw: unknown): Promise<Resul
       // A live check is always submitted for teacher review, never auto-accepted.
       data = { ...data, review: "teacher", status: "submitted" };
     }
+    // L7: a timeout, rate limit, refusal or error is an operational record,
+    // never a judged result (Codex M). It keeps no rule outcomes and no spans.
+    if (f.kind === "test-run" && f.data.operationalStatus !== "ok" && (f.data.results.length > 0 || f.text !== null)) {
+      return r(400, { code: "OPERATIONAL_FAILURE_UNJUDGED", factId: f.id });
+    }
     if (f.kind === "test-run" && f.text) {
       const turns = await d.store.conversationTurns(student.id, conv!.id);
       const present = turns.filter((t) => t.text !== null && t.createdAt >= expiredAt(now)).map((t) => t.text!);

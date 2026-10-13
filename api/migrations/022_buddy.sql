@@ -374,7 +374,7 @@ $$;
 create or replace function public.buddy_delete_text(
   p_student uuid, p_kind text, p_target uuid, p_reason text, p_now timestamptz
 ) returns jsonb language plpgsql security definer set search_path = '' as $$
-declare v_gen integer; v_conv uuid;
+declare v_gen integer; v_conv uuid; v_cards uuid[]; v_convs uuid[];
 begin
   perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('buddy_student:' || p_student::text, 0));
   if p_kind = 'card' and not exists (select 1 from public.buddy_cards where id = p_target and student_id = p_student)
@@ -397,18 +397,29 @@ begin
     update public.buddy_actions set message = null, message_digest = null, text_removed_at = coalesce(text_removed_at, p_now) where student_id = p_student;
     update public.buddy_facts set text = null, text_removed_at = coalesce(text_removed_at, p_now) where student_id = p_student;
   elsif p_kind = 'card' then
-    -- the card and every revision derived from it, and facts on them
+    -- the card and every revision derived from it ...
     with recursive des(id, depth) as (
       select p_target, 0
       union all
       select c.id, d.depth + 1 from public.buddy_cards c join des d on c.based_on = d.id
        where c.student_id = p_student and d.depth < 1000
-    ), upd as (
-      update public.buddy_cards set wording = null, fingerprint = 'removed:' || id::text, text_removed_at = coalesce(text_removed_at, p_now)
-       where student_id = p_student and id in (select id from des) returning id
     )
+    select coalesce(array_agg(id), '{}') into v_cards from des;
+    -- ... and every conversation run on them: their prompts carried the
+    -- deleted wording, so replies may repeat it. An in-flight reply is
+    -- abandoned before it can be stored (Codex H1).
+    select coalesce(array_agg(id), '{}') into v_convs from public.buddy_conversations
+     where student_id = p_student and card_id = any (v_cards);
+    update public.buddy_cards set wording = null, fingerprint = 'removed:' || id::text, text_removed_at = coalesce(text_removed_at, p_now)
+     where student_id = p_student and id = any (v_cards);
+    update public.buddy_turns set text = null, text_removed_at = coalesce(text_removed_at, p_now)
+     where student_id = p_student and conversation_id = any (v_convs);
+    update public.buddy_actions set state = 'abandoned', outcome = jsonb_build_object('httpStatus', 503, 'state', 'abandoned', 'reason', 'text_removed'), completed_at = p_now
+     where student_id = p_student and conversation_id = any (v_convs) and state in ('pending', 'unknown');
+    update public.buddy_actions set message = null, message_digest = null, text_removed_at = coalesce(text_removed_at, p_now)
+     where student_id = p_student and conversation_id = any (v_convs);
     update public.buddy_facts set text = null, text_removed_at = coalesce(text_removed_at, p_now)
-     where student_id = p_student and card_id in (select id from des);
+     where student_id = p_student and (card_id = any (v_cards) or conversation_id = any (v_convs));
   elsif p_kind = 'conversation' then
     update public.buddy_turns set text = null, text_removed_at = coalesce(text_removed_at, p_now) where student_id = p_student and conversation_id = p_target;
     update public.buddy_actions set state = 'abandoned', outcome = jsonb_build_object('httpStatus', 503, 'state', 'abandoned', 'reason', 'text_removed'), completed_at = p_now
