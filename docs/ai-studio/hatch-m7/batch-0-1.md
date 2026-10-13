@@ -440,3 +440,29 @@ Fixed in this pass:
 - **L7 journal copy:** taught cards read "It is Robot" beside "It is a mailbox".
   The three mixed rows now say "a robot". Other boards keep the "It is Rocket ·
   said Donut" name style.
+
+### Codex release review of L1-L9 (2026-10-13) and what was decided
+
+Codex reviewed `7b1b866a`: "strong learning experience", fresh run 778/0. Its
+findings and Suneet's decisions:
+
+- **Skipping quiz questions and finishing early (Codex: release-blocking).**
+  Not changed, by Suneet's rule ("check behaviour in demo lessons and other, if
+  same, then don't change; students can skip, no blocker"). Checked on this
+  tree: 54 of 63 lessons allow free skipping (only the nine G1-2 Teach the
+  Machine lessons set `strictOrder`); 31 of those 54 have multi-question quiz
+  steps that complete the same way, and 29 end on a teach step whose Finish
+  ships the lesson the same way (demo, Tiny, Candy Shop, Robo Junior, Archery,
+  World Cup among them). Module 7 matches the platform. The gate exists
+  (`lib/stepGate.ts`) if this is revisited platform-wide.
+- **L9 recap claimed work the child may have skipped.** Fixed: the celebrate and
+  "three things" beats now describe what an honest exhibit does; the evidence
+  card (`hatch-my-evidence`, saved work only) is the one that says what this
+  child did.
+- **L5 "give one card a wrong name" beside a scribble picture.** Fixed without
+  new art: the picture (junk, `l5-repaired.jpg`) moved to the "Two kinds of bad
+  example" beat that explains junk; the practice-copy beat keeps its diagram.
+- **12 px secondary caption on tablet.** Not changed: it is the shared
+  `StoryCaption` used by every lesson's story slides and concept beats, which
+  Suneet accepted.
+- **Tablet flip.** Still not reproduced, still not explained (see above).

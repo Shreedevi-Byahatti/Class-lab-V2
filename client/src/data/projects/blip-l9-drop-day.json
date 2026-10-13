@@ -746,7 +746,7 @@
         "beats": [
           {
             "type": "celebrate",
-            "say": "You put together an honest Hatch exhibit: a test, a report and a limit.",
+            "say": "Drop Day: Hatch goes on show with an honest exhibit, a test, a report and a limit.",
             "teacherNote": "Pause on the picture. No new idea here: this is the payoff for the whole module.",
             "caption": "My Exhibit, **shown**.",
             "image": "/tiny/blip/hatch-l9-payoff.jpg",
@@ -767,11 +767,11 @@
           },
           {
             "type": "concept",
-            "say": "You can explain your exhibit, show how you tested it, and back your claims with a report for the version on display.",
-            "teacherNote": "Each line names something they DID in this lesson. Ask one child to point at the step where they did it.",
+            "say": "An honest exhibit lets you explain it, show how it was tested, and back each claim with a report for the version on display.",
+            "teacherNote": "These are what an honest exhibit does. The evidence card before this shows which ones this child saved; a missing one is a step still to do, not something to fill in.",
             "explainer": {
-              "term": "You can now ✅",
-              "text": "Three things you did, not just heard.",
+              "term": "An honest exhibit ✅",
+              "text": "Three things an honest exhibit does.",
               "points": [
                 "Explain: an honest demo.",
                 "Check: a visitor test.",

@@ -131,7 +131,9 @@
                 "Junk: not any kind at all."
               ],
               "diagram": "hatch-mixed-pile"
-            }
+            },
+            "image": "/tiny/blip/l5-repaired.jpg",
+            "imageDescription": "A child holds up a scribble that is not a rocket, robot or donut; Hatch looks at it."
           },
           {
             "type": "concept",
@@ -157,9 +159,7 @@
                 "Predict first."
               ],
               "diagram": "hatch-teach-vs-test"
-            },
-            "image": "/tiny/blip/l5-repaired.jpg",
-            "imageDescription": "A child holds up a scribble that is not a rocket, robot or donut; Hatch looks at it."
+            }
           }
         ]
       }
