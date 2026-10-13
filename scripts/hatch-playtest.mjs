@@ -119,9 +119,9 @@ async function press(p, id) {
   await p.waitForTimeout(160);
 }
 async function doors(p) {
-  const foot = (await p.locator(".hb-foot").first().innerText().catch(() => "")) || "";
+  const saved = await p.locator(".hb-saved").count();
   const rail = await p.getByRole("button", { name: /Next step|Finish the training first/ }).first().innerText().catch(() => "");
-  return { board: /Saved/.test(foot), rail: /Next step/.test(rail) };
+  return { board: saved > 0, rail: /Next step/.test(rail) };
 }
 const text = (p, id) => tid(p, id).innerText().catch(() => "");
 
@@ -1211,8 +1211,8 @@ async function bottomAndKeys(q, lesson, s) {
   const last = body.locator("button:not([disabled])").last();
   for (let i = 0; i < 60; i++) { if (await last.evaluate((el) => el === document.activeElement)) break; await q.keyboard.press("Tab"); }
   const reached = await last.evaluate((el) => el === document.activeElement);
-  const clear = await q.evaluate(() => { const a = document.activeElement.getBoundingClientRect(); const f = document.querySelector(".hb-foot").getBoundingClientRect(); return a.bottom <= f.top + 1 && a.top >= 0; });
-  check(`${vp} ${lesson.replace("blip-", "")}/${s} · the bottommost action is reached by Tab and sits above the footer`, { reached, clear }, { reached: true, clear: true });
+  const clear = await q.evaluate(() => { const a = document.activeElement.getBoundingClientRect(); const f = document.querySelector(".hb-body").getBoundingClientRect(); return a.bottom <= f.bottom + 1 && a.top >= 0; });
+  check(`${vp} ${lesson.replace("blip-", "")}/${s} · the bottommost action is reached by Tab and is fully visible`, { reached, clear }, { reached: true, clear: true });
   await shot(q, lesson, s, "bottom-action-focused");
 }
 /** Press like the input in use. On touch, a finger taps the spot it sees:
@@ -1296,11 +1296,16 @@ async function forwardLesson(q, lesson) {
         check(`${vp} ${lesson.replace("blip-", "")}/${t.id} · forward: the finished board stays on screen until Next`, false, true);
         await board(q, t.id);
       }
-      if (input === "touch" || boardsLeft++ % 2 === 0) await hit(q, q.locator(".hb-next"));
-      else await hit(q, q.getByRole("button", { name: /Next step/ }).first());
+      // ONE standard "Next step" on screen: the rail's on a desktop, the board's
+      // copy of the same pill only where the rail footer is hidden (touch/≤1024).
+      const visibleNext = await q.evaluate(() => [...document.querySelectorAll("button")]
+        .filter((b) => /Next step/.test(b.textContent ?? "") && b.getClientRects().length > 0 && getComputedStyle(b).visibility !== "hidden").length);
+      check(`${vp} ${lesson.replace("blip-", "")}/${t.id} · forward: exactly one standard Next step is visible`, visibleNext, 1);
+      boardsLeft++;
+      await hit(q, q.locator("button:visible", { hasText: "Next step" }).first());
       await q.waitForTimeout(700);
       const n2 = Number(/Step (\d+) of/.exec(await q.getByText(/Step \d+ of \d+/).first().innerText())?.[1] ?? 0);
-      check(`${vp} ${lesson.replace("blip-", "")}/${t.id} · forward: ${input === "touch" || boardsLeft % 2 ? "board Next →" : "rail Next step"} moves on, nothing shifted sideways`, { step: n2, sideways: await sideways(q) }, { step: n + 1, sideways: 0 });
+      check(`${vp} ${lesson.replace("blip-", "")}/${t.id} · forward: the standard Next step moves on, nothing shifted sideways`, { step: n2, sideways: await sideways(q) }, { step: n + 1, sideways: 0 });
       if (input === "touch") check(`${vp} ${lesson.replace("blip-", "")}/${t.id} · forward: the strip shows the finished step unlocked and the next one current`,
         { done: !/is-lock/.test((await q.locator(`.focus-strip__icons button.focus-tile[title^="Step ${n}:"]`).first().getAttribute("class")) ?? ""), cur: /is-cur/.test((await nextTile.getAttribute("class")) ?? "") }, { done: true, cur: true });
       continue;
