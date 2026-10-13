@@ -248,84 +248,86 @@ const BLIP_L1: Onboarding = {
   slides: BLIP_L1_SLIDES,
   chips: BLIP_L1_CONCEPT_CHIPS,
   titleEmoji: "📦",
-  kicker: "Meet a machine that cannot be told what to do",
+  kicker: "A machine you teach with examples, not rules",
   storyLabel: "The Hatch",
-  ctaLabel: "Open the crate 📦",
+  // The last slide asks "How can we teach it…?" after the crate is already
+  // open (slide 1 opens it), so the button answers the question instead.
+  ctaLabel: "Find out 🔍",
 };
 
 // Lessons two to five each open on their own storyboard, the way the tiny
 // module does, instead of the generic intro card: a child who arrives at
-// "Feed It Examples" should meet the drop, not a bullet list.
+// "Build My Dataset" should meet the drop, not a bullet list.
 const BLIP_L2: Onboarding = {
   slides: BLIP_L2_SLIDES,
   chips: BLIP_L2_CONCEPT_CHIPS,
   titleEmoji: "🗂️",
-  kicker: "Everything it will ever know comes out of your pile",
-  storyLabel: "The Drop",
-  ctaLabel: "Fill the buckets 🗂️",
+  kicker: "You choose which examples go in",
+  storyLabel: "Build My Dataset",
+  ctaLabel: "Start sorting 🗂️",
 };
 
 const BLIP_L3: Onboarding = {
   slides: BLIP_L3_SLIDES,
   chips: BLIP_L3_CONCEPT_CHIPS,
   titleEmoji: "🧪",
-  kicker: "The only honest score is on cards it has never seen",
-  storyLabel: "First Real Shift",
-  ctaLabel: "Run the tray 🧪",
+  kicker: "Keep test drawings apart, then count every row",
+  storyLabel: "A Fair Test",
+  ctaLabel: "Start the test 🧪",
 };
 
 const BLIP_L4: Onboarding = {
   slides: BLIP_L4_SLIDES,
   chips: BLIP_L4_CONCEPT_CHIPS,
   titleEmoji: "👀",
-  kicker: "Does it work for people who draw nothing like you?",
-  storyLabel: "Swap Day",
-  ctaLabel: "Make your call 👀",
+  kicker: "Will it work on somebody else's drawings?",
+  storyLabel: "New Eyes",
+  ctaLabel: "Find out 👀",
 };
 
 const BLIP_L5: Onboarding = {
   slides: BLIP_L5_SLIDES,
   chips: BLIP_L5_CONCEPT_CHIPS,
   titleEmoji: "🕵️",
-  kicker: "Nobody touched Hatch, only what it eats",
-  storyLabel: "Overnight",
-  ctaLabel: "Find the poison 🕵️",
+  kicker: "Break a practice copy, never My Hatch",
+  storyLabel: "Break and Repair",
+  ctaLabel: "Find out 🛠️",
 };
 
 const BLIP_L6: Onboarding = {
   slides: BLIP_L6_SLIDES,
   chips: BLIP_L6_CONCEPT_CHIPS,
   titleEmoji: "⚖️",
-  kicker: "Every shelf is equal, and it is still unfair",
-  storyLabel: "The Wrong Bin",
-  ctaLabel: "Read the census 📋",
+  kicker: "Score each style on its own",
+  storyLabel: "Who Is Missing?",
+  ctaLabel: "Find out ⚖️",
 };
 
 const BLIP_L7: Onboarding = {
   slides: BLIP_L7_SLIDES,
   chips: BLIP_L7_CONCEPT_CHIPS,
   titleEmoji: "👻",
-  kicker: "It has to answer, and it can sound sure while it is wrong",
-  storyLabel: "The Ghost",
-  ctaLabel: "Meet the ghost 👻",
+  kicker: "A close match can still be the wrong name",
+  storyLabel: "Ghosts in Its Eyes",
+  ctaLabel: "Find out 👻",
 };
 
 const BLIP_L8: Onboarding = {
   slides: BLIP_L8_SLIDES,
   chips: BLIP_L8_CONCEPT_CHIPS,
   titleEmoji: "🗺️",
-  kicker: "Know where it fails, before Drop Day",
-  storyLabel: "The Night Before",
-  ctaLabel: "Run the grid 🗺️",
+  kicker: "Map where My Hatch needs care",
+  storyLabel: "The Ghost Map",
+  ctaLabel: "Find out 🗺️",
 };
 
 const BLIP_L9: Onboarding = {
   slides: BLIP_L9_SLIDES,
   chips: BLIP_L9_CONCEPT_CHIPS,
   titleEmoji: "🎪",
-  kicker: "Run the show, and explain every mistake",
-  storyLabel: "Doors Open",
-  ctaLabel: "Doors open 🎪",
+  kicker: "Show what it does, and say its limits",
+  storyLabel: "Drop Day",
+  ctaLabel: "Find out 🎪",
 };
 
 const LINEAR: Onboarding = {

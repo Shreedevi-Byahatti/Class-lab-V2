@@ -1,10 +1,21 @@
 /**
- * Onboarding storyboard for "Ghosts in Its Eyes" (blip-l7-ghosts), Module 7
- * lesson 7. Same shape as blip-l6-unfair-slides.ts.
+ * Onboarding for "Ghosts in Its Eyes" (blip-l7-ghosts), Module 7 lesson 7:
+ * the three painted slides of the My Hatch rebuild (setting, the learner's
+ * role, the mission question). These three are the story budget; nothing that
+ * teaches hides in here. Mirrors the ROBO_SLIDES shape for the shared overlay.
  *
- * The one idea: Hatch must answer from its bins, so it answers even about a
- * thing it never learned, and it can sound very sure while it is wrong. The
- * mailbox ghost is real (eval-trainer L7: robot, very close on Model v3).
+ * The bar is closeness to one example, never "how sure": the words below do
+ * not call a wrong answer "sure" (M7 plan, L7 recovery rules).
+ *
+ * Art (checked against these words on 2026-10-12):
+ *   l7-ghost          reused: a mailbox drawing on the belt, Hatch looking at
+ *                     it. Hatch has no mouth here.
+ *   hatch-l7-role     painted for My Hatch: Vik points at the mailbox card,
+ *                     Juno holds a blank notebook, Bo leans in.
+ *   hatch-l7-mission  painted for My Hatch: Hatch holds the mailbox card over
+ *                     the robot bin of three bins (rocket, robot, donut).
+ * Not reused: l7-always-answer and l7-ghost-hunter draw Hatch with a mouth;
+ * the second also shows a child who is not in the crew.
  */
 import type { RoboSlide } from "./robo-big-day-out-slides";
 import type { OnboardingChip } from "@/components/workspace/RoboOnboardingOverlay";
@@ -12,44 +23,35 @@ import type { OnboardingChip } from "@/components/workspace/RoboOnboardingOverla
 export const BLIP_L7_SLIDES: RoboSlide[] = [
   {
     image: "/tiny/blip/l7-ghost.jpg",
-    caption: "A mailbox on the belt.",
-    narration: "Somebody drew the school mailbox for fun and left it on the belt. Hatch has never learned mailboxes. Its eyes lit up anyway.",
+    caption: "A mailbox comes down the belt.",
+    narration: "Somebody drew the school mailbox and left it on the belt. Hatch was never taught mailboxes. It still gave it a name.",
     emoji: "📮",
     bg: "linear-gradient(180deg, #0d1526 0%, #1e2b45 55%, #3b4d6b 110%)",
     cta: "Next →",
   },
   {
-    image: "/tiny/blip/l7-always-answer.jpg",
-    caption: "It has to answer.",
-    sub: "Three bins, and no bin for anything else.",
-    narration: "Hatch only has bins for rockets, robots and donuts. Every card has to go in one of them, whatever it really is.",
-    emoji: "📥",
-    bg: "linear-gradient(180deg, #1a1224 0%, #3d2a4f 55%, #6d4a7a 110%)",
+    image: "/tiny/blip/hatch-l7-role.jpg",
+    caption: "You are the ghost hunter.",
+    sub: "Write down every wrong name.",
+    narration: "A close match with the wrong name is a ghost. You will check each answer yourself and keep a Ghost Journal of what went wrong and why.",
+    emoji: "📓",
+    bg: "linear-gradient(180deg, #101828 0%, #2a2145 55%, #4c3a7a 110%)",
     cta: "Next →",
   },
   {
-    image: "/tiny/blip/blip-first-light.jpg",
-    caption: "Robot. Very close.",
-    sub: "Sure, and wrong.",
-    narration: "Its word said very close, and it was completely wrong. A wrong answer that sounds sure has a name: a ghost.",
+    image: "/tiny/blip/hatch-l7-mission.jpg",
+    caption: "Can a close match still be the wrong answer?",
+    narration: "Hatch only has three names. Today you find out what it does with things it was never taught, and you write down one honest limit.",
     emoji: "👻",
     bg: "linear-gradient(180deg, #14121f 0%, #3d2a4f 55%, #6d4a7a 110%)",
-    cta: "So what do I do? →",
-  },
-  {
-    image: "/tiny/blip/l7-ghost-hunter.jpg",
-    caption: "Catch the ghost. Then keep checking.",
-    narration: "Hunt the ghosts, give Hatch a Something Else bin, and find out why checking never stops. Earn Ghost-Hunter.",
-    emoji: "🔦",
-    bg: "linear-gradient(180deg, #12202a 0%, #145c68 55%, #35c2b0 110%)",
-    cta: "Meet the ghost 👻",
+    cta: "Find out 👻",
   },
 ];
 
 /** The four outcomes, in the lesson's own words. */
 export const BLIP_L7_CONCEPT_CHIPS: OnboardingChip[] = [
-  { icon: "👻", label: "Tell sure apart from right" },
+  { icon: "📏", label: "Tell a close match from a right name" },
   { icon: "📓", label: "Keep a Ghost Journal" },
-  { icon: "🧺", label: "Give Hatch a Something Else bin" },
-  { icon: "💬", label: "Check a chatbot's sure answers too" },
+  { icon: "🧺", label: "Fix wrong Something Else labels" },
+  { icon: "🎯", label: "Write an honest limit" },
 ];

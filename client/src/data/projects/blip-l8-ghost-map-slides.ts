@@ -1,54 +1,57 @@
 /**
- * Onboarding storyboard for "The Ghost Map" (blip-l8-ghost-map), Module 7
- * lesson 8. Same shape as blip-l7-ghosts-slides.ts.
+ * Onboarding for "The Ghost Map" (blip-l8-ghost-map), Module 7 lesson 8: the
+ * three painted slides of the My Hatch rebuild (setting, the learner's role,
+ * the mission question). These three are the story budget; nothing that
+ * teaches hides in here. Mirrors the ROBO_SLIDES shape for the shared overlay.
  *
- * The one idea: a score counts mistakes, a grid points at them. Fix the
- * worst pair first, grid it again, and write down what still fails.
+ * No painted scores: exact counts live in the coded grid (M7 plan, L8 art
+ * brief). The rival is a stand, never a named person.
+ *
+ * Art (checked against these words on 2026-10-12):
+ *   hatch-l8-eve      painted for My Hatch: the evening before the fair, a
+ *                     blank sheet pinned up, a glowing rival stand with a
+ *                     trophy and no words. Only two children appear.
+ *   hatch-l8-role     painted for My Hatch: the crew places drawing cards on
+ *                     a chalk grid on the floor, Hatch watching.
+ *   hatch-l8-mission  painted for My Hatch: Hatch in front of an empty 3 by 3
+ *                     grid pinned to a board.
+ * Not reused: l8-map-eve paints a grid with digits.
  */
 import type { RoboSlide } from "./robo-big-day-out-slides";
 import type { OnboardingChip } from "@/components/workspace/RoboOnboardingOverlay";
 
 export const BLIP_L8_SLIDES: RoboSlide[] = [
   {
-    image: "/tiny/blip/l8-map-eve.jpg",
+    image: "/tiny/blip/hatch-l8-eve.jpg",
     caption: "Drop Day is tomorrow.",
-    narration: "Families come to play with Hatch tomorrow. SlopWorks will say its machine never makes mistakes. The crew will show exactly where Hatch gets confused.",
+    narration: "Families come to see Hatch tomorrow. Across the yard, a rival stand promises its machine never makes mistakes. The crew wants a report people can actually trust.",
     emoji: "🎪",
-    bg: "linear-gradient(180deg, #16203a 0%, #2c3f6b 55%, #5a78a8 110%)",
+    bg: "linear-gradient(180deg, #0d1526 0%, #1e2b45 55%, #3b4d6b 110%)",
     cta: "Next →",
   },
   {
-    image: "/tiny/blip/l8-map-eve.jpg",
-    caption: "Every mistake, on one grid.",
-    sub: "A score counts. A grid points.",
-    narration: "Rows are what each card really is. Columns are what Hatch said. The biggest number off the line is the pair it mixes up most.",
+    image: "/tiny/blip/hatch-l8-role.jpg",
+    caption: "You are the mapmaker.",
+    sub: "Every result goes on one grid.",
+    narration: "You will run My Hatch on a named tray, put every result on one grid, and open each mistake to see the real drawings.",
     emoji: "🗺️",
-    bg: "linear-gradient(180deg, #1c1830 0%, #3b3160 55%, #6c5aa0 110%)",
+    bg: "linear-gradient(180deg, #101828 0%, #2a2145 55%, #4c3a7a 110%)",
     cta: "Next →",
   },
   {
-    image: "/tiny/blip/blip-first-light.jpg",
-    caption: "Fix the worst pair. Then check again.",
-    sub: "A fix can move a mistake.",
-    narration: "Fix the pair it mixes up most, then run the grid again, because a fix can push a mistake somewhere else.",
-    emoji: "🔁",
+    image: "/tiny/blip/hatch-l8-mission.jpg",
+    caption: "How can a report show where My Hatch needs care?",
+    narration: "Today you find where it gets confused, decide whether to repair it, and save a report for the version you have now.",
+    emoji: "📝",
     bg: "linear-gradient(180deg, #14121f 0%, #3d2a4f 55%, #6d4a7a 110%)",
-    cta: "So what do I make? →",
-  },
-  {
-    image: "/tiny/blip/l8-mapmaker.jpg",
-    caption: "Write it all down.",
-    narration: "Your grid, your ghosts and your watch-out lines go on one page: your Ghost Map. Earn Mapmaker.",
-    emoji: "📜",
-    bg: "linear-gradient(180deg, #12202a 0%, #145c68 55%, #35c2b0 110%)",
-    cta: "Run the grid 🗺️",
+    cta: "Find out 🗺️",
   },
 ];
 
 /** The four outcomes, in the lesson's own words. */
 export const BLIP_L8_CONCEPT_CHIPS: OnboardingChip[] = [
-  { icon: "🗺️", label: "Read a confusion grid" },
-  { icon: "🎯", label: "Fix the worst pair first" },
-  { icon: "🔁", label: "Grid it again after every fix" },
-  { icon: "📜", label: "Make my Ghost Map" },
+  { icon: "🗺️", label: "Read a grid from your own run" },
+  { icon: "🔎", label: "Trace a mistake to its drawings" },
+  { icon: "📝", label: "Report one version, tray and run" },
+  { icon: "⚠️", label: "Write watch-outs from evidence" },
 ];

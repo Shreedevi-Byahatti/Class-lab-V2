@@ -92,6 +92,9 @@ Use `bug-bash-lenses.md` for the child, teacher, learning designer, subject revi
 - Changing the record, hypothesis or question must clear stale reasoning, answer feedback and the current completion gate. Do not remove saved learning evidence or award XP twice.
 - Put a picture inside its hit target when the instruction says to tap the picture. Alt text describes the actual drawing, even when a deliberately incorrect name is part of the puzzle.
 - Feedback explains the chosen misconception. After a repair, update both the diagram and its accompanying explanation.
+- A completed or reopened activity must still show the evidence the child inspected: the changed drawing, before/after results, and an honest claim. Do not replace a working board with a lone success sentence and an empty canvas. Selected-row emphasis is neutral until the choice is checked; a wrong choice must never gain a green success border.
+- When a newer model makes an earlier journal or report historical, keep its original drawings, run, version, reasoning and limits inspectable while inviting a new check. A historical score alone is not the saved artefact. Attribute a quote to a visitor or partner only if their words were actually captured; otherwise state the observed test result and its source without inventing speech. A capstone observation should name a specific checked case when one exists, rather than repeat only the total score.
+- A fixed quiz or recap may describe a prepared case, but must not assert that the child's own model had that case's result. State-dependent claims come from the saved run. Mark genuine diagnose → repair → recheck steps as Debug in lesson metadata so the visible step map matches the learning design.
 - Inspect the examples used by the active model, not merely the currently editable trays. Keep uncertainty separate from mismatch and neither. Allow unchanged/all-correct comparisons.
 - A choice must affect the ensuing activity or be explicitly described as a prediction/focus. Do not imply the child designed a test when they will run a fixed pack.
 - Check every diagram against its text: count, orientation, width, labels and outcome. Four actions require four depicted actions.
@@ -146,3 +149,28 @@ For visual evidence, wait for onboarding overlays to close before capturing the 
 - Audit closure must reconcile the visible checklist with actual evidence. Separate isolated automated traversal, screenshots visually inspected, live-tab interaction and untested physical/classroom conditions. Never claim that isolated execution moved the user’s tab.
 
 The fresh final audit closed four product/content findings: stale sidebar validity, lost recap judgments, an overbroad test question and an unsupported improvement implication. See the final audit report and logs for local verification; these are not production or classroom certification.
+
+### Cross-lesson revisits and comparison evidence (2026-10-12)
+
+Observed in the Grades 3–5 Hatch review: teaching the full owned collection while validating a lesson-filtered subset deadlocked revisited earlier lessons. Keep historical credit separate from current work; the Teach snapshot and validity check must describe the same collection, including later cards already present when revisiting. Test L1 → L2 → edit/Teach in L1 and retain all later drawings.
+
+Comparison completion must reference the assessed model, frozen test set and exact comparison runs. Retraining cannot reuse an old control judgment or fresh-check result as evidence for the new version. Preserve those results as history; a reused test after tuning is a repair check. Provide an honest path when no item matched in both runs, without inventing a successful control.
+
+Persistent navigation must occupy layout space outside the activity scroller. Check the bottommost action after scrolling and keyboard focus at landscape-tablet height; do not infer visibility from an element existing in the DOM.
+
+When a long activity turns into a saved result, reset its own scroll area to the top so the learner sees the start of the evidence, not a clipped continuation. Verify this after finishing from the bottom of the activity; a direct visit to an already saved result will not catch the transition bug.
+
+Audit every story and recap image by looking at the image itself, not just checking that the file loads. Confirm its characters, place and implied outcome match that lesson's beat. A future lesson's attractive image can still be the wrong scene; decorative tallies must not pretend to be the learner's exact result.
+
+### A reused diagram must agree with its beat (2026-10-13)
+
+The Grades 3–5 Hatch release review found about 70 teaching beats whose coded diagram was a stock picture reused from another beat: "a round robot was named Rocket" over a rocket named Rocket; "boxy 2 of 4, round 4 of 4" over a 4-of-6 row; "add an Other tray" over three bins; "a fridge" drawn as an ice cube. Each slide validated, rendered and read well alone. The contradiction only showed when the words and the picture were compared.
+
+- A diagram may be reused only when it agrees with THIS beat's specific claim: the input, the examples and their names, every count, the labels, the result, and the number of bins or trays. A generic picture under a specific sentence teaches the generic picture.
+- Prefer one parametric picture (input, stored examples, closest, answer, caption) over a gallery of stock ones, so each beat states its own case. In the Hatch kit see `NearestCase`, `VersionTable` and `StyleScores` in `components/concepts/HatchDiagrams.tsx`.
+- Review words and picture side by side for every beat, at desktop and landscape-tablet card widths: the beat's term, text, points and `say` next to the rendered card (`/preview-beats.html?lesson=…` renders every beat in the production frame). A beat with both `image` and `explainer.diagram` shows only the image; do not count its diagram as reviewed.
+- SVG text does not wrap. Wrap saved, child-chosen text to the card and let the picture grow; never truncate evidence with "…". The forward playtest now fails any picture text outside its viewBox.
+- Recap and parent lines read saved FIELDS (who tested, which version, which run), never the wording of another saved sentence. "Starts with Solo" misread "In solo practice…" as a partner's test.
+- A prepared practice tray is never "fresh", whatever the step calls it. Use one label for the board title, the run caption, the saved report, the recap and the parent line. A rerun of drawings that guided a change stays a repair check in every record that mentions it.
+- A quiz may only assess what the lesson has already taught at that point. Check the question against the beats before it, not against the whole lesson.
+- Rewriting a shipped question (its text, options or key) under the same step id needs a new step `revision` (a later dated string) and a matching `teacherKey`. Saved picks are stored by question position, so without one a returning child's old pick is replayed onto the new options. On L8 the old key, option 3, showed as a wrong answer under "3 correct". Retest with a learner who answered the old version, not only a fresh one.

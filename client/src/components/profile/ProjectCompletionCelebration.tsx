@@ -65,15 +65,37 @@ export function ProjectCompletionCelebration() {
     }
   }, [projects, markCompletionCelebrated]);
 
+  // A tap shield after the card closes. A child double-taps "Awesome!": the
+  // first tap closes the card, the second landed on whatever lesson card sat
+  // underneath and opened it (reproduced 2026-10-13: two taps 0.3 s apart
+  // opened /projects/robo-junior). The same happens to a tap that arrives just
+  // as the card auto-closes. For a moment after closing, taps hit nothing.
+  const [shield, setShield] = useState(false);
+  const close = (ms: number) => {
+    setCelebrating(null);
+    setShield(true);
+    window.setTimeout(() => setShield(false), ms);
+  };
+
   // Auto-dismiss timer, kept SEPARATE from detection so persisting the
   // "celebrated" flag (which mutates projects) doesn't cancel the timer.
   useEffect(() => {
     if (!celebrating) return;
-    const t = setTimeout(() => setCelebrating(null), 6500);
+    const t = setTimeout(() => close(1200), 6500);
     return () => clearTimeout(t);
-  }, [celebrating]);
+  }, [celebrating]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!celebrating) return null;
+  if (!celebrating) {
+    return shield ? (
+      <div
+        aria-hidden
+        data-testid="celebration-tap-shield"
+        className="fixed inset-0 z-[200]"
+        onPointerDownCapture={(e) => { e.preventDefault(); e.stopPropagation(); }}
+        onClickCapture={(e) => { e.preventDefault(); e.stopPropagation(); }}
+      />
+    ) : null;
+  }
   const project = projects[celebrating];
   if (!project) return null;
 
@@ -115,7 +137,7 @@ export function ProjectCompletionCelebration() {
         background:
           "radial-gradient(ellipse at center, rgba(255,45,135,0.3) 0%, rgba(17,17,27,0.96) 70%)",
       }}
-      onClick={() => setCelebrating(null)}
+      onClick={() => close(700)}
     >
       <Confetti pieces={80} />
 
@@ -203,7 +225,7 @@ export function ProjectCompletionCelebration() {
             </div>
 
             <button
-              onClick={() => setCelebrating(null)}
+              onClick={() => close(700)}
               className="w-full px-4 py-3 rounded-full text-[14px] font-extrabold press-bounce transition-colors"
               style={{
                 background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))",

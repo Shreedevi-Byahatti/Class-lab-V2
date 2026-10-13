@@ -301,6 +301,8 @@ export type LessonTask = {
    *  introducing task. SproutSidebar renders a "🆕 NEW" badge inline
    *  in the step block so the kid sees what they're about to learn. */
   introducesConcept?: string;
+  /** Content revision (schema.ts Task.revision, lib/taskRevision.ts). */
+  revision?: string;
   /** Teach steps only: a hands-on micro-activity in the RIGHT-rail stage
    *  (e.g. "tiny-step"), while the center teaches. */
   interaction?: string;

@@ -1,3 +1,4 @@
+import { currentlyComplete } from "@/lib/taskRevision";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { lazyRetry } from "@/lib/lazyRetry";
 import { useStore } from "@/store";
@@ -195,7 +196,10 @@ export function SproutSidebar({
    *  each child named their own. */
   const blipName = HATCH_NAME;
   const currentTaskId = ps?.currentTaskId;
-  const completed = new Set(ps?.completedTaskIds ?? []);
+  // Current validity, not historical credit: a step whose content was revised
+  // (task.revision) counts as done only once completed at that revision.
+  // completedTaskIds and xpAwardedTaskIds keep the history (lib/taskRevision).
+  const completed = currentlyComplete(ps?.completedTaskIds, ps?.taskRevisions, lesson.tasks);
   // Tasks the stage has actually emitted a 'win' for. The 'I did it!'
   // button is gated on this so kids can't fake completion by spamming
   // the CTA without running their program.
@@ -1033,7 +1037,10 @@ export function SproutSidebar({
               : currentTask.stageType === "world" ? (worldLocked[mode ?? ""] ?? "Run your program first")
               : directPlay ? "Finish the activity first" : "Run your program first";
             // Earned credit remains historical; revised work must still be complete.
-            const currentDoodleValid = currentTask.stageType === "doodle" && doodleValidity?.taskId === currentTask.id
+            // A My Hatch board (trainer + stageConfig.owned) reports live validity
+            // through the same channel; legacy trainer steps never report, so
+            // they keep the old earned-credit behaviour.
+            const currentDoodleValid = (currentTask.stageType === "doodle" || currentTask.stageType === "trainer") && doodleValidity?.taskId === currentTask.id
               ? doodleValidity.valid : true;
             const canProceed = (isDone || !requiresWin || wonHere) && !quizOpen && currentDoodleValid;
             if (!canProceed) {
