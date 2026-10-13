@@ -237,7 +237,7 @@ files and never print them. **No paid or live AI call:** every AI key is blanked
 | Diff after 022 (staging before → after) | Exactly +8 tables and +8 rpc functions; no existing column changed |
 | Anon key probe (`anon-probe`), WITH rows present | Every buddy table reads 0 rows; insert and rpc refused `42501` |
 | Real api (tsx, local) on staging credentials, `staging-routes.mjs` | **36/36**. Covers: default `BUDDY_MODE` unset → 503 `BUDDY_OFF` on all 4 student routes and nothing written. Simulation through `SupabaseBuddyStore`: card save + same-id resend, invented option 400, a turn (`done`, `mode: simulation`, `countsForCompletion: false`, 0 cents), exact retry replayed (same action), changed question 409, one action row per key, stale head 409, `/facts` note + bad option 400, `/state` read-back, kid B isolated from kid A, distress → 422 help with no provider action and a safety-event row, teacher deletion through the real route and `teacherOwnsStudent` (text NULLed, tombstone), foreign student 404, no child text in the server log |
-| **Rollback rehearsal** (`rollback-022.sql` = the migration header's drops) | Exit 0. 0 buddy tables and 0 buddy functions left (every signature matched). REST schema = pre-022, and the **full `pg_dump` is identical to the pre-022 backup** |
+| **Rollback rehearsal** (`rollback-022.sql` = the migration header's drops) | Exit 0. 0 buddy tables and 0 buddy functions left (every signature matched). REST schema = pre-022, and the **schema-only `pg_dump` matches the pre-022 backup** apart from pg_dump's generated `\restrict` nonce and trailing whitespace (Codex review, 2026-10-14) |
 | Re-apply 022 after the rollback, rerun the routes | Exit 0; 36/36 again |
 | Preview `verify-release` (CI `verify-preview` on `6a4f5101`) | ✅ RELEASE OK 10/10. The preview is SSO-protected, so a local run gets a 302 |
 | Deployed staging app (`class-lab-staging`, merge `05e19cdc`, tree = `6a4f5101`) | `verify-release` 10/10. `staging-deployed.mjs` **10/10**: a real token reaches the mode gate. All 4 student routes 503 `BUDDY_OFF`, no token 401. The teacher route answers 401 when unauthenticated and refuses the bypass header (401). Malformed JSON 400. Nothing written |
@@ -249,7 +249,7 @@ students with buddy rows from the simulation run) and "M8 Gate C deployed check
 **Rollback (production, when 022 is ever applied there):**
 1. Turn the feature off: leave `BUDDY_MODE` unset. That is already the default, and the routes answer 503.
 2. Revert the code if needed. A code revert does not undo the migration; nothing else reads the buddy tables.
-3. Only if the data must go: run `scripts/buddy-sql/rollback-022.sql`. Rehearsed on staging, it is complete and exact (`pg_dump` identical). It **deletes all Module 8 buddy data**; take a backup first.
+3. Only if the data must go: run `scripts/buddy-sql/rollback-022.sql`. Rehearsed on staging, it is complete and exact (schema-only `pg_dump` matches apart from its `\restrict` nonce and whitespace). It **deletes all Module 8 buddy data**; take a backup first.
 
 **Not covered by this gate (say so in review):**
 - Prod was compared through PostgREST only (public tables, columns, rpc arguments). No prod DB URL is configured here, so prod indexes, constraints, RLS and grants were not diffed; staging's were read from the catalog.
