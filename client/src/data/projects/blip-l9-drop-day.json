@@ -1,7 +1,7 @@
 {
   "id": "blip-l9-drop-day",
   "title": "Lesson 9 · Drop Day",
-  "subtitle": "Ship day. Visitors play with Hatch and try to fool it, and you explain every mistake from your Ghost Map. Works with a family member, or on your own.",
+  "subtitle": "Can you show what My Hatch does and explain its limits? A visitor tests it, you fix a stale exhibit, and you put together My Exhibit from your saved work.",
   "badge": "Showrunner",
   "ageBand": "3-5",
   "estimatedMinutes": 45,
@@ -10,16 +10,17 @@
   "focusMode": true,
   "railCollapsible": true,
   "status": "published",
-  "thumbnail": "/tiny/blip/l9-doors-open.jpg",
+  "thumbnail": "/tiny/blip/hatch-l9-doors.jpg",
   "outcomes": {
     "skills": [
-      "Check a machine before showing it",
-      "Run a demo and explain every mistake",
-      "Answer the questions visitors really ask",
-      "Present a Ghost Map"
+      "Give an honest demo with a named test",
+      "Test My Hatch with a visitor without teaching it",
+      "Match a report to the version on display",
+      "Put together My Exhibit with its limits"
     ],
     "concepts": [
-      "All of How AI Actually Works"
+      "Accuracy Testing",
+      "Error Analysis"
     ],
     "tools": [
       "Lab"
@@ -27,745 +28,700 @@
   },
   "tasks": [
     {
-      "id": "doors-open",
-      "title": "Doors Open",
-      "stepType": "story",
-      "estimatedMinutes": 2,
-      "track": "core",
-      "conceptIds": [
-        "learning-from-examples",
-        "training-data",
-        "accuracy-testing",
-        "generalization",
-        "garbage-in-garbage-out",
-        "dataset-bias",
-        "confidence-vs-correctness",
-        "error-analysis"
-      ],
-      "facets": [
-        "report-honestly"
-      ],
-      "instructions": "Read what happens when the doors open.",
-      "teacherNote": "The whole module lands here. If a family member is in the room, invite them to the screen. If not, the lesson has visitors built in.",
-      "stageType": "teach",
-      "theory": {
-        "title": "Doors Open",
-        "body": "The show, with the map in your hand.",
-        "beats": [
-          {
-            "type": "story",
-            "caption": "Drop Day. The **doors open**.",
-            "say": "Families and friends crowd round the stand. Hatch is on the big screen. Across the street, the SlopWorks booth is silent. You hold the Ghost Map, so even a mistake can be part of the show.",
-            "teacherNote": "The demo cannot fail: if Hatch ghosts live, the trainer explains the ghost, and that IS the show.",
-            "image": "/tiny/blip/l9-doors-open.jpg",
-            "imageDescription": "A busy school hall with a small stand, families gathered round, the robot on a table in the middle, a hand-drawn grid pinned up behind it. Mood: excitement, and nerves."
-          },
-          {
-            "type": "concept",
-            "caption": "A mistake is part of the **show**.",
-            "say": "SlopWorks says its machine is never wrong. Your plan is braver. If a visitor fools Hatch, you explain exactly why, from your map. Knowing the weakness is what makes you the expert.",
-            "teacherNote": "Say this out loud before the show starts. It takes the fear out of a live mistake.",
-            "explainer": {
-              "term": "The expert in the room 🎤",
-              "text": "You know where Hatch gets confused, and why.",
-              "points": [
-                "A ghost is not a disaster. It is a chance to explain.",
-                "Your map already said it might happen."
-              ],
-              "diagram": "blip-ghost"
-            }
-          }
-        ]
-      }
-    },
-    {
-      "id": "pitch-rehearsal",
-      "title": "Pitch Rehearsal",
+      "id": "paper-pitch",
+      "title": "Practise the Pitch",
       "stepType": "unplugged",
-      "estimatedMinutes": 5,
-      "track": "core",
-      "conceptIds": [
-        "learning-from-examples",
-        "error-analysis"
-      ],
-      "facets": [
-        "report-honestly"
-      ],
-      "instructions": "In pairs, practise saying what training means in one sentence, and one thing Hatch gets wrong.",
-      "teacherNote": "No materials. Pairs take turns. Each child says two sentences: how Hatch learned, and one weakness from their map. The partner checks: did it say examples, and did it name a real weakness?",
-      "stageType": "teach",
-      "theory": {
-        "title": "Pitch Rehearsal",
-        "body": "Two sentences, said out loud.",
-        "beats": [
-          {
-            "type": "unplugged",
-            "scene": "blip-manual",
-            "caption": "Last page: **a trained Hatch is a promise**.",
-            "say": "Say two sentences to your partner. One: how Hatch learned. Two: one thing it gets wrong, from your map. Then swap. Keep going until both of you can say it without looking.",
-            "teacherNote": "Listen for the word examples in sentence one, and a real pair or ghost in sentence two."
-          },
-          {
-            "type": "concept",
-            "caption": "How it learned, and where it **fails**.",
-            "say": "A good pitch is short and honest. Hatch learned from examples we drew and sorted. It sometimes calls a tilted robot a rocket. Say yours like that.",
-            "teacherNote": "Model one pitch yourself before pairs start.",
-            "explainer": {
-              "term": "Your pitch 🎤",
-              "text": "Two honest sentences.",
-              "points": [
-                "How it learned: from examples.",
-                "Where it fails: from your map."
-              ],
-              "diagram": "blip-same-machine-scored"
-            }
-          }
-        ]
-      }
-    },
-    {
-      "id": "sound-check",
-      "title": "Sound Check",
-      "stepType": "practice",
       "estimatedMinutes": 4,
       "track": "core",
-      "difficulty": "easy",
       "conceptIds": [
         "accuracy-testing"
       ],
-      "facets": [
-        "report-honestly"
-      ],
-      "instructions": "Before the audience arrives, check Hatch works: pull TRAIN and run the check tray. Every card should be right.",
-      "success": "Sound check done. Hatch is ready for the show.",
-      "intendedSolution": "Pull TRAIN, run the check tray, and confirm all eight cards are right.",
-      "commonError": "Skipping the check because it worked yesterday.",
-      "hints": [
-        "Pull TRAIN first, then run the tray.",
-        "If anything is wrong, look at the tray before the visitors do."
-      ],
-      "teacherNote": "Tested: Model v4 reads all eight check cards right. The point is the habit: a shipped demo is checked before the audience arrives.",
+      "instructions": "Rehearse a short honest demo: one drawing, one test, one limit.",
+      "stageType": "teach",
+      "teacherNote": "Partners pitch in three parts (one drawing, one test, one limit), then swap. Solo children pitch to an empty chair with three cue cards. Debrief: an honest limit is part of a good demo.",
       "teacherKey": {
-        "teaches": "A shipped demo is checked before the audience arrives."
-      },
-      "stageType": "trainer",
-      "stageConfig": {
-        "classes": [
-          {
-            "id": "rocket",
-            "label": "Rockets",
-            "emoji": "🚀"
-          },
-          {
-            "id": "robot",
-            "label": "Robots",
-            "emoji": "🤖"
-          },
-          {
-            "id": "donut",
-            "label": "Donuts",
-            "emoji": "🍩"
-          },
-          {
-            "id": "else",
-            "label": "Something Else",
-            "emoji": "🧺"
-          }
-        ],
-        "seedPack": "blip-l7-v4",
-        "tray": "blip-l9-check",
-        "allowDraw": false,
-        "gates": {
-          "trayMin": 8
-        },
-        "k": 1
+        "teaches": "An honest demonstration shows evidence and states limits; it is not a perfect-score sales pitch."
       },
       "theory": {
-        "title": "Sound Check",
-        "body": "Check it before they arrive.",
+        "title": "Practise the Pitch",
+        "body": "Rehearse a short honest pitch: drawing, test, limit.",
         "beats": [
           {
-            "type": "concept",
-            "caption": "Check it **before** they arrive.",
-            "say": "Real engineers never show a machine without checking it first. Run the check tray. If something is wrong, you want to find out now, not in front of everyone.",
-            "teacherNote": "The pre-ship checklist is a real practice. Call it that.",
+            "type": "unplugged",
+            "say": "Watch me pitch Hatch in three parts. Show one drawing. Say one test we ran. Say one thing it can still get wrong.",
+            "teacherNote": "Model the three-part pitch out loud with a real drawing card.",
             "explainer": {
-              "term": "Sound check ✅",
-              "text": "Eight cards it should know.",
+              "term": "Three parts 🎤",
+              "text": "One drawing, one test, one limit.",
               "points": [
-                "Run them before the show.",
-                "Fix anything wrong now, not later."
+                "Short and true."
               ],
-              "diagram": "blip-accuracy"
+              "diagram": "hatch-honest-demo"
+            }
+          },
+          {
+            "type": "unplugged",
+            "say": "Your turn with a partner: pitch, then swap. On your own? Pitch to an empty chair and tick your three cue cards: drawing, test, limit.",
+            "teacherNote": "Solo route: an empty chair and three cue cards. Ask which card was hardest to say.",
+            "explainer": {
+              "term": "Your turn ✋",
+              "text": "Pitch, then swap.",
+              "points": [
+                "On your own: an empty chair and cue cards."
+              ],
+              "diagram": "hatch-honest-demo"
+            }
+          },
+          {
+            "type": "unplugged",
+            "say": "A good pitch shows evidence, not a perfect score. Saying what it gets wrong is part of the pitch, not a mistake in it.",
+            "teacherNote": "Debrief: explain evidence; a limit stated honestly is a strength.",
+            "explainer": {
+              "term": "Evidence, not perfect 📋",
+              "text": "Say the limit too.",
+              "points": [
+                "That builds trust."
+              ],
+              "diagram": "hatch-honest-demo"
             }
           }
         ]
       }
     },
     {
-      "id": "the-show",
-      "title": "The Show",
-      "stepType": "create",
-      "estimatedMinutes": 10,
+      "id": "look-closely",
+      "title": "An Honest Demo",
+      "stepType": "guided",
+      "estimatedMinutes": 5,
       "track": "core",
-      "difficulty": "medium",
       "conceptIds": [
-        "confidence-vs-correctness",
+        "accuracy-testing",
         "error-analysis"
       ],
-      "instructions": "The visitors' drawings ride the belt. Hatch calls each one. You, or your visitor, tap Right or Wrong. Explain every mistake.",
-      "success": "The show is done, and every mistake was caught and explained.",
-      "intendedSolution": "For each card, look at the drawing and Hatch's answer, tap Right or Wrong, and say why out loud when it is wrong.",
-      "commonError": "Agreeing with Hatch because the audience is watching.",
-      "hints": [
-        "The visitors drew things Hatch has never seen before. Look hard.",
-        "One of them drew a mailbox. What does your map say about mailboxes?"
-      ],
-      "teacherNote": "Tested: Model v4 gets four of the six visitor drawings right. It calls a visitor's mailbox a robot, close, the ghost from Lesson 7, and misreads a tilted house. A child who agrees with everything scores four and does not pass. If a family member is here, let them tap the buttons while the child explains.",
-      "stageType": "trainer",
-      "stageConfig": {
-        "classes": [
-          {
-            "id": "rocket",
-            "label": "Rockets",
-            "emoji": "🚀"
-          },
-          {
-            "id": "robot",
-            "label": "Robots",
-            "emoji": "🤖"
-          },
-          {
-            "id": "donut",
-            "label": "Donuts",
-            "emoji": "🍩"
-          },
-          {
-            "id": "else",
-            "label": "Something Else",
-            "emoji": "🧺"
-          }
-        ],
-        "seedPack": "blip-l7-v4",
-        "conveyor": "blip-l9-visitors",
-        "mode": "game",
-        "journal": true,
-        "allowDraw": false,
-        "gates": {
-          "finishRound": true,
-          "roundMin": 6
-        },
-        "k": 1
-      },
+      "instructions": "See how to show My Hatch honestly.",
+      "stageType": "teach",
       "theory": {
-        "title": "The Show",
-        "body": "Six visitor drawings, one Hatch, and you.",
+        "title": "An Honest Demo",
+        "body": "An honest demo names the test and states the limits.",
         "beats": [
           {
             "type": "concept",
-            "caption": "The **visitors'** drawings.",
-            "say": "These were drawn by visitors, in their own hands, not yours. Hatch calls each one. Check every call, and when Hatch is wrong, say why out loud, like the expert you are.",
-            "teacherNote": "If no visitor is present, the child plays both parts: they tap, and they explain to you.",
+            "say": "Your exhibit has three parts that fit together: the collection you taught, the version it made, and a report that tested that version.",
+            "teacherNote": "Recall collection → version → report. No new AI idea.",
             "explainer": {
-              "term": "The show 🎪",
-              "text": "Hatch calls it. You check it. You explain it.",
+              "term": "Three parts 🧩",
+              "text": "Collection, version, report.",
               "points": [
-                "Every mistake gets a reason.",
-                "Your Ghost Journal writes down every ghost."
+                "The report must match the version."
               ],
-              "diagram": "blip-belt"
+              "diagram": "hatch-exhibit-parts"
+            }
+          },
+          {
+            "type": "concept",
+            "say": "An honest demo sounds like this: on our exhibit tray it matched 6 of 9, and it can still name a robot as a rocket.",
+            "teacherNote": "A short demo line built from a named result.",
+            "explainer": {
+              "term": "Say what was tested 🔢",
+              "text": "A number with its tray.",
+              "points": [
+                "And one thing it gets wrong."
+              ],
+              "diagram": "hatch-honest-demo"
+            }
+          },
+          {
+            "type": "concept",
+            "say": "When a visitor asks about a drawing you never tested, the true answer is: we have not tested that yet. That is not a failure. It is honest.",
+            "teacherNote": "Model the phrase. It is a strength, not an admission of defeat.",
+            "explainer": {
+              "term": "Not tested yet 🤔",
+              "text": "A true answer.",
+              "points": [
+                "Not a guess, not a promise."
+              ],
+              "diagram": "hatch-honest-demo"
+            }
+          },
+          {
+            "type": "concept",
+            "say": "Real teams show their AI the same way: what it was tested on, and where it can still go wrong. Next, a visitor tests YOUR Hatch.",
+            "teacherNote": "The same-machine bridge. The next board is the child's own My Hatch.",
+            "explainer": {
+              "term": "Same kind of machine 🔁",
+              "text": "Teams show limits too.",
+              "points": [
+                "Now a visitor tests yours."
+              ],
+              "diagram": "blip-same-machine-shown-limits"
             }
           }
         ]
       }
     },
     {
-      "id": "visitor-encore",
-      "title": "Visitor Encore",
+      "id": "visitor-test",
+      "title": "The Visitor Test",
       "stepType": "create",
       "estimatedMinutes": 6,
       "track": "core",
-      "difficulty": "medium",
       "conceptIds": [
-        "confidence-vs-correctness"
+        "accuracy-testing",
+        "error-analysis"
       ],
-      "instructions": "Let a visitor draw three things to try to fool Hatch. No visitor? Draw what you think a visitor would try. Check every answer.",
-      "success": "Three tries to fool Hatch, and every answer checked.",
-      "intendedSolution": "A visitor draws anything, you press Show, read the answer and the word, and decide right or wrong together. Three times.",
-      "commonError": "Only drawing rockets, robots and donuts. Visitors try to fool it.",
-      "hints": [
-        "Ask the visitor to draw something Hatch never learned.",
-        "When it is fooled, point at your map: was this on it?"
-      ],
-      "teacherNote": "No key. Every encore is different. Listen for the child explaining a ghost from their map rather than being surprised by it.",
+      "instructions": "A visitor names, then draws, one rocket, one robot and one donut. Predict how many My Hatch will match, then run it and check each answer. On your own, use the labelled practice drawings.",
       "stageType": "trainer",
+      "success": "A sealed visitor set (or labelled practice set) run on My Hatch with a prediction and a judged result.",
+      "intendedSolution": "Pick a partner name, have them name then draw one of each, seal, predict, run, judge. Solo: use the practice drawings.",
+      "commonError": "Teaching the visitor's drawings to My Hatch, or calling practice drawings a real visitor.",
+      "hints": [
+        "Name first, then draw.",
+        "Visitor drawings are tests, not teaching."
+      ],
+      "teacherNote": "Owned My Hatch. Visitor drawings are sealed as test drawings and never taught. A solo child's practice set is labelled as practice in the exhibit.",
+      "difficulty": "easy",
+      "theory": {
+        "title": "The Visitor Test",
+        "body": "A visitor names, then draws, one rocket, one robot and one donut. Predict how many My Hatch will match, then run it and check each answer. On your own, use the labelled practice drawings.",
+        "beats": [
+          {
+            "type": "demo",
+            "say": "A visitor tests YOUR Hatch. They name each drawing first, then draw it. You predict, then check every answer.",
+            "teacherNote": "Owned My Hatch. Solo practice is allowed and labelled.",
+            "explainer": {
+              "term": "The visitor test 🎪",
+              "text": "Name, draw, seal, predict, check.",
+              "points": [
+                "Tests, never teaching."
+              ],
+              "diagram": "hatch-visitor-test"
+            }
+          }
+        ]
+      },
       "stageConfig": {
+        "owned": "visitor-test",
         "classes": [
           {
             "id": "rocket",
-            "label": "Rockets",
+            "label": "Rocket",
             "emoji": "🚀"
           },
           {
             "id": "robot",
-            "label": "Robots",
+            "label": "Robot",
             "emoji": "🤖"
           },
           {
             "id": "donut",
-            "label": "Donuts",
+            "label": "Donut",
             "emoji": "🍩"
-          },
-          {
-            "id": "else",
-            "label": "Something Else",
-            "emoji": "🧺"
           }
         ],
-        "seedPack": "blip-l7-v4",
-        "allowDraw": true,
-        "gates": {
-          "showMin": 3
-        },
         "k": 1
-      },
-      "theory": {
-        "title": "Visitor Encore",
-        "body": "Can a visitor fool it?",
-        "beats": [
-          {
-            "type": "concept",
-            "caption": "Can a visitor **fool** it?",
-            "say": "Hand the pen to a visitor, or pretend to be one. Draw something to fool Hatch. Read what it says and how sure it sounds, then decide together if it was right.",
-            "teacherNote": "A ghost here is the best possible outcome: it is the moment the child gets to explain.",
-            "explainer": {
-              "term": "Try to fool it ✍️",
-              "text": "Three drawings from a visitor.",
-              "points": [
-                "Check every answer together.",
-                "Explain any ghost from your map."
-              ],
-              "diagram": "blip-draw-and-name"
-            }
-          }
-        ]
       }
     },
     {
-      "id": "audience-questions",
-      "title": "Audience Questions",
-      "stepType": "practice",
-      "estimatedMinutes": 4,
-      "track": "core",
-      "conceptIds": [
-        "learning-from-examples",
-        "confidence-vs-correctness",
-        "error-analysis"
-      ],
-      "facets": [
-        "report-honestly"
-      ],
-      "instructions": "Answer three questions visitors always ask.",
-      "teacherNote": "These are the three questions families actually ask. Read each answer aloud as a class before moving on.",
-      "teacherKey": {
-        "teaches": "Explain the ghost calmly; knowing the weakness is the expertise."
-      },
-      "stageType": "teach",
-      "theory": {
-        "title": "Audience Questions",
-        "body": "Three questions every visitor asks.",
-        "beats": [
-          {
-            "type": "question",
-            "caption": "A visitor asks: **how did you teach it?**",
-            "say": "What do you say?",
-            "concept": "learning-from-examples",
-            "level": "apply",
-            "objective": "Explain training in one line to an audience.",
-            "options": [
-              {
-                "label": "We showed it lots of examples, sorted into groups",
-                "correct": true,
-                "feedback": "Examples, sorted and named. That is training."
-              },
-              {
-                "label": "We typed in the rules",
-                "feedback": "There is no rule slot. It can only be shown.",
-                "misconception": "thinks the model was programmed with rules"
-              },
-              {
-                "label": "It learned by itself on the internet",
-                "feedback": "It only knows what you fed it.",
-                "misconception": "thinks the model learned on its own"
-              }
-            ],
-            "reveal": "We showed it examples, sorted and named.",
-            "teacherNote": "Lesson 1 in one line."
-          },
-          {
-            "type": "question",
-            "caption": "A visitor asks: **why did it say robot?**",
-            "say": "What do you say?",
-            "concept": "confidence-vs-correctness",
-            "level": "reason",
-            "objective": "Explain a ghost to an audience.",
-            "options": [
-              {
-                "label": "Its closest memory was a robot, and it has to answer",
-                "correct": true,
-                "feedback": "Closest memory, and it must pick a bin."
-              },
-              {
-                "label": "It is broken",
-                "feedback": "It is working exactly as it was built. That is the point.",
-                "misconception": "reads a ghost as a malfunction"
-              },
-              {
-                "label": "It was guessing on purpose to be funny",
-                "feedback": "It has no purposes. It matches.",
-                "misconception": "gives the machine intent"
-              }
-            ],
-            "reveal": "Its closest memory was a robot, and it must answer.",
-            "teacherNote": "Lessons 3 and 7 in one line."
-          },
-          {
-            "type": "question",
-            "caption": "A visitor asks: **can it think?**",
-            "say": "What do you say?",
-            "concept": "learning-from-examples",
-            "level": "reason",
-            "objective": "Answer the thinking question honestly.",
-            "options": [
-              {
-                "label": "No. It finds the closest match to what it was shown.",
-                "correct": true,
-                "feedback": "Matching, not thinking."
-              },
-              {
-                "label": "Yes, it is very clever",
-                "feedback": "It sorted a mailbox into Robots. Clever would not.",
-                "misconception": "equates fluent output with thinking"
-              },
-              {
-                "label": "Only when it is sure",
-                "feedback": "Sure is not the same as right, or thinking.",
-                "misconception": "links confidence to thought"
-              }
-            ],
-            "reveal": "It matches. It does not think.",
-            "teacherNote": "The honest answer, at the right level."
-          }
-        ]
-      }
-    },
-    {
-      "id": "quick-check",
-      "title": "Quick Check",
+      "id": "crew-check",
+      "title": "Crew Check",
       "stepType": "checkpoint",
       "estimatedMinutes": 3,
       "track": "core",
       "conceptIds": [
-        "confidence-vs-correctness",
+        "accuracy-testing",
         "error-analysis"
       ],
-      "instructions": "Answer the three questions.",
-      "teacherKey": {
-        "teaches": "A demo is honest when its mistakes are explained, not hidden."
-      },
+      "instructions": "Answer the 3 questions.",
       "stageType": "teach",
+      "teacherKey": {
+        "teaches": "Report the version on display; untested means not tested yet; tests never become teaching by themselves."
+      },
       "theory": {
-        "title": "Quick Check",
-        "body": "Three questions.",
+        "title": "Crew Check",
+        "body": "3 questions.",
         "beats": [
           {
             "type": "question",
-            "caption": "Hatch got a visitor's card wrong. **Was the show ruined?**",
-            "say": "Was it ruined?",
-            "concept": "error-analysis",
-            "level": "reason",
-            "objective": "Treat a live mistake as part of an honest demo.",
-            "options": [
-              {
-                "label": "No. You explained why, from your map.",
-                "correct": true,
-                "feedback": "That is the expert's job."
-              },
-              {
-                "label": "Yes. A good demo has no mistakes.",
-                "feedback": "Every machine makes mistakes. Hiding them is what SlopWorks does.",
-                "misconception": "equates a good demo with a perfect one"
-              },
-              {
-                "label": "Only if people noticed",
-                "feedback": "Honest means saying it even when nobody noticed.",
-                "misconception": "values appearance over honesty"
-              }
-            ],
-            "reveal": "An explained mistake is part of an honest show.",
-            "teacherNote": "The whole lesson in one question."
-          },
-          {
-            "type": "question",
-            "caption": "Why run the **sound check**?",
-            "say": "Why check first?",
+            "caption": "What should the exhibit's report describe?",
             "concept": "accuracy-testing",
             "level": "recognize",
-            "objective": "Name the pre-ship check.",
+            "objective": "Q1. Key: The model actually on display.",
             "options": [
               {
-                "label": "To find problems before the audience does",
-                "correct": true,
-                "feedback": "Check before you ship."
+                "label": "The best score it ever got",
+                "feedback": "An old best score may be about another version. Report the one on display.",
+                "misconception": "Best score represents model"
               },
               {
-                "label": "To make the numbers look good",
-                "feedback": "A check is for finding problems, not hiding them.",
-                "misconception": "sees testing as presentation"
+                "label": "The version from Lesson 1",
+                "feedback": "Lesson 1's version is history. Report the version on display.",
+                "misconception": "First version represents model"
               },
               {
-                "label": "No reason, it worked yesterday",
-                "feedback": "Things change. Check anyway.",
-                "misconception": "assumes yesterday's result holds"
+                "label": "Any version, they are all Hatch",
+                "feedback": "Each version can behave differently. Report the one on display.",
+                "misconception": "Versions are interchangeable"
+              },
+              {
+                "label": "The version that is on display",
+                "feedback": "Yes. The report must test the same version people are looking at.",
+                "correct": true
               }
             ],
-            "reveal": "Check before you ship.",
-            "teacherNote": "A real engineering habit."
+            "reveal": "The model actually on display.",
+            "say": "What should the exhibit's report describe?",
+            "teacherNote": "Key: The model actually on display. Ask the child to point at the evidence on screen before you confirm."
           },
           {
             "type": "question",
-            "caption": "Which card on the visitors' belt was a **ghost**?",
-            "say": "Which one?",
-            "concept": "confidence-vs-correctness",
+            "caption": "A visitor asks about a drawing you never tested. What can you say?",
+            "concept": "accuracy-testing",
             "level": "apply",
-            "objective": "Identify the ghost in their own show.",
+            "objective": "Q2. Key: We have not tested it yet.",
             "options": [
               {
-                "label": "The mailbox: wrong, and it said close",
-                "correct": true,
-                "feedback": "Sure, and wrong. A ghost."
+                "label": "Make up a score to sound sure",
+                "feedback": "A made-up score is not evidence. Say it has not been tested.",
+                "misconception": "Invented evidence"
               },
               {
-                "label": "The tilted house: wrong, and it said not close",
-                "feedback": "Wrong, but it was not sure. Not a ghost.",
-                "misconception": "counts every wrong answer as a ghost"
+                "label": "We have not checked that one yet",
+                "feedback": "Right. That is true, and it is not a failure.",
+                "correct": true
               },
               {
-                "label": "None of them",
-                "feedback": "Look at your Ghost Journal from the show.",
-                "misconception": "missed the ghost on the belt"
+                "label": "It will definitely get it right",
+                "feedback": "You cannot know without testing. Say it has not been tested.",
+                "misconception": "Untested means correct"
+              },
+              {
+                "label": "It will definitely get it wrong",
+                "feedback": "You cannot know that either. Say it has not been tested.",
+                "misconception": "Untested means wrong"
               }
             ],
-            "reveal": "The mailbox was the ghost: wrong, and sure.",
-            "teacherNote": "Their journal from the show has the answer."
+            "reveal": "We have not tested it yet.",
+            "say": "A visitor asks about a drawing you never tested. What can you say?",
+            "teacherNote": "Key: We have not tested it yet. Ask the child to point at the evidence on screen before you confirm."
+          },
+          {
+            "type": "question",
+            "caption": "Does a visitor's test drawing automatically become training data?",
+            "concept": "accuracy-testing",
+            "level": "reason",
+            "objective": "Q3. Key: No.",
+            "options": [
+              {
+                "label": "Yes, Hatch learns from every test",
+                "feedback": "Hatch only learns when you add a named example and teach.",
+                "misconception": "Testing trains"
+              },
+              {
+                "label": "Yes, if the answer was wrong",
+                "feedback": "A wrong answer is evidence, not a lesson Hatch takes in by itself.",
+                "misconception": "Errors self-correct"
+              },
+              {
+                "label": "Only if the visitor drew it well",
+                "feedback": "Drawing quality does not make a test into teaching.",
+                "misconception": "Good tests become training"
+              },
+              {
+                "label": "No, it is only a check",
+                "feedback": "Yes. Testing asks Hatch a question. It does not teach it anything.",
+                "correct": true
+              }
+            ],
+            "reveal": "No.",
+            "say": "Does a visitor's test drawing automatically become training data?",
+            "teacherNote": "Key: No. Ask the child to point at the evidence on screen before you confirm."
           }
         ]
       }
     },
     {
-      "id": "present-the-map",
-      "title": "Present the Map",
-      "stepType": "create",
-      "estimatedMinutes": 4,
+      "id": "stale-exhibit",
+      "title": "Fix the Exhibit",
+      "stepType": "practice",
+      "estimatedMinutes": 6,
       "track": "core",
       "conceptIds": [
-        "learning-from-examples",
-        "training-data",
         "accuracy-testing",
-        "generalization",
-        "garbage-in-garbage-out",
-        "dataset-bias",
-        "confidence-vs-correctness",
-        "error-analysis"
+        "error-analysis",
+        "debugging"
       ],
-      "instructions": "Open your Ghost Map and present it: read your worst pair and one watch-out line to your audience.",
-      "teacherNote": "No key. The promised deliverable of the module: an AI trained on the child's own drawings, and a where-it-gets-confused report. Printing is optional; presenting on screen counts. Visitors can sign the margin of a printed copy.",
-      "stageType": "teach",
+      "instructions": "A practice exhibit shows version 3 with version 2's report pinned beside it. Find the mismatch, run version 3 on the report's tray, and replace the stale report.",
+      "stageType": "trainer",
+      "success": "The version mismatch named, the displayed version run on the named tray, and its own result chosen for the exhibit.",
+      "intendedSolution": "Pick: the report is about version 2. Run version 3. Pick: Version 3, Ghost Map tray, with its real total.",
+      "commonError": "Keeping the older report because it looks better, or adding two versions into one score.",
+      "hints": [
+        "Which version is on display?",
+        "One version, one report."
+      ],
+      "teacherNote": "Prepared practice exhibit; My Hatch is not changed. Version 2 and version 3 really differ on that tray (proved in eval-trainer).",
+      "teacherKey": {
+        "teaches": "Bind a report to the displayed model version; rerun before claiming."
+      },
+      "difficulty": "easy",
       "theory": {
-        "title": "Present the Map",
-        "body": "Show where it fails, proudly.",
+        "title": "Fix the Exhibit",
+        "body": "A practice exhibit shows version 3 with version 2's report pinned beside it. Find the mismatch, run version 3 on the report's tray, and replace the stale report.",
         "beats": [
           {
-            "type": "concept",
-            "caption": "Present your **Ghost Map**.",
-            "say": "Read your worst pair out loud, then one watch-out line. This is what SlopWorks never shows anyone: exactly where the machine gets confused. It is why people can trust yours.",
-            "teacherNote": "Two or three children present to the class. Clap for the honesty, not the score.",
+            "type": "demo",
+            "say": "This practice exhibit has a problem. The Hatch on display and the report beside it do not match. Find it and fix it.",
+            "teacherNote": "Practice exhibit only. My Hatch is not changed.",
             "explainer": {
-              "term": "Your Ghost Map 🗺️",
-              "text": "The report every AI should come with.",
+              "term": "Stale report 🗂️",
+              "text": "Version on display, version in report.",
               "points": [
-                "Where it gets confused.",
-                "What to watch out for."
+                "They must be the same."
               ],
-              "diagram": "blip-grid"
+              "diagram": "hatch-stale-exhibit"
             }
           }
         ]
       },
-      "cta": {
-        "action": "ghost-map",
-        "label": "Open my Ghost Map"
+      "stageConfig": {
+        "owned": "stale-exhibit",
+        "classes": [
+          {
+            "id": "rocket",
+            "label": "Rocket",
+            "emoji": "🚀"
+          },
+          {
+            "id": "robot",
+            "label": "Robot",
+            "emoji": "🤖"
+          },
+          {
+            "id": "donut",
+            "label": "Donut",
+            "emoji": "🍩"
+          }
+        ],
+        "k": 1
+      }
+    },
+    {
+      "id": "make-sense",
+      "title": "Evidence, Not Magic",
+      "stepType": "guided",
+      "estimatedMinutes": 4,
+      "track": "core",
+      "conceptIds": [
+        "accuracy-testing",
+        "error-analysis"
+      ],
+      "instructions": "See what a visitor's result can and cannot change.",
+      "stageType": "teach",
+      "theory": {
+        "title": "Evidence, Not Magic",
+        "body": "A visitor result is evidence; change means new checks; keeping it is valid.",
+        "beats": [
+          {
+            "type": "concept",
+            "say": "A visitor's result is new evidence. It does not change My Hatch by itself. Hatch only changes when you add examples and teach.",
+            "teacherNote": "Visitor results add evidence, not automatic retraining.",
+            "explainer": {
+              "term": "Evidence only 📌",
+              "text": "Testing never teaches.",
+              "points": [
+                "Teaching is a choice you make."
+              ],
+              "diagram": "hatch-test-not-teach"
+            }
+          },
+          {
+            "type": "concept",
+            "say": "If you do change it, you make a new version. Then check again: the visitor's drawings as a repair check, and fresh drawings for the report.",
+            "teacherNote": "Teach and rerun before updating claims.",
+            "explainer": {
+              "term": "Change, then check 🔁",
+              "text": "A new version needs new checks.",
+              "points": [
+                "Repair check, then fresh."
+              ],
+              "diagram": "hatch-familiar-vs-fresh-visitor"
+            }
+          },
+          {
+            "type": "concept",
+            "say": "Keeping it as it is can be the right call too. If the result shows nothing worth fixing, say so, and keep its report.",
+            "teacherNote": "Work a no-change decision as well as a repair.",
+            "explainer": {
+              "term": "Keep is a choice ✅",
+              "text": "No change is allowed.",
+              "points": [
+                "If the evidence says so."
+              ],
+              "diagram": "hatch-keep-or-change"
+            }
+          },
+          {
+            "type": "concept",
+            "say": "Now put your exhibit together: the version on display, its report, your visitor test and one honest line about its limits.",
+            "teacherNote": "Invite the final evidence review.",
+            "explainer": {
+              "term": "My Exhibit 🖼️",
+              "text": "Version, report, visitor, limit.",
+              "points": [
+                "All from saved work."
+              ],
+              "diagram": "hatch-exhibit-four"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "my-exhibit",
+      "title": "My Exhibit",
+      "stepType": "create",
+      "estimatedMinutes": 6,
+      "track": "core",
+      "conceptIds": [
+        "accuracy-testing",
+        "error-analysis"
+      ],
+      "instructions": "Put My Exhibit together: the version on display and its current report. Decide whether the visitor test shows something worth changing. If you change it, check again before reporting. Add what the visitor test showed and one honest line about its limits.",
+      "stageType": "trainer",
+      "success": "An exhibit saved for the current version with a current report, the visitor result, the keep-or-change decision, an observation and an honest limit.",
+      "intendedSolution": "Keep (or change, teach, recheck the visitor drawings, run the exhibit tray, pick two watch-outs). Pick the observation and an honest limit.",
+      "commonError": "Saying the visitor's drawings taught Hatch, or claiming it works on every drawing.",
+      "hints": [
+        "The report must match the version.",
+        "Say one limit."
+      ],
+      "teacherNote": "Owned My Hatch. Finishing needs a current exhibit, not a perfect score. A solo visitor test is labelled solo. The exhibit is saved here; putting it in a portfolio is a later platform feature.",
+      "difficulty": "easy",
+      "theory": {
+        "title": "My Exhibit",
+        "body": "Put My Exhibit together: the version on display and its current report. Decide whether the visitor test shows something worth changing. If you change it, check again before reporting. Add what the visitor test showed and one honest line about its limits.",
+        "beats": [
+          {
+            "type": "demo",
+            "say": "Put My Exhibit together from your saved work, and say one honest thing about its limits.",
+            "teacherNote": "Owned My Hatch. A perfect score is not required.",
+            "explainer": {
+              "term": "My Exhibit 🖼️",
+              "text": "From saved work only.",
+              "points": [
+                "Version, report, visitor, limit."
+              ],
+              "diagram": "hatch-exhibit-four"
+            }
+          }
+        ]
+      },
+      "stageConfig": {
+        "owned": "my-exhibit",
+        "classes": [
+          {
+            "id": "rocket",
+            "label": "Rocket",
+            "emoji": "🚀"
+          },
+          {
+            "id": "robot",
+            "label": "Robot",
+            "emoji": "🤖"
+          },
+          {
+            "id": "donut",
+            "label": "Donut",
+            "emoji": "🍩"
+          },
+          {
+            "id": "else",
+            "label": "Something Else",
+            "emoji": "🧺"
+          }
+        ],
+        "k": 1
       }
     },
     {
       "id": "big-check",
-      "title": "Big Check",
+      "revision": "hatch-2026-10",
+      "title": "Ready to Explain",
       "stepType": "checkpoint",
-      "estimatedMinutes": 4,
+      "estimatedMinutes": 5,
       "track": "core",
       "conceptIds": [
-        "learning-from-examples",
-        "training-data",
         "accuracy-testing",
-        "generalization",
-        "garbage-in-garbage-out",
-        "dataset-bias",
-        "confidence-vs-correctness",
         "error-analysis"
       ],
-      "instructions": "Five questions about the whole module.",
-      "teacherKey": {
-        "teaches": "Shown not told, tested on new cards, fair shelves, sure is not right, and publish what fails."
-      },
+      "instructions": "Answer the 5 questions.",
       "stageType": "teach",
+      "teacherKey": {
+        "teaches": "Old reports become history; record wrong answers honestly; mistakes can be shown truthfully; label practice as practice; checking habits carry over, not the model."
+      },
       "theory": {
-        "title": "Big Check",
-        "body": "The whole module, five questions.",
+        "title": "Ready to Explain",
+        "body": "5 questions.",
         "beats": [
           {
             "type": "question",
-            "caption": "How does Hatch **learn**?",
-            "say": "How?",
-            "concept": "learning-from-examples",
-            "level": "recognize",
-            "objective": "Recall learning from examples.",
-            "options": [
-              {
-                "label": "From examples it is shown",
-                "correct": true,
-                "feedback": "Shown, never told."
-              },
-              {
-                "label": "From rules someone types in",
-                "feedback": "No rule slot, ever.",
-                "misconception": "thinks rules are typed in"
-              },
-              {
-                "label": "It already knew everything",
-                "feedback": "It woke up knowing nothing.",
-                "misconception": "thinks the model starts knowing"
-              }
-            ],
-            "reveal": "It learns from examples.",
-            "teacherNote": "Lesson 1."
-          },
-          {
-            "type": "question",
-            "caption": "Why test on cards it has **never seen**?",
-            "say": "Why?",
-            "concept": "generalization",
+            "caption": "The model on display changed. What happens to the old report?",
+            "concept": "accuracy-testing",
             "level": "reason",
-            "objective": "Recall the new-eyes test.",
+            "objective": "Q4. Key: It remains history until a current report is made.",
             "options": [
               {
-                "label": "Because a test on its own cards only shows it remembered",
-                "correct": true,
-                "feedback": "New eyes tell the truth."
+                "label": "It becomes history, then you report again",
+                "feedback": "Yes. Keep it as history and test the new version for a current report.",
+                "correct": true
               },
               {
-                "label": "Because new cards are harder on purpose",
-                "feedback": "They are just new. That is the point.",
-                "misconception": "thinks fresh tests are unfair"
+                "label": "It stays the current report",
+                "feedback": "It describes the old version. Test the new one.",
+                "misconception": "Reports never expire"
               },
               {
-                "label": "No reason",
-                "feedback": "The too-good grid was the reason.",
-                "misconception": "trusts self-scores"
+                "label": "Delete it, it is wrong now",
+                "feedback": "It was right about the old version. Keep it as history.",
+                "misconception": "History should be deleted"
+              },
+              {
+                "label": "Add its numbers to the new score",
+                "feedback": "Two versions never become one score.",
+                "misconception": "Scores can be pooled"
               }
             ],
-            "reveal": "New cards show whether it learned.",
-            "teacherNote": "Lessons 3, 4 and 8."
+            "reveal": "It remains history until a current report is made.",
+            "say": "The model on display changed. What happens to the old report?",
+            "teacherNote": "Key: It remains history until a current report is made. Ask the child to point at the evidence on screen before you confirm."
           },
           {
             "type": "question",
-            "caption": "Every shelf has 8 cards. Is it **fair**?",
-            "say": "Is it fair?",
-            "concept": "dataset-bias",
-            "level": "reason",
-            "objective": "Recall the census.",
-            "options": [
-              {
-                "label": "Check which kinds are on each shelf first",
-                "correct": true,
-                "feedback": "How many, then which kinds."
-              },
-              {
-                "label": "Yes, equal means fair",
-                "feedback": "Juno's robots.",
-                "misconception": "equates balance with fairness"
-              },
-              {
-                "label": "No, 8 is too few",
-                "feedback": "The count was never the problem.",
-                "misconception": "reaches for count"
-              }
-            ],
-            "reveal": "Count, then check the kinds.",
-            "teacherNote": "Lesson 6."
-          },
-          {
-            "type": "question",
-            "caption": "Hatch says robot, **very close**. What do you do?",
-            "say": "What do you do?",
-            "concept": "confidence-vs-correctness",
+            "caption": "A visitor's drawing gets the wrong name. What should you do?",
+            "concept": "accuracy-testing",
             "level": "apply",
-            "objective": "Recall the ghost check.",
+            "objective": "Q5. Key: Record and investigate it honestly.",
             "options": [
               {
-                "label": "Look at the real card and check",
-                "correct": true,
-                "feedback": "Sure is not right."
+                "label": "Teach that drawing straight away",
+                "feedback": "Teaching the test drawing turns a test into training. Record it first.",
+                "misconception": "Teach the test item"
               },
               {
-                "label": "Trust it, it is very close",
-                "feedback": "The mailbox was very close.",
-                "misconception": "trusts confidence"
+                "label": "Ask the visitor to draw it again",
+                "feedback": "Redrawing until it matches hides the result. Record what happened.",
+                "misconception": "Retry until it works"
               },
               {
-                "label": "Ask Hatch if it is sure",
-                "feedback": "It always answers.",
-                "misconception": "asks the model to check itself"
+                "label": "Write it down and look at why",
+                "feedback": "Right. A wrong answer is evidence to record and investigate.",
+                "correct": true
+              },
+              {
+                "label": "Hide it so the demo looks good",
+                "feedback": "Hiding mistakes makes the demo dishonest. Record it.",
+                "misconception": "Hide failures"
               }
             ],
-            "reveal": "Check it, every time.",
-            "teacherNote": "Lesson 7."
+            "reveal": "Record and investigate it honestly.",
+            "say": "A visitor's drawing gets the wrong name. What should you do?",
+            "teacherNote": "Key: Record and investigate it honestly. Ask the child to point at the evidence on screen before you confirm."
           },
           {
             "type": "question",
-            "caption": "A company says its AI is **never wrong**. What do you ask for?",
-            "say": "What do you ask for?",
-            "concept": "error-analysis",
+            "caption": "Can a useful demo include mistakes?",
+            "concept": "accuracy-testing",
             "level": "reason",
-            "objective": "Transfer the module to a real AI.",
+            "objective": "Q6. Key: Yes, with truthful evidence and limits.",
             "options": [
               {
-                "label": "Its Ghost Map: where does it get confused?",
-                "correct": true,
-                "feedback": "Every AI has one, shown or hidden."
+                "label": "Yes, if you say them truthfully",
+                "feedback": "Yes. Honest mistakes and limits make a demo people can trust.",
+                "correct": true
               },
               {
-                "label": "Nothing, never wrong sounds great",
-                "feedback": "Every machine you tested made mistakes.",
-                "misconception": "believes a perfect claim"
+                "label": "No, a demo must be perfect",
+                "feedback": "A perfect-looking demo can hide problems. Show the truth.",
+                "misconception": "Perfect demos only"
               },
               {
-                "label": "A faster version",
-                "feedback": "Fast and wrong is still wrong.",
-                "misconception": "asks about speed, not errors"
+                "label": "Only mistakes nobody noticed",
+                "feedback": "Hiding mistakes is not honest. Say what happened.",
+                "misconception": "Hide noticed errors"
+              },
+              {
+                "label": "Only if you can fix them now",
+                "feedback": "You can show a mistake you have not fixed yet, honestly.",
+                "misconception": "Only fixed errors count"
               }
             ],
-            "reveal": "Ask where it gets confused.",
-            "teacherNote": "The question they should ask every AI company for the rest of their lives.",
+            "reveal": "Yes, with truthful evidence and limits.",
+            "say": "Can a useful demo include mistakes?",
+            "teacherNote": "Key: Yes, with truthful evidence and limits. Ask the child to point at the evidence on screen before you confirm."
+          },
+          {
+            "type": "question",
+            "caption": "You tested alone with the practice drawings. How should you describe that?",
+            "concept": "accuracy-testing",
+            "level": "apply",
+            "objective": "Q7. Key: As prepared practice, not a real visitor's work.",
+            "options": [
+              {
+                "label": "Do not mention how you tested",
+                "feedback": "How you tested is part of the evidence. Say practice.",
+                "misconception": "Omit method"
+              },
+              {
+                "label": "As a test by the whole class",
+                "feedback": "Only you tested. Say practice drawings.",
+                "misconception": "Inflate evidence"
+              },
+              {
+                "label": "As practice drawings, not a visitor",
+                "feedback": "Right. Say they were prepared practice drawings.",
+                "correct": true
+              },
+              {
+                "label": "As a real visitor's drawings",
+                "feedback": "That would claim something that did not happen. Say practice.",
+                "misconception": "Fabricated visitor"
+              }
+            ],
+            "reveal": "As prepared practice, not a real visitor's work.",
+            "say": "You tested alone with the practice drawings. How should you describe that?",
+            "teacherNote": "Key: As prepared practice, not a real visitor's work. Ask the child to point at the evidence on screen before you confirm."
+          },
+          {
+            "type": "question",
+            "caption": "Next, Hatch gets a Voice that writes words. What carries over from this module?",
+            "concept": "accuracy-testing",
+            "level": "reason",
+            "objective": "Q8. Key: Checking habits; the talking system is a different model.",
+            "options": [
+              {
+                "label": "Your checking habits, not this model",
+                "feedback": "Yes. The Voice is a different machine, but you will check it the same careful way.",
+                "correct": true
+              },
+              {
+                "label": "This picture model starts talking too",
+                "feedback": "The Voice is a different kind of machine, not this sorter.",
+                "misconception": "Classifier becomes chatbot"
+              },
+              {
+                "label": "Nothing, it is all new",
+                "feedback": "Your habits carry over: test, report, say the limits.",
+                "misconception": "No transfer"
+              },
+              {
+                "label": "Its scores from this exhibit",
+                "feedback": "Scores belong to this picture model. The Voice needs its own checks.",
+                "misconception": "Scores transfer"
+              }
+            ],
+            "reveal": "Checking habits; the talking system is a different model.",
+            "say": "Next, Hatch gets a Voice that writes words. What carries over from this module?",
+            "teacherNote": "Key: Checking habits; the talking system is a different model. Ask the child to point at the evidence on screen before you confirm.",
             "transfer": true
           }
         ]
@@ -773,106 +729,81 @@
     },
     {
       "id": "what-we-learned",
+      "revision": "hatch-2026-10",
       "title": "What We Learned",
       "stepType": "reflect",
-      "estimatedMinutes": 2,
+      "estimatedMinutes": 3,
       "track": "core",
       "conceptIds": [
-        "learning-from-examples",
-        "training-data",
         "accuracy-testing",
-        "generalization",
-        "garbage-in-garbage-out",
-        "dataset-bias",
-        "confidence-vs-correctness",
         "error-analysis"
       ],
-      "instructions": "Say what you would train next, and what your map lets you promise.",
+      "instructions": "Look back at what you saved today, and across the module.",
       "stageType": "teach",
       "theory": {
         "title": "What We Learned",
-        "body": "Nine lessons, one Hatch.",
-        "beats": [
-          {
-            "type": "recap",
-            "caption": "A trained Hatch is a **promise**.",
-            "say": "You taught a machine that can only be shown. You tested it on new eyes, broke it on purpose, made it fairer, caught its ghosts and mapped every mistake. And you can say exactly where it fails.",
-            "teacherNote": "Screens off. Let this land.",
-            "explainer": {
-              "term": "The whole module 🌟",
-              "text": "Every AI is made this way.",
-              "points": [
-                "Shown, tested, broken, made fair.",
-                "Its ghosts caught, its mistakes mapped."
-              ],
-              "diagram": "blip-same-machine"
-            }
-          }
-        ]
-      },
-      "cta": {
-        "action": "character-sheet",
-        "label": "Write my promise",
-        "kicker": "Drop Day",
-        "title": "My promise 🌟",
-        "fields": [
-          {
-            "key": "trainNext",
-            "label": "What would you train a Hatch to sort next?",
-            "placeholder": "cats and dogs, or ___",
-            "maxLength": 60
-          },
-          {
-            "key": "mapPromise",
-            "label": "What does your Ghost Map let you promise?",
-            "placeholder": "It works well on ___ but watch out for ___",
-            "maxLength": 90
-          }
-        ]
-      }
-    },
-    {
-      "id": "done",
-      "title": "Showrunner",
-      "stepType": "celebrate",
-      "estimatedMinutes": 1,
-      "track": "core",
-      "conceptIds": [
-        "learning-from-examples",
-        "training-data",
-        "accuracy-testing",
-        "generalization",
-        "garbage-in-garbage-out",
-        "dataset-bias",
-        "confidence-vs-correctness",
-        "error-analysis"
-      ],
-      "instructions": "The Eye is lit.",
-      "stageType": "teach",
-      "theory": {
-        "title": "Showrunner",
-        "body": "The Eye is lit.",
+        "body": "What you learned, from your own saved work.",
         "beats": [
           {
             "type": "celebrate",
-            "caption": "The **Eye** is lit.",
-            "say": "Drop Day is done, and you ran the show. The first socket on Hatch's chest glows for good: the Eye, a machine that learns from what it is shown. Three sockets are still dark. That is the Showrunner badge.",
-            "teacherNote": "Badge: Showrunner. The module is complete. Keep the Ghost Maps: they are the portfolio piece.",
-            "image": "/tiny/blip/l9-showrunner.jpg",
-            "imageDescription": "The robot on the stand after the show, the first of four chest sockets blazing gold, confetti on the floor, the Ghost Map pinned behind it. Mood: done, and proud."
+            "say": "Drop Day: Hatch goes on show with an honest exhibit, a test, a report and a limit.",
+            "teacherNote": "Pause on the picture. No new idea here: this is the payoff for the whole module.",
+            "caption": "My Exhibit, **shown**.",
+            "image": "/tiny/blip/hatch-l9-payoff.jpg",
+            "imageDescription": "The crew beside their exhibit with Hatch; a visitor smiles; Hatch's eye glows."
           },
           {
-            "type": "cliffhanger",
-            "caption": "Three sockets are still **dark**.",
-            "say": "Hatch can see now. One day it will learn to talk, to paint, and to make films. Every time, the same questions will matter: what was it shown, and where does it get confused?",
-            "teacherNote": "The next modules in AI Studio light the other three sockets.",
+            "type": "recap",
+            "say": "Can you show what your model does and explain its limits? Here is your exhibit.",
+            "teacherNote": "This picture reads the child's own saved work. If it says nothing is saved, that is true on this device: do not fill it in for them.",
             "explainer": {
-              "term": "Three more sockets ✨",
-              "text": "The Eye is lit. The Voice, the Brush and the Stage are still dark.",
+              "term": "Your saved evidence 📋",
+              "text": "Your exhibit, from your saved work.",
               "points": [
-                "Every new skill is learned from examples.",
-                "The same questions always matter."
-              ]
+                "Read from your saved work, not made up."
+              ],
+              "diagram": "hatch-my-evidence"
+            }
+          },
+          {
+            "type": "concept",
+            "say": "An honest exhibit lets you explain it, show how it was tested, and back each claim with a report for the version on display.",
+            "teacherNote": "These are what an honest exhibit does. The evidence card before this shows which ones this child saved; a missing one is a step still to do, not something to fill in.",
+            "explainer": {
+              "term": "An honest exhibit ✅",
+              "text": "Three things an honest exhibit does.",
+              "points": [
+                "Explain: an honest demo.",
+                "Check: a visitor test.",
+                "Claim: a current report."
+              ],
+              "diagram": "hatch-capabilities"
+            }
+          },
+          {
+            "type": "recap",
+            "say": "The Eye is earned. Next module, Hatch gets a Voice: a different machine that writes words. Your checking habits come with you.",
+            "teacherNote": "The next-module invitation. Keep the two machines separate. The home line reads only recorded work.",
+            "explainer": {
+              "term": "Next: the Voice 💬",
+              "text": "A different machine.",
+              "points": [
+                "Your checking habits carry over."
+              ],
+              "diagram": "hatch-eye-voice"
+            }
+          },
+          {
+            "type": "recap",
+            "say": "Here is a line for someone at home, from your saved work.",
+            "teacherNote": "The home line is built only from recorded work. If a part is still to do, it says so.",
+            "explainer": {
+              "term": "For someone at home 🏠",
+              "text": "From your saved work.",
+              "points": [
+                "It says only what you really did."
+              ],
+              "diagram": "hatch-parent-line"
             }
           }
         ]

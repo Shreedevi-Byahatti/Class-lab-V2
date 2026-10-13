@@ -178,79 +178,274 @@ function conf(train: Example[], tray: ReturnType<typeof tr3>, from: string, to: 
   return { right: s.right, total: s.total, crossed: s.perCard.filter((c) => c.expected === from && c.got === to).length };
 }
 
-// L2 is no longer a 30-card crate to tap. Its first three benches make a
-// child-sized label decision, then show small visible batches of same-labelled
-// examples. Keep the eight-example contract close to the engine proof so a
-// future edit cannot silently turn Label Lab back into a tapping chore.
+// ── My Hatch slice (M7 L1-L3 rebuild, 2026-10-12) ───────────────────────────
+// L1-L3 no longer run the authored-bench steps the two blocks here used to pin
+// (L2's rocket/robot/donut buckets, L3's Test Log trays). Their boards run on
+// the child's OWNED ledger (HatchStage.tsx), and every prepared set-piece they
+// show is proven below through the same engine, with the same strictness: each
+// one must actually do what its lesson says, or the build fails.
 {
-  const lesson = JSON.parse(readFileSync(new URL("../client/src/data/projects/blip-l2-feed-it.json", import.meta.url), "utf8")) as {
-    tasks: { id: string; stageConfig?: { crate?: string; seedCards?: string[]; mission?: string; collectionClass?: string; gates?: { minPerClass?: number } } }[];
+  const read = (id: string) => JSON.parse(readFileSync(new URL(`../client/src/data/projects/${id}.json`, import.meta.url), "utf8")) as {
+    tasks: { id: string; stageType?: string; stageConfig?: { owned?: string } }[];
   };
-  const wanted = [
-    ["rocket-bucket", "rocket"],
-    ["robot-bucket", "robot"],
-    ["donut-bucket", "donut"],
-  ] as const;
-  for (const [stepId, classId] of wanted) {
-    const step = lesson.tasks.find((task) => task.id === stepId)?.stageConfig;
-    const available = step?.crate ? PACKS[step.crate]?.cards.filter((card) => card.classId === classId) ?? [] : [];
-    const alreadyThere = step?.seedCards?.filter((id) => id.startsWith(`l2-${classId}-`)).length ?? 0;
-    const needed = Math.max(0, (step?.gates?.minPerClass ?? 0) - alreadyThere);
-    check(
-      `L2 ${stepId} is a real label decision`,
-      step?.mission === "collect" && step.collectionClass === classId,
-      `mission ${step?.mission ?? "missing"}, target ${step?.collectionClass ?? "missing"}`,
-    );
-    check(
-      `L2 ${stepId} queue has exactly its needed cards`,
-      needed === 8 && available.length >= needed,
-      `${needed} needed from ${available.length} available ${classId} cards`,
-    );
-  }
+  const wiring: [string, string, string][] = [
+    ["blip-l1-hatch", "lab-hatch", "lab-predict"], ["blip-l1-hatch", "fix-the-name", "label-fix"], ["blip-l1-hatch", "my-hatch", "my-first"],
+    ["blip-l2-feed-it", "lab-queue", "mixed-queue"], ["blip-l2-feed-it", "find-the-copy", "duplicate"], ["blip-l2-feed-it", "my-collection", "my-collection"],
+    ["blip-l3-train-test", "fair-test", "reserve-test"], ["blip-l3-train-test", "two-versions", "compare-versions"], ["blip-l3-train-test", "fix-the-report", "report-denominator"],
+    ["blip-l4-new-eyes", "other-hands", "other-hands"], ["blip-l4-new-eyes", "new-artist-claim", "provenance-fix"], ["blip-l4-new-eyes", "my-variety", "variety-fix"],
+    ["blip-l5-break-it", "sandbox-sabotage", "sandbox-sabotage"], ["blip-l5-break-it", "junk-fault", "junk-fault"], ["blip-l5-break-it", "sabotage-report", "sabotage-report"],
+    ["blip-l6-unfair", "style-case", "style-case"], ["blip-l6-unfair", "style-audit", "style-audit"], ["blip-l6-unfair", "denominator-dashboard", "denominator-dashboard"],
+    ["blip-l7-ghosts", "ghost-tray", "ghost-tray"], ["blip-l7-ghosts", "else-repair", "else-repair"], ["blip-l7-ghosts", "my-ghosts", "my-ghosts"],
+    ["blip-l8-ghost-map", "grid-run", "grid-run"], ["blip-l8-ghost-map", "my-report", "my-report"], ["blip-l8-ghost-map", "report-fix", "report-fix"],
+    ["blip-l9-drop-day", "visitor-test", "visitor-test"], ["blip-l9-drop-day", "stale-exhibit", "stale-exhibit"], ["blip-l9-drop-day", "my-exhibit", "my-exhibit"],
+  ];
+  const miss = wiring.filter(([l, t, b]) => read(l).tasks.find((x) => x.id === t)?.stageConfig?.owned !== b || read(l).tasks.find((x) => x.id === t)?.stageType !== "trainer");
+  check("My Hatch: L1-L9 mount their owned boards", miss.length === 0, miss.length ? miss.map((m) => m.join("/")).join(", ") : `${wiring.length} boards`);
+}
+const C2H = ["rocket", "robot", "donut"];
+const exOf = (id: string) => PACKS[id].cards.map(packExample);
+{
+  // L1 "Ask Lab Hatch": the boosters rocket is misread (nearest a boxy robot);
+  // adding the boosters rocket from the pool changes the answer, adding the
+  // round robot does not. Both outcomes are saved on the board; this proves
+  // the lesson's claim that the answer comes from the closest example.
+  const lab = exOf("hatch-l1-lab");
+  const probe = rasterize(PACKS["hatch-l1-probe"].cards[0].doodle);
+  const [addRocket, addRobot] = PACKS["hatch-l1-pool"].cards.map(packExample);
+  const before = classify(lab, C2H, probe, K1)!;
+  const withRocket = classify([...lab, addRocket], C2H, probe, K1)!;
+  const withRobot = classify([...lab, addRobot], C2H, probe, K1)!;
+  check("My Hatch L1 Lab: misread before; the right added card changes it, the other does not",
+    before.classId === "robot" && before.nearestId.startsWith("lab1-robot") && withRocket.classId === "rocket" && withRocket.nearestId === addRocket.id && withRobot.classId === "robot",
+    `before ${before.classId} (${before.nearestId}); +rocket ${withRocket.classId} (${withRocket.nearestId}); +robot ${withRobot.classId}`);
+}
+{
+  // L1 "Fix the Name": the wrong name travels into the answer through the
+  // check drawing's closest example; fixing it fixes the check, and the robot
+  // control is right both times, from a robot example.
+  const cards = PACKS["hatch-l1-fix"].cards;
+  const bad = cards.map((c) => makeExample(c.id, c.tag === "mislabel" ? (c.classId === "rocket" ? "robot" : "rocket") : c.classId, rasterize(c.doodle), "pack"));
+  const good = cards.map(packExample);
+  const [chk, ctl] = PACKS["hatch-l1-fix-check"].cards.map((c) => rasterize(c.doodle));
+  const b1 = classify(bad, C2H, chk, K1)!, a1 = classify(good, C2H, chk, K1)!;
+  const b2 = classify(bad, C2H, ctl, K1)!, a2 = classify(good, C2H, ctl, K1)!;
+  const mislabelled = cards.filter((c) => c.tag === "mislabel");
+  check("My Hatch L1 repair: one mislabel, the check's nearest; fixed check right; control right both times",
+    mislabelled.length === 1 && b1.classId === "robot" && b1.nearestId === mislabelled[0].id && a1.classId === "rocket" && b2.classId === "robot" && a2.classId === "robot" && b2.nearestId.startsWith("fix1-robot"),
+    `check ${b1.classId}->${a1.classId} (nearest ${b1.nearestId}); control ${b2.classId}->${a2.classId} (nearest ${b2.nearestId})`);
+}
+{
+  // L2 "Sort the Queue": three clear cards of three different classes plus
+  // one unclear card, and the queue order is not the class order.
+  const q = PACKS["hatch-l2-queue"].cards;
+  const clear = q.filter((c) => c.classId !== "unclear");
+  check("My Hatch L2 queue: 3 clear (one per class) + 1 unclear, not in class order",
+    clear.length === 3 && new Set(clear.map((c) => c.classId)).size === 3 && q.length === 4 && clear.map((c) => c.classId).join() !== "rocket,robot,donut",
+    q.map((c) => c.classId).join(", "));
+}
+{
+  // L2 "Find the Copy": exactly one pixel-identical robot pair; after removing
+  // one copy there are 3 distinct robots; the check drawing's answer does not
+  // depend on which copy goes (the lesson says the answer need not change).
+  const shelf = PACKS["hatch-l2-dupes"].cards;
+  const key = (c: PackCard) => Array.from(rasterize(c.doodle)).join(",");
+  const robots = shelf.filter((c) => c.classId === "robot");
+  const groups = new Map<string, string[]>();
+  for (const c of robots) groups.set(key(c), [...(groups.get(key(c)) ?? []), c.id]);
+  const pairs = [...groups.values()].filter((g) => g.length === 2);
+  const chk = rasterize(PACKS["hatch-l2-dup-check"].cards[0].doodle);
+  const before = classify(shelf.map(packExample), C2H, chk, K1)!.classId;
+  const afters = (pairs[0] ?? []).map((gone) => classify(shelf.filter((c) => c.id !== gone).map(packExample), C2H, chk, K1)!.classId);
+  check("My Hatch L2 copies: one identical pair, 3 distinct robots after removal, answer unchanged either way",
+    pairs.length === 1 && groups.size === 3 && afters.length === 2 && afters.every((a) => a === before),
+    `pairs ${pairs.map((p) => p.join("+")).join(";")}, distinct ${groups.size}, check ${before} -> ${afters.join("/")}`);
+}
+{
+  // L3 "Fix the Report": the practice Hatch really scores 4 of 6, with the
+  // misses in two different classes (so the hidden rows are not one kind).
+  const prac = exOf("hatch-l3-practice");
+  const s = scoreTray(prac, C2H, PACKS["hatch-l3-practice-tray"].cards.map((c) => ({ pixels: rasterize(c.doodle), classId: c.classId })), K1);
+  const missed = s.perCard.filter((c) => c.expected !== c.got);
+  check("My Hatch L3 practice report: the engine scores exactly 4/6, misses in two classes",
+    s.right === 4 && s.total === 6 && new Set(missed.map((m) => m.expected)).size === 2,
+    `${s.right}/${s.total}, misses ${missed.map((m) => `${m.expected}->${m.got}`).join(", ")}`);
+}
+{
+  // Prepared TEST cards (L3 fallback tray) must never be a pixel copy of any
+  // prepared TEACHING card the slice shows, or a "test" is a memory check.
+  const teach = ["hatch-l1-lab", "hatch-l1-pool", "hatch-l1-fix", "hatch-l2-dupes", "hatch-l2-crew", "hatch-l3-practice"].flatMap((id) => PACKS[id].cards.map((c) => Array.from(rasterize(c.doodle)).join(",")));
+  const fb = PACKS["hatch-l3-fallback"].cards;
+  const clash = fb.filter((c) => teach.includes(Array.from(rasterize(c.doodle)).join(",")));
+  const per = C2H.map((k) => fb.filter((c) => c.classId === k).length);
+  check("My Hatch L3 fallback tray: two per class, no pixel copy of a prepared teaching card",
+    clash.length === 0 && per.every((n) => n === 2), `per class ${per.join("/")}, clashes ${clash.length}`);
 }
 
-// L3 is the test lesson. The Test Log treatment belongs only on benches whose
-// result is a tray score; keep every score-and-retest step in that visual
-// language instead of letting a future content edit collapse the arc back to
-// a generic tray.
+// L4 (My Hatch rebuild, batch 3). The lesson's point is still NEW EYES, and
+// whose eyes must stay visible: the other-hands board records an artist
+// pseudonym on every test card and offers the town set only as a named,
+// prepared fallback (never peer work). These set-pieces must do what the
+// lesson says through the same engine.
 {
-  const lesson = JSON.parse(readFileSync(new URL("../client/src/data/projects/blip-l3-train-test.json", import.meta.url), "utf8")) as {
-    tasks: { id: string; stageConfig?: { mission?: string; tray?: string } }[];
-  };
-  for (const stepId of ["the-loop", "which-is-failing", "wrong-fix", "speed-round", "stuck-score"]) {
-    const step = lesson.tasks.find((task) => task.id === stepId)?.stageConfig;
-    check(
-      `L3 ${stepId} keeps a visible Test Log`,
-      step?.mission === "test" && !!step.tray,
-      `mission ${step?.mission ?? "missing"}, tray ${step?.tray ?? "missing"}`,
-    );
-  }
+  // "Find and repair": the report's "new artist" robot is a crop of a practice
+  // teaching card, so it matches through that card. The independent robot by
+  // the same new artist does NOT, so removing the leak lowers the honest score.
+  const prac = exOf("hatch-l4-practice");
+  const claim = PACKS["hatch-l4-claim"].cards;
+  const leaked = claim.filter((c) => c.tag?.startsWith("leaked:"));
+  const src = leaked[0]?.tag?.slice("leaked:".length);
+  const rep = PACKS["hatch-l4-replace"].cards[0];
+  const score = (tray: PackCard[]) => tray.filter((c) => classify(prac, C2H, rasterize(c.doodle), K1)!.classId === c.classId).length;
+  const viaLeak = leaked[0] ? classify(prac, C2H, rasterize(leaked[0].doodle), K1)! : null;
+  const before = score(claim);
+  const after = score(claim.map((c) => (c.tag?.startsWith("leaked:") ? rep : c)));
+  const independent = leaked[0] ? simOf(leaked[0].doodle, rep.doodle) < 0.97 && PACKS["hatch-l4-practice"].cards.every((t) => simOf(t.doodle, rep.doodle) < 0.97) : false;
+  check("My Hatch L4 provenance: one leaked crop matches through its source; the honest swap lowers the score",
+    leaked.length === 1 && !!viaLeak && viaLeak.nearestId === src && viaLeak.classId === leaked[0].classId && independent && after < before,
+    `leaked ${leaked.map((c) => c.id).join()} -> ${viaLeak?.classId} via ${viaLeak?.nearestId}; score ${before}/3 -> ${after}/3; independent ${independent}`);
+}
+{
+  // The town sets are other-hand fallbacks: one per class, never a pixel copy
+  // of a prepared teaching card, and the fresh set shares no drawing with the
+  // first one.
+  const teach = ["hatch-l1-lab", "hatch-l1-pool", "hatch-l1-fix", "hatch-l2-dupes", "hatch-l2-crew", "hatch-l3-practice", "hatch-l4-practice"].flatMap((id) => PACKS[id].cards);
+  const key = (c: PackCard) => Array.from(rasterize(c.doodle)).join(",");
+  const tk = new Set(teach.map(key));
+  const a = PACKS["hatch-l4-town"].cards, b = PACKS["hatch-l4-town-fresh"].cards;
+  const oneEach = (t: PackCard[]) => C2H.every((k) => t.filter((c) => c.classId === k).length === 1);
+  const clash = [...a, ...b].filter((c) => tk.has(key(c))).length;
+  const shared = a.filter((c) => b.some((d) => key(d) === key(c))).length;
+  check("My Hatch L4 town sets: one per class, no copy of a teaching card, fresh set shares nothing",
+    oneEach(a) && oneEach(b) && clash === 0 && shared === 0, `clashes ${clash}, shared ${shared}`);
 }
 
-// L4's point is not that the tray is merely new. It is new EYES: the same
-// model first faces an authored starter hand, then a crew hand. The starter
-// tray is deliberately named as a sample rather than falsely claiming that a
-// child drew it. Keep those sources visible, or the central comparison
-// collapses into another generic test score.
+// L5 (batch 3) "Find and repair": the junk scribble filed under Robot is the
+// affected rocket's closest example, so it reads Robot; taking the junk out
+// makes it Rocket; the control robot is right both ways. Renaming the junk
+// to Rocket would also flip the answer, which is why the board judges the
+// DATA (junk is no rocket), never the score.
 {
-  const lesson = JSON.parse(readFileSync(new URL("../client/src/data/projects/blip-l4-new-eyes.json", import.meta.url), "utf8")) as {
-    tasks: { id: string; stageConfig?: { mission?: string; testSource?: string; tray?: string } }[];
+  const pack = PACKS["hatch-l5-fault"].cards;
+  const junk = pack.filter((c) => c.tag === "junk");
+  const [chk, ctl] = PACKS["hatch-l5-fault-check"].cards;
+  const dirty = pack.map(packExample);
+  const clean = pack.filter((c) => c.tag !== "junk").map(packExample);
+  const d = classify(dirty, C2H, rasterize(chk.doodle), K1)!, c = classify(clean, C2H, rasterize(chk.doodle), K1)!;
+  const dc = classify(dirty, C2H, rasterize(ctl.doodle), K1)!, cc = classify(clean, C2H, rasterize(ctl.doodle), K1)!;
+  check("My Hatch L5 junk: the junk is the affected rocket's nearest; removing it fixes it; the control holds",
+    junk.length === 1 && d.nearestId === junk[0].id && d.classId === "robot" && c.classId === "rocket" && dc.classId === "robot" && cc.classId === "robot",
+    `affected ${d.classId} (nearest ${d.nearestId}) -> ${c.classId}; control ${dc.classId} -> ${cc.classId}`);
+}
+{
+  // The prepared fixed test is two per class and never a copy of a prepared
+  // teaching card the module shows.
+  const teach = ["hatch-l1-lab", "hatch-l1-pool", "hatch-l1-fix", "hatch-l2-dupes", "hatch-l2-crew", "hatch-l3-practice", "hatch-l4-practice", "hatch-l5-fault"].flatMap((id) => PACKS[id].cards);
+  const key = (c: PackCard) => Array.from(rasterize(c.doodle)).join(",");
+  const tk = new Set(teach.map(key));
+  const fx = PACKS["hatch-l5-fixed"].cards;
+  check("My Hatch L5 fixed test: two per class, no copy of a teaching card",
+    C2H.every((k) => fx.filter((c) => c.classId === k).length === 2) && fx.every((c) => !tk.has(key(c))), `${fx.length} cards`);
+}
+
+// L6 (batch 3): equal style groups whose scores really differ, so the lesson's
+// 2-of-4 vs 4-of-4 and 2-of-2 vs 2-of-4 numbers are the engine's, not authored.
+{
+  const per = (shelf: string, tests: string) => {
+    const prac = exOf(shelf);
+    const out: Record<string, { m: number; t: number }> = {};
+    for (const c of PACKS[tests].cards) {
+      const g = c.kind ?? "?";
+      out[g] ??= { m: 0, t: 0 };
+      out[g].t++;
+      if (classify(prac, C2H, rasterize(c.doodle), K1)!.classId === c.classId) out[g].m++;
+    }
+    return out;
   };
-  const wanted = [
-    ["the-prediction", "starter"],
-    ["the-drop-hurts", "crew"],
-    ["variety-fix", "crew"],
-    ["both-trays", "crew"],
-    ["the-memorizer", "crew"],
-  ] as const;
-  for (const [stepId, source] of wanted) {
-    const step = lesson.tasks.find((task) => task.id === stepId)?.stageConfig;
-    check(
-      `L4 ${stepId} names whose eyes are testing`,
-      step?.mission === "new-eyes" && step.testSource === source && !!step.tray,
-      `mission ${step?.mission ?? "missing"}, source ${step?.testSource ?? "missing"}, tray ${step?.tray ?? "missing"}`,
-    );
-  }
+  const show = (o: Record<string, { m: number; t: number }>) => Object.entries(o).map(([g, v]) => `${g} ${v.m}/${v.t}`).join(", ");
+  const a = per("hatch-l6-case", "hatch-l6-case-tests");
+  check("My Hatch L6 style case: equal groups, boxy 2 of 4, round 4 of 4",
+    a.boxy?.m === 2 && a.boxy?.t === 4 && a["round head"]?.m === 4 && a["round head"]?.t === 4, show(a));
+  const b = per("hatch-l6-dash", "hatch-l6-dash-shown");
+  check("My Hatch L6 dashboard: hidden counts are boxy 2 of 2, round 2 of 4",
+    b.boxy?.m === 2 && b.boxy?.t === 2 && b["round head"]?.m === 2 && b["round head"]?.t === 4, show(b));
+  const c = per("hatch-l6-dash", "hatch-l6-dash-fresh");
+  check("My Hatch L6 dashboard recheck: equal groups of four, scores differ",
+    c.boxy?.t === 4 && c["round head"]?.t === 4 && c.boxy.m !== c["round head"].m, show(c));
+  const audit = PACKS["hatch-l6-audit"].cards;
+  check("My Hatch L6 audit tray: three of each style",
+    audit.filter((x) => x.kind === "boxy").length === 3 && audit.filter((x) => x.kind === "round head").length === 3, `${audit.length} cards`);
+}
+
+// L7 (batch 4): a close match can be the wrong answer, and Something Else is
+// only what it was taught. Outcomes on the child's own Hatch are not authored;
+// these are the prepared set-pieces the boards show.
+{
+  const C4 = [...C2H, "else"];
+  const ask = (train: Example[], order: string[], c: PackCard) => classify(train, order, rasterize(c.doodle), K1)!;
+  const lab = exOf("hatch-l7-lab");
+  const g = Object.fromEntries(PACKS["hatch-l7-ghosts"].cards.map((c) => [c.id, { c, v: ask(lab, C2H, c) }]));
+  check("My Hatch L7 ghost tray: the mailbox is named Robot, and its bar reads close",
+    g["g7-mailbox"].v.classId === "robot" && matchWord(g["g7-mailbox"].v.confidence) !== "not close", `${g["g7-mailbox"].v.classId} ${matchWord(g["g7-mailbox"].v.confidence)}`);
+  check("My Hatch L7 ghost tray: the wrong mailbox reads CLOSER than the right robot (the bar is not truth)",
+    g["g7-mailbox"].v.confidence > g["g7-robot"].v.confidence && g["g7-robot"].v.classId === "robot", `${g["g7-mailbox"].v.confidence.toFixed(2)} vs ${g["g7-robot"].v.confidence.toFixed(2)}`);
+  check("My Hatch L7 ghost tray: the rocket, donut and robot are named right",
+    ["g7-rocket", "g7-donut", "g7-robot"].every((id) => g[id].v.classId === g[id].c.classId), "3 of 3");
+  check("My Hatch L7 ghost tray: exactly one card is tagged unclear (nobody can name it)",
+    PACKS["hatch-l7-ghosts"].cards.filter((c) => c.tag === "unclear").length === 1, "the scribble");
+  const prac = PACKS["hatch-l7-else-practice"].cards;
+  const before = exOf("hatch-l7-else-practice");
+  const after = prac.map((c) => packExample(c.tag === "misfiled" ? { ...c, classId: "robot" } : c));
+  const [robot, other] = PACKS["hatch-l7-else-check"].cards;
+  check("My Hatch L7 else repair: three clear robots are misfiled, the recheck robot reads Something Else",
+    prac.filter((c) => c.tag === "misfiled").length === 3 && ask(before, C4, robot).classId === "else", ask(before, C4, robot).classId);
+  check("My Hatch L7 else repair: after moving them back, the same robot reads Robot",
+    ask(after, C4, robot).classId === "robot", ask(after, C4, robot).classId);
+  check("My Hatch L7 else repair: the outside-object recheck is NOT promised fixed (it stays wrong)",
+    ask(after, C4, other).classId !== "else", `${other.kind} -> ${ask(after, C4, other).classId}`);
+  const crate = PACKS["hatch-l7-else-crate"].cards;
+  const vis = PACKS["hatch-l7-visitors"].cards;
+  check("My Hatch L7 my project: four Something Else examples, none the same kind as a visitor object",
+    crate.length === 4 && crate.every((c) => c.classId === "else" && !vis.some((v) => v.kind === c.kind)), crate.map((c) => c.kind).join(", "));
+}
+
+// L8 (batch 4): the Ghost Map tray and its separately reserved fresh tray.
+{
+  const key = (c: PackCard) => Array.from(rasterize(c.doodle)).join(",");
+  const map = PACKS["hatch-l8-map"].cards, fresh = PACKS["hatch-l8-fresh"].cards;
+  const mix = (cs: PackCard[]) => ["rocket", "robot", "donut", "else"].map((k) => cs.filter((c) => c.classId === k).length).join("/");
+  check("My Hatch L8 trays: nine cards each, 2/2/2 plus three outside objects, same make-up",
+    map.length === 9 && mix(map) === "2/2/2/3" && mix(fresh) === mix(map), `${mix(map)} and ${mix(fresh)}`);
+  const mk = new Set(map.map(key));
+  check("My Hatch L8 fresh tray shares no drawing with the Ghost Map tray", fresh.every((c) => !mk.has(key(c))), "independent");
+  const lab = exOf("hatch-l7-lab");
+  const off = map.filter((c) => classify(lab, C2H, rasterize(c.doodle), K1)!.classId !== c.classId);
+  check("My Hatch L8 on a three-class Hatch every outside object lands off the diagonal",
+    map.filter((c) => c.classId === "else").every((c) => off.includes(c)), `${off.length} off-diagonal`);
+  const crate = PACKS["hatch-l8-crate"].cards;
+  check("My Hatch L8 repair crate: two prepared examples for each class and Something Else",
+    ["rocket", "robot", "donut", "else"].every((k) => crate.filter((c) => c.classId === k).length === 2), `${crate.length} cards`);
+}
+
+// L9 (batch 4): the capstone's prepared pieces.
+{
+  const key = (c: PackCard) => Array.from(rasterize(c.doodle)).join(",");
+  const C4 = [...C2H, "else"];
+  const tray = PACKS["hatch-l8-map"].cards;
+  const score = (train: Example[], order: string[]) => tray.filter((c) => classify(train, order, rasterize(c.doodle), K1)!.classId === c.classId).length;
+  const v2 = score(exOf("hatch-l7-lab"), C2H);
+  const v3 = score([...exOf("hatch-l7-lab"), ...exOf("hatch-l7-else-crate")], C4);
+  check("My Hatch L9 stale exhibit: version 2's report and version 3 on the same tray really differ",
+    v2 !== v3, `version 2: ${v2} of 9 · version 3: ${v3} of 9`);
+  const vis = PACKS["hatch-l9-visitors"].cards;
+  check("My Hatch L9 visitor practice: one rocket, one robot, one donut",
+    ["rocket", "robot", "donut"].every((k) => vis.filter((c) => c.classId === k).length === 1) && vis.length === 3, `${vis.length} cards`);
+  const chk = PACKS["hatch-l9-check"].cards;
+  const seen = new Set([...PACKS["hatch-l8-map"].cards, ...PACKS["hatch-l8-fresh"].cards].map(key));
+  check("My Hatch L9 exhibit tray: 2/2/2 plus three outside objects, no drawing shared with the L8 trays",
+    ["rocket", "robot", "donut"].every((k) => chk.filter((c) => c.classId === k).length === 2) && chk.filter((c) => c.classId === "else").length === 3 && chk.every((c) => !seen.has(key(c))), `${chk.length} cards`);
+  const crate = PACKS["hatch-l9-crate"].cards;
+  check("My Hatch L9 change examples: two per name, none a copy of an exhibit-tray drawing",
+    ["rocket", "robot", "donut", "else"].every((k) => crate.filter((c) => c.classId === k).length === 2) && crate.every((c) => !chk.some((x) => key(x) === key(c))), `${crate.length} cards`);
 }
 
 // The designed pair. rocket vs robot must be the confusable one and donut the

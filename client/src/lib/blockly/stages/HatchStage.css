@@ -1,0 +1,133 @@
+/* My Hatch boards (HatchStage.tsx). Grades 3-5: calm violet workshop, cards
+   on white paper like the trainer bench, one clear primary action at a time. */
+.hb-root { position: absolute; inset: 0; overflow: hidden; background: #f3f0fb; color: #2b2546; font-size: 15px; }
+.hb-board { height: 100%; display: flex; flex-direction: column; max-width: 1080px; margin: 0 auto; padding: 14px 16px 0; box-sizing: border-box; }
+.hb-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-right: 60px; /* clears the board-key button (TeacherKeyFab, top right) */ }
+.hb-top h2 { margin: 0; font-size: 21px; font-weight: 800; color: #2b2546; }
+.hb-who-big { display: inline-block; margin-top: 3px; font-size: 13px; font-weight: 700; color: #6d4bc4; background: #ece4ff; border-radius: 999px; padding: 2px 10px; }
+.hb-phases { display: flex; gap: 6px; list-style: none; margin: 0; padding: 0; }
+.hb-phases li { font-size: 12.5px; font-weight: 800; padding: 4px 11px; border-radius: 999px; background: #e7e2f5; color: #7b739b; }
+.hb-phases li.is-on { background: #7c3aed; color: #fff; }
+.hb-phases li.is-done { background: #d9f2e1; color: #166534; }
+.hb-body { flex: 1; min-height: 0; overflow-y: auto; scroll-padding: 16px; display: flex; flex-direction: column; gap: 12px; padding: 12px 0 14px; }
+/* Solid, not a fade: a fade let notes and buttons show through behind the footer text. */
+
+.hb-split { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-start; }
+.hb-split > * { flex: 1 1 280px; min-width: 0; }
+.hb-col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.hb-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.hb-row.is-tight { gap: 4px; }
+
+.hb-panel, .hb-shelf, .hb-report { background: #fff; border: 2px solid #e2dbf3; border-radius: 14px; padding: 12px; box-sizing: border-box; }
+.hb-panel h3 { margin: 0 0 8px; font-size: 16px; font-weight: 800; }
+.hb-panel.is-recovery { border-color: #f0b46b; background: #fffaf2; }
+.hb-shelf header, .hb-report header { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 8px; font-size: 14px; }
+.hb-who { font-size: 12px; font-weight: 700; color: #7b739b; }
+.hb-cards { display: flex; flex-wrap: wrap; gap: 8px; }
+.hb-card { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px; border-radius: 12px; border: 2px solid #eee8fb; background: #fcfbff; font: inherit; color: inherit; }
+button.hb-card { cursor: pointer; }
+.hb-card.is-selected, .hb-card[aria-pressed="true"] { border-color: #7c3aed; background: #f3ecff; }
+.hb-card.is-focus { border-color: #7c3aed; }
+.hb-card-name { font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+.hb-thumb { display: block; border-radius: 9px; border: 2px solid #e6e0f4; background: #fff; image-rendering: pixelated; }
+.hb-badge { font-size: 11px; font-weight: 800; border-radius: 999px; padding: 1px 8px; background: #ece4ff; color: #5b21b6; }
+.hb-badge.is-warn { background: #ffedd5; color: #9a3412; }
+.hb-badge.is-ok { background: #dcfce7; color: #166534; }
+.hb-badge.is-focus { background: #7c3aed; color: #fff; }
+.hb-empty { margin: 4px 0; color: #7b739b; }
+
+.hb-label { font-size: 13.5px; font-weight: 800; color: #4b4470; }
+.hb-hint { margin: 2px 0; font-size: 13.5px; color: #5d5680; }
+.hb-choice { border: 2px solid #ddd5f1; background: #fff; border-radius: 10px; padding: 7px 11px; font: inherit; font-weight: 700; font-size: 14px; color: #2b2546; cursor: pointer; min-height: 40px; }
+.hb-choice[aria-pressed="true"] { border-color: #7c3aed; background: #f1e8ff; color: #4c1d95; }
+.hb-choice[data-verdict="correct"] { border-color: #16803d; background: #e3f7e9; color: #14532d; }
+.hb-choice[data-verdict="wrong"] { border-color: #b45309; background: #fff2dc; color: #78350f; }
+.hb-choice:disabled { opacity: .7; cursor: default; }
+/* Reserved for ✓ / ↺ whether or not one shows, so selecting never resizes. */
+.hb-mark { display: inline-block; width: 1.2em; text-align: right; }
+.hb-reason { border: 2px dashed #c9bdf0; background: #faf7ff; border-radius: 10px; padding: 6px 10px; font: inherit; font-size: 13.5px; font-weight: 700; color: #4c1d95; cursor: pointer; }
+.hb-reason:disabled { opacity: .5; cursor: default; }
+.hb-btn { border: 2px solid #c9bdf0; background: #fff; border-radius: 12px; padding: 8px 14px; font: inherit; font-weight: 800; color: #4c1d95; cursor: pointer; min-height: 42px; }
+.hb-btn.is-primary { border-color: transparent; color: #fff; background: linear-gradient(135deg, #8839ef, #c026d3); }
+.hb-btn:disabled { opacity: .45; cursor: default; }
+.hb-link { border: 0; background: none; padding: 4px 2px; font: inherit; font-weight: 800; color: #6d28d9; text-decoration: underline; cursor: pointer; }
+.hb-link:disabled { color: #8b86a4; text-decoration: none; cursor: default; }
+.hb-note { margin: 4px 0; padding: 8px 11px; border-radius: 10px; font-size: 14px; line-height: 1.35; }
+.hb-note.is-info { background: #f1ecff; color: #3b2a72; }
+.hb-note.is-ok { background: #e3f7e9; color: #14532d; }
+.hb-note.is-warn { background: #fff2dc; color: #78350f; }
+
+.hb-pad { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.hb-split > .hb-pad { flex: 0 0 auto; }
+.hb-teach { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.hb-version { font-weight: 800; color: #4b4470; }
+.hb-stale { color: #b45309; }
+
+.hb-compare { display: flex; gap: 12px; flex-wrap: wrap; }
+.hb-side { flex: 1 1 240px; background: #fff; border: 2px solid #e2dbf3; border-radius: 14px; padding: 12px; }
+.hb-side h3 { margin: 0 0 6px; font-size: 15px; }
+.hb-near { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: #6d4bc4; }
+
+.hb-rows { display: flex; flex-direction: column; gap: 6px; }
+.hb-runrow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 12px; background: #fcfbff; border: 2px solid #eee8fb; }
+.hb-runrow.is-focus { border-color: #7c3aed; background: #f7f3ff; }
+.hb-runrow.is-hidden-row { border-color: #f0b46b; background: #fffaf2; }
+.hb-score { margin: 2px 0; font-size: 18px; }
+.hb-claim { display: inline-block; margin: 4px 0; font-size: 12.5px; font-weight: 800; padding: 3px 10px; border-radius: 999px; }
+.hb-claim.is-fresh { background: #dcfce7; color: #166534; }
+.hb-claim.is-repair-check { background: #fef3c7; color: #92400e; }
+.hb-claim.is-descriptive { background: #e7e2f5; color: #4b4470; }
+.hb-mini { display: flex; flex-wrap: wrap; gap: 6px; }
+.hb-minirow { display: inline-flex; align-items: center; gap: 2px; padding: 2px 4px; border-radius: 8px; border: 2px solid #eee8fb; }
+.hb-minirow.is-ok { border-color: #86efac; }
+.hb-minirow.is-miss { border-color: #fdba74; }
+.hb-minirow.is-unclear { border-style: dashed; }
+.hb-claimbar { padding: 9px 12px; border-radius: 12px; background: #fff7e8; border: 2px solid #f6d6a8; font-size: 14.5px; }
+.hb-queue { display: flex; flex-direction: column; gap: 8px; }
+.hb-qcard { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; background: #fff; border: 2px solid #e2dbf3; border-radius: 14px; padding: 8px 10px; }
+.hb-qn { font-weight: 800; color: #7b739b; }
+
+@media (max-width: 720px) {
+  .hb-top h2 { font-size: 18px; }
+  .hb-split > * { flex-basis: 100%; }
+}
+
+/* L4 provenance: where a report drawing came from. */
+.hb-prov { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: #6d4bc4; }
+.hb-panel.is-claim h3 { color: #7a2e0e; }
+
+/* Batch 4 · L7 closeness bar: closeness to ONE example, never a percentage */
+.hb-close { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; color: #5d5680; }
+.hb-close-track { display: inline-block; width: 96px; height: 10px; border-radius: 999px; background: #ece7f8; overflow: hidden; }
+.hb-close-fill { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #a78bfa, #7c3aed); }
+
+/* Batch 4 · L8 Ghost Map grid: intended down the side, Hatch's answer across */
+.hb-grid-wrap { display: flex; flex-direction: column; gap: 6px; max-width: 100%; overflow-x: auto; }
+.hb-grid { border-collapse: separate; border-spacing: 4px; font-size: 13px; }
+.hb-grid th { font-weight: 800; color: #4b4470; text-align: left; padding: 2px 6px; white-space: nowrap; }
+.hb-grid td { width: 64px; height: 40px; text-align: center; border-radius: 10px; background: #f7f5fd; border: 2px solid #eee8fb; }
+.hb-grid td.is-diag { background: #ecfdf3; border-color: #bbf7d0; }
+.hb-grid td.is-off { background: #fff4e5; border-color: #f6c88f; }
+.hb-grid td.is-opened { box-shadow: inset 0 0 0 2px #7c3aed; }
+.hb-cell { width: 100%; height: 100%; min-height: 36px; border: 0; background: none; font: inherit; font-size: 16px; font-weight: 900; color: #2b2546; cursor: pointer; border-radius: 8px; }
+.hb-cell-zero { color: #b8b0d4; font-weight: 700; }
+.hb-cellshow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 12px; background: #fcfbff; border: 2px solid #eee8fb; }
+.hb-watch { margin: 6px 0 0; padding-left: 18px; font-weight: 700; }
+.hb-report-history-item { margin-top: 12px; }
+.hb-report-current .hb-watch, .hb-report-history-item .hb-watch { font-weight: 500; line-height: 1.35; }
+.hb-report-current .hb-watch strong, .hb-report-history-item .hb-watch strong { font-weight: 700; }
+.hb-exhibit .hb-watch { display: grid; gap: 5px; padding-left: 0; list-style: none; font-weight: 500; line-height: 1.35; }
+.hb-exhibit .hb-watch strong { font-weight: 700; }
+.hb-panel.is-dropped { opacity: 0.55; }
+
+/* Board status + standard nav (no board-owned footer; the rail nav is standard). */
+.hb-top-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.hb-saved { font-size: 12px; font-weight: 800; color: #1f7a3a; background: #e3f6e8; border-radius: 999px; padding: 4px 10px; white-space: nowrap; }
+/* Only where the rail's standard footer is hidden (same media rule as
+   index.css `.sprout-rail.focus-rail .focus-hide-ipad`). */
+.hb-touch-nav { display: none; }
+@media (pointer: coarse), (max-width: 1024px) {
+  .hb-touch-nav { display: flex; justify-content: flex-end; flex-shrink: 0; padding: 10px 2px 2px; }
+}
+.hb-std-pill { border: 0; border-radius: 999px; padding: 10px 22px; font-weight: 800; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; }
+.hb-std-pill[disabled] { cursor: not-allowed; }

@@ -16,82 +16,82 @@
       "n": 1,
       "title": "The Hatch",
       "concept": "Learning from Examples",
-      "summary": "A crate washes up behind the school. Inside is a bot with no rule slot at all. Every computer so far did exactly what it was told. Here is one that can only be shown.",
+      "summary": "A crate behind the school holds Hatch, a machine with no rule slot. You teach it with drawings and names, and begin My Hatch: your own cards, saved for every lesson.",
       "objectives": [
-        "Teach a machine by showing it examples",
-        "Read how sure it is, not just what it said",
-        "Find the example that caused a wrong answer",
-        "Fix a machine by fixing what you fed it"
+        "Make a teaching example: a drawing and its name",
+        "Predict, then read the closest example",
+        "Fix a wrong name and recheck with a control",
+        "Begin My Hatch and check one prediction"
       ],
       "status": "open",
       "projectId": "blip-l1-hatch"
     },
     {
       "n": 2,
-      "title": "Feed It Examples",
+      "title": "Build My Dataset",
       "concept": "Training Data",
-      "summary": "The town's sticker drop needs sorting: rockets, robots and donuts. Hatch knows none of them, so you build its whole world out of examples you choose and name yourself.",
+      "summary": "The town wants rockets, robots and donuts sorted. You decide which examples belong in My Hatch, set unclear ones aside with a reason, and spot copies that fake variety.",
       "objectives": [
-        "Build your own set of examples, three kinds deep",
-        "Put the right name on every example",
-        "Feed the tricky ones on purpose",
-        "Find a wrong name by the mistakes it causes"
+        "Name examples by what they show",
+        "Set aside unclear cards with a reason",
+        "Spot copies that fake variety",
+        "Grow My Hatch to two of each kind"
       ],
       "status": "open",
       "projectId": "blip-l2-feed-it"
     },
     {
       "n": 3,
-      "title": "Train It, Test It",
+      "title": "A Fair Test",
       "concept": "Testing and Accuracy",
-      "summary": "You think it learned. Today you find out, with a tray of cards it has never seen, and you make the score go up on purpose by feeding exactly the kind that is failing.",
+      "summary": "The first delivery needs a check. You reserve drawings Hatch never learned from, count every row, and keep a repair check apart from a fresh one.",
       "objectives": [
-        "Test a model on cards it has never seen",
-        "Read a score as a fraction of the tray",
-        "Find which kind is failing",
-        "Fix the failing kind and prove the score moved"
+        "Reserve test drawings outside teaching",
+        "Report matched out of tested, every row",
+        "Compare two versions on the same drawings",
+        "Keep repair checks and fresh checks apart"
       ],
       "status": "open",
       "projectId": "blip-l3-train-test"
     },
     {
       "n": 4,
-      "title": "The New-Eyes Test",
+      "title": "New Eyes",
       "concept": "New Eyes",
-      "summary": "Hatch aces cards drawn like its starter set. Then it meets drawings by people who draw nothing like you, and you find out whether it learned what a rocket is, or only what its starter rockets look like.",
+      "summary": "Will My Hatch work on somebody else's drawings? A partner draws, you test, you fix a missing style with a different example, and you claim only what you tested.",
       "objectives": [
-        "Predict a score before you measure it",
-        "Test on drawings by someone else",
-        "Tell learning apart from remembering",
-        "Fix a model with variety, not volume"
+        "Test My Hatch on drawings by other hands",
+        "Check where a test drawing came from",
+        "Add missing variety and recheck a control",
+        "Claim only what was tested"
       ],
       "status": "open",
       "projectId": "blip-l4-new-eyes"
     },
     {
       "n": 5,
-      "title": "Break It on Purpose",
+      "title": "Break and Repair",
       "concept": "Bad Data In, Bad Answers Out",
-      "summary": "Somebody put wrong cards in your crates overnight. You break a Hatch yourself, on purpose, so you can recognise it when it happens to you, and you follow every mistake back to the card that caused it.",
+      "summary": "How can bad examples change a model's answers? You break a practice copy on purpose, trace each wrong answer to its closest example, repair it, and show My Hatch never changed.",
       "objectives": [
-        "Break a model on purpose and predict how",
-        "Read an error pattern back to its cause",
-        "Tell a wrong label apart from junk",
-        "Repair a poisoned set without wrecking it"
+        "Experiment on a labelled practice copy",
+        "Trace a wrong answer to its closest example",
+        "Remove junk, then check a control",
+        "Report the same drawings three times"
       ],
       "status": "open",
       "projectId": "blip-l5-break-it"
     },
     {
       "n": 6,
-      "title": "The Unfair Machine",
+      "title": "Who Is Missing?",
       "concept": "Dataset Bias",
-      "summary": "A crewmate's robot sticker keeps reading as a rocket. Nobody was careless and nobody was unfair on purpose. Every shelf holds the same number of cards, so you look at which kinds are on them, and find who is missing.",
+      "summary": "Juno's boxy robots keep going to the wrong tray, and nobody meant it. You score each drawing style on its own, find who is missed, add what is missing, check every style again, and claim only what you tested.",
       "objectives": [
-        "Read a shelf census: how many, then which kinds",
-        "Predict who a model will get wrong before training",
-        "Fix unfairness by adding the kind that is missing",
-        "Follow the misses to a kind nobody drew"
+        "Score each style as matched out of tested",
+        "Find the poorly served style",
+        "Add a missing example and check both styles",
+        "Claim only what was tested"
       ],
       "status": "open",
       "projectId": "blip-l6-unfair"
@@ -99,13 +99,13 @@
     {
       "n": 7,
       "title": "Ghosts in Its Eyes",
-      "concept": "Confidence vs Correctness",
-      "summary": "A mailbox it has never seen comes back robot, very close. It has to answer, so it answers, and it sounds sure. Bright is not the same as right, and that check never retires.",
+      "concept": "Close Match vs Correct Name",
+      "summary": "A mailbox Hatch was never taught comes back Robot, a close match with the wrong name. You check answers without trusting the bar, keep a Ghost Journal of wrong names, and write down one honest limit.",
       "objectives": [
-        "Tell how sure it sounds apart from whether it is right",
-        "Keep a Ghost Journal of sure, wrong answers",
-        "Build a Something Else class",
-        "Check a chatbot's sure answers the same way"
+        "Tell a close match apart from a correct name",
+        "Keep a Ghost Journal of wrong names and why",
+        "Fix wrong Something Else labels and recheck",
+        "Write an honest limit from evidence"
       ],
       "status": "open",
       "projectId": "blip-l7-ghosts"
@@ -114,12 +114,12 @@
       "n": 8,
       "title": "The Ghost Map",
       "concept": "Error Analysis",
-      "summary": "Every mistake Hatch makes, on one grid. Find the worst pair, repair it, check the whole grid again, and write your Ghost Map before Drop Day.",
+      "summary": "Every result from My Hatch on one grid. Open each mistake, decide whether to repair it, and save a report for the version you have now, with watch-outs your evidence supports.",
       "objectives": [
-        "Build a confusion grid from real results",
-        "Find the worst pair on it",
-        "Repair that pair and measure the change",
-        "Write watch-out lines from evidence"
+        "Read a confusion grid built from your own run",
+        "Trace a mistake back to its drawings",
+        "Make a report for one version, tray and run",
+        "Write watch-outs your evidence supports"
       ],
       "status": "open",
       "projectId": "blip-l8-ghost-map"
@@ -128,12 +128,12 @@
       "n": 9,
       "title": "Drop Day",
       "concept": "All eight, together",
-      "summary": "Ship day. Visitors play with Hatch and try to fool it, and any ghost that shows up gets explained from your Ghost Map, not hidden. Works with a family member, or on your own.",
+      "summary": "Drop Day. A visitor tests My Hatch, you fix a stale practice exhibit, and you put together My Exhibit: the version on display, a report that matches it, the visitor test and an honest limit. Works with a partner, or on your own with labelled practice drawings.",
       "objectives": [
-        "Check a machine before you show it",
-        "Run the show and explain every mistake",
-        "Answer the questions visitors really ask",
-        "Present your Ghost Map"
+        "Give an honest demo with a named test",
+        "Test My Hatch with a visitor without teaching it",
+        "Match a report to the version on display",
+        "Put together My Exhibit with its limits"
       ],
       "status": "open",
       "projectId": "blip-l9-drop-day"

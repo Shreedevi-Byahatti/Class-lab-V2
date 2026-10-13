@@ -1,3 +1,4 @@
+import { currentlyComplete, registerLessonRevisions } from "@/lib/taskRevision";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { isCheckCleared, onQuizAnswer } from "@/lib/quizProgress";
 import { lazyRetry } from "@/lib/lazyRetry";
@@ -30,6 +31,7 @@ import type { BridgeConfig } from "@/lib/blockly/stages/BridgeStage";
 import type { CoordConfig } from "@/lib/blockly/stages/CoordStage";
 import { TrainerStage, resolveTrainerConfig, packPixels, type TrainerConfig } from "@/lib/blockly/stages/TrainerStage";
 import { DoodleStage } from "@/lib/blockly/stages/DoodleStage";
+import { HatchStage } from "@/lib/blockly/stages/HatchStage";
 import type { DoodleConfig } from "@/data/projects/schema";
 import { emptyLedger, type DoodleLedger } from "@/lib/doodle/types";
 import { isDoodleProject } from "@/lib/doodleWorld";
@@ -272,6 +274,11 @@ export function ProjectWorkspacePage() {
   const ensureProject = useStore((s) => s.ensureProject);
   const setCurrentTask = useStore((s) => s.setCurrentTask);
   const markTaskComplete = useStore((s) => s.markTaskComplete);
+  // Every completion path records a revised step's revision (store.ts
+  // markTaskComplete reads this registry; lib/taskRevision).
+  // Synchronous (useMemo, not useEffect): quizKey reads this registry while
+  // the child panels RENDER, which is before any parent effect runs.
+  useMemo(() => { if (lesson) registerLessonRevisions(projectId, lesson.tasks); }, [lesson, projectId]);
   const unmarkTaskComplete = useStore((s) => s.unmarkTaskComplete);
   // A saved quick-check answer re-renders the workspace, so every completing
   // path below reads the gate fresh (see schema.ts quickCheck).
@@ -533,8 +540,9 @@ export function ProjectWorkspacePage() {
         const storedTaskId = useStore.getState().projects[projectId]?.currentTaskId;
         const storedStillExists = !!storedTaskId && l.tasks.some((t) => t.id === storedTaskId);
         if (!storedStillExists && l.tasks[0]) {
-          const doneIds = useStore.getState().projects[projectId]?.completedTaskIds ?? [];
-          const resume = l.tasks.find((t) => !doneIds.includes(t.id)) ?? l.tasks[0];
+          const ps0 = useStore.getState().projects[projectId];
+          const doneNow = currentlyComplete(ps0?.completedTaskIds, ps0?.taskRevisions, l.tasks);
+          const resume = l.tasks.find((t) => !doneNow.has(t.id)) ?? l.tasks[0];
           if (storedTaskId) console.warn(`[lesson] stored step "${storedTaskId}" no longer exists; resuming at "${resume.id}"`);
           setCurrentTask(projectId, resume.id);
           startTimer(projectId, resume.id);
@@ -801,7 +809,7 @@ export function ProjectWorkspacePage() {
     if (lesson?.strictOrder && isStudentSession()) {
       const st = useStore.getState().projects[projectId];
       const answered = (tid: string, i: number) => !!getStrictQuizAnswer(strictQuizKey(projectId, tid, i));
-      if (!canOpenStep(lesson.tasks, taskId, new Set(st?.completedTaskIds ?? []), new Set(st?.wonTaskIds ?? []), answered)) return false;
+      if (!canOpenStep(lesson.tasks, taskId, currentlyComplete(st?.completedTaskIds, st?.taskRevisions, lesson.tasks), new Set(st?.wonTaskIds ?? []), answered)) return false;
     }
     // Stop previous timer, start this one's
     if (project?.currentTaskId && project.currentTaskId !== taskId) {
@@ -2604,6 +2612,28 @@ export function ProjectWorkspacePage() {
             onLedger={(next) => useStore.getState().doodleApply(projectId, () => next)}
             taskId={mathBoardTask?.id ?? ""}
             goal={mathBoardTask?.instructions}
+            onValidityChange={(valid) => {
+              const taskId = mathBoardTask?.id ?? "";
+              setDoodleValidity(previous => previous?.taskId === taskId && previous.valid === valid ? previous : {taskId, valid});
+            }}
+            onWin={handleMazeWin}
+            onAdvance={() => {
+              const idx = lesson.tasks.findIndex((t) => t.id === mathBoardTask?.id);
+              const nextT = lesson.tasks[idx + 1];
+              if (nextT) selectTask(nextT.id);
+            }}
+          />
+        ) : isTrainerStage && trainerCfg?.owned ? (
+          // The My Hatch boards (M7 L1-L3): the child's OWNED ledger, never
+          // bench state re-seeded per mount. Validity is reported live, like
+          // the doodle board, so a revised step re-locks both forward doors.
+          <HatchStage
+            key={mathBoardTask?.id ?? "hatch-board"}
+            ref={mazeStageRef}
+            board={trainerCfg.owned}
+            classes={trainerCfg.classes}
+            lessonId={projectId}
+            taskId={mathBoardTask?.id ?? ""}
             onValidityChange={(valid) => {
               const taskId = mathBoardTask?.id ?? "";
               setDoodleValidity(previous => previous?.taskId === taskId && previous.valid === valid ? previous : {taskId, valid});

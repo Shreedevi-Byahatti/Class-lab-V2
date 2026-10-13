@@ -105,6 +105,9 @@ export type TrainerGates = {
 };
 export type TrainerConfig = {
   mode?: "train" | "game";
+  /** A My Hatch board (HatchStage.tsx). The workspace mounts HatchStage
+   *  instead of this bench when it is set; nothing here reads it. */
+  owned?: import("@/lib/hatch/types").HatchBoardId;
   /** L7's Ghost Journal (game mode only). Each call on the belt prints its
    *  match word, the child's mark is logged beside it, and a WRONG call whose
    *  word still says close or very close is named a ghost. The journal is
@@ -1912,6 +1915,18 @@ export function TrainerScene({ config, onWin, onAdvance, onDrawing, onTrayScore,
                   <div className="rounded-xl px-3 py-2 flex flex-col gap-1" style={{ background: "#f3ecff", border: "1px solid #ddc9f6" }}>
                     <span className="text-[13px] font-extrabold" style={{ color: "#8839ef" }}>
                       👆 Which card has the WEAKEST match word? Read the word under each card, then tap that one.
+                    </span>
+                    {wallNote && (
+                      <span className="text-[12.5px] font-bold" style={{ color: "#b45309" }}>{wallNote}</span>
+                    )}
+                  </div>
+                )}
+                {/* The bright-miss read had its taps counted against the 3★ bar
+                    but no prompt, so a wrong tap cost a star in silence. */}
+                {gates.readWallWrong && trayDone && !wallWrongOk && wrongOnes.length > 0 && (
+                  <div className="rounded-xl px-3 py-2 flex flex-col gap-1" style={{ background: "#f3ecff", border: "1px solid #ddc9f6" }}>
+                    <span className="text-[13px] font-extrabold" style={{ color: "#8839ef" }}>
+                      👆 Which ✗ card has the BRIGHTEST match word? A strong match can still be wrong. Tap that one.
                     </span>
                     {wallNote && (
                       <span className="text-[12.5px] font-bold" style={{ color: "#b45309" }}>{wallNote}</span>
