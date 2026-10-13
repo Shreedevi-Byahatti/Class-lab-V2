@@ -27,18 +27,21 @@ export const STEP_META: Record<string, { emoji: string; label: string; color: st
 /** One row of the whole-lesson step list. White card; per-step icon + category
  *  + a 3-state XP pill (earned green · active blue · locked/pending gray).
  *  Lessons whose tasks carry no stepType (e.g. Robo) fall back to a numbered badge. */
-export function StepListCard({ task, index, currentIdx, done, onPick }: {
+export function StepListCard({ task, index, currentIdx, done, onPick, noXp }: {
   task: LessonTask;
   index: number;
   currentIdx: number;
   done: boolean;
+  /** Module 8 batch 8.1 simulation preview: no XP is paid and no step locks,
+   *  so the pill says so instead of promising XP behind a padlock. */
+  noXp?: boolean;
   /** Called on tap; the caller selects the step (if not current) and closes its list. */
   onPick: () => void;
 }) {
   const st = (task as { stepType?: string }).stepType;
   const m = STEP_META[st ?? "teach"] ?? STEP_META.teach;
   const cur = index === currentIdx;
-  const locked = !done && index > currentIdx;
+  const locked = !noXp && !done && index > currentIdx;
   const qCount = st === "checkpoint"
     ? ((task as { theory?: { beats?: { type?: string; options?: unknown[] }[] } }).theory?.beats ?? []).filter((b) => b.type === "question" || Array.isArray(b.options)).length
     : 0;
@@ -77,7 +80,7 @@ export function StepListCard({ task, index, currentIdx, done, onPick }: {
           borderColor: done ? "#bbf7d0" : cur ? "#bfdbfe" : "#eaeaef",
         }}
       >
-        {done ? `✓ ${xp} XP` : cur ? `+${xp} XP` : `🔒 ${xp} XP`}
+        {noXp ? "no XP" : done ? `✓ ${xp} XP` : cur ? `+${xp} XP` : `🔒 ${xp} XP`}
       </span>
     </button>
   );

@@ -1,0 +1,42 @@
+/* Module 8 Studio boards (BuddyStage.tsx), on top of the My Hatch board kit
+   (HatchStage.css). The buddy's voice is teal; the learner's is violet; the
+   SIMULATION badge is amber and sits on every reply. */
+.vb-preview { margin: 0; padding: 7px 11px; border-radius: 10px; border: 1.5px dashed #d97706; background: #fffbeb; color: #78350f; font-size: 13px; line-height: 1.35; }
+.vb-sim { display: inline-block; font-size: 11px; font-weight: 900; letter-spacing: .06em; color: #7c2d12; background: #fed7aa; border: 1.5px solid #ea580c; border-radius: 6px; padding: 1px 7px; }
+.vb-done { font-size: 12.5px; font-weight: 800; color: #166534; background: #dcfce7; border-radius: 999px; padding: 4px 11px; }
+.vb-chip { display: inline-block; margin-left: 6px; font-size: 11.5px; font-weight: 800; color: #4c1d95; background: #ede9fe; border-radius: 999px; padding: 1px 8px; vertical-align: middle; }
+
+.vb-bubble { max-width: 640px; border-radius: 14px; padding: 8px 12px 9px; margin: 6px 0; border: 2px solid; box-sizing: border-box; }
+.vb-bubble p { margin: 2px 0 0; font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
+.vb-bubble.is-learner { background: #f5f0ff; border-color: #d9ccfb; margin-right: auto; }
+.vb-bubble.is-buddy { background: #effaf8; border-color: #a7e3d8; margin-left: 18px; }
+.vb-who { font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: .05em; color: #6b6488; }
+.vb-bubble.is-buddy .vb-who { color: #0f766e; }
+.vb-bubble-meta { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.vb-bubble-meta .vb-chip { margin-left: 0; }
+
+.vb-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 6px; }
+.vb-side { border: 2px solid #eee8fb; border-radius: 12px; padding: 8px 10px; background: #fcfbff; min-width: 0; }
+.vb-side h4 { margin: 0 0 4px; font-size: 15px; font-weight: 800; }
+.vb-side .vb-bubble { margin-left: 0; }
+@media (max-width: 760px) { .vb-pair { grid-template-columns: 1fr; } }
+
+.vb-job { margin: 2px 0 6px; font-size: 14px; color: #3b2a72; }
+.vb-job span { font-weight: 800; color: #6d4bc4; margin-right: 4px; }
+.vb-run { margin-top: 10px; padding-top: 10px; border-top: 2px dashed #e2dbf3; }
+.vb-history { margin: 8px 0 0; padding-left: 20px; font-size: 13.5px; color: #4a4466; }
+.vb-wrap { flex-wrap: wrap; }
+
+.vb-field { display: flex; flex-direction: column; gap: 4px; margin: 8px 0; font-size: 13px; font-weight: 700; color: #4a4466; }
+.vb-field input { font: inherit; font-size: 15px; font-weight: 500; color: #2b2546; background: #ffffff; padding: 9px 11px; border: 2px solid #a78bfa; border-radius: 10px; min-height: 42px; box-sizing: border-box; width: 100%; }
+.vb-field input:focus { outline: 3px solid #c4b5fd; outline-offset: 1px; }
+/* index.css themes every text input dark with !important; a board field on
+   white paper must stay a white field with a visible edge. */
+.vb-root .vb-field input.vb-input { background-color: #ffffff !important; color: #2b2546 !important; border: 2px solid #a78bfa !important; }
+.vb-frame { border: 1.5px dashed #a78bfa; background: #faf7ff; color: #5b21b6; border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; min-height: 36px; }
+.vb-chat { display: flex; flex-direction: column; max-height: 300px; overflow-y: auto; padding-right: 4px; }
+.vb-continue-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.vb-continue { background: #ede9fe; color: #4c1d95; }
+/* Touch / narrow: the board's own touch-nav pill is the forward control
+   (HatchStage.css), so the in-board "Continue the preview" row would repeat it. */
+@media (pointer: coarse), (max-width: 1024px) { .vb-continue-row { display: none; } }

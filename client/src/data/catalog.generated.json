@@ -1349,6 +1349,24 @@
       ]
     },
     {
+      "id": "voice-l1-hatchs-voice",
+      "title": "Lesson 1 · Hatch's Voice",
+      "subtitle": "Hatch has a second machine that writes words. Design a study buddy for a classmate, and find out how a talking AI is different from the picture model.",
+      "ageBand": "3-5",
+      "estimatedMinutes": 45,
+      "thumbnail": "/tiny/voice/voice-socket.svg",
+      "stage": "trainer",
+      "sidebarMode": "stepFocus",
+      "status": "draft",
+      "taskCount": 9,
+      "concepts": [
+        "model-vs-prompt",
+        "system-prompt",
+        "text-models"
+      ],
+      "memberships": []
+    },
+    {
       "id": "linear-plans-g8",
       "title": "Two Plans, One Choice",
       "subtitle": "Read a linear relationship four ways: story, table, graph and equation, then use it to choose.",
@@ -2661,6 +2679,11 @@
       "category": "math",
       "level": "intermediate"
     },
+    "system-prompt": {
+      "title": "System Prompt",
+      "category": "gen-ai",
+      "level": "basic"
+    },
     "teaching-example": {
       "title": "A Teaching Example",
       "category": "ml-basics",
@@ -2675,6 +2698,11 @@
       "title": "Testing Basics",
       "category": "engineering",
       "level": "intermediate"
+    },
+    "text-models": {
+      "title": "Text Models (LLMs)",
+      "category": "gen-ai",
+      "level": "basic"
     },
     "theoretical-probability": {
       "title": "Theoretical Probability",

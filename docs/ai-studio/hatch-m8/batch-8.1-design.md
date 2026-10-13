@@ -1,0 +1,134 @@
+# Batch 8.1 design: M8 L1 "Hatch's Voice" as a developer-only preview
+
+Written 2026-10-14, before code, after Codex passed batch 8.0 Gate C. Scope
+source: `step-by-step.md` Part B "M8 L1" and Part D row 8.1: "L1 as a ⟲R2
+developer-only preview on simulation: no child completion, rewards or
+publish".
+
+**8.1 is not learner-ready.** Every buddy reply is the fake provider's,
+badged SIMULATION. Nothing in the lesson counts as progress, XP, a reward or
+a recap claim. Provider, moderation, caps, recordings and paintings are 8.2
+decisions.
+
+## Confidence block
+
+**Verified (source):**
+- `status: "draft"` blocks students in the client only (`lib/catalog.ts:100-111`
+  `isStudentVisible`; `ProjectWorkspacePage.tsx:207`). There is no server twin.
+- A lesson outside every module is not listed in any catalog (memberships come
+  from `client/src/data/modules`).
+- Steps lock only in strict order for students (`SproutSidebar.tsx:244-246`
+  `strict = lesson.strictOrder && isStudentSession()`).
+- Completion and XP pass through `markTaskComplete`, `markProjectComplete`,
+  `markTaskWon` and `awardXp` (`store.ts:768, 1300, 1600, 1768`). Quiz XP calls
+  `awardXp` directly (`ConceptBeats.tsx:311`, `LabConceptsPanel.tsx:762,1508`,
+  `QuizModal.tsx:43`).
+- The buddy routes need a student play token (`api/_routes/buddy.routes.ts`);
+  `/api` is proxied to the local api in the vite dev server.
+- The fake provider is deterministic (`api/_buddy/provider.ts` `simulatedReply`).
+
+**Inferred:** a module-level "simulation preview" flag in the store, set by the
+workspace while the lesson is open, catches every XP path, including quiz XP
+that carries no project id.
+
+**Guessing:** none needed for 8.1.
+
+## Decisions
+
+1. **Developer-only.** `voice-l1-hatchs-voice` has `status: "draft"` and belongs
+   to no module, so no catalog lists it. Teachers and developers open it by URL. A student
+   session may open it **only in a dev build** (`import.meta.env.DEV`, compiled
+   out of production) and only because it carries `preview: "simulation"`; that
+   is how the owned board reaches the student-only buddy route locally.
+2. **Nothing counts.** A new lesson field `preview: "simulation"`. While such a
+   lesson is open, the store's `markTaskComplete`, `markProjectComplete`,
+   `markTaskWon`, `unlockConcepts` and `awardXp` do nothing. A banner on every step says
+   so. `strictOrder` is off, so every step stays reachable without a
+   completion record. The rail's forward door on a board follows the board's
+   own validity.
+3. **Prepared replies are generated, not written.** R1, R2, R3 and R3a-c come
+   from the server's own `simulatedReply` (fake-buddy-1) run on the 8.0 practice
+   cards, by `scripts/buddy-sim-fixtures.ts`, into
+   `client/src/data/buddy/voice-l1-sim.json`. An api test fails if the file
+   drifts from the provider. Each carries `mode: "simulation"` and a behaviour
+   key (`answered` / `asked` / `hinted`) computed by the script, so the child's
+   judgement is checked against what the reply actually does. In 8.2 the same
+   ids become real recordings with keys written before capture.
+4. **Prepared-board outcomes stay on the device** (`classlab.voice.v1` in
+   localStorage, like saved quiz answers). They are option ids only, never child
+   text. In 8.2 they move to server facts when completion becomes real.
+5. **Meet My Buddy uses the real 8.0 routes**: `GET /state`, `POST /card` and
+   `POST /turn` with one idempotency key per child action. Its reply shows mode,
+   card revision and status. Every D3 state has its own copy: off-topic
+   redirect, personal-detail refusal, harm, distress help path, unavailable
+   with a retry on the same key, and the cap. **The step never completes in
+   simulation.** It says so and offers "Continue the preview".
+6. **Art.** No paid generation in 8.1. The three story slides, the payoff and
+   the recap are **coded SVG illustrations** (`client/public/tiny/voice/*.svg`)
+   and coded diagrams. Painted scenes (the plan's "Voice socket opening") are an
+   8.2 decision with a cost estimate.
+
+## What is deliberately not in 8.1
+
+Real recordings (R1-R3c), live provider, real moderation, D5 caps, the daily
+retention job, teacher view, L2+, and any child-facing publish.
+
+## Built and verified (2026-10-14)
+
+**What exists:** `client/src/data/projects/voice-l1-hatchs-voice.json` with 9 steps (42 min):
+- the solo unplugged "Guess the Next Word";
+- "Eye or Voice?" (5 beats);
+- the **Two Ways to Help** board;
+- Crew Check (Q1-Q3);
+- "Ask, Then Wait" (4 beats);
+- the **Fix the Buddy's Job** board (the debug step);
+- the **Meet My Buddy** board (owned, real routes);
+- Ready to Explain (Q4-Q8);
+- an illustrated recap that reads the buddy from the server.
+
+Supporting pieces:
+- 3 coded story slides and a payoff still (`client/public/tiny/voice/*.svg`);
+- 16 coded diagrams (`VoiceDiagrams.tsx`);
+- `BuddyStage.tsx`;
+- the store's simulation-preview guard;
+- the rail showing "no XP" with no padlocks;
+- a banner on every step.
+
+**Gates:**
+- `pnpm typecheck`, `pnpm build`;
+- `pnpm validate:lessons`: 64 projects. The preview is enrolled in ALL five quality gates (titles, pacing, assessment, vocab, format) as its own cohort, and the new simulation-preview rule passes;
+- `pnpm test:client` 269/269;
+- api tests 119/119, including the fixture drift test and the option-list drift test;
+- the ESM import check and `tsc nodenext`.
+
+**Played** (`scripts/voice-playtest.mjs`, real Chromium, staging students through the local api on staging Supabase, fake provider, AI keys blank): **102/102** at 1366x768 mouse and 1180x820 touch, plus the dev-sandbox check. Evidence: `~/Downloads/hatch-m8-8.1-evidence/`, numbered per viewport. It covers:
+- every story slide (pictures load) and every teaching beat (counted against the JSON);
+- **Two Ways to Help:** the wrong buddy and a wrong reason, then the correct ones; the card draft; the rail's forward door; a reload keeps the picks.
+- **Fix the Buddy's Job:** a wrong first verdict; a rerun judged wrongly by the job instead of the reply, then correctly; a second repair kept as history; a reload keeps both.
+- **Meet My Buddy:**
+  - private details in the card wording are refused;
+  - the card saves as revision 1, and saving it unchanged mints nothing;
+  - an off-topic question is redirected;
+  - a network failure keeps the question and offers a retry on the SAME key, then the retry gets a SIMULATION reply with its card revision;
+  - a question sent from an older second tab gets "chat changed";
+  - a reload brings back the card and both answered questions;
+  - distress gets the help path and the chat stops;
+  - the step never completes.
+- **Both quizzes:** wrong first, then right, with per-option feedback.
+- **Recap:** reads card revision 1 and says "Not counted"; no line for home.
+- **Nothing counted:** XP +0, 0 completions, 0 wins, no project completion, no concept unlocks.
+- **A non-student session:** Meet My Buddy explains that it needs a student session and shows no chat.
+
+**Reviewed by eye** at both sizes (contact sheets): fixed a false quiz-board distractor ("shorter": Buddy B's reply is longer), the "Two machines" labels colliding, the paper caption overflowing, the "You can now" overflow, the grey theme-forced inputs and the banner overlapping a tab.
+
+## Not done, or not proven, in 8.1
+
+- **Replies are SIMULATION, not recordings.** R1-R3c are generated from the fake provider; real captures, the provider (D1), moderation (D3), caps (D5) and the daily retention job are 8.2.
+- **Art is coded SVG**, not painted. A painted "Voice socket" scene needs a yes and a cost estimate.
+- **Prepared-board picks live on the device only** (localStorage), like quiz answers.
+- **Not exercised through the UI:** `BUDDY_OFF` (proven on the deployed staging route in 8.0), the 429 cap, a refused OUTPUT, and a provider timeout (the fake provider has no runtime switch for these).
+- **Student access exists only in a dev build.** A teacher can open the draft by URL in any build (it is listed nowhere); a student cannot outside dev. If this branch ever merges, the lesson stays unlisted and student-blocked, and every step still counts nothing.
+- Not tested: a real iPad, Safari, classroom timing, cross-device saving.
+- Staging rows: classes "M8 8.1 L1 preview (delete me)" (test students and their buddy rows).
+
+**Not learner-ready. Not live-AI certified.**

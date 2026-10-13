@@ -16,7 +16,7 @@
  * Also emits non-blocking WARNINGS for things that aren't structural errors but are
  * almost always mistakes: a project id that doesn't match its filename/registry slug.
  */
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 
@@ -39,6 +39,7 @@ function readDiagramKeys(root: string): Set<string> {
     "client/src/components/concepts/ProbabilityDiagrams.tsx",
     "client/src/components/concepts/BlipDiagrams.tsx",
     "client/src/components/concepts/HatchDiagrams.tsx",
+    "client/src/components/concepts/VoiceDiagrams.tsx",
     "client/src/components/concepts/LinearDiagrams.tsx",
     "client/src/components/concepts/DoodleDiagrams.tsx",
   "client/src/components/concepts/DoodleStoryDiagrams.tsx",
@@ -209,6 +210,35 @@ function main(): number {
     }
   }
 
+  // ---- Module 8 batch 8.1: a simulation preview stays developer-only (HARD error) ----
+  // `preview: "simulation"` turns off completion and XP; it must never ship to
+  // a child. So: draft only, named in SIMULATION_PREVIEW_LESSONS (the dev-build
+  // student allowance reads that list), and in no module. A Studio board
+  // (`stageConfig.buddy`) appears only in such a lesson until 8.2 certifies it.
+  {
+    const boardsSrc = readFileSync(resolve(HERE, "../client/src/lib/buddy/boards.ts"), "utf8");
+    const listed = new Set([...(/SIMULATION_PREVIEW_LESSONS[^=]*=\s*new Set\(\[([^\]]*)\]/.exec(boardsSrc)?.[1] ?? "").matchAll(/"([^"]+)"/g)].map((m) => m[1]));
+    const modulesDir = resolve(HERE, "../client/src/data/modules");
+    const moduleText = existsSync(modulesDir) ? readdirSync(modulesDir).filter((f) => f.endsWith(".json")).map((f) => readFileSync(resolve(modulesDir, f), "utf8")).join("\n") : "";
+    const problems: string[] = [];
+    for (const slug of slugs) {
+      const l = readJson(resolve(PROJECTS_DIR, `${slug}.json`)) as { preview?: string; status?: string; tasks?: { id: string; stageConfig?: { buddy?: string } }[] };
+      const boards = (l.tasks ?? []).filter((t) => t.stageConfig?.buddy).map((t) => t.id);
+      if (l.preview === "simulation") {
+        if (l.status !== "draft") problems.push(`${slug}: preview "simulation" needs status "draft" (is ${l.status ?? "published"})`);
+        if (!listed.has(slug)) problems.push(`${slug}: preview lesson missing from SIMULATION_PREVIEW_LESSONS (client/src/lib/buddy/boards.ts)`);
+        if (moduleText.includes(`"${slug}"`)) problems.push(`${slug}: a simulation preview must not be in any module`);
+      } else if (boards.length) problems.push(`${slug}: Module 8 Studio boards (${boards.join(", ")}) outside a simulation preview`);
+    }
+    for (const id of listed) if (!slugs.includes(id)) problems.push(`SIMULATION_PREVIEW_LESSONS names ${id}, which is not in index.json`);
+    if (problems.length) {
+      console.log(`${RED("✗")} simulation preview rules:`);
+      for (const p of problems) console.log(`    · ${p}`);
+      console.log("");
+      errorCount++;
+    }
+  }
+
   // ---- no em-dashes in anything a child reads, EVERYWHERE (HARD error) ----
   // The copy convention (no em-dashes in kid copy) was enforced on lesson JSON
   // and then leaked through the same door the name did: strings rendered from
@@ -237,6 +267,9 @@ function main(): number {
       "client/src/lib/blockly/stages/HatchStage.tsx",
       "client/src/components/concepts/HatchDiagrams.tsx",
       "client/src/components/workspace/SproutSidebar.tsx",
+      "client/src/data/projects/voice-l1-hatchs-voice-slides.ts",
+      "client/src/lib/blockly/stages/BuddyStage.tsx",
+      "client/src/components/concepts/VoiceDiagrams.tsx",
       "client/src/pages/ProjectWorkspacePage.tsx",
     ];
     const dashes: string[] = [];

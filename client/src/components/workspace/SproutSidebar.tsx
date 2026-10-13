@@ -261,6 +261,7 @@ export function SproutSidebar({
         index={i}
         currentIdx={currentIdx}
         done={completed.has(t.id)}
+        noXp={(lesson as { preview?: string }).preview === "simulation"}
         onPick={() => { if (i !== currentIdx && canReach(i)) onSelectTask(t.id); onPick?.(); }}
       />
     ));
@@ -407,7 +408,7 @@ export function SproutSidebar({
               const m = STEP_META[st ?? "teach"] ?? STEP_META.teach;
               const done = completed.has(t.id);
               const cur = i === currentIdx;
-              const locked = !done && !cur;
+              const locked = !done && !cur && (lesson as { preview?: string }).preview !== "simulation";
               return (
                 <button
                   key={t.id}
@@ -1031,7 +1032,9 @@ export function SproutSidebar({
               // the step is waiting for is a CHECKED one.
               live: "Check a drawing first",
             };
-            const lockedLabel = currentTask.stageType === "trainer"
+            const lockedLabel = (lesson as { preview?: string }).preview === "simulation" && currentTask.stageType === "trainer"
+              ? "Simulation never finishes this step"
+              : currentTask.stageType === "trainer"
               ? "Finish the training first"
               : currentTask.stageType === "doodle" ? (doodleLocked[mode ?? ""] ?? "Finish the activity first")
               : currentTask.stageType === "world" ? (worldLocked[mode ?? ""] ?? "Run your program first")
@@ -1042,7 +1045,10 @@ export function SproutSidebar({
             // they keep the old earned-credit behaviour.
             const currentDoodleValid = (currentTask.stageType === "doodle" || currentTask.stageType === "trainer") && doodleValidity?.taskId === currentTask.id
               ? doodleValidity.valid : true;
-            const canProceed = (isDone || !requiresWin || wonHere) && !quizOpen && currentDoodleValid;
+            // A simulation preview (M8 batch 8.1) records no win or completion,
+            // so the door follows the board's own validity alone.
+            const previewSim = (lesson as { preview?: string }).preview === "simulation";
+            const canProceed = (previewSim || isDone || !requiresWin || wonHere) && !quizOpen && currentDoodleValid;
             if (!canProceed) {
               return (
                 <button

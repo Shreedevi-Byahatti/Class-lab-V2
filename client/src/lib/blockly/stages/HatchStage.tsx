@@ -169,7 +169,7 @@ function Shelf({ title, who, cards, classes, onTap, selected, footer, testId }: 
   );
 }
 
-function Choice({ label, selected, verdict, disabled, onClick, testId }: { label: string; selected?: boolean; verdict?: "correct" | "wrong"; disabled?: boolean; onClick: () => void; testId?: string }) {
+export function Choice({ label, selected, verdict, disabled, onClick, testId }: { label: string; selected?: boolean; verdict?: "correct" | "wrong"; disabled?: boolean; onClick: () => void; testId?: string }) {
   return (
     <button type="button" className="hb-choice" aria-pressed={!!selected} data-verdict={selected ? verdict : undefined} disabled={disabled} onClick={onClick} data-testid={testId}>
       {/* The mark's slot is always there, so a tick never widens the button
@@ -199,7 +199,7 @@ function Pad({ strokes, setStrokes, label, testId }: { strokes: Stroke[]; setStr
 const padPixels = (strokes: Stroke[]) => strokesToPixels(strokes);
 const padReady = (strokes: Stroke[]) => strokes.length > 0 && !isBlank(padPixels(strokes));
 
-function Phases({ at }: { at: 0 | 1 | 2 }) {
+export function Phases({ at }: { at: 0 | 1 | 2 }) {
   return (
     <ol className="hb-phases" aria-label="Steps">
       {["Look", "Do", "Check"].map((p, i) => <li key={p} className={i === at ? "is-on" : i < at ? "is-done" : ""} aria-current={i === at ? "step" : undefined}>{p}</li>)}
@@ -207,7 +207,7 @@ function Phases({ at }: { at: 0 | 1 | 2 }) {
   );
 }
 
-function Note({ tone = "info", children }: { tone?: "info" | "ok" | "warn"; children: ReactNode }) {
+export function Note({ tone = "info", children }: { tone?: "info" | "ok" | "warn"; children: ReactNode }) {
   return <p className={`hb-note is-${tone}`} role={tone === "warn" ? "alert" : "status"}>{children}</p>;
 }
 
