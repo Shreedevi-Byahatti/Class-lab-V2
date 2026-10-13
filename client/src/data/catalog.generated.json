@@ -1109,16 +1109,15 @@
     {
       "id": "blip-l1-hatch",
       "title": "Lesson 1 · The Hatch",
-      "subtitle": "A crate washes up behind the school. Inside: a blank little bot that can ONLY learn from examples you show it.",
+      "subtitle": "A crate behind the school holds Hatch, a machine that learns from examples you show it. How do you teach it without a shape rule?",
       "ageBand": "3-5",
       "estimatedMinutes": 45,
-      "thumbnail": "/tiny/blip/crate-found.webp",
+      "thumbnail": "/tiny/blip/hatch-crew-crate.webp",
       "stage": "trainer",
       "sidebarMode": "stepFocus",
       "status": "published",
-      "taskCount": 12,
+      "taskCount": 9,
       "concepts": [
-        "ai-vs-rule-based",
         "debugging",
         "inference-vs-training",
         "learning-from-examples"
@@ -1136,15 +1135,15 @@
     },
     {
       "id": "blip-l2-feed-it",
-      "title": "Lesson 2 · Feed It Examples",
-      "subtitle": "The town's sticker drop needs sorting. Hatch knows stars and hearts. Now it has to learn three things it has never seen.",
+      "title": "Lesson 2 · Build My Dataset",
+      "subtitle": "The town wants rockets, robots and donuts sorted. Which examples belong in your training set?",
       "ageBand": "3-5",
       "estimatedMinutes": 45,
-      "thumbnail": "/tiny/blip/cards-table.jpg",
+      "thumbnail": "/tiny/blip/hatch-cards-sort.jpg",
       "stage": "trainer",
       "sidebarMode": "stepFocus",
       "status": "published",
-      "taskCount": 12,
+      "taskCount": 9,
       "concepts": [
         "debugging",
         "learning-from-examples",
@@ -1163,15 +1162,15 @@
     },
     {
       "id": "blip-l3-train-test",
-      "title": "Lesson 3 · Train It, Test It",
-      "subtitle": "You think it learned. Today you find out, with a tray of cards it has never seen, and you make the score go up on purpose.",
+      "title": "Lesson 3 · A Fair Test",
+      "subtitle": "The first delivery needs a check. What can a test tell us about My Hatch?",
       "ageBand": "3-5",
       "estimatedMinutes": 45,
-      "thumbnail": "/tiny/blip/blip-first-light.jpg",
+      "thumbnail": "/tiny/blip/hatch-blank-card.jpg",
       "stage": "trainer",
       "sidebarMode": "stepFocus",
       "status": "published",
-      "taskCount": 12,
+      "taskCount": 9,
       "concepts": [
         "accuracy-testing",
         "debugging",
@@ -1190,15 +1189,15 @@
     },
     {
       "id": "blip-l4-new-eyes",
-      "title": "Lesson 4 · The New-Eyes Test",
-      "subtitle": "Hatch aces its starter set. Today it meets drawings in more styles, and you find out what it really learned.",
+      "title": "Lesson 4 · New Eyes",
+      "subtitle": "Will Hatch work on somebody else's drawings? Test it on other hands, fix a missing style, and claim only what you tested.",
       "ageBand": "3-5",
       "estimatedMinutes": 45,
-      "thumbnail": "/tiny/blip/eye-lit.jpg",
+      "thumbnail": "/tiny/blip/hatch-l4-three-styles.jpg",
       "stage": "trainer",
       "sidebarMode": "stepFocus",
       "status": "published",
-      "taskCount": 12,
+      "taskCount": 9,
       "concepts": [
         "accuracy-testing",
         "debugging",
@@ -1217,19 +1216,18 @@
     },
     {
       "id": "blip-l5-break-it",
-      "title": "Lesson 5 · Break It on Purpose",
-      "subtitle": "Somebody put wrong cards in your crates overnight. Today you break a Hatch yourself, on purpose, so you can recognise it when someone does it to you.",
+      "title": "Lesson 5 · Break and Repair",
+      "subtitle": "How can bad examples change a model's answers? Break a practice copy on purpose, find the cause, repair it, and keep My Hatch safe.",
       "ageBand": "3-5",
       "estimatedMinutes": 45,
-      "thumbnail": "/tiny/blip/blip-asleep.jpg",
+      "thumbnail": "/tiny/blip/hatch-l5-suspicious.jpg",
       "stage": "trainer",
       "sidebarMode": "stepFocus",
       "status": "published",
-      "taskCount": 11,
+      "taskCount": 9,
       "concepts": [
         "debugging",
-        "garbage-in-garbage-out",
-        "training-data"
+        "garbage-in-garbage-out"
       ],
       "memberships": [
         {
@@ -1244,19 +1242,19 @@
     },
     {
       "id": "blip-l6-unfair",
-      "title": "Lesson 6 · The Unfair Machine",
-      "subtitle": "Every shelf has the same number of cards, and Hatch still keeps sorting Juno's robots wrong. Today you find out who is missing.",
+      "title": "Lesson 6 · Who Is Missing?",
+      "subtitle": "Does My Hatch work equally well for different drawing styles? Score each style, find who is missed, add what is missing, and claim only what you tested.",
       "ageBand": "3-5",
       "estimatedMinutes": 45,
-      "thumbnail": "/tiny/blip/l6-wrong-bin.jpg",
+      "thumbnail": "/tiny/blip/hatch-l6-misdelivery.jpg",
       "stage": "trainer",
       "sidebarMode": "stepFocus",
       "status": "published",
-      "taskCount": 11,
+      "taskCount": 9,
       "concepts": [
+        "accuracy-testing",
         "dataset-bias",
-        "debugging",
-        "training-data"
+        "debugging"
       ],
       "memberships": [
         {
@@ -1272,18 +1270,17 @@
     {
       "id": "blip-l7-ghosts",
       "title": "Lesson 7 · Ghosts in Its Eyes",
-      "subtitle": "A mailbox rides the belt and Hatch calls it a robot, very close. Today you learn why it must answer, why sure is not right, and how to catch a ghost.",
+      "subtitle": "Can a close match still be the wrong answer? Check answers without trusting the bar, keep a Ghost Journal of wrong names, and write down an honest limit.",
       "ageBand": "3-5",
       "estimatedMinutes": 45,
       "thumbnail": "/tiny/blip/l7-ghost.jpg",
       "stage": "trainer",
       "sidebarMode": "stepFocus",
       "status": "published",
-      "taskCount": 12,
+      "taskCount": 9,
       "concepts": [
         "confidence-vs-correctness",
         "debugging",
-        "hallucination-mitigation",
         "training-data"
       ],
       "memberships": [
@@ -1300,18 +1297,18 @@
     {
       "id": "blip-l8-ghost-map",
       "title": "Lesson 8 · The Ghost Map",
-      "subtitle": "Every mistake Hatch makes, on one grid. Find the worst pair, fix it, check again, and write it all down before Drop Day.",
+      "subtitle": "How can a report show where My Hatch needs care? Map every result on one grid, open each mistake, and save a report for the version you have now.",
       "ageBand": "3-5",
       "estimatedMinutes": 45,
-      "thumbnail": "/tiny/blip/l8-map-eve.jpg",
+      "thumbnail": "/tiny/blip/hatch-l8-eve.jpg",
       "stage": "trainer",
       "sidebarMode": "stepFocus",
       "status": "published",
-      "taskCount": 11,
+      "taskCount": 9,
       "concepts": [
+        "debugging",
         "error-analysis",
-        "evaluation-metrics",
-        "generalization"
+        "evaluation-metrics"
       ],
       "memberships": [
         {
@@ -1327,23 +1324,18 @@
     {
       "id": "blip-l9-drop-day",
       "title": "Lesson 9 · Drop Day",
-      "subtitle": "Ship day. Visitors play with Hatch and try to fool it, and you explain every mistake from your Ghost Map. Works with a family member, or on your own.",
+      "subtitle": "Can you show what My Hatch does and explain its limits? A visitor tests it, you fix a stale exhibit, and you put together My Exhibit from your saved work.",
       "ageBand": "3-5",
       "estimatedMinutes": 45,
-      "thumbnail": "/tiny/blip/l9-doors-open.jpg",
+      "thumbnail": "/tiny/blip/hatch-l9-doors.jpg",
       "stage": "trainer",
       "sidebarMode": "stepFocus",
       "status": "published",
-      "taskCount": 11,
+      "taskCount": 9,
       "concepts": [
         "accuracy-testing",
-        "confidence-vs-correctness",
-        "dataset-bias",
-        "error-analysis",
-        "garbage-in-garbage-out",
-        "generalization",
-        "learning-from-examples",
-        "training-data"
+        "debugging",
+        "error-analysis"
       ],
       "memberships": [
         {
@@ -2243,11 +2235,6 @@
       "title": "AI Engineering",
       "category": "gen-ai",
       "level": "advanced"
-    },
-    "ai-vs-rule-based": {
-      "title": "AI vs. Rule-Based",
-      "category": "gen-ai",
-      "level": "basic"
     },
     "approved-before-shared": {
       "title": "Approved, Then Shared",

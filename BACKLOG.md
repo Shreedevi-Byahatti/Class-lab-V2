@@ -57,6 +57,26 @@ Suneet, 2026-10-08: each module's final lesson must deliver a **shareable artefa
 drawings, and a list of what confuses it"). This is one platform feature, built once, used by every module.
 Teach the Machine lesson 10 is blocked on it (docs/ai-studio/g1-2/teach-the-machine-redesign.md).
 
+**Waiting on this feature (logged 2026-10-12):**
+- **How AI Actually Works (G3-5, Module 7) lesson 9, Drop Day** (`blip-l9-drop-day`). Suneet first deferred
+  the lesson ("skip the portfolio lesson for now, as we did for grade 1-2"), then the same day asked for the
+  Module 7 capstone to be completed. So the LESSON is rebuilt on My Hatch (branch `agent/hatch-m7-slice`,
+  `docs/ai-studio/hatch-m7/batch-4-plan.md`). Its artefact, "My Exhibit", is saved in the child's ledger
+  and shown in the lesson: the current My Hatch version, its current report, the visitor (or labelled solo)
+  test, the keep-or-change decision and one honest explanation of its limits. What waits for THIS feature
+  is only putting that artefact in the portfolio: a portfolio entry, print/download, and any share link
+  with adult approval. Nothing in L9 promises a link.
+- **Module 8 (the Buddy Card module, not started) lesson 8, The Learner Test** (was "The Classmate
+  Test"), when M8 is built.
+
+**Module 8 peer access (deferred by Suneet, 2026-10-13: "keep it single user only").** The kit's M8 L8
+lets a classmate try the child's study buddy. For the first release L8 is a labelled self-review: the
+child tests their own buddy as the learner, with no second person in the app or on paper ("it will take
+up extra time in class too"). Building peer
+access later needs a server-enforced guest grant (scoped to one card revision, short expiry, no access to
+the builder's history or card; the design sketch was in `docs/ai-studio/hatch-m8/step-by-step.md` before
+the decision), a Release Gate C + AI review, and P18 permission tests.
+
 What exists today (verified in code on prod `d2d8cf73`):
 - **Public link: does not exist.** The only public route is `/u/:handle/a/:slug` (`AppPlayerPage`), and
   `api/_routes/applab.routes.ts:15-20` always answers 404 ("share player is not available in this build");

@@ -1,7 +1,11 @@
 /** Every Module 7 diagram on one page, so they can be LOOKED at — the only
  *  way to know a picture teaches what it claims. Open /preview-blipdiagrams.html */
 import { createRoot } from "react-dom/client";
-import { BLIP_DIAGRAMS } from "./components/concepts/BlipDiagrams";
+import { BLIP_DIAGRAMS as BLIP_ONLY } from "./components/concepts/BlipDiagrams";
+import { HATCH_DIAGRAMS } from "./components/concepts/HatchDiagrams";
+
+// The My Hatch slice's pictures (L1-L3 rebuild) are Module 7 diagrams too.
+const BLIP_DIAGRAMS = { ...BLIP_ONLY, ...HATCH_DIAGRAMS };
 import "./index.css";
 
 function All() {

@@ -1,7 +1,7 @@
 {
   "id": "blip-l2-feed-it",
-  "title": "Lesson 2 · Feed It Examples",
-  "subtitle": "The town's sticker drop needs sorting. Hatch knows stars and hearts. Now it has to learn three things it has never seen.",
+  "title": "Lesson 2 · Build My Dataset",
+  "subtitle": "The town wants rockets, robots and donuts sorted. Which examples belong in your training set?",
   "badge": "Collector",
   "ageBand": "3-5",
   "estimatedMinutes": 45,
@@ -10,13 +10,13 @@
   "focusMode": true,
   "railCollapsible": true,
   "status": "published",
-  "thumbnail": "/tiny/blip/cards-table.jpg",
+  "thumbnail": "/tiny/blip/hatch-cards-sort.jpg",
   "outcomes": {
     "skills": [
-      "Build your own set of examples, three kinds deep",
-      "Put the right name on every example",
-      "Feed the tricky ones on purpose",
-      "Find a wrong name by the mistakes it causes"
+      "Name examples by what they show",
+      "Set aside unclear cards with a reason",
+      "Spot copies that fake variety",
+      "Grow My Hatch to two of each kind"
     ],
     "concepts": [
       "Training Data",
@@ -28,982 +28,63 @@
   },
   "tasks": [
     {
-      "id": "the-drop",
-      "title": "The Drop",
-      "stepType": "story",
-      "estimatedMinutes": 2,
-      "track": "core",
-      "conceptIds": [
-        "training-data"
-      ],
-      "instructions": "Read what turned up overnight.",
-      "teacherNote": "Yesterday Hatch learned two things you handed it. Today the job is bigger and nobody hands you anything.",
-      "stageType": "teach",
-      "theory": {
-        "title": "The Drop",
-        "body": "Three kinds of sticker. Nobody has taught it any of them.",
-        "beats": [
-          {
-            "type": "story",
-            "caption": "The whole town sent **stickers**.",
-            "say": "Overnight the crate filled up again. This time it is not from the sea, it is from everyone. Kids all over town drew stickers and sent them in: rockets, robots and donuts. Hundreds of them, in one big pile.",
-            "teacherNote": "Let them look at the pile before you say the problem. The pile IS the problem.",
-            "image": "/tiny/blip/l2-drop-arrives.jpg",
-            "imageDescription": "A mountain of children's sticker drawings spilling out of crates in a schoolyard at morning. Mood: a lovely, unsortable mess."
-          },
-          {
-            "type": "story",
-            "caption": "It knows stars and hearts. **Nothing else.**",
-            "say": "Hatch is good at stars and hearts now. Ask it about a rocket and it has nothing. It has never seen one. Not one single example.",
-            "teacherNote": "Ask whose job it is to teach it. There is no answer except theirs. That is the whole lesson.",
-            "explainer": {
-              "term": "It knows two things 🃏",
-              "text": "Stars and hearts. That is the whole of what Hatch knows.",
-              "points": [
-                "Rockets, robots and donuts mean nothing to it yet.",
-                "Nobody is coming to teach it. That job is yours."
-              ]
-            }
-          }
-        ]
-      }
-    },
-    {
-      "id": "three-piles",
-      "title": "Three Piles",
+      "id": "paper-sort",
+      "title": "Nine Paper Cards",
       "stepType": "unplugged",
-      "estimatedMinutes": 5,
+      "estimatedMinutes": 4,
       "track": "core",
       "conceptIds": [
         "training-data"
       ],
-      "instructions": "Sort the pile by hand first, before any machine touches it.",
-      "teacherNote": "Prep, five minutes: three labelled sheets of paper per table for the piles, and one troublemaker card per table that you draw yourself: a rocket with a square body and two little arms. The children draw the rest, two or three each at the start of the lesson: rockets, robots and donuts on scrap paper. Twenty per table is enough, and hand-drawn cards work better than printed ones. Do the paper sorting before any screen work. When they reach the troublemaker card, do not give them the answer. Let the table argue and decide.",
+      "instructions": "Sort nine paper cards into include, fix the name, or leave out.",
       "stageType": "teach",
+      "teacherNote": "Nine printable cards: two rockets, two robots, two donuts, a robot named Rocket, an unclear scribble and an unrelated object. Piles: include, fix the name, leave out. Debrief: a large pile is not automatically a useful pile.",
+      "teacherKey": {
+        "teaches": "A dataset is chosen: clear cards with the right name go in; unclear ones stay out."
+      },
       "theory": {
-        "title": "Three Piles",
-        "body": "You sort first. The machine copies what you did.",
+        "title": "Nine Paper Cards",
+        "body": "Choose what goes in.",
         "beats": [
           {
             "type": "unplugged",
-            "scene": "blip-manual",
-            "caption": "Page two: **a collection with names.**",
-            "say": "Page two of the manual, one line long: a collection with names on it. That is a dataset. Today you build one by hand. Three piles on the desk. Every drawing goes in exactly one.",
-            "teacherNote": "The manual gives the module its rules, one page per lesson. Read page two out loud before you hand out the cards, then let them work."
+            "say": "Nine paper cards: rockets, robots, donuts, and a few odd ones. Watch me. This robot card says Rocket, so it goes in the fix the name pile.",
+            "teacherNote": "Materials: two of each class, one robot wrongly named Rocket, one unclear scribble, one unrelated object. Model one card out loud.",
+            "explainer": {
+              "term": "Include, fix or leave out 🃏",
+              "text": "Three piles to sort into.",
+              "points": [
+                "Include.",
+                "Fix the name.",
+                "Leave out."
+              ],
+              "diagram": "hatch-paper-sort-l2"
+            }
           },
           {
             "type": "unplugged",
-            "caption": "Some drawings are **troublemakers**.",
-            "say": "Now here is a hard one. Someone drew a rocket with a square body and two little arms. Is it a rocket or a robot? Argue about it. Then pick a pile and stick to it.",
-            "teacherNote": "This is the most important moment in the step. Hard examples are not mistakes. They are the examples that teach the most. Whatever the table decides, they must keep the same decision every time.",
+            "say": "Sort all nine into three piles. A partner may challenge one of your choices. On your own, write a reason on the back of each card.",
+            "teacherNote": "Partner challenge: one choice each, with a reason. Solo route: reasons on the back.",
             "explainer": {
-              "term": "Hard examples 🤨",
-              "text": "A rocket with a square body and two little arms. Rocket, or robot?",
+              "term": "Your turn ✋",
+              "text": "Sort, then defend one choice.",
               "points": [
-                "There is no right answer. There is only the answer you pick.",
-                "Pick one and stick to it. Changing your mind halfway teaches nonsense."
+                "Partner: challenge one choice.",
+                "Solo: a reason on the back."
               ],
-              "diagram": "blip-tricky-ones"
+              "diagram": "hatch-mixed-pile"
             }
           },
           {
-            "type": "concept",
-            "caption": "A pile with a name is a **dataset**.",
-            "say": "What you just built has a name. Examples, sorted into piles, with a name on every pile. Grown-ups call that a dataset. The three piles on your desk are one. You made it by hand.",
-            "teacherNote": "Say the word dataset AFTER they built it, never before. They already understand the idea from the piles on the desk. So this is a name for a thing they made, not a new thing.",
+            "type": "unplugged",
+            "say": "Did every card belong? A big pile is not always a useful pile. Hatch copies whatever names you give it, so you choose what goes in.",
+            "teacherNote": "Debrief: size is not quality. Connect to real AI tools: somebody chose and named their examples too.",
             "explainer": {
-              "term": "That has a name: a DATASET 🗂️",
-              "text": "Examples, sorted into piles, with a name on every pile.",
+              "term": "Who chooses? ✋",
+              "text": "Somebody chooses every example.",
               "points": [
-                "The picture is the example. The pile is the label.",
-                "You built one by hand today, before any machine touched it."
-              ],
-              "diagram": "blip-dataset"
-            }
-          }
-        ]
-      }
-    },
-    {
-      "id": "rocket-bucket",
-      "title": "The Rocket Bucket",
-      "stepType": "guided",
-      "estimatedMinutes": 7,
-      "track": "core",
-      "difficulty": "easy",
-      "conceptIds": [
-        "training-data",
-        "learning-from-examples"
-      ],
-      "introducesConcept": "training-data",
-      "facets": [
-        "examples-carry-labels",
-        "enough-examples"
-      ],
-      "instructions": "Feed 8 rockets into the Rockets bucket. Only rockets. Then pull TRAIN and run the tray.",
-      "success": "Eight rockets are in, and the tray has run on all nine cards.",
-      "intendedSolution": "Tap 8 rocket cards from the crate into the Rockets bucket, pull TRAIN, then run the tray and read what came back for the robots and the donuts.",
-      "commonError": "Filling the other two buckets as well, which hides what one bucket on its own can do.",
-      "hints": [
-        "The crate panel says Tap a card to feed it. A rocket lands in the Rockets bucket.",
-        "Leave the Robots and Donuts buckets empty on purpose. That is the experiment."
-      ],
-      "teacherNote": "The step asks for rockets and nothing else, so TRAIN works with two empty buckets. That is on purpose, and it is the demonstration. Tested through the engine on this crate and this tray: rockets only scores 3 of 9. Rockets 3 of 3, robots 0 of 3, donuts 0 of 3, and every robot and every donut comes back a rocket. Treat the prediction question seriously: their answer is shown back to them in the Quick Check. If a table rushes ahead and fills all three buckets, they have done step 5 early. Send them back to the prediction and start again.",
-      "teacherKey": {
-        "teaches": "A bucket with no examples in it can never be an answer."
-      },
-      "stageType": "trainer",
-      "stageConfig": {
-        "classes": [
-          {
-            "id": "rocket",
-            "label": "Rockets",
-            "emoji": "🚀"
-          },
-          {
-            "id": "robot",
-            "label": "Robots",
-            "emoji": "🤖"
-          },
-          {
-            "id": "donut",
-            "label": "Donuts",
-            "emoji": "🍩"
-          }
-        ],
-        "crate": "blip-l2-crate",
-        "mission": "collect",
-        "collectionClass": "rocket",
-        "tray": "blip-l2-tray",
-        "k": 1,
-        "allowDraw": false,
-        "gates": {
-          "minPerClass": 8,
-          "gateClasses": [
-            "rocket"
-          ],
-          "trayMin": 3
-        }
-      },
-      "theory": {
-        "title": "The Rocket Bucket",
-        "body": "One bucket taught. Two left empty on purpose.",
-        "beats": [
-          {
-            "type": "concept",
-            "scene": "blip-no-slot",
-            "caption": "Still **no rule slot**. Three buckets now.",
-            "say": "Nothing has changed about how it learns. There is still nowhere to type what a rocket is. There are just three buckets instead of two, and all three are empty.",
-            "teacherNote": "Reconnect to yesterday before adding anything new. Same machine, bigger job."
-          },
-          {
-            "type": "concept",
-            "caption": "Every example wears a **label**.",
-            "say": "When you drop a card in the Rockets bucket you are doing two things at once. You are giving it an example, and you are telling it what that example is called. The picture is the example. The bucket is the label.",
-            "teacherNote": "Picture plus name. Say it in those words and point at both. Step 8 uses this sentence again.",
-            "explainer": {
-              "term": "Two things at once 🏷️",
-              "text": "Dropping a card in a bucket gives it an example AND tells it what that example is called.",
-              "points": [
-                "Picture plus name. Never one without the other.",
-                "Put the picture in the wrong bucket and you have taught it a lie."
-              ],
-              "diagram": "blip-draw-and-name"
-            }
-          },
-          {
-            "type": "question",
-            "commit": true,
-            "caption": "Only **rockets** go in. What will it call a robot?",
-            "options": [
-              {
-                "label": "A rocket. It has no other bucket."
-              },
-              {
-                "label": "A robot. It will work that one out."
-              },
-              {
-                "label": "Nothing. It will skip that card."
-              }
-            ],
-            "say": "Lock in your answer. Now feed the rockets and go and find out.",
-            "teacherNote": "Give no hint and no reaction. All three answers are treated the same. Their pick comes back on screen in the Quick Check, so ask them to say it out loud to the table first."
-          }
-        ]
-      }
-    },
-    {
-      "id": "robot-bucket",
-      "title": "The Robot Bucket",
-      "stepType": "practice",
-      "estimatedMinutes": 4,
-      "track": "core",
-      "difficulty": "easy",
-      "conceptIds": [
-        "training-data"
-      ],
-      "facets": [
-        "enough-examples"
-      ],
-      "instructions": "Your rockets are still in. Fill the Robots bucket to 8, train, and run the tray again.",
-      "success": "Rockets and Robots both hold 8, and the tray has run again.",
-      "intendedSolution": "Feed 8 robot cards into the Robots bucket, pull TRAIN, run the tray, then read what the donuts came back as.",
-      "commonError": "Expecting the donuts to come right too, when nothing has been fed into their bucket.",
-      "hints": [
-        "Robots stand on two legs with an antenna on top. Some heads are round, some square.",
-        "Leave the Donuts bucket empty again, then read what the donuts come back as."
-      ],
-      "teacherNote": "The donut bucket really is empty here, and the step does not ask them to fill it, so you can say so out loud. Tested through the engine: rockets 3 of 3, robots 3 of 3, donuts 0 of 3, and all three donuts land in the same taught bucket, usually robots, sometimes rockets, depending on which cards were fed. Ask why they all go to one bucket and never to donuts. If a table fills the donut bucket early, they have done step 5 early. Ask them to predict the donut answer first.",
-      "teacherKey": {
-        "teaches": "A class with no examples can never be answered right."
-      },
-      "stageType": "trainer",
-      "stageConfig": {
-        "classes": [
-          {
-            "id": "rocket",
-            "label": "Rockets",
-            "emoji": "🚀"
-          },
-          {
-            "id": "robot",
-            "label": "Robots",
-            "emoji": "🤖"
-          },
-          {
-            "id": "donut",
-            "label": "Donuts",
-            "emoji": "🍩"
-          }
-        ],
-        "crate": "blip-l2-crate",
-        "mission": "collect",
-        "collectionClass": "robot",
-        "seedCards": [
-          "l2-rocket-1",
-          "l2-rocket-2",
-          "l2-rocket-3",
-          "l2-rocket-4",
-          "l2-rocket-5",
-          "l2-rocket-6",
-          "l2-rocket-7",
-          "l2-rocket-8"
-        ],
-        "tray": "blip-l2-tray",
-        "k": 1,
-        "allowDraw": false,
-        "gates": {
-          "minPerClass": 8,
-          "gateClasses": [
-            "rocket",
-            "robot"
-          ],
-          "trayMin": 6
-        }
-      },
-      "theory": {
-        "title": "The Robot Bucket",
-        "body": "An empty bucket is an answer it cannot give.",
-        "beats": [
-          {
-            "type": "concept",
-            "caption": "An **empty** bucket is a wrong answer waiting.",
-            "say": "Hatch can only ever answer with a bucket that has something in it. Leave the donut bucket empty and every donut on the tray has to come out wrong. Not because it is stupid. Because you never showed it one.",
-            "teacherNote": "Blame the data, never the machine. It is the habit the whole module is building.",
-            "explainer": {
-              "term": "An empty bucket 🕳️",
-              "text": "Hatch can only ever answer with a bucket that has something in it.",
-              "points": [
-                "Leave the donut bucket empty and every donut has to come out wrong.",
-                "Not because it is stupid. Because you never showed it one."
-              ],
-              "diagram": "blip-empty-bucket"
-            }
-          },
-          {
-            "type": "concept",
-            "caption": "It has to answer with a bucket it **has**.",
-            "say": "Watch where the donuts go. Hatch cannot shrug. It cannot leave a card on the tray. Every card gets the closest thing it has ever been shown, and that is a robot.",
-            "teacherNote": "This is the true picture of how a classifier works: it always answers, and it answers from what it holds. Spend a full minute on it.",
-            "explainer": {
-              "term": "It cannot say nothing 🤷",
-              "text": "Hatch has to choose one of its buckets for every single card.",
-              "points": [
-                "There is no not-sure bucket in the Lab.",
-                "So an empty bucket does not stay quiet. Its cards land in the other buckets."
-              ],
-              "diagram": "blip-empty-bucket"
-            }
-          }
-        ]
-      }
-    },
-    {
-      "id": "donut-bucket",
-      "title": "The Donut Bucket",
-      "stepType": "practice",
-      "estimatedMinutes": 4,
-      "track": "core",
-      "difficulty": "easy",
-      "conceptIds": [
-        "training-data"
-      ],
-      "facets": [
-        "enough-examples"
-      ],
-      "instructions": "Fill the Donuts bucket to 8, then train and run the tray one last time.",
-      "success": "All three buckets hold 8 and the tray score has climbed again.",
-      "intendedSolution": "Feed 8 donut cards, pull TRAIN, run the tray, and compare it with the two scores before it.",
-      "commonError": "Stopping at three or four donuts because donuts look easy to tell apart.",
-      "hints": [
-        "Donuts are the round ones with a hole. Same eight as the others.",
-        "Nothing about Hatch has changed today. Only what is in the buckets."
-      ],
-      "teacherNote": "Write the three scores on the board as they happen. Tested through the engine on this crate and tray, and true for every choice of cards a child can make: rockets only 3 of 9, rockets and robots 6 of 9, all three 9 of 9. Then ask what changed to move the number. The answer must be the examples, and it must come from them, not from you.",
-      "teacherKey": {
-        "teaches": "Every class needs its own examples, no class comes for free."
-      },
-      "stageType": "trainer",
-      "stageConfig": {
-        "classes": [
-          {
-            "id": "rocket",
-            "label": "Rockets",
-            "emoji": "🚀"
-          },
-          {
-            "id": "robot",
-            "label": "Robots",
-            "emoji": "🤖"
-          },
-          {
-            "id": "donut",
-            "label": "Donuts",
-            "emoji": "🍩"
-          }
-        ],
-        "crate": "blip-l2-crate",
-        "mission": "collect",
-        "collectionClass": "donut",
-        "seedCards": [
-          "l2-rocket-1",
-          "l2-rocket-2",
-          "l2-rocket-3",
-          "l2-rocket-4",
-          "l2-rocket-5",
-          "l2-rocket-6",
-          "l2-rocket-7",
-          "l2-rocket-8",
-          "l2-robot-1",
-          "l2-robot-2",
-          "l2-robot-3",
-          "l2-robot-4",
-          "l2-robot-5",
-          "l2-robot-6",
-          "l2-robot-7",
-          "l2-robot-8"
-        ],
-        "tray": "blip-l2-tray",
-        "k": 1,
-        "allowDraw": false,
-        "gates": {
-          "minPerClass": 8,
-          "trayMin": 8,
-          "star3": {
-            "trayMin": 9
-          }
-        }
-      },
-      "theory": {
-        "title": "The Donut Bucket",
-        "body": "Three full buckets, and the score moves.",
-        "beats": [
-          {
-            "type": "concept",
-            "scene": "blip-loop",
-            "caption": "Fill the third bucket. **Watch the score.**",
-            "say": "Fill the last bucket and run the tray one more time. Nothing about Hatch has changed all lesson. Not one part of it. The only thing that moved is what is in the buckets, and the score moved with it.",
-            "teacherNote": "Get them to say out loud what changed. The answer must be the data, and it must come from them."
-          },
-          {
-            "type": "concept",
-            "caption": "Three numbers, one **cause**.",
-            "say": "Rockets only. Then rockets and robots. Then all three. Every time that score moved, it moved because you put something in a bucket. Nobody touched the machine. That is the whole of what training is.",
-            "teacherNote": "Point at the three numbers on the board while you say it. The Big Check tests this exact sentence.",
-            "explainer": {
-              "term": "You moved the score 📈",
-              "text": "The machine never changed. The buckets did.",
-              "points": [
-                "Rockets only, and every single card came back a rocket.",
-                "All three full, and every kind has somewhere to be matched."
-              ],
-              "diagram": "blip-before-after"
-            }
-          }
-        ]
-      }
-    },
-    {
-      "id": "tricky-ones",
-      "title": "The Tricky Ones",
-      "stepType": "practice",
-      "estimatedMinutes": 5,
-      "track": "core",
-      "difficulty": "medium",
-      "conceptIds": [
-        "training-data"
-      ],
-      "facets": [
-        "hard-examples"
-      ],
-      "instructions": "Run the tray for a before. Then draw 2 hard examples for each kind, add them, and run it again.",
-      "success": "Six of your own drawings are in the buckets, and you have a before and an after.",
-      "intendedSolution": "Run the tray for a before, then draw two hard examples of each kind (a rocket with fat side boosters, a robot that is all circles, a donut with a bite taken out, and one more of each), add each to its bucket, pull TRAIN, and run the tray again.",
-      "commonError": "Drawing three neat copies of a card the buckets already hold.",
-      "hints": [
-        "Pull TRAIN, then press Show Hatch 👀 before you add a card. It reads your drawing without filing it.",
-        "If your six drawings all look the same, they only teach one thing."
-      ],
-      "teacherNote": "The buckets arrive full from step 5, so the before score is already the top score and it cannot go higher. That is the point of this step: the question is whether their hardest drawings keep the score up. The Show button reads whatever is on the pad WITHOUT adding it, so a table can watch the bars split between rocket and robot before they decide which bucket the card belongs in. There is no minimum score on this step, so a drawing that costs them a card is useful information, not a failure. The third star only asks that the after score is not below the before score.",
-      "teacherKey": {
-        "teaches": "Hard examples teach the edges of a class, easy ones only repeat it."
-      },
-      "stageType": "trainer",
-      "stageConfig": {
-        "classes": [
-          {
-            "id": "rocket",
-            "label": "Rockets",
-            "emoji": "🚀"
-          },
-          {
-            "id": "robot",
-            "label": "Robots",
-            "emoji": "🤖"
-          },
-          {
-            "id": "donut",
-            "label": "Donuts",
-            "emoji": "🍩"
-          }
-        ],
-        "seedPack": "blip-l2-crate",
-        "tray": "blip-l2-tray",
-        "k": 1,
-        "allowDraw": true,
-        "gates": {
-          "drawnPerClass": 2,
-          "beforeAfter": true,
-          "star3": {
-            "keepScore": true
-          }
-        }
-      },
-      "theory": {
-        "title": "The Tricky Ones",
-        "body": "The odd drawings are the ones that teach.",
-        "beats": [
-          {
-            "type": "concept",
-            "caption": "Feed it the **hard** ones on purpose.",
-            "say": "Remember the troublemaker card from the desk? Draw some. A rocket with fat side boosters. A robot that is all circles. Those are the drawings that sit right on the line where one kind stops and the next begins.",
-            "teacherNote": "Ask for strange, different drawings. A tidy copy of a card the buckets already hold teaches nothing new, and at k=1 a copy behaves exactly like the card it copies.",
-            "explainer": {
-              "term": "Feed it the hard ones 🤨",
-              "text": "A rocket with fat side boosters. A robot that is all circles.",
-              "points": [
-                "Those drawings sit on the line between two kinds.",
-                "A neat copy of a card it already has teaches it nothing at all."
-              ],
-              "diagram": "blip-tricky-ones"
-            }
-          },
-          {
-            "type": "concept",
-            "caption": "Show it your card **before** you file it.",
-            "say": "Draw the troublemaker, the rocket with a square body and two little arms. Press Show. The bars split, because Hatch genuinely cannot tell. Now you decide which bucket it goes in, and from that moment on that is what Hatch believes.",
-            "teacherNote": "This is the best moment of the step and it is easy to miss. Show reads the pad and moves the bars without adding the card to any bucket. Ask one table to do it on the board so the whole room sees the bars split.",
-            "explainer": {
-              "term": "Show, then decide 👀",
-              "text": "Show reads the drawing on the pad without putting it in any bucket.",
-              "points": [
-                "Two long bars mean the card sits on the edge between two kinds.",
-                "You choose the bucket. That choice is the teaching."
-              ]
-            }
-          }
-        ]
-      }
-    },
-    {
-      "id": "quick-check",
-      "title": "Quick Check",
-      "stepType": "checkpoint",
-      "estimatedMinutes": 3,
-      "track": "core",
-      "conceptIds": [
-        "training-data"
-      ],
-      "instructions": "Answer the three questions.",
-      "teacherKey": {
-        "teaches": "A dataset is labelled examples, and every class needs its own."
-      },
-      "stageType": "teach",
-      "theory": {
-        "title": "Quick Check",
-        "body": "Three questions.",
-        "beats": [
-          {
-            "type": "question",
-            "caption": "What is a **dataset**?",
-            "say": "What is a dataset?",
-            "concept": "training-data",
-            "level": "recognize",
-            "objective": "Recall that a dataset is examples with labels on them.",
-            "options": [
-              {
-                "label": "Examples sorted into named piles",
-                "correct": true,
-                "feedback": "Yes. A picture, and the name of what it is."
-              },
-              {
-                "label": "A list of rules the machine follows",
-                "feedback": "There are no rules anywhere in this machine.",
-                "misconception": "still thinks the machine runs on typed rules"
-              },
-              {
-                "label": "The machine's memory of your score",
-                "feedback": "The score comes later, from testing.",
-                "misconception": "confuses the data with the result"
-              }
-            ],
-            "reveal": "A dataset is examples with labels. The picture is the example, the bucket is the label.",
-            "teacherNote": "Send them back to the three piles on the desk if anyone hesitates."
-          },
-          {
-            "type": "question",
-            "caption": "You fed it rockets and nothing else. What **happened**?",
-            "say": "Your rocket-only Hatch. What came back?",
-            "concept": "training-data",
-            "level": "apply",
-            "objective": "Connect an empty bucket to the answers it forces.",
-            "figure": {
-              "kind": "commitRecall",
-              "fromTask": "rocket-bucket",
-              "fromBeat": 2,
-              "prefix": "Before you fed it you said:"
-            },
-            "options": [
-              {
-                "label": "Every card came back a rocket",
-                "correct": true,
-                "feedback": "Yes. One bucket taught, so one possible answer."
-              },
-              {
-                "label": "The robots and donuts came back blank",
-                "feedback": "Look at the tray. Nine cards in, nine answers out.",
-                "misconception": "thinks a classifier can decline to answer"
-              },
-              {
-                "label": "It guessed the robots and donuts",
-                "feedback": "It never guesses. Same cards, same answer, every run.",
-                "misconception": "expects randomness from a deterministic machine"
-              }
-            ],
-            "reveal": "With one bucket taught, every card has to come back as that one kind. There is nowhere else for it to go.",
-            "teacherNote": "Their own prediction is on screen above the question. To anyone who said it would work the robots out, ask where it could possibly have learned what a robot is. To anyone who said it would skip the card, point at the tray: nine cards in, nine answers out."
-          },
-          {
-            "type": "question",
-            "caption": "Which drawing teaches Hatch **more**?",
-            "say": "Which one teaches it more?",
-            "concept": "training-data",
-            "level": "apply",
-            "objective": "Judge that a varied example teaches more than a copy.",
-            "options": [
-              {
-                "label": "A weird rocket that is nothing like the others",
-                "correct": true,
-                "feedback": "Yes. It shows a part of rocket it had not seen."
-              },
-              {
-                "label": "A neat copy of a rocket already in the bucket",
-                "feedback": "It already holds that one. Nothing new to match.",
-                "misconception": "thinks more examples always means more learning"
-              },
-              {
-                "label": "A really big rocket, drawn the same way",
-                "feedback": "Closer, but size alone is a small change.",
-                "misconception": "thinks size is the only kind of variety"
-              }
-            ],
-            "reveal": "Examples that are different teach more than examples that repeat.",
-            "teacherNote": "Point at their own tricky drawings from step 6."
-          }
-        ]
-      }
-    },
-    {
-      "id": "find-the-mislabel",
-      "title": "The Wrong Name",
-      "stepType": "debug",
-      "estimatedMinutes": 4,
-      "track": "core",
-      "difficulty": "hard",
-      "conceptIds": [
-        "training-data",
-        "debugging"
-      ],
-      "facets": [
-        "wrong-label"
-      ],
-      "instructions": "One drawing is in the wrong bucket. The tray will tell you which bucket to search.",
-      "success": "The mislabelled card is out and the tray is back to full marks.",
-      "intendedSolution": "Run the tray, find the robot that came back a rocket, hunt the Rockets bucket for the robot-shaped card, take it out, and train again.",
-      "commonError": "Deleting good cards while hunting, which the third star counts.",
-      "hints": [
-        "Run the tray first. The one red cross names the bucket to search.",
-        "A robot came back a rocket, so something robot-shaped is in the Rockets bucket."
-      ],
-      "teacherNote": "Same job as hunting a bug in code. There you re-read the lines you typed. Here there are no lines, so you re-read the cards you fed. Tested through the engine on this pack: the tray comes back 8 of 9 with exactly one miss, a robot read as a rocket. Taking out the planted card is the ONLY single removal that reaches 9 of 9. Deleting good cards cannot help, and the third star counts every deleted good card.",
-      "teacherKey": {
-        "teaches": "A wrong label teaches the wrong class, take it out and train again."
-      },
-      "stageType": "trainer",
-      "stageConfig": {
-        "classes": [
-          {
-            "id": "rocket",
-            "label": "Rockets",
-            "emoji": "🚀"
-          },
-          {
-            "id": "robot",
-            "label": "Robots",
-            "emoji": "🤖"
-          },
-          {
-            "id": "donut",
-            "label": "Donuts",
-            "emoji": "🍩"
-          }
-        ],
-        "seedPack": "blip-l2-mislabel",
-        "tray": "blip-l2-tray",
-        "k": 1,
-        "allowDraw": false,
-        "gates": {
-          "cleanupTagged": true,
-          "trayMin": 9,
-          "star3": {
-            "noExtraRemovals": true
-          }
-        }
-      },
-      "theory": {
-        "title": "The Wrong Name",
-        "body": "The mistake tells you where to look.",
-        "beats": [
-          {
-            "type": "concept",
-            "scene": "blip-junk",
-            "caption": "The card is fine. The **name** is wrong.",
-            "say": "This is not a junk drawing. It is a perfectly good robot. Someone just dropped it in the Rockets bucket, so Hatch has been told a robot is called a rocket. Now it believes it.",
-            "teacherNote": "The distinction matters: nothing is wrong with the picture. This is a labelling bug, not a drawing bug."
-          },
-          {
-            "type": "concept",
-            "caption": "**One** red cross. It names the bucket.",
-            "say": "Run the tray before you touch a card. Count the crosses: there is one. A robot came back a rocket. That is a signpost. Something robot-shaped is sitting in the Rockets bucket.",
-            "teacherNote": "Do not let them pass by deleting many cards. The step wants the wrong card taken out. The third star wants nothing else taken out.",
-            "explainer": {
-              "term": "Read the miss 🔍",
-              "text": "A robot coming back a rocket means something robot-shaped sits in the Rockets bucket.",
-              "points": [
-                "The mistake names the bucket. Start there, not everywhere.",
-                "Same hunt as finding a bug in code. There are no lines to re-read here, so you re-read the cards."
-              ],
-              "diagram": "blip-mislabel"
-            }
-          }
-        ]
-      }
-    },
-    {
-      "id": "name-your-set",
-      "title": "Your Set",
-      "stepType": "create",
-      "estimatedMinutes": 4,
-      "track": "core",
-      "difficulty": "medium",
-      "conceptIds": [
-        "training-data"
-      ],
-      "instructions": "Your set goes to work. Check every card Hatch sorts: Right or Wrong.",
-      "success": "You checked all six and caught the one it got wrong.",
-      "intendedSolution": "For each card, compare the drawing with the bin Hatch chose, then tap Right or Wrong.",
-      "commonError": "Trusting Hatch because the set was carefully built.",
-      "hints": [
-        "You built this set, and it is still not perfect. One card is in the wrong bin.",
-        "Look at the drawing first, then at the bin. Then decide."
-      ],
-      "teacherNote": "The set they built is good and still gets one wrong. That is not a failure, it is what every model is like, and catching it is the skill.",
-      "stageType": "trainer",
-      "stageConfig": {
-        "classes": [
-          {
-            "id": "rocket",
-            "label": "Rockets",
-            "emoji": "🚀"
-          },
-          {
-            "id": "robot",
-            "label": "Robots",
-            "emoji": "🤖"
-          },
-          {
-            "id": "donut",
-            "label": "Donuts",
-            "emoji": "🍩"
-          }
-        ],
-        "seedPack": "blip-l2-crate",
-        "conveyor": "blip-l2-conveyor",
-        "mode": "game",
-        "k": 1,
-        "allowDraw": false,
-        "gates": {
-          "finishRound": true,
-          "roundMin": 6
-        }
-      },
-      "theory": {
-        "title": "Your Set",
-        "body": "You wrote no rules. You chose the examples.",
-        "beats": [
-          {
-            "type": "concept",
-            "caption": "Six cards. **Nobody** has fed it these.",
-            "say": "Six drawings come off the belt. Not one is in your buckets. Hatch calls each one, and you check it: Right or Wrong. It will not tell you when it is wrong.",
-            "teacherNote": "Read the controls out loud before they start. Two buttons, Right and Wrong, and the child presses one for every card. The step is about looking at each card, not about watching the belt.",
-            "explainer": {
-              "term": "The shift 📦",
-              "text": "Six cards Hatch has never seen. You call every one.",
-              "points": [
-                "A green tick means you called it right. The score is your calls, not Hatch's.",
-                "Watch WHICH kind it gets wrong. That is tomorrow's question."
-              ]
-            }
-          },
-          {
-            "type": "concept",
-            "scene": "blip-no-slot",
-            "caption": "You never wrote a **rule**. Not one.",
-            "say": "Look back at today. You typed no rule about what a rocket is. You chose examples and put names on them, and the machine did the rest. That is the job.",
-            "teacherNote": "End the lesson with this sentence."
-          }
-        ]
-      }
-    },
-    {
-      "id": "big-check",
-      "title": "Big Check",
-      "stepType": "checkpoint",
-      "estimatedMinutes": 4,
-      "track": "core",
-      "conceptIds": [
-        "training-data"
-      ],
-      "instructions": "Five questions.",
-      "teacherKey": {
-        "teaches": "Data quality, labels and empty classes decide what a model can do."
-      },
-      "stageType": "teach",
-      "theory": {
-        "title": "Big Check",
-        "body": "Five questions.",
-        "beats": [
-          {
-            "type": "question",
-            "transfer": true,
-            "caption": "An AI draws a picture from your words. What was built **first**?",
-            "say": "An AI draws a picture from your words. What was built first?",
-            "concept": "training-data",
-            "level": "apply",
-            "objective": "Transfer the dataset idea to an AI the child has seen.",
-            "options": [
-              {
-                "label": "Millions of pictures, each with words on",
-                "correct": true,
-                "feedback": "A pile of examples with names on. Same as your buckets, much bigger."
-              },
-              {
-                "label": "A rule for every kind of picture",
-                "feedback": "Nobody could write one. It was shown examples, same as Hatch.",
-                "misconception": "cannot let go of rule-writing"
-              },
-              {
-                "label": "Nothing, it makes them from scratch",
-                "feedback": "It only knows what a cat looks like because it was shown thousands.",
-                "misconception": "thinks a picture-maker needs no training data"
-              }
-            ],
-            "reveal": "Every AI learned from a pile somebody built and named first.",
-            "teacherNote": "Ask them to point at where a rule would even go. Then: who chose those millions of pictures? People did."
-          },
-          {
-            "type": "question",
-            "caption": "A robot sits in the **Rockets** bucket. What breaks?",
-            "say": "What does one wrong label break?",
-            "concept": "training-data",
-            "level": "apply",
-            "objective": "Predict that a mislabel causes matching errors.",
-            "options": [
-              {
-                "label": "Robots start coming out as rockets",
-                "correct": true,
-                "feedback": "Yes, and only robots. The mistake matches the bad label."
-              },
-              {
-                "label": "Everything goes wrong at once",
-                "feedback": "Your tray lost one card, not the board.",
-                "misconception": "expects diffuse failure from a specific cause"
-              },
-              {
-                "label": "Nothing, one card is too small to matter",
-                "feedback": "One card was enough today. You saw it.",
-                "misconception": "underestimates a single bad example"
-              }
-            ],
-            "reveal": "A wrong label makes a matching mistake, which is exactly how you find it.",
-            "teacherNote": "Remind them of their own tray in step 8: one red cross, on a robot, pointing at the Rockets bucket."
-          },
-          {
-            "type": "question",
-            "caption": "Rockets and robots taught. **No** donuts. Where do donuts go?",
-            "say": "The donut bucket is empty. Where do the donuts go?",
-            "concept": "training-data",
-            "level": "apply",
-            "objective": "Predict that an untaught class lands on its nearest taught neighbour.",
-            "options": [
-              {
-                "label": "Into whichever taught bucket looks closest",
-                "correct": true,
-                "feedback": "Yes. On your tray all three went to the same taught bucket."
-              },
-              {
-                "label": "They wait, unsorted, until donuts are taught",
-                "feedback": "There is no waiting bin. Every card gets an answer.",
-                "misconception": "thinks a classifier can decline to answer"
-              },
-              {
-                "label": "It splits each donut between the two",
-                "feedback": "It picks one bucket per card. Always exactly one.",
-                "misconception": "thinks the machine hedges instead of choosing"
-              }
-            ],
-            "reveal": "Hatch must pick one of its buckets for every card. An untaught kind does not vanish, it lands on its nearest neighbour.",
-            "teacherNote": "They watched this in step 4: rockets 3 of 3, robots 3 of 3, donuts 0 of 3, and every donut came back in the same taught bucket. Ask why one bucket, and never the donut bucket."
-          },
-          {
-            "type": "question",
-            "caption": "Ten drawings, all **identical**. Good set?",
-            "say": "Is that a good set?",
-            "concept": "training-data",
-            "level": "reason",
-            "objective": "Judge variety as more valuable than volume.",
-            "options": [
-              {
-                "label": "No, ten copies teach one drawing",
-                "correct": true,
-                "feedback": "Exactly. It is one example, ten times over."
-              },
-              {
-                "label": "Yes, ten is more than eight",
-                "feedback": "Counting is not the same as teaching.",
-                "misconception": "counts examples instead of judging them"
-              },
-              {
-                "label": "Yes, repeating helps it remember",
-                "feedback": "Ten copies give it one memory ten times over. Nothing new to match.",
-                "misconception": "imports rote-learning from human study habits"
-              }
-            ],
-            "reveal": "Ten copies of one drawing is one example wearing a disguise.",
-            "teacherNote": "Lesson 4 shows them this problem for real."
-          },
-          {
-            "type": "question",
-            "caption": "Hatch keeps missing donuts. **Best** fix?",
-            "say": "What is the best fix?",
-            "concept": "training-data",
-            "level": "reason",
-            "objective": "Choose a targeted data fix over an untargeted one.",
-            "options": [
-              {
-                "label": "Add more, and more varied, donuts",
-                "correct": true,
-                "feedback": "Feed the class that is failing."
-              },
-              {
-                "label": "Add more rockets and robots",
-                "feedback": "Those two are already fine. The donut bucket is the one with nothing new in it.",
-                "misconception": "adds data without targeting the failure"
-              },
-              {
-                "label": "Run the tray again and hope",
-                "feedback": "The same data gives the same answer every time.",
-                "misconception": "expects randomness from a deterministic machine"
-              }
-            ],
-            "reveal": "Fix the class that is missing, with examples that are not copies.",
-            "teacherNote": "This is Lesson 3's whole loop in one question."
-          }
-        ]
-      }
-    },
-    {
-      "id": "what-we-learned",
-      "title": "What We Learned",
-      "stepType": "reflect",
-      "estimatedMinutes": 2,
-      "track": "core",
-      "conceptIds": [
-        "training-data"
-      ],
-      "instructions": "Say it back in your own words.",
-      "stageType": "teach",
-      "theory": {
-        "title": "What We Learned",
-        "body": "You made the thing that teaches it.",
-        "beats": [
-          {
-            "type": "recap",
-            "caption": "Examples in. **Names** on. Rule out.",
-            "say": "Three buckets. Eight or more in each. A name on every single one. That set is now the most valuable thing you own, because everything Hatch can do comes out of it.",
-            "teacherNote": "Have them say the loop back without looking at the screen.",
-            "explainer": {
-              "term": "Examples in. Names on. Rule out. ♻️",
-              "text": "Three buckets, eight or more in each, a name on every single one.",
-              "points": [
-                "Everything Hatch can do comes out of that set.",
-                "You never typed a rule. You chose examples."
-              ],
-              "diagram": "blip-dataset"
-            }
-          },
-          {
-            "type": "concept",
-            "caption": "Every AI you use was **fed** by somebody.",
-            "say": "The chatbot, the photo app, the video feed: somebody built a pile of examples for each one and put a name on every example, same as your three piles. Even the AI that draws pictures learned from millions of pictures with words on them.",
-            "teacherNote": "Use examples from their daily life, like phone photos. Do not use self-driving cars.",
-            "explainer": {
-              "term": "Somebody chose its examples 📱",
-              "text": "The chatbot, the photo app, the video feed: each was shown a pile of examples, and a person put a name on every one.",
-              "points": [
-                "Same as your piles: examples in, names on.",
-                "Even the AI that draws pictures learned from millions of pictures with words on them.",
-                "People chose what every one of them learned from."
+                "Hatch copies the names it is given.",
+                "So the choosing matters."
               ],
               "diagram": "blip-same-machine-chosen"
             }
@@ -1012,35 +93,717 @@
       }
     },
     {
-      "id": "done",
-      "title": "Set Built",
-      "stepType": "celebrate",
-      "estimatedMinutes": 1,
+      "id": "look-closely",
+      "title": "What Goes In",
+      "stepType": "guided",
+      "estimatedMinutes": 5,
       "track": "core",
       "conceptIds": [
-        "training-data"
+        "training-data",
+        "learning-from-examples"
       ],
-      "instructions": "You built a dataset.",
+      "instructions": "See what a dataset is and what belongs in it.",
+      "stageType": "teach",
+      "introducesConcept": "training-data",
+      "teacherKey": {
+        "teaches": "A dataset is the chosen collection of teaching examples and their names."
+      },
+      "theory": {
+        "title": "What Goes In",
+        "body": "Choose examples on purpose.",
+        "beats": [
+          {
+            "type": "concept",
+            "say": "A dataset is the collection of teaching examples Hatch learns from. Each one is a drawing with a name.",
+            "teacherNote": "Dataset is the new word. Define it from the picture.",
+            "explainer": {
+              "term": "A dataset 📚",
+              "text": "Teaching examples and their names.",
+              "points": [
+                "Every example: a drawing and a name.",
+                "Hatch learns only from these."
+              ],
+              "diagram": "hatch-collection"
+            }
+          },
+          {
+            "type": "concept",
+            "say": "One name can cover very different drawings. A boxy robot and a round robot are both robots. Different forms can help Hatch with new drawings.",
+            "teacherNote": "Variety within a name. Avoid promising it always helps; that comes later.",
+            "explainer": {
+              "term": "Same name, different drawings 🤖",
+              "text": "One name, many forms.",
+              "points": [
+                "Boxy, round, tall: all Robot."
+              ],
+              "diagram": "hatch-same-name-varied"
+            }
+          },
+          {
+            "type": "concept",
+            "say": "Look at a mixed pile. A clear donut named Donut goes in. A robot named Rocket needs its name fixed. An unclear scribble stays out.",
+            "teacherNote": "Work all three out loud. Ask which pile each goes in before revealing.",
+            "explainer": {
+              "term": "A mixed pile 🔀",
+              "text": "Include, fix the name, or leave out.",
+              "points": [
+                "Clear and right: include.",
+                "Wrong name: fix it.",
+                "Unclear: leave out."
+              ],
+              "diagram": "hatch-mixed-pile"
+            }
+          },
+          {
+            "type": "concept",
+            "say": "Next, sort a mixed Lab queue. Name each clear card by what it shows. If one is too unclear, set it aside.",
+            "teacherNote": "The Lab queue is prepared; it is not My Hatch.",
+            "explainer": {
+              "term": "Your turn: the queue 🧪",
+              "text": "Name by what it shows.",
+              "points": [
+                "Not by where it sits in the queue."
+              ],
+              "diagram": "hatch-collection"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "lab-queue",
+      "title": "Sort the Queue",
+      "stepType": "guided",
+      "estimatedMinutes": 6,
+      "track": "core",
+      "conceptIds": [
+        "training-data",
+        "learning-from-examples"
+      ],
+      "instructions": "Name each clear card in the Lab queue by what it shows, and set aside the one that is too unclear.",
+      "stageType": "trainer",
+      "success": "Three clear cards named correctly and one unclear card set aside.",
+      "intendedSolution": "Card 1 Robot, card 2 Donut, card 3 set aside (a scribble), card 4 Rocket.",
+      "commonError": "Naming by position (the first must be a rocket). The board asks them to look at the drawing itself.",
+      "hints": [
+        "Look at the drawing, not the order.",
+        "If you truly cannot tell, set it aside."
+      ],
+      "teacherNote": "Prepared cards stay in the Lab collection; nothing here enters My Hatch. Reasons may be spoken aloud; the board does not grade them.",
+      "teacherKey": {
+        "teaches": "Name each example by what it shows; unclear ones stay out."
+      },
+      "difficulty": "easy",
+      "theory": {
+        "title": "Sort the Queue",
+        "body": "Name each clear card in the Lab queue by what it shows, and set aside the one that is too unclear.",
+        "beats": [
+          {
+            "type": "demo",
+            "say": "This Lab queue is mixed up. Name each clear card by what it shows, not by where it sits. One card is too unclear to name: set it aside.",
+            "teacherNote": "The queue is prepared on purpose; the order is not rocket, robot, donut.",
+            "explainer": {
+              "term": "What it shows, not where 🔀",
+              "text": "Three clear cards, one unclear.",
+              "points": [
+                "Name the clear ones.",
+                "Set the unclear one aside."
+              ],
+              "diagram": "hatch-mixed-pile"
+            }
+          }
+        ]
+      },
+      "stageConfig": {
+        "owned": "mixed-queue",
+        "classes": [
+          {
+            "id": "rocket",
+            "label": "Rocket",
+            "emoji": "🚀"
+          },
+          {
+            "id": "robot",
+            "label": "Robot",
+            "emoji": "🤖"
+          },
+          {
+            "id": "donut",
+            "label": "Donut",
+            "emoji": "🍩"
+          }
+        ],
+        "k": 1
+      }
+    },
+    {
+      "id": "crew-check",
+      "title": "Crew Check",
+      "stepType": "checkpoint",
+      "estimatedMinutes": 3,
+      "track": "core",
+      "conceptIds": [
+        "training-data",
+        "learning-from-examples"
+      ],
+      "instructions": "Answer the 3 questions.",
+      "stageType": "teach",
+      "teacherKey": {
+        "teaches": "A dataset is chosen teaching examples with names; name by what it shows; unclear ones can stay out."
+      },
+      "theory": {
+        "title": "Crew Check",
+        "body": "3 questions.",
+        "beats": [
+          {
+            "type": "question",
+            "caption": "What is our dataset?",
+            "concept": "training-data",
+            "level": "recognize",
+            "objective": "Q1. Key: The collection of teaching examples and names.",
+            "options": [
+              {
+                "label": "The drawings we tested on the pad",
+                "feedback": "Test drawings check Hatch; they are not in the dataset. The dataset is the teaching examples and names.",
+                "misconception": "Test set is the dataset"
+              },
+              {
+                "label": "The answers Hatch gave us",
+                "feedback": "Answers come out of Hatch. The dataset is what goes in: teaching examples with their names.",
+                "misconception": "Outputs are the dataset"
+              },
+              {
+                "label": "All the drawings we made today",
+                "feedback": "Only the drawings you choose, with names, go in. Unclear ones can be set aside.",
+                "misconception": "Dataset is everything made"
+              },
+              {
+                "label": "The teaching examples and their names",
+                "feedback": "Yes. The dataset is the collection of teaching examples, each one a drawing with a name.",
+                "correct": true
+              }
+            ],
+            "reveal": "The collection of teaching examples and names.",
+            "say": "What is our dataset?",
+            "teacherNote": "Key: The collection of teaching examples and names. Ask the child to point at the evidence on screen before you confirm."
+          },
+          {
+            "type": "question",
+            "caption": "A card in the queue shows a donut. It sits right after three rockets. Which name belongs on it?",
+            "concept": "training-data",
+            "level": "apply",
+            "objective": "Q2. Key: Donut, regardless of which queue position it occupies.",
+            "options": [
+              {
+                "label": "Whatever Hatch says on a test",
+                "feedback": "Hatch's answer could be wrong. You choose the name by looking at the drawing yourself.",
+                "misconception": "AI output as label"
+              },
+              {
+                "label": "Donut, because that is what it shows",
+                "feedback": "Yes. A name says what the drawing shows. Its place in the queue makes no difference.",
+                "correct": true
+              },
+              {
+                "label": "The same name as the card before",
+                "feedback": "Each card is named on its own. Look at what this drawing shows: a donut.",
+                "misconception": "Copy the previous label"
+              },
+              {
+                "label": "Rocket, because of where it sits",
+                "feedback": "Where a card sits does not set its name. The drawing shows a donut, so its name is Donut.",
+                "misconception": "Label by position"
+              }
+            ],
+            "reveal": "Donut, regardless of which queue position it occupies.",
+            "say": "A card in the queue shows a donut. It sits right after three rockets. Which name belongs on it?",
+            "teacherNote": "Key: Donut, regardless of which queue position it occupies. Ask the child to point at the evidence on screen before you confirm.",
+            "image": "/tiny/blip/hatch-queue-donut.jpg",
+            "imageDescription": "Four crayon cards in a row on a table: rocket, rocket, rocket, then a pink donut."
+          },
+          {
+            "type": "question",
+            "caption": "Must an unclear drawing go into the dataset?",
+            "concept": "training-data",
+            "level": "reason",
+            "objective": "Q3. Key: No; set it aside or clarify it.",
+            "options": [
+              {
+                "label": "Yes. More drawings make Hatch better",
+                "feedback": "More is not better if a drawing is unclear. A confusing example can become the closest one.",
+                "misconception": "More is better"
+              },
+              {
+                "label": "Yes, as long as you guess a name",
+                "feedback": "A guessed name might be wrong, and Hatch will copy it. Set it aside or make it clearer first.",
+                "misconception": "Any label beats none"
+              },
+              {
+                "label": "Yes. Hatch can work out what it shows",
+                "feedback": "Hatch does not work things out. It copies the name of the closest example, unclear or not.",
+                "misconception": "AI fixes messy data"
+              },
+              {
+                "label": "No. Set it aside or make it clearer",
+                "feedback": "Right. You choose what goes in. An unclear drawing can be set aside or fixed so its name fits.",
+                "correct": true
+              }
+            ],
+            "reveal": "No. set it aside or clarify it.",
+            "say": "Must an unclear drawing go into the dataset?",
+            "teacherNote": "Key: No; set it aside or clarify it. Ask the child to point at the evidence on screen before you confirm."
+          }
+        ]
+      }
+    },
+    {
+      "id": "find-the-copy",
+      "title": "Find the Copy",
+      "stepType": "debug",
+      "estimatedMinutes": 6,
+      "track": "core",
+      "conceptIds": [
+        "training-data",
+        "learning-from-examples",
+        "debugging"
+      ],
+      "instructions": "Find two cards that are the same drawing, remove one copy, fix the shelf's claim, and test again.",
+      "stageType": "trainer",
+      "success": "One copy is removed, the claim says 3 different robot examples, and the check drawing is tested again.",
+      "intendedSolution": "Pick the two identical boxy robots and Compare: the same drawing. Remove one copy. Choose 3. Teach and test: the answer stays Robot.",
+      "commonError": "Removing a card that is not a copy, or keeping the claim at four.",
+      "hints": [
+        "Pick two robots that look exactly alike, then Compare.",
+        "Count the robots that are really different."
+      ],
+      "teacherNote": "The practice shelf is prepared. The answer does not change after removing the copy: the point is that a count claim was wrong, not that the score moves.",
+      "teacherKey": {
+        "teaches": "Two identical copies are one example, not two kinds. Claims about variety must count distinct drawings."
+      },
+      "difficulty": "easy",
+      "theory": {
+        "title": "Find the Copy",
+        "body": "Find two cards that are the same drawing, remove one copy, fix the shelf's claim, and test again.",
+        "beats": [
+          {
+            "type": "demo",
+            "say": "This practice shelf claims four different robot examples. Check it. Find two cards that are the same drawing, remove one copy, fix the claim, and test again.",
+            "teacherNote": "Let them notice the answer does not change. That is the lesson, not a failure.",
+            "explainer": {
+              "term": "Same drawing twice? 🔍",
+              "text": "Four robots, or three?",
+              "points": [
+                "Compare two cards.",
+                "Remove a copy, fix the claim."
+              ],
+              "diagram": "hatch-copies-vs-forms"
+            }
+          }
+        ]
+      },
+      "stageConfig": {
+        "owned": "duplicate",
+        "classes": [
+          {
+            "id": "rocket",
+            "label": "Rocket",
+            "emoji": "🚀"
+          },
+          {
+            "id": "robot",
+            "label": "Robot",
+            "emoji": "🤖"
+          },
+          {
+            "id": "donut",
+            "label": "Donut",
+            "emoji": "🍩"
+          }
+        ],
+        "k": 1
+      }
+    },
+    {
+      "id": "make-sense",
+      "title": "Copies or Kinds",
+      "stepType": "guided",
+      "estimatedMinutes": 4,
+      "track": "core",
+      "conceptIds": [
+        "training-data",
+        "learning-from-examples"
+      ],
+      "instructions": "See why different forms matter more than copies.",
+      "stageType": "teach",
+      "teacherKey": {
+        "teaches": "Different forms add variety; copies do not. Say why a card goes in."
+      },
+      "theory": {
+        "title": "Copies or Kinds",
+        "body": "Kinds, not copies.",
+        "beats": [
+          {
+            "type": "concept",
+            "say": "Two copies of one drawing are still one form. They add a card, not a new kind of robot.",
+            "teacherNote": "Connect back to the copy they just removed.",
+            "explainer": {
+              "term": "Copies 🤖🤖",
+              "text": "Two copies, one form.",
+              "points": [
+                "A copy adds a card.",
+                "It does not add a new kind."
+              ],
+              "diagram": "hatch-copies-vs-forms"
+            }
+          },
+          {
+            "type": "concept",
+            "say": "A different form can help with new drawings like it. It does not promise every answer gets better. You still test.",
+            "teacherNote": "Guard against 'more is always better'.",
+            "explainer": {
+              "term": "Useful variety 🌈",
+              "text": "Different forms can help.",
+              "points": [
+                "Not a promise: test it."
+              ],
+              "diagram": "hatch-same-name-varied"
+            }
+          },
+          {
+            "type": "concept",
+            "say": "Here is a reason worth saying: I added this robot because its body shape was missing from my examples.",
+            "teacherNote": "Model the sentence frame: I added it because ... Children will use it on the next board.",
+            "explainer": {
+              "term": "A good reason 💬",
+              "text": "Say why a card goes in.",
+              "points": [
+                "It shows a missing form."
+              ],
+              "diagram": "hatch-different-body"
+            }
+          },
+          {
+            "type": "concept",
+            "say": "Now grow My Hatch. Add a donut and a different example. Keep or set aside each new card, with a reason. Then teach.",
+            "teacherNote": "My Hatch carries the child's Lesson 1 cards. If they are missing on this device, the board offers to look again or start fresh; it never swaps in prepared cards.",
+            "image": "/tiny/blip/l6-fair-shelves.jpg",
+            "imageDescription": "A row of different robot drawings pinned along a shelf edge, a child's hand pinning one more, Hatch watching from a rug. Mood: a collection with variety."
+          }
+        ]
+      }
+    },
+    {
+      "id": "my-collection",
+      "title": "Grow My Hatch",
+      "stepType": "create",
+      "estimatedMinutes": 6,
+      "track": "core",
+      "conceptIds": [
+        "training-data",
+        "learning-from-examples"
+      ],
+      "instructions": "Add a donut and more different examples to My Hatch, two of each in total. Keep or set aside each new card with a reason, then teach.",
+      "stageType": "trainer",
+      "success": "My Hatch has two of each kind, a donut you drew, one kept and one set aside with a reason, and a new saved version.",
+      "intendedSolution": "Draw a donut, name it, Keep it with a reason. Draw a different robot or rocket, Keep it. Review the crew's unclear card and Set it aside with a reason. Press Teach My Hatch.",
+      "commonError": "Teaching before reviewing, or setting aside a clear card with no reason. The goal line shows what is missing.",
+      "hints": [
+        "Every new card needs a decision and a reason.",
+        "Two of each kind, then Teach."
+      ],
+      "teacherNote": "Excluded cards are kept separately and never taught. Crew cards that are kept stay marked as crew cards, so the collection is never called all the child's own when it is not.",
+      "difficulty": "easy",
+      "theory": {
+        "title": "Grow My Hatch",
+        "body": "Add a donut and more different examples to My Hatch, two of each in total. Keep or set aside each new card with a reason, then teach.",
+        "beats": [
+          {
+            "type": "demo",
+            "say": "Your Lesson 1 cards are here. Add a donut and more different examples, two of each in total. Keep or set aside every new card with a reason. Then teach.",
+            "teacherNote": "If Lesson 1 cards are missing, the board asks before doing anything.",
+            "explainer": {
+              "term": "Every card is a choice 🌱",
+              "text": "Two of each, chosen on purpose.",
+              "points": [
+                "Keep or set aside, with a reason.",
+                "Then Teach."
+              ],
+              "diagram": "hatch-collection"
+            }
+          }
+        ]
+      },
+      "stageConfig": {
+        "owned": "my-collection",
+        "classes": [
+          {
+            "id": "rocket",
+            "label": "Rocket",
+            "emoji": "🚀"
+          },
+          {
+            "id": "robot",
+            "label": "Robot",
+            "emoji": "🤖"
+          },
+          {
+            "id": "donut",
+            "label": "Donut",
+            "emoji": "🍩"
+          }
+        ],
+        "k": 1
+      }
+    },
+    {
+      "id": "big-check",
+      "revision": "hatch-2026-10",
+      "title": "Ready to Explain",
+      "stepType": "checkpoint",
+      "estimatedMinutes": 5,
+      "track": "core",
+      "conceptIds": [
+        "training-data",
+        "learning-from-examples"
+      ],
+      "instructions": "Answer the 5 questions.",
+      "stageType": "teach",
+      "teacherKey": {
+        "teaches": "Copies are not variety; fix names before teaching; add missing forms; size is not a promise; explain a real choice."
+      },
+      "theory": {
+        "title": "Ready to Explain",
+        "body": "5 questions.",
+        "beats": [
+          {
+            "type": "question",
+            "caption": "You add two identical copies of one robot. Do they show two different styles?",
+            "concept": "training-data",
+            "level": "reason",
+            "objective": "Q4. Key: No; they repeat the same example.",
+            "options": [
+              {
+                "label": "No. They repeat the same example",
+                "feedback": "Yes. Copies look the same to Hatch, so they add no new variety. A new style needs a different drawing.",
+                "correct": true
+              },
+              {
+                "label": "Yes. Two copies give two styles",
+                "feedback": "Counting copies is not counting styles. Identical copies show one style, twice.",
+                "misconception": "Count equals variety"
+              },
+              {
+                "label": "Yes, if you make one copy bigger",
+                "feedback": "Hatch crops and resizes, so a bigger copy looks the same. Size does not add a new style.",
+                "misconception": "Size creates variety"
+              },
+              {
+                "label": "Yes. Hatch sees each copy differently",
+                "feedback": "Identical drawings look the same to Hatch. They repeat one example instead of adding a new one.",
+                "misconception": "AI perceives copies differently"
+              }
+            ],
+            "reveal": "No. they repeat the same example.",
+            "say": "You add two identical copies of one robot. Do they show two different styles?",
+            "teacherNote": "Key: No; they repeat the same example. Ask the child to point at the evidence on screen before you confirm."
+          },
+          {
+            "type": "question",
+            "caption": "A robot drawing has the name Rocket. What can you change?",
+            "concept": "training-data",
+            "level": "apply",
+            "objective": "Q5. Key: Correct the name before teaching.",
+            "options": [
+              {
+                "label": "Nothing. Names stay once they are added",
+                "feedback": "You can correct a name before teaching. Checking names is part of building a good dataset.",
+                "misconception": "Labels are permanent"
+              },
+              {
+                "label": "Teach it; Hatch will fix the name later",
+                "feedback": "Hatch copies names; it does not fix them. Correct the name yourself before you press Teach.",
+                "misconception": "AI self-corrects labels"
+              },
+              {
+                "label": "Fix the name to Robot before teaching",
+                "feedback": "Yes. You are in charge of names. Correct it to Robot, then teach, so Hatch copies the right name.",
+                "correct": true
+              },
+              {
+                "label": "Redraw the robot so it looks like a rocket",
+                "feedback": "The drawing is fine; the name is wrong. Fix the name so it matches what the drawing shows.",
+                "misconception": "Change data to fit label"
+              }
+            ],
+            "reveal": "Correct the name before teaching.",
+            "say": "A robot drawing has the name Rocket. What can you change?",
+            "teacherNote": "Key: Correct the name before teaching. Ask the child to point at the evidence on screen before you confirm."
+          },
+          {
+            "type": "question",
+            "caption": "Why add a robot that has a different body shape?",
+            "concept": "training-data",
+            "level": "reason",
+            "objective": "Q6. Key: To supply a form missing from the examples.",
+            "options": [
+              {
+                "label": "The examples have no robot like it",
+                "feedback": "Yes. With no example like this robot, a similar new drawing could land closest to the wrong example.",
+                "correct": true
+              },
+              {
+                "label": "Just to have more robot cards",
+                "feedback": "Size alone is not the point. This robot adds a body shape the examples did not show yet.",
+                "misconception": "Bigger is the goal"
+              },
+              {
+                "label": "So Hatch gets robots right from now on",
+                "feedback": "One new form helps with robots shaped like it. Other new drawings still need testing.",
+                "misconception": "One example guarantees success"
+              },
+              {
+                "label": "Because Hatch enjoys seeing new drawings",
+                "feedback": "Hatch has no feelings. A new form gives it a closer example for robots shaped like this one.",
+                "misconception": "AI has preferences"
+              }
+            ],
+            "reveal": "To supply a form missing from the examples.",
+            "say": "Why add a robot that has a different body shape?",
+            "teacherNote": "Key: To supply a form missing from the examples. Ask the child to point at the evidence on screen before you confirm."
+          },
+          {
+            "type": "question",
+            "caption": "A photo app's makers add thousands more labelled photos to teach it. Does that promise better sorting?",
+            "concept": "training-data",
+            "level": "reason",
+            "objective": "Q7. Key: No; the examples and their quality matter.",
+            "options": [
+              {
+                "label": "Yes, even if many are copies",
+                "feedback": "Copies repeat the same photo and add no variety, just like copies in Hatch's dataset.",
+                "misconception": "Copies add value"
+              },
+              {
+                "label": "No. The number of photos does not matter",
+                "feedback": "More photos can help when they add variety and have correct labels. Quality and variety matter most.",
+                "misconception": "Size is irrelevant"
+              },
+              {
+                "label": "No. The photos and their labels matter",
+                "feedback": "Right. Clear, correctly labelled, varied photos help. Wrong labels or many copies can leave sorting no better.",
+                "correct": true
+              },
+              {
+                "label": "Yes. More photos mean better sorting",
+                "feedback": "More can help, but wrongly labelled or blurry photos can still lead to wrong sorting.",
+                "misconception": "Quantity guarantees quality"
+              }
+            ],
+            "reveal": "No. the examples and their quality matter.",
+            "say": "A photo app's makers add thousands more labelled photos to teach it. Does that promise better sorting?",
+            "teacherNote": "Key: No; the examples and their quality matter. Ask the child to point at the evidence on screen before you confirm.",
+            "transfer": true
+          },
+          {
+            "type": "question",
+            "caption": "Which reason says why a card belongs in your dataset?",
+            "concept": "training-data",
+            "level": "apply",
+            "objective": "Q8. Key: Its drawing is clear and its name fits.",
+            "options": [
+              {
+                "label": "Its drawing is clear and its name fits",
+                "feedback": "Yes. A card belongs when anyone can see what it shows and its name says the same thing.",
+                "correct": true
+              },
+              {
+                "label": "It was the first card I drew",
+                "feedback": "When you drew it does not matter. A card belongs when its drawing is clear and its name fits.",
+                "misconception": "Order decides belonging"
+              },
+              {
+                "label": "Hatch already names it right on a test",
+                "feedback": "A test answer is a result, not a reason. A card belongs when its drawing is clear and its name fits.",
+                "misconception": "Outputs explain the dataset"
+              },
+              {
+                "label": "It looks exactly like a card I have",
+                "feedback": "An exact copy repeats an example you already have, like the copy you found. Clear and named right is the reason a card belongs.",
+                "misconception": "Copies add new examples"
+              }
+            ],
+            "reveal": "Its drawing is clear and its name fits.",
+            "say": "Which reason says why a card belongs in your dataset?",
+            "teacherNote": "Key: Its drawing is clear and its name fits. Counting cards is fine in an explanation; this asks for the REASON one card belongs. Ask the child to point at a card they kept."
+          }
+        ]
+      }
+    },
+    {
+      "id": "what-we-learned",
+      "revision": "hatch-2026-10",
+      "title": "What We Learned",
+      "stepType": "reflect",
+      "estimatedMinutes": 3,
+      "track": "core",
+      "conceptIds": [
+        "training-data",
+        "learning-from-examples"
+      ],
+      "instructions": "Look back at what you saved today.",
       "stageType": "teach",
       "theory": {
-        "title": "Set Built",
-        "body": "Three buckets, full.",
+        "title": "What We Learned",
+        "body": "What you learned, from your own saved work.",
         "beats": [
           {
             "type": "celebrate",
-            "caption": "You built its whole **world**.",
-            "say": "Everything Hatch knows about rockets, robots and donuts, you put there. All of it.",
-            "teacherNote": "Badge: Collector.",
-            "image": "/tiny/blip/l2-badge-set.jpg",
-            "imageDescription": "A second socket on the robot's chest lighting up, warm gold, as it sits among its three stacks. Mood: an upgrade earned by work."
+            "say": "The town's stickers are sorted into a collection you chose, card by card.",
+            "teacherNote": "Pause on the picture. No new idea here: this is the payoff for the work they did.",
+            "caption": "A collection you **chose**.",
+            "image": "/tiny/blip/l2-set-built.jpg",
+            "imageDescription": "Hatch at a desk beside three neat stacks of cards, the town at dusk outside, one stray card on the floor. Mood: sorted, on purpose."
           },
           {
-            "type": "cliffhanger",
-            "caption": "You saw it slip. How would you **know**?",
-            "say": "Hatch worked a real shift on the set you built, and slipped on one kind. You think it learned. You do not know. Tomorrow you find out, with a test it has never seen.",
-            "teacherNote": "The lesson ends on the question that Lesson 3 answers. If a table asks which kind it slipped on, that is exactly the right question, and the answer comes in Lesson 3.",
-            "image": "/tiny/blip/l2-set-built.jpg",
-            "imageDescription": "The robot in front of three neat labelled stacks it did not make, looking pleased and slightly untested. Mood: a job done, a question unasked."
+            "type": "recap",
+            "say": "Which examples belong? Clear ones, with the right name, in different forms. Here is what you kept and what you set aside.",
+            "teacherNote": "This picture reads the child's own saved work. If it says nothing is saved, that is true on this device: do not fill it in for them.",
+            "explainer": {
+              "term": "Your saved evidence 📋",
+              "text": "Which examples belong in my training set?",
+              "points": [
+                "Read from your saved work, not made up."
+              ],
+              "diagram": "hatch-my-evidence"
+            }
+          },
+          {
+            "type": "concept",
+            "say": "Today you explained why a copy is not a new kind, built and taught your own collection, and backed a choice with a reason.",
+            "teacherNote": "Each line names something they DID in this lesson. Ask one child to point at the step where they did it.",
+            "explainer": {
+              "term": "You can now ✅",
+              "text": "Three things you did, not just heard.",
+              "points": [
+                "Explain: a copy is not a new kind.",
+                "Make and check: your collection, taught.",
+                "Back a claim: a reason for one card."
+              ],
+              "diagram": "hatch-capabilities"
+            }
+          },
+          {
+            "type": "recap",
+            "say": "Next time: a fair test. What can a test tell us about My Hatch? Here is a line for someone at home.",
+            "teacherNote": "The home line is built only from recorded work. If a part is still to do, it says so.",
+            "explainer": {
+              "term": "Next: a fair test 🧪",
+              "text": "A line for someone at home, from your saved work.",
+              "points": [
+                "It says only what you really did."
+              ],
+              "diagram": "hatch-parent-line"
+            }
           }
         ]
       }

@@ -14,6 +14,7 @@
  */
 import { getStudentToken } from "./studentSession";
 import { getRoomContext } from "./roomContext";
+import { taskRevisionOf } from "./taskRevision";
 
 export type QuizAnswer = {
   /** Option index the child finally landed on (their last pick). */
@@ -79,6 +80,11 @@ function writeAll(map: Record<string, QuizAnswer>): void {
 }
 
 export function quizKey(projectId: string | undefined, taskId: string | undefined, beatIndex: number): string {
+  // A revised step (task.revision, lib/taskRevision) gets its own answers: the
+  // old questions' picks stay saved under the plain key as history, and are
+  // never shown locked onto the rewritten questions at the same index.
+  const rev = projectId && taskId ? taskRevisionOf(projectId, taskId) : undefined;
+  if (rev) return `${projectId}::${taskId}@${rev}::${beatIndex}`;
   return `${projectId ?? "?"}::${taskId ?? "?"}::${beatIndex}`;
 }
 

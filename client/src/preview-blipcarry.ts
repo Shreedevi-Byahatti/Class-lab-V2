@@ -202,6 +202,27 @@ async function main() {
   const carriedJournal = st().blipCarry["blip-l7-ghosts"]?.ghostJournal ?? {};
   check("a lesson's Ghost Journal travels to another device", carriedJournal["l7shift-else-3"]?.ghost === true, JSON.stringify(carriedJournal));
 
+  // ── My Hatch (M7 L1-L3 rebuild): the owned ledger travels whole ─────────
+  // A device that never opened L1 must fold L1's cards and taught version
+  // into L2's world, through the same carry, and the local row must not be
+  // touched by it (the carry is reference data, never a projects row).
+  useStore.setState({ blipCarry: {} });
+  const ledger = {
+    v: 1, lessonId: "blip-l1-hatch", seq: 3,
+    cards: [{ id: "blip-l1-hatch:c1.x", lessonId: "blip-l1-hatch", createdAt: 1, source: "learner", collection: "my-hatch", intent: "teach", label: "rocket", b64: "A".repeat(1368), originId: "blip-l1-hatch:c1.x", contentHash: "px-1" }],
+    edits: [],
+    datasets: [{ id: "blip-l1-hatch:d2.x", lessonId: "blip-l1-hatch", createdAt: 2, cardIds: ["blip-l1-hatch:c1.x"], labels: { "blip-l1-hatch:c1.x": "rocket" }, hashes: { "blip-l1-hatch:c1.x": "px-1" }, classOrder: ["rocket", "robot", "donut"], fingerprint: "f", basedOn: null }],
+    models: [{ id: "blip-l1-hatch:m3.x", lessonId: "blip-l1-hatch", createdAt: 2, datasetId: "blip-l1-hatch:d2.x", k: 1, engine: "knn-cosine-crop32-v1", classOrder: ["rocket", "robot", "donut"] }],
+    testSets: [], runs: [], labs: [],
+  };
+  serverRows = { "blip-l1-hatch": { hatch: ledger } };
+  await st().loadBlipCarry("blip-l2-feed-it");
+  const { hatchRows } = await import("./lib/hatch/resolve");
+  const { resolveHatchWorld } = await import("./lib/hatch/fold");
+  const hw = resolveHatchWorld(hatchRows(st().projects, st().blipCarry), ["rocket", "robot", "donut"]);
+  check("My Hatch: Lesson 1's owned cards reach a device that never opened it", hw.cards.has("blip-l1-hatch:c1.x") && hw.latestModel?.id === "blip-l1-hatch:m3.x", `${hw.cards.size} card(s), model ${hw.latestModel?.id ?? "none"}`);
+  check("and the carry never becomes a projects row", !st().projects["blip-l1-hatch"]?.hatch, String(!!st().projects["blip-l1-hatch"]?.hatch));
+
   lines.push("", failures === 0 ? "— logic: all pass —" : `— logic: ${failures} FAILED —`);
   out.textContent = lines.join("\n");
   (window as any).__blipCarryDone = { failures, lines };

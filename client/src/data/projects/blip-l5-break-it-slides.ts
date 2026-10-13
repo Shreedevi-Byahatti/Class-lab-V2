@@ -1,57 +1,56 @@
 /**
- * Onboarding storyboard for "Break It on Purpose" (blip-l5-break-it), Module 7
- * lesson 5. Same shape as blip-l1-hatch-slides.ts.
+ * Onboarding for "Break and Repair" (blip-l5-break-it), Module 7 lesson 5: the
+ * three painted slides of the My Hatch rebuild (setting, the learner's role,
+ * the mission question). These three are the story budget; nothing that
+ * teaches hides in here. Mirrors the ROBO_SLIDES shape for the shared overlay.
  *
- * The one idea: nobody touched Hatch, they touched what it eats, and it will
- * keep choosing a bucket, even when it is wrong, without ever saying so. The child
- * finds the poison, fixes it, then plants a fake of their own. The SlopWorks
- * slide shows the factory emoji on a gradient until `pnpm art:blip --wire`
- * generates slopworks.png and points the slide at it (generate-blip-art.ts).
+ * The child's own saved crate is never shown destroyed (M7 plan, L5 art
+ * brief): the danger is a suspicious card, and every experiment happens on a
+ * visibly separate practice copy.
+ *
+ * Art (checked against these words on 2026-10-12):
+ *   hatch-l5-suspicious  painted for My Hatch: Juno holds a robot drawing whose
+ *                        sticker shows a rocket; the crew is puzzled, Hatch calm.
+ *   hatch-l5-copy        painted for My Hatch: a striped-tape practice tray,
+ *                        clearly apart from Hatch safe on its shelf.
+ *   l5-repaired          reused: a child holds up a scribble that is not a
+ *                        rocket, robot or donut; Hatch looks at it.
  */
 import type { RoboSlide } from "./robo-big-day-out-slides";
 import type { OnboardingChip } from "@/components/workspace/RoboOnboardingOverlay";
 
 export const BLIP_L5_SLIDES: RoboSlide[] = [
   {
-    image: "/tiny/blip/l5-overnight.jpg",
-    caption: "Somebody has been at the crates.",
-    narration: "Cards in the wrong boxes. Pen scribbled through drawings. A delivery slip on the lid says SlopWorks. Nobody touched Hatch. They only changed what it eats.",
-    emoji: "🌙",
-    bg: "linear-gradient(180deg, #0d1526 0%, #1e2b45 55%, #3b4d6b 110%)",
+    image: "/tiny/blip/hatch-l5-suspicious.jpg",
+    caption: "A card arrives with the wrong sticker.",
+    narration: "The drawing is a robot, but its sticker says rocket. If cards like this got into Hatch's examples, what would happen to its answers?",
+    emoji: "🏷️",
+    bg: "linear-gradient(180deg, #1a1426 0%, #3a2a52 55%, #6a4f86 110%)",
     cta: "Next →",
   },
   {
-    image: "/tiny/blip/slopworks.jpg",
-    caption: "Across town: SlopWorks.",
-    sub: "A million cards a day. Every one the same.",
-    narration: "It does not hack. It floods. Last night some of its cards got into your crates.",
-    emoji: "🏭",
-    bg: "linear-gradient(180deg, #1a1224 0%, #4a2340 55%, #8a3a4a 110%)",
+    image: "/tiny/blip/hatch-l5-copy.jpg",
+    caption: "You test it on a practice copy.",
+    sub: "My Hatch stays safe on its shelf.",
+    narration: "You will break a COPY on purpose, never My Hatch. Then you find the cause, repair it, and show that My Hatch never changed.",
+    emoji: "🧪",
+    bg: "linear-gradient(180deg, #101828 0%, #2a2145 55%, #4c3a7a 110%)",
     cta: "Next →",
-  },
-  {
-    image: "/tiny/blip/blip-first-light.jpg",
-    caption: "It has no idea anything is wrong.",
-    sub: "It will keep choosing a bucket. Even when it is wrong.",
-    narration: "Hatch does not know. It will keep choosing a bucket even when it gets things wrong, and it will not tell you. Checking is your job.",
-    emoji: "😶",
-    bg: "linear-gradient(180deg, #14121f 0%, #3d2a4f 55%, #6d4a7a 110%)",
-    cta: "So what do I do? →",
   },
   {
     image: "/tiny/blip/l5-repaired.jpg",
-    caption: "Find it. Fix it. Then break one yourself.",
-    narration: "Follow the mistakes back to the card that caused them. Then plant a fake of your own, watch the score drop, and repair it. Earn Breaker.",
-    emoji: "🕵️",
-    bg: "linear-gradient(180deg, #12202a 0%, #145c68 55%, #35c2b0 110%)",
-    cta: "Find the poison 🕵️",
+    caption: "How can bad examples change a model's answers?",
+    narration: "A wrong name, or a scribble that is not anything at all. Today you find out what each one does, and how to check a repair.",
+    emoji: "🛠️",
+    bg: "linear-gradient(180deg, #14121f 0%, #3d2a4f 55%, #6d4a7a 110%)",
+    cta: "Find out 🛠️",
   },
 ];
 
 /** The four outcomes, in the lesson's own words. */
 export const BLIP_L5_CONCEPT_CHIPS: OnboardingChip[] = [
-  { icon: "🔍", label: "Trace a wrong answer back to its card" },
-  { icon: "💡", label: "Find a wrong card with a strong match word" },
-  { icon: "🕵️", label: "Plant a fake and measure the damage" },
-  { icon: "🎯", label: "Repair with aim: the card, not the bucket" },
+  { icon: "🧪", label: "Experiment on a labelled practice copy" },
+  { icon: "🔗", label: "Trace a wrong answer to its closest example" },
+  { icon: "🗑️", label: "Remove junk, then check a control" },
+  { icon: "📝", label: "Report the same drawings three times" },
 ];
