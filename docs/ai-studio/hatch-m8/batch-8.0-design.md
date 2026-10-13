@@ -217,13 +217,52 @@ has a failing-first regression test (route and SQL).
 | High | "Option ids" (`choices`, `reasonId`, `scenario`, `items`) accepted any slug, so a child could store text such as `home-42-lake-road` in permanent data | Server-owned catalogs in `content.ts` (`NOTE_CHOICES`, `CHECK_REASONS`, `CASE_SCENARIOS`, `OBSERVATION_ITEMS`); anything else is a 400 (route test). The guard is in the service; the database stores only what the service passes, so there is no separate SQL test for it |
 | Medium | A test run with `operationalStatus: "timeout"` could carry a `met` result | A non-`ok` run must have no rule results and no spans: 400 `OPERATIONAL_FAILURE_UNJUDGED` (route test) |
 
+## Gate C on staging (2026-10-14)
+
+Branch `agent/hatch-m8-buddy`. First production was merged in (`91e5f1c8`,
+production `244b4917` with M7 #161). Against production only the M8 files
+and one `test:client` line differ; against `4cf29f4a` no M8 file changed.
+After the merge: typecheck, api tests 117/117, client tests 269/269,
+validate:lessons, build, the ESM import check and `tsc nodenext` all pass.
+Evidence: `~/Downloads/hatch-m8-gate-c/`. Tools: `scripts/buddy-sql/staging-gate.mjs`,
+`staging-routes.mjs`, `staging-deployed.mjs`, `rollback-022.sql`. They read credentials from the env
+files and never print them. **No paid or live AI call:** every AI key is blanked, and the provider is the in-process fake.
+
+| Step | Result |
+|---|---|
+| Schema-only backup of staging before 022 (`pg_dump` 18, staging runs PG 17.6) | `staging-schema-before-022.sql` |
+| Schema diff, staging vs production, BEFORE 022 (PostgREST OpenAPI, GET only on prod) | No buddy object on either. `students`/`classes` identical. **Pre-existing staging drift, unrelated to 022:** prod-only `invite_managers` (020), `post_reads.answers` (015), and two prod backup tables |
+| Apply 022 on staging, then re-apply | Both exit 0; the re-apply only prints "already exists, skipping" |
+| Catalog on staging | 8 tables, RLS on, 0 policies. 8 functions `security definer`, execute for `service_role` only (anon/authenticated false). Every table has an `on delete cascade` FK from `students` |
+| Diff after 022 (staging before → after) | Exactly +8 tables and +8 rpc functions; no existing column changed |
+| Anon key probe (`anon-probe`), WITH rows present | Every buddy table reads 0 rows; insert and rpc refused `42501` |
+| Real api (tsx, local) on staging credentials, `staging-routes.mjs` | **36/36**. Covers: default `BUDDY_MODE` unset → 503 `BUDDY_OFF` on all 4 student routes and nothing written. Simulation through `SupabaseBuddyStore`: card save + same-id resend, invented option 400, a turn (`done`, `mode: simulation`, `countsForCompletion: false`, 0 cents), exact retry replayed (same action), changed question 409, one action row per key, stale head 409, `/facts` note + bad option 400, `/state` read-back, kid B isolated from kid A, distress → 422 help with no provider action and a safety-event row, teacher deletion through the real route and `teacherOwnsStudent` (text NULLed, tombstone), foreign student 404, no child text in the server log |
+| **Rollback rehearsal** (`rollback-022.sql` = the migration header's drops) | Exit 0. 0 buddy tables and 0 buddy functions left (every signature matched). REST schema = pre-022, and the **full `pg_dump` is identical to the pre-022 backup** |
+| Re-apply 022 after the rollback, rerun the routes | Exit 0; 36/36 again |
+| Preview `verify-release` (CI `verify-preview` on `6a4f5101`) | ✅ RELEASE OK 10/10. The preview is SSO-protected, so a local run gets a 302 |
+| Deployed staging app (`class-lab-staging`, merge `05e19cdc`, tree = `6a4f5101`) | `verify-release` 10/10. `staging-deployed.mjs` **10/10**: a real token reaches the mode gate. All 4 student routes 503 `BUDDY_OFF`, no token 401. The teacher route answers 401 when unauthenticated and refuses the bypass header (401). Malformed JSON 400. Nothing written |
+
+**Left on staging for review:** class "M8 Gate C buddy test (delete me)" (two
+students with buddy rows from the simulation run) and "M8 Gate C deployed check
+(delete me)". Deleting the class's students removes all their buddy rows (cascade).
+
+**Rollback (production, when 022 is ever applied there):**
+1. Turn the feature off: leave `BUDDY_MODE` unset. That is already the default, and the routes answer 503.
+2. Revert the code if needed. A code revert does not undo the migration; nothing else reads the buddy tables.
+3. Only if the data must go: run `scripts/buddy-sql/rollback-022.sql`. Rehearsed on staging, it is complete and exact (`pg_dump` identical). It **deletes all Module 8 buddy data**; take a backup first.
+
+**Not covered by this gate (say so in review):**
+- Prod was compared through PostgREST only (public tables, columns, rpc arguments). No prod DB URL is configured here, so prod indexes, constraints, RLS and grants were not diffed; staging's were read from the catalog.
+- The 60 SQL behaviour assertions and 7 two-session races ran on the local Postgres only. They need a droppable database.
+- Not exercised: `supabaseStore` paging past 1000 rows; `buddy_expire_text` through the store (the daily job is still an 8.2 blocker); a teacher's real Supabase JWT on the deletion route (a local dev bypass was used, and the deployed route was checked for 401 only).
+- Staging lacks migrations 015/020 objects. That is unrelated to 022, but staging is not a perfect mirror of prod.
+- **Migration 022 is NOT applied on production.** Suneet applies it by hand before any buddy feature goes live; until then the dark routes answer 503.
+
 ## Not run here, and what is left
 
-- **Unrun Gate C steps:** migration rehearsal on **staging** Supabase, schema
-  diff vs prod, preview `verify-release`, a human review. The SQL was
-  rehearsed only on a local Postgres with stub `students`/`classes`.
-- **Untested glue:** `supabaseStore.ts` ↔ PostgREST (argument passing, paging,
-  `text[]`) can only be exercised against a real Supabase.
+- **Gate C on staging is done (above).** Still needed: Codex's independent
+  8.0 review of this commit, and Suneet applying 022 on production when a buddy feature is about to go live.
+- **Untested glue:** see "Not covered by this gate" above.
 - **AI gate:** fake-provider contract checks only. No real model, no real
   moderation, no child-safety or quality eval of model output, no cost eval.
   The fake moderator is a keyword stub with unmeasured error rates.
