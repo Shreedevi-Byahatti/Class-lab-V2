@@ -19,6 +19,13 @@ lineage and request-bound idempotency (the two 8.0 blockers), Codex's D3 safety
 behaviour, solo paper steps (D7), L8 plan-before-test, and a recording
 manifest.
 
+**Retry contract clarification (2026-10-13), marked ⟲R4:** a retry replays its
+original child action; it does not use the chat's now-current head to redefine
+that action. A different action or changed payload cannot borrow its result.
+The current **plan-level** verdict is ready to build batch 8.0; its storage,
+fake-provider and release tests must still pass. No Module 8 lesson has been
+built or certified for children.
+
 The overview and the open decisions are in `outline.md`. This file is the
 lesson-by-lesson, step-by-step version.
 
@@ -133,20 +140,49 @@ An append-only, per-lesson ledger in its own slot (`lib/buddy/`), built like
 - **Who.** Student play token only; teachers through their own route.
 - **Ownership.** Every read and write is filtered by owner. A card or
   conversation from another owner is rejected (P18).
-- **Request.** `{idempotencyKey, conversationId | new, cardVersionId, message}`
-  only. The server loads the card version and its packet sentences itself.
-  ⟲R2 The idempotency key is a client UUID per child action, stored server-side
-  with the owner and the result for 24 hours; a repeat returns the stored
-  result and is never charged or recorded twice.
-  ⟲R3 **(8.0 blocker)** The server stores `(owner, idempotencyKey)` with a
-  **canonical request digest**: message, card revision, packet version,
-  template version, conversation id and the server's history head (last turn
-  id). An exact repeat returns the first result. The same key with a different
-  digest returns **409 conflict**: no provider call, charge, successful turn or
-  evidence, and the client never shows a result bound to another request.
-  8.0 tests: same key with a changed question, a changed card revision, and a
-  changed history; a retry racing a newer action (the history head moved, so
-  it conflicts and cannot attach).
+- **Request. ⟲R4**
+  `{idempotencyKey, conversationId | new, cardVersionId, expectedHistoryHead,
+  message}` only. `expectedHistoryHead` is the opaque last-turn id the server
+  gave this client (or `null` for a new conversation), **not** client-supplied
+  history. The client creates one UUID for each child action and reuses it on
+  network retries; editing or submitting a new question creates a new UUID.
+  The server loads the card and packet itself.
+  - **First use:** Validate the body, owner and server-authoritative card,
+    packet and template. The expected head must match the server's current
+    conversation head. Atomically reserve unique `(owner, idempotencyKey)`
+    with the immutable request snapshot: message, conversation id, card,
+    packet and template versions, and this **pre-call** head. Only the owner
+    of that reservation may call the provider. A different action cannot
+    start on the same conversation while one is in flight.
+  - **Same key again:** Look up the reservation **before** looking at the
+    current history head or re-resolving a newer template. Compare the
+    incoming action fields (including `expectedHistoryHead`) to the stored
+    original. Changed fields return `409 IDEMPOTENCY_CONFLICT`, with no call,
+    charge, turn or evidence. If the original call is still in flight, return
+    `202 ACTION_PENDING` with the same action id; the client retries that
+    same key. If it finished, return the **same saved outcome**, even if the
+    chat has since advanced. A replay is tied to its original action/turn ids
+    and is shown only there, never attached to the latest question. Thus an
+    exact retry after the first answer changes the head still works, while a
+    changed question cannot receive the old answer.
+  - **New key with stale head:** Return `409 STALE_CONVERSATION` before any
+    call or charge; refresh the chat before a new submission. On success,
+    persist the action outcome and resulting turn ids once. A late result
+    cannot overwrite a newer action. An unknown provider outcome keeps its
+    reservation; retrying the key never starts a second provider call while
+    that outcome is unresolved.
+  - **Retention:** Replayable outcomes follow D4. A teacher deletion that
+    targets an action's text, or the 30-day expiry, immediately tombstones
+    the corresponding cached request/response text too. Keep only a
+    non-content marker for that action key and return `409 ACTION_EXPIRED`
+    without another call. No automatic retry crosses that boundary; a new
+    attempt requires an explicit child action and new key.
+  - **8.0 tests:** exact retry after success and after a newer chat action;
+    two simultaneous exact retries (one provider call/charge/turn); same key
+    with changed message, card or expected head (`409`); two different keys
+    racing on one conversation; first-use stale head; pending and unknown
+    outcome; expired key. Assert response-to-action binding and evidence
+    counts, not only HTTP status.
 - **Prompt.**
   - A **fixed, age-appropriate template** (versioned) with the card's validated
     fields: enums, and one length-capped wording slot treated as content.
@@ -170,8 +206,11 @@ An append-only, per-lesson ledger in its own slot (`lib/buddy/`), built like
   and D5 sets them. The UI may show remaining
   lesson turns. The optional credit-key charge (`aiCharge.ts`) is not a
   spend control.
-- **Retries.** ⟲ An idempotency key on every request, so a retry after a
-  timeout never double-charges or double-records.
+- **Retries.** ⟲R4 The reservation above is the retry guard. A timeout may
+  leave the provider outcome unknown; the same key is never sent to the
+  provider twice merely because the browser timed out. The child sees a
+  pending/unavailable state until the action is resolved, never an invented
+  answer.
 - **Modes.**
   - `live`: the provider answered this request.
   - `recording`: a stored real reply, played only if the request hash matches.
@@ -699,9 +738,9 @@ use".
 
 | Batch | Scope | Verification | Release class |
 |---|---|---|---|
-| 8.0 | Buddy ledger + tests (content-based revisions, explicit store merge, field-classified storage, tombstones); fake provider; route skeleton (template, validation, moderation hooks, logging, persistent caps, idempotency, failure states); **one vetted packet + the exact L1-L3 case texts** ⟲ | Unit tests (ledger, merge, tombstones, validity); route tests with the fake provider: P14-P18 and ⟲R2 **P19** (forged card fields, source text and history cannot rewrite protected configuration), **P20** (shared slide/quiz/stage regressions); ⟲R3 the deletion-lineage tests (A2), the idempotency-digest tests (A3) and the nine D3 cases (A3); ESM boot check. ⟲R2 Gate C: migration rehearsed on staging, schema diff vs prod, an adversarial review, a written rollback. AI: fake-provider safety, quality and cost **contract** checks (no live semantic claim). | ⟲R2 **C + AI** |
+| 8.0 | Buddy ledger + tests (content-based revisions, explicit store merge, field-classified storage, tombstones); fake provider; route skeleton (template, validation, moderation hooks, logging, persistent caps, idempotency, failure states); **one vetted packet + the exact L1-L3 case texts** ⟲ | Unit tests (ledger, merge, tombstones, validity); route tests with the fake provider: P14-P18 and ⟲R2 **P19** (forged card fields, source text and history cannot rewrite protected configuration), **P20** (shared slide/quiz/stage regressions); ⟲R3 deletion-lineage tests (A2) and the nine D3 cases (A3); ⟲R4 request-bound retry, concurrency, unknown-outcome and expiry tests in A3; ESM boot check. ⟲R2 Gate C: migration rehearsed on staging, schema diff vs prod, an adversarial review, a written rollback. AI: fake-provider safety, quality and cost **contract** checks (no live semantic claim). | ⟲R2 **C + AI** |
 | 8.1 | L1 as a ⟲R2 **developer-only preview** on simulation: no child completion, rewards or publish | Browser matrix (3 passes, 3 sizes), quiz scan, art check, P20 | B, or C + AI if it touches the route, prompt or auth |
-| 8.2 | Live certification on staging inside an approved spend cap; capture the approved recordings (all 34); replay L1 end to end | ⟲R2 Full C + AI: `verify-release` on the preview, child-safety, quality and cost evals, an adversarial review, a rollback, recorded live traces and a cost log | C + AI |
+| 8.2 | Live certification on staging inside an approved spend cap; capture the approved recordings listed in the A5 manifest; replay L1 end to end | ⟲R2 Full C + AI: `verify-release` on the preview, child-safety, quality and cost evals, an adversarial review, a rollback, recorded live traces and a cost log | C + AI |
 | 8.3 | Packets reviewed; L2-L4; the teacher-review workflow | As 8.1, plus a teacher review of packets and the Check Log flow | ⟲R2 **By files touched:** lesson JSON and boards = B; any route, prompt or auth change = C + AI |
 | 8.4 | L5-L7 | As 8.1, plus held-back scenarios authored independently | as 8.3 |
 | 8.5 | L8 capstone (portfolio entry waits for the platform feature) | As 8.1, plus P18 cross-owner rejection on the learner-test conversation | as 8.3 |
@@ -732,9 +771,9 @@ limits), D7 (single user only).
 **D3 behaviour:** ⟲R3 written by Codex (A3 "Safety behaviour"); the vendor
 and policy owner stay with Suneet before 8.2.
 
-**Still needed before 8.0:** ⟲R3 nothing beyond Codex confirming the two
-blockers (deletion lineage in A2, request-bound idempotency in A3) are
-specified well enough to test.
+**Still needed before 8.0:** ⟲R4 No open plan decision. A2 deletion lineage
+and A3 request-bound retry now have explicit tests. Batch 8.0 must pass its
+fake-provider, storage and release gates before any child-facing use.
 
 **Can wait until live staging (8.2)**, provided 8.0 makes no paid call and its
 caps are configurable: D1 provider and model, D2 child release mode, the D3
