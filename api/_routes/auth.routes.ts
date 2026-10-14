@@ -401,7 +401,7 @@ router.post("/invite-batch", requireAuth, async (req, res) => {
   let emailError: string | undefined;
   const minted = results.filter((r) => r.link) as (BatchResult & { link: string })[];
   if (sendEmail && minted.length > 0) {
-    const sendRes = await sendInviteEmails(minted.map((r) => ({ email: r.email, link: r.link })));
+    const sendRes = await sendInviteEmails(minted.map((r) => ({ email: r.email, link: r.link, kind: r.status === "reinvited" ? "reset" as const : "invite" as const })));
     emailed = sendRes.ok;
     emailError = sendRes.error;
     // Delivery bookkeeping (015). Fire-and-forget: a missing column or a
@@ -433,21 +433,48 @@ router.post("/invite-batch", requireAuth, async (req, res) => {
 // The answer is identical whether or not the email is known, throttled or
 // sent, so it can't be used to discover who has an account.
 // Not activated yet -> an invite link; already has an account -> recovery.
-// Every new link cancels the older ones, so sends are spaced (authLinks.ts).
+// Every new link cancels the older ones, so sends are spaced (authLinks.ts),
+// and requests are capped per IP and per instance (no inbox flooding).
 // Replaces Supabase's resetPasswordForEmail, which sent the reset email
 // through the Supabase project's own mailer (rate limits, its template, and
 // the scanner-spendable action link). When Resend isn't configured the
 // client falls back to that path (emailConfigured:false).
 const SendLinkBody = z.object({ email: z.string().email().max(320) });
-const lastSendHere = new Map<string, number>(); // this instance's backstop
+// This instance's memory: last send per address, and request times per IP and
+// overall. Serverless instances don't share it; the shared per-address gap is
+// teacher_invites.sent_at, stamped BEFORE the link is minted.
+const lastSendHere = new Map<string, number>();
+const ipHits = new Map<string, number[]>();
+let allHits: number[] = [];
+const IP_MAX = 5, IP_WINDOW_MS = 10 * 60_000; // per IP
+const ALL_MAX = 60, ALL_WINDOW_MS = 60 * 60_000; // per instance, protects the Resend quota
+// Every answer takes at least this long, so the time taken can't tell a known
+// address (mint + send) from an unknown one (one lookup).
+const SEND_LINK_MIN_MS = 2500;
+
+function overLimit(ip: string, now: number): boolean {
+  allHits = allHits.filter((t) => now - t < ALL_WINDOW_MS);
+  const mine = (ipHits.get(ip) ?? []).filter((t) => now - t < IP_WINDOW_MS);
+  if (ipHits.size > 5000) ipHits.clear(); // bounded memory
+  const over = mine.length >= IP_MAX || allHits.length >= ALL_MAX;
+  if (!over) { mine.push(now); allHits.push(now); }
+  ipHits.set(ip, mine);
+  return over;
+}
 
 router.post("/send-link", async (req, res) => {
+  const started = Date.now();
   const parsed = SendLinkBody.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: "a valid email is required" });
   const email = parsed.data.email.trim().toLowerCase();
   const configured = inviteEmailConfigured();
-  const reply = () => res.json({ ok: true, emailConfigured: configured });
+  const reply = async () => {
+    const wait = SEND_LINK_MIN_MS - (Date.now() - started);
+    if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+    res.json({ ok: true, emailConfigured: configured });
+  };
   if (!configured) return reply();
+  if (overLimit(req.ip ?? "unknown", started)) return reply();
 
   const appOrigin = process.env.APP_ORIGIN ?? "http://localhost:5173";
   if (process.env.NODE_ENV === "production" && (!process.env.APP_ORIGIN || appOrigin.includes("localhost"))) {
@@ -455,44 +482,53 @@ router.post("/send-link", async (req, res) => {
     return reply();
   }
 
-  // Only people ClassLab invited (or admins) get mail; anyone else gets the
-  // same answer and nothing is sent or created.
-  const { data: row, error: rowErr } = await supabaseAdmin
-    .from("teacher_invites")
-    .select("email, sent_at")
-    .eq("email", email)
-    .maybeSingle();
-  if (rowErr) console.warn("[send-link] invite lookup failed:", rowErr.message);
-  if (!row && !isAdminEmail(email)) return reply();
-  if (sentTooRecently([row?.sent_at, lastSendHere.get(email)], Date.now())) return reply();
-  lastSendHere.set(email, Date.now());
+  try {
+    // Only people ClassLab let in get mail: an invite row, an existing
+    // teacher, or an admin. Anyone else gets the same answer and nothing is
+    // sent or created.
+    const [{ data: row, error: rowErr }, { data: teacher }] = await Promise.all([
+      supabaseAdmin.from("teacher_invites").select("email, sent_at").eq("email", email).maybeSingle(),
+      supabaseAdmin.from("teachers").select("id").eq("email", email).limit(1),
+    ]);
+    if (rowErr) console.warn("[send-link] invite lookup failed:", rowErr.message);
+    if (!row && !teacher?.length && !isAdminEmail(email)) return reply();
+    if (sentTooRecently([row?.sent_at, lastSendHere.get(email)], started)) return reply();
+    lastSendHere.set(email, started);
+    if (lastSendHere.size > 5000) lastSendHere.clear();
+    // Claim the slot for every instance before minting (a new link cancels
+    // the old one, so two instances must not both mint).
+    if (row) await supabaseAdmin.from("teacher_invites").update({ sent_at: new Date(started).toISOString() }).eq("email", email);
 
-  const redirectTo = `${appOrigin}/auth/welcome`;
-  let kind: "invite" | "reset" = "invite";
-  let { data: linkData, error: linkErr } = await supabaseAdmin.auth.admin.generateLink({
-    type: "invite",
-    email,
-    options: { redirectTo },
-  });
-  if (linkErr && /already.*(registered|exists)/i.test(linkErr.message)) {
-    kind = "reset";
-    ({ data: linkData, error: linkErr } = await supabaseAdmin.auth.admin.generateLink({
-      type: "recovery",
+    const redirectTo = `${appOrigin}/auth/welcome`;
+    let kind: "invite" | "reset" = "invite";
+    let { data: linkData, error: linkErr } = await supabaseAdmin.auth.admin.generateLink({
+      type: "invite",
       email,
       options: { redirectTo },
-    }));
-  }
-  if (linkErr || !linkData?.properties?.hashed_token) {
-    console.error("[send-link] link generation failed:", linkErr?.message ?? "no token");
-    return reply();
-  }
-  const link = welcomeLink(appOrigin, linkData.properties.hashed_token, linkData.properties.verification_type);
-  const sendRes = await sendInviteEmails([{ email, link, kind }]);
-  if (!sendRes.ok) console.error("[send-link] delivery failed:", sendRes.error);
-  if (row) {
-    const stamp = sendRes.ok ? { sent_at: new Date().toISOString(), send_error: null } : { send_error: sendRes.error ?? "send failed" };
-    const { error } = await supabaseAdmin.from("teacher_invites").update(stamp).eq("email", email);
-    if (error) console.warn("[send-link] delivery stamp failed:", error.message);
+    });
+    if (linkErr && /already.*(registered|exists)/i.test(linkErr.message)) {
+      kind = "reset";
+      ({ data: linkData, error: linkErr } = await supabaseAdmin.auth.admin.generateLink({
+        type: "recovery",
+        email,
+        options: { redirectTo },
+      }));
+    }
+    if (linkErr || !linkData?.properties?.hashed_token) {
+      console.error("[send-link] link generation failed:", linkErr?.message ?? "no token");
+      return reply();
+    }
+    const link = welcomeLink(appOrigin, linkData.properties.hashed_token, linkData.properties.verification_type);
+    const sendRes = await sendInviteEmails([{ email, link, kind }]);
+    if (!sendRes.ok) console.error("[send-link] delivery failed:", sendRes.error);
+    if (row) {
+      const stamp = sendRes.ok ? { send_error: null } : { send_error: sendRes.error ?? "send failed" };
+      const { error } = await supabaseAdmin.from("teacher_invites").update(stamp).eq("email", email);
+      if (error) console.warn("[send-link] delivery stamp failed:", error.message);
+    }
+  } catch (e) {
+    // Same answer as every other path: an error must not reveal the address is known.
+    console.error("[send-link] failed:", e instanceof Error ? e.message : String(e));
   }
   return reply();
 });
