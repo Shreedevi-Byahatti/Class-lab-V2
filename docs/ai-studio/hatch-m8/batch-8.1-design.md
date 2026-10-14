@@ -142,3 +142,12 @@ Supporting pieces:
 | (found while fixing) | Prepared-board picks were stored under one device-wide key, so a shared device would show one child's practice status to another | `classlab.voice.v1` is now scoped per student and room, captured at module load, the same as saved quiz answers. |
 
 After the fixes: typecheck, build, `validate:lessons` (64), client 269/269, api 119/119; `voice-playtest.mjs` **112/112** (102 earlier checks plus the skip-to-recap pass and the practice-status checks).
+
+## Codex re-review of `8d8ace5e` (2026-10-14) and fixes
+
+| Severity | Finding | Fix |
+|---|---|---|
+| Medium | The recap's practice status called Crew Check "not done here" unless all three answers were correct, although the quiz finishes a question by revealing the answer after the retry (`isCheckCleared`) | Each question now counts `correct \|\| revealed`, the same rule as `isCheckCleared`. The playtest adds a **revealed-answer pass** at both sizes: Crew Check Q1 wrong twice, so its answer is revealed; Q2 and Q3 right; the quiz saves `revealed, correct, correct`, and the recap says "Crew Check answered here" (1 row saved). |
+| Harness | Timing races: runs could time out while the story or the lesson was still loading | Explicit waits replace fixed sleeps: `openLesson` waits for the lesson's banner and then the story button; slide pictures are awaited before they are judged; `dismissStory` waits for the overlay to go; `afterReload` waits for the lesson to load. `step()` CONFIRMS the live store's current step and re-confirms after a settle, because the lesson's own load effect could restore the stored step after a select (the race that stopped a run here). A quiz that never renders now saves a STOPPED screenshot. |
+
+After the fixes: typecheck, build, client 269/269; `voice-playtest.mjs` **116/116 three times in a row** (112 earlier checks plus the 4 revealed-answer checks).

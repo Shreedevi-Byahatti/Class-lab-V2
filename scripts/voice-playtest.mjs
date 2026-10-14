@@ -33,7 +33,7 @@ const note = (s) => { log.push(`  ${s}`); console.log(`  ${s}`); };
 
 // Fresh staging students for this run (one per pass).
 const studentsFile = process.env.STUDENTS_FILE ?? join(OUT, "students.json"); // plaintext staging tokens: keep out of shared evidence
-const mk = spawnSync("node", [join(ROOT, "scripts/buddy-sql/staging-preview-student.mjs"), studentsFile, "3"], { encoding: "utf8" });
+const mk = spawnSync("node", [join(ROOT, "scripts/buddy-sql/staging-preview-student.mjs"), studentsFile, "4"], { encoding: "utf8" });
 if (mk.status !== 0) throw new Error(mk.stderr);
 const STUDENTS = JSON.parse(readFileSync(studentsFile, "utf8")).students;
 
@@ -42,10 +42,20 @@ async function session(page, token) {
   await page.waitForURL((u) => !u.pathname.startsWith("/play/"), { timeout: 30000 });
   await page.waitForTimeout(800);
 }
+// Explicit waits, not fixed sleeps (Codex 8.1 re-review: the story or lesson
+// could still be loading when the harness looked). The lesson is ready when
+// its preview banner shows; the story overlay then opens on a first visit.
 async function openLesson(page) {
   await page.goto(`${ORIGIN}/projects/${L1}`, { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => typeof window.__selectTask === "function", null, { timeout: 30000 });
-  await page.waitForTimeout(1000);
+  await page.locator('[data-testid="simulation-preview-banner"]').waitFor({ state: "attached", timeout: 30000 });
+  await page.getByRole("button", { name: /Begin the story/ }).first().waitFor({ state: "visible", timeout: 8000 }).catch(() => {});
+}
+/** Close the story overlay if it is open, and wait until it has gone. */
+async function dismissStory(page) {
+  const skip = page.getByText(/skip story/i).first();
+  if (await skip.isVisible().catch(() => false)) await skip.click();
+  await page.locator("div.fixed.inset-0.z-\\[150\\]").first().waitFor({ state: "detached", timeout: 10000 }).catch(() => {});
 }
 
 for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) {
@@ -57,7 +67,33 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   const tap = async (loc) => { if (touch) await loc.tap({ timeout: 8000 }); else await loc.click({ timeout: 8000 }); await page.waitForTimeout(350); };
   const tid = (id) => page.locator(`[data-testid="${id}"]`).first();
   const main = page.locator("main").first();
-  const step = async (id) => { await page.evaluate((x) => window.__selectTask(x), id); await page.waitForTimeout(600); };
+  // Codex 8.1 re-review (timing races): open a step and CONFIRM the store's
+  // current step is that one, then confirm again after a settle, because the
+  // lesson's own load effect can restore the stored step a moment later. The
+  // rail lists every title, so on-screen text cannot tell which step is open.
+  // The LIVE store (the vite dev server serves the same module instance the
+  // app uses); its persisted copy in localStorage can lag a write.
+  const currentTask = () => page.evaluate(async (lid) => {
+    const { useStore } = await import("/src/store.ts");
+    return useStore.getState().projects?.[lid]?.currentTaskId ?? null;
+  }, L1);
+  const step = async (id) => {
+    for (let i = 0; i < 6; i++) {
+      await page.evaluate((x) => window.__selectTask(x), id);
+      await page.waitForTimeout(250);
+      if ((await currentTask()) !== id) continue;
+      await page.waitForTimeout(500); // a late load effect would have moved it by now
+      if ((await currentTask()) === id) return;
+    }
+    await shot(`STOPPED-step-${id}`);
+    throw new Error(`could not open step ${id} (current: ${await currentTask()})`);
+  };
+  /** After a reload: wait until the lesson has loaded (its banner renders). */
+  const afterReload = async () => {
+    await page.waitForFunction(() => typeof window.__selectTask === "function", null, { timeout: 30000 });
+    await tid("simulation-preview-banner").waitFor({ state: "attached", timeout: 30000 });
+    await page.waitForTimeout(400);
+  };
   const board = async (id) => {
     await step(id);
     const train = page.getByRole("button", { name: /Train time/ }).first();
@@ -94,6 +130,9 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
     for (const b of t.theory.beats.filter((x) => x.type === "question")) {
       q++;
       const wrong = b.options.find((o) => !o.correct), right = b.options.find((o) => o.correct);
+      // Wait for the question to render; if it never does, keep a picture of why.
+      await page.getByRole("button", { name: wrong.label, exact: true }).first().waitFor({ state: "visible", timeout: 15000 })
+        .catch(async (e) => { await shot(`STOPPED-${id}-q${q}`); throw e; });
       await tap(page.getByRole("button", { name: wrong.label, exact: true }).first());
       check(`${vp} ${id} Q${q} · a wrong pick shows its own feedback`, (await main.innerText()).includes(wrong.feedback.slice(0, 40)), true);
       if (q === 1) await shot(`${id}-q1-wrong`);
@@ -122,6 +161,9 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
     for (let i = 0; i < 4; i++) {
       const o = page.locator("div.fixed.inset-0.z-\\[150\\]").first();
       if (!(await o.count())) break;
+      // Wait for the slide's picture to finish loading before judging it.
+      await o.locator("img").first().waitFor({ state: "attached", timeout: 10000 }).catch(() => {});
+      await o.locator("img").first().evaluate((img) => (img.complete ? null : new Promise((r) => { img.onload = r; img.onerror = r; }))).catch(() => {});
       const broken = await o.locator("img").evaluateAll((xs) => xs.filter((x) => !x.naturalWidth).length);
       check(`${vp} story slide ${i + 1} · its picture loads`, broken, 0);
       await shot(`story-${i + 1}`);
@@ -129,6 +171,7 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
       await page.waitForTimeout(500);
     }
   }
+  await dismissStory(page); // the last slide closes it; wait until it has gone
   check(`${vp} the SIMULATION PREVIEW banner shows`, await tid("simulation-preview-banner").isVisible(), true);
 
   // 1 · paper-next-word, 2 · look-closely: every beat, with its picture
@@ -158,7 +201,7 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
     const railNext = page.getByRole("button", { name: /Next step/ }).first();
     check(`${vp} two-buddies · the rail's forward door opens once the board is done`, await railNext.isEnabled(), true);
   }
-  await page.reload({ waitUntil: "domcontentloaded" });
+  await page.reload({ waitUntil: "domcontentloaded" }); await afterReload();
   await page.waitForFunction(() => typeof window.__selectTask === "function", null, { timeout: 30000 });
   await board("two-buddies");
   check(`${vp} two-buddies · after reload the picks are still there`, await tid("vb-done").isVisible(), true);
@@ -187,7 +230,7 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   await tap(tid("vb-fix-run-hinted"));
   check(`${vp} fix-the-job · a second repair is kept as history`, (await tid("vb-fix-history").innerText()).includes("Try 2"), true);
   await shot("fix-the-job-done");
-  await page.reload({ waitUntil: "domcontentloaded" });
+  await page.reload({ waitUntil: "domcontentloaded" }); await afterReload();
   await page.waitForFunction(() => typeof window.__selectTask === "function", null, { timeout: 30000 });
   await board("fix-the-job");
   check(`${vp} fix-the-job · after reload both tries are still there`, (await tid("vb-fix-history").innerText()).includes("Try 2"), true);
@@ -244,7 +287,7 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   check(`${vp} my-buddy · a question sent from an old view is refused (stale chat), and that view refreshes`, /chat changed/.test(await p2.locator('[data-testid="vb-my-turn-note"]').innerText()), true);
   await p2.close();
   // Reload: the card and the conversation come back from the server.
-  await page.reload({ waitUntil: "domcontentloaded" });
+  await page.reload({ waitUntil: "domcontentloaded" }); await afterReload();
   await page.waitForFunction(() => typeof window.__selectTask === "function", null, { timeout: 30000 });
   await board("my-buddy");
   await tid("vb-my-revision").waitFor({ timeout: 15000 });
@@ -292,14 +335,14 @@ for (const [w, h, touch] of [[1366, 768, false], [1180, 820, true]]) {
   const page = await ctx.newPage();
   await session(page, STUDENTS[2].token);
   await openLesson(page);
-  const skip = page.getByText(/skip story/i).first();
-  if (await skip.count()) { await skip.click().catch(() => {}); await page.waitForTimeout(500); }
-  await page.evaluate(() => window.__selectTask("what-we-learned")); await page.waitForTimeout(800);
+  await dismissStory(page);
+  await page.evaluate(() => window.__selectTask("what-we-learned"));
   const tab = page.getByText("LabConcepts", { exact: true }).first(); if (await tab.count()) await tab.click();
   const main = page.locator("main").first();
+  await main.getByText(/A buddy needs a/).first().waitFor({ timeout: 15000 });
   const texts = [];
   for (let r = 0; r < 4; r++) {
-    await page.waitForTimeout(900);
+    await page.waitForTimeout(900); // the slide's pop-in animation
     texts.push(await main.innerText());
     await page.screenshot({ path: join(OUT, `${vp}-skip-to-recap-${r + 1}.png`) });
     if (r === 2) check(`${vp} skipped to the recap · every practice row says not done (0 saved)`, { saved: await main.locator('g[data-saved="yes"]').count(), notSaved: await main.locator('g[data-saved="no"]').count() }, { saved: 0, notSaved: 3 });
@@ -313,15 +356,61 @@ for (const [w, h, touch] of [[1366, 768, false], [1180, 820, true]]) {
   await ctx.close();
 }
 
+// ── Codex 8.1 re-review: a question finished by a REVEALED answer counts ──
+// Crew Check Q1 wrong twice (the answer is revealed), Q2 and Q3 right. The
+// quiz treats a revealed answer as finished (isCheckCleared), so the recap's
+// practice status must say "Crew Check answered here", not "not done here".
+for (const [w, h, touch] of [[1366, 768, false], [1180, 820, true]]) {
+  const vp = `${w}x${h}-${touch ? "touch" : "mouse"}`;
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: touch });
+  const page = await ctx.newPage();
+  const tap = async (loc) => { if (touch) await loc.tap({ timeout: 8000 }); else await loc.click({ timeout: 8000 }); await page.waitForTimeout(350); };
+  await session(page, STUDENTS[3].token);
+  await openLesson(page);
+  await dismissStory(page);
+  await page.evaluate(() => window.__selectTask("crew-check"));
+  const tab = page.getByText("LabConcepts", { exact: true }).first(); if (await tab.count()) await tab.click();
+  const main = page.locator("main").first();
+  const qs = lesson.tasks.find((x) => x.id === "crew-check").theory.beats.filter((b) => b.type === "question");
+  for (let q = 0; q < qs.length; q++) {
+    const wrongs = qs[q].options.filter((o) => !o.correct), right = qs[q].options.find((o) => o.correct);
+    await page.getByRole("button", { name: (q === 0 ? wrongs[0] : right).label, exact: true }).first().waitFor({ timeout: 15000 });
+    if (q === 0) {
+      await tap(page.getByRole("button", { name: wrongs[0].label, exact: true }).first());
+      await tap(page.getByRole("button", { name: wrongs[1].label, exact: true }).first());
+    } else {
+      await tap(page.getByRole("button", { name: right.label, exact: true }).first());
+    }
+    const nq = page.getByRole("button", { name: /Next question/ }).first();
+    if (await nq.count()) await tap(nq);
+  }
+  const saved = await page.evaluate(() => {
+    const k = Object.keys(localStorage).find((x) => x.startsWith("classlab.quiz.v1"));
+    const m = k ? JSON.parse(localStorage.getItem(k) || "{}") : {};
+    return [0, 1, 2].map((i) => { const a = m[`voice-l1-hatchs-voice::crew-check::${i}`]; return a ? (a.correct ? "correct" : a.revealed ? "revealed" : "wrong") : "none"; });
+  });
+  check(`${vp} revealed answer · the quiz saved Q1 as revealed, Q2 and Q3 correct`, saved, ["revealed", "correct", "correct"]);
+  await page.evaluate(() => window.__selectTask("what-we-learned"));
+  if (await tab.count()) await tab.click();
+  await main.getByText(/A buddy needs a/).first().waitFor({ timeout: 15000 });
+  for (let r = 0; r < 2; r++) { const next = main.locator("button", { hasText: /^(Next →|Finish →)$/ }).first(); await tap(next); }
+  await main.locator('g[data-saved]').first().waitFor({ timeout: 10000 });
+  await page.waitForTimeout(900);
+  const text = await main.innerText();
+  check(`${vp} revealed answer · the recap says Crew Check answered here (a revealed answer counts as finished)`, { row: /Crew Check answered here/.test(text), saved: await main.locator('g[data-saved="yes"]').count() }, { row: true, saved: 1 });
+  await page.screenshot({ path: join(OUT, `${vp}-revealed-quiz-recap.png`) });
+  await ctx.close();
+}
+
 // ── a non-student (dev sandbox) session: the owned board explains itself ──
 {
   const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 } });
   const page = await ctx.newPage();
   await page.goto(`${ORIGIN}/projects/${L1}?bypass=on`, { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => typeof window.__selectTask === "function", null, { timeout: 30000 });
-  await page.waitForTimeout(1200);
-  const skip = page.getByText(/skip story/i).first();
-  if (await skip.count()) { await skip.click().catch(() => {}); await page.waitForTimeout(500); }
+  await page.locator('[data-testid="simulation-preview-banner"]').waitFor({ state: "attached", timeout: 30000 });
+  await page.getByRole("button", { name: /Begin the story/ }).first().waitFor({ state: "visible", timeout: 8000 }).catch(() => {});
+  await dismissStory(page);
   await page.evaluate(() => window.__selectTask("my-buddy")); await page.waitForTimeout(600);
   const train = page.getByRole("button", { name: /Train time/ }).first(); if (await train.count()) await train.click();
   await page.locator('[data-testid="vb-my-no-session"]').waitFor({ timeout: 10000 });

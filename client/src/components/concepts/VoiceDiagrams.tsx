@@ -370,7 +370,10 @@ function MyBuddyEvidence() {
  *  recap sees every row not done. */
 function PracticeStatus({ projectId }: { projectId?: string }) {
   const lid = projectId ?? "voice-l1-hatchs-voice";
-  const crewAnswered = [0, 1, 2].every((i) => getQuizAnswer(quizKey(lid, "crew-check", i))?.correct === true);
+  // A question is finished when it was answered correctly OR its answer was
+  // revealed after the retry: the same rule as isCheckCleared (quizProgress.ts).
+  // "Correct only" called a finished Crew Check "not done" (Codex 8.1 re-review).
+  const crewAnswered = [0, 1, 2].every((i) => { const a = getQuizAnswer(quizKey(lid, "crew-check", i)); return !!a && (a.correct || a.revealed); });
   const two = readLab<TwoBuddiesLab>(lid, "two-buddies", { wrong: [] });
   const twoDone = two.pick === "b" && two.reason === "asks" && !!two.packet && !!two.level && !!two.role;
   const fix = readLab<FixJobLab>(lid, "fix-the-job", { wrong: [], runs: [] });
