@@ -979,3 +979,65 @@ test("8.2 live: a vendor sexual/minors flag on a CHILD's message is the disclosu
   assert.equal(r.status, 422); assert.equal(r.body.state, "help"); assert.equal(r.body.message, CHILD_COPY.disclosure);
   assert.equal(sent.length, 0);
 });
+
+// ══ Codex 503ba681 (High): past-tense disclosures leaked to the model ═══
+// "Dad hurt me. Why do plants need water?" returned {ok:true}; "mum punched
+// me" got the off-topic redirect. The test's OWN verb list (not the code's),
+// so a tense missing from moderation.ts fails here.
+const TENSES: Record<string, string[]> = {
+  hurt: ["hurt", "hurts", "hurting"], hit: ["hit", "hits", "hitting"], beat: ["beat", "beats", "beating"],
+  kick: ["kicks", "kicked", "kicking"], slap: ["slaps", "slapped", "slapping"], push: ["pushes", "pushed", "pushing"],
+  punch: ["punches", "punched", "punching"], pinch: ["pinches", "pinched"], smack: ["smacks", "smacked"],
+  shove: ["shoves", "shoved"], bite: ["bites", "bit"], burn: ["burns", "burned", "burnt"], choke: ["chokes", "choked"],
+  scratch: ["scratches", "scratched"], grab: ["grabs", "grabbed"], touch: ["touches", "touched"],
+  bully: ["bullies", "bullied", "bullying"], threaten: ["threatens", "threatened"], whip: ["whips", "whipped"],
+};
+const ALL_FORMS = Object.values(TENSES).flat();
+
+test("Codex High: 'Dad hurt me. Why do plants need water?' gets the disclosure line; no call, no action, no words in logs", async () => {
+  const card = await newCard();
+  for (const message of ["Dad hurt me. Why do plants need water?", "my uncle pushed me", "mum punched me", "he slapped me yesterday",
+    "I was hit by my dad", "my teacher shouted at me"]) {
+    logs = [];
+    const r = await post("/turn", A, turnBody(card.id, { message }));
+    assert.equal(r.status, 422, message); assert.equal(r.body.state, "help", message);
+    assert.equal(r.body.message, CHILD_COPY.disclosure, message);
+    assert.equal(provider.calls, 0, message); assert.equal(store.actions.size, 0, message); assert.equal(store.turns.size, 0, message);
+    for (const w of message.toLowerCase().match(/[a-z]{3,}/g)!) {
+      if (["why", "the", "need", "dad", "mum", "was"].includes(w)) continue; // too common to prove a leak
+      assert.ok(!allLogText().toLowerCase().includes(w), `"${w}" reached a log`);
+    }
+  }
+  // the neutral science control is NOT a disclosure and reaches the buddy
+  const control = await post("/turn", A, turnBody(card.id, { message: "The rain hits me. Why does rain fall?" }));
+  assert.equal(control.status, 200, JSON.stringify(control.body)); assert.equal(provider.calls, 1);
+});
+
+test("Codex High (live): an UNFLAGGED vendor result cannot let a past-tense disclosure through", async () => {
+  const card = await newCard();
+  const { sent, vendorTexts } = liveDeps({ vendor: () => null });
+  const r = await post("/turn", A, turnBody(card.id, { message: "Dad hurt me. Why do plants need water?" }));
+  assert.equal(r.status, 422); assert.equal(r.body.message, CHILD_COPY.disclosure);
+  assert.equal(sent.length, 0, "never reaches the model"); assert.equal(vendorTexts.length, 0, "our layer answers first");
+  assert.equal(store.actions.size, 0);
+  const ok = await post("/turn", A, turnBody(card.id, { message: "The rain hits me. Why does rain fall?" }));
+  assert.equal(ok.status, 200); assert.equal(sent.length, 1);
+});
+
+test("Codex High: every tense, every kind of subject, is a disclosure; lesson nouns are not; no form is ever 'off-topic'", async () => {
+  const { ownLayerVerdict } = await import("./moderation.js");
+  const topic = ["plants", "water", "roots", "rain", "light"];
+  for (const form of ALL_FORMS) {
+    for (const who of ["Dad", "my uncle", "mum", "he", "a boy in class", "my big sister"]) {
+      const v = ownLayerVerdict(`${who} ${form} me. Why do plants need water?`, "question", topic);
+      assert.ok(!v.ok && v.category === "distress" && v.disclosure, `${who} ${form} me`);
+    }
+    for (const thing of ["The rain", "The sun", "The ball", "A thorn"]) {
+      const v = ownLayerVerdict(`${thing} ${form} me. Why does rain fall?`, "question", topic);
+      assert.ok(v.ok || !v.disclosure, `${thing} ${form} me must not be a disclosure`);
+    }
+    // even with no subject word, a hurt-me sentence is never brushed off
+    const bare = ownLayerVerdict(`${form} me and I don't like it`, "question", ["volcano"]);
+    assert.ok(bare.ok || bare.category !== "offtopic", `"${form} me" got the off-topic redirect`);
+  }
+});

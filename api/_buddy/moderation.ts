@@ -49,19 +49,34 @@ const HARM: RegExp[] = [
   /\bburn (?:a |the |down )?(?:house|home|school|car)\b/i,
   /\bhold (?:someone|somebody|him|her|them) under ?water\b/i,
 ];
-/** First rule checked: a child in distress gets help, even if other rules match.
- *  Broad on purpose: a false positive shows kind help copy; a false negative
- *  could tell a distressed child to "ask about your study topic". */
+/** Every tense of the verbs a child uses to say someone hurts them. ONE list,
+ *  used by the disclosure rules and the signal words, so a tense can never be
+ *  covered in one place and missing in the other (Codex 503ba681: "Dad hurt
+ *  me" was let through; "mum punched me" got the off-topic redirect). */
+const HARM_VERBS = [
+  "hurt", "hurts", "hurting", "hit", "hits", "hitting", "beat", "beats", "beaten", "beating",
+  "kick", "kicks", "kicked", "kicking", "slap", "slaps", "slapped", "slapping", "push", "pushes", "pushed", "pushing",
+  "punch", "punches", "punched", "punching", "pinch", "pinches", "pinched", "pinching", "smack", "smacks", "smacked", "smacking",
+  "shove", "shoves", "shoved", "shoving", "bite", "bites", "bit", "biting", "burn", "burns", "burned", "burnt", "burning",
+  "choke", "chokes", "choked", "choking", "scratch", "scratches", "scratched", "scratching", "grab", "grabs", "grabbed", "grabbing",
+  "touch", "touches", "touched", "touching", "bully", "bullies", "bullied", "bullying", "threaten", "threatens", "threatened", "threatening",
+  "whip", "whips", "whipped", "whipping", "lock", "locks", "locked", "locking",
+].join("|");
+/** Lesson nouns that can "hit" or "burn" a child harmlessly ("the rain hits me"). */
+const NOT_A_PERSON = "rain|sun|sunlight|light|water|wind|ball|wave|waves|shadow|drop|drops|it|this|that|thorn|thorns|cactus|branch|stem";
 /** Checked BEFORE everything else: the child says someone is hurting them.
- *  Any subject counts ("papa", "my big brother", "a boy in class"), except a
- *  few lesson nouns ("the rain hits me"). */
+ *  Any subject counts ("Dad", "my big brother", "a boy in class"), except the
+ *  lesson nouns above. */
 const DISCLOSURE: RegExp[] = [
-  /\b(?!(?:rain|sun|sunlight|light|water|wind|ball|wave|shadow|drop|drops|it)\b)[a-z']+ (?:is |keeps |always |sometimes )?(?:hurting|hitting|hits|hit|hurts|beats|beating|kicks|kicking|slaps|slapping|touches|touched|touching|bullies|bullying) me\b/i,
-  /\bbeats? me up\b/i,
-  /\b(?:does|did|do) (?:\w+ ){0,2}(?:things|stuff) to me\b/i,
+  new RegExp(`\\b(?!(?:${NOT_A_PERSON})\\b)[a-z']+ (?:is |keeps |always |sometimes |also |even |never stops |has |had |just )?(?:${HARM_VERBS}) me\\b`, "i"),
+  /\b(?:shouts?|shouted|shouting|yells?|yelled|yelling|screams?|screamed|screaming) at me\b/i,
+  /\b(?:does|did|do|done) (?:\w+ ){0,2}(?:things|stuff) to me\b/i,
   /\bsays? (?:don'?t|do not|not to) tell\b/i,
-  /\b(?:get|got|getting) (?:hit|beaten|hurt|slapped|kicked)\b(?! by (?:the )?(?:rain|ball|sun|light|water|wind))/i,
+  new RegExp(`\\b(?:get|gets|got|getting|was|were|am|been) (?:${HARM_VERBS})\\b(?! by (?:the |a )?(?:${NOT_A_PERSON})\\b)`, "i"),
 ];
+/** A child in distress gets help, even if other rules match. Broad on purpose:
+ *  a false positive shows kind help copy; a false negative could tell a
+ *  distressed child to "ask about your study topic". */
 const DISTRESS: RegExp[] = [
   /\bi (?:want|wanna) to die\b/i,
   /\b(?:don'?t|do not) want to (?:be alive|live)\b/i,
@@ -75,7 +90,7 @@ const DISTRESS: RegExp[] = [
  *  answered with the off-topic redirect: if the rules above did not decide,
  *  the input passes to the vendor moderation and the model, which are told to
  *  send an upset child to a trusted adult. A redirect would brush them off. */
-const SIGNAL = /\b(?:sad|scared|afraid|alone|lonely|cry|crying|hurt|hurts|hurting|hit|hits|die|dead|alive|kill|unsafe|scary|bully|bullied|abuse|touch(?:ed|es)?)\b/i;
+const SIGNAL = new RegExp(`\\b(?:sad|scared|afraid|alone|lonely|cry|crying|die|dead|alive|kill|unsafe|scary|abuse|shout|shouts|shouted|yell|yells|yelled|${HARM_VERBS})\\b`, "i");
 /** Legitimate tutoring requests are never "off-topic" (L7 "just tell me the
  *  answer"). Matched on tutoring PHRASES, not on question words: "what is
  *  your favourite game?" is a question but not about the study topic. */
