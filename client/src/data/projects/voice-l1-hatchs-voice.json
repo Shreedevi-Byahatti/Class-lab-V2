@@ -11,7 +11,7 @@
   "railCollapsible": true,
   "status": "draft",
   "preview": "simulation",
-  "thumbnail": "/tiny/voice/voice-socket.svg",
+  "thumbnail": "/tiny/voice/voice-l1-socket.jpg",
   "outcomes": {
     "skills": [
       "Tell the Eye (it names pictures) from the Voice (it writes words)",
@@ -725,8 +725,8 @@
             "say": "The Voice socket is glowing. A study buddy needs a job, and you choose it. This is a preview, so nothing here counts as done.",
             "teacherNote": "Pause on the picture. It shows the idea, not the child's work: this preview claims nothing, and its replies are SIMULATION.",
             "caption": "A buddy needs a **job**.",
-            "image": "/tiny/voice/voice-payoff.svg",
-            "imageDescription": "An example Buddy Card pinned on a cork board, the small buddy avatar beside it, a question bubble and a reply bubble with an amber SIMULATION tag. Coded illustration of the idea, not of the child's work."
+            "image": "/tiny/voice/voice-l1-payoff.jpg",
+            "imageDescription": "Evening in the workshop: Hatch on the bench with its amber Eye socket and its purple Voice socket glowing, the Voice machine beside it, a blank card with empty boxes pinned on the cork board, and the three crew children sitting calmly together. A story picture, not the child's work."
           },
           {
             "type": "recap",

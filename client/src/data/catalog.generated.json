@@ -1354,7 +1354,7 @@
       "subtitle": "Hatch has a second machine that writes words. Design a study buddy for a classmate, and find out how a talking AI is different from the picture model.",
       "ageBand": "3-5",
       "estimatedMinutes": 45,
-      "thumbnail": "/tiny/voice/voice-socket.svg",
+      "thumbnail": "/tiny/voice/voice-l1-socket.jpg",
       "stage": "trainer",
       "sidebarMode": "stepFocus",
       "status": "draft",

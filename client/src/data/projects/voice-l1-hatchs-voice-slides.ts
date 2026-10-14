@@ -4,23 +4,30 @@
  * (step-by-step.md, M8 L1): the Voice socket glows and opens a different
  * machine; you design a study buddy for a classmate; the mission question.
  *
- * Art (checked against these words on 2026-10-14): coded SVG illustrations,
- * not paintings. A painted "Voice socket opening" scene is an 8.2 decision
- * with its own cost estimate.
- *   voice-socket      the workshop at night; Hatch's second chest socket
- *                     glows teal and a cable runs to a separate teal machine
- *                     with a sound wave: the Voice. The Eye is unchanged.
- *   voice-buddy-card  a blank Buddy Card on the desk, the small card-avatar
- *                     buddy (never Hatch), a classmate with a question mark.
- *   voice-question    the Eye (a rocket card in, one name out) beside the
- *                     Voice (a question in, word chips out), a big "?".
+ * Art: painted stills (batch 8.2, scripts/generate-voice-art.ts, approved
+ * $1.00 for L1; $0.75 spent). Each was viewed against these words on
+ * 2026-10-14. Hatch's eyes and Eye socket are amber; only the second (Voice)
+ * socket, its cable and the Voice machine are purple, continuing M7's last
+ * painting. No readable text in any of them.
+ *   voice-l1-socket    the workshop at night; Hatch's second socket glows
+ *                      purple and a cable runs to a separate machine with a
+ *                      speaker: the Voice. The boy and the girl with braids
+ *                      watch, amazed. (Repainted once: an eye was purple.)
+ *   voice-l1-design    a buddy station: the girl with straight hair holds a
+ *                      blank card of empty boxes; across the table a
+ *                      classmate who is NOT one of the crew (a younger girl,
+ *                      green cardigan, a potted plant) looks puzzled.
+ *   voice-l1-question  a rocket card faces Hatch's amber eyes on the left,
+ *                      the Voice speaker glows on the right; the crew look
+ *                      from one to the other. Story only: the Eye/Voice
+ *                      comparison itself stays a coded diagram (plan Part C).
  */
 import type { RoboSlide } from "./robo-big-day-out-slides";
 import type { OnboardingChip } from "@/components/workspace/RoboOnboardingOverlay";
 
 export const VOICE_L1_SLIDES: RoboSlide[] = [
   {
-    image: "/tiny/voice/voice-socket.svg",
+    image: "/tiny/voice/voice-l1-socket.jpg",
     caption: "Hatch has a second socket.",
     sub: "It opens a different machine: the Voice.",
     narration: "Late in the workshop, a second socket on Hatch starts to glow. A cable runs to a new machine. This one does not sort pictures. It writes words.",
@@ -29,7 +36,7 @@ export const VOICE_L1_SLIDES: RoboSlide[] = [
     cta: "Next →",
   },
   {
-    image: "/tiny/voice/voice-buddy-card.svg",
+    image: "/tiny/voice/voice-l1-design.jpg",
     caption: "You design a study buddy.",
     sub: "It helps a classmate learn.",
     narration: "Your job is to design a study buddy for a classmate. You choose who it helps, what it knows and what its job is. The Voice runs it.",
@@ -38,7 +45,7 @@ export const VOICE_L1_SLIDES: RoboSlide[] = [
     cta: "Next →",
   },
   {
-    image: "/tiny/voice/voice-question.svg",
+    image: "/tiny/voice/voice-l1-question.jpg",
     caption: "How is a talking AI different from our picture model?",
     narration: "Today you find out how the Voice is different from Hatch's Eye, and you meet your own buddy.",
     emoji: "❓",

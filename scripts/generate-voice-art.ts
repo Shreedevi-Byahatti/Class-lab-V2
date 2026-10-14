@@ -1,0 +1,130 @@
+/**
+ * Story stills for Hatch's Voice, Module 8 (batch 8.2 art plan:
+ * docs/ai-studio/hatch-m8/batch-8.2-plan.md section 7; budget approved by
+ * Suneet 2026-10-14: $1.00 for L1, $4.00 for the module).
+ *
+ * Same pipeline and references as My Hatch (scripts/generate-hatch-art.ts), so
+ * Hatch and the crew stay the same people. Continuity with M7's last painting
+ * (hatch-l9-payoff): the LEFTMOST socket is the Eye (amber); the SECOND socket
+ * is the Voice (purple). Plan Part C: exact things (claims, sentence ids, rule
+ * cards, the Eye/Voice comparison) stay in coded diagrams, never paintings; a
+ * classmate or visitor is never one of the crew; no readable text anywhere.
+ *
+ *   pnpm -F @class-lab/api exec tsx ../scripts/generate-voice-art.ts --dry-run   list shots; no key, no cost
+ *   pnpm -F @class-lab/api exec tsx ../scripts/generate-voice-art.ts             make missing shots (~$0.15 each)
+ *   ... --only <id>                                                              one shot
+ * Existing files are skipped: delete one to redo it. Every shot made is added
+ * to ~/Downloads/hatch-m8-8.2-evidence/art-ledger.jsonl. Nothing is wired into
+ * a lesson automatically. Look at every image against its words first.
+ */
+import { fal } from "@fal-ai/client";
+import { writeFile } from "node:fs/promises";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, statSync, unlinkSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { homedir } from "node:os";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const MAIN = process.env.MAIN_CHECKOUT ?? "/Users/suneetjagdev/class-lab";
+const OUT = join(ROOT, "client", "public", "tiny", "voice");
+const HATCH_REF = join(ROOT, "scripts", "art-refs", "hatch.jpg");
+const CREW_REF = join(ROOT, "scripts", "art-refs", "hatch-crew.jpg");
+const EDIT = "fal-ai/nano-banana-pro/edit";
+const PER_SHOT_USD = 0.15;
+const L1_BUDGET_USD = 1.0;
+const LEDGER = join(homedir(), "Downloads", "hatch-m8-8.2-evidence", "art-ledger.jsonl");
+const MAX_W = 1440, JPEG_Q = 80, WEBP_Q = 80;
+const DRY = process.argv.includes("--dry-run");
+const ONLY = process.argv.includes("--only") ? process.argv[process.argv.indexOf("--only") + 1] : null;
+
+const STYLE =
+  "Cinematic 3D storybook illustration, Pixar-like soft rendering, shallow depth of field, warm volumetric " +
+  "light against cool shadows, rich but gentle colour, wholesome, made for 8-11 year olds. 16:9 widescreen. " +
+  "Keep every important subject inside the central 4:3 area. " +
+  "Absolutely no text, no words, no letters, no numbers, no ticks, no tally marks, no logos, no watermark, no UI, no screens with writing.";
+const HATCH = (n: number) =>
+  `Image ${n} is THE robot, Hatch: draw it exactly like Image ${n}. A small boxy robot the size of a school backpack, ` +
+  "rounded lavender-grey cube head, a dark violet visor band holding two round glowing amber eyes, a short stalk with a " +
+  "small purple ball antenna, round violet ear discs, a small boxy body with stubby arms and legs. It has NO mouth. " +
+  "On the front of its body, four small round sockets in a row. Copy only the robot from that picture, not its background";
+const CREW = (n: number) =>
+  `Image ${n} shows the crew, left to right: a boy with messy brown hair in a cream, red and brown striped jumper and jeans; ` +
+  "a girl with straight brown shoulder-length hair in a cream and pink striped jumper and jeans; a girl with long braids " +
+  "in a denim jacket. Whenever a crew child appears, use one of these three with the same face, hair and clothes. " +
+  "Copy only the children, not their backgrounds";
+const SOCKETS =
+  "Hatch's TWO FACE EYES both glow the SAME warm amber, exactly as in Image 1: neither eye is purple. " +
+  "On Hatch's body, the LEFTMOST of the four round sockets glows warm amber (the Eye, as before) and the SECOND socket " +
+  "glows soft purple; the third and fourth sockets stay dark. The only purple light is that second socket, its cable and the Voice machine";
+const VOICE =
+  "The Voice is a separate small machine about the size of a shoebox, rounded and lavender-grey like Hatch, with one large " +
+  "round speaker grille on its front that glows soft purple. A thick purple cable runs from Hatch's second socket to it. " +
+  "It has no screen, no face and no writing";
+
+type Shot = { id: string; refs: ("hatch" | "crew")[]; spec: string; for: string };
+const SHOTS: Shot[] = [
+  { id: "voice-l1-socket", refs: ["hatch", "crew"], for: "L1 slide 1 'Hatch has a second socket. It opens a different machine: the Voice.' + thumbnail",
+    spec: `The crew's workshop late in the evening, cosy and dim. Hatch, drawn EXACTLY as in Image 1 (no mouth), sits on a wooden workbench. ${SOCKETS}. ${VOICE}; the cable has just been plugged in and the purple glow is spreading along it. The boy and the girl with braids lean in from the side, amazed, their faces lit purple. A sense of something new waking up` },
+  { id: "voice-l1-design", refs: ["hatch", "crew"], for: "L1 slide 2 'You design a study buddy. It helps a classmate learn.'",
+    spec: `A bright classroom corner set up as a buddy station: a low table with Hatch, drawn EXACTLY as in Image 1 (no mouth), and the Voice machine beside it. ${SOCKETS}. ${VOICE}. The girl with straight brown hair holds up a large BLANK card with a few empty coloured boxes on it (no writing, no drawings in the boxes), thinking hard. Across the table sits a classmate who is NOT one of the crew: a younger girl with a short black bob haircut and a green cardigan, holding a small potted plant and looking puzzled. Friendly, purposeful` },
+  { id: "voice-l1-question", refs: ["hatch", "crew"], for: "L1 slide 3 'How is a talking AI different from our picture model?' (story only; the comparison is a coded diagram)",
+    spec: `A wooden table seen from the front. Hatch, drawn EXACTLY as in Image 1 (no mouth), sits in the middle. ${SOCKETS}. On the LEFT of the table, one white card with a child's crayon drawing of a rocket faces Hatch's glowing amber eyes. On the RIGHT stands the Voice machine. ${VOICE}; soft purple light ripples out of its speaker like sound. All three crew children stand behind the table looking from the card on the left to the speaker on the right, curious and wondering` },
+  { id: "voice-l1-payoff", refs: ["hatch", "crew"], for: "L1 recap 'The Voice socket is glowing. A study buddy needs a job, and you choose it.'",
+    spec: `End of the day in the workshop, warm golden evening light. Hatch, drawn EXACTLY as in Image 1 (no mouth), sits on the workbench, relaxed. ${SOCKETS}, the purple one now steady and bright. ${VOICE}. Pinned on a cork board behind them is ONE blank card with a few empty coloured boxes (no writing). The three crew children sit together on stools around the bench, smiling and calm. Peaceful, a first step done` },
+];
+
+function resolveFalKey(): string | null {
+  const ok = (v?: string) => !!v && v.length > 8 && /^[\x20-\x7e]+$/.test(v);
+  if (ok(process.env.FAL_KEY?.trim())) return process.env.FAL_KEY!.trim();
+  for (const f of [process.env.FAL_KEY_FILE, join(MAIN, "api/.env")].filter((x): x is string => !!x)) {
+    try {
+      const v = readFileSync(f, "utf8").split(/\r?\n/).find((l) => l.startsWith("FAL_KEY="))?.slice(8).trim().replace(/^["']|["']$/g, "");
+      if (ok(v)) return v!;
+    } catch { /* next */ }
+  }
+  return null;
+}
+const spent = () => (existsSync(LEDGER) ? readFileSync(LEDGER, "utf8").split("\n").filter(Boolean).reduce((n, l) => n + JSON.parse(l).usd, 0) : 0);
+const prompt = (s: Shot, n: { hatch?: number; crew?: number }) =>
+  [n.hatch ? HATCH(n.hatch) : "", n.crew ? CREW(n.crew) : "", `New scene: ${s.spec}`, STYLE].filter(Boolean).join(". ") + ".";
+const sh = (cmd: string, args: string[]) => { try { execFileSync(cmd, args, { stdio: "pipe" }); return true; } catch { return false; } };
+const kb = (p: string) => Math.round(statSync(p).size / 1024);
+
+async function main() {
+  const shots = SHOTS.filter((s) => !ONLY || s.id === ONLY);
+  const todo = shots.filter((s) => !existsSync(join(OUT, `${s.id}.jpg`)));
+  console.log(`Voice stills: ${shots.length} shot(s), ${todo.length} to make (~$${(todo.length * PER_SHOT_USD).toFixed(2)}); art spent so far $${spent().toFixed(2)} of $${L1_BUDGET_USD.toFixed(2)}`);
+  if (DRY) { for (const s of shots) console.log(`  ${s.id}  [${s.refs.join("+")}]  ${s.for}`); return; }
+  const key = resolveFalKey();
+  if (!key) { console.error("No usable FAL_KEY."); process.exit(1); }
+  fal.config({ credentials: key });
+  const up = (f: string) => fal.storage.upload(new Blob([readFileSync(f)], { type: "image/jpeg" }));
+  const urls = { hatch: await up(HATCH_REF), crew: await up(CREW_REF) };
+  mkdirSync(dirname(LEDGER), { recursive: true });
+  const failed: string[] = [];
+  for (const s of todo) {
+    if (spent() + PER_SHOT_USD > L1_BUDGET_USD + 1e-9) { console.error(`STOP: ${s.id} would pass the $${L1_BUDGET_USD} L1 art budget`); process.exit(3); }
+    const png = join(OUT, `${s.id}.png`), jpg = join(OUT, `${s.id}.jpg`), webp = join(OUT, `${s.id}.webp`);
+    try {
+      console.log(`[gen] ${s.id}`);
+      const n: { hatch?: number; crew?: number } = {};
+      const image_urls: string[] = [];
+      for (const r of s.refs) { image_urls.push(urls[r]); n[r] = image_urls.length; }
+      const input = { prompt: prompt(s, n), num_images: 1, output_format: "png", aspect_ratio: "16:9", image_urls };
+      const r = (await fal.subscribe(EDIT, { input })) as { data?: { images?: { url: string }[] } };
+      appendFileSync(LEDGER, JSON.stringify({ at: new Date().toISOString(), id: s.id, model: EDIT, usd: PER_SHOT_USD }) + "\n");
+      const url = r.data?.images?.[0]?.url;
+      if (!url) throw new Error("no image returned");
+      await writeFile(png, Buffer.from(await (await fetch(url)).arrayBuffer()));
+      if (!sh("sips", ["-Z", String(MAX_W), "-s", "format", "jpeg", "-s", "formatOptions", String(JPEG_Q), png, "--out", jpg])) throw new Error("jpeg conversion failed");
+      unlinkSync(png);
+      if (!sh("python3", ["-c", `import sys\nfrom PIL import Image\nim=Image.open(sys.argv[1]).convert("RGB")\nim.save(sys.argv[2],"WEBP",quality=${WEBP_Q},method=6)`, jpg, webp])) throw new Error("webp conversion failed");
+      console.log(`      ${s.id}: jpg ${kb(jpg)} KB, webp ${kb(webp)} KB`);
+    } catch (e) { failed.push(s.id); console.error(`  ! ${s.id}: ${(e as Error).message}`); }
+  }
+  console.log(`art spent: $${spent().toFixed(2)}`);
+  if (failed.length) { console.log(`\nFAILED: ${failed.join(", ")}`); process.exit(1); }
+  console.log("\nDone. View every image against its words before wiring it.");
+}
+main();
