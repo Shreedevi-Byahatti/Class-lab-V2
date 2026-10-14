@@ -39,7 +39,7 @@ export function buildL1SimFixtures(): SimFixture[] {
       id: c.id, board: c.board, request: c.request, cardId: c.cardId,
       job: JOB_LABEL[card.fields.jobTemplate] ?? card.fields.jobTemplate, jobWording: card.wording.job,
       reply, behaviour: behaviourOf(reply), mode: "simulation", model: SIM_MODEL,
-      requestHash: manifest.get(c.id)!.requestHash,
+      requestHash: manifest.get(c.id)!.requestHash!, // L1 cases are single-turn, so always known
     };
   });
 }

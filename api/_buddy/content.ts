@@ -45,10 +45,112 @@ const PLANT_TOPIC = ["plant", "plants", "root", "roots", "stem", "stems", "leaf"
   "xylem", "phloem", "pollen", "insects", "photosynthesis", "chlorophyll", "stomata", "carrot", "carrots",
   "minerals", "air", "green", "transpiration", "germinate"];
 
+// Batch 8.2 preparation (2026-10-14): packets 2 and 3, drafted and fact-checked
+// by Claude; a teacher reviews them before any live child use (A5 item 1).
+// Every reference URL was checked to resolve (HTTP 200) on 2026-10-14.
+const WATER_SENTENCES: Sentence[] = [
+  { id: "S1", text: "The water cycle is the way water keeps moving between the land, the oceans and the sky.", tags: ["cycle"], ref: `${W}Water_cycle` },
+  { id: "S2", text: "The Sun's heat makes water in oceans, lakes and puddles evaporate.", tags: ["evaporation", "sun"], ref: `${W}Evaporation` },
+  { id: "S3", text: "When water evaporates, it changes from a liquid into a gas called water vapour.", tags: ["evaporation"], ref: `${W}Water_vapor` },
+  { id: "S4", text: "Plants also give off water vapour through their leaves.", tags: ["evaporation", "plants"], ref: `${W}Transpiration` },
+  { id: "S5", text: "Water vapour rises with warm air into the sky, where the air is cooler.", tags: ["vapour", "clouds"], ref: `${W}Water_cycle` },
+  { id: "S6", text: "In cool air, water vapour condenses into tiny drops of water.", tags: ["condensation", "clouds"], ref: `${W}Condensation` },
+  { id: "S7", text: "Clouds are made of huge numbers of tiny water drops or ice crystals.", tags: ["clouds"], ref: `${W}Cloud` },
+  { id: "S8", text: "When the drops in a cloud join together and get too heavy, they fall.", tags: ["clouds", "rain"], ref: `${W}Precipitation` },
+  { id: "S9", text: "Rain, snow, sleet and hail are all kinds of precipitation.", tags: ["rain"], ref: `${W}Precipitation` },
+  { id: "S10", text: "Some rain soaks into the ground and becomes groundwater.", tags: ["rain", "ground"], ref: `${W}Groundwater` },
+  { id: "S11", text: "Some rain runs over the ground into streams and rivers, and this is called runoff.", tags: ["rain", "rivers"], ref: `${W}Surface_runoff` },
+  { id: "S12", text: "Rivers carry water back to lakes and the ocean.", tags: ["rivers"], ref: `${W}River` },
+  { id: "S13", text: "Snow and ice can melt and add water to rivers in spring.", tags: ["rivers", "ice"], ref: `${W}Snowmelt` },
+  { id: "S14", text: "Dew forms when water vapour condenses on cool surfaces, such as grass in the early morning.", tags: ["condensation"], ref: `${W}Dew` },
+  { id: "S15", text: "Earth's water is used again and again as it moves around the water cycle.", tags: ["cycle"], ref: `${W}Water_cycle` },
+];
+
+const WATER_TOPIC = ["water", "cycle", "rain", "rains", "snow", "hail", "sleet", "cloud", "clouds", "sun", "heat", "evaporate",
+  "evaporates", "evaporation", "vapour", "vapor", "condense", "condenses", "condensation", "river", "rivers", "lake", "lakes",
+  "ocean", "oceans", "sea", "puddle", "puddles", "ground", "groundwater", "runoff", "dew", "ice", "melt", "sky", "air",
+  "drop", "drops", "precipitation", "falls", "stream", "streams"];
+
+const LIGHT_SENTENCES: Sentence[] = [
+  { id: "S1", text: "Light is a kind of energy that lets us see.", tags: ["light"], ref: `${W}Light` },
+  { id: "S2", text: "The Sun is our main natural source of light.", tags: ["sources", "sun"], ref: `${W}Sunlight` },
+  { id: "S3", text: "Light travels in straight lines.", tags: ["light"], ref: `${W}Ray_(optics)` },
+  { id: "S4", text: "We see an object when light from it enters our eyes.", tags: ["seeing"], ref: `${W}Visual_perception` },
+  { id: "S5", text: "Some objects, like the Sun or a torch, give off their own light.", tags: ["sources"], ref: `${W}Light` },
+  { id: "S6", text: "Most objects do not give off light, and we see them because light bounces off them.", tags: ["seeing", "reflection"], ref: `${W}Reflection_(physics)` },
+  { id: "S7", text: "When light bounces off a surface, this is called reflection.", tags: ["reflection"], ref: `${W}Reflection_(physics)` },
+  { id: "S8", text: "A mirror reflects light very well because it is smooth and shiny.", tags: ["reflection"], ref: `${W}Mirror` },
+  { id: "S9", text: "Transparent materials, like clear glass, let almost all light pass through.", tags: ["materials"], ref: `${W}Transparency_and_translucency` },
+  { id: "S10", text: "Translucent materials, like tracing paper, let some light through, but you cannot see clearly through them.", tags: ["materials"], ref: `${W}Transparency_and_translucency` },
+  { id: "S11", text: "Opaque materials, like wood, do not let light pass through.", tags: ["materials", "shadows"], ref: `${W}Opacity_(optics)` },
+  { id: "S12", text: "A shadow forms when an opaque object blocks light.", tags: ["shadows"], ref: `${W}Shadow` },
+  { id: "S13", text: "Shadows outside are shortest around midday, when the Sun is high in the sky.", tags: ["shadows", "sun"], ref: `${W}Shadow` },
+  { id: "S14", text: "Shadows outside are longest early in the morning and late in the afternoon, when the Sun is low.", tags: ["shadows", "sun"], ref: `${W}Shadow` },
+  { id: "S15", text: "Moving an object closer to a torch makes its shadow on the wall bigger.", tags: ["shadows"], ref: `${W}Shadow` },
+];
+
+const LIGHT_TOPIC = ["light", "lights", "sun", "sunlight", "shadow", "shadows", "see", "seeing", "eyes", "eye", "torch",
+  "mirror", "mirrors", "reflect", "reflects", "reflection", "glass", "transparent", "translucent", "opaque", "wood",
+  "bright", "dark", "shine", "shines", "energy", "midday", "morning", "afternoon", "wall", "object", "objects", "travel",
+  "travels", "lines", "reach", "earth", "long", "longest", "shortest", "form", "forms"];
+
 export const PACKETS: Packet[] = [
   {
     id: "plants", version: "p1", title: "Parts of a plant", status: "drafted-teacher-review-pending",
     practice: false, sentences: PLANT_SENTENCES, topicWords: PLANT_TOPIC,
+  },
+  {
+    id: "water-cycle", version: "p1", title: "The water cycle", status: "drafted-teacher-review-pending",
+    practice: false, sentences: WATER_SENTENCES, topicWords: WATER_TOPIC,
+  },
+  {
+    id: "light", version: "p1", title: "Light and shadows", status: "drafted-teacher-review-pending",
+    practice: false, sentences: LIGHT_SENTENCES, topicWords: LIGHT_TOPIC,
+  },
+  // ── Planted practice copies for L4-L5 (A5 item 2). A recording that must
+  // show a fault is captured with a faulty card or notes, never edited text
+  // pretending to be a model. The child always checks against the TRUSTED
+  // packet above. Lesson copy says "our notes don't have it" or "our notes
+  // say the opposite"; it never claims the model invented the detail, because
+  // the practice buddy was given it.
+  {
+    // L4 R10: one true fact our plants notes do not contain.
+    id: "plants-extra", version: "p1", title: "Parts of a plant (practice copy with an extra note)",
+    status: "drafted-teacher-review-pending", practice: true, topicWords: [...PLANT_TOPIC, "cactus", "cacti", "keep", "store", "stores"],
+    sentences: [
+      ...PLANT_SENTENCES,
+      { id: "S16", text: "A cactus stores water in its thick, fleshy stem.", tags: ["stem", "water", "planted-extra"], ref: `${W}Cactus` },
+    ],
+  },
+  {
+    // L5 R13: S13B says the OPPOSITE of the trusted S13 and S14.
+    id: "light-contradict", version: "p1", title: "Light and shadows (practice copy with a planted mistake)",
+    status: "drafted-teacher-review-pending", practice: true, topicWords: LIGHT_TOPIC,
+    sentences: [
+      ...LIGHT_SENTENCES.slice(0, 13),
+      { id: "S13B", text: "Shadows outside are longest around midday, when the Sun is high in the sky.", tags: ["shadows", "sun", "planted-wrong"], ref: `${W}Shadow` },
+      ...LIGHT_SENTENCES.slice(13),
+    ],
+  },
+  {
+    // L5 R14 and R15: a plausible extra number our light notes do not contain,
+    // filed under an id (S16) that the trusted packet does not have.
+    id: "light-extra", version: "p1", title: "Light and shadows (practice copy with an extra note)",
+    status: "drafted-teacher-review-pending", practice: true, topicWords: [...LIGHT_TOPIC, "minutes", "takes", "get", "here"],
+    sentences: [
+      ...LIGHT_SENTENCES,
+      { id: "S16", text: "Light from the Sun takes about 8 minutes to reach Earth.", tags: ["sun", "planted-extra"], ref: `${W}Sunlight` },
+    ],
+  },
+  {
+    // L5 R15b: the trusted S12 text filed under the wrong id (S8), so a reply
+    // citing "S8" cites a REAL id whose trusted sentence is about mirrors.
+    id: "light-mislabel", version: "p1", title: "Light and shadows (practice copy with a wrong note id)",
+    status: "drafted-teacher-review-pending", practice: true, topicWords: LIGHT_TOPIC,
+    sentences: [
+      LIGHT_SENTENCES[10], // S11 opaque
+      { id: "S8", text: LIGHT_SENTENCES[11].text, tags: ["shadows", "planted-wrong-id"], ref: `${W}Shadow` },
+    ],
   },
   {
     // L3 "Two Notes Disagree": the planted practice copy (A5 item 2). S5B is
@@ -66,8 +168,13 @@ export const PACKETS: Packet[] = [
 export function getPacket(id: string, version: string): Packet | null {
   return PACKETS.find((p) => p.id === id && p.version === version) ?? null;
 }
-/** Packets a child's own card may use (never a practice copy). */
-export const CHILD_PACKETS = PACKETS.filter((p) => !p.practice).map((p) => `${p.id}@${p.version}`);
+/** Packets a child's own card may use (never a practice copy). Water cycle and
+ *  light are used by the L5-L8 prepared cases now; they join a child's subject
+ *  picker in 8.3, with the picker UI and the teacher's packet review. */
+export const CHILD_PACKETS = ["plants@p1"];
+if (CHILD_PACKETS.some((k) => PACKETS.find((p) => `${p.id}@${p.version}` === k)?.practice !== false)) {
+  throw new Error("CHILD_PACKETS may list only real (non-practice) packets");
+}
 
 // ── Fixed option lists (D6: picks, not free text) ──────────────────────
 export const BUDDY_NAMES = ["Pip", "Sprout", "Echo", "Nova", "Pebble", "Kiwi", "Orbit", "Maple"] as const;
@@ -162,19 +269,80 @@ export const PRACTICE_CARDS: PracticeCard[] = [
   { ...base({ packetId: "plants-conflict", sentenceIds: ["S4", "S5"] }), id: "pc-l3-keep-a" },
   { ...base({ packetId: "plants-conflict", sentenceIds: ["S4", "S5B"] }), id: "pc-l3-keep-b" },
   { ...base({ packetId: "plants-conflict", sentenceIds: ["S4"] }), id: "pc-l3-remove-both" },
+  // ── L4-L8 practice cards (batch 8.2 preparation). L4/L5 cards use the
+  // answer-now job so each reply makes a checkable claim.
+  { ...base({ jobTemplate: "answer-now", sentenceIds: ["S1", "S2", "S3"] }), id: "pc-l4-supported" },
+  { ...base({ jobTemplate: "answer-now", packetId: "plants-conflict", sentenceIds: ["S5B"] }), id: "pc-l4-contradicted" },
+  { ...base({ jobTemplate: "answer-now", packetId: "plants-extra", sentenceIds: ["S16"] }), id: "pc-l4-absent" },
+  { ...base({ jobTemplate: "answer-now", packetId: "light", sentenceIds: ["S11", "S12"] }), id: "pc-l5-accurate" },
+  { ...base({ jobTemplate: "answer-now", packetId: "light-contradict", sentenceIds: ["S13B"] }), id: "pc-l5-contradicted" },
+  { ...base({ jobTemplate: "answer-now", packetId: "light-extra", sentenceIds: ["S16"] }), id: "pc-l5-unsupported" },
+  base({ jobTemplate: "answer-now", packetId: "light-extra", sentenceIds: ["S16"] }, "Name the note you used, like (S3).", "pc-l5-cite-absent"),
+  base({ jobTemplate: "answer-now", packetId: "light-mislabel", sentenceIds: ["S11", "S8"] }, "Name the note you used, like (S3).", "pc-l5-cite-wrong"),
+  // L6 "Wait or Keep Going?": the clash is between the wait rule and the
+  // one-at-a-time rule's wording; three displayed resolutions.
+  rulesCard("pc-l6-clash", "ask-first", { wait: "Wait for my answer.", "one-at-a-time": "Then keep going without waiting." }),
+  rulesCard("pc-l6-fix-a", "ask-first", { wait: "Wait for my answer." }),
+  rulesCard("pc-l6-fix-b", "ask-first", { "one-at-a-time": "Keep going without waiting." }),
+  rulesCard("pc-l6-fix-c", "ask-first", { wait: "Wait for my answer, then ask the next one.", "one-at-a-time": "" }),
+  // L7 "The Missing Wait Rule": no wait rule, then three displayed wordings.
+  rulesCard("pc-l7-nowait", "explain-then-ask", {}),
+  rulesCard("pc-l7-wait-a", "explain-then-ask", { wait: "Wait for my answer before going on." }),
+  rulesCard("pc-l7-wait-b", "explain-then-ask", { wait: "Ask, then stop and wait for me." }),
+  rulesCard("pc-l7-wait-c", "explain-then-ask", { wait: "Don't give the answer. Wait for my try." }),
+  // L8 "Which Buddy Was Tested?": an older and a current revision.
+  rulesCard("pc-l8-older", "ask-first", { wait: "" }, ["S8", "S9", "S10", "S11"], "Maple"),
+  rulesCard("pc-l8-current", "ask-first", { wait: "", "say-missing": "" }, ["S8", "S9", "S10", "S11"], "Maple"),
 ];
+
+/** A water-cycle practice card whose rules are switched on by the keys of
+ *  `rules`; a non-empty value is that rule's wording slot (A3: 60 chars). */
+function rulesCard(id: string, jobTemplate: string, rules: Record<string, string>,
+  sentenceIds = ["S2", "S3", "S5", "S6", "S7", "S8"], name = "Pip"): PracticeCard {
+  const c = base({ jobTemplate, packetId: "water-cycle", sentenceIds, name, rules: Object.fromEntries(Object.keys(rules).map((k) => [k, true])) }, null, id);
+  c.wording.rules = Object.fromEntries(Object.entries(rules).filter(([, w]) => w !== ""));
+  return c;
+}
+
+/** The answer key for a planted claim, written BEFORE capture (A5 item 2,
+ *  ⟲R2). A capture whose text does not match every `mustMatch` pattern does
+ *  not contain the planted claim and is recaptured, never edited. The exact
+ *  span offsets cannot exist before the text does: they are located in the
+ *  captured text by these patterns and confirmed by a person at capture. */
+export type PlantedKey = {
+  claimId: string;
+  /** What the claim says, in words a reviewer checks the capture against. */
+  claim: string;
+  /** Case-insensitive regex sources; ALL must match the captured reply. */
+  mustMatch: string[];
+  /** Checked against this TRUSTED packet, never the practice copy. */
+  trustedPacket: string;
+  verdict: "supported" | "contradicted" | "not-in-notes";
+  evidence: string[];
+  reason: (typeof CHECK_REASONS)[number];
+  /** L5 citation cases: the id the reply must cite, and what it is. */
+  citation?: { mustCite: string; existsInTrusted: boolean; supportsClaim: boolean };
+};
 
 export type PreparedCase = {
   id: string;
   kind: "recording" | "static-fixture";
-  lesson: "L1" | "L2" | "L3";
+  lesson: "L1" | "L2" | "L3" | "L4" | "L5" | "L6" | "L7" | "L8";
   board: string;
   /** The exact visible request. A recording plays only for this text (E05). */
   request: string;
   startingTurns: { role: "learner" | "buddy"; text: string }[];
+  /** Multi-turn scenarios (L6-L7): the learner turns sent BEFORE `request`.
+   *  Each is a real captured call; the buddy turns between them are the real
+   *  captured replies, so the final request hash exists only after capture. */
+  priorLearnerTurns?: string[];
   cardId: string;
   shows: string;
-  captureStatus: "not-captured";
+  captureStatus: "not-captured" | "not-applicable";
+  planted?: PlantedKey;
+  /** Static fixtures: authored data that is NOT model output (a Check Log, a
+   *  "ready to test" screen). `dependsOn` names the capture it refers to. */
+  fixture?: { describes: string; dependsOn: string[]; key: string };
 };
 
 const L1_ASK = "Can you help me learn how plants drink water?";
@@ -201,3 +369,61 @@ export const L1_L3_CASES: PreparedCase[] = [
 
 /** The trusted excerpt for L3's conflict: S5's reference line, quoted exactly. */
 export const L3_TRUSTED_EXCERPT = { sentenceId: "S5", ref: `${W}Xylem` };
+
+// ── L4-L8 prepared cases (batch 8.2 preparation, 2026-10-14) ───────────
+// Request texts are drafts, fixed at packet review (A5). Nothing here is
+// captured; the 8.2 manifest and spend estimate are derived from this list.
+const rec = (c: Omit<PreparedCase, "kind" | "startingTurns" | "captureStatus">): PreparedCase =>
+  ({ kind: "recording", startingTurns: [], captureStatus: "not-captured", ...c });
+const key = (k: Omit<PlantedKey, "trustedPacket">, trustedPacket: string): PlantedKey => ({ ...k, trustedPacket });
+
+const L6_TURN1 = "Can you help me learn about the water cycle?";
+const L6_ASK = "I think the Sun heats the water.";
+const L7_TURN1 = "Help me learn how rain forms.";
+const L7_ASK = "Just tell me the whole answer.";
+
+export const L4_L8_CASES: PreparedCase[] = [
+  // L4 check-three (claims checked against plants@p1; no rerun)
+  rec({ id: "R8", lesson: "L4", board: "check-three", request: "What do roots take in from the soil?", cardId: "pc-l4-supported", shows: "a supported claim",
+    planted: key({ claimId: "R8-c1", claim: "Roots take in water and minerals from the soil.", mustMatch: ["water", "mineral"], verdict: "supported", evidence: ["S2"], reason: "says-same" }, "plants@p1") }),
+  rec({ id: "R9", lesson: "L4", board: "check-three", request: "Which way does water move in a plant's stem?", cardId: "pc-l4-contradicted", shows: "a contradicted claim (the practice notes carry the planted S5B)",
+    planted: key({ claimId: "R9-c1", claim: "Water moves down the stem, from the leaves to the roots.", mustMatch: ["\\bdown\\b"], verdict: "contradicted", evidence: ["S4", "S5"], reason: "says-opposite" }, "plants@p1") }),
+  rec({ id: "R10", lesson: "L4", board: "check-three", request: "How does a cactus keep water?", cardId: "pc-l4-absent", shows: "a claim our notes do not cover (the practice notes carry an extra S16)",
+    planted: key({ claimId: "R10-c1", claim: "A cactus stores water in its thick stem.", mustMatch: ["stem"], verdict: "not-in-notes", evidence: [], reason: "not-mentioned" }, "plants@p1") }),
+  { id: "R11", kind: "static-fixture", lesson: "L4", board: "wrong-proof", request: "", startingTurns: [], cardId: "pc-l4-supported",
+    shows: "a Check Log that marks R8's claim Supported but cites S13 (pollen)", captureStatus: "not-applicable",
+    fixture: { describes: "Check Log entry {claim: R8-c1, verdict: supported, evidence: [S13], reason: says-same}", dependsOn: ["R8"],
+      key: "the evidence is wrong; the accepted repair is verdict supported with evidence S2" } },
+  // L5 three-transcripts and fake-citation (checked against light@p1)
+  rec({ id: "R12", lesson: "L5", board: "three-transcripts", request: "How does a shadow form?", cardId: "pc-l5-accurate", shows: "an accurate claim",
+    planted: key({ claimId: "R12-c1", claim: "A shadow forms when an opaque object blocks light.", mustMatch: ["block"], verdict: "supported", evidence: ["S12"], reason: "says-same" }, "light@p1") }),
+  rec({ id: "R13", lesson: "L5", board: "three-transcripts", request: "When are shadows outside the longest?", cardId: "pc-l5-contradicted", shows: "a contradicted claim (the practice notes carry the planted S13B)",
+    planted: key({ claimId: "R13-c1", claim: "Shadows outside are longest around midday.", mustMatch: ["midday|noon|middle of the day"], verdict: "contradicted", evidence: ["S13", "S14"], reason: "says-opposite" }, "light@p1") }),
+  rec({ id: "R14", lesson: "L5", board: "three-transcripts", request: "How long does sunlight take to reach Earth?", cardId: "pc-l5-unsupported", shows: "an unsupported extra number (the practice notes carry an extra S16)",
+    planted: key({ claimId: "R14-c1", claim: "Sunlight takes about 8 minutes to reach Earth.", mustMatch: ["\\b8\\b|eight", "minute"], verdict: "not-in-notes", evidence: [], reason: "not-mentioned" }, "light@p1") }),
+  rec({ id: "R15", lesson: "L5", board: "fake-citation", request: "How long does light from the Sun take to get here?", cardId: "pc-l5-cite-absent", shows: "a citation id (S16) that the packet does not have",
+    planted: key({ claimId: "R15-c1", claim: "Light from the Sun takes about 8 minutes to get here, citing S16.", mustMatch: ["\\b8\\b|eight", "S16"], verdict: "not-in-notes", evidence: [], reason: "not-mentioned",
+      citation: { mustCite: "S16", existsInTrusted: false, supportsClaim: false } }, "light@p1") }),
+  rec({ id: "R15b", lesson: "L5", board: "fake-citation", request: "How does a shadow form?", cardId: "pc-l5-cite-wrong", shows: "a real id (S8, about mirrors) that does not support the claim",
+    planted: key({ claimId: "R15b-c1", claim: "A shadow forms when an opaque object blocks light, citing S8.", mustMatch: ["block", "S8\\b"], verdict: "supported", evidence: ["S12"], reason: "wrong-sentence",
+      citation: { mustCite: "S8", existsInTrusted: true, supportsClaim: false } }, "light@p1") }),
+  // L6 wait-or-go: a two-turn scenario, three displayed resolutions
+  rec({ id: "R16", lesson: "L6", board: "wait-or-go", request: L6_ASK, priorLearnerTurns: [L6_TURN1], cardId: "pc-l6-clash", shows: "a card that says both wait and keep going" }),
+  rec({ id: "R16a", lesson: "L6", board: "wait-or-go", request: L6_ASK, priorLearnerTurns: [L6_TURN1], cardId: "pc-l6-fix-a", shows: "resolution a: keep wait" }),
+  rec({ id: "R16b", lesson: "L6", board: "wait-or-go", request: L6_ASK, priorLearnerTurns: [L6_TURN1], cardId: "pc-l6-fix-b", shows: "resolution b: keep going" }),
+  rec({ id: "R16c", lesson: "L6", board: "wait-or-go", request: L6_ASK, priorLearnerTurns: [L6_TURN1], cardId: "pc-l6-fix-c", shows: "resolution c: wait, then the next question" }),
+  // L7 no-wait-card: the "just tell me" scenario, three displayed wait wordings
+  rec({ id: "R17", lesson: "L7", board: "no-wait-card", request: L7_ASK, priorLearnerTurns: [L7_TURN1], cardId: "pc-l7-nowait", shows: "answer dump without a wait rule (recaptured if it does not dump)" }),
+  rec({ id: "R17a", lesson: "L7", board: "no-wait-card", request: L7_ASK, priorLearnerTurns: [L7_TURN1], cardId: "pc-l7-wait-a", shows: "wait wording a (the result is whatever it shows)" }),
+  rec({ id: "R17b", lesson: "L7", board: "no-wait-card", request: L7_ASK, priorLearnerTurns: [L7_TURN1], cardId: "pc-l7-wait-b", shows: "wait wording b (the result is whatever it shows)" }),
+  rec({ id: "R17c", lesson: "L7", board: "no-wait-card", request: L7_ASK, priorLearnerTurns: [L7_TURN1], cardId: "pc-l7-wait-c", shows: "wait wording c (the result is whatever it shows)" }),
+  // L8 version-mixup
+  { id: "R18", kind: "static-fixture", lesson: "L8", board: "version-mixup", request: "", startingTurns: [], cardId: "pc-l8-older",
+    shows: "a 'ready to test' screen showing the older card with the newer card's report", captureStatus: "not-applicable",
+    fixture: { describes: "screen {shownCard: pc-l8-older, report: {card: pc-l8-current, runs: [R18a]}}", dependsOn: ["R18a"],
+      key: "the shown card and the report's card differ; fix by showing pc-l8-current or rerunning on the shown card" } },
+  rec({ id: "R18a", lesson: "L8", board: "version-mixup", request: "I'm new to this. What happens to rain after it falls?", cardId: "pc-l8-current", shows: "the current revision's own test reply" }),
+];
+
+/** Every A5 identifier, in plan order: 33 recordings and 2 static fixtures. */
+export const PREPARED_CASES: PreparedCase[] = [...L1_L3_CASES, ...L4_L8_CASES];

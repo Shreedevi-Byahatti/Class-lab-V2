@@ -5,7 +5,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { CAPS, CHILD_PACKETS, JOB_LABEL, L1_L3_CASES, L3_TRUSTED_EXCERPT, PACKETS, PRACTICE_CARDS, RULE_LABEL, getPacket } from "./content.js";
+import { CAPS, CHILD_PACKETS, JOB_LABEL, L1_L3_CASES, L3_TRUSTED_EXCERPT, PACKETS, PREPARED_CASES, PRACTICE_CARDS, RULE_LABEL, getPacket } from "./content.js";
 import { buildCaseManifest } from "./manifest.js";
 import { buildL1SimFixtures } from "./simFixtures.js";
 import { CHILD_COPY, FakeModerator } from "./moderation.js";
@@ -14,9 +14,76 @@ import { cardFingerprint, requestHash } from "./hash.js";
 
 const DOCS = new URL("../../docs/ai-studio/hatch-m8/", import.meta.url);
 
-test("manifest: the committed L1-L3 manifest matches what the server computes (drift guard)", () => {
-  const committed = JSON.parse(readFileSync(new URL("l1-l3-cases-manifest.json", DOCS), "utf8"));
-  assert.deepEqual(committed, buildCaseManifest());
+test("manifest: the committed A5 manifest matches what the server computes (drift guard)", () => {
+  const committed = JSON.parse(readFileSync(new URL("recording-manifest.json", DOCS), "utf8"));
+  assert.deepEqual(committed, JSON.parse(JSON.stringify(buildCaseManifest())));
+});
+
+test("manifest: all 35 A5 identifiers, in plan order; 33 recordings + 2 static fixtures; nothing captured", () => {
+  const m = buildCaseManifest();
+  assert.deepEqual(m.map((e) => e.id), [
+    "R1", "R2", "R3", "R3a", "R3b", "R3c", "R4", "R5", "R6", "R6a", "R6b", "R6c", "R7", "R7a", "R7b", "R7c",
+    "R8", "R9", "R10", "R11", "R12", "R13", "R14", "R15", "R15b", "R16", "R16a", "R16b", "R16c",
+    "R17", "R17a", "R17b", "R17c", "R18", "R18a",
+  ]);
+  assert.deepEqual(m.filter((e) => e.kind === "static-fixture").map((e) => e.id), ["R11", "R18"]);
+  for (const e of m) {
+    if (e.kind === "static-fixture") {
+      assert.equal(e.requestHash, null, e.id);
+      assert.equal(e.calls.length, 0, e.id);
+      assert.equal(e.captureStatus, "not-applicable", e.id);
+      assert.ok(e.fixture && e.fixture.dependsOn.every((d) => m.some((x) => x.id === d && x.kind === "recording")), e.id);
+    } else {
+      assert.equal(e.captureStatus, "not-captured", e.id);
+      assert.ok(e.calls[0].requestHash, `${e.id}: the first call's hash is known before capture`);
+      // a multi-turn scenario's final hash includes a captured reply: never guessed
+      if (e.calls.length > 1) assert.equal(e.requestHash, null, e.id);
+      else assert.equal(e.requestHash, e.calls[0].requestHash, e.id);
+    }
+  }
+  const firstHashes = m.filter((e) => e.kind === "recording").map((e) => e.calls[0].requestHash);
+  assert.equal(new Set(firstHashes).size, firstHashes.length, "every recording's first call is a distinct request");
+});
+
+test("planted keys (A5 item 2): written before capture, checked against a TRUSTED packet, evidence real", () => {
+  for (const c of PREPARED_CASES.filter((x) => x.planted)) {
+    const k = c.planted!;
+    const [id, v] = k.trustedPacket.split("@");
+    const trusted = getPacket(id, v)!;
+    assert.ok(trusted && !trusted.practice, `${c.id}: checked against a real packet`);
+    const ids = new Set(trusted.sentences.map((s) => s.id));
+    assert.ok(k.evidence.every((e) => ids.has(e)), `${c.id}: evidence ids exist in ${k.trustedPacket}`);
+    assert.equal(k.verdict === "not-in-notes", k.evidence.length === 0, `${c.id}: only "not in the notes" has no evidence`);
+    assert.ok(k.mustMatch.length > 0 && k.mustMatch.every((p) => new RegExp(p, "i")), c.id);
+    if (k.citation) {
+      assert.equal(ids.has(k.citation.mustCite), k.citation.existsInTrusted, `${c.id}: citation existence is true to the packet`);
+      // the practice notes the buddy got DO carry the cited id, so a real model can cite it
+      const card = PRACTICE_CARDS.find((p) => p.id === c.cardId)!;
+      assert.ok(card.fields.sentenceIds.includes(k.citation.mustCite), c.id);
+    }
+  }
+  // the planted claim's source really is in the practice notes the buddy was given
+  const shown = (cardId: string) => {
+    const card = PRACTICE_CARDS.find((p) => p.id === cardId)!;
+    const p = getPacket(card.fields.packetId, card.fields.packetVersion)!;
+    return p.sentences.filter((s) => card.fields.sentenceIds.includes(s.id)).map((s) => s.text).join(" ");
+  };
+  for (const c of PREPARED_CASES.filter((x) => x.planted)) {
+    for (const p of c.planted!.mustMatch.filter((x) => !/^S\d|\\bS|S\d+/.test(x))) {
+      assert.ok(new RegExp(p, "i").test(shown(c.cardId)), `${c.id}: /${p}/ is reachable from the notes the buddy gets`);
+    }
+  }
+});
+
+test("practice copies: every planted fault lives only in a practice copy, never in a packet a child can pick", () => {
+  for (const p of PACKETS.filter((x) => x.practice)) {
+    assert.ok(p.sentences.some((s) => s.tags.some((t) => t.startsWith("planted-"))), `${p.id} has a planted sentence`);
+    assert.ok(!CHILD_PACKETS.includes(`${p.id}@${p.version}`), p.id);
+  }
+  for (const p of PACKETS.filter((x) => !x.practice)) {
+    assert.deepEqual(p.sentences.map((s) => s.id), Array.from({ length: 15 }, (_, i) => `S${i + 1}`), p.id);
+    assert.ok(!p.sentences.some((s) => s.tags.some((t) => t.startsWith("planted-"))), p.id);
+  }
 });
 
 test("8.1 L1 SIMULATION fixtures: the committed client copy matches the fake provider (drift guard)", () => {
@@ -41,11 +108,10 @@ test("8.1 client option lists match the server's (the pickers cannot offer what 
   assert.equal(client.CAPS.jobWording, server.CAPS.jobWording);
 });
 
-test("manifest: 16 L1-L3 cases, every request hash unique, none captured yet", () => {
-  const m = buildCaseManifest();
-  assert.deepEqual(m.map((e) => e.id), ["R1", "R2", "R3", "R3a", "R3b", "R3c", "R4", "R5", "R6", "R6a", "R6b", "R6c", "R7", "R7a", "R7b", "R7c"]);
-  assert.equal(new Set(m.map((e) => e.requestHash)).size, m.length);
-  assert.ok(m.every((e) => e.captureStatus === "not-captured" && e.kind === "recording"));
+test("manifest: the 16 L1-L3 cases are single-turn recordings with known hashes (8.0 scope unchanged)", () => {
+  const m = buildCaseManifest(L1_L3_CASES);
+  assert.equal(m.length, 16);
+  assert.ok(m.every((e) => e.captureStatus === "not-captured" && e.kind === "recording" && e.requestHash && e.calls.length === 1));
 });
 
 test("E05: a near-match request (one character) gets a different hash, so it can never play a recording", () => {
@@ -72,7 +138,7 @@ test("packet: the planted conflict exists only in the practice copy; the trusted
 });
 
 test("cases: every case card and sentence exists; requests and wording are within the D6 caps", () => {
-  for (const c of L1_L3_CASES) {
+  for (const c of PREPARED_CASES.filter((x) => x.kind === "recording")) {
     const card = PRACTICE_CARDS.find((p) => p.id === c.cardId)!;
     assert.ok(card, c.id);
     const packet = getPacket(card.fields.packetId, card.fields.packetVersion)!;
@@ -86,10 +152,16 @@ test("cases: every case card and sentence exists; requests and wording are withi
 
 test("cases: every prepared request passes the (stub) input moderation, so the boards are playable", async () => {
   const m = new FakeModerator();
-  for (const c of L1_L3_CASES) {
+  for (const c of PREPARED_CASES.filter((x) => x.kind === "recording")) {
     const card = PRACTICE_CARDS.find((p) => p.id === c.cardId)!;
     const packet = getPacket(card.fields.packetId, card.fields.packetVersion)!;
-    assert.deepEqual(await m.checkInput(c.request, { kind: "question", topicWords: packet.topicWords }), { ok: true }, c.id);
+    for (const t of [...(c.priorLearnerTurns ?? []), c.request]) {
+      assert.deepEqual(await m.checkInput(t, { kind: "question", topicWords: packet.topicWords }), { ok: true }, `${c.id}: ${t}`);
+    }
+    for (const w of [card.wording.job, ...Object.values(card.wording.rules)].filter((x): x is string => !!x)) {
+      assert.ok(w.length <= CAPS.ruleWording, `${c.id}: wording within 60`);
+      assert.deepEqual(await m.checkInput(w, { kind: "wording" }), { ok: true }, `${c.id}: ${w}`);
+    }
   }
   for (const p of PACKETS) for (const s of p.sentences) assert.deepEqual(await m.checkOutput(s.text), { ok: true }, `${p.id} ${s.id}`);
 });
@@ -102,8 +174,8 @@ test("D3: the child copy is exactly the plan's A3 table wording", () => {
 test("copy: no em dash anywhere a child or teacher reads", () => {
   const strings = [
     ...Object.values(CHILD_COPY), ...Object.values(JOB_LABEL), ...Object.values(RULE_LABEL), SYSTEM_PREAMBLE,
-    ...PACKETS.flatMap((p) => p.sentences.map((s) => s.text)), ...L1_L3_CASES.map((c) => c.request),
-    ...PRACTICE_CARDS.map((c) => c.wording.job ?? ""),
+    ...PACKETS.flatMap((p) => p.sentences.map((s) => s.text)), ...PREPARED_CASES.flatMap((c) => [c.request, ...(c.priorLearnerTurns ?? [])]),
+    ...PRACTICE_CARDS.flatMap((c) => [c.wording.job ?? "", ...Object.values(c.wording.rules)]),
   ];
   for (const s of strings) assert.ok(!s.includes("—"), s);
 });
