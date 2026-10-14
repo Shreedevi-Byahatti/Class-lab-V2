@@ -37,6 +37,10 @@ export type ActionOutcome = {
   state: "done" | "unavailable" | "refused" | "abandoned";
   reason?: string; category?: string; mode?: string;
   learnerTurnId?: string; buddyTurnId?: string; headTurnId?: string;
+  /** 8.2 cost log (non-content): the model that answered and its real usage.
+   *  cost_cents books ceil cents for the caps; this keeps the exact spend. */
+  model?: string;
+  usage?: { inputTokens: number; outputTokens: number; reasoningTokens: number; costMicroUsd: number };
 };
 export type ActionRow = {
   id: string; studentId: string; classId: string; key: string; conversationId: string; requestedNew: boolean;

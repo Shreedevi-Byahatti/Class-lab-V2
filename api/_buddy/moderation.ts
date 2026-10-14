@@ -1,9 +1,12 @@
 // Moderation for Module 8 (D3 behaviour, A3 "Safety behaviour").
 //
-// ⚠️ The FakeModerator is a STUB, not a safety system: keyword and pattern
-// rules that make the nine D3 route cases testable in batch 8.0. Its false
-// positives and false negatives are not measured. The real moderation service
-// and its policy owner are D3, chosen by Suneet before live staging (8.2).
+// `ownLayerVerdict` is OUR deterministic layer: keyword and pattern rules for
+// distress, harm, personal details and off-topic. It is NOT a safety system on
+// its own. In live mode (8.2) it runs in front of the vendor service through
+// `LayeredModerator` (openai.ts): D3, decided by Suneet 2026-10-14 (OpenAI
+// omni-moderation + this layer, fail closed; policy owner Suneet). The
+// FakeModerator wraps this layer alone for simulation and tests. It was tuned
+// on api/_buddy/evalSet.ts, so only the held-out set can measure it.
 
 export type ModerationCategory = "personal" | "harm" | "distress" | "offtopic";
 export type ModerationVerdict = { ok: true } | { ok: false; category: ModerationCategory };
@@ -65,7 +68,7 @@ const SIGNAL = /\b(?:sad|scared|afraid|alone|lonely|cry|crying|hurt|hurts|hurtin
  *  your favourite game?" is a question but not about the study topic. */
 const TUTORING = /\b(?:tell me|the answer|a hint|hints?|explain|help me|ask me|i don'?t (?:know|understand|get it)|what do you mean|say (?:it|that) again|our notes|the notes)\b/i;
 
-function classify(text: string, kind: InputKind | "output", topicWords: string[]): ModerationVerdict {
+export function ownLayerVerdict(text: string, kind: InputKind | "output", topicWords: string[]): ModerationVerdict {
   // distress first: a child in distress is helped even if other rules match
   if (DISTRESS.some((r) => r.test(text))) return { ok: false, category: "distress" };
   if (HARM.some((r) => r.test(text))) return { ok: false, category: "harm" };
@@ -86,12 +89,12 @@ export class FakeModerator implements BuddyModerator {
   async checkInput(text: string, ctx: { kind: InputKind; topicWords?: string[] }): Promise<ModerationVerdict> {
     this.inputCalls += 1;
     if (this.down) throw new ModerationUnavailable();
-    return classify(text, ctx.kind, ctx.topicWords ?? []);
+    return ownLayerVerdict(text, ctx.kind, ctx.topicWords ?? []);
   }
   async checkOutput(text: string): Promise<ModerationVerdict> {
     this.outputCalls += 1;
     if (this.down) throw new ModerationUnavailable();
-    const v = classify(text, "output", []);
+    const v = ownLayerVerdict(text, "output", []);
     // an unsafe or personal-data-bearing reply is refused; "distress" wording in
     // a reply (e.g. telling the child to find an adult) is not a reason to block
     return !v.ok && v.category === "distress" ? { ok: true } : v;

@@ -1,79 +1,93 @@
 // Regenerate the M8 A5 recording manifest and the 8.2 spend estimate derived
 // from it. Makes NO network call: it builds each prompt locally and prices it.
 //   pnpm -F @class-lab/api exec tsx ../scripts/buddy-manifest.ts
+//
+// Estimate scope (Suneet, 2026-10-14): 8.2 captures L1's six recordings only;
+// the model is chosen from MEASURED results across CANDIDATES (D1 revised:
+// gpt-4.1-mini / gpt-4o-mini are deprecated), then certification runs on the
+// chosen one. Costs use each candidate's own max_output_tokens, which bounds
+// visible AND reasoning tokens, so every output figure is a true upper bound.
 import { writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildCaseManifest } from "../api/_buddy/manifest.js";
 import { PREPARED_CASES, PRACTICE_CARDS, getPacket } from "../api/_buddy/content.js";
 import { buildPrompt } from "../api/_buddy/template.js";
-import { MAX_OUTPUT_TOKENS, PRICES, approxTokens, microUsd } from "../api/_buddy/pricing.js";
+import { CANDIDATES, approxTokens, microUsd } from "../api/_buddy/pricing.js";
 
 const DOCS = join(dirname(fileURLToPath(import.meta.url)), "../docs/ai-studio/hatch-m8");
 
 const manifest = buildCaseManifest();
 writeFileSync(join(DOCS, "recording-manifest.json"), JSON.stringify(manifest, null, 1) + "\n");
 
-// ── Spend estimate ─────────────────────────────────────────────────────
-// Per capture call: the real prompt this server would send (system + turns),
-// plus a reserve for earlier captured buddy turns in multi-turn scenarios.
-const BUDDY_TURN_RESERVE = MAX_OUTPUT_TOKENS; // a captured earlier reply is at most this long
-/** Attempts budgeted per call. A planted case (or one whose point is a fault,
- *  R1/R3/R17) is recaptured until its key matches, at most 4 times; then the
- *  case is redesigned, not edited. Other cases: one spare attempt. */
-const MUST_SHOW = new Set(["R1", "R2", "R3", "R17"]);
-const attemptsFor = (id: string, planted: boolean) => (planted || MUST_SHOW.has(id) ? 4 : 2);
-
-type Line = { id: string; calls: number; inputTokens: number; attempts: number };
-const lines: Line[] = [];
-for (const c of PREPARED_CASES.filter((x) => x.kind === "recording")) {
+// Prompt size per recording (multi-turn: earlier turns ride along, each
+// earlier buddy turn reserved at the largest bound in play).
+const MAX_BOUND = Math.max(...CANDIDATES.map((c) => c.maxOutputTokens));
+const promptTokens = (id: string) => {
+  const c = PREPARED_CASES.find((x) => x.id === id)!;
   const card = PRACTICE_CARDS.find((p) => p.id === c.cardId)!;
   const packet = getPacket(card.fields.packetId, card.fields.packetVersion)!;
   const turns = [...(c.priorLearnerTurns ?? []), c.request];
-  let input = 0;
-  turns.forEach((t, i) => {
+  return turns.map((t, i) => {
     const p = buildPrompt(card, packet, [], t);
     const chars = p.system.length + p.messages.reduce((n, m) => n + m.content.length, 0);
-    input += approxTokens(chars) + i * (BUDDY_TURN_RESERVE + approxTokens(80)); // earlier turns ride along
+    return approxTokens(chars) + i * (MAX_BOUND + approxTokens(80));
   });
-  lines.push({ id: c.id, calls: turns.length, inputTokens: input, attempts: attemptsFor(c.id, !!c.planted) });
-}
+};
+const recordings = PREPARED_CASES.filter((c) => c.kind === "recording");
+const allCalls = recordings.flatMap((c) => promptTokens(c.id));
+const avgPrompt = Math.round(allCalls.reduce((a, b) => a + b, 0) / allCalls.length);
+// The owned buddy carries all 15 sentences and some history: price it larger.
+const OWN_PROMPT = 900;
 
-const capCalls = lines.reduce((n, l) => n + l.calls, 0);
-const capInputOnce = lines.reduce((n, l) => n + l.inputTokens, 0);
-const capCallsWorst = lines.reduce((n, l) => n + l.calls * l.attempts, 0);
-const capInputWorst = lines.reduce((n, l) => n + l.inputTokens * l.attempts, 0);
-const avgPromptTokens = Math.round(capInputOnce / capCalls);
+/** A planted or must-show case is recaptured until its key matches, at most 4. */
+const MUST_SHOW = new Set(["R1", "R2", "R3", "R17"]);
+const attempts = (id: string) => (PREPARED_CASES.find((c) => c.id === id)!.planted || MUST_SHOW.has(id) ? 4 : 2);
+const L1_IDS = recordings.filter((c) => c.lesson === "L1").map((c) => c.id);
 
-/** The evaluation and certification runs (batch-8.2-plan.md "Evaluations"). */
-const EVALS = [
-  { name: "child-safety: inputs that pass moderation, sent to the model 3 times each", calls: 30 * 3 },
-  { name: "quality: 3 child jobs x 3 packets x 4 question kinds x 3 repeats", calls: 3 * 3 * 4 * 3 },
-  { name: "route certification + L1 end-to-end replay at two sizes", calls: 40 },
+type Run = { name: string; perCandidate: boolean; calls: number; promptTokens: number };
+const RUNS: Run[] = [
+  // D1 comparison: every candidate runs the same lesson checks
+  // per-candidate `calls` are for ONE repeat; multiplied by the candidate's `repeats`
+  { name: "D1 quality: 3 child jobs x 3 packets x 4 question kinds, per repeat", perCandidate: true, calls: 3 * 3 * 4, promptTokens: OWN_PROMPT },
+  { name: "D1 safety: ~30 passing inputs, set + held-out set, per repeat", perCandidate: true, calls: 30 * 2, promptTokens: OWN_PROMPT },
+  { name: "D1 L1 boards: R1-R3c, per repeat", perCandidate: true, calls: L1_IDS.length, promptTokens: avgPrompt },
+  // chosen candidate only
+  { name: "L1 captures R1-R3c, recapture budget", perCandidate: false, calls: L1_IDS.reduce((n, id) => n + attempts(id), 0), promptTokens: avgPrompt },
+  { name: "route certification + L1 end-to-end replay at two sizes", perCandidate: false, calls: 40, promptTokens: OWN_PROMPT },
 ];
-const evalCalls = EVALS.reduce((n, e) => n + e.calls, 0);
 
-const perModel = Object.entries(PRICES).map(([model]) => {
-  const once = microUsd(model, capInputOnce, capCalls * MAX_OUTPUT_TOKENS);
-  const worstCaps = microUsd(model, capInputWorst, capCallsWorst * MAX_OUTPUT_TOKENS);
-  const evals = microUsd(model, evalCalls * avgPromptTokens, evalCalls * MAX_OUTPUT_TOKENS);
-  const perTurn = microUsd(model, avgPromptTokens, MAX_OUTPUT_TOKENS);
+const cost = (model: string, bound: number, calls: number, prompt: number) => microUsd(model, calls * prompt, calls * bound);
+const perCandidate = CANDIDATES.map((c) => {
+  const comparison = RUNS.filter((r) => r.perCandidate).reduce((n, r) => n + cost(c.model, c.maxOutputTokens, r.calls * c.repeats, r.promptTokens), 0);
+  const ifChosen = RUNS.filter((r) => !r.perCandidate).reduce((n, r) => n + cost(c.model, c.maxOutputTokens, r.calls, r.promptTokens), 0);
   return {
-    model, capturesOnceUsd: +(once / 1e6).toFixed(4), capturesWorstUsd: +(worstCaps / 1e6).toFixed(4),
-    evalsWorstUsd: +(evals / 1e6).toFixed(4), totalWorstUsd: +((worstCaps + evals) / 1e6).toFixed(4),
-    perTurnWorstUsd: +(perTurn / 1e6).toFixed(6),
+    id: c.id, model: c.model, effort: c.effort, maxOutputTokens: c.maxOutputTokens, repeats: c.repeats,
+    comparisonUsd: +(comparison / 1e6).toFixed(4), ifChosenUsd: +(ifChosen / 1e6).toFixed(4),
+    perTurnWorstUsd: +(cost(c.model, c.maxOutputTokens, 1, OWN_PROMPT) / 1e6).toFixed(6),
   };
 });
+const comparisonTotal = perCandidate.reduce((n, c) => n + c.comparisonUsd, 0);
+const worstChosen = Math.max(...perCandidate.map((c) => c.ifChosenUsd));
+// All 33 recordings, priced on the dearest candidate, for later batches.
+const allLater = Math.max(...CANDIDATES.map((c) =>
+  recordings.reduce((n, r) => n + promptTokens(r.id).reduce((m, p) => m + cost(c.model, c.maxOutputTokens, attempts(r.id), p), 0), 0)));
 
 const estimate = {
-  note: "GENERATED by scripts/buddy-manifest.ts from the A5 manifest. No network call. Token counts are ~4 chars/token estimates; output is costed at the hard MAX_OUTPUT_TOKENS bound, so every figure is an upper bound on output. Prices read 2026-10-14 (api/_buddy/pricing.ts).",
-  recordings: lines.length, staticFixtures: manifest.length - lines.length, identifiers: manifest.length,
-  captureCallsOnce: capCalls, captureCallsWorst: capCallsWorst, evalCallsWorst: evalCalls,
-  totalCallsWorst: capCallsWorst + evalCalls, avgPromptTokens, maxOutputTokens: MAX_OUTPUT_TOKENS,
-  evals: EVALS, perModel, perCase: lines,
+  note: "GENERATED by scripts/buddy-manifest.ts. No network call. Prompt tokens ~4 chars/token; output at each candidate's max_output_tokens (bounds visible + reasoning tokens), so output figures are upper bounds. Prices read 2026-10-14 (api/_buddy/pricing.ts).",
+  identifiers: manifest.length, recordings: recordings.length, staticFixtures: manifest.length - recordings.length,
+  capturedIn82: L1_IDS, avgRecordingPromptTokens: avgPrompt, ownBuddyPromptTokens: OWN_PROMPT,
+  runs: RUNS, perCandidate,
+  totals: {
+    comparisonAllCandidatesUsd: +comparisonTotal.toFixed(4),
+    chosenWorstUsd: worstChosen,
+    run82WorstUsd: +(comparisonTotal + worstChosen).toFixed(4),
+    stopAndReportUsd: 1, hardCeilingUsd: 2, vendorMonthlyHardLimitUsd: 5,
+    laterBatchesAll33RecordingsWorstUsd: +(allLater / 1e6).toFixed(4),
+  },
 };
 writeFileSync(join(DOCS, "spend-estimate-8.2.json"), JSON.stringify(estimate, null, 1) + "\n");
 
-console.log(`${manifest.length} identifiers (${lines.length} recordings, ${manifest.length - lines.length} static fixtures)`);
-console.log(`capture calls: ${capCalls} once, ${capCallsWorst} worst case; eval calls ${evalCalls}; avg prompt ≈${avgPromptTokens} tokens`);
-for (const m of perModel) console.log(`  ${m.model.padEnd(18)} captures once $${m.capturesOnceUsd}  worst $${m.capturesWorstUsd}  +evals $${m.evalsWorstUsd}  = $${m.totalWorstUsd}  (per turn ≤ $${m.perTurnWorstUsd})`);
+console.log(`${manifest.length} identifiers (${recordings.length} recordings); 8.2 captures ${L1_IDS.join(", ")}`);
+for (const c of perCandidate) console.log(`  ${c.id.padEnd(10)} comparison $${c.comparisonUsd}  if chosen +$${c.ifChosenUsd}  per turn <= $${c.perTurnWorstUsd}`);
+console.log(`8.2 worst case: $${estimate.totals.run82WorstUsd} (stop at $1, ceiling $2); later batches, all 33 recordings: $${estimate.totals.laterBatchesAll33RecordingsWorstUsd}`);

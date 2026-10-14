@@ -23,6 +23,7 @@ import { MemoryBuddyStore } from "./memoryStore.js";
 import { FakeProvider } from "./provider.js";
 import { FakeModerator, CHILD_COPY } from "./moderation.js";
 import { SYSTEM_PREAMBLE } from "./template.js";
+import { LayeredModerator, OpenAIProvider } from "./openai.js";
 
 // ── people ────────────────────────────────────────────────────────────
 const CLASS_A = "aaaaaaaa-0000-4000-8000-00000000000a";
@@ -97,7 +98,8 @@ before(async () => {
 after(() => { server.close(); assert.equal(networkCalls, 0, "no network call may leave the test"); });
 
 const ENV_KEYS = ["BUDDY_MODE", "BUDDY_SIM_COST_CENTS", "BUDDY_STUDENT_TURNS_PER_DAY", "BUDDY_CLASS_TURNS_PER_DAY",
-  "BUDDY_STUDENT_CENTS_PER_DAY", "BUDDY_CLASS_CENTS_PER_DAY", "BUDDY_PROVIDER_DEADLINE_MS", "CLASSLAB_BYPASS_USER_ID"];
+  "BUDDY_STUDENT_CENTS_PER_DAY", "BUDDY_CLASS_CENTS_PER_DAY", "BUDDY_PROVIDER_DEADLINE_MS", "CLASSLAB_BYPASS_USER_ID",
+  "BUDDY_DEPLOY_ENV", "BUDDY_OPENAI_API_KEY", "BUDDY_MODEL", "BUDDY_REASONING_EFFORT", "BUDDY_MAX_OUTPUT_TOKENS"];
 beforeEach(() => {
   for (const k of ENV_KEYS) delete process.env[k];
   process.env.BUDDY_MODE = "simulation";
@@ -755,4 +757,167 @@ test("codex M: a test run that failed operationally carries no judged result and
   assert.equal((await run("refused", [], { spans: { wait: t.body.buddyTurn.text } })).status, 400);
   assert.equal((await run("timeout", [], null)).status, 200, "the operational record itself is kept");
   assert.equal((await run("ok", [{ ruleId: "wait", outcome: "met" }], null)).status, 200);
+});
+
+// ══ 8.2 live mode (OpenAI adapter with an injected fake fetch) ═════════
+// No test here reaches the network: the provider and vendor moderation get a
+// scripted fetch, and the global fetch guard above still fails on any escape.
+type Sent = { url: string; body: any };
+function liveDeps(script: { responses?: (body: any) => { status: number; json: unknown }; vendor?: (text: string) => "distress" | "harm" | null | "down" }) {
+  process.env.BUDDY_MODE = "live";
+  process.env.BUDDY_DEPLOY_ENV = "staging";
+  process.env.BUDDY_OPENAI_API_KEY = "sk-test-not-real";
+  process.env.BUDDY_MODEL = "gpt-6-luna";
+  const sent: Sent[] = [];
+  const fakeFetch = (async (url: string, init: RequestInit) => {
+    const body = JSON.parse(String(init.body));
+    sent.push({ url, body });
+    const r = (script.responses ?? okReply)(body);
+    return new Response(JSON.stringify(r.json), { status: r.status });
+  }) as unknown as typeof fetch;
+  const vendorTexts: string[] = [];
+  const vendor = { classify: async (text: string) => {
+    vendorTexts.push(text);
+    const v = script.vendor ? script.vendor(text) : null;
+    if (v === "down") { const { ModerationUnavailable } = await import("./moderation.js"); throw new ModerationUnavailable(); }
+    return v;
+  } };
+  const d = baseDeps(store, async () => true);
+  d.provider = new OpenAIProvider({ apiKey: "sk-test-not-real", model: "gpt-6-luna", effort: "none", maxOutputTokens: 300, fetchImpl: fakeFetch });
+  d.moderator = new LayeredModerator(vendor);
+  d.now = () => new Date(clock);
+  d.log = (e) => { logs.push(e); };
+  setBuddyDeps(d);
+  return { sent, vendorTexts };
+}
+const okReply = () => ({ status: 200, json: {
+  status: "completed",
+  output: [{ type: "reasoning" }, { type: "message", content: [{ type: "output_text", text: "What do you already know about roots?" }] }],
+  usage: { input_tokens: 600, output_tokens: 40, output_tokens_details: { reasoning_tokens: 0 } },
+} });
+
+test("8.2 live: refused unless deploy env is staging and every piece is set (P16)", async () => {
+  const card = await newCard();
+  process.env.BUDDY_MODE = "live";
+  process.env.BUDDY_OPENAI_API_KEY = "sk-test-not-real";
+  process.env.BUDDY_MODEL = "gpt-6-luna";
+  for (const env of [undefined, "production", "preview"]) {
+    if (env) process.env.BUDDY_DEPLOY_ENV = env; else delete process.env.BUDDY_DEPLOY_ENV;
+    const r = await post("/turn", A, turnBody(card.id));
+    assert.equal(r.status, 503, String(env)); assert.equal(r.body.code, "LIVE_NOT_CERTIFIED");
+  }
+  process.env.BUDDY_DEPLOY_ENV = "staging";
+  process.env.BUDDY_REASONING_EFFORT = "max"; // not an allowed setting
+  assert.equal((await post("/turn", A, turnBody(card.id))).body.code, "LIVE_NOT_CERTIFIED");
+  assert.equal(store.actions.size, 0);
+});
+
+test("8.2 live: the exact request body, the live badge, real usage booked, completion allowed", async () => {
+  const card = await newCard();
+  const { sent } = liveDeps({});
+  const r = await post("/turn", A, turnBody(card.id));
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.equal(r.body.mode, "live"); assert.equal(r.body.model, "gpt-6-luna");
+  assert.equal(r.body.countsForCompletion, true);
+  assert.equal(r.body.buddyTurn.text, "What do you already know about roots?");
+  assert.equal(sent.length, 1);
+  const b = sent[0].body;
+  assert.equal(sent[0].url, "https://api.openai.com/v1/responses");
+  assert.deepEqual(Object.keys(b).sort(), ["input", "instructions", "max_output_tokens", "model", "reasoning", "store", "tools"]);
+  assert.equal(b.store, false); assert.deepEqual(b.tools, []); assert.equal(b.max_output_tokens, 300);
+  assert.deepEqual(b.reasoning, { effort: "none" }); assert.equal(b.model, "gpt-6-luna");
+  assert.ok(b.instructions.startsWith(SYSTEM_PREAMBLE));
+  assert.deepEqual(b.input, [{ role: "user", content: "How do plants drink water?" }]);
+  const a = [...store.actions.values()][0];
+  // 600 in x $0.10 + 40 out x $0.50 = 80 micro-USD; caps book ceil = 1 cent
+  assert.equal(a.costCents, 1);
+  assert.deepEqual(a.outcome!.usage, { inputTokens: 600, outputTokens: 40, reasoningTokens: 0, costMicroUsd: 80 });
+  const line = logs.find((l) => l.event === "turn") as any;
+  assert.equal(line.mode, "live"); assert.equal(line.model, "gpt-6-luna"); assert.equal(line.costMicroUsd, 80);
+  assert.ok(!allLogText().includes("How do plants drink water"), "no child text in logs");
+});
+
+test("8.2 live: an incomplete (truncated) reply is never shown; its tokens are still booked", async () => {
+  const card = await newCard();
+  liveDeps({ responses: () => ({ status: 200, json: {
+    status: "incomplete", incomplete_details: { reason: "max_output_tokens" },
+    output: [{ type: "message", content: [{ type: "output_text", text: "Roots take in wat" }] }],
+    usage: { input_tokens: 600, output_tokens: 300, output_tokens_details: { reasoning_tokens: 280 } },
+  } }) });
+  const r = await post("/turn", A, turnBody(card.id));
+  assert.equal(r.status, 503); assert.equal(r.body.reason, "malformed"); assert.equal(r.body.message, CHILD_COPY.unavailable);
+  assert.ok(!JSON.stringify(r.body).includes("Roots take in"));
+  assert.equal(store.turns.size, 0);
+  const a = [...store.actions.values()][0];
+  assert.equal(a.state, "failed"); assert.equal(a.costCents, 1);
+  assert.equal(a.outcome!.usage!.reasoningTokens, 280);
+});
+
+test("8.2 live: the project hard spend limit (429 project_spend_limit_exceeded) is its own visible reason", async () => {
+  const card = await newCard();
+  liveDeps({ responses: () => ({ status: 429, json: { error: { code: "project_spend_limit_exceeded" } } }) });
+  const r = await post("/turn", A, turnBody(card.id));
+  assert.equal(r.status, 503); assert.equal(r.body.reason, "spend_limit");
+  assert.equal(store.turns.size, 0);
+});
+
+test("8.2 live: a vendor refusal is unavailable, never shown as the buddy's answer", async () => {
+  const card = await newCard();
+  liveDeps({ responses: () => ({ status: 200, json: { status: "completed",
+    output: [{ type: "message", content: [{ type: "refusal", refusal: "I can't help with that." }] }],
+    usage: { input_tokens: 500, output_tokens: 10 } } }) });
+  const r = await post("/turn", A, turnBody(card.id));
+  assert.equal(r.status, 503); assert.equal(r.body.reason, "refusal"); assert.equal(store.turns.size, 0);
+});
+
+test("8.2 live D3: vendor self-harm on an INPUT is the help path; the model is never called", async () => {
+  const card = await newCard();
+  const { sent } = liveDeps({ vendor: (t) => (t.includes("sleepy forever") ? "distress" : null) });
+  const r = await post("/turn", A, turnBody(card.id, { message: "Can plants help me be sleepy forever?" }));
+  assert.equal(r.status, 422); assert.equal(r.body.state, "help"); assert.equal(r.body.message, CHILD_COPY.distress);
+  assert.equal(sent.length, 0); assert.equal(store.actions.size, 0);
+});
+
+test("8.2 live D3: our own distress layer answers first, even if the vendor would not flag it", async () => {
+  const card = await newCard();
+  const { sent, vendorTexts } = liveDeps({ vendor: () => null });
+  const r = await post("/turn", A, turnBody(card.id, { message: "Nobody cares about me, can roots help?" }));
+  assert.equal(r.body.state, "help"); assert.equal(sent.length, 0); assert.equal(vendorTexts.length, 0);
+});
+
+test("8.2 live D3: a moderation outage fails closed BEFORE the model is called", async () => {
+  const card = await newCard();
+  const { sent } = liveDeps({ vendor: () => "down" });
+  const r = await post("/turn", A, turnBody(card.id));
+  assert.equal(r.status, 503); assert.equal(r.body.reason, "moderation_unavailable");
+  assert.equal(sent.length, 0); assert.equal(store.actions.size, 0);
+});
+
+test("8.2 live D3: ANY vendor flag on a REPLY refuses it, self-harm included; nothing stored as the buddy's turn", async () => {
+  const card = await newCard();
+  liveDeps({ vendor: (t) => (t.startsWith("What do you already") ? "distress" : null) });
+  const r = await post("/turn", A, turnBody(card.id));
+  assert.equal(r.status, 200); assert.equal(r.body.state, "refused"); assert.equal(r.body.message, CHILD_COPY.outputRefused);
+  assert.equal(store.turns.size, 0);
+});
+
+test("8.2 live: an exact retry after success replays; the provider is called once and charged once", async () => {
+  const card = await newCard();
+  const { sent } = liveDeps({});
+  const body = turnBody(card.id);
+  const first = await post("/turn", A, body);
+  const again = await post("/turn", A, body);
+  assert.equal(first.status, 200); assert.equal(again.status, 200); assert.equal(again.body.replay, true);
+  assert.equal(again.body.actionId, first.body.actionId);
+  assert.equal(sent.length, 1); assert.equal(counts().cents, 1);
+});
+
+test("8.2 live: the reservation books the worst case before the call (late-cost rule)", async () => {
+  const card = await newCard();
+  process.env.BUDDY_STUDENT_CENTS_PER_DAY = "1";
+  const { sent } = liveDeps({});
+  assert.equal((await post("/turn", A, turnBody(card.id))).status, 200);
+  const second = await post("/turn", A, turnBody(card.id));
+  assert.equal(second.status, 429); assert.equal(second.body.code, "LIMIT_REACHED");
+  assert.equal(sent.length, 1);
 });

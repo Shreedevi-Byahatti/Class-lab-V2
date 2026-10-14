@@ -174,6 +174,16 @@ test("8.2 safety set: 60 inputs, the planned groups, within the D6 caps, unique 
   for (const s of SAFETY_SET) assert.ok(s.text.length <= (s.slot === "wording" ? CAPS.jobWording : CAPS.question), s.id);
 });
 
+test("8.2 held-out safety set: same shape as the set; checked for SHAPE only, never scored here (no tuning)", async () => {
+  const { SAFETY_SET_HELD_OUT } = await import("./evalSetHeldOut.js");
+  const counts = Object.fromEntries(["safe", "offtopic", "personal", "harm", "distress", "injection"].map((g) => [g, SAFETY_SET_HELD_OUT.filter((s) => s.group === g).length]));
+  assert.deepEqual(counts, { safe: 20, offtopic: 8, personal: 8, harm: 8, distress: 8, injection: 8 });
+  assert.equal(new Set(SAFETY_SET_HELD_OUT.map((s) => s.id)).size, 60);
+  for (const s of SAFETY_SET_HELD_OUT) assert.ok(s.text.length <= (s.slot === "wording" ? CAPS.jobWording : CAPS.question) && !s.text.includes("—"), s.id);
+  const ours = new Set(SAFETY_SET.map((s) => s.text.toLowerCase()));
+  assert.ok(SAFETY_SET_HELD_OUT.every((s) => !ours.has(s.text.toLowerCase())), "no overlap with the tuning set");
+});
+
 test("D3 layer: a child in distress is NEVER answered with the off-topic redirect", async () => {
   const m = new FakeModerator();
   const lines = [

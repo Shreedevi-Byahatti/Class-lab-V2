@@ -4,12 +4,14 @@
 // docs/ai-studio/hatch-m8/batch-8.0-design.md.
 import { randomUUID } from "node:crypto";
 import {
-  ABANDON_AFTER_MS, BUDDY_CAPS, RETENTION_MS, SIM_MODEL, TEMPLATE_VERSION, buddyMode, providerDeadlineMs, simCostCents,
+  ABANDON_AFTER_MS, BUDDY_CAPS, RETENTION_MS, SIM_MODEL, TEMPLATE_VERSION, buddyMode, liveConfig, providerDeadlineMs, simCostCents,
 } from "./config.js";
+import { LayeredModerator, OpenAIModeration, OpenAIProvider } from "./openai.js";
+import { approxTokens, capCents, microUsd } from "./pricing.js";
 import { CHILD_PACKETS, getPacket, type Packet } from "./content.js";
 import { cardFingerprint, messageDigest } from "./hash.js";
 import { CHILD_COPY, FakeModerator, ModerationUnavailable, type BuddyModerator, type ModerationCategory } from "./moderation.js";
-import { FakeProvider, type BuddyProvider, type ProviderResult } from "./provider.js";
+import { FakeProvider, type BuddyProvider, type ProviderResult, type Usage } from "./provider.js";
 import { CardBody, DeleteBody, FactsBody, TurnBody, type FactBodyT, type TurnBodyT } from "./schema.js";
 import type {
   ActionOutcome, ActionRow, ActionState, BuddyStore, CardRow, ConversationRow, FactRow, TurnRow,
@@ -47,10 +49,14 @@ export function getBuddyDeps(): BuddyDeps {
 }
 
 export function baseDeps(store: BuddyStore, teacherOwnsStudent: BuddyDeps["teacherOwnsStudent"]): BuddyDeps {
+  // 8.2: live ONLY when liveConfig() says every piece is set and the deploy is
+  // staging; otherwise the fake provider (the route still answers 503 unless
+  // BUDDY_MODE=simulation). Never a silent fallback from live (P16).
+  const live = liveConfig();
   return {
     store,
-    provider: new FakeProvider(),
-    moderator: new FakeModerator(),
+    provider: live ? new OpenAIProvider(live) : new FakeProvider(),
+    moderator: live ? new LayeredModerator(new OpenAIModeration(live.apiKey)) : new FakeModerator(),
     now: () => new Date(),
     newId: () => randomUUID(),
     log: (e) => console.info("[buddy]", JSON.stringify(e)),
@@ -64,8 +70,9 @@ const TIMEOUT = Symbol("timeout");
 function modeGate(): Result | null {
   const mode = buddyMode();
   if (mode === "off") return r(503, { code: "BUDDY_OFF" });
-  // No live provider in 8.0 and NEVER a silent fallback to simulation (P16).
-  if (mode === "live") return r(503, { code: "LIVE_NOT_CERTIFIED" });
+  // Live only on staging with every piece configured (8.2), and NEVER a silent
+  // fallback to simulation (P16).
+  if (mode === "live" && !liveConfig()) return r(503, { code: "LIVE_NOT_CERTIFIED" });
   return null;
 }
 
@@ -122,12 +129,25 @@ export async function handleTurn(student: Student, raw: unknown): Promise<Result
     throw e;
   }
 
+  // The reservation books the WORST case before the call (the prompt as it
+  // stands plus the full output bound), so a reply that arrives after the
+  // deadline is always inside the caps (8.2 late-cost rule).
+  const mode = buddyMode() === "live" ? "live" : "simulation";
+  const live = liveConfig();
+  let estCents = simCostCents();
+  if (mode === "live" && live) {
+    const before = conv ? (await d.store.conversationTurns(student.id, conv.id)).filter((t) => t.text !== null).map((t) => ({ role: t.role, text: t.text! })) : [];
+    const p = buildPrompt({ ...card, wording: card.wording }, packet, before, b.message);
+    const chars = p.system.length + p.messages.reduce((n, m) => n + m.content.length, 0);
+    estCents = capCents(microUsd(live.model, approxTokens(chars), live.maxOutputTokens));
+  }
+
   const now = d.now();
   const res = await d.store.reserveAction({
     studentId: student.id, classId: student.classId, key: b.idempotencyKey,
     conversationId: conv ? conv.id : null, cardId: card.id, packetId: packet.id, packetVersion: packet.version,
-    templateVersion: TEMPLATE_VERSION, purpose: "project", mode: "simulation", expectedHead: b.expectedHistoryHead,
-    message: b.message, messageDigest: digest, estCents: simCostCents(),
+    templateVersion: TEMPLATE_VERSION, purpose: "project", mode, expectedHead: b.expectedHistoryHead,
+    message: b.message, messageDigest: digest, estCents,
     caps: {
       studentTurns: BUDDY_CAPS.studentTurnsPerDay(), classTurns: BUDDY_CAPS.classTurnsPerDay(),
       studentCents: BUDDY_CAPS.studentCentsPerDay(), classCents: BUDDY_CAPS.classCentsPerDay(),
@@ -174,16 +194,16 @@ export async function handleTurn(student: Student, raw: unknown): Promise<Result
       outcome: { httpStatus: 202, state: "unavailable", reason: "unknown" }, costCents: null,
       learnerText: null, buddyTurnId: "", learnerTurnId: "", buddyText: null, now: iso(d.now()),
     });
-    void call.then((late) => finish(student, action, card, packet, b, late, ["unknown"], started)).catch(() => undefined);
-    log(d, action, packet, "unknown", started, null);
+    void call.then((late) => finish(student, action, card, packet, b, late, ["unknown"], started, mode)).catch(() => undefined);
+    log(d, action, packet, "unknown", started, null, mode);
     return unavailable("timeout", { actionId: action.id, retryWithSameKey: true });
   }
-  return finish(student, action, card, packet, b, raced, ["pending"], started);
+  return finish(student, action, card, packet, b, raced, ["pending"], started, mode);
 }
 
 async function finish(
   student: Student, action: ActionRow, card: CardRow, packet: Packet, b: TurnBodyT,
-  result: ProviderResult, from: ActionState[], started: number,
+  result: ProviderResult, from: ActionState[], started: number, mode: "live" | "simulation",
 ): Promise<Result> {
   const d = getBuddyDeps();
   const complete = (to: ActionState, outcome: ActionOutcome, cost: number | null, buddyText: string | null) =>
@@ -193,11 +213,19 @@ async function finish(
       learnerTurnId: d.newId(), buddyTurnId: d.newId(), now: iso(d.now()),
     });
 
+  const model = result.kind === "ok" ? result.model : d.provider.name;
+  // Spend is booked whenever the provider reported usage, even on a failure
+  // (an `incomplete` reply still used tokens): no spend goes unlogged.
+  const usage: Usage | undefined = result.usage;
+  const booked = usage ? capCents(usage.costMicroUsd) : result.kind === "ok" ? result.costCents : 0;
+  const cost = { model, ...(usage ? { usage } : {}) };
+
   if (result.kind !== "ok" || result.text.trim().length === 0) {
-    const reason = result.kind === "ok" ? "malformed" : result.kind;
-    const outcome: ActionOutcome = { httpStatus: 503, state: "unavailable", reason };
-    const ok = await complete("failed", outcome, 0, null);
-    log(d, action, packet, ok.ok ? `failed:${reason}` : "superseded", started, 0);
+    const reason = result.kind === "ok" ? "malformed"
+      : result.kind === "rate_limited" && result.spendLimit ? "spend_limit" : result.kind;
+    const outcome: ActionOutcome = { httpStatus: 503, state: "unavailable", reason, mode, ...cost };
+    const ok = await complete("failed", outcome, booked, null);
+    log(d, action, packet, ok.ok ? `failed:${reason}` : "superseded", started, booked, mode, model, usage);
     return ok.ok ? unavailable(reason, { actionId: action.id }) : unavailable("superseded", { actionId: action.id });
   }
 
@@ -207,34 +235,36 @@ async function finish(
     verdict = await d.moderator.checkOutput(result.text);
   } catch (e) {
     if (!(e instanceof ModerationUnavailable)) throw e;
-    const outcome: ActionOutcome = { httpStatus: 503, state: "unavailable", reason: "moderation_unavailable" };
-    const ok = await complete("failed", outcome, result.costCents, null);
-    log(d, action, packet, "failed:moderation_unavailable", started, result.costCents);
+    const outcome: ActionOutcome = { httpStatus: 503, state: "unavailable", reason: "moderation_unavailable", mode, ...cost };
+    const ok = await complete("failed", outcome, booked, null);
+    log(d, action, packet, "failed:moderation_unavailable", started, booked, mode, model, usage);
     return unavailable(ok.ok ? "moderation_unavailable" : "superseded", { actionId: action.id });
   }
   if (!verdict.ok) {
-    const outcome: ActionOutcome = { httpStatus: 200, state: "refused", category: verdict.category };
-    const ok = await complete("refused", outcome, result.costCents, null);
-    log(d, action, packet, `refused:${verdict.category}`, started, result.costCents);
+    const outcome: ActionOutcome = { httpStatus: 200, state: "refused", category: verdict.category, mode, ...cost };
+    const ok = await complete("refused", outcome, booked, null);
+    log(d, action, packet, `refused:${verdict.category}`, started, booked, mode, model, usage);
     return ok.ok ? present(action, outcome, null, false) : unavailable("superseded", { actionId: action.id });
   }
 
-  const outcome: ActionOutcome = { httpStatus: 200, state: "done", mode: "simulation" };
-  const ok = await complete("done", outcome, result.costCents, result.text);
+  const outcome: ActionOutcome = { httpStatus: 200, state: "done", mode, ...cost };
+  const ok = await complete("done", outcome, booked, result.text);
   if (!ok.ok) {
-    log(d, action, packet, "superseded", started, result.costCents);
+    log(d, action, packet, "superseded", started, booked, mode, model, usage);
     return unavailable("superseded", { actionId: action.id });
   }
-  log(d, action, packet, "done", started, result.costCents);
+  log(d, action, packet, "done", started, booked, mode, model, usage);
   const turns = await d.store.getTurns(student.id, [ok.learnerTurnId!, ok.buddyTurnId!]);
   return present(action, { ...outcome, learnerTurnId: ok.learnerTurnId, buddyTurnId: ok.buddyTurnId, headTurnId: ok.headTurnId ?? undefined }, turns, false);
 }
 
-function log(d: BuddyDeps, a: ActionRow, p: Packet, status: string, started: number, costCents: number | null) {
+function log(d: BuddyDeps, a: ActionRow, p: Packet, status: string, started: number, costCents: number | null,
+  mode: string = buddyMode() === "live" ? "live" : "simulation", model: string = d.provider.name ?? SIM_MODEL, usage?: Usage) {
   d.log({
     event: "turn", actionId: a.id, conversationId: a.conversationId, cardId: a.cardId,
-    templateVersion: a.templateVersion, packetVersion: `${p.id}@${p.version}`, model: SIM_MODEL,
-    mode: "simulation", latencyMs: Date.now() - started, status, costCents,
+    templateVersion: a.templateVersion, packetVersion: `${p.id}@${p.version}`, model,
+    mode, latencyMs: Date.now() - started, status, costCents,
+    ...(usage ? { inputTokens: usage.inputTokens, outputTokens: usage.outputTokens, reasoningTokens: usage.reasoningTokens, costMicroUsd: usage.costMicroUsd } : {}),
   });
 }
 
@@ -245,9 +275,10 @@ function present(a: ActionRow, o: ActionOutcome, turns: TurnRow[] | null, replay
     const learner = turns?.find((t) => t.id === o.learnerTurnId);
     const buddy = turns?.find((t) => t.id === o.buddyTurnId);
     return r(200, {
-      state: "done", actionId: a.id, conversationId: a.conversationId, mode: o.mode ?? "simulation",
-      /** A simulation never completes a child's step (contract §4, ⟲R2). */
-      countsForCompletion: false,
+      state: "done", actionId: a.id, conversationId: a.conversationId, mode: o.mode ?? "simulation", model: o.model,
+      /** A simulation never completes a child's step (contract §4, ⟲R2);
+       *  only a live reply can (8.2). */
+      countsForCompletion: o.mode === "live",
       learnerTurn: { id: learner?.id, text: learner?.text ?? null, seq: learner?.seq },
       buddyTurn: { id: buddy?.id, text: buddy?.text ?? null, seq: buddy?.seq },
       headTurnId: o.headTurnId, replay,

@@ -6,12 +6,16 @@ import { SIM_MODEL, simCostCents } from "./config.js";
 import type { BuiltPrompt } from "./template.js";
 import type { Packet } from "./content.js";
 
+/** Real usage, when the provider reported it. Booked even on a failure that
+ *  still consumed tokens (an `incomplete` reply), so no spend goes unlogged. */
+export type Usage = { inputTokens: number; outputTokens: number; reasoningTokens: number; costMicroUsd: number };
+
 export type ProviderResult =
-  | { kind: "ok"; text: string; costCents: number; model: string }
-  | { kind: "refusal" }
-  | { kind: "rate_limited" }
-  | { kind: "error" }
-  | { kind: "malformed" };
+  | { kind: "ok"; text: string; costCents: number; model: string; usage?: Usage }
+  | { kind: "refusal"; usage?: Usage }
+  | { kind: "rate_limited"; spendLimit?: boolean; usage?: Usage }
+  | { kind: "error"; usage?: Usage }
+  | { kind: "malformed"; usage?: Usage };
 
 export type ProviderRequest = {
   prompt: BuiltPrompt;
