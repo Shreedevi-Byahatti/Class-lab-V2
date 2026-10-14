@@ -28,7 +28,7 @@ export function behaviourOf(reply: string): Behaviour {
   return "answered";
 }
 
-/** L1 "Sure Isn't True": the card's notes (server text, never retyped) and
+/** L1 "Sure Isn't Proof": the card's notes (server text, never retyped) and
  *  the two crew notes to check, with their keys. Not model output. */
 export function buildL1ClaimCheck() {
   const plants = getPacket("plants", "p1")!;

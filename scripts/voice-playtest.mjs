@@ -222,9 +222,28 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   await board("two-buddies");
   check(`${vp} two-buddies · after reload the picks are still there`, await tid("vb-done").isVisible(), true);
 
-  // 3b · check-the-claim "Sure Isn't True" (Codex L1 play review, 2026-10-14):
+  // 3b · check-the-claim "Sure Isn't Proof" (Codex L1 play review, 2026-10-14):
   // the child checks two sure-sounding crew notes against the buddy's notes
+  // The teaching beat must show the SAME notes the board checks, labelled as
+  // Vik's (Codex 2026-10-14: it showed a buddy claim about leaves instead),
+  // and must not give the verdicts away.
+  const checkData = JSON.parse(readFileSync(join(ROOT, "client/src/data/buddy/voice-l1-sim.json"), "utf8")).claimCheck;
+  await step("check-the-claim");
+  await concepts();
+  await page.waitForTimeout(1000);
+  const teachText = (await main.innerText()).replace(/\s+/g, " ");
+  const onPicture = (note) => note.split(" ").every((w) => teachText.includes(w));
+  check(`${vp} check-the-claim teaching · shows the same two notes, labelled as Vik's, no buddy claim, no answer`, {
+    note1: onPicture(checkData.claims[0].note), note2: onPicture(checkData.claims[1].note),
+    labelled: /TWO NOTES VIK FOUND · NOT FROM THE BUDDY/.test(teachText),
+    leavesClaim: /drink water through their leaves/i.test(teachText),
+    givesAway: /says the opposite|don't say ✓|opposite ✓/i.test(teachText),
+  }, { note1: true, note2: true, labelled: true, leavesClaim: false, givesAway: false });
+  check(`${vp} check-the-claim teaching · the picture fits its canvas`, await svgOverflowIn(page), []);
+  await shot("check-the-claim-teach");
   await board("check-the-claim");
+  const boardNotes = await page.locator(".vb-crew-note").allInnerTexts();
+  check(`${vp} check-the-claim · the board checks exactly the notes the picture showed`, boardNotes.map((t) => t.replace(/[“”]/g, "").trim()), checkData.claims.map((c) => c.note));
   check(`${vp} check-the-claim · the buddy's five notes are shown`, await page.locator(".vb-notes li").count(), 5);
   check(`${vp} check-the-claim · the notes are crew notes, not buddy replies (no SIMULATION badge)`, await page.locator('[data-testid="vb-check-c1"] [data-testid="vb-sim"]').count(), 0);
   await tap(tid("vb-check-c1-agree"));

@@ -178,3 +178,46 @@ teaching gap that those checks missed.
 
 **Still not done:** L1 remains a developer-only SIMULATION preview. It is not
 learner-ready.
+
+## Step 4 aligned with its board (2026-10-14, after Codex's replay)
+
+**The problem Codex found:** Step 4's teaching picture showed a buddy claim
+about leaves ("Plants drink water through their leaves"), but the board
+checked two different notes that Vik found. **The fix:**
+
+- **The picture now shows the board's own notes.** Step 4's beat uses a new
+  picture, `voice-check-notes`. It shows the EXACT two notes the board checks,
+  read from the same generated data (`voice-l1-sim.json`), so the picture and
+  the board can never differ.
+- **The source is labelled honestly:** "TWO NOTES VIK FOUND · NOT FROM THE
+  BUDDY".
+- **No answer is given away.** The answer chips are blank: the same? the
+  opposite? nothing about it?
+- **The cactus case is kept.** It is true, but our notes don't say it, so the
+  board's answer is "our notes don't say", and it is never called false.
+- **The look-closely picture's made-up reply** is now labelled "AN EXAMPLE
+  REPLY".
+- **The rename.** The step was to be called "Sounding Sure Isn't Proof", but
+  that is 25 characters and the rail fits 23
+  (`scripts/step-title-check.mjs`): it would read "Sounding Sure Isn't Pr…".
+  The step title is therefore **"Sure Isn't Proof"**; the beat's heading and
+  the board's text say the full "Sounding sure isn't proof".
+- **The "sounds sure" tags** now sit on their own note's corner. Before, the
+  first tag floated between the notes and looked like it belonged to the second.
+
+**New checks in the replay:** the teaching beat shows both notes and Vik's
+label, with no leaves claim and no answer; the picture fits its canvas; the
+board's notes match the picture's notes exactly. The earlier wrong-answer
+paths and the reload are unchanged.
+
+**Results:**
+- `voice-playtest.mjs` **152/152** at 1366×768 and 1180×820 on three runs:
+  two before the tag move and one after it.
+- One attempt before those stopped without writing a log; its cause was not
+  captured, and no failing check was ever observed.
+- Gates: typecheck, `validate:lessons` (all quality gates), client 269/269,
+  API 158/158, build.
+- Evidence: `~/Downloads/hatch-m8-8.2-evidence/l1-step4-align*/`, `l1-step4-final/`.
+
+**Still not done:** L1 remains a developer-only SIMULATION preview. It is not
+learner-ready.

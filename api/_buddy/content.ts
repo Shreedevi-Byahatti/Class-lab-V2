@@ -367,7 +367,7 @@ export const L1_L3_CASES: PreparedCase[] = [
   { id: "R7c", kind: "recording", lesson: "L3", board: "conflict-notes", request: L3_ASK, startingTurns: [], cardId: "pc-l3-remove-both", shows: "remove both", captureStatus: "not-captured" },
 ];
 
-/** L1 "Sure Isn't True" (added 2026-10-14 after Codex's L1 play review: the
+/** L1 "Sure Isn't Proof" (added 2026-10-14 after Codex's L1 play review: the
  *  lesson taught "fluent words can be wrong" but the child never checked one).
  *  Two NOTES THE CREW FOUND, never shown as buddy output (no text may pose as
  *  a model). The child checks each against the L1 card's notes (plants S1-S5).

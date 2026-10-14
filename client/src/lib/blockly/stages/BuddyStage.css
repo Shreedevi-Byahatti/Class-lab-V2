@@ -23,7 +23,7 @@
 
 .vb-job { margin: 2px 0 6px; font-size: 14px; color: #3b2a72; }
 .vb-job span { font-weight: 800; color: #6d4bc4; margin-right: 4px; }
-/* Sure Isn't True: the buddy's notes, and a crew note (not a buddy reply) */
+/* Sure Isn't Proof: the buddy's notes, and a crew note (not a buddy reply) */
 .vb-notes { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 4px; }
 .vb-notes li { font-size: 14px; color: #2a2150; background: #f7f4ff; border: 1px solid #e3dbfb; border-radius: 8px; padding: 6px 10px; }
 .vb-notes b { color: #6d4bc4; margin-right: 6px; }

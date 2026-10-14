@@ -234,7 +234,7 @@
     },
     {
       "id": "check-the-claim",
-      "title": "Sure Isn't True",
+      "title": "Sure Isn't Proof",
       "stepType": "guided",
       "estimatedMinutes": 3,
       "track": "core",
@@ -259,21 +259,21 @@
         "buddy": "check-the-claim"
       },
       "theory": {
-        "title": "Sure Isn't True",
+        "title": "Sure Isn't Proof",
         "body": "Check sure-sounding words against the notes.",
         "beats": [
           {
             "type": "demo",
-            "say": "The Voice writes smooth, sure words, and smooth words can still be wrong. Vik found two notes that sound sure. Check each one against your buddy's notes before Hatch's Voice uses them.",
-            "teacherNote": "Name the three answers before they start: same, opposite, or the notes don't say.",
+            "say": "Vik found these two notes on Hatch's bench. They sound very sure, but they did not come from the buddy, and sounding sure is not proof. Next you check each one against your buddy's notes before Hatch's Voice uses them.",
+            "teacherNote": "The picture shows the exact two notes the board checks, labelled as notes Vik found. Name the three answers before they start: same, opposite, or the notes don't say. Do not give the answers away here.",
             "explainer": {
-              "term": "Check, don't trust 🔎",
-              "text": "Sounding sure is not proof.",
+              "term": "Sounding sure isn't proof 🔎",
+              "text": "Check each note against our notes.",
               "points": [
-                "Read the note.",
-                "Find what our notes say."
+                "Two notes Vik found, not from the buddy.",
+                "Same, opposite, or our notes don't say?"
               ],
-              "diagram": "voice-fluent-wrong"
+              "diagram": "voice-check-notes"
             }
           }
         ]

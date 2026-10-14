@@ -189,6 +189,8 @@ function TwoMachines() {
 function FluentWrong() {
   return (
     <D h={210}>
+      {/* a made-up example, and labelled as one: not a model's words */}
+      <text x={20} y={22} fontSize={10} fontWeight="900" fill={MUTED} letterSpacing=".06em">AN EXAMPLE REPLY</text>
       <g style={fx("ld-pop", 0)}><Bub x={20} y={30} w={230} lines={["Plants drink water", "through their leaves."]} who="buddy" fs={13.5} /></g>
       <g style={fx("ld-pop", 0.35)}>
         <TagPill cx={135} y={104} label="sounds smooth and sure" color={MUTED} />
@@ -200,6 +202,45 @@ function FluentWrong() {
         {wrap("Roots take in water and minerals from the soil.", 26).map((l, i) => <text key={i} x={302} y={72 + i * 17} fontSize={12.5} fontWeight="700" fill={INK}>{l}</text>)}
       </g>
       <Caption cx={250} y={160} text="fluent words can still be wrong: check them" />
+    </D>
+  );
+}
+
+/** Step 4 "Sure Isn't Proof": the SAME two notes the board checks
+ *  (read from the generated data, so picture and board can never differ),
+ *  labelled as what they are: notes Vik found, not buddy replies. The answer
+ *  chips are blank: the picture never gives the verdict away. */
+function CheckNotes() {
+  const notes = SIM_CHECK.claims;
+  return (
+    <D h={224}>
+      <text x={20} y={22} fontSize={10} fontWeight="900" fill={MUTED} letterSpacing=".06em">TWO NOTES VIK FOUND · NOT FROM THE BUDDY</text>
+      {notes.map((c, i) => {
+        const lines = wrap(`“${c.note}”`, 30);
+        const y = 34 + i * 92;
+        const h = 18 + lines.length * 17;
+        return (
+          <g key={c.id} style={fx("ld-pop", i * 0.25)}>
+            <rect x={20} y={y} width={232} height={h} rx={3} fill="#fff7d6" stroke="#f3d36b" strokeWidth={1.6} transform={`rotate(${i ? 0.8 : -0.8} 136 ${y + 30})`} />
+            {lines.map((l, j) => <text key={j} x={30} y={y + 22 + j * 17} fontSize={12.5} fontWeight="800" fill="#4a3500">{l}</text>)}
+            {/* the tag sits ON its own note's corner, so it cannot read as the next note's */}
+            <TagPill cx={206} y={y + h - 10} label="sounds sure" color={MUTED} />
+          </g>
+        );
+      })}
+      <Flow d="M 262 110 L 300 110" tone={BLOCK_PURPLE} delay={0.5} />
+      <g style={fx("ld-pop", 0.6)}>
+        <rect x={306} y={34} width={176} height={150} rx={10} fill={PAPER} stroke={OPEN_GREEN} strokeWidth={2.2} />
+        <text x={318} y={54} fontSize={10.5} fontWeight="900" fill={OPEN_GREEN}>OUR NOTES · S1-S5</text>
+        <text x={318} y={74} fontSize={11.5} fontWeight="700" fill={INK}>What do they say?</text>
+        {["the same?", "the opposite?", "nothing about it?"].map((t, i) => (
+          <g key={t}>
+            <rect x={318} y={86 + i * 30} width={152} height={22} rx={6} fill={PAPER} stroke={EDGE} strokeWidth={1.6} />
+            <text x={394} y={101 + i * 30} textAnchor="middle" fontSize={11.5} fontWeight="700" fill={MUTED}>{t}</text>
+          </g>
+        ))}
+      </g>
+      <Caption cx={250} y={212} text="sounding sure is not proof: check each note against our notes" />
     </D>
   );
 }
@@ -392,13 +433,13 @@ function PracticeStatus({ projectId }: { projectId?: string }) {
   const twoDone = two.pick === "b" && two.reason === "asks" && !!two.packet && !!two.level && !!two.role;
   const fix = readLab<FixJobLab>(lid, "fix-the-job", { wrong: [], runs: [] });
   const fixDone = fix.firstVerdict === "answered" && fix.runs.some((r) => r.correct);
-  // the same rule the Sure Isn't True board uses to call itself done
+  // the same rule the Sure Isn't Proof board uses to call itself done
   const chk = readLab<CheckClaimLab>(lid, "check-the-claim", { verdicts: {}, proofs: {}, wrong: [] });
   const checkDone = SIM_CHECK.claims.every((c) => chk.verdicts[c.id] === c.key && (c.evidence.length === 0 || c.evidence.includes(chk.proofs[c.id] ?? "")));
   const rows: [string, string, boolean][] = [
     ["Tell the Eye from the Voice", crewAnswered ? "Crew Check answered here" : "not done here", crewAnswered],
     ["Judge a buddy's job", twoDone ? "Two Ways to Help finished here" : "not done here", twoDone],
-    ["Check sure words against the notes", checkDone ? "Sure Isn't True finished here" : "not done here", checkDone],
+    ["Check sure words against the notes", checkDone ? "Sure Isn't Proof finished here" : "not done here", checkDone],
     ["Fix a job, then check it", fixDone ? "Fix the Buddy's Job finished here" : "not done here", fixDone],
   ];
   return (
@@ -434,6 +475,7 @@ export const VOICE_DIAGRAMS: Record<string, ComponentType<{ projectId?: string }
   "voice-voice-words": VoiceWords,
   "voice-two-machines": TwoMachines,
   "voice-fluent-wrong": FluentWrong,
+  "voice-check-notes": CheckNotes,
   "voice-buddy-job": BuddyJob,
   "voice-two-buddies": TwoBuddiesPic,
   "voice-ask-wait": AskWait,

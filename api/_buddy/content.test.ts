@@ -90,7 +90,7 @@ test("practice copies: every planted fault lives only in a practice copy, never 
 test("8.1 L1 SIMULATION fixtures: the committed client copy matches the fake provider (drift guard)", () => {
   const committed = JSON.parse(readFileSync(new URL("../../client/src/data/buddy/voice-l1-sim.json", import.meta.url), "utf8"));
   assert.deepEqual(committed.fixtures, buildL1SimFixtures());
-  assert.deepEqual(committed.claimCheck, buildL1ClaimCheck(), "Sure Isn't True notes/claims drifted from the server");
+  assert.deepEqual(committed.claimCheck, buildL1ClaimCheck(), "Sure Isn't Proof notes/claims drifted from the server");
   // c1 contradicts the card's notes; c2 is not in them (true, never called false)
   const cc = buildL1ClaimCheck();
   assert.ok(cc.claims.every((c) => c.evidence.every((id) => cc.notes.some((n) => n.id === id))));

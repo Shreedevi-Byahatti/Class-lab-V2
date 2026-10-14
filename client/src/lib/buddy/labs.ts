@@ -10,7 +10,7 @@ export type FixJobLab = {
   /** Each repair tried, in order, with the child's verdict on its rerun. */
   runs: { fixId: string; verdict?: string; correct?: boolean }[];
 };
-/** "Sure Isn't True": per crew note, the child's verdict and the note they
+/** "Sure Isn't Proof": per crew note, the child's verdict and the note they
  *  picked as proof. Option ids only. */
 export type CheckClaimLab = {
   verdicts: Record<string, string>; proofs: Record<string, string>; wrong: string[];

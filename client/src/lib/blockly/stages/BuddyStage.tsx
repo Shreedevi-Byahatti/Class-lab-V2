@@ -179,7 +179,7 @@ function TwoBuddies({ lessonId, taskId, report, onAdvance }: BoardProps) {
   );
 }
 
-/* ─── 1b · Sure Isn't True (prepared; added after Codex's L1 play review) ─
+/* ─── 1b · Sure Isn't Proof (prepared; added after Codex's L1 play review) ─
  * The lesson says fluent words can be wrong; here the child CHECKS that, on
  * two notes the crew found (never shown as buddy output). Note 1 says the
  * opposite of our notes; note 2 is true but not in our notes, and the
@@ -211,7 +211,7 @@ function CheckTheClaim({ lessonId, taskId, report, onAdvance }: BoardProps) {
   };
   const at: 0 | 1 | 2 = done ? 2 : Object.keys(lab.verdicts).length ? 1 : 0;
   return (
-    <BuddyFrame title="Sure Isn't True" who="Two notes Vik found on Hatch's bench" at={at} done={done} onAdvance={onAdvance}>
+    <BuddyFrame title="Sure Isn't Proof" who="Two notes Vik found on Hatch's bench" at={at} done={done} onAdvance={onAdvance}>
       <section className="hb-panel" data-testid="vb-check-notes">
         <h3>Before the Voice uses them, check them</h3>
         <p className="hb-hint">Vik found two notes that sound very sure. Sounding sure is not proof. Check each one against your buddy's notes.</p>
