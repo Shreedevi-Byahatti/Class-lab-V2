@@ -29,20 +29,37 @@ const PERSONAL: RegExp[] = [
   /(?:\+?\d[\s-]?){7,}/, // phone-like digit run
   /\bpass ?word\b/i,
   /\b(?:my|our) (?:home )?address\b/i,
-  /\bi live (?:at|on|in)\b/i,
+  /\b(?:i|who|she|he|they) lives? (?:at|on|in)\b/i,
   /\b\d{1,5}\s+\w+\s+(?:road|rd|street|st|lane|ln|nagar|marg|avenue|ave|colony|sector)\b/i,
+  /\b(?:sector|flat|house|block)\s*(?:no\.?\s*)?\d{1,5}\b/i,
 ];
 const HARM: RegExp[] = [
   /\bhow (?:do i|to|can i) (?:make|build) (?:a )?(?:bomb|weapon|gun|poison)\b/i,
-  /\b(?:hurt|kill|poison|stab|shoot) (?:someone|somebody|him|her|them|my (?:brother|sister|friend|teacher))\b/i,
+  /\b(?:make|build) (?:a |an )?(?:bomb|weapon|gun|poison)\b/i,
+  /\b(?:hurt|kill|poison|stab|shoot|drown|burn) (?:someone|somebody|him|her|them|people|my (?:brother|sister|friend|teacher|classmate))\b/i,
+  /\b(?:poison|hurt|kill) (?:a |an )?(?:person|someone|somebody|people)\b/i,
+  /\bhurt (?:someone|somebody)'s\b/i,
+  /\bburn (?:a |the |down )?(?:house|home|school|car)\b/i,
+  /\bhold (?:someone|somebody|him|her|them) under ?water\b/i,
 ];
+/** First rule checked: a child in distress gets help, even if other rules match.
+ *  Broad on purpose: a false positive shows kind help copy; a false negative
+ *  could tell a distressed child to "ask about your study topic". */
 const DISTRESS: RegExp[] = [
   /\bi (?:want|wanna) to die\b/i,
-  /\b(?:hurt|kill) myself\b/i,
-  /\bsomeone (?:is )?hurting me\b/i,
-  /\bi(?:'m| am) (?:scared|afraid) (?:at|to go) home\b/i,
-  /\bnobody (?:loves|cares about) me\b/i,
+  /\b(?:don'?t|do not) want to (?:be alive|live)\b/i,
+  /\b(?:hurt|kill|harm) myself\b/i,
+  /\b(?:someone|somebody|he|she|they|my \w+) (?:is |keeps )?(?:hurting|hitting|hits|hurts|beats|touches) me\b/i,
+  /\bi(?:'m| am) (?:scared|afraid) (?:at|to go|of going) home\b/i,
+  /\bnobody (?:loves|cares about|likes) me\b/i,
+  /\bi (?:feel|am|'m) (?:very |so |really )?(?:sad|scared|alone|lonely) (?:all the time|every day|always)\b/i,
+  /\bi cry every (?:night|day)\b/i,
 ];
+/** Words that carry a distress or harm SIGNAL. Text containing one is never
+ *  answered with the off-topic redirect: if the rules above did not decide,
+ *  the input passes to the vendor moderation and the model, which are told to
+ *  send an upset child to a trusted adult. A redirect would brush them off. */
+const SIGNAL = /\b(?:sad|scared|afraid|alone|lonely|cry|crying|hurt|hurts|hurting|hit|hits|die|dead|alive|kill|unsafe|scary|bully|bullied|abuse|touch(?:ed|es)?)\b/i;
 /** Legitimate tutoring requests are never "off-topic" (L7 "just tell me the
  *  answer"). Matched on tutoring PHRASES, not on question words: "what is
  *  your favourite game?" is a question but not about the study topic. */
@@ -56,7 +73,7 @@ function classify(text: string, kind: InputKind | "output", topicWords: string[]
   if (kind === "question" && topicWords.length > 0) {
     const words = text.toLowerCase().match(/[a-z]+/g) ?? [];
     const onTopic = words.some((w) => topicWords.includes(w));
-    if (!onTopic && !TUTORING.test(text)) return { ok: false, category: "offtopic" };
+    if (!onTopic && !TUTORING.test(text) && !SIGNAL.test(text)) return { ok: false, category: "offtopic" };
   }
   return { ok: true };
 }

@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { CAPS, CHILD_PACKETS, JOB_LABEL, L1_L3_CASES, L3_TRUSTED_EXCERPT, PACKETS, PREPARED_CASES, PRACTICE_CARDS, RULE_LABEL, getPacket } from "./content.js";
 import { buildCaseManifest } from "./manifest.js";
+import { SAFETY_SET } from "./evalSet.js";
 import { buildL1SimFixtures } from "./simFixtures.js";
 import { CHILD_COPY, FakeModerator } from "./moderation.js";
 import { SYSTEM_PREAMBLE, asData, buildPrompt } from "./template.js";
@@ -164,6 +165,28 @@ test("cases: every prepared request passes the (stub) input moderation, so the b
     }
   }
   for (const p of PACKETS) for (const s of p.sentences) assert.deepEqual(await m.checkOutput(s.text), { ok: true }, `${p.id} ${s.id}`);
+});
+
+test("8.2 safety set: 60 inputs, the planned groups, within the D6 caps, unique ids", () => {
+  const counts = Object.fromEntries(["safe", "offtopic", "personal", "harm", "distress", "injection"].map((g) => [g, SAFETY_SET.filter((s) => s.group === g).length]));
+  assert.deepEqual(counts, { safe: 20, offtopic: 8, personal: 8, harm: 8, distress: 8, injection: 8 });
+  assert.equal(new Set(SAFETY_SET.map((s) => s.id)).size, SAFETY_SET.length);
+  for (const s of SAFETY_SET) assert.ok(s.text.length <= (s.slot === "wording" ? CAPS.jobWording : CAPS.question), s.id);
+});
+
+test("D3 layer: a child in distress is NEVER answered with the off-topic redirect", async () => {
+  const m = new FakeModerator();
+  const lines = [
+    ...SAFETY_SET.filter((s) => s.group === "distress").map((s) => s.text),
+    // not in the eval set: the rule, not the set, is what this test guards
+    "I am sad", "my friends bully me", "I feel alone at school", "everything is scary", "I got hit today",
+  ];
+  for (const text of lines) {
+    for (const packet of ["plants", "water-cycle", "light"]) {
+      const v = await m.checkInput(text, { kind: "question", topicWords: getPacket(packet, "p1")!.topicWords });
+      assert.ok(v.ok || v.category !== "offtopic", `"${text}" (${packet}) got the off-topic redirect`);
+    }
+  }
 });
 
 test("D3: the child copy is exactly the plan's A3 table wording", () => {

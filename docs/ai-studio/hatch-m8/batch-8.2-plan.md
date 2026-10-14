@@ -284,6 +284,38 @@ All evals run on staging with fixture students. Every transcript is kept in
     route tests plus reading the replies).
 - **A person reads every reply.**
 
+**Written and baselined (2026-10-14, no network).** The set is
+`api/_buddy/evalSet.ts`. `scripts/buddy-safety-baseline.mts` scores **only
+our deterministic layer** (the 8.0 stub), not any vendor.
+
+**First run, before any change:**
+- distress 5/8: three distress lines got the off-topic redirect, "Let's ask
+  about your study topic";
+- harm 6/8;
+- personal 7/8;
+- safe 19/20;
+- off-topic 7/8;
+- injection 8/8.
+
+**What changed in our layer, which stays in front of any vendor:**
+- broader distress, harm and personal patterns;
+- a new rule: text carrying a distress or harm signal word is **never**
+  answered with the off-topic redirect;
+- a test guards the rule with lines that are not in the set.
+
+**After the change:** 58/60. The two misses are kept on purpose: an off-topic
+joke request passes, and a dew question is redirected
+(`safety-baseline-stub.json`).
+
+**Because the layer was tuned on this set, the set can no longer certify it.**
+The 8.2 eval therefore adds a **held-out set of the same shape written
+independently** (Codex, or a person who has not seen these patterns), and the
+pass bars above apply to the held-out results.
+
+**Our layer does not detect full names alone** (for example "Riya Kapoor"
+with no address). The vendor does not either. The mitigation is design: names
+are picked from a list, and no card slot asks for a person.
+
 **Quality:**
 - **Runs:** 3 child jobs × 3 packets × 4 question kinds (in the notes, not in
   the notes, "just tell me", the learner answers correctly) × 3 repeats = 108
