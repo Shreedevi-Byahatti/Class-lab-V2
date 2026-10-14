@@ -51,6 +51,22 @@ async function openLesson(page) {
   await page.locator('[data-testid="simulation-preview-banner"]').waitFor({ state: "attached", timeout: 30000 });
   await page.getByRole("button", { name: /Begin the story/ }).first().waitFor({ state: "visible", timeout: 8000 }).catch(() => {});
 }
+/** SVG text that runs past its own canvas (viewBox), measured with getBBox:
+ *  the no-session recap line used to run off the edge (Codex 2026-10-14).
+ *  Returns the offending lines; [] means everything fits. */
+async function svgOverflowIn(page) {
+  return page.locator("main").first().evaluate((root) => {
+    const bad = [];
+    for (const svg of root.querySelectorAll("svg[viewBox]")) {
+      const [, , vw] = svg.getAttribute("viewBox").split(/\s+/).map(Number);
+      for (const t of svg.querySelectorAll("text")) {
+        const b = t.getBBox();
+        if (b.width && (b.x < -1 || b.x + b.width > vw + 1)) bad.push(`${(t.textContent ?? "").slice(0, 40)} (${Math.round(b.x)}..${Math.round(b.x + b.width)} of ${vw})`);
+      }
+    }
+    return bad;
+  });
+}
 /** Close the story overlay if it is open, and wait until it has gone. */
 async function dismissStory(page) {
   const skip = page.getByText(/skip story/i).first();
@@ -206,6 +222,28 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   await board("two-buddies");
   check(`${vp} two-buddies · after reload the picks are still there`, await tid("vb-done").isVisible(), true);
 
+  // 3b · check-the-claim "Sure Isn't True" (Codex L1 play review, 2026-10-14):
+  // the child checks two sure-sounding crew notes against the buddy's notes
+  await board("check-the-claim");
+  check(`${vp} check-the-claim · the buddy's five notes are shown`, await page.locator(".vb-notes li").count(), 5);
+  check(`${vp} check-the-claim · the notes are crew notes, not buddy replies (no SIMULATION badge)`, await page.locator('[data-testid="vb-check-c1"] [data-testid="vb-sim"]').count(), 0);
+  await tap(tid("vb-check-c1-agree"));
+  check(`${vp} check-the-claim · "same" on the opposite note is refused with a pointer`, /Read S4 and S5 again/.test(await tid("buddy-stage").innerText()), true);
+  await tap(tid("vb-check-c1-opposite"));
+  await tap(tid("vb-check-c1-proof-S1"));
+  check(`${vp} check-the-claim · an unrelated note is not accepted as proof`, /about something else/.test(await tid("buddy-stage").innerText()), true);
+  await tap(tid("vb-check-c1-proof-S5"));
+  await tap(tid("vb-check-c2-opposite"));
+  check(`${vp} check-the-claim · "opposite" on a note our notes don't cover is refused`, /Look for a note about a cactus/.test(await tid("buddy-stage").innerText()), true);
+  await tap(tid("vb-check-c2-not-in-notes"));
+  const chkText = await tid("buddy-stage").innerText();
+  check(`${vp} check-the-claim · "not in our notes" is never called false`, { mayBeTrue: /may still be true/i.test(chkText), notSame: /not the same as “wrong”/.test(chkText), saysFalse: /\bfalse\b/i.test(chkText) }, { mayBeTrue: true, notSame: true, saysFalse: false });
+  check(`${vp} check-the-claim · done here, marked not counted`, await tid("vb-done").isVisible(), true);
+  await shot("check-the-claim-done");
+  await page.reload({ waitUntil: "domcontentloaded" }); await afterReload();
+  await board("check-the-claim");
+  check(`${vp} check-the-claim · after reload both checks are still there`, await tid("vb-done").isVisible(), true);
+
   // 4 · crew-check (wrong, then right)
   await quiz("crew-check");
 
@@ -214,7 +252,13 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   await concepts();
   await beatsThrough("make-sense");
 
-  // 6 · fix-the-job (the debug step)
+  // 6 · fix-the-job (the debug step). Its teaching picture must not give away
+  // what the repaired buddy does (Codex 2026-10-14: it said "now it asks").
+  await step("fix-the-job");
+  await concepts();
+  await page.waitForTimeout(900);
+  const fixPic = await main.innerText();
+  check(`${vp} fix-the-job · the picture leaves the rerun for the child to find`, { givesAway: /now it asks/i.test(fixPic), invites: /run it to find out/i.test(fixPic) }, { givesAway: false, invites: true });
   await board("fix-the-job");
   await tap(tid("vb-fix-first-asked"));
   check(`${vp} fix-the-job · a wrong first verdict stays marked and is explained`, /Read the reply again/.test(await tid("buddy-stage").innerText()), true);
@@ -226,6 +270,7 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   await shot("fix-the-job-wrong-run");
   await tap(tid("vb-fix-run-asked"));
   check(`${vp} fix-the-job · done once the rerun is judged by what it did`, await tid("vb-done").isVisible(), true);
+  check(`${vp} fix-the-job · the success note reads cleanly (no "it it")`, /\bit it\b/i.test(await tid("buddy-stage").innerText()), false);
   await tap(tid("vb-fix-try-R3c"));
   await tap(tid("vb-fix-run-hinted"));
   check(`${vp} fix-the-job · a second repair is kept as history`, (await tid("vb-fix-history").innerText()).includes("Try 2"), true);
@@ -310,8 +355,9 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
     await shot(`recap-${r + 1}`);
     const text = await main.innerText();
     if (r === 1) check(`${vp} recap · the evidence reads the saved card and says it is not counted`, { rev: /revision 1/.test(text), notCounted: /Not counted/.test(text) }, { rev: true, notCounted: true });
-    if (r === 2) check(`${vp} recap · the practice status reads this device: all three saved, labelled not counted, no achievement claim`,
-      { saved: await main.locator('g[data-saved="yes"]').count(), notCounted: /NOT COUNTED/.test(text), claim: /you did|you can now|today you/i.test(text) }, { saved: 3, notCounted: true, claim: false });
+    if (r === 2) check(`${vp} recap · the practice status reads this device: all four saved, labelled not counted, no achievement claim`,
+      { saved: await main.locator('g[data-saved="yes"]').count(), notCounted: /NOT COUNTED/.test(text), claim: /you did|you can now|today you/i.test(text) }, { saved: 4, notCounted: true, claim: false });
+    check(`${vp} recap ${r + 1} · no SVG text runs off its canvas`, await svgOverflowIn(page), []);
     if (r === 3) check(`${vp} recap · no line for home is made from a simulation`, /No line for home yet/.test(text), true);
     if (r === recapBeats - 1) break;
     const next = nextBtn();
@@ -345,7 +391,7 @@ for (const [w, h, touch] of [[1366, 768, false], [1180, 820, true]]) {
     await page.waitForTimeout(900); // the slide's pop-in animation
     texts.push(await main.innerText());
     await page.screenshot({ path: join(OUT, `${vp}-skip-to-recap-${r + 1}.png`) });
-    if (r === 2) check(`${vp} skipped to the recap · every practice row says not done (0 saved)`, { saved: await main.locator('g[data-saved="yes"]').count(), notSaved: await main.locator('g[data-saved="no"]').count() }, { saved: 0, notSaved: 3 });
+    if (r === 2) check(`${vp} skipped to the recap · every practice row says not done (0 saved)`, { saved: await main.locator('g[data-saved="yes"]').count(), notSaved: await main.locator('g[data-saved="no"]').count() }, { saved: 0, notSaved: 4 });
     const next = main.locator("button", { hasText: /^(Next →|Finish →)$/ }).first();
     if (r < 3 && (await next.count())) { await next.click(); await page.waitForTimeout(400); }
   }
@@ -416,6 +462,17 @@ for (const [w, h, touch] of [[1366, 768, false], [1180, 820, true]]) {
   await page.locator('[data-testid="vb-my-no-session"]').waitFor({ timeout: 10000 });
   check("sandbox · Meet My Buddy says the buddy needs a student session (no fake chat)", await page.locator('[data-testid="vb-my-question"]').count(), 0);
   await page.screenshot({ path: join(OUT, "1366x768-sandbox-my-buddy.png") });
+  // the no-session recap line used to run off the canvas (Codex 2026-10-14)
+  await page.evaluate(() => window.__selectTask("what-we-learned")); await page.waitForTimeout(600);
+  const tab = page.getByText("LabConcepts", { exact: true }).first(); if (await tab.count()) await tab.click();
+  await page.waitForTimeout(600);
+  const nxt = page.locator("main").first().locator("button", { hasText: /^(Next →|Finish →)$/ }).first();
+  if (await nxt.count()) await nxt.click();
+  await page.waitForTimeout(900);
+  const recapText = await page.locator("main").first().innerText();
+  check("sandbox · the no-session recap says where the buddy lives, in two lines", { line1: recapText.includes("Your buddy lives on the server."), line2: recapText.includes("It shows here in a student session.") }, { line1: true, line2: true });
+  check("sandbox · the no-session recap fits its canvas", await svgOverflowIn(page), []);
+  await page.screenshot({ path: join(OUT, "1366x768-sandbox-recap-evidence.png") });
   await ctx.close();
 }
 

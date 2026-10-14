@@ -15,12 +15,14 @@ import { fx, Caption, TagPill, INK, OPEN_GREEN, COVER_RED, BLOCK_PURPLE, LOOP_OR
 import { Card, HatchBot, Flow, Tick, D, EDGE, MUTED, PAPER } from "./BlipDiagrams";
 import { useBuddyState } from "@/lib/buddy/useBuddyState";
 import { ROLE_LABEL, type RoleId } from "@/lib/buddy/options";
-import { readLab, type FixJobLab, type TwoBuddiesLab } from "@/lib/buddy/labs";
+import { readLab, type CheckClaimLab, type FixJobLab, type TwoBuddiesLab } from "@/lib/buddy/labs";
+import SIM_DATA from "@/data/buddy/voice-l1-sim.json";
 import { getQuizAnswer, quizKey } from "@/lib/quizProgress";
 
 const TEAL = "#0f766e";
 const TEAL_BG = "#effaf8";
 const AMBER = "#ea580c";
+const SIM_CHECK = SIM_DATA.claimCheck;
 
 /** Split text into lines of at most `max` characters, on spaces. */
 function wrap(text: string, max: number): string[] {
@@ -310,9 +312,14 @@ function FixJobPic() {
       <g style={fx("ld-pop", 0)}><JobCard x={20} y={20} w={200} job="Give the answer immediately." broken /></g>
       <g style={fx("ld-pop", 0.2)}><Bub x={240} y={22} w={240} lines={["Roots take in water and", "minerals from the soil."]} who="buddy" fs={12} /></g>
       <TagPill cx={360} y={72} label="still gave the answer" color={COVER_RED} />
+      {/* The repaired run is NOT shown: what it does is the child's to find
+          out on the board (Codex 2026-10-14: "now it asks" gave it away). */}
       <g style={fx("ld-pop", 0.5)}><JobCard x={20} y={118} w={200} job="Ask one question and wait." tone={OPEN_GREEN} /></g>
-      <g style={fx("ld-pop", 0.7)}><Bub x={240} y={122} w={240} lines={["What do you already", "know about roots?"]} who="buddy" fs={12} /></g>
-      <TagPill cx={360} y={172} label="now it asks" color={OPEN_GREEN} />
+      <g style={fx("ld-pop", 0.7)}>
+        <rect x={240} y={124} width={240} height={44} rx={11} fill={PAPER} stroke={MUTED} strokeWidth={2} strokeDasharray="6 5" />
+        <text x={360} y={152} textAnchor="middle" fontSize={20} fontWeight="900" fill={MUTED}>?</text>
+      </g>
+      <TagPill cx={360} y={172} label="run it to find out" color={MUTED} />
       <Caption cx={250} y={212} text="fix the job, run it again, and check what it really did" />
     </D>
   );
@@ -336,6 +343,7 @@ function MyBuddyPic() {
 
 /* ─── recap: read from the child's buddy on the server ────────────────── */
 
+
 function MyBuddyEvidence() {
   const { load } = useBuddyState();
   const state = load.kind === "ok" ? load.state : null;
@@ -344,7 +352,10 @@ function MyBuddyEvidence() {
   const convs = state && card ? state.conversations.filter((c) => c.cardId === card.id) : [];
   const turns = convs.flatMap((c) => c.turns);
   const lines: string[] = !state
-    ? [load.kind === "no-session" ? "Your buddy lives on the server. It shows here in a student session." : "Your buddy could not be read right now."]
+    ? (load.kind === "no-session"
+      // two short lines: one long line ran off the canvas (Codex 2026-10-14)
+      ? ["Your buddy lives on the server.", "It shows here in a student session."]
+      : ["Your buddy could not be read right now."])
     : !card
     ? ["No Buddy Card saved yet."]
     : [
@@ -354,11 +365,14 @@ function MyBuddyEvidence() {
         convs.length ? (() => { const q = turns.filter((t) => t.role === "learner").length; return `One conversation: ${q} question${q === 1 ? "" : "s"}, every reply SIMULATION.`; })() : "No conversation yet.",
         "Not counted: this was a simulation preview.",
       ];
+  // Every line is word-wrapped to fit the 500-wide canvas from x=84 (about 54
+  // characters of 13.5px bold): real names, roles and counts vary in length.
+  const rows = lines.flatMap((l, li) => wrap(l, 46).map((t) => ({ t, last: li === lines.length - 1 })));
   return (
-    <D h={56 + lines.length * 22 + 16}>
+    <D h={56 + rows.length * 22 + 16}>
       <Buddy x={20} y={20} />
       <text x={84} y={40} fontSize={11} fontWeight="900" fill={MUTED} letterSpacing=".06em">FROM YOUR SAVED BUDDY</text>
-      {lines.map((l, i) => <text key={i} x={84} y={66 + i * 22} fontSize={13.5} fontWeight="700" fill={i === lines.length - 1 && card ? AMBER : INK}>{l}</text>)}
+      {rows.map((r, i) => <text key={i} x={84} y={66 + i * 22} fontSize={13.5} fontWeight="700" fill={r.last && card ? AMBER : INK}>{r.t}</text>)}
     </D>
   );
 }
@@ -378,13 +392,17 @@ function PracticeStatus({ projectId }: { projectId?: string }) {
   const twoDone = two.pick === "b" && two.reason === "asks" && !!two.packet && !!two.level && !!two.role;
   const fix = readLab<FixJobLab>(lid, "fix-the-job", { wrong: [], runs: [] });
   const fixDone = fix.firstVerdict === "answered" && fix.runs.some((r) => r.correct);
+  // the same rule the Sure Isn't True board uses to call itself done
+  const chk = readLab<CheckClaimLab>(lid, "check-the-claim", { verdicts: {}, proofs: {}, wrong: [] });
+  const checkDone = SIM_CHECK.claims.every((c) => chk.verdicts[c.id] === c.key && (c.evidence.length === 0 || c.evidence.includes(chk.proofs[c.id] ?? "")));
   const rows: [string, string, boolean][] = [
     ["Tell the Eye from the Voice", crewAnswered ? "Crew Check answered here" : "not done here", crewAnswered],
     ["Judge a buddy's job", twoDone ? "Two Ways to Help finished here" : "not done here", twoDone],
+    ["Check sure words against the notes", checkDone ? "Sure Isn't True finished here" : "not done here", checkDone],
     ["Fix a job, then check it", fixDone ? "Fix the Buddy's Job finished here" : "not done here", fixDone],
   ];
   return (
-    <D h={214}>
+    <D h={34 + rows.length * 56 + 12}>
       <text x={20} y={22} fontSize={10.5} fontWeight="900" fill={MUTED} letterSpacing=".06em">SAVED ON THIS DEVICE · PREVIEW, NOT COUNTED</text>
       {rows.map(([a, b, saved], i) => (
         <g key={a} style={fx("ld-pop", i * 0.15)} data-saved={saved ? "yes" : "no"}>

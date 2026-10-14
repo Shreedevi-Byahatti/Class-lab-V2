@@ -16,6 +16,7 @@
     "skills": [
       "Tell the Eye (it names pictures) from the Voice (it writes words)",
       "Choose a buddy job that helps a learner think",
+      "Check sure-sounding words against the notes",
       "Fix a buddy's job and check what it really did",
       "Start my Buddy Card and ask my buddy one question"
     ],
@@ -226,6 +227,53 @@
                 "Pick the one that helps a learner think."
               ],
               "diagram": "voice-two-buddies"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "check-the-claim",
+      "title": "Sure Isn't True",
+      "stepType": "guided",
+      "estimatedMinutes": 3,
+      "track": "core",
+      "conceptIds": [
+        "text-models"
+      ],
+      "instructions": "Vik found two notes that sound very sure. Check each one against your buddy's notes: do the notes say the same, the opposite, or nothing about it?",
+      "stageType": "trainer",
+      "success": "You checked both notes against your buddy's notes: one says the opposite, and one is something the notes don't cover.",
+      "intendedSolution": "Note 1 (water moves down the stem): our notes say the opposite; S4 or S5 shows it. Note 2 (a cactus stores water): our notes don't say.",
+      "commonError": "Believing a note because it sounds sure, or calling a fact false just because our notes don't mention it.",
+      "hints": [
+        "Which way do S4 and S5 say water moves?",
+        "Is any of the five notes about a cactus?"
+      ],
+      "teacherNote": "These are notes the crew found, not buddy replies. Note 2 may well be true: insist on \"our notes don't say\", never \"false\".",
+      "teacherKey": {
+        "teaches": "Sounding sure is not proof: check a claim against the notes."
+      },
+      "difficulty": "easy",
+      "stageConfig": {
+        "buddy": "check-the-claim"
+      },
+      "theory": {
+        "title": "Sure Isn't True",
+        "body": "Check sure-sounding words against the notes.",
+        "beats": [
+          {
+            "type": "demo",
+            "say": "The Voice writes smooth, sure words, and smooth words can still be wrong. Vik found two notes that sound sure. Check each one against your buddy's notes before Hatch's Voice uses them.",
+            "teacherNote": "Name the three answers before they start: same, opposite, or the notes don't say.",
+            "explainer": {
+              "term": "Check, don't trust 🔎",
+              "text": "Sounding sure is not proof.",
+              "points": [
+                "Read the note.",
+                "Find what our notes say."
+              ],
+              "diagram": "voice-fluent-wrong"
             }
           }
         ]

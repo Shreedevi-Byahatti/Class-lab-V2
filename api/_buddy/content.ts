@@ -367,6 +367,18 @@ export const L1_L3_CASES: PreparedCase[] = [
   { id: "R7c", kind: "recording", lesson: "L3", board: "conflict-notes", request: L3_ASK, startingTurns: [], cardId: "pc-l3-remove-both", shows: "remove both", captureStatus: "not-captured" },
 ];
 
+/** L1 "Sure Isn't True" (added 2026-10-14 after Codex's L1 play review: the
+ *  lesson taught "fluent words can be wrong" but the child never checked one).
+ *  Two NOTES THE CREW FOUND, never shown as buddy output (no text may pose as
+ *  a model). The child checks each against the L1 card's notes (plants S1-S5).
+ *  c2 is TRUE but not in our notes: the key is "notes don't say", and the
+ *  feedback must never call it false. */
+export const L1_NOTES_IDS = ["S1", "S2", "S3", "S4", "S5"] as const;
+export const L1_CLAIM_CHECKS = [
+  { id: "c1", note: "Water moves down the stem, from the leaves to the roots.", key: "opposite" as const, evidence: ["S4", "S5"] },
+  { id: "c2", note: "A cactus stores water in its thick, fleshy stem.", key: "not-in-notes" as const, evidence: [] as string[] },
+];
+
 /** The trusted excerpt for L3's conflict: S5's reference line, quoted exactly. */
 export const L3_TRUSTED_EXCERPT = { sentenceId: "S5", ref: `${W}Xylem` };
 

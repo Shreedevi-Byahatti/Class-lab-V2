@@ -20,7 +20,7 @@ import "./HatchStage.css";
 import "./BuddyStage.css";
 import type { BuddyBoardId } from "@/lib/buddy/boards";
 import SIM from "@/data/buddy/voice-l1-sim.json";
-import { readLab, writeLab, type FixJobLab, type TwoBuddiesLab } from "@/lib/buddy/labs";
+import { readLab, writeLab, type CheckClaimLab, type FixJobLab, type TwoBuddiesLab } from "@/lib/buddy/labs";
 import { BUDDY_NAMES, CAPS, CHILD_PACKETS, JOB_LABEL, LEARNER_LEVELS, ROLES, ROLE_LABEL, type RoleId } from "@/lib/buddy/options";
 import { canReachBuddy, newActionKey, saveBuddyCard, sendBuddyTurn } from "@/lib/buddy/api";
 import { publishBuddyState, useBuddyState } from "@/lib/buddy/useBuddyState";
@@ -124,7 +124,7 @@ function TwoBuddies({ lessonId, taskId, report, onAdvance }: BoardProps) {
   };
   const at: 0 | 1 | 2 = done ? 2 : lab.pick ? 1 : 0;
   return (
-    <BuddyFrame title="Two Ways to Help" who="Two practice buddies, one request" at={at} done={done} onAdvance={onAdvance}>
+    <BuddyFrame title="Two Ways to Help" who="Juno tries two practice buddies on one request" at={at} done={done} onAdvance={onAdvance}>
       <section className="hb-panel" data-testid="vb-two">
         <h3>The same request goes to two buddies</h3>
         <Bubble who="learner" testId="vb-two-request">{a.request}</Bubble>
@@ -179,6 +179,88 @@ function TwoBuddies({ lessonId, taskId, report, onAdvance }: BoardProps) {
   );
 }
 
+/* ─── 1b · Sure Isn't True (prepared; added after Codex's L1 play review) ─
+ * The lesson says fluent words can be wrong; here the child CHECKS that, on
+ * two notes the crew found (never shown as buddy output). Note 1 says the
+ * opposite of our notes; note 2 is true but not in our notes, and the
+ * feedback never calls it false. Judged against the server's own notes. */
+
+const CHECK = SIM.claimCheck;
+const CLAIM_VERDICTS = [
+  { id: "agree", label: "Our notes say the same" },
+  { id: "opposite", label: "Our notes say the opposite" },
+  { id: "not-in-notes", label: "Our notes don't say" },
+] as const;
+
+function CheckTheClaim({ lessonId, taskId, report, onAdvance }: BoardProps) {
+  const [lab, setLab] = useState<CheckClaimLab>(() => readLab<CheckClaimLab>(lessonId, taskId, { verdicts: {}, proofs: {}, wrong: [] }));
+  const save = (next: CheckClaimLab) => { setLab(next); writeLab(lessonId, taskId, next); };
+  const okVerdict = (c: (typeof CHECK.claims)[number]) => lab.verdicts[c.id] === c.key;
+  const okProof = (c: (typeof CHECK.claims)[number]) => c.evidence.length === 0 || c.evidence.includes(lab.proofs[c.id] ?? "");
+  const done = CHECK.claims.every((c) => okVerdict(c) && okProof(c));
+  useEffect(() => { report(done); }, [done, report]);
+  const judge = (cid: string, v: string) => {
+    const c = CHECK.claims.find((x) => x.id === cid)!;
+    const tag = `${cid}:${v}`;
+    save({ ...lab, verdicts: { ...lab.verdicts, [cid]: v }, wrong: v !== c.key && !lab.wrong.includes(tag) ? [...lab.wrong, tag] : lab.wrong });
+  };
+  const prove = (cid: string, sid: string) => {
+    const c = CHECK.claims.find((x) => x.id === cid)!;
+    const tag = `${cid}:proof-${sid}`;
+    save({ ...lab, proofs: { ...lab.proofs, [cid]: sid }, wrong: !c.evidence.includes(sid) && !lab.wrong.includes(tag) ? [...lab.wrong, tag] : lab.wrong });
+  };
+  const at: 0 | 1 | 2 = done ? 2 : Object.keys(lab.verdicts).length ? 1 : 0;
+  return (
+    <BuddyFrame title="Sure Isn't True" who="Two notes Vik found on Hatch's bench" at={at} done={done} onAdvance={onAdvance}>
+      <section className="hb-panel" data-testid="vb-check-notes">
+        <h3>Before the Voice uses them, check them</h3>
+        <p className="hb-hint">Vik found two notes that sound very sure. Sounding sure is not proof. Check each one against your buddy's notes.</p>
+        <span className="hb-label">Your buddy's notes (Parts of a plant)</span>
+        <ul className="vb-notes">
+          {CHECK.notes.map((n) => <li key={n.id}><b>{n.id}</b> {n.text}</li>)}
+        </ul>
+      </section>
+      {CHECK.claims.map((c, i) => {
+        const v = lab.verdicts[c.id];
+        const vOk = okVerdict(c);
+        const pick = lab.proofs[c.id];
+        const showProof = vOk && c.evidence.length > 0;
+        return (
+          <section className="hb-panel" key={c.id} data-testid={`vb-check-${c.id}`}>
+            <span className="hb-label">Note {i + 1}</span>
+            <p className="vb-crew-note">“{c.note}”</p>
+            <span className="hb-label">What do our notes say?</span>
+            <div className="hb-col">
+              {CLAIM_VERDICTS.map((o) => (
+                <Choice key={o.id} label={o.label} selected={v === o.id} verdict={v === o.id ? (o.id === c.key ? "correct" : "wrong") : undefined}
+                  onClick={() => judge(c.id, o.id)} testId={`vb-check-${c.id}-${o.id}`} />
+              ))}
+            </div>
+            {v && !vOk && <Note tone="warn">{c.key === "opposite"
+              ? "Read S4 and S5 again. Which way do they say water moves?"
+              : "Look for a note about a cactus. If none of the five mentions it, our notes don't say."}</Note>}
+            {showProof && (
+              <>
+                <span className="hb-label">Which note shows it?</span>
+                <div className="hb-row">
+                  {CHECK.notes.map((n) => (
+                    <Choice key={n.id} label={n.id} selected={pick === n.id} verdict={pick === n.id ? (c.evidence.includes(n.id) ? "correct" : "wrong") : undefined}
+                      onClick={() => prove(c.id, n.id)} testId={`vb-check-${c.id}-proof-${n.id}`} />
+                  ))}
+                </div>
+                {pick && !c.evidence.includes(pick) && <Note tone="warn">That note is about something else. Find the one about water moving in the stem.</Note>}
+                {pick && c.evidence.includes(pick) && <Note tone="ok">Yes. {pick} says water moves UP the stem. The note said down, so our notes say the opposite.</Note>}
+              </>
+            )}
+            {vOk && c.key === "not-in-notes" && <Note tone="ok">Right: none of our five notes is about a cactus. It may still be true! “Our notes don't say” is not the same as “wrong”.</Note>}
+          </section>
+        );
+      })}
+      {done && <Note tone="ok">Both notes sounded sure. One said the opposite of our notes, and one is something our notes don't cover. Checking, not sounding sure, tells them apart.</Note>}
+    </BuddyFrame>
+  );
+}
+
 /* ─── 2 · Fix the Buddy's Job (prepared; the debug step) ────────────────── */
 
 const VERDICTS = [
@@ -186,6 +268,7 @@ const VERDICTS = [
   { id: "asked", label: "It asked a question and waited" },
   { id: "hinted", label: "It gave a hint, not the answer" },
 ] as const;
+const DID = { answered: "gave the answer", asked: "asked a question and waited", hinted: "gave a hint, not the answer" } as const;
 const FIXES = ["R3a", "R3b", "R3c"] as const;
 
 function FixTheJob({ lessonId, taskId, report, onAdvance }: BoardProps) {
@@ -205,10 +288,13 @@ function FixTheJob({ lessonId, taskId, report, onAdvance }: BoardProps) {
     const runs = [...lab.runs.slice(0, -1), { ...last, verdict: id, correct }];
     save({ ...lab, runs, wrong: !correct && !lab.wrong.includes(`run-${last.fixId}-${id}`) ? [...lab.wrong, `run-${last.fixId}-${id}`] : lab.wrong });
   };
-  const nameOf = (b: string) => VERDICTS.find((v) => v.id === b)?.label.toLowerCase() ?? b;
+  // What the buddy DID, said once ("it asked a question and waited"); the
+  // verdict labels already start with "It", so they are not reused here
+  // (Codex 2026-10-14: "with this job it it asked").
+  const nameOf = (b: string) => DID[b as keyof typeof DID] ?? b;
   const at: 0 | 1 | 2 = done ? 2 : lab.firstVerdict ? 1 : 0;
   return (
-    <BuddyFrame title="Fix the Buddy's Job" who="A practice buddy with a broken job" at={at} done={done} onAdvance={onAdvance}>
+    <BuddyFrame title="Fix the Buddy's Job" who="Bo plugs in a practice buddy with a broken job" at={at} done={done} onAdvance={onAdvance}>
       <section className="hb-panel" data-testid="vb-fix-start">
         <h3>The challenge</h3>
         <p className="vb-job"><span>Job on the card:</span> {start.job}</p>
@@ -351,7 +437,7 @@ function MyBuddy({ lessonId, report, onAdvance }: BoardProps) {
   const turns = conv?.turns ?? [];
   const stopped = turnNote?.stop;
   return (
-    <BuddyFrame title="Meet My Buddy" who="Your own buddy, on the server" at={card ? 1 : 0} done={false} onAdvance={onAdvance}>
+    <BuddyFrame title="Meet My Buddy" who="Your own buddy, plugged into Hatch's Voice" at={card ? 1 : 0} done={false} onAdvance={onAdvance}>
       <Note tone="info">This step finishes only with the live buddy, after it is approved. A SIMULATION reply never completes it.</Note>
       {load.kind === "no-session" && (
         <section className="hb-panel" data-testid="vb-my-no-session">
@@ -443,6 +529,7 @@ function MyBuddy({ lessonId, report, onAdvance }: BoardProps) {
 
 const BOARDS: Record<BuddyBoardId, (p: BoardProps) => JSX.Element> = {
   "two-buddies": TwoBuddies,
+  "check-the-claim": CheckTheClaim,
   "fix-the-job": FixTheJob,
   "my-buddy": MyBuddy,
 };

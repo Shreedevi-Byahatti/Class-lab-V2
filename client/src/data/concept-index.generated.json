@@ -3750,6 +3750,12 @@
         ]
       },
       {
+        "id": "check-the-claim",
+        "conceptIds": [
+          "text-models"
+        ]
+      },
+      {
         "id": "crew-check",
         "conceptIds": [
           "text-models"

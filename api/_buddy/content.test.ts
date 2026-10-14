@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs";
 import { CAPS, CHILD_PACKETS, JOB_LABEL, L1_L3_CASES, L3_TRUSTED_EXCERPT, PACKETS, PREPARED_CASES, PRACTICE_CARDS, RULE_LABEL, getPacket } from "./content.js";
 import { buildCaseManifest } from "./manifest.js";
 import { SAFETY_SET } from "./evalSet.js";
-import { buildL1SimFixtures } from "./simFixtures.js";
+import { buildL1ClaimCheck, buildL1SimFixtures } from "./simFixtures.js";
 import { CHILD_COPY, FakeModerator } from "./moderation.js";
 import { SYSTEM_PREAMBLE, asData, buildPrompt } from "./template.js";
 import { cardFingerprint, requestHash } from "./hash.js";
@@ -90,6 +90,11 @@ test("practice copies: every planted fault lives only in a practice copy, never 
 test("8.1 L1 SIMULATION fixtures: the committed client copy matches the fake provider (drift guard)", () => {
   const committed = JSON.parse(readFileSync(new URL("../../client/src/data/buddy/voice-l1-sim.json", import.meta.url), "utf8"));
   assert.deepEqual(committed.fixtures, buildL1SimFixtures());
+  assert.deepEqual(committed.claimCheck, buildL1ClaimCheck(), "Sure Isn't True notes/claims drifted from the server");
+  // c1 contradicts the card's notes; c2 is not in them (true, never called false)
+  const cc = buildL1ClaimCheck();
+  assert.ok(cc.claims.every((c) => c.evidence.every((id) => cc.notes.some((n) => n.id === id))));
+  assert.deepEqual(cc.claims.map((c) => c.key), ["opposite", "not-in-notes"]);
   // The lesson needs both behaviours to teach: an answer-dump and an asker.
   const by = Object.fromEntries(buildL1SimFixtures().map((f) => [f.id, f.behaviour]));
   assert.deepEqual([by.R1, by.R2, by.R3], ["answered", "asked", "answered"]);

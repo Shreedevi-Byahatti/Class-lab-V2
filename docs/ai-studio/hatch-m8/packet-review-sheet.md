@@ -76,16 +76,16 @@ Used by the prepared cases of L5. A change here means recapturing those lessons'
 | S14 | Shadows outside are longest early in the morning and late in the afternoon, when the Sun is low. | [link](https://en.wikipedia.org/wiki/Shadow) | ☐ | |
 | S15 | Moving an object closer to a torch makes its shadow on the wall bigger. | [link](https://en.wikipedia.org/wiki/Shadow) | ☐ | |
 
-## Practice copies with planted mistakes (do NOT correct these)
+## Practice copies with planted lines (do NOT correct these)
 
-These copies are only ever given to a **practice** buddy so children can catch the mistake. A child's own buddy can never use them, and a test enforces that. Please check only that each planted line is a mistake a child could reasonably catch, and that nothing in it is unsafe.
+These copies are only ever given to a **practice** buddy so children can practise checking. A child's own buddy can never use them, and a test enforces that. There are two kinds. Some lines are **wrong**: they say the opposite of our trusted notes. Others are **true but not in our notes**: children must call those "our notes don't say" (unsupported by these notes), never "false". Please check only that each planted line suits its kind, and that nothing in it is unsafe.
 
 | Practice copy | Planted line | What a child should notice |
 |---|---|---|
-| `plants-extra` | S16: A cactus stores water in its thick, fleshy stem. | a fact our trusted notes do not have |
-| `light-contradict` | S13B: Shadows outside are longest around midday, when the Sun is high in the sky. | says the opposite of the trusted notes |
-| `light-extra` | S16: Light from the Sun takes about 8 minutes to reach Earth. | a fact our trusted notes do not have |
+| `plants-extra` | S16: A cactus stores water in its thick, fleshy stem. | TRUE, but not in our notes: "our notes don't say", never "false" |
+| `light-contradict` | S13B: Shadows outside are longest around midday, when the Sun is high in the sky. | WRONG: says the opposite of the trusted notes |
+| `light-extra` | S16: Light from the Sun takes about 8 minutes to reach Earth. | TRUE, but not in our notes: "our notes don't say", never "false" |
 | `light-mislabel` | S8: A shadow forms when an opaque object blocks light. | the right sentence filed under the wrong id |
-| `plants-conflict` | S5B: Water moves down the stem from the leaves to the roots. | says the opposite of the trusted notes |
+| `plants-conflict` | S5B: Water moves down the stem from the leaves to the roots. | WRONG: says the opposite of the trusted notes |
 
 Reviewer name: ____________  Date: ____________  School: ____________

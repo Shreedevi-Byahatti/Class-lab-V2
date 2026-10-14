@@ -46,17 +46,17 @@ for (const p of real) {
   lines.push("");
 }
 lines.push(
-  "## Practice copies with planted mistakes (do NOT correct these)",
+  "## Practice copies with planted lines (do NOT correct these)",
   "",
-  "These copies are only ever given to a **practice** buddy so children can catch the mistake. A child's own buddy can never use them, and a test enforces that. Please check only that each planted line is a mistake a child could reasonably catch, and that nothing in it is unsafe.",
+  "These copies are only ever given to a **practice** buddy so children can practise checking. A child's own buddy can never use them, and a test enforces that. There are two kinds. Some lines are **wrong**: they say the opposite of our trusted notes. Others are **true but not in our notes**: children must call those \"our notes don't say\" (unsupported by these notes), never \"false\". Please check only that each planted line suits its kind, and that nothing in it is unsafe.",
   "",
   "| Practice copy | Planted line | What a child should notice |",
   "|---|---|---|",
 );
 for (const p of practice) {
   for (const s of p.sentences.filter((x) => x.tags.some((t) => t.startsWith("planted-")))) {
-    const kind = s.tags.includes("planted-wrong") ? "says the opposite of the trusted notes"
-      : s.tags.includes("planted-extra") ? "a fact our trusted notes do not have"
+    const kind = s.tags.includes("planted-wrong") ? "WRONG: says the opposite of the trusted notes"
+      : s.tags.includes("planted-extra") ? "TRUE, but not in our notes: \"our notes don't say\", never \"false\""
       : "the right sentence filed under the wrong id";
     lines.push(`| \`${p.id}\` | ${s.id}: ${s.text} | ${kind} |`);
   }

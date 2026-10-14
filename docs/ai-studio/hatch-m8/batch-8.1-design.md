@@ -151,3 +151,30 @@ After the fixes: typecheck, build, `validate:lessons` (64), client 269/269, api 
 | Harness | Timing races: runs could time out while the story or the lesson was still loading | Explicit waits replace fixed sleeps: `openLesson` waits for the lesson's banner and then the story button; slide pictures are awaited before they are judged; `dismissStory` waits for the overlay to go; `afterReload` waits for the lesson to load. `step()` CONFIRMS the live store's current step and re-confirms after a settle, because the lesson's own load effect could restore the stored step after a select (the race that stopped a run here). A quiz that never renders now saves a STOPPED screenshot. |
 
 After the fixes: typecheck, build, client 269/269; `voice-playtest.mjs` **116/116 three times in a row** (112 earlier checks plus the 4 revealed-answer checks).
+
+## Codex play review of the painted L1 (2026-10-14) and fixes
+
+Codex played the current L1 (paintings included) from story to recap. It ran
+116 checks with 0 failures, but found three presentation defects and one
+teaching gap that those checks missed.
+
+| Finding | Fix |
+|---|---|
+| The Fix-the-Job picture said "now it asks" before the child ran the repair, which gave away the outcome the board asks them to check | The repaired run is drawn as a dashed "?" captioned "run it to find out" |
+| The success note read "with this job it it asked…" | Past-tense wording (`DID`) is used in the note and the history line, never the "It …" verdict labels |
+| The no-session recap line ran off the canvas | Every recap line is word-wrapped. Real-data lines can reach about 55 characters, so they would also have overflowed; the fix covers them too |
+| Teaching gap: L1 teaches that fluent words can be wrong, but the child never checks a claim | A new 3-minute board, **Sure Isn't True** (`check-the-claim`). Vik found two sure-sounding notes on Hatch's bench, and the child checks them against the buddy's notes (plants S1-S5). Note 1 says the opposite of the notes (proof S4 or S5). Note 2 is TRUE but not in the notes: the answer is "our notes don't say", and the feedback never calls it false. The notes are crew notes, never shown as buddy output, and the notes text comes from the server (drift-tested). The recap's practice status gains a row |
+| Story fades mid-lesson | Board headers name the crew's mission ("Juno tries…", "Bo plugs in…", "plugged into Hatch's Voice"); the new board is set on Hatch's bench |
+
+**Verified:**
+- `voice-playtest.mjs` **146/146** at 1366×768 and 1180×820. Its new checks:
+  - the new board, including wrong answers and a reload;
+  - the repair picture no longer gives the result away;
+  - no "it it";
+  - four practice rows;
+  - a measured overflow check (every SVG text box against its viewBox) on every recap beat and on the no-session recap.
+- Gates: API 158/158, client 269/269, typecheck, `validate:lessons` (all quality gates), the ESM import check and the build all pass.
+- Evidence: `~/Downloads/hatch-m8-8.2-evidence/l1-review-fixes/`.
+
+**Still not done:** L1 remains a developer-only SIMULATION preview. It is not
+learner-ready.

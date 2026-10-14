@@ -7,7 +7,7 @@
 // The committed copy lives in the client (`client/src/data/buddy/voice-l1-sim.json`);
 // content.test.ts fails if it drifts from what this function returns.
 import { SIM_MODEL } from "./config.js";
-import { JOB_LABEL, L1_L3_CASES, PRACTICE_CARDS, getPacket } from "./content.js";
+import { JOB_LABEL, L1_CLAIM_CHECKS, L1_L3_CASES, L1_NOTES_IDS, PRACTICE_CARDS, getPacket } from "./content.js";
 import { buildCaseManifest } from "./manifest.js";
 import { simulatedReply } from "./provider.js";
 import { buildPrompt } from "./template.js";
@@ -26,6 +26,16 @@ export function behaviourOf(reply: string): Behaviour {
   if (reply === NOT_IN_NOTES) return "not-in-notes";
   if (reply.includes("?")) return reply.startsWith("Here is a hint") ? "hinted" : "asked";
   return "answered";
+}
+
+/** L1 "Sure Isn't True": the card's notes (server text, never retyped) and
+ *  the two crew notes to check, with their keys. Not model output. */
+export function buildL1ClaimCheck() {
+  const plants = getPacket("plants", "p1")!;
+  return {
+    notes: L1_NOTES_IDS.map((id) => { const s = plants.sentences.find((x) => x.id === id)!; return { id: s.id, text: s.text }; }),
+    claims: L1_CLAIM_CHECKS.map((c) => ({ ...c, evidence: [...c.evidence] })),
+  };
 }
 
 export function buildL1SimFixtures(): SimFixture[] {
