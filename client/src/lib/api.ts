@@ -450,6 +450,14 @@ export async function apiWhoami(): Promise<
   throw new Error(msg);
 }
 
+/** "Email me a new link" (public): the server emails a fresh activation or
+ *  reset link to that address if it belongs to an invited teacher. Same answer
+ *  either way. emailConfigured=false means the server can't send mail, so the
+ *  caller falls back to Supabase's own reset email. */
+export function apiSendLink(email: string) {
+  return request<{ ok: boolean; emailConfigured: boolean }>("POST", "/api/auth/send-link", { email });
+}
+
 /** Record a teacher invite and mint their activation link (canManageInvites).
  *  Pass sendEmail=true to ALSO email the link to the teacher (when delivery is
  *  configured); the link is always returned for manual sharing too.

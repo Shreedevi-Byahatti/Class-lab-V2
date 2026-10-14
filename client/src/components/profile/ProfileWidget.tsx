@@ -245,7 +245,9 @@ export function ProfileWidget({ onOpenSettings }: { onOpenSettings?: () => void 
                   } catch {
                     /* ignore, we redirect regardless */
                   }
-                  window.location.href = "/auth/welcome";
+                  // The sign-in screen (AuthGate at "/"), not /auth/welcome,
+                  // which is the link landing page and showed "link expired".
+                  window.location.href = "/";
                 }}
                 className="w-full text-left px-3 py-2 rounded text-[13px] font-medium transition-colors"
                 style={{ color: "var(--ctp-red)" }}
