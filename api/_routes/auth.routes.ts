@@ -6,6 +6,7 @@ import { requireAuth, isAdminEmail, canManageInvites } from "../_utils/auth.js";
 import { supabaseAdmin } from "../_utils/supabase.js";
 import { inviteEmailConfigured, sendInviteEmails } from "../_utils/inviteEmail.js";
 import { bustInviteManagerCache } from "../_utils/inviteManagers.js";
+import { welcomeLink, sentTooRecently } from "../_utils/authLinks.js";
 
 const router = Router();
 
@@ -132,12 +133,14 @@ router.post("/invite", requireAuth, async (req, res) => {
       options: { redirectTo },
     }));
   }
-  if (linkErr || !linkData?.properties?.action_link) {
+  if (linkErr || !linkData?.properties?.hashed_token) {
     return res.status(500).json({
       error: `link generation failed: ${linkErr?.message ?? "no link returned"}`,
     });
   }
-  const link = linkData.properties.action_link;
+  // Our /auth/welcome link, not Supabase's action_link: a mail scanner
+  // opening the action_link spends it before the teacher clicks (authLinks.ts).
+  const link = welcomeLink(appOrigin, linkData.properties.hashed_token, linkData.properties.verification_type);
 
   // Optional delivery: when the admin asked to email it AND delivery is
   // configured, send the activation link and stamp sent_at/send_error
@@ -147,7 +150,7 @@ router.post("/invite", requireAuth, async (req, res) => {
   let emailed = false;
   let emailError: string | undefined;
   if (sendEmail && configured) {
-    const sendRes = await sendInviteEmails([{ email: lower, link }]);
+    const sendRes = await sendInviteEmails([{ email: lower, link, kind: userExists ? "reset" : "invite" }]);
     emailed = sendRes.ok;
     emailError = sendRes.error;
     const stamp = emailed
@@ -386,11 +389,11 @@ router.post("/invite-batch", requireAuth, async (req, res) => {
       status = "reinvited";
     }
 
-    if (linkErr || !linkData?.properties?.action_link) {
+    if (linkErr || !linkData?.properties?.hashed_token) {
       results.push({ email, status: "error", error: linkErr?.message ?? "no link returned" });
       continue;
     }
-    results.push({ email, status, link: linkData.properties.action_link });
+    results.push({ email, status, link: welcomeLink(appOrigin, linkData.properties.hashed_token, linkData.properties.verification_type) });
   }
 
   // Optional delivery: one provider batch call for every minted link.
@@ -420,6 +423,78 @@ router.post("/invite-batch", requireAuth, async (req, res) => {
     emailConfigured: inviteEmailConfigured(),
     ...(emailError ? { emailError } : {}),
   });
+});
+
+// ── POST /api/auth/send-link { email } — "Email me a new link" ────────
+// PUBLIC (no auth): the forgot-password button and the expired-link page.
+// Mints a fresh link for an invited teacher (or an admin) and EMAILS it to
+// that address only; the link is never returned, so this is the standard
+// forgot-password trust model: whoever reads that inbox owns the account.
+// The answer is identical whether or not the email is known, throttled or
+// sent, so it can't be used to discover who has an account.
+// Not activated yet -> an invite link; already has an account -> recovery.
+// Every new link cancels the older ones, so sends are spaced (authLinks.ts).
+// Replaces Supabase's resetPasswordForEmail, which sent the reset email
+// through the Supabase project's own mailer (rate limits, its template, and
+// the scanner-spendable action link). When Resend isn't configured the
+// client falls back to that path (emailConfigured:false).
+const SendLinkBody = z.object({ email: z.string().email().max(320) });
+const lastSendHere = new Map<string, number>(); // this instance's backstop
+
+router.post("/send-link", async (req, res) => {
+  const parsed = SendLinkBody.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: "a valid email is required" });
+  const email = parsed.data.email.trim().toLowerCase();
+  const configured = inviteEmailConfigured();
+  const reply = () => res.json({ ok: true, emailConfigured: configured });
+  if (!configured) return reply();
+
+  const appOrigin = process.env.APP_ORIGIN ?? "http://localhost:5173";
+  if (process.env.NODE_ENV === "production" && (!process.env.APP_ORIGIN || appOrigin.includes("localhost"))) {
+    console.error("[send-link] APP_ORIGIN unset or localhost in production; no link sent");
+    return reply();
+  }
+
+  // Only people ClassLab invited (or admins) get mail; anyone else gets the
+  // same answer and nothing is sent or created.
+  const { data: row, error: rowErr } = await supabaseAdmin
+    .from("teacher_invites")
+    .select("email, sent_at")
+    .eq("email", email)
+    .maybeSingle();
+  if (rowErr) console.warn("[send-link] invite lookup failed:", rowErr.message);
+  if (!row && !isAdminEmail(email)) return reply();
+  if (sentTooRecently([row?.sent_at, lastSendHere.get(email)], Date.now())) return reply();
+  lastSendHere.set(email, Date.now());
+
+  const redirectTo = `${appOrigin}/auth/welcome`;
+  let kind: "invite" | "reset" = "invite";
+  let { data: linkData, error: linkErr } = await supabaseAdmin.auth.admin.generateLink({
+    type: "invite",
+    email,
+    options: { redirectTo },
+  });
+  if (linkErr && /already.*(registered|exists)/i.test(linkErr.message)) {
+    kind = "reset";
+    ({ data: linkData, error: linkErr } = await supabaseAdmin.auth.admin.generateLink({
+      type: "recovery",
+      email,
+      options: { redirectTo },
+    }));
+  }
+  if (linkErr || !linkData?.properties?.hashed_token) {
+    console.error("[send-link] link generation failed:", linkErr?.message ?? "no token");
+    return reply();
+  }
+  const link = welcomeLink(appOrigin, linkData.properties.hashed_token, linkData.properties.verification_type);
+  const sendRes = await sendInviteEmails([{ email, link, kind }]);
+  if (!sendRes.ok) console.error("[send-link] delivery failed:", sendRes.error);
+  if (row) {
+    const stamp = sendRes.ok ? { sent_at: new Date().toISOString(), send_error: null } : { send_error: sendRes.error ?? "send failed" };
+    const { error } = await supabaseAdmin.from("teacher_invites").update(stamp).eq("email", email);
+    if (error) console.warn("[send-link] delivery stamp failed:", error.message);
+  }
+  return reply();
 });
 
 // ── invite_managers — who (besides full admins) may use the Invites
