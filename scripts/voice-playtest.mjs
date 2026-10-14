@@ -267,6 +267,8 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
     await shot(`recap-${r + 1}`);
     const text = await main.innerText();
     if (r === 1) check(`${vp} recap · the evidence reads the saved card and says it is not counted`, { rev: /revision 1/.test(text), notCounted: /Not counted/.test(text) }, { rev: true, notCounted: true });
+    if (r === 2) check(`${vp} recap · the practice status reads this device: all three saved, labelled not counted, no achievement claim`,
+      { saved: await main.locator('g[data-saved="yes"]').count(), notCounted: /NOT COUNTED/.test(text), claim: /you did|you can now|today you/i.test(text) }, { saved: 3, notCounted: true, claim: false });
     if (r === 3) check(`${vp} recap · no line for home is made from a simulation`, /No line for home yet/.test(text), true);
     if (r === recapBeats - 1) break;
     const next = nextBtn();
@@ -278,6 +280,36 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   // Nothing counted.
   const after = await progress();
   check(`${vp} nothing counted: no completion, win, project completion, concept unlock or XP`, { xp: after.xp - before.xp, done: after.done.length, won: after.won.length, completedAt: after.completedAt, concepts: after.concepts - before.concepts }, { xp: 0, done: 0, won: 0, completedAt: null, concepts: 0 });
+  await ctx.close();
+}
+
+// ── Codex 8.1 review: a FRESH student jumps straight to the recap ─────────
+// Nothing was done, so nothing may be claimed: no achievement words, no saved
+// rows, no buddy card, no line for home.
+for (const [w, h, touch] of [[1366, 768, false], [1180, 820, true]]) {
+  const vp = `${w}x${h}-${touch ? "touch" : "mouse"}`;
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: touch });
+  const page = await ctx.newPage();
+  await session(page, STUDENTS[2].token);
+  await openLesson(page);
+  const skip = page.getByText(/skip story/i).first();
+  if (await skip.count()) { await skip.click().catch(() => {}); await page.waitForTimeout(500); }
+  await page.evaluate(() => window.__selectTask("what-we-learned")); await page.waitForTimeout(800);
+  const tab = page.getByText("LabConcepts", { exact: true }).first(); if (await tab.count()) await tab.click();
+  const main = page.locator("main").first();
+  const texts = [];
+  for (let r = 0; r < 4; r++) {
+    await page.waitForTimeout(900);
+    texts.push(await main.innerText());
+    await page.screenshot({ path: join(OUT, `${vp}-skip-to-recap-${r + 1}.png`) });
+    if (r === 2) check(`${vp} skipped to the recap · every practice row says not done (0 saved)`, { saved: await main.locator('g[data-saved="yes"]').count(), notSaved: await main.locator('g[data-saved="no"]').count() }, { saved: 0, notSaved: 3 });
+    const next = main.locator("button", { hasText: /^(Next →|Finish →)$/ }).first();
+    if (r < 3 && (await next.count())) { await next.click(); await page.waitForTimeout(400); }
+  }
+  const all = texts.join("\n");
+  check(`${vp} skipped to the recap · no achievement claim anywhere`, /you did|you can now|today you|now you have|well done/i.test(all), false);
+  check(`${vp} skipped to the recap · the buddy evidence says nothing is saved`, /No Buddy Card saved yet/.test(all), true);
+  check(`${vp} skipped to the recap · no line for home`, /No line for home yet/.test(all), true);
   await ctx.close();
 }
 

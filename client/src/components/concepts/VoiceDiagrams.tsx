@@ -15,6 +15,8 @@ import { fx, Caption, TagPill, INK, OPEN_GREEN, COVER_RED, BLOCK_PURPLE, LOOP_OR
 import { Card, HatchBot, Flow, Tick, D, EDGE, MUTED, PAPER } from "./BlipDiagrams";
 import { useBuddyState } from "@/lib/buddy/useBuddyState";
 import { ROLE_LABEL, type RoleId } from "@/lib/buddy/options";
+import { readLab, type FixJobLab, type TwoBuddiesLab } from "@/lib/buddy/labs";
+import { getQuizAnswer, quizKey } from "@/lib/quizProgress";
 
 const TEAL = "#0f766e";
 const TEAL_BG = "#effaf8";
@@ -361,21 +363,32 @@ function MyBuddyEvidence() {
   );
 }
 
-function Capabilities() {
-  const rows = [
-    ["Explain", "Eye names pictures; Voice writes words"],
-    ["Judge", "which job helps a learner think"],
-    ["Fix and check", "repair a job, read what it did"],
+/** What this lesson practises, and what THIS DEVICE has saved for each. A
+ *  preview claims nothing (8.1 contract): no green ticks, no "you did". Each
+ *  row reads the saved record (quiz answers, the two prepared boards) and says
+ *  "finished here" or "not done here". A child who jumped straight to the
+ *  recap sees every row not done. */
+function PracticeStatus({ projectId }: { projectId?: string }) {
+  const lid = projectId ?? "voice-l1-hatchs-voice";
+  const crewAnswered = [0, 1, 2].every((i) => getQuizAnswer(quizKey(lid, "crew-check", i))?.correct === true);
+  const two = readLab<TwoBuddiesLab>(lid, "two-buddies", { wrong: [] });
+  const twoDone = two.pick === "b" && two.reason === "asks" && !!two.packet && !!two.level && !!two.role;
+  const fix = readLab<FixJobLab>(lid, "fix-the-job", { wrong: [], runs: [] });
+  const fixDone = fix.firstVerdict === "answered" && fix.runs.some((r) => r.correct);
+  const rows: [string, string, boolean][] = [
+    ["Tell the Eye from the Voice", crewAnswered ? "Crew Check answered here" : "not done here", crewAnswered],
+    ["Judge a buddy's job", twoDone ? "Two Ways to Help finished here" : "not done here", twoDone],
+    ["Fix a job, then check it", fixDone ? "Fix the Buddy's Job finished here" : "not done here", fixDone],
   ];
   return (
-    <D h={190}>
-      {rows.map(([a, b], i) => (
-        <g key={a} style={fx("ld-pop", i * 0.18)}>
-          <rect x={20} y={20 + i * 52} width={460} height={42} rx={10} fill={PAPER} stroke={EDGE} strokeWidth={2} />
-          <circle cx={44} cy={41 + i * 52} r={11} fill={OPEN_GREEN} />
-          <text x={44} y={46 + i * 52} textAnchor="middle" fontSize={13} fontWeight="800" fill="#fff">✓</text>
-          <text x={64} y={46 + i * 52} fontSize={13.5} fontWeight="900" fill={INK}>{a}:</text>
-          <text x={184} y={46 + i * 52} fontSize={12.5} fontWeight="600" fill={INK}>{b}</text>
+    <D h={214}>
+      <text x={20} y={22} fontSize={10.5} fontWeight="900" fill={MUTED} letterSpacing=".06em">SAVED ON THIS DEVICE · PREVIEW, NOT COUNTED</text>
+      {rows.map(([a, b, saved], i) => (
+        <g key={a} style={fx("ld-pop", i * 0.15)} data-saved={saved ? "yes" : "no"}>
+          <rect x={20} y={34 + i * 56} width={460} height={46} rx={10} fill={PAPER} stroke={EDGE} strokeWidth={2} />
+          <circle cx={44} cy={57 + i * 56} r={8} fill={saved ? "#ede9fe" : PAPER} stroke={saved ? BLOCK_PURPLE : MUTED} strokeWidth={2} />
+          <text x={62} y={55 + i * 56} fontSize={13} fontWeight="800" fill={INK}>{a}</text>
+          <text x={62} y={71 + i * 56} fontSize={11.5} fontWeight="700" fill={saved ? BLOCK_PURPLE : MUTED}>{b}</text>
         </g>
       ))}
     </D>
@@ -409,7 +422,7 @@ export const VOICE_DIAGRAMS: Record<string, ComponentType<{ projectId?: string }
   "voice-fix-job": FixJobPic,
   "voice-my-buddy": MyBuddyPic,
   "voice-my-evidence": MyBuddyEvidence,
-  "voice-capabilities": Capabilities,
+  "voice-practice-status": PracticeStatus,
   "voice-parent-line": ParentLinePreview,
 };
 

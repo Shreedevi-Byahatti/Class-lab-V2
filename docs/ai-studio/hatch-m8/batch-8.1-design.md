@@ -132,3 +132,13 @@ Supporting pieces:
 - Staging rows: classes "M8 8.1 L1 preview (delete me)" (test students and their buddy rows).
 
 **Not learner-ready. Not live-AI certified.**
+
+## Codex review of `1f89a7c8` (2026-10-14) and fixes
+
+| Severity | Finding | Fix (with a check that fails on the old content) |
+|---|---|---|
+| High | A child could jump straight to the recap and read "Three things you did" with three green ticks, with nothing done: a recap claim the 8.1 contract forbids | The recap claims nothing. The celebrate line and caption now describe the idea, not the child's work. "You can now" is replaced by **What this lesson practises**: a picture (`voice-practice-status`) that reads only what THIS DEVICE saved (Crew Check answers, the two prepared boards) with neutral markers, "finished here" or "not done here", and "PREVIEW, NOT COUNTED". It has no bullet ticks. `validate-lessons` fails any achievement wording in a preview's recap ("you did", "you can now", "today you", "now you have", "well done"…). `voice-playtest.mjs` adds a **fresh student who skips straight to the recap** at both sizes: 0 rows saved, no claim anywhere, "No Buddy Card saved yet", no line for home. |
+| Medium | 4 of 8 quiz keys were the uniquely longest option (Crew Check Q3, Ready to Explain Q1, Q3, Q4) | Distractors rebalanced, with their feedback unchanged in meaning. `validate-lessons` fails a preview lesson whose key is the uniquely longest option. **Negative control:** on `1f89a7c8`'s JSON the new rules report exactly these 4 keys and the recap claims. |
+| (found while fixing) | Prepared-board picks were stored under one device-wide key, so a shared device would show one child's practice status to another | `classlab.voice.v1` is now scoped per student and room, captured at module load, the same as saved quiz answers. |
+
+After the fixes: typecheck, build, `validate:lessons` (64), client 269/269, api 119/119; `voice-playtest.mjs` **112/112** (102 earlier checks plus the skip-to-recap pass and the practice-status checks).

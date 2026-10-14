@@ -224,6 +224,35 @@ function main(): number {
     for (const slug of slugs) {
       const l = readJson(resolve(PROJECTS_DIR, `${slug}.json`)) as { preview?: string; status?: string; tasks?: { id: string; stageConfig?: { buddy?: string } }[] };
       const boards = (l.tasks ?? []).filter((t) => t.stageConfig?.buddy).map((t) => t.id);
+      type Beat = { type?: string; say?: string; caption?: string; options?: { label: string; correct?: boolean }[]; explainer?: { term?: string; text?: string; points?: string[] } };
+      const tasksFull = (l.tasks ?? []) as unknown as { id: string; stepType?: string; theory?: { beats?: Beat[] } }[];
+      // Codex 8.1 review: a child could jump straight to the recap and read
+      // "Three things you did" with green ticks. A preview's recap claims nothing.
+      if (l.preview === "simulation") {
+        const CLAIM = /\b(you did|you can now|today you|you have done|now you have|well done|you've (?:learned|made|built))\b/i;
+        for (const t of tasksFull.filter((x) => x.stepType === "reflect")) {
+          (t.theory?.beats ?? []).forEach((b, i) => {
+            for (const txt of [b.say, b.caption, b.explainer?.term, b.explainer?.text, ...(b.explainer?.points ?? [])]) {
+              if (txt && CLAIM.test(txt)) problems.push(`${slug}/${t.id} beat ${i}: a simulation preview's recap may not claim work ("${txt.slice(0, 60)}")`);
+            }
+          });
+        }
+      }
+      // Codex 8.1 review: four keys were the uniquely longest option, which gives
+      // the answer away. Held for every preview (Module 8) lesson from day one.
+      if (l.preview === "simulation") {
+        for (const t of tasksFull) {
+          (t.theory?.beats ?? []).forEach((b, i) => {
+            const ops = b.options ?? [];
+            const key = ops.find((o) => o.correct);
+            if (!key || ops.length < 3) return;
+            const longest = Math.max(...ops.map((o) => o.label.length));
+            if (key.label.length === longest && ops.filter((o) => o.label.length === longest).length === 1) {
+              problems.push(`${slug}/${t.id} beat ${i}: the key "${key.label}" is the uniquely longest option`);
+            }
+          });
+        }
+      }
       if (l.preview === "simulation") {
         if (l.status !== "draft") problems.push(`${slug}: preview "simulation" needs status "draft" (is ${l.status ?? "published"})`);
         if (!listed.has(slug)) problems.push(`${slug}: preview lesson missing from SIMULATION_PREVIEW_LESSONS (client/src/lib/buddy/boards.ts)`);
