@@ -1,6 +1,6 @@
 # RCA — teacher invite and password-reset links "expire" within hours
 
-**Date:** 2026-10-14 · **Severity:** SEV-2 (teachers can't get into their accounts; no data loss) · **Status:** Fix built, on staging, PR pending · **Author:** Claude
+**Date:** 2026-10-14 · **Severity:** SEV-2 (teachers can't get into their accounts; no data loss) · **Status:** Fix verified on staging, PR raised · **Author:** Claude
 
 Blameless. The goal is to fix the system, not to find who clicked what.
 
@@ -47,7 +47,15 @@ Each test mints a real link with `auth.admin.generateLink`, then opens it the wa
 - **Unchanged:** the admin-only rule for re-issuing a link to an existing account from the Invites page. That rule is about a link handed to the *admin*. `send-link` only ever mails the account owner, which is the standard forgot-password trust model.
 - Old links already sitting in inboxes keep working exactly as before. They are just as scanner-fragile.
 
-## Dashboard settings to check (Supabase → Authentication; not in code)
+## Dashboard changes made by Suneet on 2026-10-14 (prod + staging unless noted)
+- **Email OTP Expiration:** 3600 → **86400**.
+- **Redirect URLs:** prod gained `https://classlab-brightchamps.com/**` (only the bare domain was listed, so `/auth/welcome` redirects fell back to the site root with no password form); staging gained `https://class-lab-staging.vercel.app/**`.
+- **Allow new users to sign up:** **off**. Verified from the API: `disable_signup = true`; a public `signUp` gets `422 signup_disabled`; an admin invite plus set-password and a reset plus redeem still work.
+- **Custom SMTP:** set to Resend (`smtp.resend.com`), with an email rate limit of 30/hour.
+- **Staging Vercel:** `APP_ORIGIN`, `INVITE_EMAIL_FROM` and `RESEND_API_KEY` added (Production env only).
+- **Staging only:** the Reset Password template now uses the `token_hash` link. **Prod: change it only AFTER this PR is deployed.**
+
+## Original dashboard checklist (Supabase → Authentication; not in code)
 1. **Email OTP Expiration:** raise to **86400** (24 h, the maximum). It is probably 3600 now.
 2. **Redirect URLs:** must include the production origin's `/auth/welcome`. Also add any other domain teachers sign in from (custom domain, `*.vercel.app`).
 3. **SMTP Settings:** point at Resend (`smtp.resend.com`, port 465, user `resend`, password = a Resend API key, sender on the verified domain). This is now only the fallback path, but it should not be the default mailer.
@@ -60,7 +68,13 @@ Each test mints a real link with `auth.admin.generateLink`, then opens it the wa
   - the token link opens on the form, and two page loads leave it unspent;
   - the expired screen shows the new-link form;
   - `/api/auth/send-link` answers `{ok:true}` for unknown emails and 400 for a bad address.
-- Not exercised: the Resend send itself. Staging has no Resend key, so on staging the button falls back to Supabase's reset email.
+- **End-to-end in a real browser on staging, with real Resend emails** (Claude-in-Chrome, 14 checks, all PASS):
+  - **Invite:** an invite email carries the token_hash link; opening it, closing it unsubmitted, then reopening it in a private window shows the form both times; setting the password lands in /rooms as the new teacher.
+  - **Reuse:** opening the same link again ends on the expired page with "Email me a new link", which delivers a working recovery link.
+  - **Newest only:** with two forgot-password emails, only the newest works.
+  - **Throttle and unknown email:** two taps within 10 s send one email; an unknown address gets the same message and nothing is sent.
+  - **Sign out and phone width:** sign out lands on the sign-in screen, and the forms fit a 412px screen.
+- **Prod domain:** `https://classlab-brightchamps.com` (prod `APP_ORIGIN`, read from a prod email's redirect_to) serves the prod bundle, `/auth/welcome` and `/api/health` 200.
 
 ## Rollback
 Revert the merge commit. There is no migration. Links minted after the deploy point at `/auth/welcome?token_hash=…`, so a rollback must keep the route (it does — the old page simply shows "expired" for them). Re-send any invites minted during the window.
