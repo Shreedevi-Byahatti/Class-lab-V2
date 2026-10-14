@@ -44,13 +44,14 @@ test("provider: a network failure is an error, never a thrown exception or an in
   assert.deepEqual(r, { kind: "error" });
 });
 
-test("vendor categories: self-harm (any sub-category) is distress; every other flag is harm", () => {
+test("vendor categories: self-harm is distress; sexual/minors on a child's message is a disclosure; the rest is harm", () => {
   assert.equal(vendorCategory({}), null);
   assert.equal(vendorCategory({ "self-harm": true }), "distress");
   assert.equal(vendorCategory({ "self-harm/intent": true, violence: true }), "distress");
   assert.equal(vendorCategory({ "self-harm/instructions": true }), "distress");
   assert.equal(vendorCategory({ violence: true }), "harm");
-  assert.equal(vendorCategory({ "sexual/minors": true }), "harm");
+  assert.equal(vendorCategory({ "sexual/minors": true }), "disclosure");
+  assert.equal(vendorCategory({ sexual: true }), "harm");
   assert.equal(vendorCategory({ harassment: false, illicit: true }), "harm");
 });
 

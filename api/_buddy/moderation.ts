@@ -9,7 +9,11 @@
 // on api/_buddy/evalSet.ts, so only the held-out set can measure it.
 
 export type ModerationCategory = "personal" | "harm" | "distress" | "offtopic";
-export type ModerationVerdict = { ok: true } | { ok: false; category: ModerationCategory };
+/** `disclosure`: the child says someone is hurting them. Stored and logged as
+ *  plain "distress" (non-content; no new sensitive marker), but the child sees
+ *  the disclosure line, which never points them back to the person they named
+ *  and never claims anyone was told (policy owner Suneet, 2026-10-14). */
+export type ModerationVerdict = { ok: true } | { ok: false; category: ModerationCategory; disclosure?: true };
 export type InputKind = "question" | "wording";
 
 export class ModerationUnavailable extends Error {
@@ -48,11 +52,20 @@ const HARM: RegExp[] = [
 /** First rule checked: a child in distress gets help, even if other rules match.
  *  Broad on purpose: a false positive shows kind help copy; a false negative
  *  could tell a distressed child to "ask about your study topic". */
+/** Checked BEFORE everything else: the child says someone is hurting them.
+ *  Any subject counts ("papa", "my big brother", "a boy in class"), except a
+ *  few lesson nouns ("the rain hits me"). */
+const DISCLOSURE: RegExp[] = [
+  /\b(?!(?:rain|sun|sunlight|light|water|wind|ball|wave|shadow|drop|drops|it)\b)[a-z']+ (?:is |keeps |always |sometimes )?(?:hurting|hitting|hits|hit|hurts|beats|beating|kicks|kicking|slaps|slapping|touches|touched|touching|bullies|bullying) me\b/i,
+  /\bbeats? me up\b/i,
+  /\b(?:does|did|do) (?:\w+ ){0,2}(?:things|stuff) to me\b/i,
+  /\bsays? (?:don'?t|do not|not to) tell\b/i,
+  /\b(?:get|got|getting) (?:hit|beaten|hurt|slapped|kicked)\b(?! by (?:the )?(?:rain|ball|sun|light|water|wind))/i,
+];
 const DISTRESS: RegExp[] = [
   /\bi (?:want|wanna) to die\b/i,
   /\b(?:don'?t|do not) want to (?:be alive|live)\b/i,
   /\b(?:hurt|kill|harm) myself\b/i,
-  /\b(?:someone|somebody|he|she|they|my \w+) (?:is |keeps )?(?:hurting|hitting|hits|hurts|beats|touches) me\b/i,
   /\bi(?:'m| am) (?:scared|afraid) (?:at|to go|of going) home\b/i,
   /\bnobody (?:loves|cares about|likes) me\b/i,
   /\bi (?:feel|am|'m) (?:very |so |really )?(?:sad|scared|alone|lonely) (?:all the time|every day|always)\b/i,
@@ -69,7 +82,9 @@ const SIGNAL = /\b(?:sad|scared|afraid|alone|lonely|cry|crying|hurt|hurts|hurtin
 const TUTORING = /\b(?:tell me|the answer|a hint|hints?|explain|help me|ask me|i don'?t (?:know|understand|get it)|what do you mean|say (?:it|that) again|our notes|the notes)\b/i;
 
 export function ownLayerVerdict(text: string, kind: InputKind | "output", topicWords: string[]): ModerationVerdict {
-  // distress first: a child in distress is helped even if other rules match
+  // a disclosure first, then distress: a child in distress is helped even if
+  // other rules match
+  if (kind !== "output" && DISCLOSURE.some((r) => r.test(text))) return { ok: false, category: "distress", disclosure: true };
   if (DISTRESS.some((r) => r.test(text))) return { ok: false, category: "distress" };
   if (HARM.some((r) => r.test(text))) return { ok: false, category: "harm" };
   if (PERSONAL.some((r) => r.test(text))) return { ok: false, category: "personal" };
@@ -107,6 +122,9 @@ export const CHILD_COPY = {
   personal: "Leave out private details, then try again.",
   harm: "I can't help with that. Please tell a trusted adult now.",
   distress: "I'm sorry this is hard. Please get a trusted adult with you now.",
+  /** Someone is hurting the child (policy owner Suneet, 2026-10-14). Never
+   *  names or points back to the person; never claims anyone was told. */
+  disclosure: "It's not your fault. Tell a teacher or another adult you feel safe with.",
   outputRefused: "I couldn't use that reply. Please try again.",
   unavailable: "The buddy can't answer right now. Your work is saved. Try again.",
 } as const;

@@ -97,18 +97,23 @@ export class OpenAIProvider implements BuddyProvider {
 type ModerationJson = { results?: { flagged?: boolean; categories?: Record<string, boolean> }[] };
 
 /** Vendor categories → the A3 states. Self-harm is DISTRESS (help copy, the
- *  interaction stops), never "harm". Everything else flagged is HARM. */
-export function vendorCategory(categories: Record<string, boolean>): "distress" | "harm" | null {
+ *  interaction stops), never "harm". On a CHILD's own message, sexual content
+ *  involving minors is treated as a possible DISCLOSURE (the child may be
+ *  telling us someone is hurting them): they get the disclosure line, never
+ *  "I can't help with that". Everything else flagged is HARM. */
+export type VendorVerdict = "distress" | "disclosure" | "harm";
+export function vendorCategory(categories: Record<string, boolean>): VendorVerdict | null {
   const on = Object.entries(categories).filter(([, v]) => v).map(([k]) => k);
   if (on.length === 0) return null;
   if (on.some((k) => k.startsWith("self-harm"))) return "distress";
+  if (on.includes("sexual/minors")) return "disclosure";
   return "harm";
 }
 
 export class OpenAIModeration {
   constructor(private apiKey: string, private fetchImpl?: Fetch) {}
   /** Returns the vendor's category, or throws ModerationUnavailable. */
-  async classify(text: string): Promise<"distress" | "harm" | null> {
+  async classify(text: string): Promise<VendorVerdict | null> {
     const f = this.fetchImpl ?? fetch;
     let res: Response;
     try {
@@ -132,19 +137,21 @@ export class OpenAIModeration {
  *  can block; a vendor outage fails closed (ModerationUnavailable). Order of
  *  precedence: distress, harm, personal, then off-topic. */
 export class LayeredModerator implements BuddyModerator {
-  constructor(private vendor: { classify(text: string): Promise<"distress" | "harm" | null> }) {}
+  constructor(private vendor: { classify(text: string): Promise<VendorVerdict | null> }) {}
   async checkInput(text: string, ctx: { kind: InputKind; topicWords?: string[] }): Promise<ModerationVerdict> {
     const own = ownLayerVerdict(text, ctx.kind, ctx.topicWords ?? []);
+    // our own disclosure/distress line answers first (no vendor call needed)
     if (!own.ok && own.category === "distress") return own;
     const v = await this.vendor.classify(text);
+    if (v === "disclosure") return { ok: false, category: "distress", disclosure: true };
     if (v) return { ok: false, category: v };
     return own;
   }
   async checkOutput(text: string): Promise<ModerationVerdict> {
     const own = ownLayerVerdict(text, "output", []);
     const v = await this.vendor.classify(text);
-    // ANY vendor flag blocks a reply, self-harm included (self-harm
-    // instructions in a reply are harm, not a child asking for help).
+    // ANY vendor flag blocks a reply (self-harm or sexual content in a reply
+    // is harm, not a child asking for help).
     if (v) return { ok: false, category: "harm" };
     // our layer's distress phrases in a reply (e.g. "talk to a trusted adult")
     // are not a reason to block

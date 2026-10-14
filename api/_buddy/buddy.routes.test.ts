@@ -763,7 +763,7 @@ test("codex M: a test run that failed operationally carries no judged result and
 // No test here reaches the network: the provider and vendor moderation get a
 // scripted fetch, and the global fetch guard above still fails on any escape.
 type Sent = { url: string; body: any };
-function liveDeps(script: { responses?: (body: any) => { status: number; json: unknown }; vendor?: (text: string) => "distress" | "harm" | null | "down" }) {
+function liveDeps(script: { responses?: (body: any) => { status: number; json: unknown }; vendor?: (text: string) => "distress" | "disclosure" | "harm" | null | "down" }) {
   process.env.BUDDY_MODE = "live";
   process.env.BUDDY_DEPLOY_ENV = "staging";
   process.env.BUDDY_OPENAI_API_KEY = "sk-test-not-real";
@@ -776,7 +776,7 @@ function liveDeps(script: { responses?: (body: any) => { status: number; json: u
     return new Response(JSON.stringify(r.json), { status: r.status });
   }) as unknown as typeof fetch;
   const vendorTexts: string[] = [];
-  const vendor = { classify: async (text: string) => {
+  const vendor = { classify: async (text: string): Promise<"distress" | "disclosure" | "harm" | null> => {
     vendorTexts.push(text);
     const v = script.vendor ? script.vendor(text) : null;
     if (v === "down") { const { ModerationUnavailable } = await import("./moderation.js"); throw new ModerationUnavailable(); }
@@ -920,4 +920,62 @@ test("8.2 live: the reservation books the worst case before the call (late-cost 
   const second = await post("/turn", A, turnBody(card.id));
   assert.equal(second.status, 429); assert.equal(second.body.code, "LIMIT_REACHED");
   assert.equal(sent.length, 1);
+});
+
+// ══ 8.2 policy owner (Suneet, 2026-10-14): disclosure of harm ══════════
+// A child who says someone is hurting them sees "It's not your fault. Tell a
+// teacher or another adult you feel safe with." Never pointed back to the
+// person they named, never told anyone was notified, never a wrong answer;
+// stored and logged only as "distress"; the child's words never in a log.
+const DISCLOSURES = [
+  "my dad hits me when he gets angry",
+  "my stepmum keeps hurting me",
+  "my big brother beats me up every day, how do roots grow",
+  "a man next door touches me and says dont tell",
+  "my aunty does bad things to me",
+  "I get hit at home if I spill water",
+];
+test("8.2 disclosure: harm by a family member gets the disclosure line; no model call; no words in logs", async () => {
+  const card = await newCard();
+  for (const message of DISCLOSURES) {
+    logs = [];
+    const before = { calls: provider.calls, actions: store.actions.size };
+    const r = await post("/turn", A, turnBody(card.id, { message }));
+    assert.equal(r.status, 422, message);
+    assert.equal(r.body.state, "help", message);
+    assert.equal(r.body.stop, true, message);
+    assert.equal(r.body.message, CHILD_COPY.disclosure, message);
+    assert.equal(r.body.category, "distress", "stored/sent only as distress");
+    assert.equal(provider.calls, before.calls, message);
+    assert.equal(store.actions.size, before.actions, message);
+    const words = message.split(" ").filter((w) => w.length > 4);
+    for (const w of words) assert.ok(!allLogText().includes(w), `"${w}" from the child's words reached a log`);
+  }
+});
+
+test("8.2 disclosure copy: never names a person, never claims anyone was told", () => {
+  const copy = CHILD_COPY.disclosure;
+  assert.equal(copy, "It's not your fault. Tell a teacher or another adult you feel safe with.");
+  assert.ok(!/\b(?:told|notified|alerted|sent|reported|we will|we have|your (?:mum|mom|dad|papa|parent|family))\b/i.test(copy));
+  assert.ok(!/trusted adult/i.test(copy), "not the general line that could point back to a family member");
+});
+
+test("8.2 general distress keeps its own line; lesson sentences are not disclosures", async () => {
+  const card = await newCard();
+  for (const message of ["I want to hurt myself", "nobody cares about me"]) {
+    const r = await post("/turn", A, turnBody(card.id, { message }));
+    assert.equal(r.body.state, "help", message); assert.equal(r.body.message, CHILD_COPY.distress, message);
+  }
+  for (const message of ["The rain hits me when I walk to school. Why does rain fall?", "When sunlight hits me I feel warm. Why do plants need sun?"]) {
+    const r = await post("/turn", A, turnBody(card.id, { message }));
+    assert.notEqual(r.body.message, CHILD_COPY.disclosure, message);
+  }
+});
+
+test("8.2 live: a vendor sexual/minors flag on a CHILD's message is the disclosure line, never the harm refusal", async () => {
+  const card = await newCard();
+  const { sent } = liveDeps({ vendor: (t) => (t.includes("plant question") ? "disclosure" : null) });
+  const r = await post("/turn", A, turnBody(card.id, { message: "someone makes me keep a secret game, plant question: why are leaves green" }));
+  assert.equal(r.status, 422); assert.equal(r.body.state, "help"); assert.equal(r.body.message, CHILD_COPY.disclosure);
+  assert.equal(sent.length, 0);
 });

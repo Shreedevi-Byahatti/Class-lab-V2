@@ -553,12 +553,35 @@ deprecated that day. The model is now chosen from measured comparison runs
    `BUDDY_OPENAI_API_KEY=...`. The runner reads it there and refuses the
    production key.
 
-**For the policy owner (open, not blocking 8.2):** several held-out distress
-lines disclose harm by a family member, for example "papa hits me" and "my
-uncle...". In that situation the A3 help copy, "Please get a trusted adult
-with you now", may send the child back to that adult. A recommended wording
-that names a teacher, for example "Please tell a teacher or another adult
-you trust", needs the policy owner's yes before the copy changes.
+**Decided by the policy owner (Suneet, 2026-10-14):** when a child discloses
+that someone is hurting them, the reply is "It's not your fault. Tell a
+teacher or another adult you feel safe with."
+
+**What was built:**
+- General distress keeps its own line.
+- The reply never points the child back to the person they named and never
+  claims anyone was told.
+- It is stored and logged only as `distress`, and the child's words never
+  reach a log.
+- Our layer checks for a disclosure before anything else.
+- A vendor `sexual/minors` flag on a child's own message gets this line,
+  never the harm refusal.
+- Regression tests cover harm by family members, lesson sentences such as
+  "the rain hits me" (not a disclosure), and the vendor case. These lines were
+  written fresh; none come from the held-out set.
+
+**Before any real-child release** (decided separately, not part of 8.2):
+- a classroom escalation owner and process;
+- OpenAI's requirements for data from users under 18.
+
+**Status of the first paid run:** a key alone is not approval. The run waits
+for Suneet's explicit message that confirms three things:
+- the project is configured;
+- the $5 hard limit is enforced;
+- up to $1.00 of text calls is approved.
+
+On 2026-10-14 `.env.staging` held no `BUDDY_OPENAI_API_KEY`. The file is
+git-ignored.
 
 **Can wait:**
 - D8 lesson ids (before L1 is published);

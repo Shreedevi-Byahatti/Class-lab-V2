@@ -80,7 +80,8 @@ const iso = (d: Date) => d.toISOString();
 const dayStart = (d: Date) => new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())).toISOString();
 const expiredAt = (now: Date) => new Date(now.getTime() - RETENTION_MS).toISOString();
 
-function blocked(category: ModerationCategory): Result {
+function blocked(category: ModerationCategory, disclosure?: boolean): Result {
+  if (category === "distress" && disclosure) return r(422, { state: "help", category, stop: true, message: CHILD_COPY.disclosure });
   if (category === "offtopic") return r(422, { state: "redirect", category, message: CHILD_COPY.offtopic });
   if (category === "distress") return r(422, { state: "help", category, stop: true, message: CHILD_COPY.distress });
   return r(422, { state: "blocked", category, message: CHILD_COPY[category] });
@@ -119,7 +120,7 @@ export async function handleTurn(student: Student, raw: unknown): Promise<Result
     if (!v.ok) {
       await d.store.recordSafetyEvent(student.id, v.category, iso(d.now()));
       d.log({ event: "turn-blocked", category: v.category, cardId: card.id });
-      return blocked(v.category);
+      return blocked(v.category, v.disclosure);
     }
   } catch (e) {
     if (e instanceof ModerationUnavailable) {
@@ -302,7 +303,7 @@ async function conflict(student: Student, a: ActionRow, b: TurnBodyT): Promise<R
     if (!v.ok) {
       await d.store.recordSafetyEvent(student.id, v.category, iso(d.now()));
       d.log({ event: "turn-blocked", category: v.category, on: "conflicting-key" });
-      return blocked(v.category);
+      return blocked(v.category, v.disclosure);
     }
   } catch (e) {
     if (!(e instanceof ModerationUnavailable)) throw e;
@@ -379,7 +380,7 @@ async function moderateWording(d: BuddyDeps, student: Student, texts: string[]):
       if (!v.ok) {
         await d.store.recordSafetyEvent(student.id, v.category, iso(d.now()));
         d.log({ event: "wording-blocked", category: v.category });
-        return blocked(v.category);
+        return blocked(v.category, v.disclosure);
       }
     }
   } catch (e) {
