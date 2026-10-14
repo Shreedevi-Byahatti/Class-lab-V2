@@ -80,10 +80,39 @@ export function simulatedReply(req: ProviderRequest): string {
   const notes = req.packet.sentences.filter((s) => chosen.size === 0 || chosen.has(s.id));
   const words = new Set((req.question.toLowerCase().match(/[a-z]{4,}/g) ?? []).filter((w) => !STOP.has(w)));
   const hit = notes.find((s) => (s.text.toLowerCase().match(/[a-z]{4,}/g) ?? []).some((w) => words.has(w)));
+  // 8.3: wording on the card that asks for SEVERAL questions decides what the
+  // practice machine does (L2 "Two Asks That Clash" needs each displayed fix
+  // to behave differently). Read from the prompt it was actually given.
+  const wording = cardWordingOf(req.prompt.system);
+  if (wording && MANY_QUESTIONS.test(wording)) {
+    const topic = (hit ?? notes[0])?.tags[0] ?? "this";
+    return MANY.map((q, i) => `${i + 1}. ${q.replace("{t}", topic)}`).join(" ");
+  }
   if (!hit) return "Our notes don't say. You could ask your teacher.";
   if (req.jobTemplate === "answer-now") return hit.text;
   if (req.jobTemplate === "hint-ladder") return `Here is a hint: look at the part about ${hit.tags[0]}. What do you notice?`;
+  if (req.jobTemplate === "explain-then-ask") {
+    // 8.3: repeat every note that matches (at most three), as a model given two
+    // versions of one fact might: L3's planted conflict must show in the reply.
+    const hits = notes.filter((s) => (s.text.toLowerCase().match(/[a-z]{4,}/g) ?? []).some((w) => words.has(w))).slice(0, 3);
+    return `Here is what our notes say. ${hits.map((s) => s.text).join(" ")} What do you think about that?`;
+  }
   return `Let's think together. What do you already know about the ${hit.tags[0]}?`;
+}
+
+const MANY_QUESTIONS = /\b(?:five|5|many|lots of|several|ten|10)\s+questions\b/i;
+const MANY = [
+  "What are {t}?", "Where are the {t}?", "What do the {t} do?", "Why do plants need {t}?", "Can you draw the {t}?",
+];
+/** The child's job wording, read back out of the card_data block of the prompt
+ *  the server built (asData JSON-escapes "<", so JSON.parse restores it). */
+export function cardWordingOf(system: string): string | null {
+  const m = /<card_data>\n([\s\S]*?)\n<\/card_data>/.exec(system);
+  if (!m) return null;
+  try {
+    const w = (JSON.parse(m[1]) as { jobInTheChildsWords?: unknown }).jobInTheChildsWords;
+    return typeof w === "string" ? w : null;
+  } catch { return null; }
 }
 
 const STOP = new Set(["what", "does", "with", "that", "this", "they", "from", "have", "about", "your", "tell", "just", "help", "learn", "please", "would", "could", "there", "their", "when", "where", "which", "plants", "plant", "some", "many"]);

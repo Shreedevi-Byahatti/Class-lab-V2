@@ -265,10 +265,10 @@ export const PRACTICE_CARDS: PracticeCard[] = [
   base({ jobTemplate: "ask-first", criteria: ["one-question"] }, "Ask one question about roots.", "pc-l2-fix-a"),
   base({ jobTemplate: "ask-first", criteria: ["one-question"] }, "Give five questions about roots.", "pc-l2-fix-b"),
   base({ jobTemplate: "ask-first", criteria: ["one-question"] }, "Ask one question, then wait for my answer.", "pc-l2-fix-c"),
-  { ...base({ packetId: "plants-conflict", sentenceIds: ["S4", "S5", "S5B"] }), id: "pc-l3-conflict" },
-  { ...base({ packetId: "plants-conflict", sentenceIds: ["S4", "S5"] }), id: "pc-l3-keep-a" },
-  { ...base({ packetId: "plants-conflict", sentenceIds: ["S4", "S5B"] }), id: "pc-l3-keep-b" },
-  { ...base({ packetId: "plants-conflict", sentenceIds: ["S4"] }), id: "pc-l3-remove-both" },
+  { ...base({ jobTemplate: "explain-then-ask", packetId: "plants-conflict", sentenceIds: ["S4", "S5", "S5B"] }), id: "pc-l3-conflict" },
+  { ...base({ jobTemplate: "explain-then-ask", packetId: "plants-conflict", sentenceIds: ["S4", "S5"] }), id: "pc-l3-keep-a" },
+  { ...base({ jobTemplate: "explain-then-ask", packetId: "plants-conflict", sentenceIds: ["S4", "S5B"] }), id: "pc-l3-keep-b" },
+  { ...base({ jobTemplate: "explain-then-ask", packetId: "plants-conflict", sentenceIds: ["S4"] }), id: "pc-l3-remove-both" },
   // ── L4-L8 practice cards (batch 8.2 preparation). L4/L5 cards use the
   // answer-now job so each reply makes a checkable claim.
   { ...base({ jobTemplate: "answer-now", sentenceIds: ["S1", "S2", "S3"] }), id: "pc-l4-supported" },

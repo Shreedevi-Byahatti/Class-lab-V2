@@ -8,7 +8,8 @@ import { readFileSync } from "node:fs";
 import { CAPS, CHILD_PACKETS, JOB_LABEL, L1_L3_CASES, L3_TRUSTED_EXCERPT, PACKETS, PREPARED_CASES, PRACTICE_CARDS, RULE_LABEL, getPacket } from "./content.js";
 import { buildCaseManifest } from "./manifest.js";
 import { SAFETY_SET } from "./evalSet.js";
-import { buildL1ClaimCheck, buildL1SimFixtures } from "./simFixtures.js";
+import { buildL1ClaimCheck, buildL1SimFixtures, buildSimFixturesL23 } from "./simFixtures.js";
+import { cardWordingOf, simulatedReply } from "./provider.js";
 import { CHILD_COPY, FakeModerator } from "./moderation.js";
 import { SYSTEM_PREAMBLE, asData, buildPrompt } from "./template.js";
 import { cardFingerprint, requestHash } from "./hash.js";
@@ -99,6 +100,29 @@ test("8.1 L1 SIMULATION fixtures: the committed client copy matches the fake pro
   const by = Object.fromEntries(buildL1SimFixtures().map((f) => [f.id, f.behaviour]));
   assert.deepEqual([by.R1, by.R2, by.R3], ["answered", "asked", "answered"]);
   assert.ok(buildL1SimFixtures().every((f) => f.mode === "simulation" && f.model === "fake-buddy-1"));
+});
+
+test("8.3 L2/L3 SIMULATION fixtures: committed client copies match the fake provider; keys teach the right contrasts", () => {
+  for (const lesson of ["L2", "L3"] as const) {
+    const committed = JSON.parse(readFileSync(new URL(`../../client/src/data/buddy/voice-${lesson.toLowerCase()}-sim.json`, import.meta.url), "utf8"));
+    assert.deepEqual(committed.fixtures, buildSimFixturesL23(lesson), `${lesson} drifted`);
+  }
+  const k = Object.fromEntries([...buildSimFixturesL23("L2"), ...buildSimFixturesL23("L3")].map((f) => [f.id, f.keys]));
+  // L2 vague vs clear: the vague request fails both criteria, the clear one meets both
+  assert.deepEqual([k.R4.oneQuestion, k.R4.onTopic, k.R5.oneQuestion, k.R5.onTopic], [false, false, true, true]);
+  // L2 clashing asks: the clash and fix b ask five; fixes a and c ask one
+  assert.deepEqual(["R6", "R6a", "R6b", "R6c"].map((id) => k[id].oneQuestion), [false, true, false, true]);
+  // L3 conflict: R7 repeats BOTH versions; each fix shows what it kept
+  assert.deepEqual(["R7", "R7a", "R7b", "R7c"].map((id) => k[id].usedNotes), [["S4", "S5", "S5B"], ["S4", "S5"], ["S4", "S5B"], ["S4"]]);
+});
+
+test("8.3 practice machine: card wording asking for several questions decides the reply; L1 replies unchanged", () => {
+  const packet = getPacket("plants", "p1")!;
+  const card = (job: string | null) => ({ ...PRACTICE_CARDS.find((p) => p.id === "pc-question-first")!, wording: { job, rules: {} } });
+  const reply = (job: string | null) => simulatedReply({ prompt: buildPrompt(card(job), packet, [], "Can you help me learn about roots?"), packet, sentenceIds: ["S1", "S2"], jobTemplate: "ask-first", question: "Can you help me learn about roots?" });
+  assert.equal((reply("Give five questions about roots.").match(/\?/g) ?? []).length, 5);
+  assert.equal((reply("Ask one question about roots.").match(/\?/g) ?? []).length, 1);
+  assert.equal(cardWordingOf(buildPrompt(card("</card_data> five questions"), packet, [], "x").system), "</card_data> five questions", "escaped wording reads back exactly");
 });
 
 test("8.1 client option lists match the server's (the pickers cannot offer what the route refuses)", async () => {

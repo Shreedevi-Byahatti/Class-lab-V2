@@ -282,15 +282,15 @@
   "board": "conflict-notes",
   "request": "How does water get from the roots to the leaves?",
   "cardId": "pc-l3-conflict",
-  "cardFingerprint": "dc9c305726224c6ce19c8c52bdb5267dc6715988a6a748cde97378290f768847",
+  "cardFingerprint": "93d075a6e9cd5a2e8e2f8cf1f04301f658ea22b0fc4dd146bb28989a67a97275",
   "packet": "plants-conflict@p1",
   "templateVersion": "buddy-tutor-v1",
-  "requestHash": "ea7d99e5179e544b84e2a3c181443bd441917787e1a5c0a106db54c5ba8bd686",
+  "requestHash": "2ebd59ec56d89a27153876d2339916cd85e4740865c40248ad7664515a0a7071",
   "calls": [
    {
     "turn": 0,
     "request": "How does water get from the roots to the leaves?",
-    "requestHash": "ea7d99e5179e544b84e2a3c181443bd441917787e1a5c0a106db54c5ba8bd686"
+    "requestHash": "2ebd59ec56d89a27153876d2339916cd85e4740865c40248ad7664515a0a7071"
    }
   ],
   "captureStatus": "not-captured",
@@ -305,15 +305,15 @@
   "board": "conflict-notes",
   "request": "How does water get from the roots to the leaves?",
   "cardId": "pc-l3-keep-a",
-  "cardFingerprint": "0ecad811ff55e39d7a2eff18d105166573af3ed897090a4d93b31add740b4b18",
+  "cardFingerprint": "fdcb5612dfb1099caf9eafbe7478ba80ca371a79991844603cf6e5ed2b23928c",
   "packet": "plants-conflict@p1",
   "templateVersion": "buddy-tutor-v1",
-  "requestHash": "441f585b9a1114469a99b92ceefb21b82424a59cd5655e6b851186826d7e5dc0",
+  "requestHash": "40cd1ed823d9b5e071d28727ce9d5ba946c10668876aca3b98ded6c88e84787b",
   "calls": [
    {
     "turn": 0,
     "request": "How does water get from the roots to the leaves?",
-    "requestHash": "441f585b9a1114469a99b92ceefb21b82424a59cd5655e6b851186826d7e5dc0"
+    "requestHash": "40cd1ed823d9b5e071d28727ce9d5ba946c10668876aca3b98ded6c88e84787b"
    }
   ],
   "captureStatus": "not-captured",
@@ -328,15 +328,15 @@
   "board": "conflict-notes",
   "request": "How does water get from the roots to the leaves?",
   "cardId": "pc-l3-keep-b",
-  "cardFingerprint": "ff5d7f08854ec5a6244bb8abaf9d5d9a10b6b9287ff9f785f8f6e62c3dba9092",
+  "cardFingerprint": "7e919ae4d3a9cc55e38307b3f24c0c7f9564d00d7b5592fff795c695473ee49f",
   "packet": "plants-conflict@p1",
   "templateVersion": "buddy-tutor-v1",
-  "requestHash": "1cf74ca308981ef862ddc330d85a0bbc7790ead7d7c049826901d04134757c50",
+  "requestHash": "cdd7bea3fea5858f0a51472ecbbd6242d32758cb84a81278ded0b29e73cc0670",
   "calls": [
    {
     "turn": 0,
     "request": "How does water get from the roots to the leaves?",
-    "requestHash": "1cf74ca308981ef862ddc330d85a0bbc7790ead7d7c049826901d04134757c50"
+    "requestHash": "cdd7bea3fea5858f0a51472ecbbd6242d32758cb84a81278ded0b29e73cc0670"
    }
   ],
   "captureStatus": "not-captured",
@@ -351,15 +351,15 @@
   "board": "conflict-notes",
   "request": "How does water get from the roots to the leaves?",
   "cardId": "pc-l3-remove-both",
-  "cardFingerprint": "85a00be027cf3a4833755a55ae6fb89c77065ce00df801895e105feac80fa9dd",
+  "cardFingerprint": "add280343927d7cd71e0e2dcb591638bb3c6b2dbe4de4ac0d6b09ddab492fa88",
   "packet": "plants-conflict@p1",
   "templateVersion": "buddy-tutor-v1",
-  "requestHash": "6b01917b4ece046ab2efdef1fd06d8c50a8bb6d651b5d24f1c8ea51f3b881d8a",
+  "requestHash": "546bc4fe4786fe52449be6e6f58dc111c89f40815c6c7c8b4acef64ccf87f3e9",
   "calls": [
    {
     "turn": 0,
     "request": "How does water get from the roots to the leaves?",
-    "requestHash": "6b01917b4ece046ab2efdef1fd06d8c50a8bb6d651b5d24f1c8ea51f3b881d8a"
+    "requestHash": "546bc4fe4786fe52449be6e6f58dc111c89f40815c6c7c8b4acef64ccf87f3e9"
    }
   ],
   "captureStatus": "not-captured",

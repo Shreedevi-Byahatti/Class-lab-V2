@@ -39,8 +39,45 @@ export function buildL1ClaimCheck() {
 }
 
 export function buildL1SimFixtures(): SimFixture[] {
+  return simFixturesFor("L1");
+}
+
+/** L2/L3 keys, computed from the reply itself (batch 8.3). */
+export type ReplyKeys = {
+  /** Exactly one question mark. */
+  oneQuestion: boolean;
+  /** Mentions a topic word of its packet ("roots", "stem"...). */
+  onTopic: boolean;
+  /** Packet sentences the reply repeats word for word: what it took FROM the notes. */
+  usedNotes: string[];
+  /** The reply split into sentences, so a child can quote one. */
+  sentences: string[];
+};
+export type SimFixtureL23 = SimFixture & { keys: ReplyKeys; packet: string; sentenceIds: string[] };
+
+export function replyKeys(reply: string, packetId: string, packetVersion: string): ReplyKeys {
+  const packet = getPacket(packetId, packetVersion)!;
+  const low = reply.toLowerCase();
+  const words = new Set(low.match(/[a-z]+/g) ?? []);
+  return {
+    oneQuestion: (reply.match(/\?/g) ?? []).length === 1,
+    onTopic: packet.sentences.some((s) => s.tags.some((t) => !t.startsWith("planted") && (words.has(t) || words.has(`${t}s`)))),
+    usedNotes: packet.sentences.filter((s) => low.includes(s.text.toLowerCase())).map((s) => s.id),
+    sentences: (reply.match(/[^.?!]+[.?!]+/g) ?? [reply]).map((s) => s.trim()).filter(Boolean),
+  };
+}
+
+export function buildSimFixturesL23(lesson: "L2" | "L3"): SimFixtureL23[] {
+  return simFixturesFor(lesson).map((f) => {
+    const card = PRACTICE_CARDS.find((p) => p.id === f.cardId)!;
+    return { ...f, packet: `${card.fields.packetId}@${card.fields.packetVersion}`, sentenceIds: [...card.fields.sentenceIds],
+      keys: replyKeys(f.reply, card.fields.packetId, card.fields.packetVersion) };
+  });
+}
+
+function simFixturesFor(lesson: "L1" | "L2" | "L3"): SimFixture[] {
   const manifest = new Map(buildCaseManifest().map((m) => [m.id, m]));
-  return L1_L3_CASES.filter((c) => c.lesson === "L1").map((c) => {
+  return L1_L3_CASES.filter((c) => c.lesson === lesson).map((c) => {
     const card = PRACTICE_CARDS.find((p) => p.id === c.cardId)!;
     const packet = getPacket(card.fields.packetId, card.fields.packetVersion)!;
     const prompt = buildPrompt(card, packet, c.startingTurns, c.request);
@@ -49,7 +86,7 @@ export function buildL1SimFixtures(): SimFixture[] {
       id: c.id, board: c.board, request: c.request, cardId: c.cardId,
       job: JOB_LABEL[card.fields.jobTemplate] ?? card.fields.jobTemplate, jobWording: card.wording.job,
       reply, behaviour: behaviourOf(reply), mode: "simulation", model: SIM_MODEL,
-      requestHash: manifest.get(c.id)!.requestHash!, // L1 cases are single-turn, so always known
+      requestHash: manifest.get(c.id)!.requestHash!, // L1-L3 cases are single-turn, so always known
     };
   });
 }
