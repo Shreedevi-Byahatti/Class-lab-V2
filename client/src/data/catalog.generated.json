@@ -1402,6 +1402,22 @@
       "memberships": []
     },
     {
+      "id": "voice-l4-check",
+      "title": "Lesson 4 · Check It",
+      "subtitle": "The buddy gives a polished answer, but the crew opens the notes first. Check one claim at a time: supported, contradicted, or not in the notes.",
+      "ageBand": "3-5",
+      "estimatedMinutes": 45,
+      "thumbnail": "/tiny/voice/voice-l4-polished.jpg",
+      "stage": "trainer",
+      "sidebarMode": "stepFocus",
+      "status": "draft",
+      "taskCount": 9,
+      "concepts": [
+        "evaluating-claims"
+      ],
+      "memberships": []
+    },
+    {
       "id": "linear-plans-g8",
       "title": "Two Plans, One Choice",
       "subtitle": "Read a linear relationship four ways: story, table, graph and equation, then use it to choose.",

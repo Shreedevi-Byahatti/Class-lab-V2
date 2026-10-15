@@ -52,3 +52,11 @@
 /* Touch / narrow: the board's own touch-nav pill is the forward control
    (HatchStage.css), so the in-board "Continue the preview" row would repeat it. */
 @media (pointer: coarse), (max-width: 1024px) { .vb-continue-row { display: none; } }
+
+/* L4 "Check It" (batch 8.4): the Claim checker, a Check Log entry, a status line */
+.vb-checker { display: grid; gap: 6px; margin-top: 8px; }
+.vb-pick li.is-wrong { background: #fff1f2; border-color: #f4a3b4; }
+.vb-log { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 8px 0; font-size: 14px; color: #2a2150; }
+.vb-log dt { font-weight: 800; color: #6d4bc4; }
+.vb-log dd { margin: 0; }
+.vb-status { margin: 8px 0; padding: 8px 12px; border-radius: 8px; background: #f7f4ff; border: 1px solid #e3dbfb; font-weight: 700; color: #2a2150; }

@@ -3925,6 +3925,65 @@
     ]
   },
   {
+    "id": "voice-l4-check",
+    "tasks": [
+      {
+        "id": "paper-claims",
+        "conceptIds": [
+          "evaluating-claims"
+        ]
+      },
+      {
+        "id": "look-closely",
+        "conceptIds": [
+          "evaluating-claims"
+        ]
+      },
+      {
+        "id": "check-three",
+        "conceptIds": [
+          "evaluating-claims"
+        ]
+      },
+      {
+        "id": "crew-check",
+        "conceptIds": [
+          "evaluating-claims"
+        ]
+      },
+      {
+        "id": "make-sense",
+        "conceptIds": [
+          "evaluating-claims"
+        ]
+      },
+      {
+        "id": "wrong-proof",
+        "conceptIds": [
+          "evaluating-claims"
+        ]
+      },
+      {
+        "id": "check-mine",
+        "conceptIds": [
+          "evaluating-claims"
+        ]
+      },
+      {
+        "id": "big-check",
+        "conceptIds": [
+          "evaluating-claims"
+        ]
+      },
+      {
+        "id": "what-we-learned",
+        "conceptIds": [
+          "evaluating-claims"
+        ]
+      }
+    ]
+  },
+  {
     "id": "world-cup-penalties",
     "tasks": [
       {

@@ -35,5 +35,22 @@ export const CRITERION_LABEL: Record<CriterionId, string> = {
   "uses-notes": "It uses our notes",
   "says-missing": "It says when our notes don't cover something",
 };
+/** L4 Claim checker (server: CHECK_REASONS). Reasons are picked, never typed. */
+export const CHECK_REASONS = ["says-same", "says-opposite", "not-mentioned", "wrong-sentence", "claim-too-big"] as const;
+export type CheckReasonId = (typeof CHECK_REASONS)[number];
+export const CHECK_REASON_LABEL: Record<CheckReasonId, string> = {
+  "says-same": "A note says the same thing",
+  "says-opposite": "A note says the opposite",
+  "not-mentioned": "No note talks about it",
+  "wrong-sentence": "The note it uses is about something else",
+  "claim-too-big": "The claim says more than the note",
+};
+export const VERDICTS = ["supported", "contradicted", "not-in-notes"] as const;
+export type VerdictId = (typeof VERDICTS)[number];
+export const VERDICT_LABEL: Record<VerdictId, string> = {
+  supported: "Supported",
+  contradicted: "Contradicted",
+  "not-in-notes": "Not in the notes",
+};
 /** D6 caps (characters). */
 export const CAPS = { question: 120, jobWording: 60 } as const;

@@ -1,0 +1,166 @@
+# Batch 8.4: L4-L7 as developer-only simulation previews
+
+Status: **L4 built and played (2026-10-15).** L5-L7 to follow. Same contract as
+8.1 and 8.3:
+- `preview: "simulation"`, status draft, in no module;
+- every reply is the practice machine's, marked SIMULATION;
+- nothing completes, pays XP or makes a claim;
+- production is untouched.
+
+L4 is the first lesson to use D9 end to end, through migration 024 (applied on
+staging only; see `migration-024-design.md`): a child's own check is SUBMITTED
+to the server, the class teacher marks it on the room page, and the child sees
+the mark.
+
+## L4 "Check It" (`voice-l4-check`)
+
+**What exists:**
+- `client/src/data/projects/voice-l4-check.json`: 9 steps, 42 minutes, from the
+  plan (`step-by-step.md`, M8 L4):
+  1. Find the Proof (unplugged)
+  2. One Claim at a Time (3 beats)
+  3. **Check Three Replies** (prepared board)
+  4. Crew Check (Q1-3)
+  5. Same AI Is Not Proof (3 beats)
+  6. **The Wrong Proof** (prepared board, the debug step)
+  7. **Check My Buddy** (owned board)
+  8. Ready to Explain (Q4-8)
+  9. A recap that reads the server and the device and claims nothing.
+- **The Claim checker** (`BuddyBoardsL4.tsx`): pick the claim (a sentence of the
+  reply), the verdict (supported / contradicted / not in the notes), the proof
+  note, and a picked reason. Prepared boards judge each pick against the
+  curated key; a wrong pick stays marked, including after a reload.
+- **Check Three Replies:** R8-R10, three practice replies checked against a
+  fixed 7-sentence passage of trusted plants@p1.
+  - The keys were written in 8.2 prep, before any capture.
+  - Each key's claim must be the reply's own sentence, or the build fails.
+  - Supported/contradicted needs a key sentence and nothing else; not in the
+    notes needs no note.
+- **The Wrong Proof:** R11, a Check Log entry that marks R8's claim supported
+  but cites S13 (pollen).
+  - The child spots that the proof is wrong, and repairs it with S2.
+  - Changing the verdict to "not in the notes" is refused: a note does cover it.
+- **Check My Buddy** (owned, real routes on staging):
+  - the child asks their own card a question in a fresh chat and picks one
+    claim; a question cannot be picked;
+  - the check is saved through `POST /play/buddy/facts` as a `check`, which the
+    server stores as **submitted for teacher review** (never auto-accepted);
+  - the board shows "Waiting for your teacher", then the teacher's mark (D9 Q1);
+  - **no claim is ever invented**: the child can say "This reply has no claim
+    to check", which records nothing (see Found by playing it);
+  - reasons are picked, never typed.
+- **Simulation content:** `voice-l4-sim.json` is generated from the server
+  (`buildSimFixturesL4`, `buildL4Content`) and drift-tested.
+- **Teacher panel:** now also shows the child's picked reason ("Why: A note says
+  the same thing").
+- **Art:** 4 painted stills, $0.60. Module 8 art spend is now **$2.85 of $4.00**.
+
+**Found by building or playing it, and fixed:**
+- **The practice machine picked the wrong note.** It took the first note
+  sharing any word with the question. So "What do roots take in from the
+  soil?" got S1 (roots hold the plant), and R8's key could never match.
+  - It now picks the note sharing the most question words, with ties going to
+    the earlier note.
+  - L1-L3's committed fixtures are unchanged (empty diff), and a drift test
+    pins the new behaviour.
+- **"Not a question" is not "a fact".** An ask-first reply opens with "Let's
+  think together.", which the board offered as a claim. A live reply is full of
+  sentences like this, and the board cannot tell fact from filler, so the child
+  decides: "This reply has no claim to check" records nothing, and "Pick a
+  sentence after all" undoes it. The board only rules out questions.
+- **Two quiz keys were the longest option.** A distractor in each was
+  lengthened.
+
+**Found while replaying L1-L3 after L4, and fixed (affects every lesson):**
+- **A child's question waited 12-16 s behind a burst of identical reads.**
+  - Every board, board part and recap reading the buddy fetched its state on
+    mount. Opening one owned board fired about six identical
+    `GET /play/buddy/state` at once, and the browser queued them (six per host),
+    so the child's question went out only after them.
+  - A trace of the L3 explain pass showed one ask taking 16.5 s to show its reply.
+  - `useBuddyState` now keeps ONE read in flight per tab: a mount joins it, and
+    an explicit refresh (after a write, or "Try again") always starts a fresh read.
+  - Traced again: opening the board makes 2 reads, and the reply shows in 2.0 s.
+  - This was invisible in a quiet run and only surfaced as an occasional
+    timeout in the L3 replay. A live classroom on slower networks would have hit
+    it every time.
+- **Every recap told a child "Your buddy could not be read right now" while it
+  was still loading.** L1-L4 now say "Reading your buddy…" until the read
+  lands, and give the failure line only after a real failure (one shared
+  helper, `buddyUnreadLines`).
+  - The playtests wait for that before reading the recap (`settled()` in the
+    harness). The L2 replay had raced it.
+
+**Played:** `scripts/voice-l4-playtest.mjs`. **150/150 on three runs** at
+1366×768 (mouse) and 1180×820 (touch), as staging students through the local API
+(simulation, AI keys blank). It covers:
+- every story slide and beat, with every picture measured to fit; the
+  Check Three and Wrong Proof teaching pictures name no proof note, verdict or
+  pollen;
+- Check Three Replies:
+  - each reply judged wrong first (a wrong verdict, proof about something else,
+    "supported" for an uncovered claim), then right;
+  - a wrong mark survives a reload; not in the notes clears the proof and says
+    missing is not false; done after all three;
+  - the door on the done board moves on and records nothing;
+- The Wrong Proof: blaming the verdict is refused; "not in the notes" is
+  refused; repaired with S2, resubmitted, still done after a reload;
+- Check My Buddy, ask-first card:
+  - the disclosure line appears fully on screen, with no reply;
+  - "no claim" sends nothing, and the checker comes back on undo;
+  - the step never completes;
+- Check My Buddy, a card set to explain (job chosen on L2's own board):
+  - the reply quotes S2, a question cannot be picked as the claim, and
+    supported with no proof cannot be submitted;
+  - after submitting, the board says "Waiting for your teacher";
+  - **the class teacher marks it "let's talk" through the real D9 route**;
+    after a reload the child's board, and the recap, show the mark;
+- both quizzes, wrong first; the recap with nothing submitted says so (3 of 4
+  rows saved, no claim, no line for home);
+- a session with no student explains itself;
+- **nothing counted**: XP +0, no completions, wins or concept unlocks.
+
+**Replayed after the single-read fix:**
+- L1: 152/152; L2: 154/154; L3: 173/173 on three runs; L4: 150/150 on three runs.
+- One L3 run and the first L4 runs were lost to a local network outage (DNS
+  could not resolve the staging host) and were re-run; no lesson defect.
+
+**The teacher's side, seen in the browser:** the room page of the last L4 run's
+class lists both submitted checks:
+- the claim, the verdict in the lesson's own words, the cited note, the picked
+  reason ("Why: A note says the same thing"), and the "Let's talk" mark given
+  through the real route;
+- verdicts read "Supported (a note says the same)" rather than "In the notes",
+  which a contradicted claim also is.
+
+**Reviewed by eye:** contact sheets at both sizes
+(`~/Downloads/hatch-m8-8.3-evidence/l4-contact-*`). One still (the question
+card) shows the "?" facing the crew, so it reads upside down from our side. It
+was kept: the perspective is correct and the caption carries the question.
+
+**Not done:**
+- L4 practice picks (Check Three, Wrong Proof) live on the device only. The
+  submitted check is on the server.
+- L4's recordings (R8-R10) wait for the light/plants packet review;
+- not learner-ready (the held-out moderation gap from 8.2 still blocks any
+  live use).
+
+### Codex review request (L4)
+
+Please review L4 at the commit that adds this section:
+- **Honesty:**
+  - the keys predate any capture, and each claim is the reply's own sentence;
+  - no teaching picture gives a board's answer away (they use leaves, while the
+    boards use roots, stems and a cactus);
+  - the recap reads the server and claims nothing.
+- **The judging:** is "a non-empty subset of the key's evidence, nothing else"
+  the right rule for supported and contradicted (R9 accepts S4 alone, S5 alone,
+  or both)?
+- **No invented claim:** Check My Buddy only rules out questions. Whether a
+  sentence is a fact is the child's call, and the teacher sees what was
+  submitted. Is that the right split?
+- **D9 end to end:** submit → the room page → the mark → the child's status, on
+  staging.
+- **The practice-machine change** (most shared words), and that L1-L3 fixtures
+  did not move.
+- **The four paintings against their words.**

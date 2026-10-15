@@ -3,7 +3,7 @@
 import { writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { buildL1ClaimCheck, buildL1SimFixtures, buildL3Content, buildSimFixturesL23 } from "../api/_buddy/simFixtures.js";
+import { buildL1ClaimCheck, buildL1SimFixtures, buildL3Content, buildL4Content, buildSimFixturesL23, buildSimFixturesL4 } from "../api/_buddy/simFixtures.js";
 
 const dir = join(dirname(fileURLToPath(import.meta.url)), "../client/src/data/buddy");
 mkdirSync(dir, { recursive: true });
@@ -21,3 +21,8 @@ for (const lesson of ["L2", "L3"] as const) {
   console.log(`${lesson}: ${fixtures.length} fixtures`);
   for (const f of fixtures) console.log(`  ${f.id} [1q:${f.keys.oneQuestion} topic:${f.keys.onTopic} notes:${f.keys.usedNotes.join(",") || "-"}] ${f.reply}`);
 }
+
+const l4 = buildSimFixturesL4();
+writeFileSync(join(dir, "voice-l4-sim.json"), JSON.stringify({ note: `${NOTE} content: the fixed passage and the R11 Check Log entry (server text).`, fixtures: l4, content: buildL4Content() }, null, 1) + "\n");
+console.log(`L4: ${l4.length} fixtures`);
+for (const f of l4) console.log(`  ${f.id} [${f.key.verdict} ${f.key.evidence.join(",") || "-"} claim#${f.key.claimIndex}] ${f.reply}`);

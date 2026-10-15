@@ -29,6 +29,7 @@ import type { BuddyServerState, ServerCard, ServerConversation } from "@/lib/bud
 import { BuddyFrame, Bubble, SimBadge, TurnNoteView, type BoardProps } from "./buddyParts";
 import { ClashingAsks, SharpenMyBuddy, VagueVsClear } from "./BuddyBoardsL2";
 import { InTheNotesOrNot, PackTheNotes, TwoNotesDisagree } from "./BuddyBoardsL3";
+import { CheckMyBuddy, CheckThree, WrongProof } from "./BuddyBoardsL4";
 
 const NOOP = {} as StageHandlers;
 
@@ -483,6 +484,9 @@ const BOARDS: Record<BuddyBoardId, (p: BoardProps) => JSX.Element> = {
   "pack-notes": PackTheNotes,
   "in-and-out": InTheNotesOrNot,
   "conflict-notes": TwoNotesDisagree,
+  "check-three": CheckThree,
+  "wrong-proof": WrongProof,
+  "check-mine": CheckMyBuddy,
 };
 
 export const BuddyStage = forwardRef<MazeStageRef, BuddyStageProps>(function BuddyStage(

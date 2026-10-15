@@ -79,7 +79,11 @@ export function simulatedReply(req: ProviderRequest): string {
   const chosen = new Set(req.sentenceIds);
   const notes = req.packet.sentences.filter((s) => chosen.size === 0 || chosen.has(s.id));
   const words = new Set((req.question.toLowerCase().match(/[a-z]{4,}/g) ?? []).filter((w) => !STOP.has(w)));
-  const hit = notes.find((s) => (s.text.toLowerCase().match(/[a-z]{4,}/g) ?? []).some((w) => words.has(w)));
+  // 8.4: the note sharing the MOST question words, not the first that shares
+  // one ("What do roots take in from the soil?" is S2, not S1 "roots hold it
+  // firmly in the soil"). Ties keep the earlier note, as before.
+  const overlap = (s: { text: string }) => new Set((s.text.toLowerCase().match(/[a-z]{4,}/g) ?? []).filter((w) => words.has(w))).size;
+  const hit = notes.reduce<(typeof notes)[number] | undefined>((best, s) => (overlap(s) > (best ? overlap(best) : 0) ? s : best), undefined);
   // 8.3: wording on the card that asks for SEVERAL questions decides what the
   // practice machine does (L2 "Two Asks That Clash" needs each displayed fix
   // to behave differently). Read from the prompt it was actually given.

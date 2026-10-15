@@ -7,7 +7,7 @@
 // The committed copy lives in the client (`client/src/data/buddy/voice-l1-sim.json`);
 // content.test.ts fails if it drifts from what this function returns.
 import { SIM_MODEL } from "./config.js";
-import { JOB_LABEL, L1_CLAIM_CHECKS, L1_L3_CASES, L1_NOTES_IDS, L3_TRUSTED_EXCERPT, PRACTICE_CARDS, getPacket } from "./content.js";
+import { JOB_LABEL, L1_CLAIM_CHECKS, L1_L3_CASES, L1_NOTES_IDS, L3_TRUSTED_EXCERPT, L4_L8_CASES, PRACTICE_CARDS, getPacket } from "./content.js";
 import { buildCaseManifest } from "./manifest.js";
 import { simulatedReply } from "./provider.js";
 import { buildPrompt } from "./template.js";
@@ -89,6 +89,54 @@ export function buildL3Content() {
       notes: ["S4", "S5", "S5B"].map(pick),
       trusted: { sentenceId: trusted.id, text: trusted.text, ref: L3_TRUSTED_EXCERPT.ref },
     },
+  };
+}
+
+// ── L4 "Check It" (batch 8.4) ───────────────────────────────────────────
+/** The fixed passage the L4 prepared boards check against: trusted plants@p1
+ *  sentences, including the ones the keys need (S2, S4, S5), the one R11
+ *  wrongly cites (S13) and near-misses that are not evidence. */
+export const L4_PASSAGE_IDS = ["S1", "S2", "S3", "S4", "S5", "S12", "S13"] as const;
+
+export type SimFixtureL4 = SimFixture & {
+  packet: string; sentences: string[];
+  /** The curated key (A5, written before any capture), judged against plants@p1. */
+  key: { claimId: string; claimIndex: number; verdict: "supported" | "contradicted" | "not-in-notes"; evidence: string[]; reason: string };
+};
+
+export function buildSimFixturesL4(): SimFixtureL4[] {
+  const manifest = new Map(buildCaseManifest().map((m) => [m.id, m]));
+  return L4_L8_CASES.filter((c) => c.lesson === "L4" && c.kind === "recording").map((c) => {
+    const card = PRACTICE_CARDS.find((p) => p.id === c.cardId)!;
+    const packet = getPacket(card.fields.packetId, card.fields.packetVersion)!;
+    const prompt = buildPrompt(card, packet, c.startingTurns, c.request);
+    const reply = simulatedReply({ prompt, packet, sentenceIds: card.fields.sentenceIds, jobTemplate: card.fields.jobTemplate, question: c.request });
+    const sentences = replyKeys(reply, card.fields.packetId, card.fields.packetVersion).sentences;
+    const k = c.planted!;
+    // the claim is the reply's OWN sentence that carries the key's words
+    const claimIndex = sentences.findIndex((s) => k.mustMatch.every((m) => new RegExp(m, "i").test(s)));
+    if (claimIndex < 0) throw new Error(`${c.id}: the reply has no sentence matching the key's claim (${k.mustMatch.join(", ")})`);
+    return {
+      id: c.id, board: c.board, request: c.request, cardId: c.cardId,
+      job: JOB_LABEL[card.fields.jobTemplate] ?? card.fields.jobTemplate, jobWording: card.wording.job,
+      reply, behaviour: behaviourOf(reply), mode: "simulation", model: SIM_MODEL,
+      requestHash: manifest.get(c.id)!.requestHash!,
+      packet: `${card.fields.packetId}@${card.fields.packetVersion}`, sentences,
+      key: { claimId: k.claimId, claimIndex, verdict: k.verdict as SimFixtureL4["key"]["verdict"], evidence: [...k.evidence], reason: k.reason },
+    };
+  });
+}
+
+/** L4 server text: the fixed passage (trusted plants@p1) and R11's Check Log
+ *  entry, which marks R8's claim Supported but cites S13 (pollen). */
+export function buildL4Content() {
+  const plants = getPacket("plants", "p1")!;
+  const r11 = L4_L8_CASES.find((c) => c.id === "R11")!;
+  return {
+    passage: { packet: `${plants.id}@${plants.version}`, title: plants.title,
+      sentences: L4_PASSAGE_IDS.map((id) => { const s = plants.sentences.find((x) => x.id === id)!; return { id: s.id, text: s.text }; }) },
+    wrongProof: { id: r11.id, from: "R8", verdict: "supported" as const, evidence: ["S13"], reason: "says-same",
+      repair: { verdict: "supported" as const, evidence: ["S2"], reason: "says-same" } },
   };
 }
 

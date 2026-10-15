@@ -5,10 +5,13 @@
  * quietly when the buddy is not set up on this server (any failed read). */
 import { useEffect, useState } from "react";
 import { apiReviewBuddyCheck, apiRoomBuddyChecks, type BuddyReviewMark, type RoomBuddyCheck } from "@/lib/api";
+import { CHECK_REASON_LABEL } from "@/lib/buddy/options";
 
+/** The lesson's own words, so the teacher and the child name verdicts the same
+ *  way ("In the notes" read as "mentioned", which a contradicted claim also is). */
 const VERDICT: Record<RoomBuddyCheck["verdict"], string> = {
-  supported: "In the notes",
-  contradicted: "The notes say the opposite",
+  supported: "Supported (a note says the same)",
+  contradicted: "Contradicted (a note says the opposite)",
   "not-in-notes": "Not in the notes",
 };
 const MARKS: { id: BuddyReviewMark; label: string }[] = [
@@ -69,8 +72,13 @@ export function BuddyChecksPanel({ roomId }: { roomId: string }) {
               {c.evidence.map((e) => <li key={e.id}><b>{e.id}</b> {e.text ?? "(note not found)"}</li>)}
             </ul>
           )}
+          {c.reasonId && c.reasonId in CHECK_REASON_LABEL && (
+            <div className="mt-1 text-[12px]" style={{ color: "var(--ctp-subtext0)" }}>
+              Why: {CHECK_REASON_LABEL[c.reasonId as keyof typeof CHECK_REASON_LABEL]}
+            </div>
+          )}
           {c.reason && !c.textRemoved && (
-            <div className="mt-1 text-[12px]" style={{ color: "var(--ctp-subtext0)" }}>Why: “{c.reason}”</div>
+            <div className="mt-1 text-[12px]" style={{ color: "var(--ctp-subtext0)" }}>In their words: “{c.reason}”</div>
           )}
           <div className="mt-3 flex flex-wrap items-center gap-2">
             {MARKS.map((m) => {

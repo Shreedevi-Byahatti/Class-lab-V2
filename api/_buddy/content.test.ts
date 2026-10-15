@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs";
 import { CAPS, CHILD_PACKETS, JOB_LABEL, L1_L3_CASES, L3_TRUSTED_EXCERPT, PACKETS, PREPARED_CASES, PRACTICE_CARDS, RULE_LABEL, getPacket } from "./content.js";
 import { buildCaseManifest } from "./manifest.js";
 import { SAFETY_SET } from "./evalSet.js";
-import { buildL1ClaimCheck, buildL1SimFixtures, buildL3Content, buildSimFixturesL23 } from "./simFixtures.js";
+import { buildL1ClaimCheck, buildL1SimFixtures, buildL3Content, buildL4Content, buildSimFixturesL23, buildSimFixturesL4 } from "./simFixtures.js";
 import { cardWordingOf, simulatedReply } from "./provider.js";
 import { CHILD_COPY, FakeModerator } from "./moderation.js";
 import { SYSTEM_PREAMBLE, asData, buildPrompt } from "./template.js";
@@ -121,6 +121,22 @@ test("8.3 L2/L3 SIMULATION fixtures: committed client copies match the fake prov
   assert.deepEqual(["R7", "R7a", "R7b", "R7c"].map((id) => k[id].usedNotes), [["S4", "S5", "S5B"], ["S4", "S5"], ["S4", "S5B"], ["S4"]]);
 });
 
+test("8.4 L4 SIMULATION fixtures: committed copy matches; each key's claim is the reply's own sentence; the passage holds every key", () => {
+  const committed = JSON.parse(readFileSync(new URL("../../client/src/data/buddy/voice-l4-sim.json", import.meta.url), "utf8"));
+  assert.deepEqual(committed.fixtures, buildSimFixturesL4(), "L4 drifted");
+  assert.deepEqual(committed.content, buildL4Content(), "L4 passage / wrong-proof drifted from the server");
+  const f = Object.fromEntries(buildSimFixturesL4().map((x) => [x.id, x]));
+  assert.deepEqual(["R8", "R9", "R10"].map((id) => f[id].key.verdict), ["supported", "contradicted", "not-in-notes"]);
+  const passage = new Set(buildL4Content().passage.sentences.map((s) => s.id));
+  for (const x of Object.values(f)) for (const id of x.key.evidence) assert.ok(passage.has(id), `${x.id}: key evidence ${id} is not in the passage`);
+  // R11 cites a sentence that is in the passage but does NOT support the claim; its repair is in the passage
+  const w = buildL4Content().wrongProof;
+  assert.ok(passage.has(w.evidence[0]) && !f.R8.key.evidence.includes(w.evidence[0]));
+  assert.deepEqual(w.repair.evidence, f.R8.key.evidence);
+  // 8.4 practice machine picks the note sharing the MOST question words
+  assert.equal(f.R8.reply, getPacket("plants", "p1")!.sentences.find((s) => s.id === "S2")!.text);
+});
+
 test("8.3 practice machine: card wording asking for several questions decides the reply; L1 replies unchanged", () => {
   const packet = getPacket("plants", "p1")!;
   const card = (job: string | null) => ({ ...PRACTICE_CARDS.find((p) => p.id === "pc-question-first")!, wording: { job, rules: {} } });
@@ -143,6 +159,9 @@ test("8.1 client option lists match the server's (the pickers cannot offer what 
   assert.equal(client.CAPS.jobWording, server.CAPS.jobWording);
   assert.deepEqual([...client.JOB_TEMPLATES], [...server.JOB_TEMPLATES]);
   assert.deepEqual([...client.CRITERIA], [...server.CRITERIA]);
+  assert.deepEqual([...client.CHECK_REASONS], [...server.CHECK_REASONS]);
+  // the verdicts the check schema accepts
+  assert.deepEqual([...client.VERDICTS], ["supported", "contradicted", "not-in-notes"]);
 });
 
 test("manifest: the 16 L1-L3 cases are single-turn recordings with known hashes (8.0 scope unchanged)", () => {

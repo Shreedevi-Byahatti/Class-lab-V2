@@ -56,6 +56,16 @@ export type ConflictLab = {
   odd?: string; wrong: string[]; audit?: string;
   runs: { choice: string; verdict?: "yes" | "no"; correct?: boolean }[];
 };
+/** L4 Claim checker entry: what the child picked, and whether each part
+ *  matched the curated key (prepared boards only). A wrong pick stays recorded. */
+export type ClaimCheck = { claim?: number; verdict?: string; evidence: string[]; reason?: string; checked?: boolean; correct?: boolean };
+/** L4 "Check Three Replies" (prepared, auto-checked against R8-R10's keys). */
+export type CheckThreeLab = { checks: Record<string, ClaimCheck>; wrong: string[] };
+/** L4 "The Wrong Proof" (prepared, R11): what is wrong, then the repair. */
+export type WrongProofLab = { spotted?: string; repair: ClaimCheck; wrong: string[]; resubmitted?: boolean };
+/** L4 "Check My Buddy" (owned): the run and the submitted check's id. The
+ *  check itself lives on the server (submitted for teacher review). */
+export type CheckMineLab = { conversationId?: string; buddyTurnId?: string; revision?: number; draft: ClaimCheck; submittedFactId?: string; noClaim?: boolean };
 type Store = { [key: string]: unknown };
 
 /** Scoped per student / room like saved quiz answers (lib/quizProgress.ts), so

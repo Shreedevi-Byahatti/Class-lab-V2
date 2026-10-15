@@ -41,6 +41,9 @@ export const canReachBuddy = (): boolean => isStudentSession();
 export const getBuddyState = () => call<BuddyServerState & { code?: string }>("GET", "/state");
 export const saveBuddyCard = (body: Record<string, unknown>) => call("POST", "/card", body);
 export const sendBuddyTurn = (body: Record<string, unknown>) => call("POST", "/turn", body);
+/** L4+: notes, checks and other facts. A check is always saved as submitted
+ *  for teacher review by the server, never auto-accepted. */
+export const saveBuddyFacts = (body: Record<string, unknown>) => call("POST", "/facts", body);
 
 /** One UUID per child action; a network retry reuses it (⟲R4). */
 export const newActionKey = (): string =>
