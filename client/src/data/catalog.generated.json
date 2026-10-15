@@ -1385,6 +1385,23 @@
       "memberships": []
     },
     {
+      "id": "voice-l3-context",
+      "title": "Lesson 3 · Give It Context",
+      "subtitle": "A classmate asks about the chapter, but the buddy was never given it. Pack the notes your buddy needs, keep private details out, and fix notes that disagree.",
+      "ageBand": "3-5",
+      "estimatedMinutes": 45,
+      "thumbnail": "/tiny/voice/voice-l3-not-given.jpg",
+      "stage": "trainer",
+      "sidebarMode": "stepFocus",
+      "status": "draft",
+      "taskCount": 9,
+      "concepts": [
+        "evaluating-claims",
+        "tokens-and-context"
+      ],
+      "memberships": []
+    },
+    {
       "id": "linear-plans-g8",
       "title": "Two Plans, One Choice",
       "subtitle": "Read a linear relationship four ways: story, table, graph and equation, then use it to choose.",
@@ -2726,6 +2743,11 @@
       "title": "Theoretical Probability",
       "category": "math",
       "level": "intermediate"
+    },
+    "tokens-and-context": {
+      "title": "Tokens & Context",
+      "category": "gen-ai",
+      "level": "basic"
     },
     "tool-calling": {
       "title": "Tool Calling",

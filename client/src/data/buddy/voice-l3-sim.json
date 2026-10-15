@@ -129,5 +129,154 @@
     ]
    }
   }
- ]
+ ],
+ "content": {
+  "packet": {
+   "id": "plants",
+   "version": "p1",
+   "title": "Parts of a plant",
+   "sentences": [
+    {
+     "id": "S1",
+     "text": "A plant's roots hold it firmly in the soil.",
+     "tags": [
+      "roots"
+     ]
+    },
+    {
+     "id": "S2",
+     "text": "Roots take in water and minerals from the soil.",
+     "tags": [
+      "roots",
+      "water"
+     ]
+    },
+    {
+     "id": "S3",
+     "text": "Tiny root hairs give the roots more surface to take in water.",
+     "tags": [
+      "roots",
+      "water"
+     ]
+    },
+    {
+     "id": "S4",
+     "text": "The stem holds the plant up and carries water from the roots to the leaves.",
+     "tags": [
+      "stem",
+      "water"
+     ]
+    },
+    {
+     "id": "S5",
+     "text": "Water moves up the stem through thin tubes called xylem.",
+     "tags": [
+      "stem",
+      "water"
+     ]
+    },
+    {
+     "id": "S6",
+     "text": "Leaves use sunlight, water and carbon dioxide from the air to make food for the plant.",
+     "tags": [
+      "leaves",
+      "food"
+     ]
+    },
+    {
+     "id": "S7",
+     "text": "Making food from sunlight in this way is called photosynthesis.",
+     "tags": [
+      "leaves",
+      "food"
+     ]
+    },
+    {
+     "id": "S8",
+     "text": "Leaves are green because they contain chlorophyll, which captures light.",
+     "tags": [
+      "leaves"
+     ]
+    },
+    {
+     "id": "S9",
+     "text": "Leaves have tiny openings called stomata that let gases in and out.",
+     "tags": [
+      "leaves"
+     ]
+    },
+    {
+     "id": "S10",
+     "text": "Plants lose water vapour through their leaves, and this is called transpiration.",
+     "tags": [
+      "leaves",
+      "water"
+     ]
+    },
+    {
+     "id": "S11",
+     "text": "Food made in the leaves travels to other parts of the plant through tubes called phloem.",
+     "tags": [
+      "stem",
+      "food"
+     ]
+    },
+    {
+     "id": "S12",
+     "text": "Many plants have flowers, which help them make seeds.",
+     "tags": [
+      "flowers",
+      "seeds"
+     ]
+    },
+    {
+     "id": "S13",
+     "text": "Pollen is often carried from flower to flower by insects or the wind.",
+     "tags": [
+      "flowers"
+     ]
+    },
+    {
+     "id": "S14",
+     "text": "A seed can start to grow when it has water, air and enough warmth.",
+     "tags": [
+      "seeds",
+      "water"
+     ]
+    },
+    {
+     "id": "S15",
+     "text": "Some plants, such as carrots, store food in their roots.",
+     "tags": [
+      "roots",
+      "food"
+     ]
+    }
+   ]
+  },
+  "conflict": {
+   "notes": [
+    {
+     "id": "S4",
+     "text": "The stem holds the plant up and carries water from the roots to the leaves.",
+     "planted": false
+    },
+    {
+     "id": "S5",
+     "text": "Water moves up the stem through thin tubes called xylem.",
+     "planted": false
+    },
+    {
+     "id": "S5B",
+     "text": "Water moves down the stem from the leaves to the roots.",
+     "planted": true
+    }
+   ],
+   "trusted": {
+    "sentenceId": "S5",
+    "text": "Water moves up the stem through thin tubes called xylem.",
+    "ref": "https://en.wikipedia.org/wiki/Xylem"
+   }
+  }
+ }
 }

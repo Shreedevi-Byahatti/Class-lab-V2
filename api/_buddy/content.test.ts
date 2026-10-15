@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs";
 import { CAPS, CHILD_PACKETS, JOB_LABEL, L1_L3_CASES, L3_TRUSTED_EXCERPT, PACKETS, PREPARED_CASES, PRACTICE_CARDS, RULE_LABEL, getPacket } from "./content.js";
 import { buildCaseManifest } from "./manifest.js";
 import { SAFETY_SET } from "./evalSet.js";
-import { buildL1ClaimCheck, buildL1SimFixtures, buildSimFixturesL23 } from "./simFixtures.js";
+import { buildL1ClaimCheck, buildL1SimFixtures, buildL3Content, buildSimFixturesL23 } from "./simFixtures.js";
 import { cardWordingOf, simulatedReply } from "./provider.js";
 import { CHILD_COPY, FakeModerator } from "./moderation.js";
 import { SYSTEM_PREAMBLE, asData, buildPrompt } from "./template.js";
@@ -106,7 +106,12 @@ test("8.3 L2/L3 SIMULATION fixtures: committed client copies match the fake prov
   for (const lesson of ["L2", "L3"] as const) {
     const committed = JSON.parse(readFileSync(new URL(`../../client/src/data/buddy/voice-${lesson.toLowerCase()}-sim.json`, import.meta.url), "utf8"));
     assert.deepEqual(committed.fixtures, buildSimFixturesL23(lesson), `${lesson} drifted`);
+    if (lesson === "L3") assert.deepEqual(committed.content, buildL3Content(), "L3 packet/conflict text drifted from the server");
   }
+  // L3's conflict: exactly one planted note, and the trusted excerpt is S5 (not the planted one)
+  const c = buildL3Content().conflict;
+  assert.deepEqual(c.notes.filter((n) => n.planted).map((n) => n.id), ["S5B"]);
+  assert.equal(c.trusted.sentenceId, "S5");
   const k = Object.fromEntries([...buildSimFixturesL23("L2"), ...buildSimFixturesL23("L3")].map((f) => [f.id, f.keys]));
   // L2 vague vs clear: the vague request fails both criteria, the clear one meets both
   assert.deepEqual([k.R4.oneQuestion, k.R4.onTopic, k.R5.oneQuestion, k.R5.onTopic], [false, false, true, true]);

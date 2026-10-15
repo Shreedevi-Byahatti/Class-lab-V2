@@ -38,6 +38,24 @@ export type SharpenLab = {
   testedRevision?: number; conversationId?: string; buddyTurnId?: string;
   judgments: Record<string, Judgment>; reason?: string; rolledBackTo?: number;
 };
+/** L3 "Pack the Notes" (owned): the focus and a reason per picked sentence.
+ *  The picks themselves are saved on the server as the card's sentence ids;
+ *  the reasons stay on this device in the preview (migration 024). */
+export type PackLab = { focus?: string; reasons: Record<string, string>; savedRevision?: number };
+/** L3 "In the Notes or Not?" (owned): one fresh chat per question kind, and
+ *  what the child marked in each reply. Kept on this device in the preview. */
+export type InOutRun = { conversationId: string; buddyTurnId: string; revision: number };
+export type InOutLab = {
+  runs: { covered?: InOutRun; missing?: InOutRun };
+  marks: { covered?: Record<string, string>; missing?: Record<string, string> };
+  wording?: string;
+};
+/** L3 "Two Notes Disagree" (prepared): the odd note found, every fix tried
+ *  and judged, and the audit note. */
+export type ConflictLab = {
+  odd?: string; wrong: string[]; audit?: string;
+  runs: { choice: string; verdict?: "yes" | "no"; correct?: boolean }[];
+};
 type Store = { [key: string]: unknown };
 
 /** Scoped per student / room like saved quiz answers (lib/quizProgress.ts), so

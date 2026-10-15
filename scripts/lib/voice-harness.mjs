@@ -26,8 +26,15 @@ export function freshStudents(root, file, count) {
 }
 
 export async function session(page, origin, token) {
+  // A refused sign-in shows the link-error card and never navigates. On
+  // 2026-10-15 that was the hello rate limit (120/IP/hour), which repeated
+  // runs from one machine reach: say so instead of a bare 30s timeout.
   await page.goto(`${origin}/play/${token}`, { waitUntil: "domcontentloaded" });
-  await page.waitForURL((u) => !u.pathname.startsWith("/play/"), { timeout: 30000 });
+  const refused = page.getByText(/This link doesn't work anymore/);
+  await Promise.race([
+    page.waitForURL((u) => !u.pathname.startsWith("/play/"), { timeout: 30000 }),
+    refused.waitFor({ timeout: 30000 }).then(() => { throw new Error("sign-in refused: /api/play/hello failed (often the 120/IP/hour limit; restart the local api with PLAY_HELLO_PER_IP_PER_HOUR raised)"); }),
+  ]);
   await page.waitForTimeout(800);
 }
 export async function openLesson(page, origin, lessonId) {
@@ -91,6 +98,9 @@ export function bind({ page, vp, touch, out, lessonId, lesson, check }) {
   };
   const board = async (id) => {
     await step(id);
+    // the story overlay can mount late (seen once in L3 run 3, after a lesson
+    // switch); clear it before tapping through to the board
+    await dismissStory(page);
     const train = page.getByRole("button", { name: /Train time/ }).first();
     if (await train.count()) await tap(train);
     await tid("buddy-stage").waitFor({ state: "visible", timeout: 10000 });

@@ -5,9 +5,10 @@
  * a retry reuses the SAME key and request (⟲R4), every refusal and failure
  * state has its own copy, and nothing is ever invented for a missing reply.
  * L1's Meet My Buddy keeps its own (reviewed) send logic. */
-import { useCallback, useRef, useState, type ReactNode } from "react";
-import { Phases } from "./HatchStage";
-import { newActionKey, sendBuddyTurn } from "@/lib/buddy/api";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { Choice, Note, Phases } from "./HatchStage";
+import { newActionKey, saveBuddyCard, sendBuddyTurn } from "@/lib/buddy/api";
+import { BUDDY_NAMES, CHILD_PACKETS, LEARNER_LEVELS, ROLES, ROLE_LABEL, type RoleId } from "@/lib/buddy/options";
 import { publishBuddyState, useBuddyState } from "@/lib/buddy/useBuddyState";
 import type { BuddyServerState, ServerCard } from "@/lib/buddy/mirror";
 
@@ -74,6 +75,15 @@ export function latestCard(s: BuddyServerState | null): ServerCard | undefined {
 }
 
 export type TurnNote = { tone: "info" | "ok" | "warn"; text: string; retry?: boolean; stop?: boolean };
+
+/** A turn's note, brought into view when it changes: the safety lines land
+ *  under the ask button, which can sit at the bottom edge of a long board
+ *  (the L3 play at 1366x768 showed the disclosure line half cut off). */
+export function TurnNoteView({ note, testId }: { note: TurnNote; testId: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => { ref.current?.scrollIntoView?.({ block: "nearest" }); }, [note.text]);
+  return <div ref={ref} data-testid={testId} data-tone={note.tone}><Note tone={note.tone}>{note.text}</Note></div>;
+}
 type Attempt = { key: string; message: string; conversationId: string | "new"; expectedHead: string | null; cardId: string };
 export type TurnDone = { conversationId: string; buddyTurnId: string; buddyText: string };
 
@@ -114,5 +124,61 @@ export function useBuddyTurn() {
 }
 
 /** A reply split into sentences, so a child can quote exactly one. */
-export const sentencesOf = (reply: string): string[] =>
-  (reply.match(/[^.?!]+[.?!]+/g) ?? [reply]).map((s) => s.trim()).filter(Boolean);
+export { sentencesOf } from "@/lib/buddy/sentences";
+
+/* ─── card saving, shared by the L3+ owned boards (batch 8.3) ──────────── */
+
+export type CardNote = { tone: "info" | "ok" | "warn"; text: string };
+export type CardBody = { fields: Record<string, unknown>; wording: { job: string | null; rules: Record<string, string> } };
+
+/** Save a card revision through the real route. "unchanged" mints nothing and
+ *  says so; a refusal (private details) shows its own line; a failure keeps
+ *  the child's choices. Returns the saved card, or null. */
+export function useCardSave() {
+  const { load, refresh } = useBuddyState();
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState<CardNote | null>(null);
+  const save = useCallback(async (basedOn: string | null, body: CardBody, okText: (rev: number) => string): Promise<ServerCard | null> => {
+    const state = load.kind === "ok" ? load.state : null;
+    if (!state) return null;
+    setBusy(true); setNote(null);
+    const r = await saveBuddyCard({ id: newActionKey(), basedOn, baseGeneration: state.generation, ...body });
+    setBusy(false);
+    const b = r.body as { status?: string; card?: ServerCard; message?: string } | null;
+    if ((r.status === 201 || r.status === 200) && b?.card) {
+      setNote(b.status === "unchanged" ? { tone: "info", text: `Nothing changed, so no new revision. Your card is still revision ${b.card.revision}.` } : { tone: "ok", text: okText(b.card.revision) });
+      await refresh();
+      return b.card;
+    }
+    if (r.status === 422 && b?.message) setNote({ tone: "warn", text: b.message });
+    else setNote({ tone: "warn", text: "The card was not saved. Your choices are still here. Try again." });
+    return null;
+  }, [load, refresh]);
+  return { save, busy, note, setNote };
+}
+
+/** "First, your Buddy Card": for a child who reaches a later lesson without
+ *  one (the M7 recovery pattern). Picks only, plants notes, ask-first. */
+export function FirstCardPanel({ prefix, busy, onSave }: { prefix: string; busy: boolean; onSave: (body: CardBody) => void }) {
+  const [name, setName] = useState<string | null>(null);
+  const [level, setLevel] = useState<3 | 4 | 5 | null>(null);
+  const [role, setRole] = useState<RoleId | null>(null);
+  const packet = CHILD_PACKETS[0];
+  return (
+    <section className="hb-panel" data-testid={`${prefix}-first-card`}>
+      <h3>First, your Buddy Card</h3>
+      <p className="hb-hint">You don't have a card yet (it is made in Lesson 1). Build it here first.</p>
+      <span className="hb-label">Buddy name</span>
+      <div className="hb-row vb-wrap">{BUDDY_NAMES.map((n) => <Choice key={n} label={n} selected={name === n} onClick={() => setName(n)} testId={`${prefix}-name-${n}`} />)}</div>
+      <span className="hb-label">The learner is in</span>
+      <div className="hb-row">{LEARNER_LEVELS.map((l) => <Choice key={l} label={`Grade ${l}`} selected={level === l} onClick={() => setLevel(l)} testId={`${prefix}-level-${l}`} />)}</div>
+      <span className="hb-label">The learner is</span>
+      <div className="hb-col">{ROLES.map((r) => <Choice key={r} label={ROLE_LABEL[r]} selected={role === r} onClick={() => setRole(r)} testId={`${prefix}-role-${r}`} />)}</div>
+      <button type="button" className="hb-btn is-primary" disabled={!name || !level || !role || busy} data-testid={`${prefix}-build`}
+        onClick={() => onSave({
+          fields: { name, learnerLevel: level, role, packetId: packet.id, packetVersion: packet.version, jobTemplate: "ask-first", criteria: [], sentenceIds: [...packet.l1Sentences], rules: {} },
+          wording: { job: null, rules: {} },
+        })}>Save my card</button>
+    </section>
+  );
+}

@@ -21,6 +21,9 @@ const env = {
   SUPABASE_URL: st.STAGING_SUPABASE_URL, SUPABASE_ANON_KEY: st.STAGING_SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY: st.STAGING_SUPABASE_SERVICE_ROLE_KEY,
   OPENAI_API_KEY: "", FAL_KEY: "", ANTHROPIC_API_KEY: "", RESEND_API_KEY: "",
   BUDDY_MODE: process.env.BUDDY_MODE ?? "simulation",
+  // repeated playtests from one machine reach the 120/IP/hour sign-in limit;
+  // a local run may raise it (never set on a deployed environment by this script)
+  ...(process.env.PLAY_HELLO_PER_IP_PER_HOUR ? { PLAY_HELLO_PER_IP_PER_HOUR: process.env.PLAY_HELLO_PER_IP_PER_HOUR } : {}),
   ...Object.fromEntries(Object.entries(process.env).filter(([k]) => k.startsWith("BUDDY_") && k !== "BUDDY_MODE")),
 };
 console.log(`[dev-api-staging] staging Supabase, BUDDY_MODE=${env.BUDDY_MODE}, port ${env.SERVER_PORT}, AI keys blank`);

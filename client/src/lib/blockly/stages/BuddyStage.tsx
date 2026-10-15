@@ -26,8 +26,9 @@ import { canReachBuddy, newActionKey, saveBuddyCard, sendBuddyTurn } from "@/lib
 import { publishBuddyState, useBuddyState } from "@/lib/buddy/useBuddyState";
 import type { BuddyServerState, ServerCard, ServerConversation } from "@/lib/buddy/mirror";
 // Shared pieces live in buddyParts.tsx (moved there unchanged in batch 8.3).
-import { BuddyFrame, Bubble, SimBadge, type BoardProps } from "./buddyParts";
+import { BuddyFrame, Bubble, SimBadge, TurnNoteView, type BoardProps } from "./buddyParts";
 import { ClashingAsks, SharpenMyBuddy, VagueVsClear } from "./BuddyBoardsL2";
+import { InTheNotesOrNot, PackTheNotes, TwoNotesDisagree } from "./BuddyBoardsL3";
 
 const NOOP = {} as StageHandlers;
 
@@ -453,7 +454,7 @@ function MyBuddy({ lessonId, report, onAdvance }: BoardProps) {
                   </div>
                 </>
               )}
-              {turnNote && <div data-testid="vb-my-turn-note" data-tone={turnNote.tone}><Note tone={turnNote.tone}>{turnNote.text}</Note></div>}
+              {turnNote && <TurnNoteView note={turnNote} testId="vb-my-turn-note" />}
               {stopped && <p className="hb-hint" data-testid="vb-my-stopped">The chat has stopped here.</p>}
             </section>
           )}
@@ -479,6 +480,9 @@ const BOARDS: Record<BuddyBoardId, (p: BoardProps) => JSX.Element> = {
   "vague-vs-clear": VagueVsClear,
   "clashing-asks": ClashingAsks,
   "my-request": SharpenMyBuddy,
+  "pack-notes": PackTheNotes,
+  "in-and-out": InTheNotesOrNot,
+  "conflict-notes": TwoNotesDisagree,
 };
 
 export const BuddyStage = forwardRef<MazeStageRef, BuddyStageProps>(function BuddyStage(

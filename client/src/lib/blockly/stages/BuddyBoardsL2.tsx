@@ -19,7 +19,7 @@ import {
 import { newActionKey, saveBuddyCard } from "@/lib/buddy/api";
 import { useBuddyState } from "@/lib/buddy/useBuddyState";
 import type { ServerCard } from "@/lib/buddy/mirror";
-import { BuddyFrame, Bubble, SimBadge, latestCard, sentencesOf, useBuddyTurn, type BoardProps, type TurnDone } from "./buddyParts";
+import { BuddyFrame, Bubble, SimBadge, TurnNoteView, latestCard, sentencesOf, useBuddyTurn, type BoardProps, type TurnDone } from "./buddyParts";
 
 type Fixture = (typeof SIM.fixtures)[number];
 const fx = (id: string): Fixture => SIM.fixtures.find((f) => f.id === id)!;
@@ -413,7 +413,7 @@ export function SharpenMyBuddy({ lessonId, taskId, report, onAdvance }: BoardPro
             <button type="button" className="hb-btn is-primary" disabled={!message.trim() || turn.sending} onClick={() => void ask()} data-testid="vb-sharpen-ask">{turn.sending ? "Waiting for the buddy…" : "Run the test"}</button>
             {turn.note?.retry && <button type="button" className="hb-btn" disabled={turn.sending} onClick={() => void retry()} data-testid="vb-sharpen-retry">Try again</button>}
           </div>
-          {turn.note && <div data-testid="vb-sharpen-turn-note"><Note tone={turn.note.tone}>{turn.note.text}</Note></div>}
+          {turn.note && <TurnNoteView note={turn.note} testId="vb-sharpen-turn-note" />}
           {learnerTurn && buddyTurn && (
             <div className="vb-run" data-testid="vb-sharpen-run">
               <Bubble who="learner">{learnerTurn.textRemoved ? <em>(text removed)</em> : learnerTurn.text}</Bubble>

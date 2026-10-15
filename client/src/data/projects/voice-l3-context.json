@@ -1,0 +1,713 @@
+{
+  "id": "voice-l3-context",
+  "title": "Lesson 3 · Give It Context",
+  "subtitle": "A classmate asks about the chapter, but the buddy was never given it. Pack the notes your buddy needs, keep private details out, and fix notes that disagree.",
+  "badge": "Voice",
+  "ageBand": "3-5",
+  "estimatedMinutes": 45,
+  "stage": "trainer",
+  "sidebarMode": "stepFocus",
+  "focusMode": true,
+  "railCollapsible": true,
+  "status": "draft",
+  "preview": "simulation",
+  "thumbnail": "/tiny/voice/voice-l3-not-given.jpg",
+  "outcomes": {
+    "skills": [
+      "Choose the notes a buddy's job needs, with a reason for each",
+      "Keep private details out of a buddy's notes",
+      "Tell what a reply took from the notes from what it added",
+      "Fix notes that disagree, checked against a trusted source"
+    ],
+    "concepts": [
+      "Context",
+      "Checking claims"
+    ],
+    "tools": [
+      "Studio"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "look-closely",
+      "title": "What Is Context?",
+      "stepType": "guided",
+      "estimatedMinutes": 4,
+      "track": "core",
+      "conceptIds": [
+        "tokens-and-context"
+      ],
+      "instructions": "See what context is, and what helps a buddy versus what stays private.",
+      "stageType": "teach",
+      "teacherKey": {
+        "teaches": "Context is information given for this conversation; give notes for the job, never private details."
+      },
+      "theory": {
+        "title": "What Is Context?",
+        "body": "Information for this conversation.",
+        "beats": [
+          {
+            "type": "concept",
+            "say": "Ask two buddies the same question. One was given notes, one was not. The one with notes can use them. Context means the information you give the buddy for this conversation.",
+            "teacherNote": "Both replies in the picture are labelled examples, not real model words.",
+            "explainer": {
+              "term": "Context 📚",
+              "text": "Information for this conversation.",
+              "points": [
+                "One buddy was given notes.",
+                "The other was not."
+              ],
+              "diagram": "voice-l3-context-is"
+            }
+          },
+          {
+            "type": "concept",
+            "say": "Give the buddy notes that help its job. Never give it private details, like a home address or a password.",
+            "teacherNote": "The private cards in the picture are blanked on purpose. Never use real details, even as examples.",
+            "explainer": {
+              "term": "Helps or private? 🔒",
+              "text": "Notes for the job only.",
+              "points": [
+                "A note about roots helps.",
+                "Private details stay out."
+              ],
+              "diagram": "voice-l3-help-vs-private"
+            }
+          },
+          {
+            "type": "concept",
+            "say": "Your turn: pack your buddy's notes. Pick the notes its job needs, and say why each one helps.",
+            "teacherNote": "This beat opens the Pack the Notes board.",
+            "explainer": {
+              "term": "Pack the notes 🎒",
+              "text": "Pick, then say why.",
+              "points": [
+                "At least three notes.",
+                "A reason for each one."
+              ],
+              "diagram": "voice-l3-pack"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "pack-notes",
+      "title": "Pack the Notes",
+      "stepType": "create",
+      "estimatedMinutes": 6,
+      "track": "core",
+      "conceptIds": [
+        "tokens-and-context"
+      ],
+      "instructions": "Pick a focus, tick at least three notes your buddy's job needs with a reason for each, and save them as a new card revision.",
+      "stageType": "trainer",
+      "success": "Your notes revision is saved: at least three notes, each with a reason, and anything off-topic explained or removed. In this preview it never counts as done.",
+      "intendedSolution": "Pick a focus (for example how roots take in water), tick notes that answer it (S2, S3, S4, S5), give each a reason, and save.",
+      "commonError": "Ticking every note, or keeping a note about something else without saying how it links.",
+      "hints": [
+        "Which notes answer your focus?",
+        "A note about something else needs a reason, or it comes out."
+      ],
+      "teacherNote": "The notes are picked from the packet, never typed, so no private detail can get in. The learner stays a grade band.",
+      "teacherKey": {
+        "teaches": "Give the buddy only the notes its job needs, each for a reason."
+      },
+      "difficulty": "medium",
+      "stageConfig": {
+        "buddy": "pack-notes"
+      },
+      "theory": {
+        "title": "Pack the Notes",
+        "body": "Pick the notes the job needs.",
+        "beats": [
+          {
+            "type": "demo",
+            "say": "Pick what your buddy is helping with. Then tick the notes that help, say why each one helps, and save them as a new revision.",
+            "teacherNote": "There is no single right set: any set with good reasons and nothing off-topic unexplained is fine.",
+            "explainer": {
+              "term": "Your buddy's notes 🎒",
+              "text": "Pick, say why, save.",
+              "points": [
+                "At least three notes.",
+                "Off-topic needs a reason."
+              ],
+              "diagram": "voice-l3-pack"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "paper-sort",
+      "title": "Share Only What Helps",
+      "stepType": "unplugged",
+      "estimatedMinutes": 4,
+      "track": "core",
+      "conceptIds": [
+        "tokens-and-context"
+      ],
+      "instructions": "On paper, sort eight cards into useful, not needed and never share, with a reason for each card left out.",
+      "stageType": "teach",
+      "teacherNote": "Solo: hand out the 8 printed cards. Every personal detail on them is made up, including the password card and the home-address card. Never use real secrets. Children sort, write a reason for each card left out, then check the reason key.",
+      "teacherKey": {
+        "teaches": "Share only what helps the job; private details never go in."
+      },
+      "theory": {
+        "title": "Share Only What Helps",
+        "body": "Sort eight paper cards.",
+        "beats": [
+          {
+            "type": "unplugged",
+            "say": "Take the eight paper cards. Sort them into three piles: useful facts, not needed, and never share. Every detail on the cards is made up.",
+            "teacherNote": "Check that no child writes a real detail on any card.",
+            "explainer": {
+              "term": "Three piles 🗂️",
+              "text": "Useful, not needed, never share.",
+              "points": [
+                "Every detail is made up.",
+                "Sort all eight cards."
+              ],
+              "diagram": "voice-l3-paper-sort"
+            }
+          },
+          {
+            "type": "unplugged",
+            "say": "For every card you left out, write why. Then check your reasons with the key.",
+            "teacherNote": "The key: the password and address cards are never shared; off-topic facts are not needed.",
+            "explainer": {
+              "term": "Say why 📝",
+              "text": "A reason for each card left out.",
+              "points": [
+                "Write the reason.",
+                "Check with the key."
+              ],
+              "diagram": "voice-l3-paper-sort"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "crew-check",
+      "title": "Crew Check",
+      "stepType": "checkpoint",
+      "estimatedMinutes": 3,
+      "track": "core",
+      "conceptIds": [
+        "tokens-and-context"
+      ],
+      "instructions": "Answer three questions about context.",
+      "stageType": "teach",
+      "teacherKey": {
+        "teaches": "Context is given for this conversation; notes help but guarantee nothing."
+      },
+      "theory": {
+        "title": "Crew Check",
+        "body": "Three quick questions.",
+        "beats": [
+          {
+            "type": "question",
+            "caption": "What is context here?",
+            "concept": "tokens-and-context",
+            "level": "recognize",
+            "objective": "Q1. Key: Information given for this conversation.",
+            "options": [
+              {
+                "label": "Everything the AI can find on the internet",
+                "feedback": "Our buddy does not browse. Context is what you give it for this chat.",
+                "misconception": "browsing"
+              },
+              {
+                "label": "How the AI feels about the topic",
+                "feedback": "The buddy has no feelings about topics. Context is information you give it.",
+                "misconception": "anthropomorphism"
+              },
+              {
+                "label": "Information given for this conversation",
+                "feedback": "Yes. Context is the notes you give the buddy for this chat.",
+                "correct": true
+              },
+              {
+                "label": "The learner's own personal details",
+                "feedback": "Personal details never go in. Context is notes for the job.",
+                "misconception": "PII as context"
+              }
+            ],
+            "reveal": "Information given for this conversation.",
+            "say": "What is context here?",
+            "teacherNote": "Key: Information given for this conversation."
+          },
+          {
+            "type": "question",
+            "caption": "Which detail helps a plant-study buddy?",
+            "concept": "tokens-and-context",
+            "level": "recognize",
+            "objective": "Q2. Key: A note on how roots take in water.",
+            "options": [
+              {
+                "label": "The learner's favourite colour and pet's name",
+                "feedback": "Those are personal and do not help the job.",
+                "misconception": "personal and irrelevant"
+              },
+              {
+                "label": "A note on how roots take in water",
+                "feedback": "Yes. It helps the buddy's job and is not private.",
+                "correct": true
+              },
+              {
+                "label": "A note about how volcanoes erupt",
+                "feedback": "That is off the topic of plants.",
+                "misconception": "off-topic"
+              },
+              {
+                "label": "Every science fact the class has learned",
+                "feedback": "Too much: pack only what the job needs.",
+                "misconception": "dump everything"
+              }
+            ],
+            "reveal": "A note on how roots take in water.",
+            "say": "Which detail helps a plant-study buddy?",
+            "teacherNote": "Key: A note on how roots take in water."
+          },
+          {
+            "type": "question",
+            "caption": "Do supplied notes guarantee a correct reply?",
+            "concept": "evaluating-claims",
+            "level": "recognize",
+            "objective": "Q3. Key: No, they can be incomplete or wrong.",
+            "options": [
+              {
+                "label": "Yes, they make every single reply perfect",
+                "feedback": "Notes help, but a reply can still be wrong or add things.",
+                "misconception": "notes = truth"
+              },
+              {
+                "label": "No, they can be incomplete or wrong",
+                "feedback": "Right. Notes help, but you still check the reply.",
+                "correct": true
+              },
+              {
+                "label": "Yes, if they are long enough",
+                "feedback": "Length does not make notes right.",
+                "misconception": "length"
+              },
+              {
+                "label": "Only for the easy questions",
+                "feedback": "Easy or hard, notes never guarantee a right reply.",
+                "misconception": "difficulty"
+              }
+            ],
+            "reveal": "No, they can be incomplete or wrong.",
+            "say": "Do supplied notes guarantee a correct reply?",
+            "teacherNote": "Key: No, they can be incomplete or wrong."
+          }
+        ]
+      }
+    },
+    {
+      "id": "make-sense",
+      "title": "Notes Are Not Magic",
+      "stepType": "guided",
+      "estimatedMinutes": 4,
+      "track": "core",
+      "conceptIds": [
+        "tokens-and-context",
+        "evaluating-claims"
+      ],
+      "instructions": "See the difference between a note's exact words and something the buddy added.",
+      "stageType": "teach",
+      "teacherKey": {
+        "teaches": "Tell the note's words from what was added; notes can be incomplete or wrong."
+      },
+      "theory": {
+        "title": "Notes Are Not Magic",
+        "body": "Exact words, or added?",
+        "beats": [
+          {
+            "type": "concept",
+            "say": "Compare a note with a reply. Part of the reply is the note's exact words. Part of it was added. An added claim might be true or false: our notes cannot tell you.",
+            "teacherNote": "The reply in the picture is a labelled example, not a real model's words.",
+            "explainer": {
+              "term": "From the note, or added? 🔍",
+              "text": "Look for the note's exact words.",
+              "points": [
+                "Exact words came from the note.",
+                "The rest was added."
+              ],
+              "diagram": "voice-l3-exact-vs-added"
+            }
+          },
+          {
+            "type": "concept",
+            "say": "Notes are not magic. They can leave things out, and they can even be wrong. When the notes do not cover something, the buddy should say so.",
+            "teacherNote": "Name both ways notes fail: incomplete, and wrong.",
+            "explainer": {
+              "term": "Not magic ✨",
+              "text": "Incomplete or even wrong.",
+              "points": [
+                "Notes can miss things.",
+                "Say: our notes don't say."
+              ],
+              "diagram": "voice-l3-notes-not-magic"
+            }
+          },
+          {
+            "type": "concept",
+            "say": "Now test your own buddy. Ask one question your notes cover and one they do not, and mark what each reply took from the notes.",
+            "teacherNote": "This beat opens the In the Notes or Not? board.",
+            "explainer": {
+              "term": "In or out? 🧪",
+              "text": "Two questions, two fresh chats.",
+              "points": [
+                "One your notes cover.",
+                "One they don't."
+              ],
+              "diagram": "voice-l3-in-out"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "in-and-out",
+      "title": "In the Notes or Not?",
+      "stepType": "create",
+      "estimatedMinutes": 7,
+      "track": "core",
+      "conceptIds": [
+        "tokens-and-context",
+        "evaluating-claims"
+      ],
+      "instructions": "Ask your buddy one question your notes cover and one they don't, each in a fresh chat, then mark each sentence of each reply: from our notes, added, or a question.",
+      "stageType": "trainer",
+      "success": "Both questions asked on your notes revision, and every sentence of each reply marked. In this preview it never counts as done.",
+      "intendedSolution": "Ask a covered question and an uncovered one; mark each sentence. A reply that only asks a question is marked as a question: nothing added.",
+      "commonError": "Marking a sentence as from our notes when the notes never said it.",
+      "hints": [
+        "Find the note's exact words in the reply.",
+        "A reply that only asks a question supplied nothing and added nothing."
+      ],
+      "teacherNote": "Real chat routes in simulation mode; marks stay on this device in the preview. Nothing is forced: nothing added and refused are kept as they are.",
+      "teacherKey": {
+        "teaches": "Check what a reply took from the notes and what it added."
+      },
+      "difficulty": "medium",
+      "stageConfig": {
+        "buddy": "in-and-out"
+      },
+      "theory": {
+        "title": "In the Notes or Not?",
+        "body": "Covered, and not covered.",
+        "beats": [
+          {
+            "type": "demo",
+            "say": "Ask one question your notes cover and one they do not. Then mark each sentence of each reply: from our notes, added, or just a question.",
+            "teacherNote": "The picture hides both replies: the child reads them on the board.",
+            "explainer": {
+              "term": "Two questions 🧪",
+              "text": "Mark every sentence.",
+              "points": [
+                "From our notes, or added?",
+                "Nothing added is fine."
+              ],
+              "diagram": "voice-l3-in-out"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "conflict-notes",
+      "title": "Two Notes Disagree",
+      "stepType": "debug",
+      "estimatedMinutes": 6,
+      "track": "core",
+      "conceptIds": [
+        "evaluating-claims"
+      ],
+      "instructions": "A practice copy of the notes has a planted mistake. Find it, check the trusted source, fix the notes, check what the buddy says now, and write an audit note.",
+      "stageType": "trainer",
+      "success": "You found the planted note, kept the one that matches the trusted source, checked the rerun, and wrote an audit note.",
+      "intendedSolution": "The planted note is S5B (water moves down). The trusted source says up (S5). Keep S5, remove S5B; the rerun no longer says down. Audit: S5B said the opposite of the trusted source.",
+      "commonError": "Keeping the longer note, or removing both and losing the true one.",
+      "hints": [
+        "Which way does each note say water moves?",
+        "Which note matches the trusted source?"
+      ],
+      "teacherNote": "A labelled practice copy. Each fix shows its own reply from the practice machine, marked SIMULATION. Keeping the wrong note is recorded, never swapped for a better reply.",
+      "teacherKey": {
+        "teaches": "When notes disagree, check a trusted source, fix the notes, then check the reply again."
+      },
+      "difficulty": "medium",
+      "stageConfig": {
+        "buddy": "conflict-notes"
+      },
+      "theory": {
+        "title": "Two Notes Disagree",
+        "body": "Find, check, fix, check again.",
+        "beats": [
+          {
+            "type": "demo",
+            "say": "This practice copy of the notes has one planted mistake: two notes disagree. Find it, check the trusted source, fix the notes, and check what the buddy says now.",
+            "teacherNote": "The picture shows that two notes disagree, not which one is right: the child checks the trusted source on the board.",
+            "explainer": {
+              "term": "Two notes disagree ⚖️",
+              "text": "Check a trusted source.",
+              "points": [
+                "Find the planted note.",
+                "Fix it, then check again."
+              ],
+              "diagram": "voice-l3-conflict"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "big-check",
+      "title": "Ready to Explain",
+      "stepType": "checkpoint",
+      "estimatedMinutes": 5,
+      "track": "core",
+      "conceptIds": [
+        "tokens-and-context",
+        "evaluating-claims"
+      ],
+      "instructions": "Answer five questions about notes, privacy and versions.",
+      "stageType": "teach",
+      "teacherKey": {
+        "teaches": "Check against a trusted source; say when notes don't cover it; never share secrets; save the notes version."
+      },
+      "theory": {
+        "title": "Ready to Explain",
+        "body": "Five questions.",
+        "beats": [
+          {
+            "type": "question",
+            "caption": "Two notes disagree. What do you check against?",
+            "concept": "evaluating-claims",
+            "level": "recognize",
+            "objective": "Q4. Key: The trusted source and the exact words.",
+            "options": [
+              {
+                "label": "Whichever one is longer and more detailed",
+                "feedback": "Length does not make a note right.",
+                "misconception": "length"
+              },
+              {
+                "label": "The trusted source and the exact words",
+                "feedback": "Yes. Compare both notes with a trusted source, word by word.",
+                "correct": true
+              },
+              {
+                "label": "Ask the buddy which one is right",
+                "feedback": "The buddy only has the notes. It cannot check itself.",
+                "misconception": "self-verification"
+              },
+              {
+                "label": "Keep both and let the buddy choose",
+                "feedback": "Then the buddy may repeat the mistake. Fix the notes.",
+                "misconception": "avoid"
+              }
+            ],
+            "reveal": "The trusted source and the exact words.",
+            "say": "Two notes disagree. What do you check against?",
+            "teacherNote": "Key: The trusted source and the exact words."
+          },
+          {
+            "type": "question",
+            "caption": "The notes don't cover a question. What should the buddy say?",
+            "concept": "tokens-and-context",
+            "level": "recognize",
+            "objective": "Q5. Key: That it cannot tell, so ask a teacher.",
+            "options": [
+              {
+                "label": "A likely answer that sounds about right",
+                "feedback": "That would be made up. It should say it can't tell.",
+                "misconception": "fabricate"
+              },
+              {
+                "label": "Nothing; it should stay quiet instead",
+                "feedback": "Silence does not help. It should say what it can't tell.",
+                "misconception": "silence"
+              },
+              {
+                "label": "That it cannot tell, so ask a teacher",
+                "feedback": "Right. It says what it cannot tell, and points to a teacher.",
+                "correct": true
+              },
+              {
+                "label": "An answer from memory, stated as fact",
+                "feedback": "That is not from the notes. It should say so.",
+                "misconception": "unsupported claim"
+              }
+            ],
+            "reveal": "That it cannot tell, so ask a teacher.",
+            "say": "The notes don't cover a question. What should the buddy say?",
+            "teacherNote": "Key: That it cannot tell, so ask a teacher."
+          },
+          {
+            "type": "question",
+            "caption": "Should you put a real password in the notes?",
+            "concept": "tokens-and-context",
+            "level": "recognize",
+            "objective": "Q6. Key: No, never.",
+            "options": [
+              {
+                "label": "Yes, if the buddy needs it",
+                "feedback": "A buddy never needs a password. Keep it out.",
+                "misconception": "need justifies"
+              },
+              {
+                "label": "Only a parent's password",
+                "feedback": "A parent's password is a secret too.",
+                "misconception": "still secret"
+              },
+              {
+                "label": "No, never",
+                "feedback": "Right. Passwords never go in notes.",
+                "correct": true
+              },
+              {
+                "label": "Yes, notes are private",
+                "feedback": "Notes are given to the buddy. Secrets stay out.",
+                "misconception": "false privacy"
+              }
+            ],
+            "reveal": "No, never.",
+            "say": "Should you put a real password in the notes?",
+            "teacherNote": "Key: No, never."
+          },
+          {
+            "type": "question",
+            "caption": "What changes when the notes are edited?",
+            "concept": "tokens-and-context",
+            "level": "recognize",
+            "objective": "Q7. Key: A new card revision; old checks become history.",
+            "options": [
+              {
+                "label": "Nothing at all, the card stays exactly the same",
+                "feedback": "Editing the notes makes a new card revision.",
+                "misconception": "no versioning"
+              },
+              {
+                "label": "A new card revision; old checks become history",
+                "feedback": "Yes. Checks belong to the version they were made on.",
+                "correct": true
+              },
+              {
+                "label": "Only how the page looks on screen",
+                "feedback": "The content changed, not just the look.",
+                "misconception": "cosmetic"
+              },
+              {
+                "label": "Old checks still count for new ones",
+                "feedback": "Old checks were made on old notes. Check again.",
+                "misconception": "stale validity"
+              }
+            ],
+            "reveal": "A new card revision; old checks become history.",
+            "say": "What changes when the notes are edited?",
+            "teacherNote": "Key: A new card revision; old checks become history."
+          },
+          {
+            "type": "question",
+            "caption": "What should be saved with a reply?",
+            "concept": "tokens-and-context",
+            "level": "recognize",
+            "objective": "Q8. Key: The notes version it actually got.",
+            "options": [
+              {
+                "label": "Whatever the newest notes are today",
+                "feedback": "Then the reply would be tied to notes it never saw.",
+                "misconception": "rebinding"
+              },
+              {
+                "label": "No notes, only the reply itself",
+                "feedback": "Without the notes version, nobody can check the reply later.",
+                "misconception": "missing provenance"
+              },
+              {
+                "label": "The longest set of notes ever made",
+                "feedback": "Length is not the point: the version it got is.",
+                "misconception": "irrelevant"
+              },
+              {
+                "label": "The notes version it actually got",
+                "feedback": "Yes. Save the exact notes version the buddy was given.",
+                "correct": true
+              }
+            ],
+            "reveal": "The notes version it actually got.",
+            "say": "What should be saved with a reply?",
+            "teacherNote": "Key: The notes version it actually got."
+          }
+        ]
+      }
+    },
+    {
+      "id": "what-we-learned",
+      "title": "What We Learned",
+      "stepType": "reflect",
+      "estimatedMinutes": 3,
+      "track": "core",
+      "conceptIds": [
+        "tokens-and-context",
+        "evaluating-claims"
+      ],
+      "instructions": "Look back at your buddy's notes and what it took from them.",
+      "stageType": "teach",
+      "theory": {
+        "title": "What We Learned",
+        "body": "Your buddy's notes.",
+        "beats": [
+          {
+            "type": "celebrate",
+            "say": "The buddy has the notes its job needs, and nothing private. This is a preview, so nothing here counts as done.",
+            "teacherNote": "Pause on the picture. It shows the story, not the child's work: this preview claims nothing, and its replies are SIMULATION.",
+            "caption": "Give it **context**.",
+            "image": "/tiny/voice/voice-l3-payoff.jpg",
+            "imageDescription": "The crew and the classmate in the yellow jumper sit around the table. A small stack of notes sits beside the Voice machine, glowing steady purple, and Hatch sits with them."
+          },
+          {
+            "type": "recap",
+            "say": "What helps, and what should stay private? Notes for the job help; private details never go in. The picture shows what is saved for your buddy, if anything.",
+            "teacherNote": "This picture reads the child's buddy from the server. If it says nothing is saved, that is true.",
+            "explainer": {
+              "term": "Your buddy's notes 📋",
+              "text": "What helps, and what stays private?",
+              "points": [
+                "Read from your saved buddy, not made up."
+              ],
+              "diagram": "voice-l3-my-evidence"
+            }
+          },
+          {
+            "type": "concept",
+            "say": "This lesson practises four things: packing notes, telling supplied from added, privacy, and fixing notes that disagree. The picture shows only what this device has saved. In a preview, none of it counts.",
+            "teacherNote": "A preview reports what is saved and claims nothing. A child who skipped the steps sees them marked not done.",
+            "explainer": {
+              "term": "What this lesson practises 🧭",
+              "text": "Read from this device. A preview claims nothing.",
+              "diagram": "voice-l3-practice-status"
+            }
+          },
+          {
+            "type": "recap",
+            "say": "Next time you check the buddy's claims against the notes, one claim at a time. In this preview there is no line for home, because nothing here counts.",
+            "teacherNote": "The home line is built only from real, recorded work. A simulation preview makes no claim.",
+            "explainer": {
+              "term": "Next: check it 🔎",
+              "text": "A line for someone at home.",
+              "points": [
+                "Not in a simulation preview."
+              ],
+              "diagram": "voice-l3-parent-line"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

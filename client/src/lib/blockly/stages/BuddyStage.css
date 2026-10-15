@@ -29,6 +29,12 @@
 .vb-notes b { color: #6d4bc4; margin-right: 6px; }
 .vb-crew-note { margin: 4px 0 8px; padding: 10px 12px; font-size: 15px; font-weight: 700; color: #4a3500;
   background: #fff7d6; border: 1px solid #f3d36b; border-radius: 4px; transform: rotate(-0.6deg); box-shadow: 0 2px 4px rgba(0, 0, 0, .08); }
+/* L3 Pack the Notes: a tickable source viewer */
+.vb-pick li { display: grid; gap: 6px; }
+.vb-pick li.is-on { background: #efe9ff; border-color: #b9a6f5; }
+.vb-tick { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+.vb-tick input { width: 20px; height: 20px; margin-top: 1px; accent-color: #6d4bc4; flex: none; }
+.vb-quote { margin: 4px 0; font-size: 14px; font-weight: 700; color: #2a2150; }
 .vb-run { margin-top: 10px; padding-top: 10px; border-top: 2px dashed #e2dbf3; }
 .vb-history { margin: 8px 0 0; padding-left: 20px; font-size: 13.5px; color: #4a4466; }
 .vb-wrap { flex-wrap: wrap; }

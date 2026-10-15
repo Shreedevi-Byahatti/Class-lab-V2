@@ -7,7 +7,7 @@
 // The committed copy lives in the client (`client/src/data/buddy/voice-l1-sim.json`);
 // content.test.ts fails if it drifts from what this function returns.
 import { SIM_MODEL } from "./config.js";
-import { JOB_LABEL, L1_CLAIM_CHECKS, L1_L3_CASES, L1_NOTES_IDS, PRACTICE_CARDS, getPacket } from "./content.js";
+import { JOB_LABEL, L1_CLAIM_CHECKS, L1_L3_CASES, L1_NOTES_IDS, L3_TRUSTED_EXCERPT, PRACTICE_CARDS, getPacket } from "./content.js";
 import { buildCaseManifest } from "./manifest.js";
 import { simulatedReply } from "./provider.js";
 import { buildPrompt } from "./template.js";
@@ -73,6 +73,23 @@ export function buildSimFixturesL23(lesson: "L2" | "L3"): SimFixtureL23[] {
     return { ...f, packet: `${card.fields.packetId}@${card.fields.packetVersion}`, sentenceIds: [...card.fields.sentenceIds],
       keys: replyKeys(f.reply, card.fields.packetId, card.fields.packetVersion) };
   });
+}
+
+/** L3 server text the boards show (never retyped on the client): the child's
+ *  packet with its topic tags (Pack the Notes), and the planted conflict with
+ *  the trusted excerpt (Two Notes Disagree: S5's reference line, A5 item 2). */
+export function buildL3Content() {
+  const plants = getPacket("plants", "p1")!;
+  const conflict = getPacket("plants-conflict", "p1")!;
+  const pick = (id: string) => { const s = conflict.sentences.find((x) => x.id === id)!; return { id: s.id, text: s.text, planted: s.tags.includes("planted-wrong") }; };
+  const trusted = plants.sentences.find((s) => s.id === L3_TRUSTED_EXCERPT.sentenceId)!;
+  return {
+    packet: { id: plants.id, version: plants.version, title: plants.title, sentences: plants.sentences.map((s) => ({ id: s.id, text: s.text, tags: [...s.tags] })) },
+    conflict: {
+      notes: ["S4", "S5", "S5B"].map(pick),
+      trusted: { sentenceId: trusted.id, text: trusted.text, ref: L3_TRUSTED_EXCERPT.ref },
+    },
+  };
 }
 
 function simFixturesFor(lesson: "L1" | "L2" | "L3"): SimFixture[] {

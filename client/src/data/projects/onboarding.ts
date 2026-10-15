@@ -28,6 +28,7 @@ import { BLIP_L8_SLIDES, BLIP_L8_CONCEPT_CHIPS } from "./blip-l8-ghost-map-slide
 import { BLIP_L9_SLIDES, BLIP_L9_CONCEPT_CHIPS } from "./blip-l9-drop-day-slides";
 import { VOICE_L1_SLIDES, VOICE_L1_CONCEPT_CHIPS } from "./voice-l1-hatchs-voice-slides";
 import { VOICE_L2_SLIDES, VOICE_L2_CONCEPT_CHIPS } from "./voice-l2-say-what-slides";
+import { VOICE_L3_SLIDES, VOICE_L3_CONCEPT_CHIPS } from "./voice-l3-context-slides";
 import { CANDY_SLIDES, CANDY_CONCEPT_CHIPS } from "./candy-shop-combos-slides";
 import { WORLDCUP_SLIDES, WORLDCUP_CONCEPT_CHIPS } from "./world-cup-penalties-slides";
 import { ARCHERY_SLIDES, ARCHERY_CHIPS } from "./archery-slides";
@@ -266,6 +267,16 @@ const VOICE_L2: Onboarding = {
   ctaLabel: "Find out 🔍",
 };
 
+// Module 8 L3 (batch 8.3): a developer-only simulation preview.
+const VOICE_L3: Onboarding = {
+  slides: VOICE_L3_SLIDES,
+  chips: VOICE_L3_CONCEPT_CHIPS,
+  titleEmoji: "🎒",
+  kicker: "Give the buddy the notes its job needs, and nothing private",
+  storyLabel: "Give It Context",
+  ctaLabel: "Find out 🔍",
+};
+
 const BLIP_L1: Onboarding = {
   slides: BLIP_L1_SLIDES,
   chips: BLIP_L1_CONCEPT_CHIPS,
@@ -426,6 +437,7 @@ export function getOnboarding(projectId: string): Onboarding | null {
   if (projectId === "blip-l1-hatch") return BLIP_L1;
   if (projectId === "voice-l1-hatchs-voice") return VOICE_L1;
   if (projectId === "voice-l2-say-what") return VOICE_L2;
+  if (projectId === "voice-l3-context") return VOICE_L3;
   if (projectId === "blip-l2-feed-it") return BLIP_L2;
   if (projectId === "blip-l3-train-test") return BLIP_L3;
   if (projectId === "blip-l4-new-eyes") return BLIP_L4;
