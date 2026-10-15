@@ -136,6 +136,8 @@ test("8.1 client option lists match the server's (the pickers cannot offer what 
   assert.deepEqual(client.CHILD_PACKETS.map((p) => `${p.id}@${p.version}`), [...server.CHILD_PACKETS]);
   assert.equal(client.CAPS.question, server.CAPS.question);
   assert.equal(client.CAPS.jobWording, server.CAPS.jobWording);
+  assert.deepEqual([...client.JOB_TEMPLATES], [...server.JOB_TEMPLATES]);
+  assert.deepEqual([...client.CRITERIA], [...server.CRITERIA]);
 });
 
 test("manifest: the 16 L1-L3 cases are single-turn recordings with known hashes (8.0 scope unchanged)", () => {

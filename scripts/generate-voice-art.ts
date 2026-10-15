@@ -32,7 +32,8 @@ const HATCH_REF = join(ROOT, "scripts", "art-refs", "hatch.jpg");
 const CREW_REF = join(ROOT, "scripts", "art-refs", "hatch-crew.jpg");
 const EDIT = "fal-ai/nano-banana-pro/edit";
 const PER_SHOT_USD = 0.15;
-const L1_BUDGET_USD = 1.0;
+/** Approved by Suneet 2026-10-14: $1.00 for L1 (spent $0.75), $4.00 for all of Module 8. */
+const BUDGET_USD = 4.0;
 const LEDGER = join(homedir(), "Downloads", "hatch-m8-8.2-evidence", "art-ledger.jsonl");
 const MAX_W = 1440, JPEG_Q = 80, WEBP_Q = 80;
 const DRY = process.argv.includes("--dry-run");
@@ -70,6 +71,15 @@ const SHOTS: Shot[] = [
     spec: `A bright classroom corner set up as a buddy station: a low table with Hatch, drawn EXACTLY as in Image 1 (no mouth), and the Voice machine beside it. ${SOCKETS}. ${VOICE}. The girl with straight brown hair holds up a large BLANK card with a few empty coloured boxes on it (no writing, no drawings in the boxes), thinking hard. Across the table sits a classmate who is NOT one of the crew: a younger girl with a short black bob haircut and a green cardigan, holding a small potted plant and looking puzzled. Friendly, purposeful` },
   { id: "voice-l1-question", refs: ["hatch", "crew"], for: "L1 slide 3 'How is a talking AI different from our picture model?' (story only; the comparison is a coded diagram)",
     spec: `A wooden table seen from the front. Hatch, drawn EXACTLY as in Image 1 (no mouth), sits in the middle. ${SOCKETS}. On the LEFT of the table, one white card with a child's crayon drawing of a rocket faces Hatch's glowing amber eyes. On the RIGHT stands the Voice machine. ${VOICE}; soft purple light ripples out of its speaker like sound. All three crew children stand behind the table looking from the card on the left to the speaker on the right, curious and wondering` },
+  // ── L2 "Say What You Need" (batch 8.3). The two classmates are NOT the crew.
+  { id: "voice-l2-two-classmates", refs: ["hatch", "crew"], for: "L2 slide 1 'Two classmates both ask for help. But they need different things.' + thumbnail",
+    spec: `A bright classroom corner set up as a buddy station: a low table with Hatch, drawn EXACTLY as in Image 1 (no mouth), and the Voice machine beside it. ${SOCKETS}. ${VOICE}. Two classmates who are NOT the crew stand at the table, each holding up one BLANK speech-bubble card (no writing): a younger girl with a short black bob haircut and a green cardigan, holding a small potted plant and looking lost; and a boy with short black curly hair in a yellow jumper, chin on his hand, looking bored. The girl with straight brown hair from the crew stands to one side, listening carefully` },
+  { id: "voice-l2-make-clear", refs: ["hatch", "crew"], for: "L2 slide 2 'You make the request clear. Who it is for, the topic, and what to do.'",
+    spec: `At the buddy station table, the girl with straight brown hair writes with a pencil on a large card that has exactly THREE empty boxes in a column: one purple, one green, one orange. The boxes are empty: no writing, no letters, no drawings. Hatch, drawn EXACTLY as in Image 1 (no mouth), sits beside her. ${SOCKETS}. ${VOICE}. The boy with messy brown hair peers over her shoulder, interested. Focused, purposeful` },
+  { id: "voice-l2-question", refs: ["hatch", "crew"], for: "L2 slide 3 'What makes a request useful?'",
+    spec: `A wooden table seen from the front with the Voice machine in the middle. ${VOICE}; soft purple light ripples out of its speaker. Hatch, drawn EXACTLY as in Image 1 (no mouth), sits beside it. ${SOCKETS}. ALL THREE crew children from Image 2 are in the picture, each exactly as in Image 2. The girl with LONG BRAIDS in the denim jacket holds up one big BLANK speech-bubble card (no writing) towards the machine. Beside her, the girl with straight shoulder-length hair in the cream and pink striped jumper, and the boy with messy hair in the striped jumper, lean in, wondering. Do not mix their hair and clothes. Curious` },
+  { id: "voice-l2-payoff", refs: ["hatch", "crew"], for: "L2 recap 'Juno's classmate got a request the buddy could follow.'",
+    spec: `Warm late-afternoon light at the buddy station. The younger girl with a short black bob haircut and a green cardigan (NOT one of the crew) smiles, holding her small potted plant, as the Voice machine's speaker glows softly. ${VOICE}. Hatch, drawn EXACTLY as in Image 1 (no mouth), sits on the table. ${SOCKETS}. The three crew children watch happily from beside the table. Calm, a request that worked` },
   { id: "voice-l1-payoff", refs: ["hatch", "crew"], for: "L1 recap 'The Voice socket is glowing. A study buddy needs a job, and you choose it.'",
     spec: `End of the day in the workshop, warm golden evening light. Hatch, drawn EXACTLY as in Image 1 (no mouth), sits on the workbench, relaxed. ${SOCKETS}, the purple one now steady and bright. ${VOICE}. Pinned on a cork board behind them is ONE blank card with a few empty coloured boxes (no writing). The three crew children sit together on stools around the bench, smiling and calm. Peaceful, a first step done` },
 ];
@@ -94,7 +104,7 @@ const kb = (p: string) => Math.round(statSync(p).size / 1024);
 async function main() {
   const shots = SHOTS.filter((s) => !ONLY || s.id === ONLY);
   const todo = shots.filter((s) => !existsSync(join(OUT, `${s.id}.jpg`)));
-  console.log(`Voice stills: ${shots.length} shot(s), ${todo.length} to make (~$${(todo.length * PER_SHOT_USD).toFixed(2)}); art spent so far $${spent().toFixed(2)} of $${L1_BUDGET_USD.toFixed(2)}`);
+  console.log(`Voice stills: ${shots.length} shot(s), ${todo.length} to make (~$${(todo.length * PER_SHOT_USD).toFixed(2)}); art spent so far $${spent().toFixed(2)} of $${BUDGET_USD.toFixed(2)}`);
   if (DRY) { for (const s of shots) console.log(`  ${s.id}  [${s.refs.join("+")}]  ${s.for}`); return; }
   const key = resolveFalKey();
   if (!key) { console.error("No usable FAL_KEY."); process.exit(1); }
@@ -104,7 +114,7 @@ async function main() {
   mkdirSync(dirname(LEDGER), { recursive: true });
   const failed: string[] = [];
   for (const s of todo) {
-    if (spent() + PER_SHOT_USD > L1_BUDGET_USD + 1e-9) { console.error(`STOP: ${s.id} would pass the $${L1_BUDGET_USD} L1 art budget`); process.exit(3); }
+    if (spent() + PER_SHOT_USD > BUDGET_USD + 1e-9) { console.error(`STOP: ${s.id} would pass the $${BUDGET_USD} Module 8 art budget`); process.exit(3); }
     const png = join(OUT, `${s.id}.png`), jpg = join(OUT, `${s.id}.jpg`), webp = join(OUT, `${s.id}.webp`);
     try {
       console.log(`[gen] ${s.id}`);

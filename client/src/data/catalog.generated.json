@@ -1367,6 +1367,24 @@
       "memberships": []
     },
     {
+      "id": "voice-l2-say-what",
+      "title": "Lesson 2 · Say What You Need",
+      "subtitle": "Two classmates both ask for help, but they need different things. Make a request clear, check replies against goals you chose first, and sharpen your own buddy.",
+      "ageBand": "3-5",
+      "estimatedMinutes": 45,
+      "thumbnail": "/tiny/voice/voice-l2-two-classmates.jpg",
+      "stage": "trainer",
+      "sidebarMode": "stepFocus",
+      "status": "draft",
+      "taskCount": 9,
+      "concepts": [
+        "model-vs-prompt",
+        "prompt-anatomy",
+        "system-prompt"
+      ],
+      "memberships": []
+    },
+    {
       "id": "linear-plans-g8",
       "title": "Two Plans, One Choice",
       "subtitle": "Read a linear relationship four ways: story, table, graph and equation, then use it to choose.",

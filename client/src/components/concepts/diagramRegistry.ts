@@ -20,6 +20,7 @@ import { LINEAR_DIAGRAMS } from "@/components/concepts/LinearDiagrams";
 import { BLIP_DIAGRAMS } from "@/components/concepts/BlipDiagrams";
 import { HATCH_DIAGRAMS } from "@/components/concepts/HatchDiagrams";
 import { VOICE_DIAGRAMS } from "@/components/concepts/VoiceDiagrams";
+import { VOICE_L2_DIAGRAMS } from "@/components/concepts/VoiceDiagramsL2";
 import { DOODLE_DIAGRAMS } from "@/components/concepts/DoodleDiagrams";
 import { DOODLE_STORY_DIAGRAMS } from "@/components/concepts/DoodleStoryDiagrams";
 import { TTM_DIAGRAMS } from "@/components/concepts/TtmDiagrams";
@@ -34,6 +35,7 @@ export const ALL_DIAGRAMS: Record<string, ComponentType<{ projectId?: string; ti
   ...BLIP_DIAGRAMS,
   ...HATCH_DIAGRAMS,
   ...VOICE_DIAGRAMS,
+  ...VOICE_L2_DIAGRAMS,
   ...DOODLE_DIAGRAMS,
   ...DOODLE_PICTURE_DIAGRAMS,
   ...DOODLE_COLLECTION_DIAGRAMS,

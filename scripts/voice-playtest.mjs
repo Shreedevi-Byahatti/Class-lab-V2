@@ -60,7 +60,9 @@ async function svgOverflowIn(page) {
     for (const svg of root.querySelectorAll("svg[viewBox]")) {
       const [, , vw] = svg.getAttribute("viewBox").split(/\s+/).map(Number);
       for (const t of svg.querySelectorAll("text")) {
-        const b = t.getBBox();
+        // on-screen box scaled to the viewBox: getBBox() ignores a parent transform
+        const sr = svg.getBoundingClientRect(), tr = t.getBoundingClientRect(), k = vw / sr.width;
+        const b = { x: (tr.left - sr.left) * k, width: tr.width * k };
         if (b.width && (b.x < -1 || b.x + b.width > vw + 1)) bad.push(`${(t.textContent ?? "").slice(0, 40)} (${Math.round(b.x)}..${Math.round(b.x + b.width)} of ${vw})`);
       }
     }

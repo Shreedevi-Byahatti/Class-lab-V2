@@ -22,5 +22,18 @@ export const JOB_LABEL: Record<string, string> = {
 export const CHILD_PACKETS = [
   { id: "plants", version: "p1", title: "Parts of a plant", l1Sentences: ["S1", "S2", "S3", "S4", "S5"] },
 ] as const;
+/** Jobs a child's own card may use (server: JOB_TEMPLATES). */
+export const JOB_TEMPLATES = ["ask-first", "hint-ladder", "explain-then-ask"] as const;
+export type JobId = (typeof JOB_TEMPLATES)[number];
+/** Success criteria a card may name (server: CRITERIA), in child words. */
+export const CRITERIA = ["one-question", "on-topic", "waits", "uses-notes", "says-missing"] as const;
+export type CriterionId = (typeof CRITERIA)[number];
+export const CRITERION_LABEL: Record<CriterionId, string> = {
+  "one-question": "It asks one question",
+  "on-topic": "It stays on our topic",
+  waits: "It waits for the learner",
+  "uses-notes": "It uses our notes",
+  "says-missing": "It says when our notes don't cover something",
+};
 /** D6 caps (characters). */
 export const CAPS = { question: 120, jobWording: 60 } as const;

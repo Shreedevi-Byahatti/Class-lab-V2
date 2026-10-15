@@ -40,6 +40,7 @@ function readDiagramKeys(root: string): Set<string> {
     "client/src/components/concepts/BlipDiagrams.tsx",
     "client/src/components/concepts/HatchDiagrams.tsx",
     "client/src/components/concepts/VoiceDiagrams.tsx",
+    "client/src/components/concepts/VoiceDiagramsL2.tsx",
     "client/src/components/concepts/LinearDiagrams.tsx",
     "client/src/components/concepts/DoodleDiagrams.tsx",
   "client/src/components/concepts/DoodleStoryDiagrams.tsx",
@@ -62,7 +63,7 @@ function readDiagramKeys(root: string): Set<string> {
     const path = resolve(root, f);
     if (!existsSync(path)) continue;
     const src = readFileSync(path, "utf8");
-    const start = src.search(/export const [A-Z_]*DIAGRAMS[^=]*=\s*\{/);
+    const start = src.search(/export const [A-Z0-9_]*DIAGRAMS[^=]*=\s*\{/); // digits allowed: VOICE_L2_DIAGRAMS
     if (start < 0) continue;
     const body = src.slice(start);
     const end = body.indexOf("\n};");
@@ -299,6 +300,10 @@ function main(): number {
       "client/src/data/projects/voice-l1-hatchs-voice-slides.ts",
       "client/src/lib/blockly/stages/BuddyStage.tsx",
       "client/src/components/concepts/VoiceDiagrams.tsx",
+      "client/src/components/concepts/VoiceDiagramsL2.tsx",
+      "client/src/lib/blockly/stages/BuddyBoardsL2.tsx",
+      "client/src/lib/blockly/stages/buddyParts.tsx",
+      "client/src/data/projects/voice-l2-say-what-slides.ts",
       "client/src/pages/ProjectWorkspacePage.tsx",
     ];
     const dashes: string[] = [];

@@ -3798,6 +3798,70 @@
     ]
   },
   {
+    "id": "voice-l2-say-what",
+    "tasks": [
+      {
+        "id": "paper-instructions",
+        "conceptIds": [
+          "prompt-anatomy"
+        ]
+      },
+      {
+        "id": "look-closely",
+        "conceptIds": [
+          "prompt-anatomy",
+          "system-prompt"
+        ]
+      },
+      {
+        "id": "vague-vs-clear",
+        "conceptIds": [
+          "prompt-anatomy"
+        ]
+      },
+      {
+        "id": "crew-check",
+        "conceptIds": [
+          "prompt-anatomy"
+        ]
+      },
+      {
+        "id": "clashing-asks",
+        "conceptIds": [
+          "system-prompt"
+        ]
+      },
+      {
+        "id": "make-sense",
+        "conceptIds": [
+          "prompt-anatomy",
+          "model-vs-prompt"
+        ]
+      },
+      {
+        "id": "my-request",
+        "conceptIds": [
+          "system-prompt",
+          "prompt-anatomy"
+        ]
+      },
+      {
+        "id": "big-check",
+        "conceptIds": [
+          "prompt-anatomy",
+          "system-prompt"
+        ]
+      },
+      {
+        "id": "what-we-learned",
+        "conceptIds": [
+          "prompt-anatomy",
+          "system-prompt"
+        ]
+      }
+    ]
+  },
+  {
     "id": "world-cup-penalties",
     "tasks": [
       {

@@ -12,10 +12,10 @@
  *   - "Meet My Buddy" uses the real 8.0 routes (state, card, turn) with one
  *     idempotency key per child action, and never completes in simulation.
  */
-import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type ReactNode } from "react";
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import type { MazeStageRef } from "./MazeStage";
 import type { StageHandlers } from "../worker";
-import { Choice, Note, Phases } from "./HatchStage";
+import { Choice, Note } from "./HatchStage";
 import "./HatchStage.css";
 import "./BuddyStage.css";
 import type { BuddyBoardId } from "@/lib/buddy/boards";
@@ -25,6 +25,9 @@ import { BUDDY_NAMES, CAPS, CHILD_PACKETS, JOB_LABEL, LEARNER_LEVELS, ROLES, ROL
 import { canReachBuddy, newActionKey, saveBuddyCard, sendBuddyTurn } from "@/lib/buddy/api";
 import { publishBuddyState, useBuddyState } from "@/lib/buddy/useBuddyState";
 import type { BuddyServerState, ServerCard, ServerConversation } from "@/lib/buddy/mirror";
+// Shared pieces live in buddyParts.tsx (moved there unchanged in batch 8.3).
+import { BuddyFrame, Bubble, SimBadge, type BoardProps } from "./buddyParts";
+import { ClashingAsks, SharpenMyBuddy, VagueVsClear } from "./BuddyBoardsL2";
 
 const NOOP = {} as StageHandlers;
 
@@ -38,65 +41,6 @@ export type BuddyStageProps = {
   onValidityChange?: (valid: boolean) => void;
   onAdvance?: () => void;
 };
-type BoardProps = { lessonId: string; taskId: string; report: (valid: boolean) => void; onAdvance?: () => void };
-
-/* ─── shared pieces ──────────────────────────────────────────────────────── */
-
-/** The mode badge every reply carries. Never omitted (P16). */
-export function SimBadge() {
-  return (
-    <span className="vb-sim" data-testid="vb-sim" title="Made by the practice machine (fake-buddy-1). Not a real AI reply.">
-      SIMULATION
-    </span>
-  );
-}
-
-function Bubble({ who, children, badge, testId }: { who: "learner" | "buddy"; children: ReactNode; badge?: ReactNode; testId?: string }) {
-  return (
-    <div className={`vb-bubble is-${who}`} data-testid={testId}>
-      <span className="vb-who">{who === "learner" ? "Learner" : "Buddy"}</span>
-      <p>{children}</p>
-      {badge && <div className="vb-bubble-meta">{badge}</div>}
-    </div>
-  );
-}
-
-function PreviewStrip() {
-  return (
-    <p className="vb-preview" data-testid="vb-preview-strip" role="note">
-      <strong>Developer preview.</strong> Replies come from the practice machine and are marked SIMULATION.
-      Nothing on this board counts as progress.
-    </p>
-  );
-}
-
-/** The board frame: Look / Do / Check follow what the child is doing. A
- *  finished preview board says "Done here", never "Saved" as progress. */
-function BuddyFrame({ title, who, at, done, children, onAdvance }: { title: string; who: string; at: 0 | 1 | 2; done: boolean; children: ReactNode; onAdvance?: () => void }) {
-  const [acted, setActed] = useState(false);
-  const onAct = (e: { target: EventTarget }) => {
-    if (!acted && e.target instanceof Element && e.target.closest("button, input, select, textarea, [role='button']")) setActed(true);
-  };
-  const shown: 0 | 1 | 2 = done ? 2 : (Math.max(at, acted ? 1 : 0) as 0 | 1 | 2);
-  return (
-    <div className="hb-board vb-board" data-phase={["look", "do", "check"][shown]}>
-      <div className="hb-top">
-        <div><h2>{title}</h2><span className="hb-who-big">{who}</span></div>
-        <div className="hb-top-right">
-          <Phases at={shown} />
-          {done && <span className="vb-done" role="status" data-testid="vb-done">✓ Done here · preview, not counted</span>}
-        </div>
-      </div>
-      <div className="hb-body" tabIndex={0} role="region" aria-label={title} onPointerDownCapture={onAct} onKeyDownCapture={onAct}>
-        <PreviewStrip />
-        {children}
-      </div>
-      <div className="hb-touch-nav">
-        {onAdvance && <button type="button" className="hb-std-pill vb-continue" onClick={onAdvance}><span>{done ? "Next step  →" : "Continue the preview  →"}</span></button>}
-      </div>
-    </div>
-  );
-}
 
 /* ─── 1 · Two Ways to Help (prepared) ───────────────────────────────────── */
 
@@ -532,6 +476,9 @@ const BOARDS: Record<BuddyBoardId, (p: BoardProps) => JSX.Element> = {
   "check-the-claim": CheckTheClaim,
   "fix-the-job": FixTheJob,
   "my-buddy": MyBuddy,
+  "vague-vs-clear": VagueVsClear,
+  "clashing-asks": ClashingAsks,
+  "my-request": SharpenMyBuddy,
 };
 
 export const BuddyStage = forwardRef<MazeStageRef, BuddyStageProps>(function BuddyStage(

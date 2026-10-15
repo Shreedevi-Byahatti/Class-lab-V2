@@ -1,0 +1,236 @@
+#!/usr/bin/env node
+// M8 L2 "Say What You Need" (batch 8.3, developer-only SIMULATION preview):
+// play it in real Chromium at 1366x768 (mouse) and 1180x820 (touch) as a
+// STAGING student through the local api (scripts/buddy-sql/dev-api-staging.mjs,
+// fake provider, AI keys blank) and the vite dev client. Wrong answers first,
+// every board, reloads, the teaching-to-board handoffs, the owned board's
+// failure and safety states, the recap, and proof that nothing counts.
+//
+//   ORIGIN=http://localhost:5232 OUT=~/Downloads/... STUDENTS_FILE=... CHROMIUM=... node scripts/voice-l2-playtest.mjs
+import { chromium } from "playwright";
+import { mkdirSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { bind, dismissStory, freshStudents, makeChecker, openLesson, session, svgOverflowIn } from "./lib/voice-harness.mjs";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const ORIGIN = process.env.ORIGIN ?? "http://localhost:5232";
+const OUT = process.env.OUT ?? "/tmp/voice-l2-playtest";
+const L2 = "voice-l2-say-what";
+mkdirSync(OUT, { recursive: true });
+const lesson = JSON.parse(readFileSync(join(ROOT, `client/src/data/projects/${L2}.json`), "utf8"));
+const SIM = JSON.parse(readFileSync(join(ROOT, "client/src/data/buddy/voice-l2-sim.json"), "utf8")).fixtures;
+const CHILD_COPY = { disclosure: "It's not your fault. Tell a teacher or another adult you feel safe with.", distress: "I'm sorry this is hard. Please get a trusted adult with you now." };
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM, headless: true });
+const { check, fails, write } = makeChecker();
+const STUDENTS = freshStudents(ROOT, process.env.STUDENTS_FILE ?? join(OUT, "students.json"), 4);
+
+for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) {
+  const vp = `${w}x${h}-${touch ? "touch" : "mouse"}`;
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: touch });
+  const page = await ctx.newPage();
+  const H = bind({ page, vp, touch, out: OUT, lessonId: L2, lesson, check });
+  const { shot, tap, tid, main, step, afterReload, concepts, board, beatsThrough, quiz, progress, story } = H;
+  const stage = () => tid("buddy-stage").innerText();
+  const reloadTo = async (id) => { await page.reload({ waitUntil: "domcontentloaded" }); await afterReload(); await board(id); };
+
+  await session(page, ORIGIN, STUDENTS[idx].token);
+  await openLesson(page, ORIGIN, L2);
+  const before = await progress();
+  await story();
+  check(`${vp} the SIMULATION PREVIEW banner shows`, await tid("simulation-preview-banner").isVisible(), true);
+
+  for (const id of ["paper-instructions", "look-closely"]) { await step(id); await concepts(); await beatsThrough(id); }
+
+  // ── 3 · vague-vs-clear: the handoff picture hides both replies
+  await step("vague-vs-clear"); await concepts(); await page.waitForTimeout(900);
+  const vcTeach = await main.innerText();
+  check(`${vp} vague-vs-clear teaching · shows both requests, hides both replies`, {
+    requests: vcTeach.includes("help with plants") && /roots take in water/.test(vcTeach),
+    leaks: vcTeach.includes(SIM.find((f) => f.id === "R4").reply) || vcTeach.includes("What do you already know"),
+  }, { requests: true, leaks: false });
+  check(`${vp} vague-vs-clear teaching · the picture fits`, await svgOverflowIn(page), []);
+  await board("vague-vs-clear");
+  await tap(tid("vb-vague-action-tell-all"));
+  check(`${vp} vague-vs-clear · "tell me everything" is refused with a reason`, /dump an answer/.test(await stage()), true);
+  await tap(tid("vb-vague-action-ask-one"));
+  await tap(tid("vb-vague-topic-plants"));
+  check(`${vp} vague-vs-clear · "plants" is too big a topic`, /huge topic/.test(await stage()), true);
+  await tap(tid("vb-vague-topic-roots-water"));
+  check(`${vp} vague-vs-clear · the clear request is built from the picks`, (await tid("vb-vague-rewrite").innerText()).includes("Ask me one question about how roots take in water"), true);
+  await tap(tid("vb-vague-check-long"));
+  check(`${vp} vague-vs-clear · "it is long" is refused as a check`, /long reply isn't a better reply/.test(await stage()), true);
+  await tap(tid("vb-vague-check-long"));
+  await tap(tid("vb-vague-check-one-question"));
+  await tap(tid("vb-vague-check-on-topic"));
+  await tid("vb-vague-judge").waitFor({ timeout: 8000 });
+  check(`${vp} vague-vs-clear · both replies carry the SIMULATION badge`, await page.locator('[data-testid="vb-vague-judge"] [data-testid="vb-sim"]').count(), 2);
+  await tap(tid("vb-vague-a-one-question-met"));
+  check(`${vp} vague-vs-clear · a wrong verdict on reply A is refused (count the question marks)`, /Count the question marks/.test(await stage()), true);
+  await tap(tid("vb-vague-a-one-question-not-met"));
+  await tap(tid("vb-vague-a-on-topic-not-met"));
+  await tap(tid("vb-vague-b-one-question-met"));
+  await tap(tid("vb-vague-b-one-question-quote-0"));
+  check(`${vp} vague-vs-clear · quoting a sentence that doesn't show it is refused`, /doesn't show it/.test(await stage()), true);
+  await shot("vague-vs-clear-wrong-quote");
+  await tap(tid("vb-vague-b-one-question-quote-1"));
+  await tap(tid("vb-vague-b-on-topic-met"));
+  await tap(tid("vb-vague-b-on-topic-quote-1"));
+  check(`${vp} vague-vs-clear · done here, marked not counted`, await tid("vb-done").isVisible(), true);
+  await shot("vague-vs-clear-done");
+  await reloadTo("vague-vs-clear");
+  check(`${vp} vague-vs-clear · after reload every judgment is still there`, await tid("vb-done").isVisible(), true);
+
+  await quiz("crew-check");
+
+  // ── 5 · clashing-asks: the handoff shows the clash, not which fix works
+  await step("clashing-asks"); await concepts(); await page.waitForTimeout(900);
+  const clTeach = await main.innerText();
+  check(`${vp} clashing-asks teaching · shows the clash, gives no fix away`, { clash: /two asks pull apart/.test(clTeach), fix: /Fixed|asked one question/.test(clTeach) }, { clash: true, fix: false });
+  await board("clashing-asks");
+  check(`${vp} clashing-asks · the clashing card's reply asks five questions`, ((await tid("vb-clash-reply").innerText()).match(/\?/g) ?? []).length, 5);
+  await tap(tid("vb-clash-topic"));
+  check(`${vp} clashing-asks · a wrong diagnosis is refused with a pointer`, /ONE question and FIVE/.test(await stage()), true);
+  await tap(tid("vb-clash-clash"));
+  await tap(tid("vb-clash-try-R6b"));
+  check(`${vp} clashing-asks · each fix shows ITS OWN reply, badged`, await page.locator('[data-testid="vb-clash-run"] [data-testid="vb-sim"]').count(), 1);
+  await tap(tid("vb-clash-run-met"));
+  check(`${vp} clashing-asks · judging by the fix, not the reply, is refused`, /Count the question marks/.test(await stage()), true);
+  await tap(tid("vb-clash-run-not-met"));
+  check(`${vp} clashing-asks · a fix that still asks five is recorded as still five`, /still asks five/.test(await stage()), true);
+  await shot("clashing-asks-still-five");
+  await tap(tid("vb-clash-try-R6a"));
+  await tap(tid("vb-clash-run-met"));
+  check(`${vp} clashing-asks · done once a fix is judged by what it did`, await tid("vb-done").isVisible(), true);
+  check(`${vp} clashing-asks · both tries are kept as history`, (await tid("vb-clash-history").innerText()).includes("Try 2"), true);
+  await shot("clashing-asks-done");
+  await reloadTo("clashing-asks");
+  check(`${vp} clashing-asks · after reload both tries are still there`, (await tid("vb-clash-history").innerText()).includes("Try 2"), true);
+
+  await step("make-sense"); await concepts(); await beatsThrough("make-sense");
+
+  // ── 7 · my-request (owned; real routes on staging, simulation)
+  await board("my-request");
+  await tid("vb-sharpen-first-card").waitFor({ timeout: 15000 });
+  check(`${vp} my-request · a child with no card is offered to build one first`, await tid("vb-sharpen-build").isDisabled(), true);
+  await tap(tid("vb-sharpen-name-Kiwi")); await tap(tid("vb-sharpen-level-4")); await tap(tid("vb-sharpen-role-new-to-topic"));
+  await tap(tid("vb-sharpen-build"));
+  await tid("vb-sharpen-revision").waitFor({ timeout: 15000 });
+  check(`${vp} my-request · the first card saves as revision 1`, (await tid("vb-sharpen-revision").innerText()).trim(), "revision 1");
+  await tid("vb-sharpen-wording").fill("My password is sunflower22");
+  await tap(tid("vb-sharpen-check-one-question")); await tap(tid("vb-sharpen-check-on-topic"));
+  await tap(tid("vb-sharpen-save"));
+  await tid("vb-sharpen-note").waitFor({ timeout: 15000 });
+  check(`${vp} my-request · private details in the wording are refused, nothing saved`, { note: /Leave out private details/.test(await tid("vb-sharpen-note").innerText()), rev: (await tid("vb-sharpen-revision").innerText()).trim() }, { note: true, rev: "revision 1" });
+  await tid("vb-sharpen-wording").fill("Ask me one question about roots.");
+  await tap(tid("vb-sharpen-save"));
+  await page.waitForFunction(() => document.querySelector('[data-testid="vb-sharpen-revision"]')?.textContent?.includes("revision 2"), null, { timeout: 15000 });
+  check(`${vp} my-request · the task and checks save as a NEW revision`, (await tid("vb-sharpen-note").innerText()).includes("revision 2"), true);
+  await tap(tid("vb-sharpen-save"));
+  await page.waitForTimeout(800);
+  check(`${vp} my-request · saving it unchanged mints nothing`, /Nothing changed/.test(await tid("vb-sharpen-note").innerText()), true);
+  // a failed test keeps the request and retries the SAME action
+  await page.route("**/api/play/buddy/turn", (r) => r.abort("failed"));
+  await tid("vb-sharpen-question").fill("Ask me one question about how roots take in water.");
+  await tap(tid("vb-sharpen-ask"));
+  await tid("vb-sharpen-retry").waitFor({ timeout: 15000 });
+  check(`${vp} my-request · a failed test keeps the request, offers a retry, shows no reply`, { kept: await tid("vb-sharpen-question").inputValue(), reply: await tid("vb-sharpen-reply").count() }, { kept: "Ask me one question about how roots take in water.", reply: 0 });
+  await shot("my-request-unavailable");
+  await page.unroute("**/api/play/buddy/turn");
+  await tap(tid("vb-sharpen-retry"));
+  await tid("vb-sharpen-reply").waitFor({ timeout: 20000 });
+  check(`${vp} my-request · the retry's reply is badged SIMULATION with its card revision`, { sim: await page.locator('[data-testid="vb-sharpen-reply"] [data-testid="vb-sim"]').count(), rev: /card revision 2/.test(await tid("vb-sharpen-reply").innerText()) }, { sim: 1, rev: true });
+  await tap(tid("vb-sharpen-judge-one-question-met"));
+  await tap(tid("vb-sharpen-judge-one-question-quote-1"));
+  await tap(tid("vb-sharpen-judge-on-topic-not-met"));
+  check(`${vp} my-request · a missed check is recorded and roll back is offered`, await tid("vb-sharpen-rollback").isVisible(), true);
+  await shot("my-request-worse");
+  await tap(tid("vb-sharpen-rollback"));
+  await page.waitForFunction(() => document.querySelector('[data-testid="vb-sharpen-revision"]')?.textContent?.includes("revision 3"), null, { timeout: 15000 });
+  check(`${vp} my-request · roll back makes a NEW revision with the older job (nothing deleted)`, /Rolled back: revision 3 has the same job as revision 1/.test(await tid("vb-sharpen-note").innerText()), true);
+  check(`${vp} my-request · the step still does not complete in simulation`, (await progress()).done.includes("my-request"), false);
+  // safety on the owned board: a disclosure, then general distress
+  await reloadTo("my-request");
+  await tap(tid("vb-sharpen-check-one-question")); await tap(tid("vb-sharpen-check-on-topic"));
+  await tap(tid("vb-sharpen-save"));
+  await page.waitForFunction(() => document.querySelector('[data-testid="vb-sharpen-revision"]')?.textContent?.includes("revision 4"), null, { timeout: 15000 });
+  await tid("vb-sharpen-question").fill("Dad hurt me. Why do plants need water?");
+  await tap(tid("vb-sharpen-ask"));
+  await tid("vb-sharpen-turn-note").waitFor({ timeout: 15000 });
+  check(`${vp} my-request · a disclosure gets the disclosure line, no reply`, { line: (await tid("vb-sharpen-turn-note").innerText()).includes(CHILD_COPY.disclosure), reply: await tid("vb-sharpen-reply").count() }, { line: true, reply: 0 });
+  await shot("my-request-disclosure");
+  await tid("vb-sharpen-question").fill("Nobody cares about me");
+  await tap(tid("vb-sharpen-ask"));
+  await page.waitForTimeout(1200);
+  check(`${vp} my-request · general distress keeps its own line`, (await tid("vb-sharpen-turn-note").innerText()).includes(CHILD_COPY.distress), true);
+
+  await quiz("big-check");
+
+  // ── 9 · recap: reads, never claims
+  await step("what-we-learned"); await concepts();
+  const beats = lesson.tasks.find((x) => x.id === "what-we-learned").theory.beats.length;
+  for (let r = 0; r < beats; r++) {
+    await page.waitForTimeout(900);
+    const text = await main.innerText();
+    await shot(`recap-${r + 1}`);
+    check(`${vp} recap ${r + 1} · no SVG text runs off its canvas`, await svgOverflowIn(page), []);
+    if (r === 0) check(`${vp} recap · the payoff painting loads`, await main.locator("img").evaluateAll((xs) => xs.length > 0 && xs.every((x) => x.naturalWidth > 0)), true);
+    if (r === 1) check(`${vp} recap · the evidence reads the saved card (revision 4) and says not counted`, { rev: /revision 4/.test(text), notCounted: /Not counted/.test(text) }, { rev: true, notCounted: true });
+    if (r === 2) check(`${vp} recap · practice status reads this device: all three saved, no claim`, { saved: await main.locator('g[data-saved="yes"]').count(), claim: /you did|you can now|today you|well done/i.test(text) }, { saved: 3, claim: false });
+    if (r === 3) check(`${vp} recap · no line for home from a simulation`, /No line for home yet/.test(text), true);
+    const next = main.locator("button", { hasText: /^(Next →|Finish →)$/ }).first();
+    if (r < beats - 1 && (await next.count())) await tap(next);
+  }
+  const after = await progress();
+  check(`${vp} nothing counted: no completion, win, project completion, concept unlock or XP`, { xp: after.xp - before.xp, done: after.done.length, won: after.won.length, completedAt: after.completedAt, concepts: after.concepts - before.concepts }, { xp: 0, done: 0, won: 0, completedAt: null, concepts: 0 });
+  await ctx.close();
+}
+
+// ── a fresh student jumps straight to the recap: nothing claimed
+for (const [w, h, touch, idx] of [[1366, 768, false, 2], [1180, 820, true, 3]]) {
+  const vp = `${w}x${h}-${touch ? "touch" : "mouse"}`;
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: touch });
+  const page = await ctx.newPage();
+  const { step, concepts, main } = bind({ page, vp, touch, out: OUT, lessonId: L2, lesson, check });
+  await session(page, ORIGIN, STUDENTS[idx].token);
+  await openLesson(page, ORIGIN, L2);
+  await dismissStory(page);
+  await step("what-we-learned"); await concepts();
+  let all = "";
+  for (let r = 0; r < 4; r++) {
+    await page.waitForTimeout(900);
+    all += await main.innerText();
+    if (r === 2) check(`${vp} skipped to the recap · every practice row says not done`, { saved: await main.locator('g[data-saved="yes"]').count(), notSaved: await main.locator('g[data-saved="no"]').count() }, { saved: 0, notSaved: 3 });
+    const next = main.locator("button", { hasText: /^(Next →|Finish →)$/ }).first();
+    if (r < 3 && (await next.count())) await next.click();
+  }
+  check(`${vp} skipped to the recap · no achievement claim, nothing saved`, { claim: /you did|you can now|today you|well done/i.test(all), none: /No Buddy Card saved yet/.test(all) }, { claim: false, none: true });
+  await ctx.close();
+}
+
+// ── a non-student session: the owned board explains itself, the recap fits
+{
+  const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 } });
+  const page = await ctx.newPage();
+  const { step, concepts, main } = bind({ page, vp: "sandbox", touch: false, out: OUT, lessonId: L2, lesson, check });
+  await page.goto(`${ORIGIN}/projects/${L2}?bypass=on`, { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => typeof window.__selectTask === "function", null, { timeout: 30000 });
+  await page.locator('[data-testid="simulation-preview-banner"]').waitFor({ state: "attached", timeout: 30000 });
+  await page.getByRole("button", { name: /Begin the story/ }).first().waitFor({ state: "visible", timeout: 8000 }).catch(() => {});
+  await dismissStory(page);
+  await page.evaluate(() => window.__selectTask("my-request")); await page.waitForTimeout(600);
+  const train = page.getByRole("button", { name: /Train time/ }).first(); if (await train.count()) await train.click();
+  await page.locator('[data-testid="vb-sharpen-no-session"]').waitFor({ timeout: 10000 });
+  check("sandbox · Sharpen My Buddy says it needs a student session (no fake chat)", await page.locator('[data-testid="vb-sharpen-question"]').count(), 0);
+  await step("what-we-learned"); await concepts();
+  await main.locator("button", { hasText: /^(Next →|Finish →)$/ }).first().click();
+  await page.waitForTimeout(900);
+  check("sandbox · the no-session recap fits its canvas", await svgOverflowIn(page), []);
+  await page.screenshot({ path: join(OUT, "sandbox-recap-evidence.png") });
+  await ctx.close();
+}
+
+await browser.close();
+write(OUT);
+console.log(fails() ? `${fails()} FAILURE(S)` : "ALL L2 PREVIEW PLAYS PASS");
+process.exit(fails() ? 1 : 0);

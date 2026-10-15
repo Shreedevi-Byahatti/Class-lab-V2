@@ -103,3 +103,97 @@ For each lesson:
 - the gates: `validate:lessons` with the lesson in the simulation-previews
   quality cohort, typecheck, API and client tests, and the build;
 - a contact-sheet review by eye, then a Codex review request.
+
+## L2 "Say What You Need": built and played (2026-10-15)
+
+**What exists:**
+- `client/src/data/projects/voice-l2-say-what.json`: 9 steps, 42 minutes.
+  1. Draw Something? (unplugged)
+  2. Learner, Topic, Action (4 beats)
+  3. **Vague or Clear?** (prepared board)
+  4. Crew Check (Q1-3)
+  5. **Two Asks That Clash** (prepared board, the debug step)
+  6. Same Start, Fair Test (3 beats)
+  7. **Sharpen My Buddy** (owned board, real routes)
+  8. Ready to Explain (Q4-8)
+  9. A recap that reads the server and the device and claims nothing.
+- Story slides `voice-l2-say-what-slides.ts`, with 4 paintings (one repainted:
+  the first version mixed Juno's hair with Bo's jacket).
+- 13 coded teaching pictures (`VoiceDiagramsL2.tsx`).
+- The boards (`BuddyBoardsL2.tsx`) and the shared board pieces
+  (`buddyParts.tsx`, moved unchanged from L1's file).
+- L2 is in `SIMULATION_PREVIEW_LESSONS`, so it is enrolled in all five
+  quality gates.
+- Art spend: $1.50 of the $4.00 Module 8 budget.
+
+**Found by playing it, and fixed:**
+- **Retry bug.** On Sharpen My Buddy, "Try again" after a failed test
+  dropped the reply it got. A retry now records its reply exactly like a
+  first try.
+- **Picture gave the task away.** Beat 1 of the paper step showed card 2,
+  which the teacher holds back. Beat 1 now shows only card 1
+  (`voice-l2-draw-card-1`).
+- **Measurement error in the harness.** It used `getBBox()`, which ignores a
+  parent transform, so a translated label falsely read as off-canvas. It now
+  measures on-screen boxes. A negative control flagged a deliberately
+  over-long line at 10-199 on a 100-wide canvas, and the translated label
+  read 25-81 (fits).
+- **Validator blind spot.** It could not see a registry whose name contains a
+  digit (`VOICE_L2_DIAGRAMS`), so L2's pictures read as missing. The pattern
+  now allows digits.
+- **Pacing gate.** L2 was 43% hands-on. Vague or Clear? (rewrite, two
+  checks, four quoted judgments) now has 7 minutes and Learner, Topic, Action
+  has 4. These are estimates until a timed pilot.
+
+**Played:** `scripts/voice-l2-playtest.mjs`, sharing helpers with
+`scripts/lib/voice-harness.mjs`. **154/154 on three runs** at 1366×768
+(mouse) and 1180×820 (touch), as staging students through the local API
+(simulation, AI keys blank). It covers:
+- every story slide and beat, with every picture measured to fit;
+- the two handoffs: Vague or Clear?'s picture hides both replies, and Two
+  Asks That Clash's shows the clash without giving a fix away;
+- wrong actions, topics, checks, verdicts and quotes on each board, then the
+  right ones, with a reload after each board;
+- a fix that still asks five is recorded as still five, and history is kept;
+- Sharpen My Buddy:
+  - a child with no card builds one first;
+  - private details in the wording are refused and nothing is saved;
+  - the task saves as a new revision, and an unchanged save mints nothing;
+  - a network failure keeps the request and the retry reuses the same key;
+  - the reply is badged with its card revision;
+  - a missed check offers roll back, and roll back saves a NEW revision with
+    the older job;
+  - a disclosure gets the disclosure line, and general distress gets its own
+    line;
+  - the step never completes;
+- both quizzes, wrong first;
+- the recap reads revision 4 and claims nothing;
+- a fresh student who skips to the recap sees every row not done;
+- a session with no student explains itself;
+- **nothing counted**: XP +0, no completions, wins or concept unlocks.
+
+L1 replayed after the refactor: **152/152** (unchanged).
+
+**Reviewed by eye:** contact sheets at both sizes
+(`~/Downloads/hatch-m8-8.3-evidence/l2-contact-*`).
+
+**Gates:** typecheck, `validate:lessons` (65 projects, all quality gates),
+API 160/160, client 269/269, the ESM import check and the build all pass.
+
+**Not done:**
+- L2 judgments live on the device only (migration 024 comes before L4);
+- L2's recordings (R4-R6c) wait for the packet review;
+- not learner-ready.
+
+### Codex review request (L2)
+
+Please review L2 at the commit that adds this section:
+- **Honesty:** the replies are generated (`voice-l2-sim.json`, drift-tested);
+  the practice machine's new wording rule; no picture gives a board's answer
+  away; the recap claims nothing.
+- **The boards' judging:** a verdict must match the reply's computed key; a
+  "met" needs a quote that shows it; roll back mints a new revision.
+- **The owned board:** the retry fix, the safety lines and the routes.
+- **The harness change:** on-screen measuring, and the validator's
+  digit-in-name fix.
+- **Pacing and step types, and the four paintings against their words.**

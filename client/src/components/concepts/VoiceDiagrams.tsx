@@ -25,7 +25,7 @@ const AMBER = "#ea580c";
 const SIM_CHECK = SIM_DATA.claimCheck;
 
 /** Split text into lines of at most `max` characters, on spaces. */
-function wrap(text: string, max: number): string[] {
+export function wrap(text: string, max: number): string[] {
   const out: string[] = [];
   let line = "";
   for (const w of text.split(/\s+/)) {
@@ -36,7 +36,7 @@ function wrap(text: string, max: number): string[] {
 }
 
 /** A speech bubble. Learner = violet (left tail), buddy = teal (right tail). */
-function Bub({ x, y, w, lines, who, fs = 12.5, strike }: { x: number; y: number; w: number; lines: string[]; who: "learner" | "buddy"; fs?: number; strike?: boolean }) {
+export function Bub({ x, y, w, lines, who, fs = 12.5, strike }: { x: number; y: number; w: number; lines: string[]; who: "learner" | "buddy"; fs?: number; strike?: boolean }) {
   const h = 14 + lines.length * fs * 1.3;
   const stroke = who === "learner" ? "#b9a6f5" : "#7fd3c5";
   const fill = who === "learner" ? "#f5f0ff" : TEAL_BG;
@@ -52,7 +52,7 @@ function Bub({ x, y, w, lines, who, fs = 12.5, strike }: { x: number; y: number;
 }
 
 /** The study buddy: a small card avatar with a speech mark. Never Hatch. */
-function Buddy({ x, y, s = 1, tone = TEAL, label }: { x: number; y: number; s?: number; tone?: string; label?: string }) {
+export function Buddy({ x, y, s = 1, tone = TEAL, label }: { x: number; y: number; s?: number; tone?: string; label?: string }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`}>
       <rect x={0} y={0} width={46} height={54} rx={9} fill={PAPER} stroke={tone} strokeWidth={2.6} />
@@ -66,7 +66,7 @@ function Buddy({ x, y, s = 1, tone = TEAL, label }: { x: number; y: number; s?: 
 }
 
 /** A Buddy Card: the job slot is what the child writes. */
-function JobCard({ x, y, w = 196, job, tone = BLOCK_PURPLE, title = "BUDDY CARD", broken }: { x: number; y: number; w?: number; job: string; tone?: string; title?: string; broken?: boolean }) {
+export function JobCard({ x, y, w = 196, job, tone = BLOCK_PURPLE, title = "BUDDY CARD", broken }: { x: number; y: number; w?: number; job: string; tone?: string; title?: string; broken?: boolean }) {
   const lines = wrap(job, Math.floor((w - 20) / 6.6));
   const h = 46 + lines.length * 15;
   return (
@@ -458,7 +458,7 @@ function PracticeStatus({ projectId }: { projectId?: string }) {
 }
 
 /** The plan's parent line. A simulation preview makes NO claim for home. */
-function ParentLinePreview() {
+export function ParentLinePreview() {
   return (
     <D h={130}>
       <rect x={14} y={14} width={472} height={92} rx={14} fill="#faf8ff" stroke={EDGE} strokeWidth={2} />

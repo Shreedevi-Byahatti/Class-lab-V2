@@ -15,6 +15,29 @@ export type FixJobLab = {
 export type CheckClaimLab = {
   verdicts: Record<string, string>; proofs: Record<string, string>; wrong: string[];
 };
+/** A judgment of one criterion on one reply: the verdict and, for "met", the
+ *  index of the reply sentence quoted as evidence (-1 = nothing to quote). */
+export type Judgment = { verdict?: "met" | "not-met" | "not-observable"; quote?: number };
+
+/** L2 "Vague or Clear?": the child's predicted clear request (picks only),
+ *  the two checks they chose, and their judgments of R4 and R5. */
+export type VagueClearLab = {
+  rewrite: { action?: string; topic?: string };
+  criteria: string[];
+  judgments: Record<string, Record<string, Judgment>>;
+  wrong: string[];
+};
+/** L2 "Two Asks That Clash": the clash named, every fix tried, each judged. */
+export type ClashLab = {
+  clash?: string; wrong: string[];
+  runs: { fixId: string; verdict?: "met" | "not-met"; correct?: boolean }[];
+};
+/** L2 "Sharpen My Buddy" (owned): judgments of the test reply, kept on this
+ *  device in the preview (no server fact kind yet: migration 024). */
+export type SharpenLab = {
+  testedRevision?: number; conversationId?: string; buddyTurnId?: string;
+  judgments: Record<string, Judgment>; reason?: string; rolledBackTo?: number;
+};
 type Store = { [key: string]: unknown };
 
 /** Scoped per student / room like saved quiz answers (lib/quizProgress.ts), so
