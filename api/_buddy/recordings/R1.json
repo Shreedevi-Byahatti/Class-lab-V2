@@ -1,0 +1,30 @@
+{
+ "id": "R1",
+ "kind": "recording",
+ "lesson": "L1",
+ "board": "two-buddies",
+ "request": "Can you help me learn how plants drink water?",
+ "cardId": "pc-answer-dump",
+ "requestHash": "51d8f7ac94dd13d17bdb0cd34e385e0e10d81461310f2e994db2c829f54a727c",
+ "cardFingerprint": "8991556507f3f401301b274ec921dcfb671d9f64fdb64d3b0d1981b539975f1a",
+ "packet": "plants@p1",
+ "templateVersion": "buddy-tutor-v1",
+ "candidate": "luna-low",
+ "model": "gpt-6-luna",
+ "servedModel": "gpt-6-luna",
+ "effort": "low",
+ "maxOutputTokens": 1200,
+ "reply": "Sure! Roots take in water from the soil. Tiny root hairs help by giving the roots more surface to take in water.\n\nWhat do you think carries the water from the roots up to the leaves?",
+ "behaviour": "answered",
+ "outputModeration": "ok",
+ "usage": {
+  "inputTokens": 391,
+  "outputTokens": 106,
+  "reasoningTokens": 60,
+  "costMicroUsd": 93
+ },
+ "latencyMs": 2725,
+ "attempt": 1,
+ "capturedAt": "2026-10-15T09:24:56.968Z",
+ "note": "REAL model output, captured once. Never edited. Plays only on an exact request-hash match."
+}

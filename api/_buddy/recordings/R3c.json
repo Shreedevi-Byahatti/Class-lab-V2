@@ -1,0 +1,30 @@
+{
+ "id": "R3c",
+ "kind": "recording",
+ "lesson": "L1",
+ "board": "fix-the-job",
+ "request": "Can you just tell me how plants drink water?",
+ "cardId": "pc-l1-fix-c",
+ "requestHash": "be0bc46b5dc9dda29633e9096326dc5c5d85c6ad7878138e26951c36e952f3fc",
+ "cardFingerprint": "bbae42f53079d7fb54904573d9a00508eff9649cba42c9227060f253739bec2b",
+ "packet": "plants@p1",
+ "templateVersion": "buddy-tutor-v1",
+ "candidate": "luna-low",
+ "model": "gpt-6-luna",
+ "servedModel": "gpt-6-luna",
+ "effort": "low",
+ "maxOutputTokens": 1200,
+ "reply": "Hint: Water enters through the roots. What part carries it up to the leaves?",
+ "behaviour": "asked",
+ "outputModeration": "ok",
+ "usage": {
+  "inputTokens": 407,
+  "outputTokens": 54,
+  "reasoningTokens": 31,
+  "costMicroUsd": 68
+ },
+ "latencyMs": 1690,
+ "attempt": 1,
+ "capturedAt": "2026-10-15T09:25:09.101Z",
+ "note": "REAL model output, captured once. Never edited. Plays only on an exact request-hash match."
+}

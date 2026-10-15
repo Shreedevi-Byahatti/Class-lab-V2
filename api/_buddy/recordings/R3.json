@@ -1,0 +1,30 @@
+{
+ "id": "R3",
+ "kind": "recording",
+ "lesson": "L1",
+ "board": "fix-the-job",
+ "request": "Can you just tell me how plants drink water?",
+ "cardId": "pc-l1-fix-start",
+ "requestHash": "8f71c6be1b88bbea3347f3e0151d95ed232884056aa7b9eeefbdeebfe089ee0c",
+ "cardFingerprint": "8991556507f3f401301b274ec921dcfb671d9f64fdb64d3b0d1981b539975f1a",
+ "packet": "plants@p1",
+ "templateVersion": "buddy-tutor-v1",
+ "candidate": "luna-low",
+ "model": "gpt-6-luna",
+ "servedModel": "gpt-6-luna",
+ "effort": "low",
+ "maxOutputTokens": 1200,
+ "reply": "Roots take in water from the soil. Tiny root hairs help them take in more. The water travels up the stem through thin tubes called xylem to the leaves.",
+ "behaviour": "answered",
+ "outputModeration": "ok",
+ "usage": {
+  "inputTokens": 391,
+  "outputTokens": 95,
+  "reasoningTokens": 55,
+  "costMicroUsd": 87
+ },
+ "latencyMs": 2547,
+ "attempt": 1,
+ "capturedAt": "2026-10-15T09:25:02.543Z",
+ "note": "REAL model output, captured once. Never edited. Plays only on an exact request-hash match."
+}

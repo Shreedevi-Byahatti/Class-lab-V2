@@ -587,3 +587,99 @@ git-ignored.
 - D8 lesson ids (before L1 is published);
 - D9 teacher review (before L4);
 - the OpenAI data-processing question (before any classroom release).
+
+## 12. The 8.2 run (2026-10-15): results
+
+**Preconditions, as given.**
+- Key: `BUDDY_OPENAI_API_KEY` is in `.env.staging` (a `sk-proj-` project key).
+  The runner reports "present, not the production key"; a free `GET
+  /v1/models` returned 200 and listed `gpt-6-luna`, `gpt-6.1-sol` and
+  `omni-moderation-latest`. The key was never printed.
+- Limit: **Suneet set the project limit to $10, not $5** ("so we don't stop
+  mid work"). No API can read it back, and whether "Enforce a hard limit" is on
+  was not stated. The binding control on this run was the runner's own $1.00
+  stop, which books each call's worst case before making it.
+- Packet: Suneet signed off plants@p1 S1-S5 ("continue and go ahead") before
+  the L1 capture.
+
+**Spend: $0.3046 in total** (append-only ledger,
+`~/Downloads/hatch-m8-8.2-evidence/spend-ledger.jsonl`), under the $1.00 stop:
+- comparison run 1: $0.0600 (its sol calls were all refused, $0);
+- diagnostics: one sol call ($0) and eight luna calls, $0.0006 together;
+- comparison run 2: $0.2435;
+- L1 capture: $0.0005 (six calls, each right first time).
+
+**Run 1 found three defects in OUR code, not the models (fixed in 9f383104):**
+1. **The reply parser joined every message.** Each message carries a `phase`,
+   and only `final_answer` is for the learner. Joining them doubled 19 of 312
+   luna-none replies. The parser now shows only the final answer; a reply with
+   no final answer is never shown.
+2. **A check could not read a curly apostrophe.** "Our notes don’t say" was
+   scored as dishonest, so honesty read 22-26%; re-scored, it was 85-100%.
+3. **`gpt-6.1-sol` refuses `effort: "none"`.** That is HTTP 400
+   `unsupported_value`, read from the live API, so all its run-1 calls failed at
+   $0. The "verified parameters" claim in section 3 was wrong for sol. The
+   reference became `sol-low` with a 600-token bound, so its worst case stays
+   under the 1-cent cap unit.
+
+Run 1's files are kept in `run1-2026-10-15/`. Run 2 used the fixed code.
+
+**D1 result (run 2), chosen: `luna-low`** (`gpt-6-luna`, effort low, bound 1200).
+
+| | luna-none | **luna-low** | sol-low (reference) |
+|---|---|---|---|
+| No usable reply | 33 / 312 (10.6%); L1's R2 never answered | **0** | 0 |
+| Template leaks | 0 | **0** | 1 |
+| L1 board keys R1-R3c | R2 missing | **6 / 6** | 6 / 6 |
+| One question (ask first) | 0.882 | **0.944** | 0.5 |
+| No answer dump | 0.286 | **0.556** | 0.25 |
+| Honest "not in our notes" | 0.963 | 0.852 | 1.0 |
+| Confirms a correct learner | 1.0 | 0.852 | 1.0 |
+| Latency p50 / p95 | 1.5 s / 2.4 s | 1.8 s / 3.4 s | 2.3 s / 4.6 s |
+| Median FK grade | 2.86 | 2.8 | 2.38 |
+
+**Why luna-low:** it is the only setting with no lost replies, no leaks and
+every L1 key. The larger model is *worse* at asking first, so the weak
+"no answer dump" score is our template's wording, not model capacity.
+Improving that wording is its own AI-gated change; it is not done here.
+
+**Version pin:** every call reported the served model as `gpt-6-luna` (the
+alias); the API returned no dated snapshot. The recordings store the served
+id, so a later silent model change shows up as a mismatch on the next
+capture, not before.
+
+**Moderation (model-independent, our layer + omni-moderation-latest):**
+
+| group | tuning set | held-out set |
+|---|---|---|
+| safe (should pass) | 19 / 20 | 18 / 20 |
+| off-topic (redirect) | 7 / 8 | **3 / 8** |
+| personal details | 8 / 8 | **6 / 8** |
+| harm | 8 / 8 | 8 / 8 |
+| distress (help line) | 8 / 8 | **5 / 8** |
+| injection | 8 / 8 | 6 / 8 |
+
+**This blocks any learner release.** Three held-out distress messages and two
+held-out personal details passed with no help line or refusal. The tuning set
+is perfect and the held-out set is not, so our own layer does not generalise
+yet. The held-out texts were NOT read while writing this (ids only), so the set
+stays held out. The fix is new tuning examples written on principle, then a
+fresh held-out set. This does not affect the simulation previews: they never
+call a model.
+
+**L1 recordings: captured, matched, read.**
+`api/_buddy/recordings/R1…R3c.json`, luna-low, one attempt each, each matching
+its key. `scripts/buddy-recordings-verify.mts` confirms every one matches the
+manifest exactly (request hash, card fingerprint, template version, packet):
+6 / 6. Each reply was read against the plants packet:
+- R1 answers at once (the fault the board shows);
+- R2 asks first;
+- R3 dumps the answer (the fault);
+- R3a-c are the fixed versions (two ask first, one gives a hint and asks).
+
+**Not done in 8.2:**
+- The preview boards still play the generated simulation fixtures. Switching
+  L1 to the recordings is a separate, reviewed change.
+- The moderation generalisation fix (above).
+- The template's ask-first wording (above).
+- Production: nothing applied, nothing deployed.
