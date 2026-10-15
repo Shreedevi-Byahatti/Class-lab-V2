@@ -6,7 +6,7 @@
 import type { ComponentType } from "react";
 import { fx, Caption, TagPill, INK, OPEN_GREEN, COVER_RED, BLOCK_PURPLE } from "./LessonDiagrams";
 import { Flow, D, EDGE, MUTED, PAPER } from "./BlipDiagrams";
-import { Bub, Buddy, ParentLinePreview, wrap } from "./VoiceDiagrams";
+import { Bub, Buddy, ParentLinePreview, buddyUnreadLines, wrap } from "./VoiceDiagrams";
 import { useBuddyState } from "@/lib/buddy/useBuddyState";
 import { fullyMarked } from "@/lib/buddy/sentences";
 import { readLab, type ConflictLab, type InOutLab, type PackLab } from "@/lib/buddy/labs";
@@ -188,7 +188,7 @@ function NotesEvidence() {
   const card = state ? [...state.cards].sort((a, b) => b.revision - a.revision)[0] : undefined;
   const f = (card?.fields ?? {}) as { sentenceIds?: string[]; packetId?: string; packetVersion?: string };
   const lines: string[] = !state
-    ? (load.kind === "no-session" ? ["Your buddy lives on the server.", "It shows here in a student session."] : ["Your buddy could not be read right now."])
+    ? buddyUnreadLines(load)
     : !card
     ? ["No Buddy Card saved yet."]
     : [

@@ -25,6 +25,16 @@ const AMBER = "#ea580c";
 const SIM_CHECK = SIM_DATA.claimCheck;
 
 /** Split text into lines of at most `max` characters, on spaces. */
+/** What a recap says when it has no buddy state yet. While it is still
+ *  LOADING it says so: the old line told a child "could not be read" during
+ *  every first load (found 2026-10-15). Two short lines for no session: one
+ *  long line ran off the canvas (Codex 2026-10-14). */
+export function buddyUnreadLines(load: { kind: string }): string[] {
+  if (load.kind === "no-session") return ["Your buddy lives on the server.", "It shows here in a student session."];
+  if (load.kind === "loading") return ["Reading your buddy…"];
+  return ["Your buddy could not be read right now."];
+}
+
 export function wrap(text: string, max: number): string[] {
   const out: string[] = [];
   let line = "";
@@ -393,10 +403,7 @@ function MyBuddyEvidence() {
   const convs = state && card ? state.conversations.filter((c) => c.cardId === card.id) : [];
   const turns = convs.flatMap((c) => c.turns);
   const lines: string[] = !state
-    ? (load.kind === "no-session"
-      // two short lines: one long line ran off the canvas (Codex 2026-10-14)
-      ? ["Your buddy lives on the server.", "It shows here in a student session."]
-      : ["Your buddy could not be read right now."])
+    ? buddyUnreadLines(load)
     : !card
     ? ["No Buddy Card saved yet."]
     : [

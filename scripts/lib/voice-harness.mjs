@@ -43,6 +43,9 @@ export async function openLesson(page, origin, lessonId) {
   await page.locator('[data-testid="simulation-preview-banner"]').waitFor({ state: "attached", timeout: 30000 });
   await page.getByRole("button", { name: /Begin the story/ }).first().waitFor({ state: "visible", timeout: 8000 }).catch(() => {});
 }
+/** A recap that reads the buddy says "Reading your buddy…" until it has; wait
+ *  for that before reading its text (the L2 replay raced it, 2026-10-15). */
+export const settled = (page) => page.waitForFunction(() => !(document.querySelector("main")?.textContent ?? "").includes("Reading your buddy"), null, { timeout: 15000 }).catch(() => {});
 export async function dismissStory(page) {
   const skip = page.getByText(/skip story/i).first();
   if (await skip.isVisible().catch(() => false)) await skip.click();
@@ -167,5 +170,5 @@ export function bind({ page, vp, touch, out, lessonId, lesson, check }) {
     }
     await dismissStory(page);
   };
-  return { shot, tap, tid, main, step, afterReload, concepts, board, beatsThrough, quiz, progress, story };
+  return { shot, tap, tid, main, step, afterReload, concepts, board, beatsThrough, quiz, progress, story, settle: () => settled(page) };
 }

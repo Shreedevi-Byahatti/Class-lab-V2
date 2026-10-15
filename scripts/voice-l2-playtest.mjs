@@ -11,7 +11,7 @@ import { chromium } from "playwright";
 import { mkdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { bind, dismissStory, freshStudents, makeChecker, openLesson, session, svgOverflowIn } from "./lib/voice-harness.mjs";
+import { bind, dismissStory, freshStudents, makeChecker, openLesson, session, settled, svgOverflowIn } from "./lib/voice-harness.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const ORIGIN = process.env.ORIGIN ?? "http://localhost:5232";
@@ -170,7 +170,7 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   await step("what-we-learned"); await concepts();
   const beats = lesson.tasks.find((x) => x.id === "what-we-learned").theory.beats.length;
   for (let r = 0; r < beats; r++) {
-    await page.waitForTimeout(900);
+    await page.waitForTimeout(900); await settled(page);
     const text = await main.innerText();
     await shot(`recap-${r + 1}`);
     check(`${vp} recap ${r + 1} · no SVG text runs off its canvas`, await svgOverflowIn(page), []);
@@ -198,7 +198,7 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 2], [1180, 820, true, 3]]) 
   await step("what-we-learned"); await concepts();
   let all = "";
   for (let r = 0; r < 4; r++) {
-    await page.waitForTimeout(900);
+    await page.waitForTimeout(900); await settled(page);
     all += await main.innerText();
     if (r === 2) check(`${vp} skipped to the recap · every practice row says not done`, { saved: await main.locator('g[data-saved="yes"]').count(), notSaved: await main.locator('g[data-saved="no"]').count() }, { saved: 0, notSaved: 3 });
     const next = main.locator("button", { hasText: /^(Next →|Finish →)$/ }).first();
@@ -224,7 +224,7 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 2], [1180, 820, true, 3]]) 
   check("sandbox · Sharpen My Buddy says it needs a student session (no fake chat)", await page.locator('[data-testid="vb-sharpen-question"]').count(), 0);
   await step("what-we-learned"); await concepts();
   await main.locator("button", { hasText: /^(Next →|Finish →)$/ }).first().click();
-  await page.waitForTimeout(900);
+  await page.waitForTimeout(900); await settled(page);
   check("sandbox · the no-session recap fits its canvas", await svgOverflowIn(page), []);
   await page.screenshot({ path: join(OUT, "sandbox-recap-evidence.png") });
   await ctx.close();

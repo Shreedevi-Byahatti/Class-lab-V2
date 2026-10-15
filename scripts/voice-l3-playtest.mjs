@@ -12,7 +12,7 @@ import { chromium } from "playwright";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { bind, dismissStory, freshStudents, makeChecker, openLesson, session, svgOverflowIn } from "./lib/voice-harness.mjs";
+import { bind, dismissStory, freshStudents, makeChecker, openLesson, session, settled, svgOverflowIn } from "./lib/voice-harness.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const ORIGIN = process.env.ORIGIN ?? "http://localhost:5232";
@@ -184,7 +184,7 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   await step("what-we-learned"); await concepts();
   const beats = lesson.tasks.find((x) => x.id === "what-we-learned").theory.beats.length;
   for (let r = 0; r < beats; r++) {
-    await page.waitForTimeout(900);
+    await page.waitForTimeout(900); await settled(page);
     const text = await main.innerText();
     await shot(`recap-${r + 1}`);
     check(`${vp} recap ${r + 1} · no SVG text runs off its canvas`, await svgOverflowIn(page), []);
@@ -233,7 +233,8 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 4], [1180, 820, true, 5]]) 
   await B.board("in-and-out");
   await B.tid("vb-inout-notes").waitFor({ timeout: 15000 });
   await B.tap(B.tid("vb-inout-covered-frame")); await B.tap(B.tid("vb-inout-covered-ask"));
-  await B.tid("vb-inout-covered-reply").waitFor({ timeout: 20000 });
+  await B.tid("vb-inout-covered-reply").waitFor({ timeout: 20000 })
+    .catch(async (e) => { await B.shot("STOPPED-explain-covered"); console.log("covered panel:", await B.tid("vb-inout-covered").innerText().catch(() => "(none)")); throw e; });
   const reply = await B.tid("vb-inout-covered-reply").innerText();
   replies.push({ vp, kind: "covered-explain", reply });
   const quoted = ["S2", "S3", "S4"].filter((id) => reply.includes(note(id)));
@@ -278,7 +279,7 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 2], [1180, 820, true, 3]]) 
   await step("what-we-learned"); await concepts();
   let all = "";
   for (let r = 0; r < 4; r++) {
-    await page.waitForTimeout(900);
+    await page.waitForTimeout(900); await settled(page);
     all += await main.innerText();
     if (r === 2) check(`${vp} half-done · asked but unmarked does NOT read as done; nothing else saved`, { saved: await main.locator('g[data-saved="yes"]').count(), notSaved: await main.locator('g[data-saved="no"]').count() }, { saved: 0, notSaved: 4 });
     const next = main.locator("button", { hasText: /^(Next →|Finish →)$/ }).first();
@@ -306,7 +307,7 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 2], [1180, 820, true, 3]]) 
   }
   await step("what-we-learned"); await concepts();
   await main.locator("button", { hasText: /^(Next →|Finish →)$/ }).first().click();
-  await page.waitForTimeout(900);
+  await page.waitForTimeout(900); await settled(page);
   check("sandbox · the no-session recap fits its canvas", await svgOverflowIn(page), []);
   await page.screenshot({ path: join(OUT, "sandbox-recap-evidence.png") });
   await ctx.close();

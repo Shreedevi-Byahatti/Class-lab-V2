@@ -19,10 +19,15 @@ const listeners = new Set<(s: BuddyServerState) => void>();
 /** Board writes call this so the recap and other mounts see the same snapshot. */
 export function publishBuddyState(s: BuddyServerState) { last = s; listeners.forEach((l) => l(s)); }
 
-export function useBuddyState(): { load: BuddyLoad; refresh: () => Promise<BuddyLoad> } {
-  const [load, setLoad] = useState<BuddyLoad>(() => (!canReachBuddy() ? { kind: "no-session" } : last ? { kind: "ok", state: last } : { kind: "loading" }));
-  const refresh = useCallback(async (): Promise<BuddyLoad> => {
-    if (!canReachBuddy()) { const l: BuddyLoad = { kind: "no-session" }; setLoad(l); return l; }
+/** ONE read at a time for the whole tab. Every board, part and recap that
+ *  mounts used to fetch on its own: opening one owned board fired about six
+ *  identical reads at once, the browser queued them (six per host), and a
+ *  child's question waited behind them for 10-16 s (L3 replay, 2026-10-15).
+ *  A mount JOINS a read already in flight; an explicit refresh (after a write,
+ *  or "Try again") always starts a fresh read, which later mounts then join. */
+let inflight: Promise<BuddyLoad> | null = null;
+function readState(): Promise<BuddyLoad> {
+  const p = (async (): Promise<BuddyLoad> => {
     const r = await getBuddyState();
     const code = (r.body as { code?: string } | null)?.code;
     const l: BuddyLoad = r.status === 200 && r.body ? { kind: "ok", state: r.body as BuddyServerState }
@@ -30,14 +35,28 @@ export function useBuddyState(): { load: BuddyLoad; refresh: () => Promise<Buddy
       : r.status === 503 ? { kind: "off" }
       : { kind: "error", status: r.status };
     if (l.kind === "ok") publishBuddyState(l.state);
+    return l;
+  })();
+  inflight = p;
+  void p.finally(() => { if (inflight === p) inflight = null; });
+  return p;
+}
+
+export function useBuddyState(): { load: BuddyLoad; refresh: () => Promise<BuddyLoad> } {
+  const [load, setLoad] = useState<BuddyLoad>(() => (!canReachBuddy() ? { kind: "no-session" } : last ? { kind: "ok", state: last } : { kind: "loading" }));
+  const run = useCallback(async (fresh: boolean): Promise<BuddyLoad> => {
+    if (!canReachBuddy()) { const l: BuddyLoad = { kind: "no-session" }; setLoad(l); return l; }
+    const l = await (!fresh && inflight ? inflight : readState());
     setLoad(l);
     return l;
   }, []);
+  /** Always a fresh read: use it after a write so the result includes it. */
+  const refresh = useCallback(() => run(true), [run]);
   useEffect(() => {
     const on = (s: BuddyServerState) => setLoad({ kind: "ok", state: s });
     listeners.add(on);
-    void refresh();
+    void run(false);
     return () => { listeners.delete(on); };
-  }, [refresh]);
+  }, [run]);
   return { load, refresh };
 }
