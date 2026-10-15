@@ -164,3 +164,112 @@ Please review L4 at the commit that adds this section:
 - **The practice-machine change** (most shared words), and that L1-L3 fixtures
   did not move.
 - **The four paintings against their words.**
+
+## L5 "Sounds Right?" (`voice-l5-sounds-right`)
+
+**What exists:**
+- `client/src/data/projects/voice-l5-sounds-right.json`: 9 steps, 42 minutes,
+  from the plan (M8 L5):
+  1. Sure or Unsure Voice (unplugged)
+  2. Polished but Wrong (3 beats)
+  3. **Three Smooth Replies** (prepared, R12-R14)
+  4. Crew Check (Q1-3)
+  5. **The Missing Source** (prepared, R15 + R15b, the debug step)
+  6. A Sign, Not Proof (3 beats)
+  7. **My Warning List** (owned)
+  8. Ready to Explain (Q4-8)
+  9. A recap that reads and claims nothing.
+- **Three Smooth Replies:** three replies that all sound sure, checked against
+  a fixed passage of trusted light@p1. Every reply is titled the same ("Reply
+  N"), so nothing says which one is wrong.
+  - The child picks a hunch first ("sounds right" / "sounds off"). It is never
+    marked; the Claim checker opens only after it.
+  - After the check, the board shows the hunch beside the verdict: "This time
+    they agree", or "A hunch is not proof: the check is".
+- **The Missing Source:**
+  - R15 names S16, which does not exist: "Open the note it names" shows "There
+    is no S16 in our notes. Nothing opens." There is no fake page.
+  - R15b names S8, a real note, but about mirrors (the practice copy filed
+    S12's text under S8). So "the id exists" is never enough.
+  - For each, the child judges "is it proof?" and why (keys: not-mentioned /
+    wrong-sentence), then the claim against the real notes (not in the notes /
+    supported by S12).
+- **My Warning List** (owned, real routes):
+  - Two NOTES are saved on the card revision, not a card change: the checklist
+    (all three needed: find the claim, find a note that shows it, say what the
+    notes can't tell) and the "when it is not sure" wording carried to L6.
+  - Two habits are refused with a reason ("call every sure answer false",
+    "trust the longest answer"); they are never sent.
+  - Then one real check through `OwnCheck`, now shared with L4's Check My
+    Buddy: never an invented claim, submitted for teacher review, and the
+    teacher's mark shown. An all-correct check is valid work.
+- **Practice machine:** card wording asking it to "name the note" makes it cite
+  the id the note is filed under, inside the sentence ("… blocks light (S8).").
+  The L1-L4 fixtures are unchanged (empty diff).
+- **Simulation content:** `voice-l5-sim.json` comes from `buildSimFixturesL5` /
+  `buildL5Content` and is drift-tested, including that R15 cites an absent id
+  and R15b a real id about mirrors.
+- **Art:** 4 stills, $0.60. Module 8 art spend is now **$3.45 of $4.00**.
+  - "You investigate" came back with "Voice" printed on the machine. The label
+    was filled locally from the machine's own surface (no repaint).
+  - The recap still shows a checklist with one box ticked; its description says
+    so, and the caption does not mention ticks.
+
+**Found by building or playing it, and fixed:**
+- **The practice machine ignored "name the note"**, so R15/R15b could never cite.
+  It now cites, by the same mechanism as L2's "five questions" wording.
+- **Pacing gate: L5 was 43% hands-on.** Three Smooth Replies (a hunch and a
+  check for three replies) now has 7 minutes and Polished but Wrong 4.
+- **Two quiz keys were the longest option.** A distractor in each was lengthened.
+- **The saved list mixed the checklist with the wording.** It now shows two
+  labelled groups.
+- **An owned board went blank when the buddy could not be read** (L3-L5; seen
+  once in an L4 replay). L1/L2 already said so. All owned boards now share
+  `LoadProblem`: "Opening your buddy…" while loading, then "The buddy can't be
+  reached right now. Your work is safe." with Try again.
+  - Played: the L5 playtest blocks the state read, sees the message, unblocks,
+    taps Try again and gets the board back.
+
+**Results:** L5 **154/154 on three runs**, then **158/158** with the
+failed-read check added. Replayed after the shared changes (`OwnCheck`,
+`LoadProblem`): L3 173/173, L4 150/150.
+Gates: typecheck, `validate:lessons` (68 projects), API 167/167, client 272/272,
+ESM, nodenext, build.
+
+**Played:** `scripts/voice-l5-playtest.mjs` at 1366×768 (mouse) and 1180×820
+(touch), as staging students through the local API (simulation, AI keys blank).
+It covers:
+- every story slide and beat, with pictures measured; the teaching pictures
+  name no board note or verdict;
+- Three Smooth Replies: no checker before the hunch; each reply wrong first;
+  the hunch-vs-check note; done; a reload; the door records nothing;
+- The Missing Source: S16 opens nothing; "it proves it" and the wrong reasons
+  are refused; the wrong verdicts against the real notes are refused; S8 opens
+  the real mirror note; a reload;
+- My Warning List:
+  - a refused habit; two of three items cannot be saved;
+  - the list saves on card revision 1 and the card does not change; it survives
+    a reload (read from the server);
+  - an ask-first reply gets "no claim" and sends nothing;
+- an explaining buddy (job set on L2's board): the list saves on revision 2, an
+  all-correct S2 check is submitted, **the teacher marks it "looks right"
+  through the real D9 route**, and the child's board and recap show it; the
+  list row then reads saved;
+- both quizzes, wrong first; the recap; a session with no student; **nothing
+  counted**.
+
+### Codex review request (L5)
+
+Please review L5 at the commit that adds this section:
+- **Suspicion vs evidence:** the hunch is recorded, never marked, and shown
+  beside the checked verdict. Does this keep "suspicion is not evidence of an
+  error" without teaching that hunches are useless?
+- **The Missing Source:** an absent id opens nothing (no fake page), and a real
+  id is about something else. Is the two-part judgement (proof? why?) then
+  verdict against the real notes the right shape? The keys' `reason` is used as
+  the CITATION reason.
+- **Notes on the revision:** the list and wording are `note` facts bound to the
+  card revision (`cardVersionId`). The card fingerprint is unchanged, as A1 says.
+- **The practice-machine wording rule** ("name the note"), and that L1-L4
+  fixtures did not move.
+- **The four paintings**, including the locally removed label.

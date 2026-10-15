@@ -3984,6 +3984,65 @@
     ]
   },
   {
+    "id": "voice-l5-sounds-right",
+    "tasks": [
+      {
+        "id": "paper-voices",
+        "conceptIds": [
+          "evaluating-claims"
+        ]
+      },
+      {
+        "id": "look-closely",
+        "conceptIds": [
+          "evaluating-claims"
+        ]
+      },
+      {
+        "id": "three-transcripts",
+        "conceptIds": [
+          "evaluating-claims"
+        ]
+      },
+      {
+        "id": "crew-check",
+        "conceptIds": [
+          "evaluating-claims"
+        ]
+      },
+      {
+        "id": "fake-citation",
+        "conceptIds": [
+          "evaluating-claims"
+        ]
+      },
+      {
+        "id": "make-sense",
+        "conceptIds": [
+          "evaluating-claims"
+        ]
+      },
+      {
+        "id": "my-checklist",
+        "conceptIds": [
+          "evaluating-claims"
+        ]
+      },
+      {
+        "id": "big-check",
+        "conceptIds": [
+          "evaluating-claims"
+        ]
+      },
+      {
+        "id": "what-we-learned",
+        "conceptIds": [
+          "evaluating-claims"
+        ]
+      }
+    ]
+  },
+  {
     "id": "world-cup-penalties",
     "tasks": [
       {

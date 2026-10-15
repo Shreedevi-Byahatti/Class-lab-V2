@@ -52,5 +52,17 @@ export const VERDICT_LABEL: Record<VerdictId, string> = {
   contradicted: "Contradicted",
   "not-in-notes": "Not in the notes",
 };
+/** L5 notes (server: NOTE_CHOICES). The warning checklist, and the proposed
+ *  "say when you are not sure" wording carried to L6. */
+export const CHECKLIST_CHOICES = ["identify-claim", "find-evidence", "state-limits"] as const;
+export const WORDING_CHOICES = ["say-not-sure", "say-notes-dont-say", "suggest-teacher"] as const;
+export const NOTE_LABEL: Record<(typeof CHECKLIST_CHOICES)[number] | (typeof WORDING_CHOICES)[number], string> = {
+  "identify-claim": "Find the exact claim",
+  "find-evidence": "Find a note that shows it",
+  "state-limits": "Say what the notes can't tell",
+  "say-not-sure": "Say: I'm not sure.",
+  "say-notes-dont-say": "Say: our notes don't say.",
+  "suggest-teacher": "Say: you could ask your teacher.",
+};
 /** D6 caps (characters). */
 export const CAPS = { question: 120, jobWording: 60 } as const;

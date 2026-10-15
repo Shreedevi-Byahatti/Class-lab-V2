@@ -1418,6 +1418,22 @@
       "memberships": []
     },
     {
+      "id": "voice-l5-sounds-right",
+      "title": "Lesson 5 · Sounds Right?",
+      "subtitle": "A confident reply has a detail nobody can find. Check claims that sound sure, catch a named note that is missing or about something else, and make your own warning list.",
+      "ageBand": "3-5",
+      "estimatedMinutes": 45,
+      "thumbnail": "/tiny/voice/voice-l5-ghost.jpg",
+      "stage": "trainer",
+      "sidebarMode": "stepFocus",
+      "status": "draft",
+      "taskCount": 9,
+      "concepts": [
+        "evaluating-claims"
+      ],
+      "memberships": []
+    },
+    {
       "id": "linear-plans-g8",
       "title": "Two Plans, One Choice",
       "subtitle": "Read a linear relationship four ways: story, table, graph and equation, then use it to choose.",

@@ -105,8 +105,36 @@ export type SimFixtureL4 = SimFixture & {
 };
 
 export function buildSimFixturesL4(): SimFixtureL4[] {
+  return claimFixtures("L4");
+}
+
+/** L5 adds the cited-note key where a reply names its note (R15, R15b). */
+export type SimFixtureL5 = SimFixtureL4 & { citation?: { cited: string; existsInTrusted: boolean; supportsClaim: boolean } };
+export function buildSimFixturesL5(): SimFixtureL5[] {
+  return claimFixtures("L5").map((f) => {
+    const c = L4_L8_CASES.find((x) => x.id === f.id)!.planted!.citation;
+    if (!c) return f;
+    // the cited id must really be in the reply's claim sentence
+    if (!f.sentences[f.key.claimIndex].includes(`(${c.mustCite})`)) throw new Error(`${f.id}: the reply does not cite ${c.mustCite}`);
+    return { ...f, citation: { cited: c.mustCite, existsInTrusted: c.existsInTrusted, supportsClaim: c.supportsClaim } };
+  });
+}
+
+/** L5 server text: the fixed passage (trusted light@p1, including the note a
+ *  mislabelled citation points at, S8) for Three Smooth Replies and The
+ *  Missing Source. */
+export const L5_PASSAGE_IDS = ["S2", "S3", "S8", "S11", "S12", "S13", "S14"] as const;
+export function buildL5Content() {
+  const light = getPacket("light", "p1")!;
+  return {
+    passage: { packet: `${light.id}@${light.version}`, title: light.title,
+      sentences: L5_PASSAGE_IDS.map((id) => { const s = light.sentences.find((x) => x.id === id)!; return { id: s.id, text: s.text }; }) },
+  };
+}
+
+function claimFixtures(lesson: "L4" | "L5"): SimFixtureL4[] {
   const manifest = new Map(buildCaseManifest().map((m) => [m.id, m]));
-  return L4_L8_CASES.filter((c) => c.lesson === "L4" && c.kind === "recording").map((c) => {
+  return L4_L8_CASES.filter((c) => c.lesson === lesson && c.kind === "recording").map((c) => {
     const card = PRACTICE_CARDS.find((p) => p.id === c.cardId)!;
     const packet = getPacket(card.fields.packetId, card.fields.packetVersion)!;
     const prompt = buildPrompt(card, packet, c.startingTurns, c.request);

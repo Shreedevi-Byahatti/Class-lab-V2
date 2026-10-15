@@ -123,6 +123,20 @@ export function useBuddyTurn() {
   return { ask, sending, note, setNote };
 }
 
+/** What an owned board shows while the buddy loads, or when it cannot be
+ *  read. Without it the L3-L5 owned boards rendered NOTHING on a failed read
+ *  (an empty board, no way on; seen once in the L4 replay, 2026-10-15). */
+export function LoadProblem({ load, onRetry, prefix }: { load: { kind: string }; onRetry: () => void; prefix: string }) {
+  if (load.kind === "loading") return <p className="hb-hint" data-testid={`${prefix}-loading`}>Opening your buddy…</p>;
+  if (load.kind !== "error" && load.kind !== "off" && load.kind !== "storage") return null;
+  return (
+    <div data-testid={`${prefix}-load-error`}>
+      <Note tone="warn">The buddy can't be reached right now. Your work is safe.</Note>
+      <button type="button" className="hb-btn" onClick={onRetry} data-testid={`${prefix}-reload`}>Try again</button>
+    </div>
+  );
+}
+
 /** A reply split into sentences, so a child can quote exactly one. */
 export { sentencesOf } from "@/lib/buddy/sentences";
 

@@ -1,0 +1,703 @@
+{
+  "id": "voice-l5-sounds-right",
+  "title": "Lesson 5 · Sounds Right?",
+  "subtitle": "A confident reply has a detail nobody can find. Check claims that sound sure, catch a named note that is missing or about something else, and make your own warning list.",
+  "badge": "Voice",
+  "ageBand": "3-5",
+  "estimatedMinutes": 45,
+  "stage": "trainer",
+  "sidebarMode": "stepFocus",
+  "focusMode": true,
+  "railCollapsible": true,
+  "status": "draft",
+  "preview": "simulation",
+  "thumbnail": "/tiny/voice/voice-l5-ghost.jpg",
+  "outcomes": {
+    "skills": [
+      "Tell how sure a reply sounds apart from whether it is right",
+      "Keep a hunch apart from a checked verdict",
+      "Check that a named note is there and is about the claim",
+      "Save a warning list and check your own buddy's claim"
+    ],
+    "concepts": [
+      "Checking claims"
+    ],
+    "tools": [
+      "Studio"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "paper-voices",
+      "title": "Sure or Unsure Voice",
+      "stepType": "unplugged",
+      "estimatedMinutes": 4,
+      "track": "core",
+      "conceptIds": [
+        "evaluating-claims"
+      ],
+      "instructions": "On paper, read the same two claims said in a sure voice and an unsure voice, and judge each one with the reference.",
+      "stageType": "teach",
+      "teacherNote": "Solo: hand out the two speech-bubble cards and the short reference. The same claims appear in a confident and a hesitant voice. Children judge each with the reference. Debrief: how a claim is said is not whether it is right.",
+      "teacherKey": {
+        "teaches": "How sure a claim sounds is not whether it is right; judge it with the reference."
+      },
+      "theory": {
+        "title": "Sure or Unsure Voice",
+        "body": "Same claim, two voices.",
+        "beats": [
+          {
+            "type": "unplugged",
+            "say": "Read the two speech bubbles. One sounds very sure, one sounds unsure. Judge each claim with the reference card, not the voice.",
+            "teacherNote": "Read both aloud in the two voices, then let children judge.",
+            "explainer": {
+              "term": "Two voices 🗣️",
+              "text": "Judge with the reference.",
+              "points": [
+                "One sure, one unsure.",
+                "Same claims."
+              ],
+              "diagram": "voice-l5-paper-voices"
+            }
+          },
+          {
+            "type": "unplugged",
+            "say": "Did the sure voice make a claim more true? No. How a claim is said tells you nothing about whether it is right.",
+            "teacherNote": "Ask: did anyone trust the sure one first? That is normal; checking is the fix.",
+            "explainer": {
+              "term": "Voice ≠ proof 🎭",
+              "text": "Sure is not the same as right.",
+              "points": [
+                "Judge the claim, not the voice."
+              ],
+              "diagram": "voice-l5-paper-voices"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "look-closely",
+      "title": "Polished but Wrong",
+      "stepType": "guided",
+      "estimatedMinutes": 4,
+      "track": "core",
+      "conceptIds": [
+        "evaluating-claims"
+      ],
+      "instructions": "See how a polished reply can be right or wrong, and why a neat extra number is a reason to check.",
+      "stageType": "teach",
+      "teacherKey": {
+        "teaches": "Tone cannot tell true from false; check claims, especially neat extra details."
+      },
+      "theory": {
+        "title": "Polished but Wrong",
+        "body": "Check, don't guess.",
+        "beats": [
+          {
+            "type": "concept",
+            "say": "Two replies can sound just as polished. One is right and one is wrong. The tone cannot tell them apart. Only the reference can.",
+            "teacherNote": "Both replies in the picture are labelled examples about the Moon.",
+            "explainer": {
+              "term": "Polished 🪞",
+              "text": "Same tone, different truth.",
+              "points": [
+                "Only the reference tells them apart."
+              ],
+              "diagram": "voice-l5-polished"
+            }
+          },
+          {
+            "type": "concept",
+            "say": "Watch for a neat extra detail, like an exact number. If the notes do not have it, it is not proved. Check it, don't guess.",
+            "teacherNote": "Not proved is not the same as false.",
+            "explainer": {
+              "term": "An extra number 🔢",
+              "text": "From where?",
+              "points": [
+                "Not in the notes: not proved.",
+                "Check, don't guess."
+              ],
+              "diagram": "voice-l5-extra-number"
+            }
+          },
+          {
+            "type": "concept",
+            "say": "Your turn: three replies that all sound sure. For each one, write your hunch first. Then check it.",
+            "teacherNote": "This beat opens the Three Smooth Replies board. The replies are not labelled right or wrong.",
+            "explainer": {
+              "term": "Hunch, then check 🔎",
+              "text": "A hunch is not a verdict.",
+              "points": [
+                "Hunch first.",
+                "Then the check."
+              ],
+              "diagram": "voice-l5-hunch-check"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "three-transcripts",
+      "title": "Three Smooth Replies",
+      "stepType": "guided",
+      "estimatedMinutes": 7,
+      "track": "core",
+      "conceptIds": [
+        "evaluating-claims"
+      ],
+      "instructions": "Three replies all sound sure. For each, pick your hunch, then check the claim against the notes: the verdict, the note that shows it, and why.",
+      "stageType": "trainer",
+      "success": "All three checked: one supported, one contradicted, one not in the notes, each with the right proof and reason, and your hunch kept apart.",
+      "intendedSolution": "Reply 1: supported, S12, a note says the same. Reply 2: contradicted, S13 or S14, a note says the opposite. Reply 3: not in the notes, no note, no note talks about it.",
+      "commonError": "Calling a confident reply supported without finding a note, or calling the extra number false.",
+      "hints": [
+        "Does any note say the same, the opposite, or nothing?",
+        "An exact number the notes do not have is not in the notes."
+      ],
+      "teacherNote": "Practice-machine replies marked SIMULATION, with keys written before any capture. Nothing labels which reply is wrong. The hunch is recorded but never marked right or wrong.",
+      "teacherKey": {
+        "teaches": "Check each claim against the notes; a hunch is not a verdict."
+      },
+      "difficulty": "medium",
+      "stageConfig": {
+        "buddy": "three-transcripts"
+      },
+      "theory": {
+        "title": "Three Smooth Replies",
+        "body": "Hunch, then check.",
+        "beats": [
+          {
+            "type": "demo",
+            "say": "For each reply, pick your hunch first. Then check the claim against the notes.",
+            "teacherNote": "The picture shows the two steps, not any answer.",
+            "explainer": {
+              "term": "Two steps 🔎",
+              "text": "Hunch, then check.",
+              "points": [
+                "Nothing says which is wrong."
+              ],
+              "diagram": "voice-l5-hunch-check"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "crew-check",
+      "title": "Crew Check",
+      "stepType": "checkpoint",
+      "estimatedMinutes": 3,
+      "track": "core",
+      "conceptIds": [
+        "evaluating-claims"
+      ],
+      "instructions": "Answer three questions about sure-sounding claims.",
+      "stageType": "teach",
+      "teacherKey": {
+        "teaches": "Tone proves nothing; checking turns suspicion into a verdict; careful words can still be wrong."
+      },
+      "theory": {
+        "title": "Crew Check",
+        "body": "Three quick questions.",
+        "beats": [
+          {
+            "type": "question",
+            "caption": "Does a confident tone prove a statement is true?",
+            "concept": "evaluating-claims",
+            "level": "recognize",
+            "objective": "Q1. Key: No, check it with a source.",
+            "options": [
+              {
+                "label": "Yes, sure means right",
+                "feedback": "Sounding sure proves nothing.",
+                "misconception": "confidence"
+              },
+              {
+                "label": "No, check it with a source",
+                "feedback": "Right. Tone tells you nothing about truth.",
+                "correct": true
+              },
+              {
+                "label": "Yes, if it is short",
+                "feedback": "Short or long, it still needs checking.",
+                "misconception": "length"
+              },
+              {
+                "label": "Only for numbers and dates",
+                "feedback": "No kind of claim is proved by tone.",
+                "misconception": "domain"
+              }
+            ],
+            "reveal": "No, check it with a source.",
+            "say": "Does a confident tone prove a statement is true?",
+            "teacherNote": "Key: No, check it with a source."
+          },
+          {
+            "type": "question",
+            "caption": "What turns suspicion into a fair verdict?",
+            "concept": "evaluating-claims",
+            "level": "recognize",
+            "objective": "Q2. Key: Checking against evidence.",
+            "options": [
+              {
+                "label": "A feeling that it's wrong",
+                "feedback": "A feeling is a hunch, not a verdict.",
+                "misconception": "intuition"
+              },
+              {
+                "label": "Asking the buddy if it is sure",
+                "feedback": "The buddy saying it is sure proves nothing.",
+                "misconception": "self-report"
+              },
+              {
+                "label": "Counting its long words",
+                "feedback": "Long words do not make a claim right or wrong.",
+                "misconception": "style"
+              },
+              {
+                "label": "Checking against evidence",
+                "feedback": "Yes. Evidence turns a hunch into a verdict.",
+                "correct": true
+              }
+            ],
+            "reveal": "Checking against evidence.",
+            "say": "What turns suspicion into a fair verdict?",
+            "teacherNote": "Key: Checking against evidence."
+          },
+          {
+            "type": "question",
+            "caption": "Can a careful-sounding statement still be wrong?",
+            "concept": "evaluating-claims",
+            "level": "recognize",
+            "objective": "Q3. Key: Yes, so check it too.",
+            "options": [
+              {
+                "label": "No, careful means right",
+                "feedback": "Careful words can still be wrong.",
+                "misconception": "hedging = truth"
+              },
+              {
+                "label": "Yes, so check it too",
+                "feedback": "Right. Careful or sure, check it.",
+                "correct": true
+              },
+              {
+                "label": "Only if it says maybe",
+                "feedback": "Even without 'maybe' it can be wrong.",
+                "misconception": "hedge words"
+              },
+              {
+                "label": "No, the AI double-checks",
+                "feedback": "It cannot check itself against the notes.",
+                "misconception": "self-check myth"
+              }
+            ],
+            "reveal": "Yes, so check it too.",
+            "say": "Can a careful-sounding statement still be wrong?",
+            "teacherNote": "Key: Yes, so check it too."
+          }
+        ]
+      }
+    },
+    {
+      "id": "fake-citation",
+      "title": "The Missing Source",
+      "stepType": "debug",
+      "estimatedMinutes": 6,
+      "track": "core",
+      "conceptIds": [
+        "evaluating-claims"
+      ],
+      "instructions": "Two replies name a note. Open the note each one names, decide whether it is proof and why, then check the claim against the real notes.",
+      "stageType": "trainer",
+      "success": "You found that one named note is not in the notes and the other is about something else, and you judged both claims against the real notes.",
+      "intendedSolution": "Reply 1 names S16: there is no S16, so it is not proof; the claim is not in the notes. Reply 2 names S8: S8 is about mirrors, so it is not proof; the claim is supported by S12.",
+      "commonError": "Accepting a named note because the id exists, without reading what it says.",
+      "hints": [
+        "Open the note it names. Is it there? Is it about the claim?",
+        "Then check the claim with the real notes."
+      ],
+      "teacherNote": "A missing id opens nothing (no fake page). The second case names a REAL id that is about something else, so 'the id exists' is never enough.",
+      "teacherKey": {
+        "teaches": "A named note must exist AND be about the claim; then check the claim with the real notes."
+      },
+      "difficulty": "medium",
+      "stageConfig": {
+        "buddy": "fake-citation"
+      },
+      "theory": {
+        "title": "The Missing Source",
+        "body": "Open it, read it, check.",
+        "beats": [
+          {
+            "type": "demo",
+            "say": "These replies name a note. Open the note each one names. Is it there? Is it about the claim? Then check the claim with the real notes.",
+            "teacherNote": "The example is about the Moon and rainbows, not the board's replies.",
+            "explainer": {
+              "term": "A named note 🔖",
+              "text": "There, and about the claim?",
+              "points": [
+                "Open it.",
+                "Then check the real notes."
+              ],
+              "diagram": "voice-l5-citation"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "make-sense",
+      "title": "A Sign, Not Proof",
+      "stepType": "guided",
+      "estimatedMinutes": 4,
+      "track": "core",
+      "conceptIds": [
+        "evaluating-claims"
+      ],
+      "instructions": "See why a warning sign means investigate, and why the picture sorter and the Voice are different machines.",
+      "stageType": "teach",
+      "teacherKey": {
+        "teaches": "A warning sign means investigate, not false; only the checking habit carries over from the Eye."
+      },
+      "theory": {
+        "title": "A Sign, Not Proof",
+        "body": "Investigate, don't accuse.",
+        "beats": [
+          {
+            "type": "concept",
+            "say": "A warning sign, like a very sure tone or an exact extra number, means investigate. It does not mean false. If a claim is unsupported, say it is not proved, and ask a teacher.",
+            "teacherNote": "Stress: suspicion is not proof of an error.",
+            "explainer": {
+              "term": "A sign ⚠️",
+              "text": "Investigate, not accuse.",
+              "points": [
+                "Not proved is not false.",
+                "Ask a teacher."
+              ],
+              "diagram": "voice-l5-sign-not-proof"
+            }
+          },
+          {
+            "type": "concept",
+            "say": "The Eye finds the nearest saved picture. The Voice writes the next words from what it was given. They are different machines. Only the habit carries over: check before you trust.",
+            "teacherNote": "Children often think the Voice grew from the Eye. It did not.",
+            "explainer": {
+              "term": "Not the Eye 👁️",
+              "text": "Different machines.",
+              "points": [
+                "Only the checking habit carries over."
+              ],
+              "diagram": "voice-l5-not-the-eye"
+            }
+          },
+          {
+            "type": "concept",
+            "say": "Now make your own warning list and save it on your buddy card. Then ask your buddy one question and check the reply.",
+            "teacherNote": "This beat opens the My Warning List board. Finding everything right is good work too.",
+            "explainer": {
+              "term": "My warning list 📋",
+              "text": "Saved on my card.",
+              "points": [
+                "Then one real check."
+              ],
+              "diagram": "voice-l5-checklist"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "my-checklist",
+      "title": "My Warning List",
+      "stepType": "create",
+      "estimatedMinutes": 6,
+      "track": "core",
+      "conceptIds": [
+        "evaluating-claims"
+      ],
+      "instructions": "Choose what your warning list says, and the words your buddy should use when it is not sure, and save them on your card. Then ask your buddy one question and check one claim.",
+      "stageType": "trainer",
+      "success": "Your warning list and wording are saved on your card revision, and one check is sent to your teacher. In this preview it never counts as done.",
+      "intendedSolution": "List: find the exact claim, find a note that shows it, say what the notes can't tell. Wording: any of the three. Then one checked claim; all-correct is fine.",
+      "commonError": "Adding 'call every sure answer false' to the list.",
+      "hints": [
+        "A warning list makes you investigate, not accuse.",
+        "A check that finds it right is good work too."
+      ],
+      "teacherNote": "The list and the wording are saved as notes on the child's card revision (the card itself does not change). The check is submitted for your review on the room page.",
+      "teacherKey": {
+        "teaches": "A warning list means investigate; check one real claim and send it to a teacher."
+      },
+      "difficulty": "medium",
+      "stageConfig": {
+        "buddy": "my-checklist"
+      },
+      "theory": {
+        "title": "My Warning List",
+        "body": "Your list, then one check.",
+        "beats": [
+          {
+            "type": "demo",
+            "say": "Choose what goes on your warning list and save it on your card. Then ask your buddy one question and check one claim.",
+            "teacherNote": "Two habits on the board are refused with a reason: they are not on a warning list.",
+            "explainer": {
+              "term": "My warning list 📋",
+              "text": "Then one real check.",
+              "points": [
+                "Saved on my card.",
+                "Sent to my teacher."
+              ],
+              "diagram": "voice-l5-checklist"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "big-check",
+      "title": "Ready to Explain",
+      "stepType": "checkpoint",
+      "estimatedMinutes": 5,
+      "track": "core",
+      "conceptIds": [
+        "evaluating-claims"
+      ],
+      "instructions": "Answer five questions about named notes, live checks and warning signs.",
+      "stageType": "teach",
+      "teacherKey": {
+        "teaches": "A missing id proves nothing; a real id must support the claim; a warning sign means investigate."
+      },
+      "theory": {
+        "title": "Ready to Explain",
+        "body": "Five questions.",
+        "beats": [
+          {
+            "type": "question",
+            "caption": "A citation id isn't in the source. What does that show?",
+            "concept": "evaluating-claims",
+            "level": "recognize",
+            "objective": "Q4. Key: It can't be evidence for the claim.",
+            "options": [
+              {
+                "label": "The claim must definitely be false then",
+                "feedback": "Missing proof means not proved, not false.",
+                "misconception": "absence = false"
+              },
+              {
+                "label": "It can't be evidence for the claim",
+                "feedback": "Right. A note that is not there proves nothing.",
+                "correct": true
+              },
+              {
+                "label": "The source file must be broken somehow",
+                "feedback": "The source is fine; the named note is not in it.",
+                "misconception": "blame the source"
+              },
+              {
+                "label": "Nothing; ids don't matter for checking",
+                "feedback": "Ids matter: proof must be there to count.",
+                "misconception": "ignore"
+              }
+            ],
+            "reveal": "It can't be evidence for the claim.",
+            "say": "A citation id isn't in the source. What does that show?",
+            "teacherNote": "Key: It can't be evidence for the claim."
+          },
+          {
+            "type": "question",
+            "caption": "Does a real citation always support its claim?",
+            "concept": "evaluating-claims",
+            "level": "recognize",
+            "objective": "Q5. Key: No, read what it says.",
+            "options": [
+              {
+                "label": "Yes, if the id exists",
+                "feedback": "A real note can be about something else.",
+                "misconception": "existence"
+              },
+              {
+                "label": "Yes, if it has a number",
+                "feedback": "A number in the name proves nothing.",
+                "misconception": "format"
+              },
+              {
+                "label": "No, read what it says",
+                "feedback": "Right. Read it: it must be about the claim.",
+                "correct": true
+              },
+              {
+                "label": "Only the short ones do",
+                "feedback": "Length has nothing to do with it.",
+                "misconception": "length"
+              }
+            ],
+            "reveal": "No, read what it says.",
+            "say": "Does a real citation always support its claim?",
+            "teacherNote": "Key: No, read what it says."
+          },
+          {
+            "type": "question",
+            "caption": "Must a live AI make a mistake for this lesson to count?",
+            "concept": "evaluating-claims",
+            "level": "recognize",
+            "objective": "Q6. Key: No, a right answer is fine.",
+            "options": [
+              {
+                "label": "Yes, or you learned nothing",
+                "feedback": "Finding it right is good checking too.",
+                "misconception": "must fail"
+              },
+              {
+                "label": "No, a right answer is fine",
+                "feedback": "Right. A careful check that finds it right counts.",
+                "correct": true
+              },
+              {
+                "label": "Yes, so ask it to lie",
+                "feedback": "Never try to make it lie. Just check it.",
+                "misconception": "provoke"
+              },
+              {
+                "label": "Only on the second try",
+                "feedback": "First try or second, a fair check counts.",
+                "misconception": "retry"
+              }
+            ],
+            "reveal": "No, a right answer is fine.",
+            "say": "Must a live AI make a mistake for this lesson to count?",
+            "teacherNote": "Key: No, a right answer is fine."
+          },
+          {
+            "type": "question",
+            "caption": "Are the picture sorter and the language model the same mechanism?",
+            "concept": "evaluating-claims",
+            "level": "recognize",
+            "objective": "Q7. Key: No, only the checking habit carries over.",
+            "options": [
+              {
+                "label": "Yes, both of them find the nearest saved picture",
+                "feedback": "The Voice writes words; it does not find pictures.",
+                "misconception": "same mechanism"
+              },
+              {
+                "label": "No, only the checking habit carries over",
+                "feedback": "Right. Different machines, same checking habit.",
+                "correct": true
+              },
+              {
+                "label": "Yes, the Voice grew from the Eye",
+                "feedback": "They are separate machines.",
+                "misconception": "lineage myth"
+              },
+              {
+                "label": "No, so checking doesn't apply",
+                "feedback": "Checking applies to both.",
+                "misconception": "no transfer"
+              }
+            ],
+            "reveal": "No, only the checking habit carries over.",
+            "say": "Are the picture sorter and the language model the same mechanism?",
+            "teacherNote": "Key: No, only the checking habit carries over."
+          },
+          {
+            "type": "question",
+            "caption": "What should a warning checklist make you do?",
+            "concept": "evaluating-claims",
+            "level": "recognize",
+            "objective": "Q8. Key: Investigate before you decide.",
+            "options": [
+              {
+                "label": "Mark every sure-sounding answer as false",
+                "feedback": "A sign means check it, not call it false.",
+                "misconception": "overcorrect"
+              },
+              {
+                "label": "Ignore it if you're busy",
+                "feedback": "The list only helps if you use it.",
+                "misconception": "skip"
+              },
+              {
+                "label": "Investigate before you decide",
+                "feedback": "Yes. Investigate, then decide with evidence.",
+                "correct": true
+              },
+              {
+                "label": "Trust the longest answer",
+                "feedback": "Length is not proof.",
+                "misconception": "length"
+              }
+            ],
+            "reveal": "Investigate before you decide.",
+            "say": "What should a warning checklist make you do?",
+            "teacherNote": "Key: Investigate before you decide."
+          }
+        ]
+      }
+    },
+    {
+      "id": "what-we-learned",
+      "title": "What We Learned",
+      "stepType": "reflect",
+      "estimatedMinutes": 3,
+      "track": "core",
+      "conceptIds": [
+        "evaluating-claims"
+      ],
+      "instructions": "Look back at your warning list and the claim you checked.",
+      "stageType": "teach",
+      "theory": {
+        "title": "What We Learned",
+        "body": "Sure is not proof.",
+        "beats": [
+          {
+            "type": "celebrate",
+            "say": "The crew found the detail nobody could find, because they checked instead of trusting the voice. This is a preview, so nothing here counts as done.",
+            "teacherNote": "Pause on the picture. It shows the story, not the child's work: this preview claims nothing, and its replies are SIMULATION.",
+            "caption": "Sounds right? **Check it.**",
+            "image": "/tiny/voice/voice-l5-payoff.jpg",
+            "imageDescription": "The three crew children and Hatch sit calmly around the table, with a short paper checklist, an open notebook and a small torch beside the Voice machine."
+          },
+          {
+            "type": "recap",
+            "say": "How can convincing words hide an unsupported claim? They sound sure, so we stop checking. Your warning list keeps you checking. The picture shows your list and your check, if any.",
+            "teacherNote": "This picture reads the child's buddy from the server, including your mark if you gave one.",
+            "explainer": {
+              "term": "Your warning list 📋",
+              "text": "Your list and your check.",
+              "points": [
+                "Read from your saved buddy, not made up."
+              ],
+              "diagram": "voice-l5-my-list"
+            }
+          },
+          {
+            "type": "concept",
+            "say": "This lesson practises four things: smooth replies, missing sources, sure versus right, and your warning list. The picture shows only what is saved. In a preview, none of it counts.",
+            "teacherNote": "A preview reports what is saved and claims nothing. A child who skipped the steps sees them marked not done.",
+            "explainer": {
+              "term": "What this lesson practises 🧭",
+              "text": "Read from this device. A preview claims nothing.",
+              "diagram": "voice-l5-practice-status"
+            }
+          },
+          {
+            "type": "recap",
+            "say": "Next time you set the rules your buddy must follow. In this preview there is no line for home, because nothing here counts.",
+            "teacherNote": "The home line is built only from real, recorded work. A simulation preview makes no claim.",
+            "explainer": {
+              "term": "Next: set the rules 📏",
+              "text": "A line for someone at home.",
+              "points": [
+                "Not in a simulation preview."
+              ],
+              "diagram": "voice-l5-parent-line"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

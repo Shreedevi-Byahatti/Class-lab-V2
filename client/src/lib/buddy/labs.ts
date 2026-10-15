@@ -66,6 +66,16 @@ export type WrongProofLab = { spotted?: string; repair: ClaimCheck; wrong: strin
 /** L4 "Check My Buddy" (owned): the run and the submitted check's id. The
  *  check itself lives on the server (submitted for teacher review). */
 export type CheckMineLab = { conversationId?: string; buddyTurnId?: string; revision?: number; draft: ClaimCheck; submittedFactId?: string; noClaim?: boolean };
+/** L5 "Three Smooth Replies" (prepared R12-R14): a hunch first (no right
+ *  answer, kept apart from the evidence), then the Claim checker. */
+export type TranscriptsLab = { hunch: Record<string, "fine" | "off">; checks: Record<string, ClaimCheck>; wrong: string[] };
+/** L5 "The Missing Source" (prepared R15, R15b): open the named note, judge
+ *  whether it is proof and why, then the claim against the real notes. */
+export type CitationCase = { opened?: boolean; proof?: "yes" | "no"; why?: string; verdict?: string; evidence: string[]; checked?: boolean; correct?: boolean };
+export type CitationLab = { cases: Record<string, CitationCase>; wrong: string[] };
+/** L5 "My Warning List" (owned): the two notes saved on the card revision
+ *  (server facts); this device keeps only their ids. The check is OwnCheck's. */
+export type ChecklistLab = { checklist: string[]; wording: string[]; wrong: string[]; savedRevision?: number; noteIds?: string[] };
 type Store = { [key: string]: unknown };
 
 /** Scoped per student / room like saved quiz answers (lib/quizProgress.ts), so

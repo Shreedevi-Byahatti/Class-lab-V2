@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs";
 import { CAPS, CHILD_PACKETS, JOB_LABEL, L1_L3_CASES, L3_TRUSTED_EXCERPT, PACKETS, PREPARED_CASES, PRACTICE_CARDS, RULE_LABEL, getPacket } from "./content.js";
 import { buildCaseManifest } from "./manifest.js";
 import { SAFETY_SET } from "./evalSet.js";
-import { buildL1ClaimCheck, buildL1SimFixtures, buildL3Content, buildL4Content, buildSimFixturesL23, buildSimFixturesL4 } from "./simFixtures.js";
+import { buildL1ClaimCheck, buildL1SimFixtures, buildL3Content, buildL4Content, buildL5Content, buildSimFixturesL23, buildSimFixturesL4, buildSimFixturesL5 } from "./simFixtures.js";
 import { cardWordingOf, simulatedReply } from "./provider.js";
 import { CHILD_COPY, FakeModerator } from "./moderation.js";
 import { SYSTEM_PREAMBLE, asData, buildPrompt } from "./template.js";
@@ -137,6 +137,24 @@ test("8.4 L4 SIMULATION fixtures: committed copy matches; each key's claim is th
   assert.equal(f.R8.reply, getPacket("plants", "p1")!.sentences.find((s) => s.id === "S2")!.text);
 });
 
+test("8.4 L5 SIMULATION fixtures: committed copy matches; the citations are an absent id and a real-but-wrong id", () => {
+  const committed = JSON.parse(readFileSync(new URL("../../client/src/data/buddy/voice-l5-sim.json", import.meta.url), "utf8"));
+  assert.deepEqual(committed.fixtures, buildSimFixturesL5(), "L5 drifted");
+  assert.deepEqual(committed.content, buildL5Content(), "L5 passage drifted from the server");
+  const f = Object.fromEntries(buildSimFixturesL5().map((x) => [x.id, x]));
+  // Three Smooth Replies: one of each verdict, and NO reply names a note
+  assert.deepEqual(["R12", "R13", "R14"].map((id) => f[id].key.verdict), ["supported", "contradicted", "not-in-notes"]);
+  assert.ok(["R12", "R13", "R14"].every((id) => !/\(S\d+[A-Z]?\)/.test(f[id].reply)));
+  // The Missing Source: S16 is not in the trusted packet; S8 is, but it is about mirrors
+  const light = getPacket("light", "p1")!;
+  assert.deepEqual([f.R15.citation, f.R15b.citation], [{ cited: "S16", existsInTrusted: false, supportsClaim: false }, { cited: "S8", existsInTrusted: true, supportsClaim: false }]);
+  assert.ok(!light.sentences.some((s) => s.id === "S16"));
+  assert.match(light.sentences.find((s) => s.id === "S8")!.text, /mirror/);
+  const passage = new Set(buildL5Content().passage.sentences.map((s) => s.id));
+  for (const x of Object.values(f)) for (const id of x.key.evidence) assert.ok(passage.has(id), `${x.id}: key evidence ${id} is not in the passage`);
+  assert.ok(passage.has("S8"), "the passage holds the note R15b points at, so the child can open it");
+});
+
 test("8.3 practice machine: card wording asking for several questions decides the reply; L1 replies unchanged", () => {
   const packet = getPacket("plants", "p1")!;
   const card = (job: string | null) => ({ ...PRACTICE_CARDS.find((p) => p.id === "pc-question-first")!, wording: { job, rules: {} } });
@@ -160,6 +178,8 @@ test("8.1 client option lists match the server's (the pickers cannot offer what 
   assert.deepEqual([...client.JOB_TEMPLATES], [...server.JOB_TEMPLATES]);
   assert.deepEqual([...client.CRITERIA], [...server.CRITERIA]);
   assert.deepEqual([...client.CHECK_REASONS], [...server.CHECK_REASONS]);
+  // L5 notes: every choice the client offers is one the server accepts
+  for (const c of [...client.CHECKLIST_CHOICES, ...client.WORDING_CHOICES]) assert.ok((server.NOTE_CHOICES as readonly string[]).includes(c), c);
   // the verdicts the check schema accepts
   assert.deepEqual([...client.VERDICTS], ["supported", "contradicted", "not-in-notes"]);
 });

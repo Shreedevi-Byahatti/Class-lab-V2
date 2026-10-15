@@ -19,7 +19,7 @@ import { CAPS, CHECK_REASONS, CHECK_REASON_LABEL, VERDICTS, VERDICT_LABEL, type 
 import { newActionKey, saveBuddyFacts } from "@/lib/buddy/api";
 import { publishBuddyState, useBuddyState } from "@/lib/buddy/useBuddyState";
 import {
-  BuddyFrame, Bubble, FirstCardPanel, SimBadge, TurnNoteView, latestCard, sentencesOf, useBuddyTurn, useCardSave, type BoardProps, type TurnDone,
+  BuddyFrame, Bubble, FirstCardPanel, LoadProblem, SimBadge, TurnNoteView, latestCard, sentencesOf, useBuddyTurn, useCardSave, type BoardProps, type TurnDone,
 } from "./buddyParts";
 
 type Fixture = (typeof SIM.fixtures)[number];
@@ -27,13 +27,13 @@ const fx = (id: string): Fixture => SIM.fixtures.find((f) => f.id === id)!;
 const PASSAGE = SIM.content.passage;
 const ALL_PLANTS = L3SIM.content.packet.sentences.map((s) => ({ id: s.id, text: s.text }));
 const WRONG = SIM.content.wrongProof;
-type Key = { claimIndex: number; verdict: string; evidence: string[]; reason: string };
-type Part = "claim" | "verdict" | "evidence" | "reason";
+export type Key = { claimIndex: number; verdict: string; evidence: string[]; reason: string };
+export type Part = "claim" | "verdict" | "evidence" | "reason";
 
 /** Which part of a check differs from the curated key (first one only). A
  *  supporting / contradicting check needs at least one key sentence and no
  *  other; "not in the notes" needs none. */
-function wrongPart(c: ClaimCheck, k: Key): Part | null {
+export function wrongPart(c: ClaimCheck, k: Key): Part | null {
   if (c.claim !== k.claimIndex) return "claim";
   if (c.verdict !== k.verdict) return "verdict";
   const ev = c.evidence;
@@ -41,18 +41,18 @@ function wrongPart(c: ClaimCheck, k: Key): Part | null {
   if (c.reason !== k.reason) return "reason";
   return null;
 }
-const HINT: Record<Part, string> = {
+export const HINT: Record<Part, string> = {
   claim: "Pick the sentence that tells you something about the plant.",
   verdict: "Read the note again. Does it say the same, the opposite, or nothing at all?",
   evidence: "Pick only a note that is about this claim. Not in the notes means no note.",
   reason: "Does your reason match your verdict?",
 };
 /** The form is complete (not "right"): every part picked, evidence as the verdict needs. */
-const complete = (c: ClaimCheck) => c.claim !== undefined && !!c.verdict && !!c.reason
+export const complete = (c: ClaimCheck) => c.claim !== undefined && !!c.verdict && !!c.reason
   && (c.verdict === "not-in-notes" ? c.evidence.length === 0 : c.evidence.length > 0);
 
 /* ─── the Claim checker (shared) ───────────────────────────────────────── */
-function ClaimChecker({ prefix, sentences, fixedClaim, notes, value, onChange, marks }: {
+export function ClaimChecker({ prefix, sentences, fixedClaim, notes, value, onChange, marks }: {
   prefix: string; sentences: string[]; fixedClaim?: boolean; notes: { id: string; text: string }[];
   value: ClaimCheck; onChange: (c: ClaimCheck) => void;
   /** prepared boards: the part last judged wrong stays marked */
@@ -239,6 +239,23 @@ const REVIEW_TEXT = {
 } as const;
 
 export function CheckMyBuddy({ lessonId, taskId, report, onAdvance }: BoardProps) {
+  const [at, setAt] = useState<0 | 1 | 2>(0);
+  useEffect(() => { report(false); }, [report]);
+  return (
+    <BuddyFrame title="Check My Buddy" who="Your own buddy, one claim at a time" at={at} done={false} onAdvance={onAdvance}>
+      <Note tone="info">Your check goes to your teacher. In this preview it never counts as done.</Note>
+      <OwnCheck lessonId={lessonId} taskId={taskId} prefix="vb-mine" boardName="Check My Buddy" onProgress={setAt} />
+    </BuddyFrame>
+  );
+}
+
+/** Ask your own buddy, pick ONE claim (never invented), check it against the
+ *  card's notes, and SUBMIT it for the teacher; shows the teacher's mark. The
+ *  check lives on the server; this device keeps only which one it was. Shared
+ *  by L4 Check My Buddy and L5 My Warning List (batch 8.4). */
+export function OwnCheck({ lessonId, taskId, prefix, boardName, frames = FRAMES, onProgress }: {
+  lessonId: string; taskId: string; prefix: string; boardName: string; frames?: string[]; onProgress?: (at: 0 | 1 | 2) => void;
+}) {
   const { load, refresh } = useBuddyState();
   const state = load.kind === "ok" ? load.state : null;
   const card = latestCard(state);
@@ -249,7 +266,6 @@ export function CheckMyBuddy({ lessonId, taskId, report, onAdvance }: BoardProps
   const [message, setMessage] = useState("");
   const [submitNote, setSubmitNote] = useState<{ tone: "ok" | "warn" | "info"; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
-  useEffect(() => { report(false); }, [report]);
 
   const conv = lab.conversationId && state ? state.conversations.find((c) => c.id === lab.conversationId) : undefined;
   const buddy = conv?.turns.find((t) => t.id === lab.buddyTurnId);
@@ -264,6 +280,8 @@ export function CheckMyBuddy({ lessonId, taskId, report, onAdvance }: BoardProps
     return ALL_PLANTS.filter((s) => ids.includes(s.id));
   }, [card]);
   const submitted = lab.submittedFactId && state ? state.facts.find((f) => f.id === lab.submittedFactId) : undefined;
+  const at: 0 | 1 | 2 = submitted ? 2 : lab.conversationId ? 1 : 0;
+  useEffect(() => { onProgress?.(at); }, [at, onProgress]);
 
   const record = (done: TurnDone | null) => {
     if (!done || !card) return;
@@ -294,73 +312,73 @@ export function CheckMyBuddy({ lessonId, taskId, report, onAdvance }: BoardProps
   };
 
   return (
-    <BuddyFrame title="Check My Buddy" who="Your own buddy, one claim at a time" at={submitted ? 2 : lab.conversationId ? 1 : 0} done={false} onAdvance={onAdvance}>
-      <Note tone="info">Your check goes to your teacher. In this preview it never counts as done.</Note>
+    <>
+      <LoadProblem load={load} onRetry={() => void refresh()} prefix={prefix} />
       {load.kind === "no-session" && (
-        <section className="hb-panel" data-testid="vb-mine-no-session">
+        <section className="hb-panel" data-testid={`${prefix}-no-session`}>
           <h3>Your buddy lives on the server</h3>
-          <p className="hb-hint">Check My Buddy needs a student play session with the local API in <code>BUDDY_MODE=simulation</code>.</p>
+          <p className="hb-hint">{boardName} needs a student play session with the local API in <code>BUDDY_MODE=simulation</code>.</p>
         </section>
       )}
       {state && !card && (
-        <FirstCardPanel prefix="vb-mine" busy={cardSave.busy} onSave={(body) => void cardSave.save(null, body, (rev) => `Saved: card revision ${rev}.`)} />
+        <FirstCardPanel prefix={prefix} busy={cardSave.busy} onSave={(body) => void cardSave.save(null, body, (rev) => `Saved: card revision ${rev}.`)} />
       )}
       {state && card && !submitted && (
-        <section className="hb-panel" data-testid="vb-mine-ask">
-          <h3>Ask your buddy <span className="vb-chip" data-testid="vb-mine-revision">revision {card.revision}</span></h3>
-          <div className="hb-row vb-wrap">{FRAMES.map((f, i) => <button key={f} type="button" className="vb-frame" onClick={() => setMessage(f)} data-testid={`vb-mine-frame-${i}`}>{f}</button>)}</div>
+        <section className="hb-panel" data-testid={`${prefix}-ask`}>
+          <h3>Ask your buddy <span className="vb-chip" data-testid={`${prefix}-revision`}>revision {card.revision}</span></h3>
+          <div className="hb-row vb-wrap">{frames.map((f, i) => <button key={f} type="button" className="vb-frame" onClick={() => setMessage(f)} data-testid={`${prefix}-frame-${i}`}>{f}</button>)}</div>
           <label className="vb-field">
             <span>Your question ({message.length}/{CAPS.question})</span>
-            <input className="vb-input" value={message} maxLength={CAPS.question} onChange={(e) => setMessage(e.target.value)} disabled={turn.sending} data-testid="vb-mine-question" />
+            <input className="vb-input" value={message} maxLength={CAPS.question} onChange={(e) => setMessage(e.target.value)} disabled={turn.sending} data-testid={`${prefix}-question`} />
           </label>
           <div className="hb-row">
-            <button type="button" className="hb-btn is-primary" disabled={!message.trim() || turn.sending} onClick={() => void ask()} data-testid="vb-mine-ask-btn">{turn.sending ? "Waiting for the buddy…" : "Ask in a fresh chat"}</button>
-            {turn.note?.retry && <button type="button" className="hb-btn" disabled={turn.sending} onClick={() => void retry()} data-testid="vb-mine-retry">Try again</button>}
+            <button type="button" className="hb-btn is-primary" disabled={!message.trim() || turn.sending} onClick={() => void ask()} data-testid={`${prefix}-ask-btn`}>{turn.sending ? "Waiting for the buddy…" : "Ask in a fresh chat"}</button>
+            {turn.note?.retry && <button type="button" className="hb-btn" disabled={turn.sending} onClick={() => void retry()} data-testid={`${prefix}-retry`}>Try again</button>}
           </div>
-          {turn.note && <TurnNoteView note={turn.note} testId="vb-mine-turn-note" />}
+          {turn.note && <TurnNoteView note={turn.note} testId={`${prefix}-turn-note`} />}
         </section>
       )}
       {state && card && learner && buddy && (
-        <section className="hb-panel" data-testid="vb-mine-reply">
+        <section className="hb-panel" data-testid={`${prefix}-reply`}>
           <Bubble who="learner">{learner.textRemoved ? <em>(text removed)</em> : learner.text}</Bubble>
-          <Bubble who="buddy" badge={<><SimBadge /><span className="vb-chip">card revision {lab.revision}</span></>} testId="vb-mine-reply-text">{replyText ?? <em>(text removed)</em>}</Bubble>
+          <Bubble who="buddy" badge={<><SimBadge /><span className="vb-chip">card revision {lab.revision}</span></>} testId={`${prefix}-reply-text`}>{replyText ?? <em>(text removed)</em>}</Bubble>
           {/* Whether a sentence is a FACT is the child's call (a live reply is
               full of "Great question!"); the board only rules out questions.
               Saying "no claim" records nothing and invents nothing. */}
           {replyText !== null && (claimable.length === 0 || lab.noClaim) && (
-            <div data-testid="vb-mine-no-claim">
+            <div data-testid={`${prefix}-no-claim`}>
               <Note tone="info">No claim to check in this reply, so there is nothing to send. That is fine: if your buddy's job is to ask first, it is doing its job. Ask it something else, or change its job in Lesson 2.</Note>
-              {claimable.length > 0 && <button type="button" className="hb-btn" onClick={() => save({ ...lab, noClaim: false })} data-testid="vb-mine-claim-after-all">Pick a sentence after all</button>}
+              {claimable.length > 0 && <button type="button" className="hb-btn" onClick={() => save({ ...lab, noClaim: false })} data-testid={`${prefix}-claim-after-all`}>Pick a sentence after all</button>}
             </div>
           )}
           {replyText !== null && claimable.length > 0 && !lab.noClaim && !submitted && (
             <>
-              <ClaimChecker prefix="vb-mine" sentences={sentences} notes={notes} value={lab.draft}
+              <ClaimChecker prefix={prefix} sentences={sentences} notes={notes} value={lab.draft}
                 onChange={(v) => save({ ...lab, draft: v.claim !== undefined && sentences[v.claim]?.trim().endsWith("?") ? { ...v, claim: undefined } : v })} />
               {lab.draft.claim === undefined && <p className="hb-hint">A question is not a claim: pick a sentence that tells you something.</p>}
               <div className="hb-row vb-wrap">
-                <button type="button" className="hb-btn is-primary" disabled={!complete(lab.draft) || busy} onClick={() => void submit()} data-testid="vb-mine-submit">Submit for my teacher</button>
-                <button type="button" className="hb-btn" onClick={() => save({ ...lab, noClaim: true, draft: { evidence: [] } })} data-testid="vb-mine-claim-none">This reply has no claim to check</button>
+                <button type="button" className="hb-btn is-primary" disabled={!complete(lab.draft) || busy} onClick={() => void submit()} data-testid={`${prefix}-submit`}>Submit for my teacher</button>
+                <button type="button" className="hb-btn" onClick={() => save({ ...lab, noClaim: true, draft: { evidence: [] } })} data-testid={`${prefix}-claim-none`}>This reply has no claim to check</button>
               </div>
             </>
           )}
-          {submitNote && <div data-testid="vb-mine-submit-note"><Note tone={submitNote.tone}>{submitNote.text}</Note></div>}
+          {submitNote && <div data-testid={`${prefix}-submit-note`}><Note tone={submitNote.tone}>{submitNote.text}</Note></div>}
         </section>
       )}
       {submitted && (
-        <section className="hb-panel" data-testid="vb-mine-submitted">
+        <section className="hb-panel" data-testid={`${prefix}-submitted`}>
           <h3>Your check</h3>
           <dl className="vb-log">
             <dt>Claim</dt><dd>{submitted.textRemoved ? <em>the words were removed</em> : `“${(submitted.text as { claim?: string } | null)?.claim ?? ""}”`}</dd>
             <dt>Verdict</dt><dd>{VERDICT_LABEL[submitted.data.verdict as VerdictId]}</dd>
             <dt>Proof</dt><dd>{((submitted.data.sentenceIds as string[] | undefined) ?? []).join(", ") || "no note"}</dd>
           </dl>
-          <p data-testid="vb-mine-status" className="vb-status">
+          <p data-testid={`${prefix}-status`} className="vb-status">
             {submitted.review ? REVIEW_TEXT[submitted.review.mark] : "Submitted. Waiting for your teacher to look."}
           </p>
-          <button type="button" className="hb-btn" onClick={() => { setSubmitNote(null); save({ draft: { evidence: [] } }); }} data-testid="vb-mine-again">Check another claim</button>
+          <button type="button" className="hb-btn" onClick={() => { setSubmitNote(null); save({ draft: { evidence: [] } }); }} data-testid={`${prefix}-again`}>Check another claim</button>
         </section>
       )}
-    </BuddyFrame>
+    </>
   );
 }

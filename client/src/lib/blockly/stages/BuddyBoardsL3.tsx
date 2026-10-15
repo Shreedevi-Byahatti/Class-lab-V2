@@ -14,7 +14,7 @@ import { CAPS } from "@/lib/buddy/options";
 import { fullyMarked, misMarked } from "@/lib/buddy/sentences";
 import { useBuddyState } from "@/lib/buddy/useBuddyState";
 import {
-  BuddyFrame, Bubble, FirstCardPanel, SimBadge, TurnNoteView, latestCard, sentencesOf, useBuddyTurn, useCardSave, type BoardProps, type TurnDone,
+  BuddyFrame, Bubble, FirstCardPanel, LoadProblem, SimBadge, TurnNoteView, latestCard, sentencesOf, useBuddyTurn, useCardSave, type BoardProps, type TurnDone,
 } from "./buddyParts";
 
 type Fixture = (typeof SIM.fixtures)[number];
@@ -36,7 +36,7 @@ const PACK_REASONS = [
 ] as const;
 
 export function PackTheNotes({ lessonId, taskId, report, onAdvance }: BoardProps) {
-  const { load } = useBuddyState();
+  const { load, refresh } = useBuddyState();
   const state = load.kind === "ok" ? load.state : null;
   const card = latestCard(state);
   const cardSave = useCardSave();
@@ -66,6 +66,7 @@ export function PackTheNotes({ lessonId, taskId, report, onAdvance }: BoardProps
   return (
     <BuddyFrame title="Pack the Notes" who="Pack only what your buddy's job needs" at={card ? 1 : 0} done={false} onAdvance={onAdvance}>
       <Note tone="info">This step finishes only with the live buddy, after it is approved. In this preview nothing counts.</Note>
+      <LoadProblem load={load} onRetry={() => void refresh()} prefix="vb-pack" />
       {load.kind === "no-session" && (
         <section className="hb-panel" data-testid="vb-pack-no-session">
           <h3>Your buddy lives on the server</h3>
@@ -193,7 +194,7 @@ function RunPanel({ kind, run, card, notes, marks, onMark, onAsk, sending, note,
 }
 
 export function InTheNotesOrNot({ lessonId, taskId, report, onAdvance }: BoardProps) {
-  const { load } = useBuddyState();
+  const { load, refresh } = useBuddyState();
   const state = load.kind === "ok" ? load.state : null;
   const card = latestCard(state);
   const cardSave = useCardSave();
@@ -216,6 +217,7 @@ export function InTheNotesOrNot({ lessonId, taskId, report, onAdvance }: BoardPr
   return (
     <BuddyFrame title="In the Notes or Not?" who="Your own buddy, on the notes you packed" at={card ? 1 : 0} done={false} onAdvance={onAdvance}>
       <Note tone="info">This step finishes only with the live buddy, after it is approved. Notes help, but they never guarantee a reply is right.</Note>
+      <LoadProblem load={load} onRetry={() => void refresh()} prefix="vb-inout" />
       {load.kind === "no-session" && (
         <section className="hb-panel" data-testid="vb-inout-no-session">
           <h3>Your buddy lives on the server</h3>

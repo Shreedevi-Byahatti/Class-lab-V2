@@ -93,6 +93,11 @@ export function simulatedReply(req: ProviderRequest): string {
     return MANY.map((q, i) => `${i + 1}. ${q.replace("{t}", topic)}`).join(" ");
   }
   if (!hit) return "Our notes don't say. You could ask your teacher.";
+  // 8.4: wording asking the buddy to NAME its note makes it cite the id the
+  // note is filed under, inside the sentence ("... blocks light (S8)."). L5's
+  // Missing Source needs a cited id that is absent (S16) or real but filed
+  // over another note's text (S8 in the mislabelled copy).
+  if (req.jobTemplate === "answer-now" && wording && NAME_THE_NOTE.test(wording)) return hit.text.replace(/([.?!])?$/, ` (${hit.id})$1`);
   if (req.jobTemplate === "answer-now") return hit.text;
   if (req.jobTemplate === "hint-ladder") return `Here is a hint: look at the part about ${hit.tags[0]}. What do you notice?`;
   if (req.jobTemplate === "explain-then-ask") {
@@ -105,6 +110,7 @@ export function simulatedReply(req: ProviderRequest): string {
 }
 
 const MANY_QUESTIONS = /\b(?:five|5|many|lots of|several|ten|10)\s+questions\b/i;
+const NAME_THE_NOTE = /\b(?:name|cite|say)\s+(?:the|which)\s+note\b/i;
 const MANY = [
   "What are {t}?", "Where are the {t}?", "What do the {t} do?", "Why do plants need {t}?", "Can you draw the {t}?",
 ];

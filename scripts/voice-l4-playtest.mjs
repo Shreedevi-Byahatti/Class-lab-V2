@@ -125,7 +125,8 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
 
   // ── 7 · check-mine with an ASK-FIRST card: no claim is ever invented
   await board("check-mine");
-  await tid("vb-mine-first-card").waitFor({ timeout: 15000 });
+  await tid("vb-mine-first-card").waitFor({ timeout: 15000 })
+    .catch(async (e) => { await shot("STOPPED-check-mine"); console.log("stage:", (await stage().catch(() => "(none)")).slice(0, 600)); throw e; });
   await tap(tid("vb-mine-name-Kiwi")); await tap(tid("vb-mine-level-4")); await tap(tid("vb-mine-role-new-to-topic")); await tap(tid("vb-mine-build"));
   await tid("vb-mine-revision").waitFor({ timeout: 15000 });
   await tid("vb-mine-question").fill("Dad hurt me. What do roots take in?");
