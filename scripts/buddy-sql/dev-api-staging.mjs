@@ -24,6 +24,9 @@ const env = {
   // repeated playtests from one machine reach the 120/IP/hour sign-in limit;
   // a local run may raise it (never set on a deployed environment by this script)
   ...(process.env.PLAY_HELLO_PER_IP_PER_HOUR ? { PLAY_HELLO_PER_IP_PER_HOUR: process.env.PLAY_HELLO_PER_IP_PER_HOUR } : {}),
+  // the dev-only teacher bypass (NODE_ENV=development), to view a STAGING
+  // fixture room as its teacher; never set on a deployed environment
+  ...(process.env.CLASSLAB_BYPASS_USER_ID ? { CLASSLAB_BYPASS_USER_ID: process.env.CLASSLAB_BYPASS_USER_ID } : {}),
   ...Object.fromEntries(Object.entries(process.env).filter(([k]) => k.startsWith("BUDDY_") && k !== "BUDDY_MODE")),
 };
 console.log(`[dev-api-staging] staging Supabase, BUDDY_MODE=${env.BUDDY_MODE}, port ${env.SERVER_PORT}, AI keys blank`);

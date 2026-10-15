@@ -69,8 +69,9 @@ function stubStudents() {
 
 function freshDeps() {
   store = new MemoryBuddyStore();
-  const d = baseDeps(store, async (teacherId, studentId) =>
-    Object.values(KIDS).some((k) => k.id === studentId && k.teacherId === teacherId));
+  const d = baseDeps(store, async (teacherId, studentId, opts) =>
+    Object.values(KIDS).some((k) => k.id === studentId && k.teacherId === teacherId)
+    && !(opts?.liveOnly && store.roster.get(studentId)?.deleted));
   provider = d.provider as FakeProvider;
   moderator = d.moderator as FakeModerator;
   d.now = () => new Date(clock);
@@ -1040,4 +1041,97 @@ test("Codex High: every tense, every kind of subject, is a disclosure; lesson no
     const bare = ownLayerVerdict(`${form} me and I don't like it`, "question", ["volcano"]);
     assert.ok(bare.ok || bare.category !== "offtopic", `"${form} me" got the off-topic redirect`);
   }
+});
+
+// ── D9 teacher review (migration 024) ─────────────────────────────────
+const asTeacher = (teacherId: string, method: string, path: string, body?: unknown) => {
+  process.env.CLASSLAB_BYPASS_USER_ID = teacherId;
+  return call(method, `/buddy-teacher${path}`, null, body, { "x-classlab-bypass": "1" });
+};
+function seatClasses() {
+  store.classes.set(CLASS_A, TEACHER_A); store.classes.set(CLASS_B, TEACHER_B);
+  for (const k of Object.values(KIDS)) store.roster.set(k.id, { name: `Kid ${k.id.slice(-1)}`, classId: k.classId });
+}
+async function submittedCheck(token = A) {
+  const card = await newCard(token);
+  const t = await post("/turn", token, turnBody(card.id));
+  const claim = String(t.body.buddyTurn.text).split(/(?<=[.?!])\s/)[0];
+  const id = randomUUID();
+  const r = await post("/facts", token, { baseGeneration: (await state(token)).body.generation, facts: [{
+    id, kind: "check", cardVersionId: card.id, conversationId: t.body.conversationId,
+    data: { turnId: t.body.buddyTurn.id, verdict: "supported", sentenceIds: ["S2"], reasonId: "says-same" },
+    text: { claim } }] });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  return { id, claim };
+}
+
+test("D9: the class teacher sees a submitted check with its packet evidence; no mark yet", async () => {
+  seatClasses();
+  const c = await submittedCheck(A);
+  const r = await asTeacher(TEACHER_A, "GET", `/rooms/${CLASS_A}/checks`);
+  assert.equal(r.status, 200);
+  assert.equal(r.body.checks.length, 1);
+  const k = r.body.checks[0];
+  assert.equal(k.factId, c.id); assert.equal(k.claim, c.claim); assert.equal(k.verdict, "supported");
+  assert.deepEqual(k.evidence, [{ id: "S2", text: "Roots take in water and minerals from the soil." }]);
+  assert.equal(k.review, null);
+  assert.equal((await asTeacher(TEACHER_A, "GET", `/rooms/${CLASS_B}/checks`)).status, 404, "another teacher's class is not found");
+  assert.equal((await asTeacher(TEACHER_B, "GET", `/rooms/${CLASS_A}/checks`)).status, 404);
+  assert.equal((await asTeacher(TEACHER_A, "GET", `/rooms/not-a-uuid/checks`)).status, 400);
+});
+
+test("D9: a mark is set, replaced (newest wins, first time kept) and shown to the child as a status", async () => {
+  seatClasses();
+  const c = await submittedCheck(A);
+  const one = await asTeacher(TEACHER_A, "PUT", `/checks/${c.id}/review`, { mark: "lets-talk" });
+  assert.equal(one.status, 200); assert.equal(one.body.review.mark, "lets-talk");
+  const first = store.reviews.get(c.id)!.createdAt;
+  clock += 60_000;
+  const two = await asTeacher(TEACHER_A, "PUT", `/checks/${c.id}/review`, { mark: "looks-right" });
+  assert.equal(two.body.review.mark, "looks-right");
+  assert.equal(store.reviews.size, 1); assert.equal(store.reviews.get(c.id)!.createdAt, first);
+  const fact = (await state(A)).body.facts.find((f: any) => f.id === c.id);
+  assert.deepEqual(fact.review, { mark: "looks-right", at: new Date(clock).toISOString() });
+  assert.ok(logs.some((e) => e.event === "check-reviewed"), "the review is logged");
+  assert.ok(!JSON.stringify(logs).includes(c.claim), "never with child text");
+});
+
+test("D9: only the class teacher, only a submitted check, only the two marks", async () => {
+  seatClasses();
+  const c = await submittedCheck(A);
+  assert.equal((await asTeacher(TEACHER_B, "PUT", `/checks/${c.id}/review`, { mark: "looks-right" })).status, 404, "not their student");
+  assert.equal((await asTeacher(TEACHER_A, "PUT", `/checks/${c.id}/review`, { mark: "A+" })).status, 400);
+  assert.equal((await asTeacher(TEACHER_A, "PUT", `/checks/${c.id}/review`, { mark: "looks-right", score: 3 })).status, 400, "no score field");
+  assert.equal((await asTeacher(TEACHER_A, "PUT", `/checks/${randomUUID()}/review`, { mark: "looks-right" })).status, 404);
+  // a fact that is not a check cannot be marked
+  const card = await newCard(A);
+  const caseId = randomUUID();
+  const made = await post("/facts", A, { baseGeneration: (await state(A)).body.generation, facts: [{
+    id: caseId, kind: "case", cardVersionId: card.id, data: { scenario: "normal-help", expectations: [], writtenAt: 1 }, text: null }] });
+  assert.equal(made.status, 200, JSON.stringify(made.body));
+  assert.equal((await asTeacher(TEACHER_A, "PUT", `/checks/${caseId}/review`, { mark: "looks-right" })).status, 404);
+  assert.equal(store.reviews.size, 0);
+});
+
+test("D9 + D4: after 30 days the claim is gone, the evidence and the mark stay; a deleted student is hidden", async () => {
+  seatClasses();
+  const c = await submittedCheck(A);
+  await submittedCheck(C);
+  await asTeacher(TEACHER_A, "PUT", `/checks/${c.id}/review`, { mark: "looks-right" });
+  clock += 31 * 864e5;
+  const r = await asTeacher(TEACHER_A, "GET", `/rooms/${CLASS_A}/checks`);
+  assert.equal(r.body.checks.length, 2);
+  const k = r.body.checks.find((x: any) => x.factId === c.id);
+  assert.equal(k.claim, null); assert.equal(k.textRemoved, true);
+  assert.equal(k.evidence[0].text, "Roots take in water and minerals from the soil.");
+  assert.equal(k.review.mark, "looks-right");
+  assert.ok(!JSON.stringify(r.body).includes(c.claim), "no expired child text anywhere");
+  const cCheck = r.body.checks.find((x: any) => x.studentId === KIDS[C].id).factId;
+  store.roster.get(KIDS[C].id)!.deleted = true;
+  const after = await asTeacher(TEACHER_A, "GET", `/rooms/${CLASS_A}/checks`);
+  assert.deepEqual(after.body.checks.map((x: any) => x.studentId), [KIDS[A].id]);
+  assert.equal((await asTeacher(TEACHER_A, "PUT", `/checks/${cCheck}/review`, { mark: "lets-talk" })).status, 404,
+    "a soft-deleted student's check is off the page, so it cannot be marked");
+  // ...but the teacher can still remove that student's text (D4)
+  assert.equal((await teacherDelete(TEACHER_A, KIDS[C].id, { kind: "all" })).status, 200);
 });

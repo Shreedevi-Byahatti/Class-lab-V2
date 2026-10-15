@@ -21,6 +21,7 @@ import { GRADE_OPTIONS, gradeLabel } from "@/lib/grade";
 import { buildPlayLinkShare } from "@/lib/playLink";
 import { extractAiImages, type StudentAiImage } from "@/lib/studentArtifacts";
 import { ReadOnlyBlocklyMirror } from "@/components/rooms/ReadOnlyBlocklyMirror";
+import { BuddyChecksPanel } from "@/components/rooms/BuddyChecksPanel";
 import { subscribeRoomProgress } from "@/lib/realtime/roomPresence";
 
 export function RoomDetailPage() {
@@ -299,6 +300,8 @@ export function RoomDetailPage() {
             </div>
           </div>
         )}
+        {/* M8 D9: hidden unless a child has submitted a buddy check */}
+        <BuddyChecksPanel roomId={data.room.id} />
       </div>
     </div>
   );

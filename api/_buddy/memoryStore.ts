@@ -5,7 +5,7 @@
 import type {
   ActionOutcome, ActionRow, BuddyStore, CardRow, CompleteInput, CompleteResult, ConversationRow, FactInput,
   FactResult, FactRow, ReserveInput, ReserveResult, SaveCardInput, SaveCardResult, Snapshot, TargetKind,
-  Tombstone, TurnRow,
+  Tombstone, TurnRow, ClassCheckRow, ReviewMark, ReviewRow,
 } from "./store.js";
 
 const clone = <T>(x: T): T => structuredClone(x);
@@ -20,6 +20,11 @@ export class MemoryBuddyStore implements BuddyStore {
   facts = new Map<string, FactRow>();
   tombstones: Tombstone[] = [];
   safetyEvents: { studentId: string; category: string; at: string }[] = [];
+  reviews = new Map<string, ReviewRow>();
+  /** The slice of students/classes the D9 review needs (tests fill it). */
+  roster = new Map<string, { name: string; classId: string; deleted?: boolean }>();
+  /** class id → its teacher, as `classes.teacher_id`. */
+  classes = new Map<string, string>();
   private tombId = 0;
 
   // ── helpers (synchronous) ──────────────────────────────────────────
@@ -111,7 +116,28 @@ export class MemoryBuddyStore implements BuddyStore {
       generation: this.gen(studentId), cards: mine(this.cards).sort((a, b) => a.revision - b.revision),
       conversations: mine(this.conversations), turns: mine(this.turns).sort((a, b) => a.seq - b.seq),
       actions: mine(this.actions), facts: mine(this.facts),
+      reviews: [...this.reviews.values()].filter((v) => this.facts.get(v.factId)?.studentId === studentId).map(clone),
     };
+  }
+
+  // ── D9 teacher review (migration 024) ──────────────────────────────
+  async classChecks(teacherId: string, classId: string): Promise<ClassCheckRow[] | null> {
+    if (this.classes.get(classId) !== teacherId) return null;
+    const live = new Map([...this.roster.entries()].filter(([, s]) => s.classId === classId && !s.deleted));
+    return [...this.facts.values()]
+      .filter((f) => f.kind === "check" && f.data.status === "submitted" && live.has(f.studentId))
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+      .map((f) => ({ fact: clone(f), studentId: f.studentId, studentName: live.get(f.studentId)!.name, review: this.reviews.has(f.id) ? clone(this.reviews.get(f.id)!) : null }));
+  }
+  async getFactById(factId: string) {
+    const f = this.facts.get(factId);
+    return f ? clone(f) : null;
+  }
+  async setReview(i: { factId: string; teacherId: string; mark: ReviewMark; now: string }): Promise<ReviewRow> {
+    const old = this.reviews.get(i.factId);
+    const row: ReviewRow = { factId: i.factId, teacherId: i.teacherId, mark: i.mark, createdAt: old?.createdAt ?? i.now, updatedAt: i.now };
+    this.reviews.set(i.factId, row);
+    return clone(row);
   }
 
   // ── writes ─────────────────────────────────────────────────────────

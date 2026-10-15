@@ -111,6 +111,9 @@ export const FactsBody = z.object({
   facts: z.array(FactBody).min(1).max(20),
 }).strict();
 
+/** D9: the teacher's non-scoring mark on a submitted check. */
+export const ReviewBody = z.object({ mark: z.enum(["looks-right", "lets-talk"]) }).strict();
+
 export const DeleteBody = z.object({
   target: z.discriminatedUnion("kind", [
     z.object({ kind: z.literal("all") }).strict(),

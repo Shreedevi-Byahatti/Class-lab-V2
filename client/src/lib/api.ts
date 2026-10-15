@@ -853,6 +853,24 @@ export function apiGetRoomStudent(roomId: string, studentId: string) {
   }>("GET", `/api/rooms/${roomId}/students/${studentId}`);
 }
 
+/** M8 D9 (migration 024): a child's submitted buddy check, as the class
+ *  teacher sees it. Only what assessing it needs (D4): the claim and reason
+ *  while they last, the verdict, the cited packet sentences, the mark. */
+export type BuddyReviewMark = "looks-right" | "lets-talk";
+export type RoomBuddyCheck = {
+  factId: string; studentId: string; studentName: string; createdAt: string;
+  verdict: "supported" | "contradicted" | "not-in-notes"; reasonId: string | null;
+  claim: string | null; reason: string | null; textRemoved: boolean;
+  evidence: { id: string; text: string | null }[];
+  review: { mark: BuddyReviewMark; at: string } | null;
+};
+export function apiRoomBuddyChecks(roomId: string) {
+  return request<{ checks: RoomBuddyCheck[] }>("GET", `/api/buddy-teacher/rooms/${roomId}/checks`);
+}
+export function apiReviewBuddyCheck(factId: string, mark: BuddyReviewMark) {
+  return request<{ review: { mark: BuddyReviewMark; at: string } }>("PUT", `/api/buddy-teacher/checks/${factId}/review`, { mark });
+}
+
 export function apiGetRoom(roomId: string) {
   if (DEV_ROOMS_MOCK) return Promise.resolve(devRooms.get(roomId));
   return request<RoomDetail>("GET", `/api/rooms/${roomId}`);

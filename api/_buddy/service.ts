@@ -12,7 +12,7 @@ import { CHILD_PACKETS, getPacket, type Packet } from "./content.js";
 import { cardFingerprint, messageDigest } from "./hash.js";
 import { CHILD_COPY, FakeModerator, ModerationUnavailable, type BuddyModerator, type ModerationCategory } from "./moderation.js";
 import { FakeProvider, type BuddyProvider, type ProviderResult, type Usage } from "./provider.js";
-import { CardBody, DeleteBody, FactsBody, TurnBody, type FactBodyT, type TurnBodyT } from "./schema.js";
+import { CardBody, DeleteBody, FactsBody, ReviewBody, TurnBody, type FactBodyT, type TurnBodyT } from "./schema.js";
 import type {
   ActionOutcome, ActionRow, ActionState, BuddyStore, CardRow, ConversationRow, FactRow, TurnRow,
 } from "./store.js";
@@ -31,7 +31,7 @@ export type BuddyDeps = {
   log: (e: Record<string, unknown>) => void;
   /** The teacher owns the student's class (service role bypasses RLS, so
    *  ownership must be checked in code). */
-  teacherOwnsStudent: (teacherId: string, studentId: string) => Promise<boolean>;
+  teacherOwnsStudent: (teacherId: string, studentId: string, opts?: { liveOnly?: boolean }) => Promise<boolean>;
 };
 
 let deps: BuddyDeps | null = null;
@@ -493,7 +493,11 @@ export async function handleState(student: Student): Promise<Result> {
       })),
     })),
     actions: s.actions.map((a) => ({ id: a.id, conversationId: a.conversationId, state: a.state, outcome: a.outcome })),
-    facts: s.facts.map((f) => presentFact(f, cutoff)),
+    facts: s.facts.map((f) => {
+      // D9: the child sees the teacher's mark as a plain status, never points
+      const rv = s.reviews.find((x) => x.factId === f.id);
+      return { ...presentFact(f, cutoff), review: rv ? { mark: rv.mark, at: rv.updatedAt } : null };
+    }),
   });
 }
 
@@ -511,6 +515,61 @@ function presentFact(f: FactRow, cutoff: string) {
     id: f.id, kind: f.kind, cardId: f.cardId, conversationId: f.conversationId, data: f.data,
     text: removed ? null : f.text, textRemoved: removed,
   };
+}
+
+// ── teacher review (D9, migration 024) ──────────────────────────────────
+// The class teacher sees each SUBMITTED check and marks it "looks right" or
+// "let's talk". No score, no AI. D4: only what assessing the check needs: the
+// claim and the child's reason while they last, the verdict, the cited packet
+// sentences (our text, kept after the child's text expires) and the mark.
+const UUID = /^[0-9a-f-]{36}$/i;
+
+export async function handleTeacherChecks(teacherId: string, classId: string): Promise<Result> {
+  if (!UUID.test(classId)) return r(400, { code: "INVALID_REQUEST" });
+  const d = getBuddyDeps();
+  const rows = await d.store.classChecks(teacherId, classId);
+  // Not the teacher's class: the same answer as "no such class".
+  if (rows === null) return r(404, { code: "CLASS_NOT_FOUND" });
+  const cutoff = expiredAt(d.now());
+  const packets = new Map<string, Packet | null>();
+  const checks = [];
+  for (const row of rows) {
+    const f = row.fact;
+    const removed = f.textRemovedAt !== null || f.createdAt < cutoff;
+    let packet: Packet | null = null;
+    if (f.conversationId) {
+      if (!packets.has(f.conversationId)) {
+        const conv = await d.store.getConversation(f.studentId, f.conversationId);
+        packets.set(f.conversationId, conv ? getPacket(conv.packetId, conv.packetVersion) ?? null : null);
+      }
+      packet = packets.get(f.conversationId)!;
+    }
+    const ids = (f.data.sentenceIds as string[] | undefined) ?? [];
+    const text = removed ? null : (f.text as { claim?: string; reason?: string } | null);
+    checks.push({
+      factId: f.id, studentId: row.studentId, studentName: row.studentName, createdAt: f.createdAt,
+      verdict: f.data.verdict, reasonId: f.data.reasonId ?? null,
+      claim: text?.claim ?? null, reason: text?.reason ?? null, textRemoved: removed,
+      evidence: ids.map((id) => ({ id, text: packet?.sentences.find((s) => s.id === id)?.text ?? null })),
+      review: row.review ? { mark: row.review.mark, at: row.review.updatedAt } : null,
+    });
+  }
+  return r(200, { checks });
+}
+
+export async function handleTeacherReview(teacherId: string, factId: string, raw: unknown): Promise<Result> {
+  const parsed = ReviewBody.safeParse(raw);
+  if (!parsed.success || !UUID.test(factId)) return r(400, { code: "INVALID_REQUEST" });
+  const d = getBuddyDeps();
+  const f = await d.store.getFactById(factId);
+  // Not the teacher's LIVE student, or not a submitted check: the same 404
+  // (a soft-deleted student's checks are off the room page, so not markable).
+  if (!f || f.kind !== "check" || f.data.status !== "submitted" || !(await d.teacherOwnsStudent(teacherId, f.studentId, { liveOnly: true }))) {
+    return r(404, { code: "CHECK_NOT_FOUND" });
+  }
+  const rv = await d.store.setReview({ factId, teacherId, mark: parsed.data.mark, now: iso(d.now()) });
+  d.log({ event: "check-reviewed", mark: rv.mark });
+  return r(200, { review: { mark: rv.mark, at: rv.updatedAt } });
 }
 
 // ── teacher deletion (D4) ───────────────────────────────────────────────

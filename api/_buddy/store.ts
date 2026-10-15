@@ -48,7 +48,15 @@ export type ActionRow = {
   message: string | null; messageDigest: string | null; state: ActionState; outcome: ActionOutcome | null;
   estCents: number; costCents: number | null; textRemovedAt: string | null; createdAt: string; completedAt: string | null;
 };
-export type FactKind = "note" | "check" | "test-run" | "case" | "observation";
+/** `judgment` / `marking` arrive with migration 024 (L2 / L3 owned boards). */
+export type FactKind = "note" | "check" | "test-run" | "case" | "observation" | "judgment" | "marking";
+
+/** D9 (migration 024): a teacher's non-scoring mark on a submitted check. No
+ *  child text; one per fact; a newer mark replaces the old one. */
+export type ReviewMark = "looks-right" | "lets-talk";
+export type ReviewRow = { factId: string; teacherId: string; mark: ReviewMark; createdAt: string; updatedAt: string };
+/** A submitted check as the class teacher sees it on the room page. */
+export type ClassCheckRow = { fact: FactRow; studentId: string; studentName: string; review: ReviewRow | null };
 export type FactRow = {
   id: string; studentId: string; kind: FactKind; cardId: string | null; conversationId: string | null;
   data: Record<string, unknown>; text: Record<string, unknown> | null; textRemovedAt: string | null;
@@ -63,6 +71,8 @@ export type Tombstone = {
 export type Snapshot = {
   generation: number; cards: CardRow[]; conversations: ConversationRow[]; turns: TurnRow[];
   actions: ActionRow[]; facts: FactRow[];
+  /** Marks on this student's facts (the child sees them as a plain status). */
+  reviews: ReviewRow[];
 };
 
 export type SaveCardInput = {
@@ -131,4 +141,11 @@ export interface BuddyStore {
   /** Tombstone every piece of child text created before `cutoff`. */
   expireText(cutoff: string, now: string): Promise<{ owners: number }>;
   recordSafetyEvent(studentId: string, category: string, now: string): Promise<void>;
+  /** D9: the submitted checks of the live students in ONE class, and only if
+   *  that class is the teacher's (null otherwise: owner filter in the store). */
+  classChecks(teacherId: string, classId: string): Promise<ClassCheckRow[] | null>;
+  /** A fact by id, whoever owns it; the caller must check the owner. */
+  getFactById(factId: string): Promise<FactRow | null>;
+  /** Set or replace the mark (newest wins); `createdAt` is kept on replace. */
+  setReview(input: { factId: string; teacherId: string; mark: ReviewMark; now: string }): Promise<ReviewRow>;
 }
