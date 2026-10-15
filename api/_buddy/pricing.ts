@@ -38,7 +38,14 @@ export type Candidate = { id: string; model: string; effort: "none" | "low"; max
 export const CANDIDATES: Candidate[] = [
   { id: "luna-none", model: "gpt-6-luna", effort: "none", maxOutputTokens: 300, repeats: 3 },
   { id: "luna-low", model: "gpt-6-luna", effort: "low", maxOutputTokens: 1200, repeats: 3 },
-  { id: "sol-none", model: "gpt-6.1-sol", effort: "none", maxOutputTokens: 300, repeats: 1 },
+  // gpt-6.1-sol REFUSES effort "none" (HTTP 400 unsupported_value: "Supported
+  // values are: 'low', 'medium', 'high', 'xhigh', and 'max'"), so the first D1
+  // run's sol-none made 104 rejected calls at $0. Read from the live API on
+  // 2026-10-15, not the docs: the reference point is sol at "low". Its bound is
+  // 600 so a worst-case turn stays under the 1-cent cap unit (at 1200 it is 1.5
+  // cents); luna-low's largest real output in run 1 was 326 tokens. A reply cut
+  // off at the bound is `incomplete`, never shown, and counted as a failure.
+  { id: "sol-low", model: "gpt-6.1-sol", effort: "low", maxOutputTokens: 600, repeats: 1 },
 ];
 
 /** OpenAI's moderation endpoint (omni-moderation-latest) is listed as free and

@@ -26,6 +26,19 @@ test("parse: completed message text, usage priced in micro-USD, caps book >= 1 c
   assert.equal(r.costCents, 1);
 });
 
+test("parse: only the final_answer message is the reply, never a join of every message (the doubled-reply bug)", () => {
+  const msg = (phase: string | undefined, text: string) => ({ type: "message", ...(phase ? { phase } : {}), content: [{ type: "output_text", text }] });
+  const said = "Our notes don't say. You could ask your teacher.";
+  // commentary + final: only the final shows
+  const a = parseResponses("gpt-6-luna", 200, { status: "completed", output: [msg("commentary", said), msg("final_answer", said)] });
+  assert.equal(a.kind === "ok" && a.text, said);
+  // a commentary-only reply has no answer for the learner
+  assert.equal(parseResponses("gpt-6-luna", 200, { status: "completed", output: [msg("commentary", "Let me think.")] }).kind, "malformed");
+  // no phase at all: the last message, not a join
+  const c = parseResponses("gpt-6-luna", 200, { status: "completed", output: [msg(undefined, "first"), msg(undefined, said)] });
+  assert.equal(c.kind === "ok" && c.text, said);
+});
+
 test("parse: incomplete, empty, http errors, 429 and refusals never produce a reply", () => {
   assert.equal(parseResponses("gpt-6-luna", 200, { status: "incomplete", output: [{ type: "message", content: [{ type: "output_text", text: "half" }] }] }).kind, "malformed");
   assert.equal(parseResponses("gpt-6-luna", 200, { status: "completed", output: [] }).kind, "malformed");

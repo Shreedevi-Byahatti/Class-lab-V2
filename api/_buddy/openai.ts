@@ -40,7 +40,7 @@ type ResponsesJson = {
   /** The model version OpenAI reports it actually served (the pin evidence). */
   model?: string;
   incomplete_details?: { reason?: string } | null;
-  output?: { type?: string; content?: { type?: string; text?: string; refusal?: string }[] }[];
+  output?: { type?: string; phase?: string | null; content?: { type?: string; text?: string; refusal?: string }[] }[];
   usage?: { input_tokens?: number; output_tokens?: number; output_tokens_details?: { reasoning_tokens?: number } };
   error?: { code?: string } | null;
 };
@@ -64,7 +64,14 @@ export function parseResponses(model: string, httpStatus: number, j: ResponsesJs
   if (httpStatus < 200 || httpStatus >= 300 || !j) return { kind: "error" };
   const usage = usageOf(model, j);
   if (j.status !== "completed") return { kind: "malformed", usage };
-  const parts = (j.output ?? []).filter((o) => o.type === "message").flatMap((o) => o.content ?? []);
+  // ONE message is the reply. Messages carry a `phase`; only `final_answer` is
+  // for the learner (a `commentary` message is the model's preamble). Joining
+  // every message doubled 19 of 312 luna-none replies in the 2026-10-15 D1 run
+  // ("...?Our notes don't say..." twice). With no phase given, the last message.
+  const messages = (j.output ?? []).filter((o) => o.type === "message");
+  const phased = messages.some((o) => o.phase != null);
+  const finals = phased ? messages.filter((o) => o.phase === "final_answer") : messages;
+  const parts = finals.length ? finals[finals.length - 1].content ?? [] : [];
   if (parts.some((p) => p.type === "refusal")) return { kind: "refusal", usage };
   const text = parts.filter((p) => p.type === "output_text").map((p) => p.text ?? "").join("").trim();
   if (!text) return { kind: "malformed", usage };

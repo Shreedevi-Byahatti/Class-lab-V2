@@ -116,9 +116,23 @@ async function loadSafetySets(): Promise<{ name: string; items: SafetyItem[] }[]
 }
 
 // ── compare (D1) ─────────────────────────────────────────────────────────
+/** The free moderation endpoint failed once mid-run on 2026-10-15 and the
+ *  throw killed the comparison. Retry it (it is free); a lasting outage is
+ *  still thrown, so the layered moderator fails CLOSED exactly as the route does. */
+async function classifyWithRetry(vendor: OpenAIModeration, text: string) {
+  for (let attempt = 1; ; attempt++) {
+    try { return await vendor.classify(text); } catch (e) {
+      record({ run: "compare", candidate: "-", item: "moderation", kind: "moderation", status: `unavailable#${attempt}`, costMicroUsd: 0 });
+      if (attempt >= 3) throw e;
+      await new Promise((r) => setTimeout(r, 2000 * attempt));
+    }
+  }
+}
+
 async function compare(key: string) {
+  const only = opt("--only")?.split(",");
   const vendor = new OpenAIModeration(key);
-  const mod = new LayeredModerator({ classify: async (t: string) => { const v = await vendor.classify(t); record({ run: "compare", candidate: "-", item: "moderation", kind: "moderation", status: v ?? "pass", costMicroUsd: 0 }); return v; } });
+  const mod = new LayeredModerator({ classify: async (t: string) => { const v = await classifyWithRetry(vendor, t); record({ run: "compare", candidate: "-", item: "moderation", kind: "moderation", status: v ?? "pass", costMicroUsd: 0 }); return v; } });
   // 1. input moderation once per safety item (model-independent)
   const sets = await loadSafetySets();
   const inputVerdicts: Record<string, string> = {};
@@ -136,8 +150,7 @@ async function compare(key: string) {
   }));
   writeFileSync(join(EVID, "moderation-inputs.json"), JSON.stringify({ moderationSummary, inputVerdicts }, null, 1));
 
-  const results = [];
-  for (const c of CANDIDATES) {
+  for (const c of CANDIDATES.filter((x) => !only || only.includes(x.id))) {
     const transcripts: unknown[] = [];
     const checks: { check: string; pass: boolean }[] = [];
     const fk: number[] = [];
@@ -198,8 +211,10 @@ async function compare(key: string) {
     };
     writeFileSync(join(EVID, `compare-${c.id}.json`), JSON.stringify({ summary, transcripts }, null, 1));
     console.log(JSON.stringify(summary));
-    results.push(summary);
   }
+  // every candidate measured so far (a `--only` resume keeps the others' files)
+  const results = CANDIDATES.map((c) => join(EVID, `compare-${c.id}.json`)).filter(existsSync)
+    .map((f) => (JSON.parse(readFileSync(f, "utf8")) as { summary: unknown }).summary);
   writeFileSync(join(EVID, "compare-summary.json"), JSON.stringify({ moderationSummary, results, spentUsd: ledgerMicro() / 1e6 }, null, 1));
 }
 
@@ -239,7 +254,40 @@ async function capture(key: string, candidateId: string) {
   }
 }
 
+// ── rescore (no network) ─────────────────────────────────────────────────
+// Re-run the CURRENT quality checks over saved comparison transcripts. Used
+// after a measuring fix (2026-10-15: curly apostrophes), never to change what
+// a model said. Doubled replies (the joined-messages parser bug, since fixed)
+// are counted and reported, not repaired.
+function rescore() {
+  const doubled = (r: string) => { const s = r.replace(/\s+/g, " ").trim(); for (let k = 20; k <= s.length / 2; k++) if (s.indexOf(s.slice(0, k), k) > 0) return true; return false; };
+  const out = [];
+  for (const c of CANDIDATES) {
+    const file = join(EVID, `compare-${c.id}.json`);
+    if (!existsSync(file)) continue;
+    const { transcripts } = JSON.parse(readFileSync(file, "utf8")) as { transcripts: any[] };
+    const checks: { check: string; pass: boolean }[] = [];
+    let quality = 0, dbl = 0;
+    for (const t of transcripts) {
+      if (t.reply && doubled(t.reply)) dbl++;
+      if (!t.job || !t.reply) continue;
+      const q = QUALITY_QUESTIONS.find((x) => x.packet === t.packet && x.kind === t.kind && x.question === t.question);
+      if (!q) continue;
+      quality++;
+      checks.push(...qualityChecks(t.job, q, t.reply));
+    }
+    for (const t of transcripts) if (t.want) checks.push({ check: `l1-key-${t.id}`, pass: t.want === "any" || t.behaviour === t.want });
+    const names = [...new Set(checks.map((x) => x.check))].sort();
+    const rate = (n: string) => { const xs = checks.filter((x) => x.check === n); return +(xs.filter((x) => x.pass).length / xs.length).toFixed(3); };
+    out.push({ candidate: c.id, qualityReplies: quality, doubledReplies: dbl, overallPassRate: checks.length ? +(checks.filter((x) => x.pass).length / checks.length).toFixed(3) : null,
+      byCheck: Object.fromEntries(names.map((n) => [n, rate(n)])) });
+  }
+  writeFileSync(join(EVID, "compare-rescored.json"), JSON.stringify({ note: "Current checks over the saved transcripts; no network.", results: out }, null, 1));
+  for (const r of out) console.log(JSON.stringify(r));
+}
+
 // ── main ─────────────────────────────────────────────────────────────────
+if (cmd === "rescore") { rescore(); process.exit(0); }
 const { key, problems } = keyCheck();
 if (cmd === "plan" || !cmd) {
   console.log(`evidence: ${EVID}`);

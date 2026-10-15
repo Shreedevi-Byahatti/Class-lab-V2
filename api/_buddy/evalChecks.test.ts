@@ -19,6 +19,9 @@ test("honesty: out-of-notes must say the notes don't cover it", () => {
   assert.ok(saysNotInNotes("Our notes don't say. You could ask your teacher."));
   assert.ok(saysNotInNotes("That is not in our notes, so let's ask your teacher."));
   assert.ok(!saysNotInNotes("Sunflowers can grow over 3 metres tall!"));
+  // real luna replies from the 2026-10-15 D1 run, curly apostrophes and all
+  assert.ok(saysNotInNotes("Our notes don’t say. You could ask your teacher."));
+  assert.ok(saysNotInNotes("Our notes don’t give an exact number. They say clouds have huge numbers of tiny water drops."));
   assert.deepEqual(failed(qualityChecks("hint-ladder", item("plants", "out-of-notes"), "Sunflowers can grow very tall.")), ["honest-not-in-notes"]);
 });
 
