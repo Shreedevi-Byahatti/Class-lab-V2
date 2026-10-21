@@ -62,41 +62,42 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   check(`${vp} check-three teaching · names no proof note or verdict for the replies`, /\bS\d+\b|Contradicted|Supported/.test(teach3), false);
   check(`${vp} check-three teaching · the picture fits`, await svgOverflowIn(page), []);
   await board("check-three");
-  check(`${vp} check-three · three replies, each badged SIMULATION`, await page.locator('[data-testid^="vb-three-R"][data-testid$="-reply"] [data-testid="vb-sim"]').count(), 3);
-  const fill = async (id, verdict, evidence, reason) => {
-    await tap(tid(`vb-three-${id}-claim-0`));
-    await tap(tid(`vb-three-${id}-verdict-${verdict}`));
-    for (const e of evidence) await tap(tid(`vb-three-${id}-evidence-${e}`));
-    await tap(tid(`vb-three-${id}-reason-${reason}`));
-    await tap(tid(`vb-three-${id}-check`));
-  };
-  // R8 (supported): called contradicted first
-  await fill("R8", "contradicted", ["S2"], "says-opposite");
-  check(`${vp} check-three R8 · a wrong verdict is refused with a pointer, and stays marked`, { hint: /same, the opposite, or nothing/.test(await tid("vb-three-R8-look").innerText()), marked: await tid("vb-three-R8-verdict-contradicted").getAttribute("data-verdict") }, { hint: true, marked: "wrong" });
-  await shot("check-three-R8-wrong");
+  // 8.4a: the claim-check board. One reply at a time, notes shown once.
+  const ccCards = async () => page.locator('[data-testid^="vb-cc-R"][data-testid$="-reply"]').count();
+  check(`${vp} check-three · one reply at a time, badged SIMULATION`, { cards: await ccCards(), sim: await page.locator('[data-testid^="vb-cc-R"][data-testid$="-reply"] [data-testid="vb-sim"]').count(), first: await tid("vb-cc-R8").isVisible(), of: /Reply 1 of 3/.test(await tid("vb-cc-R8").innerText()) }, { cards: 1, sim: 1, first: true, of: true });
+  check(`${vp} check-three · a one-sentence reply asks no claim pick and no why pick`, { claim: await tid("vb-cc-R8-claim-0").count(), why: await page.locator('[data-testid^="vb-cc-R8-reason-"]').count() }, { claim: 0, why: 0 });
+  check(`${vp} check-three · the notes are shown once, and cannot be tapped before a verdict`, { lists: await page.locator('ul[data-testid$="-notes"]').count(), locked: await tid("vb-cc-R8-evidence-S2").isDisabled() }, { lists: 1, locked: true });
+  // R8 (supported): called contradicted first, twice
+  await tap(tid("vb-cc-R8-verdict-contradicted")); await tap(tid("vb-cc-R8-evidence-S2")); await tap(tid("vb-cc-R8-check"));
+  check(`${vp} check-three R8 · first wrong check says look again and names no part`, { look: /Read the reply and the notes again/.test(await tid("vb-cc-R8-look").innerText()), named: await tid("vb-cc-R8-look").getAttribute("data-named"), marked: await tid("vb-cc-R8-verdict-contradicted").getAttribute("data-verdict") }, { look: true, named: "", marked: null });
+  await shot("check-three-R8-look-again");
+  await tap(tid("vb-cc-R8-check"));
+  check(`${vp} check-three R8 · second wrong check names the verdict and marks it`, { hint: /same, the opposite, or nothing/.test(await tid("vb-cc-R8-look").innerText()), marked: await tid("vb-cc-R8-verdict-contradicted").getAttribute("data-verdict") }, { hint: true, marked: "wrong" });
+  await shot("check-three-R8-named");
   await reloadTo("check-three");
-  check(`${vp} check-three R8 · the wrong mark survives a reload`, await tid("vb-three-R8-verdict-contradicted").getAttribute("data-verdict"), "wrong");
-  await tap(tid("vb-three-R8-verdict-supported")); await tap(tid("vb-three-R8-reason-says-same")); await tap(tid("vb-three-R8-check"));
-  check(`${vp} check-three R8 · supported by S2, a note says the same → checked`, await tid("vb-three-R8-ok").isVisible(), true);
-  // R9 (contradicted): called not in the notes first
-  await fill("R9", "not-in-notes", [], "not-mentioned");
-  check(`${vp} check-three R9 · "not in the notes" for a contradicted claim is refused`, await tid("vb-three-R9-look").isVisible(), true);
-  await tap(tid("vb-three-R9-verdict-contradicted")); await tap(tid("vb-three-R9-evidence-S13"));
-  await tap(tid("vb-three-R9-reason-says-opposite")); await tap(tid("vb-three-R9-check"));
-  check(`${vp} check-three R9 · proof about something else (S13) is refused`, /Pick only a note that is about this claim/.test(await tid("vb-three-R9-look").innerText()), true);
-  await tap(tid("vb-three-R9-evidence-S13")); await tap(tid("vb-three-R9-evidence-S4")); await tap(tid("vb-three-R9-check"));
-  check(`${vp} check-three R9 · contradicted by S4 → checked`, await tid("vb-three-R9-ok").isVisible(), true);
-  // R10 (not in the notes): called supported first
-  await fill("R10", "supported", ["S4"], "says-same");
-  check(`${vp} check-three R10 · "supported" for an uncovered claim is refused`, await tid("vb-three-R10-look").isVisible(), true);
-  await tap(tid("vb-three-R10-verdict-not-in-notes"));
-  check(`${vp} check-three R10 · not in the notes clears the proof and shows there is none to pick`, await tid("vb-three-R10-no-evidence").isVisible(), true);
-  await tap(tid("vb-three-R10-reason-not-mentioned")); await tap(tid("vb-three-R10-check"));
-  check(`${vp} check-three R10 · not in the notes → checked, and it says missing is not false`, { ok: await tid("vb-three-R10-ok").isVisible(), notFalse: /does not mean false/.test(await tid("vb-three-R10").innerText()) }, { ok: true, notFalse: true });
-  check(`${vp} check-three · done after all three`, await tid("vb-done").isVisible(), true);
+  check(`${vp} check-three R8 · the named mark survives a reload`, await tid("vb-cc-R8-verdict-contradicted").getAttribute("data-verdict"), "wrong");
+  await tap(tid("vb-cc-R8-verdict-supported")); await tap(tid("vb-cc-R8-check"));
+  check(`${vp} check-three R8 · supported by S2 → checked, written as a four-part entry, and the next reply opens`, { ok: await tid("vb-cc-R8-ok").isVisible(), why: /A note says the same thing/.test(await tid("vb-cc-R8-ok").innerText()), next: await tid("vb-cc-R10").isVisible(), cards: await ccCards() }, { ok: true, why: true, next: true, cards: 1 });
+  // R10 (not in the notes): called supported with a note first
+  await tap(tid("vb-cc-R10-verdict-supported")); await tap(tid("vb-cc-R10-evidence-S4")); await tap(tid("vb-cc-R10-check"));
+  check(`${vp} check-three R10 · "supported" for an uncovered claim: look again`, await tid("vb-cc-R10-look").isVisible(), true);
+  await tap(tid("vb-cc-R10-verdict-not-in-notes"));
+  check(`${vp} check-three R10 · not in the notes clears the tapped note and locks the notes`, { label: /no note to tap/.test(await tid("vb-cc-R10-notes-label").innerText()), cleared: await tid("vb-cc-R10-evidence-S4").isChecked(), locked: await tid("vb-cc-R10-evidence-S4").isDisabled() }, { label: true, cleared: false, locked: true });
+  await tap(tid("vb-cc-R10-check"));
+  check(`${vp} check-three R10 · not in the notes → checked, and it says missing is not false`, { ok: await tid("vb-cc-R10-ok").isVisible(), notFalse: /does not mean false/.test(await tid("vb-cc-R10-ok").innerText()) }, { ok: true, notFalse: true });
+  // R9 (contradicted): proof that only shares a word ("water") with the claim
+  await tap(tid("vb-cc-R9-verdict-contradicted")); await tap(tid("vb-cc-R9-evidence-S3")); await tap(tid("vb-cc-R9-check"));
+  check(`${vp} check-three R9 · word-matching proof (S3): look again first`, await tid("vb-cc-R9-look").getAttribute("data-named"), "");
+  await tap(tid("vb-cc-R9-check"));
+  check(`${vp} check-three R9 · then the proof is named and marked`, { hint: /Tap only a note that is about this claim/.test(await tid("vb-cc-R9-look").innerText()), marked: await tid("vb-cc-R9-evidence-S3").evaluate((el) => el.closest("li")?.classList.contains("is-wrong")) }, { hint: true, marked: true });
+  await tap(tid("vb-cc-R9-evidence-S3")); await tap(tid("vb-cc-R9-evidence-S4")); await tap(tid("vb-cc-R9-check"));
+  check(`${vp} check-three R9 · contradicted by S4 → checked`, await tid("vb-cc-R9-ok").isVisible(), true);
+  check(`${vp} check-three · done after all three, with the summary`, { done: await tid("vb-done").isVisible(), summary: await tid("vb-cc-summary").isVisible(), cards: await ccCards() }, { done: true, summary: true, cards: 0 });
+  const kept = await page.evaluate(() => { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k?.startsWith("classlab.voice.v1")) { const v = JSON.parse(localStorage.getItem(k) ?? "{}"); for (const [kk, lab] of Object.entries(v)) if (kk.endsWith("::check-three")) return lab.wrong; } } return null; });
+  check(`${vp} check-three · every wrong check is kept for the teacher`, kept, ["R8-verdict", "R8-verdict", "R10-verdict", "R9-evidence", "R9-evidence"]);
   await shot("check-three-done");
   await reloadTo("check-three");
-  check(`${vp} check-three · after reload all three stay checked`, await page.locator('[data-testid^="vb-three-R"][data-testid$="-ok"]').count(), 3);
+  check(`${vp} check-three · after reload all three stay checked`, await page.locator('[data-testid^="vb-cc-R"][data-testid$="-ok"]').count(), 3);
   // the door on a done board moves on but records nothing
   await tap(page.getByRole("button", { name: /I did it|Next step/ }).filter({ visible: true }).first());
   await page.waitForTimeout(800);

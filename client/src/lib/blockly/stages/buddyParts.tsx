@@ -11,8 +11,10 @@ import { newActionKey, saveBuddyCard, sendBuddyTurn } from "@/lib/buddy/api";
 import { BUDDY_NAMES, CHILD_PACKETS, LEARNER_LEVELS, ROLES, ROLE_LABEL, type RoleId } from "@/lib/buddy/options";
 import { publishBuddyState, useBuddyState } from "@/lib/buddy/useBuddyState";
 import type { BuddyServerState, ServerCard } from "@/lib/buddy/mirror";
+import type { ClaimCheckConfig } from "@/lib/buddy/claimSims";
 
-export type BoardProps = { lessonId: string; taskId: string; report: (valid: boolean) => void; onAdvance?: () => void };
+/** `claimCheck`: the lesson's stageConfig for the data-driven claim-check board (8.4a). */
+export type BoardProps = { lessonId: string; taskId: string; report: (valid: boolean) => void; onAdvance?: () => void; claimCheck?: ClaimCheckConfig };
 
 /** The mode badge every reply carries. Never omitted (P16). */
 /** The reply's REAL provenance (P16: the mode badge is always true). It was

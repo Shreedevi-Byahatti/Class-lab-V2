@@ -306,6 +306,27 @@ Work, in order (each item is played and gated before the next):
    - no claim step when there is only one sentence, and no "why" pick where the
      verdict implies it;
    - "look again" first, naming the wrong part only on the second try.
+
+   **Built (item 2):** `BuddyClaimCheck.tsx`, board id `claim-check`.
+   - **Config:** `stageConfig.claimCheck` = `{ sim, cases, hunch?, askWhy?, title, who, summary }`.
+     The reply text and keys stay in the server's drift-tested `*-sim.json`. A
+     lesson names a set and its case ids; it never carries reply text. This is a
+     deliberate narrowing of "cases and passage in stageConfig", because it keeps
+     one source of truth for what the practice machine said.
+   - **Checks:** the schema refuses an unknown case, a repeat, and a case whose
+     reason the verdict does not imply unless `askWhy` is on. The check is
+     board-wide, so asking "why" never hints which case is unusual
+     (`lib/buddy/claimSims.ts`, 4 tests).
+   - **Order:** L4 runs R8 → R10 → R9, and L5 runs R13 → R12 → R14. Item 3 replaces
+     L5's cases.
+   - **Shared logic:** `wrongPart` / `HINT` / `complete` moved to `lib/buddy/claimKey.ts`.
+     They are shared with The Wrong Proof and OwnCheck, which keep the four-pick
+     checker. OwnCheck needs the claim pick, because a live reply has several
+     sentences.
+   - **Recaps:** both recaps read `claimBoardDone(lab)`, using the case list the
+     board saves, so they no longer hard-code case ids.
+   - **Layout:** the reply being checked sits on top, and the check log sits below.
+     The "look again" note scrolls into view, and the next reply scrolls in.
 3. **L5 its own lesson:**
    - multi-sentence polished replies where the child finds the claim that is
      not backed (one reply is all backed), in shuffled order;

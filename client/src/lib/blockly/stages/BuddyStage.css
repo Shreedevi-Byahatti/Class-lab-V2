@@ -59,4 +59,6 @@
 .vb-log { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 8px 0; font-size: 14px; color: #2a2150; }
 .vb-log dt { font-weight: 800; color: #6d4bc4; }
 .vb-log dd { margin: 0; }
+.vb-proof-line { display: block; }
+.vb-proof-line b { color: #6d4bc4; margin-right: 6px; }
 .vb-status { margin: 8px 0; padding: 8px 12px; border-radius: 8px; background: #f7f4ff; border: 1px solid #e3dbfb; font-weight: 700; color: #2a2150; }

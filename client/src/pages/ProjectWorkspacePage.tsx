@@ -2641,6 +2641,7 @@ export function ProjectWorkspacePage() {
             key={mathBoardTask?.id ?? "buddy-board"}
             ref={mazeStageRef}
             board={trainerCfg.buddy}
+            claimCheck={trainerCfg.claimCheck}
             lessonId={projectId}
             taskId={mathBoardTask?.id ?? ""}
             onValidityChange={(valid) => {

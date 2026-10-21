@@ -1,6 +1,6 @@
 /** Module 8 "Hatch's Voice" Studio boards (batch 8.1: Lesson 1 only). A trainer
  *  step with `stageConfig.buddy` mounts BuddyStage instead of the bench. */
-export const BUDDY_BOARDS = ["two-buddies", "check-the-claim", "fix-the-job", "my-buddy", "vague-vs-clear", "clashing-asks", "my-request", "pack-notes", "in-and-out", "conflict-notes", "check-three", "wrong-proof", "check-mine", "three-transcripts", "fake-citation", "my-checklist"] as const;
+export const BUDDY_BOARDS = ["two-buddies", "check-the-claim", "fix-the-job", "my-buddy", "vague-vs-clear", "clashing-asks", "my-request", "pack-notes", "in-and-out", "conflict-notes", "claim-check", "wrong-proof", "check-mine", "fake-citation", "my-checklist"] as const;
 export type BuddyBoardId = (typeof BUDDY_BOARDS)[number];
 
 /** Lessons with `preview: "simulation"` (validate-lessons keeps this list and

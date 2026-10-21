@@ -29,8 +29,10 @@ import type { BuddyServerState, ServerCard, ServerConversation } from "@/lib/bud
 import { BuddyFrame, Bubble, SimBadge, TurnNoteView, type BoardProps } from "./buddyParts";
 import { ClashingAsks, SharpenMyBuddy, VagueVsClear } from "./BuddyBoardsL2";
 import { InTheNotesOrNot, PackTheNotes, TwoNotesDisagree } from "./BuddyBoardsL3";
-import { CheckMyBuddy, CheckThree, WrongProof } from "./BuddyBoardsL4";
-import { MissingSource, MyWarningList, ThreeTranscripts } from "./BuddyBoardsL5";
+import { CheckMyBuddy, WrongProof } from "./BuddyBoardsL4";
+import { ClaimCheckBoard } from "./BuddyClaimCheck";
+import type { ClaimCheckConfig } from "@/lib/buddy/claimSims";
+import { MissingSource, MyWarningList } from "./BuddyBoardsL5";
 
 const NOOP = {} as StageHandlers;
 
@@ -43,6 +45,8 @@ export type BuddyStageProps = {
   taskId: string;
   onValidityChange?: (valid: boolean) => void;
   onAdvance?: () => void;
+  /** the claim-check board's cases (stageConfig.claimCheck) */
+  claimCheck?: ClaimCheckConfig;
 };
 
 /* ─── 1 · Two Ways to Help (prepared) ───────────────────────────────────── */
@@ -485,16 +489,15 @@ const BOARDS: Record<BuddyBoardId, (p: BoardProps) => JSX.Element> = {
   "pack-notes": PackTheNotes,
   "in-and-out": InTheNotesOrNot,
   "conflict-notes": TwoNotesDisagree,
-  "check-three": CheckThree,
+  "claim-check": ClaimCheckBoard,
   "wrong-proof": WrongProof,
   "check-mine": CheckMyBuddy,
-  "three-transcripts": ThreeTranscripts,
   "fake-citation": MissingSource,
   "my-checklist": MyWarningList,
 };
 
 export const BuddyStage = forwardRef<MazeStageRef, BuddyStageProps>(function BuddyStage(
-  { board, lessonId, taskId, onValidityChange, onAdvance },
+  { board, lessonId, taskId, onValidityChange, onAdvance, claimCheck },
   ref,
 ) {
   const validRef = useRef<boolean | null>(null);
@@ -511,7 +514,7 @@ export const BuddyStage = forwardRef<MazeStageRef, BuddyStageProps>(function Bud
   const Board = BOARDS[board];
   return (
     <div className="hb-root vb-root" data-board={board} data-testid="buddy-stage">
-      <Board key={`${taskId}:${resetKey}`} lessonId={lessonId} taskId={taskId} report={report} onAdvance={onAdvance} />
+      <Board key={`${taskId}:${resetKey}`} lessonId={lessonId} taskId={taskId} report={report} onAdvance={onAdvance} claimCheck={claimCheck} />
     </div>
   );
 });

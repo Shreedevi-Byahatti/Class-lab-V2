@@ -9,7 +9,7 @@ import { fx, Caption, TagPill, INK, OPEN_GREEN, COVER_RED, BLOCK_PURPLE } from "
 import { D, EDGE, MUTED, PAPER } from "./BlipDiagrams";
 import { Bub, Buddy, ParentLinePreview, buddyUnreadLines, wrap } from "./VoiceDiagrams";
 import { useBuddyState } from "@/lib/buddy/useBuddyState";
-import { readLab, type CheckMineLab, type ChecklistLab, type CitationLab, type TranscriptsLab } from "@/lib/buddy/labs";
+import { claimBoardDone, readLab, type CheckMineLab, type ChecklistLab, type CitationLab, type TranscriptsLab } from "@/lib/buddy/labs";
 import { NOTE_LABEL } from "@/lib/buddy/options";
 import { getQuizAnswer, quizKey } from "@/lib/quizProgress";
 
@@ -203,7 +203,7 @@ function PracticeStatusL5({ projectId }: { projectId?: string }) {
   const { load } = useBuddyState();
   const crewAnswered = [0, 1, 2].every((i) => { const a = getQuizAnswer(quizKey(lid, "crew-check", i)); return !!a && (a.correct || a.revealed); });
   const tr = readLab<TranscriptsLab>(lid, "three-transcripts", { hunch: {}, checks: {}, wrong: [] });
-  const trDone = ["R12", "R13", "R14"].every((id) => tr.checks[id]?.correct);
+  const trDone = claimBoardDone(tr);
   const ci = readLab<CitationLab>(lid, "fake-citation", { cases: {}, wrong: [] });
   const ciDone = ["R15", "R15b"].every((id) => ci.cases[id]?.correct);
   const list = readLab<ChecklistLab>(lid, "my-checklist::list", { checklist: [], wording: [], wrong: [] });

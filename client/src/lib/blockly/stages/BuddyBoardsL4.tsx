@@ -3,7 +3,8 @@
  * is the practice machine's, badged SIMULATION; the passage, the replies and
  * their keys come from the server (data/buddy/voice-l4-sim.json, drift-tested);
  * nothing completes, pays XP or claims anything.
- *   1 · Check Three Replies (prepared: R8-R10, auto-checked against curated keys)
+ *   1 · Check Three Replies (prepared R8-R10: the claim-check board,
+ *                            BuddyClaimCheck.tsx, set up by the lesson JSON)
  *   2 · The Wrong Proof     (prepared: R11, a Check Log citing the wrong note)
  *   3 · Check My Buddy      (owned: one real check, SUBMITTED for teacher
  *                            review on the server; never auto-accepted, and a
@@ -14,9 +15,11 @@ import SIM from "@/data/buddy/voice-l4-sim.json";
 // the child's card notes come from plants@p1 (the only child packet), as the
 // server's text (L3's packet content, drift-tested)
 import L3SIM from "@/data/buddy/voice-l3-sim.json";
-import { readLab, writeLab, type CheckMineLab, type CheckThreeLab, type ClaimCheck, type WrongProofLab } from "@/lib/buddy/labs";
+import { readLab, writeLab, type CheckMineLab, type ClaimCheck, type WrongProofLab } from "@/lib/buddy/labs";
 import { CAPS, CHECK_REASONS, CHECK_REASON_LABEL, VERDICTS, VERDICT_LABEL, type VerdictId } from "@/lib/buddy/options";
 import { newActionKey, saveBuddyFacts } from "@/lib/buddy/api";
+import { HINT, complete, wrongPart, type Part } from "@/lib/buddy/claimKey";
+import type { ClaimKey as Key } from "@/lib/buddy/claimSims";
 import { publishBuddyState, useBuddyState } from "@/lib/buddy/useBuddyState";
 import {
   BuddyFrame, Bubble, FirstCardPanel, LoadProblem, SimBadge, TurnNoteView, latestCard, sentencesOf, useBuddyTurn, useCardSave, type BoardProps, type TurnDone,
@@ -27,29 +30,6 @@ const fx = (id: string): Fixture => SIM.fixtures.find((f) => f.id === id)!;
 const PASSAGE = SIM.content.passage;
 const ALL_PLANTS = L3SIM.content.packet.sentences.map((s) => ({ id: s.id, text: s.text }));
 const WRONG = SIM.content.wrongProof;
-export type Key = { claimIndex: number; verdict: string; evidence: string[]; reason: string };
-export type Part = "claim" | "verdict" | "evidence" | "reason";
-
-/** Which part of a check differs from the curated key (first one only). A
- *  supporting / contradicting check needs at least one key sentence and no
- *  other; "not in the notes" needs none. */
-export function wrongPart(c: ClaimCheck, k: Key): Part | null {
-  if (c.claim !== k.claimIndex) return "claim";
-  if (c.verdict !== k.verdict) return "verdict";
-  const ev = c.evidence;
-  if (k.verdict === "not-in-notes" ? ev.length > 0 : ev.length === 0 || ev.some((id) => !k.evidence.includes(id))) return "evidence";
-  if (c.reason !== k.reason) return "reason";
-  return null;
-}
-export const HINT: Record<Part, string> = {
-  claim: "Pick the sentence that tells you something about the plant.",
-  verdict: "Read the note again. Does it say the same, the opposite, or nothing at all?",
-  evidence: "Pick only a note that is about this claim. Not in the notes means no note.",
-  reason: "Does your reason match your verdict?",
-};
-/** The form is complete (not "right"): every part picked, evidence as the verdict needs. */
-export const complete = (c: ClaimCheck) => c.claim !== undefined && !!c.verdict && !!c.reason
-  && (c.verdict === "not-in-notes" ? c.evidence.length === 0 : c.evidence.length > 0);
 
 /* ─── the Claim checker (shared) ───────────────────────────────────────── */
 export function ClaimChecker({ prefix, sentences, fixedClaim, notes, value, onChange, marks }: {
@@ -106,56 +86,6 @@ export function ClaimChecker({ prefix, sentences, fixedClaim, notes, value, onCh
         ))}
       </div>
     </div>
-  );
-}
-
-/* ─── 1 · Check Three Replies (prepared) ───────────────────────────────── */
-const THREE = ["R8", "R9", "R10"] as const;
-
-export function CheckThree({ lessonId, taskId, report, onAdvance }: BoardProps) {
-  const [lab, setLab] = useState<CheckThreeLab>(() => readLab<CheckThreeLab>(lessonId, taskId, { checks: {}, wrong: [] }));
-  const save = (next: CheckThreeLab) => { setLab(next); writeLab(lessonId, taskId, next); };
-  const done = THREE.every((id) => lab.checks[id]?.correct);
-  useEffect(() => { report(done); }, [done, report]);
-  const right = THREE.filter((id) => lab.checks[id]?.correct).length;
-  return (
-    <BuddyFrame title="Check Three Replies" who="Three practice replies, checked against the notes" at={done ? 2 : right > 0 ? 1 : 0} done={done} onAdvance={onAdvance}>
-      <section className="hb-panel" data-testid="vb-three-passage">
-        <h3>The notes</h3>
-        <ul className="vb-notes">{PASSAGE.sentences.map((s) => <li key={s.id}><b>{s.id}</b> {s.text}</li>)}</ul>
-      </section>
-      {THREE.map((id, n) => {
-        const f = fx(id);
-        const c = lab.checks[id] ?? { evidence: [] };
-        const part = c.checked && !c.correct ? wrongPart(c, f.key) : null;
-        const check = () => {
-          const p = wrongPart(c, f.key);
-          save({ ...lab, checks: { ...lab.checks, [id]: { ...c, checked: true, correct: p === null } },
-            wrong: p && !lab.wrong.includes(`${id}-${p}`) ? [...lab.wrong, `${id}-${p}`] : lab.wrong });
-        };
-        return (
-          <section key={id} className="hb-panel" data-testid={`vb-three-${id}`}>
-            <h3>Reply {n + 1} {c.correct && <span className="vb-chip" data-testid={`vb-three-${id}-ok`}>checked ✓</span>}</h3>
-            <Bubble who="learner">{f.request}</Bubble>
-            <Bubble who="buddy" badge={<SimBadge />} testId={`vb-three-${id}-reply`}>{f.reply}</Bubble>
-            {!c.correct && (
-              <>
-                <ClaimChecker prefix={`vb-three-${id}`} sentences={f.sentences} notes={PASSAGE.sentences} value={c} marks={part}
-                  onChange={(v) => save({ ...lab, checks: { ...lab.checks, [id]: v } })} />
-                <button type="button" className="hb-btn is-primary" disabled={!complete(c)} onClick={check} data-testid={`vb-three-${id}-check`}>Check it</button>
-                {part && <div data-testid={`vb-three-${id}-look`}><Note tone="warn">{HINT[part]}</Note></div>}
-              </>
-            )}
-            {c.correct && (
-              <Note tone="ok">
-                {VERDICT_LABEL[c.verdict as VerdictId]}{c.evidence.length ? `, shown by ${c.evidence.join(" and ")}` : ""}. {f.key.verdict === "not-in-notes" ? "Not in the notes does not mean false: the notes just don't cover it." : ""}
-              </Note>
-            )}
-          </section>
-        );
-      })}
-      {done && <Note tone="ok">All three checked against the notes: one supported, one contradicted, one not in the notes.</Note>}
-    </BuddyFrame>
   );
 }
 

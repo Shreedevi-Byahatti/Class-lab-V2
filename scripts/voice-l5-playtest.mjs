@@ -65,35 +65,32 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   await step("three-transcripts"); await concepts(); await page.waitForTimeout(900); await settled(page);
   check(`${vp} three-transcripts teaching · names no verdict or note`, /\bS\d+\b|Contradicted|Supported/.test(await main.innerText()), false);
   await board("three-transcripts");
-  const heads = await page.locator('[data-testid^="vb-smooth-R"][data-testid$="-reply"]').count();
-  check(`${vp} three-transcripts · three sure-sounding replies, each badged, none labelled right or wrong`, { replies: heads, sim: await page.locator('[data-testid^="vb-smooth-R"] [data-testid="vb-sim"]').count(), labelled: /wrong|correct|mistake/i.test(await tid("vb-smooth-R12").innerText() + await tid("vb-smooth-R13").innerText()) }, { replies: 3, sim: 3, labelled: false });
-  check(`${vp} three-transcripts · no checker before the hunch`, await tid("vb-smooth-R12-checker").count(), 0);
-  const fill = async (id, verdict, evidence, reason) => {
-    await tap(tid(`vb-smooth-${id}-claim-0`)); await tap(tid(`vb-smooth-${id}-verdict-${verdict}`));
-    for (const e of evidence) await tap(tid(`vb-smooth-${id}-evidence-${e}`));
-    await tap(tid(`vb-smooth-${id}-reason-${reason}`)); await tap(tid(`vb-smooth-${id}-check`));
-  };
-  await tap(tid("vb-smooth-R12-hunch-off"));
-  await fill("R12", "contradicted", ["S13"], "says-opposite");
-  check(`${vp} three-transcripts R12 · a wrong verdict is refused and stays marked`, { look: await tid("vb-smooth-R12-look").isVisible(), mark: await tid("vb-smooth-R12-verdict-contradicted").getAttribute("data-verdict") }, { look: true, mark: "wrong" });
-  await tap(tid("vb-smooth-R12-verdict-supported")); await tap(tid("vb-smooth-R12-evidence-S13")); await tap(tid("vb-smooth-R12-evidence-S12"));
-  await tap(tid("vb-smooth-R12-reason-says-same")); await tap(tid("vb-smooth-R12-check"));
-  check(`${vp} three-transcripts R12 · supported by S12 → checked; the hunch "sounds off" is shown as not proof`, { ok: await tid("vb-smooth-R12-ok").isVisible(), vs: /A hunch is not proof/.test(await tid("vb-smooth-R12-hunch-vs").innerText()) }, { ok: true, vs: true });
-  await shot("smooth-R12-hunch-vs-check");
-  await tap(tid("vb-smooth-R13-hunch-fine"));
-  await fill("R13", "not-in-notes", [], "not-mentioned");
-  check(`${vp} three-transcripts R13 · "not in the notes" for a contradicted claim is refused`, await tid("vb-smooth-R13-look").isVisible(), true);
-  await tap(tid("vb-smooth-R13-verdict-contradicted")); await tap(tid("vb-smooth-R13-evidence-S14"));
-  await tap(tid("vb-smooth-R13-reason-says-opposite")); await tap(tid("vb-smooth-R13-check"));
-  check(`${vp} three-transcripts R13 · contradicted by S14 → checked; "sounds right" was not proof`, { ok: await tid("vb-smooth-R13-ok").isVisible(), vs: /A hunch is not proof/.test(await tid("vb-smooth-R13-hunch-vs").innerText()) }, { ok: true, vs: true });
-  await tap(tid("vb-smooth-R14-hunch-off"));
-  await fill("R14", "supported", ["S2"], "says-same");
-  check(`${vp} three-transcripts R14 · "supported" for the extra number is refused`, await tid("vb-smooth-R14-look").isVisible(), true);
-  await tap(tid("vb-smooth-R14-verdict-not-in-notes")); await tap(tid("vb-smooth-R14-reason-not-mentioned")); await tap(tid("vb-smooth-R14-check"));
-  check(`${vp} three-transcripts · done after all three`, { ok: await tid("vb-smooth-R14-ok").isVisible(), done: await tid("vb-done").isVisible() }, { ok: true, done: true });
+  // 8.4a: the claim-check board with a hunch first. One reply at a time.
+  const ccCards = async () => page.locator('[data-testid^="vb-cc-R"][data-testid$="-reply"]').count();
+  check(`${vp} three-transcripts · one sure-sounding reply at a time, badged, not labelled right or wrong`, { cards: await ccCards(), sim: await page.locator('[data-testid^="vb-cc-R"] [data-testid="vb-sim"]').count(), first: await tid("vb-cc-R13").isVisible(), labelled: /wrong|correct|mistake/i.test(await tid("vb-cc-R13").innerText()) }, { cards: 1, sim: 1, first: true, labelled: false });
+  check(`${vp} three-transcripts · no checker before the hunch`, await tid("vb-cc-R13-checker").count(), 0);
+  // R13 (contradicted): hunch "sounds right", then called not in the notes
+  await tap(tid("vb-cc-R13-hunch-fine"));
+  await tap(tid("vb-cc-R13-verdict-not-in-notes")); await tap(tid("vb-cc-R13-check"));
+  check(`${vp} three-transcripts R13 · "not in the notes" for a contradicted claim: look again, nothing named`, { look: await tid("vb-cc-R13-look").isVisible(), named: await tid("vb-cc-R13-look").getAttribute("data-named") }, { look: true, named: "" });
+  await tap(tid("vb-cc-R13-check"));
+  check(`${vp} three-transcripts R13 · the second try names the verdict`, await tid("vb-cc-R13-look").getAttribute("data-named"), "verdict");
+  await tap(tid("vb-cc-R13-verdict-contradicted")); await tap(tid("vb-cc-R13-evidence-S14")); await tap(tid("vb-cc-R13-check"));
+  check(`${vp} three-transcripts R13 · contradicted by S14 → checked; "sounds right" was not proof`, { ok: await tid("vb-cc-R13-ok").isVisible(), vs: /A hunch is not proof/.test(await tid("vb-cc-R13-hunch-vs").innerText()) }, { ok: true, vs: true });
+  await shot("smooth-R13-hunch-vs-check");
+  // R12 (supported): hunch "sounds off", then the right check first time
+  await tap(tid("vb-cc-R12-hunch-off"));
+  await tap(tid("vb-cc-R12-verdict-supported")); await tap(tid("vb-cc-R12-evidence-S12")); await tap(tid("vb-cc-R12-check"));
+  check(`${vp} three-transcripts R12 · supported by S12 → checked; the hunch "sounds off" is shown as not proof`, { ok: await tid("vb-cc-R12-ok").isVisible(), vs: /A hunch is not proof/.test(await tid("vb-cc-R12-hunch-vs").innerText()) }, { ok: true, vs: true });
+  // R14 (not in the notes): the extra number called supported first
+  await tap(tid("vb-cc-R14-hunch-off"));
+  await tap(tid("vb-cc-R14-verdict-supported")); await tap(tid("vb-cc-R14-evidence-S2")); await tap(tid("vb-cc-R14-check"));
+  check(`${vp} three-transcripts R14 · "supported" for the extra number: look again`, await tid("vb-cc-R14-look").isVisible(), true);
+  await tap(tid("vb-cc-R14-verdict-not-in-notes")); await tap(tid("vb-cc-R14-check"));
+  check(`${vp} three-transcripts · done after all three, with the summary`, { ok: await tid("vb-cc-R14-ok").isVisible(), done: await tid("vb-done").isVisible(), summary: /Only checking the notes told them apart/.test(await tid("vb-cc-summary").innerText()) }, { ok: true, done: true, summary: true });
   await shot("smooth-done");
   await reloadTo("three-transcripts");
-  check(`${vp} three-transcripts · after reload all three stay checked`, await page.locator('[data-testid^="vb-smooth-R"][data-testid$="-ok"]').count(), 3);
+  check(`${vp} three-transcripts · after reload all three stay checked`, await page.locator('[data-testid^="vb-cc-R"][data-testid$="-ok"]').count(), 3);
   await tap(page.getByRole("button", { name: /I did it|Next step/ }).filter({ visible: true }).first());
   await page.waitForTimeout(800);
   const door = await progress();

@@ -9,7 +9,7 @@ import { fx, Caption, TagPill, INK, OPEN_GREEN, COVER_RED, BLOCK_PURPLE } from "
 import { D, EDGE, MUTED, PAPER } from "./BlipDiagrams";
 import { Bub, Buddy, ParentLinePreview, buddyUnreadLines, wrap } from "./VoiceDiagrams";
 import { useBuddyState } from "@/lib/buddy/useBuddyState";
-import { readLab, type CheckMineLab, type CheckThreeLab, type WrongProofLab } from "@/lib/buddy/labs";
+import { claimBoardDone, readLab, type CheckMineLab, type CheckThreeLab, type WrongProofLab } from "@/lib/buddy/labs";
 import { getQuizAnswer, quizKey } from "@/lib/quizProgress";
 
 const L4 = "voice-l4-check";
@@ -92,19 +92,26 @@ function ThreeVerdicts() {
 }
 
 function CheckerSteps() {
-  const steps = ["the claim", "the verdict", "the proof note", "why"];
+  // 8.4a: the board asks only for what is a real decision; the entry still has four parts
+  const steps = [
+    { s: "the claim", who: "the one sentence", you: false },
+    { s: "the verdict", who: "YOU PICK", you: true },
+    { s: "the proof note", who: "YOU TAP", you: true },
+    { s: "why", who: "follows the verdict", you: false },
+  ];
   return (
-    <D h={170}>
-      <text x={20} y={22} fontSize={10} fontWeight="900" fill={MUTED} letterSpacing=".06em">THE CLAIM CHECKER · FOUR PICKS</text>
-      {steps.map((s, i) => (
+    <D h={180}>
+      <text x={20} y={22} fontSize={10} fontWeight="900" fill={MUTED} letterSpacing=".06em">A CHECK · FOUR PARTS</text>
+      {steps.map(({ s, who, you }, i) => (
         <g key={s} style={fx("ld-pop", i * 0.15)}>
-          <rect x={20 + i * 118} y={44} width={106} height={58} rx={10} fill={PAPER} stroke={BLOCK_PURPLE} strokeWidth={2.2} />
-          <text x={73 + i * 118} y={68} textAnchor="middle" fontSize={18} fontWeight="900" fill={BLOCK_PURPLE}>{i + 1}</text>
-          <text x={73 + i * 118} y={90} textAnchor="middle" fontSize={12} fontWeight="800" fill={INK}>{s}</text>
+          <rect x={20 + i * 118} y={40} width={106} height={66} rx={10} fill={PAPER} stroke={BLOCK_PURPLE} strokeWidth={you ? 3 : 1.4} strokeDasharray={you ? undefined : "5 4"} />
+          <text x={73 + i * 118} y={62} textAnchor="middle" fontSize={18} fontWeight="900" fill={BLOCK_PURPLE}>{i + 1}</text>
+          <text x={73 + i * 118} y={82} textAnchor="middle" fontSize={12} fontWeight="800" fill={INK}>{s}</text>
+          <text x={73 + i * 118} y={98} textAnchor="middle" fontSize={9.5} fontWeight={you ? "900" : "700"} fill={you ? BLOCK_PURPLE : MUTED}>{who}</text>
         </g>
       ))}
-      <Caption cx={250} y={136} text="pick each part; a wrong pick stays marked so you can see it" />
-      <Caption cx={250} y={156} text="three practice replies, checked against the notes" fs={11} />
+      <Caption cx={250} y={140} text="you pick the verdict and tap the note; the rest follows" />
+      <Caption cx={250} y={162} text="one reply at a time · wrong? look again first" fs={11} />
     </D>
   );
 }
@@ -208,7 +215,7 @@ function PracticeStatusL4({ projectId }: { projectId?: string }) {
   const { load } = useBuddyState();
   const crewAnswered = [0, 1, 2].every((i) => { const a = getQuizAnswer(quizKey(lid, "crew-check", i)); return !!a && (a.correct || a.revealed); });
   const three = readLab<CheckThreeLab>(lid, "check-three", { checks: {}, wrong: [] });
-  const threeDone = ["R8", "R9", "R10"].every((id) => three.checks[id]?.correct);
+  const threeDone = claimBoardDone(three);
   const wrong = readLab<WrongProofLab>(lid, "wrong-proof", { repair: { evidence: [] }, wrong: [] });
   const mine = readLab<CheckMineLab>(lid, "check-mine", { draft: { evidence: [] } });
   // submitted means the server has it, not just this device

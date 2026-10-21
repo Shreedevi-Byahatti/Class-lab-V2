@@ -21,6 +21,7 @@ import { z } from "zod";
 import { validatorRuleIsWellFormed } from "../../lib/validatorOps";
 import { HATCH_BOARDS } from "../../lib/hatch/types";
 import { BUDDY_BOARDS } from "../../lib/buddy/boards";
+import { CLAIM_SIM_IDS, claimConfigIssues } from "../../lib/buddy/claimSims";
 
 // ---------------------------------------------------------------------------
 // Shared primitives
@@ -839,6 +840,18 @@ const TrainerConfig = z
     /** A Module 8 "Hatch's Voice" Studio board (BuddyStage.tsx). Batch 8.1:
      *  Lesson 1's three boards, in a `preview: "simulation"` lesson only. */
     buddy: z.enum(BUDDY_BOARDS).optional(),
+    /** The "claim-check" board's cases (8.4a): a simulation set and the
+     *  keyed replies it uses, in order. Required by that board, refused by
+     *  every other (checked below and against the set by claimConfigIssues). */
+    claimCheck: z.object({
+      sim: z.enum(CLAIM_SIM_IDS),
+      cases: z.array(z.string().min(1)).min(1).max(6),
+      hunch: z.boolean().optional(),
+      askWhy: z.boolean().optional(),
+      title: z.string().min(1).max(40),
+      who: z.string().min(1).max(80),
+      summary: z.string().min(1).max(220),
+    }).strict().optional(),
     /** L7's Ghost Journal (game mode only): each belt call prints its match
      *  word and the child's mark is logged; a wrong call that still reads
      *  close or very close is named a ghost, and the journal is carried. */
@@ -960,6 +973,8 @@ const TrainerConfig = z
     // Every trainer bench names its classes; a Module 8 Studio board has none.
     if (!c.buddy && !c.classes) ctx.addIssue({ code: z.ZodIssueCode.custom, message: "a trainer step needs classes (only a Module 8 buddy board has none)", path: ["classes"] });
     if (c.buddy && (c.owned || c.mode || c.tray || c.crate || c.conveyor)) ctx.addIssue({ code: z.ZodIssueCode.custom, message: "a buddy board takes no bench settings", path: ["buddy"] });
+    if ((c.buddy === "claim-check") !== !!c.claimCheck) ctx.addIssue({ code: z.ZodIssueCode.custom, message: "claimCheck goes with buddy \"claim-check\", and that board needs it", path: ["claimCheck"] });
+    if (c.claimCheck) for (const msg of claimConfigIssues(c.claimCheck)) ctx.addIssue({ code: z.ZodIssueCode.custom, message: msg, path: ["claimCheck"] });
   })
   .superRefine((c, ctx) => {
     if (c.journal && c.mode !== "game") {

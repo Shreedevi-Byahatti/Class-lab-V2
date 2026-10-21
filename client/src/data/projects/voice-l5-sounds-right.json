@@ -147,22 +147,34 @@
       "conceptIds": [
         "evaluating-claims"
       ],
-      "instructions": "Three replies all sound sure. For each, pick your hunch, then check the claim against the notes: the verdict, the note that shows it, and why.",
+      "instructions": "Three replies all sound sure. One at a time: pick your hunch, then say what the notes say about the claim and tap the note that shows it.",
       "stageType": "trainer",
-      "success": "All three checked: one supported, one contradicted, one not in the notes, each with the right proof and reason, and your hunch kept apart.",
-      "intendedSolution": "Reply 1: supported, S12, a note says the same. Reply 2: contradicted, S13 or S14, a note says the opposite. Reply 3: not in the notes, no note, no note talks about it.",
+      "success": "All three checked against the notes, each with the note that really shows it, and your hunch kept apart.",
+      "intendedSolution": "Reply 1: contradicted, S13 or S14. Reply 2: supported, S12. Reply 3: not in the notes, no note.",
       "commonError": "Calling a confident reply supported without finding a note, or calling the extra number false.",
       "hints": [
         "Does any note say the same, the opposite, or nothing?",
         "An exact number the notes do not have is not in the notes."
       ],
-      "teacherNote": "Practice-machine replies marked SIMULATION, with keys written before any capture. Nothing labels which reply is wrong. The hunch is recorded but never marked right or wrong.",
+      "teacherNote": "Practice-machine replies marked SIMULATION, with keys written before any capture. Nothing labels which reply is wrong. The hunch is recorded but never marked right or wrong. A wrong check says look again first; from the second try it names the part.",
       "teacherKey": {
         "teaches": "Check each claim against the notes; a hunch is not a verdict."
       },
       "difficulty": "medium",
       "stageConfig": {
-        "buddy": "three-transcripts"
+        "buddy": "claim-check",
+        "claimCheck": {
+          "sim": "voice-l5",
+          "cases": [
+            "R13",
+            "R12",
+            "R14"
+          ],
+          "hunch": true,
+          "title": "Three Smooth Replies",
+          "who": "Three replies that all sound sure",
+          "summary": "All three sounded sure. Only checking the notes told them apart."
+        }
       },
       "theory": {
         "title": "Three Smooth Replies",

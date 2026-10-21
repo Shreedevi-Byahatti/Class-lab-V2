@@ -61,16 +61,28 @@ export type ConflictLab = {
 /** L4 Claim checker entry: what the child picked, and whether each part
  *  matched the curated key (prepared boards only). A wrong pick stays recorded. */
 export type ClaimCheck = { claim?: number; verdict?: string; evidence: string[]; reason?: string; checked?: boolean; correct?: boolean };
-/** L4 "Check Three Replies" (prepared, auto-checked against R8-R10's keys). */
-export type CheckThreeLab = { checks: Record<string, ClaimCheck>; wrong: string[] };
+/** The "claim-check" board (8.4a; L4 Check Three Replies, L5 Three Smooth
+ *  Replies): per case, the hunch (if asked), the check, and how many checks
+ *  came back wrong ("look again" first, the part named from the second). */
+export type ClaimCaseLab = {
+  hunch: Record<string, "fine" | "off">; checks: Record<string, ClaimCheck>; tries: Record<string, number>; wrong: string[];
+  /** the cases the lesson set up, saved with the work so a recap needs no
+   *  copy of the lesson's config */
+  cases?: string[];
+};
+/** Every case the board was set up with is checked (recaps read this). */
+export const claimBoardDone = (lab: Pick<ClaimCaseLab, "checks" | "cases">) =>
+  !!lab.cases?.length && lab.cases.every((id) => lab.checks[id]?.correct);
+/** L4 "Check Three Replies" (the claim-check board, R8-R10). */
+export type CheckThreeLab = Pick<ClaimCaseLab, "checks" | "wrong" | "cases">;
 /** L4 "The Wrong Proof" (prepared, R11): what is wrong, then the repair. */
 export type WrongProofLab = { spotted?: string; repair: ClaimCheck; wrong: string[]; resubmitted?: boolean };
 /** L4 "Check My Buddy" (owned): the run and the submitted check's id. The
  *  check itself lives on the server (submitted for teacher review). */
 export type CheckMineLab = { conversationId?: string; buddyTurnId?: string; revision?: number; draft: ClaimCheck; submittedFactId?: string; noClaim?: boolean };
-/** L5 "Three Smooth Replies" (prepared R12-R14): a hunch first (no right
- *  answer, kept apart from the evidence), then the Claim checker. */
-export type TranscriptsLab = { hunch: Record<string, "fine" | "off">; checks: Record<string, ClaimCheck>; wrong: string[] };
+/** L5 "Three Smooth Replies" (the claim-check board with a hunch first: no
+ *  right answer, kept apart from the evidence). */
+export type TranscriptsLab = Pick<ClaimCaseLab, "hunch" | "checks" | "wrong" | "cases">;
 /** L5 "The Missing Source" (prepared R15, R15b): open the named note, judge
  *  whether it is proof and why, then the claim against the real notes. */
 export type CitationCase = { opened?: boolean; proof?: "yes" | "no"; why?: string; verdict?: string; evidence: string[]; checked?: boolean; correct?: boolean };

@@ -149,36 +149,47 @@
       "conceptIds": [
         "evaluating-claims"
       ],
-      "instructions": "Check three practice replies against the notes: pick the claim, the verdict, the note that shows it, and why. Fix any part marked wrong.",
+      "instructions": "Check three practice replies, one at a time. Say what the notes say about each claim, then tap the note that shows it. Not right yet? Look again.",
       "stageType": "trainer",
-      "success": "All three checked: one supported, one contradicted, one not in the notes, each with the right proof and reason.",
-      "intendedSolution": "Reply 1: supported, S2, a note says the same. Reply 2: contradicted, S4 or S5, a note says the opposite. Reply 3: not in the notes, no note, no note talks about it.",
+      "success": "All three checked: one supported, one not in the notes, one contradicted, each with the note that really shows it.",
+      "intendedSolution": "Reply 1: supported, S2. Reply 2: not in the notes, no note. Reply 3: contradicted, S4 or S5.",
       "commonError": "Calling a claim the notes never mention contradicted, or citing a note that is about something else.",
       "hints": [
         "Does a note say the same thing, the opposite, or nothing?",
-        "Not in the notes means no note to pick."
+        "Not in the notes means no note to tap."
       ],
-      "teacherNote": "The three replies are practice-machine replies marked SIMULATION, with keys written before any capture. Wrong picks stay marked on the board.",
+      "teacherNote": "The three replies are practice-machine replies marked SIMULATION, with keys written before any capture. Each reply is one sentence, so that sentence is the claim, and the reason follows from the verdict. A wrong check says look again first; from the second try it names the part. Every wrong check is kept.",
       "teacherKey": {
         "teaches": "Judge each claim against the notes, with proof that is really about it."
       },
       "difficulty": "medium",
       "stageConfig": {
-        "buddy": "check-three"
+        "buddy": "claim-check",
+        "claimCheck": {
+          "sim": "voice-l4",
+          "cases": [
+            "R8",
+            "R10",
+            "R9"
+          ],
+          "title": "Check Three Replies",
+          "who": "Three practice replies, checked against the notes",
+          "summary": "All three checked against the notes: one supported, one not in the notes, one contradicted."
+        }
       },
       "theory": {
         "title": "Check Three Replies",
-        "body": "Claim, verdict, proof, why.",
+        "body": "Verdict, then proof.",
         "beats": [
           {
             "type": "demo",
-            "say": "Check each practice reply against the notes. Pick the claim, the verdict, the note that shows it, and why.",
-            "teacherNote": "The picture shows the four picks, not any answer.",
+            "say": "Check each practice reply against the notes. Say what the notes say about it, then tap the note that shows it.",
+            "teacherNote": "The picture shows the four parts of a check and which two the child picks, not any answer.",
             "explainer": {
-              "term": "The claim checker 🔎",
-              "text": "Four picks for each reply.",
+              "term": "Check a reply 🔎",
+              "text": "You pick the verdict and tap the note.",
               "points": [
-                "A wrong pick stays marked."
+                "Wrong? Look again first."
               ],
               "diagram": "voice-l4-checker-steps"
             }

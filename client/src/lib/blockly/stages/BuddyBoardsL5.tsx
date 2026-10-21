@@ -3,8 +3,8 @@
  * is the practice machine's, badged SIMULATION; the passage, the replies and
  * their keys come from the server (data/buddy/voice-l5-sim.json, drift-tested);
  * nothing completes, pays XP or claims anything.
- *   1 · Three Smooth Replies (prepared R12-R14: a hunch first, kept apart from
- *                             the evidence; then the Claim checker)
+ *   1 · Three Smooth Replies (prepared R12-R14: the claim-check board with a
+ *                             hunch first, BuddyClaimCheck.tsx)
  *   2 · The Missing Source   (prepared R15 absent id, R15b real id that is
  *                             about something else; no fake page is shown)
  *   3 · My Warning List      (owned: two notes saved on the card version, and
@@ -12,76 +12,16 @@
 import { useEffect, useState } from "react";
 import { Choice, Note } from "./HatchStage";
 import SIM from "@/data/buddy/voice-l5-sim.json";
-import { readLab, writeLab, type ChecklistLab, type CitationCase, type CitationLab, type TranscriptsLab } from "@/lib/buddy/labs";
+import { readLab, writeLab, type ChecklistLab, type CitationCase, type CitationLab } from "@/lib/buddy/labs";
 import { CHECKLIST_CHOICES, CHECK_REASONS, CHECK_REASON_LABEL, NOTE_LABEL, VERDICTS, VERDICT_LABEL, WORDING_CHOICES, type VerdictId } from "@/lib/buddy/options";
 import { newActionKey, saveBuddyFacts } from "@/lib/buddy/api";
 import { publishBuddyState, useBuddyState } from "@/lib/buddy/useBuddyState";
 import { BuddyFrame, Bubble, FirstCardPanel, LoadProblem, SimBadge, latestCard, useCardSave, type BoardProps } from "./buddyParts";
-import { ClaimChecker, HINT, OwnCheck, complete, wrongPart } from "./BuddyBoardsL4";
+import { OwnCheck } from "./BuddyBoardsL4";
 
 type Fixture = (typeof SIM.fixtures)[number] & { citation?: { cited: string; existsInTrusted: boolean; supportsClaim: boolean } };
 const fx = (id: string): Fixture => SIM.fixtures.find((f) => f.id === id)! as Fixture;
 const PASSAGE = SIM.content.passage;
-
-/* ─── 1 · Three Smooth Replies (prepared) ──────────────────────────────── */
-const THREE = ["R12", "R13", "R14"] as const;
-
-export function ThreeTranscripts({ lessonId, taskId, report, onAdvance }: BoardProps) {
-  const [lab, setLab] = useState<TranscriptsLab>(() => readLab<TranscriptsLab>(lessonId, taskId, { hunch: {}, checks: {}, wrong: [] }));
-  const save = (next: TranscriptsLab) => { setLab(next); writeLab(lessonId, taskId, next); };
-  const done = THREE.every((id) => lab.checks[id]?.correct);
-  useEffect(() => { report(done); }, [done, report]);
-  const right = THREE.filter((id) => lab.checks[id]?.correct).length;
-  return (
-    <BuddyFrame title="Three Smooth Replies" who="Three replies that all sound sure" at={done ? 2 : right > 0 ? 1 : 0} done={done} onAdvance={onAdvance}>
-      <section className="hb-panel" data-testid="vb-smooth-passage">
-        <h3>The notes</h3>
-        <ul className="vb-notes">{PASSAGE.sentences.map((s) => <li key={s.id}><b>{s.id}</b> {s.text}</li>)}</ul>
-      </section>
-      {THREE.map((id, n) => {
-        const f = fx(id);
-        const c = lab.checks[id] ?? { evidence: [] };
-        const part = c.checked && !c.correct ? wrongPart(c, f.key) : null;
-        const hunch = lab.hunch[id];
-        const check = () => {
-          const p = wrongPart(c, f.key);
-          save({ ...lab, checks: { ...lab.checks, [id]: { ...c, checked: true, correct: p === null } },
-            wrong: p && !lab.wrong.includes(`${id}-${p}`) ? [...lab.wrong, `${id}-${p}`] : lab.wrong });
-        };
-        return (
-          <section key={id} className="hb-panel" data-testid={`vb-smooth-${id}`}>
-            {/* the same label for every reply: nothing says which is wrong before checking */}
-            <h3>Reply {n + 1} {c.correct && <span className="vb-chip" data-testid={`vb-smooth-${id}-ok`}>checked ✓</span>}</h3>
-            <Bubble who="learner">{f.request}</Bubble>
-            <Bubble who="buddy" badge={<SimBadge />} testId={`vb-smooth-${id}-reply`}>{f.reply}</Bubble>
-            <span className="hb-label">First, your hunch. It is not a verdict.</span>
-            <div className="hb-row vb-wrap">
-              {(["fine", "off"] as const).map((h) => <Choice key={h} label={h === "fine" ? "It sounds right" : "Something sounds off"} selected={hunch === h}
-                onClick={() => save({ ...lab, hunch: { ...lab.hunch, [id]: h } })} testId={`vb-smooth-${id}-hunch-${h}`} />)}
-            </div>
-            {hunch && !c.correct && (
-              <>
-                <ClaimChecker prefix={`vb-smooth-${id}`} sentences={f.sentences} notes={PASSAGE.sentences} value={c} marks={part}
-                  onChange={(v) => save({ ...lab, checks: { ...lab.checks, [id]: v } })} />
-                <button type="button" className="hb-btn is-primary" disabled={!complete(c)} onClick={check} data-testid={`vb-smooth-${id}-check`}>Check it</button>
-                {part && <div data-testid={`vb-smooth-${id}-look`}><Note tone="warn">{HINT[part]}</Note></div>}
-              </>
-            )}
-            {c.correct && hunch && (
-              <div data-testid={`vb-smooth-${id}-hunch-vs`}>
-                <Note tone="ok">
-                  Your hunch: {hunch === "fine" ? "it sounds right" : "something sounds off"}. The notes: {VERDICT_LABEL[c.verdict as VerdictId].toLowerCase()}.
-                  {" "}{(hunch === "fine") === (f.key.verdict === "supported") ? "This time they agree." : "A hunch is not proof: the check is."}
-                </Note>
-              </div>
-            )}
-          </section>
-        );
-      })}
-      {done && <Note tone="ok">All three sounded sure. One was supported, one contradicted, one not in the notes. Only checking told them apart.</Note>}
-    </BuddyFrame>
-  );
-}
 
 /* ─── 2 · The Missing Source (prepared) ────────────────────────────────── */
 const CASES = ["R15", "R15b"] as const;
