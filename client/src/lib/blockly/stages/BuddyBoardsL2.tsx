@@ -304,7 +304,7 @@ export function SharpenMyBuddy({ lessonId, taskId, report, onAdvance }: BoardPro
     setBusy(false);
     const b = r.body as { status?: string; card?: ServerCard; message?: string; code?: string } | null;
     if ((r.status === 201 || r.status === 200) && b?.card) {
-      setCardNote(b.status === "unchanged" ? { tone: "info", text: `Nothing changed, so no new revision. Your card is still revision ${b.card.revision}.` } : { tone: "ok", text: okText(b.card.revision) });
+      setCardNote(b.status === "unchanged" ? { tone: "info", text: `Nothing changed, so no new version. Your card is still version ${b.card.revision}.` } : { tone: "ok", text: okText(b.card.revision) });
       await refresh();
       return b.card;
     }
@@ -315,15 +315,15 @@ export function SharpenMyBuddy({ lessonId, taskId, report, onAdvance }: BoardPro
   const buildFirstCard = () => saveCard({
     fields: { name, learnerLevel: level, role, packetId: packet.id, packetVersion: packet.version, jobTemplate: "ask-first", criteria: [], sentenceIds: [...packet.l1Sentences], rules: {} },
     wording: { job: null, rules: {} },
-  }, (rev) => `Saved: card revision ${rev}. Now sharpen its task.`);
+  }, (rev) => `Saved: card version ${rev}. Now sharpen its task.`);
   const saveTask = () => card && job && saveCard({
     fields: { ...card.fields, jobTemplate: job, criteria },
     wording: { job: wording.trim() ? wording.trim() : null, rules: card.wording?.rules ?? {} },
-  }, (rev) => `Saved as card revision ${rev}.`);
+  }, (rev) => `Saved as card version ${rev}.`);
   const rollBack = async () => {
     if (!previous || !card) return;
     const back = await saveCard({ fields: { ...previous.fields }, wording: previous.wording ?? { job: null, rules: {} } },
-      (rev) => `Rolled back: revision ${rev} has the same job as revision ${previous.revision}. Nothing was deleted.`);
+      (rev) => `Rolled back: version ${rev} has the same job as version ${previous.revision}. Nothing was deleted.`);
     if (back) save({ ...lab, rolledBackTo: previous.revision });
   };
 
@@ -383,7 +383,7 @@ export function SharpenMyBuddy({ lessonId, taskId, report, onAdvance }: BoardPro
       )}
       {state && card && (
         <section className="hb-panel" data-testid="vb-sharpen-task">
-          <h3>Sharpen the task <span className="vb-chip" data-testid="vb-sharpen-revision">revision {card.revision}</span></h3>
+          <h3>Sharpen the task <span className="vb-chip" data-testid="vb-sharpen-revision">version {card.revision}</span></h3>
           <span className="hb-label">The buddy's job</span>
           <div className="hb-col">{JOB_TEMPLATES.map((j) => <Choice key={j} label={JOB_LABEL[j]} selected={job === j} onClick={() => setJob(j)} testId={`vb-sharpen-job-${j}`} />)}</div>
           <label className="vb-field">
@@ -395,14 +395,14 @@ export function SharpenMyBuddy({ lessonId, taskId, report, onAdvance }: BoardPro
             {CRITERIA.map((c) => <Choice key={c} label={CRITERION_LABEL[c]} selected={criteria.includes(c)}
               onClick={() => setCriteria(criteria.includes(c) ? criteria.filter((x) => x !== c) : [...criteria, c].slice(-2))} testId={`vb-sharpen-check-${c}`} />)}
           </div>
-          <button type="button" className="hb-btn is-primary" disabled={!job || criteria.length !== 2 || busy} onClick={() => void saveTask()} data-testid="vb-sharpen-save">Save as a new revision</button>
+          <button type="button" className="hb-btn is-primary" disabled={!job || criteria.length !== 2 || busy} onClick={() => void saveTask()} data-testid="vb-sharpen-save">Save as a new version</button>
           {note && <div data-testid="vb-sharpen-note"><Note tone={note.tone}>{note.text}</Note></div>}
         </section>
       )}
       {state && card && savedCriteria.length === 2 && (
         <section className="hb-panel" data-testid="vb-sharpen-test">
           <h3>Test it in a fresh chat</h3>
-          <p className="hb-hint">Write the learner's request your way. It goes to revision {card.revision}, in a new conversation, so nothing earlier changes the test.</p>
+          <p className="hb-hint">Write the learner's request your way. It goes to version {card.revision}, in a new conversation, so nothing earlier changes the test.</p>
           <div className="hb-row vb-wrap">{FRAMES.map((f) => <button key={f} type="button" className="vb-frame" onClick={() => setMessage(f)} data-testid="vb-sharpen-frame">{f}…</button>)}</div>
           <label className="vb-field">
             <span>The learner's request ({message.length}/{CAPS.question})</span>
@@ -417,7 +417,7 @@ export function SharpenMyBuddy({ lessonId, taskId, report, onAdvance }: BoardPro
           {learnerTurn && buddyTurn && (
             <div className="vb-run" data-testid="vb-sharpen-run">
               <Bubble who="learner">{learnerTurn.textRemoved ? <em>(text removed)</em> : learnerTurn.text}</Bubble>
-              <Bubble who="buddy" badge={<><SimBadge /><span className="vb-chip">card revision {card.revision}</span></>} testId="vb-sharpen-reply">
+              <Bubble who="buddy" badge={<><SimBadge /><span className="vb-chip">card version {card.revision}</span></>} testId="vb-sharpen-reply">
                 {replyText ?? <em>(text removed)</em>}
               </Bubble>
             </div>
@@ -458,11 +458,11 @@ export function SharpenMyBuddy({ lessonId, taskId, report, onAdvance }: BoardPro
           )}
           {worse && previous && (
             <div data-testid="vb-sharpen-worse">
-              <Note tone="warn">This revision missed a check. That is recorded, not hidden. You can roll back to revision {previous.revision} (a new revision with its job; nothing is deleted), or change the task and test again.</Note>
-              <button type="button" className="hb-btn" disabled={busy} onClick={() => void rollBack()} data-testid="vb-sharpen-rollback">Roll back to revision {previous.revision}</button>
+              <Note tone="warn">This version missed a check. That is recorded, not hidden. You can go back to version {previous.revision} (a new version with its job; nothing is deleted), or change the task and test again.</Note>
+              <button type="button" className="hb-btn" disabled={busy} onClick={() => void rollBack()} data-testid="vb-sharpen-rollback">Go back to version {previous.revision}</button>
             </div>
           )}
-          {allJudged && !worse && <Note tone="ok">Recorded on this device: your judgments of revision {card.revision}. In the live lesson they are kept on the server for your teacher.</Note>}
+          {allJudged && !worse && <Note tone="ok">Recorded on this device: your judgments of version {card.revision}. In the live lesson they are kept on the server for your teacher.</Note>}
         </section>
       )}
     </BuddyFrame>

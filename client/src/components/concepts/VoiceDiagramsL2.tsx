@@ -196,7 +196,7 @@ function FairTest() {
 
 /* ─── my-request board intro ──────────────────────────────────────────── */
 function SharpenFlow() {
-  const steps = ["save the task as a new revision", "test it in a fresh chat", "judge each check, with a quote", "worse? roll back"];
+  const steps = ["save the task as a new version", "test it in a fresh chat", "judge each check, with a quote", "worse? go back"];
   return (
     <D h={210}>
       <g style={fx("ld-pop", 0)}><Buddy x={30} y={30} label="my buddy" /></g>
@@ -206,7 +206,7 @@ function SharpenFlow() {
           <text x={118} y={47 + i * 40} fontSize={13} fontWeight="700" fill={INK}>{`${i + 1}. ${s}`}</text>
         </g>
       ))}
-      <Caption cx={250} y={200} text="a worse revision is recorded, never hidden" />
+      <Caption cx={250} y={200} text="a worse version is recorded, never hidden" />
     </D>
   );
 }
@@ -224,9 +224,9 @@ function SharpenEvidence({ projectId }: { projectId?: string }) {
     : !card
     ? ["No Buddy Card saved yet."]
     : [
-        `Your card: revision ${card.revision}.`,
+        `Your card: version ${card.revision}.`,
         crit.length ? `Its checks: ${crit.map((c) => CRITERION_LABEL[c]?.toLowerCase() ?? c).join("; ")}.` : "No checks saved on it yet.",
-        lab.testedRevision ? `Tested on revision ${lab.testedRevision}; judged on this device.` : "Not tested yet.",
+        lab.testedRevision ? `Tested on version ${lab.testedRevision}; judged on this device.` : "Not tested yet.",
         "Not counted: this was a simulation preview.",
       ];
   const rows = lines.flatMap((l, li) => wrap(l, 46).map((t) => ({ t, last: li === lines.length - 1 })));

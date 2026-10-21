@@ -121,7 +121,7 @@ export function CheckThree({ lessonId, taskId, report, onAdvance }: BoardProps) 
   return (
     <BuddyFrame title="Check Three Replies" who="Three practice replies, checked against the notes" at={done ? 2 : right > 0 ? 1 : 0} done={done} onAdvance={onAdvance}>
       <section className="hb-panel" data-testid="vb-three-passage">
-        <h3>The notes <span className="vb-chip">{PASSAGE.packet}</span></h3>
+        <h3>The notes</h3>
         <ul className="vb-notes">{PASSAGE.sentences.map((s) => <li key={s.id}><b>{s.id}</b> {s.text}</li>)}</ul>
       </section>
       {THREE.map((id, n) => {
@@ -321,11 +321,11 @@ export function OwnCheck({ lessonId, taskId, prefix, boardName, frames = FRAMES,
         </section>
       )}
       {state && !card && (
-        <FirstCardPanel prefix={prefix} busy={cardSave.busy} onSave={(body) => void cardSave.save(null, body, (rev) => `Saved: card revision ${rev}.`)} />
+        <FirstCardPanel prefix={prefix} busy={cardSave.busy} onSave={(body) => void cardSave.save(null, body, (rev) => `Saved: card version ${rev}.`)} />
       )}
       {state && card && !submitted && (
         <section className="hb-panel" data-testid={`${prefix}-ask`}>
-          <h3>Ask your buddy <span className="vb-chip" data-testid={`${prefix}-revision`}>revision {card.revision}</span></h3>
+          <h3>Ask your buddy <span className="vb-chip" data-testid={`${prefix}-revision`}>version {card.revision}</span></h3>
           <div className="hb-row vb-wrap">{frames.map((f, i) => <button key={f} type="button" className="vb-frame" onClick={() => setMessage(f)} data-testid={`${prefix}-frame-${i}`}>{f}</button>)}</div>
           <label className="vb-field">
             <span>Your question ({message.length}/{CAPS.question})</span>
@@ -341,7 +341,7 @@ export function OwnCheck({ lessonId, taskId, prefix, boardName, frames = FRAMES,
       {state && card && learner && buddy && (
         <section className="hb-panel" data-testid={`${prefix}-reply`}>
           <Bubble who="learner">{learner.textRemoved ? <em>(text removed)</em> : learner.text}</Bubble>
-          <Bubble who="buddy" badge={<><SimBadge /><span className="vb-chip">card revision {lab.revision}</span></>} testId={`${prefix}-reply-text`}>{replyText ?? <em>(text removed)</em>}</Bubble>
+          <Bubble who="buddy" badge={<><SimBadge /><span className="vb-chip">card version {lab.revision}</span></>} testId={`${prefix}-reply-text`}>{replyText ?? <em>(text removed)</em>}</Bubble>
           {/* Whether a sentence is a FACT is the child's call (a live reply is
               full of "Great question!"); the board only rules out questions.
               Saying "no claim" records nothing and invents nothing. */}

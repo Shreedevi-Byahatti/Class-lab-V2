@@ -5,7 +5,7 @@
 // blank, CLASSLAB_BYPASS_USER_ID = the preview class's teacher) and the vite
 // dev client. Hunch before every check; wrong picks first; a missing named
 // note opens nothing and a real one is about something else; the warning list
-// is saved on the card revision; an explaining buddy's claim is submitted and
+// is saved on the card version; an explaining buddy's claim is submitted and
 // marked by the teacher through the real D9 route; nothing counts.
 //
 //   ORIGIN=http://localhost:5232 OUT=~/Downloads/... STUDENTS_FILE=... node scripts/voice-l5-playtest.mjs
@@ -150,7 +150,7 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   check(`${vp} my-checklist · two of three items cannot be saved`, await tid("vb-list-save").isDisabled(), true);
   await tap(tid("vb-list-item-state-limits")); await tap(tid("vb-list-save"));
   await tid("vb-list-saved").waitFor({ timeout: 15000 });
-  check(`${vp} my-checklist · the list saves on card revision 1, and the card itself does not change`, { note: /card revision 1/.test(await tid("vb-list-note").innerText()), unchanged: /card itself did not change/.test(await tid("vb-list-note").innerText()) }, { note: true, unchanged: true });
+  check(`${vp} my-checklist · the list saves on card version 1, and the card itself does not change`, { note: /card version 1/.test(await tid("vb-list-note").innerText()), unchanged: /card itself did not change/.test(await tid("vb-list-note").innerText()) }, { note: true, unchanged: true });
   await shot("checklist-saved");
   await tap(tid("vb-list-frame-0")); await tap(tid("vb-list-ask-btn"));
   await tid("vb-list-reply-text").waitFor({ timeout: 20000 });
@@ -201,14 +201,14 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 2], [1180, 820, true, 3]]) 
   await A.tap(A.tid("vb-sharpen-job-explain-then-ask"));
   await A.tap(A.tid("vb-sharpen-check-one-question")); await A.tap(A.tid("vb-sharpen-check-on-topic"));
   await A.tap(A.tid("vb-sharpen-save"));
-  await page.waitForFunction(() => document.querySelector('[data-testid="vb-sharpen-revision"]')?.textContent?.includes("revision 2"), null, { timeout: 15000 });
+  await page.waitForFunction(() => document.querySelector('[data-testid="vb-sharpen-revision"]')?.textContent?.includes("version 2"), null, { timeout: 15000 });
 
   await openLesson(page, ORIGIN, L5); await dismissStory(page);
   const B = bind({ page, vp, touch, out: OUT, lessonId: L5, lesson, check });
   await B.board("my-checklist");
   await B.tid("vb-list-revision").waitFor({ timeout: 15000 });
   await saveList(B);
-  check(`${vp} my-checklist · the list saves on the L2 card's revision (2)`, /card revision 2/.test(await B.tid("vb-list-note").innerText()), true);
+  check(`${vp} my-checklist · the list saves on the L2 card's revision (2)`, /card version 2/.test(await B.tid("vb-list-note").innerText()), true);
   await B.tap(B.tid("vb-list-frame-0")); await B.tap(B.tid("vb-list-ask-btn"));
   await B.tid("vb-list-reply-text").waitFor({ timeout: 20000 });
   const claims = await page.locator('[data-testid^="vb-list-claim-"]').allInnerTexts();

@@ -7,7 +7,7 @@
  *                             the evidence; then the Claim checker)
  *   2 · The Missing Source   (prepared R15 absent id, R15b real id that is
  *                             about something else; no fake page is shown)
- *   3 · My Warning List      (owned: two notes saved on the card revision, and
+ *   3 · My Warning List      (owned: two notes saved on the card version, and
  *                             one real check SUBMITTED for the teacher) */
 import { useEffect, useState } from "react";
 import { Choice, Note } from "./HatchStage";
@@ -35,7 +35,7 @@ export function ThreeTranscripts({ lessonId, taskId, report, onAdvance }: BoardP
   return (
     <BuddyFrame title="Three Smooth Replies" who="Three replies that all sound sure" at={done ? 2 : right > 0 ? 1 : 0} done={done} onAdvance={onAdvance}>
       <section className="hb-panel" data-testid="vb-smooth-passage">
-        <h3>The notes <span className="vb-chip">{PASSAGE.packet}</span></h3>
+        <h3>The notes</h3>
         <ul className="vb-notes">{PASSAGE.sentences.map((s) => <li key={s.id}><b>{s.id}</b> {s.text}</li>)}</ul>
       </section>
       {THREE.map((id, n) => {
@@ -220,7 +220,7 @@ export function MyWarningList({ lessonId, taskId, report, onAdvance }: BoardProp
       save({ ...lab, noteIds: ids, savedRevision: card.revision });
       const s = await refresh();
       if (s.kind === "ok") publishBuddyState(s.state);
-      setNote({ tone: "ok", text: `Saved on card revision ${card.revision}: your warning list and the words for when it is not sure. The card itself did not change.` });
+      setNote({ tone: "ok", text: `Saved on card version ${card.revision}: your warning list and the words for when it is not sure. The card itself did not change.` });
     } else {
       setNote({ tone: "warn", text: "Your list was not saved. Your choices are still here. Try again." });
     }
@@ -237,11 +237,11 @@ export function MyWarningList({ lessonId, taskId, report, onAdvance }: BoardProp
         </section>
       )}
       {state && !card && (
-        <FirstCardPanel prefix="vb-list" busy={cardSave.busy} onSave={(body) => void cardSave.save(null, body, (rev) => `Saved: card revision ${rev}.`)} />
+        <FirstCardPanel prefix="vb-list" busy={cardSave.busy} onSave={(body) => void cardSave.save(null, body, (rev) => `Saved: card version ${rev}.`)} />
       )}
       {state && card && !listSaved && (
         <section className="hb-panel" data-testid="vb-list-make">
-          <h3>When a reply sounds sure, I will… <span className="vb-chip" data-testid="vb-list-revision">revision {card.revision}</span></h3>
+          <h3>When a reply sounds sure, I will… <span className="vb-chip" data-testid="vb-list-revision">version {card.revision}</span></h3>
           <div className="hb-col">
             {CHECKLIST_CHOICES.map((c) => <Choice key={c} label={NOTE_LABEL[c]} selected={lab.checklist.includes(c)} onClick={() => toggle("checklist", c)} testId={`vb-list-item-${c}`} />)}
             {NOT_ON_LIST.map((x) => <Choice key={x.id} label={x.label} selected={false} verdict={lab.wrong.includes(x.id) ? "wrong" : undefined}
@@ -259,7 +259,7 @@ export function MyWarningList({ lessonId, taskId, report, onAdvance }: BoardProp
       )}
       {listSaved && (
         <section className="hb-panel" data-testid="vb-list-saved">
-          <h3>My warning list <span className="vb-chip">card revision {lab.savedRevision}</span></h3>
+          <h3>My warning list <span className="vb-chip">card version {lab.savedRevision}</span></h3>
           {/* two groups: the checklist, and the words for when it is not sure (for L6) */}
           {(["checklist", "uncertainty-wording"] as const).map((kind) => {
             const f = saved.find((x) => x.data.noteKind === kind);

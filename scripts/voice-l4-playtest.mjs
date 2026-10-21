@@ -188,7 +188,7 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 2], [1180, 820, true, 3]]) 
   await A.tap(A.tid("vb-sharpen-job-explain-then-ask"));
   await A.tap(A.tid("vb-sharpen-check-one-question")); await A.tap(A.tid("vb-sharpen-check-on-topic"));
   await A.tap(A.tid("vb-sharpen-save"));
-  await page.waitForFunction(() => document.querySelector('[data-testid="vb-sharpen-revision"]')?.textContent?.includes("revision 2"), null, { timeout: 15000 });
+  await page.waitForFunction(() => document.querySelector('[data-testid="vb-sharpen-revision"]')?.textContent?.includes("version 2"), null, { timeout: 15000 });
 
   await openLesson(page, ORIGIN, L4); await dismissStory(page);
   const B = bind({ page, vp, touch, out: OUT, lessonId: L4, lesson, check });

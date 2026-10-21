@@ -44,7 +44,9 @@ export type SharpenLab = {
 export type PackLab = { focus?: string; reasons: Record<string, string>; savedRevision?: number };
 /** L3 "In the Notes or Not?" (owned): one fresh chat per question kind, and
  *  what the child marked in each reply. Kept on this device in the preview. */
-export type InOutRun = { conversationId: string; buddyTurnId: string; revision: number };
+/** A reply to mark, OR a refusal kept as it is (⟲R2: "saved as refused",
+ *  never forced): then there is nothing to mark and the question still counts. */
+export type InOutRun = { conversationId?: string; buddyTurnId?: string; refusedActionId?: string; revision: number };
 export type InOutLab = {
   runs: { covered?: InOutRun; missing?: InOutRun };
   marks: { covered?: Record<string, string>; missing?: Record<string, string> };

@@ -33,7 +33,8 @@ const CREW_REF = join(ROOT, "scripts", "art-refs", "hatch-crew.jpg");
 const EDIT = "fal-ai/nano-banana-pro/edit";
 const PER_SHOT_USD = 0.15;
 /** Approved by Suneet 2026-10-14: $1.00 for L1 (spent $0.75), $4.00 for all of Module 8. */
-const BUDGET_USD = 4.0;
+// Module 8 art budget: $4.00 approved 2026-10-14; raised to $6.00 by Suneet 2026-10-21 (L6-L7 paintings).
+const BUDGET_USD = 6.0;
 const LEDGER = join(homedir(), "Downloads", "hatch-m8-8.2-evidence", "art-ledger.jsonl");
 const MAX_W = 1440, JPEG_Q = 80, WEBP_Q = 80;
 const DRY = process.argv.includes("--dry-run");

@@ -15,7 +15,11 @@ import type { BuddyServerState, ServerCard } from "@/lib/buddy/mirror";
 export type BoardProps = { lessonId: string; taskId: string; report: (valid: boolean) => void; onAdvance?: () => void };
 
 /** The mode badge every reply carries. Never omitted (P16). */
-export function SimBadge() {
+/** The reply's REAL provenance (P16: the mode badge is always true). It was
+ *  hard-coded to SIMULATION, which would have labelled live replies wrongly. */
+export function SimBadge({ mode = "simulation" }: { mode?: string }) {
+  if (mode === "live") return <span className="vb-sim is-live" data-testid="vb-live" title="A real AI reply, made just now.">LIVE AI</span>;
+  if (mode === "recording") return <span className="vb-sim is-recording" data-testid="vb-recording" title="A real AI reply, saved and replayed exactly.">RECORDED</span>;
   return (
     <span className="vb-sim" data-testid="vb-sim" title="Made by the practice machine (fake-buddy-1). Not a real AI reply.">
       SIMULATION
@@ -91,11 +95,13 @@ export type TurnDone = { conversationId: string; buddyTurnId: string; buddyText:
  *  conversation when `conversationId` is "new". A failure keeps the question
  *  for a retry on the SAME key; a refusal, a redirect and the help path each
  *  say what happened and never show an invented answer. */
-export function useBuddyTurn() {
+export function useBuddyTurn(opts?: { onRefused?: (actionId: string) => void }) {
   const { refresh } = useBuddyState();
   const [sending, setSending] = useState(false);
   const [note, setNote] = useState<TurnNote | null>(null);
   const pending = useRef<Attempt | null>(null);
+  const onRefused = useRef(opts?.onRefused);
+  onRefused.current = opts?.onRefused;
   const ask = useCallback(async (input: { cardId: string; message: string; conversationId: string | "new"; expectedHead: string | null } | "retry"): Promise<TurnDone | null> => {
     const attempt: Attempt | null = input === "retry" ? pending.current : { key: newActionKey(), ...input };
     if (!attempt) return null;
@@ -111,7 +117,14 @@ export function useBuddyTurn() {
       setNote({ tone: "ok", text: "The buddy answered. It is a SIMULATION reply, so it does not count." });
       return { conversationId: body.conversationId, buddyTurnId: body.buddyTurn.id, buddyText: body.buddyTurn.text ?? "" };
     }
-    if (r.status === 200 && body?.state === "refused") { pending.current = null; setNote({ tone: "warn", text: body.message ?? "I couldn't use that reply. Please try again." }); return null; }
+    if (r.status === 200 && body?.state === "refused") {
+      pending.current = null;
+      setNote({ tone: "warn", text: body.message ?? "I couldn't use that reply. Please try again." });
+      // ⟲R2: a refusal is an OUTCOME a board may keep ("refused"), never forced into a reply
+      const actionId = (body as { actionId?: string }).actionId;
+      if (actionId) onRefused.current?.(actionId);
+      return null;
+    }
     if (r.status === 422 && body?.state === "help") { pending.current = null; setNote({ tone: "warn", text: body.message ?? "", stop: true }); return null; }
     if (r.status === 422) { pending.current = null; setNote({ tone: "warn", text: body?.message ?? "Let's ask about your study topic." }); return null; }
     if (r.status === 409 && body?.code === "STALE_CONVERSATION") { pending.current = null; await refresh(); setNote({ tone: "info", text: "The chat changed on another screen. Read it again, then ask." }); return null; }
@@ -145,7 +158,7 @@ export { sentencesOf } from "@/lib/buddy/sentences";
 export type CardNote = { tone: "info" | "ok" | "warn"; text: string };
 export type CardBody = { fields: Record<string, unknown>; wording: { job: string | null; rules: Record<string, string> } };
 
-/** Save a card revision through the real route. "unchanged" mints nothing and
+/** Save a card version through the real route. "unchanged" mints nothing and
  *  says so; a refusal (private details) shows its own line; a failure keeps
  *  the child's choices. Returns the saved card, or null. */
 export function useCardSave() {
@@ -160,7 +173,7 @@ export function useCardSave() {
     setBusy(false);
     const b = r.body as { status?: string; card?: ServerCard; message?: string } | null;
     if ((r.status === 201 || r.status === 200) && b?.card) {
-      setNote(b.status === "unchanged" ? { tone: "info", text: `Nothing changed, so no new revision. Your card is still revision ${b.card.revision}.` } : { tone: "ok", text: okText(b.card.revision) });
+      setNote(b.status === "unchanged" ? { tone: "info", text: `Nothing changed, so no new version. Your card is still version ${b.card.revision}.` } : { tone: "ok", text: okText(b.card.revision) });
       await refresh();
       return b.card;
     }

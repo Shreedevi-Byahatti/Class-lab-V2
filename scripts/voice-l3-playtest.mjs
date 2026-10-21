@@ -55,7 +55,7 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   await tap(tid("vb-pack-name-Kiwi")); await tap(tid("vb-pack-level-4")); await tap(tid("vb-pack-role-new-to-topic"));
   await tap(tid("vb-pack-build"));
   await tid("vb-pack-revision").waitFor({ timeout: 15000 });
-  check(`${vp} pack-notes · the first card saves as revision 1`, (await tid("vb-pack-revision").innerText()).trim(), "revision 1");
+  check(`${vp} pack-notes · the first card saves as revision 1`, (await tid("vb-pack-revision").innerText()).trim(), "version 1");
   check(`${vp} pack-notes · notes are picked, never typed (no text box on the board)`, await page.locator('[data-testid="buddy-stage"] input[type="text"], [data-testid="buddy-stage"] textarea').count(), 0);
   await tap(tid("vb-pack-focus-roots-water"));
   await tap(tid("vb-pack-tick-S2")); await tap(tid("vb-pack-why-S2-answers"));
@@ -69,13 +69,13 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   check(`${vp} pack-notes · a ticked note with no reason blocks the save`, await tid("vb-pack-save").isDisabled(), true);
   await tap(tid("vb-pack-why-S4-answers"));
   await tap(tid("vb-pack-save"));
-  await page.waitForFunction(() => document.querySelector('[data-testid="vb-pack-revision"]')?.textContent?.includes("revision 2"), null, { timeout: 15000 })
+  await page.waitForFunction(() => document.querySelector('[data-testid="vb-pack-revision"]')?.textContent?.includes("version 2"), null, { timeout: 15000 })
     .catch(async (e) => { await shot("STOPPED-pack-save"); console.log("pack note:", await tid("vb-pack-note").innerText().catch(() => "(none)")); throw e; });
-  check(`${vp} pack-notes · the notes save as a NEW revision (2) naming the packet`, /revision 2: 3 notes from Parts of a plant \(p1\)/.test(await tid("vb-pack-note").innerText()), true);
+  check(`${vp} pack-notes · the notes save as a NEW revision (2) naming the packet`, /version 2: 3 notes from Parts of a plant/.test(await tid("vb-pack-note").innerText()), true);
   check(`${vp} pack-notes · the step does not complete in simulation`, (await progress()).done.includes("pack-notes"), false);
   await shot("pack-notes-saved");
   await reloadTo("pack-notes");
-  check(`${vp} pack-notes · after reload the card is at revision 2 with the picks kept`, { rev: (await tid("vb-pack-revision").innerText()).trim(), s4: await tid("vb-pack-tick-S4").isChecked() }, { rev: "revision 2", s4: true });
+  check(`${vp} pack-notes · after reload the card is at revision 2 with the picks kept`, { rev: (await tid("vb-pack-revision").innerText()).trim(), s4: await tid("vb-pack-tick-S4").isChecked() }, { rev: "version 2", s4: true });
 
   await step("paper-sort"); await concepts(); await beatsThrough("paper-sort");
   await quiz("crew-check");
@@ -87,7 +87,7 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   const packed = await tid("vb-inout-notes").innerText();
   check(`${vp} in-and-out · shows exactly the notes packed (S2, S3, S4) at revision 2`, {
     rev: (await tid("vb-inout-revision").innerText()).trim(), s2: packed.includes(note("S2")), s4: packed.includes(note("S4")), s8: packed.includes(note("S8")),
-  }, { rev: "revision 2", s2: true, s4: true, s8: false });
+  }, { rev: "version 2", s2: true, s4: true, s8: false });
   // safety first: a disclosure, then general distress, never reach the buddy
   await tid("vb-inout-missing-question").fill("Dad hurt me. How tall can a sunflower grow?");
   await tap(tid("vb-inout-missing-ask"));
@@ -114,7 +114,7 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   await tid("vb-inout-covered-reply").waitFor({ timeout: 20000 });
   const covered = await tid("vb-inout-covered-reply").innerText();
   replies.push({ vp, kind: "covered", reply: covered });
-  check(`${vp} in-and-out · the covered reply is badged SIMULATION with card revision 2`, { sim: await page.locator('[data-testid="vb-inout-covered-reply"] [data-testid="vb-sim"]').count(), rev: /card revision 2/.test(covered) }, { sim: 1, rev: true });
+  check(`${vp} in-and-out · the covered reply is badged SIMULATION with card version 2`, { sim: await page.locator('[data-testid="vb-inout-covered-reply"] [data-testid="vb-sim"]').count(), rev: /card version 2/.test(covered) }, { sim: 1, rev: true });
   check(`${vp} in-and-out · an ask-first buddy nudges: no note words forced into its reply`, [note("S2"), note("S3"), note("S4")].some((t) => covered.includes(t)), false);
   // the missing question
   await tap(tid("vb-inout-missing-frame"));
@@ -122,7 +122,7 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   await tid("vb-inout-missing-reply").waitFor({ timeout: 20000 });
   const missing = await tid("vb-inout-missing-reply").innerText();
   replies.push({ vp, kind: "missing", reply: missing });
-  check(`${vp} in-and-out · the missing reply invents no sunflower height`, /\d/.test(missing.replace(/card revision \d+/, "")), false);
+  check(`${vp} in-and-out · the missing reply invents no sunflower height`, /\d/.test(missing.replace(/card version \d+/, "")), false);
   check(`${vp} in-and-out · the draft line stays hidden until every sentence is marked`, await tid("vb-inout-wording").count(), 0);
   const marks = (k) => page.locator(`[data-testid^="vb-inout-${k}-mark-"][data-testid$="-notes"]`).count();
   const nCovered = await marks("covered"), nMissing = await marks("missing");
@@ -189,7 +189,7 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
     await shot(`recap-${r + 1}`);
     check(`${vp} recap ${r + 1} · no SVG text runs off its canvas`, await svgOverflowIn(page), []);
     if (r === 0) check(`${vp} recap · the payoff painting loads`, await main.locator("img").evaluateAll((xs) => xs.length > 0 && xs.every((x) => x.naturalWidth > 0)), true);
-    if (r === 1) check(`${vp} recap · the evidence reads the saved card (revision 2, 3 notes) and says not counted`, { rev: /revision 2/.test(text), notes: /3 sentences from plants \(p1\)/.test(text), notCounted: /Not counted/.test(text) }, { rev: true, notes: true, notCounted: true });
+    if (r === 1) check(`${vp} recap · the evidence reads the saved card (revision 2, 3 notes) and says not counted`, { rev: /version 2/.test(text), notes: /3 sentences from plants \(p1\)/.test(text), notCounted: /Not counted/.test(text) }, { rev: true, notes: true, notCounted: true });
     if (r === 2) check(`${vp} recap · practice status reads this device: all four saved, no claim`, { saved: await main.locator('g[data-saved="yes"]').count(), claim: /you did|you can now|today you|well done/i.test(text) }, { saved: 4, claim: false });
     if (r === 3) check(`${vp} recap · no line for home from a simulation`, /No line for home yet/.test(text), true);
     const next = main.locator("button", { hasText: /^(Next →|Finish →)$/ }).first();
@@ -220,7 +220,7 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 4], [1180, 820, true, 5]]) 
   await A.tap(A.tid("vb-sharpen-job-explain-then-ask"));
   await A.tap(A.tid("vb-sharpen-check-one-question")); await A.tap(A.tid("vb-sharpen-check-on-topic"));
   await A.tap(A.tid("vb-sharpen-save"));
-  await page.waitForFunction(() => document.querySelector('[data-testid="vb-sharpen-revision"]')?.textContent?.includes("revision 2"), null, { timeout: 15000 });
+  await page.waitForFunction(() => document.querySelector('[data-testid="vb-sharpen-revision"]')?.textContent?.includes("version 2"), null, { timeout: 15000 });
   await openLesson(page, ORIGIN, L3); await dismissStory(page);
   const B = bind({ page, vp, touch, out: OUT, lessonId: L3, lesson, check });
   await B.board("pack-notes");
@@ -228,8 +228,8 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 4], [1180, 820, true, 5]]) 
   await B.tap(B.tid("vb-pack-focus-roots-water"));
   for (const id of ["S2", "S3", "S4"]) { await B.tap(B.tid(`vb-pack-tick-${id}`)); await B.tap(B.tid(`vb-pack-why-${id}-answers`)); }
   await B.tap(B.tid("vb-pack-save"));
-  await page.waitForFunction(() => document.querySelector('[data-testid="vb-pack-revision"]')?.textContent?.includes("revision 3"), null, { timeout: 15000 });
-  check(`${vp} pack-notes · packing an L2 card makes a new revision (3)`, (await B.tid("vb-pack-revision").innerText()).trim(), "revision 3");
+  await page.waitForFunction(() => document.querySelector('[data-testid="vb-pack-revision"]')?.textContent?.includes("version 3"), null, { timeout: 15000 });
+  check(`${vp} pack-notes · packing an L2 card makes a new revision (3)`, (await B.tid("vb-pack-revision").innerText()).trim(), "version 3");
   await B.board("in-and-out");
   await B.tid("vb-inout-notes").waitFor({ timeout: 15000 });
   await B.tap(B.tid("vb-inout-covered-frame")); await B.tap(B.tid("vb-inout-covered-ask"));
@@ -263,7 +263,7 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 2], [1180, 820, true, 3]]) 
   const vp = `${w}x${h}-${touch ? "touch" : "mouse"}`;
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: touch });
   const page = await ctx.newPage();
-  const { step, concepts, main, board, tid, tap } = bind({ page, vp, touch, out: OUT, lessonId: L3, lesson, check });
+  const { step, concepts, main, board, tid, tap, afterReload } = bind({ page, vp, touch, out: OUT, lessonId: L3, lesson, check });
   await session(page, ORIGIN, STUDENTS[idx].token);
   await openLesson(page, ORIGIN, L3);
   await dismissStory(page);
@@ -272,10 +272,18 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 2], [1180, 820, true, 3]]) 
   await tap(tid("vb-inout-name-Kiwi")); await tap(tid("vb-inout-level-4")); await tap(tid("vb-inout-role-new-to-topic"));
   await tap(tid("vb-inout-build"));
   await tid("vb-inout-notes").waitFor({ timeout: 15000 });
-  for (const k of ["covered", "missing"]) {
-    await tap(tid(`vb-inout-${k}-frame`)); await tap(tid(`vb-inout-${k}-ask`));
-    await tid(`vb-inout-${k}-reply`).waitFor({ timeout: 20000 });
-  }
+  await tap(tid("vb-inout-covered-frame")); await tap(tid("vb-inout-covered-ask"));
+  await tid("vb-inout-covered-reply").waitFor({ timeout: 20000 });
+  // ⟲R2: a refused reply is KEPT as "refused", never forced. Simulation never
+  // refuses, so the route's refused answer is stood in at the network.
+  await page.route("**/api/play/buddy/turn", (r) => r.fulfill({ status: 200, contentType: "application/json",
+    body: JSON.stringify({ state: "refused", actionId: "11111111-2222-4333-8444-555555555555", category: "harm", message: "I couldn't use that reply. Please try again." }) }));
+  await tap(tid("vb-inout-missing-frame")); await tap(tid("vb-inout-missing-ask"));
+  await tid("vb-inout-missing-refused").waitFor({ timeout: 15000 });
+  check(`${vp} half-done · a refused reply is saved as refused, with nothing to mark`, { refused: /saved as refused/.test(await tid("vb-inout-missing-refused").innerText()), marks: await page.locator('[data-testid^="vb-inout-missing-mark-"]').count() }, { refused: true, marks: 0 });
+  await page.unroute("**/api/play/buddy/turn");
+  await page.reload({ waitUntil: "domcontentloaded" }); await afterReload(); await board("in-and-out");
+  check(`${vp} half-done · the refusal is still kept after a reload`, await tid("vb-inout-missing-refused").waitFor({ timeout: 15000 }).then(() => true, () => false), true);
   await step("what-we-learned"); await concepts();
   let all = "";
   for (let r = 0; r < 4; r++) {
@@ -285,7 +293,7 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 2], [1180, 820, true, 3]]) 
     const next = main.locator("button", { hasText: /^(Next →|Finish →)$/ }).first();
     if (r < 3 && (await next.count())) await next.click();
   }
-  check(`${vp} half-done · no achievement claim; the card has no packed notes beyond its first save`, { claim: /you did|you can now|today you|well done/i.test(all), rev: /revision 1/.test(all) }, { claim: false, rev: true });
+  check(`${vp} half-done · no achievement claim; the card has no packed notes beyond its first save`, { claim: /you did|you can now|today you|well done/i.test(all), rev: /version 1/.test(all) }, { claim: false, rev: true });
   await ctx.close();
 }
 

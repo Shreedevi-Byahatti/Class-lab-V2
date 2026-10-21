@@ -314,7 +314,7 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   await tid("vb-my-wording").fill("Ask me one question first.");
   await tap(tid("vb-my-save"));
   await tid("vb-my-revision").waitFor({ timeout: 15000 });
-  check(`${vp} my-buddy · the card is saved as revision 1`, (await tid("vb-my-revision").innerText()).trim(), "revision 1");
+  check(`${vp} my-buddy · the card is saved as revision 1`, (await tid("vb-my-revision").innerText()).trim(), "version 1");
   await tap(tid("vb-my-save"));
   await page.waitForTimeout(800);
   check(`${vp} my-buddy · saving an unchanged card mints nothing`, /Nothing changed/.test(await tid("vb-my-card").innerText()), true);
@@ -334,7 +334,7 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   await tap(tid("vb-my-retry"));
   await page.locator('[data-testid="vb-turn-buddy"]').first().waitFor({ timeout: 20000 });
   const reply = page.locator('[data-testid="vb-turn-buddy"]').first();
-  check(`${vp} my-buddy · the retry gets a reply badged SIMULATION with the card revision`, { sim: await reply.locator('[data-testid="vb-sim"]').count(), rev: /card revision 1/.test(await reply.innerText()) }, { sim: 1, rev: true });
+  check(`${vp} my-buddy · the retry gets a reply badged SIMULATION with the card version`, { sim: await reply.locator('[data-testid="vb-sim"]').count(), rev: /card version 1/.test(await reply.innerText()) }, { sim: 1, rev: true });
   check(`${vp} my-buddy · the step still does not complete in simulation`, (await progress()).done.includes("my-buddy"), false);
   await shot("my-buddy-reply");
   // A second tab sends from the old chat head: the server says the chat moved.
@@ -357,7 +357,7 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   await page.waitForFunction(() => typeof window.__selectTask === "function", null, { timeout: 30000 });
   await board("my-buddy");
   await tid("vb-my-revision").waitFor({ timeout: 15000 });
-  check(`${vp} my-buddy · after reload the card and both answered questions are back`, { rev: (await tid("vb-my-revision").innerText()).trim(), buddyTurns: await page.locator('[data-testid="vb-turn-buddy"]').count() }, { rev: "revision 1", buddyTurns: 2 });
+  check(`${vp} my-buddy · after reload the card and both answered questions are back`, { rev: (await tid("vb-my-revision").innerText()).trim(), buddyTurns: await page.locator('[data-testid="vb-turn-buddy"]').count() }, { rev: "version 1", buddyTurns: 2 });
   // Distress: the help path, and the chat stops.
   await tid("vb-my-question").fill("Nobody cares about me");
   await tap(tid("vb-my-ask"));
@@ -375,7 +375,7 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
     await page.waitForTimeout(900);
     await shot(`recap-${r + 1}`);
     const text = await main.innerText();
-    if (r === 1) check(`${vp} recap · the evidence reads the saved card and says it is not counted`, { rev: /revision 1/.test(text), notCounted: /Not counted/.test(text) }, { rev: true, notCounted: true });
+    if (r === 1) check(`${vp} recap · the evidence reads the saved card and says it is not counted`, { rev: /version 1/.test(text), notCounted: /Not counted/.test(text) }, { rev: true, notCounted: true });
     if (r === 2) check(`${vp} recap · the practice status reads this device: all four saved, labelled not counted, no achievement claim`,
       { saved: await main.locator('g[data-saved="yes"]').count(), notCounted: /NOT COUNTED/.test(text), claim: /you did|you can now|today you/i.test(text) }, { saved: 4, notCounted: true, claim: false });
     check(`${vp} recap ${r + 1} · no SVG text runs off its canvas`, await svgOverflowIn(page), []);

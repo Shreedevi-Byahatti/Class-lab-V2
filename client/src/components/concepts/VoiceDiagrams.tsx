@@ -407,7 +407,7 @@ function MyBuddyEvidence() {
     : !card
     ? ["No Buddy Card saved yet."]
     : [
-        `Your card: ${f.name ?? "buddy"}, revision ${card.revision}.`,
+        `Your card: ${f.name ?? "buddy"}, version ${card.revision}.`,
         `It helps ${f.role ? ROLE_LABEL[f.role] : "a learner"} in Grade ${f.learnerLevel ?? "?"}.`,
         `Its job: ask one question first, then wait.`,
         convs.length ? (() => { const q = turns.filter((t) => t.role === "learner").length; return `One conversation: ${q} question${q === 1 ? "" : "s"}, every reply SIMULATION.`; })() : "No conversation yet.",

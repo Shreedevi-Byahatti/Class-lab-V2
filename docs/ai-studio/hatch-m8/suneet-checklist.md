@@ -202,3 +202,17 @@ retention". Module 8 is for ages 8-11. See also the
 - the parent consent flow and wording;
 - our privacy notice covering AI processing;
 - the age assurance we rely on (teacher-created student accounts).
+
+## C. Decisions recorded 2026-10-21 (after the L1-L5 cross-check)
+
+- **Correction pass before L6** (Suneet: "fix first, then L6"). Scope is in
+  `batch-8.4-design.md` ("8.4a correction pass").
+- **Art budget raised to $6.00** (was $4.00; $3.45 spent). Covers the L6-L7
+  paintings; L8 will need about $0.60 more later.
+- **Plan calls accepted:**
+  - L5 needs ONE checked claim (a second stays optional);
+  - L4's Wrong Proof refuses "not in the notes", because a note does cover
+    that claim.
+- **Template re-run approved: up to $0.50.** Fix the ask-first wording, then
+  re-run the comparison and safety sets on luna-low only, ledgered, stopping at
+  $0.50.

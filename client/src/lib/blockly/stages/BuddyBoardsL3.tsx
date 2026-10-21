@@ -3,7 +3,7 @@
  * reply is the practice machine's, badged SIMULATION; the packet text and the
  * conflict come from the server (data/buddy/voice-l3-sim.json, drift-tested);
  * nothing completes, pays XP or claims anything.
- *   1 · Pack the Notes      (owned: the card's sentence ids, a new revision)
+ *   1 · Pack the Notes      (owned: the card's sentence ids, a new version)
  *   2 · In the Notes or Not? (owned: two fresh chats, supplied vs added)
  *   3 · Two Notes Disagree  (prepared: R7 and its three fixes, R7a-c) */
 import { useEffect, useMemo, useState } from "react";
@@ -60,7 +60,7 @@ export function PackTheNotes({ lessonId, taskId, report, onAdvance }: BoardProps
     if (!card || !ready) return;
     const order = PACKET.sentences.map((s) => s.id).filter((id) => picked.includes(id));
     const saved = await cardSave.save(card.id, { fields: { ...card.fields, sentenceIds: order }, wording: card.wording ?? { job: null, rules: {} } },
-      (rev) => `Saved as card revision ${rev}: ${order.length} notes from ${PACKET.title} (${PACKET.version}).`);
+      (rev) => `Saved as card version ${rev}: ${order.length} notes from ${PACKET.title}.`);
     if (saved) save({ ...lab, savedRevision: saved.revision });
   };
   return (
@@ -74,12 +74,12 @@ export function PackTheNotes({ lessonId, taskId, report, onAdvance }: BoardProps
         </section>
       )}
       {state && !card && (
-        <FirstCardPanel prefix="vb-pack" busy={cardSave.busy} onSave={(body) => void cardSave.save(null, body, (rev) => `Saved: card revision ${rev}. Now pack its notes.`)} />
+        <FirstCardPanel prefix="vb-pack" busy={cardSave.busy} onSave={(body) => void cardSave.save(null, body, (rev) => `Saved: card version ${rev}. Now pack its notes.`)} />
       )}
       {state && card && (
         <>
           <section className="hb-panel" data-testid="vb-pack-focus">
-            <h3>What is your buddy helping with? <span className="vb-chip" data-testid="vb-pack-revision">revision {card.revision}</span></h3>
+            <h3>What is your buddy helping with? <span className="vb-chip" data-testid="vb-pack-revision">version {card.revision}</span></h3>
             <div className="hb-col">
               {FOCUSES.map((f) => <Choice key={f.id} label={f.label} selected={lab.focus === f.id} onClick={() => save({ ...lab, focus: f.id })} testId={`vb-pack-focus-${f.id}`} />)}
             </div>
@@ -87,7 +87,7 @@ export function PackTheNotes({ lessonId, taskId, report, onAdvance }: BoardProps
           </section>
           {focus && (
             <section className="hb-panel" data-testid="vb-pack-notes">
-              <h3>{PACKET.title} <span className="vb-chip">{PACKET.version}</span></h3>
+              <h3>{PACKET.title}</h3>
               <p className="hb-hint">Tick the notes your buddy needs for "{focus.label.toLowerCase()}", and say why. Pick at least three.</p>
               <ul className="vb-notes vb-pick">
                 {PACKET.sentences.map((s) => {
@@ -113,7 +113,7 @@ export function PackTheNotes({ lessonId, taskId, report, onAdvance }: BoardProps
                 })}
               </ul>
               {picked.length > 0 && picked.length < 3 && <Note tone="info">Pick at least {3 - picked.length} more.</Note>}
-              <button type="button" className="hb-btn is-primary" disabled={!ready || cardSave.busy} onClick={() => void savePack()} data-testid="vb-pack-save">Save as a new revision</button>
+              <button type="button" className="hb-btn is-primary" disabled={!ready || cardSave.busy} onClick={() => void savePack()} data-testid="vb-pack-save">Save as a new version</button>
               {cardSave.note && <div data-testid="vb-pack-note"><Note tone={cardSave.note.tone}>{cardSave.note.text}</Note></div>}
             </section>
           )}
@@ -170,10 +170,15 @@ function RunPanel({ kind, run, card, notes, marks, onMark, onAsk, sending, note,
           {note && <TurnNoteView note={note} testId={`vb-inout-${kind.id}-turn-note`} />}
         </>
       )}
+      {run?.refusedActionId && (
+        <div data-testid={`vb-inout-${kind.id}-refused`}>
+          <Note tone="info">The buddy's reply was held back by the safety check, so there is nothing to mark. It is saved as refused, and that is a fine result.</Note>
+        </div>
+      )}
       {run && learner && buddy && (
         <>
           <Bubble who="learner">{learner.textRemoved ? <em>(text removed)</em> : learner.text}</Bubble>
-          <Bubble who="buddy" badge={<><SimBadge /><span className="vb-chip">card revision {run.revision}</span></>} testId={`vb-inout-${kind.id}-reply`}>{text ?? <em>(text removed)</em>}</Bubble>
+          <Bubble who="buddy" badge={<><SimBadge /><span className="vb-chip">card version {run.revision}</span></>} testId={`vb-inout-${kind.id}-reply`}>{text ?? <em>(text removed)</em>}</Bubble>
           <span className="hb-label">For each sentence: where did it come from?</span>
           {sents.map((s, i) => (
             <div className="vb-judge" key={i}>
@@ -201,7 +206,11 @@ export function InTheNotesOrNot({ lessonId, taskId, report, onAdvance }: BoardPr
   const [lab, setLab] = useState<InOutLab>(() => readLab<InOutLab>(lessonId, taskId, { runs: {}, marks: {} }));
   const save = (next: InOutLab) => { setLab(next); writeLab(lessonId, taskId, next); };
   useEffect(() => { report(false); }, [report]);
-  const turns = { covered: useBuddyTurn(), missing: useBuddyTurn() };
+  const refused = (k: "covered" | "missing") => (actionId: string) => {
+    if (!card) return;
+    save({ ...lab, runs: { ...lab.runs, [k]: { refusedActionId: actionId, revision: card.revision } }, marks: { ...lab.marks, [k]: {} } });
+  };
+  const turns = { covered: useBuddyTurn({ onRefused: refused("covered") }), missing: useBuddyTurn({ onRefused: refused("missing") }) };
   const notes = useMemo(() => {
     const ids = ((card?.fields as { sentenceIds?: string[] } | undefined)?.sentenceIds ?? []);
     return PACKET.sentences.filter((s) => ids.includes(s.id));
@@ -213,7 +222,8 @@ export function InTheNotesOrNot({ lessonId, taskId, report, onAdvance }: BoardPr
   // every sentence of BOTH replies marked, counted from the reply itself
   const replyOf = (run: InOutRun | undefined) =>
     (run && state ? state.conversations.find((c) => c.id === run.conversationId)?.turns.find((x) => x.id === run.buddyTurnId)?.text : undefined) ?? "";
-  const bothMarked = KINDS.every((k) => fullyMarked(replyOf(lab.runs[k.id]), lab.marks[k.id], notes));
+  // a refused question counts as done: kept as it is, with nothing to mark
+  const bothMarked = KINDS.every((k) => !!lab.runs[k.id]?.refusedActionId || fullyMarked(replyOf(lab.runs[k.id]), lab.marks[k.id], notes));
   return (
     <BuddyFrame title="In the Notes or Not?" who="Your own buddy, on the notes you packed" at={card ? 1 : 0} done={false} onAdvance={onAdvance}>
       <Note tone="info">This step finishes only with the live buddy, after it is approved. Notes help, but they never guarantee a reply is right.</Note>
@@ -225,12 +235,12 @@ export function InTheNotesOrNot({ lessonId, taskId, report, onAdvance }: BoardPr
         </section>
       )}
       {state && !card && (
-        <FirstCardPanel prefix="vb-inout" busy={cardSave.busy} onSave={(body) => void cardSave.save(null, body, (rev) => `Saved: card revision ${rev}.`)} />
+        <FirstCardPanel prefix="vb-inout" busy={cardSave.busy} onSave={(body) => void cardSave.save(null, body, (rev) => `Saved: card version ${rev}.`)} />
       )}
       {state && card && (
         <>
           <section className="hb-panel" data-testid="vb-inout-notes">
-            <h3>Your buddy's notes <span className="vb-chip" data-testid="vb-inout-revision">revision {card.revision}</span></h3>
+            <h3>Your buddy's notes <span className="vb-chip" data-testid="vb-inout-revision">version {card.revision}</span></h3>
             <ul className="vb-notes">{notes.map((s) => <li key={s.id}><b>{s.id}</b> {s.text}</li>)}</ul>
           </section>
           {KINDS.map((k) => (

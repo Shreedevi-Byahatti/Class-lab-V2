@@ -492,8 +492,8 @@
                 "correct": true
               },
               {
-                "label": "Nothing, because a citation is there",
-                "feedback": "A citation that is about something else proves nothing.",
+                "label": "Nothing, because a note is named",
+                "feedback": "A named note that is about something else proves nothing.",
                 "misconception": "existence"
               },
               {

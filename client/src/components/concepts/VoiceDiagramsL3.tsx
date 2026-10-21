@@ -192,7 +192,7 @@ function NotesEvidence() {
     : !card
     ? ["No Buddy Card saved yet."]
     : [
-        `Your card: revision ${card.revision}.`,
+        `Your card: version ${card.revision}.`,
         `Its notes: ${(f.sentenceIds ?? []).length} sentences from ${f.packetId ?? "?"} (${f.packetVersion ?? "?"}).`,
         "Not counted: this was a simulation preview.",
       ];
@@ -222,10 +222,11 @@ function PracticeStatusL3({ projectId }: { projectId?: string }) {
   const runCard = load.kind === "ok" ? [...load.state.cards].sort((a, b) => b.revision - a.revision)[0] : undefined;
   const ids = (runCard?.fields as { sentenceIds?: string[] } | undefined)?.sentenceIds ?? [];
   const packed = SIM.content.packet.sentences.filter((s) => ids.includes(s.id));
-  const ioDone = (["covered", "missing"] as const).every((k) => fullyMarked(replyOf(k), io.marks[k], packed));
+  // the board's own rule, including a refusal kept as "refused"
+  const ioDone = (["covered", "missing"] as const).every((k) => !!io.runs[k]?.refusedActionId || fullyMarked(replyOf(k), io.marks[k], packed));
   const cfDone = cf.odd === "S5B" && cf.runs.some((r) => r.choice === "keep-a" && r.correct) && cf.audit === "opposite";
   const rows: [string, string, boolean][] = [
-    ["Pack notes for the job", pack.savedRevision ? `notes saved as revision ${pack.savedRevision}` : "not done here", !!pack.savedRevision],
+    ["Pack notes for the job", pack.savedRevision ? `notes saved as version ${pack.savedRevision}` : "not done here", !!pack.savedRevision],
     ["Tell supplied from added", ioDone ? "both replies marked here" : "not done here", ioDone],
     ["Context, privacy, checks", crewAnswered ? "Crew Check answered here" : "not done here", crewAnswered],
     ["Fix notes that disagree", cfDone ? "Two Notes Disagree finished here" : "not done here", cfDone],

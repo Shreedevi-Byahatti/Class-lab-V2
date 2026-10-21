@@ -420,7 +420,7 @@
       ],
       "instructions": "Choose what your warning list says, and the words your buddy should use when it is not sure, and save them on your card. Then ask your buddy one question and check one claim.",
       "stageType": "trainer",
-      "success": "Your warning list and wording are saved on your card revision, and one check is sent to your teacher. In this preview it never counts as done.",
+      "success": "Your warning list and wording are saved on your card version, and one check is sent to your teacher. In this preview it never counts as done.",
       "intendedSolution": "List: find the exact claim, find a note that shows it, say what the notes can't tell. Wording: any of the three. Then one checked claim; all-correct is fine.",
       "commonError": "Adding 'call every sure answer false' to the list.",
       "hints": [
@@ -476,7 +476,7 @@
         "beats": [
           {
             "type": "question",
-            "caption": "A citation id isn't in the source. What does that show?",
+            "caption": "The note a reply names isn't in our notes. What does that show?",
             "concept": "evaluating-claims",
             "level": "recognize",
             "objective": "Q4. Key: It can't be evidence for the claim.",
@@ -503,12 +503,12 @@
               }
             ],
             "reveal": "It can't be evidence for the claim.",
-            "say": "A citation id isn't in the source. What does that show?",
+            "say": "The note a reply names isn't in our notes. What does that show?",
             "teacherNote": "Key: It can't be evidence for the claim."
           },
           {
             "type": "question",
-            "caption": "Does a real citation always support its claim?",
+            "caption": "Does a real named note always support its claim?",
             "concept": "evaluating-claims",
             "level": "recognize",
             "objective": "Q5. Key: No, read what it says.",
@@ -535,7 +535,7 @@
               }
             ],
             "reveal": "No, read what it says.",
-            "say": "Does a real citation always support its claim?",
+            "say": "Does a real named note always support its claim?",
             "teacherNote": "Key: No, read what it says."
           },
           {

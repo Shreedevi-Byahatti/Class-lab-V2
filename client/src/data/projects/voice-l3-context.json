@@ -100,7 +100,7 @@
       "conceptIds": [
         "tokens-and-context"
       ],
-      "instructions": "Pick a focus, tick at least three notes your buddy's job needs with a reason for each, and save them as a new card revision.",
+      "instructions": "Pick a focus, tick at least three notes your buddy's job needs with a reason for each, and save them as a new card version.",
       "stageType": "trainer",
       "success": "Your notes revision is saved: at least three notes, each with a reason, and anything off-topic explained or removed. In this preview it never counts as done.",
       "intendedSolution": "Pick a focus (for example how roots take in water), tick notes that answer it (S2, S3, S4, S5), give each a reason, and save.",
@@ -123,7 +123,7 @@
         "beats": [
           {
             "type": "demo",
-            "say": "Pick what your buddy is helping with. Then tick the notes that help, say why each one helps, and save them as a new revision.",
+            "say": "Pick what your buddy is helping with. Then tick the notes that help, say why each one helps, and save them as a new version.",
             "teacherNote": "There is no single right set: any set with good reasons and nothing off-topic unexplained is fine.",
             "explainer": {
               "term": "Your buddy's notes 🎒",
@@ -588,11 +588,11 @@
             "options": [
               {
                 "label": "Nothing at all, the card stays exactly the same",
-                "feedback": "Editing the notes makes a new card revision.",
+                "feedback": "Editing the notes makes a new card version.",
                 "misconception": "no versioning"
               },
               {
-                "label": "A new card revision; old checks become history",
+                "label": "A new card version; old checks become history",
                 "feedback": "Yes. Checks belong to the version they were made on.",
                 "correct": true
               },
@@ -607,7 +607,7 @@
                 "misconception": "stale validity"
               }
             ],
-            "reveal": "A new card revision; old checks become history.",
+            "reveal": "A new card version; old checks become history.",
             "say": "What changes when the notes are edited?",
             "teacherNote": "Key: A new card revision; old checks become history."
           },

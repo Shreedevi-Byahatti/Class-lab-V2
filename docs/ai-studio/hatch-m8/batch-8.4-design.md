@@ -273,3 +273,46 @@ Please review L5 at the commit that adds this section:
 - **The practice-machine wording rule** ("name the note"), and that L1-L4
   fixtures did not move.
 - **The four paintings**, including the locally removed label.
+
+## 8.4a correction pass (approved 2026-10-21, before L6)
+
+Why: a cross-check of L1-L5 found the build on the plan's direction (steps,
+keys, D4/D6/D7/D9 all hold), but found:
+- L4 and L5 repeat one activity: four in a row use the same three-verdict
+  split, in the same order, on the same checker;
+- the checker is heavy: about 500 words on one board, with the notes printed
+  four times; two of its four picks are not real decisions;
+- the checker is guessable: word-matching works, and it names the wrong part on
+  the first try;
+- carry between lessons is broken: L5 ignores the L4 Check Log, and L2/L3 owned
+  work stays on the device;
+- L3 drops a refusal instead of saving it as "refused" (⟲R2);
+- the SIMULATION badge is hard-coded, which would mislabel live replies;
+- developer words reach children ("card revision", "plants@p1", "citation id");
+- prepared boards are bespoke code, against the content-factory commitment.
+
+Rejected: a partner read-aloud in L5. D7 is single user only, with no second
+person even on paper.
+
+Work, in order (each item is played and gated before the next):
+1. **Must-fixes:**
+   - the badge follows the reply's real mode (L1's simulation-only filter goes);
+   - L3 saves a refusal as "refused";
+   - a plain-English pass on every child-facing word.
+2. **One data-driven claim-check board** for L4 Check Three and L5 Three Smooth
+   Replies (cases, passage and options in the lesson's `stageConfig`). It is
+   lighter:
+   - one reply at a time, with the notes shown once and tapped as proof;
+   - no claim step when there is only one sentence, and no "why" pick where the
+     verdict implies it;
+   - "look again" first, naming the wrong part only on the second try.
+3. **L5 its own lesson:**
+   - multi-sentence polished replies where the child finds the claim that is
+     not backed (one reply is all backed), in shuffled order;
+   - a Missing Source case where the named note IS the proof (R15c);
+   - the warning list as the child's own (3 or more of 5 valid habits);
+   - My Warning List opens on the child's L4 Check Log.
+4. **L2 judgments and L3 markings saved on the server** as `judgment` /
+   `marking` facts (migration 024's kinds); the device keeps only ids.
+5. **Template ask-first wording** (the 56% answer-dump), then a luna-low re-run
+   of the comparison and safety sets, at most $0.50, ledgered.

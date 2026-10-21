@@ -18,7 +18,7 @@
       "Choose checks before reading a reply",
       "Judge a reply on each check, quoting what shows it",
       "Find two asks that clash, and check a fix",
-      "Save a sharper task as a new card revision, and roll back if it is worse"
+      "Save a sharper task as a new card version, and go back if it is worse"
     ],
     "concepts": [
       "Prompt anatomy",
@@ -437,7 +437,7 @@
               "term": "Your buddy next 🃏",
               "text": "Save, test, judge.",
               "points": [
-                "Save a new revision.",
+                "Save a new version.",
                 "Judge it fairly."
               ],
               "diagram": "voice-l2-sharpen"
@@ -456,14 +456,14 @@
         "system-prompt",
         "prompt-anatomy"
       ],
-      "instructions": "Save a clearer task and two checks as a new card revision, test a learner's request in a fresh chat, judge each check with a quote, and roll back if it got worse.",
+      "instructions": "Save a clearer task and two checks as a new card version, test a learner's request in a fresh chat, judge each check with a quote, and go back if it got worse.",
       "stageType": "trainer",
       "success": "Your task revision is saved and tested in a fresh chat, and each check is judged with a quote. In this preview it never counts as done.",
       "intendedSolution": "Pick a job and two checks, save (a new revision), ask a learner's request in a fresh chat, judge each check (met needs a quote), pick a reason. If a check was not met, roll back or change the task.",
       "commonError": "Judging by the task you wrote instead of by the reply.",
       "hints": [
         "Which sentence of the reply shows the check?",
-        "A worse revision is fine to record: then roll back or change it."
+        "A worse version is fine to record: then go back or change it."
       ],
       "teacherNote": "Real card and chat routes in simulation mode. Judgments stay on this device in the preview. A worse revision is recorded, never hidden; roll back makes a NEW revision with the older job.",
       "teacherKey": {
@@ -475,18 +475,18 @@
       },
       "theory": {
         "title": "Sharpen My Buddy",
-        "body": "Save, test, judge, roll back if worse.",
+        "body": "Save, test, judge, go back if worse.",
         "beats": [
           {
             "type": "demo",
-            "say": "Save a clearer task as a new revision. Test a learner's request in a fresh chat. Judge your two checks with a quote. If it got worse, roll back.",
+            "say": "Save a clearer task as a new version. Test a learner's request in a fresh chat. Judge your two checks with a quote. If it got worse, go back.",
             "teacherNote": "Nothing is deleted: a roll back is a new revision with the older job.",
             "explainer": {
               "term": "Sharpen it 🔪",
               "text": "Save, test, judge.",
               "points": [
-                "A new revision for the task.",
-                "Worse? Roll back."
+                "A new version for the task.",
+                "Worse? Go back."
               ],
               "diagram": "voice-l2-sharpen"
             }
@@ -611,7 +611,7 @@
           },
           {
             "type": "question",
-            "caption": "Your new revision gets a worse reply. What now?",
+            "caption": "Your new version gets a worse reply. What now?",
             "concept": "system-prompt",
             "level": "recognize",
             "objective": "Q7. Key: Record it, then change or roll back.",
@@ -627,7 +627,7 @@
                 "misconception": "recency"
               },
               {
-                "label": "Record it, then change or roll back",
+                "label": "Record it, then change or go back",
                 "feedback": "Yes. Keep the record, then fix the task or go back to the older one.",
                 "correct": true
               },
@@ -637,8 +637,8 @@
                 "misconception": "erase evidence"
               }
             ],
-            "reveal": "Record it, then change or roll back.",
-            "say": "Your new revision gets a worse reply. What now?",
+            "reveal": "Record it, then change or go back.",
+            "say": "Your new version gets a worse reply. What now?",
             "teacherNote": "Key: Record it, then change or roll back. "
           },
           {

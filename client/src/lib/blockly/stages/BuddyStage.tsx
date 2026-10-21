@@ -327,7 +327,7 @@ function MyBuddy({ lessonId, report, onAdvance }: BoardProps) {
   }, [card]);
 
   const conv: ServerConversation | undefined = state && card
-    ? state.conversations.filter((c) => c.cardId === card.id && c.mode === "simulation").slice(-1)[0]
+    ? state.conversations.filter((c) => c.cardId === card.id).slice(-1)[0]
     : undefined;
   const packet = CHILD_PACKETS[0];
 
@@ -343,8 +343,8 @@ function MyBuddy({ lessonId, report, onAdvance }: BoardProps) {
     const body = r.body as { status?: string; card?: ServerCard; message?: string; code?: string } | null;
     if ((r.status === 201 || r.status === 200) && body?.card) {
       setCardMsg(body.status === "unchanged"
-        ? { tone: "info", text: `Nothing changed, so no new revision. Your card is still revision ${body.card.revision}.` }
-        : { tone: "ok", text: `Saved: card revision ${body.card.revision}.` });
+        ? { tone: "info", text: `Nothing changed, so no new version. Your card is still version ${body.card.revision}.` }
+        : { tone: "ok", text: `Saved: card version ${body.card.revision}.` });
       await refresh();
     } else if (r.status === 422 && body?.message) setCardMsg({ tone: "warn", text: body.message });
     else if (r.status === 503 || r.status === 0) setCardMsg({ tone: "warn", text: "The buddy can't save right now. Your choices are still here. Try again.", retry: true });
@@ -404,7 +404,7 @@ function MyBuddy({ lessonId, report, onAdvance }: BoardProps) {
       {state && (
         <>
           <section className="hb-panel" data-testid="vb-my-card">
-            <h3>My Buddy Card {card && <span className="vb-chip" data-testid="vb-my-revision">revision {card.revision}</span>}</h3>
+            <h3>My Buddy Card {card && <span className="vb-chip" data-testid="vb-my-revision">version {card.revision}</span>}</h3>
             <span className="hb-label">Buddy name</span>
             <div className="hb-row vb-wrap">
               {BUDDY_NAMES.map((n) => <Choice key={n} label={n} selected={name === n} onClick={() => setName(n)} testId={`vb-my-name-${n}`} />)}
@@ -435,7 +435,7 @@ function MyBuddy({ lessonId, report, onAdvance }: BoardProps) {
                 {turns.length === 0 && <p className="hb-hint">No questions yet.</p>}
                 {turns.map((t) => (
                   <Bubble key={t.id} who={t.role} testId={`vb-turn-${t.role}`}
-                    badge={t.role === "buddy" ? <><SimBadge /><span className="vb-chip">card revision {card.revision}</span><span className="vb-chip">status: ok</span></> : undefined}>
+                    badge={t.role === "buddy" ? <><SimBadge mode={conv?.mode} /><span className="vb-chip">card version {card.revision}</span></> : undefined}>
                     {t.textRemoved ? <em>(text removed)</em> : t.text}
                   </Bubble>
                 ))}
