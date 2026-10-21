@@ -8,7 +8,6 @@ import { fx, Caption, TagPill, INK, OPEN_GREEN, COVER_RED, BLOCK_PURPLE } from "
 import { Flow, D, EDGE, MUTED, PAPER } from "./BlipDiagrams";
 import { Bub, Buddy, ParentLinePreview, buddyUnreadLines, wrap } from "./VoiceDiagrams";
 import { useBuddyState } from "@/lib/buddy/useBuddyState";
-import { fullyMarked } from "@/lib/buddy/sentences";
 import { readLab, type ConflictLab, type InOutLab, type PackLab } from "@/lib/buddy/labs";
 import { getQuizAnswer, quizKey } from "@/lib/quizProgress";
 import SIM from "@/data/buddy/voice-l3-sim.json";
@@ -212,22 +211,15 @@ function PracticeStatusL3({ projectId }: { projectId?: string }) {
   const pack = readLab<PackLab>(lid, "pack-notes", { reasons: {} });
   const io = readLab<InOutLab>(lid, "in-and-out", { runs: {}, marks: {} });
   const cf = readLab<ConflictLab>(lid, "conflict-notes", { wrong: [], runs: [] });
-  // the board's own rule: every sentence of BOTH replies marked, counted from the reply
+  // the board's own rule (8.4a): both replies' marks SAVED on the server, or a
+  // refusal kept as "refused"; marks only on this device do not count
   const { load } = useBuddyState();
-  const replyOf = (k: "covered" | "missing") => {
-    const run = io.runs[k];
-    return run && load.kind === "ok" ? load.state.conversations.find((c) => c.id === run.conversationId)?.turns.find((t) => t.id === run.buddyTurnId)?.text ?? "" : "";
-  };
-  // the same notes the board checks against: the latest card's
-  const runCard = load.kind === "ok" ? [...load.state.cards].sort((a, b) => b.revision - a.revision)[0] : undefined;
-  const ids = (runCard?.fields as { sentenceIds?: string[] } | undefined)?.sentenceIds ?? [];
-  const packed = SIM.content.packet.sentences.filter((s) => ids.includes(s.id));
-  // the board's own rule, including a refusal kept as "refused"
-  const ioDone = (["covered", "missing"] as const).every((k) => !!io.runs[k]?.refusedActionId || fullyMarked(replyOf(k), io.marks[k], packed));
+  const onServer = (id?: string) => !!id && load.kind === "ok" && load.state.facts.some((f) => f.id === id && f.kind === "marking");
+  const ioDone = (["covered", "missing"] as const).every((k) => !!io.runs[k]?.refusedActionId || onServer(io.saved?.[k]));
   const cfDone = cf.odd === "S5B" && cf.runs.some((r) => r.choice === "keep-a" && r.correct) && cf.audit === "opposite";
   const rows: [string, string, boolean][] = [
     ["Pack notes for the job", pack.savedRevision ? `notes saved as version ${pack.savedRevision}` : "not done here", !!pack.savedRevision],
-    ["Tell supplied from added", ioDone ? "both replies marked here" : "not done here", ioDone],
+    ["Tell supplied from added", ioDone ? "both replies marked and saved" : "not done here", ioDone],
     ["Context, privacy, checks", crewAnswered ? "Crew Check answered here" : "not done here", crewAnswered],
     ["Fix notes that disagree", cfDone ? "Two Notes Disagree finished here" : "not done here", cfDone],
   ];

@@ -32,24 +32,33 @@ export type ClashLab = {
   clash?: string; wrong: string[];
   runs: { fixId: string; verdict?: "met" | "not-met"; correct?: boolean }[];
 };
-/** L2 "Sharpen My Buddy" (owned): judgments of the test reply, kept on this
- *  device in the preview (no server fact kind yet: migration 024). */
+/** L2 "Sharpen My Buddy" (owned): the judging in progress, until it is SAVED
+ *  as a `judgment` fact on the server (8.4a, migration 024). Then the device
+ *  keeps only the fact's id, and the judgments are read back from the server. */
 export type SharpenLab = {
   testedRevision?: number; conversationId?: string; buddyTurnId?: string;
   judgments: Record<string, Judgment>; reason?: string; rolledBackTo?: number;
+  judgmentFactId?: string;
+  /** a save sent but not yet confirmed: its id, reused by "Try again" */
+  pendingJudgmentId?: string;
 };
 /** L3 "Pack the Notes" (owned): the focus and a reason per picked sentence.
  *  The picks themselves are saved on the server as the card's sentence ids;
  *  the reasons stay on this device in the preview (migration 024). */
 export type PackLab = { focus?: string; reasons: Record<string, string>; savedRevision?: number };
 /** L3 "In the Notes or Not?" (owned): one fresh chat per question kind, and
- *  what the child marked in each reply. Kept on this device in the preview. */
+ *  what the child marked in each reply, saved as a `marking` fact (8.4a). */
 /** A reply to mark, OR a refusal kept as it is (⟲R2: "saved as refused",
  *  never forced): then there is nothing to mark and the question still counts. */
 export type InOutRun = { conversationId?: string; buddyTurnId?: string; refusedActionId?: string; revision: number };
 export type InOutLab = {
   runs: { covered?: InOutRun; missing?: InOutRun };
+  /** the marking in progress; cleared once it is saved on the server */
   marks: { covered?: Record<string, string>; missing?: Record<string, string> };
+  /** 8.4a: each question's `marking` fact id once saved (migration 024) */
+  saved?: { covered?: string; missing?: string };
+  /** a save sent but not yet confirmed: its id, reused by "Try again" */
+  pending?: { covered?: string; missing?: string };
   wording?: string;
 };
 /** L3 "Two Notes Disagree" (prepared): the odd note found, every fix tried

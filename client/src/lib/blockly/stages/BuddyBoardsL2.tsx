@@ -13,11 +13,11 @@ import { Choice, Note } from "./HatchStage";
 import SIM from "@/data/buddy/voice-l2-sim.json";
 import { readLab, writeLab, type ClashLab, type Judgment, type SharpenLab, type VagueClearLab } from "@/lib/buddy/labs";
 import {
-  BUDDY_NAMES, CAPS, CHILD_PACKETS, CRITERIA, CRITERION_LABEL, JOB_LABEL, JOB_TEMPLATES, LEARNER_LEVELS, ROLES, ROLE_LABEL,
+  BUDDY_NAMES, CAPS, CHILD_PACKETS, CRITERIA, CRITERION_LABEL, JOB_LABEL, JOB_TEMPLATES, LEARNER_LEVELS, REVISION_REASONS, REVISION_REASON_LABEL, ROLES, ROLE_LABEL,
   type CriterionId, type JobId, type RoleId,
 } from "@/lib/buddy/options";
-import { newActionKey, saveBuddyCard } from "@/lib/buddy/api";
-import { useBuddyState } from "@/lib/buddy/useBuddyState";
+import { factKept, newActionKey, saveBuddyCard, saveBuddyFacts } from "@/lib/buddy/api";
+import { publishBuddyState, useBuddyState } from "@/lib/buddy/useBuddyState";
 import type { ServerCard } from "@/lib/buddy/mirror";
 import { BuddyFrame, Bubble, SimBadge, TurnNoteView, latestCard, sentencesOf, useBuddyTurn, type BoardProps, type TurnDone } from "./buddyParts";
 
@@ -258,11 +258,6 @@ export function ClashingAsks({ lessonId, taskId, report, onAdvance }: BoardProps
 /* ─── 3 · Sharpen My Buddy (owned; the real routes, kept on this device) ─── */
 
 const FRAMES = ["Ask me one question about ", "Give me a hint about ", "Explain "];
-const REVISION_REASONS = [
-  { id: "action", label: "It now says what the buddy should do" },
-  { id: "check", label: "It now names how I check a reply" },
-  { id: "learner", label: "It now fits the learner better" },
-] as const;
 
 export function SharpenMyBuddy({ lessonId, taskId, report, onAdvance }: BoardProps) {
   const { load, refresh } = useBuddyState();
@@ -337,18 +332,54 @@ export function SharpenMyBuddy({ lessonId, taskId, report, onAdvance }: BoardPro
   const record = (done: TurnDone | null) => {
     if (!done || !card) return;
     setMessage("");
-    save({ ...lab, testedRevision: card.revision, conversationId: done.conversationId, buddyTurnId: done.buddyTurnId, judgments: {}, reason: undefined });
+    save({ ...lab, testedRevision: card.revision, conversationId: done.conversationId, buddyTurnId: done.buddyTurnId, judgments: {}, reason: undefined, judgmentFactId: undefined, pendingJudgmentId: undefined });
   };
   const ask = async () => {
     if (!card || !message.trim()) return;
     record(await turn.ask({ cardId: card.id, message: message.trim(), conversationId: "new", expectedHead: null }));
   };
   const retry = async () => record(await turn.ask("retry"));
+  // 8.4a: once saved, the judgments are the server's (a `judgment` fact) and
+  // are shown from it, locked; this device keeps only the fact's id
+  const savedJ = lab.judgmentFactId && state ? state.facts.find((f) => f.id === lab.judgmentFactId) : undefined;
+  const judgments: Record<string, Judgment> = savedJ
+    ? Object.fromEntries(((savedJ.data.criteria as { criterionId: string; verdict: Judgment["verdict"]; quote: number | null }[] | undefined) ?? [])
+      .map((c) => [c.criterionId, { verdict: c.verdict, quote: c.quote ?? undefined }]))
+    : lab.judgments;
+  const reason = savedJ ? (savedJ.data.reasonId as string | undefined) : lab.reason;
   const allJudged = savedCriteria.length > 0 && savedCriteria.every((c) => {
-    const j = lab.judgments[c];
+    const j = judgments[c];
     return j?.verdict && (j.verdict !== "met" || (j.quote !== undefined && j.quote >= 0));
   });
-  const worse = allJudged && savedCriteria.some((c) => lab.judgments[c]?.verdict === "not-met");
+  const worse = allJudged && savedCriteria.some((c) => judgments[c]?.verdict === "not-met");
+  const [jBusy, setJBusy] = useState(false);
+  const [jNote, setJNote] = useState<string | null>(null);
+  const saveJudgments = async () => {
+    // the judgment belongs to the card the test ran on (its conversation's),
+    // never just "the latest" (8.4a review F1)
+    const conv = state?.conversations.find((c) => c.id === lab.conversationId);
+    if (!state || !card || !conv || !lab.conversationId || !lab.buddyTurnId || !allJudged || savedJ) return;
+    // one id per save, reused by "Try again" until the server keeps it (F2)
+    const id = lab.pendingJudgmentId ?? newActionKey();
+    const withPending: SharpenLab = { ...lab, pendingJudgmentId: id };
+    save(withPending);
+    setJBusy(true); setJNote(null);
+    const r = await saveBuddyFacts({ baseGeneration: state.generation, facts: [{
+      id, kind: "judgment", cardVersionId: conv.cardId, conversationId: lab.conversationId,
+      data: {
+        turnId: lab.buddyTurnId,
+        criteria: savedCriteria.map((c) => ({ criterionId: c, verdict: lab.judgments[c]!.verdict!, quote: lab.judgments[c]!.verdict === "met" ? lab.judgments[c]!.quote! : null })),
+        ...(lab.reason ? { reasonId: lab.reason } : {}),
+      },
+      text: null,
+    }] });
+    setJBusy(false);
+    if (!factKept(r, id)) { setJNote("Your judgments were not saved. They are still here. Try again."); return; }
+    // the server has them now: drop the device copy, keep only the id
+    save({ ...withPending, judgmentFactId: id, pendingJudgmentId: undefined, judgments: {}, reason: undefined });
+    const s = await refresh();
+    if (s.kind === "ok") publishBuddyState(s.state);
+  };
   const replyText = buddyTurn?.textRemoved ? null : buddyTurn?.text ?? null;
   const sents = replyText ? sentencesOf(replyText) : [];
 
@@ -429,20 +460,21 @@ export function SharpenMyBuddy({ lessonId, taskId, report, onAdvance }: BoardPro
           <h3>Judge it on your two checks</h3>
           <p className="hb-hint">There is no answer key for your own buddy. Say what the reply did, and quote the sentence that shows it.</p>
           {savedCriteria.map((c) => {
-            const j = lab.judgments[c];
-            const set = (nj: Judgment) => save({ ...lab, judgments: { ...lab.judgments, [c]: nj } });
+            const j = judgments[c];
+            // a saved judgment is the server's: shown, never changed here
+            const set = (nj: Judgment) => { if (!savedJ) save({ ...lab, judgments: { ...lab.judgments, [c]: nj } }); };
             return (
               <div className="vb-judge" key={c} data-testid={`vb-sharpen-judge-${c}`}>
                 <span className="hb-label">{CRITERION_LABEL[c]}?</span>
                 <div className="hb-row vb-wrap">
                   {(["met", "not-met", "not-observable"] as const).map((v) => (
-                    <Choice key={v} label={v === "met" ? "Met" : v === "not-met" ? "Not met" : "Can't tell from this reply"} selected={j?.verdict === v}
+                    <Choice key={v} label={v === "met" ? "Met" : v === "not-met" ? "Not met" : "Can't tell from this reply"} selected={j?.verdict === v} disabled={!!savedJ}
                       onClick={() => set({ verdict: v, quote: undefined })} testId={`vb-sharpen-judge-${c}-${v}`} />
                   ))}
                 </div>
                 {j?.verdict === "met" && (
                   <div className="hb-col">
-                    {sents.map((s, i) => <Choice key={i} label={`“${s}”`} selected={j.quote === i} onClick={() => set({ verdict: "met", quote: i })} testId={`vb-sharpen-judge-${c}-quote-${i}`} />)}
+                    {sents.map((s, i) => <Choice key={i} label={`“${s}”`} selected={j.quote === i} disabled={!!savedJ} onClick={() => set({ verdict: "met", quote: i })} testId={`vb-sharpen-judge-${c}-quote-${i}`} />)}
                   </div>
                 )}
               </div>
@@ -452,17 +484,20 @@ export function SharpenMyBuddy({ lessonId, taskId, report, onAdvance }: BoardPro
             <>
               <span className="hb-label">Why did you change the task?</span>
               <div className="hb-col">
-                {REVISION_REASONS.map((r) => <Choice key={r.id} label={r.label} selected={lab.reason === r.id} onClick={() => save({ ...lab, reason: r.id })} testId={`vb-sharpen-reason-${r.id}`} />)}
+                {REVISION_REASONS.map((r) => <Choice key={r} label={REVISION_REASON_LABEL[r]} selected={reason === r} disabled={!!savedJ} onClick={() => save({ ...lab, reason: r })} testId={`vb-sharpen-reason-${r}`} />)}
               </div>
+              {!savedJ && <button type="button" className="hb-btn is-primary" disabled={jBusy} onClick={() => void saveJudgments()} data-testid="vb-sharpen-save-judgments">{jBusy ? "Saving…" : "Save my judgments"}</button>}
+              {jNote && <div data-testid="vb-sharpen-judgments-note"><Note tone="warn">{jNote}</Note></div>}
             </>
           )}
-          {worse && previous && (
+          {savedJ && <div data-testid="vb-sharpen-judgments-saved"><Note tone="ok">Saved for your teacher: your judgments of version {card.revision}.</Note></div>}
+          {/* "recorded, not hidden" is only true once it is saved */}
+          {worse && savedJ && previous && (
             <div data-testid="vb-sharpen-worse">
               <Note tone="warn">This version missed a check. That is recorded, not hidden. You can go back to version {previous.revision} (a new version with its job; nothing is deleted), or change the task and test again.</Note>
               <button type="button" className="hb-btn" disabled={busy} onClick={() => void rollBack()} data-testid="vb-sharpen-rollback">Go back to version {previous.revision}</button>
             </div>
           )}
-          {allJudged && !worse && <Note tone="ok">Recorded on this device: your judgments of version {card.revision}. In the live lesson they are kept on the server for your teacher.</Note>}
         </section>
       )}
     </BuddyFrame>

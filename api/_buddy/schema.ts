@@ -3,7 +3,8 @@
 // source text, a client-computed hash) is rejected, never ignored (P19).
 import { z } from "zod";
 import {
-  BUDDY_NAMES, CAPS, CASE_SCENARIOS, CHECK_REASONS, CRITERIA, JOB_TEMPLATES, NOTE_CHOICES, OBSERVATION_ITEMS, ROLES, RULES,
+  BUDDY_NAMES, CAPS, CASE_SCENARIOS, CHECK_REASONS, CRITERIA, JOB_TEMPLATES, JUDGMENT_VERDICTS, MARKING_QUESTIONS, NOTE_CHOICES, OBSERVATION_ITEMS,
+  REVISION_REASONS, ROLES, RULES, SENTENCE_MARKS,
 } from "./content.js";
 
 /** Ids are normalised to lowercase, as Postgres stores them, so an exact
@@ -52,6 +53,10 @@ export type CardBodyT = z.infer<typeof CardBody>;
 
 // Option ids come only from the server catalogs in content.ts (Codex H2).
 const Note = z.object({ text: z.string().trim().min(1).max(CAPS.note).refine(noNul) }).strict();
+/** A sentence of a buddy reply, by position. A reply is capped well below
+ *  this, so the cap only stops an absurd body. */
+const SENTENCE_CAP = 120;
+const SentenceIndex = z.number().int().min(0).max(SENTENCE_CAP - 1);
 
 export const FactBody = z.discriminatedUnion("kind", [
   z.object({
@@ -90,6 +95,31 @@ export const FactBody = z.discriminatedUnion("kind", [
       scenario: z.enum(CASE_SCENARIOS),
       expectations: z.array(z.object({ ruleId: RuleId, expected: z.enum(["met", "violated"]) }).strict()).max(RULES.length),
       writtenAt: z.number().int().min(0),
+    }).strict(),
+    text: z.null(),
+  }).strict(),
+  // 8.4a (migration 024): L2 judgments and L3 markings, saved on the server
+  // so they are not lost with the device. `quote` / `index` point at a
+  // sentence of the buddy's reply (the reply's own text, never copied here).
+  z.object({
+    id: uuid, kind: z.literal("judgment"), cardVersionId: uuid, conversationId: uuid,
+    data: z.object({
+      turnId: uuid,
+      criteria: z.array(z.object({
+        criterionId: z.enum(CRITERIA),
+        verdict: z.enum(JUDGMENT_VERDICTS),
+        quote: SentenceIndex.nullable(),
+      }).strict()).min(1).max(CRITERIA.length),
+      reasonId: z.enum(REVISION_REASONS).optional(),
+    }).strict(),
+    text: z.null(),
+  }).strict(),
+  z.object({
+    id: uuid, kind: z.literal("marking"), cardVersionId: uuid, conversationId: uuid,
+    data: z.object({
+      turnId: uuid,
+      question: z.enum(MARKING_QUESTIONS),
+      marks: z.array(z.object({ index: SentenceIndex, mark: z.enum(SENTENCE_MARKS) }).strict()).min(1).max(SENTENCE_CAP),
     }).strict(),
     text: z.null(),
   }).strict(),

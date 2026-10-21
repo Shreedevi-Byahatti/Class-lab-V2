@@ -8,7 +8,7 @@ import {
 } from "./config.js";
 import { LayeredModerator, OpenAIModeration, OpenAIProvider } from "./openai.js";
 import { approxTokens, capCents, microUsd } from "./pricing.js";
-import { CHILD_PACKETS, getPacket, type Packet } from "./content.js";
+import { CHILD_PACKETS, getPacket, replySentences, type Packet } from "./content.js";
 import { cardFingerprint, messageDigest } from "./hash.js";
 import { CHILD_COPY, FakeModerator, ModerationUnavailable, type BuddyModerator, type ModerationCategory } from "./moderation.js";
 import { FakeProvider, type BuddyProvider, type ProviderResult, type Usage } from "./provider.js";
@@ -428,6 +428,32 @@ export async function handleFacts(student: Student, raw: unknown): Promise<Resul
       else if (!turn.text!.includes(f.text.claim)) return r(400, { code: "CLAIM_NOT_IN_REPLY", factId: f.id });
       // A live check is always submitted for teacher review, never auto-accepted.
       data = { ...data, review: "teacher", status: "submitted" };
+    }
+    // 8.4a (migration 024): an L2 judgment / L3 marking is about ONE buddy
+    // reply in this conversation, and points at its sentences by position.
+    if (f.kind === "judgment" || f.kind === "marking") {
+      const turn = (await d.store.getTurns(student.id, [f.data.turnId]))[0];
+      if (!turn || turn.conversationId !== conv!.id || turn.role !== "buddy") return r(400, { code: "UNKNOWN_TURN", factId: f.id });
+      // an expired or removed reply cannot be counted against (that would
+      // leak its length); positions are then kept as they were sent
+      const sentences = turn.text === null || turn.createdAt < expiredAt(now) ? null : replySentences(turn.text);
+      if (f.kind === "judgment") {
+        // exactly the checks saved on this card, each once
+        const cardCriteria = new Set(((card.fields as { criteria?: string[] }).criteria ?? []));
+        const judged = f.data.criteria.map((c) => c.criterionId);
+        if (new Set(judged).size !== judged.length || judged.length !== cardCriteria.size || judged.some((c) => !cardCriteria.has(c))) {
+          return r(400, { code: "CRITERIA_NOT_ON_CARD", factId: f.id });
+        }
+        // "met" quotes the sentence that shows it; nothing else quotes
+        const quoteBad = f.data.criteria.some((c) => (c.verdict === "met") !== (c.quote !== null) || (c.quote !== null && sentences !== null && c.quote >= sentences.length));
+        if (quoteBad) return r(400, { code: "BAD_QUOTE", factId: f.id });
+      } else {
+        // every sentence marked exactly once (a refusal has no turn, so it is
+        // never a marking: the action itself records it)
+        const idx = f.data.marks.map((m) => m.index);
+        const complete = new Set(idx).size === idx.length && (sentences === null || (idx.length === sentences.length && idx.every((i) => i < sentences.length)));
+        if (!complete) return r(400, { code: "MARKS_INCOMPLETE", factId: f.id });
+      }
     }
     // L7: a timeout, rate limit, refusal or error is an operational record,
     // never a judged result (Codex M). It keeps no rule outcomes and no spans.

@@ -18,6 +18,11 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const ORIGIN = process.env.ORIGIN ?? "http://localhost:5232";
 const OUT = process.env.OUT ?? "/tmp/voice-l3-playtest";
 const L3 = "voice-l3-context";
+// 8.4a: what this device keeps for a board (marks are moved to the server)
+const labOf = (page, key) => page.evaluate(([lid, t]) => {
+  const k = Object.keys(localStorage).find((x) => x.startsWith("classlab.voice.v1"));
+  return k ? JSON.parse(localStorage.getItem(k) || "{}")[`${lid}::${t}`] ?? null : null;
+}, [L3, key]);
 mkdirSync(OUT, { recursive: true });
 const lesson = JSON.parse(readFileSync(join(ROOT, `client/src/data/projects/${L3}.json`), "utf8"));
 const SIMFILE = JSON.parse(readFileSync(join(ROOT, "client/src/data/buddy/voice-l3-sim.json"), "utf8"));
@@ -129,16 +134,25 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   check(`${vp} in-and-out · each reply is split into sentences to mark`, { covered: nCovered > 0, missing: nMissing > 0 }, { covered: true, missing: true });
   for (let i = 0; i < nCovered; i++) await tap(tid(`vb-inout-covered-mark-${i}-nudge`));
   check(`${vp} in-and-out · a reply that adds nothing is saved as "nothing added", not forced`, /saved as "nothing added"/.test(await tid("vb-inout-covered").innerText()), true);
+  // 8.4a: marked is not saved; the marks go to the server, the device keeps the id
+  check(`${vp} in-and-out · fully marked: the draft line waits until the marks are saved`, { save: await tid("vb-inout-covered-save").isVisible(), wording: await tid("vb-inout-wording").count() }, { save: true, wording: 0 });
+  await tap(tid("vb-inout-covered-save"));
+  await tid("vb-inout-covered-saved").waitFor({ timeout: 15000 });
+  const afterSave = await labOf(page, "in-and-out");
+  check(`${vp} in-and-out · saved on the server: the device keeps only the id, the marks lock`, { id: typeof afterSave?.saved?.covered, deviceMarks: afterSave?.marks?.covered ?? null, locked: await tid("vb-inout-covered-mark-0-nudge").isDisabled() }, { id: "string", deviceMarks: null, locked: true });
   for (let i = 0; i < nMissing - 1; i++) await tap(tid(`vb-inout-missing-mark-${i}-nudge`));
-  check(`${vp} in-and-out · one sentence left unmarked still hides the draft line`, await tid("vb-inout-wording").count(), 0);
+  check(`${vp} in-and-out · one sentence left unmarked: no save, no draft line`, { save: await tid("vb-inout-missing-save").count(), wording: await tid("vb-inout-wording").count() }, { save: 0, wording: 0 });
   await tap(tid(`vb-inout-missing-mark-${nMissing - 1}-nudge`));
-  await tid("vb-inout-wording").waitFor({ timeout: 5000 });
+  await tap(tid("vb-inout-missing-save"));
+  await tid("vb-inout-wording").waitFor({ timeout: 15000 });
   await tap(tid("vb-inout-line-say-notes-dont-say"));
   check(`${vp} in-and-out · the draft line saves and says notes never guarantee a right reply`, /never guarantees the reply is right/.test(await tid("vb-inout-wording").innerText()), true);
   await shot("in-and-out-marked");
   await reloadTo("in-and-out");
   await tid("vb-inout-covered-reply").waitFor({ timeout: 15000 }).catch(() => {});
   check(`${vp} in-and-out · after reload both replies and the draft line are still there`, { c: await tid("vb-inout-covered-reply").count(), m: await tid("vb-inout-missing-reply").count(), w: await tid("vb-inout-wording").count() }, { c: 1, m: 1, w: 1 });
+  // the device holds no marks now, so a shown mark can only have come from the server
+  check(`${vp} in-and-out · after reload the marks are read back from the server`, { saved: await tid("vb-inout-missing-saved").count(), shown: await tid(`vb-inout-missing-mark-${nMissing - 1}-nudge`).getAttribute("aria-pressed") }, { saved: 1, shown: "true" });
 
   // ── 7 · conflict-notes (prepared): the handoff names no planted note
   await step("conflict-notes"); await concepts(); await page.waitForTimeout(900);
@@ -247,12 +261,16 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 4], [1180, 820, true, 5]]) 
   await B.shot("in-and-out-explain-wrong-mark");
   await B.tap(B.tid(`vb-inout-covered-mark-${qi}-notes`));
   check(`${vp} in-and-out · marked right, the warning goes`, await B.tid(`vb-inout-covered-look-${qi}`).count(), 0);
+  await B.tap(B.tid("vb-inout-covered-save"));
+  await B.tid("vb-inout-covered-saved").waitFor({ timeout: 15000 });
   await B.tap(B.tid("vb-inout-missing-frame")); await B.tap(B.tid("vb-inout-missing-ask"));
   await B.tid("vb-inout-missing-reply").waitFor({ timeout: 20000 });
   replies.push({ vp, kind: "missing-explain", reply: await B.tid("vb-inout-missing-reply").innerText() });
   const nm = await page.locator('[data-testid^="vb-inout-missing-mark-"][data-testid$="-nudge"]').count();
   for (let i = 0; i < nm; i++) await B.tap(B.tid(`vb-inout-missing-mark-${i}-nudge`));
-  check(`${vp} in-and-out · fully and rightly marked: the draft line opens`, await B.tid("vb-inout-wording").isVisible(), true);
+  await B.tap(B.tid("vb-inout-missing-save"));
+  await B.tid("vb-inout-wording").waitFor({ timeout: 15000 });
+  check(`${vp} in-and-out · fully and rightly marked, and saved: the draft line opens`, await B.tid("vb-inout-wording").isVisible(), true);
   await B.shot("in-and-out-explain-marked");
   await ctx.close();
 }

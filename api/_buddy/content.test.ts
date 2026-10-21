@@ -197,6 +197,16 @@ test("8.1 client option lists match the server's (the pickers cannot offer what 
   for (const c of [...client.CHECKLIST_CHOICES, ...client.WORDING_CHOICES]) assert.ok((server.NOTE_CHOICES as readonly string[]).includes(c), c);
   // the verdicts the check schema accepts
   assert.deepEqual([...client.VERDICTS], ["supported", "contradicted", "not-in-notes"]);
+  // 8.4a: L2 judgments and L3 markings (migration 024 kinds)
+  assert.deepEqual([...client.JUDGMENT_VERDICTS], [...server.JUDGMENT_VERDICTS]);
+  assert.deepEqual([...client.REVISION_REASONS], [...server.REVISION_REASONS]);
+  assert.deepEqual([...client.SENTENCE_MARKS], [...server.SENTENCE_MARKS]);
+  assert.deepEqual([...client.MARKING_QUESTIONS], [...server.MARKING_QUESTIONS]);
+  // ...and a quote or a mark index means the SAME sentence on both sides
+  const { sentencesOf } = await import("../../client/src/lib/buddy/sentences.js");
+  for (const reply of ["Here is what our notes say. Roots take in water! What do you think?", "No end mark", "One. Two?! Three...", ""]) {
+    assert.deepEqual(server.replySentences(reply), sentencesOf(reply), reply);
+  }
 });
 
 test("manifest: the 16 L1-L3 cases are single-turn recordings with known hashes (8.0 scope unchanged)", () => {

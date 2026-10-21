@@ -23,6 +23,7 @@ import { MemoryBuddyStore } from "./memoryStore.js";
 import { FakeProvider } from "./provider.js";
 import { FakeModerator, CHILD_COPY } from "./moderation.js";
 import { SYSTEM_PREAMBLE } from "./template.js";
+import { replySentences } from "./content.js";
 import { LayeredModerator, OpenAIProvider } from "./openai.js";
 
 // ── people ────────────────────────────────────────────────────────────
@@ -543,6 +544,95 @@ test("P16: a check may cite only real packet sentences and only a claim that is 
   assert.equal(ok.status, 200);
   const saved = [...store.facts.values()][0];
   assert.equal(saved.data.review, "teacher"); assert.equal(saved.data.status, "submitted");
+});
+
+// ══ 8.4a (migration 024 kinds): L2 judgments, L3 markings ═════════════
+test("8.4a: a judgment judges exactly the card's checks, about a buddy reply in this conversation; 'met' quotes a real sentence", async () => {
+  const card = await newCard(A, { fields: { criteria: ["one-question", "on-topic"] } });
+  const t = await post("/turn", A, turnBody(card.id));
+  const n = replySentences(t.body.buddyTurn.text).length;
+  const judgment = (over: Record<string, any> = {}) => ({ baseGeneration: 0, facts: [{
+    id: randomUUID(), kind: "judgment", cardVersionId: card.id, conversationId: t.body.conversationId,
+    data: { turnId: t.body.buddyTurn.id, criteria: [
+      { criterionId: "one-question", verdict: "met", quote: 0 }, { criterionId: "on-topic", verdict: "not-observable", quote: null }], ...(over.data ?? {}) },
+    text: null }] });
+  // only the card's checks, each once
+  assert.equal((await post("/facts", A, judgment({ data: { criteria: [{ criterionId: "one-question", verdict: "met", quote: 0 }] } }))).body.code, "CRITERIA_NOT_ON_CARD");
+  assert.equal((await post("/facts", A, judgment({ data: { criteria: [
+    { criterionId: "one-question", verdict: "met", quote: 0 }, { criterionId: "one-question", verdict: "met", quote: 0 }] } }))).body.code, "CRITERIA_NOT_ON_CARD");
+  // "met" needs a quote inside the reply; the other verdicts never quote
+  assert.equal((await post("/facts", A, judgment({ data: { criteria: [
+    { criterionId: "one-question", verdict: "met", quote: null }, { criterionId: "on-topic", verdict: "not-met", quote: null }] } }))).body.code, "BAD_QUOTE");
+  assert.equal((await post("/facts", A, judgment({ data: { criteria: [
+    { criterionId: "one-question", verdict: "met", quote: n }, { criterionId: "on-topic", verdict: "not-met", quote: null }] } }))).body.code, "BAD_QUOTE");
+  assert.equal((await post("/facts", A, judgment({ data: { criteria: [
+    { criterionId: "one-question", verdict: "not-met", quote: 0 }, { criterionId: "on-topic", verdict: "not-met", quote: null }] } }))).body.code, "BAD_QUOTE");
+  // option ids only: a free-text reason is not a field
+  assert.equal((await post("/facts", A, judgment({ data: { reasonId: "because I said so" } }))).status, 400);
+  // the learner's own turn is not a reply to judge
+  const learner = [...store.turns.values()].find((x) => x.conversationId === t.body.conversationId && x.role === "learner")!;
+  assert.equal((await post("/facts", A, judgment({ data: { turnId: learner.id } }))).body.code, "UNKNOWN_TURN");
+  const ok = await post("/facts", A, judgment({ data: { reasonId: "check" } }));
+  assert.equal(ok.status, 200, JSON.stringify(ok.body));
+  const saved = [...store.facts.values()].find((f) => f.kind === "judgment")!;
+  assert.deepEqual([saved.cardId, saved.conversationId, saved.text], [card.id, t.body.conversationId, null]);
+  // another student cannot judge A's reply
+  assert.equal((await post("/facts", C, judgment())).status, 404);
+});
+
+test("8.4a: a marking marks every sentence of one buddy reply exactly once, with option ids only", async () => {
+  const card = await newCard();
+  const t = await post("/turn", A, turnBody(card.id));
+  const n = replySentences(t.body.buddyTurn.text).length;
+  const all = Array.from({ length: n }, (_, i) => ({ index: i, mark: "notes" }));
+  const marking = (marks: unknown[], over: Record<string, unknown> = {}) => ({ baseGeneration: 0, facts: [{
+    id: randomUUID(), kind: "marking", cardVersionId: card.id, conversationId: t.body.conversationId,
+    data: { turnId: t.body.buddyTurn.id, question: "covered", marks, ...over }, text: null }] });
+  if (n > 1) assert.equal((await post("/facts", A, marking(all.slice(1)))).body.code, "MARKS_INCOMPLETE", "a sentence left unmarked");
+  assert.equal((await post("/facts", A, marking([...all, { index: 0, mark: "added" }]))).body.code, "MARKS_INCOMPLETE", "a sentence marked twice");
+  assert.equal((await post("/facts", A, marking([...all.slice(0, -1), { index: n, mark: "notes" }]))).body.code, "MARKS_INCOMPLETE", "a sentence that is not there");
+  assert.equal((await post("/facts", A, marking(all.map((m) => ({ ...m, mark: "made-up" }))))).status, 400);
+  assert.equal((await post("/facts", A, marking(all, { question: "other" }))).status, 400);
+  const ok = await post("/facts", A, marking(all));
+  assert.equal(ok.status, 200, JSON.stringify(ok.body));
+  // an exact retry of the same fact is idempotent, not a second row
+  const before = store.facts.size;
+  const body = marking(all);
+  await post("/facts", A, body); await post("/facts", A, body);
+  assert.equal(store.facts.size, before + 1);
+});
+
+test("8.4a review F1: a marking is about the card the question was asked on, even after a newer card is saved", async () => {
+  const v1 = await newCard();
+  const t = await post("/turn", A, turnBody(v1.id));
+  const v2 = await post("/card", A, cardBody({ basedOn: v1.id, wording: { job: "Give me one hint at a time." } }));
+  assert.equal(v2.status, 201, JSON.stringify(v2.body));
+  const n = replySentences(t.body.buddyTurn.text).length;
+  const gen = (await state(A)).body.generation;
+  const body = (cardVersionId: string) => ({ baseGeneration: gen, facts: [{
+    id: randomUUID(), kind: "marking", cardVersionId, conversationId: t.body.conversationId,
+    data: { turnId: t.body.buddyTurn.id, question: "covered", marks: Array.from({ length: n }, (_, i) => ({ index: i, mark: "nudge" })) }, text: null }] });
+  // the LATEST card is not the one this conversation ran on
+  assert.equal((await post("/facts", A, body(v2.body.card.id))).body.code, "CARD_MISMATCH");
+  const ok = await post("/facts", A, body(v1.id));
+  assert.equal(ok.status, 200, JSON.stringify(ok.body));
+  assert.equal(ok.body.facts[0].status, "inserted");
+});
+
+test("8.4a: an EXPIRED reply is never counted against: its marks and quotes are kept, nothing about its length leaks", async () => {
+  const card = await newCard(A, { fields: { criteria: ["one-question"] } });
+  const t = await post("/turn", A, turnBody(card.id));
+  clock += 31 * 24 * 60 * 60 * 1000;
+  const gen = (await state(A)).body.generation;
+  // index 30 is past any real reply: on a live reply this would be refused
+  const r = await post("/facts", A, { baseGeneration: gen, facts: [
+    { id: randomUUID(), kind: "judgment", cardVersionId: card.id, conversationId: t.body.conversationId,
+      data: { turnId: t.body.buddyTurn.id, criteria: [{ criterionId: "one-question", verdict: "met", quote: 30 }], reasonId: "learner" }, text: null },
+    { id: randomUUID(), kind: "marking", cardVersionId: card.id, conversationId: t.body.conversationId,
+      data: { turnId: t.body.buddyTurn.id, question: "missing", marks: [{ index: 30, mark: "added" }] }, text: null },
+  ] });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.deepEqual(r.body.facts.map((f: any) => f.status), ["inserted", "inserted"]);
 });
 
 test("D7: an observation can only ever be a self-review", async () => {

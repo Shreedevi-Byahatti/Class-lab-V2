@@ -358,6 +358,44 @@ Work, in order (each item is played and gated before the next):
        `check-numbers` and `open-named-note`.
      - The two habits that do not belong sit among the five, so their position
        gives nothing away.
+
+   **Built (item 4, blast radius C):**
+   - **What is saved:** L2's judgments and L3's markings are now server facts,
+     `judgment` and `marking` (migration 024's kinds). The device keeps only the
+     fact id, and a reload reads the work back from the server.
+     - The child saves explicitly with "Save my judgments" or "Save my marks".
+       Saved work is shown locked.
+     - Progress and recaps count it as done only when the server has it.
+     - L2's "recorded, not hidden" note appears only once that is true.
+   - **Server rules** (`service.ts`; 6 route tests):
+     - The fact is about a BUDDY turn in this conversation, on the card the
+       conversation ran on.
+     - A judgment judges exactly the card's saved checks, each once.
+     - "Met" quotes a sentence of the reply by position, and no other verdict
+       quotes.
+     - A marking marks every sentence of the reply exactly once.
+     - Option ids only (new server catalogs, kept equal to the client's by test),
+       and `text` is always null.
+     - An expired or removed reply is never counted against, so its length never
+       leaks. This is the same as `check`.
+   - **Sentence split:** the server's `replySentences` is byte-identical to the
+     client's `sentencesOf`, and a test keeps them equal.
+   - **Adversarial review (Gate C):** verdict "fix first", 4 findings, all fixed.
+     - F1 (major): L3 sent the LATEST card's id, so asking on v3 and then saving
+       v4 made every save a 409 CARD_MISMATCH. The step was stuck for good. Now
+       the fact uses the conversation's own card, with a regression test.
+     - F2: "Try again" made a new id, so a lost reply could make two facts. The
+       pending id is now reused until the server keeps it.
+     - F3: any 200 was trusted as "saved". Now only a per-fact `inserted` or
+       `existing` counts (`factKept`).
+     - F4: the sentence cap went from 40 to 120.
+   - **Known, not fixed here:** L4/L5's `OwnCheck` and the L5 list save share F2
+     and F3. They are older code; flagged for a follow-up.
+   - **Deploy dependency:** migration 024 is applied on STAGING only. It must be
+     applied to production before `BUDDY_MODE` is turned on anywhere these kinds
+     can be written. Without it, an insert fails the check constraint, the child
+     gets a 500 and "not saved, try again", and nothing is written. The boards are
+     compiled out of production builds, and the route is off by default.
 3. **L5 its own lesson:**
    - multi-sentence polished replies where the child finds the claim that is
      not backed (one reply is all backed), in shuffled order;

@@ -226,7 +226,10 @@ function SharpenEvidence({ projectId }: { projectId?: string }) {
     : [
         `Your card: version ${card.revision}.`,
         crit.length ? `Its checks: ${crit.map((c) => CRITERION_LABEL[c]?.toLowerCase() ?? c).join("; ")}.` : "No checks saved on it yet.",
-        lab.testedRevision ? `Tested on version ${lab.testedRevision}; judged on this device.` : "Not tested yet.",
+        // 8.4a: judged means SAVED on the server (a judgment fact), not this device
+        !lab.testedRevision ? "Not tested yet."
+          : state.facts.some((f) => f.id === lab.judgmentFactId && f.kind === "judgment") ? `Tested on version ${lab.testedRevision}; your judgments are saved for your teacher.`
+          : `Tested on version ${lab.testedRevision}; not judged and saved yet.`,
         "Not counted: this was a simulation preview.",
       ];
   const rows = lines.flatMap((l, li) => wrap(l, 46).map((t) => ({ t, last: li === lines.length - 1 })));

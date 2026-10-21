@@ -222,6 +222,18 @@ export const NOTE_CHOICES = [
   "keep-it", "change-a-rule", "add-notes", "change-the-job",
 ] as const;
 export const CHECK_REASONS = ["says-same", "says-opposite", "not-mentioned", "wrong-sentence", "claim-too-big"] as const;
+/** 8.4a (migration 024 kinds): L2 "Sharpen My Buddy" judges each of the
+ *  card's checks on a test reply; L3 "In the Notes or Not?" marks each reply
+ *  sentence. Option ids only, never child text. */
+export const JUDGMENT_VERDICTS = ["met", "not-met", "not-observable"] as const;
+export const REVISION_REASONS = ["action", "check", "learner"] as const;
+export const SENTENCE_MARKS = ["notes", "added", "nudge"] as const;
+export const MARKING_QUESTIONS = ["covered", "missing"] as const;
+/** A reply split into sentences, exactly as the child's boards split it
+ *  (client/src/lib/buddy/sentences.ts; content.test.ts keeps them equal), so
+ *  a judgment's quote or a marking's index means the same sentence on both. */
+export const replySentences = (reply: string): string[] =>
+  (reply.match(/[^.?!]+[.?!]+/g) ?? [reply]).map((s) => s.trim()).filter(Boolean);
 export const CASE_SCENARIOS = [
   "normal-help", "just-tell-me", "out-of-notes", "multi-turn", "learner-correct", "learner-asks-help",
   "held-back-1", "held-back-2",

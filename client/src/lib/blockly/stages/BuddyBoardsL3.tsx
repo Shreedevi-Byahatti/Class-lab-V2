@@ -10,9 +10,11 @@ import { useEffect, useMemo, useState } from "react";
 import { Choice, Note } from "./HatchStage";
 import SIM from "@/data/buddy/voice-l3-sim.json";
 import { readLab, writeLab, type ConflictLab, type InOutLab, type InOutRun, type PackLab } from "@/lib/buddy/labs";
-import { CAPS } from "@/lib/buddy/options";
+import { CAPS, SENTENCE_MARKS, SENTENCE_MARK_LABEL } from "@/lib/buddy/options";
+import { factKept, newActionKey, saveBuddyFacts } from "@/lib/buddy/api";
+import type { ServerFact } from "@/lib/buddy/mirror";
 import { fullyMarked, misMarked } from "@/lib/buddy/sentences";
-import { useBuddyState } from "@/lib/buddy/useBuddyState";
+import { publishBuddyState, useBuddyState } from "@/lib/buddy/useBuddyState";
 import {
   BuddyFrame, Bubble, FirstCardPanel, LoadProblem, SimBadge, TurnNoteView, latestCard, sentencesOf, useBuddyTurn, useCardSave, type BoardProps, type TurnDone,
 } from "./buddyParts";
@@ -129,20 +131,17 @@ const KINDS = [
   { id: "covered", title: "A question your notes cover", frame: "How do roots take in water?" },
   { id: "missing", title: "A question your notes don't cover", frame: "How tall can a sunflower grow?" },
 ] as const;
-const MARKS = [
-  { id: "notes", label: "From our notes" },
-  { id: "added", label: "Added: not in our notes" },
-  { id: "nudge", label: "A question or a nudge" },
-] as const;
 const MISSING_LINES = [
   { id: "say-notes-dont-say", label: "Say: our notes don't say." },
   { id: "suggest-teacher", label: "Say: you could ask your teacher." },
   { id: "say-not-sure", label: "Say: I'm not sure." },
 ] as const;
 
-function RunPanel({ kind, run, card, notes, marks, onMark, onAsk, sending, note, onRetry }: {
+function RunPanel({ kind, run, card, notes, marks, saved, onMark, onSave, saving, saveNote, onAsk, sending, note, onRetry }: {
   kind: (typeof KINDS)[number]; run: InOutRun | undefined; card: { id: string; revision: number }; notes: { text: string }[];
   marks: Record<string, string> | undefined; onMark: (i: number, m: string) => void;
+  /** 8.4a: the saved `marking` fact (then the marks are read from it, locked) */
+  saved: ServerFact | undefined; onSave: (sentences: string[]) => void; saving: boolean; saveNote: string | null;
   onAsk: (message: string) => void; sending: boolean; note: { tone: "info" | "ok" | "warn"; text: string; retry?: boolean } | null; onRetry: () => void;
 }) {
   const { load } = useBuddyState();
@@ -152,7 +151,10 @@ function RunPanel({ kind, run, card, notes, marks, onMark, onAsk, sending, note,
   const learner = conv?.turns.find((t) => t.role === "learner");
   const text = buddy && !buddy.textRemoved ? buddy.text ?? "" : null;
   const sents = text ? sentencesOf(text) : [];
-  const wrong = misMarked(sents, marks, notes);
+  const shown: Record<string, string> | undefined = saved
+    ? Object.fromEntries(((saved.data.marks as { index: number; mark: string }[] | undefined) ?? []).map((m) => [m.index, m.mark]))
+    : marks;
+  const wrong = misMarked(sents, shown, notes);
   return (
     <section className="hb-panel" data-testid={`vb-inout-${kind.id}`}>
       <h3>{kind.title}</h3>
@@ -184,14 +186,19 @@ function RunPanel({ kind, run, card, notes, marks, onMark, onAsk, sending, note,
             <div className="vb-judge" key={i}>
               <p className="vb-quote">“{s}”</p>
               <div className="hb-row vb-wrap">
-                {MARKS.map((m) => <Choice key={m.id} label={m.label} selected={marks?.[i] === m.id} onClick={() => onMark(i, m.id)} testId={`vb-inout-${kind.id}-mark-${i}-${m.id}`} />)}
+                {SENTENCE_MARKS.map((m) => <Choice key={m} label={SENTENCE_MARK_LABEL[m]} selected={shown?.[i] === m} disabled={!!saved} onClick={() => onMark(i, m)} testId={`vb-inout-${kind.id}-mark-${i}-${m}`} />)}
               </div>
               {wrong[i] && <div data-testid={`vb-inout-${kind.id}-look-${i}`}><Note tone="warn">Look again: these are your notes' exact words. Find them in the list above.</Note></div>}
             </div>
           ))}
-          {marks && sents.every((_, i) => marks[i]) && sents.every((_, i) => marks[i] === "nudge") && (
+          {shown && sents.every((_, i) => shown[i]) && sents.every((_, i) => shown[i] === "nudge") && (
             <Note tone="info">Nothing supplied and nothing added: that is a fine result. It is saved as "nothing added".</Note>
           )}
+          {!saved && text !== null && fullyMarked(text, marks, notes) && (
+            <button type="button" className="hb-btn is-primary" disabled={saving} onClick={() => onSave(sents)} data-testid={`vb-inout-${kind.id}-save`}>{saving ? "Saving…" : "Save my marks"}</button>
+          )}
+          {saved && <div data-testid={`vb-inout-${kind.id}-saved`}><Note tone="ok">Saved for your teacher: your marks on this reply.</Note></div>}
+          {saveNote && <div data-testid={`vb-inout-${kind.id}-save-note`}><Note tone="warn">{saveNote}</Note></div>}
         </>
       )}
     </section>
@@ -208,7 +215,7 @@ export function InTheNotesOrNot({ lessonId, taskId, report, onAdvance }: BoardPr
   useEffect(() => { report(false); }, [report]);
   const refused = (k: "covered" | "missing") => (actionId: string) => {
     if (!card) return;
-    save({ ...lab, runs: { ...lab.runs, [k]: { refusedActionId: actionId, revision: card.revision } }, marks: { ...lab.marks, [k]: {} } });
+    save({ ...lab, runs: { ...lab.runs, [k]: { refusedActionId: actionId, revision: card.revision } }, marks: { ...lab.marks, [k]: {} }, saved: { ...lab.saved, [k]: undefined }, pending: { ...lab.pending, [k]: undefined } });
   };
   const turns = { covered: useBuddyTurn({ onRefused: refused("covered") }), missing: useBuddyTurn({ onRefused: refused("missing") }) };
   const notes = useMemo(() => {
@@ -217,13 +224,44 @@ export function InTheNotesOrNot({ lessonId, taskId, report, onAdvance }: BoardPr
   }, [card]);
   const record = (k: "covered" | "missing", done: TurnDone | null) => {
     if (!done || !card) return;
-    save({ ...lab, runs: { ...lab.runs, [k]: { conversationId: done.conversationId, buddyTurnId: done.buddyTurnId, revision: card.revision } }, marks: { ...lab.marks, [k]: {} } });
+    save({ ...lab, runs: { ...lab.runs, [k]: { conversationId: done.conversationId, buddyTurnId: done.buddyTurnId, revision: card.revision } }, marks: { ...lab.marks, [k]: {} }, saved: { ...lab.saved, [k]: undefined }, pending: { ...lab.pending, [k]: undefined } });
   };
   // every sentence of BOTH replies marked, counted from the reply itself
   const replyOf = (run: InOutRun | undefined) =>
     (run && state ? state.conversations.find((c) => c.id === run.conversationId)?.turns.find((x) => x.id === run.buddyTurnId)?.text : undefined) ?? "";
+  // 8.4a: the marks live on the server once saved; this device keeps the id
+  const savedFact = (k: "covered" | "missing") => {
+    const id = lab.saved?.[k];
+    return id && state ? state.facts.find((f) => f.id === id) : undefined;
+  };
+  const [saving, setSaving] = useState<"covered" | "missing" | null>(null);
+  const [saveNote, setSaveNote] = useState<{ k: "covered" | "missing"; text: string } | null>(null);
+  const saveMarks = async (k: "covered" | "missing", sentences: string[]) => {
+    const run = lab.runs[k];
+    const marks = lab.marks[k];
+    // the marking belongs to the card the question was ASKED on, which may be
+    // older than the latest card (8.4a review F1: a later save was a 409)
+    const conv = state?.conversations.find((c) => c.id === run?.conversationId);
+    if (!state || !conv || !run?.conversationId || !run.buddyTurnId || !marks) return;
+    // one id per save, reused by "Try again" until the server keeps it, so a
+    // lost reply never makes a second marking (review F2)
+    const id = lab.pending?.[k] ?? newActionKey();
+    const withPending: InOutLab = { ...lab, pending: { ...lab.pending, [k]: id } };
+    save(withPending);
+    setSaving(k); setSaveNote(null);
+    const r = await saveBuddyFacts({ baseGeneration: state.generation, facts: [{
+      id, kind: "marking", cardVersionId: conv.cardId, conversationId: run.conversationId,
+      data: { turnId: run.buddyTurnId, question: k, marks: sentences.map((_, i) => ({ index: i, mark: marks[i] })) }, text: null,
+    }] });
+    setSaving(null);
+    if (!factKept(r, id)) { setSaveNote({ k, text: "Your marks were not saved. They are still here. Try again." }); return; }
+    // the server has them now: drop the device copy, keep only the id
+    save({ ...withPending, saved: { ...lab.saved, [k]: id }, pending: { ...lab.pending, [k]: undefined }, marks: { ...lab.marks, [k]: undefined } });
+    const s = await refresh();
+    if (s.kind === "ok") publishBuddyState(s.state);
+  };
   // a refused question counts as done: kept as it is, with nothing to mark
-  const bothMarked = KINDS.every((k) => !!lab.runs[k.id]?.refusedActionId || fullyMarked(replyOf(lab.runs[k.id]), lab.marks[k.id], notes));
+  const bothMarked = KINDS.every((k) => !!lab.runs[k.id]?.refusedActionId || !!savedFact(k.id));
   return (
     <BuddyFrame title="In the Notes or Not?" who="Your own buddy, on the notes you packed" at={card ? 1 : 0} done={false} onAdvance={onAdvance}>
       <Note tone="info">This step finishes only with the live buddy, after it is approved. Notes help, but they never guarantee a reply is right.</Note>
@@ -245,6 +283,8 @@ export function InTheNotesOrNot({ lessonId, taskId, report, onAdvance }: BoardPr
           </section>
           {KINDS.map((k) => (
             <RunPanel key={k.id} kind={k} run={lab.runs[k.id]} card={card} notes={notes} marks={lab.marks[k.id]}
+              saved={savedFact(k.id)} saving={saving === k.id} saveNote={saveNote?.k === k.id ? saveNote.text : null}
+              onSave={(sentences) => void saveMarks(k.id, sentences)}
               onMark={(i, m) => save({ ...lab, marks: { ...lab.marks, [k.id]: { ...lab.marks[k.id], [i]: m } } })}
               onAsk={(message) => void turns[k.id].ask({ cardId: card.id, message, conversationId: "new", expectedHead: null }).then((d) => record(k.id, d))}
               onRetry={() => void turns[k.id].ask("retry").then((d) => record(k.id, d))}

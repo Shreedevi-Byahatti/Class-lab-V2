@@ -143,6 +143,19 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   await tap(tid("vb-sharpen-judge-one-question-met"));
   await tap(tid("vb-sharpen-judge-one-question-quote-1"));
   await tap(tid("vb-sharpen-judge-on-topic-not-met"));
+  // 8.4a: "recorded, not hidden" is only true once the judgments are saved on the server
+  check(`${vp} my-request · judged but not saved: no "recorded", no roll back yet`, { save: await tid("vb-sharpen-save-judgments").isVisible(), worse: await tid("vb-sharpen-worse").count() }, { save: true, worse: 0 });
+  await tap(tid("vb-sharpen-reason-check"));
+  await tap(tid("vb-sharpen-save-judgments"));
+  await tid("vb-sharpen-judgments-saved").waitFor({ timeout: 15000 });
+  const sharpenLab = await page.evaluate((lid) => {
+    const k = Object.keys(localStorage).find((x) => x.startsWith("classlab.voice.v1"));
+    return k ? JSON.parse(localStorage.getItem(k) || "{}")[`${lid}::my-request`] ?? null : null;
+  }, L2);
+  check(`${vp} my-request · saved on the server: the device keeps only the id, the judgments lock`, { id: typeof sharpenLab?.judgmentFactId, device: Object.keys(sharpenLab?.judgments ?? {}).length, reason: sharpenLab?.reason ?? null, locked: await tid("vb-sharpen-judge-on-topic-met").isDisabled() }, { id: "string", device: 0, reason: null, locked: true });
+  await reloadTo("my-request");
+  await tid("vb-sharpen-judgments-saved").waitFor({ timeout: 15000 });
+  check(`${vp} my-request · after reload the judgments and the reason are read back from the server`, { notMet: await tid("vb-sharpen-judge-on-topic-not-met").getAttribute("aria-pressed"), quote: await tid("vb-sharpen-judge-one-question-quote-1").getAttribute("aria-pressed"), reason: await tid("vb-sharpen-reason-check").getAttribute("aria-pressed") }, { notMet: "true", quote: "true", reason: "true" });
   check(`${vp} my-request · a missed check is recorded and roll back is offered`, await tid("vb-sharpen-rollback").isVisible(), true);
   await shot("my-request-worse");
   await tap(tid("vb-sharpen-rollback"));

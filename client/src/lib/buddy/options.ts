@@ -68,5 +68,21 @@ export const NOTE_LABEL: Record<(typeof CHECKLIST_CHOICES)[number] | (typeof WOR
   "say-notes-dont-say": "Say: our notes don't say.",
   "suggest-teacher": "Say: you could ask your teacher.",
 };
+/** 8.4a (server: JUDGMENT_VERDICTS, REVISION_REASONS, SENTENCE_MARKS,
+ *  MARKING_QUESTIONS): what L2's judgments and L3's markings may say. */
+export const JUDGMENT_VERDICTS = ["met", "not-met", "not-observable"] as const;
+export const REVISION_REASONS = ["action", "check", "learner"] as const;
+export const REVISION_REASON_LABEL: Record<(typeof REVISION_REASONS)[number], string> = {
+  action: "It now says what the buddy should do",
+  check: "It now names how I check a reply",
+  learner: "It now fits the learner better",
+};
+export const SENTENCE_MARKS = ["notes", "added", "nudge"] as const;
+export const SENTENCE_MARK_LABEL: Record<(typeof SENTENCE_MARKS)[number], string> = {
+  notes: "From our notes",
+  added: "Added: not in our notes",
+  nudge: "A question or a nudge",
+};
+export const MARKING_QUESTIONS = ["covered", "missing"] as const;
 /** D6 caps (characters). */
 export const CAPS = { question: 120, jobWording: 60 } as const;

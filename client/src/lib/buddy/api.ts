@@ -44,6 +44,12 @@ export const sendBuddyTurn = (body: Record<string, unknown>) => call("POST", "/t
 /** L4+: notes, checks and other facts. A check is always saved as submitted
  *  for teacher review by the server, never auto-accepted. */
 export const saveBuddyFacts = (body: Record<string, unknown>) => call("POST", "/facts", body);
+/** A 200 carries one status PER fact: only "inserted" or "existing" (an exact
+ *  retry) means the server kept it. "bad_generation" / "id_in_use" also come
+ *  back inside a 200 (8.4a review F3). */
+export const factKept = (r: { status: number; body: unknown }, id: string): boolean =>
+  r.status === 200 && ((r.body as { facts?: { id: string; status: string }[] } | null)?.facts ?? [])
+    .some((f) => f.id === id && (f.status === "inserted" || f.status === "existing"));
 
 /** One UUID per child action; a network retry reuses it (⟲R4). */
 export const newActionKey = (): string =>
