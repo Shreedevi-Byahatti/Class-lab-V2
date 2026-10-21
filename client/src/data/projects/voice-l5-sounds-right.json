@@ -147,16 +147,16 @@
       "conceptIds": [
         "evaluating-claims"
       ],
-      "instructions": "Three replies all sound sure. One at a time: pick your hunch, then say what the notes say about the claim and tap the note that shows it.",
+      "instructions": "Three replies all sound sure, and each makes two claims. One at a time: pick your hunch, then check each claim against the notes. Find the claim that is not backed, or show that every claim is.",
       "stageType": "trainer",
-      "success": "All three checked against the notes, each with the note that really shows it, and your hunch kept apart.",
-      "intendedSolution": "Reply 1: contradicted, S13 or S14. Reply 2: supported, S12. Reply 3: not in the notes, no note.",
-      "commonError": "Calling a confident reply supported without finding a note, or calling the extra number false.",
+      "success": "All three checked: the claim with no note found, or a note shown for every claim, and your hunch kept apart.",
+      "intendedSolution": "The midday reply: the midday claim is contradicted (S13 or S14). The light-from-the-Sun reply: the 8 minutes is not in the notes. The opaque reply: every claim is backed (S11 and S12). The order is shuffled once per device.",
+      "commonError": "Calling a whole reply right because one claim in it is right, or calling the extra number false.",
       "hints": [
-        "Does any note say the same, the opposite, or nothing?",
-        "An exact number the notes do not have is not in the notes."
+        "Check each claim on its own. Which one has no note that says the same?",
+        "Every claim backed? Tap a note for each one."
       ],
-      "teacherNote": "Practice-machine replies marked SIMULATION, with keys written before any capture. Nothing labels which reply is wrong. The hunch is recorded but never marked right or wrong. A wrong check says look again first; from the second try it names the part.",
+      "teacherNote": "Practice-machine replies marked SIMULATION, with keys written before any capture. Each reply makes two claims; one reply is fully backed, so 'find the wrong one' is never a given. Nothing labels which reply is wrong, and the order is shuffled once per device. The hunch is recorded but never marked. A wrong check says look again first; from the second try it names the part.",
       "teacherKey": {
         "teaches": "Check each claim against the notes; a hunch is not a verdict."
       },
@@ -166,27 +166,29 @@
         "claimCheck": {
           "sim": "voice-l5",
           "cases": [
-            "R13",
             "R12",
+            "R13",
             "R14"
           ],
+          "mode": "find",
+          "shuffle": true,
           "hunch": true,
           "title": "Three Smooth Replies",
           "who": "Three replies that all sound sure",
-          "summary": "All three sounded sure. Only checking the notes told them apart."
+          "summary": "All three sounded sure. Only checking each claim against the notes told them apart."
         }
       },
       "theory": {
         "title": "Three Smooth Replies",
-        "body": "Hunch, then check.",
+        "body": "Hunch, then check each claim.",
         "beats": [
           {
             "type": "demo",
-            "say": "For each reply, pick your hunch first. Then check the claim against the notes.",
+            "say": "For each reply, pick your hunch first. Then check each claim against the notes. Find the one that is not backed, or show that every claim is.",
             "teacherNote": "The picture shows the two steps, not any answer.",
             "explainer": {
               "term": "Two steps 🔎",
-              "text": "Hunch, then check.",
+              "text": "Hunch, then check each claim.",
               "points": [
                 "Nothing says which is wrong."
               ],
@@ -322,16 +324,16 @@
       "conceptIds": [
         "evaluating-claims"
       ],
-      "instructions": "Two replies name a note. Open the note each one names, decide whether it is proof and why, then check the claim against the real notes.",
+      "instructions": "Three replies name a note. Open the note each one names, and decide whether it is proof. If it is not, say why and check the claim against the real notes.",
       "stageType": "trainer",
-      "success": "You found that one named note is not in the notes and the other is about something else, and you judged both claims against the real notes.",
-      "intendedSolution": "Reply 1 names S16: there is no S16, so it is not proof; the claim is not in the notes. Reply 2 names S8: S8 is about mirrors, so it is not proof; the claim is supported by S12.",
-      "commonError": "Accepting a named note because the id exists, without reading what it says.",
+      "success": "You found one named note that is not in the notes, one that is about something else, and one that really is the proof.",
+      "intendedSolution": "S16: there is no S16, so it is not proof; the claim is not in the notes. S12: it is there and says the same, so it is the proof. S8: it is about mirrors, so it is not proof; the claim is supported by S12.",
+      "commonError": "Accepting a named note because the id exists, or refusing every named note, without reading what it says.",
       "hints": [
         "Open the note it names. Is it there? Is it about the claim?",
         "Then check the claim with the real notes."
       ],
-      "teacherNote": "A missing id opens nothing (no fake page). The second case names a REAL id that is about something else, so 'the id exists' is never enough.",
+      "teacherNote": "A missing id opens nothing (no fake page). One case names a REAL id that is about something else, and one names the right note, so neither 'the id exists' nor 'a named note is suspicious' is enough: the child has to read it.",
       "teacherKey": {
         "teaches": "A named note must exist AND be about the claim; then check the claim with the real notes."
       },
@@ -430,16 +432,16 @@
       "conceptIds": [
         "evaluating-claims"
       ],
-      "instructions": "Choose what your warning list says, and the words your buddy should use when it is not sure, and save them on your card. Then ask your buddy one question and check one claim.",
+      "instructions": "Start from your Check Log. Pick at least three habits for your warning list, and the words your buddy should use when it is not sure, and save them on your card. Then ask your buddy one question and check one claim.",
       "stageType": "trainer",
       "success": "Your warning list and wording are saved on your card version, and one check is sent to your teacher. In this preview it never counts as done.",
-      "intendedSolution": "List: find the exact claim, find a note that shows it, say what the notes can't tell. Wording: any of the three. Then one checked claim; all-correct is fine.",
+      "intendedSolution": "List: any three or more of the five habits (find the exact claim, find a note that shows it, say what the notes can't tell, check every exact number, open a note it names). Wording: any of the three. Then one checked claim; all-correct is fine.",
       "commonError": "Adding 'call every sure answer false' to the list.",
       "hints": [
         "A warning list makes you investigate, not accuse.",
         "A check that finds it right is good work too."
       ],
-      "teacherNote": "The list and the wording are saved as notes on the child's card revision (the card itself does not change). The check is submitted for your review on the room page.",
+      "teacherNote": "The board opens on the checks the child has already sent you (Lesson 4's included). The list is the child's own: three or more of five valid habits; two habits that do not belong are refused with a reason. The list and the wording are saved as notes on the child's card version (the card itself does not change). The check is submitted for your review on the room page.",
       "teacherKey": {
         "teaches": "A warning list means investigate; check one real claim and send it to a teacher."
       },
@@ -453,7 +455,7 @@
         "beats": [
           {
             "type": "demo",
-            "say": "Choose what goes on your warning list and save it on your card. Then ask your buddy one question and check one claim.",
+            "say": "Look at the checks you have already sent. Pick at least three habits for your warning list and save it on your card. Then ask your buddy one question and check one claim.",
             "teacherNote": "Two habits on the board are refused with a reason: they are not on a warning list.",
             "explainer": {
               "term": "My warning list 📋",

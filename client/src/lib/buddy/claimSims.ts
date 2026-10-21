@@ -11,12 +11,22 @@ export const CLAIM_SIMS = { "voice-l4": L4, "voice-l5": L5 } as const;
 export type ClaimSimId = keyof typeof CLAIM_SIMS;
 export const CLAIM_SIM_IDS = Object.keys(CLAIM_SIMS) as [ClaimSimId, ...ClaimSimId[]];
 
-export type ClaimKey = { claimIndex: number; verdict: string; evidence: string[]; reason: string };
+/** `backed` (find mode): the reply's OTHER claims, by sentence index, with
+ *  the notes that back each. In find mode a "supported" key means every
+ *  claim in the reply is backed. */
+export type ClaimKey = { claimIndex: number; verdict: string; evidence: string[]; reason: string; backed?: { index: number; evidence: string[] }[] };
 export type ClaimCase = { id: string; request: string; reply: string; sentences: string[]; key: ClaimKey };
 export type ClaimCheckConfig = {
   sim: ClaimSimId;
   /** case ids, in the order the child meets them (one at a time) */
   cases: string[];
+  /** "check" (default): check the reply's claim. "find" (L5): the reply
+   *  makes several claims; find the one the notes do not back, or say they
+   *  are all backed and show the notes that back them. */
+  mode?: "check" | "find";
+  /** meet the cases in an order picked once per device, so the verdicts do
+   *  not come in a pattern */
+  shuffle?: boolean;
   /** ask "sounds right / sounds off" before the check (L5) */
   hunch?: boolean;
   /** ask "why" too. Off: the verdict's own reason is used (supported =
@@ -52,6 +62,18 @@ export function claimConfigIssues(cfg: ClaimCheckConfig): string[] {
     if (!c) { issues.push(`${id} is not a keyed case in ${cfg.sim}`); continue; }
     if (c.key.evidence.some((e) => !noteIds.has(e))) issues.push(`${id}'s key names a note that is not in ${cfg.sim}'s notes`);
     if (!cfg.askWhy && IMPLIED_REASON[c.key.verdict] !== c.key.reason) issues.push(`${id}'s reason (${c.key.reason}) is not the one its verdict implies, so this board must ask why (askWhy)`);
+    if (cfg.mode === "find") {
+      if (!c.key.backed?.length) issues.push(`${id} makes one claim, so there is nothing to find (find mode needs the key's backed claims)`);
+      else if (c.key.backed.some((b) => b.evidence.some((e) => !noteIds.has(e)))) issues.push(`${id}'s backed claims name a note that is not in ${cfg.sim}'s notes`);
+    }
+  }
+  if (cfg.mode === "find") {
+    if (cfg.askWhy) issues.push("find mode does not ask why");
+    const all = cfg.cases.map((id) => claimCase(cfg.sim, id)).filter((c): c is ClaimCase => !!c);
+    // one reply all backed, so "every claim is backed" is a real answer, and
+    // at least one that is not, so it is not always the answer
+    if (!all.some((c) => c.key.verdict === "supported")) issues.push("find mode needs one reply whose claims are all backed");
+    if (!all.some((c) => c.key.verdict !== "supported")) issues.push("find mode needs a reply with a claim that is not backed");
   }
   return issues;
 }

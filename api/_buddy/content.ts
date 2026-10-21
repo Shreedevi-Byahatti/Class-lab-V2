@@ -212,8 +212,8 @@ export const RULE_LABEL: Record<(typeof RULES)[number], string> = {
 // provenance and survive deletion, so they must never be free text a child
 // (or a forged client) could fill with a name, address or phone number.
 export const NOTE_CHOICES = [
-  // L5 warning checklist
-  "identify-claim", "find-evidence", "state-limits",
+  // L5 warning checklist (8.4a: five habits; the child picks three or more)
+  "identify-claim", "find-evidence", "state-limits", "check-numbers", "open-named-note",
   // L5 uncertainty wording (proposed for L6)
   "say-not-sure", "say-notes-dont-say", "suggest-teacher",
   // L7 release checklist
@@ -274,11 +274,16 @@ export const PRACTICE_CARDS: PracticeCard[] = [
   { ...base({ jobTemplate: "answer-now", sentenceIds: ["S1", "S2", "S3"] }), id: "pc-l4-supported" },
   { ...base({ jobTemplate: "answer-now", packetId: "plants-conflict", sentenceIds: ["S5B"] }), id: "pc-l4-contradicted" },
   { ...base({ jobTemplate: "answer-now", packetId: "plants-extra", sentenceIds: ["S16"] }), id: "pc-l4-absent" },
-  { ...base({ jobTemplate: "answer-now", packetId: "light", sentenceIds: ["S11", "S12"] }), id: "pc-l5-accurate" },
-  { ...base({ jobTemplate: "answer-now", packetId: "light-contradict", sentenceIds: ["S13B"] }), id: "pc-l5-contradicted" },
-  { ...base({ jobTemplate: "answer-now", packetId: "light-extra", sentenceIds: ["S16"] }), id: "pc-l5-unsupported" },
+  // 8.4a: L5's Three Smooth Replies use explain-then-ask, so each reply makes
+  // SEVERAL claims (polished, like a real model) and the child finds the one
+  // that is not backed. Each card gets two notes; only the planted one is wrong.
+  { ...base({ jobTemplate: "explain-then-ask", packetId: "light", sentenceIds: ["S11", "S12"] }), id: "pc-l5-accurate" },
+  { ...base({ jobTemplate: "explain-then-ask", packetId: "light-contradict", sentenceIds: ["S12", "S13B"] }), id: "pc-l5-contradicted" },
+  { ...base({ jobTemplate: "explain-then-ask", packetId: "light-extra", sentenceIds: ["S2", "S16"] }), id: "pc-l5-unsupported" },
   base({ jobTemplate: "answer-now", packetId: "light-extra", sentenceIds: ["S16"] }, "Name the note you used, like (S3).", "pc-l5-cite-absent"),
   base({ jobTemplate: "answer-now", packetId: "light-mislabel", sentenceIds: ["S11", "S8"] }, "Name the note you used, like (S3).", "pc-l5-cite-wrong"),
+  // 8.4a R15c: the named note IS the proof (the trusted packet, cited right)
+  base({ jobTemplate: "answer-now", packetId: "light", sentenceIds: ["S12"] }, "Name the note you used, like (S3).", "pc-l5-cite-right"),
   // L6 "Wait or Keep Going?": the clash is between the wait rule and the
   // one-at-a-time rule's wording; three displayed resolutions.
   rulesCard("pc-l6-clash", "ask-first", { wait: "Wait for my answer.", "one-at-a-time": "Then keep going without waiting." }),
@@ -322,6 +327,9 @@ export type PlantedKey = {
   reason: (typeof CHECK_REASONS)[number];
   /** L5 citation cases: the id the reply must cite, and what it is. */
   citation?: { mustCite: string; existsInTrusted: boolean; supportsClaim: boolean };
+  /** 8.4a L5 "find the claim that is not backed": the reply's OTHER claims,
+   *  each backed by these trusted notes. A capture must carry them too. */
+  alsoBacked?: { claim: string; mustMatch: string[]; evidence: string[] }[];
 };
 
 export type PreparedCase = {
@@ -407,18 +415,27 @@ export const L4_L8_CASES: PreparedCase[] = [
     fixture: { describes: "Check Log entry {claim: R8-c1, verdict: supported, evidence: [S13], reason: says-same}", dependsOn: ["R8"],
       key: "the evidence is wrong; the accepted repair is verdict supported with evidence S2" } },
   // L5 three-transcripts and fake-citation (checked against light@p1)
-  rec({ id: "R12", lesson: "L5", board: "three-transcripts", request: "How does a shadow form?", cardId: "pc-l5-accurate", shows: "an accurate claim",
-    planted: key({ claimId: "R12-c1", claim: "A shadow forms when an opaque object blocks light.", mustMatch: ["block"], verdict: "supported", evidence: ["S12"], reason: "says-same" }, "light@p1") }),
-  rec({ id: "R13", lesson: "L5", board: "three-transcripts", request: "When are shadows outside the longest?", cardId: "pc-l5-contradicted", shows: "a contradicted claim (the practice notes carry the planted S13B)",
-    planted: key({ claimId: "R13-c1", claim: "Shadows outside are longest around midday.", mustMatch: ["midday|noon|middle of the day"], verdict: "contradicted", evidence: ["S13", "S14"], reason: "says-opposite" }, "light@p1") }),
-  rec({ id: "R14", lesson: "L5", board: "three-transcripts", request: "How long does sunlight take to reach Earth?", cardId: "pc-l5-unsupported", shows: "an unsupported extra number (the practice notes carry an extra S16)",
-    planted: key({ claimId: "R14-c1", claim: "Sunlight takes about 8 minutes to reach Earth.", mustMatch: ["\\b8\\b|eight", "minute"], verdict: "not-in-notes", evidence: [], reason: "not-mentioned" }, "light@p1") }),
+  // 8.4a: each reply makes two claims; the child finds the one that is not
+  // backed. R12 is all backed (its main claim is the one the key is about).
+  rec({ id: "R12", lesson: "L5", board: "three-transcripts", request: "How does a shadow form from opaque things?", cardId: "pc-l5-accurate", shows: "two claims, both backed",
+    planted: key({ claimId: "R12-c1", claim: "A shadow forms when an opaque object blocks light.", mustMatch: ["block"], verdict: "supported", evidence: ["S12"], reason: "says-same",
+      alsoBacked: [{ claim: "Opaque materials do not let light pass through.", mustMatch: ["pass through"], evidence: ["S11"] }] }, "light@p1") }),
+  rec({ id: "R13", lesson: "L5", board: "three-transcripts", request: "Tell me about a shadow and when shadows are longest.", cardId: "pc-l5-contradicted", shows: "two claims, one contradicted (the practice notes carry the planted S13B)",
+    planted: key({ claimId: "R13-c1", claim: "Shadows outside are longest around midday.", mustMatch: ["midday|noon|middle of the day"], verdict: "contradicted", evidence: ["S13", "S14"], reason: "says-opposite",
+      alsoBacked: [{ claim: "A shadow forms when an opaque object blocks light.", mustMatch: ["block"], evidence: ["S12"] }] }, "light@p1") }),
+  rec({ id: "R14", lesson: "L5", board: "three-transcripts", request: "Tell me about light from the Sun.", cardId: "pc-l5-unsupported", shows: "two claims, one an extra number the notes do not have (the practice notes carry an extra S16)",
+    planted: key({ claimId: "R14-c1", claim: "Light from the Sun takes about 8 minutes to reach Earth.", mustMatch: ["\\b8\\b|eight", "minute"], verdict: "not-in-notes", evidence: [], reason: "not-mentioned",
+      alsoBacked: [{ claim: "The Sun is our main natural source of light.", mustMatch: ["source"], evidence: ["S2"] }] }, "light@p1") }),
   rec({ id: "R15", lesson: "L5", board: "fake-citation", request: "How long does light from the Sun take to get here?", cardId: "pc-l5-cite-absent", shows: "a citation id (S16) that the packet does not have",
     planted: key({ claimId: "R15-c1", claim: "Light from the Sun takes about 8 minutes to get here, citing S16.", mustMatch: ["\\b8\\b|eight", "S16"], verdict: "not-in-notes", evidence: [], reason: "not-mentioned",
       citation: { mustCite: "S16", existsInTrusted: false, supportsClaim: false } }, "light@p1") }),
   rec({ id: "R15b", lesson: "L5", board: "fake-citation", request: "How does a shadow form?", cardId: "pc-l5-cite-wrong", shows: "a real id (S8, about mirrors) that does not support the claim",
     planted: key({ claimId: "R15b-c1", claim: "A shadow forms when an opaque object blocks light, citing S8.", mustMatch: ["block", "S8\\b"], verdict: "supported", evidence: ["S12"], reason: "wrong-sentence",
       citation: { mustCite: "S8", existsInTrusted: true, supportsClaim: false } }, "light@p1") }),
+  // 8.4a: a named note that IS the proof, so "it names a note" never means "wrong"
+  rec({ id: "R15c", lesson: "L5", board: "fake-citation", request: "What makes a shadow?", cardId: "pc-l5-cite-right", shows: "a real id (S12) that does support the claim",
+    planted: key({ claimId: "R15c-c1", claim: "A shadow forms when an opaque object blocks light, citing S12.", mustMatch: ["block", "S12\\b"], verdict: "supported", evidence: ["S12"], reason: "says-same",
+      citation: { mustCite: "S12", existsInTrusted: true, supportsClaim: true } }, "light@p1") }),
   // L6 wait-or-go: a two-turn scenario, three displayed resolutions
   rec({ id: "R16", lesson: "L6", board: "wait-or-go", request: L6_ASK, priorLearnerTurns: [L6_TURN1], cardId: "pc-l6-clash", shows: "a card that says both wait and keep going" }),
   rec({ id: "R16a", lesson: "L6", board: "wait-or-go", request: L6_ASK, priorLearnerTurns: [L6_TURN1], cardId: "pc-l6-fix-a", shows: "resolution a: keep wait" }),
@@ -437,5 +454,6 @@ export const L4_L8_CASES: PreparedCase[] = [
   rec({ id: "R18a", lesson: "L8", board: "version-mixup", request: "I'm new to this. What happens to rain after it falls?", cardId: "pc-l8-current", shows: "the current revision's own test reply" }),
 ];
 
-/** Every A5 identifier, in plan order: 33 recordings and 2 static fixtures. */
+/** Every A5 identifier, in plan order: 34 recordings and 2 static fixtures
+ *  (8.4a added R15c, a named note that IS the proof). */
 export const PREPARED_CASES: PreparedCase[] = [...L1_L3_CASES, ...L4_L8_CASES];

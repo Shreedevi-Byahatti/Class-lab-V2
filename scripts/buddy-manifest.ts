@@ -69,7 +69,7 @@ const perCandidate = CANDIDATES.map((c) => {
 });
 const comparisonTotal = perCandidate.reduce((n, c) => n + c.comparisonUsd, 0);
 const worstChosen = Math.max(...perCandidate.map((c) => c.ifChosenUsd));
-// All 33 recordings, priced on the dearest candidate, for later batches.
+// Every recording (34 since 8.4a added R15c), priced on the dearest candidate, for later batches.
 const allLater = Math.max(...CANDIDATES.map((c) =>
   recordings.reduce((n, r) => n + promptTokens(r.id).reduce((m, p) => m + cost(c.model, c.maxOutputTokens, attempts(r.id), p), 0), 0)));
 
@@ -83,11 +83,11 @@ const estimate = {
     chosenWorstUsd: worstChosen,
     run82WorstUsd: +(comparisonTotal + worstChosen).toFixed(4),
     stopAndReportUsd: 1, hardCeilingUsd: 2, vendorMonthlyHardLimitUsd: 5,
-    laterBatchesAll33RecordingsWorstUsd: +(allLater / 1e6).toFixed(4),
+    laterBatchesAllRecordingsWorstUsd: +(allLater / 1e6).toFixed(4),
   },
 };
 writeFileSync(join(DOCS, "spend-estimate-8.2.json"), JSON.stringify(estimate, null, 1) + "\n");
 
 console.log(`${manifest.length} identifiers (${recordings.length} recordings); 8.2 captures ${L1_IDS.join(", ")}`);
 for (const c of perCandidate) console.log(`  ${c.id.padEnd(10)} comparison $${c.comparisonUsd}  if chosen +$${c.ifChosenUsd}  per turn <= $${c.perTurnWorstUsd}`);
-console.log(`8.2 worst case: $${estimate.totals.run82WorstUsd} (stop at $1, ceiling $2); later batches, all 33 recordings: $${estimate.totals.laterBatchesAll33RecordingsWorstUsd}`);
+console.log(`8.2 worst case: $${estimate.totals.run82WorstUsd} (stop at $1, ceiling $2); later batches, all ${recordings.length} recordings: $${estimate.totals.laterBatchesAllRecordingsWorstUsd}`);

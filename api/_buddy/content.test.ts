@@ -21,11 +21,11 @@ test("manifest: the committed A5 manifest matches what the server computes (drif
   assert.deepEqual(committed, JSON.parse(JSON.stringify(buildCaseManifest())));
 });
 
-test("manifest: all 35 A5 identifiers, in plan order; 33 recordings + 2 static fixtures; nothing captured", () => {
+test("manifest: all 36 A5 identifiers, in plan order; 34 recordings + 2 static fixtures; nothing captured", () => {
   const m = buildCaseManifest();
   assert.deepEqual(m.map((e) => e.id), [
     "R1", "R2", "R3", "R3a", "R3b", "R3c", "R4", "R5", "R6", "R6a", "R6b", "R6c", "R7", "R7a", "R7b", "R7c",
-    "R8", "R9", "R10", "R11", "R12", "R13", "R14", "R15", "R15b", "R16", "R16a", "R16b", "R16c",
+    "R8", "R9", "R10", "R11", "R12", "R13", "R14", "R15", "R15b", "R15c", "R16", "R16a", "R16b", "R16c",
     "R17", "R17a", "R17b", "R17c", "R18", "R18a",
   ]);
   assert.deepEqual(m.filter((e) => e.kind === "static-fixture").map((e) => e.id), ["R11", "R18"]);
@@ -57,6 +57,10 @@ test("planted keys (A5 item 2): written before capture, checked against a TRUSTE
     assert.ok(k.evidence.every((e) => ids.has(e)), `${c.id}: evidence ids exist in ${k.trustedPacket}`);
     assert.equal(k.verdict === "not-in-notes", k.evidence.length === 0, `${c.id}: only "not in the notes" has no evidence`);
     assert.ok(k.mustMatch.length > 0 && k.mustMatch.every((p) => new RegExp(p, "i")), c.id);
+    for (const b of k.alsoBacked ?? []) {
+      assert.ok(b.evidence.length > 0 && b.evidence.every((e) => ids.has(e)), `${c.id}: "${b.claim}" is backed by real notes in ${k.trustedPacket}`);
+      assert.ok(b.mustMatch.length > 0, c.id);
+    }
     if (k.citation) {
       assert.equal(ids.has(k.citation.mustCite), k.citation.existsInTrusted, `${c.id}: citation existence is true to the packet`);
       // the practice notes the buddy got DO carry the cited id, so a real model can cite it
@@ -71,7 +75,7 @@ test("planted keys (A5 item 2): written before capture, checked against a TRUSTE
     return p.sentences.filter((s) => card.fields.sentenceIds.includes(s.id)).map((s) => s.text).join(" ");
   };
   for (const c of PREPARED_CASES.filter((x) => x.planted)) {
-    for (const p of c.planted!.mustMatch.filter((x) => !/^S\d|\\bS|S\d+/.test(x))) {
+    for (const p of [...c.planted!.mustMatch, ...(c.planted!.alsoBacked ?? []).flatMap((b) => b.mustMatch)].filter((x) => !/^S\d|\\bS|S\d+/.test(x))) {
       assert.ok(new RegExp(p, "i").test(shown(c.cardId)), `${c.id}: /${p}/ is reachable from the notes the buddy gets`);
     }
   }
@@ -137,7 +141,7 @@ test("8.4 L4 SIMULATION fixtures: committed copy matches; each key's claim is th
   assert.equal(f.R8.reply, getPacket("plants", "p1")!.sentences.find((s) => s.id === "S2")!.text);
 });
 
-test("8.4 L5 SIMULATION fixtures: committed copy matches; the citations are an absent id and a real-but-wrong id", () => {
+test("8.4 L5 SIMULATION fixtures: committed copy matches; the citations are an absent id, a real-but-wrong id and a real-and-right id", () => {
   const committed = JSON.parse(readFileSync(new URL("../../client/src/data/buddy/voice-l5-sim.json", import.meta.url), "utf8"));
   assert.deepEqual(committed.fixtures, buildSimFixturesL5(), "L5 drifted");
   assert.deepEqual(committed.content, buildL5Content(), "L5 passage drifted from the server");
@@ -145,9 +149,20 @@ test("8.4 L5 SIMULATION fixtures: committed copy matches; the citations are an a
   // Three Smooth Replies: one of each verdict, and NO reply names a note
   assert.deepEqual(["R12", "R13", "R14"].map((id) => f[id].key.verdict), ["supported", "contradicted", "not-in-notes"]);
   assert.ok(["R12", "R13", "R14"].every((id) => !/\(S\d+[A-Z]?\)/.test(f[id].reply)));
-  // The Missing Source: S16 is not in the trusted packet; S8 is, but it is about mirrors
+  // 8.4a: each smooth reply makes TWO claims (polished, not one bare fact); the
+  // other claim is backed, so the child has to find which one is not
+  for (const id of ["R12", "R13", "R14"]) {
+    const k = f[id].key;
+    assert.equal(k.backed?.length, 1, `${id}: one other claim`);
+    assert.notEqual(k.backed![0].index, k.claimIndex, id);
+    assert.ok(f[id].sentences.length >= 3, `${id}: more than one sentence`);
+  }
+  // The Missing Source: S16 is not in the trusted packet; S8 is, but it is
+  // about mirrors; S12 is, and it is the proof (8.4a R15c)
   const light = getPacket("light", "p1")!;
-  assert.deepEqual([f.R15.citation, f.R15b.citation], [{ cited: "S16", existsInTrusted: false, supportsClaim: false }, { cited: "S8", existsInTrusted: true, supportsClaim: false }]);
+  assert.deepEqual([f.R15.citation, f.R15b.citation, f.R15c.citation], [
+    { cited: "S16", existsInTrusted: false, supportsClaim: false }, { cited: "S8", existsInTrusted: true, supportsClaim: false }, { cited: "S12", existsInTrusted: true, supportsClaim: true }]);
+  assert.deepEqual(f.R15c.key.evidence, ["S12"], "R15c's named note is its proof");
   assert.ok(!light.sentences.some((s) => s.id === "S16"));
   assert.match(light.sentences.find((s) => s.id === "S8")!.text, /mirror/);
   const passage = new Set(buildL5Content().passage.sentences.map((s) => s.id));

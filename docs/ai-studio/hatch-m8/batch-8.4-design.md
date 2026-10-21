@@ -327,6 +327,37 @@ Work, in order (each item is played and gated before the next):
      board saves, so they no longer hard-code case ids.
    - **Layout:** the reply being checked sits on top, and the check log sits below.
      The "look again" note scrolls into view, and the next reply scrolls in.
+
+   **Built (item 3):**
+   - **Three Smooth Replies uses find mode** (`mode: "find"`, `shuffle: true`).
+     - R12-R14's practice cards now use explain-then-ask with two notes each. The
+       practice machine's own output makes two claims per reply; no reply text is
+       written by hand.
+     - The child checks each claim and names the one with no note (with its
+       verdict, plus proof if contradicted). Or they say every claim is backed and
+       tap a note for each.
+     - R12 is the all-backed reply.
+     - The board offers only the key's claim sentences, never the framing line or
+       the closing question.
+     - The order is shuffled once per device and kept.
+     - The planted keys gain `alsoBacked`, so a later live capture must carry both
+       claims. Tests cover the backed notes and that each claim can be reached from
+       the notes the buddy gets.
+   - **The Missing Source gains R15c:** "S12" is cited, and S12 is the proof. A new
+     practice card and a new case: the plan is now 34 recordings + 2 fixtures. This
+     adds one recording to a future capture batch; nothing was captured now.
+     - The board's "is it proof?" answer is per case, so "it names a note" is never
+       a giveaway in either direction.
+     - The 8.2 spend estimate file is the pre-run record, so it is left unchanged.
+       The recording manifest is regenerated (drift-tested).
+   - **My Warning List:**
+     - It opens on the child's own Check Log: the checks sent so far, Lesson 4's
+       included, with the teacher's mark. Facts carry no lesson tag, so it is
+       "the checks you have sent", not "L4's".
+     - The list is three or more of five valid habits. The server gains
+       `check-numbers` and `open-named-note`.
+     - The two habits that do not belong sit among the five, so their position
+       gives nothing away.
 3. **L5 its own lesson:**
    - multi-sentence polished replies where the child finds the claim that is
      not backed (one reply is all backed), in shuffled order;

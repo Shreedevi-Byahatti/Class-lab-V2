@@ -100,8 +100,10 @@ export const L4_PASSAGE_IDS = ["S1", "S2", "S3", "S4", "S5", "S12", "S13"] as co
 
 export type SimFixtureL4 = SimFixture & {
   packet: string; sentences: string[];
-  /** The curated key (A5, written before any capture), judged against plants@p1. */
-  key: { claimId: string; claimIndex: number; verdict: "supported" | "contradicted" | "not-in-notes"; evidence: string[]; reason: string };
+  /** The curated key (A5, written before any capture), judged against plants@p1.
+   *  `backed` (8.4a, L5): the reply's other claims, by sentence, with the
+   *  trusted notes that back each. */
+  key: { claimId: string; claimIndex: number; verdict: "supported" | "contradicted" | "not-in-notes"; evidence: string[]; reason: string; backed?: { index: number; evidence: string[] }[] };
 };
 
 export function buildSimFixturesL4(): SimFixtureL4[] {
@@ -142,15 +144,21 @@ function claimFixtures(lesson: "L4" | "L5"): SimFixtureL4[] {
     const sentences = replyKeys(reply, card.fields.packetId, card.fields.packetVersion).sentences;
     const k = c.planted!;
     // the claim is the reply's OWN sentence that carries the key's words
-    const claimIndex = sentences.findIndex((s) => k.mustMatch.every((m) => new RegExp(m, "i").test(s)));
+    const at = (mustMatch: string[]) => sentences.findIndex((s) => mustMatch.every((m) => new RegExp(m, "i").test(s)));
+    const claimIndex = at(k.mustMatch);
     if (claimIndex < 0) throw new Error(`${c.id}: the reply has no sentence matching the key's claim (${k.mustMatch.join(", ")})`);
+    const backed = k.alsoBacked?.map((b) => {
+      const index = at(b.mustMatch);
+      if (index < 0 || index === claimIndex) throw new Error(`${c.id}: the reply has no separate sentence for "${b.claim}"`);
+      return { index, evidence: [...b.evidence] };
+    });
     return {
       id: c.id, board: c.board, request: c.request, cardId: c.cardId,
       job: JOB_LABEL[card.fields.jobTemplate] ?? card.fields.jobTemplate, jobWording: card.wording.job,
       reply, behaviour: behaviourOf(reply), mode: "simulation", model: SIM_MODEL,
       requestHash: manifest.get(c.id)!.requestHash!,
       packet: `${card.fields.packetId}@${card.fields.packetVersion}`, sentences,
-      key: { claimId: k.claimId, claimIndex, verdict: k.verdict as SimFixtureL4["key"]["verdict"], evidence: [...k.evidence], reason: k.reason },
+      key: { claimId: k.claimId, claimIndex, verdict: k.verdict as SimFixtureL4["key"]["verdict"], evidence: [...k.evidence], reason: k.reason, ...(backed ? { backed } : {}) },
     };
   });
 }

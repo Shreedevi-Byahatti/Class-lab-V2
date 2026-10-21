@@ -846,6 +846,8 @@ const TrainerConfig = z
     claimCheck: z.object({
       sim: z.enum(CLAIM_SIM_IDS),
       cases: z.array(z.string().min(1)).min(1).max(6),
+      mode: z.enum(["check", "find"]).optional(),
+      shuffle: z.boolean().optional(),
       hunch: z.boolean().optional(),
       askWhy: z.boolean().optional(),
       title: z.string().min(1).max(40),

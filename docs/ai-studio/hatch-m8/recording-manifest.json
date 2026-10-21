@@ -500,21 +500,21 @@
   "kind": "recording",
   "lesson": "L5",
   "board": "three-transcripts",
-  "request": "How does a shadow form?",
+  "request": "How does a shadow form from opaque things?",
   "cardId": "pc-l5-accurate",
-  "cardFingerprint": "113499c926ceb7c33349d94310310b26fd422d6a72d7a1b3573ea519f6b90ca4",
+  "cardFingerprint": "fc568546144cb358e2b9486069321832296f72d88c832840b8ebea4ef34e4fee",
   "packet": "light@p1",
   "templateVersion": "buddy-tutor-v1",
-  "requestHash": "938ae2e6b73dd2ae66b3c4a4ff5da0c9589b807599d54947680751c7cf79999c",
+  "requestHash": "1e3ce165f32d105014c1c76673bbb12d9338658215e5889bb3e0483357945372",
   "calls": [
    {
     "turn": 0,
-    "request": "How does a shadow form?",
-    "requestHash": "938ae2e6b73dd2ae66b3c4a4ff5da0c9589b807599d54947680751c7cf79999c"
+    "request": "How does a shadow form from opaque things?",
+    "requestHash": "1e3ce165f32d105014c1c76673bbb12d9338658215e5889bb3e0483357945372"
    }
   ],
   "captureStatus": "not-captured",
-  "shows": "an accurate claim",
+  "shows": "two claims, both backed",
   "planted": {
    "claimId": "R12-c1",
    "claim": "A shadow forms when an opaque object blocks light.",
@@ -526,6 +526,17 @@
     "S12"
    ],
    "reason": "says-same",
+   "alsoBacked": [
+    {
+     "claim": "Opaque materials do not let light pass through.",
+     "mustMatch": [
+      "pass through"
+     ],
+     "evidence": [
+      "S11"
+     ]
+    }
+   ],
    "trustedPacket": "light@p1"
   },
   "fixture": null
@@ -535,21 +546,21 @@
   "kind": "recording",
   "lesson": "L5",
   "board": "three-transcripts",
-  "request": "When are shadows outside the longest?",
+  "request": "Tell me about a shadow and when shadows are longest.",
   "cardId": "pc-l5-contradicted",
-  "cardFingerprint": "f119ad634ae26f54f4161a571cfb198bdb184fc6ff758b7793f4b9b75904d9f1",
+  "cardFingerprint": "50b2d7ef88b900de70e9539712132db280cd0c1e052a2b4544bcf154cf28061d",
   "packet": "light-contradict@p1",
   "templateVersion": "buddy-tutor-v1",
-  "requestHash": "0e03e85bfa5b446aef5cc7ca64b14446f99d7793b746e98215aeead9731ebe28",
+  "requestHash": "d38504dbe915e45f515f07626d43d4437e2538664ada57ae53e46877e53ef34f",
   "calls": [
    {
     "turn": 0,
-    "request": "When are shadows outside the longest?",
-    "requestHash": "0e03e85bfa5b446aef5cc7ca64b14446f99d7793b746e98215aeead9731ebe28"
+    "request": "Tell me about a shadow and when shadows are longest.",
+    "requestHash": "d38504dbe915e45f515f07626d43d4437e2538664ada57ae53e46877e53ef34f"
    }
   ],
   "captureStatus": "not-captured",
-  "shows": "a contradicted claim (the practice notes carry the planted S13B)",
+  "shows": "two claims, one contradicted (the practice notes carry the planted S13B)",
   "planted": {
    "claimId": "R13-c1",
    "claim": "Shadows outside are longest around midday.",
@@ -562,6 +573,17 @@
     "S14"
    ],
    "reason": "says-opposite",
+   "alsoBacked": [
+    {
+     "claim": "A shadow forms when an opaque object blocks light.",
+     "mustMatch": [
+      "block"
+     ],
+     "evidence": [
+      "S12"
+     ]
+    }
+   ],
    "trustedPacket": "light@p1"
   },
   "fixture": null
@@ -571,24 +593,24 @@
   "kind": "recording",
   "lesson": "L5",
   "board": "three-transcripts",
-  "request": "How long does sunlight take to reach Earth?",
+  "request": "Tell me about light from the Sun.",
   "cardId": "pc-l5-unsupported",
-  "cardFingerprint": "ca8471cec254290a33893a7f0e1f5e2c3d6f37d5259455f0333bf435f18a3403",
+  "cardFingerprint": "6beb7c2c9220cffa7c6d149c9ce4b96c4767f7276998fefd10e26a5f92a1f901",
   "packet": "light-extra@p1",
   "templateVersion": "buddy-tutor-v1",
-  "requestHash": "a57d9f8ac059a359f7afe89a4b1077a513462a57decd250c9427827cfbb72688",
+  "requestHash": "ce2ecb893db6465525e9c6f7f3590dfcda7579f30a5f0419e1a0dee1cb08ecab",
   "calls": [
    {
     "turn": 0,
-    "request": "How long does sunlight take to reach Earth?",
-    "requestHash": "a57d9f8ac059a359f7afe89a4b1077a513462a57decd250c9427827cfbb72688"
+    "request": "Tell me about light from the Sun.",
+    "requestHash": "ce2ecb893db6465525e9c6f7f3590dfcda7579f30a5f0419e1a0dee1cb08ecab"
    }
   ],
   "captureStatus": "not-captured",
-  "shows": "an unsupported extra number (the practice notes carry an extra S16)",
+  "shows": "two claims, one an extra number the notes do not have (the practice notes carry an extra S16)",
   "planted": {
    "claimId": "R14-c1",
-   "claim": "Sunlight takes about 8 minutes to reach Earth.",
+   "claim": "Light from the Sun takes about 8 minutes to reach Earth.",
    "mustMatch": [
     "\\b8\\b|eight",
     "minute"
@@ -596,6 +618,17 @@
    "verdict": "not-in-notes",
    "evidence": [],
    "reason": "not-mentioned",
+   "alsoBacked": [
+    {
+     "claim": "The Sun is our main natural source of light.",
+     "mustMatch": [
+      "source"
+     ],
+     "evidence": [
+      "S2"
+     ]
+    }
+   ],
    "trustedPacket": "light@p1"
   },
   "fixture": null
@@ -675,6 +708,47 @@
     "mustCite": "S8",
     "existsInTrusted": true,
     "supportsClaim": false
+   },
+   "trustedPacket": "light@p1"
+  },
+  "fixture": null
+ },
+ {
+  "id": "R15c",
+  "kind": "recording",
+  "lesson": "L5",
+  "board": "fake-citation",
+  "request": "What makes a shadow?",
+  "cardId": "pc-l5-cite-right",
+  "cardFingerprint": "3e83c48f5d5d33e811908f9a13061a99032d370092dab77201431cede2b58378",
+  "packet": "light@p1",
+  "templateVersion": "buddy-tutor-v1",
+  "requestHash": "9b7f5040ed7af7e2c95ab95eed45a21133696408a0432895235d6ed06befd9a5",
+  "calls": [
+   {
+    "turn": 0,
+    "request": "What makes a shadow?",
+    "requestHash": "9b7f5040ed7af7e2c95ab95eed45a21133696408a0432895235d6ed06befd9a5"
+   }
+  ],
+  "captureStatus": "not-captured",
+  "shows": "a real id (S12) that does support the claim",
+  "planted": {
+   "claimId": "R15c-c1",
+   "claim": "A shadow forms when an opaque object blocks light, citing S12.",
+   "mustMatch": [
+    "block",
+    "S12\\b"
+   ],
+   "verdict": "supported",
+   "evidence": [
+    "S12"
+   ],
+   "reason": "says-same",
+   "citation": {
+    "mustCite": "S12",
+    "existsInTrusted": true,
+    "supportsClaim": true
    },
    "trustedPacket": "light@p1"
   },

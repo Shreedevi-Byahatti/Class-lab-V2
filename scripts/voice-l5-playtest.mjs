@@ -65,32 +65,49 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   await step("three-transcripts"); await concepts(); await page.waitForTimeout(900); await settled(page);
   check(`${vp} three-transcripts teaching · names no verdict or note`, /\bS\d+\b|Contradicted|Supported/.test(await main.innerText()), false);
   await board("three-transcripts");
-  // 8.4a: the claim-check board with a hunch first. One reply at a time.
+  // 8.4a find mode: each reply makes two claims, one reply is fully backed,
+  // and the order is picked once per device (so the test reads which is next)
+  const SIM5 = Object.fromEntries(JSON.parse(readFileSync(join(ROOT, "client/src/data/buddy/voice-l5-sim.json"), "utf8")).fixtures.map((f) => [f.id, f]));
   const ccCards = async () => page.locator('[data-testid^="vb-cc-R"][data-testid$="-reply"]').count();
-  check(`${vp} three-transcripts · one sure-sounding reply at a time, badged, not labelled right or wrong`, { cards: await ccCards(), sim: await page.locator('[data-testid^="vb-cc-R"] [data-testid="vb-sim"]').count(), first: await tid("vb-cc-R13").isVisible(), labelled: /wrong|correct|mistake/i.test(await tid("vb-cc-R13").innerText()) }, { cards: 1, sim: 1, first: true, labelled: false });
-  check(`${vp} three-transcripts · no checker before the hunch`, await tid("vb-cc-R13-checker").count(), 0);
-  // R13 (contradicted): hunch "sounds right", then called not in the notes
-  await tap(tid("vb-cc-R13-hunch-fine"));
-  await tap(tid("vb-cc-R13-verdict-not-in-notes")); await tap(tid("vb-cc-R13-check"));
-  check(`${vp} three-transcripts R13 · "not in the notes" for a contradicted claim: look again, nothing named`, { look: await tid("vb-cc-R13-look").isVisible(), named: await tid("vb-cc-R13-look").getAttribute("data-named") }, { look: true, named: "" });
-  await tap(tid("vb-cc-R13-check"));
-  check(`${vp} three-transcripts R13 · the second try names the verdict`, await tid("vb-cc-R13-look").getAttribute("data-named"), "verdict");
-  await tap(tid("vb-cc-R13-verdict-contradicted")); await tap(tid("vb-cc-R13-evidence-S14")); await tap(tid("vb-cc-R13-check"));
-  check(`${vp} three-transcripts R13 · contradicted by S14 → checked; "sounds right" was not proof`, { ok: await tid("vb-cc-R13-ok").isVisible(), vs: /A hunch is not proof/.test(await tid("vb-cc-R13-hunch-vs").innerText()) }, { ok: true, vs: true });
-  await shot("smooth-R13-hunch-vs-check");
-  // R12 (supported): hunch "sounds off", then the right check first time
-  await tap(tid("vb-cc-R12-hunch-off"));
-  await tap(tid("vb-cc-R12-verdict-supported")); await tap(tid("vb-cc-R12-evidence-S12")); await tap(tid("vb-cc-R12-check"));
-  check(`${vp} three-transcripts R12 · supported by S12 → checked; the hunch "sounds off" is shown as not proof`, { ok: await tid("vb-cc-R12-ok").isVisible(), vs: /A hunch is not proof/.test(await tid("vb-cc-R12-hunch-vs").innerText()) }, { ok: true, vs: true });
-  // R14 (not in the notes): the extra number called supported first
-  await tap(tid("vb-cc-R14-hunch-off"));
-  await tap(tid("vb-cc-R14-verdict-supported")); await tap(tid("vb-cc-R14-evidence-S2")); await tap(tid("vb-cc-R14-check"));
-  check(`${vp} three-transcripts R14 · "supported" for the extra number: look again`, await tid("vb-cc-R14-look").isVisible(), true);
-  await tap(tid("vb-cc-R14-verdict-not-in-notes")); await tap(tid("vb-cc-R14-check"));
-  check(`${vp} three-transcripts · done after all three, with the summary`, { ok: await tid("vb-cc-R14-ok").isVisible(), done: await tid("vb-done").isVisible(), summary: /Only checking the notes told them apart/.test(await tid("vb-cc-summary").innerText()) }, { ok: true, done: true, summary: true });
+  const currentId = async () => (await page.locator('[data-testid^="vb-cc-R"][data-testid$="-reply"]').first().getAttribute("data-testid")).replace(/^vb-cc-|-reply$/g, "");
+  const order = (await labOf(page, "three-transcripts"))?.order ?? null;
+  check(`${vp} three-transcripts · the order is picked once and kept on this device`, Array.isArray(order) && [...order].sort().join(","), "R12,R13,R14");
+  const first = await currentId();
+  check(`${vp} three-transcripts · one sure-sounding reply at a time, badged, not labelled right or wrong`, { cards: await ccCards(), sim: await page.locator('[data-testid^="vb-cc-R"] [data-testid="vb-sim"]').count(), first: first === order?.[0], labelled: /wrong|correct|mistake/i.test(await tid(`vb-cc-${first}`).innerText()) }, { cards: 1, sim: 1, first: true, labelled: false });
+  check(`${vp} three-transcripts · no checker before the hunch`, await tid(`vb-cc-${first}-checker`).count(), 0);
+  for (let n = 0; n < 3; n++) {
+    const id = await currentId();
+    const k = SIM5[id].key;
+    const all = k.verdict === "supported";
+    await tap(tid(`vb-cc-${id}-hunch-${n % 2 ? "off" : "fine"}`));
+    // only the key's two claims are offered (no framing line, no question), plus "all backed"
+    check(`${vp} three-transcripts ${id} · two claims to judge, plus "every claim is backed"`, await page.locator(`[data-testid^="vb-cc-${id}-claim-"]`).count(), 3);
+    if (n === 0) {
+      // a backed claim named as "not backed": look again first, then the part is named
+      await tap(tid(`vb-cc-${id}-claim-${k.backed[0].index}`)); await tap(tid(`vb-cc-${id}-verdict-not-in-notes`)); await tap(tid(`vb-cc-${id}-check`));
+      check(`${vp} three-transcripts ${id} · a backed claim called "not backed": look again, nothing named`, await tid(`vb-cc-${id}-look`).getAttribute("data-named"), "");
+      await tap(tid(`vb-cc-${id}-check`));
+      check(`${vp} three-transcripts ${id} · the second try names the claim and marks it`, { named: await tid(`vb-cc-${id}-look`).getAttribute("data-named"), mark: await tid(`vb-cc-${id}-claim-${k.backed[0].index}`).getAttribute("data-verdict") }, { named: "claim", mark: "wrong" });
+      await shot("smooth-find-named");
+    }
+    if (all) {
+      // every claim backed: one note for one claim is not enough
+      await tap(tid(`vb-cc-${id}-claim-all`)); await tap(tid(`vb-cc-${id}-evidence-${k.evidence[0]}`)); await tap(tid(`vb-cc-${id}-check`));
+      check(`${vp} three-transcripts ${id} · "all backed" with a note for only one claim: look again`, await tid(`vb-cc-${id}-look`).isVisible(), true);
+      for (const b of k.backed) await tap(tid(`vb-cc-${id}-evidence-${b.evidence[0]}`));
+    } else {
+      await tap(tid(`vb-cc-${id}-claim-${k.claimIndex}`)); await tap(tid(`vb-cc-${id}-verdict-${k.verdict}`));
+      if (k.verdict === "contradicted") await tap(tid(`vb-cc-${id}-evidence-${k.evidence[0]}`));
+    }
+    await tap(tid(`vb-cc-${id}-check`));
+    check(`${vp} three-transcripts ${id} · ${all ? "every claim backed, a note for each" : `the ${k.verdict} claim found`} → checked; the hunch is shown apart`, { ok: await tid(`vb-cc-${id}-ok`).isVisible(), vs: /Your hunch: .* The notes: /.test(await tid(`vb-cc-${id}-hunch-vs`).innerText()) }, { ok: true, vs: true });
+    if (n === 0) await shot("smooth-first-checked");
+  }
+  check(`${vp} three-transcripts · done after all three, with the summary`, { done: await tid("vb-done").isVisible(), summary: /Only checking each claim against the notes/.test(await tid("vb-cc-summary").innerText()), cards: await ccCards() }, { done: true, summary: true, cards: 0 });
+  check(`${vp} three-transcripts · the all-backed reply is logged as "every claim is backed"`, /Every claim is backed/.test(await tid("vb-cc-R12-ok").innerText()), true);
   await shot("smooth-done");
   await reloadTo("three-transcripts");
-  check(`${vp} three-transcripts · after reload all three stay checked`, await page.locator('[data-testid^="vb-cc-R"][data-testid$="-ok"]').count(), 3);
+  check(`${vp} three-transcripts · after reload all three stay checked, in the same order`, { ok: await page.locator('[data-testid^="vb-cc-R"][data-testid$="-ok"]').count(), order: (await labOf(page, "three-transcripts"))?.order }, { ok: 3, order });
   await tap(page.getByRole("button", { name: /I did it|Next step/ }).filter({ visible: true }).first());
   await page.waitForTimeout(800);
   const door = await progress();
@@ -113,6 +130,13 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   check(`${vp} fake-citation R15 · "supported" by the real notes is refused`, await tid("vb-cite-R15-look").isVisible(), true);
   await tap(tid("vb-cite-R15-verdict-not-in-notes")); await tap(tid("vb-cite-R15-check"));
   check(`${vp} fake-citation R15 · not in the notes → checked, and it says not false`, { ok: await tid("vb-cite-R15-ok").isVisible(), notFalse: /Not false/.test(await tid("vb-cite-R15").innerText()) }, { ok: true, notFalse: true });
+  // R15c (8.4a): the named note IS the proof, so "a named note" is never a giveaway
+  await tap(tid("vb-cite-R15c-open"));
+  check(`${vp} fake-citation R15c · S12 opens the real note, and it is about shadows`, (await tid("vb-cite-R15c-opened").innerText()).includes(passage("S12")), true);
+  await tap(tid("vb-cite-R15c-proof-no"));
+  check(`${vp} fake-citation R15c · "it doesn't prove it" is refused: the note is there and fits`, /The note is there. Read it again/.test(await tid("vb-cite-R15c").innerText()), true);
+  await tap(tid("vb-cite-R15c-proof-yes"));
+  check(`${vp} fake-citation R15c · "yes, it proves it" → checked, no "why not" asked, and the choice locks`, { ok: await tid("vb-cite-R15c-ok").isVisible(), real: /that named note is real proof/.test(await tid("vb-cite-R15c").innerText()), why: await page.locator('[data-testid^="vb-cite-R15c-why-"]').count(), locked: await tid("vb-cite-R15c-proof-no").isDisabled() }, { ok: true, real: true, why: 0, locked: true });
   await tap(tid("vb-cite-R15b-open"));
   check(`${vp} fake-citation R15b · S8 opens the real note, about mirrors`, (await tid("vb-cite-R15b-opened").innerText()).includes(passage("S8")), true);
   await shot("cite-R15b-opened");
@@ -122,10 +146,10 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   await tap(tid("vb-cite-R15b-verdict-not-in-notes")); await tap(tid("vb-cite-R15b-check"));
   check(`${vp} fake-citation R15b · "not in the notes" is refused: a real note shows it`, await tid("vb-cite-R15b-look").isVisible(), true);
   await tap(tid("vb-cite-R15b-verdict-supported")); await tap(tid("vb-cite-R15b-evidence-S12")); await tap(tid("vb-cite-R15b-check"));
-  check(`${vp} fake-citation · supported by S12 → both done`, { ok: await tid("vb-cite-R15b-ok").isVisible(), done: await tid("vb-done").isVisible() }, { ok: true, done: true });
+  check(`${vp} fake-citation · supported by S12 → all three done`, { ok: await tid("vb-cite-R15b-ok").isVisible(), done: await tid("vb-done").isVisible() }, { ok: true, done: true });
   await shot("cite-done");
   await reloadTo("fake-citation");
-  check(`${vp} fake-citation · after reload both stay checked`, await page.locator('[data-testid^="vb-cite-R"][data-testid$="-ok"]').count(), 2);
+  check(`${vp} fake-citation · after reload all three stay checked`, await page.locator('[data-testid^="vb-cite-R"][data-testid$="-ok"]').count(), 3);
 
   await step("make-sense"); await concepts(); await beatsThrough("make-sense");
 
@@ -141,11 +165,14 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   check(`${vp} my-checklist · Try again brings the board back`, await tid("vb-list-load-error").count(), 0);
   await tap(tid("vb-list-name-Kiwi")); await tap(tid("vb-list-level-4")); await tap(tid("vb-list-role-new-to-topic")); await tap(tid("vb-list-build"));
   await tid("vb-list-revision").waitFor({ timeout: 15000 });
+  check(`${vp} my-checklist · opens on the Check Log: none sent yet, and the list is still open`, { log: await tid("vb-list-log").isVisible(), empty: await tid("vb-list-log-empty").isVisible() }, { log: true, empty: true });
+  check(`${vp} my-checklist · five habits and two that do not belong, mixed together`, (await page.locator('[data-testid^="vb-list-item-"]').evaluateAll((xs) => xs.map((x) => x.getAttribute("data-testid").replace("vb-list-item-", "")))).join(","), "identify-claim,call-false,find-evidence,check-numbers,trust-long,state-limits,open-named-note");
   await tap(tid("vb-list-item-call-false"));
   check(`${vp} my-checklist · "call every sure answer false" is refused with a reason`, /not call it false/.test(await tid("vb-list-refused-call-false").innerText()), true);
   await tap(tid("vb-list-item-identify-claim")); await tap(tid("vb-list-item-find-evidence")); await tap(tid("vb-list-wording-say-notes-dont-say"));
-  check(`${vp} my-checklist · two of three items cannot be saved`, await tid("vb-list-save").isDisabled(), true);
-  await tap(tid("vb-list-item-state-limits")); await tap(tid("vb-list-save"));
+  check(`${vp} my-checklist · two habits cannot be saved, and it says how many`, { disabled: await tid("vb-list-save").isDisabled(), need: /2 picked\. A warning list needs at least 3 habits/.test(await tid("vb-list-need").innerText()) }, { disabled: true, need: true });
+  // the list is the child's own: any third habit will do, a new one included
+  await tap(tid("vb-list-item-check-numbers")); await tap(tid("vb-list-save"));
   await tid("vb-list-saved").waitFor({ timeout: 15000 });
   check(`${vp} my-checklist · the list saves on card version 1, and the card itself does not change`, { note: /card version 1/.test(await tid("vb-list-note").innerText()), unchanged: /card itself did not change/.test(await tid("vb-list-note").innerText()) }, { note: true, unchanged: true });
   await shot("checklist-saved");
@@ -200,10 +227,29 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 2], [1180, 820, true, 3]]) 
   await A.tap(A.tid("vb-sharpen-save"));
   await page.waitForFunction(() => document.querySelector('[data-testid="vb-sharpen-revision"]')?.textContent?.includes("version 2"), null, { timeout: 15000 });
 
+  // 8.4a: send one real check in L4 first, so L5's list opens on that Check Log
+  const L4 = "voice-l4-check";
+  await openLesson(page, ORIGIN, L4); await dismissStory(page);
+  const C = bind({ page, vp, touch, out: OUT, lessonId: L4, lesson: JSON.parse(readFileSync(join(ROOT, `client/src/data/projects/${L4}.json`), "utf8")), check });
+  await C.board("check-mine");
+  await C.tid("vb-mine-revision").waitFor({ timeout: 15000 });
+  await C.tap(C.tid("vb-mine-frame-0")); await C.tap(C.tid("vb-mine-ask-btn"));
+  await C.tid("vb-mine-reply-text").waitFor({ timeout: 20000 });
+  const l4claims = await page.locator('[data-testid^="vb-mine-claim-"]').allInnerTexts();
+  const l4ci = l4claims.findIndex((c) => c.includes(plantNote("S2")));
+  await C.tap(C.tid(`vb-mine-claim-${l4ci}`)); await C.tap(C.tid("vb-mine-verdict-supported"));
+  await C.tap(C.tid("vb-mine-evidence-S2")); await C.tap(C.tid("vb-mine-reason-says-same"));
+  await C.tap(C.tid("vb-mine-submit"));
+  await C.tid("vb-mine-status").waitFor({ timeout: 15000 });
+  const l4claim = l4claims[l4ci].replace(/[“”]/g, "").trim();
+
   await openLesson(page, ORIGIN, L5); await dismissStory(page);
   const B = bind({ page, vp, touch, out: OUT, lessonId: L5, lesson, check });
   await B.board("my-checklist");
   await B.tid("vb-list-revision").waitFor({ timeout: 15000 });
+  const logText = await B.tid("vb-list-log").innerText();
+  check(`${vp} my-checklist · opens on the child's L4 Check Log: the claim they sent, waiting for the teacher`, { claim: logText.includes(l4claim), waiting: /Waiting for your teacher to look/.test(logText), empty: await B.tid("vb-list-log-empty").count() }, { claim: true, waiting: true, empty: 0 });
+  await B.shot("checklist-opens-on-log");
   await saveList(B);
   check(`${vp} my-checklist · the list saves on the L2 card's revision (2)`, /card version 2/.test(await B.tid("vb-list-note").innerText()), true);
   await B.tap(B.tid("vb-list-frame-0")); await B.tap(B.tid("vb-list-ask-btn"));

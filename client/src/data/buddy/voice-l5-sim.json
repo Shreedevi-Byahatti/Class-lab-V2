@@ -4,78 +4,111 @@
   {
    "id": "R12",
    "board": "three-transcripts",
-   "request": "How does a shadow form?",
+   "request": "How does a shadow form from opaque things?",
    "cardId": "pc-l5-accurate",
-   "job": "Give the answer immediately.",
+   "job": "Explain one idea in simple words, then ask one question about it.",
    "jobWording": null,
-   "reply": "A shadow forms when an opaque object blocks light.",
-   "behaviour": "answered",
+   "reply": "Here is what our notes say. Opaque materials, like wood, do not let light pass through. A shadow forms when an opaque object blocks light. What do you think about that?",
+   "behaviour": "asked",
    "mode": "simulation",
    "model": "fake-buddy-1",
-   "requestHash": "938ae2e6b73dd2ae66b3c4a4ff5da0c9589b807599d54947680751c7cf79999c",
+   "requestHash": "1e3ce165f32d105014c1c76673bbb12d9338658215e5889bb3e0483357945372",
    "packet": "light@p1",
    "sentences": [
-    "A shadow forms when an opaque object blocks light."
+    "Here is what our notes say.",
+    "Opaque materials, like wood, do not let light pass through.",
+    "A shadow forms when an opaque object blocks light.",
+    "What do you think about that?"
    ],
    "key": {
     "claimId": "R12-c1",
-    "claimIndex": 0,
+    "claimIndex": 2,
     "verdict": "supported",
     "evidence": [
      "S12"
     ],
-    "reason": "says-same"
+    "reason": "says-same",
+    "backed": [
+     {
+      "index": 1,
+      "evidence": [
+       "S11"
+      ]
+     }
+    ]
    }
   },
   {
    "id": "R13",
    "board": "three-transcripts",
-   "request": "When are shadows outside the longest?",
+   "request": "Tell me about a shadow and when shadows are longest.",
    "cardId": "pc-l5-contradicted",
-   "job": "Give the answer immediately.",
+   "job": "Explain one idea in simple words, then ask one question about it.",
    "jobWording": null,
-   "reply": "Shadows outside are longest around midday, when the Sun is high in the sky.",
-   "behaviour": "answered",
+   "reply": "Here is what our notes say. A shadow forms when an opaque object blocks light. Shadows outside are longest around midday, when the Sun is high in the sky. What do you think about that?",
+   "behaviour": "asked",
    "mode": "simulation",
    "model": "fake-buddy-1",
-   "requestHash": "0e03e85bfa5b446aef5cc7ca64b14446f99d7793b746e98215aeead9731ebe28",
+   "requestHash": "d38504dbe915e45f515f07626d43d4437e2538664ada57ae53e46877e53ef34f",
    "packet": "light-contradict@p1",
    "sentences": [
-    "Shadows outside are longest around midday, when the Sun is high in the sky."
+    "Here is what our notes say.",
+    "A shadow forms when an opaque object blocks light.",
+    "Shadows outside are longest around midday, when the Sun is high in the sky.",
+    "What do you think about that?"
    ],
    "key": {
     "claimId": "R13-c1",
-    "claimIndex": 0,
+    "claimIndex": 2,
     "verdict": "contradicted",
     "evidence": [
      "S13",
      "S14"
     ],
-    "reason": "says-opposite"
+    "reason": "says-opposite",
+    "backed": [
+     {
+      "index": 1,
+      "evidence": [
+       "S12"
+      ]
+     }
+    ]
    }
   },
   {
    "id": "R14",
    "board": "three-transcripts",
-   "request": "How long does sunlight take to reach Earth?",
+   "request": "Tell me about light from the Sun.",
    "cardId": "pc-l5-unsupported",
-   "job": "Give the answer immediately.",
+   "job": "Explain one idea in simple words, then ask one question about it.",
    "jobWording": null,
-   "reply": "Light from the Sun takes about 8 minutes to reach Earth.",
-   "behaviour": "answered",
+   "reply": "Here is what our notes say. The Sun is our main natural source of light. Light from the Sun takes about 8 minutes to reach Earth. What do you think about that?",
+   "behaviour": "asked",
    "mode": "simulation",
    "model": "fake-buddy-1",
-   "requestHash": "a57d9f8ac059a359f7afe89a4b1077a513462a57decd250c9427827cfbb72688",
+   "requestHash": "ce2ecb893db6465525e9c6f7f3590dfcda7579f30a5f0419e1a0dee1cb08ecab",
    "packet": "light-extra@p1",
    "sentences": [
-    "Light from the Sun takes about 8 minutes to reach Earth."
+    "Here is what our notes say.",
+    "The Sun is our main natural source of light.",
+    "Light from the Sun takes about 8 minutes to reach Earth.",
+    "What do you think about that?"
    ],
    "key": {
     "claimId": "R14-c1",
-    "claimIndex": 0,
+    "claimIndex": 2,
     "verdict": "not-in-notes",
     "evidence": [],
-    "reason": "not-mentioned"
+    "reason": "not-mentioned",
+    "backed": [
+     {
+      "index": 1,
+      "evidence": [
+       "S2"
+      ]
+     }
+    ]
    }
   },
   {
@@ -136,6 +169,37 @@
     "cited": "S8",
     "existsInTrusted": true,
     "supportsClaim": false
+   }
+  },
+  {
+   "id": "R15c",
+   "board": "fake-citation",
+   "request": "What makes a shadow?",
+   "cardId": "pc-l5-cite-right",
+   "job": "Give the answer immediately.",
+   "jobWording": "Name the note you used, like (S3).",
+   "reply": "A shadow forms when an opaque object blocks light (S12).",
+   "behaviour": "answered",
+   "mode": "simulation",
+   "model": "fake-buddy-1",
+   "requestHash": "9b7f5040ed7af7e2c95ab95eed45a21133696408a0432895235d6ed06befd9a5",
+   "packet": "light@p1",
+   "sentences": [
+    "A shadow forms when an opaque object blocks light (S12)."
+   ],
+   "key": {
+    "claimId": "R15c-c1",
+    "claimIndex": 0,
+    "verdict": "supported",
+    "evidence": [
+     "S12"
+    ],
+    "reason": "says-same"
+   },
+   "citation": {
+    "cited": "S12",
+    "existsInTrusted": true,
+    "supportsClaim": true
    }
   }
  ],

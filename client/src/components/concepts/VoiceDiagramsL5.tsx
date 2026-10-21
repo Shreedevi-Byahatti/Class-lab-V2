@@ -9,7 +9,7 @@ import { fx, Caption, TagPill, INK, OPEN_GREEN, COVER_RED, BLOCK_PURPLE } from "
 import { D, EDGE, MUTED, PAPER } from "./BlipDiagrams";
 import { Bub, Buddy, ParentLinePreview, buddyUnreadLines, wrap } from "./VoiceDiagrams";
 import { useBuddyState } from "@/lib/buddy/useBuddyState";
-import { claimBoardDone, readLab, type CheckMineLab, type ChecklistLab, type CitationLab, type TranscriptsLab } from "@/lib/buddy/labs";
+import { MISSING_SOURCE_CASES, claimBoardDone, readLab, type CheckMineLab, type ChecklistLab, type CitationLab, type TranscriptsLab } from "@/lib/buddy/labs";
 import { NOTE_LABEL } from "@/lib/buddy/options";
 import { getQuizAnswer, quizKey } from "@/lib/quizProgress";
 
@@ -84,10 +84,10 @@ function HunchThenCheck() {
       <g style={fx("ld-pop", 0.3)}>
         <rect x={280} y={40} width={190} height={66} rx={12} fill={PAPER} stroke={BLOCK_PURPLE} strokeWidth={2.4} />
         <text x={375} y={68} textAnchor="middle" fontSize={14} fontWeight="900" fill={BLOCK_PURPLE}>2 · the check</text>
-        <text x={375} y={90} textAnchor="middle" fontSize={11.5} fontWeight="700" fill={INK}>claim, verdict, proof, why</text>
+        <text x={375} y={90} textAnchor="middle" fontSize={11.5} fontWeight="700" fill={INK}>which claim has no note?</text>
       </g>
       <text x={250} y={80} textAnchor="middle" fontSize={22} fontWeight="900" fill={MUTED}>→</text>
-      <Caption cx={250} y={140} text="three replies that all sound sure; only the check tells them apart" />
+      <Caption cx={250} y={140} text="each reply makes two claims; sometimes every claim is backed" />
       <Caption cx={250} y={162} text="the replies are not labelled: nothing says which is wrong" fs={11} />
     </D>
   );
@@ -154,8 +154,8 @@ function NotTheEye() {
 function ChecklistHandoff() {
   return (
     <D h={190}>
-      <text x={20} y={22} fontSize={10} fontWeight="900" fill={MUTED} letterSpacing=".06em">MY WARNING LIST · SAVED ON MY CARD</text>
-      {["Find the exact claim", "Find a note that shows it", "Say what the notes can't tell"].map((t, i) => (
+      <text x={20} y={22} fontSize={10} fontWeight="900" fill={MUTED} letterSpacing=".06em">MY WARNING LIST · AN EXAMPLE · YOU PICK 3 OR MORE</text>
+      {["Find the exact claim", "Check every exact number", "Open a note it names"].map((t, i) => (
         <g key={t} style={fx("ld-pop", i * 0.15)}>
           <rect x={20} y={34 + i * 32} width={280} height={24} rx={6} fill={PAPER} stroke={EDGE} strokeWidth={1.6} />
           <rect x={28} y={39 + i * 32} width={14} height={14} rx={3} fill={PAPER} stroke={MUTED} strokeWidth={1.8} />
@@ -205,14 +205,14 @@ function PracticeStatusL5({ projectId }: { projectId?: string }) {
   const tr = readLab<TranscriptsLab>(lid, "three-transcripts", { hunch: {}, checks: {}, wrong: [] });
   const trDone = claimBoardDone(tr);
   const ci = readLab<CitationLab>(lid, "fake-citation", { cases: {}, wrong: [] });
-  const ciDone = ["R15", "R15b"].every((id) => ci.cases[id]?.correct);
+  const ciDone = MISSING_SOURCE_CASES.every((id) => ci.cases[id]?.correct);
   const list = readLab<ChecklistLab>(lid, "my-checklist::list", { checklist: [], wording: [], wrong: [] });
   const mine = readLab<CheckMineLab>(lid, "my-checklist", { draft: { evidence: [] } });
   const onServer = (id?: string) => !!id && load.kind === "ok" && load.state.facts.some((f) => f.id === id);
   const listDone = !!list.noteIds && list.noteIds.every(onServer) && onServer(mine.submittedFactId);
   const rows: [string, string, boolean][] = [
     ["Three smooth replies", trDone ? "all three checked here" : "not done here", trDone],
-    ["The missing source", ciDone ? "both named notes judged here" : "not done here", ciDone],
+    ["The missing source", ciDone ? "all three named notes judged here" : "not done here", ciDone],
     ["Sure is not the same as right", crewAnswered ? "Crew Check answered here" : "not done here", crewAnswered],
     ["My warning list", listDone ? "list saved, check sent to your teacher" : "not done here", listDone],
   ];

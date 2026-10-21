@@ -69,6 +69,8 @@ export type ClaimCaseLab = {
   /** the cases the lesson set up, saved with the work so a recap needs no
    *  copy of the lesson's config */
   cases?: string[];
+  /** a shuffled board's order, picked once and kept */
+  order?: string[];
 };
 /** Every case the board was set up with is checked (recaps read this). */
 export const claimBoardDone = (lab: Pick<ClaimCaseLab, "checks" | "cases">) =>
@@ -87,6 +89,9 @@ export type TranscriptsLab = Pick<ClaimCaseLab, "hunch" | "checks" | "wrong" | "
  *  whether it is proof and why, then the claim against the real notes. */
 export type CitationCase = { opened?: boolean; proof?: "yes" | "no"; why?: string; verdict?: string; evidence: string[]; checked?: boolean; correct?: boolean };
 export type CitationLab = { cases: Record<string, CitationCase>; wrong: string[] };
+/** The Missing Source's cases, in order (8.4a added R15c: the named note IS
+ *  the proof). The board and the L5 recap both read this. */
+export const MISSING_SOURCE_CASES = ["R15", "R15c", "R15b"] as const;
 /** L5 "My Warning List" (owned): the two notes saved on the card revision
  *  (server facts); this device keeps only their ids. The check is OwnCheck's. */
 export type ChecklistLab = { checklist: string[]; wording: string[]; wrong: string[]; savedRevision?: number; noteIds?: string[] };
