@@ -130,3 +130,25 @@ six screens). Nothing below is decided until Suneet reviews it.
   grown-up; going private is instant), so the choice can be made on the screen.
 - **Wall name is picked from generated animal + colour names**, never typed, so a real
   name cannot get into the URL (P-3).
+
+## 2026-10-22, design pass 2 (after Suneet: "not following the app's design system")
+
+Pass 1 was wrong: it used an invented look (cream, Fredoka) and put the in-app
+screens in the dark theme, but the app's default theme is light
+(`client/src/App.tsx:50`, `theme ?? "light"`). Pass 1's "two looks on purpose" rule is
+withdrawn.
+
+Pass 2 was rebuilt from screenshots of the real app (rendered locally with every network
+call stubbed) and from the real tokens:
+- **Kid-facing screens** (public wall, piece page, "My wall") use the approved Projects
+  page language (`client/src/pages/projectsDesign.css`): deep-indigo ground with the
+  lab-bench backdrop, glassy cards with 16:9 lesson art, uppercase kicker pills, status
+  pills, mauve→pink active pills, pink→gold "Play" buttons. In-app, it sits under the
+  real white TopNav with "Portfolio" as the active pill.
+- **Send to my teacher** extends the existing "You did it!" card
+  (`client/src/components/profile/ProjectCompletionCelebration.tsx:133-240`), which today
+  says "…is now in your portfolio." That line is where submission replaces auto-adding.
+- **Teacher review** is a tab on the existing room page in the light Catppuccin Latte
+  look (`client/src/index.css:81-99`, `.card` / `.btn` components): the same cards,
+  uppercase status dots and gradient "Enter room →" style as Rooms and room detail.
+- Real assets: the avatar sprite, the logo and the lessons' own thumbnails.
