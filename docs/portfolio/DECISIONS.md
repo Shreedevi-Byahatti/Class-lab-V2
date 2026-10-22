@@ -100,3 +100,33 @@ part. (Suneet)
 ### Still open
 PLAN.md §8: Q1 card wording · Q3 attempt limit · Q4 what can be published in v1 · Q5
 profile per room vs lasting · Q6 who approves. Q2 is replaced by P-12.
+
+---
+
+## 2026-10-22, design pass 1 (Claude, for review)
+
+First layout mockup: https://claude.ai/artifact/BDntZw5ubtwwp8j4KVxtdr (private canvas,
+six screens). Nothing below is decided until Suneet reviews it.
+
+**Proposed design rules** (each one is the reasoning behind a screen):
+- **Two looks on purpose.** The public page is a warm, light "showcase" look so a parent
+  on a phone sees an exhibition. The in-app screens (submit, my wall, review) use the
+  app's own dark theme (`client/src/index.css:25-43`), so the child never feels they
+  have left ClassLab.
+- **The phone is the main public screen**, because the link reaches family through
+  messaging apps. Desktop is the bigger version of the same order: header, favourites,
+  wall, ideas used.
+- **Each piece has a page you can run, not just a picture**, and a "how I built it"
+  snapshot of the blocks. That is what separates this from a photo gallery.
+- **The child's own words come first** ("I made…"), with sentence starters for children
+  who cannot yet write a full line.
+- **Statuses the child can read:** Not sent yet · Waiting for my teacher · My teacher
+  sent a note · On my wall.
+- **The teacher approves the exact frozen copy** and can add a note that appears on the
+  wall. The teacher also sees whether the child's wall is private or public before
+  approving.
+- **The visibility setting is drawn both ways** (P-12): a Tweaks switch on the "My wall"
+  screen flips between A (the child's switch alone) and B (going public waits for a
+  grown-up; going private is instant), so the choice can be made on the screen.
+- **Wall name is picked from generated animal + colour names**, never typed, so a real
+  name cannot get into the URL (P-3).
