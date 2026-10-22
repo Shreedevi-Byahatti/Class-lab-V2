@@ -181,3 +181,22 @@ Three phone-first directions added on the canvas page "Directions to pick from":
 - **C · Maker's sketchbook**: dotted paper, taped photos, the child's words in
   handwriting, the blocks on a sticky note.
 Recommendation (pending): A for the public page, B for the child's own in-app wall.
+
+## 2026-10-22, P-14 · Decided · Pass 2 is the base; directions A/B/C dropped
+
+Suneet: "I don't like either. The previous one had more potential." The three
+directions stay on the canvas for the record but are not pursued.
+
+Pass 3 (canvas page "Pass 3 (newest)", public desktop page only so far) keeps pass 2's
+look and fixes the critique underneath it:
+- **Each card shows what the child made**, by lesson type: their route drawn over the
+  maze, their own drawings with what the AI guessed, their answers (½ ¼ ¼, 3+7…) over
+  the lesson scene, their comic itself. Stock art alone is no longer a cover.
+- **One big favourite** at the top instead of three equal cards, so the page opens on
+  the child's best piece.
+- **The child's words lead each card**, the lesson name comes second.
+- Filler removed: count chips, the repeated favourites row, "Ideas I've used".
+- Greeting in the child's voice: "Hi, I'm Brave Otter!"
+Open: whether each lesson type can actually capture these outputs (the route, the
+drawings, the answers). Only the comic and painted-rocket outputs are confirmed to exist
+today (`ProjectCompletionCelebration.tsx:101-121`).
