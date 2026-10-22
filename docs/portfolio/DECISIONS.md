@@ -152,3 +152,32 @@ call stubbed) and from the real tokens:
   look (`client/src/index.css:81-99`, `.card` / `.btn` components): the same cards,
   uppercase status dots and gradient "Enter room →" style as Rooms and room detail.
 - Real assets: the avatar sprite, the logo and the lessons' own thumbnails.
+
+## 2026-10-22, critique of pass 2 + three directions (Claude, for review)
+
+Suneet was not convinced by pass 2 and asked for a holistic critique plus better options.
+Pass 2 was rendered locally and reviewed. Main problems found:
+- **The covers are ClassLab's stock lesson art, not the child's work.** Every child who
+  finishes Robo gets the same card, so a wall reads like the catalogue. The app already
+  prefers the child's own creation for the finale
+  (`client/src/components/profile/ProjectCompletionCelebration.tsx:101-121`).
+- **It copies the Projects page's layout, not only its style**, so a portfolio looks like
+  a shop of lessons.
+- No single memorable moment; filler chips ("6 things I made", "Making since…"), the
+  favourites repeated in the wall, an "Ideas I've used" strip nobody reads.
+- Child screens and the parents' page share one look, though they serve different
+  people (a child collecting vs a parent admiring).
+
+Reference research (agent report, sources checked 2026-10-22): Seesaw / ClassDojo
+approval with **Send Back**, Tynker's frozen showcase snapshot, Book Creator's private
+link + QR + one-tap unpublish, Artsonia's kids' art museum with screen names, ScratchJr's
+adult gate on sharing, itch.io's play-on-the-page.
+
+Three phone-first directions added on the canvas page "Directions to pick from":
+- **A · Gallery opening**: the parents' page as an exhibition, one framed piece per
+  screen with a museum placard and a "Teacher's pick" ribbon.
+- **B · Card collection**: the child's page as a binder of cards per module, earned
+  cards foil-framed, the pending one striped, future lessons as empty silhouettes.
+- **C · Maker's sketchbook**: dotted paper, taped photos, the child's words in
+  handwriting, the blocks on a sticky note.
+Recommendation (pending): A for the public page, B for the child's own in-app wall.
