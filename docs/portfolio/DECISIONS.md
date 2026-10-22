@@ -1,0 +1,102 @@
+# Portfolio: decision log
+
+Every decision about the portfolio and the learner record, newest last. Each entry says
+who decided, what, why, and what it rules out. The plan that builds on these is
+[`PLAN.md`](PLAN.md). Claims about today's code cite `file:line` on prod `3adc1b8`.
+
+Format: **Decided** (closed, build on it) · **Open** (do not build) · **Objection**
+(a recorded disagreement that the owner has not yet ruled on).
+
+---
+
+## 2026-10-22, discussion 1 (Suneet + Claude)
+
+### Starting point
+- Suneet: the current portfolio "publishes every single project". Checked: it does not
+  publish anything. `/portfolio` lists every project opened, merged from server and local
+  state, with no share, download or print (`client/src/pages/PortfolioPage.tsx:9-20`,
+  `BACKLOG.md` "Portfolio page"). It also shows dollars spent, which is a teacher-account
+  number, not something for a child (`PortfolioPage.tsx:92`).
+- The real problem: it is a list of everything opened, not a showcase of chosen work.
+
+### P-1 · Decided · Submit, review, publish
+A child submits a finished build to the teacher. The teacher reviews it and either
+approves or sends it back. Only approved work appears publicly. (Suneet)
+
+### P-2 · Decided · The public page is a showcase, shaped like a profile
+An open link to one page, a "wall" of the child's approved projects, laid out like a
+personal profile page. (Suneet)
+- Copy from profile pages: a header, pinned pieces, a wall, a page per piece.
+- Leave out: activity or streak graphs, likes, followers, comments, search, a directory
+  of profiles. Reason: social comparison and streak pressure on 6–8-year-olds. (Claude,
+  not yet objected to.)
+
+### P-3 · Decided · No real full name in the URL
+Suneet's example `classlab/portfolio/suneetjagdev` used a full name. Claude objected:
+a public page tied to a child's full name can be found and scraped and stays linked to
+them. `BACKLOG.md` already lists "no real names" as a must for this feature. Direction
+agreed in discussion: a handle, no surname, `noindex`, takedown at any time.
+- **Note:** the existing profile handle is **seeded from the roster name**
+  (`client/src/store.ts:732-733`), so it is often the child's real name. It cannot be
+  reused as the public handle as-is.
+
+### P-4 · Decided · Progress storage stays as it is
+Claude's review of progress handling: one blob per (student, lesson), saved whole on
+every change (`client/src/store.ts:2447-2458`, `api/_routes/play.routes.ts:266`), merged on
+load by rules copied three times (`store.ts:1898`, `:1948`, `:2110`). Verdict: harder to
+work on than it should be, but no rewrite. Suneet: current work is sufficient for today.
+
+### P-5 · Decided · A portfolio entry is a frozen copy
+The live lesson keeps changing after submission, so a submission copies exactly what the
+teacher reviewed. The live progress system is not read by the public page. (Claude,
+accepted into the plan.)
+
+### P-6 · Decided · Reset becomes a new attempt, limited per lesson
+Suneet. The old attempt is kept, not erased; completion means "finished at least once".
+- **Correction recorded:** students cannot reset today; reset is hidden for student
+  sessions because it would re-grant usage budgets
+  (`client/src/components/settings/SettingsModal.tsx:260-263`). The new attempt therefore
+  must not restore AI spend, credits, per-task attempt counts or concepts earned.
+- Open: how many attempts, and whether a teacher can grant more (PLAN Q3).
+
+### P-7 · Decided (deferred) · Teacher dashboard shows only the active lesson
+Suneet: not a blocker, because the teacher is in the room and guides children to the
+right lesson.
+- **Objection (Claude):** that answers children opening the wrong lesson; the gap is the
+  teacher not *seeing* a child still on the old lesson (`api/_routes/rooms.routes.ts:99`,
+  `:240`). Recorded, not acted on.
+
+### P-8 · Decided · Fix the "completed lessons" count
+It counts unlocked lessons, not finished ones (`api/_routes/rooms.routes.ts:89-93`). Show
+opened and finished separately. (Suneet)
+
+### P-9 · Decided (deferred) · Two devices overwriting each other
+Wait for when home practice becomes a supported feature. (Suneet)
+
+### P-10 · Decided · Work survives the room
+Archiving a room locks every child out (`api/_utils/playAuth.ts:81`); deleting a teacher
+cascades to rooms, students and progress (`api/migrations/001_classroom.sql:20,29,42,52`).
+Archive becomes read-only access; published work blocks deletion; deletion on request
+becomes an explicit, audited action. (Claude proposed, Suneet accepted.)
+
+### P-11 · Decided · Plan these alongside the portfolio
+The attempt, archive and count work is planned together with the portfolio, not as
+separate projects. (Suneet)
+
+### P-12 · Decided · Public visibility is a setting in the student dashboard
+Suneet: the student dashboard's settings get an option for whether the portfolio is
+publicly visible.
+- **Objection (Claude):** a toggle a 6-year-old can flip makes their page public with no
+  adult involved, which breaks "nothing public without an adult approving" (P-3,
+  `BACKLOG.md` child-safety line). Proposed amendment: the child's switch can always turn
+  the page **private** at once; turning it **public** asks a grown-up (parent or teacher)
+  to confirm. Pending Suneet's ruling. The design shows both states so the choice can be
+  made on the mockup.
+
+### P-13 · Decided · Design first
+Layout, UX and UI of the portfolio come before any build, and are the most important
+part. (Suneet)
+
+### Still open
+PLAN.md §8: Q1 card wording · Q3 attempt limit · Q4 what can be published in v1 · Q5
+profile per room vs lasting · Q6 who approves. Q2 is replaced by P-12.

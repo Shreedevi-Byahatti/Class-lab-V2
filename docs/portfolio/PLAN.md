@@ -189,8 +189,7 @@ v1 scope is OPEN (Q4).
 
 - **Q1.** Card wording: "finished by the whole class", or "finished by most" (and what is
   most)?
-- **Q2.** Who can open a public page: anyone with the unlisted link, or only after a
-  parent turns sharing on? Recommended: sharing off until a parent agrees once.
+- **Q2.** ~~Who can open a public page~~ Replaced by DECISIONS.md P-12 (a visibility setting in the student dashboard; the adult-confirm amendment is pending).
 - **Q3.** How many new attempts per lesson (recommended: 2 after the first, so 3 in all),
   and can the teacher grant more for one child?
 - **Q4.** What can be published in v1: only each module's final piece (bounds the
