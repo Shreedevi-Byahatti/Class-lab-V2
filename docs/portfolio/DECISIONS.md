@@ -200,3 +200,33 @@ look and fixes the critique underneath it:
 Open: whether each lesson type can actually capture these outputs (the route, the
 drawings, the answers). Only the comic and painted-rocket outputs are confirmed to exist
 today (`ProjectCompletionCelebration.tsx:101-121`).
+
+## 2026-10-22, pass 3: the full screen set (Claude, for review)
+
+Suneet: "carry pass 3 to the other screens, and design all required screens." Canvas
+page "Pass 3 (newest)" now holds 18 screens, each rendered locally and checked:
+
+- **Public (anyone with the link):** P1 wall desktop · P2 wall phone · P3 piece desktop ·
+  P4 piece phone · P5 "this wall is private" (also shown for a taken-down piece, so the
+  link reveals nothing) · P6 WhatsApp link preview image (1200×630).
+- **The child:** C1 send to my teacher (inside the existing "You did it!" card) · C2 "my
+  teacher said yes" · C3 my wall (statuses, one favourite, visibility switch with the
+  A/B tweak, wall name, link + QR) · C4 teacher's note (fix this try, or start a new one)
+  · C5 start a new try (3 tries, what is kept) · C6 pick a wall name (rolled, never typed)
+  · C7 empty wall · C8 class has ended, read-only (PLAN C1).
+- **Grown-ups:** G1 teacher work-to-check tab (the child's output, their blocks, note,
+  teacher's pick) · G2 teacher on-walls tab (take down) · G3 classroom card with the honest
+  count (PLAN A) and a "to check" badge · G4 parent says yes to sharing (only if P-12 goes
+  to option B).
+
+Design rules applied across the set:
+- **First person on public pages** ("My route", "How I built it", "From my teacher"), so
+  the product never guesses a child's gender.
+- **One favourite**, not three: it is the big piece at the top of the wall.
+- **"Send back" keeps the same try** (fix and resend); a **new try** is a separate,
+  limited choice. Neither removes anything already on the wall.
+- **The child's output leads every card**; lesson art alone is never a cover.
+
+Still open: P-12 A vs B (G4 exists only for B) · PLAN Q1 card wording · Q3 try limit
+(drawn as 3) · Q4 what can be published in v1 · Q5 · Q6 · and what each lesson type can
+actually capture as output.
