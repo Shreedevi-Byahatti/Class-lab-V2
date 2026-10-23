@@ -253,3 +253,24 @@ child's own My wall, the teacher's classroom card) and never on the public page.
 from single lessons) and the Submit step on ordinary lessons predate P-17. The
 interactive prototype (canvas page "Prototype") follows P-15 to P-18 and supersedes them
 where they differ.
+
+## 2026-10-23, interactive prototype (Claude, for testing)
+
+Canvas page "Prototype (play it)", one artboard (`Proto.dc.html`) with shared state and
+a role switcher: Child (iPad) · Teacher (laptop) · Parent (phone) · Someone with the
+link (phone). Follows P-15 to P-18. A checklist panel tracks the 7-step happy path and
+says what to do next; "Also try" lists the side paths.
+
+Paths that work end to end (checked in a headless browser, 0 script errors):
+- Happy path: finish the final lesson → send → teacher approves (note, ⭐) → child sees
+  "It's on your wall!" → child turns sharing on → parent message → parent says yes →
+  open the link → watch it run. All 7 checklist steps tick.
+- Send back: an empty note is refused ("Write what Aarav should fix") → child reads the
+  note → fix the same try and resend, or start a new try (try counter, 3 in all).
+- Teacher takes a piece down → it leaves the public page; child sees "Taken down".
+- Parent turns sharing off → the link shows "This wall is private right now".
+- Completion is shown as a progress bar per module; Maths shows a locked final piece.
+
+Known prototype shortcuts (not product decisions): one child (Aarav) and one teacher;
+the Teach the Machine piece is pre-approved; the parent's message is a mock inbox, not a
+real SMS/WhatsApp; the route is a drawn mock, not real lesson output.
