@@ -230,3 +230,26 @@ Design rules applied across the set:
 Still open: P-12 A vs B (G4 exists only for B) · PLAN Q1 card wording · Q3 try limit
 (drawn as 3) · Q4 what can be published in v1 · Q5 · Q6 · and what each lesson type can
 actually capture as output.
+
+## 2026-10-23, decisions on the open questions (Suneet)
+
+### P-15 · Decided · Visibility is option B
+Going public waits for a grown-up (parent) to say yes; going private is instant. This
+resolves the P-12 objection. Screen G4 (parent says yes) is part of the flow.
+
+### P-16 · Decided · 3 tries per final piece
+A child gets 3 tries in total (PLAN Q3). Whether a teacher can grant more is not decided.
+
+### P-17 · Decided · Final pieces only, and only the latest approved version
+Only each module's final piece can be submitted and published (PLAN Q4). The wall shows
+one piece per module: the latest version the teacher approved. Earlier tries are kept
+for the teacher but never shown on the wall.
+
+### P-18 · Decided · Completion is a separate metric
+Finishing lessons is progress, not a portfolio piece. Progress shows as a bar (the
+child's own My wall, the teacher's classroom card) and never on the public page.
+
+**Effect on the static pass-3 screens:** P1/P2 ("Everything I've made"), C3 (six pieces
+from single lessons) and the Submit step on ordinary lessons predate P-17. The
+interactive prototype (canvas page "Prototype") follows P-15 to P-18 and supersedes them
+where they differ.

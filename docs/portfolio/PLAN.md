@@ -167,7 +167,7 @@ approving.
 to show what was made. Today only web lessons export a file (`client/src/lib/webDownload.ts`)
 and Module 7 prints a report (`client/src/components/workspace/GhostMapModal.tsx`); the
 `/u/:handle/a/:slug` player returns 404 (`BACKLOG.md`, "Public link: does not exist").
-v1 scope is OPEN (Q4).
+v1 scope: final pieces only (DECISIONS P-17).
 
 ---
 
@@ -189,11 +189,9 @@ v1 scope is OPEN (Q4).
 
 - **Q1.** Card wording: "finished by the whole class", or "finished by most" (and what is
   most)?
-- **Q2.** ~~Who can open a public page~~ Replaced by DECISIONS.md P-12 (a visibility setting in the student dashboard; the adult-confirm amendment is pending).
-- **Q3.** How many new attempts per lesson (recommended: 2 after the first, so 3 in all),
-  and can the teacher grant more for one child?
-- **Q4.** What can be published in v1: only each module's final piece (bounds the
-  viewers to build), or any lesson? Recommended: final pieces only.
+- **Q2.** ~~Who can open a public page~~ Decided: DECISIONS.md P-12 + P-15 (a setting on the child's wall; going public waits for a parent).
+- **Q3.** Decided: 3 tries (DECISIONS P-16). Still open: can a teacher grant more for one child?
+- **Q4.** Decided: final pieces only, latest approved version (DECISIONS P-17).
 - **Q5.** Profile per room (cheap, resets each term) or one lasting profile (needs a
   learner identity across rooms)? Recommended: per room in v1, handle built to move.
 - **Q6.** Approval: teacher only, or teacher per piece plus parent once? Recommended:
