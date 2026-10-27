@@ -15,6 +15,9 @@
  *     A run whose turn has no key cannot be judged here.
  */
 
+import type { QuizRecord } from "./quizPreview";
+import { unionLog, type MistakeEntry } from "./mistakeLog";
+
 export type Verdict = "supported" | "contradicted" | "not-covered";
 
 export type Excerpt = { id: string; version: string; title: string; sentences: string[] };
@@ -252,6 +255,10 @@ export type AgentLabState = {
    *  the first passing Run of each step (keyed by task id) and the Run behind
    *  each accepted check (keyed "check:<checkId>"). Bounded by the lesson. */
   milestones?: Record<string, AgentRunRecord>;
+  /** The quiz preview: what the child's program last wrote to quiz.json. */
+  quiz?: QuizRecord;
+  /** This lesson's Mistake Log entries (shown merged across lessons). */
+  mistakes?: MistakeEntry[];
 };
 
 export const PREDICT_FIRST = "Make your prediction in the panel first, then Run.";
@@ -438,6 +445,8 @@ export function mergeAgentLab(server: AgentLabState | undefined, local: AgentLab
     runs: unionById(server?.runs, local?.runs),
     checks: unionById(server?.checks, local?.checks),
     milestones: unionMilestones(server?.milestones, local?.milestones),
+    mistakes: unionLog(server?.mistakes, local?.mistakes),
+    quiz: (server?.quiz?.ts ?? -1) > (local?.quiz?.ts ?? -1) ? server?.quiz : local?.quiz ?? server?.quiz,
     investigate: { ...(server?.investigate ?? {}), ...(local?.investigate ?? {}) },
   });
 }

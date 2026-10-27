@@ -41,6 +41,7 @@ export function CodeLabSidebar({
   activeTabId,
   previewSlot,
   activityRail,
+  railHeader,
   railIdle = false,
 }: {
   lesson: LessonProject;
@@ -63,6 +64,9 @@ export function CodeLabSidebar({
    *  that sits under the editor). "panel" = this step has one, "empty" = it
    *  doesn't, so the instructions take the whole rail. */
   activityRail?: "panel" | "empty";
+  /** Always-visible chip row under the step tracker (Quiz Master: the 📓
+   *  Mistake Log chip). Undefined = nothing rendered, rail unchanged. */
+  railHeader?: React.ReactNode;
   /** Machine lessons off the canvas: no live preview, the step list fills the rail. */
   railIdle?: boolean;
 }) {
@@ -120,6 +124,7 @@ export function CodeLabSidebar({
         <div className="shrink-0">
           <StepTracker tasks={lesson.tasks} currentTaskId={currentTask?.id} completed={completed} onSelectTask={onSelectTask} pinnedOpen={railIdle} />
         </div>
+        {railHeader && <div className="shrink-0 px-4 pt-2 flex justify-end" style={{ position: "relative", zIndex: 30 }}>{railHeader}</div>}
 
         {/* 2 — THIS STEP (scrolls if long; always-visible scrollbar).
             min-h floor: on short viewports the pinned band below used to swallow

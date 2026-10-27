@@ -102,6 +102,9 @@ import { getCassette } from "@/lib/agent/cassettes";
 import { devCassette } from "@/lib/agent/devFixtures";
 import { agentGate, cardById, hashText, isQuizMasterLesson, labFor, milestoneKey, precheckFor, questionSource, runBlock, stepsLeftToShip, type AgentPanelKind, type AgentRunRecord } from "@/lib/agent/quizMasterLab";
 import { AgentCheckWorkspace, AgentLabPanel } from "@/components/workspace/AgentLabPanel";
+import { QuizPreview } from "@/components/workspace/QuizPreview";
+import { LastReplies, MistakeLogChip } from "@/components/workspace/MistakeLog";
+import { QUIZ_FILE, quizRecord, type ReplySource } from "@/lib/agent/quizPreview";
 import { AgentSession } from "@/lib/agent/session";
 import { installAgentRuntime, uninstallAgentRuntime } from "@/lib/agent/runtime";
 import { shouldPersist } from "@/lib/runOutputs";
@@ -1244,6 +1247,18 @@ export function ProjectWorkspacePage() {
         if (plain) entries.push({ kind: "info", text: `💡 ${plain}`, ts: Date.now() });
       }
 
+      // Quiz Master: the quiz preview shows what THIS Run wrote to quiz.json,
+      // labelled with where the words came from (recording, fixture, none).
+      if (isQuizMasterLesson(projectId)) {
+        const qf = result.newFiles.find((f) => f.name === QUIZ_FILE);
+        if (qf) {
+          const trace = agentSession?.trace ?? [];
+          const src: ReplySource = !trace.length ? "none" : trace.some((e) => e.source === "fixture") ? "fixture" : "recorded";
+          const rec = quizRecord(new TextDecoder().decode(qf.bytes), activeTab.id, src);
+          useStore.getState().agentLabUpdate(projectId, (l) => ({ ...l, quiz: rec }));
+        }
+      }
+
       // Save new files as outputs
       for (const f of result.newFiles) {
         const dataUrl = uint8ToDataUrl(f.bytes, f.mimeType);
@@ -2133,6 +2148,13 @@ export function ProjectWorkspacePage() {
       ?? lesson.tasks.find((t) => t.id === project?.currentTaskId && (t as { agentPanel?: string }).agentPanel))
     : undefined;
   const qmPanelKind = (qmPanelTask as { agentPanel?: AgentPanelKind } | undefined)?.agentPanel;
+  // The rest of the Quiz Master rail: the quiz preview (what the child's code
+  // wrote to quiz.json) and the latest Run's replies, each loggable.
+  const qmRailTaskId = qmLesson ? (lesson?.tasks.some((t) => t.id === activeTabId) ? activeTabId : project?.currentTaskId) : undefined;
+  const qmHasQuiz = qmLesson && !!project?.agentLab?.quiz;
+  const qmRepliesOk = qmPanelKind !== "check" && qmPanelKind !== "debug";
+  const qmHasReplies = qmLesson && qmRepliesOk && !!project?.agentLab?.runs?.some((r) => r.taskId === qmRailTaskId && r.replies.length > 0);
+  const qmRailActive = (!!qmPanelKind && !!qmLabCfg) || qmHasQuiz || qmHasReplies;
   const qmCodeTabOpen = qmLesson && !!lesson?.tasks.some((t) => t.id === activeTabId);
   const qmConsoleVisible = qmCodeTabOpen;
   const qmCheckMode = qmCodeTabOpen && qmPanelKind === "check" && activeTabId === qmPanelTask?.id;
@@ -3380,7 +3402,8 @@ export function ProjectWorkspacePage() {
           // Machine lessons: nothing live off the BlockLab canvas, so the rail
           // shows the whole-lesson step list there, like every other rail.
           railIdle={!!lesson.pyMachine && !(isPyBlocksStep && activeTabId === PSEUDO_TAB.applab)}
-          activityRail={qmLesson ? (qmPanelKind ? "panel" : "empty") : undefined}
+          activityRail={qmLesson ? (qmRailActive ? "panel" : "empty") : undefined}
+          railHeader={qmLesson ? <MistakeLogChip projectId={projectId} /> : undefined}
           previewSlot={
             lesson.runtime === "web" ? (
               <PhonePreview ref={phonePreviewRef} onMessage={appendPreviewMsg} storageKey={projectId} explainReload={explainReload} />
@@ -3393,21 +3416,29 @@ export function ProjectWorkspacePage() {
               // (cards, prediction, results, investigation). The console lives
               // under the editor, and the check step's reading/verdict work lives
               // in the main area (qmCheckMode).
-              qmPanelKind && qmPanelTask && qmLabCfg ? (
+              qmRailActive ? (
                 <div
-                  key={qmPanelTask.id /* per step: fresh local panel state AND scroll back to the top */}
+                  key={(qmPanelTask?.id ?? qmRailTaskId) /* per step: fresh local panel state AND scroll back to the top */}
                   className="mt-1 flex-1 min-h-0 overflow-y-auto"
                   style={{ background: "#faf9fe", borderRadius: 12, border: "1px solid #e6e3f0" }}
                 >
-                  <AgentLabPanel
-                    projectId={projectId}
-                    taskId={qmPanelTask.id}
-                    kind={qmPanelKind}
-                    lab={qmLabCfg}
-                    onAccepted={qmOnAccepted}
-                    onNext={qmOnNext}
-                    checkInMain
-                  />
+                  {qmPanelKind && qmPanelTask && qmLabCfg && (
+                    <AgentLabPanel
+                      projectId={projectId}
+                      taskId={qmPanelTask.id}
+                      kind={qmPanelKind}
+                      lab={qmLabCfg}
+                      onAccepted={qmOnAccepted}
+                      onNext={qmOnNext}
+                      checkInMain
+                    />
+                  )}
+                  {(qmHasQuiz || qmHasReplies) && (
+                    <div className="px-2 pb-2">
+                      <QuizPreview projectId={projectId} />
+                      {qmHasReplies && qmRailTaskId && <LastReplies projectId={projectId} taskId={qmRailTaskId} />}
+                    </div>
+                  )}
                 </div>
               ) : <></>
             ) : lesson.outputInRail ? (
