@@ -65,8 +65,9 @@ const ENROLMENT = {
     // rail title, because truncation is a fact about the screen either way.
     oneNamePerStep: false,
     terms: {
-      "cassette": "agent-l1-full-command",
-      "hallucination": "agent-l1-full-command",
+      // L1 (rebuilt 2026-10-27) teaches one word: prompt. It no longer says
+      // "cassette" or "hallucination" to a child.
+      "prompt": "agent-l1-full-command",
       "tool call": "agent-l4-give-it-hands",
       "guardrail": "agent-l7-guardrails",
       "blast radius": "agent-l7-guardrails",

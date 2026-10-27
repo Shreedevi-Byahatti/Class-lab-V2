@@ -3,56 +3,57 @@
     "id": "agent-l1-full-command",
     "tasks": [
       {
-        "id": "meet-quiz-master",
+        "id": "qm1-meet",
         "conceptIds": [
           "ai-engineering"
         ]
       },
       {
-        "id": "first-request",
+        "id": "qm1-guess-first",
         "conceptIds": [
           "ai-engineering"
         ]
       },
       {
-        "id": "ask-again",
+        "id": "qm1-first-prompt",
         "conceptIds": [
           "ai-engineering"
         ]
       },
       {
-        "id": "two-answers-paper",
+        "id": "qm1-ask-again",
         "conceptIds": [
           "ai-engineering"
         ]
       },
       {
-        "id": "request-check",
+        "id": "qm1-quick-check",
         "conceptIds": [
           "ai-engineering"
         ]
       },
       {
-        "id": "is-it-true",
-        "conceptIds": [
-          "ai-engineering"
-        ]
-      },
-      {
-        "id": "request-never-left",
-        "conceptIds": [
-          "ai-engineering"
-        ]
-      },
-      {
-        "id": "check-it-quiz",
+        "id": "qm1-is-it-right",
         "conceptIds": [
           "ai-engineering",
           "hallucination-mitigation"
         ]
       },
       {
-        "id": "what-we-learned",
+        "id": "qm1-never-left",
+        "conceptIds": [
+          "ai-engineering"
+        ]
+      },
+      {
+        "id": "qm1-final-check",
+        "conceptIds": [
+          "ai-engineering",
+          "hallucination-mitigation"
+        ]
+      },
+      {
+        "id": "qm1-what-we-learned",
         "conceptIds": [
           "ai-engineering"
         ]

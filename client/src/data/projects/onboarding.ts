@@ -192,13 +192,13 @@ const TTM: Onboarding = {
   ctaLabel: "Switch it on",
 };
 
-// Quiz Master (Grades 6-8, M7 L1). Mission is the CTA; art is placeholder until
-// the style sample is approved (spec §10).
+// Quiz Master (Grades 6-8, M7 L1 "Ask It Anything"). Mission is the CTA; painted
+// US art (Ms. Carter), 2026-10-27.
 const AGENT_L1: Onboarding = {
   slides: AGENT_L1_SLIDES,
   chips: AGENT_L1_CHIPS,
   titleEmoji: "",
-  kicker: "Today: ask an AI from your code, then find out whether to trust it",
+  kicker: "Today: your code talks to an AI. Can you trust what it says?",
   storyLabel: "Quiz Master",
   ctaLabel: "Start",
 };

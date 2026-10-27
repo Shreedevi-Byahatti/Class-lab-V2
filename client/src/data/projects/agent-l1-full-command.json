@@ -1,8 +1,9 @@
 {
   "id": "agent-l1-full-command",
   "status": "published",
-  "title": "Ask It, Then Check It",
-  "subtitle": "Your code asks an AI a question. Then you find out whether to trust the answer before it goes into Friday's quiz.",
+  "title": "Ask It Anything",
+  "subtitle": "Your code talks to an AI for the first time. Then you find out if you can trust what it says.",
+  "thumbnail": "/demo/qm/m7-l1-thumb.webp",
   "ageBand": "6-8",
   "estimatedMinutes": 45,
   "sidebarMode": "codeLab",
@@ -10,14 +11,14 @@
   "outputInRail": true,
   "outcomes": {
     "skills": [
-      "Write and run a Python program that sends a request with await ai.ask(...)",
-      "Say what repeated requests showed, varied or identical",
-      "Judge a claim against a source as supported, contradicted or not covered"
+      "Send a prompt from Python with await ai.ask and print the reply",
+      "Send the same prompt three times in a loop and compare the replies",
+      "Check an AI reply against a chapter: right, wrong, or the book doesn't say"
     ],
     "concepts": [
-      "A request from your code",
-      "Finished is not the same as true",
-      "Checking a claim against a source"
+      "A prompt",
+      "The same prompt can give different replies",
+      "An AI doesn't warn you when it's wrong"
     ],
     "tools": [
       "Python",
@@ -27,308 +28,362 @@
   },
   "tasks": [
     {
-      "id": "meet-quiz-master",
+      "id": "qm1-meet",
       "title": "Meet Quiz Master",
       "stepType": "story",
       "whatYoullLearn": "What you will build over ten classes, and today's question",
       "estimatedMinutes": 3,
-      "conceptIds": ["ai-engineering"],
-      "instructions": "Read where Quiz Master is going, then today's question.",
+      "conceptIds": [
+        "ai-engineering"
+      ],
+      "instructions": "Read today's question, and see where Quiz Master is going.",
       "theory": {
         "title": "Meet Quiz Master",
-        "body": "Over ten classes you build an AI agent that writes a real weekly quiz.",
+        "body": "Over ten classes your code builds Quiz Master for Ms. Carter.",
         "beats": [
           {
             "type": "concept",
             "explainer": {
-              "term": "Where this is going",
-              "text": "Over the next ten classes you build an AI agent that writes a real weekly quiz. It starts today, with one question.",
-              "diagram": "qm-journey"
-            }
-          },
-          {
-            "type": "concept",
-            "explainer": {
               "term": "Today's question",
-              "text": "My program got an answer from an AI. **How do I know it's true?**"
+              "text": "**Can my code talk to an AI, and can I trust what it says?** Today is L1 on the map.",
+              "diagram": "qm-l1-map"
             },
-            "teacherNote": "Ask what they think before moving on; there is no right answer yet."
+            "teacherNote": "Ask for a guess on the question before moving on. There is no right answer yet."
           }
         ]
       }
     },
     {
-      "id": "first-request",
-      "title": "Your first request",
+      "id": "qm1-guess-first",
+      "title": "Guess first",
+      "stepType": "unplugged",
+      "whatYoullLearn": "Write a quiz question yourself, then guess what the AI will do",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "ai-engineering"
+      ],
+      "instructions": "Paper and a pen. Write one question, compare, then write your guess.",
+      "theory": {
+        "title": "Guess first",
+        "body": "You and your teacher each write a quiz question. Then guess what the AI will do.",
+        "beats": [
+          {
+            "type": "unplugged",
+            "explainer": {
+              "term": "One question each",
+              "text": "You and your teacher each write one quiz question about how plants make food.",
+              "points": [
+                "Don't show each other yet."
+              ],
+              "diagram": "qm-two-cards"
+            },
+            "teacherNote": "Write yours honestly and quickly. No paper? Each say it aloud."
+          },
+          {
+            "type": "unplugged",
+            "explainer": {
+              "term": "Same question?",
+              "text": "Read them aloud. Did you write the same one?",
+              "diagram": "qm-same-question"
+            }
+          },
+          {
+            "type": "unplugged",
+            "explainer": {
+              "term": "Your guess",
+              "text": "Write **same** or **different** on your paper. Keep it for later.",
+              "diagram": "qm-guess-box"
+            },
+            "teacherNote": "Running late? Say the guess aloud instead of writing it."
+          }
+        ]
+      }
+    },
+    {
+      "id": "qm1-first-prompt",
+      "title": "Your first prompt",
       "stepType": "guided",
-      "whatYoullLearn": "Send a request from Python with await, and print the reply",
-      "estimatedMinutes": 8,
-      "conceptIds": ["ai-engineering"],
+      "whatYoullLearn": "Send a prompt from Python with await, and print the reply",
+      "estimatedMinutes": 7,
+      "conceptIds": [
+        "ai-engineering"
+      ],
       "language": "python",
       "agentPanel": "request",
-      "teacherKey": { "teaches": "Code sends a request to an AI with await, then prints the reply." },
-      "instructions": "Live AI is off. Pick a question card in the panel, then Run. Asking your own question needs live AI; you can save one in the panel to try later.",
-      "starterCode": "from classlab import ai\n\nquestion = \"Which gas do leaves take in to make food? Answer in one sentence.\"\nanswer = await ai.ask(question)\nprint(\"Quiz Master:\", answer)\n",
-      "intendedSolution": "from classlab import ai\n\nquestion = \"Which gas do leaves take in to make food? Answer in one sentence.\"\nanswer = await ai.ask(question)\nprint(\"Quiz Master:\", answer)\n",
+      "teacherKey": {
+        "teaches": "Your code sends a prompt to an AI with await, and keeps the reply."
+      },
+      "instructions": "Tap a prompt card on the board. Add the await ai.ask line. Run. Then run the other card.",
+      "starterCode": "from classlab import ai\n\nprompt = \"\"\n# send the prompt and keep the reply in answer\n\nprint(\"Quiz Master:\", answer)\n",
+      "intendedSolution": "from classlab import ai\n\nprompt = \"Which gas do leaves take in to make food? Answer in one sentence.\"\nanswer = await ai.ask(prompt)\nprint(\"Quiz Master:\", answer)\n",
       "validator": "require_call:ask && stdout_regex:Quiz Master: (?!<coroutine)\\S",
-      "failHint": "Print the reply so it shows after \"Quiz Master:\", like print(\"Quiz Master:\", answer).",
-      "cta": { "action": "open-editor", "label": "Open first-request.py" },
+      "failHint": "Your line needs three parts: answer =, await, ai.ask(prompt).",
+      "cta": {
+        "action": "open-editor",
+        "label": "Open qm1-first-prompt.py"
+      },
       "theory": {
-        "title": "Your first request",
-        "body": "Your program sends a question to an AI service and keeps the reply in a variable.",
+        "title": "Your first prompt",
+        "body": "Your code sends words to an AI and keeps the reply.",
         "beats": [
           {
             "type": "concept",
             "explainer": {
-              "term": "A request from your code",
-              "text": "Your program sends a question to an AI service. The service sends back a reply. Your code keeps it in a variable, like any other value.",
-              "diagram": "qm-request-response"
+              "term": "A prompt",
+              "text": "Your code sends words to an AI. Those words are your **prompt**, like \"What do roots do?\"",
+              "diagram": "qm-prompt-flow"
             }
           },
           {
             "type": "concept",
             "explainer": {
-              "term": "await sends it and waits",
-              "text": "A request takes time. **await** tells Python to send it and wait for the reply. In our programs, leaving out await means the request is never sent.",
-              "diagram": "qm-await-sends"
-            }
-          },
-          {
-            "type": "example",
-            "explainer": {
-              "term": "Read it top to bottom",
-              "text": "Line 1 holds the question. Line 2 sends it and waits. Line 3 prints the reply.",
-              "diagram": "qm-annotated-first-program"
+              "term": "Send it with await",
+              "text": "In Python, `ai.ask` does nothing until you `await` it.",
+              "diagram": "qm-await-arrows"
             }
           },
           {
             "type": "concept",
             "explainer": {
               "term": "Your turn",
-              "text": "Run the program with a question card. Asking your own question needs live AI; you can save one now to try later."
-            },
-            "teacherNote": "Live AI is off in this build: cards replay recorded replies to their exact questions only."
-          }
-        ]
-      }
-    },
-    {
-      "id": "ask-again",
-      "title": "Ask it again",
-      "stepType": "practice",
-      "whatYoullLearn": "Ask the same question three times and compare what comes back",
-      "estimatedMinutes": 6,
-      "conceptIds": ["ai-engineering"],
-      "language": "python",
-      "agentPanel": "repeat",
-      "seedFromTask": ["first-request"],
-      "teacherKey": { "teaches": "The same request can come back worded differently, and a loop shows it." },
-      "instructions": "First make your prediction in the panel. Then make your program ask the same question three times, printing 1:, 2:, 3: before each reply. A for loop with range(1, 4) gives you 1, 2 and 3.",
-      "starterCode": "from classlab import ai\n\nquestion = \"Which gas do leaves take in to make food? Answer in one sentence.\"\nanswer = await ai.ask(question)\nprint(\"Quiz Master:\", answer)\n",
-      "intendedSolution": "from classlab import ai\n\nquestion = \"Which gas do leaves take in to make food? Answer in one sentence.\"\nfor i in range(1, 4):\n    answer = await ai.ask(question)\n    print(f\"{i}:\", answer)\n",
-      "validator": "require_construct:for && stdout_contains_all:1:,2:,3:",
-      "cta": { "action": "open-editor", "label": "Open ask-again.py" },
-      "theory": {
-        "title": "Ask it again",
-        "body": "Same question, three times. Predict first.",
-        "beats": [
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "Same question, three times",
-              "text": "Your step 2 program carries over. Predict in the panel first: will the three replies be the same? Then loop three times and compare."
-            },
-            "teacherNote": "Ask them to say their prediction out loud before running."
-          }
-        ]
-      }
-    },
-    {
-      "id": "two-answers-paper",
-      "title": "Two answers on paper",
-      "stepType": "unplugged",
-      "whatYoullLearn": "People answer the same question differently too; a source decides what it supports",
-      "estimatedMinutes": 5,
-      "conceptIds": ["ai-engineering"],
-      "instructions": "Paper and a pen. Write, swap, compare, check.",
-      "theory": {
-        "title": "Two answers on paper",
-        "body": "Write one sentence each, then compare and check against the excerpt.",
-        "beats": [
-          {
-            "type": "unplugged",
-            "explainer": {
-              "term": "On paper",
-              "text": "You need paper and a pen.",
+              "text": "Live AI is off today, so you use prompt cards.",
               "points": [
-                "Without looking at the excerpt, write one sentence: How do plants make food?",
-                "Your teacher writes one too, without showing you.",
-                "Swap and compare: same words? Same facts?",
-                "Check both against the excerpt on the next slide."
+                "Tap a prompt card on the board. It fills in your prompt line.",
+                "Write the line that sends it: answer = await ai.ask(prompt)",
+                "Run. Then tap the other card and Run again."
               ]
             },
-            "teacherNote": "Write your sentence honestly and quickly; don't aim to be wrong."
-          },
-          {
-            "type": "unplugged",
-            "explainer": {
-              "term": "The source",
-              "text": "Check both sentences against this excerpt. Which sentence backs each fact?",
-              "diagram": "qm-source-sheet"
-            },
-            "teacherNote": "This is the same excerpt the check step uses; print it if the class works on paper."
-          },
-          {
-            "type": "example",
-            "explainer": {
-              "term": "For example",
-              "text": "Two different sentences can both be supported by the same source.",
-              "diagram": "qm-paper-example"
-            }
-          },
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "What this shows, and what it doesn't",
-              "text": "Two people, one question, two different answers, and both can be right in different words. The AI isn't remembering like you do. It builds its reply piece by piece, with some randomness. That is why its replies can differ."
-            }
+            "teacherNote": "Live AI is off in this build. Each card replays a real recorded reply to its exact words only."
           }
         ]
       }
     },
     {
-      "id": "request-check",
-      "title": "Request check",
+      "id": "qm1-ask-again",
+      "title": "Ask it again",
+      "stepType": "practice",
+      "whatYoullLearn": "Send the same prompt three times and compare the questions",
+      "estimatedMinutes": 9,
+      "conceptIds": [
+        "ai-engineering"
+      ],
+      "language": "python",
+      "agentPanel": "repeat",
+      "teacherKey": {
+        "teaches": "The same prompt can give a different question each time. A loop shows it."
+      },
+      "instructions": "Tap your guess on the board. Loop 3 times, sending the same prompt. Print 1:, 2:, 3: before each reply.",
+      "starterCode": "from classlab import ai\n\nprompt = \"Write one surprising quiz question about how plants make food. Just the question, under 20 words.\"\n# send it 3 times, and print 1:, 2:, 3: before each reply\n",
+      "intendedSolution": "from classlab import ai\n\nprompt = \"Write one surprising quiz question about how plants make food. Just the question, under 20 words.\"\nfor i in range(1, 4):\n    answer = await ai.ask(prompt)\n    print(f\"{i}:\", answer)\n",
+      "validator": "require_construct:for && require_call:ask && stdout_regex:1\\s*[:.][\\s\\S]*2\\s*[:.][\\s\\S]*3\\s*[:.]",
+      "failHint": "for i in range(1, 4): gives you 1, 2 and 3. Print each number before its reply.",
+      "cta": {
+        "action": "open-editor",
+        "label": "Open qm1-ask-again.py"
+      },
+      "theory": {
+        "title": "Ask it again",
+        "body": "Same prompt, three times. Guess first.",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Same prompt, three times",
+              "text": "Will the three questions match?",
+              "diagram": "qm-three-unknowns"
+            }
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Your turn",
+              "text": "Guess first, then loop.",
+              "points": [
+                "Tap the guess you wrote on paper. Run waits for it.",
+                "Loop 3 times. Send the same prompt each time.",
+                "Pick one question as card 1. Then quiz your teacher with it."
+              ]
+            },
+            "teacherNote": "When a child reads you card 1, try to answer it. Getting one wrong is fine, and they enjoy it."
+          }
+        ]
+      }
+    },
+    {
+      "id": "qm1-quick-check",
+      "title": "Quick check",
       "stepType": "checkpoint",
-      "whatYoullLearn": "Check what you know about requests and repeated replies",
+      "whatYoullLearn": "Check what you know about prompts and replies",
       "estimatedMinutes": 3,
-      "conceptIds": ["ai-engineering"],
-      "teacherKey": { "teaches": "Checks await, varying replies, and that only a source can settle a claim." },
+      "conceptIds": [
+        "ai-engineering"
+      ],
+      "teacherKey": {
+        "teaches": "Same prompt, different replies is normal; a prompt is the words your code sends."
+      },
       "instructions": "Answer all three.",
       "theory": {
-        "title": "Request check",
+        "title": "Quick check",
         "body": "Three questions.",
         "beats": [
           {
             "type": "question",
-            "caption": "Riya wrote `answer = ai.ask(q)` with no `await`. What happened to her request?",
-            "reveal": "Without await the AI function never runs, so no request is sent.",
+            "caption": "You send the same prompt three times. What do you most likely get?",
+            "reveal": "There's some chance in how each reply is written, so it can differ.",
             "options": [
-              { "label": "It was sent, and the reply was saved in answer", "correct": false, "feedback": "Without await nothing is sent, so there is no reply to save.", "misconception": "treats await as optional decoration" },
-              { "label": "It was never sent: the AI function didn't run", "correct": true, "feedback": "Right. Without await, nothing is asked. Step 7 shows what a program like this prints." },
-              { "label": "It was sent, but the reply came back late", "correct": false, "feedback": "Nothing was sent, so nothing could be late.", "misconception": "thinks the request starts without await" }
+              {
+                "label": "The same reply three times",
+                "correct": false,
+                "feedback": "A calculator has no chance in it. The AI does.",
+                "misconception": "expects the AI to work like a calculator"
+              },
+              {
+                "label": "Three different replies",
+                "correct": true,
+                "feedback": "Right. There's some chance in how each reply is written, so it can differ."
+              },
+              {
+                "label": "An error after the first one",
+                "correct": false,
+                "feedback": "Sending it again is fine. Nothing breaks.",
+                "misconception": "thinks repeating a prompt breaks it"
+              }
             ]
           },
           {
             "type": "question",
-            "caption": "You run the same prompt three times and get three different sentences. What does that show?",
-            "reveal": "Replies are built with some randomness, so the same prompt can come back worded differently.",
+            "caption": "What is a prompt?",
+            "reveal": "Your prompt is the words your code sends to the AI.",
             "options": [
-              { "label": "The AI service is broken right now", "correct": false, "feedback": "Different wording alone does not show a service fault.", "misconception": "treats variation as failure" },
-              { "label": "Your loop changed the prompt each time", "correct": false, "feedback": "Your loop sends the same question each time.", "misconception": "blames the loop" },
-              { "label": "Replies can vary for the same prompt", "correct": true, "feedback": "Right. Replies are built with some randomness." }
+              {
+                "label": "The reply the AI sends back",
+                "correct": false,
+                "feedback": "That's the reply. The prompt is what you sent.",
+                "misconception": "mixes up prompt and reply"
+              },
+              {
+                "label": "The Python file that you run",
+                "correct": false,
+                "feedback": "The file holds your prompt. The prompt is the words.",
+                "misconception": "mixes up prompt and program"
+              },
+              {
+                "label": "The words your code sends",
+                "correct": true,
+                "feedback": "Right. Your prompt is what you ask."
+              }
             ]
           },
           {
             "type": "question",
-            "caption": "A weather bot asks an AI the same question twice and gets \"sunny\", then \"cloudy\". Best next step?",
-            "reveal": "Neither order nor a vote makes a reply true. A trusted source can settle it.",
+            "caption": "Jada and her teacher sent the same prompt and got different questions. What does that tell you?",
+            "reveal": "Same prompt, different replies is normal.",
             "options": [
-              { "label": "Check both against a real weather source", "correct": true, "feedback": "Right. A trusted source can settle it." },
-              { "label": "Keep the first reply because it came first", "correct": false, "feedback": "Order doesn't make a reply true.", "misconception": "trusts the first answer" },
-              { "label": "Ask a third time and take the majority", "correct": false, "feedback": "A vote among replies isn't evidence about the weather.", "misconception": "treats agreement as truth" }
+              {
+                "label": "Both worked; replies can vary",
+                "correct": true,
+                "feedback": "Right. Same prompt, different replies is normal."
+              },
+              {
+                "label": "One of them typed it wrong",
+                "correct": false,
+                "feedback": "Same prompt in, and still different out. Nothing was typed wrong.",
+                "misconception": "blames a typo"
+              },
+              {
+                "label": "The teacher's AI is a better one",
+                "correct": false,
+                "feedback": "It's the same AI. Its replies just vary.",
+                "misconception": "thinks there are better and worse copies"
+              }
             ]
           }
         ]
       }
     },
     {
-      "id": "is-it-true",
-      "title": "Is it true?",
+      "id": "qm1-is-it-right",
+      "title": "Is it right?",
       "stepType": "guided",
-      "whatYoullLearn": "Judge a claim as supported, contradicted or not covered, with evidence",
-      "estimatedMinutes": 8,
-      "conceptIds": ["ai-engineering"],
+      "whatYoullLearn": "Check an AI reply against your chapter, and show the sentence",
+      "estimatedMinutes": 7,
+      "conceptIds": [
+        "ai-engineering",
+        "hallucination-mitigation"
+      ],
       "language": "python",
       "agentPanel": "check",
-      "seedFromTask": ["first-request"],
-      "teacherKey": { "teaches": "A finished reply is a claim: judge it against a source and point to evidence." },
-      "instructions": "Pick a question card in the panel and run your program. Then check the highlighted claim against the excerpt: choose a verdict and show your evidence.",
-      "starterCode": "from classlab import ai\n\nquestion = \"Which gas do leaves take in to make food? Answer in one sentence.\"\nanswer = await ai.ask(question)\nprint(\"Quiz Master:\", answer)\n",
-      "intendedSolution": "from classlab import ai\n\nquestion = \"Which gas do leaves take in to make food? Answer in one sentence.\"\nanswer = await ai.ask(question)\nprint(\"Quiz Master:\", answer)\n",
-      "validator": "require_call:ask",
-      "cta": { "action": "open-editor", "label": "Open is-it-true.py" },
+      "teacherKey": {
+        "teaches": "A reply that prints with no error can still be wrong. Check it against the book."
+      },
+      "instructions": "Send the prompt and print the reply. Then on the board: is it right? Tap the sentence that shows it.",
+      "starterCode": "from classlab import ai\n\nprompt = \"How many raw materials do leaves combine to make sugar? Answer with a number, then name them.\"\n# send it, then print the reply after \"Quiz Master:\"\n",
+      "intendedSolution": "from classlab import ai\n\nprompt = \"How many raw materials do leaves combine to make sugar? Answer with a number, then name them.\"\nanswer = await ai.ask(prompt)\nprint(\"Quiz Master:\", answer)\n",
+      "validator": "require_call:ask && stdout_regex:Quiz Master: (?!<coroutine)\\S",
+      "failHint": "Send it with answer = await ai.ask(prompt), then print(\"Quiz Master:\", answer).",
+      "cta": {
+        "action": "open-editor",
+        "label": "Open qm1-is-it-right.py"
+      },
       "theory": {
-        "title": "Is it true?",
-        "body": "Finished is not the same as true. Check claims against a source.",
+        "title": "Is it right?",
+        "body": "Test what Quiz Master knows before it writes Friday's quiz.",
         "beats": [
           {
             "type": "story",
             "image": "/demo/qm/m7-l1-s.webp",
             "imageFit": "contain",
             "imageBg": "#2b2a22",
-            "imageDescription": "Mrs. Iyer at her desk, textbook open on the left and a laptop answer card on the right, looking from one to the other.",
-            "caption": "Quiz Master found an answer for Friday's quiz.",
-            "say": "Before it goes in: is it true?"
+            "imageDescription": "Ms. Carter in her science classroom, chin on hand, looking at a laptop showing a question mark beside an open textbook.",
+            "caption": "Before Quiz Master writes Friday's quiz, test what it knows.",
+            "say": "Your chapter is on the board. It is the one Ms. Carter teaches from."
           },
           {
             "type": "concept",
             "explainer": {
-              "term": "Finished is not the same as true",
-              "text": "Your program finished without reporting an error. That tells you the program ran. It does **not** tell you the reply is **true**. A wrong fact prints just as smoothly as a right one. When an AI states something false as if it were fact, people call it a **hallucination**.",
-              "diagram": "qm-finished-not-true"
-            }
-          },
-          {
-            "type": "example",
-            "explainer": {
-              "term": "Three verdicts",
-              "text": "Check a claim against a source, then point to your evidence.",
-              "points": [
-                "Supported: the source backs the claim.",
-                "Contradicted: the source says something that conflicts with it.",
-                "Not covered: the source doesn't give enough to decide. That doesn't mean false."
-              ],
-              "diagram": "qm-three-routes",
-              "layout": "wide"
-            },
-            "teacherNote": "If their claim is supported, praise the check, not a catch."
-          },
-          {
-            "type": "example",
-            "explainer": {
-              "term": "Careful cases",
-              "text": "Different words can still be **supported**. Mentioning the topic isn't enough to settle a claim.",
-              "diagram": "qm-careful-cases",
-              "layout": "wide"
+              "term": "Will it warn you?",
+              "text": "Your code prints whatever the AI says back.",
+              "diagram": "qm-reply-unknown"
             }
           },
           {
             "type": "concept",
             "explainer": {
               "term": "Your turn",
-              "text": "Pick a question card and run it. Then check the highlighted claim against your excerpt."
-            }
+              "text": "Send the prompt. Then check the reply on the board.",
+              "points": [
+                "Right, Wrong, or The book doesn't say?",
+                "Tap the sentence in your chapter that shows it."
+              ]
+            },
+            "teacherNote": "Let them read the whole chapter. If one says the AI is right, ask them to find the sentence."
           }
         ]
       }
     },
     {
-      "id": "request-never-left",
+      "id": "qm1-never-left",
       "title": "The request never left",
       "stepType": "debug",
-      "whatYoullLearn": "Diagnose and repair a missing await in a practice program",
+      "whatYoullLearn": "Find and fix a missing await in a practice program",
       "estimatedMinutes": 5,
-      "conceptIds": ["ai-engineering"],
+      "conceptIds": [
+        "ai-engineering"
+      ],
       "language": "python",
       "agentPanel": "debug",
-      "teacherKey": { "teaches": "Without await the AI function never runs: no request, zero calls, a warning." },
-      "instructions": "Practice program, not your code. Run it, read what it prints and the warning, answer the panel's question, then fix it and run again.",
-      "starterCode": "from classlab import ai\n\nquestion = \"What is released into the air during photosynthesis? Answer in one sentence.\"\nanswer = ai.ask(question)\nprint(\"Quiz Master:\", answer)\n",
-      "intendedSolution": "from classlab import ai\n\nquestion = \"What is released into the air during photosynthesis? Answer in one sentence.\"\nanswer = await ai.ask(question)\nprint(\"Quiz Master:\", answer)\n",
+      "teacherKey": {
+        "teaches": "Without await, ai.ask never runs: nothing is sent and Python warns \"never awaited\"."
+      },
+      "instructions": "Practice program, not your code. Run it as it is. Answer the board's question. Then fix it and run.",
+      "starterCode": "# Practice program. This isn't your code.\nfrom classlab import ai\n\nprompt = \"What do roots take in from the soil to help a plant make food? Answer in one sentence.\"\nanswer = ai.ask(prompt)\nprint(\"Quiz Master:\", answer)\n",
+      "intendedSolution": "# Practice program. This isn't your code.\nfrom classlab import ai\n\nprompt = \"What do roots take in from the soil to help a plant make food? Answer in one sentence.\"\nanswer = await ai.ask(prompt)\nprint(\"Quiz Master:\", answer)\n",
       "validator": "require_call:ask && stdout_regex:Quiz Master: (?!<coroutine)\\S",
-      "failHint": "\"Quiz Master:\" still isn't followed by a real reply. Read the warning and the calls counter, then fix the program.",
-      "cta": { "action": "open-editor", "label": "Open request-never-left.py" },
+      "failHint": "\"Quiz Master:\" still has no real reply after it. Read the warning, then fix the line that sends the prompt.",
+      "cta": {
+        "action": "open-editor",
+        "label": "Open qm1-never-left.py"
+      },
       "theory": {
         "title": "The request never left",
         "body": "A practice program prints something odd. Find out why, then fix it.",
@@ -336,112 +391,196 @@
           {
             "type": "concept",
             "explainer": {
-              "term": "Something odd",
-              "text": "This practice program isn't your code. It prints something strange instead of a reply. Run it, read the output and the warning, then find out why and fix it."
+              "term": "Something's off",
+              "text": "This practice program isn't yours. Run it and see what happens.",
+              "diagram": "qm-debug-program"
             }
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Your turn",
+              "text": "Run it first, as it is.",
+              "points": [
+                "Read what it prints, and Python's warning.",
+                "Answer the question on the board.",
+                "Then fix it and Run again."
+              ]
+            },
+            "teacherNote": "Adding await before the first Run is refused on purpose. Seeing it fail is the step."
           }
         ]
       }
     },
     {
-      "id": "check-it-quiz",
-      "title": "Check-it quiz",
+      "id": "qm1-final-check",
+      "title": "Final check",
       "stepType": "checkpoint",
-      "whatYoullLearn": "Check what you know about finished vs true and the three verdicts",
+      "whatYoullLearn": "Check what you know about prompts, replies and checking",
       "estimatedMinutes": 4,
-      "conceptIds": ["ai-engineering", "hallucination-mitigation"],
-      "teacherKey": { "teaches": "Checks finished versus true, the three verdicts, and what a recording can answer." },
+      "conceptIds": [
+        "ai-engineering",
+        "hallucination-mitigation"
+      ],
+      "teacherKey": {
+        "teaches": "No error is not the same as true; check the AI against a source you trust."
+      },
       "instructions": "Answer all five.",
       "theory": {
-        "title": "Check-it quiz",
+        "title": "Final check",
         "body": "Five questions.",
         "beats": [
           {
             "type": "question",
-            "caption": "Your program printed \"Plants take in oxygen to make food\" with no error. What does \"no error\" tell you?",
-            "reveal": "An error report is about the program running, not about whether the reply's facts are true.",
+            "caption": "Your program printed an AI reply with no error. What does that tell you?",
+            "reveal": "No error only means the code ran. The fact is still unchecked.",
             "options": [
-              { "label": "The fact in the reply is correct", "correct": false, "feedback": "Errors are about the program, not the facts.", "misconception": "equates running with truth" },
-              { "label": "The program ran; the fact is unchecked", "correct": true, "feedback": "Right. No error means the program ran, not that the fact is true." },
-              { "label": "The AI checked the fact before replying", "correct": false, "feedback": "Nothing in your program checked it.", "misconception": "assumes the AI self-checks" }
+              {
+                "label": "The fact in the reply is correct",
+                "correct": false,
+                "feedback": "A wrong fact prints with no error too.",
+                "misconception": "equates running with truth"
+              },
+              {
+                "label": "The code ran; the fact is unchecked",
+                "correct": true,
+                "feedback": "Right. No error only means the code ran."
+              },
+              {
+                "label": "The AI checked the fact before replying",
+                "correct": false,
+                "feedback": "It doesn't check its own facts, and it won't warn you.",
+                "misconception": "assumes the AI checks itself"
+              }
             ]
           },
           {
             "type": "question",
-            "caption": "Excerpt sentence: \"Leaves take in carbon dioxide from the air through tiny pores called stomata.\" Claim: \"Plants absorb CO₂ through little holes in their leaves.\" Verdict?",
-            "reveal": "Same fact, different words: the sentence backs the claim, so it is supported.",
+            "caption": "Quiz Master wrote: plants give out carbon dioxide while making food. Your textbook says oxygen. What do you do?",
+            "reveal": "For Ms. Carter's quiz, the book is the source.",
             "options": [
-              { "label": "Not covered by the excerpt", "correct": false, "feedback": "The sentence settles it, in other words.", "misconception": "requires matching words" },
-              { "label": "Contradicted by the excerpt", "correct": false, "feedback": "Different words aren't a conflict.", "misconception": "treats paraphrase as conflict" },
-              { "label": "Supported by the excerpt", "correct": true, "feedback": "Right: the same fact in different words." }
+              {
+                "label": "Keep the book's fact and log it",
+                "correct": true,
+                "feedback": "Right. For Ms. Carter's quiz, the book is the source."
+              },
+              {
+                "label": "Trust the AI; it has read more",
+                "correct": false,
+                "feedback": "It has read a lot, and it was still wrong here.",
+                "misconception": "trusts the AI over the source"
+              },
+              {
+                "label": "Ask it \"are you sure?\" and believe it",
+                "correct": false,
+                "feedback": "That's just another reply. It can be wrong too.",
+                "misconception": "treats a second reply as a check"
+              }
             ]
           },
           {
             "type": "question",
-            "caption": "Claim: \"Plants also give out carbon dioxide at night.\" The excerpt never mentions night. Verdict?",
-            "reveal": "No sentence settles it either way, so it is not covered. It may still be true.",
+            "caption": "A prompt gave Ms. Carter a great question. She runs the same prompt on Friday. What should she expect?",
+            "reveal": "The same prompt can give a different reply.",
             "options": [
-              { "label": "Contradicted, so the claim is false", "correct": false, "feedback": "No sentence conflicts with it about night.", "misconception": "treats absence as falsehood" },
-              { "label": "Not covered; it may still be true", "correct": true, "feedback": "Right. This source can't settle it." },
-              { "label": "Supported, since nothing disagrees", "correct": false, "feedback": "Silence isn't support.", "misconception": "treats silence as support" }
+              {
+                "label": "The same great question, word for word",
+                "correct": false,
+                "feedback": "Replies vary, even for the same prompt.",
+                "misconception": "expects the same reply every time"
+              },
+              {
+                "label": "An error, since it already ran once",
+                "correct": false,
+                "feedback": "Running it again is fine. It just answers differently.",
+                "misconception": "thinks a prompt can only run once"
+              },
+              {
+                "label": "Probably a different question",
+                "correct": true,
+                "feedback": "Right. The same prompt can give a different reply."
+              }
             ]
           },
           {
             "type": "question",
-            "caption": "Live AI is off. You change card 1's question to your own words and press Run. What should the practice do?",
-            "reveal": "A recording only answers the exact question it was captured for, so the honest answer is: no recording exists for yours.",
+            "caption": "Your code printed something odd and no reply. Python warned \"never awaited\". What's missing?",
+            "reveal": "In Python, nothing is sent until you await it.",
             "options": [
-              { "label": "Say no recording exists for your question", "correct": true, "feedback": "Right. Anything else would pretend a recording answers your question." },
-              { "label": "Show card 1's recorded reply anyway", "correct": false, "feedback": "That reply was never an answer to your words.", "misconception": "treats a recording as responsive" },
-              { "label": "Show the closest recorded reply it has", "correct": false, "feedback": "Close isn't the same question.", "misconception": "accepts near-matches" }
+              {
+                "label": "A print of the reply",
+                "correct": false,
+                "feedback": "It printed. There was no reply to print.",
+                "misconception": "blames the print"
+              },
+              {
+                "label": "await before ai.ask",
+                "correct": true,
+                "feedback": "Right. In Python, nothing is sent until you await it."
+              },
+              {
+                "label": "A longer prompt",
+                "correct": false,
+                "feedback": "The prompt was fine. It was never sent.",
+                "misconception": "blames the prompt"
+              }
             ]
           },
           {
             "type": "question",
-            "caption": "A homework helper shows AI answers straight to students. Which addition most improves trust in its facts?",
-            "reveal": "Checking against a trusted source tests the claim; a prompt only asks and polish only changes style.",
+            "caption": "A sports app asks an AI for a player's score and shows it right away. What should it add?",
+            "reveal": "Check the AI against a source you trust.",
             "options": [
-              { "label": "A prompt asking it to be accurate", "correct": false, "feedback": "A prompt asks; it doesn't check.", "misconception": "trusts a prompt rule" },
-              { "label": "A check against a trusted source", "correct": true, "feedback": "Right. A person or code compares the claim with the source." },
-              { "label": "A second AI that polishes the wording", "correct": false, "feedback": "Polish changes style, not truth.", "misconception": "confuses fluency with accuracy" }
+              {
+                "label": "Nothing; it showed no error",
+                "correct": false,
+                "feedback": "No error doesn't mean the score is right.",
+                "misconception": "equates no error with correct"
+              },
+              {
+                "label": "Ask twice and keep the longer reply",
+                "correct": false,
+                "feedback": "Longer isn't truer. Both could be wrong.",
+                "misconception": "confuses length with accuracy"
+              },
+              {
+                "label": "A check against the real box score",
+                "correct": true,
+                "feedback": "Right. Check the AI against a source you trust."
+              }
             ]
           }
         ]
       }
     },
     {
-      "id": "what-we-learned",
+      "id": "qm1-what-we-learned",
       "title": "What we learned",
       "stepType": "celebrate",
       "whatYoullLearn": "What you did today, from your own work",
       "estimatedMinutes": 3,
-      "conceptIds": ["ai-engineering"],
+      "conceptIds": [
+        "ai-engineering"
+      ],
       "instructions": "Look back at what you did, then finish.",
       "theory": {
         "title": "What we learned",
-        "body": "Your code can ask. Trust comes from checking against a source.",
+        "body": "Your code can talk to an AI. Trust comes from checking.",
         "beats": [
           {
             "type": "story",
             "image": "/demo/qm/m7-l1-r.webp",
             "imageFit": "contain",
-            "imageBg": "#22302b",
-            "imageDescription": "Mrs. Iyer reading the learner's Check Log on a laptop, a slight smile.",
-            "caption": "An answer needs evidence before Friday’s quiz.",
-            "say": "Your Check Log shows the reasoning."
-          },
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "Can my code ask, and can I trust the answer?",
-              "text": "Your code can ask. Trust comes from checking against a source."
-            }
+            "imageBg": "#1c2433",
+            "imageDescription": "The student at a laptop in the evening, one question card on the screen, looking pleased.",
+            "caption": "Quiz Master wrote its first question.",
+            "say": "Can my code talk to an AI, and can I trust what it says? It talks. Trust comes from checking."
           },
           {
             "type": "recap",
             "explainer": {
-              "term": "What you did today",
-              "text": "From your own work in this lesson.",
+              "term": "It talks. Trust comes from checking.",
+              "text": "From your own work today.",
               "diagram": "qm-l1-recap"
             }
           },
@@ -449,7 +588,8 @@
             "type": "cliffhanger",
             "explainer": {
               "term": "Next time",
-              "text": "Mrs. Iyer reads your first question and says: \"Fine, but it isn't what Friday needs.\" What does she actually need from a quiz?"
+              "text": "Next time you show Ms. Carter your card 1. Guess first: what will she say?",
+              "diagram": "qm-next-time"
             }
           }
         ]

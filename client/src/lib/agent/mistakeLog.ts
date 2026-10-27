@@ -36,6 +36,8 @@ export type MistakeEntry = {
   statusLessonId?: string;
   /** Where the output came from: a recording, a dev fixture, or a live reply. */
   replySource: "recorded" | "fixture" | "live";
+  /** A labelled example the child checked (the AI was right on their own run). */
+  example?: boolean;
 };
 
 export const MAX_OUTPUT = 400;
@@ -76,6 +78,7 @@ export function addMistake(
     kind: e.kind,
     status: "still",
     replySource: e.replySource,
+    ...(e.example ? { example: true } : {}),
   };
   return [...list, entry].slice(-MAX_ENTRIES);
 }

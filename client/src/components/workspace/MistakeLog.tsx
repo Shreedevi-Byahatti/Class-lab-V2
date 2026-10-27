@@ -117,7 +117,7 @@ export function LastReplies({ projectId, taskId }: { projectId: string; taskId: 
 }
 
 /** The always-visible header chip, and the whole log behind it. */
-export function MistakeLogChip({ projectId }: { projectId: string }) {
+export function MistakeLogChip({ projectId, allowStatus = true }: { projectId: string; allowStatus?: boolean }) {
   const projects = useStore((s) => s.projects);
   const update = useStore((s) => s.agentLabUpdate);
   const log = useMemo(() => mergeLogs(Object.values(projects).map((p) => p?.agentLab?.mistakes)), [projects]);
@@ -147,7 +147,7 @@ export function MistakeLogChip({ projectId }: { projectId: string }) {
             <b style={{ fontSize: 13, color: INK }}>Mistake Log</b>
             <button type="button" onClick={() => setOpen(false)} style={{ fontSize: 12, color: MUTED }}>Close</button>
           </div>
-          {!log.length && <div style={{ fontSize: 12.5, color: MUTED }}>Nothing yet. When Quiz Master gets something wrong, add it here with one tap.</div>}
+          {!log.length && <div style={{ fontSize: 12.5, color: MUTED }}>Nothing yet. When you catch Quiz Master being wrong, it goes here.</div>}
           {log.map((e) => (
             <div key={`${e.lessonId}/${e.id}`} data-testid="qm-mistake-entry" style={{ borderTop: `1px solid ${LINE}`, padding: "8px 0" }}>
               <div style={{ display: "flex", justifyContent: "space-between", gap: 6, fontSize: 12 }}>
@@ -155,10 +155,12 @@ export function MistakeLogChip({ projectId }: { projectId: string }) {
                 <span style={{ color: MUTED }}>{lessonLabel(e.lessonId) ?? ""}</span>
               </div>
               <div style={{ fontSize: 12.5, color: INK, fontFamily: "ui-monospace, monospace", whiteSpace: "pre-wrap", margin: "4px 0", maxHeight: 64, overflow: "auto" }}>{e.output}</div>
-              <div style={{ fontSize: 11, color: MUTED, marginBottom: 4 }}>{SOURCE_NOTE[e.replySource]}</div>
+              <div style={{ fontSize: 11, color: MUTED, marginBottom: 4 }}>{SOURCE_NOTE[e.replySource]}{e.example ? " · an example you checked" : ""}</div>
               <div style={{ display: "flex", alignItems: "center", gap: 4, flexWrap: "wrap" }}>
                 <span data-testid="qm-mistake-status" style={{ fontSize: 12, fontWeight: 700, color: INK, marginRight: 4 }}>{statusLine(e, lessonLabel)}</span>
-                {(["still", "fixed", "caught"] as MistakeStatus[]).filter((s) => s !== e.status).map((s) => (
+                {/* Status changes need proof from a later lesson (a fix or a code
+                    check); where none exists yet, the status is shown, not set. */}
+                {allowStatus && (["still", "fixed", "caught"] as MistakeStatus[]).filter((s) => s !== e.status).map((s) => (
                   <button key={s} type="button" data-testid={`qm-mistake-set-${s}`} onClick={() => setStatus(e.lessonId, e.id, s)} style={{ fontSize: 11.5, border: `1px solid ${LINE}`, borderRadius: 999, padding: "1px 8px", color: INK, background: "#fff" }}>
                     {STATUS_ICON[s]} {STATUS_LABEL[s]}
                   </button>

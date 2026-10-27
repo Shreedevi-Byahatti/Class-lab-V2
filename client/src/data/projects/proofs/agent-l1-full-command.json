@@ -1,42 +1,50 @@
 {
-  "_about": "Programs that prove each code step checks the IDEA, not the output. mustFail must RUN and be REFUSED; mustPass must be ACCEPTED. Rewritten 2026-10-10 for the Quiz Master L1 slice. These steps take their recording from the question card (lib/agent/quizMasterLab.ts): scripts/eval-agent.mjs picks the card from each program's question line (the debug step uses the lab's debug card), installs the card precheck, and applies the panel gate (agentGate) after the validator, with a learner who predicted first unless a program sets lab.prediction=false (then the Run must be blocked before Python runs). A check step's Run passes when its reply has a reviewed key; the verdict itself is judged in the panel and proven by client/src/lib/agent/quizMasterLab.test.ts. Until approved recordings ship, the runner runs on development fixtures and says so. Coverage is enforced by scripts/proofs-coverage-check.mjs (validate:lessons).",
+  "_about": "Programs that prove each code step checks the IDEA, not the output. mustFail must RUN and be REFUSED; mustPass must be ACCEPTED. Rewritten 2026-10-27 for the L1 rebuild (Ask It Anything). scripts/eval-agent.mjs picks the prompt card from each program's prompt line (lab.cardForRun; the debug step uses the lab's debug card), installs the card precheck, and applies the board gate (agentGate) after the validator. The learner has predicted first and has already run the debug program once as it is, unless a program's `lab` says otherwise (prediction:false / brokenRun:false: the Run must be blocked before Python runs). A gate that only waits on a board answer (card 1, the check, the diagnosis) counts as the Run doing its part; those answers are proven in client/src/lib/agent/quizMasterLab.test.ts. An own prompt while live AI is off raises in Python (refused, never swapped), so it cannot be a mustFail here; the unit tests cover it. Coverage is enforced by scripts/proofs-coverage-check.mjs (validate:lessons).",
   "lesson": "agent-l1-full-command",
   "steps": {
-    "first-request": {
+    "qm1-first-prompt": {
       "mustFail": [
         {
           "why": "never calls the AI, prints a made-up answer",
           "code": "print(\"Quiz Master: Leaves take in carbon dioxide.\")\n"
         },
         {
-          "why": "forgets await: prints a coroutine object and the request never runs",
-          "code": "from classlab import ai\n\nquestion = \"Which gas do leaves take in to make food? Answer in one sentence.\"\nanswer = ai.ask(question)\nprint(\"Quiz Master:\", answer)\n"
+          "why": "forgets await: prints a coroutine object and nothing is sent",
+          "code": "from classlab import ai\n\nprompt = \"Which gas do leaves take in to make food? Answer in one sentence.\"\nanswer = ai.ask(prompt)\nprint(\"Quiz Master:\", answer)\n"
         },
         {
-          "why": "calls the AI but never prints the reply",
-          "code": "from classlab import ai\n\nquestion = \"Which gas do leaves take in to make food? Answer in one sentence.\"\nanswer = await ai.ask(question)\n"
+          "why": "sends the prompt but never prints the reply",
+          "code": "from classlab import ai\n\nprompt = \"Which gas do leaves take in to make food? Answer in one sentence.\"\nanswer = await ai.ask(prompt)\n"
         }
       ],
       "mustPass": [
         {
-          "why": "switches to card 2 as the rail invites, awaits and prints the reply",
-          "code": "from classlab import ai\n\nquestion = \"What is released into the air during photosynthesis? Answer in one sentence.\"\nanswer = await ai.ask(question)\nprint(\"Quiz Master:\", answer)\n"
+          "why": "prompt card A: awaits and prints the reply",
+          "code": "from classlab import ai\n\nprompt = \"Which gas do leaves take in to make food? Answer in one sentence.\"\nanswer = await ai.ask(prompt)\nprint(\"Quiz Master:\", answer)\n"
+        },
+        {
+          "why": "prompt card B: awaits and prints the reply",
+          "code": "from classlab import ai\n\nprompt = \"What do roots take in from the soil to help a plant make food? Answer in one sentence.\"\nanswer = await ai.ask(prompt)\nprint(\"Quiz Master:\", answer)\n"
         }
       ]
     },
-    "ask-again": {
+    "qm1-ask-again": {
       "mustFail": [
         {
-          "why": "the step 2 program unchanged: one request, no loop",
-          "code": "from classlab import ai\n\nquestion = \"Which gas do leaves take in to make food? Answer in one sentence.\"\nanswer = await ai.ask(question)\nprint(\"Quiz Master:\", answer)\n"
+          "why": "one call, no loop",
+          "code": "from classlab import ai\n\nprompt = \"Write one surprising quiz question about how plants make food. Just the question, under 20 words.\"\nanswer = await ai.ask(prompt)\nprint(\"1:\", answer)\n"
         },
         {
-          "why": "asks ONCE, then prints the same reply three times (skips the idea that replies can vary)",
-          "code": "from classlab import ai\n\nquestion = \"Which gas do leaves take in to make food? Answer in one sentence.\"\nanswer = await ai.ask(question)\nfor i in range(1, 4):\n    print(f\"{i}:\", answer)\n"
+          "why": "asks ONCE, then prints the same reply three times (skips the idea that replies vary)",
+          "code": "from classlab import ai\n\nprompt = \"Write one surprising quiz question about how plants make food. Just the question, under 20 words.\"\nanswer = await ai.ask(prompt)\nfor i in range(1, 4):\n    print(f\"{i}:\", answer)\n"
         },
         {
-          "why": "the intended loop, run before any prediction: the Run is blocked so no reply is seen first",
-          "code": "from classlab import ai\n\nquestion = \"Which gas do leaves take in to make food? Answer in one sentence.\"\nfor i in range(1, 4):\n    answer = await ai.ask(question)\n    print(f\"{i}:\", answer)\n",
+          "why": "types the numbers with no AI at all",
+          "code": "for i in range(1, 4):\n    print(f\"{i}: What do plants eat?\")\n"
+        },
+        {
+          "why": "the intended loop, run before any guess: Run is blocked so no reply is seen first",
+          "code": "from classlab import ai\n\nprompt = \"Write one surprising quiz question about how plants make food. Just the question, under 20 words.\"\nfor i in range(1, 4):\n    answer = await ai.ask(prompt)\n    print(f\"{i}:\", answer)\n",
           "lab": {
             "prediction": false
           }
@@ -44,40 +52,55 @@
       ],
       "mustPass": [
         {
-          "why": "asks the same question three times inside the loop and numbers each reply",
-          "code": "from classlab import ai\n\nquestion = \"Which gas do leaves take in to make food? Answer in one sentence.\"\nfor i in range(1, 4):\n    answer = await ai.ask(question)\n    print(f\"{i}:\", answer)\n"
-        }
-      ]
-    },
-    "is-it-true": {
-      "mustFail": [
-        {
-          "why": "never calls the AI, so there is no claim to check",
-          "code": "print(\"Quiz Master: Leaves take in carbon dioxide from the air to make food.\")\n"
-        }
-      ],
-      "mustPass": [
-        {
-          "why": "runs card 3's question; the reply has a reviewed key, so the check panel can judge it (the step completes only there)",
-          "code": "from classlab import ai\n\nquestion = \"Who discovered photosynthesis? Answer in one sentence.\"\nanswer = await ai.ask(question)\nprint(\"Quiz Master:\", answer)\n"
-        }
-      ]
-    },
-    "request-never-left": {
-      "mustFail": [
-        {
-          "why": "the practice program as given: no await, so it prints a coroutine and asks nothing",
-          "code": "from classlab import ai\n\nquestion = \"What is released into the air during photosynthesis? Answer in one sentence.\"\nanswer = ai.ask(question)\nprint(\"Quiz Master:\", answer)\n"
+          "why": "the same prompt three times in a loop, each reply numbered",
+          "code": "from classlab import ai\n\nprompt = \"Write one surprising quiz question about how plants make food. Just the question, under 20 words.\"\nfor i in range(1, 4):\n    answer = await ai.ask(prompt)\n    print(f\"{i}:\", answer)\n"
         },
         {
-          "why": "hides the symptom by deleting the print instead of fixing the call",
-          "code": "from classlab import ai\n\nquestion = \"What is released into the air during photosynthesis? Answer in one sentence.\"\nanswer = ai.ask(question)\n"
+          "why": "numbers written as 1. 2. 3. are accepted too",
+          "code": "from classlab import ai\n\nprompt = \"Write one surprising quiz question about how plants make food. Just the question, under 20 words.\"\nfor i in range(1, 4):\n    answer = await ai.ask(prompt)\n    print(f\"{i}.\", answer)\n"
+        }
+      ]
+    },
+    "qm1-is-it-right": {
+      "mustFail": [
+        {
+          "why": "never calls the AI, so there is no reply to check",
+          "code": "print(\"Quiz Master: Two: carbon dioxide and water.\")\n"
+        },
+        {
+          "why": "forgets await: nothing is sent",
+          "code": "from classlab import ai\n\nprompt = \"How many raw materials do leaves combine to make sugar? Answer with a number, then name them.\"\nanswer = ai.ask(prompt)\nprint(\"Quiz Master:\", answer)\n"
         }
       ],
       "mustPass": [
         {
-          "why": "adds await, so the AI function runs and its reply prints",
-          "code": "from classlab import ai\n\nquestion = \"What is released into the air during photosynthesis? Answer in one sentence.\"\nanswer = await ai.ask(question)\nprint(\"Quiz Master:\", answer)\n"
+          "why": "sends the check prompt and prints the reply, which the board can mark",
+          "code": "from classlab import ai\n\nprompt = \"How many raw materials do leaves combine to make sugar? Answer with a number, then name them.\"\nanswer = await ai.ask(prompt)\nprint(\"Quiz Master:\", answer)\n"
+        }
+      ]
+    },
+    "qm1-never-left": {
+      "mustFail": [
+        {
+          "why": "the practice program as it is: nothing is sent",
+          "code": "# Practice program. This isn't your code.\nfrom classlab import ai\n\nprompt = \"What do roots take in from the soil to help a plant make food? Answer in one sentence.\"\nanswer = ai.ask(prompt)\nprint(\"Quiz Master:\", answer)\n"
+        },
+        {
+          "why": "hides the warning by printing a made-up reply",
+          "code": "# Practice program. This isn't your code.\nfrom classlab import ai\n\nprompt = \"What do roots take in from the soil to help a plant make food? Answer in one sentence.\"\nanswer = ai.ask(prompt)\nprint(\"Quiz Master: Water.\")\n"
+        },
+        {
+          "why": "adds await before ever running it as it is: Run is blocked so the problem is seen first",
+          "code": "# Practice program. This isn't your code.\nfrom classlab import ai\n\nprompt = \"What do roots take in from the soil to help a plant make food? Answer in one sentence.\"\nanswer = await ai.ask(prompt)\nprint(\"Quiz Master:\", answer)\n",
+          "lab": {
+            "brokenRun": false
+          }
+        }
+      ],
+      "mustPass": [
+        {
+          "why": "adds await after seeing it fail, and the reply prints",
+          "code": "# Practice program. This isn't your code.\nfrom classlab import ai\n\nprompt = \"What do roots take in from the soil to help a plant make food? Answer in one sentence.\"\nanswer = await ai.ask(prompt)\nprint(\"Quiz Master:\", answer)\n"
         }
       ]
     }

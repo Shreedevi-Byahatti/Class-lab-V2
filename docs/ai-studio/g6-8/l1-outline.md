@@ -7,7 +7,7 @@ classroom, implementation). Follows the signed-off spec (`redesign-quiz-master.m
 **Suneet's decisions used here (2026-10-27):** Science only for now · US-focused (Ms. Carter, American middle school,
 American art) · AI spend cap $2 (staging has its own key) · fal art approved.
 
-**Changes from the signed-off spec, for Suneet to confirm** (marked ◆ below):
+**Changes from the signed-off spec: all four CONFIRMED by Suneet 2026-10-27** (marked ◆ below):
 1. ◆ **No chapter choice and no paste box in L1.** Science only, so the chapter is shown, not picked. Pasting your
    own notes is L5's piece ("Give It Your Textbook"); in L1 it had no trap, no textbook line and no recordings.
 2. ◆ **The teacher moment is "quiz your teacher with your card 1"**, not "the teacher runs the same prompt". A

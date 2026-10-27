@@ -14,13 +14,13 @@
  "lessons": [
   {
    "n": 1,
-   "title": "Ask It, Then Check It",
-   "concept": "An AI reply is a claim to check",
-   "summary": "Your code sends a request to an AI and prints the reply. Ask again and the wording can change. Then check one claim against a science excerpt before it goes into Friday's quiz.",
+   "title": "Ask It Anything",
+   "concept": "An AI doesn't warn you when it's wrong",
+   "summary": "Your code sends a prompt to an AI and prints the reply. Send the same prompt three times and the questions change. Then check a reply against your science chapter: it can be wrong with no warning.",
    "objectives": [
-    "Send a request to an AI from Python and print the reply",
-    "Show that the same request can come back worded differently",
-    "Check a claim against a source: supported, contradicted or not covered"
+    "Send a prompt to an AI from Python and print the reply",
+    "Show that the same prompt can give different replies",
+    "Check a reply against a chapter: right, wrong, or the book doesn't say"
    ],
    "status": "open",
    "projectId": "agent-l1-full-command"

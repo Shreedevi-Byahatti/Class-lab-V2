@@ -239,23 +239,31 @@ function L1Recap({ projectId }: { projectId?: string }) {
   const lab = labFor(projectId ?? "agent-l1-full-command");
   if (!lab) return null;
   const r = composeRecap(state, lab);
+  // Sized to fit one slide at 1024x768 with the heading in view: the long
+  // prompt is clamped to three lines, and the slide caption carries the rest.
+  const clamp = { display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical" as const, overflow: "hidden" };
   const row = (title: string, evidence: string) => (
-    <Card style={{ flex: "1 1 150px", minWidth: 0 }}>
-      <div style={{ fontWeight: 800, fontSize: 13.5, color: INK }}>{title}</div>
-      <div style={{ fontSize: 12.5, color: SUB, marginTop: 4 }}>{evidence}</div>
+    <Card style={{ flex: "1 1 150px", minWidth: 0, padding: "8px 10px" }}>
+      <div style={{ fontWeight: 800, fontSize: 13, color: INK }}>{title}</div>
+      <div title={evidence} style={{ fontSize: 12, color: SUB, marginTop: 3, ...clamp }}>{evidence}</div>
     </Card>
   );
   return (
     <Wrap w={600}>
-      <div style={{ fontSize: 11.5, color: SUB }}>Filled in only from the steps you finished.</div>
+      <Card bg="#fffbeb" border="#fde68a" style={{ padding: "8px 12px" }}>
+        <div style={{ fontSize: 11, fontWeight: 800, color: "#92400e", marginBottom: 2 }}>Quiz Master's first question</div>
+        <div data-testid="qm-recap-card1" style={{ fontSize: 14, fontWeight: 700, color: r.card1 ? INK : SUB }}>
+          {r.card1 ? r.card1.text : r.finishLine}
+        </div>
+      </Card>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-        {row("Request from Python", r.firstRun)}
-        {row("Repeated request", r.repeat)}
-        {row("Source check", r.check)}
+        {row("Your prompt", r.prompt)}
+        {row("Same prompt, again", r.repeat)}
+        {row("Caught", r.caught)}
       </div>
-      <Card bg="#f5f3ff" border="#ddd6fe">
+      <Card bg="#f5f3ff" border="#ddd6fe" style={{ padding: "8px 12px" }}>
         <div style={{ fontSize: 11, fontWeight: 800, color: "#4c1d95", marginBottom: 2 }}>Tell someone at home</div>
-        <div data-testid="qm-parent-line" style={{ fontSize: 13, color: r.parentLine ? INK : SUB }}>
+        <div data-testid="qm-parent-line" style={{ fontSize: 12.5, color: r.parentLine ? INK : SUB }}>
           {r.parentLine || "Nothing to tell yet. This fills in from the steps you finish."}
         </div>
       </Card>
@@ -415,7 +423,275 @@ function L2Recap({ projectId }: { projectId?: string }) {
   );
 }
 
+/* ---------- M7 L1 rebuild ("Ask It Anything") figures ---------- */
+
+const MONO = "ui-monospace, SFMono-Regular, Menlo, monospace";
+
+function Tiny({ children, color = SUB, bold = false }: { children: ReactNode; color?: string; bold?: boolean }) {
+  return <div style={{ fontSize: 12, fontWeight: bold ? 800 : 600, color, lineHeight: 1.25 }}>{children}</div>;
+}
+
+/** A blank question card: a label, two empty lines and a "?" mark. */
+function BlankCard({ label, color }: { label: string; color: string }) {
+  return (
+    <div style={{ flex: "1 1 0", minWidth: 0, background: "#fffdf6", border: `2px solid ${color}`, borderRadius: 12, padding: "10px 14px 14px", position: "relative", minHeight: 96 }}>
+      <div style={{ fontSize: 13, fontWeight: 800, color, marginBottom: 14 }}>{label}</div>
+      <div style={{ height: 2, background: "#d9d4c0", marginBottom: 16, width: "82%" }} />
+      <div style={{ height: 2, background: "#d9d4c0", width: "64%" }} />
+      <div style={{ position: "absolute", right: 14, bottom: 6, fontSize: 30, fontWeight: 900, color, lineHeight: 1 }}>?</div>
+    </div>
+  );
+}
+
+/* step 1 · where this is going */
+function L1Map() {
+  const stops: { k: string; t: string; on?: boolean; badge?: string }[] = [
+    { k: "L1", t: "talks to an AI", on: true },
+    { k: "L2", t: "learns the rules" },
+    { k: "L3", t: "game-ready" },
+    { k: "L4", t: "sharper asking" },
+    { k: "L5", t: "reads your book" },
+    { k: "L6", t: "copes with surprises" },
+    { k: "L7", t: "a whole quiz" },
+    { k: "L8", t: "safe rules" },
+    { k: "L9", t: "this week's quiz" },
+    { k: "L10", t: "hand it over", badge: "portfolio" },
+  ];
+  const row = (items: typeof stops) => (
+    <div style={{ display: "flex", alignItems: "flex-start" }}>
+      {items.map((s, i) => (
+        <div key={s.k} style={{ flex: 1, textAlign: "center", position: "relative" }}>
+          {i < items.length - 1 && <div style={{ position: "absolute", top: 15, left: "56%", width: "88%", height: 3, background: "#ddd6fe" }} />}
+          <div style={{ position: "relative", margin: "0 auto", width: 32, height: 32, borderRadius: 999, background: s.on ? YOU : "#fff", border: `3px solid ${YOU}`, boxShadow: s.on ? "0 0 0 4px #ede9fe" : "none", color: s.on ? "#fff" : YOU, fontSize: 11, fontWeight: 900, lineHeight: "26px" }}>{s.k}</div>
+          <div style={{ fontSize: 11.5, fontWeight: s.on ? 800 : 600, color: s.on ? INK : SUB, marginTop: 5, lineHeight: 1.2, padding: "0 2px" }}>{s.t}</div>
+          {s.on && <div style={{ fontSize: 10.5, fontWeight: 800, color: YOU, marginTop: 2 }}>today</div>}
+          {s.badge && <span style={{ display: "inline-block", marginTop: 3, fontSize: 10.5, fontWeight: 800, color: "#fff", background: AMBER, borderRadius: 999, padding: "1px 8px" }}>{s.badge}</span>}
+        </div>
+      ))}
+    </div>
+  );
+  return (
+    <Wrap w={600}>
+      <Card bg="#f0fdf4" border={OPEN_GREEN} style={{ textAlign: "center" }}>
+        <div style={{ fontSize: 11.5, fontWeight: 800, color: SUB, textTransform: "uppercase", letterSpacing: 0.6 }}>Life Science</div>
+        <div style={{ fontSize: 20, fontWeight: 900, color: INK }}>How plants make food</div>
+      </Card>
+      <Card style={{ display: "flex", flexDirection: "column", gap: 14, padding: "14px 10px" }}>
+        {row(stops.slice(0, 5))}
+        {row(stops.slice(5))}
+      </Card>
+    </Wrap>
+  );
+}
+
+/* step 2① · two blank cards */
+function TwoCards() {
+  return (
+    <Wrap w={560}>
+      <div style={{ display: "flex", gap: 14 }}>
+        <BlankCard label="you" color={YOU} />
+        <BlankCard label="your teacher" color={AI} />
+      </div>
+    </Wrap>
+  );
+}
+
+/* step 2② · same question? */
+function SameQuestion() {
+  return (
+    <Wrap w={560}>
+      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+        <BlankCard label="you" color={YOU} />
+        <div style={{ textAlign: "center", flexShrink: 0, width: 86 }}>
+          <div style={{ margin: "0 auto", width: 46, height: 46, borderRadius: 999, background: "#fff", border: `3px solid ${AMBER}`, color: AMBER, fontSize: 26, fontWeight: 900, lineHeight: "40px" }}>=</div>
+          <div style={{ fontSize: 12, fontWeight: 800, color: INK, marginTop: 4 }}>same question?</div>
+        </div>
+        <BlankCard label="your teacher" color={AI} />
+      </div>
+    </Wrap>
+  );
+}
+
+/* step 2③ · the guess sheet */
+function GuessBox() {
+  const tick = (t: string) => (
+    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+      <span style={{ display: "inline-block", width: 22, height: 22, border: `2px solid ${INK}`, borderRadius: 4, background: "#fff" }} />
+      <span style={{ fontSize: 15, fontWeight: 700, color: INK }}>{t}</span>
+    </div>
+  );
+  return (
+    <Wrap w={460}>
+      <div style={{ background: "#fffdf3", border: "1.5px solid #e8dfb8", borderRadius: 10, padding: "16px 18px", transform: "rotate(-0.5deg)" }}>
+        <div style={{ fontFamily: "'Comic Sans MS', 'Segoe Print', cursive", fontSize: 17, color: INK, marginBottom: 14 }}>Will the AI write the same question 3 times?</div>
+        <div style={{ display: "flex", gap: 34 }}>{tick("same")}{tick("different")}</div>
+      </div>
+    </Wrap>
+  );
+}
+
+/* step 3① · prompt flow */
+function PromptFlow() {
+  // One row at every slide width (it wrapped at 1024: the reply arrow pointed at
+  // nothing), so the pieces shrink rather than wrap.
+  const box = (label: ReactNode, color: string, sub?: string) => (
+    <div style={{ background: color, color: "#fff", borderRadius: 10, padding: "8px 8px", textAlign: "center", flex: "0 1 auto", minWidth: 0 }}>
+      <div style={{ fontWeight: 800, fontSize: 13, color: "#fff" }}>{label}</div>
+      {sub && <div style={{ fontSize: 11, color: "#fff", opacity: 0.92 }}>{sub}</div>}
+    </div>
+  );
+  const arrow = (t?: string) => (
+    <div style={{ textAlign: "center", color: SUB, fontSize: 11, fontWeight: 700, flex: "0 0 auto", minWidth: 26 }}>{t ?? " "}<div style={{ fontSize: 18, lineHeight: 1, color: SUB }}>→</div></div>
+  );
+  return (
+    <Wrap w={600}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 2, flexWrap: "nowrap" }}>
+        {box("your program", YOU)}
+        {arrow()}
+        <div style={{ background: "#fff", border: `2px solid ${YOU}`, borderRadius: 14, padding: "6px 8px", flex: "0 1 140px", minWidth: 0 }}>
+          <div style={{ fontSize: 11, fontWeight: 800, color: YOU }}>prompt</div>
+          <div style={{ fontSize: 12.5, color: INK }}>“What do roots do?”</div>
+        </div>
+        {arrow()}
+        {box("the AI", AI)}
+        {arrow("reply")}
+        {box(<span style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", color: "#fff" }}>answer</span>, YOU, "a variable")}
+      </div>
+    </Wrap>
+  );
+}
+
+/* step 3② · await */
+function AwaitArrows() {
+  const tag = (t: string, color: string) => (
+    <div style={{ flex: 1, textAlign: "center" }}>
+      <div style={{ fontSize: 18, lineHeight: 1, color }}>↑</div>
+      <div style={{ fontSize: 12.5, fontWeight: 800, color }}>{t}</div>
+    </div>
+  );
+  return (
+    <Wrap w={560}>
+      <Card style={{ padding: "14px 14px 10px" }}>
+        <div style={{ textAlign: "center", marginBottom: 6 }}>
+          <code style={{ fontFamily: MONO, fontSize: 17, color: INK }}>answer = await ai.ask(prompt)</code>
+        </div>
+        <div style={{ display: "flex" }}>
+          {tag("keeps the reply", YOU)}
+          {tag("waits", AMBER)}
+          {tag("sends", AI)}
+        </div>
+      </Card>
+      <Card bg="#fffbeb" border={AMBER}>
+        <div style={{ fontSize: 13, fontWeight: 700, color: INK }}>In Python, nothing is sent until you await it.</div>
+      </Card>
+    </Wrap>
+  );
+}
+
+/* step 4 · three unknowns */
+function ThreeUnknowns() {
+  return (
+    <Wrap w={560}>
+      <Card border={YOU} style={{ textAlign: "center" }}>
+        <Tiny color={YOU} bold>same prompt</Tiny>
+        <div style={{ fontSize: 13, color: INK, marginTop: 2 }}>sent 3 times</div>
+      </Card>
+      <div style={{ textAlign: "center", fontSize: 18, color: SUB, lineHeight: 1 }}>↓ ↓ ↓</div>
+      <div style={{ display: "flex", gap: 10 }}>
+        {["1:", "2:", "3:"].map((n) => (
+          <div key={n} style={{ flex: 1, background: "#f0fdfa", border: `2px dashed ${AI}`, borderRadius: 10, padding: "8px 12px", textAlign: "center" }}>
+            <div style={{ fontSize: 13, fontWeight: 800, color: INK, textAlign: "left" }}>{n}</div>
+            <div style={{ fontSize: 30, fontWeight: 900, color: AI, lineHeight: 1.1 }}>?</div>
+          </div>
+        ))}
+      </div>
+    </Wrap>
+  );
+}
+
+/* step 6 · reply unknown */
+function ReplyUnknown() {
+  return (
+    <Wrap w={560}>
+      <div style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
+        <div style={{ background: "#0f172a", borderRadius: 10, padding: "10px 16px", minWidth: 140, textAlign: "center" }}>
+          <div style={{ fontSize: 11, color: "#94a3b8", textAlign: "left" }}>reply</div>
+          <div style={{ fontSize: 34, fontWeight: 900, color: "#e2e8f0", lineHeight: 1.1 }}>?</div>
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", gap: 6, alignItems: "flex-start" }}>
+          <span style={{ fontSize: 12, fontWeight: 800, color: SUB, background: "#f1f5f9", border: "1.5px solid #cbd5e1", borderRadius: 999, padding: "2px 10px" }}>No error</span>
+          <div style={{ fontSize: 16, fontWeight: 800, color: INK }}>Will it warn you if it's wrong?</div>
+        </div>
+      </div>
+    </Wrap>
+  );
+}
+
+/* step 7 · the program with a bug (the missing await is deliberately not marked) */
+function DebugProgram() {
+  const lines = [
+    "from classlab import ai",
+    'prompt = "..."',
+    "answer = ai.ask(prompt)",
+    'print("Quiz Master:", answer)',
+  ];
+  return (
+    <Wrap w={560}>
+      <Card bg="#0f172a" border="#0f172a" style={{ color: "#e2e8f0", padding: "12px 14px" }}>
+        {lines.map((l, i) => (
+          <div key={i} style={{ display: "flex", gap: 10, alignItems: "baseline" }}>
+            <span style={{ color: "#94a3b8", fontSize: 12, width: 14 }}>{i + 1}</span>
+            <code style={{ fontFamily: MONO, fontSize: 13.5, color: "#e2e8f0" }}>{l}</code>
+          </div>
+        ))}
+      </Card>
+      <div style={{ display: "flex", alignItems: "stretch", gap: 10 }}>
+        <div style={{ alignSelf: "flex-start", background: OPEN_GREEN, color: "#fff", fontWeight: 800, fontSize: 13, borderRadius: 8, padding: "6px 16px" }}>▶ Run</div>
+        <div style={{ flex: 1, background: "#fff", border: "1.5px dashed #cbd5e1", borderRadius: 8, padding: "6px 10px", minHeight: 52 }}>
+          <Tiny>output</Tiny>
+        </div>
+      </div>
+    </Wrap>
+  );
+}
+
+/* step 9 · next time */
+function NextTime() {
+  return (
+    <Wrap w={520}>
+      <Card bg="#fdf6ec" border="#e7dcc0" style={{ padding: "14px 16px" }}>
+        <div style={{ display: "flex", alignItems: "flex-end", gap: 14 }}>
+          <div style={{ flex: "0 0 auto", width: 200 }}>
+            <div style={{ transform: "rotate(-3deg)", background: "#fffdf6", border: `2px solid ${YOU}`, borderRadius: 8, padding: "6px 10px", marginLeft: 30, marginBottom: -4, width: 110, position: "relative", zIndex: 1 }}>
+              <div style={{ fontSize: 10.5, fontWeight: 800, color: YOU }}>card 1</div>
+              <div style={{ height: 2, background: "#d9d4c0", margin: "6px 0" }} />
+              <div style={{ height: 2, background: "#d9d4c0", width: "60%" }} />
+            </div>
+            <div style={{ height: 14, background: "#b9855a", borderRadius: "6px 6px 0 0" }} />
+            <div style={{ display: "flex", justifyContent: "space-between", padding: "0 14px" }}>
+              <div style={{ width: 10, height: 34, background: "#8a5d3b" }} />
+              <div style={{ width: 10, height: 34, background: "#8a5d3b" }} />
+            </div>
+          </div>
+          <Tiny color={INK} bold>Ms. Carter's desk</Tiny>
+        </div>
+      </Card>
+      <div style={{ fontSize: 17, fontWeight: 800, color: INK, textAlign: "center" }}>What does Friday's quiz really need?</div>
+    </Wrap>
+  );
+}
+
 export const QUIZ_MASTER_DIAGRAMS: Record<string, ComponentType<{ projectId?: string }>> = {
+  "qm-l1-map": L1Map,
+  "qm-two-cards": TwoCards,
+  "qm-same-question": SameQuestion,
+  "qm-guess-box": GuessBox,
+  "qm-prompt-flow": PromptFlow,
+  "qm-await-arrows": AwaitArrows,
+  "qm-three-unknowns": ThreeUnknowns,
+  "qm-reply-unknown": ReplyUnknown,
+  "qm-debug-program": DebugProgram,
+  "qm-next-time": NextTime,
   "qm-journey": Journey,
   "qm-request-response": RequestResponse,
   "qm-await-sends": AwaitSends,

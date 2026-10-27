@@ -419,12 +419,13 @@ for (const st of [...RUN_AS_IS, ...FORCING]) {
     const { getCassette } = await import("/src/lib/agent/cassettes.ts");
     const cassette = cassetteId ? getCassette(cassetteId) : null;
     if (cassetteId && !cassette) return { __missing: cassetteId };
-    // Card-selected recordings (Quiz Master lab steps): the CARD picks the
-    // recording, exactly as ProjectWorkspacePage does — the program's question
-    // line selects the card, the debug step always uses the lab's debug card,
-    // the precheck refuses any other question, and the panel gate is applied
-    // on top of the validator. Development fixtures are used only when no
-    // shipped recording exists, and the step's line says so.
+    // Card-selected recordings (Quiz Master lab steps), exactly as
+    // ProjectWorkspacePage does: the program's `prompt = "..."` line picks the
+    // prompt card (lab.cardForRun; the debug step always uses the lab's debug
+    // card), the precheck refuses any other prompt, and the board gate is
+    // applied on top of the validator. A gate that is only waiting on a board
+    // answer (card 1, the check, the diagnosis: `pending`) counts as the Run
+    // doing its part; the board answers are proven in quizMasterLab.test.ts.
     const lab = agentPanel ? await import("/src/lib/agent/quizMasterLab.ts") : null;
     const labCfg = lab ? lab.labFor(lessonId) : null;
     if (agentPanel && !labCfg) return { __missing: `lab config for ${lessonId}` };
@@ -458,15 +459,19 @@ for (const st of [...RUN_AS_IS, ...FORCING]) {
       }
       let card = null, labState = null, stepCassette = cassette;
       if (labCfg) {
-        const m = /^question\s*=\s*"((?:[^"\\]|\\.)*)"/m.exec(code);
-        const src = m ? lab.questionSource(labCfg, JSON.parse(`"${m[1]}"`)) : null;
-        card = lab.cardById(labCfg, agentPanel === "debug" ? labCfg.debugCard : src?.kind === "card" ? src.cardId : undefined);
+        const m = /^(?:prompt|question)\s*=\s*"((?:[^"\\]|\\.)*)"/m.exec(code);
+        card = lab.cardForRun(labCfg, taskId, agentPanel, { prompt: m ? JSON.parse(`"${m[1]}"`) : undefined });
+        if (!card) { out.push({ label: p.label, ran: false, graded: false, message: `no prompt card for ${taskId}`, stdout: "", traceback: "" }); continue; }
         stepCassette = getCassette(card.cassette) ?? devCassette(card.cassette) ?? null;
         if (!stepCassette) { out.push({ label: p.label, ran: false, graded: false, message: `no recording for ${card.cassette}`, stdout: "", traceback: "" }); continue; }
         if (stepCassette.turns.some((t) => t.recorded?.source === "fixture")) usedFixture = true;
-        // A learner who predicted first, unless the program says otherwise.
-        labState = p.lab?.prediction === false ? {} : { prediction: "eval", predictionTs: Date.now() - 1 };
-        const block = lab.runBlock(agentPanel, labState);
+        // A learner who predicted first and (debug step) already ran the
+        // practice program once as it is, unless the program says otherwise.
+        labState = {
+          ...(p.lab?.prediction === false ? {} : { prediction: "same", predictionTs: Date.now() - 1 }),
+          ...(p.lab?.brokenRun === false ? {} : { runs: [{ id: "eval-broken", taskId, ts: Date.now() - 2, calls: 0, replies: [], prompts: [] }] }),
+        };
+        const block = lab.runBlock(agentPanel, labState, { taskId, code });
         if (block) { out.push({ label: p.label, ran: true, graded: false, message: `blocked before running: ${block}`, stdout: "", traceback: "" }); continue; }
       }
       const session = stepCassette ? new AgentSession({ mode: "replay", cassette: stepCassette, precheck: card ? lab.precheckFor(card) : undefined }) : null;
@@ -482,15 +487,14 @@ for (const st of [...RUN_AS_IS, ...FORCING]) {
           replies: session.trace.filter((e) => e.step.type === "text").map((e) => ({ turnId: e.turnId, source: e.source, text: e.step.text, hash: lab.hashText(e.step.text) })),
           calls: session.callCount, newModelRequests: 0, sawCoroutine: /<coroutine object/.test(run.stdout || ""),
         };
-        if (agentPanel === "check") {
-          // A check step completes in the panel, never on a Run; what a Run must
-          // deliver is a reply the panel can judge (a reviewed key).
+        if (agentPanel === "check" && rec.calls > 0) {
+          // A check step completes on the board; what a Run must deliver is a
+          // reply the board can mark (a reviewed key).
           const turnId = rec.replies[0]?.turnId;
-          if (!turnId || !card.keys[turnId]) verdict = { ok: false, message: "no reviewed key for this reply, so the check panel cannot judge it" };
-        } else {
-          const g = lab.agentGate(agentPanel, rec, labState);
-          if (!g.ok) verdict = { ok: false, message: `panel gate: ${g.message}` };
+          if (!turnId || !card.keys[turnId]) verdict = { ok: false, message: "no reviewed key for this reply, so the board cannot mark it" };
         }
+        const g = lab.agentGate(agentPanel, rec, labState);
+        if (verdict.ok && !g.ok && !g.pending) verdict = { ok: false, message: `board gate: ${g.message}` };
       }
       if (session) await uninstallAgentRuntime(py);
       out.push({ label: p.label, ran: run.ok, graded: verdict.ok, message: verdict.message || "", stdout: (run.stdout || "").slice(0, 300), traceback: (run.traceback || "").slice(-200) });

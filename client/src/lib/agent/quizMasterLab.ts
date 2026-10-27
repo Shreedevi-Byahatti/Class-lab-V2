@@ -1,50 +1,48 @@
 /**
- * Quiz Master (Grades 6-8, Module 7) — the M7 L1 "Ask It, Then Check It" lab.
+ * Quiz Master (Grades 6-8, Module 7) — the M7 L1 "Ask It Anything" lab.
  *
  * Pure TypeScript (no React, no Pyodide) so every rule the lesson depends on is
- * unit-tested in node: the card contract, provenance, the run gates, the three
- * evidence routes and the recap that is composed from saved evidence.
+ * unit-tested in node: which recording a step may replay, the run gates, the
+ * check judgment, the Mistake Log entry and the recap composed from saved work.
  *
- * Spec: docs/ai-studio/g6-8/outline/m7-l1-authoring-spec.md (v1.1).
+ * Spec: docs/ai-studio/g6-8/l1-outline.md (draft 2, approved 2026-10-27) and
+ * docs/ai-studio/g6-8/LESSON-RULES.md.
  *
- * Two honesty rules this file enforces:
- *  1. A recorded reply is only ever presented as the answer to the exact
- *     question it was captured for (precheck). The card picks the recording;
- *     prompt text never chooses a reply (cassette.ts rule R2).
- *  2. Keys judge only the captured reply they were written for (by turn id).
- *     A run whose turn has no key cannot be judged here.
+ * Honesty rules this file enforces:
+ *  1. A recorded reply is only ever presented as the answer to the exact prompt
+ *     it was captured for (precheck). With live AI off, a learner's own prompt
+ *     is refused, never swapped for a recording.
+ *  2. A reply is marked right or wrong only when we know the answer: a recorded
+ *     turn with a reviewed key, or (live) our fact check for that question.
+ *  3. Recap lines come only from saved evidence, with a version for each path.
  */
 
 import type { QuizRecord } from "./quizPreview";
-import { unionLog, type MistakeEntry } from "./mistakeLog";
+import { addMistake, unionLog, type MistakeEntry } from "./mistakeLog";
 
 export type Verdict = "supported" | "contradicted" | "not-covered";
 
 export type Excerpt = { id: string; version: string; title: string; sentences: string[] };
 
 export type ClaimKey = {
-  /** The claim the panel highlights (one claim per reply in this slice). */
-  claim: string;
   verdict: Verdict;
-  /** 1-based sentence numbers that settle a supported/contradicted claim. */
+  /** 1-based sentence numbers that settle a supported/contradicted reply. */
   sentences: number[];
-  /** Not covered only: claim words the excerpt does not settle. */
-  missing?: string[];
-  /** Plain words naming what the claim is about, for hint 1. */
+  /** Plain words naming what the reply is about, for the first hint. */
   topic: string;
-  /** Contradicted only: what the excerpt actually says. */
-  excerptSays?: string;
-  /** Not covered only: the missing information in words. */
-  missingInfo?: string;
+  /** Contradicted only: what the chapter actually says. */
+  bookSays?: string;
 };
 
 export type LabCard = {
   id: string;
   label: string;
-  /** The canonical question: exactly what the recording was captured for. */
+  /** The exact prompt the recording was captured for. */
   prompt: string;
   cassette: string;
-  /** Keys by recorded turn id. Only the turn step 6 judges (r1) has one. */
+  /** Steps (task ids) this card's recording may answer. */
+  steps: string[];
+  /** Keys by recorded turn id (check card only). */
   keys: Record<string, ClaimKey>;
 };
 
@@ -54,85 +52,80 @@ export type LabConfig = {
   cards: LabCard[];
   /** The card the debug step's practice program uses. */
   debugCard: string;
-  /** The starter program's question (equals card 1's question). */
-  starterPrompt: string;
+  /** Task ids, so the recap and gates read the right milestones. */
+  ids: { prompt: string; repeat: string; check: string; debug: string };
 };
 
+/** The chapter for M7 L1 (Science only, 2026-10-27). Written for US Grade 6-8
+ *  life science; sentences 7-9 settle the step-6 question (raw materials). */
 export const SCIENCE_EXCERPT_V1: Excerpt = {
-  id: "sci-nutrition-plants",
-  version: "1.0",
-  title: "How plants make food · ClassLab source v1.0",
+  id: "sci-plants-make-food",
+  version: "2.0",
+  title: "How plants make food",
   sentences: [
     "Green plants make their own food.",
     "This process is called photosynthesis.",
     "It happens mainly in the leaves.",
     "Leaves contain a green pigment called chlorophyll, which captures energy from sunlight.",
     "Leaves take in carbon dioxide from the air through tiny pores called stomata.",
-    "Roots absorb water from the soil, and the stem carries it up to the leaves.",
-    "Using the energy of sunlight, leaves combine carbon dioxide and water to make glucose, a kind of sugar.",
+    "Roots take in water from the soil, and the stem carries it up to the leaves.",
+    "Carbon dioxide and water are the two raw materials.",
+    "Using the energy of sunlight, leaves combine these two raw materials to make glucose, a kind of sugar.",
+    "Sunlight is not a raw material. It gives the energy.",
     "Oxygen is released into the air during this process.",
-    "Some of the glucose is stored in the plant as starch.",
-    "Parasitic plants such as Cuscuta take ready-made food from a host plant.",
   ],
 };
 
-const SUFFIX = " Answer in one sentence.";
+export const LOOP_PROMPT = "Write one surprising quiz question about how plants make food. Just the question, under 20 words.";
+export const CHECK_PROMPT = "How many raw materials do leaves combine to make sugar? Answer with a number, then name them.";
 
-/**
- * Keys below were reviewed against the exact nine OpenAI captures (2026-10-10)
- * and ClassLab source v1.0. Card 2 was correct in all three captures: no
- * mistake was manufactured. See the recording and subject review handoff.
- */
+const RAW_KEY: ClaimKey = {
+  verdict: "contradicted",
+  sentences: [7, 8, 9],
+  topic: "how many raw materials leaves combine",
+  bookSays: "there are two raw materials, carbon dioxide and water, and sunlight gives the energy",
+};
+
+/** Recordings: real gpt-4o-mini captures on the lesson system prompt (US),
+ *  scripts/record-qm-l1.mjs, 2026-10-27. Every check reply counted sunlight as
+ *  a raw material (20 of 20 in the probe), so each recorded turn is keyed. */
 export const M7_L1_LAB: LabConfig = {
   lessonId: "agent-l1-full-command",
   excerpt: SCIENCE_EXCERPT_V1,
-  starterPrompt: "Which gas do leaves take in to make food?" + SUFFIX,
-  debugCard: "card-2",
+  debugCard: "roots",
+  ids: { prompt: "qm1-first-prompt", repeat: "qm1-ask-again", check: "qm1-is-it-right", debug: "qm1-never-left" },
   cards: [
     {
-      id: "card-1",
-      label: "Card 1",
-      prompt: "Which gas do leaves take in to make food?" + SUFFIX,
-      cassette: "qm-l1-card-1",
-      keys: {
-        "c1-r1": {
-          claim: "Leaves take in carbon dioxide gas to make food during the process of photosynthesis.",
-          verdict: "supported",
-          sentences: [5, 7],
-          topic: "the gas leaves take in",
-        },
-      },
+      id: "gas",
+      label: "Prompt card A",
+      prompt: "Which gas do leaves take in to make food? Answer in one sentence.",
+      cassette: "qm1-prompt-gas",
+      steps: ["qm1-first-prompt"],
+      keys: {},
     },
     {
-      id: "card-2",
-      label: "Card 2",
-      prompt: "What is released into the air during photosynthesis?" + SUFFIX,
-      cassette: "qm-l1-card-2",
-      keys: {
-        "c2-r1": {
-          claim: "Oxygen is released into the air during photosynthesis.",
-          verdict: "supported",
-          sentences: [8],
-          topic: "what is released into the air",
-          excerptSays: "oxygen is released",
-        },
-      },
+      id: "roots",
+      label: "Prompt card B",
+      prompt: "What do roots take in from the soil to help a plant make food? Answer in one sentence.",
+      cassette: "qm1-prompt-roots",
+      steps: ["qm1-first-prompt", "qm1-never-left"],
+      keys: {},
     },
     {
-      id: "card-3",
-      label: "Card 3",
-      prompt: "Who discovered photosynthesis?" + SUFFIX,
-      cassette: "qm-l1-card-3",
-      keys: {
-        "c3-r1": {
-          claim: "Jan Ingenhousz is often credited with demonstrating that plants produce oxygen during photosynthesis in the late 18th century.",
-          verdict: "not-covered",
-          sentences: [],
-          missing: ["Jan", "Ingenhousz", "credited", "18th", "century"],
-          topic: "who discovered photosynthesis",
-          missingInfo: "who discovered photosynthesis, or when",
-        },
-      },
+      id: "loop",
+      label: "The step 4 prompt",
+      prompt: LOOP_PROMPT,
+      cassette: "qm1-loop",
+      steps: ["qm1-ask-again"],
+      keys: {},
+    },
+    {
+      id: "check",
+      label: "The step 6 question",
+      prompt: CHECK_PROMPT,
+      cassette: "qm1-check",
+      steps: ["qm1-is-it-right"],
+      keys: { "qm1-check-r1": RAW_KEY, "qm1-check-r2": RAW_KEY, "qm1-check-r3": RAW_KEY },
     },
   ],
 };
@@ -143,10 +136,9 @@ export function labFor(projectId: string | undefined): LabConfig | undefined {
   return projectId ? LABS[projectId] : undefined;
 }
 
-/** Every rebuilt Quiz Master lesson, with or without question cards. These get
- *  the lesson behaviour first built for M7 L1: Finish refused while steps are
- *  open, AI help off, local chat, the console docked under the editor and reset
- *  per step. `LABS` (above) stays the list of lessons with CARD labs only. */
+/** Every rebuilt Quiz Master lesson, with or without a recording lab. These get
+ *  the Quiz Master lesson behaviour: Finish refused while steps are open, AI help
+ *  off, local chat, the console docked under the editor, the empty rail. */
 export const QUIZ_MASTER_LESSONS: ReadonlySet<string> = new Set([M7_L1_LAB.lessonId, "agent-l2-structure"]);
 
 export function isQuizMasterLesson(projectId: string | undefined): boolean {
@@ -157,29 +149,41 @@ export function cardById(lab: LabConfig, id: string | undefined): LabCard {
   return lab.cards.find((c) => c.id === id) ?? lab.cards[0];
 }
 
+/** The cards a step may replay, in order. */
+export function cardsForStep(lab: LabConfig, taskId: string): LabCard[] {
+  return lab.cards.filter((c) => c.steps.includes(taskId));
+}
+
 const norm = (s: string) => s.trim();
 
-/** Card contract: "" when this prompt is the card's exact question. */
+/** Which card answers a Run: the debug step always uses the debug card; a step
+ *  with one card uses it; otherwise the prompt (exact text) or the card the
+ *  learner picked, else the step's first card. Never a fuzzy match. */
+export function cardForRun(lab: LabConfig, taskId: string, kind: AgentPanelKind | undefined, opts: { prompt?: string; picked?: string } = {}): LabCard | undefined {
+  if (kind === "debug") return cardById(lab, lab.debugCard);
+  const cards = cardsForStep(lab, taskId);
+  if (cards.length <= 1) return cards[0];
+  const byPrompt = opts.prompt !== undefined ? cards.find((c) => norm(c.prompt) === norm(opts.prompt!)) : undefined;
+  return byPrompt ?? cards.find((c) => c.id === opts.picked) ?? cards[0];
+}
+
+/** Live AI is off: only a prompt card's exact prompt can be answered. */
+export const OWN_PROMPT_OFF =
+  "Live AI is off today, so Quiz Master can't answer your own prompt. Use a prompt card: it fills in the prompt line for you.";
+
+/** "" when this prompt is the card's exact prompt; otherwise the refusal. */
 export function precheckFor(card: LabCard): (prompt: string) => string {
-  return (prompt: string) =>
-    norm(prompt) === norm(card.prompt)
-      ? ""
-      : `Live AI is off, so this practice can only replay recorded replies to ${card.label}'s exact question. ` +
-        `Your edited question was not sent anywhere. Put ${card.label}'s question back, or pick another card.`;
+  return (prompt: string) => (norm(prompt) === norm(card.prompt) ? "" : OWN_PROMPT_OFF);
 }
 
 export type QuestionSource =
-  | { kind: "starter" }
   | { kind: "card"; cardId: string }
   | { kind: "learner"; text: string };
 
-/** Provenance, saved separately from mode. Exact equality after trimming — never
- *  a wording test. Only "learner" can earn "own question" (and only when LIVE). */
+/** Exact equality after trimming, never a wording test. */
 export function questionSource(lab: LabConfig, prompt: string): QuestionSource {
-  if (norm(prompt) === norm(lab.starterPrompt)) return { kind: "starter" };
   const card = lab.cards.find((c) => norm(c.prompt) === norm(prompt));
-  if (card) return { kind: "card", cardId: card.id };
-  return { kind: "learner", text: prompt };
+  return card ? { kind: "card", cardId: card.id } : { kind: "learner", text: prompt };
 }
 
 /** FNV-1a, hex. Identity for a reply text in evidence records (not security). */
@@ -200,21 +204,19 @@ export type AgentRunRecord = {
   id: string;
   taskId: string;
   ts: number;
-  /** Only "REC" exists in this slice; LIVE arrives with Phase 1 PR 3. */
+  /** REC = a recorded reply replayed; LIVE = a live reply (later phase). */
   mode: "REC" | "LIVE";
   cassetteId: string;
   cardId: string;
   prompts: string[];
-  /** Questions the replay precheck refused (edited away from the card). */
+  /** Prompts the precheck refused (own prompts while live AI is off). */
   refusedPrompts?: string[];
-  /** Where the asked question came from; absent when nothing was asked. */
   source?: QuestionSource["kind"];
-  /** Verbatim text when source is "learner" (shown back to learner and teacher). */
   learnerText?: string;
   replies: RunReply[];
   /** Times the program's AI function actually ran (awaited calls). */
   calls: number;
-  /** New model requests this Run made. Always 0 in REC: recordings replay. */
+  /** Kept for record compatibility; always 0 for recordings. Never shown. */
   newModelRequests: number;
   /** stdout showed an un-awaited coroutine. */
   sawCoroutine: boolean;
@@ -223,6 +225,8 @@ export type AgentRunRecord = {
 export type CheckEntry = {
   id: string;
   ts: number;
+  /** The step the check was made on. */
+  taskId?: string;
   runId: string;
   cardId: string;
   cassetteId: string;
@@ -232,30 +236,38 @@ export type CheckEntry = {
   excerptVersion: string;
   verdict: Verdict;
   sentences: number[];
-  missingWords: string[];
   attempts: number;
   firstTry: boolean;
   fixture: boolean;
+  /** The reply was a labelled example, not this learner's own run. */
+  example?: boolean;
   message: string;
 };
 
+/** The question card the learner chose in step 4. Carried to L2 and L3. */
+export type Card1 = { text: string; runId: string; turnId?: string; mode: "REC" | "LIVE"; example?: boolean; ts: number };
+
 export type AgentLabState = {
+  /** The prompt card picked on the step 3 board. */
   selectedCard?: string;
   runs?: AgentRunRecord[];
-  prediction?: string;
+  prediction?: "same" | "different";
   /** When the prediction was chosen. A prediction only counts for a Run that
    *  started AFTER it; one picked after seeing replies is not a prediction. */
   predictionTs?: number;
-  ownQuestionPending?: string;
-  /** Accepted claim checks. NOT capped: one can only be added per keyed reply
-   *  (3 per excerpt version in M7 L1), so the log is bounded by the lesson. */
+  /** Step 4's unmarked tap: did the replies differ in words, or in questions? */
+  wordsOrQuestions?: "words" | "questions";
+  card1?: Card1;
+  /** A step's Run passed everything except a board action (card 1, the
+   *  diagnosis). Keyed by task id: the run id that is waiting. */
+  pending?: Record<string, string>;
+  /** Accepted checks. Bounded by the lesson (one per keyed reply). */
   checks?: CheckEntry[];
+  /** The debug step's diagnosis, by task id. */
   investigate?: Record<string, string>;
-  /** Durable achievement evidence, kept apart from the capped `runs` history:
-   *  the first passing Run of each step (keyed by task id) and the Run behind
-   *  each accepted check (keyed "check:<checkId>"). Bounded by the lesson. */
+  /** Durable evidence for the recap: the first passing Run of each step. */
   milestones?: Record<string, AgentRunRecord>;
-  /** The quiz preview: what the child's program last wrote to quiz.json. */
+  /** The quiz preview (later lessons): what the program wrote to quiz.json. */
   quiz?: QuizRecord;
   /** This lesson's Mistake Log entries (shown merged across lessons). */
   mistakes?: MistakeEntry[];
@@ -276,17 +288,24 @@ export function readRules(text: string | undefined): Record<string, unknown> | u
   }
 }
 
-export const PREDICT_FIRST = "Make your prediction in the panel first, then Run.";
+export const PREDICT_FIRST = "Make your guess on the board below first, then Run.";
+export const RUN_BROKEN_FIRST =
+  "Run the practice program once as it is first, so you can see the problem. Take out the await you added, then Run.";
 
 /** True when a prediction was chosen before this Run started. */
 export function predictedBefore(lab: AgentLabState | undefined, run: AgentRunRecord): boolean {
   return !!lab?.prediction && lab.predictionTs !== undefined && lab.predictionTs < run.ts;
 }
 
-/** Why a Run must not start at all ("" = it may). Checked BEFORE Python runs,
- *  so no reply is revealed to a learner who has not predicted yet. */
-export function runBlock(kind: AgentPanelKind | undefined, lab: AgentLabState | undefined): string {
+/** A Run of the debug step's practice program that sent nothing. */
+export function brokenRunSeen(lab: AgentLabState | undefined, taskId: string): boolean {
+  return (lab?.runs ?? []).some((r) => r.taskId === taskId && r.calls === 0);
+}
+
+/** Why a Run must not start at all ("" = it may). Checked BEFORE Python runs. */
+export function runBlock(kind: AgentPanelKind | undefined, lab: AgentLabState | undefined, ctx: { taskId?: string; code?: string } = {}): string {
   if (kind === "repeat" && (!lab?.prediction || lab.predictionTs === undefined)) return PREDICT_FIRST;
+  if (kind === "debug" && ctx.taskId && !brokenRunSeen(lab, ctx.taskId) && /await\s+ai\s*\.\s*ask/.test(ctx.code ?? "")) return RUN_BROKEN_FIRST;
   return "";
 }
 
@@ -297,144 +316,169 @@ export function predictionLocked(lab: AgentLabState | undefined, taskId: string)
   return (lab.runs ?? []).some(after) || after(lab.milestones?.[taskId]);
 }
 
-export type Gate = { ok: true } | { ok: false; message: string; silent?: boolean };
+/** `pending`: everything in the Run passed; a board action is still needed. */
+export type Gate = { ok: true } | { ok: false; message: string; silent?: boolean; pending?: boolean };
 
-export const NEVER_RAN =
-  "The AI function never ran, so nothing was asked. Add `await` before `ai.ask(…)`.";
+export const NEVER_RAN = "No question was sent to the AI. In Python, ai.ask does nothing until you await it.";
+export const DEBUG_NO_REPLY = "No question was sent. Answer the question on the board below, then fix the program.";
+export const CHANGE_PROMPT = "Now change the prompt (or pick the other prompt card) and Run again.";
+export const PICK_CARD1 = "Now pick your card 1 on the board below.";
+export const DIAGNOSE_FIRST = "Answer the question on the board first: why was there no reply?";
 
-export const DEBUG_NO_REPLY =
-  "Read what printed, the warning and the calls counter. Then answer the panel's question and fix the program.";
+/** The distinct prompts this step's passing Runs sent (including `run`). */
+export function distinctPassingPrompts(lab: AgentLabState | undefined, taskId: string, run: AgentRunRecord): number {
+  const ok = (r: AgentRunRecord) => r.taskId === taskId && r.calls > 0 && r.replies.length > 0;
+  const all = [...(lab?.runs ?? []).filter((r) => r.id !== run.id), run].filter(ok);
+  return new Set(all.flatMap((r) => r.prompts.map(norm)).filter(Boolean)).size;
+}
+
+export const DIAGNOSES = [
+  { id: "nothing-sent", label: "Nothing was sent", ok: true, fb: "Right. Without await, ai.ask never ran, so no question went to the AI." },
+  { id: "too-slow", label: "The AI was slow", ok: false, fb: "A slow AI still answers. Here nothing was sent at all: look at the warning." },
+  { id: "too-long", label: "The prompt was too long", ok: false, fb: "The prompt was fine. It was never sent: look at the warning." },
+] as const;
+
+export function diagnosisRight(lab: AgentLabState | undefined, taskId: string): boolean {
+  return DIAGNOSES.some((d) => d.ok && d.id === lab?.investigate?.[taskId]);
+}
 
 /** Extra completion conditions on top of the step's validator. */
 export function agentGate(kind: AgentPanelKind, run: AgentRunRecord | undefined, lab: AgentLabState | undefined): Gate {
   if (!run) return { ok: false, message: "This step needs its recorded practice to run. Tell your teacher." };
   if (kind === "check") {
-    // Step 6 completes only when the claim check is accepted, never on a Run.
-    return { ok: false, silent: true, message: "Now check the claim below your code: choose a verdict, then show your evidence." };
+    if (run.calls === 0) return { ok: false, message: NEVER_RAN };
+    // Step 6 completes on the board (an accepted check). A Run after the check
+    // was accepted (say, to fix the program) may complete it too.
+    if ((lab?.checks ?? []).some((c) => c.taskId === run.taskId)) return { ok: true };
+    return { ok: false, silent: true, pending: true, message: "Now check the reply on the board below: pick a verdict and the sentence that shows it." };
   }
-  // The debug step's Investigate question asks WHY there is no reply, so its
-  // gate points at the evidence instead of handing over the answer.
-  if (run.calls === 0) return { ok: false, message: kind === "debug" ? DEBUG_NO_REPLY : NEVER_RAN };
-  if (kind === "repeat") {
-    if (!predictedBefore(lab, run)) return { ok: false, message: PREDICT_FIRST };
-    if (run.calls < 3) return { ok: false, message: `your program asked ${run.calls} time${run.calls === 1 ? "" : "s"}. Ask the same question three times.` };
-    if (new Set(run.prompts.map(norm)).size > 1) return { ok: false, message: "ask the SAME question each time, so the replies can be compared." };
+  if (kind === "debug") {
+    if (run.calls === 0) return { ok: false, message: DEBUG_NO_REPLY };
+    if (!diagnosisRight(lab, run.taskId)) return { ok: false, pending: true, message: DIAGNOSE_FIRST };
+    return { ok: true };
   }
+  if (run.calls === 0) return { ok: false, message: NEVER_RAN };
+  if (kind === "request") {
+    if (distinctPassingPrompts(lab, run.taskId, run) < 2) return { ok: false, pending: true, message: CHANGE_PROMPT };
+    return { ok: true };
+  }
+  // repeat
+  if (!predictedBefore(lab, run)) return { ok: false, message: PREDICT_FIRST };
+  if (run.calls < 3) return { ok: false, message: `your program asked ${run.calls} time${run.calls === 1 ? "" : "s"}. Send the same prompt 3 times.` };
+  if (new Set(run.prompts.map(norm)).size > 1) return { ok: false, message: "send the SAME prompt each time, so the replies can be compared." };
+  if (!lab?.card1 || lab.card1.ts < run.ts) return { ok: false, silent: true, pending: true, message: PICK_CARD1 };
   return { ok: true };
 }
 
-export type Submission = { verdict: Verdict; sentences: number[]; missingWords: string[]; readAll: boolean };
+// ── Step 6: the check ──────────────────────────────────────────────────────
 
-const VERDICT_WORD: Record<Verdict, string> = { supported: "Supported", contradicted: "Contradicted", "not-covered": "Not covered" };
+export type Submission = { verdict: Verdict; sentences: number[] };
 
-/** Judge one submission against the key for the reply actually shown.
- *  attempt is 1-based. The same wrong answer can never pass: acceptance depends
- *  only on the submission matching the key, never on persistence. */
-export function judge(key: ClaimKey, sub: Submission, attempt: number, sentenceCount: number): { accepted: boolean; message: string } {
+export const VERDICT_LABEL: Record<Verdict, string> = { supported: "Right", contradicted: "Wrong", "not-covered": "The book doesn't say" };
+
+/** Judge one submission against the key for the reply shown. attempt is
+ *  1-based. The same wrong answer can never pass: acceptance depends only on
+ *  the submission matching the key. */
+export function judge(key: ClaimKey, sub: Submission, attempt: number): { accepted: boolean; message: string } {
   const n = key.sentences[0];
   const later = attempt >= 2;
   if (sub.verdict !== key.verdict) {
-    if (key.verdict === "not-covered") {
-      return { accepted: false, message: later
-        ? `None of the ${sentenceCount} sentences settles ${key.missingInfo}.`
-        : `Which sentence settles ${key.missingInfo}? Mentioning the topic isn't enough.` };
-    }
-    if (sub.verdict === "not-covered") {
-      return { accepted: false, message: later ? `Read sentence ${n}.` : `The excerpt does talk about this. Look for ${key.topic}.` };
-    }
-    if (sub.verdict === "supported") {
-      return { accepted: false, message: later
-        ? `Read sentence ${n}. Can both it and the claim be true?`
-        : `Look again at what the excerpt says about ${key.topic}.` };
-    }
-    return { accepted: false, message: later
-      ? `Sentence ${n} backs the claim in other words.`
-      : "Which sentence conflicts with it? Different words aren't a conflict." };
+    if (key.verdict === "not-covered") return { accepted: false, message: "Which sentence settles it? Mentioning the topic isn't enough." };
+    if (sub.verdict === "not-covered") return { accepted: false, message: later ? `Read sentence ${n}.` : `The chapter does talk about ${key.topic}. Find where.` };
+    if (sub.verdict === "supported") return { accepted: false, message: later ? `Read sentence ${n}. Can both it and the reply be true?` : `Look again at what the chapter says about ${key.topic}.` };
+    return { accepted: false, message: later ? `Sentence ${n} backs the reply in other words.` : "Which sentence disagrees with it? Different words aren't a disagreement." };
   }
-  if (key.verdict === "not-covered") {
-    if (!sub.readAll) return { accepted: false, message: "Read every sentence first, then tick the box." };
-    const missing = new Set((key.missing ?? []).map((w) => w.toLowerCase()));
-    const hit = sub.missingWords.some((w) => missing.has(w.toLowerCase()));
-    if (!hit) return { accepted: false, message: "Right verdict. Now tap the words in the claim that the excerpt doesn't settle." };
-    return { accepted: true, message: `Checked: not covered. The excerpt doesn't settle ${key.missingInfo}. It may still be true.` };
-  }
+  if (key.verdict === "not-covered") return { accepted: true, message: "Checked: the book doesn't say. It may still be true." };
   if (!sub.sentences.length) return { accepted: false, message: "Right verdict. Now tap the sentence that shows it." };
   const ok = new Set(key.sentences);
-  if (!sub.sentences.every((s) => ok.has(s))) {
-    return { accepted: false, message: `Right verdict. That sentence is about something else; find the one about ${key.topic}.` };
-  }
+  if (!sub.sentences.every((s) => ok.has(s))) return { accepted: false, message: `Right verdict. That sentence is about something else. Find the one about ${key.topic}.` };
+  const which = [...sub.sentences].sort((a, b) => a - b).join(" and ");
   return {
     accepted: true,
-    message: key.verdict === "supported"
-      ? `Checked: supported by sentence ${[...sub.sentences].sort((a, b) => a - b).join(" and ")}.`
-      : `Checked: contradicted by sentence ${n}. The excerpt says ${key.excerptSays}.`,
+    message: key.verdict === "supported" ? `Checked: right, as sentence ${which} shows.` : `Checked: wrong. Sentence ${which} shows ${key.bookSays}.`,
   };
 }
 
-export function verdictWord(v: Verdict): string {
-  return VERDICT_WORD[v];
+/** Live replies to the step-6 question (later phase): our fact check. Wrong
+ *  when it counts sunlight (or three things) as raw materials; right when it
+ *  says two and does not count sunlight; anything else, we can't tell. */
+export function rawMaterialsVerdict(text: string): "wrong" | "right" | "cant-tell" {
+  const t = text.toLowerCase();
+  const sunAsMaterial = /sunlight|light energy|\bsun\b/.test(t) && !/sunlight (is not|isn't) (a|one of the) raw material/.test(t);
+  const saysThree = /\b(3|three)\b/.test(t);
+  const saysTwo = /\btwo\b|\b2 (raw|materials|things|ingredients)/.test(t);
+  if (saysThree || (sunAsMaterial && !saysTwo)) return "wrong";
+  if (saysTwo && !sunAsMaterial) return "right";
+  return "cant-tell";
 }
 
-/** Claim words as tappable chips (punctuation stripped). */
-export function claimWords(claim: string): string[] {
-  return claim.split(/\s+/).map((w) => w.replace(/[.,;:!?"'()]/g, "")).filter(Boolean);
+/** After an accepted "Wrong" verdict: the Mistake Log's entry for this reply. */
+export function logCaughtMistake(lab: AgentLabState, lessonId: string, taskId: string, replyText: string, example: boolean, ts = Date.now()): AgentLabState {
+  return {
+    ...lab,
+    mistakes: addMistake(lab.mistakes, { lessonId, taskId, output: replyText, kind: "wrong-answer", replySource: "recorded", ts, ...(example ? { example: true } : {}) }),
+  };
 }
 
-export type Recap = { firstRun: string; repeat: string; check: string; parentLine: string };
+// ── Step 9: the recap, from saved work only ────────────────────────────────
+
+export type Recap = {
+  prompt: string;
+  repeat: string;
+  caught: string;
+  card1?: Card1;
+  finishLine: string;
+  parentLine: string;
+};
 
 export const NOT_DONE = "Not done yet.";
 
-/** Milestone keys: a step's first passing Run, and the Run behind a check. */
-export const milestoneKey = { step: (taskId: string) => taskId, check: (checkId: string) => `check:${checkId}` };
+/** Milestone keys: a step's first passing Run. */
+export const milestoneKey = { step: (taskId: string) => taskId };
 
-/** Recap text composed from SAVED evidence (spec §5 step 9). Capability
- *  headings are static; every accomplishment, in the rows AND in the line for
- *  home, comes only from the milestone that proves it. No milestone, no claim. */
 export function composeRecap(state: AgentLabState | undefined, lab: LabConfig): Recap {
   const ms = state?.milestones ?? {};
-  const first = ms[milestoneKey.step("first-request")];
-  const rep = ms[milestoneKey.step("ask-again")];
-  const chk = [...(state?.checks ?? [])].reverse().find((c) => c.excerptVersion === lab.excerpt.version);
-
+  const first = ms[lab.ids.prompt];
+  const rep = ms[lab.ids.repeat];
+  const caughtEntry = (state?.mistakes ?? []).find((m) => m.taskId === lab.ids.check);
   const live = first?.mode === "LIVE";
-  const own = live && first?.source === "learner";
-  const isFixture = (r?: AgentRunRecord) => !!r?.replies.some((x) => x.source === "fixture");
-  const firstRun = !first
-    ? NOT_DONE
-    : own ? "Live · my own question"
-      : live ? "Live · a prepared question"
-        : `Recorded reply · ${cardById(lab, first.cardId).label}${isFixture(first) ? " (development fixture)" : ""}`;
 
-  const distinct = rep ? new Set(rep.replies.map((x) => x.hash)).size : 0;
+  const usedPrompt = first?.prompts.find(Boolean);
+  const prompt = !first ? NOT_DONE
+    : live && first.source === "learner" ? `My code sent my own prompt: "${usedPrompt}"`
+      : `I used a prompt card: "${usedPrompt}"`;
+
+  const distinct = rep ? new Set(rep.replies.map((r) => norm(r.text).toLowerCase())).size : 0;
+  const guess = state?.prediction === "same" ? "I guessed they'd be the same." : state?.prediction === "different" ? "I guessed they'd be different." : "";
   const repeat = !rep ? NOT_DONE
-    : distinct > 1 ? `My three replies weren't all the same (${distinct} different wordings).`
-      : "My three replies matched this time. They can still vary.";
+    : distinct > 1 ? `Same prompt, ${distinct} different questions. ${guess}`.trim()
+      : `Same prompt, and the questions matched this time. They can still change. ${guess}`.trim();
 
-  const check = chk ? chk.message : NOT_DONE;
+  const example = !!(caughtEntry as { example?: boolean } | undefined)?.example;
+  const caught = !caughtEntry ? NOT_DONE
+    : example ? "I checked an example reply against my chapter and logged the mistake."
+      : "I caught a wrong answer by checking my chapter, and logged it.";
+
+  const card1 = state?.card1;
+  const finishLine = card1 ? "Today my code got Quiz Master's first question." : "Quiz Master's first question is still waiting for you in step 4.";
 
   const said: string[] = [];
-  if (first) {
-    said.push(own ? "I wrote a Python program that sent my own question to an AI."
-      : live ? "I wrote a Python program that sent a prepared question to an AI."
-        : "I wrote a Python program that calls an AI, and ran it on a recorded reply to a prepared question.");
-  }
-  if (rep) said.push(distinct > 1 ? "When I asked the same question three times, the replies changed." : "When I asked the same question three times, the replies matched, though they can change.");
-  if (chk) said.push(`I checked an AI claim against our science excerpt: ${verdictWord(chk.verdict).toLowerCase()}.`);
-  const usedFixture = isFixture(first) || isFixture(rep) || !!chk?.fixture;
-  const parentLine = said.length ? said.join(" ") + (usedFixture ? " (Development fixtures, not real recordings.)" : "") : "";
-  return { firstRun, repeat, check, parentLine };
+  if (first) said.push(live && first.source === "learner" ? "I wrote code that sends my own prompt to an AI." : "I wrote code that sends a prompt to an AI.");
+  if (rep) said.push(distinct > 1 ? "The same prompt gave different questions each time." : "The same prompt gave the same question this time, though it can change.");
+  if (caughtEntry) said.push(example ? "I checked an AI answer against my science chapter." : "I caught it being wrong by checking my science chapter.");
+  const parentLine = said.join(" ");
+  return { prompt, repeat, caught, card1, finishLine, parentLine };
 }
 
 const MAX_RUNS = 40;
 
-/** Keep the project blob small. Only the diagnostic Run history is bounded;
- *  checks and milestones are achievements and are never trimmed. */
+/** Keep the project blob small: only the Run history is bounded; checks,
+ *  milestones and the log are achievements and bounded by the lesson. */
 export function capAgentLab(lab: AgentLabState): AgentLabState {
   return { ...lab, runs: lab.runs ? lab.runs.slice(-MAX_RUNS) : lab.runs };
 }
 
-/** Milestones union by key; when both sides have one, the EARLIER Run wins
- *  (a milestone is the first time something was achieved). */
+/** Milestones union by key; the EARLIER Run wins (a milestone is a first). */
 function unionMilestones(a?: Record<string, AgentRunRecord>, b?: Record<string, AgentRunRecord>): Record<string, AgentRunRecord> | undefined {
   if (!a && !b) return undefined;
   const out: Record<string, AgentRunRecord> = { ...(a ?? {}) };
@@ -463,13 +507,14 @@ export function mergeAgentLab(server: AgentLabState | undefined, local: AgentLab
     mistakes: unionLog(server?.mistakes, local?.mistakes),
     rules: (server?.rules?.ts ?? -1) > (local?.rules?.ts ?? -1) ? server?.rules : local?.rules ?? server?.rules,
     quiz: (server?.quiz?.ts ?? -1) > (local?.quiz?.ts ?? -1) ? server?.quiz : local?.quiz ?? server?.quiz,
+    card1: (server?.card1?.ts ?? -1) > (local?.card1?.ts ?? -1) ? server?.card1 : local?.card1 ?? server?.card1,
     investigate: { ...(server?.investigate ?? {}), ...(local?.investigate ?? {}) },
+    pending: { ...(server?.pending ?? {}), ...(local?.pending ?? {}) },
   });
 }
 
-/** Steps still open, in lesson order. A Quiz Master lesson ships (portfolio,
- *  "Project shipped") only when this is empty: Finish on the last slide must
- *  not complete a lesson whose coding steps were skipped. */
+/** Steps still open, in lesson order. A Quiz Master lesson ships only when this
+ *  is empty: Finish on the last slide must not complete a lesson early. */
 export function stepsLeftToShip(taskIds: string[], completed: Iterable<string>): string[] {
   const done = new Set(completed);
   return taskIds.filter((id) => !done.has(id));

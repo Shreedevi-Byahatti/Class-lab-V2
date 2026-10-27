@@ -42,12 +42,14 @@ import l9Build from "./recordings/agent-l9-build.json";
 // scripts/build-m8-cassette.mjs, so the provenance is the same capture run.
 import m8FirstTidy from "./recordings/m8-l3-first-tidy.json";
 
-import qmCard1 from "./recordings/qm-l1-card-1.json";
-import qmCard2 from "./recordings/qm-l1-card-2.json";
-import qmCard3 from "./recordings/qm-l1-card-3.json";
+// M7 L1 "Ask It Anything": real captures, scripts/record-qm-l1.mjs (2026-10-27).
+import qm1PromptGas from "./recordings/qm1-prompt-gas.json";
+import qm1PromptRoots from "./recordings/qm1-prompt-roots.json";
+import qm1Loop from "./recordings/qm1-loop.json";
+import qm1Check from "./recordings/qm1-check.json";
 
 const ALL = [
-  qmCard1, qmCard2, qmCard3,
+  qm1PromptGas, qm1PromptRoots, qm1Loop, qm1Check,
   l1ThreeAnswers,
   l2ProseWrapped,
   l3VagueVsSharp,

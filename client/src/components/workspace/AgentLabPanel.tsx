@@ -1,31 +1,30 @@
 /**
- * Quiz Master lab panel (Grades 6-8, M7 L1) — lives in the codeLab rail above
- * the run console. Rules live in lib/agent/quizMasterLab.ts (pure, tested);
- * this file only renders them and records what the learner did.
+ * Quiz Master board (Grades 6-8, M7 L1 "Ask It Anything"): everything the child
+ * answers or chooses in a code step, on the MAIN board under the code editor
+ * (rule book R2: the rail is the step list and the instruction only).
  *
- * Honesty contract on screen:
- *  - Every reply shows its mode ("Recorded reply") and, in development, the
- *    "Development fixture: not a real recording" label.
- *  - Counters distinguish "AI function calls" from "new model requests" (always
- *    0 here: recordings replay).
- *  - A card's recording only ever answers that card's exact question; switching
- *    cards rewrites the question line only with the learner's agreement.
+ * Rules live in lib/agent/quizMasterLab.ts (pure, tested); this file renders
+ * them and records what the learner did. Words follow the rule book §5: "the
+ * AI", no model names, no platform counters.
  */
 import { useMemo, useState } from "react";
 import { useStore } from "@/store";
+import { MistakeLogChip } from "@/components/workspace/MistakeLog";
 import {
+  cardsForStep,
   cardById,
-  claimWords,
+  DIAGNOSES,
+  diagnosisRight,
   judge,
-  hashText,
+  logCaughtMistake,
   milestoneKey,
   predictedBefore,
   predictionLocked,
-  type AgentPanelKind,
+  VERDICT_LABEL,
   type AgentLabState,
+  type AgentPanelKind,
   type AgentRunRecord,
   type LabConfig,
-  type Submission,
   type Verdict,
 } from "@/lib/agent/quizMasterLab";
 
@@ -33,629 +32,405 @@ const INK = "#1f2937";
 const MUTED = "#5b6475";
 const LINE = "#e6e3f0";
 const ACCENT = "#6d28d9";
+const OK = "#065f46";
+const WARN = "#9a3412";
 
 type Props = {
   projectId: string;
   taskId: string;
   kind: AgentPanelKind;
   lab: LabConfig;
-  /** Marks the step complete (check kind only, on an accepted judgment). */
+  /** Marks the step complete (a board action finished it). */
   onAccepted: () => void;
-  /** Moves to the next step after an accepted check. */
+  /** Moves to the next step. */
   onNext?: () => void;
-  /** Check step: the claim, excerpt and verdict live in the MAIN workspace
-   *  (AgentCheckWorkspace); the rail keeps only cards and status. */
-  checkInMain?: boolean;
 };
 
-function Chip({ children, tone = "neutral" }: { children: React.ReactNode; tone?: "neutral" | "warn" | "ok" }) {
-  const c = tone === "warn" ? { bg: "#fff7ed", fg: "#9a3412", bd: "#fed7aa" } : tone === "ok" ? { bg: "#ecfdf5", fg: "#065f46", bd: "#a7f3d0" } : { bg: "#f5f3ff", fg: "#4c1d95", bd: "#ddd6fe" };
+function Box({ title, children, testId }: { title?: string; children: React.ReactNode; testId?: string }) {
   return (
-    <span style={{ background: c.bg, color: c.fg, border: `1px solid ${c.bd}`, borderRadius: 999, padding: "2px 8px", fontSize: 11, fontWeight: 700, whiteSpace: "nowrap" }}>
-      {children}
-    </span>
-  );
-}
-
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <div style={{ background: "#fff", border: `1px solid ${LINE}`, borderRadius: 12, padding: "10px 12px", marginBottom: 8 }}>
-      <div style={{ fontSize: 12, fontWeight: 800, color: INK, marginBottom: 6 }}>{title}</div>
+    <div data-testid={testId} style={{ background: "#fff", border: `1px solid ${LINE}`, borderRadius: 12, padding: "10px 12px", marginBottom: 8 }}>
+      {title && <div style={{ fontSize: 12.5, fontWeight: 800, color: INK, marginBottom: 6 }}>{title}</div>}
       {children}
     </div>
   );
 }
 
-function ChoiceButton({ selected, state, onClick, children, testId }: { selected: boolean; state?: "wrong" | "right"; onClick: () => void; children: React.ReactNode; testId?: string }) {
+/** A choice. Neutral until checked (rule book §7.6): right/wrong show only
+ *  after a marked check, with words, not colour alone. */
+function Choice({ selected, state, onClick, children, testId, disabled }: { selected: boolean; state?: "wrong" | "right"; onClick: () => void; children: React.ReactNode; testId?: string; disabled?: boolean }) {
   const border = state === "right" ? "#059669" : state === "wrong" ? "#dc2626" : selected ? ACCENT : LINE;
   const bg = state === "right" ? "#ecfdf5" : state === "wrong" ? "#fef2f2" : selected ? "#f5f3ff" : "#fff";
   return (
-    <button
-      type="button"
-      aria-pressed={selected}
-      data-testid={testId}
-      onClick={onClick}
-      style={{ display: "flex", alignItems: "flex-start", gap: 6, width: "100%", textAlign: "left", border: `2px solid ${border}`, background: bg, borderRadius: 10, padding: "7px 9px", fontSize: 13, color: INK, marginBottom: 6, cursor: "pointer" }}
-    >
-      <span aria-hidden style={{ width: 16, flexShrink: 0, fontWeight: 900, color: border }}>{state === "right" ? "✓" : state === "wrong" ? "✗" : selected ? "✓" : ""}</span>
+    <button type="button" aria-pressed={selected} data-testid={testId} onClick={onClick} disabled={disabled}
+      style={{ display: "flex", alignItems: "center", gap: 8, textAlign: "left", border: `2px solid ${border}`, background: bg, borderRadius: 10, padding: "6px 10px", fontSize: 13.5, color: INK, cursor: disabled ? "default" : "pointer" }}>
       <span style={{ flex: 1 }}>{children}</span>
-      {selected && state !== "right" && <span style={{ fontSize: 11, fontWeight: 700, color: border }}>{state === "wrong" ? "Look again" : "Selected"}</span>}
+      {state === "right" && <span style={{ fontSize: 12, fontWeight: 800, color: "#059669" }}>✓ Right</span>}
+      {state === "wrong" && <span style={{ fontSize: 12, fontWeight: 800, color: "#dc2626" }}>✗ Not this one</span>}
     </button>
   );
 }
 
-const QUESTION_LINE = /^question\s*=\s*.*$/m;
-
-function lastRunFor(runs: AgentRunRecord[] | undefined, taskId: string): AgentRunRecord | undefined {
-  return [...(runs ?? [])].reverse().find((r) => r.taskId === taskId);
-}
-
-/** Check step: the selected CARD's latest Run, so revisiting a card shows its
- *  claim (and any saved judgment) without a re-run. Falls back to the Run kept
- *  as a milestone behind that card's accepted check. */
-function lastRunForCard(lab: AgentLabState | undefined, taskId: string, cardId: string): AgentRunRecord | undefined {
-  const fromRuns = [...(lab?.runs ?? [])].reverse().find((r) => r.taskId === taskId && r.cardId === cardId);
-  if (fromRuns) return fromRuns;
-  const chk = [...(lab?.checks ?? [])].reverse().find((c) => c.cardId === cardId);
-  return chk ? lab?.milestones?.[milestoneKey.check(chk.id)] : undefined;
-}
-
-function Counters({ run }: { run: AgentRunRecord }) {
+function NextButton({ onNext }: { onNext?: () => void }) {
+  if (!onNext) return null;
   return (
-    <div data-testid="agent-counters" style={{ fontSize: 12, color: MUTED, marginTop: 6 }}>
-      AI function calls: <b style={{ color: INK }}>{run.calls}</b> · new model requests: <b style={{ color: INK }}>{run.newModelRequests}</b>
-      {run.calls > 0 ? " (recording replayed)" : ""}
+    <button type="button" onClick={onNext} data-testid="agent-next" style={{ fontSize: 13, fontWeight: 800, color: "#fff", background: "#059669", borderRadius: 10, padding: "6px 14px" }}>
+      Step done · Next step →
+    </button>
+  );
+}
+
+function runsFor(lab: AgentLabState | undefined, taskId: string): AgentRunRecord[] {
+  return (lab?.runs ?? []).filter((r) => r.taskId === taskId);
+}
+const lastOf = <T,>(xs: T[]) => xs[xs.length - 1];
+
+function ReplyBox({ run, label = "Recorded reply" }: { run: AgentRunRecord; label?: string }) {
+  return (
+    <div data-testid="agent-reply" style={{ background: "#f8fafc", border: `1px solid ${LINE}`, borderRadius: 10, padding: "8px 10px", fontSize: 14, color: INK }}>
+      <div style={{ fontSize: 11, color: MUTED, marginBottom: 4 }}>{run.mode === "LIVE" ? "Live reply" : label}</div>
+      {run.replies.map((r, i) => <div key={i}>{run.replies.length > 1 ? `${i + 1}: ` : ""}{r.text}</div>)}
     </div>
   );
 }
 
-export function AgentLabPanel({ projectId, taskId, kind, lab, onAccepted, onNext, checkInMain }: Props) {
+const PROMPT_LINE = /^prompt\s*=\s*.*$/m;
+
+export function QmBoard({ projectId, taskId, kind, lab, onAccepted, onNext }: Props) {
   const agentLab = useStore((s) => s.projects[projectId]?.agentLab);
-  const code = useStore((s) => s.projects[projectId]?.codeBuffers?.[taskId]);
   const completed = useStore((s) => !!s.projects[projectId]?.completedTaskIds?.includes(taskId));
+  return (
+    <div data-testid="qm-board" style={{ padding: "10px 12px", color: INK, background: "#faf9fe" }}>
+      {/* Pinned: the Next button lives here and must never scroll away. */}
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 8, position: "sticky", top: 0, zIndex: 3, background: "#faf9fe", padding: "4px 0", margin: "-4px 0 4px" }}>
+        <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.12em", textTransform: "uppercase", color: MUTED }}>Board</span>
+        {/* In the header, so it is never scrolled out of sight. */}
+        <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <MistakeLogChip projectId={projectId} allowStatus={false} />
+          {completed && <NextButton onNext={onNext} />}
+        </span>
+      </div>
+      {kind === "request" && <PromptBoard projectId={projectId} taskId={taskId} lab={lab} agentLab={agentLab} completed={completed} onNext={onNext} />}
+      {kind === "repeat" && <RepeatBoard projectId={projectId} taskId={taskId} agentLab={agentLab} completed={completed} onAccepted={onAccepted} onNext={onNext} />}
+      {kind === "check" && <CheckBoard projectId={projectId} taskId={taskId} lab={lab} agentLab={agentLab} completed={completed} onAccepted={onAccepted} onNext={onNext} />}
+      {kind === "debug" && <DebugBoard projectId={projectId} taskId={taskId} agentLab={agentLab} completed={completed} onAccepted={onAccepted} onNext={onNext} />}
+    </div>
+  );
+}
+
+/* ── step 3 · your first prompt ───────────────────────────────────────────── */
+function PromptBoard({ projectId, taskId, lab, agentLab, completed, onNext }: { projectId: string; taskId: string; lab: LabConfig; agentLab?: AgentLabState; completed: boolean; onNext?: () => void }) {
   const update = useStore((s) => s.agentLabUpdate);
   const setCode = useStore((s) => s.setCode);
-
-  const selectedCard = kind === "debug" ? cardById(lab, lab.debugCard) : cardById(lab, agentLab?.selectedCard);
-  const run = kind === "check" ? lastRunForCard(agentLab, taskId, selectedCard.id) : lastRunFor(agentLab?.runs, taskId);
-  const runMatchesCard = !!run && run.cardId === selectedCard.id;
-  const fixture = run?.replies.some((r) => r.source === "fixture");
-
-  // ── card switching (never silently replaces a learner's own words) ──
-  const [pendingCard, setPendingCard] = useState<string | null>(null);
-  const isCanonical = (line: string) => lab.cards.some((c) => line.includes(JSON.stringify(c.prompt))) || line.includes(JSON.stringify(lab.starterPrompt));
-  const pickCard = (id: string, force = false) => {
+  const code = useStore((s) => s.projects[projectId]?.codeBuffers?.[taskId]);
+  const cards = cardsForStep(lab, taskId);
+  const runs = runsFor(agentLab, taskId);
+  const run = lastOf(runs);
+  const sent = new Set(runs.filter((r) => r.calls > 0 && r.replies.length).flatMap((r) => r.prompts.map((p) => p.trim())).filter(Boolean));
+  const [pending, setPending] = useState<string | null>(null);
+  const pick = (id: string, force = false) => {
     const card = cardById(lab, id);
     const current = code ?? "";
-    const m = current.match(QUESTION_LINE);
-    if (m && !isCanonical(m[0]) && !force) {
-      setPendingCard(id);
-      return;
-    }
-    setPendingCard(null);
+    const m = current.match(PROMPT_LINE);
+    const own = m && !/^prompt\s*=\s*""\s*(#.*)?$/.test(m[0]) && !cards.some((c) => m[0].includes(JSON.stringify(c.prompt)));
+    if (own && !force) { setPending(id); return; }
+    setPending(null);
     update(projectId, (l) => ({ ...l, selectedCard: card.id }));
-    if (m) setCode(projectId, taskId, current.replace(QUESTION_LINE, `question = ${JSON.stringify(card.prompt)}`));
+    const line = `prompt = ${JSON.stringify(card.prompt)}`;
+    setCode(projectId, taskId, m ? current.replace(PROMPT_LINE, line) : `${line}\n${current}`);
   };
-
-  const header = (
-    <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 8 }}>
-      <Chip>Live AI is off · recorded practice</Chip>
-      {fixture && <Chip tone="warn">Development fixture: not a real recording</Chip>}
-    </div>
-  );
-
-  const counters = run ? <Counters run={run} /> : null;
-
-  const replyBox = run && run.replies.length > 0 ? (
-    <div data-testid="agent-reply" style={{ background: "#f8fafc", border: `1px solid ${LINE}`, borderRadius: 10, padding: "8px 10px", fontSize: 13, color: INK }}>
-      <div style={{ fontSize: 11, color: MUTED, marginBottom: 4 }}>
-        {fixture ? "Development fixture · not a real recording" : "Recorded reply · gpt-4o-mini · not a new request"} · {cardById(lab, run.cardId).label}
-      </div>
-      {run.replies.map((r, i) => (
-        <div key={i} style={{ marginBottom: 2 }}>{run.replies.length > 1 ? `${i + 1}: ` : ""}{r.text}</div>
-      ))}
-    </div>
-  ) : null;
-
-  // Debug step: once the practice program is repaired, show the broken Run and
-  // the repaired one side by side instead of a "why is there no reply?" prompt
-  // that no longer matches the screen.
-  const debugBefore = kind === "debug" ? (agentLab?.runs ?? []).find((r) => r.taskId === taskId && r.calls === 0) : undefined;
-  const debugFixed = kind === "debug" && !!run && run.calls > 0 && !!debugBefore;
-
-  const [showCards, setShowCards] = useState(kind !== "repeat");
-  // Check step: once the chosen card has a run, the cards shrink to a row of
-  // pills so the claim, excerpt and verdict fit the rail (the full question is
-  // already on the editor's question line).
-  const [expandCards, setExpandCards] = useState(false);
-  const compactCards = kind === "check" && runMatchesCard && (run?.replies.length ?? 0) > 0 && !expandCards && !pendingCard;
-  const checkedCards = new Set((agentLab?.checks ?? []).filter((c) => c.excerptVersion === lab.excerpt.version).map((c) => c.cardId));
-  const cardPicker = kind !== "debug" && (compactCards ? (
-    <Section title="Question cards">
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center" }}>
-        {lab.cards.map((c) => {
-          const on = c.id === selectedCard.id;
-          return (
-            <button key={c.id} type="button" aria-pressed={on} title={c.prompt} data-testid={`agent-card-${c.id}`} onClick={() => pickCard(c.id)}
-              style={{ fontSize: 12, fontWeight: 700, padding: "3px 10px", borderRadius: 999, border: `2px solid ${on ? ACCENT : LINE}`, background: on ? "#f5f3ff" : "#fff", color: INK }}>
-              {c.label}{checkedCards.has(c.id) ? " ✓" : ""}
-            </button>
-          );
-        })}
-        <button type="button" onClick={() => setExpandCards(true)} style={{ fontSize: 12, color: ACCENT, fontWeight: 700, textDecoration: "underline" }}>Show questions</button>
-      </div>
-    </Section>
-  ) : (
-    <Section title={kind === "repeat" ? `Using ${selectedCard.label} (recorded: 3 replies)` : "Question cards"}>
-      {kind === "repeat" ? (
-        <div style={{ fontSize: 12, color: MUTED }}>
-          Your step 2 program and card carry over.{" "}
-          <button type="button" onClick={() => setShowCards((v) => !v)} style={{ color: ACCENT, fontWeight: 700, textDecoration: "underline" }}>
-            {showCards ? "Hide cards" : "Change card"}
-          </button>
-        </div>
-      ) : null}
-      {showCards && <div style={{ marginTop: 4 }}>
-        {lab.cards.map((c) => (
-          <ChoiceButton key={c.id} selected={c.id === selectedCard.id} onClick={() => pickCard(c.id)} testId={`agent-card-${c.id}`}>
-            <b>{c.label}.</b> {c.prompt}
-          </ChoiceButton>
-        ))}
-      </div>}
-      {pendingCard && (
-        <div role="alertdialog" style={{ fontSize: 12, color: INK, background: "#fff7ed", border: "1px solid #fed7aa", borderRadius: 8, padding: 8 }}>
-          Your question line has your own words. Replace it with {cardById(lab, pendingCard).label}'s question?
-          <div style={{ display: "flex", gap: 6, marginTop: 6 }}>
-            <button type="button" onClick={() => pickCard(pendingCard, true)} style={{ fontWeight: 700, color: "#fff", background: ACCENT, borderRadius: 8, padding: "3px 10px" }}>Replace</button>
-            <button type="button" onClick={() => setPendingCard(null)} style={{ fontWeight: 700, color: INK, border: `1px solid ${LINE}`, borderRadius: 8, padding: "3px 10px" }}>Keep mine</button>
-          </div>
-        </div>
-      )}
-      {kind === "check" && expandCards && runMatchesCard && (
-        <button type="button" onClick={() => setExpandCards(false)} style={{ fontSize: 12, color: ACCENT, fontWeight: 700, textDecoration: "underline" }}>Hide questions</button>
-      )}
-    </Section>
-  ));
-
-  return (
-    <div data-testid="agent-lab-panel" style={{ padding: "8px 6px 4px", color: INK }}>
-      {header}
-      {kind === "debug" && (
-        <div style={{ fontSize: 12, fontWeight: 800, color: "#9a3412", background: "#fff7ed", border: "1px solid #fed7aa", borderRadius: 10, padding: "6px 10px", marginBottom: 8 }}>
-          Practice program. This isn't your code.
-        </div>
-      )}
-      {kind === "repeat" && (
-        <Prediction
-          projectId={projectId}
-          value={agentLab?.predictionTs !== undefined ? agentLab?.prediction : undefined}
-          locked={predictionLocked(agentLab, taskId)}
-          ranFirst={!!run && run.replies.length >= 3 && !predictedBefore(agentLab, run)}
-        />
-      )}
-      {cardPicker}
-      {kind === "request" && <OwnQuestion projectId={projectId} saved={agentLab?.ownQuestionPending} />}
-      {debugFixed ? (
-        <Section title="Before and after your fix">
-          <div data-testid="agent-debug-before" style={{ fontSize: 12.5, color: INK, background: "#fff7ed", border: "1px solid #fed7aa", borderRadius: 8, padding: "6px 8px", marginBottom: 6 }}>
-            <b>Before:</b> AI function calls: 0 · no reply{debugBefore?.sawCoroutine ? " · it printed an object and Python warned 'never awaited'" : ""}.
-          </div>
-          <div data-testid="agent-debug-after" style={{ fontSize: 12.5, color: INK, marginBottom: 4 }}><b>After:</b></div>
-          {replyBox}
-          {counters}
-          <div style={{ fontSize: 12, color: INK, marginTop: 6 }}>
-            Fixed means the request ran. It doesn't mean the reply is <b>true</b>: that still needs checking against a source, like in step 6.
-          </div>
-        </Section>
-      ) : (run && (kind !== "check" || !runMatchesCard) && !(kind === "check" && checkInMain)) || kind === "debug" ? (
-        <Section title="Last run">
-          {run ? replyBox ?? <div style={{ fontSize: 13, color: MUTED }}>No reply came back.</div> : <div style={{ fontSize: 13, color: MUTED }}>Run your program to see what comes back.</div>}
-          {counters}
-          {kind === "repeat" && run && run.replies.length >= 3 && <RepeatResult run={run} prediction={predictedBefore(agentLab, run) ? agentLab?.prediction : undefined} />}
-        </Section>
-      ) : null}
-      {kind !== "check" && completed && onNext && (
-        <button type="button" onClick={onNext} data-testid="agent-next" style={{ margin: "2px 0 8px", fontSize: 13, fontWeight: 800, color: "#fff", background: "#059669", borderRadius: 10, padding: "6px 14px" }}>Step done · Next step →</button>
-      )}
-      {kind === "debug" && (debugBefore || (run && run.calls === 0)) && <Investigate projectId={projectId} taskId={taskId} chosen={agentLab?.investigate?.[taskId]} fixed={!!debugFixed} />}
-      {kind === "check" && checkInMain && (
-        <CheckStatus run={runMatchesCard ? run : undefined} cardLabel={selectedCard.label} accepted={checkedCards.has(selectedCard.id)} completed={completed} onNext={onNext} />
-      )}
-      {kind === "check" && !checkInMain && (
-        <CheckPanel
-          projectId={projectId}
-          lab={lab}
-          run={runMatchesCard ? run : undefined}
-          cardLabel={selectedCard.label}
-          completed={completed}
-          onAccepted={onAccepted}
-          onNext={onNext}
-          counters={counters}
-        />
-      )}
-    </div>
-  );
-}
-
-function OwnQuestion({ projectId, saved }: { projectId: string; saved?: string }) {
-  const update = useStore((s) => s.agentLabUpdate);
-  const [text, setText] = useState(saved ?? "");
-  return (
-    <Section title="Your own question (for later)">
-      <div style={{ fontSize: 12, color: MUTED, marginBottom: 6 }}>Asking your own question needs live AI. Save one now to try later.</div>
-      <textarea
-        aria-label="Your own question"
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        rows={2}
-        style={{ width: "100%", fontSize: 13, border: `1px solid ${LINE}`, borderRadius: 8, padding: 6, color: INK }}
-      />
-      <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 4 }}>
-        <button
-          type="button"
-          disabled={!text.trim() || text.trim() === saved}
-          onClick={() => update(projectId, (l) => ({ ...l, ownQuestionPending: text.trim() }))}
-          style={{ fontSize: 12, fontWeight: 700, color: "#fff", background: ACCENT, borderRadius: 8, padding: "3px 10px", opacity: !text.trim() || text.trim() === saved ? 0.5 : 1 }}
-        >
-          Save for later
-        </button>
-        {saved && <Chip>Saved · pending live AI</Chip>}
-      </div>
-    </Section>
-  );
-}
-
-const PREDICTIONS = ["All three the same", "Some different", "All three different"];
-
-function Prediction({ projectId, value, locked, ranFirst }: { projectId: string; value?: string; locked: boolean; ranFirst: boolean }) {
-  const update = useStore((s) => s.agentLabUpdate);
-  return (
-    <Section title="Prediction (not marked)">
-      <div style={{ fontSize: 12, color: MUTED, marginBottom: 6 }}>If you ask the same question three times, the replies will be…</div>
-      {PREDICTIONS.map((p) => (
-        <ChoiceButton key={p} selected={value === p} onClick={() => { if (!locked) update(projectId, (l) => ({ ...l, prediction: p, predictionTs: Date.now() })); }} testId={`agent-predict-${p}`}>
-          {p}
-        </ChoiceButton>
-      ))}
-      {locked
-        ? <div style={{ fontSize: 11, color: MUTED }}>Your prediction is kept as you made it.</div>
-        : ranFirst
-          ? <div data-testid="agent-ran-first" style={{ fontSize: 12, color: "#9a3412" }}>{value ? "Prediction saved. Now Run again: the earlier Run came before it, so it can't test it." : "That Run came before a prediction, so it can't test one. Choose a prediction, then Run again."}</div>
-          : <div style={{ fontSize: 11, color: MUTED }}>Choose before you Run. A Run won't start until you do.</div>}
-    </Section>
-  );
-}
-
-function RepeatResult({ run, prediction }: { run: AgentRunRecord; prediction?: string }) {
-  const distinct = new Set(run.replies.map((r) => r.hash)).size;
-  return (
-    <div data-testid="agent-repeat-result" style={{ marginTop: 8, fontSize: 13, color: INK }}>
-      <div>These three replies: <b>{distinct}</b> different wording{distinct === 1 ? "" : "s"} out of 3.</div>
-      {prediction
-        ? <div style={{ color: MUTED, fontSize: 12 }}>Your prediction, made before this Run: {prediction}</div>
-        : <div style={{ color: MUTED, fontSize: 12 }}>No prediction was made before this Run.</div>}
-      {distinct === 1 && <div style={{ fontSize: 12, marginTop: 4 }}>All three replies matched this time. That can happen.</div>}
-    </div>
-  );
-}
-
-const INVESTIGATE = [
-  { id: "never-ran", label: "The AI function never ran, so nothing was asked", ok: true, fb: "Yes. Without `await`, the AI function never ran: 0 calls, and Python warned 'never awaited'." },
-  { id: "too-slow", label: "The AI took too long to answer", ok: false, fb: "If the function had run, 'AI function calls' would show 1." },
-  { id: "too-long", label: "The question was too long to send", ok: false, fb: "Long questions are fine. Check the calls counter." },
-];
-
-function Investigate({ projectId, taskId, chosen, fixed }: { projectId: string; taskId: string; chosen?: string; fixed: boolean }) {
-  const update = useStore((s) => s.agentLabUpdate);
-  const pick = INVESTIGATE.find((x) => x.id === chosen);
-  return (
-    <Section title={fixed ? "Investigate: why was there no reply before your fix?" : "Investigate: why is there no reply?"}>
-      {INVESTIGATE.map((x) => (
-        <ChoiceButton
-          key={x.id}
-          selected={chosen === x.id}
-          state={chosen === x.id ? (x.ok ? "right" : "wrong") : undefined}
-          onClick={() => update(projectId, (l) => ({ ...l, investigate: { ...(l.investigate ?? {}), [taskId]: x.id } }))}
-          testId={`agent-investigate-${x.id}`}
-        >
-          {x.label}
-        </ChoiceButton>
-      ))}
-      {pick && <div style={{ fontSize: 12, color: pick.ok ? "#065f46" : "#9a3412" }}>{pick.fb}</div>}
-      <div style={{ fontSize: 11, color: MUTED, marginTop: 4 }}>{fixed ? "Not marked." : "Not marked. Then fix the program and Run it."}</div>
-    </Section>
-  );
-}
-
-const VERDICTS: { v: Verdict; label: string }[] = [
-  { v: "supported", label: "Supported" },
-  { v: "contradicted", label: "Contradicted" },
-  { v: "not-covered", label: "Not covered" },
-];
-
-function CheckPanel({
-  projectId, lab, run, cardLabel, completed, onAccepted, onNext, counters, wide = false,
-}: {
-  projectId: string;
-  lab: LabConfig;
-  run?: AgentRunRecord;
-  cardLabel: string;
-  completed: boolean;
-  onAccepted: () => void;
-  onNext?: () => void;
-  counters: React.ReactNode;
-  /** Main-area layout: verdict + evidence beside the excerpt. */
-  wide?: boolean;
-}) {
-  const update = useStore((s) => s.agentLabUpdate);
-  const checks = useStore((s) => s.projects[projectId]?.agentLab?.checks);
-  const reply = run?.replies[0];
-  const card = run ? cardById(lab, run.cardId) : undefined;
-  const key = reply?.turnId && card ? card.keys[reply.turnId] : undefined;
-  const accepted = reply ? [...(checks ?? [])].reverse().find((c) => c.replyHash === reply.hash && c.cardId === run?.cardId && c.excerptVersion === lab.excerpt.version) : undefined;
-
-  const [verdict, setVerdict] = useState<Verdict | null>(null);
-  const [sentences, setSentences] = useState<number[]>([]);
-  const [words, setWords] = useState<string[]>([]);
-  const [readAll, setReadAll] = useState(false);
-  const [attempts, setAttempts] = useState(0);
-  const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
-  const [lastWrong, setLastWrong] = useState<string | null>(null);
-  const subKey = JSON.stringify({ verdict, sentences: [...sentences].sort(), words: [...words].sort(), readAll });
-  const resetFor = useMemo(() => reply?.hash, [reply?.hash]);
-  const [seenFor, setSeenFor] = useState(resetFor);
-  if (seenFor !== resetFor) {
-    // A different reply (new card / new run): the old judgment no longer applies.
-    setSeenFor(resetFor);
-    setVerdict(null); setSentences([]); setWords([]); setReadAll(false); setAttempts(0); setFeedback(null); setLastWrong(null);
-  }
-
-  if (!run || !reply) {
-    const refused = !!run?.refusedPrompts?.length;
-    return (
-      <Section title="Check the highlighted claim">
-        <div data-testid="agent-no-reply" style={{ fontSize: 13, color: run ? "#9a3412" : MUTED }}>
-          {!run
-            ? `Run the program with ${cardLabel}'s question first. Its claim appears here to check.`
-            : refused
-              ? `No reply came back. Your edited question wasn't sent anywhere: this practice only has recordings for ${cardLabel}'s exact question. Put it back, or pick another card.`
-              : "No reply came back. Read the error in the console, fix it, and run again."}
-        </div>
-        {counters}
-      </Section>
-    );
-  }
-  if (!key) {
-    return (
-      <Section title="Check the highlighted claim">
-        <div style={{ fontSize: 13, color: MUTED }}>This reply has no reviewed key yet, so it can't be checked here. Tell your teacher.</div>
-      </Section>
-    );
-  }
-
-  const canCheck = !!verdict && (verdict === "not-covered" ? words.length > 0 && readAll : sentences.length > 0) && !accepted && subKey !== lastWrong;
-  const submit = () => {
-    if (!verdict) return;
-    const sub: Submission = { verdict, sentences, missingWords: words, readAll };
-    const n = attempts + 1;
-    const res = judge(key, sub, n, lab.excerpt.sentences.length);
-    setAttempts(n);
-    setFeedback({ ok: res.accepted, text: res.message });
-    if (!res.accepted) { setLastWrong(subKey); return; }
-    const checkId = `chk-${Date.now().toString(36)}`;
-    update(projectId, (l) => ({
-      ...l,
-      milestones: { ...(l.milestones ?? {}), [milestoneKey.check(checkId)]: run },
-      checks: [...(l.checks ?? []), {
-        id: checkId,
-        ts: Date.now(),
-        runId: run.id,
-        cardId: run.cardId,
-        cassetteId: run.cassetteId,
-        turnId: reply.turnId ?? "",
-        replyHash: reply.hash,
-        excerptId: lab.excerpt.id,
-        excerptVersion: lab.excerpt.version,
-        verdict,
-        sentences: verdict === "not-covered" ? [] : [...sentences].sort((a, b) => a - b),
-        missingWords: verdict === "not-covered" ? words : [],
-        attempts: n,
-        firstTry: n === 1,
-        fixture: reply.source === "fixture",
-        message: res.message,
-      }],
-    }));
-    onAccepted();
-  };
-
-  const isAccepted = !!accepted;
-  // Once accepted, the panel shows the saved judgment (verdict, evidence,
-  // missing words), never the empty local selection a reload or revisit starts with.
-  const shownVerdict: Verdict | null = accepted ? accepted.verdict : verdict;
-  const shownSentences = accepted ? accepted.sentences : sentences;
-  const shownWords = accepted ? accepted.missingWords : words;
-  const shownReadAll = accepted ? accepted.verdict === "not-covered" : readAll;
-  const tappable = verdict === "supported" || verdict === "contradicted";
-
-  const claimBar = (
-    <div data-testid="agent-claim-bar" style={{ position: wide ? "static" : "sticky", top: 0,zIndex: 2, background: "#fff", border: `1px solid ${LINE}`, borderRadius: 12, padding: "8px 12px", marginBottom: 8, boxShadow: "0 2px 6px rgba(31,41,55,0.08)" }}>
-      <div style={{ fontSize: 11, color: MUTED, marginBottom: 4 }}>
-        <b style={{ color: INK }}>Claim to check</b> · {reply.source === "fixture" ? "Development fixture · not a real recording" : "Recorded reply · gpt-4o-mini · not a new request"} · {cardLabel}
-      </div>
-      <div data-testid="agent-claim" style={{ fontSize: wide ? 16 : 14, color: INK, background: "#fef9c3", borderRadius: 6, padding: "4px 6px" }}>
-        {key.claim}
-      </div>
-      {hashText(key.claim) !== reply.hash && reply.text !== key.claim ? <details style={{ fontSize: 12, color: MUTED, marginTop: 4 }}><summary>Read the full recorded reply</summary><p>{reply.text}</p></details> : null}
-      {counters}
-    </div>
-  );
-
-  // Order of work, top to bottom: 1 verdict → 2 evidence → Check. The excerpt
-  // sits BESIDE these (wide) or after them (rail), never between the learner
-  // and the verdict they have to choose first.
-  const verdictAndEvidence = (
-    <div>
-      <Section title="1 · Choose a verdict">
-        {VERDICTS.map(({ v, label }) => (
-          <ChoiceButton
-            key={v}
-            selected={shownVerdict === v}
-            state={isAccepted && accepted?.verdict === v ? "right" : verdict === v && lastWrong === subKey ? "wrong" : undefined}
-            onClick={() => { if (!isAccepted) { setVerdict(v); setFeedback(null); } }}
-            testId={`agent-verdict-${v}`}
-          >
-            {label}
-          </ChoiceButton>
-        ))}
-      </Section>
-      <Section title="2 · Show your evidence">
-        {!shownVerdict && <div style={{ fontSize: 12.5, color: MUTED }}>Choose a verdict first. Then show what in the excerpt proves it.</div>}
-        {(shownVerdict === "supported" || shownVerdict === "contradicted") && (
-          <div data-testid="agent-evidence-hint" style={{ fontSize: 12.5, color: INK }}>
-            {isAccepted
-              ? `Your evidence: sentence ${shownSentences.join(" and ")}.`
-              : shownSentences.length
-                ? `Selected: sentence ${[...shownSentences].sort((a, b) => a - b).join(", ")}. Tap again to unselect.`
-                : `Tap the sentence(s) in the excerpt ${wide ? "beside this" : "below"} that ${shownVerdict === "supported" ? "back" : "conflict with"} the claim.`}
-          </div>
-        )}
-        {shownVerdict === "not-covered" && (
-          <div>
-            <div style={{ fontSize: 12.5, color: INK, margin: "0 0 4px" }}>{isAccepted ? "Words the excerpt doesn't settle:" : "Tap the word(s) in the claim that the excerpt doesn't settle."}</div>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
-              {claimWords(key.claim).map((w, i) => {
-                const on = shownWords.includes(w);
-                return (
-                  <button key={`${w}-${i}`} type="button" aria-pressed={on} data-testid={`agent-word-${w}`} disabled={isAccepted}
-                    onClick={() => setWords((cur) => (cur.includes(w) ? cur.filter((x) => x !== w) : [...cur, w]))}
-                    style={{ fontSize: 12, padding: "2px 7px", borderRadius: 999, border: `1.5px solid ${on ? ACCENT : LINE}`, background: on ? "#f5f3ff" : "#fff", color: INK }}>
-                    {w}
-                  </button>
-                );
-              })}
-            </div>
-            <label style={{ display: "flex", gap: 6, alignItems: "center", fontSize: 12, marginTop: 6, color: INK }}>
-              <input type="checkbox" checked={shownReadAll} disabled={isAccepted} onChange={(e) => setReadAll(e.target.checked)} data-testid="agent-readall" />
-              I read all {lab.excerpt.sentences.length} sentences of this excerpt (v{lab.excerpt.version}).
-            </label>
-            {!isAccepted && !readAll && words.length > 0 && <div style={{ fontSize: 11, color: MUTED }}>Read every sentence first.</div>}
-          </div>
-        )}
-        {!isAccepted && (
-          <button type="button" disabled={!canCheck} onClick={submit} data-testid="agent-check"
-            style={{ marginTop: 10, fontSize: 13, fontWeight: 800, color: "#fff", background: ACCENT, borderRadius: 10, padding: "6px 14px", opacity: canCheck ? 1 : 0.45 }}>
-            Check
-          </button>
-        )}
-        {feedback && !isAccepted && (
-          <div role="status" data-testid="agent-feedback" style={{ marginTop: 6, fontSize: 13, color: feedback.ok ? "#065f46" : "#9a3412" }}>{feedback.text}</div>
-        )}
-        {isAccepted && (
-          <div role="status" data-testid="agent-accepted" style={{ marginTop: 8, fontSize: 13, color: "#065f46", fontWeight: 700 }}>
-            {accepted?.message}
-            <div style={{ fontWeight: 500, color: MUTED, fontSize: 11 }}>Saved to your Check Log{accepted?.firstTry ? " · first try" : ` · after ${accepted?.attempts} tries`}.</div>
-            {completed && onNext && (
-              <button type="button" onClick={onNext} style={{ marginTop: 6, fontSize: 13, fontWeight: 800, color: "#fff", background: "#059669", borderRadius: 10, padding: "5px 12px" }}>Next step →</button>
-            )}
-          </div>
-        )}
-      </Section>
-    </div>
-  );
-
-  const excerpt = (
-    <Section title={`The excerpt · ${lab.excerpt.title}`}>
-      <ol style={{ margin: 0, paddingLeft: 0, listStyle: "none" }}>
-        {lab.excerpt.sentences.map((s, i) => {
-          const num = i + 1;
-          const on = shownSentences.includes(num);
-          return (
-            <li key={num}>
-              <button
-                type="button"
-                disabled={!tappable || isAccepted}
-                aria-pressed={on}
-                data-testid={`agent-sentence-${num}`}
-                onClick={() => setSentences((cur) => (cur.includes(num) ? cur.filter((x) => x !== num) : [...cur, num]))}
-                style={{ display: "flex", gap: 8, textAlign: "left", width: "100%", fontSize: wide ? 14 : 12.5, lineHeight: 1.4, color: INK, padding: wide ? "4px 8px" : "3px 6px", borderRadius: 6, border: `1.5px solid ${on ? ACCENT : "transparent"}`, background: on ? "#f5f3ff" : "transparent", cursor: tappable && !isAccepted ? "pointer" : "default" }}
-              >
-                <span style={{ fontWeight: 800, color: on ? ACCENT : MUTED, width: 18, flexShrink: 0 }}>{num}</span>
-                <span>{s}</span>
-              </button>
-            </li>
-          );
-        })}
-      </ol>
-    </Section>
-  );
-
-  if (wide) {
-    // Keep the claim above two independently scrollable columns. Long
-    // evidence controls and a long source cannot push the claim off screen.
-    return (
-      <div style={{ display: "grid", gridTemplateColumns: "minmax(210px, 0.85fr) minmax(0, 1fr)", gridTemplateRows: "auto minmax(0, 1fr)", gap: 10, height: "100%", minHeight: 0 }}>
-        <div style={{ gridColumn: "1 / -1" }}>{claimBar}</div>
-        {/* Height-capped to the workspace (viewport minus the header, the
-            compact editor and the console) and scrollable itself, so a desk
-            taller than a short screen can never hide its own Check button. */}
-        <div data-testid="agent-check-desk" style={{ minHeight: 0, overflowY: "auto", overscrollBehavior: "contain" }}>
-          {verdictAndEvidence}
-        </div>
-        <div data-testid="agent-source-scroll" style={{ minHeight: 0, overflowY: "auto", overscrollBehavior: "contain" }}>{excerpt}</div>
-      </div>
-    );
-  }
   return (
     <>
-      {claimBar}
-      {verdictAndEvidence}
-      {excerpt}
+      <Box title="Prompt cards" testId="qm-prompt-cards">
+        <div style={{ fontSize: 12.5, color: MUTED, marginBottom: 6 }}>Live AI is off today, so use a prompt card. Tapping one fills in your prompt line.</div>
+        <div style={{ display: "grid", gap: 6 }}>
+          {cards.map((c) => (
+            <Choice key={c.id} selected={agentLab?.selectedCard === c.id} onClick={() => pick(c.id)} testId={`agent-card-${c.id}`}>
+              <b>{c.label.replace("Prompt card ", "")}.</b> {c.prompt}{sent.has(c.prompt) ? <span style={{ color: OK, fontWeight: 700 }}> · sent</span> : null}
+            </Choice>
+          ))}
+        </div>
+        {pending && (
+          <div role="alertdialog" style={{ fontSize: 12.5, color: INK, background: "#fff7ed", border: "1px solid #fed7aa", borderRadius: 8, padding: 8, marginTop: 6 }}>
+            Your prompt line has your own words. Replace them with this prompt card?
+            <div style={{ display: "flex", gap: 6, marginTop: 6 }}>
+              <button type="button" onClick={() => pick(pending, true)} style={{ fontWeight: 700, color: "#fff", background: ACCENT, borderRadius: 8, padding: "3px 10px" }}>Replace</button>
+              <button type="button" onClick={() => setPending(null)} style={{ fontWeight: 700, color: INK, border: `1px solid ${LINE}`, borderRadius: 8, padding: "3px 10px" }}>Keep mine</button>
+            </div>
+          </div>
+        )}
+      </Box>
+      <Box title="What came back">
+        {!run && <div style={{ fontSize: 13, color: MUTED }}>Run your program to see the reply here.</div>}
+        {run && run.refusedPrompts?.length ? <div data-testid="agent-refused" style={{ fontSize: 13, color: WARN }}>Your own prompt wasn't sent: live AI is off today. Use a prompt card.</div> : null}
+        {run && !run.refusedPrompts?.length && run.calls === 0 && (
+          <div style={{ fontSize: 13, color: WARN }}>
+            No question was sent to the AI.{" "}
+            {run.sawCoroutine ? "In Python, ai.ask does nothing until you await it." : <>Your code needs the line that sends it: <code>answer = await ai.ask(prompt)</code></>}
+          </div>
+        )}
+        {run && run.replies.length > 0 && <ReplyBox run={run} />}
+        <div data-testid="agent-prompts-sent" style={{ fontSize: 12.5, color: MUTED, marginTop: 6 }}>Different prompts sent: <b style={{ color: INK }}>{Math.min(sent.size, 2)} of 2</b></div>
+      </Box>
     </>
   );
 }
 
-/** Check step, rail side: cards stay in the rail; this only says where the
- *  checking happens and how the selected card stands. */
-function CheckStatus({ run, cardLabel, accepted, completed, onNext }: { run?: AgentRunRecord; cardLabel: string; accepted: boolean; completed: boolean; onNext?: () => void }) {
+/* ── step 4 · ask it again ────────────────────────────────────────────────── */
+function RepeatBoard({ projectId, taskId, agentLab, completed, onAccepted, onNext }: { projectId: string; taskId: string; agentLab?: AgentLabState; completed: boolean; onAccepted: () => void; onNext?: () => void }) {
+  const update = useStore((s) => s.agentLabUpdate);
+  const run = lastOf(runsFor(agentLab, taskId).filter((r) => r.replies.length >= 3)) ?? agentLab?.milestones?.[milestoneKey.step(taskId)];
+  const locked = predictionLocked(agentLab, taskId);
+  const guess = agentLab?.predictionTs !== undefined ? agentLab?.prediction : undefined;
+  const fair = !!run && predictedBefore(agentLab, run);
+  const texts = run ? run.replies.slice(0, 3).map((r) => r.text) : [];
+  const matched = texts.length === 3 && new Set(texts.map((t) => t.trim().toLowerCase())).size === 1;
+  const card1 = agentLab?.card1;
+  const pickCard1 = (i: number) => {
+    if (!run) return;
+    const r = run.replies[i];
+    const now = Date.now();
+    update(projectId, (l) => ({ ...l, card1: { text: r.text, runId: run.id, turnId: r.turnId, mode: run.mode, ts: now } }));
+    // The Run itself already passed (it is waiting on this pick).
+    if (!completed && agentLab?.pending?.[taskId] === run.id && fair) onAccepted();
+  };
   return (
-    <Section title="Check the claim">
-      <div data-testid="agent-check-status" style={{ fontSize: 12.5, color: INK }}>
-        {!run
-          ? `Run your program with ${cardLabel}'s question. The claim and the excerpt then open beside your code.`
-          : run.replies.length === 0
-            ? "No reply came back, so there is nothing to check yet. See the workspace beside your code."
-            : accepted
-              ? `✓ ${cardLabel} is checked. Try another card, or go on.`
-              : "Check the claim in the workspace beside your code: verdict, then evidence."}
-      </div>
-      {run && <Counters run={run} />}
-      {completed && onNext && (
-        <button type="button" onClick={onNext} data-testid="agent-next" style={{ marginTop: 8, fontSize: 13, fontWeight: 800, color: "#fff", background: "#059669", borderRadius: 10, padding: "6px 14px" }}>Step done · Next step →</button>
+    <>
+      {/* Once a Run has tested the guess, the question cards show it; the
+          choice box would only push the cards out of sight. */}
+      {!(locked && fair) && <Box title="Your guess (not marked)" testId="qm-prediction">
+        <div style={{ fontSize: 12.5, color: MUTED, marginBottom: 6 }}>Will the AI write the same question 3 times? Tap what you wrote on paper.</div>
+        <div style={{ display: "flex", gap: 8 }}>
+          {(["same", "different"] as const).map((p) => (
+            <Choice key={p} selected={guess === p} disabled={locked} testId={`agent-predict-${p}`}
+              onClick={() => { if (!locked) update(projectId, (l) => ({ ...l, prediction: p, predictionTs: Date.now() })); }}>
+              {p === "same" ? "The same" : "Different"}
+            </Choice>
+          ))}
+        </div>
+        <div style={{ fontSize: 11.5, color: MUTED, marginTop: 6 }}>{locked ? "Your guess is kept as you made it." : "Choose before you Run. Run waits for your guess."}</div>
+      </Box>}
+      {run && (
+        <Box title="Quiz Master's questions" testId="qm-question-cards">
+          {/* Top of the box: the step's teacher moment must be in view, not under the cards. */}
+          {card1 && card1.runId === run.id && (
+            <div data-testid="qm-teacher-moment" style={{ marginBottom: 8, fontSize: 13.5, fontWeight: 700, color: INK, background: "#f0fdf4", border: "1px solid #bbf7d0", borderRadius: 8, padding: "6px 10px" }}>
+              👩‍🏫 Ask your teacher your card 1. Can they answer it?
+            </div>
+          )}
+          {!fair && <div style={{ fontSize: 12.5, color: WARN, marginBottom: 6 }}>That Run came before your guess, so it can't test it. Run again.</div>}
+          {matched && <div style={{ fontSize: 12.5, color: INK, marginBottom: 6 }}>They matched this time. It can still change: run it again.</div>}
+          <div style={{ fontSize: 11, color: MUTED, marginBottom: 6 }}>{run.mode === "LIVE" ? "Live replies" : "Recorded replies"} · your guess: <b style={{ color: INK }}>{guess === "same" ? "the same" : guess === "different" ? "different" : "none"}</b></div>
+          <div style={{ display: "grid", gap: 6 }}>
+            {texts.map((t, i) => {
+              const chosen = card1?.runId === run.id && card1.text === t;
+              return (
+                <div key={i} data-testid={`qm-question-card-${i + 1}`} style={{ display: "flex", alignItems: "center", gap: 8, border: `2px solid ${chosen ? ACCENT : LINE}`, background: chosen ? "#f5f3ff" : "#fff", borderRadius: 10, padding: "8px 10px" }}>
+                  <span style={{ fontWeight: 900, color: ACCENT, width: 18 }}>{i + 1}</span>
+                  <span style={{ flex: 1, fontSize: 13.5, color: INK }}>{t}</span>
+                  {fair && (chosen
+                    ? <span style={{ fontSize: 12, fontWeight: 800, color: ACCENT }}>Card 1</span>
+                    : <button type="button" data-testid={`qm-pick-card1-${i + 1}`} onClick={() => pickCard1(i)} style={{ fontSize: 12, fontWeight: 700, color: ACCENT, border: "1px solid #ddd6fe", background: "#fff", borderRadius: 999, padding: "2px 10px" }}>Make this card 1</button>)}
+                </div>
+              );
+            })}
+          </div>
+          {fair && (
+            <div style={{ marginTop: 8 }}>
+              <div style={{ fontSize: 12.5, color: INK, marginBottom: 4 }}>Different words, or different questions? (not marked)</div>
+              <div style={{ display: "flex", gap: 8 }}>
+                {(["words", "questions"] as const).map((w) => (
+                  <Choice key={w} selected={agentLab?.wordsOrQuestions === w} testId={`qm-woq-${w}`} onClick={() => update(projectId, (l) => ({ ...l, wordsOrQuestions: w }))}>
+                    {w === "words" ? "Different words" : "Different questions"}
+                  </Choice>
+                ))}
+              </div>
+            </div>
+          )}
+        </Box>
       )}
-    </Section>
+    </>
   );
 }
 
-/** Check step, main side: the claim, the source and the verdict get the
- *  space of the main area (beside the code and its console), not the rail. */
-export function AgentCheckWorkspace({ projectId, taskId, lab, onAccepted, onNext }: Omit<Props, "kind" | "checkInMain">) {
-  const agentLab = useStore((s) => s.projects[projectId]?.agentLab);
-  const completed = useStore((s) => !!s.projects[projectId]?.completedTaskIds?.includes(taskId));
-  const selectedCard = cardById(lab, agentLab?.selectedCard);
-  const matching = lastRunForCard(agentLab, taskId, selectedCard.id);
+/* ── step 6 · is it right? ────────────────────────────────────────────────── */
+const VERDICTS: Verdict[] = ["supported", "contradicted", "not-covered"];
+
+function CheckBoard({ projectId, taskId, lab, agentLab, completed, onAccepted, onNext }: { projectId: string; taskId: string; lab: LabConfig; agentLab?: AgentLabState; completed: boolean; onAccepted: () => void; onNext?: () => void }) {
+  const update = useStore((s) => s.agentLabUpdate);
+  const run = lastOf(runsFor(agentLab, taskId).filter((r) => r.replies.length > 0));
+  const reply = run?.replies[0];
+  const card = run ? cardById(lab, run.cardId) : undefined;
+  const key = reply?.turnId && card ? card.keys[reply.turnId] : undefined;
+  const accepted = (agentLab?.checks ?? []).find((c) => c.taskId === taskId && c.excerptVersion === lab.excerpt.version);
+
+  const [verdict, setVerdict] = useState<Verdict | null>(null);
+  const [sentences, setSentences] = useState<number[]>([]);
+  const [attempts, setAttempts] = useState(0);
+  const [feedback, setFeedback] = useState<string | null>(null);
+  const [lastWrong, setLastWrong] = useState<string | null>(null);
+  const subKey = JSON.stringify({ verdict, s: [...sentences].sort() });
+  const resetFor = useMemo(() => reply?.hash, [reply?.hash]);
+  const [seenFor, setSeenFor] = useState(resetFor);
+  if (seenFor !== resetFor) { setSeenFor(resetFor); setVerdict(null); setSentences([]); setAttempts(0); setFeedback(null); setLastWrong(null); }
+
+  if (!run || !reply) {
+    return <Box title="Check the reply"><div data-testid="agent-no-reply" style={{ fontSize: 13, color: MUTED }}>Run your program first. The AI's reply and your chapter open here.</div></Box>;
+  }
+  if (!key) {
+    return <Box title="Check the reply"><div style={{ fontSize: 13, color: MUTED }}>We can't check this reply for sure, so it isn't marked. Tell your teacher.</div></Box>;
+  }
+  // Changing the verdict or the sentences clears the old feedback (§7.5).
+  const change = (fn: () => void) => { fn(); setFeedback(null); };
+  const canCheck = !accepted && !!verdict && (verdict === "not-covered" || sentences.length > 0) && subKey !== lastWrong;
+  const submit = () => {
+    if (!verdict) return;
+    const n = attempts + 1;
+    const res = judge(key, { verdict, sentences }, n);
+    setAttempts(n);
+    setFeedback(res.message);
+    if (!res.accepted) { setLastWrong(subKey); return; }
+    const id = `chk-${Date.now().toString(36)}`;
+    update(projectId, (l) => {
+      const withCheck: AgentLabState = {
+        ...l,
+        checks: [...(l.checks ?? []), {
+          id, ts: Date.now(), runId: run.id, cardId: run.cardId, cassetteId: run.cassetteId, turnId: reply.turnId ?? "", replyHash: reply.hash,
+          excerptId: lab.excerpt.id, excerptVersion: lab.excerpt.version, verdict, sentences: [...sentences].sort((a, b) => a - b),
+          attempts: n, firstTry: n === 1, fixture: reply.source === "fixture", message: res.message, taskId,
+        }],
+      };
+      return verdict === "contradicted" ? logCaughtMistake(withCheck, lab.lessonId, taskId, reply.text, false) : withCheck;
+    });
+    // The Run's own checks passed and were waiting on this answer.
+    if (!completed && agentLab?.pending?.[taskId] === run.id) onAccepted();
+  };
+  const shownVerdict = accepted ? accepted.verdict : verdict;
+  const shownSentences = accepted ? accepted.sentences : sentences;
+  const tappable = !accepted && (verdict === "supported" || verdict === "contradicted");
+  // Layout (checked at 1024x768, 1180x820, 1366x768): the reply runs full
+  // width on top; under it, the answer panel (verdict, sentence, Check, hint)
+  // sticks in view on the left while the chapter scrolls on the right.
+  const label = (t: string) => <div style={{ fontSize: 12, fontWeight: 800, color: INK, margin: "2px 0 6px" }}>{t}</div>;
   return (
-    <div data-testid="agent-check-workspace" style={{ padding: "10px 12px", color: INK, background: "#faf9fe", height: "100%", minHeight: 0 }}>
-      <CheckPanel
-        projectId={projectId}
-        lab={lab}
-        run={matching}
-        cardLabel={selectedCard.label}
-        completed={completed}
-        onAccepted={onAccepted}
-        onNext={onNext}
-        counters={matching ? <Counters run={matching} /> : null}
-        wide
-      />
+    <div>
+      <Box title="The AI's reply" testId="agent-claim-bar">
+        <ReplyBox run={{ ...run, replies: [reply] }} />
+        {/* The step's point, next to the reply it is about. */}
+        {accepted && (
+          <div data-testid="qm-debrief" style={{ marginTop: 6, fontSize: 13, fontWeight: 700, color: "#92400e", background: "#fffbeb", border: "1px solid #fde68a", borderRadius: 8, padding: "6px 10px" }}>
+            A wrong answer prints just like a right one. No error, no warning.
+          </div>
+        )}
+      </Box>
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(220px, 0.8fr) minmax(0, 1.2fr)", gap: 10, alignItems: "start" }}>
+        <div style={{ position: "sticky", top: 40 }}>
+          <Box title="Your answer" testId="qm-answer">
+            {label("1 · Is it right?")}
+            <div style={{ display: "grid", gap: 6 }}>
+              {VERDICTS.map((v) => (
+                <Choice key={v} selected={shownVerdict === v} disabled={!!accepted}
+                  // "Not this one" only on a verdict that IS wrong: a right verdict
+                  // with the wrong sentence must not be marked as the mistake.
+                  state={accepted && accepted.verdict === v ? "right" : verdict === v && lastWrong === subKey && v !== key.verdict ? "wrong" : undefined}
+                  onClick={() => change(() => setVerdict(v))} testId={`agent-verdict-${v}`}>
+                  {VERDICT_LABEL[v]}
+                </Choice>
+              ))}
+            </div>
+            {!accepted && label("2 · Show the sentence")}
+            {!accepted && <div style={{ fontSize: 12.5, color: INK }}>
+              {!verdict ? "Choose 1 first."
+                  : verdict === "not-covered" ? "No sentence needed. Press Check."
+                    : shownSentences.length ? `Picked: sentence ${[...shownSentences].sort((a, b) => a - b).join(", ")}. Tap again to unpick.` : "Tap the sentence in your chapter that shows it."}
+            </div>}
+            {/* Feedback above the button, so it is in view where the child is looking. */}
+            {feedback && !accepted && <div role="status" data-testid="agent-feedback" style={{ marginTop: 6, fontSize: 13, color: WARN }}>{feedback}</div>}
+            {!accepted && (
+              <button type="button" disabled={!canCheck} onClick={submit} data-testid="agent-check"
+                style={{ marginTop: 8, fontSize: 13, fontWeight: 800, color: "#fff", background: ACCENT, borderRadius: 10, padding: "6px 14px", opacity: canCheck ? 1 : 0.45 }}>Check</button>
+            )}
+            {accepted && (
+              <div role="status" data-testid="agent-accepted" style={{ marginTop: 8, fontSize: 13, color: OK, fontWeight: 700 }}>
+                {accepted.message}
+                {accepted.verdict === "contradicted" && <div style={{ fontWeight: 600, color: INK, marginTop: 4 }}>📓 Added to your Mistake Log.</div>}
+              </div>
+            )}
+          </Box>
+        </div>
+      <Box title={`Your chapter · ${lab.excerpt.title}`} testId="agent-source">
+        <ol style={{ margin: 0, padding: 0, listStyle: "none" }}>
+          {lab.excerpt.sentences.map((s, i) => {
+            const num = i + 1;
+            const on = shownSentences.includes(num);
+            return (
+              <li key={num}>
+                <button type="button" disabled={!tappable} aria-pressed={on} data-testid={`agent-sentence-${num}`}
+                  onClick={() => change(() => setSentences((cur) => (cur.includes(num) ? cur.filter((x) => x !== num) : [...cur, num])))}
+                  style={{ display: "flex", gap: 8, textAlign: "left", width: "100%", fontSize: 13.5, lineHeight: 1.4, color: INK, padding: "3px 8px", borderRadius: 6, border: `1.5px solid ${on ? ACCENT : "transparent"}`, background: on ? "#f5f3ff" : "transparent", cursor: tappable ? "pointer" : "default" }}>
+                  <span style={{ fontWeight: 800, color: on ? ACCENT : MUTED, width: 20, flexShrink: 0 }}>{num}</span>
+                  <span>{s}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+      </Box>
+      </div>
     </div>
+  );
+}
+
+/* ── step 7 · the request never left ──────────────────────────────────────── */
+function DebugBoard({ projectId, taskId, agentLab, completed, onAccepted, onNext }: { projectId: string; taskId: string; agentLab?: AgentLabState; completed: boolean; onAccepted: () => void; onNext?: () => void }) {
+  const update = useStore((s) => s.agentLabUpdate);
+  const runs = runsFor(agentLab, taskId);
+  const before = runs.find((r) => r.calls === 0);
+  const after = before ? lastOf(runs.filter((r) => r.calls > 0 && r.ts > before.ts)) : undefined;
+  const chosen = agentLab?.investigate?.[taskId];
+  const right = diagnosisRight(agentLab, taskId);
+  const pick = (id: string) => {
+    if (right) return;
+    update(projectId, (l) => ({ ...l, investigate: { ...(l.investigate ?? {}), [taskId]: id } }));
+    // A fixed Run that was only waiting on this answer completes the step now.
+    const ok = DIAGNOSES.find((d) => d.id === id)?.ok;
+    const waiting = agentLab?.pending?.[taskId];
+    if (!completed && ok && waiting && runs.some((r) => r.id === waiting && r.calls > 0)) onAccepted();
+  };
+  return (
+    <>
+      <div style={{ fontSize: 12.5, fontWeight: 800, color: WARN, background: "#fff7ed", border: "1px solid #fed7aa", borderRadius: 10, padding: "6px 10px", marginBottom: 8 }}>
+        Practice program. This isn't your code.
+      </div>
+      {!before && <Box><div style={{ fontSize: 13, color: MUTED }}>Run it as it is first, and see what happens.</div></Box>}
+      {/* The fix's payoff first, so it is in view without scrolling. */}
+      {before && after && (
+        <Box title="Before and after your fix" testId="qm-debug-after">
+          <div data-testid="agent-debug-before" style={{ fontSize: 13, color: INK, marginBottom: 6 }}><b>Before:</b> nothing sent.</div>
+          <div data-testid="agent-debug-after" style={{ fontSize: 13, color: INK, marginBottom: 4 }}><b>After:</b> a reply.</div>
+          <ReplyBox run={after} />
+        </Box>
+      )}
+      {before && (
+        <Box title="What happened" testId="qm-debug-what">
+          <div style={{ fontSize: 13.5, color: INK }}><b>No question was sent to the AI.</b></div>
+          {before.sawCoroutine && <div style={{ fontSize: 13, color: INK, marginTop: 4 }}>Python's warning says <mark style={{ background: "#fef08a", padding: "0 3px" }}>was never awaited</mark>. Python is telling you: no await, so ai.ask never ran.</div>}
+        </Box>
+      )}
+      {before && (
+        <Box title="Why is there no reply?" testId="qm-diagnosis">
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+            {DIAGNOSES.map((d) => (
+              <Choice key={d.id} selected={chosen === d.id} disabled={right}
+                state={chosen === d.id ? (d.ok ? "right" : "wrong") : undefined}
+                onClick={() => pick(d.id)} testId={`agent-investigate-${d.id}`}>
+                {d.label}
+              </Choice>
+            ))}
+          </div>
+          {chosen && <div style={{ fontSize: 12.5, color: right ? OK : WARN, marginTop: 6 }}>{DIAGNOSES.find((d) => d.id === chosen)?.fb}</div>}
+          {right && !after && <div style={{ fontSize: 12.5, color: INK, marginTop: 6 }}>Now add <code>await</code> and Run again.</div>}
+        </Box>
+      )}
+    </>
   );
 }
