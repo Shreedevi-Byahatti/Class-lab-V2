@@ -37,7 +37,7 @@ carries forward, and the next lesson starts from it.
 | Lesson | Title (signed off) | What Quiz Master gains | What carries forward |
 |---|---|---|---|
 | L1 | Ask It Anything | It can talk to an AI from your code. You find out it answers differently every time and never says when it's wrong | The child's chapter choice, their first questions, their first Mistake Log entry |
-| L2 | Who Is Quiz Master For? | Its rules, from asking the person who will use it (Mrs. Iyer) | `quiz_master.json` (the rules file) |
+| L2 | Who Is Quiz Master For? | Its rules, from asking the person who will use it (Ms. Carter) | `quiz_master.json` (the rules file) |
 | L3 | Make It Game-Ready | Its question comes back as an exact shape (JSON, 4 options) that a game can show | The first playable question card |
 | L4 | Your Prompt Is the Recipe | A prompt sharpened one rule at a time | The prompt recipe |
 | L5 | Give It Your Textbook | A tool that reads the child's chapter notes | The notes tool |
@@ -54,7 +54,7 @@ handling, cost, and a report card built from the child's own numbers. **M8 L10 "
 project (placeholder).** One paid group spans M7 and M8, so the child's saved work carries across.
 
 ### What "the story" means on screen
-- Mrs. Iyer's Friday quiz is the problem in every lesson. The opener names today's piece; the recap shows the piece
+- Ms. Carter's Friday quiz is the problem in every lesson. The opener names today's piece; the recap shows the piece
   the child really made.
 - The child's Quiz Master (their saved questions, rules, quiz) is visible on the main board whenever a step uses it,
   and in every recap.
@@ -104,7 +104,7 @@ disagree, follow what the live Grades 1-5 lessons do**, because that is what has
    counters on the child's screen ("new model requests", "recording replayed", version numbers).
 3. **Limits:** a step at most 150 words, a slide sentence at most 15 words, an instruction at most 20 words. This
    counts everything the child reads: slides, instructions, code comments, errors, feedback, quiz text.
-4. Indian school life (Mrs. Iyer, Friday quiz, ₹), a peer's voice, light on emoji, **no mascot** in Grades 6-8.
+4. **US school life** (Ms. Carter, an American middle-school teacher; Grade 6-8, not "Class 7"; dollars, not rupees; US spelling), a peer's voice, light on emoji, **no mascot** in Grades 6-8. Every painted picture shows American people in an American school. (Suneet, 2026-10-27: the lessons are US-focused.) The real class teacher is often an Indian ESL teacher, so teacher-facing words stay plain English (§5.7).
 5. No em dashes in anything the child reads.
 6. Honest about how AI works: no "the AI thinks", no guarantees.
 7. Teacher-facing words are plain English for ESL teachers.
