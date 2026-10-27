@@ -100,7 +100,7 @@ import { getPyodide, isPyodideReady, runPython, gradeSolution, uint8ToBase64, ui
 import { sheetCheck, errorHint, type PyRun, type SheetGoal } from "@/components/workspace/PySheet";
 import { getCassette } from "@/lib/agent/cassettes";
 import { devCassette } from "@/lib/agent/devFixtures";
-import { agentGate, cardForRun, hashText, isQuizMasterLesson, labFor, RULES_FILE, milestoneKey, precheckFor, questionSource, runBlock, stepsLeftToShip, type AgentPanelKind, type AgentRunRecord } from "@/lib/agent/quizMasterLab";
+import { agentGate, brokenKey, cardForRun, hashText, isQuizMasterLesson, labFor, RULES_FILE, milestoneKey, precheckFor, questionSource, runBlock, stepsLeftToShip, type AgentPanelKind, type AgentRunRecord } from "@/lib/agent/quizMasterLab";
 import { QmBoard } from "@/components/workspace/AgentLabPanel";
 import { QuizPreview } from "@/components/workspace/QuizPreview";
 import { LastReplies, MistakeLogChip } from "@/components/workspace/MistakeLog";
@@ -1163,7 +1163,8 @@ export function ProjectWorkspacePage() {
       // about to predict, and a choice made after seeing them predicts nothing.
       const qmBlock = qmLab ? runBlock(runTask?.agentPanel, useStore.getState().projects[projectId]?.agentLab, { taskId: activeTab.id, code }) : "";
       if (qmBlock) {
-        setOutput((c) => [...c, { kind: "info", text: `Not yet: ${qmBlock}`, ts: Date.now() }]);
+        // Nothing ran: drop the "Running…" line this Run just added.
+        setOutput((c) => [...c.filter((e, i) => !(i === c.length - 1 && e.kind === "info" && e.text === "▶️ Running…")), { kind: "info", text: `Not yet: ${qmBlock}`, ts: Date.now() }]);
         setRunning(false);
         return;
       }
@@ -1229,7 +1230,14 @@ export function ProjectWorkspacePage() {
           sawCoroutine: /<coroutine object/.test(result.stdout),
         };
         const rec = qmRun;
-        useStore.getState().agentLabUpdate(projectId, (l) => ({ ...l, runs: [...(l.runs ?? []), rec] }));
+        // The debug step's broken Run is evidence the board needs later, so it is
+        // kept outside the capped Run history too.
+        const brokenK = runTask.agentPanel === "debug" && rec.calls === 0 ? brokenKey(rec.taskId) : null;
+        useStore.getState().agentLabUpdate(projectId, (l) => ({
+          ...l,
+          runs: [...(l.runs ?? []), rec],
+          ...(brokenK && !l.milestones?.[brokenK] ? { milestones: { ...(l.milestones ?? {}), [brokenK]: rec } } : {}),
+        }));
       }
       const entries: ConsoleEntry[] = [];
       if (result.stdout) entries.push({ kind: "stdout", text: result.stdout, ts: Date.now() });
@@ -3166,7 +3174,7 @@ export function ProjectWorkspacePage() {
             <button type="button" onClick={() => setQmFinishNotice(null)} className="ml-3 underline">OK</button>
           </div>
         )}
-        <div className="flex-1 min-h-0 flex flex-col" style={qmCheckMode ? { flex: "0 0 auto", height: 160 } : qmBoardOn ? { minHeight: 180 } : undefined}>
+        <div className="flex-1 min-h-0 flex flex-col" style={qmCheckMode ? { flex: "0 0 auto", height: 184 } : qmBoardOn ? { minHeight: 180 } : undefined}>
           <EditorTabs
             projectId={projectId}
             /* Block steps: the blocks own the code, so hide the editable file tabs
@@ -3233,6 +3241,8 @@ export function ProjectWorkspacePage() {
                not reach a live model, so both drop the ✨ AI helper. */
             hideAi={lesson.tasks.some((t) => !!t.blockCanvas) || qmLesson}
             editorFontSize={lesson.outputInRail ? 15 : undefined}
+            // Quiz Master prompts are long strings; wrap so the whole prompt is in view.
+            editorWrap={qmLesson}
             teacherKeyAllowed={teacherKeyAllowed}
             // Same create-step exclusion as the other three key surfaces: an
             // open-ended step has no right answer, so it offers none here either.
@@ -3260,7 +3270,7 @@ export function ProjectWorkspacePage() {
         {/* Quiz Master: the console docks under the editor, shown only while a
             code file is open (never beside teaching, quizzes or the recap). */}
         {qmConsoleVisible && (
-          <div data-testid="qm-console" className="shrink-0 flex flex-col" style={{ height: qmCheckMode ? 80 : qmBoardOn ? 140 : 176, borderTop: "1px solid var(--ctp-surface0)", background: "var(--panel-bg)" }}>
+          <div data-testid="qm-console" className="shrink-0 flex flex-col" style={{ height: qmCheckMode ? 64 : qmBoardOn ? 140 : 176, borderTop: "1px solid var(--ctp-surface0)", background: "var(--panel-bg)" }}>
             <div className="shrink-0 px-3 pt-1.5 text-[11px] font-extrabold uppercase tracking-[0.14em]" style={{ color: "var(--ctp-subtext0)" }}>Console</div>
             <div className="flex-1 min-h-0">
               <ConsolePanel aiHelpOff={qmAiHelpOff} entries={consoleEntries} onClear={() => setOutput([])} emptyHint="Press Run. What your program prints shows up here." />

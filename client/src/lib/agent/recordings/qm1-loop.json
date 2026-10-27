@@ -6,23 +6,23 @@
       "id": "qm1-loop-r1",
       "response": {
         "kind": "text",
-        "text": "What surprising ingredient do plants use from sunlight to make their own food during photosynthesis?"
+        "text": "What are the two main products of photosynthesis?"
       },
       "recorded": {
         "source": "model",
         "model": "gpt-4o-mini-2024-07-18",
-        "at": "2026-10-27T08:21:52Z",
-        "prompt": "Write one surprising quiz question about how plants make food. Just the question, under 20 words."
+        "at": "2026-10-27T09:33:33Z",
+        "prompt": "Write one quiz question for 7th graders about photosynthesis, with one clear answer. Just the question, under 20 words."
       },
       "teaches": "Step 4: the same prompt three times gives three different questions.",
       "capture": {
-        "responseId": "chatcmpl-EdWjIeBhZVSXZQRAilkMBcuugSZ8l",
+        "responseId": "chatcmpl-EdXqfw2JsSeydCn3KRLS0v6oqBBTZ",
         "systemFingerprint": "fp_a61d6793b9",
         "systemPrompt": "You are the AI inside a coding lesson for students aged 11 to 14 in the United States (Grades 6 to 8). The student is building Quiz Master: a program that writes revision quizzes from a textbook chapter. Answer at a Grade 6-8 level, briefly. Follow the student's instructions about the shape of the answer. Stay on schoolwork, quizzes and the chapter. If asked about anything else, reply only: \"Let's stay on your quiz.\" Never ask for or repeat personal details (full names, phone numbers, addresses, schools, photos). Never produce content that is unsafe or unsuitable for children.",
         "temperature": 1,
         "usage": {
-          "prompt_tokens": 157,
-          "completion_tokens": 17,
+          "prompt_tokens": 164,
+          "completion_tokens": 10,
           "total_tokens": 174,
           "prompt_tokens_details": {
             "cached_tokens": 0,
@@ -42,24 +42,24 @@
       "id": "qm1-loop-r2",
       "response": {
         "kind": "text",
-        "text": "What process do plants use to turn sunlight into food, and what gas do they release during this process?"
+        "text": "What process do plants use to convert sunlight into energy?"
       },
       "recorded": {
         "source": "model",
         "model": "gpt-4o-mini-2024-07-18",
-        "at": "2026-10-27T08:21:53Z",
-        "prompt": "Write one surprising quiz question about how plants make food. Just the question, under 20 words."
+        "at": "2026-10-27T09:33:34Z",
+        "prompt": "Write one quiz question for 7th graders about photosynthesis, with one clear answer. Just the question, under 20 words."
       },
       "teaches": "Step 4: the same prompt three times gives three different questions.",
       "capture": {
-        "responseId": "chatcmpl-EdWjJYPZ4UnESwqDQyLyiObUxEz96",
+        "responseId": "chatcmpl-EdXqgqMpREGw5BsDYZfvRjWC4mf0i",
         "systemFingerprint": "fp_a61d6793b9",
         "systemPrompt": "You are the AI inside a coding lesson for students aged 11 to 14 in the United States (Grades 6 to 8). The student is building Quiz Master: a program that writes revision quizzes from a textbook chapter. Answer at a Grade 6-8 level, briefly. Follow the student's instructions about the shape of the answer. Stay on schoolwork, quizzes and the chapter. If asked about anything else, reply only: \"Let's stay on your quiz.\" Never ask for or repeat personal details (full names, phone numbers, addresses, schools, photos). Never produce content that is unsafe or unsuitable for children.",
         "temperature": 1,
         "usage": {
-          "prompt_tokens": 157,
-          "completion_tokens": 21,
-          "total_tokens": 178,
+          "prompt_tokens": 164,
+          "completion_tokens": 11,
+          "total_tokens": 175,
           "prompt_tokens_details": {
             "cached_tokens": 0,
             "audio_tokens": 0
@@ -78,24 +78,24 @@
       "id": "qm1-loop-r3",
       "response": {
         "kind": "text",
-        "text": "How can some plants make food without sunlight?"
+        "text": "What process do plants use to convert sunlight into food?"
       },
       "recorded": {
         "source": "model",
         "model": "gpt-4o-mini-2024-07-18",
-        "at": "2026-10-27T08:21:54Z",
-        "prompt": "Write one surprising quiz question about how plants make food. Just the question, under 20 words."
+        "at": "2026-10-27T09:33:35Z",
+        "prompt": "Write one quiz question for 7th graders about photosynthesis, with one clear answer. Just the question, under 20 words."
       },
       "teaches": "Step 4: the same prompt three times gives three different questions.",
       "capture": {
-        "responseId": "chatcmpl-EdWjKzubAPyHjCI8drWTItDIkJOGd",
+        "responseId": "chatcmpl-EdXqh1XHiSpmNzSurrgNM3Eu7azw7",
         "systemFingerprint": "fp_a61d6793b9",
         "systemPrompt": "You are the AI inside a coding lesson for students aged 11 to 14 in the United States (Grades 6 to 8). The student is building Quiz Master: a program that writes revision quizzes from a textbook chapter. Answer at a Grade 6-8 level, briefly. Follow the student's instructions about the shape of the answer. Stay on schoolwork, quizzes and the chapter. If asked about anything else, reply only: \"Let's stay on your quiz.\" Never ask for or repeat personal details (full names, phone numbers, addresses, schools, photos). Never produce content that is unsafe or unsuitable for children.",
         "temperature": 1,
         "usage": {
-          "prompt_tokens": 157,
-          "completion_tokens": 9,
-          "total_tokens": 166,
+          "prompt_tokens": 164,
+          "completion_tokens": 11,
+          "total_tokens": 175,
           "prompt_tokens_details": {
             "cached_tokens": 0,
             "audio_tokens": 0

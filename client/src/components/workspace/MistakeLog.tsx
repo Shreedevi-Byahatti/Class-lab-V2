@@ -155,6 +155,7 @@ export function MistakeLogChip({ projectId, allowStatus = true }: { projectId: s
                 <span style={{ color: MUTED }}>{lessonLabel(e.lessonId) ?? ""}</span>
               </div>
               <div style={{ fontSize: 12.5, color: INK, fontFamily: "ui-monospace, monospace", whiteSpace: "pre-wrap", margin: "4px 0", maxHeight: 64, overflow: "auto" }}>{e.output}</div>
+              {e.bookSays && <div data-testid="qm-mistake-book" style={{ fontSize: 12.5, color: INK, margin: "0 0 4px" }}>📖 The book says: {e.bookSays}</div>}
               <div style={{ fontSize: 11, color: MUTED, marginBottom: 4 }}>{SOURCE_NOTE[e.replySource]}{e.example ? " · an example you checked" : ""}</div>
               <div style={{ display: "flex", alignItems: "center", gap: 4, flexWrap: "wrap" }}>
                 <span data-testid="qm-mistake-status" style={{ fontSize: 12, fontWeight: 700, color: INK, marginRight: 4 }}>{statusLine(e, lessonLabel)}</span>

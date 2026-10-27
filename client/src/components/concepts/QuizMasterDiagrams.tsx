@@ -236,16 +236,27 @@ function SourceSheet() {
 /* step 9 · what you did today — composed from THIS learner's saved evidence */
 function L1Recap({ projectId }: { projectId?: string }) {
   const state = useStore((s) => (projectId ? s.projects[projectId]?.agentLab : undefined));
+  const completed = useStore((s) => (projectId ? s.projects[projectId]?.completedTaskIds : undefined));
   const lab = labFor(projectId ?? "agent-l1-full-command");
   if (!lab) return null;
-  const r = composeRecap(state, lab);
-  // Sized to fit one slide at 1024x768 with the heading in view: the long
-  // prompt is clamped to three lines, and the slide caption carries the rest.
-  const clamp = { display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical" as const, overflow: "hidden" };
-  const row = (title: string, evidence: string) => (
-    <Card style={{ flex: "1 1 150px", minWidth: 0, padding: "8px 10px" }}>
+  // Only finished steps count (§7.1): a saved Run alone is not a finished step.
+  const r = composeRecap(state, lab, completed ?? []);
+  // Sized to fit one slide at 1024x768 with the heading in view: an even 2x2
+  // grid, long lines clamped to two lines (the full text is in the title).
+  const clamp = { display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" as const, overflow: "hidden" };
+  // A skipped step says so, with a way back (rule book §7.1).
+  const goBack = (taskId: string) => { if (projectId) useStore.getState().setCurrentTask(projectId, taskId); };
+  const back = (taskId: string) => projectId && (
+    <button type="button" data-testid={`qm-recap-back-${taskId}`} onClick={() => goBack(taskId)}
+      style={{ marginTop: 6, fontSize: 12, fontWeight: 700, color: "#6d28d9", border: "1px solid #ddd6fe", background: "#fff", borderRadius: 999, padding: "2px 10px" }}>
+      Go back to this step
+    </button>
+  );
+  const row = (title: string, evidence: string, taskId: string) => (
+    <Card style={{ minWidth: 0, padding: "8px 10px" }}>
       <div style={{ fontWeight: 800, fontSize: 13, color: INK }}>{title}</div>
       <div title={evidence} style={{ fontSize: 12, color: SUB, marginTop: 3, ...clamp }}>{evidence}</div>
+      {evidence === NOT_DONE && back(taskId)}
     </Card>
   );
   return (
@@ -253,13 +264,15 @@ function L1Recap({ projectId }: { projectId?: string }) {
       <Card bg="#fffbeb" border="#fde68a" style={{ padding: "8px 12px" }}>
         <div style={{ fontSize: 11, fontWeight: 800, color: "#92400e", marginBottom: 2 }}>Quiz Master's first question</div>
         <div data-testid="qm-recap-card1" style={{ fontSize: 14, fontWeight: 700, color: r.card1 ? INK : SUB }}>
-          {r.card1 ? r.card1.text : r.finishLine}
+          {r.card1 ? r.card1.text : "Still waiting for you in step 4."}
         </div>
+        {!r.card1 && back(lab.ids.repeat)}
       </Card>
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-        {row("Your prompt", r.prompt)}
-        {row("Same prompt, again", r.repeat)}
-        {row("Caught", r.caught)}
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+        {row("Your prompt", r.prompt, lab.ids.prompt)}
+        {row("Same prompt, again", r.repeat, lab.ids.repeat)}
+        {row("Caught", r.caught, lab.ids.check)}
+        {row("Fixed", r.fixed, lab.ids.debug)}
       </div>
       <Card bg="#f5f3ff" border="#ddd6fe" style={{ padding: "8px 12px" }}>
         <div style={{ fontSize: 11, fontWeight: 800, color: "#4c1d95", marginBottom: 2 }}>Tell someone at home</div>
@@ -575,14 +588,15 @@ function AwaitArrows() {
         <div style={{ textAlign: "center", marginBottom: 6 }}>
           <code style={{ fontFamily: MONO, fontSize: 17, color: INK }}>answer = await ai.ask(prompt)</code>
         </div>
+        {/* Numbered in the order it happens (the line reads right to left). */}
         <div style={{ display: "flex" }}>
-          {tag("keeps the reply", YOU)}
-          {tag("waits", AMBER)}
-          {tag("sends", AI)}
+          {tag("3 · keeps the reply", YOU)}
+          {tag("2 · waits", AMBER)}
+          {tag("1 · sends", AI)}
         </div>
       </Card>
       <Card bg="#fffbeb" border={AMBER}>
-        <div style={{ fontSize: 13, fontWeight: 700, color: INK }}>In Python, nothing is sent until you await it.</div>
+        <div style={{ fontSize: 13, fontWeight: 700, color: INK }}>No await? Then step 1 never happens.</div>
       </Card>
     </Wrap>
   );

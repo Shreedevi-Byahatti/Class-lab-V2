@@ -20,8 +20,8 @@ export const AGENT_L1_SLIDES: RoboSlide[] = [
   {
     image: "/demo/qm/m7-l1-o2.webp",
     caption: "Today your own code talks to an AI.",
-    sub: "50 classes of writing every line yourself. Now build Quiz Master, an AI helper for Friday's quiz.",
-    narration: "You've written every line of your code yourself for 50 classes. Today your own code talks to an AI. Over ten classes you'll build Quiz Master, an AI helper for Friday's quiz.",
+    sub: "Build Quiz Master, an AI helper for Ms. Carter's Friday quiz.",
+    narration: "You've written your own code for a long time. Today your own code talks to an AI. Over ten classes you'll build Quiz Master, an AI helper for Ms. Carter's Friday quiz.",
     emoji: "",
     bg: "linear-gradient(180deg, #121b26 0%, #1f2b3a 100%)",
   },

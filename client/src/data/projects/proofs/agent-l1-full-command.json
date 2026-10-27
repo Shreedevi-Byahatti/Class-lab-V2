@@ -32,11 +32,11 @@
       "mustFail": [
         {
           "why": "one call, no loop",
-          "code": "from classlab import ai\n\nprompt = \"Write one surprising quiz question about how plants make food. Just the question, under 20 words.\"\nanswer = await ai.ask(prompt)\nprint(\"1:\", answer)\n"
+          "code": "from classlab import ai\n\nprompt = \"Write one quiz question for 7th graders about photosynthesis, with one clear answer. Just the question, under 20 words.\"\nanswer = await ai.ask(prompt)\nprint(\"1:\", answer)\n"
         },
         {
           "why": "asks ONCE, then prints the same reply three times (skips the idea that replies vary)",
-          "code": "from classlab import ai\n\nprompt = \"Write one surprising quiz question about how plants make food. Just the question, under 20 words.\"\nanswer = await ai.ask(prompt)\nfor i in range(1, 4):\n    print(f\"{i}:\", answer)\n"
+          "code": "from classlab import ai\n\nprompt = \"Write one quiz question for 7th graders about photosynthesis, with one clear answer. Just the question, under 20 words.\"\nanswer = await ai.ask(prompt)\nfor i in range(1, 4):\n    print(f\"{i}:\", answer)\n"
         },
         {
           "why": "types the numbers with no AI at all",
@@ -44,7 +44,7 @@
         },
         {
           "why": "the intended loop, run before any guess: Run is blocked so no reply is seen first",
-          "code": "from classlab import ai\n\nprompt = \"Write one surprising quiz question about how plants make food. Just the question, under 20 words.\"\nfor i in range(1, 4):\n    answer = await ai.ask(prompt)\n    print(f\"{i}:\", answer)\n",
+          "code": "from classlab import ai\n\nprompt = \"Write one quiz question for 7th graders about photosynthesis, with one clear answer. Just the question, under 20 words.\"\nfor i in range(1, 4):\n    answer = await ai.ask(prompt)\n    print(f\"{i}:\", answer)\n",
           "lab": {
             "prediction": false
           }
@@ -53,11 +53,11 @@
       "mustPass": [
         {
           "why": "the same prompt three times in a loop, each reply numbered",
-          "code": "from classlab import ai\n\nprompt = \"Write one surprising quiz question about how plants make food. Just the question, under 20 words.\"\nfor i in range(1, 4):\n    answer = await ai.ask(prompt)\n    print(f\"{i}:\", answer)\n"
+          "code": "from classlab import ai\n\nprompt = \"Write one quiz question for 7th graders about photosynthesis, with one clear answer. Just the question, under 20 words.\"\nfor i in range(1, 4):\n    answer = await ai.ask(prompt)\n    print(f\"{i}:\", answer)\n"
         },
         {
           "why": "numbers written as 1. 2. 3. are accepted too",
-          "code": "from classlab import ai\n\nprompt = \"Write one surprising quiz question about how plants make food. Just the question, under 20 words.\"\nfor i in range(1, 4):\n    answer = await ai.ask(prompt)\n    print(f\"{i}.\", answer)\n"
+          "code": "from classlab import ai\n\nprompt = \"Write one quiz question for 7th graders about photosynthesis, with one clear answer. Just the question, under 20 words.\"\nfor i in range(1, 4):\n    answer = await ai.ask(prompt)\n    print(f\"{i}.\", answer)\n"
         }
       ]
     },

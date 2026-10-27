@@ -50,6 +50,7 @@ export function EditorTabs({
   appLabTab,
   hideAi = false,
   editorFontSize,
+  editorWrap,
   teacherSolution,
   teacherNote,
   teacherKeyAllowed = false,
@@ -85,6 +86,8 @@ export function EditorTabs({
    *  lesson can opt into a larger, kid-friendlier size (e.g. hero-comic-studio
    *  passes 15); doing so also switches on an always-visible editor scrollbar. */
   editorFontSize?: number;
+  /** Soft-wrap long code lines (Quiz Master: long prompt strings). */
+  editorWrap?: boolean;
   /** The active step's intended solution (teacher key). Rendered as a 🗝️ button
    *  in the IDE toolbar (before ✨ AI) ONLY when `teacherKeyAllowed` — students
    *  never see it, so a student has 2 toolbar buttons (AI + Run), a teacher 3. */
@@ -362,6 +365,7 @@ export function EditorTabs({
                 value={value}
                 language={activeFile.language}
                 fontSize={editorFontSize}
+                wrap={editorWrap}
                 onChange={(v) => setCode(projectId, activeFile.id, v)}
               />
             </Suspense>

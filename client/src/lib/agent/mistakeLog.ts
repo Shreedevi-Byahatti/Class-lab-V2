@@ -38,6 +38,8 @@ export type MistakeEntry = {
   replySource: "recorded" | "fixture" | "live";
   /** A labelled example the child checked (the AI was right on their own run). */
   example?: boolean;
+  /** The source sentence(s) that show the reply is wrong, as the child chose them. */
+  bookSays?: string;
 };
 
 export const MAX_OUTPUT = 400;
@@ -79,6 +81,7 @@ export function addMistake(
     status: "still",
     replySource: e.replySource,
     ...(e.example ? { example: true } : {}),
+    ...(e.bookSays ? { bookSays: e.bookSays.slice(0, MAX_OUTPUT) } : {}),
   };
   return [...list, entry].slice(-MAX_ENTRIES);
 }

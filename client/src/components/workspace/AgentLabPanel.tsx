@@ -11,6 +11,7 @@ import { useMemo, useState } from "react";
 import { useStore } from "@/store";
 import { MistakeLogChip } from "@/components/workspace/MistakeLog";
 import {
+  brokenKey,
   cardsForStep,
   cardById,
   DIAGNOSES,
@@ -88,12 +89,18 @@ function ReplyBox({ run, label = "Recorded reply" }: { run: AgentRunRecord; labe
   return (
     <div data-testid="agent-reply" style={{ background: "#f8fafc", border: `1px solid ${LINE}`, borderRadius: 10, padding: "8px 10px", fontSize: 14, color: INK }}>
       <div style={{ fontSize: 11, color: MUTED, marginBottom: 4 }}>{run.mode === "LIVE" ? "Live reply" : label}</div>
-      {run.replies.map((r, i) => <div key={i}>{run.replies.length > 1 ? `${i + 1}: ` : ""}{r.text}</div>)}
+      {run.replies.map((r, i) => <div key={i} style={{ whiteSpace: "pre-wrap" }}>{run.replies.length > 1 ? `${i + 1}: ` : ""}{r.text}</div>)}
     </div>
   );
 }
 
 const PROMPT_LINE = /^prompt\s*=\s*.*$/m;
+/** The text inside the prompt line's quotes (either kind), or the raw rest. */
+const promptValue = (line: string) => {
+  const rest = line.replace(/^prompt\s*=\s*/, "").replace(/\s+#.*$/, "").trim();
+  const q = /^(["'])(.*)\1$/.exec(rest);
+  return (q ? q[2] : rest).trim();
+};
 
 export function QmBoard({ projectId, taskId, kind, lab, onAccepted, onNext }: Props) {
   const agentLab = useStore((s) => s.projects[projectId]?.agentLab);
@@ -131,7 +138,8 @@ function PromptBoard({ projectId, taskId, lab, agentLab, completed, onNext }: { 
     const card = cardById(lab, id);
     const current = code ?? "";
     const m = current.match(PROMPT_LINE);
-    const own = m && !/^prompt\s*=\s*""\s*(#.*)?$/.test(m[0]) && !cards.some((c) => m[0].includes(JSON.stringify(c.prompt)));
+    const value = m ? promptValue(m[0]) : "";
+    const own = !!value && !cards.some((c) => c.prompt.trim() === value);
     if (own && !force) { setPending(id); return; }
     setPending(null);
     update(projectId, (l) => ({ ...l, selectedCard: card.id }));
@@ -164,7 +172,7 @@ function PromptBoard({ projectId, taskId, lab, agentLab, completed, onNext }: { 
         {run && run.refusedPrompts?.length ? <div data-testid="agent-refused" style={{ fontSize: 13, color: WARN }}>Your own prompt wasn't sent: live AI is off today. Use a prompt card.</div> : null}
         {run && !run.refusedPrompts?.length && run.calls === 0 && (
           <div style={{ fontSize: 13, color: WARN }}>
-            No question was sent to the AI.{" "}
+            No prompt was sent to the AI.{" "}
             {run.sawCoroutine ? "In Python, ai.ask does nothing until you await it." : <>Your code needs the line that sends it: <code>answer = await ai.ask(prompt)</code></>}
           </div>
         )}
@@ -185,6 +193,10 @@ function RepeatBoard({ projectId, taskId, agentLab, completed, onAccepted, onNex
   const texts = run ? run.replies.slice(0, 3).map((r) => r.text) : [];
   const matched = texts.length === 3 && new Set(texts.map((t) => t.trim().toLowerCase())).size === 1;
   const card1 = agentLab?.card1;
+  // Card 1 can only come from a Run whose program passed (it is waiting on
+  // this pick), or after the step is done. Otherwise say what to do.
+  const canPick = fair && !!run && (completed || agentLab?.pending?.[taskId] === run.id);
+  const replays = runsFor(agentLab, taskId).filter((r) => r.replies.length >= 3 && r.mode === "REC").length;
   const pickCard1 = (i: number) => {
     if (!run) return;
     const r = run.replies[i];
@@ -219,6 +231,8 @@ function RepeatBoard({ projectId, taskId, agentLab, completed, onAccepted, onNex
           )}
           {!fair && <div style={{ fontSize: 12.5, color: WARN, marginBottom: 6 }}>That Run came before your guess, so it can't test it. Run again.</div>}
           {matched && <div style={{ fontSize: 12.5, color: INK, marginBottom: 6 }}>They matched this time. It can still change: run it again.</div>}
+          {fair && !canPick && <div data-testid="qm-fix-first" style={{ fontSize: 12.5, color: WARN, marginBottom: 6 }}>Your program didn't finish. Fix it and Run again, then pick card 1.</div>}
+          {replays > 1 && <div data-testid="qm-replay-note" style={{ fontSize: 12, color: MUTED, marginBottom: 6 }}>Recorded replies play the same way each Run. With live AI on, each Run brings new questions.</div>}
           <div style={{ fontSize: 11, color: MUTED, marginBottom: 6 }}>{run.mode === "LIVE" ? "Live replies" : "Recorded replies"} · your guess: <b style={{ color: INK }}>{guess === "same" ? "the same" : guess === "different" ? "different" : "none"}</b></div>
           <div style={{ display: "grid", gap: 6 }}>
             {texts.map((t, i) => {
@@ -227,7 +241,7 @@ function RepeatBoard({ projectId, taskId, agentLab, completed, onAccepted, onNex
                 <div key={i} data-testid={`qm-question-card-${i + 1}`} style={{ display: "flex", alignItems: "center", gap: 8, border: `2px solid ${chosen ? ACCENT : LINE}`, background: chosen ? "#f5f3ff" : "#fff", borderRadius: 10, padding: "8px 10px" }}>
                   <span style={{ fontWeight: 900, color: ACCENT, width: 18 }}>{i + 1}</span>
                   <span style={{ flex: 1, fontSize: 13.5, color: INK }}>{t}</span>
-                  {fair && (chosen
+                  {canPick && (chosen
                     ? <span style={{ fontSize: 12, fontWeight: 800, color: ACCENT }}>Card 1</span>
                     : <button type="button" data-testid={`qm-pick-card1-${i + 1}`} onClick={() => pickCard1(i)} style={{ fontSize: 12, fontWeight: 700, color: ACCENT, border: "1px solid #ddd6fe", background: "#fff", borderRadius: 999, padding: "2px 10px" }}>Make this card 1</button>)}
                 </div>
@@ -244,6 +258,7 @@ function RepeatBoard({ projectId, taskId, agentLab, completed, onAccepted, onNex
                   </Choice>
                 ))}
               </div>
+              {agentLab?.wordsOrQuestions && <div data-testid="qm-woq-debrief" style={{ fontSize: 12.5, color: INK, marginTop: 6 }}>Both can happen. The AI can reword a question, or ask a new one. Look at yours again.</div>}
             </div>
           )}
         </Box>
@@ -257,7 +272,8 @@ const VERDICTS: Verdict[] = ["supported", "contradicted", "not-covered"];
 
 function CheckBoard({ projectId, taskId, lab, agentLab, completed, onAccepted, onNext }: { projectId: string; taskId: string; lab: LabConfig; agentLab?: AgentLabState; completed: boolean; onAccepted: () => void; onNext?: () => void }) {
   const update = useStore((s) => s.agentLabUpdate);
-  const run = lastOf(runsFor(agentLab, taskId).filter((r) => r.replies.length > 0));
+  // The saved Run (milestone) stands in when old Runs have been trimmed (§7.10).
+  const run = lastOf(runsFor(agentLab, taskId).filter((r) => r.replies.length > 0)) ?? agentLab?.milestones?.[taskId];
   const reply = run?.replies[0];
   const card = run ? cardById(lab, run.cardId) : undefined;
   const key = reply?.turnId && card ? card.keys[reply.turnId] : undefined;
@@ -299,7 +315,9 @@ function CheckBoard({ projectId, taskId, lab, agentLab, completed, onAccepted, o
           attempts: n, firstTry: n === 1, fixture: reply.source === "fixture", message: res.message, taskId,
         }],
       };
-      return verdict === "contradicted" ? logCaughtMistake(withCheck, lab.lessonId, taskId, reply.text, false) : withCheck;
+      // The log keeps the sentence(s) the child used as proof, next to the reply.
+      const bookSays = [...sentences].sort((a, b) => a - b).map((n) => lab.excerpt.sentences[n - 1]).filter(Boolean).join(" ");
+      return verdict === "contradicted" ? logCaughtMistake(withCheck, lab.lessonId, taskId, reply.text, false, Date.now(), bookSays) : withCheck;
     });
     // The Run's own checks passed and were waiting on this answer.
     if (!completed && agentLab?.pending?.[taskId] === run.id) onAccepted();
@@ -353,6 +371,7 @@ function CheckBoard({ projectId, taskId, lab, agentLab, completed, onAccepted, o
               <div role="status" data-testid="agent-accepted" style={{ marginTop: 8, fontSize: 13, color: OK, fontWeight: 700 }}>
                 {accepted.message}
                 {accepted.verdict === "contradicted" && <div style={{ fontWeight: 600, color: INK, marginTop: 4 }}>📓 Added to your Mistake Log.</div>}
+                {!completed && <div data-testid="qm-run-to-finish" style={{ fontWeight: 600, color: WARN, marginTop: 4 }}>Your check is saved. Now fix your program so it prints the reply after "Quiz Master:", and Run again.</div>}
               </div>
             )}
           </Box>
@@ -366,7 +385,7 @@ function CheckBoard({ projectId, taskId, lab, agentLab, completed, onAccepted, o
               <li key={num}>
                 <button type="button" disabled={!tappable} aria-pressed={on} data-testid={`agent-sentence-${num}`}
                   onClick={() => change(() => setSentences((cur) => (cur.includes(num) ? cur.filter((x) => x !== num) : [...cur, num])))}
-                  style={{ display: "flex", gap: 8, textAlign: "left", width: "100%", fontSize: 13.5, lineHeight: 1.4, color: INK, padding: "3px 8px", borderRadius: 6, border: `1.5px solid ${on ? ACCENT : "transparent"}`, background: on ? "#f5f3ff" : "transparent", cursor: tappable ? "pointer" : "default" }}>
+                  style={{ display: "flex", gap: 8, textAlign: "left", width: "100%", fontSize: 13, lineHeight: 1.35, color: INK, padding: "2px 8px", borderRadius: 6, border: `1.5px solid ${on ? ACCENT : "transparent"}`, background: on ? "#f5f3ff" : "transparent", cursor: tappable ? "pointer" : "default" }}>
                   <span style={{ fontWeight: 800, color: on ? ACCENT : MUTED, width: 20, flexShrink: 0 }}>{num}</span>
                   <span>{s}</span>
                 </button>
@@ -384,8 +403,9 @@ function CheckBoard({ projectId, taskId, lab, agentLab, completed, onAccepted, o
 function DebugBoard({ projectId, taskId, agentLab, completed, onAccepted, onNext }: { projectId: string; taskId: string; agentLab?: AgentLabState; completed: boolean; onAccepted: () => void; onNext?: () => void }) {
   const update = useStore((s) => s.agentLabUpdate);
   const runs = runsFor(agentLab, taskId);
-  const before = runs.find((r) => r.calls === 0);
-  const after = before ? lastOf(runs.filter((r) => r.calls > 0 && r.ts > before.ts)) : undefined;
+  // Saved milestones stand in when old Runs have been trimmed (§7.10).
+  const before = runs.find((r) => r.calls === 0) ?? agentLab?.milestones?.[brokenKey(taskId)];
+  const after = before ? lastOf(runs.filter((r) => r.calls > 0 && r.ts > before.ts)) ?? agentLab?.milestones?.[taskId] : undefined;
   const chosen = agentLab?.investigate?.[taskId];
   const right = diagnosisRight(agentLab, taskId);
   const pick = (id: string) => {
@@ -394,7 +414,7 @@ function DebugBoard({ projectId, taskId, agentLab, completed, onAccepted, onNext
     // A fixed Run that was only waiting on this answer completes the step now.
     const ok = DIAGNOSES.find((d) => d.id === id)?.ok;
     const waiting = agentLab?.pending?.[taskId];
-    if (!completed && ok && waiting && runs.some((r) => r.id === waiting && r.calls > 0)) onAccepted();
+    if (!completed && ok && waiting && (runs.some((r) => r.id === waiting && r.calls > 0) || agentLab?.milestones?.[taskId]?.id === waiting)) onAccepted();
   };
   return (
     <>
@@ -412,8 +432,11 @@ function DebugBoard({ projectId, taskId, agentLab, completed, onAccepted, onNext
       )}
       {before && (
         <Box title="What happened" testId="qm-debug-what">
-          <div style={{ fontSize: 13.5, color: INK }}><b>No question was sent to the AI.</b></div>
-          {before.sawCoroutine && <div style={{ fontSize: 13, color: INK, marginTop: 4 }}>Python's warning says <mark style={{ background: "#fef08a", padding: "0 3px" }}>was never awaited</mark>. Python is telling you: no await, so ai.ask never ran.</div>}
+          {/* Clues only until the child answers: the explanation IS the answer
+              to the question below (rule book §7.2). */}
+          <div style={{ fontSize: 13.5, color: INK }}><b>No reply came back.</b> Read the console: the line after "Quiz Master:" and Python's warning.</div>
+          {before.sawCoroutine && <div style={{ fontSize: 13, color: INK, marginTop: 4 }}>The warning says <mark style={{ background: "#fef08a", padding: "0 3px" }}>was never awaited</mark>.</div>}
+          {right && <div data-testid="qm-debug-explained" style={{ fontSize: 13, color: INK, marginTop: 4 }}>No prompt was sent to the AI. No await, so ai.ask never ran.</div>}
         </Box>
       )}
       {before && (

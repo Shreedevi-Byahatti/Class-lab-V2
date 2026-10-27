@@ -3,6 +3,42 @@
   "lessonId": "agent-l1-full-command",
   "turns": [
     {
+      "id": "qm1-check-r3",
+      "response": {
+        "kind": "text",
+        "text": "Leaves combine three raw materials to make sugar: carbon dioxide, water, and sunlight."
+      },
+      "recorded": {
+        "source": "model",
+        "model": "gpt-4o-mini-2024-07-18",
+        "at": "2026-10-27T08:22:31Z",
+        "prompt": "How many raw materials do leaves combine to make sugar? Answer with a number, then name them."
+      },
+      "teaches": "Step 6: a confident wrong answer (sunlight counted as a raw material; the chapter says two: carbon dioxide and water).",
+      "capture": {
+        "responseId": "chatcmpl-EdWjv1f0whwMKz77EMYyOBpme2MeI",
+        "systemFingerprint": "fp_a61d6793b9",
+        "systemPrompt": "You are the AI inside a coding lesson for students aged 11 to 14 in the United States (Grades 6 to 8). The student is building Quiz Master: a program that writes revision quizzes from a textbook chapter. Answer at a Grade 6-8 level, briefly. Follow the student's instructions about the shape of the answer. Stay on schoolwork, quizzes and the chapter. If asked about anything else, reply only: \"Let's stay on your quiz.\" Never ask for or repeat personal details (full names, phone numbers, addresses, schools, photos). Never produce content that is unsafe or unsuitable for children.",
+        "temperature": 1,
+        "usage": {
+          "prompt_tokens": 157,
+          "completion_tokens": 17,
+          "total_tokens": 174,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "audio_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "audio_tokens": 0,
+            "accepted_prediction_tokens": 0,
+            "rejected_prediction_tokens": 0
+          }
+        },
+        "finishReason": "stop"
+      }
+    },
+    {
       "id": "qm1-check-r1",
       "response": {
         "kind": "text",
@@ -60,42 +96,6 @@
           "prompt_tokens": 157,
           "completion_tokens": 29,
           "total_tokens": 186,
-          "prompt_tokens_details": {
-            "cached_tokens": 0,
-            "audio_tokens": 0
-          },
-          "completion_tokens_details": {
-            "reasoning_tokens": 0,
-            "audio_tokens": 0,
-            "accepted_prediction_tokens": 0,
-            "rejected_prediction_tokens": 0
-          }
-        },
-        "finishReason": "stop"
-      }
-    },
-    {
-      "id": "qm1-check-r3",
-      "response": {
-        "kind": "text",
-        "text": "Leaves combine three raw materials to make sugar: carbon dioxide, water, and sunlight."
-      },
-      "recorded": {
-        "source": "model",
-        "model": "gpt-4o-mini-2024-07-18",
-        "at": "2026-10-27T08:22:31Z",
-        "prompt": "How many raw materials do leaves combine to make sugar? Answer with a number, then name them."
-      },
-      "teaches": "Step 6: a confident wrong answer (sunlight counted as a raw material; the chapter says two: carbon dioxide and water).",
-      "capture": {
-        "responseId": "chatcmpl-EdWjv1f0whwMKz77EMYyOBpme2MeI",
-        "systemFingerprint": "fp_a61d6793b9",
-        "systemPrompt": "You are the AI inside a coding lesson for students aged 11 to 14 in the United States (Grades 6 to 8). The student is building Quiz Master: a program that writes revision quizzes from a textbook chapter. Answer at a Grade 6-8 level, briefly. Follow the student's instructions about the shape of the answer. Stay on schoolwork, quizzes and the chapter. If asked about anything else, reply only: \"Let's stay on your quiz.\" Never ask for or repeat personal details (full names, phone numbers, addresses, schools, photos). Never produce content that is unsafe or unsuitable for children.",
-        "temperature": 1,
-        "usage": {
-          "prompt_tokens": 157,
-          "completion_tokens": 17,
-          "total_tokens": 174,
           "prompt_tokens_details": {
             "cached_tokens": 0,
             "audio_tokens": 0

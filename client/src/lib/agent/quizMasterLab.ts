@@ -76,14 +76,14 @@ export const SCIENCE_EXCERPT_V1: Excerpt = {
   ],
 };
 
-export const LOOP_PROMPT = "Write one surprising quiz question about how plants make food. Just the question, under 20 words.";
+export const LOOP_PROMPT = "Write one quiz question for 7th graders about photosynthesis, with one clear answer. Just the question, under 20 words.";
 export const CHECK_PROMPT = "How many raw materials do leaves combine to make sugar? Answer with a number, then name them.";
 
 const RAW_KEY: ClaimKey = {
   verdict: "contradicted",
   sentences: [7, 8, 9],
   topic: "how many raw materials leaves combine",
-  bookSays: "there are two raw materials, carbon dioxide and water, and sunlight gives the energy",
+  bookSays: "two raw materials: carbon dioxide and water",
 };
 
 /** Recordings: real gpt-4o-mini captures on the lesson system prompt (US),
@@ -297,15 +297,28 @@ export function predictedBefore(lab: AgentLabState | undefined, run: AgentRunRec
   return !!lab?.prediction && lab.predictionTs !== undefined && lab.predictionTs < run.ts;
 }
 
+/** Milestone key for the debug step's broken Run (kept outside the capped Run list). */
+export const brokenKey = (taskId: string) => `${taskId}#broken`;
+
 /** A Run of the debug step's practice program that sent nothing. */
 export function brokenRunSeen(lab: AgentLabState | undefined, taskId: string): boolean {
-  return (lab?.runs ?? []).some((r) => r.taskId === taskId && r.calls === 0);
+  return !!lab?.milestones?.[brokenKey(taskId)] || (lab?.runs ?? []).some((r) => r.taskId === taskId && r.calls === 0);
+}
+
+/** Python code with comments and string contents removed, so a word inside a
+ *  comment or a prompt never counts as code. */
+export function codeOnly(code: string): string {
+  return code
+    .replace(/("""|''')[\s\S]*?\1/g, "\"\"")
+    .replace(/"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'/g, "\"\"")
+    .replace(/#.*$/gm, "");
 }
 
 /** Why a Run must not start at all ("" = it may). Checked BEFORE Python runs. */
 export function runBlock(kind: AgentPanelKind | undefined, lab: AgentLabState | undefined, ctx: { taskId?: string; code?: string } = {}): string {
   if (kind === "repeat" && (!lab?.prediction || lab.predictionTs === undefined)) return PREDICT_FIRST;
-  if (kind === "debug" && ctx.taskId && !brokenRunSeen(lab, ctx.taskId) && /await\s+ai\s*\.\s*ask/.test(ctx.code ?? "")) return RUN_BROKEN_FIRST;
+  // Any await before the practice program has run broken: the child must see the problem first.
+  if (kind === "debug" && ctx.taskId && !brokenRunSeen(lab, ctx.taskId) && /\bawait\b/.test(codeOnly(ctx.code ?? ""))) return RUN_BROKEN_FIRST;
   return "";
 }
 
@@ -319,8 +332,9 @@ export function predictionLocked(lab: AgentLabState | undefined, taskId: string)
 /** `pending`: everything in the Run passed; a board action is still needed. */
 export type Gate = { ok: true } | { ok: false; message: string; silent?: boolean; pending?: boolean };
 
-export const NEVER_RAN = "No question was sent to the AI. In Python, ai.ask does nothing until you await it.";
-export const DEBUG_NO_REPLY = "No question was sent. Answer the question on the board below, then fix the program.";
+export const NEVER_RAN = "No prompt was sent to the AI. In Python, ai.ask does nothing until you await it.";
+// Step 7 asks WHY there is no reply, so this must not give the answer away.
+export const DEBUG_NO_REPLY = "No reply came back. Answer the question on the board below, then fix the program.";
 export const CHANGE_PROMPT = "Now change the prompt (or pick the other prompt card) and Run again.";
 export const PICK_CARD1 = "Now pick your card 1 on the board below.";
 export const DIAGNOSE_FIRST = "Answer the question on the board first: why was there no reply?";
@@ -333,9 +347,10 @@ export function distinctPassingPrompts(lab: AgentLabState | undefined, taskId: s
 }
 
 export const DIAGNOSES = [
-  { id: "nothing-sent", label: "Nothing was sent", ok: true, fb: "Right. Without await, ai.ask never ran, so no question went to the AI." },
-  { id: "too-slow", label: "The AI was slow", ok: false, fb: "A slow AI still answers. Here nothing was sent at all: look at the warning." },
-  { id: "too-long", label: "The prompt was too long", ok: false, fb: "The prompt was fine. It was never sent: look at the warning." },
+  { id: "nothing-sent", label: "Nothing was sent", ok: true, fb: "Right. Without await, ai.ask never ran, so no prompt went to the AI." },
+  // Wrong picks point back at the clue without naming the answer.
+  { id: "too-slow", label: "The AI was slow", ok: false, fb: "A slow AI still answers in the end. Read the warning again." },
+  { id: "too-long", label: "The prompt was too long", ok: false, fb: "A long prompt still gets a reply. Read the warning again." },
 ] as const;
 
 export function diagnosisRight(lab: AgentLabState | undefined, taskId: string): boolean {
@@ -395,7 +410,7 @@ export function judge(key: ClaimKey, sub: Submission, attempt: number): { accept
   const which = [...sub.sentences].sort((a, b) => a - b).join(" and ");
   return {
     accepted: true,
-    message: key.verdict === "supported" ? `Checked: right, as sentence ${which} shows.` : `Checked: wrong. Sentence ${which} shows ${key.bookSays}.`,
+    message: key.verdict === "supported" ? `Checked: right, as sentence ${which} shows.` : `Checked: wrong. The book says ${key.bookSays}.`,
   };
 }
 
@@ -413,10 +428,10 @@ export function rawMaterialsVerdict(text: string): "wrong" | "right" | "cant-tel
 }
 
 /** After an accepted "Wrong" verdict: the Mistake Log's entry for this reply. */
-export function logCaughtMistake(lab: AgentLabState, lessonId: string, taskId: string, replyText: string, example: boolean, ts = Date.now()): AgentLabState {
+export function logCaughtMistake(lab: AgentLabState, lessonId: string, taskId: string, replyText: string, example: boolean, ts = Date.now(), bookSays?: string): AgentLabState {
   return {
     ...lab,
-    mistakes: addMistake(lab.mistakes, { lessonId, taskId, output: replyText, kind: "wrong-answer", replySource: "recorded", ts, ...(example ? { example: true } : {}) }),
+    mistakes: addMistake(lab.mistakes, { lessonId, taskId, output: replyText, kind: "wrong-answer", replySource: "recorded", ts, ...(example ? { example: true } : {}), ...(bookSays ? { bookSays } : {}) }),
   };
 }
 
@@ -426,6 +441,8 @@ export type Recap = {
   prompt: string;
   repeat: string;
   caught: string;
+  /** Step 7: the bug found and fixed. */
+  fixed: string;
   card1?: Card1;
   finishLine: string;
   parentLine: string;
@@ -436,12 +453,18 @@ export const NOT_DONE = "Not done yet.";
 /** Milestone keys: a step's first passing Run. */
 export const milestoneKey = { step: (taskId: string) => taskId };
 
-export function composeRecap(state: AgentLabState | undefined, lab: LabConfig): Recap {
+/** `completed`: the lesson's finished step ids. When given, a step that isn't
+ *  finished says "Not done yet" even if one of its Runs was saved (§7.1). */
+export function composeRecap(state: AgentLabState | undefined, lab: LabConfig, completed?: Iterable<string>): Recap {
+  const done = completed ? new Set(completed) : undefined;
+  const finished = (taskId: string) => !done || done.has(taskId);
   const ms = state?.milestones ?? {};
-  const first = ms[lab.ids.prompt];
-  const rep = ms[lab.ids.repeat];
-  const caughtEntry = (state?.mistakes ?? []).find((m) => m.taskId === lab.ids.check);
+  const first = finished(lab.ids.prompt) ? ms[lab.ids.prompt] : undefined;
+  const rep = finished(lab.ids.repeat) ? ms[lab.ids.repeat] : undefined;
+  const caughtEntry = finished(lab.ids.check) ? (state?.mistakes ?? []).find((m) => m.taskId === lab.ids.check) : undefined;
+  const fixedRun = finished(lab.ids.debug) ? ms[lab.ids.debug] : undefined;
   const live = first?.mode === "LIVE";
+  const recorded = !!first && first.mode === "REC";
 
   const usedPrompt = first?.prompts.find(Boolean);
   const prompt = !first ? NOT_DONE
@@ -459,15 +482,21 @@ export function composeRecap(state: AgentLabState | undefined, lab: LabConfig): 
     : example ? "I checked an example reply against my chapter and logged the mistake."
       : "I caught a wrong answer by checking my chapter, and logged it.";
 
-  const card1 = state?.card1;
+  const fixed = !fixedRun ? NOT_DONE : "I found why nothing was sent, and added await.";
+
+  const card1 = finished(lab.ids.repeat) ? state?.card1 : undefined;
   const finishLine = card1 ? "Today my code got Quiz Master's first question." : "Quiz Master's first question is still waiting for you in step 4.";
 
+  // Honest about where replies came from: recorded replies are real AI
+  // replies, but not sent live today (§7.8).
   const said: string[] = [];
-  if (first) said.push(live && first.source === "learner" ? "I wrote code that sends my own prompt to an AI." : "I wrote code that sends a prompt to an AI.");
-  if (rep) said.push(distinct > 1 ? "The same prompt gave different questions each time." : "The same prompt gave the same question this time, though it can change.");
+  if (first) said.push(live && first.source === "learner" ? "I wrote code that sends my own prompt to an AI." : "I wrote code that asks an AI a question.");
+  if (recorded) said.push("Today it used recorded AI replies.");
+  if (rep) said.push(distinct > 1 ? `The same prompt gave ${distinct} different questions.` : "The same prompt gave the same question this time, though it can change.");
   if (caughtEntry) said.push(example ? "I checked an AI answer against my science chapter." : "I caught it being wrong by checking my science chapter.");
+  if (fixedRun) said.push("I fixed a program that forgot await.");
   const parentLine = said.join(" ");
-  return { prompt, repeat, caught, card1, finishLine, parentLine };
+  return { prompt, repeat, caught, fixed, card1, finishLine, parentLine };
 }
 
 const MAX_RUNS = 40;

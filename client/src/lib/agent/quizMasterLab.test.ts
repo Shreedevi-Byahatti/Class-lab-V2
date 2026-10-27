@@ -14,7 +14,10 @@ import {
   RUN_BROKEN_FIRST,
   NOT_DONE,
   agentGate,
+  brokenKey,
+  brokenRunSeen,
   capAgentLab,
+  codeOnly,
   cardForRun,
   cardsForStep,
   composeRecap,
@@ -144,6 +147,20 @@ test("step 7: adding await before running it as it is first is refused; after a 
   assert.equal(runBlock("debug", seen, { taskId: DEBUG, code: fixed }), "");
 });
 
+test("step 7: comments and strings never count as await; any real await does, however it is written", () => {
+  const broken = '# remember: await ai.ask needs await\nprompt = "await this"\nanswer = ai.ask(prompt)\n';
+  assert.equal(runBlock("debug", {}, { taskId: DEBUG, code: broken }), "", "words in a comment or string are not code");
+  assert.equal(runBlock("debug", {}, { taskId: DEBUG, code: 'answer = await (ai.ask(prompt))\n' }), RUN_BROKEN_FIRST);
+  assert.equal(runBlock("debug", {}, { taskId: DEBUG, code: 'x = ai.ask(prompt)\nanswer = await x\n' }), RUN_BROKEN_FIRST);
+  assert.equal(codeOnly('a = "x # y" # z'), 'a = "" ');
+});
+
+test("step 7: the broken Run survives the Run cap as a milestone", () => {
+  const lab: AgentLabState = { runs: [], milestones: { [brokenKey(DEBUG)]: run({ taskId: DEBUG, calls: 0 }) } };
+  assert.equal(brokenRunSeen(lab, DEBUG), true);
+  assert.equal(runBlock("debug", lab, { taskId: DEBUG, code: "answer = await ai.ask(prompt)" }), "");
+});
+
 test("the guess locks once a three-reply Run happened after it, and not before", () => {
   const lab: AgentLabState = { prediction: "different", predictionTs: 5, runs: [run({ taskId: REPEAT, ts: 3, replies: [reply("a"), reply("b"), reply("c")] })] };
   assert.equal(predictionLocked(lab, REPEAT), false, "a Run from before the guess doesn't lock it");
@@ -241,6 +258,9 @@ test("a caught mistake goes in the Mistake Log once, labelled example only when 
   assert.equal(a.mistakes![0]!.example, undefined);
   const b = logCaughtMistake({}, L.lessonId, CHECK, "x", true, 1);
   assert.equal(b.mistakes![0]!.example, true);
+  const c = logCaughtMistake({}, L.lessonId, CHECK, "3 things", false, 1, L.excerpt.sentences[6]);
+  assert.equal(c.mistakes![0]!.bookSays, "Carbon dioxide and water are the two raw materials.");
+  assert.equal(logCaughtMistake(c, L.lessonId, CHECK, "3 things", false, 2).mistakes!.length, 1, "the same reply is logged once");
 });
 
 // ── Recap: from saved work only ─────────────────────────────────────────────
@@ -276,6 +296,28 @@ test("recap, complete on recordings: a prompt card, different questions, a real 
   assert.equal(r.card1!.text, "a");
   assert.match(r.finishLine, /first question/);
   assert.match(r.parentLine, /caught it being wrong/);
+});
+
+test("recap: a saved Run of an UNFINISHED step is 'Not done yet' (§7.1); recorded replies are named in the home line", () => {
+  const state: AgentLabState = {
+    milestones: {
+      [PROMPT]: run({ calls: 1, prompts: [card("gas").prompt], source: "card" }),
+      [REPEAT]: run({ taskId: REPEAT, calls: 3, replies: [reply("a"), reply("b"), reply("c")] }),
+      [DEBUG]: run({ taskId: DEBUG, calls: 1, replies: [reply("Water")] }),
+    },
+    card1: { text: "a", runId: "r", mode: "REC", ts: 1 },
+  };
+  const onlyPrompt = composeRecap(state, L, [PROMPT]);
+  assert.match(onlyPrompt.prompt, /prompt card/);
+  assert.equal(onlyPrompt.repeat, NOT_DONE);
+  assert.equal(onlyPrompt.fixed, NOT_DONE);
+  assert.equal(onlyPrompt.card1, undefined, "card 1 only counts once step 4 is finished");
+  assert.match(onlyPrompt.parentLine, /recorded AI replies/);
+  assert.doesNotMatch(onlyPrompt.parentLine, /different questions|fixed/);
+  const all = composeRecap(state, L, [PROMPT, REPEAT, DEBUG]);
+  assert.match(all.fixed, /await/);
+  assert.match(all.parentLine, /3 different questions/);
+  assert.doesNotMatch(all.parentLine, /each time/);
 });
 
 test("recap: matched replies are reported as matching this time, not as never varying", () => {

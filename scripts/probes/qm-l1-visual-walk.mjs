@@ -26,7 +26,7 @@ const SIZES = [
 ];
 const H = "from classlab import ai\n\n";
 const GAS = "Which gas do leaves take in to make food? Answer in one sentence.";
-const LOOP = "Write one surprising quiz question about how plants make food. Just the question, under 20 words.";
+const LOOP = "Write one quiz question for 7th graders about photosynthesis, with one clear answer. Just the question, under 20 words.";
 const CHECK = "How many raw materials do leaves combine to make sugar? Answer with a number, then name them.";
 const ROOTS = "What do roots take in from the soil to help a plant make food? Answer in one sentence.";
 const P = "# Practice program. This isn't your code.\n";
@@ -121,13 +121,14 @@ async function walk(size) {
   await run();
   await shot("s4-three-questions");
   await tid("qm-woq-questions").click();
+  assert.equal(await tid("qm-woq-debrief").count(), 1, "the unmarked tap gets a debrief");
   await tid("qm-pick-card1-2").click();
   await shot("s4-card1-teacher-moment");
   assert.equal(await tid("qm-teacher-moment").count(), 1);
   await tid("agent-next").click();
 
   note(`[${size.name}] step 5: quick check`);
-  await quiz("s5", ["Three different replies", "The words your code sends", "Both worked; replies can vary"]);
+  await quiz("s5", ["The replies can be different", "The words your code sends", "Both worked; replies can vary"]);
   await primary(/^Next/);
 
   note(`[${size.name}] step 6: is it right`);
@@ -145,6 +146,7 @@ async function walk(size) {
   await tid("agent-check").click();
   await shot("s6-accepted");
   assert.equal(await tid("qm-debrief").count(), 1);
+  assert.equal(await tid("qm-run-to-finish").count(), 0, "a passing Run + accepted check finishes the step");
   await page.getByRole("button", { name: /Mistake Log/ }).first().click();
   await shot("s6-mistake-log-open");
   await page.getByRole("button", { name: "Close" }).first().click();
@@ -160,6 +162,7 @@ async function walk(size) {
   await typeCode(`${P}${H}prompt = "${ROOTS}"\nanswer = ai.ask(prompt)\nprint("Quiz Master:", answer)\n`);
   await run();
   await shot("s7-broken-run");
+  assert.equal(await tid("qm-debug-explained").count(), 0, "no answer before the diagnosis");
   await tid("agent-investigate-too-slow").click();
   await shot("s7-wrong-diagnosis");
   await tid("agent-investigate-nothing-sent").click();
@@ -174,7 +177,7 @@ async function walk(size) {
     "Keep the book's fact and log it",
     "Probably a different question",
     "await before ai.ask",
-    "A check against the real box score",
+    "A check against the official score",
   ]);
   await primary(/^Next/);
 

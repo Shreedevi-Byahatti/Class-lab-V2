@@ -146,14 +146,14 @@
             "type": "concept",
             "explainer": {
               "term": "Your turn",
-              "text": "Live AI is off today, so you use prompt cards.",
+              "text": "Use the prompt cards on the board.",
               "points": [
                 "Tap a prompt card on the board. It fills in your prompt line.",
                 "Write the line that sends it: answer = await ai.ask(prompt)",
                 "Run. Then tap the other card and Run again."
               ]
             },
-            "teacherNote": "Live AI is off in this build. Each card replays a real recorded reply to its exact words only."
+            "teacherNote": "Live AI is off in this build. Each card replays a real recorded reply to its exact words only. Note: await at the top of the file works here in ClassLab; in a normal Python file it must be inside an async function."
           }
         ]
       }
@@ -173,8 +173,8 @@
         "teaches": "The same prompt can give a different question each time. A loop shows it."
       },
       "instructions": "Tap your guess on the board. Loop 3 times, sending the same prompt. Print 1:, 2:, 3: before each reply.",
-      "starterCode": "from classlab import ai\n\nprompt = \"Write one surprising quiz question about how plants make food. Just the question, under 20 words.\"\n# send it 3 times, and print 1:, 2:, 3: before each reply\n",
-      "intendedSolution": "from classlab import ai\n\nprompt = \"Write one surprising quiz question about how plants make food. Just the question, under 20 words.\"\nfor i in range(1, 4):\n    answer = await ai.ask(prompt)\n    print(f\"{i}:\", answer)\n",
+      "starterCode": "from classlab import ai\n\nprompt = \"Write one quiz question for 7th graders about photosynthesis, with one clear answer. Just the question, under 20 words.\"\n# send it 3 times, and print 1:, 2:, 3: before each reply\n",
+      "intendedSolution": "from classlab import ai\n\nprompt = \"Write one quiz question for 7th graders about photosynthesis, with one clear answer. Just the question, under 20 words.\"\nfor i in range(1, 4):\n    answer = await ai.ask(prompt)\n    print(f\"{i}:\", answer)\n",
       "validator": "require_construct:for && require_call:ask && stdout_regex:1\\s*[:.][\\s\\S]*2\\s*[:.][\\s\\S]*3\\s*[:.]",
       "failHint": "for i in range(1, 4): gives you 1, 2 and 3. Print each number before its reply.",
       "cta": {
@@ -204,7 +204,7 @@
                 "Pick one question as card 1. Then quiz your teacher with it."
               ]
             },
-            "teacherNote": "When a child reads you card 1, try to answer it. Getting one wrong is fine, and they enjoy it."
+            "teacherNote": "When a child reads you card 1, try to answer it. Answers: 1. Glucose (sugar) and oxygen. 2 and 3. Photosynthesis (the same question in different words)."
           }
         ]
       }
@@ -228,22 +228,22 @@
         "beats": [
           {
             "type": "question",
-            "caption": "You send the same prompt three times. What do you most likely get?",
-            "reveal": "There's some chance in how each reply is written, so it can differ.",
+            "caption": "You send the same quiz-question prompt three times. What can happen?",
+            "reveal": "There's some chance in how each reply is written, so replies can differ.",
             "options": [
               {
-                "label": "The same reply three times",
+                "label": "It must give the same reply",
                 "correct": false,
-                "feedback": "A calculator has no chance in it. The AI does.",
+                "feedback": "Not always. There's some chance in how each reply is written.",
                 "misconception": "expects the AI to work like a calculator"
               },
               {
-                "label": "Three different replies",
+                "label": "The replies can be different",
                 "correct": true,
-                "feedback": "Right. There's some chance in how each reply is written, so it can differ."
+                "feedback": "Right. There's some chance in how each reply is written, so replies can differ."
               },
               {
-                "label": "An error after the first one",
+                "label": "It shows an error the second time",
                 "correct": false,
                 "feedback": "Sending it again is fine. Nothing breaks.",
                 "misconception": "thinks repeating a prompt breaks it"
@@ -276,7 +276,7 @@
           },
           {
             "type": "question",
-            "caption": "Jada and her teacher sent the same prompt and got different questions. What does that tell you?",
+            "caption": "Jada and her teacher sent the same prompt to the same AI and got different questions. What does that tell you?",
             "reveal": "Same prompt, different replies is normal.",
             "options": [
               {
@@ -356,14 +356,14 @@
                 "Tap the sentence in your chapter that shows it."
               ]
             },
-            "teacherNote": "Let them read the whole chapter. If one says the AI is right, ask them to find the sentence."
+            "teacherNote": "Answer: Wrong. Sentences 7 to 9: two raw materials (carbon dioxide and water); sunlight gives the energy. Let them find the sentence."
           }
         ]
       }
     },
     {
       "id": "qm1-never-left",
-      "title": "The request never left",
+      "title": "The prompt never left",
       "stepType": "debug",
       "whatYoullLearn": "Find and fix a missing await in a practice program",
       "estimatedMinutes": 5,
@@ -385,7 +385,7 @@
         "label": "Open qm1-never-left.py"
       },
       "theory": {
-        "title": "The request never left",
+        "title": "The prompt never left",
         "body": "A practice program prints something odd. Find out why, then fix it.",
         "beats": [
           {
@@ -544,7 +544,7 @@
                 "misconception": "confuses length with accuracy"
               },
               {
-                "label": "A check against the real box score",
+                "label": "A check against the official score",
                 "correct": true,
                 "feedback": "Right. Check the AI against a source you trust."
               }
@@ -573,13 +573,13 @@
             "imageFit": "contain",
             "imageBg": "#1c2433",
             "imageDescription": "The student at a laptop in the evening, one question card on the screen, looking pleased.",
-            "caption": "Quiz Master wrote its first question.",
-            "say": "Can my code talk to an AI, and can I trust what it says? It talks. Trust comes from checking."
+            "caption": "What did your code do today?",
+            "say": "Can my code talk to an AI, and can I trust what it says?"
           },
           {
             "type": "recap",
             "explainer": {
-              "term": "It talks. Trust comes from checking.",
+              "term": "Trust comes from checking.",
               "text": "From your own work today.",
               "diagram": "qm-l1-recap"
             }

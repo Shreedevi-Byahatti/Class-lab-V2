@@ -70,7 +70,10 @@ const CASSETTES = [
   },
   {
     id: "qm1-loop",
-    prompt: "Write one surprising quiz question about how plants make food. Just the question, under 20 words.",
+    // 2026-10-27 v2: the "surprising" prompt gave muddled questions (sunlight as
+    // an "ingredient", a false premise); this one gave 3 different, answerable
+    // questions in 8 of 8 probe trials. A person still reads every reply.
+    prompt: "Write one quiz question for 7th graders about photosynthesis, with one clear answer. Just the question, under 20 words.",
     turns: 3,
     teaches: "Step 4: the same prompt three times gives three different questions.",
     requires: (rs) => new Set(rs.map(firstLine)).size === 3,
