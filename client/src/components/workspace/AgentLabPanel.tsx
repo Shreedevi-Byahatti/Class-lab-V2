@@ -41,10 +41,10 @@ type Props = {
   taskId: string;
   kind: AgentPanelKind;
   lab: LabConfig;
+  /** The step's instruction: the board's headline (never shown in the rail). */
+  instruction?: string;
   /** Marks the step complete (a board action finished it). */
   onAccepted: () => void;
-  /** Moves to the next step. */
-  onNext?: () => void;
 };
 
 function Box({ title, children, testId }: { title?: string; children: React.ReactNode; testId?: string }) {
@@ -71,15 +71,6 @@ function Choice({ selected, state, onClick, children, testId, disabled }: { sele
   );
 }
 
-function NextButton({ onNext }: { onNext?: () => void }) {
-  if (!onNext) return null;
-  return (
-    <button type="button" onClick={onNext} data-testid="agent-next" style={{ fontSize: 13, fontWeight: 800, color: "#fff", background: "#059669", borderRadius: 10, padding: "6px 14px" }}>
-      Step done · Next step →
-    </button>
-  );
-}
-
 function runsFor(lab: AgentLabState | undefined, taskId: string): AgentRunRecord[] {
   return (lab?.runs ?? []).filter((r) => r.taskId === taskId);
 }
@@ -102,30 +93,29 @@ const promptValue = (line: string) => {
   return (q ? q[2] : rest).trim();
 };
 
-export function QmBoard({ projectId, taskId, kind, lab, onAccepted, onNext }: Props) {
+export function QmBoard({ projectId, taskId, kind, lab, instruction, onAccepted }: Props) {
   const agentLab = useStore((s) => s.projects[projectId]?.agentLab);
   const completed = useStore((s) => !!s.projects[projectId]?.completedTaskIds?.includes(taskId));
   return (
     <div data-testid="qm-board" style={{ padding: "10px 12px", color: INK, background: "#faf9fe" }}>
-      {/* Pinned: the Next button lives here and must never scroll away. */}
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 8, position: "sticky", top: 0, zIndex: 3, background: "#faf9fe", padding: "4px 0", margin: "-4px 0 4px" }}>
-        <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.12em", textTransform: "uppercase", color: MUTED }}>Board</span>
-        {/* In the header, so it is never scrolled out of sight. */}
-        <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <MistakeLogChip projectId={projectId} allowStatus={false} />
-          {completed && <NextButton onNext={onNext} />}
-        </span>
+      {/* Pinned headline: what to do in this step (like the live Blip board),
+          with a done mark once it is finished. Next lives in the rail's bar. */}
+      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10, position: "sticky", top: 0, zIndex: 3, background: "#faf9fe", padding: "4px 0 6px", margin: "-4px 0 6px" }}>
+        <div data-testid="qm-board-instruction" style={{ fontSize: 14, fontWeight: 800, color: INK, lineHeight: 1.35 }}>
+          {completed && <span style={{ color: OK }}>✓ Done. </span>}{instruction}
+        </div>
+        <MistakeLogChip projectId={projectId} allowStatus={false} />
       </div>
-      {kind === "request" && <PromptBoard projectId={projectId} taskId={taskId} lab={lab} agentLab={agentLab} completed={completed} onNext={onNext} />}
-      {kind === "repeat" && <RepeatBoard projectId={projectId} taskId={taskId} agentLab={agentLab} completed={completed} onAccepted={onAccepted} onNext={onNext} />}
-      {kind === "check" && <CheckBoard projectId={projectId} taskId={taskId} lab={lab} agentLab={agentLab} completed={completed} onAccepted={onAccepted} onNext={onNext} />}
-      {kind === "debug" && <DebugBoard projectId={projectId} taskId={taskId} agentLab={agentLab} completed={completed} onAccepted={onAccepted} onNext={onNext} />}
+      {kind === "request" && <PromptBoard projectId={projectId} taskId={taskId} lab={lab} agentLab={agentLab} completed={completed} />}
+      {kind === "repeat" && <RepeatBoard projectId={projectId} taskId={taskId} agentLab={agentLab} completed={completed} onAccepted={onAccepted} />}
+      {kind === "check" && <CheckBoard projectId={projectId} taskId={taskId} lab={lab} agentLab={agentLab} completed={completed} onAccepted={onAccepted} />}
+      {kind === "debug" && <DebugBoard projectId={projectId} taskId={taskId} agentLab={agentLab} completed={completed} onAccepted={onAccepted} />}
     </div>
   );
 }
 
 /* ── step 3 · your first prompt ───────────────────────────────────────────── */
-function PromptBoard({ projectId, taskId, lab, agentLab, completed, onNext }: { projectId: string; taskId: string; lab: LabConfig; agentLab?: AgentLabState; completed: boolean; onNext?: () => void }) {
+function PromptBoard({ projectId, taskId, lab, agentLab, completed }: { projectId: string; taskId: string; lab: LabConfig; agentLab?: AgentLabState; completed: boolean }) {
   const update = useStore((s) => s.agentLabUpdate);
   const setCode = useStore((s) => s.setCode);
   const code = useStore((s) => s.projects[projectId]?.codeBuffers?.[taskId]);
@@ -184,7 +174,7 @@ function PromptBoard({ projectId, taskId, lab, agentLab, completed, onNext }: { 
 }
 
 /* ── step 4 · ask it again ────────────────────────────────────────────────── */
-function RepeatBoard({ projectId, taskId, agentLab, completed, onAccepted, onNext }: { projectId: string; taskId: string; agentLab?: AgentLabState; completed: boolean; onAccepted: () => void; onNext?: () => void }) {
+function RepeatBoard({ projectId, taskId, agentLab, completed, onAccepted }: { projectId: string; taskId: string; agentLab?: AgentLabState; completed: boolean; onAccepted: () => void }) {
   const update = useStore((s) => s.agentLabUpdate);
   const run = lastOf(runsFor(agentLab, taskId).filter((r) => r.replies.length >= 3)) ?? agentLab?.milestones?.[milestoneKey.step(taskId)];
   const locked = predictionLocked(agentLab, taskId);
@@ -270,7 +260,7 @@ function RepeatBoard({ projectId, taskId, agentLab, completed, onAccepted, onNex
 /* ── step 6 · is it right? ────────────────────────────────────────────────── */
 const VERDICTS: Verdict[] = ["supported", "contradicted", "not-covered"];
 
-function CheckBoard({ projectId, taskId, lab, agentLab, completed, onAccepted, onNext }: { projectId: string; taskId: string; lab: LabConfig; agentLab?: AgentLabState; completed: boolean; onAccepted: () => void; onNext?: () => void }) {
+function CheckBoard({ projectId, taskId, lab, agentLab, completed, onAccepted }: { projectId: string; taskId: string; lab: LabConfig; agentLab?: AgentLabState; completed: boolean; onAccepted: () => void }) {
   const update = useStore((s) => s.agentLabUpdate);
   // The saved Run (milestone) stands in when old Runs have been trimmed (§7.10).
   const run = lastOf(runsFor(agentLab, taskId).filter((r) => r.replies.length > 0)) ?? agentLab?.milestones?.[taskId];
@@ -400,7 +390,7 @@ function CheckBoard({ projectId, taskId, lab, agentLab, completed, onAccepted, o
 }
 
 /* ── step 7 · the request never left ──────────────────────────────────────── */
-function DebugBoard({ projectId, taskId, agentLab, completed, onAccepted, onNext }: { projectId: string; taskId: string; agentLab?: AgentLabState; completed: boolean; onAccepted: () => void; onNext?: () => void }) {
+function DebugBoard({ projectId, taskId, agentLab, completed, onAccepted }: { projectId: string; taskId: string; agentLab?: AgentLabState; completed: boolean; onAccepted: () => void }) {
   const update = useStore((s) => s.agentLabUpdate);
   const runs = runsFor(agentLab, taskId);
   // Saved milestones stand in when old Runs have been trimmed (§7.10).

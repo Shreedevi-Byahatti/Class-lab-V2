@@ -177,6 +177,7 @@ export function ConceptBeatsPlayer({
   onProgress,
   unlockMoment,
   onBeatChange,
+  notice,
 }: {
   beats: LessonTheoryBeat[];
   /** Immersive layout: the board fills the panel and the caption + dots +
@@ -215,6 +216,10 @@ export function ConceptBeatsPlayer({
    *  beat-scoped chrome — the 🗝️ teacher key must not float over a STORY
    *  slide showing quiz answers for questions that are not on screen. */
   onBeatChange?: (index: number) => void;
+  /** A message from the page for the verdict strip above the band (e.g. "Not
+   *  finished yet"), shown like a wrong quiz answer. A new id shows it again;
+   *  it survives the step swap that usually comes with it. */
+  notice?: { id: number; text: string } | null;
 }) {
   const [idx, setIdx] = useState(0);
   // Question beats gate "Next" until the correct option is tapped.
@@ -300,6 +305,7 @@ export function ConceptBeatsPlayer({
   // navigating from a step with N beats to a step with fewer beats can
   // leave idx out of range and the player renders nothing.
   const pendingMomentRef = useRef(true);
+  const pendingNoticeRef = useRef<{ id: number; text: string } | null>(null);
   // Progress-report dedupe (see the onProgress effect below).
   const lastProgressKey = useRef("");
   useEffect(() => {
@@ -328,7 +334,12 @@ export function ConceptBeatsPlayer({
       if (safeIdx === 0 || beats.length === 1) {
         pendingMomentRef.current = false;
         const um = unlockRef.current;
-        setFeedback(um ? { tone: "unlock", text: um.text, icon: um.icon } : null);
+        // A page notice that came with this swap (its id is its time) survives
+        // the settle pass; an old one never reappears on a later step.
+        const pn = pendingNoticeRef.current;
+        pendingNoticeRef.current = null;
+        const fresh = pn && Date.now() - pn.id < 3000 ? pn : null;
+        setFeedback(fresh ? { tone: "wrong", text: fresh.text } : um ? { tone: "unlock", text: um.text, icon: um.icon } : null);
       }
       return;
     }
@@ -336,6 +347,15 @@ export function ConceptBeatsPlayer({
     if (prevIdxRef.current !== null && prevIdxRef.current !== safeIdx) setFeedback(null);
     prevIdxRef.current = safeIdx;
   }, [safeIdx, beats]);
+  // A page notice goes in the same strip. Mid step-swap it waits for the
+  // settle pass above, which would otherwise clear it.
+  useEffect(() => {
+    if (!notice) return;
+    // Show it now, and keep it for the step swap that usually follows (its
+    // settle pass would otherwise clear the strip).
+    pendingNoticeRef.current = notice;
+    if (!pendingMomentRef.current) setFeedback({ tone: "wrong", text: notice.text });
+  }, [notice?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const beat = beats[safeIdx];
   const isLast = safeIdx === beats.length - 1;
   const isQuestion = !!beat?.options?.length;

@@ -336,12 +336,9 @@ export function ProjectWorkspacePage() {
   useEffect(() => { setRunOutput(consoleEntries); }, [consoleEntries]);
   const [running, setRunning] = useState(false);
   // Quiz Master: "Finish" on the last step with earlier steps still open.
-  const [qmFinishNotice, setQmFinishNotice] = useState<string | null>(null);
-  useEffect(() => {
-    if (!qmFinishNotice) return;
-    const t = window.setTimeout(() => setQmFinishNotice(null), 9000);
-    return () => window.clearTimeout(t);
-  }, [qmFinishNotice]);
+  // Shown in the slide player's verdict strip above the bottom bar, the same
+  // place a wrong quiz answer is explained (not a floating box).
+  const [qmFinishNotice, setQmFinishNotice] = useState<{ id: number; text: string } | null>(null);
   // Gate Run on hydration: after a reload the editor is interactive long before
   // the Output files are restored, and a program that opens one then fails with
   // FileNotFoundError on inputs that were only moments away.
@@ -2195,7 +2192,10 @@ export function ProjectWorkspacePage() {
   // A card-lab step's board (L1), or, for lessons without a card lab, the quiz
   // preview and the last replies.
   const qmLabBoard = qmCodeTabOpen && !!qmLabCfg && !!qmPanelKind && activeTabId === qmPanelTask?.id;
-  const qmOtherBoard = qmCodeTabOpen && !qmLabCfg && (qmHasQuiz || qmHasReplies);
+  // Every code tab gets the board: it carries the step's instruction as its
+  // headline (the rail is the step list only, like the live Blip lessons).
+  const qmOtherBoard = qmCodeTabOpen && !qmLabBoard;
+  const qmBoardInstruction = qmCodeTabOpen ? lesson?.tasks.find((t) => t.id === activeTabId)?.instructions : undefined;
   const qmBoardOn = qmLabBoard || qmOtherBoard;
   // The check step's reading work takes the main area only once there is a
   // reply to read; before that the child is still writing code.
@@ -2208,15 +2208,7 @@ export function ProjectWorkspacePage() {
     unlockConcepts(qmPanelTask.conceptIds ?? [], projectId, qmPanelTask.id);
     setOutput((c) => [...c, { kind: "info", text: `✓ Task complete: ${qmPanelTask.title}`, ts: Date.now() }]);
   };
-  const qmOnNext = () => {
-    if (!qmPanelTask || !lesson) return;
-    const idx = lesson.tasks.findIndex((t) => t.id === qmPanelTask.id);
-    const nextT = lesson.tasks[idx + 1];
-    if (nextT) {
-      selectTask(nextT.id);
-      setActiveTabId(PSEUDO_TAB.concepts);
-    }
-  };
+
   const artHandlers = {
     onRetry: (gen: FailedGen) => {
       const g = pendingGenerations.find((x) => x.id === gen.id);
@@ -2523,6 +2515,7 @@ export function ProjectWorkspacePage() {
     return (
       <LabConceptsPanel
         content={labConcepts}
+        notice={qmFinishNotice}
         earnedConceptIds={earnedConceptIds}
         teacherKeyAllowed={teacherKeyAllowed}
         // The teaching/check screen's own key: this step's quiz answers
@@ -2666,7 +2659,7 @@ export function ProjectWorkspacePage() {
                   : [];
                 const open = lesson.tasks.filter((x) => left.includes(x.id));
                 if (open.length) {
-                  setQmFinishNotice(`Not finished yet: ${open.length} step${open.length === 1 ? "" : "s"} still to do. Taking you to Step ${lesson.tasks.indexOf(open[0]!) + 1}: ${open[0]!.title}.`);
+                  setQmFinishNotice({ id: Date.now(), text: `Not finished yet: ${open.length} step${open.length === 1 ? "" : "s"} still to do. Taking you to Step ${lesson.tasks.indexOf(open[0]!) + 1}: ${open[0]!.title}.` });
                   selectTask(open[0]!.id);
                   setActiveTabId(PSEUDO_TAB.concepts);
                   return;
@@ -3167,13 +3160,6 @@ export function ProjectWorkspacePage() {
         />
       )}
       <div className="flex-1 min-w-0 flex flex-col relative">
-        {qmFinishNotice && (
-          <div role="status" data-testid="qm-finish-notice" className="absolute left-1/2 top-3 z-[70] -translate-x-1/2 rounded-xl px-4 py-2 text-[13px] font-bold shadow-lg"
-            style={{ background: "#fff7ed", color: "#9a3412", border: "1px solid #fed7aa", maxWidth: "90%" }}>
-            {qmFinishNotice}
-            <button type="button" onClick={() => setQmFinishNotice(null)} className="ml-3 underline">OK</button>
-          </div>
-        )}
         <div className="flex-1 min-h-0 flex flex-col" style={qmCheckMode ? { flex: "0 0 auto", height: 184 } : qmBoardOn ? { minHeight: 180 } : undefined}>
           <EditorTabs
             projectId={projectId}
@@ -3257,11 +3243,14 @@ export function ProjectWorkspacePage() {
           <div key={`board-${qmRailTaskId}`} className={qmCheckMode ? "flex-1 min-h-0 overflow-y-auto" : "shrink-0 overflow-y-auto"}
             style={{ borderTop: "1px solid #e6e3f0", background: "#faf9fe", ...(qmCheckMode ? {} : { maxHeight: "46vh" }) }}>
             {qmLabBoard && qmPanelTask && qmPanelKind && qmLabCfg ? (
-              <QmBoard projectId={projectId} taskId={qmPanelTask.id} kind={qmPanelKind} lab={qmLabCfg} onAccepted={qmOnAccepted} onNext={qmOnNext} />
+              <QmBoard projectId={projectId} taskId={qmPanelTask.id} kind={qmPanelKind} lab={qmLabCfg} instruction={qmBoardInstruction} onAccepted={qmOnAccepted} />
             ) : (
               <div className="p-3" style={{ background: "#faf9fe" }}>
-                <div className="mb-2 flex justify-end"><MistakeLogChip projectId={projectId} /></div>
-                <QuizPreview projectId={projectId} />
+                <div className="mb-2 flex items-start justify-between gap-3">
+                  <div data-testid="qm-board-instruction" className="text-[14px] font-extrabold" style={{ color: "#1f2937" }}>{qmBoardInstruction}</div>
+                  <MistakeLogChip projectId={projectId} />
+                </div>
+                {qmHasQuiz && <QuizPreview projectId={projectId} />}
                 {qmHasReplies && qmRailTaskId && <LastReplies projectId={projectId} taskId={qmRailTaskId} />}
               </div>
             )}
@@ -3448,7 +3437,9 @@ export function ProjectWorkspacePage() {
           projectId={projectId}
           consoleEntries={consoleEntries}
           onClearConsole={() => setOutput([])}
-          onSelectTask={selectTask}
+          // Quiz Master: picking a step in the rail (or its Next) opens that
+          // step's slides, never the previous step's code file.
+          onSelectTask={qmLesson ? (id: string) => { selectTask(id); setActiveTabId(PSEUDO_TAB.concepts); } : selectTask}
           onCtaAction={handleTaskCta}
           onOpenFile={openTab}
           codeFiles={allFiles}

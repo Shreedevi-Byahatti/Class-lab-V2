@@ -15,9 +15,13 @@
  */
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const BASE = process.env.BASE || "http://localhost:5194";
+// Every step's instruction: the rail must never show one (rule book §9.7).
+const LESSON = JSON.parse(readFileSync(new URL("../../client/src/data/projects/agent-l1-full-command.json", import.meta.url), "utf8"));
+const INSTRUCTIONS = LESSON.tasks.map((t) => t.instructions).filter(Boolean);
+const platformFailures = [];
 const OUT = process.argv[2] || "qm-l1-visual";
 const SIZES = [
   { name: "1366x768", width: 1366, height: 768 },
@@ -43,15 +47,38 @@ async function walk(size) {
   const page = await ctx.newPage();
   const aiCalls = [];
   page.on("request", (r) => { if (/\/api\/ai/.test(r.url())) aiCalls.push(r.url()); });
+  page.on("pageerror", (e) => { if (!/supabaseUrl is required/i.test(e.message)) platformFailures.push(`[${size.name}] page error: ${e.message}`); });
   let n = 0;
   const shot = async (label) => {
     n += 1;
     await page.waitForTimeout(600);
     const f = `${dir}/${String(n).padStart(2, "0")}-${label}.png`;
     await page.screenshot({ path: f });
+    // Platform checks on EVERY screen (rule book §9.5, §9.7).
+    const bad = await page.evaluate((instructions) => {
+      const out = [];
+      for (const img of document.images) if (img.src && img.complete && img.naturalWidth === 0) out.push(`broken image ${img.src}`);
+      if (location.pathname.startsWith("/projects/") && document.documentElement.scrollWidth > window.innerWidth + 1) out.push(`page scrolls sideways (${document.documentElement.scrollWidth} > ${window.innerWidth})`);
+      const list = document.querySelector('[data-testid="rail-step-list"]');
+      const rail = list?.closest("aside");
+      if (!rail) { if (!document.querySelector('[data-testid="qm-finish-notice"]') && location.pathname.startsWith("/projects/")) out.push("rail step list missing"); return out; }
+      const text = rail.innerText;
+      for (const ins of instructions) if (text.includes(ins)) out.push(`rail shows an instruction: "${ins.slice(0, 40)}…"`);
+      if (!rail.querySelector('button[aria-label="Next step"]') || !rail.querySelector('button[aria-label="Previous step"]')) out.push("rail bottom bar missing");
+      const cur = list.querySelector('[data-current="true"]');
+      if (!cur) out.push("no current step in the rail list");
+      else {
+        const a = cur.getBoundingClientRect(), b = list.getBoundingClientRect();
+        if (a.top < b.top - 1 || a.bottom > b.bottom + 1) out.push("current step scrolled out of view in the rail");
+      }
+      return out;
+    }, INSTRUCTIONS);
+    for (const b of bad) platformFailures.push(`[${size.name}] ${label}: ${b}`);
   };
   const btn = (name) => page.getByRole("button", { name, exact: true });
   const tid = (id) => page.locator(`[data-testid="${id}"]`);
+  // Next lives in the rail's bottom bar (the live Blip pattern), not on the board.
+  const railNext = async () => { await tid("rail-next-step").click(); await page.waitForTimeout(800); };
   // Every beat of the current step's slides, one screenshot each.
   const beats = async (label) => {
     for (let i = 1; i < 12; i++) {
@@ -61,7 +88,9 @@ async function walk(size) {
       await next.click();
     }
   };
-  const primary = async (re) => { await page.getByRole("button", { name: re }).last().click(); await page.waitForTimeout(800); };
+  // The slides' own forward button. The rail (aside) has its own "Next step"
+  // arrow, which moves WITHOUT completing a step, like every live rail.
+  const primary = async (re) => { await page.locator("button:not(aside button)").filter({ hasText: re }).last().click(); await page.waitForTimeout(800); };
   const typeCode = async (code) => {
     await page.locator(".cm-content").first().click();
     await page.keyboard.press(process.platform === "darwin" ? "Meta+A" : "Control+A");
@@ -86,16 +115,40 @@ async function walk(size) {
   await shot("story-2");
   await btn("Start the game").click();
 
+  note(`[${size.name}] Finish with steps still open`);
+  await tid("rail-step-list").getByText("What we learned", { exact: true }).click();
+  await page.waitForTimeout(1200);
+  for (let i = 0; i < 6 && (await btn("Next part of this step").count()); i++) await btn("Next part of this step").click();
+  await primary(/^Finish/);
+  await page.waitForTimeout(1500);
+  const strip = page.locator('[role="status"]').filter({ hasText: "Not finished yet" });
+  if ((await strip.count()) !== 1) platformFailures.push(`[${size.name}] the "Not finished yet" message is not in the strip`);
+  else {
+    const box = await strip.boundingBox();
+    const band = await page.locator("button:not(aside button)").filter({ hasText: /^Next →/ }).last().boundingBox();
+    if (!box || !band || box.y + box.height > band.y + 2) platformFailures.push(`[${size.name}] the "Not finished yet" strip is not above the bottom bar`);
+  }
+  await shot("finish-too-early-strip");
+  if (!page.url().includes("/projects/agent-l1-full-command")) platformFailures.push(`[${size.name}] Finish with open steps left the lesson`);
+
   note(`[${size.name}] step 1-2`);
   await beats("s1");
-  await primary(/^Next/);
+  await primary(/^Next →/);
   await beats("s2");
-  await primary(/^Next/);
+  await primary(/^Next →/);
 
   note(`[${size.name}] step 3: first prompt`);
   await beats("s3");
   await primary(/^Let's try/);
   await shot("s3-board-start");
+  const headline = async (taskId) => {
+    const want = LESSON.tasks.find((t) => t.id === taskId).instructions;
+    const got = (await tid("qm-board-instruction").innerText()).replace(/^✓ Done\.\s*/, "");
+    if (got.trim() !== want) platformFailures.push(`[${size.name}] ${taskId}: board headline "${got}" is not the instruction`);
+  };
+  await headline("qm1-first-prompt");
+  const locked = await page.locator("aside").getByText("Finish this step first").count();
+  if (locked !== 1) platformFailures.push(`[${size.name}] step 3 unfinished: rail action is not the locked "Finish this step first"`);
   await tid("agent-card-gas").click();
   await shot("s3-card-a-picked");
   await run();
@@ -106,13 +159,14 @@ async function walk(size) {
   await tid("agent-card-roots").click();
   await run();
   await shot("s3-card-b-done");
-  assert.equal(await tid("agent-next").count(), 1, "step 3 completes after two different prompts");
-  await tid("agent-next").click();
+  assert.equal(await tid("rail-next-step").count(), 1, "step 3 completes after two different prompts");
+  await railNext();
 
   note(`[${size.name}] step 4: ask again`);
   await beats("s4");
   await primary(/^Let's try/);
   await shot("s4-board-start");
+  await headline("qm1-ask-again");
   await typeCode(`${H}prompt = "${LOOP}"\nfor i in range(1, 4):\n    answer = await ai.ask(prompt)\n    print(f"{i}:", answer)\n`);
   await run();
   assert.match(await page.locator("body").innerText(), /Make your guess on the board/);
@@ -125,16 +179,31 @@ async function walk(size) {
   await tid("qm-pick-card1-2").click();
   await shot("s4-card1-teacher-moment");
   assert.equal(await tid("qm-teacher-moment").count(), 1);
-  await tid("agent-next").click();
+  note(`[${size.name}] reload mid-lesson`);
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await page.waitForTimeout(4000);
+  const doneTicks = await tid("rail-step-list").locator("text=✓").count();
+  if (doneTicks < 4) platformFailures.push(`[${size.name}] after reload only ${doneTicks} steps show done (want 4)`);
+  await shot("s4-reload-landing");
+  // Reopen the step the way a child would: from the rail, through its slides.
+  await tid("rail-step-list").getByText("Ask it again", { exact: true }).click();
+  await page.waitForTimeout(1200);
+  for (let i = 0; i < 6 && (await btn("Next part of this step").count()); i++) await btn("Next part of this step").click();
+  await primary(/^Let's try/);
+  await page.waitForTimeout(1200);
+  if ((await tid("qm-teacher-moment").count()) !== 1) platformFailures.push(`[${size.name}] after reload card 1 / teacher moment is gone`);
+  await shot("s4-after-reload");
+  await railNext();
 
   note(`[${size.name}] step 5: quick check`);
   await quiz("s5", ["The replies can be different", "The words your code sends", "Both worked; replies can vary"]);
-  await primary(/^Next/);
+  await primary(/^Next →/);
 
   note(`[${size.name}] step 6: is it right`);
   await beats("s6");
   await primary(/^Let's try/);
   await shot("s6-board-start");
+  await headline("qm1-is-it-right");
   await typeCode(`${H}prompt = "${CHECK}"\nanswer = await ai.ask(prompt)\nprint("Quiz Master:", answer)\n`);
   await run();
   await shot("s6-reply-and-chapter");
@@ -150,12 +219,13 @@ async function walk(size) {
   await page.getByRole("button", { name: /Mistake Log/ }).first().click();
   await shot("s6-mistake-log-open");
   await page.getByRole("button", { name: "Close" }).first().click();
-  await tid("agent-next").click();
+  await railNext();
 
   note(`[${size.name}] step 7: never left`);
   await beats("s7");
   await primary(/^Let's try/);
   await shot("s7-board-start");
+  await headline("qm1-never-left");
   await typeCode(`${P}${H}prompt = "${ROOTS}"\nanswer = await ai.ask(prompt)\nprint("Quiz Master:", answer)\n`);
   await run();
   await shot("s7-await-before-broken-run-blocked");
@@ -169,7 +239,7 @@ async function walk(size) {
   await typeCode(`${P}${H}prompt = "${ROOTS}"\nanswer = await ai.ask(prompt)\nprint("Quiz Master:", answer)\n`);
   await run();
   await shot("s7-fixed");
-  await tid("agent-next").click();
+  await railNext();
 
   note(`[${size.name}] step 8: final check`);
   await quiz("s8", [
@@ -179,9 +249,23 @@ async function walk(size) {
     "await before ai.ask",
     "A check against the official score",
   ]);
-  await primary(/^Next/);
+  await primary(/^Next →/);
 
   note(`[${size.name}] step 9: recap`);
+  note(`[${size.name}] rail navigation`);
+  const slideTitle = async () => (await page.locator("h1, h2, h3").filter({ hasText: /\S/ }).allInnerTexts()).join(" | ");
+  await tid("rail-step-list").getByText("Guess first", { exact: true }).click();
+  await page.waitForTimeout(1200);
+  if (!/Guess first/.test(await slideTitle())) platformFailures.push(`[${size.name}] rail list click did not open "Guess first"`);
+  await shot("nav-list-click-step2");
+  await page.locator('aside button[aria-label="Previous step"]').click();
+  await page.waitForTimeout(1200);
+  if (!/Meet Quiz Master/.test(await slideTitle())) platformFailures.push(`[${size.name}] ← did not open step 1`);
+  await page.locator('aside button[aria-label="Next step"]').click();
+  await page.waitForTimeout(1200);
+  if (!/Guess first/.test(await slideTitle())) platformFailures.push(`[${size.name}] → did not open step 2`);
+  await tid("rail-step-list").getByText("What we learned", { exact: true }).click();
+  await page.waitForTimeout(1200);
   await beats("s9");
   assert.doesNotMatch(await page.locator("body").innerText(), /Not done yet/, "a full play has no 'Not done yet' in the recap");
   await primary(/^Finish/);
@@ -189,10 +273,13 @@ async function walk(size) {
   await shot("finished");
 
   assert.deepEqual(aiCalls, [], "recorded practice must not call /api/ai");
+  if (!/portfolio/.test(page.url())) platformFailures.push(`[${size.name}] Finish did not ship the lesson (url ${page.url()})`);
   await browser.close();
   return n;
 }
 
 for (const s of SIZES) note(`[${s.name}] ${await walk(s)} screenshots`);
 writeFileSync(`${OUT}/walk-log.txt`, log.join("\n") + "\n");
+if (platformFailures.length) { note(`PLATFORM FAILURES (${platformFailures.length}):`); platformFailures.forEach((f) => note("  ✗ " + f)); process.exitCode = 1; }
+else note("platform checks: every screen, 3 sizes, 0 failures");
 note("WALK OK");

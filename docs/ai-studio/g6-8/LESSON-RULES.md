@@ -70,7 +70,7 @@ disagree, follow what the live Grades 1-5 lessons do**, because that is what has
 | # | Topic | Ruling |
 |---|---|---|
 | R1 | Live AI | **Live.** The child's own words reach the AI (decision of 2026-10-08). Recordings are only for automatic checks and for a clearly labelled fallback when live AI is off. No child uses live AI until the safety work in §8 is done |
-| R2 | Right rail | **The rail is the step list and the step's instructions.** Every question, prediction, choice, text box and check the child answers sits on the **main board**, as in all 18 live lessons |
+| R2 | Right rail | **The rail is the step list, unless the rail itself shows something live.** Instructions and the step list never show together. See §9.7. Every question, prediction, choice, text box and check the child answers sits on the **main board**, as in all 18 live lessons |
 | R3 | Quizzes | **Two native quizzes:** 3 questions near the middle, 5 questions as the second-to-last step. The 5 includes exactly one "use it somewhere new" (transfer) question |
 | R4 | Unplugged | **One unplugged step, early (step 1-3)**, with a real reason to be off-screen: materials, what the child does, the teacher as partner (classes are 1:1), and a debrief |
 | R5 | Debug | **One debug step** where the child must see the fault, say why, fix it and re-run. It cannot be passed without seeing the fault |
@@ -160,6 +160,17 @@ disagree, follow what the live Grades 1-5 lessons do**, because that is what has
 4. A rewrite includes its pictures. **Ask Suneet before generating or repainting any art** (it costs money).
 5. No avoidable scrolling, dead space or cut-off text at 1366×768, 1024×768 and 1180×820.
 6. The left Files panel appears only in lessons that use files. The block tab is always called "BlockLab".
+7. **How the right rail is designed** (Suneet, 2026-10-27, checked against the live lessons):
+   - **The rail shows an instruction only when the rail itself shows something live** for that step: an
+     output (the comic lesson's run output), a preview (the planner's phone preview) or something interactive
+     (the Times-Table Machine's sheet, a game). Then it is the instruction plus that live thing.
+   - **Otherwise the rail is just the steps:** the step tracker, the whole step list (current step highlighted
+     and kept in view) and the standard bottom bar: ← · one action · →. The action is "Read, then Continue" /
+     "Answer, then Continue" on slides and quizzes, a locked "Finish this step first" while a work step is
+     unfinished, and "Next step →" once it is done. This is the live Blip and Doodle rail.
+   - **Instructions and the step list never show together.** When the work happens on the main board (Quiz
+     Master's code steps), the instruction is the board's headline, not a rail item.
+   - Picking a step in the rail, or its Next, opens that step's slides, never the previous step's work.
 
 ## 10. Before a lesson is called done
 
@@ -189,7 +200,7 @@ disagree, follow what the live Grades 1-5 lessons do**, because that is what has
 | Last step | "What we learned", from the child's real work | "What We Learned", from the child's saved work |
 | Text-only slides | 0 | 0 |
 | Coded figures per lesson | 22-32 | 14-18 |
-| Right rail | the step list | the step list |
+| Right rail | the step list (instructions only beside a live rail output or game, §9.7) | the step list + ← action → bar |
 | Questions and predictions | main board | main board |
 
 ## 12. Disagreements between older documents (resolved by §3)
