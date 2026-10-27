@@ -1,6 +1,6 @@
 import type { ComponentType, ReactNode } from "react";
 import { useStore } from "@/store";
-import { composeRecap, labFor, SCIENCE_EXCERPT_V01 } from "@/lib/agent/quizMasterLab";
+import { composeRecap, labFor, SCIENCE_EXCERPT_V1 } from "@/lib/agent/quizMasterLab";
 import { BLOCK_PURPLE, SENSE_TEAL, OPEN_GREEN, COVER_RED, INK, SUB } from "./LessonDiagrams";
 
 /**
@@ -11,8 +11,8 @@ import { BLOCK_PURPLE, SENSE_TEAL, OPEN_GREEN, COVER_RED, INK, SUB } from "./Les
  * diagram colours turned headings pale elsewhere). No figure repeats the step
  * title. Vocabulary as in AgentDiagrams: purple = your code, teal = the AI.
  *
- * Example replies drawn here are labelled as examples; none is presented as
- * something a model said.
+ * Captured replies are labelled as recordings; constructed teaching examples
+ * are labelled as made-up explanations.
  */
 
 const YOU = BLOCK_PURPLE;
@@ -130,8 +130,8 @@ function AnnotatedProgram() {
         ))}
       </Card>
       <Card>
-        <div style={{ fontSize: 11, color: SUB, marginBottom: 2 }}>Example output · development fixture (not a real recording)</div>
-        <Code>Quiz Master: Leaves take in carbon dioxide from the air to make food.</Code>
+        <div style={{ fontSize: 11, color: SUB, marginBottom: 2 }}>Recorded output · Card 1 · gpt-4o-mini</div>
+        <Code>Quiz Master: Leaves take in carbon dioxide gas to make food during the process of photosynthesis.</Code>
       </Card>
     </Wrap>
   );
@@ -215,7 +215,7 @@ function PaperExample() {
 /* step 4 · the source sheet — the SAME excerpt step 6 checks against, so the
    paper activity never sends the class forward to find it */
 function SourceSheet() {
-  const x = SCIENCE_EXCERPT_V01;
+  const x = SCIENCE_EXCERPT_V1;
   return (
     <Wrap w={600}>
       <Card bg="#fffdf6" border="#e7dcc0">
@@ -249,9 +249,9 @@ function L1Recap({ projectId }: { projectId?: string }) {
     <Wrap w={600}>
       <div style={{ fontSize: 11.5, color: SUB }}>Filled in only from the steps you finished.</div>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-        {row("I called an AI from my code.", r.firstRun)}
-        {row("I asked again.", r.repeat)}
-        {row("I checked a claim.", r.check)}
+        {row("Request from Python", r.firstRun)}
+        {row("Repeated request", r.repeat)}
+        {row("Source check", r.check)}
       </div>
       <Card bg="#f5f3ff" border="#ddd6fe">
         <div style={{ fontSize: 11, fontWeight: 800, color: "#4c1d95", marginBottom: 2 }}>Tell someone at home</div>

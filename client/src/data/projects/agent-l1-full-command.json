@@ -264,10 +264,10 @@
         "beats": [
           {
             "type": "story",
-            "image": "/demo/qm/m7-l1-s.svg",
+            "image": "/demo/qm/m7-l1-s.webp",
             "imageFit": "contain",
             "imageBg": "#2b2a22",
-            "imageDescription": "Mrs. Iyer at her desk, textbook open on the left and a laptop answer card on the right, looking from one to the other. Placeholder pending art approval.",
+            "imageDescription": "Mrs. Iyer at her desk, textbook open on the left and a laptop answer card on the right, looking from one to the other.",
             "caption": "Quiz Master found an answer for Friday's quiz.",
             "say": "Before it goes in: is it true?"
           },
@@ -423,12 +423,12 @@
         "beats": [
           {
             "type": "story",
-            "image": "/demo/qm/m7-l1-r.svg",
+            "image": "/demo/qm/m7-l1-r.webp",
             "imageFit": "contain",
             "imageBg": "#22302b",
-            "imageDescription": "Mrs. Iyer reading the learner's Check Log on a laptop, a slight smile. Placeholder pending art approval.",
-            "caption": "Mrs. Iyer reads your check.",
-            "say": "\"You checked it before I had to.\""
+            "imageDescription": "Mrs. Iyer reading the learner's Check Log on a laptop, a slight smile.",
+            "caption": "An answer needs evidence before Friday’s quiz.",
+            "say": "Your Check Log shows the reasoning."
           },
           {
             "type": "concept",

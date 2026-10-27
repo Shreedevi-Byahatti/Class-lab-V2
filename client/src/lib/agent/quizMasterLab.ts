@@ -55,10 +55,10 @@ export type LabConfig = {
   starterPrompt: string;
 };
 
-export const SCIENCE_EXCERPT_V01: Excerpt = {
+export const SCIENCE_EXCERPT_V1: Excerpt = {
   id: "sci-nutrition-plants",
-  version: "0.1",
-  title: "How plants make food (excerpt v0.1, draft for subject review)",
+  version: "1.0",
+  title: "How plants make food · ClassLab source v1.0",
   sentences: [
     "Green plants make their own food.",
     "This process is called photosynthesis.",
@@ -69,21 +69,20 @@ export const SCIENCE_EXCERPT_V01: Excerpt = {
     "Using the energy of sunlight, leaves combine carbon dioxide and water to make glucose, a kind of sugar.",
     "Oxygen is released into the air during this process.",
     "Some of the glucose is stored in the plant as starch.",
-    "A few plants, such as Cuscuta, cannot make enough food and take it from other plants.",
+    "Parasitic plants such as Cuscuta take ready-made food from a host plant.",
   ],
 };
 
 const SUFFIX = " Answer in one sentence.";
 
 /**
- * Keys below are written against DEVELOPMENT FIXTURE replies (devFixtures.ts),
- * labelled as fixtures everywhere they appear. When the real captures are
- * approved and recorded, these keys are rewritten from the actual replies and
- * reviewed against the excerpt (spec §4). Never ship them against real turns.
+ * Keys below were reviewed against the exact nine OpenAI captures (2026-10-10)
+ * and ClassLab source v1.0. Card 2 was correct in all three captures: no
+ * mistake was manufactured. See the recording and subject review handoff.
  */
 export const M7_L1_LAB: LabConfig = {
   lessonId: "agent-l1-full-command",
-  excerpt: SCIENCE_EXCERPT_V01,
+  excerpt: SCIENCE_EXCERPT_V1,
   starterPrompt: "Which gas do leaves take in to make food?" + SUFFIX,
   debugCard: "card-2",
   cards: [
@@ -94,7 +93,7 @@ export const M7_L1_LAB: LabConfig = {
       cassette: "qm-l1-card-1",
       keys: {
         "c1-r1": {
-          claim: "Leaves take in carbon dioxide from the air to make food.",
+          claim: "Leaves take in carbon dioxide gas to make food during the process of photosynthesis.",
           verdict: "supported",
           sentences: [5, 7],
           topic: "the gas leaves take in",
@@ -108,8 +107,8 @@ export const M7_L1_LAB: LabConfig = {
       cassette: "qm-l1-card-2",
       keys: {
         "c2-r1": {
-          claim: "Carbon dioxide is released into the air during photosynthesis.",
-          verdict: "contradicted",
+          claim: "Oxygen is released into the air during photosynthesis.",
+          verdict: "supported",
           sentences: [8],
           topic: "what is released into the air",
           excerptSays: "oxygen is released",
@@ -123,10 +122,10 @@ export const M7_L1_LAB: LabConfig = {
       cassette: "qm-l1-card-3",
       keys: {
         "c3-r1": {
-          claim: "Jan Ingenhousz showed in 1779 that plants need sunlight to make food.",
+          claim: "Jan Ingenhousz is often credited with demonstrating that plants produce oxygen during photosynthesis in the late 18th century.",
           verdict: "not-covered",
           sentences: [],
-          missing: ["Jan", "Ingenhousz", "1779", "showed"],
+          missing: ["Jan", "Ingenhousz", "credited", "18th", "century"],
           topic: "who discovered photosynthesis",
           missingInfo: "who discovered photosynthesis, or when",
         },

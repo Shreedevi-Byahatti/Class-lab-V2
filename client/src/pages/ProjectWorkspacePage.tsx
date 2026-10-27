@@ -3105,7 +3105,7 @@ export function ProjectWorkspacePage() {
             <button type="button" onClick={() => setQmFinishNotice(null)} className="ml-3 underline">OK</button>
           </div>
         )}
-        <div className="flex-1 min-h-0 flex flex-col" style={qmCheckMode ? { flex: "0 0 auto", height: 172 } : undefined}>
+        <div className="flex-1 min-h-0 flex flex-col" style={qmCheckMode ? { flex: "0 0 auto", height: 176 } : undefined}>
           <EditorTabs
             projectId={projectId}
             /* Block steps: the blocks own the code, so hide the editable file tabs
@@ -3125,7 +3125,18 @@ export function ProjectWorkspacePage() {
             /* Concy (LabChat) is a center tab in codeLab too; LabBoard stays dropped
              * in text-coding. On a block step the BlockLab tab hosts WebBlockLab (the
              * canvas), so the tab strip / LabConcepts / LabChat / nav all remain. */
-            chatbotPanel={chatbotNode}
+            chatbotPanel={qmLabCfg ? (
+              <section data-testid="qm-offline-help" className="p-6 max-w-xl mx-auto" style={{ color: "#34304b" }}>
+                <h2 className="text-xl font-bold mb-3">Help for recorded practice</h2>
+                <p className="mb-4">Live chat is off for this lesson. Your program uses recorded replies to the question cards.</p>
+                <ul className="list-disc pl-5 space-y-3">
+                  <li>Program trouble? Read the last line in the console, then check <code>await</code>, quotes and indentation.</li>
+                  <li>Checking a fact? Compare the highlighted claim with the numbered source sentences.</li>
+                  <li>Still stuck? Show your teacher your code and what happened.</li>
+                </ul>
+                <button type="button" className="mt-5 rounded-xl bg-violet-600 text-white px-4 py-2" onClick={() => setActiveTabId(PSEUDO_TAB.concepts)}>Return to the teaching</button>
+              </section>
+            ) : chatbotNode}
             whiteboardPanel={isCodeLab ? undefined : whiteboardNode}
             conceptsPanel={conceptsNode}
             appLabPanel={isBlocksStep ? webBlockLabNode : isPyBlocksStep ? pyBlockLabNode : blockLabIdleNode ?? (isCodeLab ? undefined : appLabNode)}
@@ -3171,14 +3182,14 @@ export function ProjectWorkspacePage() {
         {/* Quiz Master check step: the claim, the source and the verdict are the
             main activity after Run, so they take the main area under the code. */}
         {qmCheckMode && qmPanelTask && qmLabCfg && (
-          <div key={`check-${qmPanelTask.id}`} className="flex-1 min-h-0 overflow-y-auto" style={{ borderTop: "1px solid #e6e3f0" }}>
+          <div key={`check-${qmPanelTask.id}`} className="flex-1 min-h-0 overflow-hidden" style={{ borderTop: "1px solid #e6e3f0" }}>
             <AgentCheckWorkspace projectId={projectId} taskId={qmPanelTask.id} lab={qmLabCfg} onAccepted={qmOnAccepted} onNext={qmOnNext} />
           </div>
         )}
         {/* Quiz Master: the console docks under the editor, shown only while a
             code file is open (never beside teaching, quizzes or the recap). */}
         {qmConsoleVisible && (
-          <div data-testid="qm-console" className="shrink-0 flex flex-col" style={{ height: qmCheckMode ? 108 : 176, borderTop: "1px solid var(--ctp-surface0)", background: "var(--panel-bg)" }}>
+          <div data-testid="qm-console" className="shrink-0 flex flex-col" style={{ height: qmCheckMode ? 80 : 176, borderTop: "1px solid var(--ctp-surface0)", background: "var(--panel-bg)" }}>
             <div className="shrink-0 px-3 pt-1.5 text-[11px] font-extrabold uppercase tracking-[0.14em]" style={{ color: "var(--ctp-subtext0)" }}>Console</div>
             <div className="flex-1 min-h-0">
               <ConsolePanel aiHelpOff={qmAiHelpOff} entries={consoleEntries} onClear={() => setOutput([])} emptyHint="Press Run. What your program prints shows up here." />

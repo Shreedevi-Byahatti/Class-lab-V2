@@ -1,0 +1,111 @@
+{
+  "id": "qm-l1-card-2",
+  "lessonId": "agent-l1-full-command",
+  "turns": [
+    {
+      "id": "c2-r1",
+      "response": {
+        "kind": "text",
+        "text": "Oxygen is released into the air during photosynthesis."
+      },
+      "recorded": {
+        "source": "model",
+        "model": "gpt-4o-mini-2024-07-18",
+        "at": "2026-10-10T09:10:35Z",
+        "prompt": "What is released into the air during photosynthesis? Answer in one sentence."
+      },
+      "capture": {
+        "responseId": "chatcmpl-EXNO7x5VbxzHgRXDXPLSaTNqQt5v3",
+        "systemFingerprint": "fp_2b068fed6b",
+        "systemPrompt": "You are Quiz Master, a factual question-answering helper for a middle-school science quiz. Answer the question clearly in one sentence. If you are unsure, say so.",
+        "temperature": 1,
+        "usage": {
+          "prompt_tokens": 60,
+          "completion_tokens": 11,
+          "total_tokens": 71,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "audio_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "audio_tokens": 0,
+            "accepted_prediction_tokens": 0,
+            "rejected_prediction_tokens": 0
+          }
+        },
+        "finishReason": "stop"
+      }
+    },
+    {
+      "id": "c2-r2",
+      "response": {
+        "kind": "text",
+        "text": "Oxygen is released into the air during photosynthesis."
+      },
+      "recorded": {
+        "source": "model",
+        "model": "gpt-4o-mini-2024-07-18",
+        "at": "2026-10-10T09:10:36Z",
+        "prompt": "What is released into the air during photosynthesis? Answer in one sentence."
+      },
+      "capture": {
+        "responseId": "chatcmpl-EXNO8Qdj8ueBrebqafvo6HuepcSZQ",
+        "systemFingerprint": "fp_2b068fed6b",
+        "systemPrompt": "You are Quiz Master, a factual question-answering helper for a middle-school science quiz. Answer the question clearly in one sentence. If you are unsure, say so.",
+        "temperature": 1,
+        "usage": {
+          "prompt_tokens": 60,
+          "completion_tokens": 11,
+          "total_tokens": 71,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "audio_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "audio_tokens": 0,
+            "accepted_prediction_tokens": 0,
+            "rejected_prediction_tokens": 0
+          }
+        },
+        "finishReason": "stop"
+      }
+    },
+    {
+      "id": "c2-r3",
+      "response": {
+        "kind": "text",
+        "text": "Oxygen is released into the air during photosynthesis."
+      },
+      "recorded": {
+        "source": "model",
+        "model": "gpt-4o-mini-2024-07-18",
+        "at": "2026-10-10T09:10:37Z",
+        "prompt": "What is released into the air during photosynthesis? Answer in one sentence."
+      },
+      "capture": {
+        "responseId": "chatcmpl-EXNO9WkKJGfWhhuEnhrVPXRYE5dpJ",
+        "systemFingerprint": "fp_2b068fed6b",
+        "systemPrompt": "You are Quiz Master, a factual question-answering helper for a middle-school science quiz. Answer the question clearly in one sentence. If you are unsure, say so.",
+        "temperature": 1,
+        "usage": {
+          "prompt_tokens": 60,
+          "completion_tokens": 11,
+          "total_tokens": 71,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "audio_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "audio_tokens": 0,
+            "accepted_prediction_tokens": 0,
+            "rejected_prediction_tokens": 0
+          }
+        },
+        "finishReason": "stop"
+      }
+    }
+  ]
+}

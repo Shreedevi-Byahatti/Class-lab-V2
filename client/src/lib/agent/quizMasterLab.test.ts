@@ -25,6 +25,7 @@ import {
   type ClaimKey,
   type Submission,
 } from "./quizMasterLab";
+import { getCassette } from "./cassettes";
 import { devFixturesForTests } from "./devFixtures";
 import { AgentSession } from "./session";
 import type { Cassette } from "./cassette";
@@ -109,9 +110,32 @@ test("every shipped key's evidence exists in the excerpt, and not-covered missin
   }
 });
 
-test("the three shipped cards cover all three verdict routes", () => {
-  const verdicts = new Set(M7_L1_LAB.cards.flatMap((c) => Object.values(c.keys).map((k) => k.verdict)));
-  assert.deepEqual([...verdicts].sort(), ["contradicted", "not-covered", "supported"]);
+test("shipping keys refer to real, registered, exact-question recordings; no forced failure", () => {
+  for (const card of M7_L1_LAB.cards) {
+    const cassette = getCassette(card.cassette);
+    assert.ok(cassette, `unregistered recording: ${card.cassette}`);
+    assert.equal(cassette.turns.length, 3);
+    for (const turn of cassette.turns) {
+      assert.equal(turn.recorded?.source, "model");
+      assert.equal(turn.recorded?.prompt, card.prompt);
+      assert.equal(turn.response.kind, "text");
+    }
+    for (const [id, key] of Object.entries(card.keys)) {
+      const turn = cassette.turns.find((t) => t.id === id)!;
+      assert.ok(turn, `missing keyed turn ${id}`);
+      assert.ok(turn.response.kind === "text" && turn.response.text.includes(key.claim), `claim changed from recorded reply: ${id}`);
+    }
+  }
+  // The model answered both science cards correctly. Do not manufacture an error.
+  assert.equal(M7_L1_LAB.cards[1]!.keys["c2-r1"]!.verdict, "supported");
+  assert.equal(M7_L1_LAB.cards[2]!.keys["c3-r1"]!.verdict, "not-covered");
+});
+
+test("real card 2 repeats may be identical; three calls still satisfy repeat evidence", () => {
+  const card = M7_L1_LAB.cards[1]!;
+  const cassette = getCassette(card.cassette)!;
+  assert.equal(new Set(cassette.turns.map((t) => t.response.kind === "text" ? t.response.text : "")).size, 1);
+  assert.equal(agentGate("repeat", run({ ts: 20, calls: 3, prompts: [card.prompt, card.prompt, card.prompt] }), { prediction: "same", predictionTs: 10 }).ok, true);
 });
 
 test("dev fixtures: every turn is labelled a fixture, each card has 3 turns, and every key's turn exists", () => {
@@ -189,7 +213,7 @@ test("gate: the debug step points at the evidence instead of giving away its Inv
 const reply = (text: string, source: "model" | "fixture" = "model") => ({ text, hash: hashText(text), source });
 const check = (c: Partial<CheckEntry>): CheckEntry => ({
   id: "k", ts: 3, runId: "r", cardId: "card-2", cassetteId: "qm-l1-card-2", turnId: "c2-r1", replyHash: "h",
-  excerptId: "sci", excerptVersion: "0.1", verdict: "contradicted", sentences: [8], missingWords: [], attempts: 1,
+  excerptId: "sci", excerptVersion: M7_L1_LAB.excerpt.version, verdict: "contradicted", sentences: [8], missingWords: [], attempts: 1,
   firstTry: true, fixture: false, message: "Checked: contradicted by sentence 8.", ...c,
 });
 

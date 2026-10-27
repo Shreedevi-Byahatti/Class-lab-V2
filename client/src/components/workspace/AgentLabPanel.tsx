@@ -485,7 +485,7 @@ function CheckPanel({
       <div data-testid="agent-claim" style={{ fontSize: wide ? 16 : 14, color: INK, background: "#fef9c3", borderRadius: 6, padding: "4px 6px" }}>
         {key.claim}
       </div>
-      {hashText(key.claim) !== reply.hash && reply.text !== key.claim ? <div style={{ fontSize: 11, color: MUTED, marginTop: 4 }}>Full reply: {reply.text}</div> : null}
+      {hashText(key.claim) !== reply.hash && reply.text !== key.claim ? <details style={{ fontSize: 12, color: MUTED, marginTop: 4 }}><summary>Read the full recorded reply</summary><p>{reply.text}</p></details> : null}
       {counters}
     </div>
   );
@@ -590,19 +590,18 @@ function CheckPanel({
   );
 
   if (wide) {
-    // A reading desk: the claim, the verdict, the evidence and Check stay
-    // pinned on the left while the learner reads down the source on the
-    // right, so nothing has to be scrolled back to.
+    // Keep the claim above two independently scrollable columns. Long
+    // evidence controls and a long source cannot push the claim off screen.
     return (
-      <div style={{ display: "grid", gridTemplateColumns: "minmax(230px, 320px) minmax(0, 1fr)", gap: 10, alignItems: "start" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(210px, 0.85fr) minmax(0, 1fr)", gridTemplateRows: "auto minmax(0, 1fr)", gap: 10, height: "100%", minHeight: 0 }}>
+        <div style={{ gridColumn: "1 / -1" }}>{claimBar}</div>
         {/* Height-capped to the workspace (viewport minus the header, the
             compact editor and the console) and scrollable itself, so a desk
             taller than a short screen can never hide its own Check button. */}
-        <div data-testid="agent-check-desk" style={{ position: "sticky", top: 0, maxHeight: "calc(100vh - 356px)", overflowY: "auto" }}>
-          {claimBar}
+        <div data-testid="agent-check-desk" style={{ minHeight: 0, overflowY: "auto", overscrollBehavior: "contain" }}>
           {verdictAndEvidence}
         </div>
-        {excerpt}
+        <div data-testid="agent-source-scroll" style={{ minHeight: 0, overflowY: "auto", overscrollBehavior: "contain" }}>{excerpt}</div>
       </div>
     );
   }
@@ -645,7 +644,7 @@ export function AgentCheckWorkspace({ projectId, taskId, lab, onAccepted, onNext
   const selectedCard = cardById(lab, agentLab?.selectedCard);
   const matching = lastRunForCard(agentLab, taskId, selectedCard.id);
   return (
-    <div data-testid="agent-check-workspace" style={{ padding: "10px 12px", color: INK, background: "#faf9fe", minHeight: "100%" }}>
+    <div data-testid="agent-check-workspace" style={{ padding: "10px 12px", color: INK, background: "#faf9fe", height: "100%", minHeight: 0 }}>
       <CheckPanel
         projectId={projectId}
         lab={lab}
