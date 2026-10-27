@@ -6,6 +6,7 @@ import {
   claimWords,
   composeRecap,
   hashText,
+  isQuizMasterLesson,
   judge,
   mergeAgentLab,
   precheckFor,
@@ -381,4 +382,10 @@ test("milestones merge by key and keep the EARLIER achievement; check milestones
   )!;
   assert.equal(m.milestones!["first-request"]!.id, "early");
   assert.equal(m.milestones!["check:k1"]!.id, "c");
+});
+
+test("lesson behaviour covers Quiz Master lessons with or without a card lab", () => {
+  assert.equal(isQuizMasterLesson(M7_L1_LAB.lessonId), true);
+  assert.equal(isQuizMasterLesson("agent-l5-wrong-tool"), false);
+  assert.equal(isQuizMasterLesson(undefined), false);
 });

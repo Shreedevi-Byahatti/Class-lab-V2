@@ -100,7 +100,7 @@ import { getPyodide, isPyodideReady, runPython, gradeSolution, uint8ToBase64, ui
 import { sheetCheck, errorHint, type PyRun, type SheetGoal } from "@/components/workspace/PySheet";
 import { getCassette } from "@/lib/agent/cassettes";
 import { devCassette } from "@/lib/agent/devFixtures";
-import { agentGate, cardById, hashText, labFor, milestoneKey, precheckFor, questionSource, runBlock, stepsLeftToShip, type AgentPanelKind, type AgentRunRecord } from "@/lib/agent/quizMasterLab";
+import { agentGate, cardById, hashText, isQuizMasterLesson, labFor, milestoneKey, precheckFor, questionSource, runBlock, stepsLeftToShip, type AgentPanelKind, type AgentRunRecord } from "@/lib/agent/quizMasterLab";
 import { AgentCheckWorkspace, AgentLabPanel } from "@/components/workspace/AgentLabPanel";
 import { AgentSession } from "@/lib/agent/session";
 import { installAgentRuntime, uninstallAgentRuntime } from "@/lib/agent/runtime";
@@ -1438,7 +1438,8 @@ export function ProjectWorkspacePage() {
               // A failed regex cannot explain itself; the step's own hint can.
               text: qmSilentMsg ?? (qmKind
                 ? `Not done yet: ${verdict.message || "your code ran, but it doesn't meet this step's goal."}`
-                : `Not done yet, ${(verdict.op === "stdout_regex" && activeTaskDef.failHint) || verdict.message || "your code ran, but it doesn't meet this step's goal."} Tap ✨ AI next to Run if you want help, then Run again.`),
+                // Quiz Master lessons have no ✨ AI helper (hideAi), so never point at it.
+                : `Not done yet, ${(verdict.op === "stdout_regex" && activeTaskDef.failHint) || verdict.message || "your code ran, but it doesn't meet this step's goal."}${isQuizMasterLesson(projectId) ? " Fix it, then Run again." : " Tap ✨ AI next to Run if you want help, then Run again."}`),
               ts: Date.now(),
             },
           ]);
@@ -1759,7 +1760,7 @@ export function ProjectWorkspacePage() {
     const cur = project?.currentTaskId;
     const prev = qmPrevTaskRef.current;
     qmPrevTaskRef.current = cur;
-    if (!labFor(projectId) || prev === undefined || prev === cur) return;
+    if (!isQuizMasterLesson(projectId) || prev === undefined || prev === cur) return;
     setOutput([]);
   }, [project?.currentTaskId, projectId]);
 
@@ -2121,15 +2122,18 @@ export function ProjectWorkspacePage() {
   // Quiz Master lab (M7 L1): the rail panel follows the file being worked on,
   // else the current step.
   const qmLabCfg = labFor(projectId);
+  // Lesson behaviour for EVERY Quiz Master lesson, with or without a card lab
+  // (AI help off, local chat, docked console, Finish refused while open).
+  const qmLesson = isQuizMasterLesson(projectId);
   // Recorded practice is offline: the console's networked "Explain this error"
   // helper would send the child's code to a live model, so it is replaced by a note.
-  const qmAiHelpOff = qmLabCfg ? "AI help is off in recorded practice. The last line of the error names the problem." : undefined;
+  const qmAiHelpOff = qmLesson ? "AI help is off in recorded practice. The last line of the error names the problem." : undefined;
   const qmPanelTask = qmLabCfg && lesson
     ? (lesson.tasks.find((t) => t.id === activeTabId && (t as { agentPanel?: string }).agentPanel)
       ?? lesson.tasks.find((t) => t.id === project?.currentTaskId && (t as { agentPanel?: string }).agentPanel))
     : undefined;
   const qmPanelKind = (qmPanelTask as { agentPanel?: AgentPanelKind } | undefined)?.agentPanel;
-  const qmCodeTabOpen = !!qmLabCfg && !!lesson?.tasks.some((t) => t.id === activeTabId);
+  const qmCodeTabOpen = qmLesson && !!lesson?.tasks.some((t) => t.id === activeTabId);
   const qmConsoleVisible = qmCodeTabOpen;
   const qmCheckMode = qmCodeTabOpen && qmPanelKind === "check" && activeTabId === qmPanelTask?.id;
   const qmOnAccepted = () => {
@@ -2592,7 +2596,7 @@ export function ProjectWorkspacePage() {
                 // last slide's Finish must not put a lesson with skipped
                 // coding steps into the portfolio. Other codeLab lessons keep
                 // their existing behaviour (a separate, platform-wide decision).
-                const left = labFor(projectId)
+                const left = isQuizMasterLesson(projectId)
                   ? stepsLeftToShip(lesson.tasks.map((x) => x.id), useStore.getState().projects[projectId]?.completedTaskIds ?? [])
                   : [];
                 const open = lesson.tasks.filter((x) => left.includes(x.id));
@@ -3125,13 +3129,13 @@ export function ProjectWorkspacePage() {
             /* Concy (LabChat) is a center tab in codeLab too; LabBoard stays dropped
              * in text-coding. On a block step the BlockLab tab hosts WebBlockLab (the
              * canvas), so the tab strip / LabConcepts / LabChat / nav all remain. */
-            chatbotPanel={qmLabCfg ? (
+            chatbotPanel={qmLesson ? (
               <section data-testid="qm-offline-help" className="p-6 max-w-xl mx-auto" style={{ color: "#34304b" }}>
                 <h2 className="text-xl font-bold mb-3">Help for recorded practice</h2>
-                <p className="mb-4">Live chat is off for this lesson. Your program uses recorded replies to the question cards.</p>
+                <p className="mb-4">Live chat is off for this lesson.{qmLabCfg ? " Your program uses recorded replies to the question cards." : ""}</p>
                 <ul className="list-disc pl-5 space-y-3">
                   <li>Program trouble? Read the last line in the console, then check <code>await</code>, quotes and indentation.</li>
-                  <li>Checking a fact? Compare the highlighted claim with the numbered source sentences.</li>
+                  {qmLabCfg && <li>Checking a fact? Compare the highlighted claim with the numbered source sentences.</li>}
                   <li>Still stuck? Show your teacher your code and what happened.</li>
                 </ul>
                 <button type="button" className="mt-5 rounded-xl bg-violet-600 text-white px-4 py-2" onClick={() => setActiveTabId(PSEUDO_TAB.concepts)}>Return to the teaching</button>
@@ -3170,7 +3174,7 @@ export function ProjectWorkspacePage() {
             }
             /* Block/no-typing lessons don't generate code, and recorded (offline) practice must
                not reach a live model, so both drop the ✨ AI helper. */
-            hideAi={lesson.tasks.some((t) => !!t.blockCanvas) || !!qmLabCfg}
+            hideAi={lesson.tasks.some((t) => !!t.blockCanvas) || qmLesson}
             editorFontSize={lesson.outputInRail ? 15 : undefined}
             teacherKeyAllowed={teacherKeyAllowed}
             // Same create-step exclusion as the other three key surfaces: an
@@ -3376,7 +3380,7 @@ export function ProjectWorkspacePage() {
           // Machine lessons: nothing live off the BlockLab canvas, so the rail
           // shows the whole-lesson step list there, like every other rail.
           railIdle={!!lesson.pyMachine && !(isPyBlocksStep && activeTabId === PSEUDO_TAB.applab)}
-          activityRail={qmLabCfg ? (qmPanelKind ? "panel" : "empty") : undefined}
+          activityRail={qmLesson ? (qmPanelKind ? "panel" : "empty") : undefined}
           previewSlot={
             lesson.runtime === "web" ? (
               <PhonePreview ref={phonePreviewRef} onMessage={appendPreviewMsg} storageKey={projectId} explainReload={explainReload} />
@@ -3384,12 +3388,12 @@ export function ProjectWorkspacePage() {
               // Always mounted (PyBlockLab portals the sheet in); hidden while the
               // rail is idle, when the step list fills the rail instead.
               <div ref={setPySheetSlot} className="mt-1 relative flex-1 min-h-[300px] flex flex-col" style={{ borderRadius: 12, overflow: "hidden", border: "1px solid #e6e3f0" }} />
-            ) : qmLabCfg ? (
+            ) : qmLesson ? (
               // Quiz Master lab: the rail holds the CURRENT step's activity only
               // (cards, prediction, results, investigation). The console lives
               // under the editor, and the check step's reading/verdict work lives
               // in the main area (qmCheckMode).
-              qmPanelKind && qmPanelTask ? (
+              qmPanelKind && qmPanelTask && qmLabCfg ? (
                 <div
                   key={qmPanelTask.id /* per step: fresh local panel state AND scroll back to the top */}
                   className="mt-1 flex-1 min-h-0 overflow-y-auto"

@@ -140,6 +140,16 @@ export function labFor(projectId: string | undefined): LabConfig | undefined {
   return projectId ? LABS[projectId] : undefined;
 }
 
+/** Every rebuilt Quiz Master lesson, with or without question cards. These get
+ *  the lesson behaviour first built for M7 L1: Finish refused while steps are
+ *  open, AI help off, local chat, the console docked under the editor and reset
+ *  per step. `LABS` (above) stays the list of lessons with CARD labs only. */
+export const QUIZ_MASTER_LESSONS: ReadonlySet<string> = new Set([M7_L1_LAB.lessonId]);
+
+export function isQuizMasterLesson(projectId: string | undefined): boolean {
+  return !!projectId && (QUIZ_MASTER_LESSONS.has(projectId) || !!LABS[projectId]);
+}
+
 export function cardById(lab: LabConfig, id: string | undefined): LabCard {
   return lab.cards.find((c) => c.id === id) ?? lab.cards[0];
 }
