@@ -573,23 +573,25 @@
             "imageFit": "contain",
             "imageBg": "#1c2433",
             "imageDescription": "The student at a laptop in the evening, one question card on the screen, looking pleased.",
-            "caption": "What did your code do today?",
-            "say": "Can my code talk to an AI, and can I trust what it says?"
+            "caption": "Your Quiz Master has begun!",
+            "say": "It can talk. Trust comes from checking."
           },
           {
-            "type": "recap",
+            "type": "celebrate",
+            "say": "Here is what you made today, from your own work.",
             "explainer": {
-              "term": "Trust comes from checking.",
-              "text": "From your own work today.",
-              "diagram": "qm-l1-recap"
+              "term": "🎉 What you made today",
+              "text": "Built only from your own work today.",
+              "diagram": "qm-made-l1"
             }
           },
           {
             "type": "cliffhanger",
+            "say": "Next time, Ms. Carter reads your card 1. Is one question enough for Friday's quiz?",
             "explainer": {
-              "term": "Next time",
-              "text": "Next time you show Ms. Carter your card 1. Guess first: what will she say?",
-              "diagram": "qm-next-time"
+              "term": "➡️ Next time",
+              "text": "Ms. Carter reads your card 1. What does Friday's quiz need?",
+              "diagram": "qm-next-l1"
             }
           }
         ]

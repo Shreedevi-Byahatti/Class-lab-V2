@@ -234,53 +234,99 @@ function SourceSheet() {
 }
 
 /* step 9 · what you did today — composed from THIS learner's saved evidence */
-function L1Recap({ projectId }: { projectId?: string }) {
+/* ── step 9 · the end-step pattern of the live lessons (Teach the Machine):
+ *  ① a painted moment, ② "🎉 what you made" (this figure), ③ "➡️ next time".
+ *  Light, centred pieces with a label under each, a "saved" pill and a green
+ *  tick line. Built ONLY from finished steps (§7.1): a missing piece says
+ *  "Not done yet" with a way back. */
+const QmPill = ({ text, color }: { text: string; color: string }) => (
+  <span style={{ background: color, color: "#fff", fontSize: 10.5, fontWeight: 800, letterSpacing: 0.2, padding: "4px 11px", borderRadius: 999, whiteSpace: "nowrap" }}>{text}</span>
+);
+const QmUnder = ({ label, children, after }: { label: string; children: ReactNode; after?: ReactNode }) => (
+  <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 5 }}>
+    {children}
+    <span style={{ fontSize: 11, fontWeight: 600, color: SUB, textAlign: "center", maxWidth: 190, lineHeight: 1.3 }}>{label}</span>
+    {after}
+  </div>
+);
+const QmArrow = () => (
+  <svg viewBox="0 0 38 16" width={38} height={16} aria-hidden>
+    <path d="M 2 8 H 27" stroke={BLOCK_PURPLE} strokeWidth={2.6} strokeLinecap="round" />
+    <path d="M 25 3.5 L 33 8 L 25 12.5 z" fill={BLOCK_PURPLE} />
+  </svg>
+);
+/** A quiz card: the question the child chose, or an empty dashed card. */
+const QuizCard = ({ text, w = 210 }: { text?: string; w?: number }) => (
+  <div style={{ width: w, minHeight: 74, background: text ? "#fff" : "#faf9fe", border: text ? `2px solid ${BLOCK_PURPLE}` : `1.8px dashed ${BLOCK_PURPLE}`, borderRadius: 12, padding: "8px 10px", textAlign: "left" }}>
+    <div style={{ fontSize: 10.5, fontWeight: 800, color: BLOCK_PURPLE, marginBottom: 3 }}>card 1</div>
+    {text
+      ? <div style={{ fontSize: 12.5, fontWeight: 700, color: INK, lineHeight: 1.35, display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{text}</div>
+      : <><div style={{ height: 2, background: "#e4e0f0", margin: "8px 0" }} /><div style={{ height: 2, background: "#e4e0f0", width: "60%" }} /></>}
+  </div>
+);
+
+function MadeL1({ projectId }: { projectId?: string }) {
   const state = useStore((s) => (projectId ? s.projects[projectId]?.agentLab : undefined));
   const completed = useStore((s) => (projectId ? s.projects[projectId]?.completedTaskIds : undefined));
   const lab = labFor(projectId ?? "agent-l1-full-command");
   if (!lab) return null;
-  // Only finished steps count (§7.1): a saved Run alone is not a finished step.
   const r = composeRecap(state, lab, completed ?? []);
-  // Sized to fit one slide at 1024x768 with the heading in view: an even 2x2
-  // grid, long lines clamped to two lines (the full text is in the title).
-  const clamp = { display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" as const, overflow: "hidden" };
-  // A skipped step says so, with a way back (rule book §7.1).
-  const goBack = (taskId: string) => { if (projectId) useStore.getState().setCurrentTask(projectId, taskId); };
+  const caught = r.caught !== NOT_DONE;
   const back = (taskId: string) => projectId && (
-    <button type="button" data-testid={`qm-recap-back-${taskId}`} onClick={() => goBack(taskId)}
-      style={{ marginTop: 6, fontSize: 12, fontWeight: 700, color: "#6d28d9", border: "1px solid #ddd6fe", background: "#fff", borderRadius: 999, padding: "2px 10px" }}>
-      Go back to this step
+    <button type="button" data-testid={`qm-recap-back-${taskId}`} onClick={() => useStore.getState().setCurrentTask(projectId, taskId)}
+      style={{ fontSize: 11.5, fontWeight: 700, color: BLOCK_PURPLE, border: "1px solid #ddd6fe", background: "#fff", borderRadius: 999, padding: "2px 10px" }}>
+      Not done yet · go back
     </button>
   );
-  const row = (title: string, evidence: string, taskId: string) => (
-    <Card style={{ minWidth: 0, padding: "8px 10px" }}>
-      <div style={{ fontWeight: 800, fontSize: 13, color: INK }}>{title}</div>
-      <div title={evidence} style={{ fontSize: 12, color: SUB, marginTop: 3, ...clamp }}>{evidence}</div>
-      {evidence === NOT_DONE && back(taskId)}
-    </Card>
-  );
   return (
-    <Wrap w={600}>
-      <Card bg="#fffbeb" border="#fde68a" style={{ padding: "8px 12px" }}>
-        <div style={{ fontSize: 11, fontWeight: 800, color: "#92400e", marginBottom: 2 }}>Quiz Master's first question</div>
-        <div data-testid="qm-recap-card1" style={{ fontSize: 14, fontWeight: 700, color: r.card1 ? INK : SUB }}>
-          {r.card1 ? r.card1.text : "Still waiting for you in step 4."}
-        </div>
-        {!r.card1 && back(lab.ids.repeat)}
-      </Card>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-        {row("Your prompt", r.prompt, lab.ids.prompt)}
-        {row("Same prompt, again", r.repeat, lab.ids.repeat)}
-        {row("Caught", r.caught, lab.ids.check)}
-        {row("Fixed", r.fixed, lab.ids.debug)}
+    <div aria-label="What you made today" style={{ width: 500, maxWidth: "100%", display: "flex", flexDirection: "column", alignItems: "center", gap: 12, padding: "8px 0" }}>
+      {(r.card1 || caught) && <QmPill text="saved for Quiz Master" color={OPEN_GREEN} />}
+      <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", alignItems: "flex-start", gap: 18 }}>
+        <QmUnder label="Quiz Master's first question" after={!r.card1 && back(lab.ids.repeat)}>
+          <div data-testid="qm-recap-card1"><QuizCard text={r.card1?.text} /></div>
+        </QmUnder>
+        <QmUnder label="your Mistake Log" after={!caught && back(lab.ids.check)}>
+          <div data-testid="qm-made-log" style={{ width: 130, minHeight: 74, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 4, background: caught ? "#fff" : "#faf9fe", border: caught ? `2px solid ${COVER_RED}` : `1.8px dashed ${COVER_RED}`, borderRadius: 12, padding: 8 }}>
+            <span style={{ fontSize: 24, lineHeight: 1 }}>📓</span>
+            <span style={{ fontSize: 12, fontWeight: 800, color: caught ? INK : SUB }}>{caught ? "1 mistake caught" : "empty"}</span>
+          </div>
+        </QmUnder>
       </div>
-      <Card bg="#f5f3ff" border="#ddd6fe" style={{ padding: "8px 12px" }}>
-        <div style={{ fontSize: 11, fontWeight: 800, color: "#4c1d95", marginBottom: 2 }}>Tell someone at home</div>
-        <div data-testid="qm-parent-line" style={{ fontSize: 12.5, color: r.parentLine ? INK : SUB }}>
-          {r.parentLine || "Nothing to tell yet. This fills in from the steps you finish."}
-        </div>
-      </Card>
-    </Wrap>
+      {r.card1 && caught && (
+        <span style={{ display: "flex", alignItems: "center", gap: 8, background: "#f2fbf4", border: `2px solid ${OPEN_GREEN}`, borderRadius: 10, padding: "7px 14px" }}>
+          <span style={{ color: OPEN_GREEN, fontWeight: 900 }}>✓</span>
+          <span style={{ fontSize: 12.5, fontWeight: 700, color: INK }}>your code asked an AI, and you checked it</span>
+        </span>
+      )}
+    </div>
+  );
+}
+
+/** ③ "➡️ next time": what you have today, then what is coming. */
+function NextL1() {
+  return (
+    <div style={{ width: 500, maxWidth: "100%", display: "flex", flexDirection: "column", alignItems: "center", gap: 12, padding: "8px 0" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+        <QmPill text="today" color={SUB} />
+        <span style={{ width: 120 }} />
+        <QmPill text="next time" color={BLOCK_PURPLE} />
+      </div>
+      <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+        <QmUnder label="your card 1"><QuizCard w={150} text="?" /></QmUnder>
+        <QmArrow />
+        <QmUnder label="what Ms. Carter's Friday quiz needs">
+          <div style={{ width: 150, minHeight: 74, background: "#fdf6ec", border: "2px solid #e7dcc0", borderRadius: 12, padding: "8px 10px" }}>
+            <div style={{ fontSize: 10.5, fontWeight: 800, color: "#92400e", marginBottom: 6 }}>Friday's quiz</div>
+            {[0, 1, 2].map((i) => (
+              <div key={i} style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 5 }}>
+                <span style={{ width: 10, height: 10, border: "1.5px solid #b8a37a", borderRadius: 2 }} />
+                <span style={{ height: 2, flex: 1, background: "#e7dcc0" }} />
+              </div>
+            ))}
+          </div>
+        </QmUnder>
+      </div>
+    </div>
   );
 }
 
@@ -669,32 +715,6 @@ function DebugProgram() {
   );
 }
 
-/* step 9 · next time */
-function NextTime() {
-  return (
-    <Wrap w={520}>
-      <Card bg="#fdf6ec" border="#e7dcc0" style={{ padding: "14px 16px" }}>
-        <div style={{ display: "flex", alignItems: "flex-end", gap: 14 }}>
-          <div style={{ flex: "0 0 auto", width: 200 }}>
-            <div style={{ transform: "rotate(-3deg)", background: "#fffdf6", border: `2px solid ${YOU}`, borderRadius: 8, padding: "6px 10px", marginLeft: 30, marginBottom: -4, width: 110, position: "relative", zIndex: 1 }}>
-              <div style={{ fontSize: 10.5, fontWeight: 800, color: YOU }}>card 1</div>
-              <div style={{ height: 2, background: "#d9d4c0", margin: "6px 0" }} />
-              <div style={{ height: 2, background: "#d9d4c0", width: "60%" }} />
-            </div>
-            <div style={{ height: 14, background: "#b9855a", borderRadius: "6px 6px 0 0" }} />
-            <div style={{ display: "flex", justifyContent: "space-between", padding: "0 14px" }}>
-              <div style={{ width: 10, height: 34, background: "#8a5d3b" }} />
-              <div style={{ width: 10, height: 34, background: "#8a5d3b" }} />
-            </div>
-          </div>
-          <Tiny color={INK} bold>Ms. Carter's desk</Tiny>
-        </div>
-      </Card>
-      <div style={{ fontSize: 17, fontWeight: 800, color: INK, textAlign: "center" }}>What does Friday's quiz really need?</div>
-    </Wrap>
-  );
-}
-
 export const QUIZ_MASTER_DIAGRAMS: Record<string, ComponentType<{ projectId?: string }>> = {
   "qm-l1-map": L1Map,
   "qm-two-cards": TwoCards,
@@ -705,7 +725,7 @@ export const QUIZ_MASTER_DIAGRAMS: Record<string, ComponentType<{ projectId?: st
   "qm-three-unknowns": ThreeUnknowns,
   "qm-reply-unknown": ReplyUnknown,
   "qm-debug-program": DebugProgram,
-  "qm-next-time": NextTime,
+  "qm-next-l1": NextL1,
   "qm-journey": Journey,
   "qm-request-response": RequestResponse,
   "qm-await-sends": AwaitSends,
@@ -715,7 +735,7 @@ export const QUIZ_MASTER_DIAGRAMS: Record<string, ComponentType<{ projectId?: st
   "qm-careful-cases": CarefulCases,
   "qm-paper-example": PaperExample,
   "qm-source-sheet": SourceSheet,
-  "qm-l1-recap": L1Recap,
+  "qm-made-l1": MadeL1,
   "qm-whose-hour": WhoseHour,
   "qm-guess-sheet": GuessSheet,
   "qm-guess-vs-answer": GuessVsAnswer,
