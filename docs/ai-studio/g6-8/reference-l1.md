@@ -61,4 +61,4 @@ The upgraded `scripts/probes/qm-l1-visual-walk.mjs` is syntax-checked, but was *
 
 Authenticated staging/cloud save and cross-device restore, physical iPad/Safari, and a timed teacher/learner pilot remain unverified. The local dummy-config server cannot establish them; its saved-file warning reflects that missing backend. Do not hide the warning to manufacture a clean result. These are release checks, not substitutes for the implemented sample.
 
-No production deployment, push, or Git commit was performed by this pass. Inspect the worktree diff and commit the reviewed implementation and assets together.
+This pass was committed and pushed to `agent/qm-l1-slice` as `32d87f5` (the implementation, the four WebP scenes and the three card recordings, together). No production deployment was performed. With the recordings shipped, `lab-release-check` passes for this lesson.
