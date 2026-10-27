@@ -260,7 +260,7 @@ async function walk(size) {
   await shot("nav-list-click-step2");
   await page.locator('aside button[aria-label="Previous step"]').click();
   await page.waitForTimeout(1200);
-  if (!/Meet Quiz Master/.test(await slideTitle())) platformFailures.push(`[${size.name}] ← did not open step 1`);
+  if (!/Friday's quiz/.test(await slideTitle())) platformFailures.push(`[${size.name}] ← did not open step 1`);
   await page.locator('aside button[aria-label="Next step"]').click();
   await page.waitForTimeout(1200);
   if (!/Guess first/.test(await slideTitle())) platformFailures.push(`[${size.name}] → did not open step 2`);

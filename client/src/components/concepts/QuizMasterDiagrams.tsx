@@ -502,44 +502,29 @@ function BlankCard({ label, color }: { label: string; color: string }) {
   );
 }
 
-/* step 1 · where this is going */
-function L1Map() {
-  const stops: { k: string; t: string; on?: boolean; badge?: string }[] = [
-    { k: "L1", t: "talks to an AI", on: true },
-    { k: "L2", t: "learns the rules" },
-    { k: "L3", t: "game-ready" },
-    { k: "L4", t: "sharper asking" },
-    { k: "L5", t: "reads your book" },
-    { k: "L6", t: "copes with surprises" },
-    { k: "L7", t: "a whole quiz" },
-    { k: "L8", t: "safe rules" },
-    { k: "L9", t: "this week's quiz" },
-    { k: "L10", t: "hand it over", badge: "portfolio" },
-  ];
-  const row = (items: typeof stops) => (
-    <div style={{ display: "flex", alignItems: "flex-start" }}>
-      {items.map((s, i) => (
-        <div key={s.k} style={{ flex: 1, textAlign: "center", position: "relative" }}>
-          {i < items.length - 1 && <div style={{ position: "absolute", top: 15, left: "56%", width: "88%", height: 3, background: "#ddd6fe" }} />}
-          <div style={{ position: "relative", margin: "0 auto", width: 32, height: 32, borderRadius: 999, background: s.on ? YOU : "#fff", border: `3px solid ${YOU}`, boxShadow: s.on ? "0 0 0 4px #ede9fe" : "none", color: s.on ? "#fff" : YOU, fontSize: 11, fontWeight: 900, lineHeight: "26px" }}>{s.k}</div>
-          <div style={{ fontSize: 11.5, fontWeight: s.on ? 800 : 600, color: s.on ? INK : SUB, marginTop: 5, lineHeight: 1.2, padding: "0 2px" }}>{s.t}</div>
-          {s.on && <div style={{ fontSize: 10.5, fontWeight: 800, color: YOU, marginTop: 2 }}>today</div>}
-          {s.badge && <span style={{ display: "inline-block", marginTop: 3, fontSize: 10.5, fontWeight: 800, color: "#fff", background: AMBER, borderRadius: 999, padding: "1px 8px" }}>{s.badge}</span>}
-        </div>
-      ))}
-    </div>
+/* step 1 · today's two jobs (the lesson's own intro, like the live lessons:
+ *  never a module map). Light pieces with a label under each. */
+function L1Today() {
+  const chip = (text: ReactNode, color: string, w = 104) => (
+    <div style={{ width: w, minHeight: 52, display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", background: "#fff", border: `2px solid ${color}`, borderRadius: 12, padding: "6px 8px", fontSize: 12.5, fontWeight: 800, color: INK }}>{text}</div>
   );
   return (
-    <Wrap w={600}>
-      <Card bg="#f0fdf4" border={OPEN_GREEN} style={{ textAlign: "center" }}>
-        <div style={{ fontSize: 11.5, fontWeight: 800, color: SUB, textTransform: "uppercase", letterSpacing: 0.6 }}>Life Science</div>
-        <div style={{ fontSize: 20, fontWeight: 900, color: INK }}>How plants make food</div>
-      </Card>
-      <Card style={{ display: "flex", flexDirection: "column", gap: 14, padding: "14px 10px" }}>
-        {row(stops.slice(0, 5))}
-        {row(stops.slice(5))}
-      </Card>
-    </Wrap>
+    <div style={{ width: 520, maxWidth: "100%", display: "flex", flexWrap: "wrap", justifyContent: "center", alignItems: "flex-start", gap: 26, padding: "8px 0" }}>
+      <QmUnder label="1 · your code asks the AI">
+        <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+          {chip(<span style={{ fontFamily: MONO }}>your code</span>, YOU)}
+          <QmArrow />
+          {chip("the AI", AI, 84)}
+        </div>
+      </QmUnder>
+      <QmUnder label="2 · you check the reply">
+        <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+          {chip(<>reply <span style={{ color: AMBER, fontSize: 18, fontWeight: 900, marginLeft: 4 }}>?</span></>, AMBER, 84)}
+          <span style={{ fontSize: 16, fontWeight: 900, color: SUB }}>vs</span>
+          {chip(<>📖 your chapter</>, OPEN_GREEN, 112)}
+        </div>
+      </QmUnder>
+    </div>
   );
 }
 
@@ -716,7 +701,7 @@ function DebugProgram() {
 }
 
 export const QUIZ_MASTER_DIAGRAMS: Record<string, ComponentType<{ projectId?: string }>> = {
-  "qm-l1-map": L1Map,
+  "qm-l1-today": L1Today,
   "qm-two-cards": TwoCards,
   "qm-same-question": SameQuestion,
   "qm-guess-box": GuessBox,

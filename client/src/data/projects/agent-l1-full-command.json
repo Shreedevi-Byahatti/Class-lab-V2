@@ -29,24 +29,43 @@
   "tasks": [
     {
       "id": "qm1-meet",
-      "title": "Meet Quiz Master",
+      "title": "Friday's quiz",
       "stepType": "story",
-      "whatYoullLearn": "What you will build over ten classes, and today's question",
+      "whatYoullLearn": "Ms. Carter's problem, and today's question",
       "estimatedMinutes": 3,
       "conceptIds": [
         "ai-engineering"
       ],
-      "instructions": "Read today's question, and see where Quiz Master is going.",
+      "instructions": "Read Ms. Carter's story and today's question.",
       "theory": {
-        "title": "Meet Quiz Master",
-        "body": "Over ten classes your code builds Quiz Master for Ms. Carter.",
+        "title": "Friday's quiz",
+        "body": "Ms. Carter writes every quiz by hand. Today your code asks an AI for help.",
         "beats": [
           {
-            "type": "concept",
+            "type": "story",
+            "image": "/demo/qm/m7-l1-o1.webp",
+            "imageFit": "contain",
+            "imageBg": "#2b2219",
+            "imageDescription": "Ms. Carter at her kitchen table on a Thursday night, writing quiz questions by hand next to a tall stack of papers.",
+            "caption": "Every Thursday, Ms. Carter writes Friday's quiz **by hand**.",
+            "say": "It takes her the whole evening. She would love some help."
+          },
+          {
+            "type": "story",
+            "image": "/demo/qm/m7-l1-o2.webp",
+            "imageFit": "contain",
+            "imageBg": "#1c2433",
+            "imageDescription": "A student coding on a laptop at home in the evening.",
+            "caption": "Today your code asks an **AI** for help.",
+            "say": "You have written a lot of code. Today, for the first time, your code talks to an AI."
+          },
+          {
+            "type": "story",
+            "say": "Your code asks the AI. Then you check what it says against your chapter.",
             "explainer": {
-              "term": "Today's question",
-              "text": "**Can my code talk to an AI, and can I trust what it says?** Today is L1 on the map.",
-              "diagram": "qm-l1-map"
+              "term": "❓ Today's question",
+              "text": "Can my code talk to an AI, and can I trust what it says?",
+              "diagram": "qm-l1-today"
             },
             "teacherNote": "Ask for a guess on the question before moving on. There is no right answer yet."
           }
