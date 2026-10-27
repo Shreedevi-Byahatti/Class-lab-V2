@@ -1697,19 +1697,17 @@
     },
     {
       "id": "agent-l2-structure",
-      "title": "Text Is Not Data 🧱",
-      "subtitle": "Your program cannot use a paragraph. Make the model answer in JSON, then survive the day it does not.",
+      "title": "Who Is Quiz Master For?",
+      "subtitle": "Before you build, find out what Mrs. Iyer actually needs. Then your code saves it as Quiz Master's rules.",
       "ageBand": "6-8",
       "estimatedMinutes": 45,
       "thumbnail": null,
       "stage": null,
       "sidebarMode": "codeLab",
       "status": "published",
-      "taskCount": 4,
+      "taskCount": 7,
       "concepts": [
-        "ai-engineering",
-        "evaluation-metrics",
-        "structured-outputs"
+        "ai-engineering"
       ],
       "memberships": [
         {
@@ -2690,11 +2688,6 @@
       "title": "Steps or Examples",
       "category": "ml-basics",
       "level": "basic"
-    },
-    "structured-outputs": {
-      "title": "Structured Outputs",
-      "category": "gen-ai",
-      "level": "intermediate"
     },
     "subtract-like-fractions": {
       "title": "Subtracting Like Fractions",

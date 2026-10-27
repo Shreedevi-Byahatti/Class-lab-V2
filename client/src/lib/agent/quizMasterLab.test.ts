@@ -389,3 +389,16 @@ test("lesson behaviour covers Quiz Master lessons with or without a card lab", (
   assert.equal(isQuizMasterLesson("agent-l5-wrong-tool"), false);
   assert.equal(isQuizMasterLesson(undefined), false);
 });
+
+test("M7 L2 is a Quiz Master lesson; its rules file is read honestly and merged by time", async () => {
+  const { readRules } = await import("./quizMasterLab");
+  assert.equal(isQuizMasterLesson("agent-l2-structure"), true);
+  assert.deepEqual(readRules('{"size": 8}'), { size: 8 });
+  assert.equal(readRules("[1, 2]"), undefined);
+  assert.equal(readRules("Sure! {"), undefined);
+  assert.equal(readRules(undefined), undefined);
+  const older = { ts: 1, text: '{"size": 6}' };
+  const newer = { ts: 2, text: '{"size": 8}' };
+  assert.equal(mergeAgentLab({ rules: newer }, { rules: older })!.rules!.text, newer.text);
+  assert.equal(mergeAgentLab({ rules: older }, {})!.rules!.text, older.text);
+});

@@ -92,26 +92,43 @@
     "id": "agent-l2-structure",
     "tasks": [
       {
-        "id": "paragraph-problem",
+        "id": "whose-hour",
         "conceptIds": [
-          "structured-outputs"
+          "ai-engineering"
         ]
       },
       {
-        "id": "naive-parse",
+        "id": "guess-first",
         "conceptIds": [
-          "structured-outputs"
+          "ai-engineering"
         ]
       },
       {
-        "id": "handle-it",
+        "id": "ask-mrs-iyer",
         "conceptIds": [
-          "structured-outputs",
-          "evaluation-metrics"
+          "ai-engineering"
         ]
       },
       {
-        "id": "agent-card",
+        "id": "quiz-master-rules",
+        "conceptIds": [
+          "ai-engineering"
+        ]
+      },
+      {
+        "id": "wont-do",
+        "conceptIds": [
+          "ai-engineering"
+        ]
+      },
+      {
+        "id": "job-check",
+        "conceptIds": [
+          "ai-engineering"
+        ]
+      },
+      {
+        "id": "it-has-a-job",
         "conceptIds": [
           "ai-engineering"
         ]

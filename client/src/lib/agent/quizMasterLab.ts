@@ -147,7 +147,7 @@ export function labFor(projectId: string | undefined): LabConfig | undefined {
  *  the lesson behaviour first built for M7 L1: Finish refused while steps are
  *  open, AI help off, local chat, the console docked under the editor and reset
  *  per step. `LABS` (above) stays the list of lessons with CARD labs only. */
-export const QUIZ_MASTER_LESSONS: ReadonlySet<string> = new Set([M7_L1_LAB.lessonId]);
+export const QUIZ_MASTER_LESSONS: ReadonlySet<string> = new Set([M7_L1_LAB.lessonId, "agent-l2-structure"]);
 
 export function isQuizMasterLesson(projectId: string | undefined): boolean {
   return !!projectId && (QUIZ_MASTER_LESSONS.has(projectId) || !!LABS[projectId]);
@@ -259,7 +259,22 @@ export type AgentLabState = {
   quiz?: QuizRecord;
   /** This lesson's Mistake Log entries (shown merged across lessons). */
   mistakes?: MistakeEntry[];
+  /** The quiz_master.json this lesson's program last wrote (M7 L2 rules). */
+  rules?: { ts: number; text: string };
 };
+
+export const RULES_FILE = "quiz_master.json";
+
+/** quiz_master.json as an object, or undefined when absent or not an object. */
+export function readRules(text: string | undefined): Record<string, unknown> | undefined {
+  if (!text) return undefined;
+  try {
+    const v = JSON.parse(text);
+    return v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : undefined;
+  } catch {
+    return undefined;
+  }
+}
 
 export const PREDICT_FIRST = "Make your prediction in the panel first, then Run.";
 
@@ -446,6 +461,7 @@ export function mergeAgentLab(server: AgentLabState | undefined, local: AgentLab
     checks: unionById(server?.checks, local?.checks),
     milestones: unionMilestones(server?.milestones, local?.milestones),
     mistakes: unionLog(server?.mistakes, local?.mistakes),
+    rules: (server?.rules?.ts ?? -1) > (local?.rules?.ts ?? -1) ? server?.rules : local?.rules ?? server?.rules,
     quiz: (server?.quiz?.ts ?? -1) > (local?.quiz?.ts ?? -1) ? server?.quiz : local?.quiz ?? server?.quiz,
     investigate: { ...(server?.investigate ?? {}), ...(local?.investigate ?? {}) },
   });

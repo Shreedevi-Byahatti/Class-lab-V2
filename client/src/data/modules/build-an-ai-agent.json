@@ -27,13 +27,13 @@
   },
   {
    "n": 2,
-   "title": "Text Is Not Data",
-   "concept": "Structured output",
-   "summary": "A paragraph is useless to a program. You ask for JSON, get JSON wrapped in an apology, and learn to catch the exact error that causes.",
+   "title": "Who Is Quiz Master For?",
+   "concept": "Ask the person who will use it",
+   "summary": "Guess what Mrs. Iyer wants, then ask her. One answer surprises you. Your code saves her answers as Quiz Master's rules, plus two things it will never do.",
    "objectives": [
-    "Ask a model for JSON",
-    "Catch JSONDecodeError by name",
-    "Recover an answer wrapped in prose"
+    "Ask the person who will use it before deciding what to build",
+    "Save rules as JSON your program reads later",
+    "Say what Quiz Master won't do, with a reason"
    ],
    "status": "open",
    "projectId": "agent-l2-structure"

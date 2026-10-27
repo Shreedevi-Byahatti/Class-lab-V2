@@ -100,7 +100,7 @@ import { getPyodide, isPyodideReady, runPython, gradeSolution, uint8ToBase64, ui
 import { sheetCheck, errorHint, type PyRun, type SheetGoal } from "@/components/workspace/PySheet";
 import { getCassette } from "@/lib/agent/cassettes";
 import { devCassette } from "@/lib/agent/devFixtures";
-import { agentGate, cardById, hashText, isQuizMasterLesson, labFor, milestoneKey, precheckFor, questionSource, runBlock, stepsLeftToShip, type AgentPanelKind, type AgentRunRecord } from "@/lib/agent/quizMasterLab";
+import { agentGate, cardById, hashText, isQuizMasterLesson, labFor, RULES_FILE, milestoneKey, precheckFor, questionSource, runBlock, stepsLeftToShip, type AgentPanelKind, type AgentRunRecord } from "@/lib/agent/quizMasterLab";
 import { AgentCheckWorkspace, AgentLabPanel } from "@/components/workspace/AgentLabPanel";
 import { QuizPreview } from "@/components/workspace/QuizPreview";
 import { LastReplies, MistakeLogChip } from "@/components/workspace/MistakeLog";
@@ -1256,6 +1256,12 @@ export function ProjectWorkspacePage() {
           const src: ReplySource = !trace.length ? "none" : trace.some((e) => e.source === "fixture") ? "fixture" : "recorded";
           const rec = quizRecord(new TextDecoder().decode(qf.bytes), activeTab.id, src);
           useStore.getState().agentLabUpdate(projectId, (l) => ({ ...l, quiz: rec }));
+        }
+        // M7 L2's rules file, kept so the recap can show what the child saved.
+        const rf = result.newFiles.find((f) => f.name === RULES_FILE);
+        if (rf) {
+          const rules = { ts: Date.now(), text: new TextDecoder().decode(rf.bytes) };
+          useStore.getState().agentLabUpdate(projectId, (l) => ({ ...l, rules }));
         }
       }
 

@@ -1,6 +1,6 @@
 import type { ComponentType, ReactNode } from "react";
 import { useStore } from "@/store";
-import { composeRecap, labFor, SCIENCE_EXCERPT_V1 } from "@/lib/agent/quizMasterLab";
+import { composeRecap, labFor, SCIENCE_EXCERPT_V1, readRules, NOT_DONE } from "@/lib/agent/quizMasterLab";
 import { BLOCK_PURPLE, SENSE_TEAL, OPEN_GREEN, COVER_RED, INK, SUB } from "./LessonDiagrams";
 
 /**
@@ -263,6 +263,158 @@ function L1Recap({ projectId }: { projectId?: string }) {
   );
 }
 
+/* ───────────── M7 L2 · Who Is Quiz Master For? ───────────── */
+
+/** Mrs. Iyer's scripted interview (L2 step 3). One fixed set for the Science
+ *  chapter; the surprise is answer 3. Shared by the slides and the figures. */
+export const IYER_INTERVIEW = [
+  { q: "How many questions do you want?", a: "Eight. Never more: the bell rings." },
+  { q: "How hard should they be?", a: "Class 7 level, from this week's chapter only." },
+  { q: "How should the quiz start?", a: "With one easy question, or the weak students give up." },
+  { q: "What must it never do?", a: "Never put the answers on the sheet the class sees." },
+];
+
+/* L2 step 1 · whose hour */
+function WhoseHour() {
+  const slots = [
+    { t: "6 pm", what: "mark Class 7B's homework" },
+    { t: "7 pm", what: "dinner" },
+    { t: "8 pm", what: "write Friday's quiz", hot: true },
+    { t: "9 pm", what: "plan Monday's lesson" },
+  ];
+  return (
+    <Wrap w={560}>
+      <div style={{ fontSize: 12, fontWeight: 800, color: SUB }}>Mrs. Iyer's Thursday evening</div>
+      {slots.map((s) => (
+        <div key={s.t} style={{ display: "flex", gap: 10, alignItems: "center" }}>
+          <div style={{ width: 52, fontSize: 12.5, fontWeight: 800, color: SUB }}>{s.t}</div>
+          <Card border={s.hot ? YOU : "#e6e3f0"} bg={s.hot ? "#f5f3ff" : "#fff"} style={{ flex: 1, padding: "6px 10px" }}>
+            <span style={{ fontSize: 13, fontWeight: s.hot ? 800 : 600, color: INK }}>{s.what}</span>
+            {s.hot && <span style={{ fontSize: 11.5, color: YOU, fontWeight: 800 }}> · the hour Quiz Master could give back</span>}
+          </Card>
+        </div>
+      ))}
+    </Wrap>
+  );
+}
+
+/* L2 step 2 · guess first (on paper) */
+function GuessSheet() {
+  return (
+    <Wrap w={560}>
+      {["How many questions?", "How hard?", "How should it start?"].map((q, i) => (
+        <Card key={q} style={{ display: "flex", gap: 10, alignItems: "center" }}>
+          <span style={{ fontWeight: 900, color: YOU, width: 16 }}>{i + 1}</span>
+          <span style={{ fontSize: 13, fontWeight: 700, color: INK, flex: "0 0 170px" }}>{q}</span>
+          <span style={{ flex: 1, borderBottom: "2px dashed #c4b5fd", height: 18 }} aria-label="your guess, on paper" />
+        </Card>
+      ))}
+      <div style={{ fontSize: 12, color: SUB }}>Your guesses stay on paper. You check them after the interview.</div>
+    </Wrap>
+  );
+}
+
+/* L2 step 3 · guess vs answer (shown after all four answers) */
+function GuessVsAnswer() {
+  return (
+    <Wrap w={600}>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6, fontSize: 11.5, fontWeight: 800, color: SUB }}>
+        <div>Your paper guess</div><div>Mrs. Iyer said</div>
+      </div>
+      {IYER_INTERVIEW.slice(0, 3).map((x) => (
+        <div key={x.q} style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
+          <Card border="#c4b5fd" style={{ borderStyle: "dashed", fontSize: 12, color: SUB }}>{x.q}<br />Read it off your paper.</Card>
+          <Card border={AI} style={{ fontSize: 12.5, color: INK }}>{x.a}</Card>
+        </div>
+      ))}
+    </Wrap>
+  );
+}
+
+/* L2 step 4 · an answer becomes a rule becomes a key */
+function AnswersToRules() {
+  const rows = [
+    { a: "Eight. Never more.", key: '"size": 8' },
+    { a: "Class 7 level.", key: '"level": "Class 7"' },
+    { a: "Start with one easy question.", key: '"first_question": "easy"' },
+  ];
+  return (
+    <Wrap w={600}>
+      {rows.map((r) => (
+        <div key={r.key} style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+          <Card border={AI} style={{ flex: "1 1 180px", fontSize: 12.5 }}>{r.a}</Card>
+          <span style={{ color: SUB, fontSize: 18 }}>→</span>
+          <Card border={YOU} style={{ flex: "1 1 180px" }}><Code>{r.key}</Code></Card>
+        </div>
+      ))}
+      <div style={{ fontSize: 12, color: SUB }}>Left: what she said. Right: the line your code saves in <Code>quiz_master.json</Code>.</div>
+    </Wrap>
+  );
+}
+
+/* L2 step 5 · does alone vs won't do */
+function DoVsWont() {
+  const col = (title: string, color: string, items: string[]) => (
+    <Card border={color} style={{ flex: "1 1 220px" }}>
+      <div style={{ fontWeight: 800, fontSize: 13, color }}>{title}</div>
+      {items.map((x) => <div key={x} style={{ fontSize: 12.5, color: INK, marginTop: 4 }}>· {x}</div>)}
+    </Card>
+  );
+  return (
+    <Wrap w={600}>
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        {col("Quiz Master does", OPEN_GREEN, ["reads the chapter", "writes the questions", "checks its own work"])}
+        {col("Quiz Master won't do", COVER_RED, ["two things you pick", "each with a reason a teacher would accept"])}
+      </div>
+    </Wrap>
+  );
+}
+
+/* L2 step 5 · the shape of wont_do */
+function WontDoShape() {
+  const lines = [
+    "wont_do = {",
+    '    "post on its own": "Mrs. Iyer checks every quiz first.",',
+    '    "...": "...",',
+    "}",
+    'rules["wont_do"] = wont_do',
+  ];
+  return (
+    <Wrap w={560}>
+      <Card bg="#0f172a" border="#0f172a">
+        {lines.map((l, i) => <div key={i}><code style={{ fontFamily: "ui-monospace, Menlo, monospace", fontSize: 12.5, color: "#e2e8f0", whiteSpace: "pre" }}>{l}</code></div>)}
+      </Card>
+      <div style={{ fontSize: 12, color: SUB }}>Key: what it won't do. Value: why. Put the last line before the save.</div>
+    </Wrap>
+  );
+}
+
+/* L2 step 7 · their rules card, from the file their code saved */
+function L2Recap({ projectId }: { projectId?: string }) {
+  const rules = useStore((s) => (projectId ? s.projects[projectId]?.agentLab?.rules : undefined));
+  const parsed = readRules(rules?.text);
+  const wont = parsed && typeof parsed.wont_do === "object" && parsed.wont_do ? Object.entries(parsed.wont_do as Record<string, unknown>) : [];
+  const shown = parsed ? Object.entries(parsed).filter(([k]) => k !== "wont_do") : [];
+  return (
+    <Wrap w={600}>
+      <div style={{ fontSize: 11.5, color: SUB }}>Read from the <Code>quiz_master.json</Code> your code saved.</div>
+      <Card border={YOU}>
+        <div style={{ fontWeight: 800, fontSize: 13.5, color: INK, marginBottom: 4 }}>Quiz Master's rules</div>
+        {!parsed && <div data-testid="qm-l2-recap-empty" style={{ fontSize: 12.5, color: SUB }}>{NOT_DONE} Save your rules in step 4.</div>}
+        {shown.map(([k, v]) => (
+          <div key={k} style={{ fontSize: 12.5, color: INK }}><Code>{k}</Code>: {typeof v === "string" ? v : JSON.stringify(v)}</div>
+        ))}
+      </Card>
+      <Card border={COVER_RED}>
+        <div style={{ fontWeight: 800, fontSize: 13.5, color: INK, marginBottom: 4 }}>It won't</div>
+        {wont.length ? wont.map(([k, v]) => (
+          <div key={k} style={{ fontSize: 12.5, color: INK }}>{k}: <span style={{ color: SUB }}>{String(v)}</span></div>
+        )) : <div style={{ fontSize: 12.5, color: SUB }}>{NOT_DONE} Add them in step 5.</div>}
+      </Card>
+    </Wrap>
+  );
+}
+
 export const QUIZ_MASTER_DIAGRAMS: Record<string, ComponentType<{ projectId?: string }>> = {
   "qm-journey": Journey,
   "qm-request-response": RequestResponse,
@@ -274,4 +426,11 @@ export const QUIZ_MASTER_DIAGRAMS: Record<string, ComponentType<{ projectId?: st
   "qm-paper-example": PaperExample,
   "qm-source-sheet": SourceSheet,
   "qm-l1-recap": L1Recap,
+  "qm-whose-hour": WhoseHour,
+  "qm-guess-sheet": GuessSheet,
+  "qm-guess-vs-answer": GuessVsAnswer,
+  "qm-answers-to-rules": AnswersToRules,
+  "qm-do-vs-wont": DoVsWont,
+  "qm-wont-do-shape": WontDoShape,
+  "qm-l2-recap": L2Recap,
 };
