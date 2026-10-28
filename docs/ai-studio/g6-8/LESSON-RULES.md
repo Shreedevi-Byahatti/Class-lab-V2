@@ -85,7 +85,15 @@ disagree, follow what the live Grades 1-5 lessons do**, because that is what has
 
 1. One central question, one new ability, one thing the child makes. The opener says what the child already knows;
    the end says the next lesson's question.
-2. About 9-13 steps, 45 minutes (Grades 3-5 run 9 steps; Grades 1-2 run 10-13).
+2. **Hard shape rules (Suneet, 2026-10-28). Every lesson, no exceptions:**
+   - **Onboarding: 4-5 story slides, always** (painted pictures; the problem, the idea, the twist, the mission).
+     Every live lesson measured has 4 or 5 (§11).
+   - **Steps: 9-12.** 45 minutes.
+   - **Hands-on: at least 4 steps** where the child does the work: coding steps, or a required related
+     activity (an unplugged paper activity, a board the child must complete). Story, quiz and recap steps
+     don't count.
+   - **Exactly 2 quiz checkpoints: 3 questions, then 5 questions** (R3).
+   `node scripts/check-lesson-shape.mjs <lesson-id>` checks all four; run it before calling a lesson done.
 3. Step types: story · learn · unplugged · build/practice · debug · quiz · recap. Order: story first, unplugged by
    step 3, quiz of 3 near the middle, quiz of 5 second-to-last, recap last.
 4. **1-5 slides per step**, one idea per slide. If it needs more, make another step.
@@ -192,7 +200,8 @@ disagree, follow what the live Grades 1-5 lessons do**, because that is what has
 
 | | Grades 1-2 (live) | Grades 3-5 (live) |
 |---|---|---|
-| Steps | 10-13 | 9 |
+| Onboarding slides | 4-5 | 4-5 (L1, L2: 5; L3-L9: 4) |
+| Steps | 10-13 | 11-12 (measured 2026-10-28; the old "9" here was wrong) |
 | Unplugged | step 2 (or 3) | step 1 or 3 |
 | Debug | one step | one step (L7-L9 use a "Fix the ..." step) |
 | Quiz of 3 | middle | step 4 |
