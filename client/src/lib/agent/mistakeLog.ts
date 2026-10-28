@@ -56,7 +56,7 @@ export const KIND_LABEL: Record<MistakeKind, string> = {
 };
 
 export const STATUS_ICON: Record<MistakeStatus, string> = { still: "🤔", fixed: "✅", caught: "🛡️" };
-export const STATUS_LABEL: Record<MistakeStatus, string> = { still: "Still happens", fixed: "Fixed", caught: "Caught" };
+export const STATUS_LABEL: Record<MistakeStatus, string> = { still: "Not fixed yet", fixed: "Fixed", caught: "Caught" };
 
 /** How an output is stored: whitespace collapsed, trimmed to MAX_OUTPUT. */
 export const normOutput = (s: string) => s.trim().replace(/\s+/g, " ").slice(0, MAX_OUTPUT);

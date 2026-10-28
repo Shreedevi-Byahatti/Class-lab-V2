@@ -136,7 +136,7 @@ async function walk(size) {
   assert.match(await tid("qm-mistake-chip").innerText(), /📓 1/);
   await tid("qm-mistake-chip").click();
   assert.equal(await tid("qm-mistake-entry").count(), 1);
-  assert.match(await tid("qm-mistake-status").innerText(), /🤔 Still happens/);
+  assert.match(await tid("qm-mistake-status").innerText(), /Not fixed yet/);
   await tid("qm-mistake-set-fixed").click();
   assert.match(await tid("qm-mistake-status").innerText(), /✅ Fixed in Lesson 1/);
   await shot("mistake-log-entry-fixed");

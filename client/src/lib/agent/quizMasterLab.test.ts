@@ -14,6 +14,7 @@ import {
   RUN_BROKEN_FIRST,
   NOT_DONE,
   agentGate,
+  boardAnswers,
   brokenKey,
   brokenRunSeen,
   capAgentLab,
@@ -199,6 +200,8 @@ test("gate, step 4: a guess before the Run, three calls, one prompt, then card 1
   assert.equal(!waiting.ok && waiting.message, PICK_CARD1);
   const oldCard: AgentLabState = { ...guessed, card1: { text: "q", runId: "old", mode: "REC", ts: 8 } };
   assert.equal(agentGate("repeat", three(), oldCard).ok, false, "a card 1 from an earlier Run doesn't count");
+  const shownAgain: AgentLabState = { ...guessed, card1: { text: "b", runId: "old", mode: "REC", ts: 8 } };
+  assert.equal(agentGate("repeat", three(), shownAgain).ok, true, "an earlier card 1 counts when this Run shows that question again");
   const picked: AgentLabState = { ...guessed, card1: { text: "a", runId: "r", mode: "REC", ts: 12 } };
   assert.equal(agentGate("repeat", three(), picked).ok, true);
 });
@@ -388,4 +391,16 @@ test("M7 L2's rules file is read honestly and merged by time", () => {
 test("the check prompt the lab answers is the one the recording was made for", () => {
   assert.equal(card("check").prompt, CHECK_PROMPT);
   assert.equal(card("loop").prompt, LOOP_PROMPT);
+});
+
+test("the answer key's board answers come from the lab data", () => {
+  const ids = M7_L1_LAB.ids;
+  assert.deepEqual(boardAnswers(M7_L1_LAB, ids.check), ["Wrong. Sentences 7, 8, 9: two raw materials: carbon dioxide and water."]);
+  assert.deepEqual(boardAnswers(M7_L1_LAB, ids.debug), ["Why no reply: Nothing was sent."]);
+  // One answer per recorded question, in the order the board shows them.
+  const loop = boardAnswers(M7_L1_LAB, ids.repeat);
+  assert.equal(loop.length, 3);
+  assert.match(loop[0], /^Question 1: Glucose/);
+  // Step 3 has nothing to mark on the board.
+  assert.deepEqual(boardAnswers(M7_L1_LAB, ids.prompt), []);
 });

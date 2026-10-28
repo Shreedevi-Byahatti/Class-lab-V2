@@ -2,7 +2,7 @@
   "id": "agent-l1-full-command",
   "status": "published",
   "title": "Ask It Anything",
-  "subtitle": "Your code talks to an AI for the first time. Then you find out if you can trust what it says.",
+  "subtitle": "Send your first prompt from Python, ask it three times, and catch the AI being wrong.",
   "thumbnail": "/demo/qm/m7-l1-thumb.webp",
   "ageBand": "6-8",
   "estimatedMinutes": 45,
@@ -47,8 +47,8 @@
             "imageFit": "contain",
             "imageBg": "#2b2219",
             "imageDescription": "Ms. Carter at her kitchen table on a Thursday night, writing quiz questions by hand next to a tall stack of papers.",
-            "caption": "Every Thursday, Ms. Carter writes Friday's quiz **by hand**.",
-            "say": "It takes her the whole evening. She would love some help."
+            "caption": "Thursday night. Friday's quiz still isn't **written**.",
+            "say": "Ms. Carter would love some help."
           },
           {
             "type": "story",
@@ -56,8 +56,8 @@
             "imageFit": "contain",
             "imageBg": "#1c2433",
             "imageDescription": "A student coding on a laptop at home in the evening.",
-            "caption": "Today your code asks an **AI** for help.",
-            "say": "You have written a lot of code. Today, for the first time, your code talks to an AI."
+            "caption": "Your job today: get **your code** talking to an AI.",
+            "say": "You have written a lot of code. This is the first time it talks to an AI."
           },
           {
             "type": "story",
@@ -135,7 +135,7 @@
       "instructions": "Tap a prompt card below. Add the await ai.ask line. Run. Then run the other card.",
       "starterCode": "from classlab import ai\n\nprompt = \"\"\n# send the prompt and keep the reply in answer\n\nprint(\"Quiz Master:\", answer)\n",
       "intendedSolution": "from classlab import ai\n\nprompt = \"Which gas do leaves take in to make food? Answer in one sentence.\"\nanswer = await ai.ask(prompt)\nprint(\"Quiz Master:\", answer)\n",
-      "validator": "require_call:ask && stdout_regex:Quiz Master: (?!<coroutine)\\S",
+      "validator": "require_call:ask && stdout_regex:Quiz Master:? (?!<coroutine)\\S",
       "failHint": "Your line needs three parts: answer =, await, ai.ask(prompt).",
       "cta": {
         "action": "open-editor",
@@ -338,7 +338,7 @@
       "instructions": "Send the prompt and print the reply. Then: is it right? Tap the sentence that shows it.",
       "starterCode": "from classlab import ai\n\nprompt = \"How many raw materials do leaves combine to make sugar? Answer with a number, then name them.\"\n# send it, then print the reply after \"Quiz Master:\"\n",
       "intendedSolution": "from classlab import ai\n\nprompt = \"How many raw materials do leaves combine to make sugar? Answer with a number, then name them.\"\nanswer = await ai.ask(prompt)\nprint(\"Quiz Master:\", answer)\n",
-      "validator": "require_call:ask && stdout_regex:Quiz Master: (?!<coroutine)\\S",
+      "validator": "require_call:ask && stdout_regex:Quiz Master:? (?!<coroutine)\\S",
       "failHint": "Send it with answer = await ai.ask(prompt), then print(\"Quiz Master:\", answer).",
       "cta": {
         "action": "open-editor",
@@ -355,7 +355,7 @@
             "imageBg": "#2b2a22",
             "imageDescription": "Ms. Carter in her science classroom, chin on hand, looking at a laptop showing a question mark beside an open textbook.",
             "caption": "Before Quiz Master writes Friday's quiz, test what it knows.",
-            "say": "Your chapter is on the board. It is the one Ms. Carter teaches from."
+            "say": "When you Run, your chapter opens on the board. It is the one Ms. Carter teaches from."
           },
           {
             "type": "concept",
@@ -397,7 +397,7 @@
       "instructions": "Practice program, not your code. Run it as it is. Answer the question below. Then fix it and run.",
       "starterCode": "# Practice program. This isn't your code.\nfrom classlab import ai\n\nprompt = \"What do roots take in from the soil to help a plant make food? Answer in one sentence.\"\nanswer = ai.ask(prompt)\nprint(\"Quiz Master:\", answer)\n",
       "intendedSolution": "# Practice program. This isn't your code.\nfrom classlab import ai\n\nprompt = \"What do roots take in from the soil to help a plant make food? Answer in one sentence.\"\nanswer = await ai.ask(prompt)\nprint(\"Quiz Master:\", answer)\n",
-      "validator": "require_call:ask && stdout_regex:Quiz Master: (?!<coroutine)\\S",
+      "validator": "require_call:ask && stdout_regex:Quiz Master:? (?!<coroutine)\\S",
       "failHint": "\"Quiz Master:\" still has no real reply after it. Read the warning, then fix the line that sends the prompt.",
       "cta": {
         "action": "open-editor",

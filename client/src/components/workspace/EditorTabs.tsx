@@ -53,6 +53,7 @@ export function EditorTabs({
   editorWrap,
   teacherSolution,
   teacherNote,
+  teacherBoardAnswers,
   teacherKeyAllowed = false,
 }: {
   projectId: string;
@@ -96,6 +97,9 @@ export function EditorTabs({
    *  rendered under the solution inside the 🗝️ popover. A note-only step
    *  still shows the key. Facilitators only — same gate as teacherSolution. */
   teacherNote?: string;
+  /** Answers to the step's board (Quiz Master), derived from the lab data:
+   *  part of the solution, shown under the code. Same gate. */
+  teacherBoardAnswers?: string[];
   teacherKeyAllowed?: boolean;
 }) {
   const setCode = useStore((s) => s.setCode);
@@ -420,6 +424,12 @@ export function EditorTabs({
                     <div className="text-[11px] font-extrabold mb-1.5" style={{ color: "var(--ctp-peach)" }}>{teacherSolution ? "Teacher key — the solution" : "Teacher key"}</div>
                     {teacherSolution && (
                       <pre className="whitespace-pre-wrap font-mono" style={{ fontSize: 11, lineHeight: 1.5, color: "var(--ctp-text)", margin: 0, maxHeight: 320, overflow: "auto" }}>{teacherSolution}</pre>
+                    )}
+                    {teacherBoardAnswers && teacherBoardAnswers.length > 0 && (
+                      <div data-testid="teacher-key-board" className="mt-2 pt-2" style={{ borderTop: "1px solid var(--ctp-surface0)" }}>
+                        <div className="text-[10px] font-extrabold uppercase tracking-wide mb-1" style={{ color: "var(--ctp-subtext0)" }}>Board answer</div>
+                        {teacherBoardAnswers.map((a) => <p key={a} style={{ fontSize: 11.5, lineHeight: 1.5, color: "var(--ctp-text)", margin: 0 }}>{a}</p>)}
+                      </div>
                     )}
                     {/* Task-level facilitation note, under the solution (the whole
                         key on a solution-less step). Muted, popover-consistent. */}

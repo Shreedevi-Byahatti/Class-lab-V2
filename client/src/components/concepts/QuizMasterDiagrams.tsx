@@ -303,7 +303,12 @@ function MadeL1({ projectId }: { projectId?: string }) {
 }
 
 /** ③ "➡️ next time": what you have today, then what is coming. */
-function NextL1() {
+function NextL1({ projectId }: { projectId?: string }) {
+  // The same card 1 the slide before shows, so the two slides never disagree.
+  const state = useStore((s) => (projectId ? s.projects[projectId]?.agentLab : undefined));
+  const completed = useStore((s) => (projectId ? s.projects[projectId]?.completedTaskIds : undefined));
+  const lab = labFor(projectId ?? "agent-l1-full-command");
+  const card1 = lab ? composeRecap(state, lab, completed ?? []).card1?.text : undefined;
   return (
     <div style={{ width: 500, maxWidth: "100%", display: "flex", flexDirection: "column", alignItems: "center", gap: 12, padding: "8px 0" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
@@ -312,7 +317,7 @@ function NextL1() {
         <QmPill text="next time" color={BLOCK_PURPLE} />
       </div>
       <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-        <QmUnder label="your card 1"><QuizCard w={150} text="?" /></QmUnder>
+        <QmUnder label="your card 1"><div data-testid="qm-next-card1"><QuizCard w={200} text={card1} /></div></QmUnder>
         <QmArrow />
         <QmUnder label="what Ms. Carter's Friday quiz needs">
           <div style={{ width: 150, minHeight: 74, background: "#fdf6ec", border: "2px solid #e7dcc0", borderRadius: 12, padding: "8px 10px" }}>

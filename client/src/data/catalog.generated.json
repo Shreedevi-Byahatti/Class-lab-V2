@@ -1672,7 +1672,7 @@
     {
       "id": "agent-l1-full-command",
       "title": "Ask It Anything",
-      "subtitle": "Your code talks to an AI for the first time. Then you find out if you can trust what it says.",
+      "subtitle": "Send your first prompt from Python, ask it three times, and catch the AI being wrong.",
       "ageBand": "6-8",
       "estimatedMinutes": 45,
       "thumbnail": "/demo/qm/m7-l1-thumb.webp",

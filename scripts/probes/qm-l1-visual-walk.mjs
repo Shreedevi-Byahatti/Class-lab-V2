@@ -167,11 +167,16 @@ async function walk(size) {
   await primary(/^Let's try/);
   await shot("s4-board-start");
   await headline("qm1-ask-again");
-  await typeCode(`${H}prompt = "${LOOP}"\nfor i in range(1, 4):\n    answer = await ai.ask(prompt)\n    print(f"{i}:", answer)\n`);
+  // A child's first loop: right count, no 1:, 2:, 3: labels.
+  await typeCode(`${H}prompt = "${LOOP}"\nfor i in range(3):\n    answer = await ai.ask(prompt)\n    print(i, answer)\n`);
   await run();
   assert.match(await page.locator("body").innerText(), /Make your guess on the board/);
   await shot("s4-run-before-guess");
   await tid("agent-predict-different").click();
+  await run();
+  assert.match(await tid("qm-fix-first").innerText(), /Your loop ran/, "an unlabelled loop is told what's missing, not that it didn't finish");
+  await shot("s4-unlabelled-loop");
+  await typeCode(`${H}prompt = "${LOOP}"\nfor i in range(1, 4):\n    answer = await ai.ask(prompt)\n    print(f"{i}:", answer)\n`);
   await run();
   await shot("s4-three-questions");
   await tid("qm-woq-questions").click();
@@ -179,6 +184,11 @@ async function walk(size) {
   await tid("qm-pick-card1-2").click();
   await shot("s4-card1-teacher-moment");
   assert.equal(await tid("qm-teacher-moment").count(), 1);
+  // Another Run replays the same questions: card 1 must stay marked.
+  await run();
+  assert.equal(await tid("qm-teacher-moment").count(), 1, "card 1 stays after a re-run");
+  assert.equal(await tid("qm-pick-card1-2").count(), 0, "the chosen card stays marked after a re-run");
+  await shot("s4-card1-after-rerun");
   note(`[${size.name}] reload mid-lesson`);
   await page.reload({ waitUntil: "domcontentloaded" });
   await page.waitForTimeout(4000);
@@ -204,9 +214,14 @@ async function walk(size) {
   await primary(/^Let's try/);
   await shot("s6-board-start");
   await headline("qm1-is-it-right");
-  await typeCode(`${H}prompt = "${CHECK}"\nanswer = await ai.ask(prompt)\nprint("Quiz Master:", answer)\n`);
+  // No colon after "Quiz Master": the step still counts (the colon isn't the lesson).
+  await typeCode(`${H}prompt = "${CHECK}"\nanswer = await ai.ask(prompt)\nprint("Quiz Master", answer)\n`);
   await run();
   await shot("s6-reply-and-chapter");
+  await page.getByRole("button", { name: /Teacher key/ }).click();
+  assert.match(await tid("teacher-key-board").innerText(), /Wrong\. Sentences 7, 8, 9/, "the answer key shows the board answer");
+  await shot("s6-answer-key");
+  await page.getByRole("button", { name: /Teacher key/ }).click();
   await tid("agent-verdict-supported").click();
   await tid("agent-sentence-7").click();
   await tid("agent-check").click();
@@ -233,6 +248,7 @@ async function walk(size) {
   await run();
   await shot("s7-broken-run");
   assert.equal(await tid("qm-debug-explained").count(), 0, "no answer before the diagnosis");
+  assert.equal(await tid("qm-debug-printed").count(), 1, "the board shows what the program printed");
   await tid("agent-investigate-too-slow").click();
   await shot("s7-wrong-diagnosis");
   await tid("agent-investigate-nothing-sent").click();
@@ -268,6 +284,8 @@ async function walk(size) {
   await page.waitForTimeout(1200);
   await beats("s9");
   assert.doesNotMatch(await page.locator("body").innerText(), /Not done yet/, "a full play has no 'Not done yet' in the recap");
+  // The last slide ("Next time") shows the same card 1 as the recap, never "?".
+  assert.match(await tid("qm-next-card1").innerText(), /sunlight into energy/, "Next time shows the child's real card 1");
   await primary(/^Finish/);
   await page.waitForTimeout(1500);
   await shot("finished");

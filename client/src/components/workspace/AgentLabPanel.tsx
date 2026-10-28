@@ -7,7 +7,7 @@
  * them and records what the learner did. Words follow the rule book §5: "the
  * AI", no model names, no platform counters.
  */
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useStore } from "@/store";
 import { MistakeLogChip } from "@/components/workspace/MistakeLog";
 import {
@@ -187,6 +187,9 @@ function RepeatBoard({ projectId, taskId, agentLab, completed, onAccepted }: { p
   // this pick), or after the step is done. Otherwise say what to do.
   const canPick = fair && !!run && (completed || agentLab?.pending?.[taskId] === run.id);
   const replays = runsFor(agentLab, taskId).filter((r) => r.replies.length >= 3 && r.mode === "REC").length;
+  // Card 1 stays marked after another Run when that question is on screen again
+  // (recorded replies repeat); if it isn't, say it is still saved.
+  const card1Shown = !!card1 && texts.includes(card1.text);
   const pickCard1 = (i: number) => {
     if (!run) return;
     const r = run.replies[i];
@@ -214,19 +217,21 @@ function RepeatBoard({ projectId, taskId, agentLab, completed, onAccepted }: { p
       {run && (
         <Box title="Quiz Master's questions" testId="qm-question-cards">
           {/* Top of the box: the step's teacher moment must be in view, not under the cards. */}
-          {card1 && card1.runId === run.id && (
+          {card1Shown && (
             <div data-testid="qm-teacher-moment" style={{ marginBottom: 8, fontSize: 13.5, fontWeight: 700, color: INK, background: "#f0fdf4", border: "1px solid #bbf7d0", borderRadius: 8, padding: "6px 10px" }}>
               👩‍🏫 Ask your teacher your card 1. Can they answer it?
             </div>
           )}
           {!fair && <div style={{ fontSize: 12.5, color: WARN, marginBottom: 6 }}>That Run came before your guess, so it can't test it. Run again.</div>}
           {matched && <div style={{ fontSize: 12.5, color: INK, marginBottom: 6 }}>They matched this time. It can still change: run it again.</div>}
-          {fair && !canPick && <div data-testid="qm-fix-first" style={{ fontSize: 12.5, color: WARN, marginBottom: 6 }}>Your program didn't finish. Fix it and Run again, then pick card 1.</div>}
+          {card1 && !card1Shown && <div data-testid="qm-card1-saved" style={{ fontSize: 12.5, color: INK, marginBottom: 6 }}>Your card 1 is saved: <b>{card1.text}</b></div>}
+          {/* The program ran (three replies came back) but the step's checks didn't pass. */}
+          {fair && !canPick && <div data-testid="qm-fix-first" style={{ fontSize: 12.5, color: WARN, marginBottom: 6 }}>Your loop ran, but it isn't done yet. Use a for loop and print 1:, 2:, 3: before each reply. Then Run again and pick card 1.</div>}
           {replays > 1 && <div data-testid="qm-replay-note" style={{ fontSize: 12, color: MUTED, marginBottom: 6 }}>Recorded replies play the same way each Run. With live AI on, each Run brings new questions.</div>}
           <div style={{ fontSize: 11, color: MUTED, marginBottom: 6 }}>{run.mode === "LIVE" ? "Live replies" : "Recorded replies"} · your guess: <b style={{ color: INK }}>{guess === "same" ? "the same" : guess === "different" ? "different" : "none"}</b></div>
           <div style={{ display: "grid", gap: 6 }}>
             {texts.map((t, i) => {
-              const chosen = card1?.runId === run.id && card1.text === t;
+              const chosen = !!card1 && texts.indexOf(card1.text) === i;
               return (
                 <div key={i} data-testid={`qm-question-card-${i + 1}`} style={{ display: "flex", alignItems: "center", gap: 8, border: `2px solid ${chosen ? ACCENT : LINE}`, background: chosen ? "#f5f3ff" : "#fff", borderRadius: 10, padding: "8px 10px" }}>
                   <span style={{ fontWeight: 900, color: ACCENT, width: 18 }}>{i + 1}</span>
@@ -278,6 +283,9 @@ function CheckBoard({ projectId, taskId, lab, agentLab, completed, onAccepted }:
   const resetFor = useMemo(() => reply?.hash, [reply?.hash]);
   const [seenFor, setSeenFor] = useState(resetFor);
   if (seenFor !== resetFor) { setSeenFor(resetFor); setVerdict(null); setSentences([]); setAttempts(0); setFeedback(null); setLastWrong(null); }
+  // Feedback sits above Check and pushes it down: bring the button back into view.
+  const checkRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => { if (feedback) checkRef.current?.scrollIntoView({ block: "nearest" }); }, [feedback]);
 
   if (!run || !reply) {
     return <Box title="Check the reply"><div data-testid="agent-no-reply" style={{ fontSize: 13, color: MUTED }}>Run your program first. The AI's reply and your chapter open here.</div></Box>;
@@ -317,7 +325,8 @@ function CheckBoard({ projectId, taskId, lab, agentLab, completed, onAccepted }:
   const tappable = !accepted && (verdict === "supported" || verdict === "contradicted");
   // Layout (checked at 1024x768, 1180x820, 1366x768): the reply runs full
   // width on top; under it, the answer panel (verdict, sentence, Check, hint)
-  // sticks in view on the left while the chapter scrolls on the right.
+  // on the left and the chapter on the right. Not sticky: a pinned panel taller
+  // than the board hid the Check button under the console once feedback showed.
   const label = (t: string) => <div style={{ fontSize: 12, fontWeight: 800, color: INK, margin: "2px 0 6px" }}>{t}</div>;
   return (
     <div>
@@ -331,10 +340,11 @@ function CheckBoard({ projectId, taskId, lab, agentLab, completed, onAccepted }:
         )}
       </Box>
       <div style={{ display: "grid", gridTemplateColumns: "minmax(220px, 0.8fr) minmax(0, 1.2fr)", gap: 10, alignItems: "start" }}>
-        <div style={{ position: "sticky", top: 40 }}>
+        <div>
           <Box title="Your answer" testId="qm-answer">
             {label("1 · Is it right?")}
-            <div style={{ display: "grid", gap: 6 }}>
+            {/* One wrapping row, not a column: the height it saves keeps Check in view. */}
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
               {VERDICTS.map((v) => (
                 <Choice key={v} selected={shownVerdict === v} disabled={!!accepted}
                   // "Not this one" only on a verdict that IS wrong: a right verdict
@@ -354,7 +364,7 @@ function CheckBoard({ projectId, taskId, lab, agentLab, completed, onAccepted }:
             {/* Feedback above the button, so it is in view where the child is looking. */}
             {feedback && !accepted && <div role="status" data-testid="agent-feedback" style={{ marginTop: 6, fontSize: 13, color: WARN }}>{feedback}</div>}
             {!accepted && (
-              <button type="button" disabled={!canCheck} onClick={submit} data-testid="agent-check"
+              <button type="button" ref={checkRef} disabled={!canCheck} onClick={submit} data-testid="agent-check"
                 style={{ marginTop: 8, fontSize: 13, fontWeight: 800, color: "#fff", background: ACCENT, borderRadius: 10, padding: "6px 14px", opacity: canCheck ? 1 : 0.45 }}>Check</button>
             )}
             {accepted && (
@@ -424,7 +434,14 @@ function DebugBoard({ projectId, taskId, agentLab, completed, onAccepted }: { pr
         <Box title="What happened" testId="qm-debug-what">
           {/* Clues only until the child answers: the explanation IS the answer
               to the question below (rule book §7.2). */}
-          <div style={{ fontSize: 13.5, color: INK }}><b>No reply came back.</b> Read the console: the line after "Quiz Master:" and Python's warning.</div>
+          {/* What the console printed, here on the board: at 1366x768 the console
+              shows about four lines and these two are scrolled out of view. */}
+          <div style={{ fontSize: 13.5, color: INK }}>
+            <b>No reply came back.</b>{" "}
+            {before.sawCoroutine
+              ? <>It printed <code data-testid="qm-debug-printed" style={{ background: "#f1f0f7", padding: "0 4px", borderRadius: 4 }}>Quiz Master: &lt;coroutine object ask …&gt;</code> instead of a reply.</>
+              : <>Look at what it printed in the console.</>}
+          </div>
           {before.sawCoroutine && <div style={{ fontSize: 13, color: INK, marginTop: 4 }}>The warning says <mark style={{ background: "#fef08a", padding: "0 3px" }}>was never awaited</mark>.</div>}
           {right && <div data-testid="qm-debug-explained" style={{ fontSize: 13, color: INK, marginTop: 4 }}>No prompt was sent to the AI. No await, so ai.ask never ran.</div>}
         </Box>

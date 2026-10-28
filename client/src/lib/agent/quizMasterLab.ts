@@ -44,6 +44,9 @@ export type LabCard = {
   steps: string[];
   /** Keys by recorded turn id (check card only). */
   keys: Record<string, ClaimKey>;
+  /** The answer to each recorded question, by turn id (question-writing cards
+   *  only), for the answer key: the teacher answers the child's card 1. */
+  answers?: Record<string, string>;
 };
 
 export type LabConfig = {
@@ -118,6 +121,12 @@ export const M7_L1_LAB: LabConfig = {
       cassette: "qm1-loop",
       steps: ["qm1-ask-again"],
       keys: {},
+      // The chapter settles each one: sentences 8 and 10, then sentence 2.
+      answers: {
+        "qm1-loop-r1": "Glucose (a sugar) and oxygen",
+        "qm1-loop-r2": "Photosynthesis",
+        "qm1-loop-r3": "Photosynthesis",
+      },
     },
     {
       id: "check",
@@ -353,6 +362,19 @@ export const DIAGNOSES = [
   { id: "too-long", label: "The prompt was too long", ok: false, fb: "A long prompt still gets a reply. Read the warning again." },
 ] as const;
 
+/** The board's answers for a step, for the answer key. Derived from the lab
+ *  data, never restated by hand, so a changed key or recording can't drift. */
+export function boardAnswers(lab: LabConfig, taskId: string): string[] {
+  if (taskId === lab.ids.debug) return DIAGNOSES.filter((d) => d.ok).map((d) => `Why no reply: ${d.label}.`);
+  const card = lab.cards.find((c) => c.steps.includes(taskId) && (Object.keys(c.keys).length > 0 || c.answers));
+  if (!card) return [];
+  if (taskId === lab.ids.check) {
+    const keys = [...new Map(Object.values(card.keys).map((k) => [JSON.stringify(k), k])).values()];
+    return keys.map((k) => `${VERDICT_LABEL[k.verdict]}. ${k.sentences.length > 1 ? "Sentences" : "Sentence"} ${k.sentences.join(", ")}${k.bookSays ? `: ${k.bookSays}` : ""}.`);
+  }
+  return Object.values(card.answers ?? {}).map((a, i) => `Question ${i + 1}: ${a}.`);
+}
+
 export function diagnosisRight(lab: AgentLabState | undefined, taskId: string): boolean {
   return DIAGNOSES.some((d) => d.ok && d.id === lab?.investigate?.[taskId]);
 }
@@ -381,7 +403,11 @@ export function agentGate(kind: AgentPanelKind, run: AgentRunRecord | undefined,
   if (!predictedBefore(lab, run)) return { ok: false, message: PREDICT_FIRST };
   if (run.calls < 3) return { ok: false, message: `your program asked ${run.calls} time${run.calls === 1 ? "" : "s"}. Send the same prompt 3 times.` };
   if (new Set(run.prompts.map(norm)).size > 1) return { ok: false, message: "send the SAME prompt each time, so the replies can be compared." };
-  if (!lab?.card1 || lab.card1.ts < run.ts) return { ok: false, silent: true, pending: true, message: PICK_CARD1 };
+  // An earlier card 1 still counts when this Run shows that question again
+  // (recorded replies repeat), so a re-run doesn't ask for it twice.
+  const card1 = lab?.card1;
+  const kept = !!card1 && run.replies.some((r) => r.text === card1.text);
+  if (!card1 || (card1.ts < run.ts && !kept)) return { ok: false, silent: true, pending: true, message: PICK_CARD1 };
   return { ok: true };
 }
 

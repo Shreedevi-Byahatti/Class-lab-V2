@@ -100,7 +100,7 @@ import { getPyodide, isPyodideReady, runPython, gradeSolution, uint8ToBase64, ui
 import { sheetCheck, errorHint, type PyRun, type SheetGoal } from "@/components/workspace/PySheet";
 import { getCassette } from "@/lib/agent/cassettes";
 import { devCassette } from "@/lib/agent/devFixtures";
-import { agentGate, brokenKey, cardForRun, hashText, isQuizMasterLesson, labFor, RULES_FILE, milestoneKey, precheckFor, questionSource, runBlock, stepsLeftToShip, type AgentPanelKind, type AgentRunRecord } from "@/lib/agent/quizMasterLab";
+import { agentGate, boardAnswers, brokenKey, cardForRun, hashText, isQuizMasterLesson, labFor, RULES_FILE, milestoneKey, precheckFor, questionSource, runBlock, stepsLeftToShip, type AgentPanelKind, type AgentRunRecord } from "@/lib/agent/quizMasterLab";
 import { QmBoard } from "@/components/workspace/AgentLabPanel";
 import { QuizPreview } from "@/components/workspace/QuizPreview";
 import { LastReplies, MistakeLogChip } from "@/components/workspace/MistakeLog";
@@ -2171,11 +2171,8 @@ export function ProjectWorkspacePage() {
   // else the current step.
   const qmLabCfg = labFor(projectId);
   // Lesson behaviour for EVERY Quiz Master lesson, with or without a card lab
-  // (AI help off, local chat, docked console, Finish refused while open).
+  // (docked console, Finish refused while open).
   const qmLesson = isQuizMasterLesson(projectId);
-  // Recorded practice is offline: the console's networked "Explain this error"
-  // helper would send the child's code to a live model, so it is replaced by a note.
-  const qmAiHelpOff = qmLesson ? "AI help is off in recorded practice. The last line of the error names the problem." : undefined;
   const qmPanelTask = qmLabCfg && lesson
     ? (lesson.tasks.find((t) => t.id === activeTabId && (t as { agentPanel?: string }).agentPanel)
       ?? lesson.tasks.find((t) => t.id === project?.currentTaskId && (t as { agentPanel?: string }).agentPanel))
@@ -3180,18 +3177,9 @@ export function ProjectWorkspacePage() {
             /* Concy (LabChat) is a center tab in codeLab too; LabBoard stays dropped
              * in text-coding. On a block step the BlockLab tab hosts WebBlockLab (the
              * canvas), so the tab strip / LabConcepts / LabChat / nav all remain. */
-            chatbotPanel={qmLesson ? (
-              <section data-testid="qm-offline-help" className="p-6 max-w-xl mx-auto" style={{ color: "#34304b" }}>
-                <h2 className="text-xl font-bold mb-3">Help for recorded practice</h2>
-                <p className="mb-4">Live chat is off for this lesson.{qmLabCfg ? " Your program uses recorded replies to the prompt cards." : ""}</p>
-                <ul className="list-disc pl-5 space-y-3">
-                  <li>Program trouble? Read the last line in the console, then check <code>await</code>, quotes and indentation.</li>
-                  {qmLabCfg && <li>Checking a reply? Find the sentence in your chapter that shows it.</li>}
-                  <li>Still stuck? Show your teacher your code and what happened.</li>
-                </ul>
-                <button type="button" className="mt-5 rounded-xl bg-violet-600 text-white px-4 py-2" onClick={() => setActiveTabId(PSEUDO_TAB.concepts)}>Return to the teaching</button>
-              </section>
-            ) : chatbotNode}
+            // Quiz Master lessons get Concy too, like every other lesson: only the
+            // lesson's own ai.ask runs on recordings, never the chat helper.
+            chatbotPanel={chatbotNode}
             whiteboardPanel={isCodeLab ? undefined : whiteboardNode}
             conceptsPanel={conceptsNode}
             appLabPanel={isBlocksStep ? webBlockLabNode : isPyBlocksStep ? pyBlockLabNode : blockLabIdleNode ?? (isCodeLab ? undefined : appLabNode)}
@@ -3234,6 +3222,8 @@ export function ProjectWorkspacePage() {
             // open-ended step has no right answer, so it offers none here either.
             teacherSolution={(() => { const t = lesson.tasks.find((x) => x.id === activeTabId) as { stepType?: string; intendedSolution?: string } | undefined; return t?.stepType === "create" ? undefined : t?.intendedSolution; })()}
             teacherNote={(() => { const t = lesson.tasks.find((x) => x.id === activeTabId) as { stepType?: string; teacherNote?: string } | undefined; return t?.stepType === "create" ? undefined : t?.teacherNote; })()}
+            // Quiz Master: the answer key also covers the board (derived from the lab).
+            teacherBoardAnswers={qmLesson && qmLabCfg ? boardAnswers(qmLabCfg, activeTabId) : undefined}
           />
         </div>
         {/* Quiz Master board: the step's choices under the code (rule book R2).
@@ -3262,7 +3252,7 @@ export function ProjectWorkspacePage() {
           <div data-testid="qm-console" className="shrink-0 flex flex-col" style={{ height: qmCheckMode ? 64 : qmBoardOn ? 140 : 176, borderTop: "1px solid var(--ctp-surface0)", background: "var(--panel-bg)" }}>
             <div className="shrink-0 px-3 pt-1.5 text-[11px] font-extrabold uppercase tracking-[0.14em]" style={{ color: "var(--ctp-subtext0)" }}>Console</div>
             <div className="flex-1 min-h-0">
-              <ConsolePanel aiHelpOff={qmAiHelpOff} entries={consoleEntries} onClear={() => setOutput([])} emptyHint="Press Run. What your program prints shows up here." />
+              <ConsolePanel entries={consoleEntries} onClear={() => setOutput([])} emptyHint="Press Run. What your program prints shows up here." />
             </div>
           </div>
         )}
@@ -3335,9 +3325,9 @@ export function ProjectWorkspacePage() {
                     </div>
                     <div className="flex-1 min-h-0 rounded-xl overflow-hidden" style={{ border: "1px solid #e9e9f0", background: "#ffffff", boxShadow: "inset 0 1px 3px rgba(0,0,0,0.04)" }}>
                       {bottomTab === "problems" ? (
-                        <ConsolePanel aiHelpOff={qmAiHelpOff} entries={problemEntries} onClear={() => setOutput([])} light emptyHint="No problems yet 🎉. Errors from a run show up here." />
+                        <ConsolePanel entries={problemEntries} onClear={() => setOutput([])} light emptyHint="No problems yet 🎉. Errors from a run show up here." />
                       ) : (
-                        <ConsolePanel aiHelpOff={qmAiHelpOff} entries={consoleEntries} onClear={() => setOutput([])} light emptyHint={lesson.runtime === "web" ? "Nothing here yet. Drag blocks and press ✓ Check. Messages from your app show up here." : undefined} />
+                        <ConsolePanel entries={consoleEntries} onClear={() => setOutput([])} light emptyHint={lesson.runtime === "web" ? "Nothing here yet. Drag blocks and press ✓ Check. Messages from your app show up here." : undefined} />
                       )}
                     </div>
                   </div>
@@ -3366,9 +3356,9 @@ export function ProjectWorkspacePage() {
                         })()}
                       />
                     ) : bottomTab === "problems" ? (
-                      <ConsolePanel aiHelpOff={qmAiHelpOff} entries={problemEntries} onClear={() => setOutput([])} emptyHint="No problems yet 🎉. Errors from a run show up here." />
+                      <ConsolePanel entries={problemEntries} onClear={() => setOutput([])} emptyHint="No problems yet 🎉. Errors from a run show up here." />
                     ) : (
-                      <ConsolePanel aiHelpOff={qmAiHelpOff} entries={consoleEntries} onClear={() => setOutput([])} emptyHint={lesson.runtime === "web" ? "Nothing here yet. Drag blocks and press ✓ Check. Messages from your app show up here." : undefined} />
+                      <ConsolePanel entries={consoleEntries} onClear={() => setOutput([])} emptyHint={lesson.runtime === "web" ? "Nothing here yet. Drag blocks and press ✓ Check. Messages from your app show up here." : undefined} />
                     )}
                   </div>
                 )}
