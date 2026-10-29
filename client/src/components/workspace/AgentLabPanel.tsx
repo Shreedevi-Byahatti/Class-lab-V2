@@ -297,7 +297,10 @@ function CheckBoard({ projectId, taskId, lab, agentLab, completed, onAccepted }:
   useEffect(() => { if (feedback) checkRef.current?.scrollIntoView({ block: "nearest" }); }, [feedback]);
 
   if (!run || !reply) {
-    return <Box title="Check the reply"><div data-testid="agent-no-reply" style={{ fontSize: 13, color: MUTED }}>Run your program first. The AI's reply and your chapter open here.</div></Box>;
+    // Say what happened on the last Run, the same as the step's own message.
+    const last = lastOf(runsFor(agentLab, taskId));
+    const why = last?.aiFailed ?? (last && last.calls === 0 && last.crashed ? "Your program stopped with an error before it sent anything. Read the red error, fix that line, then Run again." : null);
+    return <Box title="Check the reply"><div data-testid="agent-no-reply" style={{ fontSize: 13, color: why ? WARN : MUTED }}>{why ?? "Run your program first. The AI's reply and your chapter open here."}</div></Box>;
   }
   if (!key) {
     return (

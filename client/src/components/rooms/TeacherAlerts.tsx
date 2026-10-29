@@ -76,7 +76,7 @@ export function AlertDetails({ alert, studentName, onOpenStudent, onDone }: {
             {studentName ? `${studentName}: ` : ""}{alertLabel(alert)}
           </div>
           <div className="text-[11px]" style={{ color: "var(--ctp-subtext0)" }}>
-            {timeAgo(alert.at)}{alert.task ? ` · ${alert.task}` : ""} · {alert.surface === "quiz-master" ? "in their Quiz Master code" : "in Concy chat"}
+            {timeAgo(alert.at)}{alert.task ? ` · ${alert.task}` : ""} · {alert.surface === "quiz-master" ? "in their Quiz Master code" : alert.surface === "explain" ? "in their code (Explain this error)" : "in Concy chat"}
           </div>
         </div>
         {onDone && (
@@ -95,7 +95,7 @@ export function AlertDetails({ alert, studentName, onOpenStudent, onDone }: {
       </div>
       {alert.reply && (
         <div className="text-[11px] mt-1" style={{ color: "var(--ctp-subtext0)" }}>
-          {alert.surface === "quiz-master" ? "The AI answered" : "Concy answered"}: {alert.reply.length > 220 ? `${alert.reply.slice(0, 220)}…` : alert.reply}
+          {alert.surface === "concy" || !alert.surface ? "Concy answered" : "The AI answered"}: {alert.reply.length > 220 ? `${alert.reply.slice(0, 220)}…` : alert.reply}
         </div>
       )}
       {onOpenStudent && (

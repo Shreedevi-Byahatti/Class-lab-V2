@@ -22,9 +22,10 @@ export const CONCY_PROMPT_VERSION = "concy-2026-10-29b";
 const MAX_TRACE_TEXT = 2_000;
 
 export type ConcyOutcome = "answered" | "withheld" | "blocked" | "no_credit" | "model_failed" | "unavailable";
-/** Where the turn happened: Concy's chat, or a lesson's own `ai.ask` (Quiz
- *  Master). The teacher's alert names it, so they know where to look. */
-export type TraceSurface = "concy" | "quiz-master";
+/** Where the turn happened: Concy's chat, a lesson's own `ai.ask` (Quiz
+ *  Master), or the console's "Explain this error". The teacher's alert names
+ *  it, so they know where to look. */
+export type TraceSurface = "concy" | "quiz-master" | "explain";
 export type ConcyTrace = {
   v: 1;
   surface: TraceSurface;
@@ -48,6 +49,20 @@ export type ConcyTrace = {
   costCents?: number;
   ms: { check?: number; model?: number; replyCheck?: number; total?: number };
 };
+
+/** One alert per child per message, newest first in, newest kept: a flagged
+ *  prompt that sits in a child's code is re-sent on every Run (three times a
+ *  Run in a loop), and those copies must not push another child's alert off
+ *  the teacher's list. */
+export function collapseRepeatAlerts<R extends { student_id: string; payload: { surface?: string; question?: string } }>(rows: R[]): R[] {
+  const seen = new Set<string>();
+  return rows.filter((r) => {
+    const k = `${r.student_id}\u0000${r.payload.surface ?? "concy"}\u0000${r.payload.question ?? ""}`;
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+}
 
 const keep = (t: string | undefined) => (t === undefined ? undefined : redactPersonal(t).slice(0, MAX_TRACE_TEXT));
 

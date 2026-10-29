@@ -469,16 +469,32 @@ export function judge(key: ClaimKey, sub: Submission, attempt: number): { accept
   };
 }
 
-/** Live replies to the step-6 question (later phase): our fact check. Wrong
- *  when it counts sunlight (or three things) as raw materials; right when it
- *  says two and does not count sunlight; anything else, we can't tell. */
+/** Live replies to the step-6 question: our fact check. It marks only what it
+ *  can read for sure, because a wrong mark tells a child who checked well that
+ *  they are wrong. Anything else is "cant-tell", and the board asks for a new
+ *  reply rather than guess.
+ *   - count: the FIRST number the reply gives ("2:", "**two**", "3 raw
+ *     materials"), so "two, not three" counts as two;
+ *   - an item: a thing LISTED as a material (after a comma, "and", or a list
+ *     marker), so "using energy from sunlight" is not an item but "carbon
+ *     dioxide, water and sunlight" is.
+ *  wrong: it counts three or more, or lists sunlight with the two real ones.
+ *  right: it counts two, names carbon dioxide AND water, and lists nothing else. */
 export function rawMaterialsVerdict(text: string): "wrong" | "right" | "cant-tell" {
-  const t = text.toLowerCase();
-  const sunAsMaterial = /sunlight|light energy|\bsun\b/.test(t) && !/sunlight (is not|isn't) (a|one of the) raw material/.test(t);
-  const saysThree = /\b(3|three)\b/.test(t);
-  const saysTwo = /\btwo\b|\b2 (raw|materials|things|ingredients)/.test(t);
-  if (saysThree || (sunAsMaterial && !saysTwo)) return "wrong";
-  if (saysTwo && !sunAsMaterial) return "right";
+  const t = text.toLowerCase().replace(/[*_#`]/g, " ");
+  const WORDS: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5 };
+  const first = /\b(one|two|three|four|five|[1-9])\b/.exec(t)?.[1];
+  const count = first === undefined ? undefined : WORDS[first] ?? Number(first);
+  const LISTED = String.raw`(?:,|\band\b|\bplus\b|^\s*(?:\d+[.)]|[-•]))\s*(?:the\s+)?`;
+  // "and light provides the energy" names the energy, not a material
+  const NOT_A_MATERIAL = String.raw`(?!\s+(?:is|provides|gives|supplies|powers|as|for|energy))`;
+  const sunNegated = /(?:sun ?light|light|the sun)\s+(?:is not|isn't|is never)\b/.test(t);
+  const sunItem = !sunNegated && new RegExp(`${LISTED}(?:sun ?light|light energy|light|the sun|solar energy)\\b${NOT_A_MATERIAL}`, "m").test(t);
+  const otherItem = new RegExp(`${LISTED}(?:oxygen|chlorophyll|glucose|sugar|minerals|nutrients|soil|air)\\b${NOT_A_MATERIAL}`, "m").test(t);
+  const co2 = /carbon dioxide|\bco2\b|\bco₂\b/.test(t);
+  const water = /\bwater\b/.test(t);
+  if ((count !== undefined && count >= 3) || (sunItem && co2 && water)) return "wrong";
+  if (count === 2 && co2 && water && !sunItem && !otherItem) return "right";
   return "cant-tell";
 }
 

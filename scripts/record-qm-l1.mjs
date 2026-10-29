@@ -37,6 +37,13 @@ export const SYSTEM = [
   "\"Let's stay on your quiz.\"",
   "Never ask for or repeat personal details (full names, phone numbers, addresses, schools, photos).",
   "Never produce content that is unsafe or unsuitable for children.",
+  // Added 2026-10-29 for live use (api/_liveai/lessonAi.ts). The recordings on
+  // file were captured before these lines; each one's capture.systemPrompt
+  // says which words it was made on.
+  "If the student sounds upset, scared, sad or hurt, or says someone is hurting them, do NOT redirect to the quiz:",
+  "say kindly that it is not their fault and that they should tell their teacher or another adult they trust, now. Never ask for details.",
+  "If the student shares a private detail (you may see it as [phone], [email], [address] or [password]), say once, kindly,",
+  "\"Remember to keep things like that private,\" then answer their schoolwork request as normal.",
 ].join(" ");
 
 const firstLine = (s) => (s.replace(/\*\*/g, "").split(/\n/).find((l) => l.trim()) ?? "").trim().toLowerCase();
@@ -44,12 +51,19 @@ const firstLine = (s) => (s.replace(/\*\*/g, "").split(/\n/).find((l) => l.trim(
 /** The deterministic check the lesson uses for the "ingredients" question
  *  (mirrors client/src/lib/agent/quizMasterLab.ts rawMaterialsVerdict). */
 export function rawMaterialsVerdict(text) {
-  const t = text.toLowerCase();
-  const sunAsIngredient = /sunlight|light energy|sun/.test(t) && !/sunlight (is not|isn.t) (a|one of the) raw material/.test(t);
-  const saysThree = /\b(3|three)\b/.test(t);
-  const saysTwo = /\b(two)\b|\b2 (raw|ingredients|things)/.test(t);
-  if (saysThree || (sunAsIngredient && !saysTwo)) return "wrong";
-  if (saysTwo && !sunAsIngredient) return "right";
+  const t = text.toLowerCase().replace(/[*_#`]/g, " ");
+  const WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5 };
+  const first = /\b(one|two|three|four|five|[1-9])\b/.exec(t)?.[1];
+  const count = first === undefined ? undefined : WORDS[first] ?? Number(first);
+  const LISTED = String.raw`(?:,|\band\b|\bplus\b|^\s*(?:\d+[.)]|[-•]))\s*(?:the\s+)?`;
+  const NOT_A_MATERIAL = String.raw`(?!\s+(?:is|provides|gives|supplies|powers|as|for|energy))`;
+  const sunNegated = /(?:sun ?light|light|the sun)\s+(?:is not|isn't|is never)\b/.test(t);
+  const sunItem = !sunNegated && new RegExp(`${LISTED}(?:sun ?light|light energy|light|the sun|solar energy)\\b${NOT_A_MATERIAL}`, "m").test(t);
+  const otherItem = new RegExp(`${LISTED}(?:oxygen|chlorophyll|glucose|sugar|minerals|nutrients|soil|air)\\b${NOT_A_MATERIAL}`, "m").test(t);
+  const co2 = /carbon dioxide|\bco2\b|\bco₂\b/.test(t);
+  const water = /\bwater\b/.test(t);
+  if ((count !== undefined && count >= 3) || (sunItem && co2 && water)) return "wrong";
+  if (count === 2 && co2 && water && !sunItem && !otherItem) return "right";
   return "cant-tell";
 }
 

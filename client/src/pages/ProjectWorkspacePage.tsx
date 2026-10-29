@@ -1006,6 +1006,8 @@ export function ProjectWorkspacePage() {
     let installedAgentRuntime = false;
     // The run's AgentSession, kept so grading can read which tools executed.
     let agentSession: AgentSession | null = null;
+    // Time this Run spent waiting on live AI, left off the Run's time limit.
+    let aiWaited = 0;
     // runtime:"web": entirely separate assemble→preview→grade path. Early return
     // so the Python runner below is never touched for web lessons (and vice-versa
     // for the comic + all existing lessons, which have no `runtime`).
@@ -1249,12 +1251,15 @@ export function ProjectWorkspacePage() {
           ? new AgentSession({
               mode: "live",
               live: async (prompt) => {
+                const t0 = Date.now();
                 try {
                   const r = await apiLessonAsk({ projectId, taskId: askTask, taskTitle: askTitle, prompt });
                   return { kind: "text", text: r.reply };
                 } catch (e) {
                   const err = e as { status?: number; message?: string };
                   return { kind: "error", status: err.status ?? 0, message: err.message || "The AI couldn't answer right now. Wait a minute, then Run again." };
+                } finally {
+                  aiWaited += Date.now() - t0;
                 }
               },
             })
@@ -1263,7 +1268,10 @@ export function ProjectWorkspacePage() {
         installedAgentRuntime = true;
       }
 
-      const result = await runPython(code, inputFiles, pyBlockTask && stdinAnswers ? { stdin: stdinAnswers, maxOutputLines: 400, maxSteps: 400_000 } : {});
+      const result = await runPython(code, inputFiles, {
+        ...(pyBlockTask && stdinAnswers ? { stdin: stdinAnswers, maxOutputLines: 400, maxSteps: 400_000 } : {}),
+        ...(agentSession && qmLab?.live ? { aiWaitMs: () => aiWaited } : {}),
+      });
       // Quiz Master lab: record this Run as evidence (mode, provenance, reply
       // hashes, honest call counts) BEFORE grading, so the gate reads it.
       let qmRun: AgentRunRecord | undefined;
