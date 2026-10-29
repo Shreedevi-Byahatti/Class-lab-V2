@@ -138,4 +138,4 @@ export type DemoState = {
   ext: Record<string, unknown>;
 };
 
-export const DEMO_STATE_VERSION = 1;
+export const DEMO_STATE_VERSION = 2;

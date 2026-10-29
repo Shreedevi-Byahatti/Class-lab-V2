@@ -1001,3 +1001,15 @@ checks. All pass.
 **Not done yet:** the screens. That covers the child's `/portfolio` site, the
 send sheet, the completion-card hook, the parent view and public wall, and the
 teacher tabs. The flow above is API-only and has not been clicked through.
+
+- 2026-10-29 (layout): **Seed request done.** A new room, "Grade 7 · Agent Card ready (DEMO FIXTURE)":
+  - It has one child, Meera (token `demo-g7card-meera-play-link`). Agent L1-L10 are open and L10 is finished.
+  - On reseed, the store writes `students/<id>/agent-l10-handover/outputs/agent_card_final.json`: For "my gran", plus Job, Not doing and Steps. It is labelled DEMO FIXTURE in `seed.ts`, the README and the room name.
+  - Kiran is unchanged (locked, L1-L2).
+  - `DEMO_STATE_VERSION` is now 2, so an old `.state.json` reseeds on its own.
+  - Checked:
+    - Meera's `GET /api/play/portfolio` shows the capstone `open: true`, and its `preview` freezes the sheet (`For` hidden by rule);
+    - `node scripts/portfolio-demo-flow.mjs`: 42 checks passed;
+    - `demo.test.ts`: 10/10;
+    - typecheck green.
+  - `MyPiece.open` and `403 lesson_locked`: noted. Layout builds no portfolio chips; the home's final-piece rail reads `capstoneOf` only.

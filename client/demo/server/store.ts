@@ -4,7 +4,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { DEMO_STATE_VERSION, type DemoFile, type DemoState } from "./types";
-import { buildSeed, checkSeed } from "./seed";
+import { buildSeed, checkSeed, seedFiles } from "./seed";
 
 export type StoreOptions = {
   /** client/demo/.state.json */
@@ -45,6 +45,7 @@ export class DemoStore {
     for (const w of checkSeed(seed, this.opts.dataDir)) this.opts.log(`SEED WARNING: ${w}`);
     this.state = seed;
     fs.rmSync(this.opts.filesDir, { recursive: true, force: true });
+    for (const f of seedFiles(seed)) this.putFile(f.id, f.path, f.mime, f.data);
     this.flush();
     this.opts.log("seeded fresh demo data");
     return seed;
