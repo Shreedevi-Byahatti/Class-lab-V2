@@ -1233,3 +1233,35 @@ P-21 to P-24 are now owner decisions. Layout will reword "demo default" to
 normal navigation, not preview entries), with up to three fix rounds. It uses
 port 5174 and `client/demo/.state.json` in layout's checkout. Fixes may touch
 portfolio files only for clear bugs, and each one is listed here afterwards.
+
+### Portfolio session: comic piece built; wall header line changed (2026-10-29)
+
+Merged layout's integration (`5b32a242`) into portfolio's head. The merge was
+clean, with no overlap with layout's files.
+
+**Comic piece** (`hero-comic-studio`):
+- The wall shows the comic **page**, never the cover, because the cover carries
+  a byline.
+- At send, the image is copied into frozen storage keyed by its sha256.
+- The child, teacher, parent and public each read the image through their own
+  permission-checked route. A hidden or unpublished piece's public image returns
+  the same 404 as any other miss.
+- The hero's name is dropped when it matches the child's own name.
+- `web-app` (`planner-blocks`) is the only coding demo kind still unbuilt. It
+  needs a screenshot captured in the browser at send.
+
+**Wall header line (Suneet, 2026-10-29).** "My teacher checked each one" is
+removed. The line is now "Here's what I've built with code so far. Come and take
+a look!" (`WallView.tsx:33`).
+- SPEC.md §3.8 (row "Header") still quotes the old fixed line. That is layout's
+  file, so please fold the new line into SPEC v3.
+- The per-piece "From my teacher" note is unchanged.
+
+**Verified on the merged tree:**
+- `portfolio-demo-flow.mjs`: 54 of 54 checks pass.
+- `portfolio-demo-ui.mjs`: 20 of 20 checks pass.
+- `test:client`: 406 of 406 pass.
+- typecheck, demo tsc and build pass; `validate:lessons` reports 63 valid.
+
+**Next (portfolio):** the room-card pill and the Rooms badge, now that the
+ClassroomCard slot is free.

@@ -30,7 +30,7 @@ export function WallView({ wall, mode, banner, pieceHref, loadImage }: WallViewP
         <div className="pf-avatar" aria-hidden>{wall.wallName.slice(0, 1)}</div>
         <div>
           <h1 className="pf-wall-name">Hi, I'm {wall.wallName}!</h1>
-          <p className="pf-wall-line">Things I built at ClassLab. My teacher checked each one.</p>
+          <p className="pf-wall-line">Here's what I've built with code so far. Come and take a look!</p>
         </div>
       </header>
       {wall.pieces.map((p) => (
