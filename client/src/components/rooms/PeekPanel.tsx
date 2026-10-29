@@ -17,9 +17,10 @@ import { DoodlePeek } from "./DoodlePeek";
 import { HatchPeek } from "./HatchPeek";
 import { ChoicesView } from "./PeekChoices";
 import { gradeLabel } from "@/lib/grade";
+import type { BoardRecord, CodeRunRecord } from "@/lib/teacherTrace";
 import { isDoodleProject } from "@/lib/doodleWorld";
 import {
-  CodeView, ChatView, NowBar, StepContent, answersForStep, choiceFieldsOf, fileLabel, filesForStep, hasBlockSurface, liveIsCarriedOver,
+  BoardRecordView, CodeView, ChatView, LastRunView, NowBar, StepContent, answersForStep, choiceFieldsOf, fileLabel, filesForStep, hasBlockSurface, liveIsCarriedOver,
   lookingAtOf, mergedStepMap, stepKind, stepSnapshot,
   type PeekTask,
 } from "./PeekWorkViews";
@@ -184,8 +185,11 @@ export function PeekPanel({
     wonTaskIds?: string[];
     chatMessages?: { role: string; content: string }[];
   };
-  const attempts = extra.taskAttempts ?? {};
-  const won = new Set(extra.wonTaskIds ?? []);
+  // code lessons count runs and passes in their own trace (lib/teacherTrace)
+  const codeRuns = (extra as { codeRuns?: Record<string, CodeRunRecord> }).codeRuns ?? {};
+  const boardRecords = (extra as { boardRecords?: Record<string, BoardRecord> }).boardRecords ?? {};
+  const attempts: Record<string, number> = { ...Object.fromEntries(Object.entries(codeRuns).map(([k, r]) => [k, r.n])), ...(extra.taskAttempts ?? {}) };
+  const won = new Set([...(extra.wonTaskIds ?? []), ...Object.entries(codeRuns).filter(([, r]) => r.ok === true).map(([k]) => k)]);
   // Lessons that keep a canvas per step save their own exact per-step map (the
   // child's app stamps each step under the step its canvas belongs to); its
   // entry wins over the server's, which stamped whatever canvas a save carried
@@ -473,9 +477,10 @@ export function PeekPanel({
                     buffers={Object.fromEntries([...new Set([selectedTaskId!, ...stepFiles])].map((k) => [k, codeBuffers[k]]))}
                     names={fileNames}
                     preferKey={selectedTaskId}
-                    height={mirrorBlocks != null ? 300 : 460}
+                    height={mirrorBlocks != null ? 300 : 400}
                   />
                 )}
+                {(codeOnStep || (isCodeLesson && selectedTask?.blockCanvas)) && <LastRunView run={codeRuns[selectedTaskId!]} />}
               </div>
             ) : stepFiles.length > 0 ? (
               /* A code lesson on a step that isn't a file (a form, a reading
@@ -504,6 +509,10 @@ export function PeekPanel({
                     ? "No saved work for this step yet (snapshots are kept from when the student works on it)."
                     : undefined}
               />
+            )}
+            {/* A board that keeps no other trace: what the child picked on it. */}
+            {tab === "work" && selectedTaskId && boardRecords[selectedTaskId] && (
+              <div className="mt-2"><BoardRecordView record={boardRecords[selectedTaskId]} /></div>
             )}
             {/* What the child chose on this step (a form, a player / club pick),
                 and a quick check's answers on a step that is not a quiz step. */}

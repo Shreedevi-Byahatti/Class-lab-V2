@@ -395,6 +395,46 @@ export function CodeView({ buffers, preferKey, height, names }: {
   );
 }
 
+/** A board the child finished (lib/teacherTrace BoardRecord): their picks in words. */
+export function BoardRecordView({ record }: { record: { at: number; lines: string[] } }) {
+  return (
+    <Card testid="peek-board-record">
+      <div className="text-[10px] font-bold uppercase tracking-wider mb-1" style={{ color: "var(--ctp-subtext0)" }}>
+        Their answers on this board · {ago(new Date(record.at).toISOString())}
+      </div>
+      <div className="flex flex-col gap-0.5">
+        {record.lines.map((l, i) => <div key={i} className="text-[12px]" style={{ color: "var(--ctp-text)" }}>{l}</div>)}
+      </div>
+    </Card>
+  );
+}
+
+/** A code step's last run, as the child saw it in their console: passed, not
+ *  yet (with the check's reason), or the error, and the end of the output. */
+export function LastRunView({ run }: { run: { n: number; at: number; ok: boolean | null; out?: string; error?: string; note?: string } | undefined }) {
+  if (!run) {
+    return <Card testid="peek-last-run"><div className="text-[12px]" style={{ color: "var(--ctp-subtext0)" }}>Not run yet on this step.</div></Card>;
+  }
+  const head = run.error ? "Error" : run.ok === true ? "✓ Passed this step's check" : run.ok === false ? "Not done yet" : "Ran";
+  const tone = run.error ? "var(--ctp-red)" : run.ok === true ? "var(--ctp-green)" : run.ok === false ? "var(--ctp-peach)" : "var(--ctp-text)";
+  return (
+    <Card testid="peek-last-run">
+      <div className="text-[10px] font-bold uppercase tracking-wider mb-1" style={{ color: "var(--ctp-subtext0)" }}>
+        Last run · {run.n} {run.n === 1 ? "run" : "runs"} · {ago(new Date(run.at).toISOString())}
+      </div>
+      <div className="text-[13px] font-bold" style={{ color: tone }}>{head}</div>
+      {run.error && <div className="text-[12px] mt-1 font-mono" style={{ color: "var(--ctp-red)" }}>{run.error}</div>}
+      {run.note && <div className="text-[12px] mt-1" style={{ color: "var(--ctp-text)" }}>{run.note}</div>}
+      {run.out && (
+        <pre className="mt-2 m-0 p-2 rounded text-[11px] leading-[16px] overflow-auto max-h-[140px] whitespace-pre-wrap"
+             style={{ background: "#1e1e2e", color: "#cdd6f4", fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace" }}>
+          {run.out}
+        </pre>
+      )}
+    </Card>
+  );
+}
+
 /** The child's Concy chat (the last messages their app saved). Its own tab, so
  *  it never shows on a shared screen unless the teacher opens it. */
 export function ChatView({ messages }: { messages: { role: string; content: string }[] }) {
