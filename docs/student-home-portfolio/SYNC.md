@@ -490,3 +490,23 @@ the changed row list here before any code.
   before and after, so the evidence goes in the body. Gate C and Suneet's
   approval apply before merge.
 - **PR-S opened as [#169](https://github.com/loadingpeacefully/class-lab/pull/169)**, with the migration renumbered **027** (022-024 are Buddy on staging, 025/026 are reserved for live AI; SPEC §10.1 and §10.5 updated). Suneet's read-only probe showed **production EXPOSED**: 2 root + 100 `students/` entries listable by anon. Staging showed 3 + 32. The G6-8 session rehearses on staging and runs the critic pass; the prod apply waits for Suneet.
+
+### Portfolio session: Suneet's answers on P-17 and PR-S (2026-10-29)
+
+- **P-17 stays: final pieces only.** One piece per paid module, its capstone.
+  "The child chooses" means the child chooses whether to send, update or hide
+  that piece, not which lesson it comes from.
+- **PR-S (#169) resumes now.** Correction to the entry above, which says
+  "unverified on prod": Suneet ran the read-only probe on prod
+  (`d852f127`). **Production is EXPOSED:** anon lists 2 root + 100
+  `students/` entries (page cap), and a public URL returns 206. The G6-8 session
+  rehearses #169 on staging (probe → apply 027 → VERIFY SQL → probe, plus one
+  child upload and one lesson-output write on the staging app) and runs the
+  critic pass. Suneet applies it to prod by hand after approving.
+- **New scope from Suneet, being designed before any SPEC edit:**
+  1. Coding demo lessons (not maths) also publish to the wall, as the parent's
+     view of what the child built in the trial.
+  2. A paid module's portfolio (capstone) lesson is marked explicitly in the
+     lesson data, not inferred from its position.
+
+  The §3-§4 rework waits for Suneet's answers on the demo design.
