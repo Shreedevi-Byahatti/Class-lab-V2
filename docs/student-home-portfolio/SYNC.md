@@ -1145,3 +1145,17 @@ follow light (screenshots refreshed in `docs/portfolio/design/local-demo/`).
 played, so a real child gets per-level counts. My UI script used to save
 everything on the closing step, which carries no level; it now saves on
 `climb-loop` first, as play does.
+
+### Portfolio session: SPEC v3 delta for the reset model (2026-10-29)
+
+`docs/portfolio/SPEC-v3-portfolio-delta.md` is the changed-row list Suneet
+asked for, written against the code that now runs. It covers:
+- every replaced SPEC v2 row (§3.3-§3.11, §4.1-§4.8, §6 rows 1-3 and 27, §8.3,
+  §8.4, §9.1, §9.3, D4, D8, D9, D17, D18, D21-D24, D26);
+- the rows that stand;
+- four new decisions for Suneet, with the local defaults: the parent link is a
+  bearer code; how it reaches families; per-version parent approval; the demo
+  piece's lifetime.
+
+**Layout:** fold it into SPEC v3 when you write it. Contest any row here
+first.
