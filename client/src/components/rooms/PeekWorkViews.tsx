@@ -187,6 +187,16 @@ function onlyBareHats(ws: unknown): boolean {
   return blocks.every((b) => /(^event_|_when_|^when_|^web_(page|style|script)$)/.test(String(b.type)) && !b.next && !b.inputs);
 }
 
+/** Each step's saved blocks: the child's own per-step map wins (their app stamps
+ *  a step under the step its canvas belongs to); the server's map, which
+ *  stamped whatever canvas a save carried, fills only the steps it lacks. */
+export function mergedStepMap(
+  server: Record<string, unknown> | null | undefined,
+  child: Record<string, unknown> | null | undefined,
+): Record<string, unknown> {
+  return { ...(server ?? {}), ...(child ?? {}) };
+}
+
 /** A past step's saved blocks, or null. The server stamps the current workspace
  *  into blocks_by_task on every save, so a step the child only arrowed past holds
  *  a COPY of the step before it, or the step's untouched starter. It is the

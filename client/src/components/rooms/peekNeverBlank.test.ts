@@ -92,6 +92,23 @@ test("a step the child only arrowed past does not show an earlier step's program
   assert.equal(stepSnapshot("s9", p), null, "no snapshot at all, nothing shown");
 });
 
+test("going BACK through steps does not hide the work the child built later (G1-5 finding A)", async () => {
+  const { mergedStepMap } = await import("./PeekWorkViews.tsx");
+  // world-cup: built the kit on s11, then arrowed back to s4; the server stamped
+  // s11's kit on s4..s10, while the child's own per-step map holds each step's canvas
+  const kit = ws({ type: "event_when_flag_clicked", next: { block: { type: "paint_kit", next: { block: { type: "paint_number" } } } } });
+  const s3 = ws({ type: "event_when_flag_clicked", next: { block: { type: "kick_left" } } });
+  const order = ["s2", "s3", "s4", "s5", "s10", "s11"];
+  const server = { s2: s3, s3, s4: kit, s5: kit, s10: kit, s11: kit };
+  const child = { s3, s10: ws({ type: "event_when_flag_clicked", next: { block: { type: "read_keeper" } } }), s11: kit };
+  const p = { attempts: { s2: 2 }, won: new Set(["s2"]), done: new Set<string>(), order };
+  assert.equal(stepSnapshot("s11", { ...p, blocksByTask: server }), null, "server map alone: the kit looks like a copy of s10 and is hidden (the bug)");
+  const merged = mergedStepMap(server, child);
+  assert.equal(stepSnapshot("s11", { ...p, blocksByTask: merged }), kit, "with the child's own map the kit on s11 is theirs");
+  assert.equal(stepSnapshot("s5", { ...p, blocksByTask: merged }), null, "the stamped copy on s5 stays hidden");
+  assert.notEqual(stepSnapshot("s2", { ...p, blocksByTask: merged }), null, "a solved step only the server map holds still shows");
+});
+
 test("work the child built but never ran IS shown (workshop boards cost money to play)", () => {
   const prev = ws({ type: "event_when_flag_clicked", next: { block: { type: "move_right" } } });
   const built = ws({ type: "event_when_flag_clicked", next: { block: { type: "move_right", next: { block: { type: "jump" } } } } });

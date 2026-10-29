@@ -212,7 +212,7 @@ router.put("/progress", requireStudent, async (req, res) => {
     ?? s.rescuedFriends ?? [];
   const currentTaskId = s.currentTaskId ?? null;
 
-  // Per-step snapshots: remember the latest blocks seen while each task
+  // Per-step snapshots: remember the blocks the child built while each task
   // was current, so the teacher can review any completed step later.
   // Only written when there's something to stamp — omitting the column
   // on upsert leaves the existing map untouched.
@@ -220,7 +220,7 @@ router.put("/progress", requireStudent, async (req, res) => {
   if (currentTaskId && blocks != null) {
     const { data: existing, error: selErr } = await supabaseAdmin
       .from("student_progress")
-      .select("blocks_by_task")
+      .select("blocks_by_task, blocks_json")
       .eq("student_id", req.student!.id)
       .eq("project_id", canonicalProjectId(projectId))
       .maybeSingle();
@@ -230,7 +230,11 @@ router.put("/progress", requireStudent, async (req, res) => {
     // skips this round and catches up on the next successful save.
     if (selErr) {
       console.warn("[play] blocks_by_task read failed, skipping snapshot:", selErr.message);
-    } else {
+    } else if (!existing || JSON.stringify(existing.blocks_json ?? null) !== JSON.stringify(blocks)) {
+      // Stamp a step only when the blocks CHANGED on this save. A save that only
+      // moved the child to another step (arrows forward or back) carries the
+      // canvas they left, and stamping it copied that program onto every step
+      // passed (G1-5 stress test 2026-10-29: world-cup s11's kit landed on s4-s10).
       blocksByTask = {
         ...((existing?.blocks_by_task as Record<string, unknown>) ?? {}),
         [currentTaskId]: blocks,

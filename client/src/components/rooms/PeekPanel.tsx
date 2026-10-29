@@ -20,7 +20,7 @@ import { gradeLabel } from "@/lib/grade";
 import { isDoodleProject } from "@/lib/doodleWorld";
 import {
   CodeView, ChatView, NowBar, StepContent, answersForStep, choiceFieldsOf, fileLabel, filesForStep, hasBlockSurface, liveIsCarriedOver,
-  lookingAtOf, stepKind, stepSnapshot,
+  lookingAtOf, mergedStepMap, stepKind, stepSnapshot,
   type PeekTask,
 } from "./PeekWorkViews";
 
@@ -186,16 +186,21 @@ export function PeekPanel({
   };
   const attempts = extra.taskAttempts ?? {};
   const won = new Set(extra.wonTaskIds ?? []);
-  const blocksByTask = progress?.blocks_by_task as Record<string, unknown> | null | undefined;
+  // Lessons that keep a canvas per step save their own exact per-step map (the
+  // child's app stamps each step under the step its canvas belongs to); its
+  // entry wins over the server's, which stamped whatever canvas a save carried
+  // (going back from s11 put s11's kit on s4-s10). The server's still fills
+  // steps the child's map never held (worked before the map existed).
+  const lessonIdShown = progress?.project_id ?? roomProjectId ?? "";
+  const perStepMap = (extra as { appLabProjects?: Record<string, { blocksByTask?: Record<string, unknown> }> })
+    .appLabProjects?.[lessonIdShown]?.blocksByTask;
+  const blocksByTask = mergedStepMap(progress?.blocks_by_task as Record<string, unknown> | null | undefined, perStepMap);
   const snapshotOf = (id: string) =>
     stepSnapshot(id, { blocksByTask, attempts, won, done, order: taskOrder, starter: starterById[id] });
 
   // Live view mirrors blocks_json (always freshest), unless that is still the
   // previous step's program on a step the child has only just opened; pinned
   // steps read the per-step snapshot map.
-  const lessonIdShown = progress?.project_id ?? roomProjectId ?? "";
-  const perStepMap = (extra as { appLabProjects?: Record<string, { blocksByTask?: Record<string, unknown> }> })
-    .appLabProjects?.[lessonIdShown]?.blocksByTask;
   const liveCarried = liveIsCarriedOver(liveTaskId, perStepMap);
   const savedBlocks = isLiveView
     ? (liveCarried ? null : progress?.blocks_json ?? null)
@@ -319,7 +324,7 @@ export function PeekPanel({
                 ? progress?.blocks_json != null
                 : snapshotOf(id) != null;
               // started but not finished: not greyed like a step never reached
-              const touched = isDone || isLive || hasSnapshot || (attempts[id] ?? 0) > 0 ||
+              const touched = isDone || isLive || hasSnapshot || (attempts[id] ?? 0) > 0 || id in rawBuffers ||
                 (timings[id]?.elapsedMs ?? 0) >= 10_000;
               return (
                 <button
@@ -463,7 +468,14 @@ export function PeekPanel({
                 {mirrorBlocks != null && (
                   <ReadOnlyBlocklyMirror blocksJson={mirrorBlocks} height={codeOnStep ? 300 : 460} />
                 )}
-                {codeOnStep && <CodeView buffers={codeBuffers} names={fileNames} preferKey={selectedTaskId} height={mirrorBlocks != null ? 300 : 460} />}
+                {codeOnStep && (
+                  <CodeView
+                    buffers={Object.fromEntries([...new Set([selectedTaskId!, ...stepFiles])].map((k) => [k, codeBuffers[k]]))}
+                    names={fileNames}
+                    preferKey={selectedTaskId}
+                    height={mirrorBlocks != null ? 300 : 460}
+                  />
+                )}
               </div>
             ) : stepFiles.length > 0 ? (
               /* A code lesson on a step that isn't a file (a form, a reading
