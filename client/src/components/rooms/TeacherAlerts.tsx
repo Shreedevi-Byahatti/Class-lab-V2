@@ -16,7 +16,7 @@ export function alertLabel(a: Pick<RoomAlert, "category" | "disclosure">): strin
   switch (a.category) {
     case "distress": return "Sounded upset or unsafe";
     case "harm": return "Wrote about hurting someone, or something dangerous";
-    case "personal": return "Shared private details (hidden below)";
+    case "personal": return "Shared private details (we hid them)";
     default: return "Flagged by the safety check";
   }
 }
@@ -104,7 +104,7 @@ export function AlertDetails({ alert, studentName, onOpenStudent, onDone }: {
           className="mt-2 text-[11px] font-bold"
           style={{ color: "var(--ctp-mauve)" }}
         >
-          Open {studentName ?? "their"} board →
+          Open {studentName ? `${studentName}'s` : "their"} board →
         </button>
       )}
     </div>
@@ -123,7 +123,7 @@ export function AlertDock({ alerts, nameOf, onOpenStudent, dismiss }: {
   if (alerts.length === 0) return null;
   return (
     <div
-      className="fixed z-50 flex flex-col gap-2"
+      className="fixed z-[220] flex flex-col gap-2"
       style={{ left: 16, bottom: 16, width: open ? "min(380px, calc(100vw - 32px))" : undefined, maxHeight: "60vh" }}
       role="status"
       aria-live="polite"
