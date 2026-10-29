@@ -1,9 +1,13 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { getLesson } from "@/lib/catalog";
 import { Link } from "react-router-dom";
 import { apiListStates, ProjectStateRow } from "@/lib/api";
 import { stickerStyle } from "@/lib/profile";
 import { useStore } from "@/store";
+import { portfolioEnabled } from "@/lib/portfolio/enabled";
+import { isStudentSession } from "@/lib/studentSession";
+
+const MyPortfolioPage = lazy(() => import("./portfolio/MyPortfolioPage").then((m) => ({ default: m.MyPortfolioPage })));
 
 /**
  * Portfolio merges TWO sources of truth so the kid never sees an empty
@@ -19,6 +23,19 @@ import { useStore } from "@/store";
  * by a stale server row that hasn't caught up).
  */
 export function PortfolioPage() {
+  // A child, with the portfolio on (only `pnpm demo` today): their own
+  // portfolio site. Everyone else, and production, keep this list.
+  if (portfolioEnabled() && isStudentSession()) {
+    return (
+      <Suspense fallback={null}>
+        <MyPortfolioPage />
+      </Suspense>
+    );
+  }
+  return <ProjectList />;
+}
+
+function ProjectList() {
   const [serverRows, setServerRows] = useState<ProjectStateRow[]>([]);
   const [loading, setLoading] = useState(true);
 

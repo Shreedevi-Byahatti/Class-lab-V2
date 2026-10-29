@@ -70,7 +70,8 @@ export const normaliseText = (s: string): string => s.replace(/\s+/g, " ").trim(
 /** Code points, matching Postgres char_length. */
 export const textLength = (s: string): number => [...s].length;
 
-export function checkPublicText(raw: string, opts: { ownNames?: readonly string[]; max?: number } = {}): TextResult {
+/** `writer: "teacher"` words the name refusal for the teacher writing a note about a child. */
+export function checkPublicText(raw: string, opts: { ownNames?: readonly string[]; max?: number; writer?: "child" | "teacher" } = {}): TextResult {
   const max = opts.max ?? 140;
   if (CONTROL.test(raw.replace(/[\n\r\t]/g, " "))) return { ok: false, reason: "control", message: MESSAGES.control };
   const value = normaliseText(raw);
@@ -80,6 +81,9 @@ export function checkPublicText(raw: string, opts: { ownNames?: readonly string[
   if (LINK.test(value)) return { ok: false, reason: "link", message: MESSAGES.link };
   if (HANDLE.test(value)) return { ok: false, reason: "handle", message: MESSAGES.handle };
   if (LONG_NUMBER.test(value)) return { ok: false, reason: "long_number", message: MESSAGES.long_number };
-  if (opts.ownNames && namesIn(value, opts.ownNames).length) return { ok: false, reason: "own_name", message: MESSAGES.own_name };
+  if (opts.ownNames && namesIn(value, opts.ownNames).length) {
+    const message = opts.writer === "teacher" ? "Leave out names: the wall shows only the child's wall name." : MESSAGES.own_name;
+    return { ok: false, reason: "own_name", message };
+  }
   return { ok: true, value };
 }

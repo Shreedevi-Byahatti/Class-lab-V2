@@ -161,7 +161,7 @@ export function review(
   if (a.checks?.noPersonalDetails !== true) throw new PortfolioError("checks", "Tick the personal-details check first.");
   const child = ctx.roster.find((r) => r.id === v.studentId);
   if (a.wallNote) {
-    const t = checkPublicText(a.wallNote, { ownNames: [child?.name ?? "", ctx.teacherName] });
+    const t = checkPublicText(a.wallNote, { ownNames: [child?.name ?? "", ctx.teacherName], writer: "teacher" });
     if (!t.ok) throw new PortfolioError("wall_note", t.message, { reason: t.reason });
     v.wallNote = t.value;
   }

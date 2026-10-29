@@ -78,3 +78,53 @@
   display: inline-block; font-size: var(--fs-pill); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
   color: var(--text-on-accent); background: var(--amber); border-radius: var(--r-pill); padding: 2px 8px;
 }
+
+/* the child's portfolio page */
+.pf-page { display: grid; gap: 18px; max-width: 900px; }
+.pf-page-h { display: grid; gap: 4px; }
+.pf-share { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.pf-state { font-size: var(--fs-pill); font-weight: 700; border-radius: var(--r-pill); padding: 4px 10px; white-space: nowrap; }
+.pf-state-grey { color: var(--text-muted); background: var(--tint-locked); }
+.pf-state-amber { color: var(--amber); background: var(--tint-next); }
+.pf-state-green { color: var(--green); background: var(--tint-done); }
+.pf-state-note { color: var(--text-strong); background: var(--subtle); border: 1px solid var(--hairline); }
+.pf-state-detail { margin: 0; color: var(--text-muted); font-size: var(--fs-body); }
+.pf-tone-green { border-color: var(--border-done); }
+.pf-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+.pf-actions .sd-btn[disabled] { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
+.pf-starters { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* the send sheet */
+.pf-sheet-backdrop {
+  position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 16px;
+  background: color-mix(in srgb, var(--page-bg, black) 72%, transparent);
+}
+.pf-sheet-panel.sd-root {
+  height: auto; max-height: calc(100vh - 32px); width: min(720px, 100%); overflow-y: auto;
+  border-radius: var(--r-panel); border: 1px solid var(--hairline); box-shadow: var(--shadow-panel);
+  padding: 22px; display: grid; gap: 14px;
+}
+.pf-send-preview { border: 1px solid var(--hairline); border-radius: var(--r-card); padding: 14px; background: var(--glass-dim); }
+.pf-send-done { display: grid; gap: 16px; justify-items: start; }
+.pf-label { font-weight: 700; color: var(--text-strong); font-size: var(--fs-body); }
+.pf-input { background: var(--glass-dim); border: 1px solid var(--hairline); border-radius: var(--r-row); padding: 10px 12px; }
+.pf-input:focus-within { outline: 2px solid var(--purple); outline-offset: 2px; }
+.pf-input textarea { width: 100%; font: inherit; font-size: var(--fs-row-title); color: var(--text-strong) !important; resize: vertical; display: block; }
+.pf-skills { margin: 6px 0 0; padding-left: 20px; color: var(--text-body); display: grid; gap: 4px; }
+
+/* teacher */
+.pf-tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--hairline); }
+.pf-tab {
+  font: inherit; font-weight: 700; font-size: var(--fs-body); color: var(--text-muted); background: transparent; border: 0;
+  border-bottom: 2px solid transparent; padding: 8px 12px; cursor: pointer;
+}
+.pf-tab[aria-selected="true"] { color: var(--text-display); border-bottom-color: var(--pink); }
+.pf-check { display: flex; gap: 10px; align-items: flex-start; color: var(--text-strong); font-size: var(--fs-body); }
+.pf-check input { margin-top: 4px; width: 18px; height: 18px; }
+.pf-table { width: 100%; border-collapse: collapse; font-size: var(--fs-meta); }
+.pf-table th { text-align: left; color: var(--text-dim); font-weight: 600; padding: 6px 8px; border-bottom: 1px solid var(--hairline); }
+.pf-table td { color: var(--text-body); padding: 8px; border-bottom: 1px solid var(--hairline); vertical-align: top; }
+.pf-table td > * + * { margin-left: 6px; }
+.pf-linkbox { display: inline-flex; gap: 6px; align-items: center; }
+.pf-linkbox input { width: 220px; font: inherit; font-size: var(--fs-detail); color: var(--text-strong) !important; background: var(--glass-dim) !important; border: 1px solid var(--hairline) !important; border-radius: var(--r-badge); padding: 3px 6px; }
+.pf-report { display: inline-flex; gap: 6px; align-items: center; color: var(--amber); }

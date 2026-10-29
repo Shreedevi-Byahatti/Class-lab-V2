@@ -131,8 +131,8 @@ test("teacher approval rules: the tick, a stale preview, classmate names", () =>
 test("the wall note refuses the child's and the teacher's names", () => {
   const { st, d } = ready();
   const v = E.send(st, aarav, offer, { caption: "Card", frozen: sheet("x"), frozenSha: "h" }, d);
-  assert.throws(() => E.review(st, "c1", v.id, { ...approve(v), wallNote: "Great job aarav!" }, { roster, teacherName: "Ms Rao" }, d), /real name/);
-  assert.throws(() => E.review(st, "c1", v.id, { ...approve(v), wallNote: "From Ms Rao" }, { roster, teacherName: "Ms Rao" }, d), /real name/);
+  assert.throws(() => E.review(st, "c1", v.id, { ...approve(v), wallNote: "Great job aarav!" }, { roster, teacherName: "Ms Rao" }, d), /Leave out names/);
+  assert.throws(() => E.review(st, "c1", v.id, { ...approve(v), wallNote: "From Ms Rao" }, { roster, teacherName: "Ms Rao" }, d), /Leave out names/);
 });
 
 test("the child can't send with their own name, or before picking a wall name", () => {

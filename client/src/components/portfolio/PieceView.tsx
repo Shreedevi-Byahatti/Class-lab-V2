@@ -15,17 +15,21 @@ export interface PieceViewProps {
   hiddenFields?: readonly string[];
   /** Teacher only: toggle a sheet line on or off the public card. */
   onToggleHide?(label: string): void;
+  /** Off when the surrounding card already shows the piece's title. */
+  showHeader?: boolean;
 }
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
-export function PieceView({ piece, audience, hiddenFields = [], onToggleHide }: PieceViewProps) {
+export function PieceView({ piece, audience, hiddenFields = [], onToggleHide, showHeader = true }: PieceViewProps) {
   return (
     <section className="pf-piece" aria-label={piece.title}>
-      <div className="pf-piece-h">
-        <h3 className="pf-piece-title">{piece.title}</h3>
-        <span className="pf-piece-sub">{piece.lessonTitle}</span>
-      </div>
+      {showHeader && (
+        <div className="pf-piece-h">
+          <h3 className="pf-piece-title">{piece.title}</h3>
+          <span className="pf-piece-sub">{piece.lessonTitle}</span>
+        </div>
+      )}
       {piece.kind === "maze-run" && <MazeRun piece={piece} />}
       {piece.kind === "sheet" && (
         <Sheet piece={piece} audience={audience} hiddenFields={hiddenFields} onToggleHide={onToggleHide} />
