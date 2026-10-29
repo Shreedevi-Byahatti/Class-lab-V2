@@ -1,9 +1,11 @@
 import { Router } from "express";
 import { z } from "zod";
 import { requireAuth } from "../_utils/auth.js";
-import { expandImagePrompt, generateCode, explainError, chat } from "../_generation/aiAssist.js";
+import { expandImagePrompt, generateCode, explainError } from "../_generation/aiAssist.js";
 import { getEffectiveKey } from "../_utils/userKeys.js";
 import { reserveTeacherAi } from "../_utils/limits.js";
+import { SafetyUnavailable } from "../_liveai/safety.js";
+import { CONCY_LINES, concyAudience, concyChat, concySafety, concySafetyMode, screenReply } from "../_liveai/concy.js";
 
 const router = Router();
 
@@ -116,13 +118,33 @@ const ChatBody = z.object({
       extra: z.string().optional(),
     })
     .optional(),
+  /** The lesson's grade band ("1-2", "6-8"): Concy speaks to that age. */
+  ageBand: z.string().max(16).optional(),
 });
 router.post("/chat", requireAuth, async (req, res) => {
   if (!(await teacherAiGate(req, res))) return;
   try {
     const body = ChatBody.parse(req.body);
     const openaiKey = await openaiKeyFor(req.userId!);
-    const r = await chat({ ...body, openaiKey });
+    const r = await concyChat()({
+      messages: body.messages,
+      context: body.context,
+      openaiKey,
+      audience: concyAudience(null, body.ageBand),
+    });
+    // A teacher's own messages are not screened (an adult, and the help lines
+    // are written for children), but the reply is: a teacher previewing a
+    // lesson sees exactly what a child would (PHASE-0-CONCY.md).
+    // Same rule as the student route: a vendor-flagged reply is withheld in
+    // both modes; in monitor mode nothing else is.
+    const enforce = concySafetyMode() === "enforce";
+    try {
+      const { verdict } = await screenReply(concySafety(openaiKey), r.reply, body.messages[body.messages.length - 1]?.content ?? "", !enforce);
+      if (!verdict.ok && (enforce || verdict.byVendor)) return res.json({ reply: CONCY_LINES.replyRefused, costCents: r.costCents, safety: "reply" });
+    } catch (e) {
+      if (!(e instanceof SafetyUnavailable)) throw e;
+      if (enforce) return res.status(503).json({ error: CONCY_LINES.unavailable, reason: "concy_unavailable" });
+    }
     res.json(r);
   } catch (e: any) {
     res.status(400).json({ error: e?.message ?? "failed" });

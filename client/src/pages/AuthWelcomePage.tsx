@@ -1,15 +1,35 @@
-// Landing page for Supabase auth-action links, teacher INVITES and
-// PASSWORD RESETS both redirect here. The link carries tokens in the URL
-// hash; supabase-js (detectSessionInUrl) turns them into a session
-// automatically, after which this page lets the teacher set a password
-// and continue into the app.
+// Landing page for teacher auth links: INVITES and PASSWORD RESETS.
+//
+// New links (api/_utils/authLinks.ts) arrive as ?token_hash=…&type=…. Opening
+// the page spends nothing: the token is redeemed (verifyOtp) only when the
+// teacher submits the password form, so a mail scanner that opens the link
+// first can no longer "expire" it. Older links (and Supabase's fallback reset
+// email) still arrive with tokens or an error in the URL hash; supabase-js
+// (detectSessionInUrl) turns those tokens into a session.
+// An expired or used link offers "Email me a new link" right here.
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import type { EmailOtpType } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 import { clearStudentSession } from "@/lib/studentSession";
-import { leaveRoom, getRoomContext } from "@/lib/roomContext";
+import { getRoomContext } from "@/lib/roomContext";
+import { requestNewLink } from "@/lib/requestNewLink";
+
+/** What the URL carried, read once on arrival. */
+function readLink(): { tokenHash: string | null; type: EmailOtpType | null; hashError: string | null } {
+  const q = new URLSearchParams(window.location.search);
+  const h = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+  const t = q.get("type");
+  return {
+    tokenHash: q.get("token_hash"),
+    type: t === "invite" || t === "recovery" ? t : null,
+    hashError: h.get("error_code") || h.get("error"),
+  };
+}
 
 type Phase = "resolving" | "form" | "saving" | "done" | "invalid";
+
+const LINK = typeof window !== "undefined" ? readLink() : { tokenHash: null, type: null, hashError: null };
 
 export function AuthWelcomePage() {
   const [phase, setPhase] = useState<Phase>("resolving");
@@ -17,6 +37,11 @@ export function AuthWelcomePage() {
   const [confirm, setConfirm] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [email, setEmail] = useState<string>("");
+  // A token_hash link not yet redeemed: the form shows first, verifyOtp runs on submit.
+  const [pendingToken, setPendingToken] = useState(!!(LINK.tokenHash && LINK.type));
+  const [resendEmail, setResendEmail] = useState("");
+  const [resend, setResend] = useState<"idle" | "sending" | "sent">("idle");
+  const [resendError, setResendError] = useState<string | null>(null);
   const navigate = useNavigate();
 
   // Anyone landing on /auth/welcome is by definition a teacher claiming
@@ -27,15 +52,18 @@ export function AuthWelcomePage() {
   useEffect(() => {
     clearStudentSession();
     if (getRoomContext()) {
-      // leaveRoom() also reloads, but we're about to redirect anyway,
-      // so just remove the localStorage flag without the assign.
+      // Remove just the localStorage flag (leaveRoom() would reload).
       window.localStorage.removeItem("classlab_room_id");
     }
   }, []);
 
-  // The hash tokens can take a moment to be exchanged for a session ,
-  // poll briefly before declaring the link dead.
+  // Decide what this link is. token_hash links go straight to the form (nothing
+  // is spent until submit). A hash error (otp_expired, access_denied) is final:
+  // show it at once. Otherwise an old-style hash link: give supabase-js a
+  // moment to turn its tokens into a session before calling it dead.
   useEffect(() => {
+    if (LINK.tokenHash && LINK.type) { setPhase("form"); return; }
+    if (LINK.hashError) { setPhase("invalid"); return; }
     let cancelled = false;
     let tries = 0;
     const tick = async () => {
@@ -47,7 +75,7 @@ export function AuthWelcomePage() {
         return;
       }
       tries += 1;
-      if (tries >= 10) {
+      if (tries >= 15) {
         setPhase("invalid");
         return;
       }
@@ -56,6 +84,19 @@ export function AuthWelcomePage() {
     void tick();
     return () => { cancelled = true; };
   }, []);
+
+  async function sendNewLink(e: React.FormEvent) {
+    e.preventDefault();
+    setResendError(null);
+    setResend("sending");
+    try {
+      await requestNewLink(resendEmail);
+      setResend("sent");
+    } catch (err) {
+      setResendError(err instanceof Error ? err.message : "Could not send a new link. Try again in a minute.");
+      setResend("idle");
+    }
+  }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -69,6 +110,17 @@ export function AuthWelcomePage() {
       return;
     }
     setPhase("saving");
+    if (pendingToken && LINK.tokenHash && LINK.type) {
+      const { data, error: vErr } = await supabase.auth.verifyOtp({ token_hash: LINK.tokenHash, type: LINK.type });
+      if (vErr || !data.session) {
+        setPhase("invalid");
+        return;
+      }
+      setPendingToken(false);
+      setEmail(data.session.user.email ?? "");
+      // The token is spent: drop it from the address so a refresh can't retry it.
+      window.history.replaceState(null, "", window.location.pathname);
+    }
     const { error } = await supabase.auth.updateUser({ password });
     if (error) {
       setError(error.message);
@@ -125,10 +177,36 @@ export function AuthWelcomePage() {
               This link has expired
             </h1>
             <p className="text-sm" style={{ color: "var(--ctp-subtext0)" }}>
-              Invite and reset links only work once. Ask your admin to send a
-              new invite, or use “Forgot password” on the sign-in page.
+              Each link works once, and only the newest ClassLab email works.
+              Get a fresh one here:
             </p>
-            <button onClick={() => navigate("/")} className="btn-primary w-full">
+            {resend === "sent" ? (
+              <p className="text-sm" style={{ color: "var(--ctp-text)" }}>
+                If <strong>{resendEmail}</strong> has a ClassLab invite, a new link is on
+                its way. Open the newest ClassLab email and use that link.
+              </p>
+            ) : (
+              <form onSubmit={sendNewLink} className="space-y-3 text-left">
+                <input
+                  type="email"
+                  required
+                  autoFocus
+                  className="input"
+                  placeholder="you@school.com"
+                  value={resendEmail}
+                  onChange={(e) => setResendEmail(e.target.value)}
+                />
+                {resendError && <div className="text-sm" style={{ color: "var(--ctp-red)" }}>{resendError}</div>}
+                <button type="submit" className="btn-primary w-full" disabled={resend === "sending" || !resendEmail}>
+                  {resend === "sending" ? "Sending…" : "Email me a new link"}
+                </button>
+              </form>
+            )}
+            <button
+              onClick={() => navigate("/")}
+              className="text-sm font-medium hover:underline"
+              style={{ color: "var(--ctp-blue)" }}
+            >
               Go to sign in
             </button>
           </div>

@@ -1,0 +1,4334 @@
+{
+  "scenes": {
+    "doodle-ref-l2-paper-teaching-cards-0": {
+      "title": "Ready to make paper cards?",
+      "body": "Put the screen aside. Find paper, a pencil and a partner.",
+      "cards": [
+        {
+          "kind": "paper",
+          "label": "Paper"
+        },
+        {
+          "kind": "pencil",
+          "label": "Draw"
+        },
+        {
+          "kind": "people",
+          "label": "Partner"
+        }
+      ]
+    },
+    "doodle-ref-l2-paper-teaching-cards-1": {
+      "title": "Make two picture–name pairs",
+      "body": "Draw one circle and one triangle. Your partner adds the names.",
+      "cards": [
+        {
+          "kind": "circle",
+          "label": "Circle"
+        },
+        {
+          "kind": "triangle",
+          "label": "Triangle"
+        }
+      ]
+    },
+    "doodle-ref-l2-paper-teaching-cards-2": {
+      "title": "Swap jobs. Check together.",
+      "body": "Does each name fit? Tell your partner why. Work alone? Ask an adult to check.",
+      "cards": [
+        {
+          "kind": "check",
+          "label": "Check"
+        },
+        {
+          "kind": "people",
+          "label": "Explain"
+        }
+      ]
+    },
+    "doodle-ref-l2-repair-a-label-0": {
+      "title": "A practice card has the wrong name",
+      "body": "The drawing has three corners. Its name says Circle.",
+      "cards": [
+        {
+          "kind": "triangle",
+          "label": "Circle ✕"
+        }
+      ]
+    },
+    "doodle-ref-l2-repair-a-label-1": {
+      "title": "Fix the name, not the shape",
+      "body": "Keep the drawing. Replace Circle with Triangle.",
+      "cards": [
+        {
+          "kind": "triangle",
+          "label": "Circle → Triangle"
+        }
+      ]
+    },
+    "doodle-ref-l2-repair-a-label-2": {
+      "title": "Check your repair",
+      "body": "Count three corners. Now the picture and name belong together.",
+      "cards": [
+        {
+          "kind": "triangle",
+          "label": "Triangle"
+        },
+        {
+          "kind": "check",
+          "label": "Check"
+        }
+      ]
+    },
+    "doodle-ref-l2-draw-teaching-cards-0": {
+      "title": "Build your teaching collection",
+      "body": "Today we will use four pictures for each name.",
+      "cards": [
+        {
+          "kind": "circle",
+          "label": "Circle"
+        },
+        {
+          "kind": "triangle",
+          "label": "Triangle"
+        }
+      ]
+    },
+    "doodle-ref-l2-draw-teaching-cards-1": {
+      "title": "Same name. Different drawings.",
+      "body": "Your circles need not look exactly alike. Keep each drawing clear.",
+      "cards": [
+        {
+          "kind": "circle",
+          "label": "Round"
+        },
+        {
+          "kind": "wobbly",
+          "label": "Wobbly circle"
+        }
+      ]
+    },
+    "doodle-ref-l2-draw-teaching-cards-2": {
+      "title": "Draw. Name. Check.",
+      "body": "Look at the picture before you choose its tray.",
+      "cards": [
+        {
+          "kind": "pencil",
+          "label": "Draw"
+        },
+        {
+          "kind": "tag",
+          "label": "Name"
+        },
+        {
+          "kind": "check",
+          "label": "Check"
+        }
+      ]
+    },
+    "doodle-ref-l2-draw-teaching-cards-3": {
+      "title": "Your first cards still count",
+      "body": "Keep your first pair. Add enough to fill both trays.",
+      "cards": [
+        {
+          "kind": "paper",
+          "label": "4 circles"
+        },
+        {
+          "kind": "paper",
+          "label": "4 triangles"
+        }
+      ]
+    },
+    "doodle-ref-l2-look-at-your-trays-0": {
+      "title": "Full does not always mean correct",
+      "body": "A triangle in Circle teaches the wrong name.",
+      "cards": [
+        {
+          "kind": "triangle",
+          "label": "Circle ✕"
+        },
+        {
+          "kind": "triangle",
+          "label": "Triangle"
+        }
+      ]
+    },
+    "doodle-ref-l2-look-at-your-trays-1": {
+      "title": "Look at every card",
+      "body": "If a name is wrong, move the card. Take out an unclear drawing.",
+      "cards": [
+        {
+          "kind": "search",
+          "label": "Inspect"
+        },
+        {
+          "kind": "swap",
+          "label": "Move"
+        },
+        {
+          "kind": "pencil",
+          "label": "Replace"
+        }
+      ]
+    },
+    "doodle-ref-l2-look-at-your-trays-2": {
+      "title": "Check both trays",
+      "body": "Confirm Circle, then Triangle. Changed a tray? Check it again.",
+      "cards": [
+        {
+          "kind": "circle",
+          "label": "Circle"
+        },
+        {
+          "kind": "triangle",
+          "label": "Triangle"
+        },
+        {
+          "kind": "check",
+          "label": "Check"
+        }
+      ]
+    },
+    "doodle-ref-l2-teach-it-0": {
+      "title": "Saving is not teaching",
+      "body": "The trays hold your cards. Teach makes this AI use them.",
+      "cards": [
+        {
+          "kind": "paper",
+          "label": "Saved cards"
+        },
+        {
+          "kind": "machine",
+          "label": "Teach"
+        }
+      ]
+    },
+    "doodle-ref-l2-teach-it-1": {
+      "title": "Pictures travel with their names",
+      "body": "The AI needs both parts when you press Teach.",
+      "cards": [
+        {
+          "kind": "circle",
+          "label": "Circle"
+        },
+        {
+          "kind": "triangle",
+          "label": "Triangle"
+        },
+        {
+          "kind": "machine",
+          "label": "Teach"
+        }
+      ]
+    },
+    "doodle-ref-l2-teach-it-2": {
+      "title": "Watch your examples become its collection",
+      "body": "The teaching animation shows which pictures the AI receives.",
+      "cards": [
+        {
+          "kind": "paper",
+          "label": "Teaching examples"
+        },
+        {
+          "kind": "arrow",
+          "label": "→"
+        },
+        {
+          "kind": "machine",
+          "label": "Teach"
+        }
+      ]
+    },
+    "doodle-ref-l2-teach-it-3": {
+      "title": "Ready to teach?",
+      "body": "Open Studio. Check the collection, then press Teach.",
+      "cards": [
+        {
+          "kind": "check",
+          "label": "Check"
+        },
+        {
+          "kind": "machine",
+          "label": "Teach"
+        }
+      ]
+    },
+    "doodle-ref-l2-first-guesses-0": {
+      "title": "Can it name a new drawing?",
+      "body": "Use the test pad. Keep these drawings out of the teaching trays.",
+      "cards": [
+        {
+          "kind": "pencil",
+          "label": "Draw"
+        },
+        {
+          "kind": "search",
+          "label": "Test"
+        }
+      ]
+    },
+    "doodle-ref-l2-first-guesses-1": {
+      "title": "Two jobs for the tester",
+      "body": "Draw a new shape. Tell us its name before asking the AI.",
+      "cards": [
+        {
+          "kind": "circle",
+          "label": "Circle"
+        },
+        {
+          "kind": "triangle",
+          "label": "Triangle"
+        }
+      ]
+    },
+    "doodle-ref-l2-first-guesses-2": {
+      "title": "Check what really happened",
+      "body": "Compare the AI’s answer with your drawing. A mismatch is a useful clue.",
+      "cards": [
+        {
+          "kind": "triangle",
+          "label": "Drawing"
+        },
+        {
+          "kind": "circle",
+          "label": "AI answer"
+        },
+        {
+          "kind": "different",
+          "label": "Does not match"
+        }
+      ]
+    },
+    "doodle-ref-l2-my-first-evidence-0": {
+      "title": "Your booth has its first results",
+      "body": "Each record keeps a drawing, an AI answer and your check.",
+      "cards": [
+        {
+          "kind": "pencil",
+          "label": "Draw"
+        },
+        {
+          "kind": "machine",
+          "label": "Answer"
+        },
+        {
+          "kind": "check",
+          "label": "Check"
+        }
+      ]
+    },
+    "doodle-ref-l2-my-first-evidence-1": {
+      "title": "Explain one result",
+      "body": "Choose a real drawing in Studio. Was it used to teach, or to test?",
+      "cards": [
+        {
+          "kind": "paper",
+          "label": "Teaching tray"
+        },
+        {
+          "kind": "search",
+          "label": "Test"
+        }
+      ]
+    },
+    "doodle-ref-l2-reflect": {
+      "title": "How can I teach my AI to name my drawings?",
+      "body": "Tell someone what you did. Use one of your real results.",
+      "cards": [
+        {
+          "kind": "people",
+          "label": "Explain"
+        },
+        {
+          "kind": "paper",
+          "label": "Your results"
+        }
+      ]
+    },
+    "doodle-ref-l2-recap": {
+      "title": "Look what you can do now!",
+      "body": "Show someone an example of each skill.",
+      "cards": [
+        {
+          "kind": "pencil",
+          "label": "I made picture–name pairs"
+        },
+        {
+          "kind": "machine",
+          "label": "I taught from my collection"
+        },
+        {
+          "kind": "check",
+          "label": "I checked new guesses"
+        }
+      ]
+    },
+    "doodle-ref-l3-new-or-seen-0": {
+      "title": "A visitor brings a fresh drawing",
+      "body": "A teaching picture shows what the AI learned. A fresh test asks what else it can do.",
+      "cards": [
+        {
+          "kind": "paper",
+          "label": "Teaching card"
+        },
+        {
+          "kind": "pencil",
+          "label": "Draw"
+        }
+      ]
+    },
+    "doodle-ref-l3-new-or-seen-1": {
+      "title": "Keep teaching and testing separate",
+      "body": "Pressing Guess does not add the drawing to the teaching collection.",
+      "cards": [
+        {
+          "kind": "machine",
+          "label": "Teach"
+        },
+        {
+          "kind": "search",
+          "label": "Test"
+        }
+      ]
+    },
+    "doodle-ref-l3-paper-test-partners-0": {
+      "title": "Find a drawing partner",
+      "body": "You need paper, a pencil and a partner or adult.",
+      "cards": [
+        {
+          "kind": "paper",
+          "label": "Paper"
+        },
+        {
+          "kind": "pencil",
+          "label": "Draw"
+        },
+        {
+          "kind": "people",
+          "label": "Partner"
+        }
+      ]
+    },
+    "doodle-ref-l3-paper-test-partners-1": {
+      "title": "Make a fresh shape",
+      "body": "Keep your drawing hidden. Swap it for your partner’s new drawing.",
+      "cards": [
+        {
+          "kind": "paper",
+          "label": "New picture"
+        },
+        {
+          "kind": "swap",
+          "label": "Swap"
+        }
+      ]
+    },
+    "doodle-ref-l3-paper-test-partners-2": {
+      "title": "Name it. Check together.",
+      "body": "Name your partner’s shape. Ask what they drew. Compare the two names. An adult can be your partner.",
+      "cards": [
+        {
+          "kind": "tag",
+          "label": "Their answer"
+        },
+        {
+          "kind": "check",
+          "label": "Check"
+        }
+      ]
+    },
+    "doodle-ref-l3-fair-test-plan-0": {
+      "title": "A good test starts with a question",
+      "body": "Testers pick one thing they want to find out.",
+      "cards": [
+        {
+          "kind": "question",
+          "label": "A question"
+        },
+        {
+          "kind": "search",
+          "label": "A test"
+        }
+      ]
+    },
+    "doodle-ref-l3-fair-test-plan-1": {
+      "title": "Three questions to choose from",
+      "body": "Tiny circles, coloured-in circles, or triangles with a gap.",
+      "cards": [
+        {
+          "kind": "tiny",
+          "label": "Tiny"
+        },
+        {
+          "kind": "filled",
+          "label": "Coloured in"
+        },
+        {
+          "kind": "gap",
+          "label": "A gap"
+        }
+      ]
+    },
+    "doodle-ref-l3-fair-test-plan-2": {
+      "title": "Keep the same AI",
+      "body": "Do not press Teach between tests. We are checking one AI.",
+      "cards": [
+        {
+          "kind": "machine",
+          "label": "Same AI"
+        },
+        {
+          "kind": "search",
+          "label": "4 tests"
+        }
+      ]
+    },
+    "doodle-ref-l3-fair-test-plan-3": {
+      "title": "Pick your question",
+      "body": "In Studio, tap the question you want to test.",
+      "cards": [
+        {
+          "kind": "question",
+          "label": "Your question"
+        },
+        {
+          "kind": "pencil",
+          "label": "Draw"
+        }
+      ]
+    },
+    "doodle-ref-l3-repair-test-plan-0": {
+      "title": "Spot the problem in this practice plan",
+      "body": "A tester picked the exact saved teaching card as a new test.",
+      "cards": [
+        {
+          "kind": "paper",
+          "label": "Teaching card"
+        },
+        {
+          "kind": "search",
+          "label": "New test?"
+        }
+      ]
+    },
+    "doodle-ref-l3-repair-test-plan-1": {
+      "title": "Replace that test picture",
+      "body": "Draw a fresh picture. Keep the AI unchanged.",
+      "cards": [
+        {
+          "kind": "pencil",
+          "label": "Draw"
+        },
+        {
+          "kind": "machine",
+          "label": "Same AI"
+        }
+      ]
+    },
+    "doodle-ref-l3-repair-test-plan-2": {
+      "title": "Check the repaired plan",
+      "body": "New picture, same AI. Now we can investigate a new example.",
+      "cards": [
+        {
+          "kind": "paper",
+          "label": "Fresh picture"
+        },
+        {
+          "kind": "search",
+          "label": "Test"
+        }
+      ]
+    },
+    "doodle-ref-l3-read-a-test-record-0": {
+      "title": "Keep three parts of each try",
+      "body": "Save the picture, the AI answer and your check.",
+      "cards": [
+        {
+          "kind": "pencil",
+          "label": "Draw"
+        },
+        {
+          "kind": "machine",
+          "label": "Answer"
+        },
+        {
+          "kind": "check",
+          "label": "Check"
+        }
+      ]
+    },
+    "doodle-ref-l3-read-a-test-record-1": {
+      "title": "Here is a practice mismatch",
+      "body": "The drawing is Triangle. The AI answered Circle.",
+      "cards": [
+        {
+          "kind": "triangle",
+          "label": "Triangle"
+        },
+        {
+          "kind": "circle",
+          "label": "AI said Circle"
+        }
+      ]
+    },
+    "doodle-ref-l3-read-a-test-record-2": {
+      "title": "Keep the answer it actually gave",
+      "body": "Mark the mismatch. Do not change the AI answer to make it look right.",
+      "cards": [
+        {
+          "kind": "circle",
+          "label": "Keep Circle"
+        },
+        {
+          "kind": "different",
+          "label": "Mark mismatch"
+        }
+      ]
+    },
+    "doodle-ref-l3-read-a-test-record-3": {
+      "title": "Finish a practice record",
+      "body": "Use the picture and answer to choose the missing check.",
+      "cards": [
+        {
+          "kind": "triangle",
+          "label": "Triangle"
+        },
+        {
+          "kind": "circle",
+          "label": "AI answer"
+        },
+        {
+          "kind": "question",
+          "label": "Your check"
+        }
+      ]
+    },
+    "doodle-ref-l3-four-fair-tries-0": {
+      "title": "Two by you, two handed over",
+      "body": "Draw two tests. Then a partner draws two you have not seen.",
+      "cards": [
+        {
+          "kind": "pencil",
+          "label": "You draw 2"
+        },
+        {
+          "kind": "people",
+          "label": "Partner draws 2"
+        },
+        {
+          "kind": "paper",
+          "label": "4 tests"
+        }
+      ]
+    },
+    "doodle-ref-l3-four-fair-tries-1": {
+      "title": "Check every guess",
+      "body": "Tell us what you drew. Compare that name with the answer.",
+      "cards": [
+        {
+          "kind": "tag",
+          "label": "Your name"
+        },
+        {
+          "kind": "machine",
+          "label": "AI answer"
+        }
+      ]
+    },
+    "doodle-ref-l3-four-fair-tries-2": {
+      "title": "Keep surprises too",
+      "body": "A mismatch is worth keeping. The Tricky List holds clues for later.",
+      "cards": [
+        {
+          "kind": "different",
+          "label": "Mismatch"
+        },
+        {
+          "kind": "search",
+          "label": "Clue"
+        }
+      ]
+    },
+    "doodle-ref-l3-what-happened-0": {
+      "title": "Read the whole row",
+      "body": "Count matches and mismatches. Do not hide a result.",
+      "cards": [
+        {
+          "kind": "check",
+          "label": "Match"
+        },
+        {
+          "kind": "different",
+          "label": "Mismatch"
+        },
+        {
+          "kind": "question",
+          "label": "Unclear"
+        }
+      ]
+    },
+    "doodle-ref-l3-what-happened-1": {
+      "title": "Say only what the tests show",
+      "body": "Four matches means these four matched. It does not mean every drawing will.",
+      "cards": [
+        {
+          "kind": "paper",
+          "label": "These tests"
+        },
+        {
+          "kind": "search",
+          "label": "More to explore"
+        }
+      ]
+    },
+    "doodle-ref-l3-what-happened-2": {
+      "title": "Make a sentence from your results",
+      "body": "Open Studio and read your real test row.",
+      "cards": [
+        {
+          "kind": "paper",
+          "label": "Your records"
+        },
+        {
+          "kind": "people",
+          "label": "Explain"
+        }
+      ]
+    },
+    "doodle-ref-l3-choose-next-test-0": {
+      "title": "What would you test next?",
+      "body": "Look at your drawings. Choose a different kind worth investigating.",
+      "cards": [
+        {
+          "kind": "question",
+          "label": "A new question"
+        },
+        {
+          "kind": "search",
+          "label": "A new test"
+        }
+      ]
+    },
+    "doodle-ref-l3-choose-next-test-1": {
+      "title": "Give a reason",
+      "body": "A different direction could reveal something new. We do not know the answer yet.",
+      "cards": [
+        {
+          "kind": "down",
+          "label": "New direction"
+        },
+        {
+          "kind": "question",
+          "label": "Unknown answer"
+        }
+      ]
+    },
+    "doodle-ref-l3-choose-next-test-2": {
+      "title": "Share your next question",
+      "body": "Choose a new drawing and explain what you want to find out.",
+      "cards": [
+        {
+          "kind": "pencil",
+          "label": "Draw"
+        },
+        {
+          "kind": "search",
+          "label": "Investigate"
+        }
+      ]
+    },
+    "doodle-ref-l3-reflect": {
+      "title": "How can I find out what my AI can do with new drawings?",
+      "body": "Tell someone what you did. Use one of your real results.",
+      "cards": [
+        {
+          "kind": "people",
+          "label": "Explain"
+        },
+        {
+          "kind": "paper",
+          "label": "Your results"
+        }
+      ]
+    },
+    "doodle-ref-l3-recap": {
+      "title": "Look what you can do now!",
+      "body": "Show someone an example of each skill.",
+      "cards": [
+        {
+          "kind": "question",
+          "label": "I picked a question"
+        },
+        {
+          "kind": "people",
+          "label": "I checked a partner's drawing"
+        },
+        {
+          "kind": "paper",
+          "label": "I said what my tries show"
+        }
+      ]
+    },
+    "doodle-ref-l4-same-shape-new-way-0": {
+      "title": "Three corners in every direction",
+      "body": "Turning a triangle does not change its name.",
+      "cards": [
+        {
+          "kind": "triangle",
+          "label": "Triangle"
+        },
+        {
+          "kind": "down",
+          "label": "Triangle"
+        },
+        {
+          "kind": "right",
+          "label": "Triangle"
+        }
+      ]
+    },
+    "doodle-ref-l4-same-shape-new-way-1": {
+      "title": "The name and the guess are different questions",
+      "body": "We know this is Triangle. We must test to learn the AI’s answer.",
+      "cards": [
+        {
+          "kind": "down",
+          "label": "Triangle"
+        },
+        {
+          "kind": "machine",
+          "label": "?"
+        }
+      ]
+    },
+    "doodle-ref-l4-paper-turning-shapes-0": {
+      "title": "Make a paper triangle",
+      "body": "Use paper and a pencil. Ask an adult for help cutting.",
+      "cards": [
+        {
+          "kind": "paper",
+          "label": "Paper"
+        },
+        {
+          "kind": "pencil",
+          "label": "Draw"
+        }
+      ]
+    },
+    "doodle-ref-l4-paper-turning-shapes-1": {
+      "title": "Turn the same triangle",
+      "body": "Point it up, sideways, then down. Count its corners each time.",
+      "cards": [
+        {
+          "kind": "triangle",
+          "label": "Triangle"
+        },
+        {
+          "kind": "right",
+          "label": "Triangle"
+        },
+        {
+          "kind": "down",
+          "label": "Triangle"
+        }
+      ]
+    },
+    "doodle-ref-l4-paper-turning-shapes-2": {
+      "title": "What changed? What stayed?",
+      "body": "Its direction changed. Its three corners stayed. Explain to a partner or adult.",
+      "cards": [
+        {
+          "kind": "swap",
+          "label": "Direction"
+        },
+        {
+          "kind": "triangle",
+          "label": "Three corners"
+        }
+      ]
+    },
+    "doodle-ref-l4-spot-the-triangles-0": {
+      "title": "Look at corners, not direction",
+      "body": "A triangle is a closed shape with three straight sides.",
+      "cards": [
+        {
+          "kind": "triangle",
+          "label": "Triangle"
+        },
+        {
+          "kind": "down",
+          "label": "Triangle"
+        }
+      ]
+    },
+    "doodle-ref-l4-spot-the-triangles-1": {
+      "title": "A circle has no corners",
+      "body": "Turning the page cannot give a circle three corners.",
+      "cards": [
+        {
+          "kind": "circle",
+          "label": "Circle"
+        },
+        {
+          "kind": "right",
+          "label": "Triangle"
+        }
+      ]
+    },
+    "doodle-ref-l4-spot-the-triangles-2": {
+      "title": "Many directions. One shape name.",
+      "body": "These are all triangles. The AI may answer differently.",
+      "cards": [
+        {
+          "kind": "triangle",
+          "label": "Triangle"
+        },
+        {
+          "kind": "down",
+          "label": "Triangle"
+        },
+        {
+          "kind": "right",
+          "label": "Triangle"
+        }
+      ]
+    },
+    "doodle-ref-l4-spot-the-triangles-3": {
+      "title": "Find the triangles in Studio",
+      "body": "Check each picture. Choose every triangle, whichever way it points.",
+      "cards": [
+        {
+          "kind": "check",
+          "label": "Check"
+        },
+        {
+          "kind": "triangle",
+          "label": "Triangle"
+        }
+      ]
+    },
+    "doodle-ref-l4-make-a-trick-plan-0": {
+      "title": "Peek at the teaching examples",
+      "body": "Look for directions already in the real teaching collection.",
+      "cards": [
+        {
+          "kind": "search",
+          "label": "Inspect"
+        },
+        {
+          "kind": "paper",
+          "label": "Teaching cards"
+        }
+      ]
+    },
+    "doodle-ref-l4-make-a-trick-plan-1": {
+      "title": "Choose a challenge",
+      "body": "Choose a triangle direction to watch closely. The visitor will test both directions.",
+      "cards": [
+        {
+          "kind": "down",
+          "label": "Turned triangle"
+        },
+        {
+          "kind": "question",
+          "label": "What will happen?"
+        }
+      ]
+    },
+    "doodle-ref-l4-make-a-trick-plan-2": {
+      "title": "Predict without pretending to know",
+      "body": "Your prediction is an idea. Only the test shows the AI’s answer.",
+      "cards": [
+        {
+          "kind": "question",
+          "label": "Predict"
+        },
+        {
+          "kind": "search",
+          "label": "Test"
+        }
+      ]
+    },
+    "doodle-ref-l4-make-a-trick-plan-3": {
+      "title": "Make your choice",
+      "body": "Open Studio. Inspect the collection and explain your challenge.",
+      "cards": [
+        {
+          "kind": "paper",
+          "label": "Collection"
+        },
+        {
+          "kind": "people",
+          "label": "Reason"
+        }
+      ]
+    },
+    "doodle-ref-l4-trick-cards-0": {
+      "title": "The visitor has three triangle cards",
+      "body": "Their directions and widths differ. Their names stay Triangle.",
+      "cards": [
+        {
+          "kind": "down",
+          "label": "Points down"
+        },
+        {
+          "kind": "right",
+          "label": "Points sideways"
+        },
+        {
+          "kind": "tall",
+          "label": "Tall and thin"
+        }
+      ]
+    },
+    "doodle-ref-l4-trick-cards-1": {
+      "title": "Predict. Test. Check.",
+      "body": "A correct AI answer is a useful result too.",
+      "cards": [
+        {
+          "kind": "question",
+          "label": "Predict"
+        },
+        {
+          "kind": "search",
+          "label": "Test"
+        },
+        {
+          "kind": "check",
+          "label": "Check"
+        }
+      ]
+    },
+    "doodle-ref-l4-trick-cards-2": {
+      "title": "Keep the actual results",
+      "body": "Nothing has to fool your AI. Save the results either way.",
+      "cards": [
+        {
+          "kind": "check",
+          "label": "Matched"
+        },
+        {
+          "kind": "different",
+          "label": "Did not match"
+        }
+      ]
+    },
+    "doodle-ref-l4-draw-tricks-0": {
+      "title": "Draw a triangle pointing down",
+      "body": "First draw a downward triangle. Then try another direction.",
+      "cards": [
+        {
+          "kind": "down",
+          "label": "Triangle"
+        },
+        {
+          "kind": "right",
+          "label": "Triangle"
+        }
+      ]
+    },
+    "doodle-ref-l4-draw-tricks-1": {
+      "title": "You check the direction",
+      "body": "Before Guess, compare your drawing with the direction picture.",
+      "cards": [
+        {
+          "kind": "search",
+          "label": "Look"
+        },
+        {
+          "kind": "down",
+          "label": "Triangle"
+        }
+      ]
+    },
+    "doodle-ref-l4-draw-tricks-2": {
+      "title": "A guess cannot change a shape",
+      "body": "If the AI says Circle, your triangle still has three corners.",
+      "cards": [
+        {
+          "kind": "down",
+          "label": "Triangle"
+        },
+        {
+          "kind": "circle",
+          "label": "Possible AI answer"
+        }
+      ]
+    },
+    "doodle-ref-l4-repair-the-notebook-0": {
+      "title": "A practice notebook makes a big claim",
+      "body": "It says “Every triangle fails.” But one triangle matched.",
+      "cards": [
+        {
+          "kind": "triangle",
+          "label": "Matched ✓"
+        },
+        {
+          "kind": "down",
+          "label": "Did not match"
+        }
+      ]
+    },
+    "doodle-ref-l4-repair-the-notebook-1": {
+      "title": "One match challenges that claim",
+      "body": "“Every” means all. One matching triangle shows that this claim is wrong.",
+      "cards": [
+        {
+          "kind": "triangle",
+          "label": "A match"
+        },
+        {
+          "kind": "different",
+          "label": "Not every"
+        }
+      ]
+    },
+    "doodle-ref-l4-repair-the-notebook-2": {
+      "title": "Repair the sentence",
+      "body": "Say “One answer matched; one did not.” Keep both records.",
+      "cards": [
+        {
+          "kind": "paper",
+          "label": "Keep both"
+        },
+        {
+          "kind": "tag",
+          "label": "Use results"
+        }
+      ]
+    },
+    "doodle-ref-l4-repair-the-notebook-3": {
+      "title": "Check your new claim",
+      "body": "Does the sentence fit every row you can see?",
+      "cards": [
+        {
+          "kind": "search",
+          "label": "Read rows"
+        },
+        {
+          "kind": "check",
+          "label": "Check"
+        }
+      ]
+    },
+    "doodle-ref-l4-why-fooled-0": {
+      "title": "Look for a clue, not a promise",
+      "body": "Compare a test drawing with the teaching collection.",
+      "cards": [
+        {
+          "kind": "search",
+          "label": "Test drawing"
+        },
+        {
+          "kind": "paper",
+          "label": "Teaching examples"
+        }
+      ]
+    },
+    "doodle-ref-l4-why-fooled-1": {
+      "title": "A missing kind might help explain it",
+      "body": "A missing kind might be a clue. Add examples, teach, then test to find out.",
+      "cards": [
+        {
+          "kind": "down",
+          "label": "Triangle"
+        },
+        {
+          "kind": "question",
+          "label": "Possible clue"
+        }
+      ]
+    },
+    "doodle-ref-l4-why-fooled-2": {
+      "title": "Choose results for your next question",
+      "body": "All matched? Keep a successful result and ask about another kind.",
+      "cards": [
+        {
+          "kind": "paper",
+          "label": "Real result"
+        },
+        {
+          "kind": "question",
+          "label": "Next question"
+        }
+      ]
+    },
+    "doodle-ref-l4-reflect": {
+      "title": "Can a triangle look different and still have the same name?",
+      "body": "Tell someone what you did. Use one of your real results.",
+      "cards": [
+        {
+          "kind": "people",
+          "label": "Explain"
+        },
+        {
+          "kind": "paper",
+          "label": "Your results"
+        }
+      ]
+    },
+    "doodle-ref-l4-recap": {
+      "title": "Look what you can do now!",
+      "body": "Show someone an example of each skill.",
+      "cards": [
+        {
+          "kind": "down",
+          "label": "I recognised turned triangles"
+        },
+        {
+          "kind": "search",
+          "label": "I tested a prediction"
+        },
+        {
+          "kind": "paper",
+          "label": "I kept honest clues"
+        }
+      ]
+    },
+    "doodle-ref-l5-before-0": {
+      "title": "Keep a real before row",
+      "body": "Before changing anything, test and save the current answers.",
+      "cards": [
+        {
+          "kind": "machine",
+          "label": "Current AI"
+        },
+        {
+          "kind": "search",
+          "label": "Test"
+        },
+        {
+          "kind": "paper",
+          "label": "Before"
+        }
+      ]
+    },
+    "doodle-ref-l5-before-1": {
+      "title": "Save the same pictures for later",
+      "body": "Include a triangle challenge and a circle check. Both stay out of the teaching trays.",
+      "cards": [
+        {
+          "kind": "down",
+          "label": "Triangle"
+        },
+        {
+          "kind": "circle",
+          "label": "Circle"
+        }
+      ]
+    },
+    "doodle-ref-l5-before-2": {
+      "title": "What if both answers match?",
+      "body": "Keep both matches. After teaching, check whether they still match.",
+      "cards": [
+        {
+          "kind": "circle",
+          "label": "Matched ✓"
+        },
+        {
+          "kind": "down",
+          "label": "Matched ✓"
+        }
+      ]
+    },
+    "doodle-ref-l5-inspect-the-clue-0": {
+      "title": "Compare tests with teaching pictures",
+      "body": "Look for a kind the teaching collection could use.",
+      "cards": [
+        {
+          "kind": "search",
+          "label": "Test pictures"
+        },
+        {
+          "kind": "paper",
+          "label": "Teaching cards"
+        }
+      ]
+    },
+    "doodle-ref-l5-inspect-the-clue-1": {
+      "title": "Try a useful new kind",
+      "body": "A downward triangle still needs the name Triangle.",
+      "cards": [
+        {
+          "kind": "down",
+          "label": "Triangle"
+        },
+        {
+          "kind": "tag",
+          "label": "Triangle"
+        }
+      ]
+    },
+    "doodle-ref-l5-inspect-the-clue-2": {
+      "title": "More copies are not a new kind",
+      "body": "Another upright copy may not help with a different direction.",
+      "cards": [
+        {
+          "kind": "triangle",
+          "label": "Triangle"
+        },
+        {
+          "kind": "down",
+          "label": "Triangle"
+        }
+      ]
+    },
+    "doodle-ref-l5-inspect-the-clue-3": {
+      "title": "Make a testable idea",
+      "body": "“Teaching downward triangles might help.” We will check, not promise.",
+      "cards": [
+        {
+          "kind": "down",
+          "label": "Triangle"
+        },
+        {
+          "kind": "question",
+          "label": "Might help"
+        }
+      ]
+    },
+    "doodle-ref-l5-paper-example-detectives-0": {
+      "title": "Paper example detectives",
+      "body": "Draw several upright triangles. Keep one downward test picture separate.",
+      "cards": [
+        {
+          "kind": "triangle",
+          "label": "Triangle"
+        },
+        {
+          "kind": "down",
+          "label": "Triangle"
+        }
+      ]
+    },
+    "doodle-ref-l5-paper-example-detectives-1": {
+      "title": "Add a different teaching picture",
+      "body": "Draw another downward triangle. Name it Triangle. Do not copy the saved test.",
+      "cards": [
+        {
+          "kind": "pencil",
+          "label": "Draw"
+        },
+        {
+          "kind": "tag",
+          "label": "Triangle"
+        }
+      ]
+    },
+    "doodle-ref-l5-paper-example-detectives-2": {
+      "title": "Keep two separate piles",
+      "body": "Teaching pictures in one pile. Saved tests in another. Explain to a partner or adult.",
+      "cards": [
+        {
+          "kind": "paper",
+          "label": "Teach"
+        },
+        {
+          "kind": "search",
+          "label": "Test"
+        }
+      ]
+    },
+    "doodle-ref-l5-plan-one-change-0": {
+      "title": "Plan the investigation",
+      "body": "Add useful examples. Teach. Test the same pictures. Compare.",
+      "cards": [
+        {
+          "kind": "paper",
+          "label": "Add examples"
+        },
+        {
+          "kind": "machine",
+          "label": "Teach"
+        },
+        {
+          "kind": "search",
+          "label": "Test"
+        },
+        {
+          "kind": "different",
+          "label": "Compare"
+        }
+      ]
+    },
+    "doodle-ref-l5-plan-one-change-1": {
+      "title": "Keep test pictures out of teaching",
+      "body": "Otherwise we would be testing a picture used to teach.",
+      "cards": [
+        {
+          "kind": "paper",
+          "label": "Teaching"
+        },
+        {
+          "kind": "search",
+          "label": "Saved tests"
+        }
+      ]
+    },
+    "doodle-ref-l5-plan-one-change-2": {
+      "title": "Keep a circle check too",
+      "body": "A change might help triangles but hurt another result.",
+      "cards": [
+        {
+          "kind": "circle",
+          "label": "Circle"
+        },
+        {
+          "kind": "question",
+          "label": "Still matches?"
+        }
+      ]
+    },
+    "doodle-ref-l5-plan-one-change-3": {
+      "title": "Put your repair plan in order",
+      "body": "Build the four actions in Studio before changing the AI.",
+      "cards": [
+        {
+          "kind": "paper",
+          "label": "Plan"
+        },
+        {
+          "kind": "check",
+          "label": "Check"
+        }
+      ]
+    },
+    "doodle-ref-l5-teach-a-new-kind-0": {
+      "title": "Add two downward triangles",
+      "body": "Use Concy’s new cards, or draw your own clear examples.",
+      "cards": [
+        {
+          "kind": "down",
+          "label": "Triangle"
+        },
+        {
+          "kind": "down",
+          "label": "Triangle"
+        }
+      ]
+    },
+    "doodle-ref-l5-teach-a-new-kind-1": {
+      "title": "Name each one Triangle",
+      "body": "Direction changes. The correct shape name stays the same.",
+      "cards": [
+        {
+          "kind": "down",
+          "label": "Triangle"
+        },
+        {
+          "kind": "tag",
+          "label": "Triangle"
+        }
+      ]
+    },
+    "doodle-ref-l5-teach-a-new-kind-2": {
+      "title": "Check your own drawing",
+      "body": "If it points up, take it back and try again.",
+      "cards": [
+        {
+          "kind": "triangle",
+          "label": "Triangle"
+        },
+        {
+          "kind": "swap",
+          "label": "Turn down"
+        },
+        {
+          "kind": "down",
+          "label": "Triangle"
+        }
+      ]
+    },
+    "doodle-ref-l5-teach-a-new-kind-3": {
+      "title": "Save now. Teach next.",
+      "body": "New cards alone do not update the AI.",
+      "cards": [
+        {
+          "kind": "paper",
+          "label": "New cards"
+        },
+        {
+          "kind": "machine",
+          "label": "Not updated yet"
+        }
+      ]
+    },
+    "doodle-ref-l5-repair-the-missing-teach-0": {
+      "title": "This practice plan missed something",
+      "body": "New examples were added. Then someone pressed Guess.",
+      "cards": [
+        {
+          "kind": "paper",
+          "label": "Add"
+        },
+        {
+          "kind": "question",
+          "label": "Missing action"
+        },
+        {
+          "kind": "search",
+          "label": "Test"
+        }
+      ]
+    },
+    "doodle-ref-l5-repair-the-missing-teach-1": {
+      "title": "The old AI is still answering",
+      "body": "Saving cards did not teach the new examples.",
+      "cards": [
+        {
+          "kind": "machine",
+          "label": "Old collection"
+        },
+        {
+          "kind": "paper",
+          "label": "New cards"
+        }
+      ]
+    },
+    "doodle-ref-l5-repair-the-missing-teach-2": {
+      "title": "Repair and check the order",
+      "body": "Put Teach after adding examples and before testing.",
+      "cards": [
+        {
+          "kind": "paper",
+          "label": "Add"
+        },
+        {
+          "kind": "machine",
+          "label": "Teach"
+        },
+        {
+          "kind": "search",
+          "label": "Test"
+        }
+      ]
+    },
+    "doodle-ref-l5-teach-again-0": {
+      "title": "Teach the changed collection",
+      "body": "The updated AI needs the old cards and the useful new kind.",
+      "cards": [
+        {
+          "kind": "triangle",
+          "label": "Triangle"
+        },
+        {
+          "kind": "down",
+          "label": "Triangle"
+        },
+        {
+          "kind": "machine",
+          "label": "Teach"
+        }
+      ]
+    },
+    "doodle-ref-l5-teach-again-1": {
+      "title": "Keep the before and after results",
+      "body": "Your before answers stay saved. Teach updates the AI from the changed collection.",
+      "cards": [
+        {
+          "kind": "paper",
+          "label": "Before stays"
+        },
+        {
+          "kind": "machine",
+          "label": "Updated AI"
+        }
+      ]
+    },
+    "doodle-ref-l5-teach-again-2": {
+      "title": "Ready for the same tests",
+      "body": "Press Teach in Studio. Then we can compare.",
+      "cards": [
+        {
+          "kind": "machine",
+          "label": "Teach"
+        },
+        {
+          "kind": "search",
+          "label": "Test"
+        }
+      ]
+    },
+    "doodle-ref-l5-after-0": {
+      "title": "Same pictures. Updated AI.",
+      "body": "Test the exact saved before pictures again.",
+      "cards": [
+        {
+          "kind": "paper",
+          "label": "Same pictures"
+        },
+        {
+          "kind": "machine",
+          "label": "Updated AI"
+        }
+      ]
+    },
+    "doodle-ref-l5-after-1": {
+      "title": "Compare each result honestly",
+      "body": "A mismatch becoming a match improved. A match becoming a mismatch got worse.",
+      "cards": [
+        {
+          "kind": "different",
+          "label": "Before ≠"
+        },
+        {
+          "kind": "check",
+          "label": "After ✓"
+        }
+      ]
+    },
+    "doodle-ref-l5-after-2": {
+      "title": "Every outcome tells us something",
+      "body": "Still tricky? Keep it. All matched before? Check they still do.",
+      "cards": [
+        {
+          "kind": "paper",
+          "label": "Keep results"
+        },
+        {
+          "kind": "question",
+          "label": "Keep investigating"
+        }
+      ]
+    },
+    "doodle-ref-l5-explain-the-change-0": {
+      "title": "Tell the investigation story",
+      "body": "What did you add? What changed in the saved results?",
+      "cards": [
+        {
+          "kind": "paper",
+          "label": "Added examples"
+        },
+        {
+          "kind": "search",
+          "label": "Compared results"
+        }
+      ]
+    },
+    "doodle-ref-l5-explain-the-change-1": {
+      "title": "One improvement is not a promise",
+      "body": "Say what changed, or stayed the same, for each drawing.",
+      "cards": [
+        {
+          "kind": "check",
+          "label": "This result"
+        },
+        {
+          "kind": "question",
+          "label": "Future tests"
+        }
+      ]
+    },
+    "doodle-ref-l5-explain-the-change-2": {
+      "title": "Share your real results",
+      "body": "Choose a comparison in Studio and explain it.",
+      "cards": [
+        {
+          "kind": "paper",
+          "label": "Before and after"
+        },
+        {
+          "kind": "people",
+          "label": "Explain"
+        }
+      ]
+    },
+    "doodle-ref-l5-reflect": {
+      "title": "Did our teaching change help on the same test drawings?",
+      "body": "Tell someone what you did. Use one of your real results.",
+      "cards": [
+        {
+          "kind": "people",
+          "label": "Explain"
+        },
+        {
+          "kind": "paper",
+          "label": "Your results"
+        }
+      ]
+    },
+    "doodle-ref-l5-recap": {
+      "title": "Look what you can do now!",
+      "body": "Show someone an example of each skill.",
+      "cards": [
+        {
+          "kind": "paper",
+          "label": "I kept the before row"
+        },
+        {
+          "kind": "machine",
+          "label": "I taught a new kind"
+        },
+        {
+          "kind": "search",
+          "label": "I compared the same tests"
+        }
+      ]
+    },
+    "doodle-ref-l6-names-matter-0": {
+      "title": "A teaching pair",
+      "body": "The AI uses the picture together with its saved name.",
+      "cards": [
+        {
+          "kind": "triangle",
+          "label": "Picture"
+        },
+        {
+          "kind": "tag",
+          "label": "Triangle"
+        }
+      ]
+    },
+    "doodle-ref-l6-names-matter-1": {
+      "title": "Same picture, wrong name",
+      "body": "Calling this triangle Circle can mislead the AI on similar pictures.",
+      "cards": [
+        {
+          "kind": "triangle",
+          "label": "Saved as Circle"
+        },
+        {
+          "kind": "machine",
+          "label": "AI"
+        }
+      ]
+    },
+    "doodle-ref-l6-names-matter-2": {
+      "title": "Check the name against the shape",
+      "body": "In Studio, find the wrong name and explain the repair.",
+      "cards": [
+        {
+          "kind": "search",
+          "label": "Look"
+        },
+        {
+          "kind": "tag",
+          "label": "Check the name"
+        }
+      ]
+    },
+    "doodle-ref-l6-wobbly-or-wrong-0": {
+      "title": "Look at the shape",
+      "body": "A slightly wobbly line can still make a recognisable circle.",
+      "cards": [
+        {
+          "kind": "wobbly",
+          "label": "Circle"
+        },
+        {
+          "kind": "circle",
+          "label": "Circle"
+        }
+      ]
+    },
+    "doodle-ref-l6-wobbly-or-wrong-1": {
+      "title": "A clear name needs a clear picture",
+      "body": "A scribble may not be a useful Circle or Triangle example.",
+      "cards": [
+        {
+          "kind": "zigzag",
+          "label": "Unclear example"
+        },
+        {
+          "kind": "tag",
+          "label": "Check first"
+        }
+      ]
+    },
+    "doodle-ref-l6-wobbly-or-wrong-2": {
+      "title": "Keep, move or leave out",
+      "body": "Check the picture and its saved name together.",
+      "cards": [
+        {
+          "kind": "check",
+          "label": "Keep"
+        },
+        {
+          "kind": "swap",
+          "label": "Move"
+        },
+        {
+          "kind": "paper",
+          "label": "Leave out"
+        }
+      ]
+    },
+    "doodle-ref-l6-find-the-sneaky-card-0": {
+      "title": "A separate practice collection",
+      "body": "These are Concy’s practice cards. Your saved cards stay as they are.",
+      "cards": [
+        {
+          "kind": "machine",
+          "label": "Concy’s practice AI"
+        },
+        {
+          "kind": "tag",
+          "label": "One wrong name"
+        }
+      ]
+    },
+    "doodle-ref-l6-find-the-sneaky-card-1": {
+      "title": "Run before repairing",
+      "body": "Keep the first answers so you can compare later.",
+      "cards": [
+        {
+          "kind": "triangle",
+          "label": "Three tests"
+        },
+        {
+          "kind": "paper",
+          "label": "First answers"
+        }
+      ]
+    },
+    "doodle-ref-l6-find-the-sneaky-card-2": {
+      "title": "Move, then Teach",
+      "body": "Moving changes a saved name. Teach updates what the AI uses.",
+      "cards": [
+        {
+          "kind": "swap",
+          "label": "Move"
+        },
+        {
+          "kind": "machine",
+          "label": "Teach"
+        }
+      ]
+    },
+    "doodle-ref-l6-find-the-sneaky-card-3": {
+      "title": "Test the same pictures",
+      "body": "Compare the new answers with the first answers.",
+      "cards": [
+        {
+          "kind": "search",
+          "label": "Same tests"
+        },
+        {
+          "kind": "different",
+          "label": "Compare"
+        }
+      ]
+    },
+    "doodle-ref-l6-check-your-trays-0": {
+      "title": "Shape first, saved name second",
+      "body": "Say what the picture shows before you see its saved name.",
+      "cards": [
+        {
+          "kind": "search",
+          "label": "Look first"
+        },
+        {
+          "kind": "tag",
+          "label": "Then check"
+        }
+      ]
+    },
+    "doodle-ref-l6-check-your-trays-1": {
+      "title": "You can look again",
+      "body": "Tap a checked card to undo your choice and inspect it again.",
+      "cards": [
+        {
+          "kind": "swap",
+          "label": "Look again"
+        },
+        {
+          "kind": "check",
+          "label": "Check carefully"
+        }
+      ]
+    },
+    "doodle-ref-l6-check-your-trays-2": {
+      "title": "Teach corrected names",
+      "body": "If names change, press Teach again. A correct collection needs no pretend repair.",
+      "cards": [
+        {
+          "kind": "tag",
+          "label": "Correct names"
+        },
+        {
+          "kind": "machine",
+          "label": "Teach again"
+        }
+      ]
+    },
+    "doodle-ref-l6-test-after-check-0": {
+      "title": "Check beyond the teaching cards",
+      "body": "A corrected name may help. New drawings tell us more.",
+      "cards": [
+        {
+          "kind": "tag",
+          "label": "Teaching"
+        },
+        {
+          "kind": "pencil",
+          "label": "Fresh drawing"
+        }
+      ]
+    },
+    "doodle-ref-l6-test-after-check-1": {
+      "title": "Make two fresh tests",
+      "body": "Draw one circle and one triangle. Name and check each.",
+      "cards": [
+        {
+          "kind": "circle",
+          "label": "Circle test"
+        },
+        {
+          "kind": "triangle",
+          "label": "Triangle test"
+        }
+      ]
+    },
+    "doodle-ref-l6-repair-sequence-0": {
+      "title": "Use your actual results",
+      "body": "A match and a mismatch are both useful information.",
+      "cards": [
+        {
+          "kind": "check",
+          "label": "Matched"
+        },
+        {
+          "kind": "different",
+          "label": "Did not match"
+        }
+      ]
+    },
+    "doodle-ref-l6-repair-sequence-1": {
+      "title": "Keep the claim small",
+      "body": "These tests describe these drawings. New drawings may differ.",
+      "cards": [
+        {
+          "kind": "paper",
+          "label": "This record"
+        },
+        {
+          "kind": "question",
+          "label": "Next drawing"
+        }
+      ]
+    },
+    "doodle-ref-l7-two-answers-only-0": {
+      "title": "Its answer menu has two names",
+      "body": "This picture AI chooses Circle or Triangle.",
+      "cards": [
+        {
+          "kind": "circle",
+          "label": "Circle"
+        },
+        {
+          "kind": "triangle",
+          "label": "Triangle"
+        }
+      ]
+    },
+    "doodle-ref-l7-two-answers-only-1": {
+      "title": "A guess does not change a picture",
+      "body": "A cloud is still a cloud when the AI calls it Circle.",
+      "cards": [
+        {
+          "kind": "cloud",
+          "label": "Cloud"
+        },
+        {
+          "kind": "tag",
+          "label": "AI says Circle"
+        }
+      ]
+    },
+    "doodle-ref-l7-two-answers-only-2": {
+      "title": "You can choose Neither",
+      "body": "Neither means not a circle and not a triangle.",
+      "cards": [
+        {
+          "kind": "cloud",
+          "label": "Neither"
+        },
+        {
+          "kind": "star",
+          "label": "Neither"
+        }
+      ]
+    },
+    "doodle-ref-l7-neither-or-unsure-0": {
+      "title": "Neither: I can see another shape",
+      "body": "A clear star is neither a circle nor a triangle.",
+      "cards": [
+        {
+          "kind": "star",
+          "label": "Clear star"
+        },
+        {
+          "kind": "check",
+          "label": "Neither"
+        }
+      ]
+    },
+    "doodle-ref-l7-neither-or-unsure-1": {
+      "title": "Too unclear? Ask the maker",
+      "body": "If you cannot tell what it shows, ask the person who drew it.",
+      "cards": [
+        {
+          "kind": "question",
+          "label": "Too unclear"
+        },
+        {
+          "kind": "people",
+          "label": "Ask the maker"
+        }
+      ]
+    },
+    "doodle-ref-l7-neither-or-unsure-2": {
+      "title": "Different checks, different meanings",
+      "body": "Do not call every unclear picture Neither.",
+      "cards": [
+        {
+          "kind": "star",
+          "label": "Neither"
+        },
+        {
+          "kind": "question",
+          "label": "Not sure"
+        }
+      ]
+    },
+    "doodle-ref-l7-you-decide-0": {
+      "title": "Concy's booth sign",
+      "body": "The sign says: Use it for every picture.",
+      "cards": [
+        {
+          "kind": "paper",
+          "label": "Use it for every picture"
+        }
+      ]
+    },
+    "doodle-ref-l7-you-decide-1": {
+      "title": "What goes wrong?",
+      "body": "It only knows ⭕ and 🔺. A star gets a wrong name.",
+      "cards": [
+        {
+          "kind": "star",
+          "label": "Star"
+        },
+        {
+          "kind": "triangle",
+          "label": "AI said Triangle"
+        }
+      ]
+    },
+    "doodle-ref-l7-you-decide-2": {
+      "title": "Fix it, then test it",
+      "body": "Fix the sign. Then test it on three pictures.",
+      "cards": [
+        {
+          "kind": "paper",
+          "label": "New sign"
+        },
+        {
+          "kind": "search",
+          "label": "Test it"
+        }
+      ]
+    },
+    "doodle-ref-l7-mystery-drawings-0": {
+      "title": "Now you draw for the booth",
+      "body": "Draw one shape it never learned and one it knows.",
+      "cards": [
+        {
+          "kind": "pencil",
+          "label": "Draw"
+        },
+        {
+          "kind": "zigzag",
+          "label": "One it never learned"
+        },
+        {
+          "kind": "circle",
+          "label": "One it knows"
+        }
+      ]
+    },
+    "doodle-ref-l7-mystery-drawings-1": {
+      "title": "Keep the AI’s real answer",
+      "body": "Name what you drew, run Guess, then check the returned name.",
+      "cards": [
+        {
+          "kind": "pencil",
+          "label": "Draw"
+        },
+        {
+          "kind": "machine",
+          "label": "Guess"
+        },
+        {
+          "kind": "search",
+          "label": "Check"
+        }
+      ]
+    },
+    "doodle-ref-l7-read-outside-results-0": {
+      "title": "Your routes make a guide",
+      "body": "Your guide shows what to use it for, and what to ask.",
+      "cards": [
+        {
+          "kind": "check",
+          "label": "Use it for these"
+        },
+        {
+          "kind": "people",
+          "label": "Ask us about these"
+        }
+      ]
+    },
+    "doodle-ref-l7-read-outside-results-1": {
+      "title": "Check it, then put it up",
+      "body": "Look at every picture. Then put your guide up.",
+      "cards": [
+        {
+          "kind": "search",
+          "label": "Check it"
+        },
+        {
+          "kind": "paper",
+          "label": "Put it up"
+        }
+      ]
+    },
+    "doodle-ref-l7-what-would-help-0": {
+      "title": "Trying again is still a test",
+      "body": "Repeating Guess does not add Cloud to the answer menu.",
+      "cards": [
+        {
+          "kind": "cloud",
+          "label": "Cloud"
+        },
+        {
+          "kind": "machine",
+          "label": "Same two names"
+        }
+      ]
+    },
+    "doodle-ref-l7-what-would-help-1": {
+      "title": "A new name needs a different setup",
+      "body": "Someone must change the system’s teaching groups. This tool keeps two.",
+      "cards": [
+        {
+          "kind": "tag",
+          "label": "Teaching groups"
+        },
+        {
+          "kind": "people",
+          "label": "People design them"
+        }
+      ]
+    },
+    "doodle-ref-l8-checked-answer-0": {
+      "title": "Four different jobs",
+      "body": "The AI guesses. You check. Your blocks follow their rule.",
+      "cards": [
+        {
+          "kind": "pencil",
+          "label": "Drawing"
+        },
+        {
+          "kind": "machine",
+          "label": "Guess"
+        },
+        {
+          "kind": "check",
+          "label": "Your check"
+        },
+        {
+          "kind": "arrow",
+          "label": "Program action"
+        }
+      ]
+    },
+    "doodle-ref-l8-checked-answer-1": {
+      "title": "Rejected means no new action",
+      "body": "If neither name fits, do not start either shape rule.",
+      "cards": [
+        {
+          "kind": "cloud",
+          "label": "Outside picture"
+        },
+        {
+          "kind": "check",
+          "label": "Neither"
+        }
+      ]
+    },
+    "doodle-ref-l8-pick-your-worlds-0": {
+      "title": "One plan for each checked name",
+      "body": "Pick a world and an action for Circle, then a different world for Triangle.",
+      "cards": [
+        {
+          "kind": "circle",
+          "label": "First rule"
+        },
+        {
+          "kind": "triangle",
+          "label": "Second rule"
+        }
+      ]
+    },
+    "doodle-ref-l8-pick-your-worlds-1": {
+      "title": "Save both choices",
+      "body": "Your blocks will start with the worlds and actions you picked.",
+      "cards": [
+        {
+          "kind": "paper",
+          "label": "Your plan"
+        },
+        {
+          "kind": "arrow",
+          "label": "Your blocks"
+        }
+      ]
+    },
+    "doodle-ref-l8-read-the-blocks-0": {
+      "title": "The when block waits",
+      "body": "When Circle is checked, run the actions inside its rule.",
+      "cards": [
+        {
+          "kind": "circle",
+          "label": "When checked"
+        },
+        {
+          "kind": "arrow",
+          "label": "Actions inside"
+        }
+      ]
+    },
+    "doodle-ref-l8-read-the-blocks-1": {
+      "title": "Open first, then play",
+      "body": "Open the chosen world before playing its action.",
+      "cards": [
+        {
+          "kind": "paper",
+          "label": "Open world"
+        },
+        {
+          "kind": "arrow",
+          "label": "Play action"
+        }
+      ]
+    },
+    "doodle-ref-l8-read-the-blocks-2": {
+      "title": "Run starts listening",
+      "body": "Press Run, then use the shape test. It tests your blocks, not the AI.",
+      "cards": [
+        {
+          "kind": "arrow",
+          "label": "Run"
+        },
+        {
+          "kind": "circle",
+          "label": "Circle test"
+        },
+        {
+          "kind": "search",
+          "label": "Compare plan"
+        }
+      ]
+    },
+    "doodle-ref-l8-build-circle-blocks-0": {
+      "title": "Connect the action blocks",
+      "body": "Snap Open world, then Play, inside When Circle is checked.",
+      "cards": [
+        {
+          "kind": "circle",
+          "label": "Checked name"
+        },
+        {
+          "kind": "paper",
+          "label": "Open world"
+        },
+        {
+          "kind": "arrow",
+          "label": "Play"
+        }
+      ]
+    },
+    "doodle-ref-l8-build-circle-blocks-1": {
+      "title": "Test against your plan",
+      "body": "Press Run and test the shape rules. Look for the world and action you chose.",
+      "cards": [
+        {
+          "kind": "search",
+          "label": "Test"
+        },
+        {
+          "kind": "paper",
+          "label": "Your plan"
+        }
+      ]
+    },
+    "doodle-ref-l8-build-triangle-blocks-0": {
+      "title": "Connect the action blocks",
+      "body": "Snap Open world, then Play, inside When Triangle is checked.",
+      "cards": [
+        {
+          "kind": "triangle",
+          "label": "Checked name"
+        },
+        {
+          "kind": "paper",
+          "label": "Open world"
+        },
+        {
+          "kind": "arrow",
+          "label": "Play"
+        }
+      ]
+    },
+    "doodle-ref-l8-build-triangle-blocks-1": {
+      "title": "Test against your plan",
+      "body": "Press Run and test the shape rules. Look for the world and action you chose.",
+      "cards": [
+        {
+          "kind": "search",
+          "label": "Test"
+        },
+        {
+          "kind": "paper",
+          "label": "Your plan"
+        }
+      ]
+    },
+    "doodle-ref-l8-debug-the-rule-0": {
+      "title": "A practice rule stops too early",
+      "body": "It opens Ocean but has no Play action.",
+      "cards": [
+        {
+          "kind": "circle",
+          "label": "Checked Circle"
+        },
+        {
+          "kind": "paper",
+          "label": "Open Ocean"
+        },
+        {
+          "kind": "question",
+          "label": "Missing action"
+        }
+      ]
+    },
+    "doodle-ref-l8-debug-the-rule-1": {
+      "title": "Repair the action blocks",
+      "body": "A right guess can still lead to incomplete action blocks.",
+      "cards": [
+        {
+          "kind": "machine",
+          "label": "Right guess"
+        },
+        {
+          "kind": "search",
+          "label": "Check blocks"
+        }
+      ]
+    },
+    "doodle-ref-l8-draw-check-watch-0": {
+      "title": "Test the whole chain",
+      "body": "Run. Draw a circle or triangle. Guess, check and accept only a matching answer.",
+      "cards": [
+        {
+          "kind": "pencil",
+          "label": "Draw"
+        },
+        {
+          "kind": "machine",
+          "label": "Guess"
+        },
+        {
+          "kind": "check",
+          "label": "Check"
+        },
+        {
+          "kind": "arrow",
+          "label": "Action"
+        }
+      ]
+    },
+    "doodle-ref-l8-draw-check-watch-1": {
+      "title": "Also test the stop",
+      "body": "Draw a clear cloud. Choose Neither: no new world action should start.",
+      "cards": [
+        {
+          "kind": "cloud",
+          "label": "Cloud"
+        },
+        {
+          "kind": "tag",
+          "label": "Neither"
+        },
+        {
+          "kind": "search",
+          "label": "Watch"
+        }
+      ]
+    },
+    "doodle-ref-l9-another-hand-0": {
+      "title": "Same name, different drawing",
+      "body": "Size and direction can differ while the shape name stays the same.",
+      "cards": [
+        {
+          "kind": "triangle",
+          "label": "Your triangle"
+        },
+        {
+          "kind": "right",
+          "label": "Guest triangle"
+        }
+      ]
+    },
+    "doodle-ref-l9-another-hand-1": {
+      "title": "Watch without steering",
+      "body": "Let the guest draw first. Then inspect the drawing and AI answer.",
+      "cards": [
+        {
+          "kind": "people",
+          "label": "Guest draws"
+        },
+        {
+          "kind": "search",
+          "label": "You check"
+        }
+      ]
+    },
+    "doodle-ref-l9-another-hand-2": {
+      "title": "Sam left a test sheet",
+      "body": "Today you can test three prepared drawings from Sam.",
+      "cards": [
+        {
+          "kind": "paper",
+          "label": "Sam’s sheet"
+        },
+        {
+          "kind": "machine",
+          "label": "Your current AI"
+        }
+      ]
+    },
+    "doodle-ref-l9-friend-tries-it-0": {
+      "title": "Ask, then check",
+      "body": "Use the actual AI answer. Compare it with the picture’s shape.",
+      "cards": [
+        {
+          "kind": "paper",
+          "label": "Sam’s drawing"
+        },
+        {
+          "kind": "machine",
+          "label": "Actual answer"
+        },
+        {
+          "kind": "search",
+          "label": "Your check"
+        }
+      ]
+    },
+    "doodle-ref-l9-friend-tries-it-1": {
+      "title": "Keep every result",
+      "body": "A match needs recording too. Do not try to force a mistake.",
+      "cards": [
+        {
+          "kind": "check",
+          "label": "Matched"
+        },
+        {
+          "kind": "different",
+          "label": "Did not match"
+        }
+      ]
+    },
+    "doodle-ref-l9-repair-guest-claim-0": {
+      "title": "A practice report claims too much",
+      "body": "“Three matched, so every guest drawing will match.” What is the problem?",
+      "cards": [
+        {
+          "kind": "check",
+          "label": "Three results"
+        },
+        {
+          "kind": "question",
+          "label": "Every future result?"
+        }
+      ]
+    },
+    "doodle-ref-l9-repair-guest-claim-1": {
+      "title": "What do these results tell us?",
+      "body": "Three trials tell us about those three trials.",
+      "cards": [
+        {
+          "kind": "paper",
+          "label": "These results"
+        },
+        {
+          "kind": "search",
+          "label": "More to test"
+        }
+      ]
+    },
+    "doodle-ref-l9-repair-guest-claim-2": {
+      "title": "Familiar is not fresh",
+      "body": "If you teach a test picture, the AI has seen it. Checking it again is not a fresh test.",
+      "cards": [
+        {
+          "kind": "tag",
+          "label": "Taught picture"
+        },
+        {
+          "kind": "pencil",
+          "label": "Different new test"
+        }
+      ]
+    },
+    "doodle-ref-l9-teach-one-more-0": {
+      "title": "Learn from a real clue",
+      "body": "If a guest picture was tricky, give it the right name before teaching it.",
+      "cards": [
+        {
+          "kind": "paper",
+          "label": "Tricky picture"
+        },
+        {
+          "kind": "tag",
+          "label": "Correct name"
+        }
+      ]
+    },
+    "doodle-ref-l9-teach-one-more-1": {
+      "title": "Teach, then recheck",
+      "body": "Try that same picture after Teach. The AI has seen it now.",
+      "cards": [
+        {
+          "kind": "machine",
+          "label": "Teach"
+        },
+        {
+          "kind": "search",
+          "label": "Same picture"
+        }
+      ]
+    },
+    "doodle-ref-l9-teach-one-more-2": {
+      "title": "No mistake is also a result",
+      "body": "If all guest drawings matched, no repair is needed. Explain that result.",
+      "cards": [
+        {
+          "kind": "check",
+          "label": "Actual matches"
+        },
+        {
+          "kind": "people",
+          "label": "Explain"
+        }
+      ]
+    },
+    "doodle-ref-l9-fresh-after-friend-0": {
+      "title": "Now try something new",
+      "body": "Use drawings that were not just added to teaching.",
+      "cards": [
+        {
+          "kind": "tag",
+          "label": "Familiar example"
+        },
+        {
+          "kind": "pencil",
+          "label": "Fresh test"
+        }
+      ]
+    },
+    "doodle-ref-l9-fresh-after-friend-1": {
+      "title": "Check two fresh shapes",
+      "body": "Draw a new circle and triangle. Keep the real answers.",
+      "cards": [
+        {
+          "kind": "circle",
+          "label": "New circle"
+        },
+        {
+          "kind": "triangle",
+          "label": "New triangle"
+        }
+      ]
+    },
+    "doodle-ref-l9-my-tricky-list-0": {
+      "title": "Different statuses tell different stories",
+      "body": "Tricky, fixed and outside the groups are not the same.",
+      "cards": [
+        {
+          "kind": "question",
+          "label": "Tricky"
+        },
+        {
+          "kind": "check",
+          "label": "Fixed"
+        },
+        {
+          "kind": "star",
+          "label": "Outside groups"
+        }
+      ]
+    },
+    "doodle-ref-l9-my-tricky-list-1": {
+      "title": "Pick a real result to explain",
+      "body": "Star a real example. If no tricky result is saved, explain your matching tests.",
+      "cards": [
+        {
+          "kind": "paper",
+          "label": "Real record"
+        },
+        {
+          "kind": "people",
+          "label": "Your explanation"
+        }
+      ]
+    },
+    "doodle-ref-l9-tell-your-discovery-0": {
+      "title": "Show what happened",
+      "body": "Point to the drawing, returned name and your check.",
+      "cards": [
+        {
+          "kind": "pencil",
+          "label": "Drawing"
+        },
+        {
+          "kind": "tag",
+          "label": "Answer"
+        },
+        {
+          "kind": "search",
+          "label": "Check"
+        }
+      ]
+    },
+    "doodle-ref-l9-tell-your-discovery-1": {
+      "title": "Say what remains to test",
+      "body": "A useful result does not prove every future drawing.",
+      "cards": [
+        {
+          "kind": "check",
+          "label": "This result"
+        },
+        {
+          "kind": "question",
+          "label": "Next question"
+        }
+      ]
+    },
+    "doodle-ref-l6-paper-name-detectives-0": {
+      "title": "Draw four, file four",
+      "body": "Draw four shapes on paper. Make spaces named Circle and Triangle.",
+      "cards": [
+        {
+          "kind": "paper",
+          "label": "Paper"
+        },
+        {
+          "kind": "pencil",
+          "label": "Pencil"
+        }
+      ]
+    },
+    "doodle-ref-l6-paper-name-detectives-1": {
+      "title": "Hide one wrong name",
+      "body": "Place one card in the wrong space. A partner names each shape before checking its place.",
+      "cards": [
+        {
+          "kind": "people",
+          "label": "Partner roles"
+        }
+      ]
+    },
+    "doodle-ref-l6-paper-name-detectives-2": {
+      "title": "Find it and move it",
+      "body": "Move the wrong card. Swap roles. Solo: hide a name, check the shape, then reveal it.",
+      "cards": [
+        {
+          "kind": "swap",
+          "label": "Swap"
+        },
+        {
+          "kind": "search",
+          "label": "Check"
+        }
+      ]
+    },
+    "doodle-ref-l6-paper-name-detectives-3": {
+      "title": "The name or the drawing?",
+      "body": "What made the name wrong? Was neatness the problem?",
+      "cards": [
+        {
+          "kind": "people",
+          "label": "Explain"
+        },
+        {
+          "kind": "question",
+          "label": "Why?"
+        }
+      ]
+    },
+    "doodle-ref-l7-paper-two-names-0": {
+      "title": "Make four cards",
+      "body": "Make cards: ⭕, 🔺, Neither, and Ask the maker.",
+      "cards": [
+        {
+          "kind": "circle",
+          "label": "⭕"
+        },
+        {
+          "kind": "triangle",
+          "label": "🔺"
+        },
+        {
+          "kind": "different",
+          "label": "Neither"
+        },
+        {
+          "kind": "question",
+          "label": "Ask the maker"
+        }
+      ]
+    },
+    "doodle-ref-l7-paper-two-names-1": {
+      "title": "Be the AI",
+      "body": "The AI player may only say Circle or Triangle. Answer fast!",
+      "cards": [
+        {
+          "kind": "machine",
+          "label": "The AI player"
+        },
+        {
+          "kind": "circle",
+          "label": "Circle"
+        },
+        {
+          "kind": "triangle",
+          "label": "Triangle"
+        }
+      ]
+    },
+    "doodle-ref-l7-paper-two-names-2": {
+      "title": "Show the drawings",
+      "body": "Show a circle, a cloud and a half-hidden drawing.",
+      "cards": [
+        {
+          "kind": "circle",
+          "label": "Circle"
+        },
+        {
+          "kind": "cloud",
+          "label": "Cloud"
+        },
+        {
+          "kind": "question",
+          "label": "Half hidden"
+        }
+      ]
+    },
+    "doodle-ref-l7-paper-two-names-3": {
+      "title": "The checker decides",
+      "body": "Use the answer, say Neither, or ask the maker. Then swap.",
+      "cards": [
+        {
+          "kind": "check",
+          "label": "Use it"
+        },
+        {
+          "kind": "different",
+          "label": "Neither"
+        },
+        {
+          "kind": "people",
+          "label": "Ask the maker"
+        }
+      ]
+    },
+    "doodle-ref-l8-paper-event-game-0": {
+      "title": "Make two action cards",
+      "body": "Make two cards: Circle means clap, Triangle means wave. Add a cloud picture.",
+      "cards": [
+        {
+          "kind": "paper",
+          "label": "Paper"
+        },
+        {
+          "kind": "pencil",
+          "label": "Pencil"
+        }
+      ]
+    },
+    "doodle-ref-l8-paper-event-game-1": {
+      "title": "A checker and an actor",
+      "body": "Show a shape. A checker approves its name; an actor follows only that rule.",
+      "cards": [
+        {
+          "kind": "people",
+          "label": "Partner roles"
+        }
+      ]
+    },
+    "doodle-ref-l8-paper-event-game-2": {
+      "title": "Now show the cloud",
+      "body": "Show the cloud. Say Neither; the actor waits. Solo: play each role in turn.",
+      "cards": [
+        {
+          "kind": "swap",
+          "label": "Swap"
+        },
+        {
+          "kind": "search",
+          "label": "Check"
+        }
+      ]
+    },
+    "doodle-ref-l8-paper-event-game-3": {
+      "title": "What started an action?",
+      "body": "What started an action? What stopped an action?",
+      "cards": [
+        {
+          "kind": "people",
+          "label": "Explain"
+        },
+        {
+          "kind": "question",
+          "label": "Why?"
+        }
+      ]
+    },
+    "doodle-ref-l9-paper-guest-test-0": {
+      "title": "Draw two in secret",
+      "body": "Each partner privately draws a circle and a triangle on paper.",
+      "cards": [
+        {
+          "kind": "paper",
+          "label": "Paper"
+        },
+        {
+          "kind": "pencil",
+          "label": "Pencil"
+        }
+      ]
+    },
+    "doodle-ref-l9-paper-guest-test-1": {
+      "title": "Swap with no helping",
+      "body": "Swap without helping. Name the shapes, then ask what each person intended.",
+      "cards": [
+        {
+          "kind": "people",
+          "label": "Partner roles"
+        }
+      ]
+    },
+    "doodle-ref-l9-paper-guest-test-2": {
+      "title": "Keep a puzzling one",
+      "body": "Keep a puzzling example and discuss it. Solo: use the teacher’s prepared sheet.",
+      "cards": [
+        {
+          "kind": "swap",
+          "label": "Swap"
+        },
+        {
+          "kind": "search",
+          "label": "Check"
+        }
+      ]
+    },
+    "doodle-ref-l9-paper-guest-test-3": {
+      "title": "Same name, new look?",
+      "body": "Did a different-looking drawing always have a different name?",
+      "cards": [
+        {
+          "kind": "people",
+          "label": "Explain"
+        },
+        {
+          "kind": "question",
+          "label": "Why?"
+        }
+      ]
+    },
+    "doodle-ref-l6-share-the-rule-0": {
+      "title": "Tell a careful-check story",
+      "body": "Show a picture. Say its shape, its saved name and whether it needed changing.",
+      "cards": [
+        {
+          "kind": "paper",
+          "label": "Picture"
+        },
+        {
+          "kind": "tag",
+          "label": "Name"
+        },
+        {
+          "kind": "check",
+          "label": "Your decision"
+        }
+      ]
+    },
+    "doodle-ref-l6-share-the-rule-1": {
+      "title": "Explain Teach to someone",
+      "body": "Why does a corrected collection need Teach before the AI uses it?",
+      "cards": [
+        {
+          "kind": "swap",
+          "label": "Correct collection"
+        },
+        {
+          "kind": "machine",
+          "label": "Teach"
+        }
+      ]
+    },
+    "doodle-ref-l7-share-your-boundary-0": {
+      "title": "Show your guide to a partner",
+      "body": "Point to one picture in each part.",
+      "cards": [
+        {
+          "kind": "people",
+          "label": "Partner"
+        },
+        {
+          "kind": "paper",
+          "label": "Your guide"
+        }
+      ]
+    },
+    "doodle-ref-l7-share-your-boundary-1": {
+      "title": "Say one thing it cannot do",
+      "body": "Say: It cannot name a ___. Ask us about that.",
+      "cards": [
+        {
+          "kind": "different",
+          "label": "It cannot name it"
+        },
+        {
+          "kind": "people",
+          "label": "Ask us"
+        }
+      ]
+    },
+    "doodle-ref-l8-explain-the-chain-0": {
+      "title": "Tell the booth’s whole story",
+      "body": "Drawing, AI guess, human check, block action. Point to each job.",
+      "cards": [
+        {
+          "kind": "pencil",
+          "label": "Draw"
+        },
+        {
+          "kind": "machine",
+          "label": "Guess"
+        },
+        {
+          "kind": "check",
+          "label": "Check"
+        },
+        {
+          "kind": "arrow",
+          "label": "Act"
+        }
+      ]
+    },
+    "doodle-ref-l6-trays-checked-1": {
+      "title": "How can a wrong teaching name change an AI answer?",
+      "body": "A wrong saved name can mislead the AI. Correct it, Teach, then check real answers.",
+      "cards": [
+        {
+          "kind": "machine",
+          "label": "AI"
+        },
+        {
+          "kind": "people",
+          "label": "Human checker"
+        }
+      ]
+    },
+    "doodle-ref-l6-trays-checked-recap": {
+      "title": "Three things you can show",
+      "body": "Use a real example when you explain what you learned.",
+      "cards": [
+        {
+          "kind": "search",
+          "label": "Inspect names"
+        },
+        {
+          "kind": "swap",
+          "label": "Repair carefully"
+        },
+        {
+          "kind": "pencil",
+          "label": "Test again"
+        }
+      ],
+      "record": "audit"
+    },
+    "doodle-ref-l7-you-are-the-boss-1": {
+      "title": "What should we do when neither AI name fits?",
+      "body": "This AI chooses from two names. You can say Neither when both fail to fit.",
+      "cards": [
+        {
+          "kind": "machine",
+          "label": "AI"
+        },
+        {
+          "kind": "people",
+          "label": "Human checker"
+        }
+      ]
+    },
+    "doodle-ref-l7-you-are-the-boss-recap": {
+      "title": "Three things you can show",
+      "body": "Use a real example when you explain what you learned.",
+      "cards": [
+        {
+          "kind": "check",
+          "label": "I sorted the delivery"
+        },
+        {
+          "kind": "search",
+          "label": "I checked every answer"
+        },
+        {
+          "kind": "paper",
+          "label": "I made a booth guide"
+        }
+      ]
+    },
+    "doodle-ref-l8-it-moves-1": {
+      "title": "How can a checked AI answer start my blocks?",
+      "body": "The AI guesses, you check, and your blocks follow the accepted-name rule.",
+      "cards": [
+        {
+          "kind": "machine",
+          "label": "AI"
+        },
+        {
+          "kind": "people",
+          "label": "Human checker"
+        }
+      ]
+    },
+    "doodle-ref-l8-it-moves-recap": {
+      "title": "Three things you can show",
+      "body": "Use a real example when you explain what you learned.",
+      "cards": [
+        {
+          "kind": "paper",
+          "label": "Plan responses"
+        },
+        {
+          "kind": "arrow",
+          "label": "Build two rules"
+        },
+        {
+          "kind": "check",
+          "label": "Check before action"
+        }
+      ],
+      "record": "plan"
+    },
+    "doodle-ref-l9-ready-for-the-expo-1": {
+      "title": "What can another person’s drawings help us discover?",
+      "body": "A guest’s different drawings can reveal strengths and limits. Keep the real results.",
+      "cards": [
+        {
+          "kind": "machine",
+          "label": "AI"
+        },
+        {
+          "kind": "people",
+          "label": "Human checker"
+        }
+      ]
+    },
+    "doodle-ref-l9-ready-for-the-expo-recap": {
+      "title": "Three things you can show",
+      "body": "Use a real example when you explain what you learned.",
+      "cards": [
+        {
+          "kind": "people",
+          "label": "Test independently"
+        },
+        {
+          "kind": "machine",
+          "label": "Teach from clues"
+        },
+        {
+          "kind": "paper",
+          "label": "Explain evidence"
+        }
+      ],
+      "record": "star"
+    },
+    "doodle-ref-l3-paper-test-partners-3": {
+      "title": "Next: your partner draws",
+      "body": "Soon your partner draws on your test pad. No peeking!",
+      "cards": [
+        {
+          "kind": "people",
+          "label": "Partner draws"
+        },
+        {
+          "kind": "search",
+          "label": "You check"
+        }
+      ]
+    },
+    "doodle-ref-l7-mixed-delivery-0": {
+      "title": "A delivery for your booth",
+      "body": "Six pictures arrive. Some are its shapes. Some are not.",
+      "cards": [
+        {
+          "kind": "circle",
+          "label": "Circle"
+        },
+        {
+          "kind": "cloud",
+          "label": "Cloud"
+        },
+        {
+          "kind": "star",
+          "label": "Star"
+        },
+        {
+          "kind": "question",
+          "label": "Half a shape"
+        }
+      ]
+    },
+    "doodle-ref-l7-mixed-delivery-1": {
+      "title": "Three places in the booth",
+      "body": "Its shapes. Not its shapes. Too unclear: ask the maker.",
+      "cards": [
+        {
+          "kind": "check",
+          "label": "Its shapes"
+        },
+        {
+          "kind": "different",
+          "label": "Not its shapes"
+        },
+        {
+          "kind": "people",
+          "label": "Ask the maker"
+        }
+      ]
+    },
+    "doodle-ref-l7-mixed-delivery-2": {
+      "title": "Taught shape? Check its answer.",
+      "body": "A circle can still get a wrong answer. Check every one.",
+      "cards": [
+        {
+          "kind": "circle",
+          "label": "Circle"
+        },
+        {
+          "kind": "machine",
+          "label": "Its answer"
+        },
+        {
+          "kind": "check",
+          "label": "Check it"
+        }
+      ]
+    }
+  },
+  "activities": {
+    "label-repair": {
+      "steps": [
+        {
+          "title": "Repair this practice teaching card",
+          "body": "The picture has three corners. Its name says Circle.",
+          "cards": [
+            {
+              "kind": "triangle",
+              "label": "Circle ✕"
+            }
+          ],
+          "choices": [
+            "Keep Circle",
+            "Change to Triangle",
+            "Remove the picture"
+          ],
+          "answer": 1,
+          "feedback": [
+            "Circle does not fit three straight sides. Choose the name for this shape.",
+            "Triangle fits this picture. The repaired name is shown above.",
+            "The picture is clear. Fix its name instead of removing it."
+          ],
+          "resultCards": [
+            {
+              "kind": "triangle",
+              "label": "Triangle"
+            }
+          ],
+          "resultBody": "The picture kept its shape. Its name is now Triangle."
+        },
+        {
+          "title": "Check your repair",
+          "body": "You changed the name to Triangle. Why does it fit?",
+          "cards": [
+            {
+              "kind": "triangle",
+              "label": "Triangle"
+            }
+          ],
+          "choices": [
+            "It has three corners",
+            "It points upwards only",
+            "The AI chose the name"
+          ],
+          "answer": 0,
+          "feedback": [
+            "Three straight sides meet at three corners. Turning it would not change its name.",
+            "A triangle can point up, down or sideways. Look at its sides and corners.",
+            "You check the picture. The AI does not decide its true shape name."
+          ]
+        }
+      ]
+    },
+    "fair-plan": {
+      "steps": [
+        {
+          "title": "Choose a test picture",
+          "body": "We want to see what happens beyond the teaching cards.",
+          "cards": [
+            {
+              "kind": "circle",
+              "label": "Circle"
+            }
+          ],
+          "choices": [
+            "Draw a fresh circle",
+            "Use the exact saved circle",
+            "Use no drawing"
+          ],
+          "answer": 0,
+          "feedback": [
+            "A fresh drawing checks a picture outside the teaching collection.",
+            "That exact card helped teach the AI. Draw a new one for this test.",
+            "A blank page cannot test whether it names a circle."
+          ]
+        },
+        {
+          "title": "Choose the next picture",
+          "body": "We also want to test the other shape.",
+          "cards": [
+            {
+              "kind": "triangle",
+              "label": "Triangle"
+            }
+          ],
+          "choices": [
+            "The same saved circle",
+            "A fresh triangle",
+            "A blank page"
+          ],
+          "answer": 1,
+          "feedback": [
+            "We already planned a circle. Add a new triangle to test both groups.",
+            "Now the plan includes fresh drawings from both shape groups.",
+            "Use a clear triangle so you can check the answer."
+          ]
+        },
+        {
+          "title": "Keep the test fair",
+          "body": "What should stay the same across all four tries?",
+          "cards": [
+            {
+              "kind": "machine",
+              "label": "Four tries"
+            }
+          ],
+          "choices": [
+            "Every answer",
+            "Every drawing",
+            "The AI"
+          ],
+          "answer": 2,
+          "feedback": [
+            "The answers may differ. That is something we are investigating.",
+            "Use different fresh drawings. Keep the AI unchanged.",
+            "One unchanged AI lets us compare its answers across these drawings."
+          ]
+        }
+      ]
+    },
+    "plan-debug": {
+      "steps": [
+        {
+          "title": "Repair this practice plan",
+          "body": "It uses a saved teaching card as a NEW test.",
+          "cards": [
+            {
+              "kind": "paper",
+              "label": "Teaching card"
+            },
+            {
+              "kind": "search",
+              "label": "New test?"
+            }
+          ],
+          "choices": [
+            "Reuse it twice",
+            "Replace it with a fresh drawing",
+            "Change the AI between tests"
+          ],
+          "answer": 1,
+          "feedback": [
+            "Using the teaching card twice does not make it a fresh test.",
+            "The replacement is a new drawing. Keep the same AI for the test.",
+            "Changing the AI would change what we are investigating."
+          ],
+          "resultCards": [
+            {
+              "kind": "pencil",
+              "label": "Fresh test drawing"
+            },
+            {
+              "kind": "machine",
+              "label": "Same AI"
+            }
+          ],
+          "resultBody": "Fresh drawing. Same AI. Now check why this is a new test."
+        },
+        {
+          "title": "Check the repaired plan",
+          "body": "Fresh drawing, unchanged AI. What does this let us explore?",
+          "cards": [
+            {
+              "kind": "pencil",
+              "label": "Draw"
+            },
+            {
+              "kind": "machine",
+              "label": "Same AI"
+            }
+          ],
+          "choices": [
+            "What it does with a new picture",
+            "Whether it remembers this exact card",
+            "Whether it knows everything"
+          ],
+          "answer": 0,
+          "feedback": [
+            "A fresh picture tests how the unchanged AI handles a new example.",
+            "That would need the exact old card. This plan uses a new drawing.",
+            "One test cannot show whether an AI knows everything."
+          ]
+        }
+      ]
+    },
+    "record-repair": {
+      "steps": [
+        {
+          "title": "Complete this practice test record",
+          "body": "The drawing is Triangle. The AI answered Circle.",
+          "cards": [
+            {
+              "kind": "triangle",
+              "label": "Triangle"
+            },
+            {
+              "kind": "circle",
+              "label": "AI answer"
+            }
+          ],
+          "choices": [
+            "Matched",
+            "Did not match",
+            "Erase the result"
+          ],
+          "answer": 1,
+          "feedback": [
+            "Triangle and Circle are different names. Mark that difference.",
+            "The drawing is Triangle but the AI said Circle. Keep that mismatch.",
+            "A surprising result is useful. Keep it in the record."
+          ]
+        },
+        {
+          "title": "Check the saved answer",
+          "body": "Which AI answer must stay in the record?",
+          "cards": [
+            {
+              "kind": "circle",
+              "label": "Actual answer"
+            }
+          ],
+          "choices": [
+            "Triangle, because that is correct",
+            "Circle, because that is what it said",
+            "No answer"
+          ],
+          "answer": 1,
+          "feedback": [
+            "Triangle is the shape name, but Circle is the answer the AI actually gave.",
+            "Keep Circle as the AI answer. Your check records that it did not match.",
+            "The AI did answer. Keep its actual answer."
+          ]
+        }
+      ]
+    },
+    "rotated-shapes": {
+      "select": true,
+      "steps": [
+        {
+          "title": "Find every triangle",
+          "body": "Tap each triangle. Check its sides and corners.",
+          "cards": [
+            {
+              "kind": "triangle",
+              "label": "1"
+            },
+            {
+              "kind": "circle",
+              "label": "2"
+            },
+            {
+              "kind": "down",
+              "label": "3"
+            },
+            {
+              "kind": "right",
+              "label": "4"
+            }
+          ],
+          "choices": [
+            "Picture 1",
+            "Picture 2",
+            "Picture 3",
+            "Picture 4"
+          ],
+          "answer": [
+            0,
+            2,
+            3
+          ]
+        }
+      ]
+    },
+    "claim-debug": {
+      "steps": [
+        {
+          "title": "Repair this practice claim",
+          "body": "“Every triangle fails.” Which sentence fits both results?",
+          "cards": [
+            {
+              "kind": "triangle",
+              "label": "Matched ✓"
+            },
+            {
+              "kind": "down",
+              "label": "Did not match"
+            }
+          ],
+          "choices": [
+            "Every triangle always matches",
+            "One answer matched; one did not",
+            "No triangles were tested"
+          ],
+          "answer": 1,
+          "feedback": [
+            "One of these answers did not match. So “always matches” does not fit.",
+            "One matched and one did not. That describes both records.",
+            "Both records show triangle tests. Keep their results."
+          ]
+        },
+        {
+          "title": "Which result shows the claim is wrong?",
+          "body": "Point to the result that challenges the claim.",
+          "cards": [
+            {
+              "kind": "triangle",
+              "label": "Matched ✓"
+            },
+            {
+              "kind": "down",
+              "label": "Did not match"
+            }
+          ],
+          "choices": [
+            "The triangle that matched",
+            "The triangle that differed",
+            "Neither result"
+          ],
+          "answer": 0,
+          "feedback": [
+            "This matching result shows that not every triangle test failed.",
+            "The mismatch shows one failure. The other result challenges “every”.",
+            "The matching triangle is evidence against “every triangle fails”."
+          ]
+        }
+      ]
+    },
+    "repair-order": {
+      "order": [
+        "Add examples",
+        "Teach",
+        "Test same pictures",
+        "Compare results"
+      ],
+      "title": "Build your investigation plan"
+    },
+    "missing-teach": {
+      "steps": [
+        {
+          "title": "Repair the missing action",
+          "body": "Add examples → ? → Test the same pictures",
+          "cards": [
+            {
+              "kind": "paper",
+              "label": "Add examples"
+            },
+            {
+              "kind": "question",
+              "label": "?"
+            },
+            {
+              "kind": "search",
+              "label": "Test"
+            }
+          ],
+          "choices": [
+            "Clear all tests",
+            "Teach",
+            "Rename the test pictures"
+          ],
+          "answer": 1,
+          "feedback": [
+            "Keep the tests. We need them to compare before and after.",
+            "Teach updates the AI from the changed teaching collection.",
+            "Keep test pictures and their names unchanged for a fair comparison."
+          ]
+        },
+        {
+          "title": "Check your repair",
+          "body": "Why does Teach belong before the new test?",
+          "cards": [
+            {
+              "kind": "machine",
+              "label": "Teach"
+            },
+            {
+              "kind": "search",
+              "label": "Test"
+            }
+          ],
+          "choices": [
+            "It updates the AI from the collection",
+            "It changes the test picture",
+            "It guarantees every answer"
+          ],
+          "answer": 0,
+          "feedback": [
+            "Teach uses the changed collection. The saved test picture stays the same.",
+            "The test picture must stay unchanged. Teach updates the AI instead.",
+            "Teaching can help, but we still need to test and check."
+          ]
+        }
+      ]
+    },
+    "evidence-first": {
+      "evidence": "first-guesses",
+      "title": "Explain one of your first tests",
+      "question": "Was this picture used to teach or test?",
+      "choices": [
+        "It was on the test pad",
+        "It taught the AI when I guessed",
+        "It is not a real result"
+      ],
+      "answer": 0,
+      "feedback": [
+        "You used the test pad. Guess did not add it to the teaching collection.",
+        "Guess tests a picture. Teach uses the teaching collection.",
+        "This is a saved result from your own test."
+      ],
+      "trays": true
+    },
+    "evidence-count": {
+      "evidence": "four-fair-tries",
+      "title": "Read your four real results",
+      "count": true
+    },
+    "next-test": {
+      "evidence": "four-fair-tries",
+      "title": "Choose your next investigation",
+      "hypothesis": true
+    },
+    "challenge-plan": {
+      "trays": true,
+      "title": "Inspect the collection. Choose a challenge.",
+      "hypothesis": true,
+      "hypotheses": [
+        "A downward triangle",
+        "A sideways triangle"
+      ],
+      "question": "Which direction will you watch closely?"
+    },
+    "clue": {
+      "evidence": "draw-tricks",
+      "trays": true,
+      "title": "Choose a result worth investigating",
+      "hypothesis": true
+    },
+    "coverage": {
+      "evidence": "before",
+      "trays": true,
+      "title": "Compare a test with the teaching cards",
+      "question": "Which new teaching examples will we try?",
+      "choices": [
+        "New downward triangles named Triangle",
+        "Copies of the same upright card",
+        "Downward triangles named Circle"
+      ],
+      "answer": 0,
+      "feedback": [
+        "We will add downward examples, teach, then check the same tests.",
+        "Copies do not add the different direction we want to investigate.",
+        "Downward triangles still need the name Triangle."
+      ]
+    },
+    "repair-story": {
+      "evidence": "after",
+      "title": "Explain your before and after results",
+      "comparison": true
+    },
+    "l6-name-clue": {
+      "steps": [
+        {
+          "title": "Which part is wrong?",
+          "body": "This picture was saved as Circle.",
+          "cards": [
+            {
+              "kind": "triangle",
+              "label": "Circle"
+            }
+          ],
+          "choices": [
+            "The saved name",
+            "The picture must be rounder",
+            "The AI picked a silly name"
+          ],
+          "answer": 0,
+          "feedback": [
+            "It is a triangle; the name should say Triangle.",
+            "Do not change a clear triangle into another shape.",
+            "The AI did not pick this name. A person saved it with the wrong name."
+          ]
+        },
+        {
+          "title": "Why Triangle?",
+          "body": "Name the shape you can actually see.",
+          "cards": [
+            {
+              "kind": "triangle",
+              "label": "Triangle"
+            }
+          ],
+          "choices": [
+            "It is purple",
+            "It has three sides and corners",
+            "The AI chose that word"
+          ],
+          "answer": 1,
+          "feedback": [
+            "Colour does not decide its shape.",
+            "Three sides meet at three corners.",
+            "Check the picture, not just the AI word."
+          ]
+        }
+      ]
+    },
+    "l6-wobbly-check": {
+      "steps": [
+        {
+          "title": "Keep, move or take out?",
+          "body": "A hand-drawn circle is saved as Circle.",
+          "cards": [
+            {
+              "kind": "wobbly",
+              "label": "Circle"
+            }
+          ],
+          "choices": [
+            "Keep its name",
+            "Move to the other name",
+            "Take this unclear example out"
+          ],
+          "answer": 0,
+          "feedback": [
+            "Its shape and name fit.",
+            "A wobbly line is not a reason to rename it.",
+            "Keep a recognisable example."
+          ]
+        },
+        {
+          "title": "Keep, move or take out?",
+          "body": "A clear triangle is saved as Circle.",
+          "cards": [
+            {
+              "kind": "triangle",
+              "label": "Circle"
+            }
+          ],
+          "choices": [
+            "Keep its name",
+            "Move to the other name",
+            "Take this unclear example out"
+          ],
+          "answer": 1,
+          "feedback": [
+            "Its name does not fit its three corners.",
+            "Move it to Triangle.",
+            "The picture is clear; only its name needs repair."
+          ]
+        },
+        {
+          "title": "Keep, move or take out?",
+          "body": "A sideways triangle is saved as Triangle.",
+          "cards": [
+            {
+              "kind": "right",
+              "label": "Triangle"
+            }
+          ],
+          "choices": [
+            "Keep its name",
+            "Move to the other name",
+            "Take this unclear example out"
+          ],
+          "answer": 0,
+          "feedback": [
+            "Turning it does not change the three sides.",
+            "Direction does not change its name.",
+            "This is a useful different-looking triangle."
+          ]
+        },
+        {
+          "title": "Keep, move or take out?",
+          "body": "This scribble is saved as Triangle.",
+          "cards": [
+            {
+              "kind": "zigzag",
+              "label": "Triangle"
+            }
+          ],
+          "choices": [
+            "Keep its name",
+            "Move to the other name",
+            "Take this unclear example out"
+          ],
+          "answer": 2,
+          "feedback": [
+            "It does not clearly show a closed triangle.",
+            "Changing its name to Circle does not help.",
+            "Leave it out and draw a clearer teaching picture."
+          ]
+        }
+      ]
+    },
+    "l6-check-evidence": {
+      "title": "Explain your new test",
+      "evidence": "test-after-check",
+      "question": "What does this test tell you?",
+      "choices": [
+        "What happened on this drawing",
+        "What every future drawing will do",
+        "That the AI learned from pressing Guess"
+      ],
+      "answer": 0,
+      "feedback": [
+        "Use this drawing and its actual answer as results.",
+        "One result cannot prove every future answer.",
+        "Guess did not teach the test drawing."
+      ]
+    },
+    "l7-sort-shapes": {
+      "steps": [
+        {
+          "title": "Which name fits the picture?",
+          "body": "Use what you see, not an AI guess.",
+          "cards": [
+            {
+              "kind": "circle",
+              "label": "Look at this shape"
+            }
+          ],
+          "choices": [
+            "Circle",
+            "Triangle",
+            "Neither"
+          ],
+          "answer": 0,
+          "feedback": [
+            "A circle is round with no corners.",
+            "This is not a triangle. Look again.",
+            "One of the two names fits this shape."
+          ]
+        },
+        {
+          "title": "Which name fits the picture?",
+          "body": "Use what you see, not an AI guess.",
+          "cards": [
+            {
+              "kind": "down",
+              "label": "Look at this shape"
+            }
+          ],
+          "choices": [
+            "Circle",
+            "Triangle",
+            "Neither"
+          ],
+          "answer": 1,
+          "feedback": [
+            "This is not a circle. Look again.",
+            "A triangle has three sides and corners.",
+            "One of the two names fits this shape."
+          ]
+        },
+        {
+          "title": "Which name fits the picture?",
+          "body": "Use what you see, not an AI guess.",
+          "cards": [
+            {
+              "kind": "cloud",
+              "label": "Look at this shape"
+            }
+          ],
+          "choices": [
+            "Circle",
+            "Triangle",
+            "Neither"
+          ],
+          "answer": 2,
+          "feedback": [
+            "This is not a circle. Look again.",
+            "This is not a triangle. Look again.",
+            "Neither taught name fits."
+          ]
+        },
+        {
+          "title": "Which name fits the picture?",
+          "body": "Use what you see, not an AI guess.",
+          "cards": [
+            {
+              "kind": "star",
+              "label": "Look at this shape"
+            }
+          ],
+          "choices": [
+            "Circle",
+            "Triangle",
+            "Neither"
+          ],
+          "answer": 2,
+          "feedback": [
+            "This is not a circle. Look again.",
+            "This is not a triangle. Look again.",
+            "Neither taught name fits."
+          ]
+        }
+      ]
+    },
+    "l7-neither-unsure": {
+      "steps": [
+        {
+          "title": "A clear star",
+          "body": "Which check fits?",
+          "cards": [
+            {
+              "kind": "star",
+              "label": "Star"
+            }
+          ],
+          "choices": [
+            "Circle",
+            "Neither",
+            "Ask the maker"
+          ],
+          "answer": 1,
+          "feedback": [
+            "It is not a circle.",
+            "You can clearly see a shape outside both groups.",
+            "You can see it clearly. It is a star."
+          ]
+        },
+        {
+          "title": "A picture is hidden",
+          "body": "You cannot see enough to name it.",
+          "cards": [
+            {
+              "kind": "question",
+              "label": "Hidden picture"
+            }
+          ],
+          "choices": [
+            "Triangle",
+            "Neither",
+            "Ask the maker"
+          ],
+          "answer": 2,
+          "feedback": [
+            "You cannot see enough to name it.",
+            "You cannot tell yet if it is outside the groups.",
+            "Yes. The maker knows what it was meant to be."
+          ]
+        },
+        {
+          "title": "A clear triangle",
+          "body": "The AI says Triangle.",
+          "cards": [
+            {
+              "kind": "triangle",
+              "label": "Triangle"
+            }
+          ],
+          "choices": [
+            "It matches",
+            "Neither",
+            "Ask the maker"
+          ],
+          "answer": 0,
+          "feedback": [
+            "The picture and returned name fit.",
+            "A taught name fits this picture.",
+            "This one is clear. You can check it yourself."
+          ]
+        }
+      ]
+    },
+    "l7-repair-check": {
+      "steps": [
+        {
+          "title": "What is wrong with this sign?",
+          "body": "Use it for every picture.",
+          "cards": [
+            {
+              "kind": "paper",
+              "label": "Concy's sign"
+            }
+          ],
+          "choices": [
+            "The sign is too short",
+            "It only knows two shapes",
+            "Nothing is wrong"
+          ],
+          "answer": 1,
+          "feedback": [
+            "The problem is what it says.",
+            "Yes. Other pictures need a person.",
+            "A star would get a wrong name."
+          ]
+        },
+        {
+          "title": "Fix the sign",
+          "body": "Which sign is right?",
+          "cards": [
+            {
+              "kind": "paper",
+              "label": "New sign"
+            }
+          ],
+          "choices": [
+            "Never use it",
+            "Use it for every picture",
+            "⭕ 🔺: use it and check. Others: ask us."
+          ],
+          "answer": 2,
+          "feedback": [
+            "It does help with its own shapes.",
+            "That is the sign we are fixing.",
+            "Yes. That sign tells visitors what to do."
+          ]
+        },
+        {
+          "title": "Test your sign: a triangle",
+          "body": "What does your sign say to do?",
+          "cards": [
+            {
+              "kind": "triangle",
+              "label": "Triangle"
+            }
+          ],
+          "choices": [
+            "Use it, then check",
+            "Ask us",
+            "Ask the maker"
+          ],
+          "answer": 0,
+          "feedback": [
+            "Yes. A triangle is one of its shapes.",
+            "Your sign says to use it for 🔺.",
+            "You can tell it is a triangle."
+          ]
+        },
+        {
+          "title": "Test your sign: a zigzag",
+          "body": "What does your sign say to do?",
+          "cards": [
+            {
+              "kind": "zigzag",
+              "label": "Zigzag"
+            }
+          ],
+          "choices": [
+            "Use it, then check",
+            "Ask us",
+            "Ask the maker"
+          ],
+          "answer": 1,
+          "feedback": [
+            "A zigzag is not one of its shapes.",
+            "Yes. A zigzag is not ⭕ or 🔺.",
+            "You can tell it is a zigzag."
+          ]
+        },
+        {
+          "title": "Test your sign: half a shape",
+          "body": "What does your sign say to do?",
+          "cards": [
+            {
+              "kind": "question",
+              "label": "Half a shape"
+            }
+          ],
+          "choices": [
+            "Use it, then check",
+            "Ask us",
+            "Ask the maker"
+          ],
+          "answer": 2,
+          "feedback": [
+            "You cannot tell what it is yet.",
+            "Nobody can tell yet. Ask who drew it.",
+            "Yes. The maker knows what it was meant to be."
+          ]
+        }
+      ]
+    },
+    "l7-outside-record": {
+      "title": "Explain a mystery result",
+      "evidence": "mystery-drawings",
+      "question": "Did this test teach the AI a new name?",
+      "choices": [
+        "Yes, it learned the drawing’s real name",
+        "No, it still chose from two names",
+        "Yes, Neither became a new AI name"
+      ],
+      "answer": 1,
+      "feedback": [
+        "A Guess does not teach a new name.",
+        "Neither is your check. The AI still knows only two names.",
+        "Neither is your check, not a new AI output."
+      ]
+    },
+    "l7-limit-plan": {
+      "steps": [
+        {
+          "title": "A guest wants the name Star",
+          "body": "What is true about this two-name tool?",
+          "cards": [
+            {
+              "kind": "star",
+              "label": "Star"
+            },
+            {
+              "kind": "machine",
+              "label": "Circle or Triangle"
+            }
+          ],
+          "choices": [
+            "A neat star adds its own name",
+            "Many guesses create a third group",
+            "A person would need to change its teaching setup"
+          ],
+          "answer": 2,
+          "feedback": [
+            "A neat picture does not change the answer menu.",
+            "Tests do not add new teaching groups.",
+            "That would be a different setup; today we check its limits."
+          ]
+        },
+        {
+          "title": "What can you do right now?",
+          "body": "The star still gets one of the two AI names.",
+          "cards": [
+            {
+              "kind": "star",
+              "label": "Guest picture"
+            }
+          ],
+          "choices": [
+            "Check it and say Neither",
+            "Accept any answer",
+            "Teach it as Circle"
+          ],
+          "answer": 0,
+          "feedback": [
+            "That keeps this result honest.",
+            "An answer can fail to fit the drawing.",
+            "A wrong name does not create a Star group."
+          ]
+        }
+      ]
+    },
+    "l8-check-action": {
+      "steps": [
+        {
+          "title": "A circle gets Circle",
+          "body": "You check the picture and accept Circle.",
+          "cards": [
+            {
+              "kind": "circle",
+              "label": "Circle"
+            },
+            {
+              "kind": "check",
+              "label": "Accepted"
+            }
+          ],
+          "choices": [
+            "Start the Circle rule",
+            "Start both rules",
+            "Teach the AI again"
+          ],
+          "answer": 0,
+          "feedback": [
+            "Only the matching checked-name rule starts.",
+            "One accepted name does not start both rules.",
+            "Checking a test does not retrain the AI."
+          ]
+        },
+        {
+          "title": "A cloud gets Circle",
+          "body": "You check the picture and choose Neither.",
+          "cards": [
+            {
+              "kind": "cloud",
+              "label": "Cloud"
+            },
+            {
+              "kind": "tag",
+              "label": "Neither"
+            }
+          ],
+          "choices": [
+            "Start Circle anyway",
+            "Start no shape rule",
+            "Start Triangle instead"
+          ],
+          "answer": 1,
+          "feedback": [
+            "The human check rejected this guess.",
+            "Neither taught shape fits, so no new action starts.",
+            "The cloud is not a triangle either."
+          ]
+        }
+      ]
+    },
+    "l8-rule-order": {
+      "title": "Build the action order",
+      "order": [
+        "Checked Circle arrives",
+        "Open the chosen world",
+        "Play its action"
+      ]
+    },
+    "l8-missing-action": {
+      "steps": [
+        {
+          "title": "What is missing?",
+          "body": "Practice plan: open Ocean, then make bubbles. The rule only opens Ocean.",
+          "cards": [
+            {
+              "kind": "paper",
+              "label": "Open Ocean"
+            },
+            {
+              "kind": "question",
+              "label": "Then?"
+            }
+          ],
+          "choices": [
+            "A Play bubbles action",
+            "A new teaching triangle",
+            "Another Circle name"
+          ],
+          "answer": 0,
+          "feedback": [
+            "Add Play after Open world.",
+            "The AI answer is already right.",
+            "The missing part is a block action."
+          ]
+        },
+        {
+          "title": "Check the repaired rule",
+          "body": "It now says: when Circle is checked → open Ocean → play bubbles.",
+          "cards": [
+            {
+              "kind": "circle",
+              "label": "Circle"
+            },
+            {
+              "kind": "paper",
+              "label": "Ocean"
+            },
+            {
+              "kind": "arrow",
+              "label": "Bubbles"
+            }
+          ],
+          "choices": [
+            "Only open Ocean",
+            "Open Ocean and play bubbles",
+            "Open every world"
+          ],
+          "answer": 1,
+          "feedback": [
+            "The repaired rule now includes Play.",
+            "Both actions follow the checked Circle answer.",
+            "The rule names one world."
+          ]
+        }
+      ]
+    },
+    "l9-independent-test": {
+      "steps": [
+        {
+          "title": "How should Sam draw?",
+          "body": "You want to learn how another person’s pictures work.",
+          "cards": [
+            {
+              "kind": "people",
+              "label": "Sam draws"
+            }
+          ],
+          "choices": [
+            "Copy my teaching card exactly",
+            "Draw in Sam’s own way",
+            "Let me finish Sam’s picture"
+          ],
+          "answer": 1,
+          "feedback": [
+            "Copying hides the differences you want to test.",
+            "Keep Sam’s independent drawing.",
+            "Helping changes what you are testing."
+          ]
+        },
+        {
+          "title": "What if every answer matches?",
+          "body": "No error appeared on these three pictures.",
+          "cards": [
+            {
+              "kind": "check",
+              "label": "Three matches"
+            }
+          ],
+          "choices": [
+            "Invent a tricky result",
+            "Keep the three real matches",
+            "Change a name to make an error"
+          ],
+          "answer": 1,
+          "feedback": [
+            "Never make up results.",
+            "Matching results are useful results too.",
+            "Do not damage correct teaching to create a story."
+          ]
+        }
+      ]
+    },
+    "l9-claim-repair": {
+      "steps": [
+        {
+          "title": "Repair the report",
+          "body": "The record shows three matches.",
+          "cards": [
+            {
+              "kind": "check",
+              "label": "Three matches"
+            }
+          ],
+          "choices": [
+            "Every future drawing will match",
+            "These three drawings matched",
+            "The AI has no limits"
+          ],
+          "answer": 1,
+          "feedback": [
+            "The report has not tested every future drawing.",
+            "That claim fits the results.",
+            "Three matches do not remove the two-name limit."
+          ]
+        },
+        {
+          "title": "Check a repaired picture",
+          "body": "You added Sam’s picture to teaching, then tested that same picture.",
+          "cards": [
+            {
+              "kind": "tag",
+              "label": "Taught picture"
+            },
+            {
+              "kind": "search",
+              "label": "Same picture again"
+            }
+          ],
+          "choices": [
+            "Call it a brand-new test",
+            "Call it a check of a picture it saw",
+            "Say every other picture is fixed"
+          ],
+          "answer": 1,
+          "feedback": [
+            "It is no longer new to this AI.",
+            "The AI was taught this picture, so it is not new.",
+            "Test other drawings separately."
+          ]
+        },
+        {
+          "title": "What would test beyond that repair?",
+          "body": "Choose a useful next check.",
+          "cards": [
+            {
+              "kind": "pencil",
+              "label": "Next test"
+            }
+          ],
+          "choices": [
+            "Keep repeating only Sam’s taught card",
+            "Erase any failures",
+            "Try a different new drawing"
+          ],
+          "answer": 2,
+          "feedback": [
+            "Repeated familiar results do not test variation.",
+            "Keep all actual outcomes.",
+            "A new picture adds different results."
+          ]
+        }
+      ]
+    },
+    "l9-evidence-talk": {
+      "title": "Explain your discovery",
+      "evidence": "starred",
+      "fallbackEvidence": "fresh-after-friend",
+      "question": "What can this result support?",
+      "choices": [
+        "A claim about this drawing and answer",
+        "A promise about every future guest",
+        "A claim that testing retrained the AI"
+      ],
+      "answer": 0,
+      "feedback": [
+        "Show this actual result and explain your check.",
+        "One result still tells us about one drawing.",
+        "Guess did not change its teaching collection."
+      ]
+    }
+  }
+}

@@ -7,13 +7,24 @@
 // (updates as the kid drags blocks); completed steps show the frozen
 // snapshot from when the student was on them (blocks_by_task), so the
 // teacher can review how any step was solved, or where it went wrong.
-import { useEffect, useState } from "react";
-import { apiGetRoomStudent } from "@/lib/api";
-import { subscribeStudentProgress, subscribeStudentQuizEvents } from "@/lib/realtime/roomPresence";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { apiGetRoomStudent, type RoomAlert } from "@/lib/api";
+import { subscribeStudentAlerts, subscribeStudentProgress, subscribeStudentQuizEvents } from "@/lib/realtime/roomPresence";
+import { AlertDetails } from "./TeacherAlerts";
 import { extractAiImages } from "@/lib/studentArtifacts";
 import { ReadOnlyBlocklyMirror } from "./ReadOnlyBlocklyMirror";
 import { DoodlePeek } from "./DoodlePeek";
-import { isDoodleProject } from "@/lib/doodleWorld";
+import { HatchPeek } from "./HatchPeek";
+import { ChoicesView } from "./PeekChoices";
+import { gradeLabel } from "@/lib/grade";
+import type { BoardRecord, CodeRunRecord } from "@/lib/teacherTrace";
+import { DOODLE_LESSON_ORDER, isDoodleProject } from "@/lib/doodleWorld";
+import {
+  BoardRecordView, CodeView, ChatView, LastRunView, NowBar, StepContent, answersForStep, choiceFieldsOf, fileLabel, filesForStep, hasBlockSurface, liveCanvasIsAnotherStep,
+  lookingAtOf, mergedStepMap, plainText, stepKind, stepSnapshot,
+  type PeekTask,
+} from "./PeekWorkViews";
 
 type PeekData = {
   student: { id: string; name: string; grade: number | null };
@@ -30,10 +41,16 @@ type PeekData = {
     updated_at: string;
   } | null;
   quizEvents?: QuizEventPayload[];
+  /** The child's other lessons in a module built across lessons (My Hatch,
+   *  Teach the Machine): lessonId → that lesson's ledger. */
+  carry?: Record<string, { hatch?: unknown; doodle?: unknown }>;
+  /** Every flagged Concy message from this child, newest first. */
+  alerts?: RoomAlert[];
 };
 
 type QuizEventPayload = {
   payload: {
+    projectId?: string | null;
     taskId?: string | null;
     beatIndex?: number;
     question?: string;
@@ -60,17 +77,32 @@ function fmtDuration(ms: number | undefined): string {
 export function PeekPanel({
   roomId,
   studentId,
+  projectId: roomProjectId,
   onClose,
+  inline = false,
 }: {
   roomId: string;
   studentId: string;
-  onClose: () => void;
+  /** The room's active lesson, so the steps show even before the child has
+   *  opened it (then there is no saved progress to read the lesson from). */
+  projectId?: string;
+  onClose?: () => void;
+  /** Drawn in place (the room page's live box) instead of sliding over the
+   *  lesson: the same views, so the two never disagree. */
+  inline?: boolean;
 }) {
   const [data, setData] = useState<PeekData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [taskTitles, setTaskTitles] = useState<Record<string, string>>({});
+  const [starterById, setStarterById] = useState<Record<string, unknown>>({});
   const [taskOrder, setTaskOrder] = useState<string[]>([]);
   const [quizTaskIds, setQuizTaskIds] = useState<Set<string>>(new Set());
+  // Each step's own words (title, task, first teaching lines), so a step with no
+  // saved work still shows what the child is looking at (never a blank box).
+  const [tasksById, setTasksById] = useState<Record<string, PeekTask>>({});
+  // "work" = the child's work / step; "chat" = their Concy chat (its own tab,
+  // so it never shows on a shared screen unless the teacher opens it).
+  const [tab, setTab] = useState<"work" | "chat">("work");
   // codeLab lessons have no Blockly workspace → the mirror is always empty.
   // Match RoomDetailPage: skip it and show a neutral note instead.
   const [isCodeLesson, setIsCodeLesson] = useState(false);
@@ -87,8 +119,13 @@ export function PeekPanel({
 
   // Live updates, every store-debounce-tick on the student's side
   // becomes a realtime row update here.
+  const projectRef = useRef<string | null>(null);
+  projectRef.current = data?.progress?.project_id ?? roomProjectId ?? null;
   useEffect(() => {
     const unsub = subscribeStudentProgress(studentId, (row) => {
+      // Rows are per lesson: a save from another lesson must not replace this view.
+      const rowProject = (row as { project_id?: string }).project_id;
+      if (rowProject && projectRef.current && rowProject !== projectRef.current) return;
       setData((prev) => prev
         ? { ...prev, progress: { ...(prev.progress ?? { project_id: "" }), ...row } as PeekData["progress"] }
         : prev);
@@ -109,21 +146,58 @@ export function PeekPanel({
     return unsub;
   }, [studentId]);
 
+  // Live alerts: a flagged Concy message appears here as the child sends it.
+  useEffect(() => {
+    const unsub = subscribeStudentAlerts(studentId, (row) => {
+      const p = row.payload;
+      const alert: RoomAlert = {
+        id: String(row.id),
+        studentId,
+        at: row.created_at,
+        surface: p.surface ?? "concy",
+        category: p.input?.flag ?? null,
+        disclosure: !!p.input?.disclosure,
+        question: p.question ?? "",
+        reply: p.reply ?? null,
+        task: p.task ?? null,
+        projectId: p.projectId ?? null,
+      };
+      setData((prev) => prev && !(prev.alerts ?? []).some((a) => a.id === alert.id)
+        ? { ...prev, alerts: [alert, ...(prev.alerts ?? [])] }
+        : prev);
+    });
+    return unsub;
+  }, [studentId]);
+
   // Project task labels.
   useEffect(() => {
-    const projectId = data?.progress?.project_id;
+    const projectId = data?.progress?.project_id ?? roomProjectId;
     if (!projectId) return;
     void import(`@/data/projects/${projectId}.json`).then((m) => {
-      const lesson = m.default as { sidebarMode?: string; tasks: { id: string; title: string; stepType?: string; stageConfig?: { kind?: string } }[] };
+      const lesson = m.default as { sidebarMode?: string; tasks: ({ id: string; title: string; stepType?: string; stageType?: string; instructions?: string; stageConfig?: { kind?: string } } & Record<string, unknown>)[] };
       const tasks = lesson.tasks ?? [];
+      setTasksById(Object.fromEntries(tasks.map((t) => [t.id, {
+        id: t.id,
+        title: t.title,
+        instructions: typeof t.instructions === "string" ? t.instructions : undefined,
+        stepType: t.stepType,
+        stageType: t.stageType,
+        blockCanvas: !!t.blockCanvas,
+        boardKind: (t.stageConfig as { mode?: string } | undefined)?.mode ?? t.stageConfig?.kind,
+        language: typeof t.language === "string" ? t.language : undefined,
+        form: (t.cta as { action?: string } | undefined)?.action === "character-sheet",
+        choiceFields: choiceFieldsOf(t),
+        lookingAt: lookingAtOf(t),
+      }])));
       setIsCodeLesson(lesson.sidebarMode === "codeLab");
       setTaskOrder(tasks.map((t) => t.id));
       setTaskTitles(Object.fromEntries(tasks.map((t) => [t.id, t.title])));
+      setStarterById(Object.fromEntries(tasks.filter((t) => t.starterBlocks != null).map((t) => [t.id, t.starterBlocks])));
       setQuizTaskIds(new Set(
         tasks.filter((t) => t.stepType === "checkpoint" || t.stageConfig?.kind === "checkpoint").map((t) => t.id),
       ));
     }).catch(() => {});
-  }, [data?.progress?.project_id]);
+  }, [data?.progress?.project_id, roomProjectId]);
 
   const progress = data?.progress ?? null;
   const liveTaskId = progress?.current_task_id ?? null;
@@ -131,11 +205,70 @@ export function PeekPanel({
   const isLiveView = selectedTaskId === liveTaskId;
   const done = new Set(progress?.completed_task_ids ?? []);
 
-  // Live view mirrors blocks_json (always freshest); pinned steps read
-  // the per-step snapshot map.
-  const mirrorBlocks = isLiveView
-    ? progress?.blocks_json ?? null
-    : (progress?.blocks_by_task as Record<string, unknown> | null)?.[selectedTaskId ?? ""] ?? null;
+  const extra = (progress?.extra ?? {}) as {
+    codeBuffers?: Record<string, string>;
+    taskAttempts?: Record<string, number>;
+    wonTaskIds?: string[];
+    chatMessages?: { role: string; content: string }[];
+  };
+  // code lessons count runs and passes in their own trace (lib/teacherTrace)
+  const codeRuns = (extra as { codeRuns?: Record<string, CodeRunRecord> }).codeRuns ?? {};
+  const boardRecords = (extra as { boardRecords?: Record<string, BoardRecord> }).boardRecords ?? {};
+  const attempts: Record<string, number> = { ...Object.fromEntries(Object.entries(codeRuns).map(([k, r]) => [k, r.n])), ...(extra.taskAttempts ?? {}) };
+  const won = new Set([...(extra.wonTaskIds ?? []), ...Object.entries(codeRuns).filter(([, r]) => r.ok === true).map(([k]) => k)]);
+  // Lessons that keep a canvas per step save their own exact per-step map (the
+  // child's app stamps each step under the step its canvas belongs to); its
+  // entry wins over the server's, which stamped whatever canvas a save carried
+  // (going back from s11 put s11's kit on s4-s10). The server's still fills
+  // steps the child's map never held (worked before the map existed).
+  const lessonIdShown = progress?.project_id ?? roomProjectId ?? "";
+  const appLab = (extra as { appLabProjects?: Record<string, { blocksByTask?: Record<string, unknown>; blocksTaskId?: string }> })
+    .appLabProjects?.[lessonIdShown];
+  const perStepMap = appLab?.blocksByTask;
+  // A step the child truly worked on: ran, won, finished, or stayed on it (an
+  // arrow-past is about a second). Time matters because the child's own map can
+  // be incomplete (a fresh browser used to drop it: agent/planner-reload-blocks),
+  // and unrun work must not vanish (tiny-l6 s5: 122 minutes, never run).
+  const timingsEarly = (progress?.extra as { taskTimings?: Record<string, TaskTiming> } | null)?.taskTimings ?? {};
+  const workedOn = (id: string) => (attempts[id] ?? 0) > 0 || won.has(id) || done.has(id) || (timingsEarly[id]?.elapsedMs ?? 0) >= 20_000;
+  const blocksByTask = mergedStepMap(progress?.blocks_by_task as Record<string, unknown> | null | undefined, perStepMap, workedOn);
+  const snapshotOf = (id: string) =>
+    stepSnapshot(id, { blocksByTask, attempts, won, done, order: taskOrder, starter: starterById[id] });
+  // Teach the Machine: only lessons BEFORE this one can have "taught it earlier"
+  const doodleAt = DOODLE_LESSON_ORDER.indexOf(lessonIdShown);
+  const doodleEarlier = Object.fromEntries(Object.entries(data?.carry ?? {}).filter(([id]) => {
+    const i = DOODLE_LESSON_ORDER.indexOf(id);
+    return i >= 0 && doodleAt >= 0 && i < doodleAt;
+  }));
+
+  // Live view mirrors blocks_json (always freshest), unless that canvas is
+  // another step's (the child just moved: their screen shows THIS step's own
+  // canvas, from their per-step map, or a fresh one); pinned steps read the map.
+  const liveCarried = liveCanvasIsAnotherStep(liveTaskId, appLab?.blocksTaskId, perStepMap);
+  const savedBlocks = isLiveView
+    ? (liveCarried ? perStepMap?.[liveTaskId ?? ""] ?? null : progress?.blocks_json ?? null)
+    : snapshotOf(selectedTaskId ?? "");
+  // On a story or slide step the live blocks are left over from an earlier
+  // step; show what the child is looking at instead.
+  const onSlides = !!tasksById[selectedTaskId ?? ""] &&
+    (tasksById[selectedTaskId ?? ""].stageType === "teach" || tasksById[selectedTaskId ?? ""].stepType === "story");
+  const mirrorBlocks = onSlides || !hasBlockSurface(tasksById[selectedTaskId ?? ""]) ? null : savedBlocks;
+
+  // Code lessons: the child's files, live (saved on every edit), in lesson order.
+  const rawBuffers = isCodeLesson ? (extra.codeBuffers ?? {}) : {};
+  const orderOf = (k: string) => { const i = taskOrder.indexOf(k); return i < 0 ? taskOrder.length : i; };
+  const codeKeys = Object.keys(rawBuffers).sort((a, b) => orderOf(a) - orderOf(b));
+  const codeBuffers = Object.fromEntries(codeKeys.map((k) => [k, rawBuffers[k]]));
+  // the step the teacher is looking at IS a code file
+  const codeOnStep = !!selectedTaskId && codeKeys.includes(selectedTaskId);
+  const fileNames = Object.fromEntries(codeKeys.map((k) => [k, fileLabel(k, tasksById[k]?.language)]));
+  const codeFile = codeOnStep ? fileNames[selectedTaskId!] : undefined;
+  const stepFiles = filesForStep(codeKeys, selectedTaskId ? tasksById[selectedTaskId] : undefined, taskOrder);
+  const chat = extra.chatMessages ?? [];
+  const selectedTask = selectedTaskId ? tasksById[selectedTaskId] : undefined;
+  // My Hatch lessons (blip-*): their ledger rides in the saved state
+  const isHatchLesson = !!(extra as { hatch?: unknown }).hatch ||
+    (data?.progress?.project_id ?? roomProjectId ?? "").startsWith("blip-");
 
   // AI images the student has made so far, so the teacher can see the
   // output live during class without leaving to the room-detail page.
@@ -146,29 +279,26 @@ export function PeekPanel({
   const timings = (progress?.extra as { taskTimings?: Record<string, TaskTiming> } | null)?.taskTimings ?? {};
 
   // Checkpoint review: the child's FINAL answer per question on the selected
-  // step (events are ordered ascending, so the last write per beat wins).
+  // step, in the lesson being shown.
   const isQuizStep = !!selectedTaskId && quizTaskIds.has(selectedTaskId);
-  const quizForStep = (() => {
-    if (!selectedTaskId) return [] as ({ beatIndex: number } & QuizEventPayload["payload"])[];
-    const byBeat = new Map<number, QuizEventPayload["payload"]>();
-    for (const e of data?.quizEvents ?? []) {
-      if (e.payload?.taskId !== selectedTaskId) continue;
-      const b = e.payload?.beatIndex;
-      if (typeof b === "number") byBeat.set(b, e.payload);
-    }
-    return [...byBeat.entries()].sort((a, b) => a[0] - b[0]).map(([beatIndex, p]) => ({ beatIndex, ...p }));
-  })();
+  const quizForStep = answersForStep(data?.quizEvents ?? [], progress?.project_id ?? roomProjectId, selectedTaskId);
 
-  return (
+  // Portalled to <body>: inside the lesson the step list (StepTracker, z 40)
+  // tied with this panel and covered its right side. z-[90] sits above the
+  // lesson's own layers and below its full-screen celebrations and quizzes.
+  const panel = (
     <div
-      className="fixed inset-y-0 right-0 z-40 flex flex-col"
-      style={{
-        width: "min(560px, 92vw)",
-        background: "var(--ctp-base)",
-        borderLeft: "1px solid var(--ctp-surface0)",
-        boxShadow: "-20px 0 60px rgba(0,0,0,0.5)",
-        animation: "peek-slide-in 220ms ease-out",
-      }}
+      className={inline ? "relative flex flex-col rounded-lg overflow-hidden" : "fixed inset-y-0 right-0 z-[90] flex flex-col"}
+      style={inline
+        ? { height: 640, background: "var(--ctp-base)", border: "1px solid var(--ctp-surface0)" }
+        : {
+          width: "min(560px, 92vw)",
+          background: "var(--ctp-base)",
+          borderLeft: "1px solid var(--ctp-surface0)",
+          boxShadow: "-20px 0 60px rgba(0,0,0,0.5)",
+          animation: "peek-slide-in 220ms ease-out",
+        }}
+      data-testid={inline ? "peek-inline" : "peek-panel"}
     >
       <style>{`
         @keyframes peek-slide-in {
@@ -191,9 +321,9 @@ export function PeekPanel({
               </div>
               <div className="text-[16px] font-extrabold truncate" style={{ color: "var(--ctp-text)" }}>
                 {data.student.name}
-                {data.student.grade && (
+                {data.student.grade != null && (
                   <span className="ml-2 text-[11px] font-normal" style={{ color: "var(--ctp-subtext0)" }}>
-                    Grade {data.student.grade}
+                    {gradeLabel(data.student.grade)}
                   </span>
                 )}
               </div>
@@ -208,14 +338,16 @@ export function PeekPanel({
             <div className="text-[13px]" style={{ color: "var(--ctp-overlay0)" }}>Loading…</div>
           )}
         </div>
-        <button
-          onClick={onClose}
-          className="w-8 h-8 rounded-full flex items-center justify-center shrink-0"
-          style={{ background: "var(--ctp-surface0)", color: "var(--ctp-subtext1)" }}
-          aria-label="Close"
-        >
-          ✕
-        </button>
+        {onClose && (
+          <button
+            onClick={onClose}
+            className="w-8 h-8 rounded-full flex items-center justify-center shrink-0"
+            style={{ background: "var(--ctp-surface0)", color: "var(--ctp-subtext1)" }}
+            aria-label="Close"
+          >
+            ✕
+          </button>
+        )}
       </div>
 
       {error ? (
@@ -233,7 +365,10 @@ export function PeekPanel({
               const isSelected = id === selectedTaskId;
               const hasSnapshot = isLive
                 ? progress?.blocks_json != null
-                : (progress?.blocks_by_task as Record<string, unknown> | null)?.[id] != null;
+                : snapshotOf(id) != null;
+              // started but not finished: not greyed like a step never reached
+              const touched = isDone || isLive || hasSnapshot || (attempts[id] ?? 0) > 0 || id in rawBuffers ||
+                (timings[id]?.elapsedMs ?? 0) >= 10_000;
               return (
                 <button
                   key={id}
@@ -242,7 +377,7 @@ export function PeekPanel({
                   style={{
                     background: isSelected ? "rgba(203,166,247,0.12)" : "transparent",
                     borderLeft: isSelected ? "3px solid var(--ctp-mauve)" : "3px solid transparent",
-                    opacity: isDone || isLive ? 1 : 0.5,
+                    opacity: touched ? 1 : 0.5,
                     cursor: hasSnapshot || isLive ? "pointer" : "default",
                   }}
                   title={taskTitles[id] ?? id}
@@ -289,6 +424,16 @@ export function PeekPanel({
 
           {/* Mirror, live for the active step, frozen snapshot otherwise. */}
           <div className="flex-1 min-w-0 flex flex-col p-3 overflow-y-auto">
+            {(data?.alerts?.length ?? 0) > 0 && (
+              <details className="mb-3 shrink-0" open data-testid="peek-alerts">
+                <summary className="text-[10px] font-bold uppercase tracking-wider cursor-pointer mb-2" style={{ color: "var(--ctp-red)" }}>
+                  🔔 Alerts ({data!.alerts!.length})
+                </summary>
+                <div className="flex flex-col gap-2">
+                  {data!.alerts!.map((a) => <AlertDetails key={a.id} alert={a} />)}
+                </div>
+              </details>
+            )}
             <div className="flex items-center gap-2 mb-2 shrink-0">
               <span
                 className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full"
@@ -301,7 +446,7 @@ export function PeekPanel({
                 {isLiveView ? "● Live" : "Snapshot"}
               </span>
               <span className="text-[12px] font-bold truncate" style={{ color: "var(--ctp-text)" }}>
-                {selectedTaskId ? taskTitles[selectedTaskId] ?? selectedTaskId : ","}
+                {selectedTaskId ? taskTitles[selectedTaskId] ?? selectedTaskId : "Not started"}
               </span>
               {selectedTaskId && timings[selectedTaskId]?.elapsedMs ? (
                 <span className="text-[11px] tabular-nums shrink-0" style={{ color: "var(--ctp-subtext0)" }}>
@@ -318,35 +463,119 @@ export function PeekPanel({
                 </button>
               )}
             </div>
-            {isQuizStep ? (
+            <NowBar
+              kind={stepKind(selectedTask, { codeLab: isCodeLesson, hasBlocks: mirrorBlocks != null, quiz: isQuizStep, file: codeFile })}
+              timeOnStep={selectedTaskId ? timings[selectedTaskId]?.elapsedMs : undefined}
+              tries={selectedTaskId ? attempts[selectedTaskId] : undefined}
+              // a finished code step passed its check, record or not
+              won={!!selectedTaskId && (won.has(selectedTaskId) || (isCodeLesson && done.has(selectedTaskId) && (codeOnStep || !!selectedTask?.blockCanvas)))}
+              updatedAt={isLiveView ? progress?.updated_at : undefined}
+            />
+            <div className="flex gap-1 mb-2 shrink-0" role="tablist">
+              {(["work", "chat"] as const).map((t) => (
+                <button
+                  key={t}
+                  role="tab"
+                  aria-selected={tab === t}
+                  onClick={() => setTab(t)}
+                  className="text-[11px] font-bold px-2.5 py-1 rounded-full"
+                  style={tab === t
+                    ? { background: "rgba(203,166,247,0.18)", color: "var(--ctp-mauve)" }
+                    : { background: "var(--ctp-surface0)", color: "var(--ctp-subtext0)" }}
+                >
+                  {t === "work" ? "Work" : `Concy chat${chat.length ? ` (${chat.length})` : ""}`}
+                </button>
+              ))}
+            </div>
+            {!data || taskOrder.length === 0 ? (
+              /* never "hasn't opened this lesson" while the row or lesson is still loading */
+              <div className="text-[12px] p-2" style={{ color: "var(--ctp-overlay0)" }}>Loading…</div>
+            ) : tab === "chat" ? (
+              <ChatView messages={chat} />
+            ) : isQuizStep ? (
               <QuizReview answers={quizForStep} />
-            ) : isDoodleProject(data?.progress?.project_id) ? (
+            ) : isDoodleProject(lessonIdShown) ? (
               /* Teach the Machine L1-L6 draw on a canvas bench, not Blockly —
                  the mirror below would be a blank workspace on exactly the
                  steps the teacher is supposed to be watching. */
-              <DoodlePeek extra={data?.progress?.extra} taskId={selectedTaskId} />
-            ) : isCodeLesson ? (
-              <div
-                className="rounded-lg flex items-center justify-center text-center text-[12px] px-4"
-                style={{ height: 520, background: "var(--ctp-mantle)", border: "1px solid var(--ctp-surface0)", color: "var(--ctp-overlay0)" }}
-              >
-                Live workspace preview isn't available for this lesson. Track progress above.
+              /* The step first (most doodle steps are slides or paper work),
+                 then the drawing evidence the panel already shows. A world
+                 step (L8/L10) is a block program: its blocks come first. */
+              <div className="flex flex-col gap-2">
+                <StepContent task={selectedTask} first={taskOrder[0] ? tasksById[taskOrder[0]] : undefined} />
+                {selectedTask?.stageType === "world" && mirrorBlocks != null && (
+                  <ReadOnlyBlocklyMirror key={`m-${selectedTaskId}`} blocksJson={mirrorBlocks} height={320} />
+                )}
+                <DoodlePeek extra={data?.progress?.extra} taskId={selectedTaskId} live={isLiveView} carry={doodleEarlier} />
+              </div>
+            ) : isHatchLesson ? (
+              /* My Hatch (Grades 3-5): the step, then the child's drawings,
+                 test sets and latest run from their saved ledger. */
+              <div className="flex flex-col gap-2">
+                <StepContent task={selectedTask} first={taskOrder[0] ? tasksById[taskOrder[0]] : undefined} />
+                <HatchPeek extra={data?.progress?.extra} taskId={selectedTaskId} live={isLiveView} lessonId={lessonIdShown} carry={data?.carry} />
+              </div>
+            ) : mirrorBlocks != null || codeOnStep ? (
+              /* The child's own work on this step: their blocks (BlockLab, or the
+                 block canvas inside a code lesson) and/or this step's file, live. */
+              <div className="flex flex-col gap-2">
+                {mirrorBlocks != null && (
+                  <ReadOnlyBlocklyMirror key={`m-${selectedTaskId}`} blocksJson={mirrorBlocks} height={codeOnStep ? 300 : 460} />
+                )}
+                {codeOnStep && (
+                  <CodeView
+                    buffers={Object.fromEntries([...new Set([selectedTaskId!, ...stepFiles])].map((k) => [k, codeBuffers[k]]))}
+                    names={fileNames}
+                    preferKey={selectedTaskId}
+                    height={mirrorBlocks != null ? 300 : 400}
+                  />
+                )}
+                {(codeOnStep || (isCodeLesson && selectedTask?.blockCanvas)) && <LastRunView run={codeRuns[selectedTaskId!]} done={done.has(selectedTaskId!)} />}
+              </div>
+            ) : stepFiles.length > 0 ? (
+              /* A code lesson on a step that isn't a file (a form, a reading
+                 page): the step first, then the child's files so far below. */
+              <div className="flex flex-col gap-2">
+                <StepContent task={selectedTask} />
+                <div className="text-[10px] font-bold uppercase tracking-wider mt-1" style={{ color: "var(--ctp-subtext0)" }}>
+                  Their code files
+                </div>
+                <CodeView
+                  buffers={Object.fromEntries(stepFiles.map((k) => [k, codeBuffers[k]]))}
+                  names={fileNames}
+                  preferKey={null}
+                  height={300}
+                />
               </div>
             ) : (
-              <>
-                <ReadOnlyBlocklyMirror
-                  blocksJson={mirrorBlocks}
-                  height={520}
-                />
-                {!isLiveView && mirrorBlocks == null && (
-                  <div className="text-[11px] mt-2" style={{ color: "var(--ctp-overlay0)" }}>
-                    No snapshot for this step, the student hasn't worked on it yet
-                    (snapshots are kept from this point forward).
-                  </div>
-                )}
-              </>
+              /* No saved work to draw on this step (slides, a board, not started):
+                 show what the child is looking at, never an empty box. */
+              <StepContent
+                task={selectedTask}
+                first={taskOrder[0] ? tasksById[taskOrder[0]] : undefined}
+                note={isLiveView && liveCarried && !onSlides
+                  ? "They just opened this step: it starts on a fresh canvas, and they haven't changed it yet."
+                  : !isLiveView && !onSlides && !isDoodleProject(lessonIdShown) && quizForStep.length === 0
+                    ? "No saved work for this step yet (snapshots are kept from when the student works on it)."
+                    : undefined}
+              />
             )}
-            {aiImages.length > 0 && (
+            {/* A board that keeps no other trace: what the child picked on it. */}
+            {tab === "work" && selectedTaskId && boardRecords[selectedTaskId] && (
+              <div className="mt-2"><BoardRecordView record={boardRecords[selectedTaskId]} /></div>
+            )}
+            {/* What the child chose on this step (a form, a player / club pick),
+                and a quick check's answers on a step that is not a quiz step. */}
+            {tab === "work" && (selectedTask?.choiceFields?.length ?? 0) > 0 && (
+              <div className="mt-2">
+                <ChoicesView fields={selectedTask!.choiceFields!} sheet={(extra as { characterSheet?: Record<string, string> }).characterSheet} />
+              </div>
+            )}
+            {tab === "work" && !isQuizStep && quizForStep.length > 0 && (
+              <div className="mt-2"><QuizReview answers={quizForStep} /></div>
+            )}
+            {/* inline on the room page, which has its own larger AI gallery */}
+            {!inline && aiImages.length > 0 && (
               <div
                 className="mt-3 rounded-lg p-3 shrink-0"
                 style={{ background: "var(--ctp-mantle)", border: "1px solid var(--ctp-surface0)" }}
@@ -382,6 +611,7 @@ export function PeekPanel({
       )}
     </div>
   );
+  return inline ? panel : createPortal(panel, document.body);
 }
 
 function labelForTask(titles: Record<string, string>, order: string[], id: string | null): string {
@@ -418,25 +648,27 @@ function QuizReview({ answers }: { answers: ({ beatIndex: number } & QuizEventPa
           }}
         >
           <div className="text-[12px] font-semibold mb-1" style={{ color: "var(--ctp-text)" }}>
-            {a.question || `Question ${a.beatIndex + 1}`}
+            {plainText(a.question) || `Question ${a.beatIndex + 1}`}
           </div>
           <div className="flex items-center gap-1.5 text-[12px]">
             <span aria-hidden>{a.correct ? "✅" : "❌"}</span>
             <span style={{ color: a.correct ? "var(--ctp-green)" : "var(--ctp-red)" }}>
-              {a.optionLabel || ","}
+              {plainText(a.optionLabel) || "no answer"}
             </span>
           </div>
           {!a.correct && a.correctLabel ? (
             <div className="text-[11px] mt-0.5" style={{ color: "var(--ctp-subtext0)" }}>
-              Correct answer: {a.correctLabel}
+              Correct answer: {plainText(a.correctLabel)}
             </div>
           ) : null}
           <div className="text-[10px] mt-1" style={{ color: "var(--ctp-overlay0)" }}>
             {a.revealed
               ? "Answer was revealed"
-              : a.attempt && a.attempt > 1
-                ? `Got it on try ${a.attempt}`
-                : "First try"}
+              : !a.correct
+                ? `Wrong on try ${a.attempt ?? 1}`
+                : a.attempt && a.attempt > 1
+                  ? `Got it on try ${a.attempt}`
+                  : "Right on the first try"}
           </div>
         </div>
       ))}

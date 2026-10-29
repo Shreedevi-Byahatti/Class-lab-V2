@@ -1,6 +1,8 @@
+import { currentlyComplete, registerLessonRevisions } from "@/lib/taskRevision";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { isCheckCleared, onQuizAnswer } from "@/lib/quizProgress";
 import { lazyRetry } from "@/lib/lazyRetry";
+import { errorLine } from "@/lib/teacherTrace";
 import { LevelCompleteSplash } from "@/components/workspace/LevelCompleteSplash";
 import { ChapterCompleteSplash } from "@/components/workspace/ChapterCompleteSplash";
 import { useNavigate, useParams } from "react-router-dom";
@@ -30,6 +32,7 @@ import type { BridgeConfig } from "@/lib/blockly/stages/BridgeStage";
 import type { CoordConfig } from "@/lib/blockly/stages/CoordStage";
 import { TrainerStage, resolveTrainerConfig, packPixels, type TrainerConfig } from "@/lib/blockly/stages/TrainerStage";
 import { DoodleStage } from "@/lib/blockly/stages/DoodleStage";
+import { HatchStage } from "@/lib/blockly/stages/HatchStage";
 import type { DoodleConfig } from "@/data/projects/schema";
 import { emptyLedger, type DoodleLedger } from "@/lib/doodle/types";
 import { isDoodleProject } from "@/lib/doodleWorld";
@@ -110,6 +113,8 @@ import { installAgentRuntime, uninstallAgentRuntime } from "@/lib/agent/runtime"
 import { shouldPersist } from "@/lib/runOutputs";
 import { apiListLibrary, apiPlayListOutputs, apiSaveOutput, apiWhoami } from "@/lib/api";
 import { isStudentSession, getStudentInfo } from "@/lib/studentSession";
+import { canOpenStep } from "@/lib/stepGate";
+import { getQuizAnswer as getStrictQuizAnswer, quizKey as strictQuizKey } from "@/lib/quizProgress";
 import { computeBypass } from "@/components/auth/AuthGate";
 import { isK2AgeBand } from "@/lib/gradeMode";
 import { unlockToll } from "@/lib/unlockToll";
@@ -276,6 +281,13 @@ export function ProjectWorkspacePage() {
   const ensureProject = useStore((s) => s.ensureProject);
   const setCurrentTask = useStore((s) => s.setCurrentTask);
   const markTaskComplete = useStore((s) => s.markTaskComplete);
+  // teacher's live view only: each code step's runs (lib/teacherTrace)
+  const noteCodeRun = useStore((s) => s.noteCodeRun);
+  // Every completion path records a revised step's revision (store.ts
+  // markTaskComplete reads this registry; lib/taskRevision).
+  // Synchronous (useMemo, not useEffect): quizKey reads this registry while
+  // the child panels RENDER, which is before any parent effect runs.
+  useMemo(() => { if (lesson) registerLessonRevisions(projectId, lesson.tasks); }, [lesson, projectId]);
   const unmarkTaskComplete = useStore((s) => s.unmarkTaskComplete);
   // A saved quick-check answer re-renders the workspace, so every completing
   // path below reads the gate fresh (see schema.ts quickCheck).
@@ -541,8 +553,9 @@ export function ProjectWorkspacePage() {
         const storedTaskId = useStore.getState().projects[projectId]?.currentTaskId;
         const storedStillExists = !!storedTaskId && l.tasks.some((t) => t.id === storedTaskId);
         if (!storedStillExists && l.tasks[0]) {
-          const doneIds = useStore.getState().projects[projectId]?.completedTaskIds ?? [];
-          const resume = l.tasks.find((t) => !doneIds.includes(t.id)) ?? l.tasks[0];
+          const ps0 = useStore.getState().projects[projectId];
+          const doneNow = currentlyComplete(ps0?.completedTaskIds, ps0?.taskRevisions, l.tasks);
+          const resume = l.tasks.find((t) => !doneNow.has(t.id)) ?? l.tasks[0];
           if (storedTaskId) console.warn(`[lesson] stored step "${storedTaskId}" no longer exists; resuming at "${resume.id}"`);
           setCurrentTask(projectId, resume.id);
           startTimer(projectId, resume.id);
@@ -574,7 +587,7 @@ export function ProjectWorkspacePage() {
         const usesBlockLab = !!l.stage || l.tasks.some((t) => t.cta?.action === "applab");
         if (k2 && usesBlockLab) {
           const cur = l.tasks.find((t) => t.id === useStore.getState().projects[projectId]?.currentTaskId);
-          const stepHasBlockLab = !!cur?.stageType && cur.stageType !== "teach";
+          const stepHasBlockLab = !!cur?.stageType && cur.stageType !== "teach" && !(cur.stageType === "doodle" && cur.theory?.beats?.length);
           setActiveTabId(stepHasBlockLab ? PSEUDO_TAB.applab : PSEUDO_TAB.concepts);
         }
       } catch (e) {
@@ -735,6 +748,14 @@ export function ProjectWorkspacePage() {
     useStore.getState().setToastCorner("left");
     return () => useStore.getState().setToastCorner("right");
   }, [toastsLeft]);
+  // Strict-order lessons (Teach the Machine): toasts sit above the bottom nav and are
+  // click-through, so a reward toast never lands on "Next". Other lessons keep bottom-right.
+  const toastsRaised = !toastsLeft && !!lesson?.strictOrder;
+  useEffect(() => {
+    if (!toastsRaised) return;
+    useStore.getState().setToastCorner("raised");
+    return () => useStore.getState().setToastCorner("right");
+  }, [toastsRaised]);
 
   // codeLab: the artifact chain lives in Files (Assets → Code → Output), so the
   // panel opens as soon as there is something IN it — a first-timer must see
@@ -793,7 +814,16 @@ export function ProjectWorkspacePage() {
   }, [lesson?.sidebarMode, lesson?.seedAssets?.length, lesson?.files?.length, lessonUsesFiles,
       projectId, project?.assetIds?.length, project?.outputIds?.length]);
 
-  function selectTask(taskId: string) {
+  /** Returns false when strict order refused the move, so a caller that does
+   *  more than move (the reader's ‹ › pager) can stop too. */
+  function selectTask(taskId: string): boolean {
+    // strictOrder (lib/stepGate.ts): a student cannot open a step past the
+    // first board they have not finished, whichever control asked for it.
+    if (lesson?.strictOrder && isStudentSession()) {
+      const st = useStore.getState().projects[projectId];
+      const answered = (tid: string, i: number) => !!getStrictQuizAnswer(strictQuizKey(projectId, tid, i));
+      if (!canOpenStep(lesson.tasks, taskId, currentlyComplete(st?.completedTaskIds, st?.taskRevisions, lesson.tasks), new Set(st?.wonTaskIds ?? []), answered)) return false;
+    }
     // Stop previous timer, start this one's
     if (project?.currentTaskId && project.currentTaskId !== taskId) {
       stopTimer(projectId, project.currentTaskId);
@@ -805,6 +835,7 @@ export function ProjectWorkspacePage() {
     // This is the handoff the win-splash's "Next Level" used to perform for
     // puzzle lessons — the trainer suppresses that splash (see handleMazeWin).
     if (lesson?.stage === "trainer") setActiveTabId(PSEUDO_TAB.concepts);
+    return true;
   }
 
   // runtime:"web" preview files: the buffers, with any still-literal
@@ -866,6 +897,11 @@ export function ProjectWorkspacePage() {
           : undefined;
         const gradeCtx = { stdout: "", files: [], code: "", web, previewOk, behaviour };
         const verdict = await gradeSolution(taskDef.validator, gradeCtx);
+        noteCodeRun(projectId, curId, {
+          ok: verdict.ok,
+          error: previewOk ? undefined : "The app hit a runtime error.",
+          note: verdict.ok ? undefined : verdict.message,
+        });
         if (verdict.ok) {
           stopTimer(projectId, curId);
           markTaskComplete(projectId, curId);
@@ -901,8 +937,8 @@ export function ProjectWorkspacePage() {
             {
               kind: "info",
               text: blockStep
-                ? `Not done yet — ${why} Peek at the 💡 hints, add the missing block, then tap ✓ Check again.`
-                : `Not done yet — ${why} Tap ✨ AI next to Run if you want help, then Run again.`,
+                ? `Not done yet: ${why} Peek at the 💡 hints, add the missing block, then tap ✓ Check again.`
+                : `Not done yet: ${why} Tap ✨ AI next to Run if you want help, then Run again.`,
               ts: Date.now(),
             },
           ]);
@@ -910,7 +946,7 @@ export function ProjectWorkspacePage() {
       } else if (!previewOk) {
         setOutput((c) => [
           ...c,
-          { kind: "info", text: "Your app hit a runtime error — check the Console, fix it, then Run again.", ts: Date.now() },
+          { kind: "info", text: "Your app hit a runtime error. Check the Console, fix it, then Run again.", ts: Date.now() },
         ]);
       }
     } finally {
@@ -1024,7 +1060,7 @@ export function ProjectWorkspacePage() {
         kind: "info",
         text: assetsFailed
           ? "Your saved files could not be loaded. Reload the page, then Run again."
-          : "Still restoring your saved files — try Run again in a moment.",
+          : "Still restoring your saved files. Try Run again in a moment.",
         ts: Date.now(),
       }]);
       return;
@@ -1344,7 +1380,7 @@ export function ProjectWorkspacePage() {
       // the Concepts pseudo-tab used to look up a non-task id → the step graded
       // nothing and silently never completed.
       const activeTaskDef = lesson?.tasks.find((t) => t.id === activeTab.id);
-      if (pyBlockTask) setWebCheckMsg(result.ok ? null : { ok: false, text: "Python hit an error — read the red message in Output, fix that block, then Run again." });
+      if (pyBlockTask) setWebCheckMsg(result.ok ? null : { ok: false, text: "Python hit an error. Read the red message in Output, fix that block, then Run again." });
       let pyVerdict: { ok: boolean; message?: string } | null = null;
       if (result.ok && activeTaskDef?.validator) {
         const verdict = await gradeSolution(activeTaskDef.validator, {
@@ -1459,7 +1495,7 @@ export function ProjectWorkspacePage() {
             }
           }
         } else if (pyBlockTask) {
-          setWebCheckMsg({ ok: false, text: verdict.message ? `Not done yet: ${verdict.message} Fix it, then tap ▶ Run & Check again.` : "Not done yet — peek at the 💡 hints, add the missing block, then tap ▶ Run & Check again." });
+          setWebCheckMsg({ ok: false, text: verdict.message ? `Not done yet: ${verdict.message} Fix it, then tap ▶ Run & Check again.` : "Not done yet. Peek at the 💡 hints, add the missing block, then tap ▶ Run & Check again." });
           setOutput((c) => [
             ...c,
             {
@@ -1467,10 +1503,10 @@ export function ProjectWorkspacePage() {
               // The "add the missing block" nudge only when a block IS missing (or
               // we can't say what is wrong); a named mistake says "Fix it".
               text: !verdict.message
-                ? "Not done yet — your code ran, but it doesn't meet this step's goal. Peek at the 💡 hints, add the missing block, then Run again."
+                ? "Not done yet. Your code ran, but it doesn't meet this step's goal. Peek at the 💡 hints, add the missing block, then Run again."
                 : /block is missing/.test(verdict.message)
-                  ? `Not done yet — ${verdict.message} Peek at the 💡 hints, add it, then Run again.`
-                  : `Not done yet — ${verdict.message} Fix it, then tap ▶ Run & Check again.`,
+                  ? `Not done yet: ${verdict.message} Peek at the 💡 hints, add it, then Run again.`
+                  : `Not done yet: ${verdict.message} Fix it, then tap ▶ Run & Check again.`,
               ts: Date.now(),
             },
           ]);
@@ -1498,6 +1534,16 @@ export function ProjectWorkspacePage() {
         stopTimer(projectId, activeTab.id);
         markTaskComplete(projectId, activeTab.id);
         unlockConcepts(activeTaskDef?.conceptIds ?? [], projectId, activeTab.id);
+      }
+      // The teacher sees this run (the console is screen state): passed, not
+      // yet, or the error, with the end of what it printed.
+      if (activeTaskDef) {
+        noteCodeRun(projectId, activeTab.id, {
+          ok: !result.ok ? false : pyVerdict ? pyVerdict.ok : activeTaskDef.validator ? null : true,
+          out: [result.stdout, result.stderr].filter(Boolean).join("\n"),
+          error: result.ok ? undefined : errorLine(result.traceback),
+          note: pyVerdict && !pyVerdict.ok ? pyVerdict.message : undefined,
+        });
       }
       if (pyBlockTask) {
         setPyRun((prev) => ({
@@ -2001,7 +2047,7 @@ export function ProjectWorkspacePage() {
     }
     // A Python-blocks step with slides lands on its slides first (see above).
     const onBlockStep = !!t.blockCanvas && !(lesson.runtime !== "web" && t.theory?.beats?.length);
-    const usesTeachOrBlocks = lesson.tasks.some((x) => x.stageType === "teach" || !!x.blockCanvas);
+    const usesTeachOrBlocks = lesson.stage === "doodle" || lesson.tasks.some((x) => x.stageType === "teach" || !!x.blockCanvas);
     // browsingConceptsRef is set by the reader's ‹ › arrows/dots (loadAt): the
     // child chose to PAGE within the reader, so honor the concepts tab instead
     // of yanking them onto the canvas. Consume-once — a later real step change
@@ -2249,6 +2295,7 @@ export function ProjectWorkspacePage() {
   }, [project?.currentTaskId]);
   // Mastery star for the current win (3 = within the forcing budget / used the
   // required construct; 2 = a brute-force win). Shown on the splash.
+  const [doodleValidity, setDoodleValidity] = useState<{taskId: string; valid: boolean} | null>(null);
   const [wonStars, setWonStars] = useState<number>(3);
 
   const addRescuedFriend = useStore((s) => s.addRescuedFriend);
@@ -2343,7 +2390,13 @@ export function ProjectWorkspacePage() {
   // their puzzles contiguously then a wrap, so this matches the old check; pizza
   // interleaves teach steps between puzzles, where `!next.stageConfig` wrongly
   // read a mid-lesson teach step as the end.)
-  const isLastMazeLevel = !lesson || winTaskIdx < 0 || !lesson.tasks.slice(winTaskIdx + 1).some((t) => t.stageConfig && t.stageType !== "teach");
+  // A strict-order lesson (Teach the Machine) ends on a quick check and a
+  // celebration AFTER its last board, and Next goes to them: "Finish 🎉" there
+  // made children stop before the quiz (played audit L7-14). Those lessons say
+  // "Finish" only on the very last step.
+  const isLastMazeLevel = !lesson || winTaskIdx < 0 || (lesson.strictOrder
+    ? winTaskIdx >= lesson.tasks.length - 1
+    : !lesson.tasks.slice(winTaskIdx + 1).some((t) => t.stageConfig && t.stageType !== "teach"));
 
   if (!userId) return null;
   if (!projectVisible) {
@@ -2419,6 +2472,7 @@ export function ProjectWorkspacePage() {
         .map((id) => assets[id]?.filename)
         .filter((n): n is string => !!n)}
       openFileNames={tabs.map((t) => t.filename)}
+      ageBand={lesson.ageBand}
     />
   );
   const whiteboardNode = (
@@ -2479,7 +2533,10 @@ export function ProjectWorkspacePage() {
       // block step (the sync effect reads browsingConceptsRef and won't yank to
       // the canvas). onBuild lets the build-step card jump to the canvas.
       browsingConceptsRef.current = true;
-      selectTask(n.task.id);
+      // strictOrder refused it (a student paging past an unfinished step):
+      // show nothing of that step, or its finish button would act on the
+      // step the student is really on.
+      if (!selectTask(n.task.id)) { browsingConceptsRef.current = false; return; }
       setActiveTabId(PSEUDO_TAB.concepts);
       if (n.kind === "activity") {
         setLabConcepts({ kind: "activity", activityType: activityTypeOf(n.task), title: n.task.title, instructions: n.task.instructions, projectId, taskId: n.task.id });
@@ -2531,6 +2588,8 @@ export function ProjectWorkspacePage() {
         showFinish={lesson.sidebarMode === "codeLab"}
         checkGate={lesson.quickCheck === "gate"}
         showNarration={lesson.sidebarMode === "codeLab" || lesson.showNarration === true}
+        mentor={lesson.mentor}
+        requireAllAnswers={!!lesson.strictOrder}
         slideDensity={lesson.slideLayout === "filled" ? "filled" : undefined}
         finishLabel={(() => {
           // If THIS step has its own activity (a non-teach stage), the last
@@ -2787,6 +2846,32 @@ export function ProjectWorkspacePage() {
             onLedger={(next) => useStore.getState().doodleApply(projectId, () => next)}
             taskId={mathBoardTask?.id ?? ""}
             goal={mathBoardTask?.instructions}
+            onValidityChange={(valid) => {
+              const taskId = mathBoardTask?.id ?? "";
+              setDoodleValidity(previous => previous?.taskId === taskId && previous.valid === valid ? previous : {taskId, valid});
+            }}
+            onWin={handleMazeWin}
+            onAdvance={() => {
+              const idx = lesson.tasks.findIndex((t) => t.id === mathBoardTask?.id);
+              const nextT = lesson.tasks[idx + 1];
+              if (nextT) selectTask(nextT.id);
+            }}
+          />
+        ) : isTrainerStage && trainerCfg?.owned ? (
+          // The My Hatch boards (M7 L1-L3): the child's OWNED ledger, never
+          // bench state re-seeded per mount. Validity is reported live, like
+          // the doodle board, so a revised step re-locks both forward doors.
+          <HatchStage
+            key={mathBoardTask?.id ?? "hatch-board"}
+            ref={mazeStageRef}
+            board={trainerCfg.owned}
+            classes={trainerCfg.classes}
+            lessonId={projectId}
+            taskId={mathBoardTask?.id ?? ""}
+            onValidityChange={(valid) => {
+              const taskId = mathBoardTask?.id ?? "";
+              setDoodleValidity(previous => previous?.taskId === taskId && previous.valid === valid ? previous : {taskId, valid});
+            }}
             onWin={handleMazeWin}
             onAdvance={() => {
               const idx = lesson.tasks.findIndex((t) => t.id === mathBoardTask?.id);
@@ -3501,6 +3586,7 @@ export function ProjectWorkspacePage() {
         // Sprout-tier: one step at a time + embedded stage + prev/next arrows.
         // Robot Home et al.
         <SproutSidebar
+          doodleValidity={doodleValidity}
           lesson={lesson}
           mazeStageRef={mazeStageRef}
           onCharacterTap={onCharacterTap}
@@ -3652,7 +3738,7 @@ export function ProjectWorkspacePage() {
               const usesBlockLab = lesson.tasks.some((t) => t.cta?.action === "applab") || !!lesson.stage;
               if (!usesBlockLab) return;
               const cur = lesson.tasks.find((t) => t.id === project?.currentTaskId);
-              const stepHasBlockLab = !!cur?.stageType && cur.stageType !== "teach";
+              const stepHasBlockLab = !!cur?.stageType && cur.stageType !== "teach" && !(cur.stageType === "doodle" && cur.theory?.beats?.length);
               setActiveTabId(stepHasBlockLab ? PSEUDO_TAB.applab : PSEUDO_TAB.concepts);
             }}
           />

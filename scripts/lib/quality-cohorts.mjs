@@ -163,6 +163,11 @@ export const UNASSESSED_CONCEPTS = new Set([
  *   m8-l6  peer-review  "Three notes each, then move on" — spoken, none kept
  */
 export const OFF_SCREEN_CLAIMS = new Set([
+  "doodle-l3-tester/paper-test-partners",
+  "doodle-l2-teach-it/paper-teaching-cards",
+  "doodle-l5-mixed-up-tray/paper-example-detectives",
+  "doodle-l4-which-way-up/paper-turning-shapes",
+
   "agent-l3-prompt-is-code/review-it",
   "agent-l8-real-task/interview",
   "agent-l8-real-task/out-of-scope",

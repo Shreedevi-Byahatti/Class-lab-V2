@@ -126,7 +126,7 @@ test("paid content is published AND paid-only: a demo student cannot reach the p
   // published now, so the gate that keeps them out of demo hands is membership,
   // not status — and that gate used to be `projectId.startsWith("tiny-")`,
   // which knew about exactly one paid module.
-  for (const id of ["doodle-l1-two-jobs", "doodle-l10-expo", "blip-l1-hatch", "blip-l5-break-it"]) {
+  for (const id of ["doodle-l1-two-jobs", "doodle-l9-ready-for-guests", "blip-l1-hatch", "blip-l5-break-it"]) {
     assert.equal(getLesson(id)?.status, "published", `${id} should be published`);
     assert.equal(isStudentVisible(id), true, `${id} should be student-visible`);
     assert.equal(isPaidOnly(id), true, `${id} should be reachable by paid students only`);
@@ -138,6 +138,13 @@ test("paid content is published AND paid-only: a demo student cannot reach the p
   // A demo lesson is never paid-only.
   assert.equal(isPaidOnly("robo-big-day-out"), false);
   assert.equal(isPaidOnly("world-cup-penalties"), false);
+});
+
+test("Teach the Machine Lesson 10 is on hold for the portfolio project: teachers only", () => {
+  // Lessons 1-9 were redesigned; the old Lesson 10 (Expo) waits for the
+  // portfolio feature, so no student may see or open it until then.
+  assert.equal(getLesson("doodle-l10-expo")?.status, "teacher-preview");
+  assert.equal(isStudentVisible("doodle-l10-expo"), false);
 });
 
 test("both halves of the workspace gate ask the same question", () => {

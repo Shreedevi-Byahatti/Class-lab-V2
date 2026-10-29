@@ -441,78 +441,66 @@
     "id": "blip-l1-hatch",
     "tasks": [
       {
-        "id": "the-crate",
+        "id": "paper-sort",
         "conceptIds": [
           "learning-from-examples"
         ]
       },
       {
-        "id": "teach-blorp",
-        "conceptIds": [
-          "learning-from-examples"
-        ]
-      },
-      {
-        "id": "first-train",
+        "id": "look-closely",
         "conceptIds": [
           "learning-from-examples",
-          "ai-vs-rule-based",
           "inference-vs-training"
         ]
       },
       {
-        "id": "the-flop",
-        "conceptIds": [
-          "learning-from-examples"
-        ]
-      },
-      {
-        "id": "read-the-wall",
-        "conceptIds": [
-          "learning-from-examples"
-        ]
-      },
-      {
-        "id": "draw-your-own",
-        "conceptIds": [
-          "learning-from-examples"
-        ]
-      },
-      {
-        "id": "quick-check",
-        "conceptIds": [
-          "learning-from-examples"
-        ]
-      },
-      {
-        "id": "find-the-junk",
+        "id": "lab-hatch",
         "conceptIds": [
           "learning-from-examples",
+          "inference-vs-training"
+        ]
+      },
+      {
+        "id": "crew-check",
+        "conceptIds": [
+          "learning-from-examples",
+          "inference-vs-training"
+        ]
+      },
+      {
+        "id": "one-result",
+        "conceptIds": [
+          "learning-from-examples",
+          "inference-vs-training"
+        ]
+      },
+      {
+        "id": "fix-the-name",
+        "conceptIds": [
+          "learning-from-examples",
+          "inference-vs-training",
           "debugging"
         ]
       },
       {
-        "id": "first-shift",
+        "id": "my-hatch",
         "conceptIds": [
-          "learning-from-examples"
+          "learning-from-examples",
+          "inference-vs-training"
         ]
       },
       {
         "id": "big-check",
         "conceptIds": [
-          "learning-from-examples"
+          "learning-from-examples",
+          "inference-vs-training"
         ]
       },
       {
         "id": "what-we-learned",
         "conceptIds": [
-          "learning-from-examples"
-        ]
-      },
-      {
-        "id": "the-eye-glows",
-        "conceptIds": [
-          "learning-from-examples"
+          "learning-from-examples",
+          "inference-vs-training"
         ]
       }
     ]
@@ -521,77 +509,66 @@
     "id": "blip-l2-feed-it",
     "tasks": [
       {
-        "id": "the-drop",
+        "id": "paper-sort",
         "conceptIds": [
           "training-data"
         ]
       },
       {
-        "id": "three-piles",
-        "conceptIds": [
-          "training-data"
-        ]
-      },
-      {
-        "id": "rocket-bucket",
+        "id": "look-closely",
         "conceptIds": [
           "training-data",
           "learning-from-examples"
         ]
       },
       {
-        "id": "robot-bucket",
-        "conceptIds": [
-          "training-data"
-        ]
-      },
-      {
-        "id": "donut-bucket",
-        "conceptIds": [
-          "training-data"
-        ]
-      },
-      {
-        "id": "tricky-ones",
-        "conceptIds": [
-          "training-data"
-        ]
-      },
-      {
-        "id": "quick-check",
-        "conceptIds": [
-          "training-data"
-        ]
-      },
-      {
-        "id": "find-the-mislabel",
+        "id": "lab-queue",
         "conceptIds": [
           "training-data",
+          "learning-from-examples"
+        ]
+      },
+      {
+        "id": "crew-check",
+        "conceptIds": [
+          "training-data",
+          "learning-from-examples"
+        ]
+      },
+      {
+        "id": "find-the-copy",
+        "conceptIds": [
+          "training-data",
+          "learning-from-examples",
           "debugging"
         ]
       },
       {
-        "id": "name-your-set",
+        "id": "make-sense",
         "conceptIds": [
-          "training-data"
+          "training-data",
+          "learning-from-examples"
+        ]
+      },
+      {
+        "id": "my-collection",
+        "conceptIds": [
+          "training-data",
+          "learning-from-examples"
         ]
       },
       {
         "id": "big-check",
         "conceptIds": [
-          "training-data"
+          "training-data",
+          "learning-from-examples"
         ]
       },
       {
         "id": "what-we-learned",
         "conceptIds": [
-          "training-data"
-        ]
-      },
-      {
-        "id": "done",
-        "conceptIds": [
-          "training-data"
+          "training-data",
+          "learning-from-examples"
         ]
       }
     ]
@@ -600,77 +577,66 @@
     "id": "blip-l3-train-test",
     "tasks": [
       {
-        "id": "the-shift",
-        "conceptIds": [
-          "accuracy-testing"
-        ]
-      },
-      {
-        "id": "hand-score",
-        "conceptIds": [
-          "accuracy-testing"
-        ]
-      },
-      {
-        "id": "the-loop",
+        "id": "look-closely",
         "conceptIds": [
           "accuracy-testing",
           "inference-vs-training"
         ]
       },
       {
-        "id": "which-is-failing",
-        "conceptIds": [
-          "accuracy-testing"
-        ]
-      },
-      {
-        "id": "wrong-fix",
-        "conceptIds": [
-          "accuracy-testing"
-        ]
-      },
-      {
-        "id": "speed-round",
-        "conceptIds": [
-          "accuracy-testing"
-        ]
-      },
-      {
-        "id": "quick-check",
-        "conceptIds": [
-          "accuracy-testing"
-        ]
-      },
-      {
-        "id": "stuck-score",
+        "id": "fair-test",
         "conceptIds": [
           "accuracy-testing",
-          "debugging"
+          "inference-vs-training"
         ]
       },
       {
-        "id": "best-model",
+        "id": "envelope",
         "conceptIds": [
           "accuracy-testing"
+        ]
+      },
+      {
+        "id": "crew-check",
+        "conceptIds": [
+          "accuracy-testing",
+          "inference-vs-training"
+        ]
+      },
+      {
+        "id": "make-sense",
+        "conceptIds": [
+          "accuracy-testing",
+          "inference-vs-training"
+        ]
+      },
+      {
+        "id": "two-versions",
+        "conceptIds": [
+          "accuracy-testing",
+          "inference-vs-training"
+        ]
+      },
+      {
+        "id": "fix-the-report",
+        "conceptIds": [
+          "accuracy-testing",
+          "inference-vs-training",
+          "debugging"
         ]
       },
       {
         "id": "big-check",
         "conceptIds": [
-          "accuracy-testing"
+          "accuracy-testing",
+          "inference-vs-training"
         ]
       },
       {
         "id": "what-we-learned",
         "conceptIds": [
-          "accuracy-testing"
-        ]
-      },
-      {
-        "id": "done",
-        "conceptIds": [
-          "accuracy-testing"
+          "accuracy-testing",
+          "inference-vs-training"
         ]
       }
     ]
@@ -679,77 +645,66 @@
     "id": "blip-l4-new-eyes",
     "tasks": [
       {
-        "id": "swap-day",
+        "id": "paper-swap",
         "conceptIds": [
           "generalization"
         ]
       },
       {
-        "id": "swap-by-hand",
-        "conceptIds": [
-          "generalization"
-        ]
-      },
-      {
-        "id": "the-prediction",
+        "id": "look-closely",
         "conceptIds": [
           "generalization",
           "accuracy-testing"
         ]
       },
       {
-        "id": "the-drop-hurts",
-        "conceptIds": [
-          "generalization"
-        ]
-      },
-      {
-        "id": "variety-fix",
-        "conceptIds": [
-          "generalization"
-        ]
-      },
-      {
-        "id": "both-trays",
-        "conceptIds": [
-          "generalization"
-        ]
-      },
-      {
-        "id": "the-memorizer",
+        "id": "other-hands",
         "conceptIds": [
           "generalization",
+          "accuracy-testing"
+        ]
+      },
+      {
+        "id": "crew-check",
+        "conceptIds": [
+          "generalization",
+          "accuracy-testing"
+        ]
+      },
+      {
+        "id": "make-sense",
+        "conceptIds": [
+          "generalization",
+          "accuracy-testing"
+        ]
+      },
+      {
+        "id": "new-artist-claim",
+        "conceptIds": [
+          "generalization",
+          "accuracy-testing",
           "debugging"
         ]
       },
       {
-        "id": "quick-check",
+        "id": "my-variety",
         "conceptIds": [
-          "generalization"
-        ]
-      },
-      {
-        "id": "crew-ready",
-        "conceptIds": [
-          "generalization"
+          "generalization",
+          "accuracy-testing"
         ]
       },
       {
         "id": "big-check",
         "conceptIds": [
-          "generalization"
+          "generalization",
+          "accuracy-testing"
         ]
       },
       {
         "id": "what-we-learned",
         "conceptIds": [
-          "generalization"
-        ]
-      },
-      {
-        "id": "done",
-        "conceptIds": [
-          "generalization"
+          "generalization",
+          "accuracy-testing"
         ]
       }
     ]
@@ -758,71 +713,66 @@
     "id": "blip-l5-break-it",
     "tasks": [
       {
-        "id": "overnight",
+        "id": "paper-fault",
         "conceptIds": [
           "garbage-in-garbage-out"
         ]
       },
       {
-        "id": "sabotage-game",
-        "conceptIds": [
-          "garbage-in-garbage-out"
-        ]
-      },
-      {
-        "id": "poison-it",
-        "conceptIds": [
-          "garbage-in-garbage-out",
-          "training-data"
-        ]
-      },
-      {
-        "id": "poison-hunt",
-        "conceptIds": [
-          "garbage-in-garbage-out"
-        ]
-      },
-      {
-        "id": "be-the-saboteur",
-        "conceptIds": [
-          "garbage-in-garbage-out"
-        ]
-      },
-      {
-        "id": "quick-check",
-        "conceptIds": [
-          "garbage-in-garbage-out"
-        ]
-      },
-      {
-        "id": "subtle-poison",
+        "id": "look-closely",
         "conceptIds": [
           "garbage-in-garbage-out",
           "debugging"
         ]
       },
       {
-        "id": "saboteurs-exam",
+        "id": "sandbox-sabotage",
         "conceptIds": [
-          "garbage-in-garbage-out"
+          "garbage-in-garbage-out",
+          "debugging"
+        ]
+      },
+      {
+        "id": "crew-check",
+        "conceptIds": [
+          "garbage-in-garbage-out",
+          "debugging"
+        ]
+      },
+      {
+        "id": "junk-fault",
+        "conceptIds": [
+          "garbage-in-garbage-out",
+          "debugging",
+          "debugging"
+        ]
+      },
+      {
+        "id": "make-sense",
+        "conceptIds": [
+          "garbage-in-garbage-out",
+          "debugging"
+        ]
+      },
+      {
+        "id": "sabotage-report",
+        "conceptIds": [
+          "garbage-in-garbage-out",
+          "debugging"
         ]
       },
       {
         "id": "big-check",
         "conceptIds": [
-          "garbage-in-garbage-out"
+          "garbage-in-garbage-out",
+          "debugging"
         ]
       },
       {
         "id": "what-we-learned",
         "conceptIds": [
-          "garbage-in-garbage-out"
-        ]
-      },
-      {
-        "id": "done",
-        "conceptIds": [
-          "garbage-in-garbage-out"
+          "garbage-in-garbage-out",
+          "debugging"
         ]
       }
     ]
@@ -831,71 +781,66 @@
     "id": "blip-l6-unfair",
     "tasks": [
       {
-        "id": "the-wrong-bin",
-        "conceptIds": [
-          "dataset-bias"
-        ]
-      },
-      {
-        "id": "one-kind-of-robot",
-        "conceptIds": [
-          "dataset-bias"
-        ]
-      },
-      {
-        "id": "count-the-shelves",
+        "id": "look-closely",
         "conceptIds": [
           "dataset-bias",
-          "training-data"
+          "accuracy-testing"
         ]
       },
       {
-        "id": "draw-the-missing-kind",
-        "conceptIds": [
-          "dataset-bias"
-        ]
-      },
-      {
-        "id": "bias-hunt",
-        "conceptIds": [
-          "dataset-bias"
-        ]
-      },
-      {
-        "id": "quick-check",
-        "conceptIds": [
-          "dataset-bias"
-        ]
-      },
-      {
-        "id": "looks-fine",
+        "id": "style-case",
         "conceptIds": [
           "dataset-bias",
+          "accuracy-testing"
+        ]
+      },
+      {
+        "id": "paper-groups",
+        "conceptIds": [
+          "dataset-bias"
+        ]
+      },
+      {
+        "id": "crew-check",
+        "conceptIds": [
+          "dataset-bias",
+          "accuracy-testing"
+        ]
+      },
+      {
+        "id": "make-sense",
+        "conceptIds": [
+          "dataset-bias",
+          "accuracy-testing"
+        ]
+      },
+      {
+        "id": "style-audit",
+        "conceptIds": [
+          "dataset-bias",
+          "accuracy-testing"
+        ]
+      },
+      {
+        "id": "denominator-dashboard",
+        "conceptIds": [
+          "dataset-bias",
+          "accuracy-testing",
           "debugging"
-        ]
-      },
-      {
-        "id": "fair-shift",
-        "conceptIds": [
-          "dataset-bias"
         ]
       },
       {
         "id": "big-check",
         "conceptIds": [
-          "dataset-bias"
+          "dataset-bias",
+          "accuracy-testing"
         ]
       },
       {
         "id": "what-we-learned",
         "conceptIds": [
-          "dataset-bias"
-        ]
-      },
-      {
-        "id": "done",
-        "conceptIds": [
-          "dataset-bias"
+          "dataset-bias",
+          "accuracy-testing"
         ]
       }
     ]
@@ -904,78 +849,67 @@
     "id": "blip-l7-ghosts",
     "tasks": [
       {
-        "id": "the-ghost",
+        "id": "paper-sorter",
         "conceptIds": [
           "confidence-vs-correctness"
         ]
       },
       {
-        "id": "always-answer",
-        "conceptIds": [
-          "confidence-vs-correctness"
-        ]
-      },
-      {
-        "id": "meet-the-ghost",
-        "conceptIds": [
-          "confidence-vs-correctness"
-        ]
-      },
-      {
-        "id": "ghost-journal",
-        "conceptIds": [
-          "confidence-vs-correctness"
-        ]
-      },
-      {
-        "id": "something-else",
+        "id": "look-closely",
         "conceptIds": [
           "confidence-vs-correctness",
           "training-data"
         ]
       },
       {
-        "id": "still-a-ghost",
+        "id": "ghost-tray",
         "conceptIds": [
           "confidence-vs-correctness",
-          "hallucination-mitigation"
+          "training-data"
         ]
       },
       {
-        "id": "quick-check",
+        "id": "crew-check",
         "conceptIds": [
-          "confidence-vs-correctness"
+          "confidence-vs-correctness",
+          "training-data"
         ]
       },
       {
-        "id": "too-humble",
+        "id": "make-sense",
         "conceptIds": [
           "confidence-vs-correctness",
+          "training-data",
+          "training-data"
+        ]
+      },
+      {
+        "id": "else-repair",
+        "conceptIds": [
+          "confidence-vs-correctness",
+          "training-data",
           "debugging"
         ]
       },
       {
-        "id": "wild-inputs",
+        "id": "my-ghosts",
         "conceptIds": [
-          "confidence-vs-correctness"
+          "confidence-vs-correctness",
+          "training-data"
         ]
       },
       {
         "id": "big-check",
         "conceptIds": [
-          "confidence-vs-correctness"
+          "confidence-vs-correctness",
+          "training-data"
         ]
       },
       {
         "id": "what-we-learned",
         "conceptIds": [
-          "confidence-vs-correctness"
-        ]
-      },
-      {
-        "id": "done",
-        "conceptIds": [
-          "confidence-vs-correctness"
+          "confidence-vs-correctness",
+          "training-data"
         ]
       }
     ]
@@ -984,9 +918,17 @@
     "id": "blip-l8-ghost-map",
     "tasks": [
       {
-        "id": "map-eve",
+        "id": "look-closely",
         "conceptIds": [
-          "error-analysis"
+          "error-analysis",
+          "evaluation-metrics"
+        ]
+      },
+      {
+        "id": "grid-run",
+        "conceptIds": [
+          "error-analysis",
+          "evaluation-metrics"
         ]
       },
       {
@@ -996,59 +938,46 @@
         ]
       },
       {
-        "id": "run-the-grid",
+        "id": "crew-check",
         "conceptIds": [
           "error-analysis",
           "evaluation-metrics"
         ]
       },
       {
-        "id": "fix-the-worst",
-        "conceptIds": [
-          "error-analysis"
-        ]
-      },
-      {
-        "id": "watch-outs",
-        "conceptIds": [
-          "error-analysis"
-        ]
-      },
-      {
-        "id": "quick-check",
-        "conceptIds": [
-          "error-analysis"
-        ]
-      },
-      {
-        "id": "too-good",
+        "id": "make-sense",
         "conceptIds": [
           "error-analysis",
-          "generalization"
+          "evaluation-metrics"
         ]
       },
       {
-        "id": "ghost-map",
+        "id": "my-report",
         "conceptIds": [
-          "error-analysis"
+          "error-analysis",
+          "evaluation-metrics"
+        ]
+      },
+      {
+        "id": "report-fix",
+        "conceptIds": [
+          "error-analysis",
+          "evaluation-metrics",
+          "debugging"
         ]
       },
       {
         "id": "big-check",
         "conceptIds": [
-          "error-analysis"
+          "error-analysis",
+          "evaluation-metrics"
         ]
       },
       {
         "id": "what-we-learned",
         "conceptIds": [
-          "error-analysis"
-        ]
-      },
-      {
-        "id": "done",
-        "conceptIds": [
-          "error-analysis"
+          "error-analysis",
+          "evaluation-metrics"
         ]
       }
     ]
@@ -1057,108 +986,65 @@
     "id": "blip-l9-drop-day",
     "tasks": [
       {
-        "id": "doors-open",
-        "conceptIds": [
-          "learning-from-examples",
-          "training-data",
-          "accuracy-testing",
-          "generalization",
-          "garbage-in-garbage-out",
-          "dataset-bias",
-          "confidence-vs-correctness",
-          "error-analysis"
-        ]
-      },
-      {
-        "id": "pitch-rehearsal",
-        "conceptIds": [
-          "learning-from-examples",
-          "error-analysis"
-        ]
-      },
-      {
-        "id": "sound-check",
+        "id": "paper-pitch",
         "conceptIds": [
           "accuracy-testing"
         ]
       },
       {
-        "id": "the-show",
+        "id": "look-closely",
         "conceptIds": [
-          "confidence-vs-correctness",
-          "error-analysis"
-        ]
-      },
-      {
-        "id": "visitor-encore",
-        "conceptIds": [
-          "confidence-vs-correctness"
-        ]
-      },
-      {
-        "id": "audience-questions",
-        "conceptIds": [
-          "learning-from-examples",
-          "confidence-vs-correctness",
-          "error-analysis"
-        ]
-      },
-      {
-        "id": "quick-check",
-        "conceptIds": [
-          "confidence-vs-correctness",
-          "error-analysis"
-        ]
-      },
-      {
-        "id": "present-the-map",
-        "conceptIds": [
-          "learning-from-examples",
-          "training-data",
           "accuracy-testing",
-          "generalization",
-          "garbage-in-garbage-out",
-          "dataset-bias",
-          "confidence-vs-correctness",
+          "error-analysis"
+        ]
+      },
+      {
+        "id": "visitor-test",
+        "conceptIds": [
+          "accuracy-testing",
+          "error-analysis"
+        ]
+      },
+      {
+        "id": "crew-check",
+        "conceptIds": [
+          "accuracy-testing",
+          "error-analysis"
+        ]
+      },
+      {
+        "id": "stale-exhibit",
+        "conceptIds": [
+          "accuracy-testing",
+          "error-analysis",
+          "debugging"
+        ]
+      },
+      {
+        "id": "make-sense",
+        "conceptIds": [
+          "accuracy-testing",
+          "error-analysis"
+        ]
+      },
+      {
+        "id": "my-exhibit",
+        "conceptIds": [
+          "accuracy-testing",
           "error-analysis"
         ]
       },
       {
         "id": "big-check",
         "conceptIds": [
-          "learning-from-examples",
-          "training-data",
           "accuracy-testing",
-          "generalization",
-          "garbage-in-garbage-out",
-          "dataset-bias",
-          "confidence-vs-correctness",
           "error-analysis"
         ]
       },
       {
         "id": "what-we-learned",
         "conceptIds": [
-          "learning-from-examples",
-          "training-data",
           "accuracy-testing",
-          "generalization",
-          "garbage-in-garbage-out",
-          "dataset-bias",
-          "confidence-vs-correctness",
-          "error-analysis"
-        ]
-      },
-      {
-        "id": "done",
-        "conceptIds": [
-          "learning-from-examples",
-          "training-data",
-          "accuracy-testing",
-          "generalization",
-          "garbage-in-garbage-out",
-          "dataset-bias",
-          "confidence-vs-correctness",
           "error-analysis"
         ]
       }
@@ -1385,29 +1271,60 @@
     "id": "doodle-l1-two-jobs",
     "tasks": [
       {
-        "id": "the-invitation",
+        "id": "steps-or-pictures",
         "conceptIds": [
-          "steps-vs-examples"
+          "teaching-example"
         ]
       },
       {
-        "id": "two-jobs",
+        "id": "paper-picture-partners",
         "conceptIds": [
-          "steps-vs-examples"
+          "teaching-example"
+        ]
+      },
+      {
+        "id": "what-is-ai",
+        "conceptIds": [
+          "teaching-example"
+        ]
+      },
+      {
+        "id": "ai-has-a-job",
+        "conceptIds": [
+          "teaching-example"
+        ]
+      },
+      {
+        "id": "make-a-prediction",
+        "conceptIds": [
+          "teaching-example"
+        ]
+      },
+      {
+        "id": "follow-a-real-guess",
+        "conceptIds": [
+          "teaching-example"
+        ]
+      },
+      {
+        "id": "halfway-check",
+        "conceptIds": [
+          "teaching-example",
+          "predict-then-run"
+        ]
+      },
+      {
+        "id": "check-a-real-mistake",
+        "conceptIds": [
+          "teaching-example"
         ]
       },
       {
         "id": "meet-the-picture-learner",
         "conceptIds": [
-          "steps-vs-examples",
+          "teaching-example",
           "guess-then-check",
           "predict-then-run"
-        ]
-      },
-      {
-        "id": "still-a-guess",
-        "conceptIds": [
-          "guess-then-check"
         ]
       },
       {
@@ -1418,29 +1335,22 @@
         ]
       },
       {
-        "id": "maker-brief",
+        "id": "tricky-list",
         "conceptIds": [
           "guess-then-check"
         ]
       },
       {
-        "id": "show-a-guest",
+        "id": "final-check",
         "conceptIds": [
-          "guess-then-check"
-        ]
-      },
-      {
-        "id": "exit-check",
-        "conceptIds": [
+          "teaching-example",
           "guess-then-check",
-          "predict-then-run",
-          "steps-vs-examples"
+          "predict-then-run"
         ]
       },
       {
-        "id": "studio-begun",
+        "id": "you-are-the-checker",
         "conceptIds": [
-          "steps-vs-examples",
           "guess-then-check"
         ]
       }
@@ -1493,8 +1403,7 @@
       {
         "id": "final-visitor-test",
         "conceptIds": [
-          "guess-then-check",
-          "clear-directions"
+          "guess-then-check"
         ]
       },
       {
@@ -1531,55 +1440,74 @@
     "id": "doodle-l2-teach-it",
     "tasks": [
       {
-        "id": "your-examples",
+        "id": "picture-and-name",
         "conceptIds": [
           "teaching-example"
         ]
       },
       {
-        "id": "sort-the-cards",
+        "id": "paper-teaching-cards",
         "conceptIds": [
           "teaching-example"
         ]
       },
       {
-        "id": "draw-two-and-two",
+        "id": "repair-a-label",
         "conceptIds": [
           "teaching-example"
         ]
       },
       {
-        "id": "look-before-teaching",
+        "id": "draw-teaching-cards",
         "conceptIds": [
-          "saving-vs-teaching"
+          "teaching-example"
         ]
       },
       {
-        "id": "four-and-four-teach",
+        "id": "look-at-your-trays",
+        "conceptIds": [
+          "teaching-example"
+        ]
+      },
+      {
+        "id": "concy-quick-quiz",
+        "conceptIds": [
+          "teaching-example",
+          "saving-vs-teaching",
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "teach-it",
         "conceptIds": [
           "teaching-example",
           "saving-vs-teaching"
         ]
       },
       {
-        "id": "one-new-drawing",
+        "id": "first-guesses",
         "conceptIds": [
           "guess-then-check"
         ]
       },
       {
-        "id": "exit-check",
+        "id": "my-first-evidence",
         "conceptIds": [
-          "guess-then-check",
-          "saving-vs-teaching",
           "teaching-example"
         ]
       },
       {
-        "id": "first-model",
+        "id": "quick-check",
         "conceptIds": [
           "teaching-example",
           "saving-vs-teaching",
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "my-first-ai",
+        "conceptIds": [
+          "teaching-example",
           "guess-then-check"
         ]
       }
@@ -1589,15 +1517,35 @@
     "id": "doodle-l3-tester",
     "tasks": [
       {
-        "id": "become-the-tester",
+        "id": "new-or-seen",
         "conceptIds": [
           "new-test"
         ]
       },
       {
-        "id": "new-or-same",
+        "id": "paper-test-partners",
         "conceptIds": [
           "new-test"
+        ]
+      },
+      {
+        "id": "fair-test-plan",
+        "conceptIds": [
+          "new-test"
+        ]
+      },
+      {
+        "id": "repair-test-plan",
+        "conceptIds": [
+          "new-test"
+        ]
+      },
+      {
+        "id": "concy-quick-quiz",
+        "conceptIds": [
+          "new-test",
+          "guess-then-check",
+          "honest-record"
         ]
       },
       {
@@ -1608,35 +1556,27 @@
         ]
       },
       {
-        "id": "look-at-what-happened",
+        "id": "what-happened",
         "conceptIds": [
           "honest-record"
         ]
       },
       {
-        "id": "kind-detective",
+        "id": "choose-next-test",
         "conceptIds": [
-          "honest-record",
-          "behaviour-not-person"
-        ]
-      },
-      {
-        "id": "confusion-card",
-        "conceptIds": [
-          "honest-record",
           "new-test"
         ]
       },
       {
-        "id": "exit-check",
+        "id": "final-check-v2",
         "conceptIds": [
-          "behaviour-not-person",
-          "honest-record",
-          "new-test"
+          "new-test",
+          "guess-then-check",
+          "honest-record"
         ]
       },
       {
-        "id": "notebook-truth",
+        "id": "tested",
         "conceptIds": [
           "new-test",
           "honest-record"
@@ -1648,54 +1588,73 @@
     "id": "doodle-l4-which-way-up",
     "tasks": [
       {
-        "id": "the-guest-draws-differently",
+        "id": "same-shape-new-way",
         "conceptIds": [
           "useful-variation"
         ]
       },
       {
-        "id": "more-ways-up",
+        "id": "paper-turning-shapes",
         "conceptIds": [
           "useful-variation"
         ]
       },
       {
-        "id": "before-test",
-        "conceptIds": [
-          "new-test",
-          "useful-variation",
-          "predict-then-run"
-        ]
-      },
-      {
-        "id": "what-might-help",
+        "id": "spot-the-triangles",
         "conceptIds": [
           "useful-variation"
         ]
       },
       {
-        "id": "add-with-a-purpose",
+        "id": "make-a-trick-plan",
         "conceptIds": [
-          "useful-variation",
-          "saving-vs-teaching"
+          "useful-variation"
         ]
       },
       {
-        "id": "compare",
+        "id": "concy-quick-quiz",
         "conceptIds": [
           "useful-variation",
+          "guess-then-check",
           "honest-record"
         ]
       },
       {
-        "id": "exit-check",
+        "id": "trick-cards",
         "conceptIds": [
-          "honest-record",
+          "useful-variation",
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "draw-tricks",
+        "conceptIds": [
+          "useful-variation",
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "repair-the-notebook",
+        "conceptIds": [
           "useful-variation"
         ]
       },
       {
-        "id": "changed-for-a-reason",
+        "id": "why-fooled",
+        "conceptIds": [
+          "useful-variation"
+        ]
+      },
+      {
+        "id": "quick-check",
+        "conceptIds": [
+          "useful-variation",
+          "guess-then-check",
+          "honest-record"
+        ]
+      },
+      {
+        "id": "tricky",
         "conceptIds": [
           "useful-variation",
           "honest-record"
@@ -1707,53 +1666,86 @@
     "id": "doodle-l5-mixed-up-tray",
     "tasks": [
       {
-        "id": "inspect-before-repair",
+        "id": "before",
         "conceptIds": [
-          "label-is-a-choice"
+          "useful-variation",
+          "honest-record"
         ]
       },
       {
-        "id": "label-detectives",
+        "id": "inspect-the-clue",
         "conceptIds": [
-          "label-is-a-choice"
+          "useful-variation"
         ]
       },
       {
-        "id": "spare-repair",
+        "id": "paper-example-detectives",
         "conceptIds": [
-          "label-is-a-choice"
+          "useful-variation"
         ]
       },
       {
-        "id": "wobbly-not-wrong",
+        "id": "plan-one-change",
         "conceptIds": [
-          "label-is-a-choice"
+          "useful-variation"
         ]
       },
       {
-        "id": "audit-my-tray",
+        "id": "concy-quick-quiz",
         "conceptIds": [
-          "label-is-a-choice",
+          "useful-variation",
+          "honest-record",
+          "teaching-example",
           "saving-vs-teaching"
         ]
       },
       {
-        "id": "teach-again-only-if",
+        "id": "teach-a-new-kind",
         "conceptIds": [
+          "useful-variation",
+          "teaching-example"
+        ]
+      },
+      {
+        "id": "repair-the-missing-teach",
+        "conceptIds": [
+          "useful-variation"
+        ]
+      },
+      {
+        "id": "teach-again",
+        "conceptIds": [
+          "saving-vs-teaching",
+          "useful-variation"
+        ]
+      },
+      {
+        "id": "after",
+        "conceptIds": [
+          "useful-variation",
+          "honest-record"
+        ]
+      },
+      {
+        "id": "explain-the-change",
+        "conceptIds": [
+          "useful-variation"
+        ]
+      },
+      {
+        "id": "quick-check",
+        "conceptIds": [
+          "useful-variation",
+          "honest-record",
+          "teaching-example",
           "saving-vs-teaching"
         ]
       },
       {
-        "id": "exit-check",
+        "id": "you-fixed-it",
         "conceptIds": [
-          "label-is-a-choice",
-          "saving-vs-teaching"
-        ]
-      },
-      {
-        "id": "checked-collection",
-        "conceptIds": [
-          "label-is-a-choice"
+          "useful-variation",
+          "honest-record"
         ]
       }
     ]
@@ -1762,57 +1754,70 @@
     "id": "doodle-l6-mystery",
     "tasks": [
       {
-        "id": "only-two-names",
+        "id": "names-matter",
         "conceptIds": [
-          "two-names-limit"
+          "label-is-a-choice"
         ]
       },
       {
-        "id": "missing-third-drawer",
+        "id": "paper-name-detectives",
         "conceptIds": [
-          "two-names-limit"
+          "label-is-a-choice"
         ]
       },
       {
-        "id": "mystery-trials",
+        "id": "wobbly-or-wrong",
         "conceptIds": [
-          "two-names-limit",
-          "guess-then-check"
+          "label-is-a-choice"
         ]
       },
       {
-        "id": "guess-not-command",
+        "id": "find-the-sneaky-card",
         "conceptIds": [
-          "human-approval-gate",
-          "two-names-limit"
+          "label-is-a-choice"
         ]
       },
       {
-        "id": "use-correct-decline",
+        "id": "concy-quick-quiz",
         "conceptIds": [
-          "two-names-limit",
-          "guess-then-check",
-          "human-approval-gate"
+          "label-is-a-choice"
         ]
       },
       {
-        "id": "explain-the-limit",
+        "id": "check-your-trays",
         "conceptIds": [
-          "two-names-limit"
+          "label-is-a-choice",
+          "saving-vs-teaching"
         ]
       },
       {
-        "id": "exit-check",
+        "id": "test-after-check",
         "conceptIds": [
-          "guess-then-check",
-          "human-approval-gate",
-          "two-names-limit"
+          "label-is-a-choice"
         ]
       },
       {
-        "id": "person-in-charge",
+        "id": "repair-sequence",
         "conceptIds": [
-          "two-names-limit"
+          "label-is-a-choice"
+        ]
+      },
+      {
+        "id": "share-the-rule",
+        "conceptIds": [
+          "label-is-a-choice"
+        ]
+      },
+      {
+        "id": "quick-check",
+        "conceptIds": [
+          "label-is-a-choice"
+        ]
+      },
+      {
+        "id": "trays-checked",
+        "conceptIds": [
+          "label-is-a-choice"
         ]
       }
     ]
@@ -1821,60 +1826,73 @@
     "id": "doodle-l7-make-it-do",
     "tasks": [
       {
-        "id": "signals-need-a-response",
+        "id": "two-answers-only",
         "conceptIds": [
-          "checked-event"
+          "two-names-limit"
         ]
       },
       {
-        "id": "what-runs-first",
+        "id": "paper-two-names",
         "conceptIds": [
-          "checked-event",
+          "two-names-limit"
+        ]
+      },
+      {
+        "id": "neither-or-unsure",
+        "conceptIds": [
+          "two-names-limit"
+        ]
+      },
+      {
+        "id": "you-decide",
+        "conceptIds": [
+          "human-approval-gate",
+          "two-names-limit"
+        ]
+      },
+      {
+        "id": "booth-quiz",
+        "conceptIds": [
+          "two-names-limit"
+        ]
+      },
+      {
+        "id": "mixed-delivery",
+        "conceptIds": [
+          "two-names-limit",
           "human-approval-gate"
         ]
       },
       {
-        "id": "choose-two-worlds",
+        "id": "mystery-drawings",
         "conceptIds": [
-          "checked-event"
-        ]
-      },
-      {
-        "id": "build-response-one",
-        "conceptIds": [
-          "checked-event"
-        ]
-      },
-      {
-        "id": "program-is-your-decision",
-        "conceptIds": [
-          "checked-event"
-        ]
-      },
-      {
-        "id": "make-both-work",
-        "conceptIds": [
-          "checked-event"
-        ]
-      },
-      {
-        "id": "draw-check-discover",
-        "conceptIds": [
-          "checked-event",
+          "two-names-limit",
           "guess-then-check"
         ]
       },
       {
-        "id": "exit-check",
+        "id": "read-outside-results",
         "conceptIds": [
-          "checked-event",
+          "two-names-limit"
+        ]
+      },
+      {
+        "id": "share-your-boundary",
+        "conceptIds": [
+          "two-names-limit"
+        ]
+      },
+      {
+        "id": "booth-final-check",
+        "conceptIds": [
+          "two-names-limit",
           "human-approval-gate"
         ]
       },
       {
-        "id": "creation-taking-shape",
+        "id": "you-are-the-boss",
         "conceptIds": [
-          "checked-event"
+          "two-names-limit"
         ]
       }
     ]
@@ -1883,62 +1901,77 @@
     "id": "doodle-l8-studio-swap",
     "tasks": [
       {
-        "id": "let-another-person-try",
+        "id": "checked-answer",
         "conceptIds": [
-          "first-mismatch"
-        ]
-      },
-      {
-        "id": "guess-or-program",
-        "conceptIds": [
-          "first-mismatch"
-        ]
-      },
-      {
-        "id": "fresh-hand-fresh-test",
-        "conceptIds": [
-          "first-mismatch",
-          "guess-then-check"
-        ]
-      },
-      {
-        "id": "give-a-useful-review",
-        "conceptIds": [
-          "behaviour-not-person",
-          "honest-record"
-        ]
-      },
-      {
-        "id": "choose-a-reasoned-step",
-        "conceptIds": [
-          "first-mismatch"
-        ]
-      },
-      {
-        "id": "revise-with-a-reason",
-        "conceptIds": [
-          "first-mismatch",
           "checked-event"
         ]
       },
       {
-        "id": "ask-a-guest-again",
+        "id": "paper-event-game",
         "conceptIds": [
-          "first-mismatch",
-          "guess-then-check"
+          "checked-event"
         ]
       },
       {
-        "id": "exit-check",
+        "id": "pick-your-worlds",
         "conceptIds": [
-          "behaviour-not-person",
-          "first-mismatch"
+          "checked-event"
         ]
       },
       {
-        "id": "met-a-real-user",
+        "id": "read-the-blocks",
         "conceptIds": [
-          "first-mismatch"
+          "checked-event"
+        ]
+      },
+      {
+        "id": "build-circle-blocks",
+        "conceptIds": [
+          "checked-event"
+        ]
+      },
+      {
+        "id": "concy-quick-quiz",
+        "conceptIds": [
+          "checked-event"
+        ]
+      },
+      {
+        "id": "build-triangle-blocks",
+        "conceptIds": [
+          "checked-event"
+        ]
+      },
+      {
+        "id": "debug-the-rule",
+        "conceptIds": [
+          "checked-event"
+        ]
+      },
+      {
+        "id": "draw-check-watch",
+        "conceptIds": [
+          "checked-event",
+          "human-approval-gate"
+        ]
+      },
+      {
+        "id": "explain-the-chain",
+        "conceptIds": [
+          "checked-event"
+        ]
+      },
+      {
+        "id": "quick-check",
+        "conceptIds": [
+          "checked-event",
+          "human-approval-gate"
+        ]
+      },
+      {
+        "id": "it-moves",
+        "conceptIds": [
+          "checked-event"
         ]
       }
     ]
@@ -1947,57 +1980,71 @@
     "id": "doodle-l9-ready-for-guests",
     "tasks": [
       {
-        "id": "guest-wont-know",
+        "id": "another-hand",
         "conceptIds": [
-          "clear-directions"
-        ]
-      },
-      {
-        "id": "guests-four-steps",
-        "conceptIds": [
-          "clear-directions"
-        ]
-      },
-      {
-        "id": "make-your-portfolio-page",
-        "conceptIds": [
-          "honest-claim",
-          "clear-directions",
-          "approved-before-shared"
-        ]
-      },
-      {
-        "id": "tell-the-whole-story",
-        "conceptIds": [
-          "honest-claim"
-        ]
-      },
-      {
-        "id": "watch-a-guest",
-        "conceptIds": [
-          "clear-directions",
           "guess-then-check"
         ]
       },
       {
-        "id": "finish-important-first",
+        "id": "paper-guest-test",
         "conceptIds": [
-          "clear-directions",
-          "finish-what-matters"
+          "guess-then-check"
         ]
       },
       {
-        "id": "exit-check",
+        "id": "friend-tries-it",
         "conceptIds": [
-          "clear-directions",
-          "finish-what-matters",
-          "honest-claim"
+          "guess-then-check"
         ]
       },
       {
-        "id": "ready-for-expo",
+        "id": "repair-guest-claim",
         "conceptIds": [
-          "honest-claim"
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "concy-quick-quiz",
+        "conceptIds": [
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "teach-one-more",
+        "conceptIds": [
+          "useful-variation",
+          "honest-record"
+        ]
+      },
+      {
+        "id": "fresh-after-friend",
+        "conceptIds": [
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "my-tricky-list",
+        "conceptIds": [
+          "honest-record"
+        ]
+      },
+      {
+        "id": "tell-your-discovery",
+        "conceptIds": [
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "quick-check",
+        "conceptIds": [
+          "useful-variation",
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "ready-for-the-expo",
+        "conceptIds": [
+          "honest-record"
         ]
       }
     ]

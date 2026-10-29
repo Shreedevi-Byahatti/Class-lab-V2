@@ -208,6 +208,8 @@ export function LabConceptsPanel({
   finishLabel,
   showFinish = false,
   showNarration = false,
+  mentor,
+  requireAllAnswers,
   slideDensity,
   earnedConceptIds,
   checkGate = false,
@@ -246,6 +248,10 @@ export function LabConceptsPanel({
   showFinish?: boolean;
   /** codeLab only: beats display their `say` narration as on-screen story text. */
   showNarration?: boolean;
+  /** The lesson's mentor (project `mentor`): shows each slide's `say` in the band. */
+  mentor?: { name: string; image: string };
+  /** strictOrder lessons: the last slide's finish waits until every question is answered. */
+  requireAllAnswers?: boolean;
   slideDensity?: "filled";
   /** Concept ids earned in EARLIER completed steps of this lesson — the 22px
    *  medallion trail stacking left of the current concept (beats mode). */
@@ -255,7 +261,7 @@ export function LabConceptsPanel({
     return <EmptyState />;
   }
   if (content.kind === "theory") {
-    return <TheoryBody {...content} teacherKey={teacherKey} teacherKeyAllowed={teacherKeyAllowed} onPrev={onPrev} onNext={onNext} position={position} onPlayVideo={onPlayVideo} onLetsTry={onLetsTry} finishLabel={finishLabel} showFinish={showFinish} showNarration={showNarration} slideDensity={slideDensity} immersive={immersive} earnedConceptIds={earnedConceptIds} checkGate={checkGate} notice={notice} />;
+    return <TheoryBody {...content} teacherKey={teacherKey} teacherKeyAllowed={teacherKeyAllowed} onPrev={onPrev} onNext={onNext} position={position} onPlayVideo={onPlayVideo} onLetsTry={onLetsTry} finishLabel={finishLabel} showFinish={showFinish} showNarration={showNarration} mentor={mentor} requireAllAnswers={requireAllAnswers} slideDensity={slideDensity} immersive={immersive} earnedConceptIds={earnedConceptIds} checkGate={checkGate} notice={notice} />;
   }
   if (content.kind === "quiz") {
     return <QuizBody {...content} onPrev={onPrev} onNext={onNext} position={position} />;
@@ -627,6 +633,8 @@ function TheoryBody({
   finishLabel,
   showFinish = false,
   showNarration = false,
+  mentor,
+  requireAllAnswers,
   slideDensity,
   immersive,
   buildStep = false,
@@ -670,6 +678,10 @@ function TheoryBody({
   showFinish?: boolean;
   /** codeLab: beats show their narration as on-screen story text. */
   showNarration?: boolean;
+  /** The lesson's mentor (project `mentor`): shows each slide's `say` in the band. */
+  mentor?: { name: string; image: string };
+  /** strictOrder lessons: the last slide's finish waits until every question is answered. */
+  requireAllAnswers?: boolean;
   slideDensity?: "filled";
   /** Earned-concept medallion trail (see LabConceptsPanel). */
   earnedConceptIds?: string[];
@@ -908,7 +920,7 @@ function TheoryBody({
          *  edge. The 🗝️ teacher key floats in the stage's top-right corner:
          *  a check step's answers belong where its questions are. */}
         <div className="relative flex-1 min-h-0 flex flex-col">
-          <ConceptBeatsPlayer immersive={immersive} showNarration={showNarration} density={slideDensity} beats={theory.beats} projectId={projectId} taskId={taskId} fill className="flex-1 min-h-0" onFinish={onLetsTry} finishLabel={finishLabel} onProgress={setBeatsProgress} onBeatChange={setBeatIdx} unlockMoment={unlockMoment} notice={notice} />
+          <ConceptBeatsPlayer immersive={immersive} showNarration={showNarration} mentor={mentor} requireAllAnswers={requireAllAnswers} density={slideDensity} beats={theory.beats} projectId={projectId} taskId={taskId} fill className="flex-1 min-h-0" onFinish={onLetsTry} finishLabel={finishLabel} onProgress={setBeatsProgress} onBeatChange={setBeatIdx} unlockMoment={unlockMoment} notice={notice} />
           {/* The 🗝️ teacher key shows only on question beats — a story slide
            *  has no answers to reveal. */}
           {teacherKeyAllowed && !!teacherKey?.quiz?.length && !!theory.beats[beatIdx]?.options?.length && (

@@ -50,6 +50,58 @@ they don't promise a feature that doesn't exist:
   - Task `wrap` theory body: the "shipping = building all the way to DONE"
     line can go back to "…and letting it exist in the world."
 
+### Platform-wide: every module's final lesson delivers a shareable portfolio artefact (logged 2026-10-08)
+
+Suneet, 2026-10-08: each module's final lesson must deliver a **shareable artefact in the child's portfolio**
+(the curriculum's per-module "what they make", e.g. Teach the Machine: "an AI that recognises their own
+drawings, and a list of what confuses it"). This is one platform feature, built once, used by every module.
+Teach the Machine lesson 10 is blocked on it (docs/ai-studio/g1-2/teach-the-machine-redesign.md).
+
+**Waiting on this feature (logged 2026-10-12):**
+- **How AI Actually Works (G3-5, Module 7) lesson 9, Drop Day** (`blip-l9-drop-day`). Suneet first deferred
+  the lesson ("skip the portfolio lesson for now, as we did for grade 1-2"), then the same day asked for the
+  Module 7 capstone to be completed. So the LESSON is rebuilt on My Hatch (branch `agent/hatch-m7-slice`,
+  `docs/ai-studio/hatch-m7/batch-4-plan.md`). Its artefact, "My Exhibit", is saved in the child's ledger
+  and shown in the lesson: the current My Hatch version, its current report, the visitor (or labelled solo)
+  test, the keep-or-change decision and one honest explanation of its limits. What waits for THIS feature
+  is only putting that artefact in the portfolio: a portfolio entry, print/download, and any share link
+  with adult approval. Nothing in L9 promises a link.
+- **Module 8 (the Buddy Card module, not started) lesson 8, The Learner Test** (was "The Classmate
+  Test"), when M8 is built.
+
+**Module 8 peer access (deferred by Suneet, 2026-10-13: "keep it single user only").** The kit's M8 L8
+lets a classmate try the child's study buddy. For the first release L8 is a labelled self-review: the
+child tests their own buddy as the learner, with no second person in the app or on paper ("it will take
+up extra time in class too"). Building peer
+access later needs a server-enforced guest grant (scoped to one card revision, short expiry, no access to
+the builder's history or card; the design sketch was in `docs/ai-studio/hatch-m8/step-by-step.md` before
+the decision), a Release Gate C + AI review, and P18 permission tests.
+
+What exists today (verified in code on prod `d2d8cf73`):
+- **Public link: does not exist.** The only public route is `/u/:handle/a/:slug` (`AppPlayerPage`), and
+  `api/_routes/applab.routes.ts:15-20` always answers 404 ("share player is not available in this build");
+  the Share button is hidden (`AppLabPanel.tsx` `[share-ui]` marker).
+- **Download a file: exists for web lessons.** `client/src/lib/webDownload.ts` saves a self-contained `.html`
+  (Build Your Planner's ship-it step and its "Download my planner so far" milestone card).
+- **Print one page: exists for Module 7.** `client/src/components/workspace/GhostMapModal.tsx` prints a
+  one-page "where it gets confused" report built only from the child's own data (print CSS +
+  `window.print()`). This is the closest existing pattern to a portfolio artefact.
+- **Portfolio page:** `/portfolio` lists projects the child opened; it has no share, download or print.
+- **Teacher view of a child's work:** exists for Teach the Machine (`components/rooms/DoodlePeek.tsx`); the
+  doodle ledger already rides the server progress blob.
+- **Students saving files to the server:** `POST /api/play/output` and `GET /api/play/outputs` exist (no
+  public URL).
+- The Teach the Machine L9-L10 copy promises "approved by an adult" and "a link when it works"; nothing reads
+  the exhibit state and no approval UI exists.
+
+To decide before building:
+- the share model (private portfolio page + teacher-approved link, and/or print and download for home);
+- child safety: no real names (the L9 maker-name field accepts a full real name today), adult approval, and
+  revocation; module 15 "Safe and Kind Online" teaches the habits, the platform must enforce them;
+- what an artefact is per module (a rendered page from the child's own record, like the Ghost Map, rather than
+  hand-authored copy);
+- storage and moderation for anything a child draws or writes.
+
 ## localStorage quota crash — unbounded `whiteboardSnapshots` (P1)
 
 A heavy account can freeze the ENTIRE app (all navigation dead, login click

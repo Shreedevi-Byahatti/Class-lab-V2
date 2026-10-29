@@ -311,16 +311,27 @@ export function apiAiChat(args: {
   /** Student + server credits: this message is CHARGED, and the server takes
    *  the credit before calling the model (store.beginAiCharge mints the key). */
   creditKey?: string;
+  /** The lesson's grade band, so Concy speaks to that age. */
+  ageBand?: string;
 }) {
   const { creditKey, ...body } = args;
   if (isStudentSession()) {
-    return playRequest<{ reply: string; costCents: number; credits?: { balance: number } }>("POST", "/api/play/ai/chat", {
+    return playRequest<ChatReply>("POST", "/api/play/ai/chat", {
       ...body,
       credit: creditKey ? { key: creditKey } : undefined,
     });
   }
-  return request<{ reply: string; costCents: number; credits?: { balance: number } }>("POST", "/api/ai/chat", body);
+  return request<ChatReply>("POST", "/api/ai/chat", body);
 }
+
+/** `safety: "input"`: the child's message was blocked and `reply` is a help
+ *  line; the chat panel keeps REMOVED_CHAT_MESSAGE in its place so the words
+ *  are never saved. `safety: "reply"`: Concy's answer was refused. */
+type ChatReply = { reply: string; costCents: number; credits?: { balance: number }; safety?: "input" | "reply" };
+
+/** Must match REMOVED_MESSAGE in api/_liveai/concy.ts: the server reads it to
+ *  keep the help line showing if the child keeps talking about it. */
+export const REMOVED_CHAT_MESSAGE = "(message removed)";
 
 // ── state ───────────────────────────────────────────────────────────────────
 export function apiGetState(projectId: string) {
@@ -448,6 +459,14 @@ export async function apiWhoami(): Promise<
     if (j?.error) msg = j.error;
   } catch { /* ignore */ }
   throw new Error(msg);
+}
+
+/** "Email me a new link" (public): the server emails a fresh activation or
+ *  reset link to that address if it belongs to an invited teacher. Same answer
+ *  either way. emailConfigured=false means the server can't send mail, so the
+ *  caller falls back to Supabase's own reset email. */
+export function apiSendLink(email: string) {
+  return request<{ ok: boolean; emailConfigured: boolean }>("POST", "/api/auth/send-link", { email });
 }
 
 /** Record a teacher invite and mint their activation link (canManageInvites).
@@ -795,6 +814,24 @@ export type RoomDetail = {
   students: RoomDetailStudent[];
   progress: RoomDetailProgress[];
   sessions?: RoomSession[];
+  /** Concy messages the safety check flagged in the last 12 hours (teacher
+   *  only). Optional: the dev rooms mock and older servers send none. */
+  alerts?: RoomAlert[];
+};
+
+/** One flagged Concy message, read from the turn's trace. `question` is the
+ *  child's words (private details already replaced by a tag). */
+export type RoomAlert = {
+  id: string;
+  studentId: string;
+  at: string;
+  surface: string;
+  category: "distress" | "harm" | "personal" | null;
+  disclosure: boolean;
+  question: string;
+  reply: string | null;
+  task: string | null;
+  projectId: string | null;
 };
 
 export type NewRoomStudent = { name: string; grade: number | null };
@@ -832,6 +869,11 @@ export function apiGetRoomStudent(roomId: string, studentId: string) {
       extra: Record<string, unknown> | null;
       updated_at: string;
     } | null;
+    /** My Hatch / Teach the Machine only: the child's other lessons' ledgers
+     *  (lessonId → ledger), so the panel folds them as the child's app does. */
+    carry?: Record<string, { hatch?: unknown; doodle?: unknown }>;
+    /** Every flagged Concy message from this child (newest first). */
+    alerts?: RoomAlert[];
     /** Checkpoint quiz answers for the teacher review (per-student). Optional
      *  so the dev rooms mock (no events) still satisfies the shape. */
     quizEvents?: {

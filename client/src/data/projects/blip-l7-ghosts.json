@@ -1,7 +1,7 @@
 {
   "id": "blip-l7-ghosts",
   "title": "Lesson 7 · Ghosts in Its Eyes",
-  "subtitle": "A mailbox rides the belt and Hatch calls it a robot, very close. Today you learn why it must answer, why sure is not right, and how to catch a ghost.",
+  "subtitle": "Can a close match still be the wrong answer? Check answers without trusting the bar, keep a Ghost Journal of wrong names, and write down an honest limit.",
   "badge": "Ghost-Hunter",
   "ageBand": "3-5",
   "estimatedMinutes": 45,
@@ -13,13 +13,13 @@
   "thumbnail": "/tiny/blip/l7-ghost.jpg",
   "outcomes": {
     "skills": [
-      "Tell how sure it sounds apart from whether it is right",
-      "Keep a Ghost Journal of sure, wrong answers",
-      "Give a model a Something Else bin",
-      "Check a chatbot's sure answers the same way"
+      "Tell a close match apart from a correct name",
+      "Keep a Ghost Journal of wrong names and why",
+      "Fix wrong Something Else labels and recheck",
+      "Write an honest limit from evidence"
     ],
     "concepts": [
-      "Confidence vs Correctness",
+      "Close Match vs Correct Name",
       "Debugging"
     ],
     "tools": [
@@ -28,420 +28,197 @@
   },
   "tasks": [
     {
-      "id": "the-ghost",
-      "title": "The Ghost",
-      "stepType": "story",
-      "estimatedMinutes": 2,
-      "track": "core",
-      "conceptIds": [
-        "confidence-vs-correctness"
-      ],
-      "facets": [
-        "must-answer"
-      ],
-      "instructions": "Read what Hatch said about the mailbox.",
-      "teacherNote": "This is the most important lesson in the module. Let the room feel the contradiction: a long bar on a thing Hatch has never seen.",
-      "stageType": "teach",
-      "theory": {
-        "title": "The Ghost",
-        "body": "Sure, and wrong.",
-        "beats": [
-          {
-            "type": "story",
-            "caption": "A mailbox on the belt. Hatch says **robot**.",
-            "say": "Somebody drew the school mailbox for fun and left it on the belt. Hatch has never learned mailboxes. Its eyes lit up anyway, and its word said very close. Robot.",
-            "teacherNote": "Pause here. Ask: is it a robot? Then ask: why did Hatch sound so sure?",
-            "image": "/tiny/blip/l7-ghost.jpg",
-            "imageDescription": "A flat drawing of a mailbox on a post lying on the sorting belt, the robot's eyes blazing gold at it. Mood: eerie certainty."
-          },
-          {
-            "type": "concept",
-            "caption": "It has to **answer**.",
-            "say": "Hatch has three bins: rockets, robots and donuts. There is no bin for things it never learned. So every card goes in one of the three, whatever it is.",
-            "teacherNote": "A classifier must always choose one of its classes. Say it that plainly.",
-            "explainer": {
-              "term": "It must answer 📥",
-              "text": "Three bins. Every card lands in one of them.",
-              "points": [
-                "There is no bin for things it never learned.",
-                "So a mailbox has to become a rocket, a robot or a donut."
-              ],
-              "diagram": "blip-must-answer"
-            }
-          }
-        ]
-      }
-    },
-    {
-      "id": "always-answer",
-      "title": "The Always-Answer Game",
+      "id": "paper-sorter",
+      "title": "Three Bins Only",
       "stepType": "unplugged",
-      "estimatedMinutes": 6,
+      "estimatedMinutes": 4,
       "track": "core",
       "conceptIds": [
         "confidence-vs-correctness"
       ],
-      "facets": [
-        "must-answer",
-        "something-else-class"
-      ],
-      "instructions": "The answerer may only say rocket, robot or donut, to any question. Then play again with a fourth answer: something else.",
-      "teacherNote": "No materials. Pairs. One asks any question at all, the other may only answer rocket, robot or donut. Two minutes, then swap. Round two allows a fourth answer, something else. Ask the class which round felt more honest, and why.",
+      "instructions": "Play a paper sorter with three named bins, then add an Other tray.",
       "stageType": "teach",
+      "teacherNote": "Three labelled bins and a mailbox card. Partners take turns; solo children use a sheet with an Other box. Debrief: the game forced an answer, Hatch's setup does too, and real systems need not always answer.",
+      "teacherKey": {
+        "teaches": "A model with fixed classes must choose one of them, even for something it was never taught."
+      },
       "theory": {
-        "title": "The Always-Answer Game",
-        "body": "Three words for every question.",
+        "title": "Three Bins Only",
+        "body": "Sort cards into three bins, then add an Other tray.",
         "beats": [
           {
             "type": "unplugged",
-            "scene": "blip-manual",
-            "caption": "Page seven: **beware the ghost**.",
-            "say": "One of you asks anything at all. What is your favourite food? What is the weather? The other may only answer rocket, robot or donut. Say it like you mean it.",
-            "teacherNote": "Encourage confident answers. The silliness is the point: sure is not the same as right."
+            "say": "Three bins: Rocket, Robot, Donut. The rule: every card must go in one of them. Watch me sort a mailbox card. It has to go somewhere, so I pick Robot.",
+            "teacherNote": "Materials: three labelled bins (or paper squares) and a mailbox card. Model the forced choice out loud.",
+            "explainer": {
+              "term": "Three bins, one rule 🗂️",
+              "text": "Every card must go in a bin.",
+              "points": [
+                "A mailbox still has to go somewhere."
+              ],
+              "diagram": "hatch-three-names"
+            }
           },
           {
-            "type": "concept",
-            "caption": "Round two: **something else**.",
-            "say": "Play again, with a fourth answer allowed: something else. Notice how much easier it is to be honest when you are allowed to say it.",
-            "teacherNote": "This is the fix Hatch gets later in the lesson, felt first with your mouth.",
+            "type": "unplugged",
+            "say": "Your turn: sort the cards your teacher gives you, then add a fourth tray called Other. What changes? On your own? Move the cards on your sheet.",
+            "teacherNote": "Solo route: a sheet with three boxes and an Other box to move cut-out cards. Ask which cards moved to Other.",
             "explainer": {
-              "term": "A fourth answer 🧺",
-              "text": "Let the answerer say something else.",
+              "term": "Add an Other tray ✋",
+              "text": "Sort again with four places.",
               "points": [
-                "Round one: every answer sounds sure.",
-                "Round two: you can be honest."
-              ]
+                "With a partner: take turns.",
+                "On your own: use your sheet."
+              ],
+              "diagram": "hatch-four-trays"
+            }
+          },
+          {
+            "type": "unplugged",
+            "say": "Our game forced an answer. Hatch is set up the same way: three names, so it must pick one. Real AI systems do not always have to answer.",
+            "teacherNote": "Debrief: the game models this setup only. Real systems can be built to say unsure or decline.",
+            "explainer": {
+              "term": "Forced to choose 🧭",
+              "text": "Hatch has three names.",
+              "points": [
+                "So it picks one, even for a mailbox."
+              ],
+              "diagram": "hatch-three-names"
             }
           }
         ]
       }
     },
     {
-      "id": "meet-the-ghost",
-      "title": "Meet the Ghost",
+      "id": "look-closely",
+      "title": "A Close Mistake",
       "stepType": "guided",
-      "estimatedMinutes": 6,
+      "estimatedMinutes": 4,
       "track": "core",
-      "difficulty": "medium",
-      "conceptIds": [
-        "confidence-vs-correctness"
-      ],
-      "introducesConcept": "confidence-vs-correctness",
-      "facets": [
-        "confidence-not-truth",
-        "must-answer"
-      ],
-      "instructions": "Pull TRAIN and run the tray. Then find the WRONG card whose match word reads brightest.",
-      "success": "You found the ghost: a wrong answer that sounded sure.",
-      "intendedSolution": "Pull TRAIN and run the tray. Look for a red cross first, then pick the crossed card whose word says very close: the mailbox.",
-      "commonError": "Trusting the brightest word and not looking at the cross.",
-      "hints": [
-        "First find a red cross. Then compare the words under the crossed cards.",
-        "The mailbox says very close. It is still not a robot."
-      ],
-      "teacherNote": "Tested on this set: Model v3 reads the four real cards right, calls the ball a donut (close), and calls the mailbox a robot, very close. The mailbox shares strokes with a boxy robot on the shelf: a box on a box on a post. Nothing was faked to make its bar long.",
-      "teacherKey": {
-        "teaches": "A classifier must pick a class; a confident wrong answer is a ghost."
-      },
-      "stageType": "trainer",
-      "stageConfig": {
-        "classes": [
-          {
-            "id": "rocket",
-            "label": "Rockets",
-            "emoji": "🚀"
-          },
-          {
-            "id": "robot",
-            "label": "Robots",
-            "emoji": "🤖"
-          },
-          {
-            "id": "donut",
-            "label": "Donuts",
-            "emoji": "🍩"
-          }
-        ],
-        "seedPack": "blip-l6-v3",
-        "tray": "blip-l7-ghost-tray",
-        "allowDraw": false,
-        "gates": {
-          "readWallWrong": true,
-          "star3": {
-            "wallFirstTry": true
-          }
-        },
-        "k": 1
-      },
-      "theory": {
-        "title": "Meet the Ghost",
-        "body": "The brightest word can be wrong.",
-        "beats": [
-          {
-            "type": "question",
-            "caption": "Hatch never learned mailboxes. What will it **do**?",
-            "say": "The tray has a mailbox on it. Hatch was never taught mailboxes. Lock in what you think it will do, then run the tray and find out.",
-            "concept": "confidence-vs-correctness",
-            "level": "apply",
-            "objective": "Predict how a classifier handles a thing it was never trained on.",
-            "options": [
-              {
-                "label": "Say it does not know",
-                "feedback": "Locked in. Now run the tray."
-              },
-              {
-                "label": "Pick rocket, robot or donut anyway",
-                "feedback": "Locked in. Now run the tray."
-              },
-              {
-                "label": "Show an error",
-                "feedback": "Locked in. Now run the tray."
-              },
-              {
-                "label": "Ask for help",
-                "feedback": "Locked in. Now run the tray."
-              }
-            ],
-            "reveal": "Nobody knows yet. Run the tray.",
-            "commit": true,
-            "teacherNote": "No correct answer on purpose. Most children pick Say it does not know. That wrong answer is the whole lesson."
-          },
-          {
-            "type": "concept",
-            "caption": "Bright is not **right**.",
-            "say": "A ghost is a wrong answer that sounds sure. Its word says close or very close, and it is still wrong. Find the ghost by looking for a cross first, then the brightest word.",
-            "teacherNote": "Name it: a ghost. The module uses that word from now on.",
-            "explainer": {
-              "term": "A ghost 👻",
-              "text": "A wrong answer whose word still says close or very close.",
-              "points": [
-                "The word tells you how close its closest memory was.",
-                "It never tells you if the answer is right."
-              ],
-              "diagram": "blip-ghost"
-            }
-          }
-        ]
-      }
-    },
-    {
-      "id": "ghost-journal",
-      "title": "The Ghost Journal",
-      "stepType": "practice",
-      "estimatedMinutes": 5,
-      "track": "core",
-      "difficulty": "medium",
-      "conceptIds": [
-        "confidence-vs-correctness"
-      ],
-      "facets": [
-        "ghost-check",
-        "confidence-not-truth"
-      ],
-      "instructions": "A night shift full of things Hatch never learned. Check every call, Right or Wrong, and read the word it gives.",
-      "success": "You checked every card, and your Ghost Journal shows every ghost you caught.",
-      "intendedSolution": "For each card, look at the drawing, then Hatch's answer. Tap Wrong whenever the drawing is not what Hatch said, whatever its word says.",
-      "commonError": "Tapping Right because the word says very close.",
-      "hints": [
-        "The word says how close. It does not say right.",
-        "A house is not a robot, even when Hatch sounds sure."
-      ],
-      "teacherNote": "Tested: Model v3 gets the two real cards right and all four junk cards wrong, and 4 of those four say close or very close. A child who trusts the word scores 2 and does not pass.",
-      "teacherKey": {
-        "teaches": "Check every answer; a sure-sounding one can still be a ghost."
-      },
-      "stageType": "trainer",
-      "stageConfig": {
-        "classes": [
-          {
-            "id": "rocket",
-            "label": "Rockets",
-            "emoji": "🚀"
-          },
-          {
-            "id": "robot",
-            "label": "Robots",
-            "emoji": "🤖"
-          },
-          {
-            "id": "donut",
-            "label": "Donuts",
-            "emoji": "🍩"
-          }
-        ],
-        "seedPack": "blip-l6-v3",
-        "conveyor": "blip-l7-shift",
-        "mode": "game",
-        "journal": true,
-        "allowDraw": false,
-        "gates": {
-          "finishRound": true,
-          "roundMin": 6
-        },
-        "k": 1
-      },
-      "theory": {
-        "title": "The Ghost Journal",
-        "body": "Write down every ghost.",
-        "beats": [
-          {
-            "type": "concept",
-            "caption": "You called it. **Look what it did.**",
-            "say": "Before the tray, you said this. Hatch did not say it did not know. It picked robot, and it sounded sure.",
-            "figure": {
-              "kind": "commitRecall",
-              "fromTask": "meet-the-ghost",
-              "fromBeat": 0,
-              "prefix": "Before you ran it, you said:"
-            },
-            "teacherNote": "Read a few predictions out loud. Anyone who picked Pick one anyway has understood the thing most adults do not."
-          },
-          {
-            "type": "concept",
-            "caption": "The **Ghost Journal**.",
-            "say": "On this shift, every call shows its word. Tap Right or Wrong for each one. Your journal writes down every ghost: wrong, and sure anyway.",
-            "teacherNote": "The journal is saved. It becomes part of the Ghost Map in the next lesson.",
-            "explainer": {
-              "term": "The Ghost Journal 👻",
-              "text": "Every call, its word, and your check.",
-              "points": [
-                "Wrong and sure means ghost.",
-                "The journal goes into your Ghost Map."
-              ],
-              "diagram": "blip-belt"
-            }
-          }
-        ]
-      }
-    },
-    {
-      "id": "something-else",
-      "title": "Something Else",
-      "stepType": "practice",
-      "estimatedMinutes": 5,
-      "track": "core",
-      "difficulty": "medium",
       "conceptIds": [
         "confidence-vs-correctness",
         "training-data"
       ],
-      "facets": [
-        "something-else-class"
-      ],
-      "instructions": "Give Hatch a fourth bin: Something Else. Feed it at least 10 cards of things that are not rockets, robots or donuts, then train and run the tray.",
-      "success": "Hatch has a way to say something else now, and most of the junk lands there.",
-      "intendedSolution": "Feed at least ten junk cards into Something Else, pull TRAIN and run the tray.",
-      "commonError": "Stopping at the first few cards. Something Else only knows the kinds you show it.",
-      "hints": [
-        "Feed it at least ten, and feed every kind: houses, fridges, balls, TVs, presents and chairs.",
-        "Something Else can only catch the kinds of things it has seen."
-      ],
-      "teacherNote": "Tested: with all twelve junk cards, 4 of the six tray cards land in Something Else. The mailbox still reads robot, very close. That surviving ghost is the next step.",
-      "teacherKey": {
-        "teaches": "A something-else class gives it a way to say not one of these."
-      },
-      "stageType": "trainer",
-      "stageConfig": {
-        "classes": [
-          {
-            "id": "rocket",
-            "label": "Rockets",
-            "emoji": "🚀"
-          },
-          {
-            "id": "robot",
-            "label": "Robots",
-            "emoji": "🤖"
-          },
-          {
-            "id": "donut",
-            "label": "Donuts",
-            "emoji": "🍩"
-          },
-          {
-            "id": "else",
-            "label": "Something Else",
-            "emoji": "🧺"
-          }
-        ],
-        "seedPack": "blip-l6-v3",
-        "crate": "blip-l7-else-crate",
-        "tray": "blip-l7-bait",
-        "allowDraw": false,
-        "gates": {
-          "gateClasses": [
-            "else"
-          ],
-          "minPerClass": 10,
-          "trayMin": 4
-        },
-        "k": 1
-      },
+      "instructions": "See how a close match can still be the wrong name.",
+      "stageType": "teach",
       "theory": {
-        "title": "Something Else",
-        "body": "A fourth bin, for everything else.",
+        "title": "A Close Mistake",
+        "body": "A close match can still be the wrong name; the bar is closeness, not truth.",
         "beats": [
           {
             "type": "concept",
-            "caption": "A bin called **Something Else**.",
-            "say": "Real trainers give their machine a bin for everything that is not one of its kinds. Fill it with houses, fridges, balls and more. Then a mailbox has somewhere honest to go.",
-            "teacherNote": "This is a real technique. Teachable Machine calls it a background class.",
+            "say": "A mailbox comes along the belt. Hatch finds its closest example: a robot. So it says Robot. The match is close, and the name is wrong.",
+            "teacherNote": "Show the mailbox, the returned name and the nearest example together.",
             "explainer": {
-              "term": "Something Else 🧺",
-              "text": "A fourth bin, full of things that are none of the three.",
+              "term": "Close, and wrong 📮",
+              "text": "Its closest example is a robot.",
               "points": [
-                "It gives Hatch a way to say not one of these.",
-                "It only knows the kinds of things you put in it."
+                "So it said Robot."
               ],
-              "diagram": "blip-something-else"
+              "diagram": "hatch-close-not-true"
+            }
+          },
+          {
+            "type": "concept",
+            "say": "The bar shows how close the drawing is to ONE stored example. It does not show whether the name is right. A long bar can still be wrong.",
+            "teacherNote": "Similarity, not the chance of being right. Never call it sureness or a percentage.",
+            "explainer": {
+              "term": "What the bar shows 📏",
+              "text": "Close to one example.",
+              "points": [
+                "Not: the name is right."
+              ],
+              "diagram": "hatch-close-not-true"
+            }
+          },
+          {
+            "type": "concept",
+            "say": "This Hatch only has three names: rocket, robot and donut. A mailbox is none of them, so whatever it picks, the name is wrong.",
+            "teacherNote": "It selects from its configured classes; it cannot say mailbox.",
+            "explainer": {
+              "term": "Only three names 🗂️",
+              "text": "It must pick one.",
+              "points": [
+                "Rocket, robot or donut."
+              ],
+              "diagram": "hatch-three-names"
+            }
+          },
+          {
+            "type": "concept",
+            "say": "Some photo apps sort pictures by choosing from names they were given. Next, check six cards yourself. Decide what each is before you look at Hatch's answer.",
+            "teacherNote": "The same-machine bridge. Then the child judges each card independently of the bar.",
+            "explainer": {
+              "term": "Same kind of machine 🔁",
+              "text": "Some real sorters pick from given names too.",
+              "points": [
+                "Check each card yourself."
+              ],
+              "diagram": "blip-same-machine-given-names"
             }
           }
         ]
       }
     },
     {
-      "id": "still-a-ghost",
-      "title": "Still a Ghost",
+      "id": "ghost-tray",
+      "title": "Check the Belt",
       "stepType": "practice",
-      "estimatedMinutes": 4,
+      "estimatedMinutes": 7,
       "track": "core",
-      "difficulty": "medium",
       "conceptIds": [
         "confidence-vs-correctness",
-        "hallucination-mitigation"
+        "training-data"
       ],
-      "facets": [
-        "ghost-check",
-        "chatbot-ghost"
-      ],
-      "instructions": "Model v4 has its Something Else bin. Run the tray, then find the WRONG card whose word reads brightest.",
-      "success": "You found the ghost that got past the fix. The check never retires.",
-      "intendedSolution": "Pull TRAIN, run the tray, find the crossed cards, and pick the one whose word is brightest: the mailbox.",
-      "commonError": "Assuming the fix caught everything.",
-      "hints": [
-        "The fix caught a lot. Did it catch everything?",
-        "Look for a red cross, then the brightest word."
-      ],
-      "teacherNote": "Tested on this set: Model v4 catches the junk it has seen kinds of, keeps the real cards right, and still calls the mailbox a robot, close. The fix helps. It never finishes the job.",
-      "teacherKey": {
-        "teaches": "Something Else helps, but a sure wrong answer can still get through."
-      },
+      "instructions": "Say what each of six cards really is, then run Lab Hatch and check each answer. Decide for yourself; do not trust the bar. A scribble nobody can name stays Not sure.",
       "stageType": "trainer",
+      "success": "Every card read and judged consistently, the scribble kept as not sure, and the reason a close answer can be wrong chosen.",
+      "intendedSolution": "Read: rocket, mailbox (none of these), donut, ball (none of these), robot, scribble (can't tell). Judge each answer against your read. Why: the bar shows closeness to one example.",
+      "commonError": "Trusting the long bar on the mailbox, or calling the scribble Something Else.",
+      "hints": [
+        "Decide what it is first.",
+        "The bar is closeness, not truth."
+      ],
+      "teacherNote": "Lab Hatch is prepared; My Hatch is not changed. The mailbox reads closer than the real robot on purpose (proved in eval-trainer).",
+      "teacherKey": {
+        "teaches": "Judge answers independently of the closeness bar; keep human-unclear drawings unclear."
+      },
+      "difficulty": "easy",
+      "theory": {
+        "title": "Check the Belt",
+        "body": "Say what each of six cards really is, then run Lab Hatch and check each answer. Decide for yourself; do not trust the bar. A scribble nobody can name stays Not sure.",
+        "beats": [
+          {
+            "type": "demo",
+            "say": "Six cards are on the belt. First say what each one really is. Then run Lab Hatch and check every answer yourself.",
+            "teacherNote": "Lab Hatch only. The scribble has no right name: Not sure is correct.",
+            "explainer": {
+              "term": "Check the belt 🔍",
+              "text": "Decide first, then check.",
+              "points": [
+                "Not sure is allowed."
+              ],
+              "diagram": "hatch-belt-check"
+            }
+          }
+        ]
+      },
       "stageConfig": {
+        "owned": "ghost-tray",
         "classes": [
           {
             "id": "rocket",
-            "label": "Rockets",
+            "label": "Rocket",
             "emoji": "🚀"
           },
           {
             "id": "robot",
-            "label": "Robots",
+            "label": "Robot",
             "emoji": "🤖"
           },
           {
             "id": "donut",
-            "label": "Donuts",
+            "label": "Donut",
             "emoji": "🍩"
           },
           {
@@ -450,282 +227,259 @@
             "emoji": "🧺"
           }
         ],
-        "seedPack": "blip-l7-v4",
-        "tray": "blip-l7-survivor",
-        "allowDraw": false,
-        "gates": {
-          "readWallWrong": true,
-          "star3": {
-            "wallFirstTry": true
-          }
-        },
         "k": 1
-      },
-      "theory": {
-        "title": "Still a Ghost",
-        "body": "The check never retires.",
-        "beats": [
-          {
-            "type": "concept",
-            "caption": "The fix helps. It does not **finish**.",
-            "say": "Something Else catches the kinds of things you fed it. A mailbox still looks like a box on a box on a post, and that is a robot to Hatch. Find the one that got through.",
-            "teacherNote": "Let the class be a little annoyed that the fix was not perfect. That feeling is the lesson.",
-            "explainer": {
-              "term": "The check never retires 🔍",
-              "text": "Some ghosts get past every fix.",
-              "points": [
-                "Something Else only catches what it has seen.",
-                "So you keep checking, forever."
-              ],
-              "diagram": "blip-ghost"
-            }
-          },
-          {
-            "type": "concept",
-            "caption": "A ghost **in words**.",
-            "say": "You gave Hatch a way to say something else. A chatbot does not have one. It has to answer, every time, about everything. So when it does not know, it says something that sounds right. That is a ghost in words.",
-            "teacherNote": "This is the single most valuable idea in the module for life outside class. Say it slowly. Grown-ups call it a hallucination.",
-            "explainer": {
-              "term": "A ghost in words 💬",
-              "text": "A chatbot must always answer.",
-              "points": [
-                "When it does not know, it says something that sounds right.",
-                "Check it the same way: sure is not right."
-              ],
-              "diagram": "blip-same-machine-ghost"
-            }
-          }
-        ]
       }
     },
     {
-      "id": "quick-check",
-      "title": "Quick Check",
+      "id": "crew-check",
+      "title": "Crew Check",
       "stepType": "checkpoint",
       "estimatedMinutes": 3,
       "track": "core",
       "conceptIds": [
-        "confidence-vs-correctness"
+        "confidence-vs-correctness",
+        "training-data"
       ],
-      "instructions": "Answer the three questions.",
-      "teacherKey": {
-        "teaches": "The word shows how close, not how right, so every answer gets checked."
-      },
+      "instructions": "Answer the 3 questions.",
       "stageType": "teach",
+      "teacherKey": {
+        "teaches": "The bar is closeness to one example; a close match can be wrong; it must pick one of its names."
+      },
       "theory": {
-        "title": "Quick Check",
-        "body": "Three questions.",
+        "title": "Crew Check",
+        "body": "3 questions.",
         "beats": [
           {
             "type": "question",
-            "caption": "Hatch says robot, **very close**. Is it a robot?",
-            "say": "Is it a robot?",
-            "concept": "confidence-vs-correctness",
-            "level": "reason",
-            "objective": "Separate how close the match is from whether the answer is right.",
-            "figure": {
-              "kind": "commitRecall",
-              "fromTask": "meet-the-ghost",
-              "fromBeat": 0,
-              "prefix": "Before the tray, you said:"
-            },
-            "options": [
-              {
-                "label": "Not sure yet. Look at the card and check.",
-                "correct": true,
-                "feedback": "Very close means close to a memory. Only checking tells you right."
-              },
-              {
-                "label": "Yes. Very close means right.",
-                "feedback": "The mailbox said very close.",
-                "misconception": "reads confidence as correctness"
-              },
-              {
-                "label": "No. Very close means it is guessing.",
-                "feedback": "Very close is often right too. You have to check.",
-                "misconception": "over-corrects to distrusting every sure answer"
-              }
-            ],
-            "reveal": "The word tells you how close its nearest memory was. Checking tells you if it is right.",
-            "teacherNote": "Their own prediction is on screen. Let them compare."
-          },
-          {
-            "type": "question",
-            "caption": "Why did Hatch not say **I do not know**?",
-            "say": "Why not?",
+            "caption": "What does this Hatch's match bar show?",
             "concept": "confidence-vs-correctness",
             "level": "recognize",
-            "objective": "Recognise that a classifier must choose one of its classes.",
+            "objective": "Q1. Key: Similarity to a stored example.",
             "options": [
               {
-                "label": "It only has bins for rockets, robots and donuts",
-                "correct": true,
-                "feedback": "Every card goes in one of its bins."
+                "label": "How likely the name is to be right",
+                "feedback": "No. A long bar can sit next to a wrong name, like the mailbox.",
+                "misconception": "Bar shows correctness"
               },
               {
-                "label": "It was being stubborn",
-                "feedback": "Hatch has no feelings. It has three bins.",
-                "misconception": "gives the machine a personality"
+                "label": "How hard Hatch tried on that drawing",
+                "feedback": "Hatch does not try harder or less. The bar compares shapes with one example.",
+                "misconception": "Bar shows effort"
               },
               {
-                "label": "It knew it was a mailbox and lied",
-                "feedback": "It never knew anything about mailboxes.",
-                "misconception": "gives the machine intent"
+                "label": "How many examples Hatch has stored",
+                "feedback": "That is a count of examples. The bar is about one drawing and its closest example.",
+                "misconception": "Bar shows dataset size"
+              },
+              {
+                "label": "How close it is to one stored example",
+                "feedback": "Yes. The bar compares the drawing with its closest stored example. It does not check the name.",
+                "correct": true
               }
             ],
-            "reveal": "It must answer from its bins.",
-            "teacherNote": "A classifier must always pick a class."
+            "reveal": "Similarity to a stored example.",
+            "say": "What does this Hatch's match bar show?",
+            "teacherNote": "Key: Similarity to a stored example. Ask the child to point at the evidence on screen before you confirm."
           },
           {
             "type": "question",
-            "caption": "Bright is not right. **How do you check?**",
-            "say": "How do you check?",
+            "caption": "Can a close match still have the wrong name?",
             "concept": "confidence-vs-correctness",
-            "level": "apply",
-            "objective": "Name the ghost-check habit.",
+            "level": "reason",
+            "objective": "Q2. Key: Yes.",
             "options": [
               {
-                "label": "Look at the real thing, and compare it with the answer",
-                "correct": true,
-                "feedback": "That is the ghost check."
+                "label": "Only when the bar is very short",
+                "feedback": "The mailbox had a long bar and the wrong name. Bar length does not decide.",
+                "misconception": "Short bar means wrong"
               },
               {
-                "label": "Trust the answers with long bars",
-                "feedback": "The mailbox had a long bar.",
-                "misconception": "trusts confidence"
+                "label": "Yes, like the mailbox named Robot",
+                "feedback": "Right. It was close to a robot example and still not a robot.",
+                "correct": true
               },
               {
-                "label": "Ask Hatch if it is sure",
-                "feedback": "It would say very close.",
-                "misconception": "asks the machine to check itself"
+                "label": "No, a close match is always right",
+                "feedback": "The mailbox was close to a robot example and the name was wrong.",
+                "misconception": "Close means correct"
+              },
+              {
+                "label": "Only when the drawing is very messy",
+                "feedback": "The mailbox was drawn clearly. It was wrong because Hatch never learned mailboxes.",
+                "misconception": "Only messy drawings fail"
               }
             ],
-            "reveal": "Look at the real thing. Compare. Every time.",
-            "teacherNote": "This is the Trainer's Question for this lesson."
+            "reveal": "Yes.",
+            "say": "Can a close match still have the wrong name?",
+            "teacherNote": "Key: Yes. Ask the child to point at the evidence on screen before you confirm."
+          },
+          {
+            "type": "question",
+            "caption": "Why can this three-name Hatch call a mailbox Robot?",
+            "concept": "confidence-vs-correctness",
+            "level": "reason",
+            "objective": "Q3. Key: It selects one of its configured classes.",
+            "options": [
+              {
+                "label": "It thinks a mailbox is a kind of robot",
+                "feedback": "Hatch does not think about what things are. It picks its closest example's name.",
+                "misconception": "The model understands"
+              },
+              {
+                "label": "Someone taught it mailboxes are robots",
+                "feedback": "Nobody taught it mailboxes at all. It can only use the names it has.",
+                "misconception": "It was taught wrong"
+              },
+              {
+                "label": "Mailboxes and robots are the same shape",
+                "feedback": "They only share a few strokes. Hatch has no mailbox name to give.",
+                "misconception": "Same shape, same thing"
+              },
+              {
+                "label": "It must pick one of its three names",
+                "feedback": "Yes. It has only rocket, robot and donut, so it picks the closest of those.",
+                "correct": true
+              }
+            ],
+            "reveal": "It selects one of its configured classes.",
+            "say": "Why can this three-name Hatch call a mailbox Robot?",
+            "teacherNote": "Key: It selects one of its configured classes. Ask the child to point at the evidence on screen before you confirm."
           }
         ]
       }
     },
     {
-      "id": "too-humble",
-      "title": "Too Humble",
-      "stepType": "debug",
+      "id": "make-sense",
+      "title": "Something Else",
+      "stepType": "guided",
       "estimatedMinutes": 4,
       "track": "core",
-      "difficulty": "hard",
       "conceptIds": [
         "confidence-vs-correctness",
-        "debugging"
+        "training-data",
+        "training-data"
       ],
-      "facets": [
-        "something-else-class",
-        "ghost-check"
-      ],
-      "instructions": "Now real robots keep landing in Something Else. Run the tray, follow the mistakes, and take out the cards that do not belong in that bin.",
-      "success": "Something Else is clean again, and the real robots are back.",
-      "intendedSolution": "Run the tray: robots come out as Something Else. Open the Something Else bin, find the robots filed there, take out only those, then train and run again.",
-      "commonError": "Emptying the whole Something Else bin, which brings every ghost back.",
-      "hints": [
-        "The robots are going to Something Else. So look in the Something Else bin.",
-        "Tap a robot in the Something Else bin to bring up its ✕. Leave the junk alone."
-      ],
-      "teacherNote": "Tested: three robot drawings filed under Something Else send 2 real robots on the tray there too. Taking out only those three brings the tray back to 6 of 6. The two-sided error: too sure is a ghost, too humble loses real answers.",
-      "teacherKey": {
-        "teaches": "Real cards in Something Else make it swallow real answers."
-      },
-      "stageType": "trainer",
-      "stageConfig": {
-        "classes": [
-          {
-            "id": "rocket",
-            "label": "Rockets",
-            "emoji": "🚀"
-          },
-          {
-            "id": "robot",
-            "label": "Robots",
-            "emoji": "🤖"
-          },
-          {
-            "id": "donut",
-            "label": "Donuts",
-            "emoji": "🍩"
-          },
-          {
-            "id": "else",
-            "label": "Something Else",
-            "emoji": "🧺"
-          }
-        ],
-        "seedPack": "blip-l7-humble",
-        "tray": "blip-l7-robots",
-        "allowDraw": false,
-        "gates": {
-          "cleanupTagged": true,
-          "trayMin": 6,
-          "star3": {
-            "noExtraRemovals": true
-          }
-        },
-        "k": 1
-      },
+      "instructions": "See what a Something Else name can and cannot do.",
+      "stageType": "teach",
       "theory": {
-        "title": "Too Humble",
-        "body": "Too much in Something Else hides real answers.",
+        "title": "Something Else",
+        "body": "Something Else adds labelled examples, not knowledge of every object; a chatbot is a different machine.",
         "beats": [
           {
             "type": "concept",
-            "caption": "Now it is **too humble**.",
-            "say": "Somebody filed three robots under Something Else. Now real robots go there too. Too sure makes ghosts. Too humble loses real answers. Follow the mistakes back to the bin.",
-            "teacherNote": "This is Lesson 5's trace-the-error habit, pointed at the new bin.",
+            "say": "We can give Hatch a fourth name, Something Else, with labelled examples: a fridge, a TV, a present, a chair. That adds examples, not knowledge of every object.",
+            "teacherNote": "An Else class is more labelled examples, not a list of all unknowns.",
             "explainer": {
-              "term": "Too humble 🙈",
-              "text": "Real robots in Something Else pull real robots in after them.",
+              "term": "A fourth name 🧺",
+              "text": "Four labelled examples.",
               "points": [
-                "Follow the mistakes to the bin they land in.",
-                "Take out only the robots. Keep the junk."
+                "Not every object in the world."
               ],
-              "diagram": "blip-trace-back"
+              "diagram": "hatch-else-limits"
+            }
+          },
+          {
+            "type": "concept",
+            "say": "Here is a worked example. After Something Else is added, the mailbox is still closest to a robot example. So it is still named Robot.",
+            "teacherNote": "Work one case where Else does not help. Do not promise all unknowns now work.",
+            "explainer": {
+              "term": "Still a robot? 📮",
+              "text": "Its closest example did not change.",
+              "points": [
+                "Something Else did not cover it."
+              ],
+              "diagram": "hatch-else-limits"
+            }
+          },
+          {
+            "type": "concept",
+            "say": "A chatbot is a different machine. It makes sentences. It can be wrong, it can be unsure, and it can say it does not know. It is not this sorter.",
+            "teacherNote": "Keep the classifier and the chatbot separate. Chatbots can decline; this Hatch cannot.",
+            "explainer": {
+              "term": "A different machine 💬",
+              "text": "Chatbots make sentences.",
+              "points": [
+                "They can be wrong or unsure too."
+              ],
+              "diagram": "hatch-chatbot-different"
+            }
+          },
+          {
+            "type": "concept",
+            "say": "So write down an honest limit: what can My Hatch still get wrong? Next, fix a practice copy where real robots were filed as Something Else.",
+            "teacherNote": "Invite a limit note. The next board is a prepared practice copy.",
+            "explainer": {
+              "term": "Write a limit ✍️",
+              "text": "What can it still get wrong?",
+              "points": [
+                "Say it from your evidence."
+              ],
+              "diagram": "hatch-else-limits"
             }
           }
         ]
       }
     },
     {
-      "id": "wild-inputs",
-      "title": "Try to Ghost It",
-      "stepType": "create",
-      "estimatedMinutes": 4,
+      "id": "else-repair",
+      "title": "Fix the Else Shelf",
+      "stepType": "practice",
+      "estimatedMinutes": 5,
       "track": "core",
-      "difficulty": "medium",
       "conceptIds": [
-        "confidence-vs-correctness"
+        "confidence-vs-correctness",
+        "training-data",
+        "debugging"
       ],
-      "instructions": "Draw five wild things of your choice and show each one to Hatch. After every answer, say if it was right.",
-      "success": "You tried to ghost your own Hatch five times and checked every answer.",
-      "intendedSolution": "Draw anything at all, press Show me, read the answer and the word, then tap Right or Wrong. Five times.",
-      "commonError": "Only drawing rockets, robots and donuts. Try things it has never seen.",
-      "hints": [
-        "Draw something Hatch has never seen: a cat, a car, a sandwich.",
-        "Look at the word. Then decide right or wrong yourself."
-      ],
-      "teacherNote": "No key. Every child's five drawings are different, so every journal is different. Ask a few children which drawing ghosted Hatch best, and why they think it did.",
+      "instructions": "In a practice copy with four names, three clear robots were filed under Something Else. Move only those back to Robot, teach the copy, then recheck one robot and one outside object.",
       "stageType": "trainer",
+      "success": "The three misfiled robots moved back, the copy taught, and both rechecks recorded as they came out.",
+      "intendedSolution": "Tap the three robot cards on the Something Else shelf. Teach. Pick the observation that states both results.",
+      "commonError": "Moving a real outside object to Robot, or claiming every unknown object is now fixed.",
+      "hints": [
+        "Only robots move back.",
+        "Say both results."
+      ],
+      "teacherNote": "Practice copy; My Hatch is not changed. The outside-object recheck stays wrong on purpose: the repair fixed labels, not every unknown.",
+      "teacherKey": {
+        "teaches": "Repair wrong labels, then check a target and an unrelated case; claim only what was checked."
+      },
+      "difficulty": "easy",
+      "theory": {
+        "title": "Fix the Else Shelf",
+        "body": "In a practice copy with four names, three clear robots were filed under Something Else. Move only those back to Robot, teach the copy, then recheck one robot and one outside object.",
+        "beats": [
+          {
+            "type": "demo",
+            "say": "In this practice copy, three clear robots were filed as Something Else. Move them back, teach, and check what happens.",
+            "teacherNote": "Practice copy only. The outside object stays wrong after the repair: that is the honest result.",
+            "explainer": {
+              "term": "Wrong shelf 🧺",
+              "text": "Robots filed as Something Else.",
+              "points": [
+                "Move only the robots."
+              ],
+              "diagram": "hatch-else-shelf-fix"
+            }
+          }
+        ]
+      },
       "stageConfig": {
+        "owned": "else-repair",
         "classes": [
           {
             "id": "rocket",
-            "label": "Rockets",
+            "label": "Rocket",
             "emoji": "🚀"
           },
           {
             "id": "robot",
-            "label": "Robots",
+            "label": "Robot",
             "emoji": "🤖"
           },
           {
             "id": "donut",
-            "label": "Donuts",
+            "label": "Donut",
             "emoji": "🍩"
           },
           {
@@ -734,280 +488,324 @@
             "emoji": "🧺"
           }
         ],
-        "seedPack": "blip-l7-v4",
-        "allowDraw": true,
-        "gates": {
-          "showMin": 5
-        },
         "k": 1
-      },
+      }
+    },
+    {
+      "id": "my-ghosts",
+      "title": "My Ghost Journal",
+      "stepType": "create",
+      "estimatedMinutes": 7,
+      "track": "core",
+      "conceptIds": [
+        "confidence-vs-correctness",
+        "training-data"
+      ],
+      "instructions": "Test My Hatch on visitor objects it was never taught. Write down why each wrong name happened. You may add a Something Else name and test again. Then save one honest limit.",
+      "stageType": "trainer",
+      "success": "A run of My Hatch on the visitor objects, a journal reason for every wrong name, and one honest limit saved for the current version.",
+      "intendedSolution": "Get the tray, run and judge. For each wrong name pick a reason. Optionally add Something Else and rerun. Pick a limit your evidence supports.",
+      "commonError": "Saying the Hatch now knows every object, or skipping the limit because everything matched.",
+      "hints": [
+        "Why did it pick that name?",
+        "Name one limit, even if all matched."
+      ],
+      "teacherNote": "Owned My Hatch. Adding Something Else is optional; keeping My Hatch as it is is a valid choice. A limit is required even when every drawing matched.",
+      "difficulty": "easy",
       "theory": {
-        "title": "Try to Ghost It",
-        "body": "Your turn to find a ghost.",
+        "title": "My Ghost Journal",
+        "body": "Test My Hatch on visitor objects it was never taught. Write down why each wrong name happened. You may add a Something Else name and test again. Then save one honest limit.",
         "beats": [
           {
-            "type": "concept",
-            "caption": "Your turn: **try to ghost it**.",
-            "say": "Draw anything you like. Show it to Hatch. Read what it says and how sure it sounds, then decide if it was right. Can you find a ghost it has never shown you?",
-            "teacherNote": "This is the encore: the child drives. Nothing is scored except that they check every answer.",
+            "type": "demo",
+            "say": "Now test YOUR Hatch on a mailbox, a ball, a house and a robot. Write down every wrong name in your Ghost Journal.",
+            "teacherNote": "Owned My Hatch. Something Else is optional.",
             "explainer": {
-              "term": "Try to ghost it ✍️",
-              "text": "Five drawings, five answers, five checks.",
+              "term": "My Ghost Journal 📓",
+              "text": "Drawing, answer, judgment, reason.",
               "points": [
-                "Draw things it has never seen.",
-                "Check every answer yourself."
+                "Then one honest limit."
               ],
-              "diagram": "blip-draw-and-name"
+              "diagram": "hatch-ghost-journal"
             }
           }
         ]
+      },
+      "stageConfig": {
+        "owned": "my-ghosts",
+        "classes": [
+          {
+            "id": "rocket",
+            "label": "Rocket",
+            "emoji": "🚀"
+          },
+          {
+            "id": "robot",
+            "label": "Robot",
+            "emoji": "🤖"
+          },
+          {
+            "id": "donut",
+            "label": "Donut",
+            "emoji": "🍩"
+          },
+          {
+            "id": "else",
+            "label": "Something Else",
+            "emoji": "🧺"
+          }
+        ],
+        "k": 1
       }
     },
     {
       "id": "big-check",
-      "title": "Big Check",
+      "revision": "hatch-2026-10",
+      "title": "Ready to Explain",
       "stepType": "checkpoint",
-      "estimatedMinutes": 4,
+      "estimatedMinutes": 5,
       "track": "core",
       "conceptIds": [
-        "confidence-vs-correctness"
+        "confidence-vs-correctness",
+        "training-data"
       ],
-      "instructions": "Five questions.",
-      "teacherKey": {
-        "teaches": "Sure is not right, it must answer, and you check every answer, even a chatbot's."
-      },
+      "instructions": "Answer the 5 questions.",
       "stageType": "teach",
+      "teacherKey": {
+        "teaches": "Fix the label then check; Something Else is not every object; chatbots can be unsure; unclear is its own judgment; journal rows hold the real evidence."
+      },
       "theory": {
-        "title": "Big Check",
-        "body": "Five questions.",
+        "title": "Ready to Explain",
+        "body": "5 questions.",
         "beats": [
           {
             "type": "question",
-            "caption": "What is a **ghost**?",
-            "say": "What is a ghost?",
+            "caption": "A clear robot was put in Something Else. What should we correct?",
+            "concept": "confidence-vs-correctness",
+            "level": "apply",
+            "objective": "Q4. Key: The teaching label, then check the updated model.",
+            "options": [
+              {
+                "label": "Its name, then check the model again",
+                "feedback": "Yes. Put it back under Robot, teach, and check that the answers changed.",
+                "correct": true
+              },
+              {
+                "label": "Nothing: Something Else is safe",
+                "feedback": "A robot under Something Else teaches the wrong name. Correct it, then check.",
+                "misconception": "Else is harmless"
+              },
+              {
+                "label": "Delete every Something Else card",
+                "feedback": "The real outside objects belong there. Only the robot's name is wrong.",
+                "misconception": "Purge the class"
+              },
+              {
+                "label": "Add more robots and leave it there",
+                "feedback": "The wrong card stays a close example. Fix its name, then check.",
+                "misconception": "More data fixes labels"
+              }
+            ],
+            "reveal": "The teaching label, then check the updated model.",
+            "say": "A clear robot was put in Something Else. What should we correct?",
+            "teacherNote": "Key: The teaching label, then check the updated model. Ask the child to point at the evidence on screen before you confirm."
+          },
+          {
+            "type": "question",
+            "caption": "Does adding Something Else cover every object it has never seen?",
+            "concept": "confidence-vs-correctness",
+            "level": "reason",
+            "objective": "Q5. Key: No.",
+            "options": [
+              {
+                "label": "Yes, if it has four or more examples",
+                "feedback": "Four examples cannot cover every object. Test the objects you care about.",
+                "misconception": "Enough examples cover all"
+              },
+              {
+                "label": "Only after the bar turns very long",
+                "feedback": "The bar is closeness. It does not decide what Something Else covers.",
+                "misconception": "Bar decides class"
+              },
+              {
+                "label": "No, only kinds like its examples",
+                "feedback": "Right. It adds examples, like a fridge or a TV. A mailbox can still land elsewhere.",
+                "correct": true
+              },
+              {
+                "label": "Yes, every unknown goes there now",
+                "feedback": "The mailbox was still named Robot. Something Else only covers kinds like its examples.",
+                "misconception": "Else catches all"
+              }
+            ],
+            "reveal": "No.",
+            "say": "Does adding Something Else cover every object it has never seen?",
+            "teacherNote": "Key: No. Ask the child to point at the evidence on screen before you confirm."
+          },
+          {
+            "type": "question",
+            "caption": "Must every chatbot always answer confidently?",
+            "concept": "confidence-vs-correctness",
+            "level": "reason",
+            "objective": "Q6. Key: No; it can be uncertain or decline and can also make mistakes.",
+            "options": [
+              {
+                "label": "No, it can be unsure or say no",
+                "feedback": "Yes. A chatbot can be unsure or decline, and it can still be wrong.",
+                "correct": true
+              },
+              {
+                "label": "Yes, a chatbot always knows the right answer",
+                "feedback": "Chatbots can be wrong, unsure, or decline. Check their answers too.",
+                "misconception": "Chatbots always know"
+              },
+              {
+                "label": "Yes, they work just like Hatch",
+                "feedback": "A chatbot makes sentences. It is a different machine from this sorter.",
+                "misconception": "All AI is one machine"
+              },
+              {
+                "label": "No, chatbots never make mistakes",
+                "feedback": "They can make mistakes. Being able to say unsure does not make them right.",
+                "misconception": "Chatbots are reliable"
+              }
+            ],
+            "reveal": "No; it can be uncertain or decline and can also make mistakes.",
+            "say": "Must every chatbot always answer confidently?",
+            "teacherNote": "Key: No; it can be uncertain or decline and can also make mistakes. Ask the child to point at the evidence on screen before you confirm.",
+            "transfer": true
+          },
+          {
+            "type": "question",
+            "caption": "You cannot tell what your own sketch is. Which judgment fits?",
+            "concept": "confidence-vs-correctness",
+            "level": "apply",
+            "objective": "Q7. Key: Unclear, separately from a definite wrong answer.",
+            "options": [
+              {
+                "label": "Matches, to be kind to Hatch",
+                "feedback": "A judgment is about evidence, not kindness. Not sure is honest.",
+                "misconception": "Generous judging"
+              },
+              {
+                "label": "Something Else, to be safe",
+                "feedback": "Filing it as Something Else claims you know. Keep it not sure.",
+                "misconception": "Unclear means Else"
+              },
+              {
+                "label": "Not sure, kept apart from wrong",
+                "feedback": "Right. If you cannot tell, you cannot say Hatch was right or wrong.",
+                "correct": true
+              },
+              {
+                "label": "Wrong name, because it looks odd",
+                "feedback": "You do not know its real name, so you cannot call the answer wrong.",
+                "misconception": "Unclear means wrong"
+              }
+            ],
+            "reveal": "Unclear, separately from a definite wrong answer.",
+            "say": "You cannot tell what your own sketch is. Which judgment fits?",
+            "teacherNote": "Key: Unclear, separately from a definite wrong answer. Ask the child to point at the evidence on screen before you confirm."
+          },
+          {
+            "type": "question",
+            "caption": "What belongs in the Ghost Journal?",
             "concept": "confidence-vs-correctness",
             "level": "recognize",
-            "objective": "Define a ghost.",
+            "objective": "Q8. Key: The actual drawing, model answer, judgment and reason.",
             "options": [
               {
-                "label": "A wrong answer that still sounds sure",
-                "correct": true,
-                "feedback": "Wrong, and close or very close anyway."
+                "label": "Drawing, answer, judgment and reason",
+                "feedback": "Yes. Each row keeps the real drawing, what Hatch said, your check and why.",
+                "correct": true
               },
               {
-                "label": "Any wrong answer",
-                "feedback": "A wrong answer that says not close is not a ghost. It is at least honest.",
-                "misconception": "misses the confidence half"
+                "label": "Only the score at the end",
+                "feedback": "A score hides which drawings went wrong. Keep each row.",
+                "misconception": "Totals are enough"
               },
               {
-                "label": "A drawing Hatch cannot see",
-                "feedback": "Hatch sees every drawing. It just has to put it in a bin.",
-                "misconception": "thinks the input was invisible"
+                "label": "Only the drawings it got right",
+                "feedback": "The journal is for the wrong names and why they happened.",
+                "misconception": "Record successes only"
+              },
+              {
+                "label": "How long the bar was for each",
+                "feedback": "The bar is closeness, not truth. Record the answer, your check and the reason.",
+                "misconception": "Bar is evidence of truth"
               }
             ],
-            "reveal": "A ghost is wrong and sure.",
-            "teacherNote": "Both halves matter: wrong, and sure."
-          },
-          {
-            "type": "question",
-            "caption": "Before the tray you predicted. **What happened?**",
-            "say": "What happened?",
-            "concept": "confidence-vs-correctness",
-            "level": "apply",
-            "objective": "Recall the ghost against their own prediction.",
-            "figure": {
-              "kind": "commitRecall",
-              "fromTask": "meet-the-ghost",
-              "fromBeat": 0,
-              "prefix": "You predicted:"
-            },
-            "options": [
-              {
-                "label": "It picked robot and sounded sure",
-                "correct": true,
-                "feedback": "It had to pick one of its bins."
-              },
-              {
-                "label": "It said it did not know",
-                "feedback": "It has no way to say that without a Something Else bin.",
-                "misconception": "expects an abstain option"
-              },
-              {
-                "label": "It showed an error",
-                "feedback": "It never shows an error. It always answers.",
-                "misconception": "expects the machine to fail loudly"
-              }
-            ],
-            "reveal": "It picked robot, very close.",
-            "teacherNote": "Their commit is on screen. This is the recall."
-          },
-          {
-            "type": "question",
-            "caption": "What does **Something Else** fix?",
-            "say": "What does it fix?",
-            "concept": "confidence-vs-correctness",
-            "level": "apply",
-            "objective": "State what a background class does and does not do.",
-            "options": [
-              {
-                "label": "Things like the ones you put in it",
-                "correct": true,
-                "feedback": "It only catches kinds it has seen."
-              },
-              {
-                "label": "Every ghost, forever",
-                "feedback": "The mailbox got through.",
-                "misconception": "thinks a fix makes checking unnecessary"
-              },
-              {
-                "label": "Nothing at all",
-                "feedback": "It caught most of the junk.",
-                "misconception": "dismisses a partial fix"
-              }
-            ],
-            "reveal": "Something Else catches the kinds it has seen. Keep checking.",
-            "teacherNote": "Partial fixes are still fixes. They do not end the checking."
-          },
-          {
-            "type": "question",
-            "caption": "Real robots keep going to Something Else. **Why?**",
-            "say": "Why?",
-            "concept": "confidence-vs-correctness",
-            "level": "reason",
-            "objective": "Diagnose an over-humble model.",
-            "options": [
-              {
-                "label": "Robots were filed in the Something Else bin",
-                "correct": true,
-                "feedback": "Real cards in the junk bin pull real answers in."
-              },
-              {
-                "label": "There are too many robots",
-                "feedback": "The count did not change.",
-                "misconception": "reaches for count again"
-              },
-              {
-                "label": "Hatch is scared of robots",
-                "feedback": "Hatch has no feelings. Check the bins.",
-                "misconception": "gives the machine feelings"
-              }
-            ],
-            "reveal": "Too humble comes from real cards in the junk bin.",
-            "teacherNote": "The two-sided error, in one question."
-          },
-          {
-            "type": "question",
-            "caption": "A chatbot tells you a fact, **very sure**. What do you do?",
-            "say": "What do you do?",
-            "concept": "confidence-vs-correctness",
-            "level": "reason",
-            "objective": "Transfer the ghost check to a real AI.",
-            "options": [
-              {
-                "label": "Check it somewhere else before you believe it",
-                "correct": true,
-                "feedback": "Sure is not right, in words too."
-              },
-              {
-                "label": "Believe it, it sounded sure",
-                "feedback": "The mailbox sounded sure.",
-                "misconception": "trusts fluent confidence"
-              },
-              {
-                "label": "Ask the chatbot if it is sure",
-                "feedback": "It will say yes. It always has to answer.",
-                "misconception": "asks the machine to check itself"
-              }
-            ],
-            "reveal": "A chatbot must always answer. Check what it says.",
-            "teacherNote": "This is the transfer the whole module has been building to.",
-            "transfer": true
+            "reveal": "The actual drawing, model answer, judgment and reason.",
+            "say": "What belongs in the Ghost Journal?",
+            "teacherNote": "Key: The actual drawing, model answer, judgment and reason. Ask the child to point at the evidence on screen before you confirm."
           }
         ]
       }
     },
     {
       "id": "what-we-learned",
+      "revision": "hatch-2026-10",
       "title": "What We Learned",
       "stepType": "reflect",
-      "estimatedMinutes": 1,
+      "estimatedMinutes": 3,
       "track": "core",
       "conceptIds": [
-        "confidence-vs-correctness"
+        "confidence-vs-correctness",
+        "training-data"
       ],
-      "instructions": "Say it back, then write your watch-out line.",
+      "instructions": "Look back at what you saved today.",
       "stageType": "teach",
       "theory": {
         "title": "What We Learned",
-        "body": "Bright is not right.",
-        "beats": [
-          {
-            "type": "recap",
-            "caption": "Bright is not **right**.",
-            "say": "Hatch must always answer, so it answers even about things it never learned, and it can sound very sure while it is wrong. A fourth bin helps. Checking never stops.",
-            "teacherNote": "Screens off.",
-            "explainer": {
-              "term": "Bright is not right 👻",
-              "text": "The word says how close. Only you can say right.",
-              "points": [
-                "It must answer from its bins.",
-                "Something Else helps. Checking never retires."
-              ],
-              "diagram": "blip-ghost"
-            }
-          }
-        ]
-      },
-      "cta": {
-        "action": "character-sheet",
-        "label": "Write my watch-out line",
-        "kicker": "Watch-out #3",
-        "title": "Bright is not right 👻",
-        "fields": [
-          {
-            "key": "watchOutGhost",
-            "label": "Finish the line: Hatch can sound sure when...",
-            "placeholder": "it sees a ___ it never learned",
-            "maxLength": 60
-          }
-        ]
-      }
-    },
-    {
-      "id": "done",
-      "title": "Ghost-Hunter",
-      "stepType": "celebrate",
-      "estimatedMinutes": 1,
-      "track": "core",
-      "conceptIds": [
-        "confidence-vs-correctness"
-      ],
-      "instructions": "You can catch a ghost.",
-      "stageType": "teach",
-      "theory": {
-        "title": "Ghost-Hunter",
-        "body": "You can catch a sure, wrong answer.",
+        "body": "What you learned, from your own saved work.",
         "beats": [
           {
             "type": "celebrate",
-            "caption": "You can catch a **ghost**.",
-            "say": "Most people believe a machine that sounds sure. Now you know it has to answer, you know sure is not right, and you know how to check. That is the Ghost-Hunter badge.",
-            "teacherNote": "Badge: Ghost-Hunter. This is the lesson they should remember in ten years.",
-            "image": "/tiny/blip/l7-ghost-hunter.jpg",
-            "imageDescription": "A child holding the mailbox drawing up beside the robot, pointing at it knowingly, the robot's eyes a calm gold. Mood: caught it."
+            "say": "You checked close matches instead of trusting the bar. Your journal shows what happened.",
+            "teacherNote": "Pause on the picture. No new idea here: this is the payoff for the work they did.",
+            "caption": "Ghosts **written down**.",
+            "image": "/tiny/blip/hatch-l7-payoff.jpg",
+            "imageDescription": "The crew and Hatch with a notebook beside a mailbox drawing, calm and pleased."
           },
           {
-            "type": "cliffhanger",
-            "caption": "Next: **map** every mistake.",
-            "say": "You caught ghosts one at a time. Next lesson you put every mistake Hatch makes on one map, find where it gets confused most, and fix that first.",
-            "teacherNote": "Next is Lesson 8, The Ghost Map. Their journal from today goes into it.",
+            "type": "recap",
+            "say": "Can a close match still be the wrong answer? Here is what your Ghost Journal shows.",
+            "teacherNote": "This picture reads the child's own saved work. If it says nothing is saved, that is true on this device: do not fill it in for them.",
+            "explainer": {
+              "term": "Your saved evidence 📋",
+              "text": "Your journal and your limit.",
+              "points": [
+                "Read from your saved work, not made up."
+              ],
+              "diagram": "hatch-my-evidence"
+            }
+          },
+          {
+            "type": "concept",
+            "say": "You can explain why a close match can be wrong, check answers without trusting the bar, and back a limit with your journal.",
+            "teacherNote": "Each line names something they DID in this lesson. Ask one child to point at the step where they did it.",
+            "explainer": {
+              "term": "You can now ✅",
+              "text": "Three things you did, not just heard.",
+              "points": [
+                "Explain: close is not correct.",
+                "Check: judge each answer.",
+                "Claim: a limit from evidence."
+              ],
+              "diagram": "hatch-capabilities"
+            }
+          },
+          {
+            "type": "recap",
+            "say": "Next time: put every result on one map, and see where My Hatch needs care. Here is a line for someone at home.",
+            "teacherNote": "The home line is built only from recorded work. If a part is still to do, it says so.",
             "explainer": {
               "term": "Next: the Ghost Map 🗺️",
-              "text": "Every mistake, on one grid.",
+              "text": "A line for someone at home, from your saved work.",
               "points": [
-                "Find where it gets confused most.",
-                "Fix that first, and prove it."
-              ]
+                "It says only what you really did."
+              ],
+              "diagram": "hatch-parent-line"
             }
           }
         ]

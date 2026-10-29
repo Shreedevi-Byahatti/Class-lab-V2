@@ -38,6 +38,7 @@ function readDiagramKeys(root: string): Set<string> {
     "client/src/components/concepts/LessonDiagrams.tsx",
     "client/src/components/concepts/ProbabilityDiagrams.tsx",
     "client/src/components/concepts/BlipDiagrams.tsx",
+    "client/src/components/concepts/HatchDiagrams.tsx",
     "client/src/components/concepts/LinearDiagrams.tsx",
     "client/src/components/concepts/DoodleDiagrams.tsx",
   "client/src/components/concepts/DoodleStoryDiagrams.tsx",
@@ -45,8 +46,12 @@ function readDiagramKeys(root: string): Set<string> {
     "client/src/components/concepts/ProductDiagrams.tsx",
     "client/src/components/concepts/TtmDiagrams.tsx",
     "client/src/components/concepts/QuizMasterDiagrams.tsx",
+    "client/src/components/concepts/DoodleRecordDiagrams.tsx",
+    "client/src/components/concepts/DoodlePictureRegistry.tsx",
+    "client/src/components/concepts/DoodleCollectionTeaching.tsx",
   ];
-  const keys = new Set<string>();
+  const referenceScenes = JSON.parse(readFileSync(resolve(root, "client/src/data/doodle-reference-scenes.json"), "utf8"));
+  const keys = new Set<string>(Object.keys(referenceScenes.scenes));
   // Where each key was defined, so a key claimed by two registries is a hard
   // error rather than a silent last-wins overwrite. ALL_DIAGRAMS spreads the
   // maps in order (ConceptBeats.tsx), so a collision would replace a shipped
@@ -181,6 +186,8 @@ function main(): number {
       "client/src/components/concepts/scenes/blipScenes.tsx",
       "client/src/components/concepts/LessonInteractions.tsx",
       "client/src/lib/blockly/stages/TrainerStage.tsx",
+      "client/src/lib/blockly/stages/HatchStage.tsx",
+      "client/src/components/concepts/HatchDiagrams.tsx",
     ];
     const leaks: string[] = [];
     for (const f of files) {
@@ -228,6 +235,8 @@ function main(): number {
       "client/src/components/concepts/scenes/blipScenes.tsx",
       "client/src/components/concepts/LessonInteractions.tsx",
       "client/src/lib/blockly/stages/TrainerStage.tsx",
+      "client/src/lib/blockly/stages/HatchStage.tsx",
+      "client/src/components/concepts/HatchDiagrams.tsx",
       "client/src/components/workspace/SproutSidebar.tsx",
       "client/src/pages/ProjectWorkspacePage.tsx",
     ];

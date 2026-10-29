@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { apiWhoami } from "@/lib/api";
+import { requestNewLink } from "@/lib/requestNewLink";
 import { useStore } from "@/store";
 import { getStudentInfo, clearStudentSession } from "@/lib/studentSession";
 
@@ -252,10 +253,7 @@ function LoginScreen() {
       return;
     }
     try {
-      const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${window.location.origin}/auth/welcome`,
-      });
-      if (error) throw error;
+      await requestNewLink(email);
       setResetSent(true);
     } catch (e: any) {
       setError(e?.message ?? "Could not send reset email");
@@ -285,9 +283,9 @@ function LoginScreen() {
       {resetSent ? (
         <div className="text-center space-y-4">
           <p className="text-sm" style={{ color: "var(--ctp-subtext0)" }}>
-            Password reset link sent to{" "}
-            <strong style={{ color: "var(--ctp-text)" }}>{email}</strong>.
-            Check your inbox, then come back and sign in.
+            If <strong style={{ color: "var(--ctp-text)" }}>{email}</strong> has a
+            ClassLab account, a link to set a new password is on its way. Use the
+            newest ClassLab email: older links stop working.
           </p>
           <button
             onClick={() => setResetSent(false)}

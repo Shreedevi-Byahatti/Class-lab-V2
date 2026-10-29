@@ -7,7 +7,7 @@
  */
 import {
   CAPS, type ArtifactEvent, type DatasetReason, type DoodleCard, type DoodleLedger,
-  type ChangeRecord, type EvidenceCard, type Judgment, type MakerBrief, type ModelVersion, type Trial, type TrialRole, type WorldPlan,
+  type ChangeRecord, type EvidenceCard, type Judgment, type MakerBrief, type ModelVersion, type Trial, type TrialRole, type TrickyStatus, type WorldPlan,
 } from "./types";
 
 export type Result<T extends object = object> = ({ ok: true; ledger: DoodleLedger } & T) | { ok: false; reason: string };
@@ -162,10 +162,13 @@ export function recordChange(l: DoodleLedger, c: { beforeModelId: string; afterM
 }
 
 /** L5: the audit result. k=0 is a full, truthful result ("checked, no changes"). */
-export function recordAudit(l: DoodleLedger, a: { taskId: string; checked: number; changed: number; datasetId: string | null }, now = Date.now()): Result<{ id: string }> {
-  if (a.changed > 0 && !a.datasetId) return { ok: false, reason: "changed_needs_dataset" };
+export function recordAudit(l: DoodleLedger, a: { taskId: string; checked: number; changed: number; datasetId: string | null; moved?: number; out?: number; practice?: true }, now = Date.now()): Result<{ id: string }> {
+  // a change to the child's own trays must be saved as a new dataset; Concy's
+  // practice cards are only ever in memory
+  if (a.changed > 0 && !a.datasetId && !a.practice) return { ok: false, reason: "changed_needs_dataset" };
   const { ledger, id } = next(l, "a");
-  return { ok: true, ledger: { ...ledger, audits: [...(ledger.audits ?? []), { id, lessonId: l.lessonId, at: now, taskId: a.taskId, checked: a.checked, changed: a.changed, datasetId: a.datasetId }] }, id };
+  const extra = { ...(a.moved !== undefined ? { moved: a.moved } : {}), ...(a.out !== undefined ? { out: a.out } : {}), ...(a.practice ? { practice: true as const } : {}) };
+  return { ok: true, ledger: { ...ledger, audits: [...(ledger.audits ?? []), { id, lessonId: l.lessonId, at: now, taskId: a.taskId, checked: a.checked, changed: a.changed, datasetId: a.datasetId, ...extra }] }, id };
 }
 
 /** L1: the maker brief. Re-setting keeps an earlier guest question. */
@@ -188,6 +191,67 @@ export function noteProgram(l: DoodleLedger, p: { taskId: string; stack: "a" | "
 export function artifactEvent(l: DoodleLedger, ev: Omit<Extract<ArtifactEvent, { kind: "state" }>, "at"> | Omit<Extract<ArtifactEvent, { kind: "alias" }>, "at"> | Omit<Extract<ArtifactEvent, { kind: "select" }>, "at">, now = Date.now()): Result {
   if (ev.kind === "alias" && !/^[A-Za-z0-9 ]{1,16}$/.test(ev.alias)) return { ok: false, reason: "alias_invalid" };
   return { ok: true, ledger: { ...l, artifactEvents: [...l.artifactEvents, { ...ev, at: now } as ArtifactEvent] } };
+}
+
+/** A ready-made AI from a card pack (Concy's practice AI): prepared cards,
+ *  one dataset, one `source: "prepared"` model, minted into THIS lesson's
+ *  ledger. Idempotent per pack: a ledger that already holds a prepared model
+ *  built from this pack returns it instead of minting another. */
+export function seedPrepared(l: DoodleLedger, pack: { id: string; cards: { id: string; classId: string }[] }, classOrder: string[], now = Date.now()): Result<{ modelId: string }> {
+  const existing = l.modelVersions.find((m) => m.source === "prepared" && l.datasetVersions.some((d) => d.id === m.datasetId
+    && d.cardIds.some((cid) => l.cards.find((c) => c.id === cid)?.pack?.id === pack.id)));
+  if (existing) return { ok: true, ledger: l, modelId: existing.id };
+  let cur = l;
+  const ids: string[] = []; const labels: Record<string, string> = {};
+  for (const pc of pack.cards) {
+    const r = addCard(cur, { source: "prepared", drawnAs: "train", intendedClassId: pc.classId, pack: { id: pack.id, cardId: pc.id } }, now);
+    if (!r.ok) return r;
+    cur = r.ledger; ids.push(r.id); labels[r.id] = pc.classId;
+  }
+  const d = mintDataset(cur, { cardIds: ids, labels, classOrder, reason: "prepared", basedOn: null }, now);
+  if (!d.ok) return d;
+  const m = mintModel(d.ledger, { datasetId: d.id, k: 1, classOrder, source: "prepared" }, now);
+  if (!m.ok) return m;
+  return { ok: true, ledger: m.ledger, modelId: m.id };
+}
+
+/* ── the Tricky List ────────────────────────────────────────────────────
+ * `view` comes from `trickyView(world)` (fold.ts): the list spans lessons,
+ * one ledger cannot see it. */
+export type TrickyView = { active: number; decided: ReadonlySet<string>; entryIds: ReadonlySet<string> };
+
+export function addTricky(l: DoodleLedger, e: { cardId: string; said: string | null; status: TrickyStatus; taskId?: string }, view: TrickyView, now = Date.now()): Result<{ id: string }> {
+  if (view.decided.has(e.cardId)) return { ok: false, reason: "tricky_already_decided" };
+  if (view.active >= CAPS.trickyPerModule) return { ok: false, reason: "tricky_full" };
+  if (e.status === "fixed") return { ok: false, reason: "tricky_add_as_fixed" };
+  const { ledger, id } = next(l, "k");
+  return { ok: true, ledger: { ...ledger, tricky: [...ledger.tricky, { id, lessonId: l.lessonId, at: now, kind: "add", cardId: e.cardId, said: e.said, status: e.status, ...(e.taskId ? { taskId: e.taskId } : {}) }] }, id };
+}
+
+/** "Not tricky" is a decision too: it is what lets the step move on. */
+export function dismissTricky(l: DoodleLedger, e: { cardId: string; taskId?: string }, view: TrickyView, now = Date.now()): Result<{ id: string }> {
+  if (view.decided.has(e.cardId)) return { ok: false, reason: "tricky_already_decided" };
+  const { ledger, id } = next(l, "k");
+  return { ok: true, ledger: { ...ledger, tricky: [...ledger.tricky, { id, lessonId: l.lessonId, at: now, kind: "dismiss", cardId: e.cardId, ...(e.taskId ? { taskId: e.taskId } : {}) }] }, id };
+}
+
+export function setTrickyStatus(l: DoodleLedger, entryId: string, status: TrickyStatus, view: TrickyView, now = Date.now()): Result {
+  if (!view.entryIds.has(entryId)) return { ok: false, reason: "tricky_unknown_entry" };
+  const { ledger, id } = next(l, "k");
+  return { ok: true, ledger: { ...ledger, tricky: [...ledger.tricky, { id, lessonId: l.lessonId, at: now, kind: "status", entryId, status }] } };
+}
+
+export function starTricky(l: DoodleLedger, entryId: string, starred: boolean, view: TrickyView, now = Date.now()): Result {
+  if (!view.entryIds.has(entryId)) return { ok: false, reason: "tricky_unknown_entry" };
+  const { ledger, id } = next(l, "k");
+  return { ok: true, ledger: { ...ledger, tricky: [...ledger.tricky, { id, lessonId: l.lessonId, at: now, kind: "star", entryId, starred }] } };
+}
+
+/** "Oops, take it off". The card's decision stays (it happened). */
+export function removeTricky(l: DoodleLedger, entryId: string, view: TrickyView, now = Date.now()): Result {
+  if (!view.entryIds.has(entryId)) return { ok: false, reason: "tricky_unknown_entry" };
+  const { ledger, id } = next(l, "k");
+  return { ok: true, ledger: { ...ledger, tricky: [...ledger.tricky, { id, lessonId: l.lessonId, at: now, kind: "remove", entryId }] } };
 }
 
 /* ── helpers ────────────────────────────────────────────────────────────── */

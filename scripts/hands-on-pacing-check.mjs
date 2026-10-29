@@ -63,7 +63,11 @@ export function check(cohorts, claims = OFF_SCREEN_CLAIMS) {
         if (claims.has(key) && !claim) {
           errors.push(`${cohort.id} ${key}: is on the frozen off-screen list but no longer claims it — delete the line from quality-cohorts.mjs`);
         }
-        if (board || panel || code || offScreen) doing += m;
+        // Mixed tasks keep their concept introduction even when the action
+        // moves to Studio. Authored minutes are estimates, not measured learning.
+        const teaching = task.teachingMinutes ?? 0;
+        if (!Number.isFinite(teaching) || teaching < 0 || teaching > m || (teaching > 0 && !task.theory)) errors.push(`${cohort.id} ${key}: teachingMinutes must fit the task and have teaching content`);
+        if (board || panel || code || offScreen) doing += Math.max(0, m - teaching);
       }
       const pct = total ? Math.round((100 * doing) / total) : 0;
       if (pct < FLOOR) errors.push(`${cohort.id} L${li + 1} ${id}: ${pct}% hands-on (${doing}m of ${total}m) — under the ${FLOOR}% floor, the child is being talked at`);
@@ -93,6 +97,7 @@ if (process.argv.includes("--self-test")) {
     ["a claim with no evidence earns no credit",
       () => check(lesson([{ id: "a", estimatedMinutes: 30, handsOnOffScreen: {} }, { id: "b", estimatedMinutes: 10, starterCode: "" }]), new Set(["L/a"]))],
   ];
+  cases.push(["teaching time exceeds its task", () => check(lesson([{id:"a",estimatedMinutes:10,teachingMinutes:20,theory:{beats:[]},stageType:"doodle"}]),new Set())]);
   let missed = 0;
   for (const [name, run] of cases) {
     const caught = run().errors.length > 0;
@@ -104,6 +109,9 @@ if (process.argv.includes("--self-test")) {
     && check(lesson([{ id: "a", estimatedMinutes: 20, blockCanvas: true }, { id: "b", estimatedMinutes: 20 }]), new Set()).errors.length === 0;
   if (!quiet) missed++;
   console.log(`  ${quiet ? "✓ quiet" : "✗ FIRES"}   on a 50% lesson with no claims`);
+  const mixed = check(lesson([{id:"a",estimatedMinutes:40,teachingMinutes:10,theory:{beats:[{say:"Teach"}]},stageType:"doodle"}]),new Set());
+  if(mixed.errors.length) missed++;
+  console.log(`  ${mixed.errors.length ? "✗" : "✓"} mixed Studio tasks preserve teaching time`);
   console.log(missed ? `\n✗ self-test: ${missed} rule(s) do not behave` : "\n✓ self-test: every rule fires, and none fires wrongly");
   process.exit(missed ? 1 : 0);
 }

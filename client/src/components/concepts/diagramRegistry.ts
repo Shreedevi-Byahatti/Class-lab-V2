@@ -1,3 +1,6 @@
+import { DOODLE_REFERENCE_DIAGRAMS } from "@/lib/blockly/stages/DoodleReference";
+import { DOODLE_COLLECTION_DIAGRAMS } from "./DoodleCollectionTeaching";
+import { DOODLE_PICTURE_DIAGRAMS } from "./DoodlePictureRegistry";
 // THE coded-diagram registry, shared by BOTH teaching formats.
 //
 // This merge used to live inside ConceptBeats — the paged-beats player — which
@@ -15,24 +18,31 @@ import { LESSON_DIAGRAMS } from "@/components/concepts/LessonDiagrams";
 import { PROBABILITY_DIAGRAMS } from "@/components/concepts/ProbabilityDiagrams";
 import { LINEAR_DIAGRAMS } from "@/components/concepts/LinearDiagrams";
 import { BLIP_DIAGRAMS } from "@/components/concepts/BlipDiagrams";
+import { HATCH_DIAGRAMS } from "@/components/concepts/HatchDiagrams";
 import { DOODLE_DIAGRAMS } from "@/components/concepts/DoodleDiagrams";
 import { DOODLE_STORY_DIAGRAMS } from "@/components/concepts/DoodleStoryDiagrams";
 import { TTM_DIAGRAMS } from "@/components/concepts/TtmDiagrams";
 import { AGENT_DIAGRAMS } from "@/components/concepts/AgentDiagrams";
 import { PRODUCT_DIAGRAMS } from "@/components/concepts/ProductDiagrams";
 import { QUIZ_MASTER_DIAGRAMS } from "@/components/concepts/QuizMasterDiagrams";
+import { DOODLE_RECORD_DIAGRAMS } from "@/components/concepts/DoodleRecordDiagrams";
 
-export const ALL_DIAGRAMS: Record<string, ComponentType<{ projectId?: string }>> = {
+export const ALL_DIAGRAMS: Record<string, ComponentType<{ projectId?: string; title?:string; body?:string }>> = {
   ...QUIZ_MASTER_DIAGRAMS,
   ...LESSON_DIAGRAMS,
   ...PROBABILITY_DIAGRAMS,
   ...LINEAR_DIAGRAMS,
   ...BLIP_DIAGRAMS,
+  ...HATCH_DIAGRAMS,
   ...DOODLE_DIAGRAMS,
+  ...DOODLE_PICTURE_DIAGRAMS,
+  ...DOODLE_COLLECTION_DIAGRAMS,
+  ...DOODLE_REFERENCE_DIAGRAMS,
   ...DOODLE_STORY_DIAGRAMS,
   ...TTM_DIAGRAMS,
   ...AGENT_DIAGRAMS,
   ...PRODUCT_DIAGRAMS,
+  ...DOODLE_RECORD_DIAGRAMS,
 };
 
 /** Every registered key, for gates that check a lesson's figure references
