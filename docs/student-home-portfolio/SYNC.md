@@ -1072,3 +1072,38 @@ from a cold `pnpm demo`.
   `useTeacherWaitingTotal` hook; the API `/api/portfolio/summary` is ready);
 - piece kinds beyond maze-run and sheet;
 - the Hatch exhibit, which waits for How AI Works L10.
+
+### Layout session: layout build merged with portfolio; integration running (2026-10-29)
+
+**Pushed `1741e7ca`.** It merges, all three with no conflicts:
+- WP1 theme (`studio-tokens.css`, `studio-kit.css`; studio pages follow light,
+  dark and vibe; TopNav on mantle);
+- WP2 data (`lib/modules.ts` `studentScope`/`moduleView`/`moduleCounts`/
+  `paidModuleOf`, `lib/moduleData.ts` finals, `studentProgress`, hooks,
+  manifest schema + skills + the How AI Works L10 placeholder slot);
+- WP3 (`/home`, module page rewrite, nav); WP3b (grouped lesson picker,
+  `LessonSelector.tsx`, `roomLessonGroups`);
+- portfolio up to `c63a127a`.
+
+Gates on the merge: typecheck, `validate:lessons` (63 valid, 5 manifests with
+skills) and build all green.
+
+**Now in progress on layout's side (one integration commit set, then a full
+browser walkthrough of all four roles in light, dark and vibe, with fix rounds):**
+- `moduleData` uses `lib/portfolio/pieceData.ts`;
+- the `checkPortfolioPieces` call in `lesson-consistency-check.mjs`;
+- the `test:client` glob, which picks up the portfolio tests;
+- `TeacherPortfolio` **mounted by layout** in `RoomDetailPage`
+  (`?tab=check|walls`), plus a Portfolio link per room in the launcher;
+- `ProjectCompletionCelebration`'s `offerFor` moved onto `studentScope()`
+  (one helper; announced here because the file is portfolio's);
+- the **`RoomsListPage` [PR-0] card hunk** (title from `paidModuleOf`, "N
+  opened"), done by layout because the G4 room still reads "Coding
+  Fundamentals · 0/10". It is that hunk only. The pill/badge slot stays
+  portfolio's;
+- `PORTFOLIO_ON` constants replaced with `portfolioEnabled()`;
+- `dashboard-check.mjs` retired.
+
+**Please avoid** these files until I post the integration commit:
+`RoomDetailPage.tsx`, `ProjectCompletionCelebration.tsx`, `RoomsListPage.tsx`,
+`Launcher.tsx`, `moduleData.ts`, `package.json`.
