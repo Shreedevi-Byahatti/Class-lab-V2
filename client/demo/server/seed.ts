@@ -36,6 +36,13 @@ const TASKS: Record<string, string[]> = {
   "blip-l5-break-it": ["paper-fault", "look-closely", "sandbox-sabotage", "crew-check", "junk-fault", "make-sense", "sabotage-report", "big-check", "what-we-learned"],
   "agent-l1-full-command": ["the-switch", "first-call", "three-times", "no-error", "wrap"],
   "agent-l2-structure": ["paragraph-problem", "naive-parse", "handle-it", "agent-card"],
+  "agent-l3-prompt-is-code": ["not-a-message", "vague-vs-sharp", "review-it", "card-line"],
+  "agent-l4-give-it-hands": ["the-gap", "register-tool", "read-trace", "card-touch"],
+  "agent-l5-wrong-tool": ["untrusted", "asked-back", "invented-tool", "card-refuse"],
+  "agent-l6-chaining": ["what-is-a-chain", "build-chain", "decay", "card-steps"],
+  "agent-l7-guardrails": ["blast-radius", "approval-gate", "bounds", "card-refuses"],
+  "agent-l8-real-task": ["whose-time", "interview", "write-spec", "out-of-scope"],
+  "agent-l9-build": ["the-parts", "assemble", "peer-review", "act-on-it"],
   "agent-l10-handover": ["hands-off", "finish-card", "hand-it-over", "what-you-built"],
   "robo-junior": ["wake-up", "to-the-rocket", "gather-parts", "quick-check", "climb-tall", "climb-loop", "blast-off"],
 };
@@ -363,6 +370,12 @@ export function checkSeed(state: DemoState, dataDir: string): string[] {
     }
     for (const t of [...row.completed_task_ids, row.current_task_id].filter(Boolean) as string[]) {
       if (!tasks.has(t)) warnings.push(`progress: ${row.project_id} has no task "${t}"`);
+    }
+    // A finished lesson must have every step done, or the room and /home
+    // disagree ("10 of 10 lessons" next to "13 of 41 steps", QA3-06). This
+    // is what a lesson missing from TASKS above looks like.
+    if (row.completed_at && row.completed_task_ids.length !== tasks.size) {
+      warnings.push(`progress: ${row.project_id} is marked done with ${row.completed_task_ids.length} of ${tasks.size} steps (add it to TASKS in seed.ts)`);
     }
   }
   return warnings;

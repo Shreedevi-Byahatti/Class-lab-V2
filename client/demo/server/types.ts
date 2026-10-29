@@ -138,4 +138,5 @@ export type DemoState = {
   ext: Record<string, unknown>;
 };
 
-export const DEMO_STATE_VERSION = 2;
+// 3: Meera's fixture has full step progress for every finished lesson (QA3-06).
+export const DEMO_STATE_VERSION = 3;
