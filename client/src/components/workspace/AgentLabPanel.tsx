@@ -7,11 +7,9 @@
  * them and records what the learner did. Words follow the rule book §5: "the
  * AI", no model names, no platform counters.
  */
-import { useContext, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useStore } from "@/store";
 import { MistakeLogChip } from "@/components/workspace/MistakeLog";
-import { LabBoardBand, LabBoardNavContext, LabBoardStrip, LabBoardSteps, LabBoardTitleBar, type BandForward, type ChromeStep } from "@/components/workspace/LabBoardChrome";
-import "@/components/workspace/LabBoardChrome.css";
 import {
   brokenKey,
   cardsForStep,
@@ -100,11 +98,6 @@ const promptValue = (line: string) => {
 export function QmBoard({ projectId, taskId, kind, lab, instruction, onAccepted }: Props) {
   const agentLab = useStore((s) => s.projects[projectId]?.agentLab);
   const completed = useStore((s) => !!s.projects[projectId]?.completedTaskIds?.includes(taskId));
-  // The check step, once there is a reply to check, is a full board in the
-  // standard Lab chrome (its own title bar, steps and band), so it brings no
-  // headline of its own here.
-  const checkFrame = kind === "check" && (runsFor(agentLab, taskId).some((r) => r.replies.length > 0) || !!agentLab?.milestones?.[taskId]);
-  if (checkFrame) return <CheckBoard projectId={projectId} taskId={taskId} lab={lab} agentLab={agentLab} completed={completed} onAccepted={onAccepted} />;
   return (
     <div data-testid="qm-board" style={{ padding: "10px 12px", color: INK, background: "#faf9fe" }}>
       {/* Pinned headline: what to do in this step (like the live Blip board),
@@ -295,13 +288,13 @@ function CheckBoard({ projectId, taskId, lab, agentLab, completed, onAccepted }:
   const [attempts, setAttempts] = useState(0);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [lastWrong, setLastWrong] = useState<string | null>(null);
-  const [screen, setScreen] = useState(0);
-  const nav = useContext(LabBoardNavContext);
   const subKey = JSON.stringify({ verdict, s: [...sentences].sort() });
   const resetFor = useMemo(() => reply?.hash, [reply?.hash]);
   const [seenFor, setSeenFor] = useState(resetFor);
-  // A new reply starts the check from its first screen.
-  if (seenFor !== resetFor) { setSeenFor(resetFor); setVerdict(null); setSentences([]); setAttempts(0); setFeedback(null); setLastWrong(null); setScreen(0); }
+  if (seenFor !== resetFor) { setSeenFor(resetFor); setVerdict(null); setSentences([]); setAttempts(0); setFeedback(null); setLastWrong(null); }
+  // Feedback sits above Check and pushes it down: bring the button back into view.
+  const checkRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => { if (feedback) checkRef.current?.scrollIntoView({ block: "nearest" }); }, [feedback]);
 
   if (!run || !reply) {
     // Say what happened on the last Run, the same as the step's own message.
@@ -348,111 +341,84 @@ function CheckBoard({ projectId, taskId, lab, agentLab, completed, onAccepted }:
     // The Run's own checks passed and were waiting on this answer.
     if (!completed && agentLab?.pending?.[taskId] === run.id) onAccepted();
   };
+  const shownVerdict = accepted ? accepted.verdict : verdict;
   const shownSentences = accepted ? accepted.sentences : sentences;
-  const needsProof = verdict === "supported" || verdict === "contradicted";
-  // One question per screen (Suneet, 2026-10-29), in the standard Lab chrome:
-  // 0 read the reply · 1 is it right? · 2 show the sentence · 3 checked.
-  // A finished check opens on its result; "The book doesn't say" needs no
-  // sentence, so it is checked from screen 1.
-  const at = accepted ? 3 : screen;
-  const go = (n: number) => { setFeedback(null); setScreen(n); };
-  const forward: BandForward | null = accepted
-    ? (completed && nav.onNext ? { kind: "finish", label: "Next step →", onClick: nav.onNext } : { kind: "hint", label: "Now fix your program and Run" })
-    : at === 0 ? { kind: "next", label: "Is it right? →", onClick: () => go(1) }
-      : at === 1 ? (!verdict ? { kind: "hint", label: "Pick an answer" }
-        : needsProof ? { kind: "next", label: "Show it →", onClick: () => go(2) }
-          : { kind: "next", label: "Check", onClick: submit })
-        : (canCheck ? { kind: "next", label: "Check", onClick: submit } : { kind: "hint", label: sentences.length ? "Change your answer first" : "Tap a sentence" });
-  const reply1 = <ReplyBox run={{ ...run, replies: [reply] }} />;
-  const heading = (t: string) => <h3 style={{ margin: "0 0 6px", fontSize: 18, fontWeight: 900, color: INK, textAlign: "center" }}>{t}</h3>;
-  const pill = (t: string, onClick?: () => void) => (
-    <button type="button" onClick={onClick} disabled={!onClick} data-testid="qm-answer-pill"
-      style={{ fontSize: 12.5, fontWeight: 800, color: ACCENT, background: "#f5f3ff", border: `1px solid #ddd6fe`, borderRadius: 999, padding: "3px 10px", cursor: onClick ? "pointer" : "default" }}>{t}</button>
-  );
+  const tappable = !accepted && (verdict === "supported" || verdict === "contradicted");
+  // Layout (checked at 1024x768, 1180x820, 1366x768): the reply runs full
+  // width on top; under it, the answer panel (verdict, sentence, Check, hint)
+  // on the left and the chapter on the right. Not sticky: a pinned panel taller
+  // than the board hid the Check button under the console once feedback showed.
+  const label = (t: string) => <div style={{ fontSize: 12, fontWeight: 800, color: INK, margin: "2px 0 6px" }}>{t}</div>;
   return (
-    <div className="lab-frame" data-testid="qm-check-frame" style={{ background: "#faf9fe" }}>
-      <LabBoardStrip count={CHECK_STEPS.length} at={at} />
-      <LabBoardTitleBar />
-      <LabBoardSteps steps={CHECK_STEPS} at={at} onBack={accepted ? undefined : (i) => go(i)} />
-      <div style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "10px 20px" }} data-testid="qm-check-screen">
-        <div style={{ maxWidth: 720, margin: "0 auto" }}>
-          {at === 0 && (
-            <div data-testid="agent-claim-bar">
-              {heading("Read what the AI said")}
-              <div style={{ fontSize: 12.5, color: MUTED, marginBottom: 6 }}>Your program asked: <b style={{ color: INK }}>{run.prompts[0]}</b></div>
-              {reply1}
+    <div>
+      <Box title="The AI's reply" testId="agent-claim-bar">
+        <ReplyBox run={{ ...run, replies: [reply] }} />
+        {/* The step's point, next to the reply it is about. */}
+        {accepted && (
+          <div data-testid="qm-debrief" style={{ marginTop: 6, fontSize: 13, fontWeight: 700, color: "#92400e", background: "#fffbeb", border: "1px solid #fde68a", borderRadius: 8, padding: "6px 10px" }}>
+            A wrong answer prints just like a right one. No error, no warning.
+          </div>
+        )}
+      </Box>
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(220px, 0.8fr) minmax(0, 1.2fr)", gap: 10, alignItems: "start" }}>
+        <div>
+          <Box title="Your answer" testId="qm-answer">
+            {label("1 · Is it right?")}
+            {/* One wrapping row, not a column: the height it saves keeps Check in view. */}
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+              {VERDICTS.map((v) => (
+                <Choice key={v} selected={shownVerdict === v} disabled={!!accepted}
+                  // "Not this one" only on a verdict that IS wrong: a right verdict
+                  // with the wrong sentence must not be marked as the mistake.
+                  state={accepted && accepted.verdict === v ? "right" : verdict === v && lastWrong === subKey && v !== key.verdict ? "wrong" : undefined}
+                  onClick={() => change(() => setVerdict(v))} testId={`agent-verdict-${v}`}>
+                  {VERDICT_LABEL[v]}
+                </Choice>
+              ))}
             </div>
-          )}
-          {at === 1 && (
-            <div data-testid="qm-answer">
-              {heading("Is it right? Check your chapter, not the AI.")}
-              <div style={{ marginBottom: 10 }}>{reply1}</div>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8 }}>
-                {VERDICTS.map((v) => (
-                  <Choice key={v} selected={verdict === v}
-                    // "Not this one" only on a verdict that IS wrong: a right verdict
-                    // with the wrong sentence must not be marked as the mistake.
-                    state={verdict === v && lastWrong === subKey && v !== key.verdict ? "wrong" : undefined}
-                    onClick={() => change(() => { setVerdict(v); if (v === "not-covered") setSentences([]); })} testId={`agent-verdict-${v}`}>
-                    <span style={{ display: "block", textAlign: "center", fontWeight: 800, fontSize: 15, padding: "6px 0" }}>{VERDICT_LABEL[v]}</span>
-                  </Choice>
-                ))}
+            {!accepted && label("2 · Show the sentence")}
+            {!accepted && <div style={{ fontSize: 12.5, color: INK }}>
+              {!verdict ? "Choose 1 first."
+                  : verdict === "not-covered" ? "No sentence needed. Press Check."
+                    : shownSentences.length ? `Picked: sentence ${[...shownSentences].sort((a, b) => a - b).join(", ")}. Tap again to unpick.` : "Tap the sentence in your chapter that shows it."}
+            </div>}
+            {/* Feedback above the button, so it is in view where the child is looking. */}
+            {feedback && !accepted && <div role="status" data-testid="agent-feedback" style={{ marginTop: 6, fontSize: 13, color: WARN }}>{feedback}</div>}
+            {!accepted && (
+              <button type="button" ref={checkRef} disabled={!canCheck} onClick={submit} data-testid="agent-check"
+                style={{ marginTop: 8, fontSize: 13, fontWeight: 800, color: "#fff", background: ACCENT, borderRadius: 10, padding: "6px 14px", opacity: canCheck ? 1 : 0.45 }}>Check</button>
+            )}
+            {accepted && (
+              <div role="status" data-testid="agent-accepted" style={{ marginTop: 8, fontSize: 13, color: OK, fontWeight: 700 }}>
+                {accepted.message}
+                {accepted.verdict === "contradicted" && <div style={{ fontWeight: 600, color: INK, marginTop: 4 }}>📓 Added to your Mistake Log.</div>}
+                {!completed && <div data-testid="qm-run-to-finish" style={{ fontWeight: 600, color: WARN, marginTop: 4 }}>Your check is saved. Now fix your program so it prints the reply after "Quiz Master:", and Run again.</div>}
               </div>
-            </div>
-          )}
-          {at === 2 && (
-            <div data-testid="agent-source">
-              {heading("Tap the sentence that shows it")}
-              <div style={{ display: "flex", justifyContent: "center", gap: 6, marginBottom: 4 }}>
-                {verdict && pill(`Your answer: ${VERDICT_LABEL[verdict]} · change`, () => go(1))}
-              </div>
-              <div style={{ fontSize: 12, fontWeight: 800, color: MUTED, marginBottom: 4 }}>Your chapter · {lab.excerpt.title}</div>
-              <ol style={{ margin: 0, padding: 0, listStyle: "none" }}>
-                {lab.excerpt.sentences.map((s, i) => {
-                  const num = i + 1;
-                  const on = shownSentences.includes(num);
-                  return (
-                    <li key={num}>
-                      <button type="button" aria-pressed={on} data-testid={`agent-sentence-${num}`}
-                        onClick={() => change(() => setSentences((cur) => (cur.includes(num) ? cur.filter((x) => x !== num) : [...cur, num])))}
-                        style={{ display: "flex", gap: 8, textAlign: "left", width: "100%", fontSize: 13.5, lineHeight: 1.3, color: INK, padding: "2px 8px", borderRadius: 6, border: `1.5px solid ${on ? ACCENT : "transparent"}`, background: on ? "#f5f3ff" : "transparent", cursor: "pointer" }}>
-                        <span style={{ fontWeight: 800, color: on ? ACCENT : MUTED, width: 20, flexShrink: 0 }}>{num}</span>
-                        <span>{s}</span>
-                      </button>
-                    </li>
-                  );
-                })}
-              </ol>
-            </div>
-          )}
-          {/* Feedback on the screen the child is looking at. */}
-          {feedback && !accepted && <div role="status" data-testid="agent-feedback" style={{ marginTop: 10, fontSize: 13.5, fontWeight: 700, color: WARN, textAlign: "center" }}>{feedback}</div>}
-          {at === 3 && accepted && (
-            <div role="status" data-testid="agent-accepted">
-              {heading(accepted.verdict === "contradicted" ? "You caught it" : "You checked it")}
-              <div style={{ marginBottom: 8 }}>{reply1}</div>
-              <div style={{ fontSize: 14, color: OK, fontWeight: 800, textAlign: "center" }}>{accepted.message}</div>
-              {accepted.verdict === "contradicted" && <div style={{ fontSize: 13, fontWeight: 600, color: INK, textAlign: "center", marginTop: 4 }}>📓 Added to your Mistake Log.</div>}
-              <div data-testid="qm-debrief" style={{ marginTop: 10, fontSize: 13, fontWeight: 700, color: "#92400e", background: "#fffbeb", border: "1px solid #fde68a", borderRadius: 8, padding: "6px 10px", textAlign: "center" }}>
-                A wrong answer prints just like a right one. No error, no warning.
-              </div>
-              {!completed && <div data-testid="qm-run-to-finish" style={{ fontSize: 13, fontWeight: 600, color: WARN, marginTop: 8, textAlign: "center" }}>Your check is saved. Now fix your program so it prints the reply after "Quiz Master:", and Run again.</div>}
-            </div>
-          )}
+            )}
+          </Box>
         </div>
+      <Box title={`Your chapter · ${lab.excerpt.title}`} testId="agent-source">
+        <ol style={{ margin: 0, padding: 0, listStyle: "none" }}>
+          {lab.excerpt.sentences.map((s, i) => {
+            const num = i + 1;
+            const on = shownSentences.includes(num);
+            return (
+              <li key={num}>
+                <button type="button" disabled={!tappable} aria-pressed={on} data-testid={`agent-sentence-${num}`}
+                  onClick={() => change(() => setSentences((cur) => (cur.includes(num) ? cur.filter((x) => x !== num) : [...cur, num])))}
+                  style={{ display: "flex", gap: 8, textAlign: "left", width: "100%", fontSize: 13, lineHeight: 1.35, color: INK, padding: "2px 8px", borderRadius: 6, border: `1.5px solid ${on ? ACCENT : "transparent"}`, background: on ? "#f5f3ff" : "transparent", cursor: tappable ? "pointer" : "default" }}>
+                  <span style={{ fontWeight: 800, color: on ? ACCENT : MUTED, width: 20, flexShrink: 0 }}>{num}</span>
+                  <span>{s}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+      </Box>
       </div>
-      <LabBoardBand onBack={!accepted && at > 0 ? () => go(at === 3 ? 2 : at - 1) : undefined} forward={forward}
-        status={accepted ? <span data-testid="qm-saved">✓ Saved</span> : undefined} />
     </div>
   );
 }
-
-const CHECK_STEPS: ChromeStep[] = [
-  { label: "Read", icon: "📖" },
-  { label: "Is it right?", icon: "🤔" },
-  { label: "Show it", icon: "👆" },
-  { label: "Checked", icon: "✅" },
-];
 
 /* ── step 7 · the request never left ──────────────────────────────────────── */
 function DebugBoard({ projectId, taskId, agentLab, completed, onAccepted }: { projectId: string; taskId: string; agentLab?: AgentLabState; completed: boolean; onAccepted: () => void }) {

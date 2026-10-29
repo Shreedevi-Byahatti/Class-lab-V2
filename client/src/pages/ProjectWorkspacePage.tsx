@@ -2288,17 +2288,6 @@ export function ProjectWorkspacePage() {
   // reply to read; before that the child is still writing code.
   const qmCheckMode = qmLabBoard && qmPanelKind === "check"
     && !!project?.agentLab?.runs?.some((r) => r.taskId === qmPanelTask?.id && r.replies.length > 0);
-  // Where the Quiz Master board's step sits in the lesson, for the standard
-  // Lab chrome's title bar (N of M, ‹ ›) and its "Next step".
-  const qmBoardIdx = qmPanelTask && lesson ? lesson.tasks.findIndex((t) => t.id === qmPanelTask.id) : -1;
-  const qmBoardNav: LabBoardNav = qmBoardIdx < 0 || !lesson ? {} : {
-    position: { index: qmBoardIdx, total: lesson.tasks.length },
-    onPrev: qmBoardIdx > 0 ? () => { selectTask(lesson.tasks[qmBoardIdx - 1].id); } : undefined,
-    onNext: qmBoardIdx < lesson.tasks.length - 1 ? () => { selectTask(lesson.tasks[qmBoardIdx + 1].id); } : undefined,
-    stepType: (qmPanelTask as { stepType?: string } | undefined)?.stepType,
-    title: qmPanelTask?.title,
-    railAdvances: true,
-  };
   const qmOnAccepted = () => {
     if (!qmPanelTask) return;
     stopTimer(projectId, qmPanelTask.id);
@@ -3349,10 +3338,7 @@ export function ProjectWorkspacePage() {
         />
       )}
       <div className="flex-1 min-w-0 flex flex-col relative">
-        {/* Check mode: the program has run, so the editor stays visible and
-            editable but short (the 5-line program), and the check board gets
-            the height its one-question screens need at 768 tall. */}
-        <div className="flex-1 min-h-0 flex flex-col" style={qmCheckMode ? { flex: "0 0 auto", height: 116 } : qmBoardOn ? { minHeight: 180 } : undefined}>
+        <div className="flex-1 min-h-0 flex flex-col" style={qmCheckMode ? { flex: "0 0 auto", height: 184 } : qmBoardOn ? { minHeight: 180 } : undefined}>
           <EditorTabs
             projectId={projectId}
             /* Block steps: the blocks own the code, so hide the editable file tabs
@@ -3425,14 +3411,10 @@ export function ProjectWorkspacePage() {
             The check step's reading work takes the main area; the others keep
             the editor tall and scroll the board. */}
         {qmBoardOn && (
-          // The check step's board draws the standard Lab chrome and scrolls
-          // inside itself, so its box is a fixed-height column, not a scroller.
-          <div key={`board-${qmRailTaskId}`} className={qmCheckMode ? "flex-1 min-h-0 flex flex-col overflow-hidden" : "shrink-0 overflow-y-auto"}
+          <div key={`board-${qmRailTaskId}`} className={qmCheckMode ? "flex-1 min-h-0 overflow-y-auto" : "shrink-0 overflow-y-auto"}
             style={{ borderTop: "1px solid #e6e3f0", background: "#faf9fe", ...(qmCheckMode ? {} : { maxHeight: "46vh" }) }}>
             {qmLabBoard && qmPanelTask && qmPanelKind && qmLabCfg ? (
-              <LabBoardNavContext.Provider value={qmBoardNav}>
-                <QmBoard projectId={projectId} taskId={qmPanelTask.id} kind={qmPanelKind} lab={qmLabCfg} instruction={qmBoardInstruction} onAccepted={qmOnAccepted} />
-              </LabBoardNavContext.Provider>
+              <QmBoard projectId={projectId} taskId={qmPanelTask.id} kind={qmPanelKind} lab={qmLabCfg} instruction={qmBoardInstruction} onAccepted={qmOnAccepted} />
             ) : (
               <div className="p-3" style={{ background: "#faf9fe" }}>
                 <div className="mb-2 flex items-start justify-between gap-3">
