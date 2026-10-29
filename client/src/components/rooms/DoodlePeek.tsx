@@ -39,9 +39,15 @@ function Card({ card }: { card: DoodleCard }) {
   return <PixelThumb pixels={px} size={44} title={card.intendedClassId ?? "no group"} />;
 }
 
-export function DoodlePeek({ extra, taskId, live = true }: { extra?: Record<string, unknown> | null; taskId: string | null; live?: boolean }) {
+export function DoodlePeek({ extra, taskId, live = true, carry }: {
+  extra?: Record<string, unknown> | null;
+  taskId: string | null;
+  live?: boolean;
+  /** the child's other Teach the Machine lessons, from the room route */
+  carry?: Record<string, { doodle?: unknown } | undefined>;
+}) {
   const ledger = (extra?.doodle as DoodleLedger | undefined) ?? undefined;
-  const view = useMemo(() => doodleBench(ledger, taskId), [ledger, taskId]);
+  const view = useMemo(() => doodleBench(ledger, taskId, carry), [ledger, taskId, carry]);
 
   if (!view || view.saved === 0) {
     return (
@@ -63,6 +69,7 @@ export function DoodlePeek({ extra, taskId, live = true }: { extra?: Record<stri
           style={{ background: view.taught === "child" ? "#d1fae5" : "var(--ctp-surface0)", color: view.taught === "child" ? "#065f46" : "var(--ctp-overlay1)" }}
         >
           {view.taught === "child" ? "They taught it in this lesson"
+            : view.taught === "earlier" ? "Taught in an earlier lesson"
             : view.taught === "prepared" ? "Using Concy's ready-made model"
             : "Not taught in this lesson"}
         </span>

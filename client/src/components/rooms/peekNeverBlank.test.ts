@@ -221,6 +221,8 @@ test("the Doodle bench never credits the child with Concy's work", async () => {
   assert.equal(v.tests, 3, "the child drew 3 test drawings; the 3 practice cards are Concy's");
   assert.equal(v.trained, 0, "none of the tray cards are the child's");
   assert.equal(v.preparedGroups.size, 2, "Concy's ready-made cards are shown apart");
+  const earlier = { "doodle-l2-teach-it": { doodle: { modelVersions: [{ source: "child" }] } } };
+  assert.equal(doodleBench(ledger, null, earlier)!.taught, "earlier", "taught in L2, so not 'not taught' in L3");
   ledger.modelVersions.push({ ...ledger.modelVersions[0], id: "m2", source: "child" });
   assert.equal(doodleBench(ledger, null)!.taught, "child");
 });

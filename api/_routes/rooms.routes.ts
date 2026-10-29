@@ -453,7 +453,30 @@ router.get("/:id/students/:studentId", async (req, res) => {
     .order("created_at", { ascending: true })
     .limit(300);
 
-  res.json({ student, progress: progress ?? null, quizEvents: quizEvents ?? [] });
+  // My Hatch (blip-*) and Teach the Machine (doodle-*) build ONE thing across a
+  // module's lessons: the child's app folds every lesson's ledger, so the
+  // drawings, models and version numbers they see include earlier lessons. The
+  // teacher's panel needs the same rows to show the same thing (a lone row says
+  // "version 1" when the child sees version 4). Only those two ledgers, only this
+  // student, only that module's other lessons.
+  const lesson = canonicalProjectId(room.project_id);
+  const module = /^(blip|doodle)-/.exec(lesson)?.[1];
+  let carry: Record<string, { hatch?: unknown; doodle?: unknown }> = {};
+  if (module) {
+    const { data: rows } = await supabaseAdmin
+      .from("student_progress")
+      .select(`project_id, ${module === "blip" ? "hatch:extra->hatch" : "doodle:extra->doodle"}`)
+      .eq("student_id", student.id)
+      .like("project_id", `${module}-%`)
+      .neq("project_id", lesson);
+    carry = Object.fromEntries(
+      ((rows ?? []) as unknown as { project_id: string; hatch?: unknown; doodle?: unknown }[])
+        .filter((r) => r.hatch != null || r.doodle != null)
+        .map((r) => [r.project_id, module === "blip" ? { hatch: r.hatch } : { doodle: r.doodle }]),
+    );
+  }
+
+  res.json({ student, progress: progress ?? null, quizEvents: quizEvents ?? [], carry });
 });
 
 // ── Teacher-in-room progress (separate from sandbox /api/state) ──────

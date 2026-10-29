@@ -37,6 +37,9 @@ type PeekData = {
     updated_at: string;
   } | null;
   quizEvents?: QuizEventPayload[];
+  /** The child's other lessons in a module built across lessons (My Hatch,
+   *  Teach the Machine): lessonId → that lesson's ledger. */
+  carry?: Record<string, { hatch?: unknown; doodle?: unknown }>;
 };
 
 type QuizEventPayload = {
@@ -429,14 +432,14 @@ export function PeekPanel({
                 {selectedTask?.stageType === "world" && mirrorBlocks != null && (
                   <ReadOnlyBlocklyMirror blocksJson={mirrorBlocks} height={320} />
                 )}
-                <DoodlePeek extra={data?.progress?.extra} taskId={selectedTaskId} live={isLiveView} />
+                <DoodlePeek extra={data?.progress?.extra} taskId={selectedTaskId} live={isLiveView} carry={data?.carry} />
               </div>
             ) : isHatchLesson ? (
               /* My Hatch (Grades 3-5): the step, then the child's drawings,
                  test sets and latest run from their saved ledger. */
               <div className="flex flex-col gap-2">
                 <StepContent task={selectedTask} first={taskOrder[0] ? tasksById[taskOrder[0]] : undefined} />
-                <HatchPeek extra={data?.progress?.extra} taskId={selectedTaskId} live={isLiveView} />
+                <HatchPeek extra={data?.progress?.extra} taskId={selectedTaskId} live={isLiveView} lessonId={lessonIdShown} carry={data?.carry} />
               </div>
             ) : mirrorBlocks != null || codeOnStep ? (
               /* The child's own work on this step: their blocks (BlockLab, or the
