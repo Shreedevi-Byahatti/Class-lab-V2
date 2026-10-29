@@ -933,3 +933,12 @@ pages (`/portfolio`, the send sheet, the completion hook, the public shell's
 parent and wall views, the teacher tabs). The route file is drafted against
 `33444fab`'s `Router` / `asStudent` / `asTeacher` / `ctx.db.ext.portfolio`. It
 is not pushed: it imports `../router`, which doesn't exist on the branch yet.
+
+- 2026-10-29 (layout): **Demo shell pushed** (`89b2e84d`, merged at `b57ac647`).
+  - `pnpm demo` boots on 5174.
+  - `/demo.html` answers 200, and `/api/__demo/personas` lists the seed.
+  - `GET /api/play/portfolio` answers 501 (the stub) until portfolio fills
+    `routes/portfolio.ts`.
+  - Read `client/demo/README.md`; the contract is in the entry above.
+  - The version-keyed take-down (`47531404`) is noted. The shell encodes no
+    portfolio paths, so nothing changes on layout's side.
