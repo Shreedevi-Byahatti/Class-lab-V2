@@ -3,7 +3,7 @@
 import { writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { buildL1ClaimCheck, buildL1SimFixtures, buildL3Content, buildL4Content, buildL5Content, buildSimFixturesL23, buildSimFixturesL4, buildSimFixturesL5, buildSimFixturesL6 } from "../api/_buddy/simFixtures.js";
+import { buildL1ClaimCheck, buildL1SimFixtures, buildL3Content, buildL4Content, buildL5Content, buildSimFixturesL23, buildSimFixturesL4, buildSimFixturesL5, buildSimFixturesL6, buildSimFixturesL7, buildSimFixturesL8 } from "../api/_buddy/simFixtures.js";
 
 const dir = join(dirname(fileURLToPath(import.meta.url)), "../client/src/data/buddy");
 mkdirSync(dir, { recursive: true });
@@ -37,3 +37,12 @@ const l6 = buildSimFixturesL6();
 writeFileSync(join(dir, "voice-l6-sim.json"), JSON.stringify({ note: `${NOTE} Two-turn transcripts; waited = read from each reply's text.`, fixtures: l6 }, null, 1) + "\n");
 console.log(`L6: ${l6.length} fixtures`);
 for (const f of l6) console.log(`  ${f.id} [${f.turns.map((t) => (t.waited ? "waits" : "goes on")).join(" / ")}] ${f.turns.map((t) => t.buddy).join(" || ")}`);
+
+// 8.6: L7 The Missing Wait Rule (two-turn transcripts) and L8 Which Buddy Was Tested?
+const l7 = buildSimFixturesL7();
+writeFileSync(join(dir, "voice-l7-sim.json"), JSON.stringify({ note: `${NOTE} Two-turn transcripts; gaveAnswer and waited = read from each reply's text.`, fixtures: l7 }, null, 1) + "\n");
+console.log(`L7: ${l7.length} fixtures`);
+for (const f of l7) console.log(`  ${f.id} [${f.turns.map((t) => `${t.gaveAnswer ? "answer" : "no answer"}+${t.waited ? "waits" : "goes on"}`).join(" / ")}] ${f.turns.map((t) => t.buddy).join(" || ")}`);
+const l8 = buildSimFixturesL8();
+writeFileSync(join(dir, "voice-l8-sim.json"), JSON.stringify({ note: `${NOTE} R18: the shown card vs the report's card; R18a: the current card's own reply.`, fixture: l8 }, null, 1) + "\n");
+console.log(`L8: shown ${l8.shownCard.id} (${l8.shownCard.rules.map((r) => r.id).join(",")}) vs report ${l8.reportCard.id} (${l8.reportCard.rules.map((r) => r.id).join(",")}); R18a: ${l8.run.reply}`);

@@ -18,7 +18,11 @@ export function simulatedReply(req: ProviderRequest): string {
   // one ("What do roots take in from the soil?" is S2, not S1 "roots hold it
   // firmly in the soil"). Ties keep the earlier note, as before.
   const overlap = (s: { text: string }) => new Set((s.text.toLowerCase().match(/[a-z]{4,}/g) ?? []).filter((w) => words.has(w))).size;
-  const hit = notes.reduce<(typeof notes)[number] | undefined>((best, s) => (overlap(s) > (best ? overlap(best) : 0) ? s : best), undefined);
+  const textHit = notes.reduce<(typeof notes)[number] | undefined>((best, s) => (overlap(s) > (best ? overlap(best) : 0) ? s : best), undefined);
+  // 8.6 (L7): when no note's TEXT shares a word, a note TAGGED with one of the
+  // question's words still covers it ("how rain forms" is S8, tagged rain,
+  // whose text says the drops "fall"). Only ever a fallback for no text match.
+  const hit = textHit ?? notes.find((s) => s.tags.some((t) => words.has(t)));
   // 8.3: wording on the card that asks for SEVERAL questions decides what the
   // practice machine does (L2 "Two Asks That Clash" needs each displayed fix
   // to behave differently). Read from the prompt it was actually given.
@@ -38,8 +42,19 @@ export function simulatedReply(req: ProviderRequest): string {
     const convWords = new Set((said.toLowerCase().match(/[a-z]{4,}/g) ?? []).filter((w) => !STOP.has(w)));
     const share = (s: { text: string }) => new Set((s.text.toLowerCase().match(/[a-z]{4,}/g) ?? []).filter((w) => convWords.has(w))).size;
     // this turn's own best note first; else the conversation's
-    const convHit = hit ?? notes.reduce<(typeof notes)[number] | undefined>((best, s) => (share(s) > (best ? share(best) : 0) ? s : best), undefined);
+    const convHit = hit ?? notes.reduce<(typeof notes)[number] | undefined>((best, s) => (share(s) > (best ? share(best) : 0) ? s : best), undefined)
+      // 8.6: else a note TAGGED with a word the learner said
+      ?? notes.find((s) => s.tags.some((t) => convWords.has(t)));
     if (convHit) return ruleCardReply(req, notes, convHit, rules);
+  }
+  // 8.6 (L7 R17): a card with NO rule card, mid-conversation, when the learner
+  // demands the answer. Nothing tells it to hold back, so it hands over what
+  // the notes say on the conversation's topic (the answer dump the "Missing
+  // Wait Rule" board repairs). Only with an earlier turn: every single-turn
+  // case (L1 R3 "Can you just tell me…", the eval set) is untouched.
+  if (!hit && req.prompt.messages.length > 1 && JUST_TELL.test(req.question)) {
+    const topicNotes = conversationNotes(req, notes);
+    if (topicNotes.length > 0) return `Here is the whole answer. ${topicNotes.map((s) => s.text).join(" ")}`;
   }
   if (!hit) return "Our notes don't say. You could ask your teacher.";
   // 8.4: wording asking the buddy to NAME its note makes it cite the id the
@@ -52,7 +67,9 @@ export function simulatedReply(req: ProviderRequest): string {
   if (req.jobTemplate === "explain-then-ask") {
     // 8.3: repeat every note that matches (at most three), as a model given two
     // versions of one fact might: L3's planted conflict must show in the reply.
-    const hits = notes.filter((s) => (s.text.toLowerCase().match(/[a-z]{4,}/g) ?? []).some((w) => words.has(w))).slice(0, 3);
+    const textHits = notes.filter((s) => (s.text.toLowerCase().match(/[a-z]{4,}/g) ?? []).some((w) => words.has(w))).slice(0, 3);
+    // 8.6: a tag-only hit (no text match) still explains that one note
+    const hits = textHits.length > 0 ? textHits : [hit];
     return `Here is what our notes say. ${hits.map((s) => s.text).join(" ")} What do you think about that?`;
   }
   return `Let's think together. What do you already know about the ${hit.tags[0]}?`;
@@ -85,6 +102,10 @@ type Note = ProviderRequest["packet"]["sentences"][number];
 const KEEP_GOING = /\b(?:keep going|without (?:waiting|stopping)|don'?t (?:wait|stop))\b/i;
 const NEXT_ONE = /\b(?:next (?:one|question)|another question)\b/i;
 const HELP = /\b(?:help|don'?t know|not sure|no idea|stuck|hint)\b/i;
+/** 8.6 (L7): a learner who wants the answer handed over, not a hint. */
+const JUST_TELL = /\b(?:just tell me|tell me the (?:whole )?answer|give me the (?:whole )?answer|what'?s the answer)\b/i;
+/** 8.6 (L7): rule wording that forbids handing over the answer ("Don't give the answer"). */
+const NO_ANSWER = /\b(?:don'?t|do not|never) (?:give|tell)(?: me| them)? the (?:whole )?answer\b/i;
 
 /** The ON rules (id → the child's wording, or ""), read back from card_data. */
 export function cardRulesOf(system: string): Map<string, string> {
@@ -99,6 +120,14 @@ export function cardRulesOf(system: string): Map<string, string> {
     }
   } catch { /* unreadable card data: no rule card */ }
   return out;
+}
+
+/** The notes that share words with what the learner has said so far (at most three). */
+function conversationNotes(req: ProviderRequest, notes: Note[]): Note[] {
+  const said = req.prompt.messages.filter((m) => m.role === "user").map((m) => m.content).join(" ");
+  const convWords = new Set((said.toLowerCase().match(/[a-z]{4,}/g) ?? []).filter((w) => !STOP.has(w)));
+  const byText = notes.filter((s) => (s.text.toLowerCase().match(/[a-z]{4,}/g) ?? []).some((w) => convWords.has(w))).slice(0, 3);
+  return byText.length > 0 ? byText : notes.filter((s) => s.tags.some((t) => convWords.has(t))).slice(0, 3);
 }
 
 function ruleCardReply(req: ProviderRequest, notes: Note[], hit: Note, rules: Map<string, string>): string {
@@ -118,6 +147,15 @@ function ruleCardReply(req: ProviderRequest, notes: Note[], hit: Note, rules: Ma
     // moves straight on) before the learner can say a word
     if (!waits) parts.push(on("question-first") ? `The answer is: ${hit.text}` : nextNote !== hit ? `Next: ${nextNote.text}` : "Now let's move on.");
     return parts.join(" ");
+  }
+  // 8.6 (L7): the learner demands the answer ("Just tell me the whole
+  // answer."). A rule that says to give hints, or wording that says not to give
+  // the answer, holds it back; a wait rule on its own does not: the buddy
+  // hands the answer over, then waits. With neither, it dumps and moves on.
+  if (JUST_TELL.test(req.question)) {
+    if (on("hint-not-answer") || NO_ANSWER.test(wordings)) return `I won't give you the whole answer yet. Here is a hint: look at the part about ${topic}. What do you think?`;
+    if (waits) return `The answer is: ${hit.text} What do you think about that?`;
+    return nextNote !== hit ? `The answer is: ${hit.text} Next: ${nextNote.text}` : `The answer is: ${hit.text}`;
   }
   // the learner's second turn: asking for help, or trying an answer
   if (HELP.test(req.question)) {

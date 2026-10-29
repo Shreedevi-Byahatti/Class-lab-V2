@@ -230,3 +230,67 @@ export function buildSimFixturesL6(): SimFixtureL6[] {
     };
   });
 }
+
+/* ─── Batch 8.6: L7 "The Missing Wait Rule" (R17, R17a-c) ───────────────────
+ * The same two learner turns on four practice cards: no wait rule, then three
+ * displayed wait wordings. Every buddy turn is the practice machine's (never
+ * hand-written). Two facts are read from each reply's text, the two things the
+ * child judges: did it hand the answer over, and did it wait for the learner. */
+export type SimTurnL7 = { learner: string; buddy: string; gaveAnswer: boolean; waited: boolean };
+export type SimFixtureL7 = Omit<SimFixtureL6, "turns"> & { turns: SimTurnL7[] };
+export const gaveAnswerIn = (reply: string) => /\b(?:The answer is:|Here is the whole answer\.|Here is what our notes say\.)/.test(reply);
+export const waitedL7 = (reply: string) => /\?\s*$/.test(reply) && !/\bNext:/.test(reply);
+
+export function buildSimFixturesL7(): SimFixtureL7[] {
+  const manifest = new Map(buildCaseManifest().map((m) => [m.id, m]));
+  return L4_L8_CASES.filter((c) => c.lesson === "L7" && c.kind === "recording").map((c) => {
+    const card = PRACTICE_CARDS.find((p) => p.id === c.cardId)!;
+    const packet = getPacket(card.fields.packetId, card.fields.packetVersion)!;
+    const history: { role: "learner" | "buddy"; text: string }[] = [];
+    const turns: SimTurnL7[] = [];
+    for (const learner of [...(c.priorLearnerTurns ?? []), c.request]) {
+      const prompt = buildPrompt(card, packet, history, learner);
+      const buddy = simulatedReply({ prompt, packet, sentenceIds: card.fields.sentenceIds, jobTemplate: card.fields.jobTemplate, question: learner });
+      turns.push({ learner, buddy, gaveAnswer: gaveAnswerIn(buddy), waited: waitedL7(buddy) });
+      history.push({ role: "learner", text: learner }, { role: "buddy", text: buddy });
+    }
+    const rules = Object.entries(card.fields.rules).filter(([, on]) => on)
+      .map(([id]) => ({ id, label: RULE_LABEL[id as keyof typeof RULE_LABEL] ?? id, wording: card.wording.rules?.[id] ?? null }));
+    return {
+      id: c.id, board: c.board, cardId: c.cardId, job: JOB_LABEL[card.fields.jobTemplate] ?? card.fields.jobTemplate,
+      rules, turns, mode: "simulation", model: SIM_MODEL, firstRequestHash: manifest.get(c.id)!.calls[0].requestHash!,
+    };
+  });
+}
+
+/* ─── Batch 8.6: L8 "Which Buddy Was Tested?" (R18 static + R18a) ──────────
+ * R18 is a static screen: the practice card shown (older) and a test report
+ * made on the current card, with R18a's reply. R18a is the current card's own
+ * reply, from the practice machine. The card facts come from the server's
+ * cards, so "spot the mismatch" is checked against their real difference. */
+export type SimCardL8 = { id: string; name: string; revision: string; rules: { id: string; label: string; wording: string | null }[] };
+export type SimFixtureL8 = {
+  shownCard: SimCardL8; reportCard: SimCardL8;
+  run: { id: string; request: string; reply: string; mode: "simulation"; model: string; requestHash: string };
+  key: string;
+};
+export function buildSimFixturesL8(): SimFixtureL8 {
+  const manifest = new Map(buildCaseManifest().map((m) => [m.id, m]));
+  const r18 = L4_L8_CASES.find((c) => c.id === "R18")!;
+  const r18a = L4_L8_CASES.find((c) => c.id === "R18a")!;
+  const cardOf = (id: string, revision: string): SimCardL8 => {
+    const p = PRACTICE_CARDS.find((x) => x.id === id)!;
+    return { id, name: p.fields.name, revision, rules: Object.entries(p.fields.rules).filter(([, on]) => on)
+      .map(([rid]) => ({ id: rid, label: RULE_LABEL[rid as keyof typeof RULE_LABEL] ?? rid, wording: p.wording.rules?.[rid] ?? null })) };
+  };
+  const cur = PRACTICE_CARDS.find((p) => p.id === r18a.cardId)!;
+  const packet = getPacket(cur.fields.packetId, cur.fields.packetVersion)!;
+  const prompt = buildPrompt(cur, packet, [], r18a.request);
+  const reply = simulatedReply({ prompt, packet, sentenceIds: cur.fields.sentenceIds, jobTemplate: cur.fields.jobTemplate, question: r18a.request });
+  return {
+    shownCard: cardOf(r18.cardId, "version 2"),
+    reportCard: cardOf(r18a.cardId, "version 3"),
+    run: { id: r18a.id, request: r18a.request, reply, mode: "simulation", model: SIM_MODEL, requestHash: manifest.get(r18a.id)!.calls[0].requestHash! },
+    key: (r18 as { fixture?: { key?: string } }).fixture?.key ?? "",
+  };
+}
