@@ -33,7 +33,9 @@ profile or a private window.
 ## Personas (the seed)
 
 All ids are real lesson and task ids from `client/src/data`; the server checks
-this on every reseed and prints `SEED WARNING` for any that does not exist.
+this on every reseed and prints `SEED WARNING` for any that does not exist, and
+for a lesson marked finished without every one of its steps done (add the
+lesson's task ids to `TASKS` in `server/seed.ts`).
 
 | Room | Type | Module | Open lessons | Children |
 |---|---|---|---|---|
@@ -41,7 +43,7 @@ this on every reseed and prints `SEED WARNING` for any that does not exist.
 | Grade 4 · How AI Works | paid | how-ai-works | blip L1-L5 (L5 current) | Anika (mid L5 right now), Rohan (finished L1-L3), Zara (finished L1), Vivaan (new) |
 | Grade 7 · Build an AI Agent | paid | build-an-ai-agent | agent L1-L2 (L2 current) | Kiran (mid L2), Tara (finished L1) |
 | Mixed 1:1s | paid | none (see below) | blip-l1-hatch, agent-l1-full-command | Nisha (G4), Dev (G7) |
-| Grade 7 · Agent Card ready (DEMO FIXTURE) | paid | build-an-ai-agent | agent L1-L10 (L10 active) | Meera (G7): L1-L10 finished, with a seeded `agent_card_final.json`. DEMO FIXTURE: the lesson does not write that file until CT-4. Kiran in the Grade 7 room stays locked (L1-L2) for the closed path |
+| Grade 7 · Agent Card ready (DEMO FIXTURE) | paid | build-an-ai-agent | agent L1-L10 (L10 active) | Meera (G7): L1-L10 finished, every step of every lesson done (41 of 41), with a seeded `agent_card_final.json`. DEMO FIXTURE: the lesson does not write that file until CT-4. Kiran in the Grade 7 room stays locked (L1-L2) for the closed path |
 | Saturday Demo · Robo | demo | none | robo-junior | Aanya |
 
 Play tokens are fixed (`demo-g4-anika-play-link` and so on) so links survive a
@@ -71,7 +73,19 @@ the public link appears once a grown-up has said yes to a piece (the child sees
 
 State is saved to `client/demo/.state.json` (gitignored) about 400ms after a
 change, and on shutdown. Uploaded files go to `client/demo/.files/`
-(gitignored). Delete both to start from nothing.
+(gitignored).
+
+**Deleting `client/demo/.state.json` reseeds on the next boot**: stop the demo
+(Ctrl-C), delete the file, run `pnpm demo` again; the terminal prints
+`seeded fresh demo data`, and the reseed also empties `client/demo/.files/`
+apart from the seeded Agent Card file. An old state file from an earlier seed
+version is reseeded the same way (`state file is version N, expected M`).
+
+**Every way to a clean start gives the same seed** (checked by
+`scripts/demo-reset-check.mjs`, below): `GET /api/__demo/reset`, the
+launcher's Reset button (it calls the same route), and a fresh boot with no
+state file. Reset also clears the portfolio's state (`ext`), so walls,
+versions, parent links and frozen files are gone.
 
 ## Safety guarantees (and how each is enforced)
 
@@ -132,8 +146,11 @@ Route paths, gates (`lesson_locked`, 401/404 shapes) and response shapes follow
 5. Match the real route's path and response shape. If the real route does not
    exist yet, match the contract in the SPEC, not a demo-only shape.
 
-`client/demo/server/routes/portfolio.ts` is registered and empty: it belongs to
-the portfolio session.
+`client/demo/server/routes/portfolio.ts` holds the portfolio routes (child,
+teacher, parent and public); it belongs to the portfolio session. Wall pieces
+are frozen at send and each has a picture and a moving moment (DECISIONS
+P-28): a maze piece shows the level's real board and replays the child's own
+saved program on it (Watch), by MazeStage's rules.
 
 ## Checks
 
@@ -142,4 +159,10 @@ the portfolio session.
 pnpm -F @class-lab/api exec node --import tsx --test ../client/demo/server/demo.test.ts
 # typecheck the Node-side demo code
 pnpm -F @class-lab/client exec tsc -p demo/tsconfig.json
+# against a running `pnpm demo`: reset, mutate, reset; reset twice; the
+# portfolio state is emptied. RESETS the demo data: never during a showcase.
+node scripts/demo-reset-check.mjs
+# after a fresh boot (state file deleted) or the launcher's Reset button:
+node scripts/demo-reset-check.mjs --save /tmp/fp.json   # once, beforehand
+node scripts/demo-reset-check.mjs --current /tmp/fp.json
 ```
