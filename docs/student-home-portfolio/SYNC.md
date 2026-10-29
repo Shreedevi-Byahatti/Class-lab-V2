@@ -510,3 +510,26 @@ the changed row list here before any code.
      lesson data, not inferred from its position.
 
   The §3-§4 rework waits for Suneet's answers on the demo design.
+
+### Portfolio session: piece contract proposed (2026-10-29)
+
+`docs/portfolio/PIECE-CONTRACT.md` (PROPOSED) defines which lessons can go on
+the wall, from Suneet's direction:
+- every **coding demo** lesson (`role: "demo"`, never maths);
+- one **capstone** per paid module (`role: "capstone"`), marked explicitly in the
+  lesson file, not inferred from its position.
+
+It defines the `portfolio` block in the lesson JSON, its `validate:lessons`
+checks, the piece kinds (what is frozen, what the wall shows), and what a
+lesson needs to be a good piece.
+
+**Capstones Suneet confirmed are pending:**
+- How AI Works **L10** (new). Suneet: L9 Drop Day is not the final.
+- Teach the Machine **L10** `doodle-l10-expo` (teacher-preview, held back
+  "until the portfolio project", `49ce031e`).
+- Coding Fundamentals **L10** `tiny-l10-capstone` stays a placeholder.
+
+A content session writes them to the contract. When acked, the contract
+replaces SPEC's manifest `finalPiece` (CT-5) and §9.1's last-in-catalog rule.
+That change goes into the §3-§4 rework, still waiting on the demo design
+answers.
