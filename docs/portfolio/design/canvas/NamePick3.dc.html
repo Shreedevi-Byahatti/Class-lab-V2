@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pick my wall name</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.app{font-family:Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;color:#4c4f69}
+.hero-text{background:linear-gradient(135deg,#8839ef 0%,#FF2D87 60%,#f5c518 110%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;font-weight:800}
+.frame{border-radius:24px;padding:3px;background:linear-gradient(180deg,#FF2D87 0%,#8839ef 50%,#f5c518 100%);box-shadow:0 24px 64px rgba(0,0,0,.6),0 0 80px rgba(255,45,135,.3)}
+.av{background-image:url(/_blob/3ff3beda91085f96d04d42d88c207ad6);background-size:300% 300%;background-position:0% 50%;background-repeat:no-repeat}
+.cta{width:100%;padding:12px 16px;border:0;border-radius:999px;font-size:15px;font-weight:800;color:#11111b;background:linear-gradient(135deg,#FF2D87,#f5c518);font-family:inherit;cursor:pointer;min-height:50px}
+.roll{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;border:2px solid #8839ef;background:#fff;color:#8839ef;font-family:inherit;font-size:15px;font-weight:800;cursor:pointer}
+.opt{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid #ccd0da;background:#fff;color:#4c4f69;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.opt.on{border-color:#8839ef;color:#8839ef;box-shadow:0 0 0 3px rgba(136,57,239,.15)}
+</style>
+</helmet>
+<div class="app" style="width: 1024px; height: 768px; position: relative; overflow: hidden; background: #eff1f5">
+  <div style="position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(255,45,135,0.25) 0%, rgba(17,17,27,0.96) 70%)"></div>
+  <div role="dialog" aria-modal="true" aria-labelledby="nm-h" class="frame" style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 420px">
+    <div style="border-radius: 22px; padding: 24px; background: #eff1f5; display: flex; flex-direction: column; gap: 16px; text-align: center; align-items: center">
+      <div style="font-size: 12px; text-transform: uppercase; letter-spacing: .2em; font-weight: 800; color: #FF2D87">My wall name</div>
+      <div class="av" role="img" aria-label="Your avatar" style="width: 84px; height: 84px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 3px #f5c518"></div>
+      <h1 id="nm-h" class="hero-text" style="margin: 0; font-size: 34px" aria-live="polite">{{name}}</h1>
+      <button type="button" class="roll" onClick="{{roll}}">🎲 Roll again</button>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap; justify-content: center">
+        <sc-for list="{{opts}}" as="o" hint-placeholder-count="3"><button type="button" class="{{o.cls}}" onClick="{{o.pick}}">{{o.label}}</button></sc-for>
+      </div>
+      <p style="margin: 0; font-size: 12.5px; color: #6c6f85; line-height: 1.5">Names are made from colours, moods and animals,<br>so your real name is never on your wall.</p>
+      <button type="button" class="cta">Keep {{name}} ✨</button>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1024,"height":768}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { i: 0 }; }
+  renderVals() {
+    const names = ['Brave Otter', 'Sunny Koala', 'Purple Comet', 'Jolly Panda', 'Swift Fox', 'Lucky Robot', 'Bright Owl', 'Calm Dolphin', 'Mint Tiger'];
+    const i = this.state.i % names.length;
+    const opts = [names[(i + 1) % names.length], names[(i + 2) % names.length], names[(i + 3) % names.length]];
+    return {
+      name: names[i],
+      roll: () => this.setState({ i: this.state.i + 4 }),
+      opts: opts.map((label) => ({ label, cls: 'opt', pick: () => this.setState({ i: names.indexOf(label) }) }))
+    };
+  }
+}
+</script>
+</body>
+</html>

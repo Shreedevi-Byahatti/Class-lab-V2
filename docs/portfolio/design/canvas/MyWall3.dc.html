@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>My wall (child view)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#cba6f7}a:hover{color:#e2ccff}
+.pd{--text:#e9e7f5;--text2:#cdd6f4;--muted:#a6adc8;--muted2:#7f849c;--line:#2a2a3e;--mauve:#cba6f7;--grad:linear-gradient(135deg,#cba6f7 0%,#FF2D87 100%);--cta:linear-gradient(135deg,#FF2D87,#f9e2af);--panel:rgba(20,18,34,.66);--panel2:rgba(22,20,36,.6);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--text);-webkit-font-smoothing:antialiased;
+  background:radial-gradient(900px 440px at 84% -12%,rgba(136,57,239,.30),transparent 60%),radial-gradient(800px 400px at 4% 2%,rgba(255,45,135,.14),transparent 55%),linear-gradient(180deg,rgba(11,10,20,.30) 0%,rgba(11,10,20,.55) 52%,rgba(8,7,14,.82) 100%),url(/_blob/1ae4ded816e69fcb0d0dc86969213a0c) center bottom/cover no-repeat,linear-gradient(180deg,#12101f 0%,#0b0a14 58%,#08070e 100%)}
+.topnav{height:56px;background:#fff;border-bottom:1px solid #ece9f4;display:flex;align-items:center;gap:8px;padding:0 12px;font-family:Inter,"Helvetica Neue",Helvetica,Arial,sans-serif}
+.logo{width:36px;height:36px;border-radius:8px;background:url(/_blob/1d82829020c2044b5f4dac93a282b354) center/cover;filter:drop-shadow(0 4px 12px rgba(203,166,247,.4))}
+.brand{font-weight:800;font-size:16px;letter-spacing:-.02em;background:linear-gradient(135deg,#8839ef,#FF2D87);-webkit-background-clip:text;background-clip:text;color:transparent}
+.np{padding:7px 14px;border-radius:999px;font-size:14px;font-weight:600;color:#6c6f85;text-decoration:none;white-space:nowrap}
+.np.on{font-weight:700;color:#11111b;background:linear-gradient(135deg,#cba6f7 0%,#FF2D87 100%);box-shadow:0 0 0 1px rgba(255,45,135,.3),0 4px 14px rgba(255,45,135,.25)}
+.badge{min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#FF2D87;color:#11111b;font-size:9px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;margin-left:4px}
+.av{background-image:url(/_blob/3ff3beda91085f96d04d42d88c207ad6);background-size:300% 300%;background-position:0% 50%;background-repeat:no-repeat}
+.seclabel{display:flex;align-items:center;gap:12px;margin:26px 0 14px}
+.seclabel .t{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--text2);background:rgba(255,255,255,.05);border:1px solid var(--line);padding:5px 12px;border-radius:999px;white-space:nowrap}
+.seclabel .h{font-size:12px;color:var(--muted2)}
+.tchbar{border-radius:14px;padding:16px 18px;background:var(--panel);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.tile{display:flex;flex-direction:column;border-radius:15px;overflow:hidden;background:var(--panel2);border:1px solid var(--line);box-shadow:0 8px 22px rgba(0,0,0,.35)}
+.out{position:relative;overflow:hidden;background:#15141f;aspect-ratio:16/10}
+.out img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.doodles{position:absolute;inset:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:8px;background:#efe9fb}
+.dz{background:#fff;border-radius:7px;position:relative;display:flex;align-items:center;justify-content:center}
+.dz b{position:absolute;left:5px;top:5px;font-size:8.5px;font-weight:800;padding:2px 6px;border-radius:999px}
+.ok{background:#dff3dc;color:#2c6a21}.no{background:#ffe0e8;color:#a3133f}
+.answer{position:absolute;left:8px;top:8px;display:flex;gap:4px}
+.answer span{padding:3px 7px;border-radius:7px;background:rgba(255,255,255,.92);color:#2b2d42;font-size:11px;font-weight:900}
+.body{padding:11px 13px 13px;display:flex;flex-direction:column;gap:7px;flex:1}
+.spill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;white-space:nowrap;font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;background:rgba(11,10,20,.78);border:1px solid var(--line);color:var(--muted)}
+.spill.done{color:#a6e3a1;border-color:rgba(166,227,161,.4)}
+.spill.prog{color:#f9e2af;border-color:rgba(249,226,175,.4)}
+.spill.here{color:#FF2D87;border-color:rgba(255,45,135,.5)}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;white-space:nowrap;padding:8px 15px;border-radius:999px;font-size:12.5px;font-weight:800;color:#11111b;background:var(--cta);box-shadow:0 6px 16px rgba(255,45,135,.3);font-family:inherit;cursor:pointer;text-decoration:none;min-height:38px;box-sizing:border-box}
+.btn:hover{color:#11111b}
+.btn.ghost{background:rgba(255,255,255,.06);color:var(--text2);border:1px solid var(--line);box-shadow:none}
+.btn.soft{background:rgba(203,166,247,.14);color:var(--mauve);border:1px solid rgba(203,166,247,.42);box-shadow:none}
+.pill{display:inline-flex;align-items:center;padding:7px 14px;border-radius:999px;font-size:12.5px;font-weight:700;background:rgba(17,17,27,.6);border:1px solid var(--line);color:var(--muted);font-family:inherit;cursor:pointer;min-height:34px}
+.pill.on{background:var(--grad);border-color:transparent;color:#11111b}
+.starbtn{position:absolute;top:8px;right:8px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(11,10,20,.82);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:19px}
+.sw{width:64px;height:36px;border-radius:999px;border:0;position:relative;cursor:pointer;flex-shrink:0}
+.sw i{position:absolute;top:4px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+</style>
+</helmet>
+<div style="width: 1024px; height: 1250px; overflow: hidden; display: flex; flex-direction: column">
+  <header class="topnav">
+    <div class="logo" role="img" aria-label="ClassLab"></div><span class="brand">ClassLab</span>
+    <nav aria-label="Main" style="flex: 1; display: flex; justify-content: center; gap: 4px">
+      <a class="np" href="#">Projects</a><a class="np" href="#">Library</a><a class="np" href="#">Concepts<span class="badge">107</span></a><a class="np on" href="#" aria-current="page">Portfolio</a>
+    </nav>
+    <div style="display: flex; align-items: center; gap: 8px">
+      <div class="av" role="img" aria-label="Your avatar" style="width: 32px; height: 32px; border-radius: 50%"></div>
+      <div style="display: flex; flex-direction: column; line-height: 1.1"><span style="font-size: 13px; font-weight: 700; color: #4c4f69">aarav</span><span style="font-size: 10px; color: #8c8fa1">#9554</span></div>
+    </div>
+  </header>
+
+  <main class="pd" style="flex: 1; padding: 24px 28px 40px">
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px">
+      <div style="display: flex; align-items: center; gap: 14px">
+        <div class="av" role="img" aria-label="Your avatar" style="width: 60px; height: 60px; border-radius: 50%; border: 3px solid #fff"></div>
+        <div>
+          <h2 style="margin: 0; font-size: 26px; font-weight: 800; color: #e9e7f5">My wall</h2>
+          <div style="font-size: 13px; color: #a6adc8; margin-top: 3px">Things I made. My teacher checks them before they go up.</div>
+        </div>
+      </div>
+      <a class="btn ghost" href="Main3.dc.html">👀 See it like a visitor</a>
+    </div>
+
+    <section aria-labelledby="vis-h" class="tchbar" style="margin-top: 16px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; align-items: center; gap: 16px">
+        <div style="flex: 1; display: flex; flex-direction: column; gap: 4px">
+          <h3 id="vis-h" style="margin: 0; font-size: 15px; font-weight: 800; color: #e9e7f5">Who can see my wall?</h3>
+          <span class="{{statusCls}}" style="align-self: flex-start">{{statusText}}</span>
+        </div>
+        <button type="button" class="sw" role="switch" aria-checked="{{ariaOn}}" aria-labelledby="vis-h" onClick="{{toggle}}" style="background: {{trackBg}}"><i style="left: {{knobLeft}}"></i></button>
+      </div>
+      <sc-if value="{{showAsk}}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; background: rgba(249,226,175,.08); border: 1px solid rgba(249,226,175,.3)">
+          <span style="font-size: 22px" aria-hidden="true">👨‍👩‍👧</span>
+          <span style="flex: 1; font-size: 13px; color: #f9e2af; line-height: 1.45"><b>A grown-up needs to say yes.</b> We sent your parent a message. Your wall stays private until they agree.</span>
+          <a class="btn soft" href="Parent3.dc.html">What they see →</a>
+        </div>
+      </sc-if>
+      <sc-if value="{{isPublic}}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+          <span style="font-size: 12px; font-weight: 700; color: #7f849c">My link</span>
+          <code style="padding: 8px 12px; border-radius: 10px; background: rgba(11,10,20,.78); border: 1px solid #2a2a3e; color: #cdd6f4; font-size: 13px">classlab.app/p/brave-otter-17</code>
+          <button type="button" class="btn ghost">🔗 Copy link</button>
+          <button type="button" class="btn ghost">▦ Show QR code</button>
+        </div>
+      </sc-if>
+      <div style="display: flex; align-items: center; gap: 10px; padding-top: 10px; border-top: 1px solid #2a2a3e; flex-wrap: wrap">
+        <span style="font-size: 12px; font-weight: 700; color: #7f849c">My wall name</span>
+        <span style="font-size: 14px; font-weight: 800; color: #e9e7f5">Brave Otter</span>
+        <a class="btn ghost" href="NamePick3.dc.html">🎲 Pick a new one</a>
+      </div>
+    </section>
+
+    <div class="seclabel" style="flex-wrap: wrap">
+      <span class="t">My things</span><span class="h">Tap ⭐ for my favourite. It goes at the top.</span>
+      <span style="flex: 1"></span>
+      <div style="display: flex; gap: 8px">
+        <sc-for list="{{filters}}" as="f" hint-placeholder-count="4"><button type="button" class="{{f.cls}}" onClick="{{f.pick}}">{{f.label}}</button></sc-for>
+      </div>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
+      <sc-for list="{{things}}" as="t" hint-placeholder-count="6">
+        <article class="tile">
+          <div class="out" role="img" aria-label="{{t.alt}}">
+            <sc-if value="{{t.isRun}}" hint-placeholder-val="{{ false }}">
+              <img src="/_blob/57731618c06d742ddb1ca354cf0e58b9" alt="" style="filter: brightness(.55)">
+              <svg viewBox="0 0 320 200" preserveAspectRatio="none" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%"><polyline points="40,165 40,120 110,120 110,70 190,70 190,40 270,40" fill="none" stroke="#FF5FA2" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 12"></polyline><circle cx="40" cy="165" r="9" fill="#cba6f7"></circle><circle cx="270" cy="40" r="12" fill="#f9e2af"></circle></svg>
+              <span class="answer"><span>11 blocks</span></span>
+            </sc-if>
+            <sc-if value="{{t.isDoodle}}" hint-placeholder-val="{{ false }}">
+              <div class="doodles">
+                <div class="dz"><svg width="48" height="38" viewBox="0 0 70 54" aria-hidden="true"><path d="M14 44c-4-14 4-26 21-26s25 12 21 26M22 20l-6-12 12 7M48 20l6-12-12 7M28 30h2M40 30h2M32 37q3 3 6 0" fill="none" stroke="#2b2d42" stroke-width="2.6" stroke-linecap="round"></path></svg><b class="ok">cat ✓</b></div>
+                <div class="dz"><svg width="48" height="38" viewBox="0 0 70 54" aria-hidden="true"><path d="M14 44c-2-14 6-24 21-24s23 10 21 24M16 22c-6 2-8 12-4 16M54 22c6 2 8 12 4 16M28 32h2M40 32h2M33 39h4" fill="none" stroke="#2b2d42" stroke-width="2.6" stroke-linecap="round"></path></svg><b class="ok">dog ✓</b></div>
+                <div class="dz"><svg width="48" height="38" viewBox="0 0 70 54" aria-hidden="true"><path d="M12 30l23 18 23-18M12 30l6-20 10 10M58 30l-6-20-10 10M18 10l17 12 17-12M30 32h2M38 32h2" fill="none" stroke="#2b2d42" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg><b class="no">fox?</b></div>
+                <div class="dz"><svg width="48" height="38" viewBox="0 0 70 54" aria-hidden="true"><path d="M10 34c8-18 42-18 50 0M14 34c0 8 42 8 42 0M22 26l-4-10M48 26l4-10M30 28h2M38 28h2" fill="none" stroke="#2b2d42" stroke-width="2.6" stroke-linecap="round"></path></svg><b class="ok">cat ✓</b></div>
+              </div>
+            </sc-if>
+            <sc-if value="{{t.isPic}}" hint-placeholder-val="{{ true }}">
+              <img src="{{t.img}}" alt="">
+              <span class="answer"><sc-for list="{{t.answer}}" as="a" hint-placeholder-count="2"><span>{{a}}</span></sc-for></span>
+            </sc-if>
+            <sc-if value="{{t.onWall}}" hint-placeholder-val="{{ false }}">
+              <button type="button" class="starbtn" aria-label="{{t.starLabel}}" aria-pressed="{{t.pressed}}" onClick="{{t.star}}" style="opacity: {{t.starOpacity}}">⭐</button>
+            </sc-if>
+          </div>
+          <div class="body">
+            <span class="{{t.spill}}" style="align-self: flex-start">{{t.status}}</span>
+            <span style="font-size: 15px; font-weight: 800; color: #fff; line-height: 1.2">{{t.title}}</span>
+            <sc-if value="{{t.line}}" hint-placeholder-val="{{ true }}"><span style="font-size: 12.5px; color: #a6adc8; line-height: 1.4">“{{t.line}}”</span></sc-if>
+            <sc-if value="{{t.isBack}}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto">
+                <a class="btn" href="Note3.dc.html">💬 Read my note</a>
+                <a class="btn ghost" href="NewTry3.dc.html">2 tries left</a>
+              </div>
+            </sc-if>
+            <sc-if value="{{t.isDraft}}" hint-placeholder-val="{{ false }}">
+              <a class="btn" href="Submit3.dc.html" style="align-self: flex-start; margin-top: auto">Send to my teacher</a>
+            </sc-if>
+          </div>
+        </article>
+      </sc-for>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"visibilityModel":{"editor":"enum","options":["A · child switch (P-12 as decided)","B · grown-up confirms going public"],"default":"B · grown-up confirms going public"},"$preview":{"width":1024,"height":1250}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { vis: 'private', fav: 'comic', filter: 'All' }; }
+  renderVals() {
+    const model = this.props.visibilityModel ?? 'B · grown-up confirms going public';
+    const needsAdult = model.indexOf('B') === 0;
+    const vis = this.state.vis, on = vis !== 'private', isPublic = vis === 'public';
+    const META = {
+      wall: { status: 'On my wall', spill: 'spill done', group: 'On my wall' },
+      waiting: { status: 'With my teacher', spill: 'spill prog', group: 'With teacher' },
+      back: { status: 'My teacher sent a note', spill: 'spill here', group: 'Notes' },
+      draft: { status: 'Not sent yet', spill: 'spill', group: 'Not sent' }
+    };
+    const mk = (id, title, kind, state, extra) => {
+      const fav = this.state.fav === id;
+      return { id, title, ...META[state], ...extra, isRun: kind === 'run', isDoodle: kind === 'doodle', isPic: kind === 'pic',
+        answer: (extra && extra.answer) || [], onWall: state === 'wall', isBack: state === 'back', isDraft: state === 'draft',
+        line: (extra && extra.line) || '', alt: (extra && extra.alt) || title,
+        pressed: fav ? 'true' : 'false', starOpacity: fav ? '1' : '0.4',
+        starLabel: fav ? title + ' is my favourite' : 'Make ' + title + ' my favourite',
+        star: () => this.setState({ fav: id }) };
+    };
+    const all = [
+      mk('comic', 'Captain Nova saves the cat', 'pic', 'wall', { img: '/_blob/f58eb712a726807757ad29cab9603fca', line: 'My hero is super fast and she saves cats.', alt: 'My comic' }),
+      mk('robo', 'Robo gets home', 'run', 'wall', { line: 'I made Robo fly home with a loop.', alt: 'My route' }),
+      mk('doodle', 'My drawing helper', 'doodle', 'wall', { line: 'It mixes up foxes!', alt: 'My drawings' }),
+      mk('tower', 'My tower crew', 'pic', 'waiting', { img: '/_blob/8c370fb000eea3284b6e95406194853a', answer: ['243'], line: 'Ten floors make one tower.', alt: 'My tower' }),
+      mk('candy', 'Candy box machine', 'pic', 'back', { img: '/_blob/6a9ab85c675c9432337e3a43f41e2c41', answer: ['3+7', '4+6'], alt: 'My boxes' }),
+      mk('bridge', 'The wobbly bridge', 'pic', 'draft', { img: '/_blob/a24a961b14829ca7df73d8deca6acdaf', answer: ['½', '¼', '¼'], alt: 'My bridge' })
+    ];
+    const f = this.state.filter;
+    const status = isPublic ? { text: 'Anyone with my link', cls: 'spill done' } : vis === 'asking' ? { text: 'Waiting for a grown-up', cls: 'spill prog' } : { text: 'Only me and my teacher', cls: 'spill' };
+    return {
+      isPublic, showAsk: vis === 'asking', statusText: status.text, statusCls: status.cls,
+      ariaOn: on ? 'true' : 'false',
+      trackBg: isPublic ? 'linear-gradient(135deg,#40a02b,#a6e3a1)' : vis === 'asking' ? '#df8e1d' : '#45475a',
+      knobLeft: on ? '32px' : '4px',
+      toggle: () => { if (on) return this.setState({ vis: 'private' }); this.setState({ vis: needsAdult ? 'asking' : 'public' }); },
+      filters: ['All', 'On my wall', 'With teacher', 'Notes'].map((label) => ({ label, cls: label === f ? 'pill on' : 'pill', pick: () => this.setState({ filter: label }) })),
+      things: all.filter((t) => f === 'All' || t.group === f)
+    };
+  }
+}
+</script>
+</body>
+</html>

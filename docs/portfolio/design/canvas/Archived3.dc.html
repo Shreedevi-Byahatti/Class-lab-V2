@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Class has ended</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.pd{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#e9e7f5;-webkit-font-smoothing:antialiased;
+  background:radial-gradient(900px 440px at 84% -12%,rgba(136,57,239,.30),transparent 60%),radial-gradient(800px 400px at 4% 2%,rgba(255,45,135,.14),transparent 55%),linear-gradient(180deg,rgba(11,10,20,.30) 0%,rgba(11,10,20,.55) 52%,rgba(8,7,14,.82) 100%),url(/_blob/1ae4ded816e69fcb0d0dc86969213a0c) center bottom/cover no-repeat,linear-gradient(180deg,#12101f 0%,#0b0a14 58%,#08070e 100%)}
+.topnav{height:56px;background:#fff;border-bottom:1px solid #ece9f4;display:flex;align-items:center;gap:8px;padding:0 12px;font-family:Inter,"Helvetica Neue",Helvetica,Arial,sans-serif}
+.logo{width:36px;height:36px;border-radius:8px;background:url(/_blob/1d82829020c2044b5f4dac93a282b354) center/cover}
+.brand{font-weight:800;font-size:16px;letter-spacing:-.02em;background:linear-gradient(135deg,#8839ef,#FF2D87);-webkit-background-clip:text;background-clip:text;color:transparent}
+.np{padding:7px 14px;border-radius:999px;font-size:14px;font-weight:700;color:#11111b;background:linear-gradient(135deg,#cba6f7 0%,#FF2D87 100%);text-decoration:none}
+.av{background-image:url(/_blob/3ff3beda91085f96d04d42d88c207ad6);background-size:300% 300%;background-position:0% 50%;background-repeat:no-repeat}
+.tile{border-radius:15px;overflow:hidden;background:rgba(22,20,36,.6);border:1px solid #2a2a3e;display:flex;flex-direction:column}
+.tile .im{position:relative;aspect-ratio:16/10;background:#15141f}
+.tile .im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;font-size:13px;font-weight:800;background:rgba(255,255,255,.06);color:#cdd6f4;border:1px solid #2a2a3e;text-decoration:none;min-height:42px;box-sizing:border-box}
+</style>
+</helmet>
+<div style="width: 1024px; height: 768px; overflow: hidden; display: flex; flex-direction: column">
+  <header class="topnav">
+    <div class="logo" role="img" aria-label="ClassLab"></div><span class="brand">ClassLab</span>
+    <nav aria-label="Main" style="flex: 1; display: flex; justify-content: center"><a class="np" href="#" aria-current="page">My wall</a></nav>
+  </header>
+  <main class="pd" style="flex: 1; padding: 26px 32px; display: flex; flex-direction: column; gap: 18px">
+    <section style="display: flex; align-items: center; gap: 16px; padding: 16px 18px; border-radius: 16px; background: rgba(20,18,34,.72); border: 1px solid rgba(249,226,175,.35)">
+      <span style="font-size: 30px" aria-hidden="true">🎓</span>
+      <div style="flex: 1">
+        <h1 style="margin: 0; font-size: 19px; font-weight: 800; color: #fff">Grade 2 Blue has finished. Your wall is still here!</h1>
+        <p style="margin: 4px 0 0; font-size: 13px; color: #a6adc8">You can look at everything you made. To make new things, ask your new teacher for a new link.</p>
+      </div>
+    </section>
+    <div style="display: flex; align-items: center; gap: 12px">
+      <div class="av" role="img" aria-label="Your avatar" style="width: 48px; height: 48px; border-radius: 50%; border: 2px solid #fff"></div>
+      <span style="font-size: 20px; font-weight: 800">Brave Otter's wall</span>
+      <span style="flex: 1"></span>
+      <a class="btn" href="Main3.dc.html">👀 See it like a visitor</a>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
+      <div class="tile"><div class="im"><img src="/_blob/f58eb712a726807757ad29cab9603fca" alt="My comic"></div><span style="padding: 11px 13px; font-size: 14px; font-weight: 800">Captain Nova saves the cat</span></div>
+      <div class="tile"><div class="im"><img src="/_blob/a24a961b14829ca7df73d8deca6acdaf" alt="My bridge"></div><span style="padding: 11px 13px; font-size: 14px; font-weight: 800">The wobbly bridge</span></div>
+      <div class="tile"><div class="im"><img src="/_blob/6a9ab85c675c9432337e3a43f41e2c41" alt="My boxes"></div><span style="padding: 11px 13px; font-size: 14px; font-weight: 800">Candy box machine</span></div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1024,"height":768}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Parent: say yes to sharing</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#cba6f7}a:hover{color:#e2ccff}
+.pd{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#e9e7f5;-webkit-font-smoothing:antialiased;
+  background:radial-gradient(600px 400px at 84% -8%,rgba(136,57,239,.30),transparent 60%),radial-gradient(500px 360px at 4% 2%,rgba(255,45,135,.14),transparent 55%),linear-gradient(180deg,#12101f 0%,#0b0a14 58%,#08070e 100%)}
+.nav{height:52px;background:#fff;border-bottom:1px solid #ece9f4;display:flex;align-items:center;gap:8px;padding:0 14px;box-shadow:0 6px 22px rgba(0,0,0,.32)}
+.brand{font-weight:800;font-size:16px;letter-spacing:-.02em;background:linear-gradient(135deg,#8839ef,#FF2D87);-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo{width:32px;height:32px;border-radius:8px;background:url(/_blob/1d82829020c2044b5f4dac93a282b354) center/cover}
+.av{background-image:url(/_blob/3ff3beda91085f96d04d42d88c207ad6);background-size:300% 300%;background-position:0% 50%;background-repeat:no-repeat}
+.glass{border-radius:18px;background:rgba(20,18,34,.72);border:1px solid #2a2a3e;box-shadow:0 14px 34px rgba(0,0,0,.45)}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border:0;border-radius:999px;font-size:16px;font-weight:800;color:#11111b;background:linear-gradient(135deg,#FF2D87,#f9e2af);box-shadow:0 10px 24px rgba(255,45,135,.35);font-family:inherit;cursor:pointer;text-decoration:none}
+.btn.ghost{background:rgba(255,255,255,.06);color:#cdd6f4;border:1px solid #2a2a3e;box-shadow:none;font-size:15px;min-height:48px}
+.th{position:relative;aspect-ratio:16/10;border-radius:10px;overflow:hidden;background:#15141f}
+.th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+</style>
+</helmet>
+<div class="pd" style="width: 390px; height: 844px; overflow: hidden; display: flex; flex-direction: column">
+  <header class="nav"><div class="logo" role="img" aria-label="ClassLab"></div><span class="brand">ClassLab</span><span style="flex: 1"></span><span style="font-size: 12px; font-weight: 700; color: #5f6470">For grown-ups</span></header>
+  <main style="flex: 1; padding: 22px 16px; display: flex; flex-direction: column; gap: 16px">
+    <sc-if value="{{asking}}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-direction: column; gap: 16px">
+        <div style="display: flex; align-items: center; gap: 12px">
+          <div class="av" role="img" aria-label="Your child's avatar" style="width: 56px; height: 56px; border-radius: 50%; border: 3px solid #fff; flex-shrink: 0"></div>
+          <h1 style="margin: 0; font-size: 21px; font-weight: 800; line-height: 1.25; color: #fff">Your child wants to share their ClassLab wall</h1>
+        </div>
+        <section class="glass" style="padding: 12px; display: flex; flex-direction: column; gap: 10px">
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+            <div class="th"><img src="/_blob/f58eb712a726807757ad29cab9603fca" alt="A comic"></div>
+            <div class="th"><img src="/_blob/a24a961b14829ca7df73d8deca6acdaf" alt="A bridge"></div>
+            <div class="th"><img src="/_blob/6a9ab85c675c9432337e3a43f41e2c41" alt="Candy boxes"></div>
+          </div>
+          <a href="Main3.dc.html" style="font-size: 13px; font-weight: 700; text-align: center">See the wall first →</a>
+        </section>
+        <section class="glass" style="padding: 16px 18px">
+          <h2 style="margin: 0 0 10px; font-size: 14px; font-weight: 800; color: #fff">If you say yes</h2>
+          <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 9px; font-size: 14px; line-height: 1.4; color: #cdd6f4">
+            <li style="display: flex; gap: 10px"><span style="color: #a6e3a1; font-weight: 900">✓</span><span>Anyone you send the link to can see it.</span></li>
+            <li style="display: flex; gap: 10px"><span style="color: #a6e3a1; font-weight: 900">✓</span><span>It shows the wall name <b>Brave Otter</b>, never your child's real name or school.</span></li>
+            <li style="display: flex; gap: 10px"><span style="color: #a6e3a1; font-weight: 900">✓</span><span>Only work the teacher approved appears. No comments, no likes.</span></li>
+            <li style="display: flex; gap: 10px"><span style="color: #a6e3a1; font-weight: 900">✓</span><span>It is not on Google, and you can turn it off at any time.</span></li>
+          </ul>
+        </section>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <button type="button" class="btn" onClick="{{yes}}">Yes, let them share</button>
+          <button type="button" class="btn ghost">Not now</button>
+        </div>
+      </div>
+    </sc-if>
+    <sc-if value="{{done}}" hint-placeholder-val="{{ false }}">
+      <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center">
+        <div aria-hidden="true" style="width: 84px; height: 84px; border-radius: 28px; background: linear-gradient(135deg,#40a02b,#a6e3a1); display: flex; align-items: center; justify-content: center; font-size: 40px">✓</div>
+        <h1 style="margin: 0; font-size: 24px; font-weight: 800; color: #fff">Thank you! The wall is shared.</h1>
+        <p style="margin: 0; font-size: 15px; line-height: 1.5; color: #a6adc8">Here is the link to send to family:</p>
+        <code style="padding: 10px 14px; border-radius: 10px; background: rgba(11,10,20,.8); border: 1px solid #2a2a3e; color: #cdd6f4; font-size: 14px">classlab.app/p/brave-otter-17</code>
+        <button type="button" class="btn">Share on WhatsApp</button>
+        <button type="button" class="btn ghost" onClick="{{undo}}">Turn sharing off</button>
+      </div>
+    </sc-if>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { done: false }; }
+  renderVals() {
+    return { asking: !this.state.done, done: this.state.done, yes: () => this.setState({ done: true }), undo: () => this.setState({ done: false }) };
+  }
+}
+</script>
+</body>
+</html>

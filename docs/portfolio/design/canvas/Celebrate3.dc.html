@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>My teacher said yes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#8839ef}a:hover{color:#6d28d9}
+.app{font-family:Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;color:#4c4f69}
+.hero-text{background:linear-gradient(135deg,#8839ef 0%,#FF2D87 60%,#f5c518 110%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;font-weight:800}
+.av{background-image:url(/_blob/3ff3beda91085f96d04d42d88c207ad6);background-size:300% 300%;background-position:0% 50%;background-repeat:no-repeat}
+.frame{border-radius:24px;padding:3px;background:linear-gradient(180deg,#FF2D87 0%,#8839ef 50%,#f5c518 100%);box-shadow:0 24px 64px rgba(0,0,0,.6),0 0 80px rgba(255,45,135,.4)}
+.cta{display:flex;align-items:center;justify-content:center;width:100%;padding:12px 16px;border:0;border-radius:999px;font-size:15px;font-weight:800;color:#11111b;background:linear-gradient(135deg,#FF2D87,#f5c518);font-family:inherit;cursor:pointer;min-height:50px;text-decoration:none;box-sizing:border-box}
+.ghost{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;border-radius:999px;border:1px solid #ccd0da;background:#fff;color:#4c4f69;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.stage{position:relative;overflow:hidden;border-radius:16px;border:2px solid #ccd0da;background:#15141f}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ribbon{position:absolute;top:10px;left:-6px;padding:5px 12px 5px 14px;border-radius:0 999px 999px 0;background:linear-gradient(135deg,#FF2D87,#f5c518);color:#11111b;font-size:11px;font-weight:900;box-shadow:0 4px 10px rgba(0,0,0,.35)}
+.conf{position:absolute;width:10px;height:16px;border-radius:3px}
+</style>
+</helmet>
+<div class="app" style="width: 1024px; height: 768px; position: relative; overflow: hidden; background: #eff1f5">
+  <div style="position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(255,45,135,0.3) 0%, rgba(17,17,27,0.96) 70%)"></div>
+  <span class="conf" aria-hidden="true" style="left: 220px; top: 120px; background: #FF2D87; transform: rotate(20deg)"></span>
+  <span class="conf" aria-hidden="true" style="left: 280px; top: 520px; background: #f5c518; transform: rotate(-30deg)"></span>
+  <span class="conf" aria-hidden="true" style="left: 760px; top: 150px; background: #cba6f7; transform: rotate(45deg)"></span>
+  <span class="conf" aria-hidden="true" style="left: 800px; top: 560px; background: #89dceb; transform: rotate(-10deg)"></span>
+  <span class="conf" aria-hidden="true" style="left: 160px; top: 340px; background: #a6e3a1; transform: rotate(60deg)"></span>
+  <span class="conf" aria-hidden="true" style="left: 850px; top: 360px; background: #FF2D87; transform: rotate(-50deg)"></span>
+
+  <div role="dialog" aria-modal="true" aria-labelledby="yes-h" class="frame" style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 400px">
+    <div style="border-radius: 22px; padding: 22px 24px; background: #eff1f5; display: flex; flex-direction: column; gap: 14px; text-align: center">
+      <div>
+        <div style="font-size: 12px; text-transform: uppercase; letter-spacing: .2em; font-weight: 800; color: #FF2D87">Ms. Rao said yes</div>
+        <h1 id="yes-h" class="hero-text" style="margin: 4px 0 0; font-size: 30px">It's on your wall!</h1>
+      </div>
+      <div class="stage" role="img" aria-label="Your comic, now on your wall" style="height: 170px">
+        <img src="/_blob/f58eb712a726807757ad29cab9603fca" alt="">
+        <span class="ribbon">⭐ Teacher's pick</span>
+      </div>
+      <div style="border-radius: 12px; background: #fff4d6; border: 1px solid #f3d98a; padding: 12px 14px; text-align: left; display: flex; gap: 10px; align-items: flex-start">
+        <span style="font-size: 14px; line-height: 1.45; color: #6b4a00"><b>Ms. Rao:</b> “Four panels, and the story makes sense. Brilliant work.”</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <a class="cta" href="MyWall3.dc.html">See my wall 🎉</a>
+        <button type="button" class="ghost">⭐ Make it a favourite</button>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1024,"height":768}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

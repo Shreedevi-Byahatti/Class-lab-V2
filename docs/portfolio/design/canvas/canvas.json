@@ -1,0 +1,353 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-10-22T10:00:00Z"
+  },
+  "title": "ClassLab Portfolio Design",
+  "launch": {
+    "view": "canvas",
+    "page": "proto"
+  },
+  "pages": [
+    {
+      "id": "proto",
+      "name": "Prototype (play it)"
+    },
+    {
+      "id": "pass3",
+      "name": "Pass 3 (newest)"
+    },
+    {
+      "id": "pass2",
+      "name": "Pass 2 (current)"
+    },
+    {
+      "id": "directions",
+      "name": "Directions to pick from"
+    }
+  ],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1280,
+      "h": 1960,
+      "title": "1 \u00b7 Public profile (desktop)",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "pass2"
+    },
+    "Phone.dc.html": {
+      "x": 1360,
+      "y": 0,
+      "w": 390,
+      "h": 1960,
+      "title": "2 \u00b7 Public profile (phone, shared on WhatsApp)",
+      "page": "pass2"
+    },
+    "Piece.dc.html": {
+      "x": 1830,
+      "y": 0,
+      "w": 1280,
+      "h": 1500,
+      "title": "3 \u00b7 One piece",
+      "expand": "fill",
+      "page": "pass2"
+    },
+    "Submit.dc.html": {
+      "x": 0,
+      "y": 2400,
+      "w": 1024,
+      "h": 768,
+      "title": "4 \u00b7 Child: send to my teacher (iPad)",
+      "is_interactive": true,
+      "page": "pass2"
+    },
+    "MyWall.dc.html": {
+      "x": 1104,
+      "y": 2400,
+      "w": 1024,
+      "h": 1180,
+      "title": "5 \u00b7 Child: my wall + who can see it (iPad)",
+      "is_interactive": true,
+      "page": "pass2"
+    },
+    "Review.dc.html": {
+      "x": 2208,
+      "y": 2400,
+      "w": 1280,
+      "h": 900,
+      "title": "6 \u00b7 Teacher: review queue",
+      "is_interactive": true,
+      "page": "pass2"
+    },
+    "DirA-Exhibition.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 1500,
+      "title": "A \u00b7 Gallery opening (parents' page)",
+      "page": "directions"
+    },
+    "DirB-Collection.dc.html": {
+      "x": 470,
+      "y": 0,
+      "w": 390,
+      "h": 1500,
+      "title": "B \u00b7 Card collection (child's page)",
+      "page": "directions"
+    },
+    "DirC-Sketchbook.dc.html": {
+      "x": 940,
+      "y": 0,
+      "w": 390,
+      "h": 1500,
+      "title": "C \u00b7 Maker's sketchbook",
+      "page": "directions"
+    },
+    "Main3.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1280,
+      "h": 1800,
+      "title": "P1 \u00b7 Public wall (desktop)",
+      "page": "pass3",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Phone3.dc.html": {
+      "x": 1360,
+      "y": 0,
+      "w": 390,
+      "h": 2140,
+      "title": "P2 \u00b7 Public wall (phone)",
+      "page": "pass3"
+    },
+    "Piece3.dc.html": {
+      "x": 1830,
+      "y": 0,
+      "w": 1280,
+      "h": 1400,
+      "title": "P3 \u00b7 One piece (desktop)",
+      "page": "pass3",
+      "expand": "fill"
+    },
+    "PiecePhone3.dc.html": {
+      "x": 3190,
+      "y": 0,
+      "w": 390,
+      "h": 1260,
+      "title": "P4 \u00b7 One piece (phone)",
+      "page": "pass3"
+    },
+    "Private3.dc.html": {
+      "x": 3660,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "P5 \u00b7 Link opened while wall is private",
+      "page": "pass3"
+    },
+    "LinkCard3.dc.html": {
+      "x": 4130,
+      "y": 0,
+      "w": 1200,
+      "h": 630,
+      "title": "P6 \u00b7 WhatsApp link preview image",
+      "page": "pass3"
+    },
+    "Submit3.dc.html": {
+      "x": 0,
+      "y": 2600,
+      "w": 1024,
+      "h": 768,
+      "title": "C1 \u00b7 Send to my teacher (end of lesson)",
+      "page": "pass3",
+      "is_interactive": true
+    },
+    "Celebrate3.dc.html": {
+      "x": 1104,
+      "y": 2600,
+      "w": 1024,
+      "h": 768,
+      "title": "C2 \u00b7 My teacher said yes!",
+      "page": "pass3"
+    },
+    "MyWall3.dc.html": {
+      "x": 2208,
+      "y": 2600,
+      "w": 1024,
+      "h": 1250,
+      "title": "C3 \u00b7 My wall (statuses, favourites, who can see it)",
+      "page": "pass3",
+      "is_interactive": true
+    },
+    "Note3.dc.html": {
+      "x": 3312,
+      "y": 2600,
+      "w": 1024,
+      "h": 768,
+      "title": "C4 \u00b7 My teacher sent a note",
+      "page": "pass3"
+    },
+    "NewTry3.dc.html": {
+      "x": 4416,
+      "y": 2600,
+      "w": 1024,
+      "h": 768,
+      "title": "C5 \u00b7 Start a new try (limited)",
+      "page": "pass3"
+    },
+    "NamePick3.dc.html": {
+      "x": 5520,
+      "y": 2600,
+      "w": 1024,
+      "h": 768,
+      "title": "C6 \u00b7 Pick my wall name",
+      "page": "pass3",
+      "is_interactive": true
+    },
+    "Empty3.dc.html": {
+      "x": 6624,
+      "y": 2600,
+      "w": 1024,
+      "h": 768,
+      "title": "C7 \u00b7 Empty wall (nothing yet)",
+      "page": "pass3"
+    },
+    "Archived3.dc.html": {
+      "x": 7728,
+      "y": 2600,
+      "w": 1024,
+      "h": 768,
+      "title": "C8 \u00b7 Class has ended (read-only)",
+      "page": "pass3"
+    },
+    "Review3.dc.html": {
+      "x": 0,
+      "y": 4250,
+      "w": 1280,
+      "h": 900,
+      "title": "G1 \u00b7 Teacher: work to check",
+      "page": "pass3",
+      "is_interactive": true
+    },
+    "OnWalls3.dc.html": {
+      "x": 1360,
+      "y": 4250,
+      "w": 1280,
+      "h": 900,
+      "title": "G2 \u00b7 Teacher: on walls (unpublish)",
+      "page": "pass3"
+    },
+    "Rooms3.dc.html": {
+      "x": 2720,
+      "y": 4250,
+      "w": 1280,
+      "h": 700,
+      "title": "G3 \u00b7 Teacher: classroom card, honest count",
+      "page": "pass3"
+    },
+    "Parent3.dc.html": {
+      "x": 4080,
+      "y": 4250,
+      "w": 390,
+      "h": 844,
+      "title": "G4 \u00b7 Parent: say yes to sharing (if option B)",
+      "page": "pass3",
+      "is_interactive": true
+    },
+    "Proto.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Portfolio prototype \u00b7 press Play, then switch roles",
+      "page": "proto",
+      "expand": "fill",
+      "is_interactive": true
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Phone.dc.html",
+    "Piece.dc.html",
+    "Submit.dc.html",
+    "MyWall.dc.html",
+    "Review.dc.html",
+    "DirA-Exhibition.dc.html",
+    "DirB-Collection.dc.html",
+    "DirC-Sketchbook.dc.html",
+    "Main3.dc.html",
+    "Phone3.dc.html",
+    "Piece3.dc.html",
+    "PiecePhone3.dc.html",
+    "Private3.dc.html",
+    "LinkCard3.dc.html",
+    "Submit3.dc.html",
+    "Celebrate3.dc.html",
+    "MyWall3.dc.html",
+    "Note3.dc.html",
+    "NewTry3.dc.html",
+    "NamePick3.dc.html",
+    "Empty3.dc.html",
+    "Archived3.dc.html",
+    "Review3.dc.html",
+    "OnWalls3.dc.html",
+    "Rooms3.dc.html",
+    "Parent3.dc.html",
+    "Proto.dc.html"
+  ],
+  "notes": {
+    "rowPublic": {
+      "x": 0,
+      "y": -300,
+      "text": "Public: anyone with the link",
+      "kind": "title1",
+      "maxW": 3110,
+      "page": "pass2"
+    },
+    "rowInside": {
+      "x": 0,
+      "y": 2100,
+      "text": "Inside ClassLab: child and teacher",
+      "kind": "title1",
+      "maxW": 3488,
+      "page": "pass2"
+    },
+    "rowDirections": {
+      "x": 0,
+      "y": -300,
+      "text": "Three directions (phone first)",
+      "kind": "title1",
+      "maxW": 1330,
+      "page": "directions"
+    },
+    "p3Public": {
+      "x": 0,
+      "y": -300,
+      "text": "Public: anyone with the link",
+      "kind": "title1",
+      "maxW": 5330,
+      "page": "pass3"
+    },
+    "p3Child": {
+      "x": 0,
+      "y": 2300,
+      "text": "The child, inside ClassLab",
+      "kind": "title1",
+      "maxW": 8000,
+      "page": "pass3"
+    },
+    "p3Grown": {
+      "x": 0,
+      "y": 3950,
+      "text": "Teacher and parent",
+      "kind": "title1",
+      "maxW": 4470,
+      "page": "pass3"
+    }
+  },
+  "designSystems": []
+}

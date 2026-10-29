@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Teacher: work to check</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#1e66f5}a:hover{color:#1550c7}
+.app{font-family:Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;color:#4c4f69;-webkit-font-smoothing:antialiased;background:#eff1f5}
+.topnav{height:56px;background:#fff;border-bottom:1px solid #ece9f4;display:flex;align-items:center;gap:8px;padding:0 12px}
+.logo{width:36px;height:36px;border-radius:8px;background:url(/_blob/1d82829020c2044b5f4dac93a282b354) center/cover;filter:drop-shadow(0 4px 12px rgba(203,166,247,.4))}
+.brand{font-weight:800;font-size:16px;letter-spacing:-.02em;background:linear-gradient(135deg,#8839ef,#FF2D87);-webkit-background-clip:text;background-clip:text;color:transparent}
+.np{padding:7px 14px;border-radius:999px;font-size:14px;font-weight:600;color:#6c6f85;text-decoration:none;white-space:nowrap}
+.np.on{font-weight:700;color:#11111b;background:linear-gradient(135deg,#cba6f7 0%,#FF2D87 100%);box-shadow:0 0 0 1px rgba(255,45,135,.3),0 4px 14px rgba(255,45,135,.25)}
+.badge{min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#FF2D87;color:#11111b;font-size:9px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;margin-left:4px}
+.lbl{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6c6f85}
+.card{background:#e6e9ef;border:1px solid #ccd0da;border-radius:8px}
+.seg{display:inline-flex;gap:4px;padding:4px;border-radius:12px;background:#e6e9ef;border:1px solid #ccd0da}
+.seg a{display:inline-flex;align-items:center;min-height:34px;padding:0 14px;border-radius:9px;color:#6c6f85;font-size:13px;font-weight:700;text-decoration:none}
+.seg a.on{background:#fff;color:#8839ef;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.cta{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 20px;border-radius:999px;border:0;font-family:inherit;font-size:14px;font-weight:700;color:#11111b;background:linear-gradient(135deg,#FF2D87,#f5c518);box-shadow:0 8px 22px rgba(255,45,135,.35);cursor:pointer;text-decoration:none}
+.outline{display:inline-flex;align-items:center;min-height:42px;padding:0 18px;border-radius:999px;border:1px solid #f5d0b0;background:#fff;color:#c2410c;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.input{width:100%;box-sizing:border-box;padding:9px 12px;border-radius:6px;font-size:14px;background:#dce0e8;border:1px solid #ccd0da;color:#4c4f69;font-family:inherit;min-height:40px}
+.input:focus{outline:none;border-color:#8839ef}
+.dot{width:6px;height:6px;border-radius:50%;display:inline-block}
+.av{background-image:url(/_blob/3ff3beda91085f96d04d42d88c207ad6);background-size:300% 300%;background-repeat:no-repeat}
+.prev{border-radius:8px;border:1px solid #ccd0da;background:#15141f;position:relative;overflow:hidden}
+.prev img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ans{position:absolute;left:10px;top:10px;display:flex;gap:5px}
+.ans span{padding:4px 9px;border-radius:8px;background:rgba(255,255,255,.94);color:#2b2d42;font-size:13px;font-weight:900}
+.run{position:absolute;left:10px;bottom:10px;padding:5px 12px;border-radius:999px;background:rgba(17,17,27,.85);color:#fff;font-size:12px;font-weight:700}
+.blk{padding:6px 10px;border-radius:5px;font-size:11.5px;font-weight:800;color:#fff}
+</style>
+</helmet>
+<div class="app" style="width: 1280px; height: 900px; overflow: hidden; display: flex; flex-direction: column">
+  <header class="topnav">
+    <div class="logo" role="img" aria-label="ClassLab"></div><span class="brand">ClassLab</span>
+    <nav aria-label="Main" style="flex: 1; display: flex; justify-content: center; gap: 4px">
+      <a class="np on" href="#" aria-current="page">Rooms</a><a class="np" href="#">Projects</a><a class="np" href="#">Library</a><a class="np" href="#">Concepts<span class="badge">107</span></a><a class="np" href="#">What's New<span class="badge">5</span></a><a class="np" href="#">Portfolio</a>
+    </nav>
+    <span style="font-size: 13px; font-weight: 700">Ms. Rao</span>
+  </header>
+  <main style="flex: 1; min-height: 0; width: 1072px; margin: 0 auto; padding: 28px 0; display: flex; flex-direction: column; gap: 16px">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <a href="#" style="font-size: 12.5px; text-decoration: none">← All rooms</a>
+        <h1 style="margin: 0; font-size: 26px; font-weight: 700">Grade 2 Blue</h1>
+        <span style="font-size: 13px; color: #6c6f85">Coding Fundamentals · 14 students</span>
+      </div>
+      <a class="cta" href="#">Enter room →</a>
+    </div>
+    <div class="seg" role="tablist" aria-label="Room views" style="align-self: flex-start">
+      <a href="#" role="tab" aria-selected="false">Live workspace</a>
+      <a href="Review3.dc.html" role="tab" aria-selected="true" class="on">Work to check · {{waitingCount}}</a>
+      <a href="OnWalls3.dc.html" role="tab" aria-selected="false">On walls</a>
+    </div>
+    <div style="flex: 1; min-height: 0; display: flex; gap: 24px">
+      <div style="width: 320px; flex-shrink: 0; display: flex; flex-direction: column; gap: 8px">
+        <span class="lbl">Sent to you</span>
+        <sc-for list="{{items}}" as="it" hint-placeholder-count="4">
+          <button type="button" class="card" onClick="{{it.select}}" aria-current="{{it.current}}" style="text-align: left; font-family: inherit; color: inherit; cursor: pointer; padding: 12px 14px; display: flex; gap: 12px; align-items: center; border-left: {{it.accent}}">
+            <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+              <span style="display: flex; justify-content: space-between"><span style="display: inline-flex; align-items: center; gap: 6px; font-size: 10.5px; font-weight: 700; letter-spacing: .06em; color: {{it.ink}}"><span class="dot" style="background: {{it.ink}}"></span>{{it.status}}</span><span style="font-size: 11px; color: #8c8fa1">{{it.when}}</span></span>
+              <span style="font-size: 15px; font-weight: 600">{{it.name}}</span>
+              <span style="font-size: 12px; color: #8c8fa1">{{it.lesson}} · try {{it.attempt}}</span>
+            </span>
+          </button>
+        </sc-for>
+      </div>
+      <section aria-label="Selected submission" style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+        <div style="display: flex; justify-content: space-between; align-items: center">
+          <span class="lbl">Submission</span>
+          <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: {{sel.wallInk}}"><span class="dot" style="background: {{sel.wallInk}}"></span>{{sel.wallText}}</span>
+        </div>
+        <div class="card" style="padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; flex: 1; min-height: 0">
+          <div style="display: flex; align-items: center; gap: 10px">
+            <div class="av" role="img" aria-label="Avatar" style="width: 36px; height: 36px; border-radius: 50%; background-position: {{sel.avPos}}"></div>
+            <span style="display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 600">{{sel.name}} <span style="font-size: 12px; font-weight: 400; color: #8c8fa1">shows as {{sel.handle}}</span></span><span style="font-size: 12px; color: #8c8fa1">{{sel.lesson}} · try {{sel.attempt}} · sent {{sel.when}}</span></span>
+          </div>
+          <div style="display: flex; gap: 12px; flex: 1; min-height: 0">
+            <div class="prev" role="img" aria-label="{{sel.alt}}" style="flex: 3">
+              <sc-if value="{{sel.isRun}}" hint-placeholder-val="{{ false }}">
+                <img src="/_blob/57731618c06d742ddb1ca354cf0e58b9" alt="" style="filter: brightness(.55)">
+                <svg viewBox="0 0 320 200" preserveAspectRatio="none" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%"><polyline points="40,165 40,120 110,120 110,70 190,70 190,40 270,40" fill="none" stroke="#FF5FA2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 11"></polyline><circle cx="40" cy="165" r="8" fill="#cba6f7"></circle><circle cx="270" cy="40" r="11" fill="#f9e2af"></circle></svg>
+              </sc-if>
+              <sc-if value="{{sel.isPic}}" hint-placeholder-val="{{ true }}"><img src="{{sel.img}}" alt=""></sc-if>
+              <span class="ans"><sc-for list="{{sel.answer}}" as="a" hint-placeholder-count="2"><span>{{a}}</span></sc-for></span>
+              <span class="run">▶ Run the exact version</span>
+            </div>
+            <div role="img" aria-label="Their blocks" style="flex: 2; border-radius: 8px; border: 1px solid #ccd0da; background: #f7f5fc; padding: 14px; display: flex; flex-direction: column; gap: 3px; align-items: flex-start">
+              <span class="lbl" style="margin-bottom: 6px">Their blocks</span>
+              <sc-for list="{{sel.blocks}}" as="b" hint-placeholder-count="4"><span class="blk" style="background: {{b.c}}; margin-left: {{b.in}}">{{b.t}}</span></sc-for>
+            </div>
+          </div>
+          <div style="padding: 10px 12px; border-radius: 6px; background: #fff; border: 1px solid #ccd0da; font-size: 14px">“{{sel.line}}”</div>
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <label for="t-note" style="font-size: 12.5px; font-weight: 600">Note for {{sel.name}} (shows on the wall if you approve, or tells them what to fix)</label>
+            <input id="t-note" class="input" type="text" placeholder="e.g. You found the loop on your own!">
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px">
+            <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; cursor: pointer"><input type="checkbox" style="width: 18px; height: 18px; accent-color: #8839ef">⭐ Mark as a teacher's pick</label>
+            <span style="flex: 1"></span>
+            <button type="button" class="outline" onClick="{{sendBack}}">Send back with a note</button>
+            <button type="button" class="cta" onClick="{{approve}}">Approve · put on wall</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { selected: 0, status: ['waiting', 'waiting', 'waiting', 'waiting'] }; }
+  renderVals() {
+    const B = (t, c, i) => ({ t, c, in: i ? '18px' : '0' });
+    const base = [
+      { name: 'Aarav', handle: 'Brave Otter', lesson: "Robo's Big Day Out", line: 'I made Robo fly home with a loop so he does not crash.', when: '10m ago', attempt: 2, wall: 'private', kind: 'run', answer: ['11 blocks', '1 loop'], avPos: '0% 50%', alt: 'Their route through the maze',
+        blocks: [B('when Run is pressed', '#d6a31a'), B('repeat 3 times', '#8839ef'), B('move forward', '#1e66f5', 1), B('turn right', '#1e66f5', 1), B('land the rocket', '#40a02b')] },
+      { name: 'Meera', handle: 'Sunny Koala', lesson: "Tiny's Candy Shop", line: 'Every box makes 10.', when: '25m ago', attempt: 1, wall: 'public', kind: 'pic', img: '/_blob/6a9ab85c675c9432337e3a43f41e2c41', answer: ['3+7', '4+6', '5+5'], avPos: '50% 50%', alt: 'Their candy boxes',
+        blocks: [B('when box is full', '#d6a31a'), B('put 3 sweets', '#1e66f5'), B('put 7 sweets', '#1e66f5'), B('close the box', '#40a02b')] },
+      { name: 'Kabir', handle: 'Quiet Comet', lesson: 'Bridge-Builder', line: 'My bridge has halves and quarters.', when: 'Yesterday', attempt: 1, wall: 'public', kind: 'pic', img: '/_blob/a24a961b14829ca7df73d8deca6acdaf', answer: ['½', '¼', '¼'], avPos: '100% 0%', alt: 'Their fraction bridge',
+        blocks: [B('lay a ½ plank', '#1e66f5'), B('lay a ¼ plank', '#1e66f5'), B('lay a ¼ plank', '#1e66f5'), B('walk across', '#40a02b')] },
+      { name: 'Zoya', handle: 'Green Panda', lesson: "Maya's Tower Crew", line: 'Ten floors make one tower.', when: 'Yesterday', attempt: 1, wall: 'asking', kind: 'pic', img: '/_blob/8c370fb000eea3284b6e95406194853a', answer: ['243'], avPos: '100% 100%', alt: 'Their tower',
+        blocks: [B('build 2 towers', '#1e66f5'), B('add 4 floors', '#1e66f5'), B('add 3 rooms', '#1e66f5')] }
+    ];
+    const chips = { waiting: { status: 'WAITING', ink: '#df8e1d' }, approved: { status: 'ON WALL', ink: '#40a02b' }, back: { status: 'SENT BACK', ink: '#d20f39' } };
+    const walls = { private: { wallText: 'Wall is private', wallInk: '#6c6f85' }, public: { wallText: 'Wall is public', wallInk: '#40a02b' }, asking: { wallText: 'Waiting for a parent', wallInk: '#df8e1d' } };
+    const st = this.state.status;
+    const setStatus = (v) => { const next = st.slice(); next[this.state.selected] = v; const n = next.indexOf('waiting'); this.setState({ status: next, selected: n === -1 ? this.state.selected : n }); };
+    const items = base.map((b, i) => ({ ...b, ...chips[st[i]], current: i === this.state.selected ? 'true' : 'false', accent: i === this.state.selected ? '3px solid #8839ef' : '1px solid #ccd0da', select: () => this.setState({ selected: i }) }));
+    const s = base[this.state.selected];
+    return { items, waitingCount: st.filter((x) => x === 'waiting').length, sel: { ...s, ...walls[s.wall], isRun: s.kind === 'run', isPic: s.kind === 'pic' }, approve: () => setStatus('approved'), sendBack: () => setStatus('back') };
+  }
+}
+</script>
+</body>
+</html>

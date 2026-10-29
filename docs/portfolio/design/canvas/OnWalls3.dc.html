@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Teacher: on walls</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#1e66f5}a:hover{color:#1550c7}
+.app{font-family:Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;color:#4c4f69;-webkit-font-smoothing:antialiased;background:#eff1f5}
+.topnav{height:56px;background:#fff;border-bottom:1px solid #ece9f4;display:flex;align-items:center;gap:8px;padding:0 12px}
+.logo{width:36px;height:36px;border-radius:8px;background:url(/_blob/1d82829020c2044b5f4dac93a282b354) center/cover;filter:drop-shadow(0 4px 12px rgba(203,166,247,.4))}
+.brand{font-weight:800;font-size:16px;letter-spacing:-.02em;background:linear-gradient(135deg,#8839ef,#FF2D87);-webkit-background-clip:text;background-clip:text;color:transparent}
+.np{padding:7px 14px;border-radius:999px;font-size:14px;font-weight:600;color:#6c6f85;text-decoration:none;white-space:nowrap}
+.np.on{font-weight:700;color:#11111b;background:linear-gradient(135deg,#cba6f7 0%,#FF2D87 100%);box-shadow:0 0 0 1px rgba(255,45,135,.3),0 4px 14px rgba(255,45,135,.25)}
+.lbl{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6c6f85}
+.card{background:#e6e9ef;border:1px solid #ccd0da;border-radius:8px}
+.seg{display:inline-flex;gap:4px;padding:4px;border-radius:12px;background:#e6e9ef;border:1px solid #ccd0da}
+.seg a{display:inline-flex;align-items:center;min-height:34px;padding:0 14px;border-radius:9px;color:#6c6f85;font-size:13px;font-weight:700;text-decoration:none}
+.seg a.on{background:#fff;color:#8839ef;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.cta{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 20px;border-radius:999px;border:0;font-family:inherit;font-size:14px;font-weight:700;color:#11111b;background:linear-gradient(135deg,#FF2D87,#f5c518);box-shadow:0 8px 22px rgba(255,45,135,.35);text-decoration:none}
+.danger{display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid #f2c6d4;background:#fff;color:#d20f39;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.small{display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid #ccd0da;background:#fff;color:#4c4f69;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none}
+.thumb{width:96px;height:60px;border-radius:6px;overflow:hidden;position:relative;background:#15141f;flex-shrink:0;border:1px solid #ccd0da}
+.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.dot{width:6px;height:6px;border-radius:50%;display:inline-block}
+.select{min-height:38px;padding:0 12px;border-radius:6px;border:1px solid #ccd0da;background:#dce0e8;font-family:inherit;font-size:13px;color:#4c4f69}
+</style>
+</helmet>
+<div class="app" style="width: 1280px; height: 900px; overflow: hidden; display: flex; flex-direction: column">
+  <header class="topnav">
+    <div class="logo" role="img" aria-label="ClassLab"></div><span class="brand">ClassLab</span>
+    <nav aria-label="Main" style="flex: 1; display: flex; justify-content: center; gap: 4px"><a class="np on" href="#" aria-current="page">Rooms</a><a class="np" href="#">Projects</a><a class="np" href="#">Library</a><a class="np" href="#">Concepts</a><a class="np" href="#">What's New</a><a class="np" href="#">Portfolio</a></nav>
+    <span style="font-size: 13px; font-weight: 700">Ms. Rao</span>
+  </header>
+  <main style="flex: 1; width: 1072px; margin: 0 auto; padding: 28px 0; display: flex; flex-direction: column; gap: 16px">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <a href="#" style="font-size: 12.5px; text-decoration: none">← All rooms</a>
+        <h1 style="margin: 0; font-size: 26px; font-weight: 700">Grade 2 Blue</h1>
+        <span style="font-size: 13px; color: #6c6f85">Coding Fundamentals · 14 students</span>
+      </div>
+      <a class="cta" href="#">Enter room →</a>
+    </div>
+    <div style="display: flex; align-items: center; gap: 12px">
+      <div class="seg" role="tablist" aria-label="Room views">
+        <a href="#" role="tab" aria-selected="false">Live workspace</a>
+        <a href="Review3.dc.html" role="tab" aria-selected="false">Work to check · 4</a>
+        <a href="OnWalls3.dc.html" role="tab" aria-selected="true" class="on">On walls · 23</a>
+      </div>
+      <span style="flex: 1"></span>
+      <label for="stu" class="lbl">Student</label>
+      <select id="stu" class="select"><option>All students</option><option>Aarav</option><option>Meera</option></select>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <sc-for list="{{rows}}" as="r" hint-placeholder-count="5">
+        <div class="card" style="padding: 10px 14px; display: flex; align-items: center; gap: 14px">
+          <div class="thumb"><img src="{{r.img}}" alt="{{r.title}}"></div>
+          <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+            <span style="font-size: 15px; font-weight: 600">{{r.title}}</span>
+            <span style="font-size: 12px; color: #8c8fa1">{{r.name}} · shows as {{r.handle}} · approved {{r.when}}</span>
+          </div>
+          <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: {{r.ink}}; width: 150px"><span class="dot" style="background: {{r.ink}}"></span>{{r.wall}}</span>
+          <sc-if value="{{r.pick}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; font-weight: 700; color: #df8e1d; width: 110px">⭐ Teacher's pick</span></sc-if>
+          <sc-if value="{{r.noPick}}" hint-placeholder-val="{{ true }}"><span style="width: 110px"></span></sc-if>
+          <a class="small" href="Piece3.dc.html">View</a>
+          <button type="button" class="danger">Take down</button>
+        </div>
+      </sc-for>
+    </div>
+    <p style="margin: 0; font-size: 12.5px; color: #6c6f85">Taking a piece down removes it from the public page at once. The child keeps it in their own wall as “not on my wall”.</p>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const W = { pub: { wall: 'Wall is public', ink: '#40a02b' }, priv: { wall: 'Wall is private', ink: '#6c6f85' }, ask: { wall: 'Waiting for a parent', ink: '#df8e1d' } };
+    const rows = [
+      { img: '/_blob/f58eb712a726807757ad29cab9603fca', title: 'Captain Nova saves the cat', name: 'Aarav', handle: 'Brave Otter', when: 'Jun 12', ...W.priv, pick: true },
+      { img: '/_blob/57731618c06d742ddb1ca354cf0e58b9', title: 'Robo gets home', name: 'Aarav', handle: 'Brave Otter', when: 'Oct 20', ...W.priv, pick: true },
+      { img: '/_blob/6a9ab85c675c9432337e3a43f41e2c41', title: 'Every box makes 10', name: 'Meera', handle: 'Sunny Koala', when: 'Oct 19', ...W.pub, pick: false },
+      { img: '/_blob/a24a961b14829ca7df73d8deca6acdaf', title: 'Halves and quarters bridge', name: 'Kabir', handle: 'Quiet Comet', when: 'Oct 18', ...W.pub, pick: false },
+      { img: '/_blob/8c370fb000eea3284b6e95406194853a', title: 'Tower of 243', name: 'Zoya', handle: 'Green Panda', when: 'Oct 17', ...W.ask, pick: false }
+    ];
+    return { rows: rows.map((r) => ({ ...r, noPick: !r.pick })) };
+  }
+}
+</script>
+</body>
+</html>

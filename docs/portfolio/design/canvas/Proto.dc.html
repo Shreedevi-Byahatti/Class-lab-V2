@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Portfolio prototype</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#cba6f7}
+.proto{font-family:Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;background:#d9dbe3;color:#1f2030;min-height:100vh}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 18px;background:#1f2030;color:#fff}
+.role{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid #3a3c52;background:transparent;color:#d6d8e6;font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer;position:relative}
+.role.on{background:#fff;color:#1f2030;border-color:#fff}
+.ping{min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#FF2D87;color:#fff;font-size:10.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
+.reset{min-height:36px;padding:0 12px;border-radius:9px;border:1px solid #3a3c52;background:transparent;color:#d6d8e6;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.panel{width:250px;flex:0 0 250px;background:#fff;border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 8px 24px rgba(0,0,0,.08);align-self:flex-start}
+.step{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.35}
+.tick{width:22px;height:22px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900}
+.go{margin-top:4px;min-height:32px;padding:0 10px;border-radius:8px;border:0;background:#8839ef;color:#fff;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.ipad{width:1024px;height:700px;border-radius:30px;border:12px solid #1c1c24;overflow:hidden;position:relative;box-shadow:0 30px 60px rgba(0,0,0,.25);background:#eff1f5;flex-shrink:0}
+.laptop{width:1040px;height:690px;border-radius:14px;border:10px solid #1c1c24;border-bottom-width:22px;overflow:hidden;position:relative;box-shadow:0 30px 60px rgba(0,0,0,.25);background:#eff1f5;flex-shrink:0}
+.phone{width:390px;height:760px;border-radius:46px;border:12px solid #1c1c24;overflow:hidden;position:relative;box-shadow:0 30px 60px rgba(0,0,0,.25);flex-shrink:0}
+.scroll{position:absolute;inset:0;overflow-y:auto}
+.pd{--line:#2a2a3e;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#e9e7f5;
+  background:radial-gradient(800px 420px at 84% -12%,rgba(136,57,239,.30),transparent 60%),radial-gradient(700px 380px at 4% 2%,rgba(255,45,135,.14),transparent 55%),linear-gradient(180deg,rgba(11,10,20,.30) 0%,rgba(11,10,20,.55) 52%,rgba(8,7,14,.82) 100%),url(/_blob/1ae4ded816e69fcb0d0dc86969213a0c) center bottom/cover no-repeat,linear-gradient(180deg,#12101f 0%,#0b0a14 58%,#08070e 100%)}
+.light{font-family:Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;color:#4c4f69;background:#eff1f5}
+.topnav{height:52px;background:#fff;border-bottom:1px solid #ece9f4;display:flex;align-items:center;gap:8px;padding:0 12px;font-family:Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;position:relative;z-index:2}
+.logo{width:32px;height:32px;border-radius:8px;background:url(/_blob/1d82829020c2044b5f4dac93a282b354) center/cover}
+.brand{font-weight:800;font-size:15px;letter-spacing:-.02em;background:linear-gradient(135deg,#8839ef,#FF2D87);-webkit-background-clip:text;background-clip:text;color:transparent}
+.np{padding:6px 12px;border-radius:999px;font-size:13px;font-weight:600;color:#6c6f85;border:0;background:transparent;font-family:inherit;cursor:pointer}
+.np.on{font-weight:700;color:#11111b;background:linear-gradient(135deg,#cba6f7 0%,#FF2D87 100%)}
+.np.tabon{background:#fff;color:#8839ef;font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.av{background-image:url(/_blob/3ff3beda91085f96d04d42d88c207ad6);background-size:300% 300%;background-position:0% 50%;background-repeat:no-repeat}
+.hero-text{background:linear-gradient(135deg,#8839ef 0%,#FF2D87 60%,#f5c518 110%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;font-weight:800}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;white-space:nowrap;padding:0 18px;min-height:44px;border-radius:999px;font-size:14px;font-weight:800;color:#11111b;background:linear-gradient(135deg,#FF2D87,#f9e2af);box-shadow:0 8px 20px rgba(255,45,135,.3);font-family:inherit;cursor:pointer}
+.btn.full{width:100%}
+.btn.ghost{background:rgba(255,255,255,.07);color:#cdd6f4;border:1px solid #2a2a3e;box-shadow:none}
+.btn.lghost{background:#fff;color:#4c4f69;border:1px solid #ccd0da;box-shadow:none}
+.btn.warn{background:#fff;color:#c2410c;border:1px solid #f5d0b0;box-shadow:none}
+.btn.danger{background:#fff;color:#d20f39;border:1px solid #f2c6d4;box-shadow:none;min-height:36px;font-size:12.5px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.spill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;white-space:nowrap;font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;background:rgba(11,10,20,.78);border:1px solid #2a2a3e;color:#a6adc8}
+.lbl{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6c6f85}
+.glass{border-radius:16px;background:rgba(20,18,34,.7);border:1px solid #2a2a3e}
+.stage{position:relative;overflow:hidden;background:#15141f}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.chips{position:absolute;right:8px;top:8px;display:flex;gap:4px}
+.chips span{padding:3px 8px;border-radius:7px;background:rgba(255,255,255,.93);color:#2b2d42;font-size:11px;font-weight:900}
+.draw{stroke-dasharray:360;stroke-dashoffset:360;animation:draw 2.2s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.pop{transform-origin:270px 40px;animation:pop .4s 2.1s ease-out both}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+.modal{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(255,45,135,.28) 0%,rgba(17,17,27,.95) 70%);display:flex;align-items:center;justify-content:center;z-index:5}
+.frame{border-radius:24px;padding:3px;background:linear-gradient(180deg,#FF2D87 0%,#8839ef 50%,#f5c518 100%);box-shadow:0 24px 64px rgba(0,0,0,.6);width:390px}
+.card{border-radius:22px;padding:20px 22px;background:#eff1f5;display:flex;flex-direction:column;gap:12px;color:#4c4f69}
+.made{width:100%;box-sizing:border-box;border-radius:14px;border:1px solid #ccd0da;background:#fff;color:#4c4f69;font-family:inherit;font-size:14.5px;line-height:1.4;padding:10px 12px;resize:none}
+.starter{min-height:38px;padding:0 12px;border-radius:999px;border:1px solid #ccd0da;background:#fff;color:#4c4f69;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.kicker{font-size:11.5px;text-transform:uppercase;letter-spacing:.2em;font-weight:800;color:#FF2D87;text-align:center}
+.lcard{background:#e6e9ef;border:1px solid #ccd0da;border-radius:8px}
+.input{width:100%;box-sizing:border-box;padding:9px 12px;border-radius:6px;font-size:14px;background:#dce0e8;border:1px solid #ccd0da;color:#4c4f69;font-family:inherit;min-height:40px}
+.sw{width:60px;height:34px;border-radius:999px;border:0;position:relative;cursor:pointer;flex-shrink:0}
+.sw i{position:absolute;top:4px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.bar9{height:8px;border-radius:999px;background:#2a2a3e;overflow:hidden;flex:1}
+.bar9 i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#FF2D87,#f9e2af)}
+.doodles{position:absolute;inset:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:8px;background:#efe9fb}
+.dz{background:#fff;border-radius:7px;position:relative;display:flex;align-items:center;justify-content:center}
+.dz b{position:absolute;left:5px;top:5px;font-size:9px;font-weight:800;padding:2px 6px;border-radius:999px}
+.ok{background:#dff3dc;color:#2c6a21}.no{background:#ffe0e8;color:#a3133f}
+.blk{padding:6px 11px;border-radius:5px;font-size:12px;font-weight:800;color:#fff}
+.msg{background:#fff;border-radius:16px;padding:12px 14px;display:flex;gap:12px;align-items:flex-start;border:0;width:100%;text-align:left;font-family:inherit;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+</style>
+</helmet>
+<div class="proto">
+  <header class="bar">
+    <span style="font-weight: 800; font-size: 15px; margin-right: 8px">Portfolio prototype</span>
+    <span style="font-size: 12px; color: #a6a8bd; margin-right: 6px">Play as:</span>
+    <sc-for list="{{roles}}" as="r" hint-placeholder-count="4">
+      <button type="button" class="{{r.cls}}" onClick="{{r.go}}" aria-pressed="{{r.pressed}}">{{r.label}}<sc-if value="{{r.ping}}" hint-placeholder-val="{{ false }}"><span class="ping">{{r.ping}}</span></sc-if></button>
+    </sc-for>
+    <span style="flex: 1"></span>
+    <button type="button" class="reset" onClick="{{reset}}">↺ Start over</button>
+  </header>
+
+  <div style="display: flex; gap: 16px; padding: 18px 16px; align-items: flex-start">
+    <div style="flex: 1 1 auto; min-width: 0; overflow-x: auto; display: flex; justify-content: center">
+      <sc-if value="{{isChild}}" hint-placeholder-val="{{ true }}">
+        <div class="ipad" role="region" aria-label="Child's iPad">
+          <div class="topnav">
+            <div class="logo" role="img" aria-label="ClassLab"></div><span class="brand">ClassLab</span>
+            <nav aria-label="Main" style="flex: 1; display: flex; justify-content: center; gap: 4px">
+              <button type="button" class="{{navLessonCls}}" onClick="{{toLesson}}">Projects</button>
+              <button type="button" class="{{navWallCls}}" onClick="{{toWall}}">Portfolio</button>
+            </nav>
+            <div class="av" role="img" aria-label="Your avatar" style="width: 30px; height: 30px; border-radius: 50%"></div>
+            <span style="font-size: 12.5px; font-weight: 700; color: #4c4f69">aarav</span>
+          </div>
+
+          <sc-if value="{{cLesson}}" hint-placeholder-val="{{ true }}">
+            <div class="pd" style="position: absolute; top: 52px; left: 0; right: 0; bottom: 0; display: flex; gap: 14px; padding: 16px">
+              <aside class="glass" style="width: 270px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+                <span style="font-size: 10.5px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #FF2D87">Final lesson · Coding Fundamentals</span>
+                <span style="font-size: 19px; font-weight: 800; color: #fff">Robo's Big Day Out</span>
+                <span class="spill" style="align-self: flex-start; color: #f9e2af; border-color: rgba(249,226,175,.4)">Try {{tryNo}} of 3</span>
+                <div style="display: flex; align-items: center; gap: 8px"><div class="bar9"><i style="width: {{lessonPct}}"></i></div><span style="font-size: 11.5px; font-weight: 800; color: #cdd6f4">{{lessonSteps}}</span></div>
+                <p style="margin: 4px 0 0; font-size: 13.5px; line-height: 1.5; color: #cdd6f4"><b>Step 12 · Land the rocket.</b> Use a <b style="color: #cba6f7">repeat</b> block so Robo gets home with fewer blocks.</p>
+                <div style="display: flex; flex-direction: column; gap: 3px; padding: 12px; border-radius: 12px; background: #f7f5fc; margin-top: 4px">
+                  <span class="blk" style="background: #d6a31a; align-self: flex-start">when Run is pressed</span>
+                  <span class="blk" style="background: #8839ef; align-self: flex-start">repeat 3 times</span>
+                  <span class="blk" style="background: #1e66f5; align-self: flex-start; margin-left: 18px">move forward</span>
+                  <span class="blk" style="background: #1e66f5; align-self: flex-start; margin-left: 18px">turn right</span>
+                  <span class="blk" style="background: #40a02b; align-self: flex-start">land the rocket</span>
+                </div>
+                <sc-if value="{{lessonSentNote}}" hint-placeholder-val="{{ false }}">
+                  <div style="margin-top: auto; padding: 10px 12px; border-radius: 12px; background: rgba(166,227,161,.1); border: 1px solid rgba(166,227,161,.35); font-size: 12.5px; color: #a6e3a1; line-height: 1.4">{{lessonSentNote}}</div>
+                </sc-if>
+              </aside>
+              <section style="flex: 1; display: flex; flex-direction: column; gap: 12px">
+                <div class="stage glass" role="img" aria-label="Robo's maze" style="flex: 1; border-radius: 16px">
+                  <img src="/_blob/57731618c06d742ddb1ca354cf0e58b9" alt="" style="filter: brightness(.6)">
+                  <svg viewBox="0 0 320 200" preserveAspectRatio="none" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%">
+                    <polyline points="40,165 40,120 110,120 110,70 190,70 190,40 270,40" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"></polyline>
+                    <sc-if value="{{running}}" hint-placeholder-val="{{ false }}">
+                      <polyline class="draw" points="40,165 40,120 110,120 110,70 190,70 190,40 270,40" fill="none" stroke="#FF5FA2" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"></polyline>
+                      <circle class="pop" cx="270" cy="40" r="13" fill="#f9e2af"></circle>
+                    </sc-if>
+                    <circle cx="40" cy="165" r="9" fill="#cba6f7"></circle>
+                  </svg>
+                  <sc-if value="{{ranOk}}" hint-placeholder-val="{{ false }}"><span class="spill" style="position: absolute; left: 14px; top: 14px; color: #a6e3a1; border-color: rgba(166,227,161,.5)">✓ Robo is home! 11 blocks</span></sc-if>
+                </div>
+                <div style="display: flex; gap: 10px; align-items: center">
+                  <button type="button" class="btn" onClick="{{run}}">▶ Run</button>
+                  <sc-if value="{{canFinish}}" hint-placeholder-val="{{ false }}"><button type="button" class="btn" onClick="{{finish}}" style="background: linear-gradient(135deg,#40a02b,#a6e3a1)">Finish the lesson ✓</button></sc-if>
+                  <sc-if value="{{showSendAgain}}" hint-placeholder-val="{{ false }}"><button type="button" class="btn" onClick="{{openSend}}">Send to my teacher ✨</button></sc-if>
+                  <span style="font-size: 12px; color: #a6adc8">{{lessonHint}}</span>
+                </div>
+              </section>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{cWall}}" hint-placeholder-val="{{ false }}">
+            <div class="pd" style="position: absolute; top: 52px; left: 0; right: 0; bottom: 0; overflow-y: auto; padding: 18px 22px 30px">
+              <div style="display: flex; align-items: center; gap: 12px">
+                <div class="av" role="img" aria-label="Your avatar" style="width: 52px; height: 52px; border-radius: 50%; border: 3px solid #fff"></div>
+                <div style="flex: 1"><div style="font-size: 23px; font-weight: 800; color: #fff">My wall</div><div style="font-size: 12.5px; color: #a6adc8">One final piece for each module. My teacher checks it first.</div></div>
+                <sc-if value="{{isPublic}}" hint-placeholder-val="{{ false }}"><button type="button" class="btn ghost" onClick="{{openVisitor}}">👀 Open my link</button></sc-if>
+              </div>
+
+              <section aria-labelledby="vis-h" class="glass" style="margin-top: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; border-radius: 14px">
+                <div style="display: flex; align-items: center; gap: 14px">
+                  <div style="flex: 1; display: flex; flex-direction: column; gap: 4px">
+                    <h3 id="vis-h" style="margin: 0; font-size: 14.5px; font-weight: 800; color: #fff">Who can see my wall?</h3>
+                    <span class="spill" style="align-self: flex-start; color: {{visInk}}; border-color: {{visInk}}">{{visText}}</span>
+                  </div>
+                  <button type="button" class="sw" role="switch" aria-checked="{{visAria}}" aria-labelledby="vis-h" onClick="{{toggleVis}}" style="background: {{visTrack}}"><i style="left: {{visKnob}}"></i></button>
+                </div>
+                <sc-if value="{{isAsking}}" hint-placeholder-val="{{ false }}">
+                  <div style="padding: 10px 12px; border-radius: 10px; background: rgba(249,226,175,.08); border: 1px solid rgba(249,226,175,.3); font-size: 12.5px; color: #f9e2af; line-height: 1.45">👨‍👩‍👧 <b>A grown-up needs to say yes.</b> We sent your parent a message. Your wall stays private until they agree.</div>
+                </sc-if>
+                <sc-if value="{{isPublic}}" hint-placeholder-val="{{ false }}">
+                  <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap"><span style="font-size: 11.5px; font-weight: 700; color: #7f849c">My link</span><code style="padding: 7px 10px; border-radius: 9px; background: rgba(11,10,20,.8); border: 1px solid #2a2a3e; color: #cdd6f4; font-size: 12.5px">classlab.app/p/{{slug}}</code></div>
+                </sc-if>
+                <div style="display: flex; align-items: center; gap: 10px; padding-top: 8px; border-top: 1px solid #2a2a3e">
+                  <span style="font-size: 11.5px; font-weight: 700; color: #7f849c">My wall name</span><span style="font-size: 14px; font-weight: 800; color: #fff">{{name}}</span>
+                  <button type="button" class="btn ghost" onClick="{{rollName}}" style="min-height: 36px; font-size: 12.5px">🎲 Roll a new one</button>
+                </div>
+              </section>
+
+              <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 16px">
+                <sc-for list="{{modules}}" as="m" hint-placeholder-count="3">
+                  <article class="glass" style="display: flex; gap: 14px; padding: 12px; border-radius: 14px; align-items: stretch">
+                    <div class="stage" role="img" aria-label="{{m.alt}}" style="width: 220px; aspect-ratio: 16/10; border-radius: 10px; flex-shrink: 0">
+                      <sc-if value="{{m.isRun}}" hint-placeholder-val="{{ false }}">
+                        <img src="/_blob/57731618c06d742ddb1ca354cf0e58b9" alt="" style="filter: brightness(.55)">
+                        <svg viewBox="0 0 320 200" preserveAspectRatio="none" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%"><polyline points="40,165 40,120 110,120 110,70 190,70 190,40 270,40" fill="none" stroke="#FF5FA2" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 13"></polyline><circle cx="270" cy="40" r="13" fill="#f9e2af"></circle></svg>
+                        <span class="chips"><span>11 blocks</span></span>
+                      </sc-if>
+                      <sc-if value="{{m.isDoodle}}" hint-placeholder-val="{{ false }}">
+                        <div class="doodles">
+                          <div class="dz"><svg width="40" height="32" viewBox="0 0 70 54" aria-hidden="true"><path d="M14 44c-4-14 4-26 21-26s25 12 21 26M22 20l-6-12 12 7M48 20l6-12-12 7M28 30h2M40 30h2M32 37q3 3 6 0" fill="none" stroke="#2b2d42" stroke-width="3" stroke-linecap="round"></path></svg><b class="ok">cat ✓</b></div>
+                          <div class="dz"><svg width="40" height="32" viewBox="0 0 70 54" aria-hidden="true"><path d="M14 44c-2-14 6-24 21-24s23 10 21 24M16 22c-6 2-8 12-4 16M54 22c6 2 8 12 4 16M28 32h2M40 32h2M33 39h4" fill="none" stroke="#2b2d42" stroke-width="3" stroke-linecap="round"></path></svg><b class="ok">dog ✓</b></div>
+                          <div class="dz"><svg width="40" height="32" viewBox="0 0 70 54" aria-hidden="true"><path d="M12 30l23 18 23-18M12 30l6-20 10 10M58 30l-6-20-10 10M18 10l17 12 17-12" fill="none" stroke="#2b2d42" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg><b class="no">fox?</b></div>
+                          <div class="dz"><svg width="40" height="32" viewBox="0 0 70 54" aria-hidden="true"><path d="M10 34c8-18 42-18 50 0M14 34c0 8 42 8 42 0M22 26l-4-10M48 26l4-10" fill="none" stroke="#2b2d42" stroke-width="3" stroke-linecap="round"></path></svg><b class="ok">cat ✓</b></div>
+                        </div>
+                      </sc-if>
+                      <sc-if value="{{m.isLocked}}" hint-placeholder-val="{{ false }}">
+                        <div style="position: absolute; inset: 0; border: 2px dashed #35324f; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 26px; color: #45475a; background: rgba(20,18,34,.6)">?</div>
+                      </sc-if>
+                    </div>
+                    <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px">
+                      <div style="display: flex; align-items: center; gap: 10px"><span style="font-size: 10.5px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #cba6f7">{{m.module}}</span><span style="flex: 1"></span><span style="font-size: 11px; font-weight: 700; color: #7f849c">{{m.lessons}}</span></div>
+                      <div style="display: flex; align-items: center; gap: 8px"><div class="bar9"><i style="width: {{m.pct}}"></i></div></div>
+                      <span style="font-size: 16px; font-weight: 800; color: #fff">{{m.title}}</span>
+                      <span class="spill" style="align-self: flex-start; color: {{m.ink}}; border-color: {{m.ink}}">{{m.status}}</span>
+                      <sc-if value="{{m.sub}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12.5px; color: #a6adc8; line-height: 1.4">{{m.sub}}</span></sc-if>
+                      <div style="display: flex; gap: 8px; margin-top: auto; flex-wrap: wrap">
+                        <sc-if value="{{m.canSend}}" hint-placeholder-val="{{ false }}"><button type="button" class="btn" onClick="{{openSend}}" style="min-height: 38px; font-size: 12.5px">Send to my teacher ✨</button></sc-if>
+                        <sc-if value="{{m.canRead}}" hint-placeholder-val="{{ false }}"><button type="button" class="btn" onClick="{{openNote}}" style="min-height: 38px; font-size: 12.5px">💬 Read my note</button></sc-if>
+                        <sc-if value="{{m.canFav}}" hint-placeholder-val="{{ false }}"><button type="button" class="btn ghost" onClick="{{m.fav}}" aria-pressed="{{m.favPressed}}" style="min-height: 38px; font-size: 12.5px">{{m.favLabel}}</button></sc-if>
+                      </div>
+                    </div>
+                  </article>
+                </sc-for>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{cSend}}" hint-placeholder-val="{{ false }}">
+            <div class="modal" role="dialog" aria-modal="true" aria-labelledby="send-h">
+              <div class="frame"><div class="card">
+                <div><div class="kicker">Final piece · Coding Fundamentals</div><h2 id="send-h" class="hero-text" style="margin: 4px 0 0; font-size: 28px; text-align: center">You did it!</h2></div>
+                <div class="stage" role="img" aria-label="Your route home" style="height: 130px; border-radius: 14px; border: 2px solid #ccd0da">
+                  <img src="/_blob/57731618c06d742ddb1ca354cf0e58b9" alt="" style="filter: brightness(.6)">
+                  <svg viewBox="0 0 320 200" preserveAspectRatio="none" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%"><polyline points="40,165 40,120 110,120 110,70 190,70 190,40 270,40" fill="none" stroke="#FF5FA2" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 13"></polyline><circle cx="270" cy="40" r="13" fill="#f9e2af"></circle></svg>
+                  <span class="chips"><span>11 blocks</span><span>1 loop</span></span>
+                </div>
+                <label for="made" style="font-size: 13.5px; font-weight: 800">Put it on your wall? Tell your teacher what you made.</label>
+                <textarea id="made" class="made" rows="2" value="{{line}}" onChange="{{typeLine}}"></textarea>
+                <div style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{starters}}" as="st" hint-placeholder-count="3"><button type="button" class="starter" onClick="{{st.pick}}">{{st.text}}</button></sc-for></div>
+                <button type="button" class="btn full" onClick="{{send}}" style="min-height: 48px; color: #11111b; background: linear-gradient(135deg,#FF2D87,#f5c518)">Send to my teacher ✨</button>
+                <button type="button" class="np" onClick="{{notNow}}" style="min-height: 40px">Not now · it waits on my wall</button>
+              </div></div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{cSent}}" hint-placeholder-val="{{ false }}">
+            <div class="modal" role="dialog" aria-modal="true" aria-labelledby="sent-h">
+              <div class="frame"><div class="card" style="text-align: center">
+                <div><div class="kicker">{{sentKicker}}</div><h2 id="sent-h" class="hero-text" style="margin: 4px 0 0; font-size: 28px">Ms. Rao will look!</h2></div>
+                <div style="border-radius: 12px; background: #e6e9ef; padding: 12px 14px; font-size: 14px; text-align: left">“{{line}}”</div>
+                <span style="align-self: center; display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: #fff; border: 1px solid #ccd0da; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: #df8e1d">● Waiting for my teacher</span>
+                <p style="margin: 0; font-size: 12.5px; color: #6c6f85">Your teacher sees this exact version.</p>
+                <button type="button" class="btn full" onClick="{{toWall}}" style="min-height: 48px; background: linear-gradient(135deg,#FF2D87,#f5c518)">See my wall</button>
+              </div></div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{cYes}}" hint-placeholder-val="{{ false }}">
+            <div class="modal" role="dialog" aria-modal="true" aria-labelledby="yes-h">
+              <div class="frame"><div class="card" style="text-align: center">
+                <div><div class="kicker">Ms. Rao said yes</div><h2 id="yes-h" class="hero-text" style="margin: 4px 0 0; font-size: 28px">It's on your wall!</h2></div>
+                <div class="stage" role="img" aria-label="Your final piece" style="height: 140px; border-radius: 14px; border: 2px solid #ccd0da">
+                  <img src="/_blob/57731618c06d742ddb1ca354cf0e58b9" alt="" style="filter: brightness(.6)">
+                  <svg viewBox="0 0 320 200" preserveAspectRatio="none" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%"><polyline points="40,165 40,120 110,120 110,70 190,70 190,40 270,40" fill="none" stroke="#FF5FA2" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 13"></polyline><circle cx="270" cy="40" r="13" fill="#f9e2af"></circle></svg>
+                  <sc-if value="{{subPick}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: 10px; left: -4px; padding: 5px 12px 5px 14px; border-radius: 0 999px 999px 0; background: linear-gradient(135deg,#FF2D87,#f5c518); color: #11111b; font-size: 11px; font-weight: 900">⭐ Teacher's pick</span></sc-if>
+                </div>
+                <sc-if value="{{subNote}}" hint-placeholder-val="{{ false }}"><div style="border-radius: 12px; background: #fff4d6; border: 1px solid #f3d98a; padding: 11px 13px; text-align: left; font-size: 13.5px; color: #6b4a00"><b>Ms. Rao:</b> “{{subNote}}”</div></sc-if>
+                <button type="button" class="btn full" onClick="{{seenYes}}" style="min-height: 48px; background: linear-gradient(135deg,#FF2D87,#f5c518)">See my wall 🎉</button>
+              </div></div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{cNote}}" hint-placeholder-val="{{ false }}">
+            <div class="modal" role="dialog" aria-modal="true" aria-labelledby="note-h">
+              <div class="frame"><div class="card" style="text-align: center">
+                <div><div class="kicker" style="color: #8839ef">Robo's Big Day Out</div><h2 id="note-h" class="hero-text" style="margin: 4px 0 0; font-size: 26px">Ms. Rao sent a note</h2></div>
+                <div style="text-align: left; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; font-weight: 800">👩‍🏫 Ms. Rao</span><div style="border-radius: 14px; background: #fff; border: 1px solid #ccd0da; padding: 12px 14px; font-size: 14.5px; line-height: 1.5">“{{subNote}}”</div></div>
+                <p style="margin: 0; font-size: 12.5px; color: #6c6f85">It is not on your wall yet. Fix it, then send it again.</p>
+                <button type="button" class="btn full" onClick="{{fixIt}}" style="min-height: 48px; background: linear-gradient(135deg,#FF2D87,#f5c518)">Open it and fix it ✨</button>
+                <button type="button" class="btn full lghost" onClick="{{askNewTry}}" disabled="{{noTriesLeft}}">{{newTryLabel}}</button>
+              </div></div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{cNewTry}}" hint-placeholder-val="{{ false }}">
+            <div class="modal" role="dialog" aria-modal="true" aria-labelledby="try-h">
+              <div class="frame"><div class="card" style="text-align: center">
+                <div><div class="kicker" style="color: #8839ef">Robo's Big Day Out</div><h2 id="try-h" class="hero-text" style="margin: 4px 0 0; font-size: 26px">{{newTryTitle}}</h2></div>
+                <div style="display: flex; gap: 8px" aria-label="{{triesAria}}">
+                  <sc-for list="{{tryBoxes}}" as="t" hint-placeholder-count="3">
+                    <div style="flex: 1; border-radius: 12px; padding: 10px 6px; display: flex; flex-direction: column; align-items: center; gap: 4px; border: 2px solid {{t.border}}; background: {{t.bg}}"><span style="width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 900; background: {{t.dot}}; color: #11111b">{{t.mark}}</span><span style="font-size: 12px; font-weight: 800">Try {{t.n}}</span><span style="font-size: 10.5px; color: #6c6f85">{{t.cap}}</span></div>
+                  </sc-for>
+                </div>
+                <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 7px; text-align: left; font-size: 13.5px"><li style="display: flex; gap: 8px"><span style="color: #40a02b; font-weight: 900">✓</span><span>Your other tries are saved. Your teacher can still see them.</span></li><li style="display: flex; gap: 8px"><span style="color: #40a02b; font-weight: 900">✓</span><span>You keep your stars and XP.</span></li></ul>
+                <button type="button" class="btn full" onClick="{{startNewTry}}" style="min-height: 48px; background: linear-gradient(135deg,#FF2D87,#f5c518)">{{newTryBtn}}</button>
+                <button type="button" class="btn full lghost" onClick="{{openNote}}">Go back</button>
+              </div></div>
+            </div>
+          </sc-if>
+        </div>
+      </sc-if>
+      <sc-if value="{{isTeacher}}" hint-placeholder-val="{{ false }}">
+        <div class="laptop" role="region" aria-label="Teacher's laptop">
+          <div class="scroll light">
+            <div class="topnav"><div class="logo" role="img" aria-label="ClassLab"></div><span class="brand">ClassLab</span><span style="flex: 1"></span><span style="font-size: 13px; font-weight: 700">Ms. Rao</span></div>
+            <main style="padding: 20px 28px; display: flex; flex-direction: column; gap: 14px">
+              <div style="display: flex; justify-content: space-between; align-items: flex-end">
+                <div><div style="font-size: 12px; color: #1e66f5">← All rooms</div><h1 style="margin: 4px 0 0; font-size: 23px; font-weight: 700">Grade 2 Blue</h1><div style="font-size: 12.5px; color: #6c6f85">Coding Fundamentals · 14 students</div></div>
+                <div style="display: inline-flex; gap: 4px; padding: 4px; border-radius: 12px; background: #e6e9ef; border: 1px solid #ccd0da" role="tablist" aria-label="Room views">
+                  <button type="button" role="tab" class="{{tabCheckCls}}" aria-selected="{{tabCheckSel}}" onClick="{{tabCheck}}">Work to check · {{waitingCount}}</button>
+                  <button type="button" role="tab" class="{{tabWallsCls}}" aria-selected="{{tabWallsSel}}" onClick="{{tabWalls}}">On walls · {{onWallCount}}</button>
+                </div>
+              </div>
+
+              <sc-if value="{{tCheck}}" hint-placeholder-val="{{ true }}">
+                <div>
+                  <sc-if value="{{hasWaiting}}" hint-placeholder-val="{{ true }}">
+                    <div style="display: flex; gap: 18px">
+                      <div style="width: 250px; flex-shrink: 0; display: flex; flex-direction: column; gap: 8px">
+                        <span class="lbl">Sent to you</span>
+                        <div class="lcard" style="padding: 12px 14px; border-left: 3px solid #8839ef; display: flex; flex-direction: column; gap: 3px"><span style="font-size: 10.5px; font-weight: 700; letter-spacing: .06em; color: #df8e1d">● WAITING</span><span style="font-size: 15px; font-weight: 600">Aarav</span><span style="font-size: 12px; color: #8c8fa1">Final piece · try {{tryNo}} of 3</span></div>
+                        <sc-if value="{{hadSendBack}}" hint-placeholder-val="{{ false }}"><span style="font-size: 11.5px; color: #8c8fa1; line-height: 1.4">Earlier: you sent try {{tryNo}} back once. This is the fixed version.</span></sc-if>
+                      </div>
+                      <section class="lcard" style="flex: 1; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
+                        <div style="display: flex; align-items: center; gap: 10px"><div class="av" role="img" aria-label="Avatar" style="width: 34px; height: 34px; border-radius: 50%"></div><span style="display: flex; flex-direction: column"><span style="font-size: 14.5px; font-weight: 600">Aarav <span style="font-size: 12px; font-weight: 400; color: #8c8fa1">shows as {{name}}</span></span><span style="font-size: 11.5px; color: #8c8fa1">Robo's Big Day Out · final piece of Coding Fundamentals</span></span><span style="flex: 1"></span><span style="font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: {{visInkLight}}">● {{visTextTeacher}}</span></div>
+                        <div style="display: flex; gap: 10px">
+                          <div class="stage" role="img" aria-label="The submitted route" style="flex: 3; height: 200px; border-radius: 8px">
+                            <img src="/_blob/57731618c06d742ddb1ca354cf0e58b9" alt="" style="filter: brightness(.55)">
+                            <svg viewBox="0 0 320 200" preserveAspectRatio="none" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%"><polyline points="40,165 40,120 110,120 110,70 190,70 190,40 270,40" fill="none" stroke="#FF5FA2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 11"></polyline><circle cx="270" cy="40" r="11" fill="#f9e2af"></circle></svg>
+                            <span class="chips"><span>11 blocks</span><span>1 loop</span></span>
+                          </div>
+                          <div style="flex: 2; border-radius: 8px; border: 1px solid #ccd0da; background: #f7f5fc; padding: 12px; display: flex; flex-direction: column; gap: 3px"><span class="lbl" style="margin-bottom: 4px">Their blocks</span><span class="blk" style="background: #d6a31a; align-self: flex-start">when Run is pressed</span><span class="blk" style="background: #8839ef; align-self: flex-start">repeat 3 times</span><span class="blk" style="background: #1e66f5; align-self: flex-start; margin-left: 16px">move forward</span><span class="blk" style="background: #1e66f5; align-self: flex-start; margin-left: 16px">turn right</span><span class="blk" style="background: #40a02b; align-self: flex-start">land the rocket</span></div>
+                        </div>
+                        <div style="padding: 9px 12px; border-radius: 6px; background: #fff; border: 1px solid #ccd0da; font-size: 14px">“{{line}}”</div>
+                        <label for="tnote" style="font-size: 12.5px; font-weight: 600">Note for Aarav (shows on the wall if you approve, or says what to fix)</label>
+                        <input id="tnote" class="input" type="text" value="{{tNote}}" onChange="{{typeNote}}" placeholder="e.g. You found the loop on your own!">
+                        <sc-if value="{{tErr}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; font-weight: 700; color: #d20f39">Write what Aarav should fix before sending it back.</span></sc-if>
+                        <div style="display: flex; align-items: center; gap: 10px">
+                          <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; cursor: pointer"><input type="checkbox" checked="{{tPick}}" onChange="{{togglePick}}" style="width: 18px; height: 18px; accent-color: #8839ef">⭐ Teacher's pick</label>
+                          <span style="flex: 1"></span>
+                          <button type="button" class="btn warn" onClick="{{sendBack}}">Send back with a note</button>
+                          <button type="button" class="btn" onClick="{{approve}}" style="background: linear-gradient(135deg,#FF2D87,#f5c518)">Approve · put on wall</button>
+                        </div>
+                      </section>
+                    </div>
+                  </sc-if>
+                  <sc-if value="{{noWaiting}}" hint-placeholder-val="{{ false }}">
+                    <div class="lcard" style="padding: 40px; text-align: center; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 30px" aria-hidden="true">🎉</span><span style="font-size: 16px; font-weight: 700">Nothing to check right now</span><span style="font-size: 13px; color: #6c6f85">{{teacherEmptyHint}}</span></div>
+                  </sc-if>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{tWalls}}" hint-placeholder-val="{{ false }}">
+                <div style="display: flex; flex-direction: column; gap: 8px">
+                  <sc-for list="{{wallRows}}" as="w" hint-placeholder-count="2">
+                    <div class="lcard" style="padding: 10px 14px; display: flex; align-items: center; gap: 14px">
+                      <div class="stage" style="width: 96px; height: 60px; border-radius: 6px; flex-shrink: 0"><img src="{{w.img}}" alt="{{w.title}}"></div>
+                      <div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14.5px; font-weight: 600">{{w.title}}</span><span style="font-size: 12px; color: #8c8fa1">Aarav · shows as {{name}} · {{w.module}}</span></div>
+                      <span style="font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: {{visInkLight}}; width: 150px">● {{visTextTeacher}}</span>
+                      <button type="button" class="btn danger" onClick="{{w.down}}">Take down</button>
+                    </div>
+                  </sc-for>
+                  <sc-if value="{{noWallRows}}" hint-placeholder-val="{{ false }}"><div class="lcard" style="padding: 30px; text-align: center; font-size: 13.5px; color: #6c6f85">No pieces on walls yet.</div></sc-if>
+                  <p style="margin: 4px 0 0; font-size: 12px; color: #6c6f85">Taking a piece down removes it from the public page at once.</p>
+                </div>
+              </sc-if>
+            </main>
+          </div>
+        </div>
+      </sc-if>
+      <sc-if value="{{isParent}}" hint-placeholder-val="{{ false }}">
+        <div class="phone" role="region" aria-label="Parent's phone">
+          <sc-if value="{{pInbox}}" hint-placeholder-val="{{ true }}">
+            <div class="scroll" style="background: #f2f2f7; padding: 18px 14px; font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; display: flex; flex-direction: column; gap: 10px">
+              <span style="font-size: 28px; font-weight: 800; color: #111">Messages</span>
+              <sc-if value="{{isAsking}}" hint-placeholder-val="{{ true }}">
+                <button type="button" class="msg" onClick="{{openConsent}}">
+                  <div class="logo" style="width: 40px; height: 40px; flex-shrink: 0" aria-hidden="true"></div>
+                  <span style="display: flex; flex-direction: column; gap: 3px"><span style="font-size: 14px; font-weight: 700; color: #111">ClassLab · now</span><span style="font-size: 13.5px; color: #333; line-height: 1.4">{{name}} would like to share their ClassLab wall with family. Tap to see it and decide.</span></span>
+                </button>
+              </sc-if>
+              <sc-if value="{{noAsk}}" hint-placeholder-val="{{ false }}"><div style="padding: 30px 10px; text-align: center; font-size: 14px; color: #666; line-height: 1.5">{{parentIdle}}</div></sc-if>
+            </div>
+          </sc-if>
+          <sc-if value="{{pConsent}}" hint-placeholder-val="{{ false }}">
+            <div class="scroll pd" style="display: flex; flex-direction: column">
+              <div class="topnav"><div class="logo" role="img" aria-label="ClassLab"></div><span class="brand">ClassLab</span><span style="flex: 1"></span><span style="font-size: 11.5px; font-weight: 700; color: #5f6470">For grown-ups</span></div>
+              <div style="padding: 18px 14px; display: flex; flex-direction: column; gap: 14px">
+                <div style="display: flex; align-items: center; gap: 12px"><div class="av" role="img" aria-label="Avatar" style="width: 52px; height: 52px; border-radius: 50%; border: 3px solid #fff; flex-shrink: 0"></div><h1 style="margin: 0; font-size: 20px; font-weight: 800; line-height: 1.25; color: #fff">Your child wants to share their ClassLab wall</h1></div>
+                <div class="glass" style="padding: 10px; display: flex; flex-direction: column; gap: 8px">
+                  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px"><sc-for list="{{wallThumbs}}" as="t" hint-placeholder-count="2"><div class="stage" style="aspect-ratio: 16/10; border-radius: 8px"><img src="{{t.img}}" alt="{{t.title}}"></div></sc-for></div>
+                  <span style="font-size: 12px; color: #a6adc8; text-align: center">{{wallCountText}}</span>
+                </div>
+                <div class="glass" style="padding: 14px 16px"><span style="font-size: 13.5px; font-weight: 800; color: #fff">If you say yes</span>
+                  <ul style="margin: 8px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 13.5px; line-height: 1.4; color: #cdd6f4"><li style="display: flex; gap: 8px"><span style="color: #a6e3a1; font-weight: 900">✓</span><span>Anyone you send the link to can see it.</span></li><li style="display: flex; gap: 8px"><span style="color: #a6e3a1; font-weight: 900">✓</span><span>It shows the wall name <b>{{name}}</b>, never your child's real name or school.</span></li><li style="display: flex; gap: 8px"><span style="color: #a6e3a1; font-weight: 900">✓</span><span>Only work the teacher approved. No comments, no likes.</span></li><li style="display: flex; gap: 8px"><span style="color: #a6e3a1; font-weight: 900">✓</span><span>Not on Google. You can turn it off at any time.</span></li></ul>
+                </div>
+                <button type="button" class="btn full" onClick="{{parentYes}}" style="min-height: 50px">Yes, let them share</button>
+                <button type="button" class="btn full ghost" onClick="{{parentNo}}">Not now</button>
+              </div>
+            </div>
+          </sc-if>
+          <sc-if value="{{pDone}}" hint-placeholder-val="{{ false }}">
+            <div class="scroll pd" style="display: flex; flex-direction: column">
+              <div class="topnav"><div class="logo" role="img" aria-label="ClassLab"></div><span class="brand">ClassLab</span></div>
+              <div style="flex: 1; padding: 24px 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center">
+                <div aria-hidden="true" style="width: 78px; height: 78px; border-radius: 26px; background: linear-gradient(135deg,#40a02b,#a6e3a1); display: flex; align-items: center; justify-content: center; font-size: 36px; color: #11361a">✓</div>
+                <h1 style="margin: 0; font-size: 23px; font-weight: 800; color: #fff">The wall is shared</h1>
+                <code style="padding: 9px 12px; border-radius: 10px; background: rgba(11,10,20,.8); border: 1px solid #2a2a3e; color: #cdd6f4; font-size: 13px">classlab.app/p/{{slug}}</code>
+                <button type="button" class="btn full" onClick="{{openVisitor}}">Open the link</button>
+                <button type="button" class="btn full ghost" onClick="{{parentOff}}">Turn sharing off</button>
+              </div>
+            </div>
+          </sc-if>
+        </div>
+      </sc-if>
+      <sc-if value="{{isVisitor}}" hint-placeholder-val="{{ false }}">
+        <div class="phone" role="region" aria-label="Visitor's phone">
+          <sc-if value="{{vPrivate}}" hint-placeholder-val="{{ false }}">
+            <div class="scroll pd" style="display: flex; flex-direction: column">
+              <div class="topnav"><div class="logo" role="img" aria-label="ClassLab"></div><span class="brand">ClassLab</span></div>
+              <div style="flex: 1; padding: 0 22px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center">
+                <div aria-hidden="true" style="width: 80px; height: 80px; border-radius: 26px; background: rgba(20,18,34,.8); border: 1px solid #2a2a3e; display: flex; align-items: center; justify-content: center; font-size: 36px">🔒</div>
+                <h1 style="margin: 0; font-size: 22px; font-weight: 800; color: #fff">This wall is private right now</h1>
+                <p style="margin: 0; font-size: 14.5px; line-height: 1.55; color: #a6adc8">The young maker or their teacher has turned it off for now. If you're family, ask them to share it again.</p>
+              </div>
+            </div>
+          </sc-if>
+          <sc-if value="{{vWall}}" hint-placeholder-val="{{ true }}">
+            <div class="scroll pd">
+              <div class="topnav"><div class="logo" role="img" aria-label="ClassLab"></div><span class="brand">ClassLab</span></div>
+              <div style="padding: 18px 14px 28px; display: flex; flex-direction: column; gap: 16px">
+                <div style="display: flex; align-items: center; gap: 12px"><div class="av" role="img" aria-label="Avatar" style="width: 58px; height: 58px; border-radius: 50%; border: 3px solid #fff; flex-shrink: 0"></div><div><h1 style="margin: 0; font-size: 22px; font-weight: 800; color: #fff">Hi, I'm {{name}}!</h1><p style="margin: 3px 0 0; font-size: 12.5px; color: #a6adc8">My final pieces from ClassLab. My teacher checked each one.</p></div></div>
+                <sc-for list="{{publicPieces}}" as="p" hint-placeholder-count="2">
+                  <button type="button" onClick="{{p.open}}" style="text-align: left; padding: 0; border: 1px solid {{p.border}}; border-radius: 18px; overflow: hidden; background: rgba(20,18,34,.7); color: inherit; font-family: inherit; cursor: pointer; display: flex; flex-direction: column">
+                    <div class="stage" style="aspect-ratio: 16/10; width: 100%">
+                      <sc-if value="{{p.isRun}}" hint-placeholder-val="{{ false }}">
+                        <img src="/_blob/57731618c06d742ddb1ca354cf0e58b9" alt="" style="filter: brightness(.55)">
+                        <svg viewBox="0 0 320 200" preserveAspectRatio="none" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%"><polyline points="40,165 40,120 110,120 110,70 190,70 190,40 270,40" fill="none" stroke="#FF5FA2" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 12"></polyline><circle cx="270" cy="40" r="12" fill="#f9e2af"></circle></svg>
+                      </sc-if>
+                      <sc-if value="{{p.isDoodle}}" hint-placeholder-val="{{ false }}">
+                        <div class="doodles">
+                          <div class="dz"><svg width="52" height="40" viewBox="0 0 70 54" aria-hidden="true"><path d="M14 44c-4-14 4-26 21-26s25 12 21 26M22 20l-6-12 12 7M48 20l6-12-12 7M28 30h2M40 30h2M32 37q3 3 6 0" fill="none" stroke="#2b2d42" stroke-width="2.6" stroke-linecap="round"></path></svg><b class="ok">cat ✓</b></div>
+                          <div class="dz"><svg width="52" height="40" viewBox="0 0 70 54" aria-hidden="true"><path d="M14 44c-2-14 6-24 21-24s23 10 21 24M16 22c-6 2-8 12-4 16M54 22c6 2 8 12 4 16M28 32h2M40 32h2M33 39h4" fill="none" stroke="#2b2d42" stroke-width="2.6" stroke-linecap="round"></path></svg><b class="ok">dog ✓</b></div>
+                          <div class="dz"><svg width="52" height="40" viewBox="0 0 70 54" aria-hidden="true"><path d="M12 30l23 18 23-18M12 30l6-20 10 10M58 30l-6-20-10 10M18 10l17 12 17-12" fill="none" stroke="#2b2d42" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg><b class="no">fox? said dog</b></div>
+                          <div class="dz"><svg width="52" height="40" viewBox="0 0 70 54" aria-hidden="true"><path d="M10 34c8-18 42-18 50 0M14 34c0 8 42 8 42 0M22 26l-4-10M48 26l4-10" fill="none" stroke="#2b2d42" stroke-width="2.6" stroke-linecap="round"></path></svg><b class="ok">cat ✓</b></div>
+                        </div>
+                      </sc-if>
+                      <sc-if value="{{p.isFav}}" hint-placeholder-val="{{ false }}"><span class="spill" style="position: absolute; left: 10px; top: 10px; color: #FF2D87; border-color: rgba(255,45,135,.5)">My favourite</span></sc-if>
+                    </div>
+                    <span style="padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 5px">
+                      <span style="font-size: 10.5px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #cba6f7">{{p.module}}</span>
+                      <span style="font-size: 17px; font-weight: 800; color: #fff">{{p.title}}</span>
+                      <span style="font-size: 14px; line-height: 1.45; color: #e9e7f5">“{{p.line}}”</span>
+                      <sc-if value="{{p.pick}}" hint-placeholder-val="{{ false }}"><span class="spill" style="align-self: flex-start; color: #f9e2af; border-color: rgba(249,226,175,.45)">⭐ Teacher's pick</span></sc-if>
+                    </span>
+                  </button>
+                </sc-for>
+                <p style="margin: 6px 0 0; font-size: 11.5px; color: #7f849c; text-align: center">Not shown in search engines · Report a problem</p>
+              </div>
+            </div>
+          </sc-if>
+          <sc-if value="{{vPiece}}" hint-placeholder-val="{{ false }}">
+            <div class="scroll pd">
+              <div class="topnav"><div class="logo" role="img" aria-label="ClassLab"></div><span class="brand">ClassLab</span></div>
+              <div style="padding: 14px 14px 28px; display: flex; flex-direction: column; gap: 12px">
+                <button type="button" class="btn ghost" onClick="{{backToWall}}" style="align-self: flex-start; min-height: 38px; font-size: 12.5px">{{backLabel}}</button>
+                <div class="glass" style="padding: 10px; display: flex; flex-direction: column; gap: 10px; border-color: rgba(255,45,135,.3)">
+                  <div class="stage" role="img" aria-label="{{pieceAlt}}" style="aspect-ratio: 4/3; border-radius: 12px">
+                    <sc-if value="{{pieceIsRun}}" hint-placeholder-val="{{ true }}">
+                      <img src="/_blob/57731618c06d742ddb1ca354cf0e58b9" alt="" style="filter: brightness(.6)">
+                      <svg viewBox="0 0 320 200" preserveAspectRatio="none" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%">
+                        <polyline points="40,165 40,120 110,120 110,70 190,70 190,40 270,40" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"></polyline>
+                        <sc-if value="{{vRun}}" hint-placeholder-val="{{ false }}"><polyline class="draw" points="40,165 40,120 110,120 110,70 190,70 190,40 270,40" fill="none" stroke="#FF5FA2" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"></polyline><circle class="pop" cx="270" cy="40" r="13" fill="#f9e2af"></circle></sc-if>
+                        <circle cx="40" cy="165" r="9" fill="#cba6f7"></circle>
+                      </svg>
+                    </sc-if>
+                    <sc-if value="{{pieceIsDoodle}}" hint-placeholder-val="{{ false }}">
+                      <div class="doodles">
+                        <div class="dz"><svg width="60" height="46" viewBox="0 0 70 54" aria-hidden="true"><path d="M14 44c-4-14 4-26 21-26s25 12 21 26M22 20l-6-12 12 7M48 20l6-12-12 7M28 30h2M40 30h2M32 37q3 3 6 0" fill="none" stroke="#2b2d42" stroke-width="2.6" stroke-linecap="round"></path></svg><b class="ok">cat ✓</b></div>
+                        <div class="dz"><svg width="60" height="46" viewBox="0 0 70 54" aria-hidden="true"><path d="M14 44c-2-14 6-24 21-24s23 10 21 24M16 22c-6 2-8 12-4 16M54 22c6 2 8 12 4 16M28 32h2M40 32h2M33 39h4" fill="none" stroke="#2b2d42" stroke-width="2.6" stroke-linecap="round"></path></svg><b class="ok">dog ✓</b></div>
+                        <div class="dz"><svg width="60" height="46" viewBox="0 0 70 54" aria-hidden="true"><path d="M12 30l23 18 23-18M12 30l6-20 10 10M58 30l-6-20-10 10M18 10l17 12 17-12" fill="none" stroke="#2b2d42" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg><b class="no">fox? said dog</b></div>
+                        <div class="dz"><svg width="60" height="46" viewBox="0 0 70 54" aria-hidden="true"><path d="M10 34c8-18 42-18 50 0M14 34c0 8 42 8 42 0M22 26l-4-10M48 26l4-10" fill="none" stroke="#2b2d42" stroke-width="2.6" stroke-linecap="round"></path></svg><b class="ok">cat ✓</b></div>
+                      </div>
+                    </sc-if>
+                  </div>
+                  <button type="button" class="btn full" onClick="{{visitorRun}}" style="min-height: 48px">{{pieceCta}}</button>
+                </div>
+                <div class="glass" style="padding: 16px; display: flex; flex-direction: column; gap: 8px">
+                  <span style="font-size: 10.5px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #FF2D87">{{pieceModule}}</span>
+                  <h2 style="margin: 0; font-size: 22px; font-weight: 800; color: #fff">{{pieceTitle}}</h2>
+                  <p style="margin: 0; font-size: 16px; line-height: 1.5; font-weight: 600">“{{pieceLine}}”</p>
+                </div>
+                <sc-if value="{{pieceNote}}" hint-placeholder-val="{{ false }}"><div class="glass" style="padding: 14px 16px; border-color: rgba(249,226,175,.35); display: flex; flex-direction: column; gap: 6px"><span class="spill" style="align-self: flex-start; color: #f9e2af; border-color: rgba(249,226,175,.45)">⭐ From my teacher</span><span style="font-size: 14.5px; color: #f9e2af; line-height: 1.5">“{{pieceNote}}”</span></div></sc-if>
+              </div>
+            </div>
+          </sc-if>
+        </div>
+      </sc-if>
+    </div>
+    <aside class="panel" aria-label="Test script">
+      <span style="font-size: 15px; font-weight: 800">Play it end to end</span>
+      <div style="padding: 10px 12px; border-radius: 10px; background: #f3ecff; font-size: 13px; line-height: 1.4; color: #4a2a85"><b>Next:</b> {{nextText}}<br><button type="button" class="go" onClick="{{nextGo}}">{{nextBtn}}</button></div>
+      <div style="display: flex; flex-direction: column; gap: 9px">
+        <sc-for list="{{steps}}" as="st" hint-placeholder-count="7">
+          <div class="step"><span class="tick" style="background: {{st.bg}}; color: {{st.ink}}">{{st.mark}}</span><span style="color: {{st.text}}"><b>{{st.who}}</b> {{st.label}}</span></div>
+        </sc-for>
+      </div>
+      <div style="border-top: 1px solid #e3e4ec; padding-top: 10px; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; line-height: 1.4; color: #4c4f69">
+        <span style="font-weight: 800">Also try</span>
+        <span>• Teacher: <b>send it back</b> with a note, then fix it as the child.</span>
+        <span>• Child: after a send-back, <b>start a new try</b>. There are 3 in all.</span>
+        <span>• Teacher: <b>take it down</b> on "On walls", then look as the visitor.</span>
+        <span>• Parent: <b>turn sharing off</b>, then open the link again.</span>
+        <span>• Child: <b>roll a new wall name</b>; the link and the parent's message change with it.</span>
+      </div>
+    </aside>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = this.fresh(); }
+  fresh() {
+    return { role: 'child', cs: 'lesson', ran: false, running: false, lessonDone: false,
+      line: 'I made Robo fly home with a loop so he does not crash.', sub: null, tryNo: 1, sentBack: false,
+      tNote: '', tPick: false, tErr: false, tTab: 'check', vis: 'private', ps: 'inbox',
+      yesSeen: false, noteSeen: false, down: {}, vs: 'wall', vPiece: 'robo', vRun: false, visited: false, nameIdx: 0, fav: 'ai' };
+  }
+  childScreenFor(s) {
+    if (s.sub && s.sub.status === 'approved' && !s.yesSeen) return 'yes';
+    if (s.sub && s.sub.status === 'back' && !s.noteSeen) return 'note';
+    return s.cs === 'yes' || s.cs === 'note' ? 'wall' : s.cs;
+  }
+  renderVals() {
+    const s = this.state;
+    const set = (o) => this.setState(o);
+    const names = ['Brave Otter', 'Sunny Koala', 'Purple Comet', 'Jolly Panda', 'Swift Fox', 'Lucky Robot'];
+    const name = names[s.nameIdx % names.length];
+    const slug = name.toLowerCase().replace(' ', '-') + '-17';
+    const sub = s.sub;
+    const approved = !!(sub && sub.status === 'approved');
+    const waiting = !!(sub && sub.status === 'waiting');
+    const back = !!(sub && sub.status === 'back');
+    const roboOn = approved && !s.down.robo;
+    const aiOn = !s.down.ai;
+    const isPublic = s.vis === 'public', isAsking = s.vis === 'asking';
+    const go = (role) => () => {
+      const o = { role };
+      if (role === 'child') o.cs = this.childScreenFor(s);
+      if (role === 'parent' && s.vis === 'asking' && s.ps === 'done') o.ps = 'inbox';
+      if (role === 'visitor') o.vs = 'wall';
+      set(o);
+    };
+    const childPing = (approved && !s.yesSeen) || (back && !s.noteSeen) ? '1' : '';
+    const roles = [
+      { id: 'child', label: '👧 Child · iPad', ping: childPing },
+      { id: 'teacher', label: '👩‍🏫 Teacher', ping: waiting ? '1' : '' },
+      { id: 'parent', label: '👨‍👩‍👧 Parent · phone', ping: isAsking ? '1' : '' },
+      { id: 'visitor', label: '🌍 Someone with the link', ping: '' }
+    ].map((r) => ({ ...r, cls: r.id === s.role ? 'role on' : 'role', pressed: r.id === s.role ? 'true' : 'false', go: go(r.id) }));
+
+    // ── child: lesson ──
+    const run = () => this.setState({ running: false }, () => setTimeout(() => this.setState({ running: true, ran: true }), 40));
+    const canFinish = s.ran && !s.lessonDone;
+    const showSendAgain = s.lessonDone && (!sub || (back && s.noteSeen));
+    let lessonHint = s.ran ? '' : 'Press Run to test your code.';
+    if (canFinish) lessonHint = 'Robo made it home!';
+    let lessonSentNote = '';
+    if (waiting) lessonSentNote = 'Sent to Ms. Rao. Waiting for her to look.';
+    if (approved) lessonSentNote = 'On my wall! Ms. Rao said yes.';
+    const finish = () => set({ lessonDone: true, cs: 'send' });
+    const openSend = () => set({ cs: 'send' });
+    const send = () => set({ sub: { status: 'waiting', try: s.tryNo }, cs: 'sent', tNote: '', tPick: false, tErr: false, noteSeen: false });
+    const fixIt = () => set({ cs: 'lesson', noteSeen: true, ran: false, running: false, lessonDone: false });
+    const askNewTry = () => set({ cs: 'newtry', noteSeen: true });
+    const startNewTry = () => set({ cs: 'lesson', tryNo: s.tryNo + 1, ran: false, running: false, lessonDone: false, sub: null, sentBack: false });
+    const noTriesLeft = s.tryNo >= 3;
+    const tryBoxes = [1, 2, 3].map((n) => {
+      const used = n <= s.tryNo;
+      const next = n === s.tryNo + 1;
+      return { n, mark: used ? '✓' : String(n), cap: used ? 'saved' : next ? 'this one' : n === 3 ? 'last one' : '',
+        border: next ? '#8839ef' : '#ccd0da', bg: used ? '#e6e9ef' : '#fff', dot: used ? '#a6e3a1' : next ? '#e2ccff' : '#e6e9ef' };
+    });
+
+    // ── child: wall modules ──
+    let codingStatus = 'Finish the last lesson', codingInk = '#a6adc8', codingSub = 'This module\'s final piece goes here.', canSend = false, canRead = false;
+    if (s.lessonDone && !sub) { codingStatus = 'Ready to send'; codingInk = '#cba6f7'; codingSub = 'Your final piece is ready. Send it when you like.'; canSend = true; }
+    if (waiting) { codingStatus = 'With my teacher'; codingInk = '#f9e2af'; codingSub = 'Try ' + s.tryNo + ' of 3, sent to Ms. Rao.'; }
+    if (back) { codingStatus = 'My teacher sent a note'; codingInk = '#FF5FA2'; codingSub = ''; canRead = true; canSend = s.lessonDone && s.noteSeen; }
+    if (approved) { codingStatus = s.down.robo ? 'Taken down by my teacher' : 'On my wall'; codingInk = s.down.robo ? '#a6adc8' : '#a6e3a1'; codingSub = s.down.robo ? 'Ask Ms. Rao about it.' : '“' + s.line + '”'; }
+    const favBtn = (id) => ({ canFav: id === 'robo' ? roboOn : aiOn, favPressed: s.fav === id ? 'true' : 'false', favLabel: s.fav === id ? '⭐ My favourite' : '☆ Make it my favourite', fav: () => set({ fav: id }) });
+    const modules = [
+      { module: 'Coding Fundamentals', lessons: (s.lessonDone || sub ? 12 : 11) + ' of 12 lessons done', pct: (s.lessonDone || sub ? 100 : 92) + '%', title: 'Robo gets home', isRun: s.lessonDone || !!sub, isDoodle: false, isLocked: !(s.lessonDone || sub), alt: 'My route', status: codingStatus, ink: codingInk, sub: codingSub, canSend, canRead, ...favBtn('robo') },
+      { module: 'Teach the Machine', lessons: '10 of 10 lessons done', pct: '100%', title: 'My drawing helper', isRun: false, isDoodle: true, isLocked: false, alt: 'My drawings', status: s.down.ai ? 'Taken down by my teacher' : 'On my wall', ink: s.down.ai ? '#a6adc8' : '#a6e3a1', sub: '“It knows my cats and dogs. It mixes up foxes!”', canSend: false, canRead: false, ...favBtn('ai') },
+      { module: 'Maths Adventures', lessons: '6 of 10 lessons done', pct: '60%', title: 'Final piece: locked', isRun: false, isDoodle: false, isLocked: true, alt: 'Locked', status: 'Keep going', ink: '#a6adc8', sub: 'Finish lesson 10 to make this module\'s final piece.', canSend: false, canRead: false, canFav: false, favPressed: 'false', favLabel: '', fav: () => {} }
+    ];
+    const toggleVis = () => set({ vis: s.vis === 'private' ? 'asking' : 'private', ps: 'inbox' });
+
+    // ── teacher ──
+    const typeNote = (e) => set({ tNote: e.target.value, tErr: false });
+    const approve = () => set({ sub: { ...sub, status: 'approved', note: s.tNote.trim(), pick: s.tPick }, yesSeen: false });
+    const sendBack = () => { if (!s.tNote.trim()) return set({ tErr: true }); set({ sub: { ...sub, status: 'back', note: s.tNote.trim() }, noteSeen: false, sentBack: true }); };
+    const wallRows = [];
+    if (roboOn) wallRows.push({ img: '/_blob/57731618c06d742ddb1ca354cf0e58b9', title: 'Robo gets home', module: 'Coding Fundamentals', down: () => set({ down: { ...s.down, robo: true } }) });
+    if (aiOn) wallRows.push({ img: '/_blob/b5bf7d2d33901905c49bf79dc532ae6c', title: 'My drawing helper', module: 'Teach the Machine', down: () => set({ down: { ...s.down, ai: true } }) });
+    let teacherEmptyHint = 'When Aarav sends a final piece, it shows up here.';
+    if (approved) teacherEmptyHint = 'You approved Aarav\'s piece. It is on their wall.';
+    if (back) teacherEmptyHint = 'You sent Aarav\'s piece back. It comes back here when they send it again.';
+    const visTextTeacher = isPublic ? 'Wall is public' : isAsking ? 'Waiting for a parent' : 'Wall is private';
+    const visInkLight = isPublic ? '#40a02b' : isAsking ? '#df8e1d' : '#6c6f85';
+
+    // ── visitor ──
+    const pieces = [];
+    const robo = { id: 'robo', module: 'Coding Fundamentals', title: 'Robo gets home', line: s.line, isRun: true, isDoodle: false, pick: !!(sub && sub.pick), note: (sub && sub.note) || '' };
+    const ai = { id: 'ai', module: 'Teach the Machine', title: 'My drawing helper', line: 'It knows my cats and dogs. It mixes up foxes. Can you trick it?', isRun: false, isDoodle: true, pick: false, note: '' };
+    if (roboOn) pieces.push(robo);
+    if (aiOn) pieces.push(ai);
+    pieces.sort((a, b) => (a.id === s.fav ? -1 : b.id === s.fav ? 1 : 0));
+    const publicPieces = pieces.map((p, i) => ({ ...p, isFav: i === 0 && pieces.length > 1 && p.id === s.fav, border: i === 0 ? 'rgba(255,45,135,.35)' : '#2a2a3e', open: () => set({ vs: 'piece', vPiece: p.id, vRun: false }) }));
+    const piece = s.vPiece === 'robo' ? robo : ai;
+    const vPrivate = !isPublic || pieces.length === 0 || (s.vs === 'piece' && !pieces.find((p) => p.id === s.vPiece));
+    const visitorRun = () => { if (piece.id !== 'robo') return set({ visited: true }); this.setState({ vRun: false }, () => setTimeout(() => this.setState({ vRun: true, visited: true }), 40)); };
+
+    // ── scenario steps ──
+    const done = [s.lessonDone || !!sub, !!sub, approved, approved && s.yesSeen, s.vis !== 'private', isPublic, s.visited];
+    const stepsDef = [
+      ['Child', 'finishes the final lesson (press Run, then Finish).', 'child'],
+      ['Child', 'sends it to the teacher.', 'child'],
+      ['Teacher', 'approves it (add a note and a ⭐ if you like).', 'teacher'],
+      ['Child', 'sees “It\'s on your wall!”', 'child'],
+      ['Child', 'turns on “Who can see my wall?”', 'child'],
+      ['Parent', 'opens the message and says yes.', 'parent'],
+      ['Someone with the link', 'opens it and watches it run.', 'visitor']
+    ];
+    const firstOpen = done.indexOf(false);
+    const steps = stepsDef.map((d, i) => ({ who: d[0], label: d[1], mark: done[i] ? '✓' : String(i + 1), bg: done[i] ? '#40a02b' : i === firstOpen ? '#8839ef' : '#e6e9ef', ink: done[i] || i === firstOpen ? '#fff' : '#6c6f85', text: i === firstOpen ? '#1f2030' : done[i] ? '#6c6f85' : '#4c4f69' }));
+    let nextText = 'All done! Try the paths below.', nextBtn = 'Start over', nextGo = () => this.setState(this.fresh());
+    if (firstOpen !== -1) {
+      const d = stepsDef[firstOpen];
+      nextText = d[0] + ' ' + d[1];
+      if (back && firstOpen === 2) nextText = 'Child reads the note, fixes it and sends it again.';
+      const r = back && firstOpen === 2 ? 'child' : d[2];
+      nextBtn = 'Go to ' + { child: 'Child', teacher: 'Teacher', parent: 'Parent', visitor: 'the link' }[r];
+      nextGo = go(r);
+      if (s.role === r) nextBtn = 'You are here';
+    }
+
+    return {
+      roles, name, slug, reset: () => this.setState(this.fresh()),
+      isChild: s.role === 'child', isTeacher: s.role === 'teacher', isParent: s.role === 'parent', isVisitor: s.role === 'visitor',
+      cLesson: ['lesson', 'send', 'sent'].indexOf(s.cs) !== -1, cWall: ['wall', 'yes', 'note', 'newtry'].indexOf(s.cs) !== -1,
+      cSend: s.cs === 'send', cSent: s.cs === 'sent', cYes: s.cs === 'yes', cNote: s.cs === 'note', cNewTry: s.cs === 'newtry',
+      navLessonCls: ['lesson', 'send', 'sent'].indexOf(s.cs) !== -1 ? 'np on' : 'np', navWallCls: ['lesson', 'send', 'sent'].indexOf(s.cs) === -1 ? 'np on' : 'np',
+      toLesson: () => set({ cs: 'lesson' }), toWall: () => set({ cs: 'wall' }),
+      tryNo: s.tryNo, lessonPct: (s.lessonDone || sub ? 100 : 92) + '%', lessonSteps: (s.lessonDone || sub ? 12 : 11) + ' of 12',
+      running: s.running, ranOk: s.ran, run, canFinish, finish, showSendAgain, openSend, lessonHint, lessonSentNote,
+      line: s.line, typeLine: (e) => set({ line: e.target.value }), send, notNow: () => set({ cs: 'wall' }),
+      starters: ['I made…', 'My favourite part is…', 'It was tricky when…'].map((text) => ({ text, pick: () => set({ line: text + ' ' }) })),
+      subPick: !!(sub && sub.pick), subNote: (sub && sub.note) || '', seenYes: () => set({ yesSeen: true, cs: 'wall' }),
+      fixIt, askNewTry, startNewTry, openNote: () => set({ cs: 'note' }), noTriesLeft,
+      newTryLabel: noTriesLeft ? 'No new tries left (3 of 3 used)' : 'Start a new try instead (' + (3 - s.tryNo) + ' left)',
+      nextTry: s.tryNo + 1, tryBoxes, newTryTitle: 'Start try ' + (s.tryNo + 1) + '?', newTryBtn: 'Start try ' + (s.tryNo + 1) + ' ✨', sentKicker: 'Sent · try ' + s.tryNo + ' of 3', backLabel: '← ' + name + '\'s wall', triesAria: 'Try ' + s.tryNo + ' used, ' + (3 - s.tryNo) + ' left',
+      modules, isPublic, isAsking, toggleVis, rollName: () => set({ nameIdx: s.nameIdx + 1 }),
+      visText: isPublic ? 'Anyone with my link' : isAsking ? 'Waiting for a grown-up' : 'Only me and my teacher',
+      visInk: isPublic ? '#a6e3a1' : isAsking ? '#f9e2af' : '#a6adc8', visAria: s.vis !== 'private' ? 'true' : 'false',
+      visTrack: isPublic ? 'linear-gradient(135deg,#40a02b,#a6e3a1)' : isAsking ? '#df8e1d' : '#45475a', visKnob: s.vis !== 'private' ? '30px' : '4px',
+      openVisitor: go('visitor'),
+      tCheck: s.tTab === 'check', tWalls: s.tTab === 'walls', tabCheck: () => set({ tTab: 'check' }), tabWalls: () => set({ tTab: 'walls' }),
+      tabCheckCls: s.tTab === 'check' ? 'np tabon' : 'np', tabWallsCls: s.tTab === 'walls' ? 'np tabon' : 'np',
+      tabCheckSel: s.tTab === 'check' ? 'true' : 'false', tabWallsSel: s.tTab === 'walls' ? 'true' : 'false',
+      waitingCount: waiting ? 1 : 0, onWallCount: wallRows.length, hasWaiting: waiting, noWaiting: !waiting, hadSendBack: s.sentBack,
+      tNote: s.tNote, typeNote, tErr: s.tErr, tPick: s.tPick, togglePick: () => set({ tPick: !s.tPick }), approve, sendBack, teacherEmptyHint,
+      wallRows, noWallRows: wallRows.length === 0, visTextTeacher, visInkLight,
+      pInbox: s.ps === 'inbox', pConsent: s.ps === 'consent', pDone: s.ps === 'done', noAsk: !isAsking,
+      parentIdle: isPublic ? 'You already said yes. The wall is shared.' : 'No messages from ClassLab yet. When your child asks to share their wall, it shows up here.',
+      openConsent: () => set({ ps: 'consent' }), parentYes: () => set({ vis: 'public', ps: 'done' }), parentNo: () => set({ vis: 'private', ps: 'inbox' }), parentOff: () => set({ vis: 'private', ps: 'inbox' }),
+      wallThumbs: [roboOn ? { img: '/_blob/57731618c06d742ddb1ca354cf0e58b9', title: 'Robo gets home' } : null, aiOn ? { img: '/_blob/b5bf7d2d33901905c49bf79dc532ae6c', title: 'My drawing helper' } : null].filter(Boolean),
+      wallCountText: pieces.length + (pieces.length === 1 ? ' final piece' : ' final pieces') + ', each approved by the teacher',
+      vPrivate, vWall: !vPrivate && s.vs === 'wall', vPiece: !vPrivate && s.vs === 'piece', publicPieces,
+      backToWall: () => set({ vs: 'wall', vRun: false }), visitorRun, vRun: s.vRun,
+      pieceIsRun: piece.isRun, pieceIsDoodle: piece.isDoodle, pieceAlt: piece.isRun ? 'The route running home' : 'The drawings and what the AI guessed',
+      pieceCta: piece.isRun ? '▶ Watch it run' : '✏️ Try to fool it', pieceModule: piece.module, pieceTitle: piece.title, pieceLine: piece.line, pieceNote: piece.note,
+      steps, nextText, nextBtn, nextGo
+    };
+  }
+}
+</script>
+</body>
+</html>

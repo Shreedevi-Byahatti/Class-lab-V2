@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Teacher: classroom cards</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#8839ef}a:hover{color:#6d28d9}
+.app{font-family:Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;color:#4c4f69;-webkit-font-smoothing:antialiased;background:#eff1f5}
+.topnav{height:56px;background:#fff;border-bottom:1px solid #ece9f4;display:flex;align-items:center;gap:8px;padding:0 12px}
+.logo{width:36px;height:36px;border-radius:8px;background:url(/_blob/1d82829020c2044b5f4dac93a282b354) center/cover;filter:drop-shadow(0 4px 12px rgba(203,166,247,.4))}
+.brand{font-weight:800;font-size:16px;letter-spacing:-.02em;background:linear-gradient(135deg,#8839ef,#FF2D87);-webkit-background-clip:text;background-clip:text;color:transparent}
+.np{padding:7px 14px;border-radius:999px;font-size:14px;font-weight:600;color:#6c6f85;text-decoration:none;white-space:nowrap}
+.np.on{font-weight:700;color:#11111b;background:linear-gradient(135deg,#cba6f7 0%,#FF2D87 100%);box-shadow:0 0 0 1px rgba(255,45,135,.3),0 4px 14px rgba(255,45,135,.25)}
+.seg{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:#e6e9ef;border:1px solid #ccd0da}
+.seg span{display:inline-flex;align-items:center;min-height:34px;padding:0 16px;border-radius:999px;color:#6c6f85;font-size:13px;font-weight:700}
+.seg span.on{background:#fff;color:#8839ef;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.card{background:#e6e9ef;border:1px solid #ccd0da;border-radius:8px}
+.icon{width:40px;height:40px;border-radius:8px;background:#fff;border:1px solid #ccd0da;display:flex;align-items:center;justify-content:center;font-size:20px}
+.cta{display:inline-flex;align-items:center;min-height:42px;padding:0 20px;border-radius:999px;font-size:14px;font-weight:700;color:#11111b;background:linear-gradient(135deg,#FF2D87,#f5c518);box-shadow:0 8px 22px rgba(255,45,135,.35);text-decoration:none}
+.check{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border-radius:999px;background:#fff4e0;border:1px solid #f3d19a;color:#b45309;font-size:12px;font-weight:800;text-decoration:none}
+.cell{flex:1;height:10px;border-radius:3px}
+</style>
+</helmet>
+<div class="app" style="width: 1280px; height: 700px; overflow: hidden; display: flex; flex-direction: column">
+  <header class="topnav">
+    <div class="logo" role="img" aria-label="ClassLab"></div><span class="brand">ClassLab</span>
+    <nav aria-label="Main" style="flex: 1; display: flex; justify-content: center; gap: 4px"><a class="np on" href="#" aria-current="page">Rooms</a><a class="np" href="#">Projects</a><a class="np" href="#">Library</a><a class="np" href="#">Concepts</a><a class="np" href="#">What's New</a><a class="np" href="#">Portfolio</a></nav>
+    <span style="font-size: 13px; font-weight: 700">Ms. Rao</span>
+  </header>
+  <main style="width: 944px; margin: 0 auto; padding: 32px 0; display: flex; flex-direction: column; gap: 18px">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start">
+      <div>
+        <h1 style="margin: 0; font-size: 24px; font-weight: 700">Rooms</h1>
+        <p style="margin: 6px 0 0; font-size: 13px; color: #6c6f85">Each room is a live class. Share the play links with your students, then hop in and teach together.</p>
+      </div>
+      <a class="cta" href="#">+ Create room</a>
+    </div>
+    <div class="seg" style="align-self: flex-start"><span>🚀 Demo Room · 3</span><span class="on">🏫 Classrooms · 2</span></div>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+      <sc-for list="{{rooms}}" as="r" hint-placeholder-count="2">
+        <div class="card" style="padding: 16px; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; gap: 12px; align-items: flex-start">
+            <div class="icon" aria-hidden="true">🏫</div>
+            <div style="flex: 1; display: flex; flex-direction: column; gap: 3px">
+              <span style="font-size: 10.5px; font-weight: 700; letter-spacing: .06em; color: #40a02b">● RECURRING · {{r.kids}} KIDS</span>
+              <span style="font-size: 16px; font-weight: 600">{{r.name}}</span>
+              <span style="font-size: 12px; color: #8c8fa1">Coding Fundamentals</span>
+            </div>
+            <sc-if value="{{r.hasCheck}}" hint-placeholder-val="{{ true }}"><a class="check" href="Review3.dc.html">● {{r.check}} to check</a></sc-if>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <div style="display: flex; justify-content: space-between; font-size: 12.5px">
+              <span><b style="color: #4c4f69">{{r.opened}} of 12</b> lessons opened</span>
+              <span><b style="color: #40a02b">{{r.finished}}</b> finished by the whole class</span>
+            </div>
+            <div style="display: flex; gap: 3px" role="img" aria-label="{{r.aria}}">
+              <sc-for list="{{r.cells}}" as="c" hint-placeholder-count="12"><span class="cell" style="background: {{c}}"></span></sc-for>
+            </div>
+            <div style="display: flex; gap: 14px; font-size: 11px; color: #8c8fa1">
+              <span style="display: inline-flex; align-items: center; gap: 5px"><span class="cell" style="width: 10px; flex: none; background: #40a02b"></span>everyone finished</span>
+              <span style="display: inline-flex; align-items: center; gap: 5px"><span class="cell" style="width: 10px; flex: none; background: #f5c518"></span>some still working</span>
+              <span style="display: inline-flex; align-items: center; gap: 5px"><span class="cell" style="width: 10px; flex: none; background: #ccd0da"></span>not opened</span>
+            </div>
+          </div>
+          <a href="#" style="align-self: flex-start; font-size: 12.5px; font-weight: 700; text-decoration: none">View progress →</a>
+        </div>
+      </sc-for>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":700}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const cells = (done, open) => Array.from({ length: 12 }, (_, i) => i < done ? '#40a02b' : i < open ? '#f5c518' : '#ccd0da');
+    return { rooms: [
+      { name: 'Grade 2 Blue', kids: 14, opened: 5, finished: 3, check: 4, hasCheck: true, cells: cells(3, 5), aria: '3 lessons finished by everyone, 2 with some still working, 7 not opened' },
+      { name: 'Grade 1 Green', kids: 11, opened: 2, finished: 1, check: 0, hasCheck: false, cells: cells(1, 2), aria: '1 lesson finished by everyone, 1 with some still working, 10 not opened' }
+    ] };
+  }
+}
+</script>
+</body>
+</html>

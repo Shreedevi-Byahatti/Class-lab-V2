@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>My teacher sent a note</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#8839ef}a:hover{color:#6d28d9}
+.app{font-family:Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;color:#4c4f69}
+.hero-text{background:linear-gradient(135deg,#8839ef 0%,#FF2D87 60%,#f5c518 110%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;font-weight:800}
+.frame{border-radius:24px;padding:3px;background:linear-gradient(180deg,#cba6f7 0%,#8839ef 60%,#FF2D87 100%);box-shadow:0 24px 64px rgba(0,0,0,.6)}
+.cta{display:flex;align-items:center;justify-content:center;width:100%;padding:12px 16px;border:0;border-radius:999px;font-size:15px;font-weight:800;color:#11111b;background:linear-gradient(135deg,#FF2D87,#f5c518);font-family:inherit;cursor:pointer;min-height:50px;text-decoration:none;box-sizing:border-box}
+.ghost{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;border-radius:999px;border:1px solid #ccd0da;background:#fff;color:#4c4f69;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;text-decoration:none;box-sizing:border-box}
+.stage{position:relative;overflow:hidden;border-radius:14px;border:2px solid #ccd0da;background:#15141f}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ans{position:absolute;left:8px;top:8px;display:flex;gap:4px}
+.ans span{padding:3px 7px;border-radius:7px;background:rgba(255,255,255,.92);color:#2b2d42;font-size:11px;font-weight:900}
+.bubble{position:relative;border-radius:16px;background:#ffffff;border:1px solid #ccd0da;padding:14px 16px;text-align:left;box-shadow:0 4px 12px rgba(76,79,105,.1)}
+.bubble::before{content:"";position:absolute;left:22px;top:-8px;width:14px;height:14px;background:#fff;border-left:1px solid #ccd0da;border-top:1px solid #ccd0da;transform:rotate(45deg)}
+</style>
+</helmet>
+<div class="app" style="width: 1024px; height: 768px; position: relative; overflow: hidden; background: #eff1f5">
+  <div style="position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(136,57,239,0.28) 0%, rgba(17,17,27,0.96) 70%)"></div>
+  <div role="dialog" aria-modal="true" aria-labelledby="note-h" class="frame" style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 400px">
+    <div style="border-radius: 22px; padding: 22px 24px; background: #eff1f5; display: flex; flex-direction: column; gap: 14px; text-align: center">
+      <div>
+        <div style="font-size: 12px; text-transform: uppercase; letter-spacing: .2em; font-weight: 800; color: #8839ef">Candy box machine</div>
+        <h1 id="note-h" class="hero-text" style="margin: 4px 0 0; font-size: 28px">Ms. Rao sent a note</h1>
+      </div>
+      <div class="stage" role="img" aria-label="The boxes you sent: 3 and 7, 4 and 6" style="height: 130px">
+        <img src="/_blob/6a9ab85c675c9432337e3a43f41e2c41" alt="">
+        <span class="ans"><span>3+7</span><span>4+6</span></span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 10px; align-items: stretch">
+        <span style="align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; color: #4c4f69">👩‍🏫 Ms. Rao</span>
+        <div class="bubble"><span style="font-size: 15px; line-height: 1.5; color: #4c4f69">“Great start! You found 2 ways to make 10. Can you find one more box?”</span></div>
+      </div>
+      <p style="margin: 0; font-size: 12.5px; color: #6c6f85">It is not on your wall yet. Fix it, then send it again.</p>
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <a class="cta" href="#">Open it and fix it ✨</a>
+        <a class="ghost" href="NewTry3.dc.html">Start a new try instead</a>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1024,"height":768}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
