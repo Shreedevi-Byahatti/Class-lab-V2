@@ -17,7 +17,9 @@ import {
   DIAGNOSES,
   diagnosisRight,
   judge,
+  keyForReply,
   logCaughtMistake,
+  sentOtherQuestion,
   milestoneKey,
   predictedBefore,
   predictionLocked,
@@ -139,7 +141,9 @@ function PromptBoard({ projectId, taskId, lab, agentLab, completed }: { projectI
   return (
     <>
       <Box title="Prompt cards" testId="qm-prompt-cards">
-        <div style={{ fontSize: 12.5, color: MUTED, marginBottom: 6 }}>Live AI is off today, so use a prompt card. Tapping one fills in your prompt line.</div>
+        <div style={{ fontSize: 12.5, color: MUTED, marginBottom: 6 }}>
+          {lab.live ? "Write your own prompt, or tap a card to fill in an example." : "Live AI is off today, so use a prompt card. Tapping one fills in your prompt line."}
+        </div>
         <div style={{ display: "grid", gap: 6 }}>
           {cards.map((c) => (
             <Choice key={c.id} selected={agentLab?.selectedCard === c.id} onClick={() => pick(c.id)} testId={`agent-card-${c.id}`}>
@@ -160,7 +164,11 @@ function PromptBoard({ projectId, taskId, lab, agentLab, completed }: { projectI
       <Box title="What came back">
         {!run && <div style={{ fontSize: 13, color: MUTED }}>Run your program to see the reply here.</div>}
         {run && run.refusedPrompts?.length ? <div data-testid="agent-refused" style={{ fontSize: 13, color: WARN }}>Your own prompt wasn't sent: live AI is off today. Use a prompt card.</div> : null}
-        {run && !run.refusedPrompts?.length && run.calls === 0 && (
+        {run && run.aiFailed && <div data-testid="agent-ai-failed" style={{ fontSize: 13, color: WARN }}>{run.aiFailed}</div>}
+        {run && !run.aiFailed && run.calls === 0 && run.crashed && (
+          <div data-testid="agent-crashed" style={{ fontSize: 13, color: WARN }}>Your program stopped with an error before it sent anything. Read the red error, fix that line, then Run again.</div>
+        )}
+        {run && !run.refusedPrompts?.length && !run.aiFailed && !run.crashed && run.calls === 0 && (
           <div style={{ fontSize: 13, color: WARN }}>
             No prompt was sent to the AI.{" "}
             {run.sawCoroutine ? "In Python, ai.ask does nothing until you await it." : <>Your code needs the line that sends it: <code>answer = await ai.ask(prompt)</code></>}
@@ -271,7 +279,8 @@ function CheckBoard({ projectId, taskId, lab, agentLab, completed, onAccepted }:
   const run = lastOf(runsFor(agentLab, taskId).filter((r) => r.replies.length > 0)) ?? agentLab?.milestones?.[taskId];
   const reply = run?.replies[0];
   const card = run ? cardById(lab, run.cardId) : undefined;
-  const key = reply?.turnId && card ? card.keys[reply.turnId] : undefined;
+  const key = keyForReply(card, reply, run?.mode, run?.prompts[0]);
+  const otherQuestion = sentOtherQuestion(card, run);
   const accepted = (agentLab?.checks ?? []).find((c) => c.taskId === taskId && c.excerptVersion === lab.excerpt.version);
 
   const [verdict, setVerdict] = useState<Verdict | null>(null);
@@ -291,7 +300,16 @@ function CheckBoard({ projectId, taskId, lab, agentLab, completed, onAccepted }:
     return <Box title="Check the reply"><div data-testid="agent-no-reply" style={{ fontSize: 13, color: MUTED }}>Run your program first. The AI's reply and your chapter open here.</div></Box>;
   }
   if (!key) {
-    return <Box title="Check the reply"><div style={{ fontSize: 13, color: MUTED }}>We can't check this reply for sure, so it isn't marked. Tell your teacher.</div></Box>;
+    return (
+      <Box title="Check the reply">
+        {run.mode === "LIVE" && <ReplyBox run={run} />}
+        <div data-testid="agent-no-key" style={{ fontSize: 13, color: MUTED, marginTop: 6 }}>
+          {otherQuestion && card ? <>This step checks one question. Put it back on the prompt line, then Run: <b>{card.prompt}</b></>
+            : run.mode === "LIVE" ? "This reply is hard to mark by machine. Run again to get a new reply to check."
+            : "We can't check this reply for sure, so it isn't marked. Tell your teacher."}
+        </div>
+      </Box>
+    );
   }
   // Changing the verdict or the sentences clears the old feedback (§7.5).
   const change = (fn: () => void) => { fn(); setFeedback(null); };
@@ -315,7 +333,7 @@ function CheckBoard({ projectId, taskId, lab, agentLab, completed, onAccepted }:
       };
       // The log keeps the sentence(s) the child used as proof, next to the reply.
       const bookSays = [...sentences].sort((a, b) => a - b).map((n) => lab.excerpt.sentences[n - 1]).filter(Boolean).join(" ");
-      return verdict === "contradicted" ? logCaughtMistake(withCheck, lab.lessonId, taskId, reply.text, false, Date.now(), bookSays) : withCheck;
+      return verdict === "contradicted" ? logCaughtMistake(withCheck, lab.lessonId, taskId, reply.text, false, Date.now(), bookSays, run.mode === "LIVE" ? "live" : "recorded") : withCheck;
     });
     // The Run's own checks passed and were waiting on this answer.
     if (!completed && agentLab?.pending?.[taskId] === run.id) onAccepted();

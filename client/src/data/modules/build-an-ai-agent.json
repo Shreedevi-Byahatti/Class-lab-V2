@@ -1,146 +1,145 @@
 {
- "id": "build-an-ai-agent",
- "curriculum": "coding",
- "curriculumTitle": "Coding",
- "course": "coding-g6-8",
- "courseTitle": "AI Studio · Grades 6-8",
- "title": "Build an AI Agent",
- "subtitle": "Ten classes for Grades 6-8. You have called APIs for twelve classes. This one lies to you and never returns an error. You build an agent on top of it anyway, give it tools, put guardrails on it, and hand it to a real person who uses it every week. ⚙️",
- "ageBand": "6-8",
- "world": "Your own workshop",
- "hero": "Concy",
- "estimatedWeeks": 5,
- "emoji": "⚙️",
- "lessons": [
-  {
-   "n": 1,
-   "title": "Ask It Anything",
-   "concept": "An AI doesn't warn you when it's wrong",
-   "summary": "Your code sends a prompt to an AI and prints the reply. Send the same prompt three times and the questions change. Then check a reply against your science chapter: it can be wrong with no warning.",
-   "objectives": [
-    "Send a prompt to an AI from Python and print the reply",
-    "Show that the same prompt can give different replies",
-    "Check a reply against a chapter: right, wrong, or the book doesn't say"
-   ],
-   "status": "open",
-   "projectId": "agent-l1-full-command"
-  },
-  {
-   "n": 2,
-   "title": "Who Is Quiz Master For?",
-   "concept": "Ask the person who will use it",
-   "summary": "Guess what Mrs. Iyer wants, then ask her. One answer surprises you. Your code saves her answers as Quiz Master's rules, plus two things it will never do.",
-   "objectives": [
-    "Ask the person who will use it before deciding what to build",
-    "Save rules as JSON your program reads later",
-    "Say what Quiz Master won't do, with a reason"
-   ],
-   "status": "open",
-   "projectId": "agent-l2-structure"
-  },
-  {
-   "n": 3,
-   "title": "The Prompt Is Source Code",
-   "concept": "Prompt versioning",
-   "summary": "A prompt is an artifact you version, diff and review.",
-   "objectives": [
-    "Say why a prompt is a versioned artifact",
-    "Constrain the shape of an answer",
-    "Give three useful notes on a prompt"
-   ],
-   "status": "open",
-   "projectId": "agent-l3-prompt-is-code"
-  },
-  {
-   "n": 4,
-   "title": "Give It Hands",
-   "concept": "Tool calling",
-   "summary": "You write a function. The model decides to call it.",
-   "objectives": [
-    "Register a Python function as a tool",
-    "Read which tool the model chose and why",
-    "Run the tool and read the trace"
-   ],
-   "status": "open",
-   "projectId": "agent-l4-give-it-hands"
-  },
-  {
-   "n": 5,
-   "title": "When It Does Not Call Your Tool",
-   "concept": "Untrusted callers",
-   "summary": "Sometimes it asks a question instead of calling your tool. Sometimes it calls one your code has never heard of. Both break an agent that assumed.",
-   "objectives": [
-    "Handle a reply that is not the tool call you expected",
-    "Handle a call to a tool your code does not implement",
-    "Refuse a bad call instead of crashing"
-   ],
-   "status": "open",
-   "projectId": "agent-l5-wrong-tool"
-  },
-  {
-   "n": 6,
-   "title": "Chaining, and Why It Decays",
-   "concept": "Compounding error",
-   "summary": "Four steps at ninety percent is sixty-six percent.",
-   "objectives": [
-    "Feed one step's answer into the next",
-    "Compute a chain's end-to-end reliability",
-    "Argue for fewer steps"
-   ],
-   "status": "open",
-   "projectId": "agent-l6-chaining"
-  },
-  {
-   "n": 7,
-   "title": "Guardrails",
-   "concept": "Approval gates",
-   "summary": "What must it never do on its own?",
-   "objectives": [
-    "Sort tools by blast radius",
-    "Hold an action for a human to approve",
-    "Refuse an argument that is in range but absurd"
-   ],
-   "status": "open",
-   "projectId": "agent-l7-guardrails"
-  },
-  {
-   "n": 8,
-   "title": "Find the Real Task",
-   "concept": "Scoping",
-   "summary": "Whose time are you saving? Name them.",
-   "objectives": [
-    "Interview a real person about a repeated task",
-    "Write a one-sentence job",
-    "Cut the scope on purpose"
-   ],
-   "status": "open",
-   "projectId": "agent-l8-real-task"
-  },
-  {
-   "n": 9,
-   "title": "Build It",
-   "concept": "Engineering",
-   "summary": "Your agent, your task, your tools, your guardrails.",
-   "objectives": [
-    "Assemble a tool, a parse and a gate",
-    "Take three review notes without defending",
-    "Act on a review"
-   ],
-   "status": "open",
-   "projectId": "agent-l9-build"
-  },
-  {
-   "n": 10,
-   "title": "Handover",
-   "concept": "Shipping",
-   "summary": "A real person uses it without you, and you hand over the Agent Card.",
-   "objectives": [
-    "Watch a real person use it without helping",
-    "Finish the handover document",
-    "Agree a date for the report back"
-   ],
-   "status": "open",
-   "projectId": "agent-l10-handover"
-  }
- ]
+  "id": "build-an-ai-agent",
+  "curriculum": "coding",
+  "curriculumTitle": "Coding",
+  "course": "coding-g6-8",
+  "courseTitle": "AI Studio · Grades 6-8",
+  "title": "Build an AI Agent",
+  "subtitle": "Ten classes for Grades 6-8. You build Quiz Master, an AI agent that writes a real weekly quiz from your own chapter. The AI answers differently every time and never says when it's wrong, so you check it, give it rules, and hand it to a real person. ⚙️",
+  "ageBand": "6-8",
+  "world": "Your own workshop",
+  "hero": "Concy",
+  "estimatedWeeks": 5,
+  "emoji": "⚙️",
+  "lessons": [
+    {
+      "n": 1,
+      "title": "Ask It Anything",
+      "concept": "An AI doesn't warn you when it's wrong",
+      "summary": "Your code sends a prompt to an AI and prints the reply. Send the same prompt three times and the questions change. Then check a reply against your science chapter: it can be wrong with no warning.",
+      "objectives": [
+        "Send a prompt to an AI from Python and print the reply",
+        "Show that the same prompt can give different replies",
+        "Check a reply against a chapter: right, wrong, or the book doesn't say"
+      ],
+      "status": "open",
+      "projectId": "agent-l1-full-command"
+    },
+    {
+      "n": 2,
+      "title": "Who Is Quiz Master For?",
+      "concept": "Ask the person who will use it",
+      "summary": "Guess what Ms. Carter wants, then ask her. One answer surprises you. Your code saves her answers as Quiz Master's rules, plus two things it will never do.",
+      "objectives": [
+        "Ask the person who will use it before deciding what to build",
+        "Save rules as JSON your program reads later",
+        "Say what Quiz Master won't do, with a reason"
+      ],
+      "status": "placeholder",
+      "projectId": "agent-l2-structure"
+    },
+    {
+      "n": 3,
+      "title": "Make It Game-Ready",
+      "concept": "Ask for an exact shape, then check it",
+      "summary": "The game showed one long paragraph. Ask the AI for JSON with a question and 4 options, rescue a reply that won't parse, and check the answer is one of the options.",
+      "objectives": [
+        "Ask an AI for JSON and read it in Python",
+        "Catch the exact error with try and except",
+        "Check the answer is one of the options"
+      ],
+      "status": "placeholder",
+      "projectId": "agent-l3-prompt-is-code"
+    },
+    {
+      "n": 4,
+      "title": "Your Prompt Is the Recipe",
+      "concept": "How you ask changes what you get",
+      "summary": "Ms. Carter's question was too easy, too wordy, and gave the answer away. Build the prompt from your rules file and change one rule at a time to see what it does.",
+      "objectives": [
+        "Build a prompt from saved rules",
+        "Change one thing at a time and compare",
+        "Tell an exact check from a judgment call"
+      ],
+      "status": "placeholder",
+      "projectId": "agent-l4-give-it-hands"
+    },
+    {
+      "n": 5,
+      "title": "Give It Your Textbook",
+      "concept": "A tool lets the AI read your book",
+      "summary": "A question said the experiment used vinegar. The book says lemon juice. Give the AI a tool that reads your chapter notes, and check each question against the book.",
+      "objectives": [
+        "Write a tool the AI can choose to use",
+        "Run the tool and hand back its result",
+        "Check a question before and after the tool"
+      ],
+      "status": "placeholder",
+      "projectId": "agent-l5-wrong-tool"
+    },
+    {
+      "n": 6,
+      "title": "When It Doesn't Follow the Plan",
+      "concept": "Check what the AI sent before you use it",
+      "summary": "You said \"make the quiz\" and it asked \"which chapter?\". Then it wanted a chapter you don't have. Handle every kind of reply, refuse what you can't do, and read the trace.",
+      "objectives": [
+        "Handle a text reply, a tool call and an error",
+        "Refuse a request your program can't do",
+        "Read a trace to find what went wrong"
+      ],
+      "status": "placeholder",
+      "projectId": "agent-l6-chaining"
+    },
+    {
+      "n": 7,
+      "title": "Five Questions, One Quiz",
+      "concept": "Small slips add up",
+      "summary": "Ms. Carter needs a whole quiz, all different, all checked. Chain the steps: plan, write five questions, check each one, and count how often a slip gets through.",
+      "objectives": [
+        "Chain several AI steps into one job",
+        "Check each step's output before the next",
+        "Explain why slips add up over many steps"
+      ],
+      "status": "placeholder",
+      "projectId": "agent-l7-guardrails"
+    },
+    {
+      "n": 8,
+      "title": "Rules It Can't Break",
+      "concept": "Guardrails in code",
+      "summary": "Quiz Master tried to post the quiz at 2 a.m., answers included. Put rules in code it can't talk its way past: a safe list, a teacher's OK before posting, and a limit from its settings.",
+      "objectives": [
+        "Write a guardrail in code, not just in the prompt",
+        "Ask a person before a risky action",
+        "Prove the risky action did not run"
+      ],
+      "status": "placeholder",
+      "projectId": "agent-l8-real-task"
+    },
+    {
+      "n": 9,
+      "title": "Build Quiz Master",
+      "concept": "All the pieces, in the right order",
+      "summary": "Friday is tomorrow. Put it together: read the rules, write the quiz, check it, and hold anything risky. Then try to break it and fix what breaks.",
+      "objectives": [
+        "Join every piece into one working program",
+        "Test it by trying to break it",
+        "Make this week's quiz for real"
+      ],
+      "status": "placeholder",
+      "projectId": "agent-l9-build"
+    },
+    {
+      "n": 10,
+      "title": "Hand It Over",
+      "concept": "Portfolio project",
+      "summary": "A real person uses Quiz Master for a week while you watch and listen. This becomes your portfolio project.",
+      "objectives": [
+        "Watch a real person use what you built",
+        "Ask what helped and what broke"
+      ],
+      "status": "placeholder",
+      "projectId": "agent-l10-handover"
+    }
+  ]
 }

@@ -1,6 +1,6 @@
 {
   "id": "agent-l4-give-it-hands",
-  "status": "published",
+  "status": "draft",
   "title": "Give It Hands 🤖",
   "subtitle": "Until now it could only talk. You write a function, describe it, and the model decides to call it.",
   "ageBand": "6-8",

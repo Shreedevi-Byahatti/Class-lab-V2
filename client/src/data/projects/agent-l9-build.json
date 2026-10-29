@@ -3,7 +3,7 @@
   "estimatedMinutes": 45,
   "sidebarMode": "codeLab",
   "quickCheck": "gate",
-  "status": "published",
+  "status": "draft",
   "id": "agent-l9-build",
   "title": "Build It 🔨",
   "subtitle": "Your agent, your task, your tools, your guardrails. Everything from the last seven classes, in one file.",

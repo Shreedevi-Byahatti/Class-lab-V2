@@ -291,7 +291,19 @@ export function apiAiCode(args: {
   return request<{ code: string; explanation: string; costCents: number }>("POST", "/api/ai/code", args);
 }
 
+/** A lesson's own `await ai.ask(prompt)` (Quiz Master): the child's prompt
+ *  goes to the live model, unchanged. Students use the play lane. */
+export function apiLessonAsk(args: { projectId: string; taskId?: string; taskTitle?: string; prompt: string }) {
+  type R = { reply: string; costCents: number; safety?: "input" | "reply" };
+  if (isStudentSession()) return playRequest<R>("POST", "/api/play/ai/lesson", args);
+  return request<R>("POST", "/api/ai/lesson", args);
+}
+
 export function apiAiExplain(args: { language: string; code: string; traceback: string }) {
+  // Students use the play lane: the teacher route answered them with a 401.
+  if (isStudentSession()) {
+    return playRequest<{ explanation: string; suggestedFix?: string; costCents: number }>("POST", "/api/play/ai/explain", args);
+  }
   return request<{ explanation: string; suggestedFix?: string; costCents: number }>(
     "POST",
     "/api/ai/explain",

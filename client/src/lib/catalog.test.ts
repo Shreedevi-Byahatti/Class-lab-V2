@@ -11,6 +11,8 @@ import {
   getCourses, getCurricula, getCurriculum, getModules, getLesson, listLessons,
   lessonsFor, courseOf, curriculumOf, conceptsOf, canonicalId, isStudentVisible, isPaidOnly, isPaidContent,
 } from "./catalog.ts";
+import buildAnAiAgent from "../data/modules/build-an-ai-agent.json" with { type: "json" };
+import aiInsideYourProduct from "../data/modules/ai-inside-your-product.json" with { type: "json" };
 
 test("courses = the 2 subjects (coding, math)", () => {
   assert.deepEqual(getCourses().map((c) => c.id).sort(), ["coding", "math"]);
@@ -55,15 +57,25 @@ test("the G6-8 AI Studio lessons are paid-only and never leak into demo", () => 
   }
 });
 
-test("every G6-8 AI Studio lesson is published AND paid-gated: a paid student opens it once their classroom unlocks it, a demo student never", () => {
+test("G6-8 AI Studio: only Lesson 1 is open; the other 19 are coming soon until they are rebuilt (Suneet, 2026-10-29)", () => {
   const g68 = listLessons().filter((l) => /^(agent-l|m8-l)\d/.test(l.id));
   assert.equal(g68.length, 20);
   for (const l of g68) {
-    assert.equal(l.status, "published", `${l.id} must be published, or a mapped paid student is still turned away`);
-    assert.equal(isStudentVisible(l.id), true, l.id);
-    // the second half of the gate: without this, publishing would open it to everyone
+    // every one stays behind the classroom unlock, open or not
     assert.equal(isPaidContent(l.id), true, `${l.id} must stay behind the classroom unlock`);
+    if (l.id === "agent-l1-full-command") {
+      assert.equal(l.status, "published", "Lesson 1 must be published, or a mapped paid student is turned away");
+      assert.equal(isStudentVisible(l.id), true);
+    } else {
+      // the old lessons predate the redesign: listed for no one, opened by no student
+      assert.equal(l.status, "draft", `${l.id} is coming soon: draft until it is rebuilt`);
+      assert.equal(isStudentVisible(l.id), false, l.id);
+    }
   }
+  // and the module pages say so: one open row, nineteen "coming soon" rows
+  const rows = [buildAnAiAgent, aiInsideYourProduct].flatMap((m) => m.lessons);
+  assert.deepEqual(rows.filter((r) => r.status === "open").map((r) => r.projectId), ["agent-l1-full-command"]);
+  assert.equal(rows.filter((r) => r.status === "placeholder").length, 19);
 });
 
 test("tiny-l1 is dual-membered: demo taster AND paid lesson 1", () => {
