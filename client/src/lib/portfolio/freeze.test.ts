@@ -4,10 +4,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { countBlocks, freezeMazeRun, freezeSheet, projectSheetForPublic, stripPictographs } from "./freeze.ts";
+import { countBlocks, freezeMazeRun, freezePythonOutput, freezeSheet, projectSheetForPublic, stripPictographs } from "./freeze.ts";
 import type { PortfolioMarker } from "./types.ts";
 
 const robo = JSON.parse(readFileSync(new URL("../../data/projects/robo-big-day-out.json", import.meta.url), "utf8"));
+const worldCup = JSON.parse(readFileSync(new URL("../../data/projects/world-cup-penalties.json", import.meta.url), "utf8"));
+const ttm = JSON.parse(readFileSync(new URL("../../data/projects/times-table-machine.json", import.meta.url), "utf8"));
 const agent = JSON.parse(readFileSync(new URL("../../data/projects/agent-l10-handover.json", import.meta.url), "utf8"));
 const NOW = "2026-10-29T12:00:00.000Z";
 const registry = JSON.parse(readFileSync(new URL("../../data/concepts/registry.json", import.meta.url), "utf8"));
@@ -91,4 +93,46 @@ test("stripPictographs", () => {
   assert.equal(stripPictographs("🎉 The Big Party!"), "The Big Party!");
   assert.equal(stripPictographs("Ship Day 🚀"), "Ship Day");
   assert.equal(stripPictographs("Into Sparky 🐉's cave"), "Into Sparky's cave");
+});
+
+test("World Cup (game-run): shootout rounds are the levels; the kit workshop is not", () => {
+  const all = worldCup.tasks.map((t: { id: string }) => t.id);
+  const p = freezeMazeRun(worldCup, worldCup.portfolio, all, { "the-decider": program }, NOW, title);
+  assert.ok(!("refused" in p));
+  if ("refused" in p) return;
+  assert.equal(p.kind, "game-run");
+  assert.equal(p.levels.length, 8);
+  assert.ok(p.levels.every((l) => l.taskId !== "design-your-champion-kit"));
+  assert.equal(p.levels.at(-1)?.blocks, 5);
+});
+
+test("times-table machine (python-output): the program and what it really printed", () => {
+  const all = ttm.tasks.map((t: { id: string }) => t.id);
+  const saved = {
+    codeBuffers: { "keep-the-answers": "answers = []\nfor n in range(1, 11):\n    answers.append(n * 7)\nprint(answers)" },
+    codeRuns: { "keep-the-answers": { ok: true, out: "[7, 14, 21, 28, 35, 42, 49, 56, 63, 70]" } },
+  };
+  const p = freezePythonOutput(ttm, ttm.portfolio, all, saved, NOW, title);
+  assert.ok(!("refused" in p));
+  if ("refused" in p) return;
+  assert.equal(p.kind, "python-output");
+  assert.ok(p.code.startsWith("answers = []"));
+  assert.equal(p.output, "[7, 14, 21, 28, 35, 42, 49, 56, 63, 70]");
+  assert.equal(p.passed, true);
+  assert.equal(p.lessonTitle, "The Times-Table Machine");
+});
+
+test("times-table machine: refused until the step was run; long code is capped", () => {
+  const all = ttm.tasks.map((t: { id: string }) => t.id);
+  const none = freezePythonOutput(ttm, ttm.portfolio, all, { codeBuffers: { "keep-the-answers": "print(1)" } }, NOW, title);
+  assert.ok("refused" in none && none.refused === "no_wall_copy");
+  const long = freezePythonOutput(ttm, ttm.portfolio, all, {
+    codeBuffers: { "keep-the-answers": Array.from({ length: 80 }, (_, i) => `x${i} = ${i}`).join("\n") },
+    codeRuns: { "keep-the-answers": { ok: null, out: "y".repeat(900) } },
+  }, NOW, title);
+  assert.ok(!("refused" in long));
+  if ("refused" in long) return;
+  assert.equal(long.code.split("\n").length, 61);
+  assert.equal(long.output.length, 600);
+  assert.equal(long.passed, null);
 });

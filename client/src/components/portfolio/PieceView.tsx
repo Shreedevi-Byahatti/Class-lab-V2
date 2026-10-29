@@ -3,7 +3,7 @@
 // Props only: no store, catalog or network imports. It never runs the child's
 // code; it draws the frozen data and nothing else.
 
-import type { FrozenPiece, MazeRunPiece, SheetPiece } from "@/lib/portfolio/types";
+import type { FrozenPiece, MazeRunPiece, PythonOutputPiece, SheetPiece } from "@/lib/portfolio/types";
 import "./portfolio.css";
 
 export type PieceAudience = "child" | "teacher" | "public";
@@ -30,7 +30,8 @@ export function PieceView({ piece, audience, hiddenFields = [], onToggleHide, sh
           <span className="pf-piece-sub">{piece.lessonTitle}</span>
         </div>
       )}
-      {piece.kind === "maze-run" && <MazeRun piece={piece} />}
+      {(piece.kind === "maze-run" || piece.kind === "game-run") && <MazeRun piece={piece} />}
+      {piece.kind === "python-output" && <PythonOutput piece={piece} />}
       {piece.kind === "sheet" && (
         <Sheet piece={piece} audience={audience} hiddenFields={hiddenFields} onToggleHide={onToggleHide} />
       )}
@@ -67,6 +68,23 @@ function MazeRun({ piece }: { piece: MazeRunPiece }) {
         ))}
       </ol>
     </>
+  );
+}
+
+function PythonOutput({ piece }: { piece: PythonOutputPiece }) {
+  return (
+    <div className="pf-code-pair">
+      <figure className="pf-code">
+        <figcaption className="pf-sheet-k">My program</figcaption>
+        <pre><code>{piece.code}</code></pre>
+      </figure>
+      <figure className="pf-code">
+        <figcaption className="pf-sheet-k">
+          What it printed{piece.passed === true ? " · it passed the check" : ""}
+        </figcaption>
+        <pre><code>{piece.output || "(nothing printed)"}</code></pre>
+      </figure>
+    </div>
   );
 }
 

@@ -69,6 +69,11 @@ test("today's catalog: the three marked lessons", () => {
     capstoneOfModule("ai-inside-your-product", getModule("ai-inside-your-product")?.lessonIds ?? [], getLesson),
     "m8-l10-ship-day",
   );
+  // tiny-l1-signal is a coding demo AND paid Coding Fundamentals L1: only a demo child is offered it.
+  assert.equal(wallOfferFor("tiny-l1-signal", demoKid, getLesson)?.moduleId, "coding-taster");
+  assert.equal(wallOfferFor("tiny-l1-signal", paidKid("coding-fundamentals"), getLesson), null);
+  // A maths demo is never a piece.
+  assert.equal(getLesson("pizza-fractions")?.portfolio, undefined);
   // How AI Works has no capstone yet: L9 Drop Day is not one (Suneet, 2026-10-29).
   assert.equal(capstoneOfModule("how-ai-works", getModule("how-ai-works")?.lessonIds ?? [], getLesson), null);
 });

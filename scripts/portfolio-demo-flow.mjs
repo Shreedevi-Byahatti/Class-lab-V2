@@ -174,4 +174,44 @@ console.log("B. Paid child, Agent Card (G7)");
   ok((await req("GET", `/api/public/wall/${linkId}`)).status === 404, "parent stopped sharing: the old link is dead");
 }
 
+// ── C. more coding demos: game-run and python-output ──────────────────────
+console.log("C. More coding demos (rooms the teacher creates)");
+async function demoKid(projectId, name) {
+  const made = await req("POST", "/api/rooms", { body: { name: `Demo · ${projectId}`, projectId, type: "demo", students: [{ name, grade: 6 }] } });
+  return { room: made.body.room, kid: made.body.students[0] };
+}
+async function publish(room, kid, projectId, wallName, caption) {
+  await req("PUT", "/api/play/portfolio/wall", { token: kid.token, body: { wallName } });
+  const v = (await req("POST", `/api/play/portfolio/pieces/${projectId}/send`, { token: kid.token, body: { caption } })).body;
+  await req("POST", `/api/rooms/${room.id}/portfolio/versions/${v.id}/review`, { body: { action: "approve", checks: { noPersonalDetails: true }, frozenSha: v.frozenSha } });
+  const code = (await req("POST", `/api/rooms/${room.id}/portfolio/walls/${kid.id}/parent-link`)).body.code;
+  await req("POST", `/api/family/portfolio/versions/${v.id}/approve`, { parent: code, body: { frozenSha: v.frozenSha } });
+  const linkId = (await req("GET", "/api/play/portfolio", { token: kid.token })).body.linkId;
+  return (await req("GET", `/api/public/wall/${linkId}`)).body;
+}
+{
+  const { room, kid } = await demoKid("world-cup-penalties", "Arjun");
+  const steps = (await import("../client/src/data/projects/world-cup-penalties.json", { with: { type: "json" } })).default.tasks.map((t) => t.id);
+  const prog = { blocks: { languageVersion: 0, blocks: [{ type: "event_when_flag_clicked", next: { block: { type: "controls_repeat_ext", inputs: { DO: { block: { type: "controls_if" } } } } } }] } };
+  await req("PUT", "/api/play/progress", { token: kid.token, body: { projectId: "world-cup-penalties", state: { currentTaskId: "the-decider", completedTaskIds: steps.slice(0, -1), appLabProjects: { "world-cup-penalties": { blocks: prog } } } } });
+  await req("PUT", "/api/play/progress", { token: kid.token, body: { projectId: "world-cup-penalties", state: { currentTaskId: "world-champions", completedTaskIds: steps, completedAt: Date.now() } } });
+  const pre = (await req("GET", "/api/play/portfolio/pieces/world-cup-penalties/preview", { token: kid.token })).body;
+  ok(pre.frozen?.kind === "game-run" && pre.frozen.levels.length === 8 && pre.frozen.levels.at(-1).decisions === 1, "World Cup freezes as game-run: 8 shootout rounds, the final one counted");
+  const wall = await publish(room, kid, "world-cup-penalties", "Rapid Falcon", "My striker reads the keeper");
+  ok(wall.pieces?.[0]?.kind === "game-run" && !JSON.stringify(wall).includes("Arjun"), "World Cup piece public, no real name");
+}
+{
+  const { room, kid } = await demoKid("times-table-machine", "Zoya");
+  const steps = (await import("../client/src/data/projects/times-table-machine.json", { with: { type: "json" } })).default.tasks.map((t) => t.id);
+  const code = "answers = []\nfor n in range(1, 11):\n    answers.append(n * 7)\nprint(answers)";
+  let pre = (await req("PUT", "/api/play/progress", { token: kid.token, body: { projectId: "times-table-machine", state: { currentTaskId: "machine-built", completedTaskIds: steps, completedAt: Date.now(), codeBuffers: { "keep-the-answers": code } } } }));
+  pre = (await req("GET", "/api/play/portfolio/pieces/times-table-machine/preview", { token: kid.token })).body;
+  ok(pre.refused === "no_wall_copy", "times-table: refused until the machine was run (no invented output)");
+  await req("PUT", "/api/play/progress", { token: kid.token, body: { projectId: "times-table-machine", state: { currentTaskId: "machine-built", completedTaskIds: steps, completedAt: Date.now(), codeBuffers: { "keep-the-answers": code }, codeRuns: { "keep-the-answers": { n: 3, at: Date.now(), ok: true, out: "[7, 14, 21, 28, 35, 42, 49, 56, 63, 70]" } } } } });
+  pre = (await req("GET", "/api/play/portfolio/pieces/times-table-machine/preview", { token: kid.token })).body;
+  ok(pre.frozen?.kind === "python-output" && pre.frozen.output.startsWith("[7, 14") && pre.frozen.passed === true, "times-table freezes the real program and what it printed");
+  const wall = await publish(room, kid, "times-table-machine", "Clever Comet", "My machine does any times table");
+  ok(wall.pieces?.[0]?.frozen?.code?.includes("answers.append") && !JSON.stringify(wall).includes("Zoya"), "times-table piece public with its code, no real name");
+}
+
 console.log(`\n✓ ${pass} checks passed against ${BASE} (LOCAL DEMO data)`);

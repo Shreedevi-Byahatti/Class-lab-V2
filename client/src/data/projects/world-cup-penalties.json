@@ -26,6 +26,13 @@
       "BlockLab"
     ]
   },
+  "portfolio": {
+    "role": "demo",
+    "piece": "game-run",
+    "title": "My World Cup Shootout",
+    "summary": "Block programs I built to aim, set power and read the keeper, all the way to the final.",
+    "fixStep": "the-decider"
+  },
   "tasks": [
     {
       "id": "kickoff",

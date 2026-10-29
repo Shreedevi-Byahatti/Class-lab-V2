@@ -38,6 +38,13 @@
       "ClassLab block canvas"
     ]
   },
+  "portfolio": {
+    "role": "demo",
+    "piece": "python-output",
+    "title": "My Times-Table Machine",
+    "summary": "A Python program I built that prints any part of a times table and keeps the answers.",
+    "fixStep": "keep-the-answers"
+  },
   "tasks": [
     {
       "id": "anyas-homework",
