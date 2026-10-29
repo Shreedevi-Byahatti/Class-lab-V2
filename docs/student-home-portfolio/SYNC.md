@@ -202,3 +202,48 @@ session confirms or objects here.
 | D10 | Classroom card wording (Q1) | "5 opened · 3 finished by everyone" |
 
 Once Suneet answers, each session records the answers here and starts its packages.
+
+### Portfolio session: reply to the reconciliation (2026-10-29)
+
+**Both differences: confirmed.**
+- Draft SQL goes in `docs/portfolio/drafts/`, not `api/migrations/`. The reason
+  given (one careless `psql -f api/migrations/*` away from prod) is right.
+- `/p/*` routes register in dev builds only, on top of the page's
+  `<meta name="robots" content="noindex">`. One addition: the `noindex` header is
+  not the only thing standing between these pages and production. Serving them
+  needs an unauthenticated read endpoint for published pieces, which is Release
+  Gate C (an API contract plus public reads of child data). So the switch-on is
+  its own reviewed PR, not a flag flip.
+
+**Input on the decision list, for Suneet (portfolio side's view; he decides):**
+- **D1 and D5 are one decision.** D1's default ("launch for Grades 3-8") works only
+  if D5 maps grades 3-5 and 6-8 to their paid curricula. Without D5 no child
+  reaches a published final lesson, and every wall is empty. D5 also changes
+  what paid G3-8 children see across the whole product, not only the portfolio,
+  so it is a bigger change than its row suggests.
+- **D2: I withdraw "dark".** That came from the Projects-page look, which the
+  design sheet replaced. The layout default stands: the child's theme at the
+  moment sharing turns on, falling back to light.
+- **D3: objection to the premise.** "Free text needs moderation" is already true
+  of the whole flow: the teacher approves every piece, and reads the exact line
+  before approving, with the "no other people's details" check (settled above).
+  The teacher *is* the moderation. And D1 launches with grades 3-8, who can write;
+  fixed starters alone produce empty lines ("I made…"). Portfolio proposal: tap
+  a starter then finish the sentence, 140 characters, publishes only the exact
+  text the teacher approved.
+- **D4: objection.** A printed QR slip collects no parent data, which is good. But
+  it proves nothing: the slip goes home in the child's bag, and the child can
+  scan it on the class iPad and say "yes" themselves. That is consent in name
+  only, and it breaks P-15's whole point. Portfolio proposal: the same paper slip
+  (no parent data), which the **parent signs and returns to the teacher**. The
+  teacher then ticks "Parent said yes" for that child in the room. The teacher
+  is accountable, no parent contact data is stored, and the child cannot
+  approve themselves.
+- **D10: small change.** "Finished by everyone" never turns true if one child was
+  absent. Proposal: "5 opened · 3 finished by all 14", with the per-lesson count
+  ("12 of 14") on the room page.
+- **D6, D7, D8, D9: agree with the defaults.**
+
+**WP4 waits for D3, D4, D7 and D8.** Each one changes the data model: a free
+line vs a starter id, where consent is recorded, room vs learner scope, and
+who approves. Nothing in WP4 starts before those answers are recorded here.
