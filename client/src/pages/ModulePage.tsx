@@ -46,20 +46,11 @@ import {
   type Voice,
 } from "@/lib/modules";
 import { finalLessonOf, getModuleManifest } from "@/lib/moduleData";
+import { portfolioEnabled } from "@/lib/portfolio/enabled";
+import { tileFor } from "@/lib/lessonArt";
 import { trackOfModule } from "@/data/tracks";
 import { stateLabel } from "@/components/modules/DashboardKit";
 import "./modulePage.css";
-
-/** "Your final piece" follows portfolioEnabled() (SPEC §9.3): on in DEV with
- *  the portfolio mock, off in production until PR-6. That function is not on
- *  this branch yet, so the card reads the same rule from the build mode.
- *  TODO(portfolio): replace with portfolioEnabled() when lib/portfolio lands. */
-const PORTFOLIO_ON = import.meta.env.DEV;
-
-/** The small cover written beside each lesson cover by scripts/gen-lesson-tiles.mjs
- *  (`pnpm gen:tiles --check` enforces it). Keep in lockstep with tilePath() there.
- *  SPEC §3.1 moves this to lib/lessonArt.ts; until then it lives here. */
-const tileFor = (src: string): string => src.replace(/\.(webp|jpe?g|png)$/i, "-tile.webp");
 
 /** Curriculum tint for a lesson or module with no art (every Grades 6-8 lesson today). */
 const TINT: Record<string, string> = {
@@ -175,7 +166,9 @@ export function ModulePage() {
           <aside className="mp-rail" aria-label="About this module">
             <ProgressCard view={view} audience={audience} />
             {view.skills.length > 0 && <SkillsCard skills={view.skills} audience={audience} />}
-            {audience === "student" && PORTFOLIO_ON && <FinalPieceCard moduleId={moduleId} />}
+            {/* "Your final piece" follows portfolioEnabled() (SPEC §9.3): on in
+             *  `pnpm demo`, off in production until the portfolio ships. */}
+            {audience === "student" && portfolioEnabled() && scope && <FinalPieceCard moduleId={moduleId} scope={scope} />}
             <NextModuleCard moduleId={moduleId} audience={audience} scope={scope} />
           </aside>
         </div>
@@ -399,10 +392,15 @@ function SkillsCard({ skills, audience }: { skills: SkillView[]; audience: Audie
   );
 }
 
-/** The module's capstone slot, as the child's portfolio sees it (SPEC §3.2, §3.3). */
-function FinalPieceCard({ moduleId }: { moduleId: string }) {
+/** The module's capstone slot, as the child's portfolio sees it (SPEC §3.2, §3.3).
+ *  Coming: "Final lesson coming soon". Ready: the capstone's open or locked
+ *  state (the room decides, scope.isOpen) and a link to the child's
+ *  /portfolio. lib/portfolio exports no piece-state helper, so the card never
+ *  claims "on my wall" or "with my teacher": that is the portfolio page's job. */
+function FinalPieceCard({ moduleId, scope }: { moduleId: string; scope: StudentScope }) {
   const final = finalLessonOf(moduleId);
   if (!final) return null;
+  const open = final.status === "ready" && scope.isOpen(final.projectId);
   return (
     <div className="mp-panel mp-final">
       <h3>Your final piece</h3>
@@ -412,9 +410,16 @@ function FinalPieceCard({ moduleId }: { moduleId: string }) {
       {final.status === "coming" ? (
         <div className="mp-final-s">Final lesson coming soon</div>
       ) : (
-        <Link to={`/portfolio#${moduleId}`} className="mp-btn sm">
-          Open my portfolio
-        </Link>
+        <>
+          {!open && (
+            <div className="mp-final-s">
+              <LockIcon /> Your teacher opens this one
+            </div>
+          )}
+          <Link to={`/portfolio#${final.projectId}`} className="mp-btn sm">
+            Open my portfolio
+          </Link>
+        </>
       )}
     </div>
   );

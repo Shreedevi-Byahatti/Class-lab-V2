@@ -8,8 +8,10 @@
  *   1. the module holding the most recently touched in-progress OPEN lesson: Continue;
  *   2. the first module (scope order) with an open lesson not yet started: Start;
  *   3. portfolio on and a Finished module whose final piece waits: Send my final
- *      piece. NOT here: it needs portfolio state, so StudentHomePage adds it
- *      once `lib/portfolio` lands (PORTFOLIO_ON is false until then);
+ *      piece. NOT built: it needs the piece's state, and lib/portfolio
+ *      exports no state helper yet (the child's state labels live inside
+ *      pages/portfolio/MyPortfolioPage.tsx). The home shows only the
+ *      final-piece chip, behind portfolioEnabled();
  *   4. otherwise a neutral, non-gradient "Replay Lesson {n}" ("Done for now").
  */
 import type { LessonRowView, ModuleView } from "./modules";
