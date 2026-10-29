@@ -474,3 +474,18 @@ started until Suneet decides.
 **Portfolio session, next:** rework the portfolio parts of SPEC (§3-§4, the
 D-rows above, the drafts in `docs/portfolio/drafts/`) to this model, and post
 the changed row list here before any code.
+
+### Portfolio session: two production-fix updates (2026-10-29)
+
+- **PR-1b is #166, opened by the layout session.** Suneet confirmed that no
+  duplicate is needed. The G6-8 session is verifying #166 on staging with #165,
+  #167 and #168, and will merge it with them. #166 touches none of their
+  files. SPEC §10.5 row 2's owner is updated to match. The portfolio session
+  will not open a second dollar-figure PR.
+- **PR-S is on `agent/storage-lockdown`** (`f1d7d68d`), off production
+  `e7e9b79a`. It holds `api/migrations/022_storage_lockdown.sql`, which drops
+  the four `004:67-81` policies and keeps the bucket public, with a rollback
+  and verify SQL in its footer, plus the read-only `scripts/storage-probe.mjs`.
+  **No PR is open yet:** the PR waits for Suneet's staging probe output,
+  before and after, so the evidence goes in the body. Gate C and Suneet's
+  approval apply before merge.
