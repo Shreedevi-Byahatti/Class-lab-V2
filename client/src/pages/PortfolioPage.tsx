@@ -75,7 +75,6 @@ export function PortfolioPage() {
 
   const done = cards.filter((c) => c.completedAt);
   const wip  = cards.filter((c) => !c.completedAt);
-  const totalSpent = all.reduce((s, c) => s + c.costCents, 0);
 
   return (
     <div className="h-full overflow-y-auto" style={{ backgroundColor: "var(--ctp-base)" }}>
@@ -88,10 +87,11 @@ export function PortfolioPage() {
         </div>
 
         {!loading && all.length > 0 && (
-          <div className="grid grid-cols-3 gap-3 mb-6">
+          <div className="grid grid-cols-2 gap-3 mb-6">
             <Stat label="Completed"    value={done.length}                              color="var(--ctp-green)" />
             <Stat label="In progress"  value={wip.length}                               color="var(--ctp-yellow)" />
-            <Stat label="Spent so far" value={`$${(totalSpent / 100).toFixed(2)}`}      color="var(--ctp-mauve)" />
+            {/* No money on this page: children land here at the end of a lesson,
+             *  and cost is internal-only (TopNav.tsx, the wallet comment). */}
           </div>
         )}
 
@@ -164,8 +164,6 @@ function Card({ card }: { card: { project_id: string; completedAt: number | null
             <span>
               {isDone ? `Shipped ${new Date(card.completedAt!).toLocaleDateString()}` : "Started"}
             </span>
-            <span>·</span>
-            <span>Cost ${(card.costCents / 100).toFixed(2)}</span>
           </div>
         </div>
       </div>

@@ -24,7 +24,8 @@ import { getPack } from "@/lib/trainer/packs";
 import { shapeLooks } from "@/lib/doodle/shapeLooks";
 import { mintDataset, mintModel, recordAudit, type Result } from "@/lib/doodle/ledger";
 import type { DoodleCard } from "@/lib/doodle/types";
-import { BIG, CARD, ConcySays, GHOST, GREEN, INK, MUTED, OFF, Pill, PixelThumb, cardPixels, trayCards, type ModeProps } from "./DoodleBenchKit";
+import { BIG, CARD, ConcySays, GHOST, GREEN, INK, MUTED, OFF, Pill, PixelThumb, noteDoodleBoard, cardPixels, trayCards, type ModeProps } from "./DoodleBenchKit";
+import { checkSummary, sneakySummary } from "@/lib/doodle/boardSummary";
 import { TeachDesk, TeachMoment } from "./DoodleTeachMoment";
 
 /** A pack card dressed as a record card, so the thumbnails and the Teach
@@ -33,7 +34,7 @@ const packCard = (packId: string, c: { id: string; classId: string }, classId = 
   ({ id: `${packId}:${c.id}`, lessonId: "memory", createdAt: 0, source: "prepared", drawnAs: "train", intendedClassId: classId, pack: { id: packId, cardId: c.id } });
 
 /* ── Find the sneaky card ─────────────────────────────────────────────── */
-export function SneakyBoard({ config, a, b, classOrder, classOf, win }: ModeProps) {
+export function SneakyBoard({ config, ledger, a, b, classOrder, classOf, win, taskId }: ModeProps) {
   const pack = getPack(config.seedPack ?? "");
   const silly = getPack(config.tray ?? "");
   const sneakyId = pack?.cards.find((c) => c.tag === "sneaky")?.id;
@@ -59,7 +60,15 @@ export function SneakyBoard({ config, a, b, classOrder, classOf, win }: ModeProp
     return (silly?.cards ?? []).map((s) => classify(ex, classOrder, rasterize(s.doodle), 1)?.classId ?? "");
   };
   const allRight = !!runs.after && runs.after.every((r, i) => r === silly!.cards[i].classId);
-  useEffect(() => { win(allRight); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [allRight]);
+  const noted = useRef(false);
+  useEffect(() => {
+    if (allRight && !noted.current && silly) {
+      noted.current = true;
+      const wrong = pack?.cards.find((c) => c.id === sneakyId);
+      noteDoodleBoard(ledger.lessonId, taskId, sneakySummary({ movedFrom: classOf(wrong?.classId)?.label ?? "", movedTo: classOf(wrong?.classId === a.id ? b.id : a.id)?.label ?? "", before: (runs.before ?? []).map((r) => classOf(r)?.label ?? r), after: (runs.after ?? []).map((r) => classOf(r)?.label ?? r), truth: silly.cards.map((c) => classOf(c.classId)?.label ?? c.classId) }));
+    }
+    win(allRight); /* eslint-disable-next-line react-hooks/exhaustive-deps */
+  }, [allRight]);
   if (!pack || !silly || !sneakyId) return <div style={CARD}>This board is missing its cards.</div>;
 
   const tap = (c: DoodleCard) => {
@@ -217,6 +226,7 @@ export function CheckTrays({ config, ledger, world, apply, a, b, classOrder, cla
     const r = recordAudit(l, { taskId, checked: cards.length, changed, datasetId, moved, out, ...(practice ? { practice: true as const } : {}) });
     if (!r.ok) { setNote("Could not save your check."); return; }
     apply(r as Result<{ id: string }>);
+    noteDoodleBoard(ledger.lessonId, taskId, checkSummary({ practice, cards: cards.map((c) => ({ was: classOf(c.intendedClassId)?.label ?? "", answer: answers[c.id] === "out" ? "out" : classOf(answers[c.id])?.label ?? "" })) }));
     if (changed > 0) setPlayKey((k) => k + 1);
   };
 

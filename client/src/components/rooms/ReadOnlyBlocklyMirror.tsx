@@ -70,7 +70,9 @@ export function ReadOnlyBlocklyMirror({
       renderer: "zelos",
       trashcan: false,
       scrollbars: true,
-      zoom: { controls: false, wheel: false, startScale: 0.8 },
+      // first load fits the whole program (wide World Cup / Planner stacks were
+      // cut at the edge), never larger than 0.8 and never unreadably small
+      zoom: { controls: false, wheel: false, startScale: 0.8, maxScale: 0.8, minScale: 0.2 },
       move: { drag: true, wheel: true, scrollbars: true },
     });
     wsRef.current = ws;
@@ -104,8 +106,12 @@ export function ReadOnlyBlocklyMirror({
         ws.setScale(scale);
         ws.scroll(scrollX, scrollY);
       } else {
-        ws.scrollCenter();
         centeredRef.current = true;
+        // fit once the panel has its real size (measuring before layout cut
+        // tall programs at the bottom and wide ones at the right)
+        const fit = () => { Blockly.svgResize(ws); ws.zoomToFit(); ws.scrollCenter(); };
+        fit();
+        requestAnimationFrame(() => requestAnimationFrame(fit));
       }
     } catch (e) {
       console.warn("[mirror] failed to load workspace:", e);
