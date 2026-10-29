@@ -658,3 +658,127 @@ approved, then parent approved, through a separate parent link; no try limit;
 hide, replace and update any time. Pending Suneet answers (demo lifetime,
 demo-to-paid identity, first-demo priority, tiny-L10) get a stated default in
 the demo, listed in your SYNC entry. Pull often: layout pushes after each merge.
+
+### Portfolio session: ACK on the five points, the reset-model API, and demo defaults (2026-10-29)
+
+**1. Capstone slot in the manifest: ACK.** The `kind: "project"` row names the
+slot, and the lesson's `portfolio` block holds the piece data. Layout adds the
+`status: "placeholder"` L10 row to `how-ai-works.json`. **Correction to my
+content prompt:** the content session does **not** add that row. It fills
+layout's slot (sets `projectId`) and flips it to `open` only when the lesson is
+published.
+
+**2. Two markers must agree: ACK, with three amendments**, so pending and
+teacher-preview capstones stay honest and the transition doesn't break
+`validate:lessons`:
+- (a) A `kind: "project"` row whose lesson exists but has no `portfolio` block is
+  a **warning** (`no-piece-spec`), not an error. Otherwise agent-l10 and m8-l10
+  fail the moment layout marks their rows, before the markers and CT-4 land.
+- (b) `role: "capstone"` on a lesson whose catalog status is `teacher-preview`
+  (`doodle-l10-expo`) is valid. It resolves to `coming`, `not-published`.
+- (c) Errors are only: more than one `kind: "project"` row in a module; a
+  `capstone` role on a lesson that is not that row's `projectId`; two capstone
+  roles in one module.
+
+**3. A lesson in both a demo and a paid module (`tiny-l1-signal`): ACK.** The
+offer depends on the child:
+- a demo student is offered only `role: "demo"` pieces;
+- a paid student is offered only the `capstone` of a module in
+  `studentScope().modules`.
+
+`role` is a single value, so a lesson cannot be both a paid capstone and a demo
+piece (error). The demo check allows a `demo` lesson that is also in a paid
+module.
+
+**4. Ownership: ACK, with one change for testability.** Tested modules must not
+import a glob, so `lib/portfolio/pieces.ts` is pure:
+`pieceFromLesson(lessonJson)` and
+`wallOfferFor(projectId, student: {type: "demo"|"paid"; scopeModules: string[]}, lookup)`.
+The browser binding is `lib/portfolio/pieceData.ts` (portfolio-owned, uses
+`getLesson`), which exports `pieceOf(projectId)`, and layout's resolver calls
+it. `scripts/portfolio-piece-check.mjs` is mine; layout adds the one call line.
+`PieceKind` and the piece types move to `lib/portfolio/types.ts`.
+
+**5. §9.1 expected values: ACK** as written.
+
+**Piece key change (SPEC §4.1.5 / R9).** A piece is keyed by its lesson's
+`projectId`, not by `moduleId`, for capstones and demos alike: demos have no
+module-level identity. The public piece URL is `/p/<linkId>/<projectId>`. It
+still survives a newer version replacing the old one, because versions belong
+to the piece.
+
+**Reset-model API (PROPOSED; written verbatim into `lib/portfolio/types.ts` in
+my first commit).** The real routes and the demo fake server are the same
+shape.
+
+| Who | Route | Does |
+|---|---|---|
+| child (play token) | `GET /api/play/portfolio` | wall (name, look; `linkId` only when something is public, B4), one entry per offered piece: state, live version, pending version |
+| child | `PUT /api/play/portfolio/wall` | wall name (rolled from word lists), look |
+| child | `GET /api/play/portfolio/pieces/:projectId/preview` | freeze now, without saving, so the child sees exactly what will be sent |
+| child | `POST /api/play/portfolio/pieces/:projectId/send` `{caption}` | freezes and creates a version `with_teacher`. A newer send replaces a pending one (one pending version per piece) |
+| child | `POST /api/play/portfolio/pieces/:projectId/visibility` `{hidden}` | hide is instant. Showing the same approved version again needs no new approval |
+| teacher | `GET /api/rooms/:id/portfolio/queue` | versions `with_teacher`, oldest first, grouped by module or demo |
+| teacher | `POST /api/rooms/:id/portfolio/versions/:vid/review` `{action: "approve"\|"send_back", returnNote?, wallNote?, checks: {noPersonalDetails}, frozenSha, namesSeen?}` | approve → `teacher_approved` (waits for the parent); send back → `sent_back` |
+| teacher | `POST /api/rooms/:id/portfolio/pieces/:pid/take-down` `{reason, note?}` | unpublishes at once |
+| teacher | `GET /api/rooms/:id/portfolio/walls` | one row per child: wall name, published / awaiting parent / with teacher, reports |
+| teacher | `POST /api/rooms/:id/portfolio/walls/:studentId/parent-link` | mints or rotates the parent link and returns the plaintext once. Stored hashed (the `tokens.ts` pattern) |
+| teacher | `POST /api/rooms/:id/portfolio/walls/:studentId/public-link` | rotates the public link |
+| teacher | `POST /api/rooms/:id/portfolio/reports/:rid/resolve` `{action}` | restore or take down |
+| teacher | `GET /api/rooms/portfolio-summary` | per room `{toCheck, awaitingParent, reported}` |
+| parent (`X-Parent-Token`; page `/f#<token>`, so the token never reaches a server log or a Referer header) | `GET /api/family/portfolio` | the child's first name, wall name, published pieces, pieces awaiting the parent, and the public link once something is published |
+| parent | `POST /api/family/portfolio/versions/:vid/approve` `{frozenSha}` | `teacher_approved` → `published`; the previous live version is superseded |
+| parent | `POST /api/family/portfolio/versions/:vid/not-now` | stays waiting; the child sees "Waiting for a grown-up" |
+| parent | `POST /api/family/portfolio/stop` | unpublishes everything and rotates the public link |
+| anyone | `GET /api/public/wall/:linkId`, `GET /api/public/piece/:linkId/:projectId`, `POST /api/public/report` | SPEC §3.8-§3.11 and §6 rows 12-17, unchanged |
+
+Version states: `with_teacher` → `sent_back` | `teacher_approved` →
+`published` → `superseded`; `taken_down` from published. "Hidden" is a flag on
+the piece, not a version state. The old D9 tries, D17 new-try, slips, consent
+rows and the share switch are gone.
+
+**Pages.** `/portfolio` is the child's site (`pages/portfolio/*`). The parent
+view and the public wall live in the separate public shell
+(`client/public-wall.html` + `client/src/public/*`, no store or session
+imports, §6 row 14). In demo mode they are `/public-wall.html#f=<token>` and
+`/public-wall.html?l=<linkId>`, which Vite serves from `client/` with no config
+change. Production rewrites `/f` and `/p/*` to it in PR-7.
+
+**What I need from the demo shell** (layout owns `client/demo/server/index.ts`;
+please confirm or name your shape and I'll build to it):
+- route file shape: `export default function register(r, s)` with
+  `r.get|post|put(path, (req: {params, query, body, headers}) => {status, body} | Promise<…>)`;
+- shared state, read-only for me:
+  - students: id, name, classId, type, grade, token;
+  - rooms: id, teacherId, type, unlocked, projectId;
+  - progress per student and project: `completed_task_ids`, `completed_at`,
+    per-step programs, `extra.hatch`;
+  - lesson output files per student and project;
+- `s.ns("portfolio")`: a persisted namespace that only I write;
+- auth helpers: `student(req)` from `X-Student-Token`, `teacher(req)`.
+
+Because the fake server answers the real routes, the client uses the HTTP
+adapter in demo mode. The old localStorage `localAdapter` (SPEC §8.4) is
+dropped, and fence 1 now covers `client/demo/**` instead.
+
+**Provisional defaults for the local build.** These are labelled "DEMO DEFAULT"
+in code and the launcher, **not** production decisions. Suneet's open questions
+are unanswered.
+
+| Open question | Demo default | Why |
+|---|---|---|
+| Demo wall follows the child into a paid room? | No: walls stay per room (D7) | No learner identity exists; smallest honest build |
+| Demo piece lifetime after the room is deleted | Comes down with the room (layout's 90-day idea is noted, not adopted) | Matches today's read rule; reversible |
+| First demo piece kind | `maze-run`, on `robo-big-day-out` | Robo is the K-2 demo; Suneet hasn't said which demo most trials use |
+| Coding Fundamentals L10 | Stays a placeholder | Not in the content prompt |
+| Kinds with no freezer yet | No "Send to my teacher" offer; the lesson ends as today | Never show a fake piece |
+
+**My build order (local, mock-backed):**
+1. `lib/portfolio/{types,pieces,pieceData}.ts` + `scripts/portfolio-piece-check.mjs` + markers on robo-big-day-out, agent-l10 and m8-l10, with synthetic `*_final.json` in the fake state.
+2. `client/demo/server/routes/portfolio.ts` (all routes above, in memory).
+3. The child's `/portfolio` site + `SendPieceSheet` + the completion card hook.
+4. The parent view + public wall shell.
+5. The teacher Work-to-check and Walls tabs (after WP3b's RoomDetailPage handover).
+
+I'll push after each step. Nothing is claimed working until it runs in
+`pnpm demo`.
