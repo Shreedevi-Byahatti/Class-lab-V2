@@ -18,7 +18,7 @@
       "Choose checks before reading a reply",
       "Judge a reply on each check, quoting what shows it",
       "Find two asks that clash, and check a fix",
-      "Save a sharper task as a new card version, and go back if it is worse"
+      "Save a sharper task as a new card, and go back to your old card if it is worse"
     ],
     "concepts": [
       "Prompt anatomy",
@@ -38,25 +38,25 @@
       "conceptIds": [
         "prompt-anatomy"
       ],
-      "instructions": "On paper, draw from two instruction cards, then tick your drawing against a checklist.",
+      "instructions": "With a partner, one reads the instruction on the screen and the other draws.",
       "stageType": "teach",
-      "teacherNote": "Solo: each child draws from \"Draw something\", then from \"Draw a plant with roots and two leaves\", and ticks the second drawing against the checklist. Debrief: the clear card said what to draw, but a clear instruction still does not make anyone follow it.",
+      "teacherNote": "Pairs, nothing to print. Partner A reads the first instruction from the screen: \"Draw something.\" Partner B draws on plain paper for one minute. Then A reads \"Draw a plant with roots and two leaves.\" B draws it, and A checks B's drawing out loud: roots? two leaves? Debrief (last beat): ask \"Which instruction was easier to follow, and why?\" Key: the second one, because it said what to draw. A clear instruction helps, but it still does not make anyone follow it.",
       "teacherKey": {
         "teaches": "A clear instruction says what to do; it still does not guarantee it is followed."
       },
       "theory": {
         "title": "Draw Something?",
-        "body": "Draw from two cards, then tick a checklist.",
+        "body": "Draw from two instructions, then check the drawing.",
         "beats": [
           {
             "type": "unplugged",
-            "say": "Take a paper and a pencil. The first card says: Draw something. Draw anything you like. You have one minute.",
-            "teacherNote": "Any drawing counts. Do not show the second card yet.",
+            "say": "Work in pairs. Partner A reads the first instruction on the screen: Draw something. Partner B draws on plain paper. You have one minute.",
+            "teacherNote": "Any drawing counts. Do not show the second instruction yet.",
             "explainer": {
-              "term": "Card 1 ✏️",
+              "term": "Instruction 1 ✏️",
               "text": "Draw something.",
               "points": [
-                "Draw anything.",
+                "Partner A reads. Partner B draws.",
                 "One minute."
               ],
               "diagram": "voice-l2-draw-card-1"
@@ -64,28 +64,41 @@
           },
           {
             "type": "unplugged",
-            "say": "The second card says: Draw a plant with roots and two leaves. Draw it, then tick each box your drawing has: roots, and two leaves.",
-            "teacherNote": "Children tick their own drawing against the two boxes, alone.",
+            "say": "Now Partner A reads the second instruction: Draw a plant with roots and two leaves. Partner B draws it. Then Partner A checks the drawing out loud: roots? two leaves?",
+            "teacherNote": "Partner A checks B's drawing against the two things on the screen. No sheet is needed.",
             "explainer": {
-              "term": "Card 2 🌱",
+              "term": "Instruction 2 🌱",
               "text": "Draw a plant with roots and two leaves.",
               "points": [
-                "Draw it.",
-                "Tick: roots, two leaves."
+                "B draws it.",
+                "A checks: roots, two leaves."
               ],
               "diagram": "voice-l2-draw-something"
             }
           },
           {
             "type": "unplugged",
-            "say": "Which card told you what to draw? A clear card helps. But even a clear card can be ignored. Next you will see the same thing with a buddy.",
+            "say": "A clear instruction helps. But even a clear instruction can be ignored. Next you will see the same thing with a buddy.",
             "teacherNote": "Name both halves: clear helps, and clear is not a guarantee.",
             "explainer": {
               "term": "Clear helps 🎯",
               "text": "But it is not a promise.",
               "points": [
-                "The clear card said what to draw.",
+                "The clear instruction said what to draw.",
                 "Clear is not a guarantee."
+              ],
+              "diagram": "voice-l2-draw-something"
+            }
+          },
+          {
+            "type": "unplugged",
+            "say": "One question for every pair. Which instruction was easier to follow, and why?",
+            "teacherNote": "Debrief, one question. Key: the second one, because it said what to draw (roots, two leaves). Accept any answer that says it told you more.",
+            "explainer": {
+              "term": "Which was easier? 🤔",
+              "text": "Say why.",
+              "points": [
+                "The second one told you what to draw."
               ],
               "diagram": "voice-l2-draw-something"
             }
@@ -114,10 +127,10 @@
         "beats": [
           {
             "type": "concept",
-            "say": "Two requests for the same buddy. Help with plants does not say what to do. Ask me one question about how roots take in water says exactly what to do.",
+            "say": "A request is what you ask your buddy to do. Here are two requests for the same buddy. Help with plants does not say what to do. Ask me one question about how roots take in water says exactly what to do.",
             "teacherNote": "Ask: which request could a buddy follow?",
             "explainer": {
-              "term": "Vague or clear? 🔍",
+              "term": "Request: vague or clear? 🔍",
               "text": "A clear request says what to do.",
               "points": [
                 "Help with plants: what should it do?",
@@ -129,7 +142,7 @@
           {
             "type": "concept",
             "say": "A clear request has three parts. The learner it is for. The topic. And the action: what the buddy should do.",
-            "teacherNote": "Point at each coloured row as you read it.",
+            "teacherNote": "Point at each colored row as you read it.",
             "explainer": {
               "term": "Three parts 🧩",
               "text": "Learner, topic, action.",
@@ -180,7 +193,7 @@
       "conceptIds": [
         "prompt-anatomy"
       ],
-      "instructions": "Build a clear request from a vague one, pick two checks, then judge two replies on each check and quote the sentence that shows it.",
+      "instructions": "Turn a vague request into a clear one.",
       "stageType": "trainer",
       "success": "You built a clear request, chose two checks you can see in words, and judged both replies on each check with a quote.",
       "intendedSolution": "Action: ask me one question about. Topic: how roots take in water. Checks: it asks one question; it stays on our topic. Reply A meets neither (nothing to quote). Reply B meets both: quote its question sentence.",
@@ -219,123 +232,6 @@
       }
     },
     {
-      "id": "crew-check",
-      "title": "Crew Check",
-      "stepType": "checkpoint",
-      "estimatedMinutes": 3,
-      "track": "core",
-      "conceptIds": [
-        "prompt-anatomy"
-      ],
-      "instructions": "Answer three questions about clear requests and checks.",
-      "stageType": "teach",
-      "teacherKey": {
-        "teaches": "Clear names learner, topic and action; longer is not clearer; checks come first."
-      },
-      "theory": {
-        "title": "Crew Check",
-        "body": "Three quick questions.",
-        "beats": [
-          {
-            "type": "question",
-            "caption": "Which request gives the buddy a clearer task?",
-            "concept": "prompt-anatomy",
-            "level": "recognize",
-            "objective": "Q1. Key: One that names the learner, topic and action.",
-            "options": [
-              {
-                "label": "The longest one, with the most detail",
-                "feedback": "Length does not make a task clear. A clear task names the learner, the topic and the action.",
-                "misconception": "length = clarity"
-              },
-              {
-                "label": "The politest one, full of please and thank you",
-                "feedback": "Being polite is kind, but it does not tell the buddy what to do.",
-                "misconception": "tone = clarity"
-              },
-              {
-                "label": "One that names the learner, topic and action",
-                "feedback": "Yes. Those three parts tell the buddy who, what about, and what to do.",
-                "correct": true
-              },
-              {
-                "label": "The one with the most exciting words",
-                "feedback": "Exciting words do not say what to do. Look for the three parts.",
-                "misconception": "style = clarity"
-              }
-            ],
-            "reveal": "One that names the learner, topic and action.",
-            "say": "Which request gives the buddy a clearer task?",
-            "teacherNote": "Key: One that names the learner, topic and action. Point back at the three coloured parts."
-          },
-          {
-            "type": "question",
-            "caption": "Does adding more words always make a request better?",
-            "concept": "prompt-anatomy",
-            "level": "recognize",
-            "objective": "Q2. Key: No, clearer is not the same as longer.",
-            "options": [
-              {
-                "label": "Yes, more words always make it clearer",
-                "feedback": "A long request can still be vague. Clear is about what it asks for.",
-                "misconception": "length = clarity"
-              },
-              {
-                "label": "No, clearer is not the same as longer",
-                "feedback": "Right. A short request can be very clear.",
-                "correct": true
-              },
-              {
-                "label": "Yes, if the extra words are harder ones",
-                "feedback": "Harder words do not make a task clearer for anyone.",
-                "misconception": "vocabulary = clarity"
-              },
-              {
-                "label": "Yes, if you repeat the important part",
-                "feedback": "Saying it twice does not make it clearer. Say it once, clearly.",
-                "misconception": "repetition = emphasis"
-              }
-            ],
-            "reveal": "No, clearer is not the same as longer.",
-            "say": "Does adding more words always make a request better?",
-            "teacherNote": "Key: No, clearer is not the same as longer. "
-          },
-          {
-            "type": "question",
-            "caption": "Why choose your checks before reading the replies?",
-            "concept": "prompt-anatomy",
-            "level": "recognize",
-            "objective": "Q3. Key: So both are judged against one goal.",
-            "options": [
-              {
-                "label": "So that the longer one is sure to win",
-                "feedback": "Length is not a check. You choose checks so both are judged the same way.",
-                "misconception": "length"
-              },
-              {
-                "label": "So both are judged against one goal",
-                "feedback": "Yes. Choosing first means you judge both by the same goal, not by what you hoped.",
-                "correct": true
-              },
-              {
-                "label": "To make the AI work much harder",
-                "feedback": "Checks do not change how the buddy works. They are for you, to judge fairly.",
-                "misconception": "prompt pressure"
-              },
-              {
-                "label": "Checks are only for the teacher",
-                "feedback": "Checks are yours. You use them to judge every reply fairly.",
-                "misconception": "not the child's job"
-              }
-            ],
-            "reveal": "So both are judged against one goal.",
-            "say": "Why choose your checks before reading the replies?",
-            "teacherNote": "Key: So both are judged against one goal. Checks first is what makes the comparison fair."
-          }
-        ]
-      }
-    },
-    {
       "id": "clashing-asks",
       "title": "Two Asks That Clash",
       "stepType": "debug",
@@ -344,7 +240,7 @@
       "conceptIds": [
         "system-prompt"
       ],
-      "instructions": "A practice card asks for one question and five questions at once. Name the clash, pick a fix, and check what the buddy really did.",
+      "instructions": "Fix the practice card whose two asks clash.",
       "stageType": "trainer",
       "success": "You named the clash, tried a fix, and judged its rerun by what the reply actually did.",
       "intendedSolution": "The clash: one question and five at once. A fix that keeps one ask (ask one question about roots, or ask one question then wait) gets one question. The fix that keeps five still asks five: say so and try another.",
@@ -383,6 +279,123 @@
       }
     },
     {
+      "id": "crew-check",
+      "title": "Clear, Long, or Fair?",
+      "stepType": "checkpoint",
+      "estimatedMinutes": 3,
+      "track": "core",
+      "conceptIds": [
+        "prompt-anatomy"
+      ],
+      "instructions": "Answer three questions about clear requests and checks.",
+      "stageType": "teach",
+      "teacherKey": {
+        "teaches": "Clear names learner, topic and action; longer is not clearer; checks come first."
+      },
+      "theory": {
+        "title": "Clear, Long, or Fair?",
+        "body": "Three quick questions.",
+        "beats": [
+          {
+            "type": "question",
+            "caption": "Which request gives the buddy a clearer task?",
+            "concept": "prompt-anatomy",
+            "level": "recognize",
+            "objective": "Q1. Key: One that names the learner, topic and action.",
+            "options": [
+              {
+                "label": "One that names the learner, topic and action",
+                "feedback": "Yes. Those three parts tell the buddy who, what about, and what to do.",
+                "correct": true
+              },
+              {
+                "label": "The politest one, full of please and thank you",
+                "feedback": "Being polite is kind, but it does not tell the buddy what to do.",
+                "misconception": "tone = clarity"
+              },
+              {
+                "label": "The longest one, with the most detail",
+                "feedback": "Length does not make a task clear. A clear task names the learner, the topic and the action.",
+                "misconception": "length = clarity"
+              },
+              {
+                "label": "The one with the most exciting words",
+                "feedback": "Exciting words do not say what to do. Look for the three parts.",
+                "misconception": "style = clarity"
+              }
+            ],
+            "reveal": "One that names the learner, topic and action.",
+            "say": "Which request gives the buddy a clearer task?",
+            "teacherNote": "Key: One that names the learner, topic and action. Point back at the three colored parts."
+          },
+          {
+            "type": "question",
+            "caption": "Does adding more words always make a request better?",
+            "concept": "prompt-anatomy",
+            "level": "recognize",
+            "objective": "Q2. Key: No, clearer is not the same as longer.",
+            "options": [
+              {
+                "label": "Yes, more words always make it clearer",
+                "feedback": "A long request can still be vague. Clear is about what it asks for.",
+                "misconception": "length = clarity"
+              },
+              {
+                "label": "Yes, if you repeat the important part",
+                "feedback": "Saying it twice does not make it clearer. Say it once, clearly.",
+                "misconception": "repetition = emphasis"
+              },
+              {
+                "label": "Yes, if the extra words are harder ones",
+                "feedback": "Harder words do not make a task clearer for anyone.",
+                "misconception": "vocabulary = clarity"
+              },
+              {
+                "label": "No, clearer is not the same as longer",
+                "feedback": "Right. A short request can be very clear.",
+                "correct": true
+              }
+            ],
+            "reveal": "No, clearer is not the same as longer.",
+            "say": "Does adding more words always make a request better?",
+            "teacherNote": "Key: No, clearer is not the same as longer. "
+          },
+          {
+            "type": "question",
+            "caption": "Why choose your checks before reading the replies?",
+            "concept": "prompt-anatomy",
+            "level": "recognize",
+            "objective": "Q3. Key: So both are judged against one goal.",
+            "options": [
+              {
+                "label": "To make the Voice work much harder",
+                "feedback": "Checks do not change how the buddy works. They are for you, to judge fairly.",
+                "misconception": "prompt pressure"
+              },
+              {
+                "label": "Checks are only for the teacher",
+                "feedback": "Checks are yours. You use them to judge every reply fairly.",
+                "misconception": "not the child's job"
+              },
+              {
+                "label": "So that the longer one is sure to win",
+                "feedback": "Length is not a check. You choose checks so both are judged the same way.",
+                "misconception": "length"
+              },
+              {
+                "label": "So both are judged against one goal",
+                "feedback": "Yes. Choosing first means you judge both by the same goal, not by what you hoped.",
+                "correct": true
+              }
+            ],
+            "reveal": "So both are judged against one goal.",
+            "say": "Why choose your checks before reading the replies?",
+            "teacherNote": "Key: So both are judged against one goal. Checks first is what makes the comparison fair."
+          }
+        ]
+      }
+    },
+    {
       "id": "make-sense",
       "title": "Same Start, Fair Test",
       "stepType": "guided",
@@ -395,7 +408,7 @@
       "instructions": "See why longer is not clearer, and how to test two requests fairly.",
       "stageType": "teach",
       "teacherKey": {
-        "teaches": "Compare behaviour, not length; keep notes and start the same; one try is not proof."
+        "teaches": "Compare behavior, not length; keep notes and start the same; one try is not proof."
       },
       "theory": {
         "title": "Same Start, Fair Test",
@@ -431,13 +444,13 @@
           },
           {
             "type": "concept",
-            "say": "Now sharpen your own buddy: save a clearer task, test it in a fresh chat, and judge it on your two checks.",
+            "say": "Now sharpen your own buddy: save a clearer task as a new card, test it in a fresh chat, and judge it on your two checks.",
             "teacherNote": "This beat opens the Sharpen My Buddy board.",
             "explainer": {
               "term": "Your buddy next 🃏",
               "text": "Save, test, judge.",
               "points": [
-                "Save a new version.",
+                "Save a new card.",
                 "Judge it fairly."
               ],
               "diagram": "voice-l2-sharpen"
@@ -456,18 +469,18 @@
         "system-prompt",
         "prompt-anatomy"
       ],
-      "instructions": "Save a clearer task and two checks as a new card version, test a learner's request in a fresh chat, judge each check with a quote, and go back if it got worse.",
+      "instructions": "Sharpen your buddy's task, then test it in a fresh chat.",
       "stageType": "trainer",
-      "success": "Your task revision is saved and tested in a fresh chat, and each check is judged with a quote. In this preview it never counts as done.",
-      "intendedSolution": "Pick a job and two checks, save (a new revision), ask a learner's request in a fresh chat, judge each check (met needs a quote), pick a reason. If a check was not met, roll back or change the task.",
+      "success": "Your new card is saved and tested in a fresh chat, and each check is judged with a quote. In this preview it never counts as done.",
+      "intendedSolution": "Pick a job and two checks, save (a new card), ask a learner's request in a fresh chat, judge each check (met needs a quote), pick a reason. If a check was not met, go back to the old card or change the task.",
       "commonError": "Judging by the task you wrote instead of by the reply.",
       "hints": [
         "Which sentence of the reply shows the check?",
-        "A worse version is fine to record: then go back or change it."
+        "A worse card is fine to record: then go back or change it."
       ],
-      "teacherNote": "Real card and chat routes in simulation mode. Judgments stay on this device in the preview. A worse revision is recorded, never hidden; roll back makes a NEW revision with the older job.",
+      "teacherNote": "Real card and chat routes in simulation mode. Judgments stay on this device in the preview. A worse card is recorded, never hidden; going back makes a NEW card with the older job.",
       "teacherKey": {
-        "teaches": "Change one thing, test it fairly, judge it with evidence, and roll back if it is worse."
+        "teaches": "Change one thing, test it fairly, judge it with evidence, and go back to the old card if it is worse."
       },
       "difficulty": "medium",
       "stageConfig": {
@@ -479,13 +492,13 @@
         "beats": [
           {
             "type": "demo",
-            "say": "Save a clearer task as a new version. Test a learner's request in a fresh chat. Judge your two checks with a quote. If it got worse, go back.",
-            "teacherNote": "Nothing is deleted: a roll back is a new revision with the older job.",
+            "say": "Save a clearer task as a new card. Test a learner's request in a fresh chat. Judge your two checks with a quote. If it got worse, go back to your old card.",
+            "teacherNote": "Nothing is deleted: going back is a new card with the older job.",
             "explainer": {
               "term": "Sharpen it 🔪",
               "text": "Save, test, judge.",
               "points": [
-                "A new version for the task.",
+                "A new card for the task.",
                 "Worse? Go back."
               ],
               "diagram": "voice-l2-sharpen"
@@ -496,7 +509,7 @@
     },
     {
       "id": "big-check",
-      "title": "Ready to Explain",
+      "title": "Requests, Tested",
       "stepType": "checkpoint",
       "estimatedMinutes": 5,
       "track": "core",
@@ -507,10 +520,10 @@
       "instructions": "Answer five questions about clashes, fair tests and evidence.",
       "stageType": "teach",
       "teacherKey": {
-        "teaches": "Fix clashes; test fairly; record honestly; evidence is in the reply."
+        "teaches": "A clear request names learner, topic and action; fix clashes; test fairly; record honestly; evidence is in the reply."
       },
       "theory": {
-        "title": "Ready to Explain",
+        "title": "Requests, Tested",
         "body": "Five questions.",
         "beats": [
           {
@@ -521,14 +534,14 @@
             "objective": "Q4. Key: The two asks that clash.",
             "options": [
               {
-                "label": "The topic of the card",
-                "feedback": "The topic is fine. The two asks argue with each other.",
-                "misconception": "wrong target"
-              },
-              {
                 "label": "The two asks that clash",
                 "feedback": "Yes. One question and five questions cannot both happen.",
                 "correct": true
+              },
+              {
+                "label": "The topic of the card",
+                "feedback": "The topic is fine. The two asks argue with each other.",
+                "misconception": "wrong target"
               },
               {
                 "label": "The learner's grade",
@@ -579,42 +592,42 @@
           },
           {
             "type": "question",
-            "caption": "Both replies meet your checks. What should you do?",
+            "caption": "A museum guide robot hears \"Tell me stuff.\" Which request gives it a clearer task?",
             "concept": "prompt-anatomy",
-            "level": "recognize",
-            "objective": "Q6. Key: Record that honestly.",
+            "level": "apply",
+            "objective": "Q6. Key: Tell a 7-year-old two facts about the T. rex.",
             "options": [
               {
-                "label": "Pick the longer one as better",
-                "feedback": "Length was not a check. Both met your checks.",
-                "misconception": "length"
+                "label": "Please tell me lots of very interesting things",
+                "feedback": "Polite and long, but it still does not say who it is for, what about, or what to do.",
+                "misconception": "length = clarity"
               },
               {
-                "label": "Record that honestly",
-                "feedback": "Yes. If both met the checks, that is the result.",
+                "label": "Tell a 7-year-old two facts about the T. rex",
+                "feedback": "Yes. It names the learner (a 7-year-old), the topic (the T. rex) and the action (tell two facts).",
                 "correct": true
               },
               {
-                "label": "Keep running until one fails",
-                "feedback": "Running until something fails is fishing, not testing.",
-                "misconception": "fishing"
+                "label": "Tell me stuff about the museum, but make it fun",
+                "feedback": "\"Stuff\" is still vague. Name the learner, the topic and the action.",
+                "misconception": "tone = clarity"
               },
               {
-                "label": "Delete one of the two tries",
-                "feedback": "Deleting a result hides what happened. Keep both.",
-                "misconception": "hide result"
+                "label": "Tell me things, and use big words so it sounds smart",
+                "feedback": "Big words do not make a task clearer. Look for the three parts.",
+                "misconception": "vocabulary = clarity"
               }
             ],
-            "reveal": "Record that honestly.",
-            "say": "Both replies meet your checks. What should you do?",
-            "teacherNote": "Key: Record that honestly. "
+            "reveal": "Tell a 7-year-old two facts about the T. rex.",
+            "say": "A museum guide robot hears \"Tell me stuff.\" Which request gives it a clearer task?",
+            "teacherNote": "Key: Tell a 7-year-old two facts about the T. rex. A new situation (not plants): the same three parts, learner, topic and action."
           },
           {
             "type": "question",
-            "caption": "Your new version gets a worse reply. What now?",
+            "caption": "Your new card gets a worse reply. What now?",
             "concept": "system-prompt",
             "level": "recognize",
-            "objective": "Q7. Key: Record it, then change or roll back.",
+            "objective": "Q7. Key: Record it, then change or go back.",
             "options": [
               {
                 "label": "Hide the worse reply and try again",
@@ -638,8 +651,8 @@
               }
             ],
             "reveal": "Record it, then change or go back.",
-            "say": "Your new version gets a worse reply. What now?",
-            "teacherNote": "Key: Record it, then change or roll back. "
+            "say": "Your new card gets a worse reply. What now?",
+            "teacherNote": "Key: Record it, then change or go back. "
           },
           {
             "type": "question",
@@ -678,7 +691,7 @@
     },
     {
       "id": "what-we-learned",
-      "title": "What We Learned",
+      "title": "My Clearer Buddy",
       "stepType": "reflect",
       "estimatedMinutes": 3,
       "track": "core",
@@ -689,7 +702,7 @@
       "instructions": "Look back at your card's task, its checks and its test.",
       "stageType": "teach",
       "theory": {
-        "title": "What We Learned",
+        "title": "My Clearer Buddy",
         "body": "Your task, your checks, your test.",
         "beats": [
           {
@@ -715,10 +728,10 @@
           },
           {
             "type": "concept",
-            "say": "This lesson practises three things: making a request clear, choosing checks first, and fixing asks that clash. The picture shows only what this device has saved. In a preview, none of it counts.",
+            "say": "This lesson practices three things: making a request clear, fixing asks that clash, and choosing checks first. The picture shows only what this device has saved. In a preview, none of it counts.",
             "teacherNote": "A preview reports what is saved and claims nothing. A child who skipped the steps sees them marked not done.",
             "explainer": {
-              "term": "What this lesson practises 🧭",
+              "term": "What this lesson practices 🧭",
               "text": "Read from this device. A preview claims nothing.",
               "diagram": "voice-l2-practice-status"
             }

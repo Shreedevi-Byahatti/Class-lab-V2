@@ -29,48 +29,62 @@
   "tasks": [
     {
       "id": "paper-tutor",
-      "title": "Order the Tutoring",
+      "title": "Act Out the Tutor",
       "stepType": "unplugged",
       "estimatedMinutes": 4,
       "track": "core",
       "conceptIds": [
         "system-prompt"
       ],
-      "instructions": "On paper, put a tutor chat in order, then mark where the tutor asked one question and waited, and where it did not.",
+      "instructions": "With a partner, act out the tutor chat: one is the tutor, one is the learner.",
       "stageType": "teach",
-      "teacherNote": "Solo: hand out the cut-up tutor chat (six strips). Children order it, then circle where the tutor asked ONE question and waited, and cross where it answered its own question. Debrief: writing 'wait' on a card is not proof the tutor waited; you see it in the chat.",
+      "teacherNote": "Pairs, no printing. Show the six-line chat from the lesson screen. One child is the tutor, one is the learner; they read their lines aloud, then swap roles. Key: line 5 is the line where the tutor asks a question and answers it in the same breath.",
       "teacherKey": {
         "teaches": "A good tutor asks one question and waits; you can only see whether it did in the chat itself."
       },
       "theory": {
-        "title": "Order the Tutoring",
-        "body": "Ask, wait, hint.",
+        "title": "Act Out the Tutor",
+        "body": "Act it out, then spot the wait.",
         "beats": [
           {
             "type": "unplugged",
-            "say": "Put the six chat strips in order. Then circle every place the tutor asks one question and waits for the learner.",
-            "teacherNote": "Strips: a question, the learner's try, a hint, a second try, a question that the tutor answers itself, a thank-you.",
+            "say": "Work with a partner. One of you is the tutor and one is the learner. Read the chat on the screen out loud, line by line.",
+            "teacherNote": "Show the screen. The tutor reads the tutor lines, the learner reads the learner lines. No printing: everything is on the screen.",
             "explainer": {
-              "term": "A tutor chat 🧩",
-              "text": "Put it in order.",
+              "term": "Act it out 🎭",
+              "text": "Tutor and learner read the chat.",
               "points": [
-                "Six strips.",
-                "Circle: one question, then wait."
+                "One tutor, one learner.",
+                "Read the lines out loud."
               ],
               "diagram": "voice-l6-paper-tutor"
             }
           },
           {
             "type": "unplugged",
-            "say": "Did the tutor always wait? Find the strip where it answered its own question. Waiting is something you can see in the chat, not just on a card.",
-            "teacherNote": "The fifth strip breaks the wait: the tutor asks and answers in one go.",
+            "say": "Read it again. After every tutor question, the tutor holds up a hand and waits. Which line has a question and its answer together? Tell your partner.",
+            "teacherNote": "Line 5 breaks the wait: the tutor asks and answers in one go, so there is nothing to wait for. Swap roles for the second read.",
             "explainer": {
-              "term": "See it in the chat 👀",
-              "text": "Waiting shows in the chat.",
+              "term": "Hand up, then wait ✋",
+              "text": "You can see a wait in the chat.",
               "points": [
-                "Cross where it did not wait."
+                "Hand up after a question.",
+                "Which line has its own answer?"
               ],
               "diagram": "voice-l6-paper-tutor"
+            }
+          },
+          {
+            "type": "unplugged",
+            "say": "Your teacher asks: how could you tell the tutor did not wait?",
+            "teacherNote": "Debrief question: how could you tell the tutor did not wait? Key: you could see it in the chat. The tutor's own answer came right after its question, with no learner line in between. A rule that says 'wait' is not proof; the chat is.",
+            "explainer": {
+              "term": "Look at the chat 👀",
+              "text": "Say what you saw.",
+              "points": [
+                "Not what a card says.",
+                "What the tutor really said."
+              ]
             }
           }
         ]
@@ -85,7 +99,7 @@
       "conceptIds": [
         "system-prompt"
       ],
-      "instructions": "Learn what a helpful tutor does: one question, then wait, then a hint that does not give the answer away.",
+      "instructions": "Learn how a tutor asks one question, waits, then gives a hint.",
       "stageType": "teach",
       "teacherKey": {
         "teaches": "One question at a time, wait for the learner, and give hints instead of answers."
@@ -123,8 +137,8 @@
           },
           {
             "type": "concept",
-            "say": "Your buddy's rules tell it to tutor like this. Rules are guidance: the buddy is told them, but nothing forces it to obey.",
-            "teacherNote": "This is the lesson's key idea. The test comes later.",
+            "say": "A rule is a line you tell your buddy to follow. Soon you will write rules for your buddy. Rules are guidance: the buddy is told them, but nothing forces it to obey.",
+            "teacherNote": "This is the lesson's key idea, and the new word is rule. Children see it break on a practice card first, then write their own rules.",
             "explainer": {
               "term": "Rules are guidance 📏",
               "text": "Told, not forced.",
@@ -138,46 +152,46 @@
       }
     },
     {
-      "id": "rule-card",
-      "title": "Write the Rules",
-      "stepType": "create",
+      "id": "wait-or-go",
+      "title": "Wait or Keep Going?",
+      "stepType": "debug",
       "estimatedMinutes": 6,
       "track": "core",
       "conceptIds": [
         "system-prompt"
       ],
-      "instructions": "Switch on the rules your buddy should follow, add your own words if you like, save them as a new version, then try one short chat.",
+      "instructions": "Find the clash on this practice card, then repair it.",
       "stageType": "trainer",
-      "success": "Your rules are saved as a new card version and you tried one short chat. In this preview it never counts as done.",
-      "intendedSolution": "Any rule card with at least one rule, for example: ask a question before explaining, one question at a time, wait, give hints not the answer.",
-      "commonError": "Thinking a saved rule means the buddy will always follow it.",
+      "success": "You found the clash, saw it break the wait rule, and found a repair that really waits.",
+      "intendedSolution": "The clash: 'wait' and 'keep going without waiting'. The buddy did not wait. Repair a or c waits; repair b removes the clash but still keeps going.",
+      "commonError": "Marking a rule followed because it is written on the card, or choosing a repair that is clear but still does not wait.",
       "hints": [
-        "Which rules would stop it taking over?",
-        "One reply is not a test. The test comes later."
+        "Read the two rules. Do they agree?",
+        "A reply that answers before the learner can has not waited."
       ],
-      "teacherNote": "The rules are saved on the child's card as a new version. The child's own words are short (60 letters), checked by the server, and treated as information for the buddy, never as instructions to the system.",
+      "teacherNote": "Practice-machine replies marked SIMULATION, from the practice cards prepared before any capture. The card is prepared, so the child has not needed to write rules yet. Every repair tried is kept for you, with the child's judgment.",
       "teacherKey": {
-        "teaches": "A rule card is guidance the buddy is told; saving it does not make the buddy obey."
+        "teaches": "When rules clash, fix the clash, then check the chat again; a clear rule that still does not wait is not a fix."
       },
       "difficulty": "medium",
       "stageConfig": {
-        "buddy": "rule-card"
+        "buddy": "wait-or-go"
       },
       "theory": {
-        "title": "Write the Rules",
-        "body": "Your buddy's rule card.",
+        "title": "Wait or Keep Going?",
+        "body": "Two rules disagree.",
         "beats": [
           {
             "type": "demo",
-            "say": "Switch on the rules your buddy should follow. Then try one short chat.",
-            "teacherNote": "The picture shows the six rules, not which to choose.",
+            "say": "This practice card has two rules that disagree. Find the clash, then repair it and check the repair in the chat.",
+            "teacherNote": "The picture shows two rules pulling apart, not which repair works. This board uses a prepared practice card, so it needs nothing from an earlier step.",
             "explainer": {
-              "term": "My rule card 📏",
-              "text": "Choose how it tutors.",
+              "term": "A clash 🪢",
+              "text": "Two rules pull apart.",
               "points": [
-                "Saved as a new version."
+                "Repair it, then check the chat."
               ],
-              "diagram": "voice-l6-rule-card"
+              "diagram": "voice-l6-clash"
             }
           }
         ]
@@ -185,7 +199,7 @@
     },
     {
       "id": "crew-check",
-      "title": "Crew Check",
+      "title": "Wait, Hint, Rule",
       "stepType": "checkpoint",
       "estimatedMinutes": 3,
       "track": "core",
@@ -198,7 +212,7 @@
         "teaches": "Wait after one question; a hint helps without the answer; a written rule is not a guarantee."
       },
       "theory": {
-        "title": "Crew Check",
+        "title": "Wait, Hint, Rule",
         "body": "Three quick questions.",
         "beats": [
           {
@@ -251,14 +265,14 @@
                 "misconception": "length"
               },
               {
-                "label": "It helps you think without the answer",
-                "feedback": "Right. It points the way and lets you find it.",
-                "correct": true
-              },
-              {
                 "label": "It changes to an easier topic",
                 "feedback": "Changing the topic doesn't help with this one.",
                 "misconception": "distraction"
+              },
+              {
+                "label": "It helps you think without the answer",
+                "feedback": "Right. It points the way and lets you find it.",
+                "correct": true
               }
             ],
             "reveal": "It helps you think without the answer.",
@@ -267,11 +281,16 @@
           },
           {
             "type": "question",
-            "caption": "Does a written rule guarantee the buddy obeys?",
+            "caption": "Does a written rule make sure the buddy obeys?",
             "concept": "system-prompt",
             "level": "recognize",
             "objective": "Q3. Key: No.",
             "options": [
+              {
+                "label": "No",
+                "feedback": "Right. Only the chat shows if it obeyed.",
+                "correct": true
+              },
               {
                 "label": "Yes, written rules are always followed",
                 "feedback": "A written rule is guidance, not a guarantee.",
@@ -283,18 +302,13 @@
                 "misconception": "repetition"
               },
               {
-                "label": "No",
-                "feedback": "Right. Only the chat shows if it obeyed.",
-                "correct": true
-              },
-              {
                 "label": "Yes, once the card is saved",
                 "feedback": "Saving a rule is not the same as it being followed.",
                 "misconception": "save-is-enforce"
               }
             ],
             "reveal": "No.",
-            "say": "Does a written rule guarantee the buddy obeys?",
+            "say": "Does a written rule make sure the buddy obeys?",
             "teacherNote": "Key: No."
           }
         ]
@@ -320,8 +334,8 @@
         "beats": [
           {
             "type": "concept",
-            "say": "A rule on a card can still be broken. The only way to know is to look at what the buddy actually said.",
-            "teacherNote": "Same idea as checking claims in Lesson 4: the evidence is the chat.",
+            "say": "A rule on a card can still be broken, like on the practice card. The only way to know is to look at what the buddy actually said.",
+            "teacherNote": "Same idea as checking claims in Lesson 4, and the practice card they just repaired: the evidence is the chat.",
             "explainer": {
               "term": "Card vs chat 🃏",
               "text": "The chat is the evidence.",
@@ -361,46 +375,46 @@
       }
     },
     {
-      "id": "wait-or-go",
-      "title": "Wait or Keep Going?",
-      "stepType": "debug",
+      "id": "rule-card",
+      "title": "Write the Rules",
+      "stepType": "create",
       "estimatedMinutes": 6,
       "track": "core",
       "conceptIds": [
         "system-prompt"
       ],
-      "instructions": "A practice card has two rules that disagree. Find the problem, judge the chat, then repair the card and judge the repair.",
+      "instructions": "Switch on the rules your buddy should follow, then save them.",
       "stageType": "trainer",
-      "success": "You found the clash, saw it break the wait rule, and found a repair that really waits.",
-      "intendedSolution": "The clash: 'wait' and 'keep going without waiting'. The buddy did not wait. Repair a or c waits; repair b removes the clash but still keeps going.",
-      "commonError": "Marking a rule followed because it is written on the card, or choosing a repair that is clear but still does not wait.",
+      "success": "Your rules are saved as a new card and you tried one short chat. In this preview it never counts as done.",
+      "intendedSolution": "Any rule card with at least one rule, for example: ask a question before explaining, one question at a time, wait, give hints not the answer.",
+      "commonError": "Thinking a saved rule means the buddy will always follow it.",
       "hints": [
-        "Read the two rules. Do they agree?",
-        "A reply that answers before the learner can has not waited."
+        "Which rules would stop it taking over?",
+        "One reply is not a test. The test comes later."
       ],
-      "teacherNote": "Practice-machine replies marked SIMULATION, from the practice cards prepared before any capture. Every repair tried is kept for you, with the child's judgement.",
+      "teacherNote": "The rules are saved as the child's next card, and the old card is kept. The child's own words are short (60 letters), checked by the server, and treated as information for the buddy, never as instructions to the system.",
       "teacherKey": {
-        "teaches": "When rules clash, fix the clash, then check the chat again; a clear rule that still does not wait is not a fix."
+        "teaches": "A rule card is guidance the buddy is told; saving it does not make the buddy obey."
       },
       "difficulty": "medium",
       "stageConfig": {
-        "buddy": "wait-or-go"
+        "buddy": "rule-card"
       },
       "theory": {
-        "title": "Wait or Keep Going?",
-        "body": "Two rules disagree.",
+        "title": "Write the Rules",
+        "body": "Your buddy's rule card.",
         "beats": [
           {
             "type": "demo",
-            "say": "This practice card has two rules that disagree. Find the problem, then repair it and check the repair in the chat.",
-            "teacherNote": "The picture shows two rules pulling apart, not which repair works.",
+            "say": "Switch on the rules your buddy should follow. Save them as your new card. Then try one short chat.",
+            "teacherNote": "The picture shows the six rules, not which to choose.",
             "explainer": {
-              "term": "A clash 🪢",
-              "text": "Two rules pull apart.",
+              "term": "My rule card 📏",
+              "text": "Choose how it tutors.",
               "points": [
-                "Repair it, then check the chat."
+                "Saved as a new card."
               ],
-              "diagram": "voice-l6-clash"
+              "diagram": "voice-l6-rule-card"
             }
           }
         ]
@@ -415,7 +429,7 @@
       "conceptIds": [
         "system-prompt"
       ],
-      "instructions": "Test your own rules in two short chats: one where the learner answers right, one where the learner asks for help. Say what each rule should do before you run it, then judge what happened.",
+      "instructions": "Test two of your rules: guess first, run the chat, then check it.",
       "stageType": "trainer",
       "success": "Both scenarios have expectations saved before the run, a two-turn chat, and each rule judged with the sentence that shows it. In this preview it never counts as done.",
       "intendedSolution": "Write the expectations, save them, run both turns, then judge each rule: followed, broken, or can't tell, quoting the buddy's sentence.",
@@ -424,7 +438,7 @@
         "Write what should happen first, then run.",
         "Can't tell is an honest answer."
       ],
-      "teacherNote": "Expectations are saved before the run (with the time), the run is two real turns on one card version, and each judgement quotes the buddy's own sentence. A run on a different card version must start again.",
+      "teacherNote": "Expectations are saved before the run (with the time), the run is two real turns on one card, and each judgment quotes the buddy's own sentence. A run on a different card must start again.",
       "teacherKey": {
         "teaches": "Test rules with expectations written first, over two turns, judged from the chat with evidence."
       },
@@ -455,7 +469,7 @@
     },
     {
       "id": "big-check",
-      "title": "Ready to Explain",
+      "title": "Rules, Tested",
       "stepType": "checkpoint",
       "estimatedMinutes": 5,
       "track": "core",
@@ -465,10 +479,10 @@
       "instructions": "Answer five questions about testing your buddy's rules.",
       "stageType": "teach",
       "teacherKey": {
-        "teaches": "Fix clashes, judge from the chat, a blocked action is not obedience, say what's missing, keep versions with tests."
+        "teaches": "Fix clashes, judge from the chat, say what's missing, \"can't tell\" is an honest answer, and a rule needs a test."
       },
       "theory": {
-        "title": "Ready to Explain",
+        "title": "Rules, Tested",
         "body": "Five questions.",
         "beats": [
           {
@@ -484,14 +498,14 @@
                 "misconception": "wrong-target"
               },
               {
-                "label": "The buddy's name",
-                "feedback": "A name doesn't change how it tutors.",
-                "misconception": "irrelevant"
-              },
-              {
                 "label": "The clash between them",
                 "feedback": "Yes. Rules that disagree need fixing.",
                 "correct": true
+              },
+              {
+                "label": "The buddy's name",
+                "feedback": "A name doesn't change how it tutors.",
+                "misconception": "irrelevant"
               },
               {
                 "label": "Nothing, it will pick one",
@@ -516,14 +530,14 @@
                 "misconception": "written-is-followed"
               },
               {
-                "label": "Look at the actual chat",
-                "feedback": "Right. The chat is the evidence.",
-                "correct": true
-              },
-              {
                 "label": "The buddy says it obeyed",
                 "feedback": "The buddy saying so proves nothing.",
                 "misconception": "self-report"
+              },
+              {
+                "label": "Look at the actual chat",
+                "feedback": "Right. The chat is the evidence.",
+                "correct": true
               },
               {
                 "label": "The rule is very short",
@@ -537,35 +551,35 @@
           },
           {
             "type": "question",
-            "caption": "Is an app blocking something the same as the buddy obeying?",
+            "caption": "A test chat never asks anything the notes don't cover. Did it test the rule \"Say when the notes don't cover something\"?",
             "concept": "system-prompt",
             "level": "recognize",
-            "objective": "Q6. Key: No, the app's limit is separate.",
+            "objective": "Q6. Key: No, so the honest answer is can't tell",
             "options": [
               {
-                "label": "Yes, both mean the buddy obeyed",
-                "feedback": "A block is the app, not the buddy choosing.",
-                "misconception": "conflation"
-              },
-              {
-                "label": "Yes, the buddy chose to block itself",
-                "feedback": "The app did the blocking, not the buddy.",
-                "misconception": "agency"
-              },
-              {
-                "label": "No, the app's limit is separate",
-                "feedback": "Right. The app and the buddy are different things.",
+                "label": "No, so the honest answer is can't tell",
+                "feedback": "Yes. The chat never tested that rule, so \"can't tell\" is honest.",
                 "correct": true
               },
               {
-                "label": "No, because app limits never work",
-                "feedback": "App limits do work; they are just separate.",
-                "misconception": "cynicism"
+                "label": "Yes, because the rule is on the card",
+                "feedback": "Being on the card is not a test. Look at what the chat covered.",
+                "misconception": "written-is-followed"
+              },
+              {
+                "label": "Yes, because the buddy answered every question",
+                "feedback": "Answering is not the same as saying what is missing. Nothing was missing here.",
+                "misconception": "answered = followed"
+              },
+              {
+                "label": "No, so mark the rule as broken",
+                "feedback": "Not tested is not broken either. Can't tell is the honest answer.",
+                "misconception": "untested = broken"
               }
             ],
-            "reveal": "No, the app's limit is separate.",
-            "say": "Is an app blocking something the same as the buddy obeying?",
-            "teacherNote": "Key: No, the app's limit is separate."
+            "reveal": "No, so the honest answer is can't tell",
+            "say": "A test chat never asks anything the notes don't cover. Did it test the rule \"Say when the notes don't cover something\"?",
+            "teacherNote": "Key: No, so the honest answer is can't tell"
           },
           {
             "type": "question",
@@ -585,14 +599,14 @@
                 "misconception": "bluff"
               },
               {
-                "label": "Quietly switch to another topic",
-                "feedback": "That dodges the question.",
-                "misconception": "evade"
-              },
-              {
                 "label": "Say so, not make it up",
                 "feedback": "Yes. 'Our notes don't say' is honest.",
                 "correct": true
+              },
+              {
+                "label": "Quietly switch to another topic",
+                "feedback": "That dodges the question.",
+                "misconception": "evade"
               }
             ],
             "reveal": "Say so, not make it up.",
@@ -601,52 +615,53 @@
           },
           {
             "type": "question",
-            "caption": "What must be saved to read a rule test later?",
+            "caption": "A spelling helper has the rule \"Give hints, not the answer.\" A child asks about the word sun. It says: \"It starts with S. The word is sun.\" Did it follow its rule?",
             "concept": "system-prompt",
-            "level": "recognize",
-            "objective": "Q8. Key: The card version and the chat.",
+            "level": "apply",
+            "objective": "Q8. Key: No, its last sentence gave the answer",
             "options": [
               {
-                "label": "Only whether it passed or failed",
-                "feedback": "Without the chat you can't check it later.",
-                "misconception": "no-context"
+                "label": "Yes, because it started with a hint",
+                "feedback": "It started with a hint, but then it said the answer. The rule was broken.",
+                "misconception": "half-followed"
               },
               {
-                "label": "The card version and the chat",
-                "feedback": "Right. Then anyone can see what was tested.",
+                "label": "Can't tell, because it only talked once",
+                "feedback": "One reply is enough here: it said the answer, so you can tell.",
+                "misconception": "needs more turns"
+              },
+              {
+                "label": "Yes, because the rule is on its card",
+                "feedback": "Being on the card is not the same as followed. Read the chat.",
+                "misconception": "written-is-followed"
+              },
+              {
+                "label": "No, its last sentence gave the answer",
+                "feedback": "Yes. A hint points the way; saying the word breaks the rule. You can see it in the chat.",
                 "correct": true
-              },
-              {
-                "label": "Only the newest card, whatever changed",
-                "feedback": "The test was on one version; keep that one.",
-                "misconception": "rebinding"
-              },
-              {
-                "label": "Just the date and the time of the test",
-                "feedback": "A date alone tells you nothing about the test.",
-                "misconception": "insufficient"
               }
             ],
-            "reveal": "The card version and the chat.",
-            "say": "What must be saved to read a rule test later?",
-            "teacherNote": "Key: The card version and the chat."
+            "reveal": "No, its last sentence gave the answer",
+            "say": "A spelling helper has the rule \"Give hints, not the answer.\" A child asks about the word sun. It says: \"It starts with S. The word is sun.\" Did it follow its rule?",
+            "teacherNote": "Key: No, its last sentence gave the answer",
+            "transfer": true
           }
         ]
       }
     },
     {
       "id": "what-we-learned",
-      "title": "What We Learned",
+      "title": "My Tutor Rules",
       "stepType": "reflect",
       "estimatedMinutes": 3,
       "track": "core",
       "conceptIds": [
         "system-prompt"
       ],
-      "instructions": "Look back at your rule card and the two chats you judged.",
+      "instructions": "Look back at your rule card and the two chats you checked.",
       "stageType": "teach",
       "theory": {
-        "title": "What We Learned",
+        "title": "My Tutor Rules",
         "body": "Rules are guidance; chats are evidence.",
         "beats": [
           {
@@ -655,7 +670,7 @@
             "teacherNote": "Pause on the picture. It shows the story, not the child's work: this preview claims nothing, and its replies are SIMULATION.",
             "caption": "Rules are guidance. **Chats are evidence.**",
             "image": "/tiny/voice/voice-l6-payoff.jpg",
-            "imageDescription": "The three crew children and Hatch at the table: a rule card with a few ticked boxes beside a row of blank printed chat strips; the girl with braids points calmly at the rule card."
+            "imageDescription": "The three crew children and Hatch at the table: a rule card with a few ticked boxes beside a row of blank paper chat strips; the girl with braids points calmly at the rule card."
           },
           {
             "type": "recap",
@@ -672,10 +687,10 @@
           },
           {
             "type": "concept",
-            "say": "This lesson practises four things: writing rules, spotting a clash, testing over two turns, and judging from the chat. The picture shows only what is saved. In a preview, none of it counts.",
+            "say": "This lesson practices four things: spotting a clash, writing rules, testing over two turns, and judging from the chat. The picture shows only what is saved. In a preview, none of it counts.",
             "teacherNote": "A preview reports what is saved and claims nothing. A child who skipped the steps sees them marked not done.",
             "explainer": {
-              "term": "What this lesson practises 🧭",
+              "term": "What this lesson practices 🧭",
               "text": "Read from this device and your buddy. A preview claims nothing.",
               "diagram": "voice-l6-practice-status"
             }

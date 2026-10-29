@@ -61,7 +61,7 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   const before = await progress();
   await story();
   check(`${vp} the SIMULATION PREVIEW banner shows`, await tid("simulation-preview-banner").isVisible(), true);
-  for (const id of ["paper-voices", "look-closely"]) { await step(id); await concepts(); await beatsThrough(id); }
+  for (const id of ["look-closely", "paper-voices"]) { await step(id); await concepts(); await beatsThrough(id); }
 
   // ── 3 · three-transcripts: hunch first, nothing labelled, wrong picks first
   await step("three-transcripts"); await concepts(); await page.waitForTimeout(900); await settled(page);
@@ -170,8 +170,6 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   check(`${vp} fake-citation · after reload all three stay checked`, Object.values((await labOf(page, "fake-citation"))?.cases ?? {}).filter((x) => x.correct).length, 3);
   check(`${vp} fake-citation · after reload it opens on the last reply, checked`, await tid("vb-cite-R15b-ok").isVisible(), true);
 
-  await step("make-sense"); await concepts(); await beatsThrough("make-sense");
-
   // ── 7 · my-checklist (ask-first card): a refused habit, all three items, saved on the card; no claim
   // a failed read shows "can't be reached" + Try again, never an empty board
   await page.route("**/api/play/buddy/state", (r) => r.abort("failed"));
@@ -197,7 +195,7 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   check(`${vp} my-checklist · nothing to save until a wording is picked`, { save: await tid("vb-list-save").isDisabled(), next: await tid("lab-band-next").count() }, { save: true, next: 0 });
   await tap(tid("vb-list-wording-say-notes-dont-say")); await tap(tid("vb-list-save"));
   await tid("vb-list-saved").waitFor({ timeout: 15000 });
-  check(`${vp} my-checklist · the list saves on card version 1, and the card itself does not change`, { note: /card version 1/.test(await tid("vb-list-note").innerText()), unchanged: /card itself did not change/.test(await tid("vb-list-note").innerText()) }, { note: true, unchanged: true });
+  check(`${vp} my-checklist · the list saves on card 1, and the card itself does not change`, { note: /card 1/.test(await tid("vb-list-note").innerText()), unchanged: /card itself did not change/.test(await tid("vb-list-note").innerText()) }, { note: true, unchanged: true });
   await shot("checklist-saved");
   await lnext(); // saved → ask
   await shot("list-4-ask"); await tap(tid("vb-list-frame-0")); await tap(tid("vb-list-ask-btn"));
@@ -210,6 +208,8 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   check(`${vp} my-checklist · after reload the saved list is still shown`, await tid("vb-list-saved").waitFor({ timeout: 15000 }).then(() => true, () => false), true);
   check(`${vp} my-checklist · the step never completes`, (await progress()).done.includes("my-checklist"), false);
 
+  // new order (8.7): the concept slide comes after the owned board
+  await step("make-sense"); await concepts(); await beatsThrough("make-sense");
   await quiz("big-check");
 
   // ── 9 · recap
@@ -253,7 +253,7 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 2], [1180, 820, true, 3]]) 
   await A.tid("vb-sharpen-wording").fill("Ask me one question about roots."); await anext();
   await A.tap(A.tid("vb-sharpen-check-one-question")); await A.tap(A.tid("vb-sharpen-check-on-topic"));
   await A.tap(A.tid("vb-sharpen-save"));
-  await page.waitForFunction(() => document.querySelector('[data-testid="vb-sharpen-revision"]')?.textContent?.includes("version 2"), null, { timeout: 15000 });
+  await page.waitForFunction(() => document.querySelector('[data-testid="vb-sharpen-revision"]')?.textContent?.match(/(version|card) 2/), null, { timeout: 15000 });
 
   // 8.4a: send one real check in L4 first, so L5's list opens on that Check Log
   const L4 = "voice-l4-check";
@@ -281,7 +281,7 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 2], [1180, 820, true, 3]]) 
   check(`${vp} my-checklist · opens on the child's L4 Check Log: the claim they sent, waiting for the teacher`, { claim: logText.includes(plantNote("S2")), waiting: /Waiting for your teacher to look/.test(logText), empty: await B.tid("vb-list-log-empty").count() }, { claim: true, waiting: true, empty: 0 });
   await B.shot("checklist-opens-on-log");
   await saveList(B);
-  check(`${vp} my-checklist · the list saves on the L2 card's revision (2)`, /card version 2/.test(await B.tid("vb-list-note").innerText()), true);
+  check(`${vp} my-checklist · the list saves on the L2 card's revision (2)`, /card 2/.test(await B.tid("vb-list-note").innerText()), true);
   const bnext = () => B.tap(B.tid("lab-band-next"));
   await bnext(); // saved → ask
   await B.tap(B.tid("vb-list-frame-0")); await B.tap(B.tid("vb-list-ask-btn"));

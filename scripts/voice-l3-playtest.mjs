@@ -65,7 +65,7 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   await tap(tid("vb-pack-name-Kiwi")); await tap(tid("vb-pack-level-4")); await tap(tid("vb-pack-role-new-to-topic"));
   await tap(tid("vb-pack-build"));
   await tid("vb-pack-revision").waitFor({ timeout: 15000 });
-  check(`${vp} pack-notes · the first card saves as revision 1`, (await tid("vb-pack-revision").innerText()).trim(), "version 1");
+  check(`${vp} pack-notes · the first card saves as revision 1`, (await tid("vb-pack-revision").innerText()).trim(), "card 1");
   check(`${vp} pack-notes · notes are picked, never typed (no text box on the board)`, await page.locator('[data-testid="buddy-stage"] input[type="text"], [data-testid="buddy-stage"] textarea').count(), 0);
   // screen 1: ONE question, the topic; the band says what is missing
   check(`${vp} pack-notes · screen 1 asks only the topic: no notes yet, band greyed with the reason`, { notes: await tid("vb-pack-notes").count(), hint: await hint(), next: await nextReady() }, { notes: 0, hint: "Pick a topic first ↑", next: false });
@@ -96,16 +96,18 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   await next();
   check(`${vp} pack-notes · the last screen has ONE button, Save, and the band waits for it`, { save: await tid("vb-pack-save").isEnabled(), hint: await hint() }, { save: true, hint: "Save your notes first ↑" });
   await tap(tid("vb-pack-save"));
-  await page.waitForFunction(() => document.querySelector('[data-testid="vb-pack-revision"]')?.textContent?.includes("version 2"), null, { timeout: 15000 })
+  await page.waitForFunction(() => document.querySelector('[data-testid="vb-pack-revision"]')?.textContent?.includes("card 2"), null, { timeout: 15000 })
     .catch(async (e) => { await shot("STOPPED-pack-save"); console.log("pack note:", await tid("vb-pack-note").innerText().catch(() => "(none)")); throw e; });
-  check(`${vp} pack-notes · the notes save as a NEW revision (2) naming the packet`, /version 2: 3 notes from Parts of a plant/.test(await tid("vb-pack-note").innerText()), true);
+  check(`${vp} pack-notes · the notes save as a NEW revision (2) naming the packet`, /card 2: 3 notes from Parts of a plant/.test(await tid("vb-pack-note").innerText()), true);
   check(`${vp} pack-notes · the step does not complete in simulation`, (await progress()).done.includes("pack-notes"), false);
   await shot("pack-notes-saved");
   await reloadTo("pack-notes");
   const packLab = await labOf(page, "pack-notes");
-  check(`${vp} pack-notes · after reload the card is at revision 2 with the picks kept`, { rev: (await tid("vb-pack-revision").innerText()).trim(), s4: Object.keys(packLab?.reasons ?? {}).includes("S4"), saved: await tid("vb-pack-save-step").innerText().then((t) => /Your notes are packed/.test(t)) }, { rev: "version 2", s4: true, saved: true });
+  check(`${vp} pack-notes · after reload the card is at revision 2 with the picks kept`, { rev: (await tid("vb-pack-revision").innerText()).trim(), s4: Object.keys(packLab?.reasons ?? {}).includes("S4"), saved: await tid("vb-pack-save-step").innerText().then((t) => /Your notes are packed/.test(t)) }, { rev: "card 2", s4: true, saved: true });
 
   await step("paper-sort"); await concepts(); await beatsThrough("paper-sort");
+  const paperText = JSON.stringify(lesson.tasks.find((x) => x.id === "paper-sort"));
+  check(`${vp} paper-sort · nothing to print, and it ends with a debrief beat`, { print: /printed|printable|print them|print out|cut out|cut-up|strips|worksheet|hand out|handout/i.test(paperText), debrief: /Debrief/.test(lesson.tasks.find((x) => x.id === "paper-sort").theory.beats.at(-1).teacherNote) }, { print: false, debrief: true });
   await quiz("crew-check");
   await step("make-sense"); await concepts(); await beatsThrough("make-sense");
 
@@ -142,12 +144,12 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   await tid("vb-inout-covered-reply").waitFor({ timeout: 20000 });
   const covered = await tid("vb-inout-covered-reply").innerText();
   replies.push({ vp, kind: "covered", reply: covered });
-  check(`${vp} in-and-out · the covered reply is badged SIMULATION with card version 2`, { sim: await page.locator('[data-testid="vb-inout-covered-reply"] [data-testid="vb-sim"]').count(), rev: /card version 2/.test(covered) }, { sim: 1, rev: true });
+  check(`${vp} in-and-out · the covered reply is badged SIMULATION with card 2`, { sim: await page.locator('[data-testid="vb-inout-covered-reply"] [data-testid="vb-sim"]').count(), rev: /card 2/.test(covered) }, { sim: 1, rev: true });
   check(`${vp} in-and-out · an ask-first buddy nudges: no note words forced into its reply`, [note("S2"), note("S3"), note("S4")].some((t) => covered.includes(t)), false);
   const packed = await tid("vb-inout-notes").textContent();
   check(`${vp} in-and-out · "My notes" holds exactly the notes packed (S2, S3, S4) at revision 2`, {
     rev: (await tid("vb-inout-revision").innerText()).trim(), s2: packed.includes(note("S2")), s4: packed.includes(note("S4")), s8: packed.includes(note("S8")),
-  }, { rev: "version 2", s2: true, s4: true, s8: false });
+  }, { rev: "card 2", s2: true, s4: true, s8: false });
   const sentCount = async (k) => Number(/Sentence 1 of (\d+)/i.exec(await tid(`vb-inout-${k}-mark`).innerText())?.[1] ?? 0);
   const nCovered = await sentCount("covered");
   check(`${vp} in-and-out · the reply is marked one sentence at a time`, { n: nCovered > 0, oneAtATime: await page.locator('[data-testid^="vb-inout-covered-mark-"][data-testid$="-nudge"]').count() }, { n: true, oneAtATime: 1 });
@@ -170,7 +172,7 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   await tid("vb-inout-missing-reply").waitFor({ timeout: 20000 });
   const missing = await tid("vb-inout-missing-reply").innerText();
   replies.push({ vp, kind: "missing", reply: missing });
-  check(`${vp} in-and-out · the missing reply invents no sunflower height`, /\d/.test(missing.replace(/card version \d+/, "")), false);
+  check(`${vp} in-and-out · the missing reply invents no sunflower height`, /\d/.test(missing.replace(/card \d+/, "")), false);
   check(`${vp} in-and-out · the missing reply is badged SIMULATION`, await page.locator('[data-testid="vb-inout-missing-reply"] [data-testid="vb-sim"]').count(), 1);
   const nMissing = await sentCount("missing");
   for (let i = 0; i < nMissing - 1; i++) { await tap(tid(`vb-inout-missing-mark-${i}-nudge`)); await next(); }
@@ -219,7 +221,7 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   await next();
   await tap(tid("vb-conflict-run-no"));
   check(`${vp} conflict-notes · removing both is judged as losing the true note`, /so is S5/.test(await stage()), true);
-  check(`${vp} conflict-notes · no audit before the right fix is judged`, await tid("vb-conflict-audit").count(), 0);
+  check(`${vp} conflict-notes · no fix note before the right fix is judged`, await tid("vb-conflict-audit").count(), 0);
   await next();
   check(`${vp} conflict-notes · every try is kept as history`, (await tid("vb-conflict-history").innerText()).includes("Try 2"), true);
   await tap(tid("vb-conflict-fix-keep-a"));
@@ -227,7 +229,7 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   await tap(tid("vb-conflict-run-no"));
   await next();
   await tap(tid("vb-conflict-audit-longer"));
-  check(`${vp} conflict-notes · a weak audit reason is refused`, /says what was wrong and how you know/.test(await stage()), true);
+  check(`${vp} conflict-notes · a weak fix-note reason is refused`, /says what was wrong and how you know/.test(await stage()), true);
   await tap(tid("vb-conflict-audit-opposite"));
   check(`${vp} conflict-notes · done, with every try kept as history`, { done: await tid("vb-done").isVisible(), tries: (await labOf(page, "conflict-notes"))?.runs?.length }, { done: true, tries: 3 });
   await shot("conflict-done");
@@ -251,7 +253,7 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
     await shot(`recap-${r + 1}`);
     check(`${vp} recap ${r + 1} · no SVG text runs off its canvas`, await svgOverflowIn(page), []);
     if (r === 0) check(`${vp} recap · the payoff painting loads`, await main.locator("img").evaluateAll((xs) => xs.length > 0 && xs.every((x) => x.naturalWidth > 0)), true);
-    if (r === 1) check(`${vp} recap · the evidence reads the saved card (revision 2, 3 notes) and says not counted`, { rev: /version 2/.test(text), notes: /3 sentences from plants \(p1\)/.test(text), notCounted: /Not counted/.test(text) }, { rev: true, notes: true, notCounted: true });
+    if (r === 1) check(`${vp} recap · the evidence reads the saved card (revision 2, 3 notes) and says not counted`, { rev: /card 2/.test(text), notes: /3 sentences from plants \(p1\)/.test(text), notCounted: /Not counted/.test(text) }, { rev: true, notes: true, notCounted: true });
     if (r === 2) check(`${vp} recap · practice status reads this device: all four saved, no claim`, { saved: await main.locator('g[data-saved="yes"]').count(), claim: /you did|you can now|today you|well done/i.test(text) }, { saved: 4, claim: false });
     if (r === 3) check(`${vp} recap · no line for home from a simulation`, /No line for home yet/.test(text), true);
     const next = main.locator("button", { hasText: /^(Next →|Finish →)$/ }).first();
@@ -293,8 +295,8 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 4], [1180, 820, true, 5]]) 
   await pnext();
   for (const id of ["S2", "S3", "S4"]) { await B.tap(B.tid(`vb-pack-why-${id}-answers`)); await pnext(); }
   await B.tap(B.tid("vb-pack-save"));
-  await page.waitForFunction(() => document.querySelector('[data-testid="vb-pack-revision"]')?.textContent?.includes("version 2"), null, { timeout: 15000 });
-  check(`${vp} pack-notes · packing an explaining card makes a new revision (2)`, (await B.tid("vb-pack-revision").innerText()).trim(), "version 2");
+  await page.waitForFunction(() => document.querySelector('[data-testid="vb-pack-revision"]')?.textContent?.includes("card 2"), null, { timeout: 15000 });
+  check(`${vp} pack-notes · packing an explaining card makes a new revision (2)`, (await B.tid("vb-pack-revision").innerText()).trim(), "card 2");
   await B.board("in-and-out");
   await B.tid("vb-inout-covered-question").waitFor({ timeout: 15000 });
   const bnext = () => B.tap(B.tid("lab-band-next"));
@@ -378,7 +380,7 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 2], [1180, 820, true, 3]]) 
     const next = main.locator("button", { hasText: /^(Next →|Finish →)$/ }).first();
     if (r < 3 && (await next.count())) await next.click();
   }
-  check(`${vp} half-done · no achievement claim; the card has no packed notes beyond its first save`, { claim: /you did|you can now|today you|well done/i.test(all), rev: /version 1/.test(all) }, { claim: false, rev: true });
+  check(`${vp} half-done · no achievement claim; the card has no packed notes beyond its first save`, { claim: /you did|you can now|today you|well done/i.test(all), rev: /card 1/.test(all) }, { claim: false, rev: true });
   await ctx.close();
 }
 

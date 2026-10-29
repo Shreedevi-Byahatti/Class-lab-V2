@@ -287,6 +287,7 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   check(`${vp} final-buddy · the summary claims nothing about a classmate`, /a classmate (tested|used|tried)|friends? (tested|used)/i.test(sum), false);
   check(`${vp} final-buddy · done: exactly one visible way on`, { ways: await wayOn.count(), cta: await ctaText() }, { ways: 1, cta: "Next step →" });
   await shot("final-6-summary");
+  check(`${vp} final-buddy · the final summary fits: no scroll, the title stays in view`, await page.evaluate(() => { const b = document.querySelector(".vb-board .hb-body"); const t = document.querySelector('[data-testid="vb-final-card"] h3, [data-testid="vb-final-card"] h2'); const r = t?.getBoundingClientRect(); const br = b?.getBoundingClientRect(); return { overflow: b ? Math.max(0, b.scrollHeight - b.clientHeight) <= 2 : null, title: !!r && !!br && r.top >= br.top - 1 && r.bottom <= br.bottom }; }), { overflow: true, title: true });
   await reloadTo("final-buddy");
   await tid("vb-final-card").waitFor({ timeout: 30000 });
   check(`${vp} final-buddy · after a reload the final summary is read back from the server`, { version: await tid("vb-final-card-version").innerText(), obs: await tid("vb-final-card-observation").isVisible(), ways: await wayOn.count() }, { version: `card version ${newest.revision}`, obs: true, ways: 1 });

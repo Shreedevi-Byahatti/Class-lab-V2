@@ -1351,7 +1351,7 @@
     {
       "id": "voice-l1-hatchs-voice",
       "title": "Lesson 1 · Hatch's Voice",
-      "subtitle": "Hatch has a second machine that writes words. Design a study buddy for a classmate, and find out how a talking AI is different from the picture model.",
+      "subtitle": "Hatch has a second machine that writes words. Design a study buddy for a classmate, and find out how the Voice is different from the Eye.",
       "ageBand": "3-5",
       "estimatedMinutes": 45,
       "thumbnail": "/tiny/voice/voice-l1-socket.jpg",

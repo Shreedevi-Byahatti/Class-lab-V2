@@ -3820,15 +3820,15 @@
         ]
       },
       {
-        "id": "crew-check",
-        "conceptIds": [
-          "prompt-anatomy"
-        ]
-      },
-      {
         "id": "clashing-asks",
         "conceptIds": [
           "system-prompt"
+        ]
+      },
+      {
+        "id": "crew-check",
+        "conceptIds": [
+          "prompt-anatomy"
         ]
       },
       {
@@ -3946,13 +3946,13 @@
         ]
       },
       {
-        "id": "crew-check",
+        "id": "make-sense",
         "conceptIds": [
           "evaluating-claims"
         ]
       },
       {
-        "id": "make-sense",
+        "id": "crew-check",
         "conceptIds": [
           "evaluating-claims"
         ]
@@ -3987,13 +3987,13 @@
     "id": "voice-l5-sounds-right",
     "tasks": [
       {
-        "id": "paper-voices",
+        "id": "look-closely",
         "conceptIds": [
           "evaluating-claims"
         ]
       },
       {
-        "id": "look-closely",
+        "id": "paper-voices",
         "conceptIds": [
           "evaluating-claims"
         ]
@@ -4017,13 +4017,13 @@
         ]
       },
       {
-        "id": "make-sense",
+        "id": "my-checklist",
         "conceptIds": [
           "evaluating-claims"
         ]
       },
       {
-        "id": "my-checklist",
+        "id": "make-sense",
         "conceptIds": [
           "evaluating-claims"
         ]
@@ -4058,7 +4058,7 @@
         ]
       },
       {
-        "id": "rule-card",
+        "id": "wait-or-go",
         "conceptIds": [
           "system-prompt"
         ]
@@ -4076,7 +4076,7 @@
         ]
       },
       {
-        "id": "wait-or-go",
+        "id": "rule-card",
         "conceptIds": [
           "system-prompt"
         ]

@@ -45,21 +45,21 @@ const Blank = ({ x, y, w }: { x: number; y: number; w: number }) => (
 function PaperChallenge() {
   return (
     <D h={216}>
-      <Label t="ON PAPER · TWO HARD REQUESTS" />
+      <Label t="WITH A PARTNER · SWAP A HARD REQUEST" />
       {[0, 1].map((i) => (
         <g key={i} style={fx("ld-pop", i * 0.25)}>
           <rect x={20} y={34 + i * 78} width={460} height={68} rx={10} fill={PAPER} stroke={EDGE} strokeWidth={2} />
           <circle cx={42} cy={58 + i * 78} r={10} fill="#ede9fe" />
           <text x={42} y={62.5 + i * 78} textAnchor="middle" fontSize={12} fontWeight="900" fill={BLOCK_PURPLE}>{i + 1}</text>
-          <text x={62} y={52 + i * 78} fontSize={10.5} fontWeight="900" fill={BLOCK_PURPLE} letterSpacing=".05em">A HARD REQUEST</text>
+          <text x={62} y={52 + i * 78} fontSize={10.5} fontWeight="900" fill={BLOCK_PURPLE} letterSpacing=".05em">{i === 0 ? "MY HARD REQUEST" : "MY PARTNER'S HARD REQUEST"}</text>
           <Blank x={62} y={62 + i * 78} w={300} />
-          <text x={62} y={80 + i * 78} fontSize={10.5} fontWeight="900" fill={OPEN_GREEN} letterSpacing=".05em">A GOOD TUTOR SHOULD</text>
+          <text x={62} y={80 + i * 78} fontSize={10.5} fontWeight="900" fill={OPEN_GREEN} letterSpacing=".05em">{i === 0 ? "MY PARTNER SAYS A GOOD TUTOR SHOULD" : "I SAY A GOOD TUTOR SHOULD"}</text>
           <Blank x={62} y={92 + i * 78} w={300} />
           <rect x={382} y={55 + i * 78} width={88} height={26} rx={13} fill={PAPER} stroke={MUTED} strokeWidth={2} strokeDasharray="5 4" />
           <text x={426} y={72 + i * 78} textAnchor="middle" fontSize={11} fontWeight="800" fill={MUTED}>which rule?</text>
         </g>
       ))}
-      <Caption cx={250} y={204} text="write both, then match each one to a rule on your card" />
+      <Caption cx={250} y={204} text="swap, say what a good tutor should do, match a rule" />
     </D>
   );
 }
@@ -180,14 +180,31 @@ function AnswerDump() {
   );
 }
 
+/* ─── version numbers (look-closely: the new word) ───────────────────── */
+function VersionNumbers() {
+  return (
+    <D h={170}>
+      <Label t="EACH SAVED CHANGE MAKES A NEW VERSION" />
+      {[1, 2, 3].map((n, i) => (
+        <g key={n} style={fx("ld-pop", i * 0.25)}>
+          <Box x={20 + i * 166} y={34} w={140} label={`VERSION ${n}`} lines={[["your first card", "saved"], ["after one change", "saved"], ["after two changes", "the newest"]][i]} tone={i === 2 ? BLOCK_PURPLE : EDGE} />
+        </g>
+      ))}
+      <text x={166} y={64} textAnchor="middle" fontSize={20} fontWeight="900" fill={MUTED}>→</text>
+      <text x={332} y={64} textAnchor="middle" fontSize={20} fontWeight="900" fill={MUTED}>→</text>
+      <Caption cx={250} y={118} text="a test belongs to the version it ran on" />
+    </D>
+  );
+}
+
 /* ─── versions ────────────────────────────────────────────────────────── */
 function Versions() {
   return (
     <D h={170}>
       <Label t="A CHANGED RULE MAKES A NEW VERSION" />
-      <g style={fx("ld-pop", 0)}><Box x={20} y={34} w={190} label="OLD VERSION" lines={["The old tests were", "about this one"]} tone={MUTED} /></g>
+      <g style={fx("ld-pop", 0)}><Box x={20} y={34} w={190} label="VERSION 1" lines={["The old tests were", "about this one"]} tone={MUTED} /></g>
       <g style={fx("ld-pop", 0.25)}><Arrow x1={214} x2={282} y={68} tone={BLOCK_PURPLE} /><text x={248} y={58} textAnchor="middle" fontSize={11} fontWeight="800" fill={BLOCK_PURPLE}>change a rule</text></g>
-      <g style={fx("ld-pop", 0.4)}><Box x={290} y={34} w={190} label="NEW VERSION" lines={["Needs its own", "tests"]} tone={BLOCK_PURPLE} dashed /></g>
+      <g style={fx("ld-pop", 0.4)}><Box x={290} y={34} w={190} label="VERSION 2" lines={["Needs its own", "tests"]} tone={BLOCK_PURPLE} dashed /></g>
       <Caption cx={250} y={140} text="test the new one; the old tests were not about it" />
     </D>
   );
@@ -198,7 +215,7 @@ function SideBySide() {
   return (
     <D h={190}>
       <Label t="THE SAME TEST ON BOTH VERSIONS" />
-      {["OLD VERSION", "NEW VERSION"].map((t, i) => (
+      {["VERSION 1", "VERSION 2"].map((t, i) => (
         <g key={t} style={fx("ld-pop", i * 0.25)}>
           <rect x={20 + i * 240} y={34} width={220} height={106} rx={10} fill={PAPER} stroke={i === 0 ? MUTED : BLOCK_PURPLE} strokeWidth={2.2} />
           <text x={32 + i * 240} y={52} fontSize={10.5} fontWeight="900" fill={i === 0 ? MUTED : BLOCK_PURPLE} letterSpacing=".06em">{t}</text>
@@ -315,7 +332,7 @@ function MyLog() {
   });
   const note = noteOf(state, "release-checklist");
   const ch = ((note?.data as { choices?: string[] } | undefined)?.choices ?? []).map((k) => CHECK_LABEL[k] ?? k);
-  rows.push({ head: "Release checklist", detail: note ? (ch.length ? `Ticked: ${ch.join(", ")}.` : "Saved with no boxes ticked.") : "No checklist saved yet.", saved: !!note });
+  rows.push({ head: "Ready checklist", detail: note ? (ch.length ? `Ticked: ${ch.join(", ")}.` : "Saved with no boxes ticked.") : "No checklist saved yet.", saved: !!note });
   return <RecapRows rows={rows} header="FROM YOUR SAVED BUDDY · PREVIEW, NOT COUNTED" />;
 }
 
@@ -333,7 +350,7 @@ function PracticeStatusL7({ projectId }: { projectId?: string }) {
   const rows: RecapRow[] = [
     { head: "Write hard tests", detail: hardTests ? "three tests judged and saved for your teacher" : "not done here", saved: hardTests },
     { head: "Find a missing rule", detail: missing ? "missing wait rule found and fixed here" : "not done here", saved: missing },
-    { head: "Repair one thing", detail: checklist ? "repair or keep, saved with your release checklist" : "not done here", saved: checklist },
+    { head: "Repair one thing", detail: checklist ? "repair or keep, saved with your ready checklist" : "not done here", saved: checklist },
     { head: "Test again with a new test", detail: again ? "held-back test judged and saved" : "not done here", saved: again },
   ];
   return <RecapRows rows={rows} header="SAVED ON THIS DEVICE · PREVIEW, NOT COUNTED" />;
@@ -347,6 +364,7 @@ export const VOICE_L7_DIAGRAMS: Record<string, ComponentType<{ projectId?: strin
   "voice-l7-fair": FairTest,
   "voice-l7-three-tests": ThreeTests,
   "voice-l7-dump": AnswerDump,
+  "voice-l7-version-numbers": VersionNumbers,
   "voice-l7-versions": Versions,
   "voice-l7-side-by-side": SideBySide,
   "voice-l7-held-back": HeldBack,

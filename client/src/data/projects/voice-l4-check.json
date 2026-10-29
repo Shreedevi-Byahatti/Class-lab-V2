@@ -17,7 +17,7 @@
       "Pick one claim from a reply, not the whole reply",
       "Judge a claim as supported, contradicted, or not in the notes",
       "Cite a note that is really about the claim",
-      "Send a check to a teacher instead of trusting the same AI"
+      "Send a check to a teacher instead of trusting the same buddy"
     ],
     "concepts": [
       "Checking claims"
@@ -29,30 +29,30 @@
   "tasks": [
     {
       "id": "paper-claims",
-      "title": "Find the Proof",
+      "title": "Check with Fingers",
       "stepType": "unplugged",
       "estimatedMinutes": 4,
       "track": "core",
       "conceptIds": [
         "evaluating-claims"
       ],
-      "instructions": "On paper, check three claims against a short reference: underline the line that proves each one, then check with the folded key.",
+      "instructions": "Together, show 1, 2 or 3 fingers for each claim: same, opposite, or not there.",
       "stageType": "teach",
-      "teacherNote": "Solo: hand out the claim sheet and the short reference. One claim is supported, one contradicted, one not covered. Children underline the evidence line, then unfold the key. Debrief: not in this source is not the same as false.",
+      "teacherNote": "Whole class, nothing to print. Show the reference and the three claims from this screen and read them aloud. For each claim, count to three and children show fingers together: 1 finger if the reference says the same, 2 if it says the opposite, 3 if it does not say. Answers: claim 1 is 1 finger (the reference says the same), claim 2 is 2 fingers (the reference says one foot), claim 3 is 3 fingers (lettuce is not in the reference). Debrief: not in this reference is not the same as false.",
       "teacherKey": {
         "teaches": "Find the line that proves a claim; not in the source is not the same as false."
       },
       "theory": {
-        "title": "Find the Proof",
+        "title": "Check with Fingers",
         "body": "Three claims, one reference.",
         "beats": [
           {
             "type": "unplugged",
-            "say": "Take the claim sheet and the short reference. For each claim, find the line in the reference that proves it, and underline it.",
-            "teacherNote": "One claim has no line at all. That is on purpose.",
+            "say": "Look at the screen. Read the short reference together. Then read the three claims. A claim is one sentence that tells you something.",
+            "teacherNote": "Read the reference aloud, then each claim. No paper is needed: everything is on the screen.",
             "explainer": {
               "term": "Find the proof 🔎",
-              "text": "Underline the line that proves it.",
+              "text": "Read the reference, then the claims.",
               "points": [
                 "Three claims.",
                 "One short reference."
@@ -62,14 +62,28 @@
           },
           {
             "type": "unplugged",
-            "say": "Now unfold the key and check. If no line talks about a claim, it is not in this source. That does not make it false.",
-            "teacherNote": "Ask: is a claim false just because this page does not mention it? (No.)",
+            "say": "For each claim, count to three, then show fingers together. One finger: the reference says the same. Two fingers: the opposite. Three fingers: it does not say.",
+            "teacherNote": "Claim 1: 1 finger. Claim 2: 2 fingers (the reference says one foot, not two). Claim 3: 3 fingers (nothing about lettuce). Ask a few children to point to the line that proves their answer.",
+            "explainer": {
+              "term": "Show fingers ✋",
+              "text": "Same, opposite, or not there.",
+              "points": [
+                "1 finger: the same.",
+                "2 fingers: the opposite.",
+                "3 fingers: not there."
+              ],
+              "diagram": "voice-l4-paper-claims"
+            }
+          },
+          {
+            "type": "unplugged",
+            "say": "Look at claim 3 again. The reference does not mention lettuce. Does that make the claim false?",
+            "teacherNote": "Debrief. Key: No. Not in this reference is not the same as false. The reference just does not cover it.",
             "explainer": {
               "term": "Not here ≠ false 🤔",
               "text": "Missing is not the same as wrong.",
               "points": [
-                "Check with the folded key.",
-                "Not in this source is not false."
+                "Not in this reference is not false."
               ],
               "diagram": "voice-l4-paper-claims"
             }
@@ -97,8 +111,8 @@
         "beats": [
           {
             "type": "concept",
-            "say": "A reply can say many things. Check one claim at a time: one sentence that tells you something.",
-            "teacherNote": "The reply in the picture is a labelled example, not a real model's words.",
+            "say": "A reply can say many things. Check one claim at a time. A claim is one sentence that tells you something.",
+            "teacherNote": "The new word is claim. The reply in the picture is a labeled example, not real words from the Voice.",
             "explainer": {
               "term": "One claim ☝️",
               "text": "Not the whole reply.",
@@ -112,9 +126,9 @@
           {
             "type": "concept",
             "say": "Then judge it against the notes. The same as a note: supported. The opposite of a note: contradicted. No note about it at all: not in the notes.",
-            "teacherNote": "Stress the difference between contradicted and not in the notes.",
+            "teacherNote": "Stress the difference between contradicted (the notes say the opposite) and not in the notes (the notes say nothing).",
             "explainer": {
-              "term": "Three verdicts ⚖️",
+              "term": "Three answers ⚖️",
               "text": "Same, opposite, or not there.",
               "points": [
                 "Supported.",
@@ -126,13 +140,13 @@
           },
           {
             "type": "concept",
-            "say": "Your turn: check three practice replies. Pick the claim, the verdict, the note that shows it, and why.",
+            "say": "Your turn: check three practice replies. For each one, say what the notes say, then tap the note that shows it.",
             "teacherNote": "This beat opens the Check Three Replies board.",
             "explainer": {
               "term": "Check three 🧪",
-              "text": "Four picks for each reply.",
+              "text": "Two picks for each reply.",
               "points": [
-                "Claim, verdict, proof, why."
+                "What the notes say, then the proof."
               ],
               "diagram": "voice-l4-checker-steps"
             }
@@ -149,7 +163,7 @@
       "conceptIds": [
         "evaluating-claims"
       ],
-      "instructions": "Check three practice replies, one at a time. Say what the notes say about each claim, then tap the note that shows it. Not right yet? Look again.",
+      "instructions": "For each practice reply, say what the notes say, then tap the note that shows it.",
       "stageType": "trainer",
       "success": "All three checked: one supported, one not in the notes, one contradicted, each with the note that really shows it.",
       "intendedSolution": "Reply 1: supported, S2. Reply 2: not in the notes, no note. Reply 3: contradicted, S4 or S5.",
@@ -158,7 +172,7 @@
         "Does a note say the same thing, the opposite, or nothing?",
         "Not in the notes means no note to tap."
       ],
-      "teacherNote": "The three replies are practice-machine replies marked SIMULATION, with keys written before any capture. Each reply is one sentence, so that sentence is the claim, and the reason follows from the verdict. A wrong check says look again first; from the second try it names the part. Every wrong check is kept.",
+      "teacherNote": "The three replies are practice-machine replies marked SIMULATION, with keys written before any capture. Each reply is one sentence, so that sentence is the claim, and the reason follows from what the notes say. A wrong check says look again first; from the second try it names the part. Every wrong check is kept.",
       "teacherKey": {
         "teaches": "Judge each claim against the notes, with proof that is really about it."
       },
@@ -179,15 +193,15 @@
       },
       "theory": {
         "title": "Check Three Replies",
-        "body": "Verdict, then proof.",
+        "body": "What the notes say, then proof.",
         "beats": [
           {
             "type": "demo",
             "say": "Check each practice reply against the notes. Say what the notes say about it, then tap the note that shows it.",
-            "teacherNote": "The picture shows the four parts of a check and which two the child picks, not any answer.",
+            "teacherNote": "The picture shows the parts of a check and which two the child picks, not any answer.",
             "explainer": {
               "term": "Check a reply 🔎",
-              "text": "You pick the verdict and tap the note.",
+              "text": "You pick what the notes say and tap the note.",
               "points": [
                 "Wrong? Look again first."
               ],
@@ -198,146 +212,29 @@
       }
     },
     {
-      "id": "crew-check",
-      "title": "Crew Check",
-      "stepType": "checkpoint",
-      "estimatedMinutes": 3,
-      "track": "core",
-      "conceptIds": [
-        "evaluating-claims"
-      ],
-      "instructions": "Answer three questions about verdicts and proof.",
-      "stageType": "teach",
-      "teacherKey": {
-        "teaches": "Opposite is contradicted; missing is not false; proof must support the claim."
-      },
-      "theory": {
-        "title": "Crew Check",
-        "body": "Three quick questions.",
-        "beats": [
-          {
-            "type": "question",
-            "caption": "The source says the opposite of a claim. Which verdict fits?",
-            "concept": "evaluating-claims",
-            "level": "recognize",
-            "objective": "Q1. Key: Contradicted.",
-            "options": [
-              {
-                "label": "Supported",
-                "feedback": "The source disagrees, so it does not support it.",
-                "misconception": "misread"
-              },
-              {
-                "label": "Not in the notes",
-                "feedback": "The source does talk about it: it says the opposite.",
-                "misconception": "absent vs contradicted"
-              },
-              {
-                "label": "Contradicted",
-                "feedback": "Yes. The source says the opposite.",
-                "correct": true
-              },
-              {
-                "label": "Unclear forever",
-                "feedback": "You can judge it: the source says the opposite.",
-                "misconception": "avoid judging"
-              }
-            ],
-            "reveal": "Contradicted.",
-            "say": "The source says the opposite of a claim. Which verdict fits?",
-            "teacherNote": "Key: Contradicted."
-          },
-          {
-            "type": "question",
-            "caption": "A claim isn't in the notes. Does that prove it false?",
-            "concept": "evaluating-claims",
-            "level": "recognize",
-            "objective": "Q2. Key: No, they just don't cover it.",
-            "options": [
-              {
-                "label": "Yes, missing means false",
-                "feedback": "Missing only means the notes don't cover it.",
-                "misconception": "absence = false"
-              },
-              {
-                "label": "No, they just don't cover it",
-                "feedback": "Right. Not covered is not the same as false.",
-                "correct": true
-              },
-              {
-                "label": "Yes, if the AI sounded very sure about it",
-                "feedback": "Sounding sure proves nothing.",
-                "misconception": "confidence"
-              },
-              {
-                "label": "Only for science facts",
-                "feedback": "For any topic, missing is not false.",
-                "misconception": "domain myth"
-              }
-            ],
-            "reveal": "No, they just don't cover it.",
-            "say": "A claim isn't in the notes. Does that prove it false?",
-            "teacherNote": "Key: No, they just don't cover it."
-          },
-          {
-            "type": "question",
-            "caption": "What must supporting evidence do?",
-            "concept": "evaluating-claims",
-            "level": "recognize",
-            "objective": "Q3. Key: Back up that exact claim.",
-            "options": [
-              {
-                "label": "Just be in the notes somewhere",
-                "feedback": "A note about something else proves nothing.",
-                "misconception": "existence"
-              },
-              {
-                "label": "Back up that exact claim",
-                "feedback": "Yes. The proof must be about the claim and agree with it.",
-                "correct": true
-              },
-              {
-                "label": "Use the same words",
-                "feedback": "Same words in a sentence about something else do not count.",
-                "misconception": "word-match only"
-              },
-              {
-                "label": "Be the longest sentence",
-                "feedback": "Length does not make proof.",
-                "misconception": "length"
-              }
-            ],
-            "reveal": "Back up that exact claim.",
-            "say": "What must supporting evidence do?",
-            "teacherNote": "Key: Back up that exact claim."
-          }
-        ]
-      }
-    },
-    {
       "id": "make-sense",
-      "title": "Same AI Is Not Proof",
+      "title": "Check Somewhere Else",
       "stepType": "guided",
       "estimatedMinutes": 4,
       "track": "core",
       "conceptIds": [
         "evaluating-claims"
       ],
-      "instructions": "See why asking the same AI again is not a check, and why proof must be about the claim.",
+      "instructions": "See why asking your buddy again is not a check, and why proof must be about the claim.",
       "stageType": "teach",
       "teacherKey": {
-        "teaches": "The same AI agreeing with itself is not a check; proof must exist and be about the claim."
+        "teaches": "The same buddy agreeing with itself is not a check; proof must exist and be about the claim."
       },
       "theory": {
-        "title": "Same AI Is Not Proof",
+        "title": "Check Somewhere Else",
         "body": "Check with something else.",
         "beats": [
           {
             "type": "concept",
             "say": "Asking the same buddy again is not a check. It can repeat the same mistake. Check with the notes, a trusted book, or a teacher.",
-            "teacherNote": "The replies in the picture are labelled examples about leaves.",
+            "teacherNote": "The replies in the picture are labeled examples about leaves.",
             "explainer": {
-              "term": "Same AI ≠ proof 🔁",
+              "term": "Same buddy ≠ proof 🔁",
               "text": "Check with something else.",
               "points": [
                 "The notes.",
@@ -362,13 +259,133 @@
           },
           {
             "type": "concept",
-            "say": "Next, a Check Log entry with a problem. Find what is wrong, repair it, and resubmit it.",
-            "teacherNote": "This beat opens The Wrong Proof board.",
+            "say": "Every claim you check goes in your Check Log: the claim, what the notes say, and the proof. Right answers go in too. Checking a right answer is good work.",
+            "teacherNote": "The Check Log keeps every checked claim, correct ones included. Next the class takes a quick three-question check.",
             "explainer": {
-              "term": "A wrong proof 🧩",
-              "text": "Find it, repair it, resubmit.",
-              "diagram": "voice-l4-wrong-proof"
+              "term": "Your Check Log 📒",
+              "text": "Every claim you check goes in.",
+              "points": [
+                "Right ones too."
+              ],
+              "diagram": "voice-l4-check-log"
             }
+          }
+        ]
+      }
+    },
+    {
+      "id": "crew-check",
+      "title": "Claims and Proof",
+      "stepType": "checkpoint",
+      "estimatedMinutes": 3,
+      "track": "core",
+      "conceptIds": [
+        "evaluating-claims"
+      ],
+      "instructions": "Answer three questions about claims and proof.",
+      "stageType": "teach",
+      "teacherKey": {
+        "teaches": "Opposite is contradicted; missing is not false; proof must back up the claim."
+      },
+      "theory": {
+        "title": "Claims and Proof",
+        "body": "Three quick questions.",
+        "beats": [
+          {
+            "type": "question",
+            "caption": "The notes say the opposite of a claim. Which one fits?",
+            "concept": "evaluating-claims",
+            "level": "recognize",
+            "objective": "Q1. Key: Contradicted.",
+            "options": [
+              {
+                "label": "Supported",
+                "feedback": "The notes disagree, so they do not support it.",
+                "misconception": "misread"
+              },
+              {
+                "label": "Not in the notes",
+                "feedback": "The notes do talk about it: they say the opposite.",
+                "misconception": "absent vs contradicted"
+              },
+              {
+                "label": "Contradicted",
+                "feedback": "Yes. The notes say the opposite.",
+                "correct": true
+              },
+              {
+                "label": "Unclear forever",
+                "feedback": "You can judge it: the notes say the opposite.",
+                "misconception": "avoid judging"
+              }
+            ],
+            "reveal": "Contradicted.",
+            "say": "The notes say the opposite of a claim. Which one fits?",
+            "teacherNote": "Key: Contradicted."
+          },
+          {
+            "type": "question",
+            "caption": "A claim isn't in the notes. Does that prove it false?",
+            "concept": "evaluating-claims",
+            "level": "recognize",
+            "objective": "Q2. Key: No, they just don't cover it.",
+            "options": [
+              {
+                "label": "No, they just don't cover it",
+                "feedback": "Right. Not covered is not the same as false.",
+                "correct": true
+              },
+              {
+                "label": "Yes, missing means false",
+                "feedback": "Missing only means the notes don't cover it.",
+                "misconception": "absence = false"
+              },
+              {
+                "label": "Yes, if the buddy sounded very sure about it",
+                "feedback": "Sounding sure proves nothing.",
+                "misconception": "confidence"
+              },
+              {
+                "label": "Only for science facts",
+                "feedback": "For any topic, missing is not false.",
+                "misconception": "domain myth"
+              }
+            ],
+            "reveal": "No, they just don't cover it.",
+            "say": "A claim isn't in the notes. Does that prove it false?",
+            "teacherNote": "Key: No, they just don't cover it."
+          },
+          {
+            "type": "question",
+            "caption": "What must proof do?",
+            "concept": "evaluating-claims",
+            "level": "recognize",
+            "objective": "Q3. Key: Back up that exact claim.",
+            "options": [
+              {
+                "label": "Back up that exact claim",
+                "feedback": "Yes. The proof must be about the claim and agree with it.",
+                "correct": true
+              },
+              {
+                "label": "Use the same words",
+                "feedback": "Same words in a sentence about something else do not count.",
+                "misconception": "word-match only"
+              },
+              {
+                "label": "Be the longest sentence",
+                "feedback": "Length does not make proof.",
+                "misconception": "length"
+              },
+              {
+                "label": "Just be in the notes somewhere",
+                "feedback": "A note about something else proves nothing.",
+                "misconception": "existence"
+              }
+            ],
+            "reveal": "Back up that exact claim.",
+            "say": "What must proof do?",
+            "teacherNote": "Key: Back up that exact claim."
           }
         ]
       }
@@ -382,11 +399,11 @@
       "conceptIds": [
         "evaluating-claims"
       ],
-      "instructions": "A Check Log entry marks a claim supported but uses the wrong note as proof. Find what is wrong, repair the entry, and resubmit it.",
+      "instructions": "Find the wrong part of this Check Log entry, repair it, and resubmit it.",
       "stageType": "trainer",
       "success": "You found that the proof note is about something else, repaired it with a note about the claim, and resubmitted the entry.",
       "intendedSolution": "What is wrong: the proof (S13 is about pollen). Repair: keep supported, use S2, reason a note says the same. Resubmit.",
-      "commonError": "Changing the verdict to not in the notes, when a note does cover the claim.",
+      "commonError": "Changing the answer to not in the notes, when a note does cover the claim.",
       "hints": [
         "Is the proof note about roots taking in water?",
         "Which note says the same as the claim?"
@@ -429,10 +446,10 @@
       "conceptIds": [
         "evaluating-claims"
       ],
-      "instructions": "Ask your own buddy a question about your topic. Pick one claim from its reply, check it against your notes, and send the check to your teacher.",
+      "instructions": "Ask your buddy, then check one claim from its reply and send it to your teacher.",
       "stageType": "trainer",
-      "success": "A check of one real claim, sent to your teacher with its verdict and proof. In this preview it never counts as done.",
-      "intendedSolution": "Ask a topic question, pick a sentence that tells you something, judge it against the notes, pick the proof note and a reason, and submit.",
+      "success": "A check of one real claim, sent to your teacher with what the notes say and its proof. In this preview it never counts as done.",
+      "intendedSolution": "Ask a topic question, pick a sentence that tells you something, say what the notes say about it, pick the proof note and a reason, and submit.",
       "commonError": "Picking a question as the claim, or citing a note that is about something else.",
       "hints": [
         "A question is not a claim: pick a sentence that tells you something.",
@@ -469,20 +486,20 @@
     },
     {
       "id": "big-check",
-      "title": "Ready to Explain",
+      "title": "Checking, Tested",
       "stepType": "checkpoint",
       "estimatedMinutes": 5,
       "track": "core",
       "conceptIds": [
         "evaluating-claims"
       ],
-      "instructions": "Answer five questions about repairing proof, independent checks and saved checks.",
+      "instructions": "Answer five questions about checking claims.",
       "stageType": "teach",
       "teacherKey": {
-        "teaches": "Repair the proof or verdict; same AI is not independent; a teacher reviews; save the claim, reply and notes version."
+        "teaches": "Repair the proof or the answer; asking the same buddy again is not a check; checking a right answer is good work; point to proof that says the opposite; name the note that shows it."
       },
       "theory": {
-        "title": "Ready to Explain",
+        "title": "Checking, Tested",
         "body": "Five questions.",
         "beats": [
           {
@@ -490,7 +507,7 @@
             "caption": "A cited sentence is unrelated. What do you repair?",
             "concept": "evaluating-claims",
             "level": "recognize",
-            "objective": "Q4. Key: The proof note or the verdict.",
+            "objective": "Q4. Key: The proof note or your answer.",
             "options": [
               {
                 "label": "The learner's question, so it matches",
@@ -498,8 +515,8 @@
                 "misconception": "wrong target"
               },
               {
-                "label": "The proof note or the verdict",
-                "feedback": "Yes. Fix the evidence, or the verdict if no note fits.",
+                "label": "The proof note or your answer",
+                "feedback": "Yes. Fix the proof, or your answer if no note fits.",
                 "correct": true
               },
               {
@@ -513,20 +530,20 @@
                 "misconception": "irrelevant"
               }
             ],
-            "reveal": "The proof note or the verdict.",
+            "reveal": "The proof note or your answer.",
             "say": "A cited sentence is unrelated. What do you repair?",
-            "teacherNote": "Key: The proof note or the verdict."
+            "teacherNote": "Key: The proof note or your answer."
           },
           {
             "type": "question",
-            "caption": "Is asking the same AI again an independent source?",
+            "caption": "You ask your buddy again and get the same answer. Does that check it?",
             "concept": "evaluating-claims",
             "level": "recognize",
             "objective": "Q5. Key: No, check somewhere else.",
             "options": [
               {
                 "label": "Yes, a second answer checks it",
-                "feedback": "The same AI can repeat the same mistake.",
+                "feedback": "The same buddy can repeat the same mistake.",
                 "misconception": "self-consistency"
               },
               {
@@ -535,18 +552,18 @@
                 "misconception": "agreement = truth"
               },
               {
+                "label": "Yes, if you ask in different words",
+                "feedback": "New words, same buddy: still not a different source.",
+                "misconception": "rewording = independence"
+              },
+              {
                 "label": "No, check somewhere else",
                 "feedback": "Right. Use the notes, a trusted book or a teacher.",
                 "correct": true
-              },
-              {
-                "label": "Yes, if you ask in different words",
-                "feedback": "New words, same AI: still not independent.",
-                "misconception": "rewording = independence"
               }
             ],
             "reveal": "No, check somewhere else.",
-            "say": "Is asking the same AI again an independent source?",
+            "say": "You ask your buddy again and get the same answer. Does that check it?",
             "teacherNote": "Key: No, check somewhere else."
           },
           {
@@ -562,14 +579,14 @@
                 "misconception": "must find fault"
               },
               {
-                "label": "Only if it was very hard",
-                "feedback": "Easy or hard, a careful check is good work.",
-                "misconception": "difficulty"
-              },
-              {
                 "label": "Yes, it shows the claim holds",
                 "feedback": "Yes. A check that finds it supported is still good work.",
                 "correct": true
+              },
+              {
+                "label": "Only if it was very hard",
+                "feedback": "Easy or hard, a careful check is good work.",
+                "misconception": "difficulty"
               },
               {
                 "label": "No, it wastes everyone's time",
@@ -583,74 +600,75 @@
           },
           {
             "type": "question",
-            "caption": "Who reviews a live explanation software cannot judge?",
+            "caption": "A museum robot says, 'This statue is 5,000 years old.' The sign next to it says, 'Made in 1850.' What should you do?",
             "concept": "evaluating-claims",
-            "level": "recognize",
-            "objective": "Q7. Key: A teacher or a chosen reviewer.",
+            "level": "apply",
+            "objective": "Q7. Key: Point to the sign: it says the opposite.",
             "options": [
               {
-                "label": "The same AI that wrote it",
-                "feedback": "It cannot fairly mark its own work.",
-                "misconception": "self-grading"
+                "label": "Trust the robot, it sounded very sure",
+                "feedback": "Sounding sure proves nothing. A sign that says the opposite is proof.",
+                "misconception": "confidence"
               },
               {
-                "label": "Nobody, the app just accepts it",
-                "feedback": "Then nobody looks. A person should.",
-                "misconception": "no review"
+                "label": "Ask the robot again and trust its second answer",
+                "feedback": "The same robot can repeat the same mistake. Check somewhere else.",
+                "misconception": "self-consistency"
               },
               {
-                "label": "The fastest classmate in the room",
-                "feedback": "Speed does not make someone the right reviewer.",
-                "misconception": "arbitrary"
-              },
-              {
-                "label": "A teacher or a chosen reviewer",
-                "feedback": "Yes. A teacher looks at it; no score is given.",
+                "label": "Point to the sign: it says the opposite",
+                "feedback": "Yes. The sign is a different source, and it says the opposite, so the claim is contradicted.",
                 "correct": true
+              },
+              {
+                "label": "Ignore the sign, because robots know more",
+                "feedback": "A robot is not proof. Look at what the sign says.",
+                "misconception": "authority"
               }
             ],
-            "reveal": "A teacher or a chosen reviewer.",
-            "say": "Who reviews a live explanation software cannot judge?",
-            "teacherNote": "Key: A teacher or a chosen reviewer."
+            "reveal": "Point to the sign: it says the opposite.",
+            "say": "A museum robot says, 'This statue is 5,000 years old.' The sign next to it says, 'Made in 1850.' What should you do?",
+            "teacherNote": "Key: Point to the sign: it says the opposite. This is a new situation (a museum), outside the plant notes. Ask the child to say which line is the proof before you confirm.",
+            "transfer": true
           },
           {
             "type": "question",
-            "caption": "What ties a saved verdict to its evidence?",
+            "caption": "A friend says, 'I checked that claim, and it is true.' What should they add?",
             "concept": "evaluating-claims",
             "level": "recognize",
-            "objective": "Q8. Key: The exact claim, reply and notes version.",
+            "objective": "Q8. Key: Which note shows it.",
             "options": [
               {
-                "label": "Just the verdict word on its own",
-                "feedback": "Without the claim and the notes, nobody can check it later.",
-                "misconception": "missing context"
+                "label": "That they felt very sure",
+                "feedback": "Feeling sure is a hunch, not proof.",
+                "misconception": "feeling"
               },
               {
-                "label": "The exact claim, reply and notes version",
-                "feedback": "Yes. Save what was checked, and against which notes.",
+                "label": "That it sounded smooth",
+                "feedback": "Smooth words are not proof.",
+                "misconception": "polish"
+              },
+              {
+                "label": "That the buddy said it twice",
+                "feedback": "Saying it twice is not a check.",
+                "misconception": "repetition"
+              },
+              {
+                "label": "Which note shows it",
+                "feedback": "Yes. Name the note that shows it, so anyone can look too.",
                 "correct": true
-              },
-              {
-                "label": "The time of day it was saved",
-                "feedback": "The time does not show what was checked.",
-                "misconception": "irrelevant"
-              },
-              {
-                "label": "Whatever the newest notes happen to say right now",
-                "feedback": "Newer notes were not the ones checked.",
-                "misconception": "rebinding"
               }
             ],
-            "reveal": "The exact claim, reply and notes version.",
-            "say": "What ties a saved verdict to its evidence?",
-            "teacherNote": "Key: The exact claim, reply and notes version."
+            "reveal": "Which note shows it.",
+            "say": "A friend says, 'I checked that claim, and it is true.' What should they add?",
+            "teacherNote": "Key: Which note shows it."
           }
         ]
       }
     },
     {
       "id": "what-we-learned",
-      "title": "What We Learned",
+      "title": "My Checked Claims",
       "stepType": "reflect",
       "estimatedMinutes": 3,
       "track": "core",
@@ -660,7 +678,7 @@
       "instructions": "Look back at the claims you checked.",
       "stageType": "teach",
       "theory": {
-        "title": "What We Learned",
+        "title": "My Checked Claims",
         "body": "One claim at a time.",
         "beats": [
           {
@@ -686,10 +704,10 @@
           },
           {
             "type": "concept",
-            "say": "This lesson practises four things: checking practice replies, repairing a wrong proof, verdicts and evidence, and checking your own buddy. The picture shows only what is saved. In a preview, none of it counts.",
+            "say": "This lesson had four parts: checking practice replies, repairing a wrong proof, claims and proof, and checking your own buddy. The picture shows only what is saved. In a preview, none of it counts.",
             "teacherNote": "A preview reports what is saved and claims nothing. A child who skipped the steps sees them marked not done.",
             "explainer": {
-              "term": "What this lesson practises 🧭",
+              "term": "What this lesson covers 🧭",
               "text": "Read from this device. A preview claims nothing.",
               "diagram": "voice-l4-practice-status"
             }

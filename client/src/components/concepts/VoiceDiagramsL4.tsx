@@ -26,26 +26,24 @@ function Card({ x, y, w, label, text, tone = EDGE }: { x: number; y: number; w: 
   );
 }
 
-/* ─── paper-claims (unplugged) ────────────────────────────────────────── */
+/* ─── paper-claims (unplugged, on screen: nothing to print) ───────────── */
 function PaperClaims() {
+  const claims = ["A snail leaves a trail of slime.", "A snail has two feet.", "Snails like to eat lettuce."];
   return (
-    <D h={206}>
-      <text x={20} y={22} fontSize={10} fontWeight="900" fill={MUTED} letterSpacing=".06em">ON PAPER · THREE CLAIMS AND A SHORT REFERENCE</text>
-      {[0, 1, 2].map((i) => (
-        <g key={i} style={fx("ld-pop", i * 0.15)}>
-          <rect x={20} y={34 + i * 40} width={210} height={32} rx={7} fill={PAPER} stroke={EDGE} strokeWidth={1.8} />
-          <text x={32} y={55 + i * 40} fontSize={11} fontWeight="900" fill={BLOCK_PURPLE}>{`CLAIM ${i + 1}`}</text>
-          <rect x={98} y={47 + i * 40} width={118} height={8} rx={4} fill="#ece8f7" />
+    <D h={214}>
+      <text x={20} y={22} fontSize={10} fontWeight="900" fill={MUTED} letterSpacing=".06em">ON SCREEN · A SHORT REFERENCE AND THREE CLAIMS</text>
+      {claims.map((c, i) => (
+        <g key={c} style={fx("ld-pop", i * 0.15)}>
+          <rect x={20} y={34 + i * 40} width={246} height={32} rx={7} fill={PAPER} stroke={EDGE} strokeWidth={1.8} />
+          <text x={32} y={55 + i * 40} fontSize={11} fontWeight="900" fill={BLOCK_PURPLE}>{i + 1}</text>
+          <text x={48} y={54 + i * 40} fontSize={12} fontWeight="700" fill={INK}>{c}</text>
         </g>
       ))}
       <g style={fx("ld-pop", 0.5)}>
-        <rect x={262} y={34} width={218} height={112} rx={9} fill={PAPER} stroke={EDGE} strokeWidth={1.8} />
-        <text x={274} y={54} fontSize={10.5} fontWeight="900" fill={MUTED} letterSpacing=".06em">REFERENCE</text>
-        {[0, 1, 2, 3].map((j) => <rect key={j} x={274} y={66 + j * 18} width={j === 1 ? 150 : 190} height={8} rx={4} fill="#ece8f7" />)}
-        <line x1={274} y1={93} x2={424} y2={93} stroke={AMBER} strokeWidth={3} />
+        <Card x={290} y={34} w={190} label="REFERENCE" text="A snail has one foot. A snail leaves a trail of slime. Most snails live two or three years." tone={OPEN_GREEN} />
       </g>
-      <Caption cx={250} y={176} text="underline the line that proves it, then check with the folded key" />
-      <Caption cx={250} y={196} text="not in this source is not the same as false" fs={11} />
+      <Caption cx={250} y={172} text="1 finger: the same · 2 fingers: the opposite · 3 fingers: not there" fs={11.5} />
+      <Caption cx={250} y={196} text="not in this reference is not the same as false" fs={11} />
     </D>
   );
 }
@@ -95,9 +93,9 @@ function CheckerSteps() {
   // 8.4a: the board asks only for what is a real decision; the entry still has four parts
   const steps = [
     { s: "the claim", who: "the one sentence", you: false },
-    { s: "the verdict", who: "YOU PICK", you: true },
+    { s: "what notes say", who: "YOU PICK", you: true },
     { s: "the proof note", who: "YOU TAP", you: true },
-    { s: "why", who: "follows the verdict", you: false },
+    { s: "why", who: "follows your pick", you: false },
   ];
   return (
     <D h={180}>
@@ -110,7 +108,7 @@ function CheckerSteps() {
           <text x={73 + i * 118} y={98} textAnchor="middle" fontSize={9.5} fontWeight={you ? "900" : "700"} fill={you ? BLOCK_PURPLE : MUTED}>{who}</text>
         </g>
       ))}
-      <Caption cx={250} y={140} text="you pick the verdict and tap the note; the rest follows" />
+      <Caption cx={250} y={140} text="you pick what the notes say and tap the note; the rest follows" />
       <Caption cx={250} y={162} text="one reply at a time · wrong? look again first" fs={11} />
     </D>
   );
@@ -130,7 +128,7 @@ function SameAiNotProof() {
       <g style={fx("ld-pop", 0.4)}>
         <Card x={290} y={40} w={190} label="CHECK WITH" text="the notes, a trusted book, or a teacher" tone={OPEN_GREEN} />
       </g>
-      <Caption cx={250} y={190} text="the same AI agreeing with itself is not a second source" />
+      <Caption cx={250} y={190} text="your buddy agreeing with itself is not a second source" />
     </D>
   );
 }
@@ -148,8 +146,28 @@ function CitationMustSupport() {
   );
 }
 
+function CheckLogExample() {
+  const rows: [string, number][] = [["Claim", 260], ["Notes say", 120], ["Proof", 200], ["Why", 160]];
+  return (
+    <D h={196}>
+      <text x={20} y={22} fontSize={10} fontWeight="900" fill={MUTED} letterSpacing=".06em">A CHECK LOG ENTRY · AN EXAMPLE</text>
+      <rect x={20} y={32} width={460} height={110} rx={10} fill={PAPER} stroke={OPEN_GREEN} strokeWidth={2.2} />
+      {rows.map(([r, w], i) => (
+        <g key={r} style={fx("ld-pop", i * 0.12)}>
+          <text x={36} y={56 + i * 24} fontSize={12} fontWeight="900" fill={BLOCK_PURPLE}>{r}</text>
+          <rect x={124} y={46 + i * 24} width={w} height={10} rx={5} fill="#ece8f7" />
+        </g>
+      ))}
+      <circle cx={450} cy={87} r={16} fill="#ecfdf5" stroke={OPEN_GREEN} strokeWidth={2.4} />
+      <text x={450} y={94} textAnchor="middle" fontSize={20} fontWeight="900" fill={OPEN_GREEN}>✓</text>
+      <Caption cx={250} y={166} text="every claim you check goes in, right ones too" />
+      <Caption cx={250} y={186} text="checking a right answer is good work" fs={11} />
+    </D>
+  );
+}
+
 function WrongProofHandoff() {
-  const rows = ["Claim", "Verdict", "Proof", "Why"];
+  const rows = ["Claim", "Notes say", "Proof", "Why"];
   return (
     <D h={190}>
       <text x={20} y={22} fontSize={10} fontWeight="900" fill={MUTED} letterSpacing=".06em">A CHECK LOG ENTRY · SOMETHING IS WRONG</text>
@@ -223,7 +241,7 @@ function PracticeStatusL4({ projectId }: { projectId?: string }) {
   const rows: [string, string, boolean][] = [
     ["Check three replies", threeDone ? "all three checked here" : "not done here", threeDone],
     ["Repair a wrong proof", wrong.resubmitted ? "repaired and resubmitted here" : "not done here", !!wrong.resubmitted],
-    ["Verdicts and evidence", crewAnswered ? "Crew Check answered here" : "not done here", crewAnswered],
+    ["Claims and proof", crewAnswered ? "quick questions answered here" : "not done here", crewAnswered],
     ["Check my own buddy", mineDone ? "submitted for your teacher" : "not done here", mineDone],
   ];
   return (
@@ -248,6 +266,7 @@ export const VOICE_L4_DIAGRAMS: Record<string, ComponentType<{ projectId?: strin
   "voice-l4-checker-steps": CheckerSteps,
   "voice-l4-same-ai": SameAiNotProof,
   "voice-l4-citation": CitationMustSupport,
+  "voice-l4-check-log": CheckLogExample,
   "voice-l4-wrong-proof": WrongProofHandoff,
   "voice-l4-check-mine": CheckMineHandoff,
   "voice-l4-my-check": MyCheck,

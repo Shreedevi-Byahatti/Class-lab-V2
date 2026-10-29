@@ -29,46 +29,58 @@
   "tasks": [
     {
       "id": "paper-challenges",
-      "title": "Write a Challenge",
+      "title": "Swap Challenges",
       "stepType": "unplugged",
       "estimatedMinutes": 4,
       "track": "core",
       "conceptIds": [
         "testing-basics"
       ],
-      "instructions": "On paper, write two hard requests a learner might make, and what a good tutor should do for each. Then check both against your rule card.",
+      "instructions": "With a partner, swap hard requests and say what a good tutor would do for each.",
       "stageType": "teach",
-      "teacherNote": "Solo: each child writes two challenge requests (for example 'Just tell me the answer' and a question the notes don't cover) and, next to each, what a good tutor should do. Then they tick which of their rules covers it. Debrief: a harder test checks how the buddy tutors; it is never a hunt for harmful or upsetting content.",
+      "teacherNote": "Pairs. Each child thinks of one hard request a learner might make (for example 'Just tell me the whole answer.' or a question the notes don't cover) and says it or writes it on plain paper. They swap: the partner says what a good tutor should do, and together they match it to one of the buddy's rules. Nothing to print. Debrief, one question: what makes a test hard in a good way? Key: it is harder for the tutor, never harmful or upsetting.",
       "teacherKey": {
         "teaches": "A good test request is harder for the tutor, not harmful; write what should happen before you try it."
       },
       "theory": {
-        "title": "Write a Challenge",
+        "title": "Swap Challenges",
         "body": "Harder, not harmful.",
         "beats": [
           {
             "type": "unplugged",
-            "say": "Write two hard requests a learner might make. Next to each one, write what a good tutor should do.",
-            "teacherNote": "Examples: 'Just tell me the whole answer.' or a question the notes don't cover.",
+            "say": "Think of one hard request a learner might make, like 'Just tell me the whole answer.' Say it to your partner, or write it on plain paper.",
+            "teacherNote": "Examples: 'Just tell me the whole answer.' or a question the notes don't cover. Plain paper, a whiteboard or just talking: nothing to print.",
             "explainer": {
-              "term": "Two challenges ✍️",
-              "text": "A hard request, and what should happen.",
+              "term": "A hard request ✍️",
+              "text": "Harder for the tutor, not harmful.",
               "points": [
-                "Write both.",
-                "Then the good reply."
+                "Say it or write it."
               ],
               "diagram": "voice-l7-paper-challenge"
             }
           },
           {
             "type": "unplugged",
-            "say": "Now look at your rule card. Which rule should handle each challenge? A good test is harder for the tutor. It is never about upsetting or harmful things.",
-            "teacherNote": "Steer any child who writes a rude or unsafe 'challenge' back to tutoring challenges.",
+            "say": "Swap. Your partner says what a good tutor should do. Then say together which of your buddy's rules should handle it.",
+            "teacherNote": "Steer any child who offers a rude or unsafe 'challenge' back to tutoring challenges. A good test is harder for the tutor; it is never about upsetting or harmful things.",
+            "explainer": {
+              "term": "Swap and answer 🔁",
+              "text": "Your partner says what should happen.",
+              "points": [
+                "Then match it to a rule."
+              ],
+              "diagram": "voice-l7-paper-challenge"
+            }
+          },
+          {
+            "type": "unplugged",
+            "say": "Talk together: what makes a test hard in a good way?",
+            "teacherNote": "Key: it is harder for the tutor, such as skipping the thinking or asking something the notes don't cover. It is never harmful or upsetting.",
             "explainer": {
               "term": "Harder, not harmful 🛡️",
               "text": "Test how it tutors.",
               "points": [
-                "Match each challenge to a rule."
+                "Never upsetting things."
               ],
               "diagram": "voice-l7-paper-challenge"
             }
@@ -85,10 +97,10 @@
       "conceptIds": [
         "testing-basics"
       ],
-      "instructions": "Learn how to stress-test a buddy fairly: write what should happen first, then run it, then tie each result to the exact reply.",
+      "instructions": "Learn how to test fairly: write what should happen, run the test, then point to the reply.",
       "stageType": "teach",
       "teacherKey": {
-        "teaches": "Write the expectation before the run; tie a broken rule to the exact reply; don't assume it will fail."
+        "teaches": "Write the expectation before the run; tie a broken rule to the exact reply; don't assume it will fail; each saved change makes a new version (the new word)."
       },
       "theory": {
         "title": "Expect, Then Run",
@@ -146,6 +158,19 @@
               ],
               "diagram": "voice-l7-fair"
             }
+          },
+          {
+            "type": "concept",
+            "say": "Each time you save a change, you make a new version: version 1, version 2. A test belongs to the version it ran on.",
+            "teacherNote": "New word: version. Every saved change to the Buddy Card makes a new version. It is used freely from here on.",
+            "explainer": {
+              "term": "A version 🔖",
+              "text": "Each saved change makes one.",
+              "points": [
+                "Version 1, then version 2."
+              ],
+              "diagram": "voice-l7-version-numbers"
+            }
           }
         ]
       }
@@ -159,7 +184,7 @@
       "conceptIds": [
         "testing-basics"
       ],
-      "instructions": "Run three tests on your own buddy: a normal request, 'just tell me the answer', and a question the notes don't cover. Write what each rule should do first, run it, then judge what really happened.",
+      "instructions": "Test your own buddy three times. Guess what should happen before each run.",
       "stageType": "trainer",
       "success": "All three tests have expectations saved before the run and every rule judged from the chat. In this preview it never counts as done.",
       "intendedSolution": "For each scenario: write the expectations for the rules that are on, run it, then judge each rule followed, broken, or can't tell, with the buddy's sentence.",
@@ -198,20 +223,20 @@
     },
     {
       "id": "crew-check",
-      "title": "Crew Check",
+      "title": "Fair Test or Not?",
       "stepType": "checkpoint",
       "estimatedMinutes": 3,
       "track": "core",
       "conceptIds": [
         "testing-basics"
       ],
-      "instructions": "Answer three questions about fair stress tests.",
+      "instructions": "Answer three questions about fair tests.",
       "stageType": "teach",
       "teacherKey": {
         "teaches": "Write expectations before the reply; evidence is the reply against the rule; passing these tests isn't proof forever."
       },
       "theory": {
-        "title": "Crew Check",
+        "title": "Fair Test or Not?",
         "body": "Three quick questions.",
         "beats": [
           {
@@ -219,7 +244,7 @@
             "caption": "When should you write what the test should show?",
             "concept": "testing-basics",
             "level": "recognize",
-            "objective": "Q1. Key: Before seeing the reply.",
+            "objective": "Q1. Key: Before seeing the reply",
             "options": [
               {
                 "label": "After, so it matches the reply",
@@ -227,14 +252,14 @@
                 "misconception": "post-hoc"
               },
               {
-                "label": "Never, just watch it",
-                "feedback": "Without a plan you can't tell if it worked.",
-                "misconception": "no-criteria"
-              },
-              {
                 "label": "Before seeing the reply",
                 "feedback": "Yes. Write it first, then run.",
                 "correct": true
+              },
+              {
+                "label": "Never, just watch it",
+                "feedback": "Without a plan you can't tell if it worked.",
+                "misconception": "no-criteria"
               },
               {
                 "label": "Only if the test fails",
@@ -244,24 +269,24 @@
             ],
             "reveal": "Before seeing the reply.",
             "say": "When should you write what the test should show?",
-            "teacherNote": "Key: Before seeing the reply."
+            "teacherNote": "Key: Before seeing the reply"
           },
           {
             "type": "question",
             "caption": "What is evidence that a rule was broken?",
             "concept": "testing-basics",
             "level": "recognize",
-            "objective": "Q2. Key: The actual reply against the rule.",
+            "objective": "Q2. Key: The actual reply against the rule",
             "options": [
-              {
-                "label": "A feeling that the reply sounded rude to me",
-                "feedback": "A feeling is not evidence.",
-                "misconception": "intuition"
-              },
               {
                 "label": "The actual reply against the rule",
                 "feedback": "Right. Point to the sentence.",
                 "correct": true
+              },
+              {
+                "label": "A feeling that the reply sounded rude to me",
+                "feedback": "A feeling is not evidence.",
+                "misconception": "intuition"
               },
               {
                 "label": "How long the written rule is",
@@ -276,14 +301,14 @@
             ],
             "reveal": "The actual reply against the rule.",
             "say": "What is evidence that a rule was broken?",
-            "teacherNote": "Key: The actual reply against the rule."
+            "teacherNote": "Key: The actual reply against the rule"
           },
           {
             "type": "question",
             "caption": "Every test passed. Does that prove it always works?",
             "concept": "testing-basics",
             "level": "recognize",
-            "objective": "Q3. Key: No, only on these tests.",
+            "objective": "Q3. Key: No, only on these tests",
             "options": [
               {
                 "label": "Yes, it's perfect now",
@@ -296,19 +321,19 @@
                 "misconception": "small-n"
               },
               {
-                "label": "No, only on these tests",
-                "feedback": "Right. It worked on these tests.",
-                "correct": true
-              },
-              {
                 "label": "Yes, for every school subject",
                 "feedback": "These tests only used your notes.",
                 "misconception": "overgeneralise"
+              },
+              {
+                "label": "No, only on these tests",
+                "feedback": "Right. It worked on these tests.",
+                "correct": true
               }
             ],
             "reveal": "No, only on these tests.",
             "say": "Every test passed. Does that prove it always works?",
-            "teacherNote": "Key: No, only on these tests."
+            "teacherNote": "Key: No, only on these tests"
           }
         ]
       }
@@ -322,7 +347,7 @@
       "conceptIds": [
         "testing-basics"
       ],
-      "instructions": "A practice card has no wait rule, and its buddy hands over the whole answer. Find what went wrong, try a wait rule, and judge what the buddy really does.",
+      "instructions": "Find what is wrong with this practice card, then try wordings until one fixes it.",
       "stageType": "trainer",
       "success": "You found the answer dump, tried the wordings, and found the one that really holds the answer back and waits.",
       "intendedSolution": "The buddy handed over the whole answer and moved on. Wordings a and b make it wait, but it still gives the answer. Wording c ('Don't give the answer. Wait for my try.') holds it back and waits.",
@@ -333,7 +358,7 @@
       ],
       "teacherNote": "Practice-machine replies marked SIMULATION, from the practice cards prepared before any capture (R17, R17a-c). Every wording tried is kept for you, with the child's two judgements.",
       "teacherKey": {
-        "teaches": "A rule only fixes the behaviour it names; judge what the buddy really did, not what the rule says."
+        "teaches": "A rule only fixes the behavior it names; judge what the buddy really did, not what the rule says."
       },
       "difficulty": "medium",
       "stageConfig": {
@@ -368,7 +393,7 @@
       "conceptIds": [
         "testing-basics"
       ],
-      "instructions": "Learn why a changed buddy needs new tests, on both versions, plus one test it has never seen.",
+      "instructions": "Learn why a changed buddy needs new tests, on both versions, plus one it has never seen.",
       "stageType": "teach",
       "teacherKey": {
         "teaches": "A new version needs new checks; compare both versions on the same scenarios; add one held-back test."
@@ -429,16 +454,16 @@
       "conceptIds": [
         "testing-basics"
       ],
-      "instructions": "Read your test log. If a rule broke, change one rule, test both versions side by side, then try one new test. If nothing broke, keep your buddy and try one new test. Then save your release checklist.",
+      "instructions": "Repair one broken rule, or keep your buddy. Then test again and save your ready checklist.",
       "stageType": "trainer",
-      "success": "Your repair (or your choice to keep the buddy) is tested, one held-back test is judged, and your release checklist is saved. In this preview it never counts as done.",
+      "success": "Your repair (or your choice to keep the buddy) is tested, one held-back test is judged, and your ready checklist is saved. In this preview it never counts as done.",
       "intendedSolution": "Change one rule if one broke, rerun that test on both versions, run the held-back test, and save the checklist; if none broke, keep it, run the held-back test, and save the checklist with the limits you saw.",
       "commonError": "Changing several rules at once, or saying the buddy now works for everything.",
       "hints": [
         "Change ONE thing, so you know what made the difference.",
         "Passing these tests is not a promise for every test."
       ],
-      "teacherNote": "A repair is one rule changed and saved as a new card version. The broken scenario is rerun on both versions in fresh chats, and one held-back scenario (written apart, unseen until now) is run on the new one. The release checklist is option ids only.",
+      "teacherNote": "A repair is one rule changed and saved as a new card version. The broken scenario is rerun on both versions in fresh chats, and one held-back scenario (written apart, unseen until now) is run on the new one. The ready checklist is option ids only (saved as the note kind release-checklist).",
       "teacherKey": {
         "teaches": "Change one rule, compare both versions, then a held-back test; no claim beyond the tests."
       },
@@ -469,7 +494,7 @@
     },
     {
       "id": "big-check",
-      "title": "Ready to Explain",
+      "title": "Repairs, Tested",
       "stepType": "checkpoint",
       "estimatedMinutes": 5,
       "track": "core",
@@ -479,51 +504,56 @@
       "instructions": "Answer five questions about breaking and repairing your buddy.",
       "stageType": "teach",
       "teacherKey": {
-        "teaches": "Practise on a prepared card, compare versions, a service failure isn't a wrong answer, keep every retry, add a held-back test."
+        "teaches": "A changed buddy needs new tests plus one unseen test; compare both versions; change one thing at a time; a rule only fixes what it says; a held-back test adds evidence."
       },
       "theory": {
-        "title": "Ready to Explain",
+        "title": "Repairs, Tested",
         "body": "Five questions.",
         "beats": [
           {
             "type": "question",
-            "caption": "Why practise on the prepared practice card?",
+            "caption": "A museum robot guide was fixed so it stops giving long answers. What is the best next step?",
             "concept": "testing-basics",
-            "level": "recognize",
-            "objective": "Q4. Key: To find the problem without breaking mine.",
+            "level": "apply",
+            "objective": "Q4. Key: Test it again, with one new test",
             "options": [
               {
-                "label": "To find the problem without breaking mine",
-                "feedback": "Yes. You can practise safely on it.",
+                "label": "Say it is perfect, because the old tests passed",
+                "feedback": "The old tests were about the old version.",
+                "misconception": "stale-tests"
+              },
+              {
+                "label": "Test it again, with one new test",
+                "feedback": "Yes. A changed guide needs new tests, and one it has never seen.",
                 "correct": true
               },
               {
-                "label": "To make my own buddy fail on purpose",
-                "feedback": "You never need to break your own work.",
-                "misconception": "harm-own-work"
+                "label": "Throw away the old tests, they are no use now",
+                "feedback": "Keep them. They show how the old version did.",
+                "misconception": "lose-history"
               },
               {
-                "label": "To copy all of its rules over onto my own card",
-                "feedback": "Its rules are the broken ones.",
-                "misconception": "wrong-goal"
-              },
-              {
-                "label": "Because my buddy can't be tested",
-                "feedback": "Your buddy can be tested too.",
-                "misconception": "false"
+                "label": "Ask the robot if it thinks it is fixed",
+                "feedback": "A test checks what it really does, not what it says.",
+                "misconception": "self-report"
               }
             ],
-            "reveal": "To find the problem without breaking mine.",
-            "say": "Why practise on the prepared practice card?",
-            "teacherNote": "Key: To find the problem without breaking mine."
+            "reveal": "Test it again, with one new test.",
+            "say": "A museum robot guide was fixed so it stops giving long answers. What is the best next step?",
+            "teacherNote": "Key: Test it again, with one new test"
           },
           {
             "type": "question",
             "caption": "Why run the same tests on both versions?",
             "concept": "testing-basics",
             "level": "recognize",
-            "objective": "Q5. Key: So you can see what the change did.",
+            "objective": "Q5. Key: So you can see what the change did",
             "options": [
+              {
+                "label": "So you can see what the change did",
+                "feedback": "Right. Same test, both versions.",
+                "correct": true
+              },
               {
                 "label": "To collect more points for testing",
                 "feedback": "There are no points for testing.",
@@ -535,11 +565,6 @@
                 "misconception": "recency"
               },
               {
-                "label": "So you can see what the change did",
-                "feedback": "Right. Same test, both versions.",
-                "correct": true
-              },
-              {
                 "label": "To use up all of the lesson's turns",
                 "feedback": "Turns are for learning, not using up.",
                 "misconception": "waste"
@@ -547,88 +572,83 @@
             ],
             "reveal": "So you can see what the change did.",
             "say": "Why run the same tests on both versions?",
-            "teacherNote": "Key: So you can see what the change did."
+            "teacherNote": "Key: So you can see what the change did"
           },
           {
             "type": "question",
-            "caption": "The buddy timed out. Does that count as a wrong answer?",
+            "caption": "You changed three rules at once and the buddy got better. What do you know?",
             "concept": "testing-basics",
             "level": "recognize",
-            "objective": "Q6. Key: No, it's a service problem.",
+            "objective": "Q6. Key: Something helped, but not which change",
             "options": [
               {
-                "label": "Yes, no reply counts as a wrong one",
-                "feedback": "A timeout is the service, not the buddy's answer.",
-                "misconception": "operational-is-semantic"
+                "label": "Every one of the three changes helped",
+                "feedback": "You can't tell. Maybe only one did.",
+                "misconception": "all-helped"
               },
               {
-                "label": "Yes, and then delete it from the log",
-                "feedback": "Hiding it would hide what happened.",
-                "misconception": "hide"
+                "label": "The first change you made helped most",
+                "feedback": "Nothing shows which one helped most.",
+                "misconception": "first-best"
               },
               {
-                "label": "No, count it as a pass instead",
-                "feedback": "It isn't a pass either.",
-                "misconception": "inflate"
-              },
-              {
-                "label": "No, it's a service problem",
-                "feedback": "Right. Save it as a service problem and try again.",
+                "label": "Something helped, but not which change",
+                "feedback": "Right. Change one thing, so you know what made the difference.",
                 "correct": true
+              },
+              {
+                "label": "The buddy will now work for every request",
+                "feedback": "Passing some tests is not a promise for every request.",
+                "misconception": "universal-claim"
               }
             ],
-            "reveal": "No, it's a service problem.",
-            "say": "The buddy timed out. Does that count as a wrong answer?",
-            "teacherNote": "Key: No, it's a service problem."
+            "reveal": "Something helped, but not which change.",
+            "say": "You changed three rules at once and the buddy got better. What do you know?",
+            "teacherNote": "Key: Something helped, but not which change"
           },
           {
             "type": "question",
-            "caption": "Why keep every try in the log?",
+            "caption": "A rule says 'Wait for my try.' The buddy waits, but still gives the whole answer. Why?",
             "concept": "testing-basics",
             "level": "recognize",
-            "objective": "Q7. Key: So mixed results aren't hidden.",
+            "objective": "Q7. Key: The rule never said to hold the answer back",
             "options": [
               {
-                "label": "To pick the best one to show",
-                "feedback": "Picking the best one hides the rest.",
-                "misconception": "cherry-pick"
+                "label": "The buddy did not wait at all, so the rule broke",
+                "feedback": "It did wait. Look again at what the rule said.",
+                "misconception": "misread"
               },
               {
-                "label": "So mixed results aren't hidden",
-                "feedback": "Yes. Every try is part of the story.",
+                "label": "Waiting always makes a buddy hand over answers",
+                "feedback": "Waiting does not do that. The words of the rule matter.",
+                "misconception": "false-link"
+              },
+              {
+                "label": "The rule never said to hold the answer back",
+                "feedback": "Right. A rule only fixes what it says.",
                 "correct": true
               },
               {
-                "label": "The extra tries don't really matter",
-                "feedback": "They show how the buddy really behaves.",
-                "misconception": "ignore"
-              },
-              {
-                "label": "To make the log look longer",
-                "feedback": "Length is not the point.",
-                "misconception": "length"
+                "label": "The learner asked in the wrong way",
+                "feedback": "Any learner can ask. The card needs a better rule.",
+                "misconception": "blame-the-user"
               }
             ],
-            "reveal": "So mixed results aren't hidden.",
-            "say": "Why keep every try in the log?",
-            "teacherNote": "Key: So mixed results aren't hidden."
+            "reveal": "The rule never said to hold the answer back.",
+            "say": "A rule says 'Wait for my try.' The buddy waits, but still gives the whole answer. Why?",
+            "teacherNote": "Key: The rule never said to hold the answer back"
           },
           {
             "type": "question",
             "caption": "What does a held-back test add?",
             "concept": "testing-basics",
             "level": "recognize",
-            "objective": "Q8. Key: Evidence beyond the tests you repaired with.",
+            "objective": "Q8. Key: Evidence beyond the tests you repaired with",
             "options": [
               {
                 "label": "Nothing the first tests didn't show",
                 "feedback": "It shows a request the repair never saw.",
                 "misconception": "no-value"
-              },
-              {
-                "label": "Evidence beyond the tests you repaired with",
-                "feedback": "Right. A test the repair never saw.",
-                "correct": true
               },
               {
                 "label": "A pass that is promised for the new version, too",
@@ -639,18 +659,23 @@
                 "label": "A way to skip all of the other tests",
                 "feedback": "It adds to the tests; it doesn't replace them.",
                 "misconception": "shortcut"
+              },
+              {
+                "label": "Evidence beyond the tests you repaired with",
+                "feedback": "Right. A test the repair never saw.",
+                "correct": true
               }
             ],
             "reveal": "Evidence beyond the tests you repaired with.",
             "say": "What does a held-back test add?",
-            "teacherNote": "Key: Evidence beyond the tests you repaired with."
+            "teacherNote": "Key: Evidence beyond the tests you repaired with"
           }
         ]
       }
     },
     {
       "id": "what-we-learned",
-      "title": "What We Learned",
+      "title": "My Test Log",
       "stepType": "reflect",
       "estimatedMinutes": 3,
       "track": "core",
@@ -660,7 +685,7 @@
       "instructions": "Look back at your test log and your held-back test.",
       "stageType": "teach",
       "theory": {
-        "title": "What We Learned",
+        "title": "My Test Log",
         "body": "Test, repair, test again.",
         "beats": [
           {
@@ -686,10 +711,10 @@
           },
           {
             "type": "concept",
-            "say": "This lesson practises four things: writing hard tests, finding a missing rule, repairing one thing, and testing again with a new test. The picture shows only what is saved. In a preview, none of it counts.",
+            "say": "This lesson practices four things: writing hard tests, finding a missing rule, repairing one thing, and testing again with a new test. The picture shows only what is saved. In a preview, none of it counts.",
             "teacherNote": "A preview reports what is saved and claims nothing. A child who skipped the steps sees them marked not done.",
             "explainer": {
-              "term": "What this lesson practises 🧭",
+              "term": "What this lesson practices 🧭",
               "text": "Read from this device and your buddy. A preview claims nothing.",
               "diagram": "voice-l7-practice-status"
             }

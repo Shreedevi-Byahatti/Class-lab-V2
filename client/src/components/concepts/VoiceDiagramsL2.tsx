@@ -15,7 +15,7 @@ import SIM from "@/data/buddy/voice-l2-sim.json";
 
 const L2 = "voice-l2-say-what";
 
-/** A paper instruction card, as the unplugged step hands it out. */
+/** An instruction, as the unplugged step shows it on screen. */
 function PaperCard({ x, y, w, text, tone = EDGE }: { x: number; y: number; w: number; text: string; tone?: string }) {
   const lines = wrap(text, Math.floor((w - 20) / 7.2));
   return (
@@ -36,12 +36,12 @@ function CheckBox({ x, y, label }: { x: number; y: number; label: string }) {
 }
 
 /* ─── paper-instructions (unplugged) ──────────────────────────────────── */
-/** Beat 1: ONLY the first card. The teacher holds card 2 back until beat 2,
+/** Beat 1: ONLY the first instruction. The teacher holds instruction 2 back until beat 2,
  *  so the picture must not show it (contact-sheet review, 2026-10-15). */
 function DrawCardOne() {
   return (
     <D h={210}>
-      <text x={20} y={22} fontSize={10.5} fontWeight="900" fill={MUTED} letterSpacing=".06em">CARD 1 · DRAW FROM IT</text>
+      <text x={20} y={22} fontSize={10.5} fontWeight="900" fill={MUTED} letterSpacing=".06em">INSTRUCTION 1 · PARTNER B DRAWS</text>
       <g style={fx("ld-pop", 0)}><PaperCard x={20} y={34} w={200} text="Draw something." /></g>
       <g style={fx("ld-pop", 0.3)}>
         <rect x={260} y={34} width={220} height={130} rx={6} fill={PAPER} stroke={EDGE} strokeWidth={2} strokeDasharray="6 5" />
@@ -55,15 +55,15 @@ function DrawCardOne() {
 function DrawSomething() {
   return (
     <D h={210}>
-      <text x={20} y={22} fontSize={10.5} fontWeight="900" fill={MUTED} letterSpacing=".06em">TWO CARDS · DRAW FROM EACH</text>
+      <text x={20} y={22} fontSize={10.5} fontWeight="900" fill={MUTED} letterSpacing=".06em">TWO INSTRUCTIONS · DRAW FROM EACH</text>
       <g style={fx("ld-pop", 0)}><PaperCard x={20} y={34} w={200} text="Draw something." /></g>
       <g style={fx("ld-pop", 0.3)}><PaperCard x={260} y={34} w={220} text="Draw a plant with roots and two leaves." tone={BLOCK_PURPLE} /></g>
       <g style={fx("ld-pop", 0.6)}>
-        <text x={260} y={120} fontSize={10.5} fontWeight="900" fill={MUTED} letterSpacing=".06em">TICK YOUR DRAWING</text>
+        <text x={260} y={120} fontSize={10.5} fontWeight="900" fill={MUTED} letterSpacing=".06em">CHECK THE DRAWING</text>
         <CheckBox x={260} y={130} label="roots" />
         <CheckBox x={260} y={156} label="two leaves" />
       </g>
-      <Caption cx={250} y={200} text="which card told you what to draw?" />
+      <Caption cx={250} y={200} text="which instruction told you what to draw?" />
     </D>
   );
 }
@@ -196,7 +196,7 @@ function FairTest() {
 
 /* ─── my-request board intro ──────────────────────────────────────────── */
 function SharpenFlow() {
-  const steps = ["save the task as a new version", "test it in a fresh chat", "judge each check, with a quote", "worse? go back"];
+  const steps = ["save the task as a new card", "test it in a fresh chat", "judge each check, with a quote", "worse? go back"];
   return (
     <D h={210}>
       <g style={fx("ld-pop", 0)}><Buddy x={30} y={30} label="my buddy" /></g>
@@ -206,7 +206,7 @@ function SharpenFlow() {
           <text x={118} y={47 + i * 40} fontSize={13} fontWeight="700" fill={INK}>{`${i + 1}. ${s}`}</text>
         </g>
       ))}
-      <Caption cx={250} y={200} text="a worse version is recorded, never hidden" />
+      <Caption cx={250} y={200} text="a worse card is recorded, never hidden" />
     </D>
   );
 }
@@ -224,12 +224,12 @@ function SharpenEvidence({ projectId }: { projectId?: string }) {
     : !card
     ? ["No Buddy Card saved yet."]
     : [
-        `Your card: version ${card.revision}.`,
+        `Your newest card is card ${card.revision}.`,
         crit.length ? `Its checks: ${crit.map((c) => CRITERION_LABEL[c]?.toLowerCase() ?? c).join("; ")}.` : "No checks saved on it yet.",
         // 8.4a: judged means SAVED on the server (a judgment fact), not this device
         !lab.testedRevision ? "Not tested yet."
-          : state.facts.some((f) => f.id === lab.judgmentFactId && f.kind === "judgment") ? `Tested on version ${lab.testedRevision}; your judgments are saved for your teacher.`
-          : `Tested on version ${lab.testedRevision}; not judged and saved yet.`,
+          : state.facts.some((f) => f.id === lab.judgmentFactId && f.kind === "judgment") ? `Tested on card ${lab.testedRevision}; your judgments are saved for your teacher.`
+          : `Tested on card ${lab.testedRevision}; not judged and saved yet.`,
         "Not counted: this was a simulation preview.",
       ];
   const rows = lines.flatMap((l, li) => wrap(l, 46).map((t) => ({ t, last: li === lines.length - 1 })));
@@ -252,8 +252,8 @@ function PracticeStatusL2({ projectId }: { projectId?: string }) {
   const clDone = cl.clash === "clash" && cl.runs.some((r) => r.correct);
   const rows: [string, string, boolean][] = [
     ["Make a request clear", vcDone ? "Vague or Clear? finished here" : "not done here", vcDone],
-    ["Say what the checks are", crewAnswered ? "Crew Check answered here" : "not done here", crewAnswered],
     ["Fix asks that clash", clDone ? "Two Asks That Clash finished here" : "not done here", clDone],
+    ["Say what the checks are", crewAnswered ? "Questions answered here" : "not done here", crewAnswered],
   ];
   return (
     <D h={34 + rows.length * 56 + 12}>

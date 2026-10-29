@@ -7,6 +7,19 @@
 .vb-l8-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 4px 0 12px; }
 @media (max-width: 760px) { .vb-l8-pair { grid-template-columns: minmax(0, 1fr); } }
 .vb-l8-card, .vb-l8-final { display: grid; gap: 6px; align-content: start; padding: 12px; border-radius: 14px; border: 2px solid #e3dbfb; background: #faf8ff; }
+/* the final summary: two columns, so the title and the whole summary stay in view */
+.vb-l8-final { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+section.vb-stepcard[data-testid="vb-final-card"] { padding: 16px 22px 14px; }
+section.vb-stepcard[data-testid="vb-final-card"] .vb-stepcard-title { margin-bottom: 8px; }
+.vb-l8-col { display: grid; gap: 6px; align-content: start; min-width: 0; }
+.vb-l8-col .vb-l8-h { margin: 6px 0 0; }
+.vb-l8-col .vb-pills { margin: 0; gap: 6px; }
+.vb-l8-col .vb-quote { margin: 0; }
+.vb-l8-col p { margin: 0; }
+.vb-l8-final .vb-notes { margin: 0; }
+.vb-l8-final .vb-notes li { font-size: 13.5px; padding: 3px 9px; }
+.vb-l8-final { padding: 10px 12px; }
+@media (max-width: 760px) { .vb-l8-final { grid-template-columns: minmax(0, 1fr); } }
 .vb-l8-card-name { margin: 0; font-size: 16px; color: #2a2150; }
 .vb-l8-h { margin: 8px 0 2px; font-size: 12px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: #8a7fb0; }
 .vb-l8-notes { max-height: 260px; overflow: auto; }

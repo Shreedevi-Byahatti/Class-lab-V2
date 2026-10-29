@@ -122,8 +122,9 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   const door = await progress();
   check(`${vp} check-three · the door moves on but records no completion or XP`, { done: door.done.includes("check-three"), xp: door.xp - before.xp }, { done: false, xp: 0 });
 
-  await quiz("crew-check");
+  // new order (8.7): the concept slide comes before the quick questions
   await step("make-sense"); await concepts(); await beatsThrough("make-sense");
+  await quiz("crew-check");
 
   // ── 6 · wrong-proof: no giveaway; spot, repair, resubmit
   await step("wrong-proof"); await concepts(); await page.waitForTimeout(900);
@@ -223,7 +224,7 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 2], [1180, 820, true, 3]]) 
   await A.tid("vb-sharpen-wording").fill("Explain first, then ask me one question about roots."); await A.tap(A.tid("lab-band-next"));
   await A.tap(A.tid("vb-sharpen-check-one-question")); await A.tap(A.tid("vb-sharpen-check-on-topic"));
   await A.tap(A.tid("vb-sharpen-save"));
-  await page.waitForFunction(() => document.querySelector('[data-testid="vb-sharpen-revision"]')?.textContent?.includes("version 2"), null, { timeout: 15000 });
+  await page.waitForFunction(() => document.querySelector('[data-testid="vb-sharpen-revision"]')?.textContent?.match(/(version|card) 2/), null, { timeout: 15000 });
 
   await openLesson(page, ORIGIN, L4); await dismissStory(page);
   const B = bind({ page, vp, touch, out: OUT, lessonId: L4, lesson, check });

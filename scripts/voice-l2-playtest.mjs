@@ -100,8 +100,6 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   await reloadTo("vague-vs-clear");
   check(`${vp} vague-vs-clear · after reload every judgment is still there`, await tid("vb-done").isVisible(), true);
 
-  await quiz("crew-check");
-
   // ── 5 · clashing-asks: the handoff shows the clash, not which fix works
   await step("clashing-asks"); await concepts(); await page.waitForTimeout(900);
   const clTeach = await main.innerText();
@@ -134,6 +132,8 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   await reloadTo("clashing-asks");
   check(`${vp} clashing-asks · after reload both tries are still there`, (await tid("vb-clash-history").innerText()).includes("Try 2"), true);
 
+  await quiz("crew-check");
+
   await step("make-sense"); await concepts(); await beatsThrough("make-sense");
 
   // ── 7 · my-request (owned; real routes on staging, simulation)
@@ -144,7 +144,7 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   await tap(tid("vb-sharpen-name-Kiwi")); await tap(tid("vb-sharpen-level-4")); await tap(tid("vb-sharpen-role-new-to-topic"));
   await tap(tid("vb-sharpen-build"));
   await tid("vb-sharpen-revision").waitFor({ timeout: 15000 });
-  check(`${vp} my-request · the first card saves as revision 1`, (await tid("vb-sharpen-revision").innerText()).trim(), "version 1");
+  check(`${vp} my-request · the first card saves as revision 1`, (await tid("vb-sharpen-revision").innerText()).trim(), "card 1");
   check(`${vp} my-request · screen 1 is only the job (3 tiles), no input, no checks`, { jobs: await page.locator('[data-testid^="vb-sharpen-job-"]').count(), input: await tid("vb-sharpen-wording").count(), checks: await page.locator('[data-testid^="vb-sharpen-check-"]').count() }, { jobs: 3, input: 0, checks: 0 });
   await shot("my-1-job");
   await next();
@@ -157,13 +157,13 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   await shot("my-3-checks");
   await tap(tid("vb-sharpen-save"));
   await tid("vb-sharpen-note").waitFor({ timeout: 15000 });
-  check(`${vp} my-request · private details in the wording are refused, nothing saved`, { note: /Leave out private details/.test(await tid("vb-sharpen-note").innerText()), rev: (await tid("vb-sharpen-revision").innerText()).trim() }, { note: true, rev: "version 1" });
+  check(`${vp} my-request · private details in the wording are refused, nothing saved`, { note: /Leave out private details/.test(await tid("vb-sharpen-note").innerText()), rev: (await tid("vb-sharpen-revision").innerText()).trim() }, { note: true, rev: "card 1" });
   await tap(tid("lab-band-back"));
   await tid("vb-sharpen-wording").fill("Ask me one question about roots.");
   await next();
   await tap(tid("vb-sharpen-save"));
-  await page.waitForFunction(() => document.querySelector('[data-testid="vb-sharpen-revision"]')?.textContent?.includes("version 2"), null, { timeout: 15000 });
-  check(`${vp} my-request · the task and checks save as a NEW revision`, (await tid("vb-sharpen-note").innerText()).includes("version 2"), true);
+  await page.waitForFunction(() => document.querySelector('[data-testid="vb-sharpen-revision"]')?.textContent?.includes("card 2"), null, { timeout: 15000 });
+  check(`${vp} my-request · the task and checks save as a NEW revision`, (await tid("vb-sharpen-note").innerText()).includes("card 2"), true);
   await tap(tid("vb-sharpen-save"));
   await page.waitForTimeout(800);
   check(`${vp} my-request · saving it unchanged mints nothing`, /Nothing changed/.test(await tid("vb-sharpen-note").innerText()), true);
@@ -179,7 +179,7 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   await page.unroute("**/api/play/buddy/turn");
   await tap(tid("vb-sharpen-retry"));
   await tid("vb-sharpen-reply").waitFor({ timeout: 20000 });
-  check(`${vp} my-request · the retry's reply is badged SIMULATION with its card version`, { sim: await page.locator('[data-testid="vb-sharpen-reply"] [data-testid="vb-sim"]').count(), rev: /card version 2/.test(await tid("vb-sharpen-reply").innerText()) }, { sim: 1, rev: true });
+  check(`${vp} my-request · the retry's reply is badged SIMULATION with its card version`, { sim: await page.locator('[data-testid="vb-sharpen-reply"] [data-testid="vb-sim"]').count(), rev: /card 2/.test(await tid("vb-sharpen-reply").innerText()) }, { sim: 1, rev: true });
   await shot("my-4-reply");
   await next();
   check(`${vp} my-request · judge screen 1 asks ONE question (3 tiles) about the first check`, { tiles: await page.locator('[data-testid^="vb-sharpen-judge-one-question-"]').count(), other: await page.locator('[data-testid^="vb-sharpen-judge-on-topic-"]').count(), band: await hint() }, { tiles: 3, other: 0, band: "Pick one first ↑" });
@@ -207,8 +207,8 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   check(`${vp} my-request · a missed check is recorded and roll back is offered`, await tid("vb-sharpen-rollback").isVisible(), true);
   await shot("my-request-worse");
   await tap(tid("vb-sharpen-rollback"));
-  await page.waitForFunction(() => document.querySelector('[data-testid="vb-sharpen-revision"]')?.textContent?.includes("version 3"), null, { timeout: 15000 });
-  check(`${vp} my-request · roll back makes a NEW revision with the older job (nothing deleted)`, /Rolled back: version 3 has the same job as version 1/.test(await tid("vb-sharpen-note").innerText()), true);
+  await page.waitForFunction(() => document.querySelector('[data-testid="vb-sharpen-revision"]')?.textContent?.includes("card 3"), null, { timeout: 15000 });
+  check(`${vp} my-request · roll back makes a NEW revision with the older job (nothing deleted)`, /Rolled back: card 3 has the same job as card 1/.test(await tid("vb-sharpen-note").innerText()), true);
   check(`${vp} my-request · the step still does not complete in simulation`, (await progress()).done.includes("my-request"), false);
   // safety on the owned board: a disclosure, then general distress
   await reloadTo("my-request");
@@ -216,7 +216,7 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   await next(); await next();
   await tap(tid("vb-sharpen-check-one-question")); await tap(tid("vb-sharpen-check-on-topic"));
   await tap(tid("vb-sharpen-save"));
-  await page.waitForFunction(() => document.querySelector('[data-testid="vb-sharpen-revision"]')?.textContent?.includes("version 4"), null, { timeout: 15000 });
+  await page.waitForFunction(() => document.querySelector('[data-testid="vb-sharpen-revision"]')?.textContent?.includes("card 4"), null, { timeout: 15000 });
   await next();
   await tid("vb-sharpen-question").fill("Dad hurt me. Why do plants need water?");
   await tap(tid("vb-sharpen-ask"));
@@ -241,7 +241,7 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
     await shot(`recap-${r + 1}`);
     check(`${vp} recap ${r + 1} · no SVG text runs off its canvas`, await svgOverflowIn(page), []);
     if (r === 0) check(`${vp} recap · the payoff painting loads`, await main.locator("img").evaluateAll((xs) => xs.length > 0 && xs.every((x) => x.naturalWidth > 0)), true);
-    if (r === 1) check(`${vp} recap · the evidence reads the saved card (revision 4) and says not counted`, { rev: /version 4/.test(text), notCounted: /Not counted/.test(text) }, { rev: true, notCounted: true });
+    if (r === 1) check(`${vp} recap · the evidence reads the saved card (revision 4) and says not counted`, { rev: /card 4/.test(text), notCounted: /Not counted/.test(text) }, { rev: true, notCounted: true });
     if (r === 2) check(`${vp} recap · practice status reads this device: all three saved, no claim`, { saved: await main.locator('g[data-saved="yes"]').count(), claim: /you did|you can now|today you|well done/i.test(text) }, { saved: 3, claim: false });
     if (r === 3) check(`${vp} recap · no line for home from a simulation`, /No line for home yet/.test(text), true);
     const next = main.locator("button", { hasText: /^(Next →|Finish →)$/ }).first();

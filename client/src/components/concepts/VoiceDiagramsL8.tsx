@@ -79,6 +79,21 @@ function SawThink() {
   );
 }
 
+/* ─── self-review (look-closely: the new word) ───────────────────────── */
+function SelfReview() {
+  return (
+    <D h={170}>
+      <Label t="A SELF-REVIEW" />
+      <g style={fx("ld-pop", 0)}><Box x={20} y={34} w={206} label="YOU BUILT IT" lines={["your own buddy", "your own work"]} tone={MUTED} /></g>
+      <g style={fx("ld-pop", 0.3)}><Box x={274} y={34} w={206} label="YOU TEST IT" lines={["your own check", "a self-review"]} tone={BLOCK_PURPLE} /></g>
+      <g style={fx("ld-pop", 0.5)}>
+        <path d="M 230 68 L 268 68 M 268 68 l -8 -5 M 268 68 l -8 5" stroke={MUTED} strokeWidth={2.4} strokeLinecap="round" />
+      </g>
+      <Caption cx={250} y={128} text="say it is your own check, not a classmate's test" />
+    </D>
+  );
+}
+
 /* ─── plan (two beats) ────────────────────────────────────────────────── */
 function Plan() {
   return (
@@ -232,7 +247,7 @@ function MyEvidence({ projectId }: { projectId?: string }) {
   const choice = noteOf(state, "design-choice");
   const picked = ((choice?.data as { choices?: string[] } | undefined)?.choices ?? []).map((k) => CHOICE_LABEL[k] ?? k);
   const rows: RecapRow[] = [
-    { head: card ? `Rule card · version ${card.revision}` : "Rule card", detail: !card ? "No Buddy Card saved yet." : on.length ? one(`Rules: ${on.join("; ")}.`) : "No rules switched on yet.", saved: !!card },
+    { head: card ? `Buddy Card · version ${card.revision}` : "Buddy Card", detail: !card ? "No Buddy Card saved yet." : on.length ? one(`Rules: ${on.join("; ")}.`) : "No rules switched on yet.", saved: !!card },
     { head: "One real chat", detail: !obs ? "No test chat saved yet." : ask ? one(`You asked: ${ask}`) : "Chat saved.", saved: !!obs },
     { head: "Self-review (your own test)", detail: !obs ? "No self-review saved yet." : items.length ? one(`You saw: ${items.join(", ")}.`) : "Saved with nothing ticked.", saved: !!obs },
     { head: "My final choice", detail: !choice ? "No choice saved yet." : picked.length ? one(`Choice: ${picked.join(", ")}.`) : "Saved.", saved: !!choice },
@@ -266,6 +281,7 @@ export const VOICE_L8_DIAGRAMS: Record<string, ComponentType<{ projectId?: strin
   "voice-l8-whole-buddy": WholeBuddy,
   "voice-l8-hats": Hats,
   "voice-l8-saw-think": SawThink,
+  "voice-l8-self-review": SelfReview,
   "voice-l8-plan": Plan,
   "voice-l8-learner-test": LearnerTest,
   "voice-l8-feedback": Feedback,

@@ -192,7 +192,7 @@ export function LearnerTest({ lessonId, taskId, report, onAdvance }: BoardProps)
         </section>
       )}
       {state && !card && (
-        <FirstCardPanel prefix="vb-learn" busy={cardSave.busy} onSave={(body) => void cardSave.save(null, body, (rev) => `Saved: card version ${rev}.`)} />
+        <FirstCardPanel prefix="vb-learn" busy={cardSave.busy} onSave={(body) => void cardSave.save(null, body, (rev) => `Saved: card version ${rev}.`, "version")} />
       )}
       {stale && (
         <StepCard title="Your card changed" testId="vb-learn-stale">
@@ -529,7 +529,7 @@ export function FinalBuddy({ lessonId, taskId, report, onAdvance }: BoardProps) 
       }
       if (choice === "change-the-job") fields.jobTemplate = job;
       if (choice === "add-notes") fields.sentenceIds = PLANT_NOTES.map((s) => s.id).filter((id) => noteIds.has(id));
-      const next = await cardSave.save(card.id, { fields, wording }, (rev) => `Saved as card version ${rev}: your final buddy.`);
+      const next = await cardSave.save(card.id, { fields, wording }, (rev) => `Saved as card version ${rev}: your final buddy.`, "version");
       if (!next || next.id === card.id) return;
       target = next;
     }
@@ -667,7 +667,7 @@ export function FinalBuddy({ lessonId, taskId, report, onAdvance }: BoardProps) 
         </section>
       )}
       {state && !card && (
-        <FirstCardPanel prefix="vb-final" busy={cardSave.busy} onSave={(body) => void cardSave.save(null, body, (rev) => `Saved: card version ${rev}.`)} />
+        <FirstCardPanel prefix="vb-final" busy={cardSave.busy} onSave={(body) => void cardSave.save(null, body, (rev) => `Saved: card version ${rev}.`, "version")} />
       )}
       {state && card && (
         <>
@@ -791,13 +791,26 @@ export function FinalBuddy({ lessonId, taskId, report, onAdvance }: BoardProps) 
             </>
           )}
           {finalStage && (
-            <StepCard kicker="Self-review" title="My final buddy" testId="vb-final-card">
+            <StepCard title="My final buddy" testId="vb-final-card">
               <div className="vb-l8-final">
+                <div className="vb-l8-col">
                 <p className="vb-l8-card-name"><b>{String((card.fields as { name?: string }).name ?? "Buddy")}</b> <span className="vb-chip" data-testid="vb-final-card-version">card version {card.revision}</span> <span className="vb-chip is-self">self-review</span></p>
                 <div className="vb-pills" data-testid="vb-final-card-rules">
                   {finalRules.length === 0 ? <span className="vb-pill">No rules are on</span> : finalRules.map((r) => <span key={r} className="vb-pill"><b>Rule</b> {RULE_LABEL[r].replace(/\.$/, "")}</span>)}
                 </div>
                 {choiceNote && <p className="vb-quote" data-testid="vb-final-card-choice">My choice: {((choiceNote.data.choices as string[] | undefined) ?? []).map((c) => CHOICE_LABEL[c] ?? c).join(", ")}</p>}
+                <h4 className="vb-l8-h">What I saw as the learner</h4>
+                {observation
+                  ? (
+                    <p data-testid="vb-final-card-observation">
+                      {((observation.data.items as string[] | undefined) ?? []).map((i) => OBSERVATION_LABEL[i] ?? i).join(". ") || "Nothing picked."}
+                      {observation.text && (observation.text as { note?: string }).note ? ` “${(observation.text as { note?: string }).note}”` : ""}
+                      {" "}<span className="hb-hint">Self-review on version {obsRevision ?? "?"}{obsRevision !== undefined && obsRevision !== card.revision ? `, not this version (${card.revision})` : ""}.</span>
+                    </p>
+                  )
+                  : <p className="hb-hint" data-testid="vb-final-card-no-observation">No self-review saved yet. Do Be the Learner first.</p>}
+                </div>
+                <div className="vb-l8-col">
                 <h4 className="vb-l8-h">Its checks on this version</h4>
                 <ul className="vb-notes" data-testid="vb-final-card-runs">
                   {scenarios.map((sc) => {
@@ -810,16 +823,7 @@ export function FinalBuddy({ lessonId, taskId, report, onAdvance }: BoardProps) 
                     );
                   })}
                 </ul>
-                <h4 className="vb-l8-h">What I saw as the learner</h4>
-                {observation
-                  ? (
-                    <p data-testid="vb-final-card-observation">
-                      {((observation.data.items as string[] | undefined) ?? []).map((i) => OBSERVATION_LABEL[i] ?? i).join(". ") || "Nothing picked."}
-                      {observation.text && (observation.text as { note?: string }).note ? ` “${(observation.text as { note?: string }).note}”` : ""}
-                      {" "}<span className="hb-hint">Self-review on version {obsRevision ?? "?"}{obsRevision !== undefined && obsRevision !== card.revision ? `, not this version (${card.revision})` : ""}.</span>
-                    </p>
-                  )
-                  : <p className="hb-hint" data-testid="vb-final-card-no-observation">No self-review saved yet. Do Be the Learner first.</p>}
+                </div>
               </div>
               <Note tone="info">This is your own test, one session. It is a self-review, not proof, and not a classmate's test.</Note>
             </StepCard>

@@ -292,7 +292,7 @@ export function ClashingAsks({ lessonId, taskId, report, onAdvance }: BoardProps
 }
 
 /* ─── 3 · Sharpen My Buddy (owned; the real routes, kept on this device) ───
- * 🎯 the job → ✏️ your words → ✅ two checks (saved as a new version) → 💬 a
+ * 🎯 the job → ✏️ your words → ✅ two checks (saved as a new card) → 💬 a
  * fresh test chat → 🔍 judge each check, one per screen, then why, then save. */
 
 const FRAMES = ["Ask me one question about ", "Give me a hint about ", "Explain "];
@@ -342,12 +342,12 @@ export function SharpenMyBuddy({ lessonId, taskId, report, onAdvance }: BoardPro
     await cardSave.save(card.id, {
       fields: { ...card.fields, jobTemplate: job, criteria },
       wording: { job: wording.trim() ? wording.trim() : null, rules: card.wording?.rules ?? {} },
-    }, (rev) => `Saved as card version ${rev}.`);
+    }, (rev) => `Saved as card ${rev}.`);
   };
   const rollBack = async () => {
     if (!previous || !card) return;
     const back = await cardSave.save(card.id, { fields: { ...previous.fields }, wording: previous.wording ?? { job: null, rules: {} } },
-      (rev) => `Rolled back: version ${rev} has the same job as version ${previous.revision}. Nothing was deleted.`);
+      (rev) => `Rolled back: card ${rev} has the same job as card ${previous.revision}. Nothing was deleted.`);
     if (back) save({ ...lab, rolledBackTo: previous.revision });
   };
 
@@ -448,7 +448,7 @@ export function SharpenMyBuddy({ lessonId, taskId, report, onAdvance }: BoardPro
     : { label: "Next step →", onClick: onAdvance, finish: true });
   useBoardSteps(taskId, state && card && sc ? SHARPEN_STEPS : null, sc ? stepOfScreen(sc) : 0, back ? (i) => setScreen(["job", "words", "checks"][i] ?? "job") : undefined);
 
-  const revision = card ? <div className="vb-pills"><span className="vb-pill" data-testid="vb-sharpen-revision">version {card.revision}</span></div> : null;
+  const revision = card ? <div className="vb-pills"><span className="vb-pill" data-testid="vb-sharpen-revision">card {card.revision}</span></div> : null;
 
   return (
     <BuddyFrame title="Sharpen My Buddy" who="Your own buddy: a clearer task, then a fair test" at={card ? 1 : 0} done={false} onAdvance={onAdvance} taskId={taskId}>
@@ -462,7 +462,7 @@ export function SharpenMyBuddy({ lessonId, taskId, report, onAdvance }: BoardPro
       )}
       {state && !card && (
         <FirstCardPanel prefix="vb-sharpen" busy={cardSave.busy}
-          onSave={(body) => void cardSave.save(null, body, (rev) => `Saved: card version ${rev}. Now sharpen its task.`)} />
+          onSave={(body) => void cardSave.save(null, body, (rev) => `Saved: card ${rev}. Now sharpen its task.`)} />
       )}
       {state && card && sc !== null && (
         <>
@@ -491,7 +491,7 @@ export function SharpenMyBuddy({ lessonId, taskId, report, onAdvance }: BoardPro
               {/* the board's one activity here: saving the new version */}
               <div className="vb-step-actions">
                 <button type="button" className="hb-btn is-primary vb-primary" disabled={!job || criteria.length !== 2 || cardSave.busy} onClick={() => void saveTask()} data-testid="vb-sharpen-save">
-                  {cardSave.busy ? "Saving…" : "Save as a new version"}
+                  {cardSave.busy ? "Saving…" : "Save as a new card"}
                 </button>
               </div>
               {cardSave.note && <div data-testid="vb-sharpen-note"><Note tone={cardSave.note.tone}>{cardSave.note.text}</Note></div>}
@@ -504,17 +504,17 @@ export function SharpenMyBuddy({ lessonId, taskId, report, onAdvance }: BoardPro
             </StepCard>
           )}
           {sc === "test" && !stopped && (
-            <StepCard kicker={`Fresh chat · version ${card.revision}`} title="What will the learner say?" testId="vb-sharpen-test">
+            <StepCard kicker={`Fresh chat · card ${card.revision}`} title="What will the learner say?" testId="vb-sharpen-test">
               <AnswerPills items={[{ k: "Checks", v: savedCriteria.map((c) => CRITERION_LABEL[c].toLowerCase()).join(" · ") }]} />
               {replyText && !rewriting && learnerTurn ? (
                 <div className="vb-run" data-testid="vb-sharpen-run">
                   <Bubble who="learner">{learnerTurn.textRemoved ? <em>(text removed)</em> : learnerTurn.text}</Bubble>
-                  <Bubble who="buddy" badge={<><SimBadge /><span className="vb-chip">card version {card.revision}</span></>} testId="vb-sharpen-reply">{replyText}</Bubble>
+                  <Bubble who="buddy" badge={<><SimBadge /><span className="vb-chip">card {card.revision}</span></>} testId="vb-sharpen-reply">{replyText}</Bubble>
                   <button type="button" className="vb-pill-undo" onClick={() => setRewriting(true)} data-testid="vb-sharpen-rewrite">Write a different request</button>
                 </div>
               ) : (
                 <>
-                  <p className="hb-hint">Write the learner's request your way. It goes to version {card.revision}, in a new conversation.</p>
+                  <p className="hb-hint">Write the learner's request your way. It goes to card {card.revision}, in a new conversation.</p>
                   <div className="hb-row vb-wrap">{FRAMES.map((f) => <button key={f} type="button" className="vb-frame" onClick={() => setMessage(f)} data-testid="vb-sharpen-frame">{f}…</button>)}</div>
                   <label className="vb-field">
                     <span>The learner's request ({message.length}/{CAPS.question})</span>
@@ -570,7 +570,7 @@ export function SharpenMyBuddy({ lessonId, taskId, report, onAdvance }: BoardPro
           )}
           {sc === "saved" && (
             <StepCard kicker="Saved" title="Your test is saved" testId="vb-sharpen-saved">
-              <div data-testid="vb-sharpen-judgments-saved"><Note tone="ok">Saved for your teacher: your judgments of version {card.revision}.</Note></div>
+              <div data-testid="vb-sharpen-judgments-saved"><Note tone="ok">Saved for your teacher: your judgments of card {card.revision}.</Note></div>
               <AnswerPills testId="vb-sharpen-judgments-list" items={[
                 ...savedCriteria.map((c) => ({ k: CRITERION_LABEL[c], v: `${VERDICT_WORDS[judgments[c]?.verdict ?? ""] ?? ""}${judgments[c]?.verdict === "met" && judgments[c]?.quote !== undefined ? `: “${sentencesOf(replyText ?? "")[judgments[c]!.quote!] ?? ""}”` : ""}` })),
                 ...(reason ? [{ k: "Why", v: REVISION_REASON_LABEL[reason as (typeof REVISION_REASONS)[number]]?.toLowerCase() ?? reason }] : []),
@@ -578,8 +578,8 @@ export function SharpenMyBuddy({ lessonId, taskId, report, onAdvance }: BoardPro
               {/* "recorded, not hidden" is only true once it is saved */}
               {worse && previous && (
                 <div data-testid="vb-sharpen-worse">
-                  <Note tone="warn">This version missed a check. That is recorded, not hidden. You can go back to version {previous.revision} (a new version with its job; nothing is deleted), or change the task and test again.</Note>
-                  <button type="button" className="hb-btn" disabled={cardSave.busy} onClick={() => void rollBack()} data-testid="vb-sharpen-rollback">Go back to version {previous.revision}</button>
+                  <Note tone="warn">This card missed a check. That is recorded, not hidden. You can go back to card {previous.revision}, your old card (it is saved as a new card; nothing is deleted), or change the task and test again.</Note>
+                  <button type="button" className="hb-btn" disabled={cardSave.busy} onClick={() => void rollBack()} data-testid="vb-sharpen-rollback">Go back to card {previous.revision}</button>
                 </div>
               )}
               {cardSave.note && <div data-testid="vb-sharpen-note"><Note tone={cardSave.note.tone}>{cardSave.note.text}</Note></div>}

@@ -14,7 +14,7 @@
   "thumbnail": "/tiny/voice/voice-l8-hat.jpg",
   "outcomes": {
     "skills": [
-      "Test your buddy as a new learner, labelled as your own self-review",
+      "Test your buddy as a new learner, labeled as your own self-review",
       "Tell an observation from an interpretation",
       "Match a buddy version to its test",
       "Choose a final change from evidence, or keep it with a reason"
@@ -36,10 +36,10 @@
       "conceptIds": [
         "version-control-intuition"
       ],
-      "instructions": "Get ready to test your buddy the way a new learner would, and learn the difference between what you see and what you think it means.",
+      "instructions": "Learn what a self-review is, and how to tell what you saw from what you think.",
       "stageType": "teach",
       "teacherKey": {
-        "teaches": "Test as a new learner, not as the builder; tell an observation apart from an interpretation."
+        "teaches": "Test as a new learner, not as the builder; tell an observation apart from an interpretation; your own test is a self-review (the new word)."
       },
       "theory": {
         "title": "Wear the Learner's Hat",
@@ -74,7 +74,7 @@
           {
             "type": "concept",
             "say": "An observation is what you saw: 'It asked me one question, then waited.' An interpretation is what you think it means: 'It is a smart buddy.' Write observations.",
-            "teacherNote": "This distinction is assessed in the Crew Check.",
+            "teacherNote": "This distinction is assessed in the first quiz.",
             "explainer": {
               "term": "Saw vs think 👀",
               "text": "Write what you saw.",
@@ -82,6 +82,19 @@
                 "Not what you think it means."
               ],
               "diagram": "voice-l8-saw-think"
+            }
+          },
+          {
+            "type": "concept",
+            "say": "When you test your own buddy, it is a self-review. You check your own work. Say it is your own check, not a classmate's.",
+            "teacherNote": "New word: self-review. It labels the child's own test so it is never taken for a classmate's test.",
+            "explainer": {
+              "term": "A self-review 🪞",
+              "text": "Your own check of your own buddy.",
+              "points": [
+                "Not a classmate's test."
+              ],
+              "diagram": "voice-l8-self-review"
             }
           }
         ]
@@ -96,11 +109,11 @@
       "conceptIds": [
         "version-control-intuition"
       ],
-      "instructions": "On paper, write the question you will ask as a new learner, and what each of your rules should make a good reply do.",
+      "instructions": "On your own, write the question you will ask as a new learner.",
       "stageType": "teach",
-      "teacherNote": "Solo, on paper: the planned question (as a new learner) and, for each rule on the card, what a good reply should do. Debrief: a plan is a prediction, not a result. The plan is entered on the board before the chat starts.",
+      "teacherNote": "Solo, on plain paper or a whiteboard (nothing to print): the planned question (as a new learner) and, for each rule on the card, what a good reply should do. The plan is entered on the board before the chat starts. Debrief, one question: what is a plan, and what is it not? Key: a plan is a prediction of what should happen; it is not a result, because the test shows what really happens.",
       "teacherKey": {
-        "teaches": "Plan the question and the expected behaviour before the test; a plan is a prediction, not a result."
+        "teaches": "Plan the question and the expected behavior before the test; a plan is a prediction, not a result."
       },
       "theory": {
         "title": "Plan the Learner Test",
@@ -108,8 +121,8 @@
         "beats": [
           {
             "type": "unplugged",
-            "say": "Write the question you will ask as a new learner. Then, for each of your rules, write what a good reply should do.",
-            "teacherNote": "One question, and one line per rule that is on.",
+            "say": "On plain paper, write the question you will ask as a new learner. Then, for each of your rules, write what a good reply should do.",
+            "teacherNote": "Solo. One question, and one line per rule that is on. Plain paper or a whiteboard: nothing to print.",
             "explainer": {
               "term": "My test plan 📝",
               "text": "My question, and what should happen.",
@@ -131,6 +144,19 @@
               ],
               "diagram": "voice-l8-plan"
             }
+          },
+          {
+            "type": "unplugged",
+            "say": "Talk together: what is a plan, and what is it not?",
+            "teacherNote": "Key: a plan is a prediction of what should happen. It is not a result: the test shows what really happens.",
+            "explainer": {
+              "term": "Plan, not result 🔮",
+              "text": "A guess before the test.",
+              "points": [
+                "The test shows what happens."
+              ],
+              "diagram": "voice-l8-plan"
+            }
           }
         ]
       }
@@ -144,18 +170,18 @@
       "conceptIds": [
         "version-control-intuition"
       ],
-      "instructions": "Enter your plan, then chat with your buddy as a new learner, and record what you saw. This is your own test, a self-review.",
+      "instructions": "Plan your question, chat as a new learner, then pick what you saw.",
       "stageType": "trainer",
-      "success": "Your plan is saved before the chat, you chatted as a new learner, and your observation is saved, labelled self-review. In this preview it never counts as done.",
-      "intendedSolution": "Enter the planned question and the expected behaviour per rule, chat as a new learner from the task, then pick what you saw and add a short note.",
+      "success": "Your plan is saved before the chat, you chatted as a new learner, and your observation is saved, labeled self-review. In this preview it never counts as done.",
+      "intendedSolution": "Enter the planned question and the expected behavior per rule, chat as a new learner from the task, then pick what you saw and add a short note.",
       "commonError": "Asking as the builder who already knows the answer, or writing an interpretation ('it is smart') instead of an observation.",
       "hints": [
         "Ask what a new learner would ask.",
         "Write what you saw, not what you think it means."
       ],
-      "teacherNote": "The plan is saved before the chat (with the time). The chat is a fresh conversation with the child's own buddy. The observation is fixed choices plus an optional short note, always labelled self-review: a classmate's test is never claimed. If the service is down, the draft is kept and the step stays pending.",
+      "teacherNote": "The plan is saved before the chat (with the time). The chat is a fresh conversation with the child's own buddy. The observation is fixed choices plus an optional short note, always labeled self-review: a classmate's test is never claimed. If the service is down, the draft is kept and the step stays pending.",
       "teacherKey": {
-        "teaches": "Plan first, test as a new learner, and record observations, labelled as your own self-review."
+        "teaches": "Plan first, test as a new learner, and record observations, labeled as your own self-review."
       },
       "difficulty": "medium",
       "stageConfig": {
@@ -183,7 +209,7 @@
     },
     {
       "id": "crew-check",
-      "title": "Crew Check",
+      "title": "Saw It or Think It?",
       "stepType": "checkpoint",
       "estimatedMinutes": 3,
       "track": "core",
@@ -196,7 +222,7 @@
         "teaches": "An observation is what you saw; ask as a new learner; one good test shows it helped once."
       },
       "theory": {
-        "title": "Crew Check",
+        "title": "Saw It or Think It?",
         "body": "Three quick questions.",
         "beats": [
           {
@@ -204,7 +230,7 @@
             "caption": "Which one is an observation from your test?",
             "concept": "version-control-intuition",
             "level": "recognize",
-            "objective": "Q1. Key: It asked me one question, then waited.",
+            "objective": "Q1. Key: It asked me one question, then waited",
             "options": [
               {
                 "label": "It is a really smart buddy",
@@ -217,36 +243,36 @@
                 "misconception": "inference"
               },
               {
-                "label": "It asked me one question, then waited",
-                "feedback": "Yes. That is something you saw happen.",
-                "correct": true
-              },
-              {
                 "label": "It knew exactly how I was feeling the whole time",
                 "feedback": "You can't see what it knew.",
                 "misconception": "mind-reading"
+              },
+              {
+                "label": "It asked me one question, then waited",
+                "feedback": "Yes. That is something you saw happen.",
+                "correct": true
               }
             ],
             "reveal": "It asked me one question, then waited.",
             "say": "Which one is an observation from your test?",
-            "teacherNote": "Key: It asked me one question, then waited."
+            "teacherNote": "Key: It asked me one question, then waited"
           },
           {
             "type": "question",
             "caption": "Testing as the learner, should you use what you know as the builder?",
             "concept": "version-control-intuition",
             "level": "recognize",
-            "objective": "Q2. Key: No, ask as a new learner would.",
+            "objective": "Q2. Key: No, ask as a new learner would",
             "options": [
-              {
-                "label": "Yes, ask the hardest questions you know",
-                "feedback": "A new learner doesn't know the hard ones yet.",
-                "misconception": "wrong-role"
-              },
               {
                 "label": "No, ask as a new learner would",
                 "feedback": "Right. Test it the way a learner meets it.",
                 "correct": true
+              },
+              {
+                "label": "Yes, ask the hardest questions you know",
+                "feedback": "A new learner doesn't know the hard ones yet.",
+                "misconception": "wrong-role"
               },
               {
                 "label": "Yes, so the test goes faster",
@@ -261,14 +287,14 @@
             ],
             "reveal": "No, ask as a new learner would.",
             "say": "Testing as the learner, should you use what you know as the builder?",
-            "teacherNote": "Key: No, ask as a new learner would."
+            "teacherNote": "Key: No, ask as a new learner would"
           },
           {
             "type": "question",
             "caption": "Your learner test went well. What can you say?",
             "concept": "version-control-intuition",
             "level": "recognize",
-            "objective": "Q3. Key: It helped in this one try.",
+            "objective": "Q3. Key: It helped in this one try",
             "options": [
               {
                 "label": "It will help every classmate learn",
@@ -276,14 +302,14 @@
                 "misconception": "overgeneralise"
               },
               {
-                "label": "It is the best buddy in the class",
-                "feedback": "You only tested this one buddy.",
-                "misconception": "comparison"
-              },
-              {
                 "label": "It helped in this one try",
                 "feedback": "Right. That is what your test shows.",
                 "correct": true
+              },
+              {
+                "label": "It is the best buddy in the class",
+                "feedback": "You only tested this one buddy.",
+                "misconception": "comparison"
               },
               {
                 "label": "It never needs to be checked again",
@@ -293,7 +319,7 @@
             ],
             "reveal": "It helped in this one try.",
             "say": "Your learner test went well. What can you say?",
-            "teacherNote": "Key: It helped in this one try."
+            "teacherNote": "Key: It helped in this one try"
           }
         ]
       }
@@ -367,7 +393,7 @@
       "conceptIds": [
         "version-control-intuition"
       ],
-      "instructions": "A practice screen shows one buddy version but a test report from another. Spot the mismatch and fix it.",
+      "instructions": "Find why the screen and its test report do not match, then fix it.",
       "stageType": "trainer",
       "success": "You spotted that the report was made on a different version and fixed the screen so the buddy and its test match.",
       "intendedSolution": "The screen shows version 2, but the report was made on version 3. Show version 3 with its report, or test version 2 again (that branch waits for a recorded reply).",
@@ -413,7 +439,7 @@
       "conceptIds": [
         "version-control-intuition"
       ],
-      "instructions": "Choose one change your test points to, or keep your buddy and say why. If you change it, test the new version again. Then save your final buddy.",
+      "instructions": "Choose one change your test points to, or keep your buddy, then check it again.",
       "stageType": "trainer",
       "success": "Your choice is saved with its reason, any change is tested on the new version, and your final buddy is linked to its tests and your self-review. In this preview it never counts as done.",
       "intendedSolution": "Pick keep-it, change-a-rule, add notes, or change the job, with a reason from the test; if it changed, save the new version and run the three tests plus one fresh test on it.",
@@ -452,7 +478,7 @@
     },
     {
       "id": "big-check",
-      "title": "Ready to Explain",
+      "title": "Final Buddy, Tested",
       "stepType": "checkpoint",
       "estimatedMinutes": 5,
       "track": "core",
@@ -462,50 +488,50 @@
       "instructions": "Answer five questions about your final buddy and your test.",
       "stageType": "teach",
       "teacherKey": {
-        "teaches": "Match the buddy and its test; keeping it can be right; old tests are history; describe a self-review honestly; explain real evidence."
+        "teaches": "A changed buddy needs a new test; keeping it can be right; old tests are history; your own test is a self-review; change from evidence."
       },
       "theory": {
-        "title": "Ready to Explain",
+        "title": "Final Buddy, Tested",
         "body": "Five questions.",
         "beats": [
           {
             "type": "question",
-            "caption": "The buddy on screen is not the one that was tested. What needs fixing?",
+            "caption": "A recipe app's helper got a new rule yesterday. Its test report is from last week. What should you do before trusting it?",
             "concept": "version-control-intuition",
-            "level": "recognize",
-            "objective": "Q4. Key: Match the buddy and its test.",
+            "level": "apply",
+            "objective": "Q4. Key: Test the changed helper again",
             "options": [
               {
-                "label": "Nothing, the two versions are close",
-                "feedback": "Close is not the same version.",
+                "label": "Trust the report, the helper is nearly the same",
+                "feedback": "Nearly the same is not the same version.",
                 "misconception": "drift-is-fine"
               },
               {
-                "label": "Ask the learner to use it differently",
-                "feedback": "The learner isn't the problem here.",
-                "misconception": "blame-the-user"
+                "label": "Rename the helper so it looks new",
+                "feedback": "A new name does not change what was tested.",
+                "misconception": "irrelevant"
               },
               {
-                "label": "Match the buddy and its test",
-                "feedback": "Right. A test belongs to its version.",
+                "label": "Test the changed helper again",
+                "feedback": "Right. A report belongs to the version it ran on.",
                 "correct": true
               },
               {
-                "label": "Rename the buddy so it looks new",
-                "feedback": "A new name doesn't change which was tested.",
-                "misconception": "irrelevant"
+                "label": "Ask the cook to use it differently",
+                "feedback": "The cook is not the problem here.",
+                "misconception": "blame-the-user"
               }
             ],
-            "reveal": "Match the buddy and its test.",
-            "say": "The buddy on screen is not the one that was tested. What needs fixing?",
-            "teacherNote": "Key: Match the buddy and its test."
+            "reveal": "Test the changed helper again.",
+            "say": "A recipe app's helper got a new rule yesterday. Its test report is from last week. What should you do before trusting it?",
+            "teacherNote": "Key: Test the changed helper again"
           },
           {
             "type": "question",
             "caption": "Must you change a buddy that worked well?",
             "concept": "version-control-intuition",
             "level": "recognize",
-            "objective": "Q5. Key: No, keeping it can be right.",
+            "objective": "Q5. Key: No, keeping it can be right",
             "options": [
               {
                 "label": "Yes, always change something each time",
@@ -513,9 +539,9 @@
                 "misconception": "change-is-progress"
               },
               {
-                "label": "No, keeping it can be right",
-                "feedback": "Right. Keep it, and say why.",
-                "correct": true
+                "label": "Yes, or the lesson will not count",
+                "feedback": "Keeping it is a real choice.",
+                "misconception": "completion-myth"
               },
               {
                 "label": "Yes, add more rules just to be safe",
@@ -523,21 +549,21 @@
                 "misconception": "more-is-better"
               },
               {
-                "label": "Yes, or the lesson will not count",
-                "feedback": "Keeping it is a real choice.",
-                "misconception": "completion-myth"
+                "label": "No, keeping it can be right",
+                "feedback": "Right. Keep it, and say why.",
+                "correct": true
               }
             ],
             "reveal": "No, keeping it can be right.",
             "say": "Must you change a buddy that worked well?",
-            "teacherNote": "Key: No, keeping it can be right."
+            "teacherNote": "Key: No, keeping it can be right"
           },
           {
             "type": "question",
             "caption": "What happens to your tests after a rule change?",
             "concept": "version-control-intuition",
             "level": "recognize",
-            "objective": "Q6. Key: Keep them as history and test again.",
+            "objective": "Q6. Key: Keep them as history and test again",
             "options": [
               {
                 "label": "They still count for the new rules",
@@ -545,9 +571,9 @@
                 "misconception": "stale"
               },
               {
-                "label": "Delete them all, since they are old now",
-                "feedback": "Keep them; they show what happened.",
-                "misconception": "lose-history"
+                "label": "Keep them as history and test again",
+                "feedback": "Yes. Keep them, then test the new one.",
+                "correct": true
               },
               {
                 "label": "Copy them over to the new version",
@@ -555,21 +581,21 @@
                 "misconception": "rebinding"
               },
               {
-                "label": "Keep them as history and test again",
-                "feedback": "Yes. Keep them, then test the new one.",
-                "correct": true
+                "label": "Delete them all, since they are old now",
+                "feedback": "Keep them; they show what happened.",
+                "misconception": "lose-history"
               }
             ],
             "reveal": "Keep them as history and test again.",
             "say": "What happens to your tests after a rule change?",
-            "teacherNote": "Key: Keep them as history and test again."
+            "teacherNote": "Key: Keep them as history and test again"
           },
           {
             "type": "question",
             "caption": "You tested your buddy by playing the learner yourself. How do you describe it?",
             "concept": "version-control-intuition",
             "level": "recognize",
-            "objective": "Q7. Key: As my own check, not a classmate's.",
+            "objective": "Q7. Key: As my own self-review, not a classmate's",
             "options": [
               {
                 "label": "As a classmate's test, since it went well",
@@ -577,14 +603,14 @@
                 "misconception": "fabricate"
               },
               {
-                "label": "As my own check, not a classmate's",
-                "feedback": "Right. It is your own self-review.",
-                "correct": true
-              },
-              {
                 "label": "Leave it out of the report entirely",
                 "feedback": "Your test belongs in the report.",
                 "misconception": "omit"
+              },
+              {
+                "label": "As my own self-review, not a classmate's",
+                "feedback": "Right. It is your own self-review.",
+                "correct": true
               },
               {
                 "label": "As the teacher's review of the buddy",
@@ -592,48 +618,48 @@
                 "misconception": "misattribute"
               }
             ],
-            "reveal": "As my own check, not a classmate's.",
+            "reveal": "As my own self-review, not a classmate's.",
             "say": "You tested your buddy by playing the learner yourself. How do you describe it?",
-            "teacherNote": "Key: As my own check, not a classmate's."
+            "teacherNote": "Key: As my own self-review, not a classmate's"
           },
           {
             "type": "question",
-            "caption": "What can you explain to a parent from your screen?",
+            "caption": "Your test showed your buddy gave the answer too fast. Which change points to that?",
             "concept": "version-control-intuition",
             "level": "recognize",
-            "objective": "Q8. Key: My rules, a real chat, and what my test showed.",
+            "objective": "Q8. Key: Add a rule to give hints, not the answer",
             "options": [
               {
-                "label": "A perfect score, since a score is proof",
-                "feedback": "There is no score that proves it.",
-                "misconception": "no-such-thing"
-              },
-              {
-                "label": "My login details so they can try it",
-                "feedback": "Never share your login details.",
-                "misconception": "secret"
-              },
-              {
-                "label": "My rules, a real chat, and what my test showed",
-                "feedback": "Yes. That is real evidence you can explain.",
+                "label": "Add a rule to give hints, not the answer",
+                "feedback": "Yes. The change follows what you saw.",
                 "correct": true
               },
               {
-                "label": "Nothing at all, since the screen explains itself",
-                "feedback": "You can explain your evidence.",
+                "label": "Add five more notes about a different topic",
+                "feedback": "That change has nothing to do with what you saw.",
+                "misconception": "unrelated"
+              },
+              {
+                "label": "Change the buddy's name to something shorter",
+                "feedback": "A name does not change how it answers.",
+                "misconception": "irrelevant"
+              },
+              {
+                "label": "Pick a new job for it without a reason",
+                "feedback": "A change needs a reason from your test.",
                 "misconception": "no-evidence"
               }
             ],
-            "reveal": "My rules, a real chat, and what my test showed.",
-            "say": "What can you explain to a parent from your screen?",
-            "teacherNote": "Key: My rules, a real chat, and what my test showed."
+            "reveal": "Add a rule to give hints, not the answer.",
+            "say": "Your test showed your buddy gave the answer too fast. Which change points to that?",
+            "teacherNote": "Key: Add a rule to give hints, not the answer"
           }
         ]
       }
     },
     {
       "id": "what-we-learned",
-      "title": "What We Learned",
+      "title": "My Evidence",
       "stepType": "reflect",
       "estimatedMinutes": 3,
       "track": "core",
@@ -643,7 +669,7 @@
       "instructions": "Look back at your buddy, a real chat, and what your own test showed.",
       "stageType": "teach",
       "theory": {
-        "title": "What We Learned",
+        "title": "My Evidence",
         "body": "Your buddy, tested by you.",
         "beats": [
           {
@@ -657,22 +683,22 @@
           {
             "type": "recap",
             "say": "What did testing your buddy as a new learner show? The picture shows your rule card, one real chat and your self-review, read from your saved buddy.",
-            "teacherNote": "This picture reads the child's buddy from the server. Everything is labelled self-review.",
+            "teacherNote": "This picture reads the child's buddy from the server. Everything is labeled self-review.",
             "explainer": {
               "term": "My evidence 🗂️",
               "text": "Read from your saved buddy.",
               "points": [
-                "Labelled self-review."
+                "Labeled self-review."
               ],
               "diagram": "voice-l8-my-evidence"
             }
           },
           {
             "type": "concept",
-            "say": "This module practises building a buddy, giving it notes and rules, checking its claims, and testing it honestly. The picture shows only what is saved. In a preview, none of it counts.",
+            "say": "This module practices building a buddy, giving it notes and rules, checking its claims, and testing it honestly. The picture shows only what is saved. In a preview, none of it counts.",
             "teacherNote": "A preview reports what is saved and claims nothing. A future test with a classmate may be suggested, never claimed.",
             "explainer": {
-              "term": "What this module practises 🧭",
+              "term": "What this module practices 🧭",
               "text": "Read from this device and your buddy. A preview claims nothing.",
               "diagram": "voice-l8-practice-status"
             }

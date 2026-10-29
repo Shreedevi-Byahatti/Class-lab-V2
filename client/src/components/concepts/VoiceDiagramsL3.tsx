@@ -1,5 +1,5 @@
 /* ── Module 8 L3 "Give It Context" (batch 8.3): the teaching pictures ───────
- * Same rules as L1/L2: a reply drawn here is a labelled example, never a
+ * Same rules as L1/L2: a reply drawn here is a labeled example, never a
  * model's words; private details are shown only as FICTIONAL, blanked cards;
  * no picture gives a board's answer away; the recap READS the child's buddy
  * and this device, and claims nothing in a simulation preview. */
@@ -85,21 +85,48 @@ function PackHandoff() {
   );
 }
 
-/* ─── paper-sort (unplugged) ──────────────────────────────────────────── */
+/* ─── paper-sort (unplugged): nothing to print, the facts are on the screen ── */
+const SORT_FACTS = [
+  "Roots take in water from the soil.",
+  "Leaves use sunlight to make food.",
+  "A stem carries water up to the leaves.",
+  "The cafeteria serves pizza on Friday.",
+  "The soccer team won 3 to 1.",
+  "A volcano can erupt with hot lava.",
+  "Home address: 12 Pine Street.",
+  "Password: purple-tiger-42.",
+];
 function PaperSort() {
-  const piles: [string, string, string][] = [["USEFUL FACT", OPEN_GREEN, "keep"], ["NOT NEEDED", MUTED, "leave out"], ["NEVER SHARE", COVER_RED, "leave out"]];
   return (
-    <D h={200}>
-      <text x={20} y={22} fontSize={10} fontWeight="900" fill={MUTED} letterSpacing=".06em">SORT 8 PAPER CARDS · ALL DETAILS ARE MADE UP</text>
-      {piles.map(([k, c, a], i) => (
-        <g key={k} style={fx("ld-pop", i * 0.2)}>
-          <rect x={20 + i * 156} y={36} width={146} height={110} rx={10} fill={PAPER} stroke={c} strokeWidth={2.2} strokeDasharray={i === 2 ? "0" : "0"} />
-          <text x={93 + i * 156} y={58} textAnchor="middle" fontSize={11} fontWeight="900" fill={c} letterSpacing=".05em">{k}</text>
-          {[0, 1].map((j) => <rect key={j} x={44 + i * 156} y={72 + j * 26} width={98} height={18} rx={4} fill="#fbfaff" stroke={EDGE} strokeWidth={1.4} />)}
-          <TagPill cx={93 + i * 156} y={154} label={a} color={c} />
+    <D h={290}>
+      <text x={20} y={22} fontSize={10} fontWeight="900" fill={MUTED} letterSpacing=".06em">EIGHT FACTS · ALL DETAILS ARE MADE UP</text>
+      {SORT_FACTS.map((t, i) => (
+        <g key={t} style={fx("ld-pop", i * 0.08)}>
+          <rect x={20} y={32 + i * 28} width={460} height={24} rx={6} fill={PAPER} stroke={EDGE} strokeWidth={1.6} />
+          <circle cx={36} cy={44 + i * 28} r={9} fill="#ede9fe" />
+          <text x={36} y={48.5 + i * 28} textAnchor="middle" fontSize={11.5} fontWeight="900" fill={BLOCK_PURPLE}>{i + 1}</text>
+          <text x={54} y={49 + i * 28} fontSize={12} fontWeight="700" fill={INK}>{t}</text>
         </g>
       ))}
-      <Caption cx={250} y={192} text="write a reason for every card you leave out" />
+      <Caption cx={250} y={278} text="read them aloud, then sort them in your group" fs={11.5} />
+    </D>
+  );
+}
+
+/* the three boxes the groups draw on paper or a whiteboard (no facts shown) */
+function PaperBoxes() {
+  const piles: [string, string][] = [["USEFUL", OPEN_GREEN], ["NOT NEEDED", MUTED], ["NEVER SHARE", COVER_RED]];
+  return (
+    <D h={200}>
+      <text x={20} y={22} fontSize={10} fontWeight="900" fill={MUTED} letterSpacing=".06em">DRAW THREE BOXES · WRITE THE NUMBERS IN</text>
+      {piles.map(([k, c], i) => (
+        <g key={k} style={fx("ld-pop", i * 0.2)}>
+          <rect x={20 + i * 156} y={36} width={146} height={110} rx={10} fill={PAPER} stroke={c} strokeWidth={2.2} />
+          <text x={93 + i * 156} y={58} textAnchor="middle" fontSize={11} fontWeight="900" fill={c} letterSpacing=".05em">{k}</text>
+          <text x={93 + i * 156} y={104} textAnchor="middle" fontSize={18} fontWeight="900" fill={MUTED} letterSpacing=".2em">1 · 2 · 3</text>
+        </g>
+      ))}
+      <Caption cx={250} y={176} text="tell your group why for every fact you leave out" />
     </D>
   );
 }
@@ -110,7 +137,7 @@ function ExactVsAdded() {
     <D h={214}>
       <text x={20} y={22} fontSize={10} fontWeight="900" fill={MUTED} letterSpacing=".06em">THE NOTE · AND AN EXAMPLE REPLY</text>
       <g style={fx("ld-pop", 0)}><NoteCard x={20} y={32} w={210} label="OUR NOTE · S2" text="Roots take in water and minerals from the soil." /></g>
-      <g style={fx("ld-pop", 0.35)}><Bub x={250} y={32} w={230} lines={["Roots take in water and", "minerals from the soil, and", "they grow 2 metres deep."]} who="buddy" fs={12} /></g>
+      <g style={fx("ld-pop", 0.35)}><Bub x={250} y={32} w={230} lines={["Roots take in water and", "minerals from the soil, and", "they grow 2 meters deep."]} who="buddy" fs={12} /></g>
       <TagPill cx={300} y={108} label="from the note" color={OPEN_GREEN} />
       <TagPill cx={430} y={108} label="added" color={AMBER} />
       <Caption cx={250} y={160} text="the note's exact words, or something the buddy added?" />
@@ -191,7 +218,7 @@ function NotesEvidence() {
     : !card
     ? ["No Buddy Card saved yet."]
     : [
-        `Your card: version ${card.revision}.`,
+        `Your newest card is card ${card.revision}.`,
         `Its notes: ${(f.sentenceIds ?? []).length} sentences from ${f.packetId ?? "?"} (${f.packetVersion ?? "?"}).`,
         "Not counted: this was a simulation preview.",
       ];
@@ -218,9 +245,9 @@ function PracticeStatusL3({ projectId }: { projectId?: string }) {
   const ioDone = (["covered", "missing"] as const).every((k) => !!io.runs[k]?.refusedActionId || onServer(io.saved?.[k]));
   const cfDone = cf.odd === "S5B" && cf.runs.some((r) => r.choice === "keep-a" && r.correct) && cf.audit === "opposite";
   const rows: [string, string, boolean][] = [
-    ["Pack notes for the job", pack.savedRevision ? `notes saved as version ${pack.savedRevision}` : "not done here", !!pack.savedRevision],
-    ["Tell supplied from added", ioDone ? "both replies marked and saved" : "not done here", ioDone],
-    ["Context, privacy, checks", crewAnswered ? "Crew Check answered here" : "not done here", crewAnswered],
+    ["Pack notes for the job", pack.savedRevision ? `notes saved on card ${pack.savedRevision}` : "not done here", !!pack.savedRevision],
+    ["Tell notes from added", ioDone ? "both replies marked and saved" : "not done here", ioDone],
+    ["Context, privacy, checks", crewAnswered ? "Context Basics answered here" : "not done here", crewAnswered],
     ["Fix notes that disagree", cfDone ? "Two Notes Disagree finished here" : "not done here", cfDone],
   ];
   return (
@@ -243,6 +270,7 @@ export const VOICE_L3_DIAGRAMS: Record<string, ComponentType<{ projectId?: strin
   "voice-l3-help-vs-private": HelpVsPrivate,
   "voice-l3-pack": PackHandoff,
   "voice-l3-paper-sort": PaperSort,
+  "voice-l3-paper-boxes": PaperBoxes,
   "voice-l3-exact-vs-added": ExactVsAdded,
   "voice-l3-notes-not-magic": NotesNotMagic,
   "voice-l3-in-out": InOutHandoff,

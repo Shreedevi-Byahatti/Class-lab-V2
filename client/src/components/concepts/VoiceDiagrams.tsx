@@ -2,7 +2,7 @@
  *
  * Coded SVG in the Blip/Hatch kit, so a child who read Module 7 reads these.
  * Rules for this module (step-by-step.md A1, Part C):
- *   - the Eye (M7's picture sorter) and the Voice (a language model) are two
+ *   - the Eye (M7's picture machine) and the Voice (a words machine) are two
  *     DIFFERENT machines; no picture shows one turning into the other;
  *   - the buddy is a small card avatar, never Hatch;
  *   - a reply drawn here is a sketch of an idea, not a model's words; the
@@ -116,9 +116,9 @@ function NextWordPaper() {
         <circle cx={430} cy={78} r={20} fill="#fde68a" />
         <circle cx={438} cy={72} r={17} fill="#1e293b" />
         {[[372, 60], [392, 108], [455, 128], [372, 132], [410, 50]].map(([x, y], i) => <text key={i} x={x} y={y} fontSize={13} fill="#fef3c7">✦</text>)}
-        <text x={414} y={182} textAnchor="middle" fontSize={11} fontWeight="800" fill={MUTED}>picture card</text>
+        <text x={414} y={182} textAnchor="middle" fontSize={11} fontWeight="800" fill={MUTED}>picture</text>
       </g>
-      <Caption cx={250} y={214} text="write three endings, then circle the ones that match the picture" fs={11} />
+      <Caption cx={250} y={214} text="say three endings, then match them to the picture" fs={11} />
     </D>
   );
 }
@@ -219,7 +219,7 @@ function FluentWrong() {
 /** Step 4 "Sure Isn't Proof": the SAME two notes the board checks
  *  (read from the generated data, so picture and board can never differ),
  *  labelled as what they are: notes Vik found, not buddy replies. The answer
- *  chips are blank: the picture never gives the verdict away. */
+ *  chips are blank: the picture never gives the answer away. */
 function CheckNotes() {
   const notes = SIM_CHECK.claims;
   return (
@@ -407,7 +407,7 @@ function MyBuddyEvidence() {
     : !card
     ? ["No Buddy Card saved yet."]
     : [
-        `Your card: ${f.name ?? "buddy"}, version ${card.revision}.`,
+        `Your card: ${f.name ?? "buddy"} (card ${card.revision}).`,
         `It helps ${f.role ? ROLE_LABEL[f.role] : "a learner"} in Grade ${f.learnerLevel ?? "?"}.`,
         `Its job: ask one question first, then wait.`,
         convs.length ? (() => { const q = turns.filter((t) => t.role === "learner").length; return `One conversation: ${q} question${q === 1 ? "" : "s"}, every reply SIMULATION.`; })() : "No conversation yet.",
@@ -425,7 +425,7 @@ function MyBuddyEvidence() {
   );
 }
 
-/** What this lesson practises, and what THIS DEVICE has saved for each. A
+/** What this lesson practices, and what THIS DEVICE has saved for each. A
  *  preview claims nothing (8.1 contract): no green ticks, no "you did". Each
  *  row reads the saved record (quiz answers, the two prepared boards) and says
  *  "finished here" or "not done here". A child who jumped straight to the
@@ -444,7 +444,7 @@ function PracticeStatus({ projectId }: { projectId?: string }) {
   const chk = readLab<CheckClaimLab>(lid, "check-the-claim", { verdicts: {}, proofs: {}, wrong: [] });
   const checkDone = SIM_CHECK.claims.every((c) => chk.verdicts[c.id] === c.key && (c.evidence.length === 0 || c.evidence.includes(chk.proofs[c.id] ?? "")));
   const rows: [string, string, boolean][] = [
-    ["Tell the Eye from the Voice", crewAnswered ? "Crew Check answered here" : "not done here", crewAnswered],
+    ["Tell the Eye from the Voice", crewAnswered ? "Questions answered here" : "not done here", crewAnswered],
     ["Judge a buddy's job", twoDone ? "Two Ways to Help finished here" : "not done here", twoDone],
     ["Check sure words against the notes", checkDone ? "Sure Isn't Proof finished here" : "not done here", checkDone],
     ["Fix a job, then check it", fixDone ? "Fix the Buddy's Job finished here" : "not done here", fixDone],

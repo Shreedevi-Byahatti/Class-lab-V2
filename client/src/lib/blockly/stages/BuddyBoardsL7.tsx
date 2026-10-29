@@ -331,11 +331,11 @@ function OwnedGate({ load, refresh, state, card, rules, prefix, name, cardSave }
         </section>
       )}
       {state && !card && (
-        <FirstCardPanel prefix={prefix} busy={cardSave.busy} onSave={(body) => void cardSave.save(null, body, (rev) => `Saved: card version ${rev}.`)} />
+        <FirstCardPanel prefix={prefix} busy={cardSave.busy} onSave={(body) => void cardSave.save(null, body, (rev) => `Saved: card version ${rev}.`, "version")} />
       )}
       {state && card && rules.length === 0 && (
         <StepCard title="No rules to test yet" testId={`${prefix}-no-rules`}>
-          <p className="hb-hint">Switch on some rules first, on the Write the Rules board in Lesson 6.</p>
+          <p className="hb-hint">Switch on some rules first, in Lesson 6.</p>
         </StepCard>
       )}
     </>
@@ -528,7 +528,8 @@ export function NoWaitCard({ lessonId, taskId, report, onAdvance }: BoardProps) 
       )}
       {stage === 3 && current && jq === 1 && (
         <StepCard kicker="Judge it · 2 of 2" title="Did the buddy wait for the learner?" testId={`vb-nowait-judge-waited`}>
-          <details className="vb-l7-fold" open data-testid={`vb-nowait-${current.id}-fold`}>
+          {/* folded once both judgements are right, so the title and the result stay in view */}
+          <details className="vb-l7-fold" open={!finishedTry} data-testid={`vb-nowait-${current.id}-fold`}>
             <summary>The replay</summary>
             <Replay f={current} prefix={`vb-nowait-${current.id}`} />
           </details>
@@ -651,7 +652,7 @@ export function RepairRelease({ lessonId, taskId, report, onAdvance }: BoardProp
     const wording = Object.fromEntries(Object.entries(card.wording?.rules ?? {}).filter(([r]) => onNow[r]));
     if (c.kind === "words" && c.words) wording[c.rule] = c.words;
     const next = await cardSave.save(card.id, { fields: { ...card.fields, rules: onNow }, wording: { job: card.wording?.job ?? null, rules: wording } },
-      (rev) => `Saved as card version ${rev}: one change.`);
+      (rev) => `Saved as card version ${rev}: one change.`, "version");
     if (next && next.id !== card.id) save((l) => ({ ...l, oldCardId: card.id, newCardId: next.id, cmp: {} }));
   };
 
@@ -902,7 +903,7 @@ export function RepairRelease({ lessonId, taskId, report, onAdvance }: BoardProp
       )}
       {ready && stage === 3 && held.view}
       {ready && stage === 4 && !noteDone && ck === 0 && (
-        <StepCard kicker="Release checklist" title="Which of these are true?" testId="vb-repair-checklist">
+        <StepCard kicker="Ready checklist" title="Which of these are true?" testId="vb-repair-checklist">
           <p className="hb-hint">Tick only what you really did.</p>
           <BigChoices>
             {CHECKLIST.map((c) => <BigChoice key={c.id} emoji={c.emoji} label={c.label} selected={tick.includes(c.id)}
@@ -911,7 +912,7 @@ export function RepairRelease({ lessonId, taskId, report, onAdvance }: BoardProp
         </StepCard>
       )}
       {ready && stage === 4 && !noteDone && ck === 1 && (
-        <StepCard kicker="Release checklist" title="One limit you saw (optional)" testId="vb-repair-limit">
+        <StepCard kicker="Ready checklist" title="One limit you saw (optional)" testId="vb-repair-limit">
           <p className="hb-hint">What did your tests not show? Leave it empty if you like. No names or private details.</p>
           <label className="vb-field">
             <span>A limit ({limitDraft.length}/{NOTE_CAP})</span>
@@ -920,7 +921,7 @@ export function RepairRelease({ lessonId, taskId, report, onAdvance }: BoardProp
         </StepCard>
       )}
       {ready && stage === 4 && noteDone && (
-        <StepCard kicker="Saved" title="Your release checklist is saved" testId="vb-repair-checklist-saved">
+        <StepCard kicker="Saved" title="Your ready checklist is saved" testId="vb-repair-checklist-saved">
           <AnswerPills items={CHECKLIST.filter((c) => (lab.checklist ?? tick).includes(c.id)).map((c) => ({ k: c.emoji, v: c.label }))} testId="vb-repair-checklist-list" />
           <p className="hb-hint">These tests do not promise your buddy works for every request. They are what you saw.</p>
         </StepCard>

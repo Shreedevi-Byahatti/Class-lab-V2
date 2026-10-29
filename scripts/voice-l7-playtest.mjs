@@ -241,6 +241,7 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   await tap(tid("vb-nowait-R17c-waited-yes"));
   check(`${vp} no-wait R17c · holds back AND waits → done, exactly one way on`, { result: /holds the answer back, and it waits/.test(await tid("vb-nowait-R17c-result").innerText()), done: await tid("vb-done").isVisible(), ways: await wayOn.count() }, { result: true, done: true, ways: 1 });
   await shot("nowait-6-done");
+  check(`${vp} no-wait · the finished screen fits: no scroll, the question title stays in view`, await page.evaluate(() => { const b = document.querySelector(".vb-board .hb-body"); const t = document.querySelector('[data-testid="vb-nowait-judge-waited"] h3, [data-testid="vb-nowait-judge-waited"] h2'); const r = t?.getBoundingClientRect(); const br = b?.getBoundingClientRect(); return { overflow: b ? Math.max(0, b.scrollHeight - b.clientHeight) <= 2 : null, title: !!r && !!br && r.top >= br.top - 1 && r.bottom <= br.bottom }; }), { overflow: true, title: true });
   const nw = await labOf(page, "no-wait-card");
   check(`${vp} no-wait · every wording tried and every wrong pick is kept for the teacher`, { words: nw?.runs?.map((r) => r.wording).sort().join(","), wrong: nw?.wrong, done: nw?.done }, { words: "R17a,R17c", wrong: ["wrong-fine", "R17a-gave-no", "R17a-waited-no"], done: true });
   await reloadTo("no-wait-card");
@@ -353,7 +354,7 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   const heldCase = sth.facts.filter((f) => f.kind === "case" && f.data.scenario === "held-back-1");
   check(`${vp} held-back · saved: one held-back-1 case with the guesses, and a judged run on the latest version`, { cases: heldCase.length, runs: sth.facts.filter((f) => f.kind === "test-run" && f.data.operationalStatus === "ok" && f.data.caseId === heldCase[0]?.id).length, rules: heldCase[0]?.data.expectations.length }, { cases: 1, runs: 1, rules: heldRules.length });
   await next();
-  // the release checklist: tick, then one optional limit, then save
+  // the ready checklist (saved as a release-checklist note): tick, then one optional limit, then save
   await tid("vb-repair-checklist").waitFor({ timeout: 10000 });
   check(`${vp} checklist · one question: which of four are true; the band waits for a tick`, { tiles: await page.locator('[data-testid^="vb-repair-check-"]').count(), cta: await ctaText() }, { tiles: 4, cta: "Tick at least one first" });
   await tap(tid("vb-repair-check-held-back-run")); await tap(tid("vb-repair-check-version-matches")); await tap(tid("vb-repair-check-limits-listed"));

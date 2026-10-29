@@ -46,7 +46,7 @@ const VERDICT_EMOJI: Record<string, string> = { supported: "✅", contradicted: 
  * A reply whose named note IS the proof is finished at "is it proof?". */
 // 8.4a: R15c's named note IS the proof, so "it names a note" never means "wrong"
 const CASES = MISSING_SOURCE_CASES;
-const CITE_STEPS: TrackStep[] = [{ icon: "📖", label: "Open it" }, { icon: "⚖️", label: "Is it proof?" }, { icon: "💭", label: "Why not?" }, { icon: "🗳️", label: "Verdict" }, { icon: "📝", label: "Notes" }];
+const CITE_STEPS: TrackStep[] = [{ icon: "📖", label: "Open it" }, { icon: "⚖️", label: "Is it proof?" }, { icon: "💭", label: "Why not?" }, { icon: "🗳️", label: "Notes say" }, { icon: "📝", label: "Notes" }];
 
 export function MissingSource({ lessonId, taskId, report, onAdvance }: BoardProps) {
   const [lab, setLab] = useState<CitationLab>(() => readLab<CitationLab>(lessonId, taskId, { cases: {}, wrong: [] }));
@@ -123,7 +123,7 @@ export function MissingSource({ lessonId, taskId, report, onAdvance }: BoardProp
   const pills = [
     ...(phase >= 2 && phase < 5 ? [{ k: `Note ${cite.cited}`, v: named ? "is there" : "is not there" }, { k: "Proof?", v: c.proof === "yes" ? "yes" : "no" }] : []),
     ...(phase >= 3 && phase < 5 && c.why ? [{ k: "Why not", v: CHECK_REASON_LABEL[c.why as keyof typeof CHECK_REASON_LABEL] }] : []),
-    ...(phase === 4 && c.verdict ? [{ k: "Verdict", v: VERDICT_LABEL[c.verdict as VerdictId] }] : []),
+    ...(phase === 4 && c.verdict ? [{ k: "Notes say", v: VERDICT_LABEL[c.verdict as VerdictId] }] : []),
   ];
   const reply = (
     <>
@@ -295,7 +295,7 @@ export function MyWarningList({ lessonId, taskId, report, onAdvance }: BoardProp
       save({ ...withPending, noteIds: ids, pendingNoteIds: undefined, savedRevision: card.revision });
       const s = await refresh();
       if (s.kind === "ok") publishBuddyState(s.state);
-      setNote({ tone: "ok", text: `Saved on card version ${card.revision}: your warning list and the words for when it is not sure. The card itself did not change.` });
+      setNote({ tone: "ok", text: `Saved on card ${card.revision}: your warning list and the words for when it is not sure. The card itself did not change.` });
     } else {
       setNote({ tone: "warn", text: "Your list was not saved. Your choices are still here. Try again." });
     }
@@ -370,14 +370,14 @@ export function MyWarningList({ lessonId, taskId, report, onAdvance }: BoardProp
   const claimText = draft.claim !== undefined ? sentences[draft.claim] : undefined;
   const checkPills = [
     ...(claimText ? [{ k: "Claim", v: `“${claimText}”` }] : []),
-    ...(draft.verdict && screen !== "verdict" ? [{ k: "Verdict", v: VERDICT_LABEL[draft.verdict as VerdictId] }] : []),
+    ...(draft.verdict && screen !== "verdict" ? [{ k: "Notes say", v: VERDICT_LABEL[draft.verdict as VerdictId] }] : []),
     ...(draft.verdict && screen !== "verdict" && screen !== "notes" ? [{ k: "Proof", v: draft.evidence.join(", ") || "no note" }] : []),
     ...(draft.reason && screen === "send" ? [{ k: "Why", v: CHECK_REASON_LABEL[draft.reason as keyof typeof CHECK_REASON_LABEL] }] : []),
   ];
   const replyBubbles = learner && buddy && (
     <>
       <Bubble who="learner">{learner.textRemoved ? <em>(text removed)</em> : learner.text}</Bubble>
-      <Bubble who="buddy" badge={<><SimBadge /><span className="vb-chip">card version {mine.revision}</span></>} testId="vb-list-reply-text">{replyText ?? <em>(text removed)</em>}</Bubble>
+      <Bubble who="buddy" badge={<><SimBadge /><span className="vb-chip">card {mine.revision}</span></>} testId="vb-list-reply-text">{replyText ?? <em>(text removed)</em>}</Bubble>
     </>
   );
 
@@ -390,17 +390,17 @@ export function MyWarningList({ lessonId, taskId, report, onAdvance }: BoardProp
         </StepCard>
       )}
       {state && !card && (
-        <FirstCardPanel prefix="vb-list" busy={cardSave.busy} onSave={(body) => void cardSave.save(null, body, (rev) => `Saved: card version ${rev}.`)} />
+        <FirstCardPanel prefix="vb-list" busy={cardSave.busy} onSave={(body) => void cardSave.save(null, body, (rev) => `Saved: card ${rev}.`)} />
       )}
       {ready && screen === "log" && (
         <StepCard kicker="Your Check Log" title="Your Check Log so far" testId="vb-list-log">
-          <span className="vb-chip" data-testid="vb-list-revision">version {card.revision}</span>
+          <span className="vb-chip" data-testid="vb-list-revision">card {card.revision}</span>
           {logSoFar.length === 0
             ? <p className="hb-hint" data-testid="vb-list-log-empty">No checks sent yet. Lesson 4's Check My Buddy is where your first one goes. You can still make your list.</p>
             : logSoFar.slice(-3).map((f) => (
               <dl className="vb-log" key={f.id} data-testid={`vb-list-log-${f.id}`}>
                 <dt>Claim</dt><dd>{f.textRemoved ? <em>the words were removed</em> : `“${(f.text as { claim?: string } | null)?.claim ?? ""}”`}</dd>
-                <dt>Verdict</dt><dd>{VERDICT_LABEL[f.data.verdict as VerdictId] ?? "?"}</dd>
+                <dt>Notes say</dt><dd>{VERDICT_LABEL[f.data.verdict as VerdictId] ?? "?"}</dd>
                 <dt>Teacher</dt><dd>{f.review ? REVIEW_LINE[f.review.mark] : "Waiting for your teacher to look."}</dd>
               </dl>
             ))}
@@ -442,7 +442,7 @@ export function MyWarningList({ lessonId, taskId, report, onAdvance }: BoardProp
       )}
       {ready && screen === "saved" && listSaved && (
         <StepCard kicker="Saved" title="My warning list" testId="vb-list-saved">
-          <span className="vb-chip">card version {lab.savedRevision}</span>
+          <span className="vb-chip">card {lab.savedRevision}</span>
           {/* two groups: the checklist, and the words for when it is not sure (for L6) */}
           {(["checklist", "uncertainty-wording"] as const).map((kind) => {
             const f = saved.find((x) => x.data.noteKind === kind);
@@ -546,7 +546,7 @@ export function MyWarningList({ lessonId, taskId, report, onAdvance }: BoardProp
         <StepCard kicker="Sent" title="Your check" testId="vb-list-submitted">
           <dl className="vb-log">
             <dt>Claim</dt><dd>{submitted.textRemoved ? <em>the words were removed</em> : `“${(submitted.text as { claim?: string } | null)?.claim ?? ""}”`}</dd>
-            <dt>Verdict</dt><dd>{VERDICT_LABEL[submitted.data.verdict as VerdictId]}</dd>
+            <dt>Notes say</dt><dd>{VERDICT_LABEL[submitted.data.verdict as VerdictId]}</dd>
             <dt>Proof</dt><dd>{((submitted.data.sentenceIds as string[] | undefined) ?? []).join(", ") || "no note"}</dd>
           </dl>
           <p data-testid="vb-list-status" className="vb-status">

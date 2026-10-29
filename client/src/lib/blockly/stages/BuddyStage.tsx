@@ -436,8 +436,8 @@ function MyBuddy({ lessonId, taskId, report, onAdvance }: BoardProps) {
     const body = r.body as { status?: string; card?: ServerCard; message?: string; code?: string } | null;
     if ((r.status === 201 || r.status === 200) && body?.card) {
       setCardMsg(body.status === "unchanged"
-        ? { tone: "info", text: `Nothing changed, so no new version. Your card is still version ${body.card.revision}.` }
-        : { tone: "ok", text: `Saved: card version ${body.card.revision}.` });
+        ? { tone: "info", text: `Nothing changed, so nothing new was saved. Your card is still card ${body.card.revision}.` }
+        : { tone: "ok", text: `Saved: card ${body.card.revision}.` });
       await refresh();
     } else if (r.status === 422 && body?.message) setCardMsg({ tone: "warn", text: body.message });
     else if (r.status === 503 || r.status === 0) setCardMsg({ tone: "warn", text: "The buddy can't save right now. Your choices are still here. Try again.", retry: true });
@@ -541,7 +541,7 @@ function MyBuddy({ lessonId, taskId, report, onAdvance }: BoardProps) {
           )}
           {screen === 3 && (
             <StepCard kicker="My Buddy Card" title="Save your card" testId="vb-my-card">
-              {card && <p className="hb-hint"><span className="vb-chip" data-testid="vb-my-revision">version {card.revision}</span></p>}
+              {card && <p className="hb-hint"><span className="vb-chip" data-testid="vb-my-revision">card {card.revision}</span></p>}
               <p className="vb-job"><span>🌱</span> {packet.title} ({packet.version})</p>
               <p className="vb-job"><span>Job:</span> {JOB_LABEL["ask-first"]}</p>
               <label className="vb-field">
@@ -558,7 +558,7 @@ function MyBuddy({ lessonId, taskId, report, onAdvance }: BoardProps) {
             <>
               <Note tone="info">This step finishes only with the live buddy, after it is approved. A SIMULATION reply never completes it.</Note>
               <div className="vb-pills">
-                <span className="vb-pill"><b>Card</b> <span className="vb-chip" data-testid="vb-my-revision">version {card.revision}</span></span>
+                <span className="vb-pill"><b>Card</b> <span className="vb-chip" data-testid="vb-my-revision">card {card.revision}</span></span>
                 <button type="button" className="vb-pill-undo" onClick={() => setScreen(0)} data-testid="vb-my-edit">change my card</button>
               </div>
               <StepCard kicker="Ask" title="Ask your buddy one question" testId="vb-my-chat">
@@ -566,7 +566,7 @@ function MyBuddy({ lessonId, taskId, report, onAdvance }: BoardProps) {
                   {turns.length === 0 && <p className="hb-hint">No questions yet.</p>}
                   {turns.map((t) => (
                     <Bubble key={t.id} who={t.role} testId={`vb-turn-${t.role}`}
-                      badge={t.role === "buddy" ? <><SimBadge mode={conv?.mode} /><span className="vb-chip">card version {card.revision}</span></> : undefined}>
+                      badge={t.role === "buddy" ? <><SimBadge mode={conv?.mode} /><span className="vb-chip">card {card.revision}</span></> : undefined}>
                       {t.textRemoved ? <em>(text removed)</em> : t.text}
                     </Bubble>
                   ))}

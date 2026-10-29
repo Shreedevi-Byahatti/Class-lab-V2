@@ -15,7 +15,7 @@
   "outcomes": {
     "skills": [
       "Tell how sure a reply sounds apart from whether it is right",
-      "Keep a hunch apart from a checked verdict",
+      "Keep a hunch apart from a checked answer",
       "Check that a named note is there and is about the claim",
       "Save a warning list and check your own buddy's claim"
     ],
@@ -28,55 +28,6 @@
   },
   "tasks": [
     {
-      "id": "paper-voices",
-      "title": "Sure or Unsure Voice",
-      "stepType": "unplugged",
-      "estimatedMinutes": 4,
-      "track": "core",
-      "conceptIds": [
-        "evaluating-claims"
-      ],
-      "instructions": "On paper, read the same two claims said in a sure voice and an unsure voice, and judge each one with the reference.",
-      "stageType": "teach",
-      "teacherNote": "Solo: hand out the two speech-bubble cards and the short reference. The same claims appear in a confident and a hesitant voice. Children judge each with the reference. Debrief: how a claim is said is not whether it is right.",
-      "teacherKey": {
-        "teaches": "How sure a claim sounds is not whether it is right; judge it with the reference."
-      },
-      "theory": {
-        "title": "Sure or Unsure Voice",
-        "body": "Same claim, two voices.",
-        "beats": [
-          {
-            "type": "unplugged",
-            "say": "Read the two speech bubbles. One sounds very sure, one sounds unsure. Judge each claim with the reference card, not the voice.",
-            "teacherNote": "Read both aloud in the two voices, then let children judge.",
-            "explainer": {
-              "term": "Two voices 🗣️",
-              "text": "Judge with the reference.",
-              "points": [
-                "One sure, one unsure.",
-                "Same claims."
-              ],
-              "diagram": "voice-l5-paper-voices"
-            }
-          },
-          {
-            "type": "unplugged",
-            "say": "Did the sure voice make a claim more true? No. How a claim is said tells you nothing about whether it is right.",
-            "teacherNote": "Ask: did anyone trust the sure one first? That is normal; checking is the fix.",
-            "explainer": {
-              "term": "Voice ≠ proof 🎭",
-              "text": "Sure is not the same as right.",
-              "points": [
-                "Judge the claim, not the voice."
-              ],
-              "diagram": "voice-l5-paper-voices"
-            }
-          }
-        ]
-      }
-    },
-    {
       "id": "look-closely",
       "title": "Polished but Wrong",
       "stepType": "guided",
@@ -85,10 +36,10 @@
       "conceptIds": [
         "evaluating-claims"
       ],
-      "instructions": "See how a polished reply can be right or wrong, and why a neat extra number is a reason to check.",
+      "instructions": "See why a polished reply can be right or wrong, and why a hunch is not an answer.",
       "stageType": "teach",
       "teacherKey": {
-        "teaches": "Tone cannot tell true from false; check claims, especially neat extra details."
+        "teaches": "Tone cannot tell true from false; a hunch is a guess before you check; neat extra details need checking."
       },
       "theory": {
         "title": "Polished but Wrong",
@@ -97,7 +48,7 @@
           {
             "type": "concept",
             "say": "Two replies can sound just as polished. One is right and one is wrong. The tone cannot tell them apart. Only the reference can.",
-            "teacherNote": "Both replies in the picture are labelled examples about the Moon.",
+            "teacherNote": "Both replies in the picture are labeled examples about the Moon. The new word this lesson is hunch (beat 3).",
             "explainer": {
               "term": "Polished 🪞",
               "text": "Same tone, different truth.",
@@ -123,16 +74,78 @@
           },
           {
             "type": "concept",
-            "say": "Your turn: three replies that all sound sure. For each one, write your hunch first. Then check it.",
-            "teacherNote": "This beat opens the Three Smooth Replies board. The replies are not labelled right or wrong.",
+            "say": "New word: hunch. A hunch is a quick guess about whether a reply is right, made before you check. A hunch is not an answer. Next, try it with a partner.",
+            "teacherNote": "Define hunch plainly: a guess before checking. The replies on the board are not labeled right or wrong.",
             "explainer": {
               "term": "Hunch, then check 🔎",
-              "text": "A hunch is not a verdict.",
+              "text": "A hunch is not an answer.",
               "points": [
                 "Hunch first.",
                 "Then the check."
               ],
               "diagram": "voice-l5-hunch-check"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "paper-voices",
+      "title": "Sure or Unsure Voice",
+      "stepType": "unplugged",
+      "estimatedMinutes": 4,
+      "track": "core",
+      "conceptIds": [
+        "evaluating-claims"
+      ],
+      "instructions": "With a partner, take turns reading one claim in a sure voice, then an unsure voice.",
+      "stageType": "teach",
+      "teacherNote": "Pairs, nothing to print. The reference and the two claims are on the screen. One partner reads while the other listens, then they swap. Each claim is read once in a sure voice and once in an unsure voice. Then pairs judge each claim with the reference. Answers: 'Penguins can fly' is the opposite of the reference; 'Penguins swim very well' says the same. The voice changes nothing. Debrief: did the sure voice make a claim more true?",
+      "teacherKey": {
+        "teaches": "How sure a claim sounds is not whether it is right; judge it with the reference."
+      },
+      "theory": {
+        "title": "Sure or Unsure Voice",
+        "body": "Same claim, two voices.",
+        "beats": [
+          {
+            "type": "unplugged",
+            "say": "Work with a partner. Read the reference and the two claims on the screen. Take turns: read each claim once in a sure voice, once in an unsure voice.",
+            "teacherNote": "Pairs: one reads, one listens, then swap. Model one sure and one unsure reading first. Everything is on the screen.",
+            "explainer": {
+              "term": "Two voices 🗣️",
+              "text": "Sure, then unsure.",
+              "points": [
+                "Same claims.",
+                "Take turns."
+              ],
+              "diagram": "voice-l5-paper-voices"
+            }
+          },
+          {
+            "type": "unplugged",
+            "say": "Now judge each claim with the reference, not the voice. Does the reference say the same, the opposite, or nothing?",
+            "teacherNote": "Claim 1 (penguins can fly): the opposite. Claim 2 (penguins swim very well): the same. Pairs agree before they answer.",
+            "explainer": {
+              "term": "Judge with the reference 📖",
+              "text": "The reference decides.",
+              "points": [
+                "Not the voice."
+              ],
+              "diagram": "voice-l5-paper-voices"
+            }
+          },
+          {
+            "type": "unplugged",
+            "say": "Did the sure voice make a claim more true?",
+            "teacherNote": "Debrief. Key: No. How a claim is said tells you nothing about whether it is right. If a child trusted the sure voice first, that is normal; checking is the fix.",
+            "explainer": {
+              "term": "Voice ≠ proof 🎭",
+              "text": "Sure is not the same as right.",
+              "points": [
+                "Judge the claim, not the voice."
+              ],
+              "diagram": "voice-l5-paper-voices"
             }
           }
         ]
@@ -147,7 +160,7 @@
       "conceptIds": [
         "evaluating-claims"
       ],
-      "instructions": "Three replies all sound sure, and each makes two claims. One at a time: pick your hunch, then check each claim against the notes. Find the claim that is not backed, or show that every claim is.",
+      "instructions": "For each sure-sounding reply, make a hunch, then check each claim against the notes.",
       "stageType": "trainer",
       "success": "All three checked: the claim with no note found, or a note shown for every claim, and your hunch kept apart.",
       "intendedSolution": "The midday reply: the midday claim is contradicted (S13 or S14). The light-from-the-Sun reply: the 8 minutes is not in the notes. The opaque reply: every claim is backed (S11 and S12). The order is shuffled once per device.",
@@ -158,7 +171,7 @@
       ],
       "teacherNote": "Practice-machine replies marked SIMULATION, with keys written before any capture. Each reply makes two claims; one reply is fully backed, so 'find the wrong one' is never a given. Nothing labels which reply is wrong, and the order is shuffled once per device. The hunch is recorded but never marked. A wrong check says look again first; from the second try it names the part.",
       "teacherKey": {
-        "teaches": "Check each claim against the notes; a hunch is not a verdict."
+        "teaches": "Check each claim against the notes; a hunch is not an answer."
       },
       "difficulty": "medium",
       "stageConfig": {
@@ -200,7 +213,7 @@
     },
     {
       "id": "crew-check",
-      "title": "Crew Check",
+      "title": "Sure or Right?",
       "stepType": "checkpoint",
       "estimatedMinutes": 3,
       "track": "core",
@@ -210,10 +223,10 @@
       "instructions": "Answer three questions about sure-sounding claims.",
       "stageType": "teach",
       "teacherKey": {
-        "teaches": "Tone proves nothing; checking turns suspicion into a verdict; careful words can still be wrong."
+        "teaches": "Tone proves nothing; checking turns a hunch into an answer; careful words can still be wrong."
       },
       "theory": {
-        "title": "Crew Check",
+        "title": "Sure or Right?",
         "body": "Three quick questions.",
         "beats": [
           {
@@ -250,14 +263,14 @@
           },
           {
             "type": "question",
-            "caption": "What turns suspicion into a fair verdict?",
+            "caption": "What turns a hunch into an answer you can trust?",
             "concept": "evaluating-claims",
             "level": "recognize",
             "objective": "Q2. Key: Checking against evidence.",
             "options": [
               {
                 "label": "A feeling that it's wrong",
-                "feedback": "A feeling is a hunch, not a verdict.",
+                "feedback": "A feeling is a hunch, not an answer.",
                 "misconception": "intuition"
               },
               {
@@ -272,12 +285,12 @@
               },
               {
                 "label": "Checking against evidence",
-                "feedback": "Yes. Evidence turns a hunch into a verdict.",
+                "feedback": "Yes. Evidence turns a hunch into an answer.",
                 "correct": true
               }
             ],
             "reveal": "Checking against evidence.",
-            "say": "What turns suspicion into a fair verdict?",
+            "say": "What turns a hunch into an answer you can trust?",
             "teacherNote": "Key: Checking against evidence."
           },
           {
@@ -303,7 +316,7 @@
                 "misconception": "hedge words"
               },
               {
-                "label": "No, the AI double-checks",
+                "label": "No, the buddy double-checks",
                 "feedback": "It cannot check itself against the notes.",
                 "misconception": "self-check myth"
               }
@@ -324,7 +337,7 @@
       "conceptIds": [
         "evaluating-claims"
       ],
-      "instructions": "Three replies name a note. Open the note each one names, and decide whether it is proof. If it is not, say why and check the claim against the real notes.",
+      "instructions": "Open the note each reply names. Is it there, and is it about the claim?",
       "stageType": "trainer",
       "success": "You found one named note that is not in the notes, one that is about something else, and one that really is the proof.",
       "intendedSolution": "S16: there is no S16, so it is not proof; the claim is not in the notes. S12: it is there and says the same, so it is the proof. S8: it is about mirrors, so it is not proof; the claim is supported by S12.",
@@ -363,6 +376,53 @@
       }
     },
     {
+      "id": "my-checklist",
+      "title": "My Warning List",
+      "stepType": "create",
+      "estimatedMinutes": 6,
+      "track": "core",
+      "conceptIds": [
+        "evaluating-claims"
+      ],
+      "instructions": "Pick at least three habits for your warning list, then save it on your card.",
+      "stageType": "trainer",
+      "success": "Your warning list and wording are saved on your card, and one check is sent to your teacher. In this preview it never counts as done.",
+      "intendedSolution": "List: any three or more of the five habits (find the exact claim, find a note that shows it, say what the notes can't tell, check every exact number, open a note it names). Wording: any of the three. Then one checked claim; all-correct is fine.",
+      "commonError": "Adding 'call every sure answer false' to the list.",
+      "hints": [
+        "A warning list makes you investigate, not accuse.",
+        "A check that finds it right is good work too."
+      ],
+      "teacherNote": "The board opens on the checks the child has already sent you (Lesson 4's included). The list is the child's own: three or more of five valid habits; two habits that do not belong are refused with a reason. The list and the wording are saved as notes on the child's current card (the card itself does not change). The check is submitted for your review on the room page.",
+      "teacherKey": {
+        "teaches": "A warning list means investigate; check one real claim and send it to a teacher."
+      },
+      "difficulty": "medium",
+      "stageConfig": {
+        "buddy": "my-checklist"
+      },
+      "theory": {
+        "title": "My Warning List",
+        "body": "Your list, then one check.",
+        "beats": [
+          {
+            "type": "demo",
+            "say": "A warning sign, like a very sure tone or an exact number, means check it. Look at the checks you have already sent. Pick at least three habits for your warning list and save it on your card. Then ask your buddy one question and check one claim.",
+            "teacherNote": "Two habits on the board are refused with a reason: they are not on a warning list.",
+            "explainer": {
+              "term": "My warning list 📋",
+              "text": "Then one real check.",
+              "points": [
+                "Saved on my card.",
+                "Sent to my teacher."
+              ],
+              "diagram": "voice-l5-checklist"
+            }
+          }
+        ]
+      }
+    },
+    {
       "id": "make-sense",
       "title": "A Sign, Not Proof",
       "stepType": "guided",
@@ -371,7 +431,7 @@
       "conceptIds": [
         "evaluating-claims"
       ],
-      "instructions": "See why a warning sign means investigate, and why the picture sorter and the Voice are different machines.",
+      "instructions": "See why a warning sign means investigate, and why the Eye and the Voice are different machines.",
       "stageType": "teach",
       "teacherKey": {
         "teaches": "A warning sign means investigate, not false; only the checking habit carries over from the Eye."
@@ -382,7 +442,7 @@
         "beats": [
           {
             "type": "concept",
-            "say": "A warning sign, like a very sure tone or an exact extra number, means investigate. It does not mean false. If a claim is unsupported, say it is not proved, and ask a teacher.",
+            "say": "You made a warning list. A warning sign, like a very sure tone or an exact extra number, means investigate. It does not mean false. If a claim is unsupported, say it is not proved, and ask a teacher.",
             "teacherNote": "Stress: suspicion is not proof of an error.",
             "explainer": {
               "term": "A sign ⚠️",
@@ -406,86 +466,26 @@
               ],
               "diagram": "voice-l5-not-the-eye"
             }
-          },
-          {
-            "type": "concept",
-            "say": "Now make your own warning list and save it on your buddy card. Then ask your buddy one question and check the reply.",
-            "teacherNote": "This beat opens the My Warning List board. Finding everything right is good work too.",
-            "explainer": {
-              "term": "My warning list 📋",
-              "text": "Saved on my card.",
-              "points": [
-                "Then one real check."
-              ],
-              "diagram": "voice-l5-checklist"
-            }
-          }
-        ]
-      }
-    },
-    {
-      "id": "my-checklist",
-      "title": "My Warning List",
-      "stepType": "create",
-      "estimatedMinutes": 6,
-      "track": "core",
-      "conceptIds": [
-        "evaluating-claims"
-      ],
-      "instructions": "Start from your Check Log. Pick at least three habits for your warning list, and the words your buddy should use when it is not sure, and save them on your card. Then ask your buddy one question and check one claim.",
-      "stageType": "trainer",
-      "success": "Your warning list and wording are saved on your card version, and one check is sent to your teacher. In this preview it never counts as done.",
-      "intendedSolution": "List: any three or more of the five habits (find the exact claim, find a note that shows it, say what the notes can't tell, check every exact number, open a note it names). Wording: any of the three. Then one checked claim; all-correct is fine.",
-      "commonError": "Adding 'call every sure answer false' to the list.",
-      "hints": [
-        "A warning list makes you investigate, not accuse.",
-        "A check that finds it right is good work too."
-      ],
-      "teacherNote": "The board opens on the checks the child has already sent you (Lesson 4's included). The list is the child's own: three or more of five valid habits; two habits that do not belong are refused with a reason. The list and the wording are saved as notes on the child's card version (the card itself does not change). The check is submitted for your review on the room page.",
-      "teacherKey": {
-        "teaches": "A warning list means investigate; check one real claim and send it to a teacher."
-      },
-      "difficulty": "medium",
-      "stageConfig": {
-        "buddy": "my-checklist"
-      },
-      "theory": {
-        "title": "My Warning List",
-        "body": "Your list, then one check.",
-        "beats": [
-          {
-            "type": "demo",
-            "say": "Look at the checks you have already sent. Pick at least three habits for your warning list and save it on your card. Then ask your buddy one question and check one claim.",
-            "teacherNote": "Two habits on the board are refused with a reason: they are not on a warning list.",
-            "explainer": {
-              "term": "My warning list 📋",
-              "text": "Then one real check.",
-              "points": [
-                "Saved on my card.",
-                "Sent to my teacher."
-              ],
-              "diagram": "voice-l5-checklist"
-            }
           }
         ]
       }
     },
     {
       "id": "big-check",
-      "title": "Ready to Explain",
+      "title": "Named Notes, Tested",
       "stepType": "checkpoint",
       "estimatedMinutes": 5,
       "track": "core",
       "conceptIds": [
         "evaluating-claims"
       ],
-      "instructions": "Answer five questions about named notes, live checks and warning signs.",
+      "instructions": "Answer five questions about named notes and warning signs.",
       "stageType": "teach",
       "teacherKey": {
-        "teaches": "A missing id proves nothing; a real id must support the claim; a warning sign means investigate."
+        "teaches": "A missing note proves nothing; a real note must support the claim; a sure tone or exact time is a sign to check; a warning list means investigate."
       },
       "theory": {
-        "title": "Ready to Explain",
+        "title": "Named Notes, Tested",
         "body": "Five questions.",
         "beats": [
           {
@@ -495,6 +495,11 @@
             "level": "recognize",
             "objective": "Q4. Key: It can't be evidence for the claim.",
             "options": [
+              {
+                "label": "Nothing; note names don't matter for checking",
+                "feedback": "Names matter: proof must be there to count.",
+                "misconception": "ignore"
+              },
               {
                 "label": "The claim must definitely be false then",
                 "feedback": "Missing proof means not proved, not false.",
@@ -506,14 +511,9 @@
                 "correct": true
               },
               {
-                "label": "The source file must be broken somehow",
-                "feedback": "The source is fine; the named note is not in it.",
+                "label": "The notes must be broken somehow",
+                "feedback": "The notes are fine; the named note is not in them.",
                 "misconception": "blame the source"
-              },
-              {
-                "label": "Nothing; ids don't matter for checking",
-                "feedback": "Ids matter: proof must be there to count.",
-                "misconception": "ignore"
               }
             ],
             "reveal": "It can't be evidence for the claim.",
@@ -528,19 +528,19 @@
             "objective": "Q5. Key: No, read what it says.",
             "options": [
               {
-                "label": "Yes, if the id exists",
+                "label": "No, read what it says",
+                "feedback": "Right. Read it: it must be about the claim.",
+                "correct": true
+              },
+              {
+                "label": "Yes, if the note is really there",
                 "feedback": "A real note can be about something else.",
                 "misconception": "existence"
               },
               {
-                "label": "Yes, if it has a number",
+                "label": "Yes, if its name has a number",
                 "feedback": "A number in the name proves nothing.",
                 "misconception": "format"
-              },
-              {
-                "label": "No, read what it says",
-                "feedback": "Right. Read it: it must be about the claim.",
-                "correct": true
               },
               {
                 "label": "Only the short ones do",
@@ -554,57 +554,58 @@
           },
           {
             "type": "question",
-            "caption": "Must a live AI make a mistake for this lesson to count?",
+            "caption": "A weather app says, 'It will rain at exactly 3:07.' Its forecast page only says, 'Rain later today.' What should you do?",
             "concept": "evaluating-claims",
-            "level": "recognize",
-            "objective": "Q6. Key: No, a right answer is fine.",
+            "level": "apply",
+            "objective": "Q6. Key: Treat the exact time as a sign to check.",
             "options": [
               {
-                "label": "Yes, or you learned nothing",
-                "feedback": "Finding it right is good checking too.",
-                "misconception": "must fail"
+                "label": "Believe it, because exact times are right",
+                "feedback": "An exact time sounds neat, but the forecast page does not have it.",
+                "misconception": "neat detail"
               },
               {
-                "label": "No, a right answer is fine",
-                "feedback": "Right. A careful check that finds it right counts.",
+                "label": "Say the whole app is false",
+                "feedback": "A sign means check it, not call everything false.",
+                "misconception": "overcorrect"
+              },
+              {
+                "label": "Ignore the forecast page",
+                "feedback": "The forecast page is the notes here. Use it.",
+                "misconception": "skip the source"
+              },
+              {
+                "label": "Treat the exact time as a sign to check",
+                "feedback": "Yes. The exact time is not in the forecast, so it is not proved.",
                 "correct": true
-              },
-              {
-                "label": "Yes, so ask it to lie",
-                "feedback": "Never try to make it lie. Just check it.",
-                "misconception": "provoke"
-              },
-              {
-                "label": "Only on the second try",
-                "feedback": "First try or second, a fair check counts.",
-                "misconception": "retry"
               }
             ],
-            "reveal": "No, a right answer is fine.",
-            "say": "Must a live AI make a mistake for this lesson to count?",
-            "teacherNote": "Key: No, a right answer is fine."
+            "reveal": "Treat the exact time as a sign to check.",
+            "say": "A weather app says, 'It will rain at exactly 3:07.' Its forecast page only says, 'Rain later today.' What should you do?",
+            "teacherNote": "Key: Treat the exact time as a sign to check. This is a new situation (a weather app), outside the Moon and the notes. Ask the child which part has no backing before you confirm.",
+            "transfer": true
           },
           {
             "type": "question",
-            "caption": "Are the picture sorter and the language model the same mechanism?",
+            "caption": "Are the Eye and the Voice the same machine?",
             "concept": "evaluating-claims",
             "level": "recognize",
             "objective": "Q7. Key: No, only the checking habit carries over.",
             "options": [
               {
-                "label": "Yes, both of them find the nearest saved picture",
+                "label": "Yes, both find the nearest saved picture",
                 "feedback": "The Voice writes words; it does not find pictures.",
-                "misconception": "same mechanism"
-              },
-              {
-                "label": "No, only the checking habit carries over",
-                "feedback": "Right. Different machines, same checking habit.",
-                "correct": true
+                "misconception": "same machine"
               },
               {
                 "label": "Yes, the Voice grew from the Eye",
                 "feedback": "They are separate machines.",
                 "misconception": "lineage myth"
+              },
+              {
+                "label": "No, only the checking habit carries over",
+                "feedback": "Right. Different machines, same checking habit.",
+                "correct": true
               },
               {
                 "label": "No, so checking doesn't apply",
@@ -613,20 +614,20 @@
               }
             ],
             "reveal": "No, only the checking habit carries over.",
-            "say": "Are the picture sorter and the language model the same mechanism?",
+            "say": "Are the Eye and the Voice the same machine?",
             "teacherNote": "Key: No, only the checking habit carries over."
           },
           {
             "type": "question",
-            "caption": "What should a warning checklist make you do?",
+            "caption": "What should a warning list make you do?",
             "concept": "evaluating-claims",
             "level": "recognize",
             "objective": "Q8. Key: Investigate before you decide.",
             "options": [
               {
-                "label": "Mark every sure-sounding answer as false",
-                "feedback": "A sign means check it, not call it false.",
-                "misconception": "overcorrect"
+                "label": "Investigate before you decide",
+                "feedback": "Yes. Investigate, then decide with evidence.",
+                "correct": true
               },
               {
                 "label": "Ignore it if you're busy",
@@ -634,9 +635,9 @@
                 "misconception": "skip"
               },
               {
-                "label": "Investigate before you decide",
-                "feedback": "Yes. Investigate, then decide with evidence.",
-                "correct": true
+                "label": "Mark every sure-sounding answer as false",
+                "feedback": "A sign means check it, not call it false.",
+                "misconception": "overcorrect"
               },
               {
                 "label": "Trust the longest answer",
@@ -645,7 +646,7 @@
               }
             ],
             "reveal": "Investigate before you decide.",
-            "say": "What should a warning checklist make you do?",
+            "say": "What should a warning list make you do?",
             "teacherNote": "Key: Investigate before you decide."
           }
         ]
@@ -653,7 +654,7 @@
     },
     {
       "id": "what-we-learned",
-      "title": "What We Learned",
+      "title": "My Warning Habits",
       "stepType": "reflect",
       "estimatedMinutes": 3,
       "track": "core",
@@ -663,7 +664,7 @@
       "instructions": "Look back at your warning list and the claim you checked.",
       "stageType": "teach",
       "theory": {
-        "title": "What We Learned",
+        "title": "My Warning Habits",
         "body": "Sure is not proof.",
         "beats": [
           {
@@ -689,10 +690,10 @@
           },
           {
             "type": "concept",
-            "say": "This lesson practises four things: smooth replies, missing sources, sure versus right, and your warning list. The picture shows only what is saved. In a preview, none of it counts.",
+            "say": "This lesson had four parts: smooth replies, missing sources, sure versus right, and your warning list. The picture shows only what is saved. In a preview, none of it counts.",
             "teacherNote": "A preview reports what is saved and claims nothing. A child who skipped the steps sees them marked not done.",
             "explainer": {
-              "term": "What this lesson practises 🧭",
+              "term": "What this lesson covers 🧭",
               "text": "Read from this device. A preview claims nothing.",
               "diagram": "voice-l5-practice-status"
             }

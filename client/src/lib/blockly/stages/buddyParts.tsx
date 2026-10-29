@@ -256,7 +256,9 @@ export function useCardSave() {
   const { load, refresh } = useBuddyState();
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<CardNote | null>(null);
-  const save = useCallback(async (basedOn: string | null, body: CardBody, okText: (rev: number) => string): Promise<ServerCard | null> => {
+  // `noun` names a saved card to the child: "card" (L1-L6) or "version", the
+  // word L7 teaches (batch 8.7 word rules).
+  const save = useCallback(async (basedOn: string | null, body: CardBody, okText: (rev: number) => string, noun: "card" | "version" = "card"): Promise<ServerCard | null> => {
     const state = load.kind === "ok" ? load.state : null;
     if (!state) return null;
     setBusy(true); setNote(null);
@@ -264,7 +266,7 @@ export function useCardSave() {
     setBusy(false);
     const b = r.body as { status?: string; card?: ServerCard; message?: string } | null;
     if ((r.status === 201 || r.status === 200) && b?.card) {
-      setNote(b.status === "unchanged" ? { tone: "info", text: `Nothing changed, so no new version. Your card is still version ${b.card.revision}.` } : { tone: "ok", text: okText(b.card.revision) });
+      setNote(b.status === "unchanged" ? { tone: "info", text: `Nothing changed, so nothing new was saved. Your buddy is still ${noun} ${b.card.revision}.` } : { tone: "ok", text: okText(b.card.revision) });
       await refresh();
       return b.card;
     }

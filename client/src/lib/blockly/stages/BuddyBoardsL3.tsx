@@ -81,7 +81,7 @@ export function PackTheNotes({ lessonId, taskId, report, onAdvance }: BoardProps
     if (!card || isSaved) return;
     const ids = order.map((s) => s.id);
     const saved = await cardSave.save(card.id, { fields: { ...card.fields, sentenceIds: ids }, wording: card.wording ?? { job: null, rules: {} } },
-      (rev) => `Saved as card version ${rev}: ${ids.length} notes from ${PACKET.title}.`);
+      (rev) => `Saved as card ${rev}: ${ids.length} notes from ${PACKET.title}.`);
     if (saved) save({ ...lab, savedRevision: saved.revision });
   };
   // nothing on screens 0-2 is saved to the server, so the child may always step back
@@ -114,18 +114,18 @@ export function PackTheNotes({ lessonId, taskId, report, onAdvance }: BoardProps
         </section>
       )}
       {state && !card && (
-        <FirstCardPanel prefix="vb-pack" busy={cardSave.busy} onSave={(body) => void cardSave.save(null, body, (rev) => `Saved: card version ${rev}. Now pack its notes.`)} />
+        <FirstCardPanel prefix="vb-pack" busy={cardSave.busy} onSave={(body) => void cardSave.save(null, body, (rev) => `Saved: card ${rev}. Now pack its notes.`)} />
       )}
       {state && card && (
         <>
-          <div className="vb-l3-version"><span className="vb-chip" data-testid="vb-pack-revision">version {card.revision}</span></div>
+          <div className="vb-l3-version"><span className="vb-chip" data-testid="vb-pack-revision">card {card.revision}</span></div>
           <AnswerPills items={pills} testId="vb-pack-summary" />
           {sc === 0 && (
             <StepCard kicker="Step 1" title="What is your buddy helping with?" testId="vb-pack-focus">
               <BigChoices>
                 {FOCUSES.map((f) => <BigChoice key={f.id} emoji={f.emoji} label={f.label} selected={lab.focus === f.id} onClick={() => save({ ...lab, focus: f.id })} testId={`vb-pack-focus-${f.id}`} />)}
               </BigChoices>
-              <p className="hb-hint">Notes are picked from the packet, never typed. No names, no private details.</p>
+              <p className="hb-hint">Notes are picked from the list, never typed. No names, no private details.</p>
             </StepCard>
           )}
           {sc === 1 && focus && (
@@ -164,12 +164,12 @@ export function PackTheNotes({ lessonId, taskId, report, onAdvance }: BoardProps
           {sc === 3 && (
             <StepCard kicker={isSaved ? "Saved" : "Last step"} title={isSaved ? "Your notes are packed" : "Save your packed notes"} testId="vb-pack-save-step">
               <p className="hb-hint">
-                {isSaved ? "Your buddy now uses these notes. Next, test what they do." : `A new card version with ${order.length} notes. The learner stays "a classmate in Grade ${String((card.fields as { learnerLevel?: number }).learnerLevel ?? "?")}".`}
+                {isSaved ? "Your buddy now uses these notes. Next, test what they do." : `A new card with ${order.length} notes. The learner stays "a classmate in Grade ${String((card.fields as { learnerLevel?: number }).learnerLevel ?? "?")}".`}
               </p>
               {!isSaved && (
                 <div className="vb-step-actions">
                   <button type="button" className="hb-btn is-primary vb-primary" disabled={cardSave.busy || order.length < MIN_NOTES} onClick={() => void savePack()} data-testid="vb-pack-save">
-                    {cardSave.busy ? "Saving…" : "Save as a new version"}
+                    {cardSave.busy ? "Saving…" : "Save as a new card"}
                   </button>
                 </div>
               )}
@@ -320,11 +320,11 @@ export function InTheNotesOrNot({ lessonId, taskId, report, onAdvance }: BoardPr
         </section>
       )}
       {state && !card && (
-        <FirstCardPanel prefix="vb-inout" busy={cardSave.busy} onSave={(body) => void cardSave.save(null, body, (rev) => `Saved: card version ${rev}.`)} />
+        <FirstCardPanel prefix="vb-inout" busy={cardSave.busy} onSave={(body) => void cardSave.save(null, body, (rev) => `Saved: card ${rev}.`)} />
       )}
       {state && card && (
         <>
-          <div className="vb-l3-version"><span className="vb-chip" data-testid="vb-inout-revision">version {card.revision}</span></div>
+          <div className="vb-l3-version"><span className="vb-chip" data-testid="vb-inout-revision">card {card.revision}</span></div>
           <AnswerPills items={pills} testId="vb-inout-summary" />
 
           {/* the question just finished: one calm screen, then on */}
@@ -342,7 +342,7 @@ export function InTheNotesOrNot({ lessonId, taskId, report, onAdvance }: BoardPr
           {/* ask */}
           {q && phase === "ask" && !stopped && (
             <StepCard kicker={`Question ${qn} of 2`} title={q.title} testId={`vb-inout-${q.id}`}>
-              <p className="hb-hint">It starts a fresh chat with version {card.revision} of your buddy.</p>
+              <p className="hb-hint">It starts a fresh chat with card {card.revision} of your buddy.</p>
               <div className="hb-row vb-wrap"><button type="button" className="vb-frame" onClick={() => setMessage({ ...message, [q.id]: q.frame })} data-testid={`vb-inout-${q.id}-frame`}>{q.frame}</button></div>
               <label className="vb-field">
                 <span>Your question ({(message[q.id] ?? "").length}/{CAPS.question})</span>
@@ -369,7 +369,7 @@ export function InTheNotesOrNot({ lessonId, taskId, report, onAdvance }: BoardPr
           {/* mark: one sentence at a time, lit inside the reply */}
           {q && phase === "mark" && run && buddy && (
             <>
-              <Bubble who="buddy" badge={<><SimBadge /><span className="vb-chip">card version {run.revision}</span></>} testId={`vb-inout-${q.id}-reply`}>
+              <Bubble who="buddy" badge={<><SimBadge /><span className="vb-chip">card {run.revision}</span></>} testId={`vb-inout-${q.id}-reply`}>
                 {text === null ? <em>(text removed)</em> : litReply(sents[idx], idx)}
               </Bubble>
               <StepCard kicker={`Sentence ${idx + 1} of ${sents.length}`} title="Where did the lit sentence come from?" testId={`vb-inout-${q.id}-mark`}>
@@ -391,7 +391,7 @@ export function InTheNotesOrNot({ lessonId, taskId, report, onAdvance }: BoardPr
             <StepCard kicker={`Question ${qn} of 2`} title="Save your marks?" testId={`vb-inout-${q.id}-save-step`}>
               <AnswerPills items={sents.map((_, i) => ({ k: `${i + 1}`, v: marks?.[i] ? SENTENCE_MARK_LABEL[marks[i] as (typeof SENTENCE_MARKS)[number]] : "?" }))} testId={`vb-inout-${q.id}-marks`} />
               {sents.length > 0 && sents.every((_, i) => marks?.[i] === "nudge") && (
-                <Note tone="info">Nothing supplied and nothing added: that is a fine result. It is saved as "nothing added".</Note>
+                <Note tone="info">Nothing from the notes and nothing added: that is a fine result. It is saved as "nothing added".</Note>
               )}
               <div className="vb-step-actions">
                 <button type="button" className="hb-btn is-primary vb-primary" disabled={saving === q.id || text === null || !fullyMarked(text, marks, notes)} onClick={() => void saveMarks(q.id, sents)} data-testid={`vb-inout-${q.id}-save`}>
@@ -432,7 +432,7 @@ const AUDITS = [
   { id: "longer", emoji: "📏", label: "S5B was the longer note", ok: false },
   { id: "both", emoji: "🤝", label: "I kept both to be safe", ok: false },
 ] as const;
-const CF_STEPS: TrackStep[] = [{ icon: "🔎", label: "Spot" }, { icon: "🛠️", label: "Fix" }, { icon: "🧐", label: "Judge" }, { icon: "✍️", label: "Audit" }];
+const CF_STEPS: TrackStep[] = [{ icon: "🔎", label: "Spot" }, { icon: "🛠️", label: "Fix" }, { icon: "🧐", label: "Judge" }, { icon: "✍️", label: "Fix note" }];
 
 export function TwoNotesDisagree({ lessonId, taskId, report, onAdvance }: BoardProps) {
   const [lab, setLab] = useState<ConflictLab>(() => readLab<ConflictLab>(lessonId, taskId, { wrong: [], runs: [] }));
@@ -518,13 +518,13 @@ export function TwoNotesDisagree({ lessonId, taskId, report, onAdvance }: BoardP
         </StepCard>
       )}
       {sc === 3 && (
-        <StepCard kicker="Last step" title="Write the audit note" testId="vb-conflict-audit">
+        <StepCard kicker="Last step" title="Write the fix note" testId="vb-conflict-audit">
           <p className="hb-hint">Every change to notes gets a reason, so the next person knows why.</p>
           <BigChoices>
             {AUDITS.map((a) => <BigChoice key={a.id} emoji={a.emoji} label={a.label} selected={lab.audit === a.id}
               onClick={() => mark(`audit-${a.id}`, !a.ok, { ...lab, audit: a.id })} testId={`vb-conflict-audit-${a.id}`} />)}
           </BigChoices>
-          {audit && !audit.ok && <Note tone="warn">An audit note says what was wrong and how you know. Which one does?</Note>}
+          {audit && !audit.ok && <Note tone="warn">A fix note says what was wrong and how you know. Which one does?</Note>}
           {done && <Note tone="ok">You found the planted note, checked it against the trusted source, fixed the notes and checked the buddy again, with a reason on record.</Note>}
         </StepCard>
       )}

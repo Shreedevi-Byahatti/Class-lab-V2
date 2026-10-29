@@ -178,7 +178,7 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   if (await begin.count()) {
     await shot("intro");
     await tap(begin);
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 8; i++) {
       const o = page.locator("div.fixed.inset-0.z-\\[150\\]").first();
       if (!(await o.count())) break;
       // Wait for the slide's picture to finish loading before judging it.
@@ -334,7 +334,7 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   await tid("vb-my-wording").fill("Ask me one question first.");
   await tap(tid("vb-my-save"));
   await tid("vb-my-revision").waitFor({ timeout: 15000 });
-  check(`${vp} my-buddy · the card is saved as revision 1`, (await tid("vb-my-revision").innerText()).trim(), "version 1");
+  check(`${vp} my-buddy · the card is saved as revision 1`, (await tid("vb-my-revision").innerText()).trim(), "card 1");
   await tap(tid("vb-my-save"));
   await page.waitForTimeout(800);
   check(`${vp} my-buddy · saving an unchanged card mints nothing`, /Nothing changed/.test(await tid("vb-my-card").innerText()), true);
@@ -355,7 +355,7 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   await tap(tid("vb-my-retry"));
   await page.locator('[data-testid="vb-turn-buddy"]').first().waitFor({ timeout: 20000 });
   const reply = page.locator('[data-testid="vb-turn-buddy"]').first();
-  check(`${vp} my-buddy · the retry gets a reply badged SIMULATION with the card version`, { sim: await reply.locator('[data-testid="vb-sim"]').count(), rev: /card version 1/.test(await reply.innerText()) }, { sim: 1, rev: true });
+  check(`${vp} my-buddy · the retry gets a reply badged SIMULATION with the card version`, { sim: await reply.locator('[data-testid="vb-sim"]').count(), rev: /card 1/.test(await reply.innerText()) }, { sim: 1, rev: true });
   check(`${vp} my-buddy · the step still does not complete in simulation`, (await progress()).done.includes("my-buddy"), false);
   await shot("my-buddy-reply");
   // A second tab sends from the old chat head: the server says the chat moved.
@@ -378,7 +378,7 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   await page.waitForFunction(() => typeof window.__selectTask === "function", null, { timeout: 30000 });
   await board("my-buddy");
   await tid("vb-my-revision").waitFor({ timeout: 15000 });
-  check(`${vp} my-buddy · after reload the card and both answered questions are back`, { rev: (await tid("vb-my-revision").innerText()).trim(), buddyTurns: await page.locator('[data-testid="vb-turn-buddy"]').count() }, { rev: "version 1", buddyTurns: 2 });
+  check(`${vp} my-buddy · after reload the card and both answered questions are back`, { rev: (await tid("vb-my-revision").innerText()).trim(), buddyTurns: await page.locator('[data-testid="vb-turn-buddy"]').count() }, { rev: "card 1", buddyTurns: 2 });
   // Distress: the help path, and the chat stops.
   await tid("vb-my-question").fill("Nobody cares about me");
   await tap(tid("vb-my-ask"));
@@ -396,7 +396,7 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
     await page.waitForTimeout(900);
     await shot(`recap-${r + 1}`);
     const text = await main.innerText();
-    if (r === 1) check(`${vp} recap · the evidence reads the saved card and says it is not counted`, { rev: /version 1/.test(text), notCounted: /Not counted/.test(text) }, { rev: true, notCounted: true });
+    if (r === 1) check(`${vp} recap · the evidence reads the saved card and says it is not counted`, { rev: /card 1/.test(text), notCounted: /Not counted/.test(text) }, { rev: true, notCounted: true });
     if (r === 2) check(`${vp} recap · the practice status reads this device: all four saved, labelled not counted, no achievement claim`,
       { saved: await main.locator('g[data-saved="yes"]').count(), notCounted: /NOT COUNTED/.test(text), claim: /you did|you can now|today you/i.test(text) }, { saved: 4, notCounted: true, claim: false });
     check(`${vp} recap ${r + 1} · no SVG text runs off its canvas`, await svgOverflowIn(page), []);
@@ -447,7 +447,7 @@ for (const [w, h, touch] of [[1366, 768, false], [1180, 820, true]]) {
 // ── Codex 8.1 re-review: a question finished by a REVEALED answer counts ──
 // Crew Check Q1 wrong twice (the answer is revealed), Q2 and Q3 right. The
 // quiz treats a revealed answer as finished (isCheckCleared), so the recap's
-// practice status must say "Crew Check answered here", not "not done here".
+// practice status must say "Questions answered here", not "not done here".
 for (const [w, h, touch] of [[1366, 768, false], [1180, 820, true]]) {
   const vp = `${w}x${h}-${touch ? "touch" : "mouse"}`;
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: touch });
@@ -485,7 +485,7 @@ for (const [w, h, touch] of [[1366, 768, false], [1180, 820, true]]) {
   await main.locator('g[data-saved]').first().waitFor({ timeout: 10000 });
   await page.waitForTimeout(900);
   const text = await main.innerText();
-  check(`${vp} revealed answer · the recap says Crew Check answered here (a revealed answer counts as finished)`, { row: /Crew Check answered here/.test(text), saved: await main.locator('g[data-saved="yes"]').count() }, { row: true, saved: 1 });
+  check(`${vp} revealed answer · the recap says Questions answered here (a revealed answer counts as finished)`, { row: /Questions answered here/.test(text), saved: await main.locator('g[data-saved="yes"]').count() }, { row: true, saved: 1 });
   await page.screenshot({ path: join(OUT, `${vp}-revealed-quiz-recap.png`) });
   await ctx.close();
 }

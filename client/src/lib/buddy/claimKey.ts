@@ -23,7 +23,7 @@ export const HINT: Record<Part, string> = {
   claim: "Pick the sentence that tells you something.",
   verdict: "Read the note again. Does it say the same, the opposite, or nothing at all?",
   evidence: "Tap only a note that is about this claim. Not in the notes means no note.",
-  reason: "Does your reason match your verdict?",
+  reason: "Does your reason match what the notes say?",
 };
 /** Find mode (8.4a, L5): the child names the claim the notes do NOT back (its
  *  sentence index), or says every claim is backed (ALL_BACKED) and taps a
