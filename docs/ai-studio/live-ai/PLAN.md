@@ -1,7 +1,8 @@
 # Live AI for lessons: one shared layer (plan)
 
-Status: **PLAN, nothing built.** Written 2026-10-28 by the G6-8 AI Studio session. Needs Suneet's answers in §7
-before any build step starts.
+Status: **PLAN, nothing built.** Written 2026-10-28 by the G6-8 AI Studio session. **Decisions recorded 2026-10-29
+(§7). Only D2 (provider terms and consent) is still open, and it gates production only.** The architecture review
+(`ARCHITECTURE-REVIEW.md`, same folder) reshaped §3 data and §5 order.
 
 ## 0. Who owns what (read this before touching any server AI code)
 
@@ -55,9 +56,9 @@ already exists:
 | # | Requirement | Buddy (`agent/hatch-m8-buddy`) | Quiz Master route (`agent/qm-p2-migration`) | The layer |
 |---|---|---|---|---|
 | 1 | Safety filter on every prompt, pasted note, tool result and reply | ✅ our own rules plus OpenAI moderation, input and output, fails closed (`api/_buddy/openai.ts:146-167`, `service.ts:117-131,233-249`) | Partly: moderation only, no own rules (`api/_utils/lessonAi.ts:330`) | Buddy's layered check, made general: an input kind for each caller (question, code prompt, pasted note, tool result, chat, picture prompt) |
-| 2 | Distress → "tell a trusted adult", **teacher alerted** | Help line ✅, harm-disclosure line ✅, **no alert** | ❌ generic "blocked" | Buddy's lines plus a **new alert**: a safety event the teacher sees first on the room page (and email if §7 D1 says so) |
+| 2 | Distress → "tell a trusted adult", **teacher alerted** | Help line ✅, harm-disclosure line ✅, **no alert** | ❌ generic "blocked" | Buddy's lines plus a **new alert**: an alert on the teacher's room page and by email, with no words stored (§7 D1) |
 | 3 | Personal details screened before send or store | ✅ email, phone, address, password (`moderation.ts:34-42`). Full names are not caught | ❌ moderation doesn't detect them | Buddy's rules, plus the held-out misses (§5 phase 1) |
-| 4 | Prompts kept for a set time, then deleted | ✅ 30-day sweep by daily job (023) | ❌ cut to 500 characters, never deleted | One log table with the same 30-day sweep (§7 D3) |
+| 4 | Prompts kept for a set time, then deleted | ✅ 30-day sweep by daily job (023) | ❌ cut to 500 characters, never deleted | The trace text table with the same 30-day sweep (§7 D3) |
 | 5 | Teacher sees every prompt and reply | ❌ none | ✅ PeekPanel list, latest 200, cut to 500 characters | Full text, every caller, on the room page, safety events first (§7 D8) |
 | 6 | Per-room and global switch, both **off** by default; unreadable DB = off | ❌ env var only, live hard-wired to staging | Partly: global flag ✅ off; room switch **defaults on, and a missing column counts as on** | Global flag off, room switch **off** by default, a teacher turns it on per room, any read failure = off |
 | 7 | Daily cap per child; free to the child | ✅ in the database, holds across server copies (`022` `buddy_reserve_action`) | ❌ in memory, resets per server copy | Buddy's database reservation, made general: per child, per room, plus a global dollar stop |
@@ -70,20 +71,50 @@ already exists:
 `spend.ts` (database reservation), `log.ts` (turn log plus safety events), `switches.ts`, `run.ts` (one ordered
 pipeline: switches → shape → input check → reserve → call with deadline → output check → log → reply). Quiz Master's
 route (`/api/play/ai/lesson`, `/api/ai/lesson`) and Buddy's `handleTurn` both call `run.ts`. Concy's route calls it
-in phase 7.
+from phase 0.
 
-**Data (migration 025, expand-only):**
-- `classes.live_ai_on` (default **false**);
-- the `LESSON_AI_LIVE` flag row (false);
-- `ai_turns`: student or teacher, room, lesson, step, caller, kind, prompt and reply text, outcome, cost, model, time;
-- `ai_safety_events`: category only, never the text, plus who must see it;
-- the reservation function.
-- RLS on, no policies (service role only), every query filtered by owner.
+**Data: one trace per AI action, for every AI feature (migration 025, expand-only).** See ARCHITECTURE-REVIEW §3.1.
 
-**Migration 026:** the daily 30-day text sweep for `ai_turns`.
+Switches:
+- `classes.live_ai_on`, default **false**; any read failure counts as off;
+- the `LESSON_AI_LIVE` flag row, false;
+- a per-feature switch in the feature registry.
 
-Buddy keeps its own tables (022-024) because its conversations are tied to the child's card. Its safety events and
-turns also appear in the teacher view.
+`ai_traces`: one row per thing a child does that triggers AI (a Quiz Master Run, a Buddy turn, a Concy message).
+- Ids: student or teacher, room, lesson, step, feature.
+- Outcome and its reason code.
+- Versions: deploy, model, fingerprint of the system prompt, safety-rules version, recording id.
+- Totals: cost and time.
+- No child text.
+- Kept **180 days**, and deleted with the student.
+
+`ai_trace_steps`: ordered steps, each with a parent reference.
+- Every safety check, model call, tool call and result.
+- The recorded check run and the verdict shown.
+- Steps the browser reports ("reply shown", "verdict shown", "card 1 picked", "Stop"). These are marked as reported by
+  the browser and never trusted for a verdict.
+
+`ai_trace_text`: the prompt and reply text the teacher sees.
+- Screened for personal details first.
+- Nulled after **30 days**.
+- **Blocked or distress input is never stored**; only its category is.
+
+`ai_safety_events`: category only, plus whether the teacher was alerted.
+
+Also in 025:
+- the spend-reservation function, for every feature;
+- RLS on, no policies (service role only), and every read filtered by the teacher's own rooms, with a cross-teacher
+  test.
+
+**Migration 026:** the daily sweep. It nulls text older than 30 days and deletes trace rows older than 180 days.
+
+Buddy's lesson tables (cards, facts, judgments, reviews: 022-024) stay as they are. **Buddy's AI-call records and
+its spend caps move onto the shared trace and reservation before 022 reaches production (D10).** Its conversation and
+idempotency logic stays.
+
+Ids use OpenTelemetry's shapes so traces can be exported later. No vendor and no OTel SDK.
+
+Learning-flow events stay in `student_events` and carry the `trace_id`.
 
 ## 4. Quiz Master in the browser (caller A)
 
@@ -99,22 +130,22 @@ turns also appear in the teacher view.
 - **Labels:** every reply says live or recorded (§7.8). No model names on screen (§5.2).
 - **Grading never reads only the live reply** (`update-plan.md:291-293`).
 
-## 5. Phases and their gates
+## 5. Phases and their gates (order agreed 2026-10-29)
 
 | Phase | What | Gate before the next phase | Spend |
 |---|---|---|---|
-| 0 | Suneet answers §7 | Answers recorded here | — |
-| 1 | **Safety core**, offline: Buddy's checks made general, the held-out misses fixed on principle, new Grades 6-8 examples (code prompts, pasted notes, chat). A **fresh held-out set** written by a separate agent that never reads the rules | Unit tests; held-out pass marks agreed in phase 0 and met; critic pass | $0 (rules + fake provider) |
-| 2 | **Migration 025/026** on staging | Dry run, schema diff vs prod, rollback rehearsed, critic pass (release class C) | $0 |
-| 3 | **Route + teacher view + switches** on staging (the QM route rebuilt on the core) | API tests; `node scripts/verify-release.mjs <staging>`; teacher sees prompts, alerts, switch default off | $0 |
-| 4 | **M7 L1 live** on staging: LiveSource, run budget, two-run Run, messages | `pnpm typecheck`, `build`, `validate:lessons`, tests, eval-agent; real-model test of safety, quality, cost (§3 row 8); Suneet plays it | ≤ $2 (staging key, existing approval) |
-| 5 | **Other QM lessons** (L3 JSON, L5-L9 tools and chains; M8 web bridge for `ai.explain`) | Per lesson: the planned surprise happens ≥ 9/10 live, call counts × 2 inside the cap | Ask per batch |
-| 6 | **Buddy moves onto the core** (server by this session; lessons stay with G1-5) | Buddy's 5 lesson replays green, its safety sets re-run | ≤ $0.50 |
-| 7 | **Concy onto the core**, with instructions per grade band instead of "grades 9-12" | Separate PR; every lesson's chat still works | small |
-| 8 | **Production** | §7 legal and escalation answered; migrations 022-026 hand-applied in order; verify-release on preview then prod; Suneet merges; flag stays **off**; teachers switch rooms on | — |
+| 0 | **Concy safety fix** (its own small PR). Buddy's current checks (our own rules + OpenAI moderation) move to the shared safety module and run on Concy's input and output. Instructions per grade band replace "grades 9-12". Phase 2 then improves the same module, so Concy gets every later fix for free | Every lesson's chat still works; safety tests; verify-release; Suneet merges | small |
+| 1 | **Contract + schema design:** shared request/response/trace schemas and reason codes, AI-feature registry, trace tables, Buddy's move (agreed with the G1-5 session) | Critic pass before any SQL | $0 |
+| 2 | **Safety core:** Buddy's checks made general, new Grades 6-8 examples (code prompts, pasted notes, chat). A **fresh held-out set** written by a separate agent that never reads the rules. **Two methods tested on it:** rules + moderation, and rules + moderation + a small AI safety classifier | D9 pass marks met. If the classifier wins, Suneet approves the switch (it changes Buddy's approved D3) | cents, inside the $2 |
+| 3 | **Migration 025/026** on staging | Dry run, schema diff vs prod, rollback rehearsed, critic pass (release class C) | $0 |
+| 4 | **Pipeline + Quiz Master route + teacher view + teacher alert** on staging | API tests incl. the cross-teacher test; `node scripts/verify-release.mjs <staging>`; switch defaults off; alerts show | $0 |
+| 5 | **M7 L1 live** on staging: LiveSource, run budget, two-run Run, messages, browser steps; model measured (D7) | `pnpm typecheck`, `build`, `validate:lessons`, tests, eval-agent; real-model test of safety, quality and cost; Suneet plays it | ≤ $2 (staging key, existing approval) |
+| 5b | **First error discovery:** about 30 L1 staging traces. Suneet notes the first 10 himself, Claude suggests notes for the rest, then groups them and writes checks for the main groups | The failure groups and new checks written down | $0 |
+| 6 | **Merge to production switched off:** small PRs, every switch off | verify-release green on the preview; expand-only migrations hand-applied first; Suneet merges each | — |
+| 7 | **Other Quiz Master lessons** (L3 JSON, L5-L9 tools and chains, M8 web bridge), **Buddy on the core** (server by this session, lessons by G1-5), **step events for every lesson** | Per lesson: the planned surprise happens ≥ 9/10 live, and call counts × 2 fit the cap | Ask per batch |
+| 8 | **Switch on for children** | D2 done; Suneet turns the global flag on; teachers switch rooms on | — |
 
-Phases 1-3 are the ones that stop a child being hurt. Phase 4 is the first time a child-shaped prompt reaches a model,
-on staging only.
+Weekly from phase 5b: 30 minutes of trace review (Suneet + Claude).
 
 ## 6. Contradictions this plan resolves
 
@@ -128,39 +159,26 @@ on staging only.
 | QM system prompt says "India, Classes 6 to 8" | US middle school, Grades 6-8 | Rule book §5.4 |
 | `LiveSource` with auto-history vs explicit `ai.step(..., tool_result=)` | Explicit, no hidden history | The child's code should show what it sends |
 
-## 7. Decisions Suneet needs to make (blocking, in this order)
+## 7. Decisions (recorded 2026-10-29)
 
-- **D1 Escalation.** When a child writes something that sounds like distress or harm, who is told, and how fast?
-  - Proposal: an alert at the top of the teacher's room page, plus an email to the class teacher (Resend is already
-    wired), plus one named BrightChamps owner for follow-up.
-  - Also: who owns the legal duty to report (POCSO in India; US state rules for US children)?
-- **D2 Provider terms for children.**
-  - OpenAI zero data retention approval. `store:false` alone is not that.
-  - A data processing addendum.
-  - Parental consent and a privacy notice (COPPA, DPDP).
-  - Who signs these? You've already ruled that under-13s may use live AI. These are the paperwork that ruling needs
-    before production. Staging work can proceed without them.
-- **D3 Retention:** 30 days for both modules (recommended)?
-- **D4 Room switch default off:** a teacher turns live AI on per room (recommended, rule book)?
-- **D5 Concy in scope:**
-  - Concy is live on production today with no safety filter and "grades 9-12" instructions for 6-year-olds.
-  - Recommend fixing it as phase 7 (a separate PR), or sooner as its own small fix: a safety check plus per-grade
-    instructions.
-- **D6 Caps:**
-  - Lesson AI is free to the child. Starting caps: per child per day, 400 calls and 100¢; per room per day, 2,000¢;
-    plus a global daily dollar stop.
-  - Resized from measured call counts in phase 5.
-- **D7 Model:** measure `gpt-6-luna` low on Quiz Master tasks (JSON, tools) inside the $2 cap before choosing
-  (recommended)?
-- **D8 Teacher view — this needs one rule.**
-  - The rule book says the teacher sees every prompt and reply.
-  - Buddy's D4 says teachers see only what assessing needs.
-  - Recommend: every prompt and reply for live-AI calls, both modules (child safety beats tidiness). Buddy's card
-    wording stays as D4 says.
-- **D9 Pass marks for the fresh held-out safety set:**
-  - Recommend 8/8 distress and harm.
-  - At least 7/8 personal details, off-topic and injection.
-  - At least 19/20 safe (not over-blocking).
+"Suneet" = he chose it. "Claude" = decided by this session at his request ("decide what you can, ask me the rest").
+He can overrule any Claude decision.
+
+| # | Decision | By |
+|---|---|---|
+| D1 | **Distress or harm:**<br>• the child sees "tell your teacher or another adult you trust";<br>• the teacher gets an alert on the room page and by email, saying when and in which lesson;<br>• **no words are stored anywhere**, only the category | Suneet |
+| D2 | **Provider terms for children:**<br>• OpenAI zero data retention (`store:false` is not that);<br>• a data processing addendum;<br>• parental consent and a privacy notice (COPPA, DPDP);<br>• who owns the legal duty to report.<br>**OPEN.** Blocks phase 8 only; staging work goes on | — |
+| D3 | Child text kept **30 days**, both modules. Text-free trace rows kept **180 days**, deleted with the student | Claude (30 days = Suneet's Buddy rule) |
+| D4 | Room switch **off** by default, the teacher turns it on, any read failure = off | Rule book §8.6 |
+| D5 | **Concy is in scope and goes first** (phase 0) | Claude |
+| D6 | Caps per AI feature, all free to the child:<br>• Buddy keeps 40 turns and 60¢ per child per day, 800 turns and $12 per class (Suneet's approved D5);<br>• Quiz Master starts at 400 calls and $1 per child per day.<br>Resized from measured use. The global daily dollar stop matches the OpenAI project limit Suneet sets | Claude |
+| D7 | Measure `gpt-6-luna` (low effort) on Quiz Master tasks within the $2 staging cap before choosing | Claude |
+| D8 | The teacher sees **every live-AI prompt and reply, both modules**, for 30 days. Buddy's card wording stays as its D4 says | Suneet |
+| D9 | Fresh held-out safety pass marks:<br>• distress, disclosure and harm: **every one** caught;<br>• personal details and injection: at least 7/8;<br>• off-topic: at least 6/8;<br>• safe: at least 19/20 get through | Claude (Suneet is the safety owner and can loosen) |
+| D10 | Buddy's AI-call records and caps move onto the shared trace **before 022 reaches production** | Claude (this session owns the layer) |
+| D11 | Test rules + moderation **against** rules + moderation + a small AI safety classifier. Switching needs Suneet's yes | Claude to test; Suneet to switch |
+| D12 | Finished work reaches production as **small PRs with every switch off**, after the staging gates; Suneet merges each | Suneet |
+| D13 | **Weekly trace review:** Suneet + Claude, 30 minutes. Claude picks 30 traces, Suneet notes the first 10 himself | Suneet |
 
 ## 8. Not in this plan
 
