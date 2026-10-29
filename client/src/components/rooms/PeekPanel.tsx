@@ -431,7 +431,8 @@ export function PeekPanel({
               kind={stepKind(selectedTask, { codeLab: isCodeLesson, hasBlocks: mirrorBlocks != null, quiz: isQuizStep, file: codeFile })}
               timeOnStep={selectedTaskId ? timings[selectedTaskId]?.elapsedMs : undefined}
               tries={selectedTaskId ? attempts[selectedTaskId] : undefined}
-              won={!!selectedTaskId && won.has(selectedTaskId)}
+              // a finished code step passed its check, record or not
+              won={!!selectedTaskId && (won.has(selectedTaskId) || (isCodeLesson && done.has(selectedTaskId) && (codeOnStep || !!selectedTask?.blockCanvas)))}
               updatedAt={isLiveView ? progress?.updated_at : undefined}
             />
             <div className="flex gap-1 mb-2 shrink-0" role="tablist">
@@ -467,7 +468,7 @@ export function PeekPanel({
               <div className="flex flex-col gap-2">
                 <StepContent task={selectedTask} first={taskOrder[0] ? tasksById[taskOrder[0]] : undefined} />
                 {selectedTask?.stageType === "world" && mirrorBlocks != null && (
-                  <ReadOnlyBlocklyMirror blocksJson={mirrorBlocks} height={320} />
+                  <ReadOnlyBlocklyMirror key={`m-${selectedTaskId}`} blocksJson={mirrorBlocks} height={320} />
                 )}
                 <DoodlePeek extra={data?.progress?.extra} taskId={selectedTaskId} live={isLiveView} carry={doodleEarlier} />
               </div>
@@ -483,7 +484,7 @@ export function PeekPanel({
                  block canvas inside a code lesson) and/or this step's file, live. */
               <div className="flex flex-col gap-2">
                 {mirrorBlocks != null && (
-                  <ReadOnlyBlocklyMirror blocksJson={mirrorBlocks} height={codeOnStep ? 300 : 460} />
+                  <ReadOnlyBlocklyMirror key={`m-${selectedTaskId}`} blocksJson={mirrorBlocks} height={codeOnStep ? 300 : 460} />
                 )}
                 {codeOnStep && (
                   <CodeView
@@ -493,7 +494,7 @@ export function PeekPanel({
                     height={mirrorBlocks != null ? 300 : 400}
                   />
                 )}
-                {(codeOnStep || (isCodeLesson && selectedTask?.blockCanvas)) && <LastRunView run={codeRuns[selectedTaskId!]} />}
+                {(codeOnStep || (isCodeLesson && selectedTask?.blockCanvas)) && <LastRunView run={codeRuns[selectedTaskId!]} done={done.has(selectedTaskId!)} />}
               </div>
             ) : stepFiles.length > 0 ? (
               /* A code lesson on a step that isn't a file (a form, a reading

@@ -77,21 +77,29 @@ test("practice referenceActivity: steps, select, order, hypothesis", () => {
     { prompt: "Does the name fit?", picks: ["Yes"] },
     { prompt: "What should we do?", picks: ["Ignore it", "Fix the name"] },
   ] }));
-  assert.equal(steps[0], "Activity: Does it fit?");
-  assert.match(steps[2], /Fix the name \(right after 1 wrong try: 'Ignore it'\)/);
+  assert.ok(!steps.some((l) => l.startsWith("Activity:")), "no 'Activity:' line; the step name already says it");
+  assert.match(steps[1], /Fix the name \(right after 1 wrong try: 'Ignore it'\)/);
+
+  // the same question of several pictures is numbered (doodle-l7 s1)
+  const same = clean(referenceSummary({ title: "Names", steps: [
+    { prompt: "Which name fits the picture?", picks: ["Circle"] },
+    { prompt: "Which name fits the picture?", picks: ["Circle", "Triangle"] },
+  ] }));
+  assert.match(same[0], /^Picture 1, Which name fits the picture\?: Circle/);
+  assert.match(same[1], /^Picture 2, Which name fits the picture\?: Triangle/);
 
   const select = clean(referenceSummary({ title: "Pick the triangles", selectedLabels: ["Triangle A", "Triangle B", "Triangle C"], checkTaps: 2 }));
-  assert.equal(select[1], "Kept: Triangle A, Triangle B, Triangle C (checked 2 times)");
+  assert.equal(select[0], "Kept: Triangle A, Triangle B, Triangle C (checked 2 times)");
 
   const order = clean(referenceSummary({ title: "Put the steps in order", order: { final: ["Draw", "Name", "Teach"], wrongTaps: 3 } }));
-  assert.equal(order[1], "Final order: 1. Draw, 2. Name, 3. Teach");
-  assert.equal(order[2], "Wrong taps while ordering: 3");
+  assert.equal(order[0], "Final order: 1. Draw, 2. Name, 3. Teach");
+  assert.equal(order[1], "Wrong taps while ordering: 3");
 
   const hyp = clean(referenceSummary({ title: "Plan a test", inspected: "Result 2: AI said Circle, child said did not match",
     hypothesis: "A sideways triangle", reason: "It looks different from some examples" }));
-  assert.equal(hyp[1], "Inspected: Result 2: AI said Circle, child said did not match");
-  assert.equal(hyp[2], "Chose to test: A sideways triangle");
-  assert.equal(hyp[3], "Because: It looks different from some examples");
+  assert.equal(hyp[0], "Inspected: Result 2: AI said Circle, child said did not match");
+  assert.equal(hyp[1], "Chose to test: A sideways triangle");
+  assert.equal(hyp[2], "Because: It looks different from some examples");
 });
 
 test("world-plan lines", () => {

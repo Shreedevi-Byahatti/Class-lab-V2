@@ -90,11 +90,16 @@ export function referenceSummary(d: {
   hypothesis?: string;
   reason?: string;
 }): string[] {
-  const lines = [`Activity: ${d.title}`];
+  // the board's title is already the step's name in the panel; no "Activity:" line
+  const lines: string[] = [];
   if (d.inspected) lines.push(`Inspected: ${d.inspected}`);
   if (d.hypothesis) lines.push(`Chose to test: ${d.hypothesis}`);
   if (d.reason) lines.push(`Because: ${d.reason}`);
-  for (const s of d.steps ?? []) lines.push(answerLine(s.prompt, s.picks));
+  // the same question asked of several pictures: number them, or the teacher
+  // cannot tell which answer was for which (doodle-l7 s1)
+  const steps = d.steps ?? [];
+  const repeated = new Set(steps.map((s) => s.prompt)).size < steps.length;
+  steps.forEach((s, i) => lines.push(answerLine(repeated ? `Picture ${i + 1}, ${s.prompt}` : s.prompt, s.picks)));
   if (d.selectedLabels?.length) lines.push(`Kept: ${d.selectedLabels.join(", ")}${d.checkTaps && d.checkTaps > 1 ? ` (checked ${times(d.checkTaps)})` : ""}`);
   if (d.order) {
     lines.push(`Final order: ${d.order.final.map((v, i) => `${i + 1}. ${v}`).join(", ")}`);

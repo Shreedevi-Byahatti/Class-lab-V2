@@ -424,9 +424,18 @@ export function BoardRecordView({ record }: { record: { at: number; lines: strin
 
 /** A code step's last run, as the child saw it in their console: passed, not
  *  yet (with the check's reason), or the error, and the end of the output. */
-export function LastRunView({ run }: { run: { n: number; at: number; ok: boolean | null; out?: string; error?: string; note?: string } | undefined }) {
+export function LastRunView({ run, done }: { run: { n: number; at: number; ok: boolean | null; out?: string; error?: string; note?: string } | undefined; done?: boolean }) {
   if (!run) {
-    return <Card testid="peek-last-run"><div className="text-[12px]" style={{ color: "var(--ctp-subtext0)" }}>Not run yet on this step.</div></Card>;
+    // No record is NOT "never run": runs are only recorded from this update on,
+    // and every child's earlier work has none (G1-5 verify: solved steps read
+    // "Not run yet"). Say only what is known.
+    return (
+      <Card testid="peek-last-run">
+        <div className="text-[12px]" style={{ color: "var(--ctp-subtext0)" }}>
+          {done ? "✓ This step is done. No run record to show (runs are recorded from now on)." : "No runs recorded on this step yet."}
+        </div>
+      </Card>
+    );
   }
   const head = run.error ? "Error" : run.ok === true ? "✓ Passed this step's check" : run.ok === false ? "Not done yet" : "Ran";
   const tone = run.error ? "var(--ctp-red)" : run.ok === true ? "var(--ctp-green)" : run.ok === false ? "var(--ctp-peach)" : "var(--ctp-text)";
