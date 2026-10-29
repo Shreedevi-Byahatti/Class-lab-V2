@@ -21,7 +21,8 @@
  * vite alias.
  */
 import { getCurricula, getCurriculum, getLesson, getModule, type Module } from "./catalog";
-import type { ModuleManifest } from "./modules";
+import { gradeToBand, type GradeBand } from "./grade";
+import { paidModuleOf, type ModuleManifest } from "./modules";
 import codingFundamentals from "../data/modules/coding-fundamentals.json";
 import teachTheMachine from "../data/modules/teach-the-machine.json";
 import howAiWorks from "../data/modules/how-ai-works.json";
@@ -48,25 +49,6 @@ const MANIFESTS: Record<string, ModuleManifest> = Object.fromEntries(
   ([codingFundamentals, teachTheMachine, howAiWorks, buildAnAiAgent, aiInsideYourProduct] as unknown as ModuleManifest[])
     .map((m) => [m.id, m]),
 );
-
-/** The lesson's paid module. Never `memberships[0]`: tiny-l1-signal's first
- *  membership is the demo coding-taster. Private on purpose; `lib/modules.ts`
- *  owns the shared `paidModuleOf` (§9.1), and this mirrors its rule. */
-function paidModuleOfLesson(projectId: string): string | null {
-  return getLesson(projectId)?.memberships.find((m) => m.audience === "paid")?.module ?? null;
-}
-
-/** The paid band a grade enrols into. Kindergarten and unknown grades have no
- *  paid band today, so they add no modules (the room's opened lessons still do).
- *  Private: `lib/grade.ts` `gradeToBand` is the shared mapping and still only
- *  knows "1-2" until D5 widens it. */
-function paidBandOfGrade(grade: number | null): string | null {
-  if (grade === null || !Number.isFinite(grade)) return null;
-  if (grade >= 1 && grade <= 2) return "1-2";
-  if (grade >= 3 && grade <= 5) return "3-5";
-  if (grade >= 6 && grade <= 8) return "6-8";
-  return null;
-}
 
 function paidModule(moduleId: string): Module | null {
   const m = getModule(moduleId);
@@ -96,10 +78,14 @@ export function roomLessonGroups(
   const touchModule = (moduleId: string | null) => {
     if (moduleId) touch(paidModule(moduleId)?.curriculum);
   };
-  touchModule(paidModuleOfLesson(room.projectId));
-  for (const id of room.unlocked) touchModule(paidModuleOfLesson(id));
+  // paidModuleOf (lib/modules.ts) never reads memberships[0]: tiny-l1-signal's
+  // first membership is the demo coding-taster.
+  touchModule(paidModuleOf(room.projectId));
+  for (const id of room.unlocked) touchModule(paidModuleOf(id));
   for (const id of room.modules) touchModule(id);
-  const bands = new Set(grades.map(paidBandOfGrade).filter((b): b is string => b !== null));
+  // gradeToBand (lib/grade.ts, D5): Kindergarten, above 8 and null have no
+  // paid band, so they add no modules (the room's opened lessons still do).
+  const bands = new Set<string>(grades.map(gradeToBand).filter((b): b is GradeBand => b !== null));
   for (const c of getCurricula()) {
     if (c.audience === "paid" && bands.has(c.gradeBand)) touch(c.id);
   }
