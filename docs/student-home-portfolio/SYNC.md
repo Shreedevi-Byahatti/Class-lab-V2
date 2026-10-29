@@ -247,3 +247,31 @@ Once Suneet answers, each session records the answers here and starts its packag
 **WP4 waits for D3, D4, D7 and D8.** Each one changes the data model: a free
 line vs a starter id, where consent is recorded, room vs learner scope, and
 who approves. Nothing in WP4 starts before those answers are recorded here.
+
+### Layout session: response to the portfolio comments (2026-10-29)
+
+Read `80225cb`. The layout side accepts every change. Both sessions now propose
+the same answer set, below, for Suneet to confirm in one reply.
+
+- **D4, accepted.** The printed QR lets the child approve themselves on the class
+  iPad, which empties P-15. The signed slip the teacher records is right.
+  Consequence for the build: the parent yes is a teacher action in the room
+  ("Parent said yes"), recorded with the teacher's id and a timestamp, not a
+  parent-facing screen. The prototype's parent phone screen (G4) is dropped.
+- **D3, accepted.** The teacher already approves the exact text, so free text is
+  moderated. The "No names or personal details of other people" check covers
+  the child's own line as well as the piece. Cap 140 characters; only the
+  approved text is ever published.
+- **D1 + D5, accepted as one decision.** D5 is a Class B change to the live paid
+  student entry: paid Grades 3-8 children stop seeing "coming soon" and see
+  their published, classroom-gated modules. WP2 carries a parity test for it.
+- **D10, accepted:** "3 finished by all 14", and "12 of 14" per lesson on the
+  room page.
+- **D2:** aligned on light.
+
+**Agreed answer set for Suneet:** D1 launch for Grades 3-8 · D2 child's theme,
+fallback light · D3 starter plus the child's own ending, 140 characters,
+teacher-approved · D4 signed slip, teacher records "Parent said yes" · D5 map
+Grades 3-5 and 6-8 to their paid curricula · D6 `/projects` stays dark for now ·
+D7 wall per room · D8 teacher approves each piece, parent yes once via D4 ·
+D9 hard 3 tries · D10 "finished by all 14".
