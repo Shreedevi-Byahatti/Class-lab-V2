@@ -127,6 +127,7 @@ const lessons = shipped.map((id) => {
     taskCount: (p.tasks ?? []).length,
     concepts: [...cs].sort(),
     memberships: membershipsByLesson[id] ?? [],
+    ...(p.portfolio ? { portfolio: p.portfolio } : {}), // only when set (docs/portfolio/PIECE-CONTRACT.md)
   };
 });
 const conceptsUsed = Object.fromEntries(

@@ -12,6 +12,7 @@
 //   module      — an ordered group of lessons inside a curriculum
 //   lesson      — one playable project (id == the project JSON filename)
 import catalog from "../data/catalog.generated.json";
+import type { PortfolioMarker } from "./portfolio/types";
 
 export type Audience = "demo" | "paid";
 
@@ -23,6 +24,8 @@ export interface Lesson {
   id: string; title: string; subtitle: string | null; ageBand: string | null;
   estimatedMinutes: number | null; thumbnail: string | null; thumbnailFocus?: string | null; stage: string | null;
   sidebarMode: string | null; status: string; taskCount: number; concepts: string[]; memberships: Membership[];
+  /** The lesson's `portfolio` block, only when it has one (docs/portfolio/PIECE-CONTRACT.md). */
+  portfolio?: PortfolioMarker;
 }
 export interface ConceptRef { title: string; category: string; level: string; }
 export interface Catalog {

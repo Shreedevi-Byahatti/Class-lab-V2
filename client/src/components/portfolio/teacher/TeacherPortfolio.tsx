@@ -1,0 +1,205 @@
+// The teacher's two portfolio jobs for one room (SPEC §3.5-§3.6, reset model):
+//   Work to check: one piece at a time, oldest first; the required tick; a note
+//     for the wall or a note back to the child; never a bulk approve.
+//   Walls: one row per child: what's on the wall, what waits for the parent,
+//     the parent link to share, reports.
+// Mounted in RoomDetailPage's tab hunk once WP3b hands that file over; until
+// then reachable through the dev preview entry and the route layout adds.
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import "../portfolio.css";
+import { PieceView } from "../PieceView";
+import {
+  getRoomQueue, getRoomWalls, makeParentLink, newPublicLink, parentLinkUrl, resolveReport, reviewVersion, PortfolioApiError,
+} from "@/lib/portfolioApi";
+import { checkPublicText, namesIn } from "@/lib/portfolio/text";
+import type { QueueItem, RoomWallRow } from "@/lib/portfolio/types";
+
+export function TeacherPortfolio({ roomId, initialTab = "check" }: { roomId: string; initialTab?: "check" | "walls" }) {
+  const [tab, setTab] = useState<"check" | "walls">(initialTab);
+  const [queue, setQueue] = useState<QueueItem[] | null>(null);
+  const [walls, setWalls] = useState<RoomWallRow[] | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  const load = useCallback(async () => {
+    try {
+      const [q, w] = await Promise.all([getRoomQueue(roomId), getRoomWalls(roomId)]);
+      setQueue(q);
+      setWalls(w);
+      setFailed(false);
+    } catch {
+      setFailed(true);
+    }
+  }, [roomId]);
+  useEffect(() => void load(), [load]);
+
+  if (failed) return <p className="pf-banner" role="alert">The portfolio didn't load. <button className="pf-toggle" onClick={load}>Try again</button></p>;
+  if (!queue || !walls) return <p className="pf-piece-sub">Loading…</p>;
+
+  return (
+    <div className="pf-page">
+      <div role="tablist" aria-label="Portfolio" className="pf-tabs">
+        <button role="tab" aria-selected={tab === "check"} className="pf-tab" onClick={() => setTab("check")}>
+          Work to check{queue.length ? ` · ${queue.length}` : ""}
+        </button>
+        <button role="tab" aria-selected={tab === "walls"} className="pf-tab" onClick={() => setTab("walls")}>
+          Walls{walls.some((w) => w.openReports.length) ? ` · ${walls.reduce((n, w) => n + w.openReports.length, 0)} reported` : ""}
+        </button>
+      </div>
+      {tab === "check" ? (
+        <WorkToCheck roomId={roomId} queue={queue} roster={walls.map((w) => w.studentName)} onDone={load} />
+      ) : (
+        <Walls roomId={roomId} walls={walls} onChange={load} />
+      )}
+    </div>
+  );
+}
+
+// ── Work to check ───────────────────────────────────────────────────────────
+
+function WorkToCheck({ roomId, queue, roster, onDone }: { roomId: string; queue: QueueItem[]; roster: string[]; onDone(): void }) {
+  const item = queue[0];
+  const [tick, setTick] = useState(false);
+  const [wallNote, setWallNote] = useState("");
+  const [returnNote, setReturnNote] = useState("");
+  const [hidden, setHidden] = useState<string[]>([]);
+  const [confirmNames, setConfirmNames] = useState<string[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  // Every card starts clean (S3: the tick resets per piece).
+  useEffect(() => {
+    setTick(false); setWallNote(""); setReturnNote(""); setHidden([]); setConfirmNames(null); setError(null);
+  }, [item?.version.id]);
+
+  const classmates = useMemo(() => roster.filter((n) => n !== item?.studentName), [roster, item]);
+  if (!item) return <p className="pf-banner">Nothing to check right now.</p>;
+  const v = item.version;
+  const flagged = namesIn(`${v.caption} ${wallNote}`, classmates);
+  const noteCheck = wallNote ? checkPublicText(wallNote, { ownNames: [item.studentName], writer: "teacher" }) : null;
+
+  async function act(kind: "approve" | "send_back", namesSeen?: string[]) {
+    setBusy(true);
+    setError(null);
+    try {
+      if (kind === "approve") {
+        await reviewVersion(roomId, v.id, {
+          action: "approve", checks: { noPersonalDetails: true }, frozenSha: v.frozenSha, hiddenFields: hidden,
+          ...(wallNote ? { wallNote } : {}), ...(namesSeen ? { namesSeen } : {}),
+        });
+      } else {
+        await reviewVersion(roomId, v.id, { action: "send_back", returnNote, frozenSha: v.frozenSha });
+      }
+      onDone();
+    } catch (e) {
+      if (e instanceof PortfolioApiError && e.code === "names_unconfirmed") {
+        setConfirmNames((e.details?.names as string[]) ?? []);
+      } else {
+        setError(e instanceof PortfolioApiError ? e.message : "That didn't work. Try again.");
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <article className="pf-card" aria-label={`${item.studentName}: ${item.version.frozen.title}`}>
+      <div className="pf-piece-h">
+        <div>
+          <h2 className="pf-piece-title">{item.studentName}{item.grade != null ? ` · Grade ${item.grade}` : ""}</h2>
+          <span className="pf-piece-sub">
+            Wall name {item.wallName ?? "not picked"} · {item.role === "demo" ? "demo lesson" : "module project"} · version {v.n}
+          </span>
+        </div>
+        <span className="pf-piece-sub">{queue.length > 1 ? `${queue.length - 1} more after this` : "Last one"}</span>
+      </div>
+      {item.live && <p className="pf-banner">Replaces what's on the wall now (version {item.live.n}). That one stays up until the parent says yes to this one.</p>}
+      <p className="pf-caption">{v.caption}</p>
+      {flagged.length > 0 && <p className="pf-banner" role="alert">This mentions a classmate's name: {flagged.join(", ")}.</p>}
+      <PieceView piece={v.frozen} audience="teacher" hiddenFields={hidden}
+        onToggleHide={(l) => setHidden((h) => (h.includes(l) ? h.filter((x) => x !== l) : [...h, l]))} />
+
+      <label className="pf-check">
+        <input type="checkbox" checked={tick} onChange={(e) => setTick(e.target.checked)} />
+        No real names, faces, schools or contact details of anyone, including this child, in the piece, the line or my note.
+      </label>
+      <label className="pf-label" htmlFor="pf-wallnote">A note for the wall (optional) <span className="pf-piece-sub">Anyone with the link can read it. No names, including yours.</span></label>
+      <div className="pf-input"><textarea id="pf-wallnote" className="chat-input" rows={2} maxLength={140} value={wallNote} onChange={(e) => setWallNote(e.target.value)} /></div>
+      {noteCheck && !noteCheck.ok && <p className="pf-piece-sub" role="alert">{noteCheck.message}</p>}
+      <label className="pf-label" htmlFor="pf-returnnote">Or what to fix <span className="pf-piece-sub">Only the child sees this.</span></label>
+      <div className="pf-input"><textarea id="pf-returnnote" className="chat-input" rows={2} maxLength={500} value={returnNote} onChange={(e) => setReturnNote(e.target.value)} /></div>
+
+      {confirmNames && (
+        <p className="pf-banner" role="alert">
+          This mentions a real name: {confirmNames.join(", ")}.{" "}
+          <button type="button" className="pf-toggle" onClick={() => act("approve", confirmNames)}>These aren't real people / I've checked</button>
+        </p>
+      )}
+      {error && <p className="pf-banner" role="alert">{error}</p>}
+      <div className="pf-actions">
+        <button type="button" className="sd-btn" disabled={busy || !returnNote.trim()} onClick={() => act("send_back")}>Send back with a note</button>
+        <button type="button" className="sd-btn primary" disabled={busy || !tick || (noteCheck !== null && !noteCheck.ok)} onClick={() => act("approve")}
+          aria-describedby={!tick ? "pf-tick-why" : undefined}>
+          Approve · goes to the parent
+        </button>
+      </div>
+      {!tick && <p id="pf-tick-why" className="pf-piece-sub">Tick the check above to approve.</p>}
+    </article>
+  );
+}
+
+// ── Walls ───────────────────────────────────────────────────────────────────
+
+function Walls({ roomId, walls, onChange }: { roomId: string; walls: RoomWallRow[]; onChange(): void }) {
+  const [links, setLinks] = useState<Record<string, string>>({});
+  return (
+    <div className="pf-card">
+      <table className="pf-table">
+        <thead>
+          <tr><th>Child</th><th>Wall name</th><th>On the wall</th><th>Waiting for the parent</th><th>With you</th><th>Parent link</th></tr>
+        </thead>
+        <tbody>
+          {walls.map((w) => (
+            <tr key={w.studentId}>
+              <td>{w.studentName}</td>
+              <td>{w.wallName ?? "—"}</td>
+              <td>{w.published || "—"}</td>
+              <td>{w.awaitingParent || "—"}</td>
+              <td>{w.withTeacher || "—"}</td>
+              <td>
+                {links[w.studentId] ? (
+                  <span className="pf-linkbox">
+                    <input readOnly className="chat-input" value={links[w.studentId]} onFocus={(e) => e.currentTarget.select()} aria-label={`Parent link for ${w.studentName}`} />
+                    <button type="button" className="pf-toggle" onClick={() => navigator.clipboard?.writeText(links[w.studentId])}>Copy</button>
+                  </span>
+                ) : (
+                  <button type="button" className="pf-toggle" onClick={async () => {
+                    if (w.hasParentLink && !confirm("Make a new parent link? The old one stops working.")) return;
+                    const { code } = await makeParentLink(roomId, w.studentId);
+                    setLinks((l) => ({ ...l, [w.studentId]: parentLinkUrl(code) }));
+                    onChange();
+                  }}>{w.hasParentLink ? "Make a new one" : "Make parent link"}</button>
+                )}
+                {w.published > 0 && (
+                  <button type="button" className="pf-toggle" onClick={async () => {
+                    if (!confirm("Make a new public link? The old one stops working.")) return;
+                    await newPublicLink(roomId, w.studentId);
+                    onChange();
+                  }}>New public link</button>
+                )}
+                {w.openReports.map((r) => (
+                  <span key={r.id} className="pf-report">
+                    Reported: {r.reason === "grown_up_stop" ? "a grown-up asked to stop sharing" : r.reason.replace("_", " ")}
+                    <button type="button" className="pf-toggle" onClick={async () => { await resolveReport(roomId, r.id, "restore"); onChange(); }}>Restore</button>
+                    <button type="button" className="pf-toggle" onClick={async () => { await resolveReport(roomId, r.id, "take_down"); onChange(); }}>Take down</button>
+                  </span>
+                ))}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="pf-piece-sub">The parent link opens {"the child's"} wall for a grown-up at home, who approves each piece before anyone else can see it. The code after # never reaches a server log.</p>
+    </div>
+  );
+}

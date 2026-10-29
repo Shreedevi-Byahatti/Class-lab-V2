@@ -1,9 +1,28 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { OptImage } from "@/components/shared/OptImage";
 import { useStore } from "@/store";
 import { avatarStyle } from "@/lib/profile";
 import { getLesson } from "@/lib/catalog";
 import { Confetti } from "./Confetti";
+import { portfolioEnabled } from "@/lib/portfolio/enabled";
+import { wallOfferForStudent } from "@/lib/portfolio/pieceData";
+import { getStudentInfo, isStudentSession } from "@/lib/studentSession";
+import type { WallOffer } from "@/lib/portfolio/types";
+
+/** The wall piece this child is offered for the lesson they just finished, if
+ *  any (lib/portfolio/pieces.ts). The paid scope is the paid modules of the
+ *  lessons the teacher opened, until layout's studentScope() replaces it. */
+function offerFor(projectId: string): WallOffer | null {
+  if (!portfolioEnabled() || !isStudentSession()) return null;
+  const me = getStudentInfo();
+  if (!me) return null;
+  const type = me.type === "paid" ? "paid" : "demo";
+  const scopeModules = type === "paid"
+    ? [...new Set((me.unlocked ?? []).flatMap((id) => (getLesson(id)?.memberships ?? []).filter((m) => m.audience === "paid").map((m) => m.module)))]
+    : [];
+  return wallOfferForStudent(projectId, { type, scopeModules });
+}
 
 /**
  * Full-screen Snap-story-style celebration that fires exactly ONCE per genuine
@@ -41,6 +60,7 @@ export function ProjectCompletionCelebration() {
   const profile = useStore((s) => s.profile);
   const assets = useStore((s) => s.assets);
   const markCompletionCelebrated = useStore((s) => s.markCompletionCelebrated);
+  const navigate = useNavigate();
 
   // Which project just completed (and hasn't had its finale shown yet).
   const [celebrating, setCelebrating] = useState<string | null>(null);
@@ -79,11 +99,13 @@ export function ProjectCompletionCelebration() {
 
   // Auto-dismiss timer, kept SEPARATE from detection so persisting the
   // "celebrated" flag (which mutates projects) doesn't cancel the timer.
+  // A wall piece waits for the child's choice: no auto-close (SPEC §3.4).
+  const offer = celebrating ? offerFor(celebrating) : null;
   useEffect(() => {
-    if (!celebrating) return;
+    if (!celebrating || offer) return;
     const t = setTimeout(() => close(1200), 6500);
     return () => clearTimeout(t);
-  }, [celebrating]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [celebrating, !!offer]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!celebrating) {
     return shield ? (
@@ -219,12 +241,37 @@ export function ProjectCompletionCelebration() {
 
             <div className="text-center text-[12px] mb-4" style={{ color: "var(--ctp-subtext0)" }}>
               <span style={{ color: "var(--snap-pink)" }} className="font-bold">+100 XP</span>
-              {" earned. "}
-              <span className="font-bold" style={{ color: "var(--ctp-text)" }}>{getLesson(project.projectId)?.title ?? project.projectId.replace(/-/g, " ")}</span>
-              {" is now in your portfolio."}
+              {" earned."}
+              {offer ? (
+                <> You can put <span className="font-bold" style={{ color: "var(--ctp-text)" }}>{offer.title}</span> on your portfolio wall.</>
+              ) : (
+                <>
+                  {" "}
+                  <span className="font-bold" style={{ color: "var(--ctp-text)" }}>{getLesson(project.projectId)?.title ?? project.projectId.replace(/-/g, " ")}</span>
+                  {" is now in your portfolio."}
+                </>
+              )}
             </div>
 
-            <button
+            {offer && (
+              <>
+                <button
+                  onClick={() => { close(700); navigate(`/portfolio?send=${encodeURIComponent(offer.projectId)}`); }}
+                  className="w-full px-4 py-3 rounded-full text-[14px] font-extrabold press-bounce transition-colors mb-2"
+                  style={{ background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))", color: "#11111b" }}
+                >
+                  Send to my teacher
+                </button>
+                <button
+                  onClick={() => close(700)}
+                  className="w-full px-4 py-2 rounded-full text-[13px] font-bold"
+                  style={{ color: "var(--ctp-subtext0)" }}
+                >
+                  Not now · it waits in my portfolio
+                </button>
+              </>
+            )}
+            {!offer && <button
               onClick={() => close(700)}
               className="w-full px-4 py-3 rounded-full text-[14px] font-extrabold press-bounce transition-colors"
               style={{
@@ -233,7 +280,7 @@ export function ProjectCompletionCelebration() {
               }}
             >
               Awesome! ✨
-            </button>
+            </button>}
           </div>
         </div>
       </div>

@@ -24,6 +24,16 @@
       "Python"
     ]
   },
+  "portfolio": {
+    "role": "capstone",
+    "piece": "sheet",
+    "title": "My Agent Card",
+    "summary": "An AI helper I built for a real person, with the rules it follows and what it never does.",
+    "fixStep": "finish-card",
+    "source": {
+      "output": "agent_card_final.json"
+    }
+  },
   "tasks": [
     {
       "id": "hands-off",

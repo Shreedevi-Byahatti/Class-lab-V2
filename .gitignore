@@ -28,3 +28,10 @@ math_games/
 .env.local*
 .env*.bak
 *.env-bak
+
+# local demo mode (pnpm demo): runtime state and uploaded files, never committed
+client/demo/.state.json
+client/demo/.state.json.tmp
+client/demo/.files/
+# the demo Vite cache (already under node_modules; listed for clarity)
+client/node_modules/.vite-demo/

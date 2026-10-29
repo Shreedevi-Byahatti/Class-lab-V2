@@ -22,6 +22,13 @@
       "loops"
     ]
   },
+  "portfolio": {
+    "role": "demo",
+    "piece": "maze-run",
+    "title": "Robo's Rocket",
+    "summary": "Programs I built by tapping arrows and loops to get Robo to his rocket and fix it.",
+    "fixStep": "climb-loop"
+  },
   "tasks": [
     {
       "id": "wake-up",

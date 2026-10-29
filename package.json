@@ -5,6 +5,7 @@
   "packageManager": "pnpm@9.0.0",
   "scripts": {
     "dev": "concurrently -k -n client,api -c green,cyan \"pnpm -F @class-lab/client dev\" \"pnpm -F @class-lab/api dev\"",
+    "demo": "pnpm -F @class-lab/client exec vite --config vite.demo.config.ts",
     "build": "pnpm -F @class-lab/client build",
     "typecheck": "pnpm -r typecheck",
     "gen:concept-index": "node scripts/gen-concept-index.mjs",
