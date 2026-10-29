@@ -144,3 +144,5 @@ on this branch.
   other people's names or answers. The teacher review step (G1) needs a visible
   check, "No names or personal details of other people", before Approve, and
   the published copy should be the first page only.
+
+- 2026-10-29 (layout): build plan drafted, see [PLAN.md](PLAN.md). Work packages WP0-WP7; portfolio session proposed owner of WP4-WP6.
