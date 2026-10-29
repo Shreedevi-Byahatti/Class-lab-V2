@@ -11,6 +11,7 @@ import { OfflineBanner } from "./components/shared/OfflineBanner";
 // so map them onto `default` for React.lazy.
 const LandingPage = lazy(() => lazyRetry(() => import("./pages/LandingPage").then((m) => ({ default: m.LandingPage }))));
 const ModulePage = lazy(() => lazyRetry(() => import("./pages/ModulePage").then((m) => ({ default: m.ModulePage }))));
+const ModulesHomePage = lazy(() => lazyRetry(() => import("./pages/ModulesHomePage").then((m) => ({ default: m.ModulesHomePage }))));
 const ProjectWorkspacePage = lazy(() => lazyRetry(() => import("./pages/ProjectWorkspacePage").then((m) => ({ default: m.ProjectWorkspacePage }))));
 const LibraryPage = lazy(() => lazyRetry(() => import("./pages/LibraryPage").then((m) => ({ default: m.LibraryPage }))));
 const PortfolioPage = lazy(() => lazyRetry(() => import("./pages/PortfolioPage").then((m) => ({ default: m.PortfolioPage }))));
@@ -129,6 +130,9 @@ export default function App() {
                     element={<Navigate to={isStudentSession() ? "/projects" : "/rooms"} replace />}
                   />
                   <Route path="/projects" element={<LandingPage />} />
+                  {/* Modules home: every track, one module featured. Teacher + admin
+                   *  only (students are bounced inside the page, like ModulePage). */}
+                  <Route path="/modules" element={<ModulesHomePage />} />
                   <Route path="/modules/:moduleId" element={<ModulePage />} />
                   {/* P1.3 (N4): teacher cockpit — bounce students who URL-hit it.
                    *  Defense-in-depth: /api/rooms is already requireAuth (teacher JWT),

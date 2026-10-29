@@ -1,0 +1,39 @@
+{
+  "id": "ai-studio",
+  "title": "AI Studio",
+  "curriculumId": "coding-g3-5-paid",
+  "gradeBand": "3-5",
+  "backdrop": "/tiny/blip/three-crates.jpg",
+  "modules": [
+    {
+      "n": 7,
+      "moduleId": "how-ai-works",
+      "title": "How AI Actually Works",
+      "classes": [66, 74],
+      "ships": "An AI trained on their own drawings, plus a \"where it gets confused\" report.",
+      "art": "/tiny/blip/l2-drop-arrives.jpg",
+      "status": "open"
+    },
+    {
+      "n": 8,
+      "title": "Directing AI",
+      "classes": [75, 82],
+      "ships": "A study buddy they built and wrote the rules for, that asks questions instead of answering.",
+      "status": "placeholder"
+    },
+    {
+      "n": 9,
+      "title": "Image and Design",
+      "classes": [83, 91],
+      "ships": "A character sheet and a poster series that live inside their own game.",
+      "status": "placeholder"
+    },
+    {
+      "n": 10,
+      "title": "Sound and Film",
+      "classes": [92, 100],
+      "ships": "A short film with an original song, premiered to their family.",
+      "status": "placeholder"
+    }
+  ]
+}
