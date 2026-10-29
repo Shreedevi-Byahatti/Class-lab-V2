@@ -45,8 +45,13 @@ this on every reseed and prints `SEED WARNING` for any that does not exist.
 | Saturday Demo · Robo | demo | none | robo-junior | Aanya |
 
 Play tokens are fixed (`demo-g4-anika-play-link` and so on) so links survive a
-reset. The launcher always shows the current links. Parent link and public
-wall are placeholders until the portfolio session lands them.
+reset. The launcher always shows the current links.
+
+**Portfolio.** Each room on the launcher has a **Portfolio** link
+(`/rooms/<id>?tab=check`): the room page's Portfolio tab, with Work to check and
+Walls. The parent link is made by the teacher in **Walls** ("Make parent link");
+the public link appears once a grown-up has said yes to a piece (the child sees
+"See it as others will" on `/portfolio`).
 
 **Defaults chosen**
 - *Mixed 1:1s* has `module_id = null`: a real `classes` row holds one module,

@@ -8,6 +8,7 @@ import { supabase } from "@/lib/supabase";
 import { apiWhoami } from "@/lib/api";
 import { requestNewLink } from "@/lib/requestNewLink";
 import { useStore } from "@/store";
+import { sanitizeHandle } from "@/lib/profile";
 import { getStudentInfo, clearStudentSession } from "@/lib/studentSession";
 
 // Auth bypass, three triggers, in this order of precedence:
@@ -92,6 +93,21 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
     }
     if (DEV_BYPASS) {
       setUser("dev-bypass-user", "Dev Bypass");
+      // `pnpm demo` only (VITE_CLASSLAB_DEMO is statically "" in every other
+      // build, so this branch is dead code in production): the fake server's
+      // whoami knows the demo teacher's display name ("Ms. Rao"), so show it
+      // instead of "Dev Bypass". The auto-seeded "devbypass" handle is
+      // replaced too; a handle the person chose is never touched.
+      if (import.meta.env.VITE_CLASSLAB_DEMO === "1") {
+        void apiWhoami()
+          .then((who) => {
+            if (!who.allowed || !who.me.displayName) return;
+            setUser("dev-bypass-user", who.me.displayName);
+            const st = useStore.getState();
+            if (st.profile.handle === sanitizeHandle("Dev Bypass")) st.setHandle(who.me.displayName);
+          })
+          .catch(() => { /* keep "Dev Bypass" */ });
+      }
       return;
     }
     (async () => {
