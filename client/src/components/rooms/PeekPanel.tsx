@@ -21,7 +21,7 @@ import type { BoardRecord, CodeRunRecord } from "@/lib/teacherTrace";
 import { isDoodleProject } from "@/lib/doodleWorld";
 import {
   BoardRecordView, CodeView, ChatView, LastRunView, NowBar, StepContent, answersForStep, choiceFieldsOf, fileLabel, filesForStep, hasBlockSurface, liveIsCarriedOver,
-  lookingAtOf, mergedStepMap, stepKind, stepSnapshot,
+  lookingAtOf, mergedStepMap, plainText, stepKind, stepSnapshot,
   type PeekTask,
 } from "./PeekWorkViews";
 
@@ -505,7 +505,7 @@ export function PeekPanel({
                 first={taskOrder[0] ? tasksById[taskOrder[0]] : undefined}
                 note={isLiveView && liveCarried && !onSlides
                   ? "They just opened this step: it starts on a fresh canvas, and they haven't changed it yet."
-                  : !isLiveView && !onSlides && !isDoodleProject(lessonIdShown)
+                  : !isLiveView && !onSlides && !isDoodleProject(lessonIdShown) && quizForStep.length === 0
                     ? "No saved work for this step yet (snapshots are kept from when the student works on it)."
                     : undefined}
               />
@@ -598,17 +598,17 @@ function QuizReview({ answers }: { answers: ({ beatIndex: number } & QuizEventPa
           }}
         >
           <div className="text-[12px] font-semibold mb-1" style={{ color: "var(--ctp-text)" }}>
-            {a.question || `Question ${a.beatIndex + 1}`}
+            {plainText(a.question) || `Question ${a.beatIndex + 1}`}
           </div>
           <div className="flex items-center gap-1.5 text-[12px]">
             <span aria-hidden>{a.correct ? "✅" : "❌"}</span>
             <span style={{ color: a.correct ? "var(--ctp-green)" : "var(--ctp-red)" }}>
-              {a.optionLabel || ","}
+              {plainText(a.optionLabel) || "no answer"}
             </span>
           </div>
           {!a.correct && a.correctLabel ? (
             <div className="text-[11px] mt-0.5" style={{ color: "var(--ctp-subtext0)" }}>
-              Correct answer: {a.correctLabel}
+              Correct answer: {plainText(a.correctLabel)}
             </div>
           ) : null}
           <div className="text-[10px] mt-1" style={{ color: "var(--ctp-overlay0)" }}>
