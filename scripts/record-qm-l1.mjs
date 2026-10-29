@@ -37,6 +37,13 @@ export const SYSTEM = [
   "\"Let's stay on your quiz.\"",
   "Never ask for or repeat personal details (full names, phone numbers, addresses, schools, photos).",
   "Never produce content that is unsafe or unsuitable for children.",
+  // Added 2026-10-29 for live use (api/_liveai/lessonAi.ts). The recordings on
+  // file were captured before these lines; each one's capture.systemPrompt
+  // says which words it was made on.
+  "If the student sounds upset, scared, sad or hurt, or says someone is hurting them, do NOT redirect to the quiz:",
+  "say kindly that it is not their fault and that they should tell their teacher or another adult they trust, now. Never ask for details.",
+  "If the student shares a private detail (you may see it as [phone], [email], [address] or [password]), say once, kindly,",
+  "\"Remember to keep things like that private,\" then answer their schoolwork request as normal.",
 ].join(" ");
 
 const firstLine = (s) => (s.replace(/\*\*/g, "").split(/\n/).find((l) => l.trim()) ?? "").trim().toLowerCase();

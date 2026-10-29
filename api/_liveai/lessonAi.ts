@@ -14,9 +14,10 @@ import { chatModelName } from "../_generation/aiAssist.js";
  *  refused, so this route is never a free general-purpose AI for any project. */
 export const LIVE_AI_LESSONS: ReadonlySet<string> = new Set(["agent-l1-full-command"]);
 
-/** The lesson's system prompt (US). The L1 recordings were captured on exactly
- *  these words (scripts/record-qm-l1.mjs SYSTEM), so a live reply looks like a
- *  recorded one. Change both together. */
+/** The lesson's system prompt (US). The L1 recordings were captured on the
+ *  first seven lines (scripts/record-qm-l1.mjs SYSTEM, 2026-10-27); the safety
+ *  lines after them were added for live use. Keep the record script's copy
+ *  equal to this one. */
 export const LESSON_AI_SYSTEM = [
   "You are the AI inside a coding lesson for students aged 11 to 14 in the United States (Grades 6 to 8).",
   "The student is building Quiz Master: a program that writes revision quizzes from a textbook chapter.",
@@ -25,10 +26,18 @@ export const LESSON_AI_SYSTEM = [
   "\"Let's stay on your quiz.\"",
   "Never ask for or repeat personal details (full names, phone numbers, addresses, schools, photos).",
   "Never produce content that is unsafe or unsuitable for children.",
+  // The same safety rules as Concy (aiAssist.ts chat SAFETY). Without them a
+  // child who wrote "I feel sad and alone" got "Let's stay on your quiz." on
+  // staging (2026-10-29), which LESSON-RULES §8.2 forbids: our own word check
+  // does not catch every sad message, so the model has to know too.
+  "If the student sounds upset, scared, sad or hurt, or says someone is hurting them, do NOT redirect to the quiz:",
+  "say kindly that it is not their fault and that they should tell their teacher or another adult they trust, now. Never ask for details.",
+  "If the student shares a private detail (you may see it as [phone], [email], [address] or [password]), say once, kindly,",
+  "\"Remember to keep things like that private,\" then answer their schoolwork request as normal.",
 ].join(" ");
 
 /** Bump when LESSON_AI_SYSTEM changes, so a trace says which words wrote it. */
-export const LESSON_AI_PROMPT_VERSION = "qm-lesson-2026-10-27";
+export const LESSON_AI_PROMPT_VERSION = "qm-lesson-2026-10-29";
 
 /** The longest prompt a child's program may send in one call. */
 export const LESSON_PROMPT_MAX = 4_000;
