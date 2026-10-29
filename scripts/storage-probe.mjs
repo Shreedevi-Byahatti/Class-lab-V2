@@ -5,9 +5,9 @@
  *   node scripts/storage-probe.mjs --staging   # reads .env.staging
  *   node scripts/storage-probe.mjs --prod      # reads api/.env (explicit flag required)
  *
- * WHY IT EXISTS: migration 022 drops the bucket's anon SELECT policy and its
+ * WHY IT EXISTS: migration 027 drops the bucket's anon SELECT policy and its
  * authenticated write policies (004_library_and_states.sql:67-81). This probe is
- * the before/after evidence: run it before applying 022 (expect EXPOSED), apply,
+ * the before/after evidence: run it before applying 027 (expect EXPOSED), apply,
  * run it again (expect CLOSED, and public URLs still working).
  *
  * SAFETY: READ-ONLY. It never uploads, updates or deletes. It:
@@ -97,7 +97,7 @@ const listed = root.items.length + students.items.length;
 console.log(`  anon list ""          → HTTP ${root.status}, ${root.items.length} entr${root.items.length === 1 ? "y" : "ies"}`);
 console.log(`  anon list "students/" → HTTP ${students.status}, ${students.items.length} entr${students.items.length === 1 ? "y" : "ies"}`);
 
-// 2. Do public URLs still work? (the thing 022 must not break)
+// 2. Do public URLs still work? (the thing 027 must not break)
 const obj = await findOneObject();
 let urlOk = null;
 if (!obj) {
@@ -112,11 +112,11 @@ if (!obj) {
 
 console.log("");
 if (listed > 0) {
-  console.log(`EXPOSED: the anon key lists ${listed} entr${listed === 1 ? "y" : "ies"} in "${BUCKET}". Migration 022 is not applied (or not working).`);
+  console.log(`EXPOSED: the anon key lists ${listed} entr${listed === 1 ? "y" : "ies"} in "${BUCKET}". Migration 027 is not applied (or not working).`);
   process.exit(1);
 }
 if (urlOk === false) {
-  console.log("CLOSED to listing, but a public object URL FAILED. Roll 022 back (its footer) and investigate.");
+  console.log("CLOSED to listing, but a public object URL FAILED. Roll 027 back (its footer) and investigate.");
   process.exit(2);
 }
 console.log(`CLOSED: the anon key lists nothing${urlOk ? ", and public object URLs still work" : ""}.`);

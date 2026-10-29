@@ -1,5 +1,5 @@
 -- ════════════════════════════════════════════════════════════════════
--- 022 — close listing and cross-account writes on the class-lab bucket
+-- 027 — close listing and cross-account writes on the class-lab bucket
 --
 -- WHY: 004_library_and_states.sql:62-81 gave storage.objects four policies
 -- for the `class-lab` bucket:
@@ -28,6 +28,9 @@
 -- Paths carry a random student or user uuid, so they are not guessable once
 -- listing is closed. Making the bucket private is a larger change (signed
 -- URLs everywhere) and is not part of this migration.
+--
+-- NUMBER: 022-024 are Buddy (applied on staging) and 025/026 are reserved for
+-- live AI, so this takes 027 although it ships to prod first.
 --
 -- REVERSIBLE: the rollback at the bottom recreates 004's policies exactly.
 -- Apply by hand: staging first, run the probe, then prod, run the probe.
