@@ -2,6 +2,17 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { makeBridge, installAgentRuntime, type PyLike } from "./runtime";
 import { BRIDGE_GLOBAL, CLASSLAB_AI_PY } from "./pythonShim";
+import { spawnSync } from "node:child_process";
+
+// The shim is Python inside a JS String.raw. A slip there (2026-10-29: `\\"`
+// reached Python as two backslashes) compiles in TypeScript, passes every fake
+// below, and breaks EVERY run of every agent lesson. So the real source is
+// compiled by real Python. Skipped only where no python3 exists (CI has it).
+test("the classlab shim is valid Python", (t) => {
+  const py = spawnSync("python3", ["-c", "import ast,sys; ast.parse(sys.stdin.read())"], { input: CLASSLAB_AI_PY, encoding: "utf8" });
+  if (py.error) return t.skip("no python3 here");
+  assert.equal(py.status, 0, py.stderr);
+});
 import { AgentSession } from "./session";
 import type { Cassette } from "./cassette";
 

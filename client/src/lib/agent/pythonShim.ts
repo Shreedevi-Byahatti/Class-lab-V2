@@ -150,10 +150,12 @@ class _AI:
         # Checked here, before anything is sent: an empty or non-text prompt is
         # the child's own line to fix, and it deserves a sentence, not the
         # server's validation error. (The prompt's CONTENT is never judged.)
+        # Single-quoted Python strings: this source is String.raw, so a
+        # backslash here reaches Python as written (a \\" broke the whole shim).
         if not isinstance(prompt, str):
-            raise TypeError("ai.ask needs text. Put your prompt in quotes, like \\"What do roots do?\\"")
+            raise TypeError('ai.ask needs text. Put your prompt in quotes, like "What do roots do?"')
         if not prompt.strip():
-            raise ValueError("Your prompt is empty. Write some words between the quotes on the prompt line, then Run.")
+            raise ValueError('Your prompt is empty. Write some words between the quotes on the prompt line, then Run.')
         pre = getattr(self._bridge, "precheck", None)
         if pre is not None:
             why = pre(prompt)
