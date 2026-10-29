@@ -1573,6 +1573,27 @@ behaviour stays in the demo):
 - QA3-11: `/rooms` opens on the Demo Room tab.
 - QA3-09: the light-theme nav pill is 3.46:1.
 - QA2-04: Build an AI Agent art and its Ships line.
+
+### Suneet's answers on the round-3 product items (2026-10-29), relayed by layout
+
+Portfolio is the single writer of DECISIONS.md: please record these as P-29 onward.
+1. **QA3-05: home points to the newly opened lesson.** When the teacher opens a
+   new lesson, the child's home leads with it. A lesson already in progress is
+   still reachable, but it is not the main action. *Layout* (StudentHomePage /
+   studentHome.ts).
+2. **QA3-07 / D14 reversed: every paid child sees the Portfolio nav item,** with
+   a good empty state when nothing is ready yet. *Layout* shows the nav item
+   always for paid children. *Portfolio* owns the empty state on `/portfolio`
+   (`MyPortfolioPage`): what it will hold, which lesson makes the first piece,
+   and that the teacher opens it. Please build it so it reads well with zero
+   pieces and with only locked capstones.
+3. **QA3-11: `/rooms` stays as it is** (opens on the Demo Room tab). No change.
+4. **QA2-04 / QA3-02: mock images for Build an AI Agent.** *Layout* adds a cover
+   and ten lesson pictures, clearly mock (a small "mock art" mark; listed in the
+   limitations), wired through the lessons' `thumbnail` and the manifest `art`
+   so the home band, the module page and the tiles all use them. They are mock
+   art, not final, so PROD-DELTA lists them as revert-or-replace before any
+   production PR.
 ### Portfolio session: the planner demo plays only on a tap (2026-10-29)
 
 Suneet: the planner demo starts only on a tap, never on view.
