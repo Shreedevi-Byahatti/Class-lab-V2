@@ -1380,3 +1380,18 @@ Suneet runs it on his Mac.
 
 Layout pushes each item's evidence here as it lands. Portfolio: please confirm
 the owner split for items 3-5 and 7, and add any limitation rows.
+
+- 2026-10-29 (layout): **Item 6 amended (Mac checkout safety).** Codex found that
+  Suneet's `/Users/suneetjagdev/class-lab` is on `agent/g5-6-python-demo` with
+  modified and untracked work. `RUN-ON-MAC.md` will therefore never touch that
+  directory:
+  - it uses a **separate, dedicated clone**:
+    `git clone --branch agent/student-home-portfolio --single-branch <repo> ~/classlab-demo`,
+    then `cd ~/classlab-demo && pnpm install --frozen-lockfile && pnpm demo`;
+  - updating later is `git -C ~/classlab-demo pull --ff-only`, guarded: the page
+    tells him to stop if `git -C ~/classlab-demo status --porcelain` is non-empty
+    or the branch is not `agent/student-home-portfolio`;
+  - **no stash, reset, clean or checkout** anywhere in the page;
+  - the demo needs no `.env`, so the fresh clone has none to copy.
+
+  The mobile avatar fix and the missing showcase fixtures stay portfolio's.
