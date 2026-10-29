@@ -78,6 +78,9 @@ type MockRoom = {
   /** Lessons the TEACHER has marked complete in this room (room-level
    *  progress, drives the classroom ordering "new → most completed"). */
   completed?: string[];
+  /** D10 per-lesson "finished by all": projectId → students with
+   *  `completed_at` set. Mock-only until PR-A2 adds it to GET /api/rooms/:id. */
+  lessonFinished?: Record<string, number>;
 };
 
 let seq = 100;
@@ -247,6 +250,15 @@ const imran = mkStudent("Imran", 2, { current_task_id: "what-is-a-command", comp
 const aanya = mkStudent("Aanya", 2, { last_seen_at: ago(3), current_task_id: "save-whiskers", completed_task_ids: ["wake-up", "front-door"], total_elapsed_ms: 14 * 60_000 });
 const vihaan = mkStudent("Vihaan", 1, { last_seen_at: ago(11), current_task_id: "front-door", completed_task_ids: ["wake-up"], total_elapsed_ms: 6 * 60_000 });
 
+// Grades 3-8 paid rooms (SPEC §10.2 item 4): the teacher picker must offer
+// How AI Works to a Grade 4 room, and group modules by band in a mixed room.
+const zara = mkStudent("Zara", 4, { last_seen_at: ago(4), current_task_id: "fair-test", completed_task_ids: ["look-closely"], total_elapsed_ms: 9 * 60_000, lessons_done: 2 });
+const leo = mkStudent("Leo", 4, { last_seen_at: ago(6), current_task_id: "envelope", completed_task_ids: ["look-closely", "fair-test"], total_elapsed_ms: 13 * 60_000, lessons_done: 2 });
+const meher = mkStudent("Meher", 4, { last_seen_at: ago(60 * 26), current_task_id: "look-closely", completed_task_ids: [], total_elapsed_ms: 2 * 60_000, lessons_done: 1 });
+const kian = mkStudent("Kian", 4, { last_seen_at: ago(15), current_task_id: "look-closely", completed_task_ids: [], total_elapsed_ms: 60_000, lessons_done: 2 });
+const tara = mkStudent("Tara", 4, { last_seen_at: ago(60 * 3), current_task_id: "naive-parse", completed_task_ids: ["paragraph-problem"], total_elapsed_ms: 11 * 60_000, lessons_done: 2 });
+const dev = mkStudent("Dev", 7, { last_seen_at: ago(20), current_task_id: "handle-it", completed_task_ids: ["paragraph-problem", "naive-parse"], total_elapsed_ms: 19 * 60_000, lessons_done: 1 });
+
 const rooms: MockRoom[] = [
   // ── Quiz-review demo group (dev preview of the teacher peek panel) ──
   {
@@ -323,6 +335,37 @@ const rooms: MockRoom[] = [
     createdAt: ago(60 * 24 * 22),
     students: [ishaan],
     sessions: [ses(2, "tiny-l2-kitchen", [ishaan.id]), ses(9, "tiny-l1-signal", [ishaan.id])],
+  },
+  {
+    id: "room-g4-how-ai-works",
+    name: "Grade 4 · How AI Works",
+    type: "paid",
+    projectId: "blip-l3-train-test",
+    scheduledAt: inDays(2, 15, 30),
+    createdAt: ago(60 * 24 * 20),
+    students: [zara, leo, meher, kian],
+    sessions: [
+      ses(5, "blip-l2-feed-it", [zara.id, leo.id, kian.id]),
+      ses(12, "blip-l1-hatch", [zara.id, leo.id, meher.id, kian.id]),
+    ],
+    modules: ["how-ai-works"],
+    unlocked: ["blip-l1-hatch", "blip-l2-feed-it", "blip-l3-train-test"],
+    completed: [],
+    lessonFinished: { "blip-l1-hatch": 4, "blip-l2-feed-it": 3, "blip-l3-train-test": 0 },
+  },
+  {
+    id: "room-mixed-1to1s",
+    name: "Mixed 1:1s",
+    type: "paid",
+    projectId: "agent-l2-structure",
+    scheduledAt: inDays(1, 18, 0),
+    createdAt: ago(60 * 24 * 14),
+    students: [tara, dev],
+    sessions: [ses(6, "agent-l1-full-command", [tara.id, dev.id]), ses(13, "blip-l1-hatch", [tara.id])],
+    modules: ["how-ai-works", "build-an-ai-agent"],
+    unlocked: ["blip-l1-hatch", "agent-l1-full-command", "agent-l2-structure"],
+    completed: [],
+    lessonFinished: { "blip-l1-hatch": 1, "agent-l1-full-command": 2, "agent-l2-structure": 0 },
   },
   // ── Demos (Robo, walk-in, no schedule, no session history) ──
   {
@@ -467,6 +510,7 @@ export const devRooms = {
         unlocked: r.unlocked ?? [],
         completed: r.completed ?? [],
       },
+      ...(r.lessonFinished ? { lessonFinished: r.lessonFinished } : {}),
       sessions: [...r.sessions].sort((a, b) => b.at.localeCompare(a.at)),
       students: r.students.map(toDetailStudent),
       progress: r.students.map((s) => ({
