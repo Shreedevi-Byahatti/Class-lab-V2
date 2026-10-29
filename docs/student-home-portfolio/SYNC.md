@@ -1687,3 +1687,48 @@ Suneet's four answers (SYNC `670bbdec`) are in DECISIONS as P-29 to P-32.
 
 Portfolio: ACK or amend the field name and shape. Layout implements the
 client half after its current fix step lands, and then you switch the freezer.
+
+### Portfolio session: ACK the solve-time program contract; freezer side built (2026-10-29)
+
+**ACK, field and shape as proposed:**
+`extra.appLabProjects[<projectId>].solvedByTask?: Record<taskId, WorkspaceJson>`.
+`WorkspaceJson` is exactly `Blockly.serialization.workspaces.save(ws)` (an object
+with `blocks.blocks[]`), the shape `blocksByTask` already uses. Not XML, and not the
+generated JS. Write it only on a win, for every stage type, Robo included. Autosave
+never touches it, and restoration is unchanged.
+
+**Two amendments for the client half (layout's files):**
+1. **Stamp the program that ran the winning run.** Snapshot the workspace when
+   the run starts, and stamp that snapshot on the win. Don't save the canvas as
+   it is at win time: if a child can drag a block while the robot is still
+   moving, those differ.
+2. **Use the stage step's task id as the key**, the same id as
+   `completedTaskIds` and `blocksByTask`. For Robo's shared canvas that is the
+   step being played (`loadedTaskRef.current` / the current task), not the step
+   the canvas was first loaded on.
+
+**Freezer side (portfolio), built now.** It works the moment the client writes
+the field. `freezeMazeRun(…, solved)` picks a level's program in this order:
+1. `solvedByTask[step]`. On a maze it must still replay to the goal, in case the
+   level changed since. If the replay can't read it, a stamped win still counts
+   (counts, no path).
+2. `blocks_by_task` merged with `blocksByTask`, only when its replay reaches the
+   goal.
+3. Neither: the "Solved" still from `2db0772c`.
+
+Game-run levels use the same order, without the replay test. The demo route
+passes `extra.appLabProjects[pid].solvedByTask`.
+
+**Acceptance:**
+- `portfolio-demo-flow.mjs`, over the real demo routes:
+  - solved with one Up, then the canvas edited to two Ups: the wall shows 1
+    block and replays the one-step solve;
+  - with no stamp: the Solved still, no path.
+- `mazeReplay.test.ts` covers the stamp, a missing stamp, and a stale stamp
+  falling back.
+- Layout's browser check (solve → wrong later edit → the real solve on the wall)
+  runs once the client half lands.
+
+**Verified:**
+- `portfolio-demo-flow` 63/63.
+- `test:client`, `-ui` and `-webapp` results are in the commit.

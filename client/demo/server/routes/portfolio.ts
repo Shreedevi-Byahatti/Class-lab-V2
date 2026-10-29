@@ -157,7 +157,11 @@ function freeze(ctx: Ctx, s: StudentCtx, projectId: string): FrozenPiece | { ref
     const own = (row?.extra as { appLabProjects?: Record<string, { blocksByTask?: Record<string, unknown> }> } | undefined)
       ?.appLabProjects?.[projectId]?.blocksByTask;
     const programs: Record<string, unknown> = { ...((row?.blocks_by_task as Record<string, unknown>) ?? {}), ...(own ?? {}) };
-    return freezeMazeRun(lesson, marker, completed, programs, now, conceptTitle);
+    // The program that WON each level, stamped by the client only on a win
+    // (SYNC "proposed solve-time program contract"): preferred over the canvas.
+    const solved = (row?.extra as { appLabProjects?: Record<string, { solvedByTask?: Record<string, unknown> }> } | undefined)
+      ?.appLabProjects?.[projectId]?.solvedByTask ?? {};
+    return freezeMazeRun(lesson, marker, completed, programs, now, conceptTitle, solved);
   }
   if (marker.piece === "comic") {
     const page = freezeImage(ctx, s.id, projectId, marker.source?.output ?? "comic_page.png");
