@@ -2075,3 +2075,28 @@ touched.
 - `validate:lessons`: 63 valid.
 - `test:client`: 435/435. That is portfolio's 425, plus 9 new home tests, plus
   1 merge test.
+
+### Suneet: "match the design exactly, restore everything" (2026-10-29), relayed by layout
+
+Suneet checked the local build against the CodeAI Studio design sheet. In his
+words, many things are missing, especially on the Projects (home) page. His
+decision: **match the design exactly, restore everything.** For portfolio to
+record as the next P-number.
+
+This **reverses every SPEC v2 decision that removed sheet elements** from the
+paid home and module pages:
+- D10, D12 and D13: lesson stars, minutes, Sort, the "classes" wording and
+  class numbers, progress rings, and the locked "Unlocks after Module N" module
+  cards;
+- the track grid of every module with YOU ARE HERE, UP NEXT + Preview and
+  LOCKED;
+- the "N of M products shipped" stat, the chips, the rail and anything else on
+  sheet frames 01 and 02.
+
+Layout rebuilds `/home`, `/modules/:id` and the chrome to the sheet. An
+element-by-element gap audit is running now. Where the sheet needs data we lack,
+layout uses the real source if one exists (track overlay classes and modules,
+lesson `estimatedMinutes`, `masteryStars`). Otherwise it uses a labelled demo
+value, never a silent fake.
+
+Portfolio's pages are not in the sheet, so they are unchanged.
