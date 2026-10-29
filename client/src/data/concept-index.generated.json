@@ -3,32 +3,57 @@
     "id": "agent-l1-full-command",
     "tasks": [
       {
-        "id": "the-switch",
+        "id": "qm1-meet",
         "conceptIds": [
           "ai-engineering"
         ]
       },
       {
-        "id": "first-call",
+        "id": "qm1-guess-first",
         "conceptIds": [
           "ai-engineering"
         ]
       },
       {
-        "id": "three-times",
+        "id": "qm1-first-prompt",
+        "conceptIds": [
+          "ai-engineering"
+        ]
+      },
+      {
+        "id": "qm1-ask-again",
+        "conceptIds": [
+          "ai-engineering"
+        ]
+      },
+      {
+        "id": "qm1-quick-check",
+        "conceptIds": [
+          "ai-engineering"
+        ]
+      },
+      {
+        "id": "qm1-is-it-right",
         "conceptIds": [
           "ai-engineering",
-          "temperature"
-        ]
-      },
-      {
-        "id": "no-error",
-        "conceptIds": [
           "hallucination-mitigation"
         ]
       },
       {
-        "id": "wrap",
+        "id": "qm1-never-left",
+        "conceptIds": [
+          "ai-engineering"
+        ]
+      },
+      {
+        "id": "qm1-final-check",
+        "conceptIds": [
+          "ai-engineering",
+          "hallucination-mitigation"
+        ]
+      },
+      {
+        "id": "qm1-what-we-learned",
         "conceptIds": [
           "ai-engineering"
         ]
@@ -68,26 +93,43 @@
     "id": "agent-l2-structure",
     "tasks": [
       {
-        "id": "paragraph-problem",
+        "id": "whose-hour",
         "conceptIds": [
-          "structured-outputs"
+          "ai-engineering"
         ]
       },
       {
-        "id": "naive-parse",
+        "id": "guess-first",
         "conceptIds": [
-          "structured-outputs"
+          "ai-engineering"
         ]
       },
       {
-        "id": "handle-it",
+        "id": "ask-mrs-iyer",
         "conceptIds": [
-          "structured-outputs",
-          "evaluation-metrics"
+          "ai-engineering"
         ]
       },
       {
-        "id": "agent-card",
+        "id": "quiz-master-rules",
+        "conceptIds": [
+          "ai-engineering"
+        ]
+      },
+      {
+        "id": "wont-do",
+        "conceptIds": [
+          "ai-engineering"
+        ]
+      },
+      {
+        "id": "job-check",
+        "conceptIds": [
+          "ai-engineering"
+        ]
+      },
+      {
+        "id": "it-has-a-job",
         "conceptIds": [
           "ai-engineering"
         ]

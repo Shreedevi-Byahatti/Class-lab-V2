@@ -54,6 +54,7 @@ function readDiagramKeys(root: string): Set<string> {
     "client/src/components/concepts/DoodleRecordDiagrams.tsx",
     "client/src/components/concepts/DoodlePictureRegistry.tsx",
     "client/src/components/concepts/DoodleCollectionTeaching.tsx",
+    "client/src/components/concepts/QuizMasterDiagrams.tsx",
   ];
   const referenceScenes = JSON.parse(readFileSync(resolve(root, "client/src/data/doodle-reference-scenes.json"), "utf8"));
   const keys = new Set<string>(Object.keys(referenceScenes.scenes));

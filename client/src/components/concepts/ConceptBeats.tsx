@@ -186,6 +186,7 @@ function ConceptBeatsCore({
   onBeatChange,
   practice = false,
   onReplay,
+  notice,
 }: {
   practice?: boolean;
   onReplay?: () => void;
@@ -234,6 +235,10 @@ function ConceptBeatsCore({
    *  beat-scoped chrome — the 🗝️ teacher key must not float over a STORY
    *  slide showing quiz answers for questions that are not on screen. */
   onBeatChange?: (index: number) => void;
+  /** A message from the page for the verdict strip above the band (e.g. "Not
+   *  finished yet"), shown like a wrong quiz answer. A new id shows it again;
+   *  it survives the step swap that usually comes with it. */
+  notice?: { id: number; text: string } | null;
 }) {
   const practiceAnswers = useRef<Record<string, QuizAnswer>>({});
   const getQuizAnswer = (key:string) => practice ? practiceAnswers.current[key] ?? null : readSavedQuizAnswer(key);
@@ -323,6 +328,7 @@ function ConceptBeatsCore({
   // navigating from a step with N beats to a step with fewer beats can
   // leave idx out of range and the player renders nothing.
   const pendingMomentRef = useRef(true);
+  const pendingNoticeRef = useRef<{ id: number; text: string } | null>(null);
   // Progress-report dedupe (see the onProgress effect below).
   const lastProgressKey = useRef("");
   useEffect(() => {
@@ -351,7 +357,12 @@ function ConceptBeatsCore({
       if (safeIdx === 0 || beats.length === 1) {
         pendingMomentRef.current = false;
         const um = unlockRef.current;
-        setFeedback(um ? { tone: "unlock", text: um.text, icon: um.icon } : null);
+        // A page notice that came with this swap (its id is its time) survives
+        // the settle pass; an old one never reappears on a later step.
+        const pn = pendingNoticeRef.current;
+        pendingNoticeRef.current = null;
+        const fresh = pn && Date.now() - pn.id < 3000 ? pn : null;
+        setFeedback(fresh ? { tone: "wrong", text: fresh.text } : um ? { tone: "unlock", text: um.text, icon: um.icon } : null);
       }
       return;
     }
@@ -359,6 +370,15 @@ function ConceptBeatsCore({
     if (prevIdxRef.current !== null && prevIdxRef.current !== safeIdx) setFeedback(null);
     prevIdxRef.current = safeIdx;
   }, [safeIdx, beats]);
+  // A page notice goes in the same strip. Mid step-swap it waits for the
+  // settle pass above, which would otherwise clear it.
+  useEffect(() => {
+    if (!notice) return;
+    // Show it now, and keep it for the step swap that usually follows (its
+    // settle pass would otherwise clear the strip).
+    pendingNoticeRef.current = notice;
+    if (!pendingMomentRef.current) setFeedback({ tone: "wrong", text: notice.text });
+  }, [notice?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const beat = beats[safeIdx];
   useEffect(()=>setMentorOverride(undefined),[safeIdx,beats]);
   const mentorLine = mentorOverride ?? beat?.say;
@@ -593,7 +613,7 @@ function ConceptBeatsCore({
               <RecipeCard {...beat.recipe} />
             </div>
           ) : beat.image ? (
-            <ImageSlide src={pickedStriker === "strikerGirl" && GIRL_VARIANT_IMAGES[beat.image] ? GIRL_VARIANT_IMAGES[beat.image] : beat.image} caption={beat.caption} say={showNarration ? beat.say : undefined} placement={beat.captionPlacement} preserveScene={beat.activityLayout} />
+            <ImageSlide src={pickedStriker === "strikerGirl" && GIRL_VARIANT_IMAGES[beat.image] ? GIRL_VARIANT_IMAGES[beat.image] : beat.image} caption={beat.caption} say={showNarration ? beat.say : undefined} placement={beat.captionPlacement} preserveScene={beat.activityLayout} fit={beat.imageFit} bg={beat.imageBg} />
           ) : beat.figure?.kind === "learnBoard" ? (
             // The learn board is its OWN full slide (2-row panel, its own header),
             // not a capped figure — so it fills the slide instead of the 250px slot.
@@ -2204,7 +2224,7 @@ export function ExplainerSlide({
     return (
       <div className="absolute inset-0 flex items-center justify-center gap-8 px-8 py-6 overflow-hidden">
         <div className="flex items-center justify-center" style={{ flex: "1 1 55%", minWidth: 0, maxWidth: "56%" }}>
-          {DiagramCmp ? <div data-figure={diagram} style={{ width: "100%" }}><DiagramCmp /></div>
+          {DiagramCmp ? <div data-figure={diagram} style={{ width: "100%" }}><DiagramCmp projectId={projectId} /></div>
             : <img src={image} alt="" style={{ maxWidth: "100%", maxHeight: 340, objectFit: "contain" }} draggable={false} />}
         </div>
         <div className="flex flex-col items-start text-left gap-3" style={{ flex: "1 1 42%", minWidth: 0 }}>
@@ -2271,7 +2291,10 @@ export function ExplainerSlide({
       {blocks ? <BlockBeat blocks={blocks} /> : null}
 
       {/* World Cup coded concept diagram (registry-keyed; other lessons don't set it). */}
-      {DiagramCmp ? <div data-figure={diagram}><DiagramCmp projectId={projectId} /></div> : null}
+      {/* Capped at the slide's width: a figure wider than a narrow slide (a
+          tablet in landscape) was centred and clipped on BOTH sides. Figures
+          that already fit are unaffected. */}
+      {DiagramCmp ? <div data-figure={diagram} style={{ maxWidth: "100%", minWidth: 0 }}><DiagramCmp projectId={projectId} /></div> : null}
 
       {/* the coded model:
           · model + numberLine → area pizza + NUMBER LINE side by side (compact); the
@@ -2457,7 +2480,7 @@ function JourneyStrip({ points }: { points: string[] }) {
 
 /** Full-bleed story image with the caption overlaid, image slides a teacher
  *  narrates (like the onboarding storyboard). Falls back if the image 404s. */
-export function ImageSlide({ src, caption, say, placement, preserveScene = false }: { src: string; caption?: string; say?: string; placement?: "bottom" | "top"; preserveScene?: boolean }) {
+export function ImageSlide({ src, caption, say, placement, preserveScene = false, fit, bg }: { src: string; caption?: string; say?: string; placement?: "bottom" | "top"; preserveScene?: boolean; fit?: "contain"; bg?: string }) {
   const [broken, setBroken] = useState(false);
   // Reset the fallback whenever the image changes. Without this, a 404 on one
   // step's image leaves `broken` true, and because the slide element is reused
@@ -2495,7 +2518,20 @@ export function ImageSlide({ src, caption, say, placement, preserveScene = false
             <OptImage src={src} alt="" data-testid="story-artwork" className="absolute inset-0 w-full h-full object-contain" draggable={false}
               onError={() => setBroken(true)} />
           </>
-        ) : <OptImage src={src} alt="" className="absolute inset-0 w-full h-full object-cover" draggable={false} onError={() => setBroken(true)} />
+        ) :
+        /* object-cover: the 16:9 story art FILLS the LabConcepts board edge-to-edge
+         *  (matches production). The card is slightly wider than 16:9, so a few px
+         *  crop off top/bottom, the subject is centred + the caption sits over the
+         *  bottom strip, so nothing important is lost. */
+        fit === "contain" ? (
+          /* G6-8 framing rule: the COMPLETE picture, never cropped; the spare
+           *  space is the scene's own colour (imageBg), not a frame. */
+          <div className="absolute inset-0" style={{ background: bg ?? "#1f2433" }}>
+            <OptImage src={src} alt="" className="absolute inset-0 w-full h-full object-contain" draggable={false} onError={() => setBroken(true)} />
+          </div>
+        ) : (
+          <OptImage src={src} alt="" className="absolute inset-0 w-full h-full object-cover" draggable={false} onError={() => setBroken(true)} />
+        )
       )}
       {caption && !broken && (
         <StoryCaption caption={caption} say={say} placement={placement} renderCaption={renderCaption} />

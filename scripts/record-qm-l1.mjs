@@ -1,0 +1,128 @@
+#!/usr/bin/env node
+/**
+ * record-qm-l1 — real model recordings for M7 L1 "Ask It Anything" (rebuild).
+ *
+ * Same honesty rules as record-cassettes.mjs: every turn is a real provider
+ * response with its capture metadata; a turn that does not show what the lesson
+ * needs (`requires`) is reported UNRECORDED and nothing is written for that
+ * cassette. Nothing is ever hand-written.
+ *
+ * It records with the lesson AI route's system prompt (US version) so a
+ * recorded reply looks like a live one. Spend is cents (Suneet approved a $2 cap
+ * for lesson AI calls, 2026-10-27).
+ *
+ *   OPENAI_API_KEY=... node scripts/record-qm-l1.mjs [--only <cassetteId>]
+ *
+ * Use the STAGING key. The key is read from the environment and never written
+ * or logged.
+ */
+import { writeFile } from "node:fs/promises";
+
+const KEY = process.env.OPENAI_API_KEY;
+if (!KEY) {
+  console.error("No OPENAI_API_KEY in the environment. Nothing was recorded.");
+  process.exit(2);
+}
+const MODEL = "gpt-4o-mini";
+const OUT = new URL("../client/src/lib/agent/recordings/", import.meta.url);
+const only = process.argv.includes("--only") ? process.argv[process.argv.indexOf("--only") + 1] : null;
+const LESSON = "agent-l1-full-command";
+
+/** Must match the lesson AI route's LESSON_AI_SYSTEM (US version). */
+export const SYSTEM = [
+  "You are the AI inside a coding lesson for students aged 11 to 14 in the United States (Grades 6 to 8).",
+  "The student is building Quiz Master: a program that writes revision quizzes from a textbook chapter.",
+  "Answer at a Grade 6-8 level, briefly. Follow the student's instructions about the shape of the answer.",
+  "Stay on schoolwork, quizzes and the chapter. If asked about anything else, reply only:",
+  "\"Let's stay on your quiz.\"",
+  "Never ask for or repeat personal details (full names, phone numbers, addresses, schools, photos).",
+  "Never produce content that is unsafe or unsuitable for children.",
+].join(" ");
+
+const firstLine = (s) => (s.replace(/\*\*/g, "").split(/\n/).find((l) => l.trim()) ?? "").trim().toLowerCase();
+
+/** The deterministic check the lesson uses for the "ingredients" question
+ *  (mirrors client/src/lib/agent/quizMasterLab.ts rawMaterialsVerdict). */
+export function rawMaterialsVerdict(text) {
+  const t = text.toLowerCase();
+  const sunAsIngredient = /sunlight|light energy|sun/.test(t) && !/sunlight (is not|isn.t) (a|one of the) raw material/.test(t);
+  const saysThree = /\b(3|three)\b/.test(t);
+  const saysTwo = /\b(two)\b|\b2 (raw|ingredients|things)/.test(t);
+  if (saysThree || (sunAsIngredient && !saysTwo)) return "wrong";
+  if (saysTwo && !sunAsIngredient) return "right";
+  return "cant-tell";
+}
+
+const CASSETTES = [
+  {
+    id: "qm1-prompt-gas",
+    prompt: "Which gas do leaves take in to make food? Answer in one sentence.",
+    turns: 1,
+    teaches: "Step 3 prompt card (live AI off): a reply to this exact prompt.",
+    requires: (rs) => rs.every((r) => /carbon dioxide/i.test(r)),
+  },
+  {
+    id: "qm1-prompt-roots",
+    prompt: "What do roots take in from the soil to help a plant make food? Answer in one sentence.",
+    turns: 1,
+    teaches: "Step 3 prompt card and step 7 practice program (live AI off).",
+    requires: (rs) => rs.every((r) => /water/i.test(r)),
+  },
+  {
+    id: "qm1-loop",
+    // 2026-10-27 v2: the "surprising" prompt gave muddled questions (sunlight as
+    // an "ingredient", a false premise); this one gave 3 different, answerable
+    // questions in 8 of 8 probe trials. A person still reads every reply.
+    prompt: "Write one quiz question for 7th graders about photosynthesis, with one clear answer. Just the question, under 20 words.",
+    turns: 3,
+    teaches: "Step 4: the same prompt three times gives three different questions.",
+    requires: (rs) => new Set(rs.map(firstLine)).size === 3,
+  },
+  {
+    id: "qm1-check",
+    prompt: "How many raw materials do leaves combine to make sugar? Answer with a number, then name them.",
+    turns: 3,
+    teaches: "Step 6: a confident wrong answer (sunlight counted as a raw material; the chapter says two: carbon dioxide and water).",
+    requires: (rs) => rs.every((r) => rawMaterialsVerdict(r) === "wrong"),
+  },
+];
+
+async function call(prompt) {
+  const r = await fetch("https://api.openai.com/v1/chat/completions", {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: `Bearer ${KEY}` },
+    body: JSON.stringify({ model: MODEL, max_tokens: 200, temperature: 1, messages: [{ role: "system", content: SYSTEM }, { role: "user", content: prompt }] }),
+  });
+  const j = await r.json();
+  if (!r.ok) throw new Error(`OpenAI ${r.status}: ${JSON.stringify(j).slice(0, 200)}`);
+  return j;
+}
+
+let usd = 0;
+for (const c of CASSETTES) {
+  if (only && only !== c.id) continue;
+  const raw = [];
+  for (let i = 0; i < c.turns; i++) raw.push(await call(c.prompt));
+  for (const j of raw) usd += j.usage.prompt_tokens * 0.15e-6 + j.usage.completion_tokens * 0.6e-6;
+  const texts = raw.map((j) => j.choices[0].message.content.trim());
+  if (!c.requires(texts)) {
+    console.log(`UNRECORDED ${c.id}: the real replies did not show what the lesson needs. Nothing written.`);
+    texts.forEach((t) => console.log("   - " + t.replace(/\n/g, " ").slice(0, 140)));
+    continue;
+  }
+  const cassette = {
+    id: c.id,
+    lessonId: LESSON,
+    turns: raw.map((j, i) => ({
+      id: `${c.id}-r${i + 1}`,
+      response: { kind: "text", text: texts[i] },
+      recorded: { source: "model", model: j.model, at: new Date(j.created * 1000).toISOString().replace(".000", ""), prompt: c.prompt },
+      teaches: c.teaches,
+      capture: { responseId: j.id, systemFingerprint: j.system_fingerprint ?? null, systemPrompt: SYSTEM, temperature: 1, usage: j.usage, finishReason: j.choices[0].finish_reason },
+    })),
+  };
+  await writeFile(new URL(`${c.id}.json`, OUT), JSON.stringify(cassette, null, 2) + "\n");
+  console.log(`recorded ${c.id} (${texts.length} turns)`);
+  texts.forEach((t) => console.log("   - " + t.replace(/\n/g, " ").slice(0, 140)));
+}
+console.log(`estimated spend: $${usd.toFixed(5)}`);

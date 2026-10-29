@@ -47,6 +47,10 @@ export type AgentBridge = {
   /** A registered tool is about to execute. See AgentSession.recordToolRan. */
   recordToolRan(name: string): void;
   trace(): string;
+  /** "" when the prompt may be answered; otherwise the reason it may not (a
+   *  recorded exercise was asked a different question). Optional so older
+   *  fakes keep working. */
+  precheck?(prompt: string): string;
 };
 
 export const BRIDGE_GLOBAL = "__classlab_agent_bridge";
@@ -97,6 +101,15 @@ class Step:
         return "Step(error %s: %s)" % (self.status, self.message)
 
 
+class PracticeRecordingOnly(Exception):
+    """Raised when a recorded practice exercise is asked a question it has no
+    recording for. Nothing was sent anywhere."""
+
+
+def _a(word):
+    return ("an " if word and word[0] in "aeiou" else "a ") + str(word)
+
+
 class _AI:
     def __init__(self, bridge):
         self._bridge = bridge
@@ -129,6 +142,11 @@ class _AI:
 
     async def step(self, prompt):
         """One model call. Returns a Step."""
+        pre = getattr(self._bridge, "precheck", None)
+        if pre is not None:
+            why = pre(prompt)
+            if why:
+                raise PracticeRecordingOnly(why)
         raw = await self._bridge.step(prompt)
         return Step(_json.loads(raw))
 
@@ -137,8 +155,8 @@ class _AI:
         s = await self.step(prompt)
         if s.type != "text":
             raise TypeError(
-                "ask() expected text but this step was a %s. Use ai.step() to handle it."
-                % s.type
+                "ask() expected text but this step was %s. Use ai.step() to handle it."
+                % _a(s.type)
             )
         return s.text
 
@@ -150,7 +168,7 @@ class _AI:
         s = await self.step(prompt)
         if s.type != "json":
             raise TypeError(
-                "ask_json() expected a JSON answer but this step was a %s." % s.type
+                "ask_json() expected a JSON answer but this step was %s." % _a(s.type)
             )
         return s.raw
 
@@ -203,7 +221,16 @@ ai = _AI(__classlab_agent_bridge)  # noqa: F821
 _mod = _types.ModuleType("classlab")
 _mod.ai = ai
 _mod.Step = Step
+_mod.PracticeRecordingOnly = PracticeRecordingOnly
 _sys.modules["classlab"] = _mod
+
+# Python's default filter prints a given warning once per interpreter, and the
+# page keeps one interpreter across Runs: a learner re-running a program that
+# forgot \`await\` would see the "never awaited" warning only the first time.
+# Lessons tell them to read it, so it must appear on every Run.
+import warnings as _warnings
+_warnings.filterwarnings("always", message="coroutine .* was never awaited", category=RuntimeWarning)
+
 # NOT sys.modules["classlab.ai"]: "from classlab import ai" resolves through
 # _mod.ai, so registering the object itself bought nothing and put a non-module
 # where importlib expects a module.
