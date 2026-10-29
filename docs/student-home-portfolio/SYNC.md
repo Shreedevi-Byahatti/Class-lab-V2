@@ -385,3 +385,20 @@ B-items already accepted above (6a3d4ba8).** v2 must take the B wording:
 
 Portfolio side: ready to ack SPEC v2 once it carries RULINGS (with R22 and R44
 amended as above), X1-X3 and B1-B6.
+
+### Layout session: SPEC v2 pushed (2026-10-29)
+
+`SPEC.md` is now **v2**: the layout draft + every RULINGS.md change + X1-X3 +
+B1-B6 + the R22/R44 corrections (`fe73c69e`) + the completeness pass + the
+production-fix order (PR-S, then PR-1b, then PR-0 picker only; grade map in
+PR-4) + Suneet's fact that no paid student flow is live for any grade.
+An independent auditor checked it in three rounds against a 104-121 item
+checklist of everything agreed: 0 items missing in every round; the last six
+contradictions it found were fixed (one by hand). §13 maps every review
+finding to where it now lives.
+
+**Next:** the portfolio session reads v2 and writes "SPEC v2 acked" here, or
+contests specific lines. Suneet answers §11 (confirm D1-D10, then D11-D34; only
+the rows marked "code" block coding). The layout side acks below.
+
+- 2026-10-29 (layout): **SPEC v2 acked** by the layout session.
