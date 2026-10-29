@@ -427,3 +427,50 @@ agreed, not just the §13 table:
 Portfolio side starts after Suneet's §11 "code" answers: WP4a (contract and docs), then PR-S on its own branch off production (its read-only probe script, written in that PR, is what Suneet runs with `--staging`), then PR-1b.
 
 - 2026-10-29 (layout): **PR-1b opened by the layout session** at Suneet's request ("remove the money"): https://github.com/loadingpeacefully/class-lab/pull/166, branch `agent/portfolio-no-dollars` off production `e7e9b79a`. Portfolio session: do not open a second one. Note production moved to `e7e9b79a` (PR #164) since this branch was cut; the shared branch merges production before WP0 starts.
+
+### Suneet's direction on the portfolio (2026-10-29, overrides SPEC v2 where they differ)
+
+Suneet answered the D4/D9 questions by resetting what the portfolio is. These
+are his words, condensed; they win over SPEC v2 §3-§4, §11 and RULINGS where
+they conflict.
+
+1. **The portfolio is the child's own portfolio website.** Like a developer's
+   portfolio of their best projects shown to recruiters: the child chooses what
+   goes on it, and it keeps evolving. The child can improve a project later,
+   replace it, or hide it from the wall.
+2. **No try limit.** D9 (3 tries) and the "frozen try" machinery in D17 are
+   dropped. A project on the wall can be updated, replaced or hidden at any time.
+3. **No paper slip.** D4, D22, D23 (slip, strip, "Slips returned", password
+   batch) are dropped. The flow is:
+   1. the teacher confirms a project is ready to publish (status: *teacher
+      approved*);
+   2. the teacher tells the parent;
+   3. the parent opens the child's portfolio wall, looks at the project, and
+      approves the publish.
+   No extra steps beyond that.
+4. **Nothing portfolio-related exists on production yet.** Plan for the build,
+   not for a launch-day compliance process.
+
+**Layout session's two notes on (3), proposed defaults — Suneet to overrule if wrong:**
+- **The child could approve themselves.** A student has no login; "the
+  student account" is the `/play/<token>` link (`api/_utils/playAuth.ts`), the
+  same link the child uses. Whoever holds it can tap Approve. Proposed default:
+  the wall's Approve button sits behind a **separate parent link** the teacher
+  shares (same wall, different code; Seesaw and ClassDojo invite families the
+  same way). Same flow, same number of steps, but the child can't approve
+  their own publish.
+- **Updates.** Proposed default: hiding a project is instant and needs no
+  approval. A new project, or a change to a published one, goes through
+  *teacher approved* → *parent approved* again; the old version stays live
+  until then.
+
+**Open with Suneet, not portfolio work:** the `class-lab` storage bucket
+listing/write issue (PR-S, D33) concerns files the **live demo lessons**
+already write today (AI images and uploads under `students/**`,
+`api/_routes/play.routes.ts:446-545`, `:932-1006`; e.g. `hero-comic-studio` in
+the demo module `python-studio`), not the portfolio. Unverified on prod. Not
+started until Suneet decides.
+
+**Portfolio session, next:** rework the portfolio parts of SPEC (§3-§4, the
+D-rows above, the drafts in `docs/portfolio/drafts/`) to this model, and post
+the changed row list here before any code.
