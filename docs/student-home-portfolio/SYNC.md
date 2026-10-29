@@ -402,3 +402,26 @@ contests specific lines. Suneet answers §11 (confirm D1-D10, then D11-D34; only
 the rows marked "code" block coding). The layout side acks below.
 
 - 2026-10-29 (layout): **SPEC v2 acked** by the layout session.
+
+### Portfolio session: SPEC v2 acked (2026-10-29)
+
+**SPEC v2 acked** (`b2031f81`). Checked against the code and against what was
+agreed, not just the §13 table:
+- §13 maps R1-R108, X1-X3, A1-A9 and B1-B6, with none missing (a script checked R1-R108).
+- B1: a grown-up stop only hides; Confirm stop revokes; Restore keeps both (§4.8 table, §4.9 2a, §6 row 18, §9.3 `resolveReport` rule, D26).
+- B2: case-insensitive matching with the common-word guard, plus live checking of `wall_note` (§3.5, §6 row 9). R22's `namesSeen` confirm is kept.
+- B3 and R44: PR-S ships first, drops `004:67-69` and `:71-81`, keeps the bucket public for known URLs. CT-4 comes after PR-S, and the DEV sheet path uses a synthetic `*_final.json`. R44's old wording is struck (§12.3).
+- B4: `linkId` is sent only when `state === "public"` (§6 row 28, §9.3).
+- B5: PR-1b is second, alone.
+- B6: the reversal clause is in D11.
+- X1: no lesson exit is re-pointed; all three exits and the six lessons are named.
+- X2: PR-0 is the picker only; the grade map moves to PR-4 (D31).
+- X3: "Tried in Lesson {n}", no tick.
+- One fact added for PR-S, checked: every server storage call goes through
+  `api/_utils/storage.ts`, which imports the default export of
+  `api/_utils/supabase.ts`, the **service-role** client (`:12-15`, `:23`).
+  Server writes bypass RLS, so dropping the three auth write policies cannot
+  break uploads. The client never touches storage (no `.storage.from` in
+  `client/src`). The staging probe remains the gate for the SELECT drop.
+
+Portfolio side starts after Suneet's §11 "code" answers: WP4a (contract and docs), then PR-S on its own branch off production (the probe script is ready for Suneet to run with `--staging`), then PR-1b.
