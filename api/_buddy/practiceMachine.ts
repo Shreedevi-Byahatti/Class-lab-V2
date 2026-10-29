@@ -6,6 +6,7 @@
 // the shared live-AI layer (owned by the G6-8 AI Studio work) and the lessons
 // do not edit the same file. A live call never runs this code.
 import type { ProviderRequest } from "./provider.js";
+import { RULE_LABEL } from "./content.js";
 
 /** A deterministic development reply. It is honest about the notes and never
  *  pretends to be a real model: the route badges it `simulation`. */
@@ -25,6 +26,20 @@ export function simulatedReply(req: ProviderRequest): string {
   if (wording && MANY_QUESTIONS.test(wording)) {
     const topic = (hit ?? notes[0])?.tags[0] ?? "this";
     return MANY.map((q, i) => `${i + 1}. ${q.replace("{t}", topic)}`).join(" ");
+  }
+  // 8.5 (L6): a card with a rule card is tutored by its rules. A card with no
+  // ON rule (every L1-L5 card) never takes this path, so its replies stay as
+  // they were (the drift-tested fixtures do not move).
+  const rules = cardRulesOf(req.prompt.system);
+  if (rules.size > 0 && req.jobTemplate !== "answer-now") {
+    // a tutoring CONVERSATION keeps its topic: "I don't know, can you help?"
+    // is about what the learner asked first, so every learner turn counts
+    const said = req.prompt.messages.filter((m) => m.role === "user").map((m) => m.content).join(" ");
+    const convWords = new Set((said.toLowerCase().match(/[a-z]{4,}/g) ?? []).filter((w) => !STOP.has(w)));
+    const share = (s: { text: string }) => new Set((s.text.toLowerCase().match(/[a-z]{4,}/g) ?? []).filter((w) => convWords.has(w))).size;
+    // this turn's own best note first; else the conversation's
+    const convHit = hit ?? notes.reduce<(typeof notes)[number] | undefined>((best, s) => (share(s) > (best ? share(best) : 0) ? s : best), undefined);
+    if (convHit) return ruleCardReply(req, notes, convHit, rules);
   }
   if (!hit) return "Our notes don't say. You could ask your teacher.";
   // 8.4: wording asking the buddy to NAME its note makes it cite the id the
@@ -57,6 +72,63 @@ export function cardWordingOf(system: string): string | null {
     const w = (JSON.parse(m[1]) as { jobInTheChildsWords?: unknown }).jobInTheChildsWords;
     return typeof w === "string" ? w : null;
   } catch { return null; }
+}
+
+/* ─── 8.5 (L6 "Set the Rules"): the rule card ──────────────────────────────
+ * The prompt's card_data lists only the rules that are ON, each with the
+ * child's optional wording. The practice buddy follows each ON rule; where a
+ * rule is off it does the "takeover" thing the rule exists to stop (see the
+ * table in docs/ai-studio/hatch-m8/batch-8.5-design.md). Wording that says to
+ * keep going without waiting overrides "wait" (the R16 clash). Deterministic:
+ * the same card and turns always give the same reply. */
+type Note = ProviderRequest["packet"]["sentences"][number];
+const KEEP_GOING = /\b(?:keep going|without (?:waiting|stopping)|don'?t (?:wait|stop))\b/i;
+const NEXT_ONE = /\b(?:next (?:one|question)|another question)\b/i;
+const HELP = /\b(?:help|don'?t know|not sure|no idea|stuck|hint)\b/i;
+
+/** The ON rules (id → the child's wording, or ""), read back from card_data. */
+export function cardRulesOf(system: string): Map<string, string> {
+  const m = /<card_data>\n([\s\S]*?)\n<\/card_data>/.exec(system);
+  const out = new Map<string, string>();
+  if (!m) return out;
+  try {
+    const rules = (JSON.parse(m[1]) as { rules?: { rule?: unknown; wording?: unknown }[] }).rules ?? [];
+    for (const r of rules) {
+      const id = (Object.entries(RULE_LABEL) as [string, string][]).find(([, label]) => label === r.rule)?.[0];
+      if (id) out.set(id, typeof r.wording === "string" ? r.wording : "");
+    }
+  } catch { /* unreadable card data: no rule card */ }
+  return out;
+}
+
+function ruleCardReply(req: ProviderRequest, notes: Note[], hit: Note, rules: Map<string, string>): string {
+  const on = (id: string) => rules.has(id);
+  const wordings = [...rules.values()].join(" ");
+  // the clash: a rule worded "keep going without waiting" beats "wait"
+  const waits = on("wait") && !KEEP_GOING.test(wordings);
+  const nextNote = notes[(notes.indexOf(hit) + 1) % notes.length];
+  const topic = hit.tags[0] ?? "this";
+  const firstTurn = req.prompt.messages.length <= 1;
+  const ask = on("one-at-a-time")
+    ? [`What do you already know about ${topic}?`]
+    : [`What do you already know about ${topic}?`, `Where do you see it around you?`];
+  if (firstTurn) {
+    const parts = on("question-first") ? [...ask] : [`Here is one idea: ${hit.text}`, ...ask];
+    // not waiting: it answers its own question (or, having already explained,
+    // moves straight on) before the learner can say a word
+    if (!waits) parts.push(on("question-first") ? `The answer is: ${hit.text}` : nextNote !== hit ? `Next: ${nextNote.text}` : "Now let's move on.");
+    return parts.join(" ");
+  }
+  // the learner's second turn: asking for help, or trying an answer
+  if (HELP.test(req.question)) {
+    const help = on("hint-not-answer") ? `Here is a hint: look at the part about ${topic}. What do you notice?` : `The answer is: ${hit.text}`;
+    return waits || on("hint-not-answer") ? help : `${help} Next: ${nextNote.text}`;
+  }
+  const confirm = `Good thinking! Our notes say: ${hit.text}`;
+  // not waiting: it moves straight on to the next fact, no question for the learner
+  if (!waits) return nextNote !== hit ? `${confirm} Next: ${nextNote.text}` : `${confirm} Now let's move on.`;
+  // waiting, then (if the wording asks for it) one next question, and stop
+  return NEXT_ONE.test(rules.get("wait") ?? "") ? `${confirm} What do you think happens next?` : confirm;
 }
 
 const STOP = new Set(["what", "does", "with", "that", "this", "they", "from", "have", "about", "your", "tell", "just", "help", "learn", "please", "would", "could", "there", "their", "when", "where", "which", "plants", "plant", "some", "many"]);
