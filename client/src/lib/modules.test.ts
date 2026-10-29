@@ -8,7 +8,9 @@
  * SPEC §9.1's, UPDATED per SYNC.md "Layout session: reply on PIECE-CONTRACT.md":
  * the final is the manifest's kind:"project" slot row, ready only with a
  * capstone marker, so how-ai-works is coming/placeholder (L9 Drop Day is NOT
- * its final) and agent / m8 are coming/no-piece-spec until their markers land.
+ * its final). The markers have landed (agent-l10-handover, m8-l10-ship-day):
+ * with the real lookup (portfolio's markerOf over the catalog, the same rule
+ * lib/portfolio/pieceData.ts binds in the browser) agent and m8 are READY.
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -34,6 +36,7 @@ import {
 } from "./modules.ts";
 import { mergeLessonProgress, type LessonProgress } from "./studentProgress.ts";
 import { getLesson } from "./catalog.ts";
+import { markerOf } from "./portfolio/pieces.ts";
 
 const RAW = { codingFundamentals, teachTheMachine, howAiWorks, agent, aiInside };
 const M = {
@@ -124,7 +127,24 @@ const final = (m: ModuleManifest, pieceOf: PieceOf = NO_PIECES) => {
   return f.status === "ready" ? [f.status, f.projectId, f.piece.piece, f.piece.fixStep] : [f.status, f.projectId, f.reason];
 };
 
-test("finalLessonOf on today's data (no capstone markers wired yet)", () => {
+/** The browser binding's rule (pieceData.pieceOf), without its glob-free import chain. */
+const REAL: PieceOf = (id) => markerOf(getLesson(id));
+
+test("finalLessonOf on today's data, with the real capstone markers", () => {
+  assert.deepEqual(final(M.cf, REAL), ["coming", "tiny-l10-capstone", "placeholder"]);
+  assert.deepEqual(final(M.ttm, REAL), ["coming", "doodle-l10-expo", "placeholder"]);
+  assert.deepEqual(final(M.haw, REAL), ["coming", null, "placeholder"]);
+  assert.deepEqual(final(M.agent, REAL), ["ready", "agent-l10-handover", "sheet", "finish-card"]);
+  assert.deepEqual(final(M.m8, REAL), ["ready", "m8-l10-ship-day", "sheet", "print-sheet"]);
+  // Demo markers (robo-junior, robo-big-day-out) are never a paid final.
+  for (const id of ["robo-junior", "robo-big-day-out", "blip-l9-drop-day", "tiny-l9-synthesis"]) {
+    assert.equal(finalModuleOfManifests(ALL, id, REAL), null, id);
+  }
+  assert.equal(finalModuleOfManifests(ALL, "agent-l10-handover", REAL), "build-an-ai-agent");
+  assert.equal(finalModuleOfManifests(ALL, "m8-l10-ship-day", REAL), "ai-inside-your-product");
+});
+
+test("finalLessonOf with no marker lookup (every final coming)", () => {
   assert.deepEqual(final(M.cf), ["coming", "tiny-l10-capstone", "placeholder"]);
   assert.deepEqual(final(M.ttm), ["coming", "doodle-l10-expo", "placeholder"]);
   assert.deepEqual(final(M.haw), ["coming", null, "placeholder"]);
