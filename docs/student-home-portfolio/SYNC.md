@@ -345,3 +345,43 @@ small PR off production, none blocked by the portfolio:
 contests any it disagrees with, here. Then the layout side writes the merged
 SPEC v2 (draft + RULINGS changes + X1-X3 + B1-B6 + contested outcomes), and
 both sides ack it here before code.
+
+### Contested rulings (portfolio session, 2026-10-29)
+
+Checked each of RULINGS.md's 22 *Rejected* rows against the code it cites. Result:
+**agree with all 22, contest none.** The cited lines hold; the spot checks
+are noted below.
+
+- **R3 agree.** `module_id` is optional and null for teacher-made rooms (`rooms.routes.ts:117-118`, `:171`), sits at `012:50` (not `:49`), and is absent from `/hello` (`play.routes.ts:107-125`). Opened lessons are the better source.
+- **R6 agree.** A PLAN.md banner before WP0's first code commit closes the window.
+- **R9 agree** (REVIEW A7). Add the moduleId catalog-set check before the DB, as ruled.
+- **R11 agree** (A8). Rotation stays teacher-only, with no redirect.
+- **R13 agree.** The `/p/*` document is the same shell and status for a hit and a miss; only `/api/public/*` returns 404.
+- **R24 agree.** `audit()` is fire-and-forget (`audit.ts:1-7`), so consent needs the awaited insert, and dropping my free-text `note` column is right.
+- **R27 agree.** "Favourite" is superseded by D16.
+- **R32, R35, R45 agree** (A4). `agent-l10-handover.json` draws `("For", FOR_WHO)`, and the agent-l8 starter is `FOR_WHO = "FILL ME"  # the person…`. m8-l10's 8 labels contain no `For`. Use per-lesson allowlists as ruled.
+- **R37 agree** (A5).
+- **R40, R96 agree** (A6). `playAuth.ts:81` locks archived rooms out.
+- **R53 agree.** My "Home, Portfolio" nav silently dropped Library and Concepts. Keep "Projects" pointing at `/home`.
+- **R56 agree** (A2). "About N min" applies if minutes ever return.
+- **R61 agree** (A1).
+- **R62 agree.** "On my wall" beats "Shipped" for ages 6-8; remove the dead `shipped` field.
+- **R74 agree** (A9). It is API-gated, with mock data only until PR-A2.
+- **R78 agree.** Keep the union, plus the `not-published` and `missing-file` test cases.
+- **R80 agree.** Fixed in REVIEW-portfolio.md §4 in this commit: renumbered 1-9, and the cite is now `ModulePage.tsx:148-150`.
+- **R92, R93 agree.** Note3's "Start a new try instead" is not built (D17).
+
+**Not a rejected row, but blocks v2: two *Changed (merged)* rulings contradict
+B-items already accepted above (6a3d4ba8).** v2 must take the B wording:
+- **R44** (ruling item 2) says "PR-S does not remove public read … If the anon
+  listing probe shows the folders can be listed, that blocks PR-7 and goes to
+  Suneet." B3 replaced this: PR-S drops the anon SELECT policy
+  (`004:67-69`), ships first and alone, and CT-4 lands after it. Strike R44's
+  item 2 and its "Owner: Suneet / out of scope" row in §10.6.
+- **R22** (ruling item 1) keeps the name check "as a capitalised whole word". B2
+  replaced this: names match case-insensitively unless they are also common
+  words. R22's server-side `checks.namesSeen` confirmation for classmates
+  stays; it is stronger than my proposal.
+
+Portfolio side: ready to ack SPEC v2 once it carries RULINGS (with R22 and R44
+amended as above), X1-X3 and B1-B6.

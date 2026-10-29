@@ -39,7 +39,7 @@ inference · **[Guessing]** no evidence, needs a decision.
    private as its URL is unguessable. **Mechanism:** §1.1.
 3. **[Certain] A child's modules come from their grade, but a room has one
    module.** `classes.module_id` is a single text column
-   (`012_paid_classrooms.sql:49`). PLAN.md §3.2 picks the curriculum from
+   (`012_paid_classrooms.sql:50`). PLAN.md §3.2 picks the curriculum from
    `gradeToBand(grade)` and opens a lesson only if it is in that curriculum *and*
    in `unlocked[]`. A Grade 4 child seated in a Coding Fundamentals room (mixed
    grades are normal in small schools and tutoring) gets the Grades 3-5
@@ -125,7 +125,7 @@ inference · **[Guessing]** no evidence, needs a decision.
 
 **Mixed grades and modules in one room:**
 - [Certain] A room has one `module_id`, but `unlocked_projects` is a free list
-  (`012:46-49`), and the Grades 1-2 curriculum has two modules
+  (`012:46-50`), and the Grades 1-2 curriculum has two modules
   (`catalog.generated.json`: `coding-g1-2-paid` →
   `coding-fundamentals, teach-the-machine`).
 - So the queue is **grouped by module**, and within a group sorted
@@ -267,7 +267,7 @@ or piece renders only if *all* of these hold at that request:
 - **Grade vs room (finding 3).** Proposal: open-ness = `unlocked[]`; curriculum =
   the room's `module_id` → its curriculum; grade is the fallback only. This also
   shrinks D5: grade mapping matters only for rooms without a `module_id`.
-- **Prior decision reversed without saying so.** `ModulePage.tsx:147-148`
+- **Prior decision reversed without saying so.** `ModulePage.tsx:148-150`
   records: "Paid curriculum modules are teacher + admin only, students reach paid
   lessons via a backend-scheduled room, never by browsing the module page."
   PLAN.md §3 admits paid students to `/modules/:id`. That may well be right, but
@@ -341,12 +341,12 @@ or piece renders only if *all* of these hold at that request:
    which is Gate C and owner-applied. Without it, nothing frozen may be stored.
 2. **Single student home**: should `/home` replace the paid mode of `/projects`?
 3. **Room decides curriculum, grade is the fallback**: replaces most of D5.
-4. **Students on `/modules/:id`**: approve reversing `ModulePage.tsx:147-148`.
+4. **Students on `/modules/:id`**: approve reversing `ModulePage.tsx:148-150`.
 5. **Stars**: drop the per-lesson ★★★★★ and "★ N of 40" for now, or fund persisting stars as its own change.
-8. **"Shipped" = final piece approved and on the wall** (§2.2), and "Finished" for a module whose lessons are done.
-9. **Lock copy**: "Your teacher opens this one" replaces the sheet's sequence-unlock sentences.
-6. **Link preview**: generic card, no child work (replaces screen P6).
-7. **Wall private when the room is archived** (and on report, pending teacher review).
+6. **"Shipped" = final piece approved and on the wall** (§2.2), and "Finished" for a module whose lessons are done.
+7. **Lock copy**: "Your teacher opens this one" replaces the sheet's sequence-unlock sentences.
+8. **Link preview**: generic card, no child work (replaces screen P6).
+9. **Wall private when the room is archived** (and on report, pending teacher review).
 
 ---
 
