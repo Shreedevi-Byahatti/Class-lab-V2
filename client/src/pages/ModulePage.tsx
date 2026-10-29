@@ -96,7 +96,11 @@ export function ModulePage() {
   // hidden for the young voice (D13: Ships for Grades 3-8, hidden for 1-2).
   const ships = audience === "student" && voice === "young" ? null : (overlay?.ships ?? null);
   const firstOpen = view.lessons.find((l) => l.href);
-  const heroArt = firstOpen?.thumbnail ? tileFor(firstOpen.thumbnail) : null;
+  // The module's own key art (track overlay `art`) when it has one, so the hero
+  // never repeats the first row's picture; else the first open lesson's cover.
+  // Both go through tileFor(): gen:tiles writes a tile for track art as well.
+  const heroSrc = overlay?.art ?? firstOpen?.thumbnail ?? null;
+  const heroArt = heroSrc ? tileFor(heroSrc) : null;
   const offline = audience === "student" && (infoStatus === "offline" || progress.status === "offline");
 
   const eyebrow =

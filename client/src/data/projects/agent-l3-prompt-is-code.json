@@ -1,6 +1,7 @@
 {
   "id": "agent-l3-prompt-is-code",
   "status": "published",
+  "thumbnail": "/mock-art/build-an-ai-agent/l3.webp",
   "title": "The Prompt Is Source Code 📝",
   "subtitle": "A prompt is not a message. It is an artifact you version, diff and review, and you already know how to review.",
   "ageBand": "6-8",

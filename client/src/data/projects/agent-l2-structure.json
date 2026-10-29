@@ -1,6 +1,7 @@
 {
   "id": "agent-l2-structure",
   "status": "published",
+  "thumbnail": "/mock-art/build-an-ai-agent/l2.webp",
   "title": "Text Is Not Data 🧱",
   "subtitle": "Your program cannot use a paragraph. Make the model answer in JSON, then survive the day it does not.",
   "ageBand": "6-8",

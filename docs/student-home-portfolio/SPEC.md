@@ -258,7 +258,7 @@ The student bounce at `ModulePage.tsx:150` (decision comment at `:148-149`, from
 | Element | Data source | Student | Teacher |
 |---|---|---|---|
 | Back link | — | "← Projects" → `/home` (the nav label for `/home`, §2) | "← Modules" → `/modules` |
-| Hero art | `tileFor(first open lesson's thumbnail)`, 156×104 | No art: band block | same |
+| Hero art | `tileFor(overlay art ?? first open lesson's thumbnail)`, 156×104. The module's own `art` (`data/tracks/*`) wins, so the header never repeats row 1's picture; `gen:tiles` tiles track art too | No art: band block | same |
 | Eyebrow | — | "Module {pad2(position)}", purple | "{Curriculum.title}" |
 | Title / description | manifest `title` / overlay `ships` | Description omitted when there is no Ships line | same |
 | Meta row | `moduleCounts.total` (t); overlay band | "{t} lessons · Grades {band}" (the word "class" never appears) | "{t} lessons · One class each · Grades {band}", plus "Classes 66-74" when the overlay has `classes` (`classesLabel`, `lib/modules.ts:259-260`) |

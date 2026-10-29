@@ -4,6 +4,7 @@
   "sidebarMode": "codeLab",
   "quickCheck": "gate",
   "status": "published",
+  "thumbnail": "/mock-art/build-an-ai-agent/l6.webp",
   "id": "agent-l6-chaining",
   "title": "Chaining, and Why It Decays ⛓️",
   "subtitle": "One call is a toy. An agent plans, acts and checks, and every step you add makes it less reliable.",
