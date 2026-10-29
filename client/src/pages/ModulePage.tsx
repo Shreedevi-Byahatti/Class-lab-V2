@@ -1,54 +1,69 @@
 /**
- * /modules/:moduleId: one module, for a paid student or for a teacher
- * (SPEC §3.2, WP3). Built to the CodeAI Studio sheet (frame 02, module detail)
- * and following the app theme (light, dark, vibe): every colour in
- * modulePage.css is a theme token.
+ * /modules/:moduleId: one module, for a paid student or for a teacher.
+ * Built to the CodeAI Studio design sheet, frame 02 "Module detail: lesson
+ * list and rail" (docs/student-home-portfolio/design-system/sheet-01.webp and
+ * sheet-text.txt), element for element: Suneet, 2026-10-29, "match the design
+ * exactly, restore everything" (SYNC.md). That decision reverses the SPEC v2
+ * removals on this page (D10/D12/D13): stars, minutes, Sort, the ring number,
+ * the Module Quiz row, the motivational card and the Ships/story copy for every
+ * grade are back.
+ *
+ * The sheet is dark only. Every colour in modulePage.css is a theme token, so
+ * light and vibe keep the same layout on the WP1 tokens (studio-tokens.css).
  *
  * Who sees what
  *   - Paid student: only modules in studentScope().modules (each holds at least
  *     one lesson the room opened, D12). Rows are the room's schedule: open rows
- *     link to the lesson, locked rows say "Your teacher opens this one" and
- *     link nowhere. The ONE gradient action is the resume block's
- *     Start/Continue lesson.
+ *     link to the lesson, locked rows link nowhere.
  *   - Demo student: /projects (unchanged).
- *   - Teacher or admin: every module, with ready and teacher-preview rows
- *     opening the lesson. No resume block, so no gradient action.
+ *   - Teacher or admin: the same page with no child progress: no resume block,
+ *     no stars earned, no ticks, no motivational card.
  *
- * Access rule (D11, approved with its reversal clause; replaces the rule from
- * 70f79422 that kept every student off this page): a paid student may open
- * /modules/:id only for a module in studentScope().modules; anything else goes
- * to /home. The room still decides what is open: scope comes only from the
- * room's unlocked lessons, locked rows have no link, and the workspace gate
- * (ProjectWorkspacePage) is unchanged. See SPEC §11 D11.
+ * Access rule (D11, unchanged): a paid student may open /modules/:id only for
+ * a module in studentScope().modules; anything else goes to /home. The room
+ * still decides what is open and the workspace gate is unchanged.
  *
- * Data: lib/modules.ts (moduleView, studentScope, moduleCounts), the capstone
- * slot from lib/moduleData.ts (finalLessonOf), progress from
- * hooks/useStudentProgress (local store merged with the server), the session
- * from hooks/useStudentInfo. The manifest's `subtitle` and `emoji` are never
- * rendered: every subtitle ends in an emoji and two say "classes".
+ * Data, real first (lib/moduleSheet.ts):
+ *   - "MODULE 7", minutes ("~405 mins", "45 mins"), "Grade 3-5", the next
+ *     module (track overlay, placeholders included) and the star totals;
+ *   - row stars: the mastery stars the stages award (store `starsByTask`,
+ *     shown on the sheet's 5-star scale, 0 until the lesson is done);
+ *   - the Module Quiz row is DEMO_QUIZ_ROW: no module quiz exists anywhere, so
+ *     the row carries a visible "demo" tag, never links and is never counted.
+ * The manifest `subtitle` is the hero's description (the sheet's story
+ * sentence), with its emoji removed.
+ *
+ * Not in the sheet, so gone from this page: the "Your final piece" rail card
+ * (the portfolio has its own nav item) and the "Coming soon" final-project row
+ * style: the capstone slot is an ordinary row, Locked until it exists.
  */
-import { useMemo, type CSSProperties, type ReactNode } from "react";
+import { useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
-import { getCurriculum, getLesson, getModule } from "@/lib/catalog";
+import { getLesson, getModule } from "@/lib/catalog";
 import { isStudentSession } from "@/lib/studentSession";
 import { useStudentInfo } from "@/hooks/useStudentInfo";
 import { useStudentProgress } from "@/hooks/useStudentProgress";
 import {
-  classesLabel,
-  moduleCounts,
   moduleView,
   pad2,
   studentScope,
   type LessonRowView,
   type ModuleView,
-  type SkillView,
   type StudentScope,
   type Voice,
 } from "@/lib/modules";
-import { finalLessonOf, getModuleManifest } from "@/lib/moduleData";
-import { portfolioEnabled } from "@/lib/portfolio/enabled";
+import { getModuleManifest } from "@/lib/moduleData";
+import {
+  LESSON_STAR_SCALE,
+  minutesLabel,
+  moduleSheet,
+  type LessonRowExtras,
+  type ModuleSheet,
+  type NextModule,
+  type SkillCheck,
+} from "@/lib/moduleSheet";
 import { tileFor, tintOf } from "@/lib/lessonArt";
-import { trackOfModule } from "@/data/tracks";
+import { SORTS, firstSentence, sortRows, storySentence, type SortKey } from "@/lib/modulePageView";
 import { ArtTile, stateLabel } from "@/components/modules/DashboardKit";
 import "./modulePage.css";
 
@@ -60,6 +75,7 @@ export function ModulePage() {
   const { session, status: infoStatus, refresh: refreshInfo } = useStudentInfo();
   const progress = useStudentProgress();
   const manifest = getModuleManifest(moduleId);
+  const [sort, setSort] = useState<SortKey>("recommended");
 
   const scope: StudentScope | null = useMemo(
     () =>
@@ -75,47 +91,49 @@ export function ModulePage() {
     return moduleView(manifest, { audience: "teacher" });
   }, [manifest, scope, progress.of]);
 
+  const starsOf = progress.starsByTask;
+  const sheet: ModuleSheet | null = useMemo(
+    () => (view ? moduleSheet(view, view.audience === "student" ? { starsOf } : {}) : null),
+    [view, starsOf],
+  );
+
   // ── guard (SPEC §3.2) ──
   if (isStudent) {
     if (!session || session.type !== "paid") return <Navigate to="/projects" replace />;
-    if (!manifest || !view || !scope || !scope.modules.includes(moduleId)) return <Navigate to="/home" replace />;
-  } else if (!manifest || !view) {
+    if (!manifest || !view || !sheet || !scope || !scope.modules.includes(moduleId))
+      return <Navigate to="/home" replace />;
+  } else if (!manifest || !view || !sheet) {
     return <Navigate to="/projects" replace />;
   }
 
   const audience: Audience = scope ? "student" : "teacher";
   const voice: Voice = scope?.voice ?? "middle";
   const catalogModule = getModule(moduleId);
-  const curriculumId = catalogModule?.curriculum ?? null;
   // Curriculum tint for art with no picture (lib/lessonArt, shared with /home).
-  const tint = tintOf(curriculumId);
-  const track = trackOfModule(moduleId);
-  const overlay = track?.modules.find((m) => m.moduleId === moduleId);
-  const band = track?.gradeBand ?? catalogModule?.gradeBand ?? manifest.ageBand;
-  // Ships is quoted verbatim from the overlay, never the subtitle as a fallback;
-  // hidden for the young voice (D13: Ships for Grades 3-8, hidden for 1-2).
-  const ships = audience === "student" && voice === "young" ? null : (overlay?.ships ?? null);
+  const tint = tintOf(catalogModule?.curriculum ?? null);
   const firstOpen = view.lessons.find((l) => l.href);
   // The module's own key art (track overlay `art`) when it has one, so the hero
   // never repeats the first row's picture; else the first open lesson's cover.
-  // Both go through tileFor(): gen:tiles writes a tile for track art as well.
-  const heroSrc = overlay?.art ?? firstOpen?.thumbnail ?? null;
+  const heroSrc = sheet.art ?? firstOpen?.thumbnail ?? view.lessons.find((l) => l.thumbnail)?.thumbnail ?? null;
   const heroArt = heroSrc ? tileFor(heroSrc) : null;
   const offline = audience === "student" && (infoStatus === "offline" || progress.status === "offline");
 
-  const eyebrow =
-    audience === "student"
-      ? `Module ${pad2(scope!.modules.indexOf(moduleId) + 1)}`
-      : (curriculumId && getCurriculum(curriculumId)?.title) || "Module";
-  const classes = audience === "teacher" && overlay ? classesLabel(overlay) : null;
+  // "MODULE 7": the programme number from the track overlay; else the
+  // module's place in the child's scope; else no number.
+  const number = sheet.number ?? (scope && scope.modules.includes(moduleId) ? scope.modules.indexOf(moduleId) + 1 : null);
+  const eyebrow = number != null ? `Module ${number}` : "Module";
+  const description = storySentence(manifest.subtitle);
+  const extras = new Map(sheet.rows.map((r) => [r.n, r]));
+  const rows = sortRows(view.lessons, sort);
 
   return (
     <div className="mp-root" data-voice={voice} style={{ "--track-color": tint } as CSSProperties}>
+      {/* The stage carries the lab-bench backdrop (the sheet's canvas art:
+       *  bench, flasks, robot, and the rocket and smoke behind the rail). */}
+      <div className="mp-stage">
       <div className="mp-wrap">
-        {/* Both go back to "Projects": the child's is /home, the teacher's
-         *  /projects (no teacher /modules page yet, R1). */}
         <Link to={audience === "student" ? "/home" : "/projects"} className="mp-back">
-          ← Projects
+          <ArrowLeft /> Back to modules
         </Link>
 
         {offline && (
@@ -134,77 +152,88 @@ export function ModulePage() {
           </div>
         )}
 
-        <section className={`mp-hero${audience === "teacher" ? " is-teacher" : ""}`} aria-label={manifest.title}>
+        <section className={`mp-hero mp-glass${audience === "teacher" ? " is-teacher" : ""}`} aria-label={manifest.title}>
           <Art className="mp-hero-art" src={heroArt} size="lg" />
           <div className="mp-hero-body">
             <div className="mp-eyebrow">{eyebrow}</div>
             <h1>{manifest.title}</h1>
-            {ships && <p className="mp-hero-desc">{ships}</p>}
-            <div className="mp-meta">
-              <span>{lessonCountLabel(view)}</span>
-              {audience === "teacher" && <span>One class each</span>}
-              <span>Grades {band}</span>
-              {classes && <span>{classes}</span>}
-            </div>
+            {description && <p className="mp-hero-desc">{description}</p>}
+            <ul className="mp-meta" aria-label="About this module">
+              <li>
+                <BookIcon /> {plural(sheet.lessonCount, "lesson")}
+              </li>
+              {sheet.minutesLabel && (
+                <li>
+                  <ClockIcon /> {sheet.minutesLabel}
+                </li>
+              )}
+              {sheet.gradeLabel && (
+                <li>
+                  <BarsIcon /> {sheet.gradeLabel}
+                </li>
+              )}
+            </ul>
           </div>
-          {audience === "student" && <Resume view={view} voice={voice} />}
+          {audience === "student" && <Resume view={view} />}
         </section>
 
         <div className="mp-cols">
-          <section className="mp-panel mp-list" aria-label="Lessons in this module">
+          <section className="mp-panel mp-glass mp-list" aria-label="Lessons in this module">
             <div className="mp-panel-h">
               <h2>Lessons in this module</h2>
-              <span className="n">{lessonCountLabel(view)}</span>
+              <label className="mp-sort">
+                <span>Sort by</span>
+                <span className="mp-select">
+                  {/* select-bare: opts out of index.css's global select skin (!important). */}
+                  <select className="select-bare" value={sort} onChange={(e) => setSort(e.target.value as SortKey)}>
+                    {SORTS.map((s) => (
+                      <option key={s.key} value={s.key}>
+                        {s.label}
+                      </option>
+                    ))}
+                  </select>
+                  <Caret />
+                </span>
+              </label>
             </div>
             <div className="mp-rows">
-              {view.lessons.map((l) => (
-                <LessonRow key={l.n} l={l} audience={audience} />
+              {rows.map((l) => (
+                <LessonRow key={l.n} l={l} x={extras.get(l.n)} audience={audience} />
               ))}
+              <QuizRow n={view.lessons.length + 1} quiz={sheet.quiz} />
             </div>
           </section>
 
           <aside className="mp-rail" aria-label="About this module">
-            <ProgressCard view={view} audience={audience} />
-            {view.skills.length > 0 && <SkillsCard skills={view.skills} audience={audience} />}
-            {/* "Your final piece" follows portfolioEnabled() (SPEC §9.3): on in
-             *  `pnpm demo`, off in production until the portfolio ships. */}
-            {audience === "student" && portfolioEnabled() && scope && <FinalPieceCard moduleId={moduleId} scope={scope} />}
-            <NextModuleCard moduleId={moduleId} audience={audience} scope={scope} />
+            <ProgressCard view={view} sheet={sheet} audience={audience} />
+            {sheet.skills.length > 0 && <SkillsCard skills={sheet.skills} audience={audience} />}
+            {audience === "student" && <CheerCard />}
+            {sheet.next && <NextModuleCard next={sheet.next} sheet={sheet} view={view} audience={audience} scope={scope} />}
           </aside>
         </div>
+      </div>
       </div>
     </div>
   );
 }
 
-// ── pieces ────────────────────────────────────────────────────────────────
+// ── helpers ───────────────────────────────────────────────────────────────
 
 const plural = (n: number, word: string): string => `${n} ${word}${n === 1 ? "" : "s"}`;
 
-/** One lesson count for the whole page (QA2-11): the counted lessons (the
- *  same denominator as /home), plus the rows that are not counted yet, named.
- *  How AI Works: "9 lessons + final project". */
-function lessonCountLabel(view: ModuleView): string {
-  const extra = view.lessons.length - view.counts.total;
-  const base = plural(view.counts.total, "lesson");
-  if (extra <= 0) return base;
-  const last = view.lessons[view.lessons.length - 1];
-  if (extra === 1 && last?.isProjectSlot) return `${base} + final project`;
-  return `${base} + ${extra} coming`;
-}
-
-/** Lesson or module art. No art is the designed placeholder (QA3-02): the
- *  curriculum tint, a glyph and, for a lesson, its number. Never a grey box. */
-function Art({ className, src, lessonN, size }: { className: string; src: string | null; lessonN?: number; size?: "sm" | "lg" }) {
+/** Lesson or module art. No art is the designed placeholder (QA3-02), with
+ *  no number in it: the number is said once, in the badge. */
+function Art({ className, src, size }: { className: string; src: string | null; size?: "sm" | "lg" }) {
   return (
     <div className={`${className}${src ? "" : " is-empty"}`} aria-hidden>
-      {src ? <img src={src} alt="" loading="lazy" decoding="async" /> : <ArtTile lessonN={lessonN} size={size} />}
+      {src ? <img src={src} alt="" loading="lazy" decoding="async" /> : <ArtTile size={size} />}
     </div>
   );
 }
 
-/** The hero's right column (student only). The page's one gradient action. */
-function Resume({ view, voice }: { view: ModuleView; voice: Voice }) {
+// ── hero: the resume block (student) ──────────────────────────────────────
+
+function Resume({ view }: { view: ModuleView }) {
   const cur = view.current;
   if (!cur || !cur.href) {
     return (
@@ -227,59 +256,75 @@ function Resume({ view, voice }: { view: ModuleView; voice: Voice }) {
     <div className="mp-hero-resume">
       <div className="mp-resume-k">{going ? "Pick up where you left off" : "Start here"}</div>
       <div className="mp-resume-t">
-        Lesson {cur.n} · {cur.title}
+        {pad2(cur.n)} · {cur.title}
       </div>
-      {steps && voice !== "young" && <div className="mp-resume-s">{steps}</div>}
-      <Link to={cur.href} className="mp-btn primary lg pulse">
-        {going ? "Continue lesson" : "Start lesson"}
+      {steps && <div className="mp-resume-s">{steps}</div>}
+      <Link to={cur.href} className="mp-btn primary pulse">
+        <PlayIcon /> {going ? "Continue lesson" : "Start lesson"}
       </Link>
     </div>
   );
 }
 
-/** Words for a row's state, said once, in the status column. */
-function statusOf(l: LessonRowView): { label: string | null; detail: string | null; spoken: string } {
-  const steps = l.taskCount ? plural(l.taskCount, "step") : null;
+// ── lesson rows ───────────────────────────────────────────────────────────
+
+/** The row's one tone (the sheet's STATES table): the child's current lesson
+ *  in progress is "current" (pink); the current lesson not yet started, and
+ *  the first not-started lesson, are "next" (amber); a teacher's ready row
+ *  reads as not started; an unpublished row (the capstone slot) is locked. */
+type Tone = "current" | "inprogress" | "next" | "todo" | "done" | "locked";
+function toneOf(l: LessonRowView): Tone {
   switch (l.state) {
-    case "done":
-      return { label: stateLabel("done"), detail: steps, spoken: "done" };
     case "inprogress":
-      return {
-        label: stateLabel("inprogress", { current: l.current }),
-        detail: l.step && l.taskCount ? `Step ${l.step} of ${l.taskCount}` : steps,
-        spoken: l.current ? "you are here" : "in progress",
-      };
+      return l.current ? "current" : "inprogress";
     case "next":
-      return { label: stateLabel("next"), detail: steps, spoken: "up next" };
+      return "next";
     case "todo":
-      return { label: stateLabel("todo"), detail: steps, spoken: "not started" };
-    case "locked":
-      return { label: stateLabel("locked"), detail: "Your teacher opens this one", spoken: "locked" };
-    case "coming":
-      return { label: stateLabel("coming"), detail: null, spoken: "coming soon" };
+      return l.current ? "next" : "todo";
+    case "done":
+      return "done";
     case "ready":
-      return { label: stateLabel("ready"), detail: steps, spoken: "ready" };
     case "teacher-preview":
-      // Teacher only (a child sees a teacher-preview lesson as coming soon).
-      return { label: null, detail: steps, spoken: "teacher preview" };
+      return "todo";
+    case "locked":
+    case "coming":
+      return "locked";
   }
 }
 
-/** Fixed columns: 30 badge · 92 thumb · title, chip, summary · 170 status · 104 action. */
-function LessonRow({ l, audience }: { l: LessonRowView; audience: Audience }) {
-  const st = statusOf(l);
-  // Exactly one "you are here": the current row the child is part way through.
-  const tone = l.current && l.state === "inprogress" ? "current" : l.state;
-  const cls = `mp-row is-${tone}${l.current ? " is-pick" : ""}`;
+function labelOf(l: LessonRowView, tone: Tone): string {
+  if (l.state === "teacher-preview") return stateLabel("teacher-preview");
+  if (l.state === "ready") return stateLabel("todo");
+  switch (tone) {
+    case "current":
+    case "inprogress":
+      return stateLabel("inprogress");
+    case "next":
+      return stateLabel("next");
+    case "todo":
+      return stateLabel("todo");
+    case "done":
+      return stateLabel("done");
+    case "locked":
+      return stateLabel("locked");
+  }
+}
+
+/** Fixed columns: 28 badge · 92 thumb · flex title, chip, summary · 70 stars
+ *  · 150 status · 92 action (sheet "LESSON ROW: COLUMN SYSTEM"). */
+function LessonRow({ l, x, audience }: { l: LessonRowView; x: LessonRowExtras | undefined; audience: Audience }) {
+  const tone = toneOf(l);
+  const label = labelOf(l, tone);
+  const stars = audience === "student" ? (x?.stars ?? 0) : 0;
+  const detail = x?.minutesLabel ?? null;
+  const summary = l.summary ? firstSentence(l.summary) : "";
 
   let action: ReactNode = null;
   if (l.href) {
-    if (audience === "teacher") action = <span className="mp-btn sm">Open</span>;
-    else if (l.current && l.state === "inprogress") action = <span className="mp-btn sm pink">Continue</span>;
-    // The single Up next row is the next action (sheet states table: amber
-    // outline, "Start"), whether or not the child is part way through another
-    // lesson (QA3-17).
-    else if (l.current || l.state === "next") action = <span className="mp-btn sm amber">Start</span>;
+    if (tone === "current") action = <span className="mp-btn sm primary">Continue</span>;
+    // Nothing in progress: the current lesson is the next action (the sheet's
+    // states table: Up next, amber outline "Start"). Otherwise frame 02's ›.
+    else if (audience === "student" && l.current) action = <span className="mp-btn sm amber">Start</span>;
     else
       action = (
         <span className="mp-chev" aria-hidden>
@@ -290,115 +335,188 @@ function LessonRow({ l, audience }: { l: LessonRowView; audience: Audience }) {
 
   const body = (
     <>
-      <span className={`mp-num is-${l.current ? "pick" : l.state}`} aria-hidden>
+      <span className={`mp-num is-${tone}`} aria-hidden>
         {l.n}
       </span>
-      <Art className="mp-row-thumb" src={l.thumbnail ? tileFor(l.thumbnail) : null} lessonN={l.n} />
+      <Art className="mp-row-thumb" src={l.thumbnail ? tileFor(l.thumbnail) : null} />
       <div className="mp-row-body">
         <div className="mp-row-title">
-          <span>{l.title}</span>
-          {l.isProjectSlot ? <span className="mp-chip quiet">Project</span> : <span className="mp-chip">{l.concept}</span>}
+          <span className="t">{l.title}</span>
+          {l.concept && <span className="mp-chip">{l.concept}</span>}
         </div>
-        {l.summary && <p className="mp-row-sum">{l.summary}</p>}
+        {summary && <p className="mp-row-sum">{summary}</p>}
       </div>
+      <Stars n={stars} />
       <div className={`mp-status ${tone}`}>
-        <StatusIcon l={l} />
-        {st.label !== null ? <span className="lab">{st.label}</span> : <span className="mp-chip quiet">Teacher preview</span>}
-        <span className="det">{st.detail ?? ""}</span>
+        <StatusIcon l={l} tone={tone} />
+        <span className="lab">{label}</span>
+        <span className="det">{detail ?? ""}</span>
       </div>
       <div className="mp-action">{action}</div>
     </>
   );
 
+  const why = l.state === "locked" ? "your teacher opens this one" : l.state === "coming" ? "coming soon" : null;
+  const spoken = [
+    `Lesson ${l.n}`,
+    l.title,
+    label,
+    why,
+    l.state === "inprogress" && l.step && l.taskCount ? `step ${l.step} of ${l.taskCount}` : null,
+    audience === "student" && l.state === "done" ? `${stars} of ${LESSON_STAR_SCALE} stars` : null,
+    detail,
+  ]
+    .filter(Boolean)
+    .join(", ");
+  const cls = `mp-row is-${tone}`;
   if (l.href) {
-    const spoken = [`Lesson ${l.n}`, l.title, st.spoken, st.detail].filter(Boolean).join(", ");
     return (
-      <Link to={l.href} className={cls} aria-label={spoken} aria-current={l.current ? "step" : undefined}>
+      <Link to={l.href} className={cls} aria-label={spoken} title={l.summary || undefined} aria-current={l.current ? "step" : undefined}>
         {body}
       </Link>
     );
   }
-  // Locked and coming rows: a plain block, not focusable, no link.
-  return <div className={cls}>{body}</div>;
+  // Locked and unpublished rows: a plain block, not focusable, no link.
+  return (
+    <div className={cls} role="group" aria-label={spoken} title={why ? cap(why) : undefined}>
+      {body}
+    </div>
+  );
 }
 
-function StatusIcon({ l }: { l: LessonRowView }) {
-  if (l.state === "inprogress") {
-    const p = l.taskCount ? Math.max(0, Math.min(1, l.stepsDone / l.taskCount)) : 0;
-    const C = 2 * Math.PI * 10;
-    return (
-      <svg className="ic mp-ring" viewBox="0 0 26 26" aria-hidden>
-        <circle className="track" cx="13" cy="13" r="10" />
-        <circle className="fill" cx="13" cy="13" r="10" strokeDasharray={`${p * C} ${C}`} transform="rotate(-90 13 13)" />
-      </svg>
-    );
-  }
+const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** The sheet's Module Quiz row. DEMO: no module quiz exists (lib/moduleSheet
+ *  DEMO_QUIZ_ROW), so it says "demo", links nowhere and is never counted. */
+function QuizRow({ n, quiz }: { n: number; quiz: ModuleSheet["quiz"] }) {
+  const mins = minutesLabel(quiz.minutes);
   return (
-    <span className="ic" aria-hidden>
-      {l.state === "done" ? <CheckIcon /> : l.state === "locked" || l.state === "coming" ? <LockIcon /> : null}
+    <div
+      className="mp-row is-todo is-quiz"
+      role="group"
+      aria-label={`${quiz.title}, demo row: no module quiz exists yet, ${quiz.summary}`}
+      title="Demo row: there is no module quiz yet"
+    >
+      <span className="mp-num is-todo" aria-hidden>
+        {n}
+      </span>
+      <div className="mp-row-thumb mp-quiz-thumb" aria-hidden>
+        <QuizIcon />
+      </div>
+      <div className="mp-row-body">
+        <div className="mp-row-title">
+          <span className="t">{quiz.title}</span>
+          <span className="mp-chip">{quiz.concept}</span>
+          <span className="mp-demo">demo</span>
+        </div>
+        <p className="mp-row-sum">{quiz.summary}</p>
+      </div>
+      <Stars n={0} />
+      <div className="mp-status todo">
+        <span className="ic" aria-hidden />
+        <span className="lab">{stateLabel("todo")}</span>
+        <span className="det">{mins}</span>
+      </div>
+      <div className="mp-action" />
+    </div>
+  );
+}
+
+function Stars({ n }: { n: number }) {
+  return (
+    <span className="mp-stars" aria-hidden>
+      {Array.from({ length: LESSON_STAR_SCALE }, (_, i) => (
+        <span key={i} className={i < n ? "on" : undefined}>
+          ★
+        </span>
+      ))}
     </span>
   );
 }
 
-function ProgressCard({ view, audience }: { view: ModuleView; audience: Audience }) {
-  const { done, total } = view.counts;
-  if (audience === "teacher") {
+function StatusIcon({ l, tone }: { l: LessonRowView; tone: Tone }) {
+  if (tone === "current" || tone === "inprogress") {
+    const p = l.taskCount ? Math.max(0, Math.min(1, l.stepsDone / l.taskCount)) : 0;
+    const C = 2 * Math.PI * 9.5;
     return (
-      <div className="mp-panel">
-        <h3>Module progress</h3>
-        <div className="mp-frac">
-          <span>{plural(total, "lesson")}</span>
-          <span className="dim">{plural(view.steps.total, "step")}</span>
-        </div>
-      </div>
+      <span className="ic mp-ring" aria-hidden>
+        <svg viewBox="0 0 24 24">
+          <circle className="track" cx="12" cy="12" r="9.5" />
+          <circle className="fill" cx="12" cy="12" r="9.5" strokeDasharray={`${p * C} ${C}`} transform="rotate(-90 12 12)" />
+        </svg>
+        <b>{Math.round(p * 100)}</b>
+      </span>
     );
   }
+  return (
+    <span className="ic" aria-hidden>
+      {tone === "done" ? <CheckIcon /> : null}
+    </span>
+  );
+}
+
+// ── rail ──────────────────────────────────────────────────────────────────
+
+function ProgressCard({ view, sheet, audience }: { view: ModuleView; sheet: ModuleSheet; audience: Audience }) {
+  const { done, total } = view.counts;
+  const student = audience === "student";
   const words = `${done} of ${total} lessons`;
   return (
-    <div className="mp-panel">
+    <div className="mp-panel mp-glass mp-progress">
       <h3>Module progress</h3>
-      <span
-        className="mp-bar"
-        role="progressbar"
-        aria-label="Module progress"
-        aria-valuemin={0}
-        aria-valuemax={total}
-        aria-valuenow={done}
-        aria-valuetext={words}
-      >
-        <i style={{ width: `${total ? (done / total) * 100 : 0}%` }} />
-      </span>
-      <div className="mp-frac">
-        <span>{words}</span>
-        <span className="dim">
-          {view.steps.done} of {view.steps.total} steps
+      {student && (
+        <span
+          className="mp-bar"
+          role="progressbar"
+          aria-label="Module progress"
+          aria-valuemin={0}
+          aria-valuemax={total}
+          aria-valuenow={done}
+          aria-valuetext={words}
+        >
+          <i style={{ width: `${total ? (done / total) * 100 : 0}%` }} />
         </span>
+      )}
+      <div className="mp-frac">
+        {student ? (
+          <>
+            <span className="star">
+              ★ {sheet.stars.earned} of {sheet.stars.of} stars
+            </span>
+            <span className="dim">
+              {done} / {total} lessons
+            </span>
+          </>
+        ) : (
+          <>
+            <span className="star">★ {sheet.stars.of} stars to earn</span>
+            <span className="dim">{plural(total, "lesson")}</span>
+          </>
+        )}
       </div>
     </div>
   );
 }
 
-/** Authored skills, no tick (X3): a done lesson reads "Tried in Lesson n". */
-function SkillsCard({ skills, audience }: { skills: SkillView[]; audience: Audience }) {
+/** "Skills you'll build": a tick box per skill, ticked when its lesson is done. */
+function SkillsCard({ skills, audience }: { skills: SkillCheck[]; audience: Audience }) {
   return (
-    <div className="mp-panel">
+    <div className="mp-panel mp-glass">
       <h3>Skills you'll build</h3>
       <ul className="mp-skills">
         {skills.map((s) => {
-          const tried = audience === "student" && s.tried;
-          const spoken =
-            audience === "teacher"
-              ? `${s.text}, lesson ${s.lesson}`
-              : tried
-                ? `${s.text}, tried in lesson ${s.lesson}`
-                : `${s.text}, lesson ${s.lesson}, not done yet`;
+          const done = audience === "student" && s.done;
           return (
-            <li key={`${s.lesson}-${s.text}`} className={s.dim ? "dim" : tried ? "tried" : ""} aria-label={spoken}>
+            <li
+              key={`${s.lesson}-${s.text}`}
+              className={done ? "done" : s.dim ? "dim" : undefined}
+              aria-label={`${s.text}, lesson ${s.lesson}${audience === "student" ? (done ? ", done" : ", not done yet") : ""}`}
+            >
+              <span className="box" aria-hidden>
+                {done ? <CheckIcon /> : <span className="o" />}
+              </span>
               <span className="t" aria-hidden>
                 {s.text}
-              </span>
-              <span className="s" aria-hidden>
-                {tried ? `Tried in Lesson ${s.lesson}` : `Lesson ${s.lesson}`}
               </span>
             </li>
           );
@@ -408,101 +526,85 @@ function SkillsCard({ skills, audience }: { skills: SkillView[]; audience: Audie
   );
 }
 
-/** The module's capstone slot, as the child's portfolio sees it (SPEC §3.2, §3.3).
- *  Coming: "Final lesson coming soon". Ready: the capstone's open or locked
- *  state (the room decides, scope.isOpen) and a link to the child's
- *  /portfolio. lib/portfolio exports no piece-state helper, so the card never
- *  claims "on my wall" or "with my teacher": that is the portfolio page's job. */
-function FinalPieceCard({ moduleId, scope }: { moduleId: string; scope: StudentScope }) {
-  const final = finalLessonOf(moduleId);
-  if (!final) return null;
-  const open = final.status === "ready" && scope.isOpen(final.projectId);
+function CheerCard() {
   return (
-    <div className="mp-panel mp-final">
-      <h3>Your final piece</h3>
-      <div className="mp-final-t">
-        Lesson {final.n} · {final.title}
-      </div>
-      {final.status === "coming" ? (
-        <div className="mp-final-s">Final lesson coming soon</div>
-      ) : (
-        <>
-          {!open && (
-            <div className="mp-final-s">
-              <LockIcon /> Your teacher opens this one
-            </div>
-          )}
-          <Link to={`/portfolio#${final.projectId}`} className="mp-btn sm">
-            Open my portfolio
-          </Link>
-        </>
-      )}
+    <div className="mp-panel mp-cheer">
+      <SparkleStar />
+      <p>Small steps every day lead to big progress!</p>
     </div>
   );
 }
 
-/** Pinned to the rail's bottom edge. Student: the next module in the child's
- *  curriculum (curricula.json order, not scope.modules, so the Locked state is
- *  reachable); open when any of its lessons is open. Teacher: the next module
- *  in this module's own curriculum, never locked. */
+/** Pinned to the rail's bottom edge: the next module in the track (overlay
+ *  order, placeholders included). Student: Up next when one of its lessons is
+ *  open, else Locked with this module's progress toward it. Teacher: the next
+ *  module, linked when it has a page. */
 function NextModuleCard({
-  moduleId,
+  next,
+  sheet,
+  view,
   audience,
   scope,
 }: {
-  moduleId: string;
+  next: NextModule;
+  sheet: ModuleSheet;
+  view: ModuleView;
   audience: Audience;
   scope: StudentScope | null;
 }) {
-  const curriculumId = audience === "student" ? scope?.curriculumId : getModule(moduleId)?.curriculum;
-  const ids = (curriculumId && getCurriculum(curriculumId)?.moduleIds) || [];
-  const at = ids.indexOf(moduleId);
-  const nextId = at >= 0 ? ids[at + 1] : undefined;
-  if (!nextId) return null;
-  const mod = getModule(nextId);
-  const title = getModuleManifest(nextId)?.title ?? mod?.title ?? nextId;
-  const total = moduleCounts(nextId, () => false).total;
-  const lessonIds = mod?.lessonIds ?? [];
-  const thumb = lessonIds.map((id) => getLesson(id)?.thumbnail).find(Boolean) ?? null;
+  const lessonIds = next.moduleId ? (getModule(next.moduleId)?.lessonIds ?? []) : [];
+  const open = audience === "student" ? lessonIds.some((id) => scope?.isOpen(id)) : next.inCatalog;
+  const thumb = next.art ?? lessonIds.map((id) => getLesson(id)?.thumbnail).find(Boolean) ?? null;
   const art = thumb ? tileFor(thumb) : null;
-  const open = audience === "teacher" || lessonIds.some((id) => scope?.isOpen(id));
+  const locked = audience === "student" && !open;
+  const { done, total } = view.counts;
+  // The sheet's words: the lessons left in this module, or, once they are
+  // done, the unlock condition ("Unlocks after Module 7").
+  const unlock =
+    sheet.remaining > 0
+      ? `${plural(sheet.remaining, "more lesson")} to unlock`
+      : sheet.number != null
+        ? `Unlocks after Module ${sheet.number}`
+        : "Your teacher opens it next";
 
   const inner = (
     <>
       <div className="head">
-        <span className="k">Next module</span>
-        {audience === "student" &&
-          (open ? (
-            <span className="mp-pill next">Up next</span>
-          ) : (
-            <span className="mp-pill locked">
-              <LockIcon /> Locked
-            </span>
-          ))}
+        <h3>Next module</h3>
+        {audience === "student" && (open ? <span className="mp-pill next">Up next</span> : <span className="mp-pill locked">Locked</span>)}
       </div>
       <div className="body">
-        <Art className={`art${open ? "" : " is-locked"}`} src={art} />
-        <div>
-          <div className="t">{title}</div>
+        <Art className={`art${locked ? " is-locked" : ""}`} src={art} />
+        <div className="txt">
+          {next.n != null && <div className="s">Module {next.n}</div>}
+          <div className="t">{next.title}</div>
           <div className="s">
-            {plural(total, "lesson")}
-            {audience === "teacher" && mod?.gradeBand ? ` · Grades ${mod.gradeBand}` : ""}
+            {plural(next.lessons, "lesson")}
+            {next.gradeBand ? ` · Grade ${next.gradeBand}` : ""}
           </div>
         </div>
       </div>
-      {!open && <div className="u">Your teacher opens this one</div>}
+      {locked && (
+        <>
+          <span className="mp-bar pink" aria-hidden>
+            <i style={{ width: `${total ? (done / total) * 100 : 0}%` }} />
+          </span>
+          <div className="u">{unlock}</div>
+        </>
+      )}
     </>
   );
-  return open ? (
-    <Link to={`/modules/${nextId}`} className={`mp-panel mp-nextmod${audience === "student" ? " is-next" : ""}`}>
+  return open && next.moduleId ? (
+    <Link to={`/modules/${next.moduleId}`} className={`mp-panel mp-glass mp-nextmod${audience === "student" ? " is-next" : ""}`}>
       {inner}
     </Link>
   ) : (
-    <div className="mp-panel mp-nextmod is-locked">{inner}</div>
+    <div className={`mp-panel mp-glass mp-nextmod${locked ? " is-locked" : ""}`}>{inner}</div>
   );
 }
 
-/** Drawn, not typed: no emoji or dingbat glyphs on .sd pages. */
+// ── icons: drawn, not typed (the sheet allows no emoji on this page) ─────
+
 function CheckIcon() {
   return (
     <svg className="mp-glyph" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden>
@@ -511,11 +613,76 @@ function CheckIcon() {
   );
 }
 
-function LockIcon() {
+function ArrowLeft() {
   return (
-    <svg className="mp-glyph" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
-      <rect x="3" y="7" width="10" height="7" rx="1.8" />
-      <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" />
+    <svg className="mp-glyph" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+      <path d="M13 8H3.5M7.5 4L3.5 8l4 4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function PlayIcon() {
+  return (
+    <svg className="mp-glyph play" viewBox="0 0 16 16" aria-hidden>
+      <path d="M5 3.2v9.6c0 .5.5.8.9.5l7-4.8a.6.6 0 0 0 0-1L5.9 2.7c-.4-.3-.9 0-.9.5z" fill="currentColor" />
+    </svg>
+  );
+}
+
+function BookIcon() {
+  return (
+    <svg className="mp-glyph" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" aria-hidden>
+      <path d="M8 4.2C6.6 3.2 4.6 2.9 2 3v9.3c2.6-.1 4.6.2 6 1.2 1.4-1 3.4-1.3 6-1.2V3c-2.6-.1-4.6.2-6 1.2zM8 4.2v9.3" />
+    </svg>
+  );
+}
+
+function ClockIcon() {
+  return (
+    <svg className="mp-glyph" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" aria-hidden>
+      <circle cx="8" cy="8" r="6" />
+      <path d="M8 4.8V8l2.2 1.4" />
+    </svg>
+  );
+}
+
+function BarsIcon() {
+  return (
+    <svg className="mp-glyph" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" aria-hidden>
+      <path d="M3 12.5v-2M6.3 12.5v-5M9.7 12.5V5M13 12.5V3" />
+    </svg>
+  );
+}
+
+function Caret() {
+  return (
+    <svg className="mp-caret" viewBox="0 0 8 8" aria-hidden>
+      <path d="M1 2.5h6L4 6z" fill="currentColor" />
+    </svg>
+  );
+}
+
+function QuizIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <rect x="4.5" y="4.5" width="15" height="15" rx="3" />
+      <path d="M8.5 12.2l2.4 2.4 4.6-5.2" />
+    </svg>
+  );
+}
+
+/** The motivational card's star (the sheet's 🌟, drawn: no emoji on the page). */
+function SparkleStar() {
+  return (
+    <svg className="mp-cheer-star" viewBox="0 0 32 32" aria-hidden>
+      <path
+        d="M16 2.5l3.6 8.1 8.8.9-6.6 5.9 1.9 8.7L16 21.6l-7.7 4.5 1.9-8.7-6.6-5.9 8.8-.9z"
+        fill="var(--snap-yellow)"
+        stroke="color-mix(in srgb, var(--snap-yellow), var(--ctp-peach) 55%)"
+        strokeWidth="1.2"
+        strokeLinejoin="round"
+      />
+      <path d="M3 4.5l.8 1.7 1.7.8-1.7.8L3 9.5l-.8-1.7L.5 7l1.7-.8zM28.5 23l.6 1.3 1.4.6-1.4.6-.6 1.4-.6-1.4-1.3-.6 1.3-.6z" fill="var(--snap-yellow)" />
     </svg>
   );
 }
