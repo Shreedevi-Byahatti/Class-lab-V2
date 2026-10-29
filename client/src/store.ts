@@ -9,6 +9,7 @@ import { mergeStoredHashes, reconcileOutputHashes } from "./lib/runOutputs";
 import { persist, createJSONStorage, type PersistStorage, type StorageValue } from "zustand/middleware";
 import { markHydrated, beginResetIntent, endResetIntent, mayPersist, noteBlocked } from "./lib/wipeGuard";
 import { restoreLibraryAssets } from "./lib/playLibraryRestore";
+import { clampBoard, clampCodeRun, mergeLatest, type BoardRecord, type CodeRunRecord } from "./lib/teacherTrace";
 import { mergeAppLabProjects } from "./lib/appLabMerge";
 import { apiGetState, apiListStates, apiSaveState, apiUploadSnapshot, apiPlayProgressGet, apiPlayProgressPut, apiPlayListOutputs, apiGetRoomTeacherProgress, apiSaveRoomTeacherProgress, apiPlayCredits, apiPlaySpendCredits, apiPlayRefundCredits, LibraryAsset } from "./lib/api";
 import { getStudentToken, isStudentSession } from "./lib/studentSession";
@@ -222,6 +223,15 @@ export type ProjectStateLocal = {
    *  so a student can't endlessly regenerate AI images or brute-force a level.
    *  Reset by resetProject() (teacher-only), which is the demo's "unlock more". */
   taskAttempts: Record<string, number>;
+  /** Code lessons: each step's runs, for the teacher's live view only (the
+   *  console itself is screen state). Count, and the LAST run: passed / not
+   *  yet / error, a short tail of its output, the error line. Never read by the
+   *  child's app; kept apart from taskAttempts, which also caps tries. */
+  codeRuns?: Record<string, CodeRunRecord>;
+  /** Boards whose choices are otherwise screen state (Teach the Machine's
+   *  practice, choice and sorting boards): what the child picked, in words,
+   *  for the teacher's live view only. Keyed by task id; the latest finish wins. */
+  boardRecords?: Record<string, BoardRecord>;
   /** Has the kid (or teacher) seen the story onboarding overlay for this
    *  project in THIS namespace? Per-namespace (sandbox vs each room vs
    *  each student session) so a teacher who saw the intro in her sandbox
@@ -243,6 +253,11 @@ export type ProjectStateLocal = {
        *  map remembers every task's own blocks so switching steps restores
        *  the right canvas instead of one shared blob. */
       blocksByTask?: Record<string, unknown>;
+      /** The step whose canvas `blocks` IS (per-task retention lessons). The
+       *  live step and the canvas differ for a moment on every step change, and
+       *  the server used to stamp the canvas under the live step: going BACK
+       *  copied a later step's program onto earlier ones (G1-5, 2026-10-29). */
+      blocksTaskId?: string;
       petSpriteUrl?: string;
       /** Rescue-style projects (Robo's Big Day Out) accumulate friend ids
        *  here. Persists across sessions so the kid's Crew never resets. */
@@ -530,6 +545,10 @@ export type StoreState = {
   /** Increment the attempt counter for a task and return the NEW count.
    *  Callers compare against the per-step cap before allowing a run. */
   bumpTaskAttempt(projectId: string, taskId: string): number;
+  /** Code lessons: record one run of a step for the teacher's view. */
+  noteCodeRun(projectId: string, taskId: string, run: Omit<CodeRunRecord, "n" | "at">): void;
+  /** A board the child finished: what they picked, in words, for the teacher. */
+  noteBoard(projectId: string, taskId: string, lines: string[]): void;
   /** Read the current attempt count for a task (0 if none). */
   taskAttemptCount(projectId: string, taskId: string): number;
 
@@ -1506,7 +1525,7 @@ export const useStore = create<StoreState>()(
                 ...p,
                 appLabProjects: {
                   ...(p.appLabProjects ?? {}),
-                  [projectId]: { ...prev, blocks, blocksByTask, lastSaved: Date.now() },
+                  [projectId]: { ...prev, blocks, blocksByTask, ...(taskId ? { blocksTaskId: taskId } : {}), lastSaved: Date.now() },
                 },
               },
             },
@@ -1833,6 +1852,35 @@ export const useStore = create<StoreState>()(
       taskAttemptCount: (projectId, taskId) =>
         get().projects[projectId]?.taskAttempts?.[taskId] ?? 0,
 
+      noteCodeRun: (projectId, taskId, run) =>
+        set((s) => {
+          const proj = s.projects[projectId] ?? newProject(projectId);
+          const prev = proj.codeRuns?.[taskId];
+          return {
+            projects: {
+              ...s.projects,
+              [projectId]: {
+                ...proj,
+                codeRuns: { ...(proj.codeRuns ?? {}), [taskId]: clampCodeRun({ ...run, n: (prev?.n ?? 0) + 1, at: Date.now() }) },
+              },
+            },
+          };
+        }),
+
+      noteBoard: (projectId, taskId, lines) =>
+        set((s) => {
+          const proj = s.projects[projectId] ?? newProject(projectId);
+          return {
+            projects: {
+              ...s.projects,
+              [projectId]: {
+                ...proj,
+                boardRecords: { ...(proj.boardRecords ?? {}), [taskId]: clampBoard({ at: Date.now(), lines }) },
+              },
+            },
+          };
+        }),
+
       bumpTaskAttempt: (projectId, taskId) => {
         const p = get().projects[projectId];
         const next = (p?.taskAttempts?.[taskId] ?? 0) + 1;
@@ -1914,6 +1962,8 @@ export const useStore = create<StoreState>()(
                   codeBuffers: { ...(serverState.codeBuffers ?? {}), ...(local?.codeBuffers ?? {}) },
                   taskTimings: { ...(serverState.taskTimings ?? {}), ...(local?.taskTimings ?? {}) },
                   notesPerTask: { ...(serverState.notesPerTask ?? {}), ...(local?.notesPerTask ?? {}) },
+                  codeRuns: mergeLatest(serverState.codeRuns, local?.codeRuns),
+                  boardRecords: mergeLatest(serverState.boardRecords, local?.boardRecords),
                   characterSheet: { ...(serverState.characterSheet ?? {}), ...(local?.characterSheet ?? {}) },
                   // AI-picture decisions: local wins per key (see the sandbox merge).
                   acceptedArt: { ...(serverState.acceptedArt ?? {}), ...(local?.acceptedArt ?? {}) },
@@ -1964,6 +2014,8 @@ export const useStore = create<StoreState>()(
                   codeBuffers: { ...(serverState.codeBuffers ?? {}), ...(local?.codeBuffers ?? {}) },
                   taskTimings: { ...(serverState.taskTimings ?? {}), ...(local?.taskTimings ?? {}) },
                   notesPerTask: { ...(serverState.notesPerTask ?? {}), ...(local?.notesPerTask ?? {}) },
+                  codeRuns: mergeLatest(serverState.codeRuns, local?.codeRuns),
+                  boardRecords: mergeLatest(serverState.boardRecords, local?.boardRecords),
                   characterSheet: { ...(serverState.characterSheet ?? {}), ...(local?.characterSheet ?? {}) },
                   // AI-picture decisions: local wins per key (see the sandbox merge).
                   acceptedArt: { ...(serverState.acceptedArt ?? {}), ...(local?.acceptedArt ?? {}) },
@@ -2144,6 +2196,9 @@ export const useStore = create<StoreState>()(
               // Client-only UX counter (server doesn't track it); keep local.
               taskAttempts: local?.taskAttempts ?? {},
               notesPerTask: { ...(serverState.notesPerTask ?? {}), ...(local?.notesPerTask ?? {}) },
+              // teacher-view traces (lib/teacherTrace): per step, the later record wins
+              codeRuns: mergeLatest(serverState.codeRuns, local?.codeRuns),
+              boardRecords: mergeLatest(serverState.boardRecords, local?.boardRecords),
               characterSheet: { ...(serverState.characterSheet ?? {}), ...(local?.characterSheet ?? {}) },
               // The learner's AI-picture decisions (lib/artReview.ts): key-merge,
               // local wins, like characterSheet. This explicit field list used to

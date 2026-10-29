@@ -3,7 +3,7 @@
 //   • Click a student → read-only Blockly mirror of their workspace
 // The "Enter room" button puts the teacher INTO the project, scoped to
 // this room's progress (her sandbox state stays untouched).
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, lazy, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   apiAddRoomStudents,
@@ -20,9 +20,8 @@ import { enterRoom } from "@/lib/roomContext";
 import { GRADE_OPTIONS, gradeLabel } from "@/lib/grade";
 import { buildPlayLinkShare } from "@/lib/playLink";
 import { extractAiImages, type StudentAiImage } from "@/lib/studentArtifacts";
-import { ReadOnlyBlocklyMirror } from "@/components/rooms/ReadOnlyBlocklyMirror";
-import { CodeView, StepContent, lookingAtOf, type PeekTask } from "@/components/rooms/PeekWorkViews";
 import { BuddyChecksPanel } from "@/components/rooms/BuddyChecksPanel";
+const PeekPanel = lazy(() => import("@/components/rooms/PeekPanel").then((m) => ({ default: m.PeekPanel })));
 import { subscribeRoomProgress } from "@/lib/realtime/roomPresence";
 
 export function RoomDetailPage() {
@@ -36,18 +35,6 @@ export function RoomDetailPage() {
   // Learner-level milestones the lesson declares (task.milestone), in order.
   const [milestones, setMilestones] = useState<RoomMilestone[]>([]);
   const [projectTitle, setProjectTitle] = useState<string | null>(null);
-  // codeLab lessons (the Python comics) have no Blockly workspace, so the
-  // read-only block mirror is always empty ("No blocks placed yet"). Skip it
-  // for those and show a short note instead. Blockly/stage (stepFocus) lessons
-  // are unchanged.
-  const [isCodeLesson, setIsCodeLesson] = useState(false);
-  // Each step's own words, so the live box shows what the child is looking at
-  // when there are no blocks to draw (boards, slides, code lessons): never the
-  // misleading empty "No blocks placed yet" (Buddy session review, 2026-10-29).
-  const [tasksById, setTasksById] = useState<Record<string, PeekTask>>({});
-  // The selected child's code files (code lessons), from the same per-student
-  // fetch the AI-image gallery uses, refreshed when their progress changes.
-  const [selectedCode, setSelectedCode] = useState<{ studentId: string; buffers: Record<string, string> } | null>(null);
   // AI images the selected student generated. Fetched lazily (one student
   // at a time) via the per-student detail endpoint, which returns the full
   // `extra` blob; the bulk room list deliberately omits it to stay light.
@@ -100,19 +87,10 @@ export function RoomDetailPage() {
     void import(`@/data/projects/${data.room.projectId}.json`).then((m) => {
       const lesson = m.default as { title?: string; sidebarMode?: string; tasks: ({ id: string; title: string; stepType?: string; stageType?: string; instructions?: string; milestone?: { title: string } } & Record<string, unknown>)[] };
       const tasks = lesson.tasks ?? [];
-      setTasksById(Object.fromEntries(tasks.map((t) => [t.id, {
-        id: t.id,
-        title: t.title,
-        instructions: typeof t.instructions === "string" ? t.instructions : undefined,
-        stepType: t.stepType,
-        stageType: t.stageType,
-        lookingAt: lookingAtOf(t),
-      }])));
       setTaskOrder(tasks.map((t) => t.id));
       setMilestones(tasks.flatMap((t) => (t.milestone ? [{ taskId: t.id, title: t.milestone.title }] : [])));
       setTaskTitles(Object.fromEntries(tasks.map((t) => [t.id, t.title])));
       setProjectTitle(lesson.title ?? null);
-      setIsCodeLesson(lesson.sidebarMode === "codeLab");
     }).catch(() => {});
   }, [data?.room.projectId]);
 
@@ -134,8 +112,6 @@ export function RoomDetailPage() {
         if (cancelled) return;
         const projectId = res.progress?.project_id ?? data?.room.projectId ?? "";
         setAiImages({ studentId: selectedId, images: extractAiImages(res.progress?.extra, projectId) });
-        const buffers = (res.progress?.extra as { codeBuffers?: Record<string, string> } | null)?.codeBuffers ?? {};
-        setSelectedCode({ studentId: selectedId, buffers });
       })
       .catch(() => { if (!cancelled) setAiImages({ studentId: selectedId, images: [] }); });
     return () => { cancelled = true; };
@@ -299,22 +275,13 @@ export function RoomDetailPage() {
                       </div>
                     )}
                   </div>
-                  {(() => {
-                    // the child's work if there is some, else the step's own words
-                    const cur = selectedProgress?.current_task_id ?? null;
-                    const curTask = cur ? tasksById[cur] : undefined;
-                    const onSlides = !!curTask && (curTask.stageType === "teach" || curTask.stepType === "story");
-                    const code = isCodeLesson && selectedCode?.studentId === selected.id ? selectedCode.buffers : {};
-                    if (cur && cur in code) return <CodeView buffers={code} preferKey={cur} height={380} />;
-                    if (!onSlides && selectedProgress?.blocks_json != null) return <ReadOnlyBlocklyMirror blocksJson={selectedProgress.blocks_json} />;
-                    return (
-                      <StepContent
-                        task={curTask}
-                        first={taskOrder[0] ? tasksById[taskOrder[0]] : undefined}
-                        note={Object.keys(code).length > 0 ? "Their code files open from the student's avatar at the top of the lesson." : undefined}
-                      />
-                    );
-                  })()}
+                  {/* The same live view as the avatar strip's panel (every lab
+                      format, quiz answers, Hatch and Doodle work), drawn in
+                      place. It used to be a second, weaker copy that showed a
+                      quiz or celebration step over leftover blocks. */}
+                  <Suspense fallback={<div className="text-[12px]" style={{ color: "var(--ctp-overlay0)" }}>Loading…</div>}>
+                    <PeekPanel key={selected.id} inline roomId={data.room.id} studentId={selected.id} projectId={data.room.projectId ?? undefined} />
+                  </Suspense>
                   {aiImages?.studentId === selected.id && aiImages.images.length > 0 && (
                     <StudentAiGallery images={aiImages.images} />
                   )}

@@ -1,5 +1,5 @@
 import {WORLDS,ACTIONS} from './worlds';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ActivityChoice } from './ActivityChoice';
 import { comparisonLabel } from '@/lib/doodle/referenceComparison';
 import data from '@/data/doodle-reference-scenes.json';
@@ -7,6 +7,7 @@ import { useDoodleWorld } from '@/components/concepts/DoodleRecordDiagrams';
 import { PlayPrompt, ShapePicture } from './DoodlePlay';
 import { PixelThumb, cardPixels, trayCards } from './DoodleBenchKit';
 import type { DoodleWorld } from '@/lib/doodle/fold';
+import { referenceSummary, type ReferenceStep } from '@/lib/doodle/boardSummary';
 
 type Card={kind:string;label:string};
 type Scene={record?:"audit"|"plan"|"star";title:string;body:string;cards:Card[];choices?:string[];answer?:number|number[];feedback?:string[];resultCards?:Card[];resultBody?:string};
@@ -37,8 +38,8 @@ export function ReferenceScene({sceneId,projectId,title,body}:{sceneId:string;pr
 export const DOODLE_REFERENCE_DIAGRAMS=Object.fromEntries(Object.keys(scenes).map(sceneId=>[sceneId,(props:{projectId?:string;title?:string;body?:string})=><ReferenceScene sceneId={sceneId} {...props}/>]));
 
 /** Practice choices stay local; evidence activities read the child's saved trials. */
-export function ReferenceActivity({activityId,world,projectId,onDone,onReset,onMentorText}:{
- activityId:string;world:DoodleWorld;projectId:string;onDone:()=>void;onReset?:()=>void;onMentorText?:(s:string)=>void;
+export function ReferenceActivity({activityId,world,projectId,onDone,onReset,onMentorText,onNote}:{
+ activityId:string;world:DoodleWorld;projectId:string;onDone:()=>void;onReset?:()=>void;onMentorText?:(s:string)=>void;onNote?:(lines:string[])=>void;
 }) {
  const a=activities[activityId];
  const [index,setIndex]=useState(0);
@@ -48,6 +49,9 @@ export function ReferenceActivity({activityId,world,projectId,onDone,onReset,onM
  const [feedback,setFeedback]=useState('');
  const [row,setRow]=useState<string>();
  const [hypothesis,setHypothesis]=useState('');
+ // what the child tapped, for the teacher panel only (never read by the board itself)
+ const log=useRef({steps:[] as string[][],qa:{} as Record<string,string[]>,orderWrong:0,checkTaps:0});
+ const note=(d:Parameters<typeof referenceSummary>[0])=>{try{onNote?.(referenceSummary(d));}catch{/* best effort */}};
  const resetAnswer=()=>{setSelected([]);setVerdict(undefined);setSolved(false);setFeedback('');onMentorText?.('');onReset?.();};
  const finish=(message:string)=>{setSolved(true);setVerdict('correct');setFeedback(message);onDone();};
  const pick=(i:number,correct:boolean,message:string,complete=true)=>{
@@ -66,12 +70,15 @@ export function ReferenceActivity({activityId,world,projectId,onDone,onReset,onM
      {s.choices?.map((label,i)=><ActivityChoice key={label} label={label} selected={selected.includes(i)} verdict={verdict} disabled={solved} onClick={()=>{
       if(a.select){setSelected(v=>v.includes(i)?v.filter(j=>j!==i):[...v,i]);setVerdict(undefined);setFeedback('');return;}
       const correct=i===s.answer;
+      (log.current.steps[index]??=[]).push(label);
+      if(correct&&last)note({title:a.steps![0].title,steps:a.steps!.map((st,n)=>({prompt:st.title,picks:log.current.steps[n]??[]}))});
       pick(i,correct,s.feedback?.[i]??(correct?'That fits this example.':'Look at the picture and try again.'),last);
      }}>{a.select&&<ReferencePicture kind={cards[i].kind} label={label}/>}</ActivityChoice>)}
     </div>
     {a.select&&!solved&&<button className="play-button" disabled={!selected.length} onClick={()=>{
      const ans=s.answer as number[];
-     if(selected.length===ans.length&&ans.every(i=>selected.includes(i)))finish('All three have three straight sides and corners.');
+     log.current.checkTaps+=1;
+     if(selected.length===ans.length&&ans.every(i=>selected.includes(i))){note({title:s.title,selectedLabels:selected.map(i=>s.choices![i]),checkTaps:log.current.checkTaps});finish('All three have three straight sides and corners.');}
      else{setVerdict('wrong');setFeedback('Check each shape. Keep only the three triangles.');}
     }}>Check my choices</button>}
     <p role="status" className="reference-feedback">{feedback}</p>
@@ -89,9 +96,9 @@ export function ReferenceActivity({activityId,world,projectId,onDone,onReset,onM
      const pos=order.indexOf(v),placed=pos<index;
      return <ActivityChoice key={v} label={v} selected={placed||selected.includes(pos)} verdict={placed?'correct':verdict} disabled={placed||solved} onClick={()=>{
       setSelected([pos]);
-      if(v!==order[index]){setVerdict('wrong');setFeedback('What needs to happen before that action?');return;}
+      if(v!==order[index]){log.current.orderWrong+=1;setVerdict('wrong');setFeedback('What needs to happen before that action?');return;}
       setIndex(index+1);setVerdict('correct');setFeedback('');
-      if(index===order.length-1)finish(a.completion??'Your action order is ready. Explain why it works.');
+      if(index===order.length-1){note({title:a.title??activityId,order:{final:order,wrongTaps:log.current.orderWrong}});finish(a.completion??'Your action order is ready. Explain why it works.');}
      }}/>;
     })}</div><p role="status" className="reference-feedback">{feedback}</p>
    </div>
@@ -112,7 +119,13 @@ export function ReferenceActivity({activityId,world,projectId,onDone,onReset,onM
  const resultChoices=['Improved on this drawing','Still matched','Still did not match','Got worse on this drawing','Needs another look'];
  const outcome=before&&chosen?comparisonLabel(before.judgment,chosen.judgment):undefined;
  const outcomeIndex=outcome==='Improved'?0:outcome==='Still matched'?1:outcome==='Still did not match'?2:outcome==='Got worse'?3:4;
- const answerButtons=(labels:string[],correct:number,explain:(i:number)=>string)=><div className="reference-choices">{labels.map((v,i)=><ActivityChoice key={v} label={v} selected={selected.includes(i)} verdict={verdict} disabled={solved} onClick={()=>pick(i,i===correct,explain(i))}/>)}</div>;
+ const word:Record<string,string>={matches:'matched','not-what-i-drew':'did not match',neither:'neither name fitted',unclear:'not sure','no-result':'no answer'};
+ const inspected=chosen?`Result ${trials.indexOf(chosen)+1}: AI said ${chosen.returned??'no answer'}, child said ${word[chosen.judgment]}`:undefined;
+ const answerButtons=(prompt:string,labels:string[],correct:number,explain:(i:number)=>string)=><div className="reference-choices">{labels.map((v,i)=><ActivityChoice key={v} label={v} selected={selected.includes(i)} verdict={verdict} disabled={solved} onClick={()=>{
+  (log.current.qa[prompt]??=[]).push(v);
+  if(i===correct)note({title:a.title??activityId,inspected,steps:[{prompt,picks:log.current.qa[prompt]}] as ReferenceStep[]});
+  pick(i,i===correct,explain(i));
+ }}/>)}</div>;
  return <section className="play-stage reference-practice" data-testid="reference-practice"><PlayPrompt>{a.title}</PlayPrompt><div className="reference-space">
   {a.trays&&<details className="reference-trays" open={!a.evidence}><summary>Inspect teaching pictures</summary><div className="reference-thumbs">{teaching.map(({card,label})=><div key={card.id}><PixelThumb pixels={cardPixels(card)} size={64}/><span>{label}</span></div>)}{!teaching.length&&<p>No teaching pictures are available yet.</p>}</div></details>}
   {a.evidence&&<>{!chosen&&<p className="reference-explanation">Choose a saved drawing to inspect.</p>}<div className="reference-records">{trials.map((t,i)=><button type="button" key={t.id} aria-label={`Inspect result ${i+1}`} aria-pressed={row===t.id} onClick={()=>{
@@ -122,11 +135,11 @@ export function ReferenceActivity({activityId,world,projectId,onDone,onReset,onM
   {a.hypothesis&&(!a.evidence||chosen)&&<>{!hypothesis?<><p className="reference-explanation">{a.question??"Which kind would you investigate?"}</p><div className="reference-choices">{(a.hypotheses??['A downward triangle','A sideways triangle','A wobbly circle']).map(v=><ActivityChoice key={v} label={v} onClick={()=>{setHypothesis(v);resetAnswer();}}/>)}</div></>:<>
    <p className="reference-explanation">Why test {hypothesis.toLowerCase()}?</p>
    {!solved&&<button className="reference-change" onClick={()=>{setHypothesis('');resetAnswer();}}>Choose another kind</button>}
-   <div className="reference-choices">{['It looks different from some examples','I want to check another drawing'].map((v,i)=><ActivityChoice key={v} label={v} selected={selected.includes(i)} verdict={solved?'correct':undefined} disabled={solved} onClick={()=>{setSelected([i]);finish(`${hypothesis}: a question for a new test, not a promise.`);}}/>)}</div>
+   <div className="reference-choices">{['It looks different from some examples','I want to check another drawing'].map((v,i)=><ActivityChoice key={v} label={v} selected={selected.includes(i)} verdict={solved?'correct':undefined} disabled={solved} onClick={()=>{setSelected([i]);note({title:a.title??activityId,inspected,hypothesis,reason:v});finish(`${hypothesis}: a question for a new test, not a promise.`);}}/>)}</div>
   </>}</>}
-  {a.count&&chosen&&<><p className="reference-explanation">How many of these {trials.length} results matched?</p>{answerButtons(Array.from({length:trials.length+1},(_,i)=>String(i)),matches,i=>i===matches?`${matches} of these ${trials.length} matched. That describes these tests.`:'Count only the records marked Matched.')}</>}
-  {a.choices&&chosen&&<><p className="reference-explanation">{a.question}</p>{answerButtons(a.choices,a.answer??0,i=>a.feedback?.[i]??(i===(a.answer??0)?'This test did not change the teaching collection.':'Check how you made this record.'))}</>}
-  {a.comparison&&chosen&&before&&<><p className="reference-explanation">What does this pair show?</p>{answerButtons(resultChoices.slice(0,outcomeIndex===4?5:4),outcomeIndex,i=>i===outcomeIndex?`${resultChoices[i]}. This conclusion is about this drawing.`:'Compare the two answers for this same drawing.')}</>}
+  {a.count&&chosen&&<><p className="reference-explanation">How many of these {trials.length} results matched?</p>{answerButtons(`How many of these ${trials.length} results matched?`,Array.from({length:trials.length+1},(_,i)=>String(i)),matches,i=>i===matches?`${matches} of these ${trials.length} matched. That describes these tests.`:'Count only the records marked Matched.')}</>}
+  {a.choices&&chosen&&<><p className="reference-explanation">{a.question}</p>{answerButtons(a.question??'Your answer',a.choices,a.answer??0,i=>a.feedback?.[i]??(i===(a.answer??0)?'This test did not change the teaching collection.':'Check how you made this record.'))}</>}
+  {a.comparison&&chosen&&before&&<><p className="reference-explanation">What does this pair show?</p>{answerButtons('What does this pair show?',resultChoices.slice(0,outcomeIndex===4?5:4),outcomeIndex,i=>i===outcomeIndex?`${resultChoices[i]}. This conclusion is about this drawing.`:'Compare the two answers for this same drawing.')}</>}
   <p role="status" className="reference-feedback">{feedback}</p>
  </div></section>;
 }

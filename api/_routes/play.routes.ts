@@ -32,6 +32,7 @@ import {
 } from "../_utils/studentCredits.js";
 import { chargeAi, refundAi, withDeadline, NOT_ENOUGH_CREDITS, CHAT_DEADLINE_MS, IMAGE_DEADLINE_MS, type AiCharge } from "../_utils/aiCharge.js";
 import { CREDIT_OPS } from "../_utils/creditCosts.js";
+import { ownStepOf, stepToStamp } from "../_utils/stepStamp.js";
 
 const HOUR = 60 * 60 * 1000;
 // Kid-friendly cap message — the worker surfaces `error` to the stage.
@@ -211,19 +212,21 @@ router.put("/progress", requireStudent, async (req, res) => {
   // as a fallback for the stress harness.
   const appLab = s.appLabProjects?.[projectId] ?? s.appLab ?? {};
   const blocks = (appLab as { blocks?: unknown }).blocks ?? null;
+  // The step this canvas belongs to, when the app says (per-step canvases).
+  const ownStep = ownStepOf(appLab);
   const rescued = (appLab as { rescuedFriends?: string[] }).rescuedFriends
     ?? s.rescuedFriends ?? [];
   const currentTaskId = s.currentTaskId ?? null;
 
-  // Per-step snapshots: remember the latest blocks seen while each task
+  // Per-step snapshots: remember the blocks the child built while each task
   // was current, so the teacher can review any completed step later.
   // Only written when there's something to stamp — omitting the column
   // on upsert leaves the existing map untouched.
   let blocksByTask: Record<string, unknown> | undefined;
-  if (currentTaskId && blocks != null) {
+  if ((ownStep || currentTaskId) && blocks != null) {
     const { data: existing, error: selErr } = await supabaseAdmin
       .from("student_progress")
-      .select("blocks_by_task")
+      .select("blocks_by_task, blocks_json, current_task_id")
       .eq("student_id", req.student!.id)
       .eq("project_id", canonicalProjectId(projectId))
       .maybeSingle();
@@ -234,10 +237,10 @@ router.put("/progress", requireStudent, async (req, res) => {
     if (selErr) {
       console.warn("[play] blocks_by_task read failed, skipping snapshot:", selErr.message);
     } else {
-      blocksByTask = {
-        ...((existing?.blocks_by_task as Record<string, unknown>) ?? {}),
-        [currentTaskId]: blocks,
-      };
+      // WHICH step to stamp (_utils/stepStamp.ts): never the live step just
+      // because the child moved there with another step's canvas.
+      const step = stepToStamp({ existing, blocks, ownStep, currentTaskId });
+      if (step) blocksByTask = { ...((existing?.blocks_by_task as Record<string, unknown>) ?? {}), [step]: blocks };
     }
   }
 

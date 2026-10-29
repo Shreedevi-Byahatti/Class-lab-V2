@@ -869,6 +869,9 @@ export function apiGetRoomStudent(roomId: string, studentId: string) {
       extra: Record<string, unknown> | null;
       updated_at: string;
     } | null;
+    /** My Hatch / Teach the Machine only: the child's other lessons' ledgers
+     *  (lessonId → ledger), so the panel folds them as the child's app does. */
+    carry?: Record<string, { hatch?: unknown; doodle?: unknown }>;
     /** Every flagged Concy message from this child (newest first). */
     alerts?: RoomAlert[];
     /** Checkpoint quiz answers for the teacher review (per-student). Optional
