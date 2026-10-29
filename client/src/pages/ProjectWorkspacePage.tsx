@@ -2,6 +2,7 @@ import { currentlyComplete, registerLessonRevisions } from "@/lib/taskRevision";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { isCheckCleared, onQuizAnswer } from "@/lib/quizProgress";
 import { lazyRetry } from "@/lib/lazyRetry";
+import { errorLine } from "@/lib/teacherTrace";
 import { LevelCompleteSplash } from "@/components/workspace/LevelCompleteSplash";
 import { ChapterCompleteSplash } from "@/components/workspace/ChapterCompleteSplash";
 import { useNavigate, useParams } from "react-router-dom";
@@ -274,6 +275,8 @@ export function ProjectWorkspacePage() {
   const ensureProject = useStore((s) => s.ensureProject);
   const setCurrentTask = useStore((s) => s.setCurrentTask);
   const markTaskComplete = useStore((s) => s.markTaskComplete);
+  // teacher's live view only: each code step's runs (lib/teacherTrace)
+  const noteCodeRun = useStore((s) => s.noteCodeRun);
   // Every completion path records a revised step's revision (store.ts
   // markTaskComplete reads this registry; lib/taskRevision).
   // Synchronous (useMemo, not useEffect): quizKey reads this registry while
@@ -884,6 +887,11 @@ export function ProjectWorkspacePage() {
           : undefined;
         const gradeCtx = { stdout: "", files: [], code: "", web, previewOk, behaviour };
         const verdict = await gradeSolution(taskDef.validator, gradeCtx);
+        noteCodeRun(projectId, curId, {
+          ok: verdict.ok,
+          error: previewOk ? undefined : "The app hit a runtime error.",
+          note: verdict.ok ? undefined : verdict.message,
+        });
         if (verdict.ok) {
           stopTimer(projectId, curId);
           markTaskComplete(projectId, curId);
@@ -1380,6 +1388,16 @@ export function ProjectWorkspacePage() {
         stopTimer(projectId, activeTab.id);
         markTaskComplete(projectId, activeTab.id);
         unlockConcepts(activeTaskDef?.conceptIds ?? [], projectId, activeTab.id);
+      }
+      // The teacher sees this run (the console is screen state): passed, not
+      // yet, or the error, with the end of what it printed.
+      if (activeTaskDef) {
+        noteCodeRun(projectId, activeTab.id, {
+          ok: !result.ok ? false : pyVerdict ? pyVerdict.ok : activeTaskDef.validator ? null : true,
+          out: [result.stdout, result.stderr].filter(Boolean).join("\n"),
+          error: result.ok ? undefined : errorLine(result.traceback),
+          note: pyVerdict && !pyVerdict.ok ? pyVerdict.message : undefined,
+        });
       }
       if (pyBlockTask) {
         setPyRun((prev) => ({
@@ -2256,6 +2274,7 @@ export function ProjectWorkspacePage() {
         .map((id) => assets[id]?.filename)
         .filter((n): n is string => !!n)}
       openFileNames={tabs.map((t) => t.filename)}
+      ageBand={lesson.ageBand}
     />
   );
   const whiteboardNode = (

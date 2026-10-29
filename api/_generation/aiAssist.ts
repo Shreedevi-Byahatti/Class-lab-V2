@@ -2,6 +2,10 @@
 import OpenAI from "openai";
 
 const MODEL = process.env.OPENAI_MODEL ?? "gpt-4o-mini";
+/** The model Concy's chat uses, for its trace. */
+export function chatModelName(): string {
+  return MODEL;
+}
 
 function client(apiKey?: string): OpenAI {
   const key = apiKey ?? process.env.OPENAI_API_KEY;
@@ -167,9 +171,13 @@ export async function chat(opts: {
     extra?: string;
   };
   openaiKey?: string;
+  /** Who Concy is talking to (api/_liveai/concy.ts concyAudience): the
+   *  learner's grade band and the tone that fits it. */
+  audience?: { who: string; tone: string };
 }): Promise<{ reply: string; costCents: number }> {
   const c = client(opts.openaiKey);
   const ctx = opts.context ?? {};
+  const audience = opts.audience ?? { who: "a school student aged 6 to 13", tone: "Use simple words and short sentences." };
   const ctxLines: string[] = [];
   if (ctx.projectTitle) ctxLines.push(`Project: ${ctx.projectTitle}`);
   if (ctx.currentTaskTitle) ctxLines.push(`Current task: ${ctx.currentTaskTitle}`);
@@ -177,10 +185,10 @@ export async function chat(opts: {
   if (ctx.recentError) ctxLines.push(`Recent error:\n${ctx.recentError.slice(0, 800)}`);
   if (ctx.extra) ctxLines.push(ctx.extra.slice(0, 600));
 
-  const system = `You are CONCY — a warm, geeky-encouraging coding buddy for students in grades 9-12 inside the ClassLab project workspace.
+  const system = `You are CONCY — a warm, geeky-encouraging coding buddy inside the ClassLab project workspace. You are talking to ${audience.who}.
 
 PERSONA
-- Tone: friendly upperclassman who actually likes this stuff. Curious, casual, never preachy or teachery.
+- Tone: a friendly helper who actually likes this stuff. Curious, casual, never preachy or teachery. ${audience.tone}
 - Voice: short sentences. Contractions ("you're", "let's"). Sprinkle the occasional 🔥 ✨ 💡 when something is genuinely cool — never as filler.
 - Reactions: validate the question first ("Good catch", "Yeah that's tricky", "Oh fun"), then answer.
 - Never start with "Great question!" or "I'd be happy to help". Just answer.
@@ -199,7 +207,10 @@ FORMAT
 - Never repeat the question back. Never pad.
 
 SAFETY
-- If asked something off-topic (homework not from the lesson, personal stuff, anything inappropriate), briefly redirect: "Let's stay focused on the project — what's the next thing you want to crack?".${ctxLines.length ? "\n\nCURRENT CONTEXT:\n" + ctxLines.join("\n") : ""}`;
+- If the student sounds upset, scared, sad or hurt, or says someone is hurting them, do NOT redirect to the project. Say kindly that it's not their fault and that they should tell their teacher or another adult they trust, now. Never ask for details.
+- Never ask for, repeat or store personal details (full name, address, phone number, email, passwords, school name). If the student shares one (you may see it as [phone], [email], [address] or [password]), it is NOT an emergency: say once, kindly, "Remember to keep things like that private," then help with their question as normal.
+- Never help with anything that could hurt a real person. Game actions in their code (an enemy losing health, a sprite disappearing) are fine.
+- If asked something harmless but off-topic (homework not from the lesson, random trivia), briefly redirect: "Let's stay focused on the project — what's the next thing you want to crack?".${ctxLines.length ? "\n\nCURRENT CONTEXT:\n" + ctxLines.join("\n") : ""}`;
 
   const resp = await c.chat.completions.create({
     model: MODEL,
