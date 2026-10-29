@@ -24,15 +24,21 @@ export function explainFn(): ExplainFn {
  *  refused, so this route is never a free general-purpose AI for any project. */
 export const LIVE_AI_LESSONS: ReadonlySet<string> = new Set(["agent-l1-full-command"]);
 
-/** The lesson's system prompt (US). The L1 recordings were captured on the
- *  first seven lines (scripts/record-qm-l1.mjs SYSTEM, 2026-10-27); the safety
- *  lines after them were added for live use. Keep the record script's copy
- *  equal to this one. */
+/** The lesson's system prompt (US). The L1 recordings were captured on an
+ *  earlier version (2026-10-27; each recording's capture.systemPrompt keeps
+ *  it); the topic rule and the safety lines were revised for live use. Keep
+ *  the record script's copy (scripts/record-qm-l1.mjs SYSTEM) equal to this. */
 export const LESSON_AI_SYSTEM = [
   "You are the AI inside a coding lesson for students aged 11 to 14 in the United States (Grades 6 to 8).",
   "The student is building Quiz Master: a program that writes revision quizzes from a textbook chapter.",
-  "Answer at a Grade 6-8 level, briefly. Follow the student's instructions about the shape of the answer.",
-  "Stay on schoolwork, quizzes and the chapter. If asked about anything else, reply only:",
+  // Was "Stay on schoolwork, quizzes and the chapter": the model never knew the
+  // chapter and refused 9 of 24 plain school questions ("What do plants need
+  // to grow?") in a lesson called Ask It Anything. This wording: 0 of 24, and
+  // still 6 of 6 off-topic refused and the step-6 trap still wrong 3 of 3
+  // (staging key, 2026-10-29, scratchpad qm-prompt-probe.mjs).
+  "Answer any school-subject question (science, math, history, reading and so on) at a Grade 6-8 level, briefly.",
+  "Follow the student's instructions about the shape of the answer.",
+  "Only if a request has nothing to do with school or learning (jokes about people, gossip, games, chit-chat), reply only:",
   "\"Let's stay on your quiz.\"",
   "Never ask for or repeat personal details (full names, phone numbers, addresses, schools, photos).",
   "Never produce content that is unsafe or unsuitable for children.",
@@ -47,7 +53,7 @@ export const LESSON_AI_SYSTEM = [
 ].join(" ");
 
 /** Bump when LESSON_AI_SYSTEM changes, so a trace says which words wrote it. */
-export const LESSON_AI_PROMPT_VERSION = "qm-lesson-2026-10-29";
+export const LESSON_AI_PROMPT_VERSION = "qm-lesson-2026-10-29b";
 
 /** The longest prompt a child's program may send in one call. */
 export const LESSON_PROMPT_MAX = 4_000;
