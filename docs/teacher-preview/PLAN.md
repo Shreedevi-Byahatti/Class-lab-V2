@@ -90,20 +90,25 @@ Plus, on every screen, a **"Now" bar**:
 8. **Quiz Master (when it ships)**: the child's runs (the replies they saw), card 1, the check verdicts and the
    Mistake Log, from `agentLab`. `MistakeLog.tsx` and the recap pieces are reusable.
 9. **Doodle**: add the world-program step (L8/L10) to the doodle panel, which today shows only the bench.
+10. **Buddy (Grades 3-5 Module 8, when it ships)**: the child's latest Buddy Card version and its rules, the last
+    conversation, and their submitted checks and test runs. All of it is on the server and read through
+    `/play/buddy/state` (Buddy session, 2026-10-29), so nothing new is saved. Buddy boards aren't Blockly, so the
+    block-set bug doesn't affect them. Today the only teacher view is `BuddyChecksPanel` on the room page. Once
+    Buddy moves onto the shared live-AI layer, its turns also appear in the trace and the teacher's alerts.
 
 ### Phase 3: save what is invisible today, so it can be shown (≈ 3-4 days; changes what is saved)
 
-10. **Last run output for code lessons**: save the last run's console (cut to about 2 KB) and its result per step,
+11. **Last run output for code lessons**: save the last run's console (cut to about 2 KB) and its result per step,
     so the teacher sees "it printed this / it failed with this error".
-11. **Maths boards (8 demo lessons)**: each board saves a small snapshot of its state per step (what is placed, the
+12. **Maths boards (8 demo lessons)**: each board saves a small snapshot of its state per step (what is placed, the
     last answer, wrong tries) and the panel draws it with the same board in a non-interactive mode. Five boards
     already have a config-driven calm mode to build on (Pizza, Candy, Bridge, Coord, Linear).
-12. **Slide position**: save which slide of a teaching step the child is on ("slide 3 of 5").
-13. **Planner phone preview, Times-Table input sheet**: save their last result.
+13. **Slide position**: save which slide of a teaching step the child is on ("slide 3 of 5").
+14. **Planner phone preview, Times-Table input sheet**: save their last result.
 
 ### Phase 4: the activity timeline
 
-14. A **timeline tab** per child: step started and finished, runs, errors, quiz answers, Concy questions, alerts.
+15. A **timeline tab** per child: step started and finished, runs, errors, quiz answers, Concy questions, alerts.
     This uses the step events the server already accepts but nothing sends (`run`, `task_start`,
     `task_complete`, `crash`), which the live-AI plan's tracing also needs. One piece of work serves both.
 
