@@ -36,10 +36,15 @@ QM route `lessonAi.ts:29-55`, Concy `api/_liveai/trace.ts`, students are soft-de
 
 | Feature | Caller | Switches that apply | Caps per child / day | Caps per room / day | Deadline |
 |---|---|---|---|---|---|
-| `qm.ask`, `qm.step`, `qm.explain` | Quiz Master | `LESSON_AI_LIVE` (platform flag) + `AI_FEATURE_QM` + room `live_ai_on` | budget `qm`: 400 calls, 100¢ | 8000 calls, $20 | 25 s/call |
-| `buddy.turn` | Buddy (live mode only) | `LESSON_AI_LIVE` + `AI_FEATURE_BUDDY` + room | 40 turns, 60¢ | 800 turns, $12 | Buddy's |
-| `concy.chat` | LabChat | **`AI_FEATURE_CONCY` only, default ON** (never the room switch: Concy must stay on, "AI always on") | 200 calls, 50¢ | none | 27 s |
+| `qm.ask`, `qm.step`, `qm.explain` | Quiz Master | `LESSON_AI_LIVE` (platform flag) + `AI_FEATURE_QM` + room `live_ai_on` | budget `qm`: 400 calls, 100¢ **(PLAN D6, recorded)** | **proposal:** 20 × the child cap (8000 calls, $20), resized from the first measured week | 25 s/call |
+| `buddy.turn` | Buddy (live mode only) | `LESSON_AI_LIVE` + `AI_FEATURE_BUDDY` + room | 40 turns, 60¢ **(Buddy code: `api/_buddy/config.ts:38-41`)** | 800 turns, $12 **(same file)** | Buddy's |
+| `concy.chat` | LabChat | **`AI_FEATURE_CONCY` only, default ON** (never the room switch; Concy is live in every lesson today) | **proposal: 60 calls, 30¢** (evidence below) | none | 27 s (phase 0 code) |
 | `image.prompt` | later | — | — | — | — |
+
+**Evidence for the Concy cap (prod, read-only SQL, 2026-10-29):** `student_credit_ledger` has 22 `Concy chat` charges
+in total since the first on 2026-10-06, over 10 child-days: **max 7 per child per day, average 2.2** (today's rows
+include the release tests). 60/day is ~8× the observed maximum: it never stops a real child and still bounds a script
+or a stuck loop. Only student play chats are charged, so teacher/sandbox Concy use is not in this number.
 
 - Every switch is a `platform_flags` row (flips without a redeploy). Any read failure: QM/Buddy = off; **Concy = on**
   (it is live today and must not go dark on a database blip).
