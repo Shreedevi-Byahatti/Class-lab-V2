@@ -310,3 +310,13 @@ needs no new approval.
 ### P-24 · Decided · Demo pieces live with their room (D-new-4)
 A demo piece stays on that room's wall and comes down when the room is deleted or
 archived. It does not move to the child's paid wall (no cross-room identity in v1).
+
+### P-25 · Decided · The planner piece is its frozen code, not a screenshot
+Suneet, 2026-10-29, replacing the PIECE-CONTRACT plan of "a screenshot taken in the
+child's browser at send, never the live app". Why: a browser-made image is bytes the
+child's device uploads, so the server cannot check it. It would also show tasks typed
+into the app, which only live in that browser and never pass the name check.
+
+The server freezes the three files it already holds. The wall shows a still, and a
+**Try it** button runs the app in a locked frame: no network, no storage kept, no
+leaving the page. Visitors' typing is gone when they leave.

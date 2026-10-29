@@ -166,7 +166,7 @@ export function review(
     v.wallNote = t.value;
   }
   const classmates = ctx.roster.filter((r) => r.id !== v.studentId).map((r) => r.name);
-  const named = namesIn(`${v.caption} ${v.wallNote ?? ""}`, classmates);
+  const named = namesIn(`${v.caption} ${v.wallNote ?? ""}\n${frozenText(v.frozen, a.hiddenFields ?? [])}`, classmates);
   const seen = new Set(a.namesSeen ?? []);
   if (named.some((n) => !seen.has(n))) {
     throw new PortfolioError("names_unconfirmed", "This mentions a real name.", { names: named });
@@ -175,6 +175,19 @@ export function review(
   v.status = "teacher_approved";
   v.teacherApprovedAt = d.now();
   return v;
+}
+
+/** The child-made words inside a frozen piece that would be public, for the
+ *  classmate-name check: an app's files, a program and what it printed, a
+ *  hero's name, the sheet lines not hidden. */
+export function frozenText(f: FrozenPiece, hiddenFields: readonly string[]): string {
+  switch (f.kind) {
+    case "web-app": return f.files.map((x) => x.text).join("\n");
+    case "python-output": return `${f.code}\n${f.output}`;
+    case "comic": return f.heroName ?? "";
+    case "sheet": return f.fields.filter((x) => !x.hidden && !hiddenFields.includes(x.label)).map((x) => x.value).join("\n");
+    default: return "";
+  }
 }
 
 /** Parent approves on their own link: it goes up, and the version it replaces

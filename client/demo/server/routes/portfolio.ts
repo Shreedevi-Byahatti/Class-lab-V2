@@ -11,7 +11,7 @@ import path from "node:path";
 import { Router, json, err, asStudent, asTeacher, type Ctx, type StudentCtx } from "../router";
 import * as E from "../../../src/lib/portfolio/engine";
 import { wallOfferFor, markerOf } from "../../../src/lib/portfolio/pieces";
-import { freezeComic, freezeMazeRun, freezePythonOutput, freezeSheet, projectSheetForPublic, type LessonForFreeze } from "../../../src/lib/portfolio/freeze";
+import { freezeComic, freezeMazeRun, freezePythonOutput, freezeSheet, freezeWebApp, projectSheetForPublic, type LessonForFreeze } from "../../../src/lib/portfolio/freeze";
 import type { FrozenPiece } from "../../../src/lib/portfolio/types";
 import { getLesson, getModule } from "../../../src/lib/catalog";
 
@@ -153,6 +153,10 @@ function freeze(ctx: Ctx, s: StudentCtx, projectId: string): FrozenPiece | { ref
   if (marker.piece === "python-output") {
     // The saved state blob (`extra`, as the real api stores it) holds codeBuffers and codeRuns.
     return freezePythonOutput(lesson, marker, completed, (row?.extra as never) ?? null, now, conceptTitle);
+  }
+  if (marker.piece === "web-app") {
+    // runtime:"web": codeBuffers holds each file by name, characterSheet the picks.
+    return freezeWebApp(lesson, marker, completed, (row?.extra as never) ?? null, [s.name], now, conceptTitle);
   }
   if (marker.piece === "sheet") {
     const name = marker.source?.output ?? "";

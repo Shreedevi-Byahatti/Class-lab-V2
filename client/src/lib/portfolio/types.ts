@@ -112,13 +112,22 @@ export interface ComicPiece extends FrozenBase {
   heroName: string | null;
 }
 
-/** Kinds without a freezer yet are not offered (wallOfferFor), so never frozen. */
-export type FrozenPiece = MazeRunPiece | SheetPiece | HatchExhibitPiece | PythonOutputPiece | ComicPiece;
+export interface WebAppPiece extends FrozenBase {
+  kind: "web-app";
+  /** The child's own files (index.html, style.css, script.js) as the server saved
+   *  them, copied at send. The wall shows them as a still; "Try it" runs them in
+   *  a locked frame (no network, no storage kept, no leaving the page). Never a
+   *  screenshot: the server cannot check an image the child's browser made
+   *  (Suneet, 2026-10-29; P-25). */
+  files: { name: string; language: string; text: string }[];
+}
 
-/** The kinds that have a freezer and a renderer today. hatch-exhibit joins when
- *  How AI Works L10 exists; web-app needs a screenshot captured at send, which
- *  is not built. */
-export const FREEZABLE_KINDS: ReadonlySet<PieceKind> = new Set<PieceKind>(["maze-run", "game-run", "python-output", "sheet", "comic"]);
+/** Kinds without a freezer yet are not offered (wallOfferFor), so never frozen. */
+export type FrozenPiece = MazeRunPiece | SheetPiece | HatchExhibitPiece | PythonOutputPiece | ComicPiece | WebAppPiece;
+
+/** The kinds that have a freezer and a renderer today. hatch-exhibit and
+ *  doodle-exhibit join when How AI Works L10 and doodle-l10-expo exist. */
+export const FREEZABLE_KINDS: ReadonlySet<PieceKind> = new Set<PieceKind>(["maze-run", "game-run", "python-output", "sheet", "comic", "web-app"]);
 
 // ── Versions: every send is a new version of the same piece ─────────────────
 

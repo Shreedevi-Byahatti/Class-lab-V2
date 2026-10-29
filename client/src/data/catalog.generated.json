@@ -1065,7 +1065,14 @@
           "gradeBand": "5-7",
           "order": 1
         }
-      ]
+      ],
+      "portfolio": {
+        "role": "demo",
+        "piece": "web-app",
+        "title": "My Planner App",
+        "summary": "A planner app I built from blocks: real HTML, CSS and JavaScript that adds, crosses off and remembers tasks.",
+        "fixStep": "remember-tasks"
+      }
     },
     {
       "id": "coord-city-g5",

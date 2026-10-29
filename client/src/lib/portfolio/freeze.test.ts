@@ -4,13 +4,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { countBlocks, freezeComic, freezeMazeRun, freezePythonOutput, freezeSheet, projectSheetForPublic, stripPictographs } from "./freeze.ts";
+import { countBlocks, freezeComic, freezeMazeRun, freezePythonOutput, freezeSheet, freezeWebApp, offWallReasons, projectSheetForPublic, stripPictographs } from "./freeze.ts";
 import type { PortfolioMarker } from "./types.ts";
 
 const robo = JSON.parse(readFileSync(new URL("../../data/projects/robo-big-day-out.json", import.meta.url), "utf8"));
 const worldCup = JSON.parse(readFileSync(new URL("../../data/projects/world-cup-penalties.json", import.meta.url), "utf8"));
 const ttm = JSON.parse(readFileSync(new URL("../../data/projects/times-table-machine.json", import.meta.url), "utf8"));
 const comic = JSON.parse(readFileSync(new URL("../../data/projects/hero-comic-studio.json", import.meta.url), "utf8"));
+const planner = JSON.parse(readFileSync(new URL("../../data/projects/planner-blocks.json", import.meta.url), "utf8"));
 const agent = JSON.parse(readFileSync(new URL("../../data/projects/agent-l10-handover.json", import.meta.url), "utf8"));
 const NOW = "2026-10-29T12:00:00.000Z";
 const registry = JSON.parse(readFileSync(new URL("../../data/concepts/registry.json", import.meta.url), "utf8"));
@@ -48,7 +49,7 @@ test("countBlocks counts placed blocks, loops and decisions, not hats or numbers
 test("Robo: solved levels only, counts only where a program was saved, never estimated", () => {
   const all = robo.tasks.map((t: { id: string }) => t.id);
   const p = freezeMazeRun(robo, robo.portfolio, all, { "big-party": program }, NOW, title);
-  assert.ok(!("refused" in p));
+  assert.ok(!("refused" in p), JSON.stringify(p));
   if ("refused" in p) return;
   assert.equal(p.kind, "maze-run");
   assert.equal(p.levels.length, 10); // the 10 maze steps; workshop and wrap are not levels
@@ -69,7 +70,7 @@ test("agent card: allowlisted lines in order, For hidden by rule, values capped"
   const done = agent.tasks.map((t: { id: string }) => t.id);
   const wall = { "For": "my gran Asha", "Job": "Checks the weather", "Secret": "x", "Steps": "a".repeat(400) };
   const p = freezeSheet(agent, agent.portfolio, done, wall, NOW, title);
-  assert.ok(!("refused" in p));
+  assert.ok(!("refused" in p), JSON.stringify(p));
   if ("refused" in p) return;
   assert.deepEqual(p.fields.map((f) => f.label), ["For", "Job", "Steps"]);
   assert.equal(p.fields[0].hidden, "rule");
@@ -99,7 +100,7 @@ test("stripPictographs", () => {
 test("World Cup (game-run): shootout rounds are the levels; the kit workshop is not", () => {
   const all = worldCup.tasks.map((t: { id: string }) => t.id);
   const p = freezeMazeRun(worldCup, worldCup.portfolio, all, { "the-decider": program }, NOW, title);
-  assert.ok(!("refused" in p));
+  assert.ok(!("refused" in p), JSON.stringify(p));
   if ("refused" in p) return;
   assert.equal(p.kind, "game-run");
   assert.equal(p.levels.length, 8);
@@ -114,7 +115,7 @@ test("times-table machine (python-output): the program and what it really printe
     codeRuns: { "keep-the-answers": { ok: true, out: "[7, 14, 21, 28, 35, 42, 49, 56, 63, 70]" } },
   };
   const p = freezePythonOutput(ttm, ttm.portfolio, all, saved, NOW, title);
-  assert.ok(!("refused" in p));
+  assert.ok(!("refused" in p), JSON.stringify(p));
   if ("refused" in p) return;
   assert.equal(p.kind, "python-output");
   assert.ok(p.code.startsWith("answers = []"));
@@ -150,4 +151,53 @@ test("comic: the page (never the cover); the hero's name dropped when it is the 
   const pdf = freezeComic(comic, comic.portfolio, all, { page: { ref: "b".repeat(64), mime: "application/pdf" }, ownNames: [] }, NOW, title);
   assert.ok("refused" in pdf, "only an image is ever a comic piece");
   assert.equal(comic.portfolio.source.output, "comic_page.png");
+});
+
+// The planner as the server saves it: codeBuffers by file NAME (runtime:"web").
+const plannerSaved = (over: Record<string, string> = {}) => ({
+  characterSheet: { planner_title: "My Homework Tracker", theme_color: "#2F9E44", first_item: "Maths worksheet" },
+  codeBuffers: {
+    "index.html": planner.files[0].starter.replaceAll("{planner_title}", "My Homework Tracker")
+      .replace("</header>", '</header>\n<form id="add-form"><input id="new-item" placeholder="Add something to do…" autocomplete="off" />\n<button id="add-btn" type="submit">Add</button></form>\n<ul id="list"></ul>'),
+    "style.css": planner.files[1].starter.replace("{theme_color}", "#2F9E44"),
+    "script.js": 'const list = document.getElementById("list");\nconst form = document.getElementById("add-form");\nform.addEventListener("submit", function (e) {\n  e.preventDefault();\n  const li = document.createElement("li");\n  li.textContent = document.getElementById("new-item").value;\n  list.appendChild(li);\n});\n',
+    ...over,
+  },
+});
+const plannerDone = planner.tasks.map((t: { id: string }) => t.id);
+
+test("planner (web-app): the three saved files, placeholders filled, nothing invented", () => {
+  const p = freezeWebApp(planner, planner.portfolio, plannerDone, plannerSaved({ "style.css": ":root { --theme: {theme_color}; }" }), ["Zoya Khan"], NOW, title);
+  assert.ok(!("refused" in p), JSON.stringify(p));
+  if ("refused" in p) return;
+  assert.equal(p.kind, "web-app");
+  assert.deepEqual(p.files.map((f) => f.name), ["index.html", "style.css", "script.js"]);
+  assert.match(p.files[0].text, /<h1 id="title">My Homework Tracker<\/h1>/);
+  assert.equal(p.files[1].text, ":root { --theme: #2F9E44; }", "a placeholder left in a buffer is filled from the pick");
+  assert.equal(p.lessonTitle, "Build Your Planner");
+});
+
+test("planner: refusals the child can act on", () => {
+  const f = (saved: unknown, done = plannerDone) => freezeWebApp(planner, planner.portfolio, done, saved as never, ["Zoya Khan"], NOW, title);
+  assert.equal((f(plannerSaved(), ["the-chaos"]) as { refused: string }).refused, "not_finished");
+  assert.equal((f(null) as { refused: string }).refused, "no_wall_copy");
+  assert.equal((f(plannerSaved({ "index.html": "  " })) as { refused: string }).refused, "no_wall_copy");
+  const named = f(plannerSaved({ "script.js": 'li.textContent = "Zoya\'s list";' })) as { refused: string; message: string };
+  assert.equal(named.refused, "own_name");
+  assert.match(named.message, /real name/);
+  const big = f(plannerSaved({ "script.js": "x".repeat(20_001) })) as { refused: string };
+  assert.equal(big.refused, "bad_wall_copy");
+  const link = f(plannerSaved({ "index.html": '<h1>Hi</h1><img src="https://example.com/x.png">' })) as { refused: string; message: string };
+  assert.equal(link.refused, "bad_wall_copy");
+  assert.match(link.message, /another website/);
+});
+
+test("offWallReasons: catches ways out, not words a child types", () => {
+  for (const bad of [
+    "https://x.test", '<a href="#top">up</a>', '<img src="//x.test/p.png">', "<iframe></iframe>", '<meta http-equiv="refresh" content="0">',
+    "window.location = 'x'", "top.location.href", "window.open('x')", "fetch('/api')", "new WebSocket(u)", "document.write(s)", "eval(s)", "import('x')", "Function('x')()",
+  ]) assert.ok(offWallReasons(bad).length, bad);
+  for (const ok of [
+    planner.files[0].starter, planner.files[1].starter, "My location: the park", "Fetch the dog", "open my book", "form.addEventListener(\"submit\", function (e) {});", '<link rel="stylesheet" href="style.css" />',
+  ]) assert.deepEqual(offWallReasons(ok), [], ok);
 });
