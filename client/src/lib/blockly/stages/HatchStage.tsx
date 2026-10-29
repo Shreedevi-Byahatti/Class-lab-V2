@@ -35,7 +35,8 @@ import { runOnTestSet, judgeItem, judgmentAgrees } from "@/lib/hatch/model";
 import { hatchReport, hatchSecondCheckLabel } from "@/lib/hatch/evidence";
 import { HATCH_CLASS_ORDER, emptyHatchLedger, type HatchLedger, type HatchBoardId, type HatchRunItem, type HatchArtist, type HatchNote } from "@/lib/hatch/types";
 import { BLIP_LESSON_IDS, type BlipCard } from "@/lib/blipCarry";
-import { CheckCircle, RAIL_DONE_PILL_STYLE, RAIL_LOCKED_PILL_STYLE } from "@/components/workspace/railParts";
+import { LabBoardBand, LabBoardStrip, LabBoardSteps, LabBoardTitleBar, LOOK_DO_CHECK } from "@/components/workspace/LabBoardChrome";
+import "@/components/workspace/LabBoardChrome.css";
 import "./HatchStage.css";
 
 const NOOP = {} as StageHandlers;
@@ -232,29 +233,23 @@ function Frame({ title, who, at, children, done, onAdvance }: { title: string; w
     if (done && !wasDone.current && bodyRef.current) bodyRef.current.scrollTop = 0;
     wasDone.current = done;
   }, [done]);
+  // The standard Lab chrome (LabBoardChrome, the LabConcepts zones): strip,
+  // title bar, ONE layer for Look · Do · Check, the board, and the band. The
+  // band's Next step shows only where the rail hides its footer (touch and
+  // <=1024px for focus lessons); elsewhere the rail's button is the one way on.
   return (
-    <div className="hb-board" data-phase={["look", "do", "check"][shown]}>
-      <div className="hb-top">
-        <div><h2>{title}</h2><span className="hb-who-big">{who}</span></div>
-        <div className="hb-top-right">
-          <Phases at={shown} />
-          {done && <span className="hb-saved" role="status">✓ Saved</span>}
+    <div className="lab-frame" data-phase={["look", "do", "check"][shown]}>
+      <LabBoardStrip count={LOOK_DO_CHECK.length} at={shown} />
+      <LabBoardTitleBar title={title} />
+      <LabBoardSteps steps={LOOK_DO_CHECK} at={shown} />
+      <div className="hb-board" data-phase={["look", "do", "check"][shown]}>
+        {/* Focusable so PageDown/arrow keys scroll a long board (it scrolls on its own since R2-03). */}
+        <div className="hb-body" ref={bodyRef} tabIndex={0} role="region" aria-label={title} aria-description={who} onPointerDownCapture={onAct} onKeyDownCapture={onAct}>
+          <PhaseCheck.Provider value={markChecking}>{children}</PhaseCheck.Provider>
         </div>
       </div>
-      {/* Focusable so PageDown/arrow keys scroll a long board (it scrolls on its own since R2-03). */}
-      <div className="hb-body" ref={bodyRef} tabIndex={0} role="region" aria-label={title} onPointerDownCapture={onAct} onKeyDownCapture={onAct}>
-        <PhaseCheck.Provider value={markChecking}>{children}</PhaseCheck.Provider>
-      </div>
-      {/* No bottom nav of the board's own: the STANDARD rail nav (← · Next step · →)
-          is the only one. The rail hides that footer for focus lessons on touch
-          screens and at ≤1024px (SproutSidebar `focus-hide-ipad`), so ONLY there
-          the same standard pill is shown here, or a child on an iPad would have
-          no way forward. CSS keeps it display:none everywhere else. */}
-      <div className="hb-touch-nav">
-        {done && onAdvance
-          ? <button type="button" className="hb-std-pill" style={RAIL_DONE_PILL_STYLE} onClick={onAdvance}><CheckCircle /><span>Next step  →</span></button>
-          : <button type="button" className="hb-std-pill" style={RAIL_LOCKED_PILL_STYLE} disabled aria-disabled><span aria-hidden>🔒</span><span>Finish the training first</span></button>}
-      </div>
+      <LabBoardBand forward={done && onAdvance ? { kind: "finish", label: "Next step →", onClick: onAdvance } : { kind: "locked", label: "Finish the training first" }}
+        status={done ? <span className="hb-saved" role="status">✓ Saved</span> : undefined} />
     </div>
   );
 }

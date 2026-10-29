@@ -49,6 +49,7 @@ import { ChatPanel } from "@/components/workspace/ChatPanel";
 // panel (Console · Problems · Tips); the component stays for later relocation.
 import { WhiteboardPanel } from "@/components/workspace/WhiteboardPanel";
 import { LabConceptsPanel, LabConceptsContent } from "@/components/workspace/LabConceptsPanel";
+import { LabBoardNavContext, type LabBoardNav } from "@/components/workspace/LabBoardChrome";
 import { ConceptDetail } from "@/components/concepts/ConceptDetail";
 import { categoryMeta, completedTaskIdSet, conceptProgress, getConcept } from "@/lib/concepts";
 import { deriveQuizAnswers } from "@/lib/teacherKey";
@@ -2861,9 +2862,25 @@ export function ProjectWorkspacePage() {
     return <TeacherKeyFab teaches={t.teacherKey?.teaches} solution={t.intendedSolution} note={t.teacherNote} />;
   })();
 
+  // The Studio boards (My Hatch, Teach the Machine) draw the standard Lab
+  // chrome (LabBoardChrome): its title bar shows where this step sits, like
+  // the LabConcepts bar, and the 🗝️ moves below that bar. Only these paid
+  // boards: the demo lessons' boards are untouched.
+  const chromeBoard = (isTrainerStage && !!trainerCfg?.owned) || isDoodleStage;
+  const boardIdx = mathBoardTask ? lesson.tasks.findIndex((t) => t.id === mathBoardTask.id) : -1;
+  const labBoardNav: LabBoardNav = boardIdx < 0 ? {} : {
+    position: { index: boardIdx, total: lesson.tasks.length },
+    onPrev: boardIdx > 0 ? () => { selectTask(lesson.tasks[boardIdx - 1].id); } : undefined,
+    onNext: boardIdx < lesson.tasks.length - 1 ? () => { selectTask(lesson.tasks[boardIdx + 1].id); } : undefined,
+    stepType: (mathBoardTask as { stepType?: string } | undefined)?.stepType,
+    title: mathBoardTask?.title,
+    railAdvances: (lesson as { preview?: string }).preview !== "simulation",
+  };
+
   const mathBoardNode = isMathStage ? (
+    <LabBoardNavContext.Provider value={labBoardNav}>
     <div className="relative flex-1 min-h-0 w-full" style={{ background: isCandyStage ? "#ffe9dd" : isTowerStage ? "#efdcb6" : isBridgeStage ? "#e7f2fb" : isCoordStage ? "#8fd6cf" : isProbStage ? "#f1f5f9" : isTrainerStage ? "#f3f0fb" : isDoodleStage ? "#f7f3ff" : isLinearStage ? "#101432" : "#2a1a12" }}>
-      {boardKey}
+      {chromeBoard && boardKey ? <div style={{ position: "absolute", top: 53, right: 0, width: 0, height: 0, zIndex: 30 }}>{boardKey}</div> : boardKey}
       {isMathPuzzle ? (
         isDoodleStage ? (
           <DoodleStage
@@ -3070,6 +3087,7 @@ export function ProjectWorkspacePage() {
         </div>
       )}
     </div>
+    </LabBoardNavContext.Provider>
   ) : null;
 
   const appLabNode = isMathStage
