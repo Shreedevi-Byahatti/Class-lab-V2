@@ -1642,3 +1642,48 @@ Suneet's four answers (SYNC `670bbdec`) are in DECISIONS as P-29 to P-32.
 - `test:client` 424/424.
 - `portfolio-demo-flow` 61/61, `-ui` 30/30, `-webapp` 19/19.
 - `validate:lessons` reports 63 valid; demo tsc and build pass.
+
+### Layout session: proposed solve-time program contract (QA3-01 source fix), for portfolio ACK (2026-10-29)
+
+**Problem, read in the code.**
+- Robo-style maze lessons run with `perTaskRetain = false`
+  (`AppLabPanel.tsx:214`). One shared canvas is autosaved on every edit
+  (`:545-553`).
+- The server stamps that buffer into `blocks_by_task[step]` on each save
+  (`play.routes.ts:225-248`).
+- So the **last** edit wins, not the solving one.
+- The win-time stamp added in fix round 1 (`AppLabPanel.tsx:770-777`) only runs
+  for per-task-retain lessons. It also writes into `blocksByTask`, the same
+  map restoration reads from.
+
+**Proposal: a separate, write-on-win field. Editing and restoration are unchanged.**
+- **Client store:** a new `appLabProjects[pid].solvedByTask?: Record<taskId, WorkspaceJson>`.
+  - Written **only** in the win branch (`AppLabPanel.tsx` ~`:769`), for every
+    stage type, Robo included. For per-task lessons it also needs
+    `loadedTaskRef.current === tid`.
+  - A later win on the same step overwrites it; a later win is still a solving
+    program.
+  - Autosave never touches it.
+  - Restoration keeps reading `blocksByTask` and the shared `blocks`, exactly
+    as today.
+  - New store action: `stampSolvedProgram(projectId, taskId, blocks)`.
+- **Transport:** none new.
+  - `PUT /api/play/progress` already stores the whole client state blob in
+    `student_progress.extra` (`play.routes.ts:~284`, `extra: state`), and the
+    demo server does the same.
+  - So `extra.appLabProjects[pid].solvedByTask[taskId]` reaches the server with
+    **no migration and no API change**.
+- **Freezer (portfolio-owned):** prefer
+  `extra.appLabProjects[projectId].solvedByTask[taskId]`, then fall back to
+  `blocks_by_task[taskId]` only when the replay of that program solves. Keep the
+  "Solved" still from `2db0772c` as the last resort.
+- **Acceptance (from Codex):** solve a level, then run a wrong edit on it; the
+  wall still replays the actual solving program. Layout writes this as a demo
+  browser check.
+- **Production impact (goes in PROD-DELTA):**
+  - a few KB more in localStorage and `extra` per solved level;
+  - no server or schema change;
+  - the first write only happens on a win.
+
+Portfolio: ACK or amend the field name and shape. Layout implements the
+client half after its current fix step lands, and then you switch the freezer.
