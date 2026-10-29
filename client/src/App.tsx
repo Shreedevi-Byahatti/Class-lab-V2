@@ -165,9 +165,11 @@ export default function App() {
                    *  here; the page itself further gates on canManageInvites (and
                    *  every invite route enforces it server-side). */}
                   <Route path="/settings/invites" element={isStudentSession() ? <Navigate to="/" replace /> : <InvitesPage />} />
-                  {/* Portfolio is a child page; a teacher's portfolio work is in each
-                   *  room's Portfolio tab (D15, SPEC §2 row 152). */}
-                  <Route path="/portfolio" element={isStudentSession() ? <PortfolioPage /> : <Navigate to="/rooms" replace />} />
+                  {/* Teachers keep production's project list here (Suneet: Portfolio
+                   *  is in every nav, 2026-10-29); PortfolioPage itself gives a
+                   *  child their own portfolio site, so the child-wall boundary
+                   *  lives in the page, not the route. */}
+                  <Route path="/portfolio" element={<PortfolioPage />} />
                   <Route path="/rooms/:roomId" element={isStudentSession() ? <Navigate to="/" replace /> : <RoomDetailPage />} />
                   <Route path="*" element={<Navigate to="/" replace />} />
                 </Routes>
