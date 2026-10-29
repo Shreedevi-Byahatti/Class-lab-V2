@@ -68,10 +68,18 @@ console.log("Teacher: Rooms badge and room pill → check and approve, make the 
 const t = await page("teacher");
 const pill = t.locator('[data-testid="room-waiting-pill"]');
 const roomsBadge = async () => { const l = t.locator('a.nav-link[href="/rooms"] span').nth(1); return (await l.count()) ? l.innerText() : ""; };
-// The teacher's Portfolio item (nav restored, SYNC 4c1a397b) never opens a
-// child's wall: /portfolio sends a teacher to Rooms (App.tsx route guard).
+// The teacher's Portfolio item (nav restored, P-35) never opens a child's wall.
+// Where it goes: Rooms today (App.tsx route guard); the legacy teacher project
+// list once layout's 290614bf lands (SYNC d9030afc). Either passes; the child
+// wall never does.
 await t.goto(`${BASE}/portfolio`); await t.waitForTimeout(2500);
-ok(new URL(t.url()).pathname === "/rooms" && (await t.locator(".pf-mcard, .pf-onwall").count()) === 0, "a teacher at /portfolio lands on Rooms, never a child's wall");
+{
+  const path = new URL(t.url()).pathname;
+  const h1 = (await t.locator("h1").first().innerText().catch(() => "")).trim();
+  const childWall = (await t.locator(".pf-mcard, .pf-onwall, .pf-page").count()) > 0 || h1 === "My wall";
+  const where = path === "/rooms" ? "Rooms" : path === "/portfolio" && h1 === "Portfolio" ? "the teacher project list" : null;
+  ok(!childWall && where !== null, `a teacher at /portfolio lands on ${where ?? `?? (${path}, "${h1}")`}, never a child's wall`);
+}
 await t.goto(`${BASE}/rooms`);
 await pill.waitFor({ timeout: 30000 });
 ok((await pill.innerText()) === "1 to check", "the room card pill says 1 to check");

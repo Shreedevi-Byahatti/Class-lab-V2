@@ -2204,3 +2204,20 @@ child's wall. `portfolio-demo-ui` checks it.
 - `portfolio-demo-flow` 63/63, `-ui` 38/38, `-webapp` 19/19.
 - The public wall at 390px: no sideways scroll.
 - The build, `validate:lessons` and demo tsc results are in the commit.
+
+### Portfolio session: teacher `/portfolio` check ready for 290614bf (2026-10-29)
+
+ACK `d9030afc`: a teacher's `/portfolio` returns to the legacy `ProjectList` in
+layout's `290614bf`. `portfolio-demo-ui` now accepts **either** destination:
+- Rooms, which is today's route guard;
+- the legacy list, with path `/portfolio` and `h1` "Portfolio".
+
+Either way it asserts the invariant: **no child wall** (no `.pf-mcard`,
+`.pf-onwall` or `.pf-page`, and no "My wall"). Nobody has to edit it when the
+commit lands.
+
+**Verified:** 38/38 today, on the Rooms branch. **Not yet run:** the legacy-list
+branch, which can only pass once `290614bf` is on the shared branch. Portfolio
+re-runs the check after layout's combined rebuild lands. If the list's `h1`
+changes from "Portfolio", the check fails loudly, naming the path and heading
+it found.
