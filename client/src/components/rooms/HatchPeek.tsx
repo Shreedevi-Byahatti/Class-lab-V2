@@ -137,7 +137,7 @@ export function HatchPeek({ extra, taskId, live = true, lessonId, carry }: {
             <div className="text-[11px] mb-2 italic" style={{ color: MUTED }}>As it is now, not when this step was done.</div>
           )}
           {carried > 0 && (
-            <div className="text-[11px] mb-2" style={{ color: MUTED }}>Includes {carried} {carried === 1 ? "drawing" : "drawings"} from earlier lessons.</div>
+            <div className="text-[11px] mb-2" style={{ color: MUTED }}>Includes {carried} {carried === 1 ? "drawing" : "drawings"} from their other lessons.</div>
           )}
           <div className="flex flex-col gap-2">
             {[...groups.entries()].map(([label, list]) => (

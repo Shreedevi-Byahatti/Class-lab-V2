@@ -109,6 +109,29 @@ test("going BACK through steps does not hide the work the child built later (G1-
   assert.notEqual(stepSnapshot("s2", { ...p, blocksByTask: merged }), null, "a solved step only the server map holds still shows");
 });
 
+test("rows saved before the stamping fix: a server-only copy on a step the child only passed stays hidden (G1-5 B3 verify)", async () => {
+  const { mergedStepMap, liveCanvasIsAnotherStep } = await import("./PeekWorkViews.tsx");
+  // tiny-l6: built on s9, arrowed back to s6; the old server stamped s9's program on s6..s8.
+  // s9's program differs from s5's, so the copy rule alone cannot catch it.
+  const s5 = ws({ type: "event_when_flag_clicked", next: { block: { type: "move" } } });
+  const s9 = ws({ type: "event_when_flag_clicked", next: { block: { type: "set_var", next: { block: { type: "loop" } } } } });
+  const order = ["s5", "s6", "s7", "s8", "s9"];
+  const server = { s5, s6: s9, s7: s9, s8: s9, s9 };
+  const child = { s5, s9 };
+  const p = { attempts: { s5: 1, s9: 2 }, won: new Set<string>(), done: new Set<string>(), order };
+  const worked = (id: string) => (p.attempts as Record<string, number>)[id] > 0;
+  const map = mergedStepMap(server, child, worked);
+  assert.equal(stepSnapshot("s6", { ...p, blocksByTask: map }), null, "s6 (only passed) shows its words, not s9's program");
+  assert.equal(stepSnapshot("s9", { ...p, blocksByTask: map }), s9);
+  assert.equal(stepSnapshot("s5", { ...p, blocksByTask: map }), s5);
+  // a lesson with no per-step map keeps every server entry (its rules still apply)
+  assert.ok("s6" in mergedStepMap(server, undefined, worked));
+  // the live canvas named as another step's: the child just moved
+  assert.equal(liveCanvasIsAnotherStep("s12", "s11", { s11: {} }), true, "world-cup live #12 with s11's kit");
+  assert.equal(liveCanvasIsAnotherStep("s12", "s12", { s11: {} }), false);
+  assert.equal(liveCanvasIsAnotherStep("s5", undefined, { s3: {} }), true, "older saves: falls back to the map test");
+});
+
 test("work the child built but never ran IS shown (workshop boards cost money to play)", () => {
   const prev = ws({ type: "event_when_flag_clicked", next: { block: { type: "move_right" } } });
   const built = ws({ type: "event_when_flag_clicked", next: { block: { type: "move_right", next: { block: { type: "jump" } } } } });

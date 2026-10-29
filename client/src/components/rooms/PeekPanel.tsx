@@ -18,9 +18,9 @@ import { HatchPeek } from "./HatchPeek";
 import { ChoicesView } from "./PeekChoices";
 import { gradeLabel } from "@/lib/grade";
 import type { BoardRecord, CodeRunRecord } from "@/lib/teacherTrace";
-import { isDoodleProject } from "@/lib/doodleWorld";
+import { DOODLE_LESSON_ORDER, isDoodleProject } from "@/lib/doodleWorld";
 import {
-  BoardRecordView, CodeView, ChatView, LastRunView, NowBar, StepContent, answersForStep, choiceFieldsOf, fileLabel, filesForStep, hasBlockSurface, liveIsCarriedOver,
+  BoardRecordView, CodeView, ChatView, LastRunView, NowBar, StepContent, answersForStep, choiceFieldsOf, fileLabel, filesForStep, hasBlockSurface, liveCanvasIsAnotherStep,
   lookingAtOf, mergedStepMap, plainText, stepKind, stepSnapshot,
   type PeekTask,
 } from "./PeekWorkViews";
@@ -196,18 +196,26 @@ export function PeekPanel({
   // (going back from s11 put s11's kit on s4-s10). The server's still fills
   // steps the child's map never held (worked before the map existed).
   const lessonIdShown = progress?.project_id ?? roomProjectId ?? "";
-  const perStepMap = (extra as { appLabProjects?: Record<string, { blocksByTask?: Record<string, unknown> }> })
-    .appLabProjects?.[lessonIdShown]?.blocksByTask;
-  const blocksByTask = mergedStepMap(progress?.blocks_by_task as Record<string, unknown> | null | undefined, perStepMap);
+  const appLab = (extra as { appLabProjects?: Record<string, { blocksByTask?: Record<string, unknown>; blocksTaskId?: string }> })
+    .appLabProjects?.[lessonIdShown];
+  const perStepMap = appLab?.blocksByTask;
+  const workedOn = (id: string) => (attempts[id] ?? 0) > 0 || won.has(id) || done.has(id);
+  const blocksByTask = mergedStepMap(progress?.blocks_by_task as Record<string, unknown> | null | undefined, perStepMap, workedOn);
   const snapshotOf = (id: string) =>
     stepSnapshot(id, { blocksByTask, attempts, won, done, order: taskOrder, starter: starterById[id] });
+  // Teach the Machine: only lessons BEFORE this one can have "taught it earlier"
+  const doodleAt = DOODLE_LESSON_ORDER.indexOf(lessonIdShown);
+  const doodleEarlier = Object.fromEntries(Object.entries(data?.carry ?? {}).filter(([id]) => {
+    const i = DOODLE_LESSON_ORDER.indexOf(id);
+    return i >= 0 && doodleAt >= 0 && i < doodleAt;
+  }));
 
-  // Live view mirrors blocks_json (always freshest), unless that is still the
-  // previous step's program on a step the child has only just opened; pinned
-  // steps read the per-step snapshot map.
-  const liveCarried = liveIsCarriedOver(liveTaskId, perStepMap);
+  // Live view mirrors blocks_json (always freshest), unless that canvas is
+  // another step's (the child just moved: their screen shows THIS step's own
+  // canvas, from their per-step map, or a fresh one); pinned steps read the map.
+  const liveCarried = liveCanvasIsAnotherStep(liveTaskId, appLab?.blocksTaskId, perStepMap);
   const savedBlocks = isLiveView
-    ? (liveCarried ? null : progress?.blocks_json ?? null)
+    ? (liveCarried ? perStepMap?.[liveTaskId ?? ""] ?? null : progress?.blocks_json ?? null)
     : snapshotOf(selectedTaskId ?? "");
   // On a story or slide step the live blocks are left over from an earlier
   // step; show what the child is looking at instead.
@@ -456,7 +464,7 @@ export function PeekPanel({
                 {selectedTask?.stageType === "world" && mirrorBlocks != null && (
                   <ReadOnlyBlocklyMirror blocksJson={mirrorBlocks} height={320} />
                 )}
-                <DoodlePeek extra={data?.progress?.extra} taskId={selectedTaskId} live={isLiveView} carry={data?.carry} />
+                <DoodlePeek extra={data?.progress?.extra} taskId={selectedTaskId} live={isLiveView} carry={doodleEarlier} />
               </div>
             ) : isHatchLesson ? (
               /* My Hatch (Grades 3-5): the step, then the child's drawings,

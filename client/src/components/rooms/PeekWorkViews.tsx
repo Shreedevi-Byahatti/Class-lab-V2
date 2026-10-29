@@ -193,8 +193,21 @@ function onlyBareHats(ws: unknown): boolean {
 export function mergedStepMap(
   server: Record<string, unknown> | null | undefined,
   child: Record<string, unknown> | null | undefined,
+  /** in a per-step lesson, a step the server alone holds counts only when the
+   *  child ran, won or finished it: rows saved before the fix carry stamped copies */
+  worked?: (id: string) => boolean,
 ): Record<string, unknown> {
-  return { ...(server ?? {}), ...(child ?? {}) };
+  const hasChild = !!child && Object.keys(child).length > 0;
+  const fromServer = Object.entries(server ?? {}).filter(([id]) => !hasChild || !worked || worked(id) || child![id] != null);
+  return { ...Object.fromEntries(fromServer), ...(child ?? {}) };
+}
+
+/** The step the live canvas belongs to differs from the live step: the child's
+ *  app names it (blocksTaskId); older saves fall back to the per-step map test. */
+export function liveCanvasIsAnotherStep(liveTaskId: string | null, blocksTaskId: string | undefined, perStepMap: Record<string, unknown> | null | undefined): boolean {
+  if (!liveTaskId) return false;
+  if (blocksTaskId) return blocksTaskId !== liveTaskId;
+  return liveIsCarriedOver(liveTaskId, perStepMap);
 }
 
 /** A past step's saved blocks, or null. The server stamps the current workspace

@@ -125,7 +125,7 @@ test("drawings and version numbers count across lessons, as the child sees them"
   const t = text(html);
   assert.match(t, /Run on this step · Hatch version 3/, "the third model this child taught, not 'version 1'");
   assert.match(t, /My Hatch now · 6 teaching drawings/, "3 from L1 + 2 from L2 + 1 from L3");
-  assert.match(t, /Includes 5 drawings from earlier lessons/);
+  assert.match(t, /Includes 5 drawings from their other lessons/);
   assert.match(t, /crew card/, "the crew card is marked");
   assert.match(t, /Kept Donut: “It shows a missing kind”/, "the kept reason shows");
   // the same lesson WITHOUT the carry is what the panel used to say

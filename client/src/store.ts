@@ -252,6 +252,11 @@ export type ProjectStateLocal = {
        *  map remembers every task's own blocks so switching steps restores
        *  the right canvas instead of one shared blob. */
       blocksByTask?: Record<string, unknown>;
+      /** The step whose canvas `blocks` IS (per-task retention lessons). The
+       *  live step and the canvas differ for a moment on every step change, and
+       *  the server used to stamp the canvas under the live step: going BACK
+       *  copied a later step's program onto earlier ones (G1-5, 2026-10-29). */
+      blocksTaskId?: string;
       petSpriteUrl?: string;
       /** Rescue-style projects (Robo's Big Day Out) accumulate friend ids
        *  here. Persists across sessions so the kid's Crew never resets. */
@@ -1506,7 +1511,7 @@ export const useStore = create<StoreState>()(
                 ...p,
                 appLabProjects: {
                   ...(p.appLabProjects ?? {}),
-                  [projectId]: { ...prev, blocks, blocksByTask, lastSaved: Date.now() },
+                  [projectId]: { ...prev, blocks, blocksByTask, ...(taskId ? { blocksTaskId: taskId } : {}), lastSaved: Date.now() },
                 },
               },
             },
