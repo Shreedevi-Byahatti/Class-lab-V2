@@ -2873,9 +2873,10 @@ export function ProjectWorkspacePage() {
     return <TeacherKeyFab teaches={t.teacherKey?.teaches} solution={t.intendedSolution} note={t.teacherNote} />;
   })();
 
-  // The Studio boards (My Hatch, Buddy) draw the standard Lab chrome
-  // (LabBoardChrome): its title bar shows where this step sits, like the
-  // LabConcepts bar, and the 🗝️ moves below that bar.
+  // The Studio boards (My Hatch, Buddy, Teach the Machine) draw the standard
+  // Lab chrome (LabBoardChrome): its title bar shows where this step sits,
+  // like the LabConcepts bar, and the 🗝️ moves below that bar. Only these
+  // paid boards: the demo lessons' boards are untouched.
   const chromeBoard = (isTrainerStage && !!(trainerCfg?.owned || trainerCfg?.buddy)) || isDoodleStage;
   const boardIdx = mathBoardTask ? lesson.tasks.findIndex((t) => t.id === mathBoardTask.id) : -1;
   const labBoardNav: LabBoardNav = boardIdx < 0 ? {} : {
