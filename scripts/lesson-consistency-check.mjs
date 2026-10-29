@@ -39,6 +39,7 @@
  *   node scripts/lesson-consistency-check.mjs
  */
 import { readFile, readdir } from "node:fs/promises";
+import { checkPortfolioPieces } from "./portfolio-piece-check.mjs";
 
 const PROJ = new URL("../client/src/data/projects/", import.meta.url);
 const ROUTES = new URL("../api/_routes/play.routes.ts", import.meta.url);
@@ -223,7 +224,7 @@ for (const f of (await readdir(MODDIR)).filter((n) => n.endsWith(".json"))) {
 //       other lesson of the module carries role "capstone". A slot file with
 //       no block yet is a WARNING: finalLessonOf reads it as coming,
 //       no-piece-spec, which is honest. The block's own shape is portfolio's
-//       check (scripts/portfolio-piece-check.mjs), not this one.
+//       check (scripts/portfolio-piece-check.mjs), called once below (PIECES).
 const CATALOG = JSON.parse(await readFile(new URL("../client/src/data/catalog.generated.json", import.meta.url), "utf8"));
 const catModule = new Map(CATALOG.modules.map((m) => [m.id, m]));
 const warnings = [];
@@ -294,6 +295,13 @@ for (const f of (await readdir(MODDIR)).filter((n) => n.endsWith(".json"))) {
   }
 }
 
+/* ── PIECES: every lesson's `portfolio` block (portfolio-owned rules,
+ *  docs/portfolio/PIECE-CONTRACT.md §2; scripts/portfolio-piece-check.mjs). ── */
+const pieces = checkPortfolioPieces({ projects: byId, catalog: CATALOG });
+const piecesMarked = Object.values(byId).filter((l) => l.portfolio !== undefined).length;
+problems.push(...pieces.errors);
+warnings.push(...pieces.warnings);
+
 for (const w of warnings) console.warn(`  ! ${w}`);
 
 if (problems.length) {
@@ -307,6 +315,7 @@ console.log(
     `${manifestLessons} manifest lesson(s) match their file · ` +
     `${c2Modules} manifest(s) agree with the catalog (C2, C5) · ` +
     `${skillsChecked} skill(s) name a row (C3) · ` +
-    `${slotModules} paid module(s) checked for one capstone slot` +
+    `${slotModules} paid module(s) checked for one capstone slot · ` +
+    `${piecesMarked} portfolio piece(s) checked` +
     (warnings.length ? ` · ${warnings.length} warning(s)` : ""),
 );
