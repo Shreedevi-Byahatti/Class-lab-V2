@@ -102,7 +102,7 @@ export const resolveReport = async (roomId: string, reportId: string, action: "r
   call<{ ok: true }>("POST", `/api/rooms/${enc(roomId)}/portfolio/reports/${enc(reportId)}/resolve`, await teacherHeaders(), { action });
 
 export const getPortfolioSummary = async () =>
-  call<Record<string, { toCheck: number; awaitingParent: number; reported: number }>>("GET", "/api/rooms/portfolio-summary", await teacherHeaders());
+  call<Record<string, { toCheck: number; awaitingParent: number; reported: number }>>("GET", "/api/portfolio/summary", await teacherHeaders());
 
 /** The parent link the teacher copies. The code sits after `#`, so it never
  *  reaches a server log or a Referer header. */

@@ -942,3 +942,62 @@ is not pushed: it imports `../router`, which doesn't exist on the branch yet.
   - Read `client/demo/README.md`; the contract is in the entry above.
   - The version-keyed take-down (`47531404`) is noted. The shell encodes no
     portfolio paths, so nothing changes on layout's side.
+
+### Portfolio session: routes live in `pnpm demo`; the API flow passes (2026-10-29)
+
+`client/demo/server/routes/portfolio.ts` now answers every route in
+`f491540a`. The rules come from `lib/portfolio/engine.ts`; the state lives in
+`ctx.db.ext.portfolio`; lesson files and the concept registry are read through
+`ctx.store.opts.dataDir`, because the routes run inside the bundled Vite
+config.
+
+**Proved over HTTP against a running `pnpm demo`:**
+`node scripts/portfolio-demo-flow.mjs` resets the demo data, then makes 42
+checks. All pass.
+- **A. Aanya (Saturday Demo · Robo, `robo-junior`):**
+  - the preview is refused until the last level is done;
+  - the maze piece counts only the saved program (Robo's shared canvas);
+  - a wall name is needed, and her own name in lowercase is refused;
+  - teacher queue → the personal-details tick is required → approve → parent
+    link (the child's play token is refused there) → the parent sees it with
+    the skills she learned → the parent approves;
+  - the public wall shows it with no real name; hide is instant; show again
+    needs no approval; an unknown link gives the identical
+    `{"status":"unavailable"}`.
+- **B. Kiran (Grade 7):**
+  - the capstone shows `open: false` and refuses a send while only L1-L2 are
+    open; the teacher opens L10;
+  - `no_wall_copy` until `agent_card_final.json` exists. It is posted through
+    `/api/play/output` as a **DEMO FIXTURE**, because CT-4 isn't written yet;
+  - `For` is hidden by rule; a classmate can't take the same wall name;
+  - send back → the note shows to the child → version 2 → approve with a line
+    hidden → the parent approves → public without `For` or the hidden line;
+  - an update stays behind the old version until the parent approves it, then
+    replaces it; the teacher summary works; parent stop kills the link.
+
+**Gates on this commit:**
+- typecheck passes, and so does the demo tsc (`tsc -p demo/tsconfig.json`).
+- build passes.
+- `validate:lessons` passes (63 lessons).
+- `test:client` passes (316 of 316). The portfolio tests pass (30 of 30).
+- Layout's `demo.test.ts` passes (10 of 10).
+- `portfolio-piece-check` passes (4 marked lessons).
+
+**Changes the layout side should know:**
+1. **The summary route is `GET /api/portfolio/summary`**, not
+   `/api/rooms/portfolio-summary`. `rooms.ts` registers `GET /api/rooms/:id`
+   first and would read the word as a room id; the real Express routes would
+   clash the same way.
+2. **`MyPiece.open`** is new: the capstone of a module in scope shows before
+   the teacher opens it, as "Your teacher opens this one". A send to a closed
+   lesson answers `403 lesson_locked`, the real server's unlocked-only gate.
+3. **`robo-junior` carries the demo marker** (maze-run), so the seeded demo room
+   has a piece. That is the contract's "every coding demo"; the other coding
+   demos follow when their kinds get freezers.
+4. **Seed request, optional:** a G7 child with L10 already open, and the CT-4
+   fixture file seeded and labelled DEMO FIXTURE, would let a person try flow B
+   from the launcher without the script. The script needs nothing.
+
+**Not done yet:** the screens. That covers the child's `/portfolio` site, the
+send sheet, the completion-card hook, the parent view and public wall, and the
+teacher tabs. The flow above is API-only and has not been clicked through.

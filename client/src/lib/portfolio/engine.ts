@@ -309,7 +309,10 @@ function strip(v: VersionRecord): PieceVersion {
   return rest;
 }
 
-export function myPortfolio(st: PortfolioState, s: StudentInfo, offers: WallOffer[], roomActive: boolean): MyPortfolio {
+export function myPortfolio(
+  st: PortfolioState, s: StudentInfo, offers: WallOffer[], roomActive: boolean,
+  isOpen: (projectId: string) => boolean = () => true,
+): MyPortfolio {
   const w = st.walls[s.id];
   const pieces: MyPiece[] = [];
   const seen = new Set<string>();
@@ -317,13 +320,13 @@ export function myPortfolio(st: PortfolioState, s: StudentInfo, offers: WallOffe
     const p = st.pieces[pieceKey(s.id, o.projectId)];
     seen.add(o.projectId);
     pieces.push({
-      projectId: o.projectId, role: o.role, moduleId: o.moduleId, title: o.title, hidden: p?.hidden ?? false,
+      projectId: o.projectId, role: o.role, moduleId: o.moduleId, title: o.title, open: isOpen(o.projectId), hidden: p?.hidden ?? false,
       live: ver(st, p?.liveVersionId ?? null), pending: ver(st, p?.pendingVersionId ?? null),
     });
   }
   for (const p of piecesOf(st, s.id)) {
     if (seen.has(p.projectId)) continue;
-    pieces.push({ projectId: p.projectId, role: p.role, moduleId: p.moduleId, title: p.title, hidden: p.hidden, live: ver(st, p.liveVersionId), pending: ver(st, p.pendingVersionId) });
+    pieces.push({ projectId: p.projectId, role: p.role, moduleId: p.moduleId, title: p.title, open: isOpen(p.projectId), hidden: p.hidden, live: ver(st, p.liveVersionId), pending: ver(st, p.pendingVersionId) });
   }
   const anyPublic = piecesOf(st, s.id).some((p) => isPublic(st, p, roomActive));
   return {

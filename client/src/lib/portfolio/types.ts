@@ -140,6 +140,9 @@ export interface MyPiece {
   role: PieceRole;
   moduleId: string;
   title: string;
+  /** The lesson is open to this child (the teacher has opened it). A closed one
+   *  shows "Your teacher opens this one" and cannot be sent. */
+  open: boolean;
   /** The child hid it: off the wall at once; showing it again needs no new approval. */
   hidden: boolean;
   /** The version the public sees (when not hidden). */
