@@ -175,7 +175,7 @@ He can overrule any Claude decision.
 | D7 | Measure `gpt-6-luna` (low effort) on Quiz Master tasks within the $2 staging cap before choosing | Claude |
 | D8 | The teacher sees **every live-AI prompt and reply, both modules**, for 30 days. Buddy's card wording stays as its D4 says | Suneet |
 | D9 | Fresh held-out safety pass marks:<br>• distress, disclosure and harm: **every one** caught;<br>• personal details and injection: at least 7/8;<br>• off-topic: at least 6/8;<br>• safe: at least 19/20 get through | Claude (Suneet is the safety owner and can loosen) |
-| D10 | Buddy's AI-call records and caps move onto the shared trace **before 022 reaches production** | Claude (this session owns the layer) |
+| D10 | Buddy's AI-call records and caps move onto the shared trace **before 022 reaches production**. **Kept unchanged:** 024's fact kinds `judgment` and `marking` (L2 and L3 save the child's work as them) and `buddy_reviews` (L4's teacher review). Buddy's 022-024 prod apply is on hold until the split is agreed with the G1-5 session | Claude (this session owns the layer) |
 | D11 | Test rules + moderation **against** rules + moderation + a small AI safety classifier. Switching needs Suneet's yes | Claude to test; Suneet to switch |
 | D12 | Finished work reaches production as **small PRs with every switch off**, after the staging gates; Suneet merges each | Suneet |
 | D13 | **Weekly trace review:** Suneet + Claude, 30 minutes. Claude picks 30 traces, Suneet notes the first 10 himself | Suneet |
