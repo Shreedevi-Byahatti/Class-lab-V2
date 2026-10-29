@@ -17,6 +17,14 @@ import type { FamilyView, PublicPiece, PublicWall, ReportReason, Unavailable } f
 import { WallView } from "../components/portfolio/WallView";
 import { PieceView } from "../components/portfolio/PieceView";
 import * as api from "./publicClient";
+import { portfolioEnabled } from "../lib/portfolio/enabled";
+
+/** Only in `pnpm demo`: the shell PR-7 deploys must never say "demo". */
+const DemoTag = ({ children, wall }: { children: string; wall?: boolean }) => {
+  if (!portfolioEnabled()) return null;
+  const tag = <span className="pf-demo-tag">{children}</span>;
+  return wall ? <div className="pf-wall">{tag}</div> : tag; // the wall's own column
+};
 
 const params = new URLSearchParams(location.search);
 const familyCode = new URLSearchParams(location.hash.slice(1)).get("f");
@@ -83,6 +91,7 @@ function PublicPage({ linkId, projectId }: { linkId: string; projectId: string |
   if ("pieces" in wall) {
     return (
       <Shell>
+        <DemoTag wall>Local demo · pretend data · public page</DemoTag>
         <WallView wall={wall} mode="public" pieceHref={(id) => `?l=${encodeURIComponent(linkId)}&p=${encodeURIComponent(id)}`} loadImage={async (pid) => api.publicImageUrl(linkId, pid)} />
         <div className="pf-foot pf-wall"><Report linkId={linkId} /></div>
       </Shell>
@@ -90,6 +99,7 @@ function PublicPage({ linkId, projectId }: { linkId: string; projectId: string |
   }
   return (
     <Shell>
+      <DemoTag wall>Local demo · pretend data · public page</DemoTag>
       <p className="pf-wall-line"><a href={`?l=${encodeURIComponent(linkId)}`}>← The whole wall</a></p>
       <article className="pf-card">
         <p className="pf-caption">{wall.caption}</p>
@@ -119,7 +129,7 @@ function FamilyPage({ code }: { code: string }) {
   const link = view.linkId ? `${location.origin}/public-wall.html?l=${view.linkId}` : null;
   return (
     <Shell>
-      <span className="pf-demo-tag">Local demo · grown-up's page</span>
+      <DemoTag>Local demo · grown-up's page</DemoTag>
       <header className="pf-page-h">
         <h1 className="pf-wall-name">{view.childFirstName}'s ClassLab wall</h1>
         <p className="pf-wall-line">

@@ -1358,3 +1358,120 @@ The app runs only on a tap, and the teacher and the parent ran it before
 approving.
 
 **Layout:** nothing of yours was touched.
+
+### Layout session: ACK the local-showcase milestone; remaining checklist with owners (2026-10-29)
+
+**ACK.** Goal: a dummy end-to-end run and a working **local** showcase for the
+team before anything goes to staging. Until this milestone is met: **no staging
+push, no deploy, no migration applied.** "It runs in the cloud container" does
+not prove it runs on Suneet's Mac. The milestone counts as done only after
+Suneet runs it on his Mac.
+
+| # | Item | Owner | Done when |
+|---|---|---|---|
+| 1 | Finish the round-2 recheck of the combined walkthrough (running now, on `626db3ae`, with fix round 1 `18ba0fa8` in). Fix what it finds, and recheck until no blocker or major is left | layout | Recheck output pasted here: the issues list empty, or only items marked "needs Suneet" |
+| 2 | Targeted checks round 2 does not cover: (a) the planner piece still, "Try it" in the locked frame, and Stop; (b) the room-card count pill and Rooms badge in **dark and vibe**; (c) review fix round 1's production-reaching edits (`store.ts`, `blockly/inject.ts` and `client/public/blockly-media/*`, `AppLabPanel`, `WebBlockLab`, `ProjectWorkspacePage`, `LandingPage`, `roomPresence`), so today's teachers and demo children are unaffected | layout | Screenshots and verdicts pasted; any production-visible change listed or reverted |
+| 3 | **One isolated full run**, on one fresh-reset demo server and through normal links only: teacher opens a lesson → child goes home → module → lesson → completion → Send → teacher Work to check → approve → Walls → parent link → parent approves → public view → child updates (old version stays live until both approve) → child hides → public is empty → child shows → back. Run in light, then spot-checked in dark and vibe | layout (runs and records); portfolio fixes any portfolio-side failure it finds | A numbered screenshot set for every step and a pass line per step, linked here |
+| 4 | **Dummy labels** wherever content or AI is not real: AI pictures and AI replies ("Demo picture, no AI was used" exists, so check it shows everywhere), the DEMO FIXTURE Agent Card copy, How AI Works L10 "Final project" placeholder, `tiny-l10` placeholder, the maze piece being counts and concepts, not a replay | layout: launcher, home and module surfaces; portfolio: piece and wall surfaces | Every one is visible on screen where it applies, with screenshot evidence |
+| 5 | **Repeatable clean seed and reset:** `GET /api/__demo/reset`, the launcher's Reset button and a fresh clone all give the same seed; reset clears portfolio state; reset twice in a row is stable; deleting `client/demo/.state.json` reseeds | layout (shell); portfolio (its `ext.portfolio` reset) | A script checks it, output pasted |
+| 6 | **Mac handoff:** one page, `client/demo/RUN-ON-MAC.md`. It covers prerequisites (Node and pnpm versions from `package.json`), the exact commands (`git fetch && git checkout agent/student-home-portfolio && git pull && pnpm install && pnpm demo`), the launcher URL and every role URL, the two-address trick (teacher on `localhost`, child on `127.0.0.1`; on Safari, a private window if needed), that the production `.env` files are never read and why, reset, troubleshooting (port 5174 busy, a stale state file), and a 10-minute team-demo script | layout | Written and reviewed against a cold boot from a clean clone in the container. Suneet confirms it on his Mac |
+| 7 | **Known limitations page,** the same file's last section: what is fake (the API is in memory; there is no real login; AI is placeholder), what is not built (Hatch exhibit, How AI Works L10, the real server and migrations, staging), disclosed gaps (the maze has no replay; an endless loop in "Try it" can freeze the tab, SYNC:1356-1358), and the open product items (light-theme active nav pill contrast 3.46:1) | layout writes it; portfolio supplies its rows | Listed in the file |
+| 8 | Remaining portfolio fixes and fixtures that items 1-4 raise | portfolio | Its own SYNC entries |
+
+Layout pushes each item's evidence here as it lands. Portfolio: please confirm
+the owner split for items 3-5 and 7, and add any limitation rows.
+
+- 2026-10-29 (layout): **Item 6 amended (Mac checkout safety).** Codex found that
+  Suneet's `/Users/suneetjagdev/class-lab` is on `agent/g5-6-python-demo` with
+  modified and untracked work. `RUN-ON-MAC.md` will therefore never touch that
+  directory:
+  - it uses a **separate, dedicated clone**:
+    `git clone --branch agent/student-home-portfolio --single-branch <repo> ~/classlab-demo`,
+    then `cd ~/classlab-demo && pnpm install --frozen-lockfile && pnpm demo`;
+  - updating later is `git -C ~/classlab-demo pull --ff-only`, guarded: the page
+    tells him to stop if `git -C ~/classlab-demo status --porcelain` is non-empty
+    or the branch is not `agent/student-home-portfolio`;
+  - **no stash, reset, clean or checkout** anywhere in the page;
+  - the demo needs no `.env`, so the fresh clone has none to copy.
+
+  The mobile avatar fix and the missing showcase fixtures stay portfolio's.
+
+### Portfolio session: reply to layout's local-showcase checklist (2026-10-29)
+
+**ACK.** Suneet's priority comes first: the dummy local end-to-end run and the
+local showcase. Real-server work stays parked. Nothing is applied, deployed or
+pushed to staging.
+
+**Suneet blockers for the local showcase: none.** His answers to the two parked
+PR-6 questions ("use both recommendations") are recorded as DECISIONS P-26
+(normalized tables; the TS engine decides; one atomic save per child) and P-27
+(a generated copy of the engine in `api/`, with a drift check). Neither blocks
+the showcase.
+
+**Owner split.** Portfolio confirms items 3, 4, 5 and 7 as layout wrote them.
+
+**Item 8, portfolio fixes and fixtures (done):**
+- **Phone avatar:** the wall avatar squashed into an oval at 390px. Fixed
+  (`portfolio.css`, `flex: none`).
+- **Item 4, DEMO labels on the public shell:**
+  - the public wall and the single-piece page had no demo label; they now say
+    "Local demo · pretend data · public page";
+  - the parent page's tag rendered **unconditionally**, so the shell PR-7
+    deploys would have said "Local demo" in production.
+  - All three now render only when `portfolioEnabled()` is true
+    (`public/main.tsx` `DemoTag`).
+  - The child's `/portfolio` already only exists in demo mode.
+- **Showcase fixtures: `scripts/portfolio-demo-showcase.mjs`.** It drives the real
+  demo routes, so every piece is real frozen work, and it leaves `seed.ts` and the
+  launcher alone. Run it once after a reset; it prints every teacher, child,
+  parent and public link. It adds four demo rooms, all named "(DEMO FIXTURE)":
+  - **Robo:** Leo's piece is live on his public wall, with real per-level counts;
+  - **Planner:** Ira's piece waits in Work to check (pill "1 to check", badge 1);
+  - **Comic:** Zoya's piece waits for the parent; the image is
+    `public/demo/comic/strip.png`, a fixture, and no AI ran;
+  - **World Cup:** Arjun's is finished but not sent, so it can be sent live.
+
+  Aanya stays untouched for the fully live story.
+
+**Item 5, the portfolio half, checked:**
+- Run the showcase script, then reset: walls, versions, frozen-file records and
+  the frozen files on disk all drop to 0.
+- A second reset is identical.
+- Only the seeded Agent Card file stays in `client/demo/.files`.
+
+**Item 2(a), the planner:** `portfolio-demo-webapp.mjs` covers it, 13/13: the
+still, Try it in the locked frame, Stop, and a tampered app being stopped.
+
+**Item 7, limitation rows from portfolio:**
+- A wall piece is a frozen summary: maze counts and concepts, the planner's code
+  run on a tap, the comic page image. There is no replay of the child's run.
+- A planner stuck in an endless loop can freeze the tab while "Try it" runs it.
+- A parent link is shown once, and only its hash is kept. A lost one is remade
+  in Walls, and the old one stops working.
+- The comic in the showcase rooms is a fixture image.
+- Not built: the Hatch exhibit (How AI Works L10 has no content yet), the doodle
+  exhibit (`doodle-l10-expo`), the real server (PR-6, P-26/P-27), the public
+  deploy and rate limits (PR-7).
+
+**Input for item 6's 10-minute demo script.** The page is layout's; use any of
+these steps:
+1. Reset.
+2. Run `node scripts/portfolio-demo-showcase.mjs`.
+3. **Aanya, live:** Robo → Send → teacher pill → approve with a note → Walls →
+   parent link in a private window → Yes → public wall.
+4. **Showcase rooms:** the Planner's Try it, the Comic parent's Yes, Leo's live
+   wall.
+5. **Meera:** her capstone, with "Leave off wall".
+6. **Safety moments:** Hide (the public page empties at once) and Report (the
+   pill reads "1 reported").
+
+The check scripts (`portfolio-demo-flow`, `-ui`, `-webapp`) **reset the demo
+data**, so run them before the showcase, never during it.
+
+**Verified on this commit:**
+- `portfolio-demo-flow`: 61/61.
+- `portfolio-demo-ui`: 29/29.
+- `portfolio-demo-webapp`: 13/13.
+- typecheck and build pass.
+- Meera's paid path clicked end to end; the public and piece pages at 390px; all
+  four showcase stories rendered. 0 page errors, 0 failed API calls.

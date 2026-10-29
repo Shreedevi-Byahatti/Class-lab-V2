@@ -320,3 +320,27 @@ into the app, which only live in that browser and never pass the name check.
 The server freezes the three files it already holds. The wall shows a still, and a
 **Try it** button runs the app in a locked frame: no network, no storage kept, no
 leaving the page. Visitors' typing is gone when they leave.
+
+### P-26 · Decided · Real server: normalized tables, the TS engine decides, one atomic save
+Suneet, 2026-10-29 ("use both recommendations"). Every portfolio write touches one
+child only: send, review, parent approve, hide, report, stop sharing.
+
+Storage is normalized tables: walls, pieces, versions and reports. The database
+constraints are a backstop: one live and one pending version per piece, a unique wall
+name per class, and a unique link. The tested TypeScript engine applies the rules. One
+SQL function saves that child's changed rows in a single transaction, and refuses if
+the rows changed since they were read.
+
+This replaces SPEC §8.3's one-SQL-function-per-action sketch, so each rule is written
+once. **Parked** until the local showcase milestone. It does not authorise applying a
+migration, pushing to staging or deploying. The migration number is assigned when the
+draft is applied: 025 and 026 are reserved by the live-AI layer, and 027 by PR-S.
+
+### P-27 · Decided · The API gets a generated copy of the engine, with a drift check
+Suneet, 2026-10-29. The API has never loaded client code at runtime, and the
+2026-08-08 outage was a missing `.js` in exactly that kind of import.
+
+A script copies the pure engine and an extract of the marked lessons into `api/`
+with strict `.js` imports. A `--check` in `validate:lessons` fails when the copy
+drifts. The api stays self-contained, and the existing ESM guard covers it. Parked
+with P-26.
