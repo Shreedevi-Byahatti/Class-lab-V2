@@ -16,7 +16,11 @@ import { ReadOnlyBlocklyMirror } from "./ReadOnlyBlocklyMirror";
 import { DoodlePeek } from "./DoodlePeek";
 import { HatchPeek } from "./HatchPeek";
 import { isDoodleProject } from "@/lib/doodleWorld";
-import { CodeView, ChatView, NowBar, StepContent, answersForStep, lookingAtOf, stepKind, stepSnapshot, type PeekTask } from "./PeekWorkViews";
+import {
+  CodeView, ChatView, NowBar, StepContent, answersForStep, fileLabel, filesForStep, hasBlockSurface, liveIsCarriedOver,
+  lookingAtOf, stepKind, stepSnapshot,
+  type PeekTask,
+} from "./PeekWorkViews";
 
 type PeekData = {
   student: { id: string; name: string; grade: number | null };
@@ -142,6 +146,10 @@ export function PeekPanel({
         instructions: typeof t.instructions === "string" ? t.instructions : undefined,
         stepType: t.stepType,
         stageType: t.stageType,
+        blockCanvas: !!t.blockCanvas,
+        boardKind: (t.stageConfig as { mode?: string } | undefined)?.mode ?? t.stageConfig?.kind,
+        language: typeof t.language === "string" ? t.language : undefined,
+        form: (t.cta as { action?: string } | undefined)?.action === "character-sheet",
         lookingAt: lookingAtOf(t),
       }])));
       setIsCodeLesson(lesson.sidebarMode === "codeLab");
@@ -172,16 +180,21 @@ export function PeekPanel({
   const snapshotOf = (id: string) =>
     stepSnapshot(id, { blocksByTask, attempts, won, done, order: taskOrder, starter: starterById[id] });
 
-  // Live view mirrors blocks_json (always freshest); pinned steps read
-  // the per-step snapshot map.
+  // Live view mirrors blocks_json (always freshest), unless that is still the
+  // previous step's program on a step the child has only just opened; pinned
+  // steps read the per-step snapshot map.
+  const lessonIdShown = progress?.project_id ?? roomProjectId ?? "";
+  const perStepMap = (extra as { appLabProjects?: Record<string, { blocksByTask?: Record<string, unknown> }> })
+    .appLabProjects?.[lessonIdShown]?.blocksByTask;
+  const liveCarried = liveIsCarriedOver(liveTaskId, perStepMap);
   const savedBlocks = isLiveView
-    ? progress?.blocks_json ?? null
+    ? (liveCarried ? null : progress?.blocks_json ?? null)
     : snapshotOf(selectedTaskId ?? "");
   // On a story or slide step the live blocks are left over from an earlier
   // step; show what the child is looking at instead.
   const onSlides = !!tasksById[selectedTaskId ?? ""] &&
     (tasksById[selectedTaskId ?? ""].stageType === "teach" || tasksById[selectedTaskId ?? ""].stepType === "story");
-  const mirrorBlocks = onSlides ? null : savedBlocks;
+  const mirrorBlocks = onSlides || !hasBlockSurface(tasksById[selectedTaskId ?? ""]) ? null : savedBlocks;
 
   // Code lessons: the child's files, live (saved on every edit), in lesson order.
   const rawBuffers = isCodeLesson ? (extra.codeBuffers ?? {}) : {};
@@ -190,7 +203,9 @@ export function PeekPanel({
   const codeBuffers = Object.fromEntries(codeKeys.map((k) => [k, rawBuffers[k]]));
   // the step the teacher is looking at IS a code file
   const codeOnStep = !!selectedTaskId && codeKeys.includes(selectedTaskId);
-  const codeFile = codeOnStep ? `${selectedTaskId}${selectedTaskId!.includes(".") ? "" : ".py"}` : undefined;
+  const fileNames = Object.fromEntries(codeKeys.map((k) => [k, fileLabel(k, tasksById[k]?.language)]));
+  const codeFile = codeOnStep ? fileNames[selectedTaskId!] : undefined;
+  const stepFiles = filesForStep(codeKeys, selectedTaskId ? tasksById[selectedTaskId] : undefined, taskOrder);
   const chat = extra.chatMessages ?? [];
   const selectedTask = selectedTaskId ? tasksById[selectedTaskId] : undefined;
   // My Hatch lessons (blip-*): their ledger rides in the saved state
@@ -288,6 +303,9 @@ export function PeekPanel({
               const hasSnapshot = isLive
                 ? progress?.blocks_json != null
                 : snapshotOf(id) != null;
+              // started but not finished: not greyed like a step never reached
+              const touched = isDone || isLive || hasSnapshot || (attempts[id] ?? 0) > 0 ||
+                (timings[id]?.elapsedMs ?? 0) >= 10_000;
               return (
                 <button
                   key={id}
@@ -296,7 +314,7 @@ export function PeekPanel({
                   style={{
                     background: isSelected ? "rgba(203,166,247,0.12)" : "transparent",
                     borderLeft: isSelected ? "3px solid var(--ctp-mauve)" : "3px solid transparent",
-                    opacity: isDone || isLive ? 1 : 0.5,
+                    opacity: touched ? 1 : 0.5,
                     cursor: hasSnapshot || isLive ? "pointer" : "default",
                   }}
                   title={taskTitles[id] ?? id}
@@ -399,7 +417,7 @@ export function PeekPanel({
               <ChatView messages={chat} />
             ) : isQuizStep ? (
               <QuizReview answers={quizForStep} />
-            ) : isDoodleProject(data?.progress?.project_id) ? (
+            ) : isDoodleProject(lessonIdShown) ? (
               /* Teach the Machine L1-L6 draw on a canvas bench, not Blockly —
                  the mirror below would be a blank workspace on exactly the
                  steps the teacher is supposed to be watching. */
@@ -411,7 +429,7 @@ export function PeekPanel({
                 {selectedTask?.stageType === "world" && mirrorBlocks != null && (
                   <ReadOnlyBlocklyMirror blocksJson={mirrorBlocks} height={320} />
                 )}
-                <DoodlePeek extra={data?.progress?.extra} taskId={selectedTaskId} />
+                <DoodlePeek extra={data?.progress?.extra} taskId={selectedTaskId} live={isLiveView} />
               </div>
             ) : isHatchLesson ? (
               /* My Hatch (Grades 3-5): the step, then the child's drawings,
@@ -427,17 +445,22 @@ export function PeekPanel({
                 {mirrorBlocks != null && (
                   <ReadOnlyBlocklyMirror blocksJson={mirrorBlocks} height={codeOnStep ? 300 : 460} />
                 )}
-                {codeOnStep && <CodeView buffers={codeBuffers} preferKey={selectedTaskId} height={mirrorBlocks != null ? 300 : 460} />}
+                {codeOnStep && <CodeView buffers={codeBuffers} names={fileNames} preferKey={selectedTaskId} height={mirrorBlocks != null ? 300 : 460} />}
               </div>
-            ) : codeKeys.length > 0 ? (
+            ) : stepFiles.length > 0 ? (
               /* A code lesson on a step that isn't a file (a form, a reading
-                 page): the step first, then the child's files below. */
+                 page): the step first, then the child's files so far below. */
               <div className="flex flex-col gap-2">
                 <StepContent task={selectedTask} />
                 <div className="text-[10px] font-bold uppercase tracking-wider mt-1" style={{ color: "var(--ctp-subtext0)" }}>
                   Their code files
                 </div>
-                <CodeView buffers={codeBuffers} preferKey={null} height={300} />
+                <CodeView
+                  buffers={Object.fromEntries(stepFiles.map((k) => [k, codeBuffers[k]]))}
+                  names={fileNames}
+                  preferKey={null}
+                  height={300}
+                />
               </div>
             ) : (
               /* No saved work to draw on this step (slides, a board, not started):
@@ -445,9 +468,11 @@ export function PeekPanel({
               <StepContent
                 task={selectedTask}
                 first={taskOrder[0] ? tasksById[taskOrder[0]] : undefined}
-                note={!isLiveView && !onSlides && !isDoodleProject(data?.progress?.project_id)
-                  ? "No saved work for this step yet (snapshots are kept from when the student works on it)."
-                  : undefined}
+                note={isLiveView && liveCarried && !onSlides
+                  ? "They just opened this step: it starts on a fresh canvas, and they haven't changed it yet."
+                  : !isLiveView && !onSlides && !isDoodleProject(lessonIdShown)
+                    ? "No saved work for this step yet (snapshots are kept from when the student works on it)."
+                    : undefined}
               />
             )}
             {aiImages.length > 0 && (
@@ -539,9 +564,11 @@ function QuizReview({ answers }: { answers: ({ beatIndex: number } & QuizEventPa
           <div className="text-[10px] mt-1" style={{ color: "var(--ctp-overlay0)" }}>
             {a.revealed
               ? "Answer was revealed"
-              : a.attempt && a.attempt > 1
-                ? `Got it on try ${a.attempt}`
-                : "First try"}
+              : !a.correct
+                ? `Wrong on try ${a.attempt ?? 1}`
+                : a.attempt && a.attempt > 1
+                  ? `Got it on try ${a.attempt}`
+                  : "Right on the first try"}
           </div>
         </div>
       ))}

@@ -21,6 +21,7 @@
 import { useMemo } from "react";
 import type { DoodleCard, DoodleLedger, Judgment } from "@/lib/doodle/types";
 import { PixelThumb, cardPixels } from "@/lib/blockly/stages/DoodleBenchKit";
+import { doodleBench } from "./doodleBench";
 
 const INK = "var(--ctp-text)";
 const MUTED = "var(--ctp-subtext0)";
@@ -38,26 +39,9 @@ function Card({ card }: { card: DoodleCard }) {
   return <PixelThumb pixels={px} size={44} title={card.intendedClassId ?? "no group"} />;
 }
 
-export function DoodlePeek({ extra, taskId }: { extra?: Record<string, unknown> | null; taskId: string | null }) {
+export function DoodlePeek({ extra, taskId, live = true }: { extra?: Record<string, unknown> | null; taskId: string | null; live?: boolean }) {
   const ledger = (extra?.doodle as DoodleLedger | undefined) ?? undefined;
-
-  const view = useMemo(() => {
-    if (!ledger) return null;
-    const live = (ledger.cards ?? []).filter((c) => !c.retiredAt);
-    const trained = live.filter((c) => c.drawnAs === "train");
-    const groups = new Map<string, DoodleCard[]>();
-    for (const c of trained) {
-      const k = c.intendedClassId ?? "—";
-      groups.set(k, [...(groups.get(k) ?? []), c]);
-    }
-    const trials = (ledger.trials ?? []).filter((t) => !taskId || t.taskId === taskId);
-    const byId = new Map(live.map((c) => [c.id, c]));
-    // Count the two kinds separately. "10 drawings saved" beside trays reading
-    // 4 and 4 makes a teacher hunt for two she cannot see: they are the test
-    // drawings, which by design never enter a tray.
-    return { groups, trials, byId, taught: (ledger.modelVersions ?? []).length > 0,
-             trained: trained.length, tests: live.length - trained.length, saved: live.length };
-  }, [ledger, taskId]);
+  const view = useMemo(() => doodleBench(ledger, taskId), [ledger, taskId]);
 
   if (!view || view.saved === 0) {
     return (
@@ -65,7 +49,7 @@ export function DoodlePeek({ extra, taskId }: { extra?: Record<string, unknown> 
         className="rounded-lg flex items-center justify-center text-center text-[12px] px-4"
         style={{ height: 520, background: "var(--ctp-mantle)", border: "1px solid var(--ctp-surface0)", color: "var(--ctp-overlay0)" }}
       >
-        Nothing drawn in this lesson yet. The step list above is live.
+        Nothing drawn in this lesson yet. The step list on the left is live.
       </div>
     );
   }
@@ -76,20 +60,39 @@ export function DoodlePeek({ extra, taskId }: { extra?: Record<string, unknown> 
         <span className="text-[13px] font-extrabold" style={{ color: INK }}>🧠 Picture learner</span>
         <span
           className="text-[11px] px-2 py-0.5 rounded font-bold"
-          style={{ background: view.taught ? "#d1fae5" : "var(--ctp-surface0)", color: view.taught ? "#065f46" : "var(--ctp-overlay1)" }}
+          style={{ background: view.taught === "child" ? "#d1fae5" : "var(--ctp-surface0)", color: view.taught === "child" ? "#065f46" : "var(--ctp-overlay1)" }}
         >
-          {view.taught ? "Taught in this lesson" : "Not taught in this lesson"}
+          {view.taught === "child" ? "They taught it in this lesson"
+            : view.taught === "prepared" ? "Using Concy's ready-made model"
+            : "Not taught in this lesson"}
         </span>
         <span className="text-[11px]" style={{ color: MUTED }}>
-          {view.trained} in trays{view.tests > 0 ? ` · ${view.tests} test drawing${view.tests > 1 ? "s" : ""}` : ""}
+          {view.trained} of their drawings in trays
+          {view.tests > 0 ? ` · ${view.tests} test drawing${view.tests > 1 ? "s" : ""}` : ""}
+          {view.guests > 0 ? ` · ${view.guests} from guests` : ""}
         </span>
       </div>
+      {!live && (
+        <div className="text-[10.5px] italic mb-2" style={{ color: "var(--ctp-overlay0)" }}>
+          Their bench as it is now, not as it was on this step.
+        </div>
+      )}
 
       {view.groups.size > 0 && (
         <div className="flex flex-col gap-2 mb-3">
           {[...view.groups.entries()].map(([group, cards]) => (
             <div key={group} className="rounded-lg p-2" style={{ background: "var(--ctp-base)", border: "1px solid var(--ctp-surface0)" }}>
               <div className="text-[12px] font-bold mb-1.5" style={{ color: INK }}>{group} tray · {cards.length}</div>
+              <div className="flex flex-wrap gap-1.5">{cards.map((c) => <Card key={c.id} card={c} />)}</div>
+            </div>
+          ))}
+        </div>
+      )}
+      {view.preparedGroups.size > 0 && (
+        <div className="flex flex-col gap-2 mb-3">
+          {[...view.preparedGroups.entries()].map(([group, cards]) => (
+            <div key={group} className="rounded-lg p-2" style={{ background: "var(--ctp-base)", border: "1px dashed var(--ctp-surface1)" }}>
+              <div className="text-[12px] font-bold mb-1.5" style={{ color: MUTED }}>Concy's ready-made {group} cards · {cards.length}</div>
               <div className="flex flex-wrap gap-1.5">{cards.map((c) => <Card key={c.id} card={c} />)}</div>
             </div>
           ))}
@@ -110,7 +113,9 @@ export function DoodlePeek({ extra, taskId }: { extra?: Record<string, unknown> 
                 {card ? <Card card={card} /> : <span style={{ width: 44 }} />}
                 <span className="text-[11.5px] font-semibold" style={{ color: MUTED }}>
                   guessed <b style={{ color: INK }}>{t.returned}</b> · {JUDGED[t.judgment] ?? t.judgment}
-                  {t.role === "tried-before" ? " · tried before" : ""}
+                  {t.role === "tried-before" ? " · a drawing they had tried before" : ""}
+                  {t.role === "guest" ? " · a guest's drawing" : ""}
+                  {t.role === "practice" ? " · practice card" : ""}
                 </span>
               </div>
             );

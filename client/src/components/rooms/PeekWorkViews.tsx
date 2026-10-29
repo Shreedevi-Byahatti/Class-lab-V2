@@ -14,6 +14,14 @@ export type PeekTask = {
   instructions?: string;
   stepType?: string;
   stageType?: string;
+  /** a block canvas inside a code lesson (planner, Times-Table Machine) */
+  blockCanvas?: boolean;
+  /** a board's own kind (stageConfig.kind), e.g. a Doodle "claim" board */
+  boardKind?: string;
+  /** the file's language in a code lesson (python unless it says otherwise) */
+  language?: string;
+  /** the step is a form the child fills in (character sheet: names, colours, picks) */
+  form?: boolean;
   /** The step's first teaching words: theory title/body or its first beat. */
   lookingAt?: { heading?: string; text?: string };
 };
@@ -21,7 +29,33 @@ export type PeekTask = {
 /** Stages where the child programs with blocks (lib/blockly/stages/registry.tsx). */
 const BLOCK_STAGES = new Set(["maze", "sink", "workshop", "shootout", "archery", "world", "sprite"]);
 
-/** Plain words for what kind of step this is. */
+/** Can the child build blocks on this step? Only then can a saved workspace be
+ *  theirs: the server stamps whatever canvas is saved onto every step the child
+ *  stands on, forms and reading pages included (Planner "Design your planner"). */
+export function hasBlockSurface(task: PeekTask | undefined): boolean {
+  return !!task && (!!task.blockCanvas || BLOCK_STAGES.has(task.stageType ?? ""));
+}
+
+/** The code files that belong on a step: none on story, slide or celebration
+ *  pages; in step-file lessons only the files of this step and earlier ones
+ *  (later files are seeded early and would spoil what comes next); a lesson's
+ *  own project files (index.html …) and free files belong to every step. */
+export function filesForStep(keys: readonly string[], task: PeekTask | undefined, order: readonly string[]): string[] {
+  if (!task) return [...keys];
+  const st = task.stepType ?? "";
+  if (st === "story" || st === "celebrate" || task.stageType === "teach") return [];
+  const at = order.indexOf(task.id);
+  return keys.filter((k) => {
+    const i = order.indexOf(k);
+    return i < 0 || at < 0 || i <= at;
+  });
+}
+
+/** Doodle boards where the child draws; the rest are choice / sorting boards. */
+const DOODLE_DRAW_KINDS = new Set(["test", "learn", "demo", "teachone"]);
+
+/** Plain words for what kind of step this is. A step's stage wins over its
+ *  stepType: a "teach" step that opens a BlockLab build is a build. */
 export function stepKind(task: PeekTask | undefined, opts: { codeLab: boolean; hasBlocks: boolean; quiz: boolean; file?: string }): string {
   if (!task) return "Not started";
   if (opts.quiz) return "Quiz";
@@ -30,26 +64,69 @@ export function stepKind(task: PeekTask | undefined, opts: { codeLab: boolean; h
   if (st === "story") return "Story";
   if (st === "unplugged") return "Paper activity (off screen)";
   if (st === "celebrate") return "Celebration";
+  if (task.form) return "Form";
+  if (task.blockCanvas || BLOCK_STAGES.has(task.stageType ?? "")) return "BlockLab";
+  if (task.stageType === "doodle") {
+    if (task.boardKind === "practice") return "Practice board";
+    return DOODLE_DRAW_KINDS.has(task.boardKind ?? "") ? "Drawing bench" : "Choice board";
+  }
   if (st === "learn" || st === "teach" || task.stageType === "teach") return "Learning slides";
-  if (task.stageType === "doodle") return "Drawing bench";
-  if ((opts.hasBlocks && !opts.codeLab) || BLOCK_STAGES.has(task.stageType ?? "")) return "BlockLab";
-  if (task.stageType && task.stageType !== "teach") return "Board activity";
+  if (opts.hasBlocks && !opts.codeLab) return "BlockLab";
+  if (task.stageType) return "Board activity";
   if (opts.codeLab) return "Reading";
   return "Activity";
+}
+
+/** Lesson text as plain words: no markdown marks, figures, images or code
+ *  fences, and cut at a word with "…" rather than mid-word. */
+export function plainText(t: string | undefined, max?: number): string | undefined {
+  if (!t) return undefined;
+  const s = t
+    .replace(/```[\s\S]*?```/g, " ")
+    .replace(/\[\[[^\]]*\]\]/g, " ")
+    .replace(/!\[[^\]]*\]\([^)]*\)(\{[^}]*\})?/g, " ")
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .replace(/^\s{0,3}#{1,6}\s+/gm, "")
+    .replace(/\*\*|__|`/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!s) return undefined;
+  if (!max || s.length <= max) return s;
+  const cut = s.slice(0, max);
+  const at = cut.lastIndexOf(" ");
+  return `${(at > max * 0.6 ? cut.slice(0, at) : cut).replace(/[\s,;:.!?-]+$/, "")}…`;
+}
+
+/** A code file's name exactly as the child's editor spells it
+ *  (pages/ProjectWorkspacePage.tsx: `${task.id}.py|js`; free files "code:<name>"). */
+export function fileLabel(key: string, language?: string): string {
+  if (key.startsWith("code:")) return key.slice("code:".length);
+  if (key.includes(".")) return key;
+  return `${key}.${(language ?? "python") === "python" ? "py" : "js"}`;
+}
+
+/** On the LIVE step, the saved live blocks can still be the previous step's
+ *  program: lessons that keep a canvas per step open the step's own fresh canvas,
+ *  but nothing is saved until the child changes it. Their per-step map (in the
+ *  saved state) then has other steps but not this one. Lessons that carry one
+ *  canvas forward (no per-step map) show what is really on screen. */
+export function liveIsCarriedOver(liveTaskId: string | null, perStepMap: Record<string, unknown> | null | undefined): boolean {
+  if (!liveTaskId || !perStepMap) return false;
+  return Object.keys(perStepMap).length > 0 && perStepMap[liveTaskId] == null;
 }
 
 /** Pulls the step's own first words out of a lesson task (any shape the
  *  lesson files use: theory.title/body, or a first beat's term/text/caption). */
 export function lookingAtOf(task: Record<string, unknown>): PeekTask["lookingAt"] {
   const theory = task.theory as { title?: string; body?: string; beats?: Record<string, any>[] } | undefined;
-  const strip = (t?: string) => (t ? t.replace(/\*\*/g, "").replace(/\s+/g, " ").trim() : undefined);
-  if (theory?.title || theory?.body) return { heading: strip(theory.title), text: strip(theory.body)?.slice(0, 280) };
+  const strip = (t?: string) => plainText(t);
+  if (theory?.title || theory?.body) return { heading: strip(theory.title), text: plainText(theory.body, 280) };
   const beat = theory?.beats?.[0];
   if (beat) {
     const ex = beat.explainer as { term?: string; text?: string } | undefined;
     return {
       heading: strip(ex?.term ?? beat.title ?? beat.heading),
-      text: strip(ex?.text ?? beat.caption ?? beat.say ?? beat.text)?.slice(0, 280),
+      text: plainText(ex?.text ?? beat.caption ?? beat.say ?? beat.text, 280),
     };
   }
   return undefined;
@@ -205,7 +282,7 @@ export function StepContent({ task, note, first }: { task: PeekTask | undefined;
       )}
       {task.instructions && (
         <div className="text-[12px] mt-2 leading-snug" style={{ color: "var(--ctp-text)" }}>
-          <span style={{ color: "var(--ctp-subtext0)" }}>Their task: </span>{task.instructions.replace(/\*\*/g, "")}
+          <span style={{ color: "var(--ctp-subtext0)" }}>Their task: </span>{plainText(task.instructions)}
         </div>
       )}
       {note && <div className="text-[11px] mt-2 italic" style={{ color: "var(--ctp-overlay0)" }}>{note}</div>}
@@ -235,13 +312,19 @@ function Card({ children, testid }: { children: React.ReactNode; testid?: string
 
 /** The child's code, read-only, one tab per file, live. Opens on the current
  *  step's file when there is one. */
-export function CodeView({ buffers, preferKey, height }: { buffers: Record<string, string>; preferKey?: string | null; height: number }) {
+export function CodeView({ buffers, preferKey, height, names }: {
+  buffers: Record<string, string>;
+  preferKey?: string | null;
+  height: number;
+  /** display name per buffer key (fileLabel) */
+  names?: Record<string, string>;
+}) {
   const keys = Object.keys(buffers);
   const initial = preferKey && keys.includes(preferKey) ? preferKey : keys[0];
   const [picked, setPicked] = useState<string | null>(null);
   const key = picked && keys.includes(picked) ? picked : initial;
   if (!key) return null;
-  const label = (k: string) => (k.includes(".") ? k : `${k}.py`);
+  const label = (k: string) => names?.[k] ?? fileLabel(k);
   const lines = (buffers[key] ?? "").split("\n");
   return (
     <div className="rounded-lg overflow-hidden flex flex-col" style={{ height, border: "1px solid var(--ctp-surface0)", background: "#1e1e2e" }} data-testid="peek-code">

@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { answersForStep, lookingAtOf, stepKind, stepSnapshot } from "./PeekWorkViews.tsx";
+import { answersForStep, fileLabel, liveIsCarriedOver, lookingAtOf, plainText, stepKind, stepSnapshot } from "./PeekWorkViews.tsx";
 
 const dir = join(dirname(fileURLToPath(import.meta.url)), "../../data/projects");
 const lessons = readdirSync(dir)
@@ -111,4 +111,116 @@ test("an untouched step (its starter, or a bare start block) shows the step's wo
   assert.equal(stepSnapshot("s2", { ...p, blocksByTask: { s2: { ...starter } }, starter }), null, "the step's own starter blocks");
   const changed = ws({ type: "event_when_whistle", next: { block: { type: "aim_right" } } });
   assert.equal(stepSnapshot("s2", { ...p, blocksByTask: { s2: changed }, starter }), changed, "a changed starter is their work");
+});
+
+// ── Batch 2: no false labels, no raw text (G1-5 stress test gaps 7-9, 19, 22) ──
+
+const asPeek = (t: Record<string, any>) => ({
+  id: t.id, title: t.title, stepType: t.stepType, stageType: t.stageType,
+  blockCanvas: !!t.blockCanvas, boardKind: t.stageConfig?.mode ?? t.stageConfig?.kind, language: t.language,
+  form: t.cta?.action === "character-sheet",
+});
+const lessonById = Object.fromEntries(lessons.map((l) => [l.id, l]));
+const kindOf = (lessonId: string, taskId: string) => {
+  const l = lessonById[lessonId];
+  const t = l.tasks!.find((x) => x.id === taskId)!;
+  return stepKind(asPeek(t), { codeLab: l.sidebarMode === "codeLab", hasBlocks: true, quiz: false });
+};
+
+test("block building is called BlockLab, even inside a code lesson or a 'teach' step", () => {
+  for (const id of ["build-form", "build-list"]) assert.equal(kindOf("planner-blocks", id), "BlockLab", `planner ${id}`);
+  const l8 = lessons.find((l) => l.id.startsWith("doodle-l8"))!;
+  for (const t of (l8.tasks ?? []).filter((x) => x.stageType === "world")) {
+    assert.equal(kindOf(l8.id, t.id), "BlockLab", `${l8.id}/${t.id}`);
+  }
+});
+
+test("Doodle choice boards are not called a drawing bench", () => {
+  const l3 = lessons.find((l) => l.id.startsWith("doodle-l3"))!;
+  const choice = (l3.tasks ?? []).filter((x) => ["claim", "question", "nexttest"].includes(x.stageConfig?.mode));
+  const draw = (l3.tasks ?? []).filter((x) => x.stageConfig?.mode === "test");
+  assert.equal(choice.length, 3, "doodle-l3 has its claim, question and next-test boards");
+  assert.ok(draw.length > 0, "doodle-l3 has a test bench");
+  for (const t of choice) assert.equal(kindOf(l3.id, t.id), "Choice board", `${l3.id}/${t.id}`);
+  for (const t of draw) assert.equal(kindOf(l3.id, t.id), "Drawing bench", `${l3.id}/${t.id}`);
+  const l1 = lessons.find((l) => l.id.startsWith("doodle-l1"))!;
+  const practice = (l1.tasks ?? []).filter((x) => x.stageConfig?.mode === "practice");
+  assert.ok(practice.length > 3);
+  for (const t of practice) assert.equal(kindOf(l1.id, t.id), "Practice board", `${l1.id}/${t.id}`);
+});
+
+test("no step of any lesson shows raw markdown or a word cut in half", () => {
+  const raw: string[] = [];
+  const cut: string[] = [];
+  for (const l of lessons) {
+    for (const t of l.tasks ?? []) {
+      const look = lookingAtOf(t);
+      for (const s of [look?.heading, look?.text, plainText(typeof t.instructions === "string" ? t.instructions : undefined)]) {
+        if (!s) continue;
+        if (/^#{1,6}\s|\[\[|!\[|```|\*\*/m.test(s)) raw.push(`${l.id}/${t.id}: ${s.slice(0, 50)}`);
+      }
+      // shortened text always says so with "…"
+      const theory = t.theory as { body?: string; beats?: Record<string, any>[] } | undefined;
+      const src = theory?.body ?? theory?.beats?.[0]?.explainer?.text ?? theory?.beats?.[0]?.caption ?? theory?.beats?.[0]?.say ?? theory?.beats?.[0]?.text;
+      const full = plainText(typeof src === "string" ? src : undefined);
+      if (look?.text && full && full !== look.text && !look.text.endsWith("…")) cut.push(`${l.id}/${t.id}: …${look.text.slice(-30)}`);
+    }
+  }
+  assert.deepEqual(raw, [], `raw markup:\n${raw.join("\n")}`);
+  assert.deepEqual(cut, [], `cut mid-sentence without "…":\n${cut.join("\n")}`);
+  assert.equal(plainText("Made Robo think with a loop and a choice", 22), "Made Robo think with…");
+  assert.equal(plainText("## Heading\n[[figure:x]] Look ![a](b.png){full} at [this](u) **now**"), "Heading Look at this now");
+});
+
+test("file names match the child's editor, and a just-opened live step is not shown with old blocks", () => {
+  assert.equal(fileLabel("say-hello"), "say-hello.py");
+  assert.equal(fileLabel("make-it", "javascript"), "make-it.js");
+  assert.equal(fileLabel("code:notes.py"), "notes.py");
+  assert.equal(fileLabel("index.html"), "index.html");
+  // tiny-l7: per-step canvases for steps 3-4, the child just opened step 5
+  assert.equal(liveIsCarriedOver("three-rows-across", { "loop-in-a-loop": {}, "climb-taller-rows": {} }), true);
+  assert.equal(liveIsCarriedOver("three-rows-across", { "three-rows-across": {}, "loop-in-a-loop": {} }), false);
+  // Times-Table Machine / Planner carry one canvas forward: no per-step map
+  assert.equal(liveIsCarriedOver("ten-lines-in-one", undefined), false);
+  assert.equal(liveIsCarriedOver("ten-lines-in-one", {}), false);
+});
+
+test("blocks only show where the child can build blocks; code files only where they belong", async () => {
+  const { hasBlockSurface, filesForStep } = await import("./PeekWorkViews.tsx");
+  const planner = lessonById["planner-blocks"];
+  const t = (id: string) => asPeek(planner.tasks!.find((x) => x.id === id)!);
+  assert.equal(hasBlockSurface(t("design")), false, "planner 'Design your planner' is a form");
+  assert.equal(hasBlockSurface(t("build-form")), true);
+  // every step that carries blocks in its lesson file has a block surface
+  for (const l of lessons) for (const x of l.tasks ?? []) {
+    if (x.solutionBlocks || x.starterBlocks) assert.ok(hasBlockSurface(asPeek(x)), `${l.id}/${x.id}`);
+  }
+  const order = ["intro", "f1", "read", "f2"];
+  const keys = ["f1", "f2", "code:notes.py"];
+  assert.deepEqual(filesForStep(keys, { id: "read", title: "", stepType: "learn" }, order), ["f1", "code:notes.py"], "no later file");
+  assert.deepEqual(filesForStep(keys, { id: "intro", title: "", stepType: "story" }, order), [], "none on a story page");
+  assert.deepEqual(filesForStep(["index.html", "style.css"], { id: "read", title: "" }, order), ["index.html", "style.css"], "project files belong everywhere");
+});
+
+test("the Doodle bench never credits the child with Concy's work", async () => {
+  const { doodleBench } = await import("./doodleBench.ts");
+  const card = (id: string, source: string, drawnAs: string, cls: string | null = "circle") =>
+    ({ id, lessonId: "L", createdAt: 1, source, drawnAs, intendedClassId: cls }) as any;
+  const ledger = {
+    v: 1, lessonId: "L", seq: 9, datasetVersions: [], trials: [], evidence: [], changes: [], programs: [],
+    guestSessions: [], artifactEvents: [], audits: [], tricky: [],
+    modelVersions: [{ id: "m1", lessonId: "L", createdAt: 1, datasetId: "d1", k: 3, classOrder: [], source: "prepared" }],
+    cards: [
+      card("p1", "prepared", "train"), card("p2", "prepared", "train", "triangle"),
+      card("x1", "prepared", "practice"), card("x2", "prepared", "practice"), card("x3", "prepared", "practice"),
+      card("t1", "child", "test"), card("t2", "child", "test"), card("t3", "child", "outside", null),
+    ],
+  } as any;
+  const v = doodleBench(ledger, null)!;
+  assert.equal(v.taught, "prepared", "doodle-l1: only Concy's prepared model, so not 'taught in this lesson'");
+  assert.equal(v.tests, 3, "the child drew 3 test drawings; the 3 practice cards are Concy's");
+  assert.equal(v.trained, 0, "none of the tray cards are the child's");
+  assert.equal(v.preparedGroups.size, 2, "Concy's ready-made cards are shown apart");
+  ledger.modelVersions.push({ ...ledger.modelVersions[0], id: "m2", source: "child" });
+  assert.equal(doodleBench(ledger, null)!.taught, "child");
 });
