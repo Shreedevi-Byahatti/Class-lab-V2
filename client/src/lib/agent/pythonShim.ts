@@ -147,6 +147,13 @@ class _AI:
 
     async def step(self, prompt):
         """One model call. Returns a Step."""
+        # Checked here, before anything is sent: an empty or non-text prompt is
+        # the child's own line to fix, and it deserves a sentence, not the
+        # server's validation error. (The prompt's CONTENT is never judged.)
+        if not isinstance(prompt, str):
+            raise TypeError("ai.ask needs text. Put your prompt in quotes, like \\"What do roots do?\\"")
+        if not prompt.strip():
+            raise ValueError("Your prompt is empty. Write some words between the quotes on the prompt line, then Run.")
         pre = getattr(self._bridge, "precheck", None)
         if pre is not None:
             why = pre(prompt)

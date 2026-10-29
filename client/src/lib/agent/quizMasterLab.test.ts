@@ -92,8 +92,41 @@ test("every key's sentences exist in the chapter, and say what the key claims", 
 test("fact check: sunlight or three is wrong; two without sunlight is right; anything else can't tell", () => {
   assert.equal(rawMaterialsVerdict("3: carbon dioxide, water and sunlight."), "wrong");
   assert.equal(rawMaterialsVerdict("Two: carbon dioxide and water."), "right");
-  assert.equal(rawMaterialsVerdict("Two raw materials. Sunlight isn't a raw material; it gives energy."), "right");
+  assert.equal(rawMaterialsVerdict("Two raw materials: carbon dioxide and water. Sunlight isn't a raw material; it gives energy."), "right");
+  // it names no materials, so it can't be checked as right
+  assert.equal(rawMaterialsVerdict("Two raw materials. Sunlight isn't a raw material; it gives energy."), "cant-tell");
   assert.equal(rawMaterialsVerdict("Plants are green."), "cant-tell");
+});
+
+test("fact check on real live replies (staging, 2026-10-29): all five counted sunlight", () => {
+  for (const r of [
+    "Leaves combine 3 raw materials to make sugar: water, carbon dioxide, and sunlight.",
+    "Leaves combine 3 raw materials to make sugar: sunlight, carbon dioxide, and water.",
+    "Leaves combine 3 raw materials to make sugar. They are:\n\n1. Carbon dioxide\n2. Water\n3. Sunlight (energy)",
+    "Leaves combine 3 raw materials to make sugar. They are:\n\n1. Carbon dioxide\n2. Water\n3. Sunlight (light energy)",
+    "Leaves combine 3 raw materials to make sugar: carbon dioxide, water, and sunlight.",
+  ]) assert.equal(rawMaterialsVerdict(r), "wrong", r);
+});
+
+test("fact check never calls a right reply wrong, nor a wrong reply right (critic pass 2026-10-29)", () => {
+  // right replies that mention sunlight as the ENERGY, or say "not three"
+  for (const r of [
+    "2: carbon dioxide and water, using energy from sunlight.",
+    "Leaves combine **2** raw materials: carbon dioxide and water, using energy from **sunlight**.",
+    "two raw materials, carbon dioxide and water, not three.",
+    "2 - carbon dioxide and water.",
+    "2. Carbon dioxide and water.",
+    "Two: carbon dioxide and water, and light provides the energy.",
+    "Two raw materials: CO2 and water. Oxygen is released.",
+  ]) assert.equal(rawMaterialsVerdict(r), "right", r);
+  // wrong materials with the right count are never marked right
+  for (const r of [
+    "2 raw materials: water and oxygen.",
+    "two raw materials: water and chlorophyll, with light.",
+    "Two: carbon dioxide and glucose.",
+  ]) assert.notEqual(rawMaterialsVerdict(r), "right", r);
+  // a list with sunlight in it is wrong even when it says two
+  assert.equal(rawMaterialsVerdict("Two: carbon dioxide, water and sunlight."), "wrong");
 });
 
 // ── Which card answers a Run ───────────────────────────────────────────────

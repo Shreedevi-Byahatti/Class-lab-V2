@@ -8,7 +8,17 @@
 //     (it answers differently every time, and it can be confidently wrong);
 //   - no credit charge: lesson AI is free to the child (redesign decision 7).
 import OpenAI from "openai";
-import { chatModelName } from "../_generation/aiAssist.js";
+import { chatModelName, explainError } from "../_generation/aiAssist.js";
+
+type ExplainFn = typeof explainError;
+let testExplain: ExplainFn | null = null;
+/** Tests replace "Explain this error"'s model call, so its route runs offline. */
+export function setExplainForTests(fn: ExplainFn | null) {
+  testExplain = fn;
+}
+export function explainFn(): ExplainFn {
+  return testExplain ?? explainError;
+}
 
 /** Lessons whose `ai.ask` may reach the live model. A lesson not listed here is
  *  refused, so this route is never a free general-purpose AI for any project. */
@@ -75,4 +85,5 @@ export const LESSON_AI_LINES = {
   unavailable: "The AI couldn't answer right now. Wait a minute, then Run again.",
   busy: "You've asked the AI a lot this hour. Wait a few minutes, then Run again.",
   notLive: "This lesson doesn't use live AI.",
+  badPrompt: `Your prompt needs to be some words in quotes, up to ${LESSON_PROMPT_MAX} characters.`,
 } as const;

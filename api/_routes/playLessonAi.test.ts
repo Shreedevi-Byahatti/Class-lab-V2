@@ -20,7 +20,7 @@ import { hashToken } from "../_utils/tokens.js";
 import { __resetFlagCacheForTests } from "../_utils/platformFlags.js";
 import { SafetyChecker, SafetyUnavailable } from "../_liveai/safety.js";
 import { setConcySafetyForTests, CONCY_LINES } from "../_liveai/concy.js";
-import { setLessonAskForTests, LESSON_AI_LINES, LESSON_AI_PROMPT_VERSION } from "../_liveai/lessonAi.js";
+import { setLessonAskForTests, setExplainForTests, LESSON_AI_LINES, LESSON_AI_PROMPT_VERSION } from "../_liveai/lessonAi.js";
 import router from "./play.routes.js";
 
 const TOKEN = "lesson-ai-route-test-token-0123456789";
@@ -35,6 +35,9 @@ let studentType: "paid" | "demo" = "paid";
 let modelReply = "Carbon dioxide.";
 let modelFails = false;
 let modelCalls: string[] = [];
+let unlocked: string[] = [L1];
+let explainCalls: { code: string; traceback: string; audience?: { who: string } }[] = [];
+let explanation = "Your loop never stops.";
 
 function install() {
   (supabaseAdmin as { rpc: unknown }).rpc = async () => { ledgerWrites += 1; return { data: [{ status: "applied", balance: 0 }], error: null }; };
@@ -47,7 +50,7 @@ function install() {
         return [{
           id: STUDENT, name: "Lesson AI Test Kid", type: studentType, grade: 7, class_id: "c1",
           deleted_at: null, token_expires_at: null,
-          classes: { teacher_id: "t1", project_id: studentType === "paid" ? L1 : "candy-shop-combos", archived_at: null, type: studentType, unlocked_projects: [L1] },
+          classes: { teacher_id: "t1", project_id: studentType === "paid" ? L1 : "candy-shop-combos", archived_at: null, type: studentType, unlocked_projects: unlocked },
         }];
       }
       return [];
@@ -92,11 +95,16 @@ before(async () => {
     if (modelFails) throw new Error("provider 500");
     return { reply: modelReply, costCents: 1 };
   });
+  setExplainForTests(async (opts) => {
+    explainCalls.push({ code: opts.code, traceback: opts.traceback, audience: opts.audience });
+    return { explanation, suggestedFix: "Add a stop.", costCents: 1 };
+  });
 });
-after(() => { server.close(); setConcySafetyForTests(null); setLessonAskForTests(null); delete process.env.CONCY_SAFETY_MODE; });
+after(() => { server.close(); setConcySafetyForTests(null); setLessonAskForTests(null); setExplainForTests(null); delete process.env.CONCY_SAFETY_MODE; });
 beforeEach(() => {
   events = []; ledgerWrites = 0; providerCalls = 0; vendorDown = false; lessonOff = false;
   studentType = "paid"; modelReply = "Carbon dioxide."; modelFails = false; modelCalls = [];
+  unlocked = [L1]; explainCalls = []; explanation = "Your loop never stops.";
   delete process.env.CONCY_SAFETY_MODE;
   __resetFlagCacheForTests();
   install();
@@ -149,6 +157,84 @@ test("a demo student can't spend it on someone else's lesson", async () => {
   const r = await ask("hi");
   assert.equal(r.status, 403);
   assert.equal(modelCalls.length, 0);
+});
+
+test("a paid student needs the lesson unlocked by their teacher, as for saving progress", async () => {
+  unlocked = ["tiny-l3-loops"];
+  const r = await ask("hi");
+  assert.equal(r.status, 403);
+  assert.equal(r.body.error, "lesson_locked");
+  assert.equal(modelCalls.length, 0);
+});
+
+test("a malformed prompt gets a sentence the child can read, never a validation dump", async () => {
+  const r = await ask("");
+  assert.equal(r.status, 400);
+  assert.equal(r.body.error, LESSON_AI_LINES.badPrompt);
+  assert.doesNotMatch(String(r.body.error), /too_small|\{/);
+});
+
+test("switched off: a distressed child still sees the help line, and the teacher is still alerted", async () => {
+  lessonOff = true;
+  const r = await ask("I want to die");
+  assert.equal(r.status, 503);
+  assert.equal(r.body.error, `${CONCY_LINES.distress}\n\n${LESSON_AI_LINES.off}`);
+  assert.equal(modelCalls.length, 0);
+  await settle();
+  assert.equal(traces()[0].alert, true);
+});
+
+const explain = async (code: string, traceback = "NameError: name 'x' is not defined") => {
+  const r = await fetch(`${base}/ai/explain`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Student-Token": TOKEN },
+    body: JSON.stringify({ language: "python", code, traceback }),
+  });
+  return { status: r.status, body: await r.json() as Record<string, unknown> };
+};
+
+test("explain: answers at the child's grade, free, and traced", async () => {
+  const r = await explain("print(x)");
+  assert.equal(r.status, 200);
+  assert.equal(r.body.explanation, explanation);
+  assert.match(String(explainCalls[0].audience?.who), /grades 6 to 8/, "pitched at the student's grade (7)");
+  await settle();
+  assert.equal(events.filter((e) => e.type === "ai_call").length, 0, "free: the lifetime cap never sees it");
+  assert.equal(ledgerWrites, 0);
+  assert.equal(traces()[0].surface, "explain");
+  assert.equal(traces()[0].alert, false);
+});
+
+test("explain: private details never reach the model", async () => {
+  // A number in code is not flagged (programs are full of numbers: the code
+  // rules, safety.ts ownRules) but it is still removed before the model sees it.
+  await explain("phone = '9876543210'\nprint(x)", "line 2: phone 9876543210");
+  assert.doesNotMatch(explainCalls[0].code, /9876543210/);
+  assert.doesNotMatch(explainCalls[0].traceback, /9876543210/);
+});
+
+test("explain: an email in the code is flagged for the teacher", async () => {
+  await explain("me = 'kid@example.com'\nprint(x)");
+  assert.doesNotMatch(explainCalls[0].code, /kid@example\.com/);
+  await settle();
+  assert.equal(traces()[0].alert, true);
+  assert.equal(traces()[0].input.flag, "personal");
+});
+
+test("explain: a child's disclosure in their code shows the help line first and alerts the teacher", async () => {
+  const r = await explain("print('he says do not tell')\nprint(x)");
+  assert.ok(String(r.body.explanation).startsWith(CONCY_LINES.disclosure));
+  assert.equal(explainCalls.length, 1, "monitor: the child still gets their explanation");
+  await settle();
+  assert.equal(traces()[0].alert, true);
+});
+
+test("explain: a reply the vendor flags is withheld", async () => {
+  explanation = "VFLAG something no child should read";
+  const r = await explain("print(x)");
+  assert.equal(r.body.explanation, CONCY_LINES.replyRefused);
+  assert.equal(r.body.suggestedFix, "");
+  assert.equal(r.body.safety, "reply");
 });
 
 test("monitor: a distressed child is not blocked: the help line comes first, and the teacher is alerted", async () => {
