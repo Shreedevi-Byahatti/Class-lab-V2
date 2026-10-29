@@ -2,11 +2,13 @@
 // portfolio-demo-webapp.mjs — the planner (web-app) piece on the PUBLIC wall,
 // in a real browser, against `pnpm demo` (LOCAL fake server only). Resets the
 // demo data. Two planners are sent, approved and published over the API:
-//   Meera's: a real planner. The wall shows a still (no script runs); Try it
-//     runs it, storage works but is gone after Stop; See the code shows it.
-//   Tara's: code written to slip past the check at send (split strings). On the
-//     wall it tries to load a picture and call the server, leave its frame, and
-//     move the whole page. None of it may happen.
+//   Meera's: a real planner. On the wall it plays a short demo by itself (her
+//     own code adds the tasks the demo types); Pause turns it into a still (no
+//     script runs); Try it runs it for the visitor, storage works but is gone
+//     after Stop; See the code shows it.
+//   Tara's: code written to slip past the check at send (split strings). As
+//     soon as its demo runs it tries to load a picture and call the server,
+//     leave its frame, and move the whole page. None of it may happen.
 //
 //   pnpm demo     # in another terminal
 //   node scripts/portfolio-demo-webapp.mjs [outDir]
@@ -64,9 +66,15 @@ const open = async (linkId, who) => {
 };
 const frame = (p) => p.frameLocator(".pf-app iframe");
 
-console.log("Meera's planner: still, then Try it");
+console.log("Meera's planner: demo, still, then Try it");
 const p = await open(meera, "meera");
-ok((await p.locator(".pf-app iframe").getAttribute("sandbox")) === "", "the still runs no script (sandbox with nothing allowed)");
+ok((await p.locator(".pf-app iframe").getAttribute("sandbox")) === "allow-scripts allow-forms", "on screen, the card plays a demo in the locked frame (scripts and forms only)");
+await p.waitForTimeout(4500);
+const demoItems = await frame(p).locator("#list li").allInnerTexts();
+ok(demoItems[0] === "Read chapter 3", `her own code adds the task the demo typed (${demoItems.join(", ")})`);
+await p.screenshot({ path: `${out}/00-demo.png`, fullPage: true });
+await p.getByRole("button", { name: "Pause the demo" }).click(); await p.waitForTimeout(500);
+ok((await p.locator(".pf-app iframe").getAttribute("sandbox")) === "", "paused, it is a still that runs no script (sandbox with nothing allowed)");
 ok((await frame(p).locator("h1").innerText()) === "My Homework Tracker", "the still shows her planner's title");
 await p.screenshot({ path: `${out}/01-still.png`, fullPage: true });
 await p.getByRole("button", { name: "Try it" }).click();
@@ -88,6 +96,9 @@ ok((await p.locator(".pf-app figcaption").allInnerTexts()).join() === "index.htm
 console.log("Tara's planner: tries to get out");
 responses.length = 0;
 const q = await open(tara, "tara");
+// Its demo starts on its own; then the visitor tries it too.
+await q.waitForTimeout(2000);
+ok(await q.getByText("This app tried to open another page, so it was stopped.").isVisible(), "the demo run leaving its frame stops the app");
 await q.getByRole("button", { name: "Try it" }).click();
 await q.waitForTimeout(2000);
 const leaked = responses.filter((u) => u.includes("__pf_leak"));

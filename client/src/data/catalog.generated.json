@@ -953,7 +953,12 @@
         "piece": "game-run",
         "title": "My World Cup Shootout",
         "summary": "Block programs I built to aim, set power and read the keeper, all the way to the final.",
-        "fixStep": "the-decider"
+        "fixStep": "the-decider",
+        "art": {
+          "image": "/tiny/football/the-decider.webp",
+          "moment": "/tiny/football/gold-trophy.webp",
+          "motion": "goal"
+        }
       }
     },
     {
@@ -1034,7 +1039,11 @@
         "piece": "game-run",
         "title": "Hawkeye's Night",
         "summary": "Block programs I built to aim and shoot, lighting the city one beacon at a time.",
-        "fixStep": "the-tallest-tower"
+        "fixStep": "the-tallest-tower",
+        "art": {
+          "image": "/demo/archery/onb-5-become.webp",
+          "motion": "arrow"
+        }
       }
     },
     {
@@ -2285,7 +2294,10 @@
         "piece": "python-output",
         "title": "My Times-Table Machine",
         "summary": "A Python program I built that prints any part of a times table and keeps the answers.",
-        "fixStep": "keep-the-answers"
+        "fixStep": "keep-the-answers",
+        "art": {
+          "image": "/demo/ttm/onb-5-machine.webp"
+        }
       }
     }
   ],

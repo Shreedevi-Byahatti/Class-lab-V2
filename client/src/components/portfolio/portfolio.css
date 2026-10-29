@@ -206,3 +206,75 @@
 @keyframes pf-robo-cel { from { background-position-x: 0%; } to { background-position-x: 66.6667%; } }
 @keyframes pf-robo-idle { 0%, 91% { background-position-x: 0%; } 91.001%, 100% { background-position-x: 33.3333%; } }
 @keyframes pf-robo-bonk { 0%, 100% { translate: 0; } 25% { translate: -6% 0; } 75% { translate: 6% 0; } }
+
+/* Moving moments (every card has a picture and one; each pauses) */
+.pf-pause { padding: 2px 10px; }
+.pf-moment { margin: 0; display: grid; gap: 8px; }
+.pf-moment-cap { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; color: var(--text-muted); font-size: var(--fs-meta); }
+.pf-cover { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--r-tile); border: 1px solid var(--hairline); }
+.is-paused, .is-paused * { animation-play-state: paused !important; }
+
+/* game-run: the lesson's art, then the winning moment over it */
+.pf-scene { position: relative; overflow: hidden; aspect-ratio: 16 / 9; border-radius: var(--r-tile); border: 1px solid var(--hairline); box-shadow: var(--shadow-panel); }
+.pf-scene img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pf-scene-b { opacity: 0; animation: pf-scene-swap 6.4s ease-in-out infinite; }
+.pf-scene-ball { position: absolute; width: 5%; left: 47%; top: 76%; filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.45)); animation: pf-ball 6.4s ease-in infinite; }
+.pf-scene-arrow { position: absolute; width: 11%; left: 50%; top: 38%; filter: drop-shadow(0 0 4px var(--amber)); animation: pf-arrow 5.2s cubic-bezier(.3,.1,.4,1) infinite; }
+.pf-scene-burst {
+  position: absolute; left: 50%; top: 22%; translate: -50% 0; opacity: 0;
+  font-size: clamp(22px, 6vw, 46px); font-weight: 900; letter-spacing: 0.04em; color: var(--text-on-accent);
+  -webkit-text-stroke: 2px var(--text-display); paint-order: stroke fill;
+  animation: pf-burst 6.4s ease-out infinite;
+}
+.pf-scene--arrow .pf-scene-burst { left: 78%; top: 18%; animation-duration: 5.2s; animation-name: pf-burst-arrow; }
+@keyframes pf-ball {
+  0%, 8% { left: 47%; top: 76%; scale: 1; opacity: 1; rotate: 0deg; }
+  30% { left: 36%; top: 52%; scale: 0.62; rotate: -540deg; opacity: 1; }
+  44% { left: 36%; top: 54%; scale: 0.6; opacity: 1; }
+  52%, 100% { left: 36%; top: 54%; scale: 0.6; opacity: 0; }
+}
+@keyframes pf-burst { 0%, 30% { opacity: 0; scale: 0.4; } 36% { opacity: 1; scale: 1.15; } 46% { opacity: 1; scale: 1; } 54%, 100% { opacity: 0; scale: 1; } }
+@keyframes pf-scene-swap { 0%, 50% { opacity: 0; } 60%, 92% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes pf-arrow {
+  0%, 10% { left: 50%; top: 38%; opacity: 0; }
+  14% { opacity: 1; }
+  34% { left: 83%; top: 41%; opacity: 1; }
+  80% { left: 83%; top: 41%; opacity: 1; }
+  90%, 100% { left: 83%; top: 41%; opacity: 0; }
+}
+@keyframes pf-burst-arrow { 0%, 33% { opacity: 0; scale: 0.4; } 39% { opacity: 1; scale: 1.15; } 70% { opacity: 1; scale: 1; } 80%, 100% { opacity: 0; } }
+
+/* python-output: what it printed, printing */
+.pf-term code { white-space: pre-wrap; }
+.pf-term-cursor { animation: pf-blink 0.9s steps(1) infinite; color: var(--green); }
+@keyframes pf-blink { 50% { opacity: 0; } }
+
+/* comic: a reading tour of the 2x2 page (each panel, then the whole page) */
+.pf-comic-stage { width: 100%; max-width: 640px; overflow: hidden; border-radius: var(--r-tile); border: 1px solid var(--hairline); }
+.pf-comic-stage img { border: 0; border-radius: 0; max-width: none; animation: pf-comic-tour 14s ease-in-out infinite; }
+@keyframes pf-comic-tour {
+  0%, 8% { transform: scale(1); transform-origin: 50% 50%; }
+  12%, 24% { transform: scale(2); transform-origin: 0% 0%; }
+  28%, 40% { transform: scale(2); transform-origin: 100% 0%; }
+  44%, 56% { transform: scale(2); transform-origin: 0% 100%; }
+  60%, 72% { transform: scale(2); transform-origin: 100% 100%; }
+  78%, 100% { transform: scale(1); transform-origin: 50% 50%; }
+}
+
+/* sheet: the Grades 6-8 card, with its drawn helper bot; lines write in */
+.pf-sheet--card .pf-sheet-row { animation: pf-line-in 520ms ease-out both; }
+.pf-sheet-hero { display: flex; align-items: center; gap: 14px; padding: 14px; background: var(--tint-current); border-bottom: 1px solid var(--hairline); }
+.pf-sheet-hero-t { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.pf-sheet-hero-k { font-weight: 800; font-size: var(--fs-row-title); color: var(--text-display); }
+.pf-sheet-hero-v { font-size: var(--fs-meta); color: var(--text-muted); }
+.pf-bot { width: 64px; height: 64px; flex: none; }
+.pf-bot-head { fill: var(--purple); }
+.pf-bot-face { fill: var(--glass); }
+.pf-bot-eye { fill: var(--text-display); transform-box: fill-box; transform-origin: center; animation: pf-bot-blink 4s infinite; }
+.pf-bot-line { stroke: var(--purple); stroke-width: 3; fill: var(--purple); }
+.pf-bot-dot { fill: var(--pink); }
+.pf-bot-wave { fill: none; stroke: var(--pink); stroke-width: 2; transform-box: fill-box; transform-origin: center; animation: pf-bot-wave 2s ease-out infinite; }
+@keyframes pf-line-in { from { opacity: 0; translate: 0 6px; } to { opacity: 1; translate: 0 0; } }
+@keyframes pf-bot-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+@keyframes pf-bot-wave { from { opacity: 0.9; transform: scale(0.6); } to { opacity: 0; transform: scale(2.2); } }
+.pf-sheet-hero .pf-pause { margin-left: auto; }

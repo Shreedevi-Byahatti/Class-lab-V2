@@ -1,9 +1,12 @@
 // One renderer for a frozen piece, everywhere it appears: the child's site, the
 // teacher's review card, the parent view and the public wall (W10, SPEC §9.4).
-// Props only: no store, catalog or network imports. It never runs the child's
-// code; it draws the frozen data and nothing else.
+// Props only: no store, catalog or network imports. It draws the frozen data;
+// the only code it runs is a web-app's own files, in the locked frame
+// (webWall.ts). Every card has a picture and a moving moment (Suneet,
+// 2026-10-29), each with a pause control, and none shows anything the child
+// didn't do.
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { ComicPiece, FrozenPiece, MazeBoard, MazeReplay, MazeRunPiece, PythonOutputPiece, SheetPiece, WebAppPiece } from "@/lib/portfolio/types";
 import { wallDoc } from "@/lib/portfolio/webWall";
 import "./portfolio.css";
@@ -71,6 +74,9 @@ function MazeRun({ piece }: { piece: MazeRunPiece }) {
   const shownN = shown ? piece.levels.indexOf(shown) + 1 : 0;
   return (
     <>
+      {piece.kind === "game-run" && piece.art?.image && (
+        <GameMoment art={piece.art} won={final ? `${final.title} · won` : "Won"} />
+      )}
       {shown?.board && (
         <MazeBoardView
           key={shown.taskId}
@@ -192,6 +198,7 @@ function MazeBoardView({ board, replay, label }: { board: MazeBoard; replay: Maz
 
 function Comic({ piece, loadImage }: { piece: ComicPiece; loadImage?(ref: string): Promise<string> }) {
   const [src, setSrc] = useState<string | null>(null);
+  const [paused, setPaused] = useState(false);
   const [failed, setFailed] = useState(false);
   // Load once per image: callers pass a fresh loader closure on each render.
   const loader = useRef(loadImage);
@@ -220,18 +227,26 @@ function Comic({ piece, loadImage }: { piece: ComicPiece; loadImage?(ref: string
   return (
     <figure className="pf-comic">
       {src ? (
-        <img src={src} alt={piece.heroName ? `A comic page starring ${piece.heroName}` : "A four-panel comic page"} />
+        // A reading tour of the 2x2 page: each panel in turn, then the page.
+        <div className={`pf-comic-stage${paused ? " is-paused" : ""}`}>
+          <img src={src} alt={piece.heroName ? `A comic page starring ${piece.heroName}` : "A four-panel comic page"} />
+        </div>
       ) : (
         <div className="pf-comic-wait">{failed ? "The picture didn't load." : "Loading the picture…"}</div>
       )}
-      {piece.heroName && <figcaption className="pf-piece-sub">Starring {piece.heroName}</figcaption>}
+      <figcaption className="pf-moment-cap">
+        {piece.heroName && <span>Starring {piece.heroName}</span>}
+        {src && <Pause paused={paused} onToggle={() => setPaused((p) => !p)} />}
+      </figcaption>
     </figure>
   );
 }
 
 function PythonOutput({ piece }: { piece: PythonOutputPiece }) {
   return (
-    <div className="pf-code-pair">
+    <>
+      {piece.art?.image && <img className="pf-cover" src={piece.art.image} alt="" />}
+      <div className="pf-code-pair">
       <figure className="pf-code">
         <figcaption className="pf-sheet-k">My program</figcaption>
         <pre><code>{piece.code}</code></pre>
@@ -240,9 +255,79 @@ function PythonOutput({ piece }: { piece: PythonOutputPiece }) {
         <figcaption className="pf-sheet-k">
           What it printed{piece.passed === true ? " · it passed the check" : ""}
         </figcaption>
-        <pre><code>{piece.output || "(nothing printed)"}</code></pre>
+        <PrintingOutput text={piece.output} />
       </figure>
-    </div>
+      </div>
+    </>
+  );
+}
+
+/** What the program printed, printing again line by line: its real output,
+ *  never more. */
+function PrintingOutput({ text }: { text: string }) {
+  const lines = useMemo(() => (text ? text.replace(/\n$/, "").split("\n") : []), [text]);
+  const [n, setN] = useState(0);
+  const [paused, setPaused] = useState(false);
+  useEffect(() => {
+    if (paused || !lines.length) return;
+    const t = window.setTimeout(() => setN(n >= lines.length ? 0 : n + 1), n >= lines.length ? 2600 : n === 0 ? 700 : 420);
+    return () => window.clearTimeout(t);
+  }, [n, paused, lines.length]);
+  if (!lines.length) return <pre><code>(nothing printed)</code></pre>;
+  const shown = paused ? lines.length : n;
+  return (
+    <>
+      <pre className="pf-term" aria-label={text}>
+        <code aria-hidden>
+          {lines.slice(0, shown).join("\n")}
+          {shown < lines.length && <span className="pf-term-cursor">▌</span>}
+        </code>
+      </pre>
+      <Pause paused={paused} onToggle={() => setPaused((p) => !p)} label="the printing" />
+    </>
+  );
+}
+
+/** One pause control for every moving card (WCAG 2.2.2). */
+function Pause({ paused, onToggle, label = "the animation" }: { paused: boolean; onToggle(): void; label?: string }) {
+  return (
+    <button type="button" className="pf-toggle pf-pause" aria-pressed={paused} aria-label={`${paused ? "Play" : "Pause"} ${label}`} onClick={onToggle}>
+      {paused ? "▶ Play" : "❚❚ Pause"}
+    </button>
+  );
+}
+
+/** A game card: the lesson's own art, and the winning moment played over it
+ *  (the child won the last round to finish the lesson). Not a shot-by-shot
+ *  replay: the shootout and archery stages don't save shots (Suneet,
+ *  2026-10-29: the win moment now). */
+function GameMoment({ art, won }: { art: NonNullable<MazeRunPiece["art"]>; won: string }) {
+  const [paused, setPaused] = useState(false);
+  const motion = art.motion ?? "goal";
+  return (
+    <figure className="pf-moment">
+      <div className={`pf-scene pf-scene--${motion}${art.moment ? " has-moment" : ""}${paused ? " is-paused" : ""}`} role="img" aria-label={won}>
+        <img className="pf-scene-a" src={art.image!} alt="" />
+        {art.moment && <img className="pf-scene-b" src={art.moment} alt="" />}
+        {motion === "goal" ? (
+          <svg className="pf-scene-ball" viewBox="0 0 20 20" aria-hidden>
+            <circle cx="10" cy="10" r="9" fill="white" stroke="black" strokeWidth="1" />
+            <path d="M10 5 L13.8 7.8 L12.4 12.2 L7.6 12.2 L6.2 7.8 Z" fill="black" />
+          </svg>
+        ) : (
+          <svg className="pf-scene-arrow" viewBox="0 0 60 12" aria-hidden>
+            <line x1="2" y1="6" x2="50" y2="6" style={{ stroke: "var(--amber)" }} strokeWidth="2.5" strokeLinecap="round" />
+            <path d="M50 1 L59 6 L50 11 Z" style={{ fill: "var(--amber)" }} />
+            <path d="M2 6 L8 1 M2 6 L8 11" style={{ stroke: "var(--pink)" }} strokeWidth="2" />
+          </svg>
+        )}
+        <span className="pf-scene-burst" aria-hidden>{motion === "goal" ? "GOAL!" : "BULLSEYE!"}</span>
+      </div>
+      <figcaption className="pf-moment-cap">
+        <span>{won}</span>
+        <Pause paused={paused} onToggle={() => setPaused((p) => !p)} />
+      </figcaption>
+    </figure>
   );
 }
 
@@ -253,8 +338,30 @@ function WebApp({ piece }: { piece: WebAppPiece }) {
   const [stopped, setStopped] = useState(false);
   const [code, setCode] = useState(false);
   const [mount, setMount] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [seen, setSeen] = useState(false);
   const loads = useRef(0);
-  const doc = useMemo(() => wallDoc(piece.files, run), [piece.files, run]);
+  const box = useRef<HTMLDivElement>(null);
+  // The short demo: the child's own app, typing and adding tasks by itself,
+  // only while the card is on screen (and not paused, not being tried).
+  const demo = !run && !paused && !stopped && seen;
+  useEffect(() => {
+    const el = box.current;
+    if (!el || typeof IntersectionObserver === "undefined") { setSeen(true); return; }
+    const io = new IntersectionObserver(([e]) => setSeen(e.isIntersecting), { threshold: 0.3 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  useEffect(() => {
+    if (!demo) return;
+    const t = window.setInterval(() => { loads.current = 0; setMount((m) => m + 1); }, 9000);
+    return () => window.clearInterval(t);
+  }, [demo]);
+  const doc = useMemo(() => wallDoc(piece.files, run || demo, { demo }), [piece.files, run, demo]);
+  // A new frame (mode change or remount) starts its own load count, so its
+  // first load is never taken for the app leaving the frame.
+  const frameKey = `${mount}:${run ? "run" : demo ? "demo" : "still"}`;
+  useLayoutEffect(() => { loads.current = 0; }, [frameKey]);
   const restart = (next: boolean) => {
     loads.current = 0;
     setStopped(false);
@@ -263,11 +370,11 @@ function WebApp({ piece }: { piece: WebAppPiece }) {
   };
   return (
     <div className="pf-app">
-      <div className="pf-app-phone">
+      <div className="pf-app-phone" ref={box}>
         <iframe
-          key={mount}
-          title={run ? `${piece.title}, running` : `${piece.title}, a still picture`}
-          sandbox={run ? "allow-scripts allow-forms" : ""}
+          key={frameKey}
+          title={run ? `${piece.title}, running` : demo ? `${piece.title}, playing a short demo` : `${piece.title}, a still picture`}
+          sandbox={run || demo ? "allow-scripts allow-forms" : ""}
           referrerPolicy="no-referrer"
           srcDoc={doc}
           tabIndex={run ? 0 : -1}
@@ -286,10 +393,15 @@ function WebApp({ piece }: { piece: WebAppPiece }) {
       <div className="pf-app-side">
         {stopped && <p className="pf-banner" role="status">This app tried to open another page, so it was stopped.</p>}
         <p className="pf-piece-sub">
-          {run ? "It's running. Anything you type stays on this screen and is gone when you leave." : "A still picture of the app. Tap Try it to use it."}
+          {run
+            ? "It's running. Anything you type stays on this screen and is gone when you leave."
+            : demo
+              ? "The app is showing what it does. Tap Try it to use it yourself."
+              : "A still picture of the app. Tap Try it to use it."}
         </p>
         <div className="pf-actions" style={{ justifyContent: "flex-start" }}>
           <button type="button" className="pf-toggle" aria-pressed={run} onClick={() => restart(!run)}>{run ? "Stop" : "Try it"}</button>
+          {!run && <Pause paused={paused} onToggle={() => { setPaused((p) => !p); loads.current = 0; setMount((m) => m + 1); }} label="the demo" />}
           <button type="button" className="pf-toggle" aria-pressed={code} onClick={() => setCode((c) => !c)}>{code ? "Hide the code" : "See the code"}</button>
         </div>
         {code && piece.files.map((f) => (
@@ -307,9 +419,22 @@ function Sheet({
   piece, audience, hiddenFields, onToggleHide,
 }: { piece: SheetPiece; audience: PieceAudience; hiddenFields: readonly string[]; onToggleHide?(label: string): void }) {
   const toggles = audience === "teacher" && !!onToggleHide;
+  const [paused, setPaused] = useState(false);
+  // The card's headline: the child's first line every audience may see.
+  const lead = piece.fields.find((f) => !f.hidden && !hiddenFields.includes(f.label));
   return (
-    <div className="pf-sheet">
-      {piece.fields.map((f) => {
+    <div className={`pf-sheet pf-sheet--card${paused ? " is-paused" : ""}`}>
+      <div className="pf-sheet-hero">
+        <HelperBot />
+        {lead && (
+          <div className="pf-sheet-hero-t">
+            <span className="pf-sheet-hero-k">{lead.value}</span>
+            <span className="pf-sheet-hero-v">{lead.label}</span>
+          </div>
+        )}
+        <Pause paused={paused} onToggle={() => setPaused((p) => !p)} />
+      </div>
+      {piece.fields.map((f, i) => {
         const byRule = f.hidden === "rule";
         const byTeacher = f.hidden === "teacher" || hiddenFields.includes(f.label);
         let value: React.ReactNode = f.value;
@@ -330,7 +455,7 @@ function Sheet({
           );
         }
         return (
-          <div className={`pf-sheet-row${toggles ? " has-action" : ""}`} key={f.label}>
+          <div className={`pf-sheet-row${toggles ? " has-action" : ""}`} key={f.label} style={{ animationDelay: `${300 + i * 260}ms` }}>
             <span className="pf-sheet-k">{f.label}</span>
             <span className={cls}>{value}</span>
             {toggles && (
@@ -346,6 +471,23 @@ function Sheet({
         );
       })}
     </div>
+  );
+}
+
+/** The card's picture for the Grades 6-8 sheets (their lessons have no art):
+ *  a helper bot, drawn here, blinking with its signal pulsing. */
+function HelperBot() {
+  return (
+    <svg className="pf-bot" viewBox="0 0 64 64" aria-hidden>
+      <circle className="pf-bot-wave" cx="32" cy="9" r="6" />
+      <line x1="32" y1="9" x2="32" y2="18" className="pf-bot-line" />
+      <circle cx="32" cy="9" r="3" className="pf-bot-dot" />
+      <rect x="12" y="18" width="40" height="32" rx="10" className="pf-bot-head" />
+      <rect x="18" y="26" width="28" height="14" rx="7" className="pf-bot-face" />
+      <circle cx="26" cy="33" r="3" className="pf-bot-eye" />
+      <circle cx="38" cy="33" r="3" className="pf-bot-eye" />
+      <rect x="22" y="52" width="20" height="6" rx="3" className="pf-bot-line" />
+    </svg>
   );
 }
 

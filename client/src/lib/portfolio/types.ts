@@ -34,6 +34,18 @@ export interface PortfolioMarker {
   fixStep: string;
   /** Kind-specific: which saved output holds the piece. */
   source?: { output?: string };
+  /** The card's picture and its moving moment, from the lesson's own art
+   *  (paths under client/public). Kinds with their own picture (maze board,
+   *  comic page, app still, sheet card) need none. */
+  art?: PieceArt;
+}
+
+/** `motion`: what plays over `image` on a game card: "goal" (a ball into the
+ *  net, then `moment`, e.g. the trophy) or "arrow" (an arrow into the target). */
+export interface PieceArt {
+  image?: string;
+  moment?: string;
+  motion?: "goal" | "arrow";
 }
 
 export type StudentType = "demo" | "paid";
@@ -56,6 +68,8 @@ export interface WallOffer {
 interface FrozenBase {
   v: 1;
   projectId: string;
+  /** The marker's art, copied at freeze (same-origin paths only). */
+  art?: { image: string | null; moment: string | null; motion: "goal" | "arrow" | null };
   /** The lesson's title, copied at freeze. */
   lessonTitle: string;
   /** The piece's name (PortfolioMarker.title), copied at freeze. */

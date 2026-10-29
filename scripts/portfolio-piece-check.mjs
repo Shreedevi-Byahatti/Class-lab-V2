@@ -7,7 +7,7 @@
 //   node scripts/portfolio-piece-check.mjs
 //
 // Errors fail the run; warnings are printed and pass.
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -15,7 +15,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const PIECE_KINDS = ["hatch-exhibit", "sheet", "maze-run", "game-run", "python-output", "comic", "web-app", "doodle-exhibit"];
 const ROLES = ["capstone", "demo"];
 const EMOJI = /\p{Extended_Pictographic}/u;
-const KEYS = new Set(["role", "piece", "title", "summary", "fixStep", "source"]);
+const KEYS = new Set(["role", "piece", "title", "summary", "fixStep", "source", "art"]);
+const ART_KEYS = new Set(["image", "moment", "motion"]);
 
 /** @param {{ projects: Record<string, any>, catalog: any }} data */
 export function checkPortfolioPieces({ projects, catalog }) {
@@ -44,6 +45,20 @@ export function checkPortfolioPieces({ projects, catalog }) {
     if (!taskIds.has(m.fixStep)) errors.push(`${at}.fixStep: "${m.fixStep}" is not a task id in this lesson`);
     if (m.source !== undefined && (typeof m.source !== "object" || (m.source.output !== undefined && typeof m.source.output !== "string"))) {
       errors.push(`${at}.source: must be { output?: string }`);
+    }
+
+    if (m.art !== undefined) {
+      if (!m.art || typeof m.art !== "object" || Array.isArray(m.art)) errors.push(`${at}.art: must be an object`);
+      else {
+        for (const k of Object.keys(m.art)) if (!ART_KEYS.has(k)) errors.push(`${at}.art: unknown key "${k}"`);
+        for (const k of ["image", "moment"]) {
+          const v = m.art[k];
+          if (v === undefined) continue;
+          if (typeof v !== "string" || !/^\/[\w./-]+\.(png|webp|jpe?g|svg)$/i.test(v)) errors.push(`${at}.art.${k}: a path like /folder/file.webp`);
+          else if (!existsSync(join(ROOT, "client/public", v))) errors.push(`${at}.art.${k}: ${v} is not in client/public`);
+        }
+        if (m.art.motion !== undefined && !["goal", "arrow"].includes(m.art.motion)) errors.push(`${at}.art.motion: "goal" or "arrow"`);
+      }
     }
 
     const lesson = lessonById.get(id);

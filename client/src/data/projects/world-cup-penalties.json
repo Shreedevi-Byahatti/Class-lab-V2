@@ -31,7 +31,12 @@
     "piece": "game-run",
     "title": "My World Cup Shootout",
     "summary": "Block programs I built to aim, set power and read the keeper, all the way to the final.",
-    "fixStep": "the-decider"
+    "fixStep": "the-decider",
+    "art": {
+      "image": "/tiny/football/the-decider.webp",
+      "moment": "/tiny/football/gold-trophy.webp",
+      "motion": "goal"
+    }
   },
   "tasks": [
     {

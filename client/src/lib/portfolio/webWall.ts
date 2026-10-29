@@ -13,7 +13,7 @@
 //      reload, and a form send nothing stopped does not reload the frame.
 //   4. WebAppView treats any second `load` as an escape and stops the app.
 
-import { assembleDoc, type WebFile } from "../webPreview";
+import { appendBodyScript, assembleDoc, type WebFile } from "../webPreview";
 
 export const WALL_CSP =
   "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; " +
@@ -34,11 +34,29 @@ const WALL_SHIM = `<script>(function(){
   window.addEventListener("submit",function(e){ if(!e.defaultPrevented) e.preventDefault(); });
 })();</script>`;
 
+/** The card's short demo, after the child's own script: it types a few tasks
+ *  into the app's first text box and sends its form, then taps the first item,
+ *  so the child's real code does the adding (and crossing off, if it does).
+ *  An app without a text box in a form just runs; nothing is faked. */
+export const DEMO_DRIVER = `(function(){
+  var box=document.querySelector("form input:not([type]), form input[type=text]");
+  if(!box||!box.form) return;
+  var form=box.form, words=["Read chapter 3","Pack my school bag"], i=0;
+  function type(t,done){ var k=0; (function next(){ box.value=t.slice(0,++k); box.dispatchEvent(new Event("input",{bubbles:true}));
+    if(k<t.length) setTimeout(next,85); else setTimeout(done,380); })(); }
+  function step(){
+    if(i>=words.length){ setTimeout(function(){ var li=document.querySelector("li"); if(li) li.click(); },700); return; }
+    type(words[i++],function(){ if(form.requestSubmit) form.requestSubmit(); else form.dispatchEvent(new Event("submit",{bubbles:true,cancelable:true})); setTimeout(step,650); });
+  }
+  setTimeout(step,700);
+})();`;
+
 /** One document for the wall's frame. `run: false` is the still: every script
- *  removed (the frame also gets no allow-scripts). */
-export function wallDoc(files: WebFile[], run: boolean): string {
+ *  removed (the frame also gets no allow-scripts). `demo` adds DEMO_DRIVER. */
+export function wallDoc(files: WebFile[], run: boolean, opts?: { demo?: boolean }): string {
   let doc = assembleDoc(files, { shim: false }).replace(/^\s*<!doctype[^>]*>/i, "");
   if (!run) doc = doc.replace(/<script\b[\s\S]*?<\/script\s*>/gi, "").replace(/<script\b[\s\S]*$/i, "");
+  else if (opts?.demo) doc = appendBodyScript(doc, DEMO_DRIVER);
   // Before the child's own <html>/<head>: the parser puts these in the head
   // it creates, so the policy is in force before any of the child's markup.
   return (

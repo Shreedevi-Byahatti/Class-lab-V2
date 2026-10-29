@@ -39,9 +39,12 @@ const base = (lesson: LessonForFreeze, marker: PortfolioMarker, completed: reado
       if (t && !concepts.some((x) => x.id === c)) concepts.push({ id: c, title: t });
     }
   }
+  const path = (v: unknown) => (typeof v === "string" && /^\/[\w./-]+\.(png|webp|jpe?g|svg)$/i.test(v) ? v : null);
+  const a = marker.art;
   return {
     v: 1 as const,
     projectId: lesson.id,
+    ...(a ? { art: { image: path(a.image), moment: path(a.moment), motion: a.motion === "goal" || a.motion === "arrow" ? a.motion : null } } : {}),
     lessonTitle: stripPictographs(lesson.title),
     title: marker.title,
     frozenAt: now,

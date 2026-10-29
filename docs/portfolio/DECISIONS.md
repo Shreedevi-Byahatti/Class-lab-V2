@@ -344,3 +344,22 @@ A script copies the pure engine and an extract of the marked lessons into `api/`
 with strict `.js` imports. A `--check` in `validate:lessons` fails when the copy
 drifts. The api stays self-contained, and the existing ESM guard covers it. Parked
 with P-26.
+
+### P-28 · Decided · Every wall piece has a picture and a moving moment
+Suneet, 2026-10-29: a text-only card is not acceptable. Every card shows a picture, and
+a moving moment drawn from the child's own work, each with a pause control (WCAG 2.2.2):
+
+| Kind | Picture | Moving moment |
+|---|---|---|
+| maze-run (Robo, Tiny) | the level's real board, sprites and art | the robot runs the child's **saved program** on it, replayed by MazeStage's own rules at freeze; Watch any level; no saved program means the board still, never a guessed path |
+| game-run (World Cup, archery) | the lesson's art (`portfolio.art`) | the win moment: a ball into the net, then the trophy, or an arrow into the target. **Not a shot replay:** the stages don't save shots (Suneet chose this for now) |
+| python-output | the lesson's art | what the program really printed, printing line by line |
+| comic | the comic page | a reading tour: each panel of the 2x2 page, then the page |
+| web-app | the app in a phone | a short demo **of the child's own app** (typed tasks added by their code), only while on screen, in the locked frame; Pause gives the still |
+| sheet (Grades 6-8 capstones; no lesson art exists) | a drawn helper-bot card, headed by the child's first visible line | the lines write in; the bot blinks and its signal pulses |
+
+The planner demo runs the child's code without a tap. The locked frame still holds
+(no network, no leaving the frame, nothing kept), and the browser test proves a tampered
+app is stopped during its own demo. The endless-loop residual now applies on view, not
+only on tap.
+

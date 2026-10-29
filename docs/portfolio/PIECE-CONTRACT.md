@@ -107,6 +107,17 @@ The planner piece is the child's own code, frozen by the server (P-25):
   The teacher and the parent both ran it before approving, and it runs only on
   a tap.
 
+**Every card has a picture and a moving moment (P-28).** A lesson whose piece
+needs the lesson's own art (game-run, python-output) names it in its marker:
+
+```json
+"art": { "image": "/tiny/football/the-decider.webp", "moment": "/tiny/football/gold-trophy.webp", "motion": "goal" }
+```
+
+`image` and `moment` are paths under `client/public`. `motion` is `goal` or
+`arrow`, for game-run only. `portfolio-piece-check.mjs` checks the keys, and
+checks that each file exists.
+
 ## 4. What a lesson must have to be a good portfolio piece
 
 For a new capstone or a demo, the content author makes sure:

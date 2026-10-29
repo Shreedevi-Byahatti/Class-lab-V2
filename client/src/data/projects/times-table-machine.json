@@ -43,7 +43,10 @@
     "piece": "python-output",
     "title": "My Times-Table Machine",
     "summary": "A Python program I built that prints any part of a times table and keeps the answers.",
-    "fixStep": "keep-the-answers"
+    "fixStep": "keep-the-answers",
+    "art": {
+      "image": "/demo/ttm/onb-5-machine.webp"
+    }
   },
   "tasks": [
     {

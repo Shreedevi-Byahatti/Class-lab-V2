@@ -1475,3 +1475,41 @@ data**, so run them before the showcase, never during it.
 - typecheck and build pass.
 - Meera's paid path clicked end to end; the public and piece pages at 390px; all
   four showcase stories rendered. 0 page errors, 0 failed API calls.
+
+### Portfolio session: every card has a picture and a moving moment (2026-10-29)
+
+**Suneet's direction:** a text-only card is not acceptable. Every wall piece has
+a picture and a working animation. Recorded as DECISIONS P-28, which has the
+per-kind table. Built in portfolio's files only: `PieceView.tsx`,
+`portfolio.css`, `lib/portfolio/*` and the lesson markers.
+
+- **Robo and Tiny:** the level's real board, and the robot running the child's
+  saved program on it (`mazeReplay.ts`, MazeStage's own rules: bump,
+  `crashOnWall`, `runToEnd`, parts, jump). Each level has a Watch button. Every
+  lesson solution reaches its target in the replay (`mazeReplay.test.ts`).
+- **World Cup and archery:** the lesson art plus the win moment (Suneet's
+  choice; it is not a shot replay). The art lives in each lesson's
+  `portfolio.art`.
+- **Times-table:** the machine art, and the real output printing line by line.
+- **Comic:** a panel-by-panel reading tour of the page.
+- **Planner:** a short demo of the child's own app while it is on screen, in the
+  locked frame.
+- **Agent Card and Ship Day:** a drawn bot card, headed by the child's first
+  visible line; the lines write in.
+
+**Fixed:**
+- The planner's escape guard took the demo's first load for an escape. The
+  load count now resets for each new frame.
+- The showcase fixtures now really solve each Robo level, and every loop
+  fixture carries its count.
+
+**Verified:**
+- `test:client` 423/423.
+- `portfolio-demo-flow` 61/61, `-ui` 29/29, `-webapp` 16/16 (incl. the tampered
+  app stopped during its own demo).
+- `validate:lessons` reports 63 valid; typecheck, demo tsc and build pass.
+- Every kind was captured at two moments in the browser, with 0 errors:
+  `docs/portfolio/design/local-demo/moment-*.webp`.
+
+**For layout's recheck (item 2 and the walkthrough):** the cards now move, so
+please spot-check them in dark and vibe. Every one pauses.
