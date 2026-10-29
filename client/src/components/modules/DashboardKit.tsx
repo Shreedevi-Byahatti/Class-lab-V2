@@ -9,6 +9,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { Link } from "react-router-dom";
 import type { LessonState, ModuleState } from "@/lib/modules";
+import { PLACEHOLDER_GLYPH, placeholderLabel } from "@/lib/lessonArt";
 // main.tsx imports the tokens once for the app. Importing them here as well
 // keeps any entry that renders the kit WITHOUT main.tsx themed (the preview
 // harnesses, the public shell). Vite emits a CSS module once however often it
@@ -126,5 +127,29 @@ export function LockIcon() {
       <rect x="3" y="7" width="10" height="7" rx="1.8" />
       <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" />
     </svg>
+  );
+}
+
+/**
+ * Art with no picture (QA3-02): a designed placeholder, never an empty box.
+ * The tile is the curriculum tint (`--track-color`, set by the page from
+ * lib/lessonArt `tintOf`) mixed with the page ground, a stroked code-bracket
+ * glyph in a soft ring, and the lesson number when the art belongs to a
+ * lesson. Decorative (aria-hidden): the row or band already says the title.
+ * `fill` lays it over a positioned parent (the home band's art column).
+ */
+export function ArtTile({ lessonN, size = "sm", fill }: { lessonN?: number | null; size?: "sm" | "lg"; fill?: boolean }) {
+  const label = placeholderLabel(lessonN);
+  return (
+    <span className={`sd-arttile ${size}${fill ? " fill" : ""}`} aria-hidden>
+      <span className="ring">
+        <svg viewBox={PLACEHOLDER_GLYPH.viewBox} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          {PLACEHOLDER_GLYPH.paths.map((d) => (
+            <path key={d} d={d} />
+          ))}
+        </svg>
+      </span>
+      {label && <span className="n">{size === "sm" ? lessonN : label}</span>}
+    </span>
   );
 }

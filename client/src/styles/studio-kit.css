@@ -79,3 +79,35 @@
 
 /* ── Lock glyph ─────────────────────────────────────────────────────── */
 .sd-lock { width: 14px; height: 14px; flex: none; }
+
+/* ── Art placeholder (QA3-02) ───────────────────────────────────────── */
+/* ArtTile in DashboardKit.tsx: art with no picture. The curriculum tint
+ * (--track-color, lib/lessonArt tintOf) mixed with the page ground, the same
+ * mix as --sd-art-fallback, plus a glyph and the lesson number. It also
+ * renders on the module page, which is not .sd-root, so it reads the --sd-*
+ * theme deltas (scoped by [data-theme]) and the palette, never a role token
+ * that only .sd-root defines. No literal colour. */
+.sd-arttile {
+  --sd-art-c: var(--track-color, var(--ctp-mauve));
+  position: relative; display: grid; place-items: center; width: 100%; height: 100%; overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 18% 12%, color-mix(in srgb, var(--sd-art-c) 30%, transparent), transparent 70%),
+    radial-gradient(80% 70% at 100% 100%, color-mix(in srgb, var(--sd-art-c) 16%, transparent), transparent 70%),
+    color-mix(in srgb, var(--sd-art-c) 20%, var(--ctp-base));
+  color: color-mix(in srgb, var(--sd-art-c), var(--ctp-text) 30%);
+}
+.sd-arttile.fill { position: absolute; inset: 0; }
+.sd-arttile .ring {
+  display: grid; place-items: center; width: 28px; aspect-ratio: 1; border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--sd-art-c) 55%, transparent);
+  background: color-mix(in srgb, var(--ctp-base) 55%, transparent);
+}
+.sd-arttile .ring svg { width: 58%; height: 58%; }
+.sd-arttile.lg .ring { width: 72px; border-width: 2px; }
+.sd-arttile .n {
+  position: absolute; left: 6px; bottom: 5px; padding: 1px 6px; border-radius: 999px;
+  font-size: 11px; font-weight: 900; line-height: 1.3; font-variant-numeric: tabular-nums;
+  background: color-mix(in srgb, var(--ctp-base) 78%, transparent);
+  color: var(--sd-text-strong, var(--ctp-text));
+}
+.sd-arttile.lg .n { left: 14px; bottom: 14px; padding: 3px 10px; font-size: 12.5px; letter-spacing: 0.02em; }

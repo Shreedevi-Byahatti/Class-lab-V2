@@ -26,18 +26,11 @@ import { moduleView, pad2, studentScope, type LessonRowView, type ModuleView, ty
 import { finalLessonOf, getModuleManifest } from "@/lib/moduleData";
 import { portfolioEnabled } from "@/lib/portfolio/enabled";
 import { cardState, homeCta, homeTotals, plural, type CardState, type HomeCta } from "@/lib/studentHome";
-import { tileFor } from "@/lib/lessonArt";
+import { tileFor, tintOf } from "@/lib/lessonArt";
 import { trackOfModule } from "@/data/tracks";
-import { Bar, Btn, NumBadge, Pill, type State } from "@/components/modules/DashboardKit";
+import { ArtTile, Bar, Btn, NumBadge, Pill, type State } from "@/components/modules/DashboardKit";
 import "./studioDashboard.css";
 import "./studentHome.css";
-
-/** Curriculum tint for an art block with no picture (every Grades 6-8 lesson). */
-const CURRICULUM_TINT: Record<string, string> = {
-  "coding-g1-2-paid": "var(--ctp-green)",
-  "coding-g3-5-paid": "var(--ctp-mauve)",
-  "coding-g6-8-paid": "var(--ctp-blue)",
-};
 
 /** Every word this page says to a child, by voice. One map (SPEC §3.1). */
 const COPY = {
@@ -123,7 +116,8 @@ export function StudentHomePage() {
   const offline = infoStatus === "offline" || progress.status === "offline";
   const refreshAll = () => Promise.all([refreshInfo(), progress.refresh()]).then(() => undefined);
   const curriculum = scope.curriculumId ? getCurriculum(scope.curriculumId) : undefined;
-  const tint = (scope.curriculumId && CURRICULUM_TINT[scope.curriculumId]) || "var(--ctp-mauve)";
+  // Curriculum tint for art with no picture (lib/lessonArt, shared with the module page).
+  const tint = tintOf(scope.curriculumId);
   const featured = cta ? cards.find((c) => c.moduleId === cta.moduleId) : undefined;
   const backdrop = featured ? trackOfModule(featured.moduleId)?.backdrop : undefined;
 
@@ -246,7 +240,9 @@ function FeaturedBand({
       className={`sd-band sh-band${cta.kind === "start" ? " is-next" : cta.kind === "replay" ? " is-next is-rest" : ""}`}
       aria-label="Your module"
     >
-      <div className={`sd-band-art${thumb ? "" : " sh-art-block"}`} style={thumb ? { backgroundImage: `url(${tileFor(thumb)})` } : undefined}>
+      <div className="sd-band-art" style={thumb ? { backgroundImage: `url(${tileFor(thumb)})` } : undefined}>
+        {/* No picture (every Grades 6-8 lesson today): the designed placeholder, QA3-02. */}
+        {!thumb && <ArtTile fill size="lg" lessonN={lesson?.n ?? null} />}
         {active && pill && (
           <Pill state={cta.kind === "continue" ? "inprogress" : "next"}>
             {cta.kind === "continue" ? COPY.card.inprogress : COPY.card.next}

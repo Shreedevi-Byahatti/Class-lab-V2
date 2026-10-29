@@ -28,12 +28,10 @@
 .sh-empty { margin-top: 22px; display: grid; justify-items: start; gap: 14px; padding: 26px 28px; }
 .sh-empty p { margin: 0; font-size: var(--fs-card-title); font-weight: 800; color: var(--text-display); }
 
-/* Band art with no picture (every Grades 6-8 lesson): a curriculum-tinted
- * block, never a flat grey. --sd-art-fallback is WP1's token. */
-.sh-band .sd-band-art.sh-art-block {
-  background-color: var(--sd-art-fallback, color-mix(in srgb, var(--track-color, var(--ctp-mauve)) 22%, var(--ctp-base)));
-  background-image: radial-gradient(120% 90% at 20% 15%, color-mix(in srgb, var(--track-color, var(--ctp-mauve)) 30%, transparent), transparent 70%);
-}
+/* Band art with no picture (every Grades 6-8 lesson): DashboardKit's ArtTile
+ * (studio-kit.css .sd-arttile) fills the art column, tinted by --track-color
+ * from the root above. The state pill stays on top of it. */
+.sh-band .sd-band-art > .sd-pill { z-index: 1; }
 /* "Done for now": nothing new waits, so the band carries no state colour. */
 .sd-band.sh-band.is-rest { border-color: var(--hairline); }
 

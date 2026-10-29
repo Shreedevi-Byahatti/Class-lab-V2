@@ -27,7 +27,7 @@
  * from hooks/useStudentInfo. The manifest's `subtitle` and `emoji` are never
  * rendered: every subtitle ends in an emoji and two say "classes".
  */
-import { useMemo, type ReactNode } from "react";
+import { useMemo, type CSSProperties, type ReactNode } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { getCurriculum, getLesson, getModule } from "@/lib/catalog";
 import { isStudentSession } from "@/lib/studentSession";
@@ -47,17 +47,10 @@ import {
 } from "@/lib/modules";
 import { finalLessonOf, getModuleManifest } from "@/lib/moduleData";
 import { portfolioEnabled } from "@/lib/portfolio/enabled";
-import { tileFor } from "@/lib/lessonArt";
+import { tileFor, tintOf } from "@/lib/lessonArt";
 import { trackOfModule } from "@/data/tracks";
-import { stateLabel } from "@/components/modules/DashboardKit";
+import { ArtTile, stateLabel } from "@/components/modules/DashboardKit";
 import "./modulePage.css";
-
-/** Curriculum tint for a lesson or module with no art (every Grades 6-8 lesson today). */
-const TINT: Record<string, string> = {
-  "coding-g1-2-paid": "green",
-  "coding-g3-5-paid": "blue",
-  "coding-g6-8-paid": "mauve",
-};
 
 type Audience = "student" | "teacher";
 
@@ -94,7 +87,8 @@ export function ModulePage() {
   const voice: Voice = scope?.voice ?? "middle";
   const catalogModule = getModule(moduleId);
   const curriculumId = catalogModule?.curriculum ?? null;
-  const tint = (curriculumId && TINT[curriculumId]) || "mauve";
+  // Curriculum tint for art with no picture (lib/lessonArt, shared with /home).
+  const tint = tintOf(curriculumId);
   const track = trackOfModule(moduleId);
   const overlay = track?.modules.find((m) => m.moduleId === moduleId);
   const band = track?.gradeBand ?? catalogModule?.gradeBand ?? manifest.ageBand;
@@ -112,7 +106,7 @@ export function ModulePage() {
   const classes = audience === "teacher" && overlay ? classesLabel(overlay) : null;
 
   return (
-    <div className="mp-root" data-voice={voice} data-tint={tint}>
+    <div className="mp-root" data-voice={voice} style={{ "--track-color": tint } as CSSProperties}>
       <div className="mp-wrap">
         {/* Both go back to "Projects": the child's is /home, the teacher's
          *  /projects (no teacher /modules page yet, R1). */}
@@ -137,7 +131,7 @@ export function ModulePage() {
         )}
 
         <section className={`mp-hero${audience === "teacher" ? " is-teacher" : ""}`} aria-label={manifest.title}>
-          <Art className="mp-hero-art" src={heroArt} />
+          <Art className="mp-hero-art" src={heroArt} size="lg" />
           <div className="mp-hero-body">
             <div className="mp-eyebrow">{eyebrow}</div>
             <h1>{manifest.title}</h1>
@@ -195,11 +189,12 @@ function lessonCountLabel(view: ModuleView): string {
   return `${base} + ${extra} coming`;
 }
 
-/** Lesson or module art; no art is a curriculum-tinted block, never a grey box. */
-function Art({ className, src }: { className: string; src: string | null }) {
+/** Lesson or module art. No art is the designed placeholder (QA3-02): the
+ *  curriculum tint, a glyph and, for a lesson, its number. Never a grey box. */
+function Art({ className, src, lessonN, size }: { className: string; src: string | null; lessonN?: number; size?: "sm" | "lg" }) {
   return (
     <div className={`${className}${src ? "" : " is-empty"}`} aria-hidden>
-      {src && <img src={src} alt="" loading="lazy" decoding="async" />}
+      {src ? <img src={src} alt="" loading="lazy" decoding="async" /> : <ArtTile lessonN={lessonN} size={size} />}
     </div>
   );
 }
@@ -294,7 +289,7 @@ function LessonRow({ l, audience }: { l: LessonRowView; audience: Audience }) {
       <span className={`mp-num is-${l.current ? "pick" : l.state}`} aria-hidden>
         {l.n}
       </span>
-      <Art className="mp-row-thumb" src={l.thumbnail ? tileFor(l.thumbnail) : null} />
+      <Art className="mp-row-thumb" src={l.thumbnail ? tileFor(l.thumbnail) : null} lessonN={l.n} />
       <div className="mp-row-body">
         <div className="mp-row-title">
           <span>{l.title}</span>
