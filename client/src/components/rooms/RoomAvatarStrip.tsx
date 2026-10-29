@@ -156,6 +156,7 @@ export function RoomAvatarStrip() {
           <PeekPanel
             roomId={roomId}
             studentId={peekStudentId}
+            projectId={roomProjectId ?? undefined}
             onClose={() => setPeekStudentId(null)}
           />
         </Suspense>
