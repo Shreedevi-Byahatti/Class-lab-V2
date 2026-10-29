@@ -369,12 +369,17 @@ const LAB_WORDS: Record<string, { title: string; lines?: (d: Record<string, unkn
   "style-audit-note": { title: "Style audit note", lines: (d) => [str(d.note) ? `“${d.note}”` : ""] },
   "dashboard-fix": { title: "Fixed the dashboard", lines: (d) => [str(d.conclusion) ? `“${d.conclusion}”` : ""] },
   // L7-L9
+  // Each row: the drawing, what the CHILD said it really is, what HATCH answered,
+  // and the child's verdict on that answer. Said apart, so Hatch's answers never
+  // read as the child's labels (G1-5 verify: "Fins → Rocket" looked like theirs).
   "ghost-tray": { title: "Checked six drawings on Lab Hatch", lines: (d) => {
-    const rows = Array.isArray(d.rows) ? (d.rows as { kind?: string; answer?: string | null; judgment?: string }[]) : [];
+    const rows = Array.isArray(d.rows) ? (d.rows as { kind?: string; read?: string | null; answer?: string | null; judgment?: string }[]) : [];
+    const verdict = (j?: string) => (j === "matches" ? "matches" : j === "different" ? "different" : j === "unclear" ? "can't tell" : "not judged");
     const wrong = rows.filter((r) => r.judgment && r.judgment !== "matches").length;
     return [
-      rows.length ? `${rows.length} checks: ${rows.map((r) => `${nameOf(r.kind ?? null)} → ${nameOf(r.answer ?? null)}`).join(", ")}.` : "",
-      rows.length ? `They marked ${wrong} as not matching.` : "",
+      ...rows.map((r) =>
+        `${nameOf(r.kind ?? null)} drawing: they said it is ${r.read === "unclear" ? "can't tell" : nameOf(r.read ?? null)} · Hatch answered ${nameOf(r.answer ?? null)} · their verdict: ${verdict(r.judgment)}`),
+      rows.length ? `They marked ${wrong} of ${rows.length} of Hatch's answers as not matching.` : "",
       str(d.reason) ? `Why a close match can be wrong: “${d.reason}”` : "",
     ];
   } },

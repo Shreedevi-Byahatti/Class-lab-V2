@@ -147,7 +147,7 @@ test("L7-L9 records show what the child decided, in words (ghost tray, report fi
   const { rows, run, model, set } = threeLessons();
   const L8 = "blip-l8-ghost-map";
   const w = () => resolveHatchWorld(rows, CLASSES);
-  applyTo(rows, L8, (l) => recordHatchLab(l, { taskId: "tray", kind: "ghost-tray", data: { rows: [{ kind: "robot", answer: "else", judgment: "different" }, { kind: "rocket", answer: "rocket", judgment: "matches" }], reason: "It looks close to one of its examples" } }, tick()));
+  applyTo(rows, L8, (l) => recordHatchLab(l, { taskId: "tray", kind: "ghost-tray", data: { rows: [{ kind: "fins", read: "rocket", answer: "else", judgment: "different" }, { kind: "rocket", read: "rocket", answer: "rocket", judgment: "matches" }], reason: "It looks close to one of its examples" } }, tick()));
   applyTo(rows, L8, (l) => recordHatchLab(l, { taskId: "fix", kind: "report-fix", data: { pooled: "7 of 9", fixed: "2 of 3", version: 3, kept: "x" } }, tick()));
   applyTo(rows, L8, (l) => addHatchNote(l, w(), { taskId: "grid", kind: "grid-read", runId: run, modelId: model, choice: "c", data: { cell: "robot>donut", label: "Robots were answered Donut because of a close example" } }, tick()));
   applyTo(rows, L8, (l) => addHatchNote(l, w(), { taskId: "report", kind: "report", runId: run, modelId: model, testSetId: set, choice: "repair", choices: ["a", "b"], data: { labels: ["A wrong name can travel into answers", "Change one thing at a time, then check"], matched: 2, tested: 3 } }, tick()));
@@ -155,7 +155,8 @@ test("L7-L9 records show what the child decided, in words (ghost tray, report fi
   const at = (taskId: string) => text(renderToStaticMarkup(createElement(HatchPeek, { extra: { hatch: round(rows[L8]) }, lessonId: L8, taskId, carry })));
   const tray = at("tray");
   assert.match(tray, /Checked six drawings on Lab Hatch/);
-  assert.match(tray, /Robot → Something Else/, "the class id 'else' reads as Something Else");
+  assert.match(tray, /Fins drawing: they said it is Rocket · Hatch answered Something Else · their verdict: different/, "the child's read and Hatch's answer are said apart; 'else' reads as Something Else");
+  assert.match(tray, /They marked 1 of 2 of Hatch's answers as not matching\./);
   assert.match(tray, /Why a close match can be wrong: “It looks close/);
   const fix = at("fix");
   assert.match(fix, /Pooled score 7 of 9 → this tray only 2 of 3\./);
