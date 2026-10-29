@@ -18,7 +18,14 @@
  * and coding-fundamentals (no tiny-l10 file) are coming.
  */
 import { MODULE_MANIFESTS, getModuleManifest } from "@/data/modules";
-import { finalLessonOfManifest, finalModuleOfManifests, type FinalLesson } from "@/lib/modules";
+import {
+  finalLessonOfManifest,
+  finalModuleOfManifests,
+  type FinalLesson,
+  type LessonProgress,
+  type StudentScope,
+} from "@/lib/modules";
+import { studentTrackView, type StudentTrackView, type TrackViewOptions } from "@/lib/moduleSheet";
 import { pieceOf } from "@/lib/portfolio/pieceData";
 
 export { MODULE_MANIFESTS, getModuleManifest };
@@ -41,4 +48,17 @@ export function finalModuleOf(projectId: string): string | null {
 /** finalModuleOf(projectId) !== null. */
 export function isFinalLesson(projectId: string): boolean {
   return finalModuleOf(projectId) !== null;
+}
+
+// ── the CodeAI Studio sheet (lib/moduleSheet), bound to the capstone lookup ──
+
+/** `studentTrackView` with `finalOf` bound to `finalLessonOf`, so "Shipped"
+ *  and "N of M products shipped" read the real capstone slots. */
+export function studentTrackViewFor(
+  curriculumId: string | null,
+  scope: Pick<StudentScope, "isOpen">,
+  progress: (projectId: string) => LessonProgress,
+  o: Omit<TrackViewOptions, "finalOf"> = {},
+): StudentTrackView {
+  return studentTrackView(curriculumId, scope, progress, { ...o, finalOf: finalLessonOf });
 }

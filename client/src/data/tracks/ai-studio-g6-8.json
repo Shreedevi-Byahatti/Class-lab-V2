@@ -10,6 +10,7 @@
       "moduleId": "build-an-ai-agent",
       "title": "Build an AI Agent",
       "classes": [66, 75],
+      "ships": "An agent that automates a real task and saves somebody real time each week.",
       "art": "/mock-art/build-an-ai-agent/cover.webp",
       "status": "open"
     },
@@ -18,7 +19,15 @@
       "moduleId": "ai-inside-your-product",
       "title": "AI Inside Your Product",
       "classes": [76, 85],
+      "ships": "Their own app with a working AI feature, and a test that proves it behaves.",
       "status": "open"
+    },
+    {
+      "n": 9,
+      "title": "Longer-Form Media",
+      "classes": [86, 95],
+      "ships": "A produced explainer film, or a released EP with artwork, to a publishable standard.",
+      "status": "placeholder"
     }
   ]
 }

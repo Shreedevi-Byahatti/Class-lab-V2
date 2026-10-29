@@ -95,3 +95,26 @@ test("solvedByTask (the program that WON each step) merges step by step, like bl
   // No stamps on either side: the field stays absent.
   assert.equal(mergeAppLabProjects({ [R]: { blocks: "L" } }, { [R]: { blocks: "S" } })[R]?.solvedByTask, undefined);
 });
+
+test("starsByTask (mastery stars per won step) merges step by step, best run from either side", () => {
+  const R = "tiny-l1-signal";
+  // This iPad won jump-over with 2 stars; another device later won it with 3
+  // and also won big-crossing. Both survive, each at its best.
+  const local: AppLabMap = { [R]: { blocks: "L", starsByTask: { "jump-over": 2, "draw-a-line": 3 } } };
+  const server: AppLabMap = { [R]: { blocks: "S", starsByTask: { "jump-over": 3, "big-crossing": 3 } } };
+  assert.deepEqual(mergeAppLabProjects(local, server)[R]?.starsByTask, { "jump-over": 3, "big-crossing": 3, "draw-a-line": 3 });
+  // The higher local value wins over a lower server one: stars never go down.
+  assert.deepEqual(
+    mergeAppLabProjects({ [R]: { starsByTask: { "jump-over": 3 } } }, { [R]: { starsByTask: { "jump-over": 2 } } })[R]?.starsByTask,
+    { "jump-over": 3 },
+  );
+  // Even for a step the server is ahead on (serverAheadSteps), the best run is kept.
+  assert.deepEqual(
+    mergeAppLabProjects({ [R]: { starsByTask: { "jump-over": 3 } } }, { [R]: { starsByTask: { "jump-over": 2 } } }, new Set(["jump-over"]))[R]
+      ?.starsByTask,
+    { "jump-over": 3 },
+  );
+  // A local entry with no stars keeps the server's; none on either side: absent.
+  assert.deepEqual(mergeAppLabProjects({ [R]: { blocks: "L" } }, server)[R]?.starsByTask, server[R].starsByTask);
+  assert.equal(mergeAppLabProjects({ [R]: { blocks: "L" } }, { [R]: { blocks: "S" } })[R]?.starsByTask, undefined);
+});

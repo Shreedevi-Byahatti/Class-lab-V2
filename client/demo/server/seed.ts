@@ -47,6 +47,17 @@ const TASKS: Record<string, string[]> = {
   "robo-junior": ["wake-up", "to-the-rocket", "gather-parts", "quick-check", "climb-tall", "climb-loop", "blast-off"],
 };
 
+/** Steps whose stage scores a win with mastery stars (AppLabPanel's
+ *  BlockLab maze steps, `stageType: "maze"` in the lesson JSON). A finished
+ *  lesson's seed records 3 stars on each, as the real win path does
+ *  (handleMazeWin -> recordTaskStars; forcing is strict, so a recorded win is
+ *  always 3). Story, quick-check and trainer steps never record stars. */
+const STARRED: Record<string, string[]> = {
+  "tiny-l1-signal": ["what-is-a-command", "commands-in-order", "jump-over", "call-for-pib", "big-crossing", "draw-a-line", "draw-a-square", "create-signal"],
+  "tiny-l2-kitchen": ["what-is-a-plan", "order-the-path", "long-counter", "broken-plan", "fix-again", "design-your-kitchen"],
+  "tiny-l3-loops": [],
+};
+
 /** Where a child is in one lesson. `upTo` = the current task: every task
  *  before it is done. `done: true` = the whole lesson finished. */
 type Where = { done: true; mins: number; daysAgo: number } | { upTo: string; mins: number; minsAgo: number };
@@ -294,6 +305,18 @@ export function buildSeed(now: number): DemoState {
             startedAt: at - elapsed,
             completedAt,
             celebratedCompletionAt: completedAt,
+            // Mastery stars per won step (store.ts starsByTask; the module
+            // page's star column, lib/lessonStars). Finished lessons only.
+            ...(doneAll && (STARRED[projectId]?.length ?? 0) > 0
+              ? {
+                  appLabProjects: {
+                    [projectId]: {
+                      starsByTask: Object.fromEntries((STARRED[projectId] ?? []).map((t) => [t, 3])),
+                      lastSaved: at,
+                    },
+                  },
+                }
+              : {}),
           },
           completed_at: completedAt == null ? null : new Date(completedAt).toISOString(),
           updated_at: new Date(at).toISOString(),
@@ -370,6 +393,10 @@ export function checkSeed(state: DemoState, dataDir: string): string[] {
     }
     for (const t of [...row.completed_task_ids, row.current_task_id].filter(Boolean) as string[]) {
       if (!tasks.has(t)) warnings.push(`progress: ${row.project_id} has no task "${t}"`);
+    }
+    const extra = row.extra as { appLabProjects?: Record<string, { starsByTask?: Record<string, number> }> } | null;
+    for (const t of Object.keys(extra?.appLabProjects?.[row.project_id]?.starsByTask ?? {})) {
+      if (!tasks.has(t)) warnings.push(`progress: ${row.project_id} has stars for no task "${t}" (STARRED in seed.ts)`);
     }
     // A finished lesson must have every step done, or the room and /home
     // disagree ("10 of 10 lessons" next to "13 of 41 steps", QA3-06). This

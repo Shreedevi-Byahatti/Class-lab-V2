@@ -4,6 +4,8 @@
  *   const progress = useStudentProgress();
  *   progress.of("tiny-l3-loops")     // LessonProgress: started, done, stepsDone, taskCount, step, lastTouch
  *   progress.isDone("tiny-l3-loops")
+ *   progress.stars("tiny-l3-loops")  // 0..5, the sheet's star row (lib/lessonStars)
+ *   progress.starsByTask("tiny-l3-loops") // this browser's mastery stars per won step
  *   progress.status                  // "loading" | "ready" | "offline"
  *   await progress.refresh()
  *
@@ -26,6 +28,7 @@ import { apiPlayProgressAll } from "@/lib/api";
 import { canonicalId, getLesson } from "@/lib/catalog";
 import { getStudentToken } from "@/lib/studentSession";
 import { mergeLessonProgress, type LessonProgress, type ServerRow } from "@/lib/studentProgress";
+import { lessonStars, readStarsByTask, type StarsByTask } from "@/lib/lessonStars";
 
 export type { LessonProgress };
 
@@ -33,6 +36,12 @@ export type StudentProgress = {
   status: "loading" | "ready" | "offline";
   of(projectId: string): LessonProgress;
   isDone(projectId: string): boolean;
+  /** Mastery stars per won step, from THIS browser's store ({} when none). The
+   *  server summary rows carry no stars; lessonStars counts a step with no
+   *  record as full marks, so a lesson finished elsewhere still reads right. */
+  starsByTask(projectId: string): StarsByTask;
+  /** The lesson's 0..5 stars (lib/lessonStars `lessonStars` over `of()`). */
+  stars(projectId: string): number;
   refresh(): Promise<void>;
 };
 
@@ -86,6 +95,19 @@ export function useStudentProgress(): StudentProgress {
       const local = projects[projectId] ?? projects[id];
       return mergeLessonProgress(local, server?.get(id), getLesson(id)?.taskCount ?? 0);
     };
-    return { status, of, isDone: (projectId: string) => of(projectId).done, refresh };
+    const starsByTask = (projectId: string): StarsByTask => {
+      const id = canonicalId(projectId);
+      const row = projects[projectId] ?? projects[id];
+      const mine = readStarsByTask(row, projectId);
+      return Object.keys(mine).length > 0 ? mine : readStarsByTask(row, id);
+    };
+    return {
+      status,
+      of,
+      isDone: (projectId: string) => of(projectId).done,
+      starsByTask,
+      stars: (projectId: string) => lessonStars(of(projectId), starsByTask(projectId)),
+      refresh,
+    };
   }, [projects, server, status, refresh]);
 }

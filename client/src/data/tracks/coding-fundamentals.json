@@ -10,6 +10,14 @@
       "title": "Coding Fundamentals",
       "art": "/tiny/l1/hook-follow-light.webp",
       "status": "open"
+    },
+    {
+      "n": 8,
+      "moduleId": "teach-the-machine",
+      "title": "Teach the Machine",
+      "classes": [61, 70],
+      "ships": "An AI that recognises their own drawings, and a list of what confuses it.",
+      "status": "open"
     }
   ]
 }

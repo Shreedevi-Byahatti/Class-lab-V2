@@ -11,6 +11,7 @@ import { markHydrated, beginResetIntent, endResetIntent, mayPersist, noteBlocked
 import { restoreLibraryAssets } from "./lib/playLibraryRestore";
 import { clampBoard, clampCodeRun, mergeLatest, type BoardRecord, type CodeRunRecord } from "./lib/teacherTrace";
 import { mergeAppLabProjects, serverAheadSteps } from "./lib/appLabMerge";
+import { bestStars } from "./lib/lessonStars";
 import { apiGetState, apiListStates, apiSaveState, apiUploadSnapshot, apiPlayProgressGet, apiPlayProgressPut, apiPlayListOutputs, apiGetRoomTeacherProgress, apiSaveRoomTeacherProgress, apiPlayCredits, apiPlaySpendCredits, apiPlayRefundCredits, LibraryAsset } from "./lib/api";
 import { getStudentToken, isStudentSession } from "./lib/studentSession";
 import { getRoomContext } from "./lib/roomContext";
@@ -266,6 +267,12 @@ export type ProjectStateLocal = {
        *  same step overwrites it. Never read for restoration: the portfolio
        *  freezer reads it from `student_progress.extra` (SYNC 49404478). */
       solvedByTask?: Record<string, unknown>;
+      /** Mastery stars (0..3) a WON step was awarded, keyed by the step:
+       *  AppLabPanel `masteryStars` -> `onWin(stars)` -> handleMazeWin ->
+       *  recordTaskStars. The best run is kept. Stages that call onWin() with
+       *  no stars record nothing. Read by lib/moduleSheet `lessonStars` (the
+       *  sheet's 5-star row); never read by the lesson itself. */
+      starsByTask?: Record<string, number>;
       petSpriteUrl?: string;
       /** Rescue-style projects (Robo's Big Day Out) accumulate friend ids
        *  here. Persists across sessions so the kid's Crew never resets. */
@@ -486,6 +493,10 @@ export type StoreState = {
    *  Called only from AppLabPanel's win branch, never by autosave; it does not
    *  touch `blocks`/`blocksByTask`, so restoration is unchanged. */
   stampSolvedProgram(projectId: string, taskId: string, blocks: unknown): void;
+  /** Record the mastery stars a won step was awarded (starsByTask[taskId]),
+   *  keeping the best run (lib/moduleSheet `bestStars`). Called from the
+   *  workspace's handleMazeWin only when the stage reported stars. */
+  recordTaskStars(projectId: string, taskId: string, stars: number): void;
   /** Record the kid's pet pick for this project's App Lab (URL to the sprite PNG). */
   setAppLabPet(projectId: string, petSpriteUrl: string): void;
   /** Remember the last PDF a run produced (name + ts, dataUrl only when small)
@@ -1544,6 +1555,26 @@ export const useStore = create<StoreState>()(
                 appLabProjects: {
                   ...(p.appLabProjects ?? {}),
                   [projectId]: { ...prev, solvedByTask: { ...(prev.solvedByTask ?? {}), [taskId]: blocks }, lastSaved: Date.now() },
+                },
+              },
+            },
+          };
+        }),
+
+      recordTaskStars: (projectId, taskId, stars) =>
+        set((s) => {
+          const p = s.projects[projectId] ?? newProject(projectId);
+          const prev = p.appLabProjects?.[projectId] ?? { lastSaved: 0 };
+          const best = bestStars(prev.starsByTask?.[taskId], stars);
+          if (prev.starsByTask?.[taskId] === best) return s;
+          return {
+            projects: {
+              ...s.projects,
+              [projectId]: {
+                ...p,
+                appLabProjects: {
+                  ...(p.appLabProjects ?? {}),
+                  [projectId]: { ...prev, starsByTask: { ...(prev.starsByTask ?? {}), [taskId]: best }, lastSaved: Date.now() },
                 },
               },
             },

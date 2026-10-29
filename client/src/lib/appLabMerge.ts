@@ -9,8 +9,18 @@
  * ensureProject() on a browser with no local copy of the lesson) beat the
  * server's saved blocks, so a reload showed the bare 3-hat seed and Check
  * failed on a step the child had already built (Planner step 5, QA 2026-10-29).
+ *
+ * `starsByTask` (mastery stars per won step) merges step by step too, keeping
+ * the higher value from either side.
  */
-type AppLabEntry = { blocks?: unknown; blocksByTask?: Record<string, unknown>; solvedByTask?: Record<string, unknown> } & Record<string, unknown>;
+import { bestStars } from "./lessonStars";
+
+type AppLabEntry = {
+  blocks?: unknown;
+  blocksByTask?: Record<string, unknown>;
+  solvedByTask?: Record<string, unknown>;
+  starsByTask?: Record<string, number>;
+} & Record<string, unknown>;
 
 /** The per-step maps: merged step by step, never one whole map over the other
  *  (a level solved on another iPad must survive this browser's next save). */
@@ -54,6 +64,15 @@ export function mergeAppLabProjects<T extends AppLabMap>(
         if (t && step in t) byTask[step] = t[step];
       }
       merged[key] = byTask;
+    }
+    // Mastery stars (lib/lessonStars): per step, the BEST run on any device.
+    // Stars only ever go up, so neither copy is "older" here.
+    if (theirs.starsByTask || mine.starsByTask) {
+      const best: Record<string, number> = { ...(theirs.starsByTask ?? {}) };
+      for (const [step, s] of Object.entries(mine.starsByTask ?? {})) {
+        best[step] = bestStars(best[step], s);
+      }
+      merged.starsByTask = best;
     }
     out[id] = merged;
   }

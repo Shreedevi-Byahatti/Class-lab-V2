@@ -14,3 +14,7 @@ export const getTrack = (id: string): Track | undefined => TRACKS.find((t) => t.
 /** The track a module belongs to, if any manifest lists it. */
 export const trackOfModule = (moduleId: string): Track | undefined =>
   TRACKS.find((t) => t.modules.some((m) => m.moduleId === moduleId));
+
+/** The track of a curriculum (`Track.curriculumId`), if one is written. */
+export const trackOfCurriculum = (curriculumId: string): Track | undefined =>
+  TRACKS.find((t) => t.curriculumId === curriculumId);

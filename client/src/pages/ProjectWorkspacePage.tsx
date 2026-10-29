@@ -2116,11 +2116,16 @@ export function ProjectWorkspacePage() {
 
   const addRescuedFriend = useStore((s) => s.addRescuedFriend);
   const markTaskWon = useStore((s) => s.markTaskWon);
+  const recordTaskStars = useStore((s) => s.recordTaskStars);
 
   const handleMazeWin = useCallback((stars?: number) => {
     const tid = useStore.getState().projects[projectId]?.currentTaskId;
     if (!tid) return;
     setWonStars(stars ?? 3);
+    // Keep the mastery stars this win was awarded (best run per step), for the
+    // module page's star column (lib/lessonStars). Only when the stage scored
+    // the run: a stage that calls onWin() with no stars records nothing.
+    if (typeof stars === "number") recordTaskStars(projectId, tid, stars);
     // Stamp the task as 'genuinely solved', unlocks the 'I did it!' CTA
     // for this taskId so the kid can't fake completion without actually
     // running their code to a win state.
@@ -2175,7 +2180,7 @@ export function ProjectWorkspacePage() {
      * modal after every mid-lesson win. */
     if ((winTask as { quietWin?: boolean } | undefined)?.quietWin) return;
     setMazeWinTaskId(tid);
-  }, [projectId, lesson, addRescuedFriend, markTaskWon, markTaskComplete, unlockConcepts]);
+  }, [projectId, lesson, addRescuedFriend, markTaskWon, recordTaskStars, markTaskComplete, unlockConcepts]);
 
   const handleMazeNext = useCallback(() => {
     if (!lesson || !mazeWinTaskId) { setMazeWinTaskId(null); return; }
