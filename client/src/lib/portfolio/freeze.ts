@@ -9,6 +9,7 @@
 import type { ComicPiece, MazeRunPiece, PortfolioMarker, PythonOutputPiece, SheetPiece, WebAppPiece } from "./types";
 import { namesIn } from "./text";
 import { fillPreviewPlaceholders, previewDefaults } from "../webPreview";
+import { boardOf, replayOn } from "./mazeReplay";
 
 /** The slice of a lesson JSON a freezer reads. */
 export interface LessonForFreeze {
@@ -17,6 +18,7 @@ export interface LessonForFreeze {
   tasks: {
     id: string; title?: string; stageType?: string; conceptIds?: string[]; introducesConcept?: string;
     cta?: { fields?: { key: string; default?: string }[] };
+    stageConfig?: unknown;
   }[];
   /** runtime:"web" lessons: the app's files (their starters fill a file never saved). */
   files?: { name: string; language: string; starter?: string }[];
@@ -111,7 +113,12 @@ export function freezeMazeRun(
       // step change or reload): unknown, shown as "Solved", never "0 blocks".
       const c = countBlocks(programs[t.id]);
       const n = c && c.blocks > 0 ? c : null;
-      return { taskId: t.id, title: stripPictographs(t.title ?? t.id), blocks: n?.blocks ?? null, loops: n?.loops ?? null, decisions: n?.decisions ?? null };
+      const maze = kind === "maze-run";
+      return {
+        taskId: t.id, title: stripPictographs(t.title ?? t.id), blocks: n?.blocks ?? null, loops: n?.loops ?? null, decisions: n?.decisions ?? null,
+        board: maze ? boardOf(t.stageConfig) : null,
+        replay: maze && n ? replayOn(t.stageConfig, programs[t.id]) : null,
+      };
     });
   return { ...base(lesson, marker, completed, now, conceptTitle), kind, levels };
 }

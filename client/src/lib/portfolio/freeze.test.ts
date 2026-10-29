@@ -53,7 +53,11 @@ test("Robo: solved levels only, counts only where a program was saved, never est
   if ("refused" in p) return;
   assert.equal(p.kind, "maze-run");
   assert.equal(p.levels.length, 10); // the 10 maze steps; workshop and wrap are not levels
-  assert.deepEqual(p.levels.at(-1), { taskId: "big-party", title: "The Big Party!", blocks: 5, loops: 1, decisions: 1 });
+  const { board, replay, ...counts } = p.levels.at(-1)!;
+  assert.deepEqual(counts, { taskId: "big-party", title: "The Big Party!", blocks: 5, loops: 1, decisions: 1 });
+  assert.ok(board && board.cols > 0, "the level's real board is frozen with it");
+  assert.ok(replay === null || replay.steps.length > 0, "a replay is the program run on the board, or none");
+  assert.equal(p.levels[0].replay, null, "no saved program, no replay");
   assert.equal(p.levels[0].blocks, null);
   assert.deepEqual(p.steps, { done: 12, total: 12 });
   assert.equal(p.lessonTitle, "Robo's Big Day Out");

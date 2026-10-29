@@ -27,7 +27,7 @@ const room = (await j("GET", "/api/rooms")).rooms.find((r) => r.name.startsWith(
 const aanya = (await j("GET", `/api/rooms/${room.id}`)).students.find((s) => s.name === "Aanya");
 // She has played Robo's Rocket (driving the maze itself is not this test).
 const tasks = ["wake-up", "to-the-rocket", "gather-parts", "quick-check", "climb-tall", "climb-loop", "blast-off"];
-const program = { blocks: { languageVersion: 0, blocks: [{ type: "event_when_flag_clicked", next: { block: { type: "controls_repeat_ext", inputs: { DO: { block: { type: "movement_up" } } } } } }] } };
+const program = { blocks: { languageVersion: 0, blocks: [{ type: "event_when_flag_clicked", next: { block: { type: "controls_repeat_ext", inputs: { TIMES: { shadow: { type: "math_number", fields: { NUM: 5 } } }, DO: { block: { type: "movement_up" } } } } } }] } };
 // As in real play: the save made while she is on the last maze level stamps
 // its program there; the final save on the closing step finishes the lesson.
 await j("PUT", "/api/play/progress", { token: aanya.token, body: { projectId: "robo-junior", state: { currentTaskId: "climb-loop", completedTaskIds: tasks.slice(0, 5), appLabProjects: { "robo-junior": { blocks: program } } } } });

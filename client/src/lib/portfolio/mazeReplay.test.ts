@@ -1,0 +1,67 @@
+/**
+ * The maze piece's replay (mazeReplay.ts) against the lessons' own solutions:
+ * each level's solution, run by the replay's copy of MazeStage's rules, must
+ * reach that level's target. A replay that disagreed with the stage would
+ * show a child's winning program failing on their wall.
+ *
+ *   pnpm -F @class-lab/api exec node --import tsx --test ../client/src/lib/portfolio/mazeReplay.test.ts
+ */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { boardOf, replayOn } from "./mazeReplay.ts";
+
+const lesson = (id: string) => JSON.parse(readFileSync(new URL(`../../data/projects/${id}.json`, import.meta.url), "utf8"));
+const prog = (...body: unknown[]) => {
+  let next: unknown;
+  for (const b of [...body].reverse()) next = { block: { ...(typeof b === "string" ? { type: b } : (b as object)), ...(next ? { next } : {}) } };
+  return { blocks: { languageVersion: 0, blocks: [{ type: "event_when_flag_clicked", ...(next ? { next } : {}) }] } };
+};
+
+test("every lesson solution reaches its target in the replay", () => {
+  let checked = 0;
+  for (const id of ["robo-junior", "robo-big-day-out", "tiny-l1-signal"]) {
+    for (const t of lesson(id).tasks) {
+      if (t.stageType !== "maze" || !t.solutionBlocks) continue;
+      const r = replayOn(t.stageConfig, t.solutionBlocks);
+      const sc = t.stageConfig;
+      if (sc.movingObstacles?.length || sc.fogOfWar) { assert.equal(r, null, `${id}/${t.id}: no replay for a board it can't show`); continue; }
+      if (sc.drawFree || sc.drawTarget) continue; // drawing levels: the goal is the trail, not the target
+      assert.ok(r, `${id}/${t.id}: replay understood the solution`);
+      assert.ok(r!.reached && !r!.crashed, `${id}/${t.id}: the solution reaches the target`);
+      checked++;
+    }
+  }
+  assert.ok(checked >= 5, `checked ${checked} levels`);
+});
+
+test("Robo's loop level: a 5-step repeat climbs to the window; a bump crashes (crashOnWall)", () => {
+  const sc = lesson("robo-junior").tasks.find((t: { id: string }) => t.id === "climb-loop").stageConfig;
+  const loop = (n: number) => ({ type: "controls_repeat_ext", inputs: { TIMES: { shadow: { type: "math_number", fields: { NUM: n } } }, DO: { block: { type: "movement_up" } } } });
+  const r = replayOn(sc, prog(loop(5)))!;
+  assert.equal(r.steps.length, 5);
+  assert.ok(r.reached);
+  assert.deepEqual(r.steps.at(-1), { x: 1, y: 0 });
+  const over = replayOn(sc, prog(loop(7)))!;
+  assert.deepEqual(over.steps.at(-1), { x: 1, y: 0, bump: true }, "past the top is a bump, not a teleport");
+  assert.equal(over.steps.length, 6, "the first bump ends the run on a crashOnWall level");
+  assert.ok(over.crashed && !over.reached, "a crash is a lost run");
+  const passing = replayOn(sc, prog(loop(5), "movement_down"))!;
+  assert.ok(!passing.reached, "runToEnd: walking off the target after reaching it is not a win");
+});
+
+test("never a guess: an unknown block, no flag hat, or an empty program is no replay", () => {
+  const sc = lesson("robo-junior").tasks.find((t: { id: string }) => t.id === "wake-up").stageConfig;
+  assert.equal(replayOn(sc, prog("movement_up", "some_new_block")), null);
+  assert.equal(replayOn(sc, { blocks: { blocks: [{ type: "movement_up" }] } }), null);
+  assert.equal(replayOn(sc, prog()), null);
+  assert.equal(replayOn(sc, null), null);
+});
+
+test("the board: real art paths only, cells inside the grid", () => {
+  const b = boardOf(lesson("robo-junior").tasks.find((t: { id: string }) => t.id === "climb-loop").stageConfig)!;
+  assert.equal(b.art.robotSheet, "/robo/jr2/robot-sheet.webp");
+  assert.ok(b.walls.length > 0 && b.walls.every((w) => w.x < b.cols && w.y < b.rows));
+  assert.equal(boardOf({ gridSize: { cols: 3, rows: 3 }, startPos: { x: 1, y: 1 }, targetPos: { x: 2, y: 2 }, assets: { floor: "javascript:alert(1)" } })!.art.floor, null);
+  assert.equal(boardOf({ gridSize: { cols: 99, rows: 3 } }), null);
+});

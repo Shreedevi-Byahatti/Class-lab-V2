@@ -4,7 +4,7 @@
 // code; it draws the frozen data and nothing else.
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { ComicPiece, FrozenPiece, MazeRunPiece, PythonOutputPiece, SheetPiece, WebAppPiece } from "@/lib/portfolio/types";
+import type { ComicPiece, FrozenPiece, MazeBoard, MazeReplay, MazeRunPiece, PythonOutputPiece, SheetPiece, WebAppPiece } from "@/lib/portfolio/types";
 import { wallDoc } from "@/lib/portfolio/webWall";
 import "./portfolio.css";
 
@@ -62,22 +62,131 @@ function MazeRun({ piece }: { piece: MazeRunPiece }) {
     [plural(l.blocks ?? 0, "block"), l.loops ? plural(l.loops, "loop") : null, l.decisions ? plural(l.decisions, "decision") : null]
       .filter(Boolean)
       .join(" · ");
+  // The board on show: the last level with a replay, else the last board.
+  const boards = piece.levels.filter((l) => l.board);
+  const [sel, setSel] = useState<string | null>(
+    () => [...boards].reverse().find((l) => l.replay)?.taskId ?? boards[boards.length - 1]?.taskId ?? null,
+  );
+  const shown = piece.levels.find((l) => l.taskId === sel && l.board);
+  const shownN = shown ? piece.levels.indexOf(shown) + 1 : 0;
   return (
     <>
+      {shown?.board && (
+        <MazeBoardView
+          key={shown.taskId}
+          board={shown.board}
+          replay={shown.replay ?? null}
+          label={`Level ${shownN} · ${shown.title}`}
+        />
+      )}
       <div className="pf-stats">
         <span className="pf-stat">{plural(piece.levels.length, "level")} solved</span>
         {last && <span className="pf-stat">Final program: {counts(last)}</span>}
       </div>
       <ol className="pf-levels">
         {piece.levels.map((l, i) => (
-          <li className="pf-level" key={l.taskId}>
+          <li className={`pf-level${l.taskId === sel ? " is-shown" : ""}`} key={l.taskId}>
             <span className="pf-level-n" aria-hidden>{i + 1}</span>
             <span className="pf-level-t">{l.title}</span>
-            <span className="pf-level-c">{l.blocks === null ? "Solved" : counts(l)}</span>
+            <span className="pf-level-c">
+              {l.blocks === null ? "Solved" : counts(l)}
+              {l.replay && l.taskId !== sel && (
+                <button type="button" className="pf-toggle pf-watch" onClick={() => setSel(l.taskId)} aria-label={`Watch level ${i + 1}`}>
+                  ▶ Watch
+                </button>
+              )}
+            </span>
           </li>
         ))}
       </ol>
     </>
+  );
+}
+
+const STEP_MS = 420;
+
+/** The level's real board, and the robot running the child's saved program on
+ *  it, on a loop. With no replay (no saved program), the board and the robot
+ *  at the start, never an invented path. */
+function MazeBoardView({ board, replay, label }: { board: MazeBoard; replay: MazeReplay | null; label: string }) {
+  const [i, setI] = useState(-1); // -1: at the start
+  const [paused, setPaused] = useState(false);
+  const n = replay?.steps.length ?? 0;
+  useEffect(() => {
+    if (!replay || paused) return;
+    const wait = i < 0 ? 900 : i >= n - 1 ? 2200 : STEP_MS;
+    const t = window.setTimeout(() => setI(i >= n - 1 ? -1 : i + 1), wait);
+    return () => window.clearTimeout(t);
+  }, [i, n, paused, replay]);
+
+  const steps = replay?.steps ?? [];
+  const at = i < 0 ? board.start : steps[i];
+  const from = i <= 0 ? board.start : steps[i - 1];
+  const step = i >= 0 ? steps[i] : null;
+  const end = !!replay && i === n - 1;
+  const dir = at.x > from.x ? "right" : at.x < from.x ? "left" : at.y < from.y ? "up" : at.y > from.y ? "down" : null;
+  const pose = end && replay!.reached ? "celebrate" : step?.bump || (end && replay!.crashed) ? "bonk" : dir ? `walk-${dir === "left" ? "right" : dir}` : "idle";
+  const taken = new Set(steps.slice(0, i + 1).filter((s) => s.part).map((s) => `${s.x},${s.y}`));
+  const trail = board.trail ? new Set([board.start, ...steps.slice(0, i + 1)].map((s) => `${s.x},${s.y}`)) : null;
+  const box = (x: number, y: number) => ({
+    left: `${(x / board.cols) * 100}%`, top: `${(y / board.rows) * 100}%`,
+    width: `${100 / board.cols}%`, height: `${100 / board.rows}%`,
+  });
+  const caption = !replay
+    ? "Solved. No saved program to replay for this level."
+    : end
+      ? replay.reached ? "Made it!" : replay.crashed ? "Bump! The program stops here." : "The program ends here."
+      : "The program, running";
+  return (
+    <figure className="pf-maze">
+      <div
+        className="pf-maze-board"
+        style={{ aspectRatio: `${board.cols} / ${board.rows}`, maxWidth: `min(100%, ${Math.round(360 * Math.min(1, board.cols / board.rows) + 0.5)}px)` }}
+        role="img"
+        aria-label={`${label}: ${replay ? `the saved program runs on the board${replay.reached ? " and reaches the goal" : ""}` : "the board"}`}
+      >
+        {Array.from({ length: board.cols * board.rows }, (_, k) => {
+          const x = k % board.cols, y = Math.floor(k / board.cols);
+          return (
+            <span
+              key={k}
+              className={`pf-maze-cell${trail?.has(`${x},${y}`) ? " is-trail" : ""}`}
+              style={{ ...box(x, y), ...(board.art.floor ? { backgroundImage: `url(${board.art.floor})` } : {}) }}
+            />
+          );
+        })}
+        {board.walls.map((w) => (
+          <span key={`w${w.x},${w.y}`} className="pf-maze-thing" style={box(w.x, w.y)}>
+            {w.art ? <img src={w.art} alt="" /> : <span className="pf-maze-emoji">{board.emoji.wall}</span>}
+          </span>
+        ))}
+        {board.parts.map((p) => (
+          <span key={`p${p.x},${p.y}`} className={`pf-maze-thing pf-maze-part${taken.has(`${p.x},${p.y}`) ? " is-taken" : ""}`} style={box(p.x, p.y)}>
+            {board.art.part ? <img src={board.art.part} alt="" /> : <span className="pf-maze-emoji">⚙️</span>}
+          </span>
+        ))}
+        <span className="pf-maze-thing pf-maze-goal" style={box(board.target.x, board.target.y)}>
+          {board.art.target ? <img src={board.art.target} alt="" /> : <span className="pf-maze-emoji">{board.emoji.target}</span>}
+        </span>
+        <span className="pf-maze-robot" style={{ ...box(at.x, at.y), transitionDuration: i < 0 ? "0ms" : `${STEP_MS}ms` }}>
+          {board.art.robotSheet ? (
+            <span className={`pf-robo pf-robo--${pose}`} style={{ backgroundImage: `url(${board.art.robotSheet})`, transform: dir === "left" ? "scaleX(-1)" : undefined }} />
+          ) : board.art.robot ? (
+            <img src={board.art.robot} alt="" />
+          ) : (
+            <span className={`pf-maze-emoji pf-robo-emoji pf-robo--${pose}`}>{board.emoji.robot}</span>
+          )}
+        </span>
+      </div>
+      <figcaption className="pf-maze-cap">
+        <span>{label} · {caption}</span>
+        {replay && (
+          <button type="button" className="pf-toggle" aria-pressed={paused} onClick={() => setPaused((p) => !p)}>
+            {paused ? "▶ Play" : "❚❚ Pause"}
+          </button>
+        )}
+      </figcaption>
+    </figure>
   );
 }
 

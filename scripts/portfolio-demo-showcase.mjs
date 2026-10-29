@@ -62,7 +62,7 @@ const prog = (...types) => {
   for (const t of [...types].reverse()) next = { block: { ...(typeof t === "string" ? { type: t } : t), ...(next ? { next } : {}) } };
   return { blocks: { languageVersion: 0, blocks: [{ type: "event_when_flag_clicked", ...(next ? { next } : {}) }] } };
 };
-const loop = (inner) => ({ type: "controls_repeat_ext", inputs: { TIMES: { shadow: { type: "math_number" } }, DO: { block: { type: inner } } } });
+const loop = (inner, n = 5) => ({ type: "controls_repeat_ext", inputs: { TIMES: { shadow: { type: "math_number", fields: { NUM: n } } }, DO: { block: { type: inner } } } });
 
 const out = [];
 
@@ -72,7 +72,9 @@ const out = [];
   const steps = stepsOf("robo-junior");
   const blocksByTask = {
     "wake-up": prog("movement_up"),
-    "to-the-rocket": prog("movement_right", "movement_right", "movement_up", "movement_up"),
+    "to-the-rocket": prog("movement_up", "movement_up", "movement_up", "movement_up"),
+    "gather-parts": prog("movement_up", "movement_up", "movement_up", "movement_right", "movement_right"),
+    "climb-tall": prog("movement_up", "movement_up", "movement_up", "movement_up", "movement_up"),
     "climb-loop": prog(loop("movement_up")),
   };
   await save(kid, "robo-junior", { currentTaskId: "blast-off", completedTaskIds: steps, completedAt: Date.now(),

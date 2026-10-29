@@ -63,7 +63,7 @@ console.log("A. Demo child, Robo's Rocket");
 
   // She finishes the lesson. Robo keeps one shared canvas: one program saved.
   const tasks = ["wake-up", "to-the-rocket", "gather-parts", "quick-check", "climb-tall", "climb-loop", "blast-off"];
-  const program = { blocks: { languageVersion: 0, blocks: [{ type: "event_when_flag_clicked", next: { block: { type: "controls_repeat_ext", inputs: { TIMES: { shadow: { type: "math_number" } }, DO: { block: { type: "movement_up" } } } } } }] } };
+  const program = { blocks: { languageVersion: 0, blocks: [{ type: "event_when_flag_clicked", next: { block: { type: "controls_repeat_ext", inputs: { TIMES: { shadow: { type: "math_number", fields: { NUM: 5 } } }, DO: { block: { type: "movement_up" } } } } } }] } };
   const saved = await req("PUT", "/api/play/progress", { token, body: { projectId: "robo-junior", state: {
     currentTaskId: "climb-loop", completedTaskIds: tasks, completedAt: Date.now(),
     appLabProjects: { "robo-junior": { blocks: program } },

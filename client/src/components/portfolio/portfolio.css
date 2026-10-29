@@ -167,3 +167,38 @@
 }
 .pf-app-phone iframe.is-running { pointer-events: auto; }
 .pf-app-side { display: grid; gap: 10px; min-width: 0; }
+
+/* maze-run: the level's real board, the robot running the child's program */
+.pf-maze { margin: 0; display: grid; gap: 8px; justify-items: center; }
+.pf-maze-board {
+  position: relative; width: 100%; border-radius: var(--r-tile); overflow: hidden;
+  background: var(--glass-dim); border: 1px solid var(--hairline); box-shadow: var(--shadow-panel);
+}
+.pf-maze-cell { position: absolute; background-size: cover; background-position: center; }
+.pf-maze-cell.is-trail { box-shadow: inset 0 0 0 999px color-mix(in srgb, var(--pink) 32%, transparent); }
+.pf-maze-thing, .pf-maze-robot { position: absolute; display: grid; place-items: center; }
+.pf-maze-thing img, .pf-maze-robot img { width: 84%; height: 84%; object-fit: contain; }
+.pf-maze-emoji { font-size: clamp(16px, 5vw, 34px); line-height: 1; }
+.pf-maze-goal { animation: pf-bob 2.4s ease-in-out infinite; }
+.pf-maze-part { transition: opacity 240ms ease, transform 240ms ease; }
+.pf-maze-part.is-taken { opacity: 0; transform: scale(1.5); }
+.pf-maze-robot { z-index: 2; transition-property: left, top; transition-timing-function: linear; }
+.pf-maze-cap { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; color: var(--text-muted); font-size: var(--fs-meta); }
+.pf-level.is-shown { border-color: var(--border-current, var(--hairline)); background: var(--tint-current); }
+.pf-watch { margin-left: 8px; padding: 1px 8px; }
+@keyframes pf-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5%); } }
+
+/* The lesson's robot sprite sheet (4 x 7 cells, MazeStage's rows: idle, walk
+ * right, up, down, celebrate, bonk, jump). Same timing as the stage. */
+.pf-robo { width: 100%; height: 100%; display: block; background-size: 400% 700%; background-repeat: no-repeat; background-position: 0% 0%; filter: drop-shadow(0 3px 5px color-mix(in srgb, var(--text-display) 40%, transparent)); }
+.pf-robo--idle { animation: pf-robo-idle 3.4s infinite; }
+.pf-robo--walk-right { background-position-y: 16.6667%; animation: pf-robo-walk 0.56s steps(4) infinite; }
+.pf-robo--walk-up { background-position-y: 33.3333%; animation: pf-robo-walk 0.56s steps(4) infinite; }
+.pf-robo--walk-down { background-position-y: 50%; animation: pf-robo-walk 0.56s steps(4) infinite; }
+.pf-robo--celebrate { background-position-y: 66.6667%; animation: pf-robo-cel 0.48s steps(2) infinite; }
+.pf-robo--bonk { background-position: 0% 83.3333%; animation: pf-robo-bonk 0.4s ease-in-out; }
+.pf-robo-emoji.pf-robo--celebrate { animation: pf-bob 0.5s ease-in-out infinite; }
+@keyframes pf-robo-walk { from { background-position-x: 0%; } to { background-position-x: 133.3333%; } }
+@keyframes pf-robo-cel { from { background-position-x: 0%; } to { background-position-x: 66.6667%; } }
+@keyframes pf-robo-idle { 0%, 91% { background-position-x: 0%; } 91.001%, 100% { background-position-x: 33.3333%; } }
+@keyframes pf-robo-bonk { 0%, 100% { translate: 0; } 25% { translate: -6% 0; } 75% { translate: 6% 0; } }

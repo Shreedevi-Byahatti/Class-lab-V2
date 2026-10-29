@@ -67,6 +67,29 @@ interface FrozenBase {
   steps: { done: number; total: number };
 }
 
+/** A maze level's real board, frozen from its stageConfig (mazeReplay.ts). */
+export interface MazeBoard {
+  cols: number;
+  rows: number;
+  start: { x: number; y: number };
+  target: { x: number; y: number };
+  walls: { x: number; y: number; art: string | null }[];
+  parts: { x: number; y: number }[];
+  /** Same-origin art paths from the lesson (null: the emoji is drawn). */
+  art: { floor: string | null; target: string | null; part: string | null; robotSheet: string | null; robot: string | null };
+  emoji: { robot: string; target: string; wall: string };
+  /** Tiny's drawing levels leave a trail where the robot has been. */
+  trail: boolean;
+}
+
+/** The child's saved program run on that board (mazeReplay.ts). */
+export interface MazeReplay {
+  /** One entry per move, in order. A bump stays on the same tile. */
+  steps: { x: number; y: number; bump?: true; part?: true; jump?: true }[];
+  reached: boolean;
+  crashed: boolean;
+}
+
 /** maze-run (Robo, Tiny) and game-run (World Cup, archery) share one shape:
  *  the levels the child solved, each with its saved program's counts. */
 export interface MazeRunPiece extends FrozenBase {
@@ -75,7 +98,14 @@ export interface MazeRunPiece extends FrozenBase {
    *  null when that level's program was not saved: Robo keeps one shared canvas,
    *  not one per level (AppLabPanel.tsx:550-553), so usually only the last
    *  level has a program. Never estimated. */
-  levels: { taskId: string; title: string; blocks: number | null; loops: number | null; decisions: number | null }[];
+  levels: {
+    taskId: string; title: string; blocks: number | null; loops: number | null; decisions: number | null;
+    /** maze-run: the level's real board; null for game-run and odd boards. */
+    board?: MazeBoard | null;
+    /** maze-run: the child's saved program run on that board (mazeReplay.ts);
+     *  null when there is no saved program or the replay can't show it truly. */
+    replay?: MazeReplay | null;
+  }[];
 }
 
 export interface SheetPiece extends FrozenBase {
