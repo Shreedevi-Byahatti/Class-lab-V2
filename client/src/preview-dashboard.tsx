@@ -19,6 +19,9 @@
  *
  * theme: light (default) · dark · vibe, set on <html data-theme>.
  *
+ * page=home with a PAID child (g1 / g4 / g7) renders that child's /home
+ * (StudentHomePage); with a teacher it renders the Modules home (/modules).
+ *
  * scripts/check-theme.mjs drives this in a browser (contrast per theme);
  * scripts/dashboard-check.mjs, which asserted the September layout, is retired.
  */
@@ -30,6 +33,7 @@ import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { useStore } from "@/store";
 import { ModulesHomePage } from "@/pages/ModulesHomePage";
 import { ModulePage } from "@/pages/ModulePage";
+import { StudentHomePage } from "@/pages/StudentHomePage";
 import { getLesson, getModule } from "@/lib/catalog";
 import { setStudentSession, clearStudentSession, type StudentInfo } from "@/lib/studentSession";
 
@@ -185,12 +189,13 @@ function Where() {
   );
 }
 
-const path = page === "module" ? `/modules/${moduleId}` : "/modules";
+const path = page === "module" ? `/modules/${moduleId}` : info?.type === "paid" ? "/home" : "/modules";
 createRoot(document.getElementById("root")!).render(
   <MemoryRouter initialEntries={[path]}>
     <div style={{ height: "100%" }}>
       <Routes>
         <Route path="/modules" element={<ModulesHomePage />} />
+        <Route path="/home" element={<StudentHomePage />} />
         <Route path="/modules/:moduleId" element={<ModulePage />} />
         <Route path="*" element={<Where />} />
       </Routes>

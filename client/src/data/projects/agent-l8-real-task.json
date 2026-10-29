@@ -4,6 +4,7 @@
   "sidebarMode": "codeLab",
   "quickCheck": "gate",
   "status": "published",
+  "thumbnail": "/mock-art/build-an-ai-agent/l8.webp",
   "id": "agent-l8-real-task",
   "title": "Find the Real Task 🎯",
   "subtitle": "Whose time are you saving? Name them. Then cut the idea down to what can actually ship.",

@@ -4,6 +4,7 @@
   "sidebarMode": "codeLab",
   "quickCheck": "gate",
   "status": "published",
+  "thumbnail": "/mock-art/build-an-ai-agent/l9.webp",
   "id": "agent-l9-build",
   "title": "Build It 🔨",
   "subtitle": "Your agent, your task, your tools, your guardrails. Everything from the last seven classes, in one file.",

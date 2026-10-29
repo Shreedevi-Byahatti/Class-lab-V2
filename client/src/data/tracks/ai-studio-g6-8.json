@@ -1,0 +1,24 @@
+{
+  "id": "ai-studio-g6-8",
+  "title": "AI Studio",
+  "curriculumId": "coding-g6-8-paid",
+  "gradeBand": "6-8",
+  "backdrop": "/mock-art/build-an-ai-agent/cover.webp",
+  "modules": [
+    {
+      "n": 7,
+      "moduleId": "build-an-ai-agent",
+      "title": "Build an AI Agent",
+      "classes": [66, 75],
+      "art": "/mock-art/build-an-ai-agent/cover.webp",
+      "status": "open"
+    },
+    {
+      "n": 8,
+      "moduleId": "ai-inside-your-product",
+      "title": "AI Inside Your Product",
+      "classes": [76, 85],
+      "status": "open"
+    }
+  ]
+}
