@@ -2118,3 +2118,8 @@ Portfolio's pages are not in the sheet, so they are unchanged.
     "Directing AI", "Image and Design" and "Sound and Film" cards, come from
     `data/tracks/*`. They are never in `studentScope().modules`, which stays
     "modules with something open". Portfolio's wall counts are unaffected.
+
+- 2026-10-29 (layout): **Suneet: "leave Rooms out for students. That tab is only
+  for teachers."** This is the one exception to "match the design exactly".
+  A child's nav is the sheet's minus Rooms: Projects, Library, Concepts,
+  Portfolio. Teachers keep Rooms.
