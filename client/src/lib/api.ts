@@ -311,16 +311,27 @@ export function apiAiChat(args: {
   /** Student + server credits: this message is CHARGED, and the server takes
    *  the credit before calling the model (store.beginAiCharge mints the key). */
   creditKey?: string;
+  /** The lesson's grade band, so Concy speaks to that age. */
+  ageBand?: string;
 }) {
   const { creditKey, ...body } = args;
   if (isStudentSession()) {
-    return playRequest<{ reply: string; costCents: number; credits?: { balance: number } }>("POST", "/api/play/ai/chat", {
+    return playRequest<ChatReply>("POST", "/api/play/ai/chat", {
       ...body,
       credit: creditKey ? { key: creditKey } : undefined,
     });
   }
-  return request<{ reply: string; costCents: number; credits?: { balance: number } }>("POST", "/api/ai/chat", body);
+  return request<ChatReply>("POST", "/api/ai/chat", body);
 }
+
+/** `safety: "input"`: the child's message was blocked and `reply` is a help
+ *  line; the chat panel keeps REMOVED_CHAT_MESSAGE in its place so the words
+ *  are never saved. `safety: "reply"`: Concy's answer was refused. */
+type ChatReply = { reply: string; costCents: number; credits?: { balance: number }; safety?: "input" | "reply" };
+
+/** Must match REMOVED_MESSAGE in api/_liveai/concy.ts: the server reads it to
+ *  keep the help line showing if the child keeps talking about it. */
+export const REMOVED_CHAT_MESSAGE = "(message removed)";
 
 // ── state ───────────────────────────────────────────────────────────────────
 export function apiGetState(projectId: string) {

@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "tsx watch index.ts",
     "typecheck": "tsc --noEmit",
-    "test": "node --import tsx --test _routes/*.test.ts _utils/*.test.ts"
+    "test": "node --import tsx --test _routes/*.test.ts _utils/*.test.ts _liveai/*.test.ts"
   },
   "dependencies": {
     "@fal-ai/client": "^1.1.0",

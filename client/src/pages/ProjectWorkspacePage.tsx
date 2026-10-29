@@ -2256,6 +2256,7 @@ export function ProjectWorkspacePage() {
         .map((id) => assets[id]?.filename)
         .filter((n): n is string => !!n)}
       openFileNames={tabs.map((t) => t.filename)}
+      ageBand={lesson.ageBand}
     />
   );
   const whiteboardNode = (
