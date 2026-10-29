@@ -6,17 +6,23 @@
 // missing saved output is a refusal the child sees ("Run the print step once
 // more"), not an empty card.
 
-import type { ComicPiece, MazeRunPiece, PortfolioMarker, PythonOutputPiece, SheetPiece } from "./types";
+import type { ComicPiece, MazeRunPiece, PortfolioMarker, PythonOutputPiece, SheetPiece, WebAppPiece } from "./types";
 import { namesIn } from "./text";
+import { fillPreviewPlaceholders, previewDefaults } from "../webPreview";
 
 /** The slice of a lesson JSON a freezer reads. */
 export interface LessonForFreeze {
   id: string;
   title: string;
-  tasks: { id: string; title?: string; stageType?: string; conceptIds?: string[]; introducesConcept?: string }[];
+  tasks: {
+    id: string; title?: string; stageType?: string; conceptIds?: string[]; introducesConcept?: string;
+    cta?: { fields?: { key: string; default?: string }[] };
+  }[];
+  /** runtime:"web" lessons: the app's files (their starters fill a file never saved). */
+  files?: { name: string; language: string; starter?: string }[];
 }
 
-export type FreezeRefusal = { refused: "not_finished" | "no_wall_copy" | "bad_wall_copy"; message: string };
+export type FreezeRefusal = { refused: "not_finished" | "no_wall_copy" | "bad_wall_copy" | "own_name"; message: string };
 
 /** Concept id → its registry title; the caller passes the registry lookup. */
 export type ConceptTitle = (id: string) => string | undefined;
@@ -236,4 +242,63 @@ export function projectSheetForPublic(piece: SheetPiece, teacherHidden: readonly
         : f,
     ),
   };
+}
+
+// ── web-app (the planner) ───────────────────────────────────────────────────
+
+const WEB_FILE_MAX = 20_000;
+const WEB_TOTAL_MAX = 40_000;
+
+/** What a block-built planner never contains and a wall app must not: a way to
+ *  reach or show another site. The frame's sandbox and CSP are the real walls
+ *  (WebAppView); this refuses the obvious cases at send, so the teacher and the
+ *  parent are never asked to approve them. */
+const OFF_WALL: [RegExp, string][] = [
+  [/:\/\/|(?:src|href|action)\s*=\s*["']?\s*\/\//i, "a link to another website"],
+  [/<\s*(?:iframe|frame|object|embed|base|a|img|video|audio|source|link(?![^>]*style\.css))\b/i, "a link or a picture from somewhere else"],
+  [/http-equiv|\bsrcdoc\b|\blocation\s*[.=[]|\.\s*location\b|\bwindow\s*\.\s*open\b|\bdocument\s*\.\s*write|\bfetch\s*\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon|\bimport\s*\(|\beval\s*\(/i, "code that reaches outside the app"],
+  // Case-sensitive: every planner has `function (e)`.
+  [/\bFunction\s*\(|\bnew\s+Function\b/, "code that reaches outside the app"],
+];
+
+/** The pieces of the web app's text that would keep it off the wall. */
+export function offWallReasons(text: string): string[] {
+  return OFF_WALL.filter(([re]) => re.test(text)).map(([, why]) => why);
+}
+
+/** `saved` is the lesson's saved state (`extra`): codeBuffers holds each file
+ *  by NAME (runtime:"web"), and characterSheet the child's picks. A
+ *  placeholder still in a file is filled the way the phone preview fills it. */
+export function freezeWebApp(
+  lesson: LessonForFreeze,
+  marker: PortfolioMarker,
+  completed: readonly string[],
+  saved: { codeBuffers?: Record<string, string>; characterSheet?: Record<string, string> } | null,
+  ownNames: readonly string[],
+  now: string,
+  conceptTitle: ConceptTitle,
+): WebAppPiece | FreezeRefusal {
+  if (!new Set(completed).has(marker.fixStep)) {
+    return { refused: "not_finished", message: "Finish building your app first." };
+  }
+  const buffers = saved?.codeBuffers ?? {};
+  const raw = (lesson.files ?? []).map((f) => ({ name: f.name, language: f.language, text: buffers[f.name] ?? "" }));
+  const html = raw.find((f) => f.name === "index.html");
+  if (!html || !html.text.trim()) {
+    return { refused: "no_wall_copy", message: "Open your app once more, then send it." };
+  }
+  const files = fillPreviewPlaceholders(raw, previewDefaults(lesson.tasks), saved?.characterSheet ?? {})
+    .map((f) => ({ ...f, text: f.text.replace(/\r\n?/g, "\n") }));
+  const all = files.map((f) => f.text).join("\n");
+  if (files.some((f) => f.text.length > WEB_FILE_MAX) || all.length > WEB_TOTAL_MAX) {
+    return { refused: "bad_wall_copy", message: "Your app is too big for the wall." };
+  }
+  const why = offWallReasons(all);
+  if (why.length) {
+    return { refused: "bad_wall_copy", message: `Your app has ${why[0]}, and the wall can't show that. Take it out, then send it.` };
+  }
+  if (namesIn(all, ownNames).length) {
+    return { refused: "own_name", message: "Your app shows your real name. Change those words in your blocks, then send it. Your wall only uses your wall name." };
+  }
+  return { ...base(lesson, marker, completed, now, conceptTitle), kind: "web-app", files };
 }

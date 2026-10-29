@@ -15,6 +15,9 @@
 //      agent_card_final.json yet) → sends → the teacher sends back → resend →
 //      approve → parent approves → updates it → the old version stays up until
 //      the parent approves the new one → parent stops sharing.
+//   C. Coding demo pieces: World Cup, times-table, comic, and the planner
+//      (web-app: refused at send for an outside link or her own name; a
+//      classmate's name in the code asks the teacher to confirm).
 const BASE = "http://localhost:5174";
 if (!/^http:\/\/(localhost|127\.0\.0\.1):5174$/.test(BASE)) throw new Error("local demo only");
 
@@ -237,6 +240,42 @@ async function publish(room, kid, projectId, wallName, caption) {
   ok(img.status === 200 && (await img.arrayBuffer()).byteLength > 0, "the public image route serves the live piece");
   await req("POST", "/api/play/portfolio/pieces/hero-comic-studio/visibility", { token: kid.token, body: { hidden: true } });
   ok((await fetch(`${BASE}/api/public/piece/${linkId}/hero-comic-studio/image`)).status === 404, "hidden: the image is gone too");
+}
+
+{
+  // The planner (web-app): two children in one demo room; Meera sends hers.
+  const made = await req("POST", "/api/rooms", { body: { name: "Demo · planner-blocks", projectId: "planner-blocks", type: "demo", students: [{ name: "Meera", grade: 2 }, { name: "Ravi", grade: 2 }] } });
+  const room = made.body.room, kid = made.body.students.find((s) => s.name === "Meera");
+  const steps = (await import("../client/src/data/projects/planner-blocks.json", { with: { type: "json" } })).default.tasks.map((t) => t.id);
+  const files = (label, extraHtml = "") => ({
+    "index.html": `<!doctype html>\n<html>\n<head>\n  <meta charset="utf-8" />\n  <title>{planner_title}</title>\n  <link rel="stylesheet" href="style.css" />\n</head>\n<body>\n  <header class="topbar"><h1 id="title">{planner_title}</h1></header>\n  <form id="add-form" class="add-row">\n    <input id="new-item" placeholder="Add something to do…" autocomplete="off" />\n    <button id="add-btn" type="submit">${label}</button>\n  </form>\n  <ul id="list"></ul>${extraHtml}\n  <script src="script.js"></script>\n</body>\n</html>\n`,
+    "style.css": ":root { --theme: {theme_color}; }\n.topbar { background: var(--theme); color: #fff; padding: 16px; }\n.done { text-decoration: line-through; }\n",
+    "script.js": 'const list = document.getElementById("list");\nconst form = document.getElementById("add-form");\nconst box = document.getElementById("new-item");\nform.addEventListener("submit", function (e) {\n  e.preventDefault();\n  const li = document.createElement("li");\n  li.textContent = box.value;\n  list.appendChild(li);\n  box.value = "";\n});\n',
+  });
+  const save = (codeBuffers) => req("PUT", "/api/play/progress", { token: kid.token, body: { projectId: "planner-blocks", state: { currentTaskId: "ship-it", completedTaskIds: steps, completedAt: Date.now(), characterSheet: { planner_title: "My Homework Tracker", theme_color: "#2F9E44" }, codeBuffers } } });
+  const preview = async () => (await req("GET", "/api/play/portfolio/pieces/planner-blocks/preview", { token: kid.token })).body;
+
+  await save(files("Add", '\n  <img src="https://example.com/cat.png" />'));
+  const outside = await preview();
+  ok(outside.refused === "bad_wall_copy" && /another website/.test(outside.message), "planner: a picture from another website is refused at send");
+  await save(files("Add Meera's task"));
+  ok((await preview()).refused === "own_name", "planner: her own name in a block is refused at send");
+  await save(files("Add for Ravi"));
+  const pre = await preview();
+  ok(pre.frozen?.kind === "web-app" && pre.frozen.files.map((f) => f.name).join() === "index.html,style.css,script.js", "planner frozen as its three files");
+  ok(pre.frozen.files[0].text.includes("<h1 id=\"title\">My Homework Tracker</h1>") && pre.frozen.files[1].text.includes("--theme: #2F9E44"), "the picks are filled into the frozen files");
+
+  await req("PUT", "/api/play/portfolio/wall", { token: kid.token, body: { wallName: "Sunny Otter" } });
+  const v = (await req("POST", "/api/play/portfolio/pieces/planner-blocks/send", { token: kid.token, body: { caption: "My planner remembers my homework" } })).body;
+  const unconfirmed = await req("POST", `/api/rooms/${room.id}/portfolio/versions/${v.id}/review`, { body: { action: "approve", checks: { noPersonalDetails: true }, frozenSha: v.frozenSha } });
+  ok(unconfirmed.status === 422 && unconfirmed.body.error === "names_unconfirmed" && unconfirmed.body.details?.names?.includes("Ravi"), "a classmate's name inside the app's code asks the teacher to confirm");
+  const approved = await req("POST", `/api/rooms/${room.id}/portfolio/versions/${v.id}/review`, { body: { action: "approve", checks: { noPersonalDetails: true }, frozenSha: v.frozenSha, namesSeen: ["Ravi"] } });
+  ok(approved.status === 200, "approved once the teacher confirms the name");
+  const code = (await req("POST", `/api/rooms/${room.id}/portfolio/walls/${kid.id}/parent-link`)).body.code;
+  await req("POST", `/api/family/portfolio/versions/${v.id}/approve`, { parent: code, body: { frozenSha: v.frozenSha } });
+  const linkId = (await req("GET", "/api/play/portfolio", { token: kid.token })).body.linkId;
+  const wall = (await req("GET", `/api/public/wall/${linkId}`)).body;
+  ok(wall.pieces?.[0]?.kind === "web-app" && wall.pieces[0].frozen.files.length === 3 && !JSON.stringify(wall).includes("Meera"), "planner piece public as its files, no real name");
 }
 
 console.log(`\n✓ ${pass} checks passed against ${BASE} (LOCAL DEMO data)`);

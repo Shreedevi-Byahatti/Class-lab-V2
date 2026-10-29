@@ -1311,3 +1311,50 @@ Screenshot: `docs/portfolio/design/local-demo/08-teacher-rooms-pill.webp`.
 
 **Not checked:** dark and vibe themes. The pill uses the page's own `--ctp-*`
 tokens, but layout's walkthrough is the check.
+
+### Portfolio session: planner (web-app) piece built, as frozen code (2026-10-29)
+
+**Change to the contract (Suneet, P-25).** The planner piece is no longer "a
+screenshot taken in the child's browser". It is the app's three files, frozen by
+the server at send:
+- the wall shows a still;
+- **Try it** runs the app in a locked frame.
+
+The screenshot plan had two problems. The server could not check an image the
+child's device uploaded, and the image would show tasks typed into the app,
+which never pass the name check. PIECE-CONTRACT row `web-app` and §3 are
+updated.
+
+**Safety, outermost first:**
+1. **At send:** the piece is refused when it is too big, shows the child's own
+   name, or has a way out (`offWallReasons`: a link or picture from another site,
+   `location`, `fetch`, `window.open` and similar). A test generates every planner
+   solution with the real blocks, headless, to prove none is refused.
+2. **At review:** a classmate's name inside the code asks the teacher to confirm.
+   `frozenText` now feeds the name check for every kind: the app files, the
+   Python code and output, the hero's name, and the sheet lines not hidden.
+3. **On the wall:** the still has `sandbox=""` and runs no script. Try it adds
+   `allow-scripts allow-forms` only. The first element is a CSP with
+   `default-src 'none'`. Storage is in memory. A second frame load stops the app.
+
+**Verified:**
+- `portfolio-demo-webapp.mjs`, 13 of 13 checks in a browser:
+  - a real planner works under Try it, and its storage is gone after Stop;
+  - a tampered planner that slips past the send-time check with split strings
+    gets no request to any server, cannot move the wall page, and is stopped
+    when it navigates its frame.
+- `portfolio-demo-flow.mjs`: 61 of 61 pass. It adds the planner: refused for an
+  outside picture, refused for her own name, a classmate's name asks the teacher
+  to confirm, then the piece goes public as its files with no real name.
+- `portfolio-demo-ui.mjs`: 28 of 28 pass.
+- `test:client`: 415 of 415 pass.
+- typecheck, demo tsc and build pass; `validate:lessons` reports 63 valid; the
+  piece check reports 10 marked lessons.
+
+Screenshots: `docs/portfolio/design/local-demo/kind-planner-blocks-*.webp`.
+
+**Residual:** an app stuck in an endless loop can freeze the tab while it runs.
+The app runs only on a tap, and the teacher and the parent ran it before
+approving.
+
+**Layout:** nothing of yours was touched.

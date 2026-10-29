@@ -3,8 +3,9 @@
 // Props only: no store, catalog or network imports. It never runs the child's
 // code; it draws the frozen data and nothing else.
 
-import { useEffect, useRef, useState } from "react";
-import type { ComicPiece, FrozenPiece, MazeRunPiece, PythonOutputPiece, SheetPiece } from "@/lib/portfolio/types";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { ComicPiece, FrozenPiece, MazeRunPiece, PythonOutputPiece, SheetPiece, WebAppPiece } from "@/lib/portfolio/types";
+import { wallDoc } from "@/lib/portfolio/webWall";
 import "./portfolio.css";
 
 export type PieceAudience = "child" | "teacher" | "public";
@@ -38,6 +39,7 @@ export function PieceView({ piece, audience, hiddenFields = [], onToggleHide, sh
       {(piece.kind === "maze-run" || piece.kind === "game-run") && <MazeRun piece={piece} />}
       {piece.kind === "python-output" && <PythonOutput piece={piece} />}
       {piece.kind === "comic" && <Comic piece={piece} loadImage={loadImage} />}
+      {piece.kind === "web-app" && <WebApp piece={piece} />}
       {piece.kind === "sheet" && (
         <Sheet piece={piece} audience={audience} hiddenFields={hiddenFields} onToggleHide={onToggleHide} />
       )}
@@ -131,6 +133,63 @@ function PythonOutput({ piece }: { piece: PythonOutputPiece }) {
         </figcaption>
         <pre><code>{piece.output || "(nothing printed)"}</code></pre>
       </figure>
+    </div>
+  );
+}
+
+/** The child's app as a still; "Try it" runs it in a locked frame (webWall.ts).
+ *  A second load means the app navigated its frame: it is stopped. */
+function WebApp({ piece }: { piece: WebAppPiece }) {
+  const [run, setRun] = useState(false);
+  const [stopped, setStopped] = useState(false);
+  const [code, setCode] = useState(false);
+  const [mount, setMount] = useState(0);
+  const loads = useRef(0);
+  const doc = useMemo(() => wallDoc(piece.files, run), [piece.files, run]);
+  const restart = (next: boolean) => {
+    loads.current = 0;
+    setStopped(false);
+    setRun(next);
+    setMount((m) => m + 1);
+  };
+  return (
+    <div className="pf-app">
+      <div className="pf-app-phone">
+        <iframe
+          key={mount}
+          title={run ? `${piece.title}, running` : `${piece.title}, a still picture`}
+          sandbox={run ? "allow-scripts allow-forms" : ""}
+          referrerPolicy="no-referrer"
+          srcDoc={doc}
+          tabIndex={run ? 0 : -1}
+          className={run ? "is-running" : undefined}
+          onLoad={() => {
+            loads.current += 1;
+            if (loads.current > 1) {
+              setStopped(true);
+              setRun(false);
+              setMount((m) => m + 1);
+              loads.current = 0;
+            }
+          }}
+        />
+      </div>
+      <div className="pf-app-side">
+        {stopped && <p className="pf-banner" role="status">This app tried to open another page, so it was stopped.</p>}
+        <p className="pf-piece-sub">
+          {run ? "It's running. Anything you type stays on this screen and is gone when you leave." : "A still picture of the app. Tap Try it to use it."}
+        </p>
+        <div className="pf-actions" style={{ justifyContent: "flex-start" }}>
+          <button type="button" className="pf-toggle" aria-pressed={run} onClick={() => restart(!run)}>{run ? "Stop" : "Try it"}</button>
+          <button type="button" className="pf-toggle" aria-pressed={code} onClick={() => setCode((c) => !c)}>{code ? "Hide the code" : "See the code"}</button>
+        </div>
+        {code && piece.files.map((f) => (
+          <figure className="pf-code" key={f.name}>
+            <figcaption className="pf-sheet-k">{f.name}</figcaption>
+            <pre><code>{f.text}</code></pre>
+          </figure>
+        ))}
+      </div>
     </div>
   );
 }

@@ -9,8 +9,9 @@ does it. Layout folds this into SPEC v3; nothing here changes SPEC.md directly
 
 **Proven only locally.** Everything below runs in `pnpm demo` against the fake
 server:
-- `scripts/portfolio-demo-flow.mjs`: 54 API checks;
-- `scripts/portfolio-demo-ui.mjs`: 28 checks clicked in a browser.
+- `scripts/portfolio-demo-flow.mjs`: 61 API checks;
+- `scripts/portfolio-demo-ui.mjs`: 28 checks clicked in a browser;
+- `scripts/portfolio-demo-webapp.mjs`: 13 browser checks on the planner piece.
 
 The real api, migration and public deploy (PR-6, PR-7) are not written.
 
@@ -56,7 +57,7 @@ it public, at the unguessable link.
 | §6 row 27 | A teacher can record a Yes with no slip | **New residual:** the parent link is a bearer code. Whoever holds it can approve, including a child handed the link. Mitigations: the code is never in a child payload; the teacher can remake it; the parent page shows the child's first name so a wrong link is noticed | `engine.ts`; D-new-1 |
 | §8.3 tables | `portfolio_walls`, `_links`, `_consents`, `_tries`, `_submissions`, `_reports` | `walls` (+ `parent_token_hash`), `links`, `pieces` (student, project, role, module, hidden, live, pending), `versions` (+ `teacher_approved_at`, `published_at`, `parent_not_now_at`, `hidden_fields`), `reports`. No consents or tries tables | `engine.ts` `PortfolioState` |
 | §8.4 fences | `localAdapter` (localStorage mock) | Dropped: the demo fake server answers the real routes, and the client uses one HTTP client. Fence: `client/demo/**` is serve-only, and `vite.demo.config.ts` refuses `build` | layout's shell |
-| §9.1 `PieceKind`, `finalPiece` | 4 kinds in `lib/modules.ts`; manifest `finalPiece` | 8 kinds in `lib/portfolio/types.ts`; the marker lives in the lesson file and the catalog; the manifest names the slot (layout ACK #1-2) | PIECE-CONTRACT.md |
+| §9.1 `PieceKind`, `finalPiece` | 4 kinds in `lib/modules.ts`; manifest `finalPiece` | 8 kinds in `lib/portfolio/types.ts` (`web-app` is frozen code, P-25); the marker lives in the lesson file and the catalog; the manifest names the slot (layout ACK #1-2) | PIECE-CONTRACT.md |
 | §9.3 port | `PortfolioPort` with `triesUsed`, `recordParentAnswers`, `withdrawConsent`, `setShareIntent` | The reset-model routes (SYNC `f491540a`) | `lib/portfolioApi.ts`, `src/public/publicClient.ts` |
 | D4 | Signed slip, recorded by the teacher | Parent approves on the parent link | |
 | D8 | The teacher approves each piece; the parent says yes once | The teacher **and** the parent approve each version | |
@@ -90,6 +91,6 @@ room), §4.3 (freeze at send; server-side freezers), §4.6 take-down, §4.13
 - **Real server:** the api routes (PR-6) and the migration draft for the §8.3
   shape above.
 - **Public deploy (PR-7):** the rewrite for `/p/*` and `/f`, plus rate limits.
-- **Piece kinds:** `web-app` (`planner-blocks`, needs a screenshot at send).
-  The Hatch and doodle exhibits wait for How AI Works L10 and
-  `doodle-l10-expo`.
+- **Piece kinds:** every coding demo kind is built; `web-app` is frozen code
+  run in a locked frame, not a screenshot (P-25). The Hatch and doodle exhibits
+  wait for How AI Works L10 and `doodle-l10-expo`.

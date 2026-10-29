@@ -59,7 +59,7 @@ fields, text, counts, images the child made, or a recorded run.
 | `game-run` | `world-cup-penalties`, `archery-game` | the final round's result and the program's block counts | the result ("5 of 5 goals"), blocks used |
 | `python-output` | `times-table-machine` | the final program text (capped) and the printed output | the code, read-only, and its output |
 | `comic` | `hero-comic-studio` | the finished page image(s) the child made and the hero's name | the comic page |
-| `web-app` | `planner-blocks` | a screenshot of the finished app, taken in the child's browser at send | the screenshot, never the live app |
+| `web-app` | `planner-blocks` | the app's three files (`index.html`, `style.css`, `script.js`) as the server saved them, copied at send | a still of the app; **Try it** runs it in a locked frame. Never a screenshot (P-25) |
 | `doodle-exhibit` | Teach the Machine capstone `doodle-l10-expo` (teacher-preview, held back "until the portfolio project", `49ce031e`) | the child's own model summary and expo card, no classmates' drawings | the expo card |
 
 Every piece also carries, from real data only:
@@ -83,7 +83,8 @@ No grade, real name, teacher name or room name ever appears on the wall
 
 **Demo pieces built (2026-10-29):** maze-run (`robo-big-day-out`, `robo-junior`,
 `tiny-l1-signal`), game-run (`world-cup-penalties`, `archery-game`),
-python-output (`times-table-machine`), comic (`hero-comic-studio`).
+python-output (`times-table-machine`), comic (`hero-comic-studio`), web-app
+(`planner-blocks`). Every coding demo kind is built.
 
 The comic piece is the comic **page**, never the cover (the cover carries a
 byline). At send, the page image is copied into frozen storage keyed by its
@@ -91,8 +92,20 @@ sha256. The public, the parent, the teacher and the child each reach it only
 through their own permission-checked route. The hero's name is dropped when it
 matches the child's own name.
 
-Not built: `web-app` (`planner-blocks`). It needs a screenshot taken in the
-child's browser at send, so it is not offered yet (`FREEZABLE_KINDS`).
+The planner piece is the child's own code, frozen by the server (P-25):
+- **At send** it is refused when it is too big, when it shows the child's own
+  name, or when it has a way out: a link or picture from another site,
+  `location`, `fetch`, `window.open` and similar (`offWallReasons`). Every
+  solution the real blocks generate passes (`webAppSolutions.test.ts`).
+- **At review** a classmate's name in the code asks the teacher to confirm, as
+  in a caption (`frozenText`).
+- **On the wall** it is a still (`sandbox=""`, no script). **Try it** runs it with
+  `allow-scripts allow-forms` only. A CSP that comes first blocks every request.
+  Storage is in memory, so a visitor's typing is gone on Stop. If the frame tries
+  to load another page, the app is stopped (`webWall.ts`, `PieceView` `WebApp`).
+- **Residual:** an app stuck in an endless loop can freeze the tab while it runs.
+  The teacher and the parent both ran it before approving, and it runs only on
+  a tap.
 
 ## 4. What a lesson must have to be a good portfolio piece
 
