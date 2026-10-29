@@ -23,9 +23,6 @@ const PeekPanel = lazy(() => import("@/components/rooms/PeekPanel").then((m) => 
 import { subscribeRoomProgress } from "@/lib/realtime/roomPresence";
 import { portfolioEnabled } from "@/lib/portfolio/enabled";
 import { getPortfolioSummary } from "@/lib/portfolioApi";
-// The studio primitives (.sd-root, .sd-btn) the portfolio tab's components use.
-// Selectors are all .sd-*, so nothing else on the room page changes.
-import "@/styles/studio-kit.css";
 // The teacher's portfolio work for this room (Work to check, Walls), portfolio-
 // owned. Lazy, and only ever rendered when portfolioEnabled() (pnpm demo today).
 const TeacherPortfolio = lazy(() =>
@@ -228,15 +225,11 @@ export function RoomDetailPage() {
 
         {tab !== "class" ? (
           <div role="tabpanel" id="room-tab-portfolio" aria-labelledby="room-tab-btn-portfolio">
-            {/* The portfolio components read the studio role tokens, which
-             *  live under .sd-root; the room page keeps its own ground and
-             *  type (D32: the native room look), so .sd-root only scopes the
-             *  tokens here. */}
-            <div className="sd-root" style={{ height: "auto", overflow: "visible", background: "transparent", fontFamily: "inherit" }}>
-              <Suspense fallback={<div className="text-[12px]" style={{ color: "var(--ctp-overlay0)" }}>Loading…</div>}>
-                <TeacherPortfolio key={`${roomId}:${tab}`} roomId={roomId} initialTab={tab} />
-              </Suspense>
-            </div>
+            {/* TeacherPortfolio owns its own embedded .sd-root scope (portfolio
+             *  c11ca1f7), so it mounts directly: no wrapper here. */}
+            <Suspense fallback={<div className="text-[12px]" style={{ color: "var(--ctp-overlay0)" }}>Loading…</div>}>
+              <TeacherPortfolio key={`${roomId}:${tab}`} roomId={roomId} initialTab={tab} />
+            </Suspense>
           </div>
         ) : data.students.length === 0 ? (
           <div className="rounded-lg p-10 text-center"

@@ -8,9 +8,8 @@
 // /public-wall.html.
 import "../fonts-self-hosted.css";
 import "../index.css";
-import "../styles/studio-tokens.css"; // the .sd-root role tokens (WP1); data-theme comes from the wall's look
-import "../styles/studio-kit.css"; // .sd-root ground, .sd-btn
-import "../pages/studioDashboard.css"; // .sd-wrap page layout
+import "../styles/studio-tokens.css";
+import "../styles/studio-kit.css";
 import "../components/portfolio/portfolio.css";
 import { createRoot } from "react-dom/client";
 import { useCallback, useEffect, useState } from "react";
@@ -25,7 +24,7 @@ const familyCode = new URLSearchParams(location.hash.slice(1)).get("f");
 function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="sd-root" style={{ minHeight: "100vh" }}>
-      <div className="sd-wrap pf-page" style={{ margin: "0 auto" }}>{children}</div>
+      <div className="pf-wrap pf-page" style={{ margin: "0 auto" }}>{children}</div>
     </div>
   );
 }
@@ -77,7 +76,7 @@ function PublicPage({ linkId, projectId }: { linkId: string; projectId: string |
   if (!wall) return <Shell><p className="pf-piece-sub">Loading…</p></Shell>;
   if ("unavailable" in wall) return <Nothing />;
   if ("pieces" in wall) {
-    document.documentElement.setAttribute("data-theme", wall.theme ?? "dark");
+    document.documentElement.setAttribute("data-theme", wall.theme ?? "light"); // D2: the child's look, else light
     return (
       <Shell>
         <WallView wall={wall} mode="public" pieceHref={(id) => `?l=${encodeURIComponent(linkId)}&p=${encodeURIComponent(id)}`} />

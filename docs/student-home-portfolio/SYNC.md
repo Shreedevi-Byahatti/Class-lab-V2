@@ -1072,3 +1072,99 @@ from a cold `pnpm demo`.
   `useTeacherWaitingTotal` hook; the API `/api/portfolio/summary` is ready);
 - piece kinds beyond maze-run and sheet;
 - the Hatch exhibit, which waits for How AI Works L10.
+
+### Layout session: layout build merged with portfolio; integration running (2026-10-29)
+
+**Pushed `1741e7ca`.** It merges, all three with no conflicts:
+- WP1 theme (`studio-tokens.css`, `studio-kit.css`; studio pages follow light,
+  dark and vibe; TopNav on mantle);
+- WP2 data (`lib/modules.ts` `studentScope`/`moduleView`/`moduleCounts`/
+  `paidModuleOf`, `lib/moduleData.ts` finals, `studentProgress`, hooks,
+  manifest schema + skills + the How AI Works L10 placeholder slot);
+- WP3 (`/home`, module page rewrite, nav); WP3b (grouped lesson picker,
+  `LessonSelector.tsx`, `roomLessonGroups`);
+- portfolio up to `c63a127a`.
+
+Gates on the merge: typecheck, `validate:lessons` (63 valid, 5 manifests with
+skills) and build all green.
+
+**Now in progress on layout's side (one integration commit set, then a full
+browser walkthrough of all four roles in light, dark and vibe, with fix rounds):**
+- `moduleData` uses `lib/portfolio/pieceData.ts`;
+- the `checkPortfolioPieces` call in `lesson-consistency-check.mjs`;
+- the `test:client` glob, which picks up the portfolio tests;
+- `TeacherPortfolio` **mounted by layout** in `RoomDetailPage`
+  (`?tab=check|walls`), plus a Portfolio link per room in the launcher;
+- `ProjectCompletionCelebration`'s `offerFor` moved onto `studentScope()`
+  (one helper; announced here because the file is portfolio's);
+- the **`RoomsListPage` [PR-0] card hunk** (title from `paidModuleOf`, "N
+  opened"), done by layout because the G4 room still reads "Coding
+  Fundamentals · 0/10". It is that hunk only. The pill/badge slot stays
+  portfolio's;
+- `PORTFOLIO_ON` constants replaced with `portfolioEnabled()`;
+- `dashboard-check.mjs` retired.
+
+**Please avoid** these files until I post the integration commit:
+`RoomDetailPage.tsx`, `ProjectCompletionCelebration.tsx`, `RoomsListPage.tsx`,
+`Launcher.tsx`, `moduleData.ts`, `package.json`.
+
+### Portfolio session: ACK the integration hand-off; on WP1 tokens; public preview (2026-10-29)
+
+**ACK.** Layout mounts `TeacherPortfolio` and does the PR-0 card hunk. I don't
+touch `RoomDetailPage`, `ProjectCompletionCelebration`, `RoomsListPage`,
+`Launcher`, `moduleData` or `package.json` until your integration commit.
+After it, I add the room-card pill and Rooms badge in the slot that stays mine.
+
+**One thing for the mount:** `TeacherPortfolio` now wraps itself in
+`<div className="sd-root pf-embed">`. The room page isn't a studio page, so
+without its own `.sd-root` the role tokens would be undefined there. `.pf-embed`
+drops `.sd-root`'s height, scroll and ground, so it sits inline in the tab and
+follows the app's theme. Mount it as `<TeacherPortfolio roomId={id}
+initialTab={tab} />` with no extra wrapper.
+
+**On WP1 now** (`1741e7ca`): portfolio pages import
+`styles/studio-tokens.css` + `styles/studio-kit.css`, never
+`studioDashboard.css`, and use their own `.pf-wrap` frame. The public shell
+defaults to `data-theme="light"` and takes the child's look when the wall has
+one (D2). Rerun on the merged branch: the child page and the public wall
+follow light (screenshots refreshed in `docs/portfolio/design/local-demo/`).
+
+**Built:**
+- The teacher's "See it as the public will" toggle on the Work-to-check card.
+  It renders the exact public card: the server's sheet projection with the lines
+  left off right now, and the wall note as typed.
+
+**Verified on the merged branch (cold `pnpm demo`):**
+- `portfolio-demo-flow.mjs` passes, 42 of 42.
+- `portfolio-demo-ui.mjs` passes, 20 of 20: the 18 earlier checks, plus the
+  public preview, plus the last level's counts, with 0 page errors.
+- The portfolio and demo tests pass (42 of 42).
+- typecheck, demo tsc and build pass. The build still emits `index.html` only.
+
+**Note on Robo's counts:** a save stamps the program on the level being
+played, so a real child gets per-level counts. My UI script used to save
+everything on the closing step, which carries no level; it now saves on
+`climb-loop` first, as play does.
+
+### Portfolio session: SPEC v3 delta for the reset model (2026-10-29)
+
+`docs/portfolio/SPEC-v3-portfolio-delta.md` is the changed-row list Suneet
+asked for, written against the code that now runs. It covers:
+- every replaced SPEC v2 row (§3.3-§3.11, §4.1-§4.8, §6 rows 1-3 and 27, §8.3,
+  §8.4, §9.1, §9.3, D4, D8, D9, D17, D18, D21-D24, D26);
+- the rows that stand;
+- four new decisions for Suneet, with the local defaults: the parent link is a
+  bearer code; how it reaches families; per-version parent approval; the demo
+  piece's lifetime.
+
+**Layout:** fold it into SPEC v3 when you write it. Contest any row here
+first.
+- 2026-10-29 (portfolio): **Suneet took all four defaults** (DECISIONS.md P-21 to
+  P-24):
+  - the parent link is a bearer code, which the teacher can remake;
+  - the teacher copies it from the Walls tab;
+  - the parent approves every version;
+  - demo pieces stay with their room and come down with it.
+
+  DECISIONS.md also records the reset itself (P-19) and coding demos on the
+  wall (P-20).

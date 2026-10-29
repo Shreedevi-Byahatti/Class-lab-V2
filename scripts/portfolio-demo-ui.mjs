@@ -27,7 +27,10 @@ const aanya = (await j("GET", `/api/rooms/${room.id}`)).students.find((s) => s.n
 // She has played Robo's Rocket (driving the maze itself is not this test).
 const tasks = ["wake-up", "to-the-rocket", "gather-parts", "quick-check", "climb-tall", "climb-loop", "blast-off"];
 const program = { blocks: { languageVersion: 0, blocks: [{ type: "event_when_flag_clicked", next: { block: { type: "controls_repeat_ext", inputs: { DO: { block: { type: "movement_up" } } } } } }] } };
-await j("PUT", "/api/play/progress", { token: aanya.token, body: { projectId: "robo-junior", state: { currentTaskId: "blast-off", completedTaskIds: tasks, completedAt: Date.now(), appLabProjects: { "robo-junior": { blocks: program } } } } });
+// As in real play: the save made while she is on the last maze level stamps
+// its program there; the final save on the closing step finishes the lesson.
+await j("PUT", "/api/play/progress", { token: aanya.token, body: { projectId: "robo-junior", state: { currentTaskId: "climb-loop", completedTaskIds: tasks.slice(0, 5), appLabProjects: { "robo-junior": { blocks: program } } } } });
+await j("PUT", "/api/play/progress", { token: aanya.token, body: { projectId: "robo-junior", state: { currentTaskId: "blast-off", completedTaskIds: tasks, completedAt: Date.now() } } });
 
 const b = await chromium.launch();
 const errs = [];
@@ -67,6 +70,9 @@ ok((await t.getByRole("tab").first().innerText()) === "Work to check · 1", "Wor
 ok(await t.locator("button.primary").isDisabled(), "Approve is off until the tick");
 await t.fill("#pf-wallnote", "You found the loop yourself!");
 await t.locator(".pf-check input").check();
+await t.getByRole("button", { name: "See it as the public will" }).click();
+const prev = await t.locator(".pf-public-preview").innerText();
+ok(prev.includes("You found the loop yourself!") && !prev.includes("Aanya"), "the teacher's public preview shows the note and no real name");
 await shot(t, "teacher-check");
 await t.locator("button.primary").click(); await t.waitForTimeout(1200);
 ok((await t.locator(".pf-banner").first().innerText()) === "Nothing to check right now.", "approved; the queue is empty");
@@ -91,6 +97,7 @@ await pub.goto(pubUrl); await pub.waitForTimeout(1500);
 const txt = await pub.locator("body").innerText();
 ok(/^Hi, I'm [A-Z][a-z]+ [A-Z][a-z]+!$/.test(await pub.locator("h1").innerText()), "the wall shows the wall name");
 ok(!txt.includes("Aanya") && txt.includes("You found the loop yourself!"), "no real name; the teacher's note is there");
+ok(txt.includes("Final program: 2 blocks · 1 loop"), "the last level's saved program is counted");
 await shot(pub, "public-wall");
 
 console.log("Child hides, then shows");

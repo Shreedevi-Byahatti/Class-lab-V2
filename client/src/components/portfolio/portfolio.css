@@ -5,6 +5,12 @@
  * --fs-*), so layout's WP1 theme values apply without a change here.
  * No literal colours below. */
 
+/* Page frame for portfolio pages (studioDashboard.css's .sd-wrap is layout's). */
+.pf-wrap { position: relative; max-width: var(--content-max); margin: 0 auto; padding-inline: 40px; padding-block: 24px 48px; }
+@container sd (max-width: 760px) { .pf-wrap { padding-inline: 16px; } }
+/* A studio scope embedded in a non-studio page (the room page's tabs). */
+.sd-root.pf-embed { height: auto; overflow: visible; background: transparent; border-radius: var(--r-panel); }
+
 .pf-piece { display: grid; gap: 14px; }
 .pf-piece-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .pf-piece-title { font-size: var(--fs-card-title); font-weight: 700; color: var(--text-display); margin: 0; }
@@ -128,3 +134,5 @@
 .pf-linkbox { display: inline-flex; gap: 6px; align-items: center; }
 .pf-linkbox input { width: 220px; font: inherit; font-size: var(--fs-detail); color: var(--text-strong) !important; background: var(--glass-dim) !important; border: 1px solid var(--hairline) !important; border-radius: var(--r-badge); padding: 3px 6px; }
 .pf-report { display: inline-flex; gap: 6px; align-items: center; color: var(--amber); }
+
+.pf-public-preview { border: 1px dashed var(--border-next); border-radius: var(--r-panel); padding: 16px; }

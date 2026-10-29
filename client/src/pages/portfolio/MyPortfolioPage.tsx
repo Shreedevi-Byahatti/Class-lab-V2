@@ -7,9 +7,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import "@/styles/studio-tokens.css"; // the .sd-root role tokens (WP1), light/dark/vibe
-import "@/styles/studio-kit.css"; // .sd-root ground, .sd-btn
-import "../studioDashboard.css"; // .sd-wrap page layout
+import "@/styles/studio-tokens.css";
+import "@/styles/studio-kit.css";
 import "@/components/portfolio/portfolio.css";
 import { PieceView } from "@/components/portfolio/PieceView";
 import { SendPieceSheet } from "@/components/portfolio/SendPieceSheet";
@@ -94,19 +93,19 @@ export function MyPortfolioPage() {
 
   if (failed) {
     return (
-      <div className="sd-root"><div className="sd-wrap pf-page">
+      <div className="sd-root"><div className="pf-wrap pf-page">
         <p className="pf-banner" role="alert">Your portfolio didn't load.</p>
         <button type="button" className="sd-btn" onClick={load}>Try again</button>
       </div></div>
     );
   }
-  if (!data) return <div className="sd-root"><div className="sd-wrap pf-page"><p className="pf-piece-sub">Loading…</p></div></div>;
+  if (!data) return <div className="sd-root"><div className="pf-wrap pf-page"><p className="pf-piece-sub">Loading…</p></div></div>;
 
   const publicUrl = data.linkId ? `${window.location.origin}/public-wall.html?l=${data.linkId}` : null;
 
   return (
     <div className="sd-root">
-      <div className="sd-wrap pf-page">
+      <div className="pf-wrap pf-page">
         <span className="pf-demo-tag">Local demo · nothing leaves this computer</span>
         <header className="pf-page-h">
           <h1 className="pf-wall-name">My portfolio</h1>
