@@ -12,6 +12,8 @@ import type { AddressInfo } from "node:net";
 import type { Server } from "node:http";
 import supabaseAdmin from "../_utils/supabase.js";
 import { hashToken } from "../_utils/tokens.js";
+import { SafetyChecker } from "../_liveai/safety.js";
+import { setConcySafetyForTests } from "../_liveai/concy.js";
 import router from "./play.routes.js";
 
 const TOKEN = "route-test-token-0123456789";
@@ -74,8 +76,11 @@ before(async () => {
     if (!url.startsWith("http://127.0.0.1")) { providerCalls += 1; throw new Error(`unexpected network call: ${url}`); }
     return realFetch(input, init);
   }) as typeof fetch;
+  // Concy's safety check runs first on /ai/chat; its vendor half is faked so
+  // these credit cases stay offline (Concy's own cases: playConcy.test.ts)
+  setConcySafetyForTests(new SafetyChecker({ async classify(texts: string[]) { return texts.map(() => null); } }));
 });
-after(() => { server.close(); });
+after(() => { server.close(); setConcySafetyForTests(null); });
 beforeEach(() => { ledger = []; providerCalls = 0; install(); });
 
 const post = async (path: string, body: unknown) => {

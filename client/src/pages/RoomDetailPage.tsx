@@ -3,7 +3,7 @@
 //   • Click a student → read-only Blockly mirror of their workspace
 // The "Enter room" button puts the teacher INTO the project, scoped to
 // this room's progress (her sandbox state stays untouched).
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, lazy, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   apiAddRoomStudents,
@@ -20,8 +20,8 @@ import { enterRoom } from "@/lib/roomContext";
 import { GRADE_OPTIONS, gradeLabel } from "@/lib/grade";
 import { buildPlayLinkShare } from "@/lib/playLink";
 import { extractAiImages, type StudentAiImage } from "@/lib/studentArtifacts";
-import { ReadOnlyBlocklyMirror } from "@/components/rooms/ReadOnlyBlocklyMirror";
 import { BuddyChecksPanel } from "@/components/rooms/BuddyChecksPanel";
+const PeekPanel = lazy(() => import("@/components/rooms/PeekPanel").then((m) => ({ default: m.PeekPanel })));
 import { subscribeRoomProgress } from "@/lib/realtime/roomPresence";
 
 export function RoomDetailPage() {
@@ -35,11 +35,6 @@ export function RoomDetailPage() {
   // Learner-level milestones the lesson declares (task.milestone), in order.
   const [milestones, setMilestones] = useState<RoomMilestone[]>([]);
   const [projectTitle, setProjectTitle] = useState<string | null>(null);
-  // codeLab lessons (the Python comics) have no Blockly workspace, so the
-  // read-only block mirror is always empty ("No blocks placed yet"). Skip it
-  // for those and show a short note instead. Blockly/stage (stepFocus) lessons
-  // are unchanged.
-  const [isCodeLesson, setIsCodeLesson] = useState(false);
   // AI images the selected student generated. Fetched lazily (one student
   // at a time) via the per-student detail endpoint, which returns the full
   // `extra` blob; the bulk room list deliberately omits it to stay light.
@@ -90,15 +85,16 @@ export function RoomDetailPage() {
   useEffect(() => {
     if (!data?.room.projectId) return;
     void import(`@/data/projects/${data.room.projectId}.json`).then((m) => {
-      const lesson = m.default as { title?: string; sidebarMode?: string; tasks: { id: string; title: string; milestone?: { title: string } }[] };
+      const lesson = m.default as { title?: string; sidebarMode?: string; tasks: ({ id: string; title: string; stepType?: string; stageType?: string; instructions?: string; milestone?: { title: string } } & Record<string, unknown>)[] };
       const tasks = lesson.tasks ?? [];
       setTaskOrder(tasks.map((t) => t.id));
       setMilestones(tasks.flatMap((t) => (t.milestone ? [{ taskId: t.id, title: t.milestone.title }] : [])));
       setTaskTitles(Object.fromEntries(tasks.map((t) => [t.id, t.title])));
       setProjectTitle(lesson.title ?? null);
-      setIsCodeLesson(lesson.sidebarMode === "codeLab");
     }).catch(() => {});
   }, [data?.room.projectId]);
+
+  const selectedUpdatedAt = selectedId ? (data?.progress ?? []).find((p) => p.student_id === selectedId)?.updated_at : undefined;
 
   const progressByStudent = useMemo(() => {
     const m = new Map<string, RoomDetailProgress>();
@@ -119,7 +115,8 @@ export function RoomDetailPage() {
       })
       .catch(() => { if (!cancelled) setAiImages({ studentId: selectedId, images: [] }); });
     return () => { cancelled = true; };
-  }, [selectedId, roomId, data?.room.projectId]);
+    // the selected child's progress row changing (poll or realtime) refreshes it
+  }, [selectedId, roomId, data?.room.projectId, selectedUpdatedAt]);
 
   if (error) {
     return (
@@ -278,16 +275,13 @@ export function RoomDetailPage() {
                       </div>
                     )}
                   </div>
-                  {isCodeLesson ? (
-                    <div
-                      className="rounded-lg flex items-center justify-center text-center text-[12px] px-4"
-                      style={{ height: 380, background: "var(--ctp-mantle)", border: "1px solid var(--ctp-surface0)", color: "var(--ctp-overlay0)" }}
-                    >
-                      Live workspace preview isn't available for this lesson. Track progress above.
-                    </div>
-                  ) : (
-                    <ReadOnlyBlocklyMirror blocksJson={selectedProgress?.blocks_json ?? null} />
-                  )}
+                  {/* The same live view as the avatar strip's panel (every lab
+                      format, quiz answers, Hatch and Doodle work), drawn in
+                      place. It used to be a second, weaker copy that showed a
+                      quiz or celebration step over leftover blocks. */}
+                  <Suspense fallback={<div className="text-[12px]" style={{ color: "var(--ctp-overlay0)" }}>Loading…</div>}>
+                    <PeekPanel key={selected.id} inline roomId={data.room.id} studentId={selected.id} projectId={data.room.projectId ?? undefined} />
+                  </Suspense>
                   {aiImages?.studentId === selected.id && aiImages.images.length > 0 && (
                     <StudentAiGallery images={aiImages.images} />
                   )}
