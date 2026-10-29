@@ -1,322 +1,500 @@
-import { Link, useParams, Navigate } from "react-router-dom";
-import { useStore } from "@/store";
-import { isStudentSession } from "@/lib/studentSession";
-import { getLesson } from "@/lib/catalog";
-import { OptImage } from "@/components/shared/OptImage";
-
-/** An "open" lesson whose catalog status is teacher-preview: teachers can play
- *  it, students are turned away at the door, so the page must say so. */
-function isTeacherPreview(projectId?: string): boolean {
-  return !!projectId && getLesson(projectId)?.status === "teacher-preview";
-}
-
-/** Cover art for a lesson, if the catalog has any. */
-function thumbOf(projectId?: string): string | undefined {
-  return (projectId && getLesson(projectId)?.thumbnail) || undefined;
-}
-
 /**
- * The SMALL variant of a cover, written beside it by scripts/gen-lesson-tiles.mjs
- * and enforced by `pnpm gen:tiles --check`.
+ * /modules/:moduleId: one module, for a paid student or for a teacher
+ * (SPEC §3.2, WP3). Built to the CodeAI Studio sheet (frame 02, module detail)
+ * and following the app theme (light, dark, vibe): every colour in
+ * modulePage.css is a theme token.
  *
- * This page draws covers at 104x60 and 168x96. The full-size cover is ~57 KB —
- * 588 KB of art on a ten-lesson module page, for pictures the size of a stamp.
- * The tile is ~10 KB and still 360px wide, so it stays crisp on a retina iPad.
- * Keep this replacement in lockstep with tilePath() in that script.
+ * Who sees what
+ *   - Paid student: only modules in studentScope().modules (each holds at least
+ *     one lesson the room opened, D12). Rows are the room's schedule: open rows
+ *     link to the lesson, locked rows say "Your teacher opens this one" and
+ *     link nowhere. The ONE gradient action is the resume block's
+ *     Start/Continue lesson.
+ *   - Demo student: /projects (unchanged).
+ *   - Teacher or admin: every module, with ready and teacher-preview rows
+ *     opening the lesson. No resume block, so no gradient action.
+ *
+ * Access rule (D11, approved with its reversal clause; replaces the rule from
+ * 70f79422 that kept every student off this page): a paid student may open
+ * /modules/:id only for a module in studentScope().modules; anything else goes
+ * to /home. The room still decides what is open: scope comes only from the
+ * room's unlocked lessons, locked rows have no link, and the workspace gate
+ * (ProjectWorkspacePage) is unchanged. See SPEC §11 D11.
+ *
+ * Data: lib/modules.ts (moduleView, studentScope, moduleCounts), the capstone
+ * slot from lib/moduleData.ts (finalLessonOf), progress from
+ * hooks/useStudentProgress (local store merged with the server), the session
+ * from hooks/useStudentInfo. The manifest's `subtitle` and `emoji` are never
+ * rendered: every subtitle ends in an emoji and two say "classes".
  */
-function tileFor(src: string): string {
-  return src.replace(/\.(webp|jpe?g|png)$/i, "-tile.webp");
+import { useMemo, type ReactNode } from "react";
+import { Link, Navigate, useParams } from "react-router-dom";
+import { getCurriculum, getLesson, getModule } from "@/lib/catalog";
+import { isStudentSession } from "@/lib/studentSession";
+import { useStudentInfo } from "@/hooks/useStudentInfo";
+import { useStudentProgress } from "@/hooks/useStudentProgress";
+import {
+  classesLabel,
+  moduleCounts,
+  moduleView,
+  pad2,
+  studentScope,
+  type LessonRowView,
+  type ModuleView,
+  type SkillView,
+  type StudentScope,
+  type Voice,
+} from "@/lib/modules";
+import { finalLessonOf, getModuleManifest } from "@/lib/moduleData";
+import { trackOfModule } from "@/data/tracks";
+import { stateLabel } from "@/components/modules/DashboardKit";
+import "./modulePage.css";
+
+/** "Your final piece" follows portfolioEnabled() (SPEC §9.3): on in DEV with
+ *  the portfolio mock, off in production until PR-6. That function is not on
+ *  this branch yet, so the card reads the same rule from the build mode.
+ *  TODO(portfolio): replace with portfolioEnabled() when lib/portfolio lands. */
+const PORTFOLIO_ON = import.meta.env.DEV;
+
+/** The small cover written beside each lesson cover by scripts/gen-lesson-tiles.mjs
+ *  (`pnpm gen:tiles --check` enforces it). Keep in lockstep with tilePath() there.
+ *  SPEC §3.1 moves this to lib/lessonArt.ts; until then it lives here. */
+const tileFor = (src: string): string => src.replace(/\.(webp|jpe?g|png)$/i, "-tile.webp");
+
+/** Curriculum tint for a lesson or module with no art (every Grades 6-8 lesson today). */
+const TINT: Record<string, string> = {
+  "coding-g1-2-paid": "green",
+  "coding-g3-5-paid": "blue",
+  "coding-g6-8-paid": "mauve",
+};
+
+type Audience = "student" | "teacher";
+
+export function ModulePage() {
+  const { moduleId = "" } = useParams();
+  const isStudent = isStudentSession();
+  const { session, status: infoStatus, refresh: refreshInfo } = useStudentInfo();
+  const progress = useStudentProgress();
+  const manifest = getModuleManifest(moduleId);
+
+  const scope: StudentScope | null = useMemo(
+    () =>
+      isStudent && session
+        ? studentScope({ grade: session.grade, activeProjectId: session.projectId, unlocked: session.unlocked })
+        : null,
+    [isStudent, session],
+  );
+
+  const view: ModuleView | null = useMemo(() => {
+    if (!manifest) return null;
+    if (scope) return moduleView(manifest, { audience: "student", scope, progress: progress.of });
+    return moduleView(manifest, { audience: "teacher" });
+  }, [manifest, scope, progress.of]);
+
+  // ── guard (SPEC §3.2) ──
+  if (isStudent) {
+    if (!session || session.type !== "paid") return <Navigate to="/projects" replace />;
+    if (!manifest || !view || !scope || !scope.modules.includes(moduleId)) return <Navigate to="/home" replace />;
+  } else if (!manifest || !view) {
+    return <Navigate to="/modules" replace />;
+  }
+
+  const audience: Audience = scope ? "student" : "teacher";
+  const voice: Voice = scope?.voice ?? "middle";
+  const catalogModule = getModule(moduleId);
+  const curriculumId = catalogModule?.curriculum ?? null;
+  const tint = (curriculumId && TINT[curriculumId]) || "mauve";
+  const track = trackOfModule(moduleId);
+  const overlay = track?.modules.find((m) => m.moduleId === moduleId);
+  const band = track?.gradeBand ?? catalogModule?.gradeBand ?? manifest.ageBand;
+  // Ships is quoted verbatim from the overlay, never the subtitle as a fallback;
+  // hidden for the young voice (D13: Ships for Grades 3-8, hidden for 1-2).
+  const ships = audience === "student" && voice === "young" ? null : (overlay?.ships ?? null);
+  const firstOpen = view.lessons.find((l) => l.href);
+  const heroArt = firstOpen?.thumbnail ? tileFor(firstOpen.thumbnail) : null;
+  const offline = audience === "student" && (infoStatus === "offline" || progress.status === "offline");
+
+  const eyebrow =
+    audience === "student"
+      ? `Module ${pad2(scope!.modules.indexOf(moduleId) + 1)}`
+      : (curriculumId && getCurriculum(curriculumId)?.title) || "Module";
+  const classes = audience === "teacher" && overlay ? classesLabel(overlay) : null;
+
+  return (
+    <div className="mp-root" data-voice={voice} data-tint={tint}>
+      <div className="mp-wrap">
+        <Link to={audience === "student" ? "/home" : "/modules"} className="mp-back">
+          {audience === "student" ? "← Projects" : "← Modules"}
+        </Link>
+
+        {offline && (
+          <div className="mp-offline" role="status">
+            <span>Can't reach ClassLab right now. Showing what this iPad saved.</span>
+            <button
+              type="button"
+              className="mp-btn sm"
+              onClick={() => {
+                void refreshInfo();
+                void progress.refresh();
+              }}
+            >
+              Try again
+            </button>
+          </div>
+        )}
+
+        <section className={`mp-hero${audience === "teacher" ? " is-teacher" : ""}`} aria-label={manifest.title}>
+          <Art className="mp-hero-art" src={heroArt} />
+          <div className="mp-hero-body">
+            <div className="mp-eyebrow">{eyebrow}</div>
+            <h1>{manifest.title}</h1>
+            {ships && <p className="mp-hero-desc">{ships}</p>}
+            <div className="mp-meta">
+              <span>{plural(view.counts.total, "lesson")}</span>
+              {audience === "teacher" && <span>One class each</span>}
+              <span>Grades {band}</span>
+              {classes && <span>{classes}</span>}
+            </div>
+          </div>
+          {audience === "student" && <Resume view={view} voice={voice} />}
+        </section>
+
+        <div className="mp-cols">
+          <section className="mp-panel mp-list" aria-label="Lessons in this module">
+            <div className="mp-panel-h">
+              <h2>Lessons in this module</h2>
+              <span className="n">{plural(view.lessons.length, "lesson")}</span>
+            </div>
+            <div className="mp-rows">
+              {view.lessons.map((l) => (
+                <LessonRow key={l.n} l={l} audience={audience} />
+              ))}
+            </div>
+          </section>
+
+          <aside className="mp-rail" aria-label="About this module">
+            <ProgressCard view={view} audience={audience} />
+            {view.skills.length > 0 && <SkillsCard skills={view.skills} audience={audience} />}
+            {audience === "student" && PORTFOLIO_ON && <FinalPieceCard moduleId={moduleId} />}
+            <NextModuleCard moduleId={moduleId} audience={audience} scope={scope} />
+          </aside>
+        </div>
+      </div>
+    </div>
+  );
 }
 
-/**
- * The lesson's tile. A module page is the first thing a teacher sees of a
- * module, and a column of numbered dots tells them nothing about what the ten
- * lessons actually are — so where the lesson HAS cover art, the tile becomes
- * that art with the step number badged onto it. Lessons with no art (and the
- * placeholder "coming soon" rows) keep the plain numbered square, so nothing
- * regresses for a module whose lessons are not illustrated yet.
- */
-function LessonTile({ lesson, done, open }: { lesson: Lesson; done: boolean; open: boolean }) {
-  const src = open ? thumbOf(lesson.projectId) : undefined;
-  // Only the DONE tick. The number used to sit here too, over the artwork,
-  // repeating the "Lesson 3 · Testing" line two centimetres to its right. The
-  // tick is not repeated anywhere, so it stays — and on a lesson not yet
-  // finished the thumbnail is now just the thumbnail.
-  const badge = done ? (
-    <span
-      className="grid place-items-center font-extrabold rounded-lg"
-      style={{
-        width: 26,
-        height: 26,
-        fontSize: 15,
-        backgroundColor: "var(--ctp-mauve)",
-        color: "#11111b",
-      }}
-    >
-      ✓
-    </span>
-  ) : null;
-  // No artwork. Two different cases share this branch and they must not say the
-  // same thing:
-  //   · a "coming soon" placeholder → 🔒, which is what the module header
-  //     already counts with ("🔒 4 coming soon").
-  //   · an OPEN, playable lesson that simply has no cover art yet → its number.
-  //     A lock there would tell a child a lesson they can play is locked. No
-  //     shipped lesson hits this today (every open row has a catalog thumbnail),
-  //     which is exactly why it would ship unnoticed the day one does not.
-  if (!src) {
+// ── pieces ────────────────────────────────────────────────────────────────
+
+const plural = (n: number, word: string): string => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+/** Lesson or module art; no art is a curriculum-tinted block, never a grey box. */
+function Art({ className, src }: { className: string; src: string | null }) {
+  return (
+    <div className={`${className}${src ? "" : " is-empty"}`} aria-hidden>
+      {src && <img src={src} alt="" loading="lazy" decoding="async" />}
+    </div>
+  );
+}
+
+/** The hero's right column (student only). The page's one gradient action. */
+function Resume({ view, voice }: { view: ModuleView; voice: Voice }) {
+  const cur = view.current;
+  if (!cur || !cur.href) {
     return (
-      <div
-        className="w-10 h-10 rounded-xl grid place-items-center shrink-0"
-        style={{
-          backgroundColor: open ? "var(--ctp-mauve)" : "var(--ctp-surface0)",
-          color: open ? "#11111b" : "var(--ctp-overlay1)",
-          fontSize: 15,
-        }}
-        aria-hidden
-      >
-        {done ? "✓" : open ? lesson.n : "🔒"}
+      <div className="mp-hero-resume">
+        <div className="mp-resume-k">Done for now</div>
+        <div className="mp-resume-s">
+          {view.finished ? "You finished every lesson in this module." : "Your teacher opens the next lesson."}
+        </div>
       </div>
     );
   }
+  const going = cur.state === "inprogress";
+  const steps =
+    going && cur.step && cur.taskCount
+      ? `Step ${cur.step} of ${cur.taskCount}`
+      : cur.taskCount
+        ? plural(cur.taskCount, "step")
+        : null;
   return (
-    <div
-      className="relative rounded-xl overflow-hidden shrink-0"
-      style={{ width: 104, height: 60, backgroundColor: "var(--ctp-surface0)" }}
-    >
-      <OptImage
-        src={tileFor(src)}
-        alt=""
-        loading="lazy"
-        className="absolute inset-0 w-full h-full object-cover"
-      />
-      {badge && <div className="absolute left-1 bottom-1">{badge}</div>}
+    <div className="mp-hero-resume">
+      <div className="mp-resume-k">{going ? "Pick up where you left off" : "Start here"}</div>
+      <div className="mp-resume-t">
+        Lesson {cur.n} · {cur.title}
+      </div>
+      {steps && voice !== "young" && <div className="mp-resume-s">{steps}</div>}
+      <Link to={cur.href} className="mp-btn primary lg pulse">
+        {going ? "Continue lesson" : "Start lesson"}
+      </Link>
     </div>
   );
 }
 
-/** A structured, multi-lesson course (net-new layer above projects). One module
- *  groups N ordered lessons; each "open" lesson points at a project JSON that
- *  renders in the normal workspace. Placeholders carry metadata only (the real
- *  lesson content lands later). Rendered in the native Catppuccin design. */
+/** Words for a row's state, said once, in the status column. */
+function statusOf(l: LessonRowView): { label: string | null; detail: string | null; spoken: string } {
+  const steps = l.taskCount ? plural(l.taskCount, "step") : null;
+  switch (l.state) {
+    case "done":
+      return { label: stateLabel("done"), detail: steps, spoken: "done" };
+    case "inprogress":
+      return {
+        label: stateLabel("inprogress", { current: l.current }),
+        detail: l.step && l.taskCount ? `Step ${l.step} of ${l.taskCount}` : steps,
+        spoken: l.current ? "you are here" : "in progress",
+      };
+    case "next":
+      return { label: stateLabel("next"), detail: steps, spoken: "up next" };
+    case "todo":
+      return { label: stateLabel("todo"), detail: steps, spoken: "not started" };
+    case "locked":
+      return { label: stateLabel("locked"), detail: "Your teacher opens this one", spoken: "locked" };
+    case "coming":
+      return { label: stateLabel("coming"), detail: null, spoken: "coming soon" };
+    case "ready":
+      return { label: stateLabel("ready"), detail: steps, spoken: "ready" };
+    case "teacher-preview":
+      // Teacher only (a child sees a teacher-preview lesson as coming soon).
+      return { label: null, detail: steps, spoken: "teacher preview" };
+  }
+}
 
-type Lesson = {
-  n: number;
-  title: string;
-  concept: string;
-  summary: string;
-  objectives: string[];
-  status: string; // "open" | "placeholder"
-  projectId?: string;
-};
-type ModuleData = {
-  id: string;
-  title: string;
-  subtitle: string;
-  ageBand: string;
-  courseTitle: string;
-  curriculumTitle: string;
-  world: string;
-  hero: string;
-  emoji: string;
-  estimatedWeeks: number;
-  lessons: Lesson[];
-};
+/** Fixed columns: 30 badge · 92 thumb · title, chip, summary · 170 status · 104 action. */
+function LessonRow({ l, audience }: { l: LessonRowView; audience: Audience }) {
+  const st = statusOf(l);
+  // Exactly one "you are here": the current row the child is part way through.
+  const tone = l.current && l.state === "inprogress" ? "current" : l.state;
+  const cls = `mp-row is-${tone}${l.current ? " is-pick" : ""}`;
 
-/** Every module manifest in data/modules, keyed by its own id.
- *
- *  This was three hand-written imports and a hand-written map. A module added
- *  to the catalogue but not to that map still rendered its card on /projects
- *  and then bounced to /projects when tapped, because `MODULES[id]` was
- *  undefined and the guard below reads that as "no such module". The failure
- *  is silent: no error, no 404, just a redirect that looks like a dead tile.
- *  build-an-ai-agent shipped to staging that way.
- *
- *  A glob removes the step you can forget. Dropping a manifest in the folder
- *  is now the whole job. */
-const MODULES: Record<string, ModuleData> = Object.fromEntries(
-  Object.values(
-    import.meta.glob<{ default: ModuleData }>("../data/modules/*.json", { eager: true }),
-  ).map((m) => [m.default.id, m.default]),
-);
+  let action: ReactNode = null;
+  if (l.href) {
+    if (audience === "teacher") action = <span className="mp-btn sm">Open</span>;
+    else if (l.current && l.state === "inprogress") action = <span className="mp-btn sm pink">Continue</span>;
+    else if (l.current) action = <span className="mp-btn sm amber">Start</span>;
+    else
+      action = (
+        <span className="mp-chev" aria-hidden>
+          ›
+        </span>
+      );
+  }
 
-export function ModulePage() {
-  const { moduleId } = useParams();
-  const projects = useStore((s) => s.projects);
-  const mod = moduleId ? MODULES[moduleId] : undefined;
-  if (!mod) return <Navigate to="/projects" replace />;
-  // Paid curriculum modules are teacher + admin only, students reach paid
-  // lessons via a backend-scheduled room, never by browsing the module page.
-  if (isStudentSession()) return <Navigate to="/projects" replace />;
-
-  const readyCount = mod.lessons.filter((l) => l.status === "open").length;
-  const doneCount = mod.lessons.filter(
-    (l) => l.projectId && projects[l.projectId]?.completedAt,
-  ).length;
-
-  return (
-    <div className="h-full overflow-y-auto" style={{ backgroundColor: "var(--ctp-base)" }}>
-      <div className="max-w-4xl mx-auto px-8 py-10">
-        {/* breadcrumb */}
-        <div className="text-[12px] mb-3" style={{ color: "var(--ctp-overlay1)" }}>
-          <Link to="/projects" style={{ color: "var(--ctp-subtext0)" }}>
-            Projects
-          </Link>
-          <span>{` / ${mod.curriculumTitle} / ${mod.courseTitle}`}</span>
+  const body = (
+    <>
+      <span className={`mp-num is-${l.current ? "pick" : l.state}`} aria-hidden>
+        {l.n}
+      </span>
+      <Art className="mp-row-thumb" src={l.thumbnail ? tileFor(l.thumbnail) : null} />
+      <div className="mp-row-body">
+        <div className="mp-row-title">
+          <span>{l.title}</span>
+          {l.isProjectSlot ? <span className="mp-chip quiet">Project</span> : <span className="mp-chip">{l.concept}</span>}
         </div>
+        {l.summary && <p className="mp-row-sum">{l.summary}</p>}
+      </div>
+      <div className={`mp-status ${tone}`}>
+        <StatusIcon l={l} />
+        {st.label !== null ? <span className="lab">{st.label}</span> : <span className="mp-chip quiet">Teacher preview</span>}
+        <span className="det">{st.detail ?? ""}</span>
+      </div>
+      <div className="mp-action">{action}</div>
+    </>
+  );
 
-        {/* module header */}
-        <div
-          className="rounded-lg p-6 mb-8 flex items-start gap-4"
-          style={{ backgroundColor: "var(--ctp-mantle)", border: "1px solid var(--ctp-surface0)" }}
-        >
-          {(() => {
-            // The module's own face: the first ready lesson's cover, falling
-            // back to the emoji tile for a module with no art yet.
-            const cover = thumbOf(mod.lessons.find((l) => l.status === "open")?.projectId);
-            if (!cover) {
-              return (
-                <div
-                  className="w-16 h-16 rounded-2xl grid place-items-center text-4xl shrink-0"
-                  style={{ backgroundColor: "var(--ctp-base)", border: "1px solid var(--ctp-surface0)" }}
-                >
-                  {mod.emoji}
-                </div>
-              );
-            }
-            return (
-              <div
-                className="rounded-2xl overflow-hidden shrink-0"
-                style={{ width: 168, height: 96, border: "1px solid var(--ctp-surface0)" }}
-              >
-                <OptImage src={tileFor(cover)} alt="" className="w-full h-full object-cover" />
-              </div>
-            );
-          })()}
-          <div className="flex-1 min-w-0">
-            <div
-              className="text-[10px] uppercase tracking-wider font-bold mb-1"
-              style={{ color: "var(--ctp-mauve)" }}
-            >
-              {`Module · ${mod.lessons.length} lessons · Grade ${mod.ageBand}`}
-            </div>
-            <h1 className="text-2xl font-extrabold" style={{ color: "var(--ctp-text)" }}>
-              {mod.title}
-            </h1>
-            <p className="text-[14px] mt-1" style={{ color: "var(--ctp-subtext0)" }}>
-              {mod.subtitle}
-            </p>
-            <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px]">
-              <Pill>{`${mod.emoji} World: ${mod.world}`}</Pill>
-              <Pill>{`✅ ${doneCount} done`}</Pill>
-              <Pill>{`▶ ${readyCount} lesson${readyCount === 1 ? "" : "s"}`}</Pill>
-              <Pill>{`🔒 ${mod.lessons.length - readyCount} coming soon`}</Pill>
-            </div>
+  if (l.href) {
+    const spoken = [`Lesson ${l.n}`, l.title, st.spoken, st.detail].filter(Boolean).join(", ");
+    return (
+      <Link to={l.href} className={cls} aria-label={spoken} aria-current={l.current ? "step" : undefined}>
+        {body}
+      </Link>
+    );
+  }
+  // Locked and coming rows: a plain block, not focusable, no link.
+  return <div className={cls}>{body}</div>;
+}
+
+function StatusIcon({ l }: { l: LessonRowView }) {
+  if (l.state === "inprogress") {
+    const p = l.taskCount ? Math.max(0, Math.min(1, l.stepsDone / l.taskCount)) : 0;
+    const C = 2 * Math.PI * 10;
+    return (
+      <svg className="ic mp-ring" viewBox="0 0 26 26" aria-hidden>
+        <circle className="track" cx="13" cy="13" r="10" />
+        <circle className="fill" cx="13" cy="13" r="10" strokeDasharray={`${p * C} ${C}`} transform="rotate(-90 13 13)" />
+      </svg>
+    );
+  }
+  return (
+    <span className="ic" aria-hidden>
+      {l.state === "done" ? <CheckIcon /> : l.state === "locked" || l.state === "coming" ? <LockIcon /> : null}
+    </span>
+  );
+}
+
+function ProgressCard({ view, audience }: { view: ModuleView; audience: Audience }) {
+  const { done, total } = view.counts;
+  if (audience === "teacher") {
+    return (
+      <div className="mp-panel">
+        <h3>Module progress</h3>
+        <div className="mp-frac">
+          <span>{plural(total, "lesson")}</span>
+          <span className="dim">{plural(view.steps.total, "step")}</span>
+        </div>
+      </div>
+    );
+  }
+  const words = `${done} of ${total} lessons`;
+  return (
+    <div className="mp-panel">
+      <h3>Module progress</h3>
+      <span
+        className="mp-bar"
+        role="progressbar"
+        aria-label="Module progress"
+        aria-valuemin={0}
+        aria-valuemax={total}
+        aria-valuenow={done}
+        aria-valuetext={words}
+      >
+        <i style={{ width: `${total ? (done / total) * 100 : 0}%` }} />
+      </span>
+      <div className="mp-frac">
+        <span>{words}</span>
+        <span className="dim">
+          {view.steps.done} of {view.steps.total} steps
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/** Authored skills, no tick (X3): a done lesson reads "Tried in Lesson n". */
+function SkillsCard({ skills, audience }: { skills: SkillView[]; audience: Audience }) {
+  return (
+    <div className="mp-panel">
+      <h3>Skills you'll build</h3>
+      <ul className="mp-skills">
+        {skills.map((s) => {
+          const tried = audience === "student" && s.tried;
+          const spoken =
+            audience === "teacher"
+              ? `${s.text}, lesson ${s.lesson}`
+              : tried
+                ? `${s.text}, tried in lesson ${s.lesson}`
+                : `${s.text}, lesson ${s.lesson}, not done yet`;
+          return (
+            <li key={`${s.lesson}-${s.text}`} className={s.dim ? "dim" : tried ? "tried" : ""} aria-label={spoken}>
+              <span className="t" aria-hidden>
+                {s.text}
+              </span>
+              <span className="s" aria-hidden>
+                {tried ? `Tried in Lesson ${s.lesson}` : `Lesson ${s.lesson}`}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+/** The module's capstone slot, as the child's portfolio sees it (SPEC §3.2, §3.3). */
+function FinalPieceCard({ moduleId }: { moduleId: string }) {
+  const final = finalLessonOf(moduleId);
+  if (!final) return null;
+  return (
+    <div className="mp-panel mp-final">
+      <h3>Your final piece</h3>
+      <div className="mp-final-t">
+        Lesson {final.n} · {final.title}
+      </div>
+      {final.status === "coming" ? (
+        <div className="mp-final-s">Final lesson coming soon</div>
+      ) : (
+        <Link to={`/portfolio#${moduleId}`} className="mp-btn sm">
+          Open my portfolio
+        </Link>
+      )}
+    </div>
+  );
+}
+
+/** Pinned to the rail's bottom edge. Student: the next module in the child's
+ *  curriculum (curricula.json order, not scope.modules, so the Locked state is
+ *  reachable); open when any of its lessons is open. Teacher: the next module
+ *  in this module's own curriculum, never locked. */
+function NextModuleCard({
+  moduleId,
+  audience,
+  scope,
+}: {
+  moduleId: string;
+  audience: Audience;
+  scope: StudentScope | null;
+}) {
+  const curriculumId = audience === "student" ? scope?.curriculumId : getModule(moduleId)?.curriculum;
+  const ids = (curriculumId && getCurriculum(curriculumId)?.moduleIds) || [];
+  const at = ids.indexOf(moduleId);
+  const nextId = at >= 0 ? ids[at + 1] : undefined;
+  if (!nextId) return null;
+  const mod = getModule(nextId);
+  const title = getModuleManifest(nextId)?.title ?? mod?.title ?? nextId;
+  const total = moduleCounts(nextId, () => false).total;
+  const lessonIds = mod?.lessonIds ?? [];
+  const thumb = lessonIds.map((id) => getLesson(id)?.thumbnail).find(Boolean) ?? null;
+  const art = thumb ? tileFor(thumb) : null;
+  const open = audience === "teacher" || lessonIds.some((id) => scope?.isOpen(id));
+
+  const inner = (
+    <>
+      <div className="head">
+        <span className="k">Next module</span>
+        {audience === "student" &&
+          (open ? (
+            <span className="mp-pill next">Up next</span>
+          ) : (
+            <span className="mp-pill locked">
+              <LockIcon /> Locked
+            </span>
+          ))}
+      </div>
+      <div className="body">
+        <Art className={`art${open ? "" : " is-locked"}`} src={art} />
+        <div>
+          <div className="t">{title}</div>
+          <div className="s">
+            {plural(total, "lesson")}
+            {audience === "teacher" && mod?.gradeBand ? ` · Grades ${mod.gradeBand}` : ""}
           </div>
         </div>
-
-        {/* lessons */}
-        <h2
-          className="text-[12px] font-bold uppercase tracking-wider mb-3"
-          style={{ color: "var(--ctp-subtext0)" }}
-        >
-          Lessons
-        </h2>
-        <div className="space-y-2">
-          {mod.lessons.map((l) => (
-            <LessonRow
-              key={l.n}
-              lesson={l}
-              done={!!(l.projectId && projects[l.projectId]?.completedAt)}
-            />
-          ))}
-        </div>
       </div>
-    </div>
+      {!open && <div className="u">Your teacher opens this one</div>}
+    </>
+  );
+  return open ? (
+    <Link to={`/modules/${nextId}`} className={`mp-panel mp-nextmod${audience === "student" ? " is-next" : ""}`}>
+      {inner}
+    </Link>
+  ) : (
+    <div className="mp-panel mp-nextmod is-locked">{inner}</div>
   );
 }
 
-function LessonRow({ lesson, done }: { lesson: Lesson; done: boolean }) {
-  const open = lesson.status === "open";
-  const preview = open && isTeacherPreview(lesson.projectId);
-  const inner = (
-    <div
-      className="flex items-start gap-4 p-4 rounded-lg transition-all"
-      style={{
-        backgroundColor: "var(--ctp-mantle)",
-        border: "1px solid var(--ctp-surface0)",
-        opacity: open ? 1 : 0.6,
-      }}
-    >
-      <LessonTile lesson={lesson} done={done} open={open} />
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-2">
-          <span
-            className="text-[10px] uppercase tracking-wider font-bold"
-            style={{ color: open ? "var(--ctp-mauve)" : "var(--ctp-overlay1)" }}
-          >
-            {`Lesson ${lesson.n} · ${lesson.concept}`}
-          </span>
-          {!open && (
-            <span
-              className="text-[9px] px-1.5 py-0.5 rounded font-bold uppercase"
-              style={{ backgroundColor: "var(--ctp-surface0)", color: "var(--ctp-overlay1)" }}
-            >
-              Coming soon
-            </span>
-          )}
-          {preview && (
-            <span
-              className="text-[9px] px-1.5 py-0.5 rounded font-bold uppercase"
-              style={{ backgroundColor: "var(--ctp-surface0)", color: "var(--ctp-peach)" }}
-              title="Teachers can open this lesson. Students cannot yet."
-            >
-              Teacher preview
-            </span>
-          )}
-        </div>
-        <div className="text-[15px] font-semibold mt-0.5" style={{ color: "var(--ctp-text)" }}>
-          {lesson.title}
-        </div>
-        <p className="text-[13px] mt-0.5 line-clamp-2" style={{ color: "var(--ctp-subtext0)" }}>
-          {/* Strip the author "PLACEHOLDER," draft marker so a child never sees
-              it on the post-lesson module screen (mirrors RoomDetailPage). */}
-          {lesson.summary?.replace(/^PLACEHOLDER\s*,?\s*/, "")}
-        </p>
-      </div>
-      {/* right column: the one control, right-aligned.
-          There used to be a yellow "Guard 🏅" / "Golden 🏅" / "Ghost-Hunter 🏅"
-          chip above it — a per-lesson `wing` label that named nothing the child
-          or the teacher can act on and that no other screen ever showed. It
-          stacked a third badge onto a row that already carries the concept and
-          the access state, so it went, along with the field behind it. */}
-      <div className="shrink-0 self-center flex flex-col items-end gap-2">
-        {open && lesson.projectId && (
-          <Link
-            to={`/projects/${lesson.projectId}`}
-            className="inline-block px-6 py-2.5 rounded-full font-extrabold text-[13px] text-center press-bounce"
-            style={{ background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))", color: "#11111b" }}
-          >
-            {/* Always "Play". A teacher-preview lesson opens the REAL, complete,
-                playable lesson — "Preview" promised something lesser and named
-                the access state a second time, which the badge already does. */}
-            ▶ Play
-          </Link>
-        )}
-      </div>
-    </div>
-  );
-
-  return <div className={open ? "" : "cursor-not-allowed"}>{inner}</div>;
-}
-
-function Pill({ children }: { children: React.ReactNode }) {
+/** Drawn, not typed: no emoji or dingbat glyphs on .sd pages. */
+function CheckIcon() {
   return (
-    <span
-      className="px-2 py-0.5 rounded font-medium"
-      style={{ backgroundColor: "var(--ctp-surface0)", color: "var(--ctp-subtext0)" }}
-    >
-      {children}
-    </span>
+    <svg className="mp-glyph" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden>
+      <path d="M3.5 8.5l3 3 6-7" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function LockIcon() {
+  return (
+    <svg className="mp-glyph" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
+      <rect x="3" y="7" width="10" height="7" rx="1.8" />
+      <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" />
+    </svg>
   );
 }
