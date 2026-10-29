@@ -33,6 +33,13 @@
       "CockpitStage, first-person rocket flight"
     ]
   },
+  "portfolio": {
+    "role": "demo",
+    "piece": "maze-run",
+    "title": "Robo's Big Day",
+    "summary": "Programs I built with blocks to walk Robo through every scene, using loops and decisions.",
+    "fixStep": "big-party"
+  },
   "crew": [
     {
       "id": "whiskers",

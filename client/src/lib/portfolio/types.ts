@@ -1,0 +1,219 @@
+// The portfolio contract (docs/portfolio/PIECE-CONTRACT.md, SYNC.md
+// "reset-model API"). Types only: the demo fake server and the real api routes
+// both answer in these shapes, so a screen built against the fake works
+// unchanged against the real thing.
+//
+// No imports: lib/catalog.ts imports PortfolioMarker from here, and tested
+// modules must never pull a glob or the store in through this file.
+
+// ── What a lesson says about itself (the `portfolio` block in its JSON) ──────
+
+export const PIECE_KINDS = [
+  "hatch-exhibit",
+  "sheet",
+  "maze-run",
+  "game-run",
+  "python-output",
+  "comic",
+  "web-app",
+  "doodle-exhibit",
+] as const;
+export type PieceKind = (typeof PIECE_KINDS)[number];
+
+/** capstone = a paid module's portfolio lesson; demo = a coding demo lesson. */
+export type PieceRole = "capstone" | "demo";
+
+export interface PortfolioMarker {
+  role: PieceRole;
+  piece: PieceKind;
+  /** The piece's name on the wall, in the child's voice. ≤ 32 chars, no emoji. */
+  title: string;
+  /** One plain line a parent understands. ≤ 120 chars, no emoji. */
+  summary: string;
+  /** The task id "Open it and fix it" reopens. */
+  fixStep: string;
+  /** Kind-specific: which saved output holds the piece. */
+  source?: { output?: string };
+}
+
+export type StudentType = "demo" | "paid";
+
+/** What the child is offered when a lesson ends (and on their portfolio site). */
+export interface WallOffer {
+  projectId: string;
+  role: PieceRole;
+  piece: PieceKind;
+  title: string;
+  summary: string;
+  fixStep: string;
+  /** The module the piece belongs to for this child (demo or paid membership). */
+  moduleId: string;
+}
+
+// ── What gets frozen at "Send to my teacher" ────────────────────────────────
+// Every piece is drawn from this data alone. The wall never runs the child's code.
+
+interface FrozenBase {
+  v: 1;
+  projectId: string;
+  /** The lesson's title, copied at freeze. */
+  lessonTitle: string;
+  /** The piece's name (PortfolioMarker.title), copied at freeze. */
+  title: string;
+  frozenAt: string;
+  /** Concept ids of the steps the child completed (at most 4 are shown). */
+  concepts: string[];
+  steps: { done: number; total: number };
+}
+
+export interface MazeRunPiece extends FrozenBase {
+  kind: "maze-run";
+  /** One entry per maze level the child solved, in lesson order. */
+  levels: { taskId: string; title: string; blocks: number; loops: number; decisions: number }[];
+}
+
+export interface SheetPiece extends FrozenBase {
+  kind: "sheet";
+  /** The public projection replaces the value of a hidden field. */
+  fields: { label: string; value: string; hidden?: "rule" | "teacher" }[];
+}
+
+export interface HatchExhibitPiece extends FrozenBase {
+  kind: "hatch-exhibit";
+  classes: { id: string; label: string; emoji: string }[];
+  exhibit: {
+    version: string; matched: number; tested: number; tray: string; watchOuts: string[]; visitor: string;
+    repairCheck: string | null; decision: string; observation: string; explanation: string;
+  };
+}
+
+/** Kinds without a freezer yet are not offered (wallOfferFor), so never frozen. */
+export type FrozenPiece = MazeRunPiece | SheetPiece | HatchExhibitPiece;
+
+/** The kinds that have a freezer and a renderer today. */
+export const FREEZABLE_KINDS: ReadonlySet<PieceKind> = new Set<PieceKind>(["maze-run", "sheet", "hatch-exhibit"]);
+
+// ── Versions: every send is a new version of the same piece ─────────────────
+
+export type VersionStatus =
+  | "with_teacher"
+  | "sent_back"
+  | "teacher_approved" // waits for the parent
+  | "published"
+  | "superseded"
+  | "taken_down";
+
+export type TakeDownReason = "personal_detail" | "not_finished" | "grown_up_asked" | "other";
+
+export interface PieceVersion {
+  id: string;
+  projectId: string;
+  /** 1, 2, 3, … per piece. There is no try limit. */
+  n: number;
+  caption: string;
+  frozen: FrozenPiece;
+  frozenSha: string;
+  status: VersionStatus;
+  /** Only the child sees it. */
+  returnNote: string | null;
+  /** Public: shown as "From my teacher". */
+  wallNote: string | null;
+  takeDown: { reason: TakeDownReason; note: string | null } | null;
+  sentAt: string;
+  teacherApprovedAt: string | null;
+  publishedAt: string | null;
+}
+
+export type WallTheme = "light" | "dark" | "vibe";
+export type WallLook = { theme: WallTheme; avatarId: number | null };
+export type WallLinkId = string & { readonly __brand: "WallLinkId" };
+
+// ── Child: GET /api/play/portfolio ──────────────────────────────────────────
+
+export interface MyPiece {
+  projectId: string;
+  role: PieceRole;
+  moduleId: string;
+  title: string;
+  /** The child hid it: off the wall at once; showing it again needs no new approval. */
+  hidden: boolean;
+  /** The version the public sees (when not hidden). */
+  live: PieceVersion | null;
+  /** with_teacher, sent_back or teacher_approved; at most one per piece. */
+  pending: PieceVersion | null;
+}
+
+export interface MyPortfolio {
+  wallName: string | null;
+  look: WallLook | null;
+  /** Non-null only while something is public (B4). */
+  linkId: WallLinkId | null;
+  pieces: MyPiece[];
+}
+
+// ── Teacher ─────────────────────────────────────────────────────────────────
+
+export interface QueueItem {
+  version: PieceVersion;
+  studentId: string;
+  studentName: string;
+  grade: number | null;
+  wallName: string | null;
+  role: PieceRole;
+  moduleId: string;
+  /** What is on the wall now for this piece, if anything. */
+  live: PieceVersion | null;
+}
+
+export type ReviewAction =
+  | { action: "approve"; wallNote?: string; checks: { noPersonalDetails: true }; frozenSha: string; namesSeen?: string[] }
+  | { action: "send_back"; returnNote: string; frozenSha: string };
+
+export interface RoomWallRow {
+  studentId: string;
+  studentName: string;
+  grade: number | null;
+  wallName: string | null;
+  published: number;
+  awaitingParent: number;
+  withTeacher: number;
+  hasParentLink: boolean;
+  openReports: { id: string; projectId: string | null; reason: ReportReason }[];
+}
+
+// ── Parent (private parent link): GET /api/family/portfolio ─────────────────
+
+export interface FamilyView {
+  /** The parent knows their child; the first name is shown here only, never in public. */
+  childFirstName: string;
+  wallName: string | null;
+  awaiting: { version: PieceVersion; title: string; skills: string[] }[];
+  published: { version: PieceVersion; title: string; hidden: boolean }[];
+  /** Non-null once something is published. */
+  linkId: WallLinkId | null;
+}
+
+// ── Public ──────────────────────────────────────────────────────────────────
+
+export type ReportReason = "personal_info" | "unkind" | "not_theirs" | "grown_up_stop" | "other";
+
+export interface PublicPiece {
+  projectId: string;
+  title: string;
+  lessonTitle: string;
+  kind: PieceKind;
+  caption: string;
+  /** "YYYY-MM" */
+  madeIn: string;
+  wallNote: string | null;
+  frozen: FrozenPiece;
+}
+
+export interface PublicWall {
+  wallName: string;
+  avatarId: number | null;
+  theme: WallTheme | null;
+  pieces: PublicPiece[];
+}
+
+export type Unavailable = { unavailable: true };

@@ -498,7 +498,14 @@
           "gradeBand": "K-2",
           "order": 2
         }
-      ]
+      ],
+      "portfolio": {
+        "role": "demo",
+        "piece": "maze-run",
+        "title": "Robo's Big Day",
+        "summary": "Programs I built with blocks to walk Robo through every scene, using loops and decisions.",
+        "fixStep": "big-party"
+      }
     },
     {
       "id": "robo-junior",
@@ -1919,7 +1926,17 @@
           "gradeBand": "6-8",
           "order": 10
         }
-      ]
+      ],
+      "portfolio": {
+        "role": "capstone",
+        "piece": "sheet",
+        "title": "My Agent Card",
+        "summary": "An AI helper I built for a real person, with the rules it follows and what it never does.",
+        "fixStep": "finish-card",
+        "source": {
+          "output": "agent_card_final.json"
+        }
+      }
     },
     {
       "id": "m8-l1-where-ai-helps",
@@ -2175,7 +2192,17 @@
           "gradeBand": "6-8",
           "order": 10
         }
-      ]
+      ],
+      "portfolio": {
+        "role": "capstone",
+        "piece": "sheet",
+        "title": "My Results Sheet",
+        "summary": "How well my AI feature really works: what I tested, its pass rate, what it costs and where it fails.",
+        "fixStep": "print-sheet",
+        "source": {
+          "output": "results_sheet_final.json"
+        }
+      }
     },
     {
       "id": "times-table-machine",

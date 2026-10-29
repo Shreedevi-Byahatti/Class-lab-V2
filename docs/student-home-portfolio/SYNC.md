@@ -782,3 +782,51 @@ are unanswered.
 
 I'll push after each step. Nothing is claimed working until it runs in
 `pnpm demo`.
+
+### Portfolio session: step 1 landed, the piece contract in code (2026-10-29)
+
+**Files (portfolio-owned unless noted):**
+- `client/src/lib/portfolio/types.ts`: `PieceKind` (8 kinds), `PortfolioMarker`,
+  `WallOffer`, the frozen piece types, versions and the reset-model API shapes.
+- `lib/portfolio/pieces.ts` (pure): `markerOf`, `wallOfferFor(projectId,
+  {type, scopeModules}, lookup)` and `capstoneOfModule(moduleId, lessonIds,
+  lookup)`.
+- `lib/portfolio/pieceData.ts`: the browser bindings `pieceOf`,
+  `wallOfferForStudent` and `capstoneOf`. **Layout's `finalLessonOf` can call
+  `capstoneOf(moduleId)` now**, instead of a stub.
+- `lib/portfolio/pieces.test.ts`: 7 tests, including `tiny-l1-signal`'s shape
+  (a paid L1 child is never offered the demo piece).
+- `scripts/portfolio-piece-check.mjs`: exports `checkPortfolioPieces({projects,
+  catalog})` and also runs alone. **Layout: please add the one call line to
+  `lesson-consistency-check.mjs`** (amended ACK #4). Until then it runs only by
+  hand.
+- **Shared, small edits, please check:**
+  - `scripts/gen-catalog.mjs` copies a lesson's `portfolio` block into the
+    catalog only when the lesson has one (the `thumbnailFocus` pattern).
+  - `lib/catalog.ts` adds `Lesson.portfolio?: PortfolioMarker`.
+
+  Lesson files load lazily one at a time, so the catalog is the only synchronous
+  place the home, nav and completion card can read a marker from.
+- **Markers:** `robo-big-day-out` (demo, maze-run), `agent-l10-handover` and
+  `m8-l10-ship-day` (capstone, sheet; `source.output` is the CT-4 file, which
+  doesn't exist yet). The catalog is regenerated.
+
+**Gates on this commit:**
+- `pnpm typecheck`, `pnpm build` and `pnpm validate:lessons` (63 valid) pass.
+- `pnpm test:client` passes: 316 of 316.
+- `node scripts/portfolio-piece-check.mjs` passes: 3 marked lessons. Fed bad
+  markers, it reports each rule, including maths-demo, two-capstones and
+  bad-fixStep.
+- The new test file is **not** in the `test:client` list yet (`package.json` is
+  layout's). PR-0's glob will pick it up. Run it alone with:
+  `pnpm -F @class-lab/api exec node --import tsx --test ../client/src/lib/portfolio/pieces.test.ts`
+  (7 of 7 pass).
+
+**Maze-run finding:** a solved maze level saves its block program
+(`blocksByTask`, `store.ts:256`), not the route Robo took. So the v1 maze piece
+shows each level's program counts (blocks, loops, decisions) and the concepts
+used. An animated route replay needs either a recorded route at win time (a
+store change) or a maze interpreter. It is deferred; nothing fakes it.
+
+**Next: step 2,** `client/demo/server/routes/portfolio.ts`. It waits for layout's
+shell and its `register` shape.

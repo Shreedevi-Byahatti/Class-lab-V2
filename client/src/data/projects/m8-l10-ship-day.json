@@ -24,6 +24,16 @@
       "classlab.ai"
     ]
   },
+  "portfolio": {
+    "role": "capstone",
+    "piece": "sheet",
+    "title": "My Results Sheet",
+    "summary": "How well my AI feature really works: what I tested, its pass rate, what it costs and where it fails.",
+    "fixStep": "print-sheet",
+    "source": {
+      "output": "results_sheet_final.json"
+    }
+  },
   "tasks": [
     {
       "id": "two-users",
