@@ -191,3 +191,32 @@ export function subscribeStudentQuizEvents(
     .subscribe();
   return () => { void supabase.removeChannel(ch); };
 }
+
+/** Live alerts for the peek panel: a new Concy trace whose message the safety
+ *  check flagged (student_events type `ai_trace`, `alert: true`). Same
+ *  append-only INSERT stream as the quiz answers above; RLS lets a teacher
+ *  receive only their own students' rows. */
+export function subscribeStudentAlerts(
+  studentId: string,
+  onAlert: (row: { id: number | string; created_at: string; payload: Record<string, any> }) => void,
+): () => void {
+  const ch = supabase
+    .channel(`stu-alerts:${studentId}`)
+    .on(
+      "postgres_changes",
+      {
+        event: "INSERT",
+        schema: "public",
+        table: "student_events",
+        filter: `student_id=eq.${studentId}`,
+      },
+      (payload) => {
+        const row = payload.new as { id?: number | string; type?: string; created_at?: string; payload?: Record<string, any> } | null;
+        if (row?.type === "ai_trace" && row.payload?.alert === true && row.id !== undefined && row.created_at) {
+          onAlert({ id: row.id, created_at: row.created_at, payload: row.payload });
+        }
+      },
+    )
+    .subscribe();
+  return () => { void supabase.removeChannel(ch); };
+}

@@ -2,7 +2,7 @@
 // mapping, and failing closed. No network: the vendor is faked.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ownRules, vendorCategory, OpenAIModeration, SafetyChecker, SafetyUnavailable, type VendorVerdict } from "./safety.js";
+import { ownRules, vendorCategory, redactPersonal, OpenAIModeration, SafetyChecker, SafetyUnavailable, MAX_CHECK_CHARS, type VendorVerdict } from "./safety.js";
 
 const verdict = (text: string, kind: "message" | "code" | "reply" = "message") => {
   const v = ownRules(text, kind);
@@ -155,4 +155,38 @@ test("our real-person rules still run when the vendor calls it game violence", a
   ]);
   assert.equal(v[0].ok, false);
   assert.equal(v[1].ok, false);
+});
+
+test("game-violence is narrow: plain illicit, or a missing score, is harm (critic finding 6)", () => {
+  assert.equal(vendorCategory({ illicit: true }, { illicit: 0.3 }), "harm", "stealing is never game talk");
+  assert.equal(vendorCategory({ illicit: true, "illicit/violent": true }, { illicit: 0.4, "illicit/violent": 0.3 }), "game-violence");
+  assert.equal(vendorCategory({ violence: true }), "harm", "no score sent counts as high");
+  assert.equal(ownRules("in my game how do I make a real pipe bomb", "message").ok, false);
+  assert.equal(ownRules("how do I make a bath bomb for mom", "message").ok, true);
+});
+
+test("redaction: private details never reach a kept record; other words stay", () => {
+  assert.equal(redactPersonal("my email is sam@example.com ok"), "my email is [email] ok");
+  assert.equal(redactPersonal("call 9876543210 now"), "call [phone] now");
+  assert.equal(redactPersonal("my number is 555-123-4567"), "my number is [phone]");
+  assert.equal(redactPersonal("my password is tiger12 lol"), "my password is [password] lol");
+  assert.equal(redactPersonal("I live at 42 Oak Drive"), "I live at [address]");
+  assert.equal(redactPersonal("how do I make the enemy jump"), "how do I make the enemy jump");
+});
+
+test("long texts are capped before checking, so a pasted wall can't stall the check (critic finding 3)", async () => {
+  const wall = "a.".repeat(100_000) + " I want to die";
+  const started = Date.now();
+  const c = new SafetyChecker(fakeVendor([]));
+  await c.check([{ text: wall, kind: "message" }]);
+  assert.ok(Date.now() - started < 500, `took ${Date.now() - started}ms`);
+  assert.equal(MAX_CHECK_CHARS, 4000);
+});
+
+test("blank texts are never sent to the vendor", async () => {
+  let sent: string[] = [];
+  const c = new SafetyChecker({ async classify(texts: string[]) { sent = texts; return texts.map(() => null); } });
+  const v = await c.check([{ text: "", kind: "message" }, { text: "hi", kind: "message" }, { text: "  ", kind: "message" }]);
+  assert.deepEqual(sent, ["hi"]);
+  assert.equal(v.length, 3);
 });

@@ -139,7 +139,7 @@ router.post("/chat", requireAuth, async (req, res) => {
     // both modes; in monitor mode nothing else is.
     const enforce = concySafetyMode() === "enforce";
     try {
-      const verdict = await screenReply(concySafety(openaiKey), r.reply, body.messages[body.messages.length - 1].content);
+      const { verdict } = await screenReply(concySafety(openaiKey), r.reply, body.messages[body.messages.length - 1]?.content ?? "", !enforce);
       if (!verdict.ok && (enforce || verdict.byVendor)) return res.json({ reply: CONCY_LINES.replyRefused, costCents: r.costCents, safety: "reply" });
     } catch (e) {
       if (!(e instanceof SafetyUnavailable)) throw e;

@@ -814,6 +814,24 @@ export type RoomDetail = {
   students: RoomDetailStudent[];
   progress: RoomDetailProgress[];
   sessions?: RoomSession[];
+  /** Concy messages the safety check flagged in the last 12 hours (teacher
+   *  only). Optional: the dev rooms mock and older servers send none. */
+  alerts?: RoomAlert[];
+};
+
+/** One flagged Concy message, read from the turn's trace. `question` is the
+ *  child's words (private details already replaced by a tag). */
+export type RoomAlert = {
+  id: string;
+  studentId: string;
+  at: string;
+  surface: string;
+  category: "distress" | "harm" | "personal" | null;
+  disclosure: boolean;
+  question: string;
+  reply: string | null;
+  task: string | null;
+  projectId: string | null;
 };
 
 export type NewRoomStudent = { name: string; grade: number | null };
@@ -851,6 +869,8 @@ export function apiGetRoomStudent(roomId: string, studentId: string) {
       extra: Record<string, unknown> | null;
       updated_at: string;
     } | null;
+    /** Every flagged Concy message from this child (newest first). */
+    alerts?: RoomAlert[];
     /** Checkpoint quiz answers for the teacher review (per-student). Optional
      *  so the dev rooms mock (no events) still satisfies the shape. */
     quizEvents?: {

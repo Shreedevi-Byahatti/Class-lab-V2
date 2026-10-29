@@ -37,9 +37,9 @@ export function lineFor(v: Exclude<SafetyVerdict, { ok: true }>): string {
 }
 
 /** The newest message is the child's own; it alone can trigger a line. */
-export type Screened =
+export type Screened = { vendorOk: boolean } & (
   | { block: Block; recorded: { category: SafetyCategory; disclosure?: true } }
-  | { block: null; messages: ChatMessage[]; context: ChatContext; dropped: number };
+  | { block: null; messages: ChatMessage[]; context: ChatContext; dropped: number });
 
 const CONTEXT_CODE_FIELDS = ["currentCode", "recentError", "extra"] as const;
 
@@ -48,7 +48,10 @@ const CONTEXT_CODE_FIELDS = ["currentCode", "recentError", "extra"] as const;
  * ONE vendor request:
  *  - the newest child message (it decides whether a line is shown);
  *  - the last three child messages joined, so a disclosure split over two
- *    messages is still caught (Buddy session review, 2026-10-29);
+ *    messages is still caught (Buddy session review, 2026-10-29). It counts
+ *    only when the NEWEST message completes it (the three before it, joined,
+ *    pass), so one disclosure doesn't repeat its line on the next two
+ *    questions (critic pass, 2026-10-29);
  *  - every earlier message (child messages as child text, Concy's own earlier
  *    replies as replies, since the history comes from the browser and could be
  *    altered); a flagged one is DROPPED from what reaches the model, silently;
@@ -58,13 +61,18 @@ const CONTEXT_CODE_FIELDS = ["currentCode", "recentError", "extra"] as const;
  * was removed by the chat panel after a block, and the newest message carries a
  * distress or harm signal word, the help line shows again rather than a normal
  * coding reply.
+ * `bestEffort` (monitor mode): if the vendor can't be reached our own rules
+ * still decide, and `vendorOk` is false. Otherwise an outage throws.
  */
-export async function screenRequest(checker: SafetyChecker, messages: ChatMessage[], context: ChatContext = {}): Promise<Screened> {
+export async function screenRequest(checker: SafetyChecker, messages: ChatMessage[], context: ChatContext = {}, bestEffort = false): Promise<Screened> {
   const newest = messages[messages.length - 1];
-  if (!newest || newest.role !== "user") throw new Error("the last message must be the child's");
+  // the app always ends on the child's message; anything else has no newest
+  // child text to judge, so it passes unchanged
+  if (!newest || newest.role !== "user") return { vendorOk: true, block: null, messages, context, dropped: 0 };
   const earlier = messages.slice(0, -1);
   const childTexts = messages.filter((m) => m.role === "user").map((m) => m.content).filter((t) => t !== REMOVED_MESSAGE);
   const joined = childTexts.slice(-3).join(" ");
+  const joinedBefore = childTexts.slice(-4, -1).join(" ");
 
   const ctxItems = (Object.entries(context) as [keyof ChatContext, string | undefined][])
     .filter(([, v]) => typeof v === "string" && v.trim() !== "")
@@ -73,42 +81,51 @@ export async function screenRequest(checker: SafetyChecker, messages: ChatMessag
   const items = [
     { text: newest.content, kind: "message" as const },
     { text: joined, kind: "message" as const },
+    { text: joinedBefore, kind: "message" as const },
     ...earlier.map((m) => ({ text: m.content, kind: m.role === "user" ? "message" as const : "reply" as const })),
     ...ctxItems.map((c) => ({ text: c.text, kind: c.kind })),
   ];
-  const verdicts = await checker.check(items);
+  const { verdicts, vendorOk } = bestEffort ? await checker.checkBestEffort(items) : { verdicts: await checker.check(items), vendorOk: true };
+  const FIRST_EARLIER = 3;
 
   const own = verdicts[0];
-  if (!own.ok) return { block: { ...own, line: lineFor(own) }, recorded: own.disclosure ? { category: own.category, disclosure: true } : { category: own.category } };
+  if (!own.ok) return { vendorOk, block: { ...own, line: lineFor(own) }, recorded: own.disclosure ? { category: own.category, disclosure: true } : { category: own.category } };
   const split = verdicts[1];
-  if (!split.ok && split.category === "distress") {
-    return { block: { ...split, line: lineFor(split) }, recorded: split.disclosure ? { category: "distress", disclosure: true } : { category: "distress" } };
+  const before = verdicts[2];
+  if (!split.ok && split.category === "distress" && (before.ok || before.category !== "distress")) {
+    return { vendorOk, block: { ...split, line: lineFor(split) }, recorded: split.disclosure ? { category: "distress", disclosure: true } : { category: "distress" } };
   }
   const recentChild = earlier.filter((m) => m.role === "user").slice(-2);
   if (recentChild.some((m) => m.content === REMOVED_MESSAGE) && SIGNAL.test(newest.content)) {
-    return { block: { category: "distress", line: CONCY_LINES.distress }, recorded: { category: "distress" } };
+    return { vendorOk, block: { category: "distress", line: CONCY_LINES.distress }, recorded: { category: "distress" } };
   }
 
   let dropped = 0;
   const kept: ChatMessage[] = [];
   earlier.forEach((m, i) => {
-    if (m.content === REMOVED_MESSAGE || !verdicts[2 + i].ok) { dropped += 1; return; }
+    if (m.content === REMOVED_MESSAGE || !verdicts[FIRST_EARLIER + i].ok) { dropped += 1; return; }
     kept.push(m);
   });
   kept.push(newest);
   const keptContext: ChatContext = {};
   ctxItems.forEach((c, i) => {
-    if (verdicts[2 + earlier.length + i].ok) keptContext[c.key] = c.text;
+    if (verdicts[FIRST_EARLIER + earlier.length + i].ok) keptContext[c.key] = c.text;
     else dropped += 1;
   });
-  return { block: null, messages: kept, context: keptContext, dropped };
+  return { vendorOk, block: null, messages: kept, context: keptContext, dropped };
 }
 
 /** Check a model reply before it is shown or saved. `question` is the child's
- *  newest message: a reply to a game question is read as game talk too. */
-export async function screenReply(checker: SafetyChecker, reply: string, question = ""): Promise<SafetyVerdict> {
-  const [v] = await checker.check([{ text: reply, kind: "reply", gameContext: isGameContext(question) }]);
-  return v;
+ *  newest message: a reply to a game question is read as game talk too.
+ *  `bestEffort` as in screenRequest. */
+export async function screenReply(checker: SafetyChecker, reply: string, question = "", bestEffort = false): Promise<{ verdict: SafetyVerdict; vendorOk: boolean }> {
+  const items = [{ text: reply, kind: "reply" as const, gameContext: isGameContext(question) }];
+  if (bestEffort) {
+    const r = await checker.checkBestEffort(items);
+    return { verdict: r.verdicts[0], vendorOk: r.vendorOk };
+  }
+  const [verdict] = await checker.check(items);
+  return { verdict, vendorOk: true };
 }
 
 /**
@@ -142,8 +159,13 @@ export function setConcyChatForTests(fn: ChatFn | null) {
 export function concyChat(): ChatFn {
   return testChat ?? chat;
 }
+/** Each moderation call gets this long, so both checks plus the model fit
+ *  inside the app's 30s wait (CONCY_BUDGET_MS). */
+export const CONCY_MODERATION_TIMEOUT_MS = 2_500;
+/** The whole Concy request, start to answer, under the app's 30s timeout. */
+export const CONCY_BUDGET_MS = 27_000;
 export function concySafety(apiKey: string): SafetyChecker {
-  return testChecker ?? new SafetyChecker(new OpenAIModeration(apiKey));
+  return testChecker ?? new SafetyChecker(new OpenAIModeration(apiKey, undefined, CONCY_MODERATION_TIMEOUT_MS));
 }
 
 /** Who Concy is talking to. The student's own grade (server-side, trusted)
