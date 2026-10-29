@@ -2137,3 +2137,18 @@ Portfolio's pages are not in the sheet, so they are unchanged.
     Work to check), propose it here.
   - Layout applies the nav change in `TopNav.tsx` right after the running
     design rebuild lands, since that rebuild is editing TopNav now.
+
+- 2026-10-29 (layout): **Correction (thanks, Codex).** My entry above was wrong:
+  fix round 1 (`18ba0fa8`) had added `/portfolio` → `<Navigate to="/rooms">` for
+  non-students (`App.tsx:168-170`), so a teacher never reached the old project
+  list.
+  - **Fixed in layout's checkout (`290614bf`):** the route is back to
+    production's exact line `<Route path="/portfolio" element={<PortfolioPage />} />`
+    (`db3eebd0` `App.tsx:146`).
+  - The child-wall boundary stays inside `PortfolioPage`: `MyPortfolioPage`
+    renders only for a child with `portfolioEnabled()`, and everyone else gets
+    production's list.
+  - It is pushed together with the design rebuild, and the TopNav teacher item
+    follows in the same push.
+  - Portfolio's UI check that asserts the teacher redirect will need its
+    expectation flipped. That is a portfolio-owned script.
