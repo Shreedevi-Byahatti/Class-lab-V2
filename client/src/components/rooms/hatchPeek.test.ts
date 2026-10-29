@@ -30,7 +30,7 @@ function apply<T extends object>(rows: Rows, fn: (l: HatchLedger, w: ReturnType<
   rows[L1] = r.ledger;
   return r;
 }
-const text = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+const text = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/\s+/g, " ");
 
 function childLedger(): HatchLedger {
   const rows: Rows = {};
@@ -54,10 +54,10 @@ function childLedger(): HatchLedger {
 
 test("shows the child's teaching drawings by name, without removed ones", () => {
   const t = text(renderToStaticMarkup(createElement(HatchPeek, { extra: { hatch: childLedger() }, taskId: "one-result" })));
-  assert.match(t, /teaching drawings \(5\)/, t);
-  assert.match(t, /rocket · 3/);
-  assert.match(t, /robot · 2/);
-  assert.doesNotMatch(t, /donut · /, "a removed drawing is gone");
+  assert.match(t, /My Hatch now · 5 teaching drawings/, t);
+  assert.match(t, /Rocket · 3/);
+  assert.match(t, /Robot · 2/);
+  assert.doesNotMatch(t, /Donut · /, "a removed drawing is gone");
 });
 
 test("shows the run on this step: score, test set, the child's guess and their checks", () => {
@@ -88,9 +88,40 @@ test("a solved prepared board (L2 'Sort the Queue') shows the child's answers an
   if (!r.ok) return;
   const ledger = JSON.parse(JSON.stringify(r.ledger));
   const t = text(renderToStaticMarkup(createElement(HatchPeek, { extra: { hatch: ledger }, taskId: "lab-queue" })));
-  assert.match(t, /Board work on this step · Mixed queue/);
+  assert.match(t, /Board work on this step · Sort the queue/);
   assert.match(t, /rocket → rocket/);
   assert.match(t, /unclear → set aside/);
   assert.match(t, /1 wrong try before getting it/);
   assert.doesNotMatch(t, /No drawings or runs/);
+});
+
+test("a set-aside drawing is NOT counted as teaching; it shows on its own line with the child's reason (Buddy session check)", () => {
+  const rows: Rows = {};
+  const kept = apply(rows, (l, w) => addHatchCard(l, w, { source: "learner", intent: "teach", label: "donut", b64: draw("donut", 50) }, tick()));
+  apply(rows, (l, w) => editHatchCard(l, w, { cardId: kept.id, kind: "include", reason: "It is clear" }, tick()));
+  const aside = apply(rows, (l, w) => addHatchCard(l, w, { source: "learner", intent: "teach", label: "robot", b64: draw("robot", 51) }, tick()));
+  apply(rows, (l, w) => editHatchCard(l, w, { cardId: aside.id, kind: "exclude", reason: "Its name does not fit" }, tick()));
+  const ledger = JSON.parse(JSON.stringify(rows[L1]));
+  const t = text(renderToStaticMarkup(createElement(HatchPeek, { extra: { hatch: ledger }, taskId: "grow", live: false })));
+  assert.match(t, /My Hatch now · 1 teaching drawing/, t);
+  assert.match(t, /Donut · 1/);
+  assert.doesNotMatch(t, /Robot · 1/);
+  assert.match(t, /Set aside · 1 \(not teaching\)/);
+  assert.match(t, /named Robot · “Its name does not fit”/);
+  assert.match(t, /As it is now, not when this step was done/);
+});
+
+test("board records read as teacher words, never raw ids", () => {
+  const dup = recordHatchLab(emptyHatchLedger("blip-l2-feed-it"), { taskId: "find-copy", kind: "duplicate", data: { removed: "dup2-robot-b", claim: 3, before: {}, after: {} } });
+  const fresh = recordHatchLab(emptyHatchLedger("blip-l2-feed-it"), { taskId: "grow", kind: "fresh-start", data: {} });
+  assert.ok(dup.ok && fresh.ok);
+  if (!dup.ok || !fresh.ok) return;
+  const a = text(renderToStaticMarkup(createElement(HatchPeek, { extra: { hatch: dup.ledger }, taskId: "find-copy" })));
+  assert.match(a, /Find the copy/);
+  assert.match(a, /Removed robot card B, the copy\./);
+  assert.match(a, /Fixed the shelf's claim to 3\./);
+  assert.doesNotMatch(a, /dup2|claim: 3|removed:/);
+  const b = text(renderToStaticMarkup(createElement(HatchPeek, { extra: { hatch: fresh.ledger }, taskId: "grow" })));
+  assert.match(b, /Started My Hatch here/);
+  assert.doesNotMatch(b, /fresh start|Fresh start/);
 });

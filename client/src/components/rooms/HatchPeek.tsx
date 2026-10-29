@@ -59,26 +59,36 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 /** The card collection as the child sees it now: removed cards gone, renamed
- *  cards under their latest name. */
+ *  cards under their latest name, and each card's latest keep / set-aside
+ *  decision with the child's reason (a set-aside card is NOT a teaching
+ *  example: the lesson teaches exactly that; Buddy session check 2026-10-29). */
 function currentCards(ledger: HatchLedger) {
   const removed = new Set(ledger.edits.filter((e) => e.kind === "remove").map((e) => e.cardId));
   const relabel = new Map<string, string | null>();
-  for (const e of ledger.edits) if (e.kind === "label") relabel.set(e.cardId, e.label ?? null);
+  const decision = new Map<string, { aside: boolean; reason?: string }>();
+  for (const e of [...ledger.edits].sort((a, b) => a.at - b.at)) {
+    if (e.kind === "label") relabel.set(e.cardId, e.label ?? null);
+    if (e.kind === "include" || e.kind === "exclude") decision.set(e.cardId, { aside: e.kind === "exclude", reason: e.reason });
+  }
   return ledger.cards
     .filter((c) => !removed.has(c.id) && c.collection === "my-hatch")
-    .map((c) => ({ ...c, label: relabel.has(c.id) ? relabel.get(c.id)! : c.label }));
+    .map((c) => ({ ...c, label: relabel.has(c.id) ? relabel.get(c.id)! : c.label, aside: decision.get(c.id)?.aside ?? false, asideReason: decision.get(c.id)?.reason }));
 }
 
-export function HatchPeek({ extra, taskId }: { extra?: Record<string, unknown> | null; taskId: string | null }) {
+/** "donut" → "Donut", as the board shows names. */
+const nameOf = (label: string | null) => (label ? label[0].toUpperCase() + label.slice(1) : "No name yet");
+
+export function HatchPeek({ extra, taskId, live = true }: { extra?: Record<string, unknown> | null; taskId: string | null; live?: boolean }) {
   const ledger = (extra as { hatch?: HatchLedger } | null | undefined)?.hatch;
   const view = useMemo(() => {
     if (!ledger) return null;
     const cards = currentCards(ledger);
     const byId = new Map(ledger.cards.map((c) => [c.id, c]));
-    const teach = cards.filter((c) => c.intent === "teach");
+    const teach = cards.filter((c) => c.intent === "teach" && !c.aside);
+    const aside = cards.filter((c) => c.intent === "teach" && c.aside);
     const groups = new Map<string, HatchCard[]>();
     for (const c of teach) {
-      const k = c.label ?? "no name yet";
+      const k = nameOf(c.label);
       groups.set(k, [...(groups.get(k) ?? []), c]);
     }
     const runs = [...ledger.runs].sort((a, b) => b.at - a.at);
@@ -88,10 +98,10 @@ export function HatchPeek({ extra, taskId }: { extra?: Record<string, unknown> |
     // a solved queue board saved only here).
     const labs = [...ledger.labs].sort((a, b) => b.at - a.at);
     const lab: HatchLab | undefined = labs.find((l) => l.taskId === taskId) ?? labs[0];
-    return { teach, groups, byId, run, runOnThisStep: !!run && run.taskId === taskId, lab, labOnThisStep: !!lab && lab.taskId === taskId, testSets: ledger.testSets, models: ledger.models, notes: ledger.notes };
+    return { teach, aside, groups, byId, run, runOnThisStep: !!run && run.taskId === taskId, lab, labOnThisStep: !!lab && lab.taskId === taskId, testSets: ledger.testSets, models: ledger.models, notes: ledger.notes };
   }, [ledger, taskId]);
 
-  if (!view || (view.teach.length === 0 && !view.run && !view.lab && view.testSets.length === 0)) {
+  if (!view || (view.teach.length === 0 && view.aside.length === 0 && !view.run && !view.lab && view.testSets.length === 0)) {
     return (
       <Section title="My Hatch">
         <div className="text-[12px]" style={{ color: MUTED }}>No drawings or runs in this lesson yet. The step list above is live.</div>
@@ -108,8 +118,11 @@ export function HatchPeek({ extra, taskId }: { extra?: Record<string, unknown> |
   return (
     <div className="flex flex-col gap-2" data-testid="peek-hatch">
       {view.lab && <LabWork lab={view.lab} onThisStep={view.labOnThisStep} />}
-      {view.teach.length > 0 && (
-      <Section title={`My Hatch's teaching drawings (${view.teach.length})`}>
+      {(view.teach.length > 0 || view.aside.length > 0) && (
+      <Section title={`My Hatch now · ${view.teach.length} teaching ${view.teach.length === 1 ? "drawing" : "drawings"}`}>
+        {!live && (
+          <div className="text-[11px] mb-2 italic" style={{ color: MUTED }}>As it is now, not when this step was done.</div>
+        )}
         {(
           <div className="flex flex-col gap-2">
             {[...groups.entries()].map(([label, list]) => (
@@ -121,6 +134,21 @@ export function HatchPeek({ extra, taskId }: { extra?: Record<string, unknown> |
                 </div>
               </div>
             ))}
+          </div>
+        )}
+        {view.aside.length > 0 && (
+          <div className="mt-2" data-testid="hatch-aside">
+            <div className="text-[12px] font-bold mb-1" style={{ color: INK }}>Set aside · {view.aside.length} (not teaching)</div>
+            <div className="flex flex-col gap-1">
+              {view.aside.map((c) => (
+                <div key={c.id} className="flex items-center gap-2">
+                  <Thumb card={c} ring="#d9d4e6" />
+                  <span className="text-[11px]" style={{ color: MUTED }}>
+                    named {nameOf(c.label)}{c.asideReason ? ` · “${c.asideReason}”` : ""}
+                  </span>
+                </div>
+              ))}
+            </div>
           </div>
         )}
       </Section>
@@ -179,33 +207,73 @@ const NOTE_WORDS: Record<string, string> = {
   exhibit: "exhibit page(s)",
 };
 
-/** "queue2-rocket" → "rocket"; "mixed-queue" → "Mixed queue". */
-const tidy = (id: string) => id.replace(/^[a-z]+\d+-/, "").replace(/-/g, " ");
-const sentence = (t: string) => (t ? t[0].toUpperCase() + t.slice(1) : t);
+/** "queue2-rocket" → "rocket"; "dup2-robot-b" → "robot card B"; a child's own
+ *  card id ("blip-l2-…:c3:…") → "their drawing". */
+function itemName(id: string): string {
+  if (id.includes(":")) return "their drawing";
+  const rest = id.replace(/^[a-z]+\d+-/, "");
+  const parts = rest.split("-");
+  const last = parts[parts.length - 1];
+  if (parts.length > 1 && /^[a-z]$/.test(last)) return `${parts.slice(0, -1).join(" ")} card ${last.toUpperCase()}`;
+  return parts.join(" ");
+}
+const num = (v: unknown) => (typeof v === "number" ? v : null);
+const str = (v: unknown) => (typeof v === "string" ? v : null);
 
-/** One prepared board's saved answers: what the child chose for each item, and
- *  how many wrong tries it took. Shown as the child left it. */
+/** Each board's saved record in the teacher's words (HatchStage recordHatchLab
+ *  kinds). An unknown kind falls back to its name and plain fields. */
+const LAB_WORDS: Record<string, { title: string; lines?: (d: Record<string, unknown>) => string[] }> = {
+  "mixed-queue": { title: "Sort the queue" },
+  "duplicate": { title: "Find the copy", lines: (d) => [
+    str(d.removed) ? `Removed ${itemName(String(d.removed))}, the copy.` : "",
+    num(d.claim) !== null ? `Fixed the shelf's claim to ${d.claim}.` : "",
+  ] },
+  "fresh-start": { title: "Started My Hatch here", lines: () => ["They chose to start My Hatch on this step."] },
+  "keep-unchanged": { title: "Kept My Hatch as it is", lines: (d) => [str(d.reason) ? `Why: “${d.reason}”` : ""] },
+  "label-fix": { title: "Fixed card names", lines: (d) => [Array.isArray(d.renamed) ? `Renamed ${d.renamed.length} ${d.renamed.length === 1 ? "card" : "cards"}.` : ""] },
+  "lab-predict": { title: "Predicted, then checked", lines: (d) => [d.predicted !== undefined ? `Their guess: ${String(d.predicted)}.` : ""] },
+  "control": { title: "Checked a control drawing", lines: (d) => [d.noSharedMatch ? "Recorded: none matched both times." : "Inspected one drawing as a control."] },
+  "report-denominator": { title: "Wrote the report's numbers", lines: (d) => [num(d.matched) !== null && num(d.tested) !== null ? `${d.matched} of ${d.tested} matched.` : ""] },
+  "provenance-fix": { title: "Fixed a leaked test drawing", lines: (d) => [str(d.claim) ? `Claim: ${d.claim}.` : ""] },
+  "practice-copy": { title: "Made a practice copy of My Hatch" },
+  "sabotage": { title: "Broke the practice copy on purpose", lines: (d) => {
+    const dmg = d.damaged as { from?: string; to?: string } | undefined;
+    return [dmg?.from && dmg?.to ? `Renamed one card from ${dmg.from} to ${dmg.to}.` : "", d.predicted !== undefined ? `Their guess: ${String(d.predicted)}.` : ""];
+  } },
+  "junk-fix": { title: "Removed a junk drawing" },
+  "sabotage-report": { title: "Wrote the sabotage report" },
+  "style-case": { title: "Found the weaker style", lines: (d) => [str(d.weaker) ? `Weaker group: ${d.weaker}.` : "", str(d.addition) ? `Added: ${d.addition}.` : ""] },
+  "style-audit-note": { title: "Style audit note", lines: (d) => [str(d.note) ? `“${d.note}”` : ""] },
+  "dashboard-fix": { title: "Fixed the dashboard", lines: (d) => [str(d.conclusion) ? `“${d.conclusion}”` : ""] },
+};
+
+/** One board's saved record: what the child chose for each item, how many wrong
+ *  tries it took, or the board's own summary. Never raw ids. */
 function LabWork({ lab, onThisStep }: { lab: HatchLab; onThisStep: boolean }) {
   const data = lab.data as { choices?: Record<string, unknown>; wrongTries?: unknown } & Record<string, unknown>;
+  const words = LAB_WORDS[lab.kind];
+  const title = words?.title ?? lab.kind.replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase());
   const choices = data.choices && typeof data.choices === "object" ? Object.entries(data.choices) : [];
   const wrong = typeof data.wrongTries === "number" ? data.wrongTries : null;
-  const other = Object.entries(data).filter(([k, v]) => k !== "choices" && k !== "wrongTries" && (typeof v === "number" || typeof v === "string" || typeof v === "boolean"));
+  const lines = words?.lines
+    ? words.lines(data).filter(Boolean)
+    : words ? [] : Object.entries(data)
+      .filter(([, v]) => typeof v === "number" || typeof v === "boolean")
+      .map(([k, v]) => `${k.replace(/([A-Z])/g, " $1").toLowerCase()}: ${String(v)}`);
   return (
-    <Section title={`${onThisStep ? "Board work on this step" : "Latest board work"} · ${sentence(tidy(lab.kind))}`}>
+    <Section title={`${onThisStep ? "Board work on this step" : "Latest board work"} · ${title}`}>
       {choices.length > 0 && (
         <div className="flex flex-col gap-0.5 mb-1">
           {choices.map(([item, answer]) => (
             <div key={item} className="text-[12px]" style={{ color: INK }}>
-              <span style={{ color: MUTED }}>{tidy(item)} → </span>{String(answer) === "aside" ? "set aside" : String(answer)}
+              <span style={{ color: MUTED }}>{itemName(item)} → </span>{String(answer) === "aside" ? "set aside" : String(answer)}
             </div>
           ))}
         </div>
       )}
+      {lines.map((l, i) => <div key={i} className="text-[12px]" style={{ color: INK }}>{l}</div>)}
       {wrong !== null && (
         <div className="text-[11px]" style={{ color: MUTED }}>{wrong === 0 ? "Right first time" : `${wrong} wrong ${wrong === 1 ? "try" : "tries"} before getting it`}</div>
-      )}
-      {other.length > 0 && (
-        <div className="text-[11px]" style={{ color: MUTED }}>{other.map(([k, v]) => `${tidy(k)}: ${String(v)}`).join(" · ")}</div>
       )}
     </Section>
   );

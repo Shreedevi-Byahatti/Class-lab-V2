@@ -416,7 +416,7 @@ export function PeekPanel({
                  test sets and latest run from their saved ledger. */
               <div className="flex flex-col gap-2">
                 <StepContent task={selectedTask} first={taskOrder[0] ? tasksById[taskOrder[0]] : undefined} />
-                <HatchPeek extra={data?.progress?.extra} taskId={selectedTaskId} />
+                <HatchPeek extra={data?.progress?.extra} taskId={selectedTaskId} live={isLiveView} />
               </div>
             ) : mirrorBlocks != null || codeOnStep ? (
               /* The child's own work on this step: their blocks (BlockLab, or the
