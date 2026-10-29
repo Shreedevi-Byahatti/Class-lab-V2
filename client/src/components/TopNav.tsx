@@ -82,27 +82,19 @@ export function TopNav() {
 
   return (
     <header
-      className="h-14 flex items-center px-3 gap-2 shrink-0"
-      // Follows the theme for every role (SPEC §7 item 10): Latte mantle in
-      // light, Mocha / Vibe mantle in dark and vibe. Not the sheet's white bar.
-      style={{ backgroundColor: "var(--ctp-mantle)", borderBottom: "1px solid var(--ctp-surface0)" }}
+      // The CodeAI Studio sheet's white bar (sheet-text.txt:461), in every
+      // theme and for every role, as production's bar was. Its ink and tints
+      // are the bar's own tokens (index.css .cl-topbar), checked per theme by
+      // scripts/check-theme.mjs. Owner, 2026-10-29: match the sheet exactly.
+      className="cl-topbar h-14 flex items-center pl-[18px] pr-4 gap-2 shrink-0"
     >
-      {/* Brand, AI-generated logo with subtle glow on hover */}
-      <Link to="/" className="flex items-center gap-2 group shrink-0">
-        <img
-          src="/logo.png"
-          alt="ClassLab"
-          className="w-9 h-9 rounded-lg transition-transform group-hover:scale-110 group-hover:rotate-[-4deg]"
-          style={{
-            filter: "drop-shadow(0 4px 12px rgba(203,166,247,0.4))",
-          }}
-        />
-        <span
-          className="hidden sm:inline font-extrabold text-[16px] tracking-tight hero-text"
-          style={{ letterSpacing: "-0.02em" }}
-        >
-          ClassLab
+      {/* Brand: the sheet's grad-nav tile with a white outline flask, and the
+       *  gradient wordmark. Static on hover (sheet motion: no lift, no scale). */}
+      <Link to="/" className="flex items-center gap-2 shrink-0" aria-label="ClassLab home">
+        <span className="cl-logo" aria-hidden>
+          <IconLogo />
         </span>
+        <span className="hidden sm:inline cl-wordmark">ClassLab</span>
       </Link>
 
       {/* In-workspace breadcrumb: project name + live concepts-unlocked
@@ -111,7 +103,7 @@ export function TopNav() {
       {inWorkspace ? (
         <div className="flex-1 flex items-center gap-3 min-w-0 pl-2">
           <NavSep />
-          <span className="text-[13px] font-bold truncate" style={{ color: "var(--ctp-text)" }}>
+          <span className="text-[13px] font-bold truncate" style={{ color: "var(--bar-ink-strong)" }}>
             {lessonMeta?.title ?? "Loading…"}
           </span>
           {projectId && lessonMeta && <ReplayStoryButton projectId={projectId} />}
@@ -119,27 +111,24 @@ export function TopNav() {
             <>
               <NavSep />
               <span
-                className="inline-flex items-center gap-1.5 text-[12px] font-bold px-2 py-0.5 rounded-full"
-                style={{
-                  background: "rgba(203,166,247,0.12)",
-                  color: "var(--ctp-mauve)",
-                  border: "1px solid rgba(203,166,247,0.3)",
-                }}
+                className="cl-bar-chip"
                 title={`${unlockedInLesson} of ${totalInLesson} lesson concepts unlocked`}
               >
                 ✨ Concepts unlocked: <span className="tabular-nums">{unlockedInLesson}</span>
-                <span style={{ color: "var(--ctp-overlay1)", fontWeight: 600 }}>
-                  /{totalInLesson}
-                </span>
+                <span className="den">/{totalInLesson}</span>
               </span>
             </>
           )}
         </div>
       ) : (
-        /* Centred global nav links, only on non-workspace pages */
-        <div className="flex-1 flex items-center justify-center gap-1">
+        /* Centred global nav links, only on non-workspace pages. Centred in
+         *  the space between the brand and the right cluster, as the sheet. */
+        <div className="flex-1 flex items-center justify-center gap-1.5">
           {/* Teacher-only: Rooms holds both paid classes and demos behind a
-           *  toggle. Students never see it. */}
+           *  toggle. The sheet shows Rooms first for the child too, but a
+           *  child has no Rooms page (/rooms and /rooms/:id redirect a student
+           *  session to "/", App.tsx), so a child's bar leaves it out until
+           *  Suneet names its destination. */}
           {!isStudentSession() && (
             <NavLink to="/rooms" active={location.pathname === "/rooms" || location.pathname.startsWith("/rooms/")} badge={roomsWaiting}>Rooms</NavLink>
           )}
@@ -181,7 +170,6 @@ export function TopNav() {
        *  no pedagogical purpose and would unbalance the daily credit cap.
        *  Generation happens inside lessons (e.g. paint-rocket) or not at all. */}
       <CreditCounter />
-      <div className="h-6 w-px mx-1" style={{ backgroundColor: "var(--ctp-crust)" }} />
       {/* In-room presence avatars, only renders when the user is in a
        *  workspace AND that workspace is room-scoped. Self-hides for the
        *  sandbox. Teacher can click a student avatar to live-peek. */}
@@ -197,7 +185,7 @@ export function TopNav() {
 }
 
 function NavSep() {
-  return <span className="h-5 w-px shrink-0" style={{ background: "var(--ctp-surface0)" }} />;
+  return <span className="cl-bar-sep" />;
 }
 
 /** Escape hatch for a teacher who opened a student play link in her own
@@ -219,12 +207,7 @@ function LeaveRoomPill() {
     <button
       onClick={() => leaveRoom("/")}
       title="You're working inside a room. Click to return to your sandbox."
-      className="text-[11px] font-bold px-2.5 py-1 rounded-full shrink-0 transition-colors"
-      style={{
-        color: "var(--ctp-mauve)",
-        border: "1px solid rgba(203,166,247,0.4)",
-        background: "rgba(203,166,247,0.08)",
-      }}
+      className="cl-bar-chip shrink-0"
     >
       🚪 Leave room
     </button>
@@ -246,12 +229,7 @@ function ExitStudentButton() {
         clearStudentSession();
         window.location.replace("/");
       }}
-      className="text-[12px] font-bold px-2.5 py-1 rounded-lg shrink-0 transition-colors"
-      style={{
-        color: "var(--ctp-peach)",
-        border: "1px solid rgba(250,179,135,0.4)",
-        background: "rgba(250,179,135,0.1)",
-      }}
+      className="cl-bar-chip warn shrink-0"
       title="You're viewing as a student. Click to return to your teacher account."
     >
       Exit student view
@@ -271,26 +249,11 @@ function NavLink({
   badge?: number;
 }) {
   return (
-    <Link to={to} className={`nav-link inline-flex items-center gap-1.5 ${active ? "nav-link-active" : ""}`}>
+    <Link to={to} className={`nav-link ${active ? "nav-link-active" : ""}`} aria-current={active ? "page" : undefined}>
       <span>{children}</span>
-      {badge !== undefined && badge > 0 && (
-        <span
-          className="min-w-[16px] h-[16px] px-1 rounded-full text-[9px] font-extrabold flex items-center justify-center snap-pulse"
-          style={
-            // When the nav item is active (purple→pink gradient pill), a
-            // pink badge dissolves into the surrounding pink glow and the
-            // digit reads as blurred/invisible. Flip to a theme-ground pill
-            // (crust + text: light grey in light, near-black in dark/vibe)
-            // in that case. Inactive items sit on the mantle bar, where
-            // pink with dark ink stays the right call in every theme.
-            active
-              ? { backgroundColor: "var(--ctp-crust)", color: "var(--ctp-text)" }
-              : { backgroundColor: "var(--snap-pink)", color: "#11111b" }
-          }
-        >
-          {badge}
-        </span>
-      )}
+      {/* Static solid-pink count (index.css .cl-nav-badge). On the active
+       *  pill it flips to a white pill: pink on the pink glow dissolved. */}
+      {badge !== undefined && badge > 0 && <span className="cl-nav-badge">{badge}</span>}
     </Link>
   );
 }
@@ -525,11 +488,12 @@ const ICON_PROPS = {
   strokeLinejoin: "round" as const,
 };
 
+/** The sheet's logo glyph: a white outline flask on the grad-nav tile. */
 function IconLogo() {
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
-      <path d="M9 2h6v6l4 4v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-8l4-4V2z" />
-      <path d="M10 6h4" />
+    <svg viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M9.5 3h5v5.2l3.6 4.1a3 3 0 0 1 .9 2.1V19a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-4.6a3 3 0 0 1 .9-2.1l3.6-4.1V3z" />
+      <path d="M8.5 3h7" />
     </svg>
   );
 }
@@ -614,14 +578,7 @@ function ReplayStoryButton({ projectId }: { projectId: string }) {
       onClick={() => requestReplayIntro(projectId)}
       title="Replay the story"
       aria-label="Replay the story"
-      className="shrink-0 inline-flex items-center justify-center w-7 h-7 rounded-full transition-colors press-bounce"
-      style={{
-        background: "rgba(203,166,247,0.10)",
-        color: "var(--ctp-mauve)",
-        border: "1px solid rgba(203,166,247,0.28)",
-      }}
-      onMouseEnter={(e) => { e.currentTarget.style.background = "rgba(203,166,247,0.18)"; }}
-      onMouseLeave={(e) => { e.currentTarget.style.background = "rgba(203,166,247,0.10)"; }}
+      className="cl-bar-chip shrink-0 justify-center w-7 h-7 !p-0"
     >
       <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
         {/* Play-in-frame icon, reads as "watch the intro again" */}

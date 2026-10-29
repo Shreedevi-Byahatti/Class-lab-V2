@@ -11,29 +11,23 @@ export function CreditCounter() {
 
   if (!credits) return null;
   const pct = credits.starter > 0 ? credits.balance / credits.starter : 0;
-  const tone =
-    pct > 0.5  ? "var(--ctp-mauve)" :
-    pct > 0.2  ? "var(--snap-yellow)" :
-                 "var(--snap-pink)";
   const empty = credits.balance === 0;
+  // Sheet: the number in bold purple, the denominator dimmed, on a lavender
+  // pill (index.css .cl-credits, on the white top bar). Running low turns
+  // the number amber, empty turns the pill pink: both still read at 4.5:1.
+  const state = empty ? " is-out" : pct <= 0.2 ? " is-low" : "";
 
   return (
     <div className="relative">
       <button
         onClick={() => setOpen((v) => !v)}
-        className="flex items-center gap-1.5 px-2.5 h-7 rounded-full text-[12px] font-extrabold transition-colors"
-        style={{
-          background: empty ? "rgba(255,45,135,0.18)" : "var(--ctp-surface0)",
-          color: tone,
-          border: `1px solid ${empty ? "var(--snap-pink)" : "transparent"}`,
-        }}
+        className={`cl-credits${state}`}
         title={`${credits.balance} / ${credits.starter} credits`}
+        aria-label={`${credits.balance} of ${credits.starter} credits`}
       >
-        <span>💎</span>
-        <span className="tabular-nums">{credits.balance}</span>
-        <span style={{ color: "var(--ctp-overlay1)", fontWeight: 600 }}>
-          /{credits.starter}
-        </span>
+        <GemIcon />
+        <span>{credits.balance}</span>
+        <span className="den">/{credits.starter}</span>
       </button>
 
       {open && (
@@ -75,6 +69,17 @@ export function CreditCounter() {
         </>
       )}
     </div>
+  );
+}
+
+/** The sheet's gem is drawn, not an emoji ("No emoji beyond the 👋 in the
+ *  greeting", sheet-text.txt:584). currentColor, so it takes the pill's tone. */
+function GemIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinejoin="round" aria-hidden>
+      <path d="M6.5 4h11l3.5 5-9 11L3 9z" fill="currentColor" fillOpacity={0.18} />
+      <path d="M3 9h18M9.5 4 8 9l4 11 4-11-1.5-5" />
+    </svg>
   );
 }
 

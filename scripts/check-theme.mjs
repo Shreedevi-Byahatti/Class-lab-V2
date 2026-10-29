@@ -6,7 +6,8 @@
  * What it proves, against the REAL CSS in a real Chromium:
  *   1. static: no literal colour in studioDashboard.css / studio-kit.css; the
  *      tokens are imported once from main.tsx, after index.css; the TopNav bar
- *      reads --ctp-mantle / --ctp-surface0.
+ *      is the sheet's white bar (.cl-topbar, #ffffff in every theme) and its
+ *      badges do not pulse (the sheet's one animation is the primary CTA).
  *   2. computed --page-bg differs per theme.
  *   3. the token contrast matrix: every text token on every studio surface,
  *      per theme, at 4.5:1 (surfaces are the translucent tokens composited
@@ -16,8 +17,10 @@
  *      measured against the pixels actually painted behind it (band art,
  *      scrimmed backdrop, glass, the CTA gradient), text hidden for the shot.
  *      4.5:1, or 3:1 for large text (24px, or 18.66px bold).
- *   6. chrome: nav text on the mantle bar, the nav badges, the RoomDetail
- *      milestone chip, per theme.
+ *   6. chrome: every ink / ground pair of the white top bar (nav labels,
+ *      hover, the active grad-nav pill at both stops, count badges, credits,
+ *      XP, handle, tag), the RoomDetail milestone chip, per theme; then the
+ *      REAL TopNav (preview chrome=sheet) pixel-audited per theme.
  *   7. preview frames: a [data-theme] frame inside each app theme resolves
  *      --ctp-base, --page-bg and --text-dim to the FRAME's theme (9 pairs).
  *   8. densities (html zoom 1 / 1.1 / 1.2): no horizontal overflow, and the
@@ -83,9 +86,15 @@ for (const rel of ["client/src/pages/studioDashboard.css", "client/src/styles/st
   check("main.tsx imports studio-tokens.css exactly once, after index.css",
     n === 1 && main.indexOf('import "./index.css"') < main.indexOf('import "./styles/studio-tokens.css"'));
   const nav = readFileSync(path.join(CLIENT, "src/components/TopNav.tsx"), "utf8");
-  check("TopNav bar reads --ctp-mantle with a --ctp-surface0 border",
-    nav.includes('backgroundColor: "var(--ctp-mantle)", borderBottom: "1px solid var(--ctp-surface0)"') && !nav.includes('"#ffffff"'));
   const idx = readFileSync(path.join(CLIENT, "src/index.css"), "utf8");
+  // Owner 2026-10-29 ("match the design exactly"): the sheet's white bar
+  // (sheet-text.txt:461), as production had before WP1. Fixed white in every
+  // theme, so its ink is the bar's own tokens, measured in section 6.
+  const barRule = stripComments(idx).match(/\.cl-topbar \{([^}]*)\}/)?.[1] ?? "";
+  check("TopNav bar is the sheet's white .cl-topbar (#ffffff in every theme)",
+    nav.includes('className="cl-topbar ') && /--bar-bg:\s*#ffffff;/i.test(barRule) && /background-color:\s*var\(--bar-bg\)/.test(barRule) &&
+    !/--ctp-mantle/.test(nav.match(/<header[\s\S]*?>/)?.[0] ?? "--ctp-mantle"));
+  check("TopNav count badges are static (no snap-pulse: the one animation is the primary CTA)", !nav.includes("snap-pulse"));
   check("index.css theme scopes are [data-theme=x], not html[data-theme=x]",
     idx.includes(':root, [data-theme="dark"] {') && idx.includes('[data-theme="vibe"] {') && idx.includes('[data-theme="light"] {') &&
     !/^html\[data-theme="(dark|vibe|light)"\] \{/m.test(idx));
@@ -310,12 +319,12 @@ async function tokenMatrix(page) {
 }
 
 /** Text runs inside .sd-root with their colour, size and exact glyph boxes. */
-async function textRuns(page) {
-  return page.evaluate(() => {
+async function textRuns(page, sel = ".sd-root") {
+  return page.evaluate((sel) => {
     const { parse } = window.__th;
     const EMOJI = /\p{Extended_Pictographic}[\u{FE0F}\u{200D}\p{Extended_Pictographic}\u{1F3FB}-\u{1F3FF}]*/gu;
     const out = [];
-    for (const root of document.querySelectorAll(".sd-root")) {
+    for (const root of document.querySelectorAll(sel)) {
       const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
       for (let n = walker.nextNode(); n; n = walker.nextNode()) {
         const text = n.nodeValue;
@@ -344,17 +353,19 @@ async function textRuns(page) {
       }
     }
     return out;
-  });
+  }, sel);
 }
 
 /** Screenshot with text hidden, then measure each run against its own pixels. */
-async function pixelAudit(page, label) {
-  const sdH = await page.evaluate(() => Math.max(...[...document.querySelectorAll(".sd-root")].map((r) => r.scrollHeight)));
-  const vp = page.viewportSize();
-  await page.setViewportSize({ width: vp.width, height: Math.min(Math.max(sdH, vp.height), 6000) });
-  await page.waitForTimeout(250);
-  const runs = await textRuns(page);
-  await page.addStyleTag({ content: `.sd-root, .sd-root * { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; caret-color: transparent !important; } .sd-btn.pulse { animation: none !important; }` });
+async function pixelAudit(page, label, sel = ".sd-root") {
+  if (sel === ".sd-root") {
+    const sdH = await page.evaluate(() => Math.max(...[...document.querySelectorAll(".sd-root")].map((r) => r.scrollHeight)));
+    const vp = page.viewportSize();
+    await page.setViewportSize({ width: vp.width, height: Math.min(Math.max(sdH, vp.height), 6000) });
+    await page.waitForTimeout(250);
+  }
+  const runs = await textRuns(page, sel);
+  await page.addStyleTag({ content: `${sel}, ${sel} * { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; caret-color: transparent !important; } .sd-btn.pulse { animation: none !important; }` });
   await page.waitForTimeout(200);
   const png = (await page.screenshot({ type: "png" })).toString("base64");
   const res = await page.evaluate(async ([b64, runs]) => {
@@ -450,43 +461,78 @@ async function run() {
       const r = await page.evaluate(() => {
         const { resolve, over, ratio, hex, parse } = window.__th;
         const bar = document.createElement("header");
-        bar.style.cssText = "background-color: var(--ctp-mantle); border-bottom: 1px solid var(--ctp-surface0)";
-        bar.innerHTML = `<a class="nav-link">Home</a><a class="nav-link nav-link-active">Modules</a>`;
+        bar.className = "cl-topbar";
+        bar.innerHTML = `<a class="nav-link">Home</a><a class="nav-link nav-link-active">Modules <span class="cl-nav-badge">3</span></a>` +
+          `<a class="nav-link">Concepts <span class="cl-nav-badge">3</span></a>` +
+          `<button class="cl-credits"><span>600</span><span class="den">/600</span></button>` +
+          `<button class="cl-credits is-low"><span>9</span></button><button class="cl-credits is-out"><span>0</span></button>` +
+          `<div class="cl-xp"><span class="cl-level">11</span><span class="cl-xp-label">440/575 XP</span></div>` +
+          `<span class="cl-handle">coder</span><span class="cl-tag">#2135</span><span class="cl-bar-chip">Leave room <span class="den">/3</span></span><span class="cl-bar-chip warn">Exit</span>`;
         document.body.appendChild(bar);
-        const mantle = parse(getComputedStyle(bar).backgroundColor);
-        const navInk = parse(getComputedStyle(bar.children[0]).color);
-        const activeInk = parse(getComputedStyle(bar.children[1]).color);
+        const q = (sel) => bar.querySelector(sel);
+        const ink = (el) => parse(getComputedStyle(el).color);
+        const bg = (el) => parse(getComputedStyle(el).backgroundColor);
+        const barBg = parse(getComputedStyle(bar).backgroundColor);
         const C = (e) => resolve(bar, e);
         const base = C("var(--ctp-base)");
+        const pair = (fg, ground) => ({ r: ratio(fg, ground), d: `${hex(fg)} on ${hex(ground)}` });
+        // The active pill's two gradient stops, read from the token itself.
+        const stops = (getComputedStyle(bar).getPropertyValue("--bar-grad-nav").match(/#[0-9a-f]{6}|rgba?\([^)]*\)/gi) ?? []).map((c) => C(c));
+        const active = q(".nav-link-active");
         const chip = (acc) => {
           // Same formula as RoomDetailPage MilestoneChip.
-          const bg = over(C(`color-mix(in srgb, var(${acc}) 14%, transparent)`), base);
+          const bgc = over(C(`color-mix(in srgb, var(${acc}) 14%, transparent)`), base);
           const fg = C(`color-mix(in srgb, var(${acc}), var(--ctp-text) 68%)`);
-          return { r: ratio(fg, bg), d: `${hex(fg)} on ${hex(bg)}` };
+          return { r: ratio(fg, bgc), d: `${hex(fg)} on ${hex(bgc)}` };
         };
         const out = {
-          nav: { r: ratio(navInk, mantle), d: `${hex(navInk)} on ${hex(mantle)}` },
-          navHover: { r: ratio(C("var(--ctp-text)"), C("var(--ctp-surface0)")), d: "ctp-text on surface0" },
-          activeMauve: { r: ratio(activeInk, C("var(--ctp-mauve)")), d: `${hex(activeInk)} on ${hex(C("var(--ctp-mauve)"))}` },
-          activePink: { r: ratio(activeInk, C("var(--snap-pink)")), d: `${hex(activeInk)} on ${hex(C("var(--snap-pink)"))}` },
-          badge: { r: ratio(parse("rgb(17, 17, 27)"), C("var(--snap-pink)")), d: "#11111b on snap-pink" },
-          badgeActive: { r: ratio(C("var(--ctp-text)"), C("var(--ctp-crust)")), d: "ctp-text on ctp-crust" },
+          barBg: hex(barBg),
+          stopsN: stops.length,
+          pairs: {
+            "nav label on the bar": pair(ink(bar.children[0]), barBg),
+            "nav hover label on hover ground": pair(C("var(--bar-ink-strong)"), C("var(--bar-hover-bg)")),
+            "active pill ink, first grad-nav stop": pair(ink(active), stops[0] ?? [1, 1, 1, 1]),
+            "active pill ink, last grad-nav stop": pair(ink(active), stops[stops.length - 1] ?? [1, 1, 1, 1]),
+            "count badge (inactive item)": pair(ink(bar.children[2].querySelector(".cl-nav-badge")), bg(bar.children[2].querySelector(".cl-nav-badge"))),
+            "count badge (active item)": pair(ink(active.querySelector(".cl-nav-badge")), bg(active.querySelector(".cl-nav-badge"))),
+            "credits number": pair(ink(q(".cl-credits")), bg(q(".cl-credits"))),
+            "credits denominator": pair(ink(q(".cl-credits .den")), bg(q(".cl-credits"))),
+            "credits running low": pair(ink(q(".cl-credits.is-low")), bg(q(".cl-credits.is-low"))),
+            "credits empty": pair(ink(q(".cl-credits.is-out")), bg(q(".cl-credits.is-out"))),
+            "level disc ink, first stop": pair(ink(q(".cl-level")), stops[0] ?? [1, 1, 1, 1]),
+            "level disc ink, last stop": pair(ink(q(".cl-level")), stops[stops.length - 1] ?? [1, 1, 1, 1]),
+            "XP label on the XP pill": pair(ink(q(".cl-xp-label")), bg(q(".cl-xp"))),
+            "handle on the bar": pair(ink(q(".cl-handle")), barBg),
+            "#tag on the bar": pair(ink(q(".cl-tag")), barBg),
+            "bar chip": pair(ink(q(".cl-bar-chip")), bg(q(".cl-bar-chip"))),
+            "bar chip denominator": pair(ink(q(".cl-bar-chip .den")), bg(q(".cl-bar-chip"))),
+            "bar chip (warn)": pair(ink(q(".cl-bar-chip.warn")), bg(q(".cl-bar-chip.warn"))),
+          },
           chipShipped: chip("--ctp-green"),
           chipMilestone: chip("--ctp-mauve"),
         };
         bar.remove();
         return out;
       });
-      check(`${theme}: nav text on the mantle bar >= 4.5`, r.nav.r >= 4.5, `${r.nav.r.toFixed(2)}:1 (${r.nav.d})`);
-      check(`${theme}: nav hover text on surface0 >= 4.5`, r.navHover.r >= 4.5, `${r.navHover.r.toFixed(2)}:1`);
-      check(`${theme}: nav count badge (inactive item) >= 4.5`, r.badge.r >= 4.5, `${r.badge.r.toFixed(2)}:1 (${r.badge.d})`);
-      check(`${theme}: nav count badge (active item) >= 4.5`, r.badgeActive.r >= 4.5, `${r.badgeActive.r.toFixed(2)}:1 (${r.badgeActive.d})`);
+      check(`${theme}: the top bar is white`, r.barBg.toLowerCase() === "#ffffff", r.barBg);
+      check(`${theme}: grad-nav has two stops to measure`, r.stopsN >= 2, String(r.stopsN));
+      for (const [name, p] of Object.entries(r.pairs)) check(`${theme}: bar ${name} >= 4.5`, p.r >= 4.5, `${p.r.toFixed(2)}:1 (${p.d})`);
       check(`${theme}: RoomDetail "Shipped" chip >= 4.5`, r.chipShipped.r >= 4.5, `${r.chipShipped.r.toFixed(2)}:1 (${r.chipShipped.d})`);
       check(`${theme}: RoomDetail milestone chip >= 4.5`, r.chipMilestone.r >= 4.5, `${r.chipMilestone.r.toFixed(2)}:1 (${r.chipMilestone.d})`);
-      const act = Math.min(r.activeMauve.r, r.activePink.r);
-      if (act < 4.5) warn(`${theme}: active nav pill text (index.css .nav-link-active, not a WP1 file) at its weaker gradient stop`, `${act.toFixed(2)}:1 (mauve stop ${r.activeMauve.d}; pink stop ${r.activePink.d})`);
-      else check(`${theme}: active nav pill text on both gradient stops >= 4.5`, true, `${act.toFixed(2)}:1`);
     }
+    await page.close();
+  }
+
+  // ── 6b. The REAL TopNav (preview chrome=sheet), per theme ─────────────
+  for (const theme of THEMES) {
+    const { page, errs } = await openPage(`page=home&student=g4&scenario=mid&chrome=sheet&theme=${theme}`, { width: 1440 });
+    await installHelpers(page);
+    await page.waitForLoadState("networkidle");
+    const n = await page.evaluate(() => document.querySelectorAll("header.cl-topbar").length);
+    check(`${theme}: the real TopNav renders the white bar`, n === 1, `${n} header.cl-topbar`);
+    check(`${theme}: TopNav preview has no page errors`, errs.length === 0, errs.join(" | "));
+    await page.screenshot({ path: path.join(SHOTS, `${theme}-topnav.png`), clip: { x: 0, y: 0, width: 1440, height: 60 } });
+    await pixelAudit(page, `${theme} TopNav`, "header.cl-topbar");
     await page.close();
   }
 

@@ -19,6 +19,11 @@
  *
  * theme: light (default) · dark · vibe, set on <html data-theme>.
  *
+ * chrome: "1" renders the real TopNav above the page, as App.tsx lays it out.
+ * "sheet" also seeds the sheet's right-cluster values (600/600 credits, level
+ * 11 at 440/575 XP, avatar 0, tag 2135) so the bar compares 1:1 with
+ * sheet-00 frame 01. Without chrome the page renders alone, as before.
+ *
  * page=home with a PAID child (g1 / g4 / g7) renders that child's /home
  * (StudentHomePage); with a teacher it renders the Modules home (/modules).
  *
@@ -36,6 +41,7 @@ import { ModulePage } from "@/pages/ModulePage";
 import { StudentHomePage } from "@/pages/StudentHomePage";
 import { getLesson, getModule } from "@/lib/catalog";
 import { setStudentSession, clearStudentSession, type StudentInfo } from "@/lib/studentSession";
+import { TopNav } from "@/components/TopNav";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const q = new URLSearchParams(window.location.search);
@@ -44,6 +50,7 @@ const page = q.get("page") ?? "home";
 const moduleId = q.get("module") ?? "how-ai-works";
 const student = q.get("student") ?? "teacher";
 const theme = q.get("theme") ?? "light";
+const chrome = q.get("chrome");
 document.documentElement.dataset.theme = theme;
 const NOW = Date.now();
 const H = 3600_000;
@@ -100,7 +107,13 @@ function seed(): Record<string, any> {
 const projects = seed();
 
 useStore.setState((s: any) => ({
-  profile: { ...s.profile, handle: "coder", onboarded: true },
+  profile: {
+    ...s.profile,
+    handle: "coder",
+    onboarded: true,
+    // xpProgress(3465) = level 11, 440 of 575 into it: the sheet's numbers.
+    ...(chrome === "sheet" ? { avatarId: 0, tag: "2135", xp: 3465, status: "online", credits: { balance: 600, starter: 600, mode: "server" } } : {}),
+  },
   projects,
 }));
 
@@ -192,13 +205,16 @@ function Where() {
 const path = page === "module" ? `/modules/${moduleId}` : info?.type === "paid" ? "/home" : "/modules";
 createRoot(document.getElementById("root")!).render(
   <MemoryRouter initialEntries={[path]}>
-    <div style={{ height: "100%" }}>
-      <Routes>
-        <Route path="/modules" element={<ModulesHomePage />} />
-        <Route path="/home" element={<StudentHomePage />} />
-        <Route path="/modules/:moduleId" element={<ModulePage />} />
-        <Route path="*" element={<Where />} />
-      </Routes>
+    <div style={{ height: "100%" }} className={chrome ? "flex flex-col" : undefined}>
+      {chrome && <TopNav />}
+      <main className={chrome ? "flex-1 min-h-0 overflow-hidden" : undefined} style={chrome ? undefined : { height: "100%" }}>
+        <Routes>
+          <Route path="/modules" element={<ModulesHomePage />} />
+          <Route path="/home" element={<StudentHomePage />} />
+          <Route path="/modules/:moduleId" element={<ModulePage />} />
+          <Route path="*" element={<Where />} />
+        </Routes>
+      </main>
     </div>
   </MemoryRouter>,
 );

@@ -40,23 +40,20 @@ export function ProfileWidget({ onOpenSettings }: { onOpenSettings?: () => void 
   return (
     <div className="relative" ref={ref}>
       {/* Pill */}
+      {/* Sheet: a 32px avatar with a white ring and the status dot, then the
+       *  handle (13/800) over the dim "#tag" in the bar's sans, not mono
+       *  (index.css .cl-profile, on the white top bar). The child's real
+       *  avatar, handle and tag. */}
       <button
         onClick={() => setOpen((v) => !v)}
-        className="flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full transition-colors"
-        style={{
-          backgroundColor: open ? "var(--ctp-surface0)" : "transparent",
-        }}
-        onMouseEnter={(e) => { if (!open) e.currentTarget.style.backgroundColor = "var(--ctp-surface0)"; }}
-        onMouseLeave={(e) => { if (!open) e.currentTarget.style.backgroundColor = "transparent"; }}
+        className="cl-profile"
+        aria-expanded={open}
+        aria-label={`${profile.handle || "Profile"}, open profile`}
       >
-        <Avatar id={profile.avatarId} size={28} status={profile.status} />
-        <div className="hidden md:flex flex-col items-start leading-tight">
-          <span className="text-[13px] font-bold" style={{ color: "var(--ctp-text)" }}>
-            {profile.handle}
-          </span>
-          <span className="text-[10px] font-mono" style={{ color: "var(--ctp-overlay0)" }}>
-            #{profile.tag}
-          </span>
+        <Avatar id={profile.avatarId} size={32} status={profile.status} onBar />
+        <div className="hidden md:flex flex-col items-start">
+          <span className="cl-handle">{profile.handle}</span>
+          <span className="cl-tag">#{profile.tag}</span>
         </div>
       </button>
 
@@ -269,31 +266,41 @@ function Avatar({
   size,
   status,
   ring,
+  onBar,
 }: {
   id: number;
   size: number;
   status: Status;
   ring?: boolean;
+  /** On the white top bar: the sheet's white ring around the disc and the
+   *  dot, and the bar's fixed online green (the themed green is a pale
+   *  Mocha mint in dark, which vanishes on white). */
+  onBar?: boolean;
 }) {
-  const dot = Math.max(10, Math.round(size * 0.3));
+  const dot = onBar ? 10 : Math.max(10, Math.round(size * 0.3));
+  const dotColor = onBar && status === "online" ? "var(--bar-online)" : STATUS_META[status].color;
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }}>
       <div
         className="w-full h-full rounded-full"
         style={{
           ...avatarStyle(id as any),
-          boxShadow: ring ? "0 0 0 4px var(--ctp-base)" : undefined,
+          boxShadow: ring
+            ? "0 0 0 4px var(--ctp-base)"
+            : onBar
+              ? "0 0 0 2px var(--bar-bg), 0 2px 8px rgba(124,58,237,0.22)"
+              : undefined,
         }}
       />
       <span
         className="absolute rounded-full"
         style={{
-          right: 0,
-          bottom: 0,
+          right: onBar ? -1 : 0,
+          bottom: onBar ? -1 : 0,
           width: dot,
           height: dot,
-          backgroundColor: STATUS_META[status].color,
-          boxShadow: "0 0 0 3px var(--ctp-mantle)",
+          backgroundColor: dotColor,
+          boxShadow: onBar ? "0 0 0 2px var(--bar-bg)" : "0 0 0 3px var(--ctp-mantle)",
         }}
       />
     </div>

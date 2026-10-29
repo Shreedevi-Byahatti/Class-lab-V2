@@ -284,23 +284,30 @@
     color: var(--ctp-subtext0);
   }
 
-  /* Top-bar nav links */
+  /* Top-bar nav links (TopNav, on the white .cl-topbar below). The bar is
+   * white in every theme, so the ink comes from the bar's own tokens; the
+   * var() fallbacks only matter for a .nav-link outside the bar. */
   .nav-link {
-    @apply px-3.5 py-1.5 rounded-full text-sm font-semibold transition-all duration-150;
-    /* subtext1, not subtext0: on the themed mantle bar (TopNav) Latte
-     * subtext0 is 4.06:1; subtext1 is 5.1:1 (scripts/check-theme.mjs). */
-    color: var(--ctp-subtext1);
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 16px; border-radius: 999px;
+    font-size: 14px; line-height: 20px; font-weight: 600;
+    color: var(--bar-ink, var(--ctp-subtext1));
+    transition: background-color var(--bar-dur, 120ms) var(--bar-ease, ease), color var(--bar-dur, 120ms) var(--bar-ease, ease), box-shadow var(--bar-dur, 120ms) var(--bar-ease, ease);
   }
   .nav-link:hover {
-    color: var(--ctp-text);
-    background-color: var(--ctp-surface0);
+    color: var(--bar-ink-strong, var(--ctp-text));
+    background-color: var(--bar-hover-bg, var(--ctp-surface0));
   }
-  .nav-link-active {
-    color: #11111b;
-    background: linear-gradient(135deg, var(--ctp-mauve) 0%, var(--snap-pink) 100%);
-    box-shadow: 0 0 0 1px rgba(255,45,135,0.3), 0 4px 14px rgba(255,45,135,0.25);
+  /* grad-nav (sheet: 135deg #cba6f7 -> #FF2D87) with dark ink: 9.2:1 and
+   * 5.3:1 at the two stops. The same fixed sheet colours in every theme, so
+   * light no longer starts the pill from Latte mauve (#8839ef, 3.46:1). */
+  .nav-link-active, .nav-link-active:hover {
+    color: var(--bar-on-accent, #11111b);
+    background: var(--bar-grad-nav, linear-gradient(135deg, var(--ctp-mauve), var(--snap-pink))) border-box;
+    box-shadow: 0 4px 14px rgba(255,45,135,0.28);
   }
-  .nav-link-active:hover { background: linear-gradient(135deg, var(--ctp-mauve) 0%, var(--snap-pink) 100%); }
+  /* Hover on the active pill deepens its glow (sheet motion: no lift, no scale). */
+  .nav-link-active:hover { box-shadow: 0 4px 18px rgba(255,45,135,0.42); }
 
   /* Chip */
   .chip {
@@ -492,6 +499,120 @@ a:not([class]):hover { text-decoration: underline; color: var(--ctp-sapphire, #7
 /* ═══════════════════════════════════════════════════════════════════
    SNAP-INSPIRED EXTRAS, hero text, fire, FAB, confetti, NEW pulse
    ═══════════════════════════════════════════════════════════════════ */
+
+/* ═══════════════════════════════════════════════════════════════════
+   TOP BAR (components/TopNav.tsx), the CodeAI Studio sheet's white bar
+   (sheet-text.txt:461 "surface-light #ffffff · top bar"; sheet-00 frame
+   01). White in EVERY theme, as production's bar was before WP1 moved it
+   to mantle. Because the bar's ground never changes, its ink, tints and
+   gradients are the bar's own fixed tokens, not --ctp-*: a themed ink on a
+   fixed white ground is what failed contrast. Popovers that drop BELOW the
+   bar (credits, profile) keep following the theme. Every pair is checked
+   per theme by scripts/check-theme.mjs (§6 chrome).
+   Sizes are the sheet's, measured at 1440: bar 56, logo tile 36, nav pill
+   32, credits pill 30, XP pill 42 with a 32 level disc and a 132x6 bar,
+   avatar 32 with a white ring.
+   ═══════════════════════════════════════════════════════════════════ */
+.cl-topbar {
+  --bar-bg: #ffffff;
+  --bar-border: transparent;           /* the sheet shows no rule on a dark page */
+  --bar-ink: #5f6170;                  /* nav labels: 6.1:1 on white */
+  --bar-ink-strong: #2e2d3a;           /* handle, lesson title, hovered label */
+  --bar-ink-dim: #666474;              /* #tag, XP label, denominators: >= 4.5 on white and the lavender pills */
+  --bar-hover-bg: #f3f1f8;             /* hover lightens one step */
+  --bar-accent: #7c3aed;               /* credits number, purple chips: 5.1:1 on --bar-tint */
+  --bar-tint: #f5efff;                 /* credits pill */
+  --bar-tint-border: #e4d8fb;
+  --bar-xp-fill: #f4effb;              /* XP pill */
+  --bar-track: #e5e0ef;                /* XP bar track */
+  --bar-rule: #e9e6f0;                 /* separators */
+  --bar-on-accent: #11111b;
+  --bar-online: #40a02b;               /* status dot on white (sheet #469e34) */
+  --bar-badge: #FF2D87;                /* Concepts count: dark ink, 5.3:1 */
+  --bar-grad-nav: linear-gradient(135deg, #cba6f7, #FF2D87);
+  --bar-grad-wordmark: linear-gradient(90deg, #cf8fe6 0%, #ec4fa6 48%, #ff5f95 78%, #ff8db3 100%);
+  --bar-grad-progress: linear-gradient(90deg, #FF2D87, #f9e2af);
+  --bar-dur: 120ms;
+  --bar-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  background-color: var(--bar-bg);
+  border-bottom: 1px solid var(--bar-border);
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+/* Light: a white bar on a light page needs the hairline production had. */
+[data-theme="light"] .cl-topbar { --bar-border: #e6e3ef; }
+
+.cl-logo {
+  width: 36px; height: 36px; border-radius: 10px; flex: none;
+  display: grid; place-items: center;
+  background: var(--bar-grad-nav);
+  box-shadow: 0 4px 12px rgba(255,45,135,0.22);
+}
+.cl-logo svg { width: 18px; height: 18px; }
+.cl-wordmark {
+  font-size: 15.5px; font-weight: 800; letter-spacing: -0.02em; line-height: 1;
+  background: var(--bar-grad-wordmark);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: #ec4fa6;
+}
+/* Count badge beside a nav label (Concepts, Rooms, What's New): a static
+ * solid pink pill. No pulse: the sheet allows ONE animation per screen, the
+ * primary CTA's (sheet-text.txt:574). */
+.cl-nav-badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 18px; height: 18px; padding: 0 7px; border-radius: 999px;
+  font-size: 10px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums;
+  background: var(--bar-badge); color: var(--bar-on-accent);
+}
+.nav-link-active .cl-nav-badge { background: var(--bar-bg); color: var(--bar-on-accent); }
+
+/* Right cluster */
+.cl-credits {
+  display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 14px 0 12px;
+  border-radius: 999px; border: 1px solid var(--bar-tint-border); background: var(--bar-tint);
+  font-size: 13px; font-weight: 800; color: var(--bar-accent); font-variant-numeric: tabular-nums;
+  transition: background-color var(--bar-dur) var(--bar-ease), box-shadow var(--bar-dur) var(--bar-ease);
+}
+.cl-credits:hover { box-shadow: 0 0 0 3px rgba(124,58,237,0.10); }
+.cl-credits .den { color: var(--bar-ink-dim); font-weight: 600; }
+.cl-credits.is-low { color: #8a4b00; }
+.cl-credits.is-out { color: #b4235f; border-color: #f6b7cf; background: #fde8f1; }
+.cl-credits svg { width: 14px; height: 14px; flex: none; }
+
+/* display comes from TopNav's Tailwind classes (hidden md:inline-flex). */
+.cl-xp {
+  align-items: center; gap: 10px; height: 42px; padding: 0 14px 0 5px;
+  border-radius: 999px; background: var(--bar-xp-fill);
+}
+.cl-level {
+  width: 32px; height: 32px; flex: none; border-radius: 50%;
+  display: grid; place-items: center;
+  font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums;
+  background: var(--bar-grad-nav); color: var(--bar-on-accent);
+}
+.cl-xp-bar { display: block; width: 132px; height: 6px; border-radius: 999px; overflow: hidden; background: var(--bar-track); }
+.cl-xp-bar > i { display: block; height: 100%; border-radius: 999px; background: var(--bar-grad-progress); }
+.cl-xp-label { display: block; margin-top: 4px; font-size: 9.5px; font-weight: 700; line-height: 1.2; color: var(--bar-ink-dim); font-variant-numeric: tabular-nums; }
+
+.cl-profile {
+  display: flex; align-items: center; gap: 8px; padding: 2px 10px 2px 2px; border-radius: 999px;
+  transition: background-color var(--bar-dur) var(--bar-ease);
+}
+.cl-profile:hover, .cl-profile[aria-expanded="true"] { background-color: var(--bar-hover-bg); }
+.cl-handle { font-size: 13px; font-weight: 800; line-height: 1.15; color: var(--bar-ink-strong); }
+.cl-tag { font-size: 10px; font-weight: 600; line-height: 1.2; color: var(--bar-ink-dim); font-variant-numeric: tabular-nums; }
+
+/* Small chips the workspace breadcrumb and room pills put on the bar. */
+.cl-bar-chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px;
+  font-size: 12px; font-weight: 700; white-space: nowrap;
+  color: var(--bar-accent); background: var(--bar-tint); border: 1px solid var(--bar-tint-border);
+  transition: background-color var(--bar-dur) var(--bar-ease);
+}
+.cl-bar-chip .den { color: var(--bar-ink-dim); font-weight: 600; }
+button.cl-bar-chip:hover { background: #ece2fe; }
+.cl-bar-chip.warn { color: #8a4b00; background: #fff4e6; border-color: #f5d3a8; }
+button.cl-bar-chip.warn:hover { background: #ffecd4; }
+.cl-bar-sep { width: 1px; height: 20px; flex: none; background: var(--bar-rule); }
 
 /* Hero gradient text, for big punchy headlines */
 .hero-text {

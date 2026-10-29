@@ -111,3 +111,68 @@
   color: var(--sd-text-strong, var(--ctp-text));
 }
 .sd-arttile.lg .n { left: 14px; bottom: 14px; padding: 3px 10px; font-size: 12.5px; letter-spacing: 0.02em; }
+
+/* ══ Sheet foundations (2026-10-29, Suneet: "match the design exactly") ══
+ * Shared, layout-owned building blocks for the two sheet frames (/home and
+ * /modules/:id). Opt-in classes, nothing above changes. Every rule reads the
+ * role tokens (studio-tokens.css), so light / dark / vibe all follow; the
+ * module page can use them by adding .sd-sheet next to .mp-root. */
+
+/* ── Content column: max 1300, padding 22 / 40 / 46 (sheet:186-187) ── */
+.sd-content {
+  position: relative; z-index: 1; width: 100%; max-width: var(--content-max); margin-inline: auto;
+  padding: var(--pad-top) var(--pad-x) var(--pad-bottom);
+}
+@container sd (max-width: 760px) { .sd-content { padding-inline: 16px; } }
+
+/* ── Glass: surface-glass + blur(14px) + hairline + inset top light ── */
+.sd-glass {
+  border: 1px solid var(--hairline); background: var(--glass);
+  box-shadow: var(--top-light), var(--shadow-card);
+  -webkit-backdrop-filter: blur(var(--glass-blur)); backdrop-filter: blur(var(--glass-blur));
+}
+.sd-glass.strong { background: var(--glass-strong); }
+.sd-glass.dim { background: var(--glass-dim); }
+.sd-glass.panel { box-shadow: var(--top-light), var(--shadow-panel); }
+
+/* ── Motion: hover lightens one step, press changes colour only ─────── */
+/* .sd-hover on a surface whose resting fill is --subtle (.05 -> .08).   */
+.sd-hover { transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-base) var(--ease-out); }
+.sd-hover:hover { background-color: var(--subtle-hover); }
+/* The ONE animation: a 2s pulse on the screen's primary CTA (sheet:574).
+ * Same keyframes as .sd-btn.pulse, for a primary that is not an .sd-btn.
+ * Reduced motion stops this pulse only (no blanket reset, CLAUDE.md §7). */
+.sd-pulse { animation: sd-pulse var(--dur-pulse) ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .sd-pulse { animation: none; } }
+
+/* ── Type roles (sheet-text.txt:476-497) ──────────────────────────────── */
+.sd-t-page { font-size: var(--fs-page-title); font-weight: 800; letter-spacing: var(--ls-display); line-height: 1.15; color: var(--text-display); }
+.sd-t-module { font-size: var(--fs-module-title); font-weight: 800; letter-spacing: var(--ls-display); line-height: 1.15; color: var(--text-display); }
+.sd-t-card { font-size: var(--fs-card-title); font-weight: 800; letter-spacing: var(--ls-card-title); line-height: 1.25; color: var(--text-display); }
+.sd-t-body { font-size: var(--fs-body); font-weight: 400; line-height: 1.5; color: var(--text-body); }
+.sd-t-counter { font-size: var(--fs-counter); font-weight: 800; color: var(--text-strong); font-variant-numeric: tabular-nums; }
+.sd-t-counter .den { color: var(--text-dim); font-weight: 600; }
+.sd-t-footnote { font-size: var(--fs-footnote); font-weight: 700; color: var(--text-dim); }
+.sd-t-eyebrow { font-size: var(--fs-eyebrow); font-weight: 800; letter-spacing: var(--ls-eyebrow); text-transform: uppercase; line-height: 1.3; color: var(--purple); }
+.sd-t-label { font-size: var(--fs-label); font-weight: 800; letter-spacing: var(--ls-label); text-transform: uppercase; color: var(--text-strong); }
+.sd-t-pill { font-size: var(--fs-pill); font-weight: 800; letter-spacing: var(--ls-pill); text-transform: uppercase; }
+
+/* ── The lab-bench backdrop (public/home-backdrop.webp, sheet frames 01/02)
+ * Put .sd-backdrop as the FIRST child of a .sd-backdrop-host, and make the
+ * host the wrapper INSIDE the page's scroller (not the scroller itself: in a
+ * scroll container bottom:0 is the bottom of the first screen, so the art
+ * would scroll away instead of sitting under the last rows). The host is at
+ * least one screen tall; content after the backdrop paints above it, and the
+ * art only shows where the page's own wrappers are not opaque.
+ * Bottom-anchored like the sheet: the art's near-black top fades into the
+ * page ground, so no theme shows an edge. Light inverts it to a day palette
+ * at half strength (--bd-filter / --bd-opacity, studio-tokens.css). */
+.sd-backdrop-host { position: relative; isolation: isolate; min-height: 100%; }
+.sd-backdrop {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: -1; pointer-events: none;
+  height: max(380px, 56.25vw);
+  background: var(--bd-image) center bottom / cover no-repeat;
+  opacity: var(--bd-opacity); filter: var(--bd-filter);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, black 38%); mask-image: linear-gradient(180deg, transparent 0%, black 38%);
+}
+@supports (height: 1cqw) { .sd-backdrop { height: max(380px, 56.25cqw); } }

@@ -50,6 +50,21 @@
  *     --fs-panel-title, --fs-body, --fs-counter, --fs-meta, --fs-detail,
  *     --fs-eyebrow, --fs-pill
  *     --rail-w (316px), --content-max (1300px)
+ *   Sheet foundations (added 2026-10-29, Suneet: "match the design exactly";
+ *   additive, no existing name or value changed)
+ *     --frame-bg            the sheet's canvas (#14131f in dark; the page ground elsewhere)
+ *     --glass-blur (14px), --top-light (inset top light)   glass, sheet:551-556
+ *     --grad-nav            135deg mauve -> pink (active chip, level disc)
+ *     --ls-display, --ls-card-title, --ls-eyebrow (0.14em), --ls-label (0.12em), --ls-pill (0.08em)
+ *     --fs-label (12px section label), --fs-footnote (11px)
+ *     --pad-top / --pad-x / --pad-bottom (22 / 40 / 46)    content column, sheet:186-187
+ *     --dur-pulse (2s)      the one animation, sheet:574
+ *     --bd-image / --bd-opacity / --bd-filter              the lab-bench backdrop
+ *   .sd-sheet (on .sd-root, or alone on a page that is not .sd-root, e.g.
+ *   .mp-root) carries every role token above AND swaps the type scale to the
+ *   sheet's own sizes (27 / 26 / 16.5 / 16 / 13 / 12.5 / 11 / 10.5 / 9.5) and
+ *   the ground to --frame-bg. Without .sd-sheet a .sd-root keeps the iPad
+ *   scale (the portfolio and the teacher pages still use it).
  *
  * LIGHT THEME CONTRAST (D28): the straight Latte mapping fails AA for small
  * text, so in light the TEXT tokens are darkened with color-mix (fills stay
@@ -88,7 +103,16 @@
   --sd-shadow-card: 0 10px 28px rgba(10, 8, 24, 0.34);
   --sd-shadow-panel: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 10px 30px rgba(10, 8, 24, 0.35);
   --sd-shadow-band-base: 0 16px 48px rgba(0, 0, 0, 0.5);
+  /* Sheet foundations (see the header). */
+  --sd-frame-bg: #14131f;
+  --sd-top-light: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --sd-grad-nav-from: var(--ctp-mauve);
+  --sd-grad-nav-to: var(--snap-pink);
+  --sd-bd-opacity: 1;
+  --sd-bd-filter: none;
 }
+/* Vibe keeps its own crust as the canvas (its palette is not the sheet's). */
+[data-theme="vibe"] { --sd-frame-bg: var(--ctp-crust); }
 [data-theme="light"] {
   --sd-page-bg: var(--ctp-base);
   --sd-glass-base: var(--panel-bg);
@@ -116,10 +140,23 @@
   --sd-shadow-card: 0 8px 24px rgba(0, 0, 0, 0.07);
   --sd-shadow-panel: 0 10px 28px rgba(0, 0, 0, 0.08);
   --sd-shadow-band-base: 0 16px 36px rgba(0, 0, 0, 0.14);
+  --sd-frame-bg: var(--ctp-base);
+  --sd-top-light: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  /* Latte mauve (#8839ef) under dark ink is 3.5:1: start from a lighter
+   * mauve so --text-on-accent holds 4.5:1 on both stops. */
+  --sd-grad-nav-from: color-mix(in srgb, var(--ctp-mauve), white 48%);
+  --sd-grad-nav-to: color-mix(in srgb, var(--snap-pink), white 22%);
+  /* The bench art is night-lit. On a light page it is inverted back to a
+   * day palette (hue kept) at half strength, so the text over it stays on a
+   * light ground (the pixel audit in check-theme.mjs measures it). */
+  --sd-bd-opacity: 0.5;
+  --sd-bd-filter: invert(1) hue-rotate(180deg) saturate(1.3);
 }
 
 /* ── Role tokens (frozen names, SPEC §9.5) ─────────────────────────── */
-.sd-root {
+/* .sd-sheet carries them too, so a page that is not .sd-root (the module
+ * page) can read the same tokens by adding the class. */
+.sd-root, .sd-sheet {
   /* Surfaces */
   --page-bg: var(--sd-page-bg);
   --glass: color-mix(in srgb, var(--sd-glass-base) 72%, transparent);
@@ -190,7 +227,30 @@
 
   /* Motion */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1); --dur-fast: 120ms; --dur-base: 180ms;
+
+  /* Sheet foundations (additive, 2026-10-29) */
+  --frame-bg: var(--sd-frame-bg);
+  --glass-blur: 14px;
+  --top-light: var(--sd-top-light);
+  --grad-nav: linear-gradient(135deg, var(--sd-grad-nav-from), var(--sd-grad-nav-to));
+  --ls-display: -0.02em; --ls-card-title: -0.015em;
+  --ls-eyebrow: 0.14em; --ls-label: 0.12em; --ls-pill: 0.08em;
+  --fs-label: 12px; --fs-footnote: 11px;
+  --pad-top: 22px; --pad-x: 40px; --pad-bottom: 46px;
+  --dur-pulse: 2s;
+  --bd-image: url(/home-backdrop.webp);
+  --bd-opacity: var(--sd-bd-opacity);
+  --bd-filter: var(--sd-bd-filter);
 }
 
 /* Voice density: the youngest readers get one type step more. */
 .sd-root[data-voice="young"] { --fs-body: 17px; --fs-meta: 15px; --fs-row-title: 19px; }
+
+/* The sheet's own type scale and canvas (sheet-text.txt:476-497, 449-452).
+ * After the voice rule, and [data-voice] listed, so the "young" step does not
+ * undo it: the sheet is one scale for every child on these pages. */
+.sd-sheet, .sd-sheet[data-voice] {
+  --page-bg: var(--sd-frame-bg);
+  --fs-page-title: 27px; --fs-module-title: 26px; --fs-card-title: 16.5px; --fs-panel-title: 16px;
+  --fs-body: 13px; --fs-counter: 12.5px; --fs-meta: 11px; --fs-eyebrow: 10.5px; --fs-pill: 9.5px;
+}
