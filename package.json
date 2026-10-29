@@ -37,6 +37,7 @@
     "check:blipart": "node scripts/blip-diagram-check.mjs",
     "check:hatchgame": "node scripts/hatch-game-check.mjs",
     "check:firsttrain": "node scripts/first-train-check.mjs",
+    "check:dashboard": "node scripts/dashboard-check.mjs",
     "art:blip": "pnpm -F @class-lab/api exec tsx ../scripts/generate-blip-art.ts",
     "art:doodle": "pnpm -F @class-lab/api exec tsx ../scripts/generate-doodle-art.ts",
     "art:doodle-lesson": "pnpm -F @class-lab/api exec tsx ../scripts/generate-doodle-lesson-art.ts",
