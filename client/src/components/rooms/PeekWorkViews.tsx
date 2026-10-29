@@ -1,0 +1,206 @@
+// The teacher's live preview of one child, beyond blocks (docs/teacher-preview/PLAN.md,
+// phase 1). The rule: the teacher never sees a blank box. Every step shows the
+// first of: the child's own work (blocks, code), what the child is looking at
+// (the step's own words), and what the child has done on it (time, runs, wins).
+// Everything here reads data the panel already has: the child's saved state
+// (live) and the lesson file. Teacher notes are never shown (teachers share
+// their screens).
+import { useState } from "react";
+
+/** The few lesson fields the preview needs, per step. */
+export type PeekTask = {
+  id: string;
+  title: string;
+  instructions?: string;
+  stepType?: string;
+  stageType?: string;
+  /** The step's first teaching words: theory title/body or its first beat. */
+  lookingAt?: { heading?: string; text?: string };
+};
+
+/** Stages where the child programs with blocks (lib/blockly/stages/registry.tsx). */
+const BLOCK_STAGES = new Set(["maze", "sink", "workshop", "shootout", "archery", "world", "sprite"]);
+
+/** Plain words for what kind of step this is. */
+export function stepKind(task: PeekTask | undefined, opts: { codeLab: boolean; hasBlocks: boolean; quiz: boolean; file?: string }): string {
+  if (!task) return "Not started";
+  if (opts.quiz) return "Quiz";
+  if (opts.file) return `Code: ${opts.file}`;
+  const st = task.stepType ?? "";
+  if (st === "story") return "Story";
+  if (st === "unplugged") return "Paper activity (off screen)";
+  if (st === "celebrate") return "Celebration";
+  if (st === "learn" || st === "teach" || task.stageType === "teach") return "Learning slides";
+  if (task.stageType === "doodle") return "Drawing bench";
+  if ((opts.hasBlocks && !opts.codeLab) || BLOCK_STAGES.has(task.stageType ?? "")) return "BlockLab";
+  if (task.stageType && task.stageType !== "teach") return "Board activity";
+  if (opts.codeLab) return "Reading";
+  return "Activity";
+}
+
+/** Pulls the step's own first words out of a lesson task (any shape the
+ *  lesson files use: theory.title/body, or a first beat's term/text/caption). */
+export function lookingAtOf(task: Record<string, unknown>): PeekTask["lookingAt"] {
+  const theory = task.theory as { title?: string; body?: string; beats?: Record<string, any>[] } | undefined;
+  const strip = (t?: string) => (t ? t.replace(/\*\*/g, "").replace(/\s+/g, " ").trim() : undefined);
+  if (theory?.title || theory?.body) return { heading: strip(theory.title), text: strip(theory.body)?.slice(0, 280) };
+  const beat = theory?.beats?.[0];
+  if (beat) {
+    const ex = beat.explainer as { term?: string; text?: string } | undefined;
+    return {
+      heading: strip(ex?.term ?? beat.title ?? beat.heading),
+      text: strip(ex?.text ?? beat.caption ?? beat.say ?? beat.text)?.slice(0, 280),
+    };
+  }
+  return undefined;
+}
+
+function ago(iso?: string): string | null {
+  if (!iso) return null;
+  const s = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 1000));
+  if (s < 10) return "just now";
+  if (s < 60) return `${s}s ago`;
+  const m = Math.round(s / 60);
+  if (m < 60) return `${m} min ago`;
+  const h = Math.round(m / 60);
+  return h < 48 ? `${h} h ago` : `${Math.round(h / 24)} days ago`;
+}
+
+function fmt(ms?: number): string | null {
+  if (!ms || ms < 1000) return null;
+  const s = Math.round(ms / 1000);
+  if (s < 60) return `${s}s`;
+  const m = Math.floor(s / 60);
+  return s % 60 ? `${m}m ${s % 60}s` : `${m}m`;
+}
+
+/** Always on top: where the child is and how long they've been there. */
+export function NowBar({ kind, timeOnStep, tries, won, updatedAt }: {
+  kind: string;
+  timeOnStep?: number;
+  tries?: number;
+  won?: boolean;
+  updatedAt?: string;
+}) {
+  const bits = [
+    kind,
+    fmt(timeOnStep) ? `⏱ ${fmt(timeOnStep)} on this step` : null,
+    tries ? `${tries} ${tries === 1 ? "run" : "runs"}` : null,
+    won ? "✓ solved" : null,
+    ago(updatedAt) ? `last active ${ago(updatedAt)}` : null,
+  ].filter(Boolean);
+  return (
+    <div className="flex flex-wrap gap-x-2 gap-y-0.5 text-[11px] mb-2 shrink-0" style={{ color: "var(--ctp-subtext0)" }} data-testid="peek-now">
+      {bits.map((b, i) => (
+        <span key={i} style={i === 0 ? { color: "var(--ctp-text)", fontWeight: 700 } : undefined}>
+          {i > 0 ? "· " : ""}{b}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/** What the child is looking at on this step, from the lesson itself. Shown
+ *  when the step has no saved work to draw, so the box is never empty. */
+export function StepContent({ task, note, first }: { task: PeekTask | undefined; note?: string; first?: PeekTask }) {
+  if (!task) {
+    return (
+      <Card testid="peek-step-content">
+        <div className="text-[12px]" style={{ color: "var(--ctp-subtext0)" }}>The student hasn't opened this lesson yet.</div>
+        {first && (
+          <div className="text-[12px] mt-2" style={{ color: "var(--ctp-text)" }}>
+            <span style={{ color: "var(--ctp-subtext0)" }}>It opens with: </span>
+            <b>{first.lookingAt?.heading ?? first.title}</b>
+          </div>
+        )}
+      </Card>
+    );
+  }
+  return (
+    <Card testid="peek-step-content">
+      <div className="text-[10px] font-bold uppercase tracking-wider mb-1" style={{ color: "var(--ctp-subtext0)" }}>
+        What they're looking at
+      </div>
+      <div className="text-[14px] font-bold" style={{ color: "var(--ctp-text)" }}>{task.lookingAt?.heading ?? task.title}</div>
+      {task.lookingAt?.text && (
+        <div className="text-[12px] mt-1 leading-snug" style={{ color: "var(--ctp-subtext1)" }}>{task.lookingAt.text}</div>
+      )}
+      {task.instructions && (
+        <div className="text-[12px] mt-2 leading-snug" style={{ color: "var(--ctp-text)" }}>
+          <span style={{ color: "var(--ctp-subtext0)" }}>Their task: </span>{task.instructions.replace(/\*\*/g, "")}
+        </div>
+      )}
+      {note && <div className="text-[11px] mt-2 italic" style={{ color: "var(--ctp-overlay0)" }}>{note}</div>}
+    </Card>
+  );
+}
+
+function Card({ children, testid }: { children: React.ReactNode; testid?: string }) {
+  return (
+    <div className="rounded-lg p-3" style={{ background: "var(--ctp-mantle)", border: "1px solid var(--ctp-surface0)" }} data-testid={testid}>
+      {children}
+    </div>
+  );
+}
+
+/** The child's code, read-only, one tab per file, live. Opens on the current
+ *  step's file when there is one. */
+export function CodeView({ buffers, preferKey, height }: { buffers: Record<string, string>; preferKey?: string | null; height: number }) {
+  const keys = Object.keys(buffers);
+  const initial = preferKey && keys.includes(preferKey) ? preferKey : keys[0];
+  const [picked, setPicked] = useState<string | null>(null);
+  const key = picked && keys.includes(picked) ? picked : initial;
+  if (!key) return null;
+  const label = (k: string) => (k.includes(".") ? k : `${k}.py`);
+  const lines = (buffers[key] ?? "").split("\n");
+  return (
+    <div className="rounded-lg overflow-hidden flex flex-col" style={{ height, border: "1px solid var(--ctp-surface0)", background: "#1e1e2e" }} data-testid="peek-code">
+      <div className="flex gap-1 overflow-x-auto shrink-0 px-1 pt-1" style={{ background: "var(--ctp-mantle)" }}>
+        {keys.map((k) => (
+          <button
+            key={k}
+            onClick={() => setPicked(k)}
+            className="text-[11px] px-2 py-1 rounded-t shrink-0"
+            style={k === key
+              ? { background: "#1e1e2e", color: "var(--ctp-text)", fontWeight: 700 }
+              : { color: "var(--ctp-subtext0)" }}
+          >
+            {label(k)}{k === preferKey ? " ●" : ""}
+          </button>
+        ))}
+      </div>
+      <pre className="flex-1 overflow-auto m-0 p-2 text-[12px] leading-[18px]" style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", color: "#cdd6f4" }}>
+        {lines.map((l, i) => (
+          <div key={i} className="flex">
+            <span className="select-none pr-3 text-right shrink-0" style={{ width: 32, color: "#6c7086" }}>{i + 1}</span>
+            <span className="whitespace-pre">{l || " "}</span>
+          </div>
+        ))}
+      </pre>
+    </div>
+  );
+}
+
+/** The child's Concy chat (the last messages their app saved). Its own tab, so
+ *  it never shows on a shared screen unless the teacher opens it. */
+export function ChatView({ messages }: { messages: { role: string; content: string }[] }) {
+  if (messages.length === 0) {
+    return <Card testid="peek-chat"><div className="text-[12px]" style={{ color: "var(--ctp-subtext0)" }}>No Concy chat yet.</div></Card>;
+  }
+  return (
+    <div className="flex flex-col gap-1.5" data-testid="peek-chat">
+      {messages.slice(-12).map((m, i) => (
+        <div
+          key={i}
+          className="rounded-lg px-2.5 py-1.5 text-[12px] leading-snug"
+          style={m.role === "user"
+            ? { alignSelf: "flex-end", maxWidth: "85%", background: "rgba(203,166,247,0.18)", color: "var(--ctp-text)" }
+            : { alignSelf: "flex-start", maxWidth: "85%", background: "var(--ctp-mantle)", color: "var(--ctp-subtext1)" }}
+        >
+          <span className="text-[10px] font-bold block" style={{ color: "var(--ctp-subtext0)" }}>{m.role === "user" ? "Student" : "Concy"}</span>
+          {m.content.length > 400 ? `${m.content.slice(0, 400)}…` : m.content}
+        </div>
+      ))}
+    </div>
+  );
+}
