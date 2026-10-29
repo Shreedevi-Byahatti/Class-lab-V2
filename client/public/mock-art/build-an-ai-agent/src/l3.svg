@@ -38,19 +38,21 @@
   <rect x="0" y="640" width="1440" height="163" fill="url(#floor)"/>
   <rect x="0" y="640" width="1440" height="3" fill="#ffffff" opacity="0.10"/>
   <rect x="0" y="643" width="1440" height="40" fill="#000000" opacity="0.12" filter="url(#soft)"/>
-  <path d="M 425 150 L 425 120 Q 425 100 445 100 L 715 100 Q 735 100 735 120 L 735 150" fill="none" stroke="#9aa0d8" stroke-width="6" opacity="0.7"/>
-  <circle cx="425" cy="100" r="16" fill="#221c4f" stroke="#a78bfa" stroke-width="6"/>
-  <circle cx="735" cy="100" r="16" fill="#221c4f" stroke="#5eead4" stroke-width="6"/>
-  <rect x="300" y="160" width="250" height="330" rx="22" fill="url(#panel)" stroke="#a78bfa" stroke-opacity="0.55" stroke-width="3"/><circle cx="326" cy="186" r="7" fill="#ff5fa2"/><circle cx="348" cy="186" r="7" fill="#ffd76a"/><circle cx="370" cy="186" r="7" fill="#5eead4"/><rect x="326" y="222" width="104.5" height="15" rx="7.5" fill="#a78bfa" opacity="0.9"/><rect x="352" y="258" width="76" height="15" rx="7.5" fill="#67e8f9" opacity="0.9"/><rect x="352" y="294" width="117.8" height="15" rx="7.5" fill="#ffffff" opacity="0.5"/><rect x="310" y="321" width="230" height="34" rx="9" fill="#fb7185" opacity="0.28"/><rect x="310" y="321" width="6" height="34" rx="3" fill="#fb7185"/><rect x="352" y="330" width="91.2" height="15" rx="7.5" fill="#ffffff" opacity="0.5"/><rect x="326" y="366" width="57" height="15" rx="7.5" fill="#a78bfa" opacity="0.9"/><rect x="352" y="402" width="95" height="15" rx="7.5" fill="#ffb547" opacity="0.9"/><rect x="352" y="438" width="68.4" height="15" rx="7.5" fill="#ffffff" opacity="0.5"/>
-  <rect x="610" y="160" width="250" height="330" rx="22" fill="url(#panel)" stroke="#5eead4" stroke-opacity="0.55" stroke-width="3"/><circle cx="636" cy="186" r="7" fill="#ff5fa2"/><circle cx="658" cy="186" r="7" fill="#ffd76a"/><circle cx="680" cy="186" r="7" fill="#5eead4"/><rect x="636" y="222" width="104.5" height="15" rx="7.5" fill="#a78bfa" opacity="0.9"/><rect x="662" y="258" width="76" height="15" rx="7.5" fill="#67e8f9" opacity="0.9"/><rect x="662" y="294" width="117.8" height="15" rx="7.5" fill="#ffffff" opacity="0.5"/><rect x="620" y="321" width="230" height="34" rx="9" fill="#4ade80" opacity="0.28"/><rect x="620" y="321" width="6" height="34" rx="3" fill="#4ade80"/><rect x="662" y="330" width="91.2" height="15" rx="7.5" fill="#ffffff" opacity="0.5"/><rect x="636" y="366" width="57" height="15" rx="7.5" fill="#a78bfa" opacity="0.9"/><rect x="662" y="402" width="95" height="15" rx="7.5" fill="#ffb547" opacity="0.9"/><rect x="662" y="438" width="68.4" height="15" rx="7.5" fill="#ffffff" opacity="0.5"/>
-  <g>
-    <circle cx="790" cy="315" r="78" fill="#67e8f9" opacity="0.14"/>
-    <circle cx="790" cy="315" r="78" fill="none" stroke="#c3c7ef" stroke-width="16"/>
-    <circle cx="790" cy="315" r="78" fill="none" stroke="#ffffff" stroke-width="4" opacity="0.5"/>
-    <line x1="846" y1="371" x2="884" y2="444" stroke="url(#warm)" stroke-width="26" stroke-linecap="round"/>
+  <g transform="translate(560 330) scale(1.15) translate(-560 -330)">
+    <path d="M 425 150 L 425 120 Q 425 100 445 100 L 715 100 Q 735 100 735 120 L 735 150" fill="none" stroke="#9aa0d8" stroke-width="6" opacity="0.8"/>
+    <circle cx="425" cy="100" r="16" fill="#221c4f" stroke="#a78bfa" stroke-width="6"/>
+    <circle cx="735" cy="100" r="16" fill="#221c4f" stroke="#5eead4" stroke-width="6"/>
+    <rect x="300" y="160" width="250" height="330" rx="22" fill="#a78bfa" opacity="0.22" filter="url(#blur18)"/><rect x="300" y="160" width="250" height="330" rx="22" fill="url(#panel)" stroke="#a78bfa" stroke-opacity="0.95" stroke-width="4"/><circle cx="326" cy="186" r="7" fill="#ff5fa2"/><circle cx="348" cy="186" r="7" fill="#ffd76a"/><circle cx="370" cy="186" r="7" fill="#5eead4"/><rect x="326" y="222" width="104.5" height="17" rx="8.5" fill="#a78bfa" opacity="1"/><rect x="352" y="258" width="76" height="17" rx="8.5" fill="#67e8f9" opacity="1"/><rect x="352" y="294" width="117.8" height="17" rx="8.5" fill="#ffffff" opacity="0.8"/><rect x="308" y="320" width="234" height="37" rx="9" fill="#fb7185" opacity="0.55"/><rect x="308" y="320" width="8" height="37" rx="4" fill="#fb7185"/><rect x="352" y="330" width="91.2" height="17" rx="8.5" fill="#ffffff" opacity="0.8"/><rect x="326" y="366" width="57" height="17" rx="8.5" fill="#a78bfa" opacity="1"/><rect x="352" y="402" width="95" height="17" rx="8.5" fill="#ffb547" opacity="1"/><rect x="352" y="438" width="68.4" height="17" rx="8.5" fill="#ffffff" opacity="0.8"/>
+    <rect x="610" y="160" width="250" height="330" rx="22" fill="#5eead4" opacity="0.22" filter="url(#blur18)"/><rect x="610" y="160" width="250" height="330" rx="22" fill="url(#panel)" stroke="#5eead4" stroke-opacity="0.95" stroke-width="4"/><circle cx="636" cy="186" r="7" fill="#ff5fa2"/><circle cx="658" cy="186" r="7" fill="#ffd76a"/><circle cx="680" cy="186" r="7" fill="#5eead4"/><rect x="636" y="222" width="104.5" height="17" rx="8.5" fill="#a78bfa" opacity="1"/><rect x="662" y="258" width="76" height="17" rx="8.5" fill="#67e8f9" opacity="1"/><rect x="662" y="294" width="117.8" height="17" rx="8.5" fill="#ffffff" opacity="0.8"/><rect x="618" y="320" width="234" height="37" rx="9" fill="#4ade80" opacity="0.55"/><rect x="618" y="320" width="8" height="37" rx="4" fill="#4ade80"/><rect x="662" y="330" width="91.2" height="17" rx="8.5" fill="#ffffff" opacity="0.8"/><rect x="636" y="366" width="57" height="17" rx="8.5" fill="#a78bfa" opacity="1"/><rect x="662" y="402" width="95" height="17" rx="8.5" fill="#ffb547" opacity="1"/><rect x="662" y="438" width="68.4" height="17" rx="8.5" fill="#ffffff" opacity="0.8"/>
+    <g>
+      <circle cx="790" cy="315" r="78" fill="#67e8f9" opacity="0.12"/>
+      <circle cx="790" cy="315" r="78" fill="none" stroke="#c3c7ef" stroke-width="16"/>
+      <circle cx="790" cy="315" r="78" fill="none" stroke="#ffffff" stroke-width="4" opacity="0.5"/>
+      <line x1="846" y1="371" x2="884" y2="444" stroke="url(#warm)" stroke-width="26" stroke-linecap="round"/>
+    </g>
   </g>
   
-  <g transform="translate(1040 690) scale(1)">
+  <g transform="translate(1090 690) scale(1)">
     <circle cx="0" cy="-170" r="210" fill="#8b5cf6" opacity="0.28" filter="url(#blur40)"/>
     <ellipse cx="0" cy="6" rx="118" ry="17" fill="#000000" opacity="0.38" filter="url(#soft)"/>
     
@@ -81,16 +83,16 @@
     <path d="M -58 -272 Q -20 -282 18 -276" fill="none" stroke="#ffffff" stroke-opacity="0.18" stroke-width="7" stroke-linecap="round"/>
     <g filter="url(#blur8)" opacity="0.7"><rect x="-63" y="-233" width="34" height="14" rx="7" fill="#67e8f9"/><rect x="9" y="-233" width="34" height="14" rx="7" fill="#67e8f9"/></g><rect x="-63" y="-233" width="34" height="14" rx="7" fill="#67e8f9"/><rect x="9" y="-233" width="34" height="14" rx="7" fill="#67e8f9"/><path d="M -23 -194 Q -10 -184 3 -194" fill="none" stroke="#67e8f9" stroke-width="5" stroke-linecap="round" opacity="0.85"/>
     <g>
-      <line x1="-78" y1="-112" x2="-150" y2="-236" stroke="#9aa0d8" stroke-width="30" stroke-linecap="round"/>
-      <line x1="-78" y1="-112" x2="-150" y2="-236" stroke="#c3c7ef" stroke-width="20" stroke-linecap="round"/>
-      <circle cx="-150" cy="-236" r="19" fill="url(#warm)"/>
-      <circle cx="-155" cy="-242" r="6" fill="#ffffff" opacity="0.45"/>
+      <line x1="-78" y1="-112" x2="-150" y2="-230" stroke="#9aa0d8" stroke-width="30" stroke-linecap="round"/>
+      <line x1="-78" y1="-112" x2="-150" y2="-230" stroke="#c3c7ef" stroke-width="20" stroke-linecap="round"/>
+      <circle cx="-150" cy="-230" r="19" fill="url(#warm)"/>
+      <circle cx="-155" cy="-236" r="6" fill="#ffffff" opacity="0.45"/>
     </g>
     
   </g>
 
   <g opacity="0.92">
-    <rect x="1036" y="720" width="196" height="52" rx="26" fill="#0b0918" fill-opacity="0.58" stroke="#ffffff" stroke-opacity="0.28" stroke-width="2"/>
-    <text x="1134" y="756.5" text-anchor="middle" font-family="Inter, 'DejaVu Sans', sans-serif" font-weight="800" font-size="29" letter-spacing="3" fill="#ffffff" fill-opacity="0.78">MOCK ART</text>
+    <rect x="1024" y="727" width="196" height="52" rx="26" fill="#0b0918" fill-opacity="0.58" stroke="#ffffff" stroke-opacity="0.28" stroke-width="2"/>
+    <text x="1122" y="763.5" text-anchor="middle" font-family="Inter, 'DejaVu Sans', sans-serif" font-weight="800" font-size="29" letter-spacing="3" fill="#ffffff" fill-opacity="0.78">MOCK ART</text>
   </g>
 </svg>

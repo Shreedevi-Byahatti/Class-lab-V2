@@ -29,6 +29,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const PUBLIC = join(ROOT, "client", "public");
 const MODULES_DIR = join(ROOT, "client", "src", "data", "modules");
 const PROJECTS_DIR = join(ROOT, "client", "src", "data", "projects");
+const TRACKS_DIR = join(ROOT, "client", "src", "data", "tracks");
 const TILE_W = 360;
 const TILE_Q = 78;
 const CHECK = process.argv.includes("--check");
@@ -65,6 +66,14 @@ function lessonCovers() {
       if (!existsSync(p)) continue;
       const { thumbnail } = JSON.parse(readFileSync(p, "utf8"));
       if (thumbnail) out.push({ module: mod.id, lesson: l.projectId, thumbnail });
+    }
+  }
+  // A track's module `art` is the module page's hero picture (ModulePage.tsx
+  // heroArt), shown at 156x104 through the same tileFor(), so it gets a tile too.
+  for (const f of readdirSync(TRACKS_DIR).filter((n) => n.endsWith(".json"))) {
+    const track = JSON.parse(readFileSync(join(TRACKS_DIR, f), "utf8"));
+    for (const m of track.modules ?? []) {
+      if (m.moduleId && m.art) out.push({ module: m.moduleId, lesson: `${track.id}:${m.moduleId} art`, thumbnail: m.art });
     }
   }
   return out;
