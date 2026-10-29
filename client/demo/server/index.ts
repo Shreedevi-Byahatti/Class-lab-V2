@@ -58,6 +58,17 @@ function readBody(req: IncomingMessage): Promise<Buffer> {
   });
 }
 
+/** True when the calling page lives on `origin` (Origin header, else Referer). */
+function isFromOrigin(req: IncomingMessage, origin: string): boolean {
+  const h = req.headers.origin ?? req.headers.referer;
+  if (typeof h !== "string" || !h) return false;
+  try {
+    return new URL(h).origin === new URL(origin).origin;
+  } catch {
+    return false;
+  }
+}
+
 function send(res: ServerResponse, reply: Reply): void {
   const status = reply.status ?? 200;
   res.statusCode = status;
@@ -110,6 +121,7 @@ export function createDemoServer(opts: DemoServerOptions) {
     const started = Date.now();
     const method = (req.method ?? "GET").toUpperCase();
     const token = typeof req.headers["x-student-token"] === "string" && req.headers["x-student-token"] ? req.headers["x-student-token"] : null;
+    const fromChildPage = isFromOrigin(req, opts.childOrigin);
     let reply: Reply;
     try {
       const raw = method === "GET" || method === "HEAD" ? Buffer.alloc(0) : await readBody(req);
@@ -134,6 +146,7 @@ export function createDemoServer(opts: DemoServerOptions) {
           body,
           headers: req.headers,
           token,
+          fromChildPage,
           store,
           db: store.state,
           log,
@@ -148,7 +161,9 @@ export function createDemoServer(opts: DemoServerOptions) {
     send(res, reply);
 
     const status = reply.status ?? 200;
-    const who = token ? (store.state.students.find((s) => s.token === token)?.name ?? "unknown child") : "teacher";
+    const who = token
+      ? (store.state.students.find((s) => s.token === token)?.name ?? "unknown child")
+      : fromChildPage ? "child page, no token" : "teacher";
     const entry: LogEntry = { at: new Date().toISOString(), method, path, status, who, ms: Date.now() - started };
     if (!path.startsWith("/api/__demo/log")) {
       requests.push(entry);

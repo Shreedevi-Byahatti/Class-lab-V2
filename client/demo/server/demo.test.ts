@@ -157,3 +157,11 @@ test("the env guard refuses real services and a missing demo flag", () => {
   assert.throws(() => assertDemoEnv({ ...ok, VITE_CLASSLAB_DEMO: undefined }, "test"), /REFUSING/);
   assert.throws(() => assertDemoEnv({ ...ok, VITE_SUPABASE_ANON_KEY: "eyJhbGciOi" }, "test"), /REFUSING/);
 });
+
+test("teacher routes refuse a page on the child address (QA2-01)", async () => {
+  const me = (referer?: string) =>
+    fetch(base + "/api/settings/me", { headers: referer ? { Referer: referer } : {} }).then((r) => r.status);
+  assert.equal(await me("http://127.0.0.1:5174/home"), 401);
+  assert.equal(await me("http://localhost:5174/rooms"), 200);
+  assert.equal(await me(), 200);
+});

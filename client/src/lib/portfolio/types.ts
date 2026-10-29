@@ -229,7 +229,12 @@ export interface FamilyView {
   /** The parent knows their child; the first name is shown here only, never in public. */
   childFirstName: string;
   wallName: string | null;
-  awaiting: { version: PieceVersion; title: string; skills: string[] }[];
+  /** The wall's theme (D2), so the parent sees the look the public will. */
+  theme: WallTheme | null;
+  /** `skills` are the lesson's concepts (what the child practised), not its
+   *  outcome checklist. `replacesLive`: a version of this piece is on the wall
+   *  now, and this one would replace it. */
+  awaiting: { version: PieceVersion; title: string; skills: string[]; replacesLive: boolean }[];
   published: { version: PieceVersion; title: string; hidden: boolean }[];
   /** Non-null once something is published. */
   linkId: WallLinkId | null;

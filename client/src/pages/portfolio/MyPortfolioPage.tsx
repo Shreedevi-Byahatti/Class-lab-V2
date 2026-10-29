@@ -17,26 +17,42 @@ import { getStudentInfo } from "@/lib/studentSession";
 import { rollWallNames } from "@/lib/portfolio/wordlists";
 import { pieceOf } from "@/lib/portfolio/pieceData";
 import type { MyPiece, MyPortfolio } from "@/lib/portfolio/types";
+import { useStore } from "@/store";
 
 type Action = { label: string; run?: () => void; to?: string; href?: string };
 type CardState = { label: string; tone: "grey" | "amber" | "green" | "note"; detail?: string; primary?: Action; secondary?: Action[] };
 
 function stateOf(p: MyPiece, open: (mode: "first" | "again" | "update") => void, hide: (h: boolean) => void): CardState {
+  // "Open the lesson" resumes where the child is (QA2-05). Only the "fix it"
+  // flow after a teacher note jumps to the piece's own step.
   const fix = pieceOf(p.projectId)?.fixStep;
-  const lesson: Action = { label: "Open the lesson", to: `/projects/${p.projectId}${fix ? `?step=${encodeURIComponent(fix)}` : ""}` };
+  const lesson: Action = { label: "Open the lesson", to: `/projects/${p.projectId}` };
+  const fixLesson: Action = { label: "Open the lesson", to: `/projects/${p.projectId}${fix ? `?step=${encodeURIComponent(fix)}` : ""}` };
   if (!p.open) return { label: "Your teacher opens this one", tone: "grey" };
   const pend = p.pending;
+  // The live version stays the child's to hide or show at any time, even while
+  // a newer one waits (owner rule "hide/replace any time", P-23).
+  const liveToggle: Action[] = !p.live ? [] : p.hidden
+    ? [{ label: "Show it on my wall", run: () => hide(false) }]
+    : [{ label: "Hide it", run: () => hide(true) }];
   if (pend?.status === "with_teacher") {
-    return { label: "With my teacher", tone: "amber", detail: p.live ? "The one on your wall stays up until your teacher and your grown-up say yes." : undefined };
+    return {
+      label: "With my teacher", tone: "amber",
+      detail: p.live ? "The one on your wall stays up until your teacher and your grown-up say yes." : undefined,
+      secondary: liveToggle.length ? liveToggle : undefined,
+    };
   }
   if (pend?.status === "sent_back") {
     return {
       label: "My teacher sent a note", tone: "note", detail: pend.returnNote ?? undefined,
-      primary: { label: "Send it again", run: () => open("again") }, secondary: [lesson],
+      primary: { label: "Send it again", run: () => open("again") }, secondary: [...liveToggle, fixLesson],
     };
   }
   if (pend?.status === "teacher_approved") {
-    return { label: "Waiting for a grown-up", tone: "amber", detail: "Your teacher said yes. Now a grown-up at home looks at it." };
+    return {
+      label: "Waiting for a grown-up", tone: "amber", detail: "Your teacher said yes. Now a grown-up at home looks at it.",
+      secondary: liveToggle.length ? liveToggle : undefined,
+    };
   }
   if (p.live && p.hidden) {
     return { label: "Hidden from my wall", tone: "grey", primary: { label: "Show it on my wall", run: () => hide(false) } };
@@ -61,12 +77,22 @@ export function MyPortfolioPage() {
   const [nameError, setNameError] = useState<string | null>(null);
   const me = getStudentInfo();
   const location = useLocation();
+  const theme = useStore((st) => st.profile.theme);
+  const avatarId = useStore((st) => st.profile.avatarId);
 
   const load = useCallback(() => {
     setFailed(false);
     getMyPortfolio().then(setData).catch(() => setFailed(true));
   }, []);
   useEffect(load, [load]);
+
+  // D2 (syncWallLook): the wall and the parent page follow the child's current
+  // theme and avatar. Re-sent whenever My wall opens and Settings changed them.
+  useEffect(() => {
+    if (!data) return;
+    if (data.look?.theme === theme && (data.look?.avatarId ?? null) === (avatarId ?? null)) return;
+    setMyWall({ look: { theme, avatarId: avatarId ?? null } }).then(setData).catch(() => { /* the wall keeps its old look */ });
+  }, [data, theme, avatarId]);
 
   // /portfolio?send=<projectId> (from the end-of-lesson card) opens the sheet.
   useEffect(() => {
@@ -156,6 +182,11 @@ export function MyPortfolioPage() {
                 <span className={`pf-state pf-state-${s.tone}`}>{s.label}</span>
               </div>
               {s.detail && <p className="pf-state-detail">{s.detail}</p>}
+              {p.pending && p.live && (
+                <p className="pf-live-line">
+                  <strong>{p.hidden ? "Hidden from your wall now:" : "On your wall now:"}</strong> {p.live.caption}
+                </p>
+              )}
               {shown && (
                 <>
                   <p className="pf-caption">{shown.caption}</p>

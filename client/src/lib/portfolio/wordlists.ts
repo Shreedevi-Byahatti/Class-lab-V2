@@ -17,13 +17,19 @@ export const WALL_NOUNS = [
   "Planet", "Star", "Robot", "Kite", "Comet", "Pebble", "Maple", "Cactus", "Acorn", "Meteor",
 ] as const;
 
-/** `n` distinct names. `rand` is injectable for tests (defaults to Math.random). */
+/** `n` distinct names, with no word used twice in one set (no "Nimble Robin"
+ *  next to "Sunny Robin", QA2-18). `rand` is injectable for tests (defaults to
+ *  Math.random). */
 export function rollWallNames(n: number, rand: () => number = Math.random): string[] {
-  const out = new Set<string>();
-  for (let guard = 0; out.size < n && guard < n * 50; guard++) {
+  const out: string[] = [];
+  const used = new Set<string>();
+  for (let guard = 0; out.length < n && guard < n * 50; guard++) {
     const a = WALL_ADJECTIVES[Math.floor(rand() * WALL_ADJECTIVES.length)];
     const b = WALL_NOUNS[Math.floor(rand() * WALL_NOUNS.length)];
-    out.add(`${a} ${b}`);
+    if (used.has(a) || used.has(b)) continue;
+    used.add(a);
+    used.add(b);
+    out.push(`${a} ${b}`);
   }
-  return [...out];
+  return out;
 }
