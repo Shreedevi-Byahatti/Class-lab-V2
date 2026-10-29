@@ -41,6 +41,7 @@ this on every reseed and prints `SEED WARNING` for any that does not exist.
 | Grade 4 · How AI Works | paid | how-ai-works | blip L1-L5 (L5 current) | Anika (mid L5 right now), Rohan (finished L1-L3), Zara (finished L1), Vivaan (new) |
 | Grade 7 · Build an AI Agent | paid | build-an-ai-agent | agent L1-L2 (L2 current) | Kiran (mid L2), Tara (finished L1) |
 | Mixed 1:1s | paid | none (see below) | blip-l1-hatch, agent-l1-full-command | Nisha (G4), Dev (G7) |
+| Grade 7 · Agent Card ready (DEMO FIXTURE) | paid | build-an-ai-agent | agent L1-L10 (L10 active) | Meera (G7): L10 finished, with a seeded `agent_card_final.json`. DEMO FIXTURE: the lesson does not write that file until CT-4. Kiran in the Grade 7 room stays locked (L1-L2) for the closed path |
 | Saturday Demo · Robo | demo | none | robo-junior | Aanya |
 
 Play tokens are fixed (`demo-g4-anika-play-link` and so on) so links survive a

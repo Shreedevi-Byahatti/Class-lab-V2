@@ -36,6 +36,7 @@ const TASKS: Record<string, string[]> = {
   "blip-l5-break-it": ["paper-fault", "look-closely", "sandbox-sabotage", "crew-check", "junk-fault", "make-sense", "sabotage-report", "big-check", "what-we-learned"],
   "agent-l1-full-command": ["the-switch", "first-call", "three-times", "no-error", "wrap"],
   "agent-l2-structure": ["paragraph-problem", "naive-parse", "handle-it", "agent-card"],
+  "agent-l10-handover": ["hands-off", "finish-card", "hand-it-over", "what-you-built"],
   "robo-junior": ["wake-up", "to-the-rocket", "gather-parts", "quick-check", "climb-tall", "climb-loop", "blast-off"],
 };
 
@@ -163,6 +164,31 @@ export const ROOM_SPECS: RoomSpec[] = [
       } },
       { n: 32, name: "Dev", grade: 7, tail: "dev-play-link", lastSeenMinsAgo: 60 * 24, lessons: {
         "agent-l1-full-command": { done: true, mins: 36, daysAgo: 1 },
+      } },
+    ],
+  },
+  {
+    // DEMO FIXTURE persona (portfolio request, SYNC "Portfolio routes in pnpm
+    // demo"): a Grade 7 child whose Agent Card capstone is OPEN and finished,
+    // with the CT-4 wall copy already saved (see seedFiles below), so the paid
+    // "Send to my teacher" flow can be tried from the launcher. Kiran in the
+    // g7 room above stays LOCKED (L1-L2 only) so the closed path is still shown.
+    n: 6,
+    slug: "g7card",
+    name: "Grade 7 · Agent Card ready (DEMO FIXTURE)",
+    type: "classroom",
+    module: "build-an-ai-agent",
+    active: "agent-l10-handover",
+    unlocked: [
+      "agent-l1-full-command", "agent-l2-structure", "agent-l3-prompt-is-code", "agent-l4-give-it-hands",
+      "agent-l5-wrong-tool", "agent-l6-chaining", "agent-l7-guardrails", "agent-l8-real-task",
+      "agent-l9-build", "agent-l10-handover",
+    ],
+    createdDaysAgo: 40,
+    students: [
+      { n: 51, name: "Meera", grade: 7, tail: "meera-play-link", lastSeenMinsAgo: 30, lessons: {
+        "agent-l1-full-command": { done: true, mins: 40, daysAgo: 35 },
+        "agent-l10-handover": { done: true, mins: 44, daysAgo: 0 },
       } },
     ],
   },
@@ -330,4 +356,29 @@ export function checkSeed(state: DemoState, dataDir: string): string[] {
     }
   }
   return warnings;
+}
+
+/** Files the seed writes to the demo file store on reseed. DEMO FIXTURE only:
+ *  agent-l10-handover does not write agent_card_final.json yet (CT-4 lands
+ *  after PR-S), so the g7card child gets the copy CT-4 will produce. Same
+ *  id and path scheme as POST /api/play/output (routes/play.ts). First names
+ *  and roles only, never a full name (PIECE-CONTRACT §4 item 3). */
+export function seedFiles(state: DemoState): { id: string; path: string; mime: string; data: Buffer }[] {
+  const room = state.rooms.find((r) => r.name.startsWith("Grade 7 · Agent Card ready"));
+  const child = room && state.students.find((s) => s.class_id === room.id && s.name === "Meera");
+  if (!child) return [];
+  const pid = "agent-l10-handover";
+  const name = "agent_card_final.json";
+  const card = {
+    For: "my gran",
+    Job: "Tells her if she needs an umbrella on Sunday",
+    "Not doing": "It never books anything",
+    Steps: "Reads the forecast and sends one line",
+  };
+  return [{
+    id: `play-out-${child.id}-${pid}-${name}`,
+    path: `students/${child.id}/${pid}/outputs/${name}`,
+    mime: "application/json",
+    data: Buffer.from(JSON.stringify(card)),
+  }];
 }
