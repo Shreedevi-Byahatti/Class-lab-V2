@@ -47,3 +47,10 @@ test("the fallback reads both lesson shapes: theory title/body, and a first beat
   assert.deepEqual(lookingAtOf({ theory: { beats: [{ explainer: { term: "Make a variable", text: "A **box**" } }] } }), { heading: "Make a variable", text: "A box" });
   assert.equal(lookingAtOf({}), undefined);
 });
+
+test("the step's first words and its task are shown once when they say the same thing", async () => {
+  const { sameWords } = await import("./PeekWorkViews.tsx");
+  assert.equal(sameWords("Sort the Lab queue: name each card.", "**Sort the Lab queue**: name each card!"), true);
+  assert.equal(sameWords("A variable is a box you name.", "Make one named power, then shoot."), false);
+  assert.equal(sameWords(undefined, "x"), false);
+});

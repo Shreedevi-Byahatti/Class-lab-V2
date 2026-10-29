@@ -21,6 +21,7 @@ import { GRADE_OPTIONS, gradeLabel } from "@/lib/grade";
 import { buildPlayLinkShare } from "@/lib/playLink";
 import { extractAiImages, type StudentAiImage } from "@/lib/studentArtifacts";
 import { ReadOnlyBlocklyMirror } from "@/components/rooms/ReadOnlyBlocklyMirror";
+import { CodeView, StepContent, lookingAtOf, type PeekTask } from "@/components/rooms/PeekWorkViews";
 import { subscribeRoomProgress } from "@/lib/realtime/roomPresence";
 
 export function RoomDetailPage() {
@@ -39,6 +40,13 @@ export function RoomDetailPage() {
   // for those and show a short note instead. Blockly/stage (stepFocus) lessons
   // are unchanged.
   const [isCodeLesson, setIsCodeLesson] = useState(false);
+  // Each step's own words, so the live box shows what the child is looking at
+  // when there are no blocks to draw (boards, slides, code lessons): never the
+  // misleading empty "No blocks placed yet" (Buddy session review, 2026-10-29).
+  const [tasksById, setTasksById] = useState<Record<string, PeekTask>>({});
+  // The selected child's code files (code lessons), from the same per-student
+  // fetch the AI-image gallery uses, refreshed when their progress changes.
+  const [selectedCode, setSelectedCode] = useState<{ studentId: string; buffers: Record<string, string> } | null>(null);
   // AI images the selected student generated. Fetched lazily (one student
   // at a time) via the per-student detail endpoint, which returns the full
   // `extra` blob; the bulk room list deliberately omits it to stay light.
@@ -89,8 +97,16 @@ export function RoomDetailPage() {
   useEffect(() => {
     if (!data?.room.projectId) return;
     void import(`@/data/projects/${data.room.projectId}.json`).then((m) => {
-      const lesson = m.default as { title?: string; sidebarMode?: string; tasks: { id: string; title: string; milestone?: { title: string } }[] };
+      const lesson = m.default as { title?: string; sidebarMode?: string; tasks: ({ id: string; title: string; stepType?: string; stageType?: string; instructions?: string; milestone?: { title: string } } & Record<string, unknown>)[] };
       const tasks = lesson.tasks ?? [];
+      setTasksById(Object.fromEntries(tasks.map((t) => [t.id, {
+        id: t.id,
+        title: t.title,
+        instructions: typeof t.instructions === "string" ? t.instructions : undefined,
+        stepType: t.stepType,
+        stageType: t.stageType,
+        lookingAt: lookingAtOf(t),
+      }])));
       setTaskOrder(tasks.map((t) => t.id));
       setMilestones(tasks.flatMap((t) => (t.milestone ? [{ taskId: t.id, title: t.milestone.title }] : [])));
       setTaskTitles(Object.fromEntries(tasks.map((t) => [t.id, t.title])));
@@ -98,6 +114,8 @@ export function RoomDetailPage() {
       setIsCodeLesson(lesson.sidebarMode === "codeLab");
     }).catch(() => {});
   }, [data?.room.projectId]);
+
+  const selectedUpdatedAt = selectedId ? (data?.progress ?? []).find((p) => p.student_id === selectedId)?.updated_at : undefined;
 
   const progressByStudent = useMemo(() => {
     const m = new Map<string, RoomDetailProgress>();
@@ -115,10 +133,13 @@ export function RoomDetailPage() {
         if (cancelled) return;
         const projectId = res.progress?.project_id ?? data?.room.projectId ?? "";
         setAiImages({ studentId: selectedId, images: extractAiImages(res.progress?.extra, projectId) });
+        const buffers = (res.progress?.extra as { codeBuffers?: Record<string, string> } | null)?.codeBuffers ?? {};
+        setSelectedCode({ studentId: selectedId, buffers });
       })
       .catch(() => { if (!cancelled) setAiImages({ studentId: selectedId, images: [] }); });
     return () => { cancelled = true; };
-  }, [selectedId, roomId, data?.room.projectId]);
+    // the selected child's progress row changing (poll or realtime) refreshes it
+  }, [selectedId, roomId, data?.room.projectId, selectedUpdatedAt]);
 
   if (error) {
     return (
@@ -277,16 +298,22 @@ export function RoomDetailPage() {
                       </div>
                     )}
                   </div>
-                  {isCodeLesson ? (
-                    <div
-                      className="rounded-lg flex items-center justify-center text-center text-[12px] px-4"
-                      style={{ height: 380, background: "var(--ctp-mantle)", border: "1px solid var(--ctp-surface0)", color: "var(--ctp-overlay0)" }}
-                    >
-                      Live workspace preview isn't available for this lesson. Track progress above.
-                    </div>
-                  ) : (
-                    <ReadOnlyBlocklyMirror blocksJson={selectedProgress?.blocks_json ?? null} />
-                  )}
+                  {(() => {
+                    // the child's work if there is some, else the step's own words
+                    const cur = selectedProgress?.current_task_id ?? null;
+                    const curTask = cur ? tasksById[cur] : undefined;
+                    const onSlides = !!curTask && (curTask.stageType === "teach" || curTask.stepType === "story");
+                    const code = isCodeLesson && selectedCode?.studentId === selected.id ? selectedCode.buffers : {};
+                    if (cur && cur in code) return <CodeView buffers={code} preferKey={cur} height={380} />;
+                    if (!onSlides && selectedProgress?.blocks_json != null) return <ReadOnlyBlocklyMirror blocksJson={selectedProgress.blocks_json} />;
+                    return (
+                      <StepContent
+                        task={curTask}
+                        first={taskOrder[0] ? tasksById[taskOrder[0]] : undefined}
+                        note={Object.keys(code).length > 0 ? "Their code files open from the student's avatar at the top of the lesson." : undefined}
+                      />
+                    );
+                  })()}
                   {aiImages?.studentId === selected.id && aiImages.images.length > 0 && (
                     <StudentAiGallery images={aiImages.images} />
                   )}

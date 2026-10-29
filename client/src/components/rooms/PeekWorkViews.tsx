@@ -122,7 +122,7 @@ export function StepContent({ task, note, first }: { task: PeekTask | undefined;
         What they're looking at
       </div>
       <div className="text-[14px] font-bold" style={{ color: "var(--ctp-text)" }}>{task.lookingAt?.heading ?? task.title}</div>
-      {task.lookingAt?.text && (
+      {task.lookingAt?.text && !sameWords(task.lookingAt.text, task.instructions) && (
         <div className="text-[12px] mt-1 leading-snug" style={{ color: "var(--ctp-subtext1)" }}>{task.lookingAt.text}</div>
       )}
       {task.instructions && (
@@ -133,6 +133,18 @@ export function StepContent({ task, note, first }: { task: PeekTask | undefined;
       {note && <div className="text-[11px] mt-2 italic" style={{ color: "var(--ctp-overlay0)" }}>{note}</div>}
     </Card>
   );
+}
+
+/** The step's first words and its task often say the same thing (board steps:
+ *  Buddy session review); show it once. "Same" = one contains the other's
+ *  opening, ignoring case, punctuation and emoji. */
+export function sameWords(a?: string, b?: string): boolean {
+  if (!a || !b) return false;
+  const norm = (t: string) => t.toLowerCase().replace(/\*\*/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+  const x = norm(a), y = norm(b);
+  if (!x || !y) return false;
+  const head = (t: string) => t.slice(0, Math.min(40, t.length));
+  return x.includes(head(y)) || y.includes(head(x));
 }
 
 function Card({ children, testid }: { children: React.ReactNode; testid?: string }) {

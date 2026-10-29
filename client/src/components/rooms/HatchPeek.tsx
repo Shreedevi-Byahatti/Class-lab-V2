@@ -12,7 +12,7 @@
 // Relative imports on purpose: the node test (hatchPeek.test.tsx) renders this
 // file directly, and node can't resolve the app's "@/" alias.
 import React, { useEffect, useMemo, useRef } from "react";
-import type { HatchCard, HatchLedger, HatchRun } from "../../lib/hatch/types";
+import type { HatchCard, HatchLab, HatchLedger, HatchRun } from "../../lib/hatch/types";
 import { unpackPixels } from "../../lib/trainer/pack64";
 
 const INK = "var(--ctp-text)";
@@ -83,10 +83,15 @@ export function HatchPeek({ extra, taskId }: { extra?: Record<string, unknown> |
     }
     const runs = [...ledger.runs].sort((a, b) => b.at - a.at);
     const run: HatchRun | undefined = runs.find((r) => r.taskId === taskId) ?? runs[0];
-    return { teach, groups, byId, run, runOnThisStep: !!run && run.taskId === taskId, testSets: ledger.testSets, models: ledger.models, notes: ledger.notes };
+    // Prepared board experiments (e.g. L2 "Sort the Queue"): the child's
+    // answers on THIS step, else their latest board (staging check 2026-10-29:
+    // a solved queue board saved only here).
+    const labs = [...ledger.labs].sort((a, b) => b.at - a.at);
+    const lab: HatchLab | undefined = labs.find((l) => l.taskId === taskId) ?? labs[0];
+    return { teach, groups, byId, run, runOnThisStep: !!run && run.taskId === taskId, lab, labOnThisStep: !!lab && lab.taskId === taskId, testSets: ledger.testSets, models: ledger.models, notes: ledger.notes };
   }, [ledger, taskId]);
 
-  if (!view || (view.teach.length === 0 && !view.run && view.testSets.length === 0)) {
+  if (!view || (view.teach.length === 0 && !view.run && !view.lab && view.testSets.length === 0)) {
     return (
       <Section title="My Hatch">
         <div className="text-[12px]" style={{ color: MUTED }}>No drawings or runs in this lesson yet. The step list above is live.</div>
@@ -102,10 +107,10 @@ export function HatchPeek({ extra, taskId }: { extra?: Record<string, unknown> |
 
   return (
     <div className="flex flex-col gap-2" data-testid="peek-hatch">
+      {view.lab && <LabWork lab={view.lab} onThisStep={view.labOnThisStep} />}
+      {view.teach.length > 0 && (
       <Section title={`My Hatch's teaching drawings (${view.teach.length})`}>
-        {view.teach.length === 0 ? (
-          <div className="text-[12px]" style={{ color: MUTED }}>None yet.</div>
-        ) : (
+        {(
           <div className="flex flex-col gap-2">
             {[...groups.entries()].map(([label, list]) => (
               <div key={label}>
@@ -119,6 +124,7 @@ export function HatchPeek({ extra, taskId }: { extra?: Record<string, unknown> |
           </div>
         )}
       </Section>
+      )}
 
       {run && (
         <Section title={`${view.runOnThisStep ? "Run on this step" : "Latest run"}${version > 0 ? ` · Hatch version ${version}` : ""}`}>
@@ -172,3 +178,35 @@ const NOTE_WORDS: Record<string, string> = {
   report: "report(s)",
   exhibit: "exhibit page(s)",
 };
+
+/** "queue2-rocket" → "rocket"; "mixed-queue" → "Mixed queue". */
+const tidy = (id: string) => id.replace(/^[a-z]+\d+-/, "").replace(/-/g, " ");
+const sentence = (t: string) => (t ? t[0].toUpperCase() + t.slice(1) : t);
+
+/** One prepared board's saved answers: what the child chose for each item, and
+ *  how many wrong tries it took. Shown as the child left it. */
+function LabWork({ lab, onThisStep }: { lab: HatchLab; onThisStep: boolean }) {
+  const data = lab.data as { choices?: Record<string, unknown>; wrongTries?: unknown } & Record<string, unknown>;
+  const choices = data.choices && typeof data.choices === "object" ? Object.entries(data.choices) : [];
+  const wrong = typeof data.wrongTries === "number" ? data.wrongTries : null;
+  const other = Object.entries(data).filter(([k, v]) => k !== "choices" && k !== "wrongTries" && (typeof v === "number" || typeof v === "string" || typeof v === "boolean"));
+  return (
+    <Section title={`${onThisStep ? "Board work on this step" : "Latest board work"} · ${sentence(tidy(lab.kind))}`}>
+      {choices.length > 0 && (
+        <div className="flex flex-col gap-0.5 mb-1">
+          {choices.map(([item, answer]) => (
+            <div key={item} className="text-[12px]" style={{ color: INK }}>
+              <span style={{ color: MUTED }}>{tidy(item)} → </span>{String(answer) === "aside" ? "set aside" : String(answer)}
+            </div>
+          ))}
+        </div>
+      )}
+      {wrong !== null && (
+        <div className="text-[11px]" style={{ color: MUTED }}>{wrong === 0 ? "Right first time" : `${wrong} wrong ${wrong === 1 ? "try" : "tries"} before getting it`}</div>
+      )}
+      {other.length > 0 && (
+        <div className="text-[11px]" style={{ color: MUTED }}>{other.map(([k, v]) => `${tidy(k)}: ${String(v)}`).join(" · ")}</div>
+      )}
+    </Section>
+  );
+}
