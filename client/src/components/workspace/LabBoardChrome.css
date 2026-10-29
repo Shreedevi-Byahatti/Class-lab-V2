@@ -3,6 +3,15 @@
    green "done", lilac "ahead". The track sits centred under the title. */
 .lab-frame { height: 100%; display: flex; flex-direction: column; min-height: 0; }
 .lab-frame > .hb-board { flex: 1; min-height: 0; height: auto; width: 100%; }
+/* The chrome's title bar and strip take 53px the Doodle boards used to have,
+   and Teach the Machine L5 "What might help?" then overflowed by 9px at 768px
+   tall (doodle-l2-to-5 playtest, 2026-10-30). Inside the frame the title bar
+   already separates the board from the edge, so the board's own 20px top and
+   bottom padding drops to 12px: 16px back for every Doodle board. Not the quiz
+   board (padding 0) and not short screens (they already use 8px). */
+@media (min-height: 541px) {
+  .lab-frame .doodle-play-content:not(:has(.play-studio-quiz)) { padding-top: 12px; padding-bottom: 12px; }
+}
 .lab-steps { flex-shrink: 0; display: flex; align-items: center; justify-content: center; padding: 8px 20px; background: var(--lc-stage); border-bottom: 1px solid var(--lc-hairline); }
 .lab-steps-track { display: flex; align-items: center; justify-content: center; list-style: none; margin: 0; padding: 0; min-width: 0; max-width: 100%; }
 .lab-step { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; min-width: 0; }
