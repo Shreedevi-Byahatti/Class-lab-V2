@@ -1,12 +1,13 @@
 import { ActivityChoice } from "@/lib/blockly/stages/ActivityChoice";
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import { PlayPrompt, ShapePicture } from "@/lib/blockly/stages/DoodlePlay";
 import { PixelThumb } from "@/lib/blockly/stages/DoodleBenchKit";
 import { getPack } from "@/lib/trainer/packs";
 import { classify, makeExample } from "@/lib/trainer/engine";
 import { rasterize } from "@/lib/trainer/raster";
+import { checkTogetherSummary, shelfSummary } from "@/lib/doodle/boardSummary";
 
-type Props = { onDone: () => void; projectId?: string };
+type Props = { onDone: () => void; projectId?: string; onNote?: (lines: string[]) => void };
 
 /** Guided explanations, not model training or scored trials. Studio owns the real experiment. */
 function Teaching({ id, title, children, note }: { id: string; title: string; children: ReactNode; note: string }) {
@@ -48,7 +49,7 @@ function NameExamples({ onDone }: Props) {
   </Teaching>;
 }
 
-function TeachingShelf({ onDone }: Props) {
+function TeachingShelf({ onDone, onNote }: Props) {
   const [opened, setOpened] = useState<string[]>([]);
   const [phase, setPhase] = useState<"examples" | "new" | "answer">("examples");
   const [note, setNote] = useState("Concy used these real teaching pictures. Tap each group to look closely.");
@@ -70,12 +71,13 @@ function TeachingShelf({ onDone }: Props) {
     </div>}
     <div className="teaching-choices">
       {phase === "examples" && opened.length === 2 && <button type="button" onClick={() => {setPhase("new");setNote("Point to the group you think it will choose. Then ask for its guess.");}}>Try a new picture</button>}
-      {phase === "new" && <button type="button" onClick={() => {setPhase("answer");setNote(`It found this teaching example and guessed ${verdict.classId}. Look: the pictures are similar, not identical.`);onDone();}}>Show its guess</button>}
+      {phase === "new" && <button type="button" onClick={() => {setPhase("answer");setNote(`It found this teaching example and guessed ${verdict.classId}. Look: the pictures are similar, not identical.`);try{onNote?.(shelfSummary({groupsOpened:opened.map(k=>k==="circle"?"Circle":"Triangle"),aiSaid:verdict.classId==="circle"?"Circle":"Triangle",similarName:nearest.classId==="circle"?"Circle":"Triangle"}));}catch{}onDone();}}>Show its guess</button>}
     </div>
   </Teaching>;
 }
 
-function CheckTogether({ onDone }: Props) {
+function CheckTogether({ onDone, onNote }: Props) {
+  const picks=useRef<string[]>([]);
   const [revealed,setRevealed]=useState(false);
   const [checked,setChecked]=useState(false);
   const [note,setNote]=useState("Count the corners. This triangle points down. Will our AI still call it Triangle?");
@@ -84,8 +86,9 @@ function CheckTogether({ onDone }: Props) {
   const verdict=useMemo(()=>classify(cards.map(c=>makeExample(c.id,c.classId,rasterize(c.doodle),"pack")),["circle","triangle"],rasterize(drawing.doodle),1)!,[cards,drawing]);
   const nearest=cards.find(c=>c.id===verdict.nearestId)!;
   const judge=(accepted:boolean)=>{
+    picks.current.push(accepted?"Accept it":"Say it does not match");
     if(accepted !== (verdict.classId===drawing.classId)) {setNote("Count the three corners. Compare the drawing with the name it chose. Do they match?");return;}
-    setChecked(true);setNote(`It used this ${nearest.classId} example. A similar-looking example can lead to a wrong name. That is why people check.`);onDone();
+    setChecked(true);setNote(`It used this ${nearest.classId} example. A similar-looking example can lead to a wrong name. That is why people check.`);try{onNote?.(checkTogetherSummary({aiSaid:verdict.classId==="circle"?"Circle":"Triangle",picks:picks.current}));}catch{}onDone();
   };
   return <Teaching id="check" title={checked ? "You found a clue behind its guess" : revealed ? "Does the AI answer fit the drawing?" : "Can this AI make a mistake?"} note={note}>
     <div className="teaching-pair">

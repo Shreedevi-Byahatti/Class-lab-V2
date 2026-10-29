@@ -12,8 +12,17 @@ import type { DoodleConfig } from "@/data/projects/schema";
 import type { Result } from "@/lib/doodle/ledger";
 import type { DoodleWorld } from "@/lib/doodle/fold";
 import type { DoodleCard, DoodleLedger, Judgment } from "@/lib/doodle/types";
+import { useStore } from "@/store";
 
 export type DoodleClass = DoodleConfig["classes"][number];
+
+/** Hand a board's plain-English summary to the teacher panel (store.noteBoard).
+ *  Fire-and-forget: a missing id or any error is swallowed, never shown to the child. */
+export function noteDoodleBoard(projectId: string | undefined, taskId: string | undefined, lines: string[]): void {
+  try {
+    if (projectId && taskId && lines.length) useStore.getState().noteBoard(projectId, taskId, lines);
+  } catch { /* the teacher note is best effort */ }
+}
 
 /* ── pixels for a card, wherever its bytes live ─────────────────────────── */
 export function cardPixels(card: DoodleCard): Float32Array | null {

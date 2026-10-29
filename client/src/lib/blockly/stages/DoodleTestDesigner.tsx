@@ -14,7 +14,7 @@
  * for the notebook line (lib/doodle/schema.ts). Nothing new to lose on a
  * rollback.
  */
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { DrawPad, DrawPadControls } from "@/components/draw/DrawPad";
 import type { Stroke } from "@/lib/trainer/raster";
 import { rasterize } from "@/lib/trainer/raster";
@@ -36,7 +36,8 @@ import { useDoodleWorld } from "@/components/concepts/DoodleRecordDiagrams";
 import { TrickyDecision } from "./DoodleTrickyList";
 import { PlayPrompt, GuessWindow, ShapePicture } from "./DoodlePlay";
 import { ActivityChoice } from "./ActivityChoice";
-import { CARD, ConcySays, BIG, PixelThumb, aiNameFor, benchOwner, cardPixels, modelExamples, type ModeProps } from "./DoodleBenchKit";
+import { CARD, ConcySays, BIG, PixelThumb, noteDoodleBoard, aiNameFor, benchOwner, cardPixels, modelExamples, type ModeProps } from "./DoodleBenchKit";
+import { claimSummary, questionSummary } from "@/lib/doodle/boardSummary";
 
 /** The three test questions as pictures (meaning never depends on colour). */
 export function QuestionPicture({ id }: { id: TestQuestionId }) {
@@ -53,13 +54,13 @@ export function QuestionPick({ lessonId, onPicked, picked }: { lessonId: string;
       onClick={() => { saveChosenQuestion(lessonId, q); onPicked(q); }}><QuestionPicture id={q} /></ActivityChoice>)}
   </div>;
 }
-export function QuestionMode({ ledger, win }: ModeProps) {
+export function QuestionMode({ ledger, win, taskId }: ModeProps) {
   const [picked, setPicked] = useState<TestQuestionId | null>(() => readChosenQuestion(ledger.lessonId));
   useEffect(() => { win(!!picked); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [picked]);
   return <section className="play-stage reference-practice" data-testid="doodle-question">
     <PlayPrompt>Pick one question to test</PlayPrompt>
     <div className="reference-space">
-      <QuestionPick lessonId={ledger.lessonId} picked={picked} onPicked={setPicked} />
+      <QuestionPick lessonId={ledger.lessonId} picked={picked} onPicked={(q) => { setPicked(q); noteDoodleBoard(ledger.lessonId, taskId, questionSummary({ card: TEST_QUESTIONS[q].card, title: TEST_QUESTIONS[q].title })); }} />
       <p role="status" className="reference-feedback">{picked ? `Good question: ${TEST_QUESTIONS[picked].title.toLowerCase()}. You will test it soon.` : ""}</p>
     </div>
   </section>;
@@ -250,6 +251,7 @@ export function ClaimMode({ config, ledger, world, win, taskId }: ModeProps) {
   const claim = claimFor(tries);
   const [picked, setPicked] = useState<number | null>(null);
   const right = picked === claim.correct;
+  const wrongPicks = useRef<string[]>([]);
   useEffect(() => { win(right); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [right]);
   if (!tries.length) return <section className="play-stage"><PlayPrompt>Your notebook is empty</PlayPrompt><p className="reference-explanation">Finish your tests first.</p></section>;
   return <section className="play-stage reference-practice" data-testid={`doodle-claim-${taskId}`}>
@@ -257,7 +259,7 @@ export function ClaimMode({ config, ledger, world, win, taskId }: ModeProps) {
     <div className="reference-space">
       <NotebookRows world={world} trials={tries} taskId={from} />
       <div className="reference-choices">{claim.options.map((o, i) => <ActivityChoice key={o} label={o} selected={picked === i} verdict={picked === i ? (i === claim.correct ? "correct" : "wrong") : undefined} disabled={right}
-        onClick={() => setPicked(i)} />)}</div>
+        onClick={() => { if (i === claim.correct) noteDoodleBoard(ledger.lessonId, taskId, claimSummary({ wrongPicks: wrongPicks.current, right: o })); else wrongPicks.current.push(o); setPicked(i); }} />)}</div>
       <p role="status" className="reference-feedback">{picked === null ? "" : right ? (claim.unsure ? `Yes. Not sure tries are kept, but not counted.` : "Yes. That is what these tries show.") : claim.feedback[picked]}</p>
     </div>
   </section>;

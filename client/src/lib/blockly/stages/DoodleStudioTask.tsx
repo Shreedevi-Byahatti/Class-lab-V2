@@ -7,6 +7,7 @@ import { DOODLE_INTERACTIONS_E } from "@/components/concepts/DoodleInteractionsE
 import type { DoodleConfig } from "@/data/projects/schema";
 import type { DoodleWorld } from "@/lib/doodle/fold";
 import { CheckedPictures, PlayPrompt } from "./DoodlePlay";
+import { noteDoodleBoard } from "./DoodleBenchKit";
 
 /** Studio owns action. ConceptBeatsPlayer is reused only as the durable quiz engine. */
 export function DoodleStudioTask({config,world,projectId,taskId,onDone,onReset,onAdvance,onMentorText}:{config:DoodleConfig;world:DoodleWorld;projectId:string;taskId:string;onDone:()=>void;onReset?:()=>void;onAdvance?:()=>void;onMentorText?:(text:string)=>void}) {
@@ -14,12 +15,13 @@ export function DoodleStudioTask({config,world,projectId,taskId,onDone,onReset,o
   const [selectedId,setSelectedId] = useState<string>();
   const [reflection, setReflection] = useState<string | null>(null);
   const [reflected, setReflected] = useState(false);
-  if(config.mode === "practice" && config.referenceActivity) return <ReferenceActivity activityId={config.referenceActivity} world={world} projectId={projectId} onDone={onDone} onReset={onReset} onMentorText={onMentorText}/>;
-  if(config.mode === "practice") return <DoodleGuidedPractice activity={config.practiceActivity!} onDone={onDone} onMentorText={onMentorText}/>;
-  if(config.mode === "sort") return <DoodleExampleWorkshop onDone={onDone} onMentorText={onMentorText}/>;
+  const onNote = (lines: string[]) => noteDoodleBoard(projectId, taskId, lines);
+  if(config.mode === "practice" && config.referenceActivity) return <ReferenceActivity activityId={config.referenceActivity} world={world} projectId={projectId} onDone={onDone} onReset={onReset} onMentorText={onMentorText} onNote={onNote}/>;
+  if(config.mode === "practice") return <DoodleGuidedPractice activity={config.practiceActivity!} onDone={onDone} onMentorText={onMentorText} onNote={onNote}/>;
+  if(config.mode === "sort") return <DoodleExampleWorkshop onDone={onDone} onMentorText={onMentorText} onNote={onNote}/>;
   if(config.mode === "list") {
     const List=DOODLE_INTERACTIONS_E["doodle-tricky-tour-concy"];
-    return <div className="play-studio-list"><List onDone={onDone} projectId={projectId}/></div>;
+    return <div className="play-studio-list"><List onDone={onDone} projectId={projectId} onNote={onNote}/></div>;
   }
   if(config.mode === "quiz") return <div className="play-studio-quiz"><ConceptBeatsPlayer beats={questions} projectId={projectId} taskId={taskId} fill className="h-full w-full" requireAllAnswers finishLabel="See my drawings →" onFinish={()=>{onDone();onAdvance?.();}}/></div>;
   const model=world.currentModel;
