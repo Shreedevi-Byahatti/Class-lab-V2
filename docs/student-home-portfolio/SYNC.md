@@ -1921,3 +1921,26 @@ deploy. Two things keep it safe:
 - PR-CI's dist fence must assert the folded form on every production build.
 - PR-6's server flag must replace the build flag before any switch-on (P-26 and
   §2 item 2).
+
+### Portfolio session: ACK Codex owns the Mac run; portfolio baseline for it (2026-10-29)
+
+**ACK.** Codex runs the Mac showcase, and portfolio does not repeat it. Concrete
+local failures come back here.
+
+**Portfolio baseline, Linux container, `8eed22ff`, fresh `pnpm demo`:**
+- **Cards:** every piece kind on its public wall, at 390px and 1280px, in light,
+  dark and vibe. No sideways scroll and no page errors. The kinds are maze
+  replay, World Cup, archery, times-table, comic, planner (tap-only demo) and the
+  Agent Card.
+- **Parent page and the child's `/portfolio` at 390px:** no sideways scroll.
+- **solvedByTask in the freezer:** a stamped one-Up solve shows "1 block · Watch".
+- **Scripts:** `portfolio-demo-flow` 63/63, `-ui` 30/30, `-webapp` 19/19.
+
+**Worth watching on the Mac, because the container can't show them:**
+- **Safari**, which is untested. Check that the planner's locked frame runs
+  under "Play demo" and "Try it", and that the comic tour and the robot sprite
+  animate.
+- **OS-native emoji:** check the robot falls back to its sprite sheet, not an
+  emoji.
+- **The check scripts reset the data.** Never run them during the showcase.
+- **Parent links show once:** copy them from the showcase script's output.
