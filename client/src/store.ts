@@ -9,6 +9,7 @@ import { mergeStoredHashes, reconcileOutputHashes } from "./lib/runOutputs";
 import { persist, createJSONStorage, type PersistStorage, type StorageValue } from "zustand/middleware";
 import { markHydrated, beginResetIntent, endResetIntent, mayPersist, noteBlocked } from "./lib/wipeGuard";
 import { restoreLibraryAssets } from "./lib/playLibraryRestore";
+import { mergeAppLabProjects } from "./lib/appLabMerge";
 import { apiGetState, apiListStates, apiSaveState, apiUploadSnapshot, apiPlayProgressGet, apiPlayProgressPut, apiPlayListOutputs, apiGetRoomTeacherProgress, apiSaveRoomTeacherProgress, apiPlayCredits, apiPlaySpendCredits, apiPlayRefundCredits, LibraryAsset } from "./lib/api";
 import { getStudentToken, isStudentSession } from "./lib/studentSession";
 import { getRoomContext } from "./lib/roomContext";
@@ -1934,7 +1935,7 @@ export const useStore = create<StoreState>()(
                     s.assets,
                   ),
                   totalElapsedMs: Math.max(local?.totalElapsedMs ?? 0, serverState.totalElapsedMs ?? 0),
-                  appLabProjects: local?.appLabProjects ?? serverState.appLabProjects ?? {},
+                  appLabProjects: mergeAppLabProjects(local?.appLabProjects, serverState.appLabProjects),
                 };
                 return { projects: { ...s.projects, [projectId]: merged } };
               });
@@ -1984,7 +1985,7 @@ export const useStore = create<StoreState>()(
                     s.assets,
                   ),
                   totalElapsedMs: Math.max(local?.totalElapsedMs ?? 0, serverState.totalElapsedMs ?? 0),
-                  appLabProjects: local?.appLabProjects ?? serverState.appLabProjects ?? {},
+                  appLabProjects: mergeAppLabProjects(local?.appLabProjects, serverState.appLabProjects),
                 };
                 return { projects: { ...s.projects, [projectId]: merged } };
               });
@@ -2170,7 +2171,7 @@ export const useStore = create<StoreState>()(
               // App Lab state stays local-first, the server copy is also
               // valid (it's URLs + small JSON, not heavy), but if both exist
               // prefer the local copy to avoid clobbering an in-flight edit.
-              appLabProjects: local?.appLabProjects ?? serverState.appLabProjects ?? {},
+              appLabProjects: mergeAppLabProjects(local?.appLabProjects, serverState.appLabProjects),
             };
             return { projects: { ...s.projects, [projectId]: merged } };
           });
