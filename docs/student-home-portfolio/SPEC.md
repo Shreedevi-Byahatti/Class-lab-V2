@@ -416,7 +416,7 @@ This is the separate public shell (§7), shipped in PR-7. In DEV it is reached a
 | Element | Data source | Behaviour |
 |---|---|---|
 | Theme | `PublicWall.theme ?? "light"` (D2) | The visitor's storage is never read |
-| Header | avatar `avatarId` 0-8 (`lib/profile.ts:7`) or a neutral ClassLab mark; "Hi, I'm {wallName}!"; the fixed line "My final pieces from ClassLab. My teacher checked each one." (Proto:415) | No bio, grade, count, teacher name or room name |
+| Header | avatar `avatarId` 0-8 (`lib/profile.ts:7`) or a neutral ClassLab mark; "Hi, I'm {wallName}!"; the fixed line "Here's what I've built with code so far. Come and take a look!" (Suneet, 2026-10-29, `WallView.tsx:33`; replaces "My final pieces from ClassLab. My teacher checked each one.", Proto:415) | No bio, grade, count, teacher name or room name |
 | Pieces | `pieces[]` in module order | Caption; "From my teacher" (a text label, no star emoji: sheet:584) + `wallNote` when present. No teacher name, signature or room name is ever added. `PieceView` with audience `public`; "See it" → the piece page |
 | Footer | — | "Report a problem" (§3.11). "Not shown in search engines" appears only after the header is verified live (§4.13) |
 | States | — | Loading skeleton. Any miss: §3.10. Network error: "This page didn't load." Rate limited (HTTP 429, §6 row 13): "Lots of visits from this network. Try again in a few minutes." |
