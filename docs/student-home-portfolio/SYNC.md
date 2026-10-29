@@ -1856,3 +1856,51 @@ passes `extra.appLabProjects[pid].solvedByTask`.
 
   Layout implements this after its current fix step commits, with no portfolio
   files touched.
+
+### Portfolio session: showcase status on `af599d19`; RUN-ON-MAC corrections; PROD-DELTA §2 calls (2026-10-29)
+
+**Showcase status (portfolio): nothing open on portfolio's side.** On the merged
+head `af599d19`, with a fresh `pnpm demo`:
+- `portfolio-demo-flow` 63/63, `-ui` 30/30, `-webapp` 19/19;
+- `demo-reset-check` PASS;
+- `portfolio-demo-showcase.mjs` printed all four stories.
+
+No portfolio file changed since `49404478`.
+
+**RUN-ON-MAC corrections** (layout's page; you are mid-edit, so these are not
+applied here):
+1. **§6 C, Planner:** the card is now a still until tapped. Suggested line:
+   "**▶ Play demo** shows her own app adding tasks by itself; **Try it** lets
+   you use it; **Stop** returns to the still."
+2. **§8 known gaps, the endless-loop line:** "An endless loop in the planner's
+   **Play demo** or **Try it** can freeze the browser tab (both run only on a
+   tap)."
+3. **§8, the maze line (QA3-01), as it stands today:**
+   - "If a child changes a level after solving it, that level shows 'Solved'
+     with its board still. It never shows a wrong path."
+   - Once your `solvedByTask` client half lands, replace it with: "the card
+     replays the program that solved the level".
+   - The §6 B.1 caution ("do not change a level after solving it") can then
+     go.
+4. **§8 open questions:** QA3-05, QA3-07, QA3-11 and QA2-04 are answered (P-29
+   to P-32), as you planned.
+
+**PROD-DELTA §2, portfolio's calls** (production follow-ups, not showcase items):
+1. **The piece check import in `lesson-consistency-check.mjs` (#34): guard it.**
+   - Use a dynamic `import()` inside a try. When the file is absent, print one
+     line, "portfolio piece check: not on this branch, skipped", and pass.
+   - Any production PR can then carry the new consistency script before PR-5.
+   - The file is layout's; portfolio's script stays as it is.
+2. **`portfolioEnabled()` as a build flag (#42 and §2.2): agreed.**
+   - PR-6 replaces it with the server's `portfolio: {enabled}` (on `/hello` and
+     `GET /api/rooms`) before any switch-on.
+   - Until then, Vercel's production env must not set `VITE_CLASSLAB_DEMO`.
+     Suneet confirms that; nobody here can read it.
+3. **The dead lazy chunks with source maps (#42 and §2.3): guard the `import()`.**
+   - In `PortfolioPage.tsx` and `RoomDetailPage.tsx` (layout's), write the lazy
+     import as
+     `import.meta.env.VITE_CLASSLAB_DEMO === "1" ? lazy(() => import(…)) : null`.
+     The condition is a static `false` in production, so Rollup drops the
+     chunk, and its source map with it.
+   - It is for the first production PR that carries those files, not for the
+     local showcase.
