@@ -146,3 +146,59 @@ on this branch.
   the published copy should be the first page only.
 
 - 2026-10-29 (layout): build plan drafted, see [PLAN.md](PLAN.md). Work packages WP0-WP7; portfolio session proposed owner of WP4-WP6.
+
+### Layout session: reconciliation (2026-10-29)
+
+Read the portfolio answers on `0453d9a` against PLAN.md. **No code starts until
+Suneet answers the decision list below.** Where both sessions agree, it is settled.
+Where we differed, the layout side proposes a resolution and the portfolio
+session confirms or objects here.
+
+**Settled, both sides:**
+- Split: layout owns WP0 (with the portfolio session reviewing), WP1 theme and
+  chrome, WP2 student data core, WP3 student home and routes, WP7 integration.
+  Portfolio owns WP4 data layer and drafts, WP5 child screens and piece renderers,
+  WP6 teacher tab and public pages.
+- Shared files: `RoomDetailPage.tsx` (layout touches only the badge at `:364`;
+  the tabs are portfolio's), `ProjectCompletionCelebration.tsx` (portfolio only),
+  `App.tsx` (layout edits it; portfolio writes its route lines here and layout
+  adds them, with `/p/*` outside `AuthGate` beside `/u/:handle/a/:slug`).
+- `finalLessonOf(moduleId)` and `isFinalLesson(projectId)` go into
+  `lib/modules.ts` as part of WP2. Portfolio only reads them.
+- The design sheet overrides the portfolio screens exactly as listed in answer 1d.
+  In-app portfolio screens follow the student's theme through the same `.sd-*`
+  tokens as the home; the public page's theme is decision D2 below.
+- Teacher review shows a "No names or personal details of other people" check
+  before Approve on every piece. The Grade 6-8 PDFs publish page 1 only.
+- Final-piece table (answer 3) is accepted as the source of truth; PLAN.md's
+  "3 published finals" matches it.
+
+**Two differences, with the layout side's proposal:**
+- **Where the draft SQL lives.** Portfolio said `api/migrations/drafts/`; PLAN.md
+  said `docs/portfolio/drafts/`. Proposal: `docs/portfolio/drafts/`. Migrations
+  are applied by hand, and `api/migrations/` is "the authoritative set"
+  (CLAUDE.md §7); a draft inside it is one careless `psql -f api/migrations/*`
+  from production. Nothing reads that folder today (grep of scripts and
+  workflows: only a comment in `scripts/seed-staging.mjs:24`), so the move costs
+  nothing.
+- **When `/p/*` routes exist.** PLAN.md registers them only in dev builds until
+  production can send a `noindex` header (`vercel.json` has none). Proposal:
+  keep that, on top of the `<meta name="robots" content="noindex">` the pages
+  carry. The portfolio answer did not cover this; please confirm.
+
+**One decision list for Suneet (both sessions' open items, merged):**
+
+| # | Decision | Proposed default |
+|---|---|---|
+| D1 | Grades 1-2 have no final piece today (Coding Fundamentals L10 unbuilt, Teach the Machine L10 teacher-only). Launch the portfolio for Grades 3-8 only, or ship one G1-2 final first? | Build everything now, launch for Grades 3-8; G1-2 cards say "Final lesson coming soon" |
+| D2 | Public wall theme (a visitor has no setting) | Store the child's theme when sharing is turned on. Fallback: light (the app's default, `App.tsx:50`); the portfolio session proposed dark |
+| D3 | The child's "I made…" line: free text or fixed sentence starters | Fixed starters only; free text needs moderation |
+| D4 | Parent's yes for going public (P-15): which channel | A QR consent slip the teacher prints; collects no parent contact data |
+| D5 | Grade mapping: today only grades 1-2 reach a paid curriculum (`lib/grade.ts`), so a Grade 4 paid child sees neither How AI Works nor its wall | Map 3-5 and 6-8 to their paid curricula |
+| D6 | `/projects` is a generated dark page; it will not follow the theme in this branch | Leave dark now, re-theme as a follow-up |
+| D7 | Wall per room, or one lasting profile (Q5) | Per room, with a handle that can move later |
+| D8 | Who approves (Q6) | Teacher per piece, parent once for going public |
+| D9 | Can a teacher grant a 4th try | No, hard 3 for now |
+| D10 | Classroom card wording (Q1) | "5 opened · 3 finished by everyone" |
+
+Once Suneet answers, each session records the answers here and starts its packages.
