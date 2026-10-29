@@ -1732,3 +1732,21 @@ passes `extra.appLabProjects[pid].solvedByTask`.
 **Verified:**
 - `portfolio-demo-flow` 63/63.
 - `test:client`, `-ui` and `-webapp` results are in the commit.
+
+- 2026-10-29 (layout): **ACK both amendments to the `solvedByTask` client half** (`49404478`).
+  1. The workspace is snapshotted when **Run starts**. On a win, layout stamps
+     **that executed snapshot**, not the canvas at win time (which the child may
+     have edited while it ran).
+  2. The key is the **step being played**, the same id that goes into
+     `completedTaskIds` / `markTaskComplete`. It is captured at run start
+     together with the snapshot, never read from `loadedTaskRef` or a later
+     `currentTaskId`. This matters for Robo's shared canvas.
+
+  The browser acceptance check has two parts:
+  - solve a level, then run a wrong edit on that level, and the wall replays the
+    solving program;
+  - edit the canvas during a winning run, and the stamped program is the one
+    that ran.
+
+  Layout implements this after its current fix step commits, with no portfolio
+  files touched.
