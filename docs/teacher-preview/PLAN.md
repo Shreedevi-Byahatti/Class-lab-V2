@@ -100,9 +100,7 @@ Plus, on every screen, a **"Now" bar**:
 
 11. **Last run output for code lessons**: save the last run's console (cut to about 2 KB) and its result per step,
     so the teacher sees "it printed this / it failed with this error".
-12. **Maths boards (8 demo lessons)**: each board saves a small snapshot of its state per step (what is placed, the
-    last answer, wrong tries) and the panel draws it with the same board in a non-interactive mode. Five boards
-    already have a config-driven calm mode to build on (Pizza, Candy, Bridge, Coord, Linear).
+12. ~~Maths boards~~: **out of scope** (Suneet, 2026-10-29: "don't make any changes on maths board"). The teacher sees the step's own words and the Now bar (solved, time, tries) on maths boards; no board state is saved or drawn.
 13. **Slide position**: save which slide of a teaching step the child is on ("slide 3 of 5").
 14. **Planner phone preview, Times-Table input sheet**: save their last result.
 
