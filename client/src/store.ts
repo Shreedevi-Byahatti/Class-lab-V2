@@ -19,6 +19,7 @@ import { mergeDoodleLedger } from "./lib/doodle/merge";
 import { emptyLedger, type DoodleLedger } from "./lib/doodle/types";
 import { mergeHatchLedger } from "./lib/hatch/merge";
 import { emptyHatchLedger, type HatchLedger } from "./lib/hatch/types";
+import { dedupeSnapshots, mergeSnapshots } from "./lib/whiteboardSnapshots";
 import { mergeTaskRevisions, taskRevisionOf } from "./lib/taskRevision";
 import {
   AvatarId,
@@ -2144,7 +2145,10 @@ export const useStore = create<StoreState>()(
                   hatch: mergeHatchLedger(serverState.hatch, local?.hatch, projectId),
                   taskRevisions: mergeTaskRevisions(serverState.taskRevisions, local?.taskRevisions),
               chatMessages: local?.chatMessages ?? serverState.chatMessages ?? [],
-              whiteboardSnapshots: union(local?.whiteboardSnapshots, serverState.whiteboardSnapshots),
+              // by url, NOT union(): a Set compares objects by reference, so the
+              // local and server copies of each snapshot never matched and the
+              // list doubled on every open (lib/whiteboardSnapshots.ts)
+              whiteboardSnapshots: mergeSnapshots(local?.whiteboardSnapshots, serverState.whiteboardSnapshots),
               xpAwardedTaskIds: union(local?.xpAwardedTaskIds, serverState.xpAwardedTaskIds),
               checkpointsSeen: union(local?.checkpointsSeen, serverState.checkpointsSeen),
               wonTaskIds: union(local?.wonTaskIds, serverState.wonTaskIds),
@@ -2415,10 +2419,10 @@ export const useStore = create<StoreState>()(
                 // never synced to BE, 413, so dropping legacy entries here
                 // costs nothing the server ever knew about). Keep entries
                 // that already have a `url`; drop the rest.
-                whiteboardSnapshots: (p?.whiteboardSnapshots ?? []).filter(
-                  (s: any): s is { url: string; ts: number; taskId?: string } =>
-                    typeof s?.url === "string" && s.url.length > 0,
-                ),
+                // Also unique by url: a list the old merge doubled shrinks
+                // back on the next load (and the next save fixes the server
+                // copy), so an affected browser heals by itself.
+                whiteboardSnapshots: dedupeSnapshots(p?.whiteboardSnapshots),
                 // Backfill: assume every already-completed task was paid out
                 // for. Otherwise toggling-off-then-on on an existing user's
                 // older project would award a fresh batch of XP unfairly.
