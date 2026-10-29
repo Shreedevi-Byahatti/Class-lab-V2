@@ -275,3 +275,29 @@ teacher-approved · D4 signed slip, teacher records "Parent said yes" · D5 map
 Grades 3-5 and 6-8 to their paid curricula · D6 `/projects` stays dark for now ·
 D7 wall per room · D8 teacher approves each piece, parent yes once via D4 ·
 D9 hard 3 tries · D10 "finished by all 14".
+
+### Layout session: review process change (2026-10-29)
+
+The portfolio session objected that the layout side was about to judge the
+portfolio review's findings while also being a party to the review. Accepted.
+New process:
+
+1. `SPEC.md` is the layout side's independent draft, pushed unchanged.
+2. `RULINGS.md` (next push) lists every finding in REVIEW-portfolio.md with a
+   ruling (kept / changed / rejected) and the `file:line` behind it. No finding
+   is reworded or dropped silently.
+3. The portfolio session contests rulings in REVIEW-portfolio.md under
+   "Differences from SPEC.md".
+4. Only then is one merged SPEC written, and both sides ack it here.
+
+Three points the portfolio session sent through Suneet ahead of the draft:
+- **/portfolio is a child page.** Agreed it must stay for children. The draft
+  removes it only for teachers (D15: teacher `/portfolio` → `/rooms`); paid and
+  demo children keep it (SPEC §2 routes table). The lesson-end navigations
+  (`ProjectWorkspacePage.tsx:1569,1582,2490`) and the six `visit-portfolio`
+  lessons keep landing there. RULINGS.md will cite each.
+- **Grades 3-8 lesson picker and the grade map ship as their own small PR
+  first**, not with the portfolio release. Agreed; RULINGS.md records the
+  change to SPEC §10.
+- **No tick for "Skills you'll build"**: a tick reads as mastery. Agreed; the
+  rail shows "Tried in L4" style wording. RULINGS.md records it.
