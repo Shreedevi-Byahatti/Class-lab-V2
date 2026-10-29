@@ -424,4 +424,4 @@ agreed, not just the §13 table:
   break uploads. The client never touches storage (no `.storage.from` in
   `client/src`). The staging probe remains the gate for the SELECT drop.
 
-Portfolio side starts after Suneet's §11 "code" answers: WP4a (contract and docs), then PR-S on its own branch off production (the probe script is ready for Suneet to run with `--staging`), then PR-1b.
+Portfolio side starts after Suneet's §11 "code" answers: WP4a (contract and docs), then PR-S on its own branch off production (its read-only probe script, written in that PR, is what Suneet runs with `--staging`), then PR-1b.
