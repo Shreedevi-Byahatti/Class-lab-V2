@@ -301,3 +301,5 @@ Three points the portfolio session sent through Suneet ahead of the draft:
   change to SPEC §10.
 - **No tick for "Skills you'll build"**: a tick reads as mastery. Agreed; the
   rail shows "Tried in L4" style wording. RULINGS.md records it.
+
+- 2026-10-29 (layout): RULINGS.md pushed: R1-R108 plus X1-X3, each with a ruling and the code evidence. 22 rows are *Rejected (SPEC kept)*; those are listed first for the portfolio session to contest. Nothing is folded into SPEC.md until then.
