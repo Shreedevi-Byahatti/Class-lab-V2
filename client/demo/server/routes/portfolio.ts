@@ -11,7 +11,7 @@ import path from "node:path";
 import { Router, json, err, asStudent, asTeacher, type Ctx, type StudentCtx } from "../router";
 import * as E from "../../../src/lib/portfolio/engine";
 import { wallOfferFor, markerOf } from "../../../src/lib/portfolio/pieces";
-import { freezeMazeRun, freezeSheet, projectSheetForPublic, type LessonForFreeze } from "../../../src/lib/portfolio/freeze";
+import { freezeMazeRun, freezePythonOutput, freezeSheet, projectSheetForPublic, type LessonForFreeze } from "../../../src/lib/portfolio/freeze";
 import type { FrozenPiece } from "../../../src/lib/portfolio/types";
 import { getLesson, getModule } from "../../../src/lib/catalog";
 
@@ -106,11 +106,15 @@ function freeze(ctx: Ctx, s: StudentCtx, projectId: string): FrozenPiece | { ref
   const row = ctx.db.progress.find((p) => p.student_id === s.id && p.project_id === projectId);
   const completed: string[] = row?.completed_task_ids ?? [];
   const now = deps.now();
-  if (marker.piece === "maze-run") {
+  if (marker.piece === "maze-run" || marker.piece === "game-run") {
     const programs: Record<string, unknown> = { ...((row?.blocks_by_task as Record<string, unknown>) ?? {}) };
     // Robo keeps one shared canvas: the last program saved belongs to the step it was on.
     if (row?.blocks_json && row.current_task_id && !programs[row.current_task_id]) programs[row.current_task_id] = row.blocks_json;
     return freezeMazeRun(lesson, marker, completed, programs, now, conceptTitle);
+  }
+  if (marker.piece === "python-output") {
+    // The saved state blob (`extra`, as the real api stores it) holds codeBuffers and codeRuns.
+    return freezePythonOutput(lesson, marker, completed, (row?.extra as never) ?? null, now, conceptTitle);
   }
   if (marker.piece === "sheet") {
     const name = marker.source?.output ?? "";

@@ -81,6 +81,13 @@ No grade, real name, teacher name or room name ever appears on the wall
 | build-an-ai-agent | L10 `agent-l10-handover` | published: add the marker (and CT-4) |
 | ai-inside-your-product | L10 `m8-l10-ship-day` | published: add the marker (and CT-4) |
 
+**Demo pieces built (2026-10-29):** maze-run (`robo-big-day-out`, `robo-junior`,
+`tiny-l1-signal`), game-run (`world-cup-penalties`, `archery-game`),
+python-output (`times-table-machine`). Not built: `comic` (`hero-comic-studio`)
+and `web-app` (`planner-blocks`). Both need an image the child made, captured and
+copied at send into storage the public never reaches directly, so they are not
+offered yet (`FREEZABLE_KINDS`).
+
 ## 4. What a lesson must have to be a good portfolio piece
 
 For a new capstone or a demo, the content author makes sure:

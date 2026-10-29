@@ -6,7 +6,7 @@
 // missing saved output is a refusal the child sees ("Run the print step once
 // more"), not an empty card.
 
-import type { MazeRunPiece, PortfolioMarker, SheetPiece } from "./types";
+import type { MazeRunPiece, PortfolioMarker, PythonOutputPiece, SheetPiece } from "./types";
 
 /** The slice of a lesson JSON a freezer reads. */
 export interface LessonForFreeze {
@@ -73,9 +73,16 @@ export function countBlocks(program: unknown): { blocks: number; loops: number; 
   return c;
 }
 
-/** The child's solved maze levels. `programs` maps a task id to its saved
- *  program (the server's blocks_by_task, else the client's blocksByTask; the
- *  caller merges them). Levels with no saved program keep null counts. */
+/** The stage types whose steps are a piece's "levels". */
+const LEVEL_STAGES: Record<"maze-run" | "game-run", ReadonlySet<string>> = {
+  "maze-run": new Set(["maze"]),
+  "game-run": new Set(["shootout", "archery"]),
+};
+
+/** The child's solved levels (maze, shootout or archery steps). `programs` maps
+ *  a task id to its saved program (the server's blocks_by_task, else the
+ *  client's blocksByTask; the caller merges them). Levels with no saved
+ *  program keep null counts. */
 export function freezeMazeRun(
   lesson: LessonForFreeze,
   marker: PortfolioMarker,
@@ -84,17 +91,57 @@ export function freezeMazeRun(
   now: string,
   conceptTitle: ConceptTitle,
 ): MazeRunPiece | FreezeRefusal {
+  const kind = marker.piece === "game-run" ? "game-run" : "maze-run";
   const done = new Set(completed);
   if (!done.has(marker.fixStep)) {
     return { refused: "not_finished", message: "Finish the last level first." };
   }
   const levels = lesson.tasks
-    .filter((t) => t.stageType === "maze" && done.has(t.id))
+    .filter((t) => LEVEL_STAGES[kind].has(t.stageType ?? "") && done.has(t.id))
     .map((t) => {
       const n = countBlocks(programs[t.id]);
       return { taskId: t.id, title: stripPictographs(t.title ?? t.id), blocks: n?.blocks ?? null, loops: n?.loops ?? null, decisions: n?.decisions ?? null };
     });
-  return { ...base(lesson, marker, completed, now, conceptTitle), kind: "maze-run", levels };
+  return { ...base(lesson, marker, completed, now, conceptTitle), kind, levels };
+}
+
+// ── python-output (the times-table machine) ──────────────────────────────────
+
+const CODE_MAX_LINES = 60;
+const CODE_MAX_CHARS = 3000;
+const OUTPUT_MAX = 600;
+
+/** `saved` is the lesson's saved state (`extra`): the step's program is in
+ *  codeBuffers[fixStep] and its last run in codeRuns[fixStep]. The child must
+ *  have run it, so the output is real. */
+export function freezePythonOutput(
+  lesson: LessonForFreeze,
+  marker: PortfolioMarker,
+  completed: readonly string[],
+  saved: { codeBuffers?: Record<string, string>; codeRuns?: Record<string, { ok?: boolean | null; out?: string }> } | null,
+  now: string,
+  conceptTitle: ConceptTitle,
+): PythonOutputPiece | FreezeRefusal {
+  if (!new Set(completed).has(marker.fixStep)) {
+    return { refused: "not_finished", message: "Finish the machine first." };
+  }
+  const code = saved?.codeBuffers?.[marker.fixStep];
+  const run = saved?.codeRuns?.[marker.fixStep];
+  if (typeof code !== "string" || !code.trim() || !run) {
+    return { refused: "no_wall_copy", message: "Run your machine once more, then send it." };
+  }
+  let lines = code.replace(/\r\n?/g, "\n").split("\n");
+  if (lines.length > CODE_MAX_LINES) lines = [...lines.slice(0, CODE_MAX_LINES), "# …"];
+  let shown = lines.join("\n");
+  if (shown.length > CODE_MAX_CHARS) shown = `${shown.slice(0, CODE_MAX_CHARS - 2)}…`;
+  const out = (run.out ?? "").slice(-OUTPUT_MAX);
+  return {
+    ...base(lesson, marker, completed, now, conceptTitle),
+    kind: "python-output",
+    code: shown,
+    output: out,
+    passed: typeof run.ok === "boolean" ? run.ok : null,
+  };
 }
 
 // ── sheet (Grades 6-8 agent card / results sheet, D19) ───────────────────────

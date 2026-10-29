@@ -1168,3 +1168,32 @@ first.
 
   DECISIONS.md also records the reset itself (P-19) and coding demos on the
   wall (P-20).
+
+### Portfolio session: six of eight coding demos are wall pieces (2026-10-29)
+
+Following P-20 (every coding demo goes on the wall), these now carry markers
+and freezers:
+- `tiny-l1-signal` (maze-run);
+- `world-cup-penalties` and `archery-game` (**game-run**: the shootout or
+  archery rounds are the levels; the kit workshop is not one);
+- `times-table-machine` (**python-output**: the step's real program from
+  `codeBuffers` and what it printed from `codeRuns`, read-only; refused until
+  it was run, so no output is invented).
+
+`tiny-l1-signal` is also paid Coding Fundamentals L1, so only a demo child is
+offered it. That is tested on the real catalog.
+
+**Not offered yet:** `hero-comic-studio` (comic) and `planner-blocks` (web-app).
+Each needs the image the child made copied at send into storage the public
+never reaches directly; the scope is in PIECE-CONTRACT.md.
+
+**Verified:**
+- `portfolio-demo-flow.mjs` passes, 47 of 47. That adds a section C: the
+  teacher creates World Cup and times-table demo rooms, and each child goes
+  preview → send → approve → parent → public, with no real name.
+- `portfolio-demo-ui.mjs` passes, 20 of 20.
+- `test:client` passes, 353 of 353; `validate:lessons` passes (8 marked
+  lessons); build passes.
+- Screenshots: `docs/portfolio/design/local-demo/kind-*.webp`.
+
+None of layout's six files were touched.

@@ -30,6 +30,13 @@
       "The Archery stage"
     ]
   },
+  "portfolio": {
+    "role": "demo",
+    "piece": "game-run",
+    "title": "Hawkeye's Night",
+    "summary": "Block programs I built to aim and shoot, lighting the city one beacon at a time.",
+    "fixStep": "the-tallest-tower"
+  },
   "tasks": [
     {
       "id": "the-night-the-lights-died",

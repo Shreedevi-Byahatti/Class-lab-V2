@@ -23,6 +23,13 @@
       "ClassLab BlockLab"
     ]
   },
+  "portfolio": {
+    "role": "demo",
+    "piece": "maze-run",
+    "title": "Tiny's Signal",
+    "summary": "Commands I put in order to get Tiny through the garden and draw a signal home.",
+    "fixStep": "create-signal"
+  },
   "tasks": [
     {
       "id": "story-hook",
