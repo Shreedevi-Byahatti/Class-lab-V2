@@ -1622,3 +1622,60 @@ The `studioDashboard.css` change paints the same pixels.
 **Found, not fixed:** at 390px, the TopNav (`components/TopNav.tsx`, the nav
 links and the credit pill) is 612px wide. A child's `/home` and module page
 therefore scroll sideways on a phone. This is not from round 3.
+
+### Layout session: items 6 and 7 landed, `RUN-ON-MAC.md` cold-booted from a clean clone (2026-10-29)
+
+`client/demo/RUN-ON-MAC.md`, linked from `client/demo/README.md` and the
+launcher's last line. Commits `72b9f086` (page and links) and the follow-up
+with the cold-boot corrections. Not pushed.
+
+**The page:** a dedicated `~/classlab-demo` clone (item 6 as amended; no
+stash, reset, clean or checkout; the update is guarded by `status
+--porcelain` and the branch name, then `pull --ff-only`), Node 22 / pnpm 9
+(no `engines`, no `.nvmrc`; CI runs Node 22; `packageManager: pnpm@9.0.0`),
+all 14 seeded child links, reset and showcase prep, a 10-minute demo, the
+troubleshooting list, and item 7's limitations. It uses the corrected maze
+wording (the card replays; QA3-01 is the known gap), not the old "no replay"
+rows.
+
+**Cold boot (container; the local path stands in for GitHub):**
+`git clone --branch agent/student-home-portfolio --single-branch
+/home/user/class-lab classlab-demo` at `72b9f086` → `pnpm install
+--frozen-lockfile` (Done in 1.5s: a warm pnpm store, so not a download-time
+measure) → `pnpm demo` (`[demo-api] seeded fresh demo data`, 83 routes).
+- Launcher 200 on both addresses; the page's 14 child links equal
+  `/api/__demo/personas` (diff empty).
+- Playwright, 0 page errors, 0 4xx/5xx, 0 non-local requests: the launcher,
+  teacher `/rooms`, Anika's `/play` link, the Grade 4 room (L6 "Unlock &
+  make live" clicked).
+- `node scripts/portfolio-demo-showcase.mjs` from the clone printed 4 stories
+  and 11 links. All 11 opened: 0 page errors, 0 4xx/5xx, 0 non-local requests.
+- `portfolio-demo-flow` 61/61 and `demo-reset-check` 12/12 from the clone. The
+  clone's reset fingerprint is `fdabd49557b1`, the same as the main checkout's
+  (the "fresh clone" half of item 5). A fresh boot of the clone after deleting
+  `.state.json` matched it (`--current` PASS).
+- A second `pnpm demo` failed with `Error: Port 5174 is already in use`, as
+  the troubleshooting list says.
+- After all of that, `git status --porcelain` in the clone printed nothing and
+  `pull --ff-only` said "Already up to date", so the update guard works.
+- Corepack 0.34.0 resolves `pnpm 9.0.0` from `packageManager`.
+- Server stopped, clone deleted, nothing listening on 5174.
+
+**Corrected in the page after the cold boot:** `/rooms` opens on the Demo Room
+tab (use the launcher's room link); the L6 path is the lesson button → "Who Is
+Missing?" → "Unlock & make live"; Arjun picks a wall name before "Send to my
+teacher"; a first page load can take up to a minute (the Grade 4 room took
+33s cold).
+
+**Not verified:** a Mac, Safari, and a cold pnpm download. Section B (Aanya's
+live story) was not clicked in this cold boot; its labels come from the
+source, and its flow is item 3's. Suneet's Mac run closes item 6.
+
+**Before Suneet clones:** the branch on GitHub must carry this page. The
+local branch is ahead of origin and origin is ahead of local (portfolio's
+`2db0772c` and others), so a merge and push are needed first; that is
+Suneet's call. After the merge, the planner card plays only on a tap
+("Play demo"); the page's "Try it → Stop" step holds either way. Suneet's
+round-3 answers (origin `670bbdec`) settle QA3-05, QA3-07, QA3-11 and QA2-04.
+Once they are merged, the page's "Open product questions" list should drop
+them.

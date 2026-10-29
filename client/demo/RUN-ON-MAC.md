@@ -74,12 +74,15 @@ cd ~/classlab-demo && pnpm demo
 Leave that Terminal window open. Then open the launcher:
 **http://localhost:5174/demo.html**
 
-The very first page load after an install takes a while (Vite prepares the app
-once); later loads are quick. Stop the demo with **Ctrl-C** in that Terminal.
+The first time each page opens after an install it can take up to a minute
+(Vite prepares that part of the app once); after that it is quick. Open the
+pages you will show once before the team arrives. Stop the demo with **Ctrl-C** in that Terminal.
 
 ## 4. Who is who
 
-**Teacher (Ms. Rao):** http://localhost:5174/rooms
+**Teacher (Ms. Rao):** http://localhost:5174/rooms. It opens on the "Demo
+Room" tab; the paid rooms are under "Classrooms". The launcher's "Open this
+room as the teacher" links go straight to one room.
 
 **Children** (each link logs that browser address in as that child):
 
@@ -137,7 +140,8 @@ node scripts/portfolio-demo-showcase.mjs
 ```
 
 The script adds four rooms marked "(DEMO FIXTURE)" and prints a teacher,
-child, parent and public link for each. **Copy its output into a note now**:
+child, parent and public link for each (the child and parent links are new
+on every run). **Copy its output into a note now**:
 the parent links are shown only once. Running it twice adds a second copy of
 each room, so reset before running it again.
 
@@ -153,8 +157,9 @@ each room, so reset before running it again.
 Open the launcher, a teacher tab, and one child tab side by side.
 
 **A. The child's paid path (3 min).**
-1. Teacher: Grade 4 · How AI Works room → open Lesson 6 ("Unlock & make
-   live").
+1. Teacher: on the launcher, Grade 4 · How AI Works → "Open this room as
+   the teacher". Top right, the lesson button ("Lesson 5 · Break and Repair
+   ▾") → Lesson 6 "Who Is Missing?" → "Unlock & make live".
 2. Child: Anika's link → her home. (It still leads with Lesson 5, which she
    is part way through: open question QA3-05 below.)
 3. Open the module page: every lesson, the steps done, and Lesson 6 as the
@@ -180,8 +185,8 @@ Open the launcher, a teacher tab, and one child tab side by side.
 - **Planner (Ira):** the teacher link shows "1 to check" → open the piece →
   **Try it** runs her app in a locked frame → **Stop**.
 - **Comic (Zoya):** the parent link → "Yes, put it on the wall".
-- **World Cup (Arjun):** the child link → `/portfolio` → send his finished
-  piece live.
+- **World Cup (Arjun):** the child link → `/portfolio` → pick a wall name →
+  "Send to my teacher". Then approve it in the teacher link, as in B.
 
 Spare minute: Meera (her Agent Card capstone, with "Leave off wall"), or
 "Report a problem" on a public piece (the room pill reads "1 reported").
@@ -203,10 +208,13 @@ Spare minute: Meera (her Agent Card capstone, with "Leave off wall"), or
   install is slow; wait for it once. Still blank: check the `pnpm demo`
   Terminal for a red error.
 - **The showcase script prints `fetch failed`:** the demo is not running.
-- **Internet:** needed for `git clone` and `pnpm install`. While running, the
-  demo serves everything from your Mac, fonts included, except **Python
-  lessons**, which download Python (Pyodide) from cdn.jsdelivr.net the first
-  time. The 10-minute script above uses no Python lesson.
+- **Internet:** needed for `git clone` and `pnpm install` (the first install
+  downloads a few hundred packages). While running, the demo serves
+  everything from your Mac, fonts included, except **Python lessons**, which
+  download Python (Pyodide) from cdn.jsdelivr.net when opened. The 10-minute
+  script above uses no Python lesson; in the cold-boot test the launcher,
+  teacher, child, parent and public pages made no request outside the
+  computer.
 
 ## 8. Known limitations (say these out loud if asked)
 
@@ -250,3 +258,10 @@ keeps today's behaviour until they are decided or built)
 - QA2-04: Build an AI Agent art and its Ships line.
 
 More detail: `client/demo/README.md` (how the demo is built and kept safe).
+
+**How this page was tested:** on 2026-10-29, from a clean clone of this branch
+in a Linux container (Node 22.22.0, pnpm 9.0.0, Chromium): the exact commands
+above, the launcher, the child links (checked against the demo's own list),
+one teacher and one child page, the showcase script and every link it printed.
+It has not been run on a Mac or in Safari yet; the first run on your Mac is
+that check.
