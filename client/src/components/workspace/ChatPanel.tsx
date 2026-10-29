@@ -52,9 +52,11 @@ export function ChatPanel({
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   // The child's message waits here, on screen but NOT in the saved history,
-  // until the server has checked it: a blocked message (private details, or a
-  // child in distress) must never reach the saved progress, even for the half
-  // second before the next save.
+  // until the server has answered. In the server's enforce mode a blocked
+  // message comes back as `safety: "input"` and is saved as REMOVED_CHAT_MESSAGE,
+  // so its words never reach the saved progress, even for the half second
+  // before the next save. In monitor mode (the default) nothing is blocked and
+  // the message is saved as typed.
   const [pending, setPending] = useState<ChatMessage | null>(null);
   const scrollerRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
@@ -142,7 +144,7 @@ export function ChatPanel({
       endAiCharge("ai-chat", charge.creditKey, { ok: false, error: e }, "Chat failed");
       setErr(e?.message ?? "Chat failed");
       // not checked, so not saved: the words go back in the box to send again
-      setInput(trimmed);
+      setInput((cur) => (cur.trim() ? cur : trimmed));
     } finally {
       setPending(null);
       setBusy(false);

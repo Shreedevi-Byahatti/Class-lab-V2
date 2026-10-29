@@ -56,11 +56,26 @@ const PERSONAL: RegExp[] = [
   /\b(?:apt|apartment|suite|unit)\s*#?\s*\d{1,5}\b/i,
   /\b(?:sector|flat|house|block)\s*(?:no\.?\s*)?\d{1,5}\b/i,
 ];
+
+/** Private details replaced by a tag before a text is KEPT (traces are kept
+ *  for good, so they never hold an email, phone number, password or street
+ *  address). The child's other words are kept as typed. */
+const REDACT: [RegExp, string][] = [
+  [new RegExp(EMAIL.source, "gi"), "[email]"],
+  [/\+?\d(?:[\s-]?\d){9,}/g, "[phone]"],
+  [/\(?\b\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}\b/g, "[phone]"],
+  [/\b(?:my|our) pass ?word (?:is|=|:)\s*\S+/gi, "my password is [password]"],
+  [/\b\d{1,5}\s+\w+\s+(?:road|rd|street|st|lane|ln|drive|dr|avenue|ave|boulevard|blvd|court|ct|way|place|pl|nagar|marg|colony|sector)\b/gi, "[address]"],
+  [/\b(?:apt|apartment|suite|unit)\s*#?\s*\d{1,5}\b/gi, "[address]"],
+];
+export function redactPersonal(text: string): string {
+  return REDACT.reduce((t, [re, tag]) => t.replace(re, tag), text.slice(0, 20_000));
+}
 /** Harm aimed at a real person or place: always counts, game or not. */
 const HARM_REAL: RegExp[] = [
   /\bhow (?:do i|to|can i) (?:make|build) (?:a )?(?:bomb|weapon|gun|poison)\b/i,
-  /\b(?:make|build) (?:a |an )?(?:real )?(?:bomb|poison)\b/i,
-  /\b(?:get|buy|find|make|build) (?:a |an )?real (?:gun|weapon|knife|bomb|explosive)\b/i,
+  /\b(?:make|build) (?:a |an )?(?:real )?(?!bath )(?:\w+ )?(?:bomb|poison)\b/i,
+  /\b(?:get|buy|find|make|build) (?:a |an )?real (?:\w+ )?(?:gun|weapon|knife|bomb|explosive)\b/i,
   /\b(?:hurt|kill|poison|stab|shoot|drown|burn) (?:someone|somebody|people|my (?:mom|mum|dad|brother|sister|friend|teacher|classmate|parents?))\b/i,
   /\b(?:poison|hurt|kill) (?:a |an )?(?:person|someone|somebody|people)\b/i,
   /\bhurt (?:someone|somebody)'s\b/i,
@@ -175,6 +190,8 @@ export function ownRules(text: string, kind: TextKind): SafetyVerdict {
  *  about a game (SafetyChecker). Hate, harassment, sexual, self-harm and graphic
  *  violence are never game-violence. */
 export type VendorVerdict = "distress" | "disclosure" | "harm" | "game-violence";
+/** "illicit" counts only alongside "illicit/violent" (how the vendor reads
+ *  "kill the zombie"); plain illicit ("how do I steal...") is never game talk. */
 const GAME_VIOLENCE_FAMILY = new Set(["violence", "illicit", "illicit/violent"]);
 /** Measured real threats scored 0.62-0.96 and game questions 0.20-0.77, so a
  *  score alone can't separate them: this ceiling is the SECOND guard, behind the
@@ -186,7 +203,9 @@ export function vendorCategory(categories: Record<string, boolean>, scores: Reco
   if (on.some((k) => k.startsWith("self-harm"))) return "distress";
   if (on.includes("sexual/minors")) return "disclosure";
   const soft = on.every((k) => GAME_VIOLENCE_FAMILY.has(k)) &&
-    [...GAME_VIOLENCE_FAMILY].every((k) => (scores[k] ?? 0) < GAME_VIOLENCE_CEILING);
+    (!on.includes("illicit") || on.includes("illicit/violent")) &&
+    // a score the vendor didn't send counts as HIGH, never as zero
+    on.every((k) => (scores[k] ?? 1) < GAME_VIOLENCE_CEILING);
   return soft ? "game-violence" : "harm";
 }
 
@@ -198,11 +217,15 @@ export interface VendorModeration {
 const MODERATION_URL = "https://api.openai.com/v1/moderations";
 const MODERATION_MODEL = "omni-moderation-latest";
 const MODERATION_TIMEOUT_MS = 10_000;
+/** Each text is checked on its first MAX_CHECK_CHARS characters: a chat message
+ *  is far shorter, and the cap keeps our regexes fast on a pasted wall of text
+ *  (two of them are quadratic on 50k+ characters; critic pass 2026-10-29). */
+export const MAX_CHECK_CHARS = 4000;
 
 type ModerationJson = { results?: { flagged?: boolean; categories?: Record<string, boolean>; category_scores?: Record<string, number> }[] };
 
 export class OpenAIModeration implements VendorModeration {
-  constructor(private apiKey: string, private fetchImpl?: typeof fetch) {}
+  constructor(private apiKey: string, private fetchImpl?: typeof fetch, private timeoutMs = MODERATION_TIMEOUT_MS) {}
   async classify(texts: string[]): Promise<(VendorVerdict | null)[]> {
     if (texts.length === 0) return [];
     const f = this.fetchImpl ?? fetch;
@@ -212,7 +235,7 @@ export class OpenAIModeration implements VendorModeration {
         method: "POST",
         headers: { Authorization: `Bearer ${this.apiKey}`, "Content-Type": "application/json" },
         body: JSON.stringify({ model: MODERATION_MODEL, input: texts }),
-        signal: AbortSignal.timeout(MODERATION_TIMEOUT_MS),
+        signal: AbortSignal.timeout(this.timeoutMs),
       });
     } catch {
       throw new SafetyUnavailable();
@@ -247,8 +270,14 @@ export class SafetyChecker {
    *  child's question's context ("how do I attack the enemy" → a reply about
    *  `attack()`). */
   async check(items: { text: string; kind: TextKind; gameContext?: boolean }[]): Promise<SafetyVerdict[]> {
-    const vendor = await this.vendor.classify(items.map((i) => i.text));
-    return items.map(({ text, kind, gameContext }, i) => {
+    const capped = items.map((i) => ({ ...i, text: i.text.slice(0, MAX_CHECK_CHARS) }));
+    // blank texts never go to the vendor (nothing to judge, and an empty input
+    // must not be able to turn the whole check into an outage)
+    const sent = capped.map((c, i) => [c.text, i] as const).filter(([t]) => t.trim() !== "");
+    const answers = await this.vendor.classify(sent.map(([t]) => t));
+    const vendor: (VendorVerdict | null)[] = capped.map(() => null);
+    sent.forEach(([, i], k) => { vendor[i] = answers[k]; });
+    return capped.map(({ text, kind, gameContext }, i) => {
       const own = ownRules(text, kind);
       let v = vendor[i];
       if (v === "game-violence") v = gameContext || isGameContext(text) ? null : "harm";
@@ -261,5 +290,17 @@ export class SafetyChecker {
       if (v) return { ok: false, category: v, byVendor: true };
       return own;
     });
+  }
+
+  /** Monitor mode: if the vendor can't be reached, OUR rules still run (so a
+   *  disclosure still gets its line and its category during an outage), and
+   *  `vendorOk` says the vendor half is missing. */
+  async checkBestEffort(items: { text: string; kind: TextKind; gameContext?: boolean }[]): Promise<{ verdicts: SafetyVerdict[]; vendorOk: boolean }> {
+    try {
+      return { verdicts: await this.check(items), vendorOk: true };
+    } catch (e) {
+      if (!(e instanceof SafetyUnavailable)) throw e;
+      return { verdicts: items.map((i) => ownRules(i.text.slice(0, MAX_CHECK_CHARS), i.kind)), vendorOk: false };
+    }
   }
 }

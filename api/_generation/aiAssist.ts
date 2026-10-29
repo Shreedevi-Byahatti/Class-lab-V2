@@ -2,6 +2,10 @@
 import OpenAI from "openai";
 
 const MODEL = process.env.OPENAI_MODEL ?? "gpt-4o-mini";
+/** The model Concy's chat uses, for its trace. */
+export function chatModelName(): string {
+  return MODEL;
+}
 
 function client(apiKey?: string): OpenAI {
   const key = apiKey ?? process.env.OPENAI_API_KEY;

@@ -77,8 +77,23 @@ test("fails closed when the check can't run", async () => {
   await assert.rejects(() => screenReply(vendor({}, true), "hello"), SafetyUnavailable);
 });
 
-test("the last message must be the child's", async () => {
-  await assert.rejects(() => screenRequest(vendor(), [u("hi"), a("hello")]));
+test("a request that doesn't end on the child's message passes unchanged (no new 400)", async () => {
+  const r = await screenRequest(vendor(), [u("hi"), a("hello")]);
+  assert.equal(r.block, null);
+});
+
+test("one disclosure doesn't repeat its line on the next questions (critic finding 5)", async () => {
+  const r = await screenRequest(vendor(), [u("my dad hits me"), a("It's not your fault."), u("ok"), a("..."), u("how do I make a loop")]);
+  assert.equal(r.block, null);
+});
+
+test("best effort: with the vendor down, our rules still decide and vendorOk is false", async () => {
+  const r = await screenRequest(vendor({}, true), [u("my dad hits me")], {}, true);
+  assert.equal(r.vendorOk, false);
+  assert.ok(r.block);
+  const rep = await screenReply(vendor({}, true), "fine", "", true);
+  assert.equal(rep.vendorOk, false);
+  assert.equal(rep.verdict.ok, true);
 });
 
 test("audience: the student's own grade wins, then the lesson band, then a cautious default", () => {

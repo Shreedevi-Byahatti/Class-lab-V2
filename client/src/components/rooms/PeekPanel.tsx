@@ -8,8 +8,9 @@
 // snapshot from when the student was on them (blocks_by_task), so the
 // teacher can review how any step was solved, or where it went wrong.
 import { useEffect, useState } from "react";
-import { apiGetRoomStudent } from "@/lib/api";
-import { subscribeStudentProgress, subscribeStudentQuizEvents } from "@/lib/realtime/roomPresence";
+import { apiGetRoomStudent, type RoomAlert } from "@/lib/api";
+import { subscribeStudentAlerts, subscribeStudentProgress, subscribeStudentQuizEvents } from "@/lib/realtime/roomPresence";
+import { AlertDetails } from "./TeacherAlerts";
 import { extractAiImages } from "@/lib/studentArtifacts";
 import { ReadOnlyBlocklyMirror } from "./ReadOnlyBlocklyMirror";
 import { DoodlePeek } from "./DoodlePeek";
@@ -30,6 +31,8 @@ type PeekData = {
     updated_at: string;
   } | null;
   quizEvents?: QuizEventPayload[];
+  /** Every flagged Concy message from this child, newest first. */
+  alerts?: RoomAlert[];
 };
 
 type QuizEventPayload = {
@@ -104,6 +107,29 @@ export function PeekPanel({
     const unsub = subscribeStudentQuizEvents(studentId, (answerPayload) => {
       setData((prev) => prev
         ? { ...prev, quizEvents: [...(prev.quizEvents ?? []), { payload: answerPayload } as QuizEventPayload] }
+        : prev);
+    });
+    return unsub;
+  }, [studentId]);
+
+  // Live alerts: a flagged Concy message appears here as the child sends it.
+  useEffect(() => {
+    const unsub = subscribeStudentAlerts(studentId, (row) => {
+      const p = row.payload;
+      const alert: RoomAlert = {
+        id: String(row.id),
+        studentId,
+        at: row.created_at,
+        surface: p.surface ?? "concy",
+        category: p.input?.flag ?? null,
+        disclosure: !!p.input?.disclosure,
+        question: p.question ?? "",
+        reply: p.reply ?? null,
+        task: p.task ?? null,
+        projectId: p.projectId ?? null,
+      };
+      setData((prev) => prev && !(prev.alerts ?? []).some((a) => a.id === alert.id)
+        ? { ...prev, alerts: [alert, ...(prev.alerts ?? [])] }
         : prev);
     });
     return unsub;
@@ -289,6 +315,16 @@ export function PeekPanel({
 
           {/* Mirror, live for the active step, frozen snapshot otherwise. */}
           <div className="flex-1 min-w-0 flex flex-col p-3 overflow-y-auto">
+            {(data?.alerts?.length ?? 0) > 0 && (
+              <details className="mb-3 shrink-0" open data-testid="peek-alerts">
+                <summary className="text-[10px] font-bold uppercase tracking-wider cursor-pointer mb-2" style={{ color: "var(--ctp-red)" }}>
+                  🔔 Alerts ({data!.alerts!.length})
+                </summary>
+                <div className="flex flex-col gap-2">
+                  {data!.alerts!.map((a) => <AlertDetails key={a.id} alert={a} />)}
+                </div>
+              </details>
+            )}
             <div className="flex items-center gap-2 mb-2 shrink-0">
               <span
                 className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full"

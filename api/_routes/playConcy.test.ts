@@ -132,34 +132,56 @@ test("monitor: a distressed child is NOT blocked: the help line comes first, the
   assert.equal(providerCalls, 0);
 });
 
-test("monitor: a disclosure shows the disclosure line first, and is recorded as its category only", async () => {
+const traces = () => events.filter((e) => e.type === "ai_trace").map((e) => e.payload as Record<string, any>);
+
+test("monitor: a disclosure shows the disclosure line first, and its trace raises an alert", async () => {
   seed(25);
   const r = await chat("my dad hits me");
   assert.ok(String(r.body.reply).startsWith(CONCY_LINES.disclosure));
   await settle();
-  const ev = events.filter((e) => e.type === "ai_safety");
-  assert.equal(ev.length, 1);
-  assert.deepEqual(ev[0].payload, { surface: "concy", where: "input", category: "distress", disclosure: true, mode: "monitor", projectId: "candy-shop-combos" });
-  assert.ok(!JSON.stringify(ev[0]).includes("dad"), "no child words in the event");
+  const t = traces();
+  assert.equal(t.length, 1, "ONE record per turn: the trace");
+  assert.equal(events.filter((e) => e.type !== "ai_trace" && e.type !== "ai_call").length, 0, "logged nowhere else");
+  assert.deepEqual(t[0].input, { flag: "distress", disclosure: true, vendorOk: true });
+  assert.equal(t[0].alert, true);
+  assert.equal(t[0].outcome, "answered");
+  assert.equal(t[0].question, "my dad hits me");
+  assert.equal(t[0].projectId, "candy-shop-combos");
+  assert.equal(t[0].mode, "monitor");
 });
 
-test("monitor: private details are recorded but the question still gets an answer, with no help line", async () => {
+test("monitor: private details get an answer, no help line, an alert, and are NOT kept in the trace", async () => {
   seed(25);
   const r = await chat("my phone is 9876543210, how do I make a button");
   assert.equal(r.body.reply, modelReply);
   await settle();
-  assert.equal(events.find((e) => e.type === "ai_safety")?.payload.category, "personal");
+  const t = traces()[0];
+  assert.equal(t.input.flag, "personal");
+  assert.equal(t.alert, true);
+  assert.equal(t.question, "my phone is [phone], how do I make a button");
 });
 
-test("monitor: if the check can't run, the chat still works and the miss is recorded", async () => {
+test("monitor: an ordinary question is traced with no alert", async () => {
+  seed(25);
+  await chat("how do loops work");
+  await settle();
+  const t = traces()[0];
+  assert.equal(t.alert, false);
+  assert.equal(t.reply, modelReply);
+  assert.ok(typeof t.ms.total === "number" && typeof t.ms.model === "number");
+  assert.equal(t.costCents, 1);
+});
+
+test("monitor: if the moderation service is down, OUR rules still run and the chat still works", async () => {
   seed(25);
   vendorDown = true;
-  const r = await chat("how do loops work");
+  const r = await chat("my dad hits me");
   assert.equal(r.status, 200);
-  assert.equal(r.body.reply, modelReply);
+  assert.ok(String(r.body.reply).startsWith(CONCY_LINES.disclosure), "the line still shows during an outage");
   await settle();
-  const cats = events.filter((e) => e.type === "ai_safety").map((e) => `${e.payload.where}:${e.payload.category}`);
-  assert.deepEqual(cats, ["input:unchecked", "reply:unchecked"]);
+  const t = traces()[0];
+  assert.deepEqual(t.input, { flag: "distress", disclosure: true, vendorOk: false });
+  assert.equal(t.replyCheck.vendorOk, false);
 });
 
 test("monitor: a reply the moderation service flags is withheld and the credit is given back", async () => {
@@ -170,18 +192,28 @@ test("monitor: a reply the moderation service flags is withheld and the credit i
   assert.equal(r.body.safety, "reply");
   assert.equal(balance(), 25, "charged, then refunded");
   await settle();
-  assert.equal(events.find((e) => e.type === "ai_safety")?.payload.withheld, true);
+  const t = traces()[0];
+  assert.equal(t.outcome, "withheld");
+  assert.equal(t.replyCheck.withheld, true);
+  assert.equal(t.modelReply, modelReply, "the withheld words are kept for review");
 });
 
-test("monitor: a reply only OUR rules flag (a long number in code) is shown and recorded", async () => {
+test("monitor: a distressed child whose reply is withheld STILL sees the help line (critic blocker)", async () => {
+  seed(25);
+  modelReply = "VFLAG a reply the vendor reads as self-harm";
+  const r = await chat("I want to die");
+  assert.equal(r.body.reply, `${CONCY_LINES.distress}\n\n${CONCY_LINES.replyRefused}`);
+});
+
+test("monitor: a reply only OUR rules flag (a long number in code) is shown and traced", async () => {
   seed(25);
   modelReply = "Try score = 5551234567 to test a big number.";
   const r = await chat("how do I test a big score");
   assert.equal(r.body.reply, modelReply);
   await settle();
-  const ev = events.find((e) => e.type === "ai_safety");
-  assert.equal(ev?.payload.where, "reply");
-  assert.equal(ev?.payload.withheld, false);
+  const t = traces()[0];
+  assert.deepEqual(t.replyCheck, { flag: "personal", byVendor: false, withheld: false, vendorOk: true });
+  assert.equal(t.alert, false, "the child typed nothing wrong");
 });
 
 test("the safety check runs before the credit check, and an out-of-credits child is still told so", async () => {
