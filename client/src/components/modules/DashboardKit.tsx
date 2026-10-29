@@ -1,19 +1,27 @@
 /**
- * The small parts the Modules home and the module page share: state pill,
- * number badge, progress bar, ring, button, lock glyph. Styles live in
- * pages/studioDashboard.css under .sd-root; these only pick the class.
+ * The small parts every CodeAI Studio screen shares (student home, module
+ * page, portfolio): state pill, number badge, progress bar, ring, button,
+ * lock glyph. Styles live in styles/studio-kit.css under .sd-root and read
+ * only the role tokens in styles/studio-tokens.css, so they follow the
+ * student's theme; these components only pick the class.
  * State is said ONCE per row or card, and this is where its words live.
  */
 import type { CSSProperties, ReactNode } from "react";
 import { Link } from "react-router-dom";
 import type { LessonState, ModuleState } from "@/lib/modules";
+// main.tsx imports the tokens once for the app. Importing them here as well
+// keeps any entry that renders the kit WITHOUT main.tsx themed (the preview
+// harnesses, the public shell). Vite emits a CSS module once however often it
+// is imported, so the bundle still carries a single copy.
+import "@/styles/studio-tokens.css";
+import "@/styles/studio-kit.css";
 
 export type State = LessonState | ModuleState;
 
-/** The child-facing word for a state. Modules say "Shipped" where lessons say "Completed". */
+/** The child-facing word for a state. Modules say "Finished" where lessons say "Completed". */
 export function stateLabel(state: State, opts: { current?: boolean; module?: boolean } = {}): string {
   switch (state) {
-    case "done": return opts.module ? "Shipped" : "Completed";
+    case "done": return opts.module ? "Finished" : "Completed";
     case "inprogress": return opts.current ? "You are here" : "In progress";
     case "next": return "Up next";
     case "todo": return "Not started";
@@ -42,8 +50,12 @@ export function NumBadge({ n, state, current }: { n: number | string; state: Sta
   );
 }
 
-/** 0..1 → a filled bar. `green` is the rail's "module progress" fill. */
-export function Bar({ pct, green, label }: { pct: number; green?: boolean; label?: string }) {
+/**
+ * 0..1 → a filled bar. `green` is the rail's "module progress" fill.
+ * `valueText` is what a screen reader says instead of a percentage, e.g.
+ * "3 of 9 lessons" (no percentages for kids, on screen or read aloud).
+ */
+export function Bar({ pct, green, label, valueText }: { pct: number; green?: boolean; label?: string; valueText?: string }) {
   const p = Math.max(0, Math.min(100, Math.round(pct * 100)));
   return (
     <span
@@ -53,6 +65,7 @@ export function Bar({ pct, green, label }: { pct: number; green?: boolean; label
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={p}
+      aria-valuetext={valueText}
     >
       <i style={{ width: `${p}%` }} />
     </span>
