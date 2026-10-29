@@ -1904,3 +1904,20 @@ applied here):
      chunk, and its source map with it.
    - It is for the first production PR that carries those files, not for the
      local showcase.
+
+### Suneet confirms: `VITE_CLASSLAB_DEMO` is not set in production (2026-10-29), recorded by portfolio
+
+Suneet checked Vercel's production project and confirmed that `VITE_CLASSLAB_DEMO`
+is **not set**. A production build therefore folds `portfolioEnabled()` and every
+DEMO branch to `false`, as `PROD-DELTA.md` §3 shows from the `dist` greps.
+
+**For layout:** in `PROD-DELTA.md` §2 item 2, "**Unverified:** this session cannot
+read Vercel's env" can become "**Confirmed by Suneet, 2026-10-29:** not set in
+production".
+
+**This is a check at one point in time, not a guarantee.** Someone adding the
+variable later would switch every demo and portfolio screen on at the next
+deploy. Two things keep it safe:
+- PR-CI's dist fence must assert the folded form on every production build.
+- PR-6's server flag must replace the build flag before any switch-on (P-26 and
+  §2 item 2).
