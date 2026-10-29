@@ -1,0 +1,609 @@
+CODEAI STUDIO · CLASSLAB · GRADES 3-5
+Design system
+Built from the student dashboard in Module Detail Variations.dc.html — frame 01 (home, all modules in a track) and frame 02 (module detail, lesson list plus rail). Everything below is measured from those two screens: no value here was rounded, snapped to a grid, or invented.
+THE DESIGN
+Both screens rendered inline below, scaled to fit — same markup as the source frames, not a screenshot.
+01 · Home — all modules in a track
+ClassLab
+Rooms
+Projects
+Library
+Concepts
+3
+Portfolio
+600
+/600
+11
+440/575 XP
+C
+coder
+#2135
+CODEAI STUDIO · GRADES 3-5 · AI STUDIO TRACK
+Hey, coder 👋
+Four modules, 35 classes, four things you ship.
+3 of 35 classes
+0 of 4 products shipped
+AI Studio · 4
+In progress · 1
+● IN PROGRESS
+MODULE 7 · AI STUDIO · CLASSES 66-74
+How AI Actually Works
+Ships: an AI trained on their own drawings, plus a “where it gets confused” report.
+3 of 9 classes
+Next: making the data — the child creates the training set
+PICK UP WHERE YOU LEFT OFF
+Class 68 · Training and testing
+Step 4 of 9
+Continue module
+AI STUDIO
+4 modules · classes 66-100
+07
+● YOU ARE HERE
+Classes 66-74
+How AI Actually Works
+Ships: An AI trained on their own drawings, plus a “where it gets confused” report
+3/9
+Continue
+08
+UP NEXT
+Classes 75-82
+Directing AI
+Ships: A study buddy they built and set the rules for, that asks questions instead of answering
+0/8
+Preview
+09
+LOCKED
+Classes 83-91
+Image and Design
+Ships: A character set and poster series for their own game
+Unlocks after Module 8
+10
+LOCKED
+Classes 92-100
+Sound and Film
+Ships: An animated short film about their family, with an original song they wrote
+Unlocks after Module 9
+v>
+02 · Module detail — lesson list and rail
+ClassLab
+Rooms
+Projects
+Library
+Concepts
+3
+Portfolio
+600
+/600
+11
+440/575 XP
+C
+coder
+#2135
+← Back to modules
+MODULE 3
+Tiny & the Giant World
+Night falls in the giant garden and Pib is lost. Command Tiny room by room and light the signal home.
+8 lessons
+~75 mins
+Grade 1-2
+PICK UP WHERE YOU LEFT OFF
+04 · Dodge the Drips
+Step 9 of 14
+Continue lesson
+Lessons in this module
+Sort by
+Recommended
+▾
+1
+Tiny’s Signal
+Commands
+Learn what a command is and how Tiny follows it.
+★★★★★
+✓
+Completed
+6 mins
+›
+2
+The Giant Kitchen
+Sequencing
+Put moves in the right order to cross the counter.
+★★★★★
+✓
+Completed
+9 mins
+›
+3
+Across the Living Room
+Sequencing
+Plan a whole route before Tiny takes a step.
+★★★★★
+✓
+Completed
+11 mins
+›
+4
+Dodge the Drips
+Loops
+Time moves with a loop to slip between the drips.
+★★★★★
+64
+In progress
+12 mins
+Continue
+5
+Sneak Past the Cat
+Decisions
+Choose a different move depending on Mog.
+★★★★★
+Up next
+10 mins
+›
+6
+Crumbs for the Road
+Variables
+Keep a count in a box and spend it wisely.
+★★★★★
+Not started
+8 mins
+›
+7
+Through the Leaves
+Loops
+Repeat a move to push through the tall grass.
+★★★★★
+Not started
+9 mins
+›
+8
+Module Quiz
+Review
+Check what you learned and earn your badge.
+★★★★★
+Not started
+10 mins
+›
+Module progress
+★ 11 of 40 stars
+3 / 8 lessons
+Skills you’ll build
+Give commands in order
+Plan a route ahead
+Repeat moves with loops
+Choose a move with decisions
+Keep a count in a variable
+🌟
+Small steps every day lead to big progress!
+Next module
+LOCKED
+Module 4
+Pib and the Rain Machine
+12 lessons · Grade 2
+5 more lessons to unlock
+SCREEN SPECS
+Home — all modules in a track
+Frame
+1460 × 900 (56px top bar + 844 canvas)
+Content column
+max 1300, padding 22 / 40 / 46
+Regions
+header + counters → featured band → track header → module grid
+Module grid
+2 × 2, gap 14, card min-height 176
+Primary action
+one — “Continue module” in the band
+Module detail — lesson list
+Frame
+1460 × 1120
+Layout
+flexible list + 316px rail, gap 14
+Regions
+back link → hero panel → list panel + rail
+Lesson row
+padding 11 / 14, radius 14, gap 15, 7px between rows
+Rail
+stretched; last card pinned with margin-top:auto
+ANATOMY — HOME
+1
+Header — eyebrow, greeting, class / product counters · filter chips right
+2
+Featured band — art 300 · copy · resume column behind a hairline
+3
+Track header — dot, uppercase label, count, rule
+4
+Current module
+Up next
+Locked
+Locked
+#	REGION	RULES THAT MATTER
+1	Header	Eyebrow names the product and track. Greeting is the only exclamation and the only emoji. Counters are fractions with dimmed denominators; the stat-tile strip was removed because “current track” repeated the eyebrow.
+2	Featured band	The active module only. 1.5px pink border + pink bloom. Progress bar 220px stays on one line with its count; the “Next: …” sentence drops to its own line. Resume column is separated by a 1px hairline, right-aligned, and owns the single primary CTA.
+3	Track header	8px dot in the track colour, 12px / 0.12em label, factual count, hairline filling the remaining width.
+4	Module grid	2-up for four modules — never leave one orphan card on a row. Exactly one card is “You are here”. Locked cards swap the whole footer for the unlock sentence.
+ANATOMY — MODULE DETAIL
+1
+← Back to modules
+2
+Hero — art 156×104 · title, description, meta row · resume block
+3
+List header — title + sort
+Completed row
+4
+Current row — ring, count, Continue
+Up next row
+Not started
+Module quiz
+5
+Progress
+Skills
+6
+Next module — pinned
+#	REGION	RULES THAT MATTER
+1	Back link	Glass pill, 6/14 padding — the only navigation on the page.
+2	Hero panel	Same glass and hairline as the list panel, so the page reads as one system. Module number is a purple eyebrow, not a chip. Meta icons are grey, not accent. Resume block sits behind a hairline on the right; accent lands only on its button.
+3	List header	Panel title 16px plus a neutral “Sort by” control — 10px radius, the one non-pill control in the system.
+4	Lesson rows	Fixed columns (below). State is said once, in the status column. Locked rows desaturate artwork only. The action slot is one width for every row, so nothing shifts down the list.
+5	Rail	316px, align-self:stretch. Module progress uses the green fill; the star total is amber; lesson fraction is dim.
+6	Next module	margin-top:auto pins it to the bottom edge — art greyscaled, unlock condition stated in words.
+LESSON ROW — COLUMN SYSTEM
+28
+92
+thumb
+flex · min-width 0
+title + concept chip, description
+70
+stars
+150
+status icon + label + mins
+92
+action
+Gap 15px between columns. Three rules keep the stack from going ragged: every bordered box is box-sizing:border-box (so a gradient badge and a bordered badge both measure 30×30); row thumbnails carry min-width:0 (otherwise an image’s intrinsic ratio overrides its flex basis and widens the column); and the status cell is a two-row grid with a fixed label row, so “Completed”, “In progress” and “Up next” share one baseline whether or not a detail line sits under them.
+STATES
+STATE	WHERE IT APPEARS	COLOUR	BORDER	ACTION
+You are here / In progress	One module card, one lesson row, the featured band	#FF2D87 + 0 0 26px bloom	rgba(255,45,135,.5) at 1.5px on the band	Primary gradient
+Up next	The single next item	#f9e2af	rgba(249,226,175,.4)	Amber outline — “Preview” / “Start”
+Completed / Shipped	Finished modules and lessons	#a6e3a1, stars amber	white hairline	Neutral — “Open” / “Replay”
+Not started	Available but untouched	#8c8fa1, hollow ring	white hairline	Purple outline — “Start”
+Locked	Everything gated behind sequence	#7f849c, art greyscale 42%	#20202f	None — an unlock sentence
+COMPONENTS
+Core
+Button · StatusPill · Chip · NumberBadge · ProgressBar · StarRating · FilterChip
+BUTTON
+Continue module
+Open
+Preview
+Replay
+Start
+Locked
+STATUSPILL
+● YOU ARE HERE
+● IN PROGRESS
+UP NEXT
+✓ SHIPPED
+○ NOT STARTED
+LOCKED
+NEW
+CHIP
+Loops
+Loops · Decisions
+NUMBERBADGE
+07
+4
+9
+STARRATING
+★★★★★
+★★★★★
+PROGRESSBAR · FILTERCHIP
+AI Studio · 4
+In progress · 1
+Modules
+ModuleCard · FeaturedModuleBand
+07
+● YOU ARE HERE
+Classes 66-74
+How AI Actually Works
+Ships: an AI trained on their own drawings
+3/9
+Continue
+08
+UP NEXT
+Classes 75-82
+Directing AI
+Ships: a study buddy they built and set the rules for
+0/8
+Preview
+06
+✓ SHIPPED
+Classes 54-65
+Hello Python
+Ships: a Python tool that solves a real problem at home
+12/12
+Open
+09
+LOCKED
+Classes 83-91
+Image and Design
+Ships: a character set and poster series for their own game
+Unlocks after Module 8
+Lessons
+LessonRow
+1
+Tiny’s Signal
+Commands
+Learn what a command is and how Tiny follows it.
+★★★★★
+✓
+Completed
+6 mins
+›
+4
+Dodge the Drips
+Loops
+Time moves with a loop to slip between the drips.
+★★★★★
+64
+In progress
+12 mins
+Continue
+5
+Sneak Past the Cat
+Decisions
+Choose a different move depending on Mog.
+★★★★★
+Up next
+10 mins
+›
+7
+Through the Leaves
+Loops
+Repeat a move to push through the tall grass.
+★★★★★
+Locked
+9 mins
+›
+Rail
+RailCard · SkillCheckItem
+Module progress
+★ 11 of 40 stars
+3 / 8 lessons
+Skills you’ll build
+Give commands in order
+Repeat moves with loops
+Keep a count in a variable
+Layout
+AppFrame · TopBar · SectionHeader
+ClassLab
+Rooms
+Projects
+Library
+11
+440/575 XP
+AI STUDIO
+4 modules · classes 66-100
+FOUNDATIONS
+Brand accents
+Colors
+brand-pink
+#FF2D87
+brand-yellow
+#FFFC00
+brand-purple
+#cba6f7
+purple-deep
+#8839ef
+brand-amber
+#f9e2af
+brand-green
+#a6e3a1
+brand-blue
+#89b4fa
+Ink ramp
+Colors
+ink-900
+#0f0e18
+ink-850
+#11111b
+ink-800
+#14131f
+ink-600
+#2a2a3e
+ink-550
+#313244
+ink-450
+#45475a
+ink-300
+#6c7086
+ink-250
+#7f849c
+ink-150
+#a6adc8
+ink-75
+#cdd6f4
+ink-50
+#eff1f5
+State colours
+Colors
+state-current
+#FF2D87 · you are here
+state-next
+#f9e2af · up next
+state-done
+#a6e3a1 · shipped
+state-concept
+#cba6f7 · concept
+state-locked
+#7f849c · locked
+Curriculum tracks
+Colors
+foundation
+Coding Foundation
+languages
+Programming Languages
+ai-studio
+AI Studio
+school
+School Excellence
+genius
+Genius Track
+Surfaces
+Colors
+page-bg
+#0f0e18
+frame-bg
+#14131f
+surface-glass
+rgba(17,17,27,.72)
+glass-strong
+rgba(17,17,27,.88)
+glass-dim · locked
+rgba(17,17,27,.5)
+surface-track
+rgba(42,42,62,.9)
+surface-light
+#ffffff · top bar
+Gradients
+Colors
+grad-cta
+135deg #FF2D87 → #FFFC00
+grad-nav
+135deg #cba6f7 → #FF2D87
+grad-progress
+90deg #FF2D87 → #f9e2af
+grad-progress-done
+90deg #a6e3a1 → #94d3a2
+grad-wordmark — ClassLab
+Display type
+Type
+Hey, coder 👋
+27px / 800 / -0.02em — page title
+How AI Actually Works
+26px / 800 / -0.02em — module title
+Directing AI
+16.5px / 800 / -0.015em — card title
+Body and meta
+Type
+Ships: an AI trained on their own drawings, plus a “where it gets confused” report.
+13px / 400 / 1.5 — body
+3 of 9 classes
+12.5px / 800 — counter; denominator dimmed
+Unlocks after Module 8
+11px / 700 — footnote
+Eyebrows and pills
+Type
+CODEAI STUDIO · GRADES 3-5 · AI STUDIO TRACK
+10.5px / 800 / 0.14em
+AI STUDIO
+12px / 800 / 0.12em — section label
+● YOU ARE HERE
+9.5px / 800 / 0.08em — state pill
+Numbers
+Type
+07
+5/12
+★ 11 of 40
+Classes 66-74
+Module numbers zero-padded · fractions always carry a denominator · never a bare percentage
+Spacing scale
+Spacing
+6
+7
+9
+10
+11
+12
+14
+15
+16
+18
+20
+22
+24
+26
+28
+40
+Corner radii
+Spacing
+9px
+badge
+10px
+thumb
+12px
+tile
+14px
+row / frame
+16px
+card
+18px
+panel
+20px
+band
+999px
+pill
+Elevation
+Brand
+shadow-card
+0 10px 28px rgba(10,8,24,.34)
+shadow-panel
++ inset top light
+shadow-band
+0 16px 48px + pink bloom
+glow-current
+0 0 26px rgba(255,45,135,.12)
+Glass and backdrop
+Brand
+surface-glass · blur(14px)
+hairline rgba(255,255,255,.08) + inset top light
+glass-dim · locked
+border #20202f, art greyscale 42%
+State matrix
+Brand
+STATE	COLOUR	BORDER	ACTION
+You are here	#FF2D87 + glow	rgba(255,45,135,.5)	Primary gradient
+Up next	#f9e2af	rgba(249,226,175,.4)	Amber outline
+Shipped	#a6e3a1	hairline white	Neutral "Open"
+Locked	#7f849c	#20202f	Unlock sentence only
+Locked treatment
+Brand
+Available
+Locked
+Unlocks after Module 8
+Motion
+Brand
+Hover — lighten the surface one step (rgba(255,255,255,.05) → .08) or deepen the CTA glow. No lift, no scale.
+Press — colour change only; nothing shrinks.
+Timing — --dur-fast 120ms / --dur-base 180ms, --ease-out cubic-bezier(.22,1,.36,1).
+The one animation — a 2s pulse on the dashboard's primary CTA. Everything else is static.
+WRITING THE COPY
+Do
+Quote the curriculum’s Ships: outcome verbatim — it is the most useful sentence on the card.
+Write fractions with a denominator: “3 of 9 classes”, “5/12”, “★ 11 of 40”.
+Say the unlock condition in words: “Unlocks after Module 8”.
+Address the child in second person, present tense.
+Don’t
+No percentages in prose, no “67% complete”.
+No second primary CTA, and no accent colour on anything that is not current.
+No emoji beyond the 👋 in the greeting — lock and sparkle are SVG.
+No state said twice in one row (badge and tick and colour).
+FILES
+readme.md
+
+Sources, content fundamentals, visual foundations, iconography, manifest.
+
+styles.css
+
+Entry point — imports the five token files.
+
+tokens/
+
+fonts · colors · typography · spacing · effects.
+
+ui_kits/codeai-studio/
+
+Both screens, click-through, plus kit.jsx primitives.
+
+components/
+
+14 components in five groups, each with .d.ts and .prompt.md.
+
+SKILL.md
+
+Portable skill wrapper for use outside this project.
