@@ -22,7 +22,7 @@ import type {
 } from "./api";
 
 export const DEV_ROOMS_MOCK =
-  import.meta.env.DEV &&
+  import.meta.env.DEV && import.meta.env.VITE_CLASSLAB_DEMO !== "1" && // off under `pnpm demo` (its server owns rooms)
   (typeof window === "undefined" ||
     window.localStorage.getItem("classlab_rooms_mock") !== "off");
 

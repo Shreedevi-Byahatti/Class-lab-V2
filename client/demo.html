@@ -1,0 +1,45 @@
+<!doctype html>
+<!-- LOCAL DEMO ONLY: served by `pnpm demo` at /demo.html. Not a build input
+     (vite.config.ts builds index.html only), so it never ships. -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>ClassLab local demo</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f6f7fb;
+        --card: #ffffff;
+        --text: #1f2330;
+        --muted: #5b6172;
+        --line: #dfe2ea;
+        --accent: #6d3fd8;
+        --accent-text: #ffffff;
+        --soft: #efe9fd;
+        --warn: #8a5a00;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #15161c;
+          --card: #1e2029;
+          --text: #e8e9ef;
+          --muted: #a3a8b8;
+          --line: #2f3240;
+          --accent: #b49cff;
+          --accent-text: #15161c;
+          --soft: #2a2540;
+          --warn: #f0c060;
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; background: var(--bg); color: var(--text); }
+      body { font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/demo/main.tsx"></script>
+  </body>
+</html>
