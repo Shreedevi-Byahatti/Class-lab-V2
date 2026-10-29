@@ -105,7 +105,7 @@ import { sheetCheck, errorHint, type PyRun, type SheetGoal } from "@/components/
 import { getCassette } from "@/lib/agent/cassettes";
 import { devCassette } from "@/lib/agent/devFixtures";
 import { agentGate, boardAnswers, brokenKey, cardForRun, hashText, isBrokenRun, isQuizMasterLesson, labFor, RULES_FILE, milestoneKey, precheckFor, questionSource, runBlock, stepsLeftToShip, type AgentPanelKind, type AgentRunRecord } from "@/lib/agent/quizMasterLab";
-import { QmBoard } from "@/components/workspace/AgentLabPanel";
+import { QmBoard, QmOpenCodeContext } from "@/components/workspace/AgentLabPanel";
 import { QuizPreview } from "@/components/workspace/QuizPreview";
 import { LastReplies, MistakeLogChip } from "@/components/workspace/MistakeLog";
 import { QUIZ_FILE, quizRecord, type ReplySource } from "@/lib/agent/quizPreview";
@@ -673,13 +673,17 @@ export function ProjectWorkspacePage() {
     setActiveTabId(id);
   }
   function closeTab(id: string) {
+    // A Quiz Master card-lab step's code: closing it goes back to the step's
+    // board in the Lab, and opens the left Files panel, where the file is.
+    const labStepFile = !!labFor(projectId) && !!(lesson?.tasks.find((t) => t.id === id) as { agentPanel?: string } | undefined)?.agentPanel;
+    if (labStepFile) useStore.setState({ leftSidebarOpen: true });
     setOpenTabIds((prev) => {
       const idx = prev.indexOf(id);
       if (idx === -1) return prev;
       const next = [...prev.slice(0, idx), ...prev.slice(idx + 1)];
       if (activeTabId === id) {
         // Fall back to the neighbor tab or LabChat.
-        const fallback = next[Math.max(0, idx - 1)] ?? PSEUDO_TAB.chatbot;
+        const fallback = labStepFile ? PSEUDO_TAB.applab : next[Math.max(0, idx - 1)] ?? PSEUDO_TAB.chatbot;
         setActiveTabId(fallback);
       }
       return next;
@@ -1202,6 +1206,8 @@ export function ProjectWorkspacePage() {
         // Nothing ran: drop the "Running…" line this Run just added.
         setOutput((c) => [...c.filter((e, i) => !(i === c.length - 1 && e.kind === "info" && e.text === "▶️ Running…")), { kind: "info", text: `Not yet: ${qmBlock}`, ts: Date.now() }]);
         setRunning(false);
+        // What it waits on (the guess) is on the board.
+        setActiveTabId(PSEUDO_TAB.applab);
         return;
       }
       const cassetteId = qmCard ? qmCard.cassette : runTask?.cassette;
@@ -1304,6 +1310,10 @@ export function ProjectWorkspacePage() {
           runs: [...(l.runs ?? []), rec],
           ...(brokenK && !l.milestones?.[brokenK] ? { milestones: { ...(l.milestones ?? {}), [brokenK]: rec } } : {}),
         }));
+        // The Lab works on what this Run brought back (the replies, or the
+        // broken Run's clues), so go there. A crash, or a Run that sent
+        // nothing, stays on the code, where the console says what to fix.
+        if (!rec.crashed && (rec.replies.length > 0 || brokenK)) setActiveTabId(PSEUDO_TAB.applab);
       }
       const entries: ConsoleEntry[] = [];
       if (result.stdout) entries.push({ kind: "stdout", text: result.stdout, ts: Date.now() });
@@ -1717,7 +1727,14 @@ export function ProjectWorkspacePage() {
         return;
       case "open-editor":
         // Open + focus the code tab whose id matches the task id (if any).
-        if (allFiles.some((t) => t.id === task.id)) openTab(task.id);
+        // A Quiz Master card-lab step starts on its board in the Lab tab, with
+        // its code tab open beside it (the board's band opens the code).
+        if (allFiles.some((t) => t.id === task.id)) {
+          if (labFor(projectId) && (task as { agentPanel?: string }).agentPanel) {
+            setOpenTabIds((prev) => (prev.includes(task.id) ? prev : [...prev, task.id]));
+            setActiveTabId(PSEUDO_TAB.applab);
+          } else openTab(task.id);
+        }
         return;
       case "open-file": {
         // runtime:"web" — open + focus the project-level file named by
@@ -2265,18 +2282,27 @@ export function ProjectWorkspacePage() {
   const qmHasReplies = qmLesson && qmRepliesOk && !!project?.agentLab?.runs?.some((r) => r.taskId === qmRailTaskId && r.replies.length > 0);
   const qmCodeTabOpen = qmLesson && !!lesson?.tasks.some((t) => t.id === activeTabId);
   const qmConsoleVisible = qmCodeTabOpen;
-  // A card-lab step's board (L1), or, for lessons without a card lab, the quiz
-  // preview and the last replies.
+  // A card-lab step (L1) has its board in the Lab tab, so its code tab is the
+  // code alone, full height. For lessons without a card lab, the code tab
+  // carries the step's instruction, the quiz preview and the last replies
+  // under the code.
   const qmLabBoard = qmCodeTabOpen && !!qmLabCfg && !!qmPanelKind && activeTabId === qmPanelTask?.id;
-  // Every code tab gets the board: it carries the step's instruction as its
-  // headline (the rail is the step list only, like the live Blip lessons).
   const qmOtherBoard = qmCodeTabOpen && !qmLabBoard;
   const qmBoardInstruction = qmCodeTabOpen ? lesson?.tasks.find((t) => t.id === activeTabId)?.instructions : undefined;
-  const qmBoardOn = qmLabBoard || qmOtherBoard;
-  // The check step's reading work takes the main area only once there is a
-  // reply to read; before that the child is still writing code.
-  const qmCheckMode = qmLabBoard && qmPanelKind === "check"
-    && !!project?.agentLab?.runs?.some((r) => r.taskId === qmPanelTask?.id && r.replies.length > 0);
+  // The Lab tab (the BlockLab slot): the step's board, full height, working on
+  // what the code printed. Its band's code buttons open the step's .py tab.
+  const qmLabOn = qmLesson && !!qmLabCfg && !!qmPanelTask && !!qmPanelKind;
+  // Whichever way the child reaches a step's Lab (Let's try, the rail, the
+  // title bar's ‹ ›, a reload), the step's code opens in the tab beside it.
+  // Once per step: a child who closes it with × keeps it closed, and finds the
+  // file in the left Files panel (closeTab opens that panel for them).
+  const qmCodeOpenedFor = useRef<string | null>(null);
+  const qmLabStepId = qmLabOn && activeTabId === PSEUDO_TAB.applab ? qmPanelTask?.id : undefined;
+  useEffect(() => {
+    if (!qmLabStepId || qmCodeOpenedFor.current === qmLabStepId) return;
+    qmCodeOpenedFor.current = qmLabStepId;
+    setOpenTabIds((prev) => (prev.includes(qmLabStepId) ? prev : [...prev, qmLabStepId]));
+  }, [qmLabStepId]);
   // Where the Quiz Master board's step sits in the lesson, for the standard
   // Lab chrome's title bar (N of M, ‹ ›) and its "Next step".
   const qmBoardIdx = qmPanelTask && lesson ? lesson.tasks.findIndex((t) => t.id === qmPanelTask.id) : -1;
@@ -3291,22 +3317,23 @@ export function ProjectWorkspacePage() {
        *  familiar Files/Assets sidebar the kid expects). The rail keeps its own
        *  collapsible Files cell too; this just restores the left bar. Hidden only
        *  on the BlockLab tab, whose palette visually replaces it. */}
-      {activeTabId !== PSEUDO_TAB.applab && lessonUsesFiles && (
+      {/* Quiz Master: the panel stays beside the Lab too (a closed step file is
+          found here), lists only the steps reached so far (no opening a later
+          step's code out of order), and opening a file selects its step, as
+          a click on its tab does. */}
+      {(activeTabId !== PSEUDO_TAB.applab || qmLabOn) && lessonUsesFiles && (
         <FilesPanel
           projectId={projectId}
           open={leftOpen}
           onToggle={toggleLeftSidebar}
-          codeFiles={allFiles}
+          codeFiles={qmLesson ? allFiles.filter((f) => !lesson?.tasks.some((t) => t.id === f.id) || f.id === project?.currentTaskId || !!project?.completedTaskIds?.includes(f.id)) : allFiles}
           openTabIds={openTabIds}
           activeTabId={activeTabId}
-          onOpenFile={openTab}
+          onOpenFile={qmLesson ? (id) => { openTab(id); if (lesson?.tasks.some((t) => t.id === id)) selectTask(id); } : openTab}
         />
       )}
       <div className="flex-1 min-w-0 flex flex-col relative">
-        {/* Check mode: the program has run, so the editor stays visible and
-            editable but short (the 5-line program), and the check board gets
-            the height its one-question screens need at 768 tall. */}
-        <div className="flex-1 min-h-0 flex flex-col" style={qmCheckMode ? { flex: "0 0 auto", height: 116 } : qmBoardOn ? { minHeight: 180 } : undefined}>
+        <div className="flex-1 min-h-0 flex flex-col" style={qmOtherBoard ? { minHeight: 180 } : undefined}>
           <EditorTabs
             projectId={projectId}
             /* Block steps: the blocks own the code, so hide the editable file tabs
@@ -3331,9 +3358,21 @@ export function ProjectWorkspacePage() {
             chatbotPanel={chatbotNode}
             whiteboardPanel={isCodeLab ? undefined : whiteboardNode}
             conceptsPanel={conceptsNode}
-            appLabPanel={isBlocksStep ? webBlockLabNode : isPyBlocksStep ? pyBlockLabNode : blockLabIdleNode ?? (isCodeLab ? undefined : appLabNode)}
+            // Quiz Master card-lab step: the Lab tab (the BlockLab slot) holds
+            // the step's board, full height; the code has its own .py tab.
+            appLabPanel={qmLabOn && qmPanelTask && qmPanelKind && qmLabCfg ? (
+              <div key={`board-${qmPanelTask.id}`} data-testid="qm-lab" className="flex-1 min-h-0 flex flex-col overflow-hidden" style={{ background: "#faf9fe" }}>
+                <LabBoardNavContext.Provider value={qmBoardNav}>
+                  <QmOpenCodeContext.Provider value={() => openTab(qmPanelTask.id)}>
+                    <QmBoard projectId={projectId} taskId={qmPanelTask.id} kind={qmPanelKind} lab={qmLabCfg} onAccepted={qmOnAccepted} />
+                  </QmOpenCodeContext.Provider>
+                </LabBoardNavContext.Provider>
+              </div>
+            ) : isBlocksStep ? webBlockLabNode : isPyBlocksStep ? pyBlockLabNode : blockLabIdleNode ?? (isCodeLab ? undefined : appLabNode)}
             appLabTab={
-              isBlocksStep || isPyBlocksStep || blockLabIdleNode
+              qmLabOn
+                ? { label: "🔧 Lab", text: "Lab", tint: "#8839ef" } // the same Lab tab as the paid Hatch boards
+                : isBlocksStep || isPyBlocksStep || blockLabIdleNode
                 ? { label: "🧩 Build with blocks", text: "BlockLab", tint: lesson.runtime !== "web" ? "#3B82F6" : "#7C4DFF" } // "BlockLab", as in every other lesson (EditorTabs' default)
                 : isMathStage
                   ? isCandyStage
@@ -3375,34 +3414,26 @@ export function ProjectWorkspacePage() {
             teacherBoardAnswers={qmLesson && qmLabCfg ? boardAnswers(qmLabCfg, activeTabId) : undefined}
           />
         </div>
-        {/* Quiz Master board: the step's choices under the code (rule book R2).
-            The check step's reading work takes the main area; the others keep
-            the editor tall and scroll the board. */}
-        {qmBoardOn && (
-          // The check step's board draws the standard Lab chrome and scrolls
-          // inside itself, so its box is a fixed-height column, not a scroller.
-          <div key={`board-${qmRailTaskId}`} className={qmCheckMode ? "flex-1 min-h-0 flex flex-col overflow-hidden" : "shrink-0 overflow-y-auto"}
-            style={{ borderTop: "1px solid #e6e3f0", background: "#faf9fe", ...(qmCheckMode ? {} : { maxHeight: "46vh" }) }}>
-            {qmLabBoard && qmPanelTask && qmPanelKind && qmLabCfg ? (
-              <LabBoardNavContext.Provider value={qmBoardNav}>
-                <QmBoard projectId={projectId} taskId={qmPanelTask.id} kind={qmPanelKind} lab={qmLabCfg} instruction={qmBoardInstruction} onAccepted={qmOnAccepted} />
-              </LabBoardNavContext.Provider>
-            ) : (
-              <div className="p-3" style={{ background: "#faf9fe" }}>
-                <div className="mb-2 flex items-start justify-between gap-3">
-                  <div data-testid="qm-board-instruction" className="text-[14px] font-extrabold" style={{ color: "#1f2937" }}>{qmBoardInstruction}</div>
-                  <MistakeLogChip projectId={projectId} />
-                </div>
-                {qmHasQuiz && <QuizPreview projectId={projectId} />}
-                {qmHasReplies && qmRailTaskId && <LastReplies projectId={projectId} taskId={qmRailTaskId} />}
+        {/* Quiz Master lessons without a card lab: the step's instruction, the
+            quiz preview and the last replies under the code. (Lab board steps
+            have their board in the Lab tab, and the code tab is the code alone.) */}
+        {qmOtherBoard && (
+          <div key={`board-${qmRailTaskId}`} className="shrink-0 overflow-y-auto"
+            style={{ borderTop: "1px solid #e6e3f0", background: "#faf9fe", maxHeight: "46vh" }}>
+            <div className="p-3" style={{ background: "#faf9fe" }}>
+              <div className="mb-2 flex items-start justify-between gap-3">
+                <div data-testid="qm-board-instruction" className="text-[14px] font-extrabold" style={{ color: "#1f2937" }}>{qmBoardInstruction}</div>
+                <MistakeLogChip projectId={projectId} />
               </div>
-            )}
+              {qmHasQuiz && <QuizPreview projectId={projectId} />}
+              {qmHasReplies && qmRailTaskId && <LastReplies projectId={projectId} taskId={qmRailTaskId} />}
+            </div>
           </div>
         )}
         {/* Quiz Master: the console docks under the editor, shown only while a
             code file is open (never beside teaching, quizzes or the recap). */}
         {qmConsoleVisible && (
-          <div data-testid="qm-console" className="shrink-0 flex flex-col" style={{ height: qmCheckMode ? 64 : qmBoardOn ? 140 : 176, borderTop: "1px solid var(--ctp-surface0)", background: "var(--panel-bg)" }}>
+          <div data-testid="qm-console" className="shrink-0 flex flex-col" style={{ height: qmOtherBoard ? 140 : 176, borderTop: "1px solid var(--ctp-surface0)", background: "var(--panel-bg)" }}>
             <div className="shrink-0 px-3 pt-1.5 text-[11px] font-extrabold uppercase tracking-[0.14em]" style={{ color: "var(--ctp-subtext0)" }}>Console</div>
             <div className="flex-1 min-h-0">
               <ConsolePanel entries={consoleEntries} onClear={() => setOutput([])} emptyHint="Press Run. What your program prints shows up here." />
