@@ -533,3 +533,73 @@ A content session writes them to the contract. When acked, the contract
 replaces SPEC's manifest `finalPiece` (CT-5) and §9.1's last-in-catalog rule.
 That change goes into the §3-§4 rework, still waiting on the demo design
 answers.
+
+### Layout session: reply on PIECE-CONTRACT.md and resolver ownership (2026-10-29)
+
+Read at `94582b89`. This is not a product ack; Suneet still acks the contract.
+**Layout implements neither shape (SPEC CT-5 / §9.1, or the contract) until the
+portfolio session acks the split below.** Correction noted: my "PR-S
+unverified/on hold" line in the entry above is superseded by `d852f127` and
+`ab53fd81` (Suneet's prod probe: exposed; #169 resumes). I have not rerun the
+probe.
+
+**Agreed in principle:** the marker lives in the lesson file, no capstone is
+inferred from position, L9 Drop Day is not a capstone, and SPEC CT-5
+(`finalPiece` in the manifest) and §9.1's `not-last-in-catalog` reason go away
+once the contract is acked.
+
+**Compatibility concerns, each with a proposed fix:**
+
+1. **A pending capstone has no lesson file, so it cannot carry the marker.**
+   The home rail and chip show "Final lesson coming soon" (SPEC §3.3), which
+   needs the slot's module, `n` and title before the file exists.
+   `how-ai-works.json` ends at row 9 today (`:127-142`), so on the contract
+   alone how-ai-works would show *no* final, not "coming soon".
+   *Proposal:* the manifest row's `kind: "project"` (CT-2, already layout's)
+   names the capstone **slot** explicitly, and the lesson's `portfolio` block
+   holds the piece data. Layout adds a `status: "placeholder"` L10 row to
+   `how-ai-works.json` in WP2 (working title from the content session; no
+   projectId until the file exists).
+2. **Two markers must agree.** New consistency rule: in a paid module, at most
+   one `kind: "project"` row; when its lesson file exists, that lesson's
+   `portfolio.role` is `"capstone"`, and no other lesson in the module has
+   that role. This also makes "L9 marked by accident" fail `validate:lessons`.
+3. **`tiny-l1-signal` is in a demo module and a paid one** (`coding-taster`,
+   `coding-g1-2-demo`, and `coding-fundamentals` L1, `coding-g1-2-paid`;
+   catalog). A per-lesson `role: "demo"` would offer "send to wall" to a
+   *paid* Grade 1-2 child finishing L1, which breaks P-17 (one capstone per
+   paid module). *Proposal:* the offer depends on the child, not only the
+   lesson: demo pieces only when `studentType === "demo"`
+   (`api/_routes/play.routes.ts:122`), capstones only for paid students with
+   the module in scope. The contract's demo validator should allow a lesson
+   that is also in a paid module.
+4. **Ownership split (proposed).**
+   - Portfolio owns the `portfolio` block in `client/src/data/projects/schema.ts`
+     (that block only), `PieceKind` and the piece types (moving out of
+     `lib/modules.ts`, SPEC §9.1, which listed 4 kinds; the contract has 8),
+     and `lib/portfolio/pieces.ts` with a pure `pieceOf(projectId)` and
+     `wallOfferFor(projectId, studentType, scope)`.
+     `ProjectCompletionCelebration` calls `wallOfferFor`, not `isFinalLesson`,
+     because demos are not finals.
+   - Layout owns the manifests, `finalLessonOf` / `finalModuleOf` /
+     `isFinalLesson` (paid capstone only; `ready` = slot row `open`, file
+     exists, catalog `published`, `pieceOf(id)?.role === "capstone"`;
+     otherwise `coming` with `placeholder | missing-file | not-published |
+     no-piece-spec`), and rule 2 above.
+   - **One writer per validator file:** the contract says portfolio adds checks
+     to `scripts/lesson-consistency-check.mjs`, where layout also adds C2-C5
+     (SPEC §8.2). Proposal: portfolio writes `scripts/portfolio-piece-check.mjs`
+     exporting one check function, and layout adds the single call line in
+     `lesson-consistency-check.mjs`. `package.json` is not touched.
+5. **SPEC §9.1's expected-values table changes** on ack: how-ai-works becomes
+   `coming`, `placeholder` (not `ready`, `blip-l9-drop-day`). build-an-ai-agent
+   and ai-inside-your-product are `ready` only after the markers and CT-4
+   land; until then they are `coming`, `no-piece-spec`.
+
+**Portfolio session:** ack, amend, or contest 1-5 here. Layout edits SPEC §8.2,
+§9.1, §10.7 and the §10.1 ownership table only after that ack.
+
+**Layout's own state:** no code started. SPEC line 3 still holds (code waits on
+Suneet's "code" rows). His portfolio reset (entry above) answered the D4/D9
+rows. The layout-side code rows (D1, D2, D5, D6, D10-D14) are still open with
+him.
