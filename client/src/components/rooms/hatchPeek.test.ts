@@ -11,7 +11,7 @@ import { rasterize, vary } from "../../lib/trainer/raster";
 import { packPixels } from "../../lib/trainer/pack64";
 import { emptyHatchLedger, type HatchLedger } from "../../lib/hatch/types";
 import { resolveHatchWorld } from "../../lib/hatch/fold";
-import { addHatchCard, editHatchCard, teachHatch, reserveHatchTestSet, recordHatchRun } from "../../lib/hatch/ledger";
+import { addHatchCard, editHatchCard, teachHatch, reserveHatchTestSet, recordHatchRun, recordHatchLab } from "../../lib/hatch/ledger";
 import { runOnTestSet, judgeItem } from "../../lib/hatch/model";
 import { HatchPeek } from "./HatchPeek.tsx";
 
@@ -79,4 +79,18 @@ test("never blank: no ledger, or an empty one, says so in words", () => {
     const t = text(renderToStaticMarkup(createElement(HatchPeek, { extra: extra, taskId: null })));
     assert.match(t, /No drawings or runs in this lesson yet/);
   }
+});
+
+test("a solved prepared board (L2 'Sort the Queue') shows the child's answers and wrong tries", () => {
+  // the exact shape a staging child's board saved, written by Hatch's own reducer
+  const r = recordHatchLab(emptyHatchLedger("blip-l2-feed-it"), { taskId: "lab-queue", kind: "mixed-queue", data: { choices: { "queue2-donut": "donut", "queue2-robot": "robot", "queue2-rocket": "rocket", "queue2-unclear": "aside" }, wrongTries: 1 } });
+  assert.ok(r.ok);
+  if (!r.ok) return;
+  const ledger = JSON.parse(JSON.stringify(r.ledger));
+  const t = text(renderToStaticMarkup(createElement(HatchPeek, { extra: { hatch: ledger }, taskId: "lab-queue" })));
+  assert.match(t, /Board work on this step · Mixed queue/);
+  assert.match(t, /rocket → rocket/);
+  assert.match(t, /unclear → set aside/);
+  assert.match(t, /1 wrong try before getting it/);
+  assert.doesNotMatch(t, /No drawings or runs/);
 });
