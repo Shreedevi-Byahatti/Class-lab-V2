@@ -120,6 +120,10 @@ function FamilyPage({ code }: { code: string }) {
   const [msg, setMsg] = useState<string | null>(null);
   const load = useCallback(() => api.getFamily(code).then((v) => setView(v ?? "bad")), [code]);
   useEffect(() => void load(), [load]);
+  // D2: the parent sees the wall in the child's look, like the public does.
+  useEffect(() => {
+    if (view && view !== "bad") document.documentElement.setAttribute("data-theme", view.theme ?? "light");
+  }, [view]);
   if (view === null) return <Shell><p className="pf-piece-sub">Loading…</p></Shell>;
   if (view === "bad") return <Nothing />;
   const link = view.linkId ? `${location.origin}/public-wall.html?l=${view.linkId}` : null;
@@ -146,6 +150,9 @@ function FamilyPage({ code }: { code: string }) {
             <span className="pf-state pf-state-amber">Waiting for you</span>
           </div>
           <p className="pf-state-detail">{view.childFirstName}'s teacher checked this. Can it go on the wall?</p>
+          {a.replacesLive && (
+            <p className="pf-live-line">This is a new version. It replaces the one on the wall now.</p>
+          )}
           <p className="pf-caption">{a.version.caption}</p>
           {a.version.wallNote && (
             <div className="pf-teacher"><div className="pf-teacher-k">From the teacher</div><p className="pf-teacher-v">{a.version.wallNote}</p></div>
@@ -172,9 +179,7 @@ function FamilyPage({ code }: { code: string }) {
         <section className="pf-card">
           <h2 className="pf-piece-title">On the wall now</h2>
           <ul className="pf-skills">{view.published.map((p) => <li key={p.version.id}>{p.title}{p.hidden ? " (hidden by your child)" : ""}</li>)}</ul>
-          {link && (
-            <p className="pf-piece-sub">Share this link with family: <a href={link} target="_blank" rel="noreferrer">{link}</a></p>
-          )}
+          {link && <ShareLink link={link} />}
           <div className="pf-actions">
             <button type="button" className="sd-btn" onClick={async () => {
               if (!confirm("Take everything off the wall? Links you already shared will stop working.")) return;
@@ -186,6 +191,24 @@ function FamilyPage({ code }: { code: string }) {
         </section>
       )}
     </Shell>
+  );
+}
+
+/** The family share link: a read-only field and a Copy button, like the
+ *  teacher's Walls tab (QA2-10). */
+function ShareLink({ link }: { link: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <div className="pf-share-link">
+      <label className="pf-teacher-k" htmlFor="pf-family-link">Share this link with family</label>
+      <span className="pf-linkbox">
+        <input id="pf-family-link" readOnly className="chat-input pf-link-input" value={link} onFocus={(e) => e.currentTarget.select()} />
+        <button type="button" className="sd-btn" onClick={async () => {
+          try { await navigator.clipboard.writeText(link); setCopied(true); } catch { /* the field is selectable */ }
+        }}>{copied ? "Copied" : "Copy"}</button>
+        <a className="sd-btn" href={link} target="_blank" rel="noreferrer">Open</a>
+      </span>
+    </div>
   );
 }
 

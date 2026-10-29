@@ -13,6 +13,8 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
   const [me, setMe] = useState<SettingsMe | null>(null);
 
   useEffect(() => {
+    // A child has no teacher account: the call can only 401 (QA2-01).
+    if (isStudentSession()) return;
     apiGetMe().then(setMe).catch(() => { /* identity card is optional */ });
   }, []);
 
@@ -459,7 +461,10 @@ function ManageTeachersSection({ onClose }: { onClose: () => void }) {
   const navigate = useNavigate();
 
   useEffect(() => {
-    apiWhoami().then((w) => { if (w.allowed && w.me.canManageInvites) setCanManage(true); });
+    if (isStudentSession()) return;
+    apiWhoami()
+      .then((w) => { if (w.allowed && w.me.canManageInvites) setCanManage(true); })
+      .catch(() => { /* no section: whoami throws on 401/5xx */ });
   }, []);
 
   if (!canManage) return null;

@@ -143,7 +143,7 @@ export function ModulePage() {
             <h1>{manifest.title}</h1>
             {ships && <p className="mp-hero-desc">{ships}</p>}
             <div className="mp-meta">
-              <span>{plural(view.counts.total, "lesson")}</span>
+              <span>{lessonCountLabel(view)}</span>
               {audience === "teacher" && <span>One class each</span>}
               <span>Grades {band}</span>
               {classes && <span>{classes}</span>}
@@ -156,7 +156,7 @@ export function ModulePage() {
           <section className="mp-panel mp-list" aria-label="Lessons in this module">
             <div className="mp-panel-h">
               <h2>Lessons in this module</h2>
-              <span className="n">{plural(view.lessons.length, "lesson")}</span>
+              <span className="n">{lessonCountLabel(view)}</span>
             </div>
             <div className="mp-rows">
               {view.lessons.map((l) => (
@@ -182,6 +182,18 @@ export function ModulePage() {
 // ── pieces ────────────────────────────────────────────────────────────────
 
 const plural = (n: number, word: string): string => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+/** One lesson count for the whole page (QA2-11): the counted lessons (the
+ *  same denominator as /home), plus the rows that are not counted yet, named.
+ *  How AI Works: "9 lessons + final project". */
+function lessonCountLabel(view: ModuleView): string {
+  const extra = view.lessons.length - view.counts.total;
+  const base = plural(view.counts.total, "lesson");
+  if (extra <= 0) return base;
+  const last = view.lessons[view.lessons.length - 1];
+  if (extra === 1 && last?.isProjectSlot) return `${base} + final project`;
+  return `${base} + ${extra} coming`;
+}
 
 /** Lesson or module art; no art is a curriculum-tinted block, never a grey box. */
 function Art({ className, src }: { className: string; src: string | null }) {

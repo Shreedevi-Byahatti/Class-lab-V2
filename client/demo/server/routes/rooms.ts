@@ -68,6 +68,7 @@ export function registerRooms(r: Router): void {
           createdAt: room.created_at,
           type: apiType(room),
           completedLessons: room.unlocked_projects.length,
+          unlockedProjects: room.unlocked_projects.map(canonical),
           students: ctx.db.students
             // the real select embeds students without a deleted_at filter
             .filter((s) => s.class_id === room.id)

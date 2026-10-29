@@ -246,8 +246,12 @@ function ClassroomCard({ room, pill }: { room: RoomRow; pill?: React.ReactNode }
   // [PR-0] SPEC §3.7: the module is the paid module of the room's active
   // lesson (never a hard-coded Coding Fundamentals), and the count is how many
   // lessons the teacher opened, with no denominator.
+  // A room whose opened lessons come from more than one module (a mixed 1:1
+  // room) is labelled "Mixed lessons", not the active lesson's module (QA2-06).
   const moduleId = paidModuleOf(room.projectId);
-  const moduleTitle = moduleId ? (getModule(moduleId)?.title ?? null) : null;
+  const moduleIds = new Set((room.unlockedProjects ?? []).map((p) => paidModuleOf(p) ?? `none:${p}`));
+  const mixed = moduleIds.size > 1;
+  const moduleTitle = mixed ? "Mixed lessons" : moduleId ? (getModule(moduleId)?.title ?? null) : null;
   const opened = room.completedLessons ?? 0;
   const n = room.students.length;
   return (

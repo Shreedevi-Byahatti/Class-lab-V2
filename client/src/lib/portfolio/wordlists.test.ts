@@ -20,3 +20,12 @@ test("rollWallNames gives distinct names", () => {
   assert.equal(new Set(names).size, 3);
   assert.equal(rollWallNames(5).length, 5);
 });
+
+test("one set never repeats a word (QA2-18)", () => {
+  for (let k = 0; k < 500; k++) {
+    const names = rollWallNames(3);
+    assert.equal(names.length, 3);
+    const words = names.flatMap((x) => x.split(" "));
+    assert.equal(new Set(words).size, words.length, names.join(", "));
+  }
+});

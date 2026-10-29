@@ -36,7 +36,10 @@ window.addEventListener("vite:preloadError", (event) => {
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    <BrowserRouter>
+    {/* Opt in to the two React Router v7 behaviours now, which also silences
+     *  their warning on every page load (QA2-19). Every app link is absolute,
+     *  so v7_relativeSplatPath changes no resolved URL. */}
+    <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <App />
     </BrowserRouter>
   </React.StrictMode>,

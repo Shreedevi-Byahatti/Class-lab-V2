@@ -48,7 +48,7 @@ const saved = <T>(ctx: Ctx, v: T) => {
 // Lesson files and the concept registry, read from the app's data folder (the
 // store's dataDir: this file runs inside the bundled Vite config, so
 // import.meta.url does not point at the source tree).
-type LessonFile = LessonForFreeze & { outcomes?: { skills?: string[] } };
+type LessonFile = LessonForFreeze & { outcomes?: { skills?: string[]; concepts?: string[] } };
 const lessonCache = new Map<string, LessonFile>();
 const lessonFile = (ctx: Ctx, id: string): LessonFile => {
   let l = lessonCache.get(id);
@@ -321,7 +321,9 @@ export function registerPortfolio(r: Router): void {
     const s = id ? ctx.db.students.find((x) => x.id === id && !x.deleted_at) : null;
     return s ? { id: s.id, classId: s.class_id, name: s.name, grade: s.grade ?? null } : null;
   };
-  const skillsOf = (ctx: Ctx) => (projectId: string) => lessonFile(ctx, projectId).outcomes?.skills?.slice(0, 4) ?? [];
+  // "What <child> practised": the lesson's concepts, not its outcome checklist
+  // ("Collect a report a week later" is a plan, not a skill shown; QA2-09).
+  const skillsOf = (ctx: Ctx) => (projectId: string) => lessonFile(ctx, projectId).outcomes?.concepts?.slice(0, 6) ?? [];
 
   r.get("/api/family/portfolio", (ctx) => {
     const s = parentStudent(ctx);

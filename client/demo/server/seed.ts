@@ -187,7 +187,17 @@ export const ROOM_SPECS: RoomSpec[] = [
     createdDaysAgo: 40,
     students: [
       { n: 51, name: "Meera", grade: 7, tail: "meera-play-link", lastSeenMinsAgo: 30, lessons: {
+        // L1-L9 finished too, so /home reads as a child at the end of the
+        // module rather than "start Lesson 2" (QA2-08).
         "agent-l1-full-command": { done: true, mins: 40, daysAgo: 35 },
+        "agent-l2-structure": { done: true, mins: 38, daysAgo: 31 },
+        "agent-l3-prompt-is-code": { done: true, mins: 41, daysAgo: 27 },
+        "agent-l4-give-it-hands": { done: true, mins: 39, daysAgo: 23 },
+        "agent-l5-wrong-tool": { done: true, mins: 42, daysAgo: 19 },
+        "agent-l6-chaining": { done: true, mins: 37, daysAgo: 15 },
+        "agent-l7-guardrails": { done: true, mins: 40, daysAgo: 11 },
+        "agent-l8-real-task": { done: true, mins: 43, daysAgo: 7 },
+        "agent-l9-build": { done: true, mins: 45, daysAgo: 3 },
         "agent-l10-handover": { done: true, mins: 44, daysAgo: 0 },
       } },
     ],

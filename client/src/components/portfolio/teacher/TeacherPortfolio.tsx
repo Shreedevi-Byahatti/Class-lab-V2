@@ -11,6 +11,7 @@ import "@/styles/studio-tokens.css";
 import "@/styles/studio-kit.css";
 import "../portfolio.css";
 import { PieceView } from "../PieceView";
+import { Modal } from "@/components/shared/Modal";
 import { WallView } from "../WallView";
 import { projectSheetForPublic } from "@/lib/portfolio/freeze";
 import {
@@ -198,6 +199,13 @@ function WorkToCheck({ roomId, queue, roster, onDone }: { roomId: string; queue:
 
 function Walls({ roomId, walls, onChange }: { roomId: string; walls: RoomWallRow[]; onChange(): void }) {
   const [links, setLinks] = useState<Record<string, string>>({});
+  // The app's own modal, not window.confirm (QA2-16).
+  const [ask, setAsk] = useState<{ title: string; body: string; yes: string; run: () => Promise<void> } | null>(null);
+  const mintParent = async (studentId: string) => {
+    const { code } = await makeParentLink(roomId, studentId);
+    setLinks((l) => ({ ...l, [studentId]: parentLinkUrl(code) }));
+    onChange();
+  };
   return (
     <div className="pf-card">
       <table className="pf-table">
@@ -219,19 +227,23 @@ function Walls({ roomId, walls, onChange }: { roomId: string; walls: RoomWallRow
                     <button type="button" className="pf-toggle" onClick={() => navigator.clipboard?.writeText(links[w.studentId])}>Copy</button>
                   </span>
                 ) : (
-                  <button type="button" className="pf-toggle" onClick={async () => {
-                    if (w.hasParentLink && !confirm("Make a new parent link? The old one stops working.")) return;
-                    const { code } = await makeParentLink(roomId, w.studentId);
-                    setLinks((l) => ({ ...l, [w.studentId]: parentLinkUrl(code) }));
-                    onChange();
+                  <button type="button" className="pf-toggle" onClick={() => {
+                    if (!w.hasParentLink) return void mintParent(w.studentId);
+                    setAsk({
+                      title: "Make a new parent link?",
+                      body: `The link you gave ${w.studentName}'s grown-up stops working. Send them the new one.`,
+                      yes: "Make a new link",
+                      run: () => mintParent(w.studentId),
+                    });
                   }}>{w.hasParentLink ? "Make a new one" : "Make parent link"}</button>
                 )}
                 {w.published > 0 && (
-                  <button type="button" className="pf-toggle" onClick={async () => {
-                    if (!confirm("Make a new public link? The old one stops working.")) return;
-                    await newPublicLink(roomId, w.studentId);
-                    onChange();
-                  }}>New public link</button>
+                  <button type="button" className="pf-toggle" onClick={() => setAsk({
+                    title: "Make a new public link?",
+                    body: `Links to ${w.studentName}'s wall that were already shared stop working.`,
+                    yes: "Make a new link",
+                    run: async () => { await newPublicLink(roomId, w.studentId); onChange(); },
+                  })}>New public link</button>
                 )}
                 {w.openReports.map((r) => (
                   <span key={r.id} className="pf-report">
@@ -245,7 +257,22 @@ function Walls({ roomId, walls, onChange }: { roomId: string; walls: RoomWallRow
           ))}
         </tbody>
       </table>
-      <p className="pf-piece-sub">The parent link opens {"the child's"} wall for a grown-up at home, who approves each piece before anyone else can see it. The code after # never reaches a server log.</p>
+      <p className="pf-piece-sub">The parent link opens {"the child's"} wall for a grown-up at home, who approves each piece before anyone else can see it. Only people you give this link to can approve.</p>
+      {ask && (
+        <Modal
+          title={ask.title}
+          size="sm"
+          onClose={() => setAsk(null)}
+          footer={
+            <>
+              <button type="button" className="pf-toggle" onClick={() => setAsk(null)}>Cancel</button>
+              <button type="button" className="sd-btn primary" onClick={async () => { const a = ask; setAsk(null); await a.run(); }}>{ask.yes}</button>
+            </>
+          }
+        >
+          <p>{ask.body}</p>
+        </Modal>
+      )}
     </div>
   );
 }

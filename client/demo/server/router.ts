@@ -28,6 +28,10 @@ export type Ctx = {
   headers: Record<string, string | string[] | undefined>;
   /** X-Student-Token header, if any. */
   token: string | null;
+  /** The request came from a page on the child address (127.0.0.1), judged by
+   *  its Origin or Referer. A child's browser has no teacher login in prod, so
+   *  teacher routes refuse it here too. Node scripts send neither header. */
+  fromChildPage: boolean;
   store: DemoStore;
   db: DemoState;
   log: (msg: string) => void;
@@ -130,9 +134,12 @@ export function asStudent(ctx: Ctx, fn: (s: StudentCtx) => Reply | Promise<Reply
 
 /** requireAuth for teacher routes. The client's DEV auth bypass sends no JWT,
  *  so in the demo every caller WITHOUT a play token is the demo teacher. A
- *  play-token caller has no JWT either, and the real requireAuth refuses it. */
+ *  play-token caller has no JWT either, and the real requireAuth refuses it.
+ *  So does a page on the child address: in prod a child's browser has no
+ *  teacher session, so e.g. /api/settings/me 401s and Settings shows no
+ *  account card (it used to show the teacher's email to the child). */
 export function asTeacher(ctx: Ctx, fn: (teacherId: string) => Reply | Promise<Reply>): Reply | Promise<Reply> {
-  if (ctx.token) return err(401, "missing or invalid auth token");
+  if (ctx.token || ctx.fromChildPage) return err(401, "missing or invalid auth token");
   return fn(ctx.db.teacher.id);
 }
 

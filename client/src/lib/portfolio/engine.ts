@@ -110,7 +110,13 @@ export function setWall(st: PortfolioState, s: StudentInfo, patch: { wallName?: 
     if (taken) throw new PortfolioError("name_taken_in_class", "Someone in your class just took that one.");
     w.wallName = patch.wallName;
   }
-  if (patch.look !== undefined) w.look = patch.look;
+  if (patch.look !== undefined) {
+    const l = patch.look as Partial<WallLook> | null;
+    const okTheme = l && (l.theme === "light" || l.theme === "dark" || l.theme === "vibe");
+    const okAvatar = l && (l.avatarId === null || (Number.isInteger(l.avatarId) && l.avatarId! >= 0 && l.avatarId! <= 8));
+    if (!okTheme || !okAvatar) throw new PortfolioError("bad_look", "That look didn't save.");
+    w.look = { theme: l!.theme!, avatarId: l!.avatarId ?? null };
+  }
   return w;
 }
 
@@ -387,13 +393,13 @@ export function familyView(
   const w = st.walls[s.id];
   const awaiting = ps
     .filter((p) => p.pendingVersionId && st.versions[p.pendingVersionId].status === "teacher_approved")
-    .map((p) => ({ version: strip(st.versions[p.pendingVersionId!]), title: p.title, skills: skillsOf(p.projectId) }));
+    .map((p) => ({ version: strip(st.versions[p.pendingVersionId!]), title: p.title, skills: skillsOf(p.projectId), replacesLive: !!p.liveVersionId }));
   const published = ps
     .filter((p) => p.liveVersionId)
     .map((p) => ({ version: strip(st.versions[p.liveVersionId!]), title: p.title, hidden: p.hidden }));
   const anyPublic = ps.some((p) => isPublic(st, p, roomActive));
   return {
-    childFirstName: firstName(s.name), wallName: w?.wallName ?? null, awaiting, published,
+    childFirstName: firstName(s.name), wallName: w?.wallName ?? null, theme: w?.look?.theme ?? null, awaiting, published,
     linkId: anyPublic && w ? (w.linkId as WallLinkId) : null,
   };
 }

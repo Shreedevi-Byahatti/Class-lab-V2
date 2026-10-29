@@ -207,3 +207,18 @@ test("roomWalls counts per child", () => {
   const rows = E.roomWalls(st, "c1", roster);
   assert.deepEqual(rows.map((r) => [r.studentId, r.published, r.awaitingParent, r.withTeacher]), [["s1", 1, 0, 0], ["s2", 0, 1, 0]]);
 });
+
+test("the wall's look follows the child and reaches the public and the parent (QA2-02, D2)", () => {
+  const { st, d } = ready();
+  E.setWall(st, aarav, { look: { theme: "dark", avatarId: 3 } }, d);
+  const v = E.send(st, aarav, offer, { caption: "I built a weather helper", frozen: sheet("Checks the weather"), frozenSha: "h1" }, d);
+  E.review(st, "c1", v.id, approve(v), { roster, teacherName: "Ms Rao" }, d);
+  assert.equal(E.familyView(st, aarav, () => [], true).theme, "dark");
+  E.parentApprove(st, "s1", v.id, "h1", d);
+  E.setWall(st, aarav, { look: { theme: "vibe", avatarId: 3 } }, d);
+  const wall = E.publicWall(st, st.walls.s1.linkId, active, project, () => 0);
+  assert.equal(wall?.theme, "vibe");
+  assert.equal(wall?.avatarId, 3);
+  assert.throws(() => E.setWall(st, aarav, { look: { theme: "neon" as never, avatarId: 3 } }, d), /look/);
+  assert.throws(() => E.setWall(st, aarav, { look: { theme: "dark", avatarId: 42 } }, d), /look/);
+});

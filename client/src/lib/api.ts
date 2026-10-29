@@ -754,6 +754,11 @@ export type RoomRow = {
   /** Classroom rooms: how many lessons the teacher has completed in this room
    *  (room-level progress, used to order the classroom list). */
   completedLessons?: number;
+  /** Classroom rooms: the lessons the teacher has opened. Optional: the local
+   *  demo sends it; the prod list does not yet (it selects unlocked_projects
+   *  but only returns its length). Used to label a room whose lessons span
+   *  more than one module. */
+  unlockedProjects?: string[];
 };
 
 export type RoomDetailStudent = {
