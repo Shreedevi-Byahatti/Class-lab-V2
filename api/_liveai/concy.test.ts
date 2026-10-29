@@ -106,3 +106,9 @@ test("audience: the student's own grade wins, then the lesson band, then a cauti
   assert.match(concyAudience(null, "weird").who, /aged 6 to 13/);
   for (const g of [0, 3, 6, 10]) assert.doesNotMatch(concyAudience(g).who, /upperclassman/);
 });
+
+test("K-2 Concy never writes typed code; 3-5 prefers blocks (staging test: a Grade 1 got Python)", () => {
+  assert.match(concyAudience(1).tone, /NEVER write Python, JavaScript or any code text/);
+  assert.match(concyAudience(4).tone, /describe blocks in words/);
+  assert.doesNotMatch(concyAudience(7).tone, /NEVER write/);
+});

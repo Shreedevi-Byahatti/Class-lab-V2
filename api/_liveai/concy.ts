@@ -174,9 +174,9 @@ export function concyAudience(grade: number | null | undefined, ageBand?: string
   const band = typeof grade === "number" ? bandForGrade(grade) : bandFromLabel(ageBand);
   switch (band) {
     case "k-2":
-      return { who: "a young child in kindergarten to grade 2 (about 5 to 8 years old)", tone: "Use very short sentences and everyday words. One idea at a time. No code jargon unless the lesson uses it." };
+      return { who: "a young child in kindergarten to grade 2 (about 5 to 8 years old)", tone: "Use very short sentences and everyday words. One idea at a time. These children build with blocks and drawings, not typed code: NEVER write Python, JavaScript or any code text. Describe the blocks or steps in words instead." };
     case "3-5":
-      return { who: "a child in grades 3 to 5 (about 8 to 11 years old)", tone: "Use short, plain sentences. Explain any coding word the first time you use it." };
+      return { who: "a child in grades 3 to 5 (about 8 to 11 years old)", tone: "Use short, plain sentences. Explain any coding word the first time you use it. Most of their lessons use blocks: describe blocks in words, and only show typed code if they ask for code or are writing code." };
     case "6-8":
       return { who: "a student in grades 6 to 8 (US middle school, about 11 to 14 years old)", tone: "Be friendly and direct. Short sentences. Explain new words briefly." };
     case "9-12":

@@ -9,7 +9,7 @@ import { canonicalProjectId } from "../_utils/projectAlias.js";
 import { buildBugReportRow, persistBugReport } from "../_utils/bugReport.js";
 import { generateImage, downloadAndStoreImage } from "../_generation/imageGenerator.js";
 import { expandImagePrompt } from "../_generation/aiAssist.js";
-import { SafetyUnavailable } from "../_liveai/safety.js";
+import { SafetyUnavailable, redactPersonal } from "../_liveai/safety.js";
 import { CONCY_LINES, CONCY_BUDGET_MS, CONCY_MODERATION_TIMEOUT_MS, concyAudience, concyChat, concySafety, concySafetyMode, screenReply, screenRequest, type Screened } from "../_liveai/concy.js";
 import { CONCY_TRACE_TYPE, newConcyTrace, finishConcyTrace, type ConcyTrace } from "../_liveai/trace.js";
 import { uploadToStorage, getPublicUrl, listStorageFolder, removeStorageObjects } from "../_utils/storage.js";
@@ -671,10 +671,12 @@ router.post("/ai/chat", requireStudent, async (req, res) => {
     // a child who sounded upset or said someone is hurting them SEES the
     // trusted-adult line first, whatever the model says (Buddy session review)
     const helpLine = screened.block && screened.block.category === "distress" ? screened.block.line : null;
-    // enforce mode sends only what passed; monitor mode sends what the child sent
+    // enforce mode sends only what passed; monitor mode sends what the child
+    // sent, except private details: the model sees "[phone]", never the number
+    // (the child still gets an answer; staging test 2026-10-29)
     const toModel = !monitor && !screened.block
       ? { messages: screened.messages, context: screened.context }
-      : { messages: body.messages, context: body.context };
+      : { messages: body.messages.map((m) => (m.role === "user" ? { ...m, content: redactPersonal(m.content) } : m)), context: body.context };
 
     // Credits: a charged chat message is paid for here, before the call.
     const charge = await chargeAi(req.student!, "ai-chat", body.credit, "Concy chat");
