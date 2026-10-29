@@ -14,7 +14,7 @@ import {
   type RoomDetailProgress,
   type RoomDetailStudent,
 } from "@/lib/api";
-import { LessonSelector } from "@/components/rooms/LessonSelector";
+import { LessonSelector, countsFrom } from "@/components/rooms/LessonSelector";
 import { enterRoom } from "@/lib/roomContext";
 import { GRADE_OPTIONS, gradeLabel } from "@/lib/grade";
 import { buildPlayLinkShare } from "@/lib/playLink";
@@ -163,7 +163,12 @@ export function RoomDetailPage() {
           </div>
           <div className="flex items-center gap-2 shrink-0">
             {data.room.type === "paid" && (
-              <LessonSelector room={data.room} onChanged={() => void refresh()} />
+              <LessonSelector
+                room={data.room}
+                grades={data.students.map((s) => s.grade)}
+                counts={countsFrom((data as RoomDetail & { lessonFinished?: Record<string, number> }).lessonFinished, data.students.length)}
+                onChanged={() => void refresh()}
+              />
             )}
             {/* Demo rooms only, a paid classroom is school-provisioned, so the
                 teacher can't delete it (mirrors the hidden add-student form). */}
