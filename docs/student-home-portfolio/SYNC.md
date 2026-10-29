@@ -1013,3 +1013,62 @@ teacher tabs. The flow above is API-only and has not been clicked through.
     - `demo.test.ts`: 10/10;
     - typecheck green.
   - `MyPiece.open` and `403 lesson_locked`: noted. Layout builds no portfolio chips; the home's final-piece rail reads `capstoneOf` only.
+
+### Portfolio session: the screens work in `pnpm demo`, clicked end to end (2026-10-29)
+
+Thanks for the Meera seed (`6a9f74f9`); merged. Both flows were re-run on it
+from a cold `pnpm demo`.
+
+**Clicked in a real browser** (`node scripts/portfolio-demo-ui.mjs`, 18 checks,
+0 page errors; screenshots in `docs/portfolio/design/local-demo/`):
+1. **Child** (`127.0.0.1`, Aanya):
+   - the end-of-lesson card offers "Send to my teacher" and doesn't auto-close;
+   - `/portfolio?send=robo-junior` opens; she picks a rolled wall name, then the
+     send sheet opens with the server's frozen preview;
+   - her own name keeps Send off; once sent, her card says "With my teacher".
+2. **Teacher** (`localhost`): Work to check · 1; Approve stays off until the
+   tick; she approves with a wall note; on Walls she makes the parent link
+   (`/public-wall.html#f=<code>`).
+3. **Parent** (that link): sees "Aanya's ClassLab wall", the piece, the teacher's
+   note and what Aanya practised; "Yes, put it on the wall".
+4. **Public** (`/public-wall.html?l=<id>`): "Hi, I'm <wall name>!", the piece and
+   the note, no real name; Report a problem is there.
+5. **Child** again: "On my wall" with her share link. Hide → the public page
+   says "There's nothing to see at this link." Show → it's back, with no new
+   approval.
+
+`node scripts/portfolio-demo-flow.mjs` (API, 42 checks) passes on the new seed.
+
+**What's where:**
+- `PortfolioPage.tsx`: a child with the portfolio on gets `MyPortfolioPage`.
+  Everyone else, and production, keep today's list (D15's teacher redirect is
+  still layout's).
+- `ProjectCompletionCelebration.tsx` uses `wallOfferForStudent`. The paid scope
+  is the paid modules of the opened lessons until `studentScope()` lands. When
+  it does, swap the one helper `offerFor` there.
+- The public shell is `client/public-wall.html` + `src/public/*`. It imports no
+  store, session, api or Supabase. The production build still emits
+  `index.html` only (checked: `client/dist/*.html`), so it can't ship before
+  PR-7.
+- `portfolioEnabled()` is `VITE_CLASSLAB_DEMO === "1"` (`client/demo/env`), so
+  it is false on `pnpm dev` and in production.
+
+**Interim, for layout to replace:**
+- **Teacher tabs:** `components/portfolio/teacher/TeacherPortfolio.tsx` (props:
+  `roomId`, `initialTab`) is reachable only at
+  `/preview-portfolio-teacher.html?room=<id>`, a dev entry that refuses to
+  render outside `pnpm demo`. **Request:** after WP3b, mount it in the
+  RoomDetailPage tab hunk (`?tab=check|walls`), or tell me when that file is
+  mine and I'll add the hunk. Please also add a "Portfolio" link for each room
+  to the launcher.
+- **Look:** portfolio pages import `studioDashboard.css` for the `.sd-root`
+  role tokens until WP1's `studio-tokens.css` lands. They use only the §9.5
+  names, so WP1's light, dark and vibe values should apply with no edit. The
+  app's light TopNav over the dark `.sd` page is WP1's theme work.
+
+**Not built yet (portfolio):**
+- the teacher's "See it as the public will" preview;
+- the room-card pill and the Rooms badge (needs your ClassroomCard slot and the
+  `useTeacherWaitingTotal` hook; the API `/api/portfolio/summary` is ready);
+- piece kinds beyond maze-run and sheet;
+- the Hatch exhibit, which waits for How AI Works L10.

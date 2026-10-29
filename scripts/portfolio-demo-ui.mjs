@@ -40,8 +40,11 @@ const page = async (label) => {
 console.log("Child: end-of-lesson card → portfolio → send");
 const kid = await page("child");
 await kid.goto(`${KID}/play/${aanya.token}`); await kid.waitForTimeout(2500);
-await kid.goto(`${KID}/projects/robo-junior`); await kid.waitForTimeout(5000);
-ok(await kid.getByRole("button", { name: "Send to my teacher" }).count() === 1, "the finished-lesson card offers Send to my teacher");
+await kid.goto(`${KID}/projects/robo-junior`);
+// Wait for the card itself: right after `pnpm demo` starts, Vite compiles the
+// lesson page on first load, which can take longer than a fixed sleep.
+const offered = await kid.getByRole("button", { name: "Send to my teacher" }).waitFor({ timeout: 30000 }).then(() => true, () => false);
+ok(offered, "the finished-lesson card offers Send to my teacher");
 await shot(kid, "child-completion-card");
 await kid.waitForTimeout(7000);
 ok(await kid.getByRole("button", { name: "Send to my teacher" }).count() === 1, "the card waits for her (no auto-close)");
