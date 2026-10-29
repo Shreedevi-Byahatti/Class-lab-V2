@@ -103,12 +103,16 @@ function PublicPage({ linkId, projectId }: { linkId: string; projectId: string |
     <Shell>
       <DemoTag wall>Local demo · pretend data · public page</DemoTag>
       <p className="pf-wall-line"><a href={`?l=${encodeURIComponent(linkId)}`}>← The whole wall</a></p>
-      <article className="pf-card">
+      {/* The design's piece page (screenshot 21): the piece first, then its
+          module, title, the child's line and the teacher's note. */}
+      <article className="pf-card pf-wcard">
+        <PieceView piece={wall.frozen} audience="public" showHeader={false} loadImage={async () => api.publicImageUrl(linkId, wall.projectId)} />
+        {wall.eyebrow && <div className="pf-eyebrow">{wall.eyebrow}</div>}
+        <h1 className="pf-wcard-title">{wall.title}</h1>
         <p className="pf-caption">{wall.caption}</p>
         {wall.wallNote && (
           <div className="pf-teacher"><div className="pf-teacher-k">From my teacher</div><p className="pf-teacher-v">{wall.wallNote}</p></div>
         )}
-        <PieceView piece={wall.frozen} audience="public" loadImage={async () => api.publicImageUrl(linkId, wall.projectId)} />
       </article>
       <div className="pf-foot"><Report linkId={linkId} projectId={wall.projectId} /></div>
     </Shell>

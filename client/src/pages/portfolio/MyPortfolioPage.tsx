@@ -12,11 +12,17 @@ import "@/styles/studio-kit.css";
 import "@/components/portfolio/portfolio.css";
 import { PieceView } from "@/components/portfolio/PieceView";
 import { SendPieceSheet } from "@/components/portfolio/SendPieceSheet";
-import { childFrozenImage, getMyPortfolio, previewPiece, sendPiece, setMyWall, setPieceHidden, PortfolioApiError } from "@/lib/portfolioApi";
+import { childFrozenImage, getMyPortfolio, previewPiece, sendPiece, setFavourite, setMyWall, setPieceHidden, PortfolioApiError } from "@/lib/portfolioApi";
 import { getStudentInfo } from "@/lib/studentSession";
 import { rollWallNames } from "@/lib/portfolio/wordlists";
 import { pieceOf } from "@/lib/portfolio/pieceData";
 import { getLesson, getModule } from "@/lib/catalog";
+import { moduleView, studentScope, type StudentScope } from "@/lib/modules";
+import { getModuleManifest } from "@/lib/moduleData";
+import { tileFor } from "@/lib/lessonArt";
+import { useStudentInfo } from "@/hooks/useStudentInfo";
+import { useStudentProgress, type LessonProgress } from "@/hooks/useStudentProgress";
+import { WallAvatar } from "@/components/portfolio/WallView";
 import { portfolioEnabled } from "@/lib/portfolio/enabled";
 import type { MyPiece, MyPortfolio } from "@/lib/portfolio/types";
 import { useStore } from "@/store";
@@ -77,7 +83,16 @@ export function MyPortfolioPage() {
   const [sending, setSending] = useState<{ piece: MyPiece; mode: "first" | "again" | "update" } | null>(null);
   const [names, setNames] = useState<string[]>(() => rollWallNames(3));
   const [nameError, setNameError] = useState<string | null>(null);
+  const [rolling, setRolling] = useState(false);
+  const [celebrateDone, setCelebrateDone] = useState(0);
   const me = getStudentInfo();
+  const { session } = useStudentInfo();
+  const progress = useStudentProgress();
+  // The same scope as /home (layout's helpers; additive-only contract, SYNC).
+  const scope = useMemo(
+    () => (session?.type === "paid" ? studentScope({ grade: session.grade, activeProjectId: session.projectId, unlocked: session.unlocked }) : null),
+    [session],
+  );
   const location = useLocation();
   const theme = useStore((st) => st.profile.theme);
   const avatarId = useStore((st) => st.profile.avatarId);
@@ -116,11 +131,19 @@ export function MyPortfolioPage() {
     setData(await setPieceHidden(p.projectId, h));
   }
 
-  const cards = useMemo(
-    () => (data?.pieces ?? []).map((p) => ({ p, s: stateOf(p, (mode) => setSending({ piece: p, mode }), (h) => void hide(p, h)) })),
+  const cardOf = useMemo(
+    () => new Map((data?.pieces ?? []).map((p) => [p.projectId, stateOf(p, (mode) => setSending({ piece: p, mode }), (h) => void hide(p, h))])),
     [data],
   );
-  const firstPrimary = cards.findIndex((c) => c.s.primary);
+  const rowsForPrimary = data ? wallRows(data, scope, progress.of, me?.type === "paid") : [];
+  const firstPrimaryRow = rowsForPrimary.findIndex((r) => r.piece && cardOf.get(r.piece.projectId)?.primary);
+  // "It's on your wall!" once per version that went live (SPEC §3.3 banner key).
+  const celebrate = useMemo(
+    () => (data?.pieces ?? []).find((p) => p.live && !p.hidden && !wasSeen(me?.id, p.live.id)) ?? null,
+    // celebrateDone re-reads the seen keys after a close
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [data, celebrateDone],
+  );
 
   if (failed) {
     return (
@@ -134,27 +157,41 @@ export function MyPortfolioPage() {
 
   const publicUrl = data.linkId ? `${window.location.origin}/public-wall.html?l=${data.linkId}` : null;
 
+  const paid = me?.type === "paid";
+  const rows = wallRows(data, scope, progress.of, paid);
+
   return (
     <div className="sd-root">
       <div className="pf-wrap pf-page">
         <span className="pf-demo-tag">Local demo · nothing leaves this computer</span>
-        <header className="pf-page-h">
-          <h1 className="pf-wall-name">My portfolio</h1>
-          <p className="pf-wall-line">
-            {data.wallName ? <>Your wall name is <strong>{data.wallName}</strong>. Your real name is never on your wall.</> : "Pick a wall name. Your real name is never on your wall."}
-          </p>
+        <header className="pf-wall-h">
+          <WallAvatar avatarId={avatarId ?? null} wallName={data.wallName ?? me?.name ?? "?"} />
+          <div>
+            <h1 className="pf-wall-name">My wall</h1>
+            <p className="pf-wall-line">
+              {paid ? "One final piece for each module. My teacher checks it first." : "My project goes here. My teacher checks it first."}
+            </p>
+          </div>
         </header>
 
-        {!data.wallName && (
+        {(!data.wallName || rolling) ? (
           <section className="pf-card" aria-labelledby="pf-pick">
-            <h2 id="pf-pick" className="pf-piece-title">Pick your wall name</h2>
+            <h2 id="pf-pick" className="pf-piece-title">{data.wallName ? "Roll a new wall name" : "Pick your wall name"}</h2>
+            <p className="pf-piece-sub">Your real name is never on your wall.{data.wallName ? " Your wall's link stays the same." : ""}</p>
             <div className="pf-starters">
               {names.map((n) => (
-                <button key={n} type="button" className="sd-btn" onClick={() => pickName(n)}>{n}</button>
+                <button key={n} type="button" className="sd-btn" onClick={() => void pickName(n).then(() => setRolling(false))}>{n}</button>
               ))}
               <button type="button" className="pf-toggle" onClick={() => setNames(rollWallNames(3))}>Show me others</button>
+              {data.wallName && <button type="button" className="pf-toggle" onClick={() => setRolling(false)}>Keep {data.wallName}</button>}
             </div>
             {nameError && <p role="alert" className="pf-piece-sub">{nameError}</p>}
+          </section>
+        ) : (
+          <section className="pf-card pf-name-row">
+            <span className="pf-sheet-k">My wall name</span>
+            <strong className="pf-name-v">{data.wallName}</strong>
+            <button type="button" className="pf-toggle" onClick={() => { setNames(rollWallNames(3)); setRolling(true); }}>Roll a new one</button>
           </section>
         )}
 
@@ -169,60 +206,105 @@ export function MyPortfolioPage() {
         )}
 
         {!data.pieces.some((p) => p.live || p.pending) && (
-          <WallIntro pieces={data.pieces} paid={getStudentInfo()?.type === "paid"} />
+          <WallIntro pieces={data.pieces} paid={paid} />
         )}
 
-        {cards.map(({ p, s }, i) => {
-          const shown = p.pending ?? p.live;
+        {rows.map((row, i) => {
+          const p = row.piece;
+          const s = p ? cardOf.get(p.projectId)! : null;
+          const shown = p ? (p.pending ?? p.live) : null;
+          const fav = !!p && data.favourite === p.projectId;
+          const canFav = !!p?.live && !p.hidden;
+          const art = p ? getLesson(p.projectId)?.thumbnail ?? null : null;
           return (
-            <article className={`pf-card pf-tone-${s.tone}`} key={p.projectId} id={p.projectId}>
-              <div className="pf-piece-h">
-                <div>
-                  <h2 className="pf-piece-title">{p.title}</h2>
-                  {shown && <span className="pf-piece-sub">{shown.frozen.lessonTitle}</span>}
-                </div>
-                <span className={`pf-state pf-state-${s.tone}`}>{s.label}</span>
+            <article className={`pf-card pf-mcard${s ? ` pf-tone-${s.tone}` : ""}`} key={row.key} id={p?.projectId}>
+              <div className={`pf-mcard-pic${shown ? "" : " is-empty"}`}>
+                {shown ? (
+                  <PieceView piece={shown.frozen} audience="child" variant="hero" loadImage={childFrozenImage} />
+                ) : art && p?.open ? (
+                  <img className="pf-cover" src={tileFor(art)} alt="" />
+                ) : (
+                  <div className="pf-mcard-slot" aria-hidden>
+                    <svg viewBox="0 0 24 24" width="28" height="28"><rect x="5" y="10" width="14" height="10" rx="2" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" strokeWidth="2" /></svg>
+                  </div>
+                )}
               </div>
-              {s.detail && <p className="pf-state-detail">{s.detail}</p>}
-              {p.pending && p.live && (
-                <p className="pf-live-line">
-                  <strong>{p.hidden ? "Hidden from your wall now:" : "On your wall now:"}</strong> {p.live.caption}
-                </p>
-              )}
-              {/* DEMO FIXTURE: the Grades 6-8 capstones don't save their card yet
-                  (CT-4), so pnpm demo seeds a sample one (QA3-08). */}
-              {portfolioEnabled() && p.open && p.role === "capstone" && <span className="pf-demo-tag">Demo fixture · sample card lines, the lesson doesn't save them yet</span>}
-              {shown && (
-                <>
-                  <p className="pf-caption">{shown.caption}</p>
-                  {shown.wallNote && (
-                    <div className="pf-teacher">
-                      <div className="pf-teacher-k">From my teacher</div>
-                      <p className="pf-teacher-v">{shown.wallNote}</p>
-                    </div>
-                  )}
-                  <PieceView piece={shown.frozen} audience="child" showHeader={false} loadImage={childFrozenImage} />
-                </>
-              )}
-              {(s.primary || s.secondary?.length) && (
-                <div className="pf-actions">
-                  {s.secondary?.map((a) =>
-                    a.to ? <Link key={a.label} className="sd-btn" to={a.to}>{a.label}</Link>
-                      : <button key={a.label} type="button" className="sd-btn" onClick={a.run}>{a.label}</button>,
-                  )}
-                  {s.primary && (s.primary.to ? (
-                    <Link className={`sd-btn ${i === firstPrimary ? "primary" : ""}`} to={s.primary.to}>{s.primary.label}</Link>
-                  ) : (
-                    <button type="button" className={`sd-btn ${i === firstPrimary ? "primary" : ""}`} disabled={!data.wallName} onClick={s.primary.run}>
-                      {s.primary.label}
-                    </button>
-                  ))}
+              <div className="pf-mcard-body">
+                <div className="pf-mcard-top">
+                  <span className="pf-eyebrow">{row.title}</span>
+                  {row.counts && <span className="pf-mcard-count">{row.counts.done} of {row.counts.total} {row.counts.unit} done</span>}
                 </div>
-              )}
+                {row.counts && (
+                  <div className="pf-bar" role="progressbar" aria-label={`${row.counts.done} of ${row.counts.total} ${row.counts.unit} done`}
+                    aria-valuemin={0} aria-valuemax={row.counts.total} aria-valuenow={row.counts.done}>
+                    <span style={{ width: `${row.counts.total ? (100 * row.counts.done) / row.counts.total : 0}%` }} />
+                  </div>
+                )}
+                <h2 className="pf-piece-title">{p ? p.title : "Final project"}</h2>
+                {s ? <span className={`pf-state pf-state-${s.tone}`}>{s.label}</span> : <span className="pf-state pf-state-grey">Coming soon</span>}
+                {!p && <p className="pf-state-detail">This module's final project is on its way. It shows up here when it's ready.</p>}
+                {s?.detail && <p className="pf-state-detail">{s.detail}</p>}
+                {p?.pending && p.live && (
+                  <p className="pf-live-line">
+                    <strong>{p.hidden ? "Hidden from your wall now:" : "On your wall now:"}</strong> {p.live.caption}
+                  </p>
+                )}
+                {/* DEMO FIXTURE: the Grades 6-8 capstones don't save their card yet
+                    (CT-4), so pnpm demo seeds a sample one (QA3-08). */}
+                {portfolioEnabled() && p?.open && p.role === "capstone" && <span className="pf-demo-tag">Demo fixture · sample card lines, the lesson doesn't save them yet</span>}
+                {shown && (
+                  <>
+                    <p className="pf-caption">{shown.caption}</p>
+                    {shown.wallNote && (
+                      <div className="pf-teacher">
+                        <div className="pf-teacher-k">From my teacher</div>
+                        <p className="pf-teacher-v">{shown.wallNote}</p>
+                      </div>
+                    )}
+                  </>
+                )}
+                {(s?.primary || s?.secondary?.length || canFav) && (
+                  <div className="pf-actions pf-mcard-actions">
+                    {canFav && (
+                      <button type="button" className={`sd-btn pf-fav${fav ? " is-on" : ""}`} aria-pressed={fav}
+                        onClick={() => void setFavourite(fav ? null : p!.projectId).then(setData)}>
+                        {fav ? "★ My favourite" : "☆ Make it my favourite"}
+                      </button>
+                    )}
+                    {s?.secondary?.map((a) =>
+                      a.to ? <Link key={a.label} className="sd-btn" to={a.to}>{a.label}</Link>
+                        : <button key={a.label} type="button" className="sd-btn" onClick={a.run}>{a.label}</button>,
+                    )}
+                    {s?.primary && (s.primary.to ? (
+                      <Link className={`sd-btn ${i === firstPrimaryRow ? "primary" : ""}`} to={s.primary.to}>{s.primary.label}</Link>
+                    ) : (
+                      <button type="button" className={`sd-btn ${i === firstPrimaryRow ? "primary" : ""}`} disabled={!data.wallName} onClick={s.primary.run}>
+                        {s.primary.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                {shown && (
+                  <details className="pf-more">
+                    <summary>See all of it</summary>
+                    <PieceView piece={shown.frozen} audience="child" showHeader={false} loadImage={childFrozenImage} />
+                  </details>
+                )}
+              </div>
             </article>
           );
         })}
       </div>
+
+      {celebrate && (
+        <OnYourWall
+          piece={celebrate}
+          onClose={() => {
+            markSeen(me?.id, celebrate.live!.id);
+            setCelebrateDone((d) => d + 1);
+          }}
+        />
+      )}
 
       {sending && (
         <SendPieceSheet
@@ -279,5 +361,75 @@ function WallIntro({ pieces, paid }: { pieces: MyPiece[]; paid: boolean }) {
       </ol>
       <p className="pf-state-detail">{firstLine}</p>
     </section>
+  );
+}
+
+// ── Module rows (the design's one card per module, screenshot 14) ──────────
+
+type WallRow = {
+  key: string;
+  /** The eyebrow: the module's title, or a demo's lesson title. */
+  title: string;
+  counts: { done: number; total: number; unit: "lessons" | "steps" } | null;
+  piece: MyPiece | null;
+};
+
+/** One row per module in the child's scope (the same list as /home), each
+ *  with its final piece or an empty slot; a demo child gets one row per demo
+ *  piece, counted in steps. The only place the wall reads layout's helpers. */
+function wallRows(data: MyPortfolio, scope: StudentScope | null, of: (projectId: string) => LessonProgress, paid: boolean): WallRow[] {
+  const rows: WallRow[] = [];
+  const used = new Set<string>();
+  if (paid && scope) {
+    for (const id of scope.modules) {
+      const manifest = getModuleManifest(id);
+      const counts = manifest ? moduleView(manifest, { audience: "student", scope, progress: of }).counts : null;
+      const piece = data.pieces.find((p) => p.moduleId === id && p.role === "capstone") ?? null;
+      if (piece) used.add(piece.projectId);
+      rows.push({ key: id, title: getModule(id)?.title ?? manifest?.title ?? id, counts: counts ? { ...counts, unit: "lessons" } : null, piece });
+    }
+  }
+  for (const p of data.pieces) {
+    if (used.has(p.projectId)) continue;
+    const lp = of(p.projectId);
+    rows.push({
+      key: p.projectId,
+      title: p.role === "capstone" ? (getModule(p.moduleId)?.title ?? p.title) : (cleanTitle(getLesson(p.projectId)?.title) ?? p.title),
+      counts: lp.taskCount ? { done: lp.stepsDone, total: lp.taskCount, unit: "steps" } : null,
+      piece: p,
+    });
+  }
+  return rows;
+}
+
+const cleanTitle = (t: string | undefined) => t?.replace(/[\p{Extended_Pictographic}\u200D\uFE0F]/gu, "").replace(/\s+/g, " ").trim();
+
+// ── "It's on your wall!" (the design's Celebrate moment, screenshot 13) ───────
+
+const seenKey = (studentId: string | undefined, versionId: string) => `classlab_portfolio_seen:${studentId ?? "?"}:${versionId}:published`;
+function wasSeen(studentId: string | undefined, versionId: string): boolean {
+  try { return localStorage.getItem(seenKey(studentId, versionId)) === "1"; } catch { return true; } // no storage: never nag
+}
+function markSeen(studentId: string | undefined, versionId: string): void {
+  try { localStorage.setItem(seenKey(studentId, versionId), "1"); } catch { /* the banner may show again */ }
+}
+
+function OnYourWall({ piece, onClose }: { piece: MyPiece; onClose(): void }) {
+  const v = piece.live!;
+  return (
+    <div className="pf-sheet-backdrop" role="presentation" onClick={onClose}>
+      <div className="pf-sheet-panel sd-root pf-onwall" role="dialog" aria-modal="true" aria-labelledby="pf-onwall-t" onClick={(e) => e.stopPropagation()}>
+        <div className="pf-eyebrow">A grown-up said yes</div>
+        <h2 id="pf-onwall-t" className="pf-onwall-title">It's on your wall!</h2>
+        <PieceView piece={v.frozen} audience="child" variant="hero" loadImage={childFrozenImage} />
+        {v.wallNote && (
+          <div className="pf-teacher">
+            <div className="pf-teacher-k">From my teacher</div>
+            <p className="pf-teacher-v">{v.wallNote}</p>
+          </div>
+        )}
+        <button type="button" className="sd-btn primary" autoFocus onClick={onClose}>See my wall</button>
+      </div>
+    </div>
   );
 }

@@ -28,6 +28,10 @@ export interface WallRecord {
   linkId: string;
   /** sha256 of the parent link's code, never the code itself. */
   parentTokenHash: string | null;
+  /** The child's one favourite piece (projectId), shown first and larger on
+   *  the public wall (Suneet, 2026-10-29, back from D16). Kept while the piece
+   *  is hidden or taken down; it shows again when the piece does. */
+  favourite?: string | null;
 }
 export interface PieceRecord {
   studentId: string;
@@ -242,6 +246,17 @@ export function setHidden(st: PortfolioState, studentId: string, projectId: stri
   return p;
 }
 
+/** The child picks (or clears) their favourite: only a piece on their wall. */
+export function setFavourite(st: PortfolioState, s: StudentInfo, projectId: string | null, d: Deps): WallRecord {
+  const w = ensureWall(st, s, d);
+  if (projectId !== null) {
+    const p = st.pieces[pieceKey(s.id, projectId)];
+    if (!p || !p.liveVersionId) throw new PortfolioError("not_on_wall", "Only a piece on your wall can be your favourite.");
+  }
+  w.favourite = projectId;
+  return w;
+}
+
 export function takeDown(
   st: PortfolioState, classId: string, versionId: string, r: { reason: TakeDownReason; note?: string },
 ): VersionRecord {
@@ -352,6 +367,7 @@ export function myPortfolio(
     wallName: w?.wallName ?? null,
     look: w?.look ?? null,
     linkId: anyPublic && w ? (w.linkId as WallLinkId) : null,
+    favourite: w?.favourite ?? null,
     pieces,
   };
 }
@@ -413,17 +429,27 @@ export function toPublicPiece(v: VersionRecord, title: string, project: (f: Froz
   };
 }
 
+/** `eyebrow`: the small line above a piece's title on the wall (a capstone's
+ *  module title, a demo's lesson title); the caller reads the catalog. */
 export function publicWall(
   st: PortfolioState, linkId: string, roomActive: (classId: string) => boolean,
   project: (f: FrozenPiece, hidden: string[]) => FrozenPiece, order: (projectId: string) => number,
+  eyebrow: (p: PieceRecord) => string | null = () => null,
 ): PublicWall | null {
   const w = Object.values(st.walls).find((x) => x.linkId === linkId);
   if (!w || !w.wallName) return null;
   const active = roomActive(w.classId);
+  const fav = w.favourite ?? null;
+  // The favourite comes first; the rest keep their module order.
+  const rank = (projectId: string) => (projectId === fav ? -1 : order(projectId));
   const pieces = piecesOf(st, w.studentId)
     .filter((p) => isPublic(st, p, active))
-    .sort((a, b) => order(a.projectId) - order(b.projectId))
-    .map((p) => toPublicPiece(st.versions[p.liveVersionId!], p.title, project));
+    .sort((a, b) => rank(a.projectId) - rank(b.projectId))
+    .map((p) => ({
+      ...toPublicPiece(st.versions[p.liveVersionId!], p.title, project),
+      eyebrow: eyebrow(p),
+      ...(p.projectId === fav ? { favourite: true as const } : {}),
+    }));
   if (!pieces.length) return null;
   return { wallName: w.wallName, avatarId: w.look?.avatarId ?? null, theme: w.look?.theme ?? null, pieces };
 }

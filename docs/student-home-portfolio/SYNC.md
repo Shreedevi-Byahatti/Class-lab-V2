@@ -2137,3 +2137,56 @@ Portfolio's pages are not in the sheet, so they are unchanged.
     Work to check), propose it here.
   - Layout applies the nav change in `TopNav.tsx` right after the running
     design rebuild lands, since that rebuild is editing TopNav now.
+
+### Portfolio session: portfolio pages rebuilt to the prototype (P-33, P-34); P-35 recorded (2026-10-29)
+
+Suneet compared the local build with the design and found the portfolio page
+missing a lot. Built, in portfolio's files only. Screenshots are
+`docs/portfolio/design/local-demo/parity-*.webp`.
+
+**My wall (`MyPortfolioPage`):**
+- the avatar header, "My wall" and "One final piece for each module. My teacher
+  checks it first.";
+- a wall-name row with "Roll a new one" (the link stays the same);
+- **one card per module in scope:**
+  - the picture on the left;
+  - on the right: the module eyebrow, "d of n lessons done" with a bar, the title,
+    the state chip, the caption, "From my teacher", the actions, "☆ Make it my
+    favourite" and "See all of it";
+  - a module with no ready final shows a dashed slot with "Coming soon";
+  - a demo child gets one card per demo piece, counted in steps;
+- **"It's on your wall!"** once per version that went live, under the SPEC §3.3
+  seen-key in localStorage.
+
+**Public wall (`WallView`, `public/main.tsx`):**
+- picture-first cards: the piece's picture and moving moment, then the eyebrow,
+  title, caption and teacher note;
+- the favourite first, full width, tagged "My favourite";
+- the avatar header;
+- the piece page follows screenshot 21: the full piece first, then the eyebrow,
+  title, caption and teacher note.
+
+**Pieces:**
+- `PieceView` `variant="hero"` gives each kind's picture for a card. A maze
+  shows the lesson's own scene, wide, with the board and the replay on it. New
+  `portfolio.art.image` is on the three maze markers.
+
+**Engine and demo route:**
+- `setFavourite`, `MyPortfolio.favourite`;
+- `PublicPiece.eyebrow` and `.favourite`;
+- `POST /api/play/portfolio/favourite`.
+
+**Shared helpers (for layout):** the wall reads `studentScope().modules` and
+`moduleView(...).counts`, in one adapter, `wallRows()` in
+`MyPortfolioPage.tsx`. Per your additive-only contract (`cb734498`), nothing
+there needs to change. If the sheet rebuild ever changes what "modules in scope"
+means for `/home`, post it here and the wall follows in `wallRows()` alone.
+
+**Nav (P-35):** recorded. A teacher at `/portfolio` lands on Rooms, never a
+child's wall. `portfolio-demo-ui` checks it.
+
+**Verified:**
+- `test:client` 440/440 (incl. the favourite engine test).
+- `portfolio-demo-flow` 63/63, `-ui` 38/38, `-webapp` 19/19.
+- The public wall at 390px: no sideways scroll.
+- The build, `validate:lessons` and demo tsc results are in the commit.

@@ -287,3 +287,62 @@
 /* Inside the room page: the room's own card surface, not the studio glass
  * (QA3-18), so the review and Walls cards match the room's cards. */
 .sd-root.pf-embed .pf-card { background: var(--ctp-mantle); border-color: var(--ctp-surface0); box-shadow: none; }
+
+/* Hero: a piece's picture and moving moment on a wall card */
+.pf-hero { display: grid; gap: 8px; }
+.pf-hero-maze { position: relative; }
+.pf-hero-badge {
+  position: absolute; z-index: 3; top: 8px; right: 8px; font-size: var(--fs-pill); font-weight: 800;
+  color: var(--text-strong); background: var(--glass); border: 1px solid var(--hairline); border-radius: var(--r-pill); padding: 2px 8px;
+}
+.pf-printing { margin: 0; position: relative; }
+.pf-printing-out { position: absolute; left: 10px; right: 10px; bottom: 10px; display: grid; gap: 4px; }
+.pf-printing-out .pf-term { margin: 0; max-height: 46%; overflow: hidden; background: color-mix(in srgb, var(--glass) 88%, transparent); backdrop-filter: blur(4px); }
+.pf-printing-out .pf-pause { justify-self: end; }
+.pf-app.is-compact { grid-template-columns: 1fr; justify-items: center; }
+.pf-app.is-compact .pf-app-phone iframe { width: 240px; height: 400px; }
+.pf-app.is-compact .pf-app-side { justify-items: center; text-align: center; }
+
+/* Picture-first wall cards; the favourite first and full width */
+.pf-avatar.is-picture { background-color: var(--tint-current); border: 3px solid var(--glass); box-shadow: var(--shadow-panel); }
+.pf-wall-grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); align-items: start; }
+.pf-wcard { gap: 10px; }
+.pf-wcard.is-fav { grid-column: 1 / -1; border-color: var(--pink); }
+.pf-wcard-pic { position: relative; }
+.pf-fav-tag {
+  position: absolute; z-index: 4; top: 10px; left: 10px; font-size: var(--fs-pill); font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--text-on-accent); background: var(--pink); border-radius: var(--r-pill); padding: 3px 10px; box-shadow: var(--shadow-panel);
+}
+.pf-eyebrow { font-size: var(--fs-eyebrow); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--purple); }
+.pf-wcard-title { font-size: var(--fs-card-title); font-weight: 800; color: var(--text-display); margin: 0; }
+
+/* My wall: one card per module (picture left, progress and state right) */
+.pf-name-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding-block: 14px; }
+.pf-name-v { font-size: var(--fs-row-title); color: var(--text-display); }
+.pf-mcard { grid-template-columns: minmax(200px, 300px) minmax(0, 1fr); align-items: start; }
+@container sd (max-width: 720px) { .pf-mcard { grid-template-columns: 1fr; } }
+.pf-mcard-pic.is-empty { display: grid; }
+.pf-mcard-slot {
+  aspect-ratio: 4 / 3; display: grid; place-items: center; color: var(--text-dim);
+  border: 2px dashed var(--hairline); border-radius: var(--r-tile); background: var(--glass-dim);
+}
+.pf-mcard-body { display: grid; gap: 8px; align-content: start; min-width: 0; }
+.pf-mcard-top { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: baseline; }
+.pf-mcard-count { font-size: var(--fs-meta); color: var(--text-muted); }
+.pf-bar { height: 6px; border-radius: var(--r-pill); background: var(--subtle); overflow: hidden; }
+.pf-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--grad-cta); }
+.pf-mcard .pf-state { justify-self: start; }
+.pf-mcard-actions { justify-content: flex-start; }
+.pf-fav.is-on { border-color: var(--pink); color: var(--pink); }
+.pf-more summary { cursor: pointer; font-weight: 700; color: var(--text-muted); font-size: var(--fs-meta); }
+.pf-more[open] summary { margin-bottom: 10px; }
+.pf-onwall { justify-items: center; text-align: center; border: 2px solid var(--pink); width: min(560px, 100%); }
+.pf-onwall .pf-hero { width: 100%; }
+.pf-onwall-title { margin: 0; font-size: var(--fs-page-title); font-weight: 900; background: var(--grad-cta); -webkit-background-clip: text; background-clip: text; color: transparent; }
+/* A maze card: the lesson's scene, wide, with the board standing on it */
+.pf-maze-stage {
+  position: relative; width: 100%; aspect-ratio: 16 / 9; display: grid; place-items: center; overflow: hidden;
+  border-radius: var(--r-tile); background-size: cover; background-position: center; border: 1px solid var(--hairline);
+}
+.pf-maze-stage::before { content: ""; position: absolute; inset: 0; background: color-mix(in srgb, var(--page-bg, black) 35%, transparent); backdrop-filter: blur(1.5px); }
+.pf-maze-stage .pf-maze-board { position: relative; height: 88%; width: auto !important; max-width: 92% !important; }

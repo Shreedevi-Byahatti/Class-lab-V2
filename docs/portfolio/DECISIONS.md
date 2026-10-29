@@ -389,3 +389,40 @@ Suneet, 2026-10-29. Layout adds a cover and ten lesson pictures, clearly marked 
 ("mock art"), wired through the lessons' `thumbnail` and the manifest `art`. They are
 listed in the limitations, and PROD-DELTA marks them revert-or-replace before any
 production PR.
+
+### P-33 · Decided · Match the CodeAI Studio design exactly, restore everything
+Suneet, 2026-10-29 (relayed by layout, SYNC `455032e1`). This reverses every SPEC v2
+decision that removed sheet elements from the paid home and module pages: D10, D12 and
+D13 (stars, minutes, Sort, class numbers, rings, locked module cards), the track grid,
+UP NEXT and Preview, "products shipped", the chips and the rail. Where the sheet needs
+data that doesn't exist, the value is a labelled demo value, never a silent fake. Owner:
+layout (`/home`, `/modules/:id`, chrome).
+
+For the portfolio, Suneet's matching ask is to match the **portfolio prototype**
+(`docs/portfolio/design/screenshots/`) where no later decision dropped an element:
+- the module cards with progress;
+- the avatar header;
+- the wall name with "Roll a new one";
+- picture-first cards;
+- the "It's on your wall!" moment.
+
+The share switch, the three tries and the parent-message flow stay dropped (the reset,
+P-19 to P-24).
+
+### P-34 · Decided · My favourite is back; Teacher's pick stays out
+Suneet, 2026-10-29. This partly reverses D16:
+- The child can make one piece on their wall their **favourite**. It shows first, full
+  width, with a "My favourite" tag on the public wall.
+- The teacher's **"Teacher's pick" ⭐ stays out**.
+- Built in `engine.ts` `setFavourite` and the demo route
+  `POST /api/play/portfolio/favourite`.
+- PR-6 adds `favourite_project_id` (nullable) to the walls table.
+
+### P-35 · Decided · Nav sets: the child's four; teachers add Rooms and What's New
+Suneet, 2026-10-29 (layout, SYNC `4c1a397b`).
+- **Students:** Projects, Library, Concepts and Portfolio.
+- **Teachers:** the same four, plus Rooms and What's New.
+
+This brings back the teacher's Portfolio item and supersedes D15's nav removal.
+`/portfolio` still sends a teacher to Rooms (`App.tsx:170`). A child's wall is never
+reachable by a teacher, which `portfolio-demo-ui` checks. Owner: layout (TopNav).
