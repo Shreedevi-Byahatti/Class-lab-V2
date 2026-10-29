@@ -76,6 +76,7 @@ export function PeekPanel({
   const [data, setData] = useState<PeekData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [taskTitles, setTaskTitles] = useState<Record<string, string>>({});
+  const [starterById, setStarterById] = useState<Record<string, unknown>>({});
   const [taskOrder, setTaskOrder] = useState<string[]>([]);
   const [quizTaskIds, setQuizTaskIds] = useState<Set<string>>(new Set());
   // Each step's own words (title, task, first teaching lines), so a step with no
@@ -145,6 +146,7 @@ export function PeekPanel({
       setIsCodeLesson(lesson.sidebarMode === "codeLab");
       setTaskOrder(tasks.map((t) => t.id));
       setTaskTitles(Object.fromEntries(tasks.map((t) => [t.id, t.title])));
+      setStarterById(Object.fromEntries(tasks.filter((t) => t.starterBlocks != null).map((t) => [t.id, t.starterBlocks])));
       setQuizTaskIds(new Set(
         tasks.filter((t) => t.stepType === "checkpoint" || t.stageConfig?.kind === "checkpoint").map((t) => t.id),
       ));
@@ -166,7 +168,8 @@ export function PeekPanel({
   const attempts = extra.taskAttempts ?? {};
   const won = new Set(extra.wonTaskIds ?? []);
   const blocksByTask = progress?.blocks_by_task as Record<string, unknown> | null | undefined;
-  const snapshotOf = (id: string) => stepSnapshot(id, { blocksByTask, attempts, won, done });
+  const snapshotOf = (id: string) =>
+    stepSnapshot(id, { blocksByTask, attempts, won, done, order: taskOrder, starter: starterById[id] });
 
   // Live view mirrors blocks_json (always freshest); pinned steps read
   // the per-step snapshot map.

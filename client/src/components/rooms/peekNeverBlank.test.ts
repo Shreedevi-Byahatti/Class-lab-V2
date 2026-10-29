@@ -67,14 +67,41 @@ test("a quiz answer from one lesson never shows on another lesson's step with th
   assert.deepEqual(answersForStep(events, null, "quick-check"), [], "no lesson known yet, nothing shown");
 });
 
+const ws = (...blocks: Record<string, unknown>[]) => ({ blocks: { languageVersion: 0, blocks } });
+
 test("a step the child only arrowed past does not show an earlier step's program", () => {
   // world-cup-penalties: worked step 3, arrowed 4 -> 11; every save stamped step 3's blocks
-  const step3 = { blocks: { languageVersion: 0, blocks: [{ type: "when_flag" }, { type: "kick_left" }] } };
+  const step3 = ws({ type: "event_when_flag_clicked", id: "a1", x: 40, y: 40, next: { block: { type: "kick_left", id: "a2" } } });
+  const order = ["s3", "s4", "s5", "s6", "s7", "s8", "s9", "s10"];
   const blocksByTask: Record<string, unknown> = { s3: step3, s5: step3, s6: step3, s7: step3, s8: step3, s10: step3 };
-  const p = { blocksByTask, attempts: { s3: 2 }, won: new Set(["s3"]), done: new Set<string>() };
+  const p = { blocksByTask, attempts: { s3: 2 }, won: new Set(["s3"]), done: new Set<string>(), order };
   assert.equal(stepSnapshot("s3", p), step3, "the worked step keeps its snapshot");
   for (const id of ["s5", "s6", "s7", "s8", "s10"]) assert.equal(stepSnapshot(id, p), null, `${id} shows its words, not step 3's program`);
+  // the same program saved again with fresh block ids and a new position is still a copy
+  const moved = ws({ type: "event_when_flag_clicked", id: "zz", x: 300, y: 9, next: { block: { type: "kick_left", id: "yy" } } });
+  assert.equal(stepSnapshot("s5", { ...p, blocksByTask: { ...blocksByTask, s5: moved } }), null, "ids and positions don't make it new work");
   assert.equal(stepSnapshot("s5", { ...p, attempts: { s5: 1 } }), step3, "once they run a step, its blocks are theirs");
   assert.equal(stepSnapshot("s6", { ...p, done: new Set(["s6"]) }), step3, "a finished step keeps its snapshot");
   assert.equal(stepSnapshot("s9", p), null, "no snapshot at all, nothing shown");
+});
+
+test("work the child built but never ran IS shown (workshop boards cost money to play)", () => {
+  const prev = ws({ type: "event_when_flag_clicked", next: { block: { type: "move_right" } } });
+  const built = ws({ type: "event_when_flag_clicked", next: { block: { type: "move_right", next: { block: { type: "jump" } } } } });
+  const order = ["s4", "s5"];
+  const p = { blocksByTask: { s4: prev, s5: built }, attempts: {}, won: new Set<string>(), done: new Set<string>(), order };
+  assert.equal(stepSnapshot("s5", p), built, "half-built, never-run program on step 5 stays visible");
+  assert.equal(stepSnapshot("s4", p), prev, "the first saved step has nothing before it to copy");
+});
+
+test("an untouched step (its starter, or a bare start block) shows the step's words", () => {
+  const hat = ws({ type: "event_when_flag_clicked", id: "h", x: 40, y: 40 });
+  const starter = ws({ type: "event_when_whistle", x: 40, y: 40, next: { block: { type: "aim_left" } } });
+  const p = { attempts: {}, won: new Set<string>(), done: new Set<string>(), order: ["s1", "s2"] };
+  assert.equal(stepSnapshot("s1", { ...p, blocksByTask: { s1: hat } }), null, "only 'when green flag clicked'");
+  const webSeed = ws({ type: "web_page", fields: { TITLE: "My planner" } }, { type: "web_style" }, { type: "web_script" });
+  assert.equal(stepSnapshot("s1", { ...p, blocksByTask: { s1: webSeed } }), null, "the web canvas's empty page, style and script");
+  assert.equal(stepSnapshot("s2", { ...p, blocksByTask: { s2: { ...starter } }, starter }), null, "the step's own starter blocks");
+  const changed = ws({ type: "event_when_whistle", next: { block: { type: "aim_right" } } });
+  assert.equal(stepSnapshot("s2", { ...p, blocksByTask: { s2: changed }, starter }), changed, "a changed starter is their work");
 });

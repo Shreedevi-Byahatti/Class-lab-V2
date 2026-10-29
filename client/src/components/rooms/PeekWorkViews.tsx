@@ -55,16 +55,61 @@ export function lookingAtOf(task: Record<string, unknown>): PeekTask["lookingAt"
   return undefined;
 }
 
+/** A Blockly workspace reduced to its program: block ids and canvas positions
+ *  dropped, keys sorted, so two saves of the same program compare equal. */
+export function programOf(ws: unknown): string {
+  const strip = (v: unknown): unknown => {
+    if (Array.isArray(v)) return v.map(strip);
+    if (!v || typeof v !== "object") return v;
+    const out: Record<string, unknown> = {};
+    for (const k of Object.keys(v as object).sort()) {
+      if (k === "id" || k === "x" || k === "y") continue;
+      out[k] = strip((v as Record<string, unknown>)[k]);
+    }
+    return out;
+  };
+  const blocks = (ws as { blocks?: { blocks?: unknown[] } } | null)?.blocks?.blocks ?? [];
+  return JSON.stringify(strip(blocks));
+}
+
+/** Only start blocks with nothing attached: "when green flag clicked", or the
+ *  web canvas's empty page / style / script holders. */
+function onlyBareHats(ws: unknown): boolean {
+  const blocks = (ws as { blocks?: { blocks?: Record<string, unknown>[] } } | null)?.blocks?.blocks ?? [];
+  return blocks.every((b) => /(^event_|_when_|^when_|^web_(page|style|script)$)/.test(String(b.type)) && !b.next && !b.inputs);
+}
+
 /** A past step's saved blocks, or null. The server stamps the current workspace
  *  into blocks_by_task on every save, so a step the child only arrowed past holds
- *  an EARLIER step's program; it is only that step's work once they ran, won or
- *  finished it. */
+ *  a COPY of the step before it, or the step's untouched starter. It is the
+ *  child's work when they ran, won or finished the step, or when it is their own
+ *  building: not the starter, not bare start blocks, not the previous step's copy.
+ *  Unrun work counts (on the workshop boards a Play costs money). */
 export function stepSnapshot(
   id: string,
-  p: { blocksByTask?: Record<string, unknown> | null; attempts: Record<string, number>; won: Set<string>; done: Set<string> },
+  p: {
+    blocksByTask?: Record<string, unknown> | null;
+    attempts: Record<string, number>;
+    won: Set<string>;
+    done: Set<string>;
+    /** the steps in lesson order, to find the copy carried from the step before */
+    order?: readonly string[];
+    starter?: unknown;
+  },
 ): unknown {
-  const worked = (p.attempts[id] ?? 0) > 0 || p.won.has(id) || p.done.has(id);
-  return worked ? p.blocksByTask?.[id] ?? null : null;
+  const snap = p.blocksByTask?.[id] ?? null;
+  if (snap == null) return null;
+  if ((p.attempts[id] ?? 0) > 0 || p.won.has(id) || p.done.has(id)) return snap;
+  if (onlyBareHats(snap)) return null;
+  const program = programOf(snap);
+  if (p.starter != null && program === programOf(p.starter)) return null;
+  const at = p.order?.indexOf(id) ?? -1;
+  for (let i = at - 1; i >= 0; i--) {
+    const prev = p.blocksByTask?.[p.order![i]];
+    if (prev == null) continue;
+    return programOf(prev) === program ? null : snap;
+  }
+  return snap;
 }
 
 type QuizAnswer = { projectId?: string | null; taskId?: string | null; beatIndex?: number } & Record<string, unknown>;
