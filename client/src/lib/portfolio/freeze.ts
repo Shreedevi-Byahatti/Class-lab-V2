@@ -91,10 +91,19 @@ const LEVEL_STAGES: Record<"maze-run" | "game-run", ReadonlySet<string>> = {
   "game-run": new Set(["shootout", "archery"]),
 };
 
-/** The child's solved levels (maze, shootout or archery steps). `programs` maps
- *  a task id to its saved program (the server's blocks_by_task, else the
- *  client's blocksByTask; the caller merges them). Levels with no saved
- *  program keep null counts. */
+/** The child's solved levels (maze, shootout or archery steps).
+ *
+ *  Which program a level shows, in order (SYNC "proposed solve-time program
+ *  contract", ACKed by portfolio):
+ *  1. `solved[taskId]`: the program that WON the level, stamped by the client
+ *     only on a win (`extra.appLabProjects[pid].solvedByTask`). Trusted as the
+ *     solving program; on a maze it must still replay to the goal, in case
+ *     the level changed since.
+ *  2. `programs[taskId]`: the last saved canvas (the server's blocks_by_task,
+ *     else the client's blocksByTask; the caller merges them). Often a later
+ *     edit, not the solving one (QA3-01), so on a maze it counts only when its
+ *     replay reaches the goal.
+ *  3. Neither: the level shows "Solved" (and its board, still). Never a guess. */
 export function freezeMazeRun(
   lesson: LessonForFreeze,
   marker: PortfolioMarker,
@@ -102,6 +111,7 @@ export function freezeMazeRun(
   programs: Readonly<Record<string, unknown>>,
   now: string,
   conceptTitle: ConceptTitle,
+  solved: Readonly<Record<string, unknown>> = {},
 ): MazeRunPiece | FreezeRefusal {
   const kind = marker.piece === "game-run" ? "game-run" : "maze-run";
   const done = new Set(completed);
@@ -111,16 +121,30 @@ export function freezeMazeRun(
   const levels = lesson.tasks
     .filter((t) => LEVEL_STAGES[kind].has(t.stageType ?? "") && done.has(t.id))
     .map((t) => {
-      // A solved level always has at least one block the child placed, so an
-      // empty save is not the program that solved it (a stray save from a
-      // step change or reload): unknown, shown as "Solved", never "0 blocks".
-      const c = countBlocks(programs[t.id]);
-      const n = c && c.blocks > 0 ? c : null;
       const maze = kind === "maze-run";
+      // Drawing levels (Tiny) have no goal to reach, so any replay stands.
+      const sc = (t.stageConfig ?? {}) as { drawFree?: unknown; drawTarget?: unknown };
+      const needsGoal = maze && !sc.drawFree && !sc.drawTarget;
+      let pick: { n: { blocks: number; loops: number; decisions: number }; replay: ReturnType<typeof replayOn> } | null = null;
+      for (const [program, won] of [[solved[t.id], true], [programs[t.id], false]] as const) {
+        // A solved level always has at least one block the child placed, so an
+        // empty save is not the program that solved it: try the next one.
+        const c = countBlocks(program);
+        if (!c || c.blocks === 0) continue;
+        const replay = maze ? replayOn(t.stageConfig, program) : null;
+        // A replay that misses the goal shows this isn't the solving program.
+        if (replay && needsGoal && !replay.reached) continue;
+        // A program the replay can't read: a stamped win is still the solving
+        // one (counts, no path); a plain last canvas can't be checked, so its
+        // counts stand as before and it gets no path either.
+        pick = { n: c, replay: won || replay ? replay : null };
+        break;
+      }
       return {
-        taskId: t.id, title: stripPictographs(t.title ?? t.id), blocks: n?.blocks ?? null, loops: n?.loops ?? null, decisions: n?.decisions ?? null,
+        taskId: t.id, title: stripPictographs(t.title ?? t.id),
+        blocks: pick?.n.blocks ?? null, loops: pick?.n.loops ?? null, decisions: pick?.n.decisions ?? null,
         board: maze ? boardOf(t.stageConfig) : null,
-        replay: maze && n ? replayOn(t.stageConfig, programs[t.id]) : null,
+        replay: pick?.replay ?? null,
       };
     });
   return { ...base(lesson, marker, completed, now, conceptTitle), kind, levels };

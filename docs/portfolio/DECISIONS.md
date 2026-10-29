@@ -355,11 +355,37 @@ a moving moment drawn from the child's own work, each with a pause control (WCAG
 | game-run (World Cup, archery) | the lesson's art (`portfolio.art`) | the win moment: a ball into the net, then the trophy, or an arrow into the target. **Not a shot replay:** the stages don't save shots (Suneet chose this for now) |
 | python-output | the lesson's art | what the program really printed, printing line by line |
 | comic | the comic page | a reading tour: each panel of the 2x2 page, then the page |
-| web-app | the app in a phone | a short demo **of the child's own app** (typed tasks added by their code), only while on screen, in the locked frame; Pause gives the still |
+| web-app | the app in a phone, as a still | **on a tap** ("Play demo"): a short demo of the child's own app (typed tasks added by their code), in the locked frame; "Stop demo" gives the still |
 | sheet (Grades 6-8 capstones; no lesson art exists) | a drawn helper-bot card, headed by the child's first visible line | the lines write in; the bot blinks and its signal pulses |
 
-The planner demo runs the child's code without a tap. The locked frame still holds
-(no network, no leaving the frame, nothing kept), and the browser test proves a tampered
-app is stopped during its own demo. The endless-loop residual now applies on view, not
-only on tap.
+The planner's code runs only on a tap, "Play demo" or "Try it", never on view (Suneet,
+2026-10-29, replacing a first version that played on view). The locked frame holds
+either way: no network, no leaving the frame, nothing kept. The browser test proves an
+untapped tampered app never runs, and that a tapped one is stopped. The endless-loop
+residual stays on tap only.
 
+
+### P-29 · Decided · Home leads with the lesson the teacher just opened (QA3-05)
+Suneet, 2026-10-29, relayed by layout (SYNC `670bbdec`). When the teacher opens a new
+lesson, the child's home leads with it. A lesson already in progress stays reachable,
+but it is not the main action. Owner: layout (StudentHomePage, studentHome.ts).
+
+### P-30 · Decided · Every paid child sees Portfolio, with a real empty state (QA3-07; reverses D14)
+Suneet, 2026-10-29. Layout shows the nav item to every paid child, always. Portfolio
+owns the empty state on `/portfolio` (built, `MyPortfolioPage` `WallIntro`). It says:
+- what the wall holds;
+- the three steps: finish, the teacher checks, a grown-up says yes;
+- which project will be the first piece: its title, and the module it ends, or the
+  lesson to finish;
+- that the teacher opens it.
+
+It reads well with no pieces at all, and with only locked capstones.
+
+### P-31 · Decided · `/rooms` stays as it is (QA3-11)
+Suneet, 2026-10-29. It still opens on the Demo Room tab. No change.
+
+### P-32 · Decided · Mock art for Build an AI Agent (QA2-04, QA3-02)
+Suneet, 2026-10-29. Layout adds a cover and ten lesson pictures, clearly marked as mock
+("mock art"), wired through the lessons' `thumbnail` and the manifest `art`. They are
+listed in the limitations, and PROD-DELTA marks them revert-or-replace before any
+production PR.

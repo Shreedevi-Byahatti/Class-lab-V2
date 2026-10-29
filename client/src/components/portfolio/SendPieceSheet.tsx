@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import type { FrozenPiece } from "@/lib/portfolio/types";
 import { checkPublicText, normaliseText, textLength } from "@/lib/portfolio/text";
 import { PieceView } from "./PieceView";
+import { portfolioEnabled } from "@/lib/portfolio/enabled";
 import "./portfolio.css";
 
 export interface SendPieceSheetProps {
@@ -81,7 +82,13 @@ export function SendPieceSheet({ title, mode, initialCaption = "", ownNames, loa
             {refusal ? (
               <p className="pf-banner" role="alert">{refusal}</p>
             ) : preview ? (
-              <div className="pf-send-preview"><PieceView piece={preview} audience="child" loadImage={loadImage} /></div>
+              <>
+                {/* DEMO FIXTURE (QA3-08): pnpm demo seeds the sheet capstones' card lines. */}
+                {portfolioEnabled() && preview.kind === "sheet" && (
+                  <span className="pf-demo-tag">Demo fixture · sample card lines, the lesson doesn't save them yet</span>
+                )}
+                <div className="pf-send-preview"><PieceView piece={preview} audience="child" loadImage={loadImage} /></div>
+              </>
             ) : (
               <p className="pf-piece-sub">Getting your piece ready…</p>
             )}

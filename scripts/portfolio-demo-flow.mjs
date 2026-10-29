@@ -278,4 +278,26 @@ async function publish(room, kid, projectId, wallName, caption) {
   ok(wall.pieces?.[0]?.kind === "web-app" && wall.pieces[0].frozen.files.length === 3 && !JSON.stringify(wall).includes("Meera"), "planner piece public as its files, no real name");
 }
 
+{
+  // Solve-time contract (SYNC "proposed solve-time program contract"): the
+  // client stamps the WINNING program in solvedByTask; a later wrong edit of
+  // the same level (blocksByTask) must not reach the wall.
+  const { kid } = await demoKid("robo-junior", "Leo");
+  const steps = (await import("../client/src/data/projects/robo-junior.json", { with: { type: "json" } })).default.tasks.map((t) => t.id);
+  const prog = (...types) => { let next; for (const t of [...types].reverse()) next = { block: { type: t, ...(next ? { next } : {}) } }; return { blocks: { languageVersion: 0, blocks: [{ type: "event_when_flag_clicked", ...(next ? { next } : {}) }] } }; };
+  const solvedOne = prog("movement_up"), wrongTwo = prog("movement_up", "movement_up");
+  await req("PUT", "/api/play/progress", { token: kid.token, body: { projectId: "robo-junior", state: {
+    currentTaskId: "blast-off", completedTaskIds: steps, completedAt: Date.now(),
+    appLabProjects: { "robo-junior": { blocks: wrongTwo, blocksByTask: { "wake-up": wrongTwo }, solvedByTask: { "wake-up": solvedOne } } },
+  } } });
+  const lv = (await req("GET", "/api/play/portfolio/pieces/robo-junior/preview", { token: kid.token })).body.frozen.levels[0];
+  ok(lv.taskId === "wake-up" && lv.blocks === 1 && lv.replay?.reached && lv.replay.steps.length === 1, "solve, then a wrong later edit: the wall replays the actual solve");
+  await req("PUT", "/api/play/progress", { token: kid.token, body: { projectId: "robo-junior", state: {
+    currentTaskId: "blast-off", completedTaskIds: steps, completedAt: Date.now(),
+    appLabProjects: { "robo-junior": { blocks: wrongTwo, blocksByTask: { "wake-up": wrongTwo } } },
+  } } });
+  const old = (await req("GET", "/api/play/portfolio/pieces/robo-junior/preview", { token: kid.token })).body.frozen.levels[0];
+  ok(old.blocks === null && old.replay === null && !!old.board, "without the stamp, a wrong edit shows the Solved still, never its path");
+}
+
 console.log(`\n✓ ${pass} checks passed against ${BASE} (LOCAL DEMO data)`);

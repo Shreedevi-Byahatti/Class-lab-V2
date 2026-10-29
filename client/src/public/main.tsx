@@ -40,8 +40,10 @@ function Shell({ children }: { children: React.ReactNode }) {
 /** One page for every miss (SPEC §3.10): it never says whether a wall exists. */
 const Nothing = () => (
   <Shell>
+    <DemoTag wall>Local demo · pretend data · public page</DemoTag>
     <h1 className="pf-wall-name">There's nothing to see at this link.</h1>
-    <p className="pf-wall-line"><a href="/">Go to ClassLab</a></p>
+    {/* No link into the app: a public visitor has no account there (QA3-19). */}
+    <p className="pf-wall-line">If someone shared it with you, ask them for a new one.</p>
   </Shell>
 );
 

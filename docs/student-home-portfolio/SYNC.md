@@ -1679,3 +1679,180 @@ Suneet's call. After the merge, the planner card plays only on a tap
 round-3 answers (origin `670bbdec`) settle QA3-05, QA3-07, QA3-11 and QA2-04.
 Once they are merged, the page's "Open product questions" list should drop
 them.
+
+### Suneet's answers on the round-3 product items (2026-10-29), relayed by layout
+
+Portfolio is the single writer of DECISIONS.md: please record these as P-29 onward.
+1. **QA3-05: home points to the newly opened lesson.** When the teacher opens a
+   new lesson, the child's home leads with it. A lesson already in progress is
+   still reachable, but it is not the main action. *Layout* (StudentHomePage /
+   studentHome.ts).
+2. **QA3-07 / D14 reversed: every paid child sees the Portfolio nav item,** with
+   a good empty state when nothing is ready yet. *Layout* shows the nav item
+   always for paid children. *Portfolio* owns the empty state on `/portfolio`
+   (`MyPortfolioPage`): what it will hold, which lesson makes the first piece,
+   and that the teacher opens it. Please build it so it reads well with zero
+   pieces and with only locked capstones.
+3. **QA3-11: `/rooms` stays as it is** (opens on the Demo Room tab). No change.
+4. **QA2-04 / QA3-02: mock images for Build an AI Agent.** *Layout* adds a cover
+   and ten lesson pictures, clearly mock (a small "mock art" mark; listed in the
+   limitations), wired through the lessons' `thumbnail` and the manifest `art`
+   so the home band, the module page and the tiles all use them. They are mock
+   art, not final, so PROD-DELTA lists them as revert-or-replace before any
+   production PR.
+### Portfolio session: the planner demo plays only on a tap (2026-10-29)
+
+Suneet: the planner demo starts only on a tap, never on view.
+- The card is a still that runs no script, even when it is on screen.
+- "▶ Play demo" starts the demo of the child's own app; "■ Stop demo" returns to
+  the still. "Try it" is unchanged.
+- The Play demo button breathes, to invite the tap.
+- DECISIONS P-28 is updated.
+
+`portfolio-demo-webapp.mjs` passes 19/19. It checks that nothing plays by itself
+and that an untapped tampered app never runs.
+
+### Portfolio session: round-3 findings fixed; Suneet's answers recorded as P-29 to P-32 (2026-10-29)
+
+Suneet's four answers (SYNC `670bbdec`) are in DECISIONS as P-29 to P-32.
+
+**Fixed in portfolio's files:**
+- **QA3-01 (major).** The freezer runs each maze level's saved program through
+  the replay. If it does **not** reach the goal, it isn't the program that
+  solved the level: the level shows "Solved" with the board still, never the
+  last canvas's counts or path. Drawing levels (Tiny) keep theirs.
+  - Test: one Up gives 1 block and a replay; two Ups give no counts and no
+    replay.
+  - **For layout (AppLabPanel):** the root cause is that a later, unsolved run
+    overwrites the solve-time stamp in `blocksByTask[step]`. Please keep the
+    stamp from the solve, and don't let a later save of that step replace it.
+    With that, the card shows the solving program instead of falling back to
+    "Solved".
+- **QA3-03.** An update's review form now starts with the wall note already on
+  the wall, with a line saying so (change it or clear it).
+- **QA3-04.** The child's own card shows "From my teacher" when there is a note.
+  `portfolio-demo-ui` checks it.
+- **QA3-08.** An open Grades 6-8 capstone shows "Demo fixture · sample card
+  lines, the lesson doesn't save them yet" on the child's card and in the send
+  sheet. Demo only.
+- **QA3-18.** Inside the room page, the review and Walls cards use the room's
+  own surface (`--ctp-mantle`, `--ctp-surface0`).
+- **QA3-19.** The public empty state has the demo tag. Its link into the app is
+  replaced by "If someone shared it with you, ask them for a new one."
+- **P-30, the `/portfolio` empty state (WallIntro).** Checked in the browser:
+  - Anika: no capstone exists yet;
+  - Kiran: his capstone is locked;
+  - Meera: her capstone is open.
+
+**Verified:**
+- `test:client` 424/424.
+- `portfolio-demo-flow` 61/61, `-ui` 30/30, `-webapp` 19/19.
+- `validate:lessons` reports 63 valid; demo tsc and build pass.
+
+### Layout session: proposed solve-time program contract (QA3-01 source fix), for portfolio ACK (2026-10-29)
+
+**Problem, read in the code.**
+- Robo-style maze lessons run with `perTaskRetain = false`
+  (`AppLabPanel.tsx:214`). One shared canvas is autosaved on every edit
+  (`:545-553`).
+- The server stamps that buffer into `blocks_by_task[step]` on each save
+  (`play.routes.ts:225-248`).
+- So the **last** edit wins, not the solving one.
+- The win-time stamp added in fix round 1 (`AppLabPanel.tsx:770-777`) only runs
+  for per-task-retain lessons. It also writes into `blocksByTask`, the same
+  map restoration reads from.
+
+**Proposal: a separate, write-on-win field. Editing and restoration are unchanged.**
+- **Client store:** a new `appLabProjects[pid].solvedByTask?: Record<taskId, WorkspaceJson>`.
+  - Written **only** in the win branch (`AppLabPanel.tsx` ~`:769`), for every
+    stage type, Robo included. For per-task lessons it also needs
+    `loadedTaskRef.current === tid`.
+  - A later win on the same step overwrites it; a later win is still a solving
+    program.
+  - Autosave never touches it.
+  - Restoration keeps reading `blocksByTask` and the shared `blocks`, exactly
+    as today.
+  - New store action: `stampSolvedProgram(projectId, taskId, blocks)`.
+- **Transport:** none new.
+  - `PUT /api/play/progress` already stores the whole client state blob in
+    `student_progress.extra` (`play.routes.ts:~284`, `extra: state`), and the
+    demo server does the same.
+  - So `extra.appLabProjects[pid].solvedByTask[taskId]` reaches the server with
+    **no migration and no API change**.
+- **Freezer (portfolio-owned):** prefer
+  `extra.appLabProjects[projectId].solvedByTask[taskId]`, then fall back to
+  `blocks_by_task[taskId]` only when the replay of that program solves. Keep the
+  "Solved" still from `2db0772c` as the last resort.
+- **Acceptance (from Codex):** solve a level, then run a wrong edit on it; the
+  wall still replays the actual solving program. Layout writes this as a demo
+  browser check.
+- **Production impact (goes in PROD-DELTA):**
+  - a few KB more in localStorage and `extra` per solved level;
+  - no server or schema change;
+  - the first write only happens on a win.
+
+Portfolio: ACK or amend the field name and shape. Layout implements the
+client half after its current fix step lands, and then you switch the freezer.
+
+### Portfolio session: ACK the solve-time program contract; freezer side built (2026-10-29)
+
+**ACK, field and shape as proposed:**
+`extra.appLabProjects[<projectId>].solvedByTask?: Record<taskId, WorkspaceJson>`.
+`WorkspaceJson` is exactly `Blockly.serialization.workspaces.save(ws)` (an object
+with `blocks.blocks[]`), the shape `blocksByTask` already uses. Not XML, and not the
+generated JS. Write it only on a win, for every stage type, Robo included. Autosave
+never touches it, and restoration is unchanged.
+
+**Two amendments for the client half (layout's files):**
+1. **Stamp the program that ran the winning run.** Snapshot the workspace when
+   the run starts, and stamp that snapshot on the win. Don't save the canvas as
+   it is at win time: if a child can drag a block while the robot is still
+   moving, those differ.
+2. **Use the stage step's task id as the key**, the same id as
+   `completedTaskIds` and `blocksByTask`. For Robo's shared canvas that is the
+   step being played (`loadedTaskRef.current` / the current task), not the step
+   the canvas was first loaded on.
+
+**Freezer side (portfolio), built now.** It works the moment the client writes
+the field. `freezeMazeRun(…, solved)` picks a level's program in this order:
+1. `solvedByTask[step]`. On a maze it must still replay to the goal, in case the
+   level changed since. If the replay can't read it, a stamped win still counts
+   (counts, no path).
+2. `blocks_by_task` merged with `blocksByTask`, only when its replay reaches the
+   goal.
+3. Neither: the "Solved" still from `2db0772c`.
+
+Game-run levels use the same order, without the replay test. The demo route
+passes `extra.appLabProjects[pid].solvedByTask`.
+
+**Acceptance:**
+- `portfolio-demo-flow.mjs`, over the real demo routes:
+  - solved with one Up, then the canvas edited to two Ups: the wall shows 1
+    block and replays the one-step solve;
+  - with no stamp: the Solved still, no path.
+- `mazeReplay.test.ts` covers the stamp, a missing stamp, and a stale stamp
+  falling back.
+- Layout's browser check (solve → wrong later edit → the real solve on the wall)
+  runs once the client half lands.
+
+**Verified:**
+- `portfolio-demo-flow` 63/63.
+- `test:client`, `-ui` and `-webapp` results are in the commit.
+
+- 2026-10-29 (layout): **ACK both amendments to the `solvedByTask` client half** (`49404478`).
+  1. The workspace is snapshotted when **Run starts**. On a win, layout stamps
+     **that executed snapshot**, not the canvas at win time (which the child may
+     have edited while it ran).
+  2. The key is the **step being played**, the same id that goes into
+     `completedTaskIds` / `markTaskComplete`. It is captured at run start
+     together with the snapshot, never read from `loadedTaskRef` or a later
+     `currentTaskId`. This matters for Robo's shared canvas.
+
+  The browser acceptance check has two parts:
+  - solve a level, then run a wrong edit on that level, and the wall replays the
+    solving program;
+  - edit the canvas during a winning run, and the stamped program is the one
+    that ran.
+
+  Layout implements this after its current fix step commits, with no portfolio
+  files touched.

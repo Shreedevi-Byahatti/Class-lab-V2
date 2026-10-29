@@ -99,7 +99,9 @@ function WorkToCheck({ roomId, queue, roster, onDone }: { roomId: string; queue:
 
   // Every card starts clean (S3: the tick resets per piece).
   useEffect(() => {
-    setTick(false); setWallNote(""); setReturnNote(""); setHidden([]); setConfirmNames(null); setError(null); setAsPublic(false);
+    // An update keeps the note already on the wall unless the teacher changes
+    // it (QA3-03): the new version replaces the old one, note included.
+    setTick(false); setWallNote(item?.live?.wallNote ?? ""); setReturnNote(""); setHidden([]); setConfirmNames(null); setError(null); setAsPublic(false);
   }, [item?.version.id]);
 
   const classmates = useMemo(() => roster.filter((n) => n !== item?.studentName), [roster, item]);
@@ -172,6 +174,7 @@ function WorkToCheck({ roomId, queue, roster, onDone }: { roomId: string; queue:
       </label>
       <label className="pf-label" htmlFor="pf-wallnote">A note for the wall (optional) <span className="pf-piece-sub">Anyone with the link can read it. No names, including yours.</span></label>
       <div className="pf-input"><textarea id="pf-wallnote" className="chat-input" rows={2} maxLength={140} value={wallNote} onChange={(e) => setWallNote(e.target.value)} /></div>
+      {item.live?.wallNote && <p className="pf-piece-sub">Kept from the version on the wall now. Change it or clear it if it no longer fits.</p>}
       {noteCheck && !noteCheck.ok && <p className="pf-piece-sub" role="alert">{noteCheck.message}</p>}
       <label className="pf-label" htmlFor="pf-returnnote">Or what to fix <span className="pf-piece-sub">Only the child sees this.</span></label>
       <div className="pf-input"><textarea id="pf-returnnote" className="chat-input" rows={2} maxLength={500} value={returnNote} onChange={(e) => setReturnNote(e.target.value)} /></div>

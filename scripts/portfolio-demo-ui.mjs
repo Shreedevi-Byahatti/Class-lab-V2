@@ -121,6 +121,7 @@ await shot(pub, "public-wall");
 console.log("Child hides, then shows");
 await kid.reload(); await kid.waitForTimeout(1500);
 ok((await kid.locator(".pf-state").first().innerText()) === "On my wall" && (await kid.locator(".pf-share").count()) === 1, "On my wall, with her share link");
+ok((await kid.locator(".pf-card .pf-teacher-v").first().innerText()) === "You found the loop yourself!", "her own card shows her teacher's note (QA3-04)");
 await shot(kid, "child-on-wall");
 await kid.getByRole("button", { name: "Hide it" }).click(); await kid.waitForTimeout(800);
 await pub.reload(); await pub.waitForTimeout(1200);

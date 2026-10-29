@@ -10,6 +10,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { boardOf, replayOn } from "./mazeReplay.ts";
+import { freezeMazeRun } from "./freeze.ts";
 
 const lesson = (id: string) => JSON.parse(readFileSync(new URL(`../../data/projects/${id}.json`, import.meta.url), "utf8"));
 const prog = (...body: unknown[]) => {
@@ -64,4 +65,45 @@ test("the board: real art paths only, cells inside the grid", () => {
   assert.ok(b.walls.length > 0 && b.walls.every((w) => w.x < b.cols && w.y < b.rows));
   assert.equal(boardOf({ gridSize: { cols: 3, rows: 3 }, startPos: { x: 1, y: 1 }, targetPos: { x: 2, y: 2 }, assets: { floor: "javascript:alert(1)" } })!.art.floor, null);
   assert.equal(boardOf({ gridSize: { cols: 99, rows: 3 } }), null);
+});
+
+test("QA3-01: a saved program that doesn't reach the goal is not the solving one", () => {
+  const junior = lesson("robo-junior");
+  const all = junior.tasks.map((t: { id: string }) => t.id);
+  // Solved Level 1 with one Up, then re-ran it with two: the last canvas overshoots.
+  const p = freezeMazeRun(junior, junior.portfolio, all, { "wake-up": prog("movement_up", "movement_up") }, "2026-10-29T12:00:00.000Z", () => undefined);
+  if ("refused" in p) throw new Error(p.message);
+  const l1 = p.levels[0];
+  assert.equal(l1.blocks, null, "no counts from a program that didn't solve it");
+  assert.equal(l1.replay, null, "no replay: the card shows the board still");
+  assert.ok(l1.board, "the board is still shown");
+  const ok1 = freezeMazeRun(junior, junior.portfolio, all, { "wake-up": prog("movement_up") }, "2026-10-29T12:00:00.000Z", () => undefined);
+  if ("refused" in ok1) throw new Error(ok1.message);
+  assert.equal(ok1.levels[0].blocks, 1);
+  assert.ok(ok1.levels[0].replay?.reached);
+});
+
+test("solve-time contract: the program that won beats a wrong later edit", () => {
+  const junior = lesson("robo-junior");
+  const all = junior.tasks.map((t: { id: string }) => t.id);
+  const NOW = "2026-10-29T12:00:00.000Z";
+  const freeze = (programs: Record<string, unknown>, solved: Record<string, unknown>) => {
+    const p = freezeMazeRun(junior, junior.portfolio, all, programs, NOW, () => undefined, solved);
+    if ("refused" in p) throw new Error(p.message);
+    return p.levels[0];
+  };
+  const one = prog("movement_up"), two = prog("movement_up", "movement_up");
+  // Solved with one Up (stamped on the win), then the canvas was edited to two.
+  const l = freeze({ "wake-up": two }, { "wake-up": one });
+  assert.equal(l.blocks, 1, "the solving program's count");
+  assert.ok(l.replay?.reached && l.replay.steps.length === 1, "the wall replays the actual solve");
+  // No stamp: the canvas counts only if it really solves.
+  assert.equal(freeze({ "wake-up": one }, {}).blocks, 1);
+  assert.equal(freeze({ "wake-up": two }, {}).replay, null);
+  // A stamp that no longer reaches the goal (the level changed) falls back to a
+  // canvas that does, else to the Solved still.
+  assert.equal(freeze({ "wake-up": one }, { "wake-up": two }).blocks, 1);
+  const neither = freeze({ "wake-up": two }, { "wake-up": two });
+  assert.equal(neither.blocks, null);
+  assert.ok(neither.board && neither.replay === null);
 });
