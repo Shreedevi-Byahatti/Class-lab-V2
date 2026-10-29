@@ -4,6 +4,7 @@ import { OptImage } from "@/components/shared/OptImage";
 import { useStore } from "@/store";
 import { avatarStyle } from "@/lib/profile";
 import { getLesson } from "@/lib/catalog";
+import { studentScope } from "@/lib/modules";
 import { Confetti } from "./Confetti";
 import { portfolioEnabled } from "@/lib/portfolio/enabled";
 import { wallOfferForStudent } from "@/lib/portfolio/pieceData";
@@ -11,15 +12,16 @@ import { getStudentInfo, isStudentSession } from "@/lib/studentSession";
 import type { WallOffer } from "@/lib/portfolio/types";
 
 /** The wall piece this child is offered for the lesson they just finished, if
- *  any (lib/portfolio/pieces.ts). The paid scope is the paid modules of the
- *  lessons the teacher opened, until layout's studentScope() replaces it. */
+ *  any (lib/portfolio/pieces.ts). A paid child's scope is layout's
+ *  studentScope() (lib/modules.ts, SPEC §9.1): the paid modules holding a
+ *  lesson the room opened, the same scope /home and the module page show. */
 function offerFor(projectId: string): WallOffer | null {
   if (!portfolioEnabled() || !isStudentSession()) return null;
   const me = getStudentInfo();
   if (!me) return null;
   const type = me.type === "paid" ? "paid" : "demo";
   const scopeModules = type === "paid"
-    ? [...new Set((me.unlocked ?? []).flatMap((id) => (getLesson(id)?.memberships ?? []).filter((m) => m.audience === "paid").map((m) => m.module)))]
+    ? studentScope({ grade: me.grade ?? null, activeProjectId: me.projectId ?? null, unlocked: me.unlocked ?? [] }).modules
     : [];
   return wallOfferForStudent(projectId, { type, scopeModules });
 }

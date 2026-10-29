@@ -19,7 +19,8 @@
  *
  * theme: light (default) · dark · vibe, set on <html data-theme>.
  *
- * scripts/dashboard-check.mjs drives this in a browser and asserts the rules.
+ * scripts/check-theme.mjs drives this in a browser (contrast per theme);
+ * scripts/dashboard-check.mjs, which asserted the September layout, is retired.
  */
 import "./fonts-self-hosted.css";
 import "./fonts-noto-emoji.css";

@@ -13,7 +13,8 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { apiListRooms, type RoomRow } from "@/lib/api";
-import codingFundamentals from "@/data/modules/coding-fundamentals.json";
+import { getModule } from "@/lib/catalog";
+import { paidModuleOf } from "@/lib/modules";
 import { NewRoomDialog } from "@/components/rooms/NewRoomDialog";
 import { enterRoom } from "@/lib/roomContext";
 
@@ -231,8 +232,12 @@ function TabPill({
  *  progress. Whole card enters the room; "View progress" opens the detail. */
 function ClassroomCard({ room }: { room: RoomRow }) {
   const enter = () => enterRoom(room.id, `/projects/${room.projectId}`);
-  const totalLessons = (codingFundamentals as { lessons: unknown[] }).lessons.length;
-  const doneLessons = room.completedLessons ?? 0;
+  // [PR-0] SPEC §3.7: the module is the paid module of the room's active
+  // lesson (never a hard-coded Coding Fundamentals), and the count is how many
+  // lessons the teacher opened, with no denominator.
+  const moduleId = paidModuleOf(room.projectId);
+  const moduleTitle = moduleId ? (getModule(moduleId)?.title ?? null) : null;
+  const opened = room.completedLessons ?? 0;
   const n = room.students.length;
   return (
     <div
@@ -265,9 +270,13 @@ function ClassroomCard({ room }: { room: RoomRow }) {
             {room.name}
           </div>
           <div className="text-[11px] mt-1 flex items-center gap-2 flex-wrap" style={{ color: "var(--ctp-overlay0)" }}>
-            <span className="truncate">{(codingFundamentals as { title: string }).title}</span>
-            <span>·</span>
-            <span>{`${doneLessons}/${totalLessons} lessons`}</span>
+            {moduleTitle && (
+              <>
+                <span className="truncate">{moduleTitle}</span>
+                <span>·</span>
+              </>
+            )}
+            <span>{`${opened} opened`}</span>
             <span>·</span>
             <Link
               to={`/rooms/${room.id}`}

@@ -57,13 +57,6 @@ const s = {
     cursor: "pointer",
     font: "inherit",
   } as CSSProperties,
-  disabled: {
-    display: "inline-block",
-    padding: "7px 13px",
-    borderRadius: 10,
-    border: "1px dashed var(--line)",
-    color: "var(--muted)",
-  } as CSSProperties,
   tag: {
     display: "inline-block",
     fontSize: 12,
@@ -172,6 +165,10 @@ export function Launcher() {
             <a href={room.teacherUrl} target="_blank" rel="noreferrer" style={{ color: "var(--accent)" }}>
               Open this room as the teacher
             </a>
+            {" · "}
+            <a href={`${teacherOrigin}/rooms/${encodeURIComponent(room.id)}?tab=check`} target="_blank" rel="noreferrer" style={{ color: "var(--accent)" }}>
+              Portfolio
+            </a>
           </p>
           <div style={s.row}>
             {room.children.length === 0 && <span style={s.muted}>No students.</span>}
@@ -186,10 +183,23 @@ export function Launcher() {
 
       <Card>
         <h2 style={s.h2}>Portfolio</h2>
-        <div style={s.row}>
-          <span style={s.disabled}>Parent link: portfolio session (coming)</span>
-          <span style={s.disabled}>Public wall: portfolio session (coming)</span>
-        </div>
+        <ol style={{ margin: "0 0 0 18px", padding: 0, fontSize: 14, lineHeight: 1.6 }}>
+          <li>
+            A child finishes a portfolio lesson (Aanya: Robo&apos;s Rocket; Meera: the Agent Card is ready now) and taps
+            &quot;Send to my teacher&quot;. Their own site is <code>/portfolio</code> on 127.0.0.1.
+          </li>
+          <li>
+            The teacher opens the room&apos;s <b>Portfolio</b> link above (Work to check), ticks the check and approves.
+          </li>
+          <li>
+            <b>Parent link:</b> the teacher makes it in the room&apos;s Portfolio tab, under <b>Walls</b>{" "}
+            (&quot;Make parent link&quot;), and copies it. Open it in a private window: the grown-up approves each piece there.
+          </li>
+          <li>
+            <b>Public link:</b> it appears once something is published (after the grown-up says yes). The child sees
+            &quot;See it as others will&quot; on their <code>/portfolio</code>; hiding a piece takes it off at once.
+          </li>
+        </ol>
       </Card>
 
       <Card>

@@ -15,6 +15,10 @@ import { clearStudentSession, getStudentInfo, isStudentSession } from "@/lib/stu
 import { getRoomContext, leaveRoom } from "@/lib/roomContext";
 import { unreadWhatsNewCount, WHATS_NEW_ACKED_EVENT } from "@/lib/whatsNew";
 import { supabase } from "@/lib/supabase";
+import { getLesson } from "@/lib/catalog";
+import { studentScope } from "@/lib/modules";
+import { portfolioEnabled } from "@/lib/portfolio/enabled";
+import { capstoneOf } from "@/lib/portfolio/pieceData";
 
 type Tool = "image" | "video" | "design" | "code" | "upload" | "settings" | null;
 
@@ -27,6 +31,7 @@ export function TopNav() {
   const profileConcepts = useStore((s) => s.profile.concepts);
   const inWorkspace = !!projectId;
   const paidStudent = isStudentSession() && getStudentInfo()?.type === "paid";
+  const portfolioNav = isStudentSession() && (!paidStudent || hasReadyFinal());
 
   // Unread What's New releases → nav badge (like the Concepts count). It's
   // localStorage-backed, so recompute on navigation and on the ack event that
@@ -158,10 +163,10 @@ export function TopNav() {
           )}
           {/* Portfolio is a CHILD page (SPEC §2, X1). Teachers' work lives in
            *  the room tabs, so a teacher has no Portfolio item (D15). With the
-           *  portfolio off, every child keeps it (the list). TODO(portfolio):
-           *  once portfolioEnabled() exists, hide it for a paid child when no
-           *  module in scope has a ready final (D14). */}
-          {isStudentSession() && (
+           *  portfolio off, every child keeps it (the list). With it on, a
+           *  paid child keeps it only while a module in scope has a ready
+           *  final (D14, hasReadyFinal below); a demo child always keeps it. */}
+          {portfolioNav && (
             <NavLink to="/portfolio" active={location.pathname === "/portfolio"}>Portfolio</NavLink>
           )}
         </div>
@@ -622,4 +627,21 @@ function ReplayStoryButton({ projectId }: { projectId: string }) {
       </svg>
     </button>
   );
+}
+
+/** D14: with the portfolio on, does any module in this paid child's scope have
+ *  a ready final? Ready = the module's capstone marker (portfolio's capstoneOf,
+ *  catalog only, so the manifests stay out of the main chunk) on a published
+ *  lesson; lesson-consistency-check.mjs keeps that marker on the module's
+ *  capstone slot row, the row finalLessonOf reads. Portfolio off: always true,
+ *  so production keeps today's nav. */
+function hasReadyFinal(): boolean {
+  if (!portfolioEnabled()) return true;
+  const me = getStudentInfo();
+  if (!me) return false;
+  const scope = studentScope({ grade: me.grade ?? null, activeProjectId: me.projectId ?? null, unlocked: me.unlocked ?? [] });
+  return scope.modules.some((m) => {
+    const id = capstoneOf(m);
+    return id !== null && getLesson(id)?.status === "published";
+  });
 }

@@ -18,16 +18,20 @@ const find = (groups: RoomLessonGroup[], projectId: string | null, moduleId?: st
     .flatMap((g) => g.lessons)
     .find((l) => l.projectId === projectId);
 
-test("G4 How AI Works room: one group, blip-l1..l9 all selectable, nothing from Grades 1-2", () => {
+test("G4 How AI Works room: one group, blip-l1..l9 all selectable, the L10 placeholder listed but not for students, nothing from Grades 1-2", () => {
   const groups = roomLessonGroups(
     { projectId: "blip-l3-train-test", unlocked: ["blip-l1-hatch", "blip-l2-feed-it", "blip-l3-train-test"], modules: ["how-ai-works"] },
     [4, 4, 4, 4],
   );
   assert.deepEqual(groups.map((g) => [g.moduleId, g.gradeBand]), [["how-ai-works", "3-5"]]);
   const ids = lessonsOf(groups).map((l) => l.projectId);
-  assert.deepEqual(ids, BLIP);
-  assert.ok(lessonsOf(groups).every((l) => l.selectable), "every blip lesson is selectable");
-  assert.deepEqual(lessonsOf(groups).map((l) => l.n), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  // The manifest's capstone slot (row 10, "Final project") is a placeholder
+  // with no lesson file yet (WP2): listed, never pickable.
+  assert.deepEqual(ids, [...BLIP, null]);
+  assert.ok(lessonsOf(groups).filter((l) => l.projectId).every((l) => l.selectable), "every blip lesson is selectable");
+  const l10 = lessonsOf(groups)[9];
+  assert.deepEqual([l10.n, l10.title, l10.selectable, l10.status], [10, "Final project", false, "not-for-students"]);
+  assert.deepEqual(lessonsOf(groups).map((l) => l.n), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
   // The Grades 1-2 lessons a teacher must never give this room are not offered at all.
   assert.equal(find(groups, "doodle-l10-expo"), undefined);
   assert.equal(find(groups, "tiny-l1-signal"), undefined);
@@ -100,7 +104,10 @@ test("mixed room (Grade 4 + Grade 7): grouped by module, each with its grade ban
   assert.equal(find(groups, "blip-l1-hatch")?.status, "opened");
   assert.equal(find(groups, "m8-l1-where-ai-helps")?.status, "not-opened");
   assert.equal(groups.find((g) => g.moduleId === "build-an-ai-agent")?.lessons.length, 10);
-  assert.ok(lessonsOf(groups).every((l) => l.selectable), "every G3-8 lesson listed is published");
+  // Every G3-8 lesson that has a file is published and pickable; the only
+  // other row is How AI Works' L10 placeholder (no file yet).
+  assert.ok(lessonsOf(groups).filter((l) => l.projectId).every((l) => l.selectable), "every G3-8 lesson listed is published");
+  assert.deepEqual(lessonsOf(groups).filter((l) => !l.projectId).map((l) => [l.n, l.status]), [[10, "not-for-students"]]);
 });
 
 test("roster grades alone pull in their band; K and null add nothing", () => {

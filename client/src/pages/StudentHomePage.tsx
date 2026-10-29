@@ -24,18 +24,13 @@ import { useStudentProgress } from "@/hooks/useStudentProgress";
 import { getCurriculum, getModule } from "@/lib/catalog";
 import { moduleView, pad2, studentScope, type LessonRowView, type ModuleView, type Voice } from "@/lib/modules";
 import { finalLessonOf, getModuleManifest } from "@/lib/moduleData";
+import { portfolioEnabled } from "@/lib/portfolio/enabled";
 import { cardState, homeCta, homeTotals, plural, type CardState, type HomeCta } from "@/lib/studentHome";
+import { tileFor } from "@/lib/lessonArt";
 import { trackOfModule } from "@/data/tracks";
 import { Bar, Btn, NumBadge, Pill, type State } from "@/components/modules/DashboardKit";
 import "./studioDashboard.css";
 import "./studentHome.css";
-
-/** The portfolio is OFF on this branch until the portfolio session's switch
- *  exists. While off: no final-piece chip, no wall counter, no "Send my final
- *  piece" band action (SPEC §3.1, E22), exactly PR-4's production behaviour.
- *  TODO(portfolio): replace with `portfolioEnabled()` from lib/portfolio/index.ts
- *  (SPEC §9.3) and the chip state with `finalPieceState()` (lib/portfolio/state.ts). */
-const PORTFOLIO_ON = false as boolean;
 
 /** Curriculum tint for an art block with no picture (every Grades 6-8 lesson). */
 const CURRICULUM_TINT: Record<string, string> = {
@@ -43,11 +38,6 @@ const CURRICULUM_TINT: Record<string, string> = {
   "coding-g3-5-paid": "var(--ctp-mauve)",
   "coding-g6-8-paid": "var(--ctp-blue)",
 };
-
-/** The small variant of a cover (scripts/gen-lesson-tiles.mjs writes it beside
- *  the cover; `pnpm gen:tiles --check` enforces it). Same rule as ModulePage's
- *  tileFor. TODO(WP3): move both to lib/lessonArt.ts (SPEC §3.1 band art). */
-const tileFor = (src: string): string => src.replace(/\.(webp|jpe?g|png)$/i, "-tile.webp");
 
 /** Every word this page says to a child, by voice. One map (SPEC §3.1). */
 const COPY = {
@@ -173,7 +163,7 @@ export function StudentHomePage() {
               <section aria-label="Your modules">
                 <div className={`sd-grid sh-grid${cards.length % 2 === 1 ? " odd" : ""}`}>
                   {cards.map((c) => (
-                    <ModuleCard key={c.moduleId} card={c} state={cardState(c.view, cta)} />
+                    <ModuleCard key={c.moduleId} card={c} state={cardState(c.view, cta)} isOpen={scope.isOpen} />
                   ))}
                 </div>
               </section>
@@ -315,8 +305,16 @@ function BandAction({ cta }: { cta: HomeCta }) {
 }
 
 /** One module. The card is the link; its footer button is a label inside it,
- *  never a second primary action (the band owns that). */
-function ModuleCard({ card, state }: { card: ModuleCardData; state: CardState }) {
+ *  never a second primary action (the band owns that).
+ *
+ *  Final-piece chip (SPEC §2 links, §3.1): only with the portfolio on
+ *  (portfolioEnabled(): `pnpm demo` today, off in production until PR-5/6) and
+ *  only when the module's final is "ready" (a published slot lesson with a
+ *  capstone marker). It links to the child's /portfolio, so it sits beside the
+ *  card link, never inside it (no nested links). Its state is the capstone's
+ *  open or locked state only: lib/portfolio exports no piece-state helper, and
+ *  the chip never guesses one. */
+function ModuleCard({ card, state, isOpen }: { card: ModuleCardData; state: CardState; isOpen: (projectId: string) => boolean }) {
   const v = card.view;
   const kit = KIT_STATE[state];
   const action =
@@ -330,11 +328,14 @@ function ModuleCard({ card, state }: { card: ModuleCardData; state: CardState })
           ? COPY.start
           : COPY.open;
   const actionTone = state === "next" ? " amber" : state === "current" || state === "inprogress" ? "" : " purple";
-  const final = PORTFOLIO_ON ? finalLessonOf(card.moduleId) : null;
+  const final = portfolioEnabled() ? finalLessonOf(card.moduleId) : null;
+  const ready = final?.status === "ready" ? final : null;
+  const finalOpen = ready ? isOpen(ready.projectId) : false;
   return (
+    <div className="sh-cell">
     <Link
       to={`/modules/${card.moduleId}`}
-      className={`sd-card is-${state === "current" ? "current" : kit} sh-card-${state}`}
+      className={`sd-card is-${state === "current" ? "current" : kit} sh-card-${state}${ready ? " has-final" : ""}`}
       aria-label={`Module ${card.position}, ${card.title}, ${COPY.card[state]}, ${v.counts.done} of ${plural(v.counts.total, "lesson")}`}
     >
       <div className="sd-card-top">
@@ -355,9 +356,16 @@ function ModuleCard({ card, state }: { card: ModuleCardData; state: CardState })
         </span>
         <span className={`sd-btn sm${actionTone}`}>{action}</span>
       </div>
-      {/* Final-piece chip: portfolio-owned states (SPEC §3.3), hidden while the
-       *  portfolio is off and whenever the final is not "ready". */}
-      {final?.status === "ready" && <span className="sd-chip quiet sh-final">Final piece: Lesson {final.n}</span>}
     </Link>
+      {ready && (
+        <Link
+          to={`/portfolio#${ready.projectId}`}
+          className="sd-chip quiet sh-final"
+          aria-label={`Final piece, Lesson ${ready.n}, ${finalOpen ? "open" : "locked"}. Open my portfolio`}
+        >
+          {`Final piece: Lesson ${ready.n}${finalOpen ? "" : " · Locked"}`}
+        </Link>
+      )}
+    </div>
   );
 }

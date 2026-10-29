@@ -44,7 +44,15 @@
 
 /* "Done for now" card: no state accent, like the band. */
 .sd-card.sh-card-waiting { border-color: var(--hairline); }
-.sd-card .sh-final { align-self: flex-start; }
+/* A module card with a final-piece chip: the chip is its own link beside the
+ * card link (never nested), drawn over the card's bottom edge. */
+.sh-cell { position: relative; display: flex; flex-direction: column; min-width: 0; }
+.sh-cell > .sd-card { flex: 1; }
+.sh-cell > .sd-card.has-final { padding-bottom: 54px; }
+.sh-cell > .sh-final { position: absolute; left: 20px; bottom: 16px; }
+/* 44px tap target (SPEC §7) without a taller pill. */
+.sh-cell > .sh-final::after { content: ""; position: absolute; inset: -10px -6px; }
+.sh-cell > .sh-final:hover { color: var(--text-strong); border-color: var(--border-current); }
 
 /* Young voice (Grades K-2): the band's text column breathes a little more. */
 .sh-root[data-voice="young"] .sd-band-body h2 { font-size: calc(var(--fs-module-title) + 2px); }
