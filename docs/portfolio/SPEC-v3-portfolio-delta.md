@@ -9,8 +9,8 @@ does it. Layout folds this into SPEC v3; nothing here changes SPEC.md directly
 
 **Proven only locally.** Everything below runs in `pnpm demo` against the fake
 server:
-- `scripts/portfolio-demo-flow.mjs`: 42 API checks;
-- `scripts/portfolio-demo-ui.mjs`: 20 checks clicked in a browser.
+- `scripts/portfolio-demo-flow.mjs`: 54 API checks;
+- `scripts/portfolio-demo-ui.mjs`: 28 checks clicked in a browser.
 
 The real api, migration and public deploy (PR-6, PR-7) are not written.
 
@@ -43,7 +43,7 @@ it public, at the unguessable link.
 | §3.5 queue row | "Try N of 3" | "version N"; demo or module project | `components/portfolio/teacher/TeacherPortfolio.tsx` |
 | §3.5 Approve label | "goes public now" when the wall is public | "Approve · goes to the parent": a teacher's yes never publishes by itself | same |
 | §3.6 Walls | Slips, Slips returned, link cards, Withdraw, Make private | Per child: on the wall, waiting for the parent, with you, parent link (make / remake, shown once), new public link, reports | same |
-| §3.7 pill | "2 waiting for a slip" | "N to check · N waiting for a parent" (`/api/portfolio/summary`) | pill: portfolio, after layout's integration commit |
+| §3.7 pill | "2 waiting for a slip" | "1 reported · 3 to check · 2 waiting for a parent" (`/api/portfolio/summary`), on demo rooms too (P-24). The Rooms badge counts to check + reported, never waiting for a parent | `lib/portfolio/summary.ts`, `lib/portfolioSummary.ts`, `RoomWaitingPill.tsx`; `RoomsListPage` slot; `TopNav` badge |
 | §3.10 misses | + asking, ready, declined, expired consent | Not published, hidden, taken down, unknown, retired, room archived, open report | `engine.ts` `isPublic` |
 | §3.11 grown-up stop | Hides; the teacher confirms (B1) | **Kept** on the public page. Also: the parent's own "Stop sharing everything" on the parent page unpublishes all and replaces the public link, with no teacher step (the parent link authenticates them) | `engine.ts` `parentStop`, `report` |
 | §4.1 piece key | `moduleId` | `projectId` (demos have no module identity), so `/p/<linkId>/<projectId>` | `engine.ts`, routes |
@@ -90,7 +90,6 @@ room), §4.3 (freeze at send; server-side freezers), §4.6 take-down, §4.13
 - **Real server:** the api routes (PR-6) and the migration draft for the §8.3
   shape above.
 - **Public deploy (PR-7):** the rewrite for `/p/*` and `/f`, plus rate limits.
-- **Room card:** the pill and the Rooms badge, after layout's integration
-  commit.
-- **Piece kinds** beyond maze-run and sheet. The Hatch exhibit waits for How
-  AI Works L10.
+- **Piece kinds:** `web-app` (`planner-blocks`, needs a screenshot at send).
+  The Hatch and doodle exhibits wait for How AI Works L10 and
+  `doodle-l10-expo`.

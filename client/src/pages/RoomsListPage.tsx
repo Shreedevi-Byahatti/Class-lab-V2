@@ -17,6 +17,8 @@ import { getModule } from "@/lib/catalog";
 import { paidModuleOf } from "@/lib/modules";
 import { NewRoomDialog } from "@/components/rooms/NewRoomDialog";
 import { enterRoom } from "@/lib/roomContext";
+import { usePortfolioSummary } from "@/lib/portfolioSummary";
+import { RoomWaitingPill } from "@/components/portfolio/teacher/RoomWaitingPill";
 
 /** Resolve a project's human title from its id (the card otherwise shows the
  *  raw slug, leaking internal version suffixes like "-v2"). */
@@ -48,6 +50,8 @@ export function RoomsListPage() {
   const [deepLinkProject, setDeepLinkProject] = useState<string | null>(null);
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
+  // Portfolio waiting counts per room (null when the portfolio is off).
+  const summary = usePortfolioSummary();
 
   async function refresh() {
     try {
@@ -156,9 +160,14 @@ export function RoomsListPage() {
           )
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {shown.map((r) =>
-              tab === "classrooms" ? <ClassroomCard key={r.id} room={r} /> : <RoomCard key={r.id} room={r} />,
-            )}
+            {shown.map((r) => {
+              // Portfolio's slot (SPEC §3.7): the waiting pill, on demo rooms too
+              // (demo pieces live with their room, P-24).
+              const pill = <RoomWaitingPill roomId={r.id} waiting={summary?.[r.id]} />;
+              return tab === "classrooms"
+                ? <ClassroomCard key={r.id} room={r} pill={pill} />
+                : <RoomCard key={r.id} room={r} pill={pill} />;
+            })}
           </div>
         )}
 
@@ -230,7 +239,7 @@ function TabPill({
 /** A recurring Classroom card, same calm shell as RoomCard, but surfaces the
  *  classroom facts: recurring + student count, the curriculum, and lesson
  *  progress. Whole card enters the room; "View progress" opens the detail. */
-function ClassroomCard({ room }: { room: RoomRow }) {
+function ClassroomCard({ room, pill }: { room: RoomRow; pill?: React.ReactNode }) {
   const enter = () => enterRoom(room.id, `/projects/${room.projectId}`);
   // [PR-0] SPEC §3.7: the module is the paid module of the room's active
   // lesson (never a hard-coded Coding Fundamentals), and the count is how many
@@ -290,6 +299,7 @@ function ClassroomCard({ room }: { room: RoomRow }) {
               View progress
             </Link>
           </div>
+          {pill && <div className="mt-2 empty:hidden">{pill}</div>}
         </div>
       </div>
     </div>
@@ -306,7 +316,7 @@ function fmtRoomCreated(iso: string): string {
   );
 }
 
-function RoomCard({ room }: { room: RoomRow }) {
+function RoomCard({ room, pill }: { room: RoomRow; pill?: React.ReactNode }) {
   const title = useProjectTitle(room.projectId);
   const enter = () => enterRoom(room.id, `/projects/${room.projectId}`);
   // Portfolio pattern: a calm card whose hover swaps the surface to a
@@ -378,6 +388,7 @@ function RoomCard({ room }: { room: RoomRow }) {
               View progress
             </Link>
           </div>
+          {pill && <div className="mt-2 empty:hidden">{pill}</div>}
         </div>
       </div>
     </div>

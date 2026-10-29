@@ -19,6 +19,7 @@ import { getLesson } from "@/lib/catalog";
 import { studentScope } from "@/lib/modules";
 import { portfolioEnabled } from "@/lib/portfolio/enabled";
 import { capstoneOf } from "@/lib/portfolio/pieceData";
+import { useTeacherWaitingTotal } from "@/lib/portfolioSummary";
 
 type Tool = "image" | "video" | "design" | "code" | "upload" | "settings" | null;
 
@@ -32,6 +33,9 @@ export function TopNav() {
   const inWorkspace = !!projectId;
   const paidStudent = isStudentSession() && getStudentInfo()?.type === "paid";
   const portfolioNav = isStudentSession() && (!paidStudent || hasReadyFinal());
+  // SPEC §3.7: pieces to check + open reports across the teacher's rooms; 0
+  // (no request) for a child or with the portfolio off.
+  const roomsWaiting = useTeacherWaitingTotal();
 
   // Unread What's New releases → nav badge (like the Concepts count). It's
   // localStorage-backed, so recompute on navigation and on the ack event that
@@ -138,7 +142,7 @@ export function TopNav() {
           {/* Teacher-only: Rooms holds both paid classes and demos behind a
            *  toggle. Students never see it. */}
           {!isStudentSession() && (
-            <NavLink to="/rooms" active={location.pathname === "/rooms" || location.pathname.startsWith("/rooms/")}>Rooms</NavLink>
+            <NavLink to="/rooms" active={location.pathname === "/rooms" || location.pathname.startsWith("/rooms/")} badge={roomsWaiting}>Rooms</NavLink>
           )}
           {/* A paid child's "Projects" is their /home (SPEC §2 nav), active on
            *  /home, /projects (which redirects there) and a module page. Demo

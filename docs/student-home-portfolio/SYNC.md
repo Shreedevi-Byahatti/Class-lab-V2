@@ -1265,3 +1265,49 @@ a look!" (`WallView.tsx:33`).
 
 **Next (portfolio):** the room-card pill and the Rooms badge, now that the
 ClassroomCard slot is free.
+
+### Portfolio session: room card pill and Rooms badge built (2026-10-29)
+
+**The pill** shows on every room card, demo rooms included, because demo pieces
+live with their room (P-24).
+- Wording: "1 reported · 3 to check · 2 waiting for a parent". Reported comes
+  first, each part is left out at 0, and the pill is hidden when all three are 0.
+- Colour: red when something is reported, amber when there is work to check,
+  quiet grey when the room only waits on parents.
+- Link: Walls (`?tab=walls`) when anything is reported, otherwise Work to check
+  (`?tab=check`). Clicking the pill does not also enter the room.
+- Placement: through a `pill` prop slot on `ClassroomCard` and `RoomCard`. That
+  is portfolio's hunk in `RoomsListPage.tsx`.
+
+**The Rooms nav badge** counts to check + reported across the teacher's rooms.
+"Waiting for a parent" is not the teacher's to do, so it is not counted. The
+change to `TopNav.tsx` is one line: `badge={roomsWaiting}` on the Rooms
+`NavLink`, plus the hook call.
+
+**Data:** one shared copy of `GET /api/portfolio/summary`
+(`lib/portfolioSummary.ts`).
+- It is fetched on mount and when the tab becomes visible again.
+- `TeacherPortfolio` refreshes it after every action, so the badge clears as
+  soon as the last piece is checked.
+- When the portfolio is off, or for a child, nothing is requested and the hooks
+  return null or 0. So in production (`portfolioEnabled()` false) both stay
+  hidden.
+
+**Verified:**
+- `portfolio-demo-ui.mjs`: 28 of 28 checks pass. The teacher now goes through the
+  real `/rooms` page and the room's Portfolio tab, not the preview entry. The run
+  checks:
+  - the pill reads "1 to check" and the badge "1", and the pill opens Work to
+    check;
+  - after approval, the badge clears and the pill reads "1 waiting for a parent";
+  - after a public report, the pill reads "1 reported", the badge reads 1, and
+    the pill opens Walls.
+- `summary.test.ts`: 3 of 3 pass.
+- `test:client`: 409 of 409 pass.
+- `portfolio-demo-flow.mjs`: 54 of 54 pass.
+- typecheck, demo tsc and build pass; `validate:lessons` reports 63 valid.
+
+Screenshot: `docs/portfolio/design/local-demo/08-teacher-rooms-pill.webp`.
+
+**Not checked:** dark and vibe themes. The pill uses the page's own `--ctp-*`
+tokens, but layout's walkthrough is the check.

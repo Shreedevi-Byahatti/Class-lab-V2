@@ -17,6 +17,7 @@ import {
   teacherFrozenImage, getRoomQueue, getRoomWalls, makeParentLink, newPublicLink, parentLinkUrl, resolveReport, reviewVersion, PortfolioApiError,
 } from "@/lib/portfolioApi";
 import { checkPublicText, namesIn } from "@/lib/portfolio/text";
+import { refreshPortfolioSummary } from "@/lib/portfolioSummary";
 import type { QueueItem, RoomWallRow } from "@/lib/portfolio/types";
 
 export function TeacherPortfolio({ roomId, initialTab = "check" }: { roomId: string; initialTab?: "check" | "walls" }) {
@@ -31,6 +32,8 @@ export function TeacherPortfolio({ roomId, initialTab = "check" }: { roomId: str
       setQueue(q);
       setWalls(w);
       setFailed(false);
+      // The room card pill and the Rooms badge follow every action taken here.
+      void refreshPortfolioSummary();
     } catch {
       setFailed(true);
     }

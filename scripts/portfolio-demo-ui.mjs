@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // portfolio-demo-ui.mjs — the portfolio flow CLICKED in a real browser against
 // `pnpm demo` (LOCAL fake server only), one browser context per role:
-//   child (127.0.0.1) → teacher (localhost) → parent (parent link) → public
-//   wall → child hides and shows again; plus the end-of-lesson card's offer.
+//   child (127.0.0.1) → teacher (localhost: Rooms badge, room card pill, the
+//   room's Portfolio tab) → parent (parent link) → public wall → child hides
+//   and shows again; plus the end-of-lesson card's offer.
 // Resets the demo data. Screenshots go to the folder given as the first arg.
 //
 //   pnpm demo     # in another terminal
@@ -63,24 +64,37 @@ await kid.locator(".pf-sheet-panel button.primary").click(); await kid.waitForTi
 await kid.getByRole("button", { name: "Back to my portfolio" }).click(); await kid.waitForTimeout(1000);
 ok((await kid.locator(".pf-state").first().innerText()) === "With my teacher", "her card says With my teacher");
 
-console.log("Teacher: check and approve, make the parent link");
+console.log("Teacher: Rooms badge and room pill → check and approve, make the parent link");
 const t = await page("teacher");
-await t.goto(`${BASE}/preview-portfolio-teacher.html?room=${room.id}`); await t.waitForTimeout(2000);
-ok((await t.getByRole("tab").first().innerText()) === "Work to check · 1", "Work to check · 1");
-ok(await t.locator("button.primary").isDisabled(), "Approve is off until the tick");
+const pill = t.locator('[data-testid="room-waiting-pill"]');
+const roomsBadge = async () => { const l = t.locator('a.nav-link[href="/rooms"] span').nth(1); return (await l.count()) ? l.innerText() : ""; };
+await t.goto(`${BASE}/rooms`);
+await pill.waitFor({ timeout: 30000 });
+ok((await pill.innerText()) === "1 to check", "the room card pill says 1 to check");
+ok((await roomsBadge()) === "1", "the Rooms nav badge says 1");
+await shot(t, "teacher-rooms-pill");
+await pill.click(); await t.waitForTimeout(2500);
+ok(t.url().endsWith(`/rooms/${room.id}?tab=check`), "the pill opens the room's Work to check");
+const pf = t.locator(".pf-embed");
+ok((await pf.getByRole("tab").first().innerText()) === "Work to check · 1", "Work to check · 1");
+ok(await pf.locator("button.primary").isDisabled(), "Approve is off until the tick");
 await t.fill("#pf-wallnote", "You found the loop yourself!");
 await t.locator(".pf-check input").check();
 await t.getByRole("button", { name: "See it as the public will" }).click();
 const prev = await t.locator(".pf-public-preview").innerText();
 ok(prev.includes("You found the loop yourself!") && !prev.includes("Aanya"), "the teacher's public preview shows the note and no real name");
 await shot(t, "teacher-check");
-await t.locator("button.primary").click(); await t.waitForTimeout(1200);
-ok((await t.locator(".pf-banner").first().innerText()) === "Nothing to check right now.", "approved; the queue is empty");
-await t.getByRole("tab", { name: /Walls/ }).click(); await t.waitForTimeout(600);
+await pf.locator("button.primary").click(); await t.waitForTimeout(1200);
+ok((await pf.locator(".pf-banner").first().innerText()) === "Nothing to check right now.", "approved; the queue is empty");
+await t.waitForTimeout(600);
+ok((await roomsBadge()) === "", "the Rooms badge clears once nothing is left to check");
+await pf.getByRole("tab", { name: /Walls/ }).click(); await t.waitForTimeout(600);
 await t.getByRole("button", { name: "Make parent link" }).first().click(); await t.waitForTimeout(800);
 const parentUrl = await t.locator(".pf-linkbox input").first().inputValue();
 ok(/\/public-wall\.html#f=/.test(parentUrl), "the parent link carries its code after #");
 await shot(t, "teacher-walls");
+await t.goto(`${BASE}/rooms`); await pill.waitFor({ timeout: 10000 });
+ok((await pill.innerText()) === "1 waiting for a parent", "the pill now says 1 waiting for a parent");
 
 console.log("Parent: approve on the parent link");
 const par = await page("parent");
@@ -110,6 +124,16 @@ ok((await pub.locator("h1").innerText()) === "There's nothing to see at this lin
 await kid.getByRole("button", { name: "Show it on my wall" }).click(); await kid.waitForTimeout(800);
 await pub.reload(); await pub.waitForTimeout(1200);
 ok((await pub.locator("h1").innerText()).startsWith("Hi, I'm"), "shown again without a new approval");
+
+console.log("A report reaches the teacher");
+await pub.getByRole("button", { name: "Report a problem" }).click(); await pub.waitForTimeout(400);
+await pub.locator('input[name="reason"]').first().check();
+await pub.getByRole("button", { name: "Send", exact: true }).click(); await pub.waitForTimeout(1000);
+await t.goto(`${BASE}/rooms`); await pill.waitFor({ timeout: 10000 });
+ok((await pill.innerText()) === "1 reported", "the pill says 1 reported");
+ok((await roomsBadge()) === "1", "a report counts on the Rooms badge");
+await pill.click(); await t.waitForTimeout(2500);
+ok(t.url().endsWith(`/rooms/${room.id}?tab=walls`), "a report opens Walls");
 
 ok(errs.length === 0, `no page errors${errs.length ? `: ${errs.join(" | ")}` : ""}`);
 await b.close();
