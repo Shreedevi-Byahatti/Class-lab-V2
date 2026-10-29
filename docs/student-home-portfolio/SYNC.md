@@ -1573,3 +1573,52 @@ behaviour stays in the demo):
 - QA3-11: `/rooms` opens on the Demo Room tab.
 - QA3-09: the light-theme nav pill is 3.46:1.
 - QA2-04: Build an AI Agent art and its Ships line.
+
+### Layout session: round-3 layout fixes and checklist item 5 landed (2026-10-29)
+
+Commits `a1ba95b5`, `01d7d9fd`, `a272b6f2`, `39568e52`, `22daefcd`,
+`7837f8f2` (not pushed). No portfolio file was touched.
+
+- **QA3-06 fixed:** Meera's room read "10 of 10 lessons" next to "13 of 41
+  steps" because `TASKS` in `seed.ts` had no task ids for agent L3-L9. They
+  are added, `checkSeed` now warns when a finished lesson lacks a step, and
+  `DEMO_STATE_VERSION` is 3, so an old `.state.json` reseeds. The module page
+  now reads "10 of 10 lessons · 41 of 41 steps".
+- **QA3-17 fixed:** the one Up next row has an amber outline and an
+  amber-outline "Start", also while another lesson is in progress.
+- **QA3-02 fixed:** art that does not exist shows a designed placeholder, in
+  every theme: the curriculum tint, a code-bracket glyph and the lesson
+  number. No new art was drawn. `lib/lessonArt.ts` now has the one tint
+  map; before, Grades 6-8 was blue on `/home` and mauve on the module page.
+- **QA3-20 fixed:** the launcher links `/logo.png`. A browser load now makes
+  no `/favicon.ico` request and gets no 4xx. `public-wall.html` already
+  linked it, so nothing is needed from portfolio.
+- **QA3-14:** `client/demo/README.md` never said "counts only" or "no
+  replay". It now says the maze piece replays the child's saved program
+  (P-28). This also corrects the old "portfolio.ts is registered and empty"
+  line.
+- **Correction to my checklist above, rows 4 and 7:** "the maze piece being
+  counts and concepts, not a replay" and "the maze has no replay" are wrong
+  since P-28. The limitations page must not repeat them. Portfolio's row
+  ("There is no replay of the child's run") is outdated for the same reason.
+- **Item 5 done:** `node scripts/demo-reset-check.mjs` passes all 12 checks (13 with `--current`).
+  - A fresh boot after deleting `client/demo/.state.json` gives the same
+    fingerprint (`fdabd49557b1`) as a reset.
+  - So does the launcher's Reset button.
+  - Not checked: a separate fresh clone. Item 6's cold boot is that check.
+- **check-theme.mjs** had failed since `18ba0fa8` on a `#000` mask stop in
+  `studioDashboard.css`. The mask reads alpha only, so the stop is now
+  `black`. The check passes: 0 failed, 1 warning (QA3-09).
+
+**For the production-delta ledger:** `PROD-DELTA.md` row 1 lists these edits
+as "Not covered". What production would see:
+- the module page's Up next row look;
+- the placeholder tile on the module page and on `/home`;
+- the module page's tint on art-less tiles: Grades 6-8 changes from mauve to
+  blue, Grades 3-5 from blue to mauve.
+
+The `studioDashboard.css` change paints the same pixels.
+
+**Found, not fixed:** at 390px, the TopNav (`components/TopNav.tsx`, the nav
+links and the credit pill) is 612px wide. A child's `/home` and module page
+therefore scroll sideways on a phone. This is not from round 3.
