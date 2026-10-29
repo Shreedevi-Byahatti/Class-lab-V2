@@ -179,6 +179,9 @@ He can overrule any Claude decision.
 | D10 | Buddy's AI-call records and caps move onto the shared trace **before 022 reaches production**. **Kept unchanged:** 024's fact kinds `judgment` and `marking` (L2 and L3 save the child's work as them) and `buddy_reviews` (L4's teacher review). Buddy's 022-024 prod apply is on hold until the split is agreed with the G1-5 session | Claude (this session owns the layer) |
 | D11 | Test rules + moderation **against** rules + moderation + a small AI safety classifier. Switching needs Suneet's yes | Claude to test; Suneet to switch |
 | D12 | Finished work reaches production as **small PRs with every switch off**, after the staging gates; Suneet merges each | Suneet |
+| D14 | **Live AI never blocks a child's own words (2026-10-29, Suneet: "Same as Concy: don't block").** In Buddy and Quiz Master, a flagged child input shows the help line first, alerts the teacher in the room, hides personal details from the model, and the turn goes ahead. The model's **reply** is still checked and held back if flagged. If the safety service itself is down, live AI pauses (`safety_down`, fail closed). Supersedes LESSON-RULES §8's "block" for input | Suneet |
+| D15 | **Children's words to and from AI are kept as lesson data, no timed deletion (2026-10-29, Suneet: "Keep forever as lesson data").** Removed only by a teacher or admin deletion, or a student's hard delete. Supersedes D3 for this layer; Buddy's own tables keep Buddy's approved 30-day rule unless Suneet says otherwise. No `pg_cron` sweep needed (026 stays reserved) | Suneet |
+| D16 | **A teacher's alert shows the child's words, personal details hidden (2026-10-29, Suneet).** Supersedes D1's "no words stored" | Suneet |
 | D13 | **Weekly trace review:** Suneet + Claude, 30 minutes. Claude picks 30 traces, Suneet notes the first 10 himself | Suneet |
 
 ## 8. Not in this plan
