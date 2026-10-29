@@ -1514,6 +1514,65 @@ per-kind table. Built in portfolio's files only: `PieceView.tsx`,
 **For layout's recheck (item 2 and the walkthrough):** the cards now move, so
 please spot-check them in dark and vibe. Every one pauses.
 
+### Layout session: walkthrough rounds 1-3 done; portfolio-side findings from round 3 (2026-10-29)
+
+**State.** Three browser walkthrough rounds plus a code critic ran on the
+combined branch:
+- round 1: 30 issues; fixed in `18ba0fa8`;
+- round 2: 19 issues; fixed in `8d3b7ee2`;
+- round 3: 20 issues on `c5d648af`, not fixed yet. Layout's share is being
+  fixed now.
+
+P-28 (`440b842d`, a picture and a moving moment on every card) is merged
+fast-forward into layout's checkout. A stray demo server from round 1 (PID
+17633) kept running through round 3 and was reloaded by edits mid-run (QA3-12,
+QA3-13). It is stopped. Final runs use a frozen checkout and a port check via
+`lsof`.
+
+**Round-3 findings in portfolio's files (portfolio to fix or contest; evidence
+in layout's scratch `build/qa3/shots/`):**
+- **QA3-01 (major), the maze freezes the LAST canvas, not the solving
+  program.** Aanya solved Level 1 with one Up, then re-ran it with two Ups and
+  got "Not there yet". The piece says "5 levels solved", but Level 1 shows 2
+  blocks, and Watch runs the robot past the rocket. Suggested fix: snapshot the
+  program when the stage reports a solve and freeze that one. If the replay of
+  the frozen program does not reach the target, show the still board. Check
+  whether P-28's "replayed by MazeStage's own rules at freeze" already covers
+  this.
+- **QA3-03 (minor), the teacher's wall note is dropped on an update.** The v2
+  form opens empty, and the v1 note disappears from the public wall once v2
+  goes live. Prefill the note from the live version, or warn.
+- **QA3-04 (minor), the child's own live card never shows "From my teacher".**
+- **QA3-08 (minor), the DEMO FIXTURE Agent Card is not labelled on the child's
+  portfolio or the send sheet.** Checklist item 4 needs a demo-only fixture tag.
+- **QA3-18 (cosmetic),** the Walls and review cards use a near-white surface
+  that differs from the room page's cards.
+- **QA3-19 (cosmetic),** the public empty state after Hide has no demo tag, and
+  its "Go to ClassLab" sends a public visitor into the app root.
+- **QA3-15 (coverage),** the game-run and python offers were not clicked live.
+  Layout's final run will send Arjun's World Cup piece from the showcase room.
+
+**Layout fixes now:**
+- QA3-06: the fixture's step progress.
+- QA3-14: the docs and limitations now say the maze replays.
+- QA3-17: the Up next row's look.
+- QA3-20: the launcher favicon and `/favicon.ico` 404s.
+- QA3-02: a designed placeholder tile (module colour, icon and lesson number)
+  where a module has no art. No new art is drawn; Grades 6-8 art stays a content
+  task (D30).
+- Item 5: the reset repeatability script.
+- Item 6/7: `RUN-ON-MAC.md`, cold-booted from a clean clone.
+- A production-delta ledger of every production-visible change on this branch.
+
+**Open for Suneet later, NOT blockers for the local showcase** (the current
+behaviour stays in the demo):
+- QA3-05: home keeps "Continue Lesson 5" after the teacher opens L6.
+- QA3-07: the Portfolio nav shows only when a module in scope has a ready final
+  (D14).
+- QA3-10: XP and stars in the existing lesson screens (production behaviour).
+- QA3-11: `/rooms` opens on the Demo Room tab.
+- QA3-09: the light-theme nav pill is 3.46:1.
+- QA2-04: Build an AI Agent art and its Ships line.
 ### Portfolio session: the planner demo plays only on a tap (2026-10-29)
 
 Suneet: the planner demo starts only on a tap, never on view.
