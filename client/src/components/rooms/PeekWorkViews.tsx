@@ -55,6 +55,39 @@ export function lookingAtOf(task: Record<string, unknown>): PeekTask["lookingAt"
   return undefined;
 }
 
+/** A past step's saved blocks, or null. The server stamps the current workspace
+ *  into blocks_by_task on every save, so a step the child only arrowed past holds
+ *  an EARLIER step's program; it is only that step's work once they ran, won or
+ *  finished it. */
+export function stepSnapshot(
+  id: string,
+  p: { blocksByTask?: Record<string, unknown> | null; attempts: Record<string, number>; won: Set<string>; done: Set<string> },
+): unknown {
+  const worked = (p.attempts[id] ?? 0) > 0 || p.won.has(id) || p.done.has(id);
+  return worked ? p.blocksByTask?.[id] ?? null : null;
+}
+
+type QuizAnswer = { projectId?: string | null; taskId?: string | null; beatIndex?: number } & Record<string, unknown>;
+
+/** The child's final answer per question on one step of one lesson (events in
+ *  time order, so the last write per question wins). Lessons share step ids
+ *  (tiny and robo "quick-check", "big-check"), so an answer counts only for the
+ *  lesson it was given in. */
+export function answersForStep<T extends QuizAnswer>(
+  events: readonly { payload?: T | null }[],
+  lessonId: string | null | undefined,
+  taskId: string | null | undefined,
+): ({ beatIndex: number } & T)[] {
+  if (!lessonId || !taskId) return [];
+  const byBeat = new Map<number, T>();
+  for (const e of events) {
+    const p = e.payload;
+    if (!p || p.taskId !== taskId || p.projectId !== lessonId) continue;
+    if (typeof p.beatIndex === "number") byBeat.set(p.beatIndex, p);
+  }
+  return [...byBeat.entries()].sort((a, b) => a[0] - b[0]).map(([beatIndex, p]) => ({ ...p, beatIndex }));
+}
+
 function ago(iso?: string): string | null {
   if (!iso) return null;
   const s = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 1000));

@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { lookingAtOf, stepKind } from "./PeekWorkViews.tsx";
+import { answersForStep, lookingAtOf, stepKind, stepSnapshot } from "./PeekWorkViews.tsx";
 
 const dir = join(dirname(fileURLToPath(import.meta.url)), "../../data/projects");
 const lessons = readdirSync(dir)
@@ -46,4 +46,35 @@ test("the fallback reads both lesson shapes: theory title/body, and a first beat
   assert.deepEqual(lookingAtOf({ theory: { title: "Every **hero**", body: "A  pipeline" } }), { heading: "Every hero", text: "A pipeline" });
   assert.deepEqual(lookingAtOf({ theory: { beats: [{ explainer: { term: "Make a variable", text: "A **box**" } }] } }), { heading: "Make a variable", text: "A box" });
   assert.equal(lookingAtOf({}), undefined);
+});
+
+// ── False data (G1-5 blocks stress test, 2026-10-29) ──────────────────────
+
+test("a quiz answer from one lesson never shows on another lesson's step with the same id", () => {
+  // tiny lessons all call their checks "quick-check"; the child took L1's, not L2's
+  const ids = lessons.flatMap((l) => (l.tasks ?? []).map((t) => `${l.id}/${t.id}`));
+  const shared = ids.filter((x) => x.endsWith("/quick-check")).length;
+  assert.ok(shared > 1, `${shared} lessons share the step id quick-check`);
+  const events = [
+    { payload: { projectId: "tiny-l1-signal", taskId: "quick-check", beatIndex: 0, correct: true, optionLabel: "A" } },
+    { payload: { projectId: "tiny-l1-signal", taskId: "quick-check", beatIndex: 0, correct: false, optionLabel: "B" } },
+    { payload: { projectId: "tiny-l1-signal", taskId: "quick-check", beatIndex: 1, correct: true, optionLabel: "C" } },
+  ];
+  assert.deepEqual(answersForStep(events, "tiny-l2-kitchen", "quick-check"), [], "L2's untaken check stays empty");
+  const l1 = answersForStep(events, "tiny-l1-signal", "quick-check");
+  assert.deepEqual(l1.map((a) => [a.beatIndex, a.optionLabel]), [[0, "B"], [1, "C"]], "last answer per question wins");
+  assert.deepEqual(answersForStep([{ payload: { taskId: "quick-check", beatIndex: 0 } }], "tiny-l1-signal", "quick-check"), [], "an answer with no lesson is not guessed");
+  assert.deepEqual(answersForStep(events, null, "quick-check"), [], "no lesson known yet, nothing shown");
+});
+
+test("a step the child only arrowed past does not show an earlier step's program", () => {
+  // world-cup-penalties: worked step 3, arrowed 4 -> 11; every save stamped step 3's blocks
+  const step3 = { blocks: { languageVersion: 0, blocks: [{ type: "when_flag" }, { type: "kick_left" }] } };
+  const blocksByTask: Record<string, unknown> = { s3: step3, s5: step3, s6: step3, s7: step3, s8: step3, s10: step3 };
+  const p = { blocksByTask, attempts: { s3: 2 }, won: new Set(["s3"]), done: new Set<string>() };
+  assert.equal(stepSnapshot("s3", p), step3, "the worked step keeps its snapshot");
+  for (const id of ["s5", "s6", "s7", "s8", "s10"]) assert.equal(stepSnapshot(id, p), null, `${id} shows its words, not step 3's program`);
+  assert.equal(stepSnapshot("s5", { ...p, attempts: { s5: 1 } }), step3, "once they run a step, its blocks are theirs");
+  assert.equal(stepSnapshot("s6", { ...p, done: new Set(["s6"]) }), step3, "a finished step keeps its snapshot");
+  assert.equal(stepSnapshot("s9", p), null, "no snapshot at all, nothing shown");
 });
