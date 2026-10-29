@@ -242,6 +242,8 @@ router.get("/:id", async (req, res) => {
         .eq("project_id", canonicalProjectId(room.project_id))
     : { data: [] as never[] };
 
+  const alerts = await roomAlerts(ids, ALERT_WINDOW_MS);
+
   res.json({
     room: {
       id: room.id,
@@ -259,8 +261,47 @@ router.get("/:id", async (req, res) => {
     },
     students: students ?? [],
     progress: progress ?? [],
+    alerts,
   });
 });
+
+// ── Teacher alerts (docs/ai-studio/live-ai/PHASE-0-CONCY.md) ──────────
+// A child's Concy message our safety check flagged. Read from the turn's
+// trace (student_events type ai_trace, alert = true), the ONE place a turn is
+// logged. Owner-filtered: only ids of students in a room this teacher owns
+// ever reach this query (service role bypasses RLS).
+const ALERT_WINDOW_MS = 12 * 60 * 60 * 1000;
+type TraceRow = { id: number; student_id: string; created_at: string; payload: Record<string, any> };
+async function roomAlerts(studentIds: string[], windowMs: number | null, limit = 30) {
+  if (studentIds.length === 0) return [];
+  let q = supabaseAdmin
+    .from("student_events")
+    .select("id, student_id, created_at, payload")
+    .in("student_id", studentIds)
+    .eq("type", "ai_trace")
+    .eq("payload->>alert", "true")
+    .order("created_at", { ascending: false })
+    .limit(limit);
+  if (windowMs !== null) q = q.gte("created_at", new Date(Date.now() - windowMs).toISOString());
+  const { data, error } = await q;
+  if (error) {
+    // alerts are an add-on to the room view: a failed read never breaks it
+    console.warn("[rooms] alerts read failed:", error.message);
+    return [];
+  }
+  return ((data ?? []) as TraceRow[]).map((r) => ({
+    id: String(r.id),
+    studentId: r.student_id,
+    at: r.created_at,
+    surface: r.payload.surface ?? "concy",
+    category: r.payload.input?.flag ?? null,
+    disclosure: !!r.payload.input?.disclosure,
+    question: r.payload.question ?? "",
+    reply: r.payload.reply ?? null,
+    task: r.payload.task ?? null,
+    projectId: r.payload.projectId ?? null,
+  }));
+}
 
 // ── POST /api/rooms/:id/students { students: [{name, grade}] } ───────
 const AddStudentsBody = z.object({
@@ -476,7 +517,11 @@ router.get("/:id/students/:studentId", async (req, res) => {
     );
   }
 
-  res.json({ student, progress: progress ?? null, quizEvents: quizEvents ?? [], carry });
+  // every alert this child has raised (no time window: the peek panel is the
+  // teacher's full view of one child)
+  const alerts = await roomAlerts([student.id], null, 50);
+
+  res.json({ student, progress: progress ?? null, quizEvents: quizEvents ?? [], carry, alerts });
 });
 
 // ── Teacher-in-room progress (separate from sandbox /api/state) ──────

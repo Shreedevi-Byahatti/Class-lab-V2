@@ -8,7 +8,10 @@ import { requireStudent, resolveStudentToken, touchLastSeen } from "../_utils/pl
 import { canonicalProjectId } from "../_utils/projectAlias.js";
 import { buildBugReportRow, persistBugReport } from "../_utils/bugReport.js";
 import { generateImage, downloadAndStoreImage } from "../_generation/imageGenerator.js";
-import { chat, expandImagePrompt } from "../_generation/aiAssist.js";
+import { expandImagePrompt } from "../_generation/aiAssist.js";
+import { SafetyUnavailable, redactPersonal } from "../_liveai/safety.js";
+import { CONCY_LINES, CONCY_BUDGET_MS, CONCY_MODERATION_TIMEOUT_MS, concyAudience, concyChat, concySafety, concySafetyMode, screenReply, screenRequest, type Screened } from "../_liveai/concy.js";
+import { CONCY_TRACE_TYPE, newConcyTrace, finishConcyTrace, type ConcyTrace } from "../_liveai/trace.js";
 import { uploadToStorage, getPublicUrl, listStorageFolder, removeStorageObjects } from "../_utils/storage.js";
 import {
   LIMITS,
@@ -579,9 +582,23 @@ const PlayChatBody = z.object({
   /** The lesson this spend is for. Optional/additive (old clients never send
    *  it); when a demo client tags the request the server rejects a foreign
    *  project, so a demo student can only spend AI on their own room lesson. */
-  projectId: z.string().min(1).optional(),
+  projectId: z.string().min(1).max(120).optional(),
+  /** The lesson's grade band ("1-2", "6-8"); only used when the student has
+   *  no grade of their own, to pick Concy's words. Never a safety input. */
+  ageBand: z.string().max(16).optional(),
   credit: CreditMark,
 });
+
+/** One Concy turn, written ONCE as its trace (Suneet, 2026-10-29: the trace is
+ *  the one place a turn is logged, kept as lesson data). Tracing is fail-soft:
+ *  a failed write never touches the child's chat. */
+function writeConcyTrace(studentId: string, trace: ConcyTrace) {
+  void supabaseAdmin.from("student_events").insert({
+    student_id: studentId,
+    type: CONCY_TRACE_TYPE,
+    payload: trace,
+  }).then(({ error }) => { if (error) console.warn("[play] trace write failed:", error.message); });
+}
 
 router.post("/ai/chat", requireStudent, async (req, res) => {
   try {
@@ -617,31 +634,122 @@ router.post("/ai/chat", requireStudent, async (req, res) => {
     const openaiKey = process.env.OPENAI_API_KEY ?? "";
     if (!openaiKey) throw new Error("chat not configured (OPENAI_API_KEY missing)");
 
+    // Safety (docs/ai-studio/live-ai/PHASE-0-CONCY.md), BEFORE any charge.
+    // MONITOR mode (the default, Suneet 2026-10-29): every flag is traced and
+    // shown to the room's teacher, but the child is never stopped; their message
+    // reaches Concy, and an upset child sees the trusted-adult line first.
+    // ENFORCE mode: a flagged message gets a help line instead, and an unchecked
+    // one is not sent.
+    const started = Date.now();
+    const mode = concySafetyMode();
+    const monitor = mode === "monitor";
+    const question = body.messages[body.messages.length - 1]?.content ?? "";
+    const audience = concyAudience(req.student!.grade, body.ageBand);
+    const trace = newConcyTrace({
+      projectId: body.projectId,
+      task: body.context?.currentTaskTitle,
+      mode,
+      audience: audience.who,
+      question,
+    });
+    const checker = concySafety(openaiKey);
+    let screened: Screened | null = null;
+    try {
+      screened = await screenRequest(checker, body.messages, body.context, monitor);
+    } catch (e) {
+      if (!(e instanceof SafetyUnavailable)) throw e;
+      writeConcyTrace(req.student!.id, finishConcyTrace(trace, { outcome: "unavailable", started }));
+      return res.status(503).json({ error: CONCY_LINES.unavailable, reason: "concy_unavailable" });
+    }
+    trace.input = screened.block
+      ? { flag: screened.recorded.category, ...(screened.recorded.disclosure ? { disclosure: true } : {}), vendorOk: screened.vendorOk }
+      : { flag: null, vendorOk: screened.vendorOk };
+    trace.ms.check = Date.now() - started;
+    if (screened.block && !monitor) {
+      writeConcyTrace(req.student!.id, finishConcyTrace(trace, { outcome: "blocked", reply: screened.block.line, started }));
+      // `safety: "input"` tells the chat panel to remove the child's words from
+      // its history before they are saved
+      return res.json({ reply: screened.block.line, costCents: 0, safety: "input" });
+    }
+    // a child who sounded upset or said someone is hurting them SEES the
+    // trusted-adult line first, whatever the model says (Buddy session review)
+    const helpLine = screened.block && screened.block.category === "distress" ? screened.block.line : null;
+    // enforce mode sends only what passed; monitor mode sends what the child
+    // sent, except private details: the model sees "[phone]", never the number
+    // (the child still gets an answer; staging test 2026-10-29)
+    const toModel = !monitor && !screened.block
+      ? { messages: screened.messages, context: screened.context }
+      : { messages: body.messages.map((m) => (m.role === "user" ? { ...m, content: redactPersonal(m.content) } : m)), context: body.context };
+
     // Credits: a charged chat message is paid for here, before the call.
     const charge = await chargeAi(req.student!, "ai-chat", body.credit, "Concy chat");
-    if (refuseCharge(res, charge)) return;
+    if (refuseCharge(res, charge)) {
+      writeConcyTrace(req.student!.id, finishConcyTrace(trace, { outcome: "no_credit", started }));
+      return;
+    }
 
     const CHAT_RESERVATION_CENTS = 1;
     const refund = reserveSpend(req.student!.id, req.student!.teacherId, CHAT_RESERVATION_CENTS);
+    // Both moderation calls AND the model fit inside the app's own wait: the
+    // model gets what is left after the first check, minus room for the
+    // reply check (critic pass 2026-10-29: a slow check made a child pay for
+    // an answer the app had stopped waiting for).
+    const modelDeadline = Math.max(3_000, Math.min(CHAT_DEADLINE_MS, CONCY_BUDGET_MS - (Date.now() - started) - CONCY_MODERATION_TIMEOUT_MS));
+    const modelStarted = Date.now();
     let r;
     try {
-      const { credit: _credit, ...chatArgs } = body;
       // ended before the app's own timeout, so a slow reply fails HERE and is
       // refunded, rather than arriving after the app stopped listening
-      r = await withDeadline(chat({ ...chatArgs, openaiKey }), CHAT_DEADLINE_MS, "Concy took too long to answer. Please try again.");
+      r = await withDeadline(
+        concyChat()({ ...toModel, openaiKey, audience }),
+        modelDeadline,
+        "Concy took too long to answer. Please try again.",
+      );
     } catch (chatErr) {
       refund();
       await refundAi(req.student!, charge, "chat failed");
+      writeConcyTrace(req.student!.id, finishConcyTrace(trace, { outcome: "model_failed", started, modelStarted }));
       throw chatErr;
     }
     refund();
     noteSpend(req.student!.id, req.student!.teacherId, r.costCents);
+    trace.ms.model = Date.now() - modelStarted;
+    trace.costCents = r.costCents;
+    // The reply is checked before it is shown or saved. A reply the vendor
+    // flags (never game violence in a game) is withheld in BOTH modes: those are
+    // the model's words, not the child's. In monitor mode our own rules only
+    // record, and an unchecked reply is shown. A withheld reply gives the credit
+    // back, and the help line still comes first.
+    const replyStarted = Date.now();
+    let replyCheck;
+    try {
+      replyCheck = await screenReply(checker, r.reply, question, monitor);
+    } catch (e) {
+      if (!(e instanceof SafetyUnavailable)) throw e;
+      await refundAi(req.student!, charge, "reply not checked");
+      writeConcyTrace(req.student!.id, finishConcyTrace(trace, { outcome: "unavailable", started, modelReply: r.reply }));
+      return res.status(503).json({ error: CONCY_LINES.unavailable, reason: "concy_unavailable" });
+    }
+    trace.ms.replyCheck = Date.now() - replyStarted;
+    const v = replyCheck.verdict;
+    const withhold = !v.ok && (!monitor || !!v.byVendor);
+    trace.replyCheck = v.ok
+      ? { flag: null, vendorOk: replyCheck.vendorOk }
+      : { flag: v.category, byVendor: !!v.byVendor, withheld: withhold, vendorOk: replyCheck.vendorOk };
     void supabaseAdmin.from("student_events").insert({
       student_id: req.student!.id,
       type: "ai_call",
       payload: { kind: "chat", costCents: r.costCents },
     }).then(({ error }) => { if (error) console.warn("[play] ai event failed:", error.message); });
-    res.json({ ...r, ...(charge.status === "charged" ? { credits: { balance: charge.balance } } : {}) });
+    if (withhold) {
+      await refundAi(req.student!, charge, "reply refused");
+      const shown = helpLine ? `${helpLine}\n\n${CONCY_LINES.replyRefused}` : CONCY_LINES.replyRefused;
+      writeConcyTrace(req.student!.id, finishConcyTrace(trace, { outcome: "withheld", reply: shown, modelReply: r.reply, started }));
+      return res.json({ reply: shown, costCents: r.costCents, safety: "reply" });
+    }
+    const shown = helpLine ? `${helpLine}\n\n${r.reply}` : r.reply;
+    writeConcyTrace(req.student!.id, finishConcyTrace(trace, { outcome: "answered", reply: shown, started }));
+    res.json({ ...r, reply: shown, ...(charge.status === "charged" ? { credits: { balance: charge.balance } } : {}) });
   } catch (e: any) {
     res.status(400).json({ error: e?.message ?? "failed" });
   }

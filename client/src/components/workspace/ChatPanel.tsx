@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useStore, ChatMessage } from "@/store";
-import { apiAiChat } from "@/lib/api";
+import { apiAiChat, REMOVED_CHAT_MESSAGE } from "@/lib/api";
 import { CREDIT_COST } from "@/lib/credits";
 import { avatarStyle } from "@/lib/profile";
 
@@ -19,6 +19,7 @@ export function ChatPanel({
   completedTaskTitles,
   assetFilenames,
   openFileNames,
+  ageBand,
 }: {
   projectId: string;
   projectTitle?: string;
@@ -34,6 +35,8 @@ export function ChatPanel({
   assetFilenames?: string[];
   /** Currently-open code file names. */
   openFileNames?: string[];
+  /** The lesson's grade band, so Concy speaks to that age. */
+  ageBand?: string;
 }) {
   const messages = useStore((s) => s.projects[projectId]?.chatMessages ?? []);
   const appendChat = useStore((s) => s.appendChat);
@@ -48,6 +51,13 @@ export function ChatPanel({
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  // The child's message waits here, on screen but NOT in the saved history,
+  // until the server has answered. In the server's enforce mode a blocked
+  // message comes back as `safety: "input"` and is saved as REMOVED_CHAT_MESSAGE,
+  // so its words never reach the saved progress, even for the half second
+  // before the next save. In monitor mode (the default) nothing is blocked and
+  // the message is saved as typed.
+  const [pending, setPending] = useState<ChatMessage | null>(null);
   const scrollerRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
   // Hold the latest `send` so the prefill effect can fire it without
@@ -79,7 +89,7 @@ export function ChatPanel({
     }
     setErr(null);
     const userMsg: ChatMessage = { role: "user", content: trimmed, ts: Date.now() };
-    appendChat(projectId, userMsg);
+    setPending(userMsg);
     setInput("");
     if (inputRef.current) inputRef.current.style.height = "auto";
     setBusy(true);
@@ -125,13 +135,18 @@ export function ChatPanel({
           extra: extraContext,
         },
         creditKey: charge.creditKey,
+        ageBand,
       });
       endAiCharge("ai-chat", charge.creditKey, { ok: true, balance: r.credits?.balance });
+      appendChat(projectId, r.safety === "input" ? { ...userMsg, content: REMOVED_CHAT_MESSAGE } : userMsg);
       appendChat(projectId, { role: "assistant", content: r.reply, ts: Date.now() });
     } catch (e: any) {
       endAiCharge("ai-chat", charge.creditKey, { ok: false, error: e }, "Chat failed");
       setErr(e?.message ?? "Chat failed");
+      // not checked, so not saved: the words go back in the box to send again
+      setInput((cur) => (cur.trim() ? cur : trimmed));
     } finally {
+      setPending(null);
       setBusy(false);
     }
   }
@@ -198,7 +213,7 @@ export function ChatPanel({
         )}
 
         <div className="mx-auto w-full max-w-[680px] px-4 pt-6 pb-[120px] space-y-4">
-          {messages.length === 0 && (
+          {messages.length === 0 && !pending && (
             <EmptyState
               currentTaskTitle={currentTaskTitle}
               onPick={applySuggestion}
@@ -207,6 +222,7 @@ export function ChatPanel({
           {messages.map((m, i) => (
             <Bubble key={i} message={m} userAvatarId={userAvatarId} />
           ))}
+          {pending && <Bubble message={pending} userAvatarId={userAvatarId} />}
           {busy && (
             <div className="flex items-center gap-2 text-[12px]" style={{ color: "var(--ctp-subtext0)" }}>
               <img

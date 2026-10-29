@@ -6,7 +6,8 @@ import { useEffect, useMemo, useState, lazy, Suspense } from "react";
 import { useStore } from "@/store";
 import { getRoomContext } from "@/lib/roomContext";
 import { getStudentInfo, isStudentSession } from "@/lib/studentSession";
-import { apiGetRoom } from "@/lib/api";
+import { apiGetRoom, type RoomAlert } from "@/lib/api";
+import { AlertDock, useDismissedAlerts } from "./TeacherAlerts";
 import { useRoomPresence } from "@/lib/realtime/roomPresence";
 // Lazy: PeekPanel → ReadOnlyBlocklyMirror → the whole Blockly engine. This strip
 // renders inside TopNav on EVERY page, so a static import forced Blockly (~190 KB
@@ -43,6 +44,9 @@ export function RoomAvatarStrip() {
   // The room's actual project (for the teacher's self-progress lookup), was
   // hardcoded to robo, which showed wrong progress in a Tiny/paid room.
   const [roomProjectId, setRoomProjectId] = useState<string | null>(null);
+  // Flagged Concy messages (teacher only), refreshed with the roster poll.
+  const [alerts, setAlerts] = useState<RoomAlert[]>([]);
+  const { dismissed, dismiss } = useDismissedAlerts();
   useEffect(() => {
     if (!roomId) { setRoster(null); return; }
     if (isStudent) {
@@ -62,6 +66,7 @@ export function RoomAvatarStrip() {
         .then((r) => {
           if (stop) return;
           setRoomProjectId(r.room.projectId);
+          setAlerts(r.alerts ?? []);
           setRoster([
             ...(teacherUserId
               ? [{ kind: "teacher" as const, id: teacherUserId, name: teacherName || "Teacher" }]
@@ -118,6 +123,9 @@ export function RoomAvatarStrip() {
   if (peerList.length === 0) return null;
 
   const canPeek = !isStudent;
+  const openAlerts = canPeek ? alerts.filter((a) => !dismissed.has(a.id)) : [];
+  const alertedStudents = new Set(openAlerts.map((a) => a.studentId));
+  const nameOf = (id: string) => roster.find((m) => m.kind === "student" && m.id === id)?.name;
 
   // A real class is 20-30 children. One fixed-width pip each pushed the header
   // until the credits pill sat on top of "Concepts unlocked" (seen on staging at
@@ -148,9 +156,13 @@ export function RoomAvatarStrip() {
               if (canPeek && m.kind === "student") setPeekStudentId(m.id);
             }}
             canPeek={canPeek && m.kind === "student"}
+            alerted={m.kind === "student" && alertedStudents.has(m.id)}
           />
         ))}
       </div>
+      {canPeek && (
+        <AlertDock alerts={openAlerts} nameOf={nameOf} onOpenStudent={setPeekStudentId} dismiss={dismiss} />
+      )}
       {peekStudentId && roomId && (
         <Suspense fallback={null}>
           <PeekPanel
@@ -169,17 +181,21 @@ function AvatarPip({
   member,
   onClick,
   canPeek,
+  alerted,
 }: {
   member: Member & { online: boolean };
   onClick: () => void;
   canPeek: boolean;
+  /** This child has an alert the teacher hasn't closed. */
+  alerted?: boolean;
 }) {
   const initials = (member.name || "?").trim().slice(0, 1).toUpperCase();
   const bg = member.kind === "teacher"
     ? "linear-gradient(135deg, var(--snap-yellow), var(--snap-pink))"
     : "linear-gradient(135deg, var(--ctp-mauve), var(--ctp-blue))";
   const tooltip = `${member.name}${member.kind === "teacher" ? " (teacher)" : ""}` +
-    (member.currentTaskId ? `, currently on a step` : "");
+    (member.currentTaskId ? `, currently on a step` : "") +
+    (alerted ? ", has an alert" : "");
 
   return (
     <button
@@ -206,6 +222,22 @@ function AvatarPip({
       }}
     >
       {initials}
+      {alerted && (
+        <span
+          aria-hidden
+          data-testid="avatar-alert"
+          style={{
+            position: "absolute",
+            right: -3,
+            top: -3,
+            width: 11,
+            height: 11,
+            borderRadius: "50%",
+            background: "var(--ctp-red)",
+            boxShadow: "0 0 0 2px var(--ctp-base)",
+          }}
+        />
+      )}
       <span
         aria-hidden
         style={{
