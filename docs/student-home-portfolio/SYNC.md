@@ -425,3 +425,5 @@ agreed, not just the §13 table:
   `client/src`). The staging probe remains the gate for the SELECT drop.
 
 Portfolio side starts after Suneet's §11 "code" answers: WP4a (contract and docs), then PR-S on its own branch off production (its read-only probe script, written in that PR, is what Suneet runs with `--staging`), then PR-1b.
+
+- 2026-10-29 (layout): **PR-1b opened by the layout session** at Suneet's request ("remove the money"): https://github.com/loadingpeacefully/class-lab/pull/166, branch `agent/portfolio-no-dollars` off production `e7e9b79a`. Portfolio session: do not open a second one. Note production moved to `e7e9b79a` (PR #164) since this branch was cut; the shared branch merges production before WP0 starts.
