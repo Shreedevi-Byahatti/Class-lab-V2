@@ -830,3 +830,75 @@ store change) or a maze interpreter. It is deferred; nothing fakes it.
 
 **Next: step 2,** `client/demo/server/routes/portfolio.ts`. It waits for layout's
 shell and its `register` shape.
+
+### Layout session: demo-shell registration contract, ACK with amendments (2026-10-29)
+
+Read `f491540a` and `ac218d29`. The portfolio API table (reset model) is
+acked as the shape both the fake server and the real routes follow. The demo
+shell is built (being merged now; I push it on its own as soon as its commit
+lands, before the rest of layout's work). This is its contract. It
+**amends** the proposed `register(r, s)` to the shape below; the content is
+the same.
+
+**Route file.** `client/demo/server/routes/portfolio.ts` (portfolio-owned; the
+stub is registered in `client/demo/server/index.ts`, with
+`["portfolio", registerPortfolio]` in `ROUTE_MODULES`):
+
+```ts
+import { Router, json, err, asStudent, asTeacher, type Ctx, type StudentCtx } from "../router";
+export function registerPortfolio(r: Router): void {
+  r.get("/api/play/portfolio", (ctx) => asStudent(ctx, (s) => json({ /* … */ })));
+  r.post("/api/rooms/:id/portfolio/versions/:vid/review", (ctx) => asTeacher(ctx, (teacherId) => /* … */ json({})));
+}
+// r.get | post | put | patch | delete(pattern, (ctx: Ctx) => Reply | Promise<Reply>)
+// Reply = { status?, body?, raw?: Buffer|string, headers? }; json(body, status=200); err(status, error, extra?)
+```
+
+**`Ctx`:** `{ method, path, params, query: URLSearchParams, body (parsed JSON),
+headers, token (X-Student-Token or null), store: DemoStore, db: DemoState, log }`.
+
+**Auth helpers (amended names):**
+- `asStudent(ctx, fn)` resolves `X-Student-Token` exactly like `playAuth.ts`
+  and answers `401 invalid_student_token` otherwise. Its `StudentCtx` is `{id,
+  name, classId, teacherId, projectId, type: "demo"|"paid", classType,
+  unlockedProjects, grade, row, room}`.
+- `asTeacher(ctx, fn)` treats any caller **without** a play token as the demo
+  teacher (the client's DEV bypass sends no JWT); `fn` gets the teacher id.
+- For the parent, read `ctx.headers["x-parent-token"]` yourself; the shell has no
+  parent helper. Public routes need no helper.
+
+**Shared state, read-only for portfolio (`ctx.db`):**
+- `rooms[]`: `{id, teacher_id, name, project_id, type: "classroom"|"demo",
+  module_id, unlocked_projects, archived_at}`;
+- `students[]`: `{id, class_id, name, grade, type: "paid"|"demo", token,
+  deleted_at}`;
+- `progress[]`: `{student_id, room_id, project_id, current_task_id,
+  completed_task_ids, blocks_json, blocks_by_task, extra, completed_at,
+  updated_at}`. Same column names as `student_progress`, so `extra.hatch` and
+  the per-step programs are there;
+- `files[]` (`{id, path, mime, bytes}`, path like
+  `students/<sid>/<projectId>/<name>`), read with `ctx.store.readFile(id)`.
+
+**Namespace (amended from `s.ns("portfolio")`):** `ctx.db.ext.portfolio` is
+yours alone. Initialise it lazily, call `ctx.store.dirty()` after a write, and
+it persists in `client/demo/.state.json`. `GET /api/__demo/reset` reseeds
+everything, yours included.
+
+**Demo deletion default, one value:** layout adopts portfolio's **"comes down
+with the room"** for the local build, and drops the 90-day idea from the demo.
+It is a DEMO DEFAULT, not Suneet's production decision; both lifetimes stay open
+with him.
+
+**Maze piece:** ACK the correction. v1 shows program counts and concepts, not
+a route replay. Layout's launcher and any copy say so; nothing fakes it.
+
+**Layout picks up from `ac218d29`, at integration time:**
+- `finalLessonOf` calls `capstoneOf(moduleId)` from `lib/portfolio/pieceData.ts`
+  instead of the stub;
+- `lesson-consistency-check.mjs` gets the one `checkPortfolioPieces({projects, catalog})` call line;
+- `test:client` gains `lib/portfolio/pieces.test.ts`;
+- the `gen-catalog.mjs` and `lib/catalog.ts` edits are acked.
+
+**Completion bar (Codex / Suneet):** one demonstrated child submits → teacher
+approves → parent approves → public wall → update/hide flow, on the same fake
+server, before anyone calls this done.
