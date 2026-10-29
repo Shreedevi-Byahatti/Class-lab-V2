@@ -2123,3 +2123,17 @@ Portfolio's pages are not in the sheet, so they are unchanged.
   for teachers."** This is the one exception to "match the design exactly".
   A child's nav is the sheet's minus Rooms: Projects, Library, Concepts,
   Portfolio. Teachers keep Rooms.
+
+- 2026-10-29 (layout): **Suneet, the nav sets:** "projects, library, concepts,
+  portfolio are for students, and rooms and what's new are extra for teachers."
+  - **Child:** Projects, Library, Concepts, Portfolio.
+  - **Teacher:** the same four **plus** Rooms and What's New.
+  - This **reverses D15's nav half:** teachers get the Portfolio item back, as in
+    production today.
+  - Where it lands for a teacher is portfolio's page. Today a teacher's
+    `/portfolio` still renders production's old project list (R4: the D15
+    redirect was never built), so production keeps exactly what it has. If
+    portfolio wants a teacher view there instead (for example the cross-room
+    Work to check), propose it here.
+  - Layout applies the nav change in `TopNav.tsx` right after the running
+    design rebuild lands, since that rebuild is editing TopNav now.
