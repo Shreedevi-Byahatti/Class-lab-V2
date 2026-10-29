@@ -8,6 +8,7 @@
 // snapshot from when the student was on them (blocks_by_task), so the
 // teacher can review how any step was solved, or where it went wrong.
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { apiGetRoomStudent } from "@/lib/api";
 import { subscribeStudentProgress, subscribeStudentQuizEvents } from "@/lib/realtime/roomPresence";
 import { extractAiImages } from "@/lib/studentArtifacts";
@@ -15,7 +16,7 @@ import { ReadOnlyBlocklyMirror } from "./ReadOnlyBlocklyMirror";
 import { DoodlePeek } from "./DoodlePeek";
 import { HatchPeek } from "./HatchPeek";
 import { isDoodleProject } from "@/lib/doodleWorld";
-import { CodeView, ChatView, NowBar, StepContent, lookingAtOf, stepKind, type PeekTask } from "./PeekWorkViews";
+import { CodeView, ChatView, NowBar, StepContent, answersForStep, lookingAtOf, stepKind, stepSnapshot, type PeekTask } from "./PeekWorkViews";
 
 type PeekData = {
   student: { id: string; name: string; grade: number | null };
@@ -36,6 +37,7 @@ type PeekData = {
 
 type QuizEventPayload = {
   payload: {
+    projectId?: string | null;
     taskId?: string | null;
     beatIndex?: number;
     question?: string;
@@ -75,6 +77,7 @@ export function PeekPanel({
   const [data, setData] = useState<PeekData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [taskTitles, setTaskTitles] = useState<Record<string, string>>({});
+  const [starterById, setStarterById] = useState<Record<string, unknown>>({});
   const [taskOrder, setTaskOrder] = useState<string[]>([]);
   const [quizTaskIds, setQuizTaskIds] = useState<Set<string>>(new Set());
   // Each step's own words (title, task, first teaching lines), so a step with no
@@ -144,6 +147,7 @@ export function PeekPanel({
       setIsCodeLesson(lesson.sidebarMode === "codeLab");
       setTaskOrder(tasks.map((t) => t.id));
       setTaskTitles(Object.fromEntries(tasks.map((t) => [t.id, t.title])));
+      setStarterById(Object.fromEntries(tasks.filter((t) => t.starterBlocks != null).map((t) => [t.id, t.starterBlocks])));
       setQuizTaskIds(new Set(
         tasks.filter((t) => t.stepType === "checkpoint" || t.stageConfig?.kind === "checkpoint").map((t) => t.id),
       ));
@@ -156,23 +160,29 @@ export function PeekPanel({
   const isLiveView = selectedTaskId === liveTaskId;
   const done = new Set(progress?.completed_task_ids ?? []);
 
-  // Live view mirrors blocks_json (always freshest); pinned steps read
-  // the per-step snapshot map.
-  const savedBlocks = isLiveView
-    ? progress?.blocks_json ?? null
-    : (progress?.blocks_by_task as Record<string, unknown> | null)?.[selectedTaskId ?? ""] ?? null;
-  // On a story or slide step the live blocks are left over from an earlier
-  // step; show what the child is looking at instead.
-  const onSlides = !!tasksById[selectedTaskId ?? ""] &&
-    (tasksById[selectedTaskId ?? ""].stageType === "teach" || tasksById[selectedTaskId ?? ""].stepType === "story");
-  const mirrorBlocks = onSlides ? null : savedBlocks;
-
   const extra = (progress?.extra ?? {}) as {
     codeBuffers?: Record<string, string>;
     taskAttempts?: Record<string, number>;
     wonTaskIds?: string[];
     chatMessages?: { role: string; content: string }[];
   };
+  const attempts = extra.taskAttempts ?? {};
+  const won = new Set(extra.wonTaskIds ?? []);
+  const blocksByTask = progress?.blocks_by_task as Record<string, unknown> | null | undefined;
+  const snapshotOf = (id: string) =>
+    stepSnapshot(id, { blocksByTask, attempts, won, done, order: taskOrder, starter: starterById[id] });
+
+  // Live view mirrors blocks_json (always freshest); pinned steps read
+  // the per-step snapshot map.
+  const savedBlocks = isLiveView
+    ? progress?.blocks_json ?? null
+    : snapshotOf(selectedTaskId ?? "");
+  // On a story or slide step the live blocks are left over from an earlier
+  // step; show what the child is looking at instead.
+  const onSlides = !!tasksById[selectedTaskId ?? ""] &&
+    (tasksById[selectedTaskId ?? ""].stageType === "teach" || tasksById[selectedTaskId ?? ""].stepType === "story");
+  const mirrorBlocks = onSlides ? null : savedBlocks;
+
   // Code lessons: the child's files, live (saved on every edit), in lesson order.
   const rawBuffers = isCodeLesson ? (extra.codeBuffers ?? {}) : {};
   const orderOf = (k: string) => { const i = taskOrder.indexOf(k); return i < 0 ? taskOrder.length : i; };
@@ -181,8 +191,6 @@ export function PeekPanel({
   // the step the teacher is looking at IS a code file
   const codeOnStep = !!selectedTaskId && codeKeys.includes(selectedTaskId);
   const codeFile = codeOnStep ? `${selectedTaskId}${selectedTaskId!.includes(".") ? "" : ".py"}` : undefined;
-  const attempts = extra.taskAttempts ?? {};
-  const won = new Set(extra.wonTaskIds ?? []);
   const chat = extra.chatMessages ?? [];
   const selectedTask = selectedTaskId ? tasksById[selectedTaskId] : undefined;
   // My Hatch lessons (blip-*): their ledger rides in the saved state
@@ -198,22 +206,16 @@ export function PeekPanel({
   const timings = (progress?.extra as { taskTimings?: Record<string, TaskTiming> } | null)?.taskTimings ?? {};
 
   // Checkpoint review: the child's FINAL answer per question on the selected
-  // step (events are ordered ascending, so the last write per beat wins).
+  // step, in the lesson being shown.
   const isQuizStep = !!selectedTaskId && quizTaskIds.has(selectedTaskId);
-  const quizForStep = (() => {
-    if (!selectedTaskId) return [] as ({ beatIndex: number } & QuizEventPayload["payload"])[];
-    const byBeat = new Map<number, QuizEventPayload["payload"]>();
-    for (const e of data?.quizEvents ?? []) {
-      if (e.payload?.taskId !== selectedTaskId) continue;
-      const b = e.payload?.beatIndex;
-      if (typeof b === "number") byBeat.set(b, e.payload);
-    }
-    return [...byBeat.entries()].sort((a, b) => a[0] - b[0]).map(([beatIndex, p]) => ({ beatIndex, ...p }));
-  })();
+  const quizForStep = answersForStep(data?.quizEvents ?? [], progress?.project_id ?? roomProjectId, selectedTaskId);
 
-  return (
+  // Portalled to <body>: inside the lesson the step list (StepTracker, z 40)
+  // tied with this panel and covered its right side. z-[90] sits above the
+  // lesson's own layers and below its full-screen celebrations and quizzes.
+  return createPortal(
     <div
-      className="fixed inset-y-0 right-0 z-40 flex flex-col"
+      className="fixed inset-y-0 right-0 z-[90] flex flex-col"
       style={{
         width: "min(560px, 92vw)",
         background: "var(--ctp-base)",
@@ -285,7 +287,7 @@ export function PeekPanel({
               const isSelected = id === selectedTaskId;
               const hasSnapshot = isLive
                 ? progress?.blocks_json != null
-                : (progress?.blocks_by_task as Record<string, unknown> | null)?.[id] != null;
+                : snapshotOf(id) != null;
               return (
                 <button
                   key={id}
@@ -482,7 +484,8 @@ export function PeekPanel({
           </div>
         </div>
       )}
-    </div>
+    </div>,
+    document.body,
   );
 }
 
