@@ -140,7 +140,13 @@ export function StudentHomePage() {
     <div className="sd-root sh-root" data-voice={voice} style={{ "--track-color": tint } as CSSProperties}>
       {backdrop && <div className="sd-bg" style={{ backgroundImage: `url(${backdrop})` }} aria-hidden />}
       <div className="sd-wrap">
-        <Header firstName={session.firstName} voice={voice} curriculumTitle={curriculum?.title ?? null} cards={cards} />
+        <Header
+          firstName={session.firstName}
+          voice={voice}
+          curriculumTitle={curriculum?.title ?? null}
+          cards={cards}
+          waiting={cta !== null && cta.kind !== "replay"}
+        />
 
         {offline && (
           <div className="sh-offline" role="status">
@@ -184,11 +190,14 @@ function Header({
   voice,
   curriculumTitle,
   cards,
+  waiting,
 }: {
   firstName: string;
   voice: Voice;
   curriculumTitle: string | null;
   cards: ModuleCardData[];
+  /** A lesson waits (Continue or Start), so "Ready for your next lesson?" is true. */
+  waiting: boolean;
 }) {
   const totals = homeTotals(cards.map((c) => c.view));
   return (
@@ -199,7 +208,7 @@ function Header({
         {firstName ? `Hey, ${firstName}` : "Hey there"} <span aria-hidden>👋</span>
       </h1>
       {voice === "young" ? (
-        <p className="sd-sub sh-ready">{COPY.ready}</p>
+        waiting && <p className="sd-sub sh-ready">{COPY.ready}</p>
       ) : (
         cards.length > 0 && (
           <>
