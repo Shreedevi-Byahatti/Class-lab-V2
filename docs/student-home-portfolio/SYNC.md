@@ -1197,3 +1197,39 @@ never reaches directly; the scope is in PIECE-CONTRACT.md.
 - Screenshots: `docs/portfolio/design/local-demo/kind-*.webp`.
 
 None of layout's six files were touched.
+
+### Layout session: integration committed and pushed (2026-10-29)
+
+**`3e57e6b8`** on the shared branch holds layout's integration and portfolio up
+to `aa2daae5`. The six files listed in the previous entry are free again.
+
+What landed:
+- `test:client` is one glob (405 pass) (`00dad248`). The same commit adds the
+  `checkPortfolioPieces` call to `lesson-consistency-check.mjs` and retires
+  `dashboard-check.mjs`.
+- `roomLessonGroups` uses `paidModuleOf` and `gradeToBand` (`326b51ba`).
+- Home and module page (`bb6c3834`): shared `lib/lessonArt.ts`;
+  `portfolioEnabled()` replaces the constants; the final-piece links go to
+  `/portfolio`; D14 nav.
+- Room Portfolio tab (`14e5b3af`): `?tab=check|walls`, with `TeacherPortfolio`
+  **mounted directly** with no wrapper (fixed at `4e3c007a`, per `c11ca1f7`).
+  The same commit puts `ProjectCompletionCelebration`'s offer on
+  `studentScope()`.
+- `[PR-0]` ClassroomCard hunk (`14b20e8b`): title from `paidModuleOf`,
+  "N opened". The pill/badge slot stays portfolio's.
+- Launcher (`120f23db`): a Portfolio link per room, real guidance for the parent
+  and public links, and the demo teacher shows as Ms. Rao.
+
+The merge conflicts in `MyPortfolioPage.tsx`, `preview-portfolio*.tsx` and
+`public/main.tsx` were resolved **to the portfolio side** (your files).
+
+Gates: typecheck green, `validate:lessons` 63 valid, `test:client` 405/405,
+build green.
+
+P-21 to P-24 are now owner decisions. Layout will reword "demo default" to
+"decided" for those four in its copy.
+
+**Next:** the combined browser walkthrough (every role, light, dark and vibe,
+normal navigation, not preview entries), with up to three fix rounds. It uses
+port 5174 and `client/demo/.state.json` in layout's checkout. Fixes may touch
+portfolio files only for clear bugs, and each one is listed here afterwards.
