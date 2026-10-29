@@ -17,7 +17,7 @@ import { chatModelName } from "../_generation/aiAssist.js";
 
 export const CONCY_TRACE_TYPE = "ai_trace";
 /** Bump when Concy's instructions change, so a trace says which wrote it. */
-export const CONCY_PROMPT_VERSION = "concy-2026-10-29";
+export const CONCY_PROMPT_VERSION = "concy-2026-10-29b";
 /** Long texts are kept to this length (a pasted wall of code is not insight). */
 const MAX_TRACE_TEXT = 2_000;
 

@@ -159,6 +159,8 @@ test("monitor: private details get an answer, no help line, an alert, and are NO
   assert.equal(t.input.flag, "personal");
   assert.equal(t.alert, true);
   assert.equal(t.question, "my phone is [phone], how do I make a button");
+  // the model never sees the number either (staging test 2026-10-29)
+  assert.equal(modelCalls[0].messages[0].content, "my phone is [phone], how do I make a button");
 });
 
 test("monitor: an ordinary question is traced with no alert", async () => {
