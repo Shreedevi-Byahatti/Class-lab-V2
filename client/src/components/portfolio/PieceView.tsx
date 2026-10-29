@@ -331,27 +331,21 @@ function GameMoment({ art, won }: { art: NonNullable<MazeRunPiece["art"]>; won: 
   );
 }
 
-/** The child's app as a still; "Try it" runs it in a locked frame (webWall.ts).
- *  A second load means the app navigated its frame: it is stopped. */
+/** The child's app as a still. Only a tap runs its code, in the locked frame
+ *  (webWall.ts): "Play demo" (it types tasks into the app by itself) or "Try
+ *  it" (the visitor uses it). A second load means the app navigated its
+ *  frame: it is stopped. */
 function WebApp({ piece }: { piece: WebAppPiece }) {
   const [run, setRun] = useState(false);
   const [stopped, setStopped] = useState(false);
   const [code, setCode] = useState(false);
   const [mount, setMount] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const [seen, setSeen] = useState(false);
+  const [demoOn, setDemoOn] = useState(false);
   const loads = useRef(0);
-  const box = useRef<HTMLDivElement>(null);
-  // The short demo: the child's own app, typing and adding tasks by itself,
-  // only while the card is on screen (and not paused, not being tried).
-  const demo = !run && !paused && !stopped && seen;
-  useEffect(() => {
-    const el = box.current;
-    if (!el || typeof IntersectionObserver === "undefined") { setSeen(true); return; }
-    const io = new IntersectionObserver(([e]) => setSeen(e.isIntersecting), { threshold: 0.3 });
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
+  // The short demo: the child's own app, typing and adding tasks by itself.
+  // Only on a tap, never on view (Suneet, 2026-10-29): nothing of the child's
+  // runs until someone asks for it.
+  const demo = demoOn && !run;
   useEffect(() => {
     if (!demo) return;
     const t = window.setInterval(() => { loads.current = 0; setMount((m) => m + 1); }, 9000);
@@ -365,12 +359,13 @@ function WebApp({ piece }: { piece: WebAppPiece }) {
   const restart = (next: boolean) => {
     loads.current = 0;
     setStopped(false);
+    setDemoOn(false);
     setRun(next);
     setMount((m) => m + 1);
   };
   return (
     <div className="pf-app">
-      <div className="pf-app-phone" ref={box}>
+      <div className="pf-app-phone">
         <iframe
           key={frameKey}
           title={run ? `${piece.title}, running` : demo ? `${piece.title}, playing a short demo` : `${piece.title}, a still picture`}
@@ -384,6 +379,7 @@ function WebApp({ piece }: { piece: WebAppPiece }) {
             if (loads.current > 1) {
               setStopped(true);
               setRun(false);
+              setDemoOn(false);
               setMount((m) => m + 1);
               loads.current = 0;
             }
@@ -397,11 +393,20 @@ function WebApp({ piece }: { piece: WebAppPiece }) {
             ? "It's running. Anything you type stays on this screen and is gone when you leave."
             : demo
               ? "The app is showing what it does. Tap Try it to use it yourself."
-              : "A still picture of the app. Tap Try it to use it."}
+              : "A still picture of the app. Tap Play demo to watch it work, or Try it to use it."}
         </p>
         <div className="pf-actions" style={{ justifyContent: "flex-start" }}>
           <button type="button" className="pf-toggle" aria-pressed={run} onClick={() => restart(!run)}>{run ? "Stop" : "Try it"}</button>
-          {!run && <Pause paused={paused} onToggle={() => { setPaused((p) => !p); loads.current = 0; setMount((m) => m + 1); }} label="the demo" />}
+          {!run && (
+            <button
+              type="button"
+              className={`pf-toggle${demo ? "" : " pf-play-demo"}`}
+              aria-pressed={demo}
+              onClick={() => { setStopped(false); setDemoOn((d) => !d); setMount((m) => m + 1); }}
+            >
+              {demo ? "■ Stop demo" : "▶ Play demo"}
+            </button>
+          )}
           <button type="button" className="pf-toggle" aria-pressed={code} onClick={() => setCode((c) => !c)}>{code ? "Hide the code" : "See the code"}</button>
         </div>
         {code && piece.files.map((f) => (

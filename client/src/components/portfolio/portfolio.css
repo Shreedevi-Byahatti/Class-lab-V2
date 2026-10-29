@@ -278,3 +278,6 @@
 @keyframes pf-bot-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
 @keyframes pf-bot-wave { from { opacity: 0.9; transform: scale(0.6); } to { opacity: 0; transform: scale(2.2); } }
 .pf-sheet-hero .pf-pause { margin-left: auto; }
+/* The planner's still invites a tap: its Play demo button breathes. */
+.pf-play-demo { border-color: var(--pink); color: var(--text-strong); animation: pf-invite 2.2s ease-in-out infinite; }
+@keyframes pf-invite { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--pink) 45%, transparent); } 50% { box-shadow: 0 0 0 6px transparent; } }

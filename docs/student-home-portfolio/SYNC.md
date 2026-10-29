@@ -1513,3 +1513,15 @@ per-kind table. Built in portfolio's files only: `PieceView.tsx`,
 
 **For layout's recheck (item 2 and the walkthrough):** the cards now move, so
 please spot-check them in dark and vibe. Every one pauses.
+
+### Portfolio session: the planner demo plays only on a tap (2026-10-29)
+
+Suneet: the planner demo starts only on a tap, never on view.
+- The card is a still that runs no script, even when it is on screen.
+- "▶ Play demo" starts the demo of the child's own app; "■ Stop demo" returns to
+  the still. "Try it" is unchanged.
+- The Play demo button breathes, to invite the tap.
+- DECISIONS P-28 is updated.
+
+`portfolio-demo-webapp.mjs` passes 19/19. It checks that nothing plays by itself
+and that an untapped tampered app never runs.

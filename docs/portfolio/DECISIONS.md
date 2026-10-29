@@ -355,11 +355,12 @@ a moving moment drawn from the child's own work, each with a pause control (WCAG
 | game-run (World Cup, archery) | the lesson's art (`portfolio.art`) | the win moment: a ball into the net, then the trophy, or an arrow into the target. **Not a shot replay:** the stages don't save shots (Suneet chose this for now) |
 | python-output | the lesson's art | what the program really printed, printing line by line |
 | comic | the comic page | a reading tour: each panel of the 2x2 page, then the page |
-| web-app | the app in a phone | a short demo **of the child's own app** (typed tasks added by their code), only while on screen, in the locked frame; Pause gives the still |
+| web-app | the app in a phone, as a still | **on a tap** ("Play demo"): a short demo of the child's own app (typed tasks added by their code), in the locked frame; "Stop demo" gives the still |
 | sheet (Grades 6-8 capstones; no lesson art exists) | a drawn helper-bot card, headed by the child's first visible line | the lines write in; the bot blinks and its signal pulses |
 
-The planner demo runs the child's code without a tap. The locked frame still holds
-(no network, no leaving the frame, nothing kept), and the browser test proves a tampered
-app is stopped during its own demo. The endless-loop residual now applies on view, not
-only on tap.
+The planner's code runs only on a tap, "Play demo" or "Try it", never on view (Suneet,
+2026-10-29, replacing a first version that played on view). The locked frame holds
+either way: no network, no leaving the frame, nothing kept. The browser test proves an
+untapped tampered app never runs, and that a tapped one is stopped. The endless-loop
+residual stays on tap only.
 
