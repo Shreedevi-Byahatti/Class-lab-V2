@@ -3,8 +3,8 @@
 //   • Click a student → read-only Blockly mirror of their workspace
 // The "Enter room" button puts the teacher INTO the project, scoped to
 // this room's progress (her sandbox state stays untouched).
-import { Suspense, lazy, useEffect, useMemo, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Suspense, lazy, useEffect, useMemo, useState, type KeyboardEvent } from "react";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
   apiAddRoomStudents,
   apiArchiveRoom,
@@ -21,6 +21,23 @@ import { buildPlayLinkShare } from "@/lib/playLink";
 import { extractAiImages, type StudentAiImage } from "@/lib/studentArtifacts";
 const PeekPanel = lazy(() => import("@/components/rooms/PeekPanel").then((m) => ({ default: m.PeekPanel })));
 import { subscribeRoomProgress } from "@/lib/realtime/roomPresence";
+import { portfolioEnabled } from "@/lib/portfolio/enabled";
+import { getPortfolioSummary } from "@/lib/portfolioApi";
+// The studio primitives (.sd-root, .sd-btn) the portfolio tab's components use.
+// Selectors are all .sd-*, so nothing else on the room page changes.
+import "@/styles/studio-kit.css";
+// The teacher's portfolio work for this room (Work to check, Walls), portfolio-
+// owned. Lazy, and only ever rendered when portfolioEnabled() (pnpm demo today).
+const TeacherPortfolio = lazy(() =>
+  import("@/components/portfolio/teacher/TeacherPortfolio").then((m) => ({ default: m.TeacherPortfolio })),
+);
+
+/** The room page's tabs (SPEC §3.5): Class (today's view, the default) and,
+ *  with the portfolio on, Portfolio. `?tab=check|walls` deep-links into the
+ *  Portfolio tab's own Work to check / Walls tabs (the room card pill and the
+ *  demo launcher use it). */
+type RoomTab = "class" | "check" | "walls";
+const tabFromSearch = (v: string | null): RoomTab => (portfolioEnabled() && (v === "check" || v === "walls") ? v : "class");
 
 export function RoomDetailPage() {
   const { roomId = "" } = useParams<{ roomId: string }>();
@@ -37,8 +54,24 @@ export function RoomDetailPage() {
   // at a time) via the per-student detail endpoint, which returns the full
   // `extra` blob; the bulk room list deliberately omits it to stay light.
   const [aiImages, setAiImages] = useState<{ studentId: string; images: StudentAiImage[] } | null>(null);
+  const [search, setSearch] = useSearchParams();
+  const tab = tabFromSearch(search.get("tab"));
+  const setTab = (next: RoomTab) =>
+    setSearch((prev) => {
+      const p = new URLSearchParams(prev);
+      if (next === "class") p.delete("tab");
+      else p.set("tab", next);
+      return p;
+    }, { replace: true });
+  // "Portfolio · N to check": pieces waiting for this teacher in this room.
+  const [toCheck, setToCheck] = useState<number | null>(null);
 
   async function refresh() {
+    if (portfolioEnabled()) {
+      getPortfolioSummary()
+        .then((all) => setToCheck(all[roomId]?.toCheck ?? 0))
+        .catch(() => setToCheck(null));
+    }
     try {
       const r = await apiGetRoom(roomId);
       setData(r);
@@ -189,7 +222,23 @@ export function RoomDetailPage() {
           </div>
         </div>
 
-        {data.students.length === 0 ? (
+        {portfolioEnabled() && (
+          <RoomTabs tab={tab} toCheck={toCheck} onSelect={(t) => { setTab(t); void refresh(); }} />
+        )}
+
+        {tab !== "class" ? (
+          <div role="tabpanel" id="room-tab-portfolio" aria-labelledby="room-tab-btn-portfolio">
+            {/* The portfolio components read the studio role tokens, which
+             *  live under .sd-root; the room page keeps its own ground and
+             *  type (D32: the native room look), so .sd-root only scopes the
+             *  tokens here. */}
+            <div className="sd-root" style={{ height: "auto", overflow: "visible", background: "transparent", fontFamily: "inherit" }}>
+              <Suspense fallback={<div className="text-[12px]" style={{ color: "var(--ctp-overlay0)" }}>Loading…</div>}>
+                <TeacherPortfolio key={`${roomId}:${tab}`} roomId={roomId} initialTab={tab} />
+              </Suspense>
+            </div>
+          </div>
+        ) : data.students.length === 0 ? (
           <div className="rounded-lg p-10 text-center"
                style={{ backgroundColor: "var(--ctp-mantle)", border: "1px dashed var(--ctp-surface0)" }}>
             <div className="text-5xl mb-3">👋</div>
@@ -298,6 +347,50 @@ export function RoomDetailPage() {
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+/** Class · Portfolio. ARIA tabs: arrow keys move between them. Native room
+ *  look (ctp palette, like the Rooms page's own toggle), not the studio kit. */
+function RoomTabs({ tab, toCheck, onSelect }: { tab: RoomTab; toCheck: number | null; onSelect: (t: RoomTab) => void }) {
+  const items: { id: "class" | "portfolio"; label: string; to: RoomTab }[] = [
+    { id: "class", label: "Class", to: "class" },
+    { id: "portfolio", label: toCheck ? `Portfolio · ${toCheck} to check` : "Portfolio", to: tab === "walls" ? "walls" : "check" },
+  ];
+  const current = tab === "class" ? "class" : "portfolio";
+  const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    e.preventDefault();
+    const next = items[(items.findIndex((i) => i.id === current) + (e.key === "ArrowRight" ? 1 : items.length - 1)) % items.length];
+    onSelect(next.to);
+    document.getElementById(`room-tab-btn-${next.id}`)?.focus();
+  };
+  return (
+    <div role="tablist" aria-label="Room" className="flex gap-1 mb-5" style={{ borderBottom: "1px solid var(--ctp-surface0)" }} onKeyDown={onKey}>
+      {items.map((i) => {
+        const selected = i.id === current;
+        return (
+          <button
+            key={i.id}
+            id={`room-tab-btn-${i.id}`}
+            role="tab"
+            type="button"
+            aria-selected={selected}
+            aria-controls={i.id === "class" ? undefined : "room-tab-portfolio"}
+            tabIndex={selected ? 0 : -1}
+            onClick={() => onSelect(i.to)}
+            className="px-3 py-2 text-[13px] font-semibold transition-colors"
+            style={{
+              color: selected ? "var(--ctp-text)" : "var(--ctp-subtext0)",
+              borderBottom: `2px solid ${selected ? "var(--ctp-mauve)" : "transparent"}`,
+              marginBottom: -1,
+            }}
+          >
+            {i.label}
+          </button>
+        );
+      })}
     </div>
   );
 }

@@ -3,11 +3,13 @@
  * made by the REAL freezers from the real lesson files. No network, no store.
  * Open /preview-portfolio.html (?theme=light|dark|vibe).
  *
- * The .sd-root role tokens come from studioDashboard.css until layout's WP1
- * lands studio-tokens.css; portfolio pages themselves never import it.
+ * The .sd-root role tokens come from styles/studio-tokens.css (WP1) and the
+ * primitives from styles/studio-kit.css; studioDashboard.css is page layout.
  */
 import "./fonts-self-hosted.css";
 import "./index.css";
+import "./styles/studio-tokens.css";
+import "./styles/studio-kit.css";
 import "./pages/studioDashboard.css";
 import { createRoot } from "react-dom/client";
 import robo from "./data/projects/robo-big-day-out.json";

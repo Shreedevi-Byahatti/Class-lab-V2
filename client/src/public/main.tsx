@@ -8,7 +8,9 @@
 // /public-wall.html.
 import "../fonts-self-hosted.css";
 import "../index.css";
-import "../pages/studioDashboard.css"; // the .sd-root role tokens until WP1's studio-tokens.css
+import "../styles/studio-tokens.css"; // the .sd-root role tokens (WP1); data-theme comes from the wall's look
+import "../styles/studio-kit.css"; // .sd-root ground, .sd-btn
+import "../pages/studioDashboard.css"; // .sd-wrap page layout
 import "../components/portfolio/portfolio.css";
 import { createRoot } from "react-dom/client";
 import { useCallback, useEffect, useState } from "react";

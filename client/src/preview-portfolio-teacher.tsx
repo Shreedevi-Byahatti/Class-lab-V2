@@ -1,11 +1,15 @@
 /**
- * DEV ENTRY for the teacher's portfolio tabs, until layout mounts them in the
- * room page (after WP3b). Only useful under `pnpm demo`, whose fake server
+ * DEV ENTRY for the teacher's portfolio tabs. The real home is now the room
+ * page's Portfolio tab (/rooms/<id>?tab=check|walls, RoomDetailPage); this
+ * entry stays only while scripts/portfolio-demo-ui.mjs still opens it, and can
+ * be retired once that script goes through the room page. Only useful under `pnpm demo`, whose fake server
  * answers the calls; on the prod-pointing `pnpm dev` it would hit real data, so
  * it refuses to render there. Open /preview-portfolio-teacher.html?room=<id>.
  */
 import "./fonts-self-hosted.css";
 import "./index.css";
+import "./styles/studio-tokens.css";
+import "./styles/studio-kit.css";
 import "./pages/studioDashboard.css";
 import { createRoot } from "react-dom/client";
 import { TeacherPortfolio } from "./components/portfolio/teacher/TeacherPortfolio";

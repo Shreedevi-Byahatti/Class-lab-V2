@@ -7,7 +7,9 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import "../studioDashboard.css"; // the .sd-root role tokens until WP1's studio-tokens.css lands
+import "@/styles/studio-tokens.css"; // the .sd-root role tokens (WP1), light/dark/vibe
+import "@/styles/studio-kit.css"; // .sd-root ground, .sd-btn
+import "../studioDashboard.css"; // .sd-wrap page layout
 import "@/components/portfolio/portfolio.css";
 import { PieceView } from "@/components/portfolio/PieceView";
 import { SendPieceSheet } from "@/components/portfolio/SendPieceSheet";
