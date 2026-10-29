@@ -199,7 +199,12 @@ export function PeekPanel({
   const appLab = (extra as { appLabProjects?: Record<string, { blocksByTask?: Record<string, unknown>; blocksTaskId?: string }> })
     .appLabProjects?.[lessonIdShown];
   const perStepMap = appLab?.blocksByTask;
-  const workedOn = (id: string) => (attempts[id] ?? 0) > 0 || won.has(id) || done.has(id);
+  // A step the child truly worked on: ran, won, finished, or stayed on it (an
+  // arrow-past is about a second). Time matters because the child's own map can
+  // be incomplete (a fresh browser used to drop it: agent/planner-reload-blocks),
+  // and unrun work must not vanish (tiny-l6 s5: 122 minutes, never run).
+  const timingsEarly = (progress?.extra as { taskTimings?: Record<string, TaskTiming> } | null)?.taskTimings ?? {};
+  const workedOn = (id: string) => (attempts[id] ?? 0) > 0 || won.has(id) || done.has(id) || (timingsEarly[id]?.elapsedMs ?? 0) >= 20_000;
   const blocksByTask = mergedStepMap(progress?.blocks_by_task as Record<string, unknown> | null | undefined, perStepMap, workedOn);
   const snapshotOf = (id: string) =>
     stepSnapshot(id, { blocksByTask, attempts, won, done, order: taskOrder, starter: starterById[id] });
