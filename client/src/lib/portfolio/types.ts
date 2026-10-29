@@ -68,8 +68,11 @@ interface FrozenBase {
 
 export interface MazeRunPiece extends FrozenBase {
   kind: "maze-run";
-  /** One entry per maze level the child solved, in lesson order. */
-  levels: { taskId: string; title: string; blocks: number; loops: number; decisions: number }[];
+  /** One entry per maze level the child solved, in lesson order. The counts are
+   *  null when that level's program was not saved: Robo keeps one shared canvas,
+   *  not one per level (AppLabPanel.tsx:550-553), so usually only the last
+   *  level has a program. Never estimated. */
+  levels: { taskId: string; title: string; blocks: number | null; loops: number | null; decisions: number | null }[];
 }
 
 export interface SheetPiece extends FrozenBase {
@@ -90,8 +93,9 @@ export interface HatchExhibitPiece extends FrozenBase {
 /** Kinds without a freezer yet are not offered (wallOfferFor), so never frozen. */
 export type FrozenPiece = MazeRunPiece | SheetPiece | HatchExhibitPiece;
 
-/** The kinds that have a freezer and a renderer today. */
-export const FREEZABLE_KINDS: ReadonlySet<PieceKind> = new Set<PieceKind>(["maze-run", "sheet", "hatch-exhibit"]);
+/** The kinds that have a freezer and a renderer today. hatch-exhibit joins when
+ *  How AI Works L10 exists and its freezer is written (it has no capstone yet). */
+export const FREEZABLE_KINDS: ReadonlySet<PieceKind> = new Set<PieceKind>(["maze-run", "sheet"]);
 
 // ── Versions: every send is a new version of the same piece ─────────────────
 

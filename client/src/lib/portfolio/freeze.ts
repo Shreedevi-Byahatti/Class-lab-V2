@@ -1,0 +1,156 @@
+// Freezers: turn what a child saved into the frozen piece the teacher checks and
+// the wall shows. Pure, with relative imports only, so the demo fake server
+// (Node) and the real api can run the same code. Nothing here reads the store.
+//
+// A freezer never invents data. A count it cannot compute is null, and a
+// missing saved output is a refusal the child sees ("Run the print step once
+// more"), not an empty card.
+
+import type { MazeRunPiece, PortfolioMarker, SheetPiece } from "./types";
+
+/** The slice of a lesson JSON a freezer reads. */
+export interface LessonForFreeze {
+  id: string;
+  title: string;
+  tasks: { id: string; title?: string; stageType?: string; conceptIds?: string[]; introducesConcept?: string }[];
+}
+
+export type FreezeRefusal = { refused: "not_finished" | "no_wall_copy" | "bad_wall_copy"; message: string };
+
+const base = (lesson: LessonForFreeze, marker: PortfolioMarker, completed: readonly string[], now: string) => {
+  const done = new Set(completed);
+  const concepts: string[] = [];
+  for (const t of lesson.tasks) {
+    if (!done.has(t.id)) continue;
+    for (const c of [...(t.conceptIds ?? []), ...(t.introducesConcept ? [t.introducesConcept] : [])]) {
+      if (!concepts.includes(c)) concepts.push(c);
+    }
+  }
+  return {
+    v: 1 as const,
+    projectId: lesson.id,
+    lessonTitle: stripPictographs(lesson.title),
+    title: marker.title,
+    frozenAt: now,
+    concepts,
+    steps: { done: lesson.tasks.filter((t) => done.has(t.id)).length, total: lesson.tasks.length },
+  };
+};
+
+/** "🎉 The Big Party!" → "The Big Party!": lesson copy carries emoji, the wall does not. */
+export const stripPictographs = (s: string): string =>
+  s.replace(/[\p{Extended_Pictographic}‍️]/gu, "").replace(/\s+/g, " ").trim();
+
+// ── maze-run ────────────────────────────────────────────────────────────────
+
+const LOOP = /^controls_(repeat|repeat_ext|whileUntil|forever|for)$|_repeat($|_)/;
+const DECISION = /^controls_if(else)?$/;
+/** Not counted as "blocks the child placed": the start hat and number shadows. */
+const NOT_COUNTED = /^(event_when_flag_clicked|math_number)$/;
+
+type BlockNode = { type?: string; shadow?: boolean; next?: { block?: BlockNode }; inputs?: Record<string, { block?: BlockNode; shadow?: BlockNode }> };
+
+/** Counts in a `Blockly.serialization.workspaces.save()` tree, or null if it
+ *  isn't one (an old or empty save). */
+export function countBlocks(program: unknown): { blocks: number; loops: number; decisions: number } | null {
+  const top = (program as { blocks?: { blocks?: BlockNode[] } } | null)?.blocks?.blocks;
+  if (!Array.isArray(top)) return null;
+  const c = { blocks: 0, loops: 0, decisions: 0 };
+  const walk = (b: BlockNode | undefined) => {
+    for (let cur = b; cur; cur = cur.next?.block) {
+      const type = cur.type ?? "";
+      if (!cur.shadow && !NOT_COUNTED.test(type)) c.blocks++;
+      if (LOOP.test(type)) c.loops++;
+      if (DECISION.test(type)) c.decisions++;
+      for (const inp of Object.values(cur.inputs ?? {})) walk(inp.block);
+    }
+  };
+  top.forEach(walk);
+  return c;
+}
+
+/** The child's solved maze levels. `programs` maps a task id to its saved
+ *  program (the server's blocks_by_task, else the client's blocksByTask; the
+ *  caller merges them). Levels with no saved program keep null counts. */
+export function freezeMazeRun(
+  lesson: LessonForFreeze,
+  marker: PortfolioMarker,
+  completed: readonly string[],
+  programs: Readonly<Record<string, unknown>>,
+  now: string,
+): MazeRunPiece | FreezeRefusal {
+  const done = new Set(completed);
+  if (!done.has(marker.fixStep)) {
+    return { refused: "not_finished", message: "Finish the last level first." };
+  }
+  const levels = lesson.tasks
+    .filter((t) => t.stageType === "maze" && done.has(t.id))
+    .map((t) => {
+      const n = countBlocks(programs[t.id]);
+      return { taskId: t.id, title: stripPictographs(t.title ?? t.id), blocks: n?.blocks ?? null, loops: n?.loops ?? null, decisions: n?.decisions ?? null };
+    });
+  return { ...base(lesson, marker, completed, now), kind: "maze-run", levels };
+}
+
+// ── sheet (Grades 6-8 agent card / results sheet, D19) ───────────────────────
+
+/** Per-lesson label allowlist (RULINGS R32). Only these lines are frozen, in
+ *  this order; the agent card's "For" names a real person and is hidden by rule. */
+export const SHEET_LABELS: Record<string, { labels: string[]; hiddenByRule: string[] }> = {
+  "agent-l10-handover": {
+    labels: ["For", "Job", "Not doing", "Steps", "Always asks", "Runs alone", "When wrong", "If broken"],
+    hiddenByRule: ["For"],
+  },
+  "m8-l10-ship-day": {
+    labels: ["What it does", "Tested on", "Pass rate", "How it is graded", "How much it wobbles", "What it costs", "When it breaks", "Where it fails"],
+    hiddenByRule: [],
+  },
+};
+const SHEET_VALUE_MAX = 300;
+
+/** `wallCopy` is the parsed `source.output` file (`*_final.json`): an object of
+ *  label → value, or a list of [label, value] pairs. */
+export function freezeSheet(
+  lesson: LessonForFreeze,
+  marker: PortfolioMarker,
+  completed: readonly string[],
+  wallCopy: unknown,
+  now: string,
+): SheetPiece | FreezeRefusal {
+  if (!new Set(completed).has(marker.fixStep)) {
+    return { refused: "not_finished", message: "Finish the last step first." };
+  }
+  if (wallCopy == null) {
+    return { refused: "no_wall_copy", message: "Run the print step once more to make your wall copy." };
+  }
+  const spec = SHEET_LABELS[lesson.id];
+  if (!spec) return { refused: "bad_wall_copy", message: "This sheet can't go on the wall yet." };
+  const pairs: [string, unknown][] = Array.isArray(wallCopy)
+    ? (wallCopy as unknown[]).filter((p): p is [string, unknown] => Array.isArray(p) && typeof p[0] === "string")
+    : typeof wallCopy === "object"
+      ? Object.entries(wallCopy as Record<string, unknown>)
+      : [];
+  const byLabel = new Map(pairs.map(([k, v]) => [k.trim().toLowerCase(), v]));
+  const fields = spec.labels
+    .filter((label) => byLabel.has(label.toLowerCase()))
+    .map((label) => {
+      const raw = String(byLabel.get(label.toLowerCase()) ?? "").replace(/\s+/g, " ").trim();
+      const value = [...raw].length > SHEET_VALUE_MAX ? [...raw].slice(0, SHEET_VALUE_MAX - 1).join("") + "…" : raw;
+      return spec.hiddenByRule.includes(label) ? { label, value, hidden: "rule" as const } : { label, value };
+    })
+    .filter((f) => f.value);
+  if (!fields.length) return { refused: "bad_wall_copy", message: "Your wall copy is empty. Run the print step once more." };
+  return { ...base(lesson, marker, completed, now), kind: "sheet", fields };
+}
+
+/** What the public may see of a sheet: hidden lines keep their label only. */
+export function projectSheetForPublic(piece: SheetPiece, teacherHidden: readonly string[]): SheetPiece {
+  return {
+    ...piece,
+    fields: piece.fields.map((f) =>
+      f.hidden === "rule" || teacherHidden.includes(f.label)
+        ? { label: f.label, value: "", hidden: f.hidden ?? ("teacher" as const) }
+        : f,
+    ),
+  };
+}
