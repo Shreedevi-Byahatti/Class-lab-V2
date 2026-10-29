@@ -75,7 +75,9 @@ export function TopNav() {
   return (
     <header
       className="h-14 flex items-center px-3 gap-2 shrink-0"
-      style={{ backgroundColor: "#ffffff", borderBottom: "1px solid #ece9f4" }}
+      // Follows the theme for every role (SPEC §7 item 10): Latte mantle in
+      // light, Mocha / Vibe mantle in dark and vibe. Not the sheet's white bar.
+      style={{ backgroundColor: "var(--ctp-mantle)", borderBottom: "1px solid var(--ctp-surface0)" }}
     >
       {/* Brand, AI-generated logo with subtle glow on hover */}
       <Link to="/" className="flex items-center gap-2 group shrink-0">
@@ -270,11 +272,12 @@ function NavLink({
           style={
             // When the nav item is active (purple→pink gradient pill), a
             // pink badge dissolves into the surrounding pink glow and the
-            // digit reads as blurred/invisible. Flip to a high-contrast
-            // white pill with dark text in that case. Inactive nav items
-            // are dark, so pink-on-dark stays the right call.
+            // digit reads as blurred/invisible. Flip to a theme-ground pill
+            // (crust + text: light grey in light, near-black in dark/vibe)
+            // in that case. Inactive items sit on the mantle bar, where
+            // pink with dark ink stays the right call in every theme.
             active
-              ? { backgroundColor: "#ffffff", color: "#11111b" }
+              ? { backgroundColor: "var(--ctp-crust)", color: "var(--ctp-text)" }
               : { backgroundColor: "var(--snap-pink)", color: "#11111b" }
           }
         >

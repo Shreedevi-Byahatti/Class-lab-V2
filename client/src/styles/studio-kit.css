@@ -1,0 +1,78 @@
+/* studio-kit.css: the CodeAI Studio primitives (SPEC §7 item 4).
+ * The .sd-root ground plus the parts every studio screen shares: number
+ * badge, state pill, concept chip, button, progress bar, ring, panel, lock.
+ * DashboardKit.tsx imports this file; page layout lives with each page
+ * (pages/studioDashboard.css for the home and the module page).
+ * Rules here read ONLY the role tokens in studio-tokens.css: no literal
+ * colour, so every primitive follows the student's theme. */
+
+/* ── Root ───────────────────────────────────────────────────────────── */
+.sd-root {
+  position: relative; height: 100%; overflow-y: auto; overflow-x: hidden;
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: var(--fs-body); line-height: 1.5;
+  color: var(--text-body); background: var(--page-bg);
+}
+/* Breakpoints read the studio's own width (container queries), so they keep
+ * working under the density zoom on <html>; see studioDashboard.css. */
+@supports (container-type: inline-size) {
+  .sd-root { container: sd / inline-size; }
+}
+.sd-root * { box-sizing: border-box; }
+.sd-root a { color: inherit; text-decoration: none; }
+.sd-root a:focus-visible, .sd-root button:focus-visible { outline: 2px solid var(--purple); outline-offset: 3px; }
+
+/* ── Number badge ───────────────────────────────────────────────────── */
+.sd-num { width: 30px; height: 30px; flex: none; border-radius: var(--r-badge); display: inline-grid; place-items: center; font-size: 13px; font-weight: 900; font-variant-numeric: tabular-nums; border: 1px solid var(--hairline); background: var(--subtle); color: var(--text-muted); }
+.sd-num.is-current { background: var(--grad-cta); color: var(--text-on-accent); border-color: transparent; }
+.sd-num.is-inprogress { background: var(--tint-current); color: var(--pink); border-color: var(--border-current); }
+.sd-num.is-done { background: var(--tint-done); color: var(--green); border-color: var(--border-done); }
+.sd-num.is-next { background: var(--tint-next); color: var(--amber); border-color: var(--border-next); }
+.sd-num.is-coming { color: var(--text-dim); background: var(--tint-locked); border-color: var(--sd-border-locked); }
+
+/* ── State pill ─────────────────────────────────────────────────────── */
+/* The fill goes through --sd-pill-bg so a pill laid over ART can stack it on
+ * a solid ground (studioDashboard.css .sd-band-art .sd-pill): a translucent
+ * tint over a bright photo measured 1.2:1. */
+.sd-pill { --sd-pill-bg: var(--subtle); display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: var(--r-pill); font-size: var(--fs-pill); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; line-height: 1.2; border: 1px solid transparent; background: var(--sd-pill-bg); color: var(--text-muted); }
+.sd-pill.dot::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.sd-pill.current { --sd-pill-bg: var(--tint-current); color: var(--pink); border-color: var(--border-current); }
+.sd-pill.next { --sd-pill-bg: var(--tint-next); color: var(--amber); border-color: var(--border-next); }
+.sd-pill.done { --sd-pill-bg: var(--tint-done); color: var(--green); border-color: var(--border-done); }
+.sd-pill.todo { border-color: var(--hairline); }
+.sd-pill.locked { --sd-pill-bg: var(--tint-locked); color: var(--text-dim); border-color: var(--sd-border-locked); }
+
+/* ── Concept chip ───────────────────────────────────────────────────── */
+.sd-chip { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: var(--r-pill); font-size: 11.5px; font-weight: 800; letter-spacing: 0.02em; white-space: nowrap; background: var(--tint-concept); color: var(--purple); border: 1px solid var(--sd-border-concept); }
+.sd-chip.quiet { background: var(--subtle); color: var(--text-muted); border-color: var(--hairline); }
+
+/* ── Button ─────────────────────────────────────────────────────────── */
+.sd-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 18px; border-radius: var(--r-pill); font: inherit; font-size: 14px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.2; white-space: nowrap; cursor: pointer; border: 1px solid var(--hairline); background: var(--subtle); color: var(--text-strong); transition: background var(--dur-fast), box-shadow var(--dur-fast), border-color var(--dur-fast); }
+.sd-btn:hover { background: var(--subtle-hover); }
+.sd-btn.primary { background: var(--grad-cta); color: var(--text-on-accent); border-color: transparent; box-shadow: var(--shadow-cta); }
+.sd-btn.primary:hover { background: var(--grad-cta); box-shadow: var(--sd-shadow-cta-hover); }
+.sd-btn.amber { background: transparent; border-color: var(--border-next); color: var(--amber); }
+.sd-btn.amber:hover { background: var(--tint-next); }
+.sd-btn.purple { background: transparent; border-color: var(--sd-border-concept); color: var(--purple); }
+.sd-btn.purple:hover { background: var(--tint-concept); }
+.sd-btn.sm { padding: 7px 14px; font-size: 13px; }
+.sd-btn.lg { padding: 12px 22px; font-size: 15px; }
+/* The one animation in this chrome: a slow pulse on the page's primary
+ * action. Reduced motion stops THIS pulse only (no blanket reset: CLAUDE.md §7). */
+@keyframes sd-pulse { 0%, 100% { box-shadow: var(--shadow-cta); } 50% { box-shadow: var(--sd-shadow-cta-peak); } }
+.sd-btn.pulse { animation: sd-pulse 2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .sd-btn.pulse { animation: none; } }
+
+/* ── Progress bar ───────────────────────────────────────────────────── */
+.sd-bar { display: block; position: relative; height: 6px; width: 220px; max-width: 100%; border-radius: var(--r-pill); background: var(--sd-track); overflow: hidden; }
+.sd-bar > i { display: block; height: 100%; border-radius: var(--r-pill); background: var(--grad-progress); }
+.sd-bar.done > i { background: var(--grad-progress-done); }
+
+/* ── Ring (an in-progress lesson). A real hole (mask), so it sits on any surface. */
+.sd-ring { --p: 0; width: 26px; height: 26px; flex: none; border-radius: 50%; background: conic-gradient(var(--pink) calc(var(--p) * 1turn), var(--sd-ring-idle) 0); -webkit-mask: radial-gradient(circle, transparent 8.5px, black 9px); mask: radial-gradient(circle, transparent 8.5px, black 9px); }
+
+/* ── Panel ──────────────────────────────────────────────────────────── */
+.sd-panel { padding: 18px; border-radius: var(--r-panel); border: 1px solid var(--hairline); background: var(--glass); box-shadow: var(--shadow-panel); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+
+/* ── Lock glyph ─────────────────────────────────────────────────────── */
+.sd-lock { width: 14px; height: 14px; flex: none; }

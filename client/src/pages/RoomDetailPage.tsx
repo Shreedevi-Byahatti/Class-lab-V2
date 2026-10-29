@@ -355,7 +355,15 @@ function MilestoneChip({ milestones, taskOrder, done, row }: { milestones: RoomM
     <span
       title={shipped ? "Finished the whole project and shipped it." : `Earned "${reached!.title}"`}
       className="ml-1.5 inline-block rounded-full font-bold align-middle"
-      style={{ fontSize: 10, padding: "1px 7px", background: shipped ? "#e6f7ec" : "#f1e9ff", color: shipped ? "#1f7a3d" : "#6b3fb3" }}
+      // Theme-following tint + ink (SPEC §7 WP1): the accent at 14% for the
+      // fill, and the accent pulled toward the theme's text colour for the
+      // label, so it reads in light, dark and vibe (scripts/check-theme.mjs).
+      style={{
+        fontSize: 10,
+        padding: "1px 7px",
+        background: `color-mix(in srgb, var(${shipped ? "--ctp-green" : "--ctp-mauve"}) 14%, transparent)`,
+        color: `color-mix(in srgb, var(${shipped ? "--ctp-green" : "--ctp-mauve"}), var(--ctp-text) 68%)`,
+      }}
     >
       {label}
     </span>

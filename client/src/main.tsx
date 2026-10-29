@@ -6,6 +6,7 @@ import { installErrorBuffer } from "./lib/reportContext";
 import "./fonts-self-hosted.css";
 import "./fonts-noto-emoji.css";
 import "./index.css";
+import "./styles/studio-tokens.css";
 
 // Start buffering runtime errors immediately so a bug report can include them.
 installErrorBuffer();

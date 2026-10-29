@@ -194,8 +194,8 @@ function ThemePicker() {
   const theme = useStore((s) => s.profile.theme);
   const setTheme = useStore((s) => s.setTheme);
   const options: { id: "light" | "dark" | "vibe"; label: string; emoji: string; hint: string; swatch: string[] }[] = [
-    { id: "light", label: "Light", emoji: "☀️", hint: "Bright, calm, Catppuccin Latte", swatch: ["#eff1f5", "#8839ef", "#1e66f5", "#FF2D87"] },
-    { id: "dark",  label: "Dark",  emoji: "🌙", hint: "Cozy, low-glare, Catppuccin Mocha (default)", swatch: ["#1e1e2e", "#cba6f7", "#89b4fa", "#FF2D87"] },
+    { id: "light", label: "Light", emoji: "☀️", hint: "Bright, calm, Catppuccin Latte (default)", swatch: ["#eff1f5", "#8839ef", "#1e66f5", "#FF2D87"] },
+    { id: "dark",  label: "Dark",  emoji: "🌙", hint: "Cozy, low-glare, Catppuccin Mocha", swatch: ["#1e1e2e", "#cba6f7", "#89b4fa", "#FF2D87"] },
     { id: "vibe",  label: "Vibe",  emoji: "🎉", hint: "Snap-style neon, deeper base, electric accents", swatch: ["#0a0a14", "#c084fc", "#FFFC00", "#FF1F7A"] },
   ];
   return (
