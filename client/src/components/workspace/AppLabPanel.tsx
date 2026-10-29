@@ -292,6 +292,7 @@ export function AppLabPanel({
   const project = useStore((s) => s.projects[projectId]);
   const assets = useStore((s) => s.assets);
   const setAppLabBlocks = useStore((s) => s.setAppLabBlocks);
+  const stampSolvedProgram = useStore((s) => s.stampSolvedProgram);
   const setAppLabPet = useStore((s) => s.setAppLabPet);
   const markTaskComplete = useStore((s) => s.markTaskComplete);
   const taskAttemptCount = useStore((s) => s.taskAttemptCount);
@@ -713,6 +714,18 @@ export function AppLabPanel({
     // Hat semantics: the flag is required (only the flag/tap stacks run, loose
     // blocks are ignored), EXCEPT Robo, whose live programs may predate it.
     const code = generateRunCode(workspaceRef.current, { strict: !isRoboProject(projectId) });
+    // solvedByTask (SYNC contract, ACKed with portfolio's two amendments,
+    // 49404478 / a4f2324c): snapshot, NOW, the program this run executes and
+    // the step it plays. On a win the snapshot is stamped under that step, so a
+    // block dragged while the robot is still moving never lands in the record,
+    // and a step switch mid-run cannot re-key it. The step is the same id the
+    // win passes to markTaskComplete. With per-step canvases the snapshot only
+    // counts when the canvas IS that step's own (it differs from the live step
+    // for a moment on every step change); a shared canvas (sharedWorkspace) is
+    // always the played step's program.
+    const playedTaskId = project?.currentTaskId;
+    const ranProgram = Blockly.serialization.workspaces.save(workspaceRef.current);
+    const ranOwnCanvas = !perTaskRetain || loadedTaskRef.current === playedTaskId;
     setErrorMsg(null);
     onConsole?.({ kind: "info", text: "▶️ Running…", ts: Date.now() });
     const ecosystem: EcosystemHandlers = {
@@ -766,14 +779,24 @@ export function AppLabPanel({
                 setStatus("notyet");
                 setErrorMsg(cfg?.forcingHint ?? "You got there! Now do it the tidy way, use a Repeat loop 🔁");
               } else {
-                const tid = project?.currentTaskId;
+                // The step this run played (captured at run start; the same
+                // value `project?.currentTaskId` had in this closure before).
+                const tid = playedTaskId;
                 // Stamp the program that just WON under the step it won
                 // (per-step canvases only), at solve time. The autosave alone
                 // left a solved level's record to whatever save came last, so
                 // the portfolio piece showed "0 blocks" for a solved loop
                 // level (QA1-02). Only when the canvas is this step's own.
+                // This is the RESTORATION record (what the canvas shows when
+                // the child comes back), so it stays the canvas as it is now.
                 if (tid && perTaskRetain && loadedTaskRef.current === tid && workspaceRef.current) {
                   setAppLabBlocks(projectId, Blockly.serialization.workspaces.save(workspaceRef.current), tid);
+                }
+                // The SOLVE record (portfolio): the program that ran, from run
+                // start, for every stage type. Only the live run's own win (a
+                // replaced run winding down never stamps), and never autosave.
+                if (tid && ranOwnCanvas && runRef.current === thisRun) {
+                  stampSolvedProgram(projectId, tid, ranProgram);
                 }
                 if (tid) markTaskComplete(projectId, tid);
                 onConsole?.({ kind: "info", text: "✓ Done!", ts: Date.now() });
@@ -814,7 +837,7 @@ export function AppLabPanel({
     });
     runRef.current = thisRun;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [project, assets, projectId, markTaskComplete, stageType, stageConfig, onWin, taskAttemptCount, bumpTaskAttempt, onConsole, perTaskRetain, setAppLabBlocks]);
+  }, [project, assets, projectId, markTaskComplete, stageType, stageConfig, onWin, taskAttemptCount, bumpTaskAttempt, onConsole, perTaskRetain, setAppLabBlocks, stampSolvedProgram]);
 
   onRunRef.current = onRun;
 

@@ -13,14 +13,28 @@
  *      pages/portfolio/MyPortfolioPage.tsx). The home shows only the
  *      final-piece chip, behind portfolioEnabled();
  *   4. otherwise a neutral, non-gradient "Replay Lesson {n}" ("Done for now").
+ *
+ * Then P-29 (Suneet, QA3-05): when the teacher has opened a lesson NEWER than
+ * the one 1 or 2 picked, and the child has not finished it, the band leads
+ * with that lesson ("New: Lesson 6 is open") and keeps 1/2's lesson as a quiet
+ * secondary link ("Finish Lesson 5"). See newlyOpened below for what "newer"
+ * means on the data the client really has.
  */
+import { canonicalId } from "./catalog";
 import type { LessonRowView, ModuleView } from "./modules";
 
-export type HomeCta =
+/** The lesson a Continue/Start points at, without the P-29 lead. */
+export type BaseCta =
   /** A started, open, not-done lesson: gradient "Continue". */
   | { kind: "continue"; moduleId: string; lesson: LessonRowView }
   /** An open lesson not started yet: gradient "Start". */
-  | { kind: "start"; moduleId: string; lesson: LessonRowView }
+  | { kind: "start"; moduleId: string; lesson: LessonRowView };
+
+export type HomeCta =
+  | BaseCta
+  /** P-29: a lesson the teacher opened after `also`'s, not finished. Gradient
+   *  ("Start", or "Continue" once begun); `also` stays a quiet link. */
+  | { kind: "new"; moduleId: string; lesson: LessonRowView; also: BaseCta }
   /** Every open lesson is done: neutral "Replay Lesson {n}" (lesson null only
    *  when no open row exists, which a scoped module never has, D12). */
   | { kind: "replay"; moduleId: string; lesson: LessonRowView | null };
@@ -40,8 +54,59 @@ export type CardState =
 
 const isOpenRow = (r: LessonRowView): boolean => r.href !== null;
 
-/** The featured module and its action. null only when there are no modules. */
-export function homeCta(views: readonly ModuleView[]): HomeCta | null {
+/** What the room says was opened, as /api/play/hello reports it: the room's
+ *  ACTIVE lesson (`projectId`) and `unlocked[]` in append order, which is the
+ *  order the teacher opened lessons in (rooms.routes.ts: both "set lesson" and
+ *  "unlock" append, and never reorder or remove). */
+export type RoomOpened = { active: string | null; unlocked: readonly string[] };
+
+/** The featured module and its action. null only when there are no modules.
+ *  `opened` is the room's opening order (paid child only); without it the
+ *  P-29 lead never applies. */
+export function homeCta(views: readonly ModuleView[], opened?: RoomOpened): HomeCta | null {
+  const base = baseCta(views);
+  if (!base || base.kind === "replay" || !opened) return base;
+  const lead = newlyOpened(views, opened);
+  if (!lead || lead.r === base.lesson) return base;
+  const order = openingOrder(opened);
+  const rank = (r: LessonRowView) => (r.projectId ? (order.get(r.projectId) ?? -1) : -1);
+  if (rank(lead.r) <= rank(base.lesson)) return base;
+  return { kind: "new", moduleId: lead.v.moduleId, lesson: lead.r, also: base };
+}
+
+/** Each opened lesson's position in the opening order (canonical ids). */
+function openingOrder(opened: RoomOpened): Map<string, number> {
+  const order = new Map<string, number>();
+  opened.unlocked.forEach((id, k) => {
+    const c = canonicalId(id);
+    if (!order.has(c)) order.set(c, k);
+  });
+  return order;
+}
+
+/** P-29: the lesson the teacher opened most recently that the child can open
+ *  and has not finished. The room's active lesson wins when it qualifies (it
+ *  is where the teacher sent the class); otherwise the latest qualifying entry
+ *  of `unlocked[]`. homeCta leads with it only when it was opened AFTER the
+ *  lesson Continue/Start would pick, so a teacher sending the class back to an
+ *  older lesson never pulls the child off a newer one. */
+export function newlyOpened(views: readonly ModuleView[], opened: RoomOpened): { v: ModuleView; r: LessonRowView } | null {
+  const order = openingOrder(opened);
+  const active = opened.active ? canonicalId(opened.active) : null;
+  let best: { v: ModuleView; r: LessonRowView; rank: number } | null = null;
+  for (const v of views) {
+    for (const r of v.lessons) {
+      if (!isOpenRow(r) || r.state === "done" || !r.projectId) continue;
+      const k = order.get(r.projectId);
+      if (k === undefined) continue;
+      const rank = r.projectId === active ? Number.POSITIVE_INFINITY : k;
+      if (!best || rank > best.rank) best = { v, r, rank };
+    }
+  }
+  return best ? { v: best.v, r: best.r } : null;
+}
+
+function baseCta(views: readonly ModuleView[]): BaseCta | Extract<HomeCta, { kind: "replay" }> | null {
   if (views.length === 0) return null;
 
   // 1. Newest in-progress open lesson, across every module.

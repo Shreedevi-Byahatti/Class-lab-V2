@@ -125,6 +125,93 @@ test("nothing open: no modules, no CTA (the page shows the empty panel)", () => 
   assert.equal(homeCta(views), null);
 });
 
+// ── P-29 (QA3-05): home leads with the lesson the teacher opened newest ──
+
+const L5_MID = { [blip(1)]: { done: true, touch: 10 }, [blip(2)]: { done: true, touch: 20 }, [blip(3)]: { done: true, touch: 30 }, [blip(4)]: { done: true, touch: 40 }, [blip(5)]: { steps: 3, touch: 50 } };
+const UPTO = (n: number) => [...[1, 2, 3, 4, 5].map(blip), "blip-l6-unfair", "blip-l7-ghosts"].slice(0, n);
+/** The page's call: views from the session, plus the room's opening order. */
+function homeFor(i: { active: string | null; unlocked: string[]; p?: Fixture }) {
+  const views = homeViews({ grade: 4, active: i.active, unlocked: i.unlocked, p: i.p });
+  return { views, cta: homeCta(views, { active: i.active, unlocked: i.unlocked }) };
+}
+
+test("P-29: teacher opens L6 while L5 is unfinished: New Lesson 6 leads, Finish Lesson 5 stays as the secondary", () => {
+  const { views, cta } = homeFor({ active: "blip-l6-unfair", unlocked: UPTO(6), p: L5_MID });
+  assert.ok(cta && cta.kind === "new");
+  assert.equal(cta.lesson.n, 6);
+  assert.equal(cta.lesson.state, "next", "not started yet: the button says Start");
+  assert.equal(cta.lesson.href, "/projects/blip-l6-unfair");
+  assert.equal(cta.also.kind, "continue");
+  assert.equal(cta.also.lesson.n, 5);
+  assert.equal(cta.also.lesson.href, "/projects/blip-l5-break-it");
+  assert.equal(cardState(views[0], cta), "current");
+});
+
+test("P-29: the same room before L6 opens (L5 is newest and in progress): plain Continue Lesson 5", () => {
+  const { cta } = homeFor({ active: blip(5), unlocked: UPTO(5), p: L5_MID });
+  assert.equal(cta?.kind, "continue");
+  assert.equal(cta?.lesson?.n, 5);
+});
+
+test("P-29: L6 unlocked ahead while the class stays on L5 (active, unfinished): the class's lesson keeps the lead", () => {
+  const { cta } = homeFor({ active: blip(5), unlocked: UPTO(6), p: L5_MID });
+  // The active lesson ranks above any other opening, and it IS the Continue
+  // lesson, so nothing new leads.
+  assert.equal(cta?.kind, "continue");
+  assert.equal(cta?.lesson?.n, 5);
+});
+
+test("P-29: the newer lesson is already started but touched earlier: it still leads, as Continue", () => {
+  const { cta } = homeFor({ active: "blip-l6-unfair", unlocked: UPTO(6), p: { ...L5_MID, "blip-l6-unfair": { steps: 1, touch: 45 } } });
+  assert.ok(cta && cta.kind === "new");
+  assert.equal(cta.lesson.n, 6);
+  assert.equal(cta.lesson.state, "inprogress");
+  assert.equal(cta.also.lesson.n, 5);
+});
+
+test("P-29: teacher sends the class back to an older unfinished lesson: the child's newer Continue stays", () => {
+  const { cta } = homeFor({
+    active: blip(3),
+    unlocked: UPTO(5),
+    p: { [blip(1)]: { done: true, touch: 10 }, [blip(2)]: { done: true, touch: 20 }, [blip(5)]: { steps: 2, touch: 50 } },
+  });
+  assert.equal(cta?.kind, "continue");
+  assert.equal(cta?.lesson?.n, 5);
+});
+
+test("P-29: every opened lesson finished (L1-L6): neutral Replay, no lead", () => {
+  const p = Object.fromEntries(UPTO(6).map((id, k) => [id, { done: true, touch: k + 1 }]));
+  const { cta } = homeFor({ active: "blip-l6-unfair", unlocked: UPTO(6), p });
+  assert.equal(cta?.kind, "replay");
+});
+
+test("P-29: nothing unlocked: no modules, no CTA", () => {
+  const { views, cta } = homeFor({ active: null, unlocked: [] });
+  assert.deepEqual(views, []);
+  assert.equal(cta, null);
+});
+
+test("P-29: Start case: L1 never begun, teacher has since moved the class to L3: New Lesson 3, Start Lesson 1 secondary", () => {
+  const views = homeViews({ grade: 1, active: "tiny-l3-loops", unlocked: ["tiny-l1-signal", "tiny-l2-kitchen", "tiny-l3-loops"] });
+  const cta = homeCta(views, { active: "tiny-l3-loops", unlocked: ["tiny-l1-signal", "tiny-l2-kitchen", "tiny-l3-loops"] });
+  assert.ok(cta && cta.kind === "new");
+  assert.equal(cta.lesson.n, 3);
+  assert.equal(cta.also.kind, "start");
+  assert.equal(cta.also.lesson.n, 1);
+});
+
+test("P-29: a demo child is unaffected (demo room: robo-junior, nothing unlocked); and no `opened` = today's rule", () => {
+  // /home renders for paid children only, but the pure rule must also be inert
+  // on a demo session's shape: a demo room's unlocked[] is empty (seed.ts).
+  const demo = homeViews({ grade: 1, active: "robo-junior", unlocked: [] });
+  assert.equal(homeCta(demo, { active: "robo-junior", unlocked: [] }), null);
+  // And the paid L6 room without the opening order behaves exactly as before P-29.
+  const views = homeViews({ grade: 4, active: "blip-l6-unfair", unlocked: UPTO(6), p: L5_MID });
+  const cta = homeCta(views);
+  assert.equal(cta?.kind, "continue");
+  assert.equal(cta?.lesson?.n, 5);
+});
+
 test("plural", () => {
   assert.equal(plural(1, "module"), "1 module");
   assert.equal(plural(2, "module"), "2 modules");

@@ -259,6 +259,13 @@ export type ProjectStateLocal = {
        *  the server used to stamp the canvas under the live step: going BACK
        *  copied a later step's program onto earlier ones (G1-5, 2026-10-29). */
       blocksTaskId?: string;
+      /** The program that WON each step, keyed by the step played (the id
+       *  markTaskComplete got): `Blockly.serialization.workspaces.save(ws)`
+       *  taken when the winning run STARTED, so a drag during the run is not
+       *  in it. Written only on a win (stampSolvedProgram); a later win on the
+       *  same step overwrites it. Never read for restoration: the portfolio
+       *  freezer reads it from `student_progress.extra` (SYNC 49404478). */
+      solvedByTask?: Record<string, unknown>;
       petSpriteUrl?: string;
       /** Rescue-style projects (Robo's Big Day Out) accumulate friend ids
        *  here. Persists across sessions so the kid's Crew never resets. */
@@ -474,6 +481,11 @@ export type StoreState = {
   noteGhostJournal(projectId: string, entries: ({ gotEmoji: string; word: string; ok: boolean; childSaidRight: boolean; ghost: boolean } & { cardId: string })[]): void;
   /** Replace the saved Blockly workspace JSON for this project's App Lab. */
   setAppLabBlocks(projectId: string, blocks: unknown, taskId?: string): void;
+  /** Record the program that WON a step (solvedByTask[taskId], SYNC contract
+   *  49404478): the workspace JSON snapshotted when the winning run started.
+   *  Called only from AppLabPanel's win branch, never by autosave; it does not
+   *  touch `blocks`/`blocksByTask`, so restoration is unchanged. */
+  stampSolvedProgram(projectId: string, taskId: string, blocks: unknown): void;
   /** Record the kid's pet pick for this project's App Lab (URL to the sprite PNG). */
   setAppLabPet(projectId: string, petSpriteUrl: string): void;
   /** Remember the last PDF a run produced (name + ts, dataUrl only when small)
@@ -1514,6 +1526,24 @@ export const useStore = create<StoreState>()(
                 appLabProjects: {
                   ...(p.appLabProjects ?? {}),
                   [projectId]: { ...prev, blocks, blocksByTask, ...(taskId ? { blocksTaskId: taskId } : {}), lastSaved: Date.now() },
+                },
+              },
+            },
+          };
+        }),
+
+      stampSolvedProgram: (projectId, taskId, blocks) =>
+        set((s) => {
+          const p = s.projects[projectId] ?? newProject(projectId);
+          const prev = p.appLabProjects?.[projectId] ?? { lastSaved: 0 };
+          return {
+            projects: {
+              ...s.projects,
+              [projectId]: {
+                ...p,
+                appLabProjects: {
+                  ...(p.appLabProjects ?? {}),
+                  [projectId]: { ...prev, solvedByTask: { ...(prev.solvedByTask ?? {}), [taskId]: blocks }, lastSaved: Date.now() },
                 },
               },
             },
