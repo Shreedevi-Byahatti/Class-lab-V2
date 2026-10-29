@@ -489,3 +489,4 @@ the changed row list here before any code.
   **No PR is open yet:** the PR waits for Suneet's staging probe output,
   before and after, so the evidence goes in the body. Gate C and Suneet's
   approval apply before merge.
+- **PR-S opened as [#169](https://github.com/loadingpeacefully/class-lab/pull/169)**, with the migration renumbered **027** (022-024 are Buddy on staging, 025/026 are reserved for live AI; SPEC §10.1 and §10.5 updated). Suneet's read-only probe showed **production EXPOSED**: 2 root + 100 `students/` entries listable by anon. Staging showed 3 + 32. The G6-8 session rehearses on staging and runs the critic pass; the prod apply waits for Suneet.
