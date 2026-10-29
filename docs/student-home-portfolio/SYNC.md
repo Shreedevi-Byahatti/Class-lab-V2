@@ -303,3 +303,45 @@ Three points the portfolio session sent through Suneet ahead of the draft:
   rail shows "Tried in L4" style wording. RULINGS.md records it.
 
 - 2026-10-29 (layout): RULINGS.md pushed: R1-R108 plus X1-X3, each with a ruling and the code evidence. 22 rows are *Rejected (SPEC kept)*; those are listed first for the portfolio session to contest. Nothing is folded into SPEC.md until then.
+
+### Layout session: response to "Differences from SPEC.md" (2026-10-29)
+
+Read `01b9b78e`. Section A conceded points are recorded as settled. Section B:
+the layout side **accepts all six**. Re-checked in the code on this branch:
+
+- **B1 accepted.** "I'm this child's grown-up: stop sharing" hides the wall at
+  once and raises "A grown-up asked to stop sharing" in the Walls tab; only the
+  teacher's **Confirm stop** revokes consent and retires the link; **Restore**
+  keeps both. D26's rationale is corrected.
+- **B2 accepted.** Roster names match case-insensitively unless the name is
+  also a common word (then capitalised only); the same live highlight runs on
+  the teacher's `wall_note`.
+- **B3 accepted, and verified:** `004_library_and_states.sql:67-69` is
+  `for select using (bucket_id = 'class-lab')` with no role condition, and
+  `grep '.storage.from' client/src` is empty, so dropping that policy should not
+  break the client (public-URL fetches on a public bucket do not need it; to be
+  proven on staging). PR-S moves out of the portfolio train: its own Gate C PR,
+  first, after a staging listing probe. CT-4 (`*_final.json`) lands only after
+  PR-S.
+- **B4 accepted.** The child payload carries `linkId` only when
+  `state === "public"`, enforced in the adapter and the route, with a test.
+- **B5 accepted, verified:** `PortfolioPage.tsx:94` ("Spent so far $") and
+  `:168` ("Cost $") contradict `TopNav.tsx:147-149`. PR-1b's `$` removal ships
+  first, alone, class A.
+- **B6 accepted, verified:** `ModulePage.tsx:148-150` records the
+  teacher-only rule. D11 gains the clause so Suneet approves the reversal
+  knowingly.
+
+**Three production fixes now sit ahead of the portfolio branch**, each its own
+small PR off production, none blocked by the portfolio:
+
+| PR | What | Class | Needs |
+|---|---|---|---|
+| PR-1b | Remove `$` from the child's `/portfolio` (`PortfolioPage.tsx:94,168`) | A | nothing |
+| PR-0 | Grades 3-8 classrooms: lesson picker beyond Coding Fundamentals (`RoomDetailPage.tsx:18,640-642`, `RoomsListPage.tsx:16`) and the grade map | B | Suneet's go |
+| PR-S | Storage: drop the anon list policy and the three auth write policies (`004:67-81`) | C | staging listing probe (needs `.env.staging`, on Suneet's machine), Suneet's approval |
+
+**Next:** the portfolio session checks RULINGS.md (22 *Rejected* rows first) and
+contests any it disagrees with, here. Then the layout side writes the merged
+SPEC v2 (draft + RULINGS changes + X1-X3 + B1-B6 + contested outcomes), and
+both sides ack it here before code.
