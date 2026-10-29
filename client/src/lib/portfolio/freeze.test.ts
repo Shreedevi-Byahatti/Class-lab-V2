@@ -10,6 +10,8 @@ import type { PortfolioMarker } from "./types.ts";
 const robo = JSON.parse(readFileSync(new URL("../../data/projects/robo-big-day-out.json", import.meta.url), "utf8"));
 const agent = JSON.parse(readFileSync(new URL("../../data/projects/agent-l10-handover.json", import.meta.url), "utf8"));
 const NOW = "2026-10-29T12:00:00.000Z";
+const registry = JSON.parse(readFileSync(new URL("../../data/concepts/registry.json", import.meta.url), "utf8"));
+const title = (id: string): string | undefined => registry.concepts.find((c: { id: string }) => c.id === id)?.title;
 
 // A real-shaped Blockly save: flag hat → move → repeat 3 [ if path clear [ move ] ]
 const program = {
@@ -42,7 +44,7 @@ test("countBlocks counts placed blocks, loops and decisions, not hats or numbers
 
 test("Robo: solved levels only, counts only where a program was saved, never estimated", () => {
   const all = robo.tasks.map((t: { id: string }) => t.id);
-  const p = freezeMazeRun(robo, robo.portfolio, all, { "big-party": program }, NOW);
+  const p = freezeMazeRun(robo, robo.portfolio, all, { "big-party": program }, NOW, title);
   assert.ok(!("refused" in p));
   if ("refused" in p) return;
   assert.equal(p.kind, "maze-run");
@@ -52,17 +54,18 @@ test("Robo: solved levels only, counts only where a program was saved, never est
   assert.deepEqual(p.steps, { done: 12, total: 12 });
   assert.equal(p.lessonTitle, "Robo's Big Day Out");
   assert.ok(p.concepts.length > 0);
+  assert.ok(p.concepts.every((c) => c.title && !/\p{Extended_Pictographic}/u.test(c.id)));
 });
 
 test("Robo: refused until the last level is solved", () => {
-  const p = freezeMazeRun(robo, robo.portfolio, ["wake-up"], {}, NOW);
+  const p = freezeMazeRun(robo, robo.portfolio, ["wake-up"], {}, NOW, title);
   assert.ok("refused" in p && p.refused === "not_finished");
 });
 
 test("agent card: allowlisted lines in order, For hidden by rule, values capped", () => {
   const done = agent.tasks.map((t: { id: string }) => t.id);
   const wall = { "For": "my gran Asha", "Job": "Checks the weather", "Secret": "x", "Steps": "a".repeat(400) };
-  const p = freezeSheet(agent, agent.portfolio, done, wall, NOW);
+  const p = freezeSheet(agent, agent.portfolio, done, wall, NOW, title);
   assert.ok(!("refused" in p));
   if ("refused" in p) return;
   assert.deepEqual(p.fields.map((f) => f.label), ["For", "Job", "Steps"]);
@@ -79,12 +82,13 @@ test("agent card: allowlisted lines in order, For hidden by rule, values capped"
 test("agent card: refusals the child can act on", () => {
   const done = agent.tasks.map((t: { id: string }) => t.id);
   const m = agent.portfolio as PortfolioMarker;
-  assert.equal((freezeSheet(agent, m, done, null, NOW) as { refused: string }).refused, "no_wall_copy");
-  assert.equal((freezeSheet(agent, m, done, { Nothing: "here" }, NOW) as { refused: string }).refused, "bad_wall_copy");
-  assert.equal((freezeSheet(agent, m, ["hands-off"], {}, NOW) as { refused: string }).refused, "not_finished");
+  assert.equal((freezeSheet(agent, m, done, null, NOW, title) as { refused: string }).refused, "no_wall_copy");
+  assert.equal((freezeSheet(agent, m, done, { Nothing: "here" }, NOW, title) as { refused: string }).refused, "bad_wall_copy");
+  assert.equal((freezeSheet(agent, m, ["hands-off"], {}, NOW, title) as { refused: string }).refused, "not_finished");
 });
 
 test("stripPictographs", () => {
   assert.equal(stripPictographs("🎉 The Big Party!"), "The Big Party!");
   assert.equal(stripPictographs("Ship Day 🚀"), "Ship Day");
+  assert.equal(stripPictographs("Into Sparky 🐉's cave"), "Into Sparky's cave");
 });

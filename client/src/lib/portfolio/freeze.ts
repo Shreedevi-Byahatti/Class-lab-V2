@@ -17,13 +17,17 @@ export interface LessonForFreeze {
 
 export type FreezeRefusal = { refused: "not_finished" | "no_wall_copy" | "bad_wall_copy"; message: string };
 
-const base = (lesson: LessonForFreeze, marker: PortfolioMarker, completed: readonly string[], now: string) => {
+/** Concept id → its registry title; the caller passes the registry lookup. */
+export type ConceptTitle = (id: string) => string | undefined;
+
+const base = (lesson: LessonForFreeze, marker: PortfolioMarker, completed: readonly string[], now: string, title: ConceptTitle) => {
   const done = new Set(completed);
-  const concepts: string[] = [];
+  const concepts: { id: string; title: string }[] = [];
   for (const t of lesson.tasks) {
     if (!done.has(t.id)) continue;
     for (const c of [...(t.conceptIds ?? []), ...(t.introducesConcept ? [t.introducesConcept] : [])]) {
-      if (!concepts.includes(c)) concepts.push(c);
+      const t = title(c);
+      if (t && !concepts.some((x) => x.id === c)) concepts.push({ id: c, title: t });
     }
   }
   return {
@@ -39,7 +43,7 @@ const base = (lesson: LessonForFreeze, marker: PortfolioMarker, completed: reado
 
 /** "🎉 The Big Party!" → "The Big Party!": lesson copy carries emoji, the wall does not. */
 export const stripPictographs = (s: string): string =>
-  s.replace(/[\p{Extended_Pictographic}‍️]/gu, "").replace(/\s+/g, " ").trim();
+  s.replace(/[\p{Extended_Pictographic}\u200D\uFE0F]/gu, "").replace(/\s+/g, " ").replace(/ (['’,.!?])/g, "$1").trim();
 
 // ── maze-run ────────────────────────────────────────────────────────────────
 
@@ -78,6 +82,7 @@ export function freezeMazeRun(
   completed: readonly string[],
   programs: Readonly<Record<string, unknown>>,
   now: string,
+  conceptTitle: ConceptTitle,
 ): MazeRunPiece | FreezeRefusal {
   const done = new Set(completed);
   if (!done.has(marker.fixStep)) {
@@ -89,7 +94,7 @@ export function freezeMazeRun(
       const n = countBlocks(programs[t.id]);
       return { taskId: t.id, title: stripPictographs(t.title ?? t.id), blocks: n?.blocks ?? null, loops: n?.loops ?? null, decisions: n?.decisions ?? null };
     });
-  return { ...base(lesson, marker, completed, now), kind: "maze-run", levels };
+  return { ...base(lesson, marker, completed, now, conceptTitle), kind: "maze-run", levels };
 }
 
 // ── sheet (Grades 6-8 agent card / results sheet, D19) ───────────────────────
@@ -116,6 +121,7 @@ export function freezeSheet(
   completed: readonly string[],
   wallCopy: unknown,
   now: string,
+  conceptTitle: ConceptTitle,
 ): SheetPiece | FreezeRefusal {
   if (!new Set(completed).has(marker.fixStep)) {
     return { refused: "not_finished", message: "Finish the last step first." };
@@ -140,7 +146,7 @@ export function freezeSheet(
     })
     .filter((f) => f.value);
   if (!fields.length) return { refused: "bad_wall_copy", message: "Your wall copy is empty. Run the print step once more." };
-  return { ...base(lesson, marker, completed, now), kind: "sheet", fields };
+  return { ...base(lesson, marker, completed, now, conceptTitle), kind: "sheet", fields };
 }
 
 /** What the public may see of a sheet: hidden lines keep their label only. */

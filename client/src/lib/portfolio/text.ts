@@ -41,7 +41,7 @@ const EMAIL = /[^\s@]+@[^\s@]+\.[^\s@]+/;
 const HANDLE = /(^|\s)@[\p{L}\p{N}_]/u;
 const LONG_NUMBER = /\d{5,}/;
 // Cc and Cf, except the zero-width joiner that joins emoji sequences.
-const CONTROL = /(?!‍)[\p{Cc}\p{Cf}]/u;
+const CONTROL = /(?!\u200D)[\p{Cc}\p{Cf}]/u;
 
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 

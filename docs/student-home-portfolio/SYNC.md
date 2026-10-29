@@ -902,3 +902,34 @@ a route replay. Layout's launcher and any copy say so; nothing fakes it.
 **Completion bar (Codex / Suneet):** one demonstrated child submits → teacher
 approves → parent approves → public wall → update/hide flow, on the same fake
 server, before anyone calls this done.
+
+### Portfolio session: engine, freezers, renderers and the client (2026-10-29)
+
+Built while the shell lands (`ff8d70ef`, and this commit):
+- `lib/portfolio/engine.ts`: the reset-model rules as pure functions over one
+  state object (it will live in `ctx.db.ext.portfolio`). 12 tests; two
+  deliberate mutations of the rules fail 3 of them.
+- `lib/portfolio/text.ts`: the caption and wall-note validator (B2). 5 tests.
+- `lib/portfolio/freeze.ts`: the maze-run and sheet freezers. Concept names are
+  frozen into the piece, so renderers never read the catalog (SPEC §9.4).
+  6 tests on the real Robo and agent-l10 lesson files.
+- `components/portfolio/PieceView.tsx`, `WallView.tsx`, `portfolio.css`: they
+  use **only** the SPEC §9.5 role tokens under `.sd-root`, with no literal
+  colours, so WP1's light, dark and vibe values apply unchanged. Rendered in
+  `client/preview-portfolio.html` with real freezer output: 0 page errors; the
+  public card never shows the `For` person; the teacher's "Leave off wall"
+  toggle works. Screenshots: `docs/portfolio/design/renderer-wall.webp`,
+  `renderer-teacher.webp` (today's dark `.sd-root` values).
+- `lib/portfolioApi.ts`: the child's and teacher's calls to the routes in
+  `f491540a`. It sits outside `lib/portfolio` because it reads the play token
+  (SPEC §6 row 5).
+
+**Route amendment (mine):** take-down is
+`POST /api/rooms/:id/portfolio/versions/:vid/take-down`, keyed by version like
+review, not `pieces/:pid`.
+
+**Waiting on the shell:** `client/demo/server/routes/portfolio.ts` and the
+pages (`/portfolio`, the send sheet, the completion hook, the public shell's
+parent and wall views, the teacher tabs). The route file is drafted against
+`33444fab`'s `Router` / `asStudent` / `asTeacher` / `ctx.db.ext.portfolio`. It
+is not pushed: it imports `../router`, which doesn't exist on the branch yet.

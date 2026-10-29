@@ -1,0 +1,80 @@
+/* Portfolio surfaces: the child's site, the teacher's review card, the parent
+ * view and the public wall. Always inside a `.sd-root` (or a
+ * `<div data-theme className="sd-root">` preview frame) and built ONLY from the
+ * role tokens SPEC §9.5 freezes (--text-*, --glass, --tint-*, --pink, --r-*,
+ * --fs-*), so layout's WP1 theme values apply without a change here.
+ * No literal colours below. */
+
+.pf-piece { display: grid; gap: 14px; }
+.pf-piece-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.pf-piece-title { font-size: var(--fs-card-title); font-weight: 700; color: var(--text-display); margin: 0; }
+.pf-piece-sub { font-size: var(--fs-meta); color: var(--text-dim); }
+.pf-stats { display: flex; flex-wrap: wrap; gap: 8px; }
+.pf-stat {
+  font-size: var(--fs-detail); color: var(--text-strong); background: var(--subtle);
+  border: 1px solid var(--hairline); border-radius: var(--r-pill); padding: 3px 10px;
+}
+.pf-chip {
+  font-size: var(--fs-pill); font-weight: 600; color: var(--purple); background: var(--tint-concept);
+  border-radius: var(--r-pill); padding: 3px 10px;
+}
+
+/* maze-run: one row per solved level */
+.pf-levels { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.pf-level {
+  display: grid; grid-template-columns: 28px 1fr auto; align-items: center; gap: 10px;
+  background: var(--glass-dim); border: 1px solid var(--hairline); border-radius: var(--r-row); padding: 8px 12px;
+}
+.pf-level-n {
+  width: 26px; height: 26px; border-radius: var(--r-badge); display: grid; place-items: center;
+  font-size: var(--fs-pill); font-weight: 700; color: var(--green); background: var(--tint-done);
+}
+.pf-level-t { color: var(--text-body); font-size: var(--fs-body); }
+.pf-level-c { color: var(--text-dim); font-size: var(--fs-detail); white-space: nowrap; }
+
+/* sheet: a card built from the child's own lines */
+.pf-sheet { display: grid; gap: 0; background: var(--glass); border: 1px solid var(--hairline); border-radius: var(--r-card); overflow: hidden; }
+.pf-sheet-row { display: grid; grid-template-columns: minmax(110px, 30%) 1fr; gap: 12px; padding: 10px 14px; border-top: 1px solid var(--hairline); }
+.pf-sheet-row:first-child { border-top: 0; }
+.pf-sheet-row.has-action { grid-template-columns: minmax(110px, 30%) 1fr auto; align-items: start; }
+.pf-sheet-a { display: flex; justify-content: flex-end; }
+.pf-toggle {
+  font: inherit; font-size: var(--fs-detail); font-weight: 600; color: var(--text-muted); background: transparent;
+  border: 1px solid var(--hairline); border-radius: var(--r-pill); padding: 3px 10px; cursor: pointer; white-space: nowrap;
+}
+.pf-toggle:hover { background: var(--subtle-hover); color: var(--text-strong); }
+.pf-toggle[aria-pressed="true"] { color: var(--amber); border-color: var(--border-next); background: var(--tint-next); }
+.pf-sheet-k { font-size: var(--fs-meta); font-weight: 600; color: var(--text-muted); }
+.pf-sheet-v { font-size: var(--fs-body); color: var(--text-strong); overflow-wrap: anywhere; }
+.pf-sheet-v.is-left-out { color: var(--text-dim); font-style: italic; }
+.pf-sheet-v.is-teacher-only { color: var(--text-dim); }
+.pf-sheet-note { display: block; font-size: var(--fs-detail); color: var(--text-dim); font-style: normal; }
+
+/* the wall */
+.pf-wall { max-width: 880px; margin: 0 auto; display: grid; gap: 22px; }
+.pf-wall-h { display: flex; align-items: center; gap: 14px; }
+.pf-avatar {
+  width: 56px; height: 56px; border-radius: 50%; background: var(--tint-current);
+  display: grid; place-items: center; color: var(--text-display); font-weight: 700; font-size: var(--fs-card-title);
+}
+.pf-wall-name { font-size: var(--fs-page-title); font-weight: 800; color: var(--text-display); margin: 0; line-height: 1.15; }
+.pf-wall-line { color: var(--text-muted); font-size: var(--fs-body); margin: 2px 0 0; }
+.pf-card {
+  background: var(--glass); border: 1px solid var(--hairline); border-radius: var(--r-panel);
+  box-shadow: var(--shadow-panel); padding: 20px 22px; display: grid; gap: 14px;
+}
+.pf-caption { font-size: var(--fs-row-title); color: var(--text-strong); margin: 0; }
+.pf-caption::before { content: "\201C"; }
+.pf-caption::after { content: "\201D"; }
+.pf-teacher { border-left: 3px solid var(--border-done); padding-left: 12px; }
+.pf-teacher-k { font-size: var(--fs-eyebrow); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--green); }
+.pf-teacher-v { color: var(--text-body); margin: 2px 0 0; }
+.pf-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; color: var(--text-dim); font-size: var(--fs-meta); }
+.pf-banner {
+  border: 1px dashed var(--border-next); background: var(--tint-next); color: var(--text-strong);
+  border-radius: var(--r-row); padding: 10px 14px; font-size: var(--fs-meta);
+}
+.pf-demo-tag {
+  display: inline-block; font-size: var(--fs-pill); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--text-on-accent); background: var(--amber); border-radius: var(--r-pill); padding: 2px 8px;
+}

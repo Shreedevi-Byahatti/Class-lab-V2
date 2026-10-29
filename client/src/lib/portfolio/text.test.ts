@@ -24,8 +24,8 @@ test("refuses links, emails, @handles, long numbers, control characters", () => 
   assert.equal(reason("call 98765 43210"), "long_number");
   assert.equal(reason("call 9876543210"), "long_number");
   assert.equal(reason("hi\u0007there"), "control");
-  assert.equal(reason("hi​there"), "control");
-  assert.equal(reason("family 👨‍👩‍👧"), "ok"); // ZWJ joins emoji
+  assert.equal(reason("hi\u200Bthere"), "control");
+  assert.equal(reason("family 👨\u200D👩\u200D👧"), "ok"); // ZWJ joins emoji
   assert.equal(reason("I tried 3 times and got 1234"), "ok");
 });
 

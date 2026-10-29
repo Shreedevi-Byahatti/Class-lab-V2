@@ -61,8 +61,9 @@ interface FrozenBase {
   /** The piece's name (PortfolioMarker.title), copied at freeze. */
   title: string;
   frozenAt: string;
-  /** Concept ids of the steps the child completed (at most 4 are shown). */
-  concepts: string[];
+  /** Concepts of the steps the child completed, names frozen with the piece so
+   *  renderers never read the catalog (SPEC §9.4). At most 4 are shown. */
+  concepts: { id: string; title: string }[];
   steps: { done: number; total: number };
 }
 
