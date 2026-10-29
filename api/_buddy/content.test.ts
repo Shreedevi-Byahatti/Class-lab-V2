@@ -220,6 +220,11 @@ test("8.1 client option lists match the server's (the pickers cannot offer what 
   assert.deepEqual([...client.REVISION_REASONS], [...server.REVISION_REASONS]);
   assert.deepEqual([...client.SENTENCE_MARKS], [...server.SENTENCE_MARKS]);
   assert.deepEqual([...client.MARKING_QUESTIONS], [...server.MARKING_QUESTIONS]);
+  // 8.5: L6 rule card, scenarios and outcomes
+  assert.deepEqual([...client.RULES], [...server.RULES]);
+  assert.deepEqual(client.RULE_LABEL, server.RULE_LABEL);
+  assert.equal(client.CAPS.ruleWording, server.CAPS.ruleWording);
+  for (const s of client.L6_SCENARIOS) assert.ok((server.CASE_SCENARIOS as readonly string[]).includes(s), s);
   // ...and a quote or a mark index means the SAME sentence on both sides
   const { sentencesOf } = await import("../../client/src/lib/buddy/sentences.js");
   for (const reply of ["Here is what our notes say. Roots take in water! What do you think?", "No end mark", "One. Two?! Three...", ""]) {

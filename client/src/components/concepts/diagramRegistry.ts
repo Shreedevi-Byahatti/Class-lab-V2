@@ -24,6 +24,7 @@ import { VOICE_L2_DIAGRAMS } from "@/components/concepts/VoiceDiagramsL2";
 import { VOICE_L3_DIAGRAMS } from "@/components/concepts/VoiceDiagramsL3";
 import { VOICE_L4_DIAGRAMS } from "@/components/concepts/VoiceDiagramsL4";
 import { VOICE_L5_DIAGRAMS } from "@/components/concepts/VoiceDiagramsL5";
+import { VOICE_L6_DIAGRAMS } from "@/components/concepts/VoiceDiagramsL6";
 import { DOODLE_DIAGRAMS } from "@/components/concepts/DoodleDiagrams";
 import { DOODLE_STORY_DIAGRAMS } from "@/components/concepts/DoodleStoryDiagrams";
 import { TTM_DIAGRAMS } from "@/components/concepts/TtmDiagrams";
@@ -42,6 +43,7 @@ export const ALL_DIAGRAMS: Record<string, ComponentType<{ projectId?: string; ti
   ...VOICE_L3_DIAGRAMS,
   ...VOICE_L4_DIAGRAMS,
   ...VOICE_L5_DIAGRAMS,
+  ...VOICE_L6_DIAGRAMS,
   ...DOODLE_DIAGRAMS,
   ...DOODLE_PICTURE_DIAGRAMS,
   ...DOODLE_COLLECTION_DIAGRAMS,

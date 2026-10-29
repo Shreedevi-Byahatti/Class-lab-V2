@@ -1434,6 +1434,22 @@
       "memberships": []
     },
     {
+      "id": "voice-l6-rules",
+      "title": "Lesson 6 · Set the Rules",
+      "subtitle": "The buddy keeps answering before the learner can think. Write rules for how it tutors, fix two rules that disagree, and test your rules in real chats.",
+      "ageBand": "3-5",
+      "estimatedMinutes": 42,
+      "thumbnail": "/tiny/voice/voice-l6-takeover.jpg",
+      "stage": "trainer",
+      "sidebarMode": "stepFocus",
+      "status": "draft",
+      "taskCount": 9,
+      "concepts": [
+        "system-prompt"
+      ],
+      "memberships": []
+    },
+    {
       "id": "linear-plans-g8",
       "title": "Two Plans, One Choice",
       "subtitle": "Read a linear relationship four ways: story, table, graph and equation, then use it to choose.",

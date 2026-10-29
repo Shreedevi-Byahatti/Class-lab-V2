@@ -112,6 +112,30 @@ export type ChecklistLab = {
   /** the two note ids of a save sent but not yet confirmed, reused by "Try again" */
   pendingNoteIds?: string[];
 };
+/** L6 "Write the Rules" (owned): the card version the rules were saved as,
+ *  and the one short chat run on it. The rules themselves are the card's. */
+export type RuleCardLab = { savedRevision?: number; conversationId?: string; buddyTurnId?: string; revision?: number };
+/** L6 "Wait or Keep Going?" (prepared R16): the clash spotted, the first
+ *  verdict, and every repair tried with the child's verdict. Ids only. */
+export type WaitOrGoLab = {
+  clash?: string; firstVerdict?: "yes" | "no";
+  runs: { repair: string; verdict?: "yes" | "no"; correct?: boolean }[];
+  wrong: string[];
+};
+/** L6 "Test My Rules" (owned): ONE rule tested at a time, one question per
+ *  screen (redesigned 2026-10-29: the first version put two scenarios and a
+ *  whole rule table on one page). Each test: the rule, its chat (picked for
+ *  the child), the prediction saved BEFORE the run (`case` fact), the
+ *  two-turn conversation, and the judgement saved as a `test-run` fact. The
+ *  device keeps ids and the test in progress. */
+export type RuleTest = {
+  rule: string; scenario: "learner-correct" | "learner-asks-help"; cardId: string;
+  predict?: "met" | "violated"; caseFactId?: string;
+  conversationId?: string; turnIds?: string[];
+  outcome?: "met" | "violated" | "not-observable"; span?: string;
+  pendingRunId?: string; testRunFactId?: string;
+};
+export type TestRulesLab = { tests: RuleTest[]; current?: RuleTest };
 type Store = { [key: string]: unknown };
 
 /** Scoped per student / room like saved quiz answers (lib/quizProgress.ts), so

@@ -118,6 +118,8 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
     if (await train.count()) await tap(train);
     await tid("buddy-stage").waitFor({ state: "visible", timeout: 10000 });
   };
+  // The bottom band is the board's only "next" (data-testid lab-band-next / lab-band-finish).
+  const band = async () => { await tap(page.locator('[data-testid="lab-band-next"]').first()); };
   const nextBtn = () => main.locator("button", { hasText: /^(Next →|Finish →)$/ }).first();
   /** Every beat of a teaching step, one Next at a time, with a picture per beat.
    *  FAILS if it cannot reach the last beat the JSON declares. */
@@ -205,13 +207,18 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   await shot("two-buddies-look");
   await tap(tid("vb-two-pick-a"));
   check(`${vp} two-buddies · Buddy A is refused with a reason`, /gave the answer straight away/.test(await tid("buddy-stage").innerText()), true);
+  check(`${vp} two-buddies · with Buddy A picked the band is greyed and says what is missing`, /Pick a buddy first/.test(await tid("lab-band-hint").innerText().catch(() => "")), true);
   await tap(tid("vb-two-pick-b"));
+  await band();
   await tap(tid("vb-two-why-longer"));
   check(`${vp} two-buddies · a wrong reason gets its own feedback`, /Longer is not the point/.test(await tid("buddy-stage").innerText()), true);
   await shot("two-buddies-wrong-reason");
   await tap(tid("vb-two-why-asks"));
+  await band();
   await tap(tid("vb-two-packet-plants"));
+  await band();
   await tap(tid("vb-two-level-4"));
+  await band();
   await tap(tid("vb-two-role-new-to-topic"));
   check(`${vp} two-buddies · done here, marked not counted`, await tid("vb-done").isVisible(), true);
   await shot("two-buddies-done");
@@ -244,21 +251,25 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   check(`${vp} check-the-claim teaching · the picture fits its canvas`, await svgOverflowIn(page), []);
   await shot("check-the-claim-teach");
   await board("check-the-claim");
-  const boardNotes = await page.locator(".vb-crew-note").allInnerTexts();
-  check(`${vp} check-the-claim · the board checks exactly the notes the picture showed`, boardNotes.map((t) => t.replace(/[“”]/g, "").trim()), checkData.claims.map((c) => c.note));
+  const crewNote = async () => (await page.locator(".vb-crew-note").allInnerTexts()).map((t) => t.replace(/[“”]/g, "").trim());
+  check(`${vp} check-the-claim · note 1 is exactly the note the picture showed (one note per screen)`, await crewNote(), [checkData.claims[0].note]);
   check(`${vp} check-the-claim · the buddy's five notes are shown`, await page.locator(".vb-notes li").count(), 5);
   check(`${vp} check-the-claim · the notes are crew notes, not buddy replies (no SIMULATION badge)`, await page.locator('[data-testid="vb-check-c1"] [data-testid="vb-sim"]').count(), 0);
   await tap(tid("vb-check-c1-agree"));
   check(`${vp} check-the-claim · "same" on the opposite note is refused with a pointer`, /Read S4 and S5 again/.test(await tid("buddy-stage").innerText()), true);
   await tap(tid("vb-check-c1-opposite"));
+  await band();
   await tap(tid("vb-check-c1-proof-S1"));
   check(`${vp} check-the-claim · an unrelated note is not accepted as proof`, /about something else/.test(await tid("buddy-stage").innerText()), true);
   await tap(tid("vb-check-c1-proof-S5"));
+  await band();
+  check(`${vp} check-the-claim · note 2 is exactly the note the picture showed`, await crewNote(), [checkData.claims[1].note]);
   await tap(tid("vb-check-c2-opposite"));
   check(`${vp} check-the-claim · "opposite" on a note our notes don't cover is refused`, /Look for a note about a cactus/.test(await tid("buddy-stage").innerText()), true);
   await tap(tid("vb-check-c2-not-in-notes"));
   const chkText = await tid("buddy-stage").innerText();
   check(`${vp} check-the-claim · "not in our notes" is never called false`, { mayBeTrue: /may still be true/i.test(chkText), notSame: /not the same as “wrong”/.test(chkText), saysFalse: /\bfalse\b/i.test(chkText) }, { mayBeTrue: true, notSame: true, saysFalse: false });
+  await band();
   check(`${vp} check-the-claim · done here, marked not counted`, await tid("vb-done").isVisible(), true);
   await shot("check-the-claim-done");
   await page.reload({ waitUntil: "domcontentloaded" }); await afterReload();
@@ -284,7 +295,9 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   await tap(tid("vb-fix-first-asked"));
   check(`${vp} fix-the-job · a wrong first verdict stays marked and is explained`, /Read the reply again/.test(await tid("buddy-stage").innerText()), true);
   await tap(tid("vb-fix-first-answered"));
+  await band();
   await tap(tid("vb-fix-try-R3a"));
+  await band();
   check(`${vp} fix-the-job · the rerun shows ITS OWN reply, badged`, await page.locator('[data-testid="vb-fix-run"] [data-testid="vb-sim"]').count(), 1);
   await tap(tid("vb-fix-run-answered"));
   check(`${vp} fix-the-job · judging the rerun by the job, not the reply, is refused`, /Look at the reply itself/.test(await tid("buddy-stage").innerText()), true);
@@ -292,7 +305,9 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   await tap(tid("vb-fix-run-asked"));
   check(`${vp} fix-the-job · done once the rerun is judged by what it did`, await tid("vb-done").isVisible(), true);
   check(`${vp} fix-the-job · the success note reads cleanly (no "it it")`, /\bit it\b/i.test(await tid("buddy-stage").innerText()), false);
+  await tap(tid("vb-fix-another"));
   await tap(tid("vb-fix-try-R3c"));
+  await band();
   await tap(tid("vb-fix-run-hinted"));
   check(`${vp} fix-the-job · a second repair is kept as history`, (await tid("vb-fix-history").innerText()).includes("Try 2"), true);
   await shot("fix-the-job-done");
@@ -304,8 +319,13 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   // 7 · my-buddy: the real routes (staging, simulation)
   await board("my-buddy");
   await tid("vb-my-card").waitFor({ timeout: 15000 });
-  check(`${vp} my-buddy · the draft from Two Ways to Help fills grade and learner`, { level: await tid("vb-my-level-4").getAttribute("aria-pressed"), role: await tid("vb-my-role-new-to-topic").getAttribute("aria-pressed") }, { level: "true", role: "true" });
   await tap(tid("vb-my-name-Sprout"));
+  await band();
+  const lvl = await tid("vb-my-level-4").getAttribute("aria-pressed");
+  await band();
+  const rol = await tid("vb-my-role-new-to-topic").getAttribute("aria-pressed");
+  check(`${vp} my-buddy · the draft from Two Ways to Help fills grade and learner`, { level: lvl, role: rol }, { level: "true", role: "true" });
+  await band();
   await tid("vb-my-wording").fill("Call me on 98765 43210 for help");
   await tap(tid("vb-my-save"));
   await page.waitForTimeout(800);
@@ -318,6 +338,7 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   await tap(tid("vb-my-save"));
   await page.waitForTimeout(800);
   check(`${vp} my-buddy · saving an unchanged card mints nothing`, /Nothing changed/.test(await tid("vb-my-card").innerText()), true);
+  await band();
   await tid("vb-my-question").fill("What is your favourite game?");
   await tap(tid("vb-my-ask"));
   await tid("vb-my-turn-note").waitFor({ timeout: 15000 });

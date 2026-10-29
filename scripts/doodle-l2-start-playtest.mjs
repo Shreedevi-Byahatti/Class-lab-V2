@@ -9,7 +9,7 @@ const out=process.env.SHOTS||'/tmp/l2-opening-check';mkdirSync(out,{recursive:tr
 const browser=await chromium.launch();let checks=0;
 const check=(label,ok)=>{assert(ok,label);checks++;console.log('PASS '+label)};
 try{for(const [width,height]of [[1366,768],[1024,768],[1180,820]]){
- const ctx=await browser.newContext({viewport:{width,height}});await ctx.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());const page=await ctx.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ const ctx=await browser.newContext({viewport:{width,height}});await ctx.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());const page=await ctx.newPage();const nextStep=()=>(width<=1024?page.locator('.studio-footer .studio-next'):page.getByRole('button',{name:/^Next step\s+→$/})).click();const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto(origin+'/projects/doodle-l2-teach-it?bypass=on');await page.getByRole('button',{name:'Skip story →',exact:true}).click();await page.getByRole('button',{name:'Begin the story',exact:true}).waitFor({state:'hidden'});
  for(let i=0;i<4;i++){
   if(i)await page.getByRole('button',{name:'Next part of this step',exact:true}).click();
@@ -29,14 +29,14 @@ try{for(const [width,height]of [[1366,768],[1024,768],[1180,820]]){
  await draw('Circle');check('drawing highlights real tap targets',await page.locator('.awaits-picture').count()===2);await save('Circle').click();
  await page.getByRole('button',{name:'Take this Circle out',exact:true}).click();check('removing mistaken card restores slot',await page.getByTestId('doodle-tray-circle').locator('.collection-empty').count()===1);
  await draw('Circle');await save('Circle').click();check('one card does not complete',await page.locator('.studio-footer .studio-next').count()===0);
- await draw('Triangle');await save('Triangle').click();await page.locator('.studio-footer .studio-next').waitFor();
+ await draw('Triangle');await save('Triangle').click();await page.locator('.studio-footer .studio-next').waitFor({state:'attached'});
  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('class-lab-v1')).state.projects['doodle-l2-teach-it'].doodle.cards.filter(c=>!c.retiredAt).length>=2);
  const state=await page.evaluate(()=>JSON.parse(localStorage.getItem('class-lab-v1')).state.projects['doodle-l2-teach-it'].doodle);
  check('cards saved with labels',state.cards.some(c=>c.intendedClassId==='circle')&&state.cards.some(c=>c.intendedClassId==='triangle'));
  check('saving did not train a model',state.modelVersions.length===0&&state.datasetVersions.length===0&&state.trials.length===0);
  const b=await page.locator('.doodle-play-content').evaluate(e=>({w:e.clientWidth,sw:e.scrollWidth,h:e.clientHeight,sh:e.scrollHeight}));check(`${width} Studio fits`,b.sw<=b.w+1&&b.sh<=b.h+1);
  await page.screenshot({animations:'disabled',path:`${out}/${width}-studio-complete.png`});
- await page.locator('.studio-footer .studio-next').click();await page.getByRole('button',{name:/Let's try/}).click();await page.getByTestId('doodle-pad').waitFor();check('first cards carry into larger collection',await page.getByTestId('doodle-tray-circle').locator('canvas').count()>=1&&await page.getByTestId('doodle-tray-triangle').locator('canvas').count()>=1);
+ await nextStep();await page.getByRole('button',{name:/Let's try/}).click();await page.getByTestId('doodle-pad').waitFor();check('first cards carry into larger collection',await page.getByTestId('doodle-tray-circle').locator('canvas').count()>=1&&await page.getByTestId('doodle-tray-triangle').locator('canvas').count()>=1);
  await page.reload();await page.getByText('Studio',{exact:true}).click();await page.getByTestId('doodle-pad').waitFor();const after=await page.evaluate(()=>JSON.parse(localStorage.getItem('class-lab-v1')).state.projects['doodle-l2-teach-it'].doodle);check('reload retains cards',JSON.stringify(state)===JSON.stringify(after));check('no runtime errors',errors.length===0);
  await ctx.close();
 }}finally{await browser.close()}

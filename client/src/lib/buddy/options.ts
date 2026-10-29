@@ -84,5 +84,23 @@ export const SENTENCE_MARK_LABEL: Record<(typeof SENTENCE_MARKS)[number], string
   nudge: "A question or a nudge",
 };
 export const MARKING_QUESTIONS = ["covered", "missing"] as const;
+/** 8.5 L6 rule card (server: RULES, RULE_LABEL; content.test keeps them
+ *  equal). The labels are what the buddy is told, so the child reads the
+ *  exact words their rule sends. */
+export const RULES = ["question-first", "one-at-a-time", "wait", "hint-not-answer", "stay-with-notes", "say-missing"] as const;
+export type RuleId = (typeof RULES)[number];
+export const RULE_LABEL: Record<RuleId, string> = {
+  "question-first": "Ask a question before explaining.",
+  "one-at-a-time": "Ask only one question at a time.",
+  wait: "Wait for the learner's answer before going on.",
+  "hint-not-answer": "Give hints, not the answer.",
+  "stay-with-notes": "Use only the notes.",
+  "say-missing": "Say when the notes don't cover something.",
+};
+/** L6 Test My Rules: the two scripted scenarios (server: CASE_SCENARIOS). */
+export const L6_SCENARIOS = ["learner-correct", "learner-asks-help"] as const;
+export type L6Scenario = (typeof L6_SCENARIOS)[number];
+/** What a rule did in a judged run (server: the test-run outcome enum). */
+export const RULE_OUTCOMES = ["met", "violated", "not-observable"] as const;
 /** D6 caps (characters). */
-export const CAPS = { question: 120, jobWording: 60 } as const;
+export const CAPS = { question: 120, jobWording: 60, ruleWording: 60 } as const;

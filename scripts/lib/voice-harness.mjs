@@ -157,7 +157,7 @@ export function bind({ page, vp, touch, out, lessonId, lesson, check }) {
     if (!(await begin.count())) return;
     await shot("intro");
     await tap(begin);
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 6; i++) { // L6 has 5 story slides
       const o = page.locator("div.fixed.inset-0.z-\\[150\\]").first();
       if (!(await o.count())) break;
       await o.locator("img").first().waitFor({ state: "attached", timeout: 10000 }).catch(() => {});

@@ -6,12 +6,16 @@
  * state has its own copy, and nothing is ever invented for a missing reply.
  * L1's Meet My Buddy keeps its own (reviewed) send logic. */
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { Choice, Note, Phases } from "./HatchStage";
+import { Choice, Note } from "./HatchStage";
 import { newActionKey, saveBuddyCard, sendBuddyTurn } from "@/lib/buddy/api";
 import { BUDDY_NAMES, CHILD_PACKETS, LEARNER_LEVELS, ROLES, ROLE_LABEL, type RoleId } from "@/lib/buddy/options";
 import { publishBuddyState, useBuddyState } from "@/lib/buddy/useBuddyState";
 import type { BuddyServerState, ServerCard } from "@/lib/buddy/mirror";
 import type { ClaimCheckConfig } from "@/lib/buddy/claimSims";
+import { sentencesOf as splitSentences } from "@/lib/buddy/sentences";
+import { useBoardCta, useBoardStepsOf } from "@/lib/buddy/boardCta";
+import { LabBoardBand, LabBoardStrip, LabBoardSteps, LabBoardTitleBar, LOOK_DO_CHECK, type BandForward } from "@/components/workspace/LabBoardChrome";
+import "@/components/workspace/LabBoardChrome.css";
 
 /** `claimCheck`: the lesson's stageConfig for the data-driven claim-check board (8.4a). */
 export type BoardProps = { lessonId: string; taskId: string; report: (valid: boolean) => void; onAdvance?: () => void; claimCheck?: ClaimCheckConfig };
@@ -39,6 +43,72 @@ export function Bubble({ who, children, badge, testId }: { who: "learner" | "bud
   );
 }
 
+/* ─── One step per screen (2026-10-29) ─────────────────────────────────────
+ * The shared pieces every board is built from, so a child only ever sees ONE
+ * question: a step track (icons, done steps ticked), the step card with one
+ * big question, large answer tiles, earlier answers folded into pills, and a
+ * chat whose sentences are tapped where they stand. */
+export type TrackStep = { icon: string; label: string };
+/** `onBack`: a finished step whose answer is not yet saved can be reopened by
+ *  tapping its dot (going back); a saved one stays read-only (a fair test). */
+export function StepTrack({ steps, at, prefix, onBack }: { steps: TrackStep[]; at: number; prefix: string; onBack?: (i: number) => void }) {
+  return (
+    <ol className="vb-track" data-testid={`${prefix}-track`} aria-label={`Step ${Math.min(at + 1, steps.length)} of ${steps.length}`}>
+      {steps.map((s, i) => (
+        <li key={s.label} className={i < at ? "is-done" : i === at ? "is-now" : ""} data-testid={`${prefix}-track-${i}`}>
+          {i < at && onBack
+            ? <button type="button" className="vb-track-dot is-back" onClick={() => onBack(i)} aria-label={`Back to ${s.label}`} data-testid={`${prefix}-back-${i}`}>✓</button>
+            : <span className="vb-track-dot" aria-hidden>{i < at ? "✓" : s.icon}</span>}
+          <span className="vb-track-label">{s.label}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+export function StepCard({ kicker, title, children, testId }: { kicker?: string; title: string; children?: ReactNode; testId?: string }) {
+  return (
+    <section className="vb-stepcard" data-testid={testId}>
+      {kicker && <span className="vb-stepcard-kicker">{kicker}</span>}
+      <h3 className="vb-stepcard-title">{title}</h3>
+      {children}
+    </section>
+  );
+}
+export function BigChoices({ children }: { children: ReactNode }) {
+  return <div className="vb-big-choices">{children}</div>;
+}
+export function BigChoice({ emoji, label, onClick, selected, disabled, testId }: {
+  emoji: string; label: string; onClick: () => void; selected?: boolean; disabled?: boolean; testId?: string;
+}) {
+  return (
+    <button type="button" className={`vb-big${selected ? " is-on" : ""}`} aria-pressed={!!selected} disabled={disabled} onClick={onClick} data-testid={testId}>
+      <span className="vb-big-emoji" aria-hidden>{emoji}</span>
+      <span className="vb-big-label">{label}</span>
+    </button>
+  );
+}
+/** Answers already given, one small pill each. */
+export function AnswerPills({ items, testId }: { items: { k: string; v: string }[]; testId?: string }) {
+  if (!items.length) return null;
+  return (
+    <div className="vb-pills" data-testid={testId}>
+      {items.map((x) => <span key={x.k} className="vb-pill"><b>{x.k}</b> {x.v}</span>)}
+    </div>
+  );
+}
+/** A buddy reply whose sentences can be tapped where they stand. */
+export function TapSentences({ text, picked, onPick, prefix, enabled }: {
+  text: string; picked?: string; onPick: (s: string) => void; prefix: string; enabled: boolean;
+}) {
+  return (
+    <>
+      {splitSentences(text).map((s, k) => enabled
+        ? <button key={k} type="button" className={`vb-tapsent${picked === s ? " is-on" : ""}`} aria-pressed={picked === s} onClick={() => onPick(s)} data-testid={`${prefix}-${k}`}>{s}</button>
+        : <span key={k}>{s} </span>)}
+    </>
+  );
+}
+
 export function PreviewStrip() {
   return (
     <p className="vb-preview" data-testid="vb-preview-strip" role="note">
@@ -50,28 +120,39 @@ export function PreviewStrip() {
 
 /** The board frame: Look / Do / Check follow what the child is doing. A
  *  finished preview board says "Done here", never "Saved" as progress. */
-export function BuddyFrame({ title, who, at, done, children, onAdvance }: { title: string; who: string; at: 0 | 1 | 2; done: boolean; children: ReactNode; onAdvance?: () => void }) {
+/** The standard Lab chrome (LabBoardChrome): strip, title bar, ONE step layer
+ *  (the board's own steps, or Look · Do · Check), the board, and the band.
+ *  `who` is the board's one-line aim; it is the region's description, not a
+ *  second title row. */
+export function BuddyFrame({ title, who, at, done, children, onAdvance, taskId }: { title: string; who: string; at: 0 | 1 | 2; done: boolean; children: ReactNode; onAdvance?: () => void; taskId?: string }) {
   const [acted, setActed] = useState(false);
+  const cta = useBoardCta(taskId);
+  const own = useBoardStepsOf(taskId);
   const onAct = (e: { target: EventTarget }) => {
     if (!acted && e.target instanceof Element && e.target.closest("button, input, select, textarea, [role='button']")) setActed(true);
   };
   const shown: 0 | 1 | 2 = done ? 2 : (Math.max(at, acted ? 1 : 0) as 0 | 1 | 2);
+  const steps = own ?? { steps: LOOK_DO_CHECK, at: shown };
+  const forward: BandForward | null = cta
+    // a finished board has the rail's "I did it!" too (even in a simulation
+    // preview, once the board reports itself done): ONE way on, not two
+    ? cta.disabled ? { kind: "hint", label: cta.label } : cta.finish ? { kind: "finish", label: cta.label, onClick: cta.onClick, railToo: done } : { kind: "next", label: cta.label, onClick: cta.onClick }
+    : done && onAdvance ? { kind: "finish", label: "Next step →", onClick: onAdvance, railToo: true }
+    : onAdvance ? { kind: "skip", label: "Skip ahead (preview) →", onClick: onAdvance }
+    : null;
   return (
-    <div className="hb-board vb-board" data-phase={["look", "do", "check"][shown]}>
-      <div className="hb-top">
-        <div><h2>{title}</h2><span className="hb-who-big">{who}</span></div>
-        <div className="hb-top-right">
-          <Phases at={shown} />
-          {done && <span className="vb-done" role="status" data-testid="vb-done">✓ Done here · preview, not counted</span>}
+    <div className="lab-frame vb-frame-root" data-phase={["look", "do", "check"][shown]}>
+      <LabBoardStrip count={steps.steps.length} at={steps.at} />
+      <LabBoardTitleBar title={title} />
+      <LabBoardSteps steps={steps.steps} at={steps.at} onBack={steps.onBack} />
+      <div className="hb-board vb-board" data-phase={["look", "do", "check"][shown]}>
+        <div className="hb-body" tabIndex={0} role="region" aria-label={title} aria-description={who} onPointerDownCapture={onAct} onKeyDownCapture={onAct}>
+          <PreviewStrip />
+          {children}
         </div>
       </div>
-      <div className="hb-body" tabIndex={0} role="region" aria-label={title} onPointerDownCapture={onAct} onKeyDownCapture={onAct}>
-        <PreviewStrip />
-        {children}
-      </div>
-      <div className="hb-touch-nav">
-        {onAdvance && <button type="button" className="hb-std-pill vb-continue" onClick={onAdvance}><span>{done ? "Next step  →" : "Continue the preview  →"}</span></button>}
-      </div>
+      <LabBoardBand onBack={cta?.back} forward={forward}
+        status={done ? <span role="status" data-testid="vb-done">✓ Done here · not counted</span> : undefined} />
     </div>
   );
 }
@@ -88,6 +169,14 @@ export type TurnNote = { tone: "info" | "ok" | "warn"; text: string; retry?: boo
 export function TurnNoteView({ note, testId }: { note: TurnNote; testId: string }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => { ref.current?.scrollIntoView?.({ block: "nearest" }); }, [note.text]);
+  // The help path stops the chat. It is not a mistake, so it must not look like
+  // one (the orange "warn" style read as a wrong answer): a calm card instead.
+  if (note.stop) return (
+    <div ref={ref} data-testid={testId} data-tone={note.tone} data-stop="true" className="vb-help-stop" role="status">
+      <span className="vb-help-stop-icon" aria-hidden>💜</span>
+      <p>{note.text}</p>
+    </div>
+  );
   return <div ref={ref} data-testid={testId} data-tone={note.tone}><Note tone={note.tone}>{note.text}</Note></div>;
 }
 type Attempt = { key: string; message: string; conversationId: string | "new"; expectedHead: string | null; cardId: string };
@@ -193,21 +282,54 @@ export function FirstCardPanel({ prefix, busy, onSave }: { prefix: string; busy:
   const [level, setLevel] = useState<3 | 4 | 5 | null>(null);
   const [role, setRole] = useState<RoleId | null>(null);
   const packet = CHILD_PACKETS[0];
+  // One question per screen (one-step-boards): tapping an answer moves on;
+  // earlier answers fold into pills, and a pill reopens its question.
+  const [editing, setEditing] = useState<"name" | "level" | "role" | null>(null);
+  const ask = editing ?? (!name ? "name" : !level ? "level" : !role ? "role" : null);
+  const pick = <T,>(set: (v: T) => void) => (v: T) => { set(v); setEditing(null); };
+  const pills = [
+    ...(name && ask !== "name" ? [{ k: "Buddy", v: name, q: "name" as const }] : []),
+    ...(level && ask !== "level" ? [{ k: "Learner in", v: `Grade ${level}`, q: "level" as const }] : []),
+    ...(role && ask !== "role" ? [{ k: "Learner", v: ROLE_LABEL[role], q: "role" as const }] : []),
+  ];
   return (
-    <section className="hb-panel" data-testid={`${prefix}-first-card`}>
-      <h3>First, your Buddy Card</h3>
-      <p className="hb-hint">You don't have a card yet (it is made in Lesson 1). Build it here first.</p>
-      <span className="hb-label">Buddy name</span>
-      <div className="hb-row vb-wrap">{BUDDY_NAMES.map((n) => <Choice key={n} label={n} selected={name === n} onClick={() => setName(n)} testId={`${prefix}-name-${n}`} />)}</div>
-      <span className="hb-label">The learner is in</span>
-      <div className="hb-row">{LEARNER_LEVELS.map((l) => <Choice key={l} label={`Grade ${l}`} selected={level === l} onClick={() => setLevel(l)} testId={`${prefix}-level-${l}`} />)}</div>
-      <span className="hb-label">The learner is</span>
-      <div className="hb-col">{ROLES.map((r) => <Choice key={r} label={ROLE_LABEL[r]} selected={role === r} onClick={() => setRole(r)} testId={`${prefix}-role-${r}`} />)}</div>
-      <button type="button" className="hb-btn is-primary" disabled={!name || !level || !role || busy} data-testid={`${prefix}-build`}
-        onClick={() => onSave({
-          fields: { name, learnerLevel: level, role, packetId: packet.id, packetVersion: packet.version, jobTemplate: "ask-first", criteria: [], sentenceIds: [...packet.l1Sentences], rules: {} },
-          wording: { job: null, rules: {} },
-        })}>Save my card</button>
+    <section data-testid={`${prefix}-first-card`}>
+      {pills.length > 0 && (
+        <div className="vb-pills">
+          {pills.map((p) => (
+            <button key={p.q} type="button" className="vb-pill" onClick={() => setEditing(p.q)} title="Change this">
+              <b>{p.k}</b> {p.v}
+            </button>
+          ))}
+        </div>
+      )}
+      {ask === "name" && (
+        <StepCard kicker="First, your Buddy Card · 1 of 3" title="What is your buddy's name?">
+          <p className="hb-hint">You don't have a card yet (it is made in Lesson 1). Make it here first.</p>
+          <BigChoices>{BUDDY_NAMES.map((n) => <BigChoice key={n} emoji="🤖" label={n} selected={name === n} onClick={() => pick(setName)(n)} testId={`${prefix}-name-${n}`} />)}</BigChoices>
+        </StepCard>
+      )}
+      {ask === "level" && (
+        <StepCard kicker="First, your Buddy Card · 2 of 3" title="What grade is the learner in?">
+          <BigChoices>{LEARNER_LEVELS.map((l) => <BigChoice key={l} emoji="🎓" label={`Grade ${l}`} selected={level === l} onClick={() => pick(setLevel)(l)} testId={`${prefix}-level-${l}`} />)}</BigChoices>
+        </StepCard>
+      )}
+      {ask === "role" && (
+        <StepCard kicker="First, your Buddy Card · 3 of 3" title="Who is the learner?">
+          <BigChoices>{ROLES.map((r) => <BigChoice key={r} emoji="👤" label={ROLE_LABEL[r]} selected={role === r} onClick={() => pick(setRole)(r)} testId={`${prefix}-role-${r}`} />)}</BigChoices>
+        </StepCard>
+      )}
+      {!ask && name && level && role && (
+        <StepCard kicker="First, your Buddy Card" title="Save your card">
+          <div className="vb-step-actions">
+            <button type="button" className="hb-btn is-primary vb-primary" disabled={busy} data-testid={`${prefix}-build`}
+              onClick={() => onSave({
+                fields: { name, learnerLevel: level, role, packetId: packet.id, packetVersion: packet.version, jobTemplate: "ask-first", criteria: [], sentenceIds: [...packet.l1Sentences], rules: {} },
+                wording: { job: null, rules: {} },
+              })}>{busy ? "Saving…" : "Save my card"}</button>
+          </div>
+        </StepCard>
+      )}
     </section>
   );
 }

@@ -15,7 +15,7 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import type { MazeStageRef } from "./MazeStage";
 import type { StageHandlers } from "../worker";
-import { Choice, Note } from "./HatchStage";
+import { Note } from "./HatchStage";
 import "./HatchStage.css";
 import "./BuddyStage.css";
 import type { BuddyBoardId } from "@/lib/buddy/boards";
@@ -23,16 +23,18 @@ import SIM from "@/data/buddy/voice-l1-sim.json";
 import { readLab, writeLab, type CheckClaimLab, type FixJobLab, type TwoBuddiesLab } from "@/lib/buddy/labs";
 import { BUDDY_NAMES, CAPS, CHILD_PACKETS, JOB_LABEL, LEARNER_LEVELS, ROLES, ROLE_LABEL, type RoleId } from "@/lib/buddy/options";
 import { canReachBuddy, newActionKey, saveBuddyCard, sendBuddyTurn } from "@/lib/buddy/api";
+import { useBoardSteps, useStepCta } from "@/lib/buddy/boardCta";
 import { publishBuddyState, useBuddyState } from "@/lib/buddy/useBuddyState";
 import type { BuddyServerState, ServerCard, ServerConversation } from "@/lib/buddy/mirror";
 // Shared pieces live in buddyParts.tsx (moved there unchanged in batch 8.3).
-import { BuddyFrame, Bubble, SimBadge, TurnNoteView, type BoardProps } from "./buddyParts";
+import { AnswerPills, BigChoice, BigChoices, BuddyFrame, Bubble, SimBadge, StepCard, TurnNoteView, type BoardProps, type TrackStep } from "./buddyParts";
 import { ClashingAsks, SharpenMyBuddy, VagueVsClear } from "./BuddyBoardsL2";
 import { InTheNotesOrNot, PackTheNotes, TwoNotesDisagree } from "./BuddyBoardsL3";
 import { CheckMyBuddy, WrongProof } from "./BuddyBoardsL4";
 import { ClaimCheckBoard } from "./BuddyClaimCheck";
 import type { ClaimCheckConfig } from "@/lib/buddy/claimSims";
 import { MissingSource, MyWarningList } from "./BuddyBoardsL5";
+import { TestMyRules, WaitOrGo, WriteTheRules } from "./BuddyBoardsL6";
 
 const NOOP = {} as StageHandlers;
 
@@ -49,7 +51,10 @@ export type BuddyStageProps = {
   claimCheck?: ClaimCheckConfig;
 };
 
-/* ─── 1 · Two Ways to Help (prepared) ───────────────────────────────────── */
+/* ─── 1 · Two Ways to Help (prepared) ─────────────────────────────────────
+ * One question per screen (2026-10-29): which buddy, why, then the card's
+ * notes, grade and learner, one each. The bottom band moves on; picks save
+ * to the device draft exactly as before. */
 
 const REASONS = [
   { id: "asks", label: "It asks a question, so the learner does the thinking", ok: true, why: "" },
@@ -57,6 +62,13 @@ const REASONS = [
   { id: "friendlier", label: "It sounds friendlier", ok: false, why: "Friendly words are nice, but the job matters most: Buddy B asks instead of telling." },
   { id: "more-facts", label: "It knows more facts", ok: false, why: "Both buddies read the same notes. The difference is the job: ask or tell." },
 ] as const;
+const REASON_EMOJI: Record<string, string> = { asks: "🙋", longer: "📏", friendlier: "😊", "more-facts": "📚" };
+const REASON_SHORT: Record<string, string> = { asks: "it asks a question", longer: "its reply is longer", friendlier: "it sounds friendlier", "more-facts": "it knows more facts" };
+const ROLE_EMOJI: Record<RoleId, string> = { "new-to-topic": "🌱", "missed-lesson": "🎒", "younger-learner": "🧒" };
+const LEVEL_EMOJI: Record<number, string> = { 3: "3️⃣", 4: "4️⃣", 5: "5️⃣" };
+const TWO_STEPS: TrackStep[] = [
+  { icon: "👀", label: "Pick a buddy" }, { icon: "🤔", label: "Why" }, { icon: "📚", label: "Notes" }, { icon: "🎓", label: "Grade" }, { icon: "👤", label: "Learner" },
+];
 
 function TwoBuddies({ lessonId, taskId, report, onAdvance }: BoardProps) {
   const [lab, setLab] = useState<TwoBuddiesLab>(() => readLab<TwoBuddiesLab>(lessonId, taskId, { wrong: [] }));
@@ -73,59 +85,77 @@ function TwoBuddies({ lessonId, taskId, report, onAdvance }: BoardProps) {
     const r = REASONS.find((x) => x.id === id)!;
     save({ ...lab, reason: id, wrong: !r.ok && !lab.wrong.includes(id) ? [...lab.wrong, id] : lab.wrong });
   };
+  // Open on the first unanswered screen (a reload resumes where the child was).
+  const [screen, setScreen] = useState(() => (!picked ? 0 : !reasonOk ? 1 : !lab.packet ? 2 : !lab.level ? 3 : 4));
+  const ready = [picked, reasonOk, !!lab.packet, !!lab.level, done][screen];
+  const back = screen > 0 ? () => setScreen(screen - 1) : undefined;
+  const missing = ["Pick a buddy first", "Pick a reason first", "Pick the notes first", "Pick a grade first", "Pick one first"][screen];
+  useStepCta(taskId, ready
+    ? (screen === 4 ? { label: "Next step →", onClick: onAdvance, finish: true, back } : { label: "Next →", onClick: () => setScreen(screen + 1), back })
+    : { label: missing, disabled: true, back });
+  useBoardSteps(taskId, TWO_STEPS, screen, back ? (i) => setScreen(i) : undefined);
+  const packet = CHILD_PACKETS.find((p) => lab.packet === `${p.id}@${p.version}`);
+  const pills = [
+    ...(screen > 0 && picked ? [{ k: "Better buddy", v: "Buddy B" }] : []),
+    ...(screen > 1 && reason ? [{ k: "Because", v: REASON_SHORT[reason.id] }] : []),
+    ...(screen > 2 && packet ? [{ k: "Notes", v: packet.title }] : []),
+    ...(screen > 3 && lab.level ? [{ k: "Grade", v: String(lab.level) }] : []),
+  ];
   const at: 0 | 1 | 2 = done ? 2 : lab.pick ? 1 : 0;
   return (
-    <BuddyFrame title="Two Ways to Help" who="Juno tries two practice buddies on one request" at={at} done={done} onAdvance={onAdvance}>
-      <section className="hb-panel" data-testid="vb-two">
-        <h3>The same request goes to two buddies</h3>
-        <Bubble who="learner" testId="vb-two-request">{a.request}</Bubble>
-        <div className="vb-pair">
-          {[{ k: "A", f: a }, { k: "B", f: b }].map(({ k, f }) => (
-            <div className="vb-side" key={k} data-testid={`vb-two-${k.toLowerCase()}`}>
-              <h4>Buddy {k}</h4>
-              <p className="vb-job"><span>Job:</span> {f.job}</p>
-              <Bubble who="buddy" badge={<SimBadge />}>{f.reply}</Bubble>
-            </div>
-          ))}
-        </div>
-      </section>
-      <section className="hb-panel">
-        <span className="hb-label">Which buddy helps your classmate think?</span>
-        <div className="hb-row">
-          <Choice label="Buddy A" selected={lab.pick === "a"} verdict={lab.pick === "a" ? "wrong" : undefined} onClick={() => pick("a")} testId="vb-two-pick-a" />
-          <Choice label="Buddy B" selected={lab.pick === "b"} verdict={lab.pick === "b" ? "correct" : undefined} onClick={() => pick("b")} testId="vb-two-pick-b" />
-        </div>
-        {lab.pick === "a" && <Note tone="warn">Buddy A gave the answer straight away, so your classmate had nothing left to think about. Look at Buddy B.</Note>}
-      </section>
-      {picked && (
-        <section className="hb-panel" data-testid="vb-two-why">
-          <span className="hb-label">Why does Buddy B help more?</span>
-          <div className="hb-col">
-            {REASONS.map((r) => <Choice key={r.id} label={r.label} selected={lab.reason === r.id} verdict={lab.reason === r.id ? (r.ok ? "correct" : "wrong") : undefined} onClick={() => why(r.id)} testId={`vb-two-why-${r.id}`} />)}
+    <BuddyFrame title="Two Ways to Help" who="Juno tries two practice buddies on one request" at={at} done={done} onAdvance={onAdvance} taskId={taskId}>
+      <AnswerPills items={pills} testId="vb-two-summary" />
+      {screen === 0 && (
+        <StepCard kicker="Compare" title="Which buddy helps your classmate think?" testId="vb-two">
+          <Bubble who="learner" testId="vb-two-request">{a.request}</Bubble>
+          <div className="vb-pair">
+            {[{ k: "A", f: a }, { k: "B", f: b }].map(({ k, f }) => (
+              <div className="vb-side" key={k} data-testid={`vb-two-${k.toLowerCase()}`}>
+                <h4>Buddy {k}</h4>
+                <p className="vb-job"><span>Job:</span> {f.job}</p>
+                <Bubble who="buddy" badge={<SimBadge />}>{f.reply}</Bubble>
+                {/* the pick sits under the reply it is about, so it stays on screen */}
+                <BigChoices>
+                  <BigChoice emoji={k === "A" ? "🅰️" : "🅱️"} label={`Buddy ${k}`} selected={lab.pick === k.toLowerCase()} onClick={() => pick(k === "A" ? "a" : "b")} testId={`vb-two-pick-${k.toLowerCase()}`} />
+                </BigChoices>
+              </div>
+            ))}
           </div>
+          {lab.pick === "a" && <Note tone="warn">Buddy A gave the answer straight away, so your classmate had nothing left to think about. Look at Buddy B.</Note>}
+        </StepCard>
+      )}
+      {screen === 1 && (
+        <StepCard kicker="Think" title="Why does Buddy B help more?" testId="vb-two-why">
+          <BigChoices>
+            {REASONS.map((r) => <BigChoice key={r.id} emoji={REASON_EMOJI[r.id]} label={r.label} selected={lab.reason === r.id} onClick={() => why(r.id)} testId={`vb-two-why-${r.id}`} />)}
+          </BigChoices>
           {reason && !reason.ok && <Note tone="warn">{reason.why}</Note>}
           {reasonOk && <Note tone="ok">Yes. A study buddy's job is to help the learner think, so it asks first.</Note>}
-        </section>
+        </StepCard>
       )}
-      {picked && reasonOk && (
-        <section className="hb-panel" data-testid="vb-two-card">
-          <h3>Start your Buddy Card</h3>
-          <p className="hb-hint">Pick who your buddy helps. You save the real card in Meet My Buddy; this draft stays on this device.</p>
-          <span className="hb-label">Subject notes</span>
-          <div className="hb-row">
-            {CHILD_PACKETS.map((p) => <Choice key={p.id} label={`🌱 ${p.title}`} selected={lab.packet === `${p.id}@${p.version}`} onClick={() => save({ ...lab, packet: `${p.id}@${p.version}` })} testId={`vb-two-packet-${p.id}`} />)}
-          </div>
-          <span className="hb-label">The learner is in</span>
-          <div className="hb-row">
-            {LEARNER_LEVELS.map((l) => <Choice key={l} label={`Grade ${l}`} selected={lab.level === l} onClick={() => save({ ...lab, level: l })} testId={`vb-two-level-${l}`} />)}
-          </div>
-          <span className="hb-label">The learner is</span>
-          <div className="hb-col">
-            {ROLES.map((r) => <Choice key={r} label={ROLE_LABEL[r]} selected={lab.role === r} onClick={() => save({ ...lab, role: r })} testId={`vb-two-role-${r}`} />)}
-          </div>
-        </section>
+      {screen === 2 && (
+        <StepCard kicker="Start your Buddy Card" title="Which notes will your buddy read?" testId="vb-two-card">
+          <p className="hb-hint">You save the real card in Meet My Buddy. This draft stays on this device.</p>
+          <BigChoices>
+            {CHILD_PACKETS.map((p) => <BigChoice key={p.id} emoji="🌱" label={p.title} selected={lab.packet === `${p.id}@${p.version}`} onClick={() => save({ ...lab, packet: `${p.id}@${p.version}` })} testId={`vb-two-packet-${p.id}`} />)}
+          </BigChoices>
+        </StepCard>
       )}
-      {done && <Note tone="ok">You chose the buddy that asks first, said why, and started your card.</Note>}
+      {screen === 3 && (
+        <StepCard kicker="Your Buddy Card" title="Which grade is the learner in?" testId="vb-two-card">
+          <BigChoices>
+            {LEARNER_LEVELS.map((l) => <BigChoice key={l} emoji={LEVEL_EMOJI[l]} label={`Grade ${l}`} selected={lab.level === l} onClick={() => save({ ...lab, level: l })} testId={`vb-two-level-${l}`} />)}
+          </BigChoices>
+        </StepCard>
+      )}
+      {screen === 4 && (
+        <StepCard kicker="Your Buddy Card" title="Who is the learner?" testId="vb-two-card">
+          <BigChoices>
+            {ROLES.map((r) => <BigChoice key={r} emoji={ROLE_EMOJI[r]} label={ROLE_LABEL[r]} selected={lab.role === r} onClick={() => save({ ...lab, role: r })} testId={`vb-two-role-${r}`} />)}
+          </BigChoices>
+          {done && <Note tone="ok">You chose the buddy that asks first, said why, and started your card.</Note>}
+        </StepCard>
+      )}
     </BuddyFrame>
   );
 }
@@ -134,20 +164,33 @@ function TwoBuddies({ lessonId, taskId, report, onAdvance }: BoardProps) {
  * The lesson says fluent words can be wrong; here the child CHECKS that, on
  * two notes the crew found (never shown as buddy output). Note 1 says the
  * opposite of our notes; note 2 is true but not in our notes, and the
- * feedback never calls it false. Judged against the server's own notes. */
+ * feedback never calls it false. Judged against the server's own notes.
+ * One question per screen: note 1, its proof, note 2, then a summary. */
 
 const CHECK = SIM.claimCheck;
 const CLAIM_VERDICTS = [
-  { id: "agree", label: "Our notes say the same" },
-  { id: "opposite", label: "Our notes say the opposite" },
-  { id: "not-in-notes", label: "Our notes don't say" },
+  { id: "agree", emoji: "✅", label: "Our notes say the same" },
+  { id: "opposite", emoji: "↔️", label: "Our notes say the opposite" },
+  { id: "not-in-notes", emoji: "❓", label: "Our notes don't say" },
 ] as const;
+type CheckClaimData = (typeof CHECK.claims)[number];
+type CheckScreen = { kind: "verdict" | "proof"; claim: number } | { kind: "done" };
+const CHECK_SCREENS: CheckScreen[] = [
+  ...CHECK.claims.flatMap((c, i): CheckScreen[] => [{ kind: "verdict", claim: i }, ...(c.evidence.length > 0 ? [{ kind: "proof" as const, claim: i }] : [])]),
+  { kind: "done" },
+];
+const proofCount = CHECK_SCREENS.filter((s) => s.kind === "proof").length;
+const CHECK_STEPS: TrackStep[] = CHECK_SCREENS.map((s) =>
+  s.kind === "verdict" ? { icon: "📝", label: `Note ${s.claim + 1}` }
+  : s.kind === "proof" ? { icon: "🔎", label: proofCount > 1 ? `Proof ${s.claim + 1}` : "Find proof" }
+  : { icon: "✅", label: "All checked" });
 
 function CheckTheClaim({ lessonId, taskId, report, onAdvance }: BoardProps) {
   const [lab, setLab] = useState<CheckClaimLab>(() => readLab<CheckClaimLab>(lessonId, taskId, { verdicts: {}, proofs: {}, wrong: [] }));
   const save = (next: CheckClaimLab) => { setLab(next); writeLab(lessonId, taskId, next); };
-  const okVerdict = (c: (typeof CHECK.claims)[number]) => lab.verdicts[c.id] === c.key;
-  const okProof = (c: (typeof CHECK.claims)[number]) => c.evidence.length === 0 || c.evidence.includes(lab.proofs[c.id] ?? "");
+  const okVerdict = (c: CheckClaimData) => lab.verdicts[c.id] === c.key;
+  const okProof = (c: CheckClaimData) => c.evidence.length === 0 || c.evidence.includes(lab.proofs[c.id] ?? "");
+  const screenReady = (s: CheckScreen) => s.kind === "done" ? true : s.kind === "verdict" ? okVerdict(CHECK.claims[s.claim]) : okProof(CHECK.claims[s.claim]);
   const done = CHECK.claims.every((c) => okVerdict(c) && okProof(c));
   useEffect(() => { report(done); }, [done, report]);
   const judge = (cid: string, v: string) => {
@@ -160,67 +203,85 @@ function CheckTheClaim({ lessonId, taskId, report, onAdvance }: BoardProps) {
     const tag = `${cid}:proof-${sid}`;
     save({ ...lab, proofs: { ...lab.proofs, [cid]: sid }, wrong: !c.evidence.includes(sid) && !lab.wrong.includes(tag) ? [...lab.wrong, tag] : lab.wrong });
   };
-  const at: 0 | 1 | 2 = done ? 2 : Object.keys(lab.verdicts).length ? 1 : 0;
+  // Open on the first screen not yet answered right (a reload resumes there).
+  const [screen, setScreen] = useState(() => { const i = CHECK_SCREENS.findIndex((s) => !screenReady(s)); return i < 0 ? CHECK_SCREENS.length - 1 : i; });
+  const cur = CHECK_SCREENS[screen];
+  const ready = screenReady(cur) && (cur.kind !== "proof" || !!lab.proofs[CHECK.claims[cur.claim].id]);
+  const back = screen > 0 ? () => setScreen(screen - 1) : undefined;
+  useStepCta(taskId, cur.kind === "done" ? { label: "Next step →", onClick: onAdvance, finish: true, back }
+    : ready ? { label: "Next →", onClick: () => setScreen(screen + 1), back }
+    : { label: cur.kind === "verdict" ? "Pick one first" : "Pick a note first", disabled: true, back });
+  useBoardSteps(taskId, CHECK_STEPS, screen, back ? (i) => setScreen(i) : undefined);
+  // answers already given, folded into pills above the question
+  const pills = CHECK_SCREENS.slice(0, screen).flatMap((s) => {
+    if (s.kind === "done") return [];
+    const cl = CHECK.claims[s.claim];
+    return s.kind === "verdict"
+      ? [{ k: `Note ${s.claim + 1}`, v: (CLAIM_VERDICTS.find((o) => o.id === lab.verdicts[cl.id])?.label ?? "").toLowerCase() }]
+      : [{ k: "Proof", v: lab.proofs[cl.id] ?? "" }];
+  });
+  const c = cur.kind === "done" ? undefined : CHECK.claims[cur.claim];
+  const v = c ? lab.verdicts[c.id] : undefined;
+  const pick = c ? lab.proofs[c.id] : undefined;
   return (
-    <BuddyFrame title="Sure Isn't Proof" who="Two notes Vik found on Hatch's bench" at={at} done={done} onAdvance={onAdvance}>
-      <section className="hb-panel" data-testid="vb-check-notes">
-        <h3>Before the Voice uses them, check them</h3>
-        <p className="hb-hint">Vik found two notes that sound very sure. Sounding sure is not proof. Check each one against your buddy's notes.</p>
-        <span className="hb-label">Your buddy's notes (Parts of a plant)</span>
-        <ul className="vb-notes">
-          {CHECK.notes.map((n) => <li key={n.id}><b>{n.id}</b> {n.text}</li>)}
-        </ul>
-      </section>
-      {CHECK.claims.map((c, i) => {
-        const v = lab.verdicts[c.id];
-        const vOk = okVerdict(c);
-        const pick = lab.proofs[c.id];
-        const showProof = vOk && c.evidence.length > 0;
-        return (
-          <section className="hb-panel" key={c.id} data-testid={`vb-check-${c.id}`}>
-            <span className="hb-label">Note {i + 1}</span>
-            <p className="vb-crew-note">“{c.note}”</p>
-            <span className="hb-label">What do our notes say?</span>
-            <div className="hb-col">
-              {CLAIM_VERDICTS.map((o) => (
-                <Choice key={o.id} label={o.label} selected={v === o.id} verdict={v === o.id ? (o.id === c.key ? "correct" : "wrong") : undefined}
-                  onClick={() => judge(c.id, o.id)} testId={`vb-check-${c.id}-${o.id}`} />
-              ))}
-            </div>
-            {v && !vOk && <Note tone="warn">{c.key === "opposite"
-              ? "Read S4 and S5 again. Which way do they say water moves?"
-              : "Look for a note about a cactus. If none of the five mentions it, our notes don't say."}</Note>}
-            {showProof && (
-              <>
-                <span className="hb-label">Which note shows it?</span>
-                <div className="hb-row">
-                  {CHECK.notes.map((n) => (
-                    <Choice key={n.id} label={n.id} selected={pick === n.id} verdict={pick === n.id ? (c.evidence.includes(n.id) ? "correct" : "wrong") : undefined}
-                      onClick={() => prove(c.id, n.id)} testId={`vb-check-${c.id}-proof-${n.id}`} />
-                  ))}
-                </div>
-                {pick && !c.evidence.includes(pick) && <Note tone="warn">That note is about something else. Find the one about water moving in the stem.</Note>}
-                {pick && c.evidence.includes(pick) && <Note tone="ok">Yes. {pick} says water moves UP the stem. The note said down, so our notes say the opposite.</Note>}
-              </>
-            )}
-            {vOk && c.key === "not-in-notes" && <Note tone="ok">Right: none of our five notes is about a cactus. It may still be true! “Our notes don't say” is not the same as “wrong”.</Note>}
-          </section>
-        );
-      })}
-      {done && <Note tone="ok">Both notes sounded sure. One said the opposite of our notes, and one is something our notes don't cover. Checking, not sounding sure, tells them apart.</Note>}
+    <BuddyFrame title="Sure Isn't Proof" who="Two notes Vik found on Hatch's bench" at={done ? 2 : Object.keys(lab.verdicts).length ? 1 : 0} done={done} onAdvance={onAdvance} taskId={taskId}>
+      <AnswerPills items={pills} testId="vb-check-summary" />
+      {c && cur.kind === "verdict" && (
+        <StepCard kicker={`Note ${cur.claim + 1} of ${CHECK.claims.length}`} title="What do our notes say?" testId={`vb-check-${c.id}`}>
+          {cur.claim === 0 && <p className="hb-hint">Vik found two notes that sound very sure. Sounding sure is not proof. Check each one against your buddy's notes.</p>}
+          <p className="vb-crew-note">“{c.note}”</p>
+          <div data-testid="vb-check-notes">
+            <span className="hb-label">Your buddy's notes (Parts of a plant)</span>
+            <ul className="vb-notes">
+              {CHECK.notes.map((n) => <li key={n.id}><b>{n.id}</b> {n.text}</li>)}
+            </ul>
+          </div>
+          <BigChoices>
+            {CLAIM_VERDICTS.map((o) => (
+              <BigChoice key={o.id} emoji={o.emoji} label={o.label} selected={v === o.id} onClick={() => judge(c.id, o.id)} testId={`vb-check-${c.id}-${o.id}`} />
+            ))}
+          </BigChoices>
+          {v && !okVerdict(c) && <Note tone="warn">{c.key === "opposite"
+            ? "Read S4 and S5 again. Which way do they say water moves?"
+            : "Look for a note about a cactus. If none of the five mentions it, our notes don't say."}</Note>}
+          {okVerdict(c) && c.key === "not-in-notes" && <Note tone="ok">Right: none of our five notes is about a cactus. It may still be true! “Our notes don't say” is not the same as “wrong”.</Note>}
+        </StepCard>
+      )}
+      {c && cur.kind === "proof" && (
+        <StepCard kicker={`Note ${cur.claim + 1} of ${CHECK.claims.length}`} title="Which note shows it?" testId={`vb-check-${c.id}`}>
+          <p className="vb-crew-note">“{c.note}”</p>
+          <BigChoices>
+            {CHECK.notes.map((n) => (
+              <BigChoice key={n.id} emoji="📄" label={`${n.id}: ${n.text}`} selected={pick === n.id} onClick={() => prove(c.id, n.id)} testId={`vb-check-${c.id}-proof-${n.id}`} />
+            ))}
+          </BigChoices>
+          {pick && !c.evidence.includes(pick) && <Note tone="warn">That note is about something else. Find the one about water moving in the stem.</Note>}
+          {pick && c.evidence.includes(pick) && <Note tone="ok">Yes. {pick} says water moves UP the stem. The note said down, so our notes say the opposite.</Note>}
+        </StepCard>
+      )}
+      {cur.kind === "done" && (
+        <StepCard kicker="All checked" title="Two notes checked" testId="vb-check-done">
+          {done && <Note tone="ok">Both notes sounded sure. One said the opposite of our notes, and one is something our notes don't cover. Checking, not sounding sure, tells them apart.</Note>}
+        </StepCard>
+      )}
     </BuddyFrame>
   );
 }
 
-/* ─── 2 · Fix the Buddy's Job (prepared; the debug step) ────────────────── */
+/* ─── 2 · Fix the Buddy's Job (prepared; the debug step) ──────────────────
+ * Three screens: spot what the broken buddy did, pick a new job, check what
+ * the rerun really did. A repaired job that still answers stays on the record
+ * and the child tries another. */
 
 const VERDICTS = [
-  { id: "answered", label: "It gave the answer" },
-  { id: "asked", label: "It asked a question and waited" },
-  { id: "hinted", label: "It gave a hint, not the answer" },
+  { id: "answered", emoji: "📣", label: "It gave the answer" },
+  { id: "asked", emoji: "🙋", label: "It asked a question and waited" },
+  { id: "hinted", emoji: "💡", label: "It gave a hint, not the answer" },
 ] as const;
 const DID = { answered: "gave the answer", asked: "asked a question and waited", hinted: "gave a hint, not the answer" } as const;
 const FIXES = ["R3a", "R3b", "R3c"] as const;
+const FIX_EMOJI: Record<string, string> = { R3a: "1️⃣", R3b: "2️⃣", R3c: "3️⃣" };
+const FIX_STEPS: TrackStep[] = [{ icon: "🔍", label: "Spot it" }, { icon: "🛠️", label: "Fix the job" }, { icon: "🔁", label: "Check it" }];
 
 function FixTheJob({ lessonId, taskId, report, onAdvance }: BoardProps) {
   const [lab, setLab] = useState<FixJobLab>(() => readLab<FixJobLab>(lessonId, taskId, { wrong: [], runs: [] }));
@@ -243,67 +304,90 @@ function FixTheJob({ lessonId, taskId, report, onAdvance }: BoardProps) {
   // verdict labels already start with "It", so they are not reused here
   // (Codex 2026-10-14: "with this job it it asked").
   const nameOf = (b: string) => DID[b as keyof typeof DID] ?? b;
-  const at: 0 | 1 | 2 = done ? 2 : lab.firstVerdict ? 1 : 0;
+  // Open on the screen the child was on: a reload resumes there.
+  const [screen, setScreen] = useState(() => (!firstOk ? 0 : !last ? 1 : 2));
+  const [chosen, setChosen] = useState<string | null>(null);
+  // back one screen only to the pick: a rerun, once run, stays on the record
+  const back = screen === 1 ? () => setScreen(0) : undefined;
+  const runOk = !!last?.correct;
+  useStepCta(taskId, screen === 0
+    ? (firstOk ? { label: "Next →", onClick: () => setScreen(1) } : { label: "Pick one first", disabled: true })
+    : screen === 1
+      ? (chosen ? { label: "Next →", onClick: () => { tryFix(chosen); setChosen(null); setScreen(2); }, back } : { label: "Pick a new job first", disabled: true, back })
+      : !last?.verdict ? { label: "Pick what it did first", disabled: true }
+      : !runOk ? { label: "Look again, then pick", disabled: true }
+      : lastFix?.behaviour === "answered" ? { label: "Try another job →", onClick: () => setScreen(1) }
+      : { label: "Next step →", onClick: onAdvance, finish: true });
+  useBoardSteps(taskId, FIX_STEPS, screen, back ? () => back() : undefined);
+  const history = lab.runs.length > 1 && (
+    <ul className="vb-history" data-testid="vb-fix-history">
+      {lab.runs.map((r, i) => <li key={i}>Try {i + 1}: “{fx(r.fixId).jobWording}” → {r.verdict ? (r.correct ? `it ${nameOf(fx(r.fixId).behaviour)}` : "judged wrong, look again") : "not judged yet"}</li>)}
+    </ul>
+  );
+  const pills = screen === 1 ? [{ k: "The broken buddy", v: "gave the answer" }]
+    : screen === 2 && lastFix ? [{ k: "New job", v: `“${lastFix.jobWording}”` }] : [];
   return (
-    <BuddyFrame title="Fix the Buddy's Job" who="Bo plugs in a practice buddy with a broken job" at={at} done={done} onAdvance={onAdvance}>
-      <section className="hb-panel" data-testid="vb-fix-start">
-        <h3>The challenge</h3>
-        <p className="vb-job"><span>Job on the card:</span> {start.job}</p>
-        <Bubble who="learner">{start.request}</Bubble>
-        <Bubble who="buddy" badge={<SimBadge />} testId="vb-fix-start-reply">{start.reply}</Bubble>
-        <span className="hb-label">What did this buddy do?</span>
-        <div className="hb-col">
-          {VERDICTS.map((v) => <Choice key={v.id} label={v.label} selected={lab.firstVerdict === v.id} verdict={lab.firstVerdict === v.id ? (v.id === start.behaviour ? "correct" : "wrong") : undefined} onClick={() => judgeFirst(v.id)} testId={`vb-fix-first-${v.id}`} />)}
-        </div>
-        {lab.firstVerdict && !firstOk && <Note tone="warn">Read the reply again. Did it ask you anything, or did it tell you?</Note>}
-        {firstOk && <Note tone="ok">Right. Its job told it to give the answer, so it did. The job needs fixing.</Note>}
-      </section>
-      {firstOk && (
-        <section className="hb-panel" data-testid="vb-fix-repair">
-          <h3>Fix the job, then run the challenge again</h3>
-          <p className="hb-hint">Pick a new job. Each one is run on the same challenge, and you see what that buddy really did.</p>
-          <div className="hb-col">
-            {FIXES.map((id) => {
-              const f = fx(id);
-              return <Choice key={id} label={`“${f.jobWording}”`} selected={last?.fixId === id && !last.verdict} onClick={() => tryFix(id)} disabled={!!last && !last.verdict} testId={`vb-fix-try-${id}`} />;
-            })}
-          </div>
-          {last && lastFix && (
-            <div className="vb-run" data-testid="vb-fix-run">
-              <p className="vb-job"><span>New job:</span> “{lastFix.jobWording}”</p>
-              <Bubble who="learner">{lastFix.request}</Bubble>
-              <Bubble who="buddy" badge={<SimBadge />} testId="vb-fix-run-reply">{lastFix.reply}</Bubble>
-              <span className="hb-label">What did the buddy do now?</span>
-              <div className="hb-col">
-                {VERDICTS.map((v) => <Choice key={v.id} label={v.label} selected={last.verdict === v.id} verdict={last.verdict === v.id ? (last.correct ? "correct" : "wrong") : undefined} onClick={() => judgeRun(v.id)} testId={`vb-fix-run-${v.id}`} />)}
-              </div>
-              {last.verdict && !last.correct && <Note tone="warn">Look at the reply itself, not the job you chose. What did it actually do?</Note>}
-              {last.correct && lastFix.behaviour === "answered" && <Note tone="warn">It still gave the answer. That is what really happened, so it is saved as “still answered”. Try another job.</Note>}
-              {last.correct && lastFix.behaviour !== "answered" && <Note tone="ok">Fixed: with this job it {nameOf(lastFix.behaviour)}. You checked what it really did, not what you hoped.</Note>}
-            </div>
-          )}
-          {lab.runs.length > 1 && (
-            <ul className="vb-history" data-testid="vb-fix-history">
-              {lab.runs.map((r, i) => <li key={i}>Try {i + 1}: “{fx(r.fixId).jobWording}” → {r.verdict ? (r.correct ? `it ${nameOf(fx(r.fixId).behaviour)}` : "judged wrong, look again") : "not judged yet"}</li>)}
-            </ul>
-          )}
-        </section>
+    <BuddyFrame title="Fix the Buddy's Job" who="Bo plugs in a practice buddy with a broken job" at={done ? 2 : lab.firstVerdict ? 1 : 0} done={done} onAdvance={onAdvance} taskId={taskId}>
+      <AnswerPills items={pills} testId="vb-fix-summary" />
+      {screen === 0 && (
+        <StepCard kicker="The challenge" title="What did this buddy do?" testId="vb-fix-start">
+          <p className="vb-job"><span>Job on the card:</span> {start.job}</p>
+          <Bubble who="learner">{start.request}</Bubble>
+          <Bubble who="buddy" badge={<SimBadge />} testId="vb-fix-start-reply">{start.reply}</Bubble>
+          <BigChoices>
+            {VERDICTS.map((v) => <BigChoice key={v.id} emoji={v.emoji} label={v.label} selected={lab.firstVerdict === v.id} onClick={() => judgeFirst(v.id)} testId={`vb-fix-first-${v.id}`} />)}
+          </BigChoices>
+          {lab.firstVerdict && !firstOk && <Note tone="warn">Read the reply again. Did it ask you anything, or did it tell you?</Note>}
+          {firstOk && <Note tone="ok">Right. Its job told it to give the answer, so it did. The job needs fixing.</Note>}
+        </StepCard>
+      )}
+      {screen === 1 && (
+        <StepCard kicker="Fix the job" title="Pick a new job" testId="vb-fix-repair">
+          <p className="hb-hint">Each one is run on the same challenge, and you see what that buddy really did.</p>
+          <BigChoices>
+            {FIXES.map((id) => <BigChoice key={id} emoji={FIX_EMOJI[id]} label={`“${fx(id).jobWording}”`} selected={chosen === id} onClick={() => setChosen(id)} testId={`vb-fix-try-${id}`} />)}
+          </BigChoices>
+          {history}
+        </StepCard>
+      )}
+      {screen === 2 && last && lastFix && (
+        <StepCard kicker="Run it again" title="What did the buddy do now?" testId="vb-fix-run">
+          <Bubble who="learner">{lastFix.request}</Bubble>
+          <Bubble who="buddy" badge={<SimBadge />} testId="vb-fix-run-reply">{lastFix.reply}</Bubble>
+          <BigChoices>
+            {VERDICTS.map((v) => <BigChoice key={v.id} emoji={v.emoji} label={v.label} selected={last.verdict === v.id} onClick={() => judgeRun(v.id)} testId={`vb-fix-run-${v.id}`} />)}
+          </BigChoices>
+          {last.verdict && !last.correct && <Note tone="warn">Look at the reply itself, not the job you chose. What did it actually do?</Note>}
+          {last.correct && lastFix.behaviour === "answered" && <Note tone="warn">It still gave the answer. That is what really happened, so it is saved as “still answered”. Try another job.</Note>}
+          {last.correct && lastFix.behaviour !== "answered" && <Note tone="ok">Fixed: with this job it {nameOf(lastFix.behaviour)}. You checked what it really did, not what you hoped.</Note>}
+          {history}
+          {done && lastFix.behaviour !== "answered" && <div className="vb-step-actions"><button type="button" className="vb-pill-undo" onClick={() => setScreen(1)} data-testid="vb-fix-another">Try another job</button></div>}
+        </StepCard>
       )}
     </BuddyFrame>
   );
 }
 
-/* ─── 3 · Meet My Buddy (owned; the real 8.0 routes) ────────────────────── */
+/* ─── 3 · Meet My Buddy (owned; the real 8.0 routes) ──────────────────────
+ * Five screens, one thing each: name, grade, learner, save the card, ask one
+ * question. The card save and the ask are the board's own buttons; the bottom
+ * band only moves on. */
 
 const FRAMES = ["How do roots ", "Why do leaves ", "What does the stem "];
 type Attempt = { key: string; message: string; conversationId: string | "new"; expectedHead: string | null; cardId: string };
 type TurnNote = { tone: "info" | "ok" | "warn"; text: string; retry?: boolean; stop?: boolean };
+const NAME_EMOJI = ["🌱", "🌿", "🔊", "⭐", "🪨", "🥝", "🛰️", "🍁"];
+const MY_ROLE_EMOJI: Record<RoleId, string> = { "new-to-topic": "🌱", "missed-lesson": "🎒", "younger-learner": "🧒" };
+const MY_LEVEL_EMOJI: Record<number, string> = { 3: "3️⃣", 4: "4️⃣", 5: "5️⃣" };
+const MY_STEPS: TrackStep[] = [
+  { icon: "🏷️", label: "Name" }, { icon: "🎓", label: "Grade" }, { icon: "👤", label: "Learner" }, { icon: "💾", label: "Save" }, { icon: "💬", label: "Ask" },
+];
 
 function latestCard(s: BuddyServerState | null): ServerCard | undefined {
   return s ? [...s.cards].sort((a, b) => b.revision - a.revision)[0] : undefined;
 }
 
-function MyBuddy({ lessonId, report, onAdvance }: BoardProps) {
+function MyBuddy({ lessonId, taskId, report, onAdvance }: BoardProps) {
   const { load, refresh } = useBuddyState();
   const draft = useMemo(() => readLab<TwoBuddiesLab>(lessonId, "two-buddies", { wrong: [] }), [lessonId]);
   const state = load.kind === "ok" ? load.state : null;
@@ -318,6 +402,9 @@ function MyBuddy({ lessonId, report, onAdvance }: BoardProps) {
   const [sending, setSending] = useState(false);
   const [turnNote, setTurnNote] = useState<TurnNote | null>(null);
   const pending = useRef<Attempt | null>(null);
+  // null = not chosen yet: a child who already has a card opens on the chat
+  const [screenPick, setScreen] = useState<number | null>(null);
+  const screen = screenPick ?? (card ? 4 : 0);
   // Simulation never completes this step (plan: my-buddy stays locked until live).
   useEffect(() => { report(false); }, [report]);
   // Fill the editor from the saved card once, so a reload shows what was saved.
@@ -387,9 +474,30 @@ function MyBuddy({ lessonId, report, onAdvance }: BoardProps) {
 
   const turns = conv?.turns ?? [];
   const stopped = turnNote?.stop;
+  // the card on screen matches the saved card: then the child may move on to ask
+  const saved = (() => {
+    if (!card) return false;
+    const f = card.fields as { name?: string; learnerLevel?: number; role?: string };
+    return f.name === name && f.learnerLevel === level && f.role === role && (card.wording?.job ?? "") === wording.trim();
+  })();
+  const back = screen >= 1 && screen <= 3 ? () => setScreen(screen - 1) : undefined;
+  useStepCta(taskId, !state ? null
+    : screen === 0 ? (name ? { label: "Next →", onClick: () => setScreen(1) } : { label: "Pick a name first", disabled: true })
+    : screen === 1 ? (level ? { label: "Next →", onClick: () => setScreen(2), back } : { label: "Pick a grade first", disabled: true, back })
+    : screen === 2 ? (role ? { label: "Next →", onClick: () => setScreen(3), back } : { label: "Pick one first", disabled: true, back })
+    : screen === 3 ? (saving ? { label: "Saving…", disabled: true, back }
+      : saved ? { label: "Next →", onClick: () => setScreen(4), back } : { label: "Save your card first", disabled: true, back })
+    : sending ? { label: "Waiting for the buddy…", disabled: true }
+    : stopped || turns.some((t) => t.role === "buddy") ? { label: "Next step →", onClick: onAdvance, finish: true }
+    : { label: "Ask your buddy first", disabled: true });
+  useBoardSteps(taskId, state ? MY_STEPS : null, screen, back ? (i) => setScreen(i) : undefined);
+  const pills = [
+    ...(screen > 0 && name ? [{ k: "Name", v: name }] : []),
+    ...(screen > 1 && level ? [{ k: "Grade", v: String(level) }] : []),
+    ...(screen > 2 && role ? [{ k: "Learner", v: ROLE_LABEL[role] }] : []),
+  ];
   return (
-    <BuddyFrame title="Meet My Buddy" who="Your own buddy, plugged into Hatch's Voice" at={card ? 1 : 0} done={false} onAdvance={onAdvance}>
-      <Note tone="info">This step finishes only with the live buddy, after it is approved. A SIMULATION reply never completes it.</Note>
+    <BuddyFrame title="Meet My Buddy" who="Your own buddy, plugged into Hatch's Voice" at={card ? 1 : 0} done={false} onAdvance={onAdvance} taskId={taskId}>
       {load.kind === "no-session" && (
         <section className="hb-panel" data-testid="vb-my-no-session">
           <h3>Your buddy lives on the server</h3>
@@ -407,70 +515,88 @@ function MyBuddy({ lessonId, report, onAdvance }: BoardProps) {
       )}
       {state && (
         <>
-          <section className="hb-panel" data-testid="vb-my-card">
-            <h3>My Buddy Card {card && <span className="vb-chip" data-testid="vb-my-revision">version {card.revision}</span>}</h3>
-            <span className="hb-label">Buddy name</span>
-            <div className="hb-row vb-wrap">
-              {BUDDY_NAMES.map((n) => <Choice key={n} label={n} selected={name === n} onClick={() => setName(n)} testId={`vb-my-name-${n}`} />)}
-            </div>
-            <span className="hb-label">The learner is in</span>
-            <div className="hb-row">
-              {LEARNER_LEVELS.map((l) => <Choice key={l} label={`Grade ${l}`} selected={level === l} onClick={() => setLevel(l)} testId={`vb-my-level-${l}`} />)}
-            </div>
-            <span className="hb-label">The learner is</span>
-            <div className="hb-col">
-              {ROLES.map((r) => <Choice key={r} label={ROLE_LABEL[r]} selected={role === r} onClick={() => setRole(r)} testId={`vb-my-role-${r}`} />)}
-            </div>
-            <span className="hb-label">Subject notes</span>
-            <p className="vb-job"><span>🌱</span> {packet.title} ({packet.version})</p>
-            <span className="hb-label">The buddy's job</span>
-            <p className="vb-job"><span>Job:</span> {JOB_LABEL["ask-first"]}</p>
-            <label className="vb-field">
-              <span>In your own words (optional, up to {CAPS.jobWording} letters)</span>
-              <input className="vb-input" value={wording} maxLength={CAPS.jobWording} onChange={(e) => setWording(e.target.value)} placeholder="Ask me one question first." data-testid="vb-my-wording" />
-            </label>
-            <button type="button" className="hb-btn is-primary" disabled={!name || !level || !role || saving} onClick={() => void saveCard()} data-testid="vb-my-save">{card ? "Save changes" : "Save my card"}</button>
-            {cardMsg && <Note tone={cardMsg.tone}>{cardMsg.text}</Note>}
-          </section>
-          {card && (
-            <section className="hb-panel" data-testid="vb-my-chat">
-              <h3>Ask your buddy one question</h3>
-              <div className="vb-chat" data-testid="vb-my-turns">
-                {turns.length === 0 && <p className="hb-hint">No questions yet.</p>}
-                {turns.map((t) => (
-                  <Bubble key={t.id} who={t.role} testId={`vb-turn-${t.role}`}
-                    badge={t.role === "buddy" ? <><SimBadge mode={conv?.mode} /><span className="vb-chip">card version {card.revision}</span></> : undefined}>
-                    {t.textRemoved ? <em>(text removed)</em> : t.text}
-                  </Bubble>
-                ))}
+          <AnswerPills items={pills} testId="vb-my-summary" />
+          {screen === 0 && (
+            <StepCard kicker="My Buddy Card" title="What is your buddy's name?" testId="vb-my-card">
+              <BigChoices>
+                {BUDDY_NAMES.map((n, i) => <BigChoice key={n} emoji={NAME_EMOJI[i]} label={n} selected={name === n} onClick={() => setName(n)} testId={`vb-my-name-${n}`} />)}
+              </BigChoices>
+            </StepCard>
+          )}
+          {screen === 1 && (
+            <StepCard kicker="My Buddy Card" title="Which grade is the learner in?" testId="vb-my-card">
+              <BigChoices>
+                {LEARNER_LEVELS.map((l) => <BigChoice key={l} emoji={MY_LEVEL_EMOJI[l]} label={`Grade ${l}`} selected={level === l} onClick={() => setLevel(l)} testId={`vb-my-level-${l}`} />)}
+              </BigChoices>
+            </StepCard>
+          )}
+          {screen === 2 && (
+            <StepCard kicker="My Buddy Card" title="Who is the learner?" testId="vb-my-card">
+              <BigChoices>
+                {ROLES.map((r) => <BigChoice key={r} emoji={MY_ROLE_EMOJI[r]} label={ROLE_LABEL[r]} selected={role === r} onClick={() => setRole(r)} testId={`vb-my-role-${r}`} />)}
+              </BigChoices>
+            </StepCard>
+          )}
+          {screen === 3 && (
+            <StepCard kicker="My Buddy Card" title="Save your card" testId="vb-my-card">
+              {card && <p className="hb-hint"><span className="vb-chip" data-testid="vb-my-revision">version {card.revision}</span></p>}
+              <p className="vb-job"><span>🌱</span> {packet.title} ({packet.version})</p>
+              <p className="vb-job"><span>Job:</span> {JOB_LABEL["ask-first"]}</p>
+              <label className="vb-field">
+                <span>In your own words (optional, up to {CAPS.jobWording} letters)</span>
+                <input className="vb-input" value={wording} maxLength={CAPS.jobWording} onChange={(e) => setWording(e.target.value)} placeholder="Ask me one question first." data-testid="vb-my-wording" />
+              </label>
+              <div className="vb-step-actions">
+                <button type="button" className="hb-btn is-primary vb-primary" disabled={!name || !level || !role || saving} onClick={() => void saveCard()} data-testid="vb-my-save">{saving ? "Saving…" : card ? "Save changes" : "Save my card"}</button>
               </div>
-              {!stopped && (
-                <>
-                  <div className="hb-row vb-wrap" role="group" aria-label="Sentence starters">
-                    {FRAMES.map((f) => <button key={f} type="button" className="vb-frame" onClick={() => setMessage(f)} data-testid="vb-my-frame">{f}…</button>)}
-                  </div>
-                  <label className="vb-field">
-                    <span>Your question ({message.length}/{CAPS.question})</span>
-                    <input className="vb-input" value={message} maxLength={CAPS.question} onChange={(e) => setMessage(e.target.value)} disabled={sending} data-testid="vb-my-question"
-                      onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void send(); } }} />
-                  </label>
-                  <div className="hb-row">
-                    <button type="button" className="hb-btn is-primary" disabled={!message.trim() || sending} onClick={() => void send()} data-testid="vb-my-ask">{sending ? "Waiting for the buddy…" : "Ask"}</button>
-                    {turnNote?.retry && <button type="button" className="hb-btn" disabled={sending} onClick={() => void send(true)} data-testid="vb-my-retry">Try again</button>}
-                  </div>
-                </>
+              {cardMsg && <Note tone={cardMsg.tone}>{cardMsg.text}</Note>}
+            </StepCard>
+          )}
+          {screen === 4 && card && (
+            <>
+              <Note tone="info">This step finishes only with the live buddy, after it is approved. A SIMULATION reply never completes it.</Note>
+              <div className="vb-pills">
+                <span className="vb-pill"><b>Card</b> <span className="vb-chip" data-testid="vb-my-revision">version {card.revision}</span></span>
+                <button type="button" className="vb-pill-undo" onClick={() => setScreen(0)} data-testid="vb-my-edit">change my card</button>
+              </div>
+              <StepCard kicker="Ask" title="Ask your buddy one question" testId="vb-my-chat">
+                <div className="vb-chat" data-testid="vb-my-turns">
+                  {turns.length === 0 && <p className="hb-hint">No questions yet.</p>}
+                  {turns.map((t) => (
+                    <Bubble key={t.id} who={t.role} testId={`vb-turn-${t.role}`}
+                      badge={t.role === "buddy" ? <><SimBadge mode={conv?.mode} /><span className="vb-chip">card version {card.revision}</span></> : undefined}>
+                      {t.textRemoved ? <em>(text removed)</em> : t.text}
+                    </Bubble>
+                  ))}
+                </div>
+                {!stopped && (
+                  <>
+                    <div className="hb-row vb-wrap" role="group" aria-label="Sentence starters">
+                      {FRAMES.map((f) => <button key={f} type="button" className="vb-frame" onClick={() => setMessage(f)} data-testid="vb-my-frame">{f}…</button>)}
+                    </div>
+                    <label className="vb-field">
+                      <span>Your question ({message.length}/{CAPS.question})</span>
+                      <input className="vb-input" value={message} maxLength={CAPS.question} onChange={(e) => setMessage(e.target.value)} disabled={sending} data-testid="vb-my-question"
+                        onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void send(); } }} />
+                    </label>
+                    <div className="vb-step-actions">
+                      <button type="button" className="hb-btn is-primary vb-primary" disabled={!message.trim() || sending} onClick={() => void send()} data-testid="vb-my-ask">{sending ? "Waiting for the buddy…" : "Ask"}</button>
+                      {turnNote?.retry && <button type="button" className="hb-btn" disabled={sending} onClick={() => void send(true)} data-testid="vb-my-retry">Try again</button>}
+                    </div>
+                  </>
+                )}
+                {/* the help path stops the chat calmly: its own card, no "try again" */}
+                {turnNote && !stopped && <TurnNoteView note={turnNote} testId="vb-my-turn-note" />}
+              </StepCard>
+              {stopped && turnNote && (
+                <StepCard kicker="Let's pause" title="Talk to someone you trust" testId="vb-my-help">
+                  <TurnNoteView note={{ ...turnNote, tone: "info" }} testId="vb-my-turn-note" />
+                  <p className="hb-hint" data-testid="vb-my-stopped">The chat has stopped here.</p>
+                </StepCard>
               )}
-              {turnNote && <TurnNoteView note={turnNote} testId="vb-my-turn-note" />}
-              {stopped && <p className="hb-hint" data-testid="vb-my-stopped">The chat has stopped here.</p>}
-            </section>
+            </>
           )}
         </>
-      )}
-      {onAdvance && (
-        <div className="vb-continue-row">
-          <button type="button" className="hb-btn" onClick={onAdvance} data-testid="vb-my-continue">Continue the preview →</button>
-          <span className="hb-hint">Moves on without completing this step.</span>
-        </div>
       )}
     </BuddyFrame>
   );
@@ -494,6 +620,9 @@ const BOARDS: Record<BuddyBoardId, (p: BoardProps) => JSX.Element> = {
   "check-mine": CheckMyBuddy,
   "fake-citation": MissingSource,
   "my-checklist": MyWarningList,
+  "rule-card": WriteTheRules,
+  "wait-or-go": WaitOrGo,
+  "two-scenarios": TestMyRules,
 };
 
 export const BuddyStage = forwardRef<MazeStageRef, BuddyStageProps>(function BuddyStage(

@@ -4043,6 +4043,65 @@
     ]
   },
   {
+    "id": "voice-l6-rules",
+    "tasks": [
+      {
+        "id": "paper-tutor",
+        "conceptIds": [
+          "system-prompt"
+        ]
+      },
+      {
+        "id": "look-closely",
+        "conceptIds": [
+          "system-prompt"
+        ]
+      },
+      {
+        "id": "rule-card",
+        "conceptIds": [
+          "system-prompt"
+        ]
+      },
+      {
+        "id": "crew-check",
+        "conceptIds": [
+          "system-prompt"
+        ]
+      },
+      {
+        "id": "make-sense",
+        "conceptIds": [
+          "system-prompt"
+        ]
+      },
+      {
+        "id": "wait-or-go",
+        "conceptIds": [
+          "system-prompt"
+        ]
+      },
+      {
+        "id": "two-scenarios",
+        "conceptIds": [
+          "system-prompt"
+        ]
+      },
+      {
+        "id": "big-check",
+        "conceptIds": [
+          "system-prompt"
+        ]
+      },
+      {
+        "id": "what-we-learned",
+        "conceptIds": [
+          "system-prompt"
+        ]
+      }
+    ]
+  },
+  {
     "id": "world-cup-penalties",
     "tasks": [
       {
