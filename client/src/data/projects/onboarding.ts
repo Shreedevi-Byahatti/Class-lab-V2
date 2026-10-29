@@ -32,6 +32,8 @@ import { VOICE_L3_SLIDES, VOICE_L3_CONCEPT_CHIPS } from "./voice-l3-context-slid
 import { VOICE_L4_SLIDES, VOICE_L4_CONCEPT_CHIPS } from "./voice-l4-check-slides";
 import { VOICE_L5_SLIDES, VOICE_L5_CONCEPT_CHIPS } from "./voice-l5-sounds-right-slides";
 import { VOICE_L6_SLIDES, VOICE_L6_CONCEPT_CHIPS } from "./voice-l6-rules-slides";
+import { VOICE_L7_SLIDES, VOICE_L7_CONCEPT_CHIPS } from "./voice-l7-break-repair-slides";
+import { VOICE_L8_SLIDES, VOICE_L8_CONCEPT_CHIPS } from "./voice-l8-learner-slides";
 import { CANDY_SLIDES, CANDY_CONCEPT_CHIPS } from "./candy-shop-combos-slides";
 import { WORLDCUP_SLIDES, WORLDCUP_CONCEPT_CHIPS } from "./world-cup-penalties-slides";
 import { ARCHERY_SLIDES, ARCHERY_CHIPS } from "./archery-slides";
@@ -310,6 +312,24 @@ const VOICE_L6: Onboarding = {
   ctaLabel: "Find out 🔍",
 };
 
+// Module 8 L7 and L8 (batch 8.6): developer-only simulation previews.
+const VOICE_L7: Onboarding = {
+  slides: VOICE_L7_SLIDES,
+  chips: VOICE_L7_CONCEPT_CHIPS,
+  titleEmoji: "🔧",
+  kicker: "Test it hard, repair one thing, test again",
+  storyLabel: "Break and Repair",
+  ctaLabel: "Find out 🔍",
+};
+const VOICE_L8: Onboarding = {
+  slides: VOICE_L8_SLIDES,
+  chips: VOICE_L8_CONCEPT_CHIPS,
+  titleEmoji: "🎓",
+  kicker: "Your own test, as a new learner: a self-review",
+  storyLabel: "The Learner Test",
+  ctaLabel: "Find out 🔍",
+};
+
 const BLIP_L1: Onboarding = {
   slides: BLIP_L1_SLIDES,
   chips: BLIP_L1_CONCEPT_CHIPS,
@@ -474,6 +494,8 @@ export function getOnboarding(projectId: string): Onboarding | null {
   if (projectId === "voice-l4-check") return VOICE_L4;
   if (projectId === "voice-l5-sounds-right") return VOICE_L5;
   if (projectId === "voice-l6-rules") return VOICE_L6;
+  if (projectId === "voice-l7-break-repair") return VOICE_L7;
+  if (projectId === "voice-l8-learner") return VOICE_L8;
   if (projectId === "blip-l2-feed-it") return BLIP_L2;
   if (projectId === "blip-l3-train-test") return BLIP_L3;
   if (projectId === "blip-l4-new-eyes") return BLIP_L4;

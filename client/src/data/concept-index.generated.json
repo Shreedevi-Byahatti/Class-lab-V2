@@ -4102,6 +4102,124 @@
     ]
   },
   {
+    "id": "voice-l7-break-repair",
+    "tasks": [
+      {
+        "id": "paper-challenges",
+        "conceptIds": [
+          "testing-basics"
+        ]
+      },
+      {
+        "id": "look-closely",
+        "conceptIds": [
+          "testing-basics"
+        ]
+      },
+      {
+        "id": "stress-test",
+        "conceptIds": [
+          "testing-basics"
+        ]
+      },
+      {
+        "id": "crew-check",
+        "conceptIds": [
+          "testing-basics"
+        ]
+      },
+      {
+        "id": "no-wait-card",
+        "conceptIds": [
+          "testing-basics"
+        ]
+      },
+      {
+        "id": "make-sense",
+        "conceptIds": [
+          "testing-basics"
+        ]
+      },
+      {
+        "id": "repair-release",
+        "conceptIds": [
+          "testing-basics"
+        ]
+      },
+      {
+        "id": "big-check",
+        "conceptIds": [
+          "testing-basics"
+        ]
+      },
+      {
+        "id": "what-we-learned",
+        "conceptIds": [
+          "testing-basics"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "voice-l8-learner",
+    "tasks": [
+      {
+        "id": "look-closely",
+        "conceptIds": [
+          "version-control-intuition"
+        ]
+      },
+      {
+        "id": "paper-plan",
+        "conceptIds": [
+          "version-control-intuition"
+        ]
+      },
+      {
+        "id": "learner-test",
+        "conceptIds": [
+          "version-control-intuition"
+        ]
+      },
+      {
+        "id": "crew-check",
+        "conceptIds": [
+          "version-control-intuition"
+        ]
+      },
+      {
+        "id": "make-sense",
+        "conceptIds": [
+          "version-control-intuition"
+        ]
+      },
+      {
+        "id": "version-mixup",
+        "conceptIds": [
+          "version-control-intuition"
+        ]
+      },
+      {
+        "id": "final-buddy",
+        "conceptIds": [
+          "version-control-intuition"
+        ]
+      },
+      {
+        "id": "big-check",
+        "conceptIds": [
+          "version-control-intuition"
+        ]
+      },
+      {
+        "id": "what-we-learned",
+        "conceptIds": [
+          "version-control-intuition"
+        ]
+      }
+    ]
+  },
+  {
     "id": "world-cup-penalties",
     "tasks": [
       {

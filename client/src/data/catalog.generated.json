@@ -1450,6 +1450,38 @@
       "memberships": []
     },
     {
+      "id": "voice-l7-break-repair",
+      "title": "Lesson 7 · Break and Repair",
+      "subtitle": "Before anyone uses the buddy, the crew tests it with hard requests. Stress-test your buddy, fix a missing rule, and test again with a request it has never seen.",
+      "ageBand": "3-5",
+      "estimatedMinutes": 42,
+      "thumbnail": "/tiny/voice/voice-l7-stress.jpg",
+      "stage": "trainer",
+      "sidebarMode": "stepFocus",
+      "status": "draft",
+      "taskCount": 9,
+      "concepts": [
+        "testing-basics"
+      ],
+      "memberships": []
+    },
+    {
+      "id": "voice-l8-learner",
+      "title": "Lesson 8 · The Learner Test",
+      "subtitle": "The buddy is almost ready. Test it the way a new learner would, fix a version mix-up, and choose your final buddy from what your own test showed.",
+      "ageBand": "3-5",
+      "estimatedMinutes": 42,
+      "thumbnail": "/tiny/voice/voice-l8-hat.jpg",
+      "stage": "trainer",
+      "sidebarMode": "stepFocus",
+      "status": "draft",
+      "taskCount": 9,
+      "concepts": [
+        "version-control-intuition"
+      ],
+      "memberships": []
+    },
+    {
       "id": "linear-plans-g8",
       "title": "Two Plans, One Choice",
       "subtitle": "Read a linear relationship four ways: story, table, graph and equation, then use it to choose.",
@@ -2839,6 +2871,11 @@
     },
     "variables-count": {
       "title": "Variables",
+      "category": "engineering",
+      "level": "basic"
+    },
+    "version-control-intuition": {
+      "title": "Version Control",
       "category": "engineering",
       "level": "basic"
     },

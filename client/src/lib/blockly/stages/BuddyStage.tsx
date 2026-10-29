@@ -35,6 +35,8 @@ import { ClaimCheckBoard } from "./BuddyClaimCheck";
 import type { ClaimCheckConfig } from "@/lib/buddy/claimSims";
 import { MissingSource, MyWarningList } from "./BuddyBoardsL5";
 import { TestMyRules, WaitOrGo, WriteTheRules } from "./BuddyBoardsL6";
+import { NoWaitCard, RepairRelease, StressTest } from "./BuddyBoardsL7";
+import { FinalBuddy, LearnerTest, VersionMixup } from "./BuddyBoardsL8";
 
 const NOOP = {} as StageHandlers;
 
@@ -623,6 +625,12 @@ const BOARDS: Record<BuddyBoardId, (p: BoardProps) => JSX.Element> = {
   "rule-card": WriteTheRules,
   "wait-or-go": WaitOrGo,
   "two-scenarios": TestMyRules,
+  "stress-test": StressTest,
+  "no-wait-card": NoWaitCard,
+  "repair-release": RepairRelease,
+  "learner-test": LearnerTest,
+  "version-mixup": VersionMixup,
+  "final-buddy": FinalBuddy,
 };
 
 export const BuddyStage = forwardRef<MazeStageRef, BuddyStageProps>(function BuddyStage(
