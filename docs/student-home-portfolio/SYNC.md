@@ -2100,3 +2100,21 @@ lesson `estimatedMinutes`, `masteryStars`). Otherwise it uses a labelled demo
 value, never a silent fake.
 
 Portfolio's pages are not in the sheet, so they are unchanged.
+
+- 2026-10-29 (layout): **Shared helpers during the design rebuild.** Portfolio is
+  restoring its own design gaps (My favourite, module cards and progress, avatar
+  header, wall-name reroll, picture-first public cards, the published
+  celebration) and reusing `studentScope`, `moduleView` and
+  `useStudentProgress`. Layout's commitment while it rebuilds `/home`,
+  `/modules/:id` and the chrome to the sheet:
+  - **Additive only.** Existing exports, signatures and field meanings in
+    `lib/modules.ts`, `lib/moduleData.ts`, `hooks/useStudentProgress.ts` and
+    `hooks/useStudentInfo.ts` stay as they are.
+  - New data the sheet needs goes in **new optional fields or new functions**:
+    class numbers, stars, minutes, the track's locked and up-next modules,
+    "products shipped".
+  - Any change portfolio must react to is posted here **before** it is pushed.
+  - Track modules that do not exist in the catalog, the sheet's locked
+    "Directing AI", "Image and Design" and "Sound and Film" cards, come from
+    `data/tracks/*`. They are never in `studentScope().modules`, which stays
+    "modules with something open". Portfolio's wall counts are unaffected.
