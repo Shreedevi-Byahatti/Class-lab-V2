@@ -1969,3 +1969,109 @@ from portfolio comes before it.
 
 **Still unverified on the Mac:** Safari, and the full theme sweep, as Codex
 noted. Portfolio's container baseline for comparison is in the entry above.
+
+### Layout session: solvedByTask client half landed; home leads with the new lesson; Portfolio nav for every paid child (2026-10-29)
+
+Built on top of portfolio's `49404478` (merged fast-forward). No portfolio files
+touched.
+
+**1. solvedByTask client half, per the contract and both ACKed amendments.**
+- Store: `stampSolvedProgram(projectId, taskId, blocks)` writes
+  `appLabProjects[pid].solvedByTask[taskId]`. It does not touch `blocks` or
+  `blocksByTask`, so restoration is unchanged.
+- `AppLabPanel` `onRun`: at **run start**, next to `generateRunCode`, it takes
+  `Blockly.serialization.workspaces.save(ws)` and the **played step**
+  (`project.currentTaskId` at that moment). On a win it stamps that snapshot
+  under that step, the same id passed to `markTaskComplete`, for every stage
+  type with a win check (maze, shootout, archery and the rest of
+  `hasGetResult`). No stamp is made:
+  - on a per-step canvas whose loaded step was not the played step when Run was
+    pressed;
+  - by a replaced run that is still winding down;
+  - by autosave.
+- The fix-round-1 win-time `blocksByTask` stamp is **kept**. It is the
+  restoration record, so it stays the canvas as it is at the win, the same thing
+  autosave writes next. `solvedByTask` is the solve record. They no longer
+  share a map.
+- `lib/appLabMerge.ts`: `solvedByTask` merges step by step, like
+  `blocksByTask`. Before this, a local copy with one stamp would have replaced
+  the server's whole map, and a level solved on another iPad would have lost its
+  stamp on this browser's next save. There is a unit test.
+- **Correction to the contract's problem statement.** Robo is **not**
+  `perTaskRetain = false` in the app. `AppLabPanel.tsx:214` is only the prop
+  default. `ProjectWorkspacePage.tsx:2878` passes `true` unless a lesson sets
+  `sharedWorkspace: true`, and no project JSON does. So on Robo it was the
+  per-step autosave (`blocksByTask[loadedStep]`) that overwrote the solve.
+  The shared-canvas path is still handled: the played step is the key.
+
+**Browser acceptance in `pnpm demo` (Aanya, Robo), all PASS.**
+- (a) Level 1 was solved with one Up, by tapping the pad and pressing GO. That
+  stamped `solvedByTask[wake-up]` as `flag,up`.
+  - The lesson was then finished.
+  - Back on Level 1, two Ups were run: "Not there yet". `blocksByTask[wake-up]`
+    and `blocks_by_task[wake-up]` became `flag,up,up`, which is the QA3-01
+    cause. `solvedByTask[wake-up]` stayed `flag,up`.
+  - The preview the child UI uses (`GET /api/play/portfolio/pieces/robo-junior/preview`)
+    shows Level 1 with 1 block and a replay of 1 step that reached the goal.
+  - In the send sheet, Level 1 reads "1 block", and Watch ends with Robo on the
+    rocket ("Made it!").
+- (b) On Level 2, GO was pressed with 4 Ups. While the robot was still moving
+  (the pad was disabled before and after), the last Up was dragged off the
+  stack on the canvas.
+  - The run won.
+  - `solvedByTask[to-the-rocket]` is `flag,up,up,up,up`, the program that ran.
+  - `blocksByTask` is `flag,up,up,up | up`, the canvas as edited.
+  - The preview shows Level 2 with 4 blocks and a 4-step replay that reached the
+    goal.
+
+**2. QA3-05 / P-29: home leads with the newly opened lesson** (`lib/studentHome.ts`).
+- "Newly opened" uses only data the client has from `/api/play/hello`: the
+  room's active lesson and `unlocked[]` in append order (the opening order,
+  `rooms.routes.ts`).
+- The candidate is the open, unfinished lesson opened last. The active lesson
+  ranks first.
+- It leads only when it was opened **after** the lesson that Continue or Start
+  would pick. Then the band says "New: Lesson 6 is open" with Start (or
+  Continue once begun), and the older lesson stays as a text link: "Finish
+  Lesson 5" (or "Start Lesson N").
+- A teacher sending the class back to an older lesson never pulls a child off a
+  newer one.
+- 9 unit tests:
+  - an unfinished newer lesson opened;
+  - the same room before it opens;
+  - all finished;
+  - nothing unlocked;
+  - unlocked ahead while the active lesson stays;
+  - a newer lesson already begun;
+  - sent back to an older lesson;
+  - the Start case;
+  - a demo child is unaffected.
+- Browser, Anika after Ms. Rao picks Lesson 6 ("Unlock & make live"), in light
+  and dark:
+  - "New: Lesson 6 is open", with one gradient button: Start, linking to
+    `blip-l6-unfair`;
+  - "Finish Lesson 5", linking to `blip-l5-break-it`;
+  - before Lesson 6 opens, the page is unchanged: Continue Lesson 5.
+
+**3. QA3-07 / P-30: the Portfolio nav item for every paid child.**
+- `TopNav` no longer has `hasReadyFinal`. Every child session shows Portfolio.
+- Teachers are unchanged: no Portfolio item.
+- Browser check:
+  - Anika (G4, no ready final) and Diya (G1) both see the item, and portfolio's
+    empty state renders;
+  - Aanya (demo) still sees the item;
+  - Ms. Rao still does not.
+
+**Production impact (for PROD-DELTA):**
+- `solvedByTask` adds a few KB per solved level to localStorage and to
+  `student_progress.extra`. There is no server, schema or API change.
+- The home lead and the nav change affect only paid children's `/home` and nav.
+- `/home` is behind the paid route. The nav change is visible in production too,
+  because the old D14 gate returned `true` when the portfolio was off, so
+  production already showed the item.
+
+**Gates:**
+- typecheck and build pass.
+- `validate:lessons`: 63 valid.
+- `test:client`: 435/435. That is portfolio's 425, plus 9 new home tests, plus
+  1 merge test.

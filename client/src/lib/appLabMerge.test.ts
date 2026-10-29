@@ -80,3 +80,18 @@ test("a stale local copy does not put an empty canvas over a level the server ha
   // Without the hint the old behaviour stands (local wins everywhere).
   assert.deepEqual(mergeAppLabProjects(local, server)[R]?.blocksByTask?.["climb-loop"], hat);
 });
+
+test("solvedByTask (the program that WON each step) merges step by step, like blocksByTask", () => {
+  const R = "robo-junior";
+  // Level 1 won on this iPad, the loop level won on another one and only the
+  // server has it. A whole-map overwrite would drop the loop level's stamp on
+  // this browser's next save.
+  const local: AppLabMap = { [R]: { blocks: "L", solvedByTask: { "wake-up": "up-x1" } } };
+  const server: AppLabMap = { [R]: { blocks: "S", solvedByTask: { "wake-up": "old-win", "climb-loop": "loop-win" } } };
+  const merged = mergeAppLabProjects(local, server);
+  assert.deepEqual(merged[R]?.solvedByTask, { "wake-up": "up-x1", "climb-loop": "loop-win" });
+  // A local entry with no stamps at all keeps the server's.
+  assert.deepEqual(mergeAppLabProjects({ [R]: { blocks: "L" } }, server)[R]?.solvedByTask, server[R].solvedByTask);
+  // No stamps on either side: the field stays absent.
+  assert.equal(mergeAppLabProjects({ [R]: { blocks: "L" } }, { [R]: { blocks: "S" } })[R]?.solvedByTask, undefined);
+});

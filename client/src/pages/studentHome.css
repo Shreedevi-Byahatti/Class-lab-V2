@@ -66,6 +66,15 @@
   font-size: var(--fs-meta); font-weight: 700; color: var(--text-muted); text-decoration: underline; text-underline-offset: 3px;
 }
 .sh-band .sh-all:hover { color: var(--text-strong); }
+/* P-29: the unfinished older lesson when a newer one leads the band ("Finish
+ * Lesson 5"). A text link like "See all lessons", one step stronger, never a
+ * second button: the band keeps one action. */
+.sh-band .sh-also {
+  display: inline-flex; align-items: center; min-height: 44px; margin-top: 4px;
+  font-size: var(--fs-meta); font-weight: 800; color: var(--text-strong); text-decoration: underline; text-underline-offset: 3px;
+}
+.sh-band .sh-also:hover { color: var(--text-muted); }
+.sh-band .sh-also + .sh-all { margin-top: -6px; }
 /* One-module home: the final-piece chip sits in the band, under the next line. */
 .sh-band .sh-band-final { justify-self: start; margin-top: 2px; position: relative; }
 .sh-band .sh-band-final::after { content: ""; position: absolute; inset: -10px -6px; }

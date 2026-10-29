@@ -41,6 +41,11 @@ const COPY = {
   pickUp: "Pick up where you left off",
   startHere: "Start here",
   doneForNow: "Done for now",
+  /** P-29: a lesson the teacher opened after the one in progress. */
+  newOpen: (n: number) => `New: Lesson ${n} is open`,
+  newPill: "New",
+  finish: (n: number) => `Finish Lesson ${n}`,
+  startOlder: (n: number) => `Start Lesson ${n}`,
   doneLine: "Done for now. Your teacher opens the next lesson.",
   empty: "Your teacher opens your first lesson in class.",
   checkAgain: "Check again",
@@ -111,7 +116,8 @@ export function StudentHomePage() {
   if (!session || session.type !== "paid" || !scope) return <Navigate to="/" replace />;
 
   const views = cards.map((c) => c.view);
-  const cta = homeCta(views);
+  // The room's opening order (P-29): its active lesson and unlocked[] from /hello.
+  const cta = homeCta(views, { active: session.projectId, unlocked: session.unlocked });
   const voice = scope.voice;
   const offline = infoStatus === "offline" || progress.status === "offline";
   const refreshAll = () => Promise.all([refreshInfo(), progress.refresh()]).then(() => undefined);
@@ -158,7 +164,7 @@ export function StudentHomePage() {
               <section aria-label="Your modules">
                 <div className={`sd-grid sh-grid${cards.length % 2 === 1 ? " odd" : ""}`}>
                   {cards.map((c) => (
-                    <ModuleCard key={c.moduleId} card={c} state={cardState(c.view, cta)} isOpen={scope.isOpen} />
+                    <ModuleCard key={c.moduleId} card={c} state={cardState(c.view, cta)} begun={ctaBegun(cta)} isOpen={scope.isOpen} />
                   ))}
                 </div>
               </section>
@@ -233,19 +239,22 @@ function FeaturedBand({
   const lesson = cta.lesson;
   const thumb = lesson?.thumbnail ?? v.lessons.find((l) => l.href && l.thumbnail)?.thumbnail ?? null;
   const active = cta.kind !== "replay";
+  const begun = ctaBegun(cta);
+  // P-29: a newer lesson the child has not begun yet reads as "New".
+  const fresh = cta.kind === "new" && !begun;
   const counts = v.counts;
   const countText = `${counts.done} of ${plural(counts.total, "lesson")}`;
   return (
     <section
-      className={`sd-band sh-band${cta.kind === "start" ? " is-next" : cta.kind === "replay" ? " is-next is-rest" : ""}`}
+      className={`sd-band sh-band${cta.kind === "replay" ? " is-next is-rest" : !begun ? " is-next" : ""}`}
       aria-label="Your module"
     >
       <div className="sd-band-art" style={thumb ? { backgroundImage: `url(${tileFor(thumb)})` } : undefined}>
         {/* No picture (every Grades 6-8 lesson today): the designed placeholder, QA3-02. */}
         {!thumb && <ArtTile fill size="lg" lessonN={lesson?.n ?? null} />}
         {active && pill && (
-          <Pill state={cta.kind === "continue" ? "inprogress" : "next"}>
-            {cta.kind === "continue" ? COPY.card.inprogress : COPY.card.next}
+          <Pill state={begun ? "inprogress" : "next"}>
+            {begun ? COPY.card.inprogress : fresh ? COPY.newPill : COPY.card.next}
           </Pill>
         )}
       </div>
@@ -270,7 +279,7 @@ function FeaturedBand({
         </div>
         {active && lesson ? (
           <p className="sd-next">
-            <b>{cta.kind === "continue" ? "Now:" : "Next:"}</b> Lesson {lesson.n} · {lesson.title}
+            <b>{begun ? "Now:" : fresh ? "New:" : "Next:"}</b> Lesson {lesson.n} · {lesson.title}
           </p>
         ) : (
           <p className="sd-next">{COPY.doneLine}</p>
@@ -279,7 +288,7 @@ function FeaturedBand({
       </div>
       <div className="sd-band-resume">
         <div className="sd-resume-k">
-          {cta.kind === "continue" ? COPY.pickUp : cta.kind === "start" ? COPY.startHere : COPY.doneForNow}
+          {cta.kind === "replay" ? COPY.doneForNow : fresh && lesson ? COPY.newOpen(lesson.n) : begun ? COPY.pickUp : COPY.startHere}
         </div>
         {lesson && (
           <div className="sd-resume-t">
@@ -288,6 +297,16 @@ function FeaturedBand({
         )}
         {voice !== "young" && lesson && active && <StepLine lesson={lesson} />}
         <BandAction cta={cta} />
+        {/* P-29: the older unfinished lesson stays one tap away, as a text link. */}
+        {cta.kind === "new" && cta.also.lesson.href && (
+          <Link
+            to={cta.also.lesson.href}
+            className="sh-also"
+            aria-label={`${cta.also.kind === "continue" ? COPY.finish(cta.also.lesson.n) : COPY.startOlder(cta.also.lesson.n)}, ${cta.also.lesson.title}`}
+          >
+            {cta.also.kind === "continue" ? COPY.finish(cta.also.lesson.n) : COPY.startOlder(cta.also.lesson.n)}
+          </Link>
+        )}
         {/* A quiet text link, never a second button: the band keeps one action. */}
         <Link to={`/modules/${card.moduleId}`} className="sh-all">
           {COPY.allLessons}
@@ -320,9 +339,14 @@ function BandAction({ cta }: { cta: HomeCta }) {
   }
   return (
     <Btn to={cta.lesson.href ?? `/modules/${cta.moduleId}`} variant="primary" size="lg" pulse>
-      {cta.kind === "continue" ? COPY.continue : COPY.start}
+      {ctaBegun(cta) ? COPY.continue : COPY.start}
     </Btn>
   );
+}
+
+/** The band's lesson is already started (Continue, not Start). */
+function ctaBegun(cta: HomeCta): boolean {
+  return cta.kind === "continue" || (cta.kind === "new" && cta.lesson.state === "inprogress");
 }
 
 /** One module. The card is the link; its footer button is a label inside it,
@@ -335,12 +359,23 @@ function BandAction({ cta }: { cta: HomeCta }) {
  *  card link, never inside it (no nested links). Its state is the capstone's
  *  open or locked state only: lib/portfolio exports no piece-state helper, and
  *  the chip never guesses one. */
-function ModuleCard({ card, state, isOpen }: { card: ModuleCardData; state: CardState; isOpen: (projectId: string) => boolean }) {
+function ModuleCard({
+  card,
+  state,
+  begun,
+  isOpen,
+}: {
+  card: ModuleCardData;
+  state: CardState;
+  /** The band's lesson is started: the "current" card says what the band says. */
+  begun: boolean;
+  isOpen: (projectId: string) => boolean;
+}) {
   const v = card.view;
   const kit = KIT_STATE[state];
   const action =
     state === "current"
-      ? v.lessons.some((l) => l.state === "inprogress" && l.href)
+      ? begun
         ? COPY.continue
         : COPY.start
       : state === "inprogress"

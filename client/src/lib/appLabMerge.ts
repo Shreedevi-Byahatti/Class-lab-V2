@@ -10,7 +10,11 @@
  * server's saved blocks, so a reload showed the bare 3-hat seed and Check
  * failed on a step the child had already built (Planner step 5, QA 2026-10-29).
  */
-type AppLabEntry = { blocks?: unknown; blocksByTask?: Record<string, unknown> } & Record<string, unknown>;
+type AppLabEntry = { blocks?: unknown; blocksByTask?: Record<string, unknown>; solvedByTask?: Record<string, unknown> } & Record<string, unknown>;
+
+/** The per-step maps: merged step by step, never one whole map over the other
+ *  (a level solved on another iPad must survive this browser's next save). */
+const PER_STEP = ["blocksByTask", "solvedByTask"] as const;
 export type AppLabMap = Record<string, AppLabEntry>;
 
 /** Steps the server has as completed and this browser's copy does not: there the
@@ -41,12 +45,15 @@ export function mergeAppLabProjects<T extends AppLabMap>(
     // field (e.g. no blocks yet) falls through to the server's.
     const definedMine = Object.fromEntries(Object.entries(mine).filter(([, v]) => v !== undefined));
     const merged: AppLabEntry = { ...theirs, ...definedMine };
-    if (theirs.blocksByTask || mine.blocksByTask) {
-      const byTask: Record<string, unknown> = { ...(theirs.blocksByTask ?? {}), ...(mine.blocksByTask ?? {}) };
+    for (const key of PER_STEP) {
+      const t = theirs[key];
+      const m = mine[key];
+      if (!t && !m) continue;
+      const byTask: Record<string, unknown> = { ...(t ?? {}), ...(m ?? {}) };
       for (const step of serverAhead) {
-        if (theirs.blocksByTask && step in theirs.blocksByTask) byTask[step] = theirs.blocksByTask[step];
+        if (t && step in t) byTask[step] = t[step];
       }
-      merged.blocksByTask = byTask;
+      merged[key] = byTask;
     }
     out[id] = merged;
   }
