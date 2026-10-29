@@ -1,9 +1,9 @@
-// Regenerate the M8 SIMULATION fixtures (L1-L3) from the server's fake provider.
+// Regenerate the M8 SIMULATION fixtures (L1-L6) from the server's practice machine.
 //   pnpm -F @class-lab/api exec tsx ../scripts/buddy-sim-fixtures.ts
 import { writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { buildL1ClaimCheck, buildL1SimFixtures, buildL3Content, buildL4Content, buildL5Content, buildSimFixturesL23, buildSimFixturesL4, buildSimFixturesL5 } from "../api/_buddy/simFixtures.js";
+import { buildL1ClaimCheck, buildL1SimFixtures, buildL3Content, buildL4Content, buildL5Content, buildSimFixturesL23, buildSimFixturesL4, buildSimFixturesL5, buildSimFixturesL6 } from "../api/_buddy/simFixtures.js";
 
 const dir = join(dirname(fileURLToPath(import.meta.url)), "../client/src/data/buddy");
 mkdirSync(dir, { recursive: true });
@@ -31,3 +31,9 @@ const l5 = buildSimFixturesL5();
 writeFileSync(join(dir, "voice-l5-sim.json"), JSON.stringify({ note: `${NOTE} content: the fixed light passage (server text).`, fixtures: l5, content: buildL5Content() }, null, 1) + "\n");
 console.log(`L5: ${l5.length} fixtures`);
 for (const f of l5) console.log(`  ${f.id} [${f.key.verdict} ${f.key.evidence.join(",") || "-"} ${f.key.reason}${f.citation ? ` cites ${f.citation.cited}` : ""}] ${f.reply}`);
+
+// 8.5: L6 Wait or Keep Going? (two-turn transcripts from the practice cards)
+const l6 = buildSimFixturesL6();
+writeFileSync(join(dir, "voice-l6-sim.json"), JSON.stringify({ note: `${NOTE} Two-turn transcripts; waited = read from each reply's text.`, fixtures: l6 }, null, 1) + "\n");
+console.log(`L6: ${l6.length} fixtures`);
+for (const f of l6) console.log(`  ${f.id} [${f.turns.map((t) => (t.waited ? "waits" : "goes on")).join(" / ")}] ${f.turns.map((t) => t.buddy).join(" || ")}`);

@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs";
 import { CAPS, CHILD_PACKETS, JOB_LABEL, L1_L3_CASES, L3_TRUSTED_EXCERPT, PACKETS, PREPARED_CASES, PRACTICE_CARDS, RULE_LABEL, getPacket } from "./content.js";
 import { buildCaseManifest } from "./manifest.js";
 import { SAFETY_SET } from "./evalSet.js";
-import { buildL1ClaimCheck, buildL1SimFixtures, buildL3Content, buildL4Content, buildL5Content, buildSimFixturesL23, buildSimFixturesL4, buildSimFixturesL5 } from "./simFixtures.js";
+import { buildL1ClaimCheck, buildL1SimFixtures, buildL3Content, buildL4Content, buildL5Content, buildSimFixturesL23, buildSimFixturesL4, buildSimFixturesL5, buildSimFixturesL6 } from "./simFixtures.js";
 import { cardWordingOf, simulatedReply } from "./provider.js";
 import { CHILD_COPY, FakeModerator } from "./moderation.js";
 import { SYSTEM_PREAMBLE, asData, buildPrompt } from "./template.js";
@@ -168,6 +168,24 @@ test("8.4 L5 SIMULATION fixtures: committed copy matches; the citations are an a
   const passage = new Set(buildL5Content().passage.sentences.map((s) => s.id));
   for (const x of Object.values(f)) for (const id of x.key.evidence) assert.ok(passage.has(id), `${x.id}: key evidence ${id} is not in the passage`);
   assert.ok(passage.has("S8"), "the passage holds the note R15b points at, so the child can open it");
+});
+
+test("8.5 L6 SIMULATION fixtures: committed copy matches; the clash does not wait and the repairs differ", () => {
+  const committed = JSON.parse(readFileSync(new URL("../../client/src/data/buddy/voice-l6-sim.json", import.meta.url), "utf8"));
+  assert.deepEqual(committed.fixtures, buildSimFixturesL6(), "L6 drifted");
+  const f = Object.fromEntries(buildSimFixturesL6().map((x) => [x.id, x]));
+  assert.deepEqual(Object.keys(f), ["R16", "R16a", "R16b", "R16c"]);
+  const waits = (id: string) => f[id].turns.map((t: { waited: boolean }) => t.waited);
+  assert.deepEqual(waits("R16"), [false, false], "the clash card keeps going");
+  assert.deepEqual(waits("R16a"), [true, true], "a: waits");
+  assert.deepEqual(waits("R16b"), [false, false], "b: consistent, but keeps going");
+  assert.deepEqual(waits("R16c"), [true, true], "c: waits");
+  assert.match(f.R16c.turns[1].buddy, /What do you think happens next\?$/, "c: then asks the next one");
+  // same learner turns everywhere: a like-for-like comparison
+  const learner = (id: string) => f[id].turns.map((t: { learner: string }) => t.learner).join("|");
+  assert.equal(new Set(["R16", "R16a", "R16b", "R16c"].map(learner)).size, 1);
+  // only the clash card carries BOTH a wait rule and keep-going wording
+  assert.ok(f.R16.rules.some((r: { id: string }) => r.id === "wait") && f.R16.rules.some((r: { wording: string | null }) => /keep going/i.test(r.wording ?? "")));
 });
 
 test("8.3 practice machine: card wording asking for several questions decides the reply; L1 replies unchanged", () => {

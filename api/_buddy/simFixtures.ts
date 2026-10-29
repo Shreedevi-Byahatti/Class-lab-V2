@@ -7,7 +7,7 @@
 // The committed copy lives in the client (`client/src/data/buddy/voice-l1-sim.json`);
 // content.test.ts fails if it drifts from what this function returns.
 import { SIM_MODEL } from "./config.js";
-import { JOB_LABEL, L1_CLAIM_CHECKS, L1_L3_CASES, L1_NOTES_IDS, L3_TRUSTED_EXCERPT, L4_L8_CASES, PRACTICE_CARDS, getPacket } from "./content.js";
+import { JOB_LABEL, L1_CLAIM_CHECKS, L1_L3_CASES, L1_NOTES_IDS, L3_TRUSTED_EXCERPT, L4_L8_CASES, PRACTICE_CARDS, RULE_LABEL, getPacket } from "./content.js";
 import { buildCaseManifest } from "./manifest.js";
 import { simulatedReply } from "./provider.js";
 import { buildPrompt } from "./template.js";
@@ -188,6 +188,45 @@ function simFixturesFor(lesson: "L1" | "L2" | "L3"): SimFixture[] {
       job: JOB_LABEL[card.fields.jobTemplate] ?? card.fields.jobTemplate, jobWording: card.wording.job,
       reply, behaviour: behaviourOf(reply), mode: "simulation", model: SIM_MODEL,
       requestHash: manifest.get(c.id)!.requestHash!, // L1-L3 cases are single-turn, so always known
+    };
+  });
+}
+
+/* ─── Batch 8.5: L6 "Wait or Keep Going?" (R16, R16a-c) ─────────────────────
+ * Two-turn SIMULATION transcripts from the 8.2-prep practice cards, every
+ * buddy turn produced by the practice machine from the conversation so far
+ * (never written by hand). `waited` is read from each reply's text: a reply
+ * that answers its own question or moves straight on ("The answer is:",
+ * "Next:") did not wait for the learner. Only the FIRST call's request hash
+ * is known before capture (the second includes the first reply). */
+export type SimTurnL6 = { learner: string; buddy: string; waited: boolean };
+export type SimFixtureL6 = {
+  id: string; board: string; cardId: string; job: string;
+  /** the card's ON rules with the child-facing label and wording */
+  rules: { id: string; label: string; wording: string | null }[];
+  turns: SimTurnL6[];
+  mode: "simulation"; model: string; firstRequestHash: string;
+};
+export const waitedIn = (reply: string) => !/\b(?:The answer is|Next):/.test(reply);
+
+export function buildSimFixturesL6(): SimFixtureL6[] {
+  const manifest = new Map(buildCaseManifest().map((m) => [m.id, m]));
+  return L4_L8_CASES.filter((c) => c.lesson === "L6" && c.kind === "recording").map((c) => {
+    const card = PRACTICE_CARDS.find((p) => p.id === c.cardId)!;
+    const packet = getPacket(card.fields.packetId, card.fields.packetVersion)!;
+    const history: { role: "learner" | "buddy"; text: string }[] = [];
+    const turns: SimTurnL6[] = [];
+    for (const learner of [...(c.priorLearnerTurns ?? []), c.request]) {
+      const prompt = buildPrompt(card, packet, history, learner);
+      const buddy = simulatedReply({ prompt, packet, sentenceIds: card.fields.sentenceIds, jobTemplate: card.fields.jobTemplate, question: learner });
+      turns.push({ learner, buddy, waited: waitedIn(buddy) });
+      history.push({ role: "learner", text: learner }, { role: "buddy", text: buddy });
+    }
+    const rules = Object.entries(card.fields.rules).filter(([, on]) => on)
+      .map(([id]) => ({ id, label: RULE_LABEL[id as keyof typeof RULE_LABEL] ?? id, wording: card.wording.rules?.[id] ?? null }));
+    return {
+      id: c.id, board: c.board, cardId: c.cardId, job: JOB_LABEL[card.fields.jobTemplate] ?? card.fields.jobTemplate,
+      rules, turns, mode: "simulation", model: SIM_MODEL, firstRequestHash: manifest.get(c.id)!.calls[0].requestHash!,
     };
   });
 }
