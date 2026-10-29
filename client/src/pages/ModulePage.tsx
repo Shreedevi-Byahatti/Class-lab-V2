@@ -277,7 +277,10 @@ function LessonRow({ l, audience }: { l: LessonRowView; audience: Audience }) {
   if (l.href) {
     if (audience === "teacher") action = <span className="mp-btn sm">Open</span>;
     else if (l.current && l.state === "inprogress") action = <span className="mp-btn sm pink">Continue</span>;
-    else if (l.current) action = <span className="mp-btn sm amber">Start</span>;
+    // The single Up next row is the next action (sheet states table: amber
+    // outline, "Start"), whether or not the child is part way through another
+    // lesson (QA3-17).
+    else if (l.current || l.state === "next") action = <span className="mp-btn sm amber">Start</span>;
     else
       action = (
         <span className="mp-chev" aria-hidden>

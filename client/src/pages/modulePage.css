@@ -164,7 +164,9 @@ a.mp-row:hover { background: var(--sd-subtle-hover, color-mix(in srgb, var(--ctp
   box-shadow: 0 0 26px color-mix(in srgb, var(--snap-pink) 12%, transparent);
 }
 a.mp-row.is-current:hover { background: color-mix(in srgb, var(--snap-pink) var(--sd-tint-hover, 16%), transparent); }
-.mp-row.is-next.is-pick { border: 1.5px solid color-mix(in srgb, var(--ctp-yellow) 50%, transparent); }
+/* Up next: the single next item, amber outline (sheet states table, QA3-17). */
+.mp-row.is-next { border: 1.5px solid color-mix(in srgb, var(--ctp-yellow) 50%, transparent); }
+a.mp-row.is-next:hover { background: color-mix(in srgb, var(--ctp-yellow) var(--sd-tint-soft, 12%), transparent); }
 .mp-row.is-locked, .mp-row.is-coming {
   border-color: color-mix(in srgb, var(--ctp-text) 8%, transparent);
   background: color-mix(in srgb, var(--ctp-text) 3%, transparent);
