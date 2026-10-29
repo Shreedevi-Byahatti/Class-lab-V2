@@ -70,7 +70,9 @@ export function ReadOnlyBlocklyMirror({
       renderer: "zelos",
       trashcan: false,
       scrollbars: true,
-      zoom: { controls: false, wheel: false, startScale: 0.8 },
+      // first load fits the whole program (wide World Cup / Planner stacks were
+      // cut at the edge), never larger than 0.8 and never unreadably small
+      zoom: { controls: false, wheel: false, startScale: 0.8, maxScale: 0.8, minScale: 0.3 },
       move: { drag: true, wheel: true, scrollbars: true },
     });
     wsRef.current = ws;
@@ -104,6 +106,8 @@ export function ReadOnlyBlocklyMirror({
         ws.setScale(scale);
         ws.scroll(scrollX, scrollY);
       } else {
+        Blockly.svgResize(ws);
+        ws.zoomToFit();
         ws.scrollCenter();
         centeredRef.current = true;
       }

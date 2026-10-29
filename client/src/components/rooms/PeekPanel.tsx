@@ -15,9 +15,11 @@ import { extractAiImages } from "@/lib/studentArtifacts";
 import { ReadOnlyBlocklyMirror } from "./ReadOnlyBlocklyMirror";
 import { DoodlePeek } from "./DoodlePeek";
 import { HatchPeek } from "./HatchPeek";
+import { ChoicesView } from "./PeekChoices";
+import { gradeLabel } from "@/lib/grade";
 import { isDoodleProject } from "@/lib/doodleWorld";
 import {
-  CodeView, ChatView, NowBar, StepContent, answersForStep, fileLabel, filesForStep, hasBlockSurface, liveIsCarriedOver,
+  CodeView, ChatView, NowBar, StepContent, answersForStep, choiceFieldsOf, fileLabel, filesForStep, hasBlockSurface, liveIsCarriedOver,
   lookingAtOf, stepKind, stepSnapshot,
   type PeekTask,
 } from "./PeekWorkViews";
@@ -73,13 +75,17 @@ export function PeekPanel({
   studentId,
   projectId: roomProjectId,
   onClose,
+  inline = false,
 }: {
   roomId: string;
   studentId: string;
   /** The room's active lesson, so the steps show even before the child has
    *  opened it (then there is no saved progress to read the lesson from). */
   projectId?: string;
-  onClose: () => void;
+  onClose?: () => void;
+  /** Drawn in place (the room page's live box) instead of sliding over the
+   *  lesson: the same views, so the two never disagree. */
+  inline?: boolean;
 }) {
   const [data, setData] = useState<PeekData | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -153,6 +159,7 @@ export function PeekPanel({
         boardKind: (t.stageConfig as { mode?: string } | undefined)?.mode ?? t.stageConfig?.kind,
         language: typeof t.language === "string" ? t.language : undefined,
         form: (t.cta as { action?: string } | undefined)?.action === "character-sheet",
+        choiceFields: choiceFieldsOf(t),
         lookingAt: lookingAtOf(t),
       }])));
       setIsCodeLesson(lesson.sidebarMode === "codeLab");
@@ -231,16 +238,19 @@ export function PeekPanel({
   // Portalled to <body>: inside the lesson the step list (StepTracker, z 40)
   // tied with this panel and covered its right side. z-[90] sits above the
   // lesson's own layers and below its full-screen celebrations and quizzes.
-  return createPortal(
+  const panel = (
     <div
-      className="fixed inset-y-0 right-0 z-[90] flex flex-col"
-      style={{
-        width: "min(560px, 92vw)",
-        background: "var(--ctp-base)",
-        borderLeft: "1px solid var(--ctp-surface0)",
-        boxShadow: "-20px 0 60px rgba(0,0,0,0.5)",
-        animation: "peek-slide-in 220ms ease-out",
-      }}
+      className={inline ? "relative flex flex-col rounded-lg overflow-hidden" : "fixed inset-y-0 right-0 z-[90] flex flex-col"}
+      style={inline
+        ? { height: 640, background: "var(--ctp-base)", border: "1px solid var(--ctp-surface0)" }
+        : {
+          width: "min(560px, 92vw)",
+          background: "var(--ctp-base)",
+          borderLeft: "1px solid var(--ctp-surface0)",
+          boxShadow: "-20px 0 60px rgba(0,0,0,0.5)",
+          animation: "peek-slide-in 220ms ease-out",
+        }}
+      data-testid={inline ? "peek-inline" : "peek-panel"}
     >
       <style>{`
         @keyframes peek-slide-in {
@@ -263,9 +273,9 @@ export function PeekPanel({
               </div>
               <div className="text-[16px] font-extrabold truncate" style={{ color: "var(--ctp-text)" }}>
                 {data.student.name}
-                {data.student.grade && (
+                {data.student.grade != null && (
                   <span className="ml-2 text-[11px] font-normal" style={{ color: "var(--ctp-subtext0)" }}>
-                    Grade {data.student.grade}
+                    {gradeLabel(data.student.grade)}
                   </span>
                 )}
               </div>
@@ -280,14 +290,16 @@ export function PeekPanel({
             <div className="text-[13px]" style={{ color: "var(--ctp-overlay0)" }}>Loading…</div>
           )}
         </div>
-        <button
-          onClick={onClose}
-          className="w-8 h-8 rounded-full flex items-center justify-center shrink-0"
-          style={{ background: "var(--ctp-surface0)", color: "var(--ctp-subtext1)" }}
-          aria-label="Close"
-        >
-          ✕
-        </button>
+        {onClose && (
+          <button
+            onClick={onClose}
+            className="w-8 h-8 rounded-full flex items-center justify-center shrink-0"
+            style={{ background: "var(--ctp-surface0)", color: "var(--ctp-subtext1)" }}
+            aria-label="Close"
+          >
+            ✕
+          </button>
+        )}
       </div>
 
       {error ? (
@@ -416,7 +428,10 @@ export function PeekPanel({
                 </button>
               ))}
             </div>
-            {tab === "chat" ? (
+            {!data || taskOrder.length === 0 ? (
+              /* never "hasn't opened this lesson" while the row or lesson is still loading */
+              <div className="text-[12px] p-2" style={{ color: "var(--ctp-overlay0)" }}>Loading…</div>
+            ) : tab === "chat" ? (
               <ChatView messages={chat} />
             ) : isQuizStep ? (
               <QuizReview answers={quizForStep} />
@@ -478,7 +493,18 @@ export function PeekPanel({
                     : undefined}
               />
             )}
-            {aiImages.length > 0 && (
+            {/* What the child chose on this step (a form, a player / club pick),
+                and a quick check's answers on a step that is not a quiz step. */}
+            {tab === "work" && (selectedTask?.choiceFields?.length ?? 0) > 0 && (
+              <div className="mt-2">
+                <ChoicesView fields={selectedTask!.choiceFields!} sheet={(extra as { characterSheet?: Record<string, string> }).characterSheet} />
+              </div>
+            )}
+            {tab === "work" && !isQuizStep && quizForStep.length > 0 && (
+              <div className="mt-2"><QuizReview answers={quizForStep} /></div>
+            )}
+            {/* inline on the room page, which has its own larger AI gallery */}
+            {!inline && aiImages.length > 0 && (
               <div
                 className="mt-3 rounded-lg p-3 shrink-0"
                 style={{ background: "var(--ctp-mantle)", border: "1px solid var(--ctp-surface0)" }}
@@ -512,9 +538,9 @@ export function PeekPanel({
           </div>
         </div>
       )}
-    </div>,
-    document.body,
+    </div>
   );
+  return inline ? panel : createPortal(panel, document.body);
 }
 
 function labelForTask(titles: Record<string, string>, order: string[], id: string | null): string {

@@ -22,9 +22,40 @@ export type PeekTask = {
   language?: string;
   /** the step is a form the child fills in (character sheet: names, colours, picks) */
   form?: boolean;
+  /** the choices this step saves into the child's character sheet */
+  choiceFields?: ChoiceField[];
   /** The step's first teaching words: theory title/body or its first beat. */
   lookingAt?: { heading?: string; text?: string };
 };
+
+/** One saved choice: a character-sheet key and how to show its value. */
+export type ChoiceField = { key: string; label: string; kind: "text" | "colour" | "striker" | "keeper"; names?: Record<string, string> };
+
+/** Choices made by a lesson's picker interactions (components/concepts/LessonInteractions.tsx). */
+const INTERACTION_CHOICES: Record<string, ChoiceField[]> = {
+  "shootout-pick-player": [{ key: "strikerSheet", label: "Their striker", kind: "striker" }],
+  "shootout-build-club": [
+    { key: "keeperSheet", label: "Their keeper", kind: "keeper" },
+    { key: "stadiumBg", label: "Their stadium", kind: "text", names: { classic: "Day", night: "Night", sunset: "Sunset" } },
+  ],
+};
+
+/** The saved-choice fields a lesson step owns: a character-sheet form's fields,
+ *  or a picker interaction in its slides. */
+export function choiceFieldsOf(task: Record<string, unknown>): ChoiceField[] {
+  const out: ChoiceField[] = [];
+  const cta = task.cta as { action?: string; fields?: { key: string; label?: string; choices?: string[] }[] } | undefined;
+  if (cta?.action === "character-sheet") {
+    for (const f of cta.fields ?? []) {
+      const colour = (f.choices ?? []).some((c) => /^#[0-9a-f]{6}$/i.test(c)) || /colou?r/i.test(f.key);
+      out.push({ key: f.key, label: f.label ?? f.key, kind: colour ? "colour" : "text" });
+    }
+  }
+  const beats = ((task.theory as { beats?: { interaction?: string }[] } | undefined)?.beats ?? []);
+  const ids = [task.interaction, ...beats.map((b) => b.interaction)].filter((x): x is string => typeof x === "string");
+  for (const id of ids) out.push(...(INTERACTION_CHOICES[id] ?? []));
+  return out;
+}
 
 /** Stages where the child programs with blocks (lib/blockly/stages/registry.tsx). */
 const BLOCK_STAGES = new Set(["maze", "sink", "workshop", "shootout", "archery", "world", "sprite"]);

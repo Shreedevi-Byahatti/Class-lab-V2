@@ -202,6 +202,15 @@ test("blocks only show where the child can build blocks; code files only where t
   assert.deepEqual(filesForStep(["index.html", "style.css"], { id: "read", title: "" }, order), ["index.html", "style.css"], "project files belong everywhere");
 });
 
+test("a step that saves the child's choices names them (planner form, World Cup pickers, hero sheet)", async () => {
+  const { choiceFieldsOf } = await import("./PeekWorkViews.tsx");
+  const of = (lessonId: string, taskId: string) => choiceFieldsOf(lessonById[lessonId].tasks!.find((x) => x.id === taskId)!);
+  assert.deepEqual(of("planner-blocks", "design").map((f) => [f.key, f.kind]), [["planner_title", "text"], ["theme_color", "colour"], ["first_item", "text"]]);
+  assert.deepEqual(of("world-cup-penalties", "kickoff").map((f) => f.key), ["strikerSheet", "keeperSheet", "stadiumBg"]);
+  assert.ok(of("hero-comic-studio", lessonById["hero-comic-studio"].tasks![0].id).some((f) => f.key === "hero_name"));
+  assert.deepEqual(of("planner-blocks", "build-form"), [], "a block step saves no choices");
+});
+
 test("the Doodle bench never credits the child with Concy's work", async () => {
   const { doodleBench } = await import("./doodleBench.ts");
   const card = (id: string, source: string, drawnAs: string, cls: string | null = "circle") =>
