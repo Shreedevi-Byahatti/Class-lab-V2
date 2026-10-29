@@ -1,88 +1,84 @@
 /**
- * /home: the paid child's front door (SPEC §3.1, WP3; D11-D13).
+ * /home: the paid child's Projects page, built to the CodeAI Studio design
+ * sheet frame 01 (docs/student-home-portfolio/design-system/sheet-00.webp,
+ * sheet-text.txt:21-65, 186-221). Suneet, 2026-10-29: "match the design
+ * exactly, restore everything". That reverses the SPEC v2 removals (D10, D12,
+ * D13): the "classes" wording and class numbers, the full track grid with
+ * YOU ARE HERE / UP NEXT / LOCKED cards, the products-shipped counter, the
+ * filter chips and the lab-bench backdrop are back.
  *
- * What the child sees is decided by the ROOM, never by browsing: only modules
- * holding at least one lesson the teacher opened (studentScope, D12). The
- * grade decides only how the copy reads (voice: young / middle / older).
+ * Regions (sheet anatomy): header + counters + filter chips, featured band,
+ * track header, module grid. Every number is real data:
+ *   - the track, its module numbers, class ranges, Ships lines and placeholder
+ *     modules: data/tracks/*.json through lib/moduleSheet studentTrackView;
+ *   - lessons done, the band's lesson and step: lib/modules moduleView over
+ *     the modules the room opened (studentScope), with the room's opening
+ *     order for P-29 (lib/studentHome homeCta);
+ *   - products shipped: a module's capstone slot that is ready and done
+ *     (moduleData finalLessonOf).
  *
- * One featured band with the page's ONE gradient action (lib/studentHome.ts
- * homeCta), then, with two or more modules, a 2-up grid where the featured
- * module is the one "You are here". Counts are "d of t lessons" from
- * moduleCounts (via moduleView): never a percentage, never stars, minutes,
- * points, a quiz row or a motivational card (D13).
+ * P-29 (Suneet): when the teacher opened a lesson newer than the unfinished
+ * one, the band leads with it ("New: Lesson 6 is open") and keeps "Finish
+ * Lesson 5" one tap away in the pick-up block.
  *
- * Follows the child's theme: it is an .sd-root page, and the role tokens it
- * reads follow data-theme (styles/studio-tokens.css, WP1). Page-only styles
- * are in ./studentHome.css and read tokens only.
+ * Follows the child's theme (light, dark, vibe): an .sd-root page reading the
+ * role tokens in styles/studio-tokens.css. The sheet is dark-only; light and
+ * vibe keep the same layout through the tokens. Page styles: ./studentHome.css.
  *
  * Demo students and teachers never render this page: App.tsx routes them away.
  */
-import { useMemo, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { useStudentInfo } from "@/hooks/useStudentInfo";
 import { useStudentProgress } from "@/hooks/useStudentProgress";
 import { getCurriculum, getModule } from "@/lib/catalog";
-import { moduleView, pad2, studentScope, type LessonRowView, type ModuleView, type Voice } from "@/lib/modules";
-import { finalLessonOf, getModuleManifest } from "@/lib/moduleData";
-import { portfolioEnabled } from "@/lib/portfolio/enabled";
-import { cardState, homeCta, homeTotals, plural, type CardState, type HomeCta } from "@/lib/studentHome";
+import { moduleView, studentScope, type LessonRowView, type ModuleView } from "@/lib/modules";
+import { getModuleManifest, studentTrackViewFor } from "@/lib/moduleData";
+import { lessonClassNumber, type TrackCard } from "@/lib/moduleSheet";
+import {
+  bandNextLine,
+  homeCta,
+  homeSubline,
+  lessonRef,
+  shipsLine,
+  trackButton,
+  trackPill,
+  type HomeCta,
+  type TrackPill,
+} from "@/lib/studentHome";
 import { tileFor, tintOf } from "@/lib/lessonArt";
-import { trackOfModule } from "@/data/tracks";
-import { ArtTile, Bar, Btn, NumBadge, Pill, type State } from "@/components/modules/DashboardKit";
+import { ArtTile, Bar, Btn, LockIcon } from "@/components/modules/DashboardKit";
 import "./studioDashboard.css";
 import "./studentHome.css";
 
-/** Every word this page says to a child, by voice. One map (SPEC §3.1). */
+/** Every word this page says to a child that is not data. */
 const COPY = {
-  ready: "Ready for your next lesson?",
-  continue: "Continue",
-  start: "Start",
-  open: "Open",
+  product: "CodeAI Studio",
   pickUp: "Pick up where you left off",
   startHere: "Start here",
   doneForNow: "Done for now",
+  teacherNext: "Your teacher opens the next class.",
+  continueModule: "Continue module",
+  startModule: "Start module",
+  replay: "Replay",
   /** P-29: a lesson the teacher opened after the one in progress. */
   newOpen: (n: number) => `New: Lesson ${n} is open`,
-  newPill: "New",
   finish: (n: number) => `Finish Lesson ${n}`,
   startOlder: (n: number) => `Start Lesson ${n}`,
-  doneLine: "Done for now. Your teacher opens the next lesson.",
   empty: "Your teacher opens your first lesson in class.",
   checkAgain: "Check again",
-  allLessons: "See all lessons",
   offline: "Can't reach ClassLab right now. Showing what this iPad saved.",
   tryAgain: "Try again",
-  card: {
-    current: "You are here",
-    inprogress: "In progress",
-    next: "Up next",
-    waiting: "Done for now",
-    finished: "Finished",
-  } satisfies Record<CardState, string>,
+  inProgress: "In progress",
 };
 
-/** Card state → the DashboardKit pill/badge class family. */
-const KIT_STATE: Record<CardState, State> = {
-  current: "inprogress",
-  inprogress: "inprogress",
-  next: "next",
-  waiting: "todo",
-  finished: "done",
-};
-
-type ModuleCardData = {
-  moduleId: string;
-  /** 1-based position in the child's scope ("Module 01"). Never the programme number. */
-  position: number;
-  title: string;
-  /** Overlay Ships line, verbatim; null when missing or for the young voice. */
-  ships: string | null;
-  view: ModuleView;
-};
+type Filter = "all" | "progress";
 
 export function StudentHomePage() {
   const { session, status: infoStatus, refresh: refreshInfo } = useStudentInfo();
   const progress = useStudentProgress();
+  const [filter, setFilter] = useState<Filter>("all");
+  const [preview, setPreview] = useState<TrackCard | null>(null);
 
   const scope = useMemo(
     () =>
@@ -92,225 +88,267 @@ export function StudentHomePage() {
     [session],
   );
 
-  const cards = useMemo<ModuleCardData[]>(() => {
+  // One student view per module the room opened (the band's source).
+  const views = useMemo<ModuleView[]>(() => {
     if (!scope) return [];
-    const out: ModuleCardData[] = [];
+    const out: ModuleView[] = [];
     for (const id of scope.modules) {
       const manifest = getModuleManifest(id);
-      if (!manifest) continue;
-      const view = moduleView(manifest, { audience: "student", scope, progress: progress.of });
-      const overlay = trackOfModule(id)?.modules.find((m) => m.moduleId === id);
-      out.push({
-        moduleId: id,
-        position: out.length + 1,
-        title: getModule(id)?.title ?? manifest.title,
-        ships: scope.voice === "young" ? null : (overlay?.ships ?? null),
-        view,
-      });
+      if (manifest) out.push(moduleView(manifest, { audience: "student", scope, progress: progress.of }));
     }
     return out;
   }, [scope, progress.of]);
 
+  // The room's opening order (P-29): its active lesson and unlocked[] from /hello.
+  const cta = useMemo(
+    () => (session && views.length ? homeCta(views, { active: session.projectId, unlocked: session.unlocked }) : null),
+    [session, views],
+  );
+
+  // The whole track (frame 01's grid, counters, chips). The band's module is
+  // the grid's "You are here", so the two never disagree.
+  const track = useMemo(
+    () =>
+      scope
+        ? studentTrackViewFor(scope.curriculumId, scope, progress.of, {
+            currentModuleId: cta && cta.kind !== "replay" ? cta.moduleId : null,
+          })
+        : null,
+    [scope, progress.of, cta],
+  );
+
   // Paid children only. Teachers and demo children go back to "/" (App.tsx
   // sends each to their own front door), per the SPEC §2 route table.
-  if (!session || session.type !== "paid" || !scope) return <Navigate to="/" replace />;
+  if (!session || session.type !== "paid" || !scope || !track) return <Navigate to="/" replace />;
 
-  const views = cards.map((c) => c.view);
-  // The room's opening order (P-29): its active lesson and unlocked[] from /hello.
-  const cta = homeCta(views, { active: session.projectId, unlocked: session.unlocked });
-  const voice = scope.voice;
   const offline = infoStatus === "offline" || progress.status === "offline";
   const refreshAll = () => Promise.all([refreshInfo(), progress.refresh()]).then(() => undefined);
   const curriculum = scope.curriculumId ? getCurriculum(scope.curriculumId) : undefined;
-  // Curriculum tint for art with no picture (lib/lessonArt, shared with the module page).
-  const tint = tintOf(scope.curriculumId);
-  const featured = cta ? cards.find((c) => c.moduleId === cta.moduleId) : undefined;
-  const backdrop = featured ? trackOfModule(featured.moduleId)?.backdrop : undefined;
+  const trackTitle = track.track?.title ?? curriculum?.title ?? "ClassLab";
+  const gradeBand = track.track?.gradeBand ?? curriculum?.gradeBand ?? null;
+  const featuredView = cta ? views.find((v) => v.moduleId === cta.moduleId) : undefined;
+  const featuredCard = cta ? (track.modules.find((m) => m.moduleId === cta.moduleId) ?? null) : null;
+  const shown = filter === "progress" ? track.modules.filter((m) => m.inCatalog && m.started && !m.finished) : track.modules;
+  const nextCard = featuredCard
+    ? (track.modules.slice(track.modules.indexOf(featuredCard) + 1).find((m) => !m.finished && !m.shipped) ?? null)
+    : null;
 
   return (
-    <div className="sd-root sh-root" data-voice={voice} style={{ "--track-color": tint } as CSSProperties}>
-      {backdrop && <div className="sd-bg" style={{ backgroundImage: `url(${backdrop})` }} aria-hidden />}
-      <div className="sd-wrap">
-        <Header
-          firstName={session.firstName}
-          voice={voice}
-          curriculumTitle={curriculum?.title ?? null}
-          cards={cards}
-          waiting={cta !== null && cta.kind !== "replay"}
-        />
-
-        {offline && (
-          <div className="sh-offline" role="status">
-            <span>{COPY.offline}</span>
-            <Btn size="sm" onClick={() => void refreshAll()}>
-              {COPY.tryAgain}
-            </Btn>
-          </div>
-        )}
-
-        {cards.length === 0 || !cta || !featured ? (
-          <section className="sd-panel sh-empty" aria-label="Your lessons">
-            <p>{COPY.empty}</p>
-            <Btn variant="primary" size="lg" onClick={() => void refreshAll()}>
-              {COPY.checkAgain}
-            </Btn>
-          </section>
-        ) : (
-          <>
-            {/* With a grid, the featured card says "You are here"; the band
-             *  does not say it a second time (one accent per screen). */}
-            <FeaturedBand card={featured} cta={cta} voice={voice} pill={cards.length < 2} isOpen={scope.isOpen} />
-            {cards.length >= 2 && (
-              <section aria-label="Your modules">
-                <div className={`sd-grid sh-grid${cards.length % 2 === 1 ? " odd" : ""}`}>
-                  {cards.map((c) => (
-                    <ModuleCard key={c.moduleId} card={c} state={cardState(c.view, cta)} begun={ctaBegun(cta)} isOpen={scope.isOpen} />
-                  ))}
-                </div>
-              </section>
+    <div className="sd-root sh-root" data-voice={scope.voice} style={{ "--track-color": tintOf(scope.curriculumId) } as CSSProperties}>
+      <div className="sh-page">
+        {/* The sheet's lab bench (client/public/home-backdrop.webp), anchored
+         *  to the foot of the page behind the grid. Decorative. */}
+        <div className="sh-bd" aria-hidden />
+        <div className="sd-wrap sh-wrap">
+          <header className="sh-head">
+            <div className="sh-head-l">
+              <div className="sd-eyebrow sh-eyebrow">
+                {[COPY.product, gradeBand ? `Grades ${gradeBand}` : null, `${trackTitle} track`].filter(Boolean).join(" · ")}
+              </div>
+              {/* The waving hand is the page's one emoji, OS-native, outside the gradient text. */}
+              <h1 className="sh-greet">
+                <span className="sh-grad">{session.firstName ? `Hey, ${session.firstName}` : "Hey there"}</span>{" "}
+                <span aria-hidden>👋</span>
+              </h1>
+              {track.modules.length > 0 && (
+                <>
+                  <p className="sh-sub">
+                    {homeSubline({ modules: track.modules.length, classes: track.classes.total, products: track.products.total })}
+                  </p>
+                  <div className="sh-counters">
+                    <span>
+                      {track.classes.done} <span className="den">of {track.classes.total} classes</span>
+                    </span>
+                    <span className="sh-divider" aria-hidden />
+                    <span>
+                      {track.products.shipped} <span className="den">of {track.products.total} products shipped</span>
+                    </span>
+                  </div>
+                </>
+              )}
+            </div>
+            {track.modules.length > 0 && (
+              <div className="sh-chips" role="group" aria-label="Show modules">
+                <button type="button" className="sh-fchip" aria-pressed={filter === "all"} onClick={() => setFilter("all")}>
+                  {trackTitle} · {track.modules.length}
+                </button>
+                <button
+                  type="button"
+                  className="sh-fchip"
+                  aria-pressed={filter === "progress"}
+                  disabled={track.inProgress === 0}
+                  onClick={() => setFilter(filter === "progress" ? "all" : "progress")}
+                >
+                  <i className="sh-fchip-dot" aria-hidden />
+                  {COPY.inProgress} · {track.inProgress}
+                </button>
+              </div>
             )}
-          </>
-        )}
+          </header>
+
+          {offline && (
+            <div className="sh-offline" role="status">
+              <span>{COPY.offline}</span>
+              <Btn size="sm" onClick={() => void refreshAll()}>
+                {COPY.tryAgain}
+              </Btn>
+            </div>
+          )}
+
+          {!cta || !featuredView ? (
+            <section className="sd-panel sh-empty" aria-label="Your lessons">
+              <p>{COPY.empty}</p>
+              <Btn variant="primary" size="lg" onClick={() => void refreshAll()}>
+                {COPY.checkAgain}
+              </Btn>
+            </section>
+          ) : (
+            <FeaturedBand view={featuredView} card={featuredCard} cta={cta} trackTitle={trackTitle} next={nextCard} />
+          )}
+
+          {track.modules.length > 0 && (
+            <section aria-label={`${trackTitle} modules`}>
+              <div className="sd-track sh-track">
+                <span className="dot" aria-hidden />
+                <span className="label">{trackTitle}</span>
+                <span className="count">
+                  {track.modules.length} {track.modules.length === 1 ? "module" : "modules"} ·{" "}
+                  {track.classRange ? `classes ${track.classRange[0]}-${track.classRange[1]}` : `${track.classes.total} classes`}
+                </span>
+                <span className="rule" aria-hidden />
+              </div>
+              <div className={`sh-grid${shown.length % 2 === 1 ? " odd" : ""}`}>
+                {shown.map((c, i) => (
+                  <ModuleCard key={c.key} card={c} position={i + 1} onPreview={setPreview} />
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
       </div>
+      {preview && <PreviewDialog card={preview} onClose={() => setPreview(null)} />}
     </div>
   );
 }
 
-function Header({
-  firstName,
-  voice,
-  curriculumTitle,
-  cards,
-  waiting,
-}: {
-  firstName: string;
-  voice: Voice;
-  curriculumTitle: string | null;
-  cards: ModuleCardData[];
-  /** A lesson waits (Continue or Start), so "Ready for your next lesson?" is true. */
-  waiting: boolean;
-}) {
-  const totals = homeTotals(cards.map((c) => c.view));
+/** The state pill, drawn: dot, tick, ring or SVG lock, never an emoji. */
+function StatePill({ pill }: { pill: TrackPill }) {
   return (
-    <header className="sh-head">
-      <div className="sd-eyebrow">{curriculumTitle ? `ClassLab · ${curriculumTitle}` : "ClassLab"}</div>
-      {/* The waving hand is the one emoji on an .sd page (SPEC §3 rules), OS-native. */}
-      <h1 className="sd-greet">
-        {firstName ? `Hey, ${firstName}` : "Hey there"} <span aria-hidden>👋</span>
-      </h1>
-      {voice === "young" ? (
-        waiting && <p className="sd-sub sh-ready">{COPY.ready}</p>
-      ) : (
-        cards.length > 0 && (
-          <>
-            <p className="sd-sub">
-              {plural(cards.length, "module")} · {plural(totals.total, "lesson")}
-            </p>
-            <div className="sd-counters">
-              <span>
-                {totals.done} <span className="den">of {plural(totals.total, "lesson")}</span>
-              </span>
-              {/* "{s} of {k} on my wall" waits for the portfolio (E22). */}
-            </div>
-          </>
-        )
-      )}
-    </header>
+    <span className={`sh-pill ${pill.tone}`}>
+      {pill.mark === "dot" && <i className="sh-pill-dot" aria-hidden />}
+      {pill.mark === "ring" && <i className="sh-pill-ring" aria-hidden />}
+      {pill.mark === "tick" && <span aria-hidden>✓</span>}
+      {pill.mark === "lock" && <LockIcon />}
+      {pill.label}
+    </span>
   );
 }
 
-/** The featured module: art, the Ships line, one bar, and the page's only primary action. */
+function PlayIcon() {
+  return (
+    <svg className="sh-play" viewBox="0 0 10 12" aria-hidden>
+      <path d="M1 1.2v9.6c0 .5.5.8.9.5l7.4-4.8c.4-.3.4-.8 0-1.1L1.9.6C1.5.4 1 .7 1 1.2Z" fill="currentColor" />
+    </svg>
+  );
+}
+
+/** The featured module: art 300 · copy · resume column behind a hairline,
+ *  which owns the page's one primary action (sheet anatomy 2). */
 function FeaturedBand({
+  view,
   card,
   cta,
-  voice,
-  pill,
-  isOpen,
+  trackTitle,
+  next,
 }: {
-  card: ModuleCardData;
+  view: ModuleView;
+  card: TrackCard | null;
   cta: HomeCta;
-  voice: Voice;
-  /** No grid below (one module): the band carries the state pill, the way to
-   *  the module page and the final-piece chip itself (QA1-01). */
-  pill: boolean;
-  isOpen: (projectId: string) => boolean;
+  trackTitle: string;
+  next: TrackCard | null;
 }) {
-  const v = card.view;
   const lesson = cta.lesson;
-  const thumb = lesson?.thumbnail ?? v.lessons.find((l) => l.href && l.thumbnail)?.thumbnail ?? null;
   const active = cta.kind !== "replay";
   const begun = ctaBegun(cta);
   // P-29: a newer lesson the child has not begun yet reads as "New".
   const fresh = cta.kind === "new" && !begun;
-  const counts = v.counts;
-  const countText = `${counts.done} of ${plural(counts.total, "lesson")}`;
+  const counts = view.counts;
+  const title = getModule(view.moduleId)?.title ?? view.manifest.title;
+  const thumb = lesson?.thumbnail ?? view.lessons.find((l) => l.href && l.thumbnail)?.thumbnail ?? null;
+  const art = card?.art ?? thumb;
+  const ref = (l: LessonRowView) => lessonRef(l.n, lessonClassNumber(view.moduleId, l.n));
+  const countText = `${counts.done} of ${counts.total} classes`;
+  const pill: TrackPill | null = !active
+    ? card?.shipped
+      ? { label: "Shipped", tone: "done", mark: "tick" }
+      : null
+    : begun
+      ? { label: "In progress", tone: "progress", mark: "dot" }
+      : fresh
+        ? { label: "New", tone: "new", mark: null }
+        : { label: "Up next", tone: "next", mark: null };
+  const nextLine = bandNextLine(view.lessons, active && lesson ? lesson.n : null, next ? { n: next.n, title: next.title } : null);
+  const moduleStarted = view.lessons.some((l) => l.state === "done" || l.state === "inprogress");
   return (
-    <section
-      className={`sd-band sh-band${cta.kind === "replay" ? " is-next is-rest" : !begun ? " is-next" : ""}`}
-      aria-label="Your module"
-    >
-      <div className="sd-band-art" style={thumb ? { backgroundImage: `url(${tileFor(thumb)})` } : undefined}>
-        {/* No picture (every Grades 6-8 lesson today): the designed placeholder, QA3-02. */}
-        {!thumb && <ArtTile fill size="lg" lessonN={lesson?.n ?? null} />}
-        {active && pill && (
-          <Pill state={begun ? "inprogress" : "next"}>
-            {begun ? COPY.card.inprogress : fresh ? COPY.newPill : COPY.card.next}
-          </Pill>
-        )}
+    <section className={`sd-band sh-band${active ? "" : " is-rest"}`} aria-label="Your module">
+      <div className="sd-band-art sh-band-art">
+        {art ? <span className="sh-band-img" style={{ backgroundImage: `url(${tileFor(art)})` }} /> : <ArtTile fill size="lg" lessonN={lesson?.n ?? null} />}
+        {pill && <StatePill pill={pill} />}
       </div>
-      <div className="sd-band-body">
-        <div className="sd-eyebrow">Module {pad2(card.position)}</div>
-        {/* The title is the way to the module page (every lesson in it). */}
+      <div className="sd-band-body sh-band-body">
+        <div className="sd-eyebrow sh-eyebrow">
+          {[card?.n != null ? `Module ${card.n}` : null, trackTitle !== title ? trackTitle : null, card?.classesLabel ?? null]
+            .filter(Boolean)
+            .join(" · ") || trackTitle}
+        </div>
+        {/* The title is the way to the module page (every class in it). */}
         <h2>
-          <Link to={`/modules/${card.moduleId}`} className="sh-band-title">
-            {card.title}
+          <Link to={`/modules/${view.moduleId}`} className="sh-band-title">
+            {title}
           </Link>
         </h2>
-        {card.ships && (
-          <p className="sd-ships">
-            <b>Ships:</b> {card.ships}
+        {card?.ships && (
+          <p className="sd-ships sh-ships">
+            <b>Ships:</b> {shipsLine(card.ships, "band")}
           </p>
         )}
-        <div className="sd-progress-line">
-          <Bar pct={counts.total ? counts.done / counts.total : 0} green={v.finished} label={countText} valueText={countText} />
+        <div className="sh-progress">
+          <Bar pct={counts.total ? counts.done / counts.total : 0} green={view.finished} label={countText} valueText={countText} />
           <span>
-            {counts.done} <span className="den">of {plural(counts.total, "lesson")}</span>
+            {counts.done} <span className="den">of {counts.total} classes</span>
           </span>
         </div>
-        {active && lesson ? (
-          <p className="sd-next">
-            <b>{begun ? "Now:" : fresh ? "New:" : "Next:"}</b> Lesson {lesson.n} · {lesson.title}
-          </p>
-        ) : (
-          <p className="sd-next">{COPY.doneLine}</p>
-        )}
-        {pill && <FinalChip moduleId={card.moduleId} isOpen={isOpen} />}
+        {nextLine && <p className="sh-next">{nextLine}</p>}
       </div>
-      <div className="sd-band-resume">
-        <div className="sd-resume-k">
-          {cta.kind === "replay" ? COPY.doneForNow : fresh && lesson ? COPY.newOpen(lesson.n) : begun ? COPY.pickUp : COPY.startHere}
+      <div className="sd-band-resume sh-resume">
+        <div className="sh-resume-k">
+          {!active ? COPY.doneForNow : fresh && lesson ? COPY.newOpen(lesson.n) : begun ? COPY.pickUp : COPY.startHere}
         </div>
         {lesson && (
-          <div className="sd-resume-t">
-            Lesson {lesson.n} · {lesson.title}
+          <div className="sh-resume-t">
+            {ref(lesson)} · {lesson.title}
           </div>
         )}
-        {voice !== "young" && lesson && active && <StepLine lesson={lesson} />}
-        <BandAction cta={cta} />
+        {active && lesson ? <StepLine lesson={lesson} /> : <div className="sh-resume-s">{COPY.teacherNext}</div>}
+        {active ? (
+          <Btn to={cta.lesson?.href ?? `/modules/${cta.moduleId}`} variant="primary" pulse className="sh-cta">
+            <PlayIcon />
+            {moduleStarted ? COPY.continueModule : COPY.startModule}
+          </Btn>
+        ) : (
+          // Neutral, never the gradient: nothing new is waiting.
+          lesson?.href && (
+            <Btn to={lesson.href} className="sh-cta">
+              {COPY.replay} {ref(lesson)}
+            </Btn>
+          )
+        )}
         {/* P-29: the older unfinished lesson stays one tap away, as a text link. */}
         {cta.kind === "new" && cta.also.lesson.href && (
-          <Link
-            to={cta.also.lesson.href}
-            className="sh-also"
-            aria-label={`${cta.also.kind === "continue" ? COPY.finish(cta.also.lesson.n) : COPY.startOlder(cta.also.lesson.n)}, ${cta.also.lesson.title}`}
-          >
+          <Link to={cta.also.lesson.href} className="sh-also">
             {cta.also.kind === "continue" ? COPY.finish(cta.also.lesson.n) : COPY.startOlder(cta.also.lesson.n)}
           </Link>
         )}
-        {/* A quiet text link, never a second button: the band keeps one action. */}
-        <Link to={`/modules/${card.moduleId}`} className="sh-all">
-          {COPY.allLessons}
-        </Link>
       </div>
     </section>
   );
@@ -319,29 +357,12 @@ function FeaturedBand({
 function StepLine({ lesson }: { lesson: LessonRowView }) {
   if (lesson.step && lesson.taskCount) {
     return (
-      <div className="sd-resume-s">
+      <div className="sh-resume-s">
         Step {lesson.step} of {lesson.taskCount}
       </div>
     );
   }
-  return lesson.taskCount ? <div className="sd-resume-s">{plural(lesson.taskCount, "step")}</div> : null;
-}
-
-function BandAction({ cta }: { cta: HomeCta }) {
-  const lesson = cta.lesson;
-  if (cta.kind === "replay") {
-    // Neutral, never the gradient: nothing new is waiting.
-    return lesson?.href ? (
-      <Btn to={lesson.href} size="lg">
-        Replay Lesson {lesson.n}
-      </Btn>
-    ) : null;
-  }
-  return (
-    <Btn to={cta.lesson.href ?? `/modules/${cta.moduleId}`} variant="primary" size="lg" pulse>
-      {ctaBegun(cta) ? COPY.continue : COPY.start}
-    </Btn>
-  );
+  return lesson.taskCount ? <div className="sh-resume-s">{lesson.taskCount} {lesson.taskCount === 1 ? "step" : "steps"}</div> : null;
 }
 
 /** The band's lesson is already started (Continue, not Start). */
@@ -349,97 +370,104 @@ function ctaBegun(cta: HomeCta): boolean {
   return cta.kind === "continue" || (cta.kind === "new" && cta.lesson.state === "inprogress");
 }
 
-/** One module. The card is the link; its footer button is a label inside it,
- *  never a second primary action (the band owns that).
- *
- *  Final-piece chip (SPEC §2 links, §3.1): only with the portfolio on
- *  (portfolioEnabled(): `pnpm demo` today, off in production until PR-5/6) and
- *  only when the module's final is "ready" (a published slot lesson with a
- *  capstone marker). It links to the child's /portfolio, so it sits beside the
- *  card link, never inside it (no nested links). Its state is the capstone's
- *  open or locked state only: lib/portfolio exports no piece-state helper, and
- *  the chip never guesses one. */
-function ModuleCard({
-  card,
-  state,
-  begun,
-  isOpen,
-}: {
-  card: ModuleCardData;
-  state: CardState;
-  /** The band's lesson is started: the "current" card says what the band says. */
-  begun: boolean;
-  isOpen: (projectId: string) => boolean;
-}) {
-  const v = card.view;
-  const kit = KIT_STATE[state];
-  const action =
-    state === "current"
-      ? begun
-        ? COPY.continue
-        : COPY.start
-      : state === "inprogress"
-        ? COPY.continue
-        : state === "next"
-          ? COPY.start
-          : COPY.open;
-  const actionTone = state === "next" ? " amber" : state === "current" || state === "inprogress" ? "" : " purple";
-  const ready = readyFinal(card.moduleId);
-  return (
-    <div className="sh-cell">
-    <Link
-      to={`/modules/${card.moduleId}`}
-      className={`sd-card is-${state === "current" ? "current" : kit} sh-card-${state}${ready ? " has-final" : ""}`}
-      aria-label={`Module ${card.position}, ${card.title}, ${COPY.card[state]}, ${v.counts.done} of ${plural(v.counts.total, "lesson")}`}
-    >
-      <div className="sd-card-top">
-        <NumBadge n={pad2(card.position)} state={kit} current={state === "current"} />
-        <Pill state={kit}>{COPY.card[state]}</Pill>
+/** One track module (sheet ModuleCard). A catalog module is a link to its
+ *  page, with its button drawn inside as a label; a placeholder module has
+ *  no page, so its "Preview" is a real button that opens the preview. Locked
+ *  cards swap the whole footer for the unlock sentence. */
+function ModuleCard({ card, position, onPreview }: { card: TrackCard; position: number; onPreview: (c: TrackCard) => void }) {
+  const pill = trackPill(card);
+  const btn = trackButton(card);
+  const locked = card.state === "locked";
+  const number = card.numberLabel ?? String(position).padStart(2, "0");
+  const frac = `${card.lessons.done} of ${card.lessons.total} classes`;
+  const label = [`Module ${card.n ?? position}`, card.title, pill.label, locked ? card.unlockLabel : frac].filter(Boolean).join(", ");
+  const tone = card.state === "current" ? "current" : card.state === "up-next" ? "next" : locked ? "locked" : card.state === "shipped" || card.state === "done" ? "done" : "todo";
+  const body = (
+    <>
+      <div className="sh-card-top">
+        <span className={`sh-num${locked ? " locked" : ""}`} aria-hidden>
+          {number}
+        </span>
+        <StatePill pill={pill} />
+        <span className="sp" />
+        {card.classesLabel && <span className="sh-card-classes">{card.classesLabel}</span>}
       </div>
       <h3>{card.title}</h3>
       {card.ships && (
-        <p className="sd-ships">
-          <b>Ships:</b> {card.ships}
+        <p className="sh-card-ships">
+          <b>Ships:</b> {shipsLine(card.ships, "card")}
         </p>
       )}
-      <div className="sd-card-foot">
-        <Bar
-          pct={v.counts.total ? v.counts.done / v.counts.total : 0}
-          green={state === "finished"}
-          label={`${v.counts.done} of ${plural(v.counts.total, "lesson")}`}
-          valueText={`${v.counts.done} of ${plural(v.counts.total, "lesson")}`}
-        />
-        <span className="frac">
-          {v.counts.done}
-          <span className="den">/{v.counts.total}</span>
-        </span>
-        <span className={`sd-btn sm${actionTone}`}>{action}</span>
-      </div>
+      {locked ? (
+        card.unlockLabel && <div className="sh-unlock">{card.unlockLabel}</div>
+      ) : (
+        <div className="sh-card-foot">
+          <Bar
+            pct={card.lessons.total ? card.lessons.done / card.lessons.total : 0}
+            green={card.state === "shipped" || card.state === "done"}
+            label={frac}
+            valueText={frac}
+          />
+          <span className="frac">
+            {card.lessons.done}
+            <span className="den">/{card.lessons.total}</span>
+          </span>
+          {btn &&
+            (card.href ? (
+              <span className={`sh-btn ${btn.tone}`}>{btn.label}</span>
+            ) : (
+              <button type="button" className={`sh-btn ${btn.tone}`} onClick={() => onPreview(card)} aria-label={`${btn.label} ${card.title}`}>
+                {btn.label}
+              </button>
+            ))}
+        </div>
+      )}
+    </>
+  );
+  const cls = `sh-card is-${tone}`;
+  return card.href ? (
+    <Link to={card.href} className={cls} aria-label={label}>
+      {body}
     </Link>
-      {ready && <FinalChip moduleId={card.moduleId} isOpen={isOpen} className="sh-final" />}
+  ) : (
+    <div className={cls} role="group" aria-label={label}>
+      {body}
     </div>
   );
 }
 
-/** The module's final piece, only with the portfolio on and a "ready" final. */
-function readyFinal(moduleId: string) {
-  const final = portfolioEnabled() ? finalLessonOf(moduleId) : null;
-  return final?.status === "ready" ? final : null;
-}
-
-/** Final-piece chip: links to the child's /portfolio. Its state is the
- *  capstone's open or locked state only (see ModuleCard). */
-function FinalChip({ moduleId, isOpen, className }: { moduleId: string; isOpen: (projectId: string) => boolean; className?: string }) {
-  const ready = readyFinal(moduleId);
-  if (!ready) return null;
-  const open = isOpen(ready.projectId);
+/** "Preview" on a module that has no page yet (a track placeholder such as
+ *  Directing AI): what the track says about it, nothing invented. */
+function PreviewDialog({ card, onClose }: { card: TrackCard; onClose: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  // Open as a modal (focus trap, Esc closes). No close() in a cleanup: that
+  // fires "close" and would unmount it again under StrictMode's double effect;
+  // removing the element is enough.
+  useEffect(() => {
+    const d = ref.current;
+    if (d && !d.open) d.showModal?.();
+  }, []);
   return (
-    <Link
-      to={`/portfolio#${ready.projectId}`}
-      className={`sd-chip quiet${className ? ` ${className}` : " sh-band-final"}`}
-      aria-label={`Final piece, Lesson ${ready.n}, ${open ? "open" : "locked"}. Open my portfolio`}
+    <dialog
+      ref={ref}
+      className="sh-preview"
+      aria-labelledby="sh-preview-title"
+      onClose={onClose}
+      onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      {`Final piece: Lesson ${ready.n}${open ? "" : " · Locked"}`}
-    </Link>
+      <div className="sd-eyebrow sh-eyebrow">
+        {[card.n != null ? `Module ${card.n}` : null, card.classesLabel].filter(Boolean).join(" · ")}
+      </div>
+      <h2 id="sh-preview-title">{card.title}</h2>
+      {card.ships && (
+        <p className="sd-ships sh-ships">
+          <b>Ships:</b> {shipsLine(card.ships, "band")}
+        </p>
+      )}
+      {card.unlockAfter != null && <p className="sh-next">Unlocks after Module {card.unlockAfter}. Your teacher opens its first class.</p>}
+      <Btn onClick={onClose} className="sh-preview-close">
+        Close
+      </Btn>
+    </dialog>
   );
 }

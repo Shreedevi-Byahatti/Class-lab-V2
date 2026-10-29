@@ -1,8 +1,9 @@
 /**
  * The paid child's home (`/home`, SPEC §3.1, WP3): which module the featured
- * band shows, what its one primary action is, and the state each module card
- * says. Pure, so `node --import tsx --test` runs it headless: it reads only
- * the ModuleView rows that `lib/modules.ts` `moduleView()` already built.
+ * band shows, what its one primary action is, the state each module card
+ * says, and (below) how sheet frame 01 words its numbers. Pure, so
+ * `node --import tsx --test` runs it headless: it reads only the ModuleView
+ * rows that `lib/modules.ts` `moduleView()` already built.
  *
  * The band's primary CTA, in priority order (SPEC §3.1):
  *   1. the module holding the most recently touched in-progress OPEN lesson: Continue;
@@ -132,7 +133,11 @@ function baseCta(views: readonly ModuleView[]): BaseCta | Extract<HomeCta, { kin
   return { kind: "replay", moduleId: featured.moduleId, lesson };
 }
 
-/** One module card's state. `featured` is homeCta's module. */
+/** One scoped module's state, from its ModuleView alone. `featured` is homeCta's
+ *  module. Since the sheet rebuild (2026-10-29) /home's grid shows the whole
+ *  track and says lib/moduleSheet `TrackCard.state` (trackPill below), which
+ *  also covers modules the room has not opened; this stays for callers that
+ *  only have scoped views. */
 export function cardState(v: ModuleView, cta: HomeCta | null): CardState {
   if (v.finished) return "finished";
   if (cta && cta.moduleId === v.moduleId && cta.kind !== "replay") return "current";
@@ -148,3 +153,115 @@ export function homeTotals(views: readonly ModuleView[]): { done: number; total:
 
 /** "1 module", "2 modules". */
 export const plural = (n: number, one: string, many = `${one}s`): string => `${n} ${n === 1 ? one : many}`;
+
+// ── Sheet frame 01 copy (Suneet 2026-10-29: "match the design exactly") ──
+// Pure presentation helpers for StudentHomePage. The numbers come from
+// lib/moduleSheet `studentTrackView` (track overlay, catalog, progress); these
+// only say them the way the sheet does (sheet-text.txt:21-65).
+
+const COUNT_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+
+/** "four" (1-12 spelled out, the sheet's "Four modules ... four things"), else digits. */
+export function countWord(n: number, o: { capital?: boolean } = {}): string {
+  const w = Number.isInteger(n) && n >= 0 && n < COUNT_WORDS.length ? COUNT_WORDS[n] : String(n);
+  return o.capital ? w.charAt(0).toUpperCase() + w.slice(1) : w;
+}
+
+/** The header sub-line: "Four modules, 35 classes, four things you ship."
+ *  `modules` = every module in the track, `classes` = the track's class total,
+ *  `products` = products the track ships (one per module). null with no modules. */
+export function homeSubline(t: { modules: number; classes: number; products: number }): string | null {
+  if (t.modules <= 0) return null;
+  const parts = [
+    `${countWord(t.modules, { capital: true })} ${t.modules === 1 ? "module" : "modules"}`,
+    `${t.classes} ${t.classes === 1 ? "class" : "classes"}`,
+  ];
+  if (t.products > 0) parts.push(`${countWord(t.products)} ${t.products === 1 ? "thing" : "things"} you ship`);
+  return `${parts.join(", ")}.`;
+}
+
+/** Straight double quotes to curly pairs, the way the sheet sets them. */
+export function curlyQuotes(s: string): string {
+  let open = true;
+  return s.replace(/"/g, () => {
+    const q = open ? "“" : "”";
+    open = !open;
+    return q;
+  });
+}
+
+/** An overlay Ships line, set the way the sheet sets it in each place:
+ *  band = lower-case lead word (unless it is an acronym such as "AI") and a
+ *  full stop ("Ships: an AI trained ... report."); card = capital lead and no
+ *  closing full stop ("Ships: An AI trained ... report"). Words are verbatim. */
+export function shipsLine(ships: string, where: "band" | "card"): string {
+  let s = curlyQuotes(ships.trim());
+  if (!s) return s;
+  if (where === "band") {
+    const first = s.split(/\s/, 1)[0];
+    const acronym = first.length > 1 && first === first.toUpperCase();
+    if (!acronym) s = s.charAt(0).toLowerCase() + s.slice(1);
+    if (!/[.!?]$/.test(s)) s += ".";
+  } else {
+    s = s.charAt(0).toUpperCase() + s.slice(1);
+    s = s.replace(/\.$/, "");
+  }
+  return s;
+}
+
+/** The sheet's lesson reference: "Class 68" when the module has a class range,
+ *  else "Lesson 3". `classNumber` is moduleSheet `lessonClassNumber`. */
+export const lessonRef = (n: number, classNumber: number | null): string =>
+  classNumber != null ? `Class ${classNumber}` : `Lesson ${n}`;
+
+/** Module-card state pill (sheet STATUSPILL row). One state, said once. */
+export type TrackPill = {
+  label: string;
+  tone: "current" | "next" | "done" | "progress" | "todo" | "locked" | "new";
+  /** Leading glyph: dot ("● YOU ARE HERE"), tick ("✓ SHIPPED"), lock, ring ("○ NOT STARTED"). */
+  mark: "dot" | "tick" | "lock" | "ring" | null;
+};
+
+type PillInput = { state: "current" | "up-next" | "shipped" | "done" | "available" | "locked"; started: boolean };
+
+export function trackPill(c: PillInput): TrackPill {
+  switch (c.state) {
+    case "current": return { label: "You are here", tone: "current", mark: "dot" };
+    case "up-next": return { label: "Up next", tone: "next", mark: null };
+    case "shipped": return { label: "Shipped", tone: "done", mark: "tick" };
+    case "done": return { label: "Completed", tone: "done", mark: "tick" };
+    case "available":
+      return c.started
+        ? { label: "In progress", tone: "progress", mark: "dot" }
+        : { label: "Not started", tone: "todo", mark: "ring" };
+    case "locked": return { label: "Locked", tone: "locked", mark: "lock" };
+  }
+}
+
+/** Module-card button (sheet STATES table): current = primary gradient,
+ *  up next = amber outline ("Preview" / "Start"), shipped/done = neutral
+ *  "Open", available = purple outline, locked = none (the unlock sentence). */
+export type TrackButton = { label: string; tone: "primary" | "amber" | "purple" | "neutral" };
+
+export function trackButton(c: { state: PillInput["state"]; action: "continue" | "start" | "preview" | "open" | null }): TrackButton | null {
+  if (!c.action) return null;
+  const label = c.action === "continue" ? "Continue" : c.action === "start" ? "Start" : c.action === "preview" ? "Preview" : "Open";
+  const tone: TrackButton["tone"] =
+    c.state === "current" ? "primary" : c.state === "up-next" ? "amber" : c.state === "available" ? "purple" : "neutral";
+  return { label, tone };
+}
+
+/** The band's "Next: ..." line (sheet: "Next: making the data — the child
+ *  creates the training set"): the lesson after the one the band points at,
+ *  as "{title} — {concept}"; after the module's last lesson (or with no
+ *  lesson, "Done for now"), the next module in the track, "Module 8 · Directing AI". */
+export function bandNextLine(
+  lessons: readonly { n: number; title: string; concept: string }[],
+  currentN: number | null,
+  nextModule: { n: number | null; title: string } | null,
+): string | null {
+  const after = currentN == null ? undefined : lessons.find((l) => l.n === currentN + 1);
+  if (after) return `Next: ${after.concept && after.concept !== after.title ? `${after.title} — ${after.concept}` : after.title}`;
+  if (nextModule) return `Next: ${nextModule.n != null ? `Module ${nextModule.n} · ` : ""}${nextModule.title}`;
+  return null;
+}

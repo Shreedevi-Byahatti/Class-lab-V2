@@ -15,7 +15,21 @@ import howAiWorks from "../data/modules/how-ai-works.json";
 import teachTheMachine from "../data/modules/teach-the-machine.json";
 import { parseManifest, type ModuleManifest } from "../data/modules/schema.ts";
 import { moduleView, studentScope, type LessonProgress, type ModuleView } from "./modules.ts";
-import { cardState, homeCta, homeTotals, plural } from "./studentHome.ts";
+import {
+  bandNextLine,
+  cardState,
+  countWord,
+  curlyQuotes,
+  homeCta,
+  homeSubline,
+  homeTotals,
+  lessonRef,
+  plural,
+  shipsLine,
+  trackButton,
+  trackPill,
+} from "./studentHome.ts";
+import { studentTrackView, lessonClassNumber } from "./moduleSheet.ts";
 import { getLesson } from "./catalog.ts";
 
 const MANIFESTS: Record<string, ModuleManifest> = Object.fromEntries(
@@ -216,4 +230,74 @@ test("plural", () => {
   assert.equal(plural(1, "module"), "1 module");
   assert.equal(plural(2, "module"), "2 modules");
   assert.equal(plural(0, "lesson"), "0 lessons");
+});
+
+// ── Sheet frame 01 copy (Suneet 2026-10-29: "match the design exactly") ──
+
+test("sub-line says the track the way the sheet does: 'Four modules, 35 classes, four things you ship.'", () => {
+  assert.equal(homeSubline({ modules: 4, classes: 35, products: 4 }), "Four modules, 35 classes, four things you ship.");
+  assert.equal(homeSubline({ modules: 1, classes: 9, products: 1 }), "One module, 9 classes, one thing you ship.");
+  assert.equal(homeSubline({ modules: 2, classes: 19, products: 0 }), "Two modules, 19 classes.");
+  assert.equal(homeSubline({ modules: 0, classes: 0, products: 0 }), null);
+  assert.equal(countWord(13), "13");
+  assert.equal(countWord(3, { capital: true }), "Three");
+});
+
+test("Ships line: verbatim words, set like the sheet's band (lower lead, full stop) and card (capital, no full stop)", () => {
+  const overlay = 'An AI trained on their own drawings, plus a "where it gets confused" report.';
+  assert.equal(shipsLine(overlay, "band"), "an AI trained on their own drawings, plus a \u201Cwhere it gets confused\u201D report.");
+  assert.equal(shipsLine(overlay, "card"), "An AI trained on their own drawings, plus a \u201Cwhere it gets confused\u201D report");
+  // An acronym lead word keeps its capitals.
+  assert.equal(shipsLine("AI that sorts mail", "band"), "AI that sorts mail.");
+  assert.equal(curlyQuotes('a "b" c "d"'), "a \u201Cb\u201D c \u201Cd\u201D");
+});
+
+test("lesson reference: 'Class 70' inside a class range, 'Lesson 3' without one", () => {
+  assert.equal(lessonRef(5, lessonClassNumber("how-ai-works", 5)), "Class 70");
+  assert.equal(lessonRef(3, lessonClassNumber("coding-fundamentals", 3)), "Lesson 3");
+});
+
+test("band 'Next:' line: the following lesson, else the next track module", () => {
+  const lessons = [
+    { n: 5, title: "Break and Repair", concept: "Bad Data In, Bad Answers Out" },
+    { n: 6, title: "Who Is Missing?", concept: "Dataset Bias" },
+  ];
+  assert.equal(bandNextLine(lessons, 5, null), "Next: Who Is Missing? \u2014 Dataset Bias");
+  assert.equal(bandNextLine(lessons, 6, { n: 8, title: "Directing AI" }), "Next: Module 8 \u00B7 Directing AI");
+  assert.equal(bandNextLine(lessons, null, { n: null, title: "Later" }), "Next: Later");
+  assert.equal(bandNextLine(lessons, 6, null), null);
+});
+
+test("G4 mid How AI Works (Anika): the sheet's grid, YOU ARE HERE + Continue, UP NEXT + Preview, two LOCKED", () => {
+  const unlocked = [blip(1), blip(2), blip(3), blip(4), blip(5)];
+  const scope = studentScope({ grade: 4, activeProjectId: blip(5), unlocked });
+  const p: Fixture = { [blip(1)]: { done: true }, [blip(2)]: { done: true }, [blip(3)]: { done: true }, [blip(4)]: { done: true }, [blip(5)]: { steps: 4, touch: 9 } };
+  const of = (id: string): LessonProgress => {
+    const f = p[id];
+    const taskCount = getLesson(id)?.taskCount ?? 0;
+    if (!f) return { started: false, done: false, stepsDone: 0, taskCount, step: 1, lastTouch: 0 };
+    const stepsDone = f.done ? taskCount : (f.steps ?? 0);
+    return { started: true, done: !!f.done, stepsDone, taskCount, step: stepsDone + 1, lastTouch: f.touch ?? 1 };
+  };
+  const t = studentTrackView(scope.curriculumId, scope, of, { currentModuleId: "how-ai-works" });
+  const rows = t.modules.map((c) => [c.numberLabel, trackPill(c).label, trackButton(c)?.label ?? c.unlockLabel]);
+  assert.deepEqual(rows, [
+    ["07", "You are here", "Continue"],
+    ["08", "Up next", "Preview"],
+    ["09", "Locked", "Unlocks after Module 8"],
+    ["10", "Locked", "Unlocks after Module 9"],
+  ]);
+  assert.equal(trackButton(t.modules[0])?.tone, "primary");
+  assert.equal(trackButton(t.modules[1])?.tone, "amber");
+  assert.deepEqual(t.classes, { done: 4, total: 35 });
+  assert.deepEqual(t.products, { shipped: 0, total: 4 });
+  assert.equal(homeSubline({ modules: t.modules.length, classes: t.classes.total, products: t.products.total }), "Four modules, 35 classes, four things you ship.");
+});
+
+test("card pill and button for the other states (sheet STATES table)", () => {
+  assert.deepEqual(trackPill({ state: "shipped", started: true }), { label: "Shipped", tone: "done", mark: "tick" });
+  assert.deepEqual(trackButton({ state: "shipped", action: "open" }), { label: "Open", tone: "neutral" });
+  assert.deepEqual(trackPill({ state: "available", started: false }), { label: "Not started", tone: "todo", mark: "ring" });
+  assert.deepEqual(trackButton({ state: "available", action: "start" }), { label: "Start", tone: "purple" });
+  assert.equal(trackButton({ state: "locked", action: null }), null);
 });
