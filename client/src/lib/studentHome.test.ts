@@ -1,0 +1,132 @@
+/**
+ * lib/studentHome.ts (SPEC §3.1 band CTA and card states, WP3), on today's data.
+ *
+ *   pnpm -F @class-lab/api exec node --import tsx --test ../client/src/lib/studentHome.test.ts
+ *
+ * Builds real ModuleViews with lib/modules.ts moduleView over the static
+ * manifests, so a change to the row states is caught here too.
+ */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import agent from "../data/modules/build-an-ai-agent.json";
+import aiInside from "../data/modules/ai-inside-your-product.json";
+import codingFundamentals from "../data/modules/coding-fundamentals.json";
+import howAiWorks from "../data/modules/how-ai-works.json";
+import teachTheMachine from "../data/modules/teach-the-machine.json";
+import { parseManifest, type ModuleManifest } from "../data/modules/schema.ts";
+import { moduleView, studentScope, type LessonProgress, type ModuleView } from "./modules.ts";
+import { cardState, homeCta, homeTotals, plural } from "./studentHome.ts";
+import { getLesson } from "./catalog.ts";
+
+const MANIFESTS: Record<string, ModuleManifest> = Object.fromEntries(
+  [agent, aiInside, codingFundamentals, howAiWorks, teachTheMachine].map((j) => {
+    const m = parseManifest(j);
+    return [m.id, m];
+  }),
+);
+
+type Fixture = Record<string, { done?: boolean; steps?: number; touch?: number }>;
+
+/** What StudentHomePage computes: one student view per scoped module. */
+function homeViews(i: { grade: number | null; active: string | null; unlocked: string[]; p?: Fixture }): ModuleView[] {
+  const scope = studentScope({ grade: i.grade, activeProjectId: i.active, unlocked: i.unlocked });
+  const of = (id: string): LessonProgress => {
+    const f = i.p?.[id];
+    const taskCount = getLesson(id)?.taskCount ?? 0;
+    if (!f) return { started: false, done: false, stepsDone: 0, taskCount, step: 1, lastTouch: 0 };
+    const stepsDone = f.done ? taskCount : (f.steps ?? 0);
+    return { started: true, done: !!f.done, stepsDone, taskCount, step: Math.min(stepsDone + 1, taskCount), lastTouch: f.touch ?? 1 };
+  };
+  return scope.modules.map((id) => moduleView(MANIFESTS[id], { audience: "student", scope, progress: of }));
+}
+
+const blip = (n: number) =>
+  ["blip-l1-hatch", "blip-l2-feed-it", "blip-l3-train-test", "blip-l4-new-eyes", "blip-l5-break-it"][n - 1];
+
+test("G1, L1-L3 open, nothing started: one module, Start Lesson 1, card state current", () => {
+  const views = homeViews({ grade: 1, active: "tiny-l1-signal", unlocked: ["tiny-l1-signal", "tiny-l2-kitchen", "tiny-l3-loops"] });
+  assert.deepEqual(views.map((v) => v.moduleId), ["coding-fundamentals"]);
+  const cta = homeCta(views)!;
+  assert.equal(cta.kind, "start");
+  assert.equal(cta.lesson?.n, 1);
+  assert.equal(cta.lesson?.href, "/projects/tiny-l1-signal");
+  assert.equal(cardState(views[0], cta), "current");
+  assert.deepEqual(homeTotals(views), { done: 0, total: 9 });
+});
+
+test("G4, How AI Works L1-L5 open, L1-L3 done, L4 in progress: Continue Lesson 4 at its step", () => {
+  const views = homeViews({
+    grade: 4,
+    active: blip(4),
+    unlocked: [1, 2, 3, 4, 5].map(blip),
+    p: { [blip(1)]: { done: true, touch: 10 }, [blip(2)]: { done: true, touch: 20 }, [blip(3)]: { done: true, touch: 30 }, [blip(4)]: { steps: 3, touch: 40 } },
+  });
+  assert.deepEqual(views.map((v) => v.moduleId), ["how-ai-works"]);
+  const cta = homeCta(views)!;
+  assert.equal(cta.kind, "continue");
+  assert.equal(cta.lesson?.n, 4);
+  assert.equal(cta.lesson?.step, 4);
+  assert.deepEqual(homeTotals(views), { done: 3, total: 9 });
+});
+
+test("Continue beats Start across modules, and picks the most recently touched in-progress lesson", () => {
+  const views = homeViews({
+    grade: 7,
+    active: "agent-l1-full-command",
+    unlocked: ["agent-l1-full-command", "agent-l2-structure", "m8-l1-where-ai-helps"],
+    p: { "agent-l1-full-command": { steps: 2, touch: 5 }, "m8-l1-where-ai-helps": { steps: 1, touch: 9 } },
+  });
+  assert.deepEqual(views.map((v) => v.moduleId), ["build-an-ai-agent", "ai-inside-your-product"]);
+  const cta = homeCta(views)!;
+  assert.equal(cta.kind, "continue");
+  assert.equal(cta.moduleId, "ai-inside-your-product", "newest touch wins, not scope order");
+  assert.equal(cardState(views[1], cta), "current");
+  assert.equal(cardState(views[0], cta), "inprogress", "the other started module is not 'You are here'");
+});
+
+test("Start goes to the first module in scope order with an unstarted open lesson", () => {
+  const views = homeViews({
+    grade: 7,
+    active: "agent-l1-full-command",
+    unlocked: ["agent-l1-full-command", "m8-l1-where-ai-helps"],
+    p: { "agent-l1-full-command": { done: true, touch: 5 } },
+  });
+  const cta = homeCta(views)!;
+  assert.equal(cta.kind, "start");
+  assert.equal(cta.moduleId, "ai-inside-your-product");
+  assert.equal(cardState(views[0], cta), "waiting", "agent: its one open lesson is done, more are locked");
+});
+
+test("every open lesson done: neutral Replay of the newest done lesson, no card is 'current'", () => {
+  const views = homeViews({
+    grade: 1,
+    active: "tiny-l2-kitchen",
+    unlocked: ["tiny-l1-signal", "tiny-l2-kitchen"],
+    p: { "tiny-l1-signal": { done: true, touch: 50 }, "tiny-l2-kitchen": { done: true, touch: 20 } },
+  });
+  const cta = homeCta(views)!;
+  assert.equal(cta.kind, "replay");
+  assert.equal(cta.lesson?.n, 1, "the newest touch, not the highest number");
+  assert.equal(cardState(views[0], cta), "waiting");
+});
+
+test("finished = every published lesson done; said as 'finished' even when featured", () => {
+  const ids = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => getLesson(howAiWorks.lessons[n - 1].projectId as string)!.id);
+  const views = homeViews({ grade: 4, active: ids[0], unlocked: ids, p: Object.fromEntries(ids.map((id, k) => [id, { done: true, touch: k + 1 }])) });
+  const cta = homeCta(views)!;
+  assert.equal(cta.kind, "replay");
+  assert.equal(cardState(views[0], cta), "finished");
+  assert.deepEqual(homeTotals(views), { done: 9, total: 9 });
+});
+
+test("nothing open: no modules, no CTA (the page shows the empty panel)", () => {
+  const views = homeViews({ grade: 4, active: null, unlocked: [] });
+  assert.deepEqual(views, []);
+  assert.equal(homeCta(views), null);
+});
+
+test("plural", () => {
+  assert.equal(plural(1, "module"), "1 module");
+  assert.equal(plural(2, "module"), "2 modules");
+  assert.equal(plural(0, "lesson"), "0 lessons");
+});

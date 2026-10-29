@@ -11,7 +11,7 @@ import { LevelPill } from "./profile/LevelPill";
 import { useStore } from "@/store";
 import { RoomAvatarStrip } from "@/components/rooms/RoomAvatarStrip";
 import { completedTaskIdSet, newConceptCount } from "@/lib/concepts";
-import { clearStudentSession, isStudentSession } from "@/lib/studentSession";
+import { clearStudentSession, getStudentInfo, isStudentSession } from "@/lib/studentSession";
 import { getRoomContext, leaveRoom } from "@/lib/roomContext";
 import { unreadWhatsNewCount, WHATS_NEW_ACKED_EVENT } from "@/lib/whatsNew";
 import { supabase } from "@/lib/supabase";
@@ -26,6 +26,7 @@ export function TopNav() {
   const newConcepts = useStore((s) => newConceptCount(completedTaskIdSet(s.projects)));
   const profileConcepts = useStore((s) => s.profile.concepts);
   const inWorkspace = !!projectId;
+  const paidStudent = isStudentSession() && getStudentInfo()?.type === "paid";
 
   // Unread What's New releases → nav badge (like the Concepts count). It's
   // localStorage-backed, so recompute on navigation and on the ack event that
@@ -130,9 +131,21 @@ export function TopNav() {
           {/* Teacher-only: Rooms holds both paid classes and demos behind a
            *  toggle. Students never see it. */}
           {!isStudentSession() && (
-            <NavLink to="/rooms" active={location.pathname === "/rooms"}>Rooms</NavLink>
+            <NavLink to="/rooms" active={location.pathname === "/rooms" || location.pathname.startsWith("/rooms/")}>Rooms</NavLink>
           )}
-          <NavLink to="/projects" active={location.pathname === "/projects"}>Projects</NavLink>
+          {/* A paid child's "Projects" is their /home (SPEC §2 nav), active on
+           *  /home, /projects (which redirects there) and a module page. Demo
+           *  children and teachers keep /projects. */}
+          {paidStudent ? (
+            <NavLink
+              to="/home"
+              active={location.pathname === "/home" || location.pathname === "/projects" || location.pathname.startsWith("/modules/")}
+            >
+              Projects
+            </NavLink>
+          ) : (
+            <NavLink to="/projects" active={location.pathname === "/projects"}>Projects</NavLink>
+          )}
           <NavLink to="/library" active={location.pathname === "/library"}>Library</NavLink>
           <NavLink to="/concepts" active={location.pathname === "/concepts"} badge={newConcepts}>
             Concepts
@@ -141,7 +154,14 @@ export function TopNav() {
           {!isStudentSession() && (
             <NavLink to="/whats-new" active={location.pathname === "/whats-new"} badge={whatsNewUnread}>What&apos;s New</NavLink>
           )}
-          <NavLink to="/portfolio" active={location.pathname === "/portfolio"}>Portfolio</NavLink>
+          {/* Portfolio is a CHILD page (SPEC §2, X1). Teachers' work lives in
+           *  the room tabs, so a teacher has no Portfolio item (D15). With the
+           *  portfolio off, every child keeps it (the list). TODO(portfolio):
+           *  once portfolioEnabled() exists, hide it for a paid child when no
+           *  module in scope has a ready final (D14). */}
+          {isStudentSession() && (
+            <NavLink to="/portfolio" active={location.pathname === "/portfolio"}>Portfolio</NavLink>
+          )}
         </div>
       )}
 

@@ -1,0 +1,50 @@
+/* studentHome.css: page-only rules for the paid child's home (/home,
+ * StudentHomePage.tsx, SPEC §3.1). Layout and primitives come from
+ * studioDashboard.css and DashboardKit (.sd-*); this file adds only what the
+ * child's home has and the teacher's Modules home does not.
+ *
+ * Reads ONLY role tokens (SPEC §9.5: --page-bg, --glass, --text-*, --pink,
+ * --tint-*, --border-*, --r-*, --fs-*) and the app palette (--ctp-*, --snap-*).
+ * No literal colour: the page follows the child's theme (light, dark, vibe)
+ * through styles/studio-tokens.css (WP1). Tokens WP1 adds that this checkout
+ * may not define yet carry a var() fallback. */
+
+/* Tap targets: at least 44 x 44 CSS px for every action on the page (SPEC §7). */
+.sh-root .sd-btn { min-height: 44px; }
+.sh-root .sd-card-foot .sd-btn { min-height: 36px; } /* a label inside the card link, not its own target */
+
+.sh-head .sh-ready { font-size: var(--fs-card-title); font-weight: 700; color: var(--text-body); }
+
+/* Offline: one line + a secondary "Try again"; the cached view stays below. */
+.sh-offline {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  margin-top: 16px; padding: 10px 14px;
+  border-radius: var(--r-row); border: 1px solid var(--border-next);
+  background: var(--tint-next); color: var(--text-strong);
+  font-size: var(--fs-meta); font-weight: 700;
+}
+
+/* Empty: one panel, one action ("Check again"); never a grid of locked cards. */
+.sh-empty { margin-top: 22px; display: grid; justify-items: start; gap: 14px; padding: 26px 28px; }
+.sh-empty p { margin: 0; font-size: var(--fs-card-title); font-weight: 800; color: var(--text-display); }
+
+/* Band art with no picture (every Grades 6-8 lesson): a curriculum-tinted
+ * block, never a flat grey. --sd-art-fallback is WP1's token. */
+.sh-band .sd-band-art.sh-art-block {
+  background-color: var(--sd-art-fallback, color-mix(in srgb, var(--track-color, var(--ctp-mauve)) 22%, var(--ctp-base)));
+  background-image: radial-gradient(120% 90% at 20% 15%, color-mix(in srgb, var(--track-color, var(--ctp-mauve)) 30%, transparent), transparent 70%);
+}
+/* "Done for now": nothing new waits, so the band carries no state colour. */
+.sd-band.sh-band.is-rest { border-color: var(--hairline); }
+
+/* Grid: an odd count lets the last card span both columns (sheet:221). */
+.sh-grid { margin-top: 22px; }
+.sh-grid.odd > :last-child { grid-column: 1 / -1; }
+@media (max-width: 760px) { .sh-grid.odd > :last-child { grid-column: auto; } }
+
+/* "Done for now" card: no state accent, like the band. */
+.sd-card.sh-card-waiting { border-color: var(--hairline); }
+.sd-card .sh-final { align-self: flex-start; }
+
+/* Young voice (Grades K-2): the band's text column breathes a little more. */
+.sh-root[data-voice="young"] .sd-band-body h2 { font-size: calc(var(--fs-module-title) + 2px); }

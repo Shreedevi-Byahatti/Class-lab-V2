@@ -9,6 +9,7 @@ import { OfflineBanner } from "./components/shared/OfflineBanner";
 // all 12 stages) and every other page split OUT of the initial bundle — a
 // landing/rooms visitor no longer downloads the editor. Pages are named exports,
 // so map them onto `default` for React.lazy.
+const StudentHomePage = lazy(() => lazyRetry(() => import("./pages/StudentHomePage").then((m) => ({ default: m.StudentHomePage }))));
 const LandingPage = lazy(() => lazyRetry(() => import("./pages/LandingPage").then((m) => ({ default: m.LandingPage }))));
 const ModulePage = lazy(() => lazyRetry(() => import("./pages/ModulePage").then((m) => ({ default: m.ModulePage }))));
 const ModulesHomePage = lazy(() => lazyRetry(() => import("./pages/ModulesHomePage").then((m) => ({ default: m.ModulesHomePage }))));
@@ -23,13 +24,20 @@ const AuthWelcomePage = lazy(() => lazyRetry(() => import("./pages/AuthWelcomePa
 const PlayPage = lazy(() => lazyRetry(() => import("./pages/PlayPage").then((m) => ({ default: m.PlayPage }))));
 const RoomDetailPage = lazy(() => lazyRetry(() => import("./pages/RoomDetailPage").then((m) => ({ default: m.RoomDetailPage }))));
 const RoomsListPage = lazy(() => lazyRetry(() => import("./pages/RoomsListPage").then((m) => ({ default: m.RoomsListPage }))));
-import { isStudentSession } from "./lib/studentSession";
+import { getStudentInfo, isStudentSession } from "./lib/studentSession";
 import { apiPlayPing } from "./lib/api";
 import { useStore } from "./store";
 import { OnboardingModal } from "./components/profile/OnboardingModal";
 import { Toaster } from "./components/profile/Toaster";
 import { ProjectCompletionCelebration } from "./components/profile/ProjectCompletionCelebration";
 import { MilestoneCelebration } from "./components/profile/MilestoneCelebration";
+
+/** A paid (classroom) student: their front door is /home (SPEC §2, D11).
+ *  Demo students keep /projects; teachers keep /rooms. Read per render, like
+ *  isStudentSession, so a play-link sign-in (which reloads) is picked up. */
+function isPaidStudent(): boolean {
+  return isStudentSession() && getStudentInfo()?.type === "paid";
+}
 
 /** Lightweight fallback while a lazy route chunk loads. */
 function RouteFallback() {
@@ -122,17 +130,25 @@ export default function App() {
               <main className="flex-1 min-h-0 overflow-hidden">
                 <Suspense fallback={<RouteFallback />}>
                 <Routes>
-                  {/* Default landing: teachers go to Rooms (their main job),
-                   *  students fall to Projects. Keeps "Projects" reachable as
-                   *  its own route so the redirect never fights the nav. */}
+                  {/* Default landing, one front door per role (SPEC §2, D11):
+                   *  teachers go to Rooms (their main job), a paid (classroom)
+                   *  child to /home, a demo child to Projects. Each is its own
+                   *  route so the redirect never fights the nav. */}
                   <Route
                     path="/"
-                    element={<Navigate to={isStudentSession() ? "/projects" : "/rooms"} replace />}
+                    element={<Navigate to={isPaidStudent() ? "/home" : isStudentSession() ? "/projects" : "/rooms"} replace />}
                   />
-                  <Route path="/projects" element={<LandingPage />} />
-                  {/* Modules home: every track, one module featured. Teacher + admin
-                   *  only (students are bounced inside the page, like ModulePage). */}
-                  <Route path="/modules" element={<ModulesHomePage />} />
+                  {/* The paid child's home: their opened lessons, by module.
+                   *  Anyone else goes back to their own front door. */}
+                  <Route path="/home" element={isPaidStudent() ? <StudentHomePage /> : <Navigate to="/" replace />} />
+                  {/* /projects stays the demo child's and the teacher's page. A
+                   *  paid child is redirected HERE, on the route, so every exit
+                   *  that targets /projects (lesson end, milestones, logo) lands
+                   *  on /home with no edit at the call site (SPEC §2). */}
+                  <Route path="/projects" element={isPaidStudent() ? <Navigate to="/home" replace /> : <LandingPage />} />
+                  {/* Modules home: the teacher's catalogue and preview. A paid
+                   *  child goes to /home; a demo child is bounced inside the page. */}
+                  <Route path="/modules" element={isPaidStudent() ? <Navigate to="/home" replace /> : <ModulesHomePage />} />
                   <Route path="/modules/:moduleId" element={<ModulePage />} />
                   {/* P1.3 (N4): teacher cockpit — bounce students who URL-hit it.
                    *  Defense-in-depth: /api/rooms is already requireAuth (teacher JWT),
