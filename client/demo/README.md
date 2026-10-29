@@ -4,6 +4,10 @@ The real ClassLab app running on your computer with pretend data. A teacher
 and children can use it side by side, and what one does shows up for the
 other. Nothing touches production: no real Supabase, no AI provider, no money.
 
+**Running it on a Mac for the team?** Use [`RUN-ON-MAC.md`](./RUN-ON-MAC.md):
+a separate clone, every role's link, reset and prep, a 10-minute demo script,
+troubleshooting and known limitations.
+
 ## Run it
 
 ```bash

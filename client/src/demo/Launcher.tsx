@@ -219,6 +219,11 @@ export function Launcher() {
           </a>
         </div>
       </Card>
+
+      <p style={{ ...s.muted, margin: "18px 0 0", fontSize: 14 }}>
+        How to run this on a Mac, the 10-minute team demo and the known limitations:{" "}
+        <code>client/demo/RUN-ON-MAC.md</code> in the repo.
+      </p>
     </main>
   );
 }
