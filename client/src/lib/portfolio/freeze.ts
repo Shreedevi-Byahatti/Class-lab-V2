@@ -6,7 +6,8 @@
 // missing saved output is a refusal the child sees ("Run the print step once
 // more"), not an empty card.
 
-import type { MazeRunPiece, PortfolioMarker, PythonOutputPiece, SheetPiece } from "./types";
+import type { ComicPiece, MazeRunPiece, PortfolioMarker, PythonOutputPiece, SheetPiece } from "./types";
+import { namesIn } from "./text";
 
 /** The slice of a lesson JSON a freezer reads. */
 export interface LessonForFreeze {
@@ -142,6 +143,31 @@ export function freezePythonOutput(
     output: out,
     passed: typeof run.ok === "boolean" ? run.ok : null,
   };
+}
+
+// ── comic (the hero comic) ─────────────────────────────────────────────────
+
+/** `page` is the comic page the lesson saved (`source.output`), already copied
+ *  by the caller into frozen storage and named by its sha256. The hero's name
+ *  is dropped when it is the child's own name: a child often names the hero
+ *  after themselves, and the wall shows a wall name only. */
+export function freezeComic(
+  lesson: LessonForFreeze,
+  marker: PortfolioMarker,
+  completed: readonly string[],
+  input: { page: { ref: string; mime: string } | null; heroName?: string | null; ownNames: readonly string[] },
+  now: string,
+  conceptTitle: ConceptTitle,
+): ComicPiece | FreezeRefusal {
+  if (!new Set(completed).has(marker.fixStep)) {
+    return { refused: "not_finished", message: "Finish your comic first." };
+  }
+  if (!input.page || !/^image\/(png|jpeg|webp)$/.test(input.page.mime)) {
+    return { refused: "no_wall_copy", message: "Run the step that builds your comic page once more." };
+  }
+  const raw = (input.heroName ?? "").replace(/\s+/g, " ").trim().slice(0, 24);
+  const heroName = raw && !namesIn(raw, input.ownNames).length ? raw : null;
+  return { ...base(lesson, marker, completed, now, conceptTitle), kind: "comic", image: input.page, heroName };
 }
 
 // ── sheet (Grades 6-8 agent card / results sheet, D19) ───────────────────────

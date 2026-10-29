@@ -83,10 +83,16 @@ No grade, real name, teacher name or room name ever appears on the wall
 
 **Demo pieces built (2026-10-29):** maze-run (`robo-big-day-out`, `robo-junior`,
 `tiny-l1-signal`), game-run (`world-cup-penalties`, `archery-game`),
-python-output (`times-table-machine`). Not built: `comic` (`hero-comic-studio`)
-and `web-app` (`planner-blocks`). Both need an image the child made, captured and
-copied at send into storage the public never reaches directly, so they are not
-offered yet (`FREEZABLE_KINDS`).
+python-output (`times-table-machine`), comic (`hero-comic-studio`).
+
+The comic piece is the comic **page**, never the cover (the cover carries a
+byline). At send, the page image is copied into frozen storage keyed by its
+sha256. The public, the parent, the teacher and the child each reach it only
+through their own permission-checked route. The hero's name is dropped when it
+matches the child's own name.
+
+Not built: `web-app` (`planner-blocks`). It needs a screenshot taken in the
+child's browser at send, so it is not offered yet (`FREEZABLE_KINDS`).
 
 ## 4. What a lesson must have to be a good portfolio piece
 

@@ -11,7 +11,7 @@ import path from "node:path";
 import { Router, json, err, asStudent, asTeacher, type Ctx, type StudentCtx } from "../router";
 import * as E from "../../../src/lib/portfolio/engine";
 import { wallOfferFor, markerOf } from "../../../src/lib/portfolio/pieces";
-import { freezeMazeRun, freezePythonOutput, freezeSheet, projectSheetForPublic, type LessonForFreeze } from "../../../src/lib/portfolio/freeze";
+import { freezeComic, freezeMazeRun, freezePythonOutput, freezeSheet, projectSheetForPublic, type LessonForFreeze } from "../../../src/lib/portfolio/freeze";
 import type { FrozenPiece } from "../../../src/lib/portfolio/types";
 import { getLesson, getModule } from "../../../src/lib/catalog";
 
@@ -92,6 +92,39 @@ function offersFor(s: StudentCtx) {
   );
 }
 
+// ── frozen images (the comic page) ────────────────────────────────────────
+// Copied at freeze into their own file, named by the sha256 of the bytes, and
+// served only through the routes below, which check who may see them. The
+// lesson's own output file is never linked (it is overwritten on every re-run
+// and lives in the bucket the public must not browse).
+type FrozenOwners = Record<string, { studentId: string; mime: string; fileId: string }>;
+const frozenOwners = (ctx: Ctx): FrozenOwners => {
+  const ext = (ctx.db as { ext: Record<string, unknown> }).ext;
+  return (ext.portfolioFrozenFiles ??= {}) as FrozenOwners;
+};
+function freezeImage(ctx: Ctx, studentId: string, projectId: string, name: string): { ref: string; mime: string } | null {
+  const file = ctx.db.files.find((f) => f.path.startsWith(`students/${studentId}/${projectId}/`) && f.path.endsWith(`/${name}`));
+  const bytes = file ? ctx.store.readFile(file.id) : null;
+  if (!file || !bytes) return null;
+  const ref = createHash("sha256").update(bytes.data).digest("hex");
+  const owners = frozenOwners(ctx);
+  if (!owners[ref]) {
+    const fileId = `pf-frozen-${ref.slice(0, 32)}`;
+    ctx.store.putFile(fileId, `portfolio-frozen/${ref}/${name}`, file.mime, bytes.data);
+    owners[ref] = { studentId, mime: file.mime, fileId };
+  }
+  return { ref, mime: owners[ref].mime };
+}
+const imageReply = (ctx: Ctx, ref: string) => {
+  const o = frozenOwners(ctx)[ref];
+  const bytes = o ? ctx.store.readFile(o.fileId) : null;
+  return bytes
+    ? { status: 200, raw: bytes.data, headers: { "Content-Type": o!.mime, ...UNAVAILABLE.headers } }
+    : UNAVAILABLE;
+};
+const versionRefs = (ctx: Ctx, keep: (v: E.VersionRecord) => boolean) =>
+  new Set(Object.values(state(ctx).versions).filter(keep).flatMap((v) => (v.frozen.kind === "comic" ? [v.frozen.image.ref] : [])));
+
 /** A demo child's one lesson is always open; a paid child's only once the
  *  teacher opened it (the real server's unlocked-only gate, SPEC §6 row 26). */
 const isOpenFor = (s: StudentCtx) => (projectId: string) => s.type === "demo" || s.unlockedProjects.includes(projectId);
@@ -111,6 +144,11 @@ function freeze(ctx: Ctx, s: StudentCtx, projectId: string): FrozenPiece | { ref
     // Robo keeps one shared canvas: the last program saved belongs to the step it was on.
     if (row?.blocks_json && row.current_task_id && !programs[row.current_task_id]) programs[row.current_task_id] = row.blocks_json;
     return freezeMazeRun(lesson, marker, completed, programs, now, conceptTitle);
+  }
+  if (marker.piece === "comic") {
+    const page = freezeImage(ctx, s.id, projectId, marker.source?.output ?? "comic_page.png");
+    const sheet = (row?.extra as { characterSheet?: Record<string, string> } | undefined)?.characterSheet;
+    return freezeComic(lesson, marker, completed, { page, heroName: sheet?.hero_name ?? null, ownNames: [s.name] }, now, conceptTitle);
   }
   if (marker.piece === "python-output") {
     // The saved state blob (`extra`, as the real api stores it) holds codeBuffers and codeRuns.
@@ -188,6 +226,10 @@ export function registerPortfolio(r: Router): void {
       return saved(ctx, json(mine(ctx, s)));
     })));
 
+  // A child sees only images frozen from their own work (a preview included).
+  r.get("/api/play/portfolio/frozen/:ref", (ctx) =>
+    asStudent(ctx, (s) => (frozenOwners(ctx)[ctx.params.ref]?.studentId === s.id ? imageReply(ctx, ctx.params.ref) : UNAVAILABLE)));
+
   // ── teacher ──────────────────────────────────────────────────────────────
   const ownRoom = (ctx: Ctx, teacherId: string) => ctx.db.rooms.find((x) => x.id === ctx.params.id && x.teacher_id === teacherId && !x.archived_at);
 
@@ -206,6 +248,13 @@ export function registerPortfolio(r: Router): void {
       if (!ownRoom(ctx, t)) return err(404, "room_not_found");
       return saved(ctx, json(E.takeDown(state(ctx), ctx.params.id, ctx.params.vid, ctx.body)));
     })));
+
+  r.get("/api/rooms/:id/portfolio/frozen/:ref", (ctx) =>
+    asTeacher(ctx, (t) => {
+      if (!ownRoom(ctx, t)) return err(404, "room_not_found");
+      const refs = versionRefs(ctx, (v) => v.classId === ctx.params.id);
+      return refs.has(ctx.params.ref) ? imageReply(ctx, ctx.params.ref) : UNAVAILABLE;
+    }));
 
   r.get("/api/rooms/:id/portfolio/walls", (ctx) =>
     asTeacher(ctx, (t) => (ownRoom(ctx, t) ? json(E.roomWalls(state(ctx), ctx.params.id, rosterOf(ctx, ctx.params.id))) : err(404, "room_not_found"))));
@@ -270,6 +319,11 @@ export function registerPortfolio(r: Router): void {
     if (!s) return err(401, "invalid_parent_link");
     return guard(() => saved(ctx, json(E.parentNotNow(state(ctx), s.id, ctx.params.vid, deps))));
   });
+  r.get("/api/family/portfolio/frozen/:ref", (ctx) => {
+    const s = parentStudent(ctx);
+    if (!s) return UNAVAILABLE;
+    return versionRefs(ctx, (v) => v.studentId === s.id).has(ctx.params.ref) ? imageReply(ctx, ctx.params.ref) : UNAVAILABLE;
+  });
   r.post("/api/family/portfolio/stop", (ctx) => {
     const s = parentStudent(ctx);
     if (!s) return err(401, "invalid_parent_link");
@@ -288,6 +342,13 @@ export function registerPortfolio(r: Router): void {
     const w = E.publicWall(state(ctx), ctx.params.linkId, (c) => roomActive(ctx, c), project, order);
     const p = w?.pieces.find((x) => x.projectId === ctx.params.projectId);
     return p ? { status: 200, body: p, headers: UNAVAILABLE.headers } : UNAVAILABLE;
+  });
+  // Only a piece the public may see right now: the same check as the piece page.
+  r.get("/api/public/piece/:linkId/:projectId/image", (ctx) => {
+    if (!LINK_RE.test(ctx.params.linkId)) return UNAVAILABLE;
+    const w = E.publicWall(state(ctx), ctx.params.linkId, (c) => roomActive(ctx, c), project, order);
+    const p = w?.pieces.find((x) => x.projectId === ctx.params.projectId);
+    return p && p.frozen.kind === "comic" ? imageReply(ctx, p.frozen.image.ref) : UNAVAILABLE;
   });
   r.post("/api/public/report", (ctx) => {
     const b = ctx.body ?? {};

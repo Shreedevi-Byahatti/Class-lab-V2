@@ -14,7 +14,7 @@ import { PieceView } from "../PieceView";
 import { WallView } from "../WallView";
 import { projectSheetForPublic } from "@/lib/portfolio/freeze";
 import {
-  getRoomQueue, getRoomWalls, makeParentLink, newPublicLink, parentLinkUrl, resolveReport, reviewVersion, PortfolioApiError,
+  teacherFrozenImage, getRoomQueue, getRoomWalls, makeParentLink, newPublicLink, parentLinkUrl, resolveReport, reviewVersion, PortfolioApiError,
 } from "@/lib/portfolioApi";
 import { checkPublicText, namesIn } from "@/lib/portfolio/text";
 import type { QueueItem, RoomWallRow } from "@/lib/portfolio/types";
@@ -123,7 +123,7 @@ function WorkToCheck({ roomId, queue, roster, onDone }: { roomId: string; queue:
       {item.live && <p className="pf-banner">Replaces what's on the wall now (version {item.live.n}). That one stays up until the parent says yes to this one.</p>}
       <p className="pf-caption">{v.caption}</p>
       {flagged.length > 0 && <p className="pf-banner" role="alert">This mentions a classmate's name: {flagged.join(", ")}.</p>}
-      <PieceView piece={v.frozen} audience="teacher" hiddenFields={hidden}
+      <PieceView piece={v.frozen} audience="teacher" hiddenFields={hidden} loadImage={(ref) => teacherFrozenImage(roomId, ref)}
         onToggleHide={(l) => setHidden((h) => (h.includes(l) ? h.filter((x) => x !== l) : [...h, l]))} />
       <div>
         <button type="button" className="pf-toggle" aria-expanded={asPublic} onClick={() => setAsPublic((x) => !x)}>
@@ -134,7 +134,7 @@ function WorkToCheck({ roomId, queue, roster, onDone }: { roomId: string; queue:
         // Exactly the public card: the same projection the server applies,
         // with the lines left off right now and the note as typed.
         <div className="pf-public-preview">
-          <WallView mode="preview" banner="Preview: this is what anyone with the link will see once the parent says yes."
+          <WallView mode="preview" loadImage={(_pid, ref) => teacherFrozenImage(roomId, ref)} banner="Preview: this is what anyone with the link will see once the parent says yes."
             wall={{ wallName: item.wallName ?? "Their wall name", avatarId: null, theme: null, pieces: [{
               projectId: v.projectId, title: v.frozen.title, lessonTitle: v.frozen.lessonTitle, kind: v.frozen.kind,
               caption: v.caption, madeIn: v.frozen.frozenAt.slice(0, 7), wallNote: wallNote.trim() || null,

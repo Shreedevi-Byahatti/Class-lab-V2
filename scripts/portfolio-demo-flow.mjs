@@ -214,4 +214,29 @@ async function publish(room, kid, projectId, wallName, caption) {
   ok(wall.pieces?.[0]?.frozen?.code?.includes("answers.append") && !JSON.stringify(wall).includes("Zoya"), "times-table piece public with its code, no real name");
 }
 
+{
+  // The comic: a real PNG saved as the lesson's comic_page.png output.
+  const { room, kid } = await demoKid("hero-comic-studio", "Zoya Khan");
+  const other = await demoKid("hero-comic-studio", "Ravi");
+  const steps = (await import("../client/src/data/projects/hero-comic-studio.json", { with: { type: "json" } })).default.tasks.map((t) => t.id);
+  const PNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+  await req("POST", "/api/play/output", { token: kid.token, body: { projectId: "hero-comic-studio", filename: "comic_page.png", mimeType: "image/png", dataBase64: PNG } });
+  await req("PUT", "/api/play/progress", { token: kid.token, body: { projectId: "hero-comic-studio", state: { currentTaskId: "ship-it", completedTaskIds: steps, completedAt: Date.now(), characterSheet: { hero_name: "Captain Zoya", power: "ice" } } } });
+  const pre = (await req("GET", "/api/play/portfolio/pieces/hero-comic-studio/preview", { token: kid.token })).body;
+  ok(pre.frozen?.kind === "comic" && /^[0-9a-f]{64}$/.test(pre.frozen.image.ref), "comic page frozen into its own file");
+  ok(pre.frozen.heroName === null, "the hero named after the child is dropped");
+  const ref = pre.frozen.image.ref;
+  const mine = await fetch(`${BASE}/api/play/portfolio/frozen/${ref}`, { headers: { "X-Student-Token": kid.token } });
+  ok(mine.status === 200 && mine.headers.get("content-type") === "image/png", "the child can load her own frozen page");
+  const theirs = await fetch(`${BASE}/api/play/portfolio/frozen/${ref}`, { headers: { "X-Student-Token": other.kid.token } });
+  ok(theirs.status === 404, "another child cannot load it");
+  const wall = await publish(room, kid, "hero-comic-studio", "Bold Narwhal", "My hero freezes the storm");
+  const linkId = (await req("GET", "/api/play/portfolio", { token: kid.token })).body.linkId;
+  ok(wall.pieces?.[0]?.kind === "comic" && !JSON.stringify(wall).includes("Zoya"), "comic piece public, no real name");
+  const img = await fetch(`${BASE}/api/public/piece/${linkId}/hero-comic-studio/image`);
+  ok(img.status === 200 && (await img.arrayBuffer()).byteLength > 0, "the public image route serves the live piece");
+  await req("POST", "/api/play/portfolio/pieces/hero-comic-studio/visibility", { token: kid.token, body: { hidden: true } });
+  ok((await fetch(`${BASE}/api/public/piece/${linkId}/hero-comic-studio/image`)).status === 404, "hidden: the image is gone too");
+}
+
 console.log(`\n✓ ${pass} checks passed against ${BASE} (LOCAL DEMO data)`);

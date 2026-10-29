@@ -12,6 +12,8 @@ export interface WallViewProps {
   /** Preview banner, e.g. "Preview: not public yet". */
   banner?: string;
   pieceHref?(projectId: string): string;
+  /** The src of a piece's frozen image, per piece (see PieceView.loadImage). */
+  loadImage?(projectId: string, ref: string): Promise<string>;
 }
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -20,7 +22,7 @@ const madeIn = (ym: string) => {
   return m >= 1 && m <= 12 ? `Made in ${MONTHS[m - 1]} ${y}` : "";
 };
 
-export function WallView({ wall, mode, banner, pieceHref }: WallViewProps) {
+export function WallView({ wall, mode, banner, pieceHref, loadImage }: WallViewProps) {
   return (
     <div className="pf-wall">
       {mode === "preview" && banner && <div className="pf-banner" role="status">{banner}</div>}
@@ -40,7 +42,7 @@ export function WallView({ wall, mode, banner, pieceHref }: WallViewProps) {
               <p className="pf-teacher-v">{p.wallNote}</p>
             </div>
           )}
-          <PieceView piece={p.frozen} audience="public" />
+          <PieceView piece={p.frozen} audience="public" loadImage={loadImage ? (ref) => loadImage(p.projectId, ref) : undefined} />
           <div className="pf-foot">
             <span>{madeIn(p.madeIn)}</span>
             {pieceHref && <a href={pieceHref(p.projectId)}>See it</a>}

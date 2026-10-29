@@ -40,6 +40,15 @@ export async function approve(code: string, v: PieceVersion) {
 export async function notNow(code: string, v: PieceVersion) {
   return call("POST", `/api/family/portfolio/versions/${encodeURIComponent(v.id)}/not-now`, P(code));
 }
+/** A frozen image for the parent: fetched with the parent header, shown as a blob. */
+export async function familyImage(code: string, ref: string): Promise<string> {
+  const r = await fetch(`/api/family/portfolio/frozen/${encodeURIComponent(ref)}`, { headers: P(code), credentials: "omit", referrerPolicy: "no-referrer" });
+  if (!r.ok) throw new Error("image");
+  return URL.createObjectURL(await r.blob());
+}
+/** The public image route: it answers only for a piece the public may see now. */
+export const publicImageUrl = (linkId: string, projectId: string) =>
+  `/api/public/piece/${encodeURIComponent(linkId)}/${encodeURIComponent(projectId)}/image`;
 export async function stopSharing(code: string) {
   return call("POST", "/api/family/portfolio/stop", P(code));
 }

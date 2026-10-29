@@ -16,6 +16,7 @@ export interface SendPieceSheetProps {
   initialCaption?: string;
   ownNames: string[];
   loadPreview(): Promise<{ frozen: FrozenPiece } | { refused: string; message: string }>;
+  loadImage?(ref: string): Promise<string>;
   send(caption: string): Promise<{ ok: true } | { ok: false; message: string }>;
   onClose(sent: boolean): void;
 }
@@ -23,7 +24,7 @@ export interface SendPieceSheetProps {
 const STARTERS = ["I made ", "My favourite part is ", "It was tricky when "];
 const MAX = 140;
 
-export function SendPieceSheet({ title, mode, initialCaption = "", ownNames, loadPreview, send, onClose }: SendPieceSheetProps) {
+export function SendPieceSheet({ title, mode, initialCaption = "", ownNames, loadPreview, loadImage, send, onClose }: SendPieceSheetProps) {
   const [preview, setPreview] = useState<FrozenPiece | null>(null);
   const [refusal, setRefusal] = useState<string | null>(null);
   const [caption, setCaption] = useState(initialCaption);
@@ -80,7 +81,7 @@ export function SendPieceSheet({ title, mode, initialCaption = "", ownNames, loa
             {refusal ? (
               <p className="pf-banner" role="alert">{refusal}</p>
             ) : preview ? (
-              <div className="pf-send-preview"><PieceView piece={preview} audience="child" /></div>
+              <div className="pf-send-preview"><PieceView piece={preview} audience="child" loadImage={loadImage} /></div>
             ) : (
               <p className="pf-piece-sub">Getting your piece ready…</p>
             )}

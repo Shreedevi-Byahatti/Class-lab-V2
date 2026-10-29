@@ -4,12 +4,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { countBlocks, freezeMazeRun, freezePythonOutput, freezeSheet, projectSheetForPublic, stripPictographs } from "./freeze.ts";
+import { countBlocks, freezeComic, freezeMazeRun, freezePythonOutput, freezeSheet, projectSheetForPublic, stripPictographs } from "./freeze.ts";
 import type { PortfolioMarker } from "./types.ts";
 
 const robo = JSON.parse(readFileSync(new URL("../../data/projects/robo-big-day-out.json", import.meta.url), "utf8"));
 const worldCup = JSON.parse(readFileSync(new URL("../../data/projects/world-cup-penalties.json", import.meta.url), "utf8"));
 const ttm = JSON.parse(readFileSync(new URL("../../data/projects/times-table-machine.json", import.meta.url), "utf8"));
+const comic = JSON.parse(readFileSync(new URL("../../data/projects/hero-comic-studio.json", import.meta.url), "utf8"));
 const agent = JSON.parse(readFileSync(new URL("../../data/projects/agent-l10-handover.json", import.meta.url), "utf8"));
 const NOW = "2026-10-29T12:00:00.000Z";
 const registry = JSON.parse(readFileSync(new URL("../../data/concepts/registry.json", import.meta.url), "utf8"));
@@ -135,4 +136,18 @@ test("times-table machine: refused until the step was run; long code is capped",
   assert.equal(long.code.split("\n").length, 61);
   assert.equal(long.output.length, 600);
   assert.equal(long.passed, null);
+});
+
+test("comic: the page (never the cover); the hero's name dropped when it is the child's own", () => {
+  const all = comic.tasks.map((t: { id: string }) => t.id);
+  const page = { ref: "a".repeat(64), mime: "image/png" };
+  const a = freezeComic(comic, comic.portfolio, all, { page, heroName: "Captain Comet", ownNames: ["Zoya Khan"] }, NOW, title);
+  assert.ok(!("refused" in a) && a.kind === "comic" && a.heroName === "Captain Comet" && a.image.ref === page.ref);
+  const b = freezeComic(comic, comic.portfolio, all, { page, heroName: "Captain zoya", ownNames: ["Zoya Khan"] }, NOW, title);
+  assert.ok(!("refused" in b) && b.heroName === null);
+  const none = freezeComic(comic, comic.portfolio, all, { page: null, ownNames: [] }, NOW, title);
+  assert.ok("refused" in none && none.refused === "no_wall_copy");
+  const pdf = freezeComic(comic, comic.portfolio, all, { page: { ref: "b".repeat(64), mime: "application/pdf" }, ownNames: [] }, NOW, title);
+  assert.ok("refused" in pdf, "only an image is ever a comic piece");
+  assert.equal(comic.portfolio.source.output, "comic_page.png");
 });

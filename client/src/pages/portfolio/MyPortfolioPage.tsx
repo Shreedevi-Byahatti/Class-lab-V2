@@ -12,7 +12,7 @@ import "@/styles/studio-kit.css";
 import "@/components/portfolio/portfolio.css";
 import { PieceView } from "@/components/portfolio/PieceView";
 import { SendPieceSheet } from "@/components/portfolio/SendPieceSheet";
-import { getMyPortfolio, previewPiece, sendPiece, setMyWall, setPieceHidden, PortfolioApiError } from "@/lib/portfolioApi";
+import { childFrozenImage, getMyPortfolio, previewPiece, sendPiece, setMyWall, setPieceHidden, PortfolioApiError } from "@/lib/portfolioApi";
 import { getStudentInfo } from "@/lib/studentSession";
 import { rollWallNames } from "@/lib/portfolio/wordlists";
 import { pieceOf } from "@/lib/portfolio/pieceData";
@@ -156,7 +156,7 @@ export function MyPortfolioPage() {
               {shown && (
                 <>
                   <p className="pf-caption">{shown.caption}</p>
-                  <PieceView piece={shown.frozen} audience="child" showHeader={false} />
+                  <PieceView piece={shown.frozen} audience="child" showHeader={false} loadImage={childFrozenImage} />
                 </>
               )}
               {(s.primary || s.secondary?.length) && (
@@ -184,6 +184,7 @@ export function MyPortfolioPage() {
           initialCaption={sending.mode === "first" ? "" : (sending.piece.pending ?? sending.piece.live)?.caption ?? ""}
           ownNames={me?.name ? [me.name] : []}
           loadPreview={() => previewPiece(sending.piece.projectId)}
+          loadImage={childFrozenImage}
           send={async (caption) => {
             try {
               const r = await sendPiece(sending.piece.projectId, caption);

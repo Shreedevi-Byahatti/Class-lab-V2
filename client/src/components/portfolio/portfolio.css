@@ -145,3 +145,8 @@
   color: var(--text-strong); font-family: ui-monospace, "SFMono-Regular", Menlo, monospace; font-size: var(--fs-meta);
   line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 360px; overflow: auto;
 }
+
+/* comic: the four-panel page */
+.pf-comic { margin: 0; display: grid; gap: 6px; justify-items: center; }
+.pf-comic img { display: block; width: 100%; max-width: 640px; height: auto; border-radius: var(--r-tile); border: 1px solid var(--hairline); }
+.pf-comic-wait { width: 100%; aspect-ratio: 1; max-width: 640px; display: grid; place-items: center; color: var(--text-dim); background: var(--glass-dim); border-radius: var(--r-tile); }

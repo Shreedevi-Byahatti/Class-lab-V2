@@ -103,13 +103,22 @@ export interface PythonOutputPiece extends FrozenBase {
   passed: boolean | null;
 }
 
+export interface ComicPiece extends FrozenBase {
+  kind: "comic";
+  /** The comic PAGE (the four panels), copied at send into frozen storage and
+   *  named by the sha256 of its bytes. Never the cover, which carries a byline. */
+  image: { ref: string; mime: string };
+  /** The hero's name the child typed; null when it matched the child's own name. */
+  heroName: string | null;
+}
+
 /** Kinds without a freezer yet are not offered (wallOfferFor), so never frozen. */
-export type FrozenPiece = MazeRunPiece | SheetPiece | HatchExhibitPiece | PythonOutputPiece;
+export type FrozenPiece = MazeRunPiece | SheetPiece | HatchExhibitPiece | PythonOutputPiece | ComicPiece;
 
 /** The kinds that have a freezer and a renderer today. hatch-exhibit joins when
- *  How AI Works L10 exists; comic and web-app need an image or screenshot
- *  captured at send, which is not built. */
-export const FREEZABLE_KINDS: ReadonlySet<PieceKind> = new Set<PieceKind>(["maze-run", "game-run", "python-output", "sheet"]);
+ *  How AI Works L10 exists; web-app needs a screenshot captured at send, which
+ *  is not built. */
+export const FREEZABLE_KINDS: ReadonlySet<PieceKind> = new Set<PieceKind>(["maze-run", "game-run", "python-output", "sheet", "comic"]);
 
 // ── Versions: every send is a new version of the same piece ─────────────────
 

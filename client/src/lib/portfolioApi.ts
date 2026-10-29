@@ -104,6 +104,16 @@ export const resolveReport = async (roomId: string, reportId: string, action: "r
 export const getPortfolioSummary = async () =>
   call<Record<string, { toCheck: number; awaitingParent: number; reported: number }>>("GET", "/api/portfolio/summary", await teacherHeaders());
 
+async function blobUrl(path: string, headers: Record<string, string>): Promise<string> {
+  const r = await fetch(path, { headers });
+  if (!r.ok) throw new PortfolioApiError(r.status, `http_${r.status}`, "The picture didn't load.");
+  return URL.createObjectURL(await r.blob());
+}
+/** A frozen image of the child's own work (their header can't ride on an <img>). */
+export const childFrozenImage = (ref: string) => blobUrl(`/api/play/portfolio/frozen/${enc(ref)}`, childHeaders());
+export const teacherFrozenImage = async (roomId: string, ref: string) =>
+  blobUrl(`/api/rooms/${enc(roomId)}/portfolio/frozen/${enc(ref)}`, await teacherHeaders());
+
 /** The parent link the teacher copies. The code sits after `#`, so it never
  *  reaches a server log or a Referer header. */
 export const parentLinkUrl = (code: string) => `${location.origin}/public-wall.html#f=${enc(code)}`;

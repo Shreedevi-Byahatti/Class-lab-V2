@@ -19,7 +19,7 @@ const fixtures: Record<string, Lesson> = {
   both: { ...base, id: "both", status: "published", memberships: [demoM, paidM("coding-fundamentals")], portfolio: marker("demo", "maze-run") } as Lesson,
   cap: { ...base, id: "cap", status: "published", memberships: [paidM("build-an-ai-agent", 10)], portfolio: marker("capstone") } as Lesson,
   draft: { ...base, id: "draft", status: "teacher-preview", memberships: [paidM("teach-the-machine", 10)], portfolio: marker("capstone", "sheet") } as Lesson,
-  comic: { ...base, id: "comic", status: "published", memberships: [{ ...demoM, curriculum: "coding-g7-8-demo", module: "python-studio" }], portfolio: marker("demo", "comic") } as Lesson,
+  web: { ...base, id: "web", status: "published", memberships: [{ ...demoM, curriculum: "coding-g7-8-demo", module: "web-studio" }], portfolio: marker("demo", "web-app") } as Lesson,
   plain: { ...base, id: "plain", status: "published", memberships: [paidM("build-an-ai-agent", 9)] } as Lesson,
 };
 const lookup = (id: string) => fixtures[id];
@@ -45,7 +45,7 @@ test("a paid child is offered the capstone only when its module is in scope", ()
 
 test("never offered: an unpublished capstone, a kind with no freezer, an unmarked lesson", () => {
   assert.equal(wallOfferFor("draft", paidKid("teach-the-machine"), lookup), null);
-  assert.equal(wallOfferFor("comic", demoKid, lookup), null);
+  assert.equal(wallOfferFor("web", demoKid, lookup), null);
   assert.equal(wallOfferFor("plain", paidKid("build-an-ai-agent"), lookup), null);
   assert.equal(wallOfferFor("missing", demoKid, lookup), null);
 });

@@ -3,7 +3,8 @@
 // Props only: no store, catalog or network imports. It never runs the child's
 // code; it draws the frozen data and nothing else.
 
-import type { FrozenPiece, MazeRunPiece, PythonOutputPiece, SheetPiece } from "@/lib/portfolio/types";
+import { useEffect, useRef, useState } from "react";
+import type { ComicPiece, FrozenPiece, MazeRunPiece, PythonOutputPiece, SheetPiece } from "@/lib/portfolio/types";
 import "./portfolio.css";
 
 export type PieceAudience = "child" | "teacher" | "public";
@@ -17,11 +18,15 @@ export interface PieceViewProps {
   onToggleHide?(label: string): void;
   /** Off when the surrounding card already shows the piece's title. */
   showHeader?: boolean;
+  /** Turns a frozen image ref into a src. Each surface supplies its own: the
+   *  public route for the wall, an authenticated fetch for the child, the
+   *  teacher and the parent (an <img> can't send their header). */
+  loadImage?(ref: string): Promise<string>;
 }
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
-export function PieceView({ piece, audience, hiddenFields = [], onToggleHide, showHeader = true }: PieceViewProps) {
+export function PieceView({ piece, audience, hiddenFields = [], onToggleHide, showHeader = true, loadImage }: PieceViewProps) {
   return (
     <section className="pf-piece" aria-label={piece.title}>
       {showHeader && (
@@ -32,6 +37,7 @@ export function PieceView({ piece, audience, hiddenFields = [], onToggleHide, sh
       )}
       {(piece.kind === "maze-run" || piece.kind === "game-run") && <MazeRun piece={piece} />}
       {piece.kind === "python-output" && <PythonOutput piece={piece} />}
+      {piece.kind === "comic" && <Comic piece={piece} loadImage={loadImage} />}
       {piece.kind === "sheet" && (
         <Sheet piece={piece} audience={audience} hiddenFields={hiddenFields} onToggleHide={onToggleHide} />
       )}
@@ -68,6 +74,45 @@ function MazeRun({ piece }: { piece: MazeRunPiece }) {
         ))}
       </ol>
     </>
+  );
+}
+
+function Comic({ piece, loadImage }: { piece: ComicPiece; loadImage?(ref: string): Promise<string> }) {
+  const [src, setSrc] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+  // Load once per image: callers pass a fresh loader closure on each render.
+  const loader = useRef(loadImage);
+  loader.current = loadImage;
+  useEffect(() => {
+    let live = true;
+    let made: string | null = null;
+    setSrc(null);
+    setFailed(false);
+    if (!loader.current) {
+      setFailed(true);
+      return;
+    }
+    loader.current(piece.image.ref)
+      .then((u) => {
+        if (!live) return;
+        if (u.startsWith("blob:")) made = u;
+        setSrc(u);
+      })
+      .catch(() => live && setFailed(true));
+    return () => {
+      live = false;
+      if (made) URL.revokeObjectURL(made);
+    };
+  }, [piece.image.ref]);
+  return (
+    <figure className="pf-comic">
+      {src ? (
+        <img src={src} alt={piece.heroName ? `A comic page starring ${piece.heroName}` : "A four-panel comic page"} />
+      ) : (
+        <div className="pf-comic-wait">{failed ? "The picture didn't load." : "Loading the picture…"}</div>
+      )}
+      {piece.heroName && <figcaption className="pf-piece-sub">Starring {piece.heroName}</figcaption>}
+    </figure>
   );
 }
 

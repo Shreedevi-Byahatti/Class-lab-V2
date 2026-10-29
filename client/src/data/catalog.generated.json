@@ -987,7 +987,17 @@
           "gradeBand": "7-8",
           "order": 1
         }
-      ]
+      ],
+      "portfolio": {
+        "role": "demo",
+        "piece": "comic",
+        "title": "My Hero Comic",
+        "summary": "A four-panel comic I made by directing an image AI and cutting, sealing and pasting the panels with Python.",
+        "fixStep": "assemble-page",
+        "source": {
+          "output": "comic_page.png"
+        }
+      }
     },
     {
       "id": "archery-game",

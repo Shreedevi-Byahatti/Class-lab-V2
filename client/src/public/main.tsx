@@ -79,7 +79,7 @@ function PublicPage({ linkId, projectId }: { linkId: string; projectId: string |
     document.documentElement.setAttribute("data-theme", wall.theme ?? "light"); // D2: the child's look, else light
     return (
       <Shell>
-        <WallView wall={wall} mode="public" pieceHref={(id) => `?l=${encodeURIComponent(linkId)}&p=${encodeURIComponent(id)}`} />
+        <WallView wall={wall} mode="public" pieceHref={(id) => `?l=${encodeURIComponent(linkId)}&p=${encodeURIComponent(id)}`} loadImage={async (pid) => api.publicImageUrl(linkId, pid)} />
         <div className="pf-foot pf-wall"><Report linkId={linkId} /></div>
       </Shell>
     );
@@ -92,7 +92,7 @@ function PublicPage({ linkId, projectId }: { linkId: string; projectId: string |
         {wall.wallNote && (
           <div className="pf-teacher"><div className="pf-teacher-k">From my teacher</div><p className="pf-teacher-v">{wall.wallNote}</p></div>
         )}
-        <PieceView piece={wall.frozen} audience="public" />
+        <PieceView piece={wall.frozen} audience="public" loadImage={async () => api.publicImageUrl(linkId, wall.projectId)} />
       </article>
       <div className="pf-foot"><Report linkId={linkId} projectId={wall.projectId} /></div>
     </Shell>
@@ -136,7 +136,7 @@ function FamilyPage({ code }: { code: string }) {
           {a.version.wallNote && (
             <div className="pf-teacher"><div className="pf-teacher-k">From the teacher</div><p className="pf-teacher-v">{a.version.wallNote}</p></div>
           )}
-          <PieceView piece={a.version.frozen} audience="public" showHeader={false} />
+          <PieceView piece={a.version.frozen} audience="public" showHeader={false} loadImage={(ref) => api.familyImage(code, ref)} />
           {a.skills.length > 0 && (
             <div>
               <div className="pf-teacher-k">What {view.childFirstName} practised</div>
