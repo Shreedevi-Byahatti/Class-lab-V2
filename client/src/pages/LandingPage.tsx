@@ -828,9 +828,7 @@ export function LandingPage() {
                    *  room, never by browsing. */}
                   {mode === "teacher" && groups.length > 0 && (
                     <div className="mshelf">
-                      <div className="mshelf-h">
-                        <Link to="/modules">Modules · see all →</Link>
-                      </div>
+                      <div className="mshelf-h">Modules</div>
                       <div className="mshelf-row">
                         {groups.map((g) => {
                           // Plain count of the lessons this teacher can open (the
@@ -1085,8 +1083,8 @@ function DemoProjectView({
           </h2>
           <div className="sub">
             {started
-              ? "You're mid-adventure — pick up right where you left off."
-              : "Your teacher picked this project for you — jump straight in."}
+              ? "You're mid-adventure. Pick up right where you left off."
+              : "Your teacher picked this project for you. Jump straight in."}
           </div>
         </div>
       </div>

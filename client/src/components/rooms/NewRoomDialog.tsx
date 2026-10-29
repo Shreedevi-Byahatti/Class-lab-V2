@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { apiCreateRoom, type NewRoomStudent, type RoomDetailStudent } from "@/lib/api";
 import { GRADE_OPTIONS, gradeLabel } from "@/lib/grade";
-import { buildPlayLinkShare } from "@/lib/playLink";
+import { buildPlayLinkShare, playOrigin } from "@/lib/playLink";
 
 const GRADES = GRADE_OPTIONS;
 
@@ -363,7 +363,7 @@ function CreatedView({
     const t = window.setTimeout(() => setCopiedId(null), 1500);
     return () => window.clearTimeout(t);
   }, [copiedId]);
-  const origin = typeof window !== "undefined" ? window.location.origin : "";
+  const origin = playOrigin();
 
   async function copy(id: string, name: string, url: string) {
     try {

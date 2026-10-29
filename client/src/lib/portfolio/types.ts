@@ -171,6 +171,9 @@ export interface MyPiece {
   live: PieceVersion | null;
   /** with_teacher, sent_back or teacher_approved; at most one per piece. */
   pending: PieceVersion | null;
+  /** Set when nothing is on the wall or pending and the piece can't be sent
+   *  yet: the freezer's own words ("Finish the machine first."). */
+  notReady?: string;
 }
 
 export interface MyPortfolio {
@@ -237,6 +240,9 @@ export interface PublicPiece {
   madeIn: string;
   wallNote: string | null;
   frozen: FrozenPiece;
+  /** The wall's look, on the single-piece read only (the whole-wall read
+   *  carries it once on PublicWall). Absent means light. */
+  theme?: WallTheme | null;
 }
 
 export interface PublicWall {

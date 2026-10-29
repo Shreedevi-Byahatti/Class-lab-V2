@@ -20,8 +20,20 @@ import { checkPublicText, namesIn } from "@/lib/portfolio/text";
 import { refreshPortfolioSummary } from "@/lib/portfolioSummary";
 import type { QueueItem, RoomWallRow } from "@/lib/portfolio/types";
 
-export function TeacherPortfolio({ roomId, initialTab = "check" }: { roomId: string; initialTab?: "check" | "walls" }) {
-  const [tab, setTab] = useState<"check" | "walls">(initialTab);
+export function TeacherPortfolio({
+  roomId,
+  initialTab = "check",
+  onTabChange,
+}: {
+  roomId: string;
+  initialTab?: "check" | "walls";
+  /** The room page keeps the sub-tab in its URL (?tab=check|walls). */
+  onTabChange?: (tab: "check" | "walls") => void;
+}) {
+  const [tab, setTabState] = useState<"check" | "walls">(initialTab);
+  const setTab = (t: "check" | "walls") => { setTabState(t); onTabChange?.(t); };
+  // A short note after an approve: where the piece went and what is next (QA1-04).
+  const [approved, setApproved] = useState<string | null>(null);
   const [queue, setQueue] = useState<QueueItem[] | null>(null);
   const [walls, setWalls] = useState<RoomWallRow[] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -55,8 +67,15 @@ export function TeacherPortfolio({ roomId, initialTab = "check" }: { roomId: str
           Walls{walls.some((w) => w.openReports.length) ? ` · ${walls.reduce((n, w) => n + w.openReports.length, 0)} reported` : ""}
         </button>
       </div>
+      {approved && (
+        <p className="pf-banner" role="status">
+          Approved {approved}. It goes to the parent next: the parent link is in{" "}
+          <button type="button" className="pf-toggle" onClick={() => setTab("walls")}>Walls</button>.
+        </p>
+      )}
       {tab === "check" ? (
-        <WorkToCheck roomId={roomId} queue={queue} roster={walls.map((w) => w.studentName)} onDone={load} />
+        <WorkToCheck roomId={roomId} queue={queue} roster={walls.map((w) => w.studentName)}
+          onDone={(what) => { setApproved(what); void load(); }} />
       ) : (
         <Walls roomId={roomId} walls={walls} onChange={load} />
       )}
@@ -66,7 +85,7 @@ export function TeacherPortfolio({ roomId, initialTab = "check" }: { roomId: str
 
 // ── Work to check ───────────────────────────────────────────────────────────
 
-function WorkToCheck({ roomId, queue, roster, onDone }: { roomId: string; queue: QueueItem[]; roster: string[]; onDone(): void }) {
+function WorkToCheck({ roomId, queue, roster, onDone }: { roomId: string; queue: QueueItem[]; roster: string[]; onDone(approved: string | null): void }) {
   const item = queue[0];
   const [tick, setTick] = useState(false);
   const [wallNote, setWallNote] = useState("");
@@ -100,7 +119,7 @@ function WorkToCheck({ roomId, queue, roster, onDone }: { roomId: string; queue:
       } else {
         await reviewVersion(roomId, v.id, { action: "send_back", returnNote, frozenSha: v.frozenSha });
       }
-      onDone();
+      onDone(kind === "approve" ? `"${v.frozen.title}" from ${item.studentName}` : null);
     } catch (e) {
       if (e instanceof PortfolioApiError && e.code === "names_unconfirmed") {
         setConfirmNames((e.details?.names as string[]) ?? []);

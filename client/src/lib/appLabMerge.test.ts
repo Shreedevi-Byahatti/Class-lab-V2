@@ -16,7 +16,7 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mergeAppLabProjects, type AppLabMap } from "./appLabMerge";
+import { mergeAppLabProjects, serverAheadSteps, type AppLabMap } from "./appLabMerge";
 
 const P = "planner-blocks";
 const childBlocks = { blocks: { languageVersion: 0, blocks: [{ type: "web_page", id: "page" }, { type: "web_form", id: "add-form" }] } };
@@ -60,4 +60,23 @@ test("a reset project stays reset: server {} + local {} = {}", () => {
   // blob whole, so after a reset both sides are empty and nothing comes back.
   assert.deepEqual(mergeAppLabProjects({}, {}), {});
   assert.deepEqual(mergeAppLabProjects(undefined, undefined), {});
+});
+
+test("a stale local copy does not put an empty canvas over a level the server has as solved (QA1-02)", () => {
+  // The browser's backup was written before the loop level was solved; the
+  // server has the solve and the winning program.
+  const R = "robo-junior";
+  const hat = { blocks: { languageVersion: 0, blocks: [{ type: "event_when_flag_clicked" }] } };
+  const loop = { blocks: { languageVersion: 0, blocks: [{ type: "event_when_flag_clicked", next: { block: { type: "controls_repeat" } } }] } };
+  const up = { blocks: { languageVersion: 0, blocks: [{ type: "event_when_flag_clicked", next: { block: { type: "movement_up" } } }] } };
+  const edited = { blocks: { languageVersion: 0, blocks: [{ type: "event_when_flag_clicked", next: { block: { type: "movement_left" } } }] } };
+  const local: AppLabMap = { [R]: { blocks: hat, blocksByTask: { "wake-up": edited, "climb-loop": hat } } };
+  const server: AppLabMap = { [R]: { blocks: loop, blocksByTask: { "wake-up": up, "climb-loop": loop } } };
+  const ahead = serverAheadSteps(["wake-up"], ["wake-up", "climb-loop"]);
+  assert.deepEqual([...ahead], ["climb-loop"]);
+  const merged = mergeAppLabProjects(local, server, ahead);
+  assert.deepEqual(merged[R]?.blocksByTask?.["climb-loop"], loop, "the server's solved program wins");
+  assert.deepEqual(merged[R]?.blocksByTask?.["wake-up"], edited, "local still wins where it is not provably older");
+  // Without the hint the old behaviour stands (local wins everywhere).
+  assert.deepEqual(mergeAppLabProjects(local, server)[R]?.blocksByTask?.["climb-loop"], hat);
 });

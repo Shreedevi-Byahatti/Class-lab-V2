@@ -12,7 +12,6 @@ import { OfflineBanner } from "./components/shared/OfflineBanner";
 const StudentHomePage = lazy(() => lazyRetry(() => import("./pages/StudentHomePage").then((m) => ({ default: m.StudentHomePage }))));
 const LandingPage = lazy(() => lazyRetry(() => import("./pages/LandingPage").then((m) => ({ default: m.LandingPage }))));
 const ModulePage = lazy(() => lazyRetry(() => import("./pages/ModulePage").then((m) => ({ default: m.ModulePage }))));
-const ModulesHomePage = lazy(() => lazyRetry(() => import("./pages/ModulesHomePage").then((m) => ({ default: m.ModulesHomePage }))));
 const ProjectWorkspacePage = lazy(() => lazyRetry(() => import("./pages/ProjectWorkspacePage").then((m) => ({ default: m.ProjectWorkspacePage }))));
 const LibraryPage = lazy(() => lazyRetry(() => import("./pages/LibraryPage").then((m) => ({ default: m.LibraryPage }))));
 const PortfolioPage = lazy(() => lazyRetry(() => import("./pages/PortfolioPage").then((m) => ({ default: m.PortfolioPage }))));
@@ -148,7 +147,10 @@ export default function App() {
                   <Route path="/projects" element={isPaidStudent() ? <Navigate to="/home" replace /> : <LandingPage />} />
                   {/* Modules home: the teacher's catalogue and preview. A paid
                    *  child goes to /home; a demo child is bounced inside the page. */}
-                  <Route path="/modules" element={isPaidStudent() ? <Navigate to="/home" replace /> : <ModulesHomePage />} />
+                  {/* The teacher catalogue (ModulesHomePage) is unfinished (WP3 teacher
+                   *  fixes, R1): until it lands, /modules is not a page anyone
+                   *  reaches. A teacher's modules live on /projects. */}
+                  <Route path="/modules" element={<Navigate to={isPaidStudent() ? "/home" : "/projects"} replace />} />
                   <Route path="/modules/:moduleId" element={<ModulePage />} />
                   {/* P1.3 (N4): teacher cockpit — bounce students who URL-hit it.
                    *  Defense-in-depth: /api/rooms is already requireAuth (teacher JWT),
@@ -163,7 +165,9 @@ export default function App() {
                    *  here; the page itself further gates on canManageInvites (and
                    *  every invite route enforces it server-side). */}
                   <Route path="/settings/invites" element={isStudentSession() ? <Navigate to="/" replace /> : <InvitesPage />} />
-                  <Route path="/portfolio" element={<PortfolioPage />} />
+                  {/* Portfolio is a child page; a teacher's portfolio work is in each
+                   *  room's Portfolio tab (D15, SPEC §2 row 152). */}
+                  <Route path="/portfolio" element={isStudentSession() ? <PortfolioPage /> : <Navigate to="/rooms" replace />} />
                   <Route path="/rooms/:roomId" element={isStudentSession() ? <Navigate to="/" replace /> : <RoomDetailPage />} />
                   <Route path="*" element={<Navigate to="/" replace />} />
                 </Routes>

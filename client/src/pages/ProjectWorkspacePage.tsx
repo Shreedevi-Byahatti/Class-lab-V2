@@ -5,7 +5,7 @@ import { lazyRetry } from "@/lib/lazyRetry";
 import { errorLine } from "@/lib/teacherTrace";
 import { LevelCompleteSplash } from "@/components/workspace/LevelCompleteSplash";
 import { ChapterCompleteSplash } from "@/components/workspace/ChapterCompleteSplash";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useStore } from "@/store";
 import { takePendingFlush } from "@/lib/wipeGuard";
 import { setRunOutput } from "@/lib/reportContext";
@@ -1698,6 +1698,20 @@ export function ProjectWorkspacePage() {
   // opened on optimistic local state and then closed when server progress
   // arrived.
   const [stateReady, setStateReady] = useState(false);
+
+  // ?step=<taskId> (the child's portfolio "Open the lesson" on a piece to fix):
+  // open that step once the saved state has loaded, so the server merge cannot
+  // move the child back afterwards (SPEC WP3). selectTask keeps every step
+  // gate. The parameter is then dropped, so a reload resumes normally.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const stepParam = searchParams.get("step");
+  useEffect(() => {
+    if (!stepParam || !stateReady || !lesson || lesson.id !== projectId) return;
+    if (lesson.tasks.some((t) => t.id === stepParam)) selectTask(stepParam);
+    setSearchParams((prev) => { const n = new URLSearchParams(prev); n.delete("step"); return n; }, { replace: true });
+    // selectTask is a plain function (new each render); the inputs above decide when this runs.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stepParam, stateReady, lesson, projectId]);
 
   // comic-code (outputInRail): mirror a freshly GENERATED image (hero.png /
   // strip.png) into the Output rail, so an AI-image step SHOWS its result there,

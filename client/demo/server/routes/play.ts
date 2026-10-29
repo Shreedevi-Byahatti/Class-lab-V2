@@ -6,6 +6,7 @@ import { Router, json, err, asStudent, canonical, resolveStudent, type StudentCt
 import { CREDIT_COST, CREDIT_KEY_RE, REFUNDABLE_OPS, chargeAi, getCredits, placeholderSvg, refundCredits, spendCredits, kindOfMime } from "../lib";
 import { fileUrl } from "../store";
 import type { DemoProgress } from "../types";
+import { ownStepOf, stepToStamp } from "../../../../api/_utils/stepStamp";
 
 const PROGRESS_SUMMARY = (p: DemoProgress) => ({
   project_id: p.project_id,
@@ -119,10 +120,14 @@ export function registerPlay(r: Router): void {
         };
         ctx.db.progress.push(row);
       }
-      // Per-step snapshot, simplified from _utils/stepStamp.ts: stamp the
-      // step the canvas says it belongs to, else the current step.
-      const step: string | null = (typeof appLab.ownStep === "string" && appLab.ownStep) || currentTaskId;
-      if (step && blocks != null) row.blocks_by_task = { ...(row.blocks_by_task ?? {}), [step]: blocks };
+      // Per-step snapshot: the real api's rule, the same code
+      // (api/_utils/stepStamp.ts). The canvas's own step (appLab.blocksTaskId),
+      // else the live step only when the blocks changed while the child stayed
+      // on it. This used to read a field the client never sends (`ownStep`) and
+      // stamp the live step on every save, so moving to the next level copied
+      // the previous level's program onto it (QA1-02).
+      const step = stepToStamp({ existing: row, blocks, ownStep: ownStepOf(appLab), currentTaskId });
+      if (step) row.blocks_by_task = { ...(row.blocks_by_task ?? {}), [step]: blocks };
       if (typeof st.completedAt === "number") {
         if (!row.completed_at) row.completed_at = now;
       } else if (st.completedAt === null) {

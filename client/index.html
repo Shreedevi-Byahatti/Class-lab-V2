@@ -11,7 +11,10 @@
          school firewalls and CDN outages. -->
     <title>ClassLab — build, code, ship.</title>
   </head>
-  <body class="bg-bg text-text">
+  <!-- No colour classes here: index.css's base layer paints body from the
+       theme tokens (--ctp-base / --ctp-text). The old Mocha-only
+       "bg-bg text-text" utilities beat it and left a dark body in light. -->
+  <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

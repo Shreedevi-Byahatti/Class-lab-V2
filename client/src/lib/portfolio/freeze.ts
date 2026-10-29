@@ -100,7 +100,11 @@ export function freezeMazeRun(
   const levels = lesson.tasks
     .filter((t) => LEVEL_STAGES[kind].has(t.stageType ?? "") && done.has(t.id))
     .map((t) => {
-      const n = countBlocks(programs[t.id]);
+      // A solved level always has at least one block the child placed, so an
+      // empty save is not the program that solved it (a stray save from a
+      // step change or reload): unknown, shown as "Solved", never "0 blocks".
+      const c = countBlocks(programs[t.id]);
+      const n = c && c.blocks > 0 ? c : null;
       return { taskId: t.id, title: stripPictographs(t.title ?? t.id), blocks: n?.blocks ?? null, loops: n?.loops ?? null, decisions: n?.decisions ?? null };
     });
   return { ...base(lesson, marker, completed, now, conceptTitle), kind, levels };

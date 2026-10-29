@@ -7,6 +7,13 @@
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
 
+/** `pnpm demo` has no realtime server (its Supabase URL is the discard port),
+ *  so every channel retried a WebSocket forever and logged ~150 console errors
+ *  per page (QA1-13). There, nothing subscribes: the room page's ~9s poll and
+ *  each panel's fetch still keep the views current. Production is unchanged. */
+const REALTIME_OFF = import.meta.env.VITE_CLASSLAB_DEMO === "1";
+const noop = () => {};
+
 export type PresenceMe = {
   kind: "teacher" | "student";
   id: string;
@@ -32,7 +39,7 @@ export function useRoomPresence(args: {
   const meKey = args.me ? `${args.me.kind}:${args.me.id}` : null;
 
   useEffect(() => {
-    if (!args.roomId || !args.me) return;
+    if (!args.roomId || !args.me || REALTIME_OFF) return;
     const ch = supabase.channel(`room:${args.roomId}`, {
       config: { presence: { key: `${args.me.kind}:${args.me.id}` } },
     });
@@ -110,6 +117,7 @@ export function subscribeStudentProgress(
     updated_at: string;
   }) => void,
 ): () => void {
+  if (REALTIME_OFF) return noop;
   const ch = supabase
     .channel(`stu-progress:${studentId}`)
     .on(
@@ -145,6 +153,7 @@ export function subscribeRoomProgress(
     updated_at: string;
   }) => void,
 ): () => void {
+  if (REALTIME_OFF) return noop;
   const ch = supabase
     .channel(`room-progress:${roomId}`)
     .on(
@@ -173,6 +182,7 @@ export function subscribeStudentQuizEvents(
   studentId: string,
   onAnswer: (answerPayload: Record<string, unknown>) => void,
 ): () => void {
+  if (REALTIME_OFF) return noop;
   const ch = supabase
     .channel(`stu-events:${studentId}`)
     .on(
@@ -200,6 +210,7 @@ export function subscribeStudentAlerts(
   studentId: string,
   onAlert: (row: { id: number | string; created_at: string; payload: Record<string, any> }) => void,
 ): () => void {
+  if (REALTIME_OFF) return noop;
   const ch = supabase
     .channel(`stu-alerts:${studentId}`)
     .on(

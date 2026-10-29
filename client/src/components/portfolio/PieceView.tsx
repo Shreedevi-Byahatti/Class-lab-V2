@@ -51,9 +51,11 @@ export function PieceView({ piece, audience, hiddenFields = [], onToggleHide, sh
 }
 
 function MazeRun({ piece }: { piece: MazeRunPiece }) {
-  // Robo keeps one shared canvas, so usually only the last level has a saved
-  // program. Show that one honestly; never total or estimate the rest.
-  const last = [...piece.levels].reverse().find((l) => l.blocks !== null);
+  // Only levels with a saved program show counts; never total or estimate.
+  // "Final program" is the LAST level's own program (the fix step), or nothing:
+  // never an earlier level's counts standing in for it.
+  const final = piece.levels[piece.levels.length - 1];
+  const last = final && final.blocks !== null ? final : null;
   const counts = (l: MazeRunPiece["levels"][number]) =>
     [plural(l.blocks ?? 0, "block"), l.loops ? plural(l.loops, "loop") : null, l.decisions ? plural(l.decisions, "decision") : null]
       .filter(Boolean)

@@ -85,7 +85,11 @@ const prev = await t.locator(".pf-public-preview").innerText();
 ok(prev.includes("You found the loop yourself!") && !prev.includes("Aanya"), "the teacher's public preview shows the note and no real name");
 await shot(t, "teacher-check");
 await pf.locator("button.primary").click(); await t.waitForTimeout(1200);
-ok((await pf.locator(".pf-banner").first().innerText()) === "Nothing to check right now.", "approved; the queue is empty");
+{
+  const banners = await pf.locator(".pf-banner").allInnerTexts();
+  ok(banners.includes("Nothing to check right now."), "approved; the queue is empty");
+  ok(banners.some((b) => b.startsWith("Approved ") && b.includes("goes to the parent next")), "approve says where the piece went (QA1-04)");
+}
 await t.waitForTimeout(600);
 ok((await roomsBadge()) === "", "the Rooms badge clears once nothing is left to check");
 await pf.getByRole("tab", { name: /Walls/ }).click(); await t.waitForTimeout(600);

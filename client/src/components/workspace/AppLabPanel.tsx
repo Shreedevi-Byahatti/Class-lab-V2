@@ -767,6 +767,14 @@ export function AppLabPanel({
                 setErrorMsg(cfg?.forcingHint ?? "You got there! Now do it the tidy way, use a Repeat loop 🔁");
               } else {
                 const tid = project?.currentTaskId;
+                // Stamp the program that just WON under the step it won
+                // (per-step canvases only), at solve time. The autosave alone
+                // left a solved level's record to whatever save came last, so
+                // the portfolio piece showed "0 blocks" for a solved loop
+                // level (QA1-02). Only when the canvas is this step's own.
+                if (tid && perTaskRetain && loadedTaskRef.current === tid && workspaceRef.current) {
+                  setAppLabBlocks(projectId, Blockly.serialization.workspaces.save(workspaceRef.current), tid);
+                }
                 if (tid) markTaskComplete(projectId, tid);
                 onConsole?.({ kind: "info", text: "✓ Done!", ts: Date.now() });
                 if (stageType === "workshop") {
@@ -806,7 +814,7 @@ export function AppLabPanel({
     });
     runRef.current = thisRun;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [project, assets, projectId, markTaskComplete, stageType, stageConfig, onWin, taskAttemptCount, bumpTaskAttempt, onConsole]);
+  }, [project, assets, projectId, markTaskComplete, stageType, stageConfig, onWin, taskAttemptCount, bumpTaskAttempt, onConsole, perTaskRetain, setAppLabBlocks]);
 
   onRunRef.current = onRun;
 

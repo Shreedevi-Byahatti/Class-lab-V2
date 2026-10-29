@@ -52,5 +52,12 @@ export function injectBlockly(
   container: Element | string,
   options?: Blockly.BlocklyOptions,
 ): Blockly.WorkspaceSvg {
-  return Blockly.inject(container, options);
+  // Blockly's sprites and sounds are served from this app (public/blockly-media,
+  // copied from node_modules/blockly/media), not Blockly's default
+  // blockly-demo.appspot.com, an outside host a school firewall can block
+  // (QA1-13). A caller's own `media` still wins.
+  return Blockly.inject(container, { media: BLOCKLY_MEDIA, ...options });
 }
+
+/** Where Blockly loads its media from. Copied from blockly 12.5.1; re-copy the folder when Blockly is upgraded. */
+export const BLOCKLY_MEDIA = "/blockly-media/";

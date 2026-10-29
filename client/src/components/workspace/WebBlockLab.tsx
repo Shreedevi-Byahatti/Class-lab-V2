@@ -185,10 +185,10 @@ export function WebBlockLab({ projectId, toolbox, initialBlocks, starterBlocks, 
       // the finished planner; ceiling 1.3 so a mis-pinch cannot blow a block up past
       // the drop targets.
       // controls stays FALSE deliberately: Blockly's own +/-/centre pad is drawn from
-      // sprites.png on blockly-demo.appspot.com (no `media` path is set anywhere in
-      // this app), so those buttons render INVISIBLE offline / behind a school
-      // firewall. The header's − ＋ ⤢ buttons below are app-styled, always visible,
-      // and drive the same API.
+      // sprites.png, which used to come from blockly-demo.appspot.com and rendered
+      // INVISIBLE offline / behind a school firewall (now self-hosted, see
+      // lib/blockly/inject.ts). The header's − ＋ ⤢ buttons below are app-styled,
+      // always visible, and drive the same API.
       zoom: { controls: false, wheel: true, pinch: true, startScale: 1, minScale: 0.4, maxScale: 1.3, scaleSpeed: 1.15 },
       move: { scrollbars: true, drag: true, wheel: true },
       sounds: false,
@@ -408,9 +408,7 @@ export function WebBlockLab({ projectId, toolbox, initialBlocks, starterBlocks, 
           <div ref={containerRef} className="w-full h-full" />
           {/* Zoom pad, floated over the canvas top-right (NOT in the header strip):
               it belongs to the thing it acts on, and the strip is already full at
-              laptop widths. Blockly's own controls stay off — they are drawn from
-              sprites.png on blockly-demo.appspot.com, so they render invisible
-              offline / behind a school firewall. */}
+              laptop widths. Blockly's own controls stay off (see the inject call). */}
           <div className="absolute top-2 right-2 z-20 flex items-center rounded-lg overflow-hidden bg-white/95 border border-slate-200 shadow-sm">
             <button
               onClick={() => wsRef.current?.zoomCenter(-1)}

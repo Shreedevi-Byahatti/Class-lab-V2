@@ -60,6 +60,26 @@ test("Robo: solved levels only, counts only where a program was saved, never est
   assert.ok(p.concepts.every((c) => c.title && !/\p{Extended_Pictographic}/u.test(c.id)));
 });
 
+test("a solved level whose save is empty shows no count, never \"0 blocks\" (QA1-02)", () => {
+  // The Robo demo lesson, played in order: each level's own program, but the
+  // loop level's record was overwritten by an empty canvas (hat only).
+  const junior = JSON.parse(readFileSync(new URL("../../data/projects/robo-junior.json", import.meta.url), "utf8"));
+  const all = junior.tasks.map((t: { id: string }) => t.id);
+  const hatOnly = { blocks: { languageVersion: 0, blocks: [{ type: "event_when_flag_clicked" }] } };
+  const ups = (n: number) => {
+    let next: unknown = undefined;
+    for (let i = 0; i < n; i++) next = { block: { type: "movement_up", ...(next ? { next } : {}) } };
+    return { blocks: { languageVersion: 0, blocks: [{ type: "event_when_flag_clicked", ...(next ? { next } : {}) }] } };
+  };
+  const p = freezeMazeRun(junior, junior.portfolio, all, { "wake-up": ups(1), "to-the-rocket": ups(4), "climb-loop": hatOnly }, NOW, title);
+  assert.ok(!("refused" in p));
+  if ("refused" in p) return;
+  assert.deepEqual(p.levels.map((l) => [l.taskId, l.blocks]), [
+    ["wake-up", 1], ["to-the-rocket", 4], ["gather-parts", null], ["climb-tall", null], ["climb-loop", null],
+  ]);
+  assert.equal(p.levels[p.levels.length - 1].loops, null);
+});
+
 test("Robo: refused until the last level is solved", () => {
   const p = freezeMazeRun(robo, robo.portfolio, ["wake-up"], {}, NOW, title);
   assert.ok("refused" in p && p.refused === "not_finished");

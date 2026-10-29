@@ -47,6 +47,9 @@ function stateOf(p: MyPiece, open: (mode: "first" | "again" | "update") => void,
       secondary: [{ label: "Hide it", run: () => hide(true) }, { label: "Send a new version", run: () => open("update") }, lesson],
     };
   }
+  // Not finished yet: the lesson is the way forward, so it is the main action
+  // and the reason shows before the child tries to send (QA1-14).
+  if (p.notReady) return { label: "Not on your wall yet", tone: "grey", detail: p.notReady, primary: lesson };
   return { label: "Not on your wall yet", tone: "grey", primary: { label: "Send to my teacher", run: () => open("first") }, secondary: [lesson] };
 }
 
@@ -69,7 +72,7 @@ export function MyPortfolioPage() {
   useEffect(() => {
     const want = new URLSearchParams(location.search).get("send");
     const p = want && data?.pieces.find((x) => x.projectId === want);
-    if (p && data?.wallName && p.open && !p.pending && !p.live) setSending({ piece: p, mode: "first" });
+    if (p && data?.wallName && p.open && !p.pending && !p.live && !p.notReady) setSending({ piece: p, mode: "first" });
   }, [location.search, data]);
 
   async function pickName(n: string) {
@@ -165,11 +168,13 @@ export function MyPortfolioPage() {
                     a.to ? <Link key={a.label} className="sd-btn" to={a.to}>{a.label}</Link>
                       : <button key={a.label} type="button" className="sd-btn" onClick={a.run}>{a.label}</button>,
                   )}
-                  {s.primary && (
+                  {s.primary && (s.primary.to ? (
+                    <Link className={`sd-btn ${i === firstPrimary ? "primary" : ""}`} to={s.primary.to}>{s.primary.label}</Link>
+                  ) : (
                     <button type="button" className={`sd-btn ${i === firstPrimary ? "primary" : ""}`} disabled={!data.wallName} onClick={s.primary.run}>
                       {s.primary.label}
                     </button>
-                  )}
+                  ))}
                 </div>
               )}
             </article>

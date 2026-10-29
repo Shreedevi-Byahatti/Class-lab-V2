@@ -17,12 +17,25 @@ import {
 import { LessonSelector, countsFrom } from "@/components/rooms/LessonSelector";
 import { enterRoom } from "@/lib/roomContext";
 import { GRADE_OPTIONS, gradeLabel } from "@/lib/grade";
-import { buildPlayLinkShare } from "@/lib/playLink";
+import { buildPlayLinkShare, playOrigin } from "@/lib/playLink";
 import { extractAiImages, type StudentAiImage } from "@/lib/studentArtifacts";
 const PeekPanel = lazy(() => import("@/components/rooms/PeekPanel").then((m) => ({ default: m.PeekPanel })));
 import { subscribeRoomProgress } from "@/lib/realtime/roomPresence";
 import { portfolioEnabled } from "@/lib/portfolio/enabled";
-import { getPortfolioSummary } from "@/lib/portfolioApi";
+import { refreshPortfolioSummary, usePortfolioSummary } from "@/lib/portfolioSummary";
+import { getModule } from "@/lib/catalog";
+import { paidModuleOf } from "@/lib/modules";
+
+/** "Lesson N · Title" for the room subtitle, as most lesson titles already
+ *  read; a title without the number gets it from its paid module (QA1-19:
+ *  "Handover 📦" next to rooms showing "Lesson 5 · Break It"). */
+function roomLessonLabel(projectId: string, title: string): string {
+  if (/^Lesson \d/.test(title)) return title;
+  const m = paidModuleOf(projectId);
+  const i = m ? (getModule(m)?.lessonIds.indexOf(projectId) ?? -1) : -1;
+  return i >= 0 ? `Lesson ${i + 1} · ${title}` : title;
+}
+
 // The teacher's portfolio work for this room (Work to check, Walls), portfolio-
 // owned. Lazy, and only ever rendered when portfolioEnabled() (pnpm demo today).
 const TeacherPortfolio = lazy(() =>
@@ -61,14 +74,13 @@ export function RoomDetailPage() {
       return p;
     }, { replace: true });
   // "Portfolio · N to check": pieces waiting for this teacher in this room.
-  const [toCheck, setToCheck] = useState<number | null>(null);
+  // The shared summary copy, which TeacherPortfolio refreshes after every
+  // approve or send back, so the tab label drops at once (QA1-04).
+  const summary = usePortfolioSummary();
+  const toCheck = summary ? (summary[roomId]?.toCheck ?? 0) : null;
 
   async function refresh() {
-    if (portfolioEnabled()) {
-      getPortfolioSummary()
-        .then((all) => setToCheck(all[roomId]?.toCheck ?? 0))
-        .catch(() => setToCheck(null));
-    }
+    if (portfolioEnabled()) void refreshPortfolioSummary();
     try {
       const r = await apiGetRoom(roomId);
       setData(r);
@@ -188,7 +200,7 @@ export function RoomDetailPage() {
               {data.room.name}
             </h1>
             <div className="text-[13px] mt-1" style={{ color: "var(--ctp-subtext0)" }}>
-              {projectTitle ?? "Loading…"} · {studentCountLabel}
+              {projectTitle ? roomLessonLabel(data.room.projectId, projectTitle) : "Loading…"} · {studentCountLabel}
             </div>
           </div>
           <div className="flex items-center gap-2 shrink-0">
@@ -228,7 +240,9 @@ export function RoomDetailPage() {
             {/* TeacherPortfolio owns its own embedded .sd-root scope (portfolio
              *  c11ca1f7), so it mounts directly: no wrapper here. */}
             <Suspense fallback={<div className="text-[12px]" style={{ color: "var(--ctp-overlay0)" }}>Loading…</div>}>
-              <TeacherPortfolio key={`${roomId}:${tab}`} roomId={roomId} initialTab={tab} />
+              {/* Keyed on the room only: the sub-tab lives in the URL
+               *  (?tab=check|walls) without remounting (QA1-19). */}
+              <TeacherPortfolio key={roomId} roomId={roomId} initialTab={tab === "walls" ? "walls" : "check"} onTabChange={setTab} />
             </Suspense>
           </div>
         ) : data.students.length === 0 ? (
@@ -325,7 +339,7 @@ export function RoomDetailPage() {
                       place. It used to be a second, weaker copy that showed a
                       quiz or celebration step over leftover blocks. */}
                   <Suspense fallback={<div className="text-[12px]" style={{ color: "var(--ctp-overlay0)" }}>Loading…</div>}>
-                    <PeekPanel key={selected.id} inline roomId={data.room.id} studentId={selected.id} projectId={data.room.projectId ?? undefined} />
+                    <PeekPanel key={`${selected.id}:${data.room.projectId ?? ""}`} inline roomId={data.room.id} studentId={selected.id} projectId={data.room.projectId ?? undefined} />
                   </Suspense>
                   {aiImages?.studentId === selected.id && aiImages.images.length > 0 && (
                     <StudentAiGallery images={aiImages.images} />
@@ -496,7 +510,7 @@ function StudentRow({
   // this is the reliable liveness signal (not the fragile WebSocket presence).
   const activeNow = !!student.last_seen_at && Date.now() - new Date(student.last_seen_at).getTime() < 35_000;
   const [copied, setCopied] = useState(false);
-  const playUrl = `${typeof window !== "undefined" ? window.location.origin : ""}/play/${student.token}`;
+  const playUrl = `${playOrigin()}/play/${student.token}`;
 
   async function copyLink() {
     try {

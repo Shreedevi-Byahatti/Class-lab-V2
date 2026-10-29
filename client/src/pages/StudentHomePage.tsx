@@ -51,6 +51,7 @@ const COPY = {
   doneLine: "Done for now. Your teacher opens the next lesson.",
   empty: "Your teacher opens your first lesson in class.",
   checkAgain: "Check again",
+  allLessons: "See all lessons",
   offline: "Can't reach ClassLab right now. Showing what this iPad saved.",
   tryAgain: "Try again",
   card: {
@@ -158,7 +159,7 @@ export function StudentHomePage() {
           <>
             {/* With a grid, the featured card says "You are here"; the band
              *  does not say it a second time (one accent per screen). */}
-            <FeaturedBand card={featured} cta={cta} voice={voice} pill={cards.length < 2} />
+            <FeaturedBand card={featured} cta={cta} voice={voice} pill={cards.length < 2} isOpen={scope.isOpen} />
             {cards.length >= 2 && (
               <section aria-label="Your modules">
                 <div className={`sd-grid sh-grid${cards.length % 2 === 1 ? " odd" : ""}`}>
@@ -219,7 +220,21 @@ function Header({
 }
 
 /** The featured module: art, the Ships line, one bar, and the page's only primary action. */
-function FeaturedBand({ card, cta, voice, pill }: { card: ModuleCardData; cta: HomeCta; voice: Voice; pill: boolean }) {
+function FeaturedBand({
+  card,
+  cta,
+  voice,
+  pill,
+  isOpen,
+}: {
+  card: ModuleCardData;
+  cta: HomeCta;
+  voice: Voice;
+  /** No grid below (one module): the band carries the state pill, the way to
+   *  the module page and the final-piece chip itself (QA1-01). */
+  pill: boolean;
+  isOpen: (projectId: string) => boolean;
+}) {
   const v = card.view;
   const lesson = cta.lesson;
   const thumb = lesson?.thumbnail ?? v.lessons.find((l) => l.href && l.thumbnail)?.thumbnail ?? null;
@@ -240,14 +255,19 @@ function FeaturedBand({ card, cta, voice, pill }: { card: ModuleCardData; cta: H
       </div>
       <div className="sd-band-body">
         <div className="sd-eyebrow">Module {pad2(card.position)}</div>
-        <h2>{card.title}</h2>
+        {/* The title is the way to the module page (every lesson in it). */}
+        <h2>
+          <Link to={`/modules/${card.moduleId}`} className="sh-band-title">
+            {card.title}
+          </Link>
+        </h2>
         {card.ships && (
           <p className="sd-ships">
             <b>Ships:</b> {card.ships}
           </p>
         )}
         <div className="sd-progress-line">
-          <Bar pct={counts.total ? counts.done / counts.total : 0} green={v.finished} label={countText} />
+          <Bar pct={counts.total ? counts.done / counts.total : 0} green={v.finished} label={countText} valueText={countText} />
           <span>
             {counts.done} <span className="den">of {plural(counts.total, "lesson")}</span>
           </span>
@@ -259,6 +279,7 @@ function FeaturedBand({ card, cta, voice, pill }: { card: ModuleCardData; cta: H
         ) : (
           <p className="sd-next">{COPY.doneLine}</p>
         )}
+        {pill && <FinalChip moduleId={card.moduleId} isOpen={isOpen} />}
       </div>
       <div className="sd-band-resume">
         <div className="sd-resume-k">
@@ -271,6 +292,10 @@ function FeaturedBand({ card, cta, voice, pill }: { card: ModuleCardData; cta: H
         )}
         {voice !== "young" && lesson && active && <StepLine lesson={lesson} />}
         <BandAction cta={cta} />
+        {/* A quiet text link, never a second button: the band keeps one action. */}
+        <Link to={`/modules/${card.moduleId}`} className="sh-all">
+          {COPY.allLessons}
+        </Link>
       </div>
     </section>
   );
@@ -328,9 +353,7 @@ function ModuleCard({ card, state, isOpen }: { card: ModuleCardData; state: Card
           ? COPY.start
           : COPY.open;
   const actionTone = state === "next" ? " amber" : state === "current" || state === "inprogress" ? "" : " purple";
-  const final = portfolioEnabled() ? finalLessonOf(card.moduleId) : null;
-  const ready = final?.status === "ready" ? final : null;
-  const finalOpen = ready ? isOpen(ready.projectId) : false;
+  const ready = readyFinal(card.moduleId);
   return (
     <div className="sh-cell">
     <Link
@@ -349,7 +372,12 @@ function ModuleCard({ card, state, isOpen }: { card: ModuleCardData; state: Card
         </p>
       )}
       <div className="sd-card-foot">
-        <Bar pct={v.counts.total ? v.counts.done / v.counts.total : 0} green={state === "finished"} label={`${v.counts.done} of ${plural(v.counts.total, "lesson")}`} />
+        <Bar
+          pct={v.counts.total ? v.counts.done / v.counts.total : 0}
+          green={state === "finished"}
+          label={`${v.counts.done} of ${plural(v.counts.total, "lesson")}`}
+          valueText={`${v.counts.done} of ${plural(v.counts.total, "lesson")}`}
+        />
         <span className="frac">
           {v.counts.done}
           <span className="den">/{v.counts.total}</span>
@@ -357,15 +385,30 @@ function ModuleCard({ card, state, isOpen }: { card: ModuleCardData; state: Card
         <span className={`sd-btn sm${actionTone}`}>{action}</span>
       </div>
     </Link>
-      {ready && (
-        <Link
-          to={`/portfolio#${ready.projectId}`}
-          className="sd-chip quiet sh-final"
-          aria-label={`Final piece, Lesson ${ready.n}, ${finalOpen ? "open" : "locked"}. Open my portfolio`}
-        >
-          {`Final piece: Lesson ${ready.n}${finalOpen ? "" : " · Locked"}`}
-        </Link>
-      )}
+      {ready && <FinalChip moduleId={card.moduleId} isOpen={isOpen} className="sh-final" />}
     </div>
+  );
+}
+
+/** The module's final piece, only with the portfolio on and a "ready" final. */
+function readyFinal(moduleId: string) {
+  const final = portfolioEnabled() ? finalLessonOf(moduleId) : null;
+  return final?.status === "ready" ? final : null;
+}
+
+/** Final-piece chip: links to the child's /portfolio. Its state is the
+ *  capstone's open or locked state only (see ModuleCard). */
+function FinalChip({ moduleId, isOpen, className }: { moduleId: string; isOpen: (projectId: string) => boolean; className?: string }) {
+  const ready = readyFinal(moduleId);
+  if (!ready) return null;
+  const open = isOpen(ready.projectId);
+  return (
+    <Link
+      to={`/portfolio#${ready.projectId}`}
+      className={`sd-chip quiet${className ? ` ${className}` : " sh-band-final"}`}
+      aria-label={`Final piece, Lesson ${ready.n}, ${open ? "open" : "locked"}. Open my portfolio`}
+    >
+      {`Final piece: Lesson ${ready.n}${open ? "" : " · Locked"}`}
+    </Link>
   );
 }

@@ -73,10 +73,14 @@ function PublicPage({ linkId, projectId }: { linkId: string; projectId: string |
   useEffect(() => {
     (projectId ? api.getPiece(linkId, projectId) : api.getWall(linkId)).then(setWall).catch(() => setWall({ unavailable: true }));
   }, [linkId, projectId]);
+  // D2: the child's look, else light. The single-piece read carries the wall's
+  // look too, so a piece link matches the wall it came from.
+  useEffect(() => {
+    if (wall && !("unavailable" in wall)) document.documentElement.setAttribute("data-theme", wall.theme ?? "light");
+  }, [wall]);
   if (!wall) return <Shell><p className="pf-piece-sub">Loading…</p></Shell>;
   if ("unavailable" in wall) return <Nothing />;
   if ("pieces" in wall) {
-    document.documentElement.setAttribute("data-theme", wall.theme ?? "light"); // D2: the child's look, else light
     return (
       <Shell>
         <WallView wall={wall} mode="public" pieceHref={(id) => `?l=${encodeURIComponent(linkId)}&p=${encodeURIComponent(id)}`} loadImage={async (pid) => api.publicImageUrl(linkId, pid)} />

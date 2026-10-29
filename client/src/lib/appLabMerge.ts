@@ -13,7 +13,23 @@
 type AppLabEntry = { blocks?: unknown; blocksByTask?: Record<string, unknown> } & Record<string, unknown>;
 export type AppLabMap = Record<string, AppLabEntry>;
 
-export function mergeAppLabProjects<T extends AppLabMap>(local: T | undefined, server: T | undefined): T {
+/** Steps the server has as completed and this browser's copy does not: there the
+ *  local copy is provably older (the step was finished elsewhere, or after the
+ *  last local backup reached disk). */
+export function serverAheadSteps(localDone: readonly string[] | undefined, serverDone: readonly string[] | undefined): Set<string> {
+  const mine = new Set(localDone ?? []);
+  return new Set((serverDone ?? []).filter((id) => !mine.has(id)));
+}
+
+export function mergeAppLabProjects<T extends AppLabMap>(
+  local: T | undefined,
+  server: T | undefined,
+  /** Steps whose saved program comes from the server even when local has one
+   *  (serverAheadSteps). A stale local copy otherwise put an empty canvas back
+   *  over a solved level's program, and the next save erased it on the server
+   *  too (QA1-02: the Robo loop level froze as "0 blocks"). */
+  serverAhead: ReadonlySet<string> = new Set(),
+): T {
   const out: AppLabMap = { ...(server ?? {}) };
   for (const [id, mine] of Object.entries(local ?? {})) {
     const theirs = out[id];
@@ -26,7 +42,11 @@ export function mergeAppLabProjects<T extends AppLabMap>(local: T | undefined, s
     const definedMine = Object.fromEntries(Object.entries(mine).filter(([, v]) => v !== undefined));
     const merged: AppLabEntry = { ...theirs, ...definedMine };
     if (theirs.blocksByTask || mine.blocksByTask) {
-      merged.blocksByTask = { ...(theirs.blocksByTask ?? {}), ...(mine.blocksByTask ?? {}) };
+      const byTask: Record<string, unknown> = { ...(theirs.blocksByTask ?? {}), ...(mine.blocksByTask ?? {}) };
+      for (const step of serverAhead) {
+        if (theirs.blocksByTask && step in theirs.blocksByTask) byTask[step] = theirs.blocksByTask[step];
+      }
+      merged.blocksByTask = byTask;
     }
     out[id] = merged;
   }

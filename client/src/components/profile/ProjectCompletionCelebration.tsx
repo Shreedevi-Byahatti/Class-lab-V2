@@ -246,13 +246,13 @@ export function ProjectCompletionCelebration() {
               {" earned."}
               {offer ? (
                 <> You can put <span className="font-bold" style={{ color: "var(--ctp-text)" }}>{offer.title}</span> on your portfolio wall.</>
-              ) : (
+              ) : isStudentSession() ? (
                 <>
                   {" "}
                   <span className="font-bold" style={{ color: "var(--ctp-text)" }}>{getLesson(project.projectId)?.title ?? project.projectId.replace(/-/g, " ")}</span>
                   {" is now in your portfolio."}
                 </>
-              )}
+              ) : null}
             </div>
 
             {offer && (

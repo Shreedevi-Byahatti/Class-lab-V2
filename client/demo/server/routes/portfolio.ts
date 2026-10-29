@@ -128,7 +128,18 @@ const versionRefs = (ctx: Ctx, keep: (v: E.VersionRecord) => boolean) =>
 /** A demo child's one lesson is always open; a paid child's only once the
  *  teacher opened it (the real server's unlocked-only gate, SPEC §6 row 26). */
 const isOpenFor = (s: StudentCtx) => (projectId: string) => s.type === "demo" || s.unlockedProjects.includes(projectId);
-const mine = (ctx: Ctx, s: StudentCtx) => E.myPortfolio(state(ctx), info(s), offersFor(s), roomActive(ctx, s.classId), isOpenFor(s));
+const mine = (ctx: Ctx, s: StudentCtx) => {
+  const out = E.myPortfolio(state(ctx), info(s), offersFor(s), roomActive(ctx, s.classId), isOpenFor(s));
+  // Say up front when a piece can't be sent yet (the lesson isn't finished),
+  // instead of a Send button whose sheet then refuses (QA1-14). The same
+  // freezer the send runs, so the two never disagree.
+  for (const p of out.pieces) {
+    if (!p.open || p.pending || p.live) continue;
+    const f = freeze(ctx, s, p.projectId);
+    if ("refused" in f) p.notReady = f.message;
+  }
+  return out;
+};
 
 /** Freeze the child's saved work for one offered lesson (never invented). */
 function freeze(ctx: Ctx, s: StudentCtx, projectId: string): FrozenPiece | { refused: string; message: string } {
@@ -140,9 +151,12 @@ function freeze(ctx: Ctx, s: StudentCtx, projectId: string): FrozenPiece | { ref
   const completed: string[] = row?.completed_task_ids ?? [];
   const now = deps.now();
   if (marker.piece === "maze-run" || marker.piece === "game-run") {
-    const programs: Record<string, unknown> = { ...((row?.blocks_by_task as Record<string, unknown>) ?? {}) };
-    // Robo keeps one shared canvas: the last program saved belongs to the step it was on.
-    if (row?.blocks_json && row.current_task_id && !programs[row.current_task_id]) programs[row.current_task_id] = row.blocks_json;
+    // The client's own per-step map (saved in the state blob, stamped by the
+    // canvas that owns the step, and at solve time) wins over the server's
+    // derived blocks_by_task, which only fills steps the client map lacks.
+    const own = (row?.extra as { appLabProjects?: Record<string, { blocksByTask?: Record<string, unknown> }> } | undefined)
+      ?.appLabProjects?.[projectId]?.blocksByTask;
+    const programs: Record<string, unknown> = { ...((row?.blocks_by_task as Record<string, unknown>) ?? {}), ...(own ?? {}) };
     return freezeMazeRun(lesson, marker, completed, programs, now, conceptTitle);
   }
   if (marker.piece === "comic") {
@@ -341,7 +355,8 @@ export function registerPortfolio(r: Router): void {
     if (!LINK_RE.test(ctx.params.linkId)) return UNAVAILABLE;
     const w = E.publicWall(state(ctx), ctx.params.linkId, (c) => roomActive(ctx, c), project, order);
     const p = w?.pieces.find((x) => x.projectId === ctx.params.projectId);
-    return p ? { status: 200, body: p, headers: UNAVAILABLE.headers } : UNAVAILABLE;
+    // The wall's look rides along, so a piece link matches its wall (R8).
+    return p ? { status: 200, body: { ...p, theme: w!.theme }, headers: UNAVAILABLE.headers } : UNAVAILABLE;
   });
   // Only a piece the public may see right now: the same check as the piece page.
   r.get("/api/public/piece/:linkId/:projectId/image", (ctx) => {

@@ -10,6 +10,10 @@
 @container sd (max-width: 760px) { .pf-wrap { padding-inline: 16px; } }
 /* A studio scope embedded in a non-studio page (the room page's tabs). */
 .sd-root.pf-embed { height: auto; overflow: visible; background: transparent; border-radius: var(--r-panel); }
+/* Inside the room page: the room's full width, and the room tabs' accent on the
+ * sub-tabs too (one accent for both tab levels, QA1-19). */
+.sd-root.pf-embed.pf-page { max-width: none; }
+.pf-embed .pf-tab[aria-selected="true"] { border-bottom-color: var(--ctp-mauve); }
 
 .pf-piece { display: grid; gap: 14px; }
 .pf-piece-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
@@ -80,9 +84,11 @@
   border: 1px dashed var(--border-next); background: var(--tint-next); color: var(--text-strong);
   border-radius: var(--r-row); padding: 10px 14px; font-size: var(--fs-meta);
 }
+/* Strong text on the amber tint (not dark text on solid amber, which was too
+ * low-contrast in light, QA1-19). */
 .pf-demo-tag {
-  display: inline-block; font-size: var(--fs-pill); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
-  color: var(--text-on-accent); background: var(--amber); border-radius: var(--r-pill); padding: 2px 8px;
+  display: inline-block; justify-self: start; font-size: var(--fs-pill); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--text-strong); background: var(--tint-next); border: 1px solid var(--border-next); border-radius: var(--r-pill); padding: 2px 8px;
 }
 
 /* the child's portfolio page */

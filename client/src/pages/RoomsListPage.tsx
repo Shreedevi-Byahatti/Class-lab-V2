@@ -137,7 +137,9 @@ export function RoomsListPage() {
           <div className="grid grid-cols-3 gap-3 mb-6">
             <Stat label={tab === "classrooms" ? "Classrooms" : "Demo Room"} value={shown.length}                  color="var(--ctp-green)" />
             <Stat label="Students"                                       value={shownKids}                     color="var(--ctp-mauve)" />
-            <Stat label="Started"                                        value={`${shownStarted}/${shownKids}`} color="var(--ctp-yellow)" />
+            {/* completedCount is per room's CURRENT lesson, so say so: opening
+             *  the next lesson resets it without anyone losing work (QA1-07). */}
+            <Stat label="Started this lesson"                            value={`${shownStarted}/${shownKids}`} color="var(--ctp-yellow)" />
           </div>
         )}
 

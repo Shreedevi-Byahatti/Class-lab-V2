@@ -87,7 +87,7 @@ export function ModulePage() {
     if (!session || session.type !== "paid") return <Navigate to="/projects" replace />;
     if (!manifest || !view || !scope || !scope.modules.includes(moduleId)) return <Navigate to="/home" replace />;
   } else if (!manifest || !view) {
-    return <Navigate to="/modules" replace />;
+    return <Navigate to="/projects" replace />;
   }
 
   const audience: Audience = scope ? "student" : "teacher";
@@ -114,8 +114,10 @@ export function ModulePage() {
   return (
     <div className="mp-root" data-voice={voice} data-tint={tint}>
       <div className="mp-wrap">
-        <Link to={audience === "student" ? "/home" : "/modules"} className="mp-back">
-          {audience === "student" ? "← Projects" : "← Modules"}
+        {/* Both go back to "Projects": the child's is /home, the teacher's
+         *  /projects (no teacher /modules page yet, R1). */}
+        <Link to={audience === "student" ? "/home" : "/projects"} className="mp-back">
+          ← Projects
         </Link>
 
         {offline && (

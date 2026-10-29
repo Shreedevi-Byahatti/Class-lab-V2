@@ -119,6 +119,28 @@ test("unknown routes answer 501, not a fake success", async () => {
   assert.ok(logs.some((l) => l.includes("not implemented: GET /api/play/portfolio/wall")));
 });
 
+test("per-step programs are stamped like the real api: own step, never a moved canvas (QA1-02)", async () => {
+  const AANYA = "demo-demo-aanya-play-link";
+  const prog = (n: number) => {
+    let next: unknown = undefined;
+    for (let i = 0; i < n; i++) next = { block: { type: "movement_up", ...(next ? { next } : {}) } };
+    return { blocks: { languageVersion: 0, blocks: [{ type: "event_when_flag_clicked", ...(next ? { next } : {}) }] } };
+  };
+  const put = (state: Record<string, unknown>) => call("PUT", "/api/play/progress", { projectId: "robo-junior", state }, AANYA);
+  const l1 = prog(1);
+  // Level 1's own canvas.
+  assert.equal((await put({ currentTaskId: "wake-up", appLabProjects: { "robo-junior": { blocks: l1, blocksTaskId: "wake-up" } } })).status, 200);
+  // The child moves on: the save carries level 1's canvas, now under level 2. Old shared-canvas client (no blocksTaskId).
+  await put({ currentTaskId: "to-the-rocket", completedTaskIds: ["wake-up"], appLabProjects: { "robo-junior": { blocks: l1 } } });
+  // A per-step client names the canvas's own step even when the live step differs.
+  await put({ currentTaskId: "climb-loop", appLabProjects: { "robo-junior": { blocks: prog(4), blocksTaskId: "to-the-rocket" } } });
+  const st = await call("GET", "/api/__demo/state");
+  const row = st.json.progress.find((p: { project_id: string }) => p.project_id === "robo-junior");
+  assert.deepEqual(Object.keys(row.blocks_by_task).sort(), ["to-the-rocket", "wake-up"]);
+  assert.deepEqual(row.blocks_by_task["wake-up"], l1);
+  assert.deepEqual(row.blocks_by_task["to-the-rocket"], prog(4));
+});
+
 test("state persists to disk and reset reseeds", async () => {
   demo.flush();
   const saved = JSON.parse(fs.readFileSync(path.join(tmp, ".state.json"), "utf8"));
