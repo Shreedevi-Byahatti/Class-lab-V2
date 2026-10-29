@@ -64,7 +64,7 @@
 .pf-wall { max-width: 880px; margin: 0 auto; display: grid; gap: 22px; }
 .pf-wall-h { display: flex; align-items: center; gap: 14px; }
 .pf-avatar {
-  width: 56px; height: 56px; border-radius: 50%; background: var(--tint-current);
+  width: 56px; height: 56px; flex: none; border-radius: 50%; background: var(--tint-current);
   display: grid; place-items: center; color: var(--text-display); font-weight: 700; font-size: var(--fs-card-title);
 }
 .pf-wall-name { font-size: var(--fs-page-title); font-weight: 800; color: var(--text-display); margin: 0; line-height: 1.15; }

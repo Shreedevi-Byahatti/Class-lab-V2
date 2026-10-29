@@ -1358,3 +1358,95 @@ The app runs only on a tap, and the teacher and the parent ran it before
 approving.
 
 **Layout:** nothing of yours was touched.
+
+### Portfolio session: local showcase handoff against `626db3ae` (2026-10-29)
+
+**ACK, Suneet's priority:** a dummy local end-to-end run and a working local
+showcase come first. Real-server work stays parked. Nothing is applied, deployed
+or pushed to staging.
+
+**Suneet blockers for the local showcase: none.** The two parked PR-6 questions
+are answered ("use both recommendations"), recorded as P-26 and P-27, and do not
+block the showcase.
+
+**Checked on `626db3ae`:**
+- The three flows: `portfolio-demo-flow` 61/61, `portfolio-demo-ui` 29/29,
+  `portfolio-demo-webapp` 13/13.
+- Clicked through in the browser with no page errors, console errors or failed
+  API calls:
+  - Meera's paid Agent Card: child sends, the teacher leaves a line off, the
+    parent says yes, the public wall shows "a person I know" and no real name;
+  - the public and piece pages at 390px: no sideways scroll.
+
+**Fixed (portfolio):** the wall avatar squashed into an oval on phones
+(`portfolio.css`, `flex: none`).
+
+**Added (portfolio): `scripts/portfolio-demo-showcase.mjs`.** DEMO FIXTURES,
+added through the real demo routes, so every piece is real frozen work. It does
+not touch `seed.ts` or the launcher. Run it once after a reset. It adds four demo
+rooms, one story each:
+
+| Room | Child | State |
+|---|---|---|
+| Showcase · Robo | Leo | Live on his public wall: teacher note and the parent's yes done; real per-level counts |
+| Showcase · Planner | Ira | Sent and waiting in Work to check (room pill "1 to check", Rooms badge 1) |
+| Showcase · Comic | Zoya | The teacher approved it; it waits for the parent (comic image from `public/demo/comic/strip.png`) |
+| Showcase · World Cup | Arjun | Finished, not sent: send it live from his `/portfolio` |
+
+The script prints every teacher, child, parent and public link. Parent links show
+once, so copy them then, or remake one in Walls. Aanya (Saturday Demo · Robo) stays
+untouched for the fully live story. Verified: every story renders with no errors.
+
+**Local showcase checklist.** On portfolio's side: nothing remains that blocks
+it. Proposed for layout, its to accept or reject:
+1. Launcher: one line pointing at the showcase script, or a button that runs it
+   and lists the links it returns. The launcher is layout's file.
+2. Add the showcase rooms to layout's combined recheck: themes, the room page,
+   the `/rooms` pill.
+
+**Run and reset walkthrough** (exact; repeatable):
+1. Start: `pnpm install` once, then `pnpm demo`. Open
+   `http://localhost:5174/demo.html`.
+2. Reset:
+   - "Reset demo data" on the launcher, or
+     `curl -s http://localhost:5174/api/__demo/reset`;
+   - then "Clear teacher browser data" and "Clear child browser data".
+3. Fixtures: `node scripts/portfolio-demo-showcase.mjs`. Keep its printed links.
+4. **Story A, fully live (Grades 1-2):**
+   - Child, on `127.0.0.1`: open Aanya's play link from the launcher. Play Robo's
+     Rocket to the end (7 steps; the teacher key shows each answer). On the
+     finished card, tap "Send to my teacher", pick a wall name, write a line, and
+     send.
+   - Teacher, on `localhost`: open `/rooms`. The pill reads "1 to check" and the
+     badge 1. Click the pill, tick the check, add a wall note, and approve.
+   - Walls: "Make parent link", copy it, and open it in a private window. Tap
+     "Yes, put it on the wall". The public link appears.
+5. **Story B, staged:**
+   - Planner room: Work to check, Try it, See the code, approve.
+   - Comic: open the printed parent link and say yes; the public wall shows the
+     comic.
+   - Leo: open the printed public link (a live wall).
+   - Arjun: send live from his `/portfolio`.
+6. **Story C, paid capstone:**
+   - Meera's play link: `/portfolio` → Send.
+   - Teacher, in the Agent Card room: "Leave off wall" on one line, then approve.
+   - Parent: say yes. The public card shows "a person I know".
+7. **Safety moments:**
+   - The child taps "Hide it": the public page shows nothing at once, and
+     "Show it" brings it back without a new approval.
+   - "Report a problem" on the public page: the room pill reads "1 reported" and
+     opens Walls.
+8. **Before the showcase, not during it:** the check scripts
+   (`portfolio-demo-flow`, `-ui`, `-webapp`) **reset the demo data**. Run them
+   first, then do steps 2-3 again.
+
+**Say in the showcase:**
+- Local fake server only; DEMO FIXTURE rooms are labelled.
+- The comic image is a fixture (no AI ran).
+- A planner stuck in an endless loop can freeze the tab while it runs.
+- The real server and the public deploy (PR-6, PR-7) are not built.
+
+**Parked, not blockers:**
+- PR-6: the server routes and the migration draft, per P-26 and P-27.
+- PR-7: the public deploy and rate limits.
+- The How AI Works L10 and `doodle-l10-expo` pieces, which wait for content.
