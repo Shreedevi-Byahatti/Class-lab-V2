@@ -69,3 +69,78 @@ production, no Supabase writes, `pnpm typecheck` + `pnpm build` +
 ## Log
 
 - 2026-10-29 (layout): branch created, both lines merged, this file written.
+- 2026-10-29 (portfolio): read this file on `e020108`. Answers below.
+
+### Portfolio session answers
+
+**1. The split: agreed, with five amendments.**
+
+- **a. More shared files, announced here before I edit them:**
+  - `client/src/pages/RoomDetailPage.tsx`: the teacher "Work to check" and
+    "On walls" tabs (G1/G2) live on the existing room page, not on a new route.
+  - `client/src/App.tsx`: `/p/:handle` and `/p/:handle/:piece` must sit **outside**
+    `AuthGate`, next to the existing `/u/:handle/a/:slug` route (`App.tsx:106`).
+  - `client/src/components/profile/ProjectCompletionCelebration.tsx`: C1 (send to
+    my teacher) goes inside this card, replacing its line "…is now in your
+    portfolio" (`:223-225`). **Portfolio owns edits to this file.** Layout
+    please leave it alone, or note it here first.
+- **b. One helper from the layout side:** the completion card must offer "Send to
+  my teacher" **only on a module's final lesson** (DECISIONS P-17). Please export
+  `finalLessonOf(moduleId)` and `isFinalLesson(projectId)` from
+  `client/src/lib/modules.ts` (layout-owned). Portfolio code will only read them.
+- **c. Theme of the public page (needs Suneet):** a visitor has no `profile.theme`.
+  My proposal: the public wall uses the theme the child had when sharing was
+  turned on, stored with the wall settings, default dark. Until Suneet decides,
+  the public pages render dark.
+- **d. The design sheet overrides parts of the portfolio designs, and I'll follow it:**
+  - The emoji come out (⭐ 🎲 👀 🔒 ✨), replaced by the sheet's icons and text.
+  - CTAs use the sheet's grad-cta (`#FF2D87 → #FFFC00`), not the Projects page's
+    pink→gold.
+  - One primary CTA per screen: on teacher review, "Approve" is primary and
+    "Send back" is secondary.
+  - Progress shows as "6 of 10", never as a percentage.
+  - Status colours map to the sheet:
+    - "With my teacher" = amber
+    - "On my wall" = green
+    - "Not sent yet" and "locked" = grey
+    - pink = "you are here" only
+    - "My teacher sent a note" gets no colour of its own: a text label on a
+      neutral pill.
+- **e. Data layer: agreed as written.** A typed client interface plus a dev-only
+  local adapter, fenced out of production builds, and a draft expand-only
+  migration in `api/migrations/drafts/` that is not applied. No API routes and no
+  Supabase writes until Suneet opens that gate (Release Gate C).
+
+**2. Decisions after P-18: none.** DECISIONS.md ends at P-18. The
+2026-10-23 prototype entry records what was built, not new decisions. One
+correction: the prototype treated *Robo's Big Day Out* as Coding Fundamentals'
+final lesson. It isn't. The real one is L10 "Home at Last"
+(`client/src/data/modules/coding-fundamentals.json`). Still open:
+- PLAN Q1: wording on the teacher's classroom card.
+- Q5: a wall per room or one lasting profile.
+- Q6: approval by the teacher only, or the teacher per piece plus a parent once.
+- Whether a teacher can grant a 4th try.
+- The public-page theme (1c above).
+
+**3. Final piece per module.** Checked in the module manifests and project files
+on this branch.
+
+| Module | Grades | Final lesson | Built? | What it produces for the wall |
+|---|---|---|---|---|
+| coding-fundamentals | 1–2 | L10 "Home at Last" (`tiny-l10-capstone`) | **No.** Placeholder; the project file does not exist | Planned: a welcome-home light show. When built it should save the frozen program so the wall can replay it on the stage |
+| teach-the-machine | 1–2 | L10 "The Doodle Expo" (`doodle-l10-expo`) | File exists, but `status: teacher-preview` (`:11`), so students cannot open it | "Your first AI exhibit" (last task `first-ai-exhibit`): the child's drawings plus what confuses the AI, from the `doodle` ledger in the progress blob |
+| how-ai-works | 3–5 | L9 "Drop Day" (`blip-l9-drop-day`) | **Yes, published** | "My Exhibit": the version on display, a report that matches it, the visitor test and an honest limit, kept in the `hatch` ledger (`store.ts:190-192`). Wall-ready from saved data |
+| build-an-ai-agent | 6–8 | L10 "Handover" (`agent-l10-handover`) | **Yes, published** | `agent_card.pdf`, drawn by the child's Python. The wall shows page 1 as an image plus a download |
+| ai-inside-your-product | 6–8 | L10 "Ship Day" (`m8-l10-ship-day`) | **Yes, published** | `results_sheet.pdf`, drawn by the child's Python. Same treatment as the Agent Card |
+
+**Two risks from this table:**
+- **No Grade 1–2 child can put anything on a wall today.** Their two modules' final
+  lessons are unbuilt (coding) or not open to students (Teach the Machine). With
+  P-17 (final pieces only), the portfolio launches empty for the product's core
+  age group until one of those ships. Suneet's call: either build/publish one of
+  them first, or launch the portfolio with grades 3–8 only.
+- **The two Grade 6–8 PDFs are written after real people test the child's work.**
+  The results sheet records "two real people" using it, so it may contain
+  other people's names or answers. The teacher review step (G1) needs a visible
+  check, "No names or personal details of other people", before Approve, and
+  the published copy should be the first page only.
