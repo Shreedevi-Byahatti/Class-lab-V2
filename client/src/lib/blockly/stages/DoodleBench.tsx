@@ -4,6 +4,7 @@ import {ReferencePicture} from "./DoodleReference";
 import { StudioFooter, PlayPrompt, GuessWindow, PictureChoices, PredictionToken, CheckedPictures } from "./DoodlePlay";
 import { DoodleTeachingCards } from "./DoodleTeachingCards";
 import { DoodleStudioTask } from "./DoodleStudioTask";
+import { LabBoardBand, LabBoardStrip, LabBoardTitleBar } from "@/components/workspace/LabBoardChrome";
 /**
  * DoodleBench — "My Picture Learner", the Grades 1–2 bench for Teach the
  * Machine. One component, six modes (schema.ts `DoodleConfig`):
@@ -108,10 +109,16 @@ function DoodleBenchContent({ config, ledger, siblings, onLedger, taskId, onWin,
   );
 
   return (
-    // paddingBottom, not padding: the workspace floats a "Tips" strip over the
-    // bottom of this panel, and the bench's last control (L5's "Finish my
-    // audit", the "Next →" door) was rendering underneath it, cut in half.
-    <div className={`w-full h-full ${config.activityLayout ? "doodle-activity" : ""}`} data-testid="doodle-bench" style={config.activityLayout ? { display:"flex", flexDirection:"column", overflow:"hidden", fontFamily:"inherit" } : { overflow:"auto", padding:12, paddingBottom:56, background:"#f7f3ff", fontFamily:"inherit" }}>
+    // The standard Lab chrome (LabBoardChrome): strip, the LabConcepts title
+    // bar, the board, and the band. Doodle boards have no Look/Do/Check, so
+    // there is no step layer.
+    <div className="lab-frame">
+    <LabBoardStrip count={1} at={won ? 1 : 0} />
+    <LabBoardTitleBar />
+    {/* paddingBottom, not padding: the workspace floats a "Tips" strip over the
+        bottom of this panel, and the bench's last control (L5's "Finish my
+        audit") was rendering underneath it, cut in half. */}
+    <div className={`w-full ${config.activityLayout ? "doodle-activity" : ""}`} data-testid="doodle-bench" style={config.activityLayout ? { flex:1, minHeight:0, display:"flex", flexDirection:"column", overflow:"hidden", fontFamily:"inherit" } : { flex:1, minHeight:0, overflow:"auto", padding:12, paddingBottom:56, background:"#f7f3ff", fontFamily:"inherit" }}>
       <div className={config.activityLayout ? "doodle-play-content" : undefined}>
       {!config.activityLayout && header}
       {["sort", "list", "quiz", "gallery", "practice"].includes(config.mode) && config.referenceActivity!=="world-plan" && <DoodleStudioTask config={config} world={world} projectId={ledger.lessonId} taskId={taskId} onDone={() => win(true)} onReset={() => win(false)} onAdvance={onAdvance} onMentorText={setStudioPrompt} />}
@@ -137,14 +144,12 @@ function DoodleBenchContent({ config, ledger, siblings, onLedger, taskId, onWin,
       {listOpen && <TrickyListModal world={world} owner={owner} ledger={ledger} apply={apply} classOf={classOf} onClose={() => setListOpen(false)} />}
       </div>
       {config.activityLayout && config.mode !== "quiz" && <StudioFooter onReplay={onReplay} ready={won} onNext={config.mode === "gallery" ? undefined : onAdvance} text={config.mode === "learn" ? (won ? "Ready for the next discovery." : config.review ? "Check each picture and its name." : config.teach!==false ? "Press Teach when your collection is ready." : "Draw first. Then tap its tray.") : config.mode === "practice" ? studioPrompt : config.mode === "sort" && studioPrompt ? studioPrompt : config.mode === "gallery" ? "Next time: teach your own AI." : won && !["question", "claim", "nexttest", "route", "guide"].includes(config.mode) ? "Nice checking!" : config.mode === "sort" ? "Tap a card, then a tray." : config.mode === "test" ? (config.predict ? "Draw. Predict. Check." : "Draw. Name. Test. Check.") : config.mode === "list" ? "Tap a drawing to open it." : config.mode === "question" ? "Which one makes you curious?" : config.mode === "claim" ? "Read every row first." : config.mode === "nexttest" ? "Ask your next question." : config.mode === "route" ? (won ? "Your delivery is sorted." : "Guess, then send it.") : config.mode === "guide" ? "Every picture has a place." : "Keep what really happened."}/>}
-      {!config.activityLayout && won && onAdvance && (
-        // In a card, not loose on the background: a bare pill floating under
-        // the last panel read as a stray control rather than the way on.
-        <div style={{ ...CARD, marginTop: 12, display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-          <span style={{ fontWeight: 800, fontSize: 18, color: MUTED }}>✓ All checked!</span>
-          <button type="button" aria-label="Next step" style={BIG} onClick={onAdvance}>Next →</button>
-        </div>
-      )}
+    </div>
+    {/* the older layout's way on: the same band ("✓ All checked!" + the ONE Next step) */}
+    {!config.activityLayout && (
+      <LabBoardBand status={won ? "✓ All checked!" : undefined}
+        forward={won && onAdvance ? { kind: "finish", label: "Next step →", onClick: onAdvance } : null} />
+    )}
     </div>
   );
 }
