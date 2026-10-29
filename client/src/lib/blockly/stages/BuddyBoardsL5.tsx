@@ -17,7 +17,7 @@ import SIM from "@/data/buddy/voice-l5-sim.json";
 import { MISSING_SOURCE_CASES, readLab, writeLab, type ChecklistLab, type CitationCase, type CitationLab } from "@/lib/buddy/labs";
 import { CHECKLIST_CHOICES, CHECKLIST_MIN, CHECK_REASONS, CHECK_REASON_LABEL, NOTE_LABEL, VERDICTS, VERDICT_LABEL, WORDING_CHOICES, type VerdictId } from "@/lib/buddy/options";
 import type { ServerFact } from "@/lib/buddy/mirror";
-import { newActionKey, saveBuddyFacts } from "@/lib/buddy/api";
+import { factKept, newActionKey, saveBuddyFacts } from "@/lib/buddy/api";
 import { publishBuddyState, useBuddyState } from "@/lib/buddy/useBuddyState";
 import { BuddyFrame, Bubble, FirstCardPanel, LoadProblem, SimBadge, latestCard, useCardSave, type BoardProps } from "./buddyParts";
 import { OwnCheck } from "./BuddyBoardsL4";
@@ -187,15 +187,20 @@ export function MyWarningList({ lessonId, taskId, report, onAdvance }: BoardProp
 
   const saveNotes = async () => {
     if (!state || !card || !listReady) return;
-    const ids = [newActionKey(), newActionKey()];
+    // the two ids are reused by "Try again" until the server keeps both, so a
+    // lost reply never saves a second list (review F2)
+    const ids = lab.pendingNoteIds?.length === 2 ? lab.pendingNoteIds : [newActionKey(), newActionKey()];
+    const withPending: ChecklistLab = { ...lab, pendingNoteIds: ids };
+    save(withPending);
     setBusy(true); setNote(null);
     const r = await saveBuddyFacts({ baseGeneration: state.generation, facts: [
       { id: ids[0], kind: "note", cardVersionId: card.id, data: { noteKind: "checklist", choices: CHECKLIST_CHOICES.filter((c) => lab.checklist.includes(c)) }, text: null },
       { id: ids[1], kind: "note", cardVersionId: card.id, data: { noteKind: "uncertainty-wording", choices: WORDING_CHOICES.filter((c) => lab.wording.includes(c)) }, text: null },
     ] });
     setBusy(false);
-    if (r.status === 200) {
-      save({ ...lab, noteIds: ids, savedRevision: card.revision });
+    // a 200 carries one status per fact: both notes must be kept (review F3)
+    if (ids.every((id) => factKept(r, id))) {
+      save({ ...withPending, noteIds: ids, pendingNoteIds: undefined, savedRevision: card.revision });
       const s = await refresh();
       if (s.kind === "ok") publishBuddyState(s.state);
       setNote({ tone: "ok", text: `Saved on card version ${card.revision}: your warning list and the words for when it is not sure. The card itself did not change.` });

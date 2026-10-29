@@ -90,7 +90,11 @@ export type CheckThreeLab = Pick<ClaimCaseLab, "checks" | "wrong" | "cases">;
 export type WrongProofLab = { spotted?: string; repair: ClaimCheck; wrong: string[]; resubmitted?: boolean };
 /** L4 "Check My Buddy" (owned): the run and the submitted check's id. The
  *  check itself lives on the server (submitted for teacher review). */
-export type CheckMineLab = { conversationId?: string; buddyTurnId?: string; revision?: number; draft: ClaimCheck; submittedFactId?: string; noClaim?: boolean };
+export type CheckMineLab = {
+  conversationId?: string; buddyTurnId?: string; revision?: number; draft: ClaimCheck; submittedFactId?: string; noClaim?: boolean;
+  /** a submit sent but not yet confirmed: its id, reused by "Try again" */
+  pendingFactId?: string;
+};
 /** L5 "Three Smooth Replies" (the claim-check board with a hunch first: no
  *  right answer, kept apart from the evidence). */
 export type TranscriptsLab = Pick<ClaimCaseLab, "hunch" | "checks" | "wrong" | "cases">;
@@ -103,7 +107,11 @@ export type CitationLab = { cases: Record<string, CitationCase>; wrong: string[]
 export const MISSING_SOURCE_CASES = ["R15", "R15c", "R15b"] as const;
 /** L5 "My Warning List" (owned): the two notes saved on the card revision
  *  (server facts); this device keeps only their ids. The check is OwnCheck's. */
-export type ChecklistLab = { checklist: string[]; wording: string[]; wrong: string[]; savedRevision?: number; noteIds?: string[] };
+export type ChecklistLab = {
+  checklist: string[]; wording: string[]; wrong: string[]; savedRevision?: number; noteIds?: string[];
+  /** the two note ids of a save sent but not yet confirmed, reused by "Try again" */
+  pendingNoteIds?: string[];
+};
 type Store = { [key: string]: unknown };
 
 /** Scoped per student / room like saved quiz answers (lib/quizProgress.ts), so

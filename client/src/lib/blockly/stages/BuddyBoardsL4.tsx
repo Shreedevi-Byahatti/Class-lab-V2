@@ -17,7 +17,7 @@ import SIM from "@/data/buddy/voice-l4-sim.json";
 import L3SIM from "@/data/buddy/voice-l3-sim.json";
 import { readLab, writeLab, type CheckMineLab, type ClaimCheck, type WrongProofLab } from "@/lib/buddy/labs";
 import { CAPS, CHECK_REASONS, CHECK_REASON_LABEL, VERDICTS, VERDICT_LABEL, type VerdictId } from "@/lib/buddy/options";
-import { newActionKey, saveBuddyFacts } from "@/lib/buddy/api";
+import { factKept, newActionKey, saveBuddyFacts } from "@/lib/buddy/api";
 import { HINT, complete, wrongPart, type Part } from "@/lib/buddy/claimKey";
 import type { ClaimKey as Key } from "@/lib/buddy/claimSims";
 import { publishBuddyState, useBuddyState } from "@/lib/buddy/useBuddyState";
@@ -223,7 +223,11 @@ export function OwnCheck({ lessonId, taskId, prefix, boardName, frames = FRAMES,
 
   const submit = async () => {
     if (!state || !card || !lab.conversationId || !lab.buddyTurnId || lab.draft.claim === undefined || !complete(lab.draft)) return;
-    const id = newActionKey();
+    // one id per check, reused by "Try again" until the server keeps it, so a
+    // lost reply never sends a second check (review F2)
+    const id = lab.pendingFactId ?? newActionKey();
+    const withPending: CheckMineLab = { ...lab, pendingFactId: id };
+    save(withPending);
     setBusy(true); setSubmitNote(null);
     const r = await saveBuddyFacts({ baseGeneration: state.generation, facts: [{
       id, kind: "check", cardVersionId: card.id, conversationId: lab.conversationId,
@@ -231,8 +235,9 @@ export function OwnCheck({ lessonId, taskId, prefix, boardName, frames = FRAMES,
       text: { claim: sentences[lab.draft.claim] },
     }] });
     setBusy(false);
-    if (r.status === 200) {
-      save({ ...lab, submittedFactId: id });
+    // a 200 carries one status per fact: only inserted/existing is kept (review F3)
+    if (factKept(r, id)) {
+      save({ ...withPending, submittedFactId: id, pendingFactId: undefined });
       const s = await refresh();
       if (s.kind === "ok") publishBuddyState(s.state);
       setSubmitNote({ tone: "ok", text: "Submitted for your teacher to look at. Software does not mark it right or wrong." });

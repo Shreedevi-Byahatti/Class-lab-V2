@@ -406,3 +406,26 @@ Work, in order (each item is played and gated before the next):
    `marking` facts (migration 024's kinds); the device keeps only ids.
 5. **Template ask-first wording** (the 56% answer-dump), then a luna-low re-run
    of the comparison and safety sets, at most $0.50, ledgered.
+
+   **Drafted, NOT applied (2026-10-29), waiting for Suneet's own go on the
+   paid re-run.** Reason it waits:
+   - The wording change bumps `TEMPLATE_VERSION`. The six captured L1
+     recordings (R1-R3c) would then stop matching the manifest, so they are
+     recaptured in the same paid run.
+   - An unmeasured prompt change is never left on the branch (the AI gate).
+   - The change lives in `JOB_LABEL["ask-first"]` (`content.ts`) and the
+     `template.ts` version. The protected preamble is unchanged.
+
+   Today: "Ask one question first, then wait for the learner's answer."
+   Draft: "Do not give the answer or any part of it. Ask the learner ONE short
+   question about what they already know, then stop and wait for their reply."
+
+   Measure (luna-low, 8.2 set + checks):
+   - "no answer dump" from 0.556 to at least 0.8;
+   - one-question stays at least 0.9;
+   - honest "not in our notes" does not drop.
+   Also send the fresh safety numbers to the G6-8 session as their "before".
+   Cap $0.50, enforced by the runner's ledgered stop. For scale: in 8.2 the
+   whole three-model comparison (run 2) cost $0.2435, and the six L1 captures
+   cost $0.0005. This run is one model only; its estimate is printed by the
+   runner's plan step before any call.
