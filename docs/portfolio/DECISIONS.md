@@ -274,3 +274,39 @@ Paths that work end to end (checked in a headless browser, 0 script errors):
 Known prototype shortcuts (not product decisions): one child (Aarav) and one teacher;
 the Teach the Machine piece is pre-approved; the parent's message is a mock inbox, not a
 real SMS/WhatsApp; the route is a drawn mock, not real lesson output.
+
+---
+
+## Reset model (Suneet, 2026-10-29)
+
+### P-19 · Decided · The portfolio is the child's evolving site
+The child's own portfolio website, like a developer's best projects. The teacher
+marks a piece ready, and a grown-up approves it on the parent link; only then is it
+public. **Supersedes P-15's G4 phone message, P-16 (no try limit now), the paper slip
+(D4, D22, D23) and the frozen try (D17).** P-17 stands: one piece per paid module,
+its capstone. SYNC `33375bfc`, `ab53fd81`; delta in `SPEC-v3-portfolio-delta.md`.
+
+### P-20 · Decided · Coding demos go on the wall too
+Every coding demo lesson (never maths) is a wall piece, for the new family to see
+what the child built in the trial. A lesson says so in its own file
+(`portfolio.role`: `demo` or `capstone`); nothing is inferred from position
+(PIECE-CONTRACT.md).
+
+### P-21 · Decided · The parent link is a bearer code (D-new-1)
+Whoever holds the parent link can approve. Kept that way, with no second factor.
+Mitigations: the code is stored only as a hash, never reaches a child's device, can be
+remade by the teacher (the old one stops working), and the parent page shows the
+child's first name so a wrong link is noticed.
+
+### P-22 · Decided · The teacher copies the parent link (D-new-2)
+From the Walls tab, into whatever message the school already uses. No printed card,
+no ClassLab email or SMS in v1.
+
+### P-23 · Decided · The parent approves every version (D-new-3)
+A new or changed piece goes teacher → parent again; the old version stays up until
+the parent approves the new one. Hiding is instant, and showing the same version again
+needs no new approval.
+
+### P-24 · Decided · Demo pieces live with their room (D-new-4)
+A demo piece stays on that room's wall and comes down when the room is deleted or
+archived. It does not move to the child's paid wall (no cross-room identity in v1).

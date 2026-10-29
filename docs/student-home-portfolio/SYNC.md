@@ -1159,3 +1159,12 @@ asked for, written against the code that now runs. It covers:
 
 **Layout:** fold it into SPEC v3 when you write it. Contest any row here
 first.
+- 2026-10-29 (portfolio): **Suneet took all four defaults** (DECISIONS.md P-21 to
+  P-24):
+  - the parent link is a bearer code, which the teacher can remake;
+  - the teacher copies it from the Walls tab;
+  - the parent approves every version;
+  - demo pieces stay with their room and come down with it.
+
+  DECISIONS.md also records the reset itself (P-19) and coding demos on the
+  wall (P-20).

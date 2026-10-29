@@ -1,6 +1,6 @@
 # SPEC v3 portfolio delta: Suneet's reset, as built
 
-Status: **PROPOSED, 2026-10-29.** This is the portfolio session's list of every
+Status: **PROPOSED, 2026-10-29** (the §4 decisions are DECIDED). This is the portfolio session's list of every
 SPEC v2 portfolio row that Suneet's reset changes (SYNC `33375bfc`, P-17 kept in
 `ab53fd81`). It covers both coding demos and paid capstones on the wall
 (PIECE-CONTRACT.md). Each row says what replaces it and where the local build
@@ -76,9 +76,9 @@ room), §4.3 (freeze at send; server-side freezers), §4.6 take-down, §4.13
 (noindex, no-store, no-referrer; one generic preview, D27), §6 rows 5-10, 12-17,
 20-21, 23, 26 and 28, and D19, D20, D25, D33 and D34.
 
-## 4. New decisions for Suneet
+## 4. New decisions (Suneet took all four defaults, 2026-10-29; DECISIONS.md P-21 to P-24)
 
-| # | Decision | Default in the local build |
+| # | Decision | Decided |
 |---|---|---|
 | D-new-1 | Accept the parent link as a bearer code (residual above), or add a second factor (for example the child's first name typed by the parent) | Bearer code, remakeable |
 | D-new-2 | How the parent link reaches the family: the teacher copies it into a message, prints a card, or ClassLab emails it | The teacher copies it (Walls tab) |
