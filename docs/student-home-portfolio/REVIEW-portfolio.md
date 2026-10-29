@@ -352,5 +352,154 @@ or piece renders only if *all* of these hold at that request:
 
 ## Differences from SPEC.md
 
-*(Added after the layout session's SPEC.md lands. Not read before this file was
-pushed.)*
+Read `SPEC.md` at `adbc71a7` (the layout session's independent draft, pushed
+unchanged) on 2026-10-29. `RULINGS.md` had not landed yet, so this section
+audits the SPEC itself. When RULINGS.md lands, the portfolio session checks
+each ruling on this review against the code it cites.
+
+**Overall [Certain]:** the SPEC reaches the same answer independently on most of
+this review's findings: private bucket, random 12-character link, no stars or
+minutes, teacher-unlock lock copy, one `/home`, `portfolio_consents`, `types.ts`
+and DECISIONS owned by portfolio, generic link preview, private at archive,
+`finalLessonOf` as a union, one `PieceView`. Where we differ, the SPEC is right
+more often than this review. Both directions are listed below.
+
+### A. Where the SPEC is right and this review was wrong (conceded)
+
+| # | This review said | SPEC says | Evidence | Verdict |
+|---|---|---|---|---|
+| A1 | Fall back to the manifest `subtitle` until Ships lines exist (§2.2) | Never fall back; omit the line | [Certain] all 5 manifest subtitles end in an emoji (📊 ⚙️ 🌙 📦 🎨), and the 6-8 ones say "Ten classes… You have called APIs for twelve classes" | SPEC wins |
+| A2 | Minutes are real, label them as an estimate (§2.2) | Drop minutes | [Certain] all 48 paid lessons are 45 (`estimatedMinutes: 45`), so the number carries no information | SPEC wins |
+| A3 | Skills = the module's distinct `concept`s (§2.2) | An authored `skills` list, at most 6 | SPEC CT-2: 33 `concept` strings are not concepts ("Apply (combine)", "Ship day") | SPEC wins. The "no tick" wording is already agreed in SYNC.md |
+| A4 | Grades 6-8: publish a page-1 PNG of the PDF (§1.4, S7) | A card built from the child's own fields; `For` hidden by rule; PDF teacher-only | no rasteriser needed; the named person is removed structurally, not by eye | SPEC wins |
+| A5 | A try is spent when started (§1.4) | Spent at its first submission | a started-but-unsent try can never be lost by mistake | SPEC wins |
+| A6 | Archived room: "the child keeps read-only access (PLAN C1)" (§1.4) | C8 not built | [Certain] `api/_utils/playAuth.ts:81` returns null for an archived room, so archived children cannot sign in at all | SPEC wins; this review's sentence was false |
+| A7 | Piece URL uses the submission uuid (§1.1) | `/p/<linkId>/<moduleId>` | the module title is shown on the page anyway, so the uuid hides nothing; the module key survives a supersede (P-17) | SPEC wins |
+| A8 | Child or teacher can rotate the link (§1.1) | Teacher only; rotation only on the §4.8 "retired" rows | a child-side rotate adds a control with no safety gain; consent withdrawal already rotates | SPEC wins |
+| A9 | D10 owned by layout (W4) | Owned by portfolio (PR-A1/A2) | ClassroomCard is a portfolio file in SPEC §10.1 | accept |
+
+**Correction to what this session told Suneet on 2026-10-29:** it named
+`lib/grade.ts:33-36` as "the gate" that blocks Grades 3-8. [Certain] The
+blocker for teachers is the lesson picker: `RoomDetailPage.tsx:18` imports only
+`coding-fundamentals.json` and builds `MODULE_LESSONS` from it (`:640-642`), as
+the SPEC says (§1, item 4). `gradeToBand` is only the fallback in
+`studentScope()`. The advice stands (ship the picker as its own PR first), but
+the cited line was wrong.
+
+### B. Where this review disagrees with the SPEC
+
+**B1. [Certain] Anyone holding the link can permanently revoke consent.**
+SPEC §4.8 (line 491) lets "anyone holding the link" choose "I'm this child's
+grown-up: stop sharing", which **revokes consent and retires the link**, and
+Restore "cannot republish it without a new slip" (§3.6 line 319, §4.9 line 503).
+A link card goes home, and links get forwarded to family groups. A classmate or
+a forwarded relative can, by ticking one option, force a new paper slip and a
+new link card. D26's reason (line 1172), "the worst a griefer can do is hide a
+wall", is therefore untrue for this one reason code.
+- **I disagree because** a claim nobody can verify triggers an action only the
+  teacher and a parent can undo.
+- **Instead:** `grown_up_stop` **hides the wall at once** (the parent still
+  gets an immediate stop, which is SPEC §6 row 18's goal), and appears in the
+  Walls tab as "A grown-up asked to stop sharing". The teacher then confirms
+  with the family: **Confirm stop** revokes consent and retires the link;
+  **Restore** keeps both. The slip text keeps "It goes private straight away",
+  which stays true.
+- **The risk with the SPEC's approach** is that a classmate can repeatedly push
+  a child's family through the slip cycle, and a teacher learns to treat real
+  withdrawals as noise.
+
+**B2. [Certain] The own-name check misses lowercase names, and the teacher's
+note is never checked against classmates.** SPEC §6 row 9 (line 607) refuses
+the child's own name only "as a capitalised whole word". Grades 3-5 children
+often type in lowercase ("me and aarav made it"), and that passes. Classmates'
+and the teacher's names are "highlighted on the review card". That covers the
+caption. It does not cover the teacher's own `wall_note`, which is typed at
+Approve time and is public (§3.5 line 295).
+- **Instead:**
+  - match **case-insensitively** for any roster name that is **not** on the
+    common-word list;
+  - require capitals only for names that are also common words (Will, Hope,
+    Joy), which is the P21/E16 false-positive case the capital rule exists for;
+  - run the same highlight live on the `wall_note` field as the teacher types.
+- **The risk with the SPEC's approach** is that the commonest real leak, a
+  young child typing a friend's or their own name in lowercase, passes the
+  only automatic check, and the required tick becomes the only control.
+
+**B3. [Likely] The storage exposure is wider than PR-S fixes, and it is live
+today, so PR-S should not wait for the portfolio train.**
+- `004_library_and_states.sql:67-69` creates `"class-lab public read"` as
+  `for select using (bucket_id = 'class-lab')`, with **no role condition**. That
+  policy is what Supabase's storage list API checks, so the anon key (shipped
+  in every client bundle as `VITE_SUPABASE_ANON_KEY`) can very likely **list**
+  every object, including `students/<uuid>/<project>/outputs/agent_card.pdf`.
+  Those PDFs carry the named person from the Grades 6-8 L8 lesson. The SPEC
+  lists this as "inferred, not checked" (line 40); the policy text makes it
+  close to certain.
+- SPEC row 24 (line 622) drops only the three write, update and delete
+  policies. Listing stays open.
+- [Certain] The client never calls Supabase storage directly: grep finds no
+  `.storage.from` in `client/src`. The server reads with the service role
+  (`api/_utils/storage.ts`), and children get public URLs for uuid paths
+  (`play.routes.ts:752`, `:886`), which work without a select policy on a
+  public bucket.
+- **Instead:**
+  - PR-S also drops `"class-lab public read"`, which closes listing while
+    known-URL fetches keep working;
+  - run the staging listing probe **now**, as its own Gate C fix, not as a
+    portfolio precondition. It is the same class of problem as the Grades 3-8
+    picker: real exposure today, unrelated to whether the portfolio ships;
+  - CT-4 (the new `*_final.json`, a machine-readable copy of the named `For`
+    person in the same bucket) must land **after** PR-S, not just before
+    PR-6.
+- **The risk with the SPEC's approach** is that a live child-data exposure
+  waits behind eight other PRs because it was filed as portfolio work.
+
+**B4. [Certain] The link id reaches the child before it is public.**
+`MyWall.linkId` (§9.3 line 897) is returned in every state, and the wall
+"hides" it in the UI (§3.3 line 236). The id exists from the first
+`getMyWall()` (§4.1), long before consent, and is the same id that goes live
+when the slip comes back. It then sits in the child's device JSON and devtools.
+- **Instead:** the child-side payload carries `linkId` only when
+  `state === "public"`, enforced in the adapter and the route, and tested.
+  The teacher's `RoomWall.linkId` is unchanged.
+- **The risk is low** (a shared iPad, a curious older sibling), but the fix is
+  one line and makes the rule enforced in the payload rather than in CSS.
+
+**B5. [Certain] PR-1b fixes a live breach of a stated rule and should ship
+first.** `PortfolioPage.tsx:94` shows "Spent so far $…" and `:168` shows "Cost
+$…" to children, who land on `/portfolio` at the end of every lesson
+(`ProjectWorkspacePage.tsx:1569`, `:1582`, `:2490`). The product's own rule is
+"We deliberately do NOT show a dollar figure (cost is internal-only)"
+(`TopNav.tsx:149`). SPEC files PR-1b as class A with no position in the train
+(§10.5).
+- **Instead:** put PR-1b's `$` removal at the front, alone, today. The
+  `progress/all` merge can follow later.
+
+**B6. [Certain] A recorded prior decision is reversed without a decision
+row.** `ModulePage.tsx:148-150` records "Paid curriculum modules are teacher +
+admin only, students reach paid lessons via a backend-scheduled room, never by
+browsing the module page", and bounces students. SPEC §3.2 (line 192) lifts the
+bounce "in the same commit as the new page". §11 names other reversals (D11
+lifts 980f932d; D13 reverses 49ce031e), but not this one.
+- **Instead:** add it to D11 in one clause, so Suneet approves it knowingly
+  (CLAUDE.md §1.4).
+
+### C. Checked and agreed, no change
+
+Each was compared with this review's position and the cited code:
+- `/portfolio` stays a child page and only teachers are redirected (D15).
+  SYNC.md's 2026-10-29 entry confirms the lesson-end exits keep landing there.
+- `studentScope()` resolves the curriculum from the room's opened lessons with
+  grade as the fallback, and D12 hides all-locked modules. This handles
+  finding 3's Grade 4 child in a Coding Fundamentals room.
+- The LandingPage paid mode is dead. Spot-checked: `heroPick` is computed at
+  `LandingPage.tsx:586-608`; the SPEC's grep for later uses was not repeated.
+- "Finished" for a module whose lessons are done and "On my wall" for the
+  piece: the same split this review called Finished and Shipped.
+- Review per room, oldest first, grouped by module, one card at a time, no
+  bulk approve, a required tick reset per card, `frozenSha` checked: matches
+  §1.2.
+- Separate `return_note` and `wall_note`, never pre-filled across (S2): this
+  review missed it.
+- Fences against the mock shipping, the separate public shell, and the
+  indistinguishable 404: they extend this review's S12 and S14.
