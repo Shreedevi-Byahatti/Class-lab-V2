@@ -24,8 +24,9 @@ import { rasterize, vary } from "@/lib/trainer/raster";
 import { DOODLE_SHAPES, getPack } from "@/lib/trainer/packs";
 import { TRICKY_SAMPLE } from "@/lib/doodle/trickySample";
 import { PixelThumb, cardPixels } from "@/lib/blockly/stages/DoodleBenchKit";
+import { tourSummary } from "@/lib/doodle/boardSummary";
 
-type Props = { onDone: () => void; projectId?: string };
+type Props = { onDone: () => void; projectId?: string; onNote?: (lines: string[]) => void };
 const INK = "#2e1065";
 const MUTED = "#5b5372";
 const CARD: CSSProperties = { background: "#fff", borderRadius: 16, border: "2px solid #e9e2f7", padding: 12 };
@@ -43,7 +44,7 @@ const SAMPLE: TourEntry = {
   pixels: rasterize(TRICKY_SAMPLE.doodle),
 };
 
-function TrickyTour({ onDone, projectId, owner }: Props & { owner: "concy" | "mine" }) {
+function TrickyTour({ onDone, projectId, owner, onNote }: Props & { owner: "concy" | "mine" }) {
   const world = useDoodleWorld(projectId);
   const real: TourEntry[] = world.tricky.filter((e) => e.owner === owner).map((e) => {
     const card = world.cards.get(e.cardId);
@@ -55,7 +56,18 @@ function TrickyTour({ onDone, projectId, owner }: Props & { owner: "concy" | "mi
   const [opened, setOpened] = useState<Set<string>>(new Set());
   const [open, setOpen] = useState<string | null>(null);
   const all = entries.every((e) => opened.has(e.id));
-  useEffect(() => { if (all) onDone(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [all]);
+  useEffect(() => {
+    if (all) {
+      try {
+        const word = (v: string | null) => (v ? v.charAt(0).toUpperCase() + v.slice(1) : null);
+        const status = (v: string) => (v === "fixed" ? "Fixed" : v === "outside" ? "Not one of its shapes" : "Tricky");
+        onNote?.(tourSummary({ owner: owner === "mine" ? "their own" : "Concy's", total: entries.length, isSample: !real.length,
+          opened: entries.filter((e) => opened.has(e.id)).map((e) => ({ said: word(e.said), status: status(e.status) })) }));
+      } catch { /* best effort */ }
+      onDone();
+    }
+    /* eslint-disable-next-line react-hooks/exhaustive-deps */
+  }, [all]);
   const shown = entries.find((e) => e.id === open);
   if (owner === "concy" && projectId === "doodle-l1-two-jobs") return <div className="play-stage" data-testid="doodle-tricky-tour">
     <PlayPrompt>{shown ? "A tricky drawing!" : "Open a tricky drawing"}</PlayPrompt>

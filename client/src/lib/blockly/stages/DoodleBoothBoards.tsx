@@ -24,7 +24,8 @@ import { useDoodleWorld } from "@/components/concepts/DoodleRecordDiagrams";
 import { JUDGMENT_PLACE, PLACE_LABEL, routeHint, truePlace, type Place } from "@/lib/doodle/booth";
 import { stepTries } from "@/lib/doodle/stepTries";
 import { PlayPrompt, GuessWindow, ShapePicture } from "./DoodlePlay";
-import { CARD, ConcySays, BIG, PixelThumb, aiNameFor, benchOwner, cardPixels, modelExamples, type ModeProps } from "./DoodleBenchKit";
+import { CARD, ConcySays, BIG, PixelThumb, noteDoodleBoard, aiNameFor, benchOwner, cardPixels, modelExamples, type ModeProps } from "./DoodleBenchKit";
+import { guideSummary } from "@/lib/doodle/boardSummary";
 
 
 /* ── route: the mixed delivery ─────────────────────────────────────────── */
@@ -137,7 +138,7 @@ export function GuideView({ world, lessonId, tasks, compact }: { world: DoodleWo
     <section><h3>Ask us about these</h3><div className="guide-items">{ask.map(item)}</div></section>
   </div>;
 }
-export function GuideBoard({ config, ledger, world, win }: ModeProps) {
+export function GuideBoard({ config, ledger, world, win, taskId }: ModeProps) {
   const tasks = config.fromTask ?? [];
   const [up, setUp] = useState(false);
   useEffect(() => { win(up); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [up]);
@@ -145,7 +146,7 @@ export function GuideBoard({ config, ledger, world, win }: ModeProps) {
   return <section className="play-stage" data-testid="doodle-guide">
     <PlayPrompt>{up ? "Your booth guide is up" : "Check your guide, then put it up"}</PlayPrompt>
     <GuideView world={world} lessonId={ledger.lessonId} tasks={tasks} />
-    {any && !up && <div className="guide-actions"><button type="button" className="play-button" data-testid="doodle-guide-up" onClick={() => setUp(true)}>Put up my guide</button></div>}
+    {any && !up && <div className="guide-actions"><button type="button" className="play-button" data-testid="doodle-guide-up" onClick={() => { setUp(true); try { const t = guideTries(world, ledger.lessonId, tasks); const use = t.filter((x) => JUDGMENT_PLACE[x.judgment] === "taught"); noteDoodleBoard(ledger.lessonId, taskId, guideSummary({ use: use.length, useRight: use.filter((x) => x.judgment === "matches").length, ask: t.length - use.length })); } catch { /* best effort */ } }}>Put up my guide</button></div>}
   </section>;
 }
 /** Recap diagram: the child's booth guide on the lesson's last slides. */
