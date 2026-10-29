@@ -1268,32 +1268,17 @@ async function bottomAndKeys(q, lesson, s) {
  *  transition that scrolled the workspace sideways (an artifact no finger
  *  causes; checked 2026-10-12). Waits for the target to stop moving. */
 const covered = [];
-let toastWaits = 0;
 async function hit(q, loc) {
   await loc.waitFor({ state: "visible", timeout: 8000 });
   let a = await loc.boundingBox();
   for (let i = 0; i < 20; i++) { await q.waitForTimeout(120); const b = await loc.boundingBox(); if (b && a && b.x === a.x && b.y === a.y) break; a = b; }
-  // A child taps what is on top. If something else covers the target, wait
-  // like a child would. The reward toasts (XP, badge, level; Toaster.tsx, gone
-  // after 3.5 s each) are expected to sit there briefly, so waiting behind them
-  // is counted, not reported (Suneet, 2026-10-30). Anything ELSE on top is a
-  // real overlap and is reported with what covered it.
+  // A child taps what is on top. If something else covers the target (the
+  // reward toasts do, see the report), wait like a child would, and record it.
   const t0 = Date.now();
-  const whatsOnTop = () => loc.evaluate((el, [x, y]) => {
-    const e = document.elementFromPoint(x, y);
-    if (!e) return "nothing";
-    if (e === el || el.contains(e)) return "target";
-    if (e.closest('.fixed[role="status"][aria-live="polite"]')) return "toast";
-    return `${e.tagName.toLowerCase()}.${String(e.className || "").split(/\s+/).slice(0, 3).join(".")}`.slice(0, 60);
-  }, [a.x + a.width / 2, a.y + a.height / 2]);
-  let other = "";
-  for (let top = await whatsOnTop(); top !== "target" && Date.now() - t0 < 15000; top = await whatsOnTop()) {
-    if (top !== "toast") other = top;
-    await q.waitForTimeout(200);
-  }
+  const onTop = () => loc.evaluate((el, [x, y]) => { const e = document.elementFromPoint(x, y); return !!e && (e === el || el.contains(e)); }, [a.x + a.width / 2, a.y + a.height / 2]);
+  while (!(await onTop()) && Date.now() - t0 < 15000) await q.waitForTimeout(200);
   const waited = Date.now() - t0;
-  if (waited > 250 && !other) toastWaits += 1;
-  if (waited > 250 && other) covered.push(`${vp} ${input}: "${((await loc.innerText().catch(() => "")) || "").replace(/\s+/g, " ").slice(0, 28)}" covered ~${Math.round(waited / 100) / 10}s by ${other}`);
+  if (waited > 250) covered.push(`${vp} ${input}: "${((await loc.innerText().catch(() => "")) || "").replace(/\s+/g, " ").slice(0, 28)}" covered ~${Math.round(waited / 100) / 10}s`);
   if (input === "touch") await q.touchscreen.tap(a.x + a.width / 2, a.y + a.height / 2); else await loc.click();
 }
 const sideways = (q) => q.evaluate(() => document.querySelector("main")?.scrollLeft ?? 0);
@@ -1470,8 +1455,7 @@ for (const [w, h, touch] of [[1366, 768, false], [1180, 820, true]].filter(([, ,
   await fctx.close();
 }
 
-if (toastWaits) console.log(`\n(${toastWaits} taps waited a moment for a reward toast to clear: expected, not a problem.)`);
-if (covered.length) { console.log(`\nA forward control was covered by something other than a reward toast (${covered.length}x):`); covered.forEach((c) => console.log("  " + c)); }
+if (covered.length) { console.log(`\nA forward control was covered before it could be tapped (${covered.length}x):`); covered.forEach((c) => console.log("  " + c)); }
 writeFileSync(join(OUT, "manifest.json"), JSON.stringify(manifest, null, 2));
 console.log(`\n${manifest.length} screenshots in ${OUT} (manifest.json; inspected=false until a person looks)`);
 if (pageErrors.length) { console.log("\nPAGE ERRORS:"); pageErrors.forEach((e) => console.log("  " + e)); failures += pageErrors.length; }
