@@ -106,6 +106,30 @@ Plus, on every screen, a **"Now" bar**:
 13. **Slide position**: save which slide of a teaching step the child is on ("slide 3 of 5").
 14. **Planner phone preview, Times-Table input sheet**: save their last result.
 
+### What shipped against the G1-5 stress test (2026-10-29, branch `agent/teacher-preview-full`)
+
+The G1-5 session's testers graded every step with real child work in four staging stress rooms
+(blocks, code, World Cup + Archery, AI Studio). Suneet chose all five batches in one PR.
+
+- **F1-F3 (live on prod)**: cross-lesson quiz answers, earlier programs on steps the child only passed,
+  the panel hidden behind the step list.
+- **Batch 2, no false labels or claims**: Doodle "taught" only for the child's own model; step labels
+  by the step's real surface; blocks only where blocks can be built; code files only on their own steps;
+  no markdown, no mid-word cuts; a just-opened step is never shown with the previous step's blocks.
+- **Batch 3, My Hatch as the child sees it**: the room route returns the child's other blip/doodle rows
+  (two JSON paths only), the panel folds them with the child's own fold; L7-L9 records in words.
+- **Batch 4, saved but not shown**: quick-check answers, form and picker choices, the room page's box
+  IS the panel, the block mirror fits the program.
+- **Finding A (root cause of false snapshots)**: the server stamped whatever canvas a save carried, so
+  going back re-stamped earlier steps. The server now stamps a step only when the blocks changed, and
+  the panel trusts the child's own per-step map first.
+- **Batch 5, save what was invisible**: code runs (count, passed / not yet / error, output tail) and
+  finished Doodle boards' picks, as small capped traces the child's app never reads (`lib/teacherTrace`).
+
+**By design, not a gap**: wrong attempts are kept as a run count and the LAST run only, not every
+wrong program. The teacher sees how many tries and where the child is now; a full history is the
+phase 4 timeline.
+
 ### Phase 4: the activity timeline
 
 15. A **timeline tab** per child: step started and finished, runs, errors, quiz answers, Concy questions, alerts.
