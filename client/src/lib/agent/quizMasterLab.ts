@@ -57,6 +57,11 @@ export type LabConfig = {
   debugCard: string;
   /** Task ids, so the recap and gates read the right milestones. */
   ids: { prompt: string; repeat: string; check: string; debug: string };
+  /** The lesson's `ai.ask` reaches the live model (api/_liveai/lessonAi.ts
+   *  LIVE_AI_LESSONS, which the server enforces). The cards stay, as example
+   *  prompts the child may tap; the recordings stay for the automatic checks
+   *  (LESSON-RULES R1). */
+  live?: boolean;
 };
 
 /** The chapter for M7 L1 (Science only, 2026-10-27). Written for US Grade 6-8
@@ -96,6 +101,7 @@ export const M7_L1_LAB: LabConfig = {
   lessonId: "agent-l1-full-command",
   excerpt: SCIENCE_EXCERPT_V1,
   debugCard: "roots",
+  live: true,
   ids: { prompt: "qm1-first-prompt", repeat: "qm1-ask-again", check: "qm1-is-it-right", debug: "qm1-never-left" },
   cards: [
     {
@@ -213,7 +219,7 @@ export type AgentRunRecord = {
   id: string;
   taskId: string;
   ts: number;
-  /** REC = a recorded reply replayed; LIVE = a live reply (later phase). */
+  /** REC = a recorded reply replayed; LIVE = a live reply. */
   mode: "REC" | "LIVE";
   cassetteId: string;
   cardId: string;
@@ -229,6 +235,12 @@ export type AgentRunRecord = {
   newModelRequests: number;
   /** stdout showed an un-awaited coroutine. */
   sawCoroutine: boolean;
+  /** The program stopped with an error (its last traceback line). A crashed
+   *  Run that sent nothing is NOT "forgot to await": the child is told to read
+   *  the error, and it never counts as the debug step's broken Run. */
+  crashed?: string;
+  /** Live only: the AI could not answer (the message the child saw). */
+  aiFailed?: string;
 };
 
 export type CheckEntry = {
@@ -309,9 +321,15 @@ export function predictedBefore(lab: AgentLabState | undefined, run: AgentRunRec
 /** Milestone key for the debug step's broken Run (kept outside the capped Run list). */
 export const brokenKey = (taskId: string) => `${taskId}#broken`;
 
+/** The debug step's broken Run: it ran to the end and sent nothing. A Run
+ *  that crashed, or that the AI couldn't answer, shows a different problem. */
+export function isBrokenRun(r: AgentRunRecord): boolean {
+  return r.calls === 0 && !r.crashed && !r.aiFailed;
+}
+
 /** A Run of the debug step's practice program that sent nothing. */
 export function brokenRunSeen(lab: AgentLabState | undefined, taskId: string): boolean {
-  return !!lab?.milestones?.[brokenKey(taskId)] || (lab?.runs ?? []).some((r) => r.taskId === taskId && r.calls === 0);
+  return !!lab?.milestones?.[brokenKey(taskId)] || (lab?.runs ?? []).some((r) => r.taskId === taskId && isBrokenRun(r));
 }
 
 /** Python code with comments and string contents removed, so a word inside a
@@ -342,6 +360,8 @@ export function predictionLocked(lab: AgentLabState | undefined, taskId: string)
 export type Gate = { ok: true } | { ok: false; message: string; silent?: boolean; pending?: boolean };
 
 export const NEVER_RAN = "No prompt was sent to the AI. In Python, ai.ask does nothing until you await it.";
+/** The program stopped on an error before any prompt went out. */
+export const CRASHED_FIRST = "Your program stopped with an error before it sent anything. Read the red error, fix that line, then Run again.";
 // Step 7 asks WHY there is no reply, so this must not give the answer away.
 export const DEBUG_NO_REPLY = "No reply came back. Answer the question on the board below, then fix the program.";
 export const CHANGE_PROMPT = "Now change the prompt (or pick the other prompt card) and Run again.";
@@ -368,10 +388,16 @@ export function boardAnswers(lab: LabConfig, taskId: string): string[] {
   if (taskId === lab.ids.debug) return DIAGNOSES.filter((d) => d.ok).map((d) => `Why no reply: ${d.label}.`);
   const card = lab.cards.find((c) => c.steps.includes(taskId) && (Object.keys(c.keys).length > 0 || c.answers));
   if (!card) return [];
+  const line = (k: ClaimKey) => `${VERDICT_LABEL[k.verdict]}. ${k.sentences.length > 1 ? "Sentences" : "Sentence"} ${k.sentences.join(", ")}${k.bookSays ? `: ${k.bookSays}` : ""}.`;
   if (taskId === lab.ids.check) {
+    // Live: the reply differs each Run, so the key is the fact check's, one
+    // line per outcome it can mark.
+    if (lab.live) return [`If the reply counts sunlight or says three: ${line(RAW_KEY)}`, `If it says two, carbon dioxide and water, without sunlight: ${line(RIGHT_RAW_KEY)}`];
     const keys = [...new Map(Object.values(card.keys).map((k) => [JSON.stringify(k), k])).values()];
-    return keys.map((k) => `${VERDICT_LABEL[k.verdict]}. ${k.sentences.length > 1 ? "Sentences" : "Sentence"} ${k.sentences.join(", ")}${k.bookSays ? `: ${k.bookSays}` : ""}.`);
+    return keys.map(line);
   }
+  // Live questions are new every Run, so no fixed answers exist to list.
+  if (lab.live) return ["The questions are new each Run. The chapter on the board answers each one."];
   return Object.values(card.answers ?? {}).map((a, i) => `Question ${i + 1}: ${a}.`);
 }
 
@@ -382,6 +408,9 @@ export function diagnosisRight(lab: AgentLabState | undefined, taskId: string): 
 /** Extra completion conditions on top of the step's validator. */
 export function agentGate(kind: AgentPanelKind, run: AgentRunRecord | undefined, lab: AgentLabState | undefined): Gate {
   if (!run) return { ok: false, message: "This step needs its recorded practice to run. Tell your teacher." };
+  // Nothing reached the AI because something else went wrong first: say what.
+  if (run.calls === 0 && run.crashed) return { ok: false, message: CRASHED_FIRST };
+  if (run.aiFailed) return { ok: false, message: run.aiFailed };
   if (kind === "check") {
     if (run.calls === 0) return { ok: false, message: NEVER_RAN };
     // Step 6 completes on the board (an accepted check). A Run after the check
@@ -453,11 +482,40 @@ export function rawMaterialsVerdict(text: string): "wrong" | "right" | "cant-tel
   return "cant-tell";
 }
 
+/** A live reply to the step-6 question has no recorded key, so its key comes
+ *  from our fact check: "wrong" is the recorded key (it counts sunlight),
+ *  "right" is backed by sentence 7, and a reply we can't tell is NOT marked
+ *  (undefined): the board asks for a new reply rather than guess. */
+const RIGHT_RAW_KEY: ClaimKey = { verdict: "supported", sentences: [7, 8], topic: "how many raw materials leaves combine" };
+export function liveCheckKey(text: string): ClaimKey | undefined {
+  const v = rawMaterialsVerdict(text);
+  return v === "wrong" ? RAW_KEY : v === "right" ? RIGHT_RAW_KEY : undefined;
+}
+
+/** The key for the reply a check board shows: a recorded turn's own key, else
+ *  (live) the fact check's, and only when the prompt sent WAS the card's
+ *  question: the check marks an answer to that question, not to any question
+ *  (a child could otherwise ask the AI to say "two"). */
+export function keyForReply(card: LabCard | undefined, reply: RunReply | undefined, mode: "REC" | "LIVE" | undefined, prompt?: string): ClaimKey | undefined {
+  if (!card || !reply) return undefined;
+  if (reply.turnId) return card.keys[reply.turnId];
+  if (mode !== "LIVE" || Object.keys(card.keys).length === 0) return undefined;
+  if (prompt === undefined || norm(prompt) !== norm(card.prompt)) return undefined;
+  return liveCheckKey(reply.text);
+}
+
+/** Live check step: the Run sent some other prompt than the step's question. */
+export function sentOtherQuestion(card: LabCard | undefined, run: AgentRunRecord | undefined): boolean {
+  if (!card || !run || run.mode !== "LIVE" || Object.keys(card.keys).length === 0) return false;
+  const sent = run.prompts[0];
+  return sent !== undefined && norm(sent) !== norm(card.prompt);
+}
+
 /** After an accepted "Wrong" verdict: the Mistake Log's entry for this reply. */
-export function logCaughtMistake(lab: AgentLabState, lessonId: string, taskId: string, replyText: string, example: boolean, ts = Date.now(), bookSays?: string): AgentLabState {
+export function logCaughtMistake(lab: AgentLabState, lessonId: string, taskId: string, replyText: string, example: boolean, ts = Date.now(), bookSays?: string, replySource: "recorded" | "live" = "recorded"): AgentLabState {
   return {
     ...lab,
-    mistakes: addMistake(lab.mistakes, { lessonId, taskId, output: replyText, kind: "wrong-answer", replySource: "recorded", ts, ...(example ? { example: true } : {}), ...(bookSays ? { bookSays } : {}) }),
+    mistakes: addMistake(lab.mistakes, { lessonId, taskId, output: replyText, kind: "wrong-answer", replySource, ts, ...(example ? { example: true } : {}), ...(bookSays ? { bookSays } : {}) }),
   };
 }
 
@@ -504,7 +562,11 @@ export function composeRecap(state: AgentLabState | undefined, lab: LabConfig, c
       : `Same prompt, and the questions matched this time. They can still change. ${guess}`.trim();
 
   const example = !!(caughtEntry as { example?: boolean } | undefined)?.example;
-  const caught = !caughtEntry ? NOT_DONE
+  // Live: the AI can get it right. A checked "Right" is the step done, with
+  // nothing to log, and the recap says so rather than "Not done yet".
+  const checkedRight = !caughtEntry && finished(lab.ids.check) && (state?.checks ?? []).some((c) => c.taskId === lab.ids.check && c.verdict === "supported");
+  const caught = checkedRight ? "I checked the AI's answer against my chapter. It was right this time."
+    : !caughtEntry ? NOT_DONE
     : example ? "I checked an example reply against my chapter and logged the mistake."
       : "I caught a wrong answer by checking my chapter, and logged it.";
 
@@ -520,6 +582,7 @@ export function composeRecap(state: AgentLabState | undefined, lab: LabConfig, c
   if (recorded) said.push("Today it used recorded AI replies.");
   if (rep) said.push(distinct > 1 ? `The same prompt gave ${distinct} different questions.` : "The same prompt gave the same question this time, though it can change.");
   if (caughtEntry) said.push(example ? "I checked an AI answer against my science chapter." : "I caught it being wrong by checking my science chapter.");
+  else if (checkedRight) said.push("I checked an AI answer against my science chapter.");
   if (fixedRun) said.push("I fixed a program that forgot await.");
   const parentLine = said.join(" ");
   return { prompt, repeat, caught, fixed, card1, finishLine, parentLine };

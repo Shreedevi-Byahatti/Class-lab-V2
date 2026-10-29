@@ -22,9 +22,12 @@ export const CONCY_PROMPT_VERSION = "concy-2026-10-29b";
 const MAX_TRACE_TEXT = 2_000;
 
 export type ConcyOutcome = "answered" | "withheld" | "blocked" | "no_credit" | "model_failed" | "unavailable";
+/** Where the turn happened: Concy's chat, or a lesson's own `ai.ask` (Quiz
+ *  Master). The teacher's alert names it, so they know where to look. */
+export type TraceSurface = "concy" | "quiz-master";
 export type ConcyTrace = {
   v: 1;
-  surface: "concy";
+  surface: TraceSurface;
   projectId?: string;
   task?: string;
   mode: "monitor" | "enforce";
@@ -48,16 +51,16 @@ export type ConcyTrace = {
 
 const keep = (t: string | undefined) => (t === undefined ? undefined : redactPersonal(t).slice(0, MAX_TRACE_TEXT));
 
-export function newConcyTrace(a: { projectId?: string; task?: string; mode: "monitor" | "enforce"; audience: string; question: string }): ConcyTrace {
+export function newConcyTrace(a: { projectId?: string; task?: string; mode: "monitor" | "enforce"; audience: string; question: string; surface?: TraceSurface; promptVersion?: string; model?: string }): ConcyTrace {
   return {
     v: 1,
-    surface: "concy",
+    surface: a.surface ?? "concy",
     ...(a.projectId ? { projectId: a.projectId } : {}),
     ...(a.task ? { task: a.task.slice(0, 200) } : {}),
     mode: a.mode,
     audience: a.audience,
-    promptVersion: CONCY_PROMPT_VERSION,
-    model: chatModelName(),
+    promptVersion: a.promptVersion ?? CONCY_PROMPT_VERSION,
+    model: a.model ?? chatModelName(),
     ...(process.env.VERCEL_GIT_COMMIT_SHA ? { deploy: process.env.VERCEL_GIT_COMMIT_SHA.slice(0, 12) } : {}),
     question: keep(a.question) ?? "",
     alert: false,

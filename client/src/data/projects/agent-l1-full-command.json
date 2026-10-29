@@ -132,7 +132,7 @@
       "teacherKey": {
         "teaches": "Your code sends a prompt to an AI with await, and keeps the reply."
       },
-      "instructions": "Tap a prompt card below. Add the await ai.ask line. Run. Then run the other card.",
+      "instructions": "Write a prompt about how plants make food, or tap a card. Add the await ai.ask line. Run. Then change the prompt and Run again.",
       "starterCode": "from classlab import ai\n\nprompt = \"\"\n# send the prompt and keep the reply in answer\n\nprint(\"Quiz Master:\", answer)\n",
       "intendedSolution": "from classlab import ai\n\nprompt = \"Which gas do leaves take in to make food? Answer in one sentence.\"\nanswer = await ai.ask(prompt)\nprint(\"Quiz Master:\", answer)\n",
       "validator": "require_call:ask && stdout_regex:Quiz Master:? (?!<coroutine)\\S",
@@ -165,14 +165,14 @@
             "type": "concept",
             "explainer": {
               "term": "Your turn",
-              "text": "Use the prompt cards on the board.",
+              "text": "Write your own prompt, or tap a card.",
               "points": [
-                "Tap a prompt card on the board. It fills in your prompt line.",
+                "Write a question about how plants make food on the prompt line, or tap a card to fill one in.",
                 "Write the line that sends it: answer = await ai.ask(prompt)",
-                "Run. Then tap the other card and Run again."
+                "Run. Then change the prompt and Run again."
               ]
             },
-            "teacherNote": "Live AI is off in this build. Each card replays a real recorded reply to its exact words only. Note: await at the top of the file works here in ClassLab; in a normal Python file it must be inside an async function."
+            "teacherNote": "The AI is live: each Run sends the child's own prompt and brings a new reply. Note: await at the top of the file works here in ClassLab; in a normal Python file it must be inside an async function."
           }
         ]
       }
@@ -223,7 +223,7 @@
                 "Pick one question as card 1. Then quiz your teacher with it."
               ]
             },
-            "teacherNote": "When a child reads you card 1, try to answer it. Answers: 1. Glucose (sugar) and oxygen. 2 and 3. Photosynthesis (the same question in different words)."
+            "teacherNote": "When a child reads you card 1, try to answer it from the chapter. The questions are new each Run, so there is no fixed answer list."
           }
         ]
       }

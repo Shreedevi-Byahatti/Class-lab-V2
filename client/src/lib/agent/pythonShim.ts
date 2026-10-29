@@ -106,6 +106,11 @@ class PracticeRecordingOnly(Exception):
     recording for. Nothing was sent anywhere."""
 
 
+class AIUnavailable(Exception):
+    """The live AI could not answer this time (busy, switched off, or a
+    network problem). Nothing is wrong with your code: Run again later."""
+
+
 def _a(word):
     return ("an " if word and word[0] in "aeiou" else "a ") + str(word)
 
@@ -153,6 +158,8 @@ class _AI:
     async def ask(self, prompt):
         """One model call that you expect to be plain text."""
         s = await self.step(prompt)
+        if s.type == "error":
+            raise AIUnavailable(s.message)
         if s.type != "text":
             raise TypeError(
                 "ask() expected text but this step was %s. Use ai.step() to handle it."
@@ -222,6 +229,7 @@ _mod = _types.ModuleType("classlab")
 _mod.ai = ai
 _mod.Step = Step
 _mod.PracticeRecordingOnly = PracticeRecordingOnly
+_mod.AIUnavailable = AIUnavailable
 _sys.modules["classlab"] = _mod
 
 # Python's default filter prints a given warning once per interpreter, and the

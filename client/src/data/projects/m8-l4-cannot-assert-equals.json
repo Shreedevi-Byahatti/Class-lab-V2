@@ -1,6 +1,6 @@
 {
   "id": "m8-l4-cannot-assert-equals",
-  "status": "published",
+  "status": "draft",
   "title": "You Cannot Assert Equals ⚖️",
   "subtitle": "You have written tests since module 3. None of them work here. So what can you actually assert?",
   "ageBand": "6-8",

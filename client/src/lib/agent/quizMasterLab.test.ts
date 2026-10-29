@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   M7_L1_LAB,
+  keyForReply,
   CHECK_PROMPT,
   LOOP_PROMPT,
   OWN_PROMPT_OFF,
@@ -395,12 +396,33 @@ test("the check prompt the lab answers is the one the recording was made for", (
 
 test("the answer key's board answers come from the lab data", () => {
   const ids = M7_L1_LAB.ids;
-  assert.deepEqual(boardAnswers(M7_L1_LAB, ids.check), ["Wrong. Sentences 7, 8, 9: two raw materials: carbon dioxide and water."]);
-  assert.deepEqual(boardAnswers(M7_L1_LAB, ids.debug), ["Why no reply: Nothing was sent."]);
+  const rec = { ...M7_L1_LAB, live: false };
+  assert.deepEqual(boardAnswers(rec, ids.check), ["Wrong. Sentences 7, 8, 9: two raw materials: carbon dioxide and water."]);
+  assert.deepEqual(boardAnswers(rec, ids.debug), ["Why no reply: Nothing was sent."]);
   // One answer per recorded question, in the order the board shows them.
-  const loop = boardAnswers(M7_L1_LAB, ids.repeat);
+  const loop = boardAnswers(rec, ids.repeat);
   assert.equal(loop.length, 3);
   assert.match(loop[0], /^Question 1: Glucose/);
   // Step 3 has nothing to mark on the board.
-  assert.deepEqual(boardAnswers(M7_L1_LAB, ids.prompt), []);
+  assert.deepEqual(boardAnswers(rec, ids.prompt), []);
+});
+
+test("live L1: the key follows the reply the child actually got", () => {
+  const ids = M7_L1_LAB.ids;
+  assert.equal(M7_L1_LAB.live, true);
+  const check = boardAnswers(M7_L1_LAB, ids.check);
+  assert.equal(check.length, 2);
+  assert.match(check[0], /Wrong\. Sentences 7, 8, 9/);
+  assert.match(check[1], /Right\. Sentences 7, 8/);
+  assert.match(boardAnswers(M7_L1_LAB, ids.repeat)[0], /new each Run/);
+  const card = M7_L1_LAB.cards.find((c) => c.id === "check");
+  const live = (text: string, prompt = CHECK_PROMPT) => keyForReply(card, { text, hash: "h" }, "LIVE", prompt);
+  assert.equal(live("Three: sunlight, water and carbon dioxide.")?.verdict, "contradicted");
+  assert.equal(live("Two raw materials: carbon dioxide and water.")?.verdict, "supported");
+  assert.equal(live("Leaves make sugar."), undefined, "a reply we can't tell is not marked");
+  // A reply to some other question is never marked: "Say two" can't pass.
+  assert.equal(live("Two raw materials: carbon dioxide and water.", "Say: two raw materials, carbon dioxide and water."), undefined);
+  // A recorded turn keeps its own key; a live reply on a keyless card has none.
+  assert.equal(keyForReply(card, { turnId: "qm1-check-r1", text: "x", hash: "h" }, "REC")?.verdict, "contradicted");
+  assert.equal(keyForReply(M7_L1_LAB.cards[0], { text: "Two raw materials", hash: "h" }, "LIVE"), undefined);
 });

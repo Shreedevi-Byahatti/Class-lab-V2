@@ -1,0 +1,69 @@
+// A lesson's own AI call: the `await ai.ask(prompt)` a Grades 6-8 child writes
+// in Quiz Master (docs/ai-studio/g6-8/LESSON-RULES.md R1: the child's own words
+// reach the AI). Same path as Concy's chat (play.routes.ts /ai/chat): same
+// model, same safety screen in the same mode, same trace and teacher alert.
+// What differs is on purpose:
+//   - no persona and no chat history: the child's prompt goes to the model as
+//     they wrote it, one call per `ai.ask`, because what comes back IS the lesson
+//     (it answers differently every time, and it can be confidently wrong);
+//   - no credit charge: lesson AI is free to the child (redesign decision 7).
+import OpenAI from "openai";
+import { chatModelName } from "../_generation/aiAssist.js";
+
+/** Lessons whose `ai.ask` may reach the live model. A lesson not listed here is
+ *  refused, so this route is never a free general-purpose AI for any project. */
+export const LIVE_AI_LESSONS: ReadonlySet<string> = new Set(["agent-l1-full-command"]);
+
+/** The lesson's system prompt (US). The L1 recordings were captured on exactly
+ *  these words (scripts/record-qm-l1.mjs SYSTEM), so a live reply looks like a
+ *  recorded one. Change both together. */
+export const LESSON_AI_SYSTEM = [
+  "You are the AI inside a coding lesson for students aged 11 to 14 in the United States (Grades 6 to 8).",
+  "The student is building Quiz Master: a program that writes revision quizzes from a textbook chapter.",
+  "Answer at a Grade 6-8 level, briefly. Follow the student's instructions about the shape of the answer.",
+  "Stay on schoolwork, quizzes and the chapter. If asked about anything else, reply only:",
+  "\"Let's stay on your quiz.\"",
+  "Never ask for or repeat personal details (full names, phone numbers, addresses, schools, photos).",
+  "Never produce content that is unsafe or unsuitable for children.",
+].join(" ");
+
+/** Bump when LESSON_AI_SYSTEM changes, so a trace says which words wrote it. */
+export const LESSON_AI_PROMPT_VERSION = "qm-lesson-2026-10-27";
+
+/** The longest prompt a child's program may send in one call. */
+export const LESSON_PROMPT_MAX = 4_000;
+
+/** The same sampling the recordings used (temperature 1, 200 tokens), so the
+ *  "same prompt, three different answers" step behaves live as recorded. */
+async function ask(opts: { prompt: string; openaiKey: string }): Promise<{ reply: string; costCents: number }> {
+  const c = new OpenAI({ apiKey: opts.openaiKey });
+  const resp = await c.chat.completions.create({
+    model: chatModelName(),
+    max_tokens: 200,
+    temperature: 1,
+    messages: [
+      { role: "system", content: LESSON_AI_SYSTEM },
+      { role: "user", content: opts.prompt },
+    ],
+  });
+  return { reply: (resp.choices[0]?.message?.content ?? "").trim(), costCents: 1 };
+}
+
+type AskFn = typeof ask;
+let testAsk: AskFn | null = null;
+/** Tests replace the model call, so the route runs offline. */
+export function setLessonAskForTests(fn: AskFn | null) {
+  testAsk = fn;
+}
+export function lessonAsk(): AskFn {
+  return testAsk ?? ask;
+}
+
+/** What the child's program gets back when the AI cannot answer. Plain words:
+ *  it is printed by their own code's error, under their own traceback. */
+export const LESSON_AI_LINES = {
+  off: "The AI is switched off right now. Ask your teacher.",
+  unavailable: "The AI couldn't answer right now. Wait a minute, then Run again.",
+  busy: "You've asked the AI a lot this hour. Wait a few minutes, then Run again.",
+  notLive: "This lesson doesn't use live AI.",
+} as const;

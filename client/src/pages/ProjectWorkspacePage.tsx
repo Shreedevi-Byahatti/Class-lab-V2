@@ -106,7 +106,7 @@ import { getPyodide, isPyodideReady, runPython, gradeSolution, uint8ToBase64, ui
 import { sheetCheck, errorHint, type PyRun, type SheetGoal } from "@/components/workspace/PySheet";
 import { getCassette } from "@/lib/agent/cassettes";
 import { devCassette } from "@/lib/agent/devFixtures";
-import { agentGate, boardAnswers, brokenKey, cardForRun, hashText, isQuizMasterLesson, labFor, RULES_FILE, milestoneKey, precheckFor, questionSource, runBlock, stepsLeftToShip, type AgentPanelKind, type AgentRunRecord } from "@/lib/agent/quizMasterLab";
+import { agentGate, boardAnswers, brokenKey, cardForRun, hashText, isBrokenRun, isQuizMasterLesson, labFor, RULES_FILE, milestoneKey, precheckFor, questionSource, runBlock, stepsLeftToShip, type AgentPanelKind, type AgentRunRecord } from "@/lib/agent/quizMasterLab";
 import { QmBoard } from "@/components/workspace/AgentLabPanel";
 import { QuizPreview } from "@/components/workspace/QuizPreview";
 import { LastReplies, MistakeLogChip } from "@/components/workspace/MistakeLog";
@@ -114,7 +114,7 @@ import { QUIZ_FILE, quizRecord, type ReplySource } from "@/lib/agent/quizPreview
 import { AgentSession } from "@/lib/agent/session";
 import { installAgentRuntime, uninstallAgentRuntime } from "@/lib/agent/runtime";
 import { shouldPersist } from "@/lib/runOutputs";
-import { apiListLibrary, apiPlayListOutputs, apiSaveOutput, apiWhoami } from "@/lib/api";
+import { apiLessonAsk, apiListLibrary, apiPlayListOutputs, apiSaveOutput, apiWhoami } from "@/lib/api";
 import { isStudentSession, getStudentInfo } from "@/lib/studentSession";
 import { canOpenStep } from "@/lib/stepGate";
 import { getQuizAnswer as getStrictQuizAnswer, quizKey as strictQuizKey } from "@/lib/quizProgress";
@@ -1238,7 +1238,27 @@ export function ProjectWorkspacePage() {
           return;
         }
         const py = await getPyodide();
-        agentSession = new AgentSession({ mode: "replay", cassette, precheck: qmCard ? precheckFor(qmCard) : undefined });
+        // A live lab sends the child's own prompt to the live model (LESSON-RULES
+        // R1); the card's recording only says the card is real. Each failed call
+        // comes back as an error step, so the child's own code raises a plain
+        // AIUnavailable and the Run records why.
+        const liveLab = !!qmCard && !!qmLab?.live;
+        const askTask = activeTab.id;
+        const askTitle = lesson?.tasks.find((t) => t.id === askTask)?.title;
+        agentSession = liveLab
+          ? new AgentSession({
+              mode: "live",
+              live: async (prompt) => {
+                try {
+                  const r = await apiLessonAsk({ projectId, taskId: askTask, taskTitle: askTitle, prompt });
+                  return { kind: "text", text: r.reply };
+                } catch (e) {
+                  const err = e as { status?: number; message?: string };
+                  return { kind: "error", status: err.status ?? 0, message: err.message || "The AI couldn't answer right now. Wait a minute, then Run again." };
+                }
+              },
+            })
+          : new AgentSession({ mode: "replay", cassette, precheck: qmCard ? precheckFor(qmCard) : undefined });
         await installAgentRuntime(py, agentSession);
         installedAgentRuntime = true;
       }
@@ -1253,11 +1273,15 @@ export function ProjectWorkspacePage() {
         const refusedPrompts = [...agentSession.refusedPrompts];
         const asked = prompts[0] ?? refusedPrompts[0];
         const src = asked !== undefined ? questionSource(qmLab, asked) : undefined;
+        const failed = trace.find((e) => e.step.type === "error")?.step as { message: string } | undefined;
+        const lastLine = !result.ok && result.traceback ? result.traceback.trim().split("\n").pop() ?? "" : "";
         qmRun = {
           id: `run-${Date.now().toString(36)}`,
           taskId: activeTab.id,
           ts: Date.now(),
-          mode: "REC",
+          mode: qmLab.live ? "LIVE" : "REC",
+          ...(lastLine && !failed ? { crashed: lastLine.slice(0, 300) } : {}),
+          ...(failed ? { aiFailed: failed.message } : {}),
           cassetteId: qmCard.cassette,
           cardId: qmCard.id,
           prompts,
@@ -1277,7 +1301,7 @@ export function ProjectWorkspacePage() {
         const rec = qmRun;
         // The debug step's broken Run is evidence the board needs later, so it is
         // kept outside the capped Run history too.
-        const brokenK = runTask.agentPanel === "debug" && rec.calls === 0 ? brokenKey(rec.taskId) : null;
+        const brokenK = runTask.agentPanel === "debug" && isBrokenRun(rec) ? brokenKey(rec.taskId) : null;
         useStore.getState().agentLabUpdate(projectId, (l) => ({
           ...l,
           runs: [...(l.runs ?? []), rec],
@@ -1308,7 +1332,7 @@ export function ProjectWorkspacePage() {
         const qf = result.newFiles.find((f) => f.name === QUIZ_FILE);
         if (qf) {
           const trace = agentSession?.trace ?? [];
-          const src: ReplySource = !trace.length ? "none" : trace.some((e) => e.source === "fixture") ? "fixture" : "recorded";
+          const src: ReplySource = !trace.length ? "none" : trace.some((e) => e.source === "fixture") ? "fixture" : qmRun?.mode === "LIVE" ? "live" : "recorded";
           const rec = quizRecord(new TextDecoder().decode(qf.bytes), activeTab.id, src);
           useStore.getState().agentLabUpdate(projectId, (l) => ({ ...l, quiz: rec }));
         }
