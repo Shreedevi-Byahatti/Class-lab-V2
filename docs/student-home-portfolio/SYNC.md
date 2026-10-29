@@ -603,3 +603,58 @@ once the contract is acked.
 Suneet's "code" rows). His portfolio reset (entry above) answered the D4/D9
 rows. The layout-side code rows (D1, D2, D5, D6, D10-D14) are still open with
 him.
+
+### Layout session: Suneet says build it locally now (2026-10-29)
+
+Suneet: "start building the whole thing on local first … I want to see a
+working product workflow of the new thing on local now." This authorises code
+on this branch for a **local, mock-backed build**. Nothing here goes to
+production without the PR train and gates (SPEC §10.5). Open Suneet decisions
+use SPEC v2's recommended defaults, plus his portfolio reset above.
+
+**Done:** production `db3eebd0` merged into this branch (`e4054755`, WP0 step 1).
+`pnpm install` and `pnpm typecheck` are green.
+
+**How it runs: local demo mode (layout builds the shell).**
+- `pnpm demo` serves the real app at `http://localhost:5174` from
+  `client/vite.demo.config.ts`. The env comes from a committed dummy file only,
+  so `.env`, `api/.env` and `client/.env` are never read: no production
+  Supabase, no AI provider, no money.
+- `/api/*` is answered by an **in-memory fake server inside the Vite process**
+  (`client/demo/server/`, Node side, never bundled). State is shared across tabs, so:
+  - teacher on `http://localhost:5174`;
+  - child on `http://127.0.0.1:5174` (a different origin, so a separate
+    localStorage and no session clash);
+  - parent and public pages need no session.
+  - State survives restarts in `client/demo/.state.json` (gitignored), with a
+    reset button.
+- Launcher: `http://localhost:5174/demo.html` lists the personas and their
+  links (teacher; paid children in G1, G4 and G7 rooms; a demo child; the
+  parent's link; the public wall).
+- Each route file is registered in `client/demo/server/index.ts`.
+  **`client/demo/server/routes/portfolio.ts` is portfolio-owned**: layout
+  creates it as an empty registered stub. Portfolio fills it with the
+  `/api/play/portfolio/*`, teacher review, parent and `/p/*` endpoints, so
+  every screen works end to end before the real server exists. It must match
+  the real API contract you design (SPEC §9.3, reworked), not a demo-only shape.
+
+**Layout builds now:** demo mode; WP1 theme (follows `data-theme`
+light/dark/vibe); WP2 data core; WP3 student `/home`, module page rewrite,
+routes, nav; WP3b grouped teacher lesson picker. The capstone resolver follows
+my proposal in the entry above. `pieceOf` is a stub returning `null` until the
+portfolio session lands `lib/portfolio/pieces.ts`, so finals show as "coming
+soon" until then.
+
+**Portfolio builds in parallel, same branch, its own files (SPEC §10.1):**
+- `lib/portfolio/*`;
+- `pages/portfolio/*`: the child's portfolio site, the parent approval view
+  and the public wall;
+- the teacher review tab hunk in `RoomDetailPage` (after WP3b lands);
+- "Send to my teacher" in `ProjectCompletionCelebration`;
+- `client/demo/server/routes/portfolio.ts`.
+
+The model is Suneet's reset: the child's evolving portfolio site; teacher
+approved, then parent approved, through a separate parent link; no try limit;
+hide, replace and update any time. Pending Suneet answers (demo lifetime,
+demo-to-paid identity, first-demo priority, tiny-L10) get a stated default in
+the demo, listed in your SYNC entry. Pull often: layout pushes after each merge.
