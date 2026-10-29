@@ -8,9 +8,9 @@ then the 025 SQL. Owner: G6-8 AI Studio session (PLAN §0).
 - **D14 (Suneet):** live AI never blocks a child's own words. Flagged input → help line shown first (by the app, not the
   child's code), teacher alerted in the room, personal details hidden from the model, the call goes ahead. The model's
   **reply** is checked and held back if flagged. If the safety service is down, live AI pauses (`safety_down`).
-- **D15 (Suneet, supersedes D3 for this layer):** children's words to and from AI are kept as **lesson data, with no
-  timed deletion.** They are removed only when a teacher or an admin deletes them (or the student is hard-deleted).
-  Buddy's own tables keep Buddy's approved 30-day rule (Buddy D4) unless Suneet says otherwise.
+- **D15 (Suneet, supersedes D3 for this layer):** children's words to and from AI are kept **12 months, then
+  deleted** (COPPA 2025: no indefinite retention, written policy); the **text-free records are kept indefinitely**.
+  A teacher or admin can delete sooner. Buddy's own tables keep Buddy's approved 30-day rule (Buddy D4).
 - **D16 (Suneet, supersedes D1's "no words"):** a teacher's alert shows what the child wrote, personal details hidden.
 - D4 (room switch off by default, read failure = off) for **Quiz Master and Buddy**. **Concy is exempt** (§1).
 - D6 caps, D7 model measured, D10 Buddy moves its AI-call record and caps onto this layer.
@@ -160,7 +160,7 @@ Unique `(run_id, seq)`. Browser kinds are a closed list in code (`reply_shown`, 
 `stop`, …) with typed, string-free `data`; never trusted for a verdict.
 
 ### 5.5 `ai_text` (lesson data, D15)
-`call_id uuid pk references ai_calls on delete cascade`, `input text null`, `output text null`, `reply jsonb null`
+`call_id uuid pk references ai_calls on delete cascade`, `created_at timestamptz not null default now()` (the sweep keys on it), `input text null`, `output text null`, `reply jsonb null`
 (the replay payload, B6), `redacted boolean not null`, `removed_at timestamptz null`, `removed_by uuid null`.
 - Written for QM and Concy. **Buddy writes no text here**: Buddy's own tables stay the source of the words (G1-5
   condition 5, B6), so Buddy's deletion and 30-day rule keep working; the teacher view reads Buddy's turns for
@@ -196,11 +196,17 @@ Old days are deleted by the claim function opportunistically (`day < current_dat
 ai_spend_day (in that order); `delete from platform_flags where key in (…)`; `alter table classes drop column if
 exists live_ai_on`. Safe because nothing on production reads them until phase 6 code ships, which is switched off.
 
-## 6. Migration 026: not needed for now
-With D15 there is no timed text deletion, so no `pg_cron` job. **026 stays reserved.** Teacher/admin deletion is an
-API action (`removed_at`, `removed_by`), not a sweep. Students are soft-deleted (`deleted_at`); the cascades fire only
-on a manual hard delete, which is the only path that removes a child's AI rows today. State this in the privacy notice
-(D2).
+## 6. Migration 026: the 12-month word sweep (needs `pg_cron` on prod; Suneet enables it)
+- `ai_expire_text(p_before timestamptz)`: nulls `ai_text.input/output/reply` and `ai_safety_events.words` older than
+  12 months, sets `removed_at`. Runs, calls, steps, outcomes, costs and categories stay (text-free, kept). Batched
+  (5,000 rows per run) so it never holds a long lock.
+- `cron.schedule('ai-expire-text', '41 3 * * *', …)`: offset from Buddy's 03:17 job. A health check (the newest
+  `removed_at` is recent, or nothing is old enough) is a gate before switch-on.
+- Same function grants as §5 (service role only, `search_path = ''`, security invoker).
+- Teacher/admin deletion is an API action (`removed_at`, `removed_by`). Students are soft-deleted (`deleted_at`); the
+  row cascades fire only on a manual hard delete. A soft-deleted student's words still expire at 12 months; state both
+  in the privacy notice (D2).
+- Rollback: `cron.unschedule('ai-expire-text')`, `drop function ai_expire_text`.
 
 ## 7. The child's screen (M3)
 The app, not the child's program, shows: the help line (`notice`), the live/recorded label, `off_*`, `limit_*`,
