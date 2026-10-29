@@ -66,7 +66,14 @@ for (const m of modules) {
   for (const l of m.lessonIds) if (!shippedSet.has(l)) fail(`module ${m.id} → lesson ${l} not in projects/index.json`);
 }
 const placed = new Set(modules.flatMap((m) => m.lessonIds));
-for (const l of shipped) if (!placed.has(l)) fail(`live lesson ${l} is not placed in any module`);
+// Module 8 batch 8.1: a developer-only simulation preview is in index.json (so
+// it loads) but in NO module (so no catalog lists it). It must stay a draft.
+const previews = new Set([...(/SIMULATION_PREVIEW_LESSONS[^=]*=\s*new Set\(\[([^\]]*)\]/.exec(readFileSync(join(ROOT, "client/src/lib/buddy/boards.ts"), "utf8"))?.[1] ?? "").matchAll(/"([^"]+)"/g)].map((m) => m[1]));
+for (const l of previews) {
+  if (placed.has(l)) fail(`simulation preview ${l} must not be placed in a module`);
+  if (projects[l]?.status !== "draft" || projects[l]?.preview !== "simulation") fail(`simulation preview ${l} must be status "draft" with preview "simulation"`);
+}
+for (const l of shipped) if (!placed.has(l) && !previews.has(l)) fail(`live lesson ${l} is not placed in any module`);
 for (const id of shipped) {
   for (const t of projects[id]?.tasks ?? []) {
     for (const cid of t.conceptIds ?? []) if (!conceptById.has(cid)) fail(`lesson ${id} · task ${t.id} → unknown concept ${cid}`);

@@ -26,6 +26,12 @@ import { BLIP_L6_SLIDES, BLIP_L6_CONCEPT_CHIPS } from "./blip-l6-unfair-slides";
 import { BLIP_L7_SLIDES, BLIP_L7_CONCEPT_CHIPS } from "./blip-l7-ghosts-slides";
 import { BLIP_L8_SLIDES, BLIP_L8_CONCEPT_CHIPS } from "./blip-l8-ghost-map-slides";
 import { BLIP_L9_SLIDES, BLIP_L9_CONCEPT_CHIPS } from "./blip-l9-drop-day-slides";
+import { VOICE_L1_SLIDES, VOICE_L1_CONCEPT_CHIPS } from "./voice-l1-hatchs-voice-slides";
+import { VOICE_L2_SLIDES, VOICE_L2_CONCEPT_CHIPS } from "./voice-l2-say-what-slides";
+import { VOICE_L3_SLIDES, VOICE_L3_CONCEPT_CHIPS } from "./voice-l3-context-slides";
+import { VOICE_L4_SLIDES, VOICE_L4_CONCEPT_CHIPS } from "./voice-l4-check-slides";
+import { VOICE_L5_SLIDES, VOICE_L5_CONCEPT_CHIPS } from "./voice-l5-sounds-right-slides";
+import { VOICE_L6_SLIDES, VOICE_L6_CONCEPT_CHIPS } from "./voice-l6-rules-slides";
 import { CANDY_SLIDES, CANDY_CONCEPT_CHIPS } from "./candy-shop-combos-slides";
 import { WORLDCUP_SLIDES, WORLDCUP_CONCEPT_CHIPS } from "./world-cup-penalties-slides";
 import { ARCHERY_SLIDES, ARCHERY_CHIPS } from "./archery-slides";
@@ -244,6 +250,66 @@ const PROB: Onboarding = {
   ctaLabel: "Make the call 🪙",
 };
 
+// Module 8 L1 (batch 8.1): a developer-only simulation preview.
+const VOICE_L1: Onboarding = {
+  slides: VOICE_L1_SLIDES,
+  chips: VOICE_L1_CONCEPT_CHIPS,
+  titleEmoji: "💬",
+  kicker: "A machine that writes words, run by your Buddy Card",
+  storyLabel: "Hatch's Voice",
+  ctaLabel: "Find out 🔍",
+};
+
+// Module 8 L2 (batch 8.3): a developer-only simulation preview.
+const VOICE_L2: Onboarding = {
+  slides: VOICE_L2_SLIDES,
+  chips: VOICE_L2_CONCEPT_CHIPS,
+  titleEmoji: "🎯",
+  kicker: "A clear request: who it is for, the topic, and what to do",
+  storyLabel: "Say What You Need",
+  ctaLabel: "Find out 🔍",
+};
+
+// Module 8 L3 (batch 8.3): a developer-only simulation preview.
+const VOICE_L3: Onboarding = {
+  slides: VOICE_L3_SLIDES,
+  chips: VOICE_L3_CONCEPT_CHIPS,
+  titleEmoji: "🎒",
+  kicker: "Give the buddy the notes its job needs, and nothing private",
+  storyLabel: "Give It Context",
+  ctaLabel: "Find out 🔍",
+};
+
+// Module 8 L4 (batch 8.4): a developer-only simulation preview.
+const VOICE_L4: Onboarding = {
+  slides: VOICE_L4_SLIDES,
+  chips: VOICE_L4_CONCEPT_CHIPS,
+  titleEmoji: "🔎",
+  kicker: "Check one claim at a time, against the notes",
+  storyLabel: "Check It",
+  ctaLabel: "Find out 🔍",
+};
+
+// Module 8 L5 (batch 8.4): a developer-only simulation preview.
+const VOICE_L5: Onboarding = {
+  slides: VOICE_L5_SLIDES,
+  chips: VOICE_L5_CONCEPT_CHIPS,
+  titleEmoji: "🎭",
+  kicker: "Sure is not the same as right: check what sounds convincing",
+  storyLabel: "Sounds Right?",
+  ctaLabel: "Find out 🔍",
+};
+
+// Module 8 L6 (batch 8.5): a developer-only simulation preview.
+const VOICE_L6: Onboarding = {
+  slides: VOICE_L6_SLIDES,
+  chips: VOICE_L6_CONCEPT_CHIPS,
+  titleEmoji: "📏",
+  kicker: "Rules are guidance: test them in real chats",
+  storyLabel: "Set the Rules",
+  ctaLabel: "Find out 🔍",
+};
+
 const BLIP_L1: Onboarding = {
   slides: BLIP_L1_SLIDES,
   chips: BLIP_L1_CONCEPT_CHIPS,
@@ -402,6 +468,12 @@ export function getOnboarding(projectId: string): Onboarding | null {
   if (projectId === "times-table-machine") return TTM;
   if (projectId === "probability-claims-g7") return PROB;
   if (projectId === "blip-l1-hatch") return BLIP_L1;
+  if (projectId === "voice-l1-hatchs-voice") return VOICE_L1;
+  if (projectId === "voice-l2-say-what") return VOICE_L2;
+  if (projectId === "voice-l3-context") return VOICE_L3;
+  if (projectId === "voice-l4-check") return VOICE_L4;
+  if (projectId === "voice-l5-sounds-right") return VOICE_L5;
+  if (projectId === "voice-l6-rules") return VOICE_L6;
   if (projectId === "blip-l2-feed-it") return BLIP_L2;
   if (projectId === "blip-l3-train-test") return BLIP_L3;
   if (projectId === "blip-l4-new-eyes") return BLIP_L4;

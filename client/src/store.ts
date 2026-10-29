@@ -429,6 +429,12 @@ export type StoreState = {
    *  Triggers a server-side save of the empty state so reload doesn't
    *  resurrect the old data. */
   resetProject(projectId: string): void;
+  /** Module 8 batch 8.1: the open lesson, when it is a developer-only
+   *  `preview: "simulation"` lesson. While set, completion, wins, concept
+   *  unlocks and ALL XP are no-ops (a quiz's XP carries no project id, so the
+   *  guard is the open lesson, not the call's). Never persisted. */
+  simulationPreview: string | null;
+  setSimulationPreview(projectId: string | null): void;
   markTaskComplete(projectId: string, taskId: string): void;
   /** Undo a task completion (removes from completedTaskIds). XP + concept
    *  unlocks already earned stay, you did it, you're just toggling the
@@ -711,6 +717,8 @@ export const useStore = create<StoreState>()(
       studentName: "",
       profile: newProfile(),
       toasts: [],
+      simulationPreview: null,
+      setSimulationPreview: (projectId) => set((s) => (s.simulationPreview === projectId ? s : { simulationPreview: projectId })),
       toastCorner: "right",
       pendingGenerations: [],
       assets: {},
@@ -767,6 +775,8 @@ export const useStore = create<StoreState>()(
 
       awardXp: (amount, reason) =>
         set((s) => {
+          // A simulation preview lesson is open: nothing in it pays XP (8.1).
+          if (s.simulationPreview) return s;
           const oldLevel = levelOf(s.profile.xp);
           const newXp = s.profile.xp + amount;
           const newLevel = levelOf(newXp);
@@ -802,6 +812,7 @@ export const useStore = create<StoreState>()(
       unlockConcepts: (conceptIds, projectId, taskId) =>
         set((s) => {
           if (!conceptIds || conceptIds.length === 0) return s;
+          if (s.simulationPreview === projectId) return s;
           const concepts = { ...s.profile.concepts };
           const now = Date.now();
           let changed = false;
@@ -1298,6 +1309,8 @@ export const useStore = create<StoreState>()(
         }),
 
       markTaskComplete: (projectId, taskId) => {
+        // A simulation preview (8.1) records no completion, XP, streak or event.
+        if (get().simulationPreview === projectId) return;
         let firstCode = false;
         let awardXpThisCall = false;
         let newlyDone = false;
@@ -1597,6 +1610,7 @@ export const useStore = create<StoreState>()(
 
       markTaskWon: (projectId, taskId) =>
         set((s) => {
+          if (s.simulationPreview === projectId) return s;
           const p = s.projects[projectId] ?? newProject(projectId);
           const won = p.wonTaskIds ?? [];
           if (won.includes(taskId)) return s;
@@ -1766,6 +1780,7 @@ export const useStore = create<StoreState>()(
         }),
 
       markProjectComplete: (projectId) => {
+        if (get().simulationPreview === projectId) return;
         let firstProject = false;
         // Only pay out XP on the call that ACTUALLY ships the project. A finale
         // can now be reached by more than one control (the wrap CTA, the board

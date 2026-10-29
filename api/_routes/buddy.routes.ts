@@ -5,7 +5,7 @@ import { Router, type Request, type Response } from "express";
 import { requireStudent } from "../_utils/playAuth.js";
 import { requireAuth } from "../_utils/auth.js";
 import {
-  baseDeps, handleFacts, handleSaveCard, handleState, handleTeacherDelete, handleTurn, setDefaultBuddyDeps,
+  baseDeps, handleFacts, handleSaveCard, handleState, handleTeacherChecks, handleTeacherDelete, handleTeacherReview, handleTurn, setDefaultBuddyDeps,
   type Result, type Student,
 } from "../_buddy/service.js";
 import { BuddyStorageUnavailable, SupabaseBuddyStore, teacherOwnsStudent } from "../_buddy/supabaseStore.js";
@@ -42,3 +42,8 @@ export const teacherBuddyRouter = Router();
 teacherBuddyRouter.use(requireAuth);
 teacherBuddyRouter.delete("/students/:studentId/text", (req, res) =>
   send(res, () => handleTeacherDelete(req.userId!, String(req.params.studentId), req.body)));
+// D9 (migration 024): the room page's submitted checks and the teacher's mark.
+teacherBuddyRouter.get("/rooms/:roomId/checks", (req, res) =>
+  send(res, () => handleTeacherChecks(req.userId!, String(req.params.roomId))));
+teacherBuddyRouter.put("/checks/:factId/review", (req, res) =>
+  send(res, () => handleTeacherReview(req.userId!, String(req.params.factId), req.body)));

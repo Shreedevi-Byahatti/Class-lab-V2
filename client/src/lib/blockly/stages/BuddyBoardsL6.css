@@ -1,0 +1,7 @@
+/* Module 8 L6 boards: small extras on top of BuddyStage.css */
+.vb-l6-version { margin: 0 0 6px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.vb-l6-rule { display: flex; flex-direction: column; gap: 6px; }
+.vb-l6-fold { margin-top: 10px; border-top: 1px dashed rgba(139, 92, 246, 0.35); padding-top: 6px; }
+.vb-l6-fold > summary { cursor: pointer; font-size: 13px; font-weight: 800; color: #8b5cf6; padding: 4px 0; }
+.vb-big-choices.vb-l6-rules { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
+@media (max-width: 760px) { .vb-big-choices.vb-l6-rules { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

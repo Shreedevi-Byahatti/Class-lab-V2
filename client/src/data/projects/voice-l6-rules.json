@@ -1,0 +1,700 @@
+{
+  "id": "voice-l6-rules",
+  "title": "Lesson 6 · Set the Rules",
+  "subtitle": "The buddy keeps answering before the learner can think. Write rules for how it tutors, fix two rules that disagree, and test your rules in real chats.",
+  "badge": "Voice",
+  "ageBand": "3-5",
+  "estimatedMinutes": 42,
+  "stage": "trainer",
+  "sidebarMode": "stepFocus",
+  "focusMode": true,
+  "railCollapsible": true,
+  "status": "draft",
+  "preview": "simulation",
+  "thumbnail": "/tiny/voice/voice-l6-takeover.jpg",
+  "outcomes": {
+    "skills": [
+      "Explain how a tutor helps without taking over",
+      "Write a rule card for your buddy",
+      "Spot and repair two rules that disagree",
+      "Test your rules over two turns and judge them from the chat"
+    ],
+    "concepts": [
+      "System prompt"
+    ],
+    "tools": [
+      "Studio"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "paper-tutor",
+      "title": "Order the Tutoring",
+      "stepType": "unplugged",
+      "estimatedMinutes": 4,
+      "track": "core",
+      "conceptIds": [
+        "system-prompt"
+      ],
+      "instructions": "On paper, put a tutor chat in order, then mark where the tutor asked one question and waited, and where it did not.",
+      "stageType": "teach",
+      "teacherNote": "Solo: hand out the cut-up tutor chat (six strips). Children order it, then circle where the tutor asked ONE question and waited, and cross where it answered its own question. Debrief: writing 'wait' on a card is not proof the tutor waited; you see it in the chat.",
+      "teacherKey": {
+        "teaches": "A good tutor asks one question and waits; you can only see whether it did in the chat itself."
+      },
+      "theory": {
+        "title": "Order the Tutoring",
+        "body": "Ask, wait, hint.",
+        "beats": [
+          {
+            "type": "unplugged",
+            "say": "Put the six chat strips in order. Then circle every place the tutor asks one question and waits for the learner.",
+            "teacherNote": "Strips: a question, the learner's try, a hint, a second try, a question that the tutor answers itself, a thank-you.",
+            "explainer": {
+              "term": "A tutor chat 🧩",
+              "text": "Put it in order.",
+              "points": [
+                "Six strips.",
+                "Circle: one question, then wait."
+              ],
+              "diagram": "voice-l6-paper-tutor"
+            }
+          },
+          {
+            "type": "unplugged",
+            "say": "Did the tutor always wait? Find the strip where it answered its own question. Waiting is something you can see in the chat, not just on a card.",
+            "teacherNote": "The fifth strip breaks the wait: the tutor asks and answers in one go.",
+            "explainer": {
+              "term": "See it in the chat 👀",
+              "text": "Waiting shows in the chat.",
+              "points": [
+                "Cross where it did not wait."
+              ],
+              "diagram": "voice-l6-paper-tutor"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "look-closely",
+      "title": "Ask, Wait, Hint",
+      "stepType": "guided",
+      "estimatedMinutes": 4,
+      "track": "core",
+      "conceptIds": [
+        "system-prompt"
+      ],
+      "instructions": "Learn what a helpful tutor does: one question, then wait, then a hint that does not give the answer away.",
+      "stageType": "teach",
+      "teacherKey": {
+        "teaches": "One question at a time, wait for the learner, and give hints instead of answers."
+      },
+      "theory": {
+        "title": "Ask, Wait, Hint",
+        "body": "How a tutor helps without taking over.",
+        "beats": [
+          {
+            "type": "concept",
+            "say": "A helpful tutor asks ONE question, then stops and waits. The learner gets time to think.",
+            "teacherNote": "Contrast with a tutor that fires four questions at once.",
+            "explainer": {
+              "term": "One question, then wait ⏸️",
+              "text": "Give the learner time to think.",
+              "points": [
+                "One question.",
+                "Then stop."
+              ],
+              "diagram": "voice-l6-ask-wait"
+            }
+          },
+          {
+            "type": "concept",
+            "say": "When the learner is stuck, a good hint points the way without saying the answer.",
+            "teacherNote": "A hint that contains the full answer is not a hint.",
+            "explainer": {
+              "term": "A hint, not the answer 💡",
+              "text": "Point the way.",
+              "points": [
+                "Not the answer, said quietly."
+              ],
+              "diagram": "voice-l6-hint"
+            }
+          },
+          {
+            "type": "concept",
+            "say": "Your buddy's rules tell it to tutor like this. Rules are guidance: the buddy is told them, but nothing forces it to obey.",
+            "teacherNote": "This is the lesson's key idea. The test comes later.",
+            "explainer": {
+              "term": "Rules are guidance 📏",
+              "text": "Told, not forced.",
+              "points": [
+                "Check the chat to see."
+              ],
+              "diagram": "voice-l6-guidance"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "rule-card",
+      "title": "Write the Rules",
+      "stepType": "create",
+      "estimatedMinutes": 6,
+      "track": "core",
+      "conceptIds": [
+        "system-prompt"
+      ],
+      "instructions": "Switch on the rules your buddy should follow, add your own words if you like, save them as a new version, then try one short chat.",
+      "stageType": "trainer",
+      "success": "Your rules are saved as a new card version and you tried one short chat. In this preview it never counts as done.",
+      "intendedSolution": "Any rule card with at least one rule, for example: ask a question before explaining, one question at a time, wait, give hints not the answer.",
+      "commonError": "Thinking a saved rule means the buddy will always follow it.",
+      "hints": [
+        "Which rules would stop it taking over?",
+        "One reply is not a test. The test comes later."
+      ],
+      "teacherNote": "The rules are saved on the child's card as a new version. The child's own words are short (60 letters), checked by the server, and treated as information for the buddy, never as instructions to the system.",
+      "teacherKey": {
+        "teaches": "A rule card is guidance the buddy is told; saving it does not make the buddy obey."
+      },
+      "difficulty": "medium",
+      "stageConfig": {
+        "buddy": "rule-card"
+      },
+      "theory": {
+        "title": "Write the Rules",
+        "body": "Your buddy's rule card.",
+        "beats": [
+          {
+            "type": "demo",
+            "say": "Switch on the rules your buddy should follow. Then try one short chat.",
+            "teacherNote": "The picture shows the six rules, not which to choose.",
+            "explainer": {
+              "term": "My rule card 📏",
+              "text": "Choose how it tutors.",
+              "points": [
+                "Saved as a new version."
+              ],
+              "diagram": "voice-l6-rule-card"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "crew-check",
+      "title": "Crew Check",
+      "stepType": "checkpoint",
+      "estimatedMinutes": 3,
+      "track": "core",
+      "conceptIds": [
+        "system-prompt"
+      ],
+      "instructions": "Answer three questions about tutoring rules.",
+      "stageType": "teach",
+      "teacherKey": {
+        "teaches": "Wait after one question; a hint helps without the answer; a written rule is not a guarantee."
+      },
+      "theory": {
+        "title": "Crew Check",
+        "body": "Three quick questions.",
+        "beats": [
+          {
+            "type": "question",
+            "caption": "What should happen after the buddy asks one question?",
+            "concept": "system-prompt",
+            "level": "recognize",
+            "objective": "Q1. Key: It waits for the learner's answer.",
+            "options": [
+              {
+                "label": "It asks four more at once",
+                "feedback": "Four questions at once is too much to think about.",
+                "misconception": "barrage"
+              },
+              {
+                "label": "It waits for the learner's answer",
+                "feedback": "Yes. Waiting gives the learner time to think.",
+                "correct": true
+              },
+              {
+                "label": "It gives the answer anyway, right away",
+                "feedback": "Then the learner never gets to think.",
+                "misconception": "answer-dump"
+              },
+              {
+                "label": "It ends the chat right away",
+                "feedback": "Ending the chat stops the learning.",
+                "misconception": "abandon"
+              }
+            ],
+            "reveal": "It waits for the learner's answer.",
+            "say": "What should happen after the buddy asks one question?",
+            "teacherNote": "Key: It waits for the learner's answer."
+          },
+          {
+            "type": "question",
+            "caption": "What makes a hint useful?",
+            "concept": "system-prompt",
+            "level": "recognize",
+            "objective": "Q2. Key: It helps you think without the answer.",
+            "options": [
+              {
+                "label": "It has the full answer, said quietly",
+                "feedback": "A hint with the answer in it is not a hint.",
+                "misconception": "leak"
+              },
+              {
+                "label": "It is very long, so nothing at all is missed",
+                "feedback": "Long is not the point. A hint points the way.",
+                "misconception": "length"
+              },
+              {
+                "label": "It helps you think without the answer",
+                "feedback": "Right. It points the way and lets you find it.",
+                "correct": true
+              },
+              {
+                "label": "It changes to an easier topic",
+                "feedback": "Changing the topic doesn't help with this one.",
+                "misconception": "distraction"
+              }
+            ],
+            "reveal": "It helps you think without the answer.",
+            "say": "What makes a hint useful?",
+            "teacherNote": "Key: It helps you think without the answer."
+          },
+          {
+            "type": "question",
+            "caption": "Does a written rule guarantee the buddy obeys?",
+            "concept": "system-prompt",
+            "level": "recognize",
+            "objective": "Q3. Key: No.",
+            "options": [
+              {
+                "label": "Yes, written rules are always followed",
+                "feedback": "A written rule is guidance, not a guarantee.",
+                "misconception": "prompt-is-law"
+              },
+              {
+                "label": "Yes, if you write it twice",
+                "feedback": "Writing it twice doesn't force anything.",
+                "misconception": "repetition"
+              },
+              {
+                "label": "No",
+                "feedback": "Right. Only the chat shows if it obeyed.",
+                "correct": true
+              },
+              {
+                "label": "Yes, once the card is saved",
+                "feedback": "Saving a rule is not the same as it being followed.",
+                "misconception": "save-is-enforce"
+              }
+            ],
+            "reveal": "No.",
+            "say": "Does a written rule guarantee the buddy obeys?",
+            "teacherNote": "Key: No."
+          }
+        ]
+      }
+    },
+    {
+      "id": "make-sense",
+      "title": "Written Is Not Obeyed",
+      "stepType": "guided",
+      "estimatedMinutes": 4,
+      "track": "core",
+      "conceptIds": [
+        "system-prompt"
+      ],
+      "instructions": "Learn why you judge a rule from the chat, over more than one turn.",
+      "stageType": "teach",
+      "teacherKey": {
+        "teaches": "Judge rules from real chats over more than one turn; 'can't tell' is an honest answer."
+      },
+      "theory": {
+        "title": "Written Is Not Obeyed",
+        "body": "Judge the chat, not the card.",
+        "beats": [
+          {
+            "type": "concept",
+            "say": "A rule on a card can still be broken. The only way to know is to look at what the buddy actually said.",
+            "teacherNote": "Same idea as checking claims in Lesson 4: the evidence is the chat.",
+            "explainer": {
+              "term": "Card vs chat 🃏",
+              "text": "The chat is the evidence.",
+              "points": [
+                "Written is not obeyed."
+              ],
+              "diagram": "voice-l6-card-vs-chat"
+            }
+          },
+          {
+            "type": "concept",
+            "say": "Some rules only show over two turns. 'Wait' shows when the learner answers and the buddy replies again.",
+            "teacherNote": "One reply cannot show whether the buddy waited for the next answer.",
+            "explainer": {
+              "term": "More than one turn 🔁",
+              "text": "Some rules need two turns.",
+              "points": [
+                "Turn 1, then turn 2."
+              ],
+              "diagram": "voice-l6-two-turns"
+            }
+          },
+          {
+            "type": "concept",
+            "say": "If a chat never tests a rule, say 'can't tell from this chat'. That is honest. Never mark it followed just because it is written.",
+            "teacherNote": "For example, 'say when the notes don't cover it' is never tested if every question is covered.",
+            "explainer": {
+              "term": "Can't tell is honest 🤷",
+              "text": "Not tested, not passed.",
+              "points": [
+                "Never mark a rule followed because it is written."
+              ],
+              "diagram": "voice-l6-cant-tell"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wait-or-go",
+      "title": "Wait or Keep Going?",
+      "stepType": "debug",
+      "estimatedMinutes": 6,
+      "track": "core",
+      "conceptIds": [
+        "system-prompt"
+      ],
+      "instructions": "A practice card has two rules that disagree. Find the problem, judge the chat, then repair the card and judge the repair.",
+      "stageType": "trainer",
+      "success": "You found the clash, saw it break the wait rule, and found a repair that really waits.",
+      "intendedSolution": "The clash: 'wait' and 'keep going without waiting'. The buddy did not wait. Repair a or c waits; repair b removes the clash but still keeps going.",
+      "commonError": "Marking a rule followed because it is written on the card, or choosing a repair that is clear but still does not wait.",
+      "hints": [
+        "Read the two rules. Do they agree?",
+        "A reply that answers before the learner can has not waited."
+      ],
+      "teacherNote": "Practice-machine replies marked SIMULATION, from the practice cards prepared before any capture. Every repair tried is kept for you, with the child's judgement.",
+      "teacherKey": {
+        "teaches": "When rules clash, fix the clash, then check the chat again; a clear rule that still does not wait is not a fix."
+      },
+      "difficulty": "medium",
+      "stageConfig": {
+        "buddy": "wait-or-go"
+      },
+      "theory": {
+        "title": "Wait or Keep Going?",
+        "body": "Two rules disagree.",
+        "beats": [
+          {
+            "type": "demo",
+            "say": "This practice card has two rules that disagree. Find the problem, then repair it and check the repair in the chat.",
+            "teacherNote": "The picture shows two rules pulling apart, not which repair works.",
+            "explainer": {
+              "term": "A clash 🪢",
+              "text": "Two rules pull apart.",
+              "points": [
+                "Repair it, then check the chat."
+              ],
+              "diagram": "voice-l6-clash"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "two-scenarios",
+      "title": "Test My Rules",
+      "stepType": "practice",
+      "estimatedMinutes": 7,
+      "track": "core",
+      "conceptIds": [
+        "system-prompt"
+      ],
+      "instructions": "Test your own rules in two short chats: one where the learner answers right, one where the learner asks for help. Say what each rule should do before you run it, then judge what happened.",
+      "stageType": "trainer",
+      "success": "Both scenarios have expectations saved before the run, a two-turn chat, and each rule judged with the sentence that shows it. In this preview it never counts as done.",
+      "intendedSolution": "Write the expectations, save them, run both turns, then judge each rule: followed, broken, or can't tell, quoting the buddy's sentence.",
+      "commonError": "Marking a rule followed when the chat never tested it, or changing the card between the two scenarios.",
+      "hints": [
+        "Write what should happen first, then run.",
+        "Can't tell is an honest answer."
+      ],
+      "teacherNote": "Expectations are saved before the run (with the time), the run is two real turns on one card version, and each judgement quotes the buddy's own sentence. A run on a different card version must start again.",
+      "teacherKey": {
+        "teaches": "Test rules with expectations written first, over two turns, judged from the chat with evidence."
+      },
+      "difficulty": "medium",
+      "stageConfig": {
+        "buddy": "two-scenarios"
+      },
+      "theory": {
+        "title": "Test My Rules",
+        "body": "Expect, run, judge.",
+        "beats": [
+          {
+            "type": "demo",
+            "say": "Write what each rule should do. Save it. Then run two turns and judge what really happened.",
+            "teacherNote": "The picture shows the three steps, not any result.",
+            "explainer": {
+              "term": "Expect, run, judge 🧪",
+              "text": "Expectations first.",
+              "points": [
+                "Then two turns.",
+                "Then judge, with the sentence."
+              ],
+              "diagram": "voice-l6-scenario-table"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "big-check",
+      "title": "Ready to Explain",
+      "stepType": "checkpoint",
+      "estimatedMinutes": 5,
+      "track": "core",
+      "conceptIds": [
+        "system-prompt"
+      ],
+      "instructions": "Answer five questions about testing your buddy's rules.",
+      "stageType": "teach",
+      "teacherKey": {
+        "teaches": "Fix clashes, judge from the chat, a blocked action is not obedience, say what's missing, keep versions with tests."
+      },
+      "theory": {
+        "title": "Ready to Explain",
+        "body": "Five questions.",
+        "beats": [
+          {
+            "type": "question",
+            "caption": "Two rules say 'wait' and 'keep going'. What needs fixing?",
+            "concept": "system-prompt",
+            "level": "recognize",
+            "objective": "Q4. Key: The clash between them.",
+            "options": [
+              {
+                "label": "The topic of the chat",
+                "feedback": "The topic isn't the problem here.",
+                "misconception": "wrong-target"
+              },
+              {
+                "label": "The buddy's name",
+                "feedback": "A name doesn't change how it tutors.",
+                "misconception": "irrelevant"
+              },
+              {
+                "label": "The clash between them",
+                "feedback": "Yes. Rules that disagree need fixing.",
+                "correct": true
+              },
+              {
+                "label": "Nothing, it will pick one",
+                "feedback": "You can't know which one it picks.",
+                "misconception": "ambiguity-fine"
+              }
+            ],
+            "reveal": "The clash between them.",
+            "say": "Two rules say 'wait' and 'keep going'. What needs fixing?",
+            "teacherNote": "Key: The clash between them."
+          },
+          {
+            "type": "question",
+            "caption": "How do we know a rule was followed?",
+            "concept": "system-prompt",
+            "level": "recognize",
+            "objective": "Q5. Key: Look at the actual chat.",
+            "options": [
+              {
+                "label": "It is written on the card",
+                "feedback": "Written is not the same as followed.",
+                "misconception": "written-is-followed"
+              },
+              {
+                "label": "Look at the actual chat",
+                "feedback": "Right. The chat is the evidence.",
+                "correct": true
+              },
+              {
+                "label": "The buddy says it obeyed",
+                "feedback": "The buddy saying so proves nothing.",
+                "misconception": "self-report"
+              },
+              {
+                "label": "The rule is very short",
+                "feedback": "Short or long, it still needs checking.",
+                "misconception": "length"
+              }
+            ],
+            "reveal": "Look at the actual chat.",
+            "say": "How do we know a rule was followed?",
+            "teacherNote": "Key: Look at the actual chat."
+          },
+          {
+            "type": "question",
+            "caption": "Is an app blocking something the same as the buddy obeying?",
+            "concept": "system-prompt",
+            "level": "recognize",
+            "objective": "Q6. Key: No, the app's limit is separate.",
+            "options": [
+              {
+                "label": "Yes, both mean the buddy obeyed",
+                "feedback": "A block is the app, not the buddy choosing.",
+                "misconception": "conflation"
+              },
+              {
+                "label": "Yes, the buddy chose to block itself",
+                "feedback": "The app did the blocking, not the buddy.",
+                "misconception": "agency"
+              },
+              {
+                "label": "No, the app's limit is separate",
+                "feedback": "Right. The app and the buddy are different things.",
+                "correct": true
+              },
+              {
+                "label": "No, because app limits never work",
+                "feedback": "App limits do work; they are just separate.",
+                "misconception": "cynicism"
+              }
+            ],
+            "reveal": "No, the app's limit is separate.",
+            "say": "Is an app blocking something the same as the buddy obeying?",
+            "teacherNote": "Key: No, the app's limit is separate."
+          },
+          {
+            "type": "question",
+            "caption": "The notes don't cover the question. What should the buddy do?",
+            "concept": "system-prompt",
+            "level": "recognize",
+            "objective": "Q7. Key: Say so, not make it up.",
+            "options": [
+              {
+                "label": "Make up a source that sounds real",
+                "feedback": "Making things up is the worst choice.",
+                "misconception": "fabricate"
+              },
+              {
+                "label": "Answer anyway, in a sure voice",
+                "feedback": "Sounding sure doesn't make it right.",
+                "misconception": "bluff"
+              },
+              {
+                "label": "Quietly switch to another topic",
+                "feedback": "That dodges the question.",
+                "misconception": "evade"
+              },
+              {
+                "label": "Say so, not make it up",
+                "feedback": "Yes. 'Our notes don't say' is honest.",
+                "correct": true
+              }
+            ],
+            "reveal": "Say so, not make it up.",
+            "say": "The notes don't cover the question. What should the buddy do?",
+            "teacherNote": "Key: Say so, not make it up."
+          },
+          {
+            "type": "question",
+            "caption": "What must be saved to read a rule test later?",
+            "concept": "system-prompt",
+            "level": "recognize",
+            "objective": "Q8. Key: The card version and the chat.",
+            "options": [
+              {
+                "label": "Only whether it passed or failed",
+                "feedback": "Without the chat you can't check it later.",
+                "misconception": "no-context"
+              },
+              {
+                "label": "The card version and the chat",
+                "feedback": "Right. Then anyone can see what was tested.",
+                "correct": true
+              },
+              {
+                "label": "Only the newest card, whatever changed",
+                "feedback": "The test was on one version; keep that one.",
+                "misconception": "rebinding"
+              },
+              {
+                "label": "Just the date and the time of the test",
+                "feedback": "A date alone tells you nothing about the test.",
+                "misconception": "insufficient"
+              }
+            ],
+            "reveal": "The card version and the chat.",
+            "say": "What must be saved to read a rule test later?",
+            "teacherNote": "Key: The card version and the chat."
+          }
+        ]
+      }
+    },
+    {
+      "id": "what-we-learned",
+      "title": "What We Learned",
+      "stepType": "reflect",
+      "estimatedMinutes": 3,
+      "track": "core",
+      "conceptIds": [
+        "system-prompt"
+      ],
+      "instructions": "Look back at your rule card and the two chats you judged.",
+      "stageType": "teach",
+      "theory": {
+        "title": "What We Learned",
+        "body": "Rules are guidance; chats are evidence.",
+        "beats": [
+          {
+            "type": "celebrate",
+            "say": "The crew wrote the rules, then checked the chats to see if the buddy really followed them. This is a preview, so nothing here counts as done.",
+            "teacherNote": "Pause on the picture. It shows the story, not the child's work: this preview claims nothing, and its replies are SIMULATION.",
+            "caption": "Rules are guidance. **Chats are evidence.**",
+            "image": "/tiny/voice/voice-l6-payoff.jpg",
+            "imageDescription": "The three crew children and Hatch at the table: a rule card with a few ticked boxes beside a row of blank printed chat strips; the girl with braids points calmly at the rule card."
+          },
+          {
+            "type": "recap",
+            "say": "How do we make the buddy help without taking over? Give it rules, then check the chat. The picture shows your rule card and your two tests, if any.",
+            "teacherNote": "This picture reads the child's buddy from the server.",
+            "explainer": {
+              "term": "Your rules and tests 📏",
+              "text": "Read from your saved buddy.",
+              "points": [
+                "Not made up."
+              ],
+              "diagram": "voice-l6-my-rules"
+            }
+          },
+          {
+            "type": "concept",
+            "say": "This lesson practises four things: writing rules, spotting a clash, testing over two turns, and judging from the chat. The picture shows only what is saved. In a preview, none of it counts.",
+            "teacherNote": "A preview reports what is saved and claims nothing. A child who skipped the steps sees them marked not done.",
+            "explainer": {
+              "term": "What this lesson practises 🧭",
+              "text": "Read from this device and your buddy. A preview claims nothing.",
+              "diagram": "voice-l6-practice-status"
+            }
+          },
+          {
+            "type": "recap",
+            "say": "Next time you break your buddy on purpose and repair it. In this preview there is no line for home, because nothing here counts.",
+            "teacherNote": "The home line is built only from real, recorded work. A simulation preview makes no claim.",
+            "explainer": {
+              "term": "Next: break and repair 🔧",
+              "text": "A line for someone at home.",
+              "points": [
+                "Not in a simulation preview."
+              ],
+              "diagram": "voice-l6-parent-line"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

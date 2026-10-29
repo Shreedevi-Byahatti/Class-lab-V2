@@ -29,6 +29,9 @@ export type ServerConversation = {
 export type ServerFact = {
   id: string; kind: string; cardId: string | null; conversationId: string | null;
   data: Record<string, unknown>; text: Record<string, unknown> | null; textRemoved: boolean;
+  /** D9 (migration 024): the class teacher's mark on a submitted check, shown
+   *  to the child as a plain status. Absent before 024 or when unmarked. */
+  review?: { mark: "looks-right" | "lets-talk"; at: string } | null;
 };
 export type BuddyServerState = {
   generation: number; cards: ServerCard[]; conversations: ServerConversation[];

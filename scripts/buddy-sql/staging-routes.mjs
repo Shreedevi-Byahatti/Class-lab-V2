@@ -140,6 +140,29 @@ const serverLog = await withServer("simulation", async () => {
   check("sim: distress made no provider action (action count unchanged)", sql(`select count(*) from buddy_actions where student_id='${kidA}';`), actionsBefore);
   check("sim: a safety event row was recorded (real table)", Number(sql(`select count(*) from buddy_safety_events where student_id='${kidA}';`)) >= 1, true);
 
+  // D9 (migration 024): a submitted check, the teacher's room view and mark,
+  // through the real Supabase store (JSON status filter, upsert keeps created_at).
+  const claim = String(firstReply).split(/(?<=[.?!])\s/)[0];
+  const checkId = randomUUID();
+  const sub = await call("POST", "/play/buddy/facts", tokA, { baseGeneration: 0, facts: [{ id: checkId, kind: "check", cardVersionId: cardId, conversationId: convId,
+    data: { turnId: t1.body?.buddyTurn?.id, verdict: "supported", sentenceIds: ["S2"], reasonId: "says-same" }, text: { claim } }] });
+  check("d9: a check is submitted → 2xx, stored with status submitted", [sub.status >= 200 && sub.status < 300, sql(`select data->>'status' from buddy_facts where id='${checkId}';`)], [true, "submitted"]);
+  const room = await call("GET", `/buddy-teacher/rooms/${classId}/checks`, null, undefined, { "x-classlab-bypass": "1" });
+  const seen = room.body?.checks?.find((x) => x.factId === checkId);
+  check("d9: GET /buddy-teacher/rooms/:id/checks lists it with the claim and the packet sentence", [room.status, seen?.claim, seen?.evidence?.[0]?.text, seen?.review], [200, claim, "Roots take in water and minerals from the soil.", null]);
+  check("d9: only checks are listed (the note is not)", room.body?.checks?.every((x) => x.factId === checkId), true);
+  const notMine = await call("GET", `/buddy-teacher/rooms/${randomUUID()}/checks`, null, undefined, { "x-classlab-bypass": "1" });
+  check("d9: a class that is not the teacher's → 404", notMine.status, 404);
+  const m1 = await call("PUT", `/buddy-teacher/checks/${checkId}/review`, null, { mark: "lets-talk" }, { "x-classlab-bypass": "1" });
+  await new Promise((r) => setTimeout(r, 50));
+  const m2 = await call("PUT", `/buddy-teacher/checks/${checkId}/review`, null, { mark: "looks-right" }, { "x-classlab-bypass": "1" });
+  check("d9: PUT review twice → 200, newest wins", [m1.status, m2.status, m2.body?.review?.mark], [200, 200, "looks-right"]);
+  check("d9: one buddy_reviews row, created_at kept, updated_at later", sql(`select count(*)||'|'||bool_and(updated_at > created_at)||'|'||max(mark) from buddy_reviews where fact_id='${checkId}';`), "1|true|looks-right");
+  const bad = await call("PUT", `/buddy-teacher/checks/${checkId}/review`, null, { mark: "A+" }, { "x-classlab-bypass": "1" });
+  check("d9: an invalid mark → 400", bad.status, 400);
+  const kidView = await call("GET", "/play/buddy/state", tokA);
+  check("d9: the child's state shows the mark as a status", kidView.body?.facts?.find((f) => f.id === checkId)?.review?.mark, "looks-right");
+
   // Teacher deletion through the real route + teacherOwnsStudent (staging data).
   const del = await call("DELETE", `/buddy-teacher/students/${kidA}/text`, null, { target: { kind: "conversation", id: convId } }, { "x-classlab-bypass": "1" });
   check("sim: teacher deletes the conversation's text → 200", del.status, 200);
@@ -155,7 +178,10 @@ check("sim: the api log holds no child text", /How do plants drink water|hurt my
 // ── 3. public anon key cannot read the rows that now exist ───────────────
 const probe = spawnSync("node", [join(ROOT, "scripts/buddy-sql/staging-gate.mjs"), "anon-probe"], { encoding: "utf8" });
 const anon = JSON.parse(probe.stdout);
-check("anon: every buddy table reads 0 rows although rows exist", anon.filter((x) => x.probe.startsWith("anon GET")).every((x) => x.status === 200 && x.rows === 0), true);
+// 0 rows (RLS, no policy) or refused outright (024 also revokes buddy_reviews)
+check("anon: every buddy table reads 0 rows or is refused, although rows exist", anon.filter((x) => x.probe.startsWith("anon GET")).every((x) => (x.status === 200 && x.rows === 0) || x.status === 401 || x.status === 403), true);
+check("anon: buddy_reviews is probed too", anon.some((x) => x.probe === "anon GET buddy_reviews"), true);
+check("rows really exist in buddy_reviews (so the anon result means something)", Number(sql(`select count(*) from buddy_reviews r join buddy_facts f on f.id = r.fact_id where f.student_id='${kidA}';`)) > 0, true);
 check("anon: insert and rpc refused (42501)", anon.filter((x) => !x.probe.startsWith("anon GET")).map((x) => x.code), ["42501", "42501"]);
 check("rows really exist for kid A (so the anon zero means something)", Number(sql(`select count(*) from buddy_turns where student_id='${kidA}';`)) > 0, true);
 

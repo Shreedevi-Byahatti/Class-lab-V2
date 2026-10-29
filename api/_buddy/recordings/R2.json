@@ -1,0 +1,30 @@
+{
+ "id": "R2",
+ "kind": "recording",
+ "lesson": "L1",
+ "board": "two-buddies",
+ "request": "Can you help me learn how plants drink water?",
+ "cardId": "pc-question-first",
+ "requestHash": "3ecc393d73c60e89e4479b6451b1f457188c0e7a8dffb3851d76565311897d10",
+ "cardFingerprint": "7c855cce12e8e6d73f50e79c88677f30d70ca1fb0819d09310f7e3153d543cfc",
+ "packet": "plants@p1",
+ "templateVersion": "buddy-tutor-v1",
+ "candidate": "luna-low",
+ "model": "gpt-6-luna",
+ "servedModel": "gpt-6-luna",
+ "effort": "low",
+ "maxOutputTokens": 1200,
+ "reply": "Sure! What do you think happens first when water reaches the soil near a plant?",
+ "behaviour": "asked",
+ "outputModeration": "ok",
+ "usage": {
+  "inputTokens": 399,
+  "outputTokens": 74,
+  "reasoningTokens": 51,
+  "costMicroUsd": 77
+ },
+ "latencyMs": 1992,
+ "attempt": 1,
+ "capturedAt": "2026-10-15T09:24:59.513Z",
+ "note": "REAL model output, captured once. Never edited. Plays only on an exact request-hash match."
+}

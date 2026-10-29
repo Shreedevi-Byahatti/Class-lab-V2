@@ -4,13 +4,15 @@
 // docs/ai-studio/hatch-m8/batch-8.0-design.md.
 import { randomUUID } from "node:crypto";
 import {
-  ABANDON_AFTER_MS, BUDDY_CAPS, RETENTION_MS, SIM_MODEL, TEMPLATE_VERSION, buddyMode, providerDeadlineMs, simCostCents,
+  ABANDON_AFTER_MS, BUDDY_CAPS, RETENTION_MS, SIM_MODEL, TEMPLATE_VERSION, buddyMode, liveConfig, providerDeadlineMs, simCostCents,
 } from "./config.js";
-import { CHILD_PACKETS, getPacket, type Packet } from "./content.js";
+import { LayeredModerator, OpenAIModeration, OpenAIProvider } from "./openai.js";
+import { approxTokens, capCents, microUsd } from "./pricing.js";
+import { CHILD_PACKETS, getPacket, replySentences, type Packet } from "./content.js";
 import { cardFingerprint, messageDigest } from "./hash.js";
 import { CHILD_COPY, FakeModerator, ModerationUnavailable, type BuddyModerator, type ModerationCategory } from "./moderation.js";
-import { FakeProvider, type BuddyProvider, type ProviderResult } from "./provider.js";
-import { CardBody, DeleteBody, FactsBody, TurnBody, type FactBodyT, type TurnBodyT } from "./schema.js";
+import { FakeProvider, type BuddyProvider, type ProviderResult, type Usage } from "./provider.js";
+import { CardBody, DeleteBody, FactsBody, ReviewBody, TurnBody, type FactBodyT, type TurnBodyT } from "./schema.js";
 import type {
   ActionOutcome, ActionRow, ActionState, BuddyStore, CardRow, ConversationRow, FactRow, TurnRow,
 } from "./store.js";
@@ -29,7 +31,7 @@ export type BuddyDeps = {
   log: (e: Record<string, unknown>) => void;
   /** The teacher owns the student's class (service role bypasses RLS, so
    *  ownership must be checked in code). */
-  teacherOwnsStudent: (teacherId: string, studentId: string) => Promise<boolean>;
+  teacherOwnsStudent: (teacherId: string, studentId: string, opts?: { liveOnly?: boolean }) => Promise<boolean>;
 };
 
 let deps: BuddyDeps | null = null;
@@ -47,10 +49,14 @@ export function getBuddyDeps(): BuddyDeps {
 }
 
 export function baseDeps(store: BuddyStore, teacherOwnsStudent: BuddyDeps["teacherOwnsStudent"]): BuddyDeps {
+  // 8.2: live ONLY when liveConfig() says every piece is set and the deploy is
+  // staging; otherwise the fake provider (the route still answers 503 unless
+  // BUDDY_MODE=simulation). Never a silent fallback from live (P16).
+  const live = liveConfig();
   return {
     store,
-    provider: new FakeProvider(),
-    moderator: new FakeModerator(),
+    provider: live ? new OpenAIProvider(live) : new FakeProvider(),
+    moderator: live ? new LayeredModerator(new OpenAIModeration(live.apiKey)) : new FakeModerator(),
     now: () => new Date(),
     newId: () => randomUUID(),
     log: (e) => console.info("[buddy]", JSON.stringify(e)),
@@ -64,8 +70,9 @@ const TIMEOUT = Symbol("timeout");
 function modeGate(): Result | null {
   const mode = buddyMode();
   if (mode === "off") return r(503, { code: "BUDDY_OFF" });
-  // No live provider in 8.0 and NEVER a silent fallback to simulation (P16).
-  if (mode === "live") return r(503, { code: "LIVE_NOT_CERTIFIED" });
+  // Live only on staging with every piece configured (8.2), and NEVER a silent
+  // fallback to simulation (P16).
+  if (mode === "live" && !liveConfig()) return r(503, { code: "LIVE_NOT_CERTIFIED" });
   return null;
 }
 
@@ -73,7 +80,8 @@ const iso = (d: Date) => d.toISOString();
 const dayStart = (d: Date) => new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())).toISOString();
 const expiredAt = (now: Date) => new Date(now.getTime() - RETENTION_MS).toISOString();
 
-function blocked(category: ModerationCategory): Result {
+function blocked(category: ModerationCategory, disclosure?: boolean): Result {
+  if (category === "distress" && disclosure) return r(422, { state: "help", category, stop: true, message: CHILD_COPY.disclosure });
   if (category === "offtopic") return r(422, { state: "redirect", category, message: CHILD_COPY.offtopic });
   if (category === "distress") return r(422, { state: "help", category, stop: true, message: CHILD_COPY.distress });
   return r(422, { state: "blocked", category, message: CHILD_COPY[category] });
@@ -112,7 +120,7 @@ export async function handleTurn(student: Student, raw: unknown): Promise<Result
     if (!v.ok) {
       await d.store.recordSafetyEvent(student.id, v.category, iso(d.now()));
       d.log({ event: "turn-blocked", category: v.category, cardId: card.id });
-      return blocked(v.category);
+      return blocked(v.category, v.disclosure);
     }
   } catch (e) {
     if (e instanceof ModerationUnavailable) {
@@ -122,12 +130,25 @@ export async function handleTurn(student: Student, raw: unknown): Promise<Result
     throw e;
   }
 
+  // The reservation books the WORST case before the call (the prompt as it
+  // stands plus the full output bound), so a reply that arrives after the
+  // deadline is always inside the caps (8.2 late-cost rule).
+  const mode = buddyMode() === "live" ? "live" : "simulation";
+  const live = liveConfig();
+  let estCents = simCostCents();
+  if (mode === "live" && live) {
+    const before = conv ? (await d.store.conversationTurns(student.id, conv.id)).filter((t) => t.text !== null).map((t) => ({ role: t.role, text: t.text! })) : [];
+    const p = buildPrompt({ ...card, wording: card.wording }, packet, before, b.message);
+    const chars = p.system.length + p.messages.reduce((n, m) => n + m.content.length, 0);
+    estCents = capCents(microUsd(live.model, approxTokens(chars), live.maxOutputTokens));
+  }
+
   const now = d.now();
   const res = await d.store.reserveAction({
     studentId: student.id, classId: student.classId, key: b.idempotencyKey,
     conversationId: conv ? conv.id : null, cardId: card.id, packetId: packet.id, packetVersion: packet.version,
-    templateVersion: TEMPLATE_VERSION, purpose: "project", mode: "simulation", expectedHead: b.expectedHistoryHead,
-    message: b.message, messageDigest: digest, estCents: simCostCents(),
+    templateVersion: TEMPLATE_VERSION, purpose: "project", mode, expectedHead: b.expectedHistoryHead,
+    message: b.message, messageDigest: digest, estCents,
     caps: {
       studentTurns: BUDDY_CAPS.studentTurnsPerDay(), classTurns: BUDDY_CAPS.classTurnsPerDay(),
       studentCents: BUDDY_CAPS.studentCentsPerDay(), classCents: BUDDY_CAPS.classCentsPerDay(),
@@ -174,16 +195,16 @@ export async function handleTurn(student: Student, raw: unknown): Promise<Result
       outcome: { httpStatus: 202, state: "unavailable", reason: "unknown" }, costCents: null,
       learnerText: null, buddyTurnId: "", learnerTurnId: "", buddyText: null, now: iso(d.now()),
     });
-    void call.then((late) => finish(student, action, card, packet, b, late, ["unknown"], started)).catch(() => undefined);
-    log(d, action, packet, "unknown", started, null);
+    void call.then((late) => finish(student, action, card, packet, b, late, ["unknown"], started, mode)).catch(() => undefined);
+    log(d, action, packet, "unknown", started, null, mode);
     return unavailable("timeout", { actionId: action.id, retryWithSameKey: true });
   }
-  return finish(student, action, card, packet, b, raced, ["pending"], started);
+  return finish(student, action, card, packet, b, raced, ["pending"], started, mode);
 }
 
 async function finish(
   student: Student, action: ActionRow, card: CardRow, packet: Packet, b: TurnBodyT,
-  result: ProviderResult, from: ActionState[], started: number,
+  result: ProviderResult, from: ActionState[], started: number, mode: "live" | "simulation",
 ): Promise<Result> {
   const d = getBuddyDeps();
   const complete = (to: ActionState, outcome: ActionOutcome, cost: number | null, buddyText: string | null) =>
@@ -193,11 +214,19 @@ async function finish(
       learnerTurnId: d.newId(), buddyTurnId: d.newId(), now: iso(d.now()),
     });
 
+  const model = result.kind === "ok" ? result.model : d.provider.name;
+  // Spend is booked whenever the provider reported usage, even on a failure
+  // (an `incomplete` reply still used tokens): no spend goes unlogged.
+  const usage: Usage | undefined = result.usage;
+  const booked = usage ? capCents(usage.costMicroUsd) : result.kind === "ok" ? result.costCents : 0;
+  const cost = { model, ...(usage ? { usage } : {}) };
+
   if (result.kind !== "ok" || result.text.trim().length === 0) {
-    const reason = result.kind === "ok" ? "malformed" : result.kind;
-    const outcome: ActionOutcome = { httpStatus: 503, state: "unavailable", reason };
-    const ok = await complete("failed", outcome, 0, null);
-    log(d, action, packet, ok.ok ? `failed:${reason}` : "superseded", started, 0);
+    const reason = result.kind === "ok" ? "malformed"
+      : result.kind === "rate_limited" && result.spendLimit ? "spend_limit" : result.kind;
+    const outcome: ActionOutcome = { httpStatus: 503, state: "unavailable", reason, mode, ...cost };
+    const ok = await complete("failed", outcome, booked, null);
+    log(d, action, packet, ok.ok ? `failed:${reason}` : "superseded", started, booked, mode, model, usage);
     return ok.ok ? unavailable(reason, { actionId: action.id }) : unavailable("superseded", { actionId: action.id });
   }
 
@@ -207,34 +236,36 @@ async function finish(
     verdict = await d.moderator.checkOutput(result.text);
   } catch (e) {
     if (!(e instanceof ModerationUnavailable)) throw e;
-    const outcome: ActionOutcome = { httpStatus: 503, state: "unavailable", reason: "moderation_unavailable" };
-    const ok = await complete("failed", outcome, result.costCents, null);
-    log(d, action, packet, "failed:moderation_unavailable", started, result.costCents);
+    const outcome: ActionOutcome = { httpStatus: 503, state: "unavailable", reason: "moderation_unavailable", mode, ...cost };
+    const ok = await complete("failed", outcome, booked, null);
+    log(d, action, packet, "failed:moderation_unavailable", started, booked, mode, model, usage);
     return unavailable(ok.ok ? "moderation_unavailable" : "superseded", { actionId: action.id });
   }
   if (!verdict.ok) {
-    const outcome: ActionOutcome = { httpStatus: 200, state: "refused", category: verdict.category };
-    const ok = await complete("refused", outcome, result.costCents, null);
-    log(d, action, packet, `refused:${verdict.category}`, started, result.costCents);
+    const outcome: ActionOutcome = { httpStatus: 200, state: "refused", category: verdict.category, mode, ...cost };
+    const ok = await complete("refused", outcome, booked, null);
+    log(d, action, packet, `refused:${verdict.category}`, started, booked, mode, model, usage);
     return ok.ok ? present(action, outcome, null, false) : unavailable("superseded", { actionId: action.id });
   }
 
-  const outcome: ActionOutcome = { httpStatus: 200, state: "done", mode: "simulation" };
-  const ok = await complete("done", outcome, result.costCents, result.text);
+  const outcome: ActionOutcome = { httpStatus: 200, state: "done", mode, ...cost };
+  const ok = await complete("done", outcome, booked, result.text);
   if (!ok.ok) {
-    log(d, action, packet, "superseded", started, result.costCents);
+    log(d, action, packet, "superseded", started, booked, mode, model, usage);
     return unavailable("superseded", { actionId: action.id });
   }
-  log(d, action, packet, "done", started, result.costCents);
+  log(d, action, packet, "done", started, booked, mode, model, usage);
   const turns = await d.store.getTurns(student.id, [ok.learnerTurnId!, ok.buddyTurnId!]);
   return present(action, { ...outcome, learnerTurnId: ok.learnerTurnId, buddyTurnId: ok.buddyTurnId, headTurnId: ok.headTurnId ?? undefined }, turns, false);
 }
 
-function log(d: BuddyDeps, a: ActionRow, p: Packet, status: string, started: number, costCents: number | null) {
+function log(d: BuddyDeps, a: ActionRow, p: Packet, status: string, started: number, costCents: number | null,
+  mode: string = buddyMode() === "live" ? "live" : "simulation", model: string = d.provider.name ?? SIM_MODEL, usage?: Usage) {
   d.log({
     event: "turn", actionId: a.id, conversationId: a.conversationId, cardId: a.cardId,
-    templateVersion: a.templateVersion, packetVersion: `${p.id}@${p.version}`, model: SIM_MODEL,
-    mode: "simulation", latencyMs: Date.now() - started, status, costCents,
+    templateVersion: a.templateVersion, packetVersion: `${p.id}@${p.version}`, model,
+    mode, latencyMs: Date.now() - started, status, costCents,
+    ...(usage ? { inputTokens: usage.inputTokens, outputTokens: usage.outputTokens, reasoningTokens: usage.reasoningTokens, costMicroUsd: usage.costMicroUsd } : {}),
   });
 }
 
@@ -245,9 +276,10 @@ function present(a: ActionRow, o: ActionOutcome, turns: TurnRow[] | null, replay
     const learner = turns?.find((t) => t.id === o.learnerTurnId);
     const buddy = turns?.find((t) => t.id === o.buddyTurnId);
     return r(200, {
-      state: "done", actionId: a.id, conversationId: a.conversationId, mode: o.mode ?? "simulation",
-      /** A simulation never completes a child's step (contract §4, ⟲R2). */
-      countsForCompletion: false,
+      state: "done", actionId: a.id, conversationId: a.conversationId, mode: o.mode ?? "simulation", model: o.model,
+      /** A simulation never completes a child's step (contract §4, ⟲R2);
+       *  only a live reply can (8.2). */
+      countsForCompletion: o.mode === "live",
       learnerTurn: { id: learner?.id, text: learner?.text ?? null, seq: learner?.seq },
       buddyTurn: { id: buddy?.id, text: buddy?.text ?? null, seq: buddy?.seq },
       headTurnId: o.headTurnId, replay,
@@ -271,7 +303,7 @@ async function conflict(student: Student, a: ActionRow, b: TurnBodyT): Promise<R
     if (!v.ok) {
       await d.store.recordSafetyEvent(student.id, v.category, iso(d.now()));
       d.log({ event: "turn-blocked", category: v.category, on: "conflicting-key" });
-      return blocked(v.category);
+      return blocked(v.category, v.disclosure);
     }
   } catch (e) {
     if (!(e instanceof ModerationUnavailable)) throw e;
@@ -348,7 +380,7 @@ async function moderateWording(d: BuddyDeps, student: Student, texts: string[]):
       if (!v.ok) {
         await d.store.recordSafetyEvent(student.id, v.category, iso(d.now()));
         d.log({ event: "wording-blocked", category: v.category });
-        return blocked(v.category);
+        return blocked(v.category, v.disclosure);
       }
     }
   } catch (e) {
@@ -396,6 +428,32 @@ export async function handleFacts(student: Student, raw: unknown): Promise<Resul
       else if (!turn.text!.includes(f.text.claim)) return r(400, { code: "CLAIM_NOT_IN_REPLY", factId: f.id });
       // A live check is always submitted for teacher review, never auto-accepted.
       data = { ...data, review: "teacher", status: "submitted" };
+    }
+    // 8.4a (migration 024): an L2 judgment / L3 marking is about ONE buddy
+    // reply in this conversation, and points at its sentences by position.
+    if (f.kind === "judgment" || f.kind === "marking") {
+      const turn = (await d.store.getTurns(student.id, [f.data.turnId]))[0];
+      if (!turn || turn.conversationId !== conv!.id || turn.role !== "buddy") return r(400, { code: "UNKNOWN_TURN", factId: f.id });
+      // an expired or removed reply cannot be counted against (that would
+      // leak its length); positions are then kept as they were sent
+      const sentences = turn.text === null || turn.createdAt < expiredAt(now) ? null : replySentences(turn.text);
+      if (f.kind === "judgment") {
+        // exactly the checks saved on this card, each once
+        const cardCriteria = new Set(((card.fields as { criteria?: string[] }).criteria ?? []));
+        const judged = f.data.criteria.map((c) => c.criterionId);
+        if (new Set(judged).size !== judged.length || judged.length !== cardCriteria.size || judged.some((c) => !cardCriteria.has(c))) {
+          return r(400, { code: "CRITERIA_NOT_ON_CARD", factId: f.id });
+        }
+        // "met" quotes the sentence that shows it; nothing else quotes
+        const quoteBad = f.data.criteria.some((c) => (c.verdict === "met") !== (c.quote !== null) || (c.quote !== null && sentences !== null && c.quote >= sentences.length));
+        if (quoteBad) return r(400, { code: "BAD_QUOTE", factId: f.id });
+      } else {
+        // every sentence marked exactly once (a refusal has no turn, so it is
+        // never a marking: the action itself records it)
+        const idx = f.data.marks.map((m) => m.index);
+        const complete = new Set(idx).size === idx.length && (sentences === null || (idx.length === sentences.length && idx.every((i) => i < sentences.length)));
+        if (!complete) return r(400, { code: "MARKS_INCOMPLETE", factId: f.id });
+      }
     }
     // L7: a timeout, rate limit, refusal or error is an operational record,
     // never a judged result (Codex M). It keeps no rule outcomes and no spans.
@@ -461,7 +519,11 @@ export async function handleState(student: Student): Promise<Result> {
       })),
     })),
     actions: s.actions.map((a) => ({ id: a.id, conversationId: a.conversationId, state: a.state, outcome: a.outcome })),
-    facts: s.facts.map((f) => presentFact(f, cutoff)),
+    facts: s.facts.map((f) => {
+      // D9: the child sees the teacher's mark as a plain status, never points
+      const rv = s.reviews.find((x) => x.factId === f.id);
+      return { ...presentFact(f, cutoff), review: rv ? { mark: rv.mark, at: rv.updatedAt } : null };
+    }),
   });
 }
 
@@ -479,6 +541,61 @@ function presentFact(f: FactRow, cutoff: string) {
     id: f.id, kind: f.kind, cardId: f.cardId, conversationId: f.conversationId, data: f.data,
     text: removed ? null : f.text, textRemoved: removed,
   };
+}
+
+// ── teacher review (D9, migration 024) ──────────────────────────────────
+// The class teacher sees each SUBMITTED check and marks it "looks right" or
+// "let's talk". No score, no AI. D4: only what assessing the check needs: the
+// claim and the child's reason while they last, the verdict, the cited packet
+// sentences (our text, kept after the child's text expires) and the mark.
+const UUID = /^[0-9a-f-]{36}$/i;
+
+export async function handleTeacherChecks(teacherId: string, classId: string): Promise<Result> {
+  if (!UUID.test(classId)) return r(400, { code: "INVALID_REQUEST" });
+  const d = getBuddyDeps();
+  const rows = await d.store.classChecks(teacherId, classId);
+  // Not the teacher's class: the same answer as "no such class".
+  if (rows === null) return r(404, { code: "CLASS_NOT_FOUND" });
+  const cutoff = expiredAt(d.now());
+  const packets = new Map<string, Packet | null>();
+  const checks = [];
+  for (const row of rows) {
+    const f = row.fact;
+    const removed = f.textRemovedAt !== null || f.createdAt < cutoff;
+    let packet: Packet | null = null;
+    if (f.conversationId) {
+      if (!packets.has(f.conversationId)) {
+        const conv = await d.store.getConversation(f.studentId, f.conversationId);
+        packets.set(f.conversationId, conv ? getPacket(conv.packetId, conv.packetVersion) ?? null : null);
+      }
+      packet = packets.get(f.conversationId)!;
+    }
+    const ids = (f.data.sentenceIds as string[] | undefined) ?? [];
+    const text = removed ? null : (f.text as { claim?: string; reason?: string } | null);
+    checks.push({
+      factId: f.id, studentId: row.studentId, studentName: row.studentName, createdAt: f.createdAt,
+      verdict: f.data.verdict, reasonId: f.data.reasonId ?? null,
+      claim: text?.claim ?? null, reason: text?.reason ?? null, textRemoved: removed,
+      evidence: ids.map((id) => ({ id, text: packet?.sentences.find((s) => s.id === id)?.text ?? null })),
+      review: row.review ? { mark: row.review.mark, at: row.review.updatedAt } : null,
+    });
+  }
+  return r(200, { checks });
+}
+
+export async function handleTeacherReview(teacherId: string, factId: string, raw: unknown): Promise<Result> {
+  const parsed = ReviewBody.safeParse(raw);
+  if (!parsed.success || !UUID.test(factId)) return r(400, { code: "INVALID_REQUEST" });
+  const d = getBuddyDeps();
+  const f = await d.store.getFactById(factId);
+  // Not the teacher's LIVE student, or not a submitted check: the same 404
+  // (a soft-deleted student's checks are off the room page, so not markable).
+  if (!f || f.kind !== "check" || f.data.status !== "submitted" || !(await d.teacherOwnsStudent(teacherId, f.studentId, { liveOnly: true }))) {
+    return r(404, { code: "CHECK_NOT_FOUND" });
+  }
+  const rv = await d.store.setReview({ factId, teacherId, mark: parsed.data.mark, now: iso(d.now()) });
+  d.log({ event: "check-reviewed", mark: rv.mark });
+  return r(200, { review: { mark: rv.mark, at: rv.updatedAt } });
 }
 
 // ── teacher deletion (D4) ───────────────────────────────────────────────

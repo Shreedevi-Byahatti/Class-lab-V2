@@ -123,7 +123,9 @@ async function press(p, id) {
 }
 async function doors(p) {
   const saved = await p.locator(".hb-saved").count();
-  const rail = await p.getByRole("button", { name: /Next step|Finish the training first/ }).first().innerText().catch(() => "");
+  // the VISIBLE forward door: the board band's "Next step" is rendered but
+  // hidden wherever the rail shows its own (one Next step on screen)
+  const rail = await p.locator("button:visible", { hasText: /Next step|Finish the training first/ }).first().innerText().catch(() => "");
   return { board: saved > 0, rail: /Next step/.test(rail) };
 }
 const text = (p, id) => tid(p, id).innerText().catch(() => "");

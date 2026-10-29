@@ -9,6 +9,7 @@ import { supabaseAdmin } from "../_utils/supabase.js";
 import type {
   ActionOutcome, ActionRow, BuddyStore, CardRow, CompleteInput, CompleteResult, ConversationRow, FactInput,
   FactResult, FactRow, ReserveInput, ReserveResult, SaveCardInput, SaveCardResult, Snapshot, TargetKind, TurnRow,
+  ClassCheckRow, ReviewMark, ReviewRow,
 } from "./store.js";
 
 export class BuddyStorageUnavailable extends Error {
@@ -46,6 +47,26 @@ const fact = (r: Db): FactRow => ({
   id: r.id, studentId: r.student_id, kind: r.kind, cardId: r.card_id, conversationId: r.conversation_id, data: r.data,
   text: r.text, textRemovedAt: r.text_removed_at, baseGeneration: r.base_generation, createdAt: r.created_at,
 });
+
+const review = (r: Db): ReviewRow => ({
+  factId: r.fact_id, teacherId: r.teacher_id, mark: r.mark, createdAt: r.created_at, updatedAt: r.updated_at,
+});
+/** `in(...)` lists ride in the URL, so long id lists go in chunks. */
+const IN_CHUNK = 100;
+const chunks = <T>(xs: T[], n: number): T[][] => Array.from({ length: Math.ceil(xs.length / n) }, (_, i) => xs.slice(i * n, i * n + n));
+/** Before migration 024 is applied the table does not exist: that reads as
+ *  "no marks yet", never as a failed buddy state for the child. */
+const TABLE_MISSING = new Set(["42P01", "PGRST205"]);
+async function reviewsFor(factIds: string[]): Promise<ReviewRow[]> {
+  const out: ReviewRow[] = [];
+  for (const ids of chunks(factIds, IN_CHUNK)) {
+    const { data, error } = await supabaseAdmin.from("buddy_reviews").select("*").in("fact_id", ids);
+    if (error && error.code && TABLE_MISSING.has(error.code)) return [];
+    if (error) fail(error);
+    out.push(...(data ?? []).map(review));
+  }
+  return out;
+}
 
 async function rpc<T>(fn: string, args: Record<string, unknown>): Promise<T> {
   const { data, error } = await supabaseAdmin.rpc(fn, args);
@@ -158,7 +179,45 @@ export class SupabaseBuddyStore implements BuddyStore {
     return {
       generation: g, cards: cs.map(card).sort((a, b) => a.revision - b.revision), conversations: vs.map(conversation),
       turns: ts.map(turn).sort((a, b) => a.seq - b.seq), actions: as.map(action), facts: fs.map(fact),
+      reviews: await reviewsFor(fs.filter((f) => f.kind === "check").map((f) => f.id as string)),
     };
+  }
+
+  // ── D9 teacher review (migration 024) ──────────────────────────────
+  async classChecks(teacherId: string, classId: string): Promise<ClassCheckRow[] | null> {
+    const own = await supabaseAdmin.from("classes").select("id").eq("id", classId).eq("teacher_id", teacherId).maybeSingle();
+    if (own.error) fail(own.error);
+    if (!own.data) return null;
+    const st = await supabaseAdmin.from("students").select("id, name").eq("class_id", classId).is("deleted_at", null);
+    if (st.error) fail(st.error);
+    const names = new Map((st.data ?? []).map((s) => [s.id as string, s.name as string]));
+    if (names.size === 0) return [];
+    const facts: Db[] = [];
+    for (const ids of chunks([...names.keys()], IN_CHUNK)) {
+      for (let from = 0; ; from += PAGE) {
+        const { data, error } = await supabaseAdmin.from("buddy_facts").select("*").in("student_id", ids)
+          .eq("kind", "check").eq("data->>status", "submitted").order("id").range(from, from + PAGE - 1);
+        if (error) fail(error);
+        facts.push(...(data ?? []));
+        if (!data || data.length < PAGE) break;
+      }
+    }
+    const reviews = new Map((await reviewsFor(facts.map((f) => f.id as string))).map((r) => [r.factId, r]));
+    return facts.map(fact).sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+      .map((f) => ({ fact: f, studentId: f.studentId, studentName: names.get(f.studentId)!, review: reviews.get(f.id) ?? null }));
+  }
+  async getFactById(factId: string) {
+    const { data, error } = await supabaseAdmin.from("buddy_facts").select("*").eq("id", factId).maybeSingle();
+    if (error) fail(error);
+    return data ? fact(data) : null;
+  }
+  async setReview(i: { factId: string; teacherId: string; mark: ReviewMark; now: string }): Promise<ReviewRow> {
+    // created_at is left out, so a replace keeps the first time (newest mark wins)
+    const { data, error } = await supabaseAdmin.from("buddy_reviews")
+      .upsert({ fact_id: i.factId, teacher_id: i.teacherId, mark: i.mark, updated_at: i.now }, { onConflict: "fact_id" })
+      .select("*").single();
+    if (error) fail(error);
+    return review(data);
   }
   async deleteText(studentId: string, target: { kind: TargetKind; id: string | null }, reason: "teacher" | "retention", now: string) {
     const res = await rpc<{ found: boolean; generation: number }>("buddy_delete_text", {
@@ -176,9 +235,13 @@ export class SupabaseBuddyStore implements BuddyStore {
 }
 
 /** The teacher owns the student's class. */
-export async function teacherOwnsStudent(teacherId: string, studentId: string): Promise<boolean> {
-  const { data, error } = await supabaseAdmin
-    .from("students").select("id, classes!inner ( teacher_id )").eq("id", studentId).eq("classes.teacher_id", teacherId).maybeSingle();
+/** `liveOnly`: a soft-deleted student does not count (D9 marking). Deletion
+ *  leaves it off: a teacher can remove a removed student's text at any time (D4). */
+export async function teacherOwnsStudent(teacherId: string, studentId: string, opts?: { liveOnly?: boolean }): Promise<boolean> {
+  let q = supabaseAdmin
+    .from("students").select("id, classes!inner ( teacher_id )").eq("id", studentId).eq("classes.teacher_id", teacherId);
+  if (opts?.liveOnly) q = q.is("deleted_at", null);
+  const { data, error } = await q.maybeSingle();
   if (error) fail(error);
   return !!data;
 }

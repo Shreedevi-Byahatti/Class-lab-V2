@@ -1,0 +1,34 @@
+/* L4 boards (Check Three Replies, The Wrong Proof, Check My Buddy): one
+ * question per screen. Classes are prefixed vb-l4-. */
+
+/* a wrong, named answer: the tile stays in the grid, its border turns red.
+ * (BigChoice takes no verdict, so the wrapper carries it.) */
+.vb-l4-mark { display: contents; }
+.vb-l4-mark.is-wrong .vb-big { border-color: #dc2626; background: #fef2f2; box-shadow: 0 0 0 4px rgba(220, 38, 38, .12); }
+
+/* the notes, read-only, two columns so the reply and the tiles stay in view */
+.vb-l4-notes { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); margin: 8px 0 12px; }
+.vb-l4-notes li { font-size: 13.5px; padding: 5px 9px; }
+.vb-l4-label { display: block; margin: 10px 0 2px; font-size: 13px; font-weight: 800; color: #6d4bc4; }
+
+/* the reply being checked: tighter than a full bubble row */
+.vb-l4-card .vb-bubble { margin-top: 0; margin-bottom: 8px; }
+.vb-l4-quiet { font: inherit; font-size: 13.5px; font-weight: 800; color: #8b5cf6; background: none; border: 0; text-decoration: underline; cursor: pointer; padding: 6px 4px; }
+.vb-l4-quiet:disabled { opacity: .55; cursor: default; }
+.vb-l4-links { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+.vb-l4-frames { display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0 10px; }
+
+/* the reply on the left, the notes it is judged against on the right */
+.vb-l4-split { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 4px 18px; align-items: start; }
+.vb-l4-split .vb-l4-notes { grid-template-columns: 1fr; gap: 3px; margin: 4px 0 8px; }
+.vb-l4-split .vb-l4-notes li { font-size: 13px; padding: 2px 8px; }
+.vb-l4-card .vb-big { min-height: 58px; padding-block: 8px; }
+.vb-l4-card .vb-l4-notes li { padding-block: 3px; }
+.vb-l4-line .vb-quote { margin: 2px 0; }
+.vb-l4-line .hb-hint { margin: 0 0 2px; }
+.vb-l4-split .vb-l4-label { margin-top: 0; }
+
+/* tighter vertical rhythm so the answer tiles stay in view at 1366x768 */
+.vb-l4-card .vb-pills { margin-bottom: 4px; }
+.vb-l4-card .vb-stepcard { padding-top: 16px; padding-bottom: 16px; }
+.vb-l4-card .vb-stepcard-title { margin-bottom: 10px; }

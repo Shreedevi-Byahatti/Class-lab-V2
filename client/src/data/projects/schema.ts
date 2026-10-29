@@ -20,6 +20,8 @@ import doodleReference from "../doodle-reference-scenes.json";
 import { z } from "zod";
 import { validatorRuleIsWellFormed } from "../../lib/validatorOps";
 import { HATCH_BOARDS } from "../../lib/hatch/types";
+import { BUDDY_BOARDS } from "../../lib/buddy/boards";
+import { CLAIM_SIM_IDS, claimConfigIssues } from "../../lib/buddy/claimSims";
 
 // ---------------------------------------------------------------------------
 // Shared primitives
@@ -835,6 +837,23 @@ const TrainerConfig = z
      *  re-seeded per mount. The other trainer keys are ignored on these steps,
      *  except `classes`, which names the labels the child may use. */
     owned: z.enum(HATCH_BOARDS).optional(),
+    /** A Module 8 "Hatch's Voice" Studio board (BuddyStage.tsx). Batch 8.1:
+     *  Lesson 1's three boards, in a `preview: "simulation"` lesson only. */
+    buddy: z.enum(BUDDY_BOARDS).optional(),
+    /** The "claim-check" board's cases (8.4a): a simulation set and the
+     *  keyed replies it uses, in order. Required by that board, refused by
+     *  every other (checked below and against the set by claimConfigIssues). */
+    claimCheck: z.object({
+      sim: z.enum(CLAIM_SIM_IDS),
+      cases: z.array(z.string().min(1)).min(1).max(6),
+      mode: z.enum(["check", "find"]).optional(),
+      shuffle: z.boolean().optional(),
+      hunch: z.boolean().optional(),
+      askWhy: z.boolean().optional(),
+      title: z.string().min(1).max(40),
+      who: z.string().min(1).max(80),
+      summary: z.string().min(1).max(220),
+    }).strict().optional(),
     /** L7's Ghost Journal (game mode only): each belt call prints its match
      *  word and the child's mark is logged; a wrong call that still reads
      *  close or very close is named a ghost, and the journal is carried. */
@@ -852,7 +871,7 @@ const TrainerConfig = z
       id: z.string().min(1),
       label: z.string().min(1),
       emoji: z.string().min(1),
-    }).strict()).min(2).max(4),
+    }).strict()).min(2).max(4).optional(),
     /** pack of cards the child can tap-feed into the buckets */
     crate: z.string().optional(),
     /** preload a whole pack into the buckets (debug steps) */
@@ -953,6 +972,13 @@ const TrainerConfig = z
   })
   .strict()
   .superRefine((c, ctx) => {
+    // Every trainer bench names its classes; a Module 8 Studio board has none.
+    if (!c.buddy && !c.classes) ctx.addIssue({ code: z.ZodIssueCode.custom, message: "a trainer step needs classes (only a Module 8 buddy board has none)", path: ["classes"] });
+    if (c.buddy && (c.owned || c.mode || c.tray || c.crate || c.conveyor)) ctx.addIssue({ code: z.ZodIssueCode.custom, message: "a buddy board takes no bench settings", path: ["buddy"] });
+    if ((c.buddy === "claim-check") !== !!c.claimCheck) ctx.addIssue({ code: z.ZodIssueCode.custom, message: "claimCheck goes with buddy \"claim-check\", and that board needs it", path: ["claimCheck"] });
+    if (c.claimCheck) for (const msg of claimConfigIssues(c.claimCheck)) ctx.addIssue({ code: z.ZodIssueCode.custom, message: msg, path: ["claimCheck"] });
+  })
+  .superRefine((c, ctx) => {
     if (c.journal && c.mode !== "game") {
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "journal (the Ghost Journal) is game-mode only: it logs the belt's calls", path: ["journal"] });
     }
@@ -968,7 +994,7 @@ const TrainerConfig = z
       }
       if (!c.collectionClass) {
         ctx.addIssue({ code: z.ZodIssueCode.custom, message: "collect mission needs a collectionClass", path: ["collectionClass"] });
-      } else if (!c.classes.some((klass) => klass.id === c.collectionClass)) {
+      } else if (!(c.classes ?? []).some((klass) => klass.id === c.collectionClass)) {
         ctx.addIssue({ code: z.ZodIssueCode.custom, message: "collectionClass must name one of this step's classes", path: ["collectionClass"] });
       }
       if (!c.gates?.minPerClass) {
@@ -1014,7 +1040,7 @@ const TrainerConfig = z
     // A gateClasses typo would silently make a required gate vacuous — the
     // child would be waved past a bucket the lesson meant to force.
     if (c.gates?.gateClasses) {
-      const known = new Set(c.classes.map((k) => k.id));
+      const known = new Set((c.classes ?? []).map((k) => k.id));
       for (const id of c.gates.gateClasses) {
         if (!known.has(id)) {
           ctx.addIssue({ code: z.ZodIssueCode.custom, message: `gateClasses names "${id}", which is not one of this step's classes (${[...known].join(", ")})`, path: ["gates", "gateClasses"] });
@@ -2276,6 +2302,11 @@ export const ProjectSchema = z.object({
    *  deep-linking a teacher-preview lesson (e.g. Grade 7-8 Python with real AI
    *  spend) into the sales funnel mid-class. */
   status: z.enum(["published", "teacher-preview", "draft"]).optional(),
+  /** Module 8 batch 8.1 (docs/ai-studio/hatch-m8/batch-8.1-design.md): a
+   *  developer-only SIMULATION preview. While the lesson is open nothing counts:
+   *  no step completion, no XP, no reward, no concept unlock; a banner says so.
+   *  Only valid with status "draft" (validate-lessons enforces it). */
+  preview: z.enum(["simulation"]).optional(),
   /** Layout opt-in for Python (`sidebarMode:"codeLab"`, no `runtime:"web"`) lessons
    *  that teach via scrollable learning pages: render the run OUTPUT (ConsolePanel)
    *  in the right rail's pinned band instead of the bottom drawer. Omit = the classic

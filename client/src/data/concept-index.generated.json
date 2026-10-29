@@ -3728,6 +3728,380 @@
     ]
   },
   {
+    "id": "voice-l1-hatchs-voice",
+    "tasks": [
+      {
+        "id": "paper-next-word",
+        "conceptIds": [
+          "text-models"
+        ]
+      },
+      {
+        "id": "look-closely",
+        "conceptIds": [
+          "text-models",
+          "model-vs-prompt"
+        ]
+      },
+      {
+        "id": "two-buddies",
+        "conceptIds": [
+          "model-vs-prompt"
+        ]
+      },
+      {
+        "id": "check-the-claim",
+        "conceptIds": [
+          "text-models"
+        ]
+      },
+      {
+        "id": "crew-check",
+        "conceptIds": [
+          "text-models"
+        ]
+      },
+      {
+        "id": "make-sense",
+        "conceptIds": [
+          "model-vs-prompt",
+          "system-prompt"
+        ]
+      },
+      {
+        "id": "fix-the-job",
+        "conceptIds": [
+          "system-prompt"
+        ]
+      },
+      {
+        "id": "my-buddy",
+        "conceptIds": [
+          "text-models",
+          "system-prompt"
+        ]
+      },
+      {
+        "id": "big-check",
+        "conceptIds": [
+          "model-vs-prompt",
+          "system-prompt"
+        ]
+      },
+      {
+        "id": "what-we-learned",
+        "conceptIds": [
+          "text-models",
+          "model-vs-prompt"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "voice-l2-say-what",
+    "tasks": [
+      {
+        "id": "paper-instructions",
+        "conceptIds": [
+          "prompt-anatomy"
+        ]
+      },
+      {
+        "id": "look-closely",
+        "conceptIds": [
+          "prompt-anatomy",
+          "system-prompt"
+        ]
+      },
+      {
+        "id": "vague-vs-clear",
+        "conceptIds": [
+          "prompt-anatomy"
+        ]
+      },
+      {
+        "id": "crew-check",
+        "conceptIds": [
+          "prompt-anatomy"
+        ]
+      },
+      {
+        "id": "clashing-asks",
+        "conceptIds": [
+          "system-prompt"
+        ]
+      },
+      {
+        "id": "make-sense",
+        "conceptIds": [
+          "prompt-anatomy",
+          "model-vs-prompt"
+        ]
+      },
+      {
+        "id": "my-request",
+        "conceptIds": [
+          "system-prompt",
+          "prompt-anatomy"
+        ]
+      },
+      {
+        "id": "big-check",
+        "conceptIds": [
+          "prompt-anatomy",
+          "system-prompt"
+        ]
+      },
+      {
+        "id": "what-we-learned",
+        "conceptIds": [
+          "prompt-anatomy",
+          "system-prompt"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "voice-l3-context",
+    "tasks": [
+      {
+        "id": "look-closely",
+        "conceptIds": [
+          "tokens-and-context"
+        ]
+      },
+      {
+        "id": "pack-notes",
+        "conceptIds": [
+          "tokens-and-context"
+        ]
+      },
+      {
+        "id": "paper-sort",
+        "conceptIds": [
+          "tokens-and-context"
+        ]
+      },
+      {
+        "id": "crew-check",
+        "conceptIds": [
+          "tokens-and-context"
+        ]
+      },
+      {
+        "id": "make-sense",
+        "conceptIds": [
+          "tokens-and-context",
+          "evaluating-claims"
+        ]
+      },
+      {
+        "id": "in-and-out",
+        "conceptIds": [
+          "tokens-and-context",
+          "evaluating-claims"
+        ]
+      },
+      {
+        "id": "conflict-notes",
+        "conceptIds": [
+          "evaluating-claims"
+        ]
+      },
+      {
+        "id": "big-check",
+        "conceptIds": [
+          "tokens-and-context",
+          "evaluating-claims"
+        ]
+      },
+      {
+        "id": "what-we-learned",
+        "conceptIds": [
+          "tokens-and-context",
+          "evaluating-claims"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "voice-l4-check",
+    "tasks": [
+      {
+        "id": "paper-claims",
+        "conceptIds": [
+          "evaluating-claims"
+        ]
+      },
+      {
+        "id": "look-closely",
+        "conceptIds": [
+          "evaluating-claims"
+        ]
+      },
+      {
+        "id": "check-three",
+        "conceptIds": [
+          "evaluating-claims"
+        ]
+      },
+      {
+        "id": "crew-check",
+        "conceptIds": [
+          "evaluating-claims"
+        ]
+      },
+      {
+        "id": "make-sense",
+        "conceptIds": [
+          "evaluating-claims"
+        ]
+      },
+      {
+        "id": "wrong-proof",
+        "conceptIds": [
+          "evaluating-claims"
+        ]
+      },
+      {
+        "id": "check-mine",
+        "conceptIds": [
+          "evaluating-claims"
+        ]
+      },
+      {
+        "id": "big-check",
+        "conceptIds": [
+          "evaluating-claims"
+        ]
+      },
+      {
+        "id": "what-we-learned",
+        "conceptIds": [
+          "evaluating-claims"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "voice-l5-sounds-right",
+    "tasks": [
+      {
+        "id": "paper-voices",
+        "conceptIds": [
+          "evaluating-claims"
+        ]
+      },
+      {
+        "id": "look-closely",
+        "conceptIds": [
+          "evaluating-claims"
+        ]
+      },
+      {
+        "id": "three-transcripts",
+        "conceptIds": [
+          "evaluating-claims"
+        ]
+      },
+      {
+        "id": "crew-check",
+        "conceptIds": [
+          "evaluating-claims"
+        ]
+      },
+      {
+        "id": "fake-citation",
+        "conceptIds": [
+          "evaluating-claims"
+        ]
+      },
+      {
+        "id": "make-sense",
+        "conceptIds": [
+          "evaluating-claims"
+        ]
+      },
+      {
+        "id": "my-checklist",
+        "conceptIds": [
+          "evaluating-claims"
+        ]
+      },
+      {
+        "id": "big-check",
+        "conceptIds": [
+          "evaluating-claims"
+        ]
+      },
+      {
+        "id": "what-we-learned",
+        "conceptIds": [
+          "evaluating-claims"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "voice-l6-rules",
+    "tasks": [
+      {
+        "id": "paper-tutor",
+        "conceptIds": [
+          "system-prompt"
+        ]
+      },
+      {
+        "id": "look-closely",
+        "conceptIds": [
+          "system-prompt"
+        ]
+      },
+      {
+        "id": "rule-card",
+        "conceptIds": [
+          "system-prompt"
+        ]
+      },
+      {
+        "id": "crew-check",
+        "conceptIds": [
+          "system-prompt"
+        ]
+      },
+      {
+        "id": "make-sense",
+        "conceptIds": [
+          "system-prompt"
+        ]
+      },
+      {
+        "id": "wait-or-go",
+        "conceptIds": [
+          "system-prompt"
+        ]
+      },
+      {
+        "id": "two-scenarios",
+        "conceptIds": [
+          "system-prompt"
+        ]
+      },
+      {
+        "id": "big-check",
+        "conceptIds": [
+          "system-prompt"
+        ]
+      },
+      {
+        "id": "what-we-learned",
+        "conceptIds": [
+          "system-prompt"
+        ]
+      }
+    ]
+  },
+  {
     "id": "world-cup-penalties",
     "tasks": [
       {

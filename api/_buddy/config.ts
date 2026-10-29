@@ -17,14 +17,28 @@ export function buddyMode(): BuddyMode {
   return m === "simulation" ? "simulation" : m === "live" ? "live" : "off";
 }
 
-/** D5 sets the real numbers; these are configurable placeholders. Counted per
+/** Batch 8.2: `live` runs ONLY on staging, with every piece configured. Any
+ *  other environment keeps answering 503 LIVE_NOT_CERTIFIED (P16): a live
+ *  release to children is a separate, approved step, not an env flip. */
+export function liveConfig(): { model: string; effort: "none" | "low"; maxOutputTokens: number; apiKey: string } | null {
+  if (buddyMode() !== "live") return null;
+  if ((process.env.BUDDY_DEPLOY_ENV ?? "").trim() !== "staging") return null;
+  const apiKey = (process.env.BUDDY_OPENAI_API_KEY ?? "").trim();
+  const model = (process.env.BUDDY_MODEL ?? "").trim();
+  const effort = (process.env.BUDDY_REASONING_EFFORT ?? "none").trim();
+  if (!apiKey || !model || (effort !== "none" && effort !== "low")) return null;
+  return { model, effort, maxOutputTokens: envInt("BUDDY_MAX_OUTPUT_TOKENS", 300), apiKey };
+}
+
+/** D5 (Suneet, 2026-10-14): 40 turns per student and 800 per class per day;
+ *  booked-cent caps 60 / 1,200 (a turn books at least 1 cent, see pricing.ts). Counted per
  *  UTC day from the buddy_actions table, so they hold across serverless
  *  instances (unlike the in-memory hourly counters in _utils/limits.ts). */
 export const BUDDY_CAPS = {
   studentTurnsPerDay: () => envInt("BUDDY_STUDENT_TURNS_PER_DAY", 40),
   classTurnsPerDay: () => envInt("BUDDY_CLASS_TURNS_PER_DAY", 800),
-  studentCentsPerDay: () => envInt("BUDDY_STUDENT_CENTS_PER_DAY", 20),
-  classCentsPerDay: () => envInt("BUDDY_CLASS_CENTS_PER_DAY", 400),
+  studentCentsPerDay: () => envInt("BUDDY_STUDENT_CENTS_PER_DAY", 60),
+  classCentsPerDay: () => envInt("BUDDY_CLASS_CENTS_PER_DAY", 1200),
 };
 
 /** What one simulated turn is booked as. 0 by default (the fake provider costs

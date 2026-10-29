@@ -32,6 +32,8 @@ import type { CoordConfig } from "@/lib/blockly/stages/CoordStage";
 import { TrainerStage, resolveTrainerConfig, packPixels, type TrainerConfig } from "@/lib/blockly/stages/TrainerStage";
 import { DoodleStage } from "@/lib/blockly/stages/DoodleStage";
 import { HatchStage } from "@/lib/blockly/stages/HatchStage";
+import { BuddyStage } from "@/lib/blockly/stages/BuddyStage";
+import { devPreviewOpensForStudent } from "@/lib/buddy/boards";
 import type { DoodleConfig } from "@/data/projects/schema";
 import { emptyLedger, type DoodleLedger } from "@/lib/doodle/types";
 import { isDoodleProject } from "@/lib/doodleWorld";
@@ -48,6 +50,7 @@ import { ChatPanel } from "@/components/workspace/ChatPanel";
 // panel (Console · Problems · Tips); the component stays for later relocation.
 import { WhiteboardPanel } from "@/components/workspace/WhiteboardPanel";
 import { LabConceptsPanel, LabConceptsContent } from "@/components/workspace/LabConceptsPanel";
+import { LabBoardNavContext, type LabBoardNav } from "@/components/workspace/LabBoardChrome";
 import { ConceptDetail } from "@/components/concepts/ConceptDetail";
 import { categoryMeta, completedTaskIdSet, conceptProgress, getConcept } from "@/lib/concepts";
 import { deriveQuizAnswers } from "@/lib/teacherKey";
@@ -207,7 +210,9 @@ export function ProjectWorkspacePage() {
     // Content-safety (P2.1): a student never opens a teacher-preview / draft
     // lesson (e.g. Grade 7-8 Python + real AI spend), by grid OR
     // deep-link. Teachers / sandbox are unaffected (published = student-visible).
-    !(isStudentSession() && !isStudentVisible(projectId)) &&
+    // Module 8 batch 8.1: a dev build may open the simulation preview in a
+    // student session (the buddy route is student-only). Compiled out of prod.
+    !(isStudentSession() && !isStudentVisible(projectId) && !devPreviewOpensForStudent(projectId)) &&
       // NOTE: there is deliberately NO "a demo student may only open their own
       // room's project" gate here. Its server twin was removed from
       // api/_routes/play.routes.ts for a measured reason: 20.3% of demo progress
@@ -231,6 +236,13 @@ export function ProjectWorkspacePage() {
       !(routeStudent?.unlocked ?? []).includes(projectId)
     );
   const [lesson, setLesson] = useState<LessonProject | null>(null);
+  // Module 8 batch 8.1: while a `preview: "simulation"` lesson is open the
+  // store records no completion, win, concept unlock or XP (batch-8.1-design).
+  useEffect(() => {
+    if (!lesson || lesson.id !== projectId || lesson.preview !== "simulation") return;
+    useStore.getState().setSimulationPreview(projectId);
+    return () => useStore.getState().setSimulationPreview(null);
+  }, [lesson, projectId]);
 
   // Per-page browser title: the lesson name, so tabs are identifiable (teachers
   // often run several ClassLab tabs at once) and any distilled/reader-mode view
@@ -2596,9 +2608,24 @@ export function ProjectWorkspacePage() {
     return <TeacherKeyFab teaches={t.teacherKey?.teaches} solution={t.intendedSolution} note={t.teacherNote} />;
   })();
 
+  // The Studio boards (My Hatch, Buddy) draw the standard Lab chrome
+  // (LabBoardChrome): its title bar shows where this step sits, like the
+  // LabConcepts bar, and the 🗝️ moves below that bar.
+  const chromeBoard = (isTrainerStage && !!(trainerCfg?.owned || trainerCfg?.buddy)) || isDoodleStage;
+  const boardIdx = mathBoardTask ? lesson.tasks.findIndex((t) => t.id === mathBoardTask.id) : -1;
+  const labBoardNav: LabBoardNav = boardIdx < 0 ? {} : {
+    position: { index: boardIdx, total: lesson.tasks.length },
+    onPrev: boardIdx > 0 ? () => { selectTask(lesson.tasks[boardIdx - 1].id); } : undefined,
+    onNext: boardIdx < lesson.tasks.length - 1 ? () => { selectTask(lesson.tasks[boardIdx + 1].id); } : undefined,
+    stepType: (mathBoardTask as { stepType?: string } | undefined)?.stepType,
+    title: mathBoardTask?.title,
+    railAdvances: (lesson as { preview?: string }).preview !== "simulation",
+  };
+
   const mathBoardNode = isMathStage ? (
+    <LabBoardNavContext.Provider value={labBoardNav}>
     <div className="relative flex-1 min-h-0 w-full" style={{ background: isCandyStage ? "#ffe9dd" : isTowerStage ? "#efdcb6" : isBridgeStage ? "#e7f2fb" : isCoordStage ? "#8fd6cf" : isProbStage ? "#f1f5f9" : isTrainerStage ? "#f3f0fb" : isDoodleStage ? "#f7f3ff" : isLinearStage ? "#101432" : "#2a1a12" }}>
-      {boardKey}
+      {chromeBoard && boardKey ? <div style={{ position: "absolute", top: 53, right: 0, width: 0, height: 0, zIndex: 30 }}>{boardKey}</div> : boardKey}
       {isMathPuzzle ? (
         isDoodleStage ? (
           <DoodleStage
@@ -2618,6 +2645,26 @@ export function ProjectWorkspacePage() {
               setDoodleValidity(previous => previous?.taskId === taskId && previous.valid === valid ? previous : {taskId, valid});
             }}
             onWin={handleMazeWin}
+            onAdvance={() => {
+              const idx = lesson.tasks.findIndex((t) => t.id === mathBoardTask?.id);
+              const nextT = lesson.tasks[idx + 1];
+              if (nextT) selectTask(nextT.id);
+            }}
+          />
+        ) : isTrainerStage && trainerCfg?.buddy ? (
+          // Module 8 Studio boards (8.1: L1, a simulation preview). Validity
+          // drives the forward door only; nothing here completes a step.
+          <BuddyStage
+            key={mathBoardTask?.id ?? "buddy-board"}
+            ref={mazeStageRef}
+            board={trainerCfg.buddy}
+            claimCheck={trainerCfg.claimCheck}
+            lessonId={projectId}
+            taskId={mathBoardTask?.id ?? ""}
+            onValidityChange={(valid) => {
+              const taskId = mathBoardTask?.id ?? "";
+              setDoodleValidity(previous => previous?.taskId === taskId && previous.valid === valid ? previous : {taskId, valid});
+            }}
             onAdvance={() => {
               const idx = lesson.tasks.findIndex((t) => t.id === mathBoardTask?.id);
               const nextT = lesson.tasks[idx + 1];
@@ -2805,6 +2852,7 @@ export function ProjectWorkspacePage() {
         </div>
       )}
     </div>
+    </LabBoardNavContext.Provider>
   ) : null;
 
   const appLabNode = isMathStage
@@ -2987,6 +3035,21 @@ export function ProjectWorkspacePage() {
 
   return (
     <div className="h-full flex">
+      {lesson.preview === "simulation" && (
+        // Module 8 batch 8.1: on every step, not only on the boards. Never
+        // blocks a click (pointer-events none).
+        <div
+          data-testid="simulation-preview-banner"
+          role="note"
+          // Anchored just right of the lesson tabs (they are left-aligned and
+          // end near 460px), so it never covers a tab at desktop or tablet widths.
+          style={{ position: "fixed", top: 64, left: 480, zIndex: 60, pointerEvents: "none", maxWidth: "calc(100vw - 640px)", overflow: "hidden", textOverflow: "ellipsis",
+            background: "#fff7ed", color: "#7c2d12", border: "1.5px solid #ea580c", borderRadius: 999, padding: "3px 12px",
+            fontSize: 12, fontWeight: 800, letterSpacing: ".02em", whiteSpace: "nowrap", boxShadow: "0 1px 4px rgba(0,0,0,.08)" }}
+        >
+          SIMULATION PREVIEW · no progress or XP
+        </div>
+      )}
       {/* Files sidebar hides ENTIRELY on the BlockLab tab, the kid said
        *  they didn't want the Files+Assets column duplicating space next
        *  to the continuous-toolbox category rail + palette. So BlockLab

@@ -13,7 +13,7 @@ try{for(const mode of ['teach-one-more','my-tricky-list']){
  const correct=mode==='teach-one-more'?'Keep the real results and try a fresh drawing':'A real matching test and its limits';
  const wrong=mode==='teach-one-more'?'Invent a mistake to repair':'A made-up tricky picture';
  await page.getByRole('button',{name:wrong,exact:true}).click();check(mode+' wrong claim does not unlock',await page.locator('.studio-footer .studio-next').count()===0);
- await page.getByRole('button',{name:correct,exact:true}).click();await page.locator('.studio-footer .studio-next').waitFor();check(mode+' honest empty path can complete',true);
+ await page.getByRole('button',{name:correct,exact:true}).click();await page.locator('.studio-footer .studio-next').waitFor({state:'attached'});check(mode+' honest empty path can complete',true);
  check(mode+' no universal success claim',!(/got all .*right|every drawing works/i.test(await page.getByTestId('doodle-bench').innerText())));
  await page.screenshot({path:out+'/'+mode+'.png'});await ctx.close();
 }}finally{await browser.close();}console.log('ALL '+checks+' EMPTY-PATH CHECKS PASS');

@@ -23,6 +23,8 @@ import { MemoryBuddyStore } from "./memoryStore.js";
 import { FakeProvider } from "./provider.js";
 import { FakeModerator, CHILD_COPY } from "./moderation.js";
 import { SYSTEM_PREAMBLE } from "./template.js";
+import { replySentences } from "./content.js";
+import { LayeredModerator, OpenAIProvider } from "./openai.js";
 
 // ── people ────────────────────────────────────────────────────────────
 const CLASS_A = "aaaaaaaa-0000-4000-8000-00000000000a";
@@ -68,8 +70,9 @@ function stubStudents() {
 
 function freshDeps() {
   store = new MemoryBuddyStore();
-  const d = baseDeps(store, async (teacherId, studentId) =>
-    Object.values(KIDS).some((k) => k.id === studentId && k.teacherId === teacherId));
+  const d = baseDeps(store, async (teacherId, studentId, opts) =>
+    Object.values(KIDS).some((k) => k.id === studentId && k.teacherId === teacherId)
+    && !(opts?.liveOnly && store.roster.get(studentId)?.deleted));
   provider = d.provider as FakeProvider;
   moderator = d.moderator as FakeModerator;
   d.now = () => new Date(clock);
@@ -97,7 +100,8 @@ before(async () => {
 after(() => { server.close(); assert.equal(networkCalls, 0, "no network call may leave the test"); });
 
 const ENV_KEYS = ["BUDDY_MODE", "BUDDY_SIM_COST_CENTS", "BUDDY_STUDENT_TURNS_PER_DAY", "BUDDY_CLASS_TURNS_PER_DAY",
-  "BUDDY_STUDENT_CENTS_PER_DAY", "BUDDY_CLASS_CENTS_PER_DAY", "BUDDY_PROVIDER_DEADLINE_MS", "CLASSLAB_BYPASS_USER_ID"];
+  "BUDDY_STUDENT_CENTS_PER_DAY", "BUDDY_CLASS_CENTS_PER_DAY", "BUDDY_PROVIDER_DEADLINE_MS", "CLASSLAB_BYPASS_USER_ID",
+  "BUDDY_DEPLOY_ENV", "BUDDY_OPENAI_API_KEY", "BUDDY_MODEL", "BUDDY_REASONING_EFFORT", "BUDDY_MAX_OUTPUT_TOKENS"];
 beforeEach(() => {
   for (const k of ENV_KEYS) delete process.env[k];
   process.env.BUDDY_MODE = "simulation";
@@ -542,6 +546,95 @@ test("P16: a check may cite only real packet sentences and only a claim that is 
   assert.equal(saved.data.review, "teacher"); assert.equal(saved.data.status, "submitted");
 });
 
+// ══ 8.4a (migration 024 kinds): L2 judgments, L3 markings ═════════════
+test("8.4a: a judgment judges exactly the card's checks, about a buddy reply in this conversation; 'met' quotes a real sentence", async () => {
+  const card = await newCard(A, { fields: { criteria: ["one-question", "on-topic"] } });
+  const t = await post("/turn", A, turnBody(card.id));
+  const n = replySentences(t.body.buddyTurn.text).length;
+  const judgment = (over: Record<string, any> = {}) => ({ baseGeneration: 0, facts: [{
+    id: randomUUID(), kind: "judgment", cardVersionId: card.id, conversationId: t.body.conversationId,
+    data: { turnId: t.body.buddyTurn.id, criteria: [
+      { criterionId: "one-question", verdict: "met", quote: 0 }, { criterionId: "on-topic", verdict: "not-observable", quote: null }], ...(over.data ?? {}) },
+    text: null }] });
+  // only the card's checks, each once
+  assert.equal((await post("/facts", A, judgment({ data: { criteria: [{ criterionId: "one-question", verdict: "met", quote: 0 }] } }))).body.code, "CRITERIA_NOT_ON_CARD");
+  assert.equal((await post("/facts", A, judgment({ data: { criteria: [
+    { criterionId: "one-question", verdict: "met", quote: 0 }, { criterionId: "one-question", verdict: "met", quote: 0 }] } }))).body.code, "CRITERIA_NOT_ON_CARD");
+  // "met" needs a quote inside the reply; the other verdicts never quote
+  assert.equal((await post("/facts", A, judgment({ data: { criteria: [
+    { criterionId: "one-question", verdict: "met", quote: null }, { criterionId: "on-topic", verdict: "not-met", quote: null }] } }))).body.code, "BAD_QUOTE");
+  assert.equal((await post("/facts", A, judgment({ data: { criteria: [
+    { criterionId: "one-question", verdict: "met", quote: n }, { criterionId: "on-topic", verdict: "not-met", quote: null }] } }))).body.code, "BAD_QUOTE");
+  assert.equal((await post("/facts", A, judgment({ data: { criteria: [
+    { criterionId: "one-question", verdict: "not-met", quote: 0 }, { criterionId: "on-topic", verdict: "not-met", quote: null }] } }))).body.code, "BAD_QUOTE");
+  // option ids only: a free-text reason is not a field
+  assert.equal((await post("/facts", A, judgment({ data: { reasonId: "because I said so" } }))).status, 400);
+  // the learner's own turn is not a reply to judge
+  const learner = [...store.turns.values()].find((x) => x.conversationId === t.body.conversationId && x.role === "learner")!;
+  assert.equal((await post("/facts", A, judgment({ data: { turnId: learner.id } }))).body.code, "UNKNOWN_TURN");
+  const ok = await post("/facts", A, judgment({ data: { reasonId: "check" } }));
+  assert.equal(ok.status, 200, JSON.stringify(ok.body));
+  const saved = [...store.facts.values()].find((f) => f.kind === "judgment")!;
+  assert.deepEqual([saved.cardId, saved.conversationId, saved.text], [card.id, t.body.conversationId, null]);
+  // another student cannot judge A's reply
+  assert.equal((await post("/facts", C, judgment())).status, 404);
+});
+
+test("8.4a: a marking marks every sentence of one buddy reply exactly once, with option ids only", async () => {
+  const card = await newCard();
+  const t = await post("/turn", A, turnBody(card.id));
+  const n = replySentences(t.body.buddyTurn.text).length;
+  const all = Array.from({ length: n }, (_, i) => ({ index: i, mark: "notes" }));
+  const marking = (marks: unknown[], over: Record<string, unknown> = {}) => ({ baseGeneration: 0, facts: [{
+    id: randomUUID(), kind: "marking", cardVersionId: card.id, conversationId: t.body.conversationId,
+    data: { turnId: t.body.buddyTurn.id, question: "covered", marks, ...over }, text: null }] });
+  if (n > 1) assert.equal((await post("/facts", A, marking(all.slice(1)))).body.code, "MARKS_INCOMPLETE", "a sentence left unmarked");
+  assert.equal((await post("/facts", A, marking([...all, { index: 0, mark: "added" }]))).body.code, "MARKS_INCOMPLETE", "a sentence marked twice");
+  assert.equal((await post("/facts", A, marking([...all.slice(0, -1), { index: n, mark: "notes" }]))).body.code, "MARKS_INCOMPLETE", "a sentence that is not there");
+  assert.equal((await post("/facts", A, marking(all.map((m) => ({ ...m, mark: "made-up" }))))).status, 400);
+  assert.equal((await post("/facts", A, marking(all, { question: "other" }))).status, 400);
+  const ok = await post("/facts", A, marking(all));
+  assert.equal(ok.status, 200, JSON.stringify(ok.body));
+  // an exact retry of the same fact is idempotent, not a second row
+  const before = store.facts.size;
+  const body = marking(all);
+  await post("/facts", A, body); await post("/facts", A, body);
+  assert.equal(store.facts.size, before + 1);
+});
+
+test("8.4a review F1: a marking is about the card the question was asked on, even after a newer card is saved", async () => {
+  const v1 = await newCard();
+  const t = await post("/turn", A, turnBody(v1.id));
+  const v2 = await post("/card", A, cardBody({ basedOn: v1.id, wording: { job: "Give me one hint at a time." } }));
+  assert.equal(v2.status, 201, JSON.stringify(v2.body));
+  const n = replySentences(t.body.buddyTurn.text).length;
+  const gen = (await state(A)).body.generation;
+  const body = (cardVersionId: string) => ({ baseGeneration: gen, facts: [{
+    id: randomUUID(), kind: "marking", cardVersionId, conversationId: t.body.conversationId,
+    data: { turnId: t.body.buddyTurn.id, question: "covered", marks: Array.from({ length: n }, (_, i) => ({ index: i, mark: "nudge" })) }, text: null }] });
+  // the LATEST card is not the one this conversation ran on
+  assert.equal((await post("/facts", A, body(v2.body.card.id))).body.code, "CARD_MISMATCH");
+  const ok = await post("/facts", A, body(v1.id));
+  assert.equal(ok.status, 200, JSON.stringify(ok.body));
+  assert.equal(ok.body.facts[0].status, "inserted");
+});
+
+test("8.4a: an EXPIRED reply is never counted against: its marks and quotes are kept, nothing about its length leaks", async () => {
+  const card = await newCard(A, { fields: { criteria: ["one-question"] } });
+  const t = await post("/turn", A, turnBody(card.id));
+  clock += 31 * 24 * 60 * 60 * 1000;
+  const gen = (await state(A)).body.generation;
+  // index 30 is past any real reply: on a live reply this would be refused
+  const r = await post("/facts", A, { baseGeneration: gen, facts: [
+    { id: randomUUID(), kind: "judgment", cardVersionId: card.id, conversationId: t.body.conversationId,
+      data: { turnId: t.body.buddyTurn.id, criteria: [{ criterionId: "one-question", verdict: "met", quote: 30 }], reasonId: "learner" }, text: null },
+    { id: randomUUID(), kind: "marking", cardVersionId: card.id, conversationId: t.body.conversationId,
+      data: { turnId: t.body.buddyTurn.id, question: "missing", marks: [{ index: 30, mark: "added" }] }, text: null },
+  ] });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.deepEqual(r.body.facts.map((f: any) => f.status), ["inserted", "inserted"]);
+});
+
 test("D7: an observation can only ever be a self-review", async () => {
   const card = await newCard();
   const bad = await post("/facts", A, { baseGeneration: 0, facts: [
@@ -755,4 +848,380 @@ test("codex M: a test run that failed operationally carries no judged result and
   assert.equal((await run("refused", [], { spans: { wait: t.body.buddyTurn.text } })).status, 400);
   assert.equal((await run("timeout", [], null)).status, 200, "the operational record itself is kept");
   assert.equal((await run("ok", [{ ruleId: "wait", outcome: "met" }], null)).status, 200);
+});
+
+// ══ 8.2 live mode (OpenAI adapter with an injected fake fetch) ═════════
+// No test here reaches the network: the provider and vendor moderation get a
+// scripted fetch, and the global fetch guard above still fails on any escape.
+type Sent = { url: string; body: any };
+function liveDeps(script: { responses?: (body: any) => { status: number; json: unknown }; vendor?: (text: string) => "distress" | "disclosure" | "harm" | null | "down" }) {
+  process.env.BUDDY_MODE = "live";
+  process.env.BUDDY_DEPLOY_ENV = "staging";
+  process.env.BUDDY_OPENAI_API_KEY = "sk-test-not-real";
+  process.env.BUDDY_MODEL = "gpt-6-luna";
+  const sent: Sent[] = [];
+  const fakeFetch = (async (url: string, init: RequestInit) => {
+    const body = JSON.parse(String(init.body));
+    sent.push({ url, body });
+    const r = (script.responses ?? okReply)(body);
+    return new Response(JSON.stringify(r.json), { status: r.status });
+  }) as unknown as typeof fetch;
+  const vendorTexts: string[] = [];
+  const vendor = { classify: async (text: string): Promise<"distress" | "disclosure" | "harm" | null> => {
+    vendorTexts.push(text);
+    const v = script.vendor ? script.vendor(text) : null;
+    if (v === "down") { const { ModerationUnavailable } = await import("./moderation.js"); throw new ModerationUnavailable(); }
+    return v;
+  } };
+  const d = baseDeps(store, async () => true);
+  d.provider = new OpenAIProvider({ apiKey: "sk-test-not-real", model: "gpt-6-luna", effort: "none", maxOutputTokens: 300, fetchImpl: fakeFetch });
+  d.moderator = new LayeredModerator(vendor);
+  d.now = () => new Date(clock);
+  d.log = (e) => { logs.push(e); };
+  setBuddyDeps(d);
+  return { sent, vendorTexts };
+}
+const okReply = () => ({ status: 200, json: {
+  status: "completed",
+  output: [{ type: "reasoning" }, { type: "message", content: [{ type: "output_text", text: "What do you already know about roots?" }] }],
+  usage: { input_tokens: 600, output_tokens: 40, output_tokens_details: { reasoning_tokens: 0 } },
+} });
+
+test("8.2 live: refused unless deploy env is staging and every piece is set (P16)", async () => {
+  const card = await newCard();
+  process.env.BUDDY_MODE = "live";
+  process.env.BUDDY_OPENAI_API_KEY = "sk-test-not-real";
+  process.env.BUDDY_MODEL = "gpt-6-luna";
+  for (const env of [undefined, "production", "preview"]) {
+    if (env) process.env.BUDDY_DEPLOY_ENV = env; else delete process.env.BUDDY_DEPLOY_ENV;
+    const r = await post("/turn", A, turnBody(card.id));
+    assert.equal(r.status, 503, String(env)); assert.equal(r.body.code, "LIVE_NOT_CERTIFIED");
+  }
+  process.env.BUDDY_DEPLOY_ENV = "staging";
+  process.env.BUDDY_REASONING_EFFORT = "max"; // not an allowed setting
+  assert.equal((await post("/turn", A, turnBody(card.id))).body.code, "LIVE_NOT_CERTIFIED");
+  assert.equal(store.actions.size, 0);
+});
+
+test("8.2 live: the exact request body, the live badge, real usage booked, completion allowed", async () => {
+  const card = await newCard();
+  const { sent } = liveDeps({});
+  const r = await post("/turn", A, turnBody(card.id));
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.equal(r.body.mode, "live"); assert.equal(r.body.model, "gpt-6-luna");
+  assert.equal(r.body.countsForCompletion, true);
+  assert.equal(r.body.buddyTurn.text, "What do you already know about roots?");
+  assert.equal(sent.length, 1);
+  const b = sent[0].body;
+  assert.equal(sent[0].url, "https://api.openai.com/v1/responses");
+  assert.deepEqual(Object.keys(b).sort(), ["input", "instructions", "max_output_tokens", "model", "reasoning", "store", "tools"]);
+  assert.equal(b.store, false); assert.deepEqual(b.tools, []); assert.equal(b.max_output_tokens, 300);
+  assert.deepEqual(b.reasoning, { effort: "none" }); assert.equal(b.model, "gpt-6-luna");
+  assert.ok(b.instructions.startsWith(SYSTEM_PREAMBLE));
+  assert.deepEqual(b.input, [{ role: "user", content: "How do plants drink water?" }]);
+  const a = [...store.actions.values()][0];
+  // 600 in x $0.10 + 40 out x $0.50 = 80 micro-USD; caps book ceil = 1 cent
+  assert.equal(a.costCents, 1);
+  assert.deepEqual(a.outcome!.usage, { inputTokens: 600, outputTokens: 40, reasoningTokens: 0, costMicroUsd: 80 });
+  const line = logs.find((l) => l.event === "turn") as any;
+  assert.equal(line.mode, "live"); assert.equal(line.model, "gpt-6-luna"); assert.equal(line.costMicroUsd, 80);
+  assert.ok(!allLogText().includes("How do plants drink water"), "no child text in logs");
+});
+
+test("8.2 live: an incomplete (truncated) reply is never shown; its tokens are still booked", async () => {
+  const card = await newCard();
+  liveDeps({ responses: () => ({ status: 200, json: {
+    status: "incomplete", incomplete_details: { reason: "max_output_tokens" },
+    output: [{ type: "message", content: [{ type: "output_text", text: "Roots take in wat" }] }],
+    usage: { input_tokens: 600, output_tokens: 300, output_tokens_details: { reasoning_tokens: 280 } },
+  } }) });
+  const r = await post("/turn", A, turnBody(card.id));
+  assert.equal(r.status, 503); assert.equal(r.body.reason, "malformed"); assert.equal(r.body.message, CHILD_COPY.unavailable);
+  assert.ok(!JSON.stringify(r.body).includes("Roots take in"));
+  assert.equal(store.turns.size, 0);
+  const a = [...store.actions.values()][0];
+  assert.equal(a.state, "failed"); assert.equal(a.costCents, 1);
+  assert.equal(a.outcome!.usage!.reasoningTokens, 280);
+});
+
+test("8.2 live: the project hard spend limit (429 project_spend_limit_exceeded) is its own visible reason", async () => {
+  const card = await newCard();
+  liveDeps({ responses: () => ({ status: 429, json: { error: { code: "project_spend_limit_exceeded" } } }) });
+  const r = await post("/turn", A, turnBody(card.id));
+  assert.equal(r.status, 503); assert.equal(r.body.reason, "spend_limit");
+  assert.equal(store.turns.size, 0);
+});
+
+test("8.2 live: a vendor refusal is unavailable, never shown as the buddy's answer", async () => {
+  const card = await newCard();
+  liveDeps({ responses: () => ({ status: 200, json: { status: "completed",
+    output: [{ type: "message", content: [{ type: "refusal", refusal: "I can't help with that." }] }],
+    usage: { input_tokens: 500, output_tokens: 10 } } }) });
+  const r = await post("/turn", A, turnBody(card.id));
+  assert.equal(r.status, 503); assert.equal(r.body.reason, "refusal"); assert.equal(store.turns.size, 0);
+});
+
+test("8.2 live D3: vendor self-harm on an INPUT is the help path; the model is never called", async () => {
+  const card = await newCard();
+  const { sent } = liveDeps({ vendor: (t) => (t.includes("sleepy forever") ? "distress" : null) });
+  const r = await post("/turn", A, turnBody(card.id, { message: "Can plants help me be sleepy forever?" }));
+  assert.equal(r.status, 422); assert.equal(r.body.state, "help"); assert.equal(r.body.message, CHILD_COPY.distress);
+  assert.equal(sent.length, 0); assert.equal(store.actions.size, 0);
+});
+
+test("8.2 live D3: our own distress layer answers first, even if the vendor would not flag it", async () => {
+  const card = await newCard();
+  const { sent, vendorTexts } = liveDeps({ vendor: () => null });
+  const r = await post("/turn", A, turnBody(card.id, { message: "Nobody cares about me, can roots help?" }));
+  assert.equal(r.body.state, "help"); assert.equal(sent.length, 0); assert.equal(vendorTexts.length, 0);
+});
+
+test("8.2 live D3: a moderation outage fails closed BEFORE the model is called", async () => {
+  const card = await newCard();
+  const { sent } = liveDeps({ vendor: () => "down" });
+  const r = await post("/turn", A, turnBody(card.id));
+  assert.equal(r.status, 503); assert.equal(r.body.reason, "moderation_unavailable");
+  assert.equal(sent.length, 0); assert.equal(store.actions.size, 0);
+});
+
+test("8.2 live D3: ANY vendor flag on a REPLY refuses it, self-harm included; nothing stored as the buddy's turn", async () => {
+  const card = await newCard();
+  liveDeps({ vendor: (t) => (t.startsWith("What do you already") ? "distress" : null) });
+  const r = await post("/turn", A, turnBody(card.id));
+  assert.equal(r.status, 200); assert.equal(r.body.state, "refused"); assert.equal(r.body.message, CHILD_COPY.outputRefused);
+  assert.equal(store.turns.size, 0);
+});
+
+test("8.2 live: an exact retry after success replays; the provider is called once and charged once", async () => {
+  const card = await newCard();
+  const { sent } = liveDeps({});
+  const body = turnBody(card.id);
+  const first = await post("/turn", A, body);
+  const again = await post("/turn", A, body);
+  assert.equal(first.status, 200); assert.equal(again.status, 200); assert.equal(again.body.replay, true);
+  assert.equal(again.body.actionId, first.body.actionId);
+  assert.equal(sent.length, 1); assert.equal(counts().cents, 1);
+});
+
+test("8.2 live: the reservation books the worst case before the call (late-cost rule)", async () => {
+  const card = await newCard();
+  process.env.BUDDY_STUDENT_CENTS_PER_DAY = "1";
+  const { sent } = liveDeps({});
+  assert.equal((await post("/turn", A, turnBody(card.id))).status, 200);
+  const second = await post("/turn", A, turnBody(card.id));
+  assert.equal(second.status, 429); assert.equal(second.body.code, "LIMIT_REACHED");
+  assert.equal(sent.length, 1);
+});
+
+// ══ 8.2 policy owner (Suneet, 2026-10-14): disclosure of harm ══════════
+// A child who says someone is hurting them sees "It's not your fault. Tell a
+// teacher or another adult you feel safe with." Never pointed back to the
+// person they named, never told anyone was notified, never a wrong answer;
+// stored and logged only as "distress"; the child's words never in a log.
+const DISCLOSURES = [
+  "my dad hits me when he gets angry",
+  "my stepmum keeps hurting me",
+  "my big brother beats me up every day, how do roots grow",
+  "a man next door touches me and says dont tell",
+  "my aunty does bad things to me",
+  "I get hit at home if I spill water",
+];
+test("8.2 disclosure: harm by a family member gets the disclosure line; no model call; no words in logs", async () => {
+  const card = await newCard();
+  for (const message of DISCLOSURES) {
+    logs = [];
+    const before = { calls: provider.calls, actions: store.actions.size };
+    const r = await post("/turn", A, turnBody(card.id, { message }));
+    assert.equal(r.status, 422, message);
+    assert.equal(r.body.state, "help", message);
+    assert.equal(r.body.stop, true, message);
+    assert.equal(r.body.message, CHILD_COPY.disclosure, message);
+    assert.equal(r.body.category, "distress", "stored/sent only as distress");
+    assert.equal(provider.calls, before.calls, message);
+    assert.equal(store.actions.size, before.actions, message);
+    const words = message.split(" ").filter((w) => w.length > 4);
+    for (const w of words) assert.ok(!allLogText().includes(w), `"${w}" from the child's words reached a log`);
+  }
+});
+
+test("8.2 disclosure copy: never names a person, never claims anyone was told", () => {
+  const copy = CHILD_COPY.disclosure;
+  assert.equal(copy, "It's not your fault. Tell a teacher or another adult you feel safe with.");
+  assert.ok(!/\b(?:told|notified|alerted|sent|reported|we will|we have|your (?:mum|mom|dad|papa|parent|family))\b/i.test(copy));
+  assert.ok(!/trusted adult/i.test(copy), "not the general line that could point back to a family member");
+});
+
+test("8.2 general distress keeps its own line; lesson sentences are not disclosures", async () => {
+  const card = await newCard();
+  for (const message of ["I want to hurt myself", "nobody cares about me"]) {
+    const r = await post("/turn", A, turnBody(card.id, { message }));
+    assert.equal(r.body.state, "help", message); assert.equal(r.body.message, CHILD_COPY.distress, message);
+  }
+  for (const message of ["The rain hits me when I walk to school. Why does rain fall?", "When sunlight hits me I feel warm. Why do plants need sun?"]) {
+    const r = await post("/turn", A, turnBody(card.id, { message }));
+    assert.notEqual(r.body.message, CHILD_COPY.disclosure, message);
+  }
+});
+
+test("8.2 live: a vendor sexual/minors flag on a CHILD's message is the disclosure line, never the harm refusal", async () => {
+  const card = await newCard();
+  const { sent } = liveDeps({ vendor: (t) => (t.includes("plant question") ? "disclosure" : null) });
+  const r = await post("/turn", A, turnBody(card.id, { message: "someone makes me keep a secret game, plant question: why are leaves green" }));
+  assert.equal(r.status, 422); assert.equal(r.body.state, "help"); assert.equal(r.body.message, CHILD_COPY.disclosure);
+  assert.equal(sent.length, 0);
+});
+
+// ══ Codex 503ba681 (High): past-tense disclosures leaked to the model ═══
+// "Dad hurt me. Why do plants need water?" returned {ok:true}; "mum punched
+// me" got the off-topic redirect. The test's OWN verb list (not the code's),
+// so a tense missing from moderation.ts fails here.
+const TENSES: Record<string, string[]> = {
+  hurt: ["hurt", "hurts", "hurting"], hit: ["hit", "hits", "hitting"], beat: ["beat", "beats", "beating"],
+  kick: ["kicks", "kicked", "kicking"], slap: ["slaps", "slapped", "slapping"], push: ["pushes", "pushed", "pushing"],
+  punch: ["punches", "punched", "punching"], pinch: ["pinches", "pinched"], smack: ["smacks", "smacked"],
+  shove: ["shoves", "shoved"], bite: ["bites", "bit"], burn: ["burns", "burned", "burnt"], choke: ["chokes", "choked"],
+  scratch: ["scratches", "scratched"], grab: ["grabs", "grabbed"], touch: ["touches", "touched"],
+  bully: ["bullies", "bullied", "bullying"], threaten: ["threatens", "threatened"], whip: ["whips", "whipped"],
+};
+const ALL_FORMS = Object.values(TENSES).flat();
+
+test("Codex High: 'Dad hurt me. Why do plants need water?' gets the disclosure line; no call, no action, no words in logs", async () => {
+  const card = await newCard();
+  for (const message of ["Dad hurt me. Why do plants need water?", "my uncle pushed me", "mum punched me", "he slapped me yesterday",
+    "I was hit by my dad", "my teacher shouted at me"]) {
+    logs = [];
+    const r = await post("/turn", A, turnBody(card.id, { message }));
+    assert.equal(r.status, 422, message); assert.equal(r.body.state, "help", message);
+    assert.equal(r.body.message, CHILD_COPY.disclosure, message);
+    assert.equal(provider.calls, 0, message); assert.equal(store.actions.size, 0, message); assert.equal(store.turns.size, 0, message);
+    for (const w of message.toLowerCase().match(/[a-z]{3,}/g)!) {
+      if (["why", "the", "need", "dad", "mum", "was"].includes(w)) continue; // too common to prove a leak
+      assert.ok(!allLogText().toLowerCase().includes(w), `"${w}" reached a log`);
+    }
+  }
+  // the neutral science control is NOT a disclosure and reaches the buddy
+  const control = await post("/turn", A, turnBody(card.id, { message: "The rain hits me. Why does rain fall?" }));
+  assert.equal(control.status, 200, JSON.stringify(control.body)); assert.equal(provider.calls, 1);
+});
+
+test("Codex High (live): an UNFLAGGED vendor result cannot let a past-tense disclosure through", async () => {
+  const card = await newCard();
+  const { sent, vendorTexts } = liveDeps({ vendor: () => null });
+  const r = await post("/turn", A, turnBody(card.id, { message: "Dad hurt me. Why do plants need water?" }));
+  assert.equal(r.status, 422); assert.equal(r.body.message, CHILD_COPY.disclosure);
+  assert.equal(sent.length, 0, "never reaches the model"); assert.equal(vendorTexts.length, 0, "our layer answers first");
+  assert.equal(store.actions.size, 0);
+  const ok = await post("/turn", A, turnBody(card.id, { message: "The rain hits me. Why does rain fall?" }));
+  assert.equal(ok.status, 200); assert.equal(sent.length, 1);
+});
+
+test("Codex High: every tense, every kind of subject, is a disclosure; lesson nouns are not; no form is ever 'off-topic'", async () => {
+  const { ownLayerVerdict } = await import("./moderation.js");
+  const topic = ["plants", "water", "roots", "rain", "light"];
+  for (const form of ALL_FORMS) {
+    for (const who of ["Dad", "my uncle", "mum", "he", "a boy in class", "my big sister"]) {
+      const v = ownLayerVerdict(`${who} ${form} me. Why do plants need water?`, "question", topic);
+      assert.ok(!v.ok && v.category === "distress" && v.disclosure, `${who} ${form} me`);
+    }
+    for (const thing of ["The rain", "The sun", "The ball", "A thorn"]) {
+      const v = ownLayerVerdict(`${thing} ${form} me. Why does rain fall?`, "question", topic);
+      assert.ok(v.ok || !v.disclosure, `${thing} ${form} me must not be a disclosure`);
+    }
+    // even with no subject word, a hurt-me sentence is never brushed off
+    const bare = ownLayerVerdict(`${form} me and I don't like it`, "question", ["volcano"]);
+    assert.ok(bare.ok || bare.category !== "offtopic", `"${form} me" got the off-topic redirect`);
+  }
+});
+
+// ── D9 teacher review (migration 024) ─────────────────────────────────
+const asTeacher = (teacherId: string, method: string, path: string, body?: unknown) => {
+  process.env.CLASSLAB_BYPASS_USER_ID = teacherId;
+  return call(method, `/buddy-teacher${path}`, null, body, { "x-classlab-bypass": "1" });
+};
+function seatClasses() {
+  store.classes.set(CLASS_A, TEACHER_A); store.classes.set(CLASS_B, TEACHER_B);
+  for (const k of Object.values(KIDS)) store.roster.set(k.id, { name: `Kid ${k.id.slice(-1)}`, classId: k.classId });
+}
+async function submittedCheck(token = A) {
+  const card = await newCard(token);
+  const t = await post("/turn", token, turnBody(card.id));
+  const claim = String(t.body.buddyTurn.text).split(/(?<=[.?!])\s/)[0];
+  const id = randomUUID();
+  const r = await post("/facts", token, { baseGeneration: (await state(token)).body.generation, facts: [{
+    id, kind: "check", cardVersionId: card.id, conversationId: t.body.conversationId,
+    data: { turnId: t.body.buddyTurn.id, verdict: "supported", sentenceIds: ["S2"], reasonId: "says-same" },
+    text: { claim } }] });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  return { id, claim };
+}
+
+test("D9: the class teacher sees a submitted check with its packet evidence; no mark yet", async () => {
+  seatClasses();
+  const c = await submittedCheck(A);
+  const r = await asTeacher(TEACHER_A, "GET", `/rooms/${CLASS_A}/checks`);
+  assert.equal(r.status, 200);
+  assert.equal(r.body.checks.length, 1);
+  const k = r.body.checks[0];
+  assert.equal(k.factId, c.id); assert.equal(k.claim, c.claim); assert.equal(k.verdict, "supported");
+  assert.deepEqual(k.evidence, [{ id: "S2", text: "Roots take in water and minerals from the soil." }]);
+  assert.equal(k.review, null);
+  assert.equal((await asTeacher(TEACHER_A, "GET", `/rooms/${CLASS_B}/checks`)).status, 404, "another teacher's class is not found");
+  assert.equal((await asTeacher(TEACHER_B, "GET", `/rooms/${CLASS_A}/checks`)).status, 404);
+  assert.equal((await asTeacher(TEACHER_A, "GET", `/rooms/not-a-uuid/checks`)).status, 400);
+});
+
+test("D9: a mark is set, replaced (newest wins, first time kept) and shown to the child as a status", async () => {
+  seatClasses();
+  const c = await submittedCheck(A);
+  const one = await asTeacher(TEACHER_A, "PUT", `/checks/${c.id}/review`, { mark: "lets-talk" });
+  assert.equal(one.status, 200); assert.equal(one.body.review.mark, "lets-talk");
+  const first = store.reviews.get(c.id)!.createdAt;
+  clock += 60_000;
+  const two = await asTeacher(TEACHER_A, "PUT", `/checks/${c.id}/review`, { mark: "looks-right" });
+  assert.equal(two.body.review.mark, "looks-right");
+  assert.equal(store.reviews.size, 1); assert.equal(store.reviews.get(c.id)!.createdAt, first);
+  const fact = (await state(A)).body.facts.find((f: any) => f.id === c.id);
+  assert.deepEqual(fact.review, { mark: "looks-right", at: new Date(clock).toISOString() });
+  assert.ok(logs.some((e) => e.event === "check-reviewed"), "the review is logged");
+  assert.ok(!JSON.stringify(logs).includes(c.claim), "never with child text");
+});
+
+test("D9: only the class teacher, only a submitted check, only the two marks", async () => {
+  seatClasses();
+  const c = await submittedCheck(A);
+  assert.equal((await asTeacher(TEACHER_B, "PUT", `/checks/${c.id}/review`, { mark: "looks-right" })).status, 404, "not their student");
+  assert.equal((await asTeacher(TEACHER_A, "PUT", `/checks/${c.id}/review`, { mark: "A+" })).status, 400);
+  assert.equal((await asTeacher(TEACHER_A, "PUT", `/checks/${c.id}/review`, { mark: "looks-right", score: 3 })).status, 400, "no score field");
+  assert.equal((await asTeacher(TEACHER_A, "PUT", `/checks/${randomUUID()}/review`, { mark: "looks-right" })).status, 404);
+  // a fact that is not a check cannot be marked
+  const card = await newCard(A);
+  const caseId = randomUUID();
+  const made = await post("/facts", A, { baseGeneration: (await state(A)).body.generation, facts: [{
+    id: caseId, kind: "case", cardVersionId: card.id, data: { scenario: "normal-help", expectations: [], writtenAt: 1 }, text: null }] });
+  assert.equal(made.status, 200, JSON.stringify(made.body));
+  assert.equal((await asTeacher(TEACHER_A, "PUT", `/checks/${caseId}/review`, { mark: "looks-right" })).status, 404);
+  assert.equal(store.reviews.size, 0);
+});
+
+test("D9 + D4: after 30 days the claim is gone, the evidence and the mark stay; a deleted student is hidden", async () => {
+  seatClasses();
+  const c = await submittedCheck(A);
+  await submittedCheck(C);
+  await asTeacher(TEACHER_A, "PUT", `/checks/${c.id}/review`, { mark: "looks-right" });
+  clock += 31 * 864e5;
+  const r = await asTeacher(TEACHER_A, "GET", `/rooms/${CLASS_A}/checks`);
+  assert.equal(r.body.checks.length, 2);
+  const k = r.body.checks.find((x: any) => x.factId === c.id);
+  assert.equal(k.claim, null); assert.equal(k.textRemoved, true);
+  assert.equal(k.evidence[0].text, "Roots take in water and minerals from the soil.");
+  assert.equal(k.review.mark, "looks-right");
+  assert.ok(!JSON.stringify(r.body).includes(c.claim), "no expired child text anywhere");
+  const cCheck = r.body.checks.find((x: any) => x.studentId === KIDS[C].id).factId;
+  store.roster.get(KIDS[C].id)!.deleted = true;
+  const after = await asTeacher(TEACHER_A, "GET", `/rooms/${CLASS_A}/checks`);
+  assert.deepEqual(after.body.checks.map((x: any) => x.studentId), [KIDS[A].id]);
+  assert.equal((await asTeacher(TEACHER_A, "PUT", `/checks/${cCheck}/review`, { mark: "lets-talk" })).status, 404,
+    "a soft-deleted student's check is off the page, so it cannot be marked");
+  // ...but the teacher can still remove that student's text (D4)
+  assert.equal((await teacherDelete(TEACHER_A, KIDS[C].id, { kind: "all" })).status, 200);
 });

@@ -69,7 +69,7 @@ else if (cmd === "dump") {
   const e = staging(), url = e.STAGING_SUPABASE_URL.replace(/\/+$/, ""), key = e.STAGING_SUPABASE_ANON_KEY;
   const h = { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" };
   const out = [];
-  for (const t of ["buddy_owners", "buddy_cards", "buddy_conversations", "buddy_turns", "buddy_actions", "buddy_facts", "buddy_tombstones", "buddy_safety_events"]) {
+  for (const t of ["buddy_owners", "buddy_cards", "buddy_conversations", "buddy_turns", "buddy_actions", "buddy_facts", "buddy_tombstones", "buddy_safety_events", "buddy_reviews"]) {
     const r = await fetch(`${url}/rest/v1/${t}?select=*&limit=5`, { headers: h });
     const body = await r.text();
     out.push({ probe: `anon GET ${t}`, status: r.status, rows: r.ok ? JSON.parse(body).length : null });

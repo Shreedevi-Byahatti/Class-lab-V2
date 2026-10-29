@@ -5,13 +5,20 @@
 import { SIM_MODEL, simCostCents } from "./config.js";
 import type { BuiltPrompt } from "./template.js";
 import type { Packet } from "./content.js";
+// the simulation practice machine is Buddy lesson content (practiceMachine.ts)
+import { simulatedReply } from "./practiceMachine.js";
+export { cardWordingOf, simulatedReply } from "./practiceMachine.js";
+
+/** Real usage, when the provider reported it. Booked even on a failure that
+ *  still consumed tokens (an `incomplete` reply), so no spend goes unlogged. */
+export type Usage = { inputTokens: number; outputTokens: number; reasoningTokens: number; costMicroUsd: number };
 
 export type ProviderResult =
-  | { kind: "ok"; text: string; costCents: number; model: string }
-  | { kind: "refusal" }
-  | { kind: "rate_limited" }
-  | { kind: "error" }
-  | { kind: "malformed" };
+  | { kind: "ok"; text: string; costCents: number; model: string; usage?: Usage }
+  | { kind: "refusal"; usage?: Usage }
+  | { kind: "rate_limited"; spendLimit?: boolean; usage?: Usage }
+  | { kind: "error"; usage?: Usage }
+  | { kind: "malformed"; usage?: Usage };
 
 export type ProviderRequest = {
   prompt: BuiltPrompt;
@@ -68,18 +75,3 @@ export class FakeProvider implements BuddyProvider {
     }
   }
 }
-
-/** A deterministic development reply. It is honest about the notes and never
- *  pretends to be a real model: the route badges it `simulation`. */
-export function simulatedReply(req: ProviderRequest): string {
-  const chosen = new Set(req.sentenceIds);
-  const notes = req.packet.sentences.filter((s) => chosen.size === 0 || chosen.has(s.id));
-  const words = new Set((req.question.toLowerCase().match(/[a-z]{4,}/g) ?? []).filter((w) => !STOP.has(w)));
-  const hit = notes.find((s) => (s.text.toLowerCase().match(/[a-z]{4,}/g) ?? []).some((w) => words.has(w)));
-  if (!hit) return "Our notes don't say. You could ask your teacher.";
-  if (req.jobTemplate === "answer-now") return hit.text;
-  if (req.jobTemplate === "hint-ladder") return `Here is a hint: look at the part about ${hit.tags[0]}. What do you notice?`;
-  return `Let's think together. What do you already know about the ${hit.tags[0]}?`;
-}
-
-const STOP = new Set(["what", "does", "with", "that", "this", "they", "from", "have", "about", "your", "tell", "just", "help", "learn", "please", "would", "could", "there", "their", "when", "where", "which", "plants", "plant", "some", "many"]);
