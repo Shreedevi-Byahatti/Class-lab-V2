@@ -115,12 +115,23 @@ export function freezeMazeRun(
       // empty save is not the program that solved it (a stray save from a
       // step change or reload): unknown, shown as "Solved", never "0 blocks".
       const c = countBlocks(programs[t.id]);
-      const n = c && c.blocks > 0 ? c : null;
+      let n = c && c.blocks > 0 ? c : null;
       const maze = kind === "maze-run";
+      let replay = maze && n ? replayOn(t.stageConfig, programs[t.id]) : null;
+      // The saved program can be a later canvas, not the one that solved the
+      // level (QA3-01: solved with one Up, re-run with two). When the replay
+      // shows it does NOT reach the goal, it isn't the solving program: show
+      // the level as "Solved" with the board still, never its counts or path.
+      // Drawing levels (Tiny) have no goal to reach, so they keep theirs.
+      const sc = (t.stageConfig ?? {}) as { drawFree?: unknown; drawTarget?: unknown };
+      if (replay && !replay.reached && !sc.drawFree && !sc.drawTarget) {
+        n = null;
+        replay = null;
+      }
       return {
         taskId: t.id, title: stripPictographs(t.title ?? t.id), blocks: n?.blocks ?? null, loops: n?.loops ?? null, decisions: n?.decisions ?? null,
         board: maze ? boardOf(t.stageConfig) : null,
-        replay: maze && n ? replayOn(t.stageConfig, programs[t.id]) : null,
+        replay,
       };
     });
   return { ...base(lesson, marker, completed, now, conceptTitle), kind, levels };

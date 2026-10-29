@@ -364,3 +364,28 @@ either way: no network, no leaving the frame, nothing kept. The browser test pro
 untapped tampered app never runs, and that a tapped one is stopped. The endless-loop
 residual stays on tap only.
 
+
+### P-29 · Decided · Home leads with the lesson the teacher just opened (QA3-05)
+Suneet, 2026-10-29, relayed by layout (SYNC `670bbdec`). When the teacher opens a new
+lesson, the child's home leads with it. A lesson already in progress stays reachable,
+but it is not the main action. Owner: layout (StudentHomePage, studentHome.ts).
+
+### P-30 · Decided · Every paid child sees Portfolio, with a real empty state (QA3-07; reverses D14)
+Suneet, 2026-10-29. Layout shows the nav item to every paid child, always. Portfolio
+owns the empty state on `/portfolio` (built, `MyPortfolioPage` `WallIntro`). It says:
+- what the wall holds;
+- the three steps: finish, the teacher checks, a grown-up says yes;
+- which project will be the first piece: its title, and the module it ends, or the
+  lesson to finish;
+- that the teacher opens it.
+
+It reads well with no pieces at all, and with only locked capstones.
+
+### P-31 · Decided · `/rooms` stays as it is (QA3-11)
+Suneet, 2026-10-29. It still opens on the Demo Room tab. No change.
+
+### P-32 · Decided · Mock art for Build an AI Agent (QA2-04, QA3-02)
+Suneet, 2026-10-29. Layout adds a cover and ten lesson pictures, clearly marked as mock
+("mock art"), wired through the lessons' `thumbnail` and the manifest `art`. They are
+listed in the limitations, and PROD-DELTA marks them revert-or-replace before any
+production PR.

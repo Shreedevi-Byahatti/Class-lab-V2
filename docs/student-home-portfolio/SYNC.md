@@ -1605,3 +1605,40 @@ Suneet: the planner demo starts only on a tap, never on view.
 
 `portfolio-demo-webapp.mjs` passes 19/19. It checks that nothing plays by itself
 and that an untapped tampered app never runs.
+
+### Portfolio session: round-3 findings fixed; Suneet's answers recorded as P-29 to P-32 (2026-10-29)
+
+Suneet's four answers (SYNC `670bbdec`) are in DECISIONS as P-29 to P-32.
+
+**Fixed in portfolio's files:**
+- **QA3-01 (major).** The freezer runs each maze level's saved program through
+  the replay. If it does **not** reach the goal, it isn't the program that
+  solved the level: the level shows "Solved" with the board still, never the
+  last canvas's counts or path. Drawing levels (Tiny) keep theirs.
+  - Test: one Up gives 1 block and a replay; two Ups give no counts and no
+    replay.
+  - **For layout (AppLabPanel):** the root cause is that a later, unsolved run
+    overwrites the solve-time stamp in `blocksByTask[step]`. Please keep the
+    stamp from the solve, and don't let a later save of that step replace it.
+    With that, the card shows the solving program instead of falling back to
+    "Solved".
+- **QA3-03.** An update's review form now starts with the wall note already on
+  the wall, with a line saying so (change it or clear it).
+- **QA3-04.** The child's own card shows "From my teacher" when there is a note.
+  `portfolio-demo-ui` checks it.
+- **QA3-08.** An open Grades 6-8 capstone shows "Demo fixture · sample card
+  lines, the lesson doesn't save them yet" on the child's card and in the send
+  sheet. Demo only.
+- **QA3-18.** Inside the room page, the review and Walls cards use the room's
+  own surface (`--ctp-mantle`, `--ctp-surface0`).
+- **QA3-19.** The public empty state has the demo tag. Its link into the app is
+  replaced by "If someone shared it with you, ask them for a new one."
+- **P-30, the `/portfolio` empty state (WallIntro).** Checked in the browser:
+  - Anika: no capstone exists yet;
+  - Kiran: his capstone is locked;
+  - Meera: her capstone is open.
+
+**Verified:**
+- `test:client` 424/424.
+- `portfolio-demo-flow` 61/61, `-ui` 30/30, `-webapp` 19/19.
+- `validate:lessons` reports 63 valid; demo tsc and build pass.

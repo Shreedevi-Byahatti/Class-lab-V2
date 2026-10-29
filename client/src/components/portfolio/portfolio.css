@@ -281,3 +281,9 @@
 /* The planner's still invites a tap: its Play demo button breathes. */
 .pf-play-demo { border-color: var(--pink); color: var(--text-strong); animation: pf-invite 2.2s ease-in-out infinite; }
 @keyframes pf-invite { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--pink) 45%, transparent); } 50% { box-shadow: 0 0 0 6px transparent; } }
+/* The child's wall before anything is on it */
+.pf-intro-steps { margin: 0; padding-left: 22px; list-style: decimal; display: grid; gap: 6px; color: var(--text-body); font-size: var(--fs-body); }
+.pf-intro-steps li::marker { color: var(--pink); font-weight: 800; }
+/* Inside the room page: the room's own card surface, not the studio glass
+ * (QA3-18), so the review and Walls cards match the room's cards. */
+.sd-root.pf-embed .pf-card { background: var(--ctp-mantle); border-color: var(--ctp-surface0); box-shadow: none; }

@@ -16,6 +16,8 @@ import { childFrozenImage, getMyPortfolio, previewPiece, sendPiece, setMyWall, s
 import { getStudentInfo } from "@/lib/studentSession";
 import { rollWallNames } from "@/lib/portfolio/wordlists";
 import { pieceOf } from "@/lib/portfolio/pieceData";
+import { getLesson, getModule } from "@/lib/catalog";
+import { portfolioEnabled } from "@/lib/portfolio/enabled";
 import type { MyPiece, MyPortfolio } from "@/lib/portfolio/types";
 import { useStore } from "@/store";
 
@@ -166,8 +168,8 @@ export function MyPortfolioPage() {
           </section>
         )}
 
-        {cards.length === 0 && (
-          <p className="pf-banner">Your wall is waiting. When your teacher opens a project lesson, it shows up here.</p>
+        {!data.pieces.some((p) => p.live || p.pending) && (
+          <WallIntro pieces={data.pieces} paid={getStudentInfo()?.type === "paid"} />
         )}
 
         {cards.map(({ p, s }, i) => {
@@ -187,9 +189,18 @@ export function MyPortfolioPage() {
                   <strong>{p.hidden ? "Hidden from your wall now:" : "On your wall now:"}</strong> {p.live.caption}
                 </p>
               )}
+              {/* DEMO FIXTURE: the Grades 6-8 capstones don't save their card yet
+                  (CT-4), so pnpm demo seeds a sample one (QA3-08). */}
+              {portfolioEnabled() && p.open && p.role === "capstone" && <span className="pf-demo-tag">Demo fixture · sample card lines, the lesson doesn't save them yet</span>}
               {shown && (
                 <>
                   <p className="pf-caption">{shown.caption}</p>
+                  {shown.wallNote && (
+                    <div className="pf-teacher">
+                      <div className="pf-teacher-k">From my teacher</div>
+                      <p className="pf-teacher-v">{shown.wallNote}</p>
+                    </div>
+                  )}
                   <PieceView piece={shown.frozen} audience="child" showHeader={false} loadImage={childFrozenImage} />
                 </>
               )}
@@ -236,5 +247,37 @@ export function MyPortfolioPage() {
         />
       )}
     </div>
+  );
+}
+
+/** Before anything is on the wall or waiting: what the wall is, how a piece
+ *  gets there, and which project will be the first one (P-30: every paid child
+ *  sees Portfolio, so this must read well with nothing ready yet). */
+function WallIntro({ pieces, paid }: { pieces: MyPiece[]; paid: boolean }) {
+  const first = pieces.find((p) => p.open && !p.notReady) ?? pieces.find((p) => p.open) ?? pieces[0];
+  const lessonTitle = first ? getLesson(first.projectId)?.title?.replace(/[\p{Extended_Pictographic}\u200D\uFE0F]/gu, "").trim() : null;
+  const moduleTitle = first?.moduleId ? getModule(first.moduleId)?.title ?? null : null;
+  let firstLine: string;
+  if (!first) {
+    firstLine = paid
+      ? "Your module's final project shows up here once it is ready. Your teacher opens it when your class gets there."
+      : "When you finish your project, it shows up here.";
+  } else if (!first.open) {
+    firstLine = `Your first piece will be ${first.title}${moduleTitle ? `, the final project of ${moduleTitle}` : ""}. Your teacher opens it when your class gets there.`;
+  } else if (first.notReady) {
+    firstLine = `Your first piece will be ${first.title}${lessonTitle ? `, from ${lessonTitle}` : ""}. Finish that lesson, then send it.`;
+  } else {
+    firstLine = `${first.title} is ready. Send it to your teacher below.`;
+  }
+  return (
+    <section className="pf-card pf-intro" aria-label="How your wall works">
+      <h2 className="pf-piece-title">Your wall shows off what you build</h2>
+      <ol className="pf-intro-steps">
+        <li><strong>You finish a project</strong> and send it to your teacher.</li>
+        <li><strong>Your teacher checks it.</strong> They can say yes or send you a note.</li>
+        <li><strong>A grown-up at home says yes</strong>, and it goes on your wall under your wall name.</li>
+      </ol>
+      <p className="pf-state-detail">{firstLine}</p>
+    </section>
   );
 }

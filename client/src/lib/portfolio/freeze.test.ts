@@ -48,15 +48,17 @@ test("countBlocks counts placed blocks, loops and decisions, not hats or numbers
 
 test("Robo: solved levels only, counts only where a program was saved, never estimated", () => {
   const all = robo.tasks.map((t: { id: string }) => t.id);
-  const p = freezeMazeRun(robo, robo.portfolio, all, { "big-party": program }, NOW, title);
+  // The lesson's own solution for the last level: a program that really solves it.
+  const solution = robo.tasks.find((t: { id: string }) => t.id === "big-party").solutionBlocks;
+  const p = freezeMazeRun(robo, robo.portfolio, all, { "big-party": solution }, NOW, title);
   assert.ok(!("refused" in p), JSON.stringify(p));
   if ("refused" in p) return;
   assert.equal(p.kind, "maze-run");
   assert.equal(p.levels.length, 10); // the 10 maze steps; workshop and wrap are not levels
   const { board, replay, ...counts } = p.levels.at(-1)!;
-  assert.deepEqual(counts, { taskId: "big-party", title: "The Big Party!", blocks: 5, loops: 1, decisions: 1 });
+  assert.deepEqual(counts, { taskId: "big-party", title: "The Big Party!", ...countBlocks(solution)! });
   assert.ok(board && board.cols > 0, "the level's real board is frozen with it");
-  assert.ok(replay === null || replay.steps.length > 0, "a replay is the program run on the board, or none");
+  assert.ok(replay?.reached, "the solving program's replay reaches the goal");
   assert.equal(p.levels[0].replay, null, "no saved program, no replay");
   assert.equal(p.levels[0].blocks, null);
   assert.deepEqual(p.steps, { done: 12, total: 12 });
