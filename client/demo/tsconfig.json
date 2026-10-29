@@ -1,0 +1,16 @@
+{
+  "//": "LOCAL DEMO ONLY. Typechecks the Node-side fake server and the demo Vite config: `pnpm -F @class-lab/client exec tsc -p demo/tsconfig.json`. Node types come from the api package (client has no @types/node of its own).",
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "noEmit": true,
+    "typeRoots": ["../../api/node_modules/@types"],
+    "types": ["node"]
+  },
+  "include": ["server/**/*.ts", "../vite.demo.config.ts"]
+}
