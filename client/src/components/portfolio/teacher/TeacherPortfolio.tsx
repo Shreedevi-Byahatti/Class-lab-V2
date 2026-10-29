@@ -7,8 +7,12 @@
 // then reachable through the dev preview entry and the route layout adds.
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import "@/styles/studio-tokens.css";
+import "@/styles/studio-kit.css";
 import "../portfolio.css";
 import { PieceView } from "../PieceView";
+import { WallView } from "../WallView";
+import { projectSheetForPublic } from "@/lib/portfolio/freeze";
 import {
   getRoomQueue, getRoomWalls, makeParentLink, newPublicLink, parentLinkUrl, resolveReport, reviewVersion, PortfolioApiError,
 } from "@/lib/portfolioApi";
@@ -36,8 +40,10 @@ export function TeacherPortfolio({ roomId, initialTab = "check" }: { roomId: str
   if (failed) return <p className="pf-banner" role="alert">The portfolio didn't load. <button className="pf-toggle" onClick={load}>Try again</button></p>;
   if (!queue || !walls) return <p className="pf-piece-sub">Loading…</p>;
 
+  // Its own .sd-root scope (embedded: no page height, scroll or ground), so the
+  // role tokens resolve inside the room page, which is not a studio page.
   return (
-    <div className="pf-page">
+    <div className="sd-root pf-embed pf-page">
       <div role="tablist" aria-label="Portfolio" className="pf-tabs">
         <button role="tab" aria-selected={tab === "check"} className="pf-tab" onClick={() => setTab("check")}>
           Work to check{queue.length ? ` · ${queue.length}` : ""}
@@ -66,10 +72,11 @@ function WorkToCheck({ roomId, queue, roster, onDone }: { roomId: string; queue:
   const [confirmNames, setConfirmNames] = useState<string[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [asPublic, setAsPublic] = useState(false);
 
   // Every card starts clean (S3: the tick resets per piece).
   useEffect(() => {
-    setTick(false); setWallNote(""); setReturnNote(""); setHidden([]); setConfirmNames(null); setError(null);
+    setTick(false); setWallNote(""); setReturnNote(""); setHidden([]); setConfirmNames(null); setError(null); setAsPublic(false);
   }, [item?.version.id]);
 
   const classmates = useMemo(() => roster.filter((n) => n !== item?.studentName), [roster, item]);
@@ -118,6 +125,23 @@ function WorkToCheck({ roomId, queue, roster, onDone }: { roomId: string; queue:
       {flagged.length > 0 && <p className="pf-banner" role="alert">This mentions a classmate's name: {flagged.join(", ")}.</p>}
       <PieceView piece={v.frozen} audience="teacher" hiddenFields={hidden}
         onToggleHide={(l) => setHidden((h) => (h.includes(l) ? h.filter((x) => x !== l) : [...h, l]))} />
+      <div>
+        <button type="button" className="pf-toggle" aria-expanded={asPublic} onClick={() => setAsPublic((x) => !x)}>
+          {asPublic ? "Hide the public view" : "See it as the public will"}
+        </button>
+      </div>
+      {asPublic && (
+        // Exactly the public card: the same projection the server applies,
+        // with the lines left off right now and the note as typed.
+        <div className="pf-public-preview">
+          <WallView mode="preview" banner="Preview: this is what anyone with the link will see once the parent says yes."
+            wall={{ wallName: item.wallName ?? "Their wall name", avatarId: null, theme: null, pieces: [{
+              projectId: v.projectId, title: v.frozen.title, lessonTitle: v.frozen.lessonTitle, kind: v.frozen.kind,
+              caption: v.caption, madeIn: v.frozen.frozenAt.slice(0, 7), wallNote: wallNote.trim() || null,
+              frozen: v.frozen.kind === "sheet" ? projectSheetForPublic(v.frozen, hidden) : v.frozen,
+            }] }} />
+        </div>
+      )}
 
       <label className="pf-check">
         <input type="checkbox" checked={tick} onChange={(e) => setTick(e.target.checked)} />

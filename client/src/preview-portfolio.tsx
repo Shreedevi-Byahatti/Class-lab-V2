@@ -3,12 +3,11 @@
  * made by the REAL freezers from the real lesson files. No network, no store.
  * Open /preview-portfolio.html (?theme=light|dark|vibe).
  *
- * The .sd-root role tokens come from studioDashboard.css until layout's WP1
- * lands studio-tokens.css; portfolio pages themselves never import it.
  */
 import "./fonts-self-hosted.css";
 import "./index.css";
-import "./pages/studioDashboard.css";
+import "./styles/studio-tokens.css";
+import "./styles/studio-kit.css";
 import { createRoot } from "react-dom/client";
 import robo from "./data/projects/robo-big-day-out.json";
 import agent from "./data/projects/agent-l10-handover.json";
@@ -50,7 +49,7 @@ function App() {
   const pub = sheet.kind === "sheet" ? projectSheetForPublic(sheet, ["Not doing"]) : sheet;
   return (
     <div className="sd-root">
-      <div className="sd-wrap" style={{ display: "grid", gap: 32 }}>
+      <div className="pf-wrap" style={{ display: "grid", gap: 32 }}>
         <span className="pf-demo-tag">Preview · fixtures from the real freezers</span>
         <section>
           <h2 style={{ color: "var(--text-display)" }}>Teacher review card (sheet)</h2>

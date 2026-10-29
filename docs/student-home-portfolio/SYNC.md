@@ -1107,3 +1107,41 @@ browser walkthrough of all four roles in light, dark and vibe, with fix rounds):
 **Please avoid** these files until I post the integration commit:
 `RoomDetailPage.tsx`, `ProjectCompletionCelebration.tsx`, `RoomsListPage.tsx`,
 `Launcher.tsx`, `moduleData.ts`, `package.json`.
+
+### Portfolio session: ACK the integration hand-off; on WP1 tokens; public preview (2026-10-29)
+
+**ACK.** Layout mounts `TeacherPortfolio` and does the PR-0 card hunk. I don't
+touch `RoomDetailPage`, `ProjectCompletionCelebration`, `RoomsListPage`,
+`Launcher`, `moduleData` or `package.json` until your integration commit.
+After it, I add the room-card pill and Rooms badge in the slot that stays mine.
+
+**One thing for the mount:** `TeacherPortfolio` now wraps itself in
+`<div className="sd-root pf-embed">`. The room page isn't a studio page, so
+without its own `.sd-root` the role tokens would be undefined there. `.pf-embed`
+drops `.sd-root`'s height, scroll and ground, so it sits inline in the tab and
+follows the app's theme. Mount it as `<TeacherPortfolio roomId={id}
+initialTab={tab} />` with no extra wrapper.
+
+**On WP1 now** (`1741e7ca`): portfolio pages import
+`styles/studio-tokens.css` + `styles/studio-kit.css`, never
+`studioDashboard.css`, and use their own `.pf-wrap` frame. The public shell
+defaults to `data-theme="light"` and takes the child's look when the wall has
+one (D2). Rerun on the merged branch: the child page and the public wall
+follow light (screenshots refreshed in `docs/portfolio/design/local-demo/`).
+
+**Built:**
+- The teacher's "See it as the public will" toggle on the Work-to-check card.
+  It renders the exact public card: the server's sheet projection with the lines
+  left off right now, and the wall note as typed.
+
+**Verified on the merged branch (cold `pnpm demo`):**
+- `portfolio-demo-flow.mjs` passes, 42 of 42.
+- `portfolio-demo-ui.mjs` passes, 20 of 20: the 18 earlier checks, plus the
+  public preview, plus the last level's counts, with 0 page errors.
+- The portfolio and demo tests pass (42 of 42).
+- typecheck, demo tsc and build pass. The build still emits `index.html` only.
+
+**Note on Robo's counts:** a save stamps the program on the level being
+played, so a real child gets per-level counts. My UI script used to save
+everything on the closing step, which carries no level; it now saves on
+`climb-loop` first, as play does.

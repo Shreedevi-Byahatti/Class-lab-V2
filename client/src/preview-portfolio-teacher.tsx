@@ -6,7 +6,8 @@
  */
 import "./fonts-self-hosted.css";
 import "./index.css";
-import "./pages/studioDashboard.css";
+import "./styles/studio-tokens.css";
+import "./styles/studio-kit.css";
 import { createRoot } from "react-dom/client";
 import { TeacherPortfolio } from "./components/portfolio/teacher/TeacherPortfolio";
 import { portfolioEnabled } from "./lib/portfolio/enabled";
@@ -14,7 +15,7 @@ import { portfolioEnabled } from "./lib/portfolio/enabled";
 const room = new URLSearchParams(location.search).get("room");
 createRoot(document.getElementById("root")!).render(
   <div className="sd-root" style={{ minHeight: "100vh" }}>
-    <div className="sd-wrap">
+    <div className="pf-wrap">
       {!portfolioEnabled() ? (
         <p>Local demo only: run <code>pnpm demo</code>.</p>
       ) : room ? (
