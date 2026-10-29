@@ -1,0 +1,276 @@
+# Portfolio: decision log
+
+Every decision about the portfolio and the learner record, newest last. Each entry says
+who decided, what, why, and what it rules out. The plan that builds on these is
+[`PLAN.md`](PLAN.md). Claims about today's code cite `file:line` on prod `3adc1b8`.
+
+Format: **Decided** (closed, build on it) · **Open** (do not build) · **Objection**
+(a recorded disagreement that the owner has not yet ruled on).
+
+---
+
+## 2026-10-22, discussion 1 (Suneet + Claude)
+
+### Starting point
+- Suneet: the current portfolio "publishes every single project". Checked: it does not
+  publish anything. `/portfolio` lists every project opened, merged from server and local
+  state, with no share, download or print (`client/src/pages/PortfolioPage.tsx:9-20`,
+  `BACKLOG.md` "Portfolio page"). It also shows dollars spent, which is a teacher-account
+  number, not something for a child (`PortfolioPage.tsx:92`).
+- The real problem: it is a list of everything opened, not a showcase of chosen work.
+
+### P-1 · Decided · Submit, review, publish
+A child submits a finished build to the teacher. The teacher reviews it and either
+approves or sends it back. Only approved work appears publicly. (Suneet)
+
+### P-2 · Decided · The public page is a showcase, shaped like a profile
+An open link to one page, a "wall" of the child's approved projects, laid out like a
+personal profile page. (Suneet)
+- Copy from profile pages: a header, pinned pieces, a wall, a page per piece.
+- Leave out: activity or streak graphs, likes, followers, comments, search, a directory
+  of profiles. Reason: social comparison and streak pressure on 6–8-year-olds. (Claude,
+  not yet objected to.)
+
+### P-3 · Decided · No real full name in the URL
+Suneet's example `classlab/portfolio/suneetjagdev` used a full name. Claude objected:
+a public page tied to a child's full name can be found and scraped and stays linked to
+them. `BACKLOG.md` already lists "no real names" as a must for this feature. Direction
+agreed in discussion: a handle, no surname, `noindex`, takedown at any time.
+- **Note:** the existing profile handle is **seeded from the roster name**
+  (`client/src/store.ts:732-733`), so it is often the child's real name. It cannot be
+  reused as the public handle as-is.
+
+### P-4 · Decided · Progress storage stays as it is
+Claude's review of progress handling: one blob per (student, lesson), saved whole on
+every change (`client/src/store.ts:2447-2458`, `api/_routes/play.routes.ts:266`), merged on
+load by rules copied three times (`store.ts:1898`, `:1948`, `:2110`). Verdict: harder to
+work on than it should be, but no rewrite. Suneet: current work is sufficient for today.
+
+### P-5 · Decided · A portfolio entry is a frozen copy
+The live lesson keeps changing after submission, so a submission copies exactly what the
+teacher reviewed. The live progress system is not read by the public page. (Claude,
+accepted into the plan.)
+
+### P-6 · Decided · Reset becomes a new attempt, limited per lesson
+Suneet. The old attempt is kept, not erased; completion means "finished at least once".
+- **Correction recorded:** students cannot reset today; reset is hidden for student
+  sessions because it would re-grant usage budgets
+  (`client/src/components/settings/SettingsModal.tsx:260-263`). The new attempt therefore
+  must not restore AI spend, credits, per-task attempt counts or concepts earned.
+- Open: how many attempts, and whether a teacher can grant more (PLAN Q3).
+
+### P-7 · Decided (deferred) · Teacher dashboard shows only the active lesson
+Suneet: not a blocker, because the teacher is in the room and guides children to the
+right lesson.
+- **Objection (Claude):** that answers children opening the wrong lesson; the gap is the
+  teacher not *seeing* a child still on the old lesson (`api/_routes/rooms.routes.ts:99`,
+  `:240`). Recorded, not acted on.
+
+### P-8 · Decided · Fix the "completed lessons" count
+It counts unlocked lessons, not finished ones (`api/_routes/rooms.routes.ts:89-93`). Show
+opened and finished separately. (Suneet)
+
+### P-9 · Decided (deferred) · Two devices overwriting each other
+Wait for when home practice becomes a supported feature. (Suneet)
+
+### P-10 · Decided · Work survives the room
+Archiving a room locks every child out (`api/_utils/playAuth.ts:81`); deleting a teacher
+cascades to rooms, students and progress (`api/migrations/001_classroom.sql:20,29,42,52`).
+Archive becomes read-only access; published work blocks deletion; deletion on request
+becomes an explicit, audited action. (Claude proposed, Suneet accepted.)
+
+### P-11 · Decided · Plan these alongside the portfolio
+The attempt, archive and count work is planned together with the portfolio, not as
+separate projects. (Suneet)
+
+### P-12 · Decided · Public visibility is a setting in the student dashboard
+Suneet: the student dashboard's settings get an option for whether the portfolio is
+publicly visible.
+- **Objection (Claude):** a toggle a 6-year-old can flip makes their page public with no
+  adult involved, which breaks "nothing public without an adult approving" (P-3,
+  `BACKLOG.md` child-safety line). Proposed amendment: the child's switch can always turn
+  the page **private** at once; turning it **public** asks a grown-up (parent or teacher)
+  to confirm. Pending Suneet's ruling. The design shows both states so the choice can be
+  made on the mockup.
+
+### P-13 · Decided · Design first
+Layout, UX and UI of the portfolio come before any build, and are the most important
+part. (Suneet)
+
+### Still open
+PLAN.md §8: Q1 card wording · Q3 attempt limit · Q4 what can be published in v1 · Q5
+profile per room vs lasting · Q6 who approves. Q2 is replaced by P-12.
+
+---
+
+## 2026-10-22, design pass 1 (Claude, for review)
+
+First layout mockup: https://claude.ai/artifact/BDntZw5ubtwwp8j4KVxtdr (private canvas,
+six screens). Nothing below is decided until Suneet reviews it.
+
+**Proposed design rules** (each one is the reasoning behind a screen):
+- **Two looks on purpose.** The public page is a warm, light "showcase" look so a parent
+  on a phone sees an exhibition. The in-app screens (submit, my wall, review) use the
+  app's own dark theme (`client/src/index.css:25-43`), so the child never feels they
+  have left ClassLab.
+- **The phone is the main public screen**, because the link reaches family through
+  messaging apps. Desktop is the bigger version of the same order: header, favourites,
+  wall, ideas used.
+- **Each piece has a page you can run, not just a picture**, and a "how I built it"
+  snapshot of the blocks. That is what separates this from a photo gallery.
+- **The child's own words come first** ("I made…"), with sentence starters for children
+  who cannot yet write a full line.
+- **Statuses the child can read:** Not sent yet · Waiting for my teacher · My teacher
+  sent a note · On my wall.
+- **The teacher approves the exact frozen copy** and can add a note that appears on the
+  wall. The teacher also sees whether the child's wall is private or public before
+  approving.
+- **The visibility setting is drawn both ways** (P-12): a Tweaks switch on the "My wall"
+  screen flips between A (the child's switch alone) and B (going public waits for a
+  grown-up; going private is instant), so the choice can be made on the screen.
+- **Wall name is picked from generated animal + colour names**, never typed, so a real
+  name cannot get into the URL (P-3).
+
+## 2026-10-22, design pass 2 (after Suneet: "not following the app's design system")
+
+Pass 1 was wrong: it used an invented look (cream, Fredoka) and put the in-app
+screens in the dark theme, but the app's default theme is light
+(`client/src/App.tsx:50`, `theme ?? "light"`). Pass 1's "two looks on purpose" rule is
+withdrawn.
+
+Pass 2 was rebuilt from screenshots of the real app (rendered locally with every network
+call stubbed) and from the real tokens:
+- **Kid-facing screens** (public wall, piece page, "My wall") use the approved Projects
+  page language (`client/src/pages/projectsDesign.css`): deep-indigo ground with the
+  lab-bench backdrop, glassy cards with 16:9 lesson art, uppercase kicker pills, status
+  pills, mauve→pink active pills, pink→gold "Play" buttons. In-app, it sits under the
+  real white TopNav with "Portfolio" as the active pill.
+- **Send to my teacher** extends the existing "You did it!" card
+  (`client/src/components/profile/ProjectCompletionCelebration.tsx:133-240`), which today
+  says "…is now in your portfolio." That line is where submission replaces auto-adding.
+- **Teacher review** is a tab on the existing room page in the light Catppuccin Latte
+  look (`client/src/index.css:81-99`, `.card` / `.btn` components): the same cards,
+  uppercase status dots and gradient "Enter room →" style as Rooms and room detail.
+- Real assets: the avatar sprite, the logo and the lessons' own thumbnails.
+
+## 2026-10-22, critique of pass 2 + three directions (Claude, for review)
+
+Suneet was not convinced by pass 2 and asked for a holistic critique plus better options.
+Pass 2 was rendered locally and reviewed. Main problems found:
+- **The covers are ClassLab's stock lesson art, not the child's work.** Every child who
+  finishes Robo gets the same card, so a wall reads like the catalogue. The app already
+  prefers the child's own creation for the finale
+  (`client/src/components/profile/ProjectCompletionCelebration.tsx:101-121`).
+- **It copies the Projects page's layout, not only its style**, so a portfolio looks like
+  a shop of lessons.
+- No single memorable moment; filler chips ("6 things I made", "Making since…"), the
+  favourites repeated in the wall, an "Ideas I've used" strip nobody reads.
+- Child screens and the parents' page share one look, though they serve different
+  people (a child collecting vs a parent admiring).
+
+Reference research (agent report, sources checked 2026-10-22): Seesaw / ClassDojo
+approval with **Send Back**, Tynker's frozen showcase snapshot, Book Creator's private
+link + QR + one-tap unpublish, Artsonia's kids' art museum with screen names, ScratchJr's
+adult gate on sharing, itch.io's play-on-the-page.
+
+Three phone-first directions added on the canvas page "Directions to pick from":
+- **A · Gallery opening**: the parents' page as an exhibition, one framed piece per
+  screen with a museum placard and a "Teacher's pick" ribbon.
+- **B · Card collection**: the child's page as a binder of cards per module, earned
+  cards foil-framed, the pending one striped, future lessons as empty silhouettes.
+- **C · Maker's sketchbook**: dotted paper, taped photos, the child's words in
+  handwriting, the blocks on a sticky note.
+Recommendation (pending): A for the public page, B for the child's own in-app wall.
+
+## 2026-10-22, P-14 · Decided · Pass 2 is the base; directions A/B/C dropped
+
+Suneet: "I don't like either. The previous one had more potential." The three
+directions stay on the canvas for the record but are not pursued.
+
+Pass 3 (canvas page "Pass 3 (newest)", public desktop page only so far) keeps pass 2's
+look and fixes the critique underneath it:
+- **Each card shows what the child made**, by lesson type: their route drawn over the
+  maze, their own drawings with what the AI guessed, their answers (½ ¼ ¼, 3+7…) over
+  the lesson scene, their comic itself. Stock art alone is no longer a cover.
+- **One big favourite** at the top instead of three equal cards, so the page opens on
+  the child's best piece.
+- **The child's words lead each card**, the lesson name comes second.
+- Filler removed: count chips, the repeated favourites row, "Ideas I've used".
+- Greeting in the child's voice: "Hi, I'm Brave Otter!"
+Open: whether each lesson type can actually capture these outputs (the route, the
+drawings, the answers). Only the comic and painted-rocket outputs are confirmed to exist
+today (`ProjectCompletionCelebration.tsx:101-121`).
+
+## 2026-10-22, pass 3: the full screen set (Claude, for review)
+
+Suneet: "carry pass 3 to the other screens, and design all required screens." Canvas
+page "Pass 3 (newest)" now holds 18 screens, each rendered locally and checked:
+
+- **Public (anyone with the link):** P1 wall desktop · P2 wall phone · P3 piece desktop ·
+  P4 piece phone · P5 "this wall is private" (also shown for a taken-down piece, so the
+  link reveals nothing) · P6 WhatsApp link preview image (1200×630).
+- **The child:** C1 send to my teacher (inside the existing "You did it!" card) · C2 "my
+  teacher said yes" · C3 my wall (statuses, one favourite, visibility switch with the
+  A/B tweak, wall name, link + QR) · C4 teacher's note (fix this try, or start a new one)
+  · C5 start a new try (3 tries, what is kept) · C6 pick a wall name (rolled, never typed)
+  · C7 empty wall · C8 class has ended, read-only (PLAN C1).
+- **Grown-ups:** G1 teacher work-to-check tab (the child's output, their blocks, note,
+  teacher's pick) · G2 teacher on-walls tab (take down) · G3 classroom card with the honest
+  count (PLAN A) and a "to check" badge · G4 parent says yes to sharing (only if P-12 goes
+  to option B).
+
+Design rules applied across the set:
+- **First person on public pages** ("My route", "How I built it", "From my teacher"), so
+  the product never guesses a child's gender.
+- **One favourite**, not three: it is the big piece at the top of the wall.
+- **"Send back" keeps the same try** (fix and resend); a **new try** is a separate,
+  limited choice. Neither removes anything already on the wall.
+- **The child's output leads every card**; lesson art alone is never a cover.
+
+Still open: P-12 A vs B (G4 exists only for B) · PLAN Q1 card wording · Q3 try limit
+(drawn as 3) · Q4 what can be published in v1 · Q5 · Q6 · and what each lesson type can
+actually capture as output.
+
+## 2026-10-23, decisions on the open questions (Suneet)
+
+### P-15 · Decided · Visibility is option B
+Going public waits for a grown-up (parent) to say yes; going private is instant. This
+resolves the P-12 objection. Screen G4 (parent says yes) is part of the flow.
+
+### P-16 · Decided · 3 tries per final piece
+A child gets 3 tries in total (PLAN Q3). Whether a teacher can grant more is not decided.
+
+### P-17 · Decided · Final pieces only, and only the latest approved version
+Only each module's final piece can be submitted and published (PLAN Q4). The wall shows
+one piece per module: the latest version the teacher approved. Earlier tries are kept
+for the teacher but never shown on the wall.
+
+### P-18 · Decided · Completion is a separate metric
+Finishing lessons is progress, not a portfolio piece. Progress shows as a bar (the
+child's own My wall, the teacher's classroom card) and never on the public page.
+
+**Effect on the static pass-3 screens:** P1/P2 ("Everything I've made"), C3 (six pieces
+from single lessons) and the Submit step on ordinary lessons predate P-17. The
+interactive prototype (canvas page "Prototype") follows P-15 to P-18 and supersedes them
+where they differ.
+
+## 2026-10-23, interactive prototype (Claude, for testing)
+
+Canvas page "Prototype (play it)", one artboard (`Proto.dc.html`) with shared state and
+a role switcher: Child (iPad) · Teacher (laptop) · Parent (phone) · Someone with the
+link (phone). Follows P-15 to P-18. A checklist panel tracks the 7-step happy path and
+says what to do next; "Also try" lists the side paths.
+
+Paths that work end to end (checked in a headless browser, 0 script errors):
+- Happy path: finish the final lesson → send → teacher approves (note, ⭐) → child sees
+  "It's on your wall!" → child turns sharing on → parent message → parent says yes →
+  open the link → watch it run. All 7 checklist steps tick.
+- Send back: an empty note is refused ("Write what Aarav should fix") → child reads the
+  note → fix the same try and resend, or start a new try (try counter, 3 in all).
+- Teacher takes a piece down → it leaves the public page; child sees "Taken down".
+- Parent turns sharing off → the link shows "This wall is private right now".
+- Completion is shown as a progress bar per module; Maths shows a locked final piece.
+
+Known prototype shortcuts (not product decisions): one child (Aarav) and one teacher;
+the Teach the Machine piece is pre-approved; the parent's message is a mock inbox, not a
+real SMS/WhatsApp; the route is a drawn mock, not real lesson output.
