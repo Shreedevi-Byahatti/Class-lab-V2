@@ -22,15 +22,25 @@ export function gradeLabel(g: number | null | undefined): string {
   return `Grade ${g}`;
 }
 
-/** Map a student's grade → the curriculum `gradeBand` it enrols into.
+/** The paid-curriculum grade bands (curricula.json `gradeBand` of every paid
+ *  curriculum: coding-g1-2-paid, coding-g3-5-paid, coding-g6-8-paid). */
+export type GradeBand = "1-2" | "3-5" | "6-8";
+
+/** Map a student's grade to the paid curriculum `gradeBand` it falls back to
+ *  (D5, SPEC §9.1). Grades 1-2 → "1-2", 3-5 → "3-5", 6-8 → "6-8"; every other
+ *  value (Kindergarten, above 8, null) → null, because no paid curriculum
+ *  exists for it.
  *
- *  PINNED, deliberately NOT fuzzy: grades 1 and 2 → the "1-2" band; EVERY other
- *  grade (Kindergarten, 3-6, or null) → null. This is intentional because the
- *  only paid curriculum authored today is `coding-g1-2-paid` (gradeBand "1-2");
- *  no other grade has paid content, so any other grade must resolve to null →
- *  the caller renders a "coming soon" state rather than the wrong band's course.
- *  Widen this ONLY when a paid curriculum for another band is actually authored. */
-export function gradeToBand(grade: number | null): string | null {
-  if (grade === 1 || grade === 2) return "1-2";
+ *  D5 "shrinks": this is only the FALLBACK. A child's curriculum comes first
+ *  from the lessons their room has opened (`studentScope` in lib/modules.ts);
+ *  the grade decides it only when nothing is open. It used to return "1-2" or
+ *  null only, so a Grade 4 or Grade 7 paid child resolved to no curriculum at
+ *  all. Its one other caller is LandingPage's paid mode, which is computed but
+ *  never rendered (SPEC §2), so widening it changes nothing on /projects. */
+export function gradeToBand(grade: number | null): GradeBand | null {
+  if (grade === null || !Number.isInteger(grade)) return null;
+  if (grade >= 1 && grade <= 2) return "1-2";
+  if (grade >= 3 && grade <= 5) return "3-5";
+  if (grade >= 6 && grade <= 8) return "6-8";
   return null;
 }

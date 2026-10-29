@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
- * lesson-consistency-check — two cross-field comparisons that no other gate
- * makes, because each involves two things that must AGREE and were never
+ * lesson-consistency-check — cross-field comparisons that no other gate
+ * makes (A, B, the carry ledger, C: manifest vs lesson file, and C2/C3/C5 +
+ * the capstone slot: manifest vs catalog), because each involves two things that must AGREE and were never
  * compared to each other.
  *
  * Both exist because of defects that shipped through typecheck, build,
@@ -202,6 +203,99 @@ for (const f of (await readdir(MODDIR)).filter((n) => n.endsWith(".json"))) {
   }
 }
 
+/* ── C2, C3, C5 + the capstone slot (SPEC §8.2; SYNC "reply on PIECE-CONTRACT" 2) ── */
+// The module page and /home read BOTH the manifest (what a module promises,
+// in order) and the catalog (what is published). Nothing compared their
+// ORDER, so a manifest could advertise lessons the catalog does not have, or
+// in a different order, and the "Lesson 4" a child saw would not be the
+// fourth lesson they were given. The schema itself (data/modules/schema.ts)
+// is parsed by validate-lessons.ts; these are the cross-file rules.
+//
+//   C2  the catalog module's lessonIds equal, in order, the manifest rows
+//       that are open, or that name a lesson the catalog lists (a
+//       teacher-preview file under a placeholder row, doodle-l10-expo).
+//       Both directions: no catalog lesson missing from the manifest, no open
+//       row missing from the catalog.
+//   C3  every skills[].lesson names an existing row.
+//   C5  when the manifest's last row is open, it is the catalog's last lesson.
+//   SLOT (paid modules) at most one kind:"project" row; when its lesson file
+//       exists and carries a `portfolio` block, its role is "capstone"; no
+//       other lesson of the module carries role "capstone". A slot file with
+//       no block yet is a WARNING: finalLessonOf reads it as coming,
+//       no-piece-spec, which is honest. The block's own shape is portfolio's
+//       check (scripts/portfolio-piece-check.mjs), not this one.
+const CATALOG = JSON.parse(await readFile(new URL("../client/src/data/catalog.generated.json", import.meta.url), "utf8"));
+const catModule = new Map(CATALOG.modules.map((m) => [m.id, m]));
+const warnings = [];
+let c2Modules = 0;
+let slotModules = 0;
+let skillsChecked = 0;
+for (const f of (await readdir(MODDIR)).filter((n) => n.endsWith(".json"))) {
+  let mod;
+  try { mod = JSON.parse(await readFile(new URL(f, MODDIR), "utf8")); } catch (e) { problems.push(`${f}: unreadable (${e.message})`); continue; }
+  const rows = mod.lessons ?? [];
+  const cat = catModule.get(mod.id);
+
+  // C3
+  const ns = new Set(rows.map((l) => l.n));
+  for (const s of mod.skills ?? []) {
+    skillsChecked += 1;
+    if (!ns.has(s.lesson)) problems.push(`${mod.id}: skill "${s.text}" names lesson ${s.lesson}, which is not a row (C3)`);
+  }
+
+  if (!cat) {
+    problems.push(`${mod.id}: manifest has no catalog module of that id (catalog/modules.json)`);
+    continue;
+  }
+  c2Modules += 1;
+  const catIds = cat.lessonIds;
+  const catSet = new Set(catIds);
+
+  // C2
+  const manifestSeq = rows.filter((l) => l.projectId && (l.status === "open" || catSet.has(l.projectId))).map((l) => l.projectId);
+  for (const id of catIds) {
+    if (!manifestSeq.includes(id)) problems.push(`${mod.id}: catalog lesson "${id}" has no row in the manifest (C2)`);
+  }
+  for (const l of rows) {
+    if (l.status === "open" && l.projectId && !catSet.has(l.projectId)) {
+      problems.push(`${mod.id}: row ${l.n} is open with "${l.projectId}", which the catalog module does not list (C2)`);
+    }
+  }
+  if (manifestSeq.length === catIds.length && manifestSeq.some((id, i) => id !== catIds[i])) {
+    problems.push(`${mod.id}: manifest order [${manifestSeq.join(", ")}] differs from catalog order [${catIds.join(", ")}] (C2)`);
+  }
+
+  // C5
+  const last = rows[rows.length - 1];
+  if (last && last.status === "open" && last.projectId !== catIds[catIds.length - 1]) {
+    problems.push(`${mod.id}: the last row is open with "${last.projectId}" but the catalog's last lesson is "${catIds[catIds.length - 1]}" (C5)`);
+  }
+
+  // SLOT
+  if (cat.audience !== "paid") continue;
+  slotModules += 1;
+  const slots = rows.filter((l) => l.kind === "project");
+  if (slots.length > 1) problems.push(`${mod.id}: ${slots.length} kind:"project" rows (${slots.map((l) => l.n).join(", ")}); a paid module has one capstone slot`);
+  if (slots.length === 0) warnings.push(`${mod.id}: paid module with no kind:"project" (capstone slot) row; it will show no final`);
+  const slotId = slots[0]?.projectId;
+  if (slotId && byId[slotId]) {
+    const role = byId[slotId].portfolio?.role;
+    if (byId[slotId].portfolio === undefined) {
+      warnings.push(`${mod.id}: slot lesson ${slotId} has no portfolio block yet; its final stays "coming" until the capstone marker lands`);
+    } else if (role !== "capstone") {
+      problems.push(`${mod.id}: slot lesson ${slotId} has portfolio.role "${role}"; the capstone slot's lesson must be role "capstone"`);
+    }
+  }
+  const members = new Set([...catIds, ...rows.map((l) => l.projectId).filter(Boolean)]);
+  for (const id of members) {
+    if (id !== slotId && byId[id]?.portfolio?.role === "capstone") {
+      problems.push(`${mod.id}: ${id} is marked portfolio.role "capstone" but is not the module's kind:"project" row; one capstone per paid module, on its slot row`);
+    }
+  }
+}
+
+for (const w of warnings) console.warn(`  ! ${w}`);
+
 if (problems.length) {
   console.error("\n✗ lesson consistency FAILED\n  - " + problems.join("\n  - ") + "\n");
   process.exit(1);
@@ -210,5 +304,9 @@ console.log(
   `✓ lesson consistency: ${labelsChecked} cta label(s) name their real file · ` +
     `${outputsChecked} declared output(s) are storable · ` +
     `${carriesChecked} carried file(s) resolve · ` +
-    `${manifestLessons} manifest lesson(s) match their file`,
+    `${manifestLessons} manifest lesson(s) match their file · ` +
+    `${c2Modules} manifest(s) agree with the catalog (C2, C5) · ` +
+    `${skillsChecked} skill(s) name a row (C3) · ` +
+    `${slotModules} paid module(s) checked for one capstone slot` +
+    (warnings.length ? ` · ${warnings.length} warning(s)` : ""),
 );

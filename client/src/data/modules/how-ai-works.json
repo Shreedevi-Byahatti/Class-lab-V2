@@ -11,6 +11,32 @@
   "hero": "Hatch",
   "estimatedWeeks": 5,
   "emoji": "📦",
+  "skills": [
+    {
+      "text": "Teach a machine with named examples",
+      "lesson": 1
+    },
+    {
+      "text": "Build a dataset with real variety",
+      "lesson": 2
+    },
+    {
+      "text": "Test fairly on drawings it never saw",
+      "lesson": 3
+    },
+    {
+      "text": "Trace a wrong answer to its examples",
+      "lesson": 5
+    },
+    {
+      "text": "Check that every style is served well",
+      "lesson": 6
+    },
+    {
+      "text": "Read a confusion grid from your own test",
+      "lesson": 8
+    }
+  ],
   "lessons": [
     {
       "n": 1,
@@ -137,6 +163,14 @@
       ],
       "status": "open",
       "projectId": "blip-l9-drop-day"
+    },
+    {
+      "n": 10,
+      "title": "Final project",
+      "concept": "Show what you built",
+      "summary": "PLACEHOLDER, The final project for this module is being written. It will bring My Hatch together into one piece you can show.",
+      "status": "placeholder",
+      "kind": "project"
     }
   ]
 }

@@ -31,6 +31,7 @@ import {
   type PlayProgressSummary,
 } from "@/lib/api";
 import { gradeLabel, GRADE_OPTIONS, gradeToBand } from "@/lib/grade";
+import { lessonStatus, localStarted, serverStarted, stepsOf } from "@/lib/studentProgress";
 // The approved Projects mock (client/public/projects-design.html, dark v4)
 // transplanted + scoped under `.pd-root`. All markup below reuses the mock's
 // exact class names so the design renders byte-for-byte, driven by REAL
@@ -384,28 +385,11 @@ export function LandingPage() {
   // no resume anywhere. Worse for a teacher, who never fetches the server
   // rows at all (see the progress/all effect), so the local check was the
   // ONLY check and a started-but-unfinished project was invisible.
-  const hasProgress = (id: string) => {
-    const st = projects[id];
-    if (
-      st &&
-      ((st.completedTaskIds?.length ?? 0) > 0 ||
-        (st.wonTaskIds?.length ?? 0) > 0 ||
-        st.currentTaskId != null ||
-        (st.totalElapsedMs ?? 0) > 0)
-    ) {
-      return true;
-    }
-    const sv = serverRow(id);
-    return Boolean(
-      sv && ((sv.completed_task_ids?.length ?? 0) > 0 || sv.current_task_id != null || sv.total_elapsed_ms > 0),
-    );
-  };
-  const statusOf = (id: string): Status =>
-    projects[id]?.completedAt || serverRow(id)?.completed_at
-      ? "done"
-      : hasProgress(id)
-        ? "in-progress"
-        : "new";
+  //
+  // The rules live in lib/studentProgress.ts (hasProgress, lessonStatus), the
+  // same functions /home and the module page use; a parity test there keeps
+  // the old inline closures as a frozen oracle.
+  const statusOf = (id: string): Status => lessonStatus(projects[id], serverRow(id));
 
   // Demo mode: the single project the room's play-link points to.
   const demoLesson = mode === "demo" && student ? getLesson(student.projectId) : undefined;
@@ -417,9 +401,7 @@ export function LandingPage() {
   // completedAt (the column isn't in the payload).
   const serverP = helloProgress && demoLesson && helloProgress.project_id === demoLesson.id ? helloProgress : null;
   const serverDoneCount = serverP?.completed_task_ids?.length ?? 0;
-  const serverStarted = Boolean(
-    serverP && (serverDoneCount > 0 || serverP.current_task_id != null || serverP.total_elapsed_ms > 0),
-  );
+  const serverStartedDemo = serverStarted(serverP);
   const serverCompleted = Boolean((serverP?.extra as { completedAt?: unknown } | undefined)?.completedAt);
   const localDemoState = demoLesson ? projects[demoLesson.id] : undefined;
   // `startedAt` is stamped unconditionally by newProject() (store.ts), so
@@ -430,23 +412,18 @@ export function LandingPage() {
   // "a freshly Refreshed project keeps a clean entry ... and should read as
   // New again". This now asks the same question as hasProgress() above,
   // which deliberately does NOT look at startedAt.
-  const localStarted = Boolean(
-    localDemoState &&
-      ((localDemoState.completedTaskIds?.length ?? 0) > 0 ||
-        (localDemoState.wonTaskIds?.length ?? 0) > 0 ||
-        localDemoState.currentTaskId != null ||
-        (localDemoState.totalElapsedMs ?? 0) > 0),
-  );
+  const localStartedDemo = localStarted(localDemoState);
   const demoDoneCount = Math.max(localDemoState?.completedTaskIds?.length ?? 0, serverDoneCount);
   // A FINISHED demo (local completedAt) flips the demo surface from the
   // single-project screen to the enroll showcase (DemoDoneView).
   const demoCompleted = Boolean(demoLesson && (localDemoState?.completedAt || serverCompleted));
-  const demoStarted = !demoCompleted && (localStarted || serverStarted);
+  const demoStarted = !demoCompleted && (localStartedDemo || serverStartedDemo);
 
   // "Your worlds": the paid curriculum's modules.
-  //   • paid    → the student's own grade via gradeToBand(); today only "1-2"
-  //     has a paid curriculum, so any other grade resolves to none → a
-  //     grade-specific "coming soon" state. Back-compat: a paid student whose
+  //   • paid    → the student's own grade via gradeToBand(). Computed but
+  //     never rendered (SPEC §2): /home is the paid child's page. gradeToBand
+  //     maps every paid band since D5 (1-2, 3-5, 6-8); other grades resolve
+  //     to none → a grade-specific "coming soon" state. Back-compat: a paid student whose
   //     grade isn't in the session yet (null) still sees the sole paid
   //     curriculum, exactly as before.
   //   • teacher → every paid curriculum, then the Course/Grade dropdowns
@@ -523,22 +500,9 @@ export function LandingPage() {
   // Steps done / total for a lesson — LOCAL store ∪ SERVER row, whichever has
   // seen more. Every state in the design (hero progress bar, card bar, the
   // "5/13 steps" label, "Resume · step 6") reads off this one function.
-  const progressOf = (id: string) => {
-    const total = getLesson(id)?.taskCount ?? 0;
-    const local = projects[id]?.completedTaskIds?.length ?? 0;
-    const server = serverRow(id)?.completed_task_ids?.length ?? 0;
-    const done = Math.min(Math.max(local, server), total || Infinity);
-    return {
-      done,
-      total,
-      pct: total ? Math.round((done / total) * 100) : 0,
-      // Clamped: a student with every task in completed_task_ids but a null
-      // completed_at (tab closed before the completion write) is still
-      // "in-progress", and read "Next up: step 13 of 12" on the biggest
-      // element on the page. DemoProjectView already guards this.
-      step: total ? Math.min(done + 1, total) : done + 1,
-    };
-  };
+  // (lib/studentProgress.ts stepsOf; the step is clamped, so a student with
+  // every task done but a null completed_at reads "step 12 of 12", never 13.)
+  const progressOf = (id: string) => stepsOf(projects[id], serverRow(id), getLesson(id)?.taskCount ?? 0);
 
   // Status filter — the design's own model (All · In progress · Completed ·
   // Not started). Deliberately NOT course/grade: a child asks "what am I in

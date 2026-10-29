@@ -18,6 +18,10 @@ export function stateLabel(state: State, opts: { current?: boolean; module?: boo
     case "next": return "Up next";
     case "todo": return "Not started";
     case "coming": return "Coming soon";
+    // WP2 widened LessonState (lib/modules.ts); WP3 owns the final words.
+    case "locked": return "Locked";
+    case "ready": return "Ready";
+    case "teacher-preview": return "Teacher preview";
   }
 }
 
@@ -27,6 +31,9 @@ const PILL_CLASS: Record<State, string> = {
   next: "next",
   todo: "todo",
   coming: "locked",
+  locked: "locked",
+  ready: "todo",
+  "teacher-preview": "todo",
 };
 
 export function Pill({ state, children }: { state: State; children: ReactNode }) {

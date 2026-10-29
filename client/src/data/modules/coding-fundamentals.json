@@ -11,6 +11,28 @@
   "hero": "Tiny",
   "estimatedWeeks": 10,
   "emoji": "🐭",
+  "skills": [
+    {
+      "text": "Give commands in order",
+      "lesson": 1
+    },
+    {
+      "text": "Repeat moves with loops",
+      "lesson": 3
+    },
+    {
+      "text": "React to events",
+      "lesson": 4
+    },
+    {
+      "text": "Choose a move with if",
+      "lesson": 5
+    },
+    {
+      "text": "Keep a count in a variable",
+      "lesson": 6
+    }
+  ],
   "lessons": [
     {
       "n": 1,
@@ -132,7 +154,8 @@
         "Use all the module's concepts together"
       ],
       "status": "placeholder",
-      "projectId": "tiny-l10-capstone"
+      "projectId": "tiny-l10-capstone",
+      "kind": "project"
     }
   ]
 }

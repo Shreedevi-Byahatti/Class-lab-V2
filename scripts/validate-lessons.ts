@@ -16,11 +16,13 @@
  * Also emits non-blocking WARNINGS for things that aren't structural errors but are
  * almost always mistakes: a project id that doesn't match its filename/registry slug.
  */
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, readdirSync } from "node:fs";
+import { ZodError } from "zod";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 
 import { ProjectSchema } from "../client/src/data/projects/schema.ts";
+import { parseManifest } from "../client/src/data/modules/schema.ts";
 import { BOXED_BLIP_SCENES } from "../client/src/components/concepts/scenes/blipScenes.tsx";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -626,6 +628,29 @@ function main(): number {
       warnCount += warnings.length;
     } else {
       console.log(`${GREEN("✓")} ${slug}  ${DIM(`${project.tasks.length} tasks`)}`);
+    }
+  }
+
+  // ---- module manifests: the Zod contract (data/modules/schema.ts, SPEC §8.2) ----
+  // The same parseManifest the browser glob (data/modules/index.ts) calls, so a
+  // manifest that would throw on the module page fails here first. Cross-file
+  // rules (catalog order, skills rows, the capstone slot) are in
+  // lesson-consistency-check.mjs.
+  {
+    const dir = resolve(HERE, "../client/src/data/modules");
+    const files = readdirSync(dir).filter((f) => f.endsWith(".json")).sort();
+    for (const f of files) {
+      try {
+        const m = parseManifest(readJson(resolve(dir, f)));
+        if (`${m.id}.json` !== f) throw new Error(`id "${m.id}" does not match its filename`);
+        console.log(`${GREEN("✓")} modules/${f}  ${DIM(`${m.lessons.length} rows, ${m.skills?.length ?? 0} skills`)}`);
+      } catch (e) {
+        const issues = e instanceof ZodError ? e.issues.map((i) => `${i.path.join(".")}: ${i.message}`) : [String((e as Error).message ?? e)];
+        console.log(`${RED("✗")} modules/${f}`);
+        for (const i of issues) console.log(`    ${RED("•")} ${i}`);
+        console.log("");
+        errorCount++;
+      }
     }
   }
 

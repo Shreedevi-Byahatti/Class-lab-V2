@@ -11,6 +11,28 @@
   "hero": "Concy",
   "estimatedWeeks": 10,
   "emoji": "🎨",
+  "skills": [
+    {
+      "text": "Teach an AI with picture cards",
+      "lesson": 2
+    },
+    {
+      "text": "Test it with new drawings",
+      "lesson": 3
+    },
+    {
+      "text": "Find out why it was fooled",
+      "lesson": 4
+    },
+    {
+      "text": "Fix it, then test again",
+      "lesson": 5
+    },
+    {
+      "text": "Spot a card in the wrong tray",
+      "lesson": 6
+    }
+  ],
   "lessons": [
     {
       "n": 1,
@@ -140,7 +162,8 @@
         "Explain what you made and what confuses it"
       ],
       "status": "placeholder",
-      "projectId": "doodle-l10-expo"
+      "projectId": "doodle-l10-expo",
+      "kind": "project"
     }
   ]
 }

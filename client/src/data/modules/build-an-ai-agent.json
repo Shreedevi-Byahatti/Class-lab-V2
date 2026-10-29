@@ -11,6 +11,32 @@
  "hero": "Concy",
  "estimatedWeeks": 5,
  "emoji": "⚙️",
+ "skills": [
+  {
+   "text": "Call a model from your own code",
+   "lesson": 1
+  },
+  {
+   "text": "Turn a model's reply into data",
+   "lesson": 2
+  },
+  {
+   "text": "Give a model tools to use",
+   "lesson": 4
+  },
+  {
+   "text": "Handle a tool call that goes wrong",
+   "lesson": 5
+  },
+  {
+   "text": "Hold risky actions for a human to approve",
+   "lesson": 7
+  },
+  {
+   "text": "Scope a real job for a real person",
+   "lesson": 8
+  }
+ ],
  "lessons": [
   {
    "n": 1,
@@ -140,7 +166,8 @@
     "Agree a date for the report back"
    ],
    "status": "open",
-   "projectId": "agent-l10-handover"
+   "projectId": "agent-l10-handover",
+   "kind": "project"
   }
  ]
 }

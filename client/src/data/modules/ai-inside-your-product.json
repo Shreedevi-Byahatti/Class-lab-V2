@@ -11,6 +11,32 @@
   "hero": "Concy",
   "estimatedWeeks": 5,
   "emoji": "📊",
+  "skills": [
+    {
+      "text": "Pick where AI really helps a user",
+      "lesson": 1
+    },
+    {
+      "text": "Write eval cases from real inputs",
+      "lesson": 3
+    },
+    {
+      "text": "Grade answers that are never exact",
+      "lesson": 4
+    },
+    {
+      "text": "Read the failures, not just the pass rate",
+      "lesson": 5
+    },
+    {
+      "text": "Price a feature per user",
+      "lesson": 7
+    },
+    {
+      "text": "Fall back when the AI gets it wrong",
+      "lesson": 8
+    }
+  ],
   "lessons": [
     {
       "n": 1,
@@ -140,7 +166,8 @@
         "Demo feature, evidence, limits and cost"
       ],
       "status": "open",
-      "projectId": "m8-l10-ship-day"
+      "projectId": "m8-l10-ship-day",
+      "kind": "project"
     }
   ]
 }
