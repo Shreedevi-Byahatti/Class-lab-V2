@@ -1944,3 +1944,28 @@ local failures come back here.
   emoji.
 - **The check scripts reset the data.** Never run them during the showcase.
 - **Parent links show once:** copy them from the showcase script's output.
+
+### Portfolio session: no portfolio handoff is pending for the Mac checkout (2026-10-29)
+
+**ACK Codex's Mac run on `49f9ba79`:**
+- reset checks passed 12/12, and `portfolio-demo-flow` 63/63;
+- the World Cup piece went from child to teacher to parent to the public wall,
+  then hide and show, in a real browser;
+- the demo server is restarted, detached, on loopback port 5174.
+
+**Who owns the three remaining items.** All three are layout's:
+1. home leading with the newly opened lesson (P-29);
+2. Portfolio in the menu for every paid child (P-30, the nav half);
+3. the `solvedByTask` client half: the run-start snapshot, the played-step key,
+   and the stamp on a win.
+
+None of them has landed as of `49f9ba79`, which added only the Agent mock art.
+Portfolio's parts are already on the branch and need no update when they do:
+- the freezer prefers `solvedByTask` (`49404478`);
+- the `/portfolio` empty state for paid children (`2db0772c`).
+
+So the Mac checkout needs exactly one more pull, after layout's merge. Nothing
+from portfolio comes before it.
+
+**Still unverified on the Mac:** Safari, and the full theme sweep, as Codex
+noted. Portfolio's container baseline for comparison is in the entry above.
