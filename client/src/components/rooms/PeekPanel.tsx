@@ -13,6 +13,7 @@ import { subscribeStudentProgress, subscribeStudentQuizEvents } from "@/lib/real
 import { extractAiImages } from "@/lib/studentArtifacts";
 import { ReadOnlyBlocklyMirror } from "./ReadOnlyBlocklyMirror";
 import { DoodlePeek } from "./DoodlePeek";
+import { HatchPeek } from "./HatchPeek";
 import { isDoodleProject } from "@/lib/doodleWorld";
 import { CodeView, ChatView, NowBar, StepContent, lookingAtOf, stepKind, type PeekTask } from "./PeekWorkViews";
 
@@ -184,6 +185,9 @@ export function PeekPanel({
   const won = new Set(extra.wonTaskIds ?? []);
   const chat = extra.chatMessages ?? [];
   const selectedTask = selectedTaskId ? tasksById[selectedTaskId] : undefined;
+  // My Hatch lessons (blip-*): their ledger rides in the saved state
+  const isHatchLesson = !!(extra as { hatch?: unknown }).hatch ||
+    (data?.progress?.project_id ?? roomProjectId ?? "").startsWith("blip-");
 
   // AI images the student has made so far, so the teacher can see the
   // output live during class without leaving to the room-detail page.
@@ -398,10 +402,21 @@ export function PeekPanel({
                  the mirror below would be a blank workspace on exactly the
                  steps the teacher is supposed to be watching. */
               /* The step first (most doodle steps are slides or paper work),
-                 then the drawing evidence the panel already shows. */
+                 then the drawing evidence the panel already shows. A world
+                 step (L8/L10) is a block program: its blocks come first. */
               <div className="flex flex-col gap-2">
                 <StepContent task={selectedTask} first={taskOrder[0] ? tasksById[taskOrder[0]] : undefined} />
+                {selectedTask?.stageType === "world" && mirrorBlocks != null && (
+                  <ReadOnlyBlocklyMirror blocksJson={mirrorBlocks} height={320} />
+                )}
                 <DoodlePeek extra={data?.progress?.extra} taskId={selectedTaskId} />
+              </div>
+            ) : isHatchLesson ? (
+              /* My Hatch (Grades 3-5): the step, then the child's drawings,
+                 test sets and latest run from their saved ledger. */
+              <div className="flex flex-col gap-2">
+                <StepContent task={selectedTask} first={taskOrder[0] ? tasksById[taskOrder[0]] : undefined} />
+                <HatchPeek extra={data?.progress?.extra} taskId={selectedTaskId} />
               </div>
             ) : mirrorBlocks != null || codeOnStep ? (
               /* The child's own work on this step: their blocks (BlockLab, or the
