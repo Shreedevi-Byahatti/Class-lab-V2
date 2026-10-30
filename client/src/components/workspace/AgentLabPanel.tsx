@@ -107,6 +107,20 @@ function useToCode() {
   return (label: string): BandForward => (open ? { kind: "next", label: `${label} →`, onClick: open } : { kind: "hint", label });
 }
 
+/** Why the last Run of this step isn't done yet, the same words the console
+ *  got. A Run that sends the child to the Lab without finishing the step must
+ *  say why HERE: the console is on the code tab. Empty once a Run passes. */
+export const QmRunNoteContext = createContext<string | undefined>(undefined);
+function RunNote() {
+  const note = useContext(QmRunNoteContext);
+  if (!note) return null;
+  return (
+    <div data-testid="qm-run-note" role="status" style={{ fontSize: 13, fontWeight: 700, color: WARN, background: "#fff7ed", border: "1px solid #fed7aa", borderRadius: 8, padding: "6px 10px", marginBottom: 8, textAlign: "center" }}>
+      Your last Run: {note}
+    </div>
+  );
+}
+
 export function QmBoard({ projectId, taskId, kind, lab, onAccepted }: Props) {
   const agentLab = useStore((s) => s.projects[projectId]?.agentLab);
   const completed = useStore((s) => !!s.projects[projectId]?.completedTaskIds?.includes(taskId));
@@ -123,21 +137,21 @@ export function QmBoard({ projectId, taskId, kind, lab, onAccepted }: Props) {
  *  title bar (the step, N of M, ‹ ›), the board's own steps, ONE screen, and
  *  the band (back a screen; one forward thing). The step-6 check board draws
  *  the same zones itself. */
-function QmFrame({ testId, steps, at, view, onView, forward, status, children }: {
+function QmFrame({ testId, steps, at, view, onView, forward, status, middle, children }: {
   testId: string; steps: ChromeStep[]; at: number; view: number; onView: (n: number) => void;
-  forward: BandForward | null; status?: React.ReactNode; children: React.ReactNode;
+  forward: BandForward | null; status?: React.ReactNode; middle?: React.ReactNode; children: React.ReactNode;
 }) {
   return (
     <div className="lab-frame" data-testid={testId} style={{ background: "#faf9fe" }}>
       <LabBoardStrip count={steps.length} at={view} />
-      <LabBoardTitleBar />
+      <LabBoardTitleBar track={{ steps, at: view }} />
       <LabBoardSteps steps={steps} at={view} onBack={(i) => onView(i)} />
       <div style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "10px 20px" }} data-testid="qm-screen">
-        <div style={{ maxWidth: 720, margin: "0 auto" }}>{children}</div>
+        <div style={{ maxWidth: 720, margin: "0 auto" }}><RunNote />{children}</div>
       </div>
       <LabBoardBand onBack={view > 0 ? () => onView(view - 1) : undefined}
         forward={view < at ? { kind: "next", label: "Next →", onClick: () => onView(view + 1) } : forward}
-        status={status} />
+        status={status} middle={middle} />
     </div>
   );
 }
@@ -173,6 +187,17 @@ function PromptBoard({ projectId, taskId, lab, agentLab, completed }: { projectI
     const line = `prompt = ${JSON.stringify(card.prompt)}`;
     setCode(projectId, taskId, m ? current.replace(PROMPT_LINE, line) : `${line}\n${current}`);
   };
+  // A card would replace the child's own words: ask first (on whichever
+  // screen the card was tapped).
+  const replaceAsk = pending && (
+    <div role="alertdialog" style={{ fontSize: 12.5, color: INK, background: "#fff7ed", border: "1px solid #fed7aa", borderRadius: 8, padding: 8, marginTop: 6 }}>
+      Your prompt line has your own words. Replace them with this prompt card?
+      <div style={{ display: "flex", gap: 6, marginTop: 6 }}>
+        <button type="button" onClick={() => pick(pending, true)} style={{ fontWeight: 700, color: "#fff", background: ACCENT, borderRadius: 8, padding: "3px 10px" }}>Replace</button>
+        <button type="button" onClick={() => setPending(null)} style={{ fontWeight: 700, color: INK, border: `1px solid ${LINE}`, borderRadius: 8, padding: "3px 10px" }}>Keep mine</button>
+      </div>
+    </div>
+  );
   const nav = useContext(LabBoardNavContext);
   const toCode = useToCode();
   // 0 your prompt · 1 its reply · 2 a second, different prompt and its reply.
@@ -195,7 +220,7 @@ function PromptBoard({ projectId, taskId, lab, agentLab, completed }: { projectI
     : at === 0 ? toCode("Write the code")
       : toCode("Change the prompt");
   return (
-    <QmFrame testId="qm-prompt-frame" steps={PROMPT_STEPS} at={at} view={view} onView={setView} forward={forward}
+    <QmFrame testId="qm-prompt-frame" middle={<MistakeLogChip projectId={projectId} allowStatus={false} />} steps={PROMPT_STEPS} at={at} view={view} onView={setView} forward={forward}
       status={completed ? <span data-testid="qm-saved">✓ Saved</span> : undefined}>
       {view === 0 && (
         <div data-testid="qm-prompt-cards">
@@ -207,15 +232,7 @@ function PromptBoard({ projectId, taskId, lab, agentLab, completed }: { projectI
               </Choice>
             ))}
           </div>
-          {pending && (
-            <div role="alertdialog" style={{ fontSize: 12.5, color: INK, background: "#fff7ed", border: "1px solid #fed7aa", borderRadius: 8, padding: 8, marginTop: 6 }}>
-              Your prompt line has your own words. Replace them with this prompt card?
-              <div style={{ display: "flex", gap: 6, marginTop: 6 }}>
-                <button type="button" onClick={() => pick(pending, true)} style={{ fontWeight: 700, color: "#fff", background: ACCENT, borderRadius: 8, padding: "3px 10px" }}>Replace</button>
-                <button type="button" onClick={() => setPending(null)} style={{ fontWeight: 700, color: INK, border: `1px solid ${LINE}`, borderRadius: 8, padding: "3px 10px" }}>Keep mine</button>
-              </div>
-            </div>
-          )}
+          {replaceAsk}
           <div style={{ fontSize: 12.5, color: MUTED, marginTop: 8, textAlign: "center" }}>Then add <code>answer = await ai.ask(prompt)</code> and Run.</div>
           {problem && <div style={{ marginTop: 6 }}>{problem}</div>}
         </div>
@@ -223,9 +240,35 @@ function PromptBoard({ projectId, taskId, lab, agentLab, completed }: { projectI
       {view >= 1 && lastReply && (
         <div>
           {qmHeading(view === 1 ? "What came back" : "Two prompts, two replies")}
-          <ReplyBox run={lastReply} />
+          {view === 1 ? <ReplyBox run={lastReply} /> : (
+            // the last reply to each of the two different prompts, side by side in time
+            <div style={{ display: "grid", gap: 8 }} data-testid="qm-two-replies">
+              {[...sent].slice(0, 2).map((p) => {
+                const r = lastOf(runs.filter((x) => x.calls > 0 && x.replies.length > 0 && x.prompts.some((q) => q.trim() === p)));
+                return r ? (
+                  <div key={p}>
+                    <div style={{ fontSize: 12, color: MUTED, marginBottom: 2 }}>Prompt: <b style={{ color: INK }}>{p}</b></div>
+                    <ReplyBox run={r} />
+                  </div>
+                ) : null;
+              })}
+            </div>
+          )}
           {problem && <div style={{ marginTop: 6 }}>{problem}</div>}
-          {view === 1 && !completed && <div style={{ fontSize: 13, color: INK, marginTop: 8, textAlign: "center" }}>Now change the prompt (or tap the other card), then Run again.</div>}
+          {view === 1 && !completed && (
+            <div style={{ marginTop: 8 }}>
+              <div style={{ fontSize: 13, color: INK, textAlign: "center", marginBottom: 6 }}>Now change the prompt, or tap the other card, then Run again.</div>
+              {/* the card(s) not sent yet, right here (the full list is on the first screen) */}
+              <div style={{ display: "grid", gap: 6 }}>
+                {cards.filter((c) => !sent.has(c.prompt)).map((c) => (
+                  <Choice key={c.id} selected={agentLab?.selectedCard === c.id} onClick={() => pick(c.id)} testId={`agent-card-${c.id}`}>
+                    <b>{c.label.replace("Prompt card ", "")}.</b> {c.prompt}
+                  </Choice>
+                ))}
+              </div>
+              {replaceAsk}
+            </div>
+          )}
           {counter}
         </div>
       )}
@@ -266,7 +309,9 @@ function RepeatBoard({ projectId, taskId, agentLab, completed, onAccepted }: { p
   const nav = useContext(LabBoardNavContext);
   const toCode = useToCode();
   // 0 your guess · 1 the three replies · 2 pick card 1 · 3 words or questions?
-  const card1Here = !!card1 && (card1Shown || !!run && card1.ts > run.ts);
+  // Live replies change every Run: once the step is done, card 1 stays chosen
+  // (a re-run never asks for it again), whatever the new questions are.
+  const card1Here = !!card1 && (card1Shown || completed || !!run && card1.ts > run.ts);
   const at = !run || !fair ? 0 : !canPick ? 1 : !card1Here ? 2 : 3;
   const [view, setView] = useQmView(at);
   const guessWord = guess === "same" ? "the same" : guess === "different" ? "different" : "none";
@@ -292,7 +337,7 @@ function RepeatBoard({ projectId, taskId, agentLab, completed, onAccepted }: { p
     </div>
   );
   return (
-    <QmFrame testId="qm-repeat-frame" steps={REPEAT_STEPS} at={at} view={view} onView={setView} forward={forward}
+    <QmFrame testId="qm-repeat-frame" middle={<MistakeLogChip projectId={projectId} allowStatus={false} />} steps={REPEAT_STEPS} at={at} view={view} onView={setView} forward={forward}
       status={completed ? <span data-testid="qm-saved">✓ Saved</span> : undefined}>
       {view === 0 && (
         <div data-testid="qm-prediction">
@@ -320,7 +365,7 @@ function RepeatBoard({ projectId, taskId, agentLab, completed, onAccepted }: { p
           <div style={{ fontSize: 11.5, color: MUTED, marginBottom: 4, textAlign: "center" }}>{run.mode === "LIVE" ? "Live replies" : "Recorded replies"} · your guess: <b style={{ color: INK }}>{guessWord}</b></div>
           {cardList(false)}
           {matched && <div style={{ fontSize: 12.5, color: INK, marginTop: 6, textAlign: "center" }}>They matched this time. It can still change: run it again.</div>}
-          {!canPick && <div data-testid="qm-fix-first" style={{ fontSize: 12.5, color: WARN, marginTop: 6, textAlign: "center" }}>Not done yet: use a for loop, and print 1:, 2:, 3: before each reply. Then Run again.</div>}
+          {!canPick && <div data-testid="qm-fix-first" style={{ fontSize: 12.5, color: WARN, marginTop: 6, textAlign: "center" }}>Your loop ran. Now print 1:, 2:, 3: before each reply, inside a for loop, then Run again.</div>}
           {replays > 1 && <div data-testid="qm-replay-note" style={{ fontSize: 12, color: MUTED, marginTop: 6, textAlign: "center" }}>Recorded replies play the same way each Run. With live AI on, each Run brings new questions.</div>}
         </div>
       )}
@@ -338,6 +383,13 @@ function RepeatBoard({ projectId, taskId, agentLab, completed, onAccepted }: { p
       )}
       {view === 3 && (
         <div>
+          {/* The step's teacher moment stays on screen after the pick (picking
+              card 1 moves the board on to this screen; l1-outline.md §13). */}
+          {card1Here && card1 && (
+            <div data-testid="qm-teacher-moment" style={{ marginBottom: 8, fontSize: 13.5, fontWeight: 700, color: INK, background: "#f0fdf4", border: "1px solid #bbf7d0", borderRadius: 8, padding: "6px 10px", textAlign: "center" }}>
+              👩‍🏫 Ask your teacher your card 1: <b>{card1.text}</b> Can they answer it?
+            </div>
+          )}
           {qmHeading("Different words, or different questions?")}
           <div style={{ fontSize: 12.5, color: MUTED, marginBottom: 8, textAlign: "center" }}>Look at your three replies again. (Not marked.)</div>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, maxWidth: 460, margin: "0 auto" }}>
@@ -354,10 +406,10 @@ function RepeatBoard({ projectId, taskId, agentLab, completed, onAccepted }: { p
   );
 }
 const REPEAT_STEPS: ChromeStep[] = [
-  { label: "Your guess", icon: "🤔" },
-  { label: "Three replies", icon: "💬" },
+  { label: "Guess", icon: "🤔" },
+  { label: "Replies", icon: "💬" },
   { label: "Card 1", icon: "🃏" },
-  { label: "Words or questions?", icon: "🔍" },
+  { label: "Words?", icon: "🔍" },
 ];
 
 /* ── step 6 · is it right? ────────────────────────────────────────────────── */
@@ -392,7 +444,7 @@ function CheckBoard({ projectId, taskId, lab, agentLab, completed, onAccepted }:
     const last = lastOf(runsFor(agentLab, taskId));
     const why = last?.aiFailed ?? (last && last.calls === 0 && last.crashed ? "Your program stopped with an error before it sent anything. Read the red error, fix that line, then Run again." : null);
     return (
-      <QmFrame testId="qm-check-frame" steps={CHECK_STEPS} at={0} view={0} onView={() => {}} forward={toCode("Write your program")}>
+      <QmFrame testId="qm-check-frame" middle={<MistakeLogChip projectId={projectId} allowStatus={false} />} steps={CHECK_STEPS} at={0} view={0} onView={() => {}} forward={toCode("Write your program")}>
         {qmHeading("Check the reply")}
         <div data-testid="agent-no-reply" style={{ fontSize: 13.5, color: why ? WARN : INK, textAlign: "center" }}>{why ?? "Run your program first. The AI's reply and your chapter open here."}</div>
       </QmFrame>
@@ -400,7 +452,7 @@ function CheckBoard({ projectId, taskId, lab, agentLab, completed, onAccepted }:
   }
   if (!key) {
     return (
-      <QmFrame testId="qm-check-frame" steps={CHECK_STEPS} at={0} view={0} onView={() => {}} forward={toCode("Run it again")}>
+      <QmFrame testId="qm-check-frame" middle={<MistakeLogChip projectId={projectId} allowStatus={false} />} steps={CHECK_STEPS} at={0} view={0} onView={() => {}} forward={toCode("Run it again")}>
         {qmHeading("Check the reply")}
         {run.mode === "LIVE" && <ReplyBox run={run} />}
         <div data-testid="agent-no-key" style={{ fontSize: 13, color: MUTED, marginTop: 6, textAlign: "center" }}>
@@ -462,10 +514,11 @@ function CheckBoard({ projectId, taskId, lab, agentLab, completed, onAccepted }:
   return (
     <div className="lab-frame" data-testid="qm-check-frame" style={{ background: "#faf9fe" }}>
       <LabBoardStrip count={CHECK_STEPS.length} at={at} />
-      <LabBoardTitleBar />
+      <LabBoardTitleBar track={{ steps: CHECK_STEPS, at }} />
       <LabBoardSteps steps={CHECK_STEPS} at={at} onBack={accepted ? undefined : (i) => go(i)} />
       <div style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "10px 20px" }} data-testid="qm-check-screen">
         <div style={{ maxWidth: 720, margin: "0 auto" }}>
+          <RunNote />
           {at === 0 && (
             <div data-testid="agent-claim-bar">
               {heading("Read what the AI said")}
@@ -531,7 +584,7 @@ function CheckBoard({ projectId, taskId, lab, agentLab, completed, onAccepted }:
           )}
         </div>
       </div>
-      <LabBoardBand onBack={!accepted && at > 0 ? () => go(at === 3 ? 2 : at - 1) : undefined} forward={forward}
+      <LabBoardBand middle={<MistakeLogChip projectId={projectId} allowStatus={false} />} onBack={!accepted && at > 0 ? () => go(at === 3 ? 2 : at - 1) : undefined} forward={forward}
         status={accepted ? <span data-testid="qm-saved">✓ Saved</span> : undefined} />
     </div>
   );
@@ -580,13 +633,13 @@ function DebugBoard({ projectId, taskId, agentLab, completed, onAccepted }: { pr
           : at === 3 ? toCode("Add await")
             : toCode("Run your fix");
   return (
-    <QmFrame testId="qm-debug-frame" steps={DEBUG_STEPS} at={at} view={view} onView={setView} forward={forward}
+    <QmFrame testId="qm-debug-frame" middle={<MistakeLogChip projectId={projectId} allowStatus={false} />} steps={DEBUG_STEPS} at={at} view={view} onView={setView} forward={forward}
       status={completed ? <span data-testid="qm-saved">✓ Saved</span> : undefined}>
       {view === 0 && (
         <div>
           {qmHeading("Run this program as it is")}
           {practice}
-          <div style={{ fontSize: 13.5, color: INK, textAlign: "center" }}>Don't change it yet. Press Run and see what happens.</div>
+          <div style={{ fontSize: 13.5, color: INK, textAlign: "center" }}>Run it as it is first, before you change anything, and see what happens.</div>
         </div>
       )}
       {view === 1 && before && (
@@ -640,9 +693,9 @@ function DebugBoard({ projectId, taskId, agentLab, completed, onAccepted }: { pr
   );
 }
 const DEBUG_STEPS: ChromeStep[] = [
-  { label: "Run it", icon: "▶️" },
-  { label: "What happened", icon: "👀" },
+  { label: "Run", icon: "▶️" },
+  { label: "Look", icon: "👀" },
   { label: "Why?", icon: "🤔" },
-  { label: "Fix it", icon: "🔧" },
-  { label: "Fixed", icon: "✅" },
+  { label: "Fix", icon: "🔧" },
+  { label: "Done", icon: "✅" },
 ];

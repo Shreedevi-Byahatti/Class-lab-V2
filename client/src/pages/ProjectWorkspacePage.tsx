@@ -104,8 +104,8 @@ import { getPyodide, isPyodideReady, runPython, gradeSolution, uint8ToBase64, ui
 import { sheetCheck, errorHint, type PyRun, type SheetGoal } from "@/components/workspace/PySheet";
 import { getCassette } from "@/lib/agent/cassettes";
 import { devCassette } from "@/lib/agent/devFixtures";
-import { agentGate, boardAnswers, brokenKey, cardForRun, hashText, isBrokenRun, isQuizMasterLesson, labFor, RULES_FILE, milestoneKey, precheckFor, questionSource, runBlock, stepsLeftToShip, type AgentPanelKind, type AgentRunRecord } from "@/lib/agent/quizMasterLab";
-import { QmBoard, QmOpenCodeContext } from "@/components/workspace/AgentLabPanel";
+import { AI_DOWN_LINE, AI_LOCKED_LINE, agentGate, boardAnswers, brokenKey, cardForRun, hashText, isBrokenRun, isQuizMasterLesson, labFor, RULES_FILE, milestoneKey, precheckFor, questionSource, runBlock, stepsLeftToShip, type AgentPanelKind, type AgentRunRecord } from "@/lib/agent/quizMasterLab";
+import { QmBoard, QmOpenCodeContext, QmRunNoteContext } from "@/components/workspace/AgentLabPanel";
 import { QuizPreview } from "@/components/workspace/QuizPreview";
 import { LastReplies, MistakeLogChip } from "@/components/workspace/MistakeLog";
 import { QUIZ_FILE, quizRecord, type ReplySource } from "@/lib/agent/quizPreview";
@@ -352,6 +352,9 @@ export function ProjectWorkspacePage() {
   // Shown in the slide player's verdict strip above the bottom bar, the same
   // place a wrong quiz answer is explained (not a floating box).
   const [qmFinishNotice, setQmFinishNotice] = useState<{ id: number; text: string } | null>(null);
+  // Quiz Master: why the last Run of a step isn't done yet, shown on its Lab
+  // (the console is on the code tab). Cleared when a Run passes.
+  const [qmRunNote, setQmRunNote] = useState<{ taskId: string; text: string } | null>(null);
   // Gate Run on hydration: after a reload the editor is interactive long before
   // the Output files are restored, and a program that opens one then fails with
   // FileNotFoundError on inputs that were only moments away.
@@ -1206,8 +1209,11 @@ export function ProjectWorkspacePage() {
         // Nothing ran: drop the "Running…" line this Run just added.
         setOutput((c) => [...c.filter((e, i) => !(i === c.length - 1 && e.kind === "info" && e.text === "▶️ Running…")), { kind: "info", text: `Not yet: ${qmBlock}`, ts: Date.now() }]);
         setRunning(false);
-        // What it waits on (the guess) is on the board.
-        setActiveTabId(PSEUDO_TAB.applab);
+        // The Lab says why too. A Run waiting on the guess goes to the Lab
+        // (the guess is there); one that must change the code first (step 7:
+        // take the await back out) stays on the code, where it is fixed.
+        setQmRunNote({ taskId: activeTab.id, text: qmBlock });
+        if (runTask?.agentPanel === "repeat") setActiveTabId(PSEUDO_TAB.applab);
         return;
       }
       const cassetteId = qmCard ? qmCard.cassette : runTask?.cassette;
@@ -1251,8 +1257,15 @@ export function ProjectWorkspacePage() {
                   const r = await apiLessonAsk({ projectId, taskId: askTask, taskTitle: askTitle, prompt });
                   return { kind: "text", text: r.reply };
                 } catch (e) {
-                  const err = e as { status?: number; message?: string };
-                  return { kind: "error", status: err.status ?? 0, message: err.message || "The AI couldn't answer right now. Wait a minute, then Run again." };
+                  // What the child reads is always a calm line: the route's own
+                  // child line (it comes with a `reason`), a locked lesson's own
+                  // line, else the AI-is-down line. Never a raw "500 Internal
+                  // Server Error" or a developer message.
+                  const err = e as { status?: number; message?: string; body?: { error?: string; reason?: string } };
+                  const message = err.body?.error === "lesson_locked" ? AI_LOCKED_LINE
+                    : err.body?.reason && err.body.error ? err.body.error
+                    : AI_DOWN_LINE;
+                  return { kind: "error", status: err.status ?? 0, message };
                 } finally {
                   aiWaited += Date.now() - t0;
                 }
@@ -1314,11 +1327,19 @@ export function ProjectWorkspacePage() {
         // broken Run's clues), so go there. A crash, or a Run that sent
         // nothing, stays on the code, where the console says what to fix.
         if (!rec.crashed && (rec.replies.length > 0 || brokenK)) setActiveTabId(PSEUDO_TAB.applab);
+        // A Run that never reached grading (the AI didn't answer, or the
+        // program stopped) says why on the Lab too. A graded Run sets it below.
+        if (rec.aiFailed) setQmRunNote({ taskId: rec.taskId, text: rec.aiFailed });
+        else if (rec.crashed) setQmRunNote({ taskId: rec.taskId, text: "your program stopped with an error. Read the red error on the code tab, fix that line, then Run again." });
       }
       const entries: ConsoleEntry[] = [];
       if (result.stdout) entries.push({ kind: "stdout", text: result.stdout, ts: Date.now() });
       if (result.stderr) entries.push({ kind: "stderr", text: result.stderr, ts: Date.now() });
-      if (!result.ok && result.traceback) {
+      if (!result.ok && result.traceback && qmRun?.aiFailed) {
+        // The AI didn't answer (our side, not the child's code): one calm line
+        // with what to do, not an AIUnavailable traceback.
+        entries.push({ kind: "info", text: `⚠️ ${qmRun.aiFailed}`, ts: Date.now() });
+      } else if (!result.ok && result.traceback) {
         entries.push({
           kind: "traceback",
           text: result.traceback,
@@ -1496,6 +1517,16 @@ export function ProjectWorkspacePage() {
           }
         }
         pyVerdict = verdict;
+        // The Lab says the same thing the console does when this Run isn't
+        // done (D4: step 3 with its print line gone, step 7 changed before
+        // its first Run); a passing Run, or one waiting on the board, clears it.
+        if (qmKind && qmRun) {
+          const reason = (verdict.op === "stdout_regex" && activeTaskDef.failHint) || verdict.message || "your code ran, but it doesn't meet this step's goal.";
+          // Step 7's broken Run is the Run the lesson asks for: its board's
+          // "What happened?" explains it, so no note repeats it there.
+          const expected = qmKind === "debug" && isBrokenRun(qmRun);
+          setQmRunNote(verdict.ok || qmRunDidItsPart || expected ? null : { taskId: activeTab.id, text: qmSilentMsg ?? `not done yet: ${reason}` });
+        }
         // The recap reads these milestones. A step that finishes on the board
         // (card 1, the check, the diagnosis) still has the Run that did its part.
         if ((verdict.ok || qmRunDidItsPart) && qmKind && qmRun) {
@@ -2294,22 +2325,37 @@ export function ProjectWorkspacePage() {
   const qmLabOn = qmLesson && !!qmLabCfg && !!qmPanelTask && !!qmPanelKind;
   // Whichever way the child reaches a step's Lab (Let's try, the rail, the
   // title bar's ‹ ›, a reload), the step's code opens in the tab beside it.
-  // Once per step: a child who closes it with × keeps it closed, and finds the
-  // file in the left Files panel (closeTab opens that panel for them).
+  // Once per VISIT to a step: a child who closes it with × keeps it closed
+  // while they stay on that step (the file is in the left Files panel; closeTab
+  // opens it for them), and it opens again when they come back to the step.
+  // Only the current step's code stays open: the other lab steps' tabs close
+  // (their code is kept in the store, not the tab), so the strip never piles up.
   const qmCodeOpenedFor = useRef<string | null>(null);
+  useEffect(() => { qmCodeOpenedFor.current = null; }, [project?.currentTaskId]);
   const qmLabStepId = qmLabOn && activeTabId === PSEUDO_TAB.applab ? qmPanelTask?.id : undefined;
   useEffect(() => {
-    if (!qmLabStepId || qmCodeOpenedFor.current === qmLabStepId) return;
+    if (!qmLabStepId || qmCodeOpenedFor.current === qmLabStepId || !lesson) return;
     qmCodeOpenedFor.current = qmLabStepId;
-    setOpenTabIds((prev) => (prev.includes(qmLabStepId) ? prev : [...prev, qmLabStepId]));
+    const labSteps = new Set(lesson.tasks.filter((t) => (t as { agentPanel?: string }).agentPanel).map((t) => t.id));
+    setOpenTabIds((prev) => {
+      const kept = prev.filter((id) => id === qmLabStepId || !labSteps.has(id));
+      return kept.includes(qmLabStepId) ? kept : [...kept, qmLabStepId];
+    });
   }, [qmLabStepId]);
+  // A Quiz Master step without a board has no Lab: never leave the child on
+  // an empty Lab tab (the board's ‹ › or a step change can land there).
+  useEffect(() => {
+    if (qmLesson && activeTabId === PSEUDO_TAB.applab && !qmLabOn) setActiveTabId(PSEUDO_TAB.concepts);
+  }, [qmLesson, activeTabId, qmLabOn]);
   // Where the Quiz Master board's step sits in the lesson, for the standard
   // Lab chrome's title bar (N of M, ‹ ›) and its "Next step".
   const qmBoardIdx = qmPanelTask && lesson ? lesson.tasks.findIndex((t) => t.id === qmPanelTask.id) : -1;
   const qmBoardNav: LabBoardNav = qmBoardIdx < 0 || !lesson ? {} : {
     position: { index: qmBoardIdx, total: lesson.tasks.length },
-    onPrev: qmBoardIdx > 0 ? () => { selectTask(lesson.tasks[qmBoardIdx - 1].id); } : undefined,
-    onNext: qmBoardIdx < lesson.tasks.length - 1 ? () => { selectTask(lesson.tasks[qmBoardIdx + 1].id); } : undefined,
+    // Like the rail: another step opens on its slides first (its own setup),
+    // never straight onto its board or an empty Lab.
+    onPrev: qmBoardIdx > 0 ? () => { selectTask(lesson.tasks[qmBoardIdx - 1].id); setActiveTabId(PSEUDO_TAB.concepts); } : undefined,
+    onNext: qmBoardIdx < lesson.tasks.length - 1 ? () => { selectTask(lesson.tasks[qmBoardIdx + 1].id); setActiveTabId(PSEUDO_TAB.concepts); } : undefined,
     stepType: (qmPanelTask as { stepType?: string } | undefined)?.stepType,
     title: qmPanelTask?.title,
     railAdvances: true,
@@ -3368,10 +3414,24 @@ export function ProjectWorkspacePage() {
             // Quiz Master card-lab step: the Lab tab (the BlockLab slot) holds
             // the step's board, full height; the code has its own .py tab.
             appLabPanel={qmLabOn && qmPanelTask && qmPanelKind && qmLabCfg ? (
-              <div key={`board-${qmPanelTask.id}`} data-testid="qm-lab" className="flex-1 min-h-0 flex flex-col overflow-hidden" style={{ background: "#faf9fe" }}>
+              <div key={`board-${qmPanelTask.id}`} data-testid="qm-lab" className="relative flex-1 min-h-0 flex flex-col overflow-hidden" style={{ background: "#faf9fe" }}>
+                {/* The 🗝️ on the Lab too (a teacher looking at the board has the
+                    answers), below the title bar like the other Lab boards'.
+                    Same gate as the code tab's key: teachers only, no create step. */}
+                {teacherKeyAllowed && (qmPanelTask as { stepType?: string }).stepType !== "create" && (
+                  <div style={{ position: "absolute", top: 53, right: 0, width: 0, height: 0, zIndex: 30 }}>
+                    <TeacherKeyFab
+                      teaches={(qmPanelTask as { teacherKey?: { teaches?: string } }).teacherKey?.teaches}
+                      solution={(qmPanelTask as { intendedSolution?: string }).intendedSolution}
+                      answers={boardAnswers(qmLabCfg, qmPanelTask.id)}
+                    />
+                  </div>
+                )}
                 <LabBoardNavContext.Provider value={qmBoardNav}>
                   <QmOpenCodeContext.Provider value={() => openTab(qmPanelTask.id)}>
-                    <QmBoard projectId={projectId} taskId={qmPanelTask.id} kind={qmPanelKind} lab={qmLabCfg} onAccepted={qmOnAccepted} />
+                    <QmRunNoteContext.Provider value={qmRunNote?.taskId === qmPanelTask.id ? qmRunNote.text : undefined}>
+                      <QmBoard projectId={projectId} taskId={qmPanelTask.id} kind={qmPanelKind} lab={qmLabCfg} onAccepted={qmOnAccepted} />
+                    </QmRunNoteContext.Provider>
                   </QmOpenCodeContext.Provider>
                 </LabBoardNavContext.Provider>
               </div>

@@ -309,7 +309,12 @@ export function readRules(text: string | undefined): Record<string, unknown> | u
   }
 }
 
-export const PREDICT_FIRST = "Make your guess on the board below first, then Run.";
+export const PREDICT_FIRST = "Make your guess in the Lab first, then Run.";
+/** What a child reads when the live AI did not answer (our side, never their
+ *  code): calm, and it says what to do. A locked lesson is a setup problem,
+ *  so it never says "Run again". */
+export const AI_DOWN_LINE = "The AI isn't answering right now. Wait a moment, then press Run again.";
+export const AI_LOCKED_LINE = "This lesson isn't open for you yet. Ask your teacher.";
 export const RUN_BROKEN_FIRST =
   "Run the practice program once as it is first, so you can see the problem. Take out the await you added, then Run.";
 
@@ -363,9 +368,9 @@ export const NEVER_RAN = "No prompt was sent to the AI. In Python, ai.ask does n
 /** The program stopped on an error before any prompt went out. */
 export const CRASHED_FIRST = "Your program stopped with an error before it sent anything. Read the red error, fix that line, then Run again.";
 // Step 7 asks WHY there is no reply, so this must not give the answer away.
-export const DEBUG_NO_REPLY = "No reply came back. Answer the question on the board below, then fix the program.";
+export const DEBUG_NO_REPLY = "No reply came back. Answer the question in the Lab, then fix the program.";
 export const CHANGE_PROMPT = "Now change the prompt (or pick the other prompt card) and Run again.";
-export const PICK_CARD1 = "Now pick your card 1 on the board below.";
+export const PICK_CARD1 = "Now pick your card 1 in the Lab.";
 export const DIAGNOSE_FIRST = "Answer the question on the board first: why was there no reply?";
 
 /** The distinct prompts this step's passing Runs sent (including `run`). */
@@ -416,7 +421,7 @@ export function agentGate(kind: AgentPanelKind, run: AgentRunRecord | undefined,
     // Step 6 completes on the board (an accepted check). A Run after the check
     // was accepted (say, to fix the program) may complete it too.
     if ((lab?.checks ?? []).some((c) => c.taskId === run.taskId)) return { ok: true };
-    return { ok: false, silent: true, pending: true, message: "Now check the reply on the board below: pick a verdict and the sentence that shows it." };
+    return { ok: false, silent: true, pending: true, message: "Now check the reply in the Lab: pick a verdict and the sentence that shows it." };
   }
   if (kind === "debug") {
     if (run.calls === 0) return { ok: false, message: DEBUG_NO_REPLY };
