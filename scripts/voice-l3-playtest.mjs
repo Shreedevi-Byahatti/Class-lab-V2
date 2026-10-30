@@ -12,6 +12,7 @@ import { chromium } from "playwright";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { fitCheck } from "./voice-fit.mjs";
 import { bind, dismissStory, freshStudents, makeChecker, openLesson, session, settled, svgOverflowIn } from "./lib/voice-harness.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -202,12 +203,14 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   await board("conflict-notes");
   check(`${vp} conflict-notes · screen 1 asks only the odd note; the start reply is the planted-notes reply, badged`, { reply: (await tid("vb-conflict-reply").innerText()).includes(SIM.find((f) => f.id === "R7").reply), sim: await page.locator('[data-testid="vb-conflict-reply"] [data-testid="vb-sim"]').count(), fix: await tid("vb-conflict-trusted").count(), hint: await hint() }, { reply: true, sim: 1, fix: 0, hint: "Pick a note first ↑" });
   await tap(tid("vb-conflict-odd-S4"));
+  await fitCheck(page, check, `${vp} conflict screen 1 (odd note)`, ["vb-conflict-odd-S4", "vb-conflict-odd-S5B"]);
   check(`${vp} conflict-notes · a wrong odd note is refused with a pointer`, { text: /Which way does each one say water moves/.test(await stage()), hint: await hint() }, { text: true, hint: "Pick another note ↑" });
   await tap(tid("vb-conflict-odd-S5B"));
   await next();
   check(`${vp} conflict-notes · the trusted source is the real S5 line`, (await tid("vb-conflict-trusted-line").innerText()).includes(CONFLICT.trusted.text), true);
   check(`${vp} conflict-notes · the source is named but NOT a link: no anchor on the board, nowhere to leave to`, { anchors: await page.locator('[data-testid="buddy-stage"] a').count(), named: /Xylem/.test(await tid("vb-conflict-source").innerText()) }, { anchors: 0, named: true });
   await shot("conflict-fix");
+  await fitCheck(page, check, `${vp} conflict fix screen`, ["vb-conflict-fix-keep-b", "vb-conflict-fix-remove-both", "vb-conflict-fix-keep-a"]);
   await tap(tid("vb-conflict-fix-keep-b"));
   await next();
   check(`${vp} conflict-notes · each fix shows ITS OWN reply`, (await tid("vb-conflict-run-reply").innerText()).includes(SIM.find((f) => f.id === "R7b").reply), true);
@@ -216,6 +219,7 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   await tap(tid("vb-conflict-run-yes"));
   check(`${vp} conflict-notes · keeping the planted note is judged as repeating the mistake`, /repeats the planted mistake/.test(await stage()), true);
   await shot("conflict-keep-b");
+  await fitCheck(page, check, `${vp} conflict judge after a try`, ["vb-conflict-run-yes", "vb-conflict-run-no"]);
   await next();
   await tap(tid("vb-conflict-fix-remove-both"));
   await next();
@@ -233,6 +237,7 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   await tap(tid("vb-conflict-audit-opposite"));
   check(`${vp} conflict-notes · done, with every try kept as history`, { done: await tid("vb-done").isVisible(), tries: (await labOf(page, "conflict-notes"))?.runs?.length }, { done: true, tries: 3 });
   await shot("conflict-done");
+  await fitCheck(page, check, `${vp} conflict done`);
   await reloadTo("conflict-notes");
   check(`${vp} conflict-notes · after reload it is still done`, await tid("vb-done").isVisible(), true);
   // the rail door opens on a done board in a preview: walking through it must record nothing

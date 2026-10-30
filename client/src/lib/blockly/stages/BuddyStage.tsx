@@ -27,7 +27,7 @@ import { useBoardSteps, useStepCta } from "@/lib/buddy/boardCta";
 import { publishBuddyState, useBuddyState } from "@/lib/buddy/useBuddyState";
 import type { BuddyServerState, ServerCard, ServerConversation } from "@/lib/buddy/mirror";
 // Shared pieces live in buddyParts.tsx (moved there unchanged in batch 8.3).
-import { AnswerPills, BigChoice, BigChoices, BuddyFrame, Bubble, SimBadge, StepCard, TurnNoteView, type BoardProps, type TrackStep } from "./buddyParts";
+import { AnswerPills, BigChoice, BigChoices, BuddyFrame, Bubble, SimBadge, StepCard, TurnNoteView, answeredText, type BoardProps, type TrackStep } from "./buddyParts";
 import { ClashingAsks, SharpenMyBuddy, VagueVsClear } from "./BuddyBoardsL2";
 import { InTheNotesOrNot, PackTheNotes, TwoNotesDisagree } from "./BuddyBoardsL3";
 import { CheckMyBuddy, WrongProof } from "./BuddyBoardsL4";
@@ -231,22 +231,29 @@ function CheckTheClaim({ lessonId, taskId, report, onAdvance }: BoardProps) {
       {c && cur.kind === "verdict" && (
         <StepCard kicker={`Note ${cur.claim + 1} of ${CHECK.claims.length}`} title="What do our notes say?" testId={`vb-check-${c.id}`}>
           {cur.claim === 0 && <p className="hb-hint">Vik found two notes that sound very sure. Sounding sure is not proof. Check each one against your buddy's notes.</p>}
-          <p className="vb-crew-note">“{c.note}”</p>
-          <div data-testid="vb-check-notes">
-            <span className="hb-label">Your buddy's notes (Parts of a plant)</span>
-            <ul className="vb-notes">
-              {CHECK.notes.map((n) => <li key={n.id}><b>{n.id}</b> {n.text}</li>)}
-            </ul>
+          {/* the note and our notes on the left, the three answers beside them: nothing to scroll for */}
+          <div className="vb-decide">
+            <div className="vb-decide-ref">
+              <p className="vb-crew-note">“{c.note}”</p>
+              <div data-testid="vb-check-notes">
+                <span className="hb-label">Your buddy's notes (Parts of a plant)</span>
+                <ul className="vb-notes">
+                  {CHECK.notes.map((n) => <li key={n.id}><b>{n.id}</b> {n.text}</li>)}
+                </ul>
+              </div>
+            </div>
+            <div className="vb-decide-pick">
+              <BigChoices>
+                {CLAIM_VERDICTS.map((o) => (
+                  <BigChoice key={o.id} emoji={o.emoji} label={o.label} selected={v === o.id} onClick={() => judge(c.id, o.id)} testId={`vb-check-${c.id}-${o.id}`} />
+                ))}
+              </BigChoices>
+              {v && !okVerdict(c) && <Note tone="warn">{c.key === "opposite"
+                ? "Read S4 and S5 again. Which way do they say water moves?"
+                : "Look for a note about a cactus. If none of the five mentions it, our notes don't say."}</Note>}
+              {okVerdict(c) && c.key === "not-in-notes" && <Note tone="ok">Right: none of our five notes is about a cactus. It may still be true! “Our notes don't say” is not the same as “wrong”.</Note>}
+            </div>
           </div>
-          <BigChoices>
-            {CLAIM_VERDICTS.map((o) => (
-              <BigChoice key={o.id} emoji={o.emoji} label={o.label} selected={v === o.id} onClick={() => judge(c.id, o.id)} testId={`vb-check-${c.id}-${o.id}`} />
-            ))}
-          </BigChoices>
-          {v && !okVerdict(c) && <Note tone="warn">{c.key === "opposite"
-            ? "Read S4 and S5 again. Which way do they say water moves?"
-            : "Look for a note about a cactus. If none of the five mentions it, our notes don't say."}</Note>}
-          {okVerdict(c) && c.key === "not-in-notes" && <Note tone="ok">Right: none of our five notes is about a cactus. It may still be true! “Our notes don't say” is not the same as “wrong”.</Note>}
         </StepCard>
       )}
       {c && cur.kind === "proof" && (
@@ -456,11 +463,11 @@ function MyBuddy({ lessonId, taskId, report, onAdvance }: BoardProps) {
     setSending(true); setTurnNote(null);
     const r = await sendBuddyTurn({ idempotencyKey: attempt.key, conversationId: attempt.conversationId, cardVersionId: attempt.cardId, expectedHistoryHead: attempt.expectedHead, message: attempt.message });
     setSending(false);
-    const body = r.body as { state?: string; code?: string; message?: string; stop?: boolean } | null;
+    const body = r.body as { state?: string; code?: string; message?: string; stop?: boolean; mode?: string } | null;
     if (r.status === 200 && body?.state === "done") {
       pending.current = null; setMessage("");
       const s = await refresh();
-      setTurnNote({ tone: "ok", text: "The buddy answered. It is a SIMULATION reply, so it does not count." });
+      setTurnNote({ tone: "ok", text: answeredText(body.mode) });
       if (s.kind === "ok") publishBuddyState(s.state);
       return;
     }

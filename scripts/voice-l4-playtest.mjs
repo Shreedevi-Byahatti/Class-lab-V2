@@ -13,6 +13,7 @@ import { chromium } from "playwright";
 import { mkdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { fitCheck } from "./voice-fit.mjs";
 import { bind, dismissStory, freshStudents, makeChecker, openLesson, session, settled, svgOverflowIn } from "./lib/voice-harness.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -73,24 +74,30 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   check(`${vp} check-three · the verdict screen reads the notes but cannot tap one (no proof yet), and shows one question`, { read: await tid("vb-cc-R8-notes-ref").count(), taps: await page.locator('[data-testid^="vb-cc-R8-evidence-"]').count(), tiles: await page.locator('[data-testid^="vb-cc-R8-verdict-"]').count() }, { read: 1, taps: 0, tiles: 3 });
   check(`${vp} check-three · the band is greyed and says what is missing`, { hint: /Pick one first/.test(await tid("lab-band-hint").innerText()), next: await band().count() }, { hint: true, next: 0 });
   await shot("check-three-verdict-screen");
+  await fitCheck(page, check, `${vp} check-three verdict screen`, ["vb-cc-R8-verdict-contradicted", "vb-cc-R8-verdict-supported"]);
   // R8 (supported): called contradicted first, twice
   await tap(tid("vb-cc-R8-verdict-contradicted")); await bandNext();
   check(`${vp} check-three · the proof screen locks the notes until they are needed, then taps one`, { list: await page.locator('ul[data-testid$="-notes"]').count(), band: /Tap a note first/.test(await tid("lab-band-hint").innerText()) }, { list: 1, band: true });
   await shot("check-three-proof-screen");
+  await fitCheck(page, check, `${vp} check-three proof screen`);
   await tap(tid("vb-cc-R8-evidence-S2")); await bandNext();
   check(`${vp} check-three · the last screen says "Check it"`, /Check it/.test(await bandLabel()), true);
   await shot("check-three-check-screen");
+  await fitCheck(page, check, `${vp} check-three check screen`);
   await bandNext();
   check(`${vp} check-three R8 · first wrong check says look again and names no part`, { look: /Read the reply and the notes again/.test(await tid("vb-cc-R8-look").innerText()), named: await tid("vb-cc-R8-look").getAttribute("data-named") }, { look: true, named: "" });
   await shot("check-three-R8-look-again");
+  await fitCheck(page, check, `${vp} check-three look again`);
   await bandNext();
   check(`${vp} check-three R8 · second wrong check opens the verdict screen, names the verdict and marks it`, { hint: /same, the opposite, or nothing/.test(await tid("vb-cc-R8-look").innerText()), named: await tid("vb-cc-R8-look").getAttribute("data-named"), marked: await tid("vb-cc-R8-verdict-contradicted").locator("xpath=..").getAttribute("data-verdict") }, { hint: true, named: "verdict", marked: "wrong" });
   await shot("check-three-R8-named");
+  await fitCheck(page, check, `${vp} check-three named`);
   await reloadTo("check-three");
   check(`${vp} check-three R8 · the named mark survives a reload (it reopens on the verdict screen)`, await tid("vb-cc-R8-verdict-contradicted").locator("xpath=..").getAttribute("data-verdict"), "wrong");
   await tap(tid("vb-cc-R8-verdict-supported")); await bandNext(); await bandNext(); await bandNext();
   check(`${vp} check-three R8 · supported by S2 → checked, written as a four-part entry, then the next reply opens`, { ok: await tid("vb-cc-R8-ok").isVisible(), why: /A note says the same thing/.test(await tid("vb-cc-R8-ok").innerText()), band: /Next reply/.test(await bandLabel()), cards: await ccCards() }, { ok: true, why: true, band: true, cards: 0 });
   await shot("check-three-R8-result");
+  await fitCheck(page, check, `${vp} check-three result`);
   await bandNext();
   check(`${vp} check-three R10 · the next reply is the only one shown`, { next: await tid("vb-cc-R10").isVisible(), of: /Reply 2 of 3/i.test(await tid("vb-cc-R10").innerText()), cards: await ccCards() }, { next: true, of: true, cards: 1 });
   // R10 (not in the notes): called supported with a note first
@@ -114,6 +121,7 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   const kept = await page.evaluate(() => { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k?.startsWith("classlab.voice.v1")) { const v = JSON.parse(localStorage.getItem(k) ?? "{}"); for (const [kk, lab] of Object.entries(v)) if (kk.endsWith("::check-three")) return lab.wrong; } } return null; });
   check(`${vp} check-three · every wrong check is kept for the teacher`, kept, ["R8-verdict", "R8-verdict", "R10-verdict", "R9-evidence", "R9-evidence"]);
   await shot("check-three-done");
+  await fitCheck(page, check, `${vp} check-three done`);
   await reloadTo("check-three");
   check(`${vp} check-three · after reload all three stay checked`, await page.locator('[data-testid^="vb-cc-R"][data-testid$="-ok"]').count(), 3);
   // the door on a done board moves on but records nothing

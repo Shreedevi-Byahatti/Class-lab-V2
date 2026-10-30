@@ -15,6 +15,7 @@ import { chromium } from "playwright";
 import { mkdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { fitCheck } from "./voice-fit.mjs";
 import { bind, dismissStory, freshStudents, makeChecker, openLesson, session, settled, svgOverflowIn } from "./lib/voice-harness.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -200,6 +201,7 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   await board("no-wait-card");
   check(`${vp} no-wait · screen 1: the R17 replay (two SIMULATION turns), ONE question (4 tiles); the band waits`, { sims: await page.locator('[data-testid^="vb-nowait-r17-turn-"] [data-testid="vb-sim"]').count(), tiles: await page.locator('[data-testid^="vb-nowait-wrong-"]:not([data-testid$="-why"])').count(), track: await trackCount(), cta: await ctaText() }, { sims: 2, tiles: 4, track: 4, cta: "Pick one first" });
   await shot("nowait-1-wrong");
+  await fitCheck(page, check, `${vp} no-wait screen 1 (what went wrong)`, ["vb-nowait-wrong-dump", "vb-nowait-wrong-topic", "vb-nowait-wrong-many", "vb-nowait-wrong-fine"]);
   await tap(tid("vb-nowait-wrong-fine"));
   check(`${vp} no-wait · "nothing, it is fine" is refused with a pointer`, { why: await tid("vb-nowait-wrong-why").isVisible(), cta: await ctaText() }, { why: true, cta: "Try another answer" });
   await tap(tid("vb-nowait-wrong-dump"));
@@ -213,10 +215,12 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   await tid("vb-nowait-watch").waitFor({ timeout: 10000 });
   check(`${vp} no-wait R17a · the watch screen shows the replay, two SIMULATION turns, and no question`, { sims: await page.locator('[data-testid^="vb-nowait-R17a-turn-"] [data-testid="vb-sim"]').count(), q: await tid("vb-nowait-judge-gave").count() }, { sims: 2, q: 0 });
   await shot("nowait-3-watch");
+  await fitCheck(page, check, `${vp} no-wait watch`);
   await next();
   await tid("vb-nowait-judge-gave").waitFor({ timeout: 10000 });
   check(`${vp} no-wait R17a · judge 1 of 2 asks only "did it give the whole answer?"`, { two: /1 of 2/i.test(await tid("vb-nowait-judge-gave").innerText()), waited: await tid("vb-nowait-judge-waited").count(), cta: await ctaText() }, { two: true, waited: 0, cta: "Pick one first" });
   await shot("nowait-4-judge-gave");
+  await fitCheck(page, check, `${vp} no-wait judge 1 (gave the answer?)`, ["vb-nowait-R17a-gave-yes", "vb-nowait-R17a-gave-no"]);
   await tap(tid("vb-nowait-R17a-gave-no"));
   check(`${vp} no-wait R17a · "it held the answer back" is refused (the reply says The answer is)`, { look: await tid("vb-nowait-R17a-gave-look").isVisible(), cta: await ctaText() }, { look: true, cta: "Try the other answer" });
   await tap(tid("vb-nowait-R17a-gave-yes"));
@@ -224,10 +228,12 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   await next();
   await tid("vb-nowait-judge-waited").waitFor({ timeout: 10000 });
   await tap(tid("vb-nowait-R17a-waited-no"));
+  await fitCheck(page, check, `${vp} no-wait judge 2 after a wrong pick`, ["vb-nowait-R17a-waited-yes", "vb-nowait-R17a-waited-no"]);
   check(`${vp} no-wait R17a · "it kept going" is refused (it ends with a question)`, { look: await tid("vb-nowait-R17a-waited-waited-look").count() + await tid("vb-nowait-R17a-waited-look").count() > 0, cta: await ctaText() }, { look: true, cta: "Try the other answer" });
   await tap(tid("vb-nowait-R17a-waited-yes"));
   check(`${vp} no-wait R17a · waits but still gives the answer: recorded honestly, NOT done`, { note: /still gave the answer/.test(await tid("vb-nowait-R17a-result").innerText()), done: await tid("vb-done").count(), cta: await ctaText() }, { note: true, done: 0, cta: "Try another wording →" });
   await shot("nowait-5-a");
+  await fitCheck(page, check, `${vp} no-wait judge 2 judged`, ["vb-nowait-R17a-waited-yes", "vb-nowait-R17a-waited-no"]);
   await next();
   await tid("vb-nowait-pick").waitFor({ timeout: 10000 });
   // wording c holds the answer back AND waits
@@ -241,6 +247,7 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   await tap(tid("vb-nowait-R17c-waited-yes"));
   check(`${vp} no-wait R17c · holds back AND waits → done, exactly one way on`, { result: /holds the answer back, and it waits/.test(await tid("vb-nowait-R17c-result").innerText()), done: await tid("vb-done").isVisible(), ways: await wayOn.count() }, { result: true, done: true, ways: 1 });
   await shot("nowait-6-done");
+  await fitCheck(page, check, `${vp} no-wait done`, ["vb-nowait-R17c-waited-yes", "vb-nowait-R17c-waited-no"]);
   check(`${vp} no-wait · the finished screen fits: no scroll, the question title stays in view`, await page.evaluate(() => { const b = document.querySelector(".vb-board .hb-body"); const t = document.querySelector('[data-testid="vb-nowait-judge-waited"] h3, [data-testid="vb-nowait-judge-waited"] h2'); const r = t?.getBoundingClientRect(); const br = b?.getBoundingClientRect(); return { overflow: b ? Math.max(0, b.scrollHeight - b.clientHeight) <= 2 : null, title: !!r && !!br && r.top >= br.top - 1 && r.bottom <= br.bottom }; }), { overflow: true, title: true });
   const nw = await labOf(page, "no-wait-card");
   check(`${vp} no-wait · every wording tried and every wrong pick is kept for the teacher`, { words: nw?.runs?.map((r) => r.wording).sort().join(","), wrong: nw?.wrong, done: nw?.done }, { words: "R17a,R17c", wrong: ["wrong-fine", "R17a-gave-no", "R17a-waited-no"], done: true });

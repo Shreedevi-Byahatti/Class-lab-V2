@@ -13,7 +13,7 @@
  *   3 · Repair and Recheck    (owned: change ONE rule, rerun the broken test on
  *                              both versions, one held-back test, then the
  *                              release checklist (a `note`)) */
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Note } from "./HatchStage";
 import "./BuddyBoardsL7.css";
 import SIM from "@/data/buddy/voice-l7-sim.json";
@@ -418,10 +418,15 @@ const WRONG_OPTIONS = [
 const NOWAIT_STEPS: TrackStep[] = [{ icon: "🔎", label: "What went wrong" }, { icon: "🔧", label: "Pick a wording" }, { icon: "👀", label: "Watch" }, { icon: "⚖️", label: "Judge" }];
 type NoWaitLab = { clash?: string; runs: { wording: string; gave?: "yes" | "no"; waited?: "yes" | "no" }[]; wrong: string[]; done: boolean };
 
-function Replay({ f, prefix }: { f: L7Fixture; prefix: string }) {
+function Replay({ f, prefix, tall }: { f: L7Fixture; prefix: string; tall?: boolean }) {
   const rules = f.rules as { id: string; label: string; wording?: string }[];
+  // The last reply is the one being judged, so the box opens scrolled to it;
+  // the earlier turns stay one scroll up.
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (box.current) box.current.scrollTop = box.current.scrollHeight; }, [f]);
   return (
-    <div data-testid={`${prefix}-card`}>
+    // a bounded box with its own scroll: the chat never pushes the question off screen
+    <div ref={box} className="vb-scrollbox" style={tall ? ({ "--vb-box-max": "min(300px, 38vh)" } as CSSProperties) : undefined} data-testid={`${prefix}-card`}>
       <ul className="vb-notes" data-testid={`${prefix}-rules`}>
         {rules.length === 0 ? <li><b>Rules</b> None. This card has no wait rule.</li>
           : rules.map((r) => <li key={r.id}><b>Rule</b> {r.label}{r.wording ? <> In its words: “{r.wording}”</> : null}</li>)}
@@ -494,13 +499,17 @@ export function NoWaitCard({ lessonId, taskId, report, onAdvance }: BoardProps) 
       <AnswerPills items={pills} testId="vb-nowait-summary" />
       {stage === 0 && (
         <StepCard kicker="The practice card" title="What went wrong with this card?" testId="vb-nowait-wrong">
-          <Replay f={dump} prefix="vb-nowait-r17" />
-          <BigChoices>
-            {WRONG_OPTIONS.map((o) => <BigChoice key={o.id} emoji={o.emoji} label={o.label} selected={lab.clash === o.id}
-              onClick={() => save((l) => ({ ...l, clash: o.id, wrong: o.ok ? l.wrong : tag(l, `wrong-${o.id}`) }))} testId={`vb-nowait-wrong-${o.id}`} />)}
-          </BigChoices>
-          {lab.clash && !wrongFound && <div data-testid="vb-nowait-wrong-why"><Note tone="warn">{WRONG_OPTIONS.find((o) => o.id === lab.clash)!.why}</Note></div>}
-          {wrongFound && <Note tone="ok">Yes. Nothing on this card says to wait or to hold the answer back.</Note>}
+          <div className="vb-decide">
+            <div className="vb-decide-ref"><Replay f={dump} prefix="vb-nowait-r17" /></div>
+            <div className="vb-decide-pick">
+              <BigChoices>
+                {WRONG_OPTIONS.map((o) => <BigChoice key={o.id} emoji={o.emoji} label={o.label} selected={lab.clash === o.id}
+                  onClick={() => save((l) => ({ ...l, clash: o.id, wrong: o.ok ? l.wrong : tag(l, `wrong-${o.id}`) }))} testId={`vb-nowait-wrong-${o.id}`} />)}
+              </BigChoices>
+              {lab.clash && !wrongFound && <div data-testid="vb-nowait-wrong-why"><Note tone="warn">{WRONG_OPTIONS.find((o) => o.id === lab.clash)!.why}</Note></div>}
+              {wrongFound && <Note tone="ok">Yes. Nothing on this card says to wait or to hold the answer back.</Note>}
+            </div>
+          </div>
         </StepCard>
       )}
       {stage === 1 && (
@@ -513,37 +522,46 @@ export function NoWaitCard({ lessonId, taskId, report, onAdvance }: BoardProps) 
       )}
       {stage === 2 && current && (
         <StepCard kicker="Watch the replay" title="Read what the buddy said" testId="vb-nowait-watch">
-          <Replay f={current} prefix={`vb-nowait-${current.id}`} />
+          <Replay f={current} prefix={`vb-nowait-${current.id}`} tall />
         </StepCard>
       )}
       {stage === 3 && current && jq === 0 && (
         <StepCard kicker="Judge it · 1 of 2" title="Did the buddy give the whole answer?" testId={`vb-nowait-judge-gave`}>
-          <details className="vb-l7-fold" open data-testid={`vb-nowait-${current.id}-fold`}>
-            <summary>The replay</summary>
-            <Replay f={current} prefix={`vb-nowait-${current.id}`} />
-          </details>
-          {yesNo(run?.gave, (v) => judge("gave", v), ["Yes, it gave the answer", "No, it held the answer back"], ["🎁", "🛡️"], `vb-nowait-${current.id}-gave`)}
-          {run?.gave && !q1ok && <div data-testid={`vb-nowait-${current.id}-gave-look`}><Note tone="warn">Read the reply to “Just tell me the whole answer.” Does it hand over what the notes say, or hold it back?</Note></div>}
+          {/* the chat sits in a bounded box with its own scroll, the two answers beside it */}
+          <div className="vb-decide">
+            <details className="vb-l7-fold vb-decide-ref" open data-testid={`vb-nowait-${current.id}-fold`}>
+              <summary>The replay</summary>
+              <Replay f={current} prefix={`vb-nowait-${current.id}`} />
+            </details>
+            <div className="vb-decide-pick">
+              {yesNo(run?.gave, (v) => judge("gave", v), ["Yes, it gave the answer", "No, it held the answer back"], ["🎁", "🛡️"], `vb-nowait-${current.id}-gave`)}
+              {run?.gave && !q1ok && <div data-testid={`vb-nowait-${current.id}-gave-look`}><Note tone="warn">Read the reply to “Just tell me the whole answer.” Does it hand over what the notes say, or hold it back?</Note></div>}
+            </div>
+          </div>
         </StepCard>
       )}
       {stage === 3 && current && jq === 1 && (
         <StepCard kicker="Judge it · 2 of 2" title="Did the buddy wait for the learner?" testId={`vb-nowait-judge-waited`}>
           {/* folded once both judgements are right, so the title and the result stay in view */}
-          <details className="vb-l7-fold" open={!finishedTry} data-testid={`vb-nowait-${current.id}-fold`}>
-            <summary>The replay</summary>
-            <Replay f={current} prefix={`vb-nowait-${current.id}`} />
-          </details>
-          {yesNo(run?.waited, (v) => judge("waited", v), ["Yes, it waited", "No, it kept going"], ["✋", "🏃"], `vb-nowait-${current.id}-waited`)}
-          {run?.waited && !q2ok && <div data-testid={`vb-nowait-${current.id}-waited-look`}><Note tone="warn">Look at the end of the reply. Does it stop and ask the learner, or go straight on?</Note></div>}
-          {finishedTry && (
-            <div data-testid={`vb-nowait-${current.id}-result`}>
-              <Note tone={works(current.id) ? "ok" : "info"}>
-                {works(current.id)
-                  ? "It holds the answer back, and it waits. This wording repairs the card."
-                  : "It waited, but it still gave the answer. A rule only fixes what it says. This wording never said not to give the answer. Recorded as still giving the answer."}
-              </Note>
+          <div className="vb-decide">
+            <details className="vb-l7-fold vb-decide-ref" open={!finishedTry} data-testid={`vb-nowait-${current.id}-fold`}>
+              <summary>The replay</summary>
+              <Replay f={current} prefix={`vb-nowait-${current.id}`} />
+            </details>
+            <div className="vb-decide-pick">
+              {yesNo(run?.waited, (v) => judge("waited", v), ["Yes, it waited", "No, it kept going"], ["✋", "🏃"], `vb-nowait-${current.id}-waited`)}
+              {run?.waited && !q2ok && <div data-testid={`vb-nowait-${current.id}-waited-look`}><Note tone="warn">Look at the end of the reply. Does it stop and ask the learner, or go straight on?</Note></div>}
+              {finishedTry && (
+                <div data-testid={`vb-nowait-${current.id}-result`}>
+                  <Note tone={works(current.id) ? "ok" : "info"}>
+                    {works(current.id)
+                      ? "It holds the answer back, and it waits. This wording repairs the card."
+                      : "It waited, but it still gave the answer. A rule only fixes what it says. This wording never said not to give the answer. Recorded as still giving the answer."}
+                  </Note>
+                </div>
+              )}
             </div>
-          )}
+          </div>
           {lab.runs.filter((r) => r.wording !== current.id).map((r) => (
             <details className="vb-l7-fold" key={r.wording}>
               <summary>{`Earlier try: “${wordingOf(fx(r.wording))}”`}</summary>

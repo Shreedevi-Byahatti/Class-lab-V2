@@ -11,6 +11,7 @@ import { chromium } from "playwright";
 import { mkdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { fitCheck } from "./voice-fit.mjs";
 import { bind, dismissStory, freshStudents, makeChecker, openLesson, session, settled, svgOverflowIn } from "./lib/voice-harness.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -107,6 +108,7 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   await board("clashing-asks");
   check(`${vp} clashing-asks · the clashing card's reply asks five questions`, ((await tid("vb-clash-reply").innerText()).match(/\?/g) ?? []).length, 5);
   await shot("clash-1-spot");
+  await fitCheck(page, check, `${vp} clash screen 1 (spot it)`, ["vb-clash-topic", "vb-clash-clash"]);
   await tap(tid("vb-clash-topic"));
   check(`${vp} clashing-asks · a wrong diagnosis is refused with a pointer`, /ONE question and FIVE/.test(await stage()), true);
   await tap(tid("vb-clash-clash"));
@@ -116,11 +118,13 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   await next();
   check(`${vp} clashing-asks · each fix shows ITS OWN reply, badged`, await page.locator('[data-testid="vb-clash-run"] [data-testid="vb-sim"]').count(), 1);
   await shot("clash-3-check");
+  await fitCheck(page, check, `${vp} clash screen 3 (check the reply)`, ["vb-clash-run-met", "vb-clash-run-not-met"]);
   await tap(tid("vb-clash-run-met"));
   check(`${vp} clashing-asks · judging by the fix, not the reply, is refused`, /Count the question marks/.test(await stage()), true);
   await tap(tid("vb-clash-run-not-met"));
   check(`${vp} clashing-asks · a fix that still asks five is recorded as still five`, /still asks five/.test(await stage()), true);
   await shot("clashing-asks-still-five");
+  await fitCheck(page, check, `${vp} clash still five`, ["vb-clash-run-met", "vb-clash-run-not-met"]);
   check(`${vp} clashing-asks · the band offers another fix, not the way out`, (await tid("lab-band-next").innerText()).trim(), "Try another fix →");
   await next();
   await tap(tid("vb-clash-try-R6a"));
@@ -129,6 +133,7 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   check(`${vp} clashing-asks · done once a fix is judged by what it did`, await tid("vb-done").isVisible(), true);
   check(`${vp} clashing-asks · both tries are kept as history`, (await tid("vb-clash-history").innerText()).includes("Try 2"), true);
   await shot("clashing-asks-done");
+  await fitCheck(page, check, `${vp} clash done`);
   await reloadTo("clashing-asks");
   check(`${vp} clashing-asks · after reload both tries are still there`, (await tid("vb-clash-history").innerText()).includes("Try 2"), true);
 

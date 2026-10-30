@@ -109,10 +109,17 @@ export function TapSentences({ text, picked, onPick, prefix, enabled }: {
   );
 }
 
+/** The note after a reply arrives. It names the reply's REAL mode, like the
+ *  badge (a live reply was once told it was a SIMULATION). */
+export function answeredText(mode: string | undefined): string {
+  const kind = mode === "live" ? "a LIVE AI reply" : mode === "recording" ? "a RECORDED reply" : "a SIMULATION reply";
+  return `The buddy answered. It is ${kind}, and in this preview it does not count.`;
+}
+
 export function PreviewStrip() {
   return (
     <p className="vb-preview" data-testid="vb-preview-strip" role="note">
-      <strong>Developer preview.</strong> Replies come from the practice machine and are marked SIMULATION.
+      <strong>Developer preview.</strong> Every reply is labeled SIMULATION, RECORDED or LIVE AI.
       Nothing on this board counts as progress.
     </p>
   );
@@ -200,12 +207,12 @@ export function useBuddyTurn(opts?: { onRefused?: (actionId: string) => void }) 
     setSending(true); setNote(null);
     const r = await sendBuddyTurn({ idempotencyKey: attempt.key, conversationId: attempt.conversationId, cardVersionId: attempt.cardId, expectedHistoryHead: attempt.expectedHead, message: attempt.message });
     setSending(false);
-    const body = r.body as { state?: string; code?: string; message?: string; conversationId?: string; buddyTurn?: { id?: string; text?: string } } | null;
+    const body = r.body as { state?: string; code?: string; message?: string; mode?: string; conversationId?: string; buddyTurn?: { id?: string; text?: string } } | null;
     if (r.status === 200 && body?.state === "done" && body.conversationId && body.buddyTurn?.id) {
       pending.current = null;
       const s = await refresh();
       if (s.kind === "ok") publishBuddyState(s.state);
-      setNote({ tone: "ok", text: "The buddy answered. It is a SIMULATION reply, so it does not count." });
+      setNote({ tone: "ok", text: answeredText(body.mode) });
       return { conversationId: body.conversationId, buddyTurnId: body.buddyTurn.id, buddyText: body.buddyTurn.text ?? "" };
     }
     if (r.status === 200 && body?.state === "refused") {

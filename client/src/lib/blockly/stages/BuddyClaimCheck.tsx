@@ -309,15 +309,18 @@ function Screen({ f, n, of, phase, phases, config, notes, lab, c, j, wrong, name
       };
     }
   })();
+  const split = phase === "verdict" || (phase === "claim" && find);
   return (
     <div className="vb-l4-card">
       <AnswerPills items={pills} testId={`${p}-pills`} />
       <StepCard kicker={kicker} title={body.title} testId={p}>
         <div data-testid={`${p}-checker`}>
           {/* the reply and the notes it is judged against sit side by side, so the tiles stay in view */}
-          {phase === "verdict" || (phase === "claim" && find) ? <div className="vb-l4-split"><div>{reply}</div><div><NotesRef p={p} notes={notes} /></div></div> : phase === "claim" && reply}
+          {/* the "look again" note goes under the reply, in the column that has room, so the tiles do not drop off screen */}
+          {split && <div className="vb-l4-split"><div>{reply}{look}</div><div><NotesRef p={p} notes={notes} /></div></div>}
+          {!split && phase === "claim" && reply}
           {body.node}
-          {look}
+          {!split && look}
         </div>
       </StepCard>
     </div>

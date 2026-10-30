@@ -22,7 +22,7 @@
 .vb-l4-split { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 4px 18px; align-items: start; }
 .vb-l4-split .vb-l4-notes { grid-template-columns: 1fr; gap: 3px; margin: 4px 0 8px; }
 .vb-l4-split .vb-l4-notes li { font-size: 13px; padding: 2px 8px; }
-.vb-l4-card .vb-big { min-height: 58px; padding-block: 8px; }
+.vb-l4-card .vb-big { min-height: 52px; padding-block: 6px; }
 .vb-l4-card .vb-l4-notes li { padding-block: 3px; }
 .vb-l4-line .vb-quote { margin: 2px 0; }
 .vb-l4-line .hb-hint { margin: 0 0 2px; }

@@ -14,3 +14,5 @@
 .vb-l7-log .vb-pills { margin-top: 6px; }
 .vb-l7-fold { margin-top: 10px; border-top: 1px dashed rgba(139, 92, 246, 0.35); padding-top: 6px; }
 .vb-l7-fold > summary { cursor: pointer; font-size: 13px; font-weight: 800; color: #8b5cf6; padding: 4px 0; }
+.vb-decide > .vb-l7-fold { margin-top: 0; border-top: 0; padding-top: 0; }
+.vb-decide > .vb-l7-fold > summary { padding: 0 0 4px; }
