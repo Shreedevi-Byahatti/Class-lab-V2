@@ -240,7 +240,7 @@ function Frame({ title, who, at, children, done, onAdvance }: { title: string; w
   return (
     <div className="lab-frame" data-phase={["look", "do", "check"][shown]}>
       <LabBoardStrip count={LOOK_DO_CHECK.length} at={shown} />
-      <LabBoardTitleBar title={title} />
+      <LabBoardTitleBar title={title} track={{ steps: LOOK_DO_CHECK, at: shown }} />
       <LabBoardSteps steps={LOOK_DO_CHECK} at={shown} />
       <div className="hb-board" data-phase={["look", "do", "check"][shown]}>
         {/* Focusable so PageDown/arrow keys scroll a long board (it scrolls on its own since R2-03). */}
