@@ -2228,7 +2228,7 @@ it found.
 `/modules/:id` (frame 02) and the chrome:
 - **Commits:** `35cedebd` data helpers (additive), `6a28eccb`, `d575dac7`,
   `ba233625`, then fix rounds `602392a7` and `6dd50540`, the nav sets
-  (`b2a…`, TopNav) and the teacher `/portfolio` route (`290614bf`).
+  (`ca4ccec3`, TopNav) and the teacher `/portfolio` route (`290614bf`).
 - **Merged:** portfolio head, cleanly.
 - **Gates:** typecheck, `test:client` 470/470, `validate:lessons` 63, build,
   and `check-theme` 0 failed / 3 warnings.
