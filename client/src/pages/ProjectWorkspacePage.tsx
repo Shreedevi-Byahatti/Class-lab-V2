@@ -3330,6 +3330,13 @@ export function ProjectWorkspacePage() {
           openTabIds={openTabIds}
           activeTabId={activeTabId}
           onOpenFile={qmLesson ? (id) => { openTab(id); if (lesson?.tasks.some((t) => t.id === id)) selectTask(id); } : openTab}
+          // Quiz Master, per step: ASSETS (upload, made pictures) only on a step
+          // whose own action makes or takes a picture or file. Other lessons:
+          // unchanged (shown).
+          showAssets={qmLesson ? (() => {
+            const t = lesson?.tasks.find((x) => x.id === activeTabId) ?? lesson?.tasks.find((x) => x.id === project?.currentTaskId);
+            return ["image", "upload", "character-sheet"].includes(t?.cta?.action ?? "");
+          })() : undefined}
         />
       )}
       <div className="flex-1 min-w-0 flex flex-col relative">
