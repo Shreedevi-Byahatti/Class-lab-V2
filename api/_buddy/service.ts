@@ -10,7 +10,7 @@ import { LayeredModerator, OpenAIModeration, OpenAIProvider } from "./openai.js"
 import { approxTokens, capCents, microUsd } from "./pricing.js";
 import { CHILD_PACKETS, getPacket, replySentences, type Packet } from "./content.js";
 import { cardFingerprint, messageDigest } from "./hash.js";
-import { CHILD_COPY, FakeModerator, ModerationUnavailable, hasPersonalDetail, rawSafetyVerdict, redactForBuddy, type BuddyModerator, type ModerationCategory } from "./moderation.js";
+import { CHILD_COPY, FakeModerator, ModerationUnavailable, hasPersonalDetail, ownLayerVerdict, rawSafetyVerdict, redactForBuddy, type BuddyModerator, type ModerationCategory } from "./moderation.js";
 import { FakeProvider, type BuddyProvider, type ProviderResult, type Usage } from "./provider.js";
 import { CardBody, DeleteBody, FactsBody, ReviewBody, TurnBody, type FactBodyT, type TurnBodyT } from "./schema.js";
 import type {
@@ -107,9 +107,12 @@ export async function handleTurn(student: Student, raw: unknown): Promise<Result
     return blocked(safety.category, safety.disclosure);
   }
   // Then private details are hidden (Suneet, 2026-10-30: do what Concy does,
-  // never refuse): the key check, the digest, moderation, the store and the
-  // model only ever get the redacted text, so the raw words are never kept,
-  // hashed or sent.
+  // never refuse): the key check, the digest, the store and the model only
+  // ever get the redacted text, so the raw words are never kept, hashed or
+  // given to the model. The safety moderation (our layer + the vendor
+  // classifier) judges the RAW words below (Suneet, 2026-10-30: yes, raw to
+  // moderation; G1-5 re-review NEW-1: "I live in fear he rapes me" redacted
+  // to "I live in [address]" passed the vendor).
   const b = { ...sent, message: redactForBuddy(sent.message) };
   const hidden = b.message !== sent.message;
   const notice = hidden ? ("private_hidden" as const) : undefined;
@@ -117,7 +120,7 @@ export async function handleTurn(student: Student, raw: unknown): Promise<Result
 
   // The key FIRST: before moderation, the head check or any template lookup.
   const existing = await d.store.findAction(student.id, b.idempotencyKey);
-  if (existing) return replay(student, existing, b, digest);
+  if (existing) return replay(student, existing, b, digest, sent.message);
 
   const card = await d.store.getCard(student.id, b.cardVersionId);
   if (!card) return r(404, { code: "CARD_NOT_FOUND" });
@@ -130,12 +133,18 @@ export async function handleTurn(student: Student, raw: unknown): Promise<Result
   const packet = getPacket(card.fields.packetId, card.fields.packetVersion);
   if (!packet) return r(409, { code: "PACKET_UNAVAILABLE" });
 
-  // Input moderation: a blocked input is never sent, saved, synced or logged.
-  // A "personal" verdict on the already-redacted text is not a block: the
-  // private details are hidden, which is the whole answer to them.
+  // Input moderation, on the RAW words: a blocked input is never sent, saved,
+  // synced or logged. A "personal" verdict is not a block: the private details
+  // are hidden, which is the whole answer to them.
   try {
-    const v = await d.moderator.checkInput(b.message, { kind: "question", topicWords: packet.topicWords });
-    if (!v.ok && v.category !== "personal") {
+    let v = await d.moderator.checkInput(sent.message, { kind: "question", topicWords: packet.topicWords });
+    // Our layer stops at "personal" on the raw words, before its off-topic
+    // check: judge the topic on the redacted text, locally (no vendor call).
+    if (v.ok || v.category === "personal") {
+      const topic = ownLayerVerdict(b.message, "question", packet.topicWords);
+      v = !topic.ok && topic.category === "offtopic" ? topic : { ok: true };
+    }
+    if (!v.ok) {
       await d.store.recordSafetyEvent(student.id, v.category, iso(d.now()));
       d.log({ event: "turn-blocked", category: v.category, cardId: card.id });
       const res = blocked(v.category, v.disclosure);
@@ -180,7 +189,7 @@ export async function handleTurn(student: Student, raw: unknown): Promise<Result
     case "duplicate": {
       // The same key raced us on its first use: answer as a retry of it.
       const again = await d.store.findAction(student.id, b.idempotencyKey);
-      return again ? replay(student, again, b, digest) : r(409, { code: "IDEMPOTENCY_CONFLICT" });
+      return again ? replay(student, again, b, digest, sent.message) : r(409, { code: "IDEMPOTENCY_CONFLICT" });
     }
     case "stale": return r(409, { code: "STALE_CONVERSATION", headTurnId: res.headTurnId });
     case "in_flight": return r(409, { code: "ACTION_IN_FLIGHT" });
@@ -325,10 +334,10 @@ function present(a: ActionRow, o: ActionOutcome, turns: TurnRow[] | null, replay
 /** A changed request on a used key never gets an answer (⟲R4), but its text
  *  is still screened: a child in distress gets the help path, not a bare 409
  *  (review #13). No reservation, provider call or storage either way. */
-async function conflict(student: Student, a: ActionRow, b: TurnBodyT): Promise<Result> {
+async function conflict(student: Student, a: ActionRow, b: TurnBodyT, raw: string): Promise<Result> {
   const d = getBuddyDeps();
   try {
-    const v = await d.moderator.checkInput(b.message, { kind: "wording" });
+    const v = await d.moderator.checkInput(raw, { kind: "wording" });
     if (!v.ok && v.category !== "personal") {
       await d.store.recordSafetyEvent(student.id, v.category, iso(d.now()));
       d.log({ event: "turn-blocked", category: v.category, on: "conflicting-key" });
@@ -340,19 +349,19 @@ async function conflict(student: Student, a: ActionRow, b: TurnBodyT): Promise<R
   return r(409, { code: "IDEMPOTENCY_CONFLICT", actionId: a.id });
 }
 
-async function replay(student: Student, a: ActionRow, b: TurnBodyT, digest: string): Promise<Result> {
+async function replay(student: Student, a: ActionRow, b: TurnBodyT, digest: string, raw: string): Promise<Result> {
   const d = getBuddyDeps();
   const now = d.now();
   const sameTarget = a.requestedNew ? b.conversationId === "new" : b.conversationId === a.conversationId;
   if (!sameTarget || b.cardVersionId !== a.cardId || b.expectedHistoryHead !== a.expectedHead) {
-    return conflict(student, a, b);
+    return conflict(student, a, b, raw);
   }
   // Deleted or 30-day-expired text: only a non-content marker is left; no
   // replay of text and no new call (⟲R4 retention).
   if (a.messageDigest === null || a.textRemovedAt || a.createdAt < expiredAt(now)) {
     return r(409, { code: "ACTION_EXPIRED", actionId: a.id });
   }
-  if (a.messageDigest !== digest) return conflict(student, a, b);
+  if (a.messageDigest !== digest) return conflict(student, a, b, raw);
   if (a.state === "pending" || a.state === "unknown") {
     const before = new Date(now.getTime() - ABANDON_AFTER_MS).toISOString();
     const abandoned: ActionOutcome = { httpStatus: 503, state: "abandoned", reason: "abandoned" };
@@ -397,7 +406,7 @@ export async function handleSaveCard(student: Student, raw: unknown): Promise<Re
   };
   const hidden = wording.job !== job || Object.entries(wording.rules).some(([k, v]) => v !== b.wording.rules[k as keyof typeof b.wording.rules]);
   const texts = [wording.job, ...Object.values(wording.rules)].filter((t): t is string => !!t);
-  const mod = await moderateWording(d, student, texts);
+  const mod = await moderateWording(d, student, rawTexts);
   if (mod) return mod;
   const fields = { ...b.fields, criteria: [...new Set(b.fields.criteria)], sentenceIds: [...new Set(b.fields.sentenceIds)] };
   const res = await d.store.saveCard({
@@ -408,8 +417,10 @@ export async function handleSaveCard(student: Student, raw: unknown): Promise<Re
   // A generation the server never issued cannot be judged stale (review #4).
   if (res.status === "bad_generation") return r(409, { code: "BAD_GENERATION" });
   if (res.status === "id_in_use" || !("card" in res)) return r(409, { code: "ID_IN_USE" });
-  // Saved: only now is a hidden detail recorded and the teacher told (D3).
-  if (hidden) {
+  // Newly saved: only now is a hidden detail recorded and the teacher told,
+  // once (D3; NEW-3: an "existing" or "unchanged" save of the same card never
+  // alerts again).
+  if (hidden && res.status === "saved") {
     if (rawTexts.some(hasPersonalDetail)) await d.store.recordSafetyEvent(student.id, "personal", iso(d.now()));
     d.log({ event: "wording-private-hidden" });
   }
@@ -433,7 +444,7 @@ async function rawSafety(d: BuddyDeps, student: Student, texts: string[], event:
   return null;
 }
 
-/** Moderation of already-REDACTED card or fact text: a "personal" verdict is
+/** Moderation of the RAW card or fact text (the vendor needs the real words): a "personal" verdict is
  *  not a block (the details are hidden, which is the answer to them). */
 async function moderateWording(d: BuddyDeps, student: Student, texts: string[]): Promise<Result | null> {
   try {
@@ -547,7 +558,7 @@ export async function handleFacts(student: Student, raw: unknown): Promise<Resul
         factsHidden = true;
         if (hasPersonalDetail(free)) flaggedFacts.push(f.id);
       }
-      const mod = await moderateWording(d, student, [safe]);
+      const mod = await moderateWording(d, student, [free]);
       if (mod) return { ...mod, body: { ...mod.body, factId: f.id } };
     }
     prepared.push({ f, data, text, conversationId: convId, dropped });
@@ -560,8 +571,11 @@ export async function handleFacts(student: Student, raw: unknown): Promise<Resul
     });
     out.push({ id: p.f.id, status: res.status, textRemoved: "textRemoved" in res ? res.textRemoved : false });
   }
-  // Saved: only now is each hidden detail recorded and the teacher told (D3).
-  for (const id of flaggedFacts) {
+  // Newly inserted: only now is each hidden detail recorded and the teacher
+  // told, once (D3; NEW-3: a retried fact comes back "existing" and never
+  // alerts again).
+  const inserted = new Set(out.filter((o) => o.status === "inserted").map((o) => o.id));
+  for (const id of flaggedFacts.filter((f) => inserted.has(f))) {
     await d.store.recordSafetyEvent(student.id, "personal", iso(now));
     d.log({ event: "fact-private-hidden", factId: id });
   }

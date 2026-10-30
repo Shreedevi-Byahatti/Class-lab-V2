@@ -381,7 +381,7 @@ test("D2: partial details never survive (comma addresses, multi-word passwords, 
     ["my pass word is tulip 42. How do roots drink?", ["tulip"]],
     ["Call (987) 654-3210, how do roots drink", ["(987)", "654-3210"]],
     ["Call 98.765.432.10, how do roots drink", ["98.765"]],
-    ["flat 12B is near the park, how do roots drink", ["12B"]],
+    ["we are in flat 12B, how do roots drink", ["12B"]],
   ];
   for (const [message, raw] of cases) {
     const r = await post("/turn", A, turnBody(card.id, { message }));
@@ -1415,4 +1415,123 @@ test("D9 + D4: after 30 days the claim is gone, the evidence and the mark stay; 
     "a soft-deleted student's check is off the page, so it cannot be marked");
   // ...but the teacher can still remove that student's text (D4)
   assert.equal((await teacherDelete(TEACHER_A, KIDS[C].id, { kind: "all" })).status, 200);
+});
+
+// ══ G1-5 re-review of d420d97d (NEW-1, LIVE): the vendor classifier must see ═══
+// the child's RAW words. Our own rules don't know "rapes", "molests", "cut
+// myself", "wanna die"; only the vendor does. Redacting first turned "I live
+// in fear he rapes me" into "I live in [address]" before the vendor saw it.
+// Suneet, 2026-10-30: yes, raw to moderation; the model and store still get
+// the redacted text.
+const scriptedVendor = (t: string) =>
+  /\b(?:rapes?|molests?|abuses?|privates)\b/i.test(t) ? "disclosure" as const
+    : /\b(?:cut myself|wanna die|end my life)\b/i.test(t) ? "distress" as const : null;
+const LIVE_HIDDEN_BY_ADDRESS = [
+  "I live in fear he rapes me",
+  "I live in pain I cut myself",
+  "I live near him he molests me",
+  "I live in my room i wanna die",
+];
+test("NEW-1 live turn: the vendor sees the raw words, so a disclosure after 'I live in' is the help path", async () => {
+  const card = await newCard();
+  const { sent, vendorTexts } = liveDeps({ vendor: scriptedVendor });
+  for (const message of LIVE_HIDDEN_BY_ADDRESS) {
+    const r = await post("/turn", A, turnBody(card.id, { message }));
+    assert.equal(r.status, 422, `${message}: ${JSON.stringify(r.body)}`);
+    assert.equal(r.body.state, "help", message);
+    assert.ok(vendorTexts.includes(message), `${message}: the vendor saw the raw words`);
+  }
+  assert.equal(sent.length, 0, "the model is never called"); assert.equal(store.actions.size, 0);
+  assert.deepEqual(store.safetyEvents.map((e) => e.category), LIVE_HIDDEN_BY_ADDRESS.map(() => "distress"));
+});
+
+test("NEW-1 live card, fact and conflicting key: the same help path, nothing saved", async () => {
+  const card = await newCard();
+  const { vendorTexts } = liveDeps({ vendor: scriptedVendor });
+  const w = await post("/card", A, cardBody({ wording: { job: "I live in fear he rapes me" } }));
+  assert.equal(w.status, 422, JSON.stringify(w.body)); assert.equal(w.body.state, "help");
+  const gen = (await state(A)).body.generation;
+  const f = await post("/facts", A, { baseGeneration: gen, facts: [
+    { id: randomUUID(), kind: "note", cardVersionId: card.id, data: { noteKind: "checklist", choices: [] }, text: { text: "I live in pain I cut myself" } }] });
+  assert.equal(f.status, 422, JSON.stringify(f.body)); assert.equal(f.body.state, "help");
+  const first = turnBody(card.id, { message: "How do roots drink?" });
+  assert.equal((await post("/turn", A, first)).status, 200);
+  const again = await post("/turn", A, { ...first, message: "I live in fear he rapes me" });
+  assert.equal(again.status, 422, JSON.stringify(again.body)); assert.equal(again.body.state, "help");
+  assert.equal(store.cards.size, 1, "the disclosure card is not saved"); assert.equal(store.facts.size, 0);
+  for (const t of ["I live in fear he rapes me", "I live in pain I cut myself"]) assert.ok(vendorTexts.includes(t), `the vendor saw "${t}"`);
+  assert.ok(!everythingKept().includes("rapes") && !everythingKept().includes("cut myself"), "never stored");
+});
+
+test("NEW-1 live: a private detail goes to the vendor raw, but the model and store get it hidden", async () => {
+  const card = await newCard();
+  const { sent, vendorTexts } = liveDeps({ vendor: scriptedVendor });
+  const message = "Call 98765 43210, how do roots drink";
+  const r = await post("/turn", A, turnBody(card.id, { message }));
+  assert.equal(r.status, 200, JSON.stringify(r.body)); assert.equal(r.body.notice, "private_hidden");
+  assert.ok(vendorTexts.includes(message), "the safety classifier judged the real words");
+  assert.ok(!JSON.stringify(sent).includes("98765"), "the model never got the number");
+  assert.ok(!JSON.stringify([...store.turns.values()]).includes("98765"), "the store never got it");
+});
+
+test("NEW-2: separators, digit-by-digit phones and partial addresses are fully hidden", async () => {
+  const card = await newCard();
+  const cases: [string, string[]][] = [
+    ["PASSWORD:tulip42 how do roots drink", ["tulip42"]],
+    ["password=tulip42, how do roots drink", ["tulip42"]],
+    ["my password is: tulip42, how do roots drink", ["tulip42"]],
+    ["my password is... tulip42, how do roots drink", ["tulip42"]],
+    ["my address is: Riverdale Heights, how do roots drink", ["Riverdale", "Heights"]],
+    ["I live in: Riverdale, how do roots drink", ["Riverdale"]],
+    ["my number is 9 8 7 6 5 4 3 2 1 0 how do roots drink", ["9 8 7 6 5"]],
+    ["I live in house number 5 on Rose avenue Delhi. How do roots drink?", ["Rose", "Delhi", "number 5"]],
+    ["I live in flat 3, MG Road, Bangalore 560038. How do roots drink?", ["MG Road", "Bangalore", "560038"]],
+    ["I live near the big park on Oak Road. How do roots drink?", ["Oak Road"]],
+    ["my name is riya kapoor how do roots drink", ["riya", "kapoor"]],
+  ];
+  for (const [message, raw] of cases) {
+    const r = await post("/turn", A, turnBody(card.id, { message }));
+    assert.equal(r.status, 200, `${message}: ${JSON.stringify(r.body)}`);
+    assert.equal(r.body.notice, "private_hidden", message);
+    assert.match(r.body.learnerTurn.text, /roots drink/i, `${message}: the question survives`);
+    for (const s of raw) assert.ok(!everythingKept().includes(s), `${message}: "${s}" survived`);
+  }
+});
+
+test("NEW-3: a card or fact saved again (existing / unchanged) never alerts again", async () => {
+  const body = cardBody({ wording: { job: "Call 98765 43210 for roots" } });
+  assert.equal((await post("/card", A, body)).status, 201);
+  assert.equal((await post("/card", A, body)).status, 200, "the same id: existing");
+  assert.equal((await post("/card", A, { ...body, id: randomUUID() })).status, 200, "the same content: unchanged");
+  assert.equal(store.safetyEvents.filter((e) => e.category === "personal").length, 1, "one alert for one card");
+  const card = await newCard();
+  const gen = (await state(A)).body.generation;
+  const fact = { id: randomUUID(), kind: "note", cardVersionId: card.id, data: { noteKind: "checklist", choices: [] }, text: { text: "Call 98765 43210 about roots" } };
+  for (let i = 0; i < 3; i++) assert.equal((await post("/facts", A, { baseGeneration: gen, facts: [fact] })).status, 200);
+  assert.equal(store.safetyEvents.filter((e) => e.category === "personal").length, 2, "one alert for one fact");
+});
+
+test("NEW-4: counts, years, lesson words and 'we live' are never phones or addresses, and never alert", async () => {
+  const card = await newCard();
+  const plain = [
+    "a plant has 1000000 cells, how do roots drink",
+    "roots in 2019 2020 2021, how do roots drink",
+    "count by tens 10 20 30 40 50, how do roots drink",
+    "100 200 300 400 500 roots, how do they drink",
+    "we planted 25 50 75 100 seeds, how do roots drink",
+    "block 4 of the lesson, how do roots drink",
+    "Sector 7 of the garden, how do roots drink",
+    "flat 1 has plants, how do roots drink",
+    "we live on earth, how do roots drink",
+    "we live near the pond, how do roots drink",
+    "1234567 cells, how do roots drink",
+    "my name is in the story, how do roots drink",
+  ];
+  for (const message of plain) {
+    const r = await post("/turn", A, turnBody(card.id, { message }));
+    assert.equal(r.status, 200, `${message}: ${JSON.stringify(r.body)}`);
+    assert.equal(r.body.notice, undefined, message);
+    assert.equal(r.body.learnerTurn.text, message, `${message}: unchanged`);
+  }
+  assert.equal(store.alerts.length, 0, "no false alert");
 });
