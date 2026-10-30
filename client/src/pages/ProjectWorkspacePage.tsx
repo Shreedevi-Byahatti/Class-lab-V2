@@ -104,7 +104,7 @@ import { getPyodide, isPyodideReady, runPython, gradeSolution, uint8ToBase64, ui
 import { sheetCheck, errorHint, type PyRun, type SheetGoal } from "@/components/workspace/PySheet";
 import { getCassette } from "@/lib/agent/cassettes";
 import { devCassette } from "@/lib/agent/devFixtures";
-import { AI_DOWN_LINE, AI_LOCKED_LINE, agentGate, boardAnswers, brokenKey, cardForRun, hashText, isBrokenRun, isQuizMasterLesson, labFor, RULES_FILE, milestoneKey, precheckFor, questionSource, runBlock, stepsLeftToShip, type AgentPanelKind, type AgentRunRecord } from "@/lib/agent/quizMasterLab";
+import { PREDICT_FIRST, agentGate, aiFailureLine, boardAnswers, brokenKey, cardForRun, hashText, isBrokenRun, isQuizMasterLesson, labFor, RULES_FILE, milestoneKey, precheckFor, questionSource, runBlock, stepsLeftToShip, type AgentPanelKind, type AgentRunRecord } from "@/lib/agent/quizMasterLab";
 import { QmBoard, QmOpenCodeContext, QmRunNoteContext } from "@/components/workspace/AgentLabPanel";
 import { QuizPreview } from "@/components/workspace/QuizPreview";
 import { LastReplies, MistakeLogChip } from "@/components/workspace/MistakeLog";
@@ -355,6 +355,9 @@ export function ProjectWorkspacePage() {
   // Quiz Master: why the last Run of a step isn't done yet, shown on its Lab
   // (the console is on the code tab). Cleared when a Run passes.
   const [qmRunNote, setQmRunNote] = useState<{ taskId: string; text: string } | null>(null);
+  // "Make your guess first" is answered by making the guess: clear it then.
+  const qmPredictionTs = project?.agentLab?.predictionTs;
+  useEffect(() => { setQmRunNote((n) => (n && n.text === PREDICT_FIRST ? null : n)); }, [qmPredictionTs]);
   // Gate Run on hydration: after a reload the editor is interactive long before
   // the Output files are restored, and a program that opens one then fails with
   // FileNotFoundError on inputs that were only moments away.
@@ -1262,10 +1265,9 @@ export function ProjectWorkspacePage() {
                   // line, else the AI-is-down line. Never a raw "500 Internal
                   // Server Error" or a developer message.
                   const err = e as { status?: number; message?: string; body?: { error?: string; reason?: string } };
-                  const message = err.body?.error === "lesson_locked" ? AI_LOCKED_LINE
-                    : err.body?.reason && err.body.error ? err.body.error
-                    : AI_DOWN_LINE;
-                  return { kind: "error", status: err.status ?? 0, message };
+                  // the real cause, for whoever looks (the child gets the calm line)
+                  console.warn("[lesson ai] call failed:", err.status ?? "network", err.body ?? err.message);
+                  return { kind: "error", status: err.status ?? 0, message: aiFailureLine(err) };
                 } finally {
                   aiWaited += Date.now() - t0;
                 }

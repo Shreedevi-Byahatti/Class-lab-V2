@@ -137,9 +137,11 @@ export function QmBoard({ projectId, taskId, kind, lab, onAccepted }: Props) {
  *  title bar (the step, N of M, ‹ ›), the board's own steps, ONE screen, and
  *  the band (back a screen; one forward thing). The step-6 check board draws
  *  the same zones itself. */
-function QmFrame({ testId, steps, at, view, onView, forward, status, middle, children }: {
+function QmFrame({ testId, steps, at, view, onView, forward, status, middle, hideNote, children }: {
   testId: string; steps: ChromeStep[]; at: number; view: number; onView: (n: number) => void;
   forward: BandForward | null; status?: React.ReactNode; middle?: React.ReactNode; children: React.ReactNode;
+  /** the screen already says why the last Run failed: no second copy */
+  hideNote?: boolean;
 }) {
   return (
     <div className="lab-frame" data-testid={testId} style={{ background: "#faf9fe" }}>
@@ -147,7 +149,7 @@ function QmFrame({ testId, steps, at, view, onView, forward, status, middle, chi
       <LabBoardTitleBar track={{ steps, at: view }} />
       <LabBoardSteps steps={steps} at={view} onBack={(i) => onView(i)} />
       <div style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "10px 20px" }} data-testid="qm-screen">
-        <div style={{ maxWidth: 720, margin: "0 auto" }}><RunNote />{children}</div>
+        <div style={{ maxWidth: 720, margin: "0 auto" }}>{!hideNote && <RunNote />}{children}</div>
       </div>
       <LabBoardBand onBack={view > 0 ? () => onView(view - 1) : undefined}
         forward={view < at ? { kind: "next", label: "Next →", onClick: () => onView(view + 1) } : forward}
@@ -220,7 +222,7 @@ function PromptBoard({ projectId, taskId, lab, agentLab, completed }: { projectI
     : at === 0 ? toCode("Write the code")
       : toCode("Change the prompt");
   return (
-    <QmFrame testId="qm-prompt-frame" middle={<MistakeLogChip projectId={projectId} allowStatus={false} />} steps={PROMPT_STEPS} at={at} view={view} onView={setView} forward={forward}
+    <QmFrame testId="qm-prompt-frame" hideNote={!!problem} middle={<MistakeLogChip projectId={projectId} allowStatus={false} openUp />} steps={PROMPT_STEPS} at={at} view={view} onView={setView} forward={forward}
       status={completed ? <span data-testid="qm-saved">✓ Saved</span> : undefined}>
       {view === 0 && (
         <div data-testid="qm-prompt-cards">
@@ -243,7 +245,7 @@ function PromptBoard({ projectId, taskId, lab, agentLab, completed }: { projectI
           {view === 1 ? <ReplyBox run={lastReply} /> : (
             // the last reply to each of the two different prompts, side by side in time
             <div style={{ display: "grid", gap: 8 }} data-testid="qm-two-replies">
-              {[...sent].slice(0, 2).map((p) => {
+              {[...sent].slice(-2).map((p) => {
                 const r = lastOf(runs.filter((x) => x.calls > 0 && x.replies.length > 0 && x.prompts.some((q) => q.trim() === p)));
                 return r ? (
                   <div key={p}>
@@ -337,7 +339,7 @@ function RepeatBoard({ projectId, taskId, agentLab, completed, onAccepted }: { p
     </div>
   );
   return (
-    <QmFrame testId="qm-repeat-frame" middle={<MistakeLogChip projectId={projectId} allowStatus={false} />} steps={REPEAT_STEPS} at={at} view={view} onView={setView} forward={forward}
+    <QmFrame testId="qm-repeat-frame" middle={<MistakeLogChip projectId={projectId} allowStatus={false} openUp />} steps={REPEAT_STEPS} at={at} view={view} onView={setView} forward={forward}
       status={completed ? <span data-testid="qm-saved">✓ Saved</span> : undefined}>
       {view === 0 && (
         <div data-testid="qm-prediction">
@@ -444,7 +446,7 @@ function CheckBoard({ projectId, taskId, lab, agentLab, completed, onAccepted }:
     const last = lastOf(runsFor(agentLab, taskId));
     const why = last?.aiFailed ?? (last && last.calls === 0 && last.crashed ? "Your program stopped with an error before it sent anything. Read the red error, fix that line, then Run again." : null);
     return (
-      <QmFrame testId="qm-check-frame" middle={<MistakeLogChip projectId={projectId} allowStatus={false} />} steps={CHECK_STEPS} at={0} view={0} onView={() => {}} forward={toCode("Write your program")}>
+      <QmFrame testId="qm-check-frame" hideNote={!!why} middle={<MistakeLogChip projectId={projectId} allowStatus={false} openUp />} steps={CHECK_STEPS} at={0} view={0} onView={() => {}} forward={toCode("Write your program")}>
         {qmHeading("Check the reply")}
         <div data-testid="agent-no-reply" style={{ fontSize: 13.5, color: why ? WARN : INK, textAlign: "center" }}>{why ?? "Run your program first. The AI's reply and your chapter open here."}</div>
       </QmFrame>
@@ -452,7 +454,7 @@ function CheckBoard({ projectId, taskId, lab, agentLab, completed, onAccepted }:
   }
   if (!key) {
     return (
-      <QmFrame testId="qm-check-frame" middle={<MistakeLogChip projectId={projectId} allowStatus={false} />} steps={CHECK_STEPS} at={0} view={0} onView={() => {}} forward={toCode("Run it again")}>
+      <QmFrame testId="qm-check-frame" middle={<MistakeLogChip projectId={projectId} allowStatus={false} openUp />} steps={CHECK_STEPS} at={0} view={0} onView={() => {}} forward={toCode("Run it again")}>
         {qmHeading("Check the reply")}
         {run.mode === "LIVE" && <ReplyBox run={run} />}
         <div data-testid="agent-no-key" style={{ fontSize: 13, color: MUTED, marginTop: 6, textAlign: "center" }}>
@@ -584,7 +586,7 @@ function CheckBoard({ projectId, taskId, lab, agentLab, completed, onAccepted }:
           )}
         </div>
       </div>
-      <LabBoardBand middle={<MistakeLogChip projectId={projectId} allowStatus={false} />} onBack={!accepted && at > 0 ? () => go(at === 3 ? 2 : at - 1) : undefined} forward={forward}
+      <LabBoardBand middle={<MistakeLogChip projectId={projectId} allowStatus={false} openUp />} onBack={!accepted && at > 0 ? () => go(at === 3 ? 2 : at - 1) : undefined} forward={forward}
         status={accepted ? <span data-testid="qm-saved">✓ Saved</span> : undefined} />
     </div>
   );
@@ -633,7 +635,7 @@ function DebugBoard({ projectId, taskId, agentLab, completed, onAccepted }: { pr
           : at === 3 ? toCode("Add await")
             : toCode("Run your fix");
   return (
-    <QmFrame testId="qm-debug-frame" middle={<MistakeLogChip projectId={projectId} allowStatus={false} />} steps={DEBUG_STEPS} at={at} view={view} onView={setView} forward={forward}
+    <QmFrame testId="qm-debug-frame" middle={<MistakeLogChip projectId={projectId} allowStatus={false} openUp />} steps={DEBUG_STEPS} at={at} view={view} onView={setView} forward={forward}
       status={completed ? <span data-testid="qm-saved">✓ Saved</span> : undefined}>
       {view === 0 && (
         <div>

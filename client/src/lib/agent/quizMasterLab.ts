@@ -315,6 +315,15 @@ export const PREDICT_FIRST = "Make your guess in the Lab first, then Run.";
  *  so it never says "Run again". */
 export const AI_DOWN_LINE = "The AI isn't answering right now. Wait a moment, then press Run again.";
 export const AI_LOCKED_LINE = "This lesson isn't open for you yet. Ask your teacher.";
+/** The line a child reads when the lesson's AI call failed: the route's own
+ *  child line (it always comes with a `reason`), the locked-lesson line, else
+ *  the AI-is-down line. Never a raw "500 Internal Server Error", a network
+ *  error or a developer message. */
+export function aiFailureLine(err: { status?: number; body?: { error?: string; reason?: string } | null }): string {
+  if (err.body?.error === "lesson_locked") return AI_LOCKED_LINE;
+  if (err.body?.reason && err.body.error) return err.body.error;
+  return AI_DOWN_LINE;
+}
 export const RUN_BROKEN_FIRST =
   "Run the practice program once as it is first, so you can see the problem. Take out the await you added, then Run.";
 

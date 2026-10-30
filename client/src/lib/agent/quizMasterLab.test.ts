@@ -36,6 +36,9 @@ import {
   readRules,
   runBlock,
   stepsLeftToShip,
+  aiFailureLine,
+  AI_DOWN_LINE,
+  AI_LOCKED_LINE,
   type AgentLabState,
   type AgentRunRecord,
   type CheckEntry,
@@ -458,4 +461,17 @@ test("live L1: the key follows the reply the child actually got", () => {
   // A recorded turn keeps its own key; a live reply on a keyless card has none.
   assert.equal(keyForReply(card, { turnId: "qm1-check-r1", text: "x", hash: "h" }, "REC")?.verdict, "contradicted");
   assert.equal(keyForReply(M7_L1_LAB.cards[0], { text: "Two raw materials", hash: "h" }, "LIVE"), undefined);
+});
+
+test("D8: a failed lesson AI call is always a calm line, never a raw error", () => {
+  // a dropped connection (no status, no body), a crashed server's text 500
+  assert.equal(aiFailureLine({}), AI_DOWN_LINE);
+  assert.equal(aiFailureLine({ status: 500, body: null }), AI_DOWN_LINE);
+  // a 500 JSON with no reason (a generic catch, a developer message)
+  assert.equal(aiFailureLine({ status: 400, body: { error: "lesson AI not configured (OPENAI_API_KEY missing)" } }), AI_DOWN_LINE);
+  // the route's own child line comes with a reason: shown as it is
+  assert.equal(aiFailureLine({ status: 429, body: { error: "You've asked the AI a lot this hour.", reason: "rate_capped" } }), "You've asked the AI a lot this hour.");
+  // a locked lesson is a setup problem, never "Run again"
+  assert.equal(aiFailureLine({ status: 403, body: { error: "lesson_locked" } }), AI_LOCKED_LINE);
+  assert.doesNotMatch(AI_LOCKED_LINE, /Run again/);
 });

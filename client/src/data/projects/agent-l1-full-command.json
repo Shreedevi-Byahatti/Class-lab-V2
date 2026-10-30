@@ -136,7 +136,7 @@
       "starterCode": "from classlab import ai\n\nprompt = \"\"\n# send the prompt and keep the reply in answer\n\nprint(\"Quiz Master:\", answer)\n",
       "intendedSolution": "from classlab import ai\n\nprompt = \"Which gas do leaves take in to make food? Answer in one sentence.\"\nanswer = await ai.ask(prompt)\nprint(\"Quiz Master:\", answer)\n",
       "validator": "require_call:ask && stdout_regex:Quiz Master:? (?!<coroutine)\\S",
-      "failHint": "Your line needs three parts: answer =, await, ai.ask(prompt).",
+      "failHint": "Send it with answer = await ai.ask(prompt), then print(\"Quiz Master:\", answer).",
       "cta": {
         "action": "open-editor",
         "label": "Open qm1-first-prompt.py"

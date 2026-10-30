@@ -349,6 +349,14 @@ async function walk(size) {
   await shot("s6-accepted");
   assert.equal(await tid("agent-accepted").count() + await tid("qm-debrief").count() > 0, true, "the check is accepted");
   await page.getByRole("button", { name: /Mistake Log/ }).first().click();
+  // The panel is on screen, inside the board, and shows the entry step 6
+  // just added (it used to open downward, off the bottom of the window).
+  const logBox = await tid("qm-mistake-log").boundingBox();
+  const labBox = await page.locator('[data-testid="qm-lab"]').boundingBox();
+  if (!logBox || !labBox || logBox.y < labBox.y - 1 || logBox.y + logBox.height > labBox.y + labBox.height + 1 || logBox.y + logBox.height > size.height) {
+    platformFailures.push(`[${size.name}] the Mistake Log panel is not inside the board (${JSON.stringify(logBox)} vs ${JSON.stringify(labBox)})`);
+  }
+  if ((await tid("qm-mistake-entry").count()) < 1 || !(await tid("qm-mistake-entry").first().isVisible())) platformFailures.push(`[${size.name}] the Mistake Log entry is not visible`);
   await shot("s6-mistake-log-open");
   await page.getByRole("button", { name: "Close" }).first().click();
   if (await tid("lab-band-next").filter({ hasText: /Fix your program/ }).count()) {
