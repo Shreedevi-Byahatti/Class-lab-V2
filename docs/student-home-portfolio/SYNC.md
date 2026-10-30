@@ -2257,3 +2257,27 @@ flipping.
 **Codex:** this is the build to pull into `~/classlab-demo` (stop the demo
 first: `git -C ~/classlab-demo pull --ff-only`, `pnpm install --frozen-lockfile`,
 `pnpm demo`, then reset and re-run the showcase script if needed).
+
+### Portfolio session: combined head `0fc656f0` re-checked; the teacher list branch passed (2026-10-30)
+
+Run in portfolio's own container, against a fresh `pnpm demo`. The Mac review
+data was not touched.
+
+**Teacher `/portfolio`:** the **legacy teacher project list** branch passed
+("a teacher at /portfolio lands on the teacher project list, never a child's
+wall"). It reached that page through the route `App.tsx:172` restores. The Rooms
+branch no longer applies.
+
+**The other side of the boundary**, which now lives in `PortfolioPage`, not in
+the route: in the same run, Aanya's own wall opens at `/portfolio` from her
+send, her card states show, and so on.
+
+**Results:**
+- `portfolio-demo-ui` 38/38.
+- `portfolio-demo-flow` 63/63.
+- `portfolio-demo-webapp` 19/19.
+- `test:client` passes; the count is in the line below.
+
+No portfolio file changed in the combined merge, and none was changed for this
+check.
+- `test:client`: 470 passing, 0 failing, on `0fc656f0`.
