@@ -77,6 +77,10 @@ export const sendPiece = (projectId: string, caption: string) =>
 export const setPieceHidden = (projectId: string, hidden: boolean) =>
   call<MyPortfolio>("POST", `/api/play/portfolio/pieces/${enc(projectId)}/visibility`, childHeaders(), { hidden });
 
+/** Make a piece on the wall the child's favourite (null clears it). */
+export const setFavourite = (projectId: string | null) =>
+  call<MyPortfolio>("POST", "/api/play/portfolio/favourite", childHeaders(), { projectId });
+
 // ── Teacher ─────────────────────────────────────────────────────────────────
 
 export const getRoomQueue = async (roomId: string) =>

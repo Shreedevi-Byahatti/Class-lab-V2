@@ -68,6 +68,18 @@ console.log("Teacher: Rooms badge and room pill → check and approve, make the 
 const t = await page("teacher");
 const pill = t.locator('[data-testid="room-waiting-pill"]');
 const roomsBadge = async () => { const l = t.locator('a.nav-link[href="/rooms"] span').nth(1); return (await l.count()) ? l.innerText() : ""; };
+// The teacher's Portfolio item (nav restored, P-35) never opens a child's wall.
+// Where it goes: Rooms today (App.tsx route guard); the legacy teacher project
+// list once layout's 290614bf lands (SYNC d9030afc). Either passes; the child
+// wall never does.
+await t.goto(`${BASE}/portfolio`); await t.waitForTimeout(2500);
+{
+  const path = new URL(t.url()).pathname;
+  const h1 = (await t.locator("h1").first().innerText().catch(() => "")).trim();
+  const childWall = (await t.locator(".pf-mcard, .pf-onwall, .pf-page").count()) > 0 || h1 === "My wall";
+  const where = path === "/rooms" ? "Rooms" : path === "/portfolio" && h1 === "Portfolio" ? "the teacher project list" : null;
+  ok(!childWall && where !== null, `a teacher at /portfolio lands on ${where ?? `?? (${path}, "${h1}")`}, never a child's wall`);
+}
 await t.goto(`${BASE}/rooms`);
 await pill.waitFor({ timeout: 30000 });
 ok((await pill.innerText()) === "1 to check", "the room card pill says 1 to check");
@@ -115,11 +127,24 @@ await pub.goto(pubUrl); await pub.waitForTimeout(1500);
 const txt = await pub.locator("body").innerText();
 ok(/^Hi, I'm [A-Z][a-z]+ [A-Z][a-z]+!$/.test(await pub.locator("h1").innerText()), "the wall shows the wall name");
 ok(!txt.includes("Aanya") && txt.includes("You found the loop yourself!"), "no real name; the teacher's note is there");
-ok(txt.includes("Final program: 2 blocks · 1 loop"), "the last level's saved program is counted");
+ok((await pub.locator(".pf-wcard .pf-hero-badge").first().innerText()) === "2 blocks", "the card's picture carries the last level's real count");
+ok((await pub.locator(".pf-wcard .pf-maze-stage").count()) === 1, "a picture-first card: the lesson's scene with the board on it");
+ok((await pub.locator(".pf-wcard .pf-eyebrow").first().innerText()).length > 0, "the card names its lesson above the title");
 await shot(pub, "public-wall");
+await pub.getByRole("link", { name: "See all of it" }).click(); await pub.waitForTimeout(1500);
+ok((await pub.locator("body").innerText()).includes("Final program: 2 blocks · 1 loop"), "See all of it: the piece page has every level and the final program");
+await pub.goBack(); await pub.waitForTimeout(1200);
 
-console.log("Child hides, then shows");
+console.log("Child: It's on your wall, favourite, then hides and shows");
 await kid.reload(); await kid.waitForTimeout(1500);
+ok((await kid.locator(".pf-onwall h2").innerText()) === "It's on your wall!", "the first visit after the grown-up's yes: It's on your wall!");
+await kid.getByRole("button", { name: "See my wall" }).click(); await kid.waitForTimeout(600);
+await kid.reload(); await kid.waitForTimeout(1500);
+ok((await kid.locator(".pf-onwall").count()) === 0, "it shows once, not on every visit");
+ok((await kid.locator(".pf-mcard .pf-bar").count()) === 1 && /of \d+ steps done$/.test(await kid.locator(".pf-mcard-count").first().innerText()), "her card has its progress bar");
+await kid.getByRole("button", { name: "☆ Make it my favourite" }).click(); await kid.waitForTimeout(800);
+await pub.reload(); await pub.waitForTimeout(1500);
+ok((await pub.locator(".pf-fav-tag").innerText()).toLowerCase() === "my favourite", "her favourite is tagged on the public wall");
 ok((await kid.locator(".pf-state").first().innerText()) === "On my wall" && (await kid.locator(".pf-share").count()) === 1, "On my wall, with her share link");
 ok((await kid.locator(".pf-card .pf-teacher-v").first().innerText()) === "You found the loop yourself!", "her own card shows her teacher's note (QA3-04)");
 await shot(kid, "child-on-wall");

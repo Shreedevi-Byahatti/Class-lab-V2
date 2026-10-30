@@ -94,6 +94,8 @@ await p.screenshot({ path: `${out}/02-running.png`, fullPage: true });
 await p.getByRole("button", { name: "Stop" }).click(); await p.waitForTimeout(300);
 await p.getByRole("button", { name: "Try it" }).click(); await p.waitForTimeout(500);
 ok((await frame(p).locator("#list li").count()) === 0, "after Stop and Try it again, nothing a visitor typed is kept");
+// The wall card is the compact picture; the code is on the piece page.
+await p.getByRole("link", { name: "See all of it" }).click(); await p.locator(".pf-app iframe").waitFor({ timeout: 15000 });
 await p.getByRole("button", { name: "See the code" }).click();
 ok((await p.locator(".pf-app figcaption").allInnerTexts()).join() === "index.html,style.css,script.js", "See the code shows her three files");
 

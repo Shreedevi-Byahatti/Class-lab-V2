@@ -193,6 +193,12 @@ function freeze(ctx: Ctx, s: StudentCtx, projectId: string): FrozenPiece | { ref
   return { refused: "not_a_piece", message: "This piece can't go on the wall yet." };
 }
 
+/** The line above a piece's title on the wall: a capstone's module, a demo's lesson. */
+const eyebrow = (p: E.PieceRecord) =>
+  p.role === "capstone"
+    ? (getModule(p.moduleId)?.title ?? null)
+    : (getLesson(p.projectId)?.title?.replace(/[\p{Extended_Pictographic}\u200D\uFE0F]/gu, "").replace(/\s+/g, " ").trim() ?? null);
+
 const sha = (f: FrozenPiece) => deps.sha256(JSON.stringify(f));
 const project = (f: FrozenPiece, hidden: string[]) => (f.kind === "sheet" ? projectSheetForPublic(f, hidden) : f);
 const order = (projectId: string) => getLesson(projectId)?.memberships[0]?.order ?? 0;
@@ -242,6 +248,13 @@ export function registerPortfolio(r: Router): void {
       return saved(ctx, json(v));
     })));
 
+  // The child's one favourite: a piece on their wall, or null to clear it.
+  r.post("/api/play/portfolio/favourite", (ctx) =>
+    asStudent(ctx, (s) => guard(() => {
+      const pid = ctx.body?.projectId;
+      E.setFavourite(state(ctx), info(s), typeof pid === "string" ? pid : null, deps);
+      return saved(ctx, json(mine(ctx, s)));
+    })));
   r.post("/api/play/portfolio/pieces/:projectId/visibility", (ctx) =>
     asStudent(ctx, (s) => guard(() => {
       E.setHidden(state(ctx), s.id, ctx.params.projectId, !!ctx.body?.hidden);
@@ -358,12 +371,12 @@ export function registerPortfolio(r: Router): void {
   // ── public ───────────────────────────────────────────────────────────────
   r.get("/api/public/wall/:linkId", (ctx) => {
     if (!LINK_RE.test(ctx.params.linkId)) return UNAVAILABLE;
-    const w = E.publicWall(state(ctx), ctx.params.linkId, (c) => roomActive(ctx, c), project, order);
+    const w = E.publicWall(state(ctx), ctx.params.linkId, (c) => roomActive(ctx, c), project, order, eyebrow);
     return w ? { status: 200, body: w, headers: UNAVAILABLE.headers } : UNAVAILABLE;
   });
   r.get("/api/public/piece/:linkId/:projectId", (ctx) => {
     if (!LINK_RE.test(ctx.params.linkId)) return UNAVAILABLE;
-    const w = E.publicWall(state(ctx), ctx.params.linkId, (c) => roomActive(ctx, c), project, order);
+    const w = E.publicWall(state(ctx), ctx.params.linkId, (c) => roomActive(ctx, c), project, order, eyebrow);
     const p = w?.pieces.find((x) => x.projectId === ctx.params.projectId);
     // The wall's look rides along, so a piece link matches its wall (R8).
     return p ? { status: 200, body: { ...p, theme: w!.theme }, headers: UNAVAILABLE.headers } : UNAVAILABLE;
@@ -371,7 +384,7 @@ export function registerPortfolio(r: Router): void {
   // Only a piece the public may see right now: the same check as the piece page.
   r.get("/api/public/piece/:linkId/:projectId/image", (ctx) => {
     if (!LINK_RE.test(ctx.params.linkId)) return UNAVAILABLE;
-    const w = E.publicWall(state(ctx), ctx.params.linkId, (c) => roomActive(ctx, c), project, order);
+    const w = E.publicWall(state(ctx), ctx.params.linkId, (c) => roomActive(ctx, c), project, order, eyebrow);
     const p = w?.pieces.find((x) => x.projectId === ctx.params.projectId);
     return p && p.frozen.kind === "comic" ? imageReply(ctx, p.frozen.image.ref) : UNAVAILABLE;
   });

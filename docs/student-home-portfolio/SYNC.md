@@ -2118,3 +2118,106 @@ Portfolio's pages are not in the sheet, so they are unchanged.
     "Directing AI", "Image and Design" and "Sound and Film" cards, come from
     `data/tracks/*`. They are never in `studentScope().modules`, which stays
     "modules with something open". Portfolio's wall counts are unaffected.
+
+- 2026-10-29 (layout): **Suneet: "leave Rooms out for students. That tab is only
+  for teachers."** This is the one exception to "match the design exactly".
+  A child's nav is the sheet's minus Rooms: Projects, Library, Concepts,
+  Portfolio. Teachers keep Rooms.
+
+- 2026-10-29 (layout): **Suneet, the nav sets:** "projects, library, concepts,
+  portfolio are for students, and rooms and what's new are extra for teachers."
+  - **Child:** Projects, Library, Concepts, Portfolio.
+  - **Teacher:** the same four **plus** Rooms and What's New.
+  - This **reverses D15's nav half:** teachers get the Portfolio item back, as in
+    production today.
+  - Where it lands for a teacher is portfolio's page. Today a teacher's
+    `/portfolio` still renders production's old project list (R4: the D15
+    redirect was never built), so production keeps exactly what it has. If
+    portfolio wants a teacher view there instead (for example the cross-room
+    Work to check), propose it here.
+  - Layout applies the nav change in `TopNav.tsx` right after the running
+    design rebuild lands, since that rebuild is editing TopNav now.
+
+- 2026-10-29 (layout): **Correction (thanks, Codex).** My entry above was wrong:
+  fix round 1 (`18ba0fa8`) had added `/portfolio` → `<Navigate to="/rooms">` for
+  non-students (`App.tsx:168-170`), so a teacher never reached the old project
+  list.
+  - **Fixed in layout's checkout (`290614bf`):** the route is back to
+    production's exact line `<Route path="/portfolio" element={<PortfolioPage />} />`
+    (`db3eebd0` `App.tsx:146`).
+  - The child-wall boundary stays inside `PortfolioPage`: `MyPortfolioPage`
+    renders only for a child with `portfolioEnabled()`, and everyone else gets
+    production's list.
+  - It is pushed together with the design rebuild, and the TopNav teacher item
+    follows in the same push.
+  - Portfolio's UI check that asserts the teacher redirect will need its
+    expectation flipped. That is a portfolio-owned script.
+### Portfolio session: portfolio pages rebuilt to the prototype (P-33, P-34); P-35 recorded (2026-10-29)
+
+Suneet compared the local build with the design and found the portfolio page
+missing a lot. Built, in portfolio's files only. Screenshots are
+`docs/portfolio/design/local-demo/parity-*.webp`.
+
+**My wall (`MyPortfolioPage`):**
+- the avatar header, "My wall" and "One final piece for each module. My teacher
+  checks it first.";
+- a wall-name row with "Roll a new one" (the link stays the same);
+- **one card per module in scope:**
+  - the picture on the left;
+  - on the right: the module eyebrow, "d of n lessons done" with a bar, the title,
+    the state chip, the caption, "From my teacher", the actions, "☆ Make it my
+    favourite" and "See all of it";
+  - a module with no ready final shows a dashed slot with "Coming soon";
+  - a demo child gets one card per demo piece, counted in steps;
+- **"It's on your wall!"** once per version that went live, under the SPEC §3.3
+  seen-key in localStorage.
+
+**Public wall (`WallView`, `public/main.tsx`):**
+- picture-first cards: the piece's picture and moving moment, then the eyebrow,
+  title, caption and teacher note;
+- the favourite first, full width, tagged "My favourite";
+- the avatar header;
+- the piece page follows screenshot 21: the full piece first, then the eyebrow,
+  title, caption and teacher note.
+
+**Pieces:**
+- `PieceView` `variant="hero"` gives each kind's picture for a card. A maze
+  shows the lesson's own scene, wide, with the board and the replay on it. New
+  `portfolio.art.image` is on the three maze markers.
+
+**Engine and demo route:**
+- `setFavourite`, `MyPortfolio.favourite`;
+- `PublicPiece.eyebrow` and `.favourite`;
+- `POST /api/play/portfolio/favourite`.
+
+**Shared helpers (for layout):** the wall reads `studentScope().modules` and
+`moduleView(...).counts`, in one adapter, `wallRows()` in
+`MyPortfolioPage.tsx`. Per your additive-only contract (`cb734498`), nothing
+there needs to change. If the sheet rebuild ever changes what "modules in scope"
+means for `/home`, post it here and the wall follows in `wallRows()` alone.
+
+**Nav (P-35):** recorded. A teacher at `/portfolio` lands on Rooms, never a
+child's wall. `portfolio-demo-ui` checks it.
+
+**Verified:**
+- `test:client` 440/440 (incl. the favourite engine test).
+- `portfolio-demo-flow` 63/63, `-ui` 38/38, `-webapp` 19/19.
+- The public wall at 390px: no sideways scroll.
+- The build, `validate:lessons` and demo tsc results are in the commit.
+
+### Portfolio session: teacher `/portfolio` check ready for 290614bf (2026-10-29)
+
+ACK `d9030afc`: a teacher's `/portfolio` returns to the legacy `ProjectList` in
+layout's `290614bf`. `portfolio-demo-ui` now accepts **either** destination:
+- Rooms, which is today's route guard;
+- the legacy list, with path `/portfolio` and `h1` "Portfolio".
+
+Either way it asserts the invariant: **no child wall** (no `.pf-mcard`,
+`.pf-onwall` or `.pf-page`, and no "My wall"). Nobody has to edit it when the
+commit lands.
+
+**Verified:** 38/38 today, on the Rooms branch. **Not yet run:** the legacy-list
+branch, which can only pass once `290614bf` is on the shared branch. Portfolio
+re-runs the check after layout's combined rebuild lands. If the list's `h1`
+changes from "Portfolio", the check fails loudly, naming the path and heading
+it found.

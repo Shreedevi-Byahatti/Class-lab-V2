@@ -28,7 +28,10 @@
     "piece": "maze-run",
     "title": "Tiny's Signal",
     "summary": "Commands I put in order to get Tiny through the garden and draw a signal home.",
-    "fixStep": "create-signal"
+    "fixStep": "create-signal",
+    "art": {
+      "image": "/tiny/l1/hook-follow-light.webp"
+    }
   },
   "tasks": [
     {

@@ -222,3 +222,34 @@ test("the wall's look follows the child and reaches the public and the parent (Q
   assert.throws(() => E.setWall(st, aarav, { look: { theme: "neon" as never, avatarId: 3 } }, d), /look/);
   assert.throws(() => E.setWall(st, aarav, { look: { theme: "dark", avatarId: 42 } }, d), /look/);
 });
+
+test("My favourite: only a piece on the wall; it comes first on the public wall, tagged", () => {
+  const { st, d } = ready();
+  const offer2: WallOffer = { ...offer, projectId: "m8-l10-ship-day", title: "My Ship Day", moduleId: "ai-inside-your-product" };
+  const live = (o: WallOffer, job: string) => {
+    const v = E.send(st, aarav, o, { caption: `About ${job}`, frozen: { ...sheet(job), projectId: o.projectId }, frozenSha: job }, d);
+    E.review(st, "c1", v.id, approve(v), { roster, teacherName: "Ms Rao" }, d);
+    E.parentApprove(st, "s1", v.id, job, d);
+  };
+  assert.throws(() => E.setFavourite(st, aarav, offer.projectId, d), /not_on_wall|favourite/, "a piece not on the wall can't be the favourite");
+  live(offer, "first");
+  live(offer2, "second");
+  const order = (pid: string) => (pid === offer.projectId ? 1 : 2);
+  const eyebrow = (p: E.PieceRecord) => (p.role === "capstone" ? `Module ${p.moduleId}` : null);
+  let wall = E.publicWall(st, st.walls.s1.linkId, active, project, order, eyebrow)!;
+  assert.deepEqual(wall.pieces.map((p) => p.projectId), [offer.projectId, offer2.projectId], "module order without a favourite");
+  assert.equal(wall.pieces[0].eyebrow, "Module build-an-ai-agent");
+  assert.equal(wall.pieces[0].favourite, undefined);
+  E.setFavourite(st, aarav, offer2.projectId, d);
+  assert.equal(E.myPortfolio(st, aarav, [offer, offer2], true).favourite, offer2.projectId);
+  wall = E.publicWall(st, st.walls.s1.linkId, active, project, order, eyebrow)!;
+  assert.deepEqual(wall.pieces.map((p) => p.projectId), [offer2.projectId, offer.projectId], "the favourite comes first");
+  assert.equal(wall.pieces[0].favourite, true);
+  // Hidden: off the wall; shown again: back first, no new choice needed.
+  E.setHidden(st, "s1", offer2.projectId, true);
+  assert.deepEqual(E.publicWall(st, st.walls.s1.linkId, active, project, order, eyebrow)!.pieces.map((p) => p.projectId), [offer.projectId]);
+  E.setHidden(st, "s1", offer2.projectId, false);
+  assert.equal(E.publicWall(st, st.walls.s1.linkId, active, project, order, eyebrow)!.pieces[0].projectId, offer2.projectId);
+  E.setFavourite(st, aarav, null, d);
+  assert.equal(E.myPortfolio(st, aarav, [offer, offer2], true).favourite, null);
+});

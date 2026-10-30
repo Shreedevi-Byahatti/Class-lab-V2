@@ -26,11 +26,28 @@ export interface PieceViewProps {
    *  public route for the wall, an authenticated fetch for the child, the
    *  teacher and the parent (an <img> can't send their header). */
   loadImage?(ref: string): Promise<string>;
+  /** "hero": only the piece's picture and its moving moment, for a card on a
+   *  wall (the design's picture-first card, screenshots 14 and 20); "full" (the
+   *  default): everything, for the piece page, the teacher and the send sheet. */
+  variant?: "full" | "hero";
 }
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
-export function PieceView({ piece, audience, hiddenFields = [], onToggleHide, showHeader = true, loadImage }: PieceViewProps) {
+export function PieceView({ piece, audience, hiddenFields = [], onToggleHide, showHeader = true, loadImage, variant = "full" }: PieceViewProps) {
+  if (variant === "hero") {
+    return (
+      <div className="pf-hero" aria-label={piece.title}>
+        {piece.kind === "maze-run" && <MazeHero piece={piece} />}
+        {piece.kind === "game-run" && (piece.art?.image ? <GameMoment art={piece.art} won={heroWon(piece)} /> : <MazeRun piece={piece} />)}
+        {piece.kind === "python-output" && <PrintingHero piece={piece} />}
+        {piece.kind === "comic" && <Comic piece={piece} loadImage={loadImage} />}
+        {piece.kind === "web-app" && <WebApp piece={piece} compact />}
+        {piece.kind === "sheet" && <Sheet piece={piece} audience={audience} hiddenFields={hiddenFields} onToggleHide={onToggleHide} />}
+        {piece.kind === "hatch-exhibit" && <p className="pf-piece-sub">This piece can't be shown yet.</p>}
+      </div>
+    );
+  }
   return (
     <section className="pf-piece" aria-label={piece.title}>
       {showHeader && (
@@ -109,12 +126,43 @@ function MazeRun({ piece }: { piece: MazeRunPiece }) {
   );
 }
 
+const heroWon = (piece: MazeRunPiece) => {
+  const last = piece.levels[piece.levels.length - 1];
+  return last ? `${last.title} · won` : "Won";
+};
+
+/** A maze piece's picture on a card: its last replayed level (else its last
+ *  board), the robot running the child's program. */
+function MazeHero({ piece }: { piece: MazeRunPiece }) {
+  const boards = piece.levels.filter((l) => l.board);
+  const shown = [...boards].reverse().find((l) => l.replay) ?? boards[boards.length - 1];
+  if (!shown?.board) return <MazeRun piece={piece} />;
+  const n = piece.levels.indexOf(shown) + 1;
+  return (
+    <div className="pf-hero-maze">
+      {shown.blocks !== null && <span className="pf-hero-badge">{plural(shown.blocks, "block")}</span>}
+      <MazeBoardView board={shown.board} replay={shown.replay ?? null} label={`Level ${n} · ${shown.title}`} backdrop={piece.art?.image ?? null} />
+    </div>
+  );
+}
+
+/** The times-table card: the lesson's picture, with what the program printed
+ *  printing over it. */
+function PrintingHero({ piece }: { piece: PythonOutputPiece }) {
+  return (
+    <figure className="pf-printing">
+      {piece.art?.image && <img className="pf-cover" src={piece.art.image} alt="" />}
+      <div className="pf-printing-out"><PrintingOutput text={piece.output} /></div>
+    </figure>
+  );
+}
+
 const STEP_MS = 420;
 
 /** The level's real board, and the robot running the child's saved program on
  *  it, on a loop. With no replay (no saved program), the board and the robot
  *  at the start, never an invented path. */
-function MazeBoardView({ board, replay, label }: { board: MazeBoard; replay: MazeReplay | null; label: string }) {
+function MazeBoardView({ board, replay, label, backdrop = null }: { board: MazeBoard; replay: MazeReplay | null; label: string; backdrop?: string | null }) {
   const [i, setI] = useState(-1); // -1: at the start
   const [paused, setPaused] = useState(false);
   const n = replay?.steps.length ?? 0;
@@ -145,45 +193,90 @@ function MazeBoardView({ board, replay, label }: { board: MazeBoard; replay: Maz
       : "The program, running";
   return (
     <figure className="pf-maze">
-      <div
-        className="pf-maze-board"
-        style={{ aspectRatio: `${board.cols} / ${board.rows}`, maxWidth: `min(100%, ${Math.round(360 * Math.min(1, board.cols / board.rows) + 0.5)}px)` }}
-        role="img"
-        aria-label={`${label}: ${replay ? `the saved program runs on the board${replay.reached ? " and reaches the goal" : ""}` : "the board"}`}
-      >
-        {Array.from({ length: board.cols * board.rows }, (_, k) => {
-          const x = k % board.cols, y = Math.floor(k / board.cols);
-          return (
-            <span
-              key={k}
-              className={`pf-maze-cell${trail?.has(`${x},${y}`) ? " is-trail" : ""}`}
-              style={{ ...box(x, y), ...(board.art.floor ? { backgroundImage: `url(${board.art.floor})` } : {}) }}
-            />
-          );
-        })}
-        {board.walls.map((w) => (
-          <span key={`w${w.x},${w.y}`} className="pf-maze-thing" style={box(w.x, w.y)}>
-            {w.art ? <img src={w.art} alt="" /> : <span className="pf-maze-emoji">{board.emoji.wall}</span>}
+      {backdrop ? (
+        // On a card: the lesson's own scene, wide, with the board on it.
+        <div className="pf-maze-stage" style={{ backgroundImage: `url(${backdrop})` }}>
+          <div
+            className="pf-maze-board"
+            style={{ aspectRatio: `${board.cols} / ${board.rows}`, maxWidth: `min(100%, ${Math.round(360 * Math.min(1, board.cols / board.rows) + 0.5)}px)` }}
+            role="img"
+            aria-label={`${label}: ${replay ? `the saved program runs on the board${replay.reached ? " and reaches the goal" : ""}` : "the board"}`}
+          >
+            {Array.from({ length: board.cols * board.rows }, (_, k) => {
+              const x = k % board.cols, y = Math.floor(k / board.cols);
+              return (
+                <span
+                  key={k}
+                  className={`pf-maze-cell${trail?.has(`${x},${y}`) ? " is-trail" : ""}`}
+                  style={{ ...box(x, y), ...(board.art.floor ? { backgroundImage: `url(${board.art.floor})` } : {}) }}
+                />
+              );
+            })}
+            {board.walls.map((w) => (
+              <span key={`w${w.x},${w.y}`} className="pf-maze-thing" style={box(w.x, w.y)}>
+                {w.art ? <img src={w.art} alt="" /> : <span className="pf-maze-emoji">{board.emoji.wall}</span>}
+              </span>
+            ))}
+            {board.parts.map((p) => (
+              <span key={`p${p.x},${p.y}`} className={`pf-maze-thing pf-maze-part${taken.has(`${p.x},${p.y}`) ? " is-taken" : ""}`} style={box(p.x, p.y)}>
+                {board.art.part ? <img src={board.art.part} alt="" /> : <span className="pf-maze-emoji">⚙️</span>}
+              </span>
+            ))}
+            <span className="pf-maze-thing pf-maze-goal" style={box(board.target.x, board.target.y)}>
+              {board.art.target ? <img src={board.art.target} alt="" /> : <span className="pf-maze-emoji">{board.emoji.target}</span>}
+            </span>
+            <span className="pf-maze-robot" style={{ ...box(at.x, at.y), transitionDuration: i < 0 ? "0ms" : `${STEP_MS}ms` }}>
+              {board.art.robotSheet ? (
+                <span className={`pf-robo pf-robo--${pose}`} style={{ backgroundImage: `url(${board.art.robotSheet})`, transform: dir === "left" ? "scaleX(-1)" : undefined }} />
+              ) : board.art.robot ? (
+                <img src={board.art.robot} alt="" />
+              ) : (
+                <span className={`pf-maze-emoji pf-robo-emoji pf-robo--${pose}`}>{board.emoji.robot}</span>
+              )}
+            </span>
+          </div>
+        </div>
+      ) : (
+        <div
+          className="pf-maze-board"
+          style={{ aspectRatio: `${board.cols} / ${board.rows}`, maxWidth: `min(100%, ${Math.round(360 * Math.min(1, board.cols / board.rows) + 0.5)}px)` }}
+          role="img"
+          aria-label={`${label}: ${replay ? `the saved program runs on the board${replay.reached ? " and reaches the goal" : ""}` : "the board"}`}
+        >
+          {Array.from({ length: board.cols * board.rows }, (_, k) => {
+            const x = k % board.cols, y = Math.floor(k / board.cols);
+            return (
+              <span
+                key={k}
+                className={`pf-maze-cell${trail?.has(`${x},${y}`) ? " is-trail" : ""}`}
+                style={{ ...box(x, y), ...(board.art.floor ? { backgroundImage: `url(${board.art.floor})` } : {}) }}
+              />
+            );
+          })}
+          {board.walls.map((w) => (
+            <span key={`w${w.x},${w.y}`} className="pf-maze-thing" style={box(w.x, w.y)}>
+              {w.art ? <img src={w.art} alt="" /> : <span className="pf-maze-emoji">{board.emoji.wall}</span>}
+            </span>
+          ))}
+          {board.parts.map((p) => (
+            <span key={`p${p.x},${p.y}`} className={`pf-maze-thing pf-maze-part${taken.has(`${p.x},${p.y}`) ? " is-taken" : ""}`} style={box(p.x, p.y)}>
+              {board.art.part ? <img src={board.art.part} alt="" /> : <span className="pf-maze-emoji">⚙️</span>}
+            </span>
+          ))}
+          <span className="pf-maze-thing pf-maze-goal" style={box(board.target.x, board.target.y)}>
+            {board.art.target ? <img src={board.art.target} alt="" /> : <span className="pf-maze-emoji">{board.emoji.target}</span>}
           </span>
-        ))}
-        {board.parts.map((p) => (
-          <span key={`p${p.x},${p.y}`} className={`pf-maze-thing pf-maze-part${taken.has(`${p.x},${p.y}`) ? " is-taken" : ""}`} style={box(p.x, p.y)}>
-            {board.art.part ? <img src={board.art.part} alt="" /> : <span className="pf-maze-emoji">⚙️</span>}
+          <span className="pf-maze-robot" style={{ ...box(at.x, at.y), transitionDuration: i < 0 ? "0ms" : `${STEP_MS}ms` }}>
+            {board.art.robotSheet ? (
+              <span className={`pf-robo pf-robo--${pose}`} style={{ backgroundImage: `url(${board.art.robotSheet})`, transform: dir === "left" ? "scaleX(-1)" : undefined }} />
+            ) : board.art.robot ? (
+              <img src={board.art.robot} alt="" />
+            ) : (
+              <span className={`pf-maze-emoji pf-robo-emoji pf-robo--${pose}`}>{board.emoji.robot}</span>
+            )}
           </span>
-        ))}
-        <span className="pf-maze-thing pf-maze-goal" style={box(board.target.x, board.target.y)}>
-          {board.art.target ? <img src={board.art.target} alt="" /> : <span className="pf-maze-emoji">{board.emoji.target}</span>}
-        </span>
-        <span className="pf-maze-robot" style={{ ...box(at.x, at.y), transitionDuration: i < 0 ? "0ms" : `${STEP_MS}ms` }}>
-          {board.art.robotSheet ? (
-            <span className={`pf-robo pf-robo--${pose}`} style={{ backgroundImage: `url(${board.art.robotSheet})`, transform: dir === "left" ? "scaleX(-1)" : undefined }} />
-          ) : board.art.robot ? (
-            <img src={board.art.robot} alt="" />
-          ) : (
-            <span className={`pf-maze-emoji pf-robo-emoji pf-robo--${pose}`}>{board.emoji.robot}</span>
-          )}
-        </span>
-      </div>
+        </div>
+      )}
       <figcaption className="pf-maze-cap">
         <span>{label} · {caption}</span>
         {replay && (
@@ -335,7 +428,7 @@ function GameMoment({ art, won }: { art: NonNullable<MazeRunPiece["art"]>; won: 
  *  (webWall.ts): "Play demo" (it types tasks into the app by itself) or "Try
  *  it" (the visitor uses it). A second load means the app navigated its
  *  frame: it is stopped. */
-function WebApp({ piece }: { piece: WebAppPiece }) {
+function WebApp({ piece, compact = false }: { piece: WebAppPiece; compact?: boolean }) {
   const [run, setRun] = useState(false);
   const [stopped, setStopped] = useState(false);
   const [code, setCode] = useState(false);
@@ -364,7 +457,7 @@ function WebApp({ piece }: { piece: WebAppPiece }) {
     setMount((m) => m + 1);
   };
   return (
-    <div className="pf-app">
+    <div className={`pf-app${compact ? " is-compact" : ""}`}>
       <div className="pf-app-phone">
         <iframe
           key={frameKey}
@@ -407,7 +500,7 @@ function WebApp({ piece }: { piece: WebAppPiece }) {
               {demo ? "■ Stop demo" : "▶ Play demo"}
             </button>
           )}
-          <button type="button" className="pf-toggle" aria-pressed={code} onClick={() => setCode((c) => !c)}>{code ? "Hide the code" : "See the code"}</button>
+          {!compact && <button type="button" className="pf-toggle" aria-pressed={code} onClick={() => setCode((c) => !c)}>{code ? "Hide the code" : "See the code"}</button>}
         </div>
         {code && piece.files.map((f) => (
           <figure className="pf-code" key={f.name}>

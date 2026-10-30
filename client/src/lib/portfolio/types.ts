@@ -234,6 +234,8 @@ export interface MyPortfolio {
   look: WallLook | null;
   /** Non-null only while something is public (B4). */
   linkId: WallLinkId | null;
+  /** The projectId the child made their favourite, or null. */
+  favourite?: string | null;
   pieces: MyPiece[];
 }
 
@@ -298,6 +300,10 @@ export interface PublicPiece {
   madeIn: string;
   wallNote: string | null;
   frozen: FrozenPiece;
+  /** The small line above the title: a capstone's module, a demo's lesson. */
+  eyebrow?: string | null;
+  /** The child's favourite: first on the wall, shown larger, with a tag. */
+  favourite?: true;
   /** The wall's look, on the single-piece read only (the whole-wall read
    *  carries it once on PublicWall). Absent means light. */
   theme?: WallTheme | null;
