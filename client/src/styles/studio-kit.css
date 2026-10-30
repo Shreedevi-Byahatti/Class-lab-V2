@@ -13,6 +13,8 @@
   font-size: var(--fs-body); line-height: 1.5;
   color: var(--text-body); background: var(--page-bg);
 }
+/* The sheet pages set in the sheet's ExtraBold (fonts-self-hosted.css). */
+.sd-sheet { font-family: "Inter Sheet", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; }
 /* Breakpoints read the studio's own width (container queries), so they keep
  * working under the density zoom on <html>; see studioDashboard.css. */
 @supports (container-type: inline-size) {

@@ -3,6 +3,7 @@
   "title": "AI Studio",
   "curriculumId": "coding-g6-8-paid",
   "gradeBand": "6-8",
+  "color": "ai-studio",
   "backdrop": "/mock-art/build-an-ai-agent/backdrop-wide.webp",
   "modules": [
     {

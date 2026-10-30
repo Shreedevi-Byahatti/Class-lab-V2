@@ -64,7 +64,8 @@ import {
   type NextModule,
   type SkillCheck,
 } from "@/lib/moduleSheet";
-import { tileFor, tintOf } from "@/lib/lessonArt";
+import { tileFor, tintOfTrack } from "@/lib/lessonArt";
+import { trackOfModule } from "@/data/tracks";
 import { SORTS, heroStory, rowLine, sortRows, type SortKey } from "@/lib/modulePageView";
 import { ArtTile, stateLabel } from "@/components/modules/DashboardKit";
 import "./modulePage.css";
@@ -111,8 +112,9 @@ export function ModulePage() {
   const audience: Audience = scope ? "student" : "teacher";
   const voice: Voice = scope?.voice ?? "middle";
   const catalogModule = getModule(moduleId);
-  // Curriculum tint for art with no picture (lib/lessonArt, shared with /home).
-  const tint = tintOf(catalogModule?.curriculum ?? null);
+  // Track tint for art with no picture (lib/lessonArt, shared with /home): the
+  // track overlay's sheet colour, else the curriculum tint.
+  const tint = tintOfTrack(trackOfModule(moduleId), catalogModule?.curriculum ?? null);
   const firstOpen = view.lessons.find((l) => l.href);
   // The module's own key art (track overlay `art`; moduleSheet drops it when a
   // row already shows that picture); else the first open lesson's cover.

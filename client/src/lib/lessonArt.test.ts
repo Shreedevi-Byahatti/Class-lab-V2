@@ -6,7 +6,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { getCurricula } from "./catalog";
-import { CURRICULUM_TINT, PLACEHOLDER_GLYPH, placeholderLabel, tileFor, tintOf } from "./lessonArt";
+import { TRACKS } from "../data/tracks";
+import { CURRICULUM_TINT, PLACEHOLDER_GLYPH, TRACK_TINT, placeholderLabel, tileFor, tintOf, tintOfTrack } from "./lessonArt";
 
 test("every paid curriculum has its own tint, and an unknown one falls back to mauve", () => {
   const paid = getCurricula().filter((c) => c.audience === "paid").map((c) => c.id);
@@ -16,6 +17,29 @@ test("every paid curriculum has its own tint, and an unknown one falls back to m
   assert.equal(tintOf(null), "var(--ctp-mauve)");
   assert.equal(tintOf("no-such-curriculum"), "var(--ctp-mauve)");
   for (const id of Object.keys(CURRICULUM_TINT)) assert.ok(paid.includes(id), `${id} is not a paid curriculum`);
+});
+
+// The sheet keys colour by TRACK (sheet-04 "Curriculum tracks"), not by grade
+// band: both AI Studio tracks are purple, Coding Fundamentals is green. This
+// replaces "every curriculum has its own tint" as the rule the pages follow
+// (they call tintOfTrack); tintOf stays the fallback, tested above.
+test("track colours follow the sheet's curriculum tracks, keyed by track", () => {
+  assert.deepEqual(TRACK_TINT, {
+    foundation: "var(--ctp-green)",
+    languages: "var(--ctp-blue)",
+    "ai-studio": "var(--ctp-mauve)",
+    school: "var(--ctp-yellow)",
+    genius: "var(--snap-pink)",
+  });
+  const byId = new Map(TRACKS.map((t) => [t.id, t]));
+  for (const t of TRACKS) assert.ok(t.color, `${t.id} names no sheet colour`);
+  assert.equal(tintOfTrack(byId.get("ai-studio"), "coding-g3-5-paid"), "var(--ctp-mauve)");
+  assert.equal(tintOfTrack(byId.get("ai-studio-g6-8"), "coding-g6-8-paid"), "var(--ctp-mauve)");
+  assert.equal(tintOfTrack(byId.get("coding-fundamentals"), "coding-g1-2-paid"), "var(--ctp-green)");
+  // No track, or a track with no colour: the curriculum tint.
+  assert.equal(tintOfTrack(undefined, "coding-g6-8-paid"), tintOf("coding-g6-8-paid"));
+  assert.equal(tintOfTrack({}, "coding-g1-2-paid"), "var(--ctp-green)");
+  assert.equal(tintOfTrack(null, null), "var(--ctp-mauve)");
 });
 
 test("the placeholder says the lesson number, and nothing for module art", () => {

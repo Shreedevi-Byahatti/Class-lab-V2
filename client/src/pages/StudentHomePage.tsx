@@ -46,7 +46,7 @@ import {
   type HomeCta,
   type TrackPill,
 } from "@/lib/studentHome";
-import { tileFor, tintOf } from "@/lib/lessonArt";
+import { tileFor, tintOfTrack } from "@/lib/lessonArt";
 import { ArtTile, Bar, Btn, LockIcon } from "@/components/modules/DashboardKit";
 import "./studioDashboard.css";
 import "./studentHome.css";
@@ -135,7 +135,7 @@ export function StudentHomePage() {
 
   return (
     // .sd-sheet: the sheet's canvas (--page-bg = --frame-bg, #14131f in dark).
-    <div className="sd-root sd-sheet sh-root" data-voice={scope.voice} style={{ "--track-color": tintOf(scope.curriculumId) } as CSSProperties}>
+    <div className="sd-root sd-sheet sh-root" data-voice={scope.voice} style={{ "--track-color": tintOfTrack(track.track, scope.curriculumId) } as CSSProperties}>
       <div className="sd-backdrop-host sh-page">
         {/* The sheet's lab bench (client/public/home-backdrop.webp), anchored
          *  to the foot of the page behind the grid: the shared .sd-backdrop

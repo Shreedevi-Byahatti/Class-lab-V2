@@ -44,6 +44,49 @@
   src: url(/fonts/inter/Inter-Bold.woff2) format("woff2");
 }
 
+/* ── Inter Sheet (the CodeAI Studio sheet pages and the top bar) ────────
+ * The sheet's type scale is all /800 (sheet-text.txt:476-497). "Inter" has no
+ * 800 face, so 800 there renders as Bold. Rather than make every
+ * font-extrabold in the app heavier, the sheet surfaces (.sd-sheet, .mp-root,
+ * .cl-topbar) use this alias family: the same files for 400-700 (the browser
+ * fetches each URL once) plus Inter ExtraBold, rsms/inter v4.1, the release
+ * the other Inter files come from (Inter-Bold.woff2 is byte-identical). */
+@font-face {
+  font-family: "Inter Sheet";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/fonts/inter/Inter-Regular.woff2) format("woff2");
+}
+@font-face {
+  font-family: "Inter Sheet";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(/fonts/inter/Inter-Medium.woff2) format("woff2");
+}
+@font-face {
+  font-family: "Inter Sheet";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(/fonts/inter/Inter-SemiBold.woff2) format("woff2");
+}
+@font-face {
+  font-family: "Inter Sheet";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(/fonts/inter/Inter-Bold.woff2) format("woff2");
+}
+@font-face {
+  font-family: "Inter Sheet";
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url(/fonts/inter/Inter-ExtraBold.woff2) format("woff2");
+}
+
 /* ── JetBrains Mono (code / numeric mono) ───────────────────────────── */
 @font-face {
   font-family: "JetBrains Mono";

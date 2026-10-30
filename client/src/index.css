@@ -290,7 +290,7 @@
   .nav-link {
     display: inline-flex; align-items: center; gap: 6px;
     padding: 6px 16px; border-radius: 999px;
-    font-size: 14px; line-height: 20px; font-weight: 600;
+    font-size: 13.5px; line-height: 20px; font-weight: 600;
     color: var(--bar-ink, var(--ctp-subtext1));
     transition: background-color var(--bar-dur, 120ms) var(--bar-ease, ease), color var(--bar-dur, 120ms) var(--bar-ease, ease), box-shadow var(--bar-dur, 120ms) var(--bar-ease, ease);
   }
@@ -522,7 +522,7 @@ a:not([class]):hover { text-decoration: underline; color: var(--ctp-sapphire, #7
   --bar-hover-bg: #f3f1f8;             /* hover lightens one step */
   --bar-accent: #8839ef;               /* credits number, purple chips (sheet purple-deep): 4.8:1 on --bar-tint */
   --bar-tint: #f5efff;                 /* credits pill */
-  --bar-tint-border: #e4d8fb;
+  --bar-tint-border: #d6cbf2;
   --bar-xp-fill: #f4effb;              /* XP pill */
   --bar-track: #e5e0ef;                /* XP bar track */
   --bar-rule: #e9e6f0;                 /* separators */
@@ -530,13 +530,13 @@ a:not([class]):hover { text-decoration: underline; color: var(--ctp-sapphire, #7
   --bar-online: #40a02b;               /* status dot on white (sheet #469e34) */
   --bar-badge: #FF2D87;                /* Concepts count: dark ink, 5.3:1 */
   --bar-grad-nav: linear-gradient(135deg, #cba6f7, #FF2D87);
-  --bar-grad-wordmark: linear-gradient(90deg, #c39be6 0%, #d9579f 50%, #e8608f 80%, #f07ba0 100%);
+  --bar-grad-wordmark: linear-gradient(90deg, #cba6f7, #ec4899);
   --bar-grad-progress: linear-gradient(90deg, #FF2D87, #f9e2af);
   --bar-dur: 120ms;
   --bar-ease: cubic-bezier(0.22, 1, 0.36, 1);
   background-color: var(--bar-bg);
   border-bottom: 1px solid var(--bar-border);
-  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: "Inter Sheet", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 /* Light: a white bar on a light page needs the hairline production had. */
 [data-theme="light"] .cl-topbar { --bar-border: #e6e3ef; }
@@ -560,15 +560,15 @@ a:not([class]):hover { text-decoration: underline; color: var(--ctp-sapphire, #7
  * primary CTA's (sheet-text.txt:574). */
 .cl-nav-badge {
   display: inline-flex; align-items: center; justify-content: center;
-  min-width: 18px; height: 18px; padding: 0 7px; border-radius: 999px;
-  font-size: 10px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums;
+  min-width: 16px; height: 16px; padding: 0 9px; border-radius: 999px;
+  font-size: 9.5px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums;
   background: var(--bar-badge); color: var(--bar-on-accent);
 }
 .nav-link-active .cl-nav-badge { background: var(--bar-bg); color: var(--bar-on-accent); }
 
 /* Right cluster */
 .cl-credits {
-  display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 11px;
+  display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 14.5px;
   border-radius: 999px; border: 1px solid var(--bar-tint-border); background: var(--bar-tint);
   font-size: 13px; font-weight: 800; color: var(--bar-accent); font-variant-numeric: tabular-nums;
   transition: background-color var(--bar-dur) var(--bar-ease), box-shadow var(--bar-dur) var(--bar-ease);
@@ -582,10 +582,10 @@ a:not([class]):hover { text-decoration: underline; color: var(--ctp-sapphire, #7
 
 /* display comes from TopNav's Tailwind classes (hidden md:inline-flex). */
 .cl-xp {
-  align-items: center; gap: 10px; height: 42px; padding: 0 10px 0 3px;
-  /* With the bar's 8px gap: 18 from the credits pill, and 14 to the avatar
-   * ring (the profile button adds its 2px padding). */
-  margin-left: 10px; margin-right: 4px;
+  align-items: center; gap: 10px; height: 42px; padding: 0 13px 0 6px;
+  /* With the bar's 8px gap: 9 from the credits pill (sheet 8-9), and 11 to
+   * the avatar ring (the profile button adds its 2px padding). */
+  margin-left: 1px; margin-right: 1px;
   border-radius: 999px; background: var(--bar-xp-fill);
 }
 .cl-level {

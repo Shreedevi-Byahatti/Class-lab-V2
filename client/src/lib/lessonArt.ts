@@ -2,6 +2,7 @@
  * Lesson art helpers shared by the student home and the module page (SPEC §3.1
  * band art, §3.2). Pure: no store, no glob.
  */
+import type { Track } from "../data/tracks/schema";
 
 /** The small variant of a lesson cover: scripts/gen-lesson-tiles.mjs writes it
  *  beside the cover, and `pnpm gen:tiles --check` (inside validate:lessons)
@@ -23,6 +24,23 @@ export const CURRICULUM_TINT: Readonly<Record<string, string>> = {
 
 export const tintOf = (curriculumId: string | null | undefined): string =>
   (curriculumId && CURRICULUM_TINT[curriculumId]) || "var(--ctp-mauve)";
+
+/** The sheet's curriculum-track colours (sheet-04 "Curriculum tracks"), as
+ *  app-palette vars so they follow the theme. */
+export const TRACK_TINT: Readonly<Record<NonNullable<Track["color"]>, string>> = {
+  foundation: "var(--ctp-green)",
+  languages: "var(--ctp-blue)",
+  "ai-studio": "var(--ctp-mauve)",
+  school: "var(--ctp-yellow)",
+  genius: "var(--snap-pink)",
+};
+
+/** The tint the sheet pages use: the track's own colour when its overlay
+ *  names one, else the curriculum tint (tintOf). */
+export const tintOfTrack = (
+  track: Pick<Track, "color"> | null | undefined,
+  curriculumId: string | null | undefined,
+): string => (track?.color ? TRACK_TINT[track.color] : tintOf(curriculumId));
 
 /** The placeholder's glyph: code brackets, stroked in a 24x24 box. A
  *  placeholder, not an illustration (Grades 6-8 art is a content task, D30). */

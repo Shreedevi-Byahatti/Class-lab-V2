@@ -98,7 +98,7 @@ export function TopNav() {
     >
       {/* Brand: the sheet's grad-nav tile with a white outline flask, and the
        *  gradient wordmark. Static on hover (sheet motion: no lift, no scale). */}
-      <Link to="/" className="flex items-center gap-[11px] shrink-0" aria-label="ClassLab home">
+      <Link to="/" className="flex items-center gap-[9px] shrink-0" aria-label="ClassLab home">
         <span className="cl-logo" aria-hidden>
           <IconLogo />
         </span>

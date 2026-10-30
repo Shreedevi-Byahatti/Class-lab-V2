@@ -42,6 +42,12 @@ export const TrackSchema = z.object({
   gradeBand: z.string().min(1),
   /** Full-bleed art behind the home, under the scrim. */
   backdrop: z.string().optional(),
+  /** The sheet's curriculum-track colour family (sheet-04 "Curriculum
+   *  tracks"): foundation green, languages blue, ai-studio purple, school
+   *  amber, genius pink. Keyed by TRACK, not grade band, so the Grades 6-8 AI
+   *  Studio track is purple like the Grades 3-5 one. Optional; without it
+   *  lib/lessonArt falls back to the curriculum tint. Added 2026-10-30. */
+  color: z.enum(["foundation", "languages", "ai-studio", "school", "genius"]).optional(),
   modules: z.array(TrackModuleSchema).min(1),
 });
 

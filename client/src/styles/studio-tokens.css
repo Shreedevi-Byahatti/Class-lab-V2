@@ -218,7 +218,10 @@
   /* Gradients and elevation */
   --grad-cta: linear-gradient(135deg, var(--snap-pink), var(--snap-yellow));
   --grad-progress: linear-gradient(90deg, var(--snap-pink), var(--ctp-yellow));
-  --grad-progress-done: linear-gradient(90deg, var(--ctp-green), color-mix(in srgb, var(--ctp-green), black 10%));
+  /* Ends a shade deeper and cooler (sheet: #a6e3a1 -> #94d3a2; the sheet's
+   * fill end measures rgb 150,206,171). The app palette has no teal, so the
+   * cool shift is a fifth of --ctp-blue, which keeps it theme-following. */
+  --grad-progress-done: linear-gradient(90deg, var(--ctp-green), color-mix(in srgb, color-mix(in srgb, var(--ctp-green) 80%, var(--ctp-blue)), black 5%));
   --shadow-card: var(--sd-shadow-card);
   --shadow-panel: var(--sd-shadow-panel);
   --shadow-band: var(--sd-shadow-band-base), 0 0 60px color-mix(in srgb, var(--snap-pink) 10%, transparent);
