@@ -51,7 +51,7 @@ export function LabBoardStrip({ count, at }: { count: number; at: number }) {
 const TRACK_INLINE_MAX_H = 820;
 const TRACK_INLINE_MIN_W = 880;
 
-export function LabBoardTitleBar({ title: own, track }: { title?: string; track?: { steps: ChromeStep[]; at: number } }) {
+export function LabBoardTitleBar({ title: own, track, status }: { title?: string; track?: { steps: ChromeStep[]; at: number }; status?: ReactNode }) {
   const nav = useContext(LabBoardNavContext);
   const title = own ?? nav.title ?? "";
   const meta = STEP_META[nav.stepType ?? ""] ?? STEP_META.practice;
@@ -110,6 +110,9 @@ export function LabBoardTitleBar({ title: own, track }: { title?: string; track?
           </span>
         )
         : <span className="flex-1" />}
+      {/* A short status ("✓ Saved") when the board has no band to hold it.
+          It gives way before the title does: it shrinks and truncates first. */}
+      {status && <span className="lab-title-status" data-testid="lab-title-status">{status}</span>}
       {nav.position && (
         <span className="text-[11px] tabular-nums shrink-0" style={{ color: "var(--lc-overlay)" }}>
           {nav.position.index + 1} of {nav.position.total}
@@ -216,7 +219,12 @@ const PILL = "shrink-0 px-5 py-2.5 rounded-full font-extrabold text-[14px] press
 
 /** `status`: a short saved/done chip ("✓ Saved"), shown beside the forward slot.
  *  `middle`: the mentor's line (LabConcepts' mentor slot), e.g. Concy on Doodle. */
-export function LabBoardBand({ onBack, forward, status, middle, className }: { onBack?: () => void; forward?: BandForward | null; status?: ReactNode; middle?: ReactNode; className?: string }) {
+/** `railHiddenOnly`: the board has nothing for the band to do (no action, no
+ *  status the title bar can't hold), so the whole band is shown only where the
+ *  rail's footer is hidden (touch, <=1024px focus rail, a collapsed rail):
+ *  exactly one way on, and its 64px go back to the board where the footer is
+ *  on screen (My Hatch, Suneet 2026-10-30: "hide the empty bottom bar"). */
+export function LabBoardBand({ onBack, forward, status, middle, className, railHiddenOnly }: { onBack?: () => void; forward?: BandForward | null; status?: ReactNode; middle?: ReactNode; className?: string; railHiddenOnly?: boolean }) {
   const nav = useContext(LabBoardNavContext);
   // the rail's footer does finish/locked itself where it is on screen
   const railToo = forward?.kind === "finish" && forward.railToo !== undefined
@@ -230,7 +238,7 @@ export function LabBoardBand({ onBack, forward, status, middle, className }: { o
     : forward.kind === "finish" ? <button type="button" onClick={forward.onClick} className={`${PILL} ${forward.className ?? ""}`} style={FINISH_STYLE} aria-label="Next step" data-testid="lab-band-finish">{forward.label}</button>
     : <button type="button" onClick={forward.onClick} disabled={forward.busy} className={`${PILL} disabled:opacity-60`} style={NEXT_STYLE} data-testid="lab-band-next">{forward.label}</button>;
   return (
-    <div className={`shrink-0 relative w-full flex items-center gap-2 px-4 ${className ?? ""}`} style={{ height: "var(--bottom-nav-h)", background: "var(--lc-bars)", borderTop: "1px solid var(--lc-hairline)" }} data-testid="lab-band">
+    <div className={`lab-band${railHiddenOnly ? " lab-band-rail-hidden-only" : ""} shrink-0 relative w-full flex items-center gap-2 px-4 ${className ?? ""}`} style={{ height: "var(--bottom-nav-h)", background: "var(--lc-bars)", borderTop: "1px solid var(--lc-hairline)" }} data-testid="lab-band">
       <button
         type="button"
         onClick={onBack}
