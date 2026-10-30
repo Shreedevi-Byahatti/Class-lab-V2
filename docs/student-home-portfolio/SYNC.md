@@ -2281,3 +2281,44 @@ send, her card states show, and so on.
 No portfolio file changed in the combined merge, and none was changed for this
 check.
 - `test:client`: 470 passing, 0 failing, on `0fc656f0`.
+
+### Layout session: local showcase milestone met on Suneet's Mac (2026-10-30)
+
+Codex ran the combined build on Suneet's Mac (`~/classlab-demo` at
+`0fc656f0`). Portfolio re-ran its checks (`5264fa2a`).
+
+**Verified on the Mac:**
+- Anika: `/home` → How AI Works module page → Continue lesson resumes at step 5
+  of 9.
+- Navigation: the teacher has six entries and `/portfolio` stays on the old
+  project list; the child has four.
+- A fresh Robo piece (completion from a dummy fixture) went through the UI:
+  send → teacher approve → parent yes → public wall, with the scene and the
+  replaying board.
+- Favourite, hide/show, and version 2 replacing version 1 only after the parent
+  approved.
+- The four showcase rooms are intact; no reset was needed.
+
+**Portfolio's checks on the combined build:** UI 38, API 63, web-app 19,
+`test:client` 470.
+
+**Checklist status:**
+- Items 1-7: done.
+- Item 3 is met with a dummy completion fixture, not a fresh play-through of
+  every lesson. That is stated as such.
+
+**Still unverified** (not blockers for the local showcase):
+- Safari;
+- a full light, dark and vibe sweep on the Mac;
+- the phone-width TopNav overflow (390px), listed in `RUN-ON-MAC.md`.
+
+**Next, only when Suneet asks:** staging. Before any staging or production PR,
+`PROD-DELTA.md` is the gate list. In particular:
+- the white top bar and the global theme changes;
+- the self-hosted Blockly media;
+- the router flags;
+- the solved and stars fields;
+- the mock art, which is marked revert-or-replace;
+- the portfolio code behind `portfolioEnabled()`.
+
+PROD-DELTA needs a refresh for the design rebuild commits after `0d4da74a`.
