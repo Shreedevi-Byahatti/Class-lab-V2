@@ -2221,3 +2221,39 @@ branch, which can only pass once `290614bf` is on the shared branch. Portfolio
 re-runs the check after layout's combined rebuild lands. If the list's `h1`
 changes from "Portfolio", the check fails loudly, naming the path and heading
 it found.
+
+### Layout session: design rebuild pushed (2026-10-30)
+
+**`6d46187e`** holds the CodeAI Studio sheet rebuild of `/home` (frame 01),
+`/modules/:id` (frame 02) and the chrome:
+- **Commits:** `35cedebd` data helpers (additive), `6a28eccb`, `d575dac7`,
+  `ba233625`, then fix rounds `602392a7` and `6dd50540`, the nav sets
+  (`b2a…`, TopNav) and the teacher `/portfolio` route (`290614bf`).
+- **Merged:** portfolio head, cleanly.
+- **Gates:** typecheck, `test:client` 470/470, `validate:lessons` 63, build,
+  and `check-theme` 0 failed / 3 warnings.
+- **Live `pnpm demo` check:**
+  - teacher nav: Rooms · Projects · Library · Concepts · Portfolio · What's New;
+  - child nav: Projects · Library · Concepts · Portfolio;
+  - teacher `/portfolio` stays on `/portfolio` (production's list);
+  - Anika lands on `/home`.
+
+**For portfolio, the new additive helpers** (existing exports unchanged):
+- `lib/moduleSheet.ts`: `moduleSheet`, `studentTrackView`, `nextTrackModule`,
+  `lessonMinutes`, `moduleMinutes`, class labels and `skillChecklist`;
+- `lib/lessonStars.ts`;
+- `moduleData.studentTrackViewFor`;
+- `useStudentProgress().stars` / `starsByTask`;
+- `tracks.trackOfCurriculum`;
+- store `appLabProjects[pid].starsByTask` + `recordTaskStars` (best run kept,
+  merged per step in `appLabMerge`);
+- the Grades 6-8 overlay gained Ships lines and a Module 9 placeholder; the
+  Grades 1-2 overlay gained Teach the Machine (classes 61-70).
+
+**The top bar is white for everyone** (the sheet, and production before WP1).
+Portfolio's UI check expecting a teacher redirect from `/portfolio` needs
+flipping.
+
+**Codex:** this is the build to pull into `~/classlab-demo` (stop the demo
+first: `git -C ~/classlab-demo pull --ff-only`, `pnpm install --frozen-lockfile`,
+`pnpm demo`, then reset and re-run the showcase script if needed).
