@@ -8,8 +8,6 @@
 // FakeModerator wraps this layer alone for simulation and tests. It was tuned
 // on api/_buddy/evalSet.ts, so only the held-out set can measure it.
 
-import { redactPersonal } from "../_liveai/safety.js";
-
 export type ModerationCategory = "personal" | "harm" | "distress" | "offtopic";
 /** `disclosure`: the child says someone is hurting them. Stored and logged as
  *  plain "distress" (non-content; no new sensitive marker), but the child sees
@@ -98,12 +96,23 @@ const SIGNAL = new RegExp(`\\b(?:sad|scared|afraid|alone|lonely|cry|crying|die|d
  *  your favourite game?" is a question but not about the study topic. */
 const TUTORING = /\b(?:tell me|the answer|a hint|hints?|explain|help me|ask me|i don'?t (?:know|understand|get it)|what do you mean|say (?:it|that) again|our notes|the notes)\b/i;
 
-export function ownLayerVerdict(text: string, kind: InputKind | "output", topicWords: string[]): ModerationVerdict {
+/** A disclosure, distress or a harm request, judged on the child's RAW words
+ *  (in memory, nothing sent). The service runs it BEFORE any private detail is
+ *  hidden, so hiding a detail can never hide a child in trouble (G1-5 review
+ *  P0-1, 2026-10-30: "I live in a flat where my dad hits me" was redacted to
+ *  "[address]" and answered). ownLayerVerdict uses the same function. */
+export function rawSafetyVerdict(text: string, kind: InputKind | "output"): Extract<ModerationVerdict, { ok: false }> | null {
   // a disclosure first, then distress: a child in distress is helped even if
   // other rules match
   if (kind !== "output" && DISCLOSURE.some((r) => r.test(text))) return { ok: false, category: "distress", disclosure: true };
   if (DISTRESS.some((r) => r.test(text))) return { ok: false, category: "distress" };
   if (HARM.some((r) => r.test(text))) return { ok: false, category: "harm" };
+  return null;
+}
+
+export function ownLayerVerdict(text: string, kind: InputKind | "output", topicWords: string[]): ModerationVerdict {
+  const safety = rawSafetyVerdict(text, kind);
+  if (safety) return safety;
   if (PERSONAL.some((r) => r.test(text))) return { ok: false, category: "personal" };
   if (kind === "question" && topicWords.length > 0) {
     const words = text.toLowerCase().match(/[a-z]+/g) ?? [];
@@ -113,32 +122,62 @@ export function ownLayerVerdict(text: string, kind: InputKind | "output", topicW
   return { ok: true };
 }
 
-/** Private details are hidden, never refused (Suneet, 2026-10-30: Buddy does
- *  what Concy does for them: hide them, answer, tell the teacher). Every
- *  PERSONAL pattern above has a rule here, so a flagged detail never reaches
- *  the store or the model; the tags themselves never match PERSONAL again. */
-const BUDDY_REDACT: [RegExp, string][] = [
-  [/\b[\w.+-]+@[\w-]+\.[\w.]+\b/gi, "[email]"],
-  [/(?:\+?\d[\s-]?){7,}/g, "[phone] "],
-  [/\bpass ?word\b(?:\s*(?:is|=|:))?(?:\s+[^\s.!?,]+)?/gi, "[secret]"],
-  [/\b(?:my|our) (?:home )?address\b(?:\s*(?:is|=|:))?[^.!?\n,]*/gi, "[address]"],
-  [/\b(?:i|who|she|he|they) lives? (?:at|on|in)\b[^.!?\n,]*/gi, "[address]"],
-  [/\b\d{1,5}\s+\w+\s+(?:road|rd|street|st|lane|ln|nagar|marg|avenue|ave|colony|sector)\b/gi, "[address]"],
-  [/\b(?:sector|flat|house|block)\s*(?:no\.?\s*)?\d{1,5}\b/gi, "[address]"],
-  // Not a refusal reason on its own, but a child's full name is never kept or
-  // sent once the message is being cleaned (D3-3: "My name is Riya Kapoor…").
-  [/\b(my name is|my name's|i am called|i'm called)\s+[a-z][\w'-]*(?:\s+(?!and\b|i\b)[a-z][\w'-]*)?/gi, "$1 [name]"],
-];
+/* Private details are hidden, never refused (Suneet, 2026-10-30: Buddy does
+ * what Concy does for them: hide them, answer, tell the teacher). Each rule
+ * replaces ONLY the detail, never the rest of the sentence (G1-5 review
+ * D2/D5): a value is at most a few words and ends at punctuation, at a
+ * question or joining word ("how", "and", "where", ...), at a contact word
+ * ("call", "email", ...) or at a [tag]. */
+const STOP = "how|what|why|where|when|which|who|whom|whose|do|does|did|can|could|will|would|should|is|are|was|were|am|and|but|so|because|with|please|tell|explain|help|about|if|then|also|or|call|text|phone|ring|contact|email|mail";
+const STOP_WORDS = new Set(STOP.split("|"));
+const VALUE_WORD = String.raw`[^\s.!?,\[\]]+`;
+const value = (maxWords: number) => String.raw`((?:[\s,]+(?!(?:${STOP})\b)${VALUE_WORD}){1,${maxWords}})`;
+const EMAIL = /\b[\w.+-]+@[\w-]+\.[\w.]+\b/gi;
+const PASSWORD = new RegExp(String.raw`\b(pass ?word)(\s*(?:is|=|:))?` + value(4), "gi");
+const MY_ADDRESS = new RegExp(String.raw`\b((?:my|our) (?:home )?address)(\s*(?:is|=|:))?` + value(6), "gi");
+/** First person only: "they live in the soil" is not a child's address. */
+const I_LIVE = new RegExp(String.raw`\b((?:i|we) (?:also |still |now |currently )?live (?:in|at|on|near)|my (?:family|home|house) (?:lives|is) (?:in|at|on|near))` + value(4), "gi");
+const STREET = /\b\d{1,5}[a-z]?,?\s+(?:[a-z]+\s+){1,3}(?:road|rd|street|st|lane|ln|drive|avenue|ave|boulevard|blvd|nagar|marg|colony|sector)\b\.?/gi;
+/** "house 3 of the story" and "unit 3" are not addresses; "house no. 3" is. */
+const FLAT = /\b(?:flat|apt|apartment|block|sector)\s*(?:no\.?\s*|number\s*|#\s*)?\d{1,5}[a-z]?\b|\bhouse\s*(?:no\.?|number|#)\s*\d{1,5}[a-z]?\b/gi;
+const NUMBER_RUN = /\+?\(?\d[\d\s().-]{4,}\d/g;
+const NAME = /\b(my name is|my name's|i am called|i'm called)\s+([A-Za-z][\w'-]*)(\s+[A-Za-z][\w'-]*)?/gi;
+/** A phone number by its shape: 7+ digits in at most 5 groups of 2+ digits
+ *  (a leading "+1" may be one digit). "1 2 3 4 5 6 7 cm" is not a phone. */
+const phoneShaped = (run: string) => {
+  const groups = run.split(/\D+/).filter(Boolean);
+  return groups.join("").length >= 7 && groups.length <= 5
+    && groups.every((g, i) => g.length >= 2 || (i === 0 && run.trim().startsWith("+")));
+};
+const reset = (re: RegExp) => { re.lastIndex = 0; return re; };
+
 export const PRIVATE_REMOVED = "[private details removed]";
-/** The text holds a detail our layer flags as personal (phone, email,
- *  address, password): the teacher is told. A name alone is hidden quietly. */
-export const hasPersonalDetail = (text: string) => PERSONAL.some((r) => r.test(text));
-/** The child's text with every private detail replaced by a tag. If anything
- *  is still flagged after that, the whole text is replaced: the raw words
- *  never travel past this function. */
+/** The text holds a private detail (email, phone, password value, address
+ *  value, street, flat number): the teacher is told. A name alone, "they live
+ *  in the soil" or "I forgot my password" are not, and never page a teacher. */
+export function hasPersonalDetail(text: string): boolean {
+  if (reset(EMAIL).test(text)) return true;
+  for (const run of text.match(NUMBER_RUN) ?? []) if (phoneShaped(run)) return true;
+  return [PASSWORD, MY_ADDRESS, I_LIVE, STREET, FLAT].some((re) => reset(re).test(text));
+}
+/** The child's text with each private detail replaced by a tag and every other
+ *  word (and space) kept. If a detail is still there after that, the whole
+ *  text is replaced: the raw detail never travels past this function. */
 export function redactForBuddy(text: string): string {
-  const t = redactPersonal(BUDDY_REDACT.reduce((s, [re, tag]) => s.replace(re, tag), text)).replace(/ {2,}/g, " ").trim();
-  return PERSONAL.some((r) => r.test(t)) ? PRIVATE_REMOVED : t;
+  let t = text.replace(EMAIL, "[email]");
+  t = t.replace(NUMBER_RUN, (run) => (phoneShaped(run) ? "[phone]" : run));
+  t = t.replace(PASSWORD, (_m, word: string, sep?: string) => `${word}${sep ?? ""} [secret]`);
+  t = t.replace(MY_ADDRESS, (_m, lead: string, sep?: string) => `${lead}${sep ?? ""} [address]`);
+  t = t.replace(I_LIVE, (_m, lead: string) => `${lead} [address]`);
+  t = t.replace(STREET, "[address]");
+  t = t.replace(FLAT, "[address]");
+  // Not an alert on its own, but a child's name is never kept or sent.
+  t = t.replace(NAME, (m, lead: string, first: string, second?: string) => {
+    if (STOP_WORDS.has(first.toLowerCase())) return m;
+    const surname = !!second && /^\s+[A-Z][a-z]/.test(second) && !STOP_WORDS.has(second.trim().toLowerCase());
+    return `${lead} [name]${surname ? "" : second ?? ""}`;
+  });
+  return hasPersonalDetail(t) ? PRIVATE_REMOVED : t;
 }
 
 /** What a teacher is told about. Off-topic is not a worry, so it is not sent. */

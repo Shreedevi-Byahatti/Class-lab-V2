@@ -10,7 +10,7 @@ import { LayeredModerator, OpenAIModeration, OpenAIProvider } from "./openai.js"
 import { approxTokens, capCents, microUsd } from "./pricing.js";
 import { CHILD_PACKETS, getPacket, replySentences, type Packet } from "./content.js";
 import { cardFingerprint, messageDigest } from "./hash.js";
-import { CHILD_COPY, FakeModerator, ModerationUnavailable, hasPersonalDetail, redactForBuddy, type BuddyModerator, type ModerationCategory } from "./moderation.js";
+import { CHILD_COPY, FakeModerator, ModerationUnavailable, hasPersonalDetail, rawSafetyVerdict, redactForBuddy, type BuddyModerator, type ModerationCategory } from "./moderation.js";
 import { FakeProvider, type BuddyProvider, type ProviderResult, type Usage } from "./provider.js";
 import { CardBody, DeleteBody, FactsBody, ReviewBody, TurnBody, type FactBodyT, type TurnBodyT } from "./schema.js";
 import type {
@@ -95,15 +95,24 @@ export async function handleTurn(student: Student, raw: unknown): Promise<Result
   if (gate) return gate;
   const parsed = TurnBody.safeParse(raw);
   if (!parsed.success) return r(400, { code: "INVALID_REQUEST", fields: parsed.error.issues.map((i) => i.path.join(".")) });
-  // Private details are hidden here, before anything else sees the message
-  // (Suneet, 2026-10-30: do what Concy does, never refuse): the key check, the
-  // digest, moderation, the store and the model only ever get the redacted
-  // text, so the raw words are never kept, hashed or sent.
   const sent = parsed.data;
+  const d = getBuddyDeps();
+  // A child in trouble FIRST, on their raw words (in memory, nothing sent):
+  // a disclosure, distress or harm stops here exactly as before, whatever
+  // else the message holds. Hiding a private detail must never hide this.
+  const safety = rawSafetyVerdict(sent.message, "question");
+  if (safety) {
+    await d.store.recordSafetyEvent(student.id, safety.category, iso(d.now()));
+    d.log({ event: "turn-blocked", category: safety.category });
+    return blocked(safety.category, safety.disclosure);
+  }
+  // Then private details are hidden (Suneet, 2026-10-30: do what Concy does,
+  // never refuse): the key check, the digest, moderation, the store and the
+  // model only ever get the redacted text, so the raw words are never kept,
+  // hashed or sent.
   const b = { ...sent, message: redactForBuddy(sent.message) };
   const hidden = b.message !== sent.message;
   const notice = hidden ? ("private_hidden" as const) : undefined;
-  const d = getBuddyDeps();
   const digest = messageDigest(b.message);
 
   // The key FIRST: before moderation, the head check or any template lookup.
@@ -121,18 +130,12 @@ export async function handleTurn(student: Student, raw: unknown): Promise<Result
   const packet = getPacket(card.fields.packetId, card.fields.packetVersion);
   if (!packet) return r(409, { code: "PACKET_UNAVAILABLE" });
 
-  // A message that had private details goes ahead (hidden), and the teacher is
-  // told about a flagged detail (a name alone is hidden quietly); recorded
-  // once, here, never again on a retry of the same key.
-  if (hidden) {
-    if (hasPersonalDetail(sent.message)) await d.store.recordSafetyEvent(student.id, "personal", iso(d.now()));
-    d.log({ event: "turn-private-hidden", cardId: card.id });
-  }
-
   // Input moderation: a blocked input is never sent, saved, synced or logged.
+  // A "personal" verdict on the already-redacted text is not a block: the
+  // private details are hidden, which is the whole answer to them.
   try {
     const v = await d.moderator.checkInput(b.message, { kind: "question", topicWords: packet.topicWords });
-    if (!v.ok) {
+    if (!v.ok && v.category !== "personal") {
       await d.store.recordSafetyEvent(student.id, v.category, iso(d.now()));
       d.log({ event: "turn-blocked", category: v.category, cardId: card.id });
       const res = blocked(v.category, v.disclosure);
@@ -186,6 +189,13 @@ export async function handleTurn(student: Student, raw: unknown): Promise<Result
     case "card_mismatch": return r(409, { code: "CARD_MISMATCH" });
   }
   const { action, conversation } = res;
+  // The turn is reserved (written): only now is the hidden detail recorded and
+  // the teacher told, once (a 503/429/409 before this, or a retry of this key,
+  // never alerts; G1-5 review D3). A name alone is hidden quietly.
+  if (hidden) {
+    if (hasPersonalDetail(sent.message)) await d.store.recordSafetyEvent(student.id, "personal", iso(d.now()));
+    d.log({ event: "turn-private-hidden", cardId: card.id });
+  }
 
   // The server's own copy of the turns: removed or expired text is left out.
   const cutoff = expiredAt(now);
@@ -319,7 +329,7 @@ async function conflict(student: Student, a: ActionRow, b: TurnBodyT): Promise<R
   const d = getBuddyDeps();
   try {
     const v = await d.moderator.checkInput(b.message, { kind: "wording" });
-    if (!v.ok) {
+    if (!v.ok && v.category !== "personal") {
       await d.store.recordSafetyEvent(student.id, v.category, iso(d.now()));
       d.log({ event: "turn-blocked", category: v.category, on: "conflicting-key" });
       return blocked(v.category, v.disclosure);
@@ -374,20 +384,18 @@ export async function handleSaveCard(student: Student, raw: unknown): Promise<Re
   const packet = getPacket(b.fields.packetId, b.fields.packetVersion)!;
   const known = new Set(packet.sentences.map((s) => s.id));
   if (b.fields.sentenceIds.some((id) => !known.has(id))) return r(400, { code: "UNKNOWN_SENTENCE" });
+  const job = b.wording.job && b.wording.job.length > 0 ? b.wording.job : null;
+  const rawTexts = [job, ...Object.values(b.wording.rules)].filter((t): t is string => !!t);
+  // A child in trouble first, on the raw words (as for a turn).
+  const safe = await rawSafety(d, student, rawTexts, "wording-blocked");
+  if (safe) return safe;
   // Private details in the card's wording are hidden, not refused (as for a
   // turn): the card is saved with the redacted words and the teacher is told.
-  const job = b.wording.job && b.wording.job.length > 0 ? b.wording.job : null;
   const wording = {
     job: job === null ? null : redactForBuddy(job),
     rules: Object.fromEntries(Object.entries(b.wording.rules).map(([k, v]) => [k, redactForBuddy(v)])) as typeof b.wording.rules,
   };
   const hidden = wording.job !== job || Object.entries(wording.rules).some(([k, v]) => v !== b.wording.rules[k as keyof typeof b.wording.rules]);
-  if (hidden) {
-    if ([job, ...Object.values(b.wording.rules)].some((t) => !!t && hasPersonalDetail(t))) {
-      await d.store.recordSafetyEvent(student.id, "personal", iso(d.now()));
-    }
-    d.log({ event: "wording-private-hidden" });
-  }
   const texts = [wording.job, ...Object.values(wording.rules)].filter((t): t is string => !!t);
   const mod = await moderateWording(d, student, texts);
   if (mod) return mod;
@@ -400,17 +408,38 @@ export async function handleSaveCard(student: Student, raw: unknown): Promise<Re
   // A generation the server never issued cannot be judged stale (review #4).
   if (res.status === "bad_generation") return r(409, { code: "BAD_GENERATION" });
   if (res.status === "id_in_use" || !("card" in res)) return r(409, { code: "ID_IN_USE" });
+  // Saved: only now is a hidden detail recorded and the teacher told (D3).
+  if (hidden) {
+    if (rawTexts.some(hasPersonalDetail)) await d.store.recordSafetyEvent(student.id, "personal", iso(d.now()));
+    d.log({ event: "wording-private-hidden" });
+  }
   return r(res.status === "saved" ? 201 : 200, {
     ...(hidden ? { notice: "private_hidden" } : {}),
     status: res.status, textRemoved: res.textRemoved, generation: res.generation, card: presentCard(res.card, d.now()),
   });
 }
 
+/** A child in trouble, on the RAW card or fact text (in memory, nothing sent),
+ *  before any private detail is hidden: the same stop as before. */
+async function rawSafety(d: BuddyDeps, student: Student, texts: string[], event: string): Promise<Result | null> {
+  for (const t of texts) {
+    const v = rawSafetyVerdict(t, "wording");
+    if (v) {
+      await d.store.recordSafetyEvent(student.id, v.category, iso(d.now()));
+      d.log({ event, category: v.category });
+      return blocked(v.category, v.disclosure);
+    }
+  }
+  return null;
+}
+
+/** Moderation of already-REDACTED card or fact text: a "personal" verdict is
+ *  not a block (the details are hidden, which is the answer to them). */
 async function moderateWording(d: BuddyDeps, student: Student, texts: string[]): Promise<Result | null> {
   try {
     for (const t of texts) {
       const v = await d.moderator.checkInput(t, { kind: "wording" });
-      if (!v.ok) {
+      if (!v.ok && v.category !== "personal") {
         await d.store.recordSafetyEvent(student.id, v.category, iso(d.now()));
         d.log({ event: "wording-blocked", category: v.category });
         return blocked(v.category, v.disclosure);
@@ -433,6 +462,8 @@ export async function handleFacts(student: Student, raw: unknown): Promise<Resul
   const now = d.now();
   if (parsed.data.baseGeneration > await d.store.generation(student.id)) return r(409, { code: "BAD_GENERATION" });
   let factsHidden = false;
+  // facts whose hidden detail the teacher is told about, once they are saved
+  const flaggedFacts: string[] = [];
   const prepared: { f: FactBodyT; data: Record<string, unknown>; text: Record<string, unknown> | null; conversationId: string | null; dropped: boolean }[] = [];
   for (const f of parsed.data.facts) {
     const card = await d.store.getCard(student.id, f.cardVersionId);
@@ -507,12 +538,14 @@ export async function handleFacts(student: Student, raw: unknown): Promise<Resul
     const field = f.kind === "note" ? "text" : f.kind === "observation" ? "note" : f.kind === "check" ? "reason" : null;
     const free = field && text ? text[field] : undefined;
     if (typeof free === "string" && free) {
+      // a child in trouble first, on the raw words; then the details are hidden
+      const trouble = await rawSafety(d, student, [free], "wording-blocked");
+      if (trouble) return { ...trouble, body: { ...trouble.body, factId: f.id } };
       const safe = redactForBuddy(free);
       if (safe !== free) {
         text = { ...text, [field!]: safe };
         factsHidden = true;
-        if (hasPersonalDetail(free)) await d.store.recordSafetyEvent(student.id, "personal", iso(now));
-        d.log({ event: "fact-private-hidden", factId: f.id });
+        if (hasPersonalDetail(free)) flaggedFacts.push(f.id);
       }
       const mod = await moderateWording(d, student, [safe]);
       if (mod) return { ...mod, body: { ...mod.body, factId: f.id } };
@@ -526,6 +559,11 @@ export async function handleFacts(student: Student, raw: unknown): Promise<Resul
       data: p.data, text: p.text, baseGeneration: parsed.data.baseGeneration, now: iso(now), textDropped: p.dropped,
     });
     out.push({ id: p.f.id, status: res.status, textRemoved: "textRemoved" in res ? res.textRemoved : false });
+  }
+  // Saved: only now is each hidden detail recorded and the teacher told (D3).
+  for (const id of flaggedFacts) {
+    await d.store.recordSafetyEvent(student.id, "personal", iso(now));
+    d.log({ event: "fact-private-hidden", factId: id });
   }
   return r(200, { ...(factsHidden ? { notice: "private_hidden" } : {}), generation: await d.store.generation(student.id), facts: out });
 }
