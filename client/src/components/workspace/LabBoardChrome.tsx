@@ -148,9 +148,31 @@ function TitleArrow({ direction, onClick, disabled }: { direction: "prev" | "nex
 export function LabBoardSteps({ steps, at, onBack, testId = "lab-steps" }: {
   steps: ChromeStep[]; at: number; onBack?: (i: number) => void; testId?: string;
 }) {
+  // The track fits the BOARD, not the window: when every word doesn't fit
+  // (a narrow board, e.g. beside an open Files panel), it goes compact (short
+  // connectors, only the current step's word) instead of running off the edge
+  // (L1 walk, 2026-10-30: clipped at 1024 and 1180 with Files open). Its full
+  // width is measured whenever it is shown full, so it widens back out.
+  const box = useRef<HTMLDivElement>(null);
+  const track = useRef<HTMLOListElement>(null);
+  const fullWidth = useRef(0);
+  const [compact, setCompact] = useState(false);
+  useLayoutEffect(() => {
+    const b = box.current, t = track.current;
+    if (!b || !t) return;
+    const decide = () => {
+      if (!compact) fullWidth.current = t.scrollWidth;
+      const pad = parseFloat(getComputedStyle(b).paddingLeft) + parseFloat(getComputedStyle(b).paddingRight);
+      setCompact(fullWidth.current > b.clientWidth - pad + 1);
+    };
+    decide();
+    const ro = new ResizeObserver(decide);
+    ro.observe(b);
+    return () => ro.disconnect();
+  }, [compact, steps.length, at]);
   return (
-    <div className="lab-steps" data-testid={testId}>
-      <ol className="lab-steps-track" aria-label={`Step ${Math.min(at + 1, steps.length)} of ${steps.length}`}>
+    <div ref={box} className={`lab-steps${compact ? " is-compact" : ""}`} data-testid={testId}>
+      <ol ref={track} className="lab-steps-track" aria-label={`Step ${Math.min(at + 1, steps.length)} of ${steps.length}`}>
         {steps.map((s, i) => {
           const st = stateOf(i, at);
           const back = st === "done" && onBack;
