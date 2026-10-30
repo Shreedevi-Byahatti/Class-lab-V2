@@ -11,7 +11,7 @@
  *  The band moves INSIDE the board (next screen, back a screen). The rail's
  *  Next is a different thing: it completes the lesson step. Same tokens as
  *  LabConcepts (--lc-*, hero-text, --bottom-nav-h), so the two read as one. */
-import { createContext, useContext, type ReactNode } from "react";
+import { createContext, useContext, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { STEP_META } from "./railParts";
 
 /** What only the page knows: where this step sits in the lesson. */
@@ -43,14 +43,48 @@ export function LabBoardStrip({ count, at }: { count: number; at: number }) {
   );
 }
 
-export function LabBoardTitleBar({ title: own }: { title?: string }) {
+/** On a short window the board's step track rides in this row instead of a
+ *  layer of its own (~45px back for the board; the Hatch fit sweep, 2026-10-30,
+ *  found the separate layer pushed 40 boards into scrolling at 1366x768). Only
+ *  where the row has room: the window is at most 820px tall, the bar at least
+ *  880px wide, and the title still shows whole (else the separate layer stays). */
+const TRACK_INLINE_MAX_H = 820;
+const TRACK_INLINE_MIN_W = 880;
+
+export function LabBoardTitleBar({ title: own, track }: { title?: string; track?: { steps: ChromeStep[]; at: number } }) {
   const nav = useContext(LabBoardNavContext);
   const title = own ?? nav.title ?? "";
   const meta = STEP_META[nav.stepType ?? ""] ?? STEP_META.practice;
   const canPrev = !!nav.onPrev && (nav.position ? nav.position.index > 0 : true);
   const canNext = !!nav.onNext && (nav.position ? nav.position.index < nav.position.total - 1 : true);
+  const bar = useRef<HTMLDivElement>(null);
+  const head = useRef<HTMLHeadingElement>(null);
+  const [inline, setInline] = useState(false);
+  // The width at which the title did not fit beside the track: stay out until
+  // the bar is wider than that.
+  const tooNarrowAt = useRef(0);
+  useLayoutEffect(() => {
+    if (!track || !bar.current) return;
+    const el = bar.current;
+    const decide = () => {
+      const w = el.clientWidth;
+      setInline(window.innerHeight <= TRACK_INLINE_MAX_H && w >= TRACK_INLINE_MIN_W && w > tooNarrowAt.current);
+    };
+    decide();
+    const ro = new ResizeObserver(decide);
+    ro.observe(el);
+    window.addEventListener("resize", decide);
+    return () => { ro.disconnect(); window.removeEventListener("resize", decide); };
+  }, [!!track]);
+  useLayoutEffect(() => {
+    const h = head.current;
+    if (inline && h && bar.current && h.scrollWidth > h.clientWidth + 1) {
+      tooNarrowAt.current = bar.current.clientWidth;
+      setInline(false);
+    }
+  }, [inline, title, track?.at]);
   return (
-    <div className="h-12 shrink-0 flex items-center gap-3 px-5" style={{ background: "var(--lc-bars)", borderBottom: "1px solid var(--lc-hairline)" }} data-testid="lab-titlebar">
+    <div ref={bar} className="h-12 shrink-0 flex items-center gap-3 px-5" style={{ background: "var(--lc-bars)", borderBottom: "1px solid var(--lc-hairline)" }} data-testid="lab-titlebar">
       <span
         className="rounded-full flex items-center justify-center text-[14px] shrink-0"
         style={{ width: 30, height: 30, background: `linear-gradient(135deg, color-mix(in srgb, ${meta.color} 30%, white), var(--lc-medal))`, boxShadow: "0 0 0 1px var(--lc-hairline), 0 3px 8px -3px rgba(0,0,0,0.25)" }}
@@ -58,8 +92,24 @@ export function LabBoardTitleBar({ title: own }: { title?: string }) {
       >
         {meta.emoji}
       </span>
-      <h2 className="hero-text text-[20px] leading-tight truncate min-w-0" style={{ margin: 0 }}>{title}</h2>
-      <span className="flex-1" />
+      <h2 ref={head} className="hero-text text-[20px] leading-tight truncate min-w-0" style={{ margin: 0 }}>{title}</h2>
+      {inline && track
+        ? (
+          <span className="flex-1 min-w-0 flex justify-center overflow-hidden">
+            <ol className="lab-steps-track lab-title-track" aria-label={`Step ${Math.min(track.at + 1, track.steps.length)} of ${track.steps.length}`} data-testid="lab-title-track">
+              {track.steps.map((s, i) => {
+                const st = stateOf(i, track.at);
+                return (
+                  <li key={s.label} className={`lab-step is-${st}`} aria-current={st === "now" ? "step" : undefined}>
+                    <span className="lab-step-dot" aria-hidden>{st === "done" ? "✓" : s.icon ?? i + 1}</span>
+                    <span className="lab-step-label">{s.label}</span>
+                  </li>
+                );
+              })}
+            </ol>
+          </span>
+        )
+        : <span className="flex-1" />}
       {nav.position && (
         <span className="text-[11px] tabular-nums shrink-0" style={{ color: "var(--lc-overlay)" }}>
           {nav.position.index + 1} of {nav.position.total}
