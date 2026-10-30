@@ -30,8 +30,10 @@
  *     shown on the sheet's 5-star scale, 0 until the lesson is done);
  *   - the Module Quiz row is DEMO_QUIZ_ROW: no module quiz exists anywhere, so
  *     the row carries a visible "demo" tag, never links and is never counted.
- * The manifest `subtitle` is the hero's description (the sheet's story
- * sentence), with its emoji removed.
+ * The hero's description is the track overlay's `story` (the sheet's story
+ * sentence); without one, the manifest `subtitle` minus its emoji and its
+ * lesson-count sentence (lib/modulePageView heroStory). Rows show the
+ * manifest's short `blurb`, else the summary's first sentence (rowLine).
  *
  * Not in the sheet, so gone from this page: the "Your final piece" rail card
  * (the portfolio has its own nav item) and the "Coming soon" final-project row
@@ -63,7 +65,7 @@ import {
   type SkillCheck,
 } from "@/lib/moduleSheet";
 import { tileFor, tintOf } from "@/lib/lessonArt";
-import { SORTS, firstSentence, sortRows, storySentence, type SortKey } from "@/lib/modulePageView";
+import { SORTS, heroStory, rowLine, sortRows, type SortKey } from "@/lib/modulePageView";
 import { ArtTile, stateLabel } from "@/components/modules/DashboardKit";
 import "./modulePage.css";
 
@@ -112,8 +114,8 @@ export function ModulePage() {
   // Curriculum tint for art with no picture (lib/lessonArt, shared with /home).
   const tint = tintOf(catalogModule?.curriculum ?? null);
   const firstOpen = view.lessons.find((l) => l.href);
-  // The module's own key art (track overlay `art`) when it has one, so the hero
-  // never repeats the first row's picture; else the first open lesson's cover.
+  // The module's own key art (track overlay `art`; moduleSheet drops it when a
+  // row already shows that picture); else the first open lesson's cover.
   const heroSrc = sheet.art ?? firstOpen?.thumbnail ?? view.lessons.find((l) => l.thumbnail)?.thumbnail ?? null;
   const heroArt = heroSrc ? tileFor(heroSrc) : null;
   const offline = audience === "student" && (infoStatus === "offline" || progress.status === "offline");
@@ -122,15 +124,22 @@ export function ModulePage() {
   // module's place in the child's scope; else no number.
   const number = sheet.number ?? (scope && scope.modules.includes(moduleId) ? scope.modules.indexOf(moduleId) + 1 : null);
   const eyebrow = number != null ? `Module ${number}` : "Module";
-  const description = storySentence(manifest.subtitle);
+  // The story sentence (track overlay `story`), else the subtitle without its
+  // lesson count, so the hero never contradicts the meta row ("9 lessons").
+  const description = heroStory(sheet.story, manifest.subtitle);
   const extras = new Map(sheet.rows.map((r) => [r.n, r]));
+  const blurbs = new Map(manifest.lessons.map((l) => [l.n, l.blurb]));
   const rows = sortRows(view.lessons, sort);
 
   return (
-    <div className="mp-root" data-voice={voice} style={{ "--track-color": tint } as CSSProperties}>
+    // .sd-sheet: the sheet's tokens on a page that is not .sd-root (canvas
+    // --frame-bg, motion, the shared backdrop's --bd-* values).
+    <div className="mp-root sd-sheet" data-voice={voice} style={{ "--track-color": tint } as CSSProperties}>
       {/* The stage carries the lab-bench backdrop (the sheet's canvas art:
-       *  bench, flasks, robot, and the rocket and smoke behind the rail). */}
-      <div className="mp-stage">
+       *  bench, flasks, robot, and the rocket and smoke behind the rail):
+       *  the shared .sd-backdrop (studio-kit.css), as on /home. */}
+      <div className="mp-stage sd-backdrop-host">
+      <div className="sd-backdrop" aria-hidden />
       <div className="mp-wrap">
         <Link to={audience === "student" ? "/home" : "/projects"} className="mp-back">
           <ArrowLeft /> Back to modules
@@ -198,7 +207,7 @@ export function ModulePage() {
             </div>
             <div className="mp-rows">
               {rows.map((l) => (
-                <LessonRow key={l.n} l={l} x={extras.get(l.n)} audience={audience} />
+                <LessonRow key={l.n} l={l} x={extras.get(l.n)} blurb={blurbs.get(l.n)} audience={audience} />
               ))}
               <QuizRow n={view.lessons.length + 1} quiz={sheet.quiz} />
             </div>
@@ -312,12 +321,24 @@ function labelOf(l: LessonRowView, tone: Tone): string {
 
 /** Fixed columns: 28 badge · 92 thumb · flex title, chip, summary · 70 stars
  *  · 150 status · 92 action (sheet "LESSON ROW: COLUMN SYSTEM"). */
-function LessonRow({ l, x, audience }: { l: LessonRowView; x: LessonRowExtras | undefined; audience: Audience }) {
+function LessonRow({
+  l,
+  x,
+  blurb,
+  audience,
+}: {
+  l: LessonRowView;
+  x: LessonRowExtras | undefined;
+  blurb: string | undefined;
+  audience: Audience;
+}) {
   const tone = toneOf(l);
   const label = labelOf(l, tone);
   const stars = audience === "student" ? (x?.stars ?? 0) : 0;
-  const detail = x?.minutesLabel ?? null;
-  const summary = l.summary ? firstSentence(l.summary) : "";
+  // Every row keeps the detail line: an unwritten lesson (the capstone slot)
+  // has no minutes yet, so it says so.
+  const detail = x?.minutesLabel ?? (l.state === "coming" ? "Coming soon" : null);
+  const summary = rowLine(blurb, l.summary);
 
   let action: ReactNode = null;
   if (l.href) {
@@ -436,13 +457,15 @@ function Stars({ n }: { n: number }) {
 
 function StatusIcon({ l, tone }: { l: LessonRowView; tone: Tone }) {
   if (tone === "current" || tone === "inprogress") {
-    const p = l.taskCount ? Math.max(0, Math.min(1, l.stepsDone / l.taskCount)) : 0;
-    const C = 2 * Math.PI * 9.5;
+    // The ring and the hero's "Step N of M" agree (the sheet: Step 9 of 14 is
+    // 64): the step the child is on over the lesson's steps.
+    const p = l.taskCount ? Math.max(0, Math.min(1, (l.step ?? l.stepsDone) / l.taskCount)) : 0;
+    const C = 2 * Math.PI * 12.5;
     return (
       <span className="ic mp-ring" aria-hidden>
-        <svg viewBox="0 0 24 24">
-          <circle className="track" cx="12" cy="12" r="9.5" />
-          <circle className="fill" cx="12" cy="12" r="9.5" strokeDasharray={`${p * C} ${C}`} transform="rotate(-90 12 12)" />
+        <svg viewBox="0 0 28 28">
+          <circle className="track" cx="14" cy="14" r="12.5" />
+          <circle className="fill" cx="14" cy="14" r="12.5" strokeDasharray={`${p * C} ${C}`} transform="rotate(-90 14 14)" />
         </svg>
         <b>{Math.round(p * 100)}</b>
       </span>
@@ -558,14 +581,10 @@ function NextModuleCard({
   const art = thumb ? tileFor(thumb) : null;
   const locked = audience === "student" && !open;
   const { done, total } = view.counts;
-  // The sheet's words: the lessons left in this module, or, once they are
-  // done, the unlock condition ("Unlocks after Module 7").
-  const unlock =
-    sheet.remaining > 0
-      ? `${plural(sheet.remaining, "more lesson")} to unlock`
-      : sheet.number != null
-        ? `Unlocks after Module ${sheet.number}`
-        : "Your teacher opens it next";
+  // The sheet's words, and always true: the lessons left in this module
+  // ("5 more lessons to unlock"). Once every lesson here is done the
+  // condition is met, so what still holds it is the room: the teacher opens it.
+  const unlock = sheet.remaining > 0 ? `${plural(sheet.remaining, "more lesson")} to unlock` : "Your teacher opens it next";
 
   const inner = (
     <>

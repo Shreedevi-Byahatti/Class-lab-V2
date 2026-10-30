@@ -16,8 +16,22 @@ export const TrackModuleSchema = z.object({
   classes: z.tuple([z.number().int().positive(), z.number().int().positive()]).optional(),
   /** The outcome sentence, quoted on the card as "Ships: …". No percentages, no em-dashes. */
   ships: z.string().optional(),
-  /** Key art for the featured band and the module hero. */
+  /** Key art for the featured band and the module hero. Never a picture a
+   *  lesson row already uses (lib/moduleSheet drops it if it is). */
   art: z.string().optional(),
+  /** The module hero's story sentence (frame 02: "Night falls in the giant
+   *  garden and Pib is lost. ..."). Story words only: no lesson count, no grade
+   *  (the meta row says those), no emoji, no em-dash. Optional; without it the
+   *  page falls back to the manifest subtitle. Added 2026-10-30. */
+  story: z
+    .string()
+    .trim()
+    .min(1)
+    .max(200)
+    .refine((s) => !/\p{Extended_Pictographic}/u.test(s), "no emoji in a story sentence")
+    .refine((s) => !/—/.test(s), "no em-dash in a story sentence")
+    .refine((s) => !/\b\d+[- ]?(lesson|class)/i.test(s), "a story sentence never counts lessons or classes")
+    .optional(),
   status: z.enum(["open", "placeholder"]),
 });
 

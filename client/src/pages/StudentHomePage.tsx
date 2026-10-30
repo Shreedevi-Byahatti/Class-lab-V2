@@ -134,11 +134,13 @@ export function StudentHomePage() {
     : null;
 
   return (
-    <div className="sd-root sh-root" data-voice={scope.voice} style={{ "--track-color": tintOf(scope.curriculumId) } as CSSProperties}>
-      <div className="sh-page">
+    // .sd-sheet: the sheet's canvas (--page-bg = --frame-bg, #14131f in dark).
+    <div className="sd-root sd-sheet sh-root" data-voice={scope.voice} style={{ "--track-color": tintOf(scope.curriculumId) } as CSSProperties}>
+      <div className="sd-backdrop-host sh-page">
         {/* The sheet's lab bench (client/public/home-backdrop.webp), anchored
-         *  to the foot of the page behind the grid. Decorative. */}
-        <div className="sh-bd" aria-hidden />
+         *  to the foot of the page behind the grid: the shared .sd-backdrop
+         *  (studio-kit.css), as on the module page. Decorative. */}
+        <div className="sd-backdrop" aria-hidden />
         <div className="sd-wrap sh-wrap">
           <header className="sh-head">
             <div className="sh-head-l">

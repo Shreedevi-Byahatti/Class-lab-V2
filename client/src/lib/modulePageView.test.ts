@@ -6,7 +6,8 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { SORTS, firstSentence, sortRows, storySentence } from "./modulePageView";
+import { SORTS, firstSentence, heroStory, rowLine, sortRows, storySentence } from "./modulePageView";
+import agent from "../data/modules/build-an-ai-agent.json";
 import cf from "../data/modules/coding-fundamentals.json";
 import haw from "../data/modules/how-ai-works.json";
 import type { LessonState } from "./modules";
@@ -30,6 +31,31 @@ test("firstSentence: the sheet's one short line, cut at a sentence end", () => {
   assert.equal(firstSentence("Drop Day."), "Drop Day.");
   assert.equal(firstSentence("No full stop here"), "No full stop here");
   assert.equal(firstSentence("Is it 3.5 or 4? Count."), "Is it 3.5 or 4?");
+});
+
+test("heroStory: the overlay's story first; else the subtitle without its count-and-grade sentence", () => {
+  const story = "Night falls in the giant garden and Pib is lost. Command Tiny room by room and light the signal home.";
+  assert.equal(heroStory(story, cf.subtitle), story);
+  // No story: the leading "A 10-lesson ... for Grades 1-2" sentence goes (the meta row says "9 lessons").
+  assert.equal(heroStory(null, cf.subtitle), "Join Tiny the mouse in a giant night-garden.");
+  const h = heroStory(undefined, haw.subtitle);
+  assert.ok(h && h.startsWith("A blank little bot washes up behind school"), h ?? "null");
+  assert.ok(h && !/\bNine lessons\b/.test(h));
+  // A later sentence that mentions classes but no grade is story, not a count: kept.
+  const a = heroStory(null, agent.subtitle);
+  assert.ok(a && a.startsWith("You have called APIs for twelve classes."), a ?? "null");
+  assert.equal(heroStory(null, "Ten classes for Grades 6-8."), null);
+  assert.equal(heroStory("  ", null), null);
+});
+
+test("rowLine: the authored blurb (never cut), else the summary's first sentence", () => {
+  assert.equal(rowLine("Learn what a command is and how Tiny follows it.", "Long summary. More."), "Learn what a command is and how Tiny follows it.");
+  assert.equal(rowLine(undefined, "Long summary. More."), "Long summary.");
+  assert.equal(rowLine(null, ""), "");
+  // Every Coding Fundamentals row has a blurb that fits the row (<= 60 chars).
+  for (const l of cf.lessons) {
+    assert.ok(l.blurb && l.blurb.length <= 60, `row ${l.n}: ${l.blurb}`);
+  }
 });
 
 const row = (n: number, title: string, state: LessonState, current = false) => ({ n, title, state, current });

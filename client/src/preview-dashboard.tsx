@@ -17,6 +17,11 @@
  * 4 / 7, with the room's opened lessons below (plus every lesson the scenario
  * touched, since a child only plays an opened lesson). "demo": a demo child.
  *
+ * opened: N cuts the room's opened lessons to its first N (and the room's
+ * active lesson to the Nth). `?student=g4&scenario=mid&opened=4` is the sheet's
+ * state: lessons 1-3 done, lesson 4 in progress AND the room's latest opened
+ * lesson (without it g4 opens L5-L6 too, the P-29 "New: Lesson 6" state).
+ *
  * theme: light (default) · dark · vibe, set on <html data-theme>.
  *
  * chrome: "1" renders the real TopNav above the page, as App.tsx lays it out.
@@ -42,6 +47,7 @@ import { StudentHomePage } from "@/pages/StudentHomePage";
 import { getLesson, getModule } from "@/lib/catalog";
 import { setStudentSession, clearStudentSession, type StudentInfo } from "@/lib/studentSession";
 import { TopNav } from "@/components/TopNav";
+import conceptIndex from "@/data/concept-index.generated.json";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const q = new URLSearchParams(window.location.search);
@@ -51,12 +57,20 @@ const moduleId = q.get("module") ?? "how-ai-works";
 const student = q.get("student") ?? "teacher";
 const theme = q.get("theme") ?? "light";
 const chrome = q.get("chrome");
+const openedN = q.get("opened") != null ? Math.max(1, Number(q.get("opened")) || 1) : null;
 document.documentElement.dataset.theme = theme;
 const NOW = Date.now();
 const H = 3600_000;
 
-const taskIds = (id: string): string[] =>
-  Array.from({ length: getLesson(id)?.taskCount ?? 0 }, (_, k) => `${id}-task-${k + 1}`);
+/** The lesson's real task ids (the generated concept index lists them), so
+ *  concept progress (the TopNav "Concepts" badge) reads a seeded lesson as
+ *  played; synthetic ids for a lesson the index does not list. */
+const INDEX_TASKS = new Map((conceptIndex as { id: string; tasks: { id: string }[] }[]).map((p) => [p.id, p.tasks.map((t) => t.id)]));
+const taskIds = (id: string): string[] => {
+  const n = getLesson(id)?.taskCount ?? 0;
+  const real = INDEX_TASKS.get(id);
+  return real && real.length === n ? real : Array.from({ length: n }, (_, k) => `${id}-task-${k + 1}`);
+};
 
 const entry = (id: string, doneCount: number, opts: { finishedAgo?: number; startedAgo?: number }): any => {
   const ids = taskIds(id);
@@ -150,7 +164,8 @@ if (student === "teacher") {
 } else if (student === "demo") {
   info = { id: "demo-kid", name: "Sam Demo", classId: "room-demo", grade: 3, projectId: "tiny-l1-signal", type: "demo", unlocked: [] };
 } else if (ROOMS[student]) {
-  const r = ROOMS[student];
+  const base = ROOMS[student];
+  const r = openedN != null ? { ...base, unlocked: base.unlocked.slice(0, openedN) } : base;
   const unlocked = [...r.unlocked];
   for (const id of Object.keys(projects)) if (!unlocked.includes(id)) unlocked.push(id);
   info = {

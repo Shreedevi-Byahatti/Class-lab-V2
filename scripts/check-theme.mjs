@@ -17,6 +17,8 @@
  *      measured against the pixels actually painted behind it (band art,
  *      scrimmed backdrop, glass, the CTA gradient), text hidden for the shot.
  *      4.5:1, or 3:1 for large text (24px, or 18.66px bold).
+ *      Since 2026-10-30 also the child's /home and the child's module page
+ *      (the .sd-sheet pages), plus the token matrix on a .sd-sheet root.
  *   6. chrome: every ink / ground pair of the white top bar (nav labels,
  *      hover, the active grad-nav pill at both stops, count badges, credits,
  *      XP, handle, tag), the RoomDetail milestone chip, per theme; then the
@@ -281,10 +283,10 @@ async function installHelpers(page) {
 }
 
 /** Token matrix for the theme currently on <html>. */
-async function tokenMatrix(page) {
-  return page.evaluate(() => {
+async function tokenMatrix(page, sel = ".sd-root") {
+  return page.evaluate((sel) => {
     const { resolve, over, ratio, hex } = window.__th;
-    const root = document.querySelector(".sd-root");
+    const root = document.querySelector(sel);
     const T = (n) => resolve(root, `var(${n})`);
     const page = T("--page-bg");
     const stack = (...layers) => layers.reduce((bg, n) => over(T(n), bg), page);
@@ -306,7 +308,7 @@ async function tokenMatrix(page) {
       "tint-current/page-bg": stack("--tint-current"),
       "tint-next/page-bg": stack("--tint-next"),
     };
-    const texts = ["--text-display", "--text-strong", "--text-body", "--text-muted", "--text-dim", "--pink", "--amber", "--green", "--purple"];
+    const texts = ["--text-display", "--text-title", "--text-strong", "--text-body", "--text-muted", "--text-quiet", "--text-dim", "--pink", "--amber", "--green", "--purple"];
     const rows = [];
     for (const t of texts) {
       const c = T(t);
@@ -314,13 +316,13 @@ async function tokenMatrix(page) {
     }
     const onAccent = T("--text-on-accent");
     const cta = [["pink stop", T("--snap-pink")], ["yellow stop", T("--snap-yellow")]].map(([k, c]) => ({ k, ratio: ratio(onAccent, c), fg: hex(onAccent), bg: hex(c) }));
-    return { pageBg: hex(page), rows, cta, ctpBase: hex(T("--ctp-base")), textDim: hex(T("--text-dim")) };
-  });
+    return { pageBg: hex(page), rows, cta, ctpBase: hex(T("--ctp-base")), textDim: hex(T("--text-dim")), nTexts: texts.length };
+  }, sel);
 }
 
 /** Text runs inside .sd-root with their colour, size and exact glyph boxes. */
-async function textRuns(page, sel = ".sd-root") {
-  return page.evaluate((sel) => {
+async function textRuns(page, sel = ".sd-root", ignore = null) {
+  return page.evaluate(([sel, ignore]) => {
     const { parse } = window.__th;
     const EMOJI = /\p{Extended_Pictographic}[\u{FE0F}\u{200D}\p{Extended_Pictographic}\u{1F3FB}-\u{1F3FF}]*/gu;
     const out = [];
@@ -349,22 +351,29 @@ async function textRuns(page, sel = ".sd-root") {
         if (!rects.length) continue;
         const size = parseFloat(cs.fontSize);
         const weight = Number(cs.fontWeight) || 400;
-        out.push({ text: text.trim().slice(0, 40), color: parse(cs.color), size, weight, rects, el: el.className || el.tagName });
+        out.push({ text: text.trim().slice(0, 40), color: parse(cs.color), size, weight, rects, el: el.className || el.tagName, ignored: !!(ignore && el.closest(ignore)) });
       }
     }
     return out;
-  }, sel);
+  }, [sel, ignore]);
 }
 
 /** Screenshot with text hidden, then measure each run against its own pixels. */
-async function pixelAudit(page, label, sel = ".sd-root") {
-  if (sel === ".sd-root") {
-    const sdH = await page.evaluate(() => Math.max(...[...document.querySelectorAll(".sd-root")].map((r) => r.scrollHeight)));
+async function pixelAudit(page, label, sel = ".sd-root", ignore = null) {
+  if (sel === ".sd-root" || sel === ".mp-root") {
+    const sdH = await page.evaluate((sel) => Math.max(...[...document.querySelectorAll(sel)].map((r) => r.scrollHeight)), sel);
     const vp = page.viewportSize();
     await page.setViewportSize({ width: vp.width, height: Math.min(Math.max(sdH, vp.height), 6000) });
     await page.waitForTimeout(250);
   }
-  const runs = await textRuns(page, sel);
+  let runs = await textRuns(page, sel, ignore);
+  if (ignore) {
+    // Decorative glyphs the page draws faint on purpose (aria-hidden, said in
+    // the row's spoken label): listed as a WARN, never silently dropped.
+    const skipped = runs.filter((r) => r.ignored);
+    runs = runs.filter((r) => !r.ignored);
+    if (skipped.length) warn(`${label}: ${skipped.length} decorative glyph runs not held to text contrast`, `${ignore}: ${[...new Set(skipped.map((r) => r.text))].join(" ")}`);
+  }
   await page.addStyleTag({ content: `${sel}, ${sel} * { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; caret-color: transparent !important; } .sd-btn.pulse { animation: none !important; }` });
   await page.waitForTimeout(200);
   const png = (await page.screenshot({ type: "png" })).toString("base64");
@@ -418,13 +427,34 @@ async function run() {
     const { rows, cta } = byTheme[theme];
     const bad = rows.filter((r) => r.ratio < 4.5);
     const worst = [...rows].sort((a, b) => a.ratio - b.ratio)[0];
-    check(`${theme}: token matrix, ${rows.length} pairs (9 text tokens x ${rows.length / 9} surfaces) at 4.5:1`, bad.length === 0,
+    const n = byTheme[theme].nTexts;
+    check(`${theme}: token matrix, ${rows.length} pairs (${n} text tokens x ${rows.length / n} surfaces) at 4.5:1`, bad.length === 0,
       bad.length
         ? bad.slice(0, 10).map((b) => `${b.text} on ${b.surface} ${b.ratio.toFixed(2)} (${b.fg} on ${b.bg})`).join(" | ")
         : `worst: ${worst.text} on ${worst.surface} ${worst.ratio.toFixed(2)}:1`);
     for (const c of cta) check(`${theme}: --text-on-accent on --grad-cta ${c.k} >= 4.5`, c.ratio >= 4.5, `${c.ratio.toFixed(2)}:1 (${c.fg} on ${c.bg})`);
   }
   await page.close();
+
+  // ── 3b. The sheet pages' tokens (.sd-sheet: the child's /home and the
+  //  module page, 2026-10-30): same matrix on the child's /home root, where
+  //  --page-bg is the sheet canvas and --text-dim the sheet's dim.
+  {
+    const { page, errs } = await openPage("page=home&student=g4&scenario=mid&opened=4");
+    check("child /home (.sd-sheet) renders without page errors", errs.length === 0, errs.join(" | "));
+    await installHelpers(page);
+    for (const theme of THEMES) {
+      await setTheme(page, theme);
+      const m = await tokenMatrix(page, ".sd-root.sd-sheet");
+      const bad = m.rows.filter((r) => r.ratio < 4.5);
+      const worst = [...m.rows].sort((a, b) => a.ratio - b.ratio)[0];
+      check(`${theme}: .sd-sheet token matrix, ${m.rows.length} pairs (${m.nTexts} text tokens x ${m.rows.length / m.nTexts} surfaces) at 4.5:1`, bad.length === 0,
+        bad.length
+          ? bad.slice(0, 10).map((b) => `${b.text} on ${b.surface} ${b.ratio.toFixed(2)} (${b.fg} on ${b.bg})`).join(" | ")
+          : `worst: ${worst.text} on ${worst.surface} ${worst.ratio.toFixed(2)}:1`);
+    }
+    await page.close();
+  }
 
   // ── 7. Preview frames: 9 pairs ─────────────────────────────────────────
   {
@@ -542,6 +572,9 @@ async function run() {
       ["home-mid", "page=home&scenario=mid", false],
       ["home-fresh", "page=home&scenario=fresh", false],
       ["module-studio-mock", "page=home&scenario=mid", true],
+      // The child's /home on the sheet tokens (.sd-sheet), the sheet's state.
+      ["child-home-mid", "page=home&student=g4&scenario=mid&opened=4", false],
+      ["child-home-fresh", "page=home&student=g4&scenario=fresh", false],
     ]) {
       const { page, errs } = await openPage(query);
       await installHelpers(page);
@@ -552,6 +585,18 @@ async function run() {
       await page.screenshot({ path: path.join(SHOTS, `${theme}-${name}.png`) });
       check(`${theme} ${name}: no page errors`, errs.length === 0, errs.join(" | "));
       await pixelAudit(page, `${theme} ${name}`);
+      await page.close();
+    }
+    // The child's module page (.mp-root.sd-sheet), frame 02's state.
+    {
+      const { page, errs } = await openPage("page=module&module=coding-fundamentals&student=g1&scenario=mid");
+      await installHelpers(page);
+      await setTheme(page, theme);
+      await page.waitForLoadState("networkidle");
+      await page.waitForTimeout(300);
+      await page.screenshot({ path: path.join(SHOTS, `${theme}-child-module-mid.png`) });
+      check(`${theme} child-module-mid: no page errors`, errs.length === 0, errs.join(" | "));
+      await pixelAudit(page, `${theme} child-module-mid`, ".mp-root", ".mp-stars, .mp-chev");
       await page.close();
     }
     // Production's module page as it stands (WP3 rewrites it onto these tokens).

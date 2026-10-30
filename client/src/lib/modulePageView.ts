@@ -27,6 +27,35 @@ export function storySentence(subtitle: string | undefined | null): string | nul
   return s || null;
 }
 
+const NUMBER_WORD = "\\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve";
+/** A sentence that counts the module's lessons or classes for a grade ("Nine
+ *  lessons for Grades 3-5.", "A 10-lesson coding adventure for Grades 1-2, ..."):
+ *  the hero's meta row already says both, and the two can disagree. */
+const COUNT_SENTENCE = new RegExp(`\\b(?:${NUMBER_WORD})[- ](?:lessons?|classes?)\\b[^.!?]*\\bGrades?\\s*\\d`, "i");
+
+/** The hero's story sentence: the track overlay's `story` when there is one
+ *  (lib/moduleSheet `sheet.story`), else the manifest subtitle through
+ *  `storySentence` with its leading count-and-grade sentences dropped, so the
+ *  hero never states a lesson count that contradicts the meta row. */
+export function heroStory(story: string | null | undefined, subtitle: string | null | undefined): string | null {
+  const own = story?.trim();
+  if (own) return own;
+  const s = storySentence(subtitle);
+  if (!s) return null;
+  const sentences = s.match(/[^.!?]+[.!?]+(?:\s+|$)|[^.!?]+$/g) ?? [s];
+  while (sentences.length && COUNT_SENTENCE.test(sentences[0])) sentences.shift();
+  const out = sentences.join("").trim();
+  return out || null;
+}
+
+/** A row's one short line: the manifest's authored `blurb` (at most 60
+ *  characters, so it never truncates), else the summary's first sentence. */
+export function rowLine(blurb: string | null | undefined, summary: string | null | undefined): string {
+  const b = blurb?.trim();
+  if (b) return b;
+  return summary ? firstSentence(summary) : "";
+}
+
 /** A row's summary as the sheet's one short line: its first sentence. The
  *  full summary stays in the row's title attribute and spoken label. */
 export function firstSentence(s: string): string {

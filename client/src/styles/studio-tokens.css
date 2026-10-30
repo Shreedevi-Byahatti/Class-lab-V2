@@ -35,6 +35,8 @@
  *     --text-muted     secondary copy, summaries
  *     --text-dim       meta, denominators, locked copy
  *     --text-on-accent ink on --grad-cta (fixed #11111b in every theme)
+ *     --text-title     lesson-row titles (dark: Mocha text, a step under display)
+ *     --text-quiet     "Not started", row descriptions (between muted and dim)
  *   State (text-safe in every theme; fills use the tints and gradients)
  *     --pink    you are here        --amber   up next, with my teacher
  *     --green   done, on my wall    --purple  concept, eyebrow, focus ring
@@ -81,11 +83,23 @@
 :root, [data-theme="dark"], [data-theme="vibe"] {
   --sd-page-bg: var(--ctp-crust);
   --sd-glass-base: var(--ctp-crust);
-  --sd-text-display: color-mix(in srgb, var(--ctp-text), white 60%);
+  /* The sheet's titles are pure white (band, cards, resume line). */
+  --sd-text-display: #ffffff;
+  /* Lesson-row titles: the sheet's ink-75 (#cdd6f4 = Mocha text), a step
+   * under the white page and module titles. */
+  --sd-text-title: var(--ctp-text);
   --sd-text-strong: color-mix(in srgb, var(--ctp-text), white 30%);
   --sd-text-muted: var(--ctp-subtext0);
-  /* overlay1 alone drops to 3.8:1 on the tinted rows; overlay2 holds 4.5. */
+  /* overlay1 alone drops to 3.8:1 on the tinted rows; overlay2 holds 4.5.
+   * The sheet draws this role as ink-250 (#7f849c = Mocha overlay1), which
+   * measures 3.8:1 on the amber tint and 4.0:1 on the green one: under AA
+   * for 11px text, so dim stays overlay2 (2026-10-30, scripts/check-theme.mjs;
+   * the sheet colour needs Suneet's call). */
   --sd-text-dim: var(--ctp-overlay2);
+  /* The sheet's #8c8fa1 ("Not started", lesson-row descriptions), lifted 45%
+   * toward overlay2 so it holds 4.5:1 on the amber tint over the sheet
+   * canvas (4.4:1 as drawn). */
+  --sd-text-quiet: color-mix(in srgb, #8c8fa1, var(--ctp-overlay2) 45%);
   /* Snap pink as TEXT, lifted a little so it holds 4.5:1 on every tint. */
   --sd-pink: color-mix(in srgb, var(--snap-pink), white 18%);
   --sd-amber: var(--ctp-yellow);
@@ -93,7 +107,10 @@
   --sd-purple: var(--ctp-mauve);
   --sd-subtle: color-mix(in srgb, var(--ctp-text) 5%, transparent);
   --sd-subtle-hover: color-mix(in srgb, var(--ctp-text) 8%, transparent);
-  --sd-hairline: color-mix(in srgb, var(--ctp-text) 9%, transparent);
+  /* The sheet's hairline: rgba(255,255,255,.08) (sheet-text.txt:553). */
+  --sd-hairline: rgba(255, 255, 255, 0.08);
+  /* surface-track rgba(42,42,62,.9): progress-bar tracks. */
+  --sd-track-base: rgba(42, 42, 62, 0.9);
   --sd-tint-strong: 14%;
   --sd-tint-soft: 12%;
   --sd-tint-hover: 18%;
@@ -112,7 +129,11 @@
   --sd-bd-filter: none;
 }
 /* Vibe keeps its own crust as the canvas (its palette is not the sheet's). */
-[data-theme="vibe"] { --sd-frame-bg: var(--ctp-crust); }
+[data-theme="vibe"] {
+  --sd-frame-bg: var(--ctp-crust);
+  --sd-track-base: var(--ctp-surface0);
+  --sd-text-quiet: color-mix(in srgb, var(--ctp-overlay1), var(--ctp-overlay2) 55%);
+}
 [data-theme="light"] {
   --sd-page-bg: var(--ctp-base);
   --sd-glass-base: var(--panel-bg);
@@ -120,6 +141,9 @@
   --sd-text-strong: color-mix(in srgb, var(--ctp-text), black 10%);
   --sd-text-muted: color-mix(in srgb, var(--ctp-subtext0), black 11%);
   --sd-text-dim: color-mix(in srgb, var(--ctp-overlay1), black 31%);
+  --sd-text-title: var(--sd-text-display);
+  --sd-text-quiet: var(--sd-text-dim);
+  --sd-track-base: var(--ctp-surface0);
   --sd-pink: color-mix(in srgb, var(--snap-pink), black 27%);
   --sd-amber: color-mix(in srgb, var(--ctp-yellow), black 37%);
   --sd-green: color-mix(in srgb, var(--ctp-green), black 30%);
@@ -173,6 +197,9 @@
   --text-muted: var(--sd-text-muted);
   --text-dim: var(--sd-text-dim);
   --text-on-accent: #11111b;
+  /* Additive (2026-10-30, sheet fix round 1). */
+  --text-title: var(--sd-text-title);
+  --text-quiet: var(--sd-text-quiet);
 
   /* State */
   --pink: var(--sd-pink);
@@ -201,7 +228,7 @@
   /* Internal (the two style files only) */
   --sd-border-concept: color-mix(in srgb, var(--ctp-mauve) 35%, transparent);
   --sd-border-locked: color-mix(in srgb, var(--ctp-text) 8%, transparent);
-  --sd-track: var(--ctp-surface0);
+  --sd-track: var(--sd-track-base);
   --sd-ring-idle: var(--ctp-surface1);
   /* Art placeholder: a curriculum-tinted block, never a flat grey. */
   --sd-art-fallback: color-mix(in srgb, var(--track-color, var(--ctp-mauve)) 22%, var(--ctp-base));

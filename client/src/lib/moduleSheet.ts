@@ -223,7 +223,12 @@ export type ModuleSheet = {
   /** "Grade 1-2" (the sheet's meta-row wording). */
   gradeLabel: string | null;
   ships: string | null;
+  /** Overlay key art, or null when it is missing or is the same picture as a
+   *  lesson row's thumbnail (the hero must never repeat a row: see `sameArt`). */
   art: string | null;
+  /** Overlay `story`: the hero's story sentence, or null (the page then falls
+   *  back to the manifest subtitle). Added 2026-10-30, additive. */
+  story: string | null;
   /** Same order as view.lessons. */
   rows: LessonRowExtras[];
   /** "★ 11 of 40 stars" (student); teacher: earned 0. */
@@ -263,6 +268,14 @@ export function nextTrackModule(moduleId: string): NextModule | null {
   const k = track.modules.findIndex((m) => m.moduleId === moduleId);
   const next = k >= 0 ? track.modules[k + 1] : undefined;
   return next ? trackEntryCard(next, track) : null;
+}
+
+/** Two art paths name the same picture: equal once the extension and a
+ *  "-tile" suffix are dropped ("/tiny/l1/hook.webp" = "/tiny/l1/hook-tile.webp"). */
+export function sameArt(a: string | null | undefined, b: string | null | undefined): boolean {
+  if (!a || !b) return false;
+  const key = (p: string) => p.replace(/\.(webp|jpe?g|png)$/i, "").replace(/-tile$/, "");
+  return key(a) === key(b);
 }
 
 /** Everything frame 02 shows that `moduleView` does not: per-row minutes,
@@ -308,7 +321,8 @@ export function moduleSheet(view: ModuleView, o: { starsOf?: (projectId: string)
     gradeBand: band,
     gradeLabel: band ? `Grade ${band}` : null,
     ships: overlay?.ships ?? null,
-    art: overlay?.art ?? null,
+    art: overlay?.art && !view.lessons.some((l) => sameArt(l.thumbnail, overlay.art)) ? overlay.art : null,
+    story: overlay?.story ?? null,
     rows,
     stars: moduleStars(id, (pid) => starsById.get(pid) ?? 0),
     skills: skillChecklist(view),

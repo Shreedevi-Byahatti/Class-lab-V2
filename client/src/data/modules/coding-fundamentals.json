@@ -39,6 +39,7 @@
       "title": "Tiny's Signal",
       "concept": "Commands",
       "summary": "Help Tiny the mouse cross a giant dark garden to find Pib, give commands, jump obstacles, call out, and draw a glowing signal.",
+      "blurb": "Learn what a command is and how Tiny follows it.",
       "objectives": [
         "Give move, jump and call commands",
         "Stack blocks in the right order",
@@ -52,6 +53,7 @@
       "title": "The Cluttered Kitchen",
       "concept": "Sequence & Algorithm",
       "summary": "Tiny found Pib, now to get home! Cross the giant kitchen floor: plan a route, in the right order, around the fork, the mug and a spilled noodle.",
+      "blurb": "Put moves in the right order to cross the kitchen.",
       "objectives": [
         "Plan an ordered route around obstacles",
         "Find and fix a wrong step (debug)"
@@ -64,6 +66,7 @@
       "title": "Across the Living Room",
       "concept": "Loops",
       "summary": "Pib is up the stairs, but the giant living room is SO wide, and a cat's asleep on the floor. Stacking blocks gets tiring, until one little loop carries Tiny across.",
+      "blurb": "Write one loop to carry Tiny across the room.",
       "objectives": [
         "Replace a stack of repeated blocks with a loop",
         "Count the steps and set the loop number",
@@ -77,6 +80,7 @@
       "title": "Dodge the Drips",
       "concept": "Events",
       "summary": "PLACEHOLDER, At the giant sink, drips fall on a beat. Make Tiny react, when a drip falls, dodge it.",
+      "blurb": "Make Tiny jump when a drip falls in the sink.",
       "objectives": [
         "Use an event to trigger an action",
         "React at the right moment"
@@ -89,6 +93,7 @@
       "title": "Past the Cat",
       "concept": "Conditionals",
       "summary": "PLACEHOLDER, Sneak past the sleeping cat. Move only IF it is safe; else wait. Tiny makes choices.",
+      "blurb": "Use if and else to sneak past the cat.",
       "objectives": [
         "Use if / else to make a decision",
         "Pick an action based on a condition"
@@ -101,6 +106,7 @@
       "title": "Crumbs for the Road",
       "concept": "Variables",
       "summary": "PLACEHOLDER, Gather crumbs in the pantry for the long way left. Keep a count that changes as you collect.",
+      "blurb": "Fill a Crumbs box to open the garden gate.",
       "objectives": [
         "Create a count variable",
         "Change and show a value as it updates"
@@ -113,6 +119,7 @@
       "title": "Through the Leaves",
       "concept": "Nested Loops",
       "summary": "A giant leaf wall blocks the way home. Climb it row by row with a loop inside a loop, the pattern that beats a wall.",
+      "blurb": "Climb the leaf wall with a loop inside a loop.",
       "objectives": [
         "Nest one loop inside another",
         "Make a repeating pattern"
@@ -125,6 +132,7 @@
       "title": "The Great Stairs",
       "concept": "Apply (combine)",
       "summary": "Great stone stairs climb the garden wall. On each landing, put two powers together, loop and count, to reach the top.",
+      "blurb": "Put two powers together to climb the stairs.",
       "objectives": [
         "Combine two concepts in one program",
         "Pick the right pair for each step"
@@ -137,6 +145,7 @@
       "title": "The Last Stretch",
       "concept": "Apply (synthesis)",
       "summary": "Dawn breaks over the town rooftops and home is one last stretch away. Choose the right power for every part, loop, count, sneak and climb, and get Tiny and Pib home.",
+      "blurb": "Mix all your powers to get Tiny and Pib home.",
       "objectives": [
         "Use the right concept for each part",
         "Solve a multi-step challenge"
@@ -149,6 +158,7 @@
       "title": "Home at Last",
       "concept": "Capstone (Draw)",
       "summary": "PLACEHOLDER, Home as the sun rises! Make a welcome-home light show with everything you've learned. Tiny graduates!",
+      "blurb": "Make a welcome-home light show with all you learned.",
       "objectives": [
         "Design an original program",
         "Use all the module's concepts together"

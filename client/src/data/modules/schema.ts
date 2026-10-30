@@ -54,6 +54,18 @@ export const ManifestLessonSchema = z
     title: z.string().min(1),
     concept: z.string().min(1),
     summary: z.string().min(1),
+    /** The module page row's one short line (frame 02: "Learn what a command
+     *  is and how Tiny follows it."). Fits the row without an ellipsis, so at
+     *  most 60 characters. Optional: without it the row shows the summary's
+     *  first sentence. Added 2026-10-30, additive. */
+    blurb: z
+      .string()
+      .trim()
+      .min(1)
+      .max(60)
+      .refine((s) => !PICTOGRAPH.test(s), "no emoji in a row blurb")
+      .refine((s) => !EM_DASH.test(s), "no em-dash in a row blurb")
+      .optional(),
     objectives: z.array(z.string().min(1)).optional(),
     /** open = a lesson file exists and the row may link to it;
      *  placeholder = promised, not written (it may still name a projectId). */

@@ -10,7 +10,7 @@ import { ProfileWidget } from "./profile/ProfileWidget";
 import { LevelPill } from "./profile/LevelPill";
 import { useStore } from "@/store";
 import { RoomAvatarStrip } from "@/components/rooms/RoomAvatarStrip";
-import { completedTaskIdSet, newConceptCount } from "@/lib/concepts";
+import { completedTaskIdSet, newConceptCount, newConceptCountFor } from "@/lib/concepts";
 import { clearStudentSession, getStudentInfo, isStudentSession } from "@/lib/studentSession";
 import { getRoomContext, leaveRoom } from "@/lib/roomContext";
 import { unreadWhatsNewCount, WHATS_NEW_ACKED_EVENT } from "@/lib/whatsNew";
@@ -24,7 +24,15 @@ export function TopNav() {
   const projectMatch = useMatch("/projects/:projectId");
   const projectId = projectMatch?.params.projectId;
   const location = useLocation();
-  const newConcepts = useStore((s) => newConceptCount(completedTaskIdSet(s.projects)));
+  // A paid child's badge counts the new concepts in the lessons their room
+  // opened (the sheet's small "3"); the catalogue-wide count stays for
+  // teachers and demo children (a demo child has no `unlocked` list).
+  const childInfo = isStudentSession() ? getStudentInfo() : null;
+  const childLessons =
+    childInfo?.type === "paid" ? [...(childInfo.unlocked ?? []), childInfo.projectId].filter(Boolean) : null;
+  const newConcepts = useStore((s) =>
+    childLessons ? newConceptCountFor(completedTaskIdSet(s.projects), childLessons) : newConceptCount(completedTaskIdSet(s.projects)),
+  );
   const profileConcepts = useStore((s) => s.profile.concepts);
   const inWorkspace = !!projectId;
   const paidStudent = isStudentSession() && getStudentInfo()?.type === "paid";
@@ -90,7 +98,7 @@ export function TopNav() {
     >
       {/* Brand: the sheet's grad-nav tile with a white outline flask, and the
        *  gradient wordmark. Static on hover (sheet motion: no lift, no scale). */}
-      <Link to="/" className="flex items-center gap-2 shrink-0" aria-label="ClassLab home">
+      <Link to="/" className="flex items-center gap-[11px] shrink-0" aria-label="ClassLab home">
         <span className="cl-logo" aria-hidden>
           <IconLogo />
         </span>
@@ -123,7 +131,7 @@ export function TopNav() {
       ) : (
         /* Centred global nav links, only on non-workspace pages. Centred in
          *  the space between the brand and the right cluster, as the sheet. */
-        <div className="flex-1 flex items-center justify-center gap-1.5">
+        <div className="flex-1 flex items-center justify-center gap-1">
           {/* Teacher-only: Rooms holds both paid classes and demos behind a
            *  toggle. The sheet shows Rooms first for the child too, but a
            *  child has no Rooms page (/rooms and /rooms/:id redirect a student
@@ -488,12 +496,14 @@ const ICON_PROPS = {
   strokeLinejoin: "round" as const,
 };
 
-/** The sheet's logo glyph: a white outline flask on the grad-nav tile. */
+/** The sheet's logo glyph: a white outline milk bottle on the grad-nav tile
+ *  (a small square cap, a narrow neck, rounded shoulders, a tall rounded
+ *  body), about 12.5x16 in the 36px tile. */
 function IconLogo() {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <path d="M9.5 3h5v5.2l3.6 4.1a3 3 0 0 1 .9 2.1V19a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-4.6a3 3 0 0 1 .9-2.1l3.6-4.1V3z" />
-      <path d="M8.5 3h7" />
+    <svg viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <rect x="9.5" y="2.5" width="5" height="3" rx="0.8" />
+      <path d="M10 5.5v2.2c0 .9-.6 1.6-1.4 2.2C7.3 10.8 6.5 12 6.5 13.6v5.9a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2v-5.9c0-1.6-.8-2.8-2.1-3.7-.8-.6-1.4-1.3-1.4-2.2V5.5" />
     </svg>
   );
 }

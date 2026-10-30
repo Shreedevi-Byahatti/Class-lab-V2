@@ -18,6 +18,7 @@ import howAiWorks from "../data/modules/how-ai-works.json";
 import teachTheMachine from "../data/modules/teach-the-machine.json";
 import { parseManifest, type ModuleManifest } from "../data/modules/schema.ts";
 import { TRACKS } from "../data/tracks/index.ts";
+import { TrackSchema } from "../data/tracks/schema.ts";
 import { getLesson, getModules } from "./catalog.ts";
 import { markerOf } from "./portfolio/pieces.ts";
 import {
@@ -40,6 +41,7 @@ import {
   moduleClassRange,
   moduleMinutes,
   moduleSheet,
+  sameArt,
   moduleStars,
   nextTrackModule,
   readStarsByTask,
@@ -195,6 +197,10 @@ test("moduleSheet, Grades 1-2 Coding Fundamentals: L1-L2 done, L3 in progress", 
   assert.equal(s.minutesLabel, "~405 mins");
   assert.equal(s.gradeLabel, "Grade 1-2");
   assert.equal(s.ships, null);
+  // The hero's own story sentence and key art (track overlay), never a row's picture.
+  assert.equal(s.story, "Night falls in the giant garden and Pib is lost. Command Tiny room by room and light the signal home.");
+  assert.equal(s.art, "/tiny/slide-1.webp");
+  for (const l of view.lessons) assert.equal(sameArt(l.thumbnail, s.art), false, `row ${l.n} repeats the hero art`);
   assert.deepEqual(s.rows.slice(0, 4).map((r) => [r.n, r.minutesLabel, r.classNumber, r.stars]), [
     [1, "45 mins", null, 5],
     [2, "45 mins", null, 4],
@@ -340,4 +346,28 @@ test("track: no curriculum gives an empty view", () => {
   const scope = studentScope({ grade: null, activeProjectId: null, unlocked: [] });
   const t = studentTrackView(scope.curriculumId, scope, progressOf());
   assert.deepEqual([t.track, t.modules, t.current, t.upNext, t.products], [null, [], null, null, { shipped: 0, total: 0 }]);
+});
+
+test("sameArt: one picture whatever the extension or -tile suffix; the hero drops art a row already shows", () => {
+  assert.equal(sameArt("/tiny/l1/hook-follow-light.webp", "/tiny/l1/hook-follow-light-tile.webp"), true);
+  assert.equal(sameArt("/tiny/l1/hook-follow-light.jpg", "/tiny/l1/hook-follow-light.webp"), true);
+  assert.equal(sameArt("/tiny/slide-1.webp", "/tiny/l1/hook-follow-light.webp"), false);
+  assert.equal(sameArt(null, "/a.webp"), false);
+  // Every track overlay's hero art, on every catalog module: never a row thumbnail.
+  for (const t of TRACKS)
+    for (const m of t.modules) {
+      if (!m.moduleId || !MANIFESTS[m.moduleId]) continue;
+      const view = moduleView(MANIFESTS[m.moduleId], { audience: "teacher" });
+      const s = moduleSheet(view);
+      for (const l of view.lessons) assert.equal(sameArt(l.thumbnail, s.art), false, `${m.moduleId} row ${l.n}`);
+    }
+});
+
+test("track overlay story: optional, story words only (no counts, no emoji, no em-dash)", () => {
+  const base = { id: "t", title: "T", curriculumId: "c", gradeBand: "1-2" };
+  const mod = (story: string) => ({ ...base, modules: [{ n: 1, title: "M", status: "open", story }] });
+  assert.equal(TrackSchema.safeParse(mod("Night falls in the giant garden and Pib is lost.")).success, true);
+  assert.equal(TrackSchema.safeParse(mod("A 10-lesson coding adventure.")).success, false);
+  assert.equal(TrackSchema.safeParse(mod("Join Tiny 🌙")).success, false);
+  assert.equal(TrackSchema.safeParse(mod("Tiny — lost")).success, false);
 });

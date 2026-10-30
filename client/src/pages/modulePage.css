@@ -32,16 +32,24 @@
   font-size: 13px;
   line-height: 1.5;
   color: var(--ctp-text);
-  background: var(--sd-page-bg, var(--ctp-base));
-  /* How much page ground lies over the backdrop art: none in the night
-   * themes (the art is already night-lit), almost all of it in light. */
-  --mp-art-veil: 0%;
+  /* .mp-root carries .sd-sheet (ModulePage.tsx), so --page-bg is the sheet's
+   * canvas --frame-bg: #14131f in dark, base in light, crust in vibe. */
+  background: var(--page-bg, var(--sd-page-bg, var(--ctp-base)));
   --mp-glass: color-mix(in srgb, var(--sd-glass-base, var(--ctp-mantle)) 72%, transparent);
   --mp-hair: var(--sd-hairline, color-mix(in srgb, var(--ctp-text) 9%, transparent));
-  --mp-dim: var(--sd-text-dim, color-mix(in srgb, var(--ctp-subtext0), var(--ctp-text) 36%));
+  /* --text-dim: .sd-sheet's (the sheet pages' dim), the theme delta's without it. */
+  --mp-dim: var(--text-dim, var(--sd-text-dim, color-mix(in srgb, var(--ctp-subtext0), var(--ctp-text) 36%)));
   --mp-muted: var(--sd-text-muted, var(--ctp-subtext1));
   --mp-strong: var(--sd-text-strong, var(--ctp-text));
   --mp-display: var(--sd-text-display, var(--ctp-text));
+  /* Lesson-row titles: the sheet's ink-75, a step under the white h1. */
+  --mp-title: var(--sd-text-title, var(--ctp-text));
+  /* "Not started" and the row descriptions (the sheet's #8c8fa1). */
+  --mp-quiet: var(--sd-text-quiet, var(--mp-dim));
+  /* The sheet's ink-300 (#6c7086): the row chevron. Decorative (aria-hidden). */
+  --mp-faint: var(--ctp-overlay0);
+  --mp-ease: var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  --mp-fast: var(--dur-fast, 120ms);
   --mp-pink: var(--sd-pink, color-mix(in srgb, var(--snap-pink), var(--ctp-text) 58%));
   --mp-amber: var(--sd-amber, color-mix(in srgb, var(--ctp-yellow), var(--ctp-text) 74%));
   --mp-green: var(--sd-green, color-mix(in srgb, var(--ctp-green), var(--ctp-text) 64%));
@@ -49,7 +57,6 @@
   --mp-grad-cta: linear-gradient(135deg, var(--snap-pink), var(--snap-yellow));
   --mp-shadow-cta: 0 8px 22px color-mix(in srgb, var(--snap-pink) 40%, transparent);
 }
-[data-theme="light"] .mp-root, .mp-root[data-theme="light"] { --mp-art-veil: 90%; }
 .mp-root * { box-sizing: border-box; }
 .mp-root a { color: inherit; text-decoration: none; }
 .mp-root a:focus-visible,
@@ -59,22 +66,12 @@
 /* ── Stage and backdrop ───────────────────────────────────────────────
  * client/public/home-backdrop.webp is the sheet's canvas art: the lab bench
  * along the bottom edge, and the rocket, green smoke and sparkles that fill
- * the rail's empty middle above the pinned Next module card. Anchored to the
- * bottom of the page, full width, under translucent glass. */
-.mp-stage { position: relative; min-height: 100%; isolation: isolate; }
-.mp-stage::before {
-  content: ""; position: absolute; left: 0; right: 0; bottom: 0; z-index: -1; pointer-events: none;
-  /* The art's own ratio (1584 x 891) across the page width, never shorter
-   * than 320px. Container units, not aspect-ratio: aspect-ratio would turn
-   * the min-height into a min-width and widen a phone page. */
-  height: max(320px, 56.25cqi);
-  background:
-    linear-gradient(180deg, var(--sd-page-bg, var(--ctp-base)) 0%, transparent 34%),
-    linear-gradient(color-mix(in srgb, var(--sd-page-bg, var(--ctp-base)) var(--mp-art-veil), transparent), color-mix(in srgb, var(--sd-page-bg, var(--ctp-base)) var(--mp-art-veil), transparent)),
-    url(/home-backdrop.webp) center bottom / cover no-repeat;
-}
+ * the rail's empty middle above the pinned Next module card. It is the shared
+ * .sd-backdrop (studio-kit.css) in the .mp-stage host, the same treatment as
+ * /home: night art in dark and vibe, the inverted day art at half strength in
+ * light (--bd-* tokens). Anchored to the bottom of the page, full width. */
 
-.mp-wrap { max-width: 1380px; margin: 0 auto; padding: 18px 40px 46px; }
+.mp-wrap { max-width: 1380px; margin: 0 auto; padding: 16px 40px 46px; }
 
 .mp-glass {
   border: 1px solid var(--mp-hair);
@@ -92,7 +89,7 @@
   -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
   box-shadow: inset 0 1px 0 color-mix(in srgb, white 5%, transparent);
   color: var(--mp-strong);
-  transition: background 120ms;
+  transition: background var(--mp-fast) var(--mp-ease);
 }
 .mp-back .mp-glyph { width: 13px; height: 13px; }
 .mp-back:hover { background: color-mix(in srgb, var(--sd-glass-base, var(--ctp-mantle)) 88%, transparent); }
@@ -108,7 +105,7 @@
 /* ── Hero ────────────────────────────────────────────────────────────── */
 .mp-hero {
   display: grid; grid-template-columns: 156px minmax(0, 1fr) auto; gap: 22px; align-items: center;
-  margin-top: 12px; padding: 22px 22px 22px 20px; border-radius: 18px;
+  margin-top: 12px; padding: 20px 22px 16px 20px; border-radius: 18px;
 }
 .mp-hero.is-teacher { grid-template-columns: 156px minmax(0, 1fr); }
 .mp-hero-art { width: 156px; height: 104px; border-radius: 12px; overflow: hidden; border: 1px solid var(--mp-hair); }
@@ -123,7 +120,8 @@
 
 .mp-hero-resume {
   display: grid; gap: 0; align-content: center; justify-items: end; text-align: right;
-  min-width: 222px; align-self: stretch; padding: 8px 0 8px 26px;
+  /* A fixed column, so the hairline never moves between states. */
+  width: 222px; align-self: stretch; padding: 8px 0 8px 26px;
   border-left: 1px solid var(--mp-hair);
 }
 .mp-resume-k { font-size: 10px; font-weight: 800; letter-spacing: 0.14em; line-height: 1.3; text-transform: uppercase; color: var(--mp-dim); }
@@ -140,7 +138,7 @@
   border-radius: 999px; font: inherit; font-size: 13.5px; font-weight: 800; line-height: 1.2; white-space: nowrap; cursor: pointer;
   border: 1px solid var(--mp-hair); background: var(--sd-subtle, color-mix(in srgb, var(--ctp-text) 5%, transparent));
   color: var(--mp-strong);
-  transition: background 120ms, box-shadow 120ms;
+  transition: background var(--mp-fast) var(--mp-ease), box-shadow var(--mp-fast) var(--mp-ease);
 }
 .mp-btn:hover { background: var(--sd-subtle-hover, color-mix(in srgb, var(--ctp-text) 8%, transparent)); }
 .mp-btn.sm { min-height: 31px; min-width: 84px; padding: 0 16px; font-size: 12.5px; }
@@ -184,7 +182,9 @@
 /* ── List + rail ─────────────────────────────────────────────────────── */
 .mp-cols { display: grid; grid-template-columns: minmax(0, 1fr) 316px; gap: 14px; margin-top: 14px; align-items: stretch; }
 .mp-panel { display: block; border-radius: 18px; }
-.mp-list { padding: 16px 14px 14px; }
+/* The list panel is the opaque glass (88%, as the sheet's: the bench art shows
+ * beside it, not through it), so the rows' dim text holds 4.5:1 over the art. */
+.mp-list { padding: 16px 14px 14px; background: color-mix(in srgb, var(--sd-glass-base, var(--ctp-mantle)) 88%, transparent); }
 .mp-panel-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 2px 12px; }
 .mp-panel-h h2 { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -0.01em; color: var(--mp-display); }
 
@@ -208,7 +208,7 @@
   padding: 11px 14px; border-radius: 14px;
   border: 1px solid var(--mp-hair);
   background: var(--sd-subtle, color-mix(in srgb, var(--ctp-text) 5%, transparent));
-  transition: background 120ms, box-shadow 120ms;
+  transition: background var(--mp-fast) var(--mp-ease), box-shadow var(--mp-fast) var(--mp-ease);
 }
 a.mp-row:hover { background: var(--sd-subtle-hover, color-mix(in srgb, var(--ctp-text) 8%, transparent)); }
 .mp-row.is-current {
@@ -241,9 +241,9 @@ a.mp-row.is-current:hover { box-shadow: 0 0 30px color-mix(in srgb, var(--snap-p
 .mp-quiz-thumb { display: grid; place-items: center; color: var(--mp-muted); background: color-mix(in srgb, var(--ctp-text) 5%, transparent); }
 .mp-quiz-thumb svg { width: 22px; height: 22px; }
 .mp-row-body { min-width: 0; display: grid; gap: 3px; }
-.mp-row-title { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 15px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.3; color: var(--mp-display); }
+.mp-row-title { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 15px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.3; color: var(--mp-title); }
 .mp-row-title .t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mp-row-sum { margin: 0; font-size: 12.5px; line-height: 1.4; color: var(--mp-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mp-row-sum { margin: 0; font-size: 12.5px; line-height: 1.4; color: var(--mp-quiet); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .mp-stars { display: flex; justify-content: center; gap: 2px; font-size: 12px; line-height: 1; color: color-mix(in srgb, var(--ctp-text) 18%, transparent); }
 .mp-stars .on { color: var(--mp-amber); }
@@ -258,22 +258,25 @@ a.mp-row.is-current:hover { box-shadow: 0 0 30px color-mix(in srgb, var(--snap-p
 }
 .mp-status.done .ic { border: 0; background: var(--ctp-green); color: var(--sd-text-on-accent, #11111b); }
 .mp-status.done .ic .mp-glyph { width: 12px; height: 12px; }
-.mp-status.next .ic { border-color: var(--mp-amber); }
+.mp-status.next .ic { border-color: color-mix(in srgb, var(--mp-amber) 60%, transparent); }
 .mp-status.locked .ic { border-width: 1.5px; border-color: color-mix(in srgb, var(--ctp-text) 13%, transparent); }
-.mp-status .ic.mp-ring { width: 24px; height: 24px; border: 0; border-radius: 0; }
+/* The in-progress ring: 28px with a 3px stroke on the idle track, a little
+ * over the 24px column (negative margin), so no label moves. */
+.mp-status .ic.mp-ring { width: 28px; height: 28px; margin: -2px; border: 0; border-radius: 0; }
 .mp-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.mp-ring circle { fill: none; stroke-width: 2.5; }
-.mp-ring .track { stroke: color-mix(in srgb, var(--snap-pink) 22%, transparent); }
+.mp-ring circle { fill: none; stroke-width: 3; }
+.mp-ring .track { stroke: var(--sd-ring-idle, var(--ctp-surface1)); }
 .mp-ring .fill { stroke: var(--snap-pink); stroke-linecap: round; }
-.mp-ring b { position: relative; font-size: 7.5px; font-weight: 900; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--mp-pink); }
+.mp-ring b { position: relative; font-size: 9px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--mp-pink); }
 .mp-status .lab { font-size: 12.5px; font-weight: 800; line-height: 16px; white-space: nowrap; color: var(--mp-muted); }
 .mp-status.done .lab { color: var(--mp-green); }
 .mp-status.current .lab, .mp-status.inprogress .lab { color: var(--mp-pink); }
 .mp-status.next .lab { color: var(--mp-amber); }
+.mp-status.todo .lab { color: var(--mp-quiet); }
 .mp-status.locked .lab { color: var(--mp-dim); }
 .mp-status .det { font-size: 11px; font-weight: 600; line-height: 15px; white-space: nowrap; color: var(--mp-dim); }
 .mp-action { display: flex; justify-content: flex-end; align-items: center; width: 92px; }
-.mp-chev { padding-right: 6px; font-size: 20px; font-weight: 600; line-height: 1; color: var(--mp-dim); }
+.mp-chev { padding-right: 6px; font-size: 16px; font-weight: 400; line-height: 1; color: var(--mp-faint); }
 
 /* ── Rail: stretched; the next-module card is pinned to its bottom edge ── */
 .mp-rail { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
@@ -287,7 +290,7 @@ a.mp-row.is-current:hover { box-shadow: 0 0 30px color-mix(in srgb, var(--snap-p
 .mp-frac .star { color: var(--mp-amber); }
 .mp-frac .dim { color: var(--mp-dim); }
 
-.mp-skills { display: grid; gap: 12px; margin: 14px 0 0; padding: 0; list-style: none; }
+.mp-skills { display: grid; gap: 14px; margin: 14px 0 0; padding: 0; list-style: none; }
 .mp-skills li { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; align-items: center; }
 .mp-skills .box {
   width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center;
@@ -327,7 +330,7 @@ a.mp-nextmod.is-next { border-color: color-mix(in srgb, var(--ctp-yellow) 40%, t
 .mp-nextmod .t { font-size: 13px; font-weight: 800; line-height: 1.3; color: var(--mp-strong); }
 .mp-nextmod .s { font-size: 11px; font-weight: 600; color: var(--mp-dim); }
 .mp-nextmod .mp-bar { margin-top: 14px; height: 5px; }
-.mp-nextmod .u { margin-top: 9px; font-size: 11.5px; font-weight: 800; color: var(--mp-strong); }
+.mp-nextmod .u { margin-top: 9px; font-size: 11.5px; font-weight: 800; color: var(--mp-amber); }
 
 /* ── Narrow: container queries, media queries as the fallback ────────── */
 @container mp (max-width: 1180px) {
@@ -336,7 +339,7 @@ a.mp-nextmod.is-next { border-color: color-mix(in srgb, var(--ctp-yellow) 40%, t
 @container mp (max-width: 1100px) { .mp-cols { grid-template-columns: 1fr; } .mp-nextmod { margin-top: 0; } }
 @container mp (max-width: 900px) {
   .mp-hero { grid-template-columns: 156px minmax(0, 1fr); }
-  .mp-hero-resume { grid-column: 1 / -1; padding: 16px 0 0; border-left: 0; justify-items: start; text-align: left;
+  .mp-hero-resume { grid-column: 1 / -1; width: auto; padding: 16px 0 0; border-left: 0; justify-items: start; text-align: left;
     border-top: 1px solid var(--mp-hair); }
 }
 @container mp (max-width: 760px) {
@@ -367,7 +370,7 @@ a.mp-nextmod.is-next { border-color: color-mix(in srgb, var(--ctp-yellow) 40%, t
   @media (max-width: 1100px) { .mp-cols { grid-template-columns: 1fr; } .mp-nextmod { margin-top: 0; } }
   @media (max-width: 900px) {
     .mp-hero { grid-template-columns: 156px minmax(0, 1fr); }
-    .mp-hero-resume { grid-column: 1 / -1; padding: 16px 0 0; border-left: 0; justify-items: start; text-align: left;
+    .mp-hero-resume { grid-column: 1 / -1; width: auto; padding: 16px 0 0; border-left: 0; justify-items: start; text-align: left;
       border-top: 1px solid var(--mp-hair); }
   }
   @media (max-width: 760px) {

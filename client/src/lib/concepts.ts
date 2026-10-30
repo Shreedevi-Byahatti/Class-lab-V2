@@ -237,6 +237,28 @@ export function newConceptCount(completedTaskIds: Set<string>): number {
   return n;
 }
 
+/** Concepts each shipped lesson teaches (from the same generated index). */
+const CONCEPTS_BY_PROJECT: Record<string, Set<string>> = {};
+for (const proj of conceptIndex as { id: string; tasks: { id: string; conceptIds?: string[] }[] }[]) {
+  const set = (CONCEPTS_BY_PROJECT[proj.id] ??= new Set());
+  for (const task of proj.tasks ?? []) for (const cid of task.conceptIds ?? []) set.add(cid);
+}
+
+/** The TopNav badge for a CHILD: NEW concepts (the same "new" status as
+ *  `newConceptCount`) counted only among the concepts the given lessons teach,
+ *  i.e. the lessons the child's room opened. `newConceptCount` counts every
+ *  concept in the catalogue (107 for a Grades 3-5 child), which is the
+ *  teacher's number, not a child's. Unknown lesson ids count nothing. */
+export function newConceptCountFor(completedTaskIds: Set<string>, lessonIds: Iterable<string>): number {
+  const ids = new Set<string>();
+  for (const pid of lessonIds) for (const cid of CONCEPTS_BY_PROJECT[pid] ?? []) ids.add(cid);
+  let n = 0;
+  for (const cid of ids) {
+    if (BY_ID[cid] && conceptProgress(completedTaskIds, cid).status === "new") n += 1;
+  }
+  return n;
+}
+
 /** Sort order: in-progress (needs attention) → new (just discovered) →
  *  mastered (done) → locked (catalog preview). Within a band: basic level
  *  first, then title. */
