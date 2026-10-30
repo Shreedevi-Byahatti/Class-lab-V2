@@ -36,10 +36,6 @@ export function TopNav() {
   const profileConcepts = useStore((s) => s.profile.concepts);
   const inWorkspace = !!projectId;
   const paidStudent = isStudentSession() && getStudentInfo()?.type === "paid";
-  // P-30 (Suneet reversed D14): every child has the Portfolio item, a paid
-  // child too before any module in scope has a ready final. The /portfolio
-  // empty state (portfolio-owned) says what will appear there.
-  const portfolioNav = isStudentSession();
   // SPEC §3.7: pieces to check + open reports across the teacher's rooms; 0
   // (no request) for a child or with the portfolio off.
   const roomsWaiting = useTeacherWaitingTotal();
@@ -157,16 +153,14 @@ export function TopNav() {
           <NavLink to="/concepts" active={location.pathname === "/concepts"} badge={newConcepts}>
             Concepts
           </NavLink>
+          {/* Suneet (2026-10-29): Projects, Library, Concepts, Portfolio are
+           *  everyone's; Rooms and What's New are extra for teachers. A
+           *  teacher's /portfolio is production's project list; a child's is
+           *  their own portfolio (PortfolioPage decides). */}
+          <NavLink to="/portfolio" active={location.pathname === "/portfolio"}>Portfolio</NavLink>
           {/* Teacher/admin-only bulletin; students never see it (parity with Rooms). */}
           {!isStudentSession() && (
             <NavLink to="/whats-new" active={location.pathname === "/whats-new"} badge={whatsNewUnread}>What&apos;s New</NavLink>
-          )}
-          {/* Portfolio is a CHILD page (SPEC §2, X1). Teachers' work lives in
-           *  the room tabs, so a teacher has no Portfolio item (D15). Every
-           *  child keeps it, paid or demo, with the portfolio on or off (P-30
-           *  reversed D14's "only while a module has a ready final"). */}
-          {portfolioNav && (
-            <NavLink to="/portfolio" active={location.pathname === "/portfolio"}>Portfolio</NavLink>
           )}
         </div>
       )}
