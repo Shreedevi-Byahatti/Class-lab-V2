@@ -136,3 +136,6 @@ button.hb-card { cursor: pointer; }
 .lab-band-status:has(.hb-bandstat.is-warn) { background: #fef3c7; color: #b45309; }
 .hb-bandstat { display: inline; margin-right: 8px; }
 .hb-bandnote { font-weight: 700; }
+/* With an empty band hidden, its "what is missing" hint rides in the title-bar status chip. */
+.lab-title-status .hb-bandhint { color: #b45309; font-weight: 700; margin-right: 8px; }
+.lab-title-status .hb-saved { padding: 0 2px; background: transparent; }

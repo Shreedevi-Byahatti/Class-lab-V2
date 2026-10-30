@@ -301,6 +301,17 @@ function Frame({ title, who, at, children, done, onAdvance }: { title: string; w
       {done && <span className="hb-saved" role="status">✓ Saved</span>}
     </>
   ) : undefined;
+  // The band earns its height only when it holds a live button (Suneet
+  // 2026-10-30: "hide the empty bottom bar"). With none (done: the rail's
+  // footer finishes; no action; or a disabled one) it shows only where the
+  // rail footer is hidden, and its status and hint ride in the title bar.
+  const emptyBand = done || !act || !!act.disabled;
+  const titleStatus = emptyBand && (status || act?.disabled) ? (
+    <>
+      {act?.disabled && !done && <span className="hb-bandhint" data-testid="hb-title-hint">{act.hint ?? "Finish this screen first"}</span>}
+      {status}
+    </>
+  ) : undefined;
   // The standard Lab chrome (LabBoardChrome, the LabConcepts zones): strip,
   // title bar, ONE layer for Look · Do · Check, the board, and the band. The
   // band's Next step shows only where the rail hides its footer (touch and
@@ -308,7 +319,7 @@ function Frame({ title, who, at, children, done, onAdvance }: { title: string; w
   return (
     <div className="lab-frame" data-phase={["look", "do", "check"][shown]}>
       <LabBoardStrip count={LOOK_DO_CHECK.length} at={shown} />
-      <LabBoardTitleBar title={title} track={{ steps: LOOK_DO_CHECK, at: shown }} />
+      <LabBoardTitleBar title={title} track={{ steps: LOOK_DO_CHECK, at: shown }} status={titleStatus} />
       <LabBoardSteps steps={LOOK_DO_CHECK} at={shown} />
       <div className="hb-board" data-phase={["look", "do", "check"][shown]}>
         {/* Focusable so PageDown/arrow keys scroll a long board (it scrolls on its own since R2-03). */}
@@ -318,7 +329,7 @@ function Frame({ title, who, at, children, done, onAdvance }: { title: string; w
       </div>
       {/* display:contents keeps the band a direct flex child; the attribute says which board button this is */}
       <div style={{ display: "contents" }} data-band-action={done ? undefined : act?.testId}>
-        <LabBoardBand forward={forward} status={status} />
+        <LabBoardBand forward={forward} status={emptyBand ? undefined : status} railHiddenOnly={emptyBand} />
       </div>
     </div>
   );
