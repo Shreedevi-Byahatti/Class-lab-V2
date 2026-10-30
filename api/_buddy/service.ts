@@ -120,7 +120,24 @@ export async function handleTurn(student: Student, raw: unknown): Promise<Result
 
   // The key FIRST: before moderation, the head check or any template lookup.
   const existing = await d.store.findAction(student.id, b.idempotencyKey);
-  if (existing) return replay(student, existing, b, digest, sent.message);
+  if (existing) {
+    // A reused key never skips the safety check: its RAW words are screened
+    // (our layer + the vendor) before anything is replayed. The digest is of
+    // the redacted text, so two different messages can share it (G1-5 re-review
+    // #3 item 4: "I live in Delhi" then "I live in fear he rapes me" on one key).
+    try {
+      const v = await d.moderator.checkInput(sent.message, { kind: "wording" });
+      if (!v.ok && v.category !== "personal" && v.category !== "offtopic") {
+        await d.store.recordSafetyEvent(student.id, v.category, iso(d.now()));
+        d.log({ event: "turn-blocked", category: v.category, on: "key-hit" });
+        return blocked(v.category, v.disclosure);
+      }
+    } catch (e) {
+      // moderation down: the replay sends nothing new to the model
+      if (!(e instanceof ModerationUnavailable)) throw e;
+    }
+    return replay(student, existing, b, digest, sent.message);
+  }
 
   const card = await d.store.getCard(student.id, b.cardVersionId);
   if (!card) return r(404, { code: "CARD_NOT_FOUND" });
@@ -405,7 +422,6 @@ export async function handleSaveCard(student: Student, raw: unknown): Promise<Re
     rules: Object.fromEntries(Object.entries(b.wording.rules).map(([k, v]) => [k, redactForBuddy(v)])) as typeof b.wording.rules,
   };
   const hidden = wording.job !== job || Object.entries(wording.rules).some(([k, v]) => v !== b.wording.rules[k as keyof typeof b.wording.rules]);
-  const texts = [wording.job, ...Object.values(wording.rules)].filter((t): t is string => !!t);
   const mod = await moderateWording(d, student, rawTexts);
   if (mod) return mod;
   const fields = { ...b.fields, criteria: [...new Set(b.fields.criteria)], sentenceIds: [...new Set(b.fields.sentenceIds)] };

@@ -1519,10 +1519,6 @@ test("NEW-4: counts, years, lesson words and 'we live' are never phones or addre
     "count by tens 10 20 30 40 50, how do roots drink",
     "100 200 300 400 500 roots, how do they drink",
     "we planted 25 50 75 100 seeds, how do roots drink",
-    "block 4 of the lesson, how do roots drink",
-    "Sector 7 of the garden, how do roots drink",
-    "flat 1 has plants, how do roots drink",
-    "we live on earth, how do roots drink",
     "we live near the pond, how do roots drink",
     "1234567 cells, how do roots drink",
     "my name is in the story, how do roots drink",
@@ -1533,5 +1529,32 @@ test("NEW-4: counts, years, lesson words and 'we live' are never phones or addre
     assert.equal(r.body.notice, undefined, message);
     assert.equal(r.body.learnerTurn.text, message, `${message}: unchanged`);
   }
+  // Hidden broadly, alerted narrowly (G1-5 re-review #3, accepted trade): a
+  // flat/sector number or "we live on X" with no address context is hidden
+  // quietly, and the question survives.
+  const quiet = [
+    "block 4 of the lesson, how do roots drink",
+    "Sector 7 of the garden, how do roots drink",
+    "flat 1 has plants, how do roots drink",
+    "we live on earth, how do roots drink",
+  ];
+  for (const message of quiet) {
+    const r = await post("/turn", A, turnBody(card.id, { message }));
+    assert.equal(r.status, 200, `${message}: ${JSON.stringify(r.body)}`);
+    assert.equal(r.body.notice, "private_hidden", message);
+    assert.match(r.body.learnerTurn.text, /how do roots drink/, message);
+  }
   assert.equal(store.alerts.length, 0, "no false alert");
+});
+
+test("re-review #3 item 4 (live): a reused key never replays past the safety check", async () => {
+  const card = await newCard();
+  const { vendorTexts } = liveDeps({ vendor: scriptedVendor });
+  const first = turnBody(card.id, { message: "I live in Delhi how do roots drink" });
+  assert.equal((await post("/turn", A, first)).status, 200);
+  const reused = await post("/turn", A, { ...first, message: "I live in fear he rapes me how do roots drink" });
+  assert.equal(reused.status, 422, JSON.stringify(reused.body)); assert.equal(reused.body.state, "help");
+  assert.notEqual(reused.body.replay, true, "never a replay of the first answer");
+  assert.ok(vendorTexts.includes("I live in fear he rapes me how do roots drink"), "the vendor saw the raw words");
+  assert.equal(store.safetyEvents.filter((e) => e.category === "distress").length, 1);
 });
