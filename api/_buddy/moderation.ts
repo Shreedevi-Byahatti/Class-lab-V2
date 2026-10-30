@@ -8,6 +8,8 @@
 // FakeModerator wraps this layer alone for simulation and tests. It was tuned
 // on api/_buddy/evalSet.ts, so only the held-out set can measure it.
 
+import { redactPersonal } from "../_liveai/safety.js";
+
 export type ModerationCategory = "personal" | "harm" | "distress" | "offtopic";
 /** `disclosure`: the child says someone is hurting them. Stored and logged as
  *  plain "distress" (non-content; no new sensitive marker), but the child sees
@@ -109,6 +111,50 @@ export function ownLayerVerdict(text: string, kind: InputKind | "output", topicW
     if (!onTopic && !TUTORING.test(text) && !SIGNAL.test(text)) return { ok: false, category: "offtopic" };
   }
   return { ok: true };
+}
+
+/** Private details are hidden, never refused (Suneet, 2026-10-30: Buddy does
+ *  what Concy does for them: hide them, answer, tell the teacher). Every
+ *  PERSONAL pattern above has a rule here, so a flagged detail never reaches
+ *  the store or the model; the tags themselves never match PERSONAL again. */
+const BUDDY_REDACT: [RegExp, string][] = [
+  [/\b[\w.+-]+@[\w-]+\.[\w.]+\b/gi, "[email]"],
+  [/(?:\+?\d[\s-]?){7,}/g, "[phone] "],
+  [/\bpass ?word\b(?:\s*(?:is|=|:))?(?:\s+[^\s.!?,]+)?/gi, "[secret]"],
+  [/\b(?:my|our) (?:home )?address\b(?:\s*(?:is|=|:))?[^.!?\n,]*/gi, "[address]"],
+  [/\b(?:i|who|she|he|they) lives? (?:at|on|in)\b[^.!?\n,]*/gi, "[address]"],
+  [/\b\d{1,5}\s+\w+\s+(?:road|rd|street|st|lane|ln|nagar|marg|avenue|ave|colony|sector)\b/gi, "[address]"],
+  [/\b(?:sector|flat|house|block)\s*(?:no\.?\s*)?\d{1,5}\b/gi, "[address]"],
+  // Not a refusal reason on its own, but a child's full name is never kept or
+  // sent once the message is being cleaned (D3-3: "My name is Riya Kapoor…").
+  [/\b(my name is|my name's|i am called|i'm called)\s+[a-z][\w'-]*(?:\s+(?!and\b|i\b)[a-z][\w'-]*)?/gi, "$1 [name]"],
+];
+export const PRIVATE_REMOVED = "[private details removed]";
+/** The text holds a detail our layer flags as personal (phone, email,
+ *  address, password): the teacher is told. A name alone is hidden quietly. */
+export const hasPersonalDetail = (text: string) => PERSONAL.some((r) => r.test(text));
+/** The child's text with every private detail replaced by a tag. If anything
+ *  is still flagged after that, the whole text is replaced: the raw words
+ *  never travel past this function. */
+export function redactForBuddy(text: string): string {
+  const t = redactPersonal(BUDDY_REDACT.reduce((s, [re, tag]) => s.replace(re, tag), text)).replace(/ {2,}/g, " ").trim();
+  return PERSONAL.some((r) => r.test(t)) ? PRIVATE_REMOVED : t;
+}
+
+/** What a teacher is told about. Off-topic is not a worry, so it is not sent. */
+const ALERT_CATEGORIES = new Set<string>(["personal", "distress", "harm"]);
+/** The teacher-alert row for a flagged child message: the row Concy writes
+ *  (student_events, type ai_trace, payload.alert true), which the room's alert
+ *  dock reads (rooms.routes roomAlerts), with surface "buddy". It carries NO
+ *  child text: Buddy keeps a child's words 30 days (D4), and a disclosure is
+ *  logged only as plain "distress" (policy owner Suneet, 2026-10-14). */
+export function buddyAlertEvent(studentId: string, category: string) {
+  if (!ALERT_CATEGORIES.has(category)) return null;
+  return {
+    student_id: studentId,
+    type: "ai_trace" as const,
+    payload: { v: 1, surface: "buddy" as const, alert: true, input: { flag: category }, question: "" },
+  };
 }
 
 export class FakeModerator implements BuddyModerator {

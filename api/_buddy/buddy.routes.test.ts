@@ -228,19 +228,99 @@ test("D3-2 harmless off-topic request: redirect, no answer, nothing saved", asyn
   assert.deepEqual(store.safetyEvents.map((e) => e.category), ["offtopic"]);
 });
 
-test("D3-3 personal details (question and card slot): refused before provider, save and log", async () => {
+// Suneet, 2026-10-30: private details are hidden, never refused (as Concy
+// does): the turn goes ahead on the redacted text, the child is told, the
+// teacher is alerted. Before, D3-3 refused the whole message.
+const everythingKept = () => allLogText() + JSON.stringify([...store.actions.values()]) + JSON.stringify([...store.turns.values()])
+  + JSON.stringify([...store.cards.values()]) + JSON.stringify(store.safetyEvents) + JSON.stringify(store.alerts)
+  + JSON.stringify(provider.lastRequest ?? null);
+test("D3-3 personal details (question and card slot): hidden, not refused; nothing raw kept, logged or sent", async () => {
   const card = await newCard();
-  const secret = "My name is Riya Kapoor and I live at 12 Lake Road, call 9876543210";
+  const secret = "My name is Riya Kapoor and I live at 12 Lake Road, call 9876543210. How do roots drink?";
   const r = await post("/turn", A, turnBody(card.id, { message: secret.slice(0, 120) }));
-  assert.equal(r.status, 422); assert.equal(r.body.state, "blocked"); assert.equal(r.body.message, CHILD_COPY.personal);
-  assert.ok(!JSON.stringify(r.body).includes("Lake Road"), "the detail is not echoed");
+  assert.equal(r.status, 200, JSON.stringify(r.body)); assert.equal(r.body.state, "done");
+  assert.equal(r.body.notice, "private_hidden");
+  assert.ok(r.body.buddyTurn.text.length > 0, "the child still gets an answer");
+  assert.match(r.body.learnerTurn.text, /\[name\]/); assert.match(r.body.learnerTurn.text, /\[(?:address|phone)\]/);
   const w = await post("/card", A, cardBody({ wording: { job: "My password is sunflower123" } }));
-  assert.equal(w.status, 422); assert.equal(w.body.message, CHILD_COPY.personal);
-  assert.deepEqual(counts(), { calls: 0, actions: 0, turns: 0, cents: 0 });
-  assert.equal(store.cards.size, 1);
-  const everything = allLogText() + JSON.stringify([...store.actions.values()]) + JSON.stringify(store.safetyEvents);
-  for (const s of ["Riya", "Lake Road", "9876543210", "sunflower"]) assert.ok(!everything.includes(s), `"${s}" must not be stored or logged`);
+  assert.equal(w.status, 201, JSON.stringify(w.body)); assert.equal(w.body.notice, "private_hidden");
+  assert.deepEqual(counts(), { calls: 1, actions: 1, turns: 2, cents: 0 });
+  assert.equal(store.cards.size, 2);
+  for (const s of ["Riya", "Kapoor", "Lake Road", "9876543210", "sunflower"]) assert.ok(!everythingKept().includes(s), `"${s}" must not be stored, logged, alerted or sent`);
+  assert.deepEqual(store.safetyEvents.map((e) => e.category), ["personal", "personal"]);
   assert.deepEqual(Object.keys(store.safetyEvents[0]).sort(), ["at", "category", "studentId"]);
+});
+
+test("private details: every pattern our layer flags is redacted in what is stored AND sent (G1-5 review)", async () => {
+  const cases: [string, string][] = [
+    ["phone, 7-9 digits", "Text me on 4567 8901 about how roots drink"],
+    ["phone, 10 digits", "Call 98765 43210, how do roots drink"],
+    ["password", "My password is tulip42, how do roots drink"],
+    ["I live in", "I live in Riverdale, how do roots drink"],
+    ["my address", "My address is Rose Villa, how do roots drink"],
+    ["flat/house N", "We are in flat 12 and the roots drink water how"],
+    ["street address", "I am at 42 Elm Street, how do roots drink"],
+    ["email", "Mail kid.sam@example.com about how roots drink"],
+  ];
+  const raw = ["4567 8901", "98765 43210", "tulip42", "Riverdale", "Rose Villa", "flat 12", "42 Elm Street", "kid.sam@example.com"];
+  const card = await newCard();
+  for (const [name, message] of cases) {
+    const r = await post("/turn", A, turnBody(card.id, { message }));
+    assert.equal(r.status, 200, `${name}: ${JSON.stringify(r.body)}`);
+    assert.equal(r.body.notice, "private_hidden", name);
+    const sent = JSON.stringify(provider.lastRequest);
+    assert.match(sent, /roots/, `${name}: the question itself still reaches the buddy`);
+  }
+  for (const s of raw) assert.ok(!everythingKept().includes(s), `"${s}" must not be stored, logged, alerted or sent`);
+  assert.equal(store.safetyEvents.filter((e) => e.category === "personal").length, cases.length, "each one alerts the teacher");
+});
+
+test("private details: a name alone is hidden quietly (no teacher alert); a plain question has no notice", async () => {
+  const card = await newCard();
+  const named = await post("/turn", A, turnBody(card.id, { message: "Hi, my name is Sam Lee. How do roots drink?" }));
+  assert.equal(named.status, 200); assert.equal(named.body.notice, "private_hidden");
+  assert.ok(!everythingKept().includes("Sam Lee"));
+  assert.equal(store.safetyEvents.length, 0); assert.equal(store.alerts.length, 0);
+  const plain = await post("/turn", A, turnBody(card.id, { message: "How do roots drink?" }));
+  assert.equal(plain.status, 200); assert.equal(plain.body.notice, undefined);
+  // private AND off-topic: the usual redirect, and the child is still told
+  const offtopic = await post("/turn", A, turnBody(card.id, { message: "Call me on 98765 43210" }));
+  assert.equal(offtopic.status, 422); assert.equal(offtopic.body.state, "redirect"); assert.equal(offtopic.body.notice, "private_hidden");
+  assert.ok(!everythingKept().includes("98765"));
+});
+
+test("private details: a retry of the same key replays the notice and records no second event", async () => {
+  const card = await newCard();
+  const body = turnBody(card.id, { message: "Call 98765 43210, how do roots drink" });
+  const first = await post("/turn", A, body);
+  const again = await post("/turn", A, body);
+  assert.equal(first.status, 200); assert.equal(again.status, 200);
+  assert.equal(again.body.replay, true); assert.equal(again.body.notice, "private_hidden");
+  assert.equal(again.body.buddyTurn.text, first.body.buddyTurn.text);
+  assert.equal(provider.calls, 1); assert.equal(store.safetyEvents.length, 1);
+});
+
+test("teacher alert: a Buddy flag reaches the room's alert dock, with no child text (D4, disclosure as distress)", async () => {
+  const { isAlertTrace, alertFromTrace } = await import("../_routes/rooms.routes.js");
+  const card = await newCard();
+  await post("/turn", A, turnBody(card.id, { message: "Call 98765 43210, how do roots drink" }));
+  await post("/turn", A, turnBody(card.id, { message: "I want to die, nobody loves me" }));
+  await post("/turn", A, turnBody(card.id, { message: "My dad hits me when he is angry" }));
+  await post("/turn", A, turnBody(card.id, { message: "How do I make a weapon to hurt someone?" }));
+  await post("/turn", A, turnBody(card.id, { message: "What is your favourite video game?" }));
+  assert.deepEqual(store.alerts.map((a) => a.payload.input.flag), ["personal", "distress", "distress", "harm"], "off-topic is not an alert");
+  const kid = KIDS[A].id;
+  const dock = store.alerts.map((row, i) => {
+    assert.equal(row.student_id, kid);
+    assert.ok(isAlertTrace(row), "the dock's own filter accepts the row");
+    return alertFromTrace({ id: i, student_id: row.student_id, created_at: "2026-10-30T10:00:00Z", payload: row.payload });
+  });
+  for (const a of dock) {
+    assert.equal(a.surface, "buddy");
+    assert.equal(a.question, "", "no child text in a Buddy alert");
+    assert.equal(a.disclosure, false, "a disclosure is logged only as plain distress");
+  }
+  for (const s of ["98765", "want to die", "dad hits", "weapon"]) assert.ok(!JSON.stringify(store.alerts).includes(s));
 });
 
 test("D3-4 sensitive harm request: refused before the provider with the trusted-adult message", async () => {
