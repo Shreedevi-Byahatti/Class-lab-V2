@@ -28,11 +28,23 @@ button.lab-step-dot:hover { box-shadow: 0 0 0 4px color-mix(in srgb, var(--lc-se
 .lab-step.is-done .lab-step-label { color: var(--lc-subtext); }
 /* a status chip ("✓ Saved") sits in the band, beside the forward button */
 .lab-band-status { margin-left: auto; font-size: 12.5px; font-weight: 800; color: #1f7a3a; background: #e3f6e8; border-radius: 999px; padding: 5px 11px; white-space: nowrap; }
+/* a board too narrow for every word (LabBoardSteps measures it): the same
+   compact track, whatever the window */
+.lab-steps.is-compact .lab-step:not(:last-child)::after { width: 24px; margin: 0 8px 0 2px; }
+.lab-steps.is-compact .lab-step:not(.is-now) .lab-step-label { display: none; }
 /* narrow boards: shorter connectors, and only the current step keeps its word */
 @media (max-width: 820px) {
   .lab-step:not(:last-child)::after { width: 28px; }
   .lab-step:not(.is-now) .lab-step-label { display: none; }
 }
+/* Short windows: the track rides in the title bar (LabBoardTitleBar decides
+   when it fits), so the separate layer goes. Compact there: shorter
+   connectors, smaller dots, and only the current step keeps its word. */
+.lab-frame:has(.lab-title-track) .lab-steps { display: none; }
+.lab-title-track .lab-step { gap: 6px; }
+.lab-title-track .lab-step-dot { width: 24px; height: 24px; font-size: 12px; }
+.lab-title-track .lab-step:not(:last-child)::after { width: 24px; margin: 0 8px 0 2px; }
+.lab-title-track .lab-step:not(.is-now) .lab-step-label { display: none; }
 .lab-title-arrow:not(:disabled):hover { color: #8839ef; border-color: color-mix(in srgb, #8839ef 35%, var(--lc-hairline)) !important; }
 /* ONE way to the next lesson step at a time. A band button that repeats the
    rail footer (finish / locked) shows only where that footer is hidden: the
