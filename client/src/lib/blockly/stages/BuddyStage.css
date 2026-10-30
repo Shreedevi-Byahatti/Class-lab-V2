@@ -135,7 +135,9 @@
   .vb-bubble-meta { margin-top: 3px; }
   .vb-crew-note { margin: 2px 0 6px; padding: 7px 10px; }
   .vb-notes li { padding: 4px 9px; }
-  .hb-note { margin: 2px 0; padding: 6px 10px; }
+  /* Scoped: .hb-note is My Hatch's note too (HatchStage.css), and this file is
+     in the global bundle. Only Buddy boards are compacted. */
+  .vb-board .hb-note { margin: 2px 0; padding: 6px 10px; }
 }
 /* A chat the child needs to read but that must not push the question down:
    a bounded box with its own scroll (L7 Missing Wait Rule). */
